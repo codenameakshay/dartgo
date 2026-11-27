@@ -3,6 +3,7 @@ package testrunner
 import (
 	"bufio"
 	"encoding/json"
+	"fmt"
 	"io"
 	"sort"
 	"sync"
@@ -16,9 +17,10 @@ type rawEvent struct {
 		Path string `json:"path"`
 	} `json:"suite"`
 	Test *struct {
-		ID      int    `json:"id"`
-		Name    string `json:"name"`
-		SuiteID int    `json:"suiteID"`
+		ID       int    `json:"id"`
+		Name     string `json:"name"`
+		SuiteID  int    `json:"suiteID"`
+		GroupIDs []int  `json:"groupIDs"`
 	} `json:"test"`
 	Group *struct {
 		SuiteID   int  `json:"suiteID"`
@@ -66,14 +68,25 @@ type suiteState struct {
 	hasGroup  bool
 	loaded    bool
 	loadFail  bool
+	blocked   bool
 	done      int
+	started   int
+	finished  int
 }
 
-func (s *suiteState) complete() bool {
+func (s *suiteState) complete(terminal, success bool) bool {
 	if s.loadFail {
 		return true
 	}
-	return s.loaded && s.hasGroup && s.done >= s.testCount
+	if !s.loaded {
+		return false
+	}
+	if !s.hasGroup {
+		return terminal && s.finished == s.started
+	}
+	// package:test can omit testStart events for tests blocked by a failed
+	// setUpAll, so the terminal event is authoritative after started tests finish.
+	return s.done >= s.testCount || (terminal && s.blocked && s.finished == s.started)
 }
 
 // ShardState folds one tester's package:test JSON events.
@@ -85,6 +98,7 @@ type ShardState struct {
 	order    []int
 	finished bool
 	success  bool
+	terminal bool
 }
 
 // NewShardState returns an empty state.
@@ -121,9 +135,15 @@ func (s *ShardState) Feed(line []byte) {
 		if st != nil {
 			file = st.path
 		}
+		if _, exists := s.tests[e.Test.ID]; exists {
+			return
+		}
 		s.tests[e.Test.ID] = &TestResult{File: file, Name: e.Test.Name}
 		s.testSuit[e.Test.ID] = e.Test.SuiteID
 		s.order = append(s.order, e.Test.ID)
+		if st := s.suites[e.Test.SuiteID]; st != nil {
+			st.started++
+		}
 	case "print":
 		if t := s.tests[e.TestID]; t != nil {
 			t.Prints = append(t.Prints, e.Message)
@@ -134,25 +154,35 @@ func (s *ShardState) Feed(line []byte) {
 		}
 	case "testDone":
 		t := s.tests[e.TestID]
-		if t == nil {
+		if t == nil || t.Result != "" {
 			return
 		}
 		t.Result, t.Skipped, t.Hidden = e.Result, e.Skipped, e.Hidden
 		if st := s.suites[s.testSuit[e.TestID]]; st != nil {
 			st.lastMs = e.Time
-			if e.Hidden {
-				if len(t.Name) > 8 && t.Name[:8] == "loading " {
-					st.loaded = true
-					st.loadFail = e.Result != "success"
-				}
-			} else {
+			st.finished++
+			if t.Name == "loading "+st.path {
+				st.loaded = e.Result == "success"
+				st.loadFail = e.Result != "success"
+			} else if !t.Hidden {
 				st.done++
+			}
+			if t.Name == "setUpAll" && t.Failed() {
+				st.blocked = true
 			}
 		}
 	case "done":
 		s.finished = true
+		s.terminal = true
 		s.success = e.Success != nil && *e.Success
 	}
+}
+
+// SuccessfulTerminal reports whether package:test emitted done:true.
+func (s *ShardState) SuccessfulTerminal() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.terminal && s.success
 }
 
 // ReadEvents feeds every line of r.
@@ -172,6 +202,42 @@ func (s *ShardState) ReadEvents(r io.Reader) error {
 	}
 }
 
+// ReadEventsStrict validates a complete package:test JSONL stream. It is used
+// by the normalizer, where accepting a truncated or malformed baseline would
+// make parity results misleading.
+func (s *ShardState) ReadEventsStrict(r io.Reader) error {
+	br := bufio.NewReaderSize(r, 1<<20)
+	lineNo := 0
+	for {
+		line, err := br.ReadBytes('\n')
+		if len(line) > 0 {
+			lineNo++
+			if line[len(line)-1] != '\n' {
+				return fmt.Errorf("events line %d is truncated", lineNo)
+			}
+			line = line[:len(line)-1]
+			var event rawEvent
+			if json.Unmarshal(line, &event) != nil || event.Type == "" {
+				return fmt.Errorf("events line %d is not a valid package:test event", lineNo)
+			}
+			if s.Finished() {
+				return fmt.Errorf("events line %d follows terminal done event", lineNo)
+			}
+			s.Feed(line)
+		}
+		if err != nil {
+			if err != io.EOF {
+				return err
+			}
+			break
+		}
+	}
+	if !s.Finished() {
+		return fmt.Errorf("events stream has no terminal done event")
+	}
+	return nil
+}
+
 // Finished reports whether the tester emitted its final done event.
 func (s *ShardState) Finished() bool {
 	s.mu.Lock()
@@ -186,7 +252,7 @@ func (s *ShardState) CompleteFiles() map[string]float64 {
 	defer s.mu.Unlock()
 	out := map[string]float64{}
 	for _, st := range s.suites {
-		if st.complete() {
+		if st.complete(s.terminal, s.success) {
 			out[st.path] = float64(st.lastMs-st.startMs) / 1000
 		}
 	}
@@ -199,7 +265,7 @@ func (s *ShardState) Results(files map[string]float64) []TestResult {
 	defer s.mu.Unlock()
 	var out []TestResult
 	for _, id := range s.order {
-		t := s.tests[id]
+		t := *s.tests[id]
 		if t.Result == "" {
 			t.Result = "error"
 			t.Errors = append(t.Errors, TestError{Message: "test did not finish"})
@@ -207,7 +273,21 @@ func (s *ShardState) Results(files map[string]float64) []TestResult {
 		if _, ok := files[t.File]; files != nil && !ok {
 			continue
 		}
-		out = append(out, *t)
+		out = append(out, t)
+	}
+	return out
+}
+
+// FinishedFailures returns tests that finished unsuccessfully in the given files.
+func (s *ShardState) FinishedFailures(files map[string]float64) []TestResult {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	var out []TestResult
+	for _, id := range s.order {
+		t := *s.tests[id]
+		if _, ok := files[t.File]; ok && t.Result != "" && t.Failed() {
+			out = append(out, t)
+		}
 	}
 	return out
 }
@@ -235,7 +315,7 @@ func (s *ShardState) Counts() Counts {
 		}
 	}
 	for _, st := range s.suites {
-		if st.complete() {
+		if st.complete(s.terminal, s.success) {
 			c.Files++
 		}
 	}
@@ -247,7 +327,7 @@ func (s *ShardState) Counts() Counts {
 func Normalize(results []TestResult) []string {
 	var out []string
 	for _, t := range results {
-		if t.Hidden {
+		if t.Hidden && !t.Failed() {
 			continue
 		}
 		sk := "false"
