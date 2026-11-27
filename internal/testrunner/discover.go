@@ -172,17 +172,19 @@ func FindConfig(testFile string) string {
 	}
 }
 
+const dartTrivia = `(?:\s|//[^\r\n]*|(?s:/\*.*?\*/))*`
+
 var (
-	fontRE      = regexp.MustCompile(`FontLoader\(|loadFontFromList`)
-	directiveRE = regexp.MustCompile(`(?ms)^\s*(?:import|export|part)\b([^;]*);`)
+	fontRE      = regexp.MustCompile(`\b(?:FontLoader` + dartTrivia + `\(|loadFontFromList\b)`)
+	directiveRE = regexp.MustCompile(`(?m)(?:^|;)` + dartTrivia + `(?:import|export|part)\b((?:'[^']*'|"[^"]*"|[^;'"])*)`)
 	uriRE       = regexp.MustCompile(`['"]([^'"]+)['"]`)
 )
 
 // SourceRegistersFonts reports whether Dart source registers fonts.
 func SourceRegistersFonts(src string) bool { return fontRE.MatchString(src) }
 
-// UsesFonts reports whether a test file, its config file, or a file it
-// reaches through relative imports under testDir registers fonts.
+// UsesFonts reports whether a test file, its config, or a reachable
+// same-package source file registers fonts.
 func UsesFonts(path, testDir string) bool {
 	packageRoot := filepath.Dir(testDir)
 	packageImports, _ := packageImportMap(packageRoot)
@@ -218,6 +220,27 @@ type fontScan struct {
 	deps  []string
 }
 
+func fontImportPath(from, ref string, packages map[string]*url.URL) string {
+	base := &url.URL{Scheme: "file", Path: from}
+	if packageRef, ok := strings.CutPrefix(ref, "package:"); ok {
+		name, path, found := strings.Cut(packageRef, "/")
+		base = packages[name]
+		if !found || base == nil {
+			return ""
+		}
+		ref = path
+	}
+	uri, err := url.Parse(ref)
+	if err != nil {
+		return ""
+	}
+	uri = base.ResolveReference(uri)
+	if uri.Scheme != "file" || (uri.Host != "" && uri.Host != "localhost") || !strings.HasSuffix(uri.Path, ".dart") {
+		return ""
+	}
+	return filepath.Clean(filepath.FromSlash(uri.Path))
+}
+
 // usesFonts walks the reference graph from path. cache holds one scan per file,
 // so a library shared by every test file is read once per Discover call.
 func usesFonts(path, testDir string, packageImports map[string]*url.URL, cache map[string]*fontScan) bool {
@@ -236,26 +259,9 @@ func usesFonts(path, testDir string, packageImports map[string]*url.URL, cache m
 		fs.fonts = SourceRegistersFonts(src)
 		for _, directive := range directiveRE.FindAllStringSubmatch(src, -1) {
 			for _, match := range uriRE.FindAllStringSubmatch(directive[1], -1) {
-				ref := match[1]
-				if !strings.HasSuffix(ref, ".dart") {
+				dep := fontImportPath(p, match[1], packageImports)
+				if dep == "" {
 					continue
-				}
-				var dep string
-				if strings.HasPrefix(ref, "package:") {
-					parts := strings.SplitN(strings.TrimPrefix(ref, "package:"), "/", 2)
-					base, ok := packageImports[parts[0]]
-					if !ok {
-						continue
-					}
-					relPath := ""
-					if len(parts) == 2 {
-						relPath = parts[1]
-					}
-					dep = filepath.FromSlash(base.ResolveReference(&url.URL{Path: relPath}).Path)
-				} else if strings.Contains(ref, ":") {
-					continue
-				} else {
-					dep = filepath.Join(filepath.Dir(p), filepath.FromSlash(ref))
 				}
 				if rel, err := filepath.Rel(packageRoot, dep); err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
 					continue

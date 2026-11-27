@@ -291,3 +291,66 @@ func TestUsesFontsFollowsSamePackageImportsAndParts(t *testing.T) {
 		t.Fatal("same-package package: import and reachable part should count as font use")
 	}
 }
+
+func TestUsesFontsResolvesDartDirectiveURIs(t *testing.T) {
+	root := t.TempDir()
+	write := func(rel, source string) string {
+		t.Helper()
+		path := filepath.Join(root, rel)
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(source), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return path
+	}
+	write(".dart_tool/package_config.json", `{"configVersion":2,"packages":[{"name":"member","rootUri":"../","packageUri":"lib/"}]}`)
+	font := write("lib/font helper.dart", "void register() { FontLoader('test'); }")
+	write("lib/empty.dart", "")
+	fontURI := (&url.URL{Scheme: "file", Path: font}).String()
+	for name, source := range map[string]string{
+		"relative":    "import '../lib/font%20helper.dart';",
+		"package":     "import 'package:member/font%20helper.dart';",
+		"file":        "import '" + fontURI + "';",
+		"same line":   "import '../lib/empty.dart'; import '../lib/font helper.dart';",
+		"comment gap": "import '../lib/empty.dart'; /* split */ import '../lib/font helper.dart';",
+	} {
+		t.Run(name, func(t *testing.T) {
+			testFile := write("test/uses_fonts_test.dart", source)
+			if !UsesFonts(testFile, filepath.Join(root, "test")) {
+				t.Fatalf("font registration resolved by Dart escaped isolation: %s", source)
+			}
+		})
+	}
+}
+
+func TestDiscoverFontGraphCyclesPartsAndMissingImport(t *testing.T) {
+	root := t.TempDir()
+	if err := os.Mkdir(filepath.Join(root, "test"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	write := func(name, src string) {
+		t.Helper()
+		if err := os.WriteFile(filepath.Join(root, "test", name), []byte(src), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("a_test.dart", "import 'a.dart';")
+	write("b_test.dart", "import 'b.dart';")
+	write("c_test.dart", "import 'missing.dart';")
+	write("d_test.dart", "import 'font.dart';")
+	write("a.dart", "import 'b.dart';\npart 'font.dart';")
+	write("b.dart", "export 'a.dart';\nimport 'missing.dart';")
+	write("font.dart", "part of 'a.dart';\nvoid register() { FontLoader('test'); }")
+	check := func(wantMissing bool) {
+		t.Helper()
+		files, err := Discover(root, nil)
+		if err != nil || len(files) != 4 || !files[0].Fonts || !files[1].Fonts || files[2].Fonts != wantMissing || !files[3].Fonts {
+			t.Fatalf("font discovery = %+v, %v; want fonts in a, b and d, and c=%t", files, err, wantMissing)
+		}
+	}
+	check(false)
+	write("missing.dart", "void register() { FontLoader('test'); }")
+	check(true)
+}

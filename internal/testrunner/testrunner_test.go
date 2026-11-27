@@ -79,10 +79,12 @@ func TestWeightsPreferTimingsAndScaleUnknownSizes(t *testing.T) {
 
 func TestSourceRegistersFonts(t *testing.T) {
 	for src, want := range map[string]bool{
-		"final l = FontLoader('x');":        true,
-		"await loadFontFromList(bytes);":    true,
-		"void main() { test('a', () {}); }": false,
-		"// FontLoader without a call":      false,
+		"final l = FontLoader('x');":               true,
+		"final l = FontLoader /* reason */ ('x');": true,
+		"final l = FontLoader \n('x');":            true,
+		"await loadFontFromList(bytes);":           true,
+		"void main() { test('a', () {}); }":        false,
+		"// FontLoader without a call":             false,
 	} {
 		if got := SourceRegistersFonts(src); got != want {
 			t.Errorf("%q: got %v want %v", src, got, want)
