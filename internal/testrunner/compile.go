@@ -2,16 +2,23 @@ package testrunner
 
 import (
 	"bytes"
+	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"fmt"
+	"io"
 	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"strconv"
 	"strings"
 	"sync"
+	"syscall"
+	"time"
+	"unicode"
 )
 
 // Env locates the Flutter SDK pieces the runner drives directly.
@@ -109,40 +116,68 @@ func (e *CompileError) Error() string {
 // frontend server's one-shot output: "result <key>", diagnostics, then
 // "<key> <dill> <errors>".
 func parseFrontendOutput(out string) (diag string, errCount int, ok bool) {
+	diag, _, errCount, ok = parseFrontendOutputForDill(out, "")
+	return diag, errCount, ok
+}
+
+func parseFrontendOutputForDill(out, expectedDill string) (diag, actualDill string, errCount int, ok bool) {
 	lines := strings.Split(out, "\n")
 	key := ""
 	var body []string
 	for _, l := range lines {
+		l = strings.TrimSuffix(l, "\r")
 		switch {
 		case key == "" && strings.HasPrefix(l, "result "):
 			key = strings.TrimSpace(strings.TrimPrefix(l, "result "))
+			if key == "" {
+				return strings.TrimSpace(out), "", 0, false
+			}
 		case key != "" && l == key:
 		case key != "" && strings.HasPrefix(l, key+" "):
-			f := strings.Fields(strings.TrimPrefix(l, key+" "))
-			if len(f) >= 2 {
-				fmt.Sscan(f[len(f)-1], &errCount)
-				return strings.TrimSpace(strings.Join(body, "\n")), errCount, true
+			rest := strings.TrimSpace(strings.TrimPrefix(l, key))
+			cut := strings.LastIndexFunc(rest, unicode.IsSpace)
+			if cut > 0 {
+				pathText := strings.TrimSpace(rest[:cut])
+				countText := strings.TrimSpace(rest[cut:])
+				var err error
+				errCount, err = strconv.Atoi(countText)
+				if err != nil || errCount < 0 {
+					return strings.TrimSpace(out), "", 0, false
+				}
+				actualDill = pathText
+				if expectedDill != "" && !sameFilePath(actualDill, expectedDill) {
+					return strings.TrimSpace(out), actualDill, 0, false
+				}
+				return strings.TrimSpace(strings.Join(body, "\n")), actualDill, errCount, true
 			}
 			body = append(body, l)
 		case key != "":
 			body = append(body, l)
 		}
 	}
-	return strings.TrimSpace(out), 0, false
+	return strings.TrimSpace(out), "", 0, false
+}
+
+func sameFilePath(a, b string) bool {
+	a, errA := filepath.Abs(filepath.Clean(a))
+	b, errB := filepath.Abs(filepath.Clean(b))
+	return errA == nil && errB == nil && a == b
 }
 
 // Compile runs the frontend server once per script, in parallel, and fails on
 // any diagnostic error or missing output. Each output dill is also linked into
 // cacheDir, and an earlier copy there seeds the incremental compiler so an
 // unchanged package recompiles in a fraction of the time.
-func (e Env) Compile(dir, cacheDir, packages string, scripts map[string]string) error {
+func (e Env) Compile(ctx context.Context, dir, cacheDir, packages string, scripts map[string]string) error {
+	ctx, cancel := context.WithTimeout(ctx, 5*time.Minute)
+	defer cancel()
 	var wg sync.WaitGroup
 	errs := make(chan error, len(scripts))
 	for script, dill := range scripts {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			errs <- e.compileOne(dir, cacheDir, packages, script, dill)
+			errs <- e.compileOne(ctx, dir, cacheDir, packages, script, dill)
 		}()
 	}
 	wg.Wait()
@@ -156,30 +191,99 @@ func (e Env) Compile(dir, cacheDir, packages string, scripts map[string]string) 
 	return errors.Join(all...)
 }
 
-func (e Env) compileOne(dir, cacheDir, packages, script, dill string) error {
-	_ = os.Remove(dill)
-	cached := filepath.Join(cacheDir, filepath.Base(dill))
+func (e Env) compileOne(ctx context.Context, dir, cacheDir, packages, script, dill string) error {
+	if err := os.Remove(dill); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return fmt.Errorf("remove stale compile output %s: %w", dill, err)
+	}
+	fingerprint, err := compileFingerprint(e, packages)
+	if err != nil {
+		return err
+	}
+	cached := filepath.Join(cacheDir, fmt.Sprintf("%s-%x", filepath.Base(dill), fingerprint[:8]))
 	initFrom := cached
 	if _, err := os.Stat(cached); err != nil {
 		initFrom = ""
 	}
-	cmd := exec.Command(e.DartAOT, e.frontendArgs(packages, dill, script, initFrom)...)
-	cmd.Dir = dir
-	cmd.Stdin = strings.NewReader("compile " + (&url.URL{Scheme: "file", Path: script}).String() + "\nquit\n")
-	var out bytes.Buffer
-	cmd.Stdout = &out
-	cmd.Stderr = &out
-	runErr := cmd.Run()
-	diag, n, ok := parseFrontendOutput(out.String())
-	if n > 0 || (ok && runErr != nil) {
-		return &CompileError{Script: script, Diagnostics: diag}
+	err = e.compileAttempt(ctx, dir, packages, script, dill, initFrom)
+	if err != nil && initFrom != "" && ctx.Err() == nil {
+		if removeErr := os.Remove(dill); removeErr != nil && !errors.Is(removeErr, os.ErrNotExist) {
+			return fmt.Errorf("remove failed warm compile output %s: %w", dill, removeErr)
+		}
+		err = e.compileAttempt(ctx, dir, packages, script, dill, "")
 	}
-	if _, err := os.Stat(dill); err != nil {
-		return &CompileError{Script: script, Diagnostics: strings.TrimSpace(out.String())}
+	if err != nil {
+		return err
 	}
 	if err := os.MkdirAll(cacheDir, 0o755); err != nil {
 		return err
 	}
 	_ = os.Remove(cached)
 	return os.Link(dill, cached)
+}
+
+func (e Env) compileAttempt(ctx context.Context, dir, packages, script, dill, initFrom string) error {
+	cmd := exec.CommandContext(ctx, e.DartAOT, e.frontendArgs(packages, dill, script, initFrom)...)
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	cmd.Cancel = func() error {
+		killProcessGroup(cmd)
+		return nil
+	}
+	cmd.WaitDelay = 500 * time.Millisecond
+	cmd.Dir = dir
+	cmd.Stdin = strings.NewReader("compile " + (&url.URL{Scheme: "file", Path: script}).String() + "\nquit\n")
+	var out bytes.Buffer
+	cmd.Stdout = &out
+	cmd.Stderr = &out
+	runErr := cmd.Run()
+	if runErr != nil {
+		killProcessGroup(cmd)
+	}
+	diag, _, n, framed := parseFrontendOutputForDill(out.String(), dill)
+	if ctx.Err() != nil {
+		return fmt.Errorf("compile of %s canceled: %w", script, ctx.Err())
+	}
+	if runErr != nil {
+		if diag == "" {
+			diag = strings.TrimSpace(out.String())
+		}
+		if diag != "" {
+			diag += "\n"
+		}
+		return &CompileError{Script: script, Diagnostics: diag + runErr.Error()}
+	}
+	if !framed || n > 0 {
+		return &CompileError{Script: script, Diagnostics: diag}
+	}
+	st, err := os.Stat(dill)
+	if err != nil {
+		return &CompileError{Script: script, Diagnostics: strings.TrimSpace(out.String())}
+	}
+	if !st.Mode().IsRegular() || st.Size() == 0 {
+		return &CompileError{Script: script, Diagnostics: fmt.Sprintf("frontend produced no usable dill at %s\n%s", dill, strings.TrimSpace(out.String()))}
+	}
+	return nil
+}
+
+func compileFingerprint(e Env, packages string) ([32]byte, error) {
+	var zero [32]byte
+	f, err := os.Open(packages)
+	if err != nil {
+		return zero, err
+	}
+	h := sha256.New()
+	if _, err := io.Copy(h, f); err != nil {
+		_ = f.Close()
+		return zero, err
+	}
+	if err := f.Close(); err != nil {
+		return zero, err
+	}
+	version, err := json.Marshal(e.Version)
+	if err != nil {
+		return zero, err
+	}
+	_, _ = io.WriteString(h, e.FlutterRoot+"\x00"+e.DartAOT+"\x00"+e.Frontend+"\x00"+e.PlatformDir+"\x00")
+	_, _ = h.Write(version)
+	copy(zero[:], h.Sum(nil))
+	return zero, nil
 }
