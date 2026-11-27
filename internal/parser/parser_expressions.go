@@ -9,7 +9,7 @@ import (
 )
 
 func (this *Parser) AllowedToShortcutParseExpression() bool {
-	return true
+	return this.mode == parseFull
 }
 
 func (this *Parser) isIdentifierOrQuestionIdentifier(token *scanner.Token) bool {
@@ -428,6 +428,9 @@ func (this *Parser) ParseExpressionFunctionBody(token *scanner.Token, ofFunction
 }
 
 func (this *Parser) ParseExpression(token *scanner.Token) *scanner.Token {
+	if this.mode != parseFull {
+		return this.skipExpression(token)
+	}
 	if func() int { _p := this.ExpressionDepth; this.ExpressionDepth++; return _p }() > 500 {
 		var next *scanner.Token = nonNull(token.Next)
 		this.ReportRecoverableError(next, diag.StackOverflow)
@@ -1538,6 +1541,9 @@ func (this *Parser) ParseSingleLiteralString(token *scanner.Token) *scanner.Toke
 }
 
 func (this *Parser) ParseIdentifierExpression(token *scanner.Token) *scanner.Token {
+	if this.mode != parseFull {
+		return nonNull(token.Next)
+	}
 	var next *scanner.Token = nonNull(token.Next)
 	if next.Kind() == scanner.KEYWORD_TOKEN && (strEq(next.StringValue(), strp("this"))) {
 		this.Listener.HandleThisExpression(next, IdentifierContextExpression)
@@ -1638,6 +1644,9 @@ func (this *Parser) ParseArgumentsOptMetadata(token *scanner.Token, hasTypeArgum
 }
 
 func (this *Parser) ParseArgumentsOpt(token *scanner.Token) *scanner.Token {
+	if this.mode != parseFull {
+		return this.SkipArgumentsOpt(token)
+	}
 	var next *scanner.Token = nonNull(token.Next)
 	if !next.IsA(scanner.TokenTypeOpenParen) {
 		this.Listener.HandleNoArguments(next)

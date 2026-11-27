@@ -1096,6 +1096,9 @@ func (this *Parser) ParseBlock(token *scanner.Token, blockKind *BlockKind) *scan
 }
 
 func (this *Parser) ParseInvalidBlock(token *scanner.Token) *scanner.Token {
+	if this.mode != parseFull {
+		return this.SkipBlock(token)
+	}
 	var begin *scanner.Token = nonNull(token.Next)
 	var originalListener Listener = this.Listener
 	this.Listener = func() ForwardingListener {

@@ -1149,6 +1149,9 @@ func (this *Parser) ParseRedirectingFactoryBody(token *scanner.Token) *scanner.T
 }
 
 func (this *Parser) ParseFunctionBody(token *scanner.Token, ofFunctionExpression bool, allowAbstract bool) *scanner.Token {
+	if this.mode != parseFull {
+		return this.SkipFunctionBody(token, ofFunctionExpression, allowAbstract)
+	}
 	var next *scanner.Token = nonNull(token.Next)
 	if next.IsA(scanner.KeywordNative) {
 		var nativeToken *scanner.Token = next

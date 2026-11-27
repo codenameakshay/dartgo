@@ -1155,6 +1155,9 @@ func (this *Parser) RewriteSquareBrackets(token *scanner.Token) *scanner.Token {
 }
 
 func (this *Parser) ParseClassOrMixinOrExtensionBody(token *scanner.Token, kind DeclarationKind, enclosingDeclarationName *string) *scanner.Token {
+	if this.mode == parseTopLevel {
+		return this.SkipClassOrMixinOrExtensionBody(token)
+	}
 	var begin *scanner.Token = func() *scanner.Token { var _v *scanner.Token = nonNull(token.Next); token = _v; return _v }()
 	this.Listener.BeginClassOrMixinOrExtensionBody(kind, token)
 	var count int = 0

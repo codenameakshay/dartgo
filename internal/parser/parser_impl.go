@@ -7,6 +7,8 @@ import (
 )
 
 type Parser struct {
+	mode                                   parseMode
+	skipParser                             *Parser
 	Listener                               Listener
 	MayParseFunctionExpressions            bool
 	AsyncState                             AsyncModifier
