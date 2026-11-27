@@ -68,7 +68,7 @@ done
 echo "== compile error exits nonzero"
 copy="$work/pkgcopy"
 mkdir -p "$copy"
-rsync -a --exclude 'build/dartgo_test' "$pkg"/ "$copy"/
+rsync -a --include='/build/' --include='/build/unit_test_assets/***' --exclude='/build/*' "$pkg"/ "$copy"/
 victim=$(find "$copy/test" -name '*_test.dart' | sort | head -1)
 printf '\nint broken = ;\n' >> "$victim"
 (cd "$copy" && perl -e 'alarm 300; exec @ARGV' "$dgt" > "$work/ce.out" 2> "$work/ce.err")
