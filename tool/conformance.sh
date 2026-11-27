@@ -2,6 +2,8 @@
 # Compare the Go port with the official Dart code on every .dart file under each root.
 # usage: tool/conformance.sh [tokens|parse] <root>...
 # tokens (the default) compares scanner output, parse compares parser events.
+# An argument that is not a directory is split on whitespace into roots, so an
+# unquoted $ROOTS works in shells that do not split it themselves.
 # Exit 0 only when every file's output is byte-identical.
 set -eu
 cd "$(dirname "$0")/.."
@@ -19,7 +21,8 @@ else
 fi
 go build -o out/dartgo ./cmd/dartgo
 rc=0
-for root in "$@"; do
+check() {
+  root=$1
   "$oracle" hash "$root" > out/want.txt
   out/dartgo "$mode" hash "$root" > out/got.txt
   files=$(wc -l < out/want.txt | tr -d ' ')
@@ -29,6 +32,15 @@ for root in "$@"; do
     rc=1
     echo "$root: $files files, $(diff out/want.txt out/got.txt | grep -c '^[<>]') differing lines"
     diff out/want.txt out/got.txt | grep '^[<>]' | head -5 | cut -f1
+  fi
+}
+for arg in "$@"; do
+  if [ -d "$arg" ]; then
+    check "$arg"
+  else
+    set -f
+    for root in $arg; do check "$root"; done
+    set +f
   fi
 done
 exit $rc
