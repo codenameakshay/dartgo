@@ -70,6 +70,7 @@ func Discover(root string, args []string) ([]TestFile, error) {
 	}
 	sort.Strings(paths)
 	fontPackages, _ := packageImportMap(root)
+	fontCache := map[string]*fontScan{}
 	files := make([]TestFile, 0, len(paths))
 	for _, p := range paths {
 		if missing[p] {
@@ -84,7 +85,7 @@ func Discover(root string, args []string) ([]TestFile, error) {
 			Path:   p,
 			Size:   st.Size(),
 			Config: FindConfig(p),
-			Fonts:  usesFonts(p, filepath.Join(root, "test"), fontPackages),
+			Fonts:  usesFonts(p, filepath.Join(root, "test"), fontPackages, fontCache),
 		})
 	}
 	return files, nil
@@ -185,7 +186,7 @@ func SourceRegistersFonts(src string) bool { return fontRE.MatchString(src) }
 func UsesFonts(path, testDir string) bool {
 	packageRoot := filepath.Dir(testDir)
 	packageImports, _ := packageImportMap(packageRoot)
-	return usesFonts(path, testDir, packageImports)
+	return usesFonts(path, testDir, packageImports, map[string]*fontScan{})
 }
 
 func packageImportMap(packageRoot string) (map[string]*url.URL, error) {
@@ -211,23 +212,28 @@ func packageImportMap(packageRoot string) (map[string]*url.URL, error) {
 	return packageImports, nil
 }
 
-func usesFonts(path, testDir string, packageImports map[string]*url.URL) bool {
+// fontScan is one file's own font registration and the same-package files it references.
+type fontScan struct {
+	fonts bool
+	deps  []string
+}
+
+// usesFonts walks the reference graph from path. cache holds one scan per file,
+// so a library shared by every test file is read once per Discover call.
+func usesFonts(path, testDir string, packageImports map[string]*url.URL, cache map[string]*fontScan) bool {
 	packageRoot := filepath.Dir(testDir)
-	seen := map[string]bool{}
-	var walk func(p string) bool
-	walk = func(p string) bool {
-		if seen[p] {
-			return false
+	scan := func(p string) *fontScan {
+		if fs, ok := cache[p]; ok {
+			return fs
 		}
-		seen[p] = true
+		fs := &fontScan{}
+		cache[p] = fs
 		b, err := os.ReadFile(p)
 		if err != nil {
-			return false
+			return fs
 		}
 		src := string(b)
-		if SourceRegistersFonts(src) {
-			return true
-		}
+		fs.fonts = SourceRegistersFonts(src)
 		for _, directive := range directiveRE.FindAllStringSubmatch(src, -1) {
 			for _, match := range uriRE.FindAllStringSubmatch(directive[1], -1) {
 				ref := match[1]
@@ -236,8 +242,7 @@ func usesFonts(path, testDir string, packageImports map[string]*url.URL) bool {
 				}
 				var dep string
 				if strings.HasPrefix(ref, "package:") {
-					pkgAndPath := strings.TrimPrefix(ref, "package:")
-					parts := strings.SplitN(pkgAndPath, "/", 2)
+					parts := strings.SplitN(strings.TrimPrefix(ref, "package:"), "/", 2)
 					base, ok := packageImports[parts[0]]
 					if !ok {
 						continue
@@ -246,8 +251,7 @@ func usesFonts(path, testDir string, packageImports map[string]*url.URL) bool {
 					if len(parts) == 2 {
 						relPath = parts[1]
 					}
-					depURI := base.ResolveReference(&url.URL{Path: relPath})
-					dep = filepath.FromSlash(depURI.Path)
+					dep = filepath.FromSlash(base.ResolveReference(&url.URL{Path: relPath}).Path)
 				} else if strings.Contains(ref, ":") {
 					continue
 				} else {
@@ -256,9 +260,25 @@ func usesFonts(path, testDir string, packageImports map[string]*url.URL) bool {
 				if rel, err := filepath.Rel(packageRoot, dep); err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
 					continue
 				}
-				if walk(dep) {
-					return true
-				}
+				fs.deps = append(fs.deps, dep)
+			}
+		}
+		return fs
+	}
+	seen := map[string]bool{}
+	var walk func(p string) bool
+	walk = func(p string) bool {
+		if seen[p] {
+			return false
+		}
+		seen[p] = true
+		fs := scan(p)
+		if fs.fonts {
+			return true
+		}
+		for _, dep := range fs.deps {
+			if walk(dep) {
+				return true
 			}
 		}
 		return false
