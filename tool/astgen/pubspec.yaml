@@ -1,0 +1,12 @@
+name: astgen
+publish_to: none
+environment:
+  sdk: ^3.13.0
+dependencies:
+  analyzer: 14.1.0-dev
+  path: any
+dependency_overrides:
+  _fe_analyzer_shared:
+    path: /Users/codenameakshay/.cache/dartgo/sdk/pkg/_fe_analyzer_shared
+  analyzer:
+    path: /Users/codenameakshay/.cache/dartgo/sdk/pkg/analyzer

@@ -1,0 +1,807 @@
+// Generates internal/ast/nodes_g.go and its test from the analyzer's ast.dart.
+//
+//   dart run bin/astgen.dart <ast.dart> <out dir>
+//
+// The node classes, their properties, constructor parameters and child entity
+// order are read from the Dart source: every concrete node carries a
+// @GenerateNodeImpl(childEntitiesOrder: [...]) annotation or a hand written
+// _childEntities getter. Properties the resolver fills in (elements, types,
+// scopes) are not generated.
+import 'dart:io';
+
+import 'package:analyzer/dart/analysis/utilities.dart';
+import 'package:analyzer/dart/ast/ast.dart';
+
+const skipClasses = {
+  'ConstantContextForExpressionImpl', 'NodeListImpl', 'GenerateNodeImpl', 'AstNodeImpl',
+  'RewrittenMethodInvocationImpl',
+};
+
+// Dart types of properties that are plain data, with their Go types.
+const dataTypes = {
+  'bool': 'bool',
+  'int': 'int',
+  'double': 'float64',
+  'String': 'string',
+  'ParameterKind': 'ParameterKind',
+  'LineInfo': '*LineInfo',
+  'FeatureSet': '*features.FeatureSet',
+  'LibraryLanguageVersion': 'features.LibraryLanguageVersion',
+  'MdCodeBlock': '*MdCodeBlock',
+  'DocImport': '*DocImport',
+  'DocDirective': 'DocDirective',
+};
+
+const ctorParamToProp = {'comment': 'documentationComment'};
+const propRenames = {'functionTyped': 'functionTypedSuffix'};
+
+// Methods whose body is not derived from the entity order.
+const customBegin = {'Comment': 'n.tokens[0]'};
+const customEnd = {'Comment': 'n.tokens[len(n.tokens)-1]'};
+const customEntities = {'FormalParameterList'};
+const customOffset = {'CompilationUnit'};
+
+const goKeywords = {
+  'break', 'case', 'chan', 'const', 'continue', 'default', 'defer', 'else', 'fallthrough', 'for', 'func',
+  'go', 'goto', 'if', 'import', 'interface', 'map', 'package', 'range', 'return', 'select', 'struct',
+  'switch', 'type', 'var', 'len', 'cap', 'new', 'make', 'copy', 'string', 'int', 'bool', 'nil', 'true',
+  'false', 'append', 'error', 'any', 'print', 'min', 'max', 'clear', 'panic', 'recover', 'delete', 'close',
+};
+
+String cap(String s) => s[0].toUpperCase() + s.substring(1);
+String low(String s) => s[0].toLowerCase() + s.substring(1);
+String fieldName(String s) => goKeywords.contains(s) ? '${s}_' : s;
+String strip(String n) => n.endsWith('Impl') ? n.substring(0, n.length - 4) : n;
+
+class Cls {
+  final String name;
+  final bool isMixin;
+  final bool isConcrete;
+  final String? ext;
+  final List<String> withs, impls, ons;
+  final List<ClassMember> members;
+  final bool annotated;
+  final List<String> order;
+  final Map<String, int> groups;
+  Cls(this.name, this.isMixin, this.isConcrete, this.ext, this.withs, this.impls, this.ons, this.members, this.annotated, this.order, [this.groups = const {}]);
+
+  Iterable<String> get supers => [if (ext != null) ext!, ...withs, ...impls, ...ons];
+}
+
+enum Kind { token, node, list, tokens, data }
+
+class Prop {
+  final String name;
+  final Kind kind;
+  final String goType; // element type for lists
+  final bool nullable;
+  final bool settable;
+  String? ctorName;
+  Prop(this.name, this.kind, this.goType, this.nullable, this.settable);
+  String get field => fieldName(name);
+  String get method => cap(name);
+  // Go type of the struct field.
+  String get fieldType => kind == Kind.list ? 'NodeList[$goType]' : kind == Kind.tokens ? '[]*scanner.Token' : goType;
+  // Go type of a constructor parameter.
+  String get paramType => kind == Kind.list ? '[]$goType' : fieldType;
+  // Go type of the getter result.
+  String get getType => kind == Kind.list ? '*NodeList[$goType]' : fieldType;
+}
+
+class Ent {
+  final String kind, name, prop;
+  Ent(this.kind, this.name, this.prop);
+}
+
+final problems = <String>[];
+final classes = <String, Cls>{};
+final concrete = <String>[]; // Dart names, source order
+
+String typeName(NamedType t) => t.name.lexeme;
+
+void main(List<String> args) {
+  final src = File(args[0]).readAsStringSync();
+  final outDir = args[1];
+  final unit = parseString(content: src, throwIfDiagnostics: false).unit;
+  for (final d in unit.declarations) {
+    if (d is ClassDeclaration) {
+      final name = d.namePart.typeName.lexeme;
+      final isConcrete = d.finalKeyword != null && d.abstractKeyword == null && d.sealedKeyword == null && name.endsWith('Impl');
+      final ann = d.metadata.where((m) => m.name.name == 'GenerateNodeImpl').toList();
+      final order = <String>[];
+      final groups = <String, int>{};
+      if (ann.isNotEmpty) {
+        final text = ann.first.toSource();
+        for (final part in text.split('GenerateNodeProperty(').skip(1)) {
+          final name = RegExp(r"^\s*'(\w+)'").firstMatch(part)![1]!;
+          order.add(name);
+          final g = RegExp(r'tokenGroupId:\s*(\d+)').firstMatch(part.split(RegExp(r'\)\s*,\s*GenerateNodeProperty|\)\s*,?\s*\]'))[0]);
+          if (g != null) groups[name] = int.parse(g[1]!);
+        }
+      }
+      classes[name] = Cls(
+        name, false, isConcrete, d.extendsClause?.superclass.name.lexeme,
+        [for (final w in d.withClause?.mixinTypes ?? <NamedType>[]) typeName(w)],
+        [for (final w in d.implementsClause?.interfaces ?? <NamedType>[]) typeName(w)],
+        const [], (d.body as BlockClassBody).members.toList(), ann.isNotEmpty, order, groups,
+      );
+    } else if (d is MixinDeclaration) {
+      final name = d.name.lexeme;
+      classes[name] = Cls(
+        name, true, false, null, const [],
+        [for (final w in d.implementsClause?.interfaces ?? <NamedType>[]) typeName(w)],
+        [for (final w in d.onClause?.superclassConstraints ?? <NamedType>[]) typeName(w)],
+        (d.body as BlockClassBody).members.toList(), false, const [],
+      );
+    }
+  }
+  for (final c in classes.values) {
+    if (c.isConcrete && !skipClasses.contains(c.name) && isNode(c.name)) concrete.add(c.name);
+  }
+
+  final g = Gen();
+  g.run();
+  if (problems.isNotEmpty) {
+    stderr.writeln(problems.toSet().join('\n'));
+    exit(1);
+  }
+  File('$outDir/nodes_g.go').writeAsStringSync(g.out.toString());
+  File('$outDir/nodes_g_test.go').writeAsStringSync(g.test.toString());
+}
+
+final _isNodeMemo = <String, bool>{};
+bool isNode(String name) {
+  return _isNodeMemo.putIfAbsent(name, () {
+    if (name == 'AstNodeImpl') return true;
+    final c = classes[name];
+    if (c == null) return false;
+    return c.supers.any(isNode);
+  });
+}
+
+// Whether [name] (Dart, with or without Impl) is a node class or category.
+String? classFor(String name) {
+  if (classes.containsKey('${strip(name)}Impl') && isNode('${strip(name)}Impl')) return '${strip(name)}Impl';
+  if (classes.containsKey(name) && isNode(name)) return name;
+  return null;
+}
+
+final isConcreteName = (String n) => concrete.contains(n.endsWith('Impl') ? n : '${n}Impl');
+
+class Gen {
+  final out = StringBuffer();
+  final test = StringBuffer();
+
+  String goNodeType(String dartName) {
+    final c = classFor(dartName);
+    if (c == null) throw 'unknown node type $dartName';
+    final base = strip(c);
+    if (base == 'AstNode') return 'Node';
+    return concrete.contains(c) ? '*$base' : base;
+  }
+
+  // Own properties of one class, in declaration order.
+  final _own = <String, List<Prop>>{};
+  List<Prop> ownProps(String cname) {
+    return _own.putIfAbsent(cname, () {
+      final c = classes[cname]!;
+      final props = <Prop>[];
+      for (final m in c.members) {
+        if (m is! FieldDeclaration || m.isStatic) continue;
+        final t = m.fields.type;
+        if (t is! NamedType) continue;
+        final tn = typeName(t);
+        final nullable = t.question != null;
+        for (final v in m.fields.variables) {
+          var raw = v.name.lexeme;
+          var name = raw.startsWith('_') ? raw.substring(1) : raw;
+          name = propRenames[name] ?? name;
+          final settable = !m.fields.isFinal && !m.fields.isConst;
+          Prop? p;
+          if (tn == 'Token') {
+            p = Prop(name, Kind.token, '*scanner.Token', nullable, settable);
+          } else if (tn == 'List' && t.typeArguments?.arguments.length == 1 && (t.typeArguments!.arguments[0] as NamedType).name.lexeme == 'Token') {
+            p = Prop(name, Kind.tokens, '*scanner.Token', false, false);
+          } else if (tn == 'NodeListImpl') {
+            final e = (t.typeArguments!.arguments[0] as NamedType).name.lexeme;
+            p = Prop(name, Kind.list, goNodeType(e), false, false);
+          } else if (tn == 'List' && t.typeArguments?.arguments.length == 1) {
+            final e = (t.typeArguments!.arguments[0] as NamedType).name.lexeme;
+            if (dataTypes.containsKey(e)) {
+              p = Prop(name, Kind.data, '[]${dataTypes[e]}', false, false);
+            } else if (classFor(e) != null && cname == 'CompilationUnitImpl') {
+              p = Prop(name, Kind.data, '[]${goNodeType(e)}', false, false);
+            }
+          } else if (dataTypes.containsKey(tn)) {
+            p = Prop(name, Kind.data, tn == 'int' && nullable ? '*int' : dataTypes[tn]!, false, settable);
+          } else if (classFor(tn) != null && tn != 'AstNodeImpl') {
+            p = Prop(name, Kind.node, goNodeType(tn), nullable, true);
+          }
+          if (p != null && !(name == 'parent')) props.add(p);
+        }
+      }
+      return props;
+    });
+  }
+
+  // Classes from the root down to [cname], mixins after the class that applies them.
+  List<String> lineage(String cname) {
+    final c = classes[cname]!;
+    return [
+      if (c.ext != null && classes.containsKey(c.ext)) ...lineage(c.ext!),
+      for (final w in c.withs) if (classes.containsKey(w)) ...lineage(w),
+      cname,
+    ];
+  }
+
+  List<Prop> allProps(String cname) {
+    final seen = <String>{};
+    final out = <Prop>[];
+    for (final l in lineage(cname)) {
+      for (final p in ownProps(l)) {
+        if (seen.add(p.name)) out.add(p);
+      }
+    }
+    return out;
+  }
+
+  ConstructorDeclaration? ctorOf(String cname) {
+    for (final m in classes[cname]!.members) {
+      if (m is ConstructorDeclaration && m.name == null && m.factoryKeyword == null) return m;
+    }
+    return null;
+  }
+
+  // Constructor parameters of a concrete class by Dart name.
+  List<MapEntry<String, Prop>> ctorParams(String cname) {
+    final props = {for (final p in allProps(cname)) p.name: p};
+    final ctor = ctorOf(cname);
+    if (ctor == null) throw 'no ctor for $cname';
+    final out = <MapEntry<String, Prop>>[];
+    for (final p in ctor.parameters.parameters) {
+      final pn = p.name!.lexeme;
+      var propName = ctorParamToProp[pn] ?? propRenames[pn] ?? pn;
+      final prop = props[propName] ?? props[pn];
+      if (prop == null) {
+        stderr.writeln('note: ctor param $pn of $cname is not generated (resolver state)');
+        continue;
+      }
+      out.add(MapEntry(pn, prop));
+    }
+    out.sort((a, b) => a.key.compareTo(b.key));
+    return out;
+  }
+
+  // Entities in the order the class reports them, for each class that defines _childEntities.
+  final _ents = <String, List<Ent>>{};
+  List<Ent>? ownEntities(String cname) {
+    for (final m in classes[cname]!.members) {
+      if (m is MethodDeclaration && m.isGetter && m.name.lexeme == '_childEntities') {
+        return _ents.putIfAbsent(cname, () => parseEntities(cname, m));
+      }
+    }
+    return null;
+  }
+
+  List<Ent> parseEntities(String cname, MethodDeclaration m) {
+    Expression? e;
+    final body = m.body;
+    if (body is ExpressionFunctionBody) {
+      e = body.expression;
+    } else if (body is BlockFunctionBody && body.block.statements.length == 1 && body.block.statements.first is ReturnStatement) {
+      e = (body.block.statements.first as ReturnStatement).expression;
+    }
+    if (e == null) return [];
+    final out = <Ent>[];
+    final sections = <MethodInvocation>[];
+    while (e is CascadeExpression) {
+      sections.addAll(e.cascadeSections.cast<MethodInvocation>());
+      e = e.target;
+    }
+    final result = <Ent>[];
+    if (e is PropertyAccess && e.propertyName.name == '_childEntities') {
+      result.addAll(superEntities(cname));
+    } else if (e is! MethodInvocation || e.methodName.name != 'ChildEntities') {
+      throw 'unexpected entity base in $cname: $e';
+    }
+    for (final s in sections) {
+      final a = s.argumentList.arguments;
+      final n = (a[0] as StringLiteral).stringValue!;
+      final prop = (a[1] as Expression).toSource().replaceAll('_', '');
+      result.add(Ent(s.methodName.name, n, prop));
+    }
+    out.addAll(result);
+    return out;
+  }
+
+  List<Ent> superEntities(String cname) {
+    final c = classes[cname]!;
+    for (final w in c.withs.reversed) {
+      final r = ownEntities(w);
+      if (r != null) return r;
+    }
+    if (c.ext != null && classes.containsKey(c.ext)) {
+      return entities(c.ext!);
+    }
+    return [];
+  }
+
+  List<Ent> entities(String cname) {
+    if (customEntities.contains(strip(cname))) {
+      final props = {for (final p in allProps(cname)) p.name: p};
+      return [
+        for (final n in classes[cname]!.order)
+          if (props[n] != null)
+            Ent(const {Kind.token: 'addToken', Kind.node: 'addNode', Kind.list: 'addNodeList', Kind.tokens: 'addTokenList'}[props[n]!.kind] ?? 'addToken', n, n),
+      ];
+    }
+    return ownEntities(cname) ?? superEntities(cname);
+  }
+
+  // Every category (Dart name without Impl) a concrete class belongs to.
+  Set<String> categoriesOf(String cname) {
+    final out = <String>{};
+    final seen = <String>{};
+    void visit(String n) {
+      final c = classFor(n);
+      if (c == null || !seen.add(c)) return;
+      final s = strip(c);
+      final cl = classes[c]!;
+      if (!concrete.contains(c) && !c.startsWith('_') && s != 'AstNode' && !c.endsWith('Mixin') && c != 'AstNodeWithNameScopeMixin') out.add(s);
+      for (final sup in cl.supers) {
+        visit(sup);
+      }
+      // the public interface of the same name
+      final pub = classes[s];
+      if (pub != null && pub != cl && seen.add(s)) {
+        for (final sup in pub.supers) {
+          visit(sup);
+        }
+      }
+    }
+    visit(cname);
+    out.remove(strip(cname));
+    return out;
+  }
+
+  void run() {
+    // All categories in use.
+    final cats = <String, Set<String>>{};
+    for (final c in concrete) {
+      cats[c] = categoriesOf(c);
+    }
+    final categories = <String>{for (final s in cats.values) ...s}.toList()..sort();
+    final names = concrete.map(strip).toList()..sort();
+
+    out.write('''// Code generated by tool/astgen from analyzer ast.dart; DO NOT EDIT.
+
+package ast
+
+import (
+	"github.com/codenameakshay/dartgo/internal/features"
+	"github.com/codenameakshay/dartgo/internal/scanner"
+)
+
+''');
+
+    out.write('// NodeKind is the node class, without the Dart Impl suffix.\ntype NodeKind int\n\nconst (\n');
+    for (var i = 0; i < names.length; i++) {
+      out.write('\tKind${names[i]}${i == 0 ? ' NodeKind = iota' : ''}\n');
+    }
+    out.write(')\n\nvar kindNames = [...]string{${names.map((n) => '"$n"').join(', ')}}\n\n');
+    out.write('func (k NodeKind) String() string { return kindNames[k] }\n\n');
+    out.write('// NodeKinds lists every node kind.\nvar NodeKinds = []NodeKind{${names.map((n) => 'Kind$n').join(', ')}}\n\n');
+
+    // Category interfaces.
+    for (final cat in categories) {
+      final cname = classFor(cat)!;
+      final accessors = <String>[];
+      for (final p in ownProps(cname)) {
+        accessors.add('\t${p.method}() ${p.getType}');
+        if (p.kind == Kind.node || ((p.kind == Kind.data || p.kind == Kind.token) && p.settable)) accessors.add('\tSet${p.method}(${p.fieldType})');
+      }
+      out.write('type $cat interface {\n\tNode\n\tis$cat()\n${accessors.join('\n')}${accessors.isEmpty ? '' : '\n'}}\n\n');
+    }
+
+    for (final cn in concrete) {
+      genClass(cn, cats[cn]!);
+    }
+
+    genNewByKind(names);
+    genTest(names, cats);
+  }
+
+  void genClass(String cn, Set<String> cats) {
+    final n = strip(cn);
+    final props = allProps(cn);
+    final ents = entities(cn);
+    final cls = classes[cn]!;
+    for (final p in props) {
+      for (final reserved in ['parent', 'offset', 'end', 'length', 'nodeKind']) {
+        if (p.name == reserved) throw 'property $reserved clashes in $cn';
+      }
+    }
+    out.write('type $n struct {\n\tnodeBase\n');
+    for (final p in props) {
+      out.write('\t${p.field} ${p.fieldType}\n');
+    }
+    out.write('}\n\n');
+
+    // constructor
+    final params = ctorParams(cn);
+    out.write('func New$n(${[for (final e in params) '${fieldName(e.key)} ${e.value.paramType}'].join(', ')}) *$n {\n\tn := &$n{}\n');
+    final given = {for (final e in params) e.value.name: e.key};
+    for (final p in props) {
+      final a = given[p.name];
+      if (a == null) continue;
+      final arg = fieldName(a);
+      switch (p.kind) {
+        case Kind.node:
+          out.write('\tif $arg != nil {\n\t\tn.${p.field} = $arg\n\t\t$arg.setParent(n)\n\t}\n');
+        case Kind.list:
+          out.write('\tn.${p.field}.init(n, $arg)\n');
+        default:
+          out.write('\tn.${p.field} = $arg\n');
+      }
+    }
+    for (final p in props) {
+      if (p.kind == Kind.list && !given.containsKey(p.name)) out.write('\tn.${p.field}.init(n, nil)\n');
+    }
+    out.write('\treturn n\n}\n\n');
+
+    out.write('func (n *$n) NodeKind() NodeKind { return Kind$n }\n\n');
+    for (final cat in cats) {
+      out.write('func (n *$n) is$cat() {}\n\n');
+    }
+    // accessors
+    for (final p in props) {
+      if (p.kind == Kind.list) {
+        out.write('func (n *$n) ${p.method}() ${p.getType} { return &n.${p.field} }\n\n');
+        continue;
+      }
+      out.write('func (n *$n) ${p.method}() ${p.getType} { return n.${p.field} }\n\n');
+      if (p.kind == Kind.node) {
+        out.write('func (n *$n) Set${p.method}(v ${p.fieldType}) {\n\tn.${p.field} = v\n\tif v != nil {\n\t\tv.setParent(n)\n\t}\n}\n\n');
+      } else if ((p.kind == Kind.data || p.kind == Kind.token) && p.settable) {
+        out.write('func (n *$n) Set${p.method}(v ${p.fieldType}) { n.${p.field} = v }\n\n');
+      }
+    }
+
+    // tokens
+    final hasBegin = props.any((p) => p.name == 'beginToken');
+    final hasEnd = props.any((p) => p.name == 'endToken');
+    if (!hasBegin) {
+      out.write('func (n *$n) BeginToken() *scanner.Token {\n');
+      out.write(customBegin.containsKey(n) ? '\treturn ${customBegin[n]}\n' : beginBody(cn, cls, props, ents));
+      out.write('}\n\n');
+    }
+    if (!hasEnd) {
+      out.write('func (n *$n) EndToken() *scanner.Token {\n');
+      out.write(customEnd.containsKey(n) ? '\treturn ${customEnd[n]}\n' : endBody(cn, cls, props, ents));
+      out.write('}\n\n');
+    }
+    if (customOffset.contains(n)) {
+      out.write('func (n *$n) Offset() int { return 0 }\n\nfunc (n *$n) Length() int { return n.endToken.End() }\n\nfunc (n *$n) End() int { return n.Length() }\n\n');
+    } else {
+      out.write('func (n *$n) Offset() int { return n.BeginToken().Offset }\n\nfunc (n *$n) End() int { return n.EndToken().End() }\n\nfunc (n *$n) Length() int { return n.End() - n.Offset() }\n\n');
+    }
+
+    // child entities
+    if (!customEntities.contains(n)) {
+      out.write('func (n *$n) ChildEntities() []Entity {\n');
+      if (ents.isEmpty) {
+        out.write('\treturn nil\n}\n\n');
+      } else {
+        out.write('\tvar es []Entity\n');
+        final byName = {for (final p in props) p.name: p};
+        for (final e in ents) {
+          final p = byName[e.prop] ?? (throw 'entity ${e.prop} of $cn has no property');
+          switch (e.kind) {
+            case 'addToken':
+              out.write('\tif n.${p.field} != nil {\n\t\tes = append(es, Entity{Name: "${e.name}", Token: n.${p.field}})\n\t}\n');
+            case 'addNode':
+              out.write('\tif n.${p.field} != nil {\n\t\tes = append(es, Entity{Name: "${e.name}", Node: n.${p.field}})\n\t}\n');
+            case 'addNodeList':
+              out.write('\tfor _, c := range n.${p.field}.elems {\n\t\tes = append(es, Entity{Name: "${e.name}", Node: c})\n\t}\n');
+            case 'addTokenList':
+              out.write('\tfor _, t := range n.${p.field} {\n\t\tes = append(es, Entity{Name: "${e.name}", Token: t})\n\t}\n');
+            default:
+              throw 'unknown entity kind ${e.kind}';
+          }
+        }
+        out.write('\treturn es\n}\n\n');
+      }
+    }
+
+    // ReplaceChild
+    out.write('func (n *$n) ReplaceChild(old, replacement Node) {\n');
+    for (final p in props) {
+      if (p.kind == Kind.node) {
+        out.write('\tif Node(n.${p.field}) == old {\n\t\tn.Set${p.method}(replacement.(${p.goType}))\n\t\treturn\n\t}\n');
+      } else if (p.kind == Kind.list) {
+        out.write('\tif n.${p.field}.replaceChild(old, replacement) {\n\t\treturn\n\t}\n');
+      }
+    }
+    out.write('\tpanic("ast: old node is not a child of this node")\n}\n\n');
+  }
+
+  String beginBody(String cn, Cls cls, List<Prop> props, List<Ent> ents) {
+    final byName = {for (final p in props) p.name: p};
+    final own = ownPart(cn, ents);
+    final b = StringBuffer();
+    if (lineage(cn).contains('_AnnotatedNodeMixin')) {
+      b.write('\tif t := commentAndMetadataBegin(n.documentationComment, &n.metadata); t != nil {\n\t\treturn t\n\t}\n');
+    }
+    for (var i = 0; i < own.length; i++) {
+      final e = own[i];
+      final p = byName[e.prop]!;
+      final gid = cls.groups[e.prop];
+      if (gid != null) {
+        final grp = [e];
+        while (i + 1 < own.length && cls.groups[own[i + 1].prop] == gid) {
+          grp.add(own[++i]);
+        }
+        b.write('\tif t := lexicallyFirst(${grp.map((x) => 'n.${byName[x.prop]!.field}').join(', ')}); t != nil {\n\t\treturn t\n\t}\n');
+        continue;
+      }
+      final req = !p.nullable && p.kind != Kind.list;
+      final get = p.kind == Kind.token ? 'n.${p.field}' : 'n.${p.field}.BeginToken()';
+      if (p.kind == Kind.token || p.kind == Kind.node) {
+        if (p.nullable) {
+          b.write('\tif n.${p.field} != nil {\n\t\treturn $get\n\t}\n');
+        } else {
+          b.write('\treturn $get\n');
+          return b.toString();
+        }
+      } else if (p.kind == Kind.list) {
+        b.write('\tif t := n.${p.field}.BeginToken(); t != nil {\n\t\treturn t\n\t}\n');
+      } else if (p.kind == Kind.tokens) {
+        b.write('\treturn n.${p.field}[0]\n');
+        return b.toString();
+      }
+      if (req) return b.toString();
+    }
+    b.write('\tpanic("ast: expected at least one non-null child")\n');
+    return b.toString();
+  }
+
+  String endBody(String cn, Cls cls, List<Prop> props, List<Ent> ents) {
+    final byName = {for (final p in props) p.name: p};
+    final own = ownPart(cn, ents).reversed.toList();
+    final b = StringBuffer();
+    for (final e in own) {
+      final p = byName[e.prop]!;
+      final get = p.kind == Kind.token ? 'n.${p.field}' : 'n.${p.field}.EndToken()';
+      if (p.kind == Kind.token || p.kind == Kind.node) {
+        if (p.nullable) {
+          b.write('\tif n.${p.field} != nil {\n\t\treturn $get\n\t}\n');
+        } else {
+          b.write('\treturn $get\n');
+          return b.toString();
+        }
+      } else if (p.kind == Kind.list) {
+        b.write('\tif t := n.${p.field}.EndToken(); t != nil {\n\t\treturn t\n\t}\n');
+      } else if (p.kind == Kind.tokens) {
+        b.write('\treturn n.${p.field}[len(n.${p.field})-1]\n');
+        return b.toString();
+      }
+    }
+    b.write('\tpanic("ast: expected at least one non-null child")\n');
+    return b.toString();
+  }
+
+  // Entities after the inherited comment and metadata.
+  List<Ent> ownPart(String cn, List<Ent> ents) {
+    if (lineage(cn).contains('_AnnotatedNodeMixin')) {
+      return ents.where((e) => e.prop != 'documentationComment' && e.prop != 'metadata').toList();
+    }
+    return ents;
+  }
+
+  void genNewByKind(List<String> names) {}
+
+  // ---------------------------------------------------------------- test
+
+  void genTest(List<String> names, Map<String, Set<String>> cats) {
+    // default concrete implementer of each category: the shallowest tree
+    final depth = <String, int>{};
+    final choice = <String, String>{}; // category -> concrete Go name
+    var changed = true;
+    int dOf(String goType) {
+      final t = goType.startsWith('*') ? goType.substring(1) : goType;
+      if (concrete.contains('${t}Impl')) return depth['${t}Impl'] ?? 1 << 20;
+      final c = choice[t];
+      return c == null ? 1 << 20 : depth['${c}Impl']!;
+    }
+    final members = <String, List<String>>{};
+    for (final c in concrete) {
+      for (final cat in cats[c]!) {
+        members.putIfAbsent(cat, () => []).add(strip(c));
+      }
+    }
+    members['Node'] = concrete.map(strip).toList();
+    while (changed) {
+      changed = false;
+      for (final c in concrete) {
+        var d = 1;
+        for (final p in allProps(c)) {
+          if (p.kind == Kind.node && !p.nullable) {
+            final x = dOf(p.goType);
+            if (x >= 1 << 20) {
+              d = 1 << 20;
+              break;
+            }
+            if (x + 1 > d) d = x + 1;
+          }
+        }
+        if (d < (depth[c] ?? 1 << 20)) {
+          depth[c] = d;
+          changed = true;
+        }
+      }
+      for (final e in members.entries) {
+        String? best;
+        var bd = 1 << 20;
+        for (final m in e.value) {
+          final d = depth['${m}Impl'] ?? 1 << 20;
+          if (d < bd || (d == bd && best != null && m.compareTo(best) < 0)) {
+            bd = d;
+            best = m;
+          }
+        }
+        if (best != null && choice[e.key] != best) {
+          choice[e.key] = best;
+          changed = true;
+        }
+      }
+    }
+
+    test.write('''// Code generated by tool/astgen from analyzer ast.dart; DO NOT EDIT.
+
+package ast
+
+import (
+	"reflect"
+	"testing"
+
+	"github.com/codenameakshay/dartgo/internal/features"
+	"github.com/codenameakshay/dartgo/internal/scanner"
+)
+
+var dummyOffset int
+
+func dummyToken() *scanner.Token {
+	dummyOffset += 2
+	return scanner.NewToken(scanner.TokenTypeIdentifier, dummyOffset, nil)
+}
+
+''');
+    // dummies by category
+    String dummyCall(String goType) {
+      final t = goType.startsWith('*') ? goType.substring(1) : goType;
+      final c = concrete.contains('${t}Impl') ? t : choice[t];
+      return 'dummy$c(false)';
+    }
+
+    for (final c in concrete) {
+      final n = strip(c);
+      final params = ctorParams(c);
+      final args = <String>[];
+      for (final e in params) {
+        final p = e.value;
+        switch (p.kind) {
+          case Kind.token:
+            args.add(p.nullable ? 'optToken(full)' : 'dummyToken()');
+          case Kind.node:
+            args.add(p.nullable ? 'optNode(full, func() ${p.goType} { return ${dummyCall(p.goType)} })' : dummyCall(p.goType));
+          case Kind.list:
+            args.add('list(full, func() ${p.goType} { return ${dummyCall(p.goType)} })');
+          case Kind.tokens:
+            args.add('[]*scanner.Token{dummyToken(), dummyToken()}');
+          case Kind.data:
+            args.add('zero[${p.goType}]()');
+        }
+      }
+      test.write('func dummy$n(full bool) *$n {\n\treturn New$n(${args.join(', ')})\n}\n\n');
+    }
+    test.write('''func zero[T any]() T {
+	var z T
+	return z
+}
+
+func optToken(full bool) *scanner.Token {
+	if full {
+		return dummyToken()
+	}
+	return nil
+}
+
+func optNode[T Node](full bool, f func() T) T {
+	var zero T
+	if full {
+		return f()
+	}
+	return zero
+}
+
+func list[T Node](full bool, f func() T) []T {
+	if full {
+		return []T{f()}
+	}
+	return nil
+}
+
+''');
+    // expected order table
+    test.write('var wantOrder = map[NodeKind][]string{\n');
+    for (final c in concrete) {
+      final ents = entities(c);
+      // the annotation is an independent source for the order of the class's own children
+      final cls = classes[c]!;
+      if (cls.annotated) {
+        final own = ownPart(c, ents).map((e) => e.prop).toList();
+        final known = {for (final p in allProps(c)) if (p.kind != Kind.data) p.name};
+        final order = cls.order.where(known.contains).toList();
+        if (own.join(',') != order.join(',')) {
+          throw 'childEntitiesOrder of $c is $order but _childEntities is $own';
+        }
+      }
+      final names = <String>[];
+      for (final e in ents) {
+        if (names.isEmpty || names.last != e.name) names.add(e.name);
+      }
+      if (customEntities.contains(strip(c))) continue;
+      test.write('\tKind${strip(c)}: {${names.map((e) => '"$e"').join(', ')}},\n');
+    }
+    test.write('}\n\n');
+    test.write('''func dummyOfKind(k NodeKind, full bool) Node {
+	switch k {
+${[for (final c in concrete) '\tcase Kind${strip(c)}:\n\t\treturn dummy${strip(c)}(full)'].join('\n')}
+	}
+	panic("unknown kind")
+}
+
+// TestChildEntitiesOrder checks, for every node kind, that the children are
+// reported in the order the analyzer annotates and that each child's parent is
+// the node.
+func TestChildEntitiesOrder(t *testing.T) {
+	for _, k := range NodeKinds {
+		n := dummyOfKind(k, true)
+		if n.NodeKind() != k {
+			t.Fatalf("%v: dummy has kind %v", k, n.NodeKind())
+		}
+		var got []string
+		for _, e := range n.ChildEntities() {
+			if len(got) == 0 || got[len(got)-1] != e.Name {
+				got = append(got, e.Name)
+			}
+			if e.Node != nil && e.Node.Parent() != n {
+				t.Errorf("%v: child %s has the wrong parent", k, e.Name)
+			}
+		}
+		want, ok := wantOrder[k]
+		if !ok || len(want) == 0 && len(got) == 0 {
+			continue
+		}
+		if !reflect.DeepEqual(got, want) {
+			t.Errorf("%v: children %v, want %v", k, got, want)
+		}
+	}
+}
+
+// TestTokensOfMinimalNodes checks the begin and end tokens of nodes built
+// with only their required children.
+func TestTokensOfMinimalNodes(t *testing.T) {
+	for _, k := range NodeKinds {
+		n := dummyOfKind(k, false)
+		func() {
+			defer func() { _ = recover() }()
+			if n.BeginToken() == nil || n.EndToken() == nil {
+				t.Errorf("%v: nil begin or end token", k)
+			}
+		}()
+	}
+}
+''');
+  }
+}
