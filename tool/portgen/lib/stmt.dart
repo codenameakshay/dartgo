@@ -103,7 +103,11 @@ extension StmtEmit on Emitter {
     for (final v in list.variables) {
       final el = v.declaredFragment!.element;
       final ty = type(el.type);
-      final name = localName(v.name.lexeme);
+      var name = localName(v.name.lexeme);
+      if (builderMode && curParams.contains(name)) {
+        name = '${name}_local';
+        renames[el] = name;
+      }
       final init = v.initializer;
       if (init == null) {
         sb.write('var $name $ty\n');
@@ -193,6 +197,9 @@ extension StmtEmit on Emitter {
       if (its.startsWith('map[')) {
         return 'for $n := range ${expr(it)} {\n$mark${stmts(s.body)}}\n';
       }
+      if (its.startsWith('*ast.NodeList')) {
+        return 'for _, $n := range ${expr(it)}.Slice() {\n$mark${stmts(s.body)}}\n';
+      }
       return 'for _, $n := range ${expr(it)} {\n$mark${stmts(s.body)}}\n';
     }
     todo('for ${parts.runtimeType}');
@@ -200,6 +207,46 @@ extension StmtEmit on Emitter {
   }
 
   String switchStmt(SwitchStatement s) {
+    if (builderMode && s.members.any((m) => m is SwitchPatternCase && (m.guardedPattern.pattern is ObjectPattern || m.guardedPattern.pattern is DeclaredVariablePattern))) {
+      final b = StringBuffer('switch tsv := any(${expr(s.expression)}).(type) {\n');
+      for (final m in s.members) {
+        final binds = <String>[];
+        if (m is SwitchPatternCase) {
+          final pat = m.guardedPattern.pattern;
+          if (pat is ObjectPattern) {
+            b.write('case ${type(pat.type.type)}:\n');
+            for (final f in pat.fields) {
+              final p = f.pattern;
+              if (p is DeclaredVariablePattern) {
+                final String fname = f.name?.name?.lexeme ?? p.name.lexeme;
+                final owner = pat.type.type is InterfaceType ? model.of((pat.type.type as InterfaceType).element) : null;
+                final access = owner != null ? fieldAccess(owner, fname, 'tsv') : 'tsv.${capitalize(fname)}';
+                binds.add('${localName(p.name.lexeme)} := $access\n_ = ${localName(p.name.lexeme)}\n');
+              } else {
+                todo('object pattern field ${p.runtimeType}');
+              }
+            }
+          } else if (pat is DeclaredVariablePattern) {
+            b.write('case ${type(pat.type?.type ?? pat.declaredFragment?.element.type)}:\n');
+            binds.add('${localName(pat.name.lexeme)} := tsv\n_ = ${localName(pat.name.lexeme)}\n');
+          } else {
+            todo('type switch pattern ${pat.runtimeType}');
+            b.write('case nil:\n');
+          }
+        } else {
+          b.write('default:\n');
+        }
+        b.write('_ = tsv\n');
+        for (final x in binds) {
+          b.write(x);
+        }
+        for (final st in m.statements) {
+          b.write(stmt(st));
+        }
+      }
+      b.write('}\n');
+      return b.toString();
+    }
     final b = StringBuffer('switch ${expr(s.expression)} {\n');
     final members = s.members;
     var pending = <String>[];
@@ -244,7 +291,7 @@ extension StmtEmit on Emitter {
     final name = localName(d.name.lexeme);
     final fe = d.functionExpression;
     final el = d.declaredFragment!.element;
-    final ps = [for (final p in fe.parameters?.parameters ?? <FormalParameter>[]) '${localName(p.name?.lexeme ?? '_')} ${type(p.declaredFragment?.element.type)}'];
+    final ps = [for (final p in canonParams<FormalParameter>(fe.parameters?.parameters ?? <FormalParameter>[], (p) => p.isNamed, (p) => p.name?.lexeme ?? '')) '${localName(p.name?.lexeme ?? '_')} ${type(p.declaredFragment?.element.type)}'];
     final ret = type(el.returnType);
     final savedRet = retType;
     retType = el.returnType;

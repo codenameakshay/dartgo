@@ -70,6 +70,14 @@ func (l *NodeList[E]) Last() E       { return l.elems[len(l.elems)-1] }
 // Slice returns the elements; the caller must not modify it.
 func (l *NodeList[E]) Slice() []E { return l.elems }
 
+func (l *NodeList[E]) FirstOrNull() E {
+	var zero E
+	if len(l.elems) == 0 {
+		return zero
+	}
+	return l.elems[0]
+}
+
 func (l *NodeList[E]) Set(i int, e E) {
 	l.elems[i] = e
 	e.setParent(l.owner)
@@ -157,3 +165,35 @@ const (
 	ParameterKindNamed
 	ParameterKindNamedRequired
 )
+
+func (k ParameterKind) IsNamed() bool {
+	return k == ParameterKindNamed || k == ParameterKindNamedRequired
+}
+func (k ParameterKind) IsOptional() bool {
+	return k == ParameterKindPositional || k == ParameterKindNamed
+}
+func (k ParameterKind) IsOptionalNamed() bool {
+	return k == ParameterKindNamed
+}
+func (k ParameterKind) IsOptionalPositional() bool { return k == ParameterKindPositional }
+func (k ParameterKind) IsPositional() bool {
+	return k == ParameterKindRequired || k == ParameterKindPositional
+}
+func (k ParameterKind) IsRequired() bool {
+	return k == ParameterKindRequired || k == ParameterKindNamedRequired
+}
+func (k ParameterKind) IsRequiredNamed() bool      { return k == ParameterKindNamedRequired }
+func (k ParameterKind) IsRequiredPositional() bool { return k == ParameterKindRequired }
+
+// EntitiesOf is childEntities as a list of tokens and nodes.
+func EntitiesOf(n Node) []any {
+	var out []any
+	for _, e := range SyntacticEntities(n) {
+		if e.Token != nil {
+			out = append(out, e.Token)
+		} else {
+			out = append(out, e.Node)
+		}
+	}
+	return out
+}

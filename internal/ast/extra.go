@@ -1,5 +1,23 @@
 package ast
 
+import "github.com/codenameakshay/dartgo/internal/scanner"
+
+// ToNamedType is IdentifierImplExtension.toNamedType.
+func ToNamedType(id Identifier, question *scanner.Token, typeArguments *TypeArgumentList) *NamedType {
+	switch n := id.(type) {
+	case *PrefixedIdentifier:
+		return NewNamedType(
+			NewImportPrefixReference(n.prefix.token, n.period),
+			n.identifier.token,
+			question,
+			typeArguments,
+		)
+	case *SimpleIdentifier:
+		return NewNamedType(nil, n.token, question, typeArguments)
+	}
+	panic("UnimplementedError")
+}
+
 // ChildEntities places the delimiters where they stand among the parameters.
 func (n *FormalParameterList) ChildEntities() []Entity {
 	es := []Entity{{Name: "leftParenthesis", Token: n.leftParenthesis}}

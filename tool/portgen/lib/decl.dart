@@ -145,6 +145,10 @@ extension DeclEmit on Emitter {
       final sb = StringBuffer();
       sb.write('type $sname struct {\n');
       if (ci.parent != null) sb.write('\t${ci.parent!.structName}\n');
+      if (ci.parent == null && builderMode && el.supertype?.element.name == 'Listener') {
+        imports.add('parser');
+        sb.write('\tparser.NopListener\n');
+      }
       if (ci.hasChildren) sb.write('\t${ci.selfField} $nm\n');
       for (final f in fields) {
         if (f.isStatic) continue;
@@ -182,7 +186,7 @@ extension DeclEmit on Emitter {
             final fe = v.declaredFragment!.element;
             final ty = type(fe.type);
             chunks.add(Chunk('$nm.accessor', 'func (this *$sname) ${capitalize(fname)}() $ty { return this.${lower(fname)} }\n\n'));
-            if (!f.fields.isFinal && !f.fields.isConst) {
+            if ((!f.fields.isFinal && !f.fields.isConst) || builderMode && fe.type is InterfaceType && const {'List', 'Set', 'Map'}.contains((fe.type as InterfaceType).element.name)) {
               chunks.add(Chunk('$nm.accessor', 'func (this *$sname) Set${capitalize(fname)}(v $ty) { this.${lower(fname)} = v }\n\n'));
             }
           }
@@ -245,7 +249,7 @@ extension DeclEmit on Emitter {
     }
 
     for (final m in c.el.methods) {
-      if (m.isStatic) continue;
+      if (m.isStatic || skipMembers.contains('${c.name}.${m.name}')) continue;
       if (m.name == '==' || m.name!.startsWith('operator')) continue;
       final gn = methodGoName(m.name!);
       final ret = type(m.returnType);
@@ -258,7 +262,7 @@ extension DeclEmit on Emitter {
         if (fname.startsWith('_')) continue;
         final gn = capitalize(fname);
         add(gn, '$gn() ${type(g.returnType)}');
-        if (g.variable.setter != null && !g.variable.isFinal) {
+        if (g.variable.setter != null && !g.variable.isFinal || builderMode && g.variable.isFinal && !g.variable.isStatic && g.returnType is InterfaceType && const {'List', 'Set', 'Map'}.contains((g.returnType as InterfaceType).element.name)) {
           add('Set$gn', 'Set$gn(v ${type(g.returnType)})');
         }
       } else {
@@ -459,6 +463,7 @@ extension DeclEmit on Emitter {
 
   String? method(MethodDeclaration m, ClassInfo ci, String sname, bool pureInterface) {
     if (m.isAbstract || m.externalKeyword != null) return null;
+    if (skipMembers.contains('${ci.name}.${m.name.lexeme}')) return null;
     if (ci.name == 'ParserTestListener' && const {'createTrace', 'doPrint'}.contains(m.name.lexeme)) return null;
     if (pureInterface) return null;
     if (m.isOperator) {
@@ -469,6 +474,7 @@ extension DeclEmit on Emitter {
     final name = m.name.lexeme;
     recv = 'this';
     usedLocals = {};
+    curParams = {for (final p in m.parameters?.parameters ?? <FormalParameter>[]) if (p.name != null) localName(p.name!.lexeme)};
     final ret = type(el.returnType);
     final savedRet = retType;
     retType = el.returnType;
@@ -478,6 +484,11 @@ extension DeclEmit on Emitter {
     if (m.isStatic) {
       final fn = m.isGetter ? staticName(ci, name) : staticName(ci, name);
       return 'func $fn(${paramList(m.parameters)}) $ret {\n$text}\n\n';
+    }
+    if (builderMode && m.typeParameters != null && !m.isGetter && !m.isSetter) {
+      final tps = m.typeParameters!.typeParameters.map((t) => '${t.name.lexeme} any').join(', ');
+      final ps = paramList(m.parameters);
+      return 'func ${methodGoName(name)}[$tps](this *$sname${ps.isEmpty ? '' : ', $ps'}) $ret {\n$text}\n\n';
     }
     if (m.isGetter) {
       return 'func (this *$sname) ${memberGoName(name)}() $ret {\n$text}\n\n';

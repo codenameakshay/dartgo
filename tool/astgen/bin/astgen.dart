@@ -93,6 +93,22 @@ class Ent {
   Ent(this.kind, this.name, this.prop);
 }
 
+// Members of the public API the resolver-free tree still has: the category
+// interface gets the signature and every member node the body.
+class Extra {
+  final String category, sig;
+  final String Function(String node) body;
+  Extra(this.category, this.sig, this.body);
+}
+
+final extras = [
+  Extra('Argument', 'ArgumentExpression() Expression', (n) => n == 'NamedArgument' ? 'return n.argumentExpression' : 'return n'),
+  Extra('RecordLiteralField', 'FieldExpression() Expression', (n) => n == 'RecordLiteralNamedField' ? 'return n.expression' : 'return n'),
+  Extra('Expression', 'IsAssignable() bool', (n) => 'return ${const {'SimpleIdentifier', 'PrefixedIdentifier', 'IndexExpression', 'PropertyAccess'}.contains(n)}'),
+  for (final m in ['IsNamed', 'IsOptional', 'IsOptionalNamed', 'IsOptionalPositional', 'IsPositional', 'IsRequired', 'IsRequiredNamed', 'IsRequiredPositional'])
+    Extra('FormalParameter', '$m() bool', (n) => 'return n.kind.$m()'),
+];
+
 final problems = <String>[];
 final classes = <String, Cls>{};
 final concrete = <String>[]; // Dart names, source order
@@ -347,7 +363,7 @@ class Gen {
       if (c == null || !seen.add(c)) return;
       final s = strip(c);
       final cl = classes[c]!;
-      if (!concrete.contains(c) && !c.startsWith('_') && s != 'AstNode' && !c.endsWith('Mixin') && c != 'AstNodeWithNameScopeMixin') out.add(s);
+      if (!concrete.contains(c) && !c.startsWith('_') && s != 'AstNode' && (!c.endsWith('Mixin') || c == 'DotShorthandMixin') && c != 'AstNodeWithNameScopeMixin') out.add(s);
       for (final sup in cl.supers) {
         visit(sup);
       }
@@ -400,7 +416,11 @@ import (
         accessors.add('\t${p.method}() ${p.getType}');
         if (p.kind == Kind.node || ((p.kind == Kind.data || p.kind == Kind.token) && p.settable)) accessors.add('\tSet${p.method}(${p.fieldType})');
       }
-      out.write('type $cat interface {\n\tNode\n\tis$cat()\n${accessors.join('\n')}${accessors.isEmpty ? '' : '\n'}}\n\n');
+      final supers = categoriesOf(cname).toList()..sort();
+      for (final e in extras) {
+        if (e.category == cat) accessors.add('\t${e.sig}');
+      }
+      out.write('type $cat interface {\n\tNode\n${supers.map((x) => '\t$x\n').join()}\tis$cat()\n${accessors.join('\n')}${accessors.isEmpty ? '' : '\n'}}\n\n');
     }
 
     for (final cn in concrete) {
@@ -452,6 +472,12 @@ import (
     out.write('func (n *$n) NodeKind() NodeKind { return Kind$n }\n\n');
     for (final cat in cats) {
       out.write('func (n *$n) is$cat() {}\n\n');
+    }
+    for (final e in extras) {
+      final mname = e.sig.substring(0, e.sig.indexOf('('));
+      if ((cats.contains(e.category) || e.category == n) && !props.any((p) => p.method == mname)) {
+        out.write('func (n *$n) ${e.sig} {\n\t${e.body(n)}\n}\n\n');
+      }
     }
     // accessors
     for (final p in props) {

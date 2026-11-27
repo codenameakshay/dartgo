@@ -1,0 +1,157 @@
+package astbuilder
+
+import (
+	"os"
+	"runtime/debug"
+
+	"github.com/codenameakshay/dartgo/internal/ast"
+	"github.com/codenameakshay/dartgo/internal/diagnostic"
+	"github.com/codenameakshay/dartgo/internal/features"
+	"github.com/codenameakshay/dartgo/internal/parser"
+	"github.com/codenameakshay/dartgo/internal/scanner"
+)
+
+// Result is a parsed file: the tree, the diagnostics in report order and the language version.
+type Result struct {
+	Unit        *ast.CompilationUnit
+	Diagnostics []*diagnostic.Diagnostic
+	Version     features.LibraryLanguageVersion
+	// Source is the text that was parsed: valid UTF-8 without a byte order mark.
+	// Offsets in Unit and Diagnostics are byte offsets into it.
+	Source string
+	// Threw is set when the parser panicked, as the analyzer's parseString would throw.
+	Threw bool
+}
+
+// Decode turns file bytes into the text the analyzer parses: a leading byte order
+// mark is dropped and each malformed sequence becomes one U+FFFD, like Dart's
+// utf8.decode with allowMalformed.
+func Decode(data []byte) string {
+	if len(data) >= 3 && data[0] == 0xEF && data[1] == 0xBB && data[2] == 0xBF {
+		data = data[3:]
+	}
+	ascii := true
+	for _, b := range data {
+		if b >= 0x80 {
+			ascii = false
+			break
+		}
+	}
+	if ascii {
+		return string(data)
+	}
+	out := make([]byte, 0, len(data))
+	for i := 0; i < len(data); {
+		b := data[i]
+		if b < 0x80 {
+			out = append(out, b)
+			i++
+			continue
+		}
+		var n int
+		lo, hi := byte(0x80), byte(0xBF)
+		switch {
+		case b >= 0xC2 && b <= 0xDF:
+			n = 1
+		case b == 0xE0:
+			n, lo = 2, 0xA0
+		case b >= 0xE1 && b <= 0xEC, b == 0xEE, b == 0xEF:
+			n = 2
+		case b == 0xED:
+			n, hi = 2, 0x9F
+		case b == 0xF0:
+			n, lo = 3, 0x90
+		case b >= 0xF1 && b <= 0xF3:
+			n = 3
+		case b == 0xF4:
+			n, hi = 3, 0x8F
+		default:
+			out = append(out, "�"...)
+			i++
+			continue
+		}
+		j := i + 1
+		ok := true
+		for k := 0; k < n; k++ {
+			if j >= len(data) || data[j] < lo || data[j] > hi {
+				ok = false
+				break
+			}
+			lo, hi = 0x80, 0xBF
+			j++
+		}
+		if ok {
+			out = append(out, data[i:j]...)
+		} else {
+			out = append(out, "�"...)
+		}
+		i = j
+	}
+	return string(out)
+}
+
+type flags struct{ fs *features.FeatureSet }
+
+func (f flags) IsExperimentEnabled(flag parser.ExperimentalFlag) bool {
+	for _, feature := range features.Features {
+		if feature.EnableString == flag.Name() {
+			return f.fs.IsEnabled(feature)
+		}
+	}
+	return false
+}
+
+func scannerConfiguration(fs *features.FeatureSet) *scanner.ScannerConfiguration {
+	return &scanner.ScannerConfiguration{
+		EnableTripleShift:   fs.IsEnabled(features.FeatureTriple_shift),
+		EnableAugmentations: fs.IsEnabled(features.FeatureAugmentations),
+	}
+}
+
+// ParseString parses a file like the analyzer's parseString with the latest feature set.
+func ParseString(data []byte) (res Result) {
+	source := Decode(data)
+	res.Source = source
+	reporter := diagnostic.NewReporter()
+	defer func() {
+		res.Diagnostics = reporter.Diagnostics
+		if r := recover(); r != nil {
+			if os.Getenv("DARTGO_DEBUG") != "" {
+				println("panic:", dartStr(r), string(debug.Stack()))
+			}
+			res.Threw = true
+		}
+	}()
+	fs := features.Latest()
+	forOverriding := fs
+	var override *features.Version
+	changed := func(sc *scanner.Utf8BytesScanner, versionToken *scanner.Token) {
+		major, minor := versionToken.Major(), versionToken.Minor()
+		if major < 0 || minor < 0 {
+			return
+		}
+		v := features.Version{Major: major, Minor: minor}
+		override = &v
+		if latest := features.CurrentVersion; v.Compare(latest) > 0 {
+			reporter.Report(diagnostic.InvalidLanguageVersionOverrideGreater.WithArguments(latest.Major, latest.Minor).AtOffset(versionToken.Length(), versionToken.Offset))
+			override = nil
+		} else {
+			fs = forOverriding.RestrictToVersion(v)
+			sc.SetConfiguration(scannerConfiguration(fs))
+		}
+	}
+	result := scanner.Scan([]byte(source), scannerConfiguration(fs), true, changed, false)
+	starts := make([]int, 0, result.LineStarts.Length())
+	for i := 0; i < result.LineStarts.Length()-1; i++ {
+		starts = append(starts, result.LineStarts.At(i))
+	}
+	res.Version = features.LibraryLanguageVersion{Package: features.CurrentVersion, Override: override}
+	lineInfo := &ast.LineInfo{LineStarts: starts}
+	builder := NewAstBuilder(reporter, "", true, fs, res.Version, lineInfo, nil)
+	p := parser.NewParser(builder, flags{fs}, true)
+	builder.SetParser(p)
+	builder.SetAllowNativeClause(true)
+	p.ParseUnit(result.Tokens)
+	res.Unit = cast[*ast.CompilationUnit](builder.Pop(nil))
+	return res
+}

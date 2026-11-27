@@ -216,6 +216,7 @@ type AnonymousMethodBody interface {
 type Argument interface {
 	Node
 	isArgument()
+	ArgumentExpression() Expression
 }
 
 type ClassBody interface {
@@ -225,6 +226,8 @@ type ClassBody interface {
 
 type ClassMember interface {
 	Node
+	AnnotatedNode
+	Declaration
 	isClassMember()
 }
 
@@ -246,11 +249,17 @@ type Combinator interface {
 
 type CommentReferableExpression interface {
 	Node
+	Argument
+	CollectionElement
+	Expression
+	RecordLiteralField
 	isCommentReferableExpression()
 }
 
 type CompilationUnitMember interface {
 	Node
+	AnnotatedNode
+	Declaration
 	isCompilationUnitMember()
 }
 
@@ -261,17 +270,31 @@ type ConstructorInitializer interface {
 
 type DartPattern interface {
 	Node
+	ListPatternElement
 	isDartPattern()
 }
 
 type Declaration interface {
 	Node
+	AnnotatedNode
 	isDeclaration()
 }
 
 type Directive interface {
 	Node
+	AnnotatedNode
 	isDirective()
+}
+
+type DotShorthandMixin interface {
+	Node
+	Argument
+	CollectionElement
+	Expression
+	RecordLiteralField
+	isDotShorthandMixin()
+	IsDotShorthand() bool
+	SetIsDotShorthand(bool)
 }
 
 type EnumBody interface {
@@ -281,11 +304,16 @@ type EnumBody interface {
 
 type Expression interface {
 	Node
+	Argument
+	CollectionElement
+	RecordLiteralField
 	isExpression()
+	IsAssignable() bool
 }
 
 type ForEachParts interface {
 	Node
+	ForLoopParts
 	isForEachParts()
 	InKeyword() *scanner.Token
 	Iterable() Expression
@@ -304,6 +332,7 @@ type ForLoopParts interface {
 
 type ForParts interface {
 	Node
+	ForLoopParts
 	isForParts()
 	LeftSeparator() *scanner.Token
 	Condition() Expression
@@ -314,6 +343,7 @@ type ForParts interface {
 
 type FormalParameter interface {
 	Node
+	AnnotatedNode
 	isFormalParameter()
 	CovariantKeyword() *scanner.Token
 	RequiredKeyword() *scanner.Token
@@ -326,6 +356,14 @@ type FormalParameter interface {
 	DefaultClause() *FormalParameterDefaultClause
 	SetDefaultClause(*FormalParameterDefaultClause)
 	Kind() ParameterKind
+	IsNamed() bool
+	IsOptional() bool
+	IsOptionalNamed() bool
+	IsOptionalPositional() bool
+	IsPositional() bool
+	IsRequired() bool
+	IsRequiredNamed() bool
+	IsRequiredPositional() bool
 }
 
 type FunctionBody interface {
@@ -335,6 +373,11 @@ type FunctionBody interface {
 
 type Identifier interface {
 	Node
+	Argument
+	CollectionElement
+	CommentReferableExpression
+	Expression
+	RecordLiteralField
 	isIdentifier()
 }
 
@@ -350,6 +393,10 @@ type InterpolationElement interface {
 
 type InvocationExpression interface {
 	Node
+	Argument
+	CollectionElement
+	Expression
+	RecordLiteralField
 	isInvocationExpression()
 	ArgumentList() *ArgumentList
 	SetArgumentList(*ArgumentList)
@@ -364,6 +411,10 @@ type ListPatternElement interface {
 
 type Literal interface {
 	Node
+	Argument
+	CollectionElement
+	Expression
+	RecordLiteralField
 	isLiteral()
 }
 
@@ -374,6 +425,9 @@ type MapPatternElement interface {
 
 type NamespaceDirective interface {
 	Node
+	AnnotatedNode
+	Directive
+	UriBasedDirective
 	isNamespaceDirective()
 	Configurations() *NodeList[*Configuration]
 	Combinators() *NodeList[Combinator]
@@ -383,6 +437,7 @@ type NamespaceDirective interface {
 type RecordLiteralField interface {
 	Node
 	isRecordLiteralField()
+	FieldExpression() Expression
 }
 
 type RecordTypeAnnotationField interface {
@@ -395,11 +450,21 @@ type RecordTypeAnnotationField interface {
 
 type RewrittenMethodInvocation interface {
 	Node
+	Argument
+	CollectionElement
+	Expression
+	RecordLiteralField
 	isRewrittenMethodInvocation()
 }
 
 type SingleStringLiteral interface {
 	Node
+	Argument
+	CollectionElement
+	Expression
+	Literal
+	RecordLiteralField
+	StringLiteral
 	isSingleStringLiteral()
 }
 
@@ -410,6 +475,11 @@ type Statement interface {
 
 type StringLiteral interface {
 	Node
+	Argument
+	CollectionElement
+	Expression
+	Literal
+	RecordLiteralField
 	isStringLiteral()
 }
 
@@ -424,6 +494,9 @@ type SwitchMember interface {
 
 type TypeAlias interface {
 	Node
+	AnnotatedNode
+	CompilationUnitMember
+	Declaration
 	isTypeAlias()
 	AugmentKeyword() *scanner.Token
 	TypedefKeyword() *scanner.Token
@@ -439,6 +512,11 @@ type TypeAnnotation interface {
 
 type TypedLiteral interface {
 	Node
+	Argument
+	CollectionElement
+	Expression
+	Literal
+	RecordLiteralField
 	isTypedLiteral()
 	ConstKeyword() *scanner.Token
 	SetConstKeyword(*scanner.Token)
@@ -448,6 +526,8 @@ type TypedLiteral interface {
 
 type UriBasedDirective interface {
 	Node
+	AnnotatedNode
+	Directive
 	isUriBasedDirective()
 	Uri() StringLiteral
 	SetUri(StringLiteral)
@@ -455,6 +535,8 @@ type UriBasedDirective interface {
 
 type VariablePattern interface {
 	Node
+	DartPattern
+	ListPatternElement
 	isVariablePattern()
 	Name() *scanner.Token
 	FieldNameWithImplicitName() *PatternFieldName
@@ -485,6 +567,18 @@ func (n *AdjacentStrings) isArgument() {}
 func (n *AdjacentStrings) isCollectionElement() {}
 
 func (n *AdjacentStrings) isRecordLiteralField() {}
+
+func (n *AdjacentStrings) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *AdjacentStrings) FieldExpression() Expression {
+	return n
+}
+
+func (n *AdjacentStrings) IsAssignable() bool {
+	return false
+}
 
 func (n *AdjacentStrings) Strings() *NodeList[StringLiteral] { return &n.strings }
 
@@ -825,6 +919,20 @@ func (n *AnonymousMethodInvocation) isCollectionElement() {}
 
 func (n *AnonymousMethodInvocation) isRecordLiteralField() {}
 
+func (n *AnonymousMethodInvocation) isDotShorthandMixin() {}
+
+func (n *AnonymousMethodInvocation) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *AnonymousMethodInvocation) FieldExpression() Expression {
+	return n
+}
+
+func (n *AnonymousMethodInvocation) IsAssignable() bool {
+	return false
+}
+
 func (n *AnonymousMethodInvocation) IsDotShorthand() bool { return n.isDotShorthand }
 
 func (n *AnonymousMethodInvocation) SetIsDotShorthand(v bool) { n.isDotShorthand = v }
@@ -996,6 +1104,18 @@ func (n *AsExpression) isArgument() {}
 func (n *AsExpression) isCollectionElement() {}
 
 func (n *AsExpression) isRecordLiteralField() {}
+
+func (n *AsExpression) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *AsExpression) FieldExpression() Expression {
+	return n
+}
+
+func (n *AsExpression) IsAssignable() bool {
+	return false
+}
 
 func (n *AsExpression) Expression() Expression { return n.expression }
 
@@ -1370,6 +1490,18 @@ func (n *AssignmentExpression) isCollectionElement() {}
 
 func (n *AssignmentExpression) isRecordLiteralField() {}
 
+func (n *AssignmentExpression) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *AssignmentExpression) FieldExpression() Expression {
+	return n
+}
+
+func (n *AssignmentExpression) IsAssignable() bool {
+	return false
+}
+
 func (n *AssignmentExpression) LeftHandSide() Expression { return n.leftHandSide }
 
 func (n *AssignmentExpression) SetLeftHandSide(v Expression) {
@@ -1456,6 +1588,18 @@ func (n *AwaitExpression) isCollectionElement() {}
 
 func (n *AwaitExpression) isRecordLiteralField() {}
 
+func (n *AwaitExpression) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *AwaitExpression) FieldExpression() Expression {
+	return n
+}
+
+func (n *AwaitExpression) IsAssignable() bool {
+	return false
+}
+
 func (n *AwaitExpression) AwaitKeyword() *scanner.Token { return n.awaitKeyword }
 
 func (n *AwaitExpression) Expression() Expression { return n.expression }
@@ -1530,6 +1674,18 @@ func (n *BinaryExpression) isArgument() {}
 func (n *BinaryExpression) isCollectionElement() {}
 
 func (n *BinaryExpression) isRecordLiteralField() {}
+
+func (n *BinaryExpression) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *BinaryExpression) FieldExpression() Expression {
+	return n
+}
+
+func (n *BinaryExpression) IsAssignable() bool {
+	return false
+}
 
 func (n *BinaryExpression) LeftOperand() Expression { return n.leftOperand }
 
@@ -1890,6 +2046,18 @@ func (n *BooleanLiteral) isCollectionElement() {}
 
 func (n *BooleanLiteral) isRecordLiteralField() {}
 
+func (n *BooleanLiteral) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *BooleanLiteral) FieldExpression() Expression {
+	return n
+}
+
+func (n *BooleanLiteral) IsAssignable() bool {
+	return false
+}
+
 func (n *BooleanLiteral) Literal() *scanner.Token { return n.literal }
 
 func (n *BooleanLiteral) Value() bool { return n.value }
@@ -2030,6 +2198,18 @@ func (n *CascadeExpression) isArgument() {}
 func (n *CascadeExpression) isCollectionElement() {}
 
 func (n *CascadeExpression) isRecordLiteralField() {}
+
+func (n *CascadeExpression) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *CascadeExpression) FieldExpression() Expression {
+	return n
+}
+
+func (n *CascadeExpression) IsAssignable() bool {
+	return false
+}
 
 func (n *CascadeExpression) Target() Expression { return n.target }
 
@@ -3250,6 +3430,18 @@ func (n *ConditionalExpression) isCollectionElement() {}
 
 func (n *ConditionalExpression) isRecordLiteralField() {}
 
+func (n *ConditionalExpression) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *ConditionalExpression) FieldExpression() Expression {
+	return n
+}
+
+func (n *ConditionalExpression) IsAssignable() bool {
+	return false
+}
+
 func (n *ConditionalExpression) Condition() Expression { return n.condition }
 
 func (n *ConditionalExpression) SetCondition(v Expression) {
@@ -3991,6 +4183,18 @@ func (n *ConstructorReference) isCollectionElement() {}
 
 func (n *ConstructorReference) isRecordLiteralField() {}
 
+func (n *ConstructorReference) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *ConstructorReference) FieldExpression() Expression {
+	return n
+}
+
+func (n *ConstructorReference) IsAssignable() bool {
+	return false
+}
+
 func (n *ConstructorReference) ConstructorName() *ConstructorName { return n.constructorName }
 
 func (n *ConstructorReference) SetConstructorName(v *ConstructorName) {
@@ -4543,7 +4747,21 @@ func (n *DotShorthandConstructorInvocation) isCollectionElement() {}
 
 func (n *DotShorthandConstructorInvocation) isRecordLiteralField() {}
 
+func (n *DotShorthandConstructorInvocation) isDotShorthandMixin() {}
+
 func (n *DotShorthandConstructorInvocation) isRewrittenMethodInvocation() {}
+
+func (n *DotShorthandConstructorInvocation) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *DotShorthandConstructorInvocation) FieldExpression() Expression {
+	return n
+}
+
+func (n *DotShorthandConstructorInvocation) IsAssignable() bool {
+	return false
+}
 
 func (n *DotShorthandConstructorInvocation) ArgumentList() *ArgumentList { return n.argumentList }
 
@@ -4676,6 +4894,20 @@ func (n *DotShorthandInvocation) isCollectionElement() {}
 
 func (n *DotShorthandInvocation) isRecordLiteralField() {}
 
+func (n *DotShorthandInvocation) isDotShorthandMixin() {}
+
+func (n *DotShorthandInvocation) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *DotShorthandInvocation) FieldExpression() Expression {
+	return n
+}
+
+func (n *DotShorthandInvocation) IsAssignable() bool {
+	return false
+}
+
 func (n *DotShorthandInvocation) ArgumentList() *ArgumentList { return n.argumentList }
 
 func (n *DotShorthandInvocation) SetArgumentList(v *ArgumentList) {
@@ -4782,6 +5014,20 @@ func (n *DotShorthandPropertyAccess) isArgument() {}
 func (n *DotShorthandPropertyAccess) isCollectionElement() {}
 
 func (n *DotShorthandPropertyAccess) isRecordLiteralField() {}
+
+func (n *DotShorthandPropertyAccess) isDotShorthandMixin() {}
+
+func (n *DotShorthandPropertyAccess) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *DotShorthandPropertyAccess) FieldExpression() Expression {
+	return n
+}
+
+func (n *DotShorthandPropertyAccess) IsAssignable() bool {
+	return false
+}
 
 func (n *DotShorthandPropertyAccess) IsDotShorthand() bool { return n.isDotShorthand }
 
@@ -4896,6 +5142,18 @@ func (n *DoubleLiteral) isArgument() {}
 func (n *DoubleLiteral) isCollectionElement() {}
 
 func (n *DoubleLiteral) isRecordLiteralField() {}
+
+func (n *DoubleLiteral) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *DoubleLiteral) FieldExpression() Expression {
+	return n
+}
+
+func (n *DoubleLiteral) IsAssignable() bool {
+	return false
+}
 
 func (n *DoubleLiteral) Literal() *scanner.Token { return n.literal }
 
@@ -6133,6 +6391,18 @@ func (n *ExtensionOverride) isCollectionElement() {}
 
 func (n *ExtensionOverride) isRecordLiteralField() {}
 
+func (n *ExtensionOverride) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *ExtensionOverride) FieldExpression() Expression {
+	return n
+}
+
+func (n *ExtensionOverride) IsAssignable() bool {
+	return false
+}
+
 func (n *ExtensionOverride) ImportPrefix() *ImportPrefixReference { return n.importPrefix }
 
 func (n *ExtensionOverride) SetImportPrefix(v *ImportPrefixReference) {
@@ -6563,6 +6833,38 @@ func (n *FieldFormalParameter) NodeKind() NodeKind { return KindFieldFormalParam
 func (n *FieldFormalParameter) isFormalParameter() {}
 
 func (n *FieldFormalParameter) isAnnotatedNode() {}
+
+func (n *FieldFormalParameter) IsNamed() bool {
+	return n.kind.IsNamed()
+}
+
+func (n *FieldFormalParameter) IsOptional() bool {
+	return n.kind.IsOptional()
+}
+
+func (n *FieldFormalParameter) IsOptionalNamed() bool {
+	return n.kind.IsOptionalNamed()
+}
+
+func (n *FieldFormalParameter) IsOptionalPositional() bool {
+	return n.kind.IsOptionalPositional()
+}
+
+func (n *FieldFormalParameter) IsPositional() bool {
+	return n.kind.IsPositional()
+}
+
+func (n *FieldFormalParameter) IsRequired() bool {
+	return n.kind.IsRequired()
+}
+
+func (n *FieldFormalParameter) IsRequiredNamed() bool {
+	return n.kind.IsRequiredNamed()
+}
+
+func (n *FieldFormalParameter) IsRequiredPositional() bool {
+	return n.kind.IsRequiredPositional()
+}
 
 func (n *FieldFormalParameter) DocumentationComment() *Comment { return n.documentationComment }
 
@@ -7910,6 +8212,18 @@ func (n *FunctionExpression) isCollectionElement() {}
 
 func (n *FunctionExpression) isRecordLiteralField() {}
 
+func (n *FunctionExpression) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *FunctionExpression) FieldExpression() Expression {
+	return n
+}
+
+func (n *FunctionExpression) IsAssignable() bool {
+	return false
+}
+
 func (n *FunctionExpression) TypeParameters() *TypeParameterList { return n.typeParameters }
 
 func (n *FunctionExpression) SetTypeParameters(v *TypeParameterList) {
@@ -8028,7 +8342,21 @@ func (n *FunctionExpressionInvocation) isCollectionElement() {}
 
 func (n *FunctionExpressionInvocation) isRecordLiteralField() {}
 
+func (n *FunctionExpressionInvocation) isDotShorthandMixin() {}
+
 func (n *FunctionExpressionInvocation) isRewrittenMethodInvocation() {}
+
+func (n *FunctionExpressionInvocation) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *FunctionExpressionInvocation) FieldExpression() Expression {
+	return n
+}
+
+func (n *FunctionExpressionInvocation) IsAssignable() bool {
+	return false
+}
 
 func (n *FunctionExpressionInvocation) ArgumentList() *ArgumentList { return n.argumentList }
 
@@ -8136,6 +8464,20 @@ func (n *FunctionReference) isArgument() {}
 func (n *FunctionReference) isCollectionElement() {}
 
 func (n *FunctionReference) isRecordLiteralField() {}
+
+func (n *FunctionReference) isDotShorthandMixin() {}
+
+func (n *FunctionReference) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *FunctionReference) FieldExpression() Expression {
+	return n
+}
+
+func (n *FunctionReference) IsAssignable() bool {
+	return false
+}
 
 func (n *FunctionReference) IsDotShorthand() bool { return n.isDotShorthand }
 
@@ -9273,6 +9615,18 @@ func (n *ImplicitCallReference) isCollectionElement() {}
 
 func (n *ImplicitCallReference) isRecordLiteralField() {}
 
+func (n *ImplicitCallReference) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *ImplicitCallReference) FieldExpression() Expression {
+	return n
+}
+
+func (n *ImplicitCallReference) IsAssignable() bool {
+	return false
+}
+
 func (n *ImplicitCallReference) Expression() Expression { return n.expression }
 
 func (n *ImplicitCallReference) SetExpression(v Expression) {
@@ -9583,6 +9937,20 @@ func (n *IndexExpression) isCollectionElement() {}
 
 func (n *IndexExpression) isRecordLiteralField() {}
 
+func (n *IndexExpression) isDotShorthandMixin() {}
+
+func (n *IndexExpression) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *IndexExpression) FieldExpression() Expression {
+	return n
+}
+
+func (n *IndexExpression) IsAssignable() bool {
+	return true
+}
+
 func (n *IndexExpression) IsDotShorthand() bool { return n.isDotShorthand }
 
 func (n *IndexExpression) SetIsDotShorthand(v bool) { n.isDotShorthand = v }
@@ -9707,6 +10075,18 @@ func (n *InstanceCreationExpression) isCollectionElement() {}
 
 func (n *InstanceCreationExpression) isRecordLiteralField() {}
 
+func (n *InstanceCreationExpression) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *InstanceCreationExpression) FieldExpression() Expression {
+	return n
+}
+
+func (n *InstanceCreationExpression) IsAssignable() bool {
+	return false
+}
+
 func (n *InstanceCreationExpression) Keyword() *scanner.Token { return n.keyword }
 
 func (n *InstanceCreationExpression) SetKeyword(v *scanner.Token) { n.keyword = v }
@@ -9812,6 +10192,18 @@ func (n *IntegerLiteral) isArgument() {}
 func (n *IntegerLiteral) isCollectionElement() {}
 
 func (n *IntegerLiteral) isRecordLiteralField() {}
+
+func (n *IntegerLiteral) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *IntegerLiteral) FieldExpression() Expression {
+	return n
+}
+
+func (n *IntegerLiteral) IsAssignable() bool {
+	return false
+}
 
 func (n *IntegerLiteral) Literal() *scanner.Token { return n.literal }
 
@@ -9996,6 +10388,18 @@ func (n *IsExpression) isArgument() {}
 func (n *IsExpression) isCollectionElement() {}
 
 func (n *IsExpression) isRecordLiteralField() {}
+
+func (n *IsExpression) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *IsExpression) FieldExpression() Expression {
+	return n
+}
+
+func (n *IsExpression) IsAssignable() bool {
+	return false
+}
 
 func (n *IsExpression) Expression() Expression { return n.expression }
 
@@ -10363,6 +10767,18 @@ func (n *ListLiteral) isArgument() {}
 func (n *ListLiteral) isCollectionElement() {}
 
 func (n *ListLiteral) isRecordLiteralField() {}
+
+func (n *ListLiteral) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *ListLiteral) FieldExpression() Expression {
+	return n
+}
+
+func (n *ListLiteral) IsAssignable() bool {
+	return false
+}
 
 func (n *ListLiteral) ConstKeyword() *scanner.Token { return n.constKeyword }
 
@@ -11222,6 +11638,20 @@ func (n *MethodInvocation) isArgument() {}
 func (n *MethodInvocation) isCollectionElement() {}
 
 func (n *MethodInvocation) isRecordLiteralField() {}
+
+func (n *MethodInvocation) isDotShorthandMixin() {}
+
+func (n *MethodInvocation) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *MethodInvocation) FieldExpression() Expression {
+	return n
+}
+
+func (n *MethodInvocation) IsAssignable() bool {
+	return false
+}
 
 func (n *MethodInvocation) ArgumentList() *ArgumentList { return n.argumentList }
 
@@ -12169,6 +12599,18 @@ func (n *NullLiteral) isCollectionElement() {}
 
 func (n *NullLiteral) isRecordLiteralField() {}
 
+func (n *NullLiteral) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *NullLiteral) FieldExpression() Expression {
+	return n
+}
+
+func (n *NullLiteral) IsAssignable() bool {
+	return false
+}
+
 func (n *NullLiteral) Literal() *scanner.Token { return n.literal }
 
 func (n *NullLiteral) BeginToken() *scanner.Token {
@@ -12307,6 +12749,18 @@ func (n *ParenthesizedExpression) isArgument() {}
 func (n *ParenthesizedExpression) isCollectionElement() {}
 
 func (n *ParenthesizedExpression) isRecordLiteralField() {}
+
+func (n *ParenthesizedExpression) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *ParenthesizedExpression) FieldExpression() Expression {
+	return n
+}
+
+func (n *ParenthesizedExpression) IsAssignable() bool {
+	return false
+}
 
 func (n *ParenthesizedExpression) LeftParenthesis() *scanner.Token { return n.leftParenthesis }
 
@@ -12704,6 +13158,18 @@ func (n *PatternAssignment) isArgument() {}
 func (n *PatternAssignment) isCollectionElement() {}
 
 func (n *PatternAssignment) isRecordLiteralField() {}
+
+func (n *PatternAssignment) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *PatternAssignment) FieldExpression() Expression {
+	return n
+}
+
+func (n *PatternAssignment) IsAssignable() bool {
+	return false
+}
 
 func (n *PatternAssignment) Pattern() DartPattern { return n.pattern }
 
@@ -13116,6 +13582,20 @@ func (n *PostfixExpression) isCollectionElement() {}
 
 func (n *PostfixExpression) isRecordLiteralField() {}
 
+func (n *PostfixExpression) isDotShorthandMixin() {}
+
+func (n *PostfixExpression) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *PostfixExpression) FieldExpression() Expression {
+	return n
+}
+
+func (n *PostfixExpression) IsAssignable() bool {
+	return false
+}
+
 func (n *PostfixExpression) IsDotShorthand() bool { return n.isDotShorthand }
 
 func (n *PostfixExpression) SetIsDotShorthand(v bool) { n.isDotShorthand = v }
@@ -13198,6 +13678,18 @@ func (n *PrefixedIdentifier) isArgument() {}
 func (n *PrefixedIdentifier) isCollectionElement() {}
 
 func (n *PrefixedIdentifier) isRecordLiteralField() {}
+
+func (n *PrefixedIdentifier) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *PrefixedIdentifier) FieldExpression() Expression {
+	return n
+}
+
+func (n *PrefixedIdentifier) IsAssignable() bool {
+	return true
+}
 
 func (n *PrefixedIdentifier) Prefix() *SimpleIdentifier { return n.prefix }
 
@@ -13284,6 +13776,18 @@ func (n *PrefixExpression) isArgument() {}
 func (n *PrefixExpression) isCollectionElement() {}
 
 func (n *PrefixExpression) isRecordLiteralField() {}
+
+func (n *PrefixExpression) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *PrefixExpression) FieldExpression() Expression {
+	return n
+}
+
+func (n *PrefixExpression) IsAssignable() bool {
+	return false
+}
 
 func (n *PrefixExpression) Operator() *scanner.Token { return n.operator }
 
@@ -13654,6 +14158,20 @@ func (n *PropertyAccess) isCollectionElement() {}
 
 func (n *PropertyAccess) isRecordLiteralField() {}
 
+func (n *PropertyAccess) isDotShorthandMixin() {}
+
+func (n *PropertyAccess) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *PropertyAccess) FieldExpression() Expression {
+	return n
+}
+
+func (n *PropertyAccess) IsAssignable() bool {
+	return true
+}
+
 func (n *PropertyAccess) IsDotShorthand() bool { return n.isDotShorthand }
 
 func (n *PropertyAccess) SetIsDotShorthand(v bool) { n.isDotShorthand = v }
@@ -13749,6 +14267,18 @@ func (n *RecordLiteral) isArgument() {}
 func (n *RecordLiteral) isCollectionElement() {}
 
 func (n *RecordLiteral) isRecordLiteralField() {}
+
+func (n *RecordLiteral) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *RecordLiteral) FieldExpression() Expression {
+	return n
+}
+
+func (n *RecordLiteral) IsAssignable() bool {
+	return false
+}
 
 func (n *RecordLiteral) ConstKeyword() *scanner.Token { return n.constKeyword }
 
@@ -14396,6 +14926,38 @@ func (n *RegularFormalParameter) isFormalParameter() {}
 
 func (n *RegularFormalParameter) isAnnotatedNode() {}
 
+func (n *RegularFormalParameter) IsNamed() bool {
+	return n.kind.IsNamed()
+}
+
+func (n *RegularFormalParameter) IsOptional() bool {
+	return n.kind.IsOptional()
+}
+
+func (n *RegularFormalParameter) IsOptionalNamed() bool {
+	return n.kind.IsOptionalNamed()
+}
+
+func (n *RegularFormalParameter) IsOptionalPositional() bool {
+	return n.kind.IsOptionalPositional()
+}
+
+func (n *RegularFormalParameter) IsPositional() bool {
+	return n.kind.IsPositional()
+}
+
+func (n *RegularFormalParameter) IsRequired() bool {
+	return n.kind.IsRequired()
+}
+
+func (n *RegularFormalParameter) IsRequiredNamed() bool {
+	return n.kind.IsRequiredNamed()
+}
+
+func (n *RegularFormalParameter) IsRequiredPositional() bool {
+	return n.kind.IsRequiredPositional()
+}
+
 func (n *RegularFormalParameter) DocumentationComment() *Comment { return n.documentationComment }
 
 func (n *RegularFormalParameter) SetDocumentationComment(v *Comment) {
@@ -14720,6 +15282,18 @@ func (n *RethrowExpression) isCollectionElement() {}
 
 func (n *RethrowExpression) isRecordLiteralField() {}
 
+func (n *RethrowExpression) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *RethrowExpression) FieldExpression() Expression {
+	return n
+}
+
+func (n *RethrowExpression) IsAssignable() bool {
+	return false
+}
+
 func (n *RethrowExpression) RethrowKeyword() *scanner.Token { return n.rethrowKeyword }
 
 func (n *RethrowExpression) BeginToken() *scanner.Token {
@@ -14896,6 +15470,18 @@ func (n *SetOrMapLiteral) isCollectionElement() {}
 
 func (n *SetOrMapLiteral) isRecordLiteralField() {}
 
+func (n *SetOrMapLiteral) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *SetOrMapLiteral) FieldExpression() Expression {
+	return n
+}
+
+func (n *SetOrMapLiteral) IsAssignable() bool {
+	return false
+}
+
 func (n *SetOrMapLiteral) ConstKeyword() *scanner.Token { return n.constKeyword }
 
 func (n *SetOrMapLiteral) SetConstKeyword(v *scanner.Token) { n.constKeyword = v }
@@ -15047,6 +15633,18 @@ func (n *SimpleIdentifier) isCollectionElement() {}
 
 func (n *SimpleIdentifier) isRecordLiteralField() {}
 
+func (n *SimpleIdentifier) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *SimpleIdentifier) FieldExpression() Expression {
+	return n
+}
+
+func (n *SimpleIdentifier) IsAssignable() bool {
+	return true
+}
+
 func (n *SimpleIdentifier) Token() *scanner.Token { return n.token }
 
 func (n *SimpleIdentifier) BeginToken() *scanner.Token {
@@ -15103,6 +15701,18 @@ func (n *SimpleStringLiteral) isArgument() {}
 func (n *SimpleStringLiteral) isCollectionElement() {}
 
 func (n *SimpleStringLiteral) isRecordLiteralField() {}
+
+func (n *SimpleStringLiteral) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *SimpleStringLiteral) FieldExpression() Expression {
+	return n
+}
+
+func (n *SimpleStringLiteral) IsAssignable() bool {
+	return false
+}
 
 func (n *SimpleStringLiteral) Literal() *scanner.Token { return n.literal }
 
@@ -15224,6 +15834,18 @@ func (n *StringInterpolation) isArgument() {}
 func (n *StringInterpolation) isCollectionElement() {}
 
 func (n *StringInterpolation) isRecordLiteralField() {}
+
+func (n *StringInterpolation) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *StringInterpolation) FieldExpression() Expression {
+	return n
+}
+
+func (n *StringInterpolation) IsAssignable() bool {
+	return false
+}
 
 func (n *StringInterpolation) Elements() *NodeList[InterpolationElement] { return &n.elements }
 
@@ -15375,6 +15997,18 @@ func (n *SuperExpression) isCollectionElement() {}
 
 func (n *SuperExpression) isRecordLiteralField() {}
 
+func (n *SuperExpression) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *SuperExpression) FieldExpression() Expression {
+	return n
+}
+
+func (n *SuperExpression) IsAssignable() bool {
+	return false
+}
+
 func (n *SuperExpression) SuperKeyword() *scanner.Token { return n.superKeyword }
 
 func (n *SuperExpression) BeginToken() *scanner.Token {
@@ -15453,6 +16087,38 @@ func (n *SuperFormalParameter) NodeKind() NodeKind { return KindSuperFormalParam
 func (n *SuperFormalParameter) isFormalParameter() {}
 
 func (n *SuperFormalParameter) isAnnotatedNode() {}
+
+func (n *SuperFormalParameter) IsNamed() bool {
+	return n.kind.IsNamed()
+}
+
+func (n *SuperFormalParameter) IsOptional() bool {
+	return n.kind.IsOptional()
+}
+
+func (n *SuperFormalParameter) IsOptionalNamed() bool {
+	return n.kind.IsOptionalNamed()
+}
+
+func (n *SuperFormalParameter) IsOptionalPositional() bool {
+	return n.kind.IsOptionalPositional()
+}
+
+func (n *SuperFormalParameter) IsPositional() bool {
+	return n.kind.IsPositional()
+}
+
+func (n *SuperFormalParameter) IsRequired() bool {
+	return n.kind.IsRequired()
+}
+
+func (n *SuperFormalParameter) IsRequiredNamed() bool {
+	return n.kind.IsRequiredNamed()
+}
+
+func (n *SuperFormalParameter) IsRequiredPositional() bool {
+	return n.kind.IsRequiredPositional()
+}
 
 func (n *SuperFormalParameter) DocumentationComment() *Comment { return n.documentationComment }
 
@@ -15901,6 +16567,18 @@ func (n *SwitchExpression) isCollectionElement() {}
 
 func (n *SwitchExpression) isRecordLiteralField() {}
 
+func (n *SwitchExpression) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *SwitchExpression) FieldExpression() Expression {
+	return n
+}
+
+func (n *SwitchExpression) IsAssignable() bool {
+	return false
+}
+
 func (n *SwitchExpression) SwitchKeyword() *scanner.Token { return n.switchKeyword }
 
 func (n *SwitchExpression) LeftParenthesis() *scanner.Token { return n.leftParenthesis }
@@ -16197,6 +16875,18 @@ func (n *SymbolLiteral) isCollectionElement() {}
 
 func (n *SymbolLiteral) isRecordLiteralField() {}
 
+func (n *SymbolLiteral) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *SymbolLiteral) FieldExpression() Expression {
+	return n
+}
+
+func (n *SymbolLiteral) IsAssignable() bool {
+	return false
+}
+
 func (n *SymbolLiteral) PoundSign() *scanner.Token { return n.poundSign }
 
 func (n *SymbolLiteral) Components() []*scanner.Token { return n.components }
@@ -16251,6 +16941,18 @@ func (n *ThisExpression) isCollectionElement() {}
 
 func (n *ThisExpression) isRecordLiteralField() {}
 
+func (n *ThisExpression) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *ThisExpression) FieldExpression() Expression {
+	return n
+}
+
+func (n *ThisExpression) IsAssignable() bool {
+	return false
+}
+
 func (n *ThisExpression) ThisKeyword() *scanner.Token { return n.thisKeyword }
 
 func (n *ThisExpression) BeginToken() *scanner.Token {
@@ -16304,6 +17006,18 @@ func (n *ThrowExpression) isArgument() {}
 func (n *ThrowExpression) isCollectionElement() {}
 
 func (n *ThrowExpression) isRecordLiteralField() {}
+
+func (n *ThrowExpression) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *ThrowExpression) FieldExpression() Expression {
+	return n
+}
+
+func (n *ThrowExpression) IsAssignable() bool {
+	return false
+}
 
 func (n *ThrowExpression) ThrowKeyword() *scanner.Token { return n.throwKeyword }
 
@@ -16675,6 +17389,18 @@ func (n *TypeLiteral) isArgument() {}
 func (n *TypeLiteral) isCollectionElement() {}
 
 func (n *TypeLiteral) isRecordLiteralField() {}
+
+func (n *TypeLiteral) ArgumentExpression() Expression {
+	return n
+}
+
+func (n *TypeLiteral) FieldExpression() Expression {
+	return n
+}
+
+func (n *TypeLiteral) IsAssignable() bool {
+	return false
+}
 
 func (n *TypeLiteral) Type() *NamedType { return n.type_ }
 

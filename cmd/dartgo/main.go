@@ -15,10 +15,12 @@ func main() {
 			dump = tokenDump
 		case "parse":
 			dump = parseDump
+		case "ast":
+			dump = astDump
 		}
 	}
 	if dump == nil {
-		fmt.Fprintln(os.Stderr, "usage: dartgo tokens|parse hash <root> | dump <file>")
+		fmt.Fprintln(os.Stderr, "usage: dartgo tokens|parse|ast hash <root> | dump <file>")
 		os.Exit(64)
 	}
 	out := bufio.NewWriterSize(os.Stdout, 1<<16)

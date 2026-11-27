@@ -5,12 +5,13 @@ import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
 
+import 'goapi.dart';
 import 'model.dart';
 import 'names.dart';
 import 'scanner_api.dart';
 import 'stmt.dart';
 
-enum Origin { core, scanner, ours, other }
+enum Origin { core, scanner, ours, ast, parserPkg, other }
 
 class Todo {
   static final List<String> notes = [];
@@ -24,6 +25,12 @@ class Emitter {
 
   final Set<String> imports = {};
 
+  // Builder mode translates the analyzer's AST builder: AST types come from
+  // internal/ast and parser types are qualified with the parser package.
+  final Set<String> skipMembers = {};
+  GoApi? goApi;
+  bool get builderMode => goApi != null;
+
   // Current function context.
   ClassInfo? cls;
   String recv = 'this';
@@ -32,6 +39,9 @@ class Emitter {
   DartType? retType;
   final List<String> templateInits = [];
   final Map<int, Element> declared = {};
+  Set<String> curParams = {};
+  Map<String, String> typeSubst = {};
+  final Map<Element, String> renames = {};
 
   // ---------------------------------------------------------------- origins
 
@@ -39,6 +49,13 @@ class Emitter {
     if (e == null) return Origin.other;
     final uri = e.library?.uri.toString() ?? '';
     if (uri.startsWith('dart:')) return Origin.core;
+    if (builderMode) {
+      if (e is InterfaceElement && model.infos.containsKey(e)) return Origin.ours;
+      if (uri.startsWith('package:_fe_analyzer_shared/src/scanner/')) return Origin.scanner;
+      if (uri == 'package:analyzer/src/dart/ast/ast.dart' || uri.startsWith('package:analyzer/dart/ast/') && !uri.endsWith('token.dart')) return Origin.ast;
+      if (uri.startsWith('package:_fe_analyzer_shared')) return Origin.parserPkg;
+      return Origin.other;
+    }
     if (uri.contains('/scanner/')) return Origin.scanner;
     if (uri.startsWith('package:_fe_analyzer_shared')) return Origin.ours;
     return Origin.other;
@@ -68,11 +85,14 @@ class Emitter {
       final r = type(t.returnType);
       return 'func(${ps.join(', ')}) $r'.trimRight();
     }
-    if (t is TypeParameterType) return 'any';
+    if (t is TypeParameterType) return builderMode ? (typeSubst[t.element.name!] ?? t.element.name!) : 'any';
     if (t is RecordType) {
       final fs = <String>[];
       for (var i = 0; i < t.positionalFields.length; i++) {
         fs.add('F$i ${type(t.positionalFields[i].type)}');
+      }
+      for (final f in t.namedFields) {
+        fs.add('${capitalize(f.name)} ${type(f.type)}');
       }
       return 'struct{ ${fs.join('; ')} }';
     }
@@ -113,7 +133,7 @@ class Emitter {
           case 'Null':
             return 'any';
           case 'Uri':
-            return 'string';
+            return builderMode && nullable ? '*string' : 'string';
           case 'StackTrace':
             return 'any';
         }
@@ -135,10 +155,92 @@ class Emitter {
         return '*scanner.Token';
       case Origin.ours:
         return oursType(t);
+      case Origin.ast:
+        return astType(t);
+      case Origin.parserPkg:
+        return parserType(t);
       case Origin.other:
-        todo('other type ${el.name}');
-        return 'any /*${el.name}*/';
+        return otherType(t);
     }
+  }
+
+  static const otherTypes = {
+    'Uri': 'string',
+    'Version': 'features.Version',
+    'FeatureSet': '*features.FeatureSet',
+    'LibraryLanguageVersion': 'features.LibraryLanguageVersion',
+    'LineInfo': '*ast.LineInfo',
+    'FastaErrorReporter': '*FastaErrorReporter',
+    'ParameterKind': 'ast.ParameterKind',
+    'DiagnosticReporter': '*diagnostic.Reporter',
+    'Diagnostic': '*diagnostic.Diagnostic',
+    'LocatedDiagnostic': '*diagnostic.Located',
+    'LocatableDiagnostic': 'diagnostic.Locatable',
+    'DiagnosticWithoutArguments': '*diagnostic.Code',
+    'DiagnosticCode': '*diagnostic.Code',
+    'DiagnosticWithArguments': 'any',
+    'Feature': '*features.Feature',
+    'ExperimentalFeature': '*features.Feature',
+    'ExperimentalFeatures': '*features.Feature',
+  };
+
+  String otherType(InterfaceType t) {
+    final n = t.element.name!;
+    final m = n == 'Uri' && isNullable(t) ? '*string' : otherTypes[n];
+    if (m != null) {
+      if (m.startsWith('features.')) imports.add('features');
+      if (m.startsWith('*features.')) imports.add('features');
+      if (m.contains('ast.')) imports.add('ast');
+      if (m.contains('diagnostic.')) imports.add('diagnostic');
+      return m;
+    }
+    todo('other type $n');
+    return 'any /*$n*/';
+  }
+
+  String astName(String dart) {
+    final n = dart.endsWith('Impl') ? dart.substring(0, dart.length - 4) : dart;
+    return n == 'AstNode' ? 'Node' : n;
+  }
+
+  String astType(InterfaceType t) {
+    final api = goApi!;
+    final n = t.element.name!;
+    imports.add('ast');
+    if (n == 'NodeListImpl' || n == 'NodeList') return '*ast.NodeList[${type(t.typeArguments.first)}]';
+    if (n == 'ParameterKind') return 'ast.ParameterKind';
+    final g = astName(n);
+    if (g == 'Node') return 'ast.Node';
+    if (api.astStructs.contains(g)) return '*ast.$g';
+    if (api.astInterfaces.contains(g)) return 'ast.$g';
+    todo('ast type $n');
+    return 'any /*$n*/';
+  }
+
+  String parserType(InterfaceType t) {
+    final api = goApi!;
+    final n = t.element.name!;
+    if (t.element is EnumElement) {
+      imports.add('parser');
+      return 'parser.${ClassInfo.goTypeName(n)}';
+    }
+    if (n == 'Message' || n == 'MessageCode') {
+      imports.add('diag');
+      return '*diag.Message';
+    }
+    if (n == 'Code') {
+      imports.add('diag');
+      return '*diag.Code';
+    }
+    const local = {'NullValue': '*NullValue', 'LocatedMessage': 'any', 'SyntacticEntity': 'any', 'ValueKind': 'any'};
+    if (local.containsKey(n)) return local[n]!;
+    final kind = api.parserTypes[n];
+    if (kind == null) {
+      todo('parser type $n');
+      return 'any /*$n*/';
+    }
+    imports.add('parser');
+    return kind == 'struct' ? '*parser.$n' : 'parser.$n';
   }
 
   String oursType(InterfaceType t) {
@@ -165,6 +267,7 @@ class Emitter {
     if (nm == 'Link') return '*Link[${t.typeArguments.map(type).join(', ')}]';
     if (nm == 'ExperimentalFlag') return 'ExperimentalFlag';
     if (ci == null) {
+      if (builderMode) return parserType(t);
       todo('untranslated class $nm ($uri)');
       return 'any /*$nm*/';
     }
@@ -283,6 +386,14 @@ class Emitter {
   }
 
   String recordLiteral(RecordLiteral e) {
+    if (e.fields.any((f) => f is RecordLiteralNamedField)) {
+      var i = 0;
+      final fs = [
+        for (final f in e.fields)
+          if (f is RecordLiteralNamedField) '${capitalize(f.name.lexeme)}: ${expr(f.fieldExpression)}' else 'F${i++}: ${expr(f as Expression)}',
+      ];
+      return '${type(e.staticType)}{${fs.join(', ')}}';
+    }
     final fs = e.fields.map((f) => expr(f as Expression));
     return '${type(e.staticType)}{${fs.join(', ')}}';
   }
@@ -296,6 +407,28 @@ class Emitter {
     final ty = e.staticType;
     final elemType = ty is InterfaceType ? type(ty.typeArguments.first) : 'any';
     final els = <String>[];
+    if (e.elements.any((x) => x is SpreadElement)) {
+      final parts = <String>[];
+      var run = <String>[];
+      void flush() {
+        if (run.isNotEmpty) parts.add('[]$elemType{${run.join(', ')}}');
+        run = [];
+      }
+      for (final x in e.elements) {
+        if (x is SpreadElement) {
+          flush();
+          final et = x.expression.staticType;
+          final s = expr(x.expression);
+          parts.add(et is InterfaceType && origin(et.element) == Origin.ast ? '$s.Slice()' : s);
+        } else if (x is Expression) {
+          run.add(expr(x));
+        } else {
+          todo('list element ${x.runtimeType}');
+        }
+      }
+      flush();
+      return 'concat[$elemType](${parts.join(', ')})';
+    }
     for (final x in e.elements) {
       if (x is Expression) {
         els.add(expr(x));
@@ -323,13 +456,25 @@ class Emitter {
     return '$tn{${els.join(', ')}}';
   }
 
+  bool isAstOrOurs(InterfaceType t) {
+    final o = origin(t.element);
+    return o == Origin.ast || o == Origin.ours && model.of(t.element) != null;
+  }
+
   bool isConcretePtrNullable(DartType? t) =>
-      t is InterfaceType && isNullable(t) && origin(t.element) == Origin.ours && model.of(t.element) != null && type(t).startsWith('*');
+      t is InterfaceType && isNullable(t) && (origin(t.element) == Origin.ours && model.of(t.element) != null || origin(t.element) == Origin.ast) && type(t).startsWith('*');
 
   /// A nil *Leaf stored in an interface would not compare equal to nil.
   String conv(String s, Expression e, DartType? target) {
     final from = e.staticType;
-    if (target is InterfaceType && model.of(target.element) != null && !type(target).startsWith('*') && isConcretePtrNullable(from) && (from as InterfaceType).element != target.element) {
+    if (builderMode && from is InterfaceType && target is InterfaceType && origin(from.element) == Origin.core && origin(target.element) == Origin.core && from.element.name == 'List' && target.element.name == 'List' && from.typeArguments.isNotEmpty && target.typeArguments.isNotEmpty) {
+      final ft = type(from.typeArguments.first), tt = type(target.typeArguments.first);
+      if (ft != tt && tt != 'any') return 'castSlice[$tt]($s)';
+    }
+    if (builderMode && from is InterfaceType && origin(from.element) == Origin.ast && (from.element.name == 'NodeListImpl' || from.element.name == 'NodeList') && target is InterfaceType && origin(target.element) == Origin.core && const {'List', 'Iterable'}.contains(target.element.name)) {
+      return '$s.Slice()';
+    }
+    if (target is InterfaceType && (model.of(target.element) != null || origin(target.element) == Origin.ast) && !type(target).startsWith('*') && isConcretePtrNullable(from) && (from as InterfaceType).element != target.element) {
       return 'nilSafe[${type(target)}]($s)';
     }
     return s;
@@ -363,6 +508,8 @@ class Emitter {
           test = '$v.IsErrorToken()';
         case 'BeginToken':
           test = '$v.IsBeginToken()';
+        case 'Token':
+          test = 'func() bool { _, ok := any($v).(*scanner.Token); return ok }()';
         case 'StringToken':
           test = '$v.IsStringToken()';
         case 'KeywordToken':
@@ -382,6 +529,8 @@ class Emitter {
       }
     } else if (target is InterfaceType && isNull(target)) {
       test = '$v == nil';
+    } else if (builderMode && target is InterfaceType && (origin(target.element) == Origin.ast || origin(target.element) == Origin.ours) && !isNullable(target)) {
+      test = 'func() bool { _, ok := any($v).(${type(target)}); return ok }()';
     } else {
       final ty = type(target);
       test = 'func() bool { _, ok := any($v).($ty); return ok }()';
@@ -394,6 +543,26 @@ class Emitter {
   String asExpr(AsExpression e) {
     final target = e.type.type;
     final v = expr(e.expression);
+    if (builderMode && target != null) {
+      final from = e.expression.staticType;
+      final nullable = isNullable(target);
+      if (target is InterfaceType && origin(target.element) == Origin.core && const {'List', 'Iterable'}.contains(target.element.name)) {
+        return '${nullable ? 'castSliceNil' : 'castSlice'}[${type(target.typeArguments.first)}]($v)';
+      }
+      if (target is InterfaceType && origin(target.element) == Origin.core && const {'int', 'bool', 'String'}.contains(target.element.name) && !nullable) {
+        return 'cast[${type(target)}]($v)';
+      }
+      if (target is InterfaceType && origin(target.element) == Origin.core && const {'int', 'bool', 'String'}.contains(target.element.name)) {
+        return 'castNil[${type(target)}]($v)';
+      }
+      if (target is InterfaceType && target.element.name == 'Object') return v;
+      if (target is InterfaceType && origin(target.element) != Origin.core) {
+        final ty = type(target);
+        final fromSame = from is InterfaceType && from.element == target.element;
+        if (fromSame) return v;
+        return '${nullable ? 'castNil' : 'cast'}[$ty]($v)';
+      }
+    }
     if (target is InterfaceType && origin(target.element) == Origin.ours) {
       final ci = model.of(target.element);
       if (ci != null) {
@@ -446,6 +615,7 @@ class Emitter {
     if (tt is InterfaceType && origin(tt.element) == Origin.core && tt.element.name == 'String') {
       return 'string($tgt[${expr(e.index)}])';
     }
+    if (builderMode && tt is InterfaceType && (origin(tt.element) == Origin.ast || tt.element.name == 'Stack')) return '$tgt.At(${expr(e.index)})';
     return '$tgt[${expr(e.index)}]';
   }
 
@@ -472,7 +642,22 @@ class Emitter {
     return s;
   }
 
+  String codeOf(Expression e) {
+    final t = e.staticType;
+    final n = t is InterfaceType ? t.element.name : null;
+    if (n == 'Message' || n == 'MessageCode') return '${expr(e)}.Code';
+    if (n == 'Template') return '&${expr(e)}.Code';
+    return expr(e);
+  }
+
   String eqExpr(Expression l, Expression r, String op) {
+    if (builderMode) {
+      final lt = l.staticType, rt = r.staticType;
+      if (lt is InterfaceType && lt.element.name == 'Code' || rt is InterfaceType && rt.element.name == 'Code') {
+        return '${codeOf(l)} $op ${codeOf(r)}';
+      }
+    }
+    if (r is NullLiteral && builderMode && expr(l).startsWith('pseudoCode(')) return '${expr(l)} $op -1';
     if (r is NullLiteral) return '${expr(l)} $op nil';
     if (l is NullLiteral) return 'nil $op ${expr(r)}';
     final lt = l.staticType, rt = r.staticType;
@@ -499,8 +684,8 @@ class Emitter {
       case '??':
         final ty = type(e.staticType);
         final lt = l.staticType;
-        final deref = lt is InterfaceType && origin(lt.element) == Origin.core && const {'int', 'bool', 'String'}.contains(lt.element.name) && !ty.startsWith('*');
-        return 'func() $ty { if _v := ${expr(l)}; _v != nil { return ${deref ? '*_v' : '_v'} }; return ${expr(r)} }()';
+        final deref = lt is InterfaceType && (origin(lt.element) == Origin.core && const {'int', 'bool', 'String'}.contains(lt.element.name) || builderMode && (lt.element.name == 'Uri' || lt.element.name == 'Version')) && !ty.startsWith('*');
+        return 'func() $ty { if _v := ${expr(l)}; _v != nil { return ${deref ? '*_v' : '_v'} }; return ${builderMode ? exprAs(r, e.staticType) : expr(r)} }()';
       case '==':
       case '!=':
         return eqExpr(l, r, op);
@@ -590,6 +775,9 @@ class Emitter {
   String assignmentStmtWith(AssignmentExpression e, String? rStr, DartType? rType) {
     final lhs = e.leftHandSide;
     final op = e.operator.lexeme;
+    if (builderMode && op == '??=' && e.rightHandSide is ThrowExpression) {
+      return 'if ${expr(lhs)} == nil { ${throwStmt(e.rightHandSide as ThrowExpression)} }';
+    }
     Element? el;
     String? target;
     if (lhs is PropertyAccess) {
@@ -645,6 +833,16 @@ class Emitter {
       final owner = ed.enclosingElement as Element?;
       final ci = model.of(owner);
       final isExplicitSetter = el is SetterElement && !el.isOriginVariable;
+      if (builderMode && origin(el) == Origin.ast) {
+        final fname = v.name!;
+        final tt = target ?? recv;
+        if (op != '=') {
+          final cur = '$tt.${capitalize(fname)}()';
+          final nv = op == '??=' ? 'func() ${type(v.type)} { if $cur != nil { return $cur }; return $r }()' : '$cur ${op.substring(0, op.length - 1)} $r';
+          return '$tt.Set${capitalize(fname)}($nv)';
+        }
+        return '$tt.Set${capitalize(fname)}($r)';
+      }
       if (origin(el) == Origin.scanner) {
         final name = (ed.name as String).replaceAll('=', '');
         final goName = scannerMemberName(name, write: true);
@@ -684,6 +882,14 @@ class Emitter {
     if (el == null && lhsNode is SimpleIdentifier) {
       return compound(localName(lhsNode.name), op, r, null as dynamic);
     }
+    if (builderMode && lhsNode is PropertyAccess && lhsNode.propertyName.name == 'last') {
+      final t = expr(lhsNode.realTarget);
+      return '$t[len($t)-1] = $r';
+    }
+    if (builderMode && lhsNode is PrefixedIdentifier && lhsNode.identifier.name == 'last') {
+      final t = expr(lhsNode.prefix);
+      return '$t[len($t)-1] = $r';
+    }
     todo('assign to ${el.runtimeType} $lhsNode');
     return '/*assign*/ ${expr(lhsNode)} = $r';
   }
@@ -721,7 +927,7 @@ class Emitter {
     }
     if (el is LocalVariableElement || el is FormalParameterElement) {
       usedLocals.add(el);
-      final base = localName(el.name!);
+      final base = renames[el] ?? localName(el.name!);
       final dt = (el as dynamic).type as DartType;
       final st = forced == null ? n.staticType : null;
       if (st is InterfaceType && dt is InterfaceType) {
@@ -729,6 +935,9 @@ class Emitter {
           return '(*$base)';
         }
         if (dt.element != st.element && model.of(st.element) != null && model.of(dt.element) != null) {
+          return '$base.(${type(st)})';
+        }
+        if (builderMode && dt.element != st.element && (isAstOrOurs(st) || origin(st.element) == Origin.scanner || origin(st.element) == Origin.core && const {'List'}.contains(st.element.name)) && (isAstOrOurs(dt) || dt.element.name == 'Object' || dt.element.name == 'SyntacticEntity')) {
           return '$base.(${type(st)})';
         }
       }
@@ -787,6 +996,10 @@ class Emitter {
   }
 
   String originName(Element el, String name) {
+    if (builderMode && (el.library?.uri.toString() ?? '').startsWith('package:analyzer/src/diagnostic/diagnostic')) {
+      imports.add('diagnostic');
+      return 'diagnostic.${capitalize(name)}';
+    }
     if (origin(el) == Origin.scanner) {
       imports.add('scanner');
       if (name.startsWith(r'$')) return 'scanner.C_${name.substring(1)}';
@@ -868,8 +1081,14 @@ class Emitter {
     final ci = model.of(owner);
     if (owner is EnumElement) {
       final name = el is PropertyAccessorElement ? el.variable.name! : el.name!;
-      if (name == 'values') return '${ClassInfo.goTypeName(owner.name!)}Values';
-      return '${ClassInfo.goTypeName(owner.name!)}${capitalize(name)}';
+      var q = '';
+      if (builderMode && ci == null) {
+        final u = owner.library.uri.toString();
+        q = u.contains('/messages/') ? 'diag.' : 'parser.';
+        imports.add(u.contains('/messages/') ? 'diag' : 'parser');
+      }
+      if (name == 'values') return '$q${ClassInfo.goTypeName(owner.name!)}Values';
+      return '$q${ClassInfo.goTypeName(owner.name!)}${capitalize(name)}';
     }
     if (ci != null) {
       final name = el is PropertyAccessorElement ? el.variable.name! : el.name!;
@@ -878,6 +1097,23 @@ class Emitter {
     }
     final nm = owner.name!;
     final name = el is PropertyAccessorElement ? el.variable.name! : el.name!;
+    if (builderMode && origin(owner) == Origin.parserPkg) {
+      imports.add('parser');
+      if (el is MethodElement || (el is GetterElement && !el.isOriginVariable)) return 'parser.$nm${capitalize(name)}()';
+      return 'parser.$nm${capitalize(name)}';
+    }
+    if (builderMode && nm == 'ExperimentStatus' && name == 'currentVersion') {
+      imports.add('features');
+      return 'features.CurrentVersion';
+    }
+    if (builderMode && (nm == 'Feature' || nm == 'ExperimentalFeatures')) {
+      imports.add('features');
+      return 'features.Feature${capitalize(name)}';
+    }
+    if (builderMode && nm == 'ParameterKind') {
+      imports.add('ast');
+      return 'ast.ParameterKind${camelFromScreaming(name)}';
+    }
     if (nm == 'ExperimentalFlag') return 'ExperimentalFlag${capitalize(name)}';
     if (origin(owner) == Origin.core) {
       todo('static core $nm.$name');
@@ -933,11 +1169,24 @@ class Emitter {
       return coreProperty(target, targetType, name, el);
     }
     if (targetType is RecordType) {
+      if (targetType.namedFields.any((f) => f.name == name)) return '$target.${capitalize(name)}';
       return '$target.F${name.substring(1).isEmpty ? 0 : int.parse(name.substring(1)) - 1}';
     }
     if (name == 'assertionMessage') return 'AssertionMessage($target)';
     if (origin(el) == Origin.scanner || (targetType is InterfaceType && origin(targetType.element) == Origin.scanner)) {
       return '$target.${scannerMemberName(name, isType: isTypeLike(targetType))}';
+    }
+    if (builderMode && name == 'pseudoSharedCode') return 'pseudoCode($target)';
+    if (builderMode && el.enclosingElement?.name == 'Stack' && el is! MethodElement) return '$target.${capitalize(name)}()';
+    if (builderMode && (origin(el) == Origin.ast || targetType is InterfaceType && origin(targetType.element) == Origin.ast)) {
+      return astMember(target, el, name);
+    }
+    if (builderMode && origin(el) == Origin.parserPkg && el.enclosingElement is InterfaceElement) {
+      final owner = el.enclosingElement!.name!;
+      final cn = capitalize(name);
+      final methods = goApi!.parserMethods[owner] ?? {};
+      if (el is MethodElement) return '$target.$cn';
+      return methods.contains(cn) ? '$target.$cn()' : '$target.$cn';
     }
     final owner = el.enclosingElement;
     final ci = model.of(owner);
@@ -976,6 +1225,28 @@ class Emitter {
     return '$target.${capitalize(name)}';
   }
 
+  String astMember(String target, Element el, String name) {
+    switch (name) {
+      case 'length':
+        return '$target.Len()';
+      case 'isEmpty':
+        return '$target.IsEmpty()';
+      case 'isNotEmpty':
+        return '!$target.IsEmpty()';
+      case 'first':
+        return '$target.First()';
+      case 'last':
+        return '$target.Last()';
+      case 'runtimeType':
+        return 'dartTypeName($target)';
+      case 'childEntities':
+        imports.add('ast');
+        return 'ast.EntitiesOf($target)';
+    }
+    if (el is MethodElement) return '$target.${capitalize(name)}';
+    return '$target.${capitalize(name)}()';
+  }
+
   bool isTypeLike(DartType? t) =>
       t is InterfaceType && origin(t.element) == Origin.scanner && (t.element.name == 'TokenType' || t.element.name == 'Keyword');
 
@@ -996,6 +1267,18 @@ class Emitter {
         return 'dartStr($target)';
       case 'name':
         if (tn == 'Enum') return '$target.Name()';
+      case 'firstOrNull':
+        return 'firstOrNull($target)';
+      case 'lastOrNull':
+        return 'lastOrNull($target)';
+      case 'singleOrNull':
+        return 'singleOrNull($target)';
+      case 'flattenedToList':
+        return 'flatten($target)';
+      case 'nonNulls':
+        return 'nonNulls($target)';
+      case 'reversed':
+        return 'reversed($target)';
     }
     todo('core property $tn.$name');
     return '$target.${capitalize(name)}';
@@ -1012,6 +1295,16 @@ class Emitter {
 
   String methodInvocation(MethodInvocation e) {
     final tgt = e.realTarget;
+    final mel = e.methodName.element;
+    if (builderMode && mel is MethodElement && !mel.isStatic && mel.typeParameters.isNotEmpty) {
+      final targs = (e.typeArgumentTypes ?? []).map(type).join(', ');
+      final targTypes = e.typeArgumentTypes ?? [];
+      typeSubst = {for (var i = 0; i < mel.typeParameters.length && i < targTypes.length; i++) mel.typeParameters[i].name!: type(targTypes[i])};
+      final a = args(e.argumentList, mel.formalParameters);
+      typeSubst = {};
+      final r = tgt == null || tgt is SuperExpression ? recv : expr(tgt);
+      return '${methodGoName(mel.name!)}[$targs]($r${a.isEmpty ? '' : ', $a'})';
+    }
     if (tgt == null) {
       return implicitCall(e);
     }
@@ -1059,6 +1352,8 @@ class Emitter {
     switch (n) {
       case 'List.filled':
         return 'dartFilled($a)';
+      case 'double.parse':
+        return 'dartDoubleParse($a)';
     }
     todo('core static $n');
     return '/*$n*/($a)';
@@ -1076,6 +1371,7 @@ class Emitter {
       final xs = e.argumentList.arguments;
       return '(${eqExpr(xs[0] as Expression, xs[1] as Expression, '==')})';
     }
+    if (builderMode && name == 'internalProblem') return 'internalProblem($a)';
     if (el is MethodElement && !el.isStatic) {
       final ci = model.of(el.enclosingElement);
       if (origin(el) == Origin.scanner) return '$recv.${scannerMemberName(name)}($a)'.replaceAll('()($a)', '($a)');
@@ -1097,6 +1393,10 @@ class Emitter {
       if (uri.contains('/messages/')) {
         imports.add('diag');
         return 'diag.${memberGoName(name)}($a)';
+      }
+      if (builderMode && origin(el) == Origin.parserPkg && !localFuncs.contains(name)) {
+        imports.add('parser');
+        return 'parser.${capitalize(name)}($a)';
       }
       return '${topLevelName(name)}($a)';
     }
@@ -1120,6 +1420,8 @@ class Emitter {
     todo('core function $name');
     return '$name($a)';
   }
+
+  static const localFuncs = {'intFromToken', 'doubleFromToken', 'internalProblem'};
 
   String methodGoName(String n) => n == 'toString' ? 'String' : memberGoName(n);
 
@@ -1149,6 +1451,11 @@ class Emitter {
       final m = scannerMemberName(name, isType: isTypeLike(tt));
       return '$target.${m.endsWith('()') ? m.substring(0, m.length - 2) : m}($a)';
     }
+    if (builderMode && name == 'withArguments') return '$target.WithArguments($a)';
+    if (builderMode && el is MethodElement && el.enclosingElement is ExtensionElement && (el.enclosingElement as ExtensionElement).extendedType is InterfaceType && origin(((el.enclosingElement as ExtensionElement).extendedType as InterfaceType).element) == Origin.ast) {
+      imports.add('ast');
+      return 'ast.${capitalize(name)}($target${a.isEmpty ? '' : ', $a'})';
+    }
     if (el is MethodElement) {
       final ci = model.of(el.enclosingElement);
       if (isSuper) return '$target.${memberGoName(name)}($a)';
@@ -1170,11 +1477,38 @@ class Emitter {
     return '$target.${memberGoName(name)}($a)';
   }
 
+  /// The assignable form of a list expression: the raw field behind an accessor, the variable behind a promotion.
+  String lvalueOf(Expression tnode, String target) {
+    Element? el;
+    String? owner;
+    if (tnode is SimpleIdentifier) {
+      el = tnode.element;
+      owner = recv;
+      if (el is LocalVariableElement || el is FormalParameterElement) return renames[el] ?? localName(el!.name!);
+    } else if (tnode is PrefixedIdentifier) {
+      el = tnode.identifier.element;
+      owner = expr(tnode.prefix);
+    } else if (tnode is PropertyAccess) {
+      el = tnode.propertyName.element;
+      owner = expr(tnode.realTarget);
+    }
+    final f = el is PropertyAccessorElement ? el.variable : el;
+    if (f is FieldElement && !f.isStatic) {
+      final ci = model.of(f.enclosingElement);
+      if (ci != null && ci.hierarchical && owner != recv && !f.name!.startsWith('_') && (tnode is PrefixedIdentifier ? tnode.prefix.staticType : tnode is PropertyAccess ? tnode.realTarget.staticType : null) is InterfaceType && model.of(((tnode is PrefixedIdentifier ? tnode.prefix.staticType : (tnode as PropertyAccess).realTarget.staticType) as InterfaceType).element)?.hasChildren == true) {
+        return 'SET:$owner|${capitalize(f.name!)}';
+      }
+      if (ci != null) return fieldAccess(ci, f.name!, owner!, write: true);
+    }
+    return target;
+  }
+
   String coreMethod(String target, InterfaceType tt, MethodInvocation e, Expression tnode) {
     final tn = tt.element.name;
     final name = e.methodName.name;
     final xs = [for (final a in e.argumentList.arguments) a is NamedArgument ? a.argumentExpression : a as Expression];
     String x(int i) => expr(xs[i]);
+    if (tn == 'Uri' && name == 'isScheme') return 'uriIsScheme($target, ${x(0)})';
     if (tn == 'String') {
       switch (name) {
         case 'startsWith':
@@ -1214,21 +1548,37 @@ class Emitter {
           return 'dartPadLeft($target, ${x(0)}, ${xs.length > 1 ? x(1) : '" "'})';
       }
     }
+    final lv = builderMode ? lvalueOf(tnode, target) : target;
+    if (builderMode && lv.startsWith('SET:')) {
+      final parts = lv.substring(4).split('|');
+      String set(String v) => '/*stmt*/ ${parts[0]}.Set${parts[1]}($v)';
+      switch (name) {
+        case 'add':
+          return set('append($target, ${x(0)})');
+        case 'addAll':
+          return set('append($target, ${x(0)}...)');
+        case 'insert':
+          return set('dartInsert($target, ${x(0)}, ${x(1)})');
+      }
+    }
     if (tn == 'List' || tn == 'Iterable') {
       switch (name) {
         case 'add':
-          return '/*stmt*/ $target = append($target, ${x(0)})';
+          return '/*stmt*/ $lv = append($target, ${x(0)})';
         case 'addAll':
-          return '/*stmt*/ $target = append($target, ${x(0)}...)';
+          return '/*stmt*/ $lv = append($target, ${x(0)}...)';
         case 'contains':
           return 'dartContains($target, ${x(0)})';
+        case 'insert':
+          return '/*stmt*/ $lv = dartInsert($target, ${x(0)}, ${x(1)})';
         case 'removeLast':
-          return '/*stmt*/ $target = $target[:len($target)-1]';
+          return '/*stmt*/ $lv = $target[:len($target)-1]';
         case 'clear':
-          return '/*stmt*/ $target = $target[:0]';
+          return '/*stmt*/ $lv = $target[:0]';
         case 'toList':
           return target;
         case 'join':
+          if (builderMode) return 'dartJoin($target, ${x(0)})';
           imports.add('strings');
           return 'strings.Join($target, ${x(0)})';
       }
@@ -1248,6 +1598,7 @@ class Emitter {
         case 'contains':
           return 'func() bool { _, ok := $target[${x(0)}]; return ok }()';
         case 'add':
+          if (builderMode) return 'setAdd($target, ${x(0)})';
           return '/*stmt*/ $target[${x(0)}] = struct{}{}';
       }
     }
@@ -1289,8 +1640,16 @@ class Emitter {
           imports.add('strings');
           return '&strings.Builder{}';
         }
-        if (n == 'List' && name == 'filled') return 'dartFilled($a)';
-        if (n == 'StateError' || n == 'ArgumentError' || n == 'UnsupportedError' || n == 'Exception') {
+        if (n == 'List' && name == 'filled') {
+          if (builderMode && e.staticType is InterfaceType) {
+            final et = type((e.staticType as InterfaceType).typeArguments.first);
+            final xs = e.argumentList.arguments.whereType<Expression>().toList();
+            final fill = xs[1] is NullLiteral ? '*new($et)' : expr(xs[1]);
+            return 'dartFilled[$et](${expr(xs[0])}, $fill)';
+          }
+          return 'dartFilled($a)';
+        }
+        if (n == 'StateError' || n == 'ArgumentError' || n == 'UnsupportedError' || n == 'Exception' || n == 'UnimplementedError') {
           return a.isEmpty ? '"error"' : a;
         }
         if (n == 'List' || n == 'Set' || n == 'Map') {
@@ -1306,10 +1665,55 @@ class Emitter {
         final base = ClassInfo.goTypeName(nm);
         if (name == null) return 'New${capitalize(base)}($a)';
         return 'New${capitalize(base)}${capitalize(name)}($a)';
+      case Origin.ast:
+        return astCreation(tyEl, e);
+      case Origin.parserPkg:
+        if (const {'NullValue', 'ParserRecovery'}.contains(tyEl.name)) return 'New${tyEl.name}($a)';
+        imports.add('parser');
+        return 'parser.New${capitalize(ClassInfo.goTypeName(tyEl.name!))}${name == null ? '' : capitalize(name)}($a)';
       case Origin.other:
-        todo('creation other ${tyEl.name}');
+        final on = tyEl.name!;
+        if (on == 'LinkedHashMap' || on == 'HashMap') return '${type(e.staticType)}{}';
+        if (builderMode && on == 'FastaErrorReporter') return 'New$on($a)';
+        if (builderMode && on == 'Version') {
+          imports.add('features');
+          final xs = [for (final a in e.argumentList.arguments) expr(a as Expression)];
+          return 'features.Version{Major: ${xs[0]}, Minor: ${xs[1]}, Patch: ${xs[2]}}';
+        }
+        todo('creation other $on');
         return 'nil';
     }
+  }
+
+  /// A node constructor: the arguments follow the Go constructor's parameters, which are the Dart ones sorted by name.
+  String astCreation(Element tyEl, InstanceCreationExpression e) {
+    final api = goApi!;
+    imports.add('ast');
+    final g = astName(tyEl.name!);
+    final params = api.astCtors[g];
+    if (params == null) {
+      todo('ast creation $g');
+      return 'nil';
+    }
+    final c = e.constructorName.element;
+    final byName = {for (final p in c?.formalParameters ?? <FormalParameterElement>[]) p.name!: p};
+    final named = <String, Expression>{};
+    for (final a in e.argumentList.arguments) {
+      if (a is NamedArgument) named[a.name.lexeme] = a.argumentExpression;
+    }
+    final out = <String>[];
+    for (final gp in params) {
+      final dn = gp.endsWith('_') ? gp.substring(0, gp.length - 1) : gp;
+      final v = named[dn];
+      final p = byName[dn];
+      if (v == null) {
+        todo('missing argument $dn for $g');
+        out.add('nil');
+      } else {
+        out.add(argExpr(v, p!));
+      }
+    }
+    return 'ast.New$g(${out.join(', ')})';
   }
 
   String diagCreation(String nm, InstanceCreationExpression e) {
@@ -1449,9 +1853,9 @@ class Emitter {
     for (final c in e.cases) {
       final pat = c.guardedPattern.pattern;
       if (pat is ConstantPattern || pat is LogicalOrPattern) {
-        b.write('case ${patternValues(pat).join(', ')}: return ${expr(c.expression)}\n');
+        b.write('case ${patternValues(pat).join(', ')}: return ${exprAs(c.expression, e.staticType)}\n');
       } else if (pat is WildcardPattern) {
-        b.write('default: return ${expr(c.expression)}\n');
+        b.write('default: return ${exprAs(c.expression, e.staticType)}\n');
       } else {
         todo('switch expr pattern ${pat.runtimeType}');
       }

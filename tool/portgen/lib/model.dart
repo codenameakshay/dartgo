@@ -53,6 +53,7 @@ class ClassInfo {
     for (final d in descendants) {
       if (d.el.methods.any((m) => !m.isStatic && m.name == name)) return true;
       if (d.el.getters.any((g) => !g.isStatic && !g.isOriginVariable && g.name == name)) return true;
+      if (d.el.fields.any((f) => !f.isStatic && f.name == name)) return true;
     }
     return false;
   }
