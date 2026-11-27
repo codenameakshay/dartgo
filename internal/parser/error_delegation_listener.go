@@ -21,3 +21,19 @@ func NewErrorDelegationListener(delegate Listener) *ErrorDelegationListener {
 func (l *ErrorDelegationListener) HandleRecoverableError(message *diag.Message, startToken, endToken *scanner.Token) {
 	l.Delegate.HandleRecoverableError(message, startToken, endToken)
 }
+
+func (l *ErrorDelegationListener) HandleErrorToken(token *scanner.Token) {
+	l.HandleRecoverableError(AssertionMessage(token), token, token)
+}
+
+func (l *ErrorDelegationListener) HandleExperimentNotEnabled(flag ExperimentalFlag, startToken, endToken *scanner.Token) {
+	l.HandleRecoverableError(getExperimentNotEnabledMessage(flag), startToken, endToken)
+}
+
+func (l *ErrorDelegationListener) HandleUnescapeError(message *diag.Message, location *scanner.Token, offset, length int) {
+	l.HandleRecoverableError(message, location, location)
+}
+
+func (l *ErrorDelegationListener) HandleInvalidStatement(token *scanner.Token, message *diag.Message) {
+	l.HandleRecoverableError(message, token, token)
+}
