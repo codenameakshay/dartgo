@@ -1,0 +1,301 @@
+#!/usr/bin/env bash
+# Small real-flutter_tester regressions for dartgo-test.
+#
+#   tool/testrunner-regressions.sh <prepared package>
+#
+# The package must already have .dart_tool/package_config.json and
+# build/unit_test_assets. This script does not run pub/get or install anything.
+# It copies only that metadata and assets into a temporary fixture. JOBS is 2
+# by default and may be set to 4. KEEP=1 preserves logs and the fixture.
+set -uo pipefail
+
+pkg=${1:?usage: testrunner-regressions.sh <prepared package>}
+pkg=$(cd "$pkg" && pwd)
+repo=$(cd "$(dirname "$0")/.." && pwd)
+JOBS=${JOBS:-2}
+if [[ "$JOBS" != 2 && "$JOBS" != 4 ]]; then
+  echo "REGRESSION FAIL: JOBS must be 2 or 4"
+  exit 2
+fi
+
+if [[ ! -f "$pkg/.dart_tool/package_config.json" || ! -d "$pkg/build/unit_test_assets" ]]; then
+  echo "REGRESSION FAIL: package needs .dart_tool/package_config.json and build/unit_test_assets (prepare it with stock flutter test first)"
+  exit 2
+fi
+
+work=$(mktemp -d /tmp/testrunner-regressions.XXXXXX)
+cleanup() {
+  status=$?
+  if [[ -n "${KEEP:-}" || $status -ne 0 ]]; then
+    echo "Regression fixture/logs kept at $work"
+    if [[ $status -ne 0 ]]; then
+      find "$work" -maxdepth 1 -type f \( -name '*.out' -o -name '*.err' \) -print -exec tail -n 25 {} \;
+    fi
+  else
+    rm -rf "$work"
+  fi
+}
+trap cleanup EXIT
+fixture="$work/package"
+mkdir -p "$fixture/test/child" "$fixture/test/nearest" "$fixture/test/special"
+cp "$pkg/pubspec.yaml" "$fixture/pubspec.yaml"
+[[ ! -f "$pkg/pubspec.lock" ]] || cp "$pkg/pubspec.lock" "$fixture/pubspec.lock"
+cp -R "$pkg/.dart_tool" "$fixture/.dart_tool"
+mkdir -p "$fixture/build"
+cp -R "$pkg/build/unit_test_assets" "$fixture/build/unit_test_assets"
+
+fail=0
+bad() { echo "REGRESSION FAIL: $*"; fail=1; }
+oom_guard() {
+  local code=$1 label=$2
+  if [[ $code -eq 137 || $code -eq 143 ]]; then
+    echo "REGRESSION ABORT: $label exited $code (killed/OOM suspected)"
+    find "$work" -maxdepth 1 -type f -name '*.out' -print -exec tail -n 30 {} \;
+    exit "$code"
+  fi
+}
+
+echo "== build"
+(cd "$repo" && go build -o "$work/dartgo-test" ./cmd/dartgo-test) || exit 1
+dgt="$work/dartgo-test"
+
+cat > "$fixture/test/alpha_test.dart" <<'DART'
+import 'package:flutter_test/flutter_test.dart';
+void main() {
+  test('alpha selected', () {});
+  test('alpha other', () {});
+}
+DART
+cat > "$fixture/test/beta_test.dart" <<'DART'
+import 'package:flutter_test/flutter_test.dart';
+void main() { test('beta only', () {}); }
+DART
+cat > "$fixture/test/empty_probe_test.dart" <<'DART'
+void main() {}
+DART
+cat > "$fixture/test/child/linked_test.dart" <<'DART'
+import 'package:flutter_test/flutter_test.dart';
+void main() { test('canonical child path', () {}); }
+DART
+ln -s child "$fixture/test/child-link"
+cat > "$fixture/test/nearest/flutter_test_config.dart" <<'DART'
+import 'dart:async';
+import 'config_state.dart';
+Future<void> testExecutable(FutureOr<void> Function() main) async {
+  configured = true;
+  await main();
+}
+DART
+cat > "$fixture/test/nearest/config_state.dart" <<'DART'
+bool configured = false;
+DART
+cat > "$fixture/test/nearest/config_test.dart" <<'DART'
+import 'package:flutter_test/flutter_test.dart';
+import 'config_state.dart';
+void main() { test('nearest config applied', () => expect(configured, isTrue)); }
+DART
+cat > "$fixture/test/special/é 😀 #50%_test.dart" <<'DART'
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+void main() {
+  testWidgets('golden [literal] path', (tester) async {
+    await tester.pumpWidget(const RepaintBoundary(
+      child: ColoredBox(color: Color(0xFFFFFFFF)),
+    ));
+    await expectLater(find.byType(ColoredBox), matchesGoldenFile('goldens/special.png'));
+  });
+}
+DART
+
+cd "$fixture" || exit 1
+
+compare_case() {
+  local label=$1; shift
+  local stock_exit=0 runner_exit=0
+  flutter test --no-pub -j "$JOBS" --file-reporter "json:$work/$label.stock.jsonl" "$@" >"$work/$label.stock.out" 2>&1 || stock_exit=$?
+  oom_guard "$stock_exit" "$label stock"
+  "$dgt" -j "$JOBS" --results "$work/$label.runner.tsv" "$@" >"$work/$label.runner.out" 2>"$work/$label.runner.err" || runner_exit=$?
+  oom_guard "$runner_exit" "$label runner"
+  if [[ ! -f "$work/$label.runner.tsv" ]]; then bad "$label did not write runner results"; return; fi
+  "$dgt" normalize "$work/$label.stock.jsonl" | sort >"$work/$label.stock.norm" || { bad "$label could not normalize stock"; return; }
+  sort "$work/$label.runner.tsv" >"$work/$label.runner.norm"
+  if ! diff -u "$work/$label.stock.norm" "$work/$label.runner.norm" >"$work/$label.diff"; then
+    bad "$label results differ from stock"; sed -n '1,30p' "$work/$label.diff"
+  fi
+  if [[ $stock_exit -ne $runner_exit ]]; then bad "$label exit mismatch: stock=$stock_exit runner=$runner_exit"; fi
+  echo "$label: stock/runner exit $stock_exit, $(wc -l <"$work/$label.runner.norm" | tr -d ' ') normalized results"
+}
+
+echo "== filters and disjoint shards"
+compare_case filtered --name 'alpha selected' test/alpha_test.dart test/beta_test.dart
+if [[ -s "$work/filtered.runner.tsv" ]] && ! grep -q $'alpha selected\tsuccess\tfalse' "$work/filtered.runner.tsv"; then
+  bad "--name omitted its matching test"
+fi
+if grep -q 'beta only' "$work/filtered.runner.tsv" || grep -q 'alpha other' "$work/filtered.runner.tsv"; then
+  bad "--name ran non-matching tests"
+fi
+
+echo "== explicit empty file (stock exits 79 without crash)"
+compare_case empty test/empty_probe_test.dart
+if grep -q '[^[:space:]]' "$work/empty.runner.tsv"; then bad "empty file produced test results"; fi
+if grep -q 'crashed or hung' "$work/empty.runner.out"; then bad "empty-file exit 79 was reported as a tester crash"; fi
+
+echo "== empty default test directory"
+empty_pkg="$work/no-tests"
+mkdir -p "$empty_pkg/test"
+cp "$pkg/pubspec.yaml" "$empty_pkg/pubspec.yaml"
+(cd "$empty_pkg" && flutter test --no-pub -j "$JOBS") >"$work/no-tests.stock.out" 2>&1
+stock_code=$?
+(cd "$empty_pkg" && "$dgt" -j "$JOBS") >"$work/no-tests.runner.out" 2>"$work/no-tests.runner.err"
+runner_code=$?
+oom_guard "$stock_code" "empty default stock"
+oom_guard "$runner_code" "empty default runner"
+if [[ $stock_code -ne 1 ]]; then bad "empty default test directory stock exit $stock_code, expected 1"; fi
+if [[ $runner_code -eq 0 || $runner_code -eq 2 ]] || ! grep -q 'no test files found' "$work/no-tests.runner.err"; then
+  bad "empty default test directory did not fail at discovery (exit $runner_code)"
+fi
+
+echo "== symlink working directory with relative child path"
+ln -s "$fixture" "$work/package-link"
+cd "$work/package-link" || exit 1
+compare_case cwd-symlink test/child/linked_test.dart
+cd "$fixture" || exit 1
+
+echo "== explicit child symlink path alias parity"
+compare_case symlink test/child-link/linked_test.dart
+
+echo "== nearest config for external bare file and directory"
+mkdir -p "$fixture/external/configured"
+cat > "$fixture/external/configured/flutter_test_config.dart" <<'DART'
+import 'dart:async';
+import 'config_state.dart';
+Future<void> testExecutable(FutureOr<void> Function() main) async {
+  configured = true;
+  await main();
+}
+DART
+cat > "$fixture/external/configured/config_state.dart" <<'DART'
+bool configured = false;
+DART
+cat > "$fixture/external/configured/probe.dart" <<'DART'
+import 'package:flutter_test/flutter_test.dart';
+import 'config_state.dart';
+void main() { test('external config applied', () => expect(configured, isTrue)); }
+DART
+cat > "$fixture/external/configured/directory_probe_test.dart" <<'DART'
+import 'package:flutter_test/flutter_test.dart';
+import 'config_state.dart';
+void main() { test('external directory config applied', () => expect(configured, isTrue)); }
+DART
+compare_case external-config-file external/configured/probe.dart
+compare_case external-config-dir external/configured
+
+echo "== nearest config for nested test file and directory"
+compare_case nested-config-dir test/nearest
+compare_case nested-config-file test/nearest/config_test.dart
+
+echo "== encoded filename, plain-name and golden update/recheck"
+special='test/special/é 😀 #50%_test.dart'
+special_name='golden [literal] path'
+"$dgt" -j "$JOBS" --plain-name '[literal]' --update-goldens --results "$work/golden-update.tsv" "$special" >"$work/golden-update.out" 2>"$work/golden-update.err"
+code=$?
+oom_guard "$code" "golden update"
+if [[ $code -ne 0 ]]; then bad "golden update exited $code"; fi
+if [[ ! -s "$fixture/test/special/goldens/special.png" ]]; then bad "runtime golden comparator did not create the relative golden"; fi
+if [[ ! -f "$work/golden-update.tsv" ]] || ! grep -Fq "$special_name" "$work/golden-update.tsv"; then bad "special filename/name was not present in normalized results"; fi
+compare_case golden-no-update "$special"
+
+echo "== setup, teardown, load failure and skipped result parity"
+cat > "$fixture/test/failures_test.dart" <<'DART'
+import 'package:flutter_test/flutter_test.dart';
+void main() {
+  test('skipped failure', () => fail('must stay skipped'), skip: true);
+  group('setup', () {
+    setUpAll(() => throw StateError('setup regression'));
+    test('after setup failure', () {});
+  });
+  group('teardown', () {
+    test('before teardown failure', () {});
+    tearDownAll(() => throw StateError('teardown regression'));
+  });
+}
+DART
+cat > "$fixture/test/load_failure_test.dart" <<'DART'
+void main() => throw StateError('load regression');
+DART
+compare_case failures test/failures_test.dart test/load_failure_test.dart
+if grep -q 'tester(s) crashed or hung' "$work/failures.runner.out"; then bad "framework failures were misreported as tester crashes"; fi
+if ! grep -q $'skipped failure\tsuccess\ttrue' "$work/failures.runner.tsv"; then bad "skipped test was not preserved"; fi
+
+echo "== retain failing result across crashed-shard retry"
+mkdir -p "$fixture/audit"
+rm -f "$fixture/audit/crash-marker"
+cat > "$fixture/test/crash_probe_test.dart" <<'DART'
+import 'dart:io';
+import 'package:flutter_test/flutter_test.dart';
+void main() {
+  final retry = File('audit/crash-marker');
+  test('first attempt failure', () {
+    if (!retry.existsSync()) fail('must survive the retry');
+  });
+  test('first attempt exits after reporting failure', () async {
+    if (retry.existsSync()) return;
+    retry.writeAsStringSync('retry');
+    await Future<void>.delayed(const Duration(milliseconds: 400));
+    exit(7);
+  });
+}
+DART
+"$dgt" -j "$JOBS" --results "$work/retry.tsv" test/crash_probe_test.dart >"$work/retry.out" 2>"$work/retry.err"
+retry_code=$?
+oom_guard "$retry_code" "crash retry"
+if [[ $retry_code -ne 1 ]]; then bad "crash retry exit $retry_code, expected retained test failure exit 1"; fi
+if [[ $(grep -c $'first attempt failure\tfailure\tfalse' "$work/retry.tsv") -ne 1 ]]; then
+  bad "crash retry did not retain exactly one first-attempt failure"
+fi
+if [[ $(grep -c $'first attempt exits after reporting failure\tsuccess\tfalse' "$work/retry.tsv") -ne 1 ]]; then
+  bad "crash retry did not retain exactly one passing exit-probe result"
+fi
+
+echo "== hung tester is killed on SIGINT and on idle timeout"
+cat > "$fixture/test/hang_test.dart" <<'DART'
+import 'package:flutter_test/flutter_test.dart';
+void main() {
+  test('hangs', () async {
+    await Future<void>.delayed(const Duration(hours: 1));
+  }, timeout: Timeout.none);
+}
+DART
+tester_alive() { pgrep -f "flutter_tester.*$fixture" >/dev/null; }
+"$dgt" -j 1 test/hang_test.dart >"$work/sigint.out" 2>"$work/sigint.err" &
+dgt_pid=$!
+for _ in $(seq 100); do tester_alive && break; sleep 0.2; done
+if ! tester_alive; then bad "hang tester never started"; fi
+kill -INT "$dgt_pid"
+wait "$dgt_pid"; code=$?
+sleep 0.5
+if tester_alive; then bad "tester survived SIGINT"; pkill -9 -f "flutter_tester.*$fixture"; fi
+if [[ $code -ne 130 ]]; then bad "SIGINT exit $code, expected 130"; fi
+"$dgt" -j 1 --idle-timeout 4s test/hang_test.dart >"$work/idle.out" 2>"$work/idle.err"
+code=$?
+sleep 0.5
+if tester_alive; then bad "tester survived idle timeout"; pkill -9 -f "flutter_tester.*$fixture"; fi
+if [[ $code -ne 1 ]]; then bad "idle timeout exit $code, expected 1"; fi
+
+echo "== workspace member with package_config.json at the workspace root"
+ws="$work/ws"
+mkdir -p "$ws/member/test" "$ws/member/build" "$ws/.dart_tool"
+cp "$pkg/pubspec.yaml" "$ws/member/pubspec.yaml"
+cp -R "$pkg/build/unit_test_assets" "$ws/member/build/unit_test_assets"
+jq '(.packages[] | select(.rootUri == "../")) |= (.rootUri = "../member/")' "$pkg/.dart_tool/package_config.json" >"$ws/.dart_tool/package_config.json"
+cat > "$ws/member/test/ws_test.dart" <<'DART'
+import 'package:flutter_test/flutter_test.dart';
+void main() { test('workspace member', () {}); }
+DART
+(cd "$ws/member" && "$dgt" -j "$JOBS" --results "$work/ws.tsv") >"$work/ws.out" 2>"$work/ws.err"
+code=$?
+oom_guard "$code" "workspace member"
+if [[ $code -ne 0 ]] || ! grep -q $'workspace member\tsuccess' "$work/ws.tsv"; then bad "workspace member run failed (exit $code)"; fi
+
+if [[ $fail -eq 0 ]]; then echo "REGRESSION PASS"; else echo "REGRESSION FAILED"; fi
+exit "$fail"
