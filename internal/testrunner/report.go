@@ -122,7 +122,7 @@ func (rep *Report) Summarize(w io.Writer) {
 		}
 	}
 	fmt.Fprintf(w, "\n%d passed, %d skipped, %d failed", passed, skipped, failed+failedHidden)
-	fmt.Fprintf(w, " in %d files (%d tester processes; compile %.1fs, run %.1fs)", rep.Files, rep.Testers,
+	fmt.Fprintf(w, " in %d files (%d tester processes started; compile %.1fs, run %.1fs)", rep.Files, rep.Testers,
 		rep.Compile.Seconds(), rep.Run.Seconds())
 	if rep.Crashed > 0 {
 		fmt.Fprintf(w, "; %d tester(s) crashed or hung", rep.Crashed)

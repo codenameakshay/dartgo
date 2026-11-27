@@ -67,6 +67,7 @@ type runner struct {
 	assets string
 	pc     string
 
+	start  time.Time
 	mu     sync.Mutex
 	states []*ShardState
 	seq    int
@@ -99,12 +100,10 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 
 	timingsPath := filepath.Join(r.dir, "timings.json")
 	slots := Plan(Weights(files, LoadTimings(timingsPath)), r.opts.Jobs, 1)
-	for _, s := range slots {
-		r.report.Testers += len(s)
-	}
 	fmt.Fprintf(opts.Err, "running %d test files on %d testers\n", len(files), len(slots))
 
 	start := time.Now()
+	r.start = start
 	stop := r.progress(len(files), start)
 	var wg sync.WaitGroup
 	for _, jobs := range slots {
@@ -203,9 +202,15 @@ func (r *runner) runJob(ctx context.Context, j Job, allowRerun bool) {
 	id := r.seq
 	st := NewShardState()
 	r.states = append(r.states, st)
+	r.report.Testers++
 	r.mu.Unlock()
 
+	began := time.Now()
 	out := r.execute(ctx, id, j, st)
+	if r.opts.Verbose {
+		fmt.Fprintf(r.opts.Err, "tester %d: %d files, started +%.1fs, ran %.1fs\n", id, len(j.Files),
+			began.Sub(r.start).Seconds(), time.Since(began).Seconds())
+	}
 	done := st.CompleteFiles()
 	r.mu.Lock()
 	for p, d := range done {
@@ -214,9 +219,11 @@ func (r *runner) runJob(ctx context.Context, j Job, allowRerun bool) {
 	r.mu.Unlock()
 
 	var missing []string
+	missingSet := map[string]float64{}
 	for _, f := range j.Files {
 		if _, ok := done[f]; !ok {
 			missing = append(missing, f)
+			missingSet[f] = 0
 		}
 	}
 	crashed := !st.Finished()
@@ -238,9 +245,9 @@ func (r *runner) runJob(ctx context.Context, j Job, allowRerun bool) {
 		return
 	}
 	if !allowRerun {
-		tail := tailFile(out.logPath, 30)
+		r.addResults(st.Results(missingSet))
 		r.addResults([]TestResult{{File: missing[0], Name: "(tester crashed)", Result: "error",
-			Errors: []TestError{{Message: reason + "\n" + tail}}}})
+			Errors: []TestError{{Message: reason + exitNote(out.exitErr) + "\n" + tailFile(out.logPath, 30)}}}})
 		return
 	}
 	r.note(Rerun{Reason: reason, Files: missing})
@@ -394,6 +401,13 @@ func tailFile(path string, lines int) string {
 		}
 	}
 	return string(b)
+}
+
+func exitNote(err error) string {
+	if err == nil {
+		return ""
+	}
+	return " (" + err.Error() + ")"
 }
 
 // DefaultJobs is half the cores, at least one.
