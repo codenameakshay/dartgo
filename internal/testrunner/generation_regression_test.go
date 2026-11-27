@@ -154,15 +154,17 @@ func TestDiscoverDirectoryFileAndOutsideTestPaths(t *testing.T) {
 	}
 }
 
-func TestDiscoverMissingExplicitDartPathIsRepresentedForRuntime(t *testing.T) {
+func TestDiscoverMissingExplicitPathIsRepresentedForRuntime(t *testing.T) {
 	root := t.TempDir()
-	missing := filepath.Join(root, "test", "gone_test.dart")
-	files, err := Discover(root, []string{missing})
+	physical, err := filepath.EvalSymlinks(root)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if len(files) != 1 || files[0].Path != missing || !files[0].Missing {
-		t.Fatalf("missing explicit test = %#v; want one runtime-reportable missing path", files)
+	for _, selection := range []string{"test/gone_test.dart", "external/not_present", "test"} {
+		files, err := Discover(root, []string{selection})
+		if err != nil || len(files) != 1 || files[0].Path != filepath.Join(physical, selection) || !files[0].Missing {
+			t.Errorf("missing explicit %q = %#v, %v; want one runtime-reportable missing path", selection, files, err)
+		}
 	}
 }
 

@@ -229,7 +229,9 @@ DART
 compare_case failures test/failures_test.dart test/load_failure_test.dart
 if grep -q 'tester(s) crashed or hung' "$work/failures.runner.out"; then bad "framework failures were misreported as tester crashes"; fi
 if ! grep -q $'skipped failure\tsuccess\ttrue' "$work/failures.runner.tsv"; then bad "skipped test was not preserved"; fi
+compare_case skipped-only --name 'skipped failure' test/failures_test.dart
 compare_case missing test/alpha_test.dart test/missing_test.dart
+compare_case missing-extensionless external/not_present
 cat > "$fixture/test/loading_name_test.dart" <<'DART'
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';

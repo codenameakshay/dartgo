@@ -29,7 +29,8 @@ func Discover(root string, args []string) ([]TestFile, error) {
 	if canonical, err := filepath.EvalSymlinks(root); err == nil {
 		root = canonical
 	}
-	if len(args) == 0 {
+	defaultSelection := len(args) == 0
+	if defaultSelection {
 		args = []string{"test"}
 	}
 	seen := map[string]bool{}
@@ -49,13 +50,13 @@ func Discover(root string, args []string) ([]TestFile, error) {
 		p = filepath.Clean(p)
 		st, err := os.Stat(p)
 		if err != nil {
-			if os.IsNotExist(err) && strings.HasSuffix(p, ".dart") {
+			if os.IsNotExist(err) {
+				if defaultSelection {
+					return nil, nil
+				}
 				add(p)
 				missing[p] = true
 				continue
-			}
-			if os.IsNotExist(err) && len(args) == 1 && args[0] == "test" {
-				return nil, nil
 			}
 			return nil, err
 		}
