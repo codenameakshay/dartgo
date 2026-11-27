@@ -85,8 +85,8 @@ func appendTokenLine(b []byte, kind byte, t *scanner.Token) []byte {
 	return append(b, '\n')
 }
 
-// dump appends the token dump of data to b and returns it with the token count.
-func dump(b []byte, data []byte) ([]byte, int) {
+// tokenDump appends the token dump of data to b and returns it with the token count.
+func tokenDump(b []byte, data []byte) ([]byte, int) {
 	result := scanner.Scan(data, config, true, nil, false)
 	count := 0
 	for t := result.Tokens; t != nil; {
@@ -113,7 +113,11 @@ func dump(b []byte, data []byte) ([]byte, int) {
 	return append(b, '\n'), count
 }
 
-func runDump(w io.Writer, path string) error {
+// dumpFunc appends the dump of one source file to b and returns it with the
+// number of lines (tokens for the scanner, newline-terminated lines for the parser).
+type dumpFunc func(b []byte, data []byte) ([]byte, int)
+
+func runDump(w io.Writer, path string, dump dumpFunc) error {
 	data, err := os.ReadFile(path)
 	if err != nil {
 		return err
@@ -133,7 +137,7 @@ type hashResult struct {
 // utf16Key orders paths like Dart's List<String>.sort(): by UTF-16 code unit.
 func utf16Key(s string) []uint16 { return utf16.Encode([]rune(s)) }
 
-func runHash(w io.Writer, rootArg string) error {
+func runHash(w io.Writer, rootArg string, dump dumpFunc) error {
 	root, err := filepath.Abs(rootArg)
 	if err != nil {
 		return err

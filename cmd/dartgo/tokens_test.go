@@ -16,7 +16,7 @@ func TestRunHashRejectsFileRoot(t *testing.T) {
 			}
 
 			var out bytes.Buffer
-			if err := runHash(&out, path); err == nil {
+			if err := runHash(&out, path, tokenDump); err == nil {
 				t.Fatal("runHash() error = nil, want a non-directory root error")
 			}
 			if out.Len() != 0 {

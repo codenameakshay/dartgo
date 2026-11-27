@@ -8,16 +8,25 @@ import (
 
 func main() {
 	args := os.Args[1:]
-	if len(args) != 3 || args[0] != "tokens" || (args[1] != "hash" && args[1] != "dump") {
-		fmt.Fprintln(os.Stderr, "usage: dartgo tokens hash <root> | dump <file>")
+	var dump dumpFunc
+	if len(args) == 3 && (args[1] == "hash" || args[1] == "dump") {
+		switch args[0] {
+		case "tokens":
+			dump = tokenDump
+		case "parse":
+			dump = parseDump
+		}
+	}
+	if dump == nil {
+		fmt.Fprintln(os.Stderr, "usage: dartgo tokens|parse hash <root> | dump <file>")
 		os.Exit(64)
 	}
 	out := bufio.NewWriterSize(os.Stdout, 1<<16)
 	var err error
 	if args[1] == "dump" {
-		err = runDump(out, args[2])
+		err = runDump(out, args[2], dump)
 	} else {
-		err = runHash(out, args[2])
+		err = runHash(out, args[2], dump)
 	}
 	if err == nil {
 		err = out.Flush()
