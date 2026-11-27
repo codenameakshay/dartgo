@@ -1,0 +1,336 @@
+package testrunner
+
+import (
+	"encoding/json"
+	"os"
+	"path/filepath"
+	"reflect"
+	"sort"
+	"strings"
+	"testing"
+)
+
+func TestPlanBalancesAndIsolatesSolo(t *testing.T) {
+	items := []Item{
+		{Path: "a", Weight: 10}, {Path: "b", Weight: 9}, {Path: "c", Weight: 5},
+		{Path: "d", Weight: 4}, {Path: "e", Weight: 3}, {Path: "f", Weight: 1, Solo: true},
+	}
+	slots := Plan(items, 2, 1)
+	load := make([]float64, len(slots))
+	seen := map[string]int{}
+	w := map[string]float64{}
+	for _, it := range items {
+		w[it.Path] = it.Weight
+	}
+	for i, jobs := range slots {
+		for _, j := range jobs {
+			for _, f := range j.Files {
+				load[i] += w[f]
+				seen[f]++
+			}
+			if len(j.Files) > 1 {
+				for _, f := range j.Files {
+					if f == "f" {
+						t.Fatalf("solo file shares a job: %v", j.Files)
+					}
+				}
+			}
+		}
+	}
+	if len(seen) != len(items) {
+		t.Fatalf("files lost or duplicated: %v", seen)
+	}
+	for f, n := range seen {
+		if n != 1 {
+			t.Fatalf("%s scheduled %d times", f, n)
+		}
+	}
+	if d := load[0] - load[1]; d > 2 || d < -2 {
+		t.Fatalf("unbalanced loads %v", load)
+	}
+}
+
+func TestPlanLongestFirstWithinJobAndDropsEmptySlots(t *testing.T) {
+	slots := Plan([]Item{{Path: "s", Weight: 1}, {Path: "l", Weight: 9}, {Path: "m", Weight: 5}}, 1, 0)
+	if len(slots) != 1 || !reflect.DeepEqual(slots[0][0].Files, []string{"l", "m", "s"}) {
+		t.Fatalf("got %v", slots)
+	}
+	if got := Plan([]Item{{Path: "x", Weight: 1}}, 8, 0); len(got) != 1 {
+		t.Fatalf("empty slots kept: %v", got)
+	}
+}
+
+func TestWeightsPreferTimingsAndScaleUnknownSizes(t *testing.T) {
+	files := []TestFile{{Path: "a", Size: 100, Fonts: true}, {Path: "b", Size: 200}, {Path: "c", Size: 50}}
+	items := Weights(files, map[string]float64{"a": 4, "b": 8})
+	want := []float64{4, 8, 2}
+	for i, it := range items {
+		if it.Weight != want[i] {
+			t.Fatalf("item %d weight %v want %v", i, it.Weight, want[i])
+		}
+	}
+	if !items[0].Solo || items[1].Solo {
+		t.Fatalf("solo flags wrong: %+v", items)
+	}
+	if items = Weights(files, nil); items[1].Weight != 200 {
+		t.Fatalf("no timings should weigh by bytes: %+v", items)
+	}
+}
+
+func TestSourceRegistersFonts(t *testing.T) {
+	for src, want := range map[string]bool{
+		"final l = FontLoader('x');":        true,
+		"await loadFontFromList(bytes);":    true,
+		"void main() { test('a', () {}); }": false,
+		"// FontLoader without a call":      false,
+	} {
+		if got := SourceRegistersFonts(src); got != want {
+			t.Errorf("%q: got %v want %v", src, got, want)
+		}
+	}
+}
+
+func TestUsesFontsFollowsRelativeImportsUnderTest(t *testing.T) {
+	root := t.TempDir()
+	write := func(rel, src string) string {
+		p := filepath.Join(root, rel)
+		os.MkdirAll(filepath.Dir(p), 0o755)
+		os.WriteFile(p, []byte(src), 0o644)
+		return p
+	}
+	write("pubspec.yaml", "name: x\n")
+	write("test/helpers/fonts.dart", "void f() { FontLoader('m'); }")
+	direct := write("test/direct_test.dart", "void main() { loadFontFromList(b); }")
+	viaHelper := write("test/sub/helper_test.dart", "import '../helpers/fonts.dart';\nvoid main() {}")
+	clean := write("test/clean_test.dart", "import 'package:flutter_test/flutter_test.dart';\nvoid main() {}")
+	testDir := filepath.Join(root, "test")
+	for p, want := range map[string]bool{direct: true, viaHelper: true, clean: false} {
+		if got := UsesFonts(p, testDir); got != want {
+			t.Errorf("%s: got %v want %v", filepath.Base(p), got, want)
+		}
+	}
+	write("test/flutter_test_config.dart", "Future<void> testExecutable(f) async { FontLoader('c'); }")
+	if !UsesFonts(clean, testDir) {
+		t.Error("a config that registers fonts must isolate every file it wraps")
+	}
+	if got := FindConfig(clean); got != filepath.Join(root, "test", "flutter_test_config.dart") {
+		t.Errorf("config: %s", got)
+	}
+}
+
+func TestFindConfigStopsAtPubspec(t *testing.T) {
+	root := t.TempDir()
+	os.MkdirAll(filepath.Join(root, "pkg", "test"), 0o755)
+	os.WriteFile(filepath.Join(root, "flutter_test_config.dart"), nil, 0o644)
+	os.WriteFile(filepath.Join(root, "pkg", "pubspec.yaml"), nil, 0o644)
+	if got := FindConfig(filepath.Join(root, "pkg", "test", "a_test.dart")); got != "" {
+		t.Fatalf("scan crossed the package root: %s", got)
+	}
+}
+
+func events(lines ...string) []byte { return []byte(strings.Join(lines, "\n") + "\n") }
+
+func feed(s *ShardState, lines ...string) {
+	for _, l := range lines {
+		s.Feed([]byte(l))
+	}
+}
+
+const (
+	suiteA  = `{"suite":{"id":0,"platform":"vm","path":"/p/a_test.dart"},"type":"suite","time":10}`
+	loadA   = `{"test":{"id":1,"name":"loading /p/a_test.dart","suiteID":0},"type":"testStart","time":10}`
+	loadAok = `{"testID":1,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":20}`
+	groupA  = `{"group":{"id":2,"suiteID":0,"parentID":null,"name":"","testCount":2},"type":"group","time":21}`
+	t1A     = `{"test":{"id":3,"name":"one","suiteID":0},"type":"testStart","time":22}`
+	t1Aok   = `{"testID":3,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":30}`
+	t2A     = `{"test":{"id":4,"name":"two","suiteID":0},"type":"testStart","time":31}`
+	t2Afail = `{"testID":4,"result":"failure","skipped":false,"hidden":false,"type":"testDone","time":50}`
+	errA    = `{"testID":4,"error":"Expected: 1","stackTrace":"st","isFailure":true,"type":"error","time":49}`
+	prA     = `{"testID":4,"message":"hello","messageType":"print","type":"print","time":48}`
+)
+
+func TestShardStateCompletionAndResults(t *testing.T) {
+	s := NewShardState()
+	feed(s, suiteA, loadA, loadAok, groupA, t1A, t1Aok, t2A)
+	if got := s.CompleteFiles(); len(got) != 0 {
+		t.Fatalf("file complete with a test still running: %v", got)
+	}
+	feed(s, prA, errA, t2Afail, `{"success":false,"type":"done","time":60}`)
+	done := s.CompleteFiles()
+	if d, ok := done["/p/a_test.dart"]; !ok || d != 0.04 {
+		t.Fatalf("complete files: %v", done)
+	}
+	if !s.Finished() {
+		t.Fatal("done event not seen")
+	}
+	rs := s.Results(done)
+	var failing TestResult
+	for _, r := range rs {
+		if r.Failed() {
+			failing = r
+		}
+	}
+	if failing.Name != "two" || len(failing.Errors) != 1 || failing.Errors[0].Message != "Expected: 1" || !reflect.DeepEqual(failing.Prints, []string{"hello"}) {
+		t.Fatalf("failing result: %+v", failing)
+	}
+	if c := s.Counts(); c.Passed != 1 || c.Failed != 1 || c.Files != 1 {
+		t.Fatalf("counts %+v", c)
+	}
+	if got := Normalize(rs); !reflect.DeepEqual(got, []string{
+		"/p/a_test.dart\tone\tsuccess\tfalse", "/p/a_test.dart\ttwo\tfailure\tfalse"}) {
+		t.Fatalf("normalize: %q", got)
+	}
+}
+
+func TestShardStateLoadFailureCompletesFile(t *testing.T) {
+	s := NewShardState()
+	feed(s, suiteA, loadA, `{"testID":1,"result":"error","skipped":false,"hidden":true,"type":"testDone","time":20}`)
+	if _, ok := s.CompleteFiles()["/p/a_test.dart"]; !ok {
+		t.Fatal("a file that failed to load is finished")
+	}
+	if rs := s.Results(nil); len(rs) != 1 || !rs[0].Failed() || !rs[0].Hidden {
+		t.Fatalf("results %+v", rs)
+	}
+}
+
+func TestShardStateIgnoresGarbageAndKeepsUnfinishedOut(t *testing.T) {
+	s := NewShardState()
+	s.Feed([]byte("not json"))
+	s.Feed([]byte(`{"type":"testDone","testID":99}`))
+	feed(s, suiteA, loadA, loadAok, groupA, t1A)
+	if len(s.CompleteFiles()) != 0 || s.Finished() {
+		t.Fatal("unfinished shard looks complete")
+	}
+	if rs := s.Results(map[string]float64{}); len(rs) != 0 {
+		t.Fatalf("results of unfinished files leaked: %+v", rs)
+	}
+}
+
+func TestMergeAcrossShardsKeepsTestIDsApart(t *testing.T) {
+	a, b := NewShardState(), NewShardState()
+	feed(a, suiteA, loadA, loadAok, groupA, t1A, t1Aok, t2A, t2Afail)
+	feed(b, strings.ReplaceAll(suiteA, "a_test", "b_test"), strings.ReplaceAll(loadA, "a_test", "b_test"), loadAok,
+		strings.ReplaceAll(groupA, `"testCount":2`, `"testCount":1`), t1A, t1Aok)
+	all := append(a.Results(nil), b.Results(nil)...)
+	n := Normalize(all)
+	if len(n) != 3 || !strings.HasPrefix(n[0], "/p/a_test.dart") || !strings.HasPrefix(n[2], "/p/b_test.dart") {
+		t.Fatalf("merged: %q", n)
+	}
+}
+
+func TestReadEvents(t *testing.T) {
+	s := NewShardState()
+	if err := s.ReadEvents(strings.NewReader(string(events(suiteA, loadA, loadAok, groupA, t1A, t1Aok)))); err != nil {
+		t.Fatal(err)
+	}
+	if c := s.Counts(); c.Passed != 1 {
+		t.Fatalf("%+v", c)
+	}
+}
+
+func TestRouteNameMatchesFlutterTools(t *testing.T) {
+	if got := RouteName("/a/b-c/d_test.dart"); got != "_a_b_c_d_test" {
+		t.Fatal(got)
+	}
+	if _, err := GenerateChild([]TestFile{{Path: "/a/b-c_test.dart"}, {Path: "/a/b_c_test.dart"}}, false); err == nil {
+		t.Fatal("route collision must be an error")
+	}
+}
+
+func TestGenerateChildWrapsConfigOncePerFile(t *testing.T) {
+	src, err := GenerateChild([]TestFile{
+		{Path: "/p/test/a_test.dart", Config: "/p/test/flutter_test_config.dart"},
+		{Path: "/p/test/b_test.dart", Config: "/p/test/flutter_test_config.dart"},
+		{Path: "/p/test/c_test.dart"},
+	}, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n := strings.Count(src, "import '/p/test/flutter_test_config.dart'"); n != 1 {
+		t.Fatalf("config imported %d times", n)
+	}
+	for _, want := range []string{"cfg0.testExecutable(_p_test_a_test.main)", "cfg0.testExecutable(_p_test_b_test.main)",
+		"createChannelAndConnect('/p/test/c_test.dart', route, _p_test_c_test.main)", "autoUpdateGoldenFiles = true"} {
+		if !strings.Contains(src, want) {
+			t.Errorf("missing %q", want)
+		}
+	}
+}
+
+func TestMergePackageConfigAbsolutizesAndPicksNewerClosure(t *testing.T) {
+	dir := t.TempDir()
+	proj := filepath.Join(dir, "app", ".dart_tool")
+	tools := filepath.Join(dir, "tools", ".dart_tool")
+	os.MkdirAll(proj, 0o755)
+	os.MkdirAll(tools, 0o755)
+	write := func(p string, v any) {
+		b, _ := json.Marshal(v)
+		os.WriteFile(p, b, 0o644)
+	}
+	pk := func(name, root string) map[string]any {
+		return map[string]any{"name": name, "rootUri": root, "packageUri": "lib/", "languageVersion": "3.0"}
+	}
+	write(filepath.Join(proj, "package_config.json"), map[string]any{"configVersion": 2, "packages": []any{
+		pk("app", "../"), pk("analyzer", "file:///c/hosted/pub.dev/analyzer-7.7.1"),
+		pk("meta", "file:///c/hosted/pub.dev/meta-1.19.0"), pk("other", "file:///c/hosted/pub.dev/other-1.0.0")}})
+	write(filepath.Join(tools, "package_config.json"), map[string]any{"configVersion": 2, "packages": []any{
+		pk("analyzer", "file:///c/hosted/pub.dev/analyzer-10.1.0"), pk("meta", "file:///c/hosted/pub.dev/meta-1.18.3"),
+		pk("other", "file:///c/hosted/pub.dev/other-2.0.0"), pk("test_core", "file:///c/hosted/pub.dev/test_core-0.6.18")}})
+	write(filepath.Join(tools, "package_graph.json"), map[string]any{"packages": []any{
+		map[string]any{"name": "test_core", "dependencies": []string{"analyzer", "meta"}},
+		map[string]any{"name": "analyzer", "dependencies": []string{}}, map[string]any{"name": "meta", "dependencies": []string{}}}})
+	out := filepath.Join(dir, "out", "package_config.json")
+	replaced, err := MergePackageConfig(filepath.Join(proj, "package_config.json"), filepath.Join(tools, "package_config.json"), out)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !reflect.DeepEqual(replaced, []string{"analyzer"}) {
+		t.Fatalf("replaced %v", replaced)
+	}
+	var got struct{ Packages []map[string]string }
+	b, _ := os.ReadFile(out)
+	json.Unmarshal(b, &got)
+	roots := map[string]string{}
+	var names []string
+	for _, p := range got.Packages {
+		roots[p["name"]] = p["rootUri"]
+		names = append(names, p["name"])
+	}
+	if !sort.StringsAreSorted(names) {
+		t.Errorf("not sorted: %v", names)
+	}
+	want := map[string]string{
+		"app":       "file://" + filepath.Join(dir, "app") + "/",
+		"analyzer":  "file:///c/hosted/pub.dev/analyzer-10.1.0/",
+		"meta":      "file:///c/hosted/pub.dev/meta-1.19.0/",
+		"other":     "file:///c/hosted/pub.dev/other-1.0.0/",
+		"test_core": "file:///c/hosted/pub.dev/test_core-0.6.18/",
+	}
+	if !reflect.DeepEqual(roots, want) {
+		t.Fatalf("roots\n got %v\nwant %v", roots, want)
+	}
+}
+
+func TestParseFrontendOutput(t *testing.T) {
+	out := "result abc\nlib/a.dart:1:1: Error: boom\nabc /tmp/x.dill 1\n"
+	diag, n, ok := parseFrontendOutput(out)
+	if !ok || n != 1 || !strings.Contains(diag, "boom") {
+		t.Fatalf("%q %d %v", diag, n, ok)
+	}
+	if _, n, ok = parseFrontendOutput("result k\nk /tmp/x.dill 0\n"); !ok || n != 0 {
+		t.Fatal("clean output misparsed")
+	}
+}
+
+func TestTimingsRoundTrip(t *testing.T) {
+	p := filepath.Join(t.TempDir(), "timings.json")
+	if err := SaveTimings(p, map[string]float64{"a": 1}); err != nil {
+		t.Fatal(err)
+	}
+	if err := SaveTimings(p, map[string]float64{"b": 2}); err != nil {
+		t.Fatal(err)
+	}
+	if got := LoadTimings(p); !reflect.DeepEqual(got, map[string]float64{"a": 1, "b": 2}) {
+		t.Fatal(got)
+	}
+}
