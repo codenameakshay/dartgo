@@ -1,0 +1,8 @@
+name: dartgo_oracle
+description: Reference output from the official Dart scanner, for conformance checks.
+publish_to: none
+environment:
+  sdk: ^3.13.0
+dependencies:
+  _fe_analyzer_shared: 111.0.0
+  crypto: ^3.0.0
