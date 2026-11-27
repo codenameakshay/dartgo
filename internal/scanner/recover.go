@@ -2,7 +2,7 @@
 
 package scanner
 
-func closeBraceFor(openBrace string) string {
+func CloseBraceFor(openBrace string) string {
 	switch openBrace {
 	case "(":
 		return ")"
@@ -18,7 +18,7 @@ func closeBraceFor(openBrace string) string {
 	panic("closeBraceFor: " + openBrace)
 }
 
-func closeQuoteFor(openQuote string) string {
+func CloseQuoteFor(openQuote string) string {
 	switch openQuote {
 	case `"`, `r"`:
 		return `"`

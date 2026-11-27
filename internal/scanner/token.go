@@ -8,6 +8,8 @@
 
 package scanner
 
+import "strconv"
+
 const (
 	NO_PRECEDENCE             = 0
 	ASSIGNMENT_PRECEDENCE     = 1
@@ -738,3 +740,31 @@ func LexicallyFirst(tokens ...*Token) *Token {
 	}
 	return result
 }
+
+// String is Dart's Token.toString: the lexeme, except for error tokens, which
+// describe themselves.
+func (t *Token) String() string {
+	if t.class == classError {
+		switch t.err.kind {
+		case errEncoding:
+			return "EncodingErrorToken()"
+		case errNonAsciiIdentifier:
+			return "NonAsciiIdentifierToken(" + strconv.Itoa(t.err.character) + ")"
+		case errNonAsciiWhitespace:
+			return "NonAsciiWhitespaceToken(" + strconv.Itoa(t.err.character) + ")"
+		case errAsciiControlCharacter:
+			return "AsciiControlCharacterToken(" + strconv.Itoa(t.err.character) + ")"
+		case errUnsupportedOperator:
+			return "UnsupportedOperator(" + t.err.token.Lexeme() + ")"
+		case errUnterminatedString:
+			return "UnterminatedString(" + t.err.start + ")"
+		case errUnterminatedToken:
+			return "UnterminatedToken(" + t.err.code.Name + ")"
+		case errUnmatchedToken:
+			return "UnmatchedToken(" + t.err.begin.Lexeme() + ")"
+		}
+	}
+	return t.Lexeme()
+}
+
+func (t *TokenType) IsA(value *TokenType) bool { return value.Index == t.Index }
