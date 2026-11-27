@@ -266,6 +266,18 @@ func TestRetryResultsKeepObservedFailuresWithoutCollapsingDuplicateNames(t *test
 	}
 }
 
+func TestRetryKeepsDiagnosticsFromBothFailures(t *testing.T) {
+	r := &runner{}
+	first := TestError{Message: "first assertion", Failure: true}
+	second := TestError{Message: "retry exception"}
+	r.addResults([]TestResult{{File: "/p/a_test.dart", Name: "same", Result: "failure", Errors: []TestError{first}}})
+	r.addResults([]TestResult{{File: "/p/a_test.dart", Name: "same", Result: "error", Errors: []TestError{first, second}}})
+	if results := r.report.Results; len(results) != 1 || results[0].Result != "error" ||
+		len(results[0].Errors) != 2 || results[0].Errors[0] != first || results[0].Errors[1] != second {
+		t.Fatalf("retry did not retain both diagnostics for one test: %+v", results)
+	}
+}
+
 func TestRetryKeepsFailuresFromBothSameNameTests(t *testing.T) {
 	for _, tc := range []struct {
 		name   string

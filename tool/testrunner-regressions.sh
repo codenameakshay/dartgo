@@ -7,6 +7,7 @@
 # build/unit_test_assets. This script does not run pub/get or install anything.
 # It copies only that metadata and assets into a temporary fixture. JOBS is 2
 # by default and may be set to 4. KEEP=1 preserves logs and the fixture.
+# The font probe also uses a font from the Flutter SDK cache.
 set -uo pipefail
 
 pkg=${1:?usage: testrunner-regressions.sh <prepared package>}
@@ -270,6 +271,9 @@ void main() {
   test('first attempt failure', () {
     if (!retry.existsSync()) fail('must survive the retry');
   });
+  test('failure on both attempts', () {
+    fail(retry.existsSync() ? 'retry diagnostic' : 'initial diagnostic');
+  });
   test('first attempt exits after reporting failure', () async {
     if (retry.existsSync()) return;
     retry.writeAsStringSync('retry');
@@ -287,6 +291,9 @@ if [[ $(grep -c $'first attempt failure\tfailure\tfalse' "$work/retry.tsv") -ne 
 fi
 if [[ $(grep -c $'first attempt exits after reporting failure\tsuccess\tfalse' "$work/retry.tsv") -ne 1 ]]; then
   bad "crash retry did not retain exactly one passing exit-probe result"
+fi
+if ! grep -q 'initial diagnostic' "$work/retry.out" || ! grep -q 'retry diagnostic' "$work/retry.out"; then
+  bad "crash retry did not retain both failure diagnostics"
 fi
 
 cat > "$fixture/test/duplicate_retry_test.dart" <<'DART'

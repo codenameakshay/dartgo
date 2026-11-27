@@ -11,6 +11,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"sync"
 	"syscall"
 	"time"
@@ -406,6 +407,16 @@ func (r *runner) addResults(rs []TestResult) {
 			r.report.Results = append(r.report.Results, next)
 		} else if !r.report.Results[i].Failed() {
 			r.report.Results[i] = next
+		} else if next.Failed() {
+			previous := &r.report.Results[i]
+			if next.Result == "error" {
+				previous.Result = "error"
+			}
+			for _, err := range next.Errors {
+				if !slices.Contains(previous.Errors, err) {
+					previous.Errors = append(previous.Errors, err)
+				}
+			}
 		}
 	}
 }
