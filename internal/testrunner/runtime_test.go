@@ -47,6 +47,23 @@ exit %d
 `, src, exit))
 }
 
+func retryTester(t *testing.T, first, second string, firstExit int) string {
+	t.Helper()
+	dir := t.TempDir()
+	for name, content := range map[string]string{"first": first, "second": second} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	return writeTester(t, fmt.Sprintf(`
+events="${DARTGO_TEST_SPEC%%%%.spec.json}.events.jsonl"
+case "$DARTGO_TEST_SPEC" in
+  */tester-1.spec.json) cat %[1]q/first > "$events"; exit %[2]d ;;
+  *) cat %[1]q/second > "$events"; exit 0 ;;
+esac
+`, dir, firstExit))
+}
+
 func completedEvents() string {
 	return strings.Join([]string{
 		`{"suite":{"id":0,"platform":"vm","path":"/p/a_test.dart"},"type":"suite","time":10}`,
@@ -92,6 +109,10 @@ func TestRunJobRejectsConflictingReporterEvents(t *testing.T) {
 			r.runJob(context.Background(), Job{Files: []string{"/p/a_test.dart"}}, false)
 			if r.report.OK() {
 				t.Fatalf("conflicting reporter events produced a passing report: %+v", r.report)
+			}
+			if strings.Contains(event, `"result":"failure"`) &&
+				!strings.Contains(strings.Join(Normalize(r.report.Results), "\n"), "passes\tfailure") {
+				t.Fatalf("conflicting testDone erased the failure: %+v", r.report)
 			}
 		})
 	}
@@ -210,25 +231,20 @@ func TestRunReportsNoTestsBeforeCheckingBuiltAssets(t *testing.T) {
 }
 
 func TestRunJobKeepsCompletedFileFailuresWhenRetryingMissingFiles(t *testing.T) {
-	events := strings.Join([]string{
-		`{"suite":{"id":0,"platform":"vm","path":"/p/a_test.dart"},"type":"suite","time":10}`,
-		`{"test":{"id":1,"name":"real failure","suiteID":0},"type":"testStart","time":10}`,
-		`{"testID":1,"error":"assertion failed","stackTrace":"stack","isFailure":true,"type":"error","time":11}`,
-		`{"testID":1,"result":"failure","skipped":false,"hidden":false,"type":"testDone","time":12}`,
-		`{"suite":{"id":2,"platform":"vm","path":"/p/b_test.dart"},"type":"suite","time":13}`,
-		`{"test":{"id":3,"name":"loading /p/b_test.dart","suiteID":2},"type":"testStart","time":14}`,
+	first := strings.Join([]string{
+		suiteA, loadA, loadAok, groupA, t1A, t1Aok, t2A, errA, t2Afail,
+		`{"suite":{"id":6,"platform":"vm","path":"/p/b_test.dart"},"type":"suite","time":52}`,
+		`{"test":{"id":7,"name":"loading /p/b_test.dart","suiteID":6},"type":"testStart","time":53}`,
 	}, "\n") + "\n"
-	tester := eventsTester(t, events, 0)
-	r := runtimeRunner(t, tester)
+	second := strings.ReplaceAll(completedEvents(), "/p/a_test.dart", "/p/b_test.dart")
+	r := runtimeRunner(t, retryTester(t, first, second, 0))
 	r.runJob(context.Background(), Job{Files: []string{"/p/a_test.dart", "/p/b_test.dart"}}, true)
-	found := false
-	for _, result := range r.report.Results {
-		if result.File == "/p/a_test.dart" && result.Name == "real failure" && result.Failed() {
-			found = true
-		}
+	if r.report.Crashed != 1 || len(r.report.Reruns) != 1 || strings.Join(r.report.Reruns[0].Files, ",") != "/p/b_test.dart" {
+		t.Fatalf("only the unfinished file should be retried: %+v", r.report)
 	}
-	if !found {
-		t.Fatalf("retry discarded the completed file's real failure: %+v", r.report.Results)
+	want := "/p/a_test.dart\tone\tsuccess\tfalse\n/p/a_test.dart\ttwo\tfailure\tfalse\n/p/b_test.dart\tpasses\tsuccess\tfalse"
+	if got := strings.Join(Normalize(r.report.Results), "\n"); got != want {
+		t.Fatalf("retry changed the completed file's outcomes: %q, want %q", got, want)
 	}
 }
 
@@ -338,21 +354,7 @@ func TestRunJobRerunDoesNotReplaceRecordedFailureWithPass(t *testing.T) {
 	second := strings.Replace(strings.Replace(completedEvents(), "passes", "asserts", 1), `"testCount":1`, `"testCount":2`, 1)
 	second = strings.Replace(second, `{"success":true`, `{"test":{"id":5,"name":"crashes","suiteID":0},"type":"testStart","time":23}`+"\n"+
 		`{"testID":5,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":23}`+"\n"+`{"success":true`, 1)
-	second = strings.ReplaceAll(second, "/p/a_test.dart", "/p/a_test.dart")
-	dir := t.TempDir()
-	for name, content := range map[string]string{"first": first, "second": second} {
-		if err := os.WriteFile(filepath.Join(dir, name), []byte(content), 0o644); err != nil {
-			t.Fatal(err)
-		}
-	}
-	tester := writeTester(t, fmt.Sprintf(`
-events="${DARTGO_TEST_SPEC%%%%.spec.json}.events.jsonl"
-if [ -e %[1]q/ran ]; then cat %[1]q/second > "$events"; exit 0; fi
-touch %[1]q/ran
-cat %[1]q/first > "$events"
-exit 7
-`, dir))
-	r := runtimeRunner(t, tester)
+	r := runtimeRunner(t, retryTester(t, first, second, 7))
 	r.runJob(context.Background(), Job{Files: []string{"/p/a_test.dart"}}, true)
 	var asserts, crashes []TestResult
 	for _, result := range r.report.Results {

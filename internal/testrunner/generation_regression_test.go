@@ -356,3 +356,31 @@ func TestDiscoverFontGraphCyclesPartsAndMissingImport(t *testing.T) {
 	write("missing.dart", "void register() { FontLoader('test'); }")
 	check(true)
 }
+
+func TestFontScanReusesSharedSourceWithinDiscovery(t *testing.T) {
+	root := t.TempDir()
+	testDir := filepath.Join(root, "test")
+	if err := os.Mkdir(testDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for name, src := range map[string]string{
+		"first.dart":  "import 'shared.dart';",
+		"second.dart": "import 'shared.dart';",
+		"shared.dart": "void register() { FontLoader('test'); }",
+	} {
+		if err := os.WriteFile(filepath.Join(testDir, name), []byte(src), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	cache := map[string]*fontScan{}
+	if !usesFonts(filepath.Join(testDir, "first.dart"), testDir, nil, cache) {
+		t.Fatal("first walk did not detect the shared registration")
+	}
+	if err := os.Remove(filepath.Join(testDir, "shared.dart")); err != nil {
+		t.Fatal(err)
+	}
+	second := filepath.Join(testDir, "second.dart")
+	if !usesFonts(second, testDir, nil, cache) || UsesFonts(second, testDir) {
+		t.Fatal("shared source must be reused within one discovery but read again on the next")
+	}
+}

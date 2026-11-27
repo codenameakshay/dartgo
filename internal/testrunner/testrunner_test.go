@@ -186,11 +186,12 @@ func TestShardStateCompletionAndResults(t *testing.T) {
 
 func TestShardStateLoadFailureCompletesFile(t *testing.T) {
 	s := NewShardState()
-	feed(s, suiteA, loadA, `{"testID":1,"result":"error","skipped":false,"hidden":true,"type":"testDone","time":20}`)
+	// Stock's reporter makes a failed load visible, unlike a successful load.
+	feed(s, suiteA, loadA, `{"testID":1,"result":"error","skipped":false,"hidden":false,"type":"testDone","time":20}`)
 	if _, ok := s.CompleteFiles()["/p/a_test.dart"]; !ok {
 		t.Fatal("a file that failed to load is finished")
 	}
-	if rs := s.Results(nil); len(rs) != 1 || !rs[0].Failed() || !rs[0].Hidden {
+	if rs := s.Results(nil); len(rs) != 1 || !rs[0].Failed() || rs[0].Hidden {
 		t.Fatalf("results %+v", rs)
 	}
 }
