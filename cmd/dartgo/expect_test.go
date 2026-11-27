@@ -1,0 +1,114 @@
+package main
+
+import (
+	"io/fs"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+
+	"github.com/codenameakshay/dartgo/internal/parser"
+	"github.com/codenameakshay/dartgo/internal/parser/testlistener"
+	"github.com/codenameakshay/dartgo/internal/scanner"
+)
+
+// versionFeatures is the experiment selection of the SDK's parser suite: the
+// experiments of folder.options, plus whatever the library's language version enables.
+type versionFeatures struct {
+	explicit     map[string]bool
+	major, minor int
+	hasVersion   bool
+}
+
+func (f *versionFeatures) IsExperimentEnabled(flag parser.ExperimentalFlag) bool {
+	if !f.explicit[flag.Name()] && !flag.IsEnabledByDefault() {
+		return false
+	}
+	v := flag.ExperimentEnabledVersion()
+	return !f.hasVersion || f.major > v.Major || (f.major == v.Major && f.minor >= v.Minor)
+}
+
+func folderExperiments(file, root string) map[string]bool {
+	explicit := map[string]bool{}
+	for dir := filepath.Dir(file); len(dir) >= len(root); dir = filepath.Dir(dir) {
+		data, err := os.ReadFile(filepath.Join(dir, "folder.options"))
+		if err == nil {
+			for _, line := range strings.Split(string(data), "\n") {
+				if names, ok := strings.CutPrefix(line, "--enable-experiment="); ok {
+					for _, n := range strings.Split(names, ",") {
+						explicit[strings.TrimSpace(n)] = true
+					}
+				}
+			}
+			break
+		}
+	}
+	return explicit
+}
+
+func suiteTrace(data []byte, explicit map[string]bool) string {
+	f := &versionFeatures{explicit: explicit}
+	result := scanner.Scan(data, parser.BuildScannerConfiguration(f), true, func(s *scanner.Utf8BytesScanner, version *scanner.Token) {
+		f.major, f.minor, f.hasVersion = version.Major(), version.Minor(), true
+		s.SetConfiguration(parser.BuildScannerConfiguration(f))
+	}, false)
+	listener := testlistener.NewParserTestListener(false)
+	threw := parseUnit(listener, result.Tokens, f)
+	trace := listener.Sb().String()
+	if threw {
+		trace += parserThrew
+	}
+	return trace
+}
+
+func stripExpectHeader(expect string) string {
+	if strings.HasPrefix(expect, "beginCompilationUnit(") {
+		return expect
+	}
+	if i := strings.Index(expect, "\nbeginCompilationUnit("); i >= 0 {
+		return expect[i+1:]
+	}
+	return expect
+}
+
+// TestUpstreamParserExpectations replays the SDK's own parser test cases,
+// which also covers the experiments the default configuration leaves off.
+func TestUpstreamParserExpectations(t *testing.T) {
+	sdk := os.Getenv("DARTGO_SDK")
+	if sdk == "" {
+		home, err := os.UserHomeDir()
+		if err != nil {
+			t.Skip("no home directory")
+		}
+		sdk = filepath.Join(home, ".cache", "dartgo", "sdk")
+	}
+	root := filepath.Join(sdk, "pkg", "front_end", "parser_testcases")
+	if _, err := os.Stat(root); err != nil {
+		t.Skip("Dart SDK checkout not found:", root)
+	}
+	total, matched := 0, 0
+	err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+		if err != nil || !d.Type().IsRegular() || !strings.HasSuffix(path, ".dart") {
+			return err
+		}
+		expect, err := os.ReadFile(path + ".expect")
+		if err != nil {
+			return nil
+		}
+		data, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		total++
+		if suiteTrace(data, folderExperiments(path, root)) == stripExpectHeader(string(expect)) {
+			matched++
+		} else {
+			t.Errorf("trace differs from %s.expect", path)
+		}
+		return nil
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Logf("%d of %d upstream expectations match", matched, total)
+}

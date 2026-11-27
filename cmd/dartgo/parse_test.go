@@ -27,7 +27,7 @@ func (*panickingListener) BeginCompilationUnit(token *scanner.Token) { panic("bo
 
 func TestParseUnitRecoversFromPanic(t *testing.T) {
 	result := scanner.Scan([]byte("var x = 1;\n"), parser.BuildScannerConfiguration(features{}), true, nil, false)
-	if !parseUnit(&panickingListener{}, result.Tokens) {
+	if !parseUnit(&panickingListener{}, result.Tokens, features{}) {
 		t.Fatal("parseUnit() = false, want true for a listener that panics")
 	}
 }

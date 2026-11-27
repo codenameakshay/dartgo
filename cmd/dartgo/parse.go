@@ -30,7 +30,7 @@ func (features) IsExperimentEnabled(flag parser.ExperimentalFlag) bool {
 
 // parseUnit parses tokens and reports whether the parser panicked, which is
 // what an exception in the Dart parser becomes.
-func parseUnit(listener parser.Listener, tokens *scanner.Token) (threw bool) {
+func parseUnit(listener parser.Listener, tokens *scanner.Token, experiments parser.ExperimentalFeatures) (threw bool) {
 	defer func() {
 		if r := recover(); r != nil {
 			if os.Getenv("DARTGO_DEBUG") != "" {
@@ -39,7 +39,7 @@ func parseUnit(listener parser.Listener, tokens *scanner.Token) (threw bool) {
 			threw = true
 		}
 	}()
-	parser.NewParser(listener, features{}, true).ParseUnit(tokens)
+	parser.NewParser(listener, experiments, true).ParseUnit(tokens)
 	return false
 }
 
@@ -47,7 +47,7 @@ func parseUnit(listener parser.Listener, tokens *scanner.Token) (threw bool) {
 func parseTrace(data []byte) string {
 	result := scanner.Scan(data, parser.BuildScannerConfiguration(features{}), true, nil, false)
 	listener := testlistener.NewParserTestListener(false)
-	threw := parseUnit(listener, result.Tokens)
+	threw := parseUnit(listener, result.Tokens, features{})
 	trace := listener.Sb().String()
 	if threw {
 		trace += parserThrew
