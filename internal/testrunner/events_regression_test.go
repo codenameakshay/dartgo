@@ -63,6 +63,30 @@ func TestHiddenSetupAndTeardownDoNotAffectVisibleTestAccounting(t *testing.T) {
 	}
 }
 
+func TestFailedSetupCanBlockMultipleTests(t *testing.T) {
+	s := NewShardState()
+	feed(s, suiteA, loadA, loadAok, groupA,
+		`{"test":{"id":10,"name":"nested (setUpAll)","suiteID":0},"type":"testStart","time":22}`,
+		`{"testID":10,"result":"error","skipped":false,"hidden":false,"type":"testDone","time":23}`)
+	if got := s.CompleteFiles(); len(got) != 0 {
+		t.Fatalf("failed setup completed the suite before done: %v", got)
+	}
+	feed(s, `{"success":false,"type":"done","time":24}`)
+	if got := s.CompleteFiles(); len(got) != 1 || s.Counts().Failed != 1 {
+		t.Fatalf("a failed setup should block its tests but count as one failure: %v, %+v", got, s.Counts())
+	}
+}
+
+func TestFailedTeardownDoesNotStandInForUnrunTests(t *testing.T) {
+	s := NewShardState()
+	feed(s, suiteA, loadA, loadAok, groupA, t1A, t1Aok,
+		`{"test":{"id":10,"name":"nested (tearDownAll)","suiteID":0},"type":"testStart","time":31}`,
+		`{"testID":10,"result":"error","skipped":false,"hidden":false,"type":"testDone","time":32}`)
+	if got := s.CompleteFiles(); len(got) != 0 || s.Counts().Failed != 1 {
+		t.Fatalf("failed teardown counted as an unrun test: %v, %+v", got, s.Counts())
+	}
+}
+
 func TestSkippedTestCountsAndCompletesSuite(t *testing.T) {
 	s := NewShardState()
 	oneTestGroup := `{"group":{"id":2,"suiteID":0,"parentID":null,"name":"","testCount":1},"type":"group","time":21}`
@@ -133,6 +157,17 @@ func TestLoadingTestMustMatchSuitePath(t *testing.T) {
 		`{"success":false,"type":"done","time":60}`)
 	if got := len(s.CompleteFiles()); got != 1 {
 		t.Fatalf("suite did not complete after matching load and terminal: %v", s.CompleteFiles())
+	}
+}
+
+func TestOrdinaryTestCanUseLoadingName(t *testing.T) {
+	s := NewShardState()
+	feed(s, suiteA, loadA, loadAok, groupA, t1A, t1Aok,
+		`{"test":{"id":4,"name":"loading /p/a_test.dart","suiteID":0},"type":"testStart","time":31}`,
+		`{"testID":4,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":32}`,
+		`{"success":true,"type":"done","time":33}`)
+	if got := s.CompleteFiles(); len(got) != 1 || s.Counts().Passed != 2 {
+		t.Fatalf("ordinary test was mistaken for the loader: %v, %+v", got, s.Counts())
 	}
 }
 

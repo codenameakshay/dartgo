@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"io"
 	"sort"
+	"strings"
 	"sync"
 )
 
@@ -75,20 +76,24 @@ func (t TestResult) observed() TestResult {
 }
 
 type suiteState struct {
-	path      string
-	startMs   int64
-	lastMs    int64
-	testCount int
-	hasGroup  bool
-	loaded    bool
-	loadFail  bool
-	blocked   bool
-	done      int
-	started   int
-	finished  int
+	path            string
+	startMs         int64
+	lastMs          int64
+	testCount       int
+	hasGroup        bool
+	loaded          bool
+	loadFail        bool
+	blocked         bool
+	done            int
+	failedCallbacks int
+	started         int
+	finished        int
 }
 
 func (s *suiteState) complete(terminal, success bool) bool {
+	if s.finished != s.started {
+		return false
+	}
 	if s.loadFail {
 		return true
 	}
@@ -96,11 +101,17 @@ func (s *suiteState) complete(terminal, success bool) bool {
 		return false
 	}
 	if !s.hasGroup {
-		return terminal && s.finished == s.started
+		return terminal
 	}
-	// package:test can omit testStart events for tests blocked by a failed
-	// setUpAll, so the terminal event is authoritative after started tests finish.
-	return s.done >= s.testCount || (terminal && s.blocked && s.finished == s.started)
+	// Failed callbacks can be visible even though the group count excludes
+	// them. Only trust the terminal event to resolve a deficit from blocked
+	// tests or a user test with a callback name.
+	return s.done >= s.testCount ||
+		(terminal && !success && (s.blocked || s.done+s.failedCallbacks >= s.testCount))
+}
+
+func callbackName(name, callback string) bool {
+	return name == callback || strings.HasSuffix(name, " "+callback)
 }
 
 // ShardState folds one tester's package:test JSON events.
@@ -175,14 +186,21 @@ func (s *ShardState) Feed(line []byte) {
 		if st := s.suites[s.testSuit[e.TestID]]; st != nil {
 			st.lastMs = e.Time
 			st.finished++
-			if t.Name == "loading "+st.path {
+			if !st.loaded && !st.loadFail && !st.hasGroup && t.Name == "loading "+st.path {
 				st.loaded = e.Result == "success"
 				st.loadFail = e.Result != "success"
-			} else if !t.Hidden {
-				st.done++
-			}
-			if t.Name == "setUpAll" && t.Failed() {
-				st.blocked = true
+			} else {
+				setup := t.Failed() && callbackName(t.Name, "(setUpAll)")
+				if setup {
+					st.blocked = true
+				}
+				if !t.Hidden {
+					if setup || (t.Failed() && callbackName(t.Name, "(tearDownAll)")) {
+						st.failedCallbacks++
+					} else {
+						st.done++
+					}
+				}
 			}
 		}
 	case "done":

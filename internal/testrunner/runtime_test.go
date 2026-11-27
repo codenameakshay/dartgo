@@ -69,6 +69,16 @@ func TestRunJobRejectsNonzeroExitAfterSuccessfulDoneEvent(t *testing.T) {
 	}
 }
 
+func TestRunJobRerunsExitZeroWithoutDoneDuringTeardown(t *testing.T) {
+	events := strings.Replace(completedEvents(), `{"success":true,"type":"done","time":24}`,
+		`{"test":{"id":4,"name":"(tearDownAll)","suiteID":0},"type":"testStart","time":24}`, 1)
+	r := runtimeRunner(t, eventsTester(t, events, 0))
+	r.runJob(context.Background(), Job{Files: []string{"/p/a_test.dart"}}, true)
+	if r.report.OK() || r.report.Crashed != 2 || len(r.report.Reruns) != 1 || len(r.report.Reruns[0].Files) != 1 {
+		t.Fatalf("missing done or unfinished teardown was ignored: %+v", r.report)
+	}
+}
+
 func TestRunJobAcceptsStockNoTestsTerminalExit(t *testing.T) {
 	// Flutter's stock reporter emits a successfully loaded hidden test and a
 	// successful terminal event, but no root group, then exits 79.
