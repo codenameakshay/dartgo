@@ -5,6 +5,8 @@
 //   dart run bin/parse.dart expect <root>   compare dump against the SDK's .expect files
 //   dart run bin/parse.dart stream-dump <file> [root]   the rewritten token stream
 //   dart run bin/parse.dart stream-hash <root>         hashes of rewritten streams
+//   dart run bin/parse.dart args-dump <file> [root]     events plus token identities
+//   dart run bin/parse.dart args-hash <root>           hashes of those events
 //
 // The trace is what pkg/front_end/test/parser_suite.dart writes to a .expect file
 // (ParserTestListener, non-trace mode), without the "Problems reported" header.
@@ -51,7 +53,24 @@ class Features implements ExperimentalFeatures {
   }
 }
 
-String dump(String path, {Features? features}) {
+class ArgumentListener extends ParserTestListener {
+  final ids = Map<Token, int>.identity();
+  final arguments = StringBuffer();
+
+  ArgumentListener() : super(false);
+
+  @override
+  void seen(Token? token) {
+    if (token == null) {
+      arguments.writeln('null');
+      return;
+    }
+    final id = ids.putIfAbsent(token, () => ids.length);
+    arguments.writeln('$id\t${token.offset}\t${token.type.name}\t${token.isSynthetic}');
+  }
+}
+
+String dump(String path, {Features? features, bool arguments = false}) {
   features ??= Features();
   final result = scan(
     File(path).readAsBytesSync(),
@@ -60,12 +79,15 @@ String dump(String path, {Features? features}) {
     allowLazyStrings: false,
     languageVersionChanged: features.useVersion ? features.onLanguageVersionChanged : null,
   );
-  final listener = ParserTestListener(false);
+  final listener = arguments ? ArgumentListener() : ParserTestListener(false);
   final parser = Parser(listener, experimentalFeatures: features);
   try {
     parser.parseUnit(result.tokens);
   } catch (e) {
     listener.sb.write(threw);
+  }
+  if (listener is ArgumentListener) {
+    listener.sb.write('// TOKEN ARGUMENTS\n${listener.arguments}');
   }
   return listener.sb.toString();
 }
@@ -132,22 +154,29 @@ String stripHeader(String expect) {
 }
 
 void main(List<String> args) {
-  if ((args.length != 2 && !(args.length == 3 && args[0] == 'stream-dump')) || !const {'hash', 'dump', 'expect', 'stream-dump', 'stream-hash'}.contains(args[0])) {
-    stderr.writeln('usage: parse.dart hash <root> | dump <file> | expect <root> | stream-dump <file> | stream-hash <root>');
+  const suiteModes = {'stream-dump', 'stream-hash', 'args-dump', 'args-hash'};
+  if ((args.length != 2 && !(args.length == 3 && const {'stream-dump', 'args-dump'}.contains(args[0]))) ||
+      !const {'hash', 'dump', 'expect', ...suiteModes}.contains(args[0])) {
+    stderr.writeln('usage: parse.dart hash <root> | dump <file> | expect <root> | (stream|args)-dump <file> [root] | (stream|args)-hash <root>');
     exit(64);
   }
-  if (args[0] == 'stream-dump') {
-    final features = args.length == 3
-        ? Features(explicit: folderExperiments(args[1], args[2]), useVersion: true)
-        : null;
-    stdout.write(postParseStream(args[1], features: features));
-    return;
-  }
-  if (args[0] == 'stream-hash') {
+  if (suiteModes.contains(args[0])) {
+    String suiteDump(String file, String? root) {
+      final features = root == null
+          ? null
+          : Features(explicit: folderExperiments(file, root), useVersion: true);
+      return args[0].startsWith('stream-')
+          ? postParseStream(file, features: features)
+          : dump(file, features: features, arguments: true);
+    }
+    if (args[0].endsWith('-dump')) {
+      stdout.write(suiteDump(args[1], args.length == 3 ? args[2] : null));
+      return;
+    }
     final root = Directory(args[1]).absolute.path;
     final out = StringBuffer();
     for (final f in dartFiles(root)) {
-      final stream = postParseStream(f, features: Features(explicit: folderExperiments(f, root), useVersion: true));
+      final stream = suiteDump(f, root);
       out.write('${f.substring(root.length + 1)}\t${'\n'.allMatches(stream).length}\t${sha256.convert(utf8.encode(stream))}\n');
     }
     stdout.write(out);

@@ -15,11 +15,7 @@ import (
 )
 
 func suitePostParseStream(data []byte, explicit map[string]bool) ([]byte, error) {
-	f := &versionFeatures{explicit: explicit}
-	result := scanner.Scan(data, parser.BuildScannerConfiguration(f), true, func(s *scanner.Utf8BytesScanner, version *scanner.Token) {
-		f.major, f.minor, f.hasVersion = version.Major(), version.Minor(), true
-		s.SetConfiguration(parser.BuildScannerConfiguration(f))
-	}, false)
+	result, f := scanParserSuite(data, explicit)
 	var out []byte
 	if parseUnit(&parser.NopListener{}, result.Tokens, f) {
 		out = append(out, parserThrew...)
@@ -57,6 +53,11 @@ func suitePostParseStream(data []byte, explicit map[string]bool) ([]byte, error)
 }
 
 func TestPostParseTokenStreamParity(t *testing.T) {
+	checkParserCorpus(t, "stream", suitePostParseStream)
+}
+
+func checkParserCorpus(t *testing.T, mode string, goDump func([]byte, map[string]bool) ([]byte, error)) {
+	t.Helper()
 	sdk := os.Getenv("DARTGO_SDK")
 	if sdk == "" {
 		home, err := os.UserHomeDir()
@@ -82,14 +83,14 @@ func TestPostParseTokenStreamParity(t *testing.T) {
 		if _, err := os.Stat(root); err != nil {
 			t.Fatalf("required SDK corpus is unavailable: %s: %v", root, err)
 		}
-		cmd := exec.Command(dart, "--packages=.dart_tool/package_config.json", "bin/parse.dart", "stream-hash", root)
+		cmd := exec.Command(dart, "--packages=.dart_tool/package_config.json", "bin/parse.dart", mode+"-hash", root)
 		cmd.Dir = oracle
 		stdout, err := cmd.Output()
 		if err != nil {
 			if e, ok := err.(*exec.ExitError); ok {
-				t.Fatalf("Dart stream oracle failed for %s: %v\n%s", root, err, e.Stderr)
+				t.Fatalf("Dart %s oracle failed for %s: %v\n%s", mode, root, err, e.Stderr)
 			}
-			t.Fatalf("Dart stream oracle failed for %s: %v", root, err)
+			t.Fatalf("Dart %s oracle failed for %s: %v", mode, root, err)
 		}
 		want := map[string]string{}
 		for _, line := range strings.Split(strings.TrimSpace(string(stdout)), "\n") {
@@ -116,7 +117,7 @@ func TestPostParseTokenStreamParity(t *testing.T) {
 				return err
 			}
 			total++
-			got, err := suitePostParseStream(data, folderExperiments(path, root))
+			got, err := goDump(data, folderExperiments(path, root))
 			if err != nil {
 				return fmt.Errorf("%s: %w", path, err)
 			}
@@ -128,20 +129,20 @@ func TestPostParseTokenStreamParity(t *testing.T) {
 				if mismatches > 10 {
 					return nil
 				}
-				wantDump := exec.Command(dart, "--packages=.dart_tool/package_config.json", "bin/parse.dart", "stream-dump", path, root)
+				wantDump := exec.Command(dart, "--packages=.dart_tool/package_config.json", "bin/parse.dart", mode+"-dump", path, root)
 				wantDump.Dir = oracle
 				dump, dumpErr := wantDump.Output()
 				if dumpErr != nil {
-					return fmt.Errorf("Dart stream dump %s: %w", path, dumpErr)
+					return fmt.Errorf("Dart %s dump %s: %w", mode, path, dumpErr)
 				}
 				goLines, dartLines := strings.Split(string(got), "\n"), strings.Split(string(dump), "\n")
 				for i := 0; i < len(goLines) && i < len(dartLines); i++ {
 					if goLines[i] != dartLines[i] {
-						t.Errorf("%s:%d: post-parse stream differs\nGo   %s\nDart %s", path, i+1, goLines[i], dartLines[i])
+						t.Errorf("%s:%d: %s differs\nGo   %s\nDart %s", path, i+1, mode, goLines[i], dartLines[i])
 						return nil
 					}
 				}
-				t.Errorf("%s: post-parse stream has %d Go lines and %d Dart lines", path, len(goLines)-1, len(dartLines)-1)
+				t.Errorf("%s: %s has %d Go lines and %d Dart lines", path, mode, len(goLines)-1, len(dartLines)-1)
 			}
 			return nil
 		})
@@ -151,6 +152,6 @@ func TestPostParseTokenStreamParity(t *testing.T) {
 		if total != len(want) {
 			t.Errorf("%s: Go enumerated %d files, Dart enumerated %d", root, total, len(want))
 		}
-		t.Logf("%s: post-parse streams match for %d of %d files", root, matched, total)
+		t.Logf("%s: %s matches for %d of %d files", root, mode, matched, total)
 	}
 }

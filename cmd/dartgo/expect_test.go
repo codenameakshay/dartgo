@@ -46,12 +46,17 @@ func folderExperiments(file, root string) map[string]bool {
 	return explicit
 }
 
-func suiteTrace(data []byte, explicit map[string]bool) string {
+func scanParserSuite(data []byte, explicit map[string]bool) (scanner.ScannerResult, *versionFeatures) {
 	f := &versionFeatures{explicit: explicit}
 	result := scanner.Scan(data, parser.BuildScannerConfiguration(f), true, func(s *scanner.Utf8BytesScanner, version *scanner.Token) {
 		f.major, f.minor, f.hasVersion = version.Major(), version.Minor(), true
 		s.SetConfiguration(parser.BuildScannerConfiguration(f))
 	}, false)
+	return result, f
+}
+
+func suiteTrace(data []byte, explicit map[string]bool) string {
+	result, f := scanParserSuite(data, explicit)
 	listener := testlistener.NewParserTestListener(false)
 	threw := parseUnit(listener, result.Tokens, f)
 	trace := listener.Sb().String()

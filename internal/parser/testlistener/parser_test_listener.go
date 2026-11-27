@@ -14,6 +14,7 @@ type ParserTestListener struct {
 	indent int
 	sb     *strings.Builder
 	trace  bool
+	OnSeen func(*scanner.Token)
 }
 
 func (this *ParserTestListener) initParserTestListener(trace bool) {
@@ -53,6 +54,9 @@ func (this *ParserTestListener) CheckEof(token *scanner.Token) bool {
 }
 
 func (this *ParserTestListener) Seen(token *scanner.Token) {
+	if this.OnSeen != nil {
+		this.OnSeen(token)
+	}
 }
 
 func (this *ParserTestListener) LogEvent(name string) {
