@@ -3,6 +3,8 @@
 //   dart run bin/parse.dart hash <root>     one line per .dart file: path, line count, sha256
 //   dart run bin/parse.dart dump <file>     the event trace of one file
 //   dart run bin/parse.dart expect <root>   compare dump against the SDK's .expect files
+//   dart run bin/parse.dart stream-dump <file> [root]   the rewritten token stream
+//   dart run bin/parse.dart stream-hash <root>         hashes of rewritten streams
 //
 // The trace is what pkg/front_end/test/parser_suite.dart writes to a .expect file
 // (ParserTestListener, non-trace mode), without the "Problems reported" header.
@@ -15,9 +17,11 @@ import 'package:_fe_analyzer_shared/src/experiments/flags.dart' show Experimenta
 import 'package:_fe_analyzer_shared/src/parser/experimental_features.dart';
 import 'package:_fe_analyzer_shared/src/parser/parser.dart' show Parser;
 import 'package:_fe_analyzer_shared/src/scanner/scanner.dart'
-    show LanguageVersionToken, Scanner, scan;
+    show LanguageVersionToken, Scanner, Token, scan;
 import 'package:crypto/crypto.dart' show sha256;
 import 'package:dartgo_oracle/parser_test_listener.dart' show ParserTestListener;
+
+import 'tokens.dart' show line;
 
 const threw = '// PARSER THREW\n';
 
@@ -66,6 +70,44 @@ String dump(String path, {Features? features}) {
   return listener.sb.toString();
 }
 
+String postParseStream(String path, {Features? features}) {
+  features ??= Features();
+  final result = scan(
+    File(path).readAsBytesSync(),
+    configuration: features.buildScannerConfiguration(),
+    includeComments: true,
+    allowLazyStrings: false,
+    languageVersionChanged: features.useVersion ? features.onLanguageVersionChanged : null,
+  );
+  final parser = Parser(ParserTestListener(false), experimentalFeatures: features);
+  final out = StringBuffer();
+  try {
+    parser.parseUnit(result.tokens);
+  } catch (_) {
+    out.write(threw);
+  }
+  final tokens = <Token>[];
+  final positions = Map<Token, int>.identity();
+  for (Token? token = result.tokens; token != null; token = token.next) {
+    if (positions.containsKey(token)) {
+      throw StateError('cycle before EOF in $path');
+    }
+    positions[token] = tokens.length;
+    tokens.add(token);
+    if (token.isEof) break;
+  }
+  Object position(Token? token) => token == null ? 'null' : positions[token] ?? -1;
+  for (final token in tokens) {
+    for (Token? comment = token.precedingComments; comment != null; comment = comment.next) {
+      out.write(line('C', comment));
+    }
+    final prev = position(token.previous);
+    final end = position(token.endGroup);
+    out.write('$prev\t$end\t${line('T', token)}');
+  }
+  return out.toString();
+}
+
 List<String> dartFiles(String root) => [
   for (final e in Directory(root).listSync(recursive: true, followLinks: false))
     if (e is File && e.path.endsWith('.dart')) e.path,
@@ -90,9 +132,26 @@ String stripHeader(String expect) {
 }
 
 void main(List<String> args) {
-  if (args.length != 2 || !const {'hash', 'dump', 'expect'}.contains(args[0])) {
-    stderr.writeln('usage: parse.dart hash <root> | dump <file> | expect <root>');
+  if ((args.length != 2 && !(args.length == 3 && args[0] == 'stream-dump')) || !const {'hash', 'dump', 'expect', 'stream-dump', 'stream-hash'}.contains(args[0])) {
+    stderr.writeln('usage: parse.dart hash <root> | dump <file> | expect <root> | stream-dump <file> | stream-hash <root>');
     exit(64);
+  }
+  if (args[0] == 'stream-dump') {
+    final features = args.length == 3
+        ? Features(explicit: folderExperiments(args[1], args[2]), useVersion: true)
+        : null;
+    stdout.write(postParseStream(args[1], features: features));
+    return;
+  }
+  if (args[0] == 'stream-hash') {
+    final root = Directory(args[1]).absolute.path;
+    final out = StringBuffer();
+    for (final f in dartFiles(root)) {
+      final stream = postParseStream(f, features: Features(explicit: folderExperiments(f, root), useVersion: true));
+      out.write('${f.substring(root.length + 1)}\t${'\n'.allMatches(stream).length}\t${sha256.convert(utf8.encode(stream))}\n');
+    }
+    stdout.write(out);
+    return;
   }
   if (args[0] == 'dump') {
     stdout.write(dump(args[1]));
