@@ -53,14 +53,14 @@ func (r *runner) progress(files int, start time.Time) (stop func()) {
 			select {
 			case <-quit:
 				if tty {
-					fmt.Fprintf(r.opts.Err, "\r\033[K")
+					r.writeErr("\r\033[K")
 				}
 				return
 			case <-t.C:
 				if tty {
-					fmt.Fprintf(r.opts.Err, "\r\033[K%s", line())
+					r.writeErr("\r\033[K%s", line())
 				} else {
-					fmt.Fprintln(r.opts.Err, line())
+					r.writeErr("%s\n", line())
 				}
 			}
 		}
@@ -149,7 +149,7 @@ func NormalizeEventsFile(path string, w io.Writer) error {
 	}
 	defer f.Close()
 	st := NewShardState()
-	if err := st.ReadEvents(f); err != nil {
+	if err := st.ReadEventsStrict(f); err != nil {
 		return err
 	}
 	_, err = fmt.Fprintln(w, strings.Join(Normalize(st.Results(nil)), "\n"))

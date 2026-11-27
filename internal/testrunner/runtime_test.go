@@ -1,0 +1,283 @@
+package testrunner
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"runtime"
+	"strconv"
+	"strings"
+	"syscall"
+	"testing"
+	"time"
+)
+
+func runtimeRunner(t *testing.T, tester string) *runner {
+	t.Helper()
+	dir := t.TempDir()
+	return &runner{
+		opts:   Options{Root: dir, IdleTimeout: time.Second, Err: &strings.Builder{}},
+		env:    Env{Tester: tester},
+		dir:    dir,
+		pc:     filepath.Join(dir, "package_config.json"),
+		assets: dir,
+		timing: map[string]float64{},
+	}
+}
+
+func writeTester(t *testing.T, script string) string {
+	t.Helper()
+	path := filepath.Join(t.TempDir(), "tester")
+	if err := os.WriteFile(path, []byte("#!/bin/sh\nset -eu\n"+script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
+
+func eventsTester(t *testing.T, events string, exit int) string {
+	t.Helper()
+	src := filepath.Join(t.TempDir(), "events.jsonl")
+	if err := os.WriteFile(src, []byte(events), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	return writeTester(t, fmt.Sprintf(`cat %q > "${DARTGO_TEST_SPEC%%%%.spec.json}.events.jsonl"
+exit %d
+`, src, exit))
+}
+
+func completedEvents() string {
+	return strings.Join([]string{
+		`{"suite":{"id":0,"platform":"vm","path":"/p/a_test.dart"},"type":"suite","time":10}`,
+		`{"test":{"id":1,"name":"loading /p/a_test.dart","suiteID":0},"type":"testStart","time":10}`,
+		`{"testID":1,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":20}`,
+		`{"group":{"id":2,"suiteID":0,"parentID":null,"name":"","testCount":1},"type":"group","time":21}`,
+		`{"test":{"id":3,"name":"passes","suiteID":0},"type":"testStart","time":22}`,
+		`{"testID":3,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":23}`,
+		`{"success":true,"type":"done","time":24}`,
+	}, "\n") + "\n"
+}
+
+func TestRunJobRejectsNonzeroExitAfterSuccessfulDoneEvent(t *testing.T) {
+	events := completedEvents()
+	tester := eventsTester(t, events, 7)
+	r := runtimeRunner(t, tester)
+	r.runJob(context.Background(), Job{Files: []string{"/p/a_test.dart"}}, false)
+	if r.report.Crashed != 1 || r.report.OK() {
+		t.Fatalf("nonzero tester exit was accepted: crashes=%d report=%+v", r.report.Crashed, r.report)
+	}
+}
+
+func TestRunJobAcceptsStockNoTestsTerminalExit(t *testing.T) {
+	// Flutter's stock reporter emits a successfully loaded hidden test and a
+	// successful terminal event, but no root group, then exits 79.
+	events := strings.Join([]string{
+		`{"protocolVersion":"0.1.1","type":"start","time":0}`,
+		`{"suite":{"id":0,"platform":"vm","path":"/p/empty_test.dart"},"type":"suite","time":0}`,
+		`{"test":{"id":1,"name":"loading /p/empty_test.dart","suiteID":0},"type":"testStart","time":0}`,
+		`{"count":1,"time":3,"type":"allSuites"}`,
+		`{"testID":1,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":1029}`,
+		`{"success":true,"type":"done","time":1041}`,
+	}, "\n") + "\n"
+	tester := eventsTester(t, events, 79)
+	r := runtimeRunner(t, tester)
+	r.report.Files = 1
+	r.runJob(context.Background(), Job{Files: []string{"/p/empty_test.dart"}}, true)
+	if r.report.Crashed != 0 || !r.report.OK() || len(Normalize(r.report.Results)) != 0 || !r.report.NoTests() {
+		t.Fatalf("successful empty shard was treated as a crash: %+v", r.report)
+	}
+}
+
+func TestExecuteCancellationKillsTesterDescendants(t *testing.T) {
+	pidPath := filepath.Join(t.TempDir(), "descendant.pid")
+	tester := writeTester(t, fmt.Sprintf(`
+sleep 30 &
+echo $! > %q
+wait
+`, pidPath))
+	r := runtimeRunner(t, tester)
+	r.opts.IdleTimeout = 0
+	ctx, cancel := context.WithCancel(context.Background())
+	done := make(chan jobOutcome, 1)
+	go func() { done <- r.execute(ctx, 1, Job{Files: []string{"/p/a_test.dart"}}, NewShardState()) }()
+	deadline := time.Now().Add(3 * time.Second)
+	for {
+		if _, err := os.Stat(pidPath); err == nil {
+			break
+		}
+		if time.Now().After(deadline) {
+			cancel()
+			t.Fatal("tester did not start its descendant")
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	pidBytes, err := os.ReadFile(pidPath)
+	if err != nil {
+		cancel()
+		t.Fatal(err)
+	}
+	pid, err := strconv.Atoi(strings.TrimSpace(string(pidBytes)))
+	if err != nil {
+		cancel()
+		t.Fatal(err)
+	}
+	cancel()
+	select {
+	case <-done:
+	case <-time.After(3 * time.Second):
+		t.Fatal("execute did not return after cancellation")
+	}
+	defer func() { _ = syscall.Kill(pid, syscall.SIGKILL) }()
+	if err := syscall.Kill(pid, 0); !errors.Is(err, syscall.ESRCH) {
+		t.Fatalf("tester descendant %d survived cancellation: %v", pid, err)
+	}
+}
+
+func TestRunReportsNoTestsBeforeCheckingBuiltAssets(t *testing.T) {
+	flutterRoot := t.TempDir()
+	engine := "linux-x64"
+	if runtime.GOOS == "darwin" {
+		engine = "darwin-x64"
+	}
+	for _, path := range []string{
+		filepath.Join("bin", "cache", "dart-sdk", "bin", "dartaotruntime"),
+		filepath.Join("bin", "cache", "dart-sdk", "bin", "snapshots", "frontend_server_aot.dart.snapshot"),
+		filepath.Join("bin", "cache", "artifacts", "engine", "common", "flutter_patched_sdk"),
+		filepath.Join("bin", "cache", "artifacts", "engine", engine, "flutter_tester"),
+	} {
+		full := filepath.Join(flutterRoot, path)
+		if strings.HasSuffix(path, "flutter_patched_sdk") {
+			if err := os.MkdirAll(full, 0o755); err != nil {
+				t.Fatal(err)
+			}
+		} else {
+			if err := os.MkdirAll(filepath.Dir(full), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(full, nil, 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	t.Setenv("FLUTTER_ROOT", flutterRoot)
+	_, err := Run(context.Background(), Options{Root: t.TempDir(), Err: &strings.Builder{}})
+	if err == nil || !strings.Contains(err.Error(), "no test files found") {
+		t.Fatalf("empty selection did not fail during preflight: %v", err)
+	}
+}
+
+func TestRunJobKeepsCompletedFileFailuresWhenRetryingMissingFiles(t *testing.T) {
+	events := strings.Join([]string{
+		`{"suite":{"id":0,"platform":"vm","path":"/p/a_test.dart"},"type":"suite","time":10}`,
+		`{"test":{"id":1,"name":"real failure","suiteID":0},"type":"testStart","time":10}`,
+		`{"testID":1,"error":"assertion failed","stackTrace":"stack","isFailure":true,"type":"error","time":11}`,
+		`{"testID":1,"result":"failure","skipped":false,"hidden":false,"type":"testDone","time":12}`,
+		`{"suite":{"id":2,"platform":"vm","path":"/p/b_test.dart"},"type":"suite","time":13}`,
+		`{"test":{"id":3,"name":"loading /p/b_test.dart","suiteID":2},"type":"testStart","time":14}`,
+	}, "\n") + "\n"
+	tester := eventsTester(t, events, 0)
+	r := runtimeRunner(t, tester)
+	r.runJob(context.Background(), Job{Files: []string{"/p/a_test.dart", "/p/b_test.dart"}}, true)
+	found := false
+	for _, result := range r.report.Results {
+		if result.File == "/p/a_test.dart" && result.Name == "real failure" && result.Failed() {
+			found = true
+		}
+	}
+	if !found {
+		t.Fatalf("retry discarded the completed file's real failure: %+v", r.report.Results)
+	}
+}
+
+func TestRetryResultsKeepObservedFailuresWithoutCollapsingDuplicateNames(t *testing.T) {
+	r := &runner{}
+	first := []TestResult{
+		{File: "/p/a_test.dart", Name: "same", Result: "failure", Errors: []TestError{{Message: "first failure"}}},
+		{File: "/p/a_test.dart", Name: "same", Result: "success"},
+		{File: "/p/a_test.dart", Name: "other", Result: "success"},
+	}
+	r.addResults(first)
+	r.addResults([]TestResult{
+		{File: "/p/a_test.dart", Name: "same", Result: "success"},
+		{File: "/p/a_test.dart", Name: "same", Result: "success"},
+		{File: "/p/a_test.dart", Name: "other", Result: "success"},
+	})
+	if len(r.report.Results) != 3 || !r.report.Results[0].Failed() || r.report.Results[1].Failed() {
+		t.Fatalf("retry erased the first failure or collapsed same-name tests: %+v", r.report.Results)
+	}
+}
+
+func TestExecuteIdleTimeoutKillsTesterDescendants(t *testing.T) {
+	pidPath := filepath.Join(t.TempDir(), "descendant.pid")
+	tester := writeTester(t, fmt.Sprintf(`
+sleep 30 &
+echo $! > %q
+wait
+`, pidPath))
+	r := runtimeRunner(t, tester)
+	r.opts.IdleTimeout = 1500 * time.Millisecond
+	out := r.execute(context.Background(), 1, Job{Files: []string{"/p/a_test.dart"}}, NewShardState())
+	if !out.timedOut {
+		t.Fatal("idle timeout did not fire")
+	}
+	pidBytes, err := os.ReadFile(pidPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	pid, err := strconv.Atoi(strings.TrimSpace(string(pidBytes)))
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer func() { _ = syscall.Kill(pid, syscall.SIGKILL) }()
+	if err := syscall.Kill(pid, 0); !errors.Is(err, syscall.ESRCH) {
+		t.Fatalf("tester descendant %d survived idle timeout: %v", pid, err)
+	}
+}
+
+func TestRunJobRerunDoesNotReplaceRecordedFailureWithPass(t *testing.T) {
+	first := strings.Join([]string{
+		`{"suite":{"id":0,"platform":"vm","path":"/p/a_test.dart"},"type":"suite","time":10}`,
+		`{"test":{"id":1,"name":"loading /p/a_test.dart","suiteID":0},"type":"testStart","time":10}`,
+		`{"testID":1,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":11}`,
+		`{"group":{"id":2,"suiteID":0,"parentID":null,"name":"","testCount":2},"type":"group","time":12}`,
+		`{"test":{"id":3,"name":"asserts","suiteID":0},"type":"testStart","time":13}`,
+		`{"testID":3,"error":"expected 1","stackTrace":"s","isFailure":true,"type":"error","time":14}`,
+		`{"testID":3,"result":"failure","skipped":false,"hidden":false,"type":"testDone","time":15}`,
+		`{"test":{"id":4,"name":"crashes","suiteID":0},"type":"testStart","time":16}`,
+	}, "\n") + "\n"
+	second := strings.Replace(strings.Replace(completedEvents(), "passes", "asserts", 1), `"testCount":1`, `"testCount":2`, 1)
+	second = strings.Replace(second, `{"success":true`, `{"test":{"id":5,"name":"crashes","suiteID":0},"type":"testStart","time":23}`+"\n"+
+		`{"testID":5,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":23}`+"\n"+`{"success":true`, 1)
+	second = strings.ReplaceAll(second, "/p/a_test.dart", "/p/a_test.dart")
+	dir := t.TempDir()
+	for name, content := range map[string]string{"first": first, "second": second} {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	tester := writeTester(t, fmt.Sprintf(`
+events="${DARTGO_TEST_SPEC%%%%.spec.json}.events.jsonl"
+if [ -e %[1]q/ran ]; then cat %[1]q/second > "$events"; exit 0; fi
+touch %[1]q/ran
+cat %[1]q/first > "$events"
+exit 7
+`, dir))
+	r := runtimeRunner(t, tester)
+	r.runJob(context.Background(), Job{Files: []string{"/p/a_test.dart"}}, true)
+	var asserts, crashes []TestResult
+	for _, result := range r.report.Results {
+		switch result.Name {
+		case "asserts":
+			asserts = append(asserts, result)
+		case "crashes":
+			crashes = append(crashes, result)
+		}
+	}
+	if len(asserts) != 1 || !asserts[0].Failed() {
+		t.Fatalf("rerun replaced the recorded failure: %+v", r.report.Results)
+	}
+	if len(crashes) != 1 || crashes[0].Failed() {
+		t.Fatalf("unfinished test from the crashed attempt leaked as a failure: %+v", r.report.Results)
+	}
+}

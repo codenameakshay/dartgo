@@ -74,13 +74,23 @@ func run(args []string) int {
 		UpdateGoldens: *update, IdleTimeout: *idle, ResultsFile: *results, Verbose: *verbose,
 		Out: os.Stdout, Err: os.Stderr,
 	})
+	if ctx.Err() != nil {
+		fmt.Fprintln(os.Stderr, "dartgo-test: interrupted")
+		return 130
+	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "dartgo-test:", err)
+		if errors.Is(err, testrunner.ErrNoTestFiles) {
+			return 1
+		}
 		return 2
 	}
 	rep.Summarize(os.Stdout)
-	if rep.OK() {
-		return 0
+	if !rep.OK() {
+		return 1
 	}
-	return 1
+	if rep.NoTests() {
+		return 79
+	}
+	return 0
 }
