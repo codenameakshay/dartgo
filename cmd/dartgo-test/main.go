@@ -10,6 +10,7 @@ import (
 	"os"
 	"os/signal"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/codenameakshay/dartgo/internal/testrunner"
@@ -67,7 +68,9 @@ func run(args []string) int {
 		fmt.Fprintln(os.Stderr, "dartgo-test: run from a package root (no pubspec.yaml here)")
 		return 2
 	}
-	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt)
+	term, stopTerm := signal.NotifyContext(context.Background(), syscall.SIGTERM)
+	defer stopTerm()
+	ctx, cancel := signal.NotifyContext(term, os.Interrupt)
 	defer cancel()
 	rep, err := testrunner.Run(ctx, testrunner.Options{
 		Root: root, Paths: paths, Jobs: *jobs, Names: names, PlainNames: plain, Concurrency: *conc,
@@ -75,6 +78,10 @@ func run(args []string) int {
 		Out: os.Stdout, Err: os.Stderr,
 	})
 	if ctx.Err() != nil {
+		if term.Err() != nil {
+			fmt.Fprintln(os.Stderr, "dartgo-test: terminated")
+			return 143
+		}
 		fmt.Fprintln(os.Stderr, "dartgo-test: interrupted")
 		return 130
 	}

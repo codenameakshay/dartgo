@@ -257,7 +257,7 @@ if [[ $(grep -c $'first attempt exits after reporting failure\tsuccess\tfalse' "
   bad "crash retry did not retain exactly one passing exit-probe result"
 fi
 
-echo "== hung tester is killed on SIGINT and on idle timeout"
+echo "== hung tester is killed on SIGINT, SIGTERM and idle timeout"
 cat > "$fixture/test/hang_test.dart" <<'DART'
 import 'package:flutter_test/flutter_test.dart';
 void main() {
@@ -276,6 +276,14 @@ wait "$dgt_pid"; code=$?
 sleep 0.5
 if tester_alive; then bad "tester survived SIGINT"; pkill -9 -f "flutter_tester.*$fixture"; fi
 if [[ $code -ne 130 ]]; then bad "SIGINT exit $code, expected 130"; fi
+"$dgt" -j 1 test/hang_test.dart >"$work/sigterm.out" 2>"$work/sigterm.err" &
+dgt_pid=$!
+for _ in $(seq 100); do tester_alive && break; sleep 0.2; done
+if ! tester_alive; then bad "hang tester never started for SIGTERM"; fi
+kill -TERM "$dgt_pid"
+wait "$dgt_pid"; code=$?
+if tester_alive; then bad "tester survived SIGTERM"; pkill -9 -f "flutter_tester.*$fixture"; fi
+if [[ $code -ne 143 ]]; then bad "SIGTERM exit $code, expected 143"; fi
 "$dgt" -j 1 --idle-timeout 4s test/hang_test.dart >"$work/idle.out" 2>"$work/idle.err"
 code=$?
 sleep 0.5
