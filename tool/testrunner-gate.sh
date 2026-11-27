@@ -51,7 +51,7 @@ echo "stock: $(wc -l < "$work/stock.norm" | tr -d ' ') tests, $(grep -vc $'\tsuc
 
 echo "== correctness: $RUNS runs vs stock"
 for i in $(seq "$RUNS"); do
-  "$dgt" "${jobs_flag[@]}" --results "$work/run$i.res" > "$work/run$i.out" 2> "$work/run$i.err"
+  "$dgt" ${jobs_flag[@]+"${jobs_flag[@]}"} --results "$work/run$i.res" > "$work/run$i.out" 2> "$work/run$i.err"
   code=$?
   grep -v '^$' "$work/run$i.res" | sort > "$work/run$i.norm"
   tail -1 "$work/run$i.out"
@@ -71,9 +71,9 @@ mkdir -p "$copy"
 rsync -a --exclude 'build/dartgo_test' "$pkg"/ "$copy"/
 victim=$(find "$copy/test" -name '*_test.dart' | sort | head -1)
 printf '\nint broken = ;\n' >> "$victim"
-(cd "$copy" && timeout 300 "$dgt" > "$work/ce.out" 2> "$work/ce.err")
+(cd "$copy" && perl -e 'alarm 300; exec @ARGV' "$dgt" > "$work/ce.out" 2> "$work/ce.err")
 code=$?
-if [[ $code -eq 0 || $code -eq 124 ]]; then bad "compile error: exit $code"
+if [[ $code -eq 0 || $code -eq 142 ]]; then bad "compile error: exit $code"
 elif ! grep -q 'Error:' "$work/ce.out" "$work/ce.err"; then bad "compile error: no compiler message"
 elif grep -q 'running [0-9]* test files' "$work/ce.err"; then bad "compile error: testers started"
 else echo "ok: exit $code with compiler message"; grep -h -m1 'Error:' "$work/ce.out" "$work/ce.err"; fi
@@ -87,7 +87,7 @@ if [[ "$SPEED_RUNS" -gt 0 ]]; then
       if [[ $side == stock ]]; then
         /usr/bin/time -p -o "$work/t" flutter test --no-pub > /dev/null 2>&1
       else
-        /usr/bin/time -p -o "$work/t" "$dgt" "${jobs_flag[@]}" > /dev/null 2>&1
+        /usr/bin/time -p -o "$work/t" "$dgt" ${jobs_flag[@]+"${jobs_flag[@]}"} > /dev/null 2>&1
       fi
       read -r wall user sys < <(awk '/^real/{r=$2} /^user/{u=$2} /^sys/{s=$2} END{print r, u, s}' "$work/t")
       cpu=$(awk -v u="$user" -v s="$sys" 'BEGIN{print u+s}')

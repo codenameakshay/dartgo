@@ -111,6 +111,7 @@ func parseFrontendOutput(out string) (diag string, errCount int, ok bool) {
 		switch {
 		case key == "" && strings.HasPrefix(l, "result "):
 			key = strings.TrimSpace(strings.TrimPrefix(l, "result "))
+		case key != "" && l == key:
 		case key != "" && strings.HasPrefix(l, key+" "):
 			f := strings.Fields(strings.TrimPrefix(l, key+" "))
 			if len(f) >= 2 {
