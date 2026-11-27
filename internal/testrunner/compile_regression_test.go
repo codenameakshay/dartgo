@@ -146,6 +146,31 @@ func TestCompileKillsPipeHoldingDescendantAfterFrontendExit(t *testing.T) {
 	t.Fatalf("pipe-holding descendant %d survived frontend exit", pid)
 }
 
+func TestCompileKillsDescendantAfterDiagnosticFailure(t *testing.T) {
+	env, root, script, dill := compileFixture(t, "error-child")
+	marker := filepath.Join(root, "child.pid")
+	t.Setenv("DARTGO_TEST_FRONTEND_MARKER", marker)
+	err := env.Compile(context.Background(), root, filepath.Join(root, "cache"), filepath.Join(root, "package_config.json"), map[string]string{script: dill})
+	if err == nil || !strings.Contains(err.Error(), "Error: expected ;") {
+		t.Fatalf("compile did not report the diagnostic: %v", err)
+	}
+	pidBytes, err := os.ReadFile(marker)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var pid int
+	if _, err := fmt.Sscan(string(pidBytes), &pid); err != nil || pid <= 0 {
+		t.Fatalf("invalid child PID %q: %v", pidBytes, err)
+	}
+	defer syscall.Kill(pid, syscall.SIGKILL)
+	for end := time.Now().Add(time.Second); time.Now().Before(end); time.Sleep(10 * time.Millisecond) {
+		if syscall.Kill(pid, 0) == syscall.ESRCH {
+			return
+		}
+	}
+	t.Fatalf("frontend descendant %d survived a diagnostic failure", pid)
+}
+
 func TestCompileRejectsNonzeroFrontendExitEvenWithDill(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("fake frontend uses a POSIX shell")
@@ -298,6 +323,7 @@ fi
 case "$mode" in
   warning) printf 'result key\nWarning: unused import\nkey %s 0\n' "$dill" ;;
   error) printf 'result key\nError: expected ;\nkey %s 1\n' "$dill" ;;
+  error-child) sleep 30 </dev/null >/dev/null 2>&1 & echo $! > "$DARTGO_TEST_FRONTEND_MARKER"; printf 'result key\nError: expected ;\nkey %s 1\n' "$dill" ;;
   exit) printf 'result key\nkey %s 0\n' "$dill"; [ -n "$dill" ] && printf 'dill' > "$dill"; exit 7 ;;
   missing-dill) printf 'result key\nkey %s 0\n' "$dill"; exit 0 ;;
   unframed) printf 'frontend exited before protocol completion\n'; exit 0 ;;

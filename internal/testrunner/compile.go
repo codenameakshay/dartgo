@@ -235,9 +235,8 @@ func (e Env) compileAttempt(ctx context.Context, dir, packages, script, dill, in
 	cmd.Stdout = &out
 	cmd.Stderr = &out
 	runErr := cmd.Run()
-	if runErr != nil {
-		killProcessGroup(cmd)
-	}
+	// The frontend can report diagnostic errors and still exit 0.
+	killProcessGroup(cmd)
 	diag, _, n, framed := parseFrontendOutputForDill(out.String(), dill)
 	if ctx.Err() != nil {
 		return fmt.Errorf("compile of %s canceled: %w", script, ctx.Err())
