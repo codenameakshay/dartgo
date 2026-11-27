@@ -438,7 +438,7 @@ func (this *Parser) ParseExpression(token *scanner.Token) *scanner.Token {
 				next = nonNull(token.Next)
 			}
 		} else {
-			for !(next.IsA(scanner.TokenTypeCloseParen) || next.IsA(scanner.TokenTypeCloseSquareBracket) || next.IsA(scanner.TokenTypeCloseCurlyBracket) || next.IsA(scanner.TokenTypeSemicolon)) {
+			for !next.IsEOF() && !(next.IsA(scanner.TokenTypeCloseParen) || next.IsA(scanner.TokenTypeCloseSquareBracket) || next.IsA(scanner.TokenTypeCloseCurlyBracket) || next.IsA(scanner.TokenTypeSemicolon)) {
 				token = next
 				next = nonNull(token.Next)
 			}
