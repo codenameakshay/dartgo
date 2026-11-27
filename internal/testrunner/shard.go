@@ -94,11 +94,13 @@ func Plan(items []Item, k int, soloCost float64) [][]Job {
 
 // LoadTimings reads per-file seconds saved by an earlier run.
 func LoadTimings(path string) map[string]float64 {
-	m := map[string]float64{}
+	var decoded map[string]float64
 	if b, err := os.ReadFile(path); err == nil {
-		_ = json.Unmarshal(b, &m)
+		if err := json.Unmarshal(b, &decoded); err == nil && decoded != nil {
+			return decoded
+		}
 	}
-	return m
+	return map[string]float64{}
 }
 
 // SaveTimings merges new into the file at path.

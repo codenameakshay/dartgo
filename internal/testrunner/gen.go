@@ -11,15 +11,6 @@ import (
 	"strings"
 )
 
-var nonAlnum = regexp.MustCompile(`[^a-zA-Z0-9]`)
-
-// RouteName is the name flutter_tools derives from a test path to route a
-// spawned engine to the right test main.
-func RouteName(path string) string {
-	s := nonAlnum.ReplaceAllString(path, "_")
-	return s[:len(s)-len(".dart")]
-}
-
 func dartString(s string) string {
 	r := strings.NewReplacer(`\`, `\\`, `'`, `\'`, `$`, `\$`, "\n", `\n`, "\r", `\r`)
 	return "'" + r.Replace(s) + "'"
@@ -41,17 +32,19 @@ import 'package:test_api/backend.dart'; // flutter_ignore: test_api_import
 
 `)
 	cfgAlias := map[string]string{}
-	for _, f := range files {
-		r := RouteName(f.Path)
-		if prev, ok := routes[r]; ok {
-			return "", fmt.Errorf("test files %s and %s map to the same route name %s", prev, f.Path, r)
-		}
-		routes[r] = f.Path
-		fmt.Fprintf(&b, "import %s as %s;\n", dartString(f.Path), r)
+	for i, f := range files {
+		// Use the full path as the isolate route and a synthetic import alias.
+		// Sanitizing paths can collide (and Dart's default RegExp treats
+		// non-BMP characters differently from Go's regexp implementation).
+		r := fmt.Sprintf("test%d", i)
+		routes[f.Path] = r
+		uri := (&url.URL{Scheme: "file", Path: f.Path}).String()
+		fmt.Fprintf(&b, "import %s as %s;\n", dartString(uri), r)
 		if f.Config != "" {
 			if _, ok := cfgAlias[f.Config]; !ok {
 				cfgAlias[f.Config] = "cfg" + fmt.Sprint(len(cfgAlias))
-				fmt.Fprintf(&b, "import %s as %s;\n", dartString(f.Config), cfgAlias[f.Config])
+				configURI := (&url.URL{Scheme: "file", Path: f.Config}).String()
+				fmt.Fprintf(&b, "import %s as %s;\n", dartString(configURI), cfgAlias[f.Config])
 			}
 		}
 	}
@@ -80,8 +73,8 @@ void testMain() {
   switch (route) {
 `)
 	for _, f := range files {
-		r := RouteName(f.Path)
-		fmt.Fprintf(&b, "    case %s:\n", dartString(r))
+		r := routes[f.Path]
+		fmt.Fprintf(&b, "    case %s:\n", dartString(f.Path))
 		if f.Config != "" {
 			fmt.Fprintf(&b, "      createChannelAndConnect(%s, route, () => %s.testExecutable(%s.main));\n",
 				dartString(f.Path), cfgAlias[f.Config], r)
@@ -141,7 +134,7 @@ late final List<String> testPaths;
 Future<void> registerPluginAndRun() {
   final SpawnPlugin platform = SpawnPlugin();
   registerPlatformPlugin(<Runtime>[Runtime.vm], () => platform);
-  return test.main(<String>[...packageTestArgs, '--', ...testPaths]);
+  return test.main(<String>[...packageTestArgs, '--', ...testPaths.map((String path) => Uri.file(path).toString())]);
 }
 
 late final Isolate rootTestIsolate;
@@ -183,15 +176,11 @@ void main() async {
   }
 }
 
-String pathToImport(String path) {
-  return path.replaceRange(path.length - '.dart'.length, null, '').replaceAll(RegExp(r'[^a-zA-Z0-9]'), '_');
-}
-
 class SpawnPlugin extends PlatformPlugin {
   final Map<String, IsolateChannel<dynamic>> _channels = <String, IsolateChannel<dynamic>>{};
 
   Future<void> launchIsolate(String path) async {
-    final String name = pathToImport(path);
+    final String name = path;
     final ReceivePort port = ReceivePort();
     _channels[name] = IsolateChannel<dynamic>.connectReceive(port);
     await spawn(port: port.sendPort, route: name);
@@ -205,7 +194,7 @@ class SpawnPlugin extends PlatformPlugin {
   @override
   Future<RunnerSuite> load(String path, SuitePlatform platform, SuiteConfiguration suiteConfig, Object message) async {
     await launchIsolate(path);
-    final StreamChannel<dynamic> channel = _channels[pathToImport(path)]!;
+    final StreamChannel<dynamic> channel = _channels[path]!;
     final RunnerSuiteController controller =
         deserializeSuite(path, platform, suiteConfig, const PluginEnvironment(), channel, message);
     return controller.suite;

@@ -228,15 +228,6 @@ func TestReadEvents(t *testing.T) {
 	}
 }
 
-func TestRouteNameMatchesFlutterTools(t *testing.T) {
-	if got := RouteName("/a/b-c/d_test.dart"); got != "_a_b_c_d_test" {
-		t.Fatal(got)
-	}
-	if _, err := GenerateChild([]TestFile{{Path: "/a/b-c_test.dart"}, {Path: "/a/b_c_test.dart"}}, false); err == nil {
-		t.Fatal("route collision must be an error")
-	}
-}
-
 func TestGenerateChildWrapsConfigOncePerFile(t *testing.T) {
 	src, err := GenerateChild([]TestFile{
 		{Path: "/p/test/a_test.dart", Config: "/p/test/flutter_test_config.dart"},
@@ -246,11 +237,11 @@ func TestGenerateChildWrapsConfigOncePerFile(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if n := strings.Count(src, "import '/p/test/flutter_test_config.dart'"); n != 1 {
+	if n := strings.Count(src, "import 'file:///p/test/flutter_test_config.dart'"); n != 1 {
 		t.Fatalf("config imported %d times", n)
 	}
-	for _, want := range []string{"cfg0.testExecutable(_p_test_a_test.main)", "cfg0.testExecutable(_p_test_b_test.main)",
-		"createChannelAndConnect('/p/test/c_test.dart', route, _p_test_c_test.main)", "autoUpdateGoldenFiles = true"} {
+	for _, want := range []string{"cfg0.testExecutable(test0.main)", "cfg0.testExecutable(test1.main)",
+		"createChannelAndConnect('/p/test/c_test.dart', route, test2.main)", "autoUpdateGoldenFiles = true"} {
 		if !strings.Contains(src, want) {
 			t.Errorf("missing %q", want)
 		}

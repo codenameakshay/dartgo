@@ -3,7 +3,8 @@
 package testrunner
 
 import (
-	"io/fs"
+	"fmt"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -13,10 +14,11 @@ import (
 
 // TestFile is one discovered test file.
 type TestFile struct {
-	Path   string
-	Size   int64
-	Config string
-	Fonts  bool
+	Path    string
+	Size    int64
+	Config  string
+	Fonts   bool
+	Missing bool
 }
 
 const configName = "flutter_test_config.dart"
@@ -24,10 +26,14 @@ const configName = "flutter_test_config.dart"
 // Discover resolves args (files or directories, relative to root) into test
 // files. With no args it scans root/test.
 func Discover(root string, args []string) ([]TestFile, error) {
+	if canonical, err := filepath.EvalSymlinks(root); err == nil {
+		root = canonical
+	}
 	if len(args) == 0 {
 		args = []string{"test"}
 	}
 	seen := map[string]bool{}
+	missing := map[string]bool{}
 	var paths []string
 	add := func(p string) {
 		if !seen[p] {
@@ -43,28 +49,33 @@ func Discover(root string, args []string) ([]TestFile, error) {
 		p = filepath.Clean(p)
 		st, err := os.Stat(p)
 		if err != nil {
+			if os.IsNotExist(err) && strings.HasSuffix(p, ".dart") {
+				add(p)
+				missing[p] = true
+				continue
+			}
+			if os.IsNotExist(err) && len(args) == 1 && args[0] == "test" {
+				return nil, nil
+			}
 			return nil, err
 		}
 		if !st.IsDir() {
 			add(p)
 			continue
 		}
-		err = filepath.WalkDir(p, func(path string, d fs.DirEntry, err error) error {
-			if err != nil {
-				return err
-			}
-			if !d.IsDir() && strings.HasSuffix(path, "_test.dart") {
-				add(path)
-			}
-			return nil
-		})
+		err = walkTestFiles(p, add)
 		if err != nil {
 			return nil, err
 		}
 	}
 	sort.Strings(paths)
+	fontPackages, _ := packageImportMap(root)
 	files := make([]TestFile, 0, len(paths))
 	for _, p := range paths {
+		if missing[p] {
+			files = append(files, TestFile{Path: p, Config: FindConfig(p), Missing: true})
+			continue
+		}
 		st, err := os.Stat(p)
 		if err != nil {
 			return nil, err
@@ -73,10 +84,70 @@ func Discover(root string, args []string) ([]TestFile, error) {
 			Path:   p,
 			Size:   st.Size(),
 			Config: FindConfig(p),
-			Fonts:  UsesFonts(p, filepath.Join(root, "test")),
+			Fonts:  usesFonts(p, filepath.Join(root, "test"), fontPackages),
 		})
 	}
 	return files, nil
+}
+
+// walkTestFiles follows an explicit symlink root, but not symlink directories beneath it.
+func walkTestFiles(root string, add func(string)) error {
+	entries, err := os.ReadDir(root)
+	if err != nil {
+		return err
+	}
+	for _, entry := range entries {
+		path := filepath.Join(root, entry.Name())
+		if entry.IsDir() {
+			if err := walkTestFiles(path, add); err != nil {
+				return err
+			}
+			continue
+		}
+		if !strings.HasSuffix(path, "_test.dart") {
+			continue
+		}
+		st, err := os.Stat(path)
+		if err != nil {
+			if os.IsNotExist(err) {
+				continue // A broken symlink is not a regular test file.
+			}
+			return err
+		}
+		if st.IsDir() {
+			continue
+		}
+		add(path)
+	}
+	return nil
+}
+
+// FindPackageConfig mirrors package_config.findPackageConfig: starting at the
+// package directory, return the nearest ancestor .dart_tool/package_config.json.
+func FindPackageConfig(root string) (string, error) {
+	if absolute, err := filepath.Abs(root); err == nil {
+		root = absolute
+	}
+	dir := root
+	if st, err := os.Stat(dir); err == nil && !st.IsDir() {
+		dir = filepath.Dir(dir)
+	}
+	for {
+		candidate := filepath.Join(dir, ".dart_tool", "package_config.json")
+		if st, err := os.Stat(candidate); err == nil {
+			if !st.Mode().IsRegular() {
+				return "", fmt.Errorf("package config path %s is not a regular file", candidate)
+			}
+			return candidate, nil
+		} else if !os.IsNotExist(err) {
+			return "", fmt.Errorf("checking package config %s: %w", candidate, err)
+		}
+		parent := filepath.Dir(dir)
+		if parent == dir {
+			return "", nil
+		}
+		dir = parent
+	}
 }
 
 // FindConfig mirrors flutter_tools' findTestConfigFile: the nearest
@@ -86,7 +157,7 @@ func FindConfig(testFile string) string {
 	dir := filepath.Dir(testFile)
 	for {
 		c := filepath.Join(dir, configName)
-		if _, err := os.Stat(c); err == nil {
+		if st, err := os.Stat(c); err == nil && st.Mode().IsRegular() {
 			return c
 		}
 		if _, err := os.Stat(filepath.Join(dir, "pubspec.yaml")); err == nil {
@@ -101,8 +172,9 @@ func FindConfig(testFile string) string {
 }
 
 var (
-	fontRE   = regexp.MustCompile(`FontLoader\(|loadFontFromList`)
-	importRE = regexp.MustCompile(`(?m)^\s*(?:import|export)\s+['"]([^'"]+)['"]`)
+	fontRE      = regexp.MustCompile(`FontLoader\(|loadFontFromList`)
+	directiveRE = regexp.MustCompile(`(?ms)^\s*(?:import|export|part)\b([^;]*);`)
+	uriRE       = regexp.MustCompile(`['"]([^'"]+)['"]`)
 )
 
 // SourceRegistersFonts reports whether Dart source registers fonts.
@@ -111,6 +183,36 @@ func SourceRegistersFonts(src string) bool { return fontRE.MatchString(src) }
 // UsesFonts reports whether a test file, its config file, or a file it
 // reaches through relative imports under testDir registers fonts.
 func UsesFonts(path, testDir string) bool {
+	packageRoot := filepath.Dir(testDir)
+	packageImports, _ := packageImportMap(packageRoot)
+	return usesFonts(path, testDir, packageImports)
+}
+
+func packageImportMap(packageRoot string) (map[string]*url.URL, error) {
+	packageImports := map[string]*url.URL{}
+	config, err := FindPackageConfig(packageRoot)
+	if err != nil || config == "" {
+		return packageImports, err
+	}
+	if config != "" {
+		if packages, err := readPackages(config); err == nil {
+			for _, pkg := range packages {
+				name, _ := pkg["name"].(string)
+				rootText, _ := pkg["rootUri"].(string)
+				packageText, _ := pkg["packageUri"].(string)
+				rootURI, rootErr := url.Parse(rootText)
+				packageURI, packageErr := url.Parse(packageText)
+				if name != "" && rootErr == nil && packageErr == nil {
+					packageImports[name] = rootURI.ResolveReference(packageURI)
+				}
+			}
+		}
+	}
+	return packageImports, nil
+}
+
+func usesFonts(path, testDir string, packageImports map[string]*url.URL) bool {
+	packageRoot := filepath.Dir(testDir)
 	seen := map[string]bool{}
 	var walk func(p string) bool
 	walk = func(p string) bool {
@@ -126,17 +228,37 @@ func UsesFonts(path, testDir string) bool {
 		if SourceRegistersFonts(src) {
 			return true
 		}
-		for _, m := range importRE.FindAllStringSubmatch(src, -1) {
-			ref := m[1]
-			if strings.Contains(ref, ":") || !strings.HasSuffix(ref, ".dart") {
-				continue
-			}
-			dep := filepath.Join(filepath.Dir(p), ref)
-			if rel, err := filepath.Rel(testDir, dep); err != nil || strings.HasPrefix(rel, "..") {
-				continue
-			}
-			if walk(dep) {
-				return true
+		for _, directive := range directiveRE.FindAllStringSubmatch(src, -1) {
+			for _, match := range uriRE.FindAllStringSubmatch(directive[1], -1) {
+				ref := match[1]
+				if !strings.HasSuffix(ref, ".dart") {
+					continue
+				}
+				var dep string
+				if strings.HasPrefix(ref, "package:") {
+					pkgAndPath := strings.TrimPrefix(ref, "package:")
+					parts := strings.SplitN(pkgAndPath, "/", 2)
+					base, ok := packageImports[parts[0]]
+					if !ok {
+						continue
+					}
+					relPath := ""
+					if len(parts) == 2 {
+						relPath = parts[1]
+					}
+					depURI := base.ResolveReference(&url.URL{Path: relPath})
+					dep = filepath.FromSlash(depURI.Path)
+				} else if strings.Contains(ref, ":") {
+					continue
+				} else {
+					dep = filepath.Join(filepath.Dir(p), filepath.FromSlash(ref))
+				}
+				if rel, err := filepath.Rel(packageRoot, dep); err != nil || rel == ".." || strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+					continue
+				}
+				if walk(dep) {
+					return true
+				}
 			}
 		}
 		return false

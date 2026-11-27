@@ -1,0 +1,293 @@
+package testrunner
+
+import (
+	"net/url"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+)
+
+func TestDiscoverResolvesSymlinkedRootAndExplicitPath(t *testing.T) {
+	base := t.TempDir()
+	physical := filepath.Join(base, "physical package")
+	if err := os.MkdirAll(filepath.Join(physical, "test"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	testFile := filepath.Join(physical, "test", "a_test.dart")
+	if err := os.WriteFile(testFile, []byte("void main() {}"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	alias := filepath.Join(base, "package alias")
+	if err := os.Symlink(physical, alias); err != nil {
+		t.Skipf("symlinks unavailable: %v", err)
+	}
+
+	canonical, err := filepath.EvalSymlinks(physical)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := filepath.Join(canonical, "test", "a_test.dart")
+	files, err := Discover(alias, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(files) != 1 || files[0].Path != want {
+		t.Fatalf("discovery through root alias = %#v, want canonical path %q", files, want)
+	}
+
+	explicitAlias := filepath.Join(alias, "test", "a_test.dart")
+	files, err = Discover(canonical, []string{explicitAlias})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(files) != 1 || files[0].Path != explicitAlias {
+		t.Fatalf("discovery through explicit path alias = %#v, want caller path %q", files, explicitAlias)
+	}
+}
+
+func TestGenerateChildEncodesFileImportPathsAndUsesPathRoutes(t *testing.T) {
+	path := filepath.Join(string(filepath.Separator), "tmp", "café #50%", "smile-😀_test.dart")
+	src, err := GenerateChild([]TestFile{{Path: path}}, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	uri := (&url.URL{Scheme: "file", Path: path}).String()
+	if !strings.Contains(src, "import '"+uri+"' as ") {
+		t.Fatalf("generated import does not encode path as a file URI (%q):\n%s", uri, src)
+	}
+	if !strings.Contains(src, "case '"+path+"':") || !strings.Contains(src, " as test0;") {
+		t.Fatalf("generated route should use the exact path with a synthetic alias:\n%s", src)
+	}
+}
+
+func TestGenerateChildDoesNotRejectSanitizedRouteCollisions(t *testing.T) {
+	files := []TestFile{
+		{Path: "/tmp/a-b_test.dart"},
+		{Path: "/tmp/a b_test.dart"},
+	}
+	src, err := GenerateChild(files, false)
+	if err != nil {
+		t.Fatalf("distinct test files with colliding sanitized names should get distinct routes: %v", err)
+	}
+	for _, path := range []string{files[0].Path, files[1].Path} {
+		if strings.Count(src, "    case '"+path+"':") != 1 {
+			t.Fatalf("generated child must include exactly one route for %q:\n%s", path, src)
+		}
+	}
+}
+
+func TestGenerateRootEncodesTestPathsBeforePackageTestParsing(t *testing.T) {
+	src := GenerateRoot("/tmp/child source.dart", "/tmp/child.dill")
+	for _, want := range []string{
+		"testPaths.map((String path) => Uri.file(path).toString())",
+		"final String name = path;",
+		"_channels[path]!",
+	} {
+		if !strings.Contains(src, want) {
+			t.Errorf("generated root is missing %q", want)
+		}
+	}
+}
+
+func TestSaveTimingsRecoversFromNullRecord(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "timings.json")
+	if err := os.WriteFile(path, []byte("null"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := SaveTimings(path, map[string]float64{"a_test.dart": 1.25}); err != nil {
+		t.Fatalf("saving over null timings record: %v", err)
+	}
+	if got := LoadTimings(path); len(got) != 1 || got["a_test.dart"] != 1.25 {
+		t.Fatalf("recovered timings = %#v; want the new timing", got)
+	}
+}
+
+func TestReadPackagesResolvesEncodedPubWorkspaceRootURI(t *testing.T) {
+	root := filepath.Join(t.TempDir(), "workspace #1%", "packages", "café")
+	configDir := filepath.Join(root, ".dart_tool")
+	if err := os.MkdirAll(configDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	config := filepath.Join(configDir, "package_config.json")
+	if err := os.WriteFile(config, []byte(`{"configVersion":2,"packages":[{"name":"member","rootUri":"../","packageUri":"lib/","languageVersion":"3.0"}]}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	pkgs, err := readPackages(config)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := pkgs[0]["rootUri"].(string)
+	want := (&url.URL{Scheme: "file", Path: root + string(filepath.Separator)}).String()
+	if got != want {
+		t.Fatalf("resolved package root = %q, want %q", got, want)
+	}
+}
+
+func TestDiscoverDirectoryFileAndOutsideTestPaths(t *testing.T) {
+	root := t.TempDir()
+	if canonical, err := filepath.EvalSymlinks(root); err == nil {
+		root = canonical
+	}
+	write := func(rel string) string {
+		p := filepath.Join(root, rel)
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte("void main() {}"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
+	a := write("test/a_test.dart")
+	b := write("test/nested/b_test.dart")
+	c := write("tool/c_test.dart")
+
+	files, err := Discover(root, []string{"test/nested"})
+	if err != nil || len(files) != 1 || files[0].Path != b {
+		t.Fatalf("nested directory discovery = %#v, %v; want only %q", files, err, b)
+	}
+	files, err = Discover(root, []string{"test/a_test.dart", "tool/c_test.dart"})
+	if err != nil || len(files) != 2 || files[0].Path != a || files[1].Path != c {
+		t.Fatalf("explicit file discovery = %#v, %v; want %q and %q", files, err, a, c)
+	}
+}
+
+func TestDiscoverMissingExplicitDartPathIsRepresentedForRuntime(t *testing.T) {
+	root := t.TempDir()
+	missing := filepath.Join(root, "test", "gone_test.dart")
+	files, err := Discover(root, []string{missing})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(files) != 1 || files[0].Path != missing || !files[0].Missing {
+		t.Fatalf("missing explicit test = %#v; want one runtime-reportable missing path", files)
+	}
+}
+
+func TestDiscoverEmptyDefaultTestDirectoryReturnsNoFiles(t *testing.T) {
+	root := t.TempDir()
+	if err := os.Mkdir(filepath.Join(root, "test"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if files, err := Discover(root, nil); err != nil || len(files) != 0 {
+		t.Fatalf("empty test discovery = %#v, %v; want no files and no discovery error", files, err)
+	}
+}
+
+func TestDiscoverExplicitSymlinkDirectoryPreservesSpellingAndSkipsChildSymlinkDirs(t *testing.T) {
+	base := t.TempDir()
+	physical := filepath.Join(base, "physical")
+	if err := os.MkdirAll(filepath.Join(physical, "nested"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	regular := filepath.Join(physical, "nested", "a_test.dart")
+	if err := os.WriteFile(regular, []byte("void main() {}"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	alias := filepath.Join(base, "alias")
+	if err := os.Symlink(physical, alias); err != nil {
+		t.Skipf("symlinks unavailable: %v", err)
+	}
+	childAlias := filepath.Join(alias, "nested", "linked_test.dart")
+	if err := os.Symlink(filepath.Join(physical, "nested"), childAlias); err != nil {
+		t.Skipf("symlinks unavailable: %v", err)
+	}
+
+	files, err := Discover(base, []string{alias})
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := filepath.Join(alias, "nested", "a_test.dart")
+	if len(files) != 1 || files[0].Path != want {
+		t.Fatalf("explicit symlink directory discovery = %#v; want only alias path %q", files, want)
+	}
+}
+
+func TestFindPackageConfigSearchesWorkspaceAncestors(t *testing.T) {
+	root := t.TempDir()
+	member := filepath.Join(root, "packages", "member")
+	config := filepath.Join(root, ".dart_tool", "package_config.json")
+	if err := os.MkdirAll(filepath.Dir(config), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(config, []byte(`{"configVersion":2,"packages":[]}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(member, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	got, err := FindPackageConfig(member)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if got != config {
+		t.Fatalf("workspace package config = %q; want ancestor config %q", got, config)
+	}
+}
+
+func TestFindConfigUsesNearestPubspecSentinelForWorkspaceMember(t *testing.T) {
+	root := t.TempDir()
+	write := func(rel string) {
+		p := filepath.Join(root, rel)
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, nil, 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("pubspec.yaml")
+	write("flutter_test_config.dart")
+	write("packages/member/pubspec.yaml")
+	write("packages/member/test/flutter_test_config.dart")
+	testFile := filepath.Join(root, "packages/member/test/x_test.dart")
+	write("packages/member/test/x_test.dart")
+	if got := FindConfig(testFile); got != filepath.Join(root, "packages/member/test/flutter_test_config.dart") {
+		t.Fatalf("member config = %q; want nearest config within member package", got)
+	}
+}
+
+func TestUsesFontsFollowsReachableRelativeImportsOutsideTestDirectory(t *testing.T) {
+	root := t.TempDir()
+	write := func(rel, source string) string {
+		p := filepath.Join(root, rel)
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(source), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
+	write("pubspec.yaml", "name: package\n")
+	write("lib/src/test_fonts.dart", "void register() { FontLoader('test'); }\n")
+	testFile := write("test/font_test.dart", "import '../lib/src/test_fonts.dart';\nvoid main() {}\n")
+
+	if !UsesFonts(testFile, filepath.Join(root, "test")) {
+		t.Fatal("a reachable relative import outside test/ registers fonts and must isolate the test")
+	}
+}
+
+func TestUsesFontsFollowsSamePackageImportsAndParts(t *testing.T) {
+	root := t.TempDir()
+	write := func(rel, source string) string {
+		p := filepath.Join(root, rel)
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(source), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		return p
+	}
+	rootURI := (&url.URL{Scheme: "file", Path: root + string(filepath.Separator)}).String()
+	write(".dart_tool/package_config.json", `{"configVersion":2,"packages":[{"name":"member","rootUri":"`+rootURI+`","packageUri":"lib/","languageVersion":"3.0"}]}`)
+	write("lib/src/font_helper.dart", "part 'font_helper_impl.dart';\n")
+	write("lib/src/font_helper_impl.dart", "void register() { FontLoader('test'); }\n")
+	testFile := write("test/font_test.dart", "import  'package:member/src/font_helper.dart' ;\nvoid main() {}\n")
+	if !UsesFonts(testFile, filepath.Join(root, "test")) {
+		t.Fatal("same-package package: import and reachable part should count as font use")
+	}
+}
