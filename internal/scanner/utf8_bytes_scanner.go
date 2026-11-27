@@ -49,7 +49,7 @@ func NewUtf8BytesScanner(bytes string, configuration *ScannerConfiguration, incl
 		byteOffset:              -1,
 		scanSlackOffset:         -1,
 		lastUnicodeOffset:       -1,
-		stringOffsetSlackOffset: -2,
+		stringOffsetSlackOffset: -1,
 	}
 	// Skip a leading BOM.
 	if s.containsBomAt(0) {
@@ -69,7 +69,7 @@ func (s *Utf8BytesScanner) CreateRecoveryOptionScanner() *Utf8BytesScanner {
 		scanSlackOffset:         s.scanSlackOffset,
 		utf8Slack:               s.utf8Slack,
 		lastUnicodeOffset:       -1,
-		stringOffsetSlackOffset: -2,
+		stringOffsetSlackOffset: -1,
 	}
 }
 
@@ -122,10 +122,10 @@ func (s *Utf8BytesScanner) ScanUntilLineEnd() bool {
 	nonAsciiCount := 0
 	for {
 		next := s.Advance()
+		nonAsciiCount |= next
 		if C_LF == next || C_CR == next || C_EOF == next {
 			return nonAsciiCount&128 == 0
 		}
-		nonAsciiCount |= next
 	}
 }
 
@@ -148,90 +148,67 @@ func (s *Utf8BytesScanner) Peek() int {
 }
 
 // nextCodePoint returns the unicode code point starting at the byte offset
-// startOffset with the byte nextByte.
+// startOffset with the byte nextByte. Malformed input yields U+FFFD.
 func (s *Utf8BytesScanner) nextCodePoint(startOffset int, nextByte int) int {
-	codePoint := s.decodeUtf8CodePoint(nextByte)
-	extraBytesRead := s.byteOffset - startOffset
-
-	if codePoint < 0x10000 {
-		s.utf8Slack += extraBytesRead
-		s.scanSlack = extraBytesRead
-		s.scanSlackOffset = s.byteOffset
-		return codePoint
+	var expectedHighBytes int
+	switch {
+	case nextByte < 0xC2:
+		expectedHighBytes = 1 // Bad code unit.
+	case nextByte < 0xE0:
+		expectedHighBytes = 2
+	case nextByte < 0xF0:
+		expectedHighBytes = 3
+	case nextByte < 0xF5:
+		expectedHighBytes = 4
+	default:
+		expectedHighBytes = 1 // Bad code unit.
 	}
-
-	// UTF-16 string has a surrogate pair (i.e. 2 "characters").
-	s.utf8Slack += extraBytesRead - 1
-	s.scanSlack = extraBytesRead
-	s.scanSlackOffset = s.byteOffset
-	s.stringOffsetSlackOffset = s.byteOffset
-	return codePoint
-}
-
-// decodeUtf8CodePoint decodes a single code point, following
-// https://encoding.spec.whatwg.org/#utf-8-decoder
-func (s *Utf8BytesScanner) decodeUtf8CodePoint(byt int) int {
-	codePoint := 0
-	bytesNeeded := 0
-	lowerBoundary := 0x80
-	upperBoundary := 0xBF
-
-	if byt >= 0x00 && byt <= 0x7F {
-		return byt // 3.1
-	} else if byt >= 0xC2 && byt <= 0xDF {
-		// 3.2.
-		bytesNeeded = 1
-		codePoint = byt & 0x1F
-	} else if byt >= 0xE0 && byt <= 0xEF {
-		// 3.3.
-		if byt == 0xE0 {
-			lowerBoundary = 0xA0
-		} else if byt == 0xED {
-			upperBoundary = 0x9F
+	numBytes := 0
+	for i := 0; i < expectedHighBytes; i++ {
+		next := s.byteOffset + i
+		if next > s.bytesLengthMinusOne {
+			break
 		}
-		bytesNeeded = 2
-		codePoint = byt & 0xF
-	} else if byt >= 0xF0 && byt <= 0xF4 {
-		// 3.4.
-		if byt == 0xF0 {
-			lowerBoundary = 0x90
+		if s.bytes[next] < 0x80 {
+			break
 		}
-		if byt == 0xF4 {
-			upperBoundary = 0x8F
-		}
-		bytesNeeded = 3
-		codePoint = byt & 0x7
-	} else {
-		// 3.5
+		numBytes++
+	}
+	end := startOffset + numBytes
+	s.byteOffset = end - 1
+	if expectedHighBytes == 1 || numBytes != expectedHighBytes {
 		return unicodeReplacementCharacter
 	}
-
-	bytesSeen := 0
-
-	for {
-		if s.byteOffset >= s.bytesLengthMinusOne {
-			// 1
-			return unicodeReplacementCharacter
+	runes := decodeMalformedUtf8(s.bytes[startOffset:end])
+	units := 0
+	for _, r := range runes {
+		units++
+		if r >= 0x10000 {
+			units++
 		}
-
-		byt = s.Advance()
-
-		// 9
-		if byt < lowerBoundary || byt > upperBoundary {
-			s.byteOffset--
-			return unicodeReplacementCharacter
-		}
-
-		// 10-16
-		lowerBoundary = 0x80
-		upperBoundary = 0xBF
-		codePoint = (codePoint << 6) | (byt & 0x3F)
-		bytesSeen++
-		if bytesSeen != bytesNeeded {
-			continue
-		}
-		return codePoint
 	}
+	if units == 0 {
+		// The Dart decoder discards a leading BOM.
+		runes = []rune{0xFEFF}
+		units = 1
+	}
+	switch units {
+	case 1:
+		s.utf8Slack += numBytes - 1
+		s.scanSlack = numBytes - 1
+		s.scanSlackOffset = s.byteOffset
+		return int(runes[0])
+	case 2:
+		s.utf8Slack += numBytes - 2
+		s.scanSlack = numBytes - 1
+		s.scanSlackOffset = s.byteOffset
+		s.stringOffsetSlackOffset = s.byteOffset
+		if len(runes) == 1 {
+			return int(runes[0])
+		}
+		return unicodeReplacementCharacter
+	}
+	return unicodeReplacementCharacter
 }
 
 func (s *Utf8BytesScanner) CurrentAsUnicode(next int) int {

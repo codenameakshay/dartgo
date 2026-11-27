@@ -4,11 +4,10 @@ packages:
   _fe_analyzer_shared:
     dependency: "direct main"
     description:
-      name: _fe_analyzer_shared
-      sha256: "1c5591cc6f252d5f440d96ab87c03e43504be552a3fa49d7cb7563f04c51fb0a"
-      url: "https://pub.dev"
-    source: hosted
-    version: "111.0.0"
+      path: "/Users/codenameakshay/.cache/dartgo/sdk/pkg/_fe_analyzer_shared"
+      relative: false
+    source: path
+    version: "104.0.0"
   crypto:
     dependency: "direct main"
     description:
