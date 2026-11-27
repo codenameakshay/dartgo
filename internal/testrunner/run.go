@@ -14,6 +14,11 @@ import (
 	"time"
 )
 
+const (
+	timingsName = "timings.json"
+	cacheName   = "cache"
+)
+
 // Options configures a run.
 type Options struct {
 	Root          string
@@ -98,7 +103,7 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 	}
 	r.report.Files = len(files)
 
-	timingsPath := filepath.Join(r.dir, "timings.json")
+	timingsPath := filepath.Join(r.dir, timingsName)
 	slots := Plan(Weights(files, LoadTimings(timingsPath)), r.opts.Jobs, 1)
 	fmt.Fprintf(opts.Err, "running %d test files on %d testers\n", len(files), len(slots))
 
@@ -130,11 +135,19 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 }
 
 func (r *runner) prepare(files []TestFile) error {
-	if err := os.RemoveAll(r.dir); err != nil {
-		return err
-	}
 	if err := os.MkdirAll(r.dir, 0o755); err != nil {
 		return err
+	}
+	old, err := os.ReadDir(r.dir)
+	if err != nil {
+		return err
+	}
+	for _, e := range old {
+		if e.Name() != timingsName && e.Name() != cacheName {
+			if err := os.RemoveAll(filepath.Join(r.dir, e.Name())); err != nil {
+				return err
+			}
+		}
 	}
 	r.pc = filepath.Join(r.dir, ".dart_tool", "package_config.json")
 	replaced, err := MergePackageConfig(
@@ -170,7 +183,7 @@ func (r *runner) prepare(files []TestFile) error {
 		return err
 	}
 	t := time.Now()
-	err = r.env.Compile(r.dir, r.pc, map[string]string{childSrc: childDill, rootSrc: rootDill})
+	err = r.env.Compile(r.dir, filepath.Join(r.dir, cacheName), r.pc, map[string]string{childSrc: childDill, rootSrc: rootDill})
 	r.report.Compile = time.Since(t)
 	return err
 }

@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -65,12 +66,13 @@ func FindEnv() (Env, error) {
 	return e, nil
 }
 
-func (e Env) frontendArgs(packages, dill, script string) []string {
+func (e Env) frontendArgs(packages, dill, script, initFrom string) []string {
 	s := func(k string) string { v, _ := e.Version[k].(string); return v }
 	args := []string{
 		e.Frontend,
 		"--sdk-root", e.PlatformDir,
 		"--target=flutter",
+		"--incremental",
 		"--no-print-incremental-dependencies",
 		"-DFLUTTER_VERSION=" + s("frameworkVersion"),
 		"-DFLUTTER_CHANNEL=" + s("channel"),
@@ -85,7 +87,10 @@ func (e Env) frontendArgs(packages, dill, script string) []string {
 		"--enable-asserts",
 		"--track-widget-creation",
 		"--verbosity=error",
-		script,
+		"--enable-experiment=alternative-invalidation-strategy",
+	}
+	if initFrom != "" {
+		args = append(args, "--initialize-from-dill", initFrom)
 	}
 	return args
 }
@@ -127,15 +132,17 @@ func parseFrontendOutput(out string) (diag string, errCount int, ok bool) {
 }
 
 // Compile runs the frontend server once per script, in parallel, and fails on
-// any diagnostic error or missing output.
-func (e Env) Compile(dir, packages string, scripts map[string]string) error {
+// any diagnostic error or missing output. Each output dill is also linked into
+// cacheDir, and an earlier copy there seeds the incremental compiler so an
+// unchanged package recompiles in a fraction of the time.
+func (e Env) Compile(dir, cacheDir, packages string, scripts map[string]string) error {
 	var wg sync.WaitGroup
 	errs := make(chan error, len(scripts))
 	for script, dill := range scripts {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			errs <- e.compileOne(dir, packages, script, dill)
+			errs <- e.compileOne(dir, cacheDir, packages, script, dill)
 		}()
 	}
 	wg.Wait()
@@ -149,10 +156,16 @@ func (e Env) Compile(dir, packages string, scripts map[string]string) error {
 	return errors.Join(all...)
 }
 
-func (e Env) compileOne(dir, packages, script, dill string) error {
+func (e Env) compileOne(dir, cacheDir, packages, script, dill string) error {
 	_ = os.Remove(dill)
-	cmd := exec.Command(e.DartAOT, e.frontendArgs(packages, dill, script)...)
+	cached := filepath.Join(cacheDir, filepath.Base(dill))
+	initFrom := cached
+	if _, err := os.Stat(cached); err != nil {
+		initFrom = ""
+	}
+	cmd := exec.Command(e.DartAOT, e.frontendArgs(packages, dill, script, initFrom)...)
 	cmd.Dir = dir
+	cmd.Stdin = strings.NewReader("compile " + (&url.URL{Scheme: "file", Path: script}).String() + "\nquit\n")
 	var out bytes.Buffer
 	cmd.Stdout = &out
 	cmd.Stderr = &out
@@ -164,5 +177,9 @@ func (e Env) compileOne(dir, packages, script, dill string) error {
 	if _, err := os.Stat(dill); err != nil {
 		return &CompileError{Script: script, Diagnostics: strings.TrimSpace(out.String())}
 	}
-	return nil
+	if err := os.MkdirAll(cacheDir, 0o755); err != nil {
+		return err
+	}
+	_ = os.Remove(cached)
+	return os.Link(dill, cached)
 }
