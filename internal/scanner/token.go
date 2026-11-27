@@ -484,6 +484,7 @@ type Token struct {
 	Parent           *Token // CommentToken only
 	precedingComment *Token
 	beforeSynthetic  *Token
+	replacedToken    *Token
 	class            tokenClass
 	length           int
 	value            string
@@ -539,10 +540,12 @@ func NewSyntheticToken(typ *TokenType, offset int) *Token {
 }
 
 func NewReplacementToken(typ *TokenType, replacedToken *Token) *Token {
-	t := &Token{Type: typ, Offset: replacedToken.Offset, class: classReplacement}
+	t := &Token{Type: typ, Offset: replacedToken.Offset, class: classReplacement, replacedToken: replacedToken}
 	t.SetPrecedingComments(replacedToken.PrecedingComments())
 	return t
 }
+
+func (t *Token) ReplacedToken() *Token { return t.replacedToken }
 
 func (t *Token) IsBeginToken() bool {
 	return t.class == classBegin || t.class == classSyntheticBegin
