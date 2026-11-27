@@ -1,0 +1,167 @@
+package testrunner
+
+import (
+	"bytes"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"sync"
+)
+
+// Env locates the Flutter SDK pieces the runner drives directly.
+type Env struct {
+	FlutterRoot string
+	DartAOT     string
+	Frontend    string
+	PlatformDir string
+	Tester      string
+	ICUData     string
+	CacheDir    string
+	Version     map[string]any
+}
+
+// FindEnv locates the Flutter SDK from FLUTTER_ROOT or the flutter on PATH.
+func FindEnv() (Env, error) {
+	root := os.Getenv("FLUTTER_ROOT")
+	if root == "" {
+		bin, err := exec.LookPath("flutter")
+		if err != nil {
+			return Env{}, errors.New("flutter not found: set FLUTTER_ROOT or put flutter on PATH")
+		}
+		if bin, err = filepath.EvalSymlinks(bin); err != nil {
+			return Env{}, err
+		}
+		root = filepath.Dir(filepath.Dir(bin))
+	}
+	cache := filepath.Join(root, "bin", "cache")
+	engine := "linux-x64"
+	if runtime.GOOS == "darwin" {
+		engine = "darwin-x64"
+	}
+	e := Env{
+		FlutterRoot: root,
+		DartAOT:     filepath.Join(cache, "dart-sdk", "bin", "dartaotruntime"),
+		Frontend:    filepath.Join(cache, "dart-sdk", "bin", "snapshots", "frontend_server_aot.dart.snapshot"),
+		PlatformDir: filepath.Join(cache, "artifacts", "engine", "common", "flutter_patched_sdk") + string(filepath.Separator),
+		Tester:      filepath.Join(cache, "artifacts", "engine", engine, "flutter_tester"),
+		CacheDir:    filepath.Join(cache, "artifacts"),
+	}
+	if icu := filepath.Join(cache, "artifacts", "engine", engine, "icudtl.dat"); runtime.GOOS == "linux" {
+		e.ICUData = icu
+	}
+	for _, p := range []string{e.DartAOT, e.Frontend, e.PlatformDir, e.Tester} {
+		if _, err := os.Stat(p); err != nil {
+			return Env{}, fmt.Errorf("incomplete Flutter SDK at %s: %w", root, err)
+		}
+	}
+	if b, err := os.ReadFile(filepath.Join(cache, "flutter.version.json")); err == nil {
+		_ = json.Unmarshal(b, &e.Version)
+	}
+	return e, nil
+}
+
+func (e Env) frontendArgs(packages, dill, script string) []string {
+	s := func(k string) string { v, _ := e.Version[k].(string); return v }
+	args := []string{
+		e.Frontend,
+		"--sdk-root", e.PlatformDir,
+		"--target=flutter",
+		"--no-print-incremental-dependencies",
+		"-DFLUTTER_VERSION=" + s("frameworkVersion"),
+		"-DFLUTTER_CHANNEL=" + s("channel"),
+		"-DFLUTTER_GIT_URL=" + s("repositoryUrl"),
+		"-DFLUTTER_FRAMEWORK_REVISION=" + s("frameworkRevision")[:min(10, len(s("frameworkRevision")))],
+		"-DFLUTTER_ENGINE_REVISION=" + s("engineRevision")[:min(10, len(s("engineRevision")))],
+		"-DFLUTTER_DART_VERSION=" + s("dartSdkVersion"),
+		"--output-dill", dill,
+		"--packages", packages,
+		"-Ddart.vm.profile=false",
+		"-Ddart.vm.product=false",
+		"--enable-asserts",
+		"--track-widget-creation",
+		"--verbosity=error",
+		script,
+	}
+	return args
+}
+
+// CompileError carries the frontend server's diagnostics.
+type CompileError struct {
+	Script      string
+	Diagnostics string
+}
+
+func (e *CompileError) Error() string {
+	return fmt.Sprintf("compile of %s failed:\n%s", e.Script, e.Diagnostics)
+}
+
+// parseFrontendOutput extracts diagnostics and the error count from the
+// frontend server's one-shot output: "result <key>", diagnostics, then
+// "<key> <dill> <errors>".
+func parseFrontendOutput(out string) (diag string, errCount int, ok bool) {
+	lines := strings.Split(out, "\n")
+	key := ""
+	var body []string
+	for _, l := range lines {
+		switch {
+		case key == "" && strings.HasPrefix(l, "result "):
+			key = strings.TrimSpace(strings.TrimPrefix(l, "result "))
+		case key != "" && strings.HasPrefix(l, key+" "):
+			f := strings.Fields(strings.TrimPrefix(l, key+" "))
+			if len(f) >= 2 {
+				fmt.Sscan(f[len(f)-1], &errCount)
+				return strings.TrimSpace(strings.Join(body, "\n")), errCount, true
+			}
+			body = append(body, l)
+		case key != "":
+			body = append(body, l)
+		}
+	}
+	return strings.TrimSpace(out), 0, false
+}
+
+// Compile runs the frontend server once per script, in parallel, and fails on
+// any diagnostic error or missing output.
+func (e Env) Compile(dir, packages string, scripts map[string]string) error {
+	var wg sync.WaitGroup
+	errs := make(chan error, len(scripts))
+	for script, dill := range scripts {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			errs <- e.compileOne(dir, packages, script, dill)
+		}()
+	}
+	wg.Wait()
+	close(errs)
+	var all []error
+	for err := range errs {
+		if err != nil {
+			all = append(all, err)
+		}
+	}
+	return errors.Join(all...)
+}
+
+func (e Env) compileOne(dir, packages, script, dill string) error {
+	_ = os.Remove(dill)
+	cmd := exec.Command(e.DartAOT, e.frontendArgs(packages, dill, script)...)
+	cmd.Dir = dir
+	var out bytes.Buffer
+	cmd.Stdout = &out
+	cmd.Stderr = &out
+	runErr := cmd.Run()
+	diag, n, ok := parseFrontendOutput(out.String())
+	if n > 0 || (ok && runErr != nil) {
+		return &CompileError{Script: script, Diagnostics: diag}
+	}
+	if _, err := os.Stat(dill); err != nil {
+		return &CompileError{Script: script, Diagnostics: strings.TrimSpace(out.String())}
+	}
+	return nil
+}
