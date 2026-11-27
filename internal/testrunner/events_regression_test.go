@@ -23,6 +23,19 @@ func TestDuplicateDoneDoesNotCompleteUnfinishedSuite(t *testing.T) {
 	}
 }
 
+func TestReporterErrorsSurviveWithoutAnotherTestDone(t *testing.T) {
+	s := NewShardState()
+	lateError := `{"testID":3,"error":"late exception","isFailure":false,"type":"error","time":32}`
+	feed(s, suiteA, loadA, loadAok, groupA, t1A, t1Aok, t2A, lateError, errA)
+	if c := s.Counts(); c.Passed != 0 || c.Failed != 1 {
+		t.Fatalf("late error did not update the completed test: %+v", c)
+	}
+	failures := s.ObservedFailures(pathSet([]string{"/p/a_test.dart"}))
+	if len(failures) != 2 || failures[0].Result != "error" || failures[1].Result != "failure" {
+		t.Fatalf("retry lost errors reported after or without testDone: %+v", failures)
+	}
+}
+
 func TestDuplicateTestStartDoesNotDuplicateResult(t *testing.T) {
 	s := NewShardState()
 	feed(s, suiteA, loadA, loadAok, groupA, t1A, t1A, t1Aok)

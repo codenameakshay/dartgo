@@ -60,6 +60,20 @@ type TestResult struct {
 // Failed reports whether the test did not succeed.
 func (t TestResult) Failed() bool { return t.Result != "success" }
 
+// An error can arrive after testDone, or just before the reporter stops.
+func (t TestResult) observed() TestResult {
+	for _, err := range t.Errors {
+		if !err.Failure {
+			t.Result, t.Skipped = "error", false
+			break
+		}
+		if t.Result != "error" {
+			t.Result, t.Skipped = "failure", false
+		}
+	}
+	return t
+}
+
 type suiteState struct {
 	path      string
 	startMs   int64
@@ -265,7 +279,7 @@ func (s *ShardState) Results(files map[string]float64) []TestResult {
 	defer s.mu.Unlock()
 	var out []TestResult
 	for _, id := range s.order {
-		t := *s.tests[id]
+		t := s.tests[id].observed()
 		if t.Result == "" {
 			t.Result = "error"
 			t.Errors = append(t.Errors, TestError{Message: "test did not finish"})
@@ -278,13 +292,14 @@ func (s *ShardState) Results(files map[string]float64) []TestResult {
 	return out
 }
 
-// FinishedFailures returns tests that finished unsuccessfully in the given files.
-func (s *ShardState) FinishedFailures(files map[string]float64) []TestResult {
+// ObservedFailures keeps reported failures, even if the tester crashed before
+// testDone. It does not count unfinished tests with no reported error.
+func (s *ShardState) ObservedFailures(files map[string]float64) []TestResult {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	var out []TestResult
 	for _, id := range s.order {
-		t := *s.tests[id]
+		t := s.tests[id].observed()
 		if _, ok := files[t.File]; ok && t.Result != "" && t.Failed() {
 			out = append(out, t)
 		}
@@ -305,7 +320,7 @@ func (s *ShardState) Counts() Counts {
 	for _, t := range s.tests {
 		switch {
 		case t.Result == "":
-		case t.Failed():
+		case t.observed().Failed():
 			c.Failed++
 		case t.Hidden:
 		case t.Skipped:

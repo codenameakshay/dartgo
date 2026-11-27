@@ -361,7 +361,7 @@ func (r *runner) runJob(ctx context.Context, j Job, allowRerun bool) {
 			Errors: []TestError{{Message: reason + exitNote(out.exitErr) + "\n" + tailFile(out.logPath, 30)}}}})
 		return
 	}
-	r.addResults(st.FinishedFailures(pathSet(missing)))
+	r.addResults(st.ObservedFailures(pathSet(missing)))
 	r.note(Rerun{Reason: reason, Files: missing})
 	for _, f := range missing {
 		r.runJob(ctx, Job{Files: []string{f}}, false)
