@@ -5,7 +5,10 @@ environment:
   sdk: ^3.13.0
 dependencies:
   _fe_analyzer_shared: 104.0.0
+  analyzer: 14.1.0-dev
   crypto: ^3.0.0
 dependency_overrides:
   _fe_analyzer_shared:
     path: /Users/codenameakshay/.cache/dartgo/sdk/pkg/_fe_analyzer_shared
+  analyzer:
+    path: /Users/codenameakshay/.cache/dartgo/sdk/pkg/analyzer
