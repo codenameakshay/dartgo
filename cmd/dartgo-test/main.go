@@ -87,7 +87,8 @@ func run(args []string) int {
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "dartgo-test:", err)
-		if errors.Is(err, testrunner.ErrNoTestFiles) {
+		var compileErr *testrunner.CompileError
+		if errors.Is(err, testrunner.ErrNoTestFiles) || errors.As(err, &compileErr) {
 			return 1
 		}
 		return 2

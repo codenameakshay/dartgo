@@ -123,14 +123,15 @@ compare_case() {
     bad "$label results differ from stock"; sed -n '1,30p' "$work/$label.diff"
   fi
   if [[ $stock_exit -ne $runner_exit ]]; then bad "$label exit mismatch: stock=$stock_exit runner=$runner_exit"; fi
-  echo "$label: stock/runner exit $stock_exit, $(wc -l <"$work/$label.runner.norm" | tr -d ' ') normalized results"
+  echo "$label: stock/runner exit $stock_exit, $(grep -cve '^$' "$work/$label.runner.norm") normalized results"
 }
 
 echo "== filters and disjoint shards"
 compare_case filtered --name 'alpha selected' test/alpha_test.dart test/beta_test.dart
-if [[ -s "$work/filtered.runner.tsv" ]] && ! grep -q $'alpha selected\tsuccess\tfalse' "$work/filtered.runner.tsv"; then
+if ! grep -q $'alpha selected\tsuccess\tfalse' "$work/filtered.runner.tsv"; then
   bad "--name omitted its matching test"
 fi
+compare_case fully-filtered --name 'matches nothing' test/alpha_test.dart test/beta_test.dart
 if grep -q 'beta only' "$work/filtered.runner.tsv" || grep -q 'alpha other' "$work/filtered.runner.tsv"; then
   bad "--name ran non-matching tests"
 fi
@@ -151,7 +152,7 @@ runner_code=$?
 oom_guard "$stock_code" "empty default stock"
 oom_guard "$runner_code" "empty default runner"
 if [[ $stock_code -ne 1 ]]; then bad "empty default test directory stock exit $stock_code, expected 1"; fi
-if [[ $runner_code -eq 0 || $runner_code -eq 2 ]] || ! grep -q 'no test files found' "$work/no-tests.runner.err"; then
+if [[ $runner_code -ne 1 ]] || ! grep -q 'no test files found' "$work/no-tests.runner.err"; then
   bad "empty default test directory did not fail at discovery (exit $runner_code)"
 fi
 
@@ -213,6 +214,8 @@ void main() {
   group('setup', () {
     setUpAll(() => throw StateError('setup regression'));
     test('after setup failure', () {});
+    test('also blocked by setup', () {});
+    test('third test blocked by setup', () {});
   });
   group('teardown', () {
     test('before teardown failure', () {});
@@ -226,6 +229,33 @@ DART
 compare_case failures test/failures_test.dart test/load_failure_test.dart
 if grep -q 'tester(s) crashed or hung' "$work/failures.runner.out"; then bad "framework failures were misreported as tester crashes"; fi
 if ! grep -q $'skipped failure\tsuccess\ttrue' "$work/failures.runner.tsv"; then bad "skipped test was not preserved"; fi
+compare_case missing test/alpha_test.dart test/missing_test.dart
+cat > "$fixture/test/loading_name_test.dart" <<'DART'
+import 'dart:io';
+import 'package:flutter_test/flutter_test.dart';
+void main() {
+  final path = File('test/loading_name_test.dart').absolute.path;
+  test('loading $path', () {});
+}
+DART
+compare_case loading-name test/loading_name_test.dart
+
+echo "== late error after testDone"
+cat > "$fixture/test/late_error_test.dart" <<'DART'
+import 'dart:async';
+import 'package:flutter_test/flutter_test.dart';
+void main() {
+  test('late error', () {
+    Timer(const Duration(milliseconds: 50), () => throw StateError('late regression'));
+  });
+  test('wait for late error', () => Future<void>.delayed(const Duration(milliseconds: 300)));
+}
+DART
+compare_case late-error test/late_error_test.dart
+if [[ $(grep -c $'\tlate error\terror\tfalse' "$work/late-error.runner.tsv") -ne 1 ]] ||
+    grep -q 'crashed or hung' "$work/late-error.runner.out"; then
+  bad "late test error was not counted as a test failure"
+fi
 
 echo "== retain failing result across crashed-shard retry"
 mkdir -p "$fixture/audit"
@@ -255,6 +285,48 @@ if [[ $(grep -c $'first attempt failure\tfailure\tfalse' "$work/retry.tsv") -ne 
 fi
 if [[ $(grep -c $'first attempt exits after reporting failure\tsuccess\tfalse' "$work/retry.tsv") -ne 1 ]]; then
   bad "crash retry did not retain exactly one passing exit-probe result"
+fi
+
+cat > "$fixture/test/duplicate_retry_test.dart" <<'DART'
+import 'dart:io';
+import 'package:flutter_test/flutter_test.dart';
+void main() {
+  final retry = File('audit/duplicate-marker');
+  test('same name', () { if (retry.existsSync()) fail('retry failure'); });
+  test('same name', () { if (!retry.existsSync()) fail('first failure'); });
+  test('exits on first attempt', () {
+    if (retry.existsSync()) return;
+    retry.writeAsStringSync('retry');
+    exit(7);
+  });
+}
+DART
+"$dgt" -j "$JOBS" --results "$work/duplicate-retry.tsv" test/duplicate_retry_test.dart >"$work/duplicate-retry.out" 2>"$work/duplicate-retry.err"
+code=$?
+if [[ $code -ne 1 || $(grep -c $'\tsame name\tfailure\tfalse' "$work/duplicate-retry.tsv") -ne 2 ]]; then
+  bad "retry did not retain failures from both same-name tests"
+fi
+
+echo "== exit 0 without done during teardown"
+cat > "$fixture/test/teardown_exit_test.dart" <<'DART'
+import 'dart:io';
+import 'package:flutter_test/flutter_test.dart';
+void main() {
+  test('completed before teardown', () {});
+  tearDownAll(() async {
+    final retry = File('audit/teardown-marker');
+    if (retry.existsSync()) return;
+    retry.writeAsStringSync('retry');
+    await Future<void>.delayed(const Duration(milliseconds: 250));
+    exit(0);
+  });
+}
+DART
+"$dgt" -j 1 --results "$work/teardown-exit.tsv" test/teardown_exit_test.dart >"$work/teardown-exit.out" 2>"$work/teardown-exit.err"
+code=$?
+if [[ $code -ne 1 ]] || ! grep -q 'reran 1 file' "$work/teardown-exit.out" ||
+    [[ $(grep -c $'\tcompleted before teardown\tsuccess\tfalse' "$work/teardown-exit.tsv") -ne 1 ]]; then
+  bad "incomplete teardown was not rerun after a tester exited 0 without done"
 fi
 
 echo "== hung tester is killed on SIGINT, SIGTERM and idle timeout"
@@ -291,19 +363,69 @@ if tester_alive; then bad "tester survived idle timeout"; pkill -9 -f "flutter_t
 if [[ $code -ne 1 ]]; then bad "idle timeout exit $code, expected 1"; fi
 
 echo "== workspace member with package_config.json at the workspace root"
-ws="$work/ws"
-mkdir -p "$ws/member/test" "$ws/member/build" "$ws/.dart_tool"
+ws="$work/workspace #50%"
+mkdir -p "$ws/member/test" "$ws/member/lib" "$ws/member/build" "$ws/.dart_tool"
 cp "$pkg/pubspec.yaml" "$ws/member/pubspec.yaml"
+printf '\nresolution: workspace\n' >> "$ws/member/pubspec.yaml"
+printf 'name: regression_workspace\nenvironment:\n  sdk: ^3.8.0\nworkspace:\n  - member\n' > "$ws/pubspec.yaml"
 cp -R "$pkg/build/unit_test_assets" "$ws/member/build/unit_test_assets"
+member_name=$(jq -er 'first(.packages[] | select(.rootUri == "../") | .name)' "$pkg/.dart_tool/package_config.json") || exit 1
 jq '(.packages[] | select(.rootUri == "../")) |= (.rootUri = "../member/")' "$pkg/.dart_tool/package_config.json" >"$ws/.dart_tool/package_config.json"
-cat > "$ws/member/test/ws_test.dart" <<'DART'
+printf 'const marker = 42;\n' > "$ws/member/lib/regression_marker.dart"
+cat > "$ws/member/test/ws_test.dart" <<DART
 import 'package:flutter_test/flutter_test.dart';
-void main() { test('workspace member', () {}); }
+import 'package:$member_name/regression_marker.dart';
+void main() { test('workspace member', () => expect(marker, 42)); }
 DART
 (cd "$ws/member" && "$dgt" -j "$JOBS" --results "$work/ws.tsv") >"$work/ws.out" 2>"$work/ws.err"
 code=$?
 oom_guard "$code" "workspace member"
 if [[ $code -ne 0 ]] || ! grep -q $'workspace member\tsuccess' "$work/ws.tsv"; then bad "workspace member run failed (exit $code)"; fi
+
+echo "== font isolation through an encoded import and a cycle"
+mkdir -p "$fixture/test/fonts"
+flutter_sdk=${FLUTTER_ROOT:-$(cd "$(dirname "$(command -v flutter)")/.." && pwd -P)}
+cp "$flutter_sdk/bin/cache/artifacts/material_fonts/Roboto-Regular.ttf" "$fixture/test/fonts/probe.ttf" || exit 1
+cat > "$fixture/test/fonts/consumer_test.dart" <<'DART'
+import 'package:flutter_test/flutter_test.dart';
+import 'cycle.dart';
+void main() { test('registers a font', registerFont); }
+DART
+cat > "$fixture/test/fonts/cycle.dart" <<'DART'
+export 'font%20helper.dart';
+import 'cycle_back.dart';
+DART
+printf "export 'cycle.dart';\n" > "$fixture/test/fonts/cycle_back.dart"
+cat > "$fixture/test/fonts/font helper.dart" <<'DART'
+import 'dart:io';
+import 'package:flutter/services.dart';
+part 'registration.dart';
+DART
+cat > "$fixture/test/fonts/registration.dart" <<'DART'
+part of 'font helper.dart';
+Future<void> registerFont() async {
+  final loader = FontLoader /* force a token gap */ ('IsolationProbe');
+  loader.addFont(File('test/fonts/probe.ttf').readAsBytes().then(ByteData.sublistView));
+  await loader.load();
+}
+DART
+"$dgt" -j 1 --results "$work/fonts.tsv" test/alpha_test.dart test/fonts/consumer_test.dart >"$work/fonts.out" 2>"$work/fonts.err"
+code=$?
+if [[ $code -ne 0 ]] || ! grep -q '2 tester processes started' "$work/fonts.out"; then
+  bad "font registration reached through an encoded URI did not get a separate tester"
+fi
+
+echo "== compile error for a missing import"
+printf "import 'nonexistent.dart';\nvoid main() {}\n" > "$fixture/test/compile_error_test.dart"
+flutter test --no-pub -j "$JOBS" test/compile_error_test.dart >"$work/compile.stock.out" 2>&1
+stock_code=$?
+"$dgt" -j "$JOBS" test/compile_error_test.dart >"$work/compile.runner.out" 2>"$work/compile.runner.err"
+runner_code=$?
+if [[ $stock_code -ne 1 || $runner_code -ne $stock_code ]] ||
+    ! grep -q 'Error:.*nonexistent.dart' "$work/compile.runner.err" ||
+    grep -q 'running [0-9]* test files' "$work/compile.runner.err" || tester_alive; then
+  bad "compile error: stock=$stock_code runner=$runner_code, expected exit 1 before testers start"
+fi
 
 if [[ $fail -eq 0 ]]; then echo "REGRESSION PASS"; else echo "REGRESSION FAILED"; fi
 exit "$fail"

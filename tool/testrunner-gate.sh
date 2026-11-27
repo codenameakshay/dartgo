@@ -123,7 +123,7 @@ for i in $(seq "$RUNS"); do
   fi
 done
 
-echo "== compile error exits nonzero"
+echo "== compile error exits 1"
 copy="$work/pkgcopy"
 mkdir -p "$copy"
 if ! rsync -a --exclude='/.git/' --include='/build/' --include='/build/unit_test_assets/***' --exclude='/build/*' "$pkg"/ "$copy"/; then
@@ -140,7 +140,7 @@ code=$?
 if [[ $code -eq 137 || $code -eq 9 ]]; then
   echo "GATE FAIL: compile-error check was killed (possible OOM, exit $code)"; exit 1
 fi
-if [[ $code -eq 0 || $code -eq 142 ]]; then bad "compile error: exit $code"
+if [[ $code -ne 1 ]]; then bad "compile error: exit $code, expected 1"
 elif ! grep -q 'Error:' "$work/ce.out" "$work/ce.err"; then bad "compile error: no compiler message"
 elif grep -q 'running [0-9]* test files' "$work/ce.err"; then bad "compile error: testers started"
 else echo "ok: exit $code with compiler message"; grep -h -m1 'Error:' "$work/ce.out" "$work/ce.err"; fi
