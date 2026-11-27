@@ -1,7 +1,7 @@
 package main
 
 import (
-	"fmt"
+	"strconv"
 	"testing"
 
 	"github.com/codenameakshay/dartgo/internal/parser/testlistener"
@@ -23,7 +23,11 @@ func suiteListenerArguments(data []byte, explicit map[string]bool) ([]byte, erro
 			id = len(ids)
 			ids[token] = id
 		}
-		seen = fmt.Appendf(seen, "%d\t%d\t%s\t%t\n", id, token.Offset, token.Type.Name, token.IsSynthetic())
+		seen = append(strconv.AppendInt(seen, int64(id), 10), '\t')
+		seen = append(strconv.AppendInt(seen, int64(token.Offset), 10), '\t')
+		seen = append(seen, token.Type.Name...)
+		seen = append(seen, '\t')
+		seen = append(strconv.AppendBool(seen, token.IsSynthetic()), '\n')
 	}
 	if parseUnit(listener, result.Tokens, f) {
 		listener.Sb().WriteString(parserThrew)

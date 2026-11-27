@@ -20,6 +20,7 @@ import 'package:_fe_analyzer_shared/src/parser/experimental_features.dart';
 import 'package:_fe_analyzer_shared/src/parser/parser.dart' show Parser;
 import 'package:_fe_analyzer_shared/src/scanner/scanner.dart'
     show LanguageVersionToken, Scanner, Token, scan;
+import 'package:_fe_analyzer_shared/src/scanner/token.dart' show ReplacementToken;
 import 'package:crypto/crypto.dart' show sha256;
 import 'package:dartgo_oracle/parser_test_listener.dart' show ParserTestListener;
 
@@ -103,6 +104,7 @@ String postParseStream(String path, {Features? features}) {
   );
   final parser = Parser(ParserTestListener(false), experimentalFeatures: features);
   final out = StringBuffer();
+  final head = result.tokens.previous;
   try {
     parser.parseUnit(result.tokens);
   } catch (_) {
@@ -110,14 +112,18 @@ String postParseStream(String path, {Features? features}) {
   }
   final tokens = <Token>[];
   final positions = Map<Token, int>.identity();
-  for (Token? token = result.tokens; token != null; token = token.next) {
+  for (Token? token = head == null ? result.tokens : head.next; token != null; token = token.next) {
     if (positions.containsKey(token)) {
       throw StateError('cycle before EOF in $path');
     }
     positions[token] = tokens.length;
     tokens.add(token);
-    if (token.isEof) break;
+    if (token.isEof) {
+      if (!identical(token.next, token)) throw StateError('EOF does not point to itself in $path');
+      break;
+    }
   }
+  if (tokens.isEmpty || !tokens.last.isEof) throw StateError('token stream ended before EOF in $path');
   Object position(Token? token) => token == null ? 'null' : positions[token] ?? -1;
   for (final token in tokens) {
     for (Token? comment = token.precedingComments; comment != null; comment = comment.next) {
@@ -125,7 +131,9 @@ String postParseStream(String path, {Features? features}) {
     }
     final prev = position(token.previous);
     final end = position(token.endGroup);
-    out.write('$prev\t$end\t${line('T', token)}');
+    final beforeSynthetic = position(token.beforeSynthetic);
+    out.write('$prev\t$end\t$beforeSynthetic\t${line('T', token)}');
+    if (token is ReplacementToken) out.write(line('R', token.replacedToken));
   }
   return out.toString();
 }

@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -16,27 +17,38 @@ import (
 
 func suitePostParseStream(data []byte, explicit map[string]bool) ([]byte, error) {
 	result, f := scanParserSuite(data, explicit)
+	head := result.Tokens.Previous
 	var out []byte
 	if parseUnit(&parser.NopListener{}, result.Tokens, f) {
 		out = append(out, parserThrew...)
 	}
 	var tokens []*scanner.Token
 	positions := map[*scanner.Token]int{}
-	for token := result.Tokens; token != nil; token = token.Next {
+	first := result.Tokens
+	if head != nil {
+		first = head.Next
+	}
+	for token := first; token != nil; token = token.Next {
 		if _, seen := positions[token]; seen {
 			return nil, fmt.Errorf("cycle before EOF at offset %d", token.Offset)
 		}
 		positions[token] = len(tokens)
 		tokens = append(tokens, token)
 		if token.IsEOF() {
+			if token.Next != token {
+				return nil, fmt.Errorf("EOF at offset %d does not point to itself", token.Offset)
+			}
 			break
 		}
+	}
+	if len(tokens) == 0 || !tokens[len(tokens)-1].IsEOF() {
+		return nil, fmt.Errorf("token stream ended before EOF")
 	}
 	appendPosition := func(token *scanner.Token) {
 		if token == nil {
 			out = append(out, "null\t"...)
 		} else if pos, ok := positions[token]; ok {
-			out = fmt.Appendf(out, "%d\t", pos)
+			out = append(strconv.AppendInt(out, int64(pos), 10), '\t')
 		} else {
 			out = append(out, "-1\t"...)
 		}
@@ -47,7 +59,11 @@ func suitePostParseStream(data []byte, explicit map[string]bool) ([]byte, error)
 		}
 		appendPosition(token.Previous)
 		appendPosition(token.EndGroup())
+		appendPosition(token.BeforeSynthetic())
 		out = appendTokenLine(out, 'T', token)
+		if replaced := token.ReplacedToken(); replaced != nil {
+			out = appendTokenLine(out, 'R', replaced)
+		}
 	}
 	return out, nil
 }
