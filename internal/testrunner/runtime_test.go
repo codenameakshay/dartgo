@@ -204,17 +204,64 @@ func TestRetryResultsKeepObservedFailuresWithoutCollapsingDuplicateNames(t *test
 	r := &runner{}
 	first := []TestResult{
 		{File: "/p/a_test.dart", Name: "same", Result: "failure", Errors: []TestError{{Message: "first failure"}}},
-		{File: "/p/a_test.dart", Name: "same", Result: "success"},
+		{File: "/p/a_test.dart", Name: "same", Result: "success", ordinal: 1},
 		{File: "/p/a_test.dart", Name: "other", Result: "success"},
 	}
 	r.addResults(first)
 	r.addResults([]TestResult{
 		{File: "/p/a_test.dart", Name: "same", Result: "success"},
-		{File: "/p/a_test.dart", Name: "same", Result: "success"},
+		{File: "/p/a_test.dart", Name: "same", Result: "success", ordinal: 1},
 		{File: "/p/a_test.dart", Name: "other", Result: "success"},
 	})
 	if len(r.report.Results) != 3 || !r.report.Results[0].Failed() || r.report.Results[1].Failed() {
 		t.Fatalf("retry erased the first failure or collapsed same-name tests: %+v", r.report.Results)
+	}
+}
+
+func TestRetryKeepsFailuresFromBothSameNameTests(t *testing.T) {
+	for _, tc := range []struct {
+		name   string
+		first  []string
+		second []string
+	}{
+		{
+			name: "same registration site",
+			first: []string{
+				`{"test":{"id":3,"name":"same","suiteID":0},"type":"testStart"}`,
+				t1Aok,
+				`{"test":{"id":4,"name":"same","suiteID":0},"type":"testStart"}`,
+			},
+			second: []string{
+				`{"test":{"id":3,"name":"same","suiteID":0},"type":"testStart"}`,
+				`{"test":{"id":4,"name":"same","suiteID":0},"type":"testStart"}`,
+			},
+		},
+		{
+			name: "earlier registration did not run before crash",
+			first: []string{
+				`{"test":{"id":4,"name":"same","suiteID":0,"url":"file:///p/a_test.dart","line":20,"column":3},"type":"testStart"}`,
+			},
+			second: []string{
+				`{"test":{"id":3,"name":"same","suiteID":0,"url":"file:///p/a_test.dart","line":10,"column":3},"type":"testStart"}`,
+				`{"test":{"id":4,"name":"same","suiteID":0,"url":"file:///p/a_test.dart","line":20,"column":3},"type":"testStart"}`,
+			},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			first, retry := NewShardState(), NewShardState()
+			feed(first, suiteA)
+			feed(first, tc.first...)
+			feed(first, t2Afail)
+			feed(retry, suiteA)
+			feed(retry, tc.second...)
+			feed(retry, `{"testID":3,"result":"failure","type":"testDone"}`, `{"testID":4,"result":"success","type":"testDone"}`)
+			r := &runner{}
+			r.addResults(first.ObservedFailures(pathSet([]string{"/p/a_test.dart"})))
+			r.addResults(retry.Results(nil))
+			if len(r.report.Results) != 2 || !r.report.Results[0].Failed() || !r.report.Results[1].Failed() {
+				t.Fatalf("retry conflated two same-name failures: %+v", r.report.Results)
+			}
+		})
 	}
 }
 

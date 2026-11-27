@@ -98,7 +98,7 @@ type runner struct {
 	seq         int
 	report      Report
 	timing      map[string]float64
-	resultFiles map[string]bool
+	resultIndex map[resultKey]int
 }
 
 // Run executes the whole pipeline and returns the report.
@@ -395,61 +395,19 @@ func (r *runner) note(rr Rerun) {
 
 func (r *runner) addResults(rs []TestResult) {
 	r.mu.Lock()
-	results := r.report.Results
-	if r.resultFiles == nil {
-		r.resultFiles = make(map[string]bool)
-		for _, old := range results {
-			r.resultFiles[old.File] = true
-		}
+	defer r.mu.Unlock()
+	if r.resultIndex == nil {
+		r.resultIndex = make(map[resultKey]int)
 	}
-	existingFiles := map[string]bool{}
 	for _, next := range rs {
-		if r.resultFiles[next.File] {
-			existingFiles[next.File] = true
+		key := next.key()
+		if i, ok := r.resultIndex[key]; !ok {
+			r.resultIndex[key] = len(r.report.Results)
+			r.report.Results = append(r.report.Results, next)
+		} else if !r.report.Results[i].Failed() {
+			r.report.Results[i] = next
 		}
 	}
-	if len(existingFiles) == 0 {
-		r.report.Results = append(results, rs...)
-		for _, next := range rs {
-			r.resultFiles[next.File] = true
-		}
-		r.mu.Unlock()
-		return
-	}
-	// Only retry-overlapping files need reconciliation. Preserve multiset
-	// occurrences so duplicate test names remain distinct, and retain any
-	// observed failure if its retry later passes.
-	occurrences := map[string]int{}
-	for _, next := range rs {
-		if !existingFiles[next.File] {
-			results = append(results, next)
-			continue
-		}
-		key := next.File + "\x00" + next.Name + fmt.Sprintf("\x00%t", next.Hidden)
-		ordinal := occurrences[key]
-		occurrences[key]++
-		seen := 0
-		matched := -1
-		for i, old := range results {
-			if old.File == next.File && old.Name == next.Name && old.Hidden == next.Hidden {
-				if seen == ordinal {
-					matched = i
-					break
-				}
-				seen++
-			}
-		}
-		if matched < 0 {
-			results = append(results, next)
-		} else if next.Failed() || !results[matched].Failed() {
-			results[matched] = next
-		}
-	}
-	r.report.Results = results
-	for _, next := range rs {
-		r.resultFiles[next.File] = true
-	}
-	r.mu.Unlock()
 }
 
 func (r *runner) execute(ctx context.Context, id int, j Job, st *ShardState) jobOutcome {

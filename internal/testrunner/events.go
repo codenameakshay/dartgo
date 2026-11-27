@@ -10,6 +10,12 @@ import (
 	"sync"
 )
 
+type sourceLocation struct {
+	URL    string `json:"url"`
+	Line   int    `json:"line"`
+	Column int    `json:"column"`
+}
+
 type rawEvent struct {
 	Type  string `json:"type"`
 	Time  int64  `json:"time"`
@@ -22,6 +28,7 @@ type rawEvent struct {
 		Name     string `json:"name"`
 		SuiteID  int    `json:"suiteID"`
 		GroupIDs []int  `json:"groupIDs"`
+		sourceLocation
 	} `json:"test"`
 	Group *struct {
 		SuiteID   int  `json:"suiteID"`
@@ -56,6 +63,19 @@ type TestResult struct {
 	Hidden  bool
 	Errors  []TestError
 	Prints  []string
+
+	source  sourceLocation
+	ordinal int
+}
+
+type resultKey struct {
+	file, name string
+	source     sourceLocation
+	ordinal    int
+}
+
+func (t TestResult) key() resultKey {
+	return resultKey{t.File, t.Name, t.source, t.ordinal}
 }
 
 // Failed reports whether the test did not succeed.
@@ -120,6 +140,7 @@ type ShardState struct {
 	suites   map[int]*suiteState
 	tests    map[int]*TestResult
 	testSuit map[int]int
+	ordinals map[resultKey]int
 	order    []int
 	finished bool
 	success  bool
@@ -128,7 +149,10 @@ type ShardState struct {
 
 // NewShardState returns an empty state.
 func NewShardState() *ShardState {
-	return &ShardState{suites: map[int]*suiteState{}, tests: map[int]*TestResult{}, testSuit: map[int]int{}}
+	return &ShardState{
+		suites: map[int]*suiteState{}, tests: map[int]*TestResult{}, testSuit: map[int]int{},
+		ordinals: map[resultKey]int{},
+	}
 }
 
 // Feed folds one JSON line. Lines that are not events are ignored.
@@ -163,7 +187,12 @@ func (s *ShardState) Feed(line []byte) {
 		if _, exists := s.tests[e.Test.ID]; exists {
 			return
 		}
-		s.tests[e.Test.ID] = &TestResult{File: file, Name: e.Test.Name}
+		result := &TestResult{File: file, Name: e.Test.Name, source: e.Test.sourceLocation}
+		// Count all starts, including passes that will not be kept after a crash.
+		key := result.key()
+		result.ordinal = s.ordinals[key]
+		s.ordinals[key]++
+		s.tests[e.Test.ID] = result
 		s.testSuit[e.Test.ID] = e.Test.SuiteID
 		s.order = append(s.order, e.Test.ID)
 		if st := s.suites[e.Test.SuiteID]; st != nil {
