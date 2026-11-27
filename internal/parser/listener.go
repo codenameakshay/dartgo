@@ -8,7 +8,7 @@ import (
 )
 
 type UnescapeErrorListener interface {
-	HandleUnescapeError(message *diag.Message, location any, offset int, length int)
+	HandleUnescapeError(message *diag.Message, location *scanner.Token, offset int, length int)
 }
 
 type NopListener struct {

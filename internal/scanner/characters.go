@@ -119,7 +119,7 @@ func isDigit(characterCode int) bool {
 	return C_0 <= characterCode && characterCode <= C_9
 }
 
-func isHexDigit(characterCode int) bool {
+func IsHexDigit(characterCode int) bool {
 	if characterCode <= C_9 {
 		return C_0 <= characterCode
 	}
@@ -127,7 +127,7 @@ func isHexDigit(characterCode int) bool {
 	return C_a <= characterCode && characterCode <= C_f
 }
 
-func hexDigitValue(hexDigit int) int {
+func HexDigitValue(hexDigit int) int {
 	if hexDigit <= C_9 {
 		return hexDigit - C_0
 	}
