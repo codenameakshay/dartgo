@@ -3,9 +3,52 @@
 package parser
 
 import (
+	"errors"
+	"strconv"
+	"strings"
+
 	"github.com/codenameakshay/dartgo/internal/parser/diag"
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
+
+func BoolFromToken(token *scanner.Token) bool { return token.IsA(scanner.KeywordTrue) }
+
+func stripSeparators(source string) string { return strings.ReplaceAll(source, "_", "") }
+
+// IntFromToken returns nil if the literal does not fit a Dart VM int.
+func IntFromToken(token *scanner.Token, hasSeparators bool) *int64 {
+	text := token.Lexeme()
+	if hasSeparators {
+		text = stripSeparators(text)
+	}
+	if strings.HasPrefix(text, "0x") || strings.HasPrefix(text, "0X") {
+		bits, err := strconv.ParseUint(text[2:], 16, 64)
+		if err != nil {
+			return nil
+		}
+		value := int64(bits)
+		return &value
+	}
+	value, err := strconv.ParseInt(text, 10, 64)
+	if err != nil {
+		return nil
+	}
+	return &value
+}
+
+func DoubleFromToken(token *scanner.Token, hasSeparators bool) (float64, error) {
+	text := token.Lexeme()
+	if hasSeparators {
+		text = stripSeparators(text)
+	} else if strings.ContainsRune(text, '_') {
+		return 0, strconv.ErrSyntax
+	}
+	value, err := strconv.ParseFloat(text, 64)
+	if errors.Is(err, strconv.ErrRange) {
+		return value, nil // Dart returns infinity for an overflowing double.
+	}
+	return value, err
+}
 
 func optional(value string, token *scanner.Token) bool {
 	return (strEq(strp(value), token.StringValue()))
