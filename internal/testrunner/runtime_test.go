@@ -18,7 +18,7 @@ func runtimeRunner(t *testing.T, tester string) *runner {
 	t.Helper()
 	dir := t.TempDir()
 	return &runner{
-		opts:   Options{Root: dir, IdleTimeout: time.Second, Err: &strings.Builder{}},
+		opts:   Options{Root: dir, IdleTimeout: 5 * time.Second, Err: &strings.Builder{}},
 		env:    Env{Tester: tester},
 		dir:    dir,
 		pc:     filepath.Join(dir, "package_config.json"),
@@ -76,6 +76,38 @@ func TestRunJobRerunsExitZeroWithoutDoneDuringTeardown(t *testing.T) {
 	r.runJob(context.Background(), Job{Files: []string{"/p/a_test.dart"}}, true)
 	if r.report.OK() || r.report.Crashed != 2 || len(r.report.Reruns) != 1 || len(r.report.Reruns[0].Files) != 1 {
 		t.Fatalf("missing done or unfinished teardown was ignored: %+v", r.report)
+	}
+}
+
+func TestRunJobRejectsConflictingReporterEvents(t *testing.T) {
+	terminal := `{"success":true,"type":"done","time":24}`
+	for _, event := range []string{
+		`{"success":false,"type":"done","time":23}`,
+		`{"testID":3,"result":"failure","skipped":false,"hidden":false,"type":"testDone","time":23}`,
+		`{"group":{"id":2,"suiteID":0,"parentID":null,"testCount":0},"type":"group","time":23}`,
+	} {
+		t.Run(event, func(t *testing.T) {
+			events := strings.Replace(completedEvents(), terminal, event+"\n"+terminal, 1)
+			r := runtimeRunner(t, eventsTester(t, events, 0))
+			r.runJob(context.Background(), Job{Files: []string{"/p/a_test.dart"}}, false)
+			if r.report.OK() {
+				t.Fatalf("conflicting reporter events produced a passing report: %+v", r.report)
+			}
+		})
+	}
+}
+
+func TestRunJobReportsFailureWithUnexpectedSuitePath(t *testing.T) {
+	events := strings.Replace(completedEvents(), `{"success":true,"type":"done","time":24}`, strings.Join([]string{
+		`{"suite":{"id":4,"path":"/p/alias_test.dart"},"type":"suite"}`,
+		`{"test":{"id":5,"name":"failed outside selected paths","suiteID":4},"type":"testStart"}`,
+		`{"testID":5,"result":"failure","type":"testDone"}`,
+		`{"success":false,"type":"done","time":24}`,
+	}, "\n"), 1)
+	r := runtimeRunner(t, eventsTester(t, events, 1))
+	r.runJob(context.Background(), Job{Files: []string{"/p/a_test.dart"}}, false)
+	if r.report.OK() || !strings.Contains(strings.Join(Normalize(r.report.Results), "\n"), "failed outside selected paths\tfailure") {
+		t.Fatalf("tester exit 1 was reported as passing: %+v", r.report)
 	}
 }
 

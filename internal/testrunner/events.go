@@ -136,15 +136,15 @@ func callbackName(name, callback string) bool {
 
 // ShardState folds one tester's package:test JSON events.
 type ShardState struct {
-	mu       sync.Mutex
-	suites   map[int]*suiteState
-	tests    map[int]*TestResult
-	testSuit map[int]int
-	ordinals map[resultKey]int
-	order    []int
-	finished bool
-	success  bool
-	terminal bool
+	mu         sync.Mutex
+	suites     map[int]*suiteState
+	tests      map[int]*TestResult
+	testSuit   map[int]int
+	ordinals   map[resultKey]int
+	order      []int
+	finished   bool
+	success    bool
+	conflicted bool
 }
 
 // NewShardState returns an empty state.
@@ -166,13 +166,21 @@ func (s *ShardState) Feed(line []byte) {
 	switch e.Type {
 	case "suite":
 		if e.Suite != nil {
-			s.suites[e.Suite.ID] = &suiteState{path: e.Suite.Path, startMs: e.Time, lastMs: e.Time}
+			if st := s.suites[e.Suite.ID]; st == nil {
+				s.suites[e.Suite.ID] = &suiteState{path: e.Suite.Path, startMs: e.Time, lastMs: e.Time}
+			} else if st.path != e.Suite.Path {
+				s.conflicted = true
+			}
 		}
 	case "group":
 		if e.Group != nil && e.Group.ParentID == nil {
 			if st := s.suites[e.Group.SuiteID]; st != nil {
-				st.hasGroup = true
-				st.testCount = e.Group.TestCount
+				if st.hasGroup && st.testCount != e.Group.TestCount {
+					s.conflicted = true
+				} else {
+					st.hasGroup = true
+					st.testCount = e.Group.TestCount
+				}
 			}
 		}
 	case "testStart":
@@ -184,7 +192,10 @@ func (s *ShardState) Feed(line []byte) {
 		if st != nil {
 			file = st.path
 		}
-		if _, exists := s.tests[e.Test.ID]; exists {
+		if existing := s.tests[e.Test.ID]; existing != nil {
+			if existing.Name != e.Test.Name || existing.source != e.Test.sourceLocation || s.testSuit[e.Test.ID] != e.Test.SuiteID {
+				s.conflicted = true
+			}
 			return
 		}
 		result := &TestResult{File: file, Name: e.Test.Name, source: e.Test.sourceLocation}
@@ -208,7 +219,16 @@ func (s *ShardState) Feed(line []byte) {
 		}
 	case "testDone":
 		t := s.tests[e.TestID]
-		if t == nil || t.Result != "" {
+		if t == nil || (e.Result != "success" && e.Result != "failure" && e.Result != "error") {
+			return
+		}
+		if t.Result != "" {
+			if t.Result != e.Result || t.Skipped != e.Skipped || t.Hidden != e.Hidden {
+				s.conflicted = true
+				if e.Result == "error" || (e.Result == "failure" && t.Result == "success") {
+					t.Result, t.Skipped, t.Hidden = e.Result, e.Skipped, e.Hidden
+				}
+			}
 			return
 		}
 		t.Result, t.Skipped, t.Hidden = e.Result, e.Skipped, e.Hidden
@@ -233,9 +253,12 @@ func (s *ShardState) Feed(line []byte) {
 			}
 		}
 	case "done":
+		success := e.Success != nil && *e.Success
+		if e.Success == nil || (s.finished && s.success != success) {
+			s.conflicted = true
+		}
+		s.success = success && (!s.finished || s.success)
 		s.finished = true
-		s.terminal = true
-		s.success = e.Success != nil && *e.Success
 	}
 }
 
@@ -243,7 +266,13 @@ func (s *ShardState) Feed(line []byte) {
 func (s *ShardState) SuccessfulTerminal() bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	return s.terminal && s.success
+	return s.finished && s.success
+}
+
+func (s *ShardState) conflictingEvents() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return s.conflicted
 }
 
 // ReadEvents feeds every line of r.
@@ -285,6 +314,9 @@ func (s *ShardState) ReadEventsStrict(r io.Reader) error {
 				return fmt.Errorf("events line %d follows terminal done event", lineNo)
 			}
 			s.Feed(line)
+			if s.conflictingEvents() {
+				return fmt.Errorf("conflicting event on events line %d", lineNo)
+			}
 		}
 		if err != nil {
 			if err != io.EOF {
@@ -313,7 +345,7 @@ func (s *ShardState) CompleteFiles() map[string]float64 {
 	defer s.mu.Unlock()
 	out := map[string]float64{}
 	for _, st := range s.suites {
-		if st.complete(s.terminal, s.success) {
+		if st.complete(s.finished, s.success) {
 			out[st.path] = float64(st.lastMs-st.startMs) / 1000
 		}
 	}
@@ -377,7 +409,7 @@ func (s *ShardState) Counts() Counts {
 		}
 	}
 	for _, st := range s.suites {
-		if st.complete(s.terminal, s.success) {
+		if st.complete(s.finished, s.success) {
 			c.Files++
 		}
 	}

@@ -47,6 +47,14 @@ func TestDuplicateTestStartDoesNotDuplicateResult(t *testing.T) {
 	}
 }
 
+func TestDuplicateSuiteDoesNotResetFinishedTests(t *testing.T) {
+	s := NewShardState()
+	feed(s, suiteA, loadA, loadAok, groupA, t1A, t1Aok, t2A, t2Afail, suiteA)
+	if c := s.Counts(); c.Passed != 1 || c.Failed != 1 || c.Files != 1 {
+		t.Fatalf("duplicate suite event reset accounting: %+v", c)
+	}
+}
+
 func TestHiddenSetupAndTeardownDoNotAffectVisibleTestAccounting(t *testing.T) {
 	s := NewShardState()
 	oneTestGroup := `{"group":{"id":2,"suiteID":0,"parentID":null,"name":"","testCount":1},"type":"group","time":21}`

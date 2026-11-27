@@ -326,37 +326,45 @@ func (r *runner) runJob(ctx context.Context, j Job, allowRerun bool) {
 			missing = append(missing, f)
 		}
 	}
-	visible := false
+	selected := pathSet(j.Files)
+	visible, failedResult := false, false
+	var unexpectedFailures []TestResult
 	for _, result := range st.Results(nil) {
 		visible = visible || !result.Hidden
+		if result.Failed() {
+			failedResult = true
+			if _, ok := selected[result.File]; !ok {
+				unexpectedFailures = append(unexpectedFailures, result)
+			}
+		}
 	}
+	r.addResults(unexpectedFailures)
 	validNoTestsExit := out.exitCode == 79 && st.SuccessfulTerminal() && !visible
 	terminalFailure := st.Finished() && !st.SuccessfulTerminal()
-	failedResult := false
-	for _, result := range st.Results(nil) {
-		failedResult = failedResult || result.Failed()
-	}
 	normalFailureExit := terminalFailure && out.exitCode == 1 && failedResult
-	crashed := !st.Finished() || (st.SuccessfulTerminal() && out.exitErr != nil && !validNoTestsExit) || (terminalFailure && !normalFailureExit)
+	conflicting := st.conflictingEvents()
+	crashed := conflicting || !st.Finished() || (st.SuccessfulTerminal() && out.exitErr != nil && !validNoTestsExit) || (terminalFailure && !normalFailureExit)
 	if !crashed && len(missing) == 0 {
-		r.addResults(shardResults(st, completed))
+		r.addResults(st.Results(completed))
 		return
 	}
 
 	reason := fmt.Sprintf("tester %d exited without finishing", id)
 	if out.timedOut {
 		reason = fmt.Sprintf("tester %d produced no events for %s and was killed", id, r.opts.IdleTimeout)
+	} else if conflicting {
+		reason = fmt.Sprintf("tester %d produced conflicting test events", id)
 	}
 	r.mu.Lock()
 	r.report.Crashed++
 	r.mu.Unlock()
-	r.addResults(shardResults(st, completed))
+	r.addResults(st.Results(completed))
 	if len(missing) == 0 {
 		r.note(Rerun{Reason: reason + " (all files had finished)"})
 		return
 	}
 	if !allowRerun {
-		r.addResults(shardResults(st, pathSet(missing)))
+		r.addResults(st.Results(pathSet(missing)))
 		r.addResults([]TestResult{{File: missing[0], Name: "(tester crashed)", Result: "error",
 			Errors: []TestError{{Message: reason + exitNote(out.exitErr) + "\n" + tailFile(out.logPath, 30)}}}})
 		return
@@ -376,17 +384,6 @@ func pathSet(paths []string) map[string]float64 {
 	return out
 }
 
-func shardResults(state *ShardState, selected map[string]float64) []TestResult {
-	var out []TestResult
-	for _, result := range state.Results(nil) {
-		if _, ok := selected[result.File]; !ok {
-			continue
-		}
-		out = append(out, result)
-	}
-	return out
-}
-
 func (r *runner) note(rr Rerun) {
 	r.mu.Lock()
 	r.report.Reruns = append(r.report.Reruns, rr)
@@ -394,6 +391,9 @@ func (r *runner) note(rr Rerun) {
 }
 
 func (r *runner) addResults(rs []TestResult) {
+	if len(rs) == 0 {
+		return
+	}
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if r.resultIndex == nil {
