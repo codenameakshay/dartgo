@@ -6,6 +6,7 @@
 #   syntax  both dumps without their resolution lines (tool/resolved-strip.awk): checks the
 #           printer and the parse on what needs no resolver
 # A name-filter (grep pattern) narrows the list. out/dartgo is built once at the start.
+# DARTGO_TAGS passes build tags to that build (resolvewip while the resolver is behind it).
 # The oracle's dumps are cached in out/resolved-oracle/ until out/oracle-resolved is rebuilt.
 # The log out/resolved-gate-<mode>.log has one `name pass` or `name fail <category>` line per
 # fixture; failures are grouped by the property of the first differing oracle line, or as
@@ -30,7 +31,7 @@ newest=$(find oracle/bin/resolved.dart oracle/lib/analysis_common.dart oracle/li
 cache=out/resolved-oracle
 [ -d "$cache" ] && [ "$cache" -nt "$oracle" ] || { rm -rf "$cache"; mkdir -p "$cache"; }
 # One build for the whole run, so edits made meanwhile do not split it.
-go build -o out/dartgo ./cmd/dartgo
+go build -tags "${DARTGO_TAGS:-}" -o out/dartgo ./cmd/dartgo
 log=out/resolved-gate-$mode.log
 : > "$log"
 want=out/resolved-want.txt
