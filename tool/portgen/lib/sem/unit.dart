@@ -31,8 +31,9 @@ class UnitSpec {
   final String outDir;
   final String? stubsFile;
   final Set<String> erase;
+  final bool dry;
 
-  UnitSpec(this.name, this.package, this.root, this.files, this.typeMap, this.imports, this.skip, this.install, this.outDir, this.stubsFile, this.erase);
+  UnitSpec(this.name, this.package, this.root, this.files, this.typeMap, this.imports, this.skip, this.install, this.outDir, this.stubsFile, this.erase, this.dry);
 
   factory UnitSpec.load(String path) {
     final j = jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>;
@@ -64,6 +65,7 @@ class UnitSpec {
       j['outDir'] as String? ?? 'out/portgen/$name',
       j['stubs'] as String?,
       {...?(j['erase'] as List?)?.cast<String>()},
+      j['dry'] == true,
     );
   }
 }

@@ -89,11 +89,12 @@ extension SemAccess on Sem {
   String implicitMember(SimpleIdentifier n, Element el) {
     final owner = el.enclosingElement;
     final name = variableOf(el)!.name!;
+    if (_static(el) && owner is ExtensionElement) return extFn(owner, name);
     if (_static(el)) {
       final o = owner as InterfaceElement;
       if (el is MethodElement) return staticName(o, name);
       if (el is GetterElement && !el.isOriginVariable) return '${staticName(o, name)}()';
-      return promote(staticName(o, name), (el as dynamic).type as DartType? ?? (el as GetterElement).variable.type, n.staticType);
+      return promote(staticName(o, name), (variableOf(el) as dynamic).type as DartType?, n.staticType);
     }
     if (el is MethodElement && owner is ExtensionElement) return '${extFn(owner, name)}(${thisRef()})';
     return memberRead(curExt != null ? thisName : thisRef(), el, n.name, curExt?.extendedType ?? curClass?.thisType, implicitThis: true, actual: n.staticType);

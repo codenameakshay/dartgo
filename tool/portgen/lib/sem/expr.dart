@@ -564,6 +564,7 @@ extension SemExpr on Sem {
       return '${neg ? '!' : ''}rtPtrEqP(${expr(l)}, ${expr(r)})';
     }
     final lg = goType(lt), rg = goType(rt);
+    if (lg.startsWith('[]') && rg.startsWith('[]')) return '${neg ? '!' : ''}rtSameSlice(${expr(l)}, ${expr(r)})';
     if ((lg == 'int' && rg == 'float64') || (lg == 'float64' && rg == 'int')) {
       return '${numOperand(l, op, true, true)} $op ${numOperand(r, op, false, true)}';
     }
