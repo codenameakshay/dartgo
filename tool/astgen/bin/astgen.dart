@@ -223,6 +223,11 @@ const resolutionPrivate = {
   'SwitchStatement': [('memberGroups', '[]*SwitchStatementCaseGroup')],
 };
 
+// Getters of resolution fields that the analyzer computes, by node and field.
+const resolutionGetters = {
+  'Annotation': {'element': 'return handAnnotation_element(n)'},
+};
+
 // Go type of a resolution field: a bare name is a model type.
 String resType(String t) =>
     t.contains('.') || t.startsWith('[]') || t.startsWith('*') || const {'Node', 'any', 'SetOrMapKind'}.contains(t) ? t : 'model.$t';
@@ -590,7 +595,8 @@ import (
     }
     out.write('}\n\n');
     for (final (name, type) in res) {
-      out.write('func (n *$n) ${cap(name)}() ${resType(type)} { return n.${fieldName(name)} }\n\n');
+      final getter = resolutionGetters[n]?[name] ?? 'return n.${fieldName(name)}';
+      out.write('func (n *$n) ${cap(name)}() ${resType(type)} { $getter }\n\n');
       out.write('func (n *$n) Set${cap(name)}(v ${resType(type)}) { n.${fieldName(name)} = v }\n\n');
     }
 
