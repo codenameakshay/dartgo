@@ -2,6 +2,7 @@ package testcli
 
 import (
 	"bytes"
+	"encoding/json"
 	"fmt"
 	"io/fs"
 	"os"
@@ -191,12 +192,50 @@ func assetsFresh(root, versionKey, pubCache, flutterRoot string) bool {
 			}
 		}
 	}
+	return nativeAssetsFresh(root)
+}
+
+// nativeAssetsFresh reports whether the native assets flutter test built
+// (hook outputs and the manifest copied into the assets directory) still
+// match their inputs: every dependency a hook recorded is older than its
+// output.
+func nativeAssetsFresh(root string) bool {
+	runner := filepath.Join(root, ".dart_tool", "hooks_runner")
+	if _, err := os.Stat(runner); err != nil {
+		return true
+	}
+	if _, err := os.Stat(filepath.Join(root, "build", assetsDirName, "NativeAssetsManifest.json")); err != nil {
+		return false
+	}
+	outputs, _ := filepath.Glob(filepath.Join(runner, "*", "*", "output.json"))
+	for _, out := range outputs {
+		st, err := os.Stat(out)
+		if err != nil {
+			return false
+		}
+		b, err := os.ReadFile(out)
+		if err != nil {
+			return false
+		}
+		var o struct {
+			Dependencies []string `json:"dependencies"`
+		}
+		if json.Unmarshal(b, &o) != nil {
+			return false
+		}
+		for _, dep := range o.Dependencies {
+			info, err := os.Stat(strings.TrimPrefix(dep, "file://"))
+			if err != nil || info.ModTime().After(st.ModTime()) {
+				return false
+			}
+		}
+	}
 	return true
 }
 
-// buildAssets lets flutter test build build/unit_test_assets, by running it
-// on an empty test file: the bundle is made by the tool's own code, so it is
-// the same directory a stock run produces.
+// buildAssets lets flutter test build build/unit_test_assets and the native
+// assets, by running it on an empty test file: the tool's own code makes the
+// bundle, so it is the same directory a stock run produces.
 func buildAssets(flutter, root, versionKey string, stderr interface{ Write([]byte) (int, error) }) error {
 	probeDir := filepath.Join(root, "build", "dartgo_assets_probe")
 	if err := os.MkdirAll(probeDir, 0o755); err != nil {

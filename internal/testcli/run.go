@@ -89,8 +89,8 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		return handOff(cfg, "no .dart_tool/package_config.json", stderr)
 	}
 	pkgs := packageRoots(config)
-	if name := nativeAssetHook(pkgs); name != "" {
-		return handOff(cfg, "package "+name+" builds native assets", stderr)
+	if name := nativeAssetHook(pkgs); name != "" && !cfg.TestAssets {
+		return handOff(cfg, "package "+name+" builds native assets and --no-test-assets is set", stderr)
 	}
 	if cfg.TestAssets {
 		key := versionKey(env)
