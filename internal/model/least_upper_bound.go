@@ -2,6 +2,10 @@
 
 package model
 
+import (
+	"github.com/codenameakshay/dartgo/internal/flow"
+)
+
 type InterfaceLeastUpperBoundHelper interface {
 	Compute(type1 InterfaceTypeImpl, type2 InterfaceTypeImpl) InterfaceTypeImpl
 	ComputeSuperinterfaceSet(type_ InterfaceType) *rtHashSet[InterfaceTypeImpl]
@@ -44,7 +48,7 @@ func (this *interfaceLeastUpperBoundHelperObj) Compute(type1 InterfaceTypeImpl, 
 		var params []TypeParameterElementImpl = rtConvSlice[TypeParameterElementImpl, TypeParameterElement](type1.Element().(InterfaceElementImpl).TypeParameters())
 		var args []TypeImpl = []TypeImpl{}
 		for i := 0; i < len(args1); i++ {
-			var parameterVariance Variance = params[i].Variance()
+			var parameterVariance flow.Variance = params[i].Variance()
 			if parameterVariance.IsCovariant() {
 				args = append(args, this.f_typeSystem.LeastUpperBound(args1[i], args2[i]).(TypeImpl))
 			} else if parameterVariance.IsContravariant() {

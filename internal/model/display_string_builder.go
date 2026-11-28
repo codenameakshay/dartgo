@@ -3,6 +3,7 @@
 package model
 
 import (
+	"github.com/codenameakshay/dartgo/internal/flow"
 	"strconv"
 	"strings"
 )
@@ -397,8 +398,8 @@ func (this *elementDisplayStringBuilderObj) WriteTypeAliasElement(element TypeAl
 }
 
 func (this *elementDisplayStringBuilderObj) WriteTypeParameterElement(element TypeParameterElementImpl) {
-	var variance Variance = element.Variance()
-	if !element.IsLegacyCovariant() && variance != Variance_unrelated {
+	var variance flow.Variance = element.Variance()
+	if !element.IsLegacyCovariant() && variance != flow.Variance_unrelated {
 		this.self._write(variance.Keyword() + " ")
 	}
 	this.self._write(element.DisplayName())

@@ -3,6 +3,7 @@
 package model
 
 import (
+	"github.com/codenameakshay/dartgo/internal/flow"
 	"regexp"
 	"strings"
 )
@@ -1968,28 +1969,28 @@ func new_ParsedTypeAliasHeader(aliasedType _ParsedType, name string, typeParamet
 type _ParsedTypeParameter interface {
 	Bound() _ParsedType
 	Name() string
-	Variance() *Variance
+	Variance() *flow.Variance
 	is__ParsedTypeParameter()
 }
 type _parsedTypeParameterObj struct {
 	self       _ParsedTypeParameter
 	f_bound    _ParsedType
 	f_name     string
-	f_variance *Variance
+	f_variance *flow.Variance
 }
 
 func (this *_parsedTypeParameterObj) is__ParsedTypeParameter() {}
 func (this *_parsedTypeParameterObj) Bound() _ParsedType       { return this.f_bound }
 func (this *_parsedTypeParameterObj) Name() string             { return this.f_name }
-func (this *_parsedTypeParameterObj) Variance() *Variance      { return this.f_variance }
-func init__ParsedTypeParameter(this *_parsedTypeParameterObj, self _ParsedTypeParameter, bound _ParsedType, name string, variance *Variance) {
+func (this *_parsedTypeParameterObj) Variance() *flow.Variance { return this.f_variance }
+func init__ParsedTypeParameter(this *_parsedTypeParameterObj, self _ParsedTypeParameter, bound _ParsedType, name string, variance *flow.Variance) {
 	this.self = self
 	this.f_bound = bound
 	this.f_name = name
 	this.f_variance = variance
 }
 
-func new_ParsedTypeParameter(bound _ParsedType, name string, variance *Variance) _ParsedTypeParameter {
+func new_ParsedTypeParameter(bound _ParsedType, name string, variance *flow.Variance) _ParsedTypeParameter {
 	o := &_parsedTypeParameterObj{}
 	init__ParsedTypeParameter(o, o, bound, name, variance)
 	return o
@@ -2497,12 +2498,12 @@ func (this *_specParserObj) _parseTypeParametersRest(context _TypeParameterConte
 	}
 	var typeParameters []_ParsedTypeParameter = []_ParsedTypeParameter{}
 	for !this.f__stream.IsAtEnd() && !this.f__stream.PeekIs(">") {
-		var variance *Variance
+		var variance *flow.Variance
 		{
 			_s639 := _SpecParser__varianceForKeyword(this.f__stream.Peek())
 			_ = _s639
 			if _s639 != nil {
-				var keywordVariance Variance = (*_s639)
+				var keywordVariance flow.Variance = (*_s639)
 				this.f__stream.Consume()
 				if !context.AllowsVariance() {
 					panic("Variance modifiers are not allowed in " + context.Name() + ".")
@@ -2590,14 +2591,14 @@ func _SpecParser_parseTypeParameters(input string) []_ParsedTypeParameter {
 	return typeParameters
 }
 
-func _SpecParser__varianceForKeyword(keyword string) *Variance {
+func _SpecParser__varianceForKeyword(keyword string) *flow.Variance {
 	switch keyword {
 	case "out":
-		return rtPtr(Variance_covariant)
+		return rtPtr(flow.Variance_covariant)
 	case "in":
-		return rtPtr(Variance_contravariant)
+		return rtPtr(flow.Variance_contravariant)
 	case "inout":
-		return rtPtr(Variance_invariant)
+		return rtPtr(flow.Variance_invariant)
 	}
 	return nil
 }
@@ -2951,7 +2952,7 @@ func (this *_typeParameterDeclarationObj) Resolve(scope _Scope) {
 		_s645 := this.f_parsed.Variance()
 		_ = _s645
 		if _s645 != nil {
-			var variance Variance = (*_s645)
+			var variance flow.Variance = (*_s645)
 			this.self.Element().SetVariance(rtPtr(variance))
 		}
 	}

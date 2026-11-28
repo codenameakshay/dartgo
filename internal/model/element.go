@@ -3,6 +3,7 @@
 package model
 
 import (
+	"github.com/codenameakshay/dartgo/internal/flow"
 	"strings"
 	"sync"
 )
@@ -3652,9 +3653,9 @@ func (this *fieldFormalParameterElementImplObj) is_VariableElement()            
 func (this *fieldFormalParameterElementImplObj) is_InternalFormalParameterElement()      {}
 func (this *fieldFormalParameterElementImplObj) is_FormalParameterElement()              {}
 func (this *fieldFormalParameterElementImplObj) is_LocalElement()                        {}
-func (this *fieldFormalParameterElementImplObj) is_SharedNamedFunctionParameter()        {}
 func (this *fieldFormalParameterElementImplObj) is_InternalFieldFormalParameterElement() {}
 func (this *fieldFormalParameterElementImplObj) is_FieldFormalParameterElement()         {}
+func (this *fieldFormalParameterElementImplObj) Is_SharedNamedFunctionParameter()        {}
 func (this *fieldFormalParameterElementImplObj) _field() FieldElementImpl                { return this.f__field }
 func (this *fieldFormalParameterElementImplObj) set_field(v FieldElementImpl) {
 	rtAssertMutable(this.self)
@@ -4048,7 +4049,7 @@ func (this *formalParameterElementImplObj) is_VariableElement()                {
 func (this *formalParameterElementImplObj) is_InternalFormalParameterElement() {}
 func (this *formalParameterElementImplObj) is_FormalParameterElement()         {}
 func (this *formalParameterElementImplObj) is_LocalElement()                   {}
-func (this *formalParameterElementImplObj) is_SharedNamedFunctionParameter()   {}
+func (this *formalParameterElementImplObj) Is_SharedNamedFunctionParameter()   {}
 func (this *formalParameterElementImplObj) _firstFragment() FragmentImpl {
 	return this.f__firstFragment
 }
@@ -4231,7 +4232,7 @@ func (this *formalParameterElementImplObj) SetType(value TypeImpl) {
 	this.f__type = value
 }
 
-func (this *formalParameterElementImplObj) TypeShared() SharedType {
+func (this *formalParameterElementImplObj) TypeShared() flow.SharedType {
 	return this.self.Type().(TypeImpl)
 }
 
@@ -6719,8 +6720,8 @@ func (this *internalFieldFormalParameterElementObj) is_VariableElement()        
 func (this *internalFieldFormalParameterElementObj) is_Element()                             {}
 func (this *internalFieldFormalParameterElementObj) is_FormalParameterElement()              {}
 func (this *internalFieldFormalParameterElementObj) is_LocalElement()                        {}
-func (this *internalFieldFormalParameterElementObj) is_SharedNamedFunctionParameter()        {}
 func (this *internalFieldFormalParameterElementObj) is_FieldFormalParameterElement()         {}
+func (this *internalFieldFormalParameterElementObj) Is_SharedNamedFunctionParameter()        {}
 func init_InternalFieldFormalParameterElement(this *internalFieldFormalParameterElementObj, self InternalFieldFormalParameterElement) {
 	this.self = self
 }
@@ -6731,7 +6732,7 @@ func (this *internalFieldFormalParameterElementObj) DeclarationForm() FormalPara
 
 type InternalFormalParameterElement interface {
 	FormalParameterElement
-	SharedNamedFunctionParameter
+	flow.SharedNamedFunctionParameter
 	InternalVariableElement
 	Substitute(substitution MapSubstitution) InternalFormalParameterElement
 	DeclarationForm() FormalParameterDeclarationForm
@@ -6748,7 +6749,7 @@ func (this *internalFormalParameterElementObj) is_VariableElement()             
 func (this *internalFormalParameterElementObj) is_Element()                        {}
 func (this *internalFormalParameterElementObj) is_FormalParameterElement()         {}
 func (this *internalFormalParameterElementObj) is_LocalElement()                   {}
-func (this *internalFormalParameterElementObj) is_SharedNamedFunctionParameter()   {}
+func (this *internalFormalParameterElementObj) Is_SharedNamedFunctionParameter()   {}
 func init_InternalFormalParameterElement(this *internalFormalParameterElementObj, self InternalFormalParameterElement) {
 	this.self = self
 }
@@ -6885,8 +6886,8 @@ func (this *internalSuperFormalParameterElementObj) is_VariableElement()        
 func (this *internalSuperFormalParameterElementObj) is_Element()                             {}
 func (this *internalSuperFormalParameterElementObj) is_FormalParameterElement()              {}
 func (this *internalSuperFormalParameterElementObj) is_LocalElement()                        {}
-func (this *internalSuperFormalParameterElementObj) is_SharedNamedFunctionParameter()        {}
 func (this *internalSuperFormalParameterElementObj) is_SuperFormalParameterElement()         {}
+func (this *internalSuperFormalParameterElementObj) Is_SharedNamedFunctionParameter()        {}
 func init_InternalSuperFormalParameterElement(this *internalSuperFormalParameterElementObj, self InternalSuperFormalParameterElement) {
 	this.self = self
 }
@@ -12332,9 +12333,9 @@ func (this *superFormalParameterElementImplObj) is_VariableElement()            
 func (this *superFormalParameterElementImplObj) is_InternalFormalParameterElement()      {}
 func (this *superFormalParameterElementImplObj) is_FormalParameterElement()              {}
 func (this *superFormalParameterElementImplObj) is_LocalElement()                        {}
-func (this *superFormalParameterElementImplObj) is_SharedNamedFunctionParameter()        {}
 func (this *superFormalParameterElementImplObj) is_InternalSuperFormalParameterElement() {}
 func (this *superFormalParameterElementImplObj) is_SuperFormalParameterElement()         {}
+func (this *superFormalParameterElementImplObj) Is_SharedNamedFunctionParameter()        {}
 func init_SuperFormalParameterElementImpl(this *superFormalParameterElementImplObj, self SuperFormalParameterElementImpl, firstFragment FormalParameterFragmentImpl) {
 	this.self = self
 	init_FormalParameterElementImpl(&this.formalParameterElementImplObj, self, firstFragment, nil)
@@ -13262,21 +13263,21 @@ func (this *typeAliasFragmentImplObj) SetTypeParameters(typeParameters []TypePar
 type TypeParameterElementImpl interface {
 	ElementImpl
 	TypeParameterElement
-	SharedTypeParameter
-	ComputeVarianceInType(type_ DartType) Variance
-	_variance() *Variance
+	flow.SharedTypeParameter
+	ComputeVarianceInType(type_ DartType) flow.Variance
+	_variance() *flow.Variance
 	DefaultType() TypeImpl
-	set_variance(v *Variance)
+	set_variance(v *flow.Variance)
 	SetBound(v TypeImpl)
 	SetDefaultType(v TypeImpl)
-	SetVariance(v *Variance)
+	SetVariance(v *flow.Variance)
 	is_TypeParameterElementImpl()
 }
 type typeParameterElementImplObj struct {
 	elementImplObj
 	self             TypeParameterElementImpl
 	f__firstFragment TypeParameterFragmentImpl
-	f__variance      *Variance
+	f__variance      *flow.Variance
 	f_bound          TypeImpl
 	f_defaultType    TypeImpl
 }
@@ -13285,10 +13286,10 @@ func (this *typeParameterElementImplObj) is_TypeParameterElementImpl() {}
 func (this *typeParameterElementImplObj) is_ElementImpl()              {}
 func (this *typeParameterElementImplObj) is_Element()                  {}
 func (this *typeParameterElementImplObj) is_TypeParameterElement()     {}
-func (this *typeParameterElementImplObj) is_SharedTypeParameter()      {}
+func (this *typeParameterElementImplObj) Is_SharedTypeParameter()      {}
 func (this *typeParameterElementImplObj) _firstFragment() FragmentImpl { return this.f__firstFragment }
-func (this *typeParameterElementImplObj) _variance() *Variance         { return this.f__variance }
-func (this *typeParameterElementImplObj) set_variance(v *Variance) {
+func (this *typeParameterElementImplObj) _variance() *flow.Variance    { return this.f__variance }
+func (this *typeParameterElementImplObj) set_variance(v *flow.Variance) {
 	rtAssertMutable(this.self)
 	this.f__variance = v
 }
@@ -13324,7 +13325,7 @@ func (this *typeParameterElementImplObj) BaseElement() Element {
 	return this.self
 }
 
-func (this *typeParameterElementImplObj) BoundShared() SharedType {
+func (this *typeParameterElementImplObj) BoundShared() flow.SharedType {
 	return this.f_bound
 }
 
@@ -13367,16 +13368,16 @@ func (this *typeParameterElementImplObj) Name() *string {
 	return this.f__firstFragment.Name()
 }
 
-func (this *typeParameterElementImplObj) Variance() Variance {
-	return func() Variance {
+func (this *typeParameterElementImplObj) Variance() flow.Variance {
+	return func() flow.Variance {
 		if _v275 := this.f__variance; _v275 != nil {
 			return *_v275
 		}
-		return Variance_covariant
+		return flow.Variance_covariant
 	}()
 }
 
-func (this *typeParameterElementImplObj) SetVariance(newVariance *Variance) {
+func (this *typeParameterElementImplObj) SetVariance(newVariance *flow.Variance) {
 	rtAssertMutable(this.self)
 	this.f__variance = newVariance
 }
@@ -13389,36 +13390,36 @@ func (this *typeParameterElementImplObj) AppendTo(builder ElementDisplayStringBu
 	builder.WriteTypeParameterElement(this.self)
 }
 
-func (this *typeParameterElementImplObj) ComputeVarianceInType(type_ DartType) Variance {
+func (this *typeParameterElementImplObj) ComputeVarianceInType(type_ DartType) flow.Variance {
 	if rtIs[TypeParameterTypeImpl](type_) {
 		if type_.(TypeParameterTypeImpl).Element().(TypeParameterElementImpl) == this.self {
-			return Variance_covariant
+			return flow.Variance_covariant
 		} else {
-			return Variance_unrelated
+			return flow.Variance_unrelated
 		}
 	} else if rtIs[InterfaceTypeImpl](type_) {
-		var result Variance = Variance_unrelated
+		var result flow.Variance = flow.Variance_unrelated
 		for i := 0; i < len(rtConvSlice[TypeImpl, DartType](type_.(InterfaceTypeImpl).TypeArguments())); i++ {
 			var argument TypeImpl = rtConvSlice[TypeImpl, DartType](type_.(InterfaceTypeImpl).TypeArguments())[i]
 			var parameter TypeParameterElementImpl = rtConvSlice[TypeParameterElementImpl, TypeParameterElement](type_.(InterfaceTypeImpl).Element().(InterfaceElementImpl).TypeParameters())[i]
-			var parameterVariance Variance = parameter.Variance()
+			var parameterVariance flow.Variance = parameter.Variance()
 			result = result.Meet(parameterVariance.Combine(this.self.ComputeVarianceInType(argument)))
 		}
 		return result
 	} else if rtIs[FunctionType](type_) {
-		var result Variance = this.self.ComputeVarianceInType(type_.(FunctionType).ReturnType())
+		var result flow.Variance = this.self.ComputeVarianceInType(type_.(FunctionType).ReturnType())
 		for _, parameter := range type_.(FunctionType).TypeParameters() {
 			var bound DartType = parameter.Bound()
 			if bound != nil && !this.self.ComputeVarianceInType(bound).IsUnrelated() {
-				result = Variance_invariant
+				result = flow.Variance_invariant
 			}
 		}
 		for _, formalParameter := range type_.(FunctionType).FormalParameters() {
-			result = result.Meet(Variance_contravariant.Combine(this.self.ComputeVarianceInType(formalParameter.Type())))
+			result = result.Meet(flow.Variance_contravariant.Combine(this.self.ComputeVarianceInType(formalParameter.Type())))
 		}
 		return result
 	}
-	return Variance_unrelated
+	return flow.Variance_unrelated
 }
 
 func (this *typeParameterElementImplObj) Instantiate(nullabilitySuffix NullabilitySuffix) TypeParameterType {

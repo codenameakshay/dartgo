@@ -291,7 +291,7 @@ func NewTypeConstraintFromFunctionContext[Variable comparable, TypeDeclarationTy
 }
 
 func (this *typeConstraintFromFunctionContextObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) FormatError(typeAnalyzerOperations TypeAnalyzerOperations[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) []string {
-	return []string{"Function type", "declared as '" + this.f_functionType.GetDisplayString() + "'", "used where  '" + this.f_contextType.GetDisplayString() + "' is required."}
+	return []string{"Function type", "declared as '" + this.f_functionType.DisplayStringShared() + "'", "used where  '" + this.f_contextType.DisplayStringShared() + "' is required."}
 }
 
 type TypeConstraintFromReturnType[Variable comparable, TypeDeclarationType comparable, TypeDeclaration comparable, AstNode comparable] interface {
@@ -331,7 +331,7 @@ func NewTypeConstraintFromReturnType[Variable comparable, TypeDeclarationType co
 }
 
 func (this *typeConstraintFromReturnTypeObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) FormatError(typeAnalyzerOperations TypeAnalyzerOperations[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) []string {
-	return []string{"Return type", "declared as '" + this.f_declaredType.GetDisplayString() + "'", "used where  '" + this.f_contextType.GetDisplayString() + "' is required."}
+	return []string{"Return type", "declared as '" + this.f_declaredType.DisplayStringShared() + "'", "used where  '" + this.f_contextType.DisplayStringShared() + "' is required."}
 }
 
 type TypeConstraintOrigin[Variable comparable, TypeDeclarationType comparable, TypeDeclaration comparable, AstNode comparable] interface {

@@ -2,6 +2,10 @@
 
 package model
 
+import (
+	"github.com/codenameakshay/dartgo/internal/flow"
+)
+
 type SubstitutedConstructorElementImpl interface {
 	SubstitutedExecutableElementImpl
 	InternalConstructorElement
@@ -571,9 +575,9 @@ func (this *substitutedFieldFormalParameterElementImplObj) is_VariableElement() 
 func (this *substitutedFieldFormalParameterElementImplObj) is_InternalFormalParameterElement()      {}
 func (this *substitutedFieldFormalParameterElementImplObj) is_FormalParameterElement()              {}
 func (this *substitutedFieldFormalParameterElementImplObj) is_LocalElement()                        {}
-func (this *substitutedFieldFormalParameterElementImplObj) is_SharedNamedFunctionParameter()        {}
 func (this *substitutedFieldFormalParameterElementImplObj) is_InternalFieldFormalParameterElement() {}
 func (this *substitutedFieldFormalParameterElementImplObj) is_FieldFormalParameterElement()         {}
+func (this *substitutedFieldFormalParameterElementImplObj) Is_SharedNamedFunctionParameter()        {}
 func init_SubstitutedFieldFormalParameterElementImpl(this *substitutedFieldFormalParameterElementImplObj, self SubstitutedFieldFormalParameterElementImpl, baseElement FieldFormalParameterElementImpl, substitution MapSubstitution) {
 	this.self = self
 	init_SubstitutedFormalParameterElementImpl(&this.substitutedFormalParameterElementImplObj, self, baseElement, substitution)
@@ -646,7 +650,7 @@ func (this *substitutedFormalParameterElementImplObj) is_VariableElement()      
 func (this *substitutedFormalParameterElementImplObj) is_InternalFormalParameterElement()        {}
 func (this *substitutedFormalParameterElementImplObj) is_FormalParameterElement()                {}
 func (this *substitutedFormalParameterElementImplObj) is_LocalElement()                          {}
-func (this *substitutedFormalParameterElementImplObj) is_SharedNamedFunctionParameter()          {}
+func (this *substitutedFormalParameterElementImplObj) Is_SharedNamedFunctionParameter()          {}
 func init_SubstitutedFormalParameterElementImpl(this *substitutedFormalParameterElementImplObj, self SubstitutedFormalParameterElementImpl, baseElement FormalParameterElementImpl, substitution MapSubstitution) {
 	this.self = self
 	init_SubstitutedVariableElementImpl(&this.substitutedVariableElementImplObj, self, baseElement, substitution)
@@ -747,7 +751,7 @@ func (this *substitutedFormalParameterElementImplObj) SinceSdkVersion() Version 
 	return this.self.BaseElement().(FormalParameterElementImpl).SinceSdkVersion()
 }
 
-func (this *substitutedFormalParameterElementImplObj) TypeShared() SharedType {
+func (this *substitutedFormalParameterElementImplObj) TypeShared() flow.SharedType {
 	return this.self.Type().(TypeImpl)
 }
 
@@ -1096,9 +1100,9 @@ func (this *substitutedSuperFormalParameterElementImplObj) is_VariableElement() 
 func (this *substitutedSuperFormalParameterElementImplObj) is_InternalFormalParameterElement()      {}
 func (this *substitutedSuperFormalParameterElementImplObj) is_FormalParameterElement()              {}
 func (this *substitutedSuperFormalParameterElementImplObj) is_LocalElement()                        {}
-func (this *substitutedSuperFormalParameterElementImplObj) is_SharedNamedFunctionParameter()        {}
 func (this *substitutedSuperFormalParameterElementImplObj) is_InternalSuperFormalParameterElement() {}
 func (this *substitutedSuperFormalParameterElementImplObj) is_SuperFormalParameterElement()         {}
+func (this *substitutedSuperFormalParameterElementImplObj) Is_SharedNamedFunctionParameter()        {}
 func init_SubstitutedSuperFormalParameterElementImpl(this *substitutedSuperFormalParameterElementImplObj, self SubstitutedSuperFormalParameterElementImpl, baseElement SuperFormalParameterElementImpl, substitution MapSubstitution) {
 	this.self = self
 	init_SubstitutedFormalParameterElementImpl(&this.substitutedFormalParameterElementImplObj, self, baseElement, substitution)
