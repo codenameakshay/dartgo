@@ -20,7 +20,6 @@ import (
 	"unicode/utf16"
 	"unicode/utf8"
 
-	"github.com/codenameakshay/dartgo/internal/astbuilder"
 	"github.com/codenameakshay/dartgo/internal/format"
 )
 
@@ -389,8 +388,25 @@ func (r *runner) resolve(file, display string) format.Options {
 }
 
 func (r *runner) formatStdin(stdin io.Reader, name string, named bool) {
-	data, _ := io.ReadAll(stdin)
-	src := astbuilder.Decode(data)
+	data, err := io.ReadAll(stdin)
+	if err != nil {
+		r.errf("Could not read stdin: %v\n", err)
+		r.exit = 255
+		return
+	}
+	if !utf8.Valid(data) {
+		for i := 0; i < len(data); {
+			c, n := utf8.DecodeRune(data[i:])
+			if c == utf8.RuneError && n == 1 {
+				r.errf("FormatException: Invalid UTF-8 byte (at offset %d)\n", i)
+				break
+			}
+			i += n
+		}
+		r.exit = 255
+		return
+	}
+	src := strings.TrimPrefix(string(data), "\ufeff")
 	display := name
 	configPath := name
 	if !named {
