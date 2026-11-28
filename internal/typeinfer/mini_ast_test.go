@@ -8473,8 +8473,8 @@ type _MiniAstTypeAnalyzer interface {
 	Is__MiniAstTypeAnalyzer()
 }
 type _miniAstTypeAnalyzerObj struct {
-	typeAnalyzerObj[Node, Statement, Expression, Var, Pattern, struct{}, Type, string]
-	nullShortingMixinObj[MiniIRTmp, Expression, Var]
+	TypeAnalyzerObj[Node, Statement, Expression, Var, Pattern, struct{}, Type, string]
+	NullShortingMixinObj[MiniIRTmp, Expression, Var]
 	self                        _MiniAstTypeAnalyzer
 	f__harness                  Harness
 	f_errors                    _MiniAstErrors
@@ -8533,8 +8533,8 @@ func init__MiniAstTypeAnalyzer(this *_miniAstTypeAnalyzerObj, self _MiniAstTypeA
 	this.f__irBuilder = NewMiniIRBuilder()
 	this.f__harness = harness
 	this.f_typeAnalyzerOptions = typeAnalyzerOptions
-	init_TypeAnalyzer(&this.typeAnalyzerObj, self)
-	init_NullShortingMixin(&this.nullShortingMixinObj, self)
+	Init_TypeAnalyzer(&this.TypeAnalyzerObj, self)
+	Init_NullShortingMixin(&this.NullShortingMixinObj, self)
 }
 
 func new_MiniAstTypeAnalyzer(harness Harness, typeAnalyzerOptions TypeAnalyzerOptions) _MiniAstTypeAnalyzer {
@@ -9016,7 +9016,7 @@ func (this *_miniAstTypeAnalyzerObj) FinishJoinedPatternVariable(variable_in Var
 }
 
 func (this *_miniAstTypeAnalyzerObj) FinishNullShorting(targetDepth int, innerResult ExpressionTypeAnalysisResult, wholeExpression Expression) ExpressionTypeAnalysisResult {
-	var analysisResult ExpressionTypeAnalysisResult = this.nullShortingMixinObj.FinishNullShorting(targetDepth, innerResult, wholeExpression)
+	var analysisResult ExpressionTypeAnalysisResult = this.NullShortingMixinObj.FinishNullShorting(targetDepth, innerResult, wholeExpression)
 	return analysisResult
 }
 

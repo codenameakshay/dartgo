@@ -191,8 +191,8 @@ int after() => 0;
 		t.Fatal(err)
 	}
 	lib := res.Libraries[uri]
-	if got := lib.TopLevelVariables()[1].Type().GetDisplayString(false, false); got != "dynamic" {
-		t.Errorf("inferred type = %s, want dynamic until expression resolution is ported", got)
+	if got := lib.TopLevelVariables()[1].Type().GetDisplayString(false, false); got != "int" {
+		t.Errorf("inferred type = %s, want int", got)
 	}
 	class := lib.Classes()[0]
 	constructor := class.Constructors()[0].(model.ConstructorElementImpl)
@@ -218,4 +218,33 @@ int after() => 0;
 		t.Error("the linked library still retains its compilation unit")
 	}
 	runtime.KeepAlive(res)
+}
+
+func TestLinkProjectRedirectThroughRawGenericAlias(t *testing.T) {
+	g := projectFromSources(t, map[string]string{
+		"redirect.dart": `
+abstract class A { factory A() = Alias.named; }
+class B<T> implements A { B.named(); }
+typedef Alias<T extends num> = B<T>;
+`,
+	}, "redirect.dart")
+	res, err := LinkProject(g, parseLink)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for uri, lib := range res.Libraries {
+		if strings.HasSuffix(uri, "/redirect.dart") {
+			constructor := lib.Classes()[0].Constructors()[0].(model.ConstructorElementImpl)
+			target, ok := constructor.RedirectedConstructor().(model.SubstitutedConstructorElementImpl)
+			if !ok || *target.Name() != "named" || *target.EnclosingElement().Name() != "B" {
+				t.Fatalf("expected redirect to B<num>.named, got %v", constructor.RedirectedConstructor())
+			}
+			parameter := lib.Classes()[1].TypeParameters()[0]
+			if got := target.Substitution().Map().Get(parameter); got == nil || !got.IsDartCoreNum() {
+				t.Errorf("substitution for %s = %v, want num", *parameter.Name(), got)
+			}
+			return
+		}
+	}
+	t.Fatal("redirect.dart did not link")
 }

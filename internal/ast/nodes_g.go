@@ -281,6 +281,8 @@ type DartPattern interface {
 	isDartPattern()
 	UnParenthesized() DartPattern
 	Precedence() PatternPrecedence
+	MatchedValueType() model.TypeImpl
+	SetMatchedValueType(model.TypeImpl)
 }
 
 type Declaration interface {
@@ -324,6 +326,8 @@ type Expression interface {
 	InConstantContext() bool
 	UnParenthesized() Expression
 	Precedence() Precedence
+	StaticType() model.TypeImpl
+	SetStaticType(model.TypeImpl)
 }
 
 type ForEachParts interface {
@@ -383,6 +387,8 @@ type FormalParameter interface {
 	SetDeclaredFragment(model.FormalParameterFragmentImpl)
 	Scope() model.Scope
 	SetScope(model.Scope)
+	ExplicitFragmentType() model.TypeImpl
+	SetExplicitFragmentType(model.TypeImpl)
 }
 
 type FunctionBody interface {
@@ -392,6 +398,10 @@ type FunctionBody interface {
 	Star() *scanner.Token
 	IsAsynchronous() bool
 	IsGenerator() bool
+	LocalVariableInfo() *LocalVariableInfo
+	SetLocalVariableInfo(*LocalVariableInfo)
+	BodyContext() any
+	SetBodyContext(any)
 }
 
 type Identifier interface {
@@ -426,6 +436,10 @@ type InvocationExpression interface {
 	SetArgumentList(*ArgumentList)
 	TypeArguments() *TypeArgumentList
 	SetTypeArguments(*TypeArgumentList)
+	TypeArgumentTypes() []model.TypeImpl
+	SetTypeArgumentTypes([]model.TypeImpl)
+	StaticInvokeType() model.TypeImpl
+	SetStaticInvokeType(model.TypeImpl)
 }
 
 type ListPatternElement interface {
@@ -574,8 +588,13 @@ type VariablePattern interface {
 
 type AdjacentStrings struct {
 	nodeBase
-	strings NodeList[StringLiteral]
+	strings    NodeList[StringLiteral]
+	staticType model.TypeImpl
 }
+
+func (n *AdjacentStrings) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *AdjacentStrings) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewAdjacentStrings(strings []StringLiteral) *AdjacentStrings {
 	n := &AdjacentStrings{}
@@ -585,7 +604,7 @@ func NewAdjacentStrings(strings []StringLiteral) *AdjacentStrings {
 
 func (n *AdjacentStrings) NodeKind() NodeKind { return KindAdjacentStrings }
 
-func (n *AdjacentStrings) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *AdjacentStrings) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *AdjacentStrings) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -688,7 +707,7 @@ func (n *Annotation) ElementAnnotation() model.ElementAnnotationImpl { return n.
 
 func (n *Annotation) SetElementAnnotation(v model.ElementAnnotationImpl) { n.elementAnnotation = v }
 
-func (n *Annotation) Element() model.Element { return n.element }
+func (n *Annotation) Element() model.Element { return handAnnotation_element(n) }
 
 func (n *Annotation) SetElement(v model.Element) { n.element = v }
 
@@ -717,7 +736,7 @@ func NewAnnotation(arguments *ArgumentList, atSign *scanner.Token, constructorNa
 
 func (n *Annotation) NodeKind() NodeKind { return KindAnnotation }
 
-func (n *Annotation) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *Annotation) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *Annotation) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -834,8 +853,13 @@ func (n *Annotation) ReplaceChild(old, replacement Node) {
 
 type AnonymousBlockBody struct {
 	nodeBase
-	block *Block
+	block       *Block
+	bodyContext any
 }
+
+func (n *AnonymousBlockBody) BodyContext() any { return n.bodyContext }
+
+func (n *AnonymousBlockBody) SetBodyContext(v any) { n.bodyContext = v }
 
 func NewAnonymousBlockBody(block *Block) *AnonymousBlockBody {
 	n := &AnonymousBlockBody{}
@@ -848,7 +872,7 @@ func NewAnonymousBlockBody(block *Block) *AnonymousBlockBody {
 
 func (n *AnonymousBlockBody) NodeKind() NodeKind { return KindAnonymousBlockBody }
 
-func (n *AnonymousBlockBody) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *AnonymousBlockBody) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *AnonymousBlockBody) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -913,7 +937,7 @@ func NewAnonymousExpressionBody(expression Expression, functionDefinition *scann
 
 func (n *AnonymousExpressionBody) NodeKind() NodeKind { return KindAnonymousExpressionBody }
 
-func (n *AnonymousExpressionBody) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *AnonymousExpressionBody) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *AnonymousExpressionBody) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -969,12 +993,26 @@ func (n *AnonymousExpressionBody) ReplaceChild(old, replacement Node) {
 
 type AnonymousMethodInvocation struct {
 	nodeBase
-	isDotShorthand bool
-	target         Expression
-	operator       *scanner.Token
-	parameters     *FormalParameterList
-	body           AnonymousMethodBody
+	isDotShorthand   bool
+	target           Expression
+	operator         *scanner.Token
+	parameters       *FormalParameterList
+	body             AnonymousMethodBody
+	declaredFragment model.LocalFunctionFragmentImpl
+	staticType       model.TypeImpl
 }
+
+func (n *AnonymousMethodInvocation) DeclaredFragment() model.LocalFunctionFragmentImpl {
+	return n.declaredFragment
+}
+
+func (n *AnonymousMethodInvocation) SetDeclaredFragment(v model.LocalFunctionFragmentImpl) {
+	n.declaredFragment = v
+}
+
+func (n *AnonymousMethodInvocation) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *AnonymousMethodInvocation) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewAnonymousMethodInvocation(body AnonymousMethodBody, operator *scanner.Token, parameters *FormalParameterList, target Expression) *AnonymousMethodInvocation {
 	n := &AnonymousMethodInvocation{}
@@ -996,7 +1034,7 @@ func NewAnonymousMethodInvocation(body AnonymousMethodBody, operator *scanner.To
 
 func (n *AnonymousMethodInvocation) NodeKind() NodeKind { return KindAnonymousMethodInvocation }
 
-func (n *AnonymousMethodInvocation) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *AnonymousMethodInvocation) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *AnonymousMethodInvocation) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -1127,9 +1165,10 @@ func (n *AnonymousMethodInvocation) ReplaceChild(old, replacement Node) {
 
 type ArgumentList struct {
 	nodeBase
-	leftParenthesis  *scanner.Token
-	arguments        NodeList[Argument]
-	rightParenthesis *scanner.Token
+	leftParenthesis               *scanner.Token
+	arguments                     NodeList[Argument]
+	rightParenthesis              *scanner.Token
+	correspondingStaticParameters []model.InternalFormalParameterElement
 }
 
 func NewArgumentList(arguments []Argument, leftParenthesis *scanner.Token, rightParenthesis *scanner.Token) *ArgumentList {
@@ -1142,7 +1181,7 @@ func NewArgumentList(arguments []Argument, leftParenthesis *scanner.Token, right
 
 func (n *ArgumentList) NodeKind() NodeKind { return KindArgumentList }
 
-func (n *ArgumentList) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *ArgumentList) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *ArgumentList) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -1194,7 +1233,12 @@ type AsExpression struct {
 	expression Expression
 	asOperator *scanner.Token
 	type_      TypeAnnotation
+	staticType model.TypeImpl
 }
+
+func (n *AsExpression) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *AsExpression) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewAsExpression(asOperator *scanner.Token, expression Expression, type_ TypeAnnotation) *AsExpression {
 	n := &AsExpression{}
@@ -1212,7 +1256,7 @@ func NewAsExpression(asOperator *scanner.Token, expression Expression, type_ Typ
 
 func (n *AsExpression) NodeKind() NodeKind { return KindAsExpression }
 
-func (n *AsExpression) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *AsExpression) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *AsExpression) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -1343,7 +1387,7 @@ func NewAssertInitializer(assertKeyword *scanner.Token, comma *scanner.Token, co
 
 func (n *AssertInitializer) NodeKind() NodeKind { return KindAssertInitializer }
 
-func (n *AssertInitializer) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *AssertInitializer) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *AssertInitializer) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -1457,7 +1501,7 @@ func NewAssertStatement(assertKeyword *scanner.Token, comma *scanner.Token, cond
 
 func (n *AssertStatement) NodeKind() NodeKind { return KindAssertStatement }
 
-func (n *AssertStatement) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *AssertStatement) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *AssertStatement) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -1549,7 +1593,17 @@ type AssignedVariablePattern struct {
 	nodeBase
 	name                      *scanner.Token
 	fieldNameWithImplicitName *PatternFieldName
+	element                   model.Element
+	matchedValueType          model.TypeImpl
 }
+
+func (n *AssignedVariablePattern) Element() model.Element { return n.element }
+
+func (n *AssignedVariablePattern) SetElement(v model.Element) { n.element = v }
+
+func (n *AssignedVariablePattern) MatchedValueType() model.TypeImpl { return n.matchedValueType }
+
+func (n *AssignedVariablePattern) SetMatchedValueType(v model.TypeImpl) { n.matchedValueType = v }
 
 func NewAssignedVariablePattern(name *scanner.Token) *AssignedVariablePattern {
 	n := &AssignedVariablePattern{}
@@ -1559,7 +1613,7 @@ func NewAssignedVariablePattern(name *scanner.Token) *AssignedVariablePattern {
 
 func (n *AssignedVariablePattern) NodeKind() NodeKind { return KindAssignedVariablePattern }
 
-func (n *AssignedVariablePattern) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *AssignedVariablePattern) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *AssignedVariablePattern) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -1629,7 +1683,37 @@ type AssignmentExpression struct {
 	leftHandSide  Expression
 	operator      *scanner.Token
 	rightHandSide Expression
+	element       model.InternalMethodElement
+	staticType    model.TypeImpl
+	readElement   model.Element
+	writeElement  model.Element
+	readType      model.TypeImpl
+	writeType     model.TypeImpl
 }
+
+func (n *AssignmentExpression) Element() model.InternalMethodElement { return n.element }
+
+func (n *AssignmentExpression) SetElement(v model.InternalMethodElement) { n.element = v }
+
+func (n *AssignmentExpression) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *AssignmentExpression) SetStaticType(v model.TypeImpl) { n.staticType = v }
+
+func (n *AssignmentExpression) ReadElement() model.Element { return n.readElement }
+
+func (n *AssignmentExpression) SetReadElement(v model.Element) { n.readElement = v }
+
+func (n *AssignmentExpression) WriteElement() model.Element { return n.writeElement }
+
+func (n *AssignmentExpression) SetWriteElement(v model.Element) { n.writeElement = v }
+
+func (n *AssignmentExpression) ReadType() model.TypeImpl { return n.readType }
+
+func (n *AssignmentExpression) SetReadType(v model.TypeImpl) { n.readType = v }
+
+func (n *AssignmentExpression) WriteType() model.TypeImpl { return n.writeType }
+
+func (n *AssignmentExpression) SetWriteType(v model.TypeImpl) { n.writeType = v }
 
 func NewAssignmentExpression(leftHandSide Expression, operator *scanner.Token, rightHandSide Expression) *AssignmentExpression {
 	n := &AssignmentExpression{}
@@ -1647,7 +1731,7 @@ func NewAssignmentExpression(leftHandSide Expression, operator *scanner.Token, r
 
 func (n *AssignmentExpression) NodeKind() NodeKind { return KindAssignmentExpression }
 
-func (n *AssignmentExpression) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *AssignmentExpression) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *AssignmentExpression) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -1753,7 +1837,12 @@ type AwaitExpression struct {
 	nodeBase
 	awaitKeyword *scanner.Token
 	expression   Expression
+	staticType   model.TypeImpl
 }
+
+func (n *AwaitExpression) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *AwaitExpression) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewAwaitExpression(awaitKeyword *scanner.Token, expression Expression) *AwaitExpression {
 	n := &AwaitExpression{}
@@ -1767,7 +1856,7 @@ func NewAwaitExpression(awaitKeyword *scanner.Token, expression Expression) *Awa
 
 func (n *AwaitExpression) NodeKind() NodeKind { return KindAwaitExpression }
 
-func (n *AwaitExpression) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *AwaitExpression) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *AwaitExpression) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -1855,10 +1944,25 @@ func (n *AwaitExpression) ReplaceChild(old, replacement Node) {
 
 type BinaryExpression struct {
 	nodeBase
-	leftOperand  Expression
-	operator     *scanner.Token
-	rightOperand Expression
+	leftOperand      Expression
+	operator         *scanner.Token
+	rightOperand     Expression
+	element          model.MethodElement
+	staticInvokeType model.FunctionTypeImpl
+	staticType       model.TypeImpl
 }
+
+func (n *BinaryExpression) Element() model.MethodElement { return n.element }
+
+func (n *BinaryExpression) SetElement(v model.MethodElement) { n.element = v }
+
+func (n *BinaryExpression) StaticInvokeType() model.FunctionTypeImpl { return n.staticInvokeType }
+
+func (n *BinaryExpression) SetStaticInvokeType(v model.FunctionTypeImpl) { n.staticInvokeType = v }
+
+func (n *BinaryExpression) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *BinaryExpression) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewBinaryExpression(leftOperand Expression, operator *scanner.Token, rightOperand Expression) *BinaryExpression {
 	n := &BinaryExpression{}
@@ -1876,7 +1980,7 @@ func NewBinaryExpression(leftOperand Expression, operator *scanner.Token, rightO
 
 func (n *BinaryExpression) NodeKind() NodeKind { return KindBinaryExpression }
 
-func (n *BinaryExpression) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *BinaryExpression) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *BinaryExpression) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -1995,7 +2099,7 @@ func NewBlockClassBody(leftBracket *scanner.Token, members []ClassMember, rightB
 
 func (n *BlockClassBody) NodeKind() NodeKind { return KindBlockClassBody }
 
-func (n *BlockClassBody) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *BlockClassBody) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *BlockClassBody) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -2065,7 +2169,7 @@ func NewBlockEnumBody(constants []*EnumConstantDeclaration, leftBracket *scanner
 
 func (n *BlockEnumBody) NodeKind() NodeKind { return KindBlockEnumBody }
 
-func (n *BlockEnumBody) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *BlockEnumBody) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *BlockEnumBody) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -2129,10 +2233,20 @@ func (n *BlockEnumBody) ReplaceChild(old, replacement Node) {
 
 type BlockFunctionBody struct {
 	nodeBase
-	keyword *scanner.Token
-	star    *scanner.Token
-	block   *Block
+	keyword           *scanner.Token
+	star              *scanner.Token
+	block             *Block
+	localVariableInfo *LocalVariableInfo
+	bodyContext       any
 }
+
+func (n *BlockFunctionBody) LocalVariableInfo() *LocalVariableInfo { return n.localVariableInfo }
+
+func (n *BlockFunctionBody) SetLocalVariableInfo(v *LocalVariableInfo) { n.localVariableInfo = v }
+
+func (n *BlockFunctionBody) BodyContext() any { return n.bodyContext }
+
+func (n *BlockFunctionBody) SetBodyContext(v any) { n.bodyContext = v }
 
 func NewBlockFunctionBody(block *Block, keyword *scanner.Token, star *scanner.Token) *BlockFunctionBody {
 	n := &BlockFunctionBody{}
@@ -2147,7 +2261,7 @@ func NewBlockFunctionBody(block *Block, keyword *scanner.Token, star *scanner.To
 
 func (n *BlockFunctionBody) NodeKind() NodeKind { return KindBlockFunctionBody }
 
-func (n *BlockFunctionBody) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *BlockFunctionBody) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *BlockFunctionBody) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -2223,7 +2337,12 @@ type Block struct {
 	leftBracket  *scanner.Token
 	statements   NodeList[Statement]
 	rightBracket *scanner.Token
+	nameScope    model.Scope
 }
+
+func (n *Block) NameScope() model.Scope { return n.nameScope }
+
+func (n *Block) SetNameScope(v model.Scope) { n.nameScope = v }
 
 func NewBlock(leftBracket *scanner.Token, rightBracket *scanner.Token, statements []Statement) *Block {
 	n := &Block{}
@@ -2235,7 +2354,7 @@ func NewBlock(leftBracket *scanner.Token, rightBracket *scanner.Token, statement
 
 func (n *Block) NodeKind() NodeKind { return KindBlock }
 
-func (n *Block) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *Block) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *Block) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -2286,9 +2405,14 @@ func (n *Block) ReplaceChild(old, replacement Node) {
 
 type BooleanLiteral struct {
 	nodeBase
-	literal *scanner.Token
-	value   bool
+	literal    *scanner.Token
+	value      bool
+	staticType model.TypeImpl
 }
+
+func (n *BooleanLiteral) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *BooleanLiteral) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewBooleanLiteral(literal *scanner.Token, value bool) *BooleanLiteral {
 	n := &BooleanLiteral{}
@@ -2299,7 +2423,7 @@ func NewBooleanLiteral(literal *scanner.Token, value bool) *BooleanLiteral {
 
 func (n *BooleanLiteral) NodeKind() NodeKind { return KindBooleanLiteral }
 
-func (n *BooleanLiteral) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *BooleanLiteral) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *BooleanLiteral) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -2381,6 +2505,10 @@ type BreakStatement struct {
 	target       Node
 }
 
+func (n *BreakStatement) Target() Node { return n.target }
+
+func (n *BreakStatement) SetTarget(v Node) { n.target = v }
+
 func NewBreakStatement(breakKeyword *scanner.Token, label *LabelReference, semicolon *scanner.Token) *BreakStatement {
 	n := &BreakStatement{}
 	n.breakKeyword = breakKeyword
@@ -2394,7 +2522,7 @@ func NewBreakStatement(breakKeyword *scanner.Token, label *LabelReference, semic
 
 func (n *BreakStatement) NodeKind() NodeKind { return KindBreakStatement }
 
-func (n *BreakStatement) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *BreakStatement) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *BreakStatement) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -2412,15 +2540,6 @@ func (n *BreakStatement) SetLabel(v *LabelReference) {
 }
 
 func (n *BreakStatement) Semicolon() *scanner.Token { return n.semicolon }
-
-func (n *BreakStatement) Target() Node { return n.target }
-
-func (n *BreakStatement) SetTarget(v Node) {
-	n.target = v
-	if v != nil {
-		v.setParent(n)
-	}
-}
 
 func (n *BreakStatement) BeginToken() *scanner.Token {
 	return n.breakKeyword
@@ -2457,10 +2576,6 @@ func (n *BreakStatement) ReplaceChild(old, replacement Node) {
 		n.SetLabel(replacement.(*LabelReference))
 		return
 	}
-	if Node(n.target) == old {
-		n.SetTarget(replacement.(Node))
-		return
-	}
 	rejectReplacement(old, replacement)
 }
 
@@ -2468,7 +2583,12 @@ type CascadeExpression struct {
 	nodeBase
 	target          Expression
 	cascadeSections NodeList[Expression]
+	staticType      model.TypeImpl
 }
+
+func (n *CascadeExpression) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *CascadeExpression) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewCascadeExpression(cascadeSections []Expression, target Expression) *CascadeExpression {
 	n := &CascadeExpression{}
@@ -2482,7 +2602,7 @@ func NewCascadeExpression(cascadeSections []Expression, target Expression) *Casc
 
 func (n *CascadeExpression) NodeKind() NodeKind { return KindCascadeExpression }
 
-func (n *CascadeExpression) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *CascadeExpression) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *CascadeExpression) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -2578,7 +2698,12 @@ type CaseClause struct {
 	nodeBase
 	caseKeyword    *scanner.Token
 	guardedPattern *GuardedPattern
+	nameScope      model.Scope
 }
+
+func (n *CaseClause) NameScope() model.Scope { return n.nameScope }
+
+func (n *CaseClause) SetNameScope(v model.Scope) { n.nameScope = v }
 
 func NewCaseClause(caseKeyword *scanner.Token, guardedPattern *GuardedPattern) *CaseClause {
 	n := &CaseClause{}
@@ -2592,7 +2717,7 @@ func NewCaseClause(caseKeyword *scanner.Token, guardedPattern *GuardedPattern) *
 
 func (n *CaseClause) NodeKind() NodeKind { return KindCaseClause }
 
-func (n *CaseClause) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *CaseClause) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *CaseClause) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -2644,10 +2769,15 @@ func (n *CaseClause) ReplaceChild(old, replacement Node) {
 
 type CastPattern struct {
 	nodeBase
-	pattern DartPattern
-	asToken *scanner.Token
-	type_   TypeAnnotation
+	pattern          DartPattern
+	asToken          *scanner.Token
+	type_            TypeAnnotation
+	matchedValueType model.TypeImpl
 }
+
+func (n *CastPattern) MatchedValueType() model.TypeImpl { return n.matchedValueType }
+
+func (n *CastPattern) SetMatchedValueType(v model.TypeImpl) { n.matchedValueType = v }
 
 func NewCastPattern(asToken *scanner.Token, pattern DartPattern, type_ TypeAnnotation) *CastPattern {
 	n := &CastPattern{}
@@ -2665,7 +2795,7 @@ func NewCastPattern(asToken *scanner.Token, pattern DartPattern, type_ TypeAnnot
 
 func (n *CastPattern) NodeKind() NodeKind { return KindCastPattern }
 
-func (n *CastPattern) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *CastPattern) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *CastPattern) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -2784,7 +2914,7 @@ func NewCatchClause(body *Block, catchKeyword *scanner.Token, comma *scanner.Tok
 
 func (n *CatchClause) NodeKind() NodeKind { return KindCatchClause }
 
-func (n *CatchClause) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *CatchClause) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *CatchClause) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -2928,7 +3058,16 @@ func (n *CatchClause) ReplaceChild(old, replacement Node) {
 
 type CatchClauseParameter struct {
 	nodeBase
-	name *scanner.Token
+	name             *scanner.Token
+	declaredFragment model.LocalVariableFragmentImpl
+}
+
+func (n *CatchClauseParameter) DeclaredFragment() model.LocalVariableFragmentImpl {
+	return n.declaredFragment
+}
+
+func (n *CatchClauseParameter) SetDeclaredFragment(v model.LocalVariableFragmentImpl) {
+	n.declaredFragment = v
 }
 
 func NewCatchClauseParameter(name *scanner.Token) *CatchClauseParameter {
@@ -2939,7 +3078,7 @@ func NewCatchClauseParameter(name *scanner.Token) *CatchClauseParameter {
 
 func (n *CatchClauseParameter) NodeKind() NodeKind { return KindCatchClauseParameter }
 
-func (n *CatchClauseParameter) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *CatchClauseParameter) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *CatchClauseParameter) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -3052,7 +3191,7 @@ func NewClassDeclaration(abstractKeyword *scanner.Token, augmentKeyword *scanner
 
 func (n *ClassDeclaration) NodeKind() NodeKind { return KindClassDeclaration }
 
-func (n *ClassDeclaration) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *ClassDeclaration) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *ClassDeclaration) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -3366,7 +3505,7 @@ func NewClassTypeAlias(abstractKeyword *scanner.Token, augmentKeyword *scanner.T
 
 func (n *ClassTypeAlias) NodeKind() NodeKind { return KindClassTypeAlias }
 
-func (n *ClassTypeAlias) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *ClassTypeAlias) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *ClassTypeAlias) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -3625,7 +3764,7 @@ func NewComment(codeBlocks []*MdCodeBlock, docDirectives []DocDirective, docImpo
 
 func (n *Comment) NodeKind() NodeKind { return KindComment }
 
-func (n *Comment) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *Comment) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *Comment) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -3695,7 +3834,7 @@ func NewCommentReference(expression CommentReferableExpression, isSynthetic bool
 
 func (n *CommentReference) NodeKind() NodeKind { return KindCommentReference }
 
-func (n *CommentReference) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *CommentReference) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *CommentReference) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -3792,7 +3931,7 @@ func NewCompilationUnit(beginToken *scanner.Token, declarations []CompilationUni
 
 func (n *CompilationUnit) NodeKind() NodeKind { return KindCompilationUnit }
 
-func (n *CompilationUnit) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *CompilationUnit) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *CompilationUnit) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -3864,7 +4003,12 @@ type ConditionalExpression struct {
 	thenExpression Expression
 	colon          *scanner.Token
 	elseExpression Expression
+	staticType     model.TypeImpl
 }
+
+func (n *ConditionalExpression) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *ConditionalExpression) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewConditionalExpression(colon *scanner.Token, condition Expression, elseExpression Expression, question *scanner.Token, thenExpression Expression) *ConditionalExpression {
 	n := &ConditionalExpression{}
@@ -3887,7 +4031,7 @@ func NewConditionalExpression(colon *scanner.Token, condition Expression, elseEx
 
 func (n *ConditionalExpression) NodeKind() NodeKind { return KindConditionalExpression }
 
-func (n *ConditionalExpression) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *ConditionalExpression) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *ConditionalExpression) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -4021,7 +4165,12 @@ type Configuration struct {
 	value            StringLiteral
 	rightParenthesis *scanner.Token
 	uri              StringLiteral
+	resolvedUri      model.DirectiveUri
 }
+
+func (n *Configuration) ResolvedUri() model.DirectiveUri { return n.resolvedUri }
+
+func (n *Configuration) SetResolvedUri(v model.DirectiveUri) { n.resolvedUri = v }
 
 func NewConfiguration(equalToken *scanner.Token, ifKeyword *scanner.Token, leftParenthesis *scanner.Token, name *DottedName, rightParenthesis *scanner.Token, uri StringLiteral, value StringLiteral) *Configuration {
 	n := &Configuration{}
@@ -4046,7 +4195,7 @@ func NewConfiguration(equalToken *scanner.Token, ifKeyword *scanner.Token, leftP
 
 func (n *Configuration) NodeKind() NodeKind { return KindConfiguration }
 
-func (n *Configuration) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *Configuration) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *Configuration) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -4145,9 +4294,14 @@ func (n *Configuration) ReplaceChild(old, replacement Node) {
 
 type ConstantPattern struct {
 	nodeBase
-	constKeyword *scanner.Token
-	expression   Expression
+	constKeyword     *scanner.Token
+	expression       Expression
+	matchedValueType model.TypeImpl
 }
+
+func (n *ConstantPattern) MatchedValueType() model.TypeImpl { return n.matchedValueType }
+
+func (n *ConstantPattern) SetMatchedValueType(v model.TypeImpl) { n.matchedValueType = v }
 
 func NewConstantPattern(constKeyword *scanner.Token, expression Expression) *ConstantPattern {
 	n := &ConstantPattern{}
@@ -4161,7 +4315,7 @@ func NewConstantPattern(constKeyword *scanner.Token, expression Expression) *Con
 
 func (n *ConstantPattern) NodeKind() NodeKind { return KindConstantPattern }
 
-func (n *ConstantPattern) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *ConstantPattern) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *ConstantPattern) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -4245,6 +4399,7 @@ type ConstructorDeclaration struct {
 	body                            FunctionBody
 	declaredFragment                model.ConstructorFragmentImpl
 	formalParameterInitializerScope model.Scope
+	notInitializedFields            []model.FieldElement
 }
 
 func (n *ConstructorDeclaration) DeclaredFragment() model.ConstructorFragmentImpl {
@@ -4261,6 +4416,14 @@ func (n *ConstructorDeclaration) FormalParameterInitializerScope() model.Scope {
 
 func (n *ConstructorDeclaration) SetFormalParameterInitializerScope(v model.Scope) {
 	n.formalParameterInitializerScope = v
+}
+
+func (n *ConstructorDeclaration) NotInitializedFields() []model.FieldElement {
+	return n.notInitializedFields
+}
+
+func (n *ConstructorDeclaration) SetNotInitializedFields(v []model.FieldElement) {
+	n.notInitializedFields = v
 }
 
 func NewConstructorDeclaration(augmentKeyword *scanner.Token, body FunctionBody, comment *Comment, constKeyword *scanner.Token, externalKeyword *scanner.Token, factoryKeyword *scanner.Token, initializers []ConstructorInitializer, metadata []*Annotation, name *scanner.Token, newKeyword *scanner.Token, parameters *FormalParameterList, period *scanner.Token, redirectedConstructor *ConstructorName, separator *scanner.Token, typeName *SimpleIdentifier) *ConstructorDeclaration {
@@ -4300,7 +4463,7 @@ func NewConstructorDeclaration(augmentKeyword *scanner.Token, body FunctionBody,
 
 func (n *ConstructorDeclaration) NodeKind() NodeKind { return KindConstructorDeclaration }
 
-func (n *ConstructorDeclaration) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *ConstructorDeclaration) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *ConstructorDeclaration) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -4539,7 +4702,7 @@ func NewConstructorFieldInitializer(equals *scanner.Token, expression Expression
 
 func (n *ConstructorFieldInitializer) NodeKind() NodeKind { return KindConstructorFieldInitializer }
 
-func (n *ConstructorFieldInitializer) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *ConstructorFieldInitializer) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *ConstructorFieldInitializer) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -4627,10 +4790,15 @@ func (n *ConstructorFieldInitializer) ReplaceChild(old, replacement Node) {
 
 type ConstructorName struct {
 	nodeBase
-	type_  *NamedType
-	period *scanner.Token
-	name   *SimpleIdentifier
+	type_   *NamedType
+	period  *scanner.Token
+	name    *SimpleIdentifier
+	element model.InternalConstructorElement
 }
+
+func (n *ConstructorName) Element() model.InternalConstructorElement { return n.element }
+
+func (n *ConstructorName) SetElement(v model.InternalConstructorElement) { n.element = v }
 
 func NewConstructorName(name *SimpleIdentifier, period *scanner.Token, type_ *NamedType) *ConstructorName {
 	n := &ConstructorName{}
@@ -4648,7 +4816,7 @@ func NewConstructorName(name *SimpleIdentifier, period *scanner.Token, type_ *Na
 
 func (n *ConstructorName) NodeKind() NodeKind { return KindConstructorName }
 
-func (n *ConstructorName) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *ConstructorName) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *ConstructorName) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -4725,7 +4893,12 @@ func (n *ConstructorName) ReplaceChild(old, replacement Node) {
 type ConstructorReference struct {
 	nodeBase
 	constructorName *ConstructorName
+	staticType      model.TypeImpl
 }
+
+func (n *ConstructorReference) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *ConstructorReference) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewConstructorReference(constructorName *ConstructorName) *ConstructorReference {
 	n := &ConstructorReference{}
@@ -4738,7 +4911,7 @@ func NewConstructorReference(constructorName *ConstructorName) *ConstructorRefer
 
 func (n *ConstructorReference) NodeKind() NodeKind { return KindConstructorReference }
 
-func (n *ConstructorReference) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *ConstructorReference) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *ConstructorReference) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -4839,7 +5012,7 @@ func NewConstructorSelector(name *SimpleIdentifier, period *scanner.Token) *Cons
 
 func (n *ConstructorSelector) NodeKind() NodeKind { return KindConstructorSelector }
 
-func (n *ConstructorSelector) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *ConstructorSelector) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *ConstructorSelector) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -4897,6 +5070,10 @@ type ContinueStatement struct {
 	target          Node
 }
 
+func (n *ContinueStatement) Target() Node { return n.target }
+
+func (n *ContinueStatement) SetTarget(v Node) { n.target = v }
+
 func NewContinueStatement(continueKeyword *scanner.Token, label *LabelReference, semicolon *scanner.Token) *ContinueStatement {
 	n := &ContinueStatement{}
 	n.continueKeyword = continueKeyword
@@ -4910,7 +5087,7 @@ func NewContinueStatement(continueKeyword *scanner.Token, label *LabelReference,
 
 func (n *ContinueStatement) NodeKind() NodeKind { return KindContinueStatement }
 
-func (n *ContinueStatement) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *ContinueStatement) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *ContinueStatement) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -4928,15 +5105,6 @@ func (n *ContinueStatement) SetLabel(v *LabelReference) {
 }
 
 func (n *ContinueStatement) Semicolon() *scanner.Token { return n.semicolon }
-
-func (n *ContinueStatement) Target() Node { return n.target }
-
-func (n *ContinueStatement) SetTarget(v Node) {
-	n.target = v
-	if v != nil {
-		v.setParent(n)
-	}
-}
 
 func (n *ContinueStatement) BeginToken() *scanner.Token {
 	return n.continueKeyword
@@ -4973,10 +5141,6 @@ func (n *ContinueStatement) ReplaceChild(old, replacement Node) {
 		n.SetLabel(replacement.(*LabelReference))
 		return
 	}
-	if Node(n.target) == old {
-		n.SetTarget(replacement.(Node))
-		return
-	}
 	rejectReplacement(old, replacement)
 }
 
@@ -4987,6 +5151,15 @@ type DeclaredIdentifier struct {
 	keyword              *scanner.Token
 	type_                TypeAnnotation
 	name                 *scanner.Token
+	declaredFragment     model.LocalVariableFragmentImpl
+}
+
+func (n *DeclaredIdentifier) DeclaredFragment() model.LocalVariableFragmentImpl {
+	return n.declaredFragment
+}
+
+func (n *DeclaredIdentifier) SetDeclaredFragment(v model.LocalVariableFragmentImpl) {
+	n.declaredFragment = v
 }
 
 func NewDeclaredIdentifier(comment *Comment, keyword *scanner.Token, metadata []*Annotation, name *scanner.Token, type_ TypeAnnotation) *DeclaredIdentifier {
@@ -5007,7 +5180,7 @@ func NewDeclaredIdentifier(comment *Comment, keyword *scanner.Token, metadata []
 
 func (n *DeclaredIdentifier) NodeKind() NodeKind { return KindDeclaredIdentifier }
 
-func (n *DeclaredIdentifier) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *DeclaredIdentifier) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *DeclaredIdentifier) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -5115,7 +5288,21 @@ type DeclaredVariablePattern struct {
 	fieldNameWithImplicitName *PatternFieldName
 	keyword                   *scanner.Token
 	type_                     TypeAnnotation
+	declaredFragment          model.BindPatternVariableFragmentImpl
+	matchedValueType          model.TypeImpl
 }
+
+func (n *DeclaredVariablePattern) DeclaredFragment() model.BindPatternVariableFragmentImpl {
+	return n.declaredFragment
+}
+
+func (n *DeclaredVariablePattern) SetDeclaredFragment(v model.BindPatternVariableFragmentImpl) {
+	n.declaredFragment = v
+}
+
+func (n *DeclaredVariablePattern) MatchedValueType() model.TypeImpl { return n.matchedValueType }
+
+func (n *DeclaredVariablePattern) SetMatchedValueType(v model.TypeImpl) { n.matchedValueType = v }
 
 func NewDeclaredVariablePattern(keyword *scanner.Token, name *scanner.Token, type_ TypeAnnotation) *DeclaredVariablePattern {
 	n := &DeclaredVariablePattern{}
@@ -5130,7 +5317,7 @@ func NewDeclaredVariablePattern(keyword *scanner.Token, name *scanner.Token, typ
 
 func (n *DeclaredVariablePattern) NodeKind() NodeKind { return KindDeclaredVariablePattern }
 
-func (n *DeclaredVariablePattern) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *DeclaredVariablePattern) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *DeclaredVariablePattern) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -5253,7 +5440,7 @@ func NewDoStatement(body Statement, condition Expression, doKeyword *scanner.Tok
 
 func (n *DoStatement) NodeKind() NodeKind { return KindDoStatement }
 
-func (n *DoStatement) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *DoStatement) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *DoStatement) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -5343,12 +5530,40 @@ func (n *DoStatement) ReplaceChild(old, replacement Node) {
 
 type DotShorthandConstructorInvocation struct {
 	nodeBase
-	argumentList    *ArgumentList
-	typeArguments   *TypeArgumentList
-	isDotShorthand  bool
-	constKeyword    *scanner.Token
-	period          *scanner.Token
-	constructorName *SimpleIdentifier
+	argumentList      *ArgumentList
+	typeArguments     *TypeArgumentList
+	isDotShorthand    bool
+	constKeyword      *scanner.Token
+	period            *scanner.Token
+	constructorName   *SimpleIdentifier
+	element           model.ConstructorElementImpl
+	staticType        model.TypeImpl
+	typeArgumentTypes []model.TypeImpl
+	staticInvokeType  model.TypeImpl
+}
+
+func (n *DotShorthandConstructorInvocation) Element() model.ConstructorElementImpl { return n.element }
+
+func (n *DotShorthandConstructorInvocation) SetElement(v model.ConstructorElementImpl) { n.element = v }
+
+func (n *DotShorthandConstructorInvocation) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *DotShorthandConstructorInvocation) SetStaticType(v model.TypeImpl) { n.staticType = v }
+
+func (n *DotShorthandConstructorInvocation) TypeArgumentTypes() []model.TypeImpl {
+	return n.typeArgumentTypes
+}
+
+func (n *DotShorthandConstructorInvocation) SetTypeArgumentTypes(v []model.TypeImpl) {
+	n.typeArgumentTypes = v
+}
+
+func (n *DotShorthandConstructorInvocation) StaticInvokeType() model.TypeImpl {
+	return n.staticInvokeType
+}
+
+func (n *DotShorthandConstructorInvocation) SetStaticInvokeType(v model.TypeImpl) {
+	n.staticInvokeType = v
 }
 
 func NewDotShorthandConstructorInvocation(argumentList *ArgumentList, constKeyword *scanner.Token, constructorName *SimpleIdentifier, period *scanner.Token, typeArguments *TypeArgumentList) *DotShorthandConstructorInvocation {
@@ -5374,10 +5589,7 @@ func (n *DotShorthandConstructorInvocation) NodeKind() NodeKind {
 	return KindDotShorthandConstructorInvocation
 }
 
-func (n *DotShorthandConstructorInvocation) Accept(visitor any) any {
-	dispatchVisit(visitor, n)
-	return nil
-}
+func (n *DotShorthandConstructorInvocation) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *DotShorthandConstructorInvocation) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -5521,12 +5733,27 @@ func (n *DotShorthandConstructorInvocation) ReplaceChild(old, replacement Node) 
 
 type DotShorthandInvocation struct {
 	nodeBase
-	argumentList   *ArgumentList
-	typeArguments  *TypeArgumentList
-	isDotShorthand bool
-	period         *scanner.Token
-	memberName     *SimpleIdentifier
+	argumentList      *ArgumentList
+	typeArguments     *TypeArgumentList
+	isDotShorthand    bool
+	period            *scanner.Token
+	memberName        *SimpleIdentifier
+	staticType        model.TypeImpl
+	typeArgumentTypes []model.TypeImpl
+	staticInvokeType  model.TypeImpl
 }
+
+func (n *DotShorthandInvocation) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *DotShorthandInvocation) SetStaticType(v model.TypeImpl) { n.staticType = v }
+
+func (n *DotShorthandInvocation) TypeArgumentTypes() []model.TypeImpl { return n.typeArgumentTypes }
+
+func (n *DotShorthandInvocation) SetTypeArgumentTypes(v []model.TypeImpl) { n.typeArgumentTypes = v }
+
+func (n *DotShorthandInvocation) StaticInvokeType() model.TypeImpl { return n.staticInvokeType }
+
+func (n *DotShorthandInvocation) SetStaticInvokeType(v model.TypeImpl) { n.staticInvokeType = v }
 
 func NewDotShorthandInvocation(argumentList *ArgumentList, memberName *SimpleIdentifier, period *scanner.Token, typeArguments *TypeArgumentList) *DotShorthandInvocation {
 	n := &DotShorthandInvocation{}
@@ -5548,7 +5775,7 @@ func NewDotShorthandInvocation(argumentList *ArgumentList, memberName *SimpleIde
 
 func (n *DotShorthandInvocation) NodeKind() NodeKind { return KindDotShorthandInvocation }
 
-func (n *DotShorthandInvocation) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *DotShorthandInvocation) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *DotShorthandInvocation) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -5681,7 +5908,12 @@ type DotShorthandPropertyAccess struct {
 	isDotShorthand bool
 	period         *scanner.Token
 	propertyName   *SimpleIdentifier
+	staticType     model.TypeImpl
 }
+
+func (n *DotShorthandPropertyAccess) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *DotShorthandPropertyAccess) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewDotShorthandPropertyAccess(period *scanner.Token, propertyName *SimpleIdentifier) *DotShorthandPropertyAccess {
 	n := &DotShorthandPropertyAccess{}
@@ -5695,7 +5927,7 @@ func NewDotShorthandPropertyAccess(period *scanner.Token, propertyName *SimpleId
 
 func (n *DotShorthandPropertyAccess) NodeKind() NodeKind { return KindDotShorthandPropertyAccess }
 
-func (n *DotShorthandPropertyAccess) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *DotShorthandPropertyAccess) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *DotShorthandPropertyAccess) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -5802,7 +6034,7 @@ func NewDottedName(tokens []*scanner.Token) *DottedName {
 
 func (n *DottedName) NodeKind() NodeKind { return KindDottedName }
 
-func (n *DottedName) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *DottedName) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *DottedName) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -5838,9 +6070,14 @@ func (n *DottedName) ReplaceChild(old, replacement Node) {
 
 type DoubleLiteral struct {
 	nodeBase
-	literal *scanner.Token
-	value   float64
+	literal    *scanner.Token
+	value      float64
+	staticType model.TypeImpl
 }
+
+func (n *DoubleLiteral) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *DoubleLiteral) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewDoubleLiteral(literal *scanner.Token, value float64) *DoubleLiteral {
 	n := &DoubleLiteral{}
@@ -5851,7 +6088,7 @@ func NewDoubleLiteral(literal *scanner.Token, value float64) *DoubleLiteral {
 
 func (n *DoubleLiteral) NodeKind() NodeKind { return KindDoubleLiteral }
 
-func (n *DoubleLiteral) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *DoubleLiteral) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *DoubleLiteral) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -5940,7 +6177,7 @@ func NewEmptyClassBody(semicolon *scanner.Token) *EmptyClassBody {
 
 func (n *EmptyClassBody) NodeKind() NodeKind { return KindEmptyClassBody }
 
-func (n *EmptyClassBody) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *EmptyClassBody) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *EmptyClassBody) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -5998,7 +6235,7 @@ func NewEmptyEnumBody(semicolon *scanner.Token) *EmptyEnumBody {
 
 func (n *EmptyEnumBody) NodeKind() NodeKind { return KindEmptyEnumBody }
 
-func (n *EmptyEnumBody) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *EmptyEnumBody) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *EmptyEnumBody) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -6046,8 +6283,18 @@ func (n *EmptyEnumBody) ReplaceChild(old, replacement Node) {
 
 type EmptyFunctionBody struct {
 	nodeBase
-	semicolon *scanner.Token
+	semicolon         *scanner.Token
+	localVariableInfo *LocalVariableInfo
+	bodyContext       any
 }
+
+func (n *EmptyFunctionBody) LocalVariableInfo() *LocalVariableInfo { return n.localVariableInfo }
+
+func (n *EmptyFunctionBody) SetLocalVariableInfo(v *LocalVariableInfo) { n.localVariableInfo = v }
+
+func (n *EmptyFunctionBody) BodyContext() any { return n.bodyContext }
+
+func (n *EmptyFunctionBody) SetBodyContext(v any) { n.bodyContext = v }
 
 func NewEmptyFunctionBody(semicolon *scanner.Token) *EmptyFunctionBody {
 	n := &EmptyFunctionBody{}
@@ -6057,7 +6304,7 @@ func NewEmptyFunctionBody(semicolon *scanner.Token) *EmptyFunctionBody {
 
 func (n *EmptyFunctionBody) NodeKind() NodeKind { return KindEmptyFunctionBody }
 
-func (n *EmptyFunctionBody) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *EmptyFunctionBody) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *EmptyFunctionBody) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -6122,7 +6369,7 @@ func NewEmptyStatement(semicolon *scanner.Token) *EmptyStatement {
 
 func (n *EmptyStatement) NodeKind() NodeKind { return KindEmptyStatement }
 
-func (n *EmptyStatement) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *EmptyStatement) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *EmptyStatement) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -6184,7 +6431,7 @@ func NewEnumConstantArguments(argumentList *ArgumentList, constructorSelector *C
 
 func (n *EnumConstantArguments) NodeKind() NodeKind { return KindEnumConstantArguments }
 
-func (n *EnumConstantArguments) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *EnumConstantArguments) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *EnumConstantArguments) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -6279,6 +6526,7 @@ type EnumConstantDeclaration struct {
 	name                 *scanner.Token
 	arguments            *EnumConstantArguments
 	declaredFragment     model.FieldFragmentImpl
+	constructorElement   model.InternalConstructorElement
 }
 
 func (n *EnumConstantDeclaration) DeclaredFragment() model.FieldFragmentImpl {
@@ -6287,6 +6535,14 @@ func (n *EnumConstantDeclaration) DeclaredFragment() model.FieldFragmentImpl {
 
 func (n *EnumConstantDeclaration) SetDeclaredFragment(v model.FieldFragmentImpl) {
 	n.declaredFragment = v
+}
+
+func (n *EnumConstantDeclaration) ConstructorElement() model.InternalConstructorElement {
+	return n.constructorElement
+}
+
+func (n *EnumConstantDeclaration) SetConstructorElement(v model.InternalConstructorElement) {
+	n.constructorElement = v
 }
 
 func NewEnumConstantDeclaration(arguments *EnumConstantArguments, augmentKeyword *scanner.Token, comment *Comment, metadata []*Annotation, name *scanner.Token) *EnumConstantDeclaration {
@@ -6307,7 +6563,7 @@ func NewEnumConstantDeclaration(arguments *EnumConstantArguments, augmentKeyword
 
 func (n *EnumConstantDeclaration) NodeKind() NodeKind { return KindEnumConstantDeclaration }
 
-func (n *EnumConstantDeclaration) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *EnumConstantDeclaration) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *EnumConstantDeclaration) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -6465,7 +6721,7 @@ func NewEnumDeclaration(augmentKeyword *scanner.Token, body EnumBody, comment *C
 
 func (n *EnumDeclaration) NodeKind() NodeKind { return KindEnumDeclaration }
 
-func (n *EnumDeclaration) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *EnumDeclaration) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *EnumDeclaration) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -6647,7 +6903,7 @@ func NewExportDirective(combinators []Combinator, comment *Comment, configuratio
 
 func (n *ExportDirective) NodeKind() NodeKind { return KindExportDirective }
 
-func (n *ExportDirective) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *ExportDirective) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *ExportDirective) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -6764,7 +7020,22 @@ type ExpressionFunctionBody struct {
 	functionDefinition *scanner.Token
 	expression         Expression
 	semicolon          *scanner.Token
+	localVariableInfo  *LocalVariableInfo
+	bodyContext        any
+	nameScope          model.Scope
 }
+
+func (n *ExpressionFunctionBody) LocalVariableInfo() *LocalVariableInfo { return n.localVariableInfo }
+
+func (n *ExpressionFunctionBody) SetLocalVariableInfo(v *LocalVariableInfo) { n.localVariableInfo = v }
+
+func (n *ExpressionFunctionBody) BodyContext() any { return n.bodyContext }
+
+func (n *ExpressionFunctionBody) SetBodyContext(v any) { n.bodyContext = v }
+
+func (n *ExpressionFunctionBody) NameScope() model.Scope { return n.nameScope }
+
+func (n *ExpressionFunctionBody) SetNameScope(v model.Scope) { n.nameScope = v }
 
 func NewExpressionFunctionBody(expression Expression, functionDefinition *scanner.Token, keyword *scanner.Token, semicolon *scanner.Token, star *scanner.Token) *ExpressionFunctionBody {
 	n := &ExpressionFunctionBody{}
@@ -6781,7 +7052,7 @@ func NewExpressionFunctionBody(expression Expression, functionDefinition *scanne
 
 func (n *ExpressionFunctionBody) NodeKind() NodeKind { return KindExpressionFunctionBody }
 
-func (n *ExpressionFunctionBody) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *ExpressionFunctionBody) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *ExpressionFunctionBody) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -6885,7 +7156,7 @@ func NewExpressionStatement(expression Expression, semicolon *scanner.Token) *Ex
 
 func (n *ExpressionStatement) NodeKind() NodeKind { return KindExpressionStatement }
 
-func (n *ExpressionStatement) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *ExpressionStatement) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *ExpressionStatement) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -6958,7 +7229,7 @@ func NewExtendsClause(extendsKeyword *scanner.Token, superclass *NamedType) *Ext
 
 func (n *ExtendsClause) NodeKind() NodeKind { return KindExtendsClause }
 
-func (n *ExtendsClause) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *ExtendsClause) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *ExtendsClause) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -7068,7 +7339,7 @@ func NewExtensionDeclaration(augmentKeyword *scanner.Token, body ClassBody, comm
 
 func (n *ExtensionDeclaration) NodeKind() NodeKind { return KindExtensionDeclaration }
 
-func (n *ExtensionDeclaration) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *ExtensionDeclaration) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *ExtensionDeclaration) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -7226,7 +7497,7 @@ func NewExtensionOnClause(extendedType TypeAnnotation, onKeyword *scanner.Token)
 
 func (n *ExtensionOnClause) NodeKind() NodeKind { return KindExtensionOnClause }
 
-func (n *ExtensionOnClause) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *ExtensionOnClause) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *ExtensionOnClause) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -7278,11 +7549,31 @@ func (n *ExtensionOnClause) ReplaceChild(old, replacement Node) {
 
 type ExtensionOverride struct {
 	nodeBase
-	importPrefix  *ImportPrefixReference
-	name          *scanner.Token
-	typeArguments *TypeArgumentList
-	argumentList  *ArgumentList
+	importPrefix      *ImportPrefixReference
+	name              *scanner.Token
+	typeArguments     *TypeArgumentList
+	argumentList      *ArgumentList
+	element           model.ExtensionElementImpl
+	typeArgumentTypes []model.DartType
+	extendedType      model.TypeImpl
+	staticType        model.TypeImpl
 }
+
+func (n *ExtensionOverride) Element() model.ExtensionElementImpl { return n.element }
+
+func (n *ExtensionOverride) SetElement(v model.ExtensionElementImpl) { n.element = v }
+
+func (n *ExtensionOverride) TypeArgumentTypes() []model.DartType { return n.typeArgumentTypes }
+
+func (n *ExtensionOverride) SetTypeArgumentTypes(v []model.DartType) { n.typeArgumentTypes = v }
+
+func (n *ExtensionOverride) ExtendedType() model.TypeImpl { return n.extendedType }
+
+func (n *ExtensionOverride) SetExtendedType(v model.TypeImpl) { n.extendedType = v }
+
+func (n *ExtensionOverride) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *ExtensionOverride) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewExtensionOverride(argumentList *ArgumentList, importPrefix *ImportPrefixReference, name *scanner.Token, typeArguments *TypeArgumentList) *ExtensionOverride {
 	n := &ExtensionOverride{}
@@ -7304,7 +7595,7 @@ func NewExtensionOverride(argumentList *ArgumentList, importPrefix *ImportPrefix
 
 func (n *ExtensionOverride) NodeKind() NodeKind { return KindExtensionOverride }
 
-func (n *ExtensionOverride) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *ExtensionOverride) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *ExtensionOverride) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -7483,7 +7774,7 @@ func NewExtensionTypeDeclaration(augmentKeyword *scanner.Token, body ClassBody, 
 
 func (n *ExtensionTypeDeclaration) NodeKind() NodeKind { return KindExtensionTypeDeclaration }
 
-func (n *ExtensionTypeDeclaration) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *ExtensionTypeDeclaration) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *ExtensionTypeDeclaration) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -7655,7 +7946,7 @@ func NewFieldDeclaration(abstractKeyword *scanner.Token, augmentKeyword *scanner
 
 func (n *FieldDeclaration) NodeKind() NodeKind { return KindFieldDeclaration }
 
-func (n *FieldDeclaration) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *FieldDeclaration) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *FieldDeclaration) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -7789,6 +8080,7 @@ type FieldFormalParameter struct {
 	period                 *scanner.Token
 	declaredFragment       model.FormalParameterFragmentImpl
 	scope                  model.Scope
+	explicitFragmentType   model.TypeImpl
 }
 
 func (n *FieldFormalParameter) DeclaredFragment() model.FormalParameterFragmentImpl {
@@ -7802,6 +8094,10 @@ func (n *FieldFormalParameter) SetDeclaredFragment(v model.FormalParameterFragme
 func (n *FieldFormalParameter) Scope() model.Scope { return n.scope }
 
 func (n *FieldFormalParameter) SetScope(v model.Scope) { n.scope = v }
+
+func (n *FieldFormalParameter) ExplicitFragmentType() model.TypeImpl { return n.explicitFragmentType }
+
+func (n *FieldFormalParameter) SetExplicitFragmentType(v model.TypeImpl) { n.explicitFragmentType = v }
 
 func NewFieldFormalParameter(comment *Comment, constFinalOrVarKeyword *scanner.Token, covariantKeyword *scanner.Token, defaultClause *FormalParameterDefaultClause, functionTypedSuffix *FunctionTypedFormalParameterSuffix, kind ParameterKind, metadata []*Annotation, name *scanner.Token, period *scanner.Token, requiredKeyword *scanner.Token, thisKeyword *scanner.Token, type_ TypeAnnotation) *FieldFormalParameter {
 	n := &FieldFormalParameter{}
@@ -7834,7 +8130,7 @@ func NewFieldFormalParameter(comment *Comment, constFinalOrVarKeyword *scanner.T
 
 func (n *FieldFormalParameter) NodeKind() NodeKind { return KindFieldFormalParameter }
 
-func (n *FieldFormalParameter) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *FieldFormalParameter) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *FieldFormalParameter) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -8070,7 +8366,7 @@ func NewForEachPartsWithDeclaration(inKeyword *scanner.Token, iterable Expressio
 
 func (n *ForEachPartsWithDeclaration) NodeKind() NodeKind { return KindForEachPartsWithDeclaration }
 
-func (n *ForEachPartsWithDeclaration) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *ForEachPartsWithDeclaration) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *ForEachPartsWithDeclaration) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -8165,7 +8461,7 @@ func NewForEachPartsWithIdentifier(identifier *SimpleIdentifier, inKeyword *scan
 
 func (n *ForEachPartsWithIdentifier) NodeKind() NodeKind { return KindForEachPartsWithIdentifier }
 
-func (n *ForEachPartsWithIdentifier) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *ForEachPartsWithIdentifier) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *ForEachPartsWithIdentifier) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -8244,6 +8540,15 @@ type ForEachPartsWithPattern struct {
 	metadata  NodeList[*Annotation]
 	keyword   *scanner.Token
 	pattern   DartPattern
+	variables []model.BindPatternVariableElementImpl
+}
+
+func (n *ForEachPartsWithPattern) Variables() []model.BindPatternVariableElementImpl {
+	return n.variables
+}
+
+func (n *ForEachPartsWithPattern) SetVariables(v []model.BindPatternVariableElementImpl) {
+	n.variables = v
 }
 
 func NewForEachPartsWithPattern(inKeyword *scanner.Token, iterable Expression, keyword *scanner.Token, metadata []*Annotation, pattern DartPattern) *ForEachPartsWithPattern {
@@ -8264,7 +8569,7 @@ func NewForEachPartsWithPattern(inKeyword *scanner.Token, iterable Expression, k
 
 func (n *ForEachPartsWithPattern) NodeKind() NodeKind { return KindForEachPartsWithPattern }
 
-func (n *ForEachPartsWithPattern) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *ForEachPartsWithPattern) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *ForEachPartsWithPattern) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -8360,7 +8665,12 @@ type ForElement struct {
 	forLoopParts     ForLoopParts
 	rightParenthesis *scanner.Token
 	body             CollectionElement
+	nameScope        model.Scope
 }
+
+func (n *ForElement) NameScope() model.Scope { return n.nameScope }
+
+func (n *ForElement) SetNameScope(v model.Scope) { n.nameScope = v }
 
 func NewForElement(awaitKeyword *scanner.Token, body CollectionElement, forKeyword *scanner.Token, forLoopParts ForLoopParts, leftParenthesis *scanner.Token, rightParenthesis *scanner.Token) *ForElement {
 	n := &ForElement{}
@@ -8381,7 +8691,7 @@ func NewForElement(awaitKeyword *scanner.Token, body CollectionElement, forKeywo
 
 func (n *ForElement) NodeKind() NodeKind { return KindForElement }
 
-func (n *ForElement) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *ForElement) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *ForElement) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -8487,7 +8797,7 @@ func NewFormalParameterDefaultClause(separator *scanner.Token, value Expression)
 
 func (n *FormalParameterDefaultClause) NodeKind() NodeKind { return KindFormalParameterDefaultClause }
 
-func (n *FormalParameterDefaultClause) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *FormalParameterDefaultClause) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *FormalParameterDefaultClause) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -8560,7 +8870,7 @@ func NewFormalParameterList(leftDelimiter *scanner.Token, leftParenthesis *scann
 
 func (n *FormalParameterList) NodeKind() NodeKind { return KindFormalParameterList }
 
-func (n *FormalParameterList) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *FormalParameterList) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *FormalParameterList) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -8622,7 +8932,7 @@ func NewForPartsWithDeclarations(condition Expression, leftSeparator *scanner.To
 
 func (n *ForPartsWithDeclarations) NodeKind() NodeKind { return KindForPartsWithDeclarations }
 
-func (n *ForPartsWithDeclarations) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *ForPartsWithDeclarations) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *ForPartsWithDeclarations) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -8737,7 +9047,7 @@ func NewForPartsWithExpression(condition Expression, initialization Expression, 
 
 func (n *ForPartsWithExpression) NodeKind() NodeKind { return KindForPartsWithExpression }
 
-func (n *ForPartsWithExpression) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *ForPartsWithExpression) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *ForPartsWithExpression) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -8855,7 +9165,7 @@ func NewForPartsWithPattern(condition Expression, leftSeparator *scanner.Token, 
 
 func (n *ForPartsWithPattern) NodeKind() NodeKind { return KindForPartsWithPattern }
 
-func (n *ForPartsWithPattern) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *ForPartsWithPattern) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *ForPartsWithPattern) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -8949,7 +9259,12 @@ type ForStatement struct {
 	forLoopParts     ForLoopParts
 	rightParenthesis *scanner.Token
 	body             Statement
+	nameScope        model.Scope
 }
+
+func (n *ForStatement) NameScope() model.Scope { return n.nameScope }
+
+func (n *ForStatement) SetNameScope(v model.Scope) { n.nameScope = v }
 
 func NewForStatement(awaitKeyword *scanner.Token, body Statement, forKeyword *scanner.Token, forLoopParts ForLoopParts, leftParenthesis *scanner.Token, rightParenthesis *scanner.Token) *ForStatement {
 	n := &ForStatement{}
@@ -8970,7 +9285,7 @@ func NewForStatement(awaitKeyword *scanner.Token, body Statement, forKeyword *sc
 
 func (n *ForStatement) NodeKind() NodeKind { return KindForStatement }
 
-func (n *ForStatement) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *ForStatement) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *ForStatement) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -9108,7 +9423,7 @@ func NewFunctionDeclaration(augmentKeyword *scanner.Token, comment *Comment, ext
 
 func (n *FunctionDeclaration) NodeKind() NodeKind { return KindFunctionDeclaration }
 
-func (n *FunctionDeclaration) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *FunctionDeclaration) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *FunctionDeclaration) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -9266,7 +9581,7 @@ func NewFunctionDeclarationStatement(functionDeclaration *FunctionDeclaration) *
 
 func (n *FunctionDeclarationStatement) NodeKind() NodeKind { return KindFunctionDeclarationStatement }
 
-func (n *FunctionDeclarationStatement) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *FunctionDeclarationStatement) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *FunctionDeclarationStatement) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -9324,6 +9639,7 @@ type FunctionExpression struct {
 	body                    FunctionBody
 	wasFunctionTypeSupplied bool
 	declaredFragment        model.ExecutableFragmentImpl
+	staticType              model.TypeImpl
 }
 
 func (n *FunctionExpression) DeclaredFragment() model.ExecutableFragmentImpl {
@@ -9333,6 +9649,10 @@ func (n *FunctionExpression) DeclaredFragment() model.ExecutableFragmentImpl {
 func (n *FunctionExpression) SetDeclaredFragment(v model.ExecutableFragmentImpl) {
 	n.declaredFragment = v
 }
+
+func (n *FunctionExpression) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *FunctionExpression) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewFunctionExpression(body FunctionBody, parameters *FormalParameterList, typeParameters *TypeParameterList) *FunctionExpression {
 	n := &FunctionExpression{}
@@ -9353,7 +9673,7 @@ func NewFunctionExpression(body FunctionBody, parameters *FormalParameterList, t
 
 func (n *FunctionExpression) NodeKind() NodeKind { return KindFunctionExpression }
 
-func (n *FunctionExpression) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *FunctionExpression) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *FunctionExpression) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -9478,11 +9798,35 @@ func (n *FunctionExpression) ReplaceChild(old, replacement Node) {
 
 type FunctionExpressionInvocation struct {
 	nodeBase
-	argumentList   *ArgumentList
-	typeArguments  *TypeArgumentList
-	isDotShorthand bool
-	function       Expression
+	argumentList      *ArgumentList
+	typeArguments     *TypeArgumentList
+	isDotShorthand    bool
+	function          Expression
+	element           model.ExecutableElement
+	staticType        model.TypeImpl
+	typeArgumentTypes []model.TypeImpl
+	staticInvokeType  model.TypeImpl
 }
+
+func (n *FunctionExpressionInvocation) Element() model.ExecutableElement { return n.element }
+
+func (n *FunctionExpressionInvocation) SetElement(v model.ExecutableElement) { n.element = v }
+
+func (n *FunctionExpressionInvocation) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *FunctionExpressionInvocation) SetStaticType(v model.TypeImpl) { n.staticType = v }
+
+func (n *FunctionExpressionInvocation) TypeArgumentTypes() []model.TypeImpl {
+	return n.typeArgumentTypes
+}
+
+func (n *FunctionExpressionInvocation) SetTypeArgumentTypes(v []model.TypeImpl) {
+	n.typeArgumentTypes = v
+}
+
+func (n *FunctionExpressionInvocation) StaticInvokeType() model.TypeImpl { return n.staticInvokeType }
+
+func (n *FunctionExpressionInvocation) SetStaticInvokeType(v model.TypeImpl) { n.staticInvokeType = v }
 
 func NewFunctionExpressionInvocation(argumentList *ArgumentList, function Expression, typeArguments *TypeArgumentList) *FunctionExpressionInvocation {
 	n := &FunctionExpressionInvocation{}
@@ -9503,7 +9847,7 @@ func NewFunctionExpressionInvocation(argumentList *ArgumentList, function Expres
 
 func (n *FunctionExpressionInvocation) NodeKind() NodeKind { return KindFunctionExpressionInvocation }
 
-func (n *FunctionExpressionInvocation) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *FunctionExpressionInvocation) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *FunctionExpressionInvocation) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -9630,10 +9974,20 @@ func (n *FunctionExpressionInvocation) ReplaceChild(old, replacement Node) {
 
 type FunctionReference struct {
 	nodeBase
-	isDotShorthand bool
-	function       Expression
-	typeArguments  *TypeArgumentList
+	isDotShorthand    bool
+	function          Expression
+	typeArguments     *TypeArgumentList
+	typeArgumentTypes []model.TypeImpl
+	staticType        model.TypeImpl
 }
+
+func (n *FunctionReference) TypeArgumentTypes() []model.TypeImpl { return n.typeArgumentTypes }
+
+func (n *FunctionReference) SetTypeArgumentTypes(v []model.TypeImpl) { n.typeArgumentTypes = v }
+
+func (n *FunctionReference) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *FunctionReference) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewFunctionReference(function Expression, typeArguments *TypeArgumentList) *FunctionReference {
 	n := &FunctionReference{}
@@ -9650,7 +10004,7 @@ func NewFunctionReference(function Expression, typeArguments *TypeArgumentList) 
 
 func (n *FunctionReference) NodeKind() NodeKind { return KindFunctionReference }
 
-func (n *FunctionReference) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *FunctionReference) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *FunctionReference) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -9806,7 +10160,7 @@ func NewFunctionTypeAlias(augmentKeyword *scanner.Token, comment *Comment, metad
 
 func (n *FunctionTypeAlias) NodeKind() NodeKind { return KindFunctionTypeAlias }
 
-func (n *FunctionTypeAlias) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *FunctionTypeAlias) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *FunctionTypeAlias) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -9976,8 +10330,7 @@ func (n *FunctionTypedFormalParameterSuffix) NodeKind() NodeKind {
 }
 
 func (n *FunctionTypedFormalParameterSuffix) Accept(visitor any) any {
-	dispatchVisit(visitor, n)
-	return nil
+	return dispatchVisit(visitor, n)
 }
 
 func (n *FunctionTypedFormalParameterSuffix) VisitChildren(visitor any) { visitChildren(visitor, n) }
@@ -10105,7 +10458,7 @@ func NewGenericFunctionType(functionKeyword *scanner.Token, parameters *FormalPa
 
 func (n *GenericFunctionType) NodeKind() NodeKind { return KindGenericFunctionType }
 
-func (n *GenericFunctionType) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *GenericFunctionType) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *GenericFunctionType) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -10248,7 +10601,7 @@ func NewGenericTypeAlias(augmentKeyword *scanner.Token, comment *Comment, equals
 
 func (n *GenericTypeAlias) NodeKind() NodeKind { return KindGenericTypeAlias }
 
-func (n *GenericTypeAlias) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *GenericTypeAlias) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *GenericTypeAlias) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -10385,6 +10738,15 @@ type GuardedPattern struct {
 	nodeBase
 	pattern    DartPattern
 	whenClause *WhenClause
+	variables  *model.OrderedMap[string, model.PatternVariableElementImpl]
+}
+
+func (n *GuardedPattern) Variables() *model.OrderedMap[string, model.PatternVariableElementImpl] {
+	return n.variables
+}
+
+func (n *GuardedPattern) SetVariables(v *model.OrderedMap[string, model.PatternVariableElementImpl]) {
+	n.variables = v
 }
 
 func NewGuardedPattern(pattern DartPattern, whenClause *WhenClause) *GuardedPattern {
@@ -10402,7 +10764,7 @@ func NewGuardedPattern(pattern DartPattern, whenClause *WhenClause) *GuardedPatt
 
 func (n *GuardedPattern) NodeKind() NodeKind { return KindGuardedPattern }
 
-func (n *GuardedPattern) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *GuardedPattern) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *GuardedPattern) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -10481,7 +10843,7 @@ func NewHideCombinator(hiddenNames []*SimpleIdentifier, keyword *scanner.Token) 
 
 func (n *HideCombinator) NodeKind() NodeKind { return KindHideCombinator }
 
-func (n *HideCombinator) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *HideCombinator) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *HideCombinator) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -10567,7 +10929,7 @@ func NewIfElement(caseClause *CaseClause, elseElement CollectionElement, elseKey
 
 func (n *IfElement) NodeKind() NodeKind { return KindIfElement }
 
-func (n *IfElement) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *IfElement) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *IfElement) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -10729,7 +11091,7 @@ func NewIfStatement(caseClause *CaseClause, elseKeyword *scanner.Token, elseStat
 
 func (n *IfStatement) NodeKind() NodeKind { return KindIfStatement }
 
-func (n *IfStatement) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *IfStatement) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *IfStatement) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -10867,7 +11229,7 @@ func NewImplementsClause(implementsKeyword *scanner.Token, interfaces []*NamedTy
 
 func (n *ImplementsClause) NodeKind() NodeKind { return KindImplementsClause }
 
-func (n *ImplementsClause) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *ImplementsClause) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *ImplementsClause) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -10914,9 +11276,24 @@ func (n *ImplementsClause) ReplaceChild(old, replacement Node) {
 
 type ImplicitCallReference struct {
 	nodeBase
-	expression    Expression
-	typeArguments *TypeArgumentList
+	expression        Expression
+	typeArguments     *TypeArgumentList
+	element           model.MethodElement
+	typeArgumentTypes []model.DartType
+	staticType        model.TypeImpl
 }
+
+func (n *ImplicitCallReference) Element() model.MethodElement { return n.element }
+
+func (n *ImplicitCallReference) SetElement(v model.MethodElement) { n.element = v }
+
+func (n *ImplicitCallReference) TypeArgumentTypes() []model.DartType { return n.typeArgumentTypes }
+
+func (n *ImplicitCallReference) SetTypeArgumentTypes(v []model.DartType) { n.typeArgumentTypes = v }
+
+func (n *ImplicitCallReference) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *ImplicitCallReference) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewImplicitCallReference(expression Expression, typeArguments *TypeArgumentList) *ImplicitCallReference {
 	n := &ImplicitCallReference{}
@@ -10933,7 +11310,7 @@ func NewImplicitCallReference(expression Expression, typeArguments *TypeArgument
 
 func (n *ImplicitCallReference) NodeKind() NodeKind { return KindImplicitCallReference }
 
-func (n *ImplicitCallReference) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *ImplicitCallReference) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *ImplicitCallReference) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -11080,7 +11457,7 @@ func NewImportDirective(asKeyword *scanner.Token, combinators []Combinator, comm
 
 func (n *ImportDirective) NodeKind() NodeKind { return KindImportDirective }
 
-func (n *ImportDirective) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *ImportDirective) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *ImportDirective) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -11236,7 +11613,7 @@ func NewImportPrefixReference(name *scanner.Token, period *scanner.Token) *Impor
 
 func (n *ImportPrefixReference) NodeKind() NodeKind { return KindImportPrefixReference }
 
-func (n *ImportPrefixReference) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *ImportPrefixReference) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *ImportPrefixReference) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -11286,7 +11663,17 @@ type IndexExpression struct {
 	leftBracket    *scanner.Token
 	index          Expression
 	rightBracket   *scanner.Token
+	element        model.MethodElement
+	staticType     model.TypeImpl
 }
+
+func (n *IndexExpression) Element() model.MethodElement { return n.element }
+
+func (n *IndexExpression) SetElement(v model.MethodElement) { n.element = v }
+
+func (n *IndexExpression) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *IndexExpression) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewIndexExpression(index Expression, leftBracket *scanner.Token, period *scanner.Token, question *scanner.Token, rightBracket *scanner.Token, target Expression) *IndexExpression {
 	n := &IndexExpression{}
@@ -11307,7 +11694,7 @@ func NewIndexExpression(index Expression, leftBracket *scanner.Token, period *sc
 
 func (n *IndexExpression) NodeKind() NodeKind { return KindIndexExpression }
 
-func (n *IndexExpression) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *IndexExpression) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *IndexExpression) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -11445,7 +11832,12 @@ type InstanceCreationExpression struct {
 	constructorName *ConstructorName
 	typeArguments   *TypeArgumentList
 	argumentList    *ArgumentList
+	staticType      model.TypeImpl
 }
+
+func (n *InstanceCreationExpression) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *InstanceCreationExpression) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewInstanceCreationExpression(argumentList *ArgumentList, constructorName *ConstructorName, keyword *scanner.Token, typeArguments *TypeArgumentList) *InstanceCreationExpression {
 	n := &InstanceCreationExpression{}
@@ -11467,7 +11859,7 @@ func NewInstanceCreationExpression(argumentList *ArgumentList, constructorName *
 
 func (n *InstanceCreationExpression) NodeKind() NodeKind { return KindInstanceCreationExpression }
 
-func (n *InstanceCreationExpression) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *InstanceCreationExpression) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *InstanceCreationExpression) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -11594,9 +11986,14 @@ func (n *InstanceCreationExpression) ReplaceChild(old, replacement Node) {
 
 type IntegerLiteral struct {
 	nodeBase
-	literal *scanner.Token
-	value   *int
+	literal    *scanner.Token
+	value      *int
+	staticType model.TypeImpl
 }
+
+func (n *IntegerLiteral) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *IntegerLiteral) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewIntegerLiteral(literal *scanner.Token, value *int) *IntegerLiteral {
 	n := &IntegerLiteral{}
@@ -11607,7 +12004,7 @@ func NewIntegerLiteral(literal *scanner.Token, value *int) *IntegerLiteral {
 
 func (n *IntegerLiteral) NodeKind() NodeKind { return KindIntegerLiteral }
 
-func (n *IntegerLiteral) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *IntegerLiteral) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *IntegerLiteral) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -11701,7 +12098,7 @@ func NewInterpolationExpression(expression Expression, leftBracket *scanner.Toke
 
 func (n *InterpolationExpression) NodeKind() NodeKind { return KindInterpolationExpression }
 
-func (n *InterpolationExpression) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *InterpolationExpression) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *InterpolationExpression) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -11778,7 +12175,7 @@ func NewInterpolationString(contents *scanner.Token, value string) *Interpolatio
 
 func (n *InterpolationString) NodeKind() NodeKind { return KindInterpolationString }
 
-func (n *InterpolationString) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *InterpolationString) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *InterpolationString) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -11822,7 +12219,12 @@ type IsExpression struct {
 	isOperator  *scanner.Token
 	notOperator *scanner.Token
 	type_       TypeAnnotation
+	staticType  model.TypeImpl
 }
+
+func (n *IsExpression) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *IsExpression) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewIsExpression(expression Expression, isOperator *scanner.Token, notOperator *scanner.Token, type_ TypeAnnotation) *IsExpression {
 	n := &IsExpression{}
@@ -11841,7 +12243,7 @@ func NewIsExpression(expression Expression, isOperator *scanner.Token, notOperat
 
 func (n *IsExpression) NodeKind() NodeKind { return KindIsExpression }
 
-func (n *IsExpression) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *IsExpression) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *IsExpression) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -11966,7 +12368,7 @@ func NewLabeledStatement(labels []*Label, statement Statement) *LabeledStatement
 
 func (n *LabeledStatement) NodeKind() NodeKind { return KindLabeledStatement }
 
-func (n *LabeledStatement) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *LabeledStatement) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *LabeledStatement) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -12026,9 +12428,14 @@ func (n *LabeledStatement) ReplaceChild(old, replacement Node) {
 
 type Label struct {
 	nodeBase
-	name  *scanner.Token
-	colon *scanner.Token
+	name             *scanner.Token
+	colon            *scanner.Token
+	declaredFragment model.LabelFragmentImpl
 }
+
+func (n *Label) DeclaredFragment() model.LabelFragmentImpl { return n.declaredFragment }
+
+func (n *Label) SetDeclaredFragment(v model.LabelFragmentImpl) { n.declaredFragment = v }
 
 func NewLabel(colon *scanner.Token, name *scanner.Token) *Label {
 	n := &Label{}
@@ -12039,7 +12446,7 @@ func NewLabel(colon *scanner.Token, name *scanner.Token) *Label {
 
 func (n *Label) NodeKind() NodeKind { return KindLabel }
 
-func (n *Label) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *Label) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *Label) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -12080,8 +12487,13 @@ func (n *Label) ReplaceChild(old, replacement Node) {
 
 type LabelReference struct {
 	nodeBase
-	name *scanner.Token
+	name    *scanner.Token
+	element model.LabelElement
 }
+
+func (n *LabelReference) Element() model.LabelElement { return n.element }
+
+func (n *LabelReference) SetElement(v model.LabelElement) { n.element = v }
 
 func NewLabelReference(name *scanner.Token) *LabelReference {
 	n := &LabelReference{}
@@ -12091,7 +12503,7 @@ func NewLabelReference(name *scanner.Token) *LabelReference {
 
 func (n *LabelReference) NodeKind() NodeKind { return KindLabelReference }
 
-func (n *LabelReference) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *LabelReference) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *LabelReference) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -12157,7 +12569,7 @@ func NewLibraryDirective(comment *Comment, libraryKeyword *scanner.Token, metada
 
 func (n *LibraryDirective) NodeKind() NodeKind { return KindLibraryDirective }
 
-func (n *LibraryDirective) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *LibraryDirective) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *LibraryDirective) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -12254,7 +12666,12 @@ type ListLiteral struct {
 	leftBracket   *scanner.Token
 	elements      NodeList[CollectionElement]
 	rightBracket  *scanner.Token
+	staticType    model.TypeImpl
 }
+
+func (n *ListLiteral) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *ListLiteral) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewListLiteral(constKeyword *scanner.Token, elements []CollectionElement, leftBracket *scanner.Token, rightBracket *scanner.Token, typeArguments *TypeArgumentList) *ListLiteral {
 	n := &ListLiteral{}
@@ -12271,7 +12688,7 @@ func NewListLiteral(constKeyword *scanner.Token, elements []CollectionElement, l
 
 func (n *ListLiteral) NodeKind() NodeKind { return KindListLiteral }
 
-func (n *ListLiteral) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *ListLiteral) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *ListLiteral) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -12389,11 +12806,21 @@ func (n *ListLiteral) ReplaceChild(old, replacement Node) {
 
 type ListPattern struct {
 	nodeBase
-	typeArguments *TypeArgumentList
-	leftBracket   *scanner.Token
-	elements      NodeList[ListPatternElement]
-	rightBracket  *scanner.Token
+	typeArguments    *TypeArgumentList
+	leftBracket      *scanner.Token
+	elements         NodeList[ListPatternElement]
+	rightBracket     *scanner.Token
+	requiredType     model.TypeImpl
+	matchedValueType model.TypeImpl
 }
+
+func (n *ListPattern) RequiredType() model.TypeImpl { return n.requiredType }
+
+func (n *ListPattern) SetRequiredType(v model.TypeImpl) { n.requiredType = v }
+
+func (n *ListPattern) MatchedValueType() model.TypeImpl { return n.matchedValueType }
+
+func (n *ListPattern) SetMatchedValueType(v model.TypeImpl) { n.matchedValueType = v }
 
 func NewListPattern(elements []ListPatternElement, leftBracket *scanner.Token, rightBracket *scanner.Token, typeArguments *TypeArgumentList) *ListPattern {
 	n := &ListPattern{}
@@ -12409,7 +12836,7 @@ func NewListPattern(elements []ListPatternElement, leftBracket *scanner.Token, r
 
 func (n *ListPattern) NodeKind() NodeKind { return KindListPattern }
 
-func (n *ListPattern) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *ListPattern) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *ListPattern) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -12489,10 +12916,15 @@ func (n *ListPattern) ReplaceChild(old, replacement Node) {
 
 type LogicalAndPattern struct {
 	nodeBase
-	leftOperand  DartPattern
-	operator     *scanner.Token
-	rightOperand DartPattern
+	leftOperand      DartPattern
+	operator         *scanner.Token
+	rightOperand     DartPattern
+	matchedValueType model.TypeImpl
 }
+
+func (n *LogicalAndPattern) MatchedValueType() model.TypeImpl { return n.matchedValueType }
+
+func (n *LogicalAndPattern) SetMatchedValueType(v model.TypeImpl) { n.matchedValueType = v }
 
 func NewLogicalAndPattern(leftOperand DartPattern, operator *scanner.Token, rightOperand DartPattern) *LogicalAndPattern {
 	n := &LogicalAndPattern{}
@@ -12510,7 +12942,7 @@ func NewLogicalAndPattern(leftOperand DartPattern, operator *scanner.Token, righ
 
 func (n *LogicalAndPattern) NodeKind() NodeKind { return KindLogicalAndPattern }
 
-func (n *LogicalAndPattern) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *LogicalAndPattern) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *LogicalAndPattern) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -12590,10 +13022,15 @@ func (n *LogicalAndPattern) ReplaceChild(old, replacement Node) {
 
 type LogicalOrPattern struct {
 	nodeBase
-	leftOperand  DartPattern
-	operator     *scanner.Token
-	rightOperand DartPattern
+	leftOperand      DartPattern
+	operator         *scanner.Token
+	rightOperand     DartPattern
+	matchedValueType model.TypeImpl
 }
+
+func (n *LogicalOrPattern) MatchedValueType() model.TypeImpl { return n.matchedValueType }
+
+func (n *LogicalOrPattern) SetMatchedValueType(v model.TypeImpl) { n.matchedValueType = v }
 
 func NewLogicalOrPattern(leftOperand DartPattern, operator *scanner.Token, rightOperand DartPattern) *LogicalOrPattern {
 	n := &LogicalOrPattern{}
@@ -12611,7 +13048,7 @@ func NewLogicalOrPattern(leftOperand DartPattern, operator *scanner.Token, right
 
 func (n *LogicalOrPattern) NodeKind() NodeKind { return KindLogicalOrPattern }
 
-func (n *LogicalOrPattern) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *LogicalOrPattern) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *LogicalOrPattern) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -12716,7 +13153,7 @@ func NewMapLiteralEntry(key Expression, keyQuestion *scanner.Token, separator *s
 
 func (n *MapLiteralEntry) NodeKind() NodeKind { return KindMapLiteralEntry }
 
-func (n *MapLiteralEntry) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *MapLiteralEntry) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *MapLiteralEntry) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -12820,7 +13257,7 @@ func NewMapPatternEntry(key Expression, separator *scanner.Token, value DartPatt
 
 func (n *MapPatternEntry) NodeKind() NodeKind { return KindMapPatternEntry }
 
-func (n *MapPatternEntry) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *MapPatternEntry) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *MapPatternEntry) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -12890,11 +13327,21 @@ func (n *MapPatternEntry) ReplaceChild(old, replacement Node) {
 
 type MapPattern struct {
 	nodeBase
-	typeArguments *TypeArgumentList
-	leftBracket   *scanner.Token
-	elements      NodeList[MapPatternElement]
-	rightBracket  *scanner.Token
+	typeArguments    *TypeArgumentList
+	leftBracket      *scanner.Token
+	elements         NodeList[MapPatternElement]
+	rightBracket     *scanner.Token
+	requiredType     model.TypeImpl
+	matchedValueType model.TypeImpl
 }
+
+func (n *MapPattern) RequiredType() model.TypeImpl { return n.requiredType }
+
+func (n *MapPattern) SetRequiredType(v model.TypeImpl) { n.requiredType = v }
+
+func (n *MapPattern) MatchedValueType() model.TypeImpl { return n.matchedValueType }
+
+func (n *MapPattern) SetMatchedValueType(v model.TypeImpl) { n.matchedValueType = v }
 
 func NewMapPattern(elements []MapPatternElement, leftBracket *scanner.Token, rightBracket *scanner.Token, typeArguments *TypeArgumentList) *MapPattern {
 	n := &MapPattern{}
@@ -12910,7 +13357,7 @@ func NewMapPattern(elements []MapPatternElement, leftBracket *scanner.Token, rig
 
 func (n *MapPattern) NodeKind() NodeKind { return KindMapPattern }
 
-func (n *MapPattern) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *MapPattern) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *MapPattern) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -13057,7 +13504,7 @@ func NewMethodDeclaration(augmentKeyword *scanner.Token, body FunctionBody, comm
 
 func (n *MethodDeclaration) NodeKind() NodeKind { return KindMethodDeclaration }
 
-func (n *MethodDeclaration) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *MethodDeclaration) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *MethodDeclaration) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -13243,13 +13690,33 @@ func (n *MethodDeclaration) ReplaceChild(old, replacement Node) {
 
 type MethodInvocation struct {
 	nodeBase
-	argumentList   *ArgumentList
-	typeArguments  *TypeArgumentList
-	isDotShorthand bool
-	target         Expression
-	operator       *scanner.Token
-	methodName     *SimpleIdentifier
+	argumentList      *ArgumentList
+	typeArguments     *TypeArgumentList
+	isDotShorthand    bool
+	target            Expression
+	operator          *scanner.Token
+	methodName        *SimpleIdentifier
+	methodNameType    model.DartType
+	staticType        model.TypeImpl
+	typeArgumentTypes []model.TypeImpl
+	staticInvokeType  model.TypeImpl
 }
+
+func (n *MethodInvocation) MethodNameType() model.DartType { return n.methodNameType }
+
+func (n *MethodInvocation) SetMethodNameType(v model.DartType) { n.methodNameType = v }
+
+func (n *MethodInvocation) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *MethodInvocation) SetStaticType(v model.TypeImpl) { n.staticType = v }
+
+func (n *MethodInvocation) TypeArgumentTypes() []model.TypeImpl { return n.typeArgumentTypes }
+
+func (n *MethodInvocation) SetTypeArgumentTypes(v []model.TypeImpl) { n.typeArgumentTypes = v }
+
+func (n *MethodInvocation) StaticInvokeType() model.TypeImpl { return n.staticInvokeType }
+
+func (n *MethodInvocation) SetStaticInvokeType(v model.TypeImpl) { n.staticInvokeType = v }
 
 func NewMethodInvocation(argumentList *ArgumentList, methodName *SimpleIdentifier, operator *scanner.Token, target Expression, typeArguments *TypeArgumentList) *MethodInvocation {
 	n := &MethodInvocation{}
@@ -13275,7 +13742,7 @@ func NewMethodInvocation(argumentList *ArgumentList, methodName *SimpleIdentifie
 
 func (n *MethodInvocation) NodeKind() NodeKind { return KindMethodInvocation }
 
-func (n *MethodInvocation) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *MethodInvocation) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *MethodInvocation) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -13486,7 +13953,7 @@ func NewMixinDeclaration(augmentKeyword *scanner.Token, baseKeyword *scanner.Tok
 
 func (n *MixinDeclaration) NodeKind() NodeKind { return KindMixinDeclaration }
 
-func (n *MixinDeclaration) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *MixinDeclaration) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *MixinDeclaration) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -13663,7 +14130,7 @@ func NewMixinOnClause(onKeyword *scanner.Token, superclassConstraints []*NamedTy
 
 func (n *MixinOnClause) NodeKind() NodeKind { return KindMixinOnClause }
 
-func (n *MixinOnClause) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *MixinOnClause) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *MixinOnClause) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -13730,7 +14197,7 @@ func NewNamedArgument(argumentExpression Expression, colon *scanner.Token, name 
 
 func (n *NamedArgument) NodeKind() NodeKind { return KindNamedArgument }
 
-func (n *NamedArgument) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *NamedArgument) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *NamedArgument) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -13822,7 +14289,7 @@ func NewNamedType(importPrefix *ImportPrefixReference, name *scanner.Token, ques
 
 func (n *NamedType) NodeKind() NodeKind { return KindNamedType }
 
-func (n *NamedType) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *NamedType) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *NamedType) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -13922,7 +14389,7 @@ func NewNameWithTypeParameters(typeName *scanner.Token, typeParameters *TypePara
 
 func (n *NameWithTypeParameters) NodeKind() NodeKind { return KindNameWithTypeParameters }
 
-func (n *NameWithTypeParameters) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *NameWithTypeParameters) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *NameWithTypeParameters) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -13997,7 +14464,7 @@ func NewNativeClause(name StringLiteral, nativeKeyword *scanner.Token) *NativeCl
 
 func (n *NativeClause) NodeKind() NodeKind { return KindNativeClause }
 
-func (n *NativeClause) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *NativeClause) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *NativeClause) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -14052,10 +14519,20 @@ func (n *NativeClause) ReplaceChild(old, replacement Node) {
 
 type NativeFunctionBody struct {
 	nodeBase
-	nativeKeyword *scanner.Token
-	stringLiteral StringLiteral
-	semicolon     *scanner.Token
+	nativeKeyword     *scanner.Token
+	stringLiteral     StringLiteral
+	semicolon         *scanner.Token
+	localVariableInfo *LocalVariableInfo
+	bodyContext       any
 }
+
+func (n *NativeFunctionBody) LocalVariableInfo() *LocalVariableInfo { return n.localVariableInfo }
+
+func (n *NativeFunctionBody) SetLocalVariableInfo(v *LocalVariableInfo) { n.localVariableInfo = v }
+
+func (n *NativeFunctionBody) BodyContext() any { return n.bodyContext }
+
+func (n *NativeFunctionBody) SetBodyContext(v any) { n.bodyContext = v }
 
 func NewNativeFunctionBody(nativeKeyword *scanner.Token, semicolon *scanner.Token, stringLiteral StringLiteral) *NativeFunctionBody {
 	n := &NativeFunctionBody{}
@@ -14070,7 +14547,7 @@ func NewNativeFunctionBody(nativeKeyword *scanner.Token, semicolon *scanner.Toke
 
 func (n *NativeFunctionBody) NodeKind() NodeKind { return KindNativeFunctionBody }
 
-func (n *NativeFunctionBody) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *NativeFunctionBody) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *NativeFunctionBody) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -14145,9 +14622,14 @@ func (n *NativeFunctionBody) ReplaceChild(old, replacement Node) {
 
 type NullAssertPattern struct {
 	nodeBase
-	pattern  DartPattern
-	operator *scanner.Token
+	pattern          DartPattern
+	operator         *scanner.Token
+	matchedValueType model.TypeImpl
 }
+
+func (n *NullAssertPattern) MatchedValueType() model.TypeImpl { return n.matchedValueType }
+
+func (n *NullAssertPattern) SetMatchedValueType(v model.TypeImpl) { n.matchedValueType = v }
 
 func NewNullAssertPattern(operator *scanner.Token, pattern DartPattern) *NullAssertPattern {
 	n := &NullAssertPattern{}
@@ -14161,7 +14643,7 @@ func NewNullAssertPattern(operator *scanner.Token, pattern DartPattern) *NullAss
 
 func (n *NullAssertPattern) NodeKind() NodeKind { return KindNullAssertPattern }
 
-func (n *NullAssertPattern) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *NullAssertPattern) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *NullAssertPattern) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -14241,7 +14723,7 @@ func NewNullAwareElement(question *scanner.Token, value Expression) *NullAwareEl
 
 func (n *NullAwareElement) NodeKind() NodeKind { return KindNullAwareElement }
 
-func (n *NullAwareElement) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *NullAwareElement) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *NullAwareElement) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -14295,9 +14777,14 @@ func (n *NullAwareElement) ReplaceChild(old, replacement Node) {
 
 type NullCheckPattern struct {
 	nodeBase
-	pattern  DartPattern
-	operator *scanner.Token
+	pattern          DartPattern
+	operator         *scanner.Token
+	matchedValueType model.TypeImpl
 }
+
+func (n *NullCheckPattern) MatchedValueType() model.TypeImpl { return n.matchedValueType }
+
+func (n *NullCheckPattern) SetMatchedValueType(v model.TypeImpl) { n.matchedValueType = v }
 
 func NewNullCheckPattern(operator *scanner.Token, pattern DartPattern) *NullCheckPattern {
 	n := &NullCheckPattern{}
@@ -14311,7 +14798,7 @@ func NewNullCheckPattern(operator *scanner.Token, pattern DartPattern) *NullChec
 
 func (n *NullCheckPattern) NodeKind() NodeKind { return KindNullCheckPattern }
 
-func (n *NullCheckPattern) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *NullCheckPattern) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *NullCheckPattern) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -14375,8 +14862,13 @@ func (n *NullCheckPattern) ReplaceChild(old, replacement Node) {
 
 type NullLiteral struct {
 	nodeBase
-	literal *scanner.Token
+	literal    *scanner.Token
+	staticType model.TypeImpl
 }
+
+func (n *NullLiteral) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *NullLiteral) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewNullLiteral(literal *scanner.Token) *NullLiteral {
 	n := &NullLiteral{}
@@ -14386,7 +14878,7 @@ func NewNullLiteral(literal *scanner.Token) *NullLiteral {
 
 func (n *NullLiteral) NodeKind() NodeKind { return KindNullLiteral }
 
-func (n *NullLiteral) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *NullLiteral) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *NullLiteral) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -14464,7 +14956,12 @@ type ObjectPattern struct {
 	leftParenthesis  *scanner.Token
 	fields           NodeList[*PatternField]
 	rightParenthesis *scanner.Token
+	matchedValueType model.TypeImpl
 }
+
+func (n *ObjectPattern) MatchedValueType() model.TypeImpl { return n.matchedValueType }
+
+func (n *ObjectPattern) SetMatchedValueType(v model.TypeImpl) { n.matchedValueType = v }
 
 func NewObjectPattern(fields []*PatternField, leftParenthesis *scanner.Token, rightParenthesis *scanner.Token, type_ *NamedType) *ObjectPattern {
 	n := &ObjectPattern{}
@@ -14480,7 +14977,7 @@ func NewObjectPattern(fields []*PatternField, leftParenthesis *scanner.Token, ri
 
 func (n *ObjectPattern) NodeKind() NodeKind { return KindObjectPattern }
 
-func (n *ObjectPattern) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *ObjectPattern) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *ObjectPattern) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -14560,7 +15057,12 @@ type ParenthesizedExpression struct {
 	leftParenthesis  *scanner.Token
 	expression       Expression
 	rightParenthesis *scanner.Token
+	staticType       model.TypeImpl
 }
+
+func (n *ParenthesizedExpression) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *ParenthesizedExpression) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewParenthesizedExpression(expression Expression, leftParenthesis *scanner.Token, rightParenthesis *scanner.Token) *ParenthesizedExpression {
 	n := &ParenthesizedExpression{}
@@ -14575,7 +15077,7 @@ func NewParenthesizedExpression(expression Expression, leftParenthesis *scanner.
 
 func (n *ParenthesizedExpression) NodeKind() NodeKind { return KindParenthesizedExpression }
 
-func (n *ParenthesizedExpression) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *ParenthesizedExpression) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *ParenthesizedExpression) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -14673,7 +15175,12 @@ type ParenthesizedPattern struct {
 	leftParenthesis  *scanner.Token
 	pattern          DartPattern
 	rightParenthesis *scanner.Token
+	matchedValueType model.TypeImpl
 }
+
+func (n *ParenthesizedPattern) MatchedValueType() model.TypeImpl { return n.matchedValueType }
+
+func (n *ParenthesizedPattern) SetMatchedValueType(v model.TypeImpl) { n.matchedValueType = v }
 
 func NewParenthesizedPattern(leftParenthesis *scanner.Token, pattern DartPattern, rightParenthesis *scanner.Token) *ParenthesizedPattern {
 	n := &ParenthesizedPattern{}
@@ -14688,7 +15195,7 @@ func NewParenthesizedPattern(leftParenthesis *scanner.Token, pattern DartPattern
 
 func (n *ParenthesizedPattern) NodeKind() NodeKind { return KindParenthesizedPattern }
 
-func (n *ParenthesizedPattern) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *ParenthesizedPattern) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *ParenthesizedPattern) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -14787,7 +15294,7 @@ func NewPartDirective(comment *Comment, metadata []*Annotation, partKeyword *sca
 
 func (n *PartDirective) NodeKind() NodeKind { return KindPartDirective }
 
-func (n *PartDirective) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *PartDirective) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *PartDirective) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -14913,7 +15420,7 @@ func NewPartOfDirective(comment *Comment, libraryName *DottedName, metadata []*A
 
 func (n *PartOfDirective) NodeKind() NodeKind { return KindPartOfDirective }
 
-func (n *PartOfDirective) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *PartOfDirective) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *PartOfDirective) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -15026,10 +15533,20 @@ func (n *PartOfDirective) ReplaceChild(old, replacement Node) {
 
 type PatternAssignment struct {
 	nodeBase
-	pattern    DartPattern
-	equals     *scanner.Token
-	expression Expression
+	pattern           DartPattern
+	equals            *scanner.Token
+	expression        Expression
+	patternTypeSchema model.TypeImpl
+	staticType        model.TypeImpl
 }
+
+func (n *PatternAssignment) PatternTypeSchema() model.TypeImpl { return n.patternTypeSchema }
+
+func (n *PatternAssignment) SetPatternTypeSchema(v model.TypeImpl) { n.patternTypeSchema = v }
+
+func (n *PatternAssignment) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *PatternAssignment) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewPatternAssignment(equals *scanner.Token, expression Expression, pattern DartPattern) *PatternAssignment {
 	n := &PatternAssignment{}
@@ -15047,7 +15564,7 @@ func NewPatternAssignment(equals *scanner.Token, expression Expression, pattern 
 
 func (n *PatternAssignment) NodeKind() NodeKind { return KindPatternAssignment }
 
-func (n *PatternAssignment) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *PatternAssignment) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *PatternAssignment) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -15153,7 +15670,12 @@ type PatternField struct {
 	nodeBase
 	name    *PatternFieldName
 	pattern DartPattern
+	element model.Element
 }
+
+func (n *PatternField) Element() model.Element { return n.element }
+
+func (n *PatternField) SetElement(v model.Element) { n.element = v }
 
 func NewPatternField(name *PatternFieldName, pattern DartPattern) *PatternField {
 	n := &PatternField{}
@@ -15170,7 +15692,7 @@ func NewPatternField(name *PatternFieldName, pattern DartPattern) *PatternField 
 
 func (n *PatternField) NodeKind() NodeKind { return KindPatternField }
 
-func (n *PatternField) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *PatternField) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *PatternField) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -15249,7 +15771,7 @@ func NewPatternFieldName(colon *scanner.Token, name *scanner.Token) *PatternFiel
 
 func (n *PatternFieldName) NodeKind() NodeKind { return KindPatternFieldName }
 
-func (n *PatternFieldName) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *PatternFieldName) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *PatternFieldName) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -15299,6 +15821,20 @@ type PatternVariableDeclaration struct {
 	pattern              DartPattern
 	equals               *scanner.Token
 	expression           Expression
+	patternTypeSchema    model.TypeImpl
+	elements             []model.BindPatternVariableElementImpl
+}
+
+func (n *PatternVariableDeclaration) PatternTypeSchema() model.TypeImpl { return n.patternTypeSchema }
+
+func (n *PatternVariableDeclaration) SetPatternTypeSchema(v model.TypeImpl) { n.patternTypeSchema = v }
+
+func (n *PatternVariableDeclaration) Elements() []model.BindPatternVariableElementImpl {
+	return n.elements
+}
+
+func (n *PatternVariableDeclaration) SetElements(v []model.BindPatternVariableElementImpl) {
+	n.elements = v
 }
 
 func NewPatternVariableDeclaration(comment *Comment, equals *scanner.Token, expression Expression, keyword *scanner.Token, metadata []*Annotation, pattern DartPattern) *PatternVariableDeclaration {
@@ -15323,7 +15859,7 @@ func NewPatternVariableDeclaration(comment *Comment, equals *scanner.Token, expr
 
 func (n *PatternVariableDeclaration) NodeKind() NodeKind { return KindPatternVariableDeclaration }
 
-func (n *PatternVariableDeclaration) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *PatternVariableDeclaration) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *PatternVariableDeclaration) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -15450,8 +15986,7 @@ func (n *PatternVariableDeclarationStatement) NodeKind() NodeKind {
 }
 
 func (n *PatternVariableDeclarationStatement) Accept(visitor any) any {
-	dispatchVisit(visitor, n)
-	return nil
+	return dispatchVisit(visitor, n)
 }
 
 func (n *PatternVariableDeclarationStatement) VisitChildren(visitor any) { visitChildren(visitor, n) }
@@ -15513,7 +16048,37 @@ type PostfixExpression struct {
 	isDotShorthand bool
 	operand        Expression
 	operator       *scanner.Token
+	element        model.MethodElement
+	staticType     model.TypeImpl
+	readElement    model.Element
+	writeElement   model.Element
+	readType       model.TypeImpl
+	writeType      model.TypeImpl
 }
+
+func (n *PostfixExpression) Element() model.MethodElement { return n.element }
+
+func (n *PostfixExpression) SetElement(v model.MethodElement) { n.element = v }
+
+func (n *PostfixExpression) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *PostfixExpression) SetStaticType(v model.TypeImpl) { n.staticType = v }
+
+func (n *PostfixExpression) ReadElement() model.Element { return n.readElement }
+
+func (n *PostfixExpression) SetReadElement(v model.Element) { n.readElement = v }
+
+func (n *PostfixExpression) WriteElement() model.Element { return n.writeElement }
+
+func (n *PostfixExpression) SetWriteElement(v model.Element) { n.writeElement = v }
+
+func (n *PostfixExpression) ReadType() model.TypeImpl { return n.readType }
+
+func (n *PostfixExpression) SetReadType(v model.TypeImpl) { n.readType = v }
+
+func (n *PostfixExpression) WriteType() model.TypeImpl { return n.writeType }
+
+func (n *PostfixExpression) SetWriteType(v model.TypeImpl) { n.writeType = v }
 
 func NewPostfixExpression(operand Expression, operator *scanner.Token) *PostfixExpression {
 	n := &PostfixExpression{}
@@ -15527,7 +16092,7 @@ func NewPostfixExpression(operand Expression, operator *scanner.Token) *PostfixE
 
 func (n *PostfixExpression) NodeKind() NodeKind { return KindPostfixExpression }
 
-func (n *PostfixExpression) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *PostfixExpression) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *PostfixExpression) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -15624,7 +16189,12 @@ type PrefixedIdentifier struct {
 	prefix     *SimpleIdentifier
 	period     *scanner.Token
 	identifier *SimpleIdentifier
+	staticType model.TypeImpl
 }
+
+func (n *PrefixedIdentifier) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *PrefixedIdentifier) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewPrefixedIdentifier(identifier *SimpleIdentifier, period *scanner.Token, prefix *SimpleIdentifier) *PrefixedIdentifier {
 	n := &PrefixedIdentifier{}
@@ -15642,7 +16212,7 @@ func NewPrefixedIdentifier(identifier *SimpleIdentifier, period *scanner.Token, 
 
 func (n *PrefixedIdentifier) NodeKind() NodeKind { return KindPrefixedIdentifier }
 
-func (n *PrefixedIdentifier) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *PrefixedIdentifier) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *PrefixedIdentifier) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -15754,9 +16324,39 @@ func (n *PrefixedIdentifier) ReplaceChild(old, replacement Node) {
 
 type PrefixExpression struct {
 	nodeBase
-	operator *scanner.Token
-	operand  Expression
+	operator     *scanner.Token
+	operand      Expression
+	element      model.MethodElement
+	staticType   model.TypeImpl
+	readElement  model.Element
+	writeElement model.Element
+	readType     model.TypeImpl
+	writeType    model.TypeImpl
 }
+
+func (n *PrefixExpression) Element() model.MethodElement { return n.element }
+
+func (n *PrefixExpression) SetElement(v model.MethodElement) { n.element = v }
+
+func (n *PrefixExpression) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *PrefixExpression) SetStaticType(v model.TypeImpl) { n.staticType = v }
+
+func (n *PrefixExpression) ReadElement() model.Element { return n.readElement }
+
+func (n *PrefixExpression) SetReadElement(v model.Element) { n.readElement = v }
+
+func (n *PrefixExpression) WriteElement() model.Element { return n.writeElement }
+
+func (n *PrefixExpression) SetWriteElement(v model.Element) { n.writeElement = v }
+
+func (n *PrefixExpression) ReadType() model.TypeImpl { return n.readType }
+
+func (n *PrefixExpression) SetReadType(v model.TypeImpl) { n.readType = v }
+
+func (n *PrefixExpression) WriteType() model.TypeImpl { return n.writeType }
+
+func (n *PrefixExpression) SetWriteType(v model.TypeImpl) { n.writeType = v }
 
 func NewPrefixExpression(operand Expression, operator *scanner.Token) *PrefixExpression {
 	n := &PrefixExpression{}
@@ -15770,7 +16370,7 @@ func NewPrefixExpression(operand Expression, operator *scanner.Token) *PrefixExp
 
 func (n *PrefixExpression) NodeKind() NodeKind { return KindPrefixExpression }
 
-func (n *PrefixExpression) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *PrefixExpression) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *PrefixExpression) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -15894,7 +16494,7 @@ func NewPrimaryConstructorBody(body FunctionBody, colon *scanner.Token, comment 
 
 func (n *PrimaryConstructorBody) NodeKind() NodeKind { return KindPrimaryConstructorBody }
 
-func (n *PrimaryConstructorBody) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *PrimaryConstructorBody) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *PrimaryConstructorBody) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -16000,12 +16600,13 @@ func (n *PrimaryConstructorBody) ReplaceChild(old, replacement Node) {
 
 type PrimaryConstructorDeclaration struct {
 	nodeBase
-	constKeyword     *scanner.Token
-	typeName         *scanner.Token
-	typeParameters   *TypeParameterList
-	constructorName  *PrimaryConstructorName
-	formalParameters *FormalParameterList
-	declaredFragment model.ConstructorFragmentImpl
+	constKeyword         *scanner.Token
+	typeName             *scanner.Token
+	typeParameters       *TypeParameterList
+	constructorName      *PrimaryConstructorName
+	formalParameters     *FormalParameterList
+	declaredFragment     model.ConstructorFragmentImpl
+	notInitializedFields []model.FieldElement
 }
 
 func (n *PrimaryConstructorDeclaration) DeclaredFragment() model.ConstructorFragmentImpl {
@@ -16014,6 +16615,14 @@ func (n *PrimaryConstructorDeclaration) DeclaredFragment() model.ConstructorFrag
 
 func (n *PrimaryConstructorDeclaration) SetDeclaredFragment(v model.ConstructorFragmentImpl) {
 	n.declaredFragment = v
+}
+
+func (n *PrimaryConstructorDeclaration) NotInitializedFields() []model.FieldElement {
+	return n.notInitializedFields
+}
+
+func (n *PrimaryConstructorDeclaration) SetNotInitializedFields(v []model.FieldElement) {
+	n.notInitializedFields = v
 }
 
 func NewPrimaryConstructorDeclaration(constKeyword *scanner.Token, constructorName *PrimaryConstructorName, formalParameters *FormalParameterList, typeName *scanner.Token, typeParameters *TypeParameterList) *PrimaryConstructorDeclaration {
@@ -16037,10 +16646,7 @@ func NewPrimaryConstructorDeclaration(constKeyword *scanner.Token, constructorNa
 
 func (n *PrimaryConstructorDeclaration) NodeKind() NodeKind { return KindPrimaryConstructorDeclaration }
 
-func (n *PrimaryConstructorDeclaration) Accept(visitor any) any {
-	dispatchVisit(visitor, n)
-	return nil
-}
+func (n *PrimaryConstructorDeclaration) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *PrimaryConstructorDeclaration) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -16155,7 +16761,7 @@ func NewPrimaryConstructorName(name *scanner.Token, period *scanner.Token) *Prim
 
 func (n *PrimaryConstructorName) NodeKind() NodeKind { return KindPrimaryConstructorName }
 
-func (n *PrimaryConstructorName) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *PrimaryConstructorName) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *PrimaryConstructorName) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -16202,7 +16808,12 @@ type PropertyAccess struct {
 	target         Expression
 	operator       *scanner.Token
 	propertyName   *SimpleIdentifier
+	staticType     model.TypeImpl
 }
+
+func (n *PropertyAccess) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *PropertyAccess) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewPropertyAccess(operator *scanner.Token, propertyName *SimpleIdentifier, target Expression) *PropertyAccess {
 	n := &PropertyAccess{}
@@ -16220,7 +16831,7 @@ func NewPropertyAccess(operator *scanner.Token, propertyName *SimpleIdentifier, 
 
 func (n *PropertyAccess) NodeKind() NodeKind { return KindPropertyAccess }
 
-func (n *PropertyAccess) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *PropertyAccess) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *PropertyAccess) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -16339,7 +16950,12 @@ type RecordLiteral struct {
 	leftParenthesis  *scanner.Token
 	fields           NodeList[RecordLiteralField]
 	rightParenthesis *scanner.Token
+	staticType       model.TypeImpl
 }
+
+func (n *RecordLiteral) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *RecordLiteral) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewRecordLiteral(constKeyword *scanner.Token, fields []RecordLiteralField, leftParenthesis *scanner.Token, rightParenthesis *scanner.Token) *RecordLiteral {
 	n := &RecordLiteral{}
@@ -16352,7 +16968,7 @@ func NewRecordLiteral(constKeyword *scanner.Token, fields []RecordLiteralField, 
 
 func (n *RecordLiteral) NodeKind() NodeKind { return KindRecordLiteral }
 
-func (n *RecordLiteral) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *RecordLiteral) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *RecordLiteral) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -16465,7 +17081,7 @@ func NewRecordLiteralNamedField(colon *scanner.Token, fieldExpression Expression
 
 func (n *RecordLiteralNamedField) NodeKind() NodeKind { return KindRecordLiteralNamedField }
 
-func (n *RecordLiteralNamedField) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *RecordLiteralNamedField) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *RecordLiteralNamedField) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -16530,7 +17146,12 @@ type RecordPattern struct {
 	fields                 NodeList[*PatternField]
 	rightParenthesis       *scanner.Token
 	hasDuplicateNamedField bool
+	matchedValueType       model.TypeImpl
 }
+
+func (n *RecordPattern) MatchedValueType() model.TypeImpl { return n.matchedValueType }
+
+func (n *RecordPattern) SetMatchedValueType(v model.TypeImpl) { n.matchedValueType = v }
 
 func NewRecordPattern(fields []*PatternField, leftParenthesis *scanner.Token, rightParenthesis *scanner.Token) *RecordPattern {
 	n := &RecordPattern{}
@@ -16542,7 +17163,7 @@ func NewRecordPattern(fields []*PatternField, leftParenthesis *scanner.Token, ri
 
 func (n *RecordPattern) NodeKind() NodeKind { return KindRecordPattern }
 
-func (n *RecordPattern) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *RecordPattern) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *RecordPattern) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -16634,7 +17255,7 @@ func NewRecordTypeAnnotation(leftParenthesis *scanner.Token, namedFields *Record
 
 func (n *RecordTypeAnnotation) NodeKind() NodeKind { return KindRecordTypeAnnotation }
 
-func (n *RecordTypeAnnotation) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *RecordTypeAnnotation) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *RecordTypeAnnotation) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -16731,10 +17352,7 @@ func (n *RecordTypeAnnotationNamedField) NodeKind() NodeKind {
 	return KindRecordTypeAnnotationNamedField
 }
 
-func (n *RecordTypeAnnotationNamedField) Accept(visitor any) any {
-	dispatchVisit(visitor, n)
-	return nil
-}
+func (n *RecordTypeAnnotationNamedField) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *RecordTypeAnnotationNamedField) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -16818,10 +17436,7 @@ func (n *RecordTypeAnnotationNamedFields) NodeKind() NodeKind {
 	return KindRecordTypeAnnotationNamedFields
 }
 
-func (n *RecordTypeAnnotationNamedFields) Accept(visitor any) any {
-	dispatchVisit(visitor, n)
-	return nil
-}
+func (n *RecordTypeAnnotationNamedFields) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *RecordTypeAnnotationNamedFields) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -16895,8 +17510,7 @@ func (n *RecordTypeAnnotationPositionalField) NodeKind() NodeKind {
 }
 
 func (n *RecordTypeAnnotationPositionalField) Accept(visitor any) any {
-	dispatchVisit(visitor, n)
-	return nil
+	return dispatchVisit(visitor, n)
 }
 
 func (n *RecordTypeAnnotationPositionalField) VisitChildren(visitor any) { visitChildren(visitor, n) }
@@ -16971,7 +17585,12 @@ type RedirectingConstructorInvocation struct {
 	period          *scanner.Token
 	constructorName *SimpleIdentifier
 	argumentList    *ArgumentList
+	element         model.ConstructorElementImpl
 }
+
+func (n *RedirectingConstructorInvocation) Element() model.ConstructorElementImpl { return n.element }
+
+func (n *RedirectingConstructorInvocation) SetElement(v model.ConstructorElementImpl) { n.element = v }
 
 func NewRedirectingConstructorInvocation(argumentList *ArgumentList, constructorName *SimpleIdentifier, period *scanner.Token, thisKeyword *scanner.Token) *RedirectingConstructorInvocation {
 	n := &RedirectingConstructorInvocation{}
@@ -16992,10 +17611,7 @@ func (n *RedirectingConstructorInvocation) NodeKind() NodeKind {
 	return KindRedirectingConstructorInvocation
 }
 
-func (n *RedirectingConstructorInvocation) Accept(visitor any) any {
-	dispatchVisit(visitor, n)
-	return nil
-}
+func (n *RedirectingConstructorInvocation) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *RedirectingConstructorInvocation) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -17086,6 +17702,7 @@ type RegularFormalParameter struct {
 	kind                   ParameterKind
 	declaredFragment       model.FormalParameterFragmentImpl
 	scope                  model.Scope
+	explicitFragmentType   model.TypeImpl
 }
 
 func (n *RegularFormalParameter) DeclaredFragment() model.FormalParameterFragmentImpl {
@@ -17099,6 +17716,12 @@ func (n *RegularFormalParameter) SetDeclaredFragment(v model.FormalParameterFrag
 func (n *RegularFormalParameter) Scope() model.Scope { return n.scope }
 
 func (n *RegularFormalParameter) SetScope(v model.Scope) { n.scope = v }
+
+func (n *RegularFormalParameter) ExplicitFragmentType() model.TypeImpl { return n.explicitFragmentType }
+
+func (n *RegularFormalParameter) SetExplicitFragmentType(v model.TypeImpl) {
+	n.explicitFragmentType = v
+}
 
 func NewRegularFormalParameter(comment *Comment, constFinalOrVarKeyword *scanner.Token, covariantKeyword *scanner.Token, defaultClause *FormalParameterDefaultClause, functionTypedSuffix *FunctionTypedFormalParameterSuffix, kind ParameterKind, metadata []*Annotation, name *scanner.Token, requiredKeyword *scanner.Token, type_ TypeAnnotation) *RegularFormalParameter {
 	n := &RegularFormalParameter{}
@@ -17129,7 +17752,7 @@ func NewRegularFormalParameter(comment *Comment, constFinalOrVarKeyword *scanner
 
 func (n *RegularFormalParameter) NodeKind() NodeKind { return KindRegularFormalParameter }
 
-func (n *RegularFormalParameter) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *RegularFormalParameter) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *RegularFormalParameter) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -17368,9 +17991,19 @@ func (n *RegularFormalParameter) ReplaceChild(old, replacement Node) {
 
 type RelationalPattern struct {
 	nodeBase
-	operator *scanner.Token
-	operand  Expression
+	operator         *scanner.Token
+	operand          Expression
+	element          model.MethodElement
+	matchedValueType model.TypeImpl
 }
+
+func (n *RelationalPattern) Element() model.MethodElement { return n.element }
+
+func (n *RelationalPattern) SetElement(v model.MethodElement) { n.element = v }
+
+func (n *RelationalPattern) MatchedValueType() model.TypeImpl { return n.matchedValueType }
+
+func (n *RelationalPattern) SetMatchedValueType(v model.TypeImpl) { n.matchedValueType = v }
 
 func NewRelationalPattern(operand Expression, operator *scanner.Token) *RelationalPattern {
 	n := &RelationalPattern{}
@@ -17384,7 +18017,7 @@ func NewRelationalPattern(operand Expression, operator *scanner.Token) *Relation
 
 func (n *RelationalPattern) NodeKind() NodeKind { return KindRelationalPattern }
 
-func (n *RelationalPattern) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *RelationalPattern) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *RelationalPattern) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -17464,7 +18097,7 @@ func NewRestPatternElement(operator *scanner.Token, pattern DartPattern) *RestPa
 
 func (n *RestPatternElement) NodeKind() NodeKind { return KindRestPatternElement }
 
-func (n *RestPatternElement) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *RestPatternElement) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *RestPatternElement) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -17524,7 +18157,12 @@ func (n *RestPatternElement) ReplaceChild(old, replacement Node) {
 type RethrowExpression struct {
 	nodeBase
 	rethrowKeyword *scanner.Token
+	staticType     model.TypeImpl
 }
+
+func (n *RethrowExpression) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *RethrowExpression) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewRethrowExpression(rethrowKeyword *scanner.Token) *RethrowExpression {
 	n := &RethrowExpression{}
@@ -17534,7 +18172,7 @@ func NewRethrowExpression(rethrowKeyword *scanner.Token) *RethrowExpression {
 
 func (n *RethrowExpression) NodeKind() NodeKind { return KindRethrowExpression }
 
-func (n *RethrowExpression) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *RethrowExpression) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *RethrowExpression) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -17624,7 +18262,7 @@ func NewReturnStatement(expression Expression, returnKeyword *scanner.Token, sem
 
 func (n *ReturnStatement) NodeKind() NodeKind { return KindReturnStatement }
 
-func (n *ReturnStatement) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *ReturnStatement) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *ReturnStatement) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -17694,7 +18332,7 @@ func NewScriptTag(scriptTag *scanner.Token) *ScriptTag {
 
 func (n *ScriptTag) NodeKind() NodeKind { return KindScriptTag }
 
-func (n *ScriptTag) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *ScriptTag) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *ScriptTag) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -17735,7 +18373,22 @@ type SetOrMapLiteral struct {
 	leftBracket   *scanner.Token
 	elements      NodeList[CollectionElement]
 	rightBracket  *scanner.Token
+	resolvedKind  SetOrMapKind
+	contextType   model.InterfaceType
+	staticType    model.TypeImpl
 }
+
+func (n *SetOrMapLiteral) ResolvedKind() SetOrMapKind { return n.resolvedKind }
+
+func (n *SetOrMapLiteral) SetResolvedKind(v SetOrMapKind) { n.resolvedKind = v }
+
+func (n *SetOrMapLiteral) ContextType() model.InterfaceType { return n.contextType }
+
+func (n *SetOrMapLiteral) SetContextType(v model.InterfaceType) { n.contextType = v }
+
+func (n *SetOrMapLiteral) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *SetOrMapLiteral) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewSetOrMapLiteral(constKeyword *scanner.Token, elements []CollectionElement, leftBracket *scanner.Token, rightBracket *scanner.Token, typeArguments *TypeArgumentList) *SetOrMapLiteral {
 	n := &SetOrMapLiteral{}
@@ -17752,7 +18405,7 @@ func NewSetOrMapLiteral(constKeyword *scanner.Token, elements []CollectionElemen
 
 func (n *SetOrMapLiteral) NodeKind() NodeKind { return KindSetOrMapLiteral }
 
-func (n *SetOrMapLiteral) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *SetOrMapLiteral) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *SetOrMapLiteral) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -17883,7 +18536,7 @@ func NewShowCombinator(keyword *scanner.Token, shownNames []*SimpleIdentifier) *
 
 func (n *ShowCombinator) NodeKind() NodeKind { return KindShowCombinator }
 
-func (n *ShowCombinator) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *ShowCombinator) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *ShowCombinator) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -17932,9 +18585,11 @@ func (n *ShowCombinator) ReplaceChild(old, replacement Node) {
 
 type SimpleIdentifier struct {
 	nodeBase
-	token      *scanner.Token
-	element    model.Element
-	staticType model.TypeImpl
+	token                    *scanner.Token
+	element                  model.Element
+	staticType               model.TypeImpl
+	tearOffTypeArgumentTypes []model.TypeImpl
+	scopeLookupResult        model.ScopeLookupResult
 }
 
 func (n *SimpleIdentifier) Element() model.Element { return n.element }
@@ -17945,6 +18600,18 @@ func (n *SimpleIdentifier) StaticType() model.TypeImpl { return n.staticType }
 
 func (n *SimpleIdentifier) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
+func (n *SimpleIdentifier) TearOffTypeArgumentTypes() []model.TypeImpl {
+	return n.tearOffTypeArgumentTypes
+}
+
+func (n *SimpleIdentifier) SetTearOffTypeArgumentTypes(v []model.TypeImpl) {
+	n.tearOffTypeArgumentTypes = v
+}
+
+func (n *SimpleIdentifier) ScopeLookupResult() model.ScopeLookupResult { return n.scopeLookupResult }
+
+func (n *SimpleIdentifier) SetScopeLookupResult(v model.ScopeLookupResult) { n.scopeLookupResult = v }
+
 func NewSimpleIdentifier(token *scanner.Token) *SimpleIdentifier {
 	n := &SimpleIdentifier{}
 	n.token = token
@@ -17953,7 +18620,7 @@ func NewSimpleIdentifier(token *scanner.Token) *SimpleIdentifier {
 
 func (n *SimpleIdentifier) NodeKind() NodeKind { return KindSimpleIdentifier }
 
-func (n *SimpleIdentifier) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *SimpleIdentifier) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *SimpleIdentifier) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -18033,9 +18700,14 @@ func (n *SimpleIdentifier) ReplaceChild(old, replacement Node) {
 
 type SimpleStringLiteral struct {
 	nodeBase
-	literal *scanner.Token
-	value   string
+	literal    *scanner.Token
+	value      string
+	staticType model.TypeImpl
 }
+
+func (n *SimpleStringLiteral) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *SimpleStringLiteral) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewSimpleStringLiteral(literal *scanner.Token, value string) *SimpleStringLiteral {
 	n := &SimpleStringLiteral{}
@@ -18046,7 +18718,7 @@ func NewSimpleStringLiteral(literal *scanner.Token, value string) *SimpleStringL
 
 func (n *SimpleStringLiteral) NodeKind() NodeKind { return KindSimpleStringLiteral }
 
-func (n *SimpleStringLiteral) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *SimpleStringLiteral) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *SimpleStringLiteral) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -18150,7 +18822,7 @@ func NewSpreadElement(expression Expression, spreadOperator *scanner.Token) *Spr
 
 func (n *SpreadElement) NodeKind() NodeKind { return KindSpreadElement }
 
-func (n *SpreadElement) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *SpreadElement) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *SpreadElement) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -18204,8 +18876,13 @@ func (n *SpreadElement) ReplaceChild(old, replacement Node) {
 
 type StringInterpolation struct {
 	nodeBase
-	elements NodeList[InterpolationElement]
+	elements   NodeList[InterpolationElement]
+	staticType model.TypeImpl
 }
+
+func (n *StringInterpolation) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *StringInterpolation) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewStringInterpolation(elements []InterpolationElement) *StringInterpolation {
 	n := &StringInterpolation{}
@@ -18215,7 +18892,7 @@ func NewStringInterpolation(elements []InterpolationElement) *StringInterpolatio
 
 func (n *StringInterpolation) NodeKind() NodeKind { return KindStringInterpolation }
 
-func (n *StringInterpolation) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *StringInterpolation) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *StringInterpolation) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -18314,12 +18991,12 @@ type SuperConstructorInvocation struct {
 	period          *scanner.Token
 	constructorName *SimpleIdentifier
 	argumentList    *ArgumentList
-	element         model.ConstructorElementImpl
+	element         model.InternalConstructorElement
 }
 
-func (n *SuperConstructorInvocation) Element() model.ConstructorElementImpl { return n.element }
+func (n *SuperConstructorInvocation) Element() model.InternalConstructorElement { return n.element }
 
-func (n *SuperConstructorInvocation) SetElement(v model.ConstructorElementImpl) { n.element = v }
+func (n *SuperConstructorInvocation) SetElement(v model.InternalConstructorElement) { n.element = v }
 
 func NewSuperConstructorInvocation(argumentList *ArgumentList, constructorName *SimpleIdentifier, period *scanner.Token, superKeyword *scanner.Token) *SuperConstructorInvocation {
 	n := &SuperConstructorInvocation{}
@@ -18338,7 +19015,7 @@ func NewSuperConstructorInvocation(argumentList *ArgumentList, constructorName *
 
 func (n *SuperConstructorInvocation) NodeKind() NodeKind { return KindSuperConstructorInvocation }
 
-func (n *SuperConstructorInvocation) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *SuperConstructorInvocation) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *SuperConstructorInvocation) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -18416,7 +19093,12 @@ func (n *SuperConstructorInvocation) ReplaceChild(old, replacement Node) {
 type SuperExpression struct {
 	nodeBase
 	superKeyword *scanner.Token
+	staticType   model.TypeImpl
 }
+
+func (n *SuperExpression) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *SuperExpression) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewSuperExpression(superKeyword *scanner.Token) *SuperExpression {
 	n := &SuperExpression{}
@@ -18426,7 +19108,7 @@ func NewSuperExpression(superKeyword *scanner.Token) *SuperExpression {
 
 func (n *SuperExpression) NodeKind() NodeKind { return KindSuperExpression }
 
-func (n *SuperExpression) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *SuperExpression) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *SuperExpression) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -18512,6 +19194,7 @@ type SuperFormalParameter struct {
 	period                 *scanner.Token
 	declaredFragment       model.FormalParameterFragmentImpl
 	scope                  model.Scope
+	explicitFragmentType   model.TypeImpl
 }
 
 func (n *SuperFormalParameter) DeclaredFragment() model.FormalParameterFragmentImpl {
@@ -18525,6 +19208,10 @@ func (n *SuperFormalParameter) SetDeclaredFragment(v model.FormalParameterFragme
 func (n *SuperFormalParameter) Scope() model.Scope { return n.scope }
 
 func (n *SuperFormalParameter) SetScope(v model.Scope) { n.scope = v }
+
+func (n *SuperFormalParameter) ExplicitFragmentType() model.TypeImpl { return n.explicitFragmentType }
+
+func (n *SuperFormalParameter) SetExplicitFragmentType(v model.TypeImpl) { n.explicitFragmentType = v }
 
 func NewSuperFormalParameter(comment *Comment, constFinalOrVarKeyword *scanner.Token, covariantKeyword *scanner.Token, defaultClause *FormalParameterDefaultClause, functionTypedSuffix *FunctionTypedFormalParameterSuffix, kind ParameterKind, metadata []*Annotation, name *scanner.Token, period *scanner.Token, requiredKeyword *scanner.Token, superKeyword *scanner.Token, type_ TypeAnnotation) *SuperFormalParameter {
 	n := &SuperFormalParameter{}
@@ -18557,7 +19244,7 @@ func NewSuperFormalParameter(comment *Comment, constFinalOrVarKeyword *scanner.T
 
 func (n *SuperFormalParameter) NodeKind() NodeKind { return KindSuperFormalParameter }
 
-func (n *SuperFormalParameter) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *SuperFormalParameter) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *SuperFormalParameter) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -18777,7 +19464,12 @@ type SwitchCase struct {
 	colon      *scanner.Token
 	statements NodeList[Statement]
 	expression Expression
+	nameScope  model.Scope
 }
+
+func (n *SwitchCase) NameScope() model.Scope { return n.nameScope }
+
+func (n *SwitchCase) SetNameScope(v model.Scope) { n.nameScope = v }
 
 func NewSwitchCase(colon *scanner.Token, expression Expression, keyword *scanner.Token, labels []*Label, statements []Statement) *SwitchCase {
 	n := &SwitchCase{}
@@ -18794,7 +19486,7 @@ func NewSwitchCase(colon *scanner.Token, expression Expression, keyword *scanner
 
 func (n *SwitchCase) NodeKind() NodeKind { return KindSwitchCase }
 
-func (n *SwitchCase) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *SwitchCase) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *SwitchCase) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -18879,7 +19571,12 @@ type SwitchDefault struct {
 	keyword    *scanner.Token
 	colon      *scanner.Token
 	statements NodeList[Statement]
+	nameScope  model.Scope
 }
+
+func (n *SwitchDefault) NameScope() model.Scope { return n.nameScope }
+
+func (n *SwitchDefault) SetNameScope(v model.Scope) { n.nameScope = v }
 
 func NewSwitchDefault(colon *scanner.Token, keyword *scanner.Token, labels []*Label, statements []Statement) *SwitchDefault {
 	n := &SwitchDefault{}
@@ -18892,7 +19589,7 @@ func NewSwitchDefault(colon *scanner.Token, keyword *scanner.Token, labels []*La
 
 func (n *SwitchDefault) NodeKind() NodeKind { return KindSwitchDefault }
 
-func (n *SwitchDefault) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *SwitchDefault) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *SwitchDefault) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -18960,7 +19657,12 @@ type SwitchExpressionCase struct {
 	guardedPattern *GuardedPattern
 	arrow          *scanner.Token
 	expression     Expression
+	nameScope      model.Scope
 }
+
+func (n *SwitchExpressionCase) NameScope() model.Scope { return n.nameScope }
+
+func (n *SwitchExpressionCase) SetNameScope(v model.Scope) { n.nameScope = v }
 
 func NewSwitchExpressionCase(arrow *scanner.Token, expression Expression, guardedPattern *GuardedPattern) *SwitchExpressionCase {
 	n := &SwitchExpressionCase{}
@@ -18978,7 +19680,7 @@ func NewSwitchExpressionCase(arrow *scanner.Token, expression Expression, guarde
 
 func (n *SwitchExpressionCase) NodeKind() NodeKind { return KindSwitchExpressionCase }
 
-func (n *SwitchExpressionCase) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *SwitchExpressionCase) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *SwitchExpressionCase) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -19053,7 +19755,12 @@ type SwitchExpression struct {
 	leftBracket      *scanner.Token
 	cases            NodeList[*SwitchExpressionCase]
 	rightBracket     *scanner.Token
+	staticType       model.TypeImpl
 }
+
+func (n *SwitchExpression) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *SwitchExpression) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewSwitchExpression(cases []*SwitchExpressionCase, expression Expression, leftBracket *scanner.Token, leftParenthesis *scanner.Token, rightBracket *scanner.Token, rightParenthesis *scanner.Token, switchKeyword *scanner.Token) *SwitchExpression {
 	n := &SwitchExpression{}
@@ -19072,7 +19779,7 @@ func NewSwitchExpression(cases []*SwitchExpressionCase, expression Expression, l
 
 func (n *SwitchExpression) NodeKind() NodeKind { return KindSwitchExpression }
 
-func (n *SwitchExpression) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *SwitchExpression) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *SwitchExpression) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -19193,7 +19900,12 @@ type SwitchPatternCase struct {
 	colon          *scanner.Token
 	statements     NodeList[Statement]
 	guardedPattern *GuardedPattern
+	nameScope      model.Scope
 }
+
+func (n *SwitchPatternCase) NameScope() model.Scope { return n.nameScope }
+
+func (n *SwitchPatternCase) SetNameScope(v model.Scope) { n.nameScope = v }
 
 func NewSwitchPatternCase(colon *scanner.Token, guardedPattern *GuardedPattern, keyword *scanner.Token, labels []*Label, statements []Statement) *SwitchPatternCase {
 	n := &SwitchPatternCase{}
@@ -19210,7 +19922,7 @@ func NewSwitchPatternCase(colon *scanner.Token, guardedPattern *GuardedPattern, 
 
 func (n *SwitchPatternCase) NodeKind() NodeKind { return KindSwitchPatternCase }
 
-func (n *SwitchPatternCase) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *SwitchPatternCase) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *SwitchPatternCase) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -19298,6 +20010,7 @@ type SwitchStatement struct {
 	leftBracket      *scanner.Token
 	members          NodeList[SwitchMember]
 	rightBracket     *scanner.Token
+	memberGroups     []*SwitchStatementCaseGroup
 }
 
 func NewSwitchStatement(expression Expression, leftBracket *scanner.Token, leftParenthesis *scanner.Token, members []SwitchMember, rightBracket *scanner.Token, rightParenthesis *scanner.Token, switchKeyword *scanner.Token) *SwitchStatement {
@@ -19317,7 +20030,7 @@ func NewSwitchStatement(expression Expression, leftBracket *scanner.Token, leftP
 
 func (n *SwitchStatement) NodeKind() NodeKind { return KindSwitchStatement }
 
-func (n *SwitchStatement) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *SwitchStatement) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *SwitchStatement) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -19401,7 +20114,12 @@ type SymbolLiteral struct {
 	nodeBase
 	poundSign  *scanner.Token
 	components []*scanner.Token
+	staticType model.TypeImpl
 }
+
+func (n *SymbolLiteral) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *SymbolLiteral) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewSymbolLiteral(components []*scanner.Token, poundSign *scanner.Token) *SymbolLiteral {
 	n := &SymbolLiteral{}
@@ -19412,7 +20130,7 @@ func NewSymbolLiteral(components []*scanner.Token, poundSign *scanner.Token) *Sy
 
 func (n *SymbolLiteral) NodeKind() NodeKind { return KindSymbolLiteral }
 
-func (n *SymbolLiteral) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *SymbolLiteral) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *SymbolLiteral) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -19492,7 +20210,12 @@ func (n *SymbolLiteral) ReplaceChild(old, replacement Node) {
 type ThisExpression struct {
 	nodeBase
 	thisKeyword *scanner.Token
+	staticType  model.TypeImpl
 }
+
+func (n *ThisExpression) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *ThisExpression) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewThisExpression(thisKeyword *scanner.Token) *ThisExpression {
 	n := &ThisExpression{}
@@ -19502,7 +20225,7 @@ func NewThisExpression(thisKeyword *scanner.Token) *ThisExpression {
 
 func (n *ThisExpression) NodeKind() NodeKind { return KindThisExpression }
 
-func (n *ThisExpression) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *ThisExpression) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *ThisExpression) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -19576,7 +20299,12 @@ type ThrowExpression struct {
 	nodeBase
 	throwKeyword *scanner.Token
 	expression   Expression
+	staticType   model.TypeImpl
 }
+
+func (n *ThrowExpression) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *ThrowExpression) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewThrowExpression(expression Expression, throwKeyword *scanner.Token) *ThrowExpression {
 	n := &ThrowExpression{}
@@ -19590,7 +20318,7 @@ func NewThrowExpression(expression Expression, throwKeyword *scanner.Token) *Thr
 
 func (n *ThrowExpression) NodeKind() NodeKind { return KindThrowExpression }
 
-func (n *ThrowExpression) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *ThrowExpression) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *ThrowExpression) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -19707,7 +20435,7 @@ func NewTopLevelVariableDeclaration(abstractKeyword *scanner.Token, augmentKeywo
 
 func (n *TopLevelVariableDeclaration) NodeKind() NodeKind { return KindTopLevelVariableDeclaration }
 
-func (n *TopLevelVariableDeclaration) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *TopLevelVariableDeclaration) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *TopLevelVariableDeclaration) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -19856,7 +20584,7 @@ func NewTryStatement(body *Block, catchClauses []*CatchClause, finallyBlock *Blo
 
 func (n *TryStatement) NodeKind() NodeKind { return KindTryStatement }
 
-func (n *TryStatement) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *TryStatement) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *TryStatement) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -19963,7 +20691,7 @@ func NewTypeArgumentList(arguments []TypeAnnotation, leftBracket *scanner.Token,
 
 func (n *TypeArgumentList) NodeKind() NodeKind { return KindTypeArgumentList }
 
-func (n *TypeArgumentList) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *TypeArgumentList) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *TypeArgumentList) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -20012,8 +20740,13 @@ func (n *TypeArgumentList) ReplaceChild(old, replacement Node) {
 
 type TypeLiteral struct {
 	nodeBase
-	type_ *NamedType
+	type_      *NamedType
+	staticType model.TypeImpl
 }
+
+func (n *TypeLiteral) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *TypeLiteral) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewTypeLiteral(type_ *NamedType) *TypeLiteral {
 	n := &TypeLiteral{}
@@ -20026,7 +20759,7 @@ func NewTypeLiteral(type_ *NamedType) *TypeLiteral {
 
 func (n *TypeLiteral) NodeKind() NodeKind { return KindTypeLiteral }
 
-func (n *TypeLiteral) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *TypeLiteral) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *TypeLiteral) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -20145,7 +20878,7 @@ func NewTypeParameter(bound TypeAnnotation, comment *Comment, extendsKeyword *sc
 
 func (n *TypeParameter) NodeKind() NodeKind { return KindTypeParameter }
 
-func (n *TypeParameter) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *TypeParameter) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *TypeParameter) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -20273,7 +21006,7 @@ func NewTypeParameterList(leftBracket *scanner.Token, rightBracket *scanner.Toke
 
 func (n *TypeParameterList) NodeKind() NodeKind { return KindTypeParameterList }
 
-func (n *TypeParameterList) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *TypeParameterList) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *TypeParameterList) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -20362,7 +21095,7 @@ func NewVariableDeclaration(comment *Comment, equals *scanner.Token, initializer
 
 func (n *VariableDeclaration) NodeKind() NodeKind { return KindVariableDeclaration }
 
-func (n *VariableDeclaration) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *VariableDeclaration) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *VariableDeclaration) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -20491,7 +21224,7 @@ func NewVariableDeclarationList(comment *Comment, keyword *scanner.Token, lateKe
 
 func (n *VariableDeclarationList) NodeKind() NodeKind { return KindVariableDeclarationList }
 
-func (n *VariableDeclarationList) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *VariableDeclarationList) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *VariableDeclarationList) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -20643,7 +21376,7 @@ func NewVariableDeclarationStatement(semicolon *scanner.Token, variables *Variab
 
 func (n *VariableDeclarationStatement) NodeKind() NodeKind { return KindVariableDeclarationStatement }
 
-func (n *VariableDeclarationStatement) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *VariableDeclarationStatement) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *VariableDeclarationStatement) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -20715,7 +21448,7 @@ func NewWhenClause(expression Expression, whenKeyword *scanner.Token) *WhenClaus
 
 func (n *WhenClause) NodeKind() NodeKind { return KindWhenClause }
 
-func (n *WhenClause) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *WhenClause) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *WhenClause) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -20792,7 +21525,7 @@ func NewWhileStatement(body Statement, condition Expression, leftParenthesis *sc
 
 func (n *WhileStatement) NodeKind() NodeKind { return KindWhileStatement }
 
-func (n *WhileStatement) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *WhileStatement) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *WhileStatement) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -20872,10 +21605,15 @@ func (n *WhileStatement) ReplaceChild(old, replacement Node) {
 
 type WildcardPattern struct {
 	nodeBase
-	keyword *scanner.Token
-	type_   TypeAnnotation
-	name    *scanner.Token
+	keyword          *scanner.Token
+	type_            TypeAnnotation
+	name             *scanner.Token
+	matchedValueType model.TypeImpl
 }
+
+func (n *WildcardPattern) MatchedValueType() model.TypeImpl { return n.matchedValueType }
+
+func (n *WildcardPattern) SetMatchedValueType(v model.TypeImpl) { n.matchedValueType = v }
 
 func NewWildcardPattern(keyword *scanner.Token, name *scanner.Token, type_ TypeAnnotation) *WildcardPattern {
 	n := &WildcardPattern{}
@@ -20890,7 +21628,7 @@ func NewWildcardPattern(keyword *scanner.Token, name *scanner.Token, type_ TypeA
 
 func (n *WildcardPattern) NodeKind() NodeKind { return KindWildcardPattern }
 
-func (n *WildcardPattern) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *WildcardPattern) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *WildcardPattern) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -20978,7 +21716,7 @@ func NewWithClause(mixinTypes []*NamedType, withKeyword *scanner.Token) *WithCla
 
 func (n *WithClause) NodeKind() NodeKind { return KindWithClause }
 
-func (n *WithClause) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *WithClause) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *WithClause) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -21045,7 +21783,7 @@ func NewYieldStatement(expression Expression, semicolon *scanner.Token, star *sc
 
 func (n *YieldStatement) NodeKind() NodeKind { return KindYieldStatement }
 
-func (n *YieldStatement) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }
+func (n *YieldStatement) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
 func (n *YieldStatement) VisitChildren(visitor any) { visitChildren(visitor, n) }
 
@@ -21105,4 +21843,219 @@ func (n *YieldStatement) ReplaceChild(old, replacement Node) {
 		return
 	}
 	rejectReplacement(old, replacement)
+}
+
+// generalizingParent is the method GeneralizingAstVisitor.visit<key> calls.
+var generalizingParent = map[string]string{
+	"AdjacentStrings":                "StringLiteral",
+	"AnnotatedNode":                  "Node",
+	"Annotation":                     "Node",
+	"AnonymousBlockBody":             "AnonymousMethodBody",
+	"AnonymousExpressionBody":        "AnonymousMethodBody",
+	"AnonymousMethodBody":            "Node",
+	"AnonymousMethodInvocation":      "Expression",
+	"ArgumentList":                   "Node",
+	"AsExpression":                   "Expression",
+	"AssertInitializer":              "ConstructorInitializer",
+	"AssertStatement":                "Statement",
+	"AssignedVariablePattern":        "VariablePattern",
+	"AssignmentExpression":           "Expression",
+	"AwaitExpression":                "Expression",
+	"BinaryExpression":               "Expression",
+	"Block":                          "Statement",
+	"BlockClassBody":                 "ClassBody",
+	"BlockEnumBody":                  "EnumBody",
+	"BlockFunctionBody":              "FunctionBody",
+	"BooleanLiteral":                 "Literal",
+	"BreakStatement":                 "Statement",
+	"CascadeExpression":              "Expression",
+	"CaseClause":                     "Node",
+	"CastPattern":                    "DartPattern",
+	"CatchClause":                    "Node",
+	"CatchClauseParameter":           "Node",
+	"ClassBody":                      "Node",
+	"ClassDeclaration":               "CompilationUnitMember",
+	"ClassMember":                    "Declaration",
+	"ClassNamePart":                  "Node",
+	"ClassTypeAlias":                 "TypeAlias",
+	"Combinator":                     "Node",
+	"Comment":                        "Node",
+	"CommentReferableExpression":     "Expression",
+	"CommentReference":               "Node",
+	"CompilationUnit":                "Node",
+	"CompilationUnitMember":          "Declaration",
+	"ConditionalExpression":          "Expression",
+	"Configuration":                  "Node",
+	"ConstantPattern":                "DartPattern",
+	"ConstructorDeclaration":         "ClassMember",
+	"ConstructorFieldInitializer":    "ConstructorInitializer",
+	"ConstructorInitializer":         "Node",
+	"ConstructorName":                "Node",
+	"ConstructorReference":           "CommentReferableExpression",
+	"ConstructorSelector":            "Node",
+	"ContinueStatement":              "Statement",
+	"DartPattern":                    "Node",
+	"Declaration":                    "AnnotatedNode",
+	"DeclaredIdentifier":             "Declaration",
+	"DeclaredVariablePattern":        "VariablePattern",
+	"Directive":                      "AnnotatedNode",
+	"DoStatement":                    "Statement",
+	"DotShorthandInvocation":         "InvocationExpression",
+	"DotShorthandPropertyAccess":     "Expression",
+	"DottedName":                     "Node",
+	"DoubleLiteral":                  "Literal",
+	"EmptyClassBody":                 "ClassBody",
+	"EmptyEnumBody":                  "EnumBody",
+	"EmptyFunctionBody":              "FunctionBody",
+	"EmptyStatement":                 "Statement",
+	"EnumBody":                       "Node",
+	"EnumConstantArguments":          "Node",
+	"EnumConstantDeclaration":        "Declaration",
+	"EnumDeclaration":                "CompilationUnitMember",
+	"ExportDirective":                "NamespaceDirective",
+	"Expression":                     "Node",
+	"ExpressionFunctionBody":         "FunctionBody",
+	"ExpressionStatement":            "Statement",
+	"ExtendsClause":                  "Node",
+	"ExtensionDeclaration":           "CompilationUnitMember",
+	"ExtensionOnClause":              "Node",
+	"ExtensionOverride":              "Expression",
+	"ExtensionTypeDeclaration":       "CompilationUnitMember",
+	"FieldDeclaration":               "ClassMember",
+	"FieldFormalParameter":           "FormalParameter",
+	"ForEachParts":                   "ForLoopParts",
+	"ForEachPartsWithDeclaration":    "ForEachParts",
+	"ForEachPartsWithIdentifier":     "ForEachParts",
+	"ForEachPartsWithPattern":        "ForEachParts",
+	"ForElement":                     "Node",
+	"ForLoopParts":                   "Node",
+	"ForParts":                       "ForLoopParts",
+	"ForPartsWithDeclarations":       "ForParts",
+	"ForPartsWithExpression":         "ForParts",
+	"ForPartsWithPattern":            "ForParts",
+	"ForStatement":                   "Statement",
+	"FormalParameter":                "Node",
+	"FormalParameterDefaultClause":   "Node",
+	"FormalParameterList":            "Node",
+	"FunctionBody":                   "Node",
+	"FunctionDeclaration":            "CompilationUnitMember",
+	"FunctionDeclarationStatement":   "Statement",
+	"FunctionExpression":             "Expression",
+	"FunctionExpressionInvocation":   "InvocationExpression",
+	"FunctionReference":              "CommentReferableExpression",
+	"FunctionTypeAlias":              "TypeAlias",
+	"GenericFunctionType":            "TypeAnnotation",
+	"GenericTypeAlias":               "TypeAlias",
+	"GuardedPattern":                 "Node",
+	"HideCombinator":                 "Combinator",
+	"Identifier":                     "CommentReferableExpression",
+	"IfElement":                      "Node",
+	"IfStatement":                    "Statement",
+	"ImplementsClause":               "Node",
+	"ImplicitCallReference":          "Expression",
+	"ImportDirective":                "NamespaceDirective",
+	"ImportPrefixReference":          "Node",
+	"IndexExpression":                "Expression",
+	"InstanceCreationExpression":     "Expression",
+	"IntegerLiteral":                 "Literal",
+	"InterpolationElement":           "Node",
+	"InterpolationExpression":        "InterpolationElement",
+	"InterpolationString":            "InterpolationElement",
+	"InvocationExpression":           "Expression",
+	"IsExpression":                   "Expression",
+	"Label":                          "Node",
+	"LabelReference":                 "Node",
+	"LabeledStatement":               "Statement",
+	"LibraryDirective":               "Directive",
+	"ListLiteral":                    "TypedLiteral",
+	"ListPattern":                    "DartPattern",
+	"Literal":                        "Expression",
+	"LogicalAndPattern":              "DartPattern",
+	"LogicalOrPattern":               "DartPattern",
+	"MapLiteralEntry":                "Node",
+	"MapPattern":                     "DartPattern",
+	"MapPatternEntry":                "Node",
+	"MethodDeclaration":              "ClassMember",
+	"MethodInvocation":               "InvocationExpression",
+	"MixinDeclaration":               "CompilationUnitMember",
+	"MixinOnClause":                  "Node",
+	"NameWithTypeParameters":         "ClassNamePart",
+	"NamedArgument":                  "Node",
+	"NamedType":                      "TypeAnnotation",
+	"NamespaceDirective":             "UriBasedDirective",
+	"NativeClause":                   "Node",
+	"NativeFunctionBody":             "FunctionBody",
+	"NullAssertPattern":              "DartPattern",
+	"NullAwareElement":               "Node",
+	"NullCheckPattern":               "DartPattern",
+	"NullLiteral":                    "Literal",
+	"ObjectPattern":                  "DartPattern",
+	"ParenthesizedExpression":        "Expression",
+	"ParenthesizedPattern":           "DartPattern",
+	"PartDirective":                  "UriBasedDirective",
+	"PartOfDirective":                "Directive",
+	"PatternAssignment":              "Expression",
+	"PatternField":                   "Node",
+	"PatternFieldName":               "Node",
+	"PatternVariableDeclaration":     "AnnotatedNode",
+	"PostfixExpression":              "Expression",
+	"PrefixExpression":               "Expression",
+	"PrefixedIdentifier":             "Identifier",
+	"PrimaryConstructorBody":         "ClassMember",
+	"PrimaryConstructorDeclaration":  "ClassNamePart",
+	"PrimaryConstructorName":         "Node",
+	"PropertyAccess":                 "CommentReferableExpression",
+	"RecordLiteral":                  "Literal",
+	"RecordLiteralNamedField":        "Node",
+	"RecordPattern":                  "DartPattern",
+	"RecordTypeAnnotation":           "TypeAnnotation",
+	"RecordTypeAnnotationField":      "Node",
+	"RecordTypeAnnotationNamedField": "RecordTypeAnnotationField",
+	"RegularFormalParameter":         "FormalParameter",
+	"RelationalPattern":              "DartPattern",
+	"RestPatternElement":             "Node",
+	"RethrowExpression":              "Expression",
+	"ReturnStatement":                "Statement",
+	"ScriptTag":                      "Node",
+	"SetOrMapLiteral":                "TypedLiteral",
+	"ShowCombinator":                 "Combinator",
+	"SimpleIdentifier":               "Identifier",
+	"SimpleStringLiteral":            "SingleStringLiteral",
+	"SingleStringLiteral":            "StringLiteral",
+	"SpreadElement":                  "Node",
+	"Statement":                      "Node",
+	"StringInterpolation":            "SingleStringLiteral",
+	"StringLiteral":                  "Literal",
+	"SuperConstructorInvocation":     "ConstructorInitializer",
+	"SuperExpression":                "Expression",
+	"SuperFormalParameter":           "FormalParameter",
+	"SwitchCase":                     "SwitchMember",
+	"SwitchDefault":                  "SwitchMember",
+	"SwitchExpression":               "Expression",
+	"SwitchExpressionCase":           "Node",
+	"SwitchMember":                   "Node",
+	"SwitchPatternCase":              "SwitchMember",
+	"SwitchStatement":                "Statement",
+	"SymbolLiteral":                  "Literal",
+	"ThisExpression":                 "Expression",
+	"ThrowExpression":                "Expression",
+	"TopLevelVariableDeclaration":    "CompilationUnitMember",
+	"TryStatement":                   "Statement",
+	"TypeAlias":                      "CompilationUnitMember",
+	"TypeAnnotation":                 "Node",
+	"TypeArgumentList":               "Node",
+	"TypeLiteral":                    "CommentReferableExpression",
+	"TypeParameter":                  "Declaration",
+	"TypeParameterList":              "Node",
+	"TypedLiteral":                   "Literal",
+	"UriBasedDirective":              "Directive",
+	"VariableDeclaration":            "Declaration",
+	"VariableDeclarationList":        "AnnotatedNode",
+	"VariableDeclarationStatement":   "Statement",
+	"VariablePattern":                "DartPattern",
+	"WhenClause":                     "Node",
+	"WhileStatement":                 "Statement",
+	"WildcardPattern":                "DartPattern",
+	"WithClause":                     "Node",
+	"YieldStatement":                 "Statement",
 }

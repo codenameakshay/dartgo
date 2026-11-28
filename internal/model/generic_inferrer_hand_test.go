@@ -1,6 +1,9 @@
 package model
 
-type recordingDiagnosticReporter struct{ diagnostics []Diagnostic }
+type recordingDiagnosticReporter struct {
+	DiagnosticReporterBase
+	diagnostics []Diagnostic
+}
 
 func (r *recordingDiagnosticReporter) ReportDiagnostic(d Diagnostic) {
 	r.diagnostics = append(r.diagnostics, d)
