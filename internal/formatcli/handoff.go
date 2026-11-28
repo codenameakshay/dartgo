@@ -9,6 +9,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"syscall"
 )
 
 //go:embed dart_style.pin
@@ -43,6 +44,10 @@ func locateDart() string {
 	for _, candidate := range []string{"dart", fallbackDart} {
 		if p, err := exec.LookPath(candidate); err == nil {
 			return p
+		} else if errors.Is(err, exec.ErrDot) {
+			// Keep Go's refusal to run this PATH entry instead of skipping to
+			// a different SDK. Command must look up the bare name to report it.
+			return candidate
 		}
 	}
 	return ""
@@ -111,8 +116,13 @@ func handoff(dart, reason string, args []string, stdin io.Reader, stdout, stderr
 	switch {
 	case err == nil:
 		return 0
-	case errors.As(err, &ee) && ee.ExitCode() >= 0:
-		return ee.ExitCode()
+	case errors.As(err, &ee):
+		if code := ee.ExitCode(); code >= 0 {
+			return code
+		}
+		if status, ok := ee.Sys().(syscall.WaitStatus); ok && status.Signaled() {
+			return 128 + int(status.Signal())
+		}
 	}
 	fmt.Fprintf(stderr, "dartgo: could not run dart: %v\n", err)
 	return 1

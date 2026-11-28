@@ -194,6 +194,30 @@ func TestHandoffKeepsExitCode(t *testing.T) {
 	}
 }
 
+func TestHandoffKeepsTerminationStatus(t *testing.T) {
+	t.Setenv("DARTGO_DART", sdkAt(t, t.TempDir(), "3.0.1", "kill -TERM $$"))
+	var stdout, stderr bytes.Buffer
+	if rc := Run([]string{"--version"}, os.Stdin, &stdout, &stderr); rc != 143 || stdout.Len() != 0 ||
+		strings.Count(stderr.String(), "\n") != 1 {
+		t.Fatalf("exit %d, stdout %q, stderr %q", rc, &stdout, &stderr)
+	}
+}
+
+func TestVersionGuardDoesNotSkipRelativePathDart(t *testing.T) {
+	dir := t.TempDir()
+	t.Chdir(dir)
+	sdkAt(t, dir, "3.0.1", "exit 99")
+	t.Setenv("DARTGO_DART", "")
+	t.Setenv("FLUTTER_ROOT", "")
+	t.Setenv("PATH", "bin")
+	t.Setenv("GODEBUG", "execerrdot=1")
+	var stdout, stderr bytes.Buffer
+	if rc := Run([]string{"--version"}, os.Stdin, &stdout, &stderr); rc != 1 || stdout.Len() != 0 ||
+		!strings.Contains(stderr.String(), "executable found relative to current directory") {
+		t.Fatalf("exit %d, stdout %q, stderr %q", rc, &stdout, &stderr)
+	}
+}
+
 func TestHandoffReplaysStdin(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv("DARTGO_DART", sdkAt(t, dir, DartSDKVersion, echoDart))
