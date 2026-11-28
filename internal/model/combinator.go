@@ -9,31 +9,31 @@ import (
 type Combinator interface {
 	Matches(name string) bool
 	IsShow() bool
-	Names() map[string]struct{}
+	Names() *rtOrderedSet[string]
 	IsHide() bool
-	SetNames(v map[string]struct{})
+	SetNames(v *rtOrderedSet[string])
 	is_Combinator()
 }
 type combinatorObj struct {
 	self     Combinator
 	f_isShow bool
-	f_names  map[string]struct{}
+	f_names  *rtOrderedSet[string]
 }
 
-func (this *combinatorObj) is_Combinator()             {}
-func (this *combinatorObj) IsShow() bool               { return this.f_isShow }
-func (this *combinatorObj) Names() map[string]struct{} { return this.f_names }
-func (this *combinatorObj) SetNames(v map[string]struct{}) {
+func (this *combinatorObj) is_Combinator()               {}
+func (this *combinatorObj) IsShow() bool                 { return this.f_isShow }
+func (this *combinatorObj) Names() *rtOrderedSet[string] { return this.f_names }
+func (this *combinatorObj) SetNames(v *rtOrderedSet[string]) {
 	rtAssertMutable(this.self)
 	this.f_names = v
 }
-func init_Combinator(this *combinatorObj, self Combinator, isShow bool, names map[string]struct{}) {
+func init_Combinator(this *combinatorObj, self Combinator, isShow bool, names *rtOrderedSet[string]) {
 	this.self = self
 	this.f_isShow = isShow
 	this.f_names = names
 }
 
-func NewCombinator(isShow bool, names map[string]struct{}) Combinator {
+func NewCombinator(isShow bool, names *rtOrderedSet[string]) Combinator {
 	o := &combinatorObj{}
 	init_Combinator(o, o, isShow, names)
 	return o
@@ -41,7 +41,7 @@ func NewCombinator(isShow bool, names map[string]struct{}) Combinator {
 
 func init_Combinator_hide(this *combinatorObj, self Combinator, names []string) {
 	this.self = self
-	init_Combinator(this, self, false, rtSetOf[string](names...))
+	init_Combinator(this, self, false, rtOrderedSetOf[string](names...))
 }
 
 func NewCombinator_hide(names []string) Combinator {
@@ -52,7 +52,7 @@ func NewCombinator_hide(names []string) Combinator {
 
 func init_Combinator_show(this *combinatorObj, self Combinator, names []string) {
 	this.self = self
-	init_Combinator(this, self, true, rtSetOf[string](names...))
+	init_Combinator(this, self, true, rtOrderedSetOf[string](names...))
 }
 
 func NewCombinator_show(names []string) Combinator {
@@ -69,7 +69,7 @@ func (this *combinatorObj) Matches(name string) bool {
 	if strings.HasSuffix(name, "=") {
 		name = name[0 : len(name)-1]
 	}
-	return rtSetHas[string](this.f_names, name)
+	return this.f_names.Has(name)
 }
 
 func CombinatorListExtension_allows(this []Combinator, name string) bool {

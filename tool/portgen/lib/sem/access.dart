@@ -56,9 +56,9 @@ extension SemAccess on Sem {
           return 'rtConvSlice[${goType(actual.typeArguments[0])}, ${goType(declared.typeArguments[0])}]($s)';
         }
         if (dn == 'Map' && an == 'Map' && declared.typeArguments.length > 1 && actual.typeArguments.length > 1) {
-          final conv = hashKey(actual.typeArguments[0]) ? 'rtConvHashMap' : 'rtConvMap';
+          final conv = hashKey(actual.typeArguments[0]) ? 'rtConvHashMap' : 'rtConvOrderedMap';
           if (!hashKey(actual.typeArguments[0]) && goType(actual.typeArguments[0]) != goType(declared.typeArguments[0])) {
-            return 'rtConvMapKV[${goType(actual.typeArguments[0])}, ${goType(actual.typeArguments[1])}, ${goType(declared.typeArguments[0])}, ${goType(declared.typeArguments[1])}]($s)';
+            return 'rtConvOrderedMapKV[${goType(actual.typeArguments[0])}, ${goType(actual.typeArguments[1])}, ${goType(declared.typeArguments[0])}, ${goType(declared.typeArguments[1])}]($s)';
           }
           return '$conv[${goType(actual.typeArguments[0])}, ${goType(actual.typeArguments[1])}, ${goType(declared.typeArguments[1])}]($s)';
         }
@@ -134,7 +134,7 @@ extension SemAccess on Sem {
     if ((pre is InterfaceElement || pre is TypeAliasElement) && el != null) {
       return staticMember(el, n.identifier, n.staticType);
     }
-    return memberRead(expr(n.prefix), el, n.identifier.name, n.prefix.staticType, actual: n.staticType);
+    return memberRead(expr(n.prefix), el, n.identifier.name, n.prefix.staticType, actual: n.staticType, node: n.prefix);
   }
 
   String staticMember(Element el, SimpleIdentifier id, DartType? actual) {
@@ -190,7 +190,7 @@ extension SemAccess on Sem {
       final inner = nullSafeResult(memberRead(ptrRepr(tt) ? '(*$t)' : t, el, e.propertyName.name, _nn(tt), actual: act), e.staticType, el);
       return 'func() $ty { if $t := ${expr(tgt)}; ${tgtNilTest(t, tt)} { return $inner }; return ${zeroOf(e.staticType)} }()';
     }
-    return memberRead(expr(tgt), el, e.propertyName.name, tt, actual: e.staticType);
+    return memberRead(expr(tgt), el, e.propertyName.name, tt, actual: e.staticType, node: tgt);
   }
 
   DartType? _nn(DartType? t) => t;
@@ -263,7 +263,7 @@ extension SemAccess on Sem {
   bool isExplicitAccessor(Element el) => el is PropertyAccessorElement && !el.isOriginVariable;
 
   /// A read of an instance member: field, getter or method tear-off.
-  String memberRead(String target, Element? el, String idName, DartType? targetType, {DartType? actual, bool implicitThis = false}) {
+  String memberRead(String target, Element? el, String idName, DartType? targetType, {DartType? actual, bool implicitThis = false, Expression? node}) {
     if (targetType is RecordType && (el == null || el.enclosingElement == null)) {
       if (RegExp(r'^\$\d+$').hasMatch(idName)) return '$target.F${int.parse(idName.substring(1)) - 1}';
       return '$target.${capitalize(idName)}';
@@ -276,16 +276,16 @@ extension SemAccess on Sem {
     final name = v.name!;
     final owner = el.enclosingElement;
     final isMethod = el is MethodElement;
-    if (owner is ExtensionElement && isCore(owner)) return coreProperty(target, targetType, name, el, actual);
+    if (owner is ExtensionElement && isCore(owner)) return coreProperty(target, targetType, name, el, actual, node: node);
     if (owner is ExtensionElement) return '${extFn(owner, name)}($target)';
     if (targetType is RecordType) {
       if (name.startsWith(r'$')) return '$target.F${int.parse(name.substring(1)) - 1}';
       return '$target.${capitalize(name)}';
     }
     if (owner is InterfaceElement && isCore(owner) || targetType is InterfaceType && isCore(targetType.element) && owner is! InterfaceElement) {
-      return coreProperty(target, targetType, name, el, actual);
+      return coreProperty(target, targetType, name, el, actual, node: node);
     }
-    if (owner is InterfaceElement && isCore(owner)) return coreProperty(target, targetType, name, el, actual);
+    if (owner is InterfaceElement && isCore(owner)) return coreProperty(target, targetType, name, el, actual, node: node);
     if (owner is EnumElement && isOurs(owner) || owner is EnumElement && targetType is InterfaceType && targetType.element is EnumElement) {
       if (name == 'name') return '$target.Name()';
       if (name == 'index') return '$target.Index()';
@@ -490,9 +490,9 @@ extension SemAccess on Sem {
       if (tt is InterfaceType && isCore(tt.element) && tt.element.name == 'Map') {
         final k = tt.typeArguments.first;
         final ix = indexOverride ?? exprAs(lhs.index, k);
-        final hashed = hashKey(k);
-        final read = hashed ? '$tgt.Get($ix)' : '$tgt[$ix]';
-        return Place(read, (v) => hashed ? '$tgt.Put($ix, $v)' : '$tgt[$ix] = $v', wt);
+        final plain = plainRecv(t);
+        final read = plain ? '$tgt[$ix]' : '$tgt.Get($ix)';
+        return Place(read, (v) => plain ? '$tgt[$ix] = $v' : '$tgt.Put($ix, $v)', wt);
       }
       if (tt is InterfaceType && isCore(tt.element) && tt.element.name == 'Expando') return Place('$tgt.Get($idx)', (v) => '$tgt.Set($idx, $v)', wt);
       if (tt is InterfaceType && isCore(tt.element)) return Place('$tgt[$idx]', (v) => '$tgt[$idx] = $v', wt);
@@ -710,6 +710,7 @@ extension SemAccess on Sem {
   String retAdjust(String call, MethodElement el, MethodInvocation e) {
     final owner = el.enclosingElement;
     final declared = owner is InterfaceElement && !el.isStatic ? apiOf(el).returnType : el.returnType;
+    if (handWritten(owner)) call = fromHand(call, declared, el.name);
     var actual = e.staticType;
     if (e.isNullAware && actual is TypeImpl && !isNullable(declared)) actual = actual.withNullability(NullabilitySuffix.none);
     if (actual == null || actual is VoidType) return call;
@@ -766,16 +767,36 @@ extension SemAccess on Sem {
     for (final p in canonEl(params)) {
       if (p.isPositional) {
         if (pi < positional.length) {
-          out.add(byRef(p) ? refArg(positional[pi++], instType(p, inst)) : exprAs(positional[pi++], instType(p, inst)));
+          out.add(byRef(p) ? refArg(positional[pi++], instType(p, inst)) : plainForHand(p, exprAs(positional[pi++], instType(p, inst))));
         } else {
           out.add(defaultOf(p));
         }
       } else {
         final v = named[p.name];
-        out.add(v != null ? (byRef(p) ? refArg(v, instType(p, inst)) : exprAs(v, instType(p, inst))) : (byRef(p) ? 'nil' : defaultOf(p)));
+        out.add(v != null ? (byRef(p) ? refArg(v, instType(p, inst)) : plainForHand(p, exprAs(v, instType(p, inst)))) : (byRef(p) ? 'nil' : defaultOf(p)));
       }
     }
     return out.join(', ');
+  }
+
+  /// A class of the hand-written shared packages (flow, typeinfer), whose Go signatures use Go maps.
+  bool handWritten(Element? o) => o is InterfaceElement && !isOurs(o) && !isCore(o);
+
+  /// A map or set returned by one of those: its order was lost there, so the ordered table takes the entries in Go's order.
+  String fromHand(String call, DartType? t, String? method) {
+    final k = kindOf(t);
+    if ((k != 'map' && k != 'set') || t is! InterfaceType || t.typeArguments.isEmpty || hashKey(t.typeArguments.first)) return call;
+    if (k == 'map' && method == 'computeConstraints') return 'rtMapFromGoKeyed($call.ToMap(), $call.Keys())';
+    return '${k == 'map' ? 'rtMapFromGo' : 'rtSetFromGo'}($call)';
+  }
+
+  /// A map or set passed to a function of the hand-written shared packages (flow, typeinfer): their signatures take Go maps.
+  String plainForHand(FormalParameterElement p, String s) {
+    final t = p.type;
+    final k = kindOf(t);
+    if ((k != 'map' && k != 'set') || t is! InterfaceType || t.typeArguments.isEmpty || hashKey(t.typeArguments.first)) return s;
+    if (!handWritten(p.enclosingElement?.enclosingElement)) return s;
+    return '$s.${k == 'map' ? 'ToMap' : 'ToSet'}()';
   }
 
   /// A list parameter that the function grows or shrinks is passed as a pointer to the caller's slice.

@@ -242,7 +242,7 @@ func (this *classHierarchyObj) getHierarchyIn(element InterfaceElementImpl, inPr
 		return new_Hierarchy([]ClassHierarchyError{}, []InterfaceTypeImpl{})
 	}
 	this.mu.RLock()
-	h := this.f__map[element]
+	h := this.f__map.Get(element)
 	this.mu.RUnlock()
 	if h != nil {
 		return h
@@ -276,7 +276,7 @@ func (this *classHierarchyObj) getHierarchyIn(element InterfaceElementImpl, inPr
 	}
 	var errors []ClassHierarchyError
 	var interfaces []InterfaceTypeImpl
-	for _, collector := range rtValues(interfacesMerger._map()) {
+	for _, collector := range interfacesMerger._map().Values() {
 		if e := collector._error(); e != nil {
 			errors = append(errors, e)
 		}
@@ -286,20 +286,20 @@ func (this *classHierarchyObj) getHierarchyIn(element InterfaceElementImpl, inPr
 	hierarchy.SetInterfaces(interfaces)
 	this.mu.Lock()
 	defer this.mu.Unlock()
-	if existing := this.f__map[element]; existing != nil {
+	if existing := this.f__map.Get(element); existing != nil {
 		return existing
 	}
-	this.f__map[element] = hierarchy
+	this.f__map.Put(element, hierarchy)
 	return hierarchy
 }
 
-func (this *classHierarchyObj) RemoveOfLibraries(uriSet map[string]struct{}) {
+func (this *classHierarchyObj) RemoveOfLibraries(uriSet *rtOrderedSet[string]) {
 	var removed []InterfaceElementImpl
 	this.mu.Lock()
-	for element := range this.f__map {
-		if rtSetHas[string](uriSet, element.Library().(LibraryElementImpl).Uri()) {
+	for _, element := range this.f__map.Keys() {
+		if uriSet.Has(element.Library().(LibraryElementImpl).Uri()) {
 			removed = append(removed, element)
-			delete(this.f__map, element)
+			this.f__map.Remove(element)
 		}
 	}
 	this.mu.Unlock()
@@ -308,12 +308,12 @@ func (this *classHierarchyObj) RemoveOfLibraries(uriSet map[string]struct{}) {
 	}
 }
 
-func (this *inheritanceManager3Obj) RemoveOfLibraries(uriSet map[string]struct{}) {
+func (this *inheritanceManager3Obj) RemoveOfLibraries(uriSet *rtOrderedSet[string]) {
 	this.mu.Lock()
 	defer this.mu.Unlock()
-	for element := range this.f__interfaces {
-		if rtSetHas[string](uriSet, element.Library().(LibraryElementImpl).Uri()) {
-			delete(this.f__interfaces, element)
+	for _, element := range this.f__interfaces.Keys() {
+		if uriSet.Has(element.Library().(LibraryElementImpl).Uri()) {
+			this.f__interfaces.Remove(element)
 			element.(imCached).imCache().Store(nil)
 		}
 	}
@@ -326,7 +326,7 @@ func (this *inheritanceManager3Obj) _getInterface(element InterfaceElement) Inte
 		return e.r
 	}
 	this.mu.RLock()
-	r := this.f__interfaces[el]
+	r := this.f__interfaces.Get(el)
 	this.mu.RUnlock()
 	if r != nil {
 		return r
@@ -363,10 +363,10 @@ func (this *inheritanceManager3Obj) _getInterface(element InterfaceElement) Inte
 	}
 	this.mu.Lock()
 	defer this.mu.Unlock()
-	if existing := this.f__interfaces[el]; existing != nil {
+	if existing := this.f__interfaces.Get(el); existing != nil {
 		return existing
 	}
-	this.f__interfaces[el] = r
+	this.f__interfaces.Put(el, r)
 	cache.Store(&imEntry{mgr: this, r: r})
 	return r
 }

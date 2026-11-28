@@ -2,11 +2,13 @@
 
 package oracleprint
 
+import . "github.com/codenameakshay/dartgo/internal/model"
+
 type TreeStringSink interface {
 	WithIndent(f func())
 	Write(o any)
 	WriteElements(name string, elements []any, f func(any))
-	WriteHeaderFlags(flags map[string]bool)
+	WriteHeaderFlags(flags *OrderedMap[string, bool])
 	WriteIf(condition bool, str string)
 	WriteIndent()
 	WriteIndentedLine(f func())
@@ -58,13 +60,13 @@ func (this *treeStringSinkObj) WriteElements(name string, elements []any, f func
 	}
 }
 
-func (this *treeStringSinkObj) WriteHeaderFlags(flags map[string]bool) {
+func (this *treeStringSinkObj) WriteHeaderFlags(flags *OrderedMap[string, bool]) {
 	for _, key := range func() []string {
-		_c0 := rtCopy(rtKeys(flags))
+		_c0 := rtCopy(flags.Keys())
 		rtSort(_c0, nil)
 		return _c0
 	}() {
-		if *rtGetPtr(flags, key) {
+		if flags.Get(key) {
 			this.self.Write(key)
 			this.self.Write(" ")
 		}

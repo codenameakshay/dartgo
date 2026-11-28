@@ -10,27 +10,29 @@ type ClassHierarchy interface {
 	Errors(element InterfaceElementImpl) []ClassHierarchyError
 	ImplementedInterfaces(element InterfaceElementImpl) []InterfaceTypeImpl
 	Remove(element InterfaceElementImpl)
-	RemoveOfLibraries(uriSet map[string]struct{})
+	RemoveOfLibraries(uriSet *rtOrderedSet[string])
 	_getHierarchy(element InterfaceElementImpl) _Hierarchy
-	_map() map[InterfaceElementImpl]_Hierarchy
-	set_map(v map[InterfaceElementImpl]_Hierarchy)
+	_map() *rtOrderedMap[InterfaceElementImpl, _Hierarchy]
+	set_map(v *rtOrderedMap[InterfaceElementImpl, _Hierarchy])
 	is_ClassHierarchy()
 }
 type classHierarchyObj struct {
 	self   ClassHierarchy
-	f__map map[InterfaceElementImpl]_Hierarchy
+	f__map *rtOrderedMap[InterfaceElementImpl, _Hierarchy]
 	mu     sync.RWMutex
 }
 
-func (this *classHierarchyObj) is_ClassHierarchy()                        {}
-func (this *classHierarchyObj) _map() map[InterfaceElementImpl]_Hierarchy { return this.f__map }
-func (this *classHierarchyObj) set_map(v map[InterfaceElementImpl]_Hierarchy) {
+func (this *classHierarchyObj) is_ClassHierarchy() {}
+func (this *classHierarchyObj) _map() *rtOrderedMap[InterfaceElementImpl, _Hierarchy] {
+	return this.f__map
+}
+func (this *classHierarchyObj) set_map(v *rtOrderedMap[InterfaceElementImpl, _Hierarchy]) {
 	rtAssertMutable(this.self)
 	this.f__map = v
 }
 func init_ClassHierarchy(this *classHierarchyObj, self ClassHierarchy) {
 	this.self = self
-	this.f__map = map[InterfaceElementImpl]_Hierarchy{}
+	this.f__map = rtNewOrderedMap[InterfaceElementImpl, _Hierarchy]()
 }
 
 func NewClassHierarchy() ClassHierarchy {
@@ -49,7 +51,7 @@ func (this *classHierarchyObj) ImplementedInterfaces(element InterfaceElementImp
 
 func (this *classHierarchyObj) Remove(element InterfaceElementImpl) {
 	element.ResetCachedAllSupertypes()
-	rtMapRemove[InterfaceElementImpl, _Hierarchy](this.f__map, element)
+	this.f__map.Remove(element)
 }
 
 type ClassHierarchyError interface {
@@ -103,29 +105,29 @@ type InterfacesMerger interface {
 	Add(type_ InterfaceTypeImpl)
 	AddWithSupertypes(type_ InterfaceTypeImpl)
 	_typeSystem() TypeSystemImpl
-	_map() map[InterfaceElementImpl]_ClassInterfaceType
+	_map() *rtOrderedMap[InterfaceElementImpl, _ClassInterfaceType]
 	TypeList() []InterfaceTypeImpl
-	set_map(v map[InterfaceElementImpl]_ClassInterfaceType)
+	set_map(v *rtOrderedMap[InterfaceElementImpl, _ClassInterfaceType])
 	is_InterfacesMerger()
 }
 type interfacesMergerObj struct {
 	self          InterfacesMerger
 	f__typeSystem TypeSystemImpl
-	f__map        map[InterfaceElementImpl]_ClassInterfaceType
+	f__map        *rtOrderedMap[InterfaceElementImpl, _ClassInterfaceType]
 }
 
 func (this *interfacesMergerObj) is_InterfacesMerger()        {}
 func (this *interfacesMergerObj) _typeSystem() TypeSystemImpl { return this.f__typeSystem }
-func (this *interfacesMergerObj) _map() map[InterfaceElementImpl]_ClassInterfaceType {
+func (this *interfacesMergerObj) _map() *rtOrderedMap[InterfaceElementImpl, _ClassInterfaceType] {
 	return this.f__map
 }
-func (this *interfacesMergerObj) set_map(v map[InterfaceElementImpl]_ClassInterfaceType) {
+func (this *interfacesMergerObj) set_map(v *rtOrderedMap[InterfaceElementImpl, _ClassInterfaceType]) {
 	rtAssertMutable(this.self)
 	this.f__map = v
 }
 func init_InterfacesMerger(this *interfacesMergerObj, self InterfacesMerger, typeSystem TypeSystemImpl) {
 	this.self = self
-	this.f__map = map[InterfaceElementImpl]_ClassInterfaceType{}
+	this.f__map = rtNewOrderedMap[InterfaceElementImpl, _ClassInterfaceType]()
 	this.f__typeSystem = typeSystem
 }
 
@@ -136,17 +138,17 @@ func NewInterfacesMerger(typeSystem TypeSystemImpl) InterfacesMerger {
 }
 
 func (this *interfacesMergerObj) TypeList() []InterfaceTypeImpl {
-	return rtCopy(rtMapSeq(rtValues(this.f__map), func(e _ClassInterfaceType) InterfaceTypeImpl {
+	return rtCopy(rtMapSeq(this.f__map.Values(), func(e _ClassInterfaceType) InterfaceTypeImpl {
 		return e.Type()
 	}))
 }
 
 func (this *interfacesMergerObj) Add(type_ InterfaceTypeImpl) {
 	var element InterfaceElementImpl = type_.Element().(InterfaceElementImpl)
-	var classResult _ClassInterfaceType = this.f__map[element]
+	var classResult _ClassInterfaceType = this.f__map.Get(element)
 	if classResult == nil {
 		classResult = new_ClassInterfaceType(this.f__typeSystem, rtIs[ClassElementImpl](element) && element.(ClassElementImpl).IsDartCoreObject())
-		this.f__map[element] = classResult
+		this.f__map.Put(element, classResult)
 	}
 	classResult.Update(type_)
 }
@@ -215,8 +217,8 @@ func new_ClassInterfaceType(typeSystem TypeSystemImpl, isDartCoreObject bool) _C
 
 func (this *_classInterfaceTypeObj) Type() InterfaceTypeImpl {
 	return (func() InterfaceTypeImpl {
-		if _v9 := this.f__currentResult; _v9 != nil {
-			return _v9
+		if _v10 := this.f__currentResult; _v10 != nil {
+			return _v10
 		}
 		return this.f__singleType
 	}())
@@ -239,13 +241,13 @@ func (this *_classInterfaceTypeObj) Update(type_ InterfaceTypeImpl) {
 	var normType InterfaceTypeImpl = this.f__typeSystem.NormalizeInterfaceType(type_)
 	func() {
 		defer func() {
-			if _r11 := recover(); _r11 != nil {
+			if _r12 := recover(); _r12 != nil {
 				if true {
-					var e any = _r11
+					var e any = _r12
 					_ = e
 					this.f__error = NewIncompatibleInterfacesClassHierarchyError(this.f__currentResult, type_)
 				} else {
-					panic(_r11)
+					panic(_r12)
 				}
 			}
 		}()
