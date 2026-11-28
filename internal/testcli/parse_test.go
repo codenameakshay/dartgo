@@ -171,6 +171,14 @@ func TestPubGetNeeded(t *testing.T) {
 	if pubGetNeeded(root, "3.1.0") {
 		t.Fatal("a package config from another generator must be left alone")
 	}
+	write(".dart_tool/package_config.json", `{"generator":"","packages":[]}`, -200)
+	if pubGetNeeded(root, "3.1.0") {
+		t.Fatal("an explicitly empty generator is still not pub")
+	}
+	write(".dart_tool/package_config.json", `{"packages":[]}`, -200)
+	if !pubGetNeeded(root, "3.1.0") {
+		t.Fatal("an absent generator must not suppress pub get")
+	}
 }
 
 func TestPubspecAssetPaths(t *testing.T) {

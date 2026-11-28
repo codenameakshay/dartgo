@@ -89,6 +89,10 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		if pubGetNeeded(root, version) {
 			fmt.Fprintln(stderr, "dartgo test: running flutter pub get")
 			if err := pubGet(flutter, root, stdout, stderr); err != nil {
+				var failure *exec.ExitError
+				if errors.As(err, &failure) && failure.ExitCode() > 0 {
+					return failure.ExitCode()
+				}
 				return handOff(cfg, "flutter pub get failed", stderr)
 			}
 		}

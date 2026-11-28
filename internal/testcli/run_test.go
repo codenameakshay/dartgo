@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"runtime"
 	"strings"
 	"testing"
 )
@@ -112,6 +113,55 @@ func TestSelectionHandsOffBeforeSDKAndPubPreparation(t *testing.T) {
 	}
 	if len(*calls) != 3 {
 		t.Fatalf("got %d Flutter invocations, want three", len(*calls))
+	}
+}
+
+func fakeFlutterForSetup(t *testing.T, source string) *[][]string {
+	t.Helper()
+	calls := fakeFlutter(t)
+	root := os.Getenv("FLUTTER_ROOT")
+	engine := "linux-x64"
+	if runtime.GOOS == "darwin" {
+		engine = "darwin-x64"
+	}
+	for _, rel := range []string{
+		"bin/cache/dart-sdk/bin/dartaotruntime",
+		"bin/cache/dart-sdk/bin/snapshots/frontend_server_aot.dart.snapshot",
+		"bin/cache/artifacts/engine/" + engine + "/flutter_tester",
+	} {
+		p := filepath.Join(root, rel)
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, nil, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.MkdirAll(filepath.Join(root, "bin/cache/artifacts/engine/common/flutter_patched_sdk"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "bin/flutter"), []byte("#!/bin/sh\n"+source), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	return calls
+}
+
+func TestPubFailureKeepsExitCodeWithoutRetry(t *testing.T) {
+	calls := fakeFlutterForSetup(t, "printf '%s\\n' \"$*\"\nexit 37\n")
+	inDir(t, t.TempDir())
+	if err := os.WriteFile("pubspec.yaml", []byte("name: x\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile("some_test.dart", []byte("void main() {}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	var out, errOut bytes.Buffer
+	if code := Run([]string{"some_test.dart"}, &out, &errOut); code != 37 || out.String() != "pub get\n" || len(*calls) != 0 {
+		t.Fatalf("pub exit %d, stdout %q, retries %v", code, out.String(), *calls)
+	}
+	out.Reset()
+	if code := Run([]string{"--no-pub", "some_test.dart"}, &out, &errOut); code != 42 || out.Len() != 0 || len(*calls) != 1 {
+		t.Fatalf("--no-pub exit %d, stdout %q, hand-offs %v", code, out.String(), *calls)
 	}
 }
 
