@@ -95,6 +95,7 @@ func (this *elementBuilderObj) _addExtensionTypeRecoveryFragments(parentChildFra
 			prependChild = func(child FragmentImpl) {
 				child.SetEnclosingFragment(firstFragment)
 				childFragments = rtInsert(childFragments, 0, child)
+				parentChildFragments[firstFragment] = childFragments
 			}
 			_ = prependChild
 			prependChild(func() ConstructorFragmentImpl {

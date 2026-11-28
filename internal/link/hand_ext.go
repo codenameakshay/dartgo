@@ -187,6 +187,9 @@ func CorrespondingPublicName(identifier string) *string {
 // MethodDeclarationExtension_invokesSuperSelf reports whether the method's body
 // invokes the same-named member of super: a write for a setter, a read otherwise.
 func MethodDeclarationExtension_invokesSuperSelf(node *ast.MethodDeclaration) bool {
+	if found, ok := invokesSuperSelfSkipped(node); ok {
+		return found
+	}
 	name, writing := node.Name().Lexeme(), node.IsSetter()
 	isSuper := func(e ast.Expression) bool { _, ok := e.(*ast.SuperExpression); return ok }
 	found := false
