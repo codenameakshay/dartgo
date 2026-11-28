@@ -4,13 +4,16 @@
 
 package link
 
-import . "github.com/codenameakshay/dartgo/internal/model"
+import (
+	"github.com/codenameakshay/dartgo/internal/ast"
+	. "github.com/codenameakshay/dartgo/internal/model"
+)
 
 type ScopeContext interface {
 	InstantiateTypeParameter(element TypeParameterElementImpl, nullability NullabilitySuffix) TypeImpl
 	VisitClassDeclaration(node ClassDeclarationImpl, visitor AstVisitor)
 	VisitClassTypeAlias(node ClassTypeAliasImpl, visitSuperclass func(NamedTypeImpl), visitor AstVisitor)
-	VisitConstructorDeclaration(node ConstructorDeclarationImpl, visitInitializers func(NodeList[ConstructorInitializer]), visitRedirectedConstructor func(ConstructorNameImpl), visitTypeName func(SimpleIdentifierImpl), visitor AstVisitor)
+	VisitConstructorDeclaration(node ConstructorDeclarationImpl, visitInitializers func(NodeList[ConstructorInitializerImpl]), visitRedirectedConstructor func(ConstructorNameImpl), visitTypeName func(ASTSimpleIdentifierImpl), visitor AstVisitor)
 	VisitDocumentationComment(node CommentImpl, visitor AstVisitor)
 	VisitEnumDeclaration(node EnumDeclarationImpl, visitor AstVisitor)
 	VisitExtensionDeclaration(node ExtensionDeclarationImpl, visitor AstVisitor)
@@ -24,7 +27,7 @@ type ScopeContext interface {
 	VisitGenericTypeAlias(node GenericTypeAliasImpl, enterTypeParameterScope func(), visitor AstVisitor)
 	VisitMethodDeclaration(node MethodDeclarationImpl, visitor AstVisitor)
 	VisitMixinDeclaration(node MixinDeclarationImpl, visitor AstVisitor)
-	VisitPrimaryConstructorBody(node PrimaryConstructorBodyImpl, visitInitializers func(NodeList[ConstructorInitializer]), visitor AstVisitor)
+	VisitPrimaryConstructorBody(node PrimaryConstructorBodyImpl, visitInitializers func(NodeList[ConstructorInitializerImpl]), visitor AstVisitor)
 	VisitVariableDeclarationList(node VariableDeclarationListImpl, visitor AstVisitor)
 	WithConstructorInitializerScope(element ConstructorElementImpl, operation func())
 	WithExtensionScope(element ExtensionElementImpl, operation func())
@@ -196,21 +199,18 @@ func (this *scopeContextObj) VisitClassTypeAlias(node ClassTypeAliasImpl, visitS
 	})
 }
 
-func (this *scopeContextObj) VisitConstructorDeclaration(node ConstructorDeclarationImpl, visitInitializers func(NodeList[ConstructorInitializer]), visitRedirectedConstructor func(ConstructorNameImpl), visitTypeName func(SimpleIdentifierImpl), visitor AstVisitor) {
+func (this *scopeContextObj) VisitConstructorDeclaration(node ConstructorDeclarationImpl, visitInitializers func(NodeList[ConstructorInitializerImpl]), visitRedirectedConstructor func(ConstructorNameImpl), visitTypeName func(ASTSimpleIdentifierImpl), visitor AstVisitor) {
 	var element ConstructorElementImpl = rtAsNil[ConstructorFragmentImpl](node.DeclaredFragment()).Element().(ConstructorElementImpl)
 	node.Metadata().Accept(visitor)
 	func() {
-		if _t234 := rtAsNil[SimpleIdentifierImpl](node.TypeName()); _t234 != nil {
+		if _t234 := rtAsNil[ASTSimpleIdentifierImpl](node.TypeName()); _t234 != nil {
 			ext1_visitWithOverride(_t234, visitor, visitTypeName)
 		}
 	}()
 	node.Parameters().Accept(visitor)
 	this.self.WithConstructorInitializerScope(element, func() {
 		node.SetFormalParameterInitializerScope(this.self.NameScope())
-		ext2_visitWithOverride(node.Initializers(), visitor, func() func(NodeList[ConstructorInitializerImpl]) {
-			_f := visitInitializers
-			return func(_a0 NodeList[ConstructorInitializerImpl]) { _f(_a0) }
-		}())
+		ext2_visitWithOverride(node.Initializers(), visitor, visitInitializers)
 		func() any {
 			if _t235 := rtAsNil[CommentImpl](node.DocumentationComment()); _t235 != nil {
 				return _t235.Accept(visitor)
@@ -223,7 +223,7 @@ func (this *scopeContextObj) VisitConstructorDeclaration(node ConstructorDeclara
 			ext1_visitWithOverride(_t236, visitor, visitRedirectedConstructor)
 		}
 	}()
-	this.self.WithFormalParameterScope(rtConvSlice[FormalParameterElementImpl, InternalFormalParameterElement](element.FormalParameters()), func() {
+	this.self.WithFormalParameterScope(rtConvSlice[FormalParameterElementImpl, FormalParameterElement](element.FormalParameters()), func() {
 		node.Body().(FunctionBodyImpl).Accept(visitor)
 	})
 }
@@ -435,7 +435,7 @@ func (this *scopeContextObj) VisitFormalParameter(node FormalParameterImpl, visi
 func (this *scopeContextObj) VisitFunctionDeclaration(node FunctionDeclarationImpl, visitor AstVisitor) {
 	var element ExecutableElementImpl = rtAsNil[ExecutableFragmentImpl](node.DeclaredFragment()).Element().(ExecutableElementImpl)
 	node.Metadata().Accept(visitor)
-	this.self.WithTypeParameterScope(element.TypeParameters(), func() {
+	this.self.WithTypeParameterScope(rtConvSlice[TypeParameterElementImpl, TypeParameterElement](element.TypeParameters()), func() {
 		node.SetNameScope(this.self.NameScope())
 		func() any {
 			if _t260 := rtAsNil[TypeAnnotationImpl](node.ReturnType()); _t260 != nil {
@@ -456,7 +456,7 @@ func (this *scopeContextObj) VisitFunctionDeclaration(node FunctionDeclarationIm
 			}
 			return nil
 		}()
-		this.self.WithFormalParameterScope(rtConvSlice[FormalParameterElementImpl, InternalFormalParameterElement](element.FormalParameters()), func() {
+		this.self.WithFormalParameterScope(rtConvSlice[FormalParameterElementImpl, FormalParameterElement](element.FormalParameters()), func() {
 			func() any {
 				if _t263 := rtAsNil[CommentImpl](node.DocumentationComment()); _t263 != nil {
 					return _t263.Accept(visitor)
@@ -483,7 +483,7 @@ func (this *scopeContextObj) VisitFunctionExpression(node FunctionExpressionImpl
 			}
 			return nil
 		}()
-		this.self.WithFormalParameterScope(rtConvSlice[FormalParameterElementImpl, InternalFormalParameterElement](element.FormalParameters()), func() {
+		this.self.WithFormalParameterScope(rtConvSlice[FormalParameterElementImpl, FormalParameterElement](element.FormalParameters()), func() {
 			node.Body().(FunctionBodyImpl).Accept(visitor)
 		})
 	})
@@ -583,7 +583,7 @@ func (this *scopeContextObj) VisitMethodDeclaration(node MethodDeclarationImpl, 
 	var element ExecutableElementImpl = rtAsNil[ExecutableFragmentImpl](node.DeclaredFragment()).Element().(ExecutableElementImpl)
 	node.Metadata().Accept(visitor)
 	this.self.WithInStaticMember(node.IsStatic(), func() {
-		this.self.WithTypeParameterScope(element.TypeParameters(), func() {
+		this.self.WithTypeParameterScope(rtConvSlice[TypeParameterElementImpl, TypeParameterElement](element.TypeParameters()), func() {
 			node.SetNameScope(this.self.NameScope())
 			node.SetTypeParameterScope(this.self.NameScope())
 			func() any {
@@ -604,7 +604,7 @@ func (this *scopeContextObj) VisitMethodDeclaration(node MethodDeclarationImpl, 
 				}
 				return nil
 			}()
-			this.self.WithFormalParameterScope(rtConvSlice[FormalParameterElementImpl, InternalFormalParameterElement](element.FormalParameters()), func() {
+			this.self.WithFormalParameterScope(rtConvSlice[FormalParameterElementImpl, FormalParameterElement](element.FormalParameters()), func() {
 				func() any {
 					if _t278 := rtAsNil[CommentImpl](node.DocumentationComment()); _t278 != nil {
 						return _t278.Accept(visitor)
@@ -653,7 +653,7 @@ func (this *scopeContextObj) VisitMixinDeclaration(node MixinDeclarationImpl, vi
 	})
 }
 
-func (this *scopeContextObj) VisitPrimaryConstructorBody(node PrimaryConstructorBodyImpl, visitInitializers func(NodeList[ConstructorInitializer]), visitor AstVisitor) {
+func (this *scopeContextObj) VisitPrimaryConstructorBody(node PrimaryConstructorBodyImpl, visitInitializers func(NodeList[ConstructorInitializerImpl]), visitor AstVisitor) {
 	var element ConstructorElementImpl = rtAsNil[ConstructorElementImpl](func() ConstructorFragmentImpl {
 		if _t283 := rtAsNil[PrimaryConstructorDeclarationImpl](node.Declaration()); _t283 != nil {
 			return rtAsNil[ConstructorFragmentImpl](_t283.DeclaredFragment())
@@ -669,10 +669,7 @@ func (this *scopeContextObj) VisitPrimaryConstructorBody(node PrimaryConstructor
 	}()
 	this.self.WithScope(constructorInitializerScope, func() {
 		node.SetFormalParameterInitializerScope(this.self.NameScope())
-		ext2_visitWithOverride(node.Initializers(), visitor, func() func(NodeList[ConstructorInitializerImpl]) {
-			_f := visitInitializers
-			return func(_a0 NodeList[ConstructorInitializerImpl]) { _f(_a0) }
-		}())
+		ext2_visitWithOverride(node.Initializers(), visitor, visitInitializers)
 	})
 	var primaryParameterScope Scope = func() Scope {
 		if element != nil {
@@ -801,7 +798,7 @@ func (this *scopeContextObj) _withEnclosingInstanceElement(element InstanceEleme
 	}()
 }
 
-func ext1_visitWithOverride[T AstNode](this T, visitor AstVisitor, visitOverride func(T)) {
+func ext1_visitWithOverride[T ast.Node](this T, visitor AstVisitor, visitOverride func(T)) {
 	if visitOverride != nil {
 		visitOverride(this)
 	} else {
@@ -809,16 +806,16 @@ func ext1_visitWithOverride[T AstNode](this T, visitor AstVisitor, visitOverride
 	}
 }
 
-func ext2_visitWithOverride[E AstNode](this NodeList[E], visitor AstVisitor, visitOverride func(NodeList[E])) {
+func ext2_visitWithOverride[E ast.Node](this NodeList[E], visitor AstVisitor, visitOverride func(NodeList[E])) {
 	if visitOverride != nil {
 		visitOverride(this)
 	} else {
-		this.Accept(visitor)
+		acceptNode(visitor, this)
 	}
 }
 
 func LocalScopeExtension_addFormalParameterList(this LocalScope, node FormalParameterList) {
-	for _, formalParameter := range node.Parameters() {
+	for _, formalParameter := range node.Parameters().Slice() {
 		this.Add(formalParameter.DeclaredFragment().Element().(FormalParameterElement))
 	}
 }
