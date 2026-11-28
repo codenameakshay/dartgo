@@ -12,8 +12,8 @@ type TypeConstraintGatherer interface {
 	Is_TypeConstraintGatherer()
 }
 type typeConstraintGathererObj struct {
-	typeConstraintGeneratorObj[Var, Type, string, Node]
-	typeConstraintGeneratorMixinObj[Var, Type, string, Node]
+	TypeConstraintGeneratorObj[Var, Type, string, Node]
+	TypeConstraintGeneratorMixinObj[Var, Type, string, Node]
 	self                                                         TypeConstraintGatherer
 	f_typeParametersToConstrain                                  map[TypeParameter]struct{}
 	f_enableDiscrepantObliviousnessOfNullabilitySuffixOfFutureOr bool
@@ -48,8 +48,8 @@ func init_TypeConstraintGatherer(this *typeConstraintGathererObj, self TypeConst
 	this.f_typeAnalyzerOperations = NewMiniAstOperations()
 	this.f_constraints = []string{}
 	this.f_enableDiscrepantObliviousnessOfNullabilitySuffixOfFutureOr = enableDiscrepantObliviousnessOfNullabilitySuffixOfFutureOr
-	init_TypeConstraintGenerator(&this.typeConstraintGeneratorObj, self, false)
-	init_TypeConstraintGeneratorMixin(&this.typeConstraintGeneratorMixinObj, self)
+	Init_TypeConstraintGenerator(&this.TypeConstraintGeneratorObj, self, false)
+	Init_TypeConstraintGeneratorMixin(&this.TypeConstraintGeneratorMixinObj, self)
 	for typeVariableName := range typeVariablesBeingConstrained {
 		rtSetAdd(this.f_typeParametersToConstrain, TypeRegistry_addTypeParameter(typeVariableName))
 	}

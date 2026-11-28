@@ -21,6 +21,7 @@
     "display_string_builder.dart",
     "element.dart",
     "extensions.dart",
+    "generic_inferrer.dart",
     "field_name_non_promotability_info.dart",
     "greatest_lower_bound.dart",
     "inheritance_manager3.dart",
@@ -250,11 +251,6 @@
     "ReplacementVisitor.visitNamedTypeBuilder",
     "ReplacementVisitor.visitRecordTypeBuilder",
     "LinkingTypeVisitor",
-    "TypeSystemImpl.inferFunctionTypeInstantiation",
-    "TypeSystemImpl.matchSupertypeConstraints",
-    "TypeSystemImpl.setupGenericTypeInference",
-    "TypeSystemImpl.inferGenericFunctionOrType",
-    "TypeSystemImpl.inferTypeParameter",
     "LibraryFragmentImpl.shouldIgnoreUndefinedIdentifier",
     "LibraryFragmentImpl.shouldIgnoreUndefinedNamedType",
     "ResourceProviderMixin",
@@ -314,6 +310,35 @@
       "go": "flow.Variance",
       "import": "github.com/codenameakshay/dartgo/internal/flow",
       "value": true
+    },
+    "SharedTypeView": {
+      "go": "flow.SharedTypeView",
+      "import": "github.com/codenameakshay/dartgo/internal/flow",
+      "value": true
+    },
+    "SharedTypeSchemaView": {
+      "go": "flow.SharedTypeSchemaView",
+      "import": "github.com/codenameakshay/dartgo/internal/flow",
+      "value": true
+    },
+    "SharedTypeParameterView": {
+      "go": "flow.SharedTypeParameterView",
+      "import": "github.com/codenameakshay/dartgo/internal/flow",
+      "value": true
+    },
+    "GeneratedTypeConstraint": "GeneratedTypeConstraint",
+    "MergedTypeConstraint": "MergedTypeConstraint",
+    "TypeConstraintFromArgument": "TypeConstraintFromArgument",
+    "TypeConstraintFromExtendsClause": "TypeConstraintFromExtendsClause",
+    "TypeConstraintFromFunctionContext": "TypeConstraintFromFunctionContext",
+    "TypeConstraintFromReturnType": "TypeConstraintFromReturnType",
+    "TypeConstraintGenerationDataForTesting": "TypeConstraintGenerationDataForTesting",
+    "TypeConstraintOrigin": "TypeConstraintOrigin",
+    "UnknownTypeConstraintOrigin": "UnknownTypeConstraintOrigin",
+    "InferenceLogWriter": "inferenceLogWriterIface",
+    "ConstraintGenerationSource": {
+      "go": "ConstraintGenerationSource",
+      "value": true
     }
   },
   "hand": [
@@ -327,7 +352,8 @@
     "ClassHierarchy._getHierarchy",
     "ClassHierarchy.removeOfLibraries",
     "InheritanceManager3.removeOfLibraries",
-    "InheritanceManager3._getInterface"
+    "InheritanceManager3._getInterface",
+    "GenericInferrer._reportInferenceFailure"
   ],
   "suiteBase": "AbstractTypeSystemTest",
   "extraFields": {

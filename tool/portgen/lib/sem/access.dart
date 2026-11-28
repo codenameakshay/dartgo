@@ -57,6 +57,9 @@ extension SemAccess on Sem {
         }
         if (dn == 'Map' && an == 'Map' && declared.typeArguments.length > 1 && actual.typeArguments.length > 1) {
           final conv = hashKey(actual.typeArguments[0]) ? 'rtConvHashMap' : 'rtConvMap';
+          if (!hashKey(actual.typeArguments[0]) && goType(actual.typeArguments[0]) != goType(declared.typeArguments[0])) {
+            return 'rtConvMapKV[${goType(actual.typeArguments[0])}, ${goType(actual.typeArguments[1])}, ${goType(declared.typeArguments[0])}, ${goType(declared.typeArguments[1])}]($s)';
+          }
           return '$conv[${goType(actual.typeArguments[0])}, ${goType(actual.typeArguments[1])}, ${goType(declared.typeArguments[1])}]($s)';
         }
         return s;

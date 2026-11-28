@@ -108,23 +108,23 @@ type TypeAnalyzerOperationsMixin[Variable comparable, TypeDeclarationType compar
 	TypeAnalyzerOperations[Variable, TypeDeclarationType, TypeDeclaration, AstNode]
 	Is_TypeAnalyzerOperationsMixin()
 }
-type typeAnalyzerOperationsMixinObj[Variable comparable, TypeDeclarationType comparable, TypeDeclaration comparable, AstNode comparable] struct {
+type TypeAnalyzerOperationsMixinObj[Variable comparable, TypeDeclarationType comparable, TypeDeclaration comparable, AstNode comparable] struct {
 	self TypeAnalyzerOperationsMixin[Variable, TypeDeclarationType, TypeDeclaration, AstNode]
 }
 
-func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) Is_TypeAnalyzerOperationsMixin() {
+func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) Is_TypeAnalyzerOperationsMixin() {
 }
-func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) Is_TypeAnalyzerOperations() {
+func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) Is_TypeAnalyzerOperations() {
 }
-func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) Is_FlowAnalysisOperations() {
+func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) Is_FlowAnalysisOperations() {
 }
-func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) Is_FlowAnalysisTypeOperations() {
+func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) Is_FlowAnalysisTypeOperations() {
 }
-func init_TypeAnalyzerOperationsMixin[Variable comparable, TypeDeclarationType comparable, TypeDeclaration comparable, AstNode comparable](this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode], self TypeAnalyzerOperationsMixin[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) {
+func Init_TypeAnalyzerOperationsMixin[Variable comparable, TypeDeclarationType comparable, TypeDeclaration comparable, AstNode comparable](this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode], self TypeAnalyzerOperationsMixin[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) {
 	this.self = self
 }
 
-func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) ChooseTypeFromConstraint(constraint MergedTypeConstraint[Variable, TypeDeclarationType, TypeDeclaration, AstNode], grounded bool, isContravariant bool) SharedType {
+func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) ChooseTypeFromConstraint(constraint MergedTypeConstraint[Variable, TypeDeclarationType, TypeDeclaration, AstNode], grounded bool, isContravariant bool) SharedType {
 	if !isContravariant {
 		if this.self.IsKnownType(constraint.Lower()) {
 			return constraint.Lower().UnwrapTypeSchemaView().(SharedType)
@@ -176,7 +176,7 @@ func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDe
 	}
 }
 
-func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) ChooseTypes(typeParametersToInfer []SharedTypeParameter, constraints map[SharedTypeParameter]MergedTypeConstraint[Variable, TypeDeclarationType, TypeDeclaration, AstNode], previouslyInferredTypes []SharedType, dataForTesting TypeConstraintGenerationDataForTesting[Variable, AstNode], inferenceUsingBoundsIsEnabled bool, preliminary bool, treeNodeForTesting AstNode) []SharedType {
+func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) ChooseTypes(typeParametersToInfer []SharedTypeParameter, constraints map[SharedTypeParameter]MergedTypeConstraint[Variable, TypeDeclarationType, TypeDeclaration, AstNode], previouslyInferredTypes []SharedType, dataForTesting TypeConstraintGenerationDataForTesting[Variable, AstNode], inferenceUsingBoundsIsEnabled bool, preliminary bool, treeNodeForTesting AstNode) []SharedType {
 	var inferredTypes []SharedType = func() []SharedType {
 		if _v155 := func() []SharedType {
 			if _t156 := previouslyInferredTypes; _t156 != nil {
@@ -215,35 +215,35 @@ func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDe
 	return inferredTypes
 }
 
-func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) FutureOrType(argumentType SharedTypeView) SharedTypeView {
+func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) FutureOrType(argumentType SharedTypeView) SharedTypeView {
 	return NewSharedTypeView(this.self.FutureOrTypeInternal(argumentType.UnwrapTypeView().(SharedType)))
 }
 
-func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) FutureOrTypeSchema(argumentTypeSchema SharedTypeSchemaView) SharedTypeSchemaView {
+func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) FutureOrTypeSchema(argumentTypeSchema SharedTypeSchemaView) SharedTypeSchemaView {
 	return NewSharedTypeSchemaView(this.self.FutureOrTypeInternal(argumentTypeSchema.UnwrapTypeSchemaView().(SharedType)))
 }
 
-func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) FutureType(argumentType SharedTypeView) SharedTypeView {
+func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) FutureType(argumentType SharedTypeView) SharedTypeView {
 	return NewSharedTypeView(this.self.FutureTypeInternal(argumentType.UnwrapTypeView().(SharedType)))
 }
 
-func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) FutureTypeSchema(argumentTypeSchema SharedTypeSchemaView) SharedTypeSchemaView {
+func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) FutureTypeSchema(argumentTypeSchema SharedTypeSchemaView) SharedTypeSchemaView {
 	return NewSharedTypeSchemaView(this.self.FutureTypeInternal(argumentTypeSchema.UnwrapTypeSchemaView().(SharedType)))
 }
 
-func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) GetTypeDeclarationKind(type_ SharedTypeView) *TypeDeclarationKind {
+func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) GetTypeDeclarationKind(type_ SharedTypeView) *TypeDeclarationKind {
 	return this.self.GetTypeDeclarationKindInternal(type_.UnwrapTypeView().(SharedType))
 }
 
-func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) GetTypeSchemaDeclarationKind(typeSchema SharedTypeSchemaView) *TypeDeclarationKind {
+func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) GetTypeSchemaDeclarationKind(typeSchema SharedTypeSchemaView) *TypeDeclarationKind {
 	return this.self.GetTypeDeclarationKindInternal(typeSchema.UnwrapTypeSchemaView().(SharedType))
 }
 
-func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) Glb(type1 SharedTypeView, type2 SharedTypeView) SharedTypeView {
+func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) Glb(type1 SharedTypeView, type2 SharedTypeView) SharedTypeView {
 	return NewSharedTypeView(this.self.GlbInternal(type1.UnwrapTypeView().(SharedType), type2.UnwrapTypeView().(SharedType)))
 }
 
-func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) InferTypeParameterFromAll(typeFromPreviousInference SharedType, constraint MergedTypeConstraint[Variable, TypeDeclarationType, TypeDeclaration, AstNode], extendsConstraint SharedType, constraints map[SharedTypeParameter]MergedTypeConstraint[Variable, TypeDeclarationType, TypeDeclaration, AstNode], dataForTesting TypeConstraintGenerationDataForTesting[Variable, AstNode], inferenceUsingBoundsIsEnabled bool, isContravariant bool, isLegacyCovariant bool, typeParameterToInfer SharedTypeParameter, typeParametersToInfer []SharedTypeParameter) SharedType {
+func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) InferTypeParameterFromAll(typeFromPreviousInference SharedType, constraint MergedTypeConstraint[Variable, TypeDeclarationType, TypeDeclaration, AstNode], extendsConstraint SharedType, constraints map[SharedTypeParameter]MergedTypeConstraint[Variable, TypeDeclarationType, TypeDeclaration, AstNode], dataForTesting TypeConstraintGenerationDataForTesting[Variable, AstNode], inferenceUsingBoundsIsEnabled bool, isContravariant bool, isLegacyCovariant bool, typeParameterToInfer SharedTypeParameter, typeParametersToInfer []SharedTypeParameter) SharedType {
 	if typeFromPreviousInference != nil && isLegacyCovariant && this.self.IsKnownType(NewSharedTypeSchemaView(typeFromPreviousInference)) {
 		return typeFromPreviousInference
 	}
@@ -259,7 +259,7 @@ func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDe
 	return this.self.ChooseTypeFromConstraint(constraint, true, isContravariant)
 }
 
-func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) InferTypeParameterFromContext(typeFromPreviousInference SharedType, constraint MergedTypeConstraint[Variable, TypeDeclarationType, TypeDeclaration, AstNode], extendsConstraint SharedType, constraints map[SharedTypeParameter]MergedTypeConstraint[Variable, TypeDeclarationType, TypeDeclaration, AstNode], dataForTesting TypeConstraintGenerationDataForTesting[Variable, AstNode], inferenceUsingBoundsIsEnabled bool, isContravariant bool, isLegacyCovariant bool, typeParameterToInfer SharedTypeParameter, typeParametersToInfer []SharedTypeParameter) SharedType {
+func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) InferTypeParameterFromContext(typeFromPreviousInference SharedType, constraint MergedTypeConstraint[Variable, TypeDeclarationType, TypeDeclaration, AstNode], extendsConstraint SharedType, constraints map[SharedTypeParameter]MergedTypeConstraint[Variable, TypeDeclarationType, TypeDeclaration, AstNode], dataForTesting TypeConstraintGenerationDataForTesting[Variable, AstNode], inferenceUsingBoundsIsEnabled bool, isContravariant bool, isLegacyCovariant bool, typeParameterToInfer SharedTypeParameter, typeParametersToInfer []SharedTypeParameter) SharedType {
 	if isLegacyCovariant && typeFromPreviousInference != nil && this.self.IsKnownType(NewSharedTypeSchemaView(typeFromPreviousInference)) {
 		return typeFromPreviousInference
 	}
@@ -280,39 +280,39 @@ func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDe
 	return t
 }
 
-func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) IsSubtypeOf(leftType SharedTypeView, rightType SharedTypeView) bool {
+func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) IsSubtypeOf(leftType SharedTypeView, rightType SharedTypeView) bool {
 	return this.self.IsSubtypeOfInternal(leftType.UnwrapTypeView().(SharedType), rightType.UnwrapTypeView().(SharedType))
 }
 
-func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) ListType(elementType SharedTypeView) SharedTypeView {
+func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) ListType(elementType SharedTypeView) SharedTypeView {
 	return NewSharedTypeView(this.self.ListTypeInternal(elementType.UnwrapTypeView().(SharedType)))
 }
 
-func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) ListTypeSchema(elementTypeSchema SharedTypeSchemaView) SharedTypeSchemaView {
+func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) ListTypeSchema(elementTypeSchema SharedTypeSchemaView) SharedTypeSchemaView {
 	return NewSharedTypeSchemaView(this.self.ListTypeInternal(elementTypeSchema.UnwrapTypeSchemaView().(SharedType)))
 }
 
-func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) Lub(type1 SharedTypeView, type2 SharedTypeView) SharedTypeView {
+func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) Lub(type1 SharedTypeView, type2 SharedTypeView) SharedTypeView {
 	return NewSharedTypeView(this.self.LubInternal(type1.UnwrapTypeView().(SharedType), type2.UnwrapTypeView().(SharedType)))
 }
 
-func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) MakeNullable(type_ SharedTypeView) SharedTypeView {
+func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) MakeNullable(type_ SharedTypeView) SharedTypeView {
 	return NewSharedTypeView(this.self.MakeNullableInternal(type_.UnwrapTypeView().(SharedType)))
 }
 
-func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) MakeTypeSchemaNullable(typeSchema SharedTypeSchemaView) SharedTypeSchemaView {
+func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) MakeTypeSchemaNullable(typeSchema SharedTypeSchemaView) SharedTypeSchemaView {
 	return NewSharedTypeSchemaView(this.self.MakeNullableInternal(typeSchema.UnwrapTypeSchemaView().(SharedType)))
 }
 
-func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) MapType(keyType SharedTypeView, valueType SharedTypeView) SharedTypeView {
+func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) MapType(keyType SharedTypeView, valueType SharedTypeView) SharedTypeView {
 	return NewSharedTypeView(this.self.MapTypeInternal(keyType.UnwrapTypeView().(SharedType), valueType.UnwrapTypeView().(SharedType)))
 }
 
-func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) MapTypeSchema(keyTypeSchema SharedTypeSchemaView, valueTypeSchema SharedTypeSchemaView) SharedTypeSchemaView {
+func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) MapTypeSchema(keyTypeSchema SharedTypeSchemaView, valueTypeSchema SharedTypeSchemaView) SharedTypeSchemaView {
 	return NewSharedTypeSchemaView(this.self.MapTypeInternal(keyTypeSchema.UnwrapTypeSchemaView().(SharedType), valueTypeSchema.UnwrapTypeSchemaView().(SharedType)))
 }
 
-func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) MatchFutureOr(type_ SharedTypeView) *SharedTypeView {
+func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) MatchFutureOr(type_ SharedTypeView) *SharedTypeView {
 	return func() *SharedTypeView {
 		if _t157 := this.self.MatchFutureOrInternal(type_.UnwrapTypeView().(SharedType)); _t157 != nil {
 			return rtPtr(SharedTypeStructureExtension_wrapSharedTypeView(_t157))
@@ -321,7 +321,7 @@ func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDe
 	}()
 }
 
-func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) MatchIterableType(type_ SharedTypeView) *SharedTypeView {
+func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) MatchIterableType(type_ SharedTypeView) *SharedTypeView {
 	return func() *SharedTypeView {
 		if _t158 := this.self.MatchIterableTypeInternal(type_.UnwrapTypeView().(SharedType)); _t158 != nil {
 			return rtPtr(SharedTypeStructureExtension_wrapSharedTypeView(_t158))
@@ -330,7 +330,7 @@ func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDe
 	}()
 }
 
-func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) MatchIterableTypeSchema(typeSchema SharedTypeSchemaView) *SharedTypeSchemaView {
+func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) MatchIterableTypeSchema(typeSchema SharedTypeSchemaView) *SharedTypeSchemaView {
 	return func() *SharedTypeSchemaView {
 		if _t159 := this.self.MatchIterableTypeInternal(typeSchema.UnwrapTypeSchemaView().(SharedType)); _t159 != nil {
 			return rtPtr(SharedTypeStructureExtension_wrapSharedTypeSchemaView(_t159))
@@ -339,7 +339,7 @@ func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDe
 	}()
 }
 
-func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) MatchTypeSchemaFutureOr(typeSchema SharedTypeSchemaView) *SharedTypeSchemaView {
+func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) MatchTypeSchemaFutureOr(typeSchema SharedTypeSchemaView) *SharedTypeSchemaView {
 	return func() *SharedTypeSchemaView {
 		if _t160 := this.self.MatchFutureOrInternal(typeSchema.UnwrapTypeSchemaView().(SharedType)); _t160 != nil {
 			return rtPtr(SharedTypeStructureExtension_wrapSharedTypeSchemaView(_t160))
@@ -348,7 +348,7 @@ func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDe
 	}()
 }
 
-func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) MergeInConstraintsFromBound(dataForTesting TypeConstraintGenerationDataForTesting[Variable, AstNode], inferencePhaseConstraints map[SharedTypeParameter]MergedTypeConstraint[Variable, TypeDeclarationType, TypeDeclaration, AstNode], inferenceUsingBoundsIsEnabled bool, lower SharedType, typeParameterToInfer SharedTypeParameter, typeParametersToInfer []SharedTypeParameterView) MergedTypeConstraint[Variable, TypeDeclarationType, TypeDeclaration, AstNode] {
+func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) MergeInConstraintsFromBound(dataForTesting TypeConstraintGenerationDataForTesting[Variable, AstNode], inferencePhaseConstraints map[SharedTypeParameter]MergedTypeConstraint[Variable, TypeDeclarationType, TypeDeclaration, AstNode], inferenceUsingBoundsIsEnabled bool, lower SharedType, typeParameterToInfer SharedTypeParameter, typeParametersToInfer []SharedTypeParameterView) MergedTypeConstraint[Variable, TypeDeclarationType, TypeDeclaration, AstNode] {
 	var typeParameterToInferBound SharedType = typeParameterToInfer.BoundShared()
 	var typeConstraintGatherer TypeConstraintGenerator[Variable, TypeDeclarationType, TypeDeclaration, AstNode] = this.self.CreateTypeConstraintGenerator(inferenceUsingBoundsIsEnabled, this.self, nil, typeParametersToInfer)
 	typeConstraintGatherer.PerformSubtypeConstraintGenerationInternal(lower, typeParameterToInferBound, rtZero[AstNode](), true)
@@ -369,35 +369,35 @@ func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDe
 	return constraintsPerTypeVariable[typeParameterToInfer]
 }
 
-func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) RecordType(named []Rec_F0_string_F1_SharedTypeView, positional []SharedTypeView) SharedTypeView {
+func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) RecordType(named []Rec_F0_string_F1_SharedTypeView, positional []SharedTypeView) SharedTypeView {
 	return NewSharedTypeView(this.self.RecordTypeInternal(unwrapNamedView(named), unwrapPositional(positional)))
 }
 
-func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) RecordTypeSchema(named []Rec_F0_string_F1_SharedTypeSchemaView, positional []SharedTypeSchemaView) SharedTypeSchemaView {
+func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) RecordTypeSchema(named []Rec_F0_string_F1_SharedTypeSchemaView, positional []SharedTypeSchemaView) SharedTypeSchemaView {
 	return NewSharedTypeSchemaView(this.self.RecordTypeInternal(unwrapNamedSchema(named), unwrapPositional(positional)))
 }
 
-func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) TypeIsSubtypeOfTypeSchema(leftType SharedTypeView, rightSchema SharedTypeSchemaView) bool {
+func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) TypeIsSubtypeOfTypeSchema(leftType SharedTypeView, rightSchema SharedTypeSchemaView) bool {
 	return this.self.IsSubtypeOfInternal(leftType.UnwrapTypeView().(SharedType), rightSchema.UnwrapTypeSchemaView().(SharedType))
 }
 
-func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) TypeSchemaGlb(typeSchema1 SharedTypeSchemaView, typeSchema2 SharedTypeSchemaView) SharedTypeSchemaView {
+func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) TypeSchemaGlb(typeSchema1 SharedTypeSchemaView, typeSchema2 SharedTypeSchemaView) SharedTypeSchemaView {
 	return NewSharedTypeSchemaView(this.self.GlbInternal(typeSchema1.UnwrapTypeSchemaView().(SharedType), typeSchema2.UnwrapTypeSchemaView().(SharedType)))
 }
 
-func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) TypeSchemaIsSubtypeOfType(leftSchema SharedTypeSchemaView, rightType SharedTypeView) bool {
+func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) TypeSchemaIsSubtypeOfType(leftSchema SharedTypeSchemaView, rightType SharedTypeView) bool {
 	return this.self.IsSubtypeOfInternal(leftSchema.UnwrapTypeSchemaView().(SharedType), rightType.UnwrapTypeView().(SharedType))
 }
 
-func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) TypeSchemaIsSubtypeOfTypeSchema(leftSchema SharedTypeSchemaView, rightSchema SharedTypeSchemaView) bool {
+func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) TypeSchemaIsSubtypeOfTypeSchema(leftSchema SharedTypeSchemaView, rightSchema SharedTypeSchemaView) bool {
 	return this.self.IsSubtypeOfInternal(leftSchema.UnwrapTypeSchemaView().(SharedType), rightSchema.UnwrapTypeSchemaView().(SharedType))
 }
 
-func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) TypeSchemaLub(typeSchema1 SharedTypeSchemaView, typeSchema2 SharedTypeSchemaView) SharedTypeSchemaView {
+func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) TypeSchemaLub(typeSchema1 SharedTypeSchemaView, typeSchema2 SharedTypeSchemaView) SharedTypeSchemaView {
 	return NewSharedTypeSchemaView(this.self.LubInternal(typeSchema1.UnwrapTypeSchemaView().(SharedType), typeSchema2.UnwrapTypeSchemaView().(SharedType)))
 }
 
-func (this *typeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) TypeToSchema(type_ SharedTypeView) SharedTypeSchemaView {
+func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) TypeToSchema(type_ SharedTypeView) SharedTypeSchemaView {
 	return NewSharedTypeSchemaView(type_.UnwrapTypeView().(SharedType))
 }
 
@@ -430,22 +430,22 @@ type TypeConstraintGenerator[Variable comparable, TypeDeclarationType comparable
 	TypeParametersToConstrain() []SharedTypeParameter
 	Is_TypeConstraintGenerator()
 }
-type typeConstraintGeneratorObj[Variable comparable, TypeDeclarationType comparable, TypeDeclaration comparable, AstNode comparable] struct {
+type TypeConstraintGeneratorObj[Variable comparable, TypeDeclarationType comparable, TypeDeclaration comparable, AstNode comparable] struct {
 	self                            TypeConstraintGenerator[Variable, TypeDeclarationType, TypeDeclaration, AstNode]
 	f_inferenceUsingBoundsIsEnabled bool
 }
 
-func (this *typeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) Is_TypeConstraintGenerator() {
+func (this *TypeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) Is_TypeConstraintGenerator() {
 }
-func (this *typeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) InferenceUsingBoundsIsEnabled() bool {
+func (this *TypeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) InferenceUsingBoundsIsEnabled() bool {
 	return this.f_inferenceUsingBoundsIsEnabled
 }
-func init_TypeConstraintGenerator[Variable comparable, TypeDeclarationType comparable, TypeDeclaration comparable, AstNode comparable](this *typeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode], self TypeConstraintGenerator[Variable, TypeDeclarationType, TypeDeclaration, AstNode], inferenceUsingBoundsIsEnabled bool) {
+func Init_TypeConstraintGenerator[Variable comparable, TypeDeclarationType comparable, TypeDeclaration comparable, AstNode comparable](this *TypeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode], self TypeConstraintGenerator[Variable, TypeDeclarationType, TypeDeclaration, AstNode], inferenceUsingBoundsIsEnabled bool) {
 	this.self = self
 	this.f_inferenceUsingBoundsIsEnabled = inferenceUsingBoundsIsEnabled
 }
 
-func (this *typeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) PerformSubtypeConstraintGenerationForFunctionTypes(p SharedType, q SharedType, astNodeForTesting AstNode, leftSchema bool) bool {
+func (this *TypeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) PerformSubtypeConstraintGenerationForFunctionTypes(p SharedType, q SharedType, astNodeForTesting AstNode, leftSchema bool) bool {
 	if rtIs[SharedFunctionType](p) && rtIs[SharedFunctionType](q) {
 		if (len(p.(SharedFunctionType).TypeParametersShared()) == 0) && (len(q.(SharedFunctionType).TypeParametersShared()) == 0) {
 			return this.self._handleNonGenericFunctionTypes(p.(SharedFunctionType), q.(SharedFunctionType), astNodeForTesting, leftSchema)
@@ -456,7 +456,7 @@ func (this *typeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclar
 	return false
 }
 
-func (this *typeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) PerformSubtypeConstraintGenerationForLeftFutureOr(p SharedType, q SharedType, astNodeForTesting AstNode, leftSchema bool) bool {
+func (this *TypeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) PerformSubtypeConstraintGenerationForLeftFutureOr(p SharedType, q SharedType, astNodeForTesting AstNode, leftSchema bool) bool {
 	{
 		_s161 := this.self.TypeAnalyzerOperations().MatchFutureOrInternal(p)
 		_ = _s161
@@ -473,7 +473,7 @@ func (this *typeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclar
 	return false
 }
 
-func (this *typeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) PerformSubtypeConstraintGenerationForLeftNullableType(p SharedType, q SharedType, astNodeForTesting AstNode, leftSchema bool) bool {
+func (this *TypeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) PerformSubtypeConstraintGenerationForLeftNullableType(p SharedType, q SharedType, astNodeForTesting AstNode, leftSchema bool) bool {
 	if p.IsQuestionType() {
 		var p0 SharedType = p.AsQuestionType(false)
 		var state TypeConstraintGeneratorState = this.self.CurrentState()
@@ -485,7 +485,7 @@ func (this *typeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclar
 	return false
 }
 
-func (this *typeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) PerformSubtypeConstraintGenerationForRecordTypes(p SharedType, q SharedType, astNodeForTesting AstNode, leftSchema bool) bool {
+func (this *TypeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) PerformSubtypeConstraintGenerationForRecordTypes(p SharedType, q SharedType, astNodeForTesting AstNode, leftSchema bool) bool {
 	if !(rtIs[SharedRecordType](p)) || !(rtIs[SharedRecordType](q)) {
 		return false
 	}
@@ -508,7 +508,7 @@ func (this *typeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclar
 	return true
 }
 
-func (this *typeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) PerformSubtypeConstraintGenerationForRightFutureOr(p SharedType, q SharedType, astNodeForTesting AstNode, leftSchema bool) bool {
+func (this *TypeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) PerformSubtypeConstraintGenerationForRightFutureOr(p SharedType, q SharedType, astNodeForTesting AstNode, leftSchema bool) bool {
 	{
 		_s162 := this.self.TypeAnalyzerOperations().MatchFutureOrInternal(q)
 		_ = _s162
@@ -541,7 +541,7 @@ func (this *typeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclar
 	return false
 }
 
-func (this *typeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) PerformSubtypeConstraintGenerationForRightNullableType(p SharedType, q SharedType, astNodeForTesting AstNode, leftSchema bool) bool {
+func (this *TypeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) PerformSubtypeConstraintGenerationForRightNullableType(p SharedType, q SharedType, astNodeForTesting AstNode, leftSchema bool) bool {
 	if q.IsQuestionType() {
 		var q0 SharedType = q.AsQuestionType(false)
 		var state TypeConstraintGeneratorState = this.self.CurrentState()
@@ -570,7 +570,7 @@ func (this *typeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclar
 	return false
 }
 
-func (this *typeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) PerformSubtypeConstraintGenerationForTypeDeclarationTypes(p SharedType, q SharedType, astNodeForTesting AstNode, leftSchema bool) *bool {
+func (this *TypeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) PerformSubtypeConstraintGenerationForTypeDeclarationTypes(p SharedType, q SharedType, astNodeForTesting AstNode, leftSchema bool) *bool {
 	{
 		_s164 := Rec_F0_TypeDeclarationMatchResult_TypeDe_ef4dcc4f[TypeDeclarationType, TypeDeclaration]{F0: this.self.TypeAnalyzerOperations().MatchTypeDeclarationTypeInternal(p), F1: this.self.TypeAnalyzerOperations().MatchTypeDeclarationTypeInternal(q)}
 		_ = _s164
@@ -599,7 +599,7 @@ func (this *typeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclar
 	panic("unreachable")
 }
 
-func (this *typeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) PerformSubtypeConstraintGenerationInternal(p SharedType, q SharedType, astNodeForTesting AstNode, leftSchema bool) bool {
+func (this *TypeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) PerformSubtypeConstraintGenerationInternal(p SharedType, q SharedType, astNodeForTesting AstNode, leftSchema bool) bool {
 	if rtIs[SharedUnknownType](p) {
 		return true
 	}
@@ -714,7 +714,7 @@ func (this *typeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclar
 	return false
 }
 
-func (this *typeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) _handleGenericFunctionTypes(p SharedFunctionType, q SharedFunctionType, astNodeForTesting AstNode, leftSchema bool) bool {
+func (this *TypeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) _handleGenericFunctionTypes(p SharedFunctionType, q SharedFunctionType, astNodeForTesting AstNode, leftSchema bool) bool {
 	if len(p.TypeParametersShared()) == len(q.TypeParametersShared()) {
 		var state TypeConstraintGeneratorState = this.self.CurrentState()
 		var isMatch bool = true
@@ -757,7 +757,7 @@ func (this *typeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclar
 	return false
 }
 
-func (this *typeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) _handleNonGenericFunctionTypes(p SharedFunctionType, q SharedFunctionType, astNodeForTesting AstNode, leftSchema bool) bool {
+func (this *TypeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) _handleNonGenericFunctionTypes(p SharedFunctionType, q SharedFunctionType, astNodeForTesting AstNode, leftSchema bool) bool {
 	if (len(p.SortedNamedParametersShared()) == 0) && (len(q.SortedNamedParametersShared()) == 0) && p.RequiredPositionalParameterCount() <= q.RequiredPositionalParameterCount() && len(p.PositionalParameterTypesShared()) >= len(q.PositionalParameterTypesShared()) {
 		var state TypeConstraintGeneratorState = this.self.CurrentState()
 		if !this.self.PerformSubtypeConstraintGenerationInternal(p.ReturnTypeShared(), q.ReturnTypeShared(), astNodeForTesting, leftSchema) {
@@ -819,7 +819,7 @@ func (this *typeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclar
 	return false
 }
 
-func (this *typeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) _interfaceTypeArguments(declaration TypeDeclaration, pTypeArguments []SharedType, qTypeArguments []SharedType, leftSchema bool, astNodeForTesting AstNode) bool {
+func (this *TypeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) _interfaceTypeArguments(declaration TypeDeclaration, pTypeArguments []SharedType, qTypeArguments []SharedType, leftSchema bool, astNodeForTesting AstNode) bool {
 	var state TypeConstraintGeneratorState = this.self.CurrentState()
 	for i := 0; i < len(pTypeArguments); i++ {
 		var variance Variance = this.self.TypeAnalyzerOperations().GetTypeParameterVariance(declaration, i)
@@ -837,7 +837,7 @@ func (this *typeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclar
 	return true
 }
 
-func (this *typeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) _interfaceTypes(p SharedType, q SharedType, leftSchema bool, astNodeForTesting AstNode) bool {
+func (this *TypeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) _interfaceTypes(p SharedType, q SharedType, leftSchema bool, astNodeForTesting AstNode) bool {
 	if p.IsQuestionType() {
 		return false
 	}
@@ -868,23 +868,23 @@ type TypeConstraintGeneratorMixin[Variable comparable, TypeDeclarationType compa
 	TypeConstraintGenerator[Variable, TypeDeclarationType, TypeDeclaration, AstNode]
 	Is_TypeConstraintGeneratorMixin()
 }
-type typeConstraintGeneratorMixinObj[Variable comparable, TypeDeclarationType comparable, TypeDeclaration comparable, AstNode comparable] struct {
+type TypeConstraintGeneratorMixinObj[Variable comparable, TypeDeclarationType comparable, TypeDeclaration comparable, AstNode comparable] struct {
 	self TypeConstraintGeneratorMixin[Variable, TypeDeclarationType, TypeDeclaration, AstNode]
 }
 
-func (this *typeConstraintGeneratorMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) Is_TypeConstraintGeneratorMixin() {
+func (this *TypeConstraintGeneratorMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) Is_TypeConstraintGeneratorMixin() {
 }
-func (this *typeConstraintGeneratorMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) Is_TypeConstraintGenerator() {
+func (this *TypeConstraintGeneratorMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) Is_TypeConstraintGenerator() {
 }
-func init_TypeConstraintGeneratorMixin[Variable comparable, TypeDeclarationType comparable, TypeDeclaration comparable, AstNode comparable](this *typeConstraintGeneratorMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode], self TypeConstraintGeneratorMixin[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) {
+func Init_TypeConstraintGeneratorMixin[Variable comparable, TypeDeclarationType comparable, TypeDeclaration comparable, AstNode comparable](this *TypeConstraintGeneratorMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode], self TypeConstraintGeneratorMixin[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) {
 	this.self = self
 }
 
-func (this *typeConstraintGeneratorMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) PerformSubtypeConstraintGenerationLeftSchema(p SharedTypeSchemaView, q SharedTypeView, astNodeForTesting AstNode) bool {
+func (this *TypeConstraintGeneratorMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) PerformSubtypeConstraintGenerationLeftSchema(p SharedTypeSchemaView, q SharedTypeView, astNodeForTesting AstNode) bool {
 	return this.self.PerformSubtypeConstraintGenerationInternal(p.UnwrapTypeSchemaView().(SharedType), q.UnwrapTypeView().(SharedType), astNodeForTesting, true)
 }
 
-func (this *typeConstraintGeneratorMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) PerformSubtypeConstraintGenerationRightSchema(p SharedTypeView, q SharedTypeSchemaView, astNodeForTesting AstNode) bool {
+func (this *TypeConstraintGeneratorMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) PerformSubtypeConstraintGenerationRightSchema(p SharedTypeView, q SharedTypeSchemaView, astNodeForTesting AstNode) bool {
 	return this.self.PerformSubtypeConstraintGenerationInternal(p.UnwrapTypeView().(SharedType), q.UnwrapTypeSchemaView().(SharedType), astNodeForTesting, false)
 }
 

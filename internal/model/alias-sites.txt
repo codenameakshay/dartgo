@@ -28,11 +28,14 @@ field LibraryFragmentImpl.addMixin: LibraryFragmentImpl.addMixin _mixins.add
 field LibraryFragmentImpl.addSetter: LibraryFragmentImpl.addSetter _setters.add
 field LibraryFragmentImpl.addTopLevelVariable: LibraryFragmentImpl.addTopLevelVariable _variables.add
 field LibraryFragmentImpl.addTypeAlias: LibraryFragmentImpl.addTypeAlias _typeAliases.add
+local GenericInferrer._tryMatchSubtypeOf: GenericInferrer._tryMatchSubtypeOf existingConstraint.add
+local GenericInferrer.tryChooseFinalTypes: GenericInferrer.tryChooseFinalTypes constraints.add
 local InheritanceManager3._getInterfaceClass: InheritanceManager3._getInterfaceClass conflicts.addAll
 local TypeSystemImpl.gatherMixinSupertypeConstraintsForInference: TypeSystemImpl.gatherMixinSupertypeConstraintsForInference candidates.addAll
 local TypeSystemImpl.gatherMixinSupertypeConstraintsForInference: TypeSystemImpl.gatherMixinSupertypeConstraintsForInference candidates.removeLast
 other FormalParameterFragmentImpl._linkFragments: FormalParameterFragmentImpl._linkFragments namedMap[f.name] ??= <FormalParameterFragmentImpl>[].add
 other FormalParameterFragmentImpl._linkFragments: FormalParameterFragmentImpl._linkFragments namedMap[previousParameter.name].removeAt
+other GenericInferrer._formatError: GenericInferrer._formatError constraintsByOrigin.putIfAbsent(c.origin, () => []).add
 other ImportsTrackingOfPrefix._buildElementToImportsMap: ImportsTrackingOfPrefix._buildElementToImportsMap _elementImports[element] ??= [].add
 other InheritanceManager3._getInterfaceClass: InheritanceManager3._getInterfaceClass mixinsConflicts ??= <List<Conflict>>[].add
 other InheritanceManager3._getInterfaceExtensionType: InheritanceManager3._getInterfaceExtensionType redeclared[name] ??= [].addAll

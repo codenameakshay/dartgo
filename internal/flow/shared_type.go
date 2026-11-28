@@ -481,3 +481,7 @@ func (this SharedTypeSchemaView) Unwrap() SharedType { return this.f__typeStruct
 func NewSharedRecordTypeView(t SharedRecordType) SharedRecordTypeView {
 	return SharedRecordTypeView{f__typeStructure: t}
 }
+
+func NewSharedTypeParameterView(p SharedTypeParameter) SharedTypeParameterView {
+	return SharedTypeParameterView{f__typeParameter: p}
+}
