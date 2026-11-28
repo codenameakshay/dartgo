@@ -1,0 +1,148 @@
+CompilationUnit
+  declarations
+    FunctionDeclaration
+      documentationComment: Comment
+        tokens
+          /// Doc with code. @0
+          /// @19
+          /// ```dart @23
+          /// var x = 1; @35
+          /// ``` @50
+          /// @58
+          ///     indented(); @62
+          /// @82
+          /// {@template t1} @86
+          /// Body. @105
+          /// {@endtemplate} @115
+          /// {@youtube 560 315 https://www.youtube.com/watch?v=abc} @134
+          /// {@category One two} @193
+          /// {@animation 1 2 https://x.y id=z} @217
+          /// @nodoc @255
+        codeBlocks
+          MdCodeBlock
+            infoString: dart
+            lines
+              MdCodeBlockLine
+                offset: 26
+                length: 8
+              MdCodeBlockLine
+                offset: 38
+                length: 11
+              MdCodeBlockLine
+                offset: 53
+                length: 4
+          MdCodeBlock
+            infoString: <empty>
+            lines
+              MdCodeBlockLine
+                offset: 65
+                length: 16
+        docDirectives
+          BlockDocDirective
+            openingTag
+              offset: [90, 105]
+              positionalArguments
+                t1
+            closingTag
+              offset: [119, 134]
+          SimpleDocDirective
+            tag
+              offset: [138, 193]
+              positionalArguments
+                560
+                315
+                https://www.youtube.com/watch?v=abc
+          SimpleDocDirective
+            tag
+              offset: [197, 217]
+              positionalArguments
+                One
+                two
+          SimpleDocDirective
+            tag
+              offset: [221, 255]
+              positionalArguments
+                1
+                2
+                https://x.y
+              namedArguments
+                id=z
+        hasNodoc: true
+      returnType: NamedType
+        name: void @266
+      name: f @271
+      functionExpression: FunctionExpression
+        parameters: FormalParameterList
+          leftParenthesis: ( @272
+          parameter: RegularFormalParameter
+            type: NamedType
+              name: int @273
+            name: a @277
+          leftDelimiter: { @280
+          parameter: RegularFormalParameter
+            type: NamedType
+              name: int @281
+            name: b @285
+            defaultClause: FormalParameterDefaultClause
+              separator: = @287
+              value: IntegerLiteral
+                literal: 0 @289
+          rightDelimiter: } @290
+          rightParenthesis: ) @291
+        body: BlockFunctionBody
+          block: Block
+            leftBracket: { @293
+            statements
+              ExpressionStatement
+                expression: MethodInvocation
+                  methodName: SimpleIdentifier
+                    token: f @297
+                  argumentList: ArgumentList
+                    leftParenthesis: ( @298
+                    arguments
+                      IntegerLiteral
+                        literal: 1 @299
+                      NamedArgument
+                        name: b @302
+                        colon: : @303
+                        argumentExpression: IntegerLiteral
+                          literal: 2 @305
+                    rightParenthesis: ) @306
+                semicolon: ; @307
+              ExpressionStatement
+                expression: BinaryExpression
+                  leftOperand: SimpleIdentifier
+                    token: a @311
+                  operator: + @313
+                  rightOperand: IntegerLiteral
+                    literal: 3 @315
+                semicolon: ; @316
+              ExpressionStatement
+                expression: AssignmentExpression
+                  leftHandSide: IndexExpression
+                    target: ListLiteral
+                      typeArguments: TypeArgumentList
+                        leftBracket: < @320
+                        arguments
+                          NamedType
+                            name: int @321
+                        rightBracket: > @324
+                      leftBracket: [ @325
+                      rightBracket: ] @326
+                    leftBracket: [ @327
+                    index: IntegerLiteral
+                      literal: 0 @328
+                    rightBracket: ] @329
+                  operator: = @331
+                  rightHandSide: IntegerLiteral
+                    literal: 4 @333
+                semicolon: ; @334
+              ExpressionStatement
+                expression: AssignmentExpression
+                  leftHandSide: SimpleIdentifier
+                    token: a @338
+                  operator: = @340
+                  rightHandSide: IntegerLiteral
+                    literal: 5 @342
+                semicolon: ; @343
+            rightBracket: } @345

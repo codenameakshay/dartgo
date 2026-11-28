@@ -1,0 +1,100 @@
+{
+  "name": "resolve",
+  "package": "resolve",
+  "root": "analyzer/lib/src/dart/resolver/",
+  "dry": true,
+  "files": [
+    "annotation_resolver.dart",
+    "applicable_extensions.dart",
+    "assignment_expression_resolver.dart",
+    "ast_rewrite.dart",
+    "binary_expression_resolver.dart",
+    "body_inference_context.dart",
+    "comment_reference_resolver.dart",
+    "constructor_reference_resolver.dart",
+    "element_binding_visitor.dart",
+    "exit_detector.dart",
+    "extension_member_resolver.dart",
+    "flow_analysis_visitor.dart",
+    "for_resolver.dart",
+    "function_expression_invocation_resolver.dart",
+    "function_expression_resolver.dart",
+    "function_reference_resolver.dart",
+    "instance_creation_expression_resolver.dart",
+    "invocation_inference_helper.dart",
+    "invocation_inferrer.dart",
+    "lexical_lookup.dart",
+    "list_pattern_resolver.dart",
+    "method_invocation_resolver.dart",
+    "named_type_resolver.dart",
+    "postfix_expression_resolver.dart",
+    "prefix_expression_resolver.dart",
+    "prefixed_identifier_resolver.dart",
+    "property_element_resolver.dart",
+    "record_literal_resolver.dart",
+    "record_type_annotation_resolver.dart",
+    "resolution_result.dart",
+    "resolution_visitor.dart",
+    "scope.dart",
+    "scope_context.dart",
+    "shared_type_analyzer.dart",
+    "simple_identifier_resolver.dart",
+    "this_lookup.dart",
+    "type_analyzer_options.dart",
+    "type_property_resolver.dart",
+    "typed_literal_resolver.dart",
+    "variable_declaration_resolver.dart",
+    "yield_statement_resolver.dart",
+    {
+      "path": "@analyzer/lib/src/summary2/ast_resolver.dart",
+      "out": "ast_resolver"
+    },
+    {
+      "path": "@_fe_analyzer_shared/lib/src/deferred_function_literal_heuristic.dart",
+      "out": "deferred_function_literal_heuristic"
+    },
+    {
+      "path": "@analyzer/lib/src/generated/element_resolver.dart",
+      "out": "element_resolver"
+    },
+    {
+      "path": "@analyzer/lib/src/generated/element_walker.dart",
+      "out": "element_walker"
+    },
+    {
+      "path": "@analyzer/lib/src/generated/error_detection_helpers.dart",
+      "out": "error_detection_helpers"
+    },
+    {
+      "path": "@analyzer/lib/src/generated/resolver.dart",
+      "out": "resolver_visitor"
+    },
+    {
+      "path": "@analyzer/lib/src/generated/scope_helpers.dart",
+      "out": "scope_helpers"
+    },
+    {
+      "path": "@analyzer/lib/src/generated/static_type_analyzer.dart",
+      "out": "static_type_analyzer"
+    },
+    {
+      "path": "@analyzer/lib/src/generated/super_context.dart",
+      "out": "super_context"
+    },
+    {
+      "path": "@analyzer/lib/src/dart/type_instantiation_target.dart",
+      "out": "type_instantiation_target"
+    },
+    {
+      "path": "@analyzer/lib/src/generated/variable_type_provider.dart",
+      "out": "variable_type_provider"
+    }
+  ],
+  "skip": [
+    "TypeSystemOperations",
+    "Namespace",
+    "NamespaceBuilder",
+    "PrefixedNamespace",
+    "RecordingExportNamespace"
+  ]
+}

@@ -13,30 +13,30 @@ type NullShortingMixin[Guard comparable, Expression comparable, Variable compara
 	set_guards(v []Guard)
 	Is_NullShortingMixin()
 }
-type nullShortingMixinObj[Guard comparable, Expression comparable, Variable comparable] struct {
+type NullShortingMixinObj[Guard comparable, Expression comparable, Variable comparable] struct {
 	self      NullShortingMixin[Guard, Expression, Variable]
 	f__guards []Guard
 }
 
-func (this *nullShortingMixinObj[Guard, Expression, Variable]) Is_NullShortingMixin() {}
-func (this *nullShortingMixinObj[Guard, Expression, Variable]) Is_TypeAnalysisNullShortingInterface() {
+func (this *NullShortingMixinObj[Guard, Expression, Variable]) Is_NullShortingMixin() {}
+func (this *NullShortingMixinObj[Guard, Expression, Variable]) Is_TypeAnalysisNullShortingInterface() {
 }
-func (this *nullShortingMixinObj[Guard, Expression, Variable]) _guards() []Guard {
+func (this *NullShortingMixinObj[Guard, Expression, Variable]) _guards() []Guard {
 	return this.f__guards
 }
-func (this *nullShortingMixinObj[Guard, Expression, Variable]) set_guards(v []Guard) {
+func (this *NullShortingMixinObj[Guard, Expression, Variable]) set_guards(v []Guard) {
 	this.f__guards = v
 }
-func init_NullShortingMixin[Guard comparable, Expression comparable, Variable comparable](this *nullShortingMixinObj[Guard, Expression, Variable], self NullShortingMixin[Guard, Expression, Variable]) {
+func Init_NullShortingMixin[Guard comparable, Expression comparable, Variable comparable](this *NullShortingMixinObj[Guard, Expression, Variable], self NullShortingMixin[Guard, Expression, Variable]) {
 	this.self = self
 	this.f__guards = []Guard{}
 }
 
-func (this *nullShortingMixinObj[Guard, Expression, Variable]) NullShortingDepth() int {
+func (this *NullShortingMixinObj[Guard, Expression, Variable]) NullShortingDepth() int {
 	return len(this.f__guards)
 }
 
-func (this *nullShortingMixinObj[Guard, Expression, Variable]) FinishNullShorting(targetDepth int, innerResult ExpressionTypeAnalysisResult, wholeExpression Expression) ExpressionTypeAnalysisResult {
+func (this *NullShortingMixinObj[Guard, Expression, Variable]) FinishNullShorting(targetDepth int, innerResult ExpressionTypeAnalysisResult, wholeExpression Expression) ExpressionTypeAnalysisResult {
 	var inferredType SharedTypeView = this.self.Operations().MakeNullable(innerResult.Type())
 	for _first181 := true; _first181 || this.self.NullShortingDepth() > targetDepth; _first181 = false {
 		this.self.Flow().NullAwareAccess_end()
@@ -46,14 +46,14 @@ func (this *nullShortingMixinObj[Guard, Expression, Variable]) FinishNullShortin
 	return innerResult
 }
 
-func (this *nullShortingMixinObj[Guard, Expression, Variable]) HandleNullShortingFinished(inferredType SharedTypeView) {
+func (this *NullShortingMixinObj[Guard, Expression, Variable]) HandleNullShortingFinished(inferredType SharedTypeView) {
 }
 
-func (this *nullShortingMixinObj[Guard, Expression, Variable]) HandleNullShortingStep(innerResult ExpressionTypeAnalysisResult, guard Guard, inferredType SharedTypeView) ExpressionTypeAnalysisResult {
+func (this *NullShortingMixinObj[Guard, Expression, Variable]) HandleNullShortingStep(innerResult ExpressionTypeAnalysisResult, guard Guard, inferredType SharedTypeView) ExpressionTypeAnalysisResult {
 	return NewExpressionTypeAnalysisResult(nil, inferredType)
 }
 
-func (this *nullShortingMixinObj[Guard, Expression, Variable]) StartNullShorting(guard Guard, targetInfo ExpressionInfo, targetType SharedTypeView, guardVariable Variable) ExpressionInfo {
+func (this *NullShortingMixinObj[Guard, Expression, Variable]) StartNullShorting(guard Guard, targetInfo ExpressionInfo, targetType SharedTypeView, guardVariable Variable) ExpressionInfo {
 	targetInfo = this.self.Flow().NullAwareAccess_rightBegin(targetInfo, targetType, guardVariable)
 	this.f__guards = append(this.f__guards, guard)
 	return targetInfo
@@ -66,12 +66,12 @@ type TypeAnalysisNullShortingInterface[Expression comparable, Variable comparabl
 	Operations() FlowAnalysisTypeOperations
 	Is_TypeAnalysisNullShortingInterface()
 }
-type typeAnalysisNullShortingInterfaceObj[Expression comparable, Variable comparable] struct {
+type TypeAnalysisNullShortingInterfaceObj[Expression comparable, Variable comparable] struct {
 	self TypeAnalysisNullShortingInterface[Expression, Variable]
 }
 
-func (this *typeAnalysisNullShortingInterfaceObj[Expression, Variable]) Is_TypeAnalysisNullShortingInterface() {
+func (this *TypeAnalysisNullShortingInterfaceObj[Expression, Variable]) Is_TypeAnalysisNullShortingInterface() {
 }
-func init_TypeAnalysisNullShortingInterface[Expression comparable, Variable comparable](this *typeAnalysisNullShortingInterfaceObj[Expression, Variable], self TypeAnalysisNullShortingInterface[Expression, Variable]) {
+func Init_TypeAnalysisNullShortingInterface[Expression comparable, Variable comparable](this *TypeAnalysisNullShortingInterfaceObj[Expression, Variable], self TypeAnalysisNullShortingInterface[Expression, Variable]) {
 	this.self = self
 }
