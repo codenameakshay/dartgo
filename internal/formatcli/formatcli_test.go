@@ -12,13 +12,14 @@ import (
 	"testing"
 
 	"github.com/codenameakshay/dartgo/internal/format"
+	"github.com/codenameakshay/dartgo/internal/project"
 )
 
 func TestShortStyleHandoff(t *testing.T) {
 	const source = "// @dart=3.6\nvoid  f() {}\n"
 	const formatted = "// @dart=3.6\n  void f() {}\n"
 	dir := t.TempDir()
-	file, dart := filepath.Join(dir, "input.dart"), filepath.Join(dir, "dart")
+	file, dart := filepath.Join(dir, "input.dart"), fakeDartPath(t, dir)
 	t.Setenv("DARTGO_DART", dart)
 	for _, tc := range []struct {
 		name, child, want string
@@ -79,14 +80,50 @@ func TestConfigYAMLAnchors(t *testing.T) {
 	}
 }
 
-func TestMerge(t *testing.T) {
-	d := map[string]any{"f": map[string]any{"page_width": 100, "trailing_commas": "preserve"}, "l": []any{"a", "b"}, "r": []any{"x"}}
-	o := map[string]any{"f": map[string]any{"page_width": 120, "trailing_commas": nil}, "l": []any{"b", "c"}, "r": map[string]any{"y": true}}
-	got := merge(d, o).(map[string]any)
-	want := map[string]any{"f": map[string]any{"page_width": 120, "trailing_commas": "preserve"}, "l": []any{"a", "b", "c"}, "r": map[string]any{"x": true, "y": true}}
-	if !reflect.DeepEqual(got, want) {
-		t.Fatalf("got %#v\nwant %#v", got, want)
+func parseNode(t *testing.T, src string) *project.Node {
+	t.Helper()
+	n, err := project.ParseYAMLNode(src)
+	if err != nil {
+		t.Fatal(err)
 	}
+	return n
+}
+
+func TestMerge(t *testing.T) {
+	d := parseNode(t, "f: {page_width: 100, trailing_commas: preserve}\nl: [a, b]\nr: [x]\n")
+	o := parseNode(t, "f: {page_width: 120, trailing_commas: ~}\nl: [b, c]\nr: {y: true}\n")
+	got := dartString(merge(d, o))
+	want := "{f: {page_width: 120, trailing_commas: preserve}, l: [a, b, c], r: {x: true, y: true}}"
+	if got != want {
+		t.Fatalf("got %s\nwant %s", got, want)
+	}
+}
+
+func TestDartString(t *testing.T) {
+	for src, want := range map[string]string{
+		"[1, 2.5, x, ~, true]":  "[1, 2.5, x, null, true]",
+		"{a: [b, {c: 1.0}]}":    "{a: [b, {c: 1.0}]}",
+		"1e21":                  "1e+21",
+		"1.5e-7":                "1.5e-7",
+		"0.000001":              "0.000001",
+		"123456789012345680000": "123456789012345680000.0",
+		".inf":                  "Infinity",
+		"-.inf":                 "-Infinity",
+		".nan":                  "NaN",
+		"100.0":                 "100.0",
+	} {
+		if got := dartString(parseNode(t, src)); got != want {
+			t.Errorf("%s: got %q want %q", src, got, want)
+		}
+	}
+}
+
+// fakeDartPath is where a test writes a stand-in dart: in an SDK layout that reports
+// the pinned version, so the version guard lets dartgo run.
+func fakeDartPath(t *testing.T, dir string) string {
+	t.Helper()
+	write(t, filepath.Join(dir, "sdk", "cache", "dart-sdk", "version"), DartSDKVersion+"\n")
+	return filepath.Join(dir, "sdk", "dart")
 }
 
 func write(t *testing.T, path, content string) {
@@ -180,8 +217,8 @@ func TestConfigIncludeCycle(t *testing.T) {
 	var stderr bytes.Buffer
 	c := newConfigCache(func(f string, a ...any) { fmt.Fprintf(&stderr, f, a...) })
 	c.findFormatterOptions(dir + "/input.dart")
-	if !strings.Contains(stderr.String(), "Cyclic analysis options include") {
-		t.Fatalf("expected cycle warning, got %q", &stderr)
+	if !strings.Contains(stderr.String(), "Cyclic analysis options include") || c.handoff != "" {
+		t.Fatalf("expected cycle warning, got %q (hand-off %q)", &stderr, c.handoff)
 	}
 }
 

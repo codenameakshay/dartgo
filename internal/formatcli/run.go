@@ -2,6 +2,7 @@ package formatcli
 
 import (
 	"bufio"
+	"bytes"
 	_ "embed"
 	"errors"
 	"fmt"
@@ -9,6 +10,7 @@ import (
 	"io/fs"
 	"os"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"slices"
 	"strconv"
@@ -22,9 +24,6 @@ import (
 
 	"github.com/codenameakshay/dartgo/internal/format"
 )
-
-// dartStyleVersion is the dart_style release the output is compared against.
-const dartStyleVersion = "3.1.13"
 
 var (
 	//go:embed help.txt
@@ -105,6 +104,9 @@ func parseArgs(args []string) (*parsed, string) {
 			name, val, hasVal := strings.Cut(a[2:], "=")
 			s := find(func(s spec) bool { return s.name == name })
 			if s == nil {
+				if base, ok := strings.CutPrefix(name, "no-"); ok && find(func(s spec) bool { return s.name == base }) != nil {
+					return nil, fmt.Sprintf("Cannot negate option \"--%s\".", name)
+				}
 				return nil, fmt.Sprintf("Could not find an option named \"--%s\".", name)
 			}
 			if s.flag {
@@ -169,6 +171,8 @@ type options struct {
 	experiments  []string
 }
 
+var languageVersionPattern = regexp.MustCompile(`^([0-9]+)\.([0-9]+)$`)
+
 // parseDartInt accepts decimal and 0x-prefixed integers, including the
 // unsigned hexadecimal spellings of negative machine integers.
 func parseDartInt(s string) (int, error) {
@@ -215,13 +219,17 @@ type step struct {
 }
 
 type runner struct {
-	out   *bufio.Writer
-	errw  io.Writer
-	o     options
-	exit  int
-	cache *configCache
-	files int
-	chgd  int
+	out    *bufio.Writer
+	stdout io.Writer
+	errw   io.Writer
+	args   []string
+	o      options
+	exit   int
+	cache  *configCache
+	files  int
+	chgd   int
+	// handoff is why the run goes to the real dart format ("" for no hand-off).
+	handoff string
 }
 
 func (r *runner) errf(f string, a ...any) {
@@ -229,11 +237,21 @@ func (r *runner) errf(f string, a ...any) {
 	fmt.Fprintf(r.errw, f, a...)
 }
 
-// Run is `dartgo format`: it behaves like `dart format` 3.1.13 (see the README note in
-// tool/format-e2e.sh for the differences) and returns the process exit code.
+// handoffRun hands the whole run to dart format. stdin is what dart reads.
+func (r *runner) handoffRun(reason string, stdin io.Reader) int {
+	r.out.Flush()
+	return handoff(reason, r.args, stdin, r.stdout, r.errw)
+}
+
+// Run is `dartgo format`: it behaves like `dart format` (dart_style, see
+// dart_style.pin), handing the run to the real dart format whenever it cannot
+// guarantee the same output (see docs/format.md). It returns the process exit code.
 func Run(args []string, stdin *os.File, stdout, stderr io.Writer) int {
-	r := &runner{out: bufio.NewWriterSize(stdout, 1<<16), errw: stderr}
+	r := &runner{out: bufio.NewWriterSize(stdout, 1<<16), stdout: stdout, errw: stderr, args: args}
 	defer r.out.Flush()
+	if reason := versionGuard(); reason != "" {
+		return r.handoffRun(reason, stdin)
+	}
 	verbose := slices.Contains(args, "-v") || slices.Contains(args, "--verbose")
 	usage := strings.TrimPrefix(helpText, "Idiomatically format Dart source code.\n\n")
 	if verbose {
@@ -253,9 +271,9 @@ func Run(args []string, stdin *os.File, stdout, stderr io.Writer) int {
 	}
 	if p.flags["version"] {
 		if p.flags["verbose"] {
-			fmt.Fprintf(r.out, "dart_style %s supporting Dart language versions 2.12 through %d.%d\n", dartStyleVersion, latestVersion.Major, latestVersion.Minor)
+			fmt.Fprintf(r.out, "dart_style %s supporting Dart language versions 2.12 through %d.%d\n", DartStyleVersion, latestVersion.Major, latestVersion.Minor)
 		} else {
-			fmt.Fprintln(r.out, dartStyleVersion)
+			fmt.Fprintln(r.out, DartStyleVersion)
 		}
 		return 0
 	}
@@ -274,14 +292,19 @@ func Run(args []string, stdin *os.File, stdout, stderr io.Writer) int {
 	if p.flags["verbose"] {
 		return usageErr("Can only use --verbose with --help.")
 	}
-	if o.output == "json" || summary == "profile" || p.was("selection") {
-		return usageErr("--output=json, --summary=profile and --selection are not supported by dartgo format.")
+	if o.output == "json" && summary != "none" {
+		return usageErr("Cannot print a summary with JSON output.")
 	}
 	o.summary = summary == "line"
-	if v := p.opt("language-version", ""); p.was("language-version") {
+	if p.was("language-version") {
+		v := p.opt("language-version", "")
 		if v == "latest" {
 			o.langVersion = &latestVersion
-		} else if ver, ok := parseVersion(v); ok && !strings.ContainsAny(v, "+- ") {
+		} else if m := languageVersionPattern.FindStringSubmatch(v); m != nil {
+			if len(m[1]) > 18 || len(m[2]) > 18 {
+				return r.handoffRun("language version too large", stdin)
+			}
+			ver, _ := parseVersion(v)
 			o.langVersion = &ver
 		} else {
 			return usageErr(fmt.Sprintf("--language-version must be a version like \"3.2\" or \"latest\", was \"%s\".", v))
@@ -322,12 +345,30 @@ func Run(args []string, stdin *os.File, stdout, stderr io.Writer) int {
 		return usageErr(fmt.Sprintf("--indent must be non-negative, was \"%s\".", iv))
 	}
 	o.indent = n
+	var selection *[2]int
+	if p.was("selection") {
+		if len(p.rest) > 0 {
+			return usageErr("Can only use --selection when reading from stdin.")
+		}
+		sel := p.opt("selection", "")
+		bad := fmt.Sprintf("--selection must be a colon-separated pair of integers, was \"%s\".", sel)
+		parts := strings.Split(sel, ":")
+		if len(parts) != 2 {
+			return usageErr(bad)
+		}
+		start, err1 := parseDartInt(parts[0])
+		length, err2 := parseDartInt(parts[1])
+		if err1 != nil || err2 != nil {
+			return usageErr(bad)
+		}
+		selection = &[2]int{start, length}
+	}
 	o.followLinks, o.setExit = p.flags["follow-links"], p.flags["set-exit-if-changed"]
 	for _, e := range p.vals["enable-experiment"] {
 		o.experiments = append(o.experiments, strings.Split(e, ",")...)
 	}
 	if len(p.rest) == 0 {
-		if st, err := stdin.Stat(); err == nil && st.Mode()&os.ModeCharDevice != 0 {
+		if isTerminal(stdin) {
 			return usageErr("Missing paths to code to format.")
 		}
 		if o.output == "write" {
@@ -340,10 +381,16 @@ func Run(args []string, stdin *os.File, stdout, stderr io.Writer) int {
 	r.cache = newConfigCache(r.errf)
 	start := time.Now()
 	if len(p.rest) == 0 {
-		r.formatStdin(stdin, p.opt("stdin-name", ""), p.was("stdin-name"))
+		r.formatStdin(stdin, p.opt("stdin-name", ""), p.was("stdin-name"), selection)
 		return r.exit
 	}
+	if summary == "profile" {
+		return r.handoffRun("--summary=profile reports timings", stdin)
+	}
 	r.formatPaths(p.rest)
+	if r.handoff != "" {
+		return r.handoffRun(r.handoff, stdin)
+	}
 	if o.summary {
 		secs := fmt.Sprintf("%.2f", float64(time.Since(start).Milliseconds())/1000)
 		switch r.files {
@@ -356,6 +403,11 @@ func Run(args []string, stdin *os.File, stdout, stderr io.Writer) int {
 		}
 	}
 	return r.exit
+}
+
+func isTerminal(f *os.File) bool {
+	st, err := f.Stat()
+	return err == nil && st.Mode()&os.ModeCharDevice != 0
 }
 
 // resolve combines the command line with the package config and analysis options.
@@ -389,37 +441,62 @@ func (r *runner) resolve(file, display string) format.Options {
 	return fo
 }
 
-func (r *runner) formatStdin(stdin io.Reader, name string, named bool) {
+func (r *runner) formatStdin(stdin io.Reader, name string, named bool, selection *[2]int) {
 	data, err := io.ReadAll(stdin)
 	if err != nil {
 		r.errf("Could not read stdin: %v\n", err)
 		r.exit = 255
 		return
 	}
+	replay := func(reason string) { r.exit = r.handoffRun(reason, bytes.NewReader(data)) }
 	if !utf8.Valid(data) {
-		for i := 0; i < len(data); {
-			c, n := utf8.DecodeRune(data[i:])
-			if c == utf8.RuneError && n == 1 {
-				r.errf("FormatException: Invalid UTF-8 byte (at offset %d)\n", i)
-				break
-			}
-			i += n
-		}
-		r.exit = 255
+		replay("stdin is not valid UTF-8")
 		return
 	}
 	src := strings.TrimPrefix(string(data), "\ufeff")
+	source := format.NewSourceCode(src, true).WithSelection(0, 0)
+	if selection != nil {
+		n := format.Length16(src)
+		if start, length := selection[0], selection[1]; start < 0 || start > n || length < 0 || start+length > n {
+			replay("selection is outside the text")
+			return
+		}
+		source.WithSelection(selection[0], selection[1])
+	}
 	display := name
 	configPath := name
 	if !named {
-		display = "stdin"
+		display, name = "stdin", "."
 	} else if name == "" {
 		name, configPath = ".", "stdin"
 	}
-	out, err := FormatNamed(src, name, r.resolve(configPath, display))
+	var warnings []string
+	r.cache.stderr = func(f string, a ...any) { warnings = append(warnings, fmt.Sprintf(f, a...)) }
+	fo := r.resolve(configPath, display)
+	if r.cache.handoff != "" {
+		replay(r.cache.handoff)
+		return
+	}
+	for _, w := range warnings {
+		r.errf("%s", w)
+	}
+	out, err := FormatSourceNamed(source, name, fo)
+	if errors.Is(err, format.ErrShortStyle) {
+		if r.o.output == "json" || selection != nil {
+			replay("the selection of short style code is tracked by dart format")
+			return
+		}
+		var text string
+		text, err = formatWithDart(src, name, fo)
+		out = &format.SourceCode{Text: text}
+	}
 	switch {
 	case err == nil:
-		r.afterFile(nil, nil, display, out, src != out)
+		var sel *[2]int
+		if out.HasSelection {
+			sel = &[2]int{out.SelectionStart, out.SelectionLength}
+		}
+		r.afterFile(nil, nil, display, out.Text, sel, src != out.Text)
 	case syntaxMessage(err) != "":
 		r.errf("%s\n", syntaxMessage(err))
 		r.exit = 65
@@ -468,6 +545,10 @@ func (r *runner) formatPaths(paths []string) {
 		} else {
 			steps = append(steps, step{msg: fmt.Sprintf("No file or directory found at \"%s\".\n", path)})
 		}
+	}
+	if r.cache.handoff != "" {
+		r.handoff = r.cache.handoff
+		return
 	}
 	next := make(chan *job)
 	workers := runtime.GOMAXPROCS(0)
@@ -549,7 +630,7 @@ func (j *job) format(output string) jobResult {
 func (r *runner) emit(j *job, result jobResult) {
 	defer close(j.emitted)
 	if result.err == nil {
-		r.afterFile(j, result.snapshot, j.display, result.out, result.changed)
+		r.afterFile(j, result.snapshot, j.display, result.out, nil, result.changed)
 		return
 	}
 	j.grp.failed = true
@@ -562,22 +643,19 @@ func (r *runner) emit(j *job, result jobResult) {
 
 // afterFile is FormatterOptions.afterFile: summary counts, writing, showing, exit code.
 // j is nil for stdin.
-func (r *runner) afterFile(j *job, snapshot *fileSnapshot, display, out string, changed bool) {
+func (r *runner) afterFile(j *job, snapshot *fileSnapshot, display, out string, sel *[2]int, changed bool) {
 	overwritten := false
 	if changed && r.o.output == "write" {
 		overwritten = true
 		if err := snapshot.replace(j.path, out); err != nil {
-			if !errors.Is(err, errTargetNotWritable) {
+			var errno syscall.Errno
+			if !errors.As(err, &errno) {
 				j.grp.failed = true
 				r.errf("Could not overwrite %s: %v\n", display, err)
 				return
 			}
-			var errno syscall.Errno
-			text := err.Error()
-			if errors.As(err, &errno) {
-				text = errno.Error()
-				text = strings.ToUpper(text[:1]) + text[1:]
-			}
+			text := errno.Error()
+			text = strings.ToUpper(text[:1]) + text[1:]
 			r.errf("Could not overwrite %s: %s (error code %d)\n", display, text, int(errno))
 		}
 	}
@@ -606,8 +684,17 @@ func (r *runner) afterFile(j *job, snapshot *fileSnapshot, display, out string, 
 		}
 		showFile = changed
 	}
-	if showFile && r.o.output == "show" {
-		r.out.WriteString(out)
+	if showFile {
+		switch r.o.output {
+		case "show":
+			r.out.WriteString(out)
+		case "json":
+			start, length := -1, -1
+			if sel != nil {
+				start, length = sel[0], sel[1]
+			}
+			fmt.Fprintf(r.out, "{\"path\":%s,\"source\":%s,\"selection\":{\"offset\":%d,\"length\":%d}}\n", jsonString(display), jsonString(out), start, length)
+		}
 	}
 	if r.o.setExit && changed {
 		r.exit = 1
