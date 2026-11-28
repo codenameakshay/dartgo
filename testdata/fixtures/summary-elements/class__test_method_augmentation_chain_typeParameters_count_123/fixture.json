@@ -1,0 +1,22 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_method_augmentation_chain_typeParameters_count_123",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {
+   "withConstructors": false
+  },
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          nextFragment: #F2\n          methods\n            #F3 isComplete isOriginDeclaration foo (nameOffset:17) (firstTokenOffset:12) (offset:17)\n              element: <testLibrary>::@class::A::@method::foo\n              nextFragment: #F4\n              typeParameters\n                #F5 T (nameOffset:21) (firstTokenOffset:21) (offset:21)\n                  element: #E0 T\n                  nextFragment: #F6\n                #F7 isOriginOtherFragmentOfEnclosing U (nameOffset:<null>) (firstTokenOffset:<null>) (offset:17)\n                  element: #E1 U\n                  nextFragment: #F8\n                #F9 isOriginOtherFragmentOfEnclosing V (nameOffset:<null>) (firstTokenOffset:<null>) (offset:17)\n                  element: #E2 V\n                  nextFragment: #F10\n        #F2 isAugmentation class A (nameOffset:45) (firstTokenOffset:31) (offset:45)\n          element: <testLibrary>::@class::A\n          previousFragment: #F1\n          nextFragment: #F11\n          methods\n            #F4 isAugmentation isComplete isOriginDeclaration foo (nameOffset:64) (firstTokenOffset:51) (offset:64)\n              element: <testLibrary>::@class::A::@method::foo\n              previousFragment: #F3\n              nextFragment: #F12\n              typeParameters\n                #F6 T (nameOffset:68) (firstTokenOffset:68) (offset:68)\n                  element: #E0 T\n                  previousFragment: #F5\n                  nextFragment: #F13\n                #F8 U (nameOffset:71) (firstTokenOffset:71) (offset:71)\n                  element: #E1 U\n                  previousFragment: #F7\n                  nextFragment: #F14\n                #F10 isOriginOtherFragmentOfEnclosing V (nameOffset:<null>) (firstTokenOffset:<null>) (offset:64)\n                  element: #E2 V\n                  previousFragment: #F9\n                  nextFragment: #F15\n        #F11 isAugmentation class A (nameOffset:95) (firstTokenOffset:81) (offset:95)\n          element: <testLibrary>::@class::A\n          previousFragment: #F2\n          methods\n            #F12 isAugmentation isComplete isOriginDeclaration foo (nameOffset:114) (firstTokenOffset:101) (offset:114)\n              element: <testLibrary>::@class::A::@method::foo\n              previousFragment: #F4\n              typeParameters\n                #F13 T (nameOffset:118) (firstTokenOffset:118) (offset:118)\n                  element: #E0 T\n                  previousFragment: #F6\n                #F14 U (nameOffset:121) (firstTokenOffset:121) (offset:121)\n                  element: #E1 U\n                  previousFragment: #F8\n                #F15 V (nameOffset:124) (firstTokenOffset:124) (offset:124)\n                  element: #E2 V\n                  previousFragment: #F10\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      methods\n        isOriginDeclaration foo\n          reference: <testLibrary>::@class::A::@method::foo\n          firstFragment: #F3\n          typeParameters\n            #E0 T\n              firstFragment: #F5\n          returnType: void\n"
+ }
+}

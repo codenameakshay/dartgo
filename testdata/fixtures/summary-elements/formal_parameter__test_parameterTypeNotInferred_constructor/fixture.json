@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/formal_parameter_test.dart",
+ "class": "FormalParameterElementTest",
+ "test": "test_parameterTypeNotInferred_constructor",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class C (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::C\n          constructors\n            #F2 isOriginDeclaration positional (nameOffset:14) (firstTokenOffset:12) (offset:14)\n              element: <testLibrary>::@class::C::@constructor::positional\n              typeName: C\n              typeNameOffset: 12\n              periodOffset: 13\n              formalParameters\n                #F3 optionalPositional hasImplicitType isOriginDeclaration x (nameOffset:26) (firstTokenOffset:26) (offset:26)\n                  element: <testLibrary>::@class::C::@constructor::positional::@formalParameter::x\n                  initializer: expression_0\n                    IntegerLiteral\n                      literal: 1 @30\n                      staticType: int\n            #F4 isOriginDeclaration named (nameOffset:39) (firstTokenOffset:37) (offset:39)\n              element: <testLibrary>::@class::C::@constructor::named\n              typeName: C\n              typeNameOffset: 37\n              periodOffset: 38\n              formalParameters\n                #F5 optionalNamed hasImplicitType isOriginDeclaration x (nameOffset:46) (firstTokenOffset:46) (offset:46)\n                  element: <testLibrary>::@class::C::@constructor::named::@formalParameter::x\n                  initializer: expression_1\n                    IntegerLiteral\n                      literal: 1 @49\n                      staticType: int\n  classes\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      constructors\n        isOriginDeclaration positional\n          reference: <testLibrary>::@class::C::@constructor::positional\n          firstFragment: #F2\n          formalParameters\n            #E0 optionalPositional hasDefaultValue hasImplicitType x\n              firstFragment: #F3\n              type: dynamic\n              constantInitializer\n                fragment: #F3\n                expression: expression_0\n        isOriginDeclaration named\n          reference: <testLibrary>::@class::C::@constructor::named\n          firstFragment: #F4\n          formalParameters\n            #E1 optionalNamed hasDefaultValue hasImplicitType x\n              firstFragment: #F5\n              type: dynamic\n              constantInitializer\n                fragment: #F5\n                expression: expression_1\n"
+ }
+}

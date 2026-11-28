@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/top_level_variable_test.dart",
+ "class": "TopLevelVariableElementTest",
+ "test": "test_variable_type_invalidType_topLevelVariable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      topLevelVariables\n        #F1 hasInitializer isFinal isOriginDeclaration isStatic foo (nameOffset:10) (firstTokenOffset:10) (offset:10)\n          element: <testLibrary>::@topLevelVariable::foo\n          inducedGetter: #F2\n        #F3 isFinal isOriginDeclaration isStatic bar (nameOffset:29) (firstTokenOffset:29) (offset:29)\n          element: <testLibrary>::@topLevelVariable::bar\n          inducedGetter: #F4\n      getters\n        #F2 isComplete isOriginVariable isStatic foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:10)\n          element: <testLibrary>::@getter::foo\n          inducingVariable: #F1\n        #F4 isComplete isOriginVariable isStatic bar (nameOffset:<null>) (firstTokenOffset:<null>) (offset:29)\n          element: <testLibrary>::@getter::bar\n          inducingVariable: #F3\n  topLevelVariables\n    hasInitializer isFinal isOriginDeclaration isStatic foo\n      reference: <testLibrary>::@topLevelVariable::foo\n      firstFragment: #F1\n      type: int\n      getter: <testLibrary>::@getter::foo\n    isFinal isOriginDeclaration isStatic bar\n      reference: <testLibrary>::@topLevelVariable::bar\n      firstFragment: #F3\n      type: InvalidType\n      getter: <testLibrary>::@getter::bar\n  getters\n    isOriginVariable isStatic foo\n      reference: <testLibrary>::@getter::foo\n      firstFragment: #F2\n      returnType: int\n      variable: <testLibrary>::@topLevelVariable::foo\n    isOriginVariable isStatic bar\n      reference: <testLibrary>::@getter::bar\n      firstFragment: #F4\n      returnType: InvalidType\n      variable: <testLibrary>::@topLevelVariable::bar\n"
+ }
+}

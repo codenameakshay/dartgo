@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/types_test.dart",
+ "class": "TypesElementTest",
+ "test": "test_nested_generic_functions_in_generic_class_with_function_typed_params",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class C (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::C\n          typeParameters\n            #F2 T (nameOffset:8) (firstTokenOffset:8) (offset:8)\n              element: #E0 T\n            #F3 U (nameOffset:11) (firstTokenOffset:11) (offset:11)\n              element: #E1 U\n          constructors\n            #F4 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::C::@constructor::new\n              typeName: C\n          methods\n            #F5 isComplete isOriginDeclaration g (nameOffset:23) (firstTokenOffset:18) (offset:23)\n              element: <testLibrary>::@class::C::@method::g\n              typeParameters\n                #F6 V (nameOffset:25) (firstTokenOffset:25) (offset:25)\n                  element: #E2 V\n                #F7 W (nameOffset:28) (firstTokenOffset:28) (offset:28)\n                  element: #E3 W\n  classes\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      typeParameters\n        #E0 T\n          firstFragment: #F2\n        #E1 U\n          firstFragment: #F3\n      constructors\n        hasEnclosingTypeParameterReference isOriginImplicitDefault new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F4\n      methods\n        isOriginDeclaration g\n          reference: <testLibrary>::@class::C::@method::g\n          firstFragment: #F5\n          typeParameters\n            #E2 V\n              firstFragment: #F6\n            #E3 W\n              firstFragment: #F7\n          returnType: void\n"
+ }
+}

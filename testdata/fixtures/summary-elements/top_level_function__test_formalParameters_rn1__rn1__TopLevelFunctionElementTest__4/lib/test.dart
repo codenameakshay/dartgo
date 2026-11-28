@@ -1,0 +1,2 @@
+void foo({int n1}) {}
+augment void foo({int n1}) {}

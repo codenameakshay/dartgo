@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/type_inference_test.dart",
+ "class": "TypeInferenceElementTest",
+ "test": "test_closure_in_variable_declaration_in_part",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  name: lib\n  fragments\n    #F0 <testLibraryFragment> (nameOffset:<null>) (firstTokenOffset:0) (offset:8)\n      element: <testLibrary>\n      nextFragment: #F1\n      parts\n        part_0\n          uri: package:test/a.dart\n          partKeywordOffset: 14\n          unit: #F1\n    #F1 package:test/a.dart\n      element: <testLibrary>\n      enclosingFragment: #F0\n      previousFragment: #F0\n      topLevelVariables\n        #F2 hasImplicitType hasInitializer isFinal isOriginDeclaration isStatic f (nameOffset:19) (firstTokenOffset:19) (offset:19)\n          element: <testLibrary>::@topLevelVariable::f\n          inducedGetter: #F3\n      getters\n        #F3 isComplete isOriginVariable isStatic f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:19)\n          element: <testLibrary>::@getter::f\n          inducingVariable: #F2\n  topLevelVariables\n    hasImplicitType hasInitializer isFinal isOriginDeclaration isStatic isTypeInferredFromInitializer f\n      reference: <testLibrary>::@topLevelVariable::f\n      firstFragment: #F2\n      type: double Function(int)\n      getter: <testLibrary>::@getter::f\n  getters\n    isOriginVariable isStatic f\n      reference: <testLibrary>::@getter::f\n      firstFragment: #F3\n      returnType: double Function(int)\n      variable: <testLibrary>::@topLevelVariable::f\n"
+ }
+}

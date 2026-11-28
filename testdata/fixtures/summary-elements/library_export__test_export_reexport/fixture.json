@@ -1,0 +1,22 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/library_export_test.dart",
+ "class": "LibraryExportElementTest",
+ "test": "test_export_reexport",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {
+   "withExportScope": true
+  },
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      libraryExports\n        package:test/b.dart\n        package:test/c.dart\n      classes\n        #F1 class X (nameOffset:41) (firstTokenOffset:35) (offset:41)\n          element: <testLibrary>::@class::X\n          constructors\n            #F2 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:41)\n              element: <testLibrary>::@class::X::@constructor::new\n              typeName: X\n  classes\n    isSimplyBounded class X\n      reference: <testLibrary>::@class::X\n      firstFragment: #F1\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::X::@constructor::new\n          firstFragment: #F2\n  exportEntries\n    exported[(0, 0), (0, 1)] package:test/a.dart::@class::A\n    exported[(0, 0)] package:test/b.dart::@class::B\n    exported[(0, 1)] package:test/c.dart::@class::C\n    declared <testLibrary>::@class::X\n  exportNamespace\n    A: package:test/a.dart::@class::A\n    B: package:test/b.dart::@class::B\n    C: package:test/c.dart::@class::C\n    X: <testLibrary>::@class::X\n"
+ }
+}

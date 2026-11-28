@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_constructor_secondary_superConstructor_generic_named",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          typeParameters\n            #F2 T (nameOffset:8) (firstTokenOffset:8) (offset:8)\n              element: #E0 T\n          constructors\n            #F3 isOriginDeclaration named (nameOffset:17) (firstTokenOffset:15) (offset:17)\n              element: <testLibrary>::@class::A::@constructor::named\n              typeName: A\n              typeNameOffset: 15\n              periodOffset: 16\n              formalParameters\n                #F4 requiredPositional isOriginDeclaration a (nameOffset:25) (firstTokenOffset:23) (offset:25)\n                  element: <testLibrary>::@class::A::@constructor::named::@formalParameter::a\n        #F5 hasExtendsClause class B (nameOffset:38) (firstTokenOffset:32) (offset:38)\n          element: <testLibrary>::@class::B\n          constructors\n            #F6 isComplete isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:59) (offset:59)\n              element: <testLibrary>::@class::B::@constructor::new\n              typeName: B\n              typeNameOffset: 59\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      typeParameters\n        #E0 T\n          firstFragment: #F2\n      constructors\n        hasEnclosingTypeParameterReference isOriginDeclaration named\n          reference: <testLibrary>::@class::A::@constructor::named\n          firstFragment: #F3\n          formalParameters\n            #E1 requiredPositional a\n              firstFragment: #F4\n              type: T\n    isSimplyBounded class B\n      reference: <testLibrary>::@class::B\n      firstFragment: #F5\n      supertype: A<int>\n      constructors\n        isOriginDeclaration new\n          reference: <testLibrary>::@class::B::@constructor::new\n          firstFragment: #F6\n          superConstructor: SubstitutedConstructorElementImpl\n            baseElement: <testLibrary>::@class::A::@constructor::named\n            substitution: {T: int}\n"
+ }
+}

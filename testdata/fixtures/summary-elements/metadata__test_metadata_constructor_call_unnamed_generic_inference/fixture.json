@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/metadata_test.dart",
+ "class": "MetadataElementTest",
+ "test": "test_metadata_constructor_call_unnamed_generic_inference",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          typeParameters\n            #F2 T (nameOffset:8) (firstTokenOffset:8) (offset:8)\n              element: #E0 T\n          constructors\n            #F3 isConst isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:15) (offset:21)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n              typeNameOffset: 21\n              formalParameters\n                #F4 requiredPositional isOriginDeclaration _ (nameOffset:25) (firstTokenOffset:23) (offset:25)\n                  element: <testLibrary>::@class::A::@constructor::new::@formalParameter::_\n        #F5 class C (nameOffset:44) (firstTokenOffset:32) (offset:44)\n          element: <testLibrary>::@class::C\n          constructors\n            #F6 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:44)\n              element: <testLibrary>::@class::C::@constructor::new\n              typeName: C\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      typeParameters\n        #E0 T\n          firstFragment: #F2\n      constructors\n        hasEnclosingTypeParameterReference isConst isOriginDeclaration new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F3\n          formalParameters\n            #E1 requiredPositional _\n              firstFragment: #F4\n              type: T\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F5\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F6\n"
+ }
+}

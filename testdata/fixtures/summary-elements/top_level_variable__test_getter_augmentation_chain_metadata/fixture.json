@@ -1,0 +1,22 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/top_level_variable_test.dart",
+ "class": "TopLevelVariableElementTest",
+ "test": "test_getter_augmentation_chain_metadata",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {
+   "withExportScope": true
+  },
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      libraryImports\n        package:test/a.dart\n      topLevelVariables\n        #F1 isOriginGetterSetter isStatic foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:29)\n          element: <testLibrary>::@topLevelVariable::foo\n      getters\n        #F2 isComplete isOriginDeclaration isStatic foo (nameOffset:29) (firstTokenOffset:17) (offset:29)\n          element: <testLibrary>::@getter::foo\n          metadata\n            Annotation\n              atSign: @ @17\n              name: SimpleIdentifier\n                token: a1 @18\n                element: package:test/a.dart::@getter::a1\n                staticType: null\n              element: package:test/a.dart::@getter::a1\n          nextFragment: #F3\n        #F3 isAugmentation isComplete isOriginDeclaration isStatic foo (nameOffset:59) (firstTokenOffset:39) (offset:59)\n          element: <testLibrary>::@getter::foo\n          metadata\n            Annotation\n              atSign: @ @39\n              name: SimpleIdentifier\n                token: a2 @40\n                element: package:test/a.dart::@getter::a2\n                staticType: null\n              element: package:test/a.dart::@getter::a2\n          previousFragment: #F2\n          nextFragment: #F4\n        #F4 isAugmentation isComplete isOriginDeclaration isStatic foo (nameOffset:89) (firstTokenOffset:69) (offset:89)\n          element: <testLibrary>::@getter::foo\n          metadata\n            Annotation\n              atSign: @ @69\n              name: SimpleIdentifier\n                token: a3 @70\n                element: package:test/a.dart::@getter::a3\n                staticType: null\n              element: package:test/a.dart::@getter::a3\n          previousFragment: #F3\n  topLevelVariables\n    isOriginGetterSetter isStatic foo\n      reference: <testLibrary>::@topLevelVariable::foo\n      firstFragment: #F1\n      type: int\n      getter: <testLibrary>::@getter::foo\n  getters\n    isOriginDeclaration isStatic foo\n      reference: <testLibrary>::@getter::foo\n      firstFragment: #F2\n      metadata\n        Annotation\n          atSign: @ @17\n          name: SimpleIdentifier\n            token: a1 @18\n            element: package:test/a.dart::@getter::a1\n            staticType: null\n          element: package:test/a.dart::@getter::a1\n        Annotation\n          atSign: @ @39\n          name: SimpleIdentifier\n            token: a2 @40\n            element: package:test/a.dart::@getter::a2\n            staticType: null\n          element: package:test/a.dart::@getter::a2\n        Annotation\n          atSign: @ @69\n          name: SimpleIdentifier\n            token: a3 @70\n            element: package:test/a.dart::@getter::a3\n            staticType: null\n          element: package:test/a.dart::@getter::a3\n      returnType: int\n      variable: <testLibrary>::@topLevelVariable::foo\n  exportEntries\n    declared <testLibrary>::@getter::foo\n  exportNamespace\n    foo: <testLibrary>::@getter::foo\n"
+ }
+}

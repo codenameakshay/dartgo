@@ -1,0 +1,22 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/top_level_function_test.dart",
+ "class": "TopLevelFunctionElementTest",
+ "test": "test_formalParameters_rN2_rN1__rN1_rN2",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {
+   "withExportScope": true
+  },
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      functions\n        #F1 isComplete isOriginDeclaration isStatic foo (nameOffset:5) (firstTokenOffset:0) (offset:5)\n          element: <testLibrary>::@function::foo\n          nextFragment: #F2\n          formalParameters\n            #F3 requiredNamed isOriginDeclaration n2 (nameOffset:23) (firstTokenOffset:10) (offset:23)\n              element: <testLibrary>::@function::foo::@formalParameter::n2\n              nextFragment: #F4\n            #F5 requiredNamed isOriginDeclaration n1 (nameOffset:40) (firstTokenOffset:27) (offset:40)\n              element: <testLibrary>::@function::foo::@formalParameter::n1\n              nextFragment: #F6\n        #F2 isAugmentation isComplete isOriginDeclaration isStatic foo (nameOffset:61) (firstTokenOffset:48) (offset:61)\n          element: <testLibrary>::@function::foo\n          previousFragment: #F1\n          formalParameters\n            #F6 requiredNamed isOriginDeclaration n1 (nameOffset:79) (firstTokenOffset:66) (offset:79)\n              element: <testLibrary>::@function::foo::@formalParameter::n1\n              previousFragment: #F5\n            #F4 requiredNamed isOriginDeclaration n2 (nameOffset:96) (firstTokenOffset:83) (offset:96)\n              element: <testLibrary>::@function::foo::@formalParameter::n2\n              previousFragment: #F3\n  functions\n    isOriginDeclaration isStatic foo\n      reference: <testLibrary>::@function::foo\n      firstFragment: #F1\n      formalParameters\n        #E0 requiredNamed n2\n          firstFragment: #F3\n          type: int\n        #E1 requiredNamed n1\n          firstFragment: #F5\n          type: int\n      returnType: void\n  exportEntries\n    declared <testLibrary>::@function::foo\n  exportNamespace\n    foo: <testLibrary>::@function::foo\n"
+ }
+}

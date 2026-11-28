@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_constructor_secondary_redirected_factory_named",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class C (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::C\n          constructors\n            #F2 isComplete isFactory isOriginDeclaration isRedirecting new (nameOffset:<null>) (firstTokenOffset:12) (offset:20)\n              element: <testLibrary>::@class::C::@constructor::new\n              factoryKeywordOffset: 12\n              typeName: C\n              typeNameOffset: 20\n            #F3 isOriginDeclaration _ (nameOffset:39) (firstTokenOffset:37) (offset:39)\n              element: <testLibrary>::@class::C::@constructor::_\n              typeName: C\n              typeNameOffset: 37\n              periodOffset: 38\n        #F4 hasExtendsClause class D (nameOffset:53) (firstTokenOffset:47) (offset:53)\n          element: <testLibrary>::@class::D\n          constructors\n            #F5 isComplete isOriginDeclaration named (nameOffset:71) (firstTokenOffset:69) (offset:71)\n              element: <testLibrary>::@class::D::@constructor::named\n              typeName: D\n              typeNameOffset: 69\n              periodOffset: 70\n  classes\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      constructors\n        isFactory isOriginDeclaration isRedirecting new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F2\n          redirectedConstructor: <testLibrary>::@class::D::@constructor::named\n        isOriginDeclaration _\n          reference: <testLibrary>::@class::C::@constructor::_\n          firstFragment: #F3\n    isSimplyBounded class D\n      reference: <testLibrary>::@class::D\n      firstFragment: #F4\n      supertype: C\n      constructors\n        isOriginDeclaration named\n          reference: <testLibrary>::@class::D::@constructor::named\n          firstFragment: #F5\n          superConstructor: <testLibrary>::@class::C::@constructor::_\n"
+ }
+}

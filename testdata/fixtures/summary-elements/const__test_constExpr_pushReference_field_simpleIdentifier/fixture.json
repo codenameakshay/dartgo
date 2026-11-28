@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/const_test.dart",
+ "class": "ConstElementTest",
+ "test": "test_constExpr_pushReference_field_simpleIdentifier",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class C (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::C\n          fields\n            #F2 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic a (nameOffset:25) (firstTokenOffset:25) (offset:25)\n              element: <testLibrary>::@class::C::@field::a\n              initializer: expression_0\n                SimpleIdentifier\n                  token: b @29\n                  element: <testLibrary>::@class::C::@getter::b\n                  staticType: dynamic\n              inducedGetter: #F3\n            #F4 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic b (nameOffset:47) (firstTokenOffset:47) (offset:47)\n              element: <testLibrary>::@class::C::@field::b\n              initializer: expression_1\n                NullLiteral\n                  literal: null @51\n                  staticType: Null\n              inducedGetter: #F5\n          constructors\n            #F6 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::C::@constructor::new\n              typeName: C\n          getters\n            #F3 isComplete isOriginVariable isStatic a (nameOffset:<null>) (firstTokenOffset:<null>) (offset:25)\n              element: <testLibrary>::@class::C::@getter::a\n              inducingVariable: #F2\n            #F5 isComplete isOriginVariable isStatic b (nameOffset:<null>) (firstTokenOffset:<null>) (offset:47)\n              element: <testLibrary>::@class::C::@getter::b\n              inducingVariable: #F4\n  classes\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      fields\n        hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer a\n          reference: <testLibrary>::@class::C::@field::a\n          firstFragment: #F2\n          type: dynamic\n          constantInitializer\n            fragment: #F2\n            expression: expression_0\n          getter: <testLibrary>::@class::C::@getter::a\n        hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer b\n          reference: <testLibrary>::@class::C::@field::b\n          firstFragment: #F4\n          type: dynamic\n          constantInitializer\n            fragment: #F4\n            expression: expression_1\n          getter: <testLibrary>::@class::C::@getter::b\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F6\n      getters\n        isOriginVariable isStatic a\n          reference: <testLibrary>::@class::C::@getter::a\n          firstFragment: #F3\n          returnType: dynamic\n          variable: <testLibrary>::@class::C::@field::a\n        isOriginVariable isStatic b\n          reference: <testLibrary>::@class::C::@getter::b\n          firstFragment: #F5\n          returnType: dynamic\n          variable: <testLibrary>::@class::C::@field::b\n"
+ }
+}

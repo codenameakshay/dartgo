@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/types_test.dart",
+ "class": "TypesElementTest",
+ "test": "test_type_unresolved",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      topLevelVariables\n        #F1 isOriginDeclaration isStatic c (nameOffset:2) (firstTokenOffset:2) (offset:2)\n          element: <testLibrary>::@topLevelVariable::c\n          inducedGetter: #F2\n          inducedSetter: #F3\n      getters\n        #F2 isComplete isOriginVariable isStatic c (nameOffset:<null>) (firstTokenOffset:<null>) (offset:2)\n          element: <testLibrary>::@getter::c\n          inducingVariable: #F1\n      setters\n        #F3 isComplete isOriginVariable isStatic c (nameOffset:<null>) (firstTokenOffset:<null>) (offset:2)\n          element: <testLibrary>::@setter::c\n          inducingVariable: #F1\n          formalParameters\n            #F4 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:2)\n              element: <testLibrary>::@setter::c::@formalParameter::value\n  topLevelVariables\n    isOriginDeclaration isStatic c\n      reference: <testLibrary>::@topLevelVariable::c\n      firstFragment: #F1\n      type: InvalidType\n      getter: <testLibrary>::@getter::c\n      setter: <testLibrary>::@setter::c\n  getters\n    isOriginVariable isStatic c\n      reference: <testLibrary>::@getter::c\n      firstFragment: #F2\n      returnType: InvalidType\n      variable: <testLibrary>::@topLevelVariable::c\n  setters\n    isOriginVariable isStatic c\n      reference: <testLibrary>::@setter::c\n      firstFragment: #F3\n      formalParameters\n        #E0 requiredPositional value\n          firstFragment: #F4\n          type: InvalidType\n      returnType: void\n      variable: <testLibrary>::@topLevelVariable::c\n"
+ }
+}

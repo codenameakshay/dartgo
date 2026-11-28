@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/type_inference_test.dart",
+ "class": "TypeInferenceElementTest",
+ "test": "test_inferred_type_refers_to_function_typed_parameter_type_other_lib",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      libraryImports\n        package:test/a.dart\n      classes\n        #F1 hasExtendsClause class C (nameOffset:24) (firstTokenOffset:18) (offset:24)\n          element: <testLibrary>::@class::C\n          constructors\n            #F2 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:24)\n              element: <testLibrary>::@class::C::@constructor::new\n              typeName: C\n          methods\n            #F3 isComplete isOriginDeclaration f (nameOffset:45) (firstTokenOffset:40) (offset:45)\n              element: <testLibrary>::@class::C::@method::f\n              formalParameters\n                #F4 requiredPositional isOriginDeclaration x (nameOffset:51) (firstTokenOffset:47) (offset:51)\n                  element: <testLibrary>::@class::C::@method::f::@formalParameter::x\n                #F5 requiredPositional hasImplicitType isOriginDeclaration g (nameOffset:54) (firstTokenOffset:54) (offset:54)\n                  element: <testLibrary>::@class::C::@method::f::@formalParameter::g\n  classes\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      supertype: D\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F2\n          superConstructor: package:test/a.dart::@class::D::@constructor::new\n      methods\n        isOriginDeclaration f\n          reference: <testLibrary>::@class::C::@method::f\n          firstFragment: #F3\n          formalParameters\n            #E0 requiredPositional x\n              firstFragment: #F4\n              type: int\n            #E1 requiredPositional hasImplicitType g\n              firstFragment: #F5\n              type: int Function(String)\n          returnType: void\n"
+ }
+}

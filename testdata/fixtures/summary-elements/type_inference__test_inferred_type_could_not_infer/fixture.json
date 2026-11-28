@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/type_inference_test.dart",
+ "class": "TypeInferenceElementTest",
+ "test": "test_inferred_type_could_not_infer",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class C (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::C\n          typeParameters\n            #F2 P (nameOffset:8) (firstTokenOffset:8) (offset:8)\n              element: #E0 P\n          constructors\n            #F3 isComplete isFactory isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:27) (offset:35)\n              element: <testLibrary>::@class::C::@constructor::new\n              factoryKeywordOffset: 27\n              typeName: C\n              typeNameOffset: 35\n              formalParameters\n                #F4 requiredPositional isOriginDeclaration p (nameOffset:49) (firstTokenOffset:37) (offset:49)\n                  element: <testLibrary>::@class::C::@constructor::new::@formalParameter::p\n            #F5 isOriginDeclaration _ (nameOffset:66) (firstTokenOffset:64) (offset:66)\n              element: <testLibrary>::@class::C::@constructor::_\n              typeName: C\n              typeNameOffset: 64\n              periodOffset: 65\n      topLevelVariables\n        #F6 hasImplicitType hasInitializer isOriginDeclaration isStatic c (nameOffset:78) (firstTokenOffset:78) (offset:78)\n          element: <testLibrary>::@topLevelVariable::c\n          inducedGetter: #F7\n          inducedSetter: #F8\n      getters\n        #F7 isComplete isOriginVariable isStatic c (nameOffset:<null>) (firstTokenOffset:<null>) (offset:78)\n          element: <testLibrary>::@getter::c\n          inducingVariable: #F6\n      setters\n        #F8 isComplete isOriginVariable isStatic c (nameOffset:<null>) (firstTokenOffset:<null>) (offset:78)\n          element: <testLibrary>::@setter::c\n          inducingVariable: #F6\n          formalParameters\n            #F9 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:78)\n              element: <testLibrary>::@setter::c::@formalParameter::value\n  classes\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      typeParameters\n        #E0 P\n          firstFragment: #F2\n          bound: num\n      constructors\n        hasEnclosingTypeParameterReference isFactory isOriginDeclaration new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F3\n          formalParameters\n            #E1 requiredPositional p\n              firstFragment: #F4\n              type: Iterable<P>\n        hasEnclosingTypeParameterReference isOriginDeclaration _\n          reference: <testLibrary>::@class::C::@constructor::_\n          firstFragment: #F5\n  topLevelVariables\n    hasImplicitType hasInitializer isOriginDeclaration isStatic isTypeInferredFromInitializer c\n      reference: <testLibrary>::@topLevelVariable::c\n      firstFragment: #F6\n      type: C<num>\n      getter: <testLibrary>::@getter::c\n      setter: <testLibrary>::@setter::c\n  getters\n    isOriginVariable isStatic c\n      reference: <testLibrary>::@getter::c\n      firstFragment: #F7\n      returnType: C<num>\n      variable: <testLibrary>::@topLevelVariable::c\n  setters\n    isOriginVariable isStatic c\n      reference: <testLibrary>::@setter::c\n      firstFragment: #F8\n      formalParameters\n        #E2 requiredPositional value\n          firstFragment: #F9\n          type: C<num>\n      returnType: void\n      variable: <testLibrary>::@topLevelVariable::c\n"
+ }
+}

@@ -1,0 +1,2 @@
+@deprecated
+part 'dart:math';

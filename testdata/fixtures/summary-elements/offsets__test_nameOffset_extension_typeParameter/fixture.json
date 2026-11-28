@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/offsets_test.dart",
+ "class": "OffsetsElementTest",
+ "test": "test_nameOffset_extension_typeParameter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      extensions\n        #F1 extension E (nameOffset:10) (firstTokenOffset:0) (offset:10)\n          element: <testLibrary>::@extension::E\n          typeParameters\n            #F2 T (nameOffset:12) (firstTokenOffset:12) (offset:12)\n              element: #E0 T\n  extensions\n    extension E\n      reference: <testLibrary>::@extension::E\n      firstFragment: #F1\n      typeParameters\n        #E0 T\n          firstFragment: #F2\n      extendedType: int\n      onDeclaration: dart:core::@class::int\n"
+ }
+}

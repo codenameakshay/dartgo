@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/type_alias_test.dart",
+ "class": "TypeAliasElementTest",
+ "test": "test_typedef_nonFunction_aliasElement_typeParameterType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      typeAliases\n        #F1 A (nameOffset:8) (firstTokenOffset:0) (offset:8)\n          element: <testLibrary>::@typeAlias::A\n          typeParameters\n            #F2 T (nameOffset:10) (firstTokenOffset:10) (offset:10)\n              element: #E0 T\n      functions\n        #F3 isComplete isOriginDeclaration isStatic f (nameOffset:23) (firstTokenOffset:18) (offset:23)\n          element: <testLibrary>::@function::f\n          typeParameters\n            #F4 U (nameOffset:25) (firstTokenOffset:25) (offset:25)\n              element: #E1 U\n          formalParameters\n            #F5 requiredPositional isOriginDeclaration a (nameOffset:33) (firstTokenOffset:28) (offset:33)\n              element: <testLibrary>::@function::f::@formalParameter::a\n  typeAliases\n    isSimplyBounded A\n      reference: <testLibrary>::@typeAlias::A\n      firstFragment: #F1\n      typeParameters\n        #E0 T\n          firstFragment: #F2\n      aliasedType: T\n  functions\n    isOriginDeclaration isStatic f\n      reference: <testLibrary>::@function::f\n      firstFragment: #F3\n      typeParameters\n        #E1 U\n          firstFragment: #F4\n      formalParameters\n        #E2 requiredPositional a\n          firstFragment: #F5\n          type: U\n            alias: <testLibrary>::@typeAlias::A\n              typeArguments\n                U\n      returnType: void\n"
+ }
+}

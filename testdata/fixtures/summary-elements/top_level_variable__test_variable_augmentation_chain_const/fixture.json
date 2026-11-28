@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/top_level_variable_test.dart",
+ "class": "TopLevelVariableElementTest",
+ "test": "test_variable_augmentation_chain_const",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      topLevelVariables\n        #F1 hasInitializer isConst isOriginDeclaration isStatic foo (nameOffset:10) (firstTokenOffset:10) (offset:10)\n          element: <testLibrary>::@topLevelVariable::foo\n          initializer: expression_0\n            IntegerLiteral\n              literal: 0 @16\n              staticType: null\n          inducedGetter: #F2\n          nextFragment: #F3\n        #F3 hasInitializer isAugmentation isConst isOriginDeclaration isStatic foo (nameOffset:37) (firstTokenOffset:37) (offset:37)\n          element: <testLibrary>::@topLevelVariable::foo\n          initializer: expression_1\n            IntegerLiteral\n              literal: 1 @43\n              staticType: int\n          inducedGetter: #F4\n          previousFragment: #F1\n      getters\n        #F2 isComplete isOriginVariable isStatic foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:10)\n          element: <testLibrary>::@getter::foo\n          inducingVariable: #F1\n          nextFragment: #F4\n        #F4 isAugmentation isComplete isOriginVariable isStatic foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:37)\n          element: <testLibrary>::@getter::foo\n          inducingVariable: #F3\n          previousFragment: #F2\n  topLevelVariables\n    hasInitializer isConst isOriginDeclaration isStatic foo\n      reference: <testLibrary>::@topLevelVariable::foo\n      firstFragment: #F1\n      type: int\n      constantInitializer\n        fragment: #F3\n        expression: expression_1\n      getter: <testLibrary>::@getter::foo\n  getters\n    isOriginVariable isStatic foo\n      reference: <testLibrary>::@getter::foo\n      firstFragment: #F2\n      returnType: int\n      variable: <testLibrary>::@topLevelVariable::foo\n"
+ }
+}

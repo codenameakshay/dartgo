@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/const_test.dart",
+ "class": "ConstElementTest",
+ "test": "test_const_constructorReference",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          constructors\n            #F2 isOriginDeclaration named (nameOffset:14) (firstTokenOffset:12) (offset:14)\n              element: <testLibrary>::@class::A::@constructor::named\n              typeName: A\n              typeNameOffset: 12\n              periodOffset: 13\n      topLevelVariables\n        #F3 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic v (nameOffset:32) (firstTokenOffset:32) (offset:32)\n          element: <testLibrary>::@topLevelVariable::v\n          initializer: expression_0\n            ConstructorReference\n              constructorName: ConstructorName\n                type: NamedType\n                  name: A @36\n                  element: <testLibrary>::@class::A\n                  type: null\n                period: . @37\n                name: SimpleIdentifier\n                  token: named @38\n                  element: <testLibrary>::@class::A::@constructor::named\n                  staticType: null\n                element: <testLibrary>::@class::A::@constructor::named\n              staticType: A Function()\n          inducedGetter: #F4\n      getters\n        #F4 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:32)\n          element: <testLibrary>::@getter::v\n          inducingVariable: #F3\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      constructors\n        isOriginDeclaration named\n          reference: <testLibrary>::@class::A::@constructor::named\n          firstFragment: #F2\n  topLevelVariables\n    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer v\n      reference: <testLibrary>::@topLevelVariable::v\n      firstFragment: #F3\n      type: A Function()\n      constantInitializer\n        fragment: #F3\n        expression: expression_0\n      getter: <testLibrary>::@getter::v\n  getters\n    isOriginVariable isStatic v\n      reference: <testLibrary>::@getter::v\n      firstFragment: #F4\n      returnType: A Function()\n      variable: <testLibrary>::@topLevelVariable::v\n"
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_constructor_secondary_initializers_superInvocation_unnamed",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          constructors\n            #F2 isConst isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:12) (offset:18)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n              typeNameOffset: 18\n              formalParameters\n                #F3 requiredPositional isOriginDeclaration p (nameOffset:24) (firstTokenOffset:20) (offset:24)\n                  element: <testLibrary>::@class::A::@constructor::new::@formalParameter::p\n        #F4 hasExtendsClause class C (nameOffset:37) (firstTokenOffset:31) (offset:37)\n          element: <testLibrary>::@class::C\n          constructors\n            #F5 isComplete isConst isOriginDeclaration ccc (nameOffset:61) (firstTokenOffset:53) (offset:61)\n              element: <testLibrary>::@class::C::@constructor::ccc\n              typeName: C\n              typeNameOffset: 59\n              periodOffset: 60\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      constructors\n        isConst isOriginDeclaration new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F2\n          formalParameters\n            #E0 requiredPositional p\n              firstFragment: #F3\n              type: int\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F4\n      supertype: A\n      constructors\n        isConst isOriginDeclaration ccc\n          reference: <testLibrary>::@class::C::@constructor::ccc\n          firstFragment: #F5\n          constantInitializers\n            SuperConstructorInvocation\n              superKeyword: super @69\n              argumentList: ArgumentList\n                leftParenthesis: ( @74\n                arguments\n                  IntegerLiteral\n                    literal: 42 @75\n                    staticType: int\n                rightParenthesis: ) @77\n              element: <testLibrary>::@class::A::@constructor::new\n          superConstructor: <testLibrary>::@class::A::@constructor::new\n"
+ }
+}

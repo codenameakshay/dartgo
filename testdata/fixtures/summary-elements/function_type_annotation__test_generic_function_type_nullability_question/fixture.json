@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/function_type_annotation_test.dart",
+ "class": "FunctionTypeAnnotationElementTest",
+ "test": "test_generic_function_type_nullability_question",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      topLevelVariables\n        #F1 isOriginDeclaration isStatic f (nameOffset:17) (firstTokenOffset:17) (offset:17)\n          element: <testLibrary>::@topLevelVariable::f\n          inducedGetter: #F2\n          inducedSetter: #F3\n      getters\n        #F2 isComplete isOriginVariable isStatic f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:17)\n          element: <testLibrary>::@getter::f\n          inducingVariable: #F1\n      setters\n        #F3 isComplete isOriginVariable isStatic f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:17)\n          element: <testLibrary>::@setter::f\n          inducingVariable: #F1\n          formalParameters\n            #F4 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:17)\n              element: <testLibrary>::@setter::f::@formalParameter::value\n  topLevelVariables\n    isOriginDeclaration isStatic f\n      reference: <testLibrary>::@topLevelVariable::f\n      firstFragment: #F1\n      type: void Function()?\n      getter: <testLibrary>::@getter::f\n      setter: <testLibrary>::@setter::f\n  getters\n    isOriginVariable isStatic f\n      reference: <testLibrary>::@getter::f\n      firstFragment: #F2\n      returnType: void Function()?\n      variable: <testLibrary>::@topLevelVariable::f\n  setters\n    isOriginVariable isStatic f\n      reference: <testLibrary>::@setter::f\n      firstFragment: #F3\n      formalParameters\n        #E0 requiredPositional value\n          firstFragment: #F4\n          type: void Function()?\n      returnType: void\n      variable: <testLibrary>::@topLevelVariable::f\n"
+ }
+}

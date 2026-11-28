@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/mixin_test.dart",
+ "class": "MixinElementTest",
+ "test": "test_mixin_typeParameters_variance_covariant",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      mixins\n        #F1 mixin M (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@mixin::M\n          typeParameters\n            #F2 T (nameOffset:12) (firstTokenOffset:8) (offset:12)\n              element: #E0 T\n  mixins\n    isSimplyBounded mixin M\n      reference: <testLibrary>::@mixin::M\n      firstFragment: #F1\n      typeParameters\n        #E0 T\n          firstFragment: #F2\n      superclassConstraints\n        Object\n"
+ }
+}

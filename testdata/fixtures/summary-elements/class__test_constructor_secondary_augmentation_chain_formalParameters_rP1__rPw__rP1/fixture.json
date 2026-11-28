@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_constructor_secondary_augmentation_chain_formalParameters_rP1__rPw__rP1",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          nextFragment: #F2\n          constructors\n            #F3 isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:12) (offset:12)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n              typeNameOffset: 12\n              formalParameters\n                #F4 requiredPositional isOriginDeclaration x (nameOffset:18) (firstTokenOffset:14) (offset:18)\n                  element: <testLibrary>::@class::A::@constructor::new::@formalParameter::x\n                  nextFragment: #F5\n              nextFragment: #F6\n        #F2 isAugmentation class A (nameOffset:38) (firstTokenOffset:24) (offset:38)\n          element: <testLibrary>::@class::A\n          previousFragment: #F1\n          nextFragment: #F7\n          constructors\n            #F6 isAugmentation isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:44) (offset:52)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n              typeNameOffset: 52\n              formalParameters\n                #F5 requiredPositional isOriginDeclaration _ (nameOffset:58) (firstTokenOffset:54) (offset:58)\n                  element: <testLibrary>::@class::A::@constructor::new::@formalParameter::x\n                  previousFragment: #F4\n                  nextFragment: #F8\n              nextFragment: #F9\n              previousFragment: #F3\n        #F7 isAugmentation class A (nameOffset:78) (firstTokenOffset:64) (offset:78)\n          element: <testLibrary>::@class::A\n          previousFragment: #F2\n          constructors\n            #F9 isAugmentation isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:84) (offset:92)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n              typeNameOffset: 92\n              formalParameters\n                #F8 requiredPositional isOriginDeclaration x (nameOffset:98) (firstTokenOffset:94) (offset:98)\n                  element: <testLibrary>::@class::A::@constructor::new::@formalParameter::x\n                  previousFragment: #F5\n              previousFragment: #F6\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      constructors\n        isOriginDeclaration new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F3\n          formalParameters\n            #E0 requiredPositional x\n              firstFragment: #F4\n              type: int\n"
+ }
+}

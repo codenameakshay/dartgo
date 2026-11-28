@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_constructor_secondary_formalParameter_super_optionalNamed_defaultValue",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          constructors\n            #F2 isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:12) (offset:12)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n              typeNameOffset: 12\n              formalParameters\n                #F3 optionalNamed isOriginDeclaration a (nameOffset:19) (firstTokenOffset:15) (offset:19)\n                  element: <testLibrary>::@class::A::@constructor::new::@formalParameter::a\n                  initializer: expression_0\n                    IntegerLiteral\n                      literal: 0 @23\n                      staticType: int\n        #F4 hasExtendsClause class B (nameOffset:37) (firstTokenOffset:31) (offset:37)\n          element: <testLibrary>::@class::B\n          constructors\n            #F5 isComplete isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:53) (offset:53)\n              element: <testLibrary>::@class::B::@constructor::new\n              typeName: B\n              typeNameOffset: 53\n              formalParameters\n                #F6 optionalNamed hasImplicitType isFinal isOriginDeclaration super.a (nameOffset:62) (firstTokenOffset:56) (offset:62)\n                  element: <testLibrary>::@class::B::@constructor::new::@formalParameter::a\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      constructors\n        isOriginDeclaration new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F2\n          formalParameters\n            #E0 optionalNamed hasDefaultValue a\n              firstFragment: #F3\n              type: int\n              constantInitializer\n                fragment: #F3\n                expression: expression_0\n    isSimplyBounded class B\n      reference: <testLibrary>::@class::B\n      firstFragment: #F4\n      supertype: A\n      constructors\n        isOriginDeclaration new\n          reference: <testLibrary>::@class::B::@constructor::new\n          firstFragment: #F5\n          formalParameters\n            #E1 optionalNamed hasDefaultValue hasImplicitType isFinal super.a\n              firstFragment: #F6\n              type: int\n              superConstructorParameter: <testLibrary>::@class::A::@constructor::new::@formalParameter::a\n          superConstructor: <testLibrary>::@class::A::@constructor::new\n"
+ }
+}

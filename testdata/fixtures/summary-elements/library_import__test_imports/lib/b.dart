@@ -1,0 +1,2 @@
+library b;
+class D {}

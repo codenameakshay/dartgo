@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/type_alias_test.dart",
+ "class": "TypeAliasElementTest",
+ "test": "test_typedef_nonFunction_asInterfaceType_interfaceType_none",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:33) (firstTokenOffset:27) (offset:33)\n          element: <testLibrary>::@class::A\n          typeParameters\n            #F2 T (nameOffset:35) (firstTokenOffset:35) (offset:35)\n              element: #E0 T\n            #F3 U (nameOffset:38) (firstTokenOffset:38) (offset:38)\n              element: #E1 U\n          constructors\n            #F4 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:33)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n        #F5 class B (nameOffset:51) (firstTokenOffset:45) (offset:51)\n          element: <testLibrary>::@class::B\n          constructors\n            #F6 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:51)\n              element: <testLibrary>::@class::B::@constructor::new\n              typeName: B\n      typeAliases\n        #F7 X (nameOffset:8) (firstTokenOffset:0) (offset:8)\n          element: <testLibrary>::@typeAlias::X\n          typeParameters\n            #F8 T (nameOffset:10) (firstTokenOffset:10) (offset:10)\n              element: #E2 T\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      typeParameters\n        #E0 T\n          firstFragment: #F2\n        #E1 U\n          firstFragment: #F3\n      constructors\n        hasEnclosingTypeParameterReference isOriginImplicitDefault new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F4\n    isSimplyBounded class B\n      reference: <testLibrary>::@class::B\n      firstFragment: #F5\n      interfaces\n        A<int, String>\n          alias: <testLibrary>::@typeAlias::X\n            typeArguments\n              String\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::B::@constructor::new\n          firstFragment: #F6\n  typeAliases\n    isSimplyBounded X\n      reference: <testLibrary>::@typeAlias::X\n      firstFragment: #F7\n      typeParameters\n        #E2 T\n          firstFragment: #F8\n      aliasedType: A<int, T>\n"
+ }
+}

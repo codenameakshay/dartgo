@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/const_test.dart",
+ "class": "ConstElementTest",
+ "test": "test_const_topLevel_throw",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      topLevelVariables\n        #F1 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic c (nameOffset:6) (firstTokenOffset:6) (offset:6)\n          element: <testLibrary>::@topLevelVariable::c\n          initializer: expression_0\n            ThrowExpression\n              throwKeyword: throw @10\n              expression: IntegerLiteral\n                literal: 42 @16\n                staticType: int\n              staticType: Never\n          inducedGetter: #F2\n      getters\n        #F2 isComplete isOriginVariable isStatic c (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n          element: <testLibrary>::@getter::c\n          inducingVariable: #F1\n  topLevelVariables\n    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer c\n      reference: <testLibrary>::@topLevelVariable::c\n      firstFragment: #F1\n      type: Never\n      constantInitializer\n        fragment: #F1\n        expression: expression_0\n      getter: <testLibrary>::@getter::c\n  getters\n    isOriginVariable isStatic c\n      reference: <testLibrary>::@getter::c\n      firstFragment: #F2\n      returnType: Never\n      variable: <testLibrary>::@topLevelVariable::c\n"
+ }
+}

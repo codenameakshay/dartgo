@@ -1,0 +1,22 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/top_level_variable_test.dart",
+ "class": "TopLevelVariableElementTest",
+ "test": "test_setter_augmentation_sameName_getter_differentType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {
+   "withExportScope": true
+  },
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      topLevelVariables\n        #F1 isOriginGetterSetter isStatic foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:8)\n          element: <testLibrary>::@topLevelVariable::foo\n      getters\n        #F2 isComplete isOriginDeclaration isStatic foo (nameOffset:8) (firstTokenOffset:0) (offset:8)\n          element: <testLibrary>::@getter::foo\n      setters\n        #F3 hasImplicitReturnType isAugmentation isComplete isOriginDeclaration isStatic foo (nameOffset:30) (firstTokenOffset:18) (offset:30)\n          element: <testLibrary>::@setter::foo\n          formalParameters\n            #F4 requiredPositional isOriginDeclaration _ (nameOffset:41) (firstTokenOffset:34) (offset:41)\n              element: <testLibrary>::@setter::foo::@formalParameter::_\n  topLevelVariables\n    isOriginGetterSetter isStatic foo\n      reference: <testLibrary>::@topLevelVariable::foo\n      firstFragment: #F1\n      type: int\n      getter: <testLibrary>::@getter::foo\n      setter: <testLibrary>::@setter::foo\n  getters\n    isOriginDeclaration isStatic foo\n      reference: <testLibrary>::@getter::foo\n      firstFragment: #F2\n      returnType: int\n      variable: <testLibrary>::@topLevelVariable::foo\n  setters\n    isOriginDeclaration isStatic foo\n      reference: <testLibrary>::@setter::foo\n      firstFragment: #F3\n      previousFragmentOfDifferentKind: #F2\n      formalParameters\n        #E0 requiredPositional _\n          firstFragment: #F4\n          type: double\n      returnType: void\n      variable: <testLibrary>::@topLevelVariable::foo\n  exportEntries\n    declared <testLibrary>::@getter::foo\n    declared <testLibrary>::@setter::foo\n  exportNamespace\n    foo: <testLibrary>::@getter::foo\n    foo=: <testLibrary>::@setter::foo\n"
+ }
+}

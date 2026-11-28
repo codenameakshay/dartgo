@@ -1,0 +1,22 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/top_level_function_test.dart",
+ "class": "TopLevelFunctionElementTest",
+ "test": "test_formalParameters_rP1_rN1__rP1_rP2_rN1_rN2",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {
+   "withExportScope": true
+  },
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      functions\n        #F1 isComplete isOriginDeclaration isStatic foo (nameOffset:5) (firstTokenOffset:0) (offset:5)\n          element: <testLibrary>::@function::foo\n          nextFragment: #F2\n          formalParameters\n            #F3 requiredPositional isOriginDeclaration p1 (nameOffset:13) (firstTokenOffset:9) (offset:13)\n              element: <testLibrary>::@function::foo::@formalParameter::p1\n              nextFragment: #F4\n            #F5 requiredPositional isOriginOtherFragmentOfEnclosing p2 (nameOffset:<null>) (firstTokenOffset:<null>) (offset:5)\n              element: <testLibrary>::@function::foo::@formalParameter::p2\n              nextFragment: #F6\n            #F7 requiredNamed isOriginDeclaration n1 (nameOffset:31) (firstTokenOffset:18) (offset:31)\n              element: <testLibrary>::@function::foo::@formalParameter::n1\n              nextFragment: #F8\n            #F9 requiredNamed isOriginOtherFragmentOfEnclosing n2 (nameOffset:<null>) (firstTokenOffset:<null>) (offset:5)\n              element: <testLibrary>::@function::foo::@formalParameter::n2\n              nextFragment: #F10\n        #F2 isAugmentation isComplete isOriginDeclaration isStatic foo (nameOffset:52) (firstTokenOffset:39) (offset:52)\n          element: <testLibrary>::@function::foo\n          previousFragment: #F1\n          formalParameters\n            #F4 requiredPositional isOriginDeclaration p1 (nameOffset:60) (firstTokenOffset:56) (offset:60)\n              element: <testLibrary>::@function::foo::@formalParameter::p1\n              previousFragment: #F3\n            #F6 requiredPositional isOriginDeclaration p2 (nameOffset:68) (firstTokenOffset:64) (offset:68)\n              element: <testLibrary>::@function::foo::@formalParameter::p2\n              previousFragment: #F5\n            #F8 requiredNamed isOriginDeclaration n1 (nameOffset:86) (firstTokenOffset:73) (offset:86)\n              element: <testLibrary>::@function::foo::@formalParameter::n1\n              previousFragment: #F7\n            #F10 requiredNamed isOriginDeclaration n2 (nameOffset:103) (firstTokenOffset:90) (offset:103)\n              element: <testLibrary>::@function::foo::@formalParameter::n2\n              previousFragment: #F9\n  functions\n    isOriginDeclaration isStatic foo\n      reference: <testLibrary>::@function::foo\n      firstFragment: #F1\n      formalParameters\n        #E0 requiredPositional p1\n          firstFragment: #F3\n          type: int\n        #E1 requiredNamed n1\n          firstFragment: #F7\n          type: int\n      returnType: void\n  exportEntries\n    declared <testLibrary>::@function::foo\n  exportNamespace\n    foo: <testLibrary>::@function::foo\n"
+ }
+}
