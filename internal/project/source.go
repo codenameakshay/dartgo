@@ -82,10 +82,7 @@ func (f *SourceFactory) ForURI(u URI) (string, bool) {
 	}
 	if u.Scheme == "file" {
 		path := filepath.Clean(u.FilePath())
-		if IsDir(path) {
-			return "", false
-		}
-		if f.WS.Pub {
+		if f.WS.Pub && !IsDir(path) {
 			if pkg := f.WS.FindPackageFor(path); pkg != nil && pkg.Pub {
 				rel := Relative(pkg.Root, path)
 				if built := f.builtFile(filepath.FromSlash(rel), pkg.Name); built != "" && IsFile(built) {

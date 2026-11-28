@@ -2,6 +2,7 @@ package libgraph
 
 import (
 	"crypto/md5"
+	"io"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -292,7 +293,7 @@ func (g *Graph) fileFeatures(f *File) (*features.FeatureSet, project.Version) {
 
 func (g *Graph) load(f *File) {
 	t0 := time.Now()
-	data, err := os.ReadFile(f.Path)
+	data, err := readSource(f.Path)
 	f.Exists = err == nil && utf8.Valid(data)
 	if f.Exists {
 		f.Hash = md5.Sum(data)
@@ -322,6 +323,22 @@ func (g *Graph) load(f *File) {
 	g.Stats.Files++
 	g.Stats.Bytes += int64(len(data))
 	g.statMu.Unlock()
+}
+
+func readSource(path string) ([]byte, error) {
+	f, err := os.OpenFile(path, sourceOpenFlags, 0)
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	info, err := f.Stat()
+	if err != nil {
+		return nil, err
+	}
+	if !info.Mode().IsRegular() {
+		return nil, os.ErrInvalid
+	}
+	return io.ReadAll(f)
 }
 
 func (g *Graph) relativeURI(f *File, s *string) *File {
@@ -447,13 +464,14 @@ func (g *Graph) Discover(paths []string) {
 }
 
 func (g *Graph) discoverSiblings(f *File) {
-	_, files, err := project.Children(filepath.Dir(f.Path))
+	folders, files, err := project.Children(filepath.Dir(f.Path))
 	if err != nil {
 		return
 	}
-	sort.Strings(files)
-	for _, s := range files {
-		if strings.HasSuffix(s, ".dart") {
+	children := append(folders, files...)
+	sort.Strings(children)
+	for _, s := range children {
+		if strings.HasSuffix(s, ".dart") && filepath.Base(s) != ".dart" {
 			g.Add(s)
 		}
 	}
