@@ -8,6 +8,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/ast"
 	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
+	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
 // Methods of the analyzer's AST classes that call back into the resolver
@@ -69,4 +70,68 @@ func resolveElement(element ast.CollectionElement, resolver ResolverVisitor, con
 	m := reflect.ValueOf(resolver).MethodByName("Visit" + element.NodeKind().String())
 	m.Call([]reflect.Value{reflect.ValueOf(element), reflect.ValueOf(&context).Elem()})
 	resolver.PushRewrite(nil)
+}
+
+// identifierElement is Identifier.element: a prefixed identifier's is its identifier's.
+func identifierElement(id ast.Node) Element {
+	switch n := id.(type) {
+	case *ast.SimpleIdentifier:
+		return n.Element()
+	case *ast.PrefixedIdentifier:
+		return n.Identifier().Element()
+	}
+	return nil
+}
+
+// thisOrAncestorOfType is AstNode.thisOrAncestorOfType<T>().
+func thisOrAncestorOfType[T any](node ast.Node) T {
+	for n := node; n != nil; n = n.Parent() {
+		if t, ok := n.(T); ok {
+			return t
+		}
+	}
+	var zero T
+	return zero
+}
+
+// inDeclarationContext is SimpleIdentifierImpl.inDeclarationContext.
+func inDeclarationContext(id *ast.SimpleIdentifier) bool {
+	switch p := id.Parent().(type) {
+	case *ast.ImportDirective:
+		return ast.Node(p.Prefix()) == ast.Node(id)
+	case *ast.Label:
+		switch p.Parent().(type) {
+		case ast.Statement, ast.SwitchMember:
+			return true
+		}
+	}
+	return false
+}
+
+// ancestorCascade is SimpleIdentifierImpl.ancestorCascade.
+func ancestorCascade(id *ast.SimpleIdentifier) *ast.CascadeExpression {
+	if prev := id.Token().Previous; prev != nil && (prev.Type == scanner.TokenTypePeriodPeriod || prev.Type == scanner.TokenTypeQuestionPeriodPeriod) {
+		return thisOrAncestorOfType[*ast.CascadeExpression](id)
+	}
+	return nil
+}
+
+// isInValueExpressionSlot is AstNodeImpl.isInValueExpressionSlot.
+func isInValueExpressionSlot(parent ast.Node, child ast.Node) bool {
+	switch p := parent.(type) {
+	case *ast.PostfixExpression:
+		if p.Operator().Type.IsIncrementOperator() {
+			return false
+		}
+	case *ast.PrefixExpression:
+		if p.Operator().Type.IsIncrementOperator() {
+			return false
+		}
+	}
+	for _, e := range parent.ChildEntities() {
+		if e.Node == child {
+			return valueSlots[valueSlot{parent.NodeKind(), e.Name}]
+		}
+	}
+	return false
 }

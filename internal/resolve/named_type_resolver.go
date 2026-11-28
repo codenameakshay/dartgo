@@ -14,14 +14,14 @@ import (
 
 type NamedTypeResolver interface {
 	ScopeHelpers
-	Resolve(node NamedTypeImpl, dataForTesting TypeConstraintGenerationDataForTesting[PromotableElementImpl, ASTAstNodeImpl])
+	Resolve(node NamedTypeImpl, dataForTesting TypeConstraintGenerationDataForTesting)
 	_buildTypeArguments(node ASTNamedType, argumentList TypeArgumentList, parameterCount int, target TypeInstantiationTarget) []TypeImpl
 	_getNullability(node ASTNamedType) NullabilitySuffix
-	_inferRedirectedConstructor(element InterfaceElementImpl, dataForTesting TypeConstraintGenerationDataForTesting[PromotableElementImpl, ASTAstNodeImpl], nodeForTesting ASTAstNodeImpl) InterfaceTypeImpl
-	_instantiateElement(node NamedTypeImpl, element Element, dataForTesting TypeConstraintGenerationDataForTesting[PromotableElementImpl, ASTAstNodeImpl]) TypeImpl
+	_inferRedirectedConstructor(element InterfaceElementImpl, dataForTesting TypeConstraintGenerationDataForTesting, nodeForTesting ASTAstNodeImpl) InterfaceTypeImpl
+	_instantiateElement(node NamedTypeImpl, element Element, dataForTesting TypeConstraintGenerationDataForTesting) TypeImpl
 	_instantiateElementNever(nullability NullabilitySuffix) TypeImpl
 	_lookupGetter(scope Scope, nameToken ASTToken) Element
-	_resolveToElement(node NamedTypeImpl, element Element, dataForTesting TypeConstraintGenerationDataForTesting[PromotableElementImpl, ASTAstNodeImpl])
+	_resolveToElement(node NamedTypeImpl, element Element, dataForTesting TypeConstraintGenerationDataForTesting)
 	_rewriteToConstructorName(importPrefix ImportPrefixReferenceImpl, importPrefixElement Element, nameToken ASTToken, node NamedTypeImpl)
 	_verifyNullability(node ASTNamedType, type_ TypeImpl) TypeImpl
 	_verifyTypeAliasForContext(node ASTNamedType, element TypeAliasElement, type_ TypeImpl) TypeImpl
@@ -133,7 +133,7 @@ func (this *namedTypeResolverObj) _inferenceUsingBoundsIsEnabled() bool {
 	return this.f_enclosingClass.Library().(LibraryElementImpl).FeatureSet().IsEnabled(Feature_inference_using_bounds)
 }
 
-func (this *namedTypeResolverObj) Resolve(node NamedTypeImpl, dataForTesting TypeConstraintGenerationDataForTesting[PromotableElementImpl, ASTAstNodeImpl]) {
+func (this *namedTypeResolverObj) Resolve(node NamedTypeImpl, dataForTesting TypeConstraintGenerationDataForTesting) {
 	this.f_rewriteResult = nil
 	this.f_hasErrorReported = false
 	var importPrefix ImportPrefixReferenceImpl = rtAsNil[ImportPrefixReferenceImpl](node.ImportPrefix())
@@ -219,7 +219,7 @@ func (this *namedTypeResolverObj) _getNullability(node ASTNamedType) Nullability
 	}
 }
 
-func (this *namedTypeResolverObj) _inferRedirectedConstructor(element InterfaceElementImpl, dataForTesting TypeConstraintGenerationDataForTesting[PromotableElementImpl, ASTAstNodeImpl], nodeForTesting ASTAstNodeImpl) InterfaceTypeImpl {
+func (this *namedTypeResolverObj) _inferRedirectedConstructor(element InterfaceElementImpl, dataForTesting TypeConstraintGenerationDataForTesting, nodeForTesting ASTAstNodeImpl) InterfaceTypeImpl {
 	if element == this.f_enclosingClass {
 		return element.ThisType().(InterfaceTypeImpl)
 	} else {
@@ -234,7 +234,7 @@ func (this *namedTypeResolverObj) _inferRedirectedConstructor(element InterfaceE
 	}
 }
 
-func (this *namedTypeResolverObj) _instantiateElement(node NamedTypeImpl, element Element, dataForTesting TypeConstraintGenerationDataForTesting[PromotableElementImpl, ASTAstNodeImpl]) TypeImpl {
+func (this *namedTypeResolverObj) _instantiateElement(node NamedTypeImpl, element Element, dataForTesting TypeConstraintGenerationDataForTesting) TypeImpl {
 	var nullability NullabilitySuffix = this.self._getNullability(node)
 	var argumentList TypeArgumentListImpl = rtAsNil[TypeArgumentListImpl](node.TypeArguments())
 	if argumentList != nil {
@@ -302,7 +302,7 @@ func (this *namedTypeResolverObj) _lookupGetter(scope Scope, nameToken ASTToken)
 	return scopeLookupResult.Getter()
 }
 
-func (this *namedTypeResolverObj) _resolveToElement(node NamedTypeImpl, element Element, dataForTesting TypeConstraintGenerationDataForTesting[PromotableElementImpl, ASTAstNodeImpl]) {
+func (this *namedTypeResolverObj) _resolveToElement(node NamedTypeImpl, element Element, dataForTesting TypeConstraintGenerationDataForTesting) {
 	node.SetElement(element)
 	if element == nil {
 		node.SetType(InvalidTypeImpl_instance)

@@ -35,6 +35,10 @@ def skip_assert(rest):
 
 def fix_line(line, col, rule, x):
     i = col - 1
+    if rule == 'novalue':
+        i = line.find(x)
+        if i < 0:
+            return None
     if line[i:i + len(x)] != x:
         return None
     rest = line[i + len(x):]
@@ -45,6 +49,12 @@ def fix_line(line, col, rule, x):
         return line[:i + len(x)] + rest[n:]
     if rule == 'slice':
         return line[:i + len(x)] + '.Slice()' + rest
+    if rule == 'novalue':
+        # `return f()` of a void f in a void function
+        if not line[:i].strip() == 'return':
+            return None
+        indent = re.match(r'\s*', line).group(0)
+        return indent + x + rest + '\n' + indent + 'return'
     if rule == 'field':
         if not rest.startswith('()'):
             return None
@@ -54,6 +64,7 @@ def fix_line(line, col, rule, x):
 
 NL = r'\((?:variable|value) of (?:pointer )?type [^)]*NodeList[^)]*\)'
 RULES = [
+    (re.compile(r'(.+) \(no value\) used as value$'), 'novalue'),
     (re.compile(r'cannot range over (.+) ' + NL + '$'), 'slice'),
     (re.compile(r'invalid argument: (.+) ' + NL + ' for built-in len'), 'slice'),
     (re.compile(r'cannot use (.+) ' + NL + r' as \[\]'), 'slice'),

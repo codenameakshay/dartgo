@@ -48,7 +48,7 @@ func (this *prefixedIdentifierResolverObj) _typeProvider() TypeProviderImpl {
 }
 
 func (this *prefixedIdentifierResolverObj) Resolve(node PrefixedIdentifierImpl, contextType DartType) PropertyAccessImpl {
-	this.f__resolver.AnalyzeExpression(node.Prefix(), this.f__resolver.Operations().UnknownType(), false, false, false)
+	this.f__resolver.AnalyzeExpression(node.Prefix(), this.f__resolver.TypeOps().UnknownType(), false, false, false)
 	this.f__resolver.PopRewrite()
 	this.f__resolver.CheckUnreachableNode(node.Identifier())
 	var prefixElement Element = node.Prefix().Element()
@@ -123,7 +123,7 @@ func (this *prefixedIdentifierResolverObj) Resolve(node PrefixedIdentifierImpl, 
 
 func (this *prefixedIdentifierResolverObj) _isExpressionIdentifier(node Identifier) bool {
 	var parent ASTAstNode = node.Parent()
-	if rtIs[ASTSimpleIdentifier](node) && node.(ASTSimpleIdentifier).InDeclarationContext() {
+	if rtIs[ASTSimpleIdentifier](node) && inDeclarationContext(node.(ASTSimpleIdentifierImpl)) {
 		return false
 	}
 	if rtIs[ConstructorDeclaration](parent) {
@@ -138,7 +138,7 @@ func (this *prefixedIdentifierResolverObj) _isExpressionIdentifier(node Identifi
 }
 
 func (this *prefixedIdentifierResolverObj) _setExtensionIdentifierType(node IdentifierImpl) {
-	if rtIs[ASTSimpleIdentifierImpl](node) && node.(ASTSimpleIdentifierImpl).InDeclarationContext() {
+	if rtIs[ASTSimpleIdentifierImpl](node) && inDeclarationContext(node.(ASTSimpleIdentifierImpl)) {
 		return
 	}
 	var parent ASTAstNodeImpl = rtAsNil[ASTAstNodeImpl](node.Parent())

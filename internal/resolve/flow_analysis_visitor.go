@@ -668,7 +668,7 @@ func (this *_assignedVariablesVisitorObj) VisitFunctionDeclaration(node Function
 	}
 	this.f_assignedVariables.BeginNode()
 	var element ExecutableElementImpl = rtAsNil[ExecutableFragmentImpl](node.DeclaredFragment()).Element().(ExecutableElementImpl)
-	this.self._declareParameters(rtConvSlice[FormalParameterElementImpl, InternalFormalParameterElement](element.FormalParameters()))
+	this.self._declareParameters(rtConvSlice[FormalParameterElementImpl, FormalParameterElement](element.FormalParameters()))
 	node.VisitChildren(this.self)
 	this.f_assignedVariables.EndNode(node, true)
 }
@@ -680,7 +680,7 @@ func (this *_assignedVariablesVisitorObj) VisitFunctionExpression(node FunctionE
 	}
 	this.f_assignedVariables.BeginNode()
 	var element ExecutableElementImpl = rtAsNil[ExecutableFragmentImpl](node.DeclaredFragment()).Element().(ExecutableElementImpl)
-	this.self._declareParameters(rtConvSlice[FormalParameterElementImpl, InternalFormalParameterElement](element.FormalParameters()))
+	this.self._declareParameters(rtConvSlice[FormalParameterElementImpl, FormalParameterElement](element.FormalParameters()))
 	node.VisitChildren(this.self)
 	this.f_assignedVariables.EndNode(node, true)
 }

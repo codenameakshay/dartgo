@@ -106,7 +106,7 @@ func (this *staticTypeAnalyzerObj) VisitConditionalExpression(node ConditionalEx
 	var t1 TypeImpl = ExpressionImplExtension_typeOrThrow(node.ThenExpression().(ASTExpressionImpl))
 	var t2 TypeImpl = ExpressionImplExtension_typeOrThrow(node.ElseExpression().(ASTExpressionImpl))
 	var t TypeImpl = this.f__typeSystem.LeastUpperBound(t1, t2).(TypeImpl)
-	var s TypeImpl = this.f__resolver.Operations().GreatestClosureOfSchema(NewSharedTypeSchemaView(contextType), nil).UnwrapTypeView().(TypeImpl)
+	var s TypeImpl = this.f__resolver.TypeOps().GreatestClosureOfSchema(NewSharedTypeSchemaView(contextType), nil).UnwrapTypeView().(TypeImpl)
 	var staticType DartType
 	if !this.f__resolver.DefiningLibrary().FeatureSet().IsEnabled(Feature_inference_update_3) {
 		staticType = t
@@ -188,7 +188,7 @@ func (this *staticTypeAnalyzerObj) VisitSuperExpression(node SuperExpressionImpl
 		}
 		return nil
 	}())
-	if thisType == nil || rtAsNil[ExtensionDeclaration](node.ThisOrAncestorOfType()) != nil {
+	if thisType == nil || thisOrAncestorOfType[ExtensionDeclaration](node) != nil {
 		recordStaticType(node, InvalidTypeImpl_instance, this.f__resolver)
 	} else {
 		recordStaticType(node, thisType, this.f__resolver)

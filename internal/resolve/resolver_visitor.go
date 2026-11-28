@@ -60,44 +60,13 @@ type ResolverVisitor interface {
 	CheckPatternNeverMatchesValueType(context MatchContext[ASTAstNodeImpl, ASTExpressionImpl, DartPatternImpl, PromotableElementImpl], matchedValueType TypeImpl, pattern DartPatternImpl, requiredType TypeImpl)
 	CheckReadOfNotAssignedLocalVariable(node ASTSimpleIdentifier, element Element)
 	CheckUnreachableNode(node ASTAstNode)
-	DispatchCollectionElement(element CollectionElementImpl, context CollectionLiteralContext)
-	DispatchExpression(expression ASTExpressionImpl, context SharedTypeSchemaView, isVoidAllowed bool, needsCoercion bool) ExpressionTypeAnalysisResult
-	DispatchPattern(context MatchContext[ASTAstNodeImpl, ASTExpressionImpl, DartPatternImpl, PromotableElementImpl], node ASTAstNodeImpl) PatternResult
-	DispatchPatternSchema(node DartPatternImpl) SharedTypeSchemaView
-	DispatchStatement(statement Statement)
-	DownwardInferObjectPatternRequiredType(matchedType SharedTypeView, pattern ObjectPatternImpl) SharedTypeView
-	FinishExpressionCase(node SwitchExpressionImpl, caseIndex int)
-	FinishJoinedPatternVariable(variable JoinPatternVariableElementImpl, inconsistency JoinedPatternVariableInconsistency, isFinal bool, location JoinedPatternVariableLocation, type_ SharedTypeView)
 	FinishNullShorting(targetDepth int, innerResult ExpressionTypeAnalysisResult, wholeExpression ASTExpressionImpl) ExpressionTypeAnalysisResult
-	GetMapPatternEntry(element MapPatternElementImpl) MapPatternEntry[ASTExpressionImpl, DartPatternImpl]
-	GetRestPatternElementPattern(element RestPatternElementImpl) DartPatternImpl
-	GetSwitchExpressionMemberInfo(node SwitchExpressionImpl, index int) SwitchExpressionMemberInfo[ASTAstNodeImpl, ASTExpressionImpl, PromotableElementImpl]
-	GetSwitchStatementMemberInfo(node SwitchStatementImpl, index int) SwitchStatementMemberInfo[ASTAstNodeImpl, StatementImpl, ASTExpressionImpl, PromotableElementImpl]
-	Handle_ifElement_conditionEnd(node IfElementImpl)
-	Handle_ifElement_elseEnd(node IfElementImpl, ifFalse CollectionElementImpl)
-	Handle_ifElement_thenEnd(node IfElementImpl, ifTrue CollectionElementImpl)
-	Handle_ifStatement_conditionEnd(node Statement)
-	Handle_ifStatement_elseEnd(node Statement, ifFalse Statement)
-	Handle_ifStatement_thenEnd(node Statement, ifTrue Statement)
-	Handle_logicalOrPattern_afterLhs(node LogicalOrPatternImpl)
-	HandleCase_afterCaseHeads(node ASTAstNode, caseIndex int, variables []PromotableElementImpl)
 	HandleCaseHead(node ASTAstNodeImpl, caseIndex int, subIndex int)
-	HandleDefault(node SwitchStatementImpl, caseIndex int, subIndex int)
-	HandleListPatternRestElement(container DartPattern, restElement RestPatternElementImpl)
-	HandleMapPatternEntry(container DartPattern, entry MapPatternEntryImpl, keyType SharedTypeView)
-	HandleMapPatternRestElement(container DartPattern, restElement RestPatternElementImpl)
-	HandleMergedStatementCase(node SwitchStatementImpl, caseIndex int, isTerminating bool)
-	HandleNoCollectionElement(node ASTAstNode)
-	HandleNoGuard(node ASTAstNode, caseIndex int)
-	HandleNoStatement(node Statement)
 	HandleNullShortingFinished(inferredType SharedTypeView)
 	HandleSwitchBeforeAlternative(node ASTAstNodeImpl, caseIndex int, subIndex int)
 	HandleSwitchScrutinee(type_ SharedTypeView)
 	InsertGenericFunctionInstantiation(expression ASTExpression, contextType TypeImpl) ASTExpressionImpl
 	IsDotShorthand(node ASTExpressionImpl) bool
-	IsLegacySwitchExhaustive(node ASTAstNode, expressionType SharedTypeView) bool
-	IsRestPatternElement(node ASTAstNode) bool
-	IsVariablePattern(pattern ASTAstNode) bool
 	OverrideExpression(expression ASTExpression, potentialType DartType, allowPrecisionLoss bool, setExpressionType bool)
 	PeekRewrite() ASTExpressionImpl
 	PopRewrite() ASTExpressionImpl
@@ -108,8 +77,6 @@ type ResolverVisitor interface {
 	ResolveAssignedVariablePattern(context MatchContext[ASTAstNodeImpl, ASTExpressionImpl, DartPatternImpl, PromotableElementImpl], node AssignedVariablePatternImpl) PatternResult
 	ResolveForWrite(hasRead bool, node ASTExpressionImpl) PropertyElementResolverResult
 	ResolveMapPattern(context MatchContext[ASTAstNodeImpl, ASTExpressionImpl, DartPatternImpl, PromotableElementImpl], node MapPatternImpl) PatternResult
-	ResolveObjectPatternPropertyGet(field RecordPatternField[PatternFieldImpl, DartPatternImpl], objectPattern ObjectPatternImpl, receiverType SharedTypeView) Rec_F0_ExecutableElement_F1_SharedTypeView
-	ResolveRelationalPatternOperator(node RelationalPatternImpl, matchedType SharedTypeView) RelationalOperatorResolution
 	SetReadElement(node ASTExpression, element Element, atDynamicTarget bool)
 	SetVariableType(variable PromotableElementImpl, type_ SharedTypeView)
 	SetWriteElement(node ASTExpression, element Element, atDynamicTarget bool)
@@ -277,7 +244,6 @@ type ResolverVisitor interface {
 	LibraryResolutionContext() LibraryResolutionContext
 	LegacySwitchExhaustiveness() SwitchExhaustiveness
 	TypeAnalyzerOptions() TypeAnalyzerOptions
-	Errors() SharedTypeAnalyzerErrors
 	Source() Source
 	TypeProvider() TypeProviderImpl
 	AnalysisOptions() AnalysisOptions
@@ -320,14 +286,14 @@ type ResolverVisitor interface {
 	InferenceUsingBoundsIsEnabled() bool
 	_rewriteStack() []ASTExpressionImpl
 	_replacements() *rtExpando[ASTAstNode]
-	BodyContext() BodyInferenceContext
 	EffectiveThisType() TypeImpl
-	Flow() FlowAnalysis[ASTAstNodeImpl, StatementImpl, ASTExpressionImpl, PromotableElementImpl]
 	IsConstructorTearoffsEnabled() bool
 	IsInferenceUpdate1Enabled() bool
 	LocalVariableTypeProvider() LocalVariableTypeProvider
-	Operations() TypeAnalyzerOperations[PromotableElementImpl, InterfaceTypeImpl, InterfaceElementImpl, ASTAstNodeImpl]
 	RewriteStackDepth() int
+	TypeOps() TypeSystemOperations
+	FullFlow() FlowAnalysis[ASTAstNodeImpl, StatementImpl, ASTExpressionImpl, PromotableElementImpl]
+	FullBodyContext() BodyInferenceContext
 	ThisType() TypeImpl
 	SetLegacySwitchExhaustiveness(v SwitchExhaustiveness)
 	SetEnclosingClass(v InterfaceElementImpl)
@@ -677,9 +643,9 @@ func init_ResolverVisitor_(this *resolverVisitorObj, self ResolverVisitor, inher
 	this.f__annotationResolver = NewAnnotationResolver(this.self)
 	this.f_listPatternResolver = NewListPatternResolver(this.self)
 	this.f__replacements = rtNewExpando[ASTAstNode]()
-	this.f_inferenceHelper = NewInvocationInferenceHelper(func() TypeConstraintGenerationDataForTesting[PromotableElementImpl, ASTAstNodeImpl] {
+	this.f_inferenceHelper = NewInvocationInferenceHelper(func() TypeConstraintGenerationDataForTesting {
 		if this.f_flowAnalysis.DataForTesting() != nil {
-			return NewTypeConstraintGenerationDataForTesting()
+			return NewTypeConstraintGenerationDataForTesting[PromotableElementImpl, AstNodeImpl]()
 		}
 		return nil
 	}(), this.f_diagnosticReporter, this.self, this.f_typeSystem)
@@ -706,7 +672,7 @@ func NewResolverVisitor_(inheritance InheritanceManager3, definingLibrary Librar
 
 var ResolverVisitor__debugRewriteStack bool = false
 
-func (this *resolverVisitorObj) BodyContext() BodyInferenceContext {
+func (this *resolverVisitorObj) BodyContext() SharedBodyInferenceContext {
 	return this.f__bodyContext
 }
 
@@ -729,7 +695,7 @@ func (this *resolverVisitorObj) EffectiveThisType() TypeImpl {
 	}()
 }
 
-func (this *resolverVisitorObj) Flow() FlowAnalysis[ASTAstNodeImpl, StatementImpl, ASTExpressionImpl, PromotableElementImpl] {
+func (this *resolverVisitorObj) Flow() FlowAnalysisNullShortingInterface[ASTExpressionImpl, PromotableElementImpl] {
 	return this.f_flowAnalysis.Flow()
 }
 
@@ -745,9 +711,21 @@ func (this *resolverVisitorObj) LocalVariableTypeProvider() LocalVariableTypePro
 	return this.f_flowAnalysis.LocalVariableTypeProvider()
 }
 
-func (this *resolverVisitorObj) Operations() TypeAnalyzerOperations[PromotableElementImpl, InterfaceTypeImpl, InterfaceElementImpl, ASTAstNodeImpl] {
+func (this *resolverVisitorObj) Operations() FlowAnalysisTypeOperations {
 	return this.f_flowAnalysis.TypeOperations()
 }
+
+// TypeOps, FullFlow and FullBodyContext are operations, flow and bodyContext
+// at the types the resolver declares them (Dart narrows the overrides).
+func (this *resolverVisitorObj) TypeOps() TypeSystemOperations {
+	return this.f_flowAnalysis.TypeOperations()
+}
+
+func (this *resolverVisitorObj) FullFlow() FlowAnalysis[ASTAstNodeImpl, StatementImpl, ASTExpressionImpl, PromotableElementImpl] {
+	return this.f_flowAnalysis.Flow()
+}
+
+func (this *resolverVisitorObj) FullBodyContext() BodyInferenceContext { return this.f__bodyContext }
 
 func (this *resolverVisitorObj) RewriteStackDepth() int {
 	return len(this.f__rewriteStack)
@@ -945,7 +923,9 @@ func (this *resolverVisitorObj) ComputeWhyNotPromotedMessages(errorEntity Syntac
 	return messages
 }
 
-func (this *resolverVisitorObj) DispatchCollectionElement(element CollectionElementImpl, context CollectionLiteralContext) {
+func (this *resolverVisitorObj) DispatchCollectionElement(element_ ASTAstNodeImpl, context_ any) {
+	element, _ := any(element_).(CollectionElementImpl)
+	context, _ := any(context_).(CollectionLiteralContext)
 	resolveElement(element, this.self, context)
 	this.self.PopRewrite()
 }
@@ -962,14 +942,14 @@ func (this *resolverVisitorObj) DispatchExpression(expression ASTExpressionImpl,
 		if rtIs[ExtensionOverride](replacementExpression) {
 			shouldHaveType = false
 		} else if rtIs[IdentifierImpl](replacementExpression) {
-			var element Element = replacementExpression.(IdentifierImpl).Element()
+			var element Element = identifierElement(replacementExpression)
 			if rtIs[ExtensionElement](element) || rtIs[InterfaceElement](element) || rtIs[PrefixElement](element) || rtIs[TypeAliasElement](element) {
 				shouldHaveType = false
 			}
 		}
 		if shouldHaveType {
 		}
-		staticType = this.self.Operations().UnknownType().UnwrapTypeSchemaView().(TypeImpl)
+		staticType = this.self.TypeOps().UnknownType().UnwrapTypeSchemaView().(TypeImpl)
 	}
 	var flowAnalysisInfo ExpressionInfo = this.f_flowAnalysis.GetExpressionInfo(expression)
 	return NewExpressionTypeAnalysisResult(flowAnalysisInfo, NewSharedTypeView(staticType))
@@ -987,15 +967,18 @@ func (this *resolverVisitorObj) DispatchPattern(context MatchContext[ASTAstNodeI
 	return analysisResult
 }
 
-func (this *resolverVisitorObj) DispatchPatternSchema(node DartPatternImpl) SharedTypeSchemaView {
+func (this *resolverVisitorObj) DispatchPatternSchema(node_ ASTAstNodeImpl) SharedTypeSchemaView {
+	node, _ := any(node_).(DartPatternImpl)
 	return NewSharedTypeSchemaView(node.ComputePatternSchema(this.self))
 }
 
-func (this *resolverVisitorObj) DispatchStatement(statement Statement) {
+func (this *resolverVisitorObj) DispatchStatement(statement_ StatementImpl) {
+	statement, _ := any(statement_).(Statement)
 	statement.Accept(this.self)
 }
 
-func (this *resolverVisitorObj) DownwardInferObjectPatternRequiredType(matchedType SharedTypeView, pattern ObjectPatternImpl) SharedTypeView {
+func (this *resolverVisitorObj) DownwardInferObjectPatternRequiredType(matchedType SharedTypeView, pattern_ DartPatternImpl) SharedTypeView {
+	pattern, _ := any(pattern_).(ObjectPatternImpl)
 	var typeNode NamedTypeImpl = pattern.Type()
 	if rtAsNil[TypeArgumentListImpl](typeNode.TypeArguments()) == nil {
 		var typeNameElement Element = typeNode.Element()
@@ -1024,13 +1007,15 @@ func (this *resolverVisitorObj) DownwardInferObjectPatternRequiredType(matchedTy
 	return NewSharedTypeView(TypeAnnotationImplExtension_typeOrThrow(typeNode))
 }
 
-func (this *resolverVisitorObj) FinishExpressionCase(node SwitchExpressionImpl, caseIndex int) {
+func (this *resolverVisitorObj) FinishExpressionCase(node_ ASTExpressionImpl, caseIndex int) {
+	node, _ := any(node_).(SwitchExpressionImpl)
 	var case_ SwitchExpressionCaseImpl = node.Cases().OpIndex(caseIndex)
 	case_.SetExpression(this.self.PopRewrite())
 	this.f_nullSafetyDeadCodeVerifier.FlowEnd(case_)
 }
 
-func (this *resolverVisitorObj) FinishJoinedPatternVariable(variable JoinPatternVariableElementImpl, inconsistency JoinedPatternVariableInconsistency, isFinal bool, location JoinedPatternVariableLocation, type_ SharedTypeView) {
+func (this *resolverVisitorObj) FinishJoinedPatternVariable(variable_ PromotableElementImpl, inconsistency JoinedPatternVariableInconsistency, isFinal bool, location JoinedPatternVariableLocation, type_ SharedTypeView) {
+	variable, _ := any(variable_).(JoinPatternVariableElementImpl)
 	variable.SetInconsistency(variable.Inconsistency().MaxWith(inconsistency))
 	variable.SetIsFinal(isFinal)
 	variable.SetType(type_.UnwrapTypeView().(TypeImpl))
@@ -1053,18 +1038,21 @@ func (this *resolverVisitorObj) FinishNullShorting(targetDepth int, innerResult 
 	return analysisResult
 }
 
-func (this *resolverVisitorObj) GetMapPatternEntry(element MapPatternElementImpl) MapPatternEntry[ASTExpressionImpl, DartPatternImpl] {
+func (this *resolverVisitorObj) GetMapPatternEntry(element_ ASTAstNodeImpl) SharedMapPatternEntry[ASTExpressionImpl, DartPatternImpl] {
+	element, _ := any(element_).(MapPatternElementImpl)
 	if rtIs[MapPatternEntryImpl](element) {
 		return NewMapPatternEntry(element.(MapPatternEntryImpl).Key().(ASTExpressionImpl), element.(MapPatternEntryImpl).Value().(DartPatternImpl))
 	}
 	return nil
 }
 
-func (this *resolverVisitorObj) GetRestPatternElementPattern(element RestPatternElementImpl) DartPatternImpl {
+func (this *resolverVisitorObj) GetRestPatternElementPattern(element_ ASTAstNodeImpl) DartPatternImpl {
+	element, _ := any(element_).(RestPatternElementImpl)
 	return rtAsNil[DartPatternImpl](element.Pattern())
 }
 
-func (this *resolverVisitorObj) GetSwitchExpressionMemberInfo(node SwitchExpressionImpl, index int) SwitchExpressionMemberInfo[ASTAstNodeImpl, ASTExpressionImpl, PromotableElementImpl] {
+func (this *resolverVisitorObj) GetSwitchExpressionMemberInfo(node_ ASTExpressionImpl, index int) SwitchExpressionMemberInfo[ASTAstNodeImpl, ASTExpressionImpl, PromotableElementImpl] {
+	node, _ := any(node_).(SwitchExpressionImpl)
 	var case_ SwitchExpressionCaseImpl = node.Cases().OpIndex(index)
 	var guardedPattern GuardedPatternImpl = case_.GuardedPattern()
 	return NewSwitchExpressionMemberInfo(case_.Expression().(ASTExpressionImpl), NewCaseHeadOrDefaultInfo(func() ASTExpressionImpl {
@@ -1075,7 +1063,8 @@ func (this *resolverVisitorObj) GetSwitchExpressionMemberInfo(node SwitchExpress
 	}(), guardedPattern.Pattern().(DartPatternImpl), rtConvMap[string, PromotableElementImpl, PatternVariableElementImpl](guardedPattern.Variables())))
 }
 
-func (this *resolverVisitorObj) GetSwitchStatementMemberInfo(node SwitchStatementImpl, index int) SwitchStatementMemberInfo[ASTAstNodeImpl, StatementImpl, ASTExpressionImpl, PromotableElementImpl] {
+func (this *resolverVisitorObj) GetSwitchStatementMemberInfo(node_ StatementImpl, index int) SwitchStatementMemberInfo[ASTAstNodeImpl, StatementImpl, ASTExpressionImpl, PromotableElementImpl] {
+	node, _ := any(node_).(SwitchStatementImpl)
 	var ofMember func(member SwitchMemberImpl) CaseHeadOrDefaultInfo[ASTAstNodeImpl, ASTExpressionImpl, PromotableElementImpl]
 	ofMember = func(member SwitchMemberImpl) CaseHeadOrDefaultInfo[ASTAstNodeImpl, ASTExpressionImpl, PromotableElementImpl] {
 		if rtIs[SwitchCaseImpl](member) {
@@ -1097,7 +1086,8 @@ func (this *resolverVisitorObj) GetSwitchStatementMemberInfo(node SwitchStatemen
 	return NewSwitchStatementMemberInfo(group.Statements().Slice(), group.HasLabels, rtCopy(rtMapSeq(group.Members, ofMember)), group.Variables)
 }
 
-func (this *resolverVisitorObj) Handle_ifElement_conditionEnd(node IfElementImpl) {
+func (this *resolverVisitorObj) Handle_ifElement_conditionEnd(node_ ASTAstNodeImpl) {
+	node, _ := any(node_).(IfElementImpl)
 	var condition ASTExpressionImpl = this.self.PopRewrite()
 	var whyNotPromoted func() map[SharedTypeView]NonPromotionReason = func() func() map[SharedTypeView]NonPromotionReason {
 		if _t488 := this.f_flowAnalysis.Flow(); _t488 != nil {
@@ -1108,15 +1098,20 @@ func (this *resolverVisitorObj) Handle_ifElement_conditionEnd(node IfElementImpl
 	this.f_boolExpressionVerifier.CheckForNonBoolCondition(condition, whyNotPromoted)
 }
 
-func (this *resolverVisitorObj) Handle_ifElement_elseEnd(node IfElementImpl, ifFalse CollectionElementImpl) {
+func (this *resolverVisitorObj) Handle_ifElement_elseEnd(node_ ASTAstNodeImpl, ifFalse_ ASTAstNodeImpl) {
+	node, _ := any(node_).(IfElementImpl)
+	ifFalse, _ := any(ifFalse_).(CollectionElementImpl)
 	this.f_nullSafetyDeadCodeVerifier.FlowEnd(ifFalse)
 }
 
-func (this *resolverVisitorObj) Handle_ifElement_thenEnd(node IfElementImpl, ifTrue CollectionElementImpl) {
+func (this *resolverVisitorObj) Handle_ifElement_thenEnd(node_ ASTAstNodeImpl, ifTrue_ ASTAstNodeImpl) {
+	node, _ := any(node_).(IfElementImpl)
+	ifTrue, _ := any(ifTrue_).(CollectionElementImpl)
 	this.f_nullSafetyDeadCodeVerifier.FlowEnd(ifTrue)
 }
 
-func (this *resolverVisitorObj) Handle_ifStatement_conditionEnd(node Statement) {
+func (this *resolverVisitorObj) Handle_ifStatement_conditionEnd(node_ StatementImpl) {
+	node, _ := any(node_).(Statement)
 	var condition ASTExpressionImpl = this.self.PopRewrite()
 	var whyNotPromoted func() map[SharedTypeView]NonPromotionReason = func() func() map[SharedTypeView]NonPromotionReason {
 		if _t489 := this.f_flowAnalysis.Flow(); _t489 != nil {
@@ -1127,19 +1122,25 @@ func (this *resolverVisitorObj) Handle_ifStatement_conditionEnd(node Statement) 
 	this.f_boolExpressionVerifier.CheckForNonBoolCondition(condition, whyNotPromoted)
 }
 
-func (this *resolverVisitorObj) Handle_ifStatement_elseEnd(node Statement, ifFalse Statement) {
+func (this *resolverVisitorObj) Handle_ifStatement_elseEnd(node_ StatementImpl, ifFalse_ StatementImpl) {
+	node, _ := any(node_).(Statement)
+	ifFalse, _ := any(ifFalse_).(Statement)
 	this.f_nullSafetyDeadCodeVerifier.FlowEnd(ifFalse)
 }
 
-func (this *resolverVisitorObj) Handle_ifStatement_thenEnd(node Statement, ifTrue Statement) {
+func (this *resolverVisitorObj) Handle_ifStatement_thenEnd(node_ StatementImpl, ifTrue_ StatementImpl) {
+	node, _ := any(node_).(Statement)
+	ifTrue, _ := any(ifTrue_).(Statement)
 	this.f_nullSafetyDeadCodeVerifier.FlowEnd(ifTrue)
 }
 
-func (this *resolverVisitorObj) Handle_logicalOrPattern_afterLhs(node LogicalOrPatternImpl) {
+func (this *resolverVisitorObj) Handle_logicalOrPattern_afterLhs(node_ DartPatternImpl) {
+	node, _ := any(node_).(LogicalOrPatternImpl)
 	this.self.CheckUnreachableNode(node.RightOperand().(DartPatternImpl))
 }
 
-func (this *resolverVisitorObj) HandleCase_afterCaseHeads(node ASTAstNode, caseIndex int, variables []PromotableElementImpl) {
+func (this *resolverVisitorObj) HandleCase_afterCaseHeads(node_ StatementImpl, caseIndex int, variables []PromotableElementImpl) {
+	node, _ := any(node_).(ASTAstNode)
 }
 
 func (this *resolverVisitorObj) HandleCaseHead(node ASTAstNodeImpl, caseIndex int, subIndex int) {
@@ -1161,7 +1162,8 @@ func (this *resolverVisitorObj) HandleCaseHead(node ASTAstNodeImpl, caseIndex in
 	}
 }
 
-func (this *resolverVisitorObj) HandleDefault(node SwitchStatementImpl, caseIndex int, subIndex int) {
+func (this *resolverVisitorObj) HandleDefault(node_ ASTAstNodeImpl, caseIndex int, subIndex int) {
+	node, _ := any(node_).(SwitchStatementImpl)
 	var group SwitchStatementCaseGroup = node.MemberGroups()[caseIndex]
 	func() {
 		if _t492 := this.f_legacySwitchExhaustiveness; _t492 != nil {
@@ -1171,28 +1173,38 @@ func (this *resolverVisitorObj) HandleDefault(node SwitchStatementImpl, caseInde
 	this.f_nullSafetyDeadCodeVerifier.FlowEnd(group.Members[subIndex])
 }
 
-func (this *resolverVisitorObj) HandleListPatternRestElement(container DartPattern, restElement RestPatternElementImpl) {
+func (this *resolverVisitorObj) HandleListPatternRestElement(container_ DartPatternImpl, restElement_ ASTAstNodeImpl) {
+	container, _ := any(container_).(DartPattern)
+	restElement, _ := any(restElement_).(RestPatternElementImpl)
 }
 
-func (this *resolverVisitorObj) HandleMapPatternEntry(container DartPattern, entry MapPatternEntryImpl, keyType SharedTypeView) {
+func (this *resolverVisitorObj) HandleMapPatternEntry(container_ DartPatternImpl, entry_ ASTAstNodeImpl, keyType SharedTypeView) {
+	container, _ := any(container_).(DartPattern)
+	entry, _ := any(entry_).(MapPatternEntryImpl)
 	entry.SetKey(this.self.PopRewrite())
 }
 
-func (this *resolverVisitorObj) HandleMapPatternRestElement(container DartPattern, restElement RestPatternElementImpl) {
+func (this *resolverVisitorObj) HandleMapPatternRestElement(container_ DartPatternImpl, restElement_ ASTAstNodeImpl) {
+	container, _ := any(container_).(DartPattern)
+	restElement, _ := any(restElement_).(RestPatternElementImpl)
 }
 
-func (this *resolverVisitorObj) HandleMergedStatementCase(node SwitchStatementImpl, caseIndex int, isTerminating bool) {
+func (this *resolverVisitorObj) HandleMergedStatementCase(node_ StatementImpl, caseIndex int, isTerminating bool) {
+	node, _ := any(node_).(SwitchStatementImpl)
 	this.f_nullSafetyDeadCodeVerifier.FlowEnd(rtLast(node.MemberGroups()[caseIndex].Members))
 }
 
-func (this *resolverVisitorObj) HandleNoCollectionElement(node ASTAstNode) {
+func (this *resolverVisitorObj) HandleNoCollectionElement(node_ ASTAstNodeImpl) {
+	node, _ := any(node_).(ASTAstNode)
 }
 
-func (this *resolverVisitorObj) HandleNoGuard(node ASTAstNode, caseIndex int) {
+func (this *resolverVisitorObj) HandleNoGuard(node_ ASTAstNodeImpl, caseIndex int) {
+	node, _ := any(node_).(ASTAstNode)
 	this.self.PushRewrite(nil)
 }
 
-func (this *resolverVisitorObj) HandleNoStatement(node Statement) {
+func (this *resolverVisitorObj) HandleNoStatement(node_ StatementImpl) {
+	node, _ := any(node_).(Statement)
 }
 
 func (this *resolverVisitorObj) HandleNullShortingFinished(inferredType SharedTypeView) {
@@ -1252,15 +1264,18 @@ func (this *resolverVisitorObj) IsDotShorthand(node ASTExpressionImpl) bool {
 	return false
 }
 
-func (this *resolverVisitorObj) IsLegacySwitchExhaustive(node ASTAstNode, expressionType SharedTypeView) bool {
+func (this *resolverVisitorObj) IsLegacySwitchExhaustive(node_ ASTAstNodeImpl, expressionType SharedTypeView) bool {
+	node, _ := any(node_).(ASTAstNode)
 	return this.f_legacySwitchExhaustiveness.IsExhaustive()
 }
 
-func (this *resolverVisitorObj) IsRestPatternElement(node ASTAstNode) bool {
+func (this *resolverVisitorObj) IsRestPatternElement(node_ ASTAstNodeImpl) bool {
+	node, _ := any(node_).(ASTAstNode)
 	return rtIs[RestPatternElementImpl](node)
 }
 
-func (this *resolverVisitorObj) IsVariablePattern(pattern ASTAstNode) bool {
+func (this *resolverVisitorObj) IsVariablePattern(pattern_ ASTAstNodeImpl) bool {
+	pattern, _ := any(pattern_).(ASTAstNode)
 	return rtIs[DeclaredVariablePattern](pattern)
 }
 
@@ -1332,7 +1347,7 @@ func (this *resolverVisitorObj) ResolveAssignedVariablePattern(context MatchCont
 		return NewPatternResult(NewSharedTypeView(InvalidTypeImpl_instance))
 	}
 	if element.(PromotableElementImpl).IsFinal() {
-		var flow FlowAnalysis[ASTAstNodeImpl, StatementImpl, ASTExpressionImpl, PromotableElementImpl] = this.self.Flow()
+		var flow FlowAnalysis[ASTAstNodeImpl, StatementImpl, ASTExpressionImpl, PromotableElementImpl] = this.self.FullFlow()
 		if element.(PromotableElementImpl).IsLate() {
 			if flow.IsAssigned(element.(PromotableElementImpl)) {
 				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, droppedDiagnostic.At(node.Name()))
@@ -1351,9 +1366,9 @@ func (this *resolverVisitorObj) ResolveForWrite(hasRead bool, node ASTExpression
 		var target ASTExpressionImpl = rtAsNil[ASTExpressionImpl](node.(IndexExpressionImpl).Target())
 		if target != nil {
 			if this.self.IsDotShorthand(node.(IndexExpressionImpl)) {
-				this.self.PushDotShorthandContext(target, this.self.Operations().UnknownType())
+				this.self.PushDotShorthandContext(target, this.self.TypeOps().UnknownType())
 			}
-			this.self.AnalyzeExpression(target, this.self.Operations().UnknownType(), true, false, false)
+			this.self.AnalyzeExpression(target, this.self.TypeOps().UnknownType(), true, false, false)
 			this.self.PopRewrite()
 		}
 		if node.(IndexExpressionImpl).IsNullAware() {
@@ -1378,7 +1393,7 @@ func (this *resolverVisitorObj) ResolveForWrite(hasRead bool, node ASTExpression
 		return result
 	} else if rtIs[PrefixedIdentifierImpl](node) {
 		var prefix ASTSimpleIdentifierImpl = node.(PrefixedIdentifierImpl).Prefix()
-		this.self.AnalyzeExpression(prefix, this.self.Operations().UnknownType(), true, false, false)
+		this.self.AnalyzeExpression(prefix, this.self.TypeOps().UnknownType(), true, false, false)
 		this.self.PopRewrite()
 		if rtIs[RecordType](rtAsNil[TypeImpl](prefix.StaticType())) {
 			var propertyAccess PropertyAccessImpl = NewPropertyAccessImpl(node.(PrefixedIdentifierImpl).Period(), node.(PrefixedIdentifierImpl).Identifier(), prefix)
@@ -1393,9 +1408,9 @@ func (this *resolverVisitorObj) ResolveForWrite(hasRead bool, node ASTExpression
 			if _s499 != nil {
 				var target ASTExpressionImpl = _s499
 				if this.self.IsDotShorthand(node.(PropertyAccessImpl)) {
-					this.self.PushDotShorthandContext(target, this.self.Operations().UnknownType())
+					this.self.PushDotShorthandContext(target, this.self.TypeOps().UnknownType())
 				}
-				this.self.AnalyzeExpression(target, this.self.Operations().UnknownType(), true, false, false)
+				this.self.AnalyzeExpression(target, this.self.TypeOps().UnknownType(), true, false, false)
 				this.self.PopRewrite()
 			}
 		}
@@ -1435,7 +1450,9 @@ func (this *resolverVisitorObj) ResolveMapPattern(context MatchContext[ASTAstNod
 	return result
 }
 
-func (this *resolverVisitorObj) ResolveObjectPatternPropertyGet(field RecordPatternField[PatternFieldImpl, DartPatternImpl], objectPattern ObjectPatternImpl, receiverType SharedTypeView) Rec_F0_ExecutableElement_F1_SharedTypeView {
+func (this *resolverVisitorObj) ResolveObjectPatternPropertyGet(field_ SharedRecordPatternField[ASTAstNodeImpl, DartPatternImpl], objectPattern_ DartPatternImpl, receiverType SharedTypeView) Rec_F0_any_F1_SharedTypeView {
+	field, _ := any(field_).(RecordPatternField[PatternFieldImpl, DartPatternImpl])
+	objectPattern, _ := any(objectPattern_).(ObjectPatternImpl)
 	var fieldNode PatternFieldImpl = field.Node()
 	var nameToken ASTToken = func() ASTToken {
 		if _t505 := rtAsNil[PatternFieldNameImpl](fieldNode.Name()); _t505 != nil {
@@ -1474,7 +1491,8 @@ func (this *resolverVisitorObj) ResolveObjectPatternPropertyGet(field RecordPatt
 	return Rec_F0_ExecutableElement_F1_SharedTypeView{F0: nil, F1: NewSharedTypeView(this.f_typeProvider.DynamicType().(TypeImpl))}
 }
 
-func (this *resolverVisitorObj) ResolveRelationalPatternOperator(node RelationalPatternImpl, matchedType SharedTypeView) RelationalOperatorResolution {
+func (this *resolverVisitorObj) ResolveRelationalPatternOperator(node_ DartPatternImpl, matchedType SharedTypeView) RelationalOperatorResolution {
+	node, _ := any(node_).(RelationalPatternImpl)
 	var operatorLexeme string = node.Operator().Lexeme()
 	var kind RelationalOperatorKind
 	var methodName string
@@ -1606,7 +1624,7 @@ func (this *resolverVisitorObj) VisitAdjacentStrings(node AdjacentStringsImpl, c
 	}
 	this.self.CheckUnreachableNode(node)
 	for _, string_ := range node.Strings().Slice() {
-		this.self.AnalyzeExpression(string_, this.self.Operations().UnknownType(), false, false, false)
+		this.self.AnalyzeExpression(string_, this.self.TypeOps().UnknownType(), false, false, false)
 		this.self.PopRewrite()
 	}
 	this.f_typeAnalyzer.VisitAdjacentStrings(node)
@@ -1735,15 +1753,15 @@ func (this *resolverVisitorObj) VisitAnonymousMethodInvocation(node AnonymousMet
 			}()
 			if element != nil {
 				if parameter == rtFirst(parameters.Parameters().Slice()) {
-					this.self.Flow().Declare(element, NewSharedTypeView(element.Type()), false)
-					this.self.Flow().Initialize(element, NewSharedTypeView(element.Type()), func() ExpressionInfo {
+					this.self.FullFlow().Declare(element, NewSharedTypeView(element.Type()), false)
+					this.self.FullFlow().Initialize(element, NewSharedTypeView(element.Type()), func() ExpressionInfo {
 						if target != nil {
 							return this.f_flowAnalysis.GetExpressionInfo(target)
 						}
 						return nil
 					}(), false, false, rtAsNil[TypeAnnotationImpl](parameter.Type()) == nil, false)
 				} else {
-					this.self.Flow().Declare(element, NewSharedTypeView(element.Type()), true)
+					this.self.FullFlow().Declare(element, NewSharedTypeView(element.Type()), true)
 				}
 			}
 		}
@@ -1847,7 +1865,7 @@ func (this *resolverVisitorObj) VisitAssertInitializer(node AssertInitializerImp
 		_ = _s531
 		if _s531 != nil {
 			var message ASTExpressionImpl = _s531
-			this.self.AnalyzeExpression(message, this.self.Operations().UnknownType(), false, false, false)
+			this.self.AnalyzeExpression(message, this.self.TypeOps().UnknownType(), false, false, false)
 			this.self.PopRewrite()
 		}
 	}
@@ -1883,7 +1901,7 @@ func (this *resolverVisitorObj) VisitAssertStatement(node AssertStatementImpl) {
 		_ = _s537
 		if _s537 != nil {
 			var message ASTExpressionImpl = _s537
-			this.self.AnalyzeExpression(message, this.self.Operations().UnknownType(), false, false, false)
+			this.self.AnalyzeExpression(message, this.self.TypeOps().UnknownType(), false, false, false)
 			this.self.PopRewrite()
 		}
 	}
@@ -1992,7 +2010,7 @@ func (this *resolverVisitorObj) VisitCascadeExpression(node CascadeExpressionImp
 	this.self.PopRewrite()
 	this.f_flowAnalysis.Flow().CascadeExpression_afterTarget(this.f_flowAnalysis.GetExpressionInfo(node.Target().(ASTExpressionImpl)), NewSharedTypeView(targetType), nil, node.IsNullAware())
 	for _, cascadeSection := range node.CascadeSections().Slice() {
-		this.self.AnalyzeExpression(cascadeSection, this.self.Operations().UnknownType(), false, false, false)
+		this.self.AnalyzeExpression(cascadeSection, this.self.TypeOps().UnknownType(), false, false, false)
 		this.self.PopRewrite()
 	}
 	this.f_typeAnalyzer.VisitCascadeExpression(node)
@@ -2140,8 +2158,8 @@ func (this *resolverVisitorObj) VisitConstructorDeclaration(node ConstructorDecl
 			}
 		}()
 		node.Parameters().Accept(this.self)
-		this.f_flowAnalysis.BodyOrInitializer_enter(node, rtConvSlice[FormalParameterElementImpl, InternalFormalParameterElement](element.FormalParameters()), nil)
-		this.f_flowAnalysis.ExecutableDeclaration_enter(node, rtConvSlice[FormalParameterElementImpl, InternalFormalParameterElement](element.FormalParameters()), false)
+		this.f_flowAnalysis.BodyOrInitializer_enter(node, rtConvSlice[FormalParameterElementImpl, FormalParameterElement](element.FormalParameters()), nil)
+		this.f_flowAnalysis.ExecutableDeclaration_enter(node, rtConvSlice[FormalParameterElementImpl, FormalParameterElement](element.FormalParameters()), false)
 		node.Initializers().Accept(this.self)
 		func() {
 			if _t564 := rtAsNil[ConstructorNameImpl](node.RedirectedConstructor()); _t564 != nil {
@@ -2504,7 +2522,7 @@ func (this *resolverVisitorObj) VisitExpressionFunctionBody(node ExpressionFunct
 
 func (this *resolverVisitorObj) VisitExpressionStatement(node ExpressionStatementImpl) {
 	this.self.CheckUnreachableNode(node)
-	this.self.AnalyzeExpression(node.Expression().(ASTExpressionImpl), this.self.Operations().UnknownType(), false, false, false)
+	this.self.AnalyzeExpression(node.Expression().(ASTExpressionImpl), this.self.TypeOps().UnknownType(), false, false, false)
 	this.self.PopRewrite()
 }
 
@@ -2624,9 +2642,9 @@ func (this *resolverVisitorObj) VisitFunctionDeclaration(node FunctionDeclaratio
 		if isLocal {
 			this.f_flowAnalysis.Flow().FunctionExpression_begin(node)
 		} else {
-			this.f_flowAnalysis.BodyOrInitializer_enter(node, rtConvSlice[FormalParameterElementImpl, InternalFormalParameterElement](element.FormalParameters()), nil)
+			this.f_flowAnalysis.BodyOrInitializer_enter(node, rtConvSlice[FormalParameterElementImpl, FormalParameterElement](element.FormalParameters()), nil)
 		}
-		this.f_flowAnalysis.ExecutableDeclaration_enter(node, rtConvSlice[FormalParameterElementImpl, InternalFormalParameterElement](element.FormalParameters()), isLocal)
+		this.f_flowAnalysis.ExecutableDeclaration_enter(node, rtConvSlice[FormalParameterElementImpl, FormalParameterElement](element.FormalParameters()), isLocal)
 		this.self.AnalyzeExpression(node.FunctionExpression(), NewSharedTypeSchemaView(functionType), false, false, false)
 		this.self.PopRewrite()
 		this.f_elementResolver.VisitFunctionDeclaration(node)
@@ -2840,7 +2858,7 @@ func (this *resolverVisitorObj) VisitIntegerLiteral(node IntegerLiteral, context
 
 func (this *resolverVisitorObj) VisitInterpolationExpression(node InterpolationExpressionImpl) {
 	this.self.CheckUnreachableNode(node)
-	this.self.AnalyzeExpression(node.Expression().(ASTExpressionImpl), this.self.Operations().UnknownType(), false, false, false)
+	this.self.AnalyzeExpression(node.Expression().(ASTExpressionImpl), this.self.TypeOps().UnknownType(), false, false, false)
 	this.self.PopRewrite()
 }
 
@@ -2966,8 +2984,8 @@ func (this *resolverVisitorObj) VisitMethodDeclaration(node MethodDeclarationImp
 				_t655.Accept(this.self)
 			}
 		}()
-		this.f_flowAnalysis.BodyOrInitializer_enter(node, rtConvSlice[FormalParameterElementImpl, InternalFormalParameterElement](element.FormalParameters()), nil)
-		this.f_flowAnalysis.ExecutableDeclaration_enter(node, rtConvSlice[FormalParameterElementImpl, InternalFormalParameterElement](element.FormalParameters()), false)
+		this.f_flowAnalysis.BodyOrInitializer_enter(node, rtConvSlice[FormalParameterElementImpl, FormalParameterElement](element.FormalParameters()), nil)
+		this.f_flowAnalysis.ExecutableDeclaration_enter(node, rtConvSlice[FormalParameterElementImpl, FormalParameterElement](element.FormalParameters()), false)
 		node.Body().(FunctionBodyImpl).Resolve(this.self, func() TypeImpl {
 			if rtIs[DynamicType](returnType) {
 				return nil
@@ -2995,7 +3013,7 @@ func (this *resolverVisitorObj) VisitMethodInvocation(node MethodInvocationImpl,
 	var whyNotPromotedArguments []func() map[SharedTypeView]NonPromotionReason = []func() map[SharedTypeView]NonPromotionReason{}
 	var target ASTExpressionImpl = rtAsNil[ASTExpressionImpl](node.Target())
 	if target != nil {
-		this.self.AnalyzeExpression(target, this.self.Operations().UnknownType(), true, false, false)
+		this.self.AnalyzeExpression(target, this.self.TypeOps().UnknownType(), true, false, false)
 		target = this.self.PopRewrite()
 	}
 	if node.IsNullAware() {
@@ -3071,7 +3089,7 @@ func (this *resolverVisitorObj) VisitNativeFunctionBody(node NativeFunctionBodyI
 		_ = _s661
 		if _s661 != nil {
 			var stringLiteral StringLiteralImpl = _s661
-			this.self.AnalyzeExpression(stringLiteral, this.self.Operations().UnknownType(), false, false, false)
+			this.self.AnalyzeExpression(stringLiteral, this.self.TypeOps().UnknownType(), false, false, false)
 			this.self.PopRewrite()
 		}
 	}
@@ -3249,8 +3267,8 @@ func (this *resolverVisitorObj) VisitPrimaryConstructorBody(node PrimaryConstruc
 		}()
 		node.Metadata().Accept(this.self)
 		if primaryConstructorDeclaration != nil {
-			this.f_flowAnalysis.BodyOrInitializer_enter(node, rtConvSlice[FormalParameterElementImpl, InternalFormalParameterElement](element.FormalParameters()), nil)
-			this.f_flowAnalysis.ExecutableDeclaration_enter(node, rtConvSlice[FormalParameterElementImpl, InternalFormalParameterElement](element.FormalParameters()), false)
+			this.f_flowAnalysis.BodyOrInitializer_enter(node, rtConvSlice[FormalParameterElementImpl, FormalParameterElement](element.FormalParameters()), nil)
+			this.f_flowAnalysis.ExecutableDeclaration_enter(node, rtConvSlice[FormalParameterElementImpl, FormalParameterElement](element.FormalParameters()), false)
 		}
 		node.Initializers().Accept(this.self)
 		node.Body().(FunctionBodyImpl).Resolve(this.self, func() TypeImpl {
@@ -3359,7 +3377,7 @@ func (this *resolverVisitorObj) VisitReturnStatement(node ReturnStatementImpl) {
 	if expression != nil {
 		this.self.AnalyzeExpression(expression, NewSharedTypeSchemaView(func() TypeImpl {
 			if _v698 := func() TypeImpl {
-				if _t699 := this.self.BodyContext(); _t699 != nil {
+				if _t699 := this.self.FullBodyContext(); _t699 != nil {
 					return _t699.ContextType()
 				}
 				return nil
@@ -3371,7 +3389,7 @@ func (this *resolverVisitorObj) VisitReturnStatement(node ReturnStatementImpl) {
 		expression = this.self.PopRewrite()
 	}
 	func() {
-		if _t700 := this.self.BodyContext(); _t700 != nil {
+		if _t700 := this.self.FullBodyContext(); _t700 != nil {
 			_t700.AddReturnExpression(expression)
 		}
 	}()

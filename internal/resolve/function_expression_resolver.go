@@ -50,7 +50,7 @@ func (this *functionExpressionResolverObj) Resolve(node FunctionExpressionImpl, 
 	var isClosure bool = this.f__resolver.FlowAnalysis().IsActive() && !isFunctionDeclaration
 	if isClosure {
 		var element ExecutableElementImpl = rtAsNil[ExecutableFragmentImpl](node.DeclaredFragment()).Element().(ExecutableElementImpl)
-		this.f__resolver.FlowAnalysis().ExecutableDeclaration_enter(node, rtConvSlice[FormalParameterElementImpl, InternalFormalParameterElement](element.FormalParameters()), true)
+		this.f__resolver.FlowAnalysis().ExecutableDeclaration_enter(node, rtConvSlice[FormalParameterElementImpl, FormalParameterElement](element.FormalParameters()), true)
 	}
 	var wasFunctionTypeSupplied bool = rtIs[FunctionTypeImpl](contextType)
 	node.SetWasFunctionTypeSupplied(wasFunctionTypeSupplied)
@@ -116,7 +116,7 @@ func (this *functionExpressionResolverObj) _inferFormalParameters(node FormalPar
 	var inferType func(p FormalParameterElementImpl, inferredType TypeImpl)
 	inferType = func(p FormalParameterElementImpl, inferredType TypeImpl) {
 		if p.HasImplicitType() && rtIs[DynamicType](p.Type()) {
-			inferredType = this.f__resolver.Operations().GreatestClosureOfSchema(NewSharedTypeSchemaView(inferredType), nil).UnwrapTypeView().(TypeImpl)
+			inferredType = this.f__resolver.TypeOps().GreatestClosureOfSchema(NewSharedTypeSchemaView(inferredType), nil).UnwrapTypeView().(TypeImpl)
 			if this.self._typeSystem().IsSubtypeOf(inferredType, this.self._typeSystem().NullNone()) {
 				inferredType = this.self._typeSystem().ObjectQuestion()
 			}

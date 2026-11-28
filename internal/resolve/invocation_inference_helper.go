@@ -64,7 +64,7 @@ type InvocationInferenceHelper interface {
 	_diagnosticReporter() DiagnosticReporter
 	_typeSystem() TypeSystemImpl
 	_genericMetadataIsEnabled() bool
-	DataForTesting() TypeConstraintGenerationDataForTesting[PromotableElementImpl, ASTAstNodeImpl]
+	DataForTesting() TypeConstraintGenerationDataForTesting
 	is_InvocationInferenceHelper()
 }
 type invocationInferenceHelperObj struct {
@@ -73,7 +73,7 @@ type invocationInferenceHelperObj struct {
 	f__diagnosticReporter       DiagnosticReporter
 	f__typeSystem               TypeSystemImpl
 	f__genericMetadataIsEnabled bool
-	f_dataForTesting            TypeConstraintGenerationDataForTesting[PromotableElementImpl, ASTAstNodeImpl]
+	f_dataForTesting            TypeConstraintGenerationDataForTesting
 }
 
 func (this *invocationInferenceHelperObj) is_InvocationInferenceHelper() {}
@@ -85,10 +85,10 @@ func (this *invocationInferenceHelperObj) _typeSystem() TypeSystemImpl { return 
 func (this *invocationInferenceHelperObj) _genericMetadataIsEnabled() bool {
 	return this.f__genericMetadataIsEnabled
 }
-func (this *invocationInferenceHelperObj) DataForTesting() TypeConstraintGenerationDataForTesting[PromotableElementImpl, ASTAstNodeImpl] {
+func (this *invocationInferenceHelperObj) DataForTesting() TypeConstraintGenerationDataForTesting {
 	return this.f_dataForTesting
 }
-func init_InvocationInferenceHelper(this *invocationInferenceHelperObj, self InvocationInferenceHelper, dataForTesting TypeConstraintGenerationDataForTesting[PromotableElementImpl, ASTAstNodeImpl], diagnosticReporter DiagnosticReporter, resolver ResolverVisitor, typeSystem TypeSystemImpl) {
+func init_InvocationInferenceHelper(this *invocationInferenceHelperObj, self InvocationInferenceHelper, dataForTesting TypeConstraintGenerationDataForTesting, diagnosticReporter DiagnosticReporter, resolver ResolverVisitor, typeSystem TypeSystemImpl) {
 	this.self = self
 	this.f_dataForTesting = dataForTesting
 	this.f__resolver = resolver
@@ -97,7 +97,7 @@ func init_InvocationInferenceHelper(this *invocationInferenceHelperObj, self Inv
 	this.f__genericMetadataIsEnabled = resolver.DefiningLibrary().FeatureSet().IsEnabled(Feature_generic_metadata)
 }
 
-func NewInvocationInferenceHelper(dataForTesting TypeConstraintGenerationDataForTesting[PromotableElementImpl, ASTAstNodeImpl], diagnosticReporter DiagnosticReporter, resolver ResolverVisitor, typeSystem TypeSystemImpl) InvocationInferenceHelper {
+func NewInvocationInferenceHelper(dataForTesting TypeConstraintGenerationDataForTesting, diagnosticReporter DiagnosticReporter, resolver ResolverVisitor, typeSystem TypeSystemImpl) InvocationInferenceHelper {
 	o := &invocationInferenceHelperObj{}
 	init_InvocationInferenceHelper(o, o, dataForTesting, diagnosticReporter, resolver, typeSystem)
 	return o
@@ -149,11 +149,11 @@ func (this *invocationInferenceHelperObj) InferTearOff(expression ASTExpressionI
 }
 
 func (this *invocationInferenceHelperObj) ResolveDotShorthandInvocation(contextType TypeImpl, node DotShorthandInvocationImpl, target InvocationTarget, whyNotPromotedArguments []func() map[SharedTypeView]NonPromotionReason) {
-	var returnType DartType = NewDotShorthandInvocationInferrer(node.ArgumentList(), contextType, node, this.f__resolver, target, whyNotPromotedArguments).ResolveInvocation().(DartType)
+	var returnType DartType = NewDotShorthandInvocationInferrer(node.ArgumentList(), contextType, node, this.f__resolver, target, whyNotPromotedArguments).ResolveFull()
 	recordStaticType(node, returnType, this.f__resolver)
 }
 
 func (this *invocationInferenceHelperObj) ResolveMethodInvocation(contextType TypeImpl, node MethodInvocationImpl, target InvocationTarget, whyNotPromotedArguments []func() map[SharedTypeView]NonPromotionReason) {
-	var returnType DartType = NewMethodInvocationInferrer(node.ArgumentList(), contextType, node, this.f__resolver, target, whyNotPromotedArguments).ResolveInvocation().(DartType)
+	var returnType DartType = NewMethodInvocationInferrer(node.ArgumentList(), contextType, node, this.f__resolver, target, whyNotPromotedArguments).ResolveFull()
 	recordStaticType(node, returnType, this.f__resolver)
 }

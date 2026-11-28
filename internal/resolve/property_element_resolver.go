@@ -176,7 +176,7 @@ func (this *propertyElementResolverObj) ResolvePropertyAccess(hasRead bool, hasW
 }
 
 func (this *propertyElementResolverObj) ResolveSimpleIdentifier(hasRead bool, hasWrite bool, node ASTSimpleIdentifierImpl) PropertyElementResolverResult {
-	var ancestorCascade CascadeExpressionImpl = node.AncestorCascade()
+	var ancestorCascade CascadeExpressionImpl = ancestorCascade(node)
 	if ancestorCascade != nil {
 		return this.self._resolve(hasRead, hasWrite, true, ancestorCascade.IsNullAware(), node, nil, node, ancestorCascade.Target().(ASTExpressionImpl))
 	}
@@ -310,7 +310,7 @@ func (this *propertyElementResolverObj) _reportUnresolvedIndex(node IndexExpress
 
 func (this *propertyElementResolverObj) _resolve(hasRead bool, hasWrite bool, isCascaded bool, isNullAware bool, node ASTExpressionImpl, originalNode PrefixedIdentifierImpl, propertyName ASTSimpleIdentifier, target ASTExpressionImpl) PropertyElementResolverResult {
 	if rtIs[IdentifierImpl](target) {
-		var targetElement Element = target.(IdentifierImpl).Element()
+		var targetElement Element = identifierElement(target)
 		if rtIs[InterfaceElement](targetElement) {
 			return this.self._resolveTargetInterfaceElement(hasRead, hasWrite, isCascaded, propertyName, false, targetElement.(InterfaceElement))
 		} else if rtIs[TypeAliasElement](targetElement) {
@@ -321,7 +321,7 @@ func (this *propertyElementResolverObj) _resolve(hasRead bool, hasWrite bool, is
 		}
 	}
 	if rtIs[IdentifierImpl](target) {
-		var targetElement Element = target.(IdentifierImpl).Element()
+		var targetElement Element = identifierElement(target)
 		if rtIs[ExtensionElement](targetElement) {
 			return this.self._resolveTargetExtensionElement(targetElement.(ExtensionElement), hasRead, hasWrite, propertyName)
 		}

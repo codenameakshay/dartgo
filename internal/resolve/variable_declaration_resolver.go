@@ -59,7 +59,7 @@ func (this *variableDeclarationResolverObj) Resolve(node VariableDeclarationImpl
 				}
 				return nil
 			}(); _t451 != nil {
-				return rtConvSlice[FormalParameterElementImpl, InternalFormalParameterElement](_t451.FormalParameters())
+				return rtConvSlice[FormalParameterElementImpl, FormalParameterElement](_t451.FormalParameters())
 			}
 			return nil
 		}()

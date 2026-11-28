@@ -240,7 +240,7 @@ func (this *assignmentExpressionResolverObj) _resolveTypes(node AssignmentExpres
 		var t2 TypeImpl = assignedType
 		var nonNullT1 TypeImpl = this.self._typeSystem().PromoteToNonNull(t1).(TypeImpl)
 		var t TypeImpl = this.self._typeSystem().LeastUpperBound(nonNullT1, t2).(TypeImpl)
-		var s TypeImpl = this.f__resolver.Operations().GreatestClosureOfSchema(NewSharedTypeSchemaView(contextType), nil).UnwrapTypeView().(TypeImpl)
+		var s TypeImpl = this.f__resolver.TypeOps().GreatestClosureOfSchema(NewSharedTypeSchemaView(contextType), nil).UnwrapTypeView().(TypeImpl)
 		if !this.f__resolver.DefiningLibrary().FeatureSet().IsEnabled(Feature_inference_update_3) {
 			nodeType = t
 		} else if this.self._typeSystem().IsSubtypeOf(t, s) {

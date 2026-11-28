@@ -123,7 +123,7 @@ func (this *recordLiteralResolverObj) _resolveField(field RecordLiteralFieldImpl
 	var staticType TypeImpl = this.f__resolver.AnalyzeExpression(expression, NewSharedTypeSchemaView(contextType), false, false, false).Type().UnwrapTypeView().(TypeImpl)
 	expression = this.f__resolver.PopRewrite()
 	if !(rtIs[UnknownInferredType](contextType)) && rtIs[DynamicType](staticType) {
-		var greatestClosureOfSchema TypeImpl = this.f__resolver.Operations().GreatestClosureOfSchema(NewSharedTypeSchemaView(contextType), nil).UnwrapTypeView().(TypeImpl)
+		var greatestClosureOfSchema TypeImpl = this.f__resolver.TypeOps().GreatestClosureOfSchema(NewSharedTypeSchemaView(contextType), nil).UnwrapTypeView().(TypeImpl)
 		if !this.f__resolver.TypeSystem().IsSubtypeOf(staticType, greatestClosureOfSchema) {
 			return greatestClosureOfSchema
 		}

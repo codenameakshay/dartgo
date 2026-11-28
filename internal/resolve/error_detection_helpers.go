@@ -171,7 +171,7 @@ func (this *errorDetectionHelpersObj) GetImplicitCallMethod(type_ DartType, cont
 
 func (this *errorDetectionHelpersObj) GetVariableElement(expression ASTExpression) VariableElement {
 	if rtIs[Identifier](expression) {
-		var element Element = expression.(Identifier).Element()
+		var element Element = identifierElement(expression)
 		if rtIs[VariableElement](element) {
 			return element.(VariableElement)
 		}
@@ -240,7 +240,7 @@ func (this *nonAssignabilityReporterForArgumentObj) CreateDiagnostic(actualStati
 				if !rtAny(namedFields, func(element RecordTypeNamedFieldImpl) bool {
 					return element.Name() == field.Name() && field.Type().(TypeImpl) == element.Type().(TypeImpl)
 				}) {
-					additionalInfo = append(additionalInfo, "Unexpected named argument `"+field.Name()+"` with type `"+field.Type().(TypeImpl).GetDisplayString()+"`.")
+					additionalInfo = append(additionalInfo, "Unexpected named argument `"+field.Name()+"` with type `"+field.Type().(TypeImpl).GetDisplayString(false, true)+"`.")
 				}
 			}
 		}

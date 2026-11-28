@@ -48,7 +48,7 @@ type ExtensionMemberResolver interface {
 	ResolveOverride(node ExtensionOverride, whyNotPromotedArguments []func() map[SharedTypeView]NonPromotionReason)
 	_checkTypeArgumentsMatchingBounds(typeParameters []TypeParameterElementImpl, typeArgumentList TypeArgumentList, typeArgumentTypes []TypeImpl, substitution Substitution)
 	_chooseMostSpecific(extensions []InstantiatedExtensionWithMember) []InstantiatedExtensionWithMember
-	_inferTypeArguments(node ExtensionOverrideImpl, receiverType TypeImpl, dataForTesting TypeConstraintGenerationDataForTesting[PromotableElementImpl, ASTAstNodeImpl], nodeForTesting ASTAstNodeImpl) []TypeImpl
+	_inferTypeArguments(node ExtensionOverrideImpl, receiverType TypeImpl, dataForTesting TypeConstraintGenerationDataForTesting, nodeForTesting ASTAstNodeImpl) []TypeImpl
 	_instantiateToBounds(extension ExtensionElement) TypeImpl
 	_isMoreSpecific(e1 InstantiatedExtensionWithMember, e2 InstantiatedExtensionWithMember) bool
 	_isSubtypeOf(type1 TypeImpl, type2 TypeImpl) bool
@@ -138,7 +138,7 @@ func (this *extensionMemberResolverObj) FindExtension(type_ TypeImpl, nameEntity
 			if name != nil {
 				return "extension '" + (*name) + "'"
 			}
-			var type_ string = e.ExtendedType().GetDisplayString()
+			var type_ string = e.ExtendedType().GetDisplayString(false, true)
 			return "unnamed extension on '" + type_ + "'"
 		})), name.Name()).WithContextMessages(ConvertTypeNames(func() []any {
 			var _l90 []any
@@ -307,7 +307,7 @@ func (this *extensionMemberResolverObj) _chooseMostSpecific(extensions []Instant
 	return noneMoreSpecific
 }
 
-func (this *extensionMemberResolverObj) _inferTypeArguments(node ExtensionOverrideImpl, receiverType TypeImpl, dataForTesting TypeConstraintGenerationDataForTesting[PromotableElementImpl, ASTAstNodeImpl], nodeForTesting ASTAstNodeImpl) []TypeImpl {
+func (this *extensionMemberResolverObj) _inferTypeArguments(node ExtensionOverrideImpl, receiverType TypeImpl, dataForTesting TypeConstraintGenerationDataForTesting, nodeForTesting ASTAstNodeImpl) []TypeImpl {
 	var element ExtensionElementImpl = node.Element().(ExtensionElementImpl)
 	var typeParameters []TypeParameterElementImpl = rtConvSlice[TypeParameterElementImpl, TypeParameterElement](element.TypeParameters())
 	var typeArguments TypeArgumentListImpl = rtAsNil[TypeArgumentListImpl](node.TypeArguments())

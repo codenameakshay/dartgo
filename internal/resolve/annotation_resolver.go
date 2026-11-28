@@ -22,9 +22,9 @@ type AnnotationResolver interface {
 	_propertyAccessorElement(node ASTAnnotationImpl, name ASTSimpleIdentifierImpl, element PropertyAccessorElement, whyNotPromotedArguments []func() map[SharedTypeView]NonPromotionReason)
 	_resolve(node ASTAnnotationImpl, whyNotPromotedArguments []func() map[SharedTypeView]NonPromotionReason)
 	_resolveAnnotationElementGetter(annotation ASTAnnotation, accessorElement PropertyAccessorElement)
-	_typeAliasConstructorInvocation(node ASTAnnotationImpl, typeAliasElement TypeAliasElementImpl, constructorName ASTSimpleIdentifierImpl, aliasedType InterfaceTypeImpl, argumentList ArgumentListImpl, whyNotPromotedArguments []func() map[SharedTypeView]NonPromotionReason, dataForTesting TypeConstraintGenerationDataForTesting[PromotableElementImpl, ASTAstNodeImpl])
+	_typeAliasConstructorInvocation(node ASTAnnotationImpl, typeAliasElement TypeAliasElementImpl, constructorName ASTSimpleIdentifierImpl, aliasedType InterfaceTypeImpl, argumentList ArgumentListImpl, whyNotPromotedArguments []func() map[SharedTypeView]NonPromotionReason, dataForTesting TypeConstraintGenerationDataForTesting)
 	_typeAliasGetter(node ASTAnnotationImpl, typeAliasElement TypeAliasElement, getterName ASTSimpleIdentifierImpl, whyNotPromotedArguments []func() map[SharedTypeView]NonPromotionReason)
-	_visitArguments(node ASTAnnotationImpl, whyNotPromotedArguments []func() map[SharedTypeView]NonPromotionReason, dataForTesting TypeConstraintGenerationDataForTesting[PromotableElementImpl, ASTAstNodeImpl])
+	_visitArguments(node ASTAnnotationImpl, whyNotPromotedArguments []func() map[SharedTypeView]NonPromotionReason, dataForTesting TypeConstraintGenerationDataForTesting)
 	_resolver() ResolverVisitor
 	_definingLibrary() LibraryElementImpl
 	_diagnosticReporter() DiagnosticReporter
@@ -110,12 +110,12 @@ func (this *annotationResolverObj) _constructorInvocation(node ASTAnnotationImpl
 	node.SetElement(constructorElement)
 	if constructorElement == nil {
 		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), droppedDiagnostic.At(node))
-		NewAnnotationInferrer(argumentList, constructorName, UnknownInferredType_instance, node, this.f__resolver, nil, whyNotPromotedArguments).ResolveInvocation().(DartType)
+		NewAnnotationInferrer(argumentList, constructorName, UnknownInferredType_instance, node, this.f__resolver, nil, whyNotPromotedArguments).ResolveFull()
 		return
 	}
 	var elementToInfer ConstructorElementToInfer = NewConstructorElementToInfer(typeParameters, constructorElement)
 	var constructorRawType FunctionType = elementToInfer.AsType()
-	NewAnnotationInferrer(argumentList, constructorName, UnknownInferredType_instance, node, this.f__resolver, NewInvocationTargetConstructorElement(constructorElement, constructorRawType.(FunctionTypeImpl)), whyNotPromotedArguments).ResolveInvocation().(DartType)
+	NewAnnotationInferrer(argumentList, constructorName, UnknownInferredType_instance, node, this.f__resolver, NewInvocationTargetConstructorElement(constructorElement, constructorRawType.(FunctionTypeImpl)), whyNotPromotedArguments).ResolveFull()
 }
 
 func (this *annotationResolverObj) _extensionGetter(node ASTAnnotationImpl, extensionElement ExtensionElement, getterName ASTSimpleIdentifierImpl, whyNotPromotedArguments []func() map[SharedTypeView]NonPromotionReason) {
@@ -248,7 +248,7 @@ func (this *annotationResolverObj) _resolveAnnotationElementGetter(annotation AS
 	}
 }
 
-func (this *annotationResolverObj) _typeAliasConstructorInvocation(node ASTAnnotationImpl, typeAliasElement TypeAliasElementImpl, constructorName ASTSimpleIdentifierImpl, aliasedType InterfaceTypeImpl, argumentList ArgumentListImpl, whyNotPromotedArguments []func() map[SharedTypeView]NonPromotionReason, dataForTesting TypeConstraintGenerationDataForTesting[PromotableElementImpl, ASTAstNodeImpl]) {
+func (this *annotationResolverObj) _typeAliasConstructorInvocation(node ASTAnnotationImpl, typeAliasElement TypeAliasElementImpl, constructorName ASTSimpleIdentifierImpl, aliasedType InterfaceTypeImpl, argumentList ArgumentListImpl, whyNotPromotedArguments []func() map[SharedTypeView]NonPromotionReason, dataForTesting TypeConstraintGenerationDataForTesting) {
 	var constructorElement InternalConstructorElement = rtAsNil[InternalConstructorElement](aliasedType.LookUpConstructor(func() *string {
 		if _t4 := constructorName; _t4 != nil {
 			return rtPtr(_t4.Name())
@@ -282,9 +282,9 @@ func (this *annotationResolverObj) _typeAliasGetter(node ASTAnnotationImpl, type
 	this.self._visitArguments(node, whyNotPromotedArguments, this.f__resolver.InferenceHelper().DataForTesting())
 }
 
-func (this *annotationResolverObj) _visitArguments(node ASTAnnotationImpl, whyNotPromotedArguments []func() map[SharedTypeView]NonPromotionReason, dataForTesting TypeConstraintGenerationDataForTesting[PromotableElementImpl, ASTAstNodeImpl]) {
+func (this *annotationResolverObj) _visitArguments(node ASTAnnotationImpl, whyNotPromotedArguments []func() map[SharedTypeView]NonPromotionReason, dataForTesting TypeConstraintGenerationDataForTesting) {
 	var arguments ArgumentListImpl = rtAsNil[ArgumentListImpl](node.Arguments())
 	if arguments != nil {
-		NewAnnotationInferrer(arguments, nil, UnknownInferredType_instance, node, this.f__resolver, nil, whyNotPromotedArguments).ResolveInvocation().(DartType)
+		NewAnnotationInferrer(arguments, nil, UnknownInferredType_instance, node, this.f__resolver, nil, whyNotPromotedArguments).ResolveFull()
 	}
 }
