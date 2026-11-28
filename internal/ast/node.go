@@ -44,6 +44,12 @@ type nodeBase struct {
 func (b *nodeBase) Parent() Node     { return b.parent }
 func (b *nodeBase) setParent(p Node) { b.parent = p }
 
+func rejectReplacement(old, replacement Node) {
+	if old != replacement {
+		panic("ast: old node is not a child of this node")
+	}
+}
+
 // NodeList is a fixed-size list of the children of one node.
 type NodeList[E Node] struct {
 	owner Node

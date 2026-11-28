@@ -616,7 +616,7 @@ func (n *AdjacentStrings) ReplaceChild(old, replacement Node) {
 	if n.strings.replaceChild(old, replacement) {
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type Annotation struct {
@@ -762,7 +762,7 @@ func (n *Annotation) ReplaceChild(old, replacement Node) {
 		n.SetArguments(replacement.(*ArgumentList))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type AnonymousBlockBody struct {
@@ -821,7 +821,7 @@ func (n *AnonymousBlockBody) ReplaceChild(old, replacement Node) {
 		n.SetBlock(replacement.(*Block))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type AnonymousExpressionBody struct {
@@ -889,7 +889,7 @@ func (n *AnonymousExpressionBody) ReplaceChild(old, replacement Node) {
 		n.SetExpression(replacement.(Expression))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type AnonymousMethodInvocation struct {
@@ -1027,7 +1027,7 @@ func (n *AnonymousMethodInvocation) ReplaceChild(old, replacement Node) {
 		n.SetBody(replacement.(AnonymousMethodBody))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type ArgumentList struct {
@@ -1087,7 +1087,7 @@ func (n *ArgumentList) ReplaceChild(old, replacement Node) {
 	if n.arguments.replaceChild(old, replacement) {
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type AsExpression struct {
@@ -1192,7 +1192,7 @@ func (n *AsExpression) ReplaceChild(old, replacement Node) {
 		n.SetType(replacement.(TypeAnnotation))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type AssertInitializer struct {
@@ -1300,7 +1300,7 @@ func (n *AssertInitializer) ReplaceChild(old, replacement Node) {
 		n.SetMessage(replacement.(Expression))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type AssertStatement struct {
@@ -1415,7 +1415,7 @@ func (n *AssertStatement) ReplaceChild(old, replacement Node) {
 		n.SetMessage(replacement.(Expression))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type AssignedVariablePattern struct {
@@ -1482,7 +1482,7 @@ func (n *AssignedVariablePattern) ReplaceChild(old, replacement Node) {
 		n.SetFieldNameWithImplicitName(replacement.(*PatternFieldName))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type AssignmentExpression struct {
@@ -1587,7 +1587,7 @@ func (n *AssignmentExpression) ReplaceChild(old, replacement Node) {
 		n.SetRightHandSide(replacement.(Expression))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type AwaitExpression struct {
@@ -1671,7 +1671,7 @@ func (n *AwaitExpression) ReplaceChild(old, replacement Node) {
 		n.SetExpression(replacement.(Expression))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type BinaryExpression struct {
@@ -1776,7 +1776,7 @@ func (n *BinaryExpression) ReplaceChild(old, replacement Node) {
 		n.SetRightOperand(replacement.(Expression))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type BlockClassBody struct {
@@ -1838,7 +1838,7 @@ func (n *BlockClassBody) ReplaceChild(old, replacement Node) {
 	if n.members.replaceChild(old, replacement) {
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type BlockEnumBody struct {
@@ -1917,7 +1917,7 @@ func (n *BlockEnumBody) ReplaceChild(old, replacement Node) {
 	if n.members.replaceChild(old, replacement) {
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type BlockFunctionBody struct {
@@ -1996,7 +1996,7 @@ func (n *BlockFunctionBody) ReplaceChild(old, replacement Node) {
 		n.SetBlock(replacement.(*Block))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type Block struct {
@@ -2058,7 +2058,7 @@ func (n *Block) ReplaceChild(old, replacement Node) {
 	if n.statements.replaceChild(old, replacement) {
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type BooleanLiteral struct {
@@ -2127,7 +2127,7 @@ func (n *BooleanLiteral) namedChildEntities() []Entity {
 }
 
 func (n *BooleanLiteral) ReplaceChild(old, replacement Node) {
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type BreakStatement struct {
@@ -2214,7 +2214,7 @@ func (n *BreakStatement) ReplaceChild(old, replacement Node) {
 		n.SetTarget(replacement.(Node))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type CascadeExpression struct {
@@ -2304,7 +2304,7 @@ func (n *CascadeExpression) ReplaceChild(old, replacement Node) {
 	if n.cascadeSections.replaceChild(old, replacement) {
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type CaseClause struct {
@@ -2368,7 +2368,7 @@ func (n *CaseClause) ReplaceChild(old, replacement Node) {
 		n.SetGuardedPattern(replacement.(*GuardedPattern))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type CastPattern struct {
@@ -2457,7 +2457,7 @@ func (n *CastPattern) ReplaceChild(old, replacement Node) {
 		n.SetType(replacement.(TypeAnnotation))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type CatchClause struct {
@@ -2636,7 +2636,7 @@ func (n *CatchClause) ReplaceChild(old, replacement Node) {
 		n.SetBody(replacement.(*Block))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type CatchClauseParameter struct {
@@ -2679,7 +2679,7 @@ func (n *CatchClauseParameter) namedChildEntities() []Entity {
 }
 
 func (n *CatchClauseParameter) ReplaceChild(old, replacement Node) {
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type ClassDeclaration struct {
@@ -2958,7 +2958,7 @@ func (n *ClassDeclaration) ReplaceChild(old, replacement Node) {
 		n.SetBody(replacement.(ClassBody))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type ClassTypeAlias struct {
@@ -3220,7 +3220,7 @@ func (n *ClassTypeAlias) ReplaceChild(old, replacement Node) {
 		n.SetImplementsClause(replacement.(*ImplementsClause))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type Comment struct {
@@ -3289,7 +3289,7 @@ func (n *Comment) ReplaceChild(old, replacement Node) {
 	if n.references.replaceChild(old, replacement) {
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type CommentReference struct {
@@ -3360,7 +3360,7 @@ func (n *CommentReference) ReplaceChild(old, replacement Node) {
 		n.SetExpression(replacement.(CommentReferableExpression))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type CompilationUnit struct {
@@ -3453,7 +3453,7 @@ func (n *CompilationUnit) ReplaceChild(old, replacement Node) {
 	if n.declarations.replaceChild(old, replacement) {
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type ConditionalExpression struct {
@@ -3588,7 +3588,7 @@ func (n *ConditionalExpression) ReplaceChild(old, replacement Node) {
 		n.SetElseExpression(replacement.(Expression))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type Configuration struct {
@@ -3715,7 +3715,7 @@ func (n *Configuration) ReplaceChild(old, replacement Node) {
 		n.SetUri(replacement.(StringLiteral))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type ConstantPattern struct {
@@ -3786,7 +3786,7 @@ func (n *ConstantPattern) ReplaceChild(old, replacement Node) {
 		n.SetExpression(replacement.(Expression))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type ConstructorDeclaration struct {
@@ -4034,7 +4034,7 @@ func (n *ConstructorDeclaration) ReplaceChild(old, replacement Node) {
 		n.SetBody(replacement.(FunctionBody))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type ConstructorFieldInitializer struct {
@@ -4143,7 +4143,7 @@ func (n *ConstructorFieldInitializer) ReplaceChild(old, replacement Node) {
 		n.SetExpression(replacement.(Expression))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type ConstructorName struct {
@@ -4236,7 +4236,7 @@ func (n *ConstructorName) ReplaceChild(old, replacement Node) {
 		n.SetName(replacement.(*SimpleIdentifier))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type ConstructorReference struct {
@@ -4315,7 +4315,7 @@ func (n *ConstructorReference) ReplaceChild(old, replacement Node) {
 		n.SetConstructorName(replacement.(*ConstructorName))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type ConstructorSelector struct {
@@ -4379,7 +4379,7 @@ func (n *ConstructorSelector) ReplaceChild(old, replacement Node) {
 		n.SetName(replacement.(*SimpleIdentifier))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type ContinueStatement struct {
@@ -4466,7 +4466,7 @@ func (n *ContinueStatement) ReplaceChild(old, replacement Node) {
 		n.SetTarget(replacement.(Node))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type DeclaredIdentifier struct {
@@ -4581,7 +4581,7 @@ func (n *DeclaredIdentifier) ReplaceChild(old, replacement Node) {
 		n.SetType(replacement.(TypeAnnotation))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type DeclaredVariablePattern struct {
@@ -4682,7 +4682,7 @@ func (n *DeclaredVariablePattern) ReplaceChild(old, replacement Node) {
 		n.SetType(replacement.(TypeAnnotation))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type DoStatement struct {
@@ -4797,7 +4797,7 @@ func (n *DoStatement) ReplaceChild(old, replacement Node) {
 		n.SetCondition(replacement.(Expression))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type DotShorthandConstructorInvocation struct {
@@ -4952,7 +4952,7 @@ func (n *DotShorthandConstructorInvocation) ReplaceChild(old, replacement Node) 
 		n.SetConstructorName(replacement.(*SimpleIdentifier))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type DotShorthandInvocation struct {
@@ -5089,7 +5089,7 @@ func (n *DotShorthandInvocation) ReplaceChild(old, replacement Node) {
 		n.SetMemberName(replacement.(*SimpleIdentifier))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type DotShorthandPropertyAccess struct {
@@ -5182,7 +5182,7 @@ func (n *DotShorthandPropertyAccess) ReplaceChild(old, replacement Node) {
 		n.SetPropertyName(replacement.(*SimpleIdentifier))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type DottedName struct {
@@ -5225,7 +5225,7 @@ func (n *DottedName) namedChildEntities() []Entity {
 }
 
 func (n *DottedName) ReplaceChild(old, replacement Node) {
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type DoubleLiteral struct {
@@ -5294,7 +5294,7 @@ func (n *DoubleLiteral) namedChildEntities() []Entity {
 }
 
 func (n *DoubleLiteral) ReplaceChild(old, replacement Node) {
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type EmptyClassBody struct {
@@ -5346,7 +5346,7 @@ func (n *EmptyClassBody) ReplaceChild(old, replacement Node) {
 	if n.members.replaceChild(old, replacement) {
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type EmptyEnumBody struct {
@@ -5405,7 +5405,7 @@ func (n *EmptyEnumBody) ReplaceChild(old, replacement Node) {
 	if n.members.replaceChild(old, replacement) {
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type EmptyFunctionBody struct {
@@ -5450,7 +5450,7 @@ func (n *EmptyFunctionBody) namedChildEntities() []Entity {
 }
 
 func (n *EmptyFunctionBody) ReplaceChild(old, replacement Node) {
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type EmptyStatement struct {
@@ -5495,7 +5495,7 @@ func (n *EmptyStatement) namedChildEntities() []Entity {
 }
 
 func (n *EmptyStatement) ReplaceChild(old, replacement Node) {
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type EnumConstantArguments struct {
@@ -5604,7 +5604,7 @@ func (n *EnumConstantArguments) ReplaceChild(old, replacement Node) {
 		n.SetArgumentList(replacement.(*ArgumentList))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type EnumConstantDeclaration struct {
@@ -5721,7 +5721,7 @@ func (n *EnumConstantDeclaration) ReplaceChild(old, replacement Node) {
 		n.SetArguments(replacement.(*EnumConstantArguments))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type EnumDeclaration struct {
@@ -5898,7 +5898,7 @@ func (n *EnumDeclaration) ReplaceChild(old, replacement Node) {
 		n.SetBody(replacement.(EnumBody))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type ExportDirective struct {
@@ -6031,7 +6031,7 @@ func (n *ExportDirective) ReplaceChild(old, replacement Node) {
 	if n.combinators.replaceChild(old, replacement) {
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type ExpressionFunctionBody struct {
@@ -6129,7 +6129,7 @@ func (n *ExpressionFunctionBody) ReplaceChild(old, replacement Node) {
 		n.SetExpression(replacement.(Expression))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type ExpressionStatement struct {
@@ -6198,7 +6198,7 @@ func (n *ExpressionStatement) ReplaceChild(old, replacement Node) {
 		n.SetExpression(replacement.(Expression))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type ExtendsClause struct {
@@ -6262,7 +6262,7 @@ func (n *ExtendsClause) ReplaceChild(old, replacement Node) {
 		n.SetSuperclass(replacement.(*NamedType))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type ExtensionDeclaration struct {
@@ -6432,7 +6432,7 @@ func (n *ExtensionDeclaration) ReplaceChild(old, replacement Node) {
 		n.SetBody(replacement.(ClassBody))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type ExtensionOnClause struct {
@@ -6496,7 +6496,7 @@ func (n *ExtensionOnClause) ReplaceChild(old, replacement Node) {
 		n.SetExtendedType(replacement.(TypeAnnotation))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type ExtensionOverride struct {
@@ -6625,7 +6625,7 @@ func (n *ExtensionOverride) ReplaceChild(old, replacement Node) {
 		n.SetArgumentList(replacement.(*ArgumentList))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type ExtensionTypeDeclaration struct {
@@ -6790,7 +6790,7 @@ func (n *ExtensionTypeDeclaration) ReplaceChild(old, replacement Node) {
 		n.SetBody(replacement.(ClassBody))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type FieldDeclaration struct {
@@ -6932,7 +6932,7 @@ func (n *FieldDeclaration) ReplaceChild(old, replacement Node) {
 		n.SetFields(replacement.(*VariableDeclarationList))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type FieldFormalParameter struct {
@@ -7172,7 +7172,7 @@ func (n *FieldFormalParameter) ReplaceChild(old, replacement Node) {
 		n.SetDefaultClause(replacement.(*FormalParameterDefaultClause))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type ForEachPartsWithDeclaration struct {
@@ -7263,7 +7263,7 @@ func (n *ForEachPartsWithDeclaration) ReplaceChild(old, replacement Node) {
 		n.SetLoopVariable(replacement.(*DeclaredIdentifier))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type ForEachPartsWithIdentifier struct {
@@ -7354,7 +7354,7 @@ func (n *ForEachPartsWithIdentifier) ReplaceChild(old, replacement Node) {
 		n.SetIdentifier(replacement.(*SimpleIdentifier))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type ForEachPartsWithPattern struct {
@@ -7465,7 +7465,7 @@ func (n *ForEachPartsWithPattern) ReplaceChild(old, replacement Node) {
 		n.SetPattern(replacement.(DartPattern))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type ForElement struct {
@@ -7578,7 +7578,7 @@ func (n *ForElement) ReplaceChild(old, replacement Node) {
 		n.SetBody(replacement.(CollectionElement))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type FormalParameterDefaultClause struct {
@@ -7644,7 +7644,7 @@ func (n *FormalParameterDefaultClause) ReplaceChild(old, replacement Node) {
 		n.SetValue(replacement.(Expression))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type FormalParameterList struct {
@@ -7696,7 +7696,7 @@ func (n *FormalParameterList) ReplaceChild(old, replacement Node) {
 	if n.parameters.replaceChild(old, replacement) {
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type ForPartsWithDeclarations struct {
@@ -7807,7 +7807,7 @@ func (n *ForPartsWithDeclarations) ReplaceChild(old, replacement Node) {
 		n.SetVariables(replacement.(*VariableDeclarationList))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type ForPartsWithExpression struct {
@@ -7921,7 +7921,7 @@ func (n *ForPartsWithExpression) ReplaceChild(old, replacement Node) {
 		n.SetInitialization(replacement.(Expression))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type ForPartsWithPattern struct {
@@ -8030,7 +8030,7 @@ func (n *ForPartsWithPattern) ReplaceChild(old, replacement Node) {
 		n.SetVariables(replacement.(*PatternVariableDeclaration))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type ForStatement struct {
@@ -8143,7 +8143,7 @@ func (n *ForStatement) ReplaceChild(old, replacement Node) {
 		n.SetBody(replacement.(Statement))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type FunctionDeclaration struct {
@@ -8301,7 +8301,7 @@ func (n *FunctionDeclaration) ReplaceChild(old, replacement Node) {
 		n.SetFunctionExpression(replacement.(*FunctionExpression))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type FunctionDeclarationStatement struct {
@@ -8364,7 +8364,7 @@ func (n *FunctionDeclarationStatement) ReplaceChild(old, replacement Node) {
 		n.SetFunctionDeclaration(replacement.(*FunctionDeclaration))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type FunctionExpression struct {
@@ -8494,7 +8494,7 @@ func (n *FunctionExpression) ReplaceChild(old, replacement Node) {
 		n.SetBody(replacement.(FunctionBody))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type FunctionExpressionInvocation struct {
@@ -8626,7 +8626,7 @@ func (n *FunctionExpressionInvocation) ReplaceChild(old, replacement Node) {
 		n.SetFunction(replacement.(Expression))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type FunctionReference struct {
@@ -8736,7 +8736,7 @@ func (n *FunctionReference) ReplaceChild(old, replacement Node) {
 		n.SetTypeArguments(replacement.(*TypeArgumentList))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type FunctionTypeAlias struct {
@@ -8910,7 +8910,7 @@ func (n *FunctionTypeAlias) ReplaceChild(old, replacement Node) {
 		n.SetParameters(replacement.(*FormalParameterList))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type FunctionTypedFormalParameterSuffix struct {
@@ -9009,7 +9009,7 @@ func (n *FunctionTypedFormalParameterSuffix) ReplaceChild(old, replacement Node)
 		n.SetFormalParameters(replacement.(*FormalParameterList))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type GenericFunctionType struct {
@@ -9130,7 +9130,7 @@ func (n *GenericFunctionType) ReplaceChild(old, replacement Node) {
 		n.SetParameters(replacement.(*FormalParameterList))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type GenericTypeAlias struct {
@@ -9290,7 +9290,7 @@ func (n *GenericTypeAlias) ReplaceChild(old, replacement Node) {
 		n.SetType(replacement.(TypeAnnotation))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type GuardedPattern struct {
@@ -9371,7 +9371,7 @@ func (n *GuardedPattern) ReplaceChild(old, replacement Node) {
 		n.SetWhenClause(replacement.(*WhenClause))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type HideCombinator struct {
@@ -9429,7 +9429,7 @@ func (n *HideCombinator) ReplaceChild(old, replacement Node) {
 	if n.hiddenNames.replaceChild(old, replacement) {
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type IfElement struct {
@@ -9587,7 +9587,7 @@ func (n *IfElement) ReplaceChild(old, replacement Node) {
 		n.SetElseElement(replacement.(CollectionElement))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type IfStatement struct {
@@ -9745,7 +9745,7 @@ func (n *IfStatement) ReplaceChild(old, replacement Node) {
 		n.SetElseStatement(replacement.(Statement))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type ImplementsClause struct {
@@ -9801,7 +9801,7 @@ func (n *ImplementsClause) ReplaceChild(old, replacement Node) {
 	if n.interfaces.replaceChild(old, replacement) {
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type ImplicitCallReference struct {
@@ -9904,7 +9904,7 @@ func (n *ImplicitCallReference) ReplaceChild(old, replacement Node) {
 		n.SetTypeArguments(replacement.(*TypeArgumentList))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type ImportDirective struct {
@@ -10072,7 +10072,7 @@ func (n *ImportDirective) ReplaceChild(old, replacement Node) {
 		n.SetPrefix(replacement.(*SimpleIdentifier))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type ImportPrefixReference struct {
@@ -10124,7 +10124,7 @@ func (n *ImportPrefixReference) namedChildEntities() []Entity {
 }
 
 func (n *ImportPrefixReference) ReplaceChild(old, replacement Node) {
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type IndexExpression struct {
@@ -10266,7 +10266,7 @@ func (n *IndexExpression) ReplaceChild(old, replacement Node) {
 		n.SetIndex(replacement.(Expression))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type InstanceCreationExpression struct {
@@ -10399,7 +10399,7 @@ func (n *InstanceCreationExpression) ReplaceChild(old, replacement Node) {
 		n.SetArgumentList(replacement.(*ArgumentList))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type IntegerLiteral struct {
@@ -10468,7 +10468,7 @@ func (n *IntegerLiteral) namedChildEntities() []Entity {
 }
 
 func (n *IntegerLiteral) ReplaceChild(old, replacement Node) {
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type InterpolationExpression struct {
@@ -10546,7 +10546,7 @@ func (n *InterpolationExpression) ReplaceChild(old, replacement Node) {
 		n.SetExpression(replacement.(Expression))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type InterpolationString struct {
@@ -10595,7 +10595,7 @@ func (n *InterpolationString) namedChildEntities() []Entity {
 }
 
 func (n *InterpolationString) ReplaceChild(old, replacement Node) {
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type IsExpression struct {
@@ -10707,7 +10707,7 @@ func (n *IsExpression) ReplaceChild(old, replacement Node) {
 		n.SetType(replacement.(TypeAnnotation))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type LabeledStatement struct {
@@ -10779,7 +10779,7 @@ func (n *LabeledStatement) ReplaceChild(old, replacement Node) {
 		n.SetStatement(replacement.(Statement))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type Label struct {
@@ -10829,7 +10829,7 @@ func (n *Label) namedChildEntities() []Entity {
 }
 
 func (n *Label) ReplaceChild(old, replacement Node) {
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type LabelReference struct {
@@ -10872,7 +10872,7 @@ func (n *LabelReference) namedChildEntities() []Entity {
 }
 
 func (n *LabelReference) ReplaceChild(old, replacement Node) {
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type LibraryDirective struct {
@@ -10981,7 +10981,7 @@ func (n *LibraryDirective) ReplaceChild(old, replacement Node) {
 		n.SetName(replacement.(*DottedName))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type ListLiteral struct {
@@ -11101,7 +11101,7 @@ func (n *ListLiteral) ReplaceChild(old, replacement Node) {
 	if n.elements.replaceChild(old, replacement) {
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type ListPattern struct {
@@ -11189,7 +11189,7 @@ func (n *ListPattern) ReplaceChild(old, replacement Node) {
 	if n.elements.replaceChild(old, replacement) {
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type LogicalAndPattern struct {
@@ -11278,7 +11278,7 @@ func (n *LogicalAndPattern) ReplaceChild(old, replacement Node) {
 		n.SetRightOperand(replacement.(DartPattern))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type LogicalOrPattern struct {
@@ -11367,7 +11367,7 @@ func (n *LogicalOrPattern) ReplaceChild(old, replacement Node) {
 		n.SetRightOperand(replacement.(DartPattern))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type MapLiteralEntry struct {
@@ -11471,7 +11471,7 @@ func (n *MapLiteralEntry) ReplaceChild(old, replacement Node) {
 		n.SetValue(replacement.(Expression))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type MapPatternEntry struct {
@@ -11558,7 +11558,7 @@ func (n *MapPatternEntry) ReplaceChild(old, replacement Node) {
 		n.SetValue(replacement.(DartPattern))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type MapPattern struct {
@@ -11646,7 +11646,7 @@ func (n *MapPattern) ReplaceChild(old, replacement Node) {
 	if n.elements.replaceChild(old, replacement) {
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type MethodDeclaration struct {
@@ -11860,7 +11860,7 @@ func (n *MethodDeclaration) ReplaceChild(old, replacement Node) {
 		n.SetBody(replacement.(FunctionBody))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type MethodInvocation struct {
@@ -12024,7 +12024,7 @@ func (n *MethodInvocation) ReplaceChild(old, replacement Node) {
 		n.SetMethodName(replacement.(*SimpleIdentifier))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type MixinDeclaration struct {
@@ -12218,7 +12218,7 @@ func (n *MixinDeclaration) ReplaceChild(old, replacement Node) {
 		n.SetBody(replacement.(ClassBody))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type MixinOnClause struct {
@@ -12276,7 +12276,7 @@ func (n *MixinOnClause) ReplaceChild(old, replacement Node) {
 	if n.superclassConstraints.replaceChild(old, replacement) {
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type NamedArgument struct {
@@ -12349,7 +12349,7 @@ func (n *NamedArgument) ReplaceChild(old, replacement Node) {
 		n.SetArgumentExpression(replacement.(Expression))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type NamedType struct {
@@ -12452,7 +12452,7 @@ func (n *NamedType) ReplaceChild(old, replacement Node) {
 		n.SetTypeArguments(replacement.(*TypeArgumentList))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type NameWithTypeParameters struct {
@@ -12523,7 +12523,7 @@ func (n *NameWithTypeParameters) ReplaceChild(old, replacement Node) {
 		n.SetTypeParameters(replacement.(*TypeParameterList))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type NativeClause struct {
@@ -12590,7 +12590,7 @@ func (n *NativeClause) ReplaceChild(old, replacement Node) {
 		n.SetName(replacement.(StringLiteral))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type NativeFunctionBody struct {
@@ -12663,7 +12663,7 @@ func (n *NativeFunctionBody) ReplaceChild(old, replacement Node) {
 		n.SetStringLiteral(replacement.(StringLiteral))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type NullAssertPattern struct {
@@ -12731,7 +12731,7 @@ func (n *NullAssertPattern) ReplaceChild(old, replacement Node) {
 		n.SetPattern(replacement.(DartPattern))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type NullAwareElement struct {
@@ -12797,7 +12797,7 @@ func (n *NullAwareElement) ReplaceChild(old, replacement Node) {
 		n.SetValue(replacement.(Expression))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type NullCheckPattern struct {
@@ -12865,7 +12865,7 @@ func (n *NullCheckPattern) ReplaceChild(old, replacement Node) {
 		n.SetPattern(replacement.(DartPattern))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type NullLiteral struct {
@@ -12930,7 +12930,7 @@ func (n *NullLiteral) namedChildEntities() []Entity {
 }
 
 func (n *NullLiteral) ReplaceChild(old, replacement Node) {
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type ObjectPattern struct {
@@ -13015,7 +13015,7 @@ func (n *ObjectPattern) ReplaceChild(old, replacement Node) {
 	if n.fields.replaceChild(old, replacement) {
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type ParenthesizedExpression struct {
@@ -13108,7 +13108,7 @@ func (n *ParenthesizedExpression) ReplaceChild(old, replacement Node) {
 		n.SetExpression(replacement.(Expression))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type ParenthesizedPattern struct {
@@ -13183,7 +13183,7 @@ func (n *ParenthesizedPattern) ReplaceChild(old, replacement Node) {
 		n.SetPattern(replacement.(DartPattern))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type PartDirective struct {
@@ -13294,7 +13294,7 @@ func (n *PartDirective) ReplaceChild(old, replacement Node) {
 		n.SetUri(replacement.(StringLiteral))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type PartOfDirective struct {
@@ -13431,7 +13431,7 @@ func (n *PartOfDirective) ReplaceChild(old, replacement Node) {
 		n.SetLibraryName(replacement.(*DottedName))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type PatternAssignment struct {
@@ -13536,7 +13536,7 @@ func (n *PatternAssignment) ReplaceChild(old, replacement Node) {
 		n.SetExpression(replacement.(Expression))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type PatternField struct {
@@ -13617,7 +13617,7 @@ func (n *PatternField) ReplaceChild(old, replacement Node) {
 		n.SetPattern(replacement.(DartPattern))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type PatternFieldName struct {
@@ -13670,7 +13670,7 @@ func (n *PatternFieldName) namedChildEntities() []Entity {
 }
 
 func (n *PatternFieldName) ReplaceChild(old, replacement Node) {
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type PatternVariableDeclaration struct {
@@ -13800,7 +13800,7 @@ func (n *PatternVariableDeclaration) ReplaceChild(old, replacement Node) {
 		n.SetExpression(replacement.(Expression))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type PatternVariableDeclarationStatement struct {
@@ -13872,7 +13872,7 @@ func (n *PatternVariableDeclarationStatement) ReplaceChild(old, replacement Node
 		n.SetDeclaration(replacement.(*PatternVariableDeclaration))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type PostfixExpression struct {
@@ -13963,7 +13963,7 @@ func (n *PostfixExpression) ReplaceChild(old, replacement Node) {
 		n.SetOperand(replacement.(Expression))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type PrefixedIdentifier struct {
@@ -14072,7 +14072,7 @@ func (n *PrefixedIdentifier) ReplaceChild(old, replacement Node) {
 		n.SetIdentifier(replacement.(*SimpleIdentifier))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type PrefixExpression struct {
@@ -14156,7 +14156,7 @@ func (n *PrefixExpression) ReplaceChild(old, replacement Node) {
 		n.SetOperand(replacement.(Expression))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type PrimaryConstructorBody struct {
@@ -14281,7 +14281,7 @@ func (n *PrimaryConstructorBody) ReplaceChild(old, replacement Node) {
 		n.SetBody(replacement.(FunctionBody))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type PrimaryConstructorDeclaration struct {
@@ -14407,7 +14407,7 @@ func (n *PrimaryConstructorDeclaration) ReplaceChild(old, replacement Node) {
 		n.SetFormalParameters(replacement.(*FormalParameterList))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type PrimaryConstructorName struct {
@@ -14459,7 +14459,7 @@ func (n *PrimaryConstructorName) namedChildEntities() []Entity {
 }
 
 func (n *PrimaryConstructorName) ReplaceChild(old, replacement Node) {
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type PropertyAccess struct {
@@ -14576,7 +14576,7 @@ func (n *PropertyAccess) ReplaceChild(old, replacement Node) {
 		n.SetPropertyName(replacement.(*SimpleIdentifier))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type RecordLiteral struct {
@@ -14668,7 +14668,7 @@ func (n *RecordLiteral) ReplaceChild(old, replacement Node) {
 	if n.fields.replaceChild(old, replacement) {
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type RecordLiteralNamedField struct {
@@ -14743,7 +14743,7 @@ func (n *RecordLiteralNamedField) ReplaceChild(old, replacement Node) {
 		n.SetFieldExpression(replacement.(Expression))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type RecordPattern struct {
@@ -14812,7 +14812,7 @@ func (n *RecordPattern) ReplaceChild(old, replacement Node) {
 	if n.fields.replaceChild(old, replacement) {
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type RecordTypeAnnotation struct {
@@ -14907,7 +14907,7 @@ func (n *RecordTypeAnnotation) ReplaceChild(old, replacement Node) {
 		n.SetNamedFields(replacement.(*RecordTypeAnnotationNamedFields))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type RecordTypeAnnotationNamedField struct {
@@ -14990,7 +14990,7 @@ func (n *RecordTypeAnnotationNamedField) ReplaceChild(old, replacement Node) {
 		n.SetType(replacement.(TypeAnnotation))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type RecordTypeAnnotationNamedFields struct {
@@ -15056,7 +15056,7 @@ func (n *RecordTypeAnnotationNamedFields) ReplaceChild(old, replacement Node) {
 	if n.fields.replaceChild(old, replacement) {
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type RecordTypeAnnotationPositionalField struct {
@@ -15142,7 +15142,7 @@ func (n *RecordTypeAnnotationPositionalField) ReplaceChild(old, replacement Node
 		n.SetType(replacement.(TypeAnnotation))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type RedirectingConstructorInvocation struct {
@@ -15242,7 +15242,7 @@ func (n *RedirectingConstructorInvocation) ReplaceChild(old, replacement Node) {
 		n.SetArgumentList(replacement.(*ArgumentList))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type RegularFormalParameter struct {
@@ -15493,7 +15493,7 @@ func (n *RegularFormalParameter) ReplaceChild(old, replacement Node) {
 		n.SetDefaultClause(replacement.(*FormalParameterDefaultClause))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type RelationalPattern struct {
@@ -15561,7 +15561,7 @@ func (n *RelationalPattern) ReplaceChild(old, replacement Node) {
 		n.SetOperand(replacement.(Expression))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type RestPatternElement struct {
@@ -15632,7 +15632,7 @@ func (n *RestPatternElement) ReplaceChild(old, replacement Node) {
 		n.SetPattern(replacement.(DartPattern))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type RethrowExpression struct {
@@ -15695,7 +15695,7 @@ func (n *RethrowExpression) namedChildEntities() []Entity {
 }
 
 func (n *RethrowExpression) ReplaceChild(old, replacement Node) {
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type ReturnStatement struct {
@@ -15768,7 +15768,7 @@ func (n *ReturnStatement) ReplaceChild(old, replacement Node) {
 		n.SetExpression(replacement.(Expression))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type ScriptTag struct {
@@ -15811,7 +15811,7 @@ func (n *ScriptTag) namedChildEntities() []Entity {
 }
 
 func (n *ScriptTag) ReplaceChild(old, replacement Node) {
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type SetOrMapLiteral struct {
@@ -15931,7 +15931,7 @@ func (n *SetOrMapLiteral) ReplaceChild(old, replacement Node) {
 	if n.elements.replaceChild(old, replacement) {
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type ShowCombinator struct {
@@ -15989,7 +15989,7 @@ func (n *ShowCombinator) ReplaceChild(old, replacement Node) {
 	if n.shownNames.replaceChild(old, replacement) {
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type SimpleIdentifier struct {
@@ -16056,7 +16056,7 @@ func (n *SimpleIdentifier) namedChildEntities() []Entity {
 }
 
 func (n *SimpleIdentifier) ReplaceChild(old, replacement Node) {
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type SimpleStringLiteral struct {
@@ -16129,7 +16129,7 @@ func (n *SimpleStringLiteral) namedChildEntities() []Entity {
 }
 
 func (n *SimpleStringLiteral) ReplaceChild(old, replacement Node) {
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type SpreadElement struct {
@@ -16195,7 +16195,7 @@ func (n *SpreadElement) ReplaceChild(old, replacement Node) {
 		n.SetExpression(replacement.(Expression))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type StringInterpolation struct {
@@ -16273,7 +16273,7 @@ func (n *StringInterpolation) ReplaceChild(old, replacement Node) {
 	if n.elements.replaceChild(old, replacement) {
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type SuperConstructorInvocation struct {
@@ -16369,7 +16369,7 @@ func (n *SuperConstructorInvocation) ReplaceChild(old, replacement Node) {
 		n.SetArgumentList(replacement.(*ArgumentList))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type SuperExpression struct {
@@ -16432,7 +16432,7 @@ func (n *SuperExpression) namedChildEntities() []Entity {
 }
 
 func (n *SuperExpression) ReplaceChild(old, replacement Node) {
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type SuperFormalParameter struct {
@@ -16672,7 +16672,7 @@ func (n *SuperFormalParameter) ReplaceChild(old, replacement Node) {
 		n.SetDefaultClause(replacement.(*FormalParameterDefaultClause))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type SwitchCase struct {
@@ -16771,7 +16771,7 @@ func (n *SwitchCase) ReplaceChild(old, replacement Node) {
 		n.SetExpression(replacement.(Expression))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type SwitchDefault struct {
@@ -16849,7 +16849,7 @@ func (n *SwitchDefault) ReplaceChild(old, replacement Node) {
 	if n.statements.replaceChild(old, replacement) {
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type SwitchExpressionCase struct {
@@ -16934,7 +16934,7 @@ func (n *SwitchExpressionCase) ReplaceChild(old, replacement Node) {
 		n.SetExpression(replacement.(Expression))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type SwitchExpression struct {
@@ -17056,7 +17056,7 @@ func (n *SwitchExpression) ReplaceChild(old, replacement Node) {
 	if n.cases.replaceChild(old, replacement) {
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type SwitchPatternCase struct {
@@ -17155,7 +17155,7 @@ func (n *SwitchPatternCase) ReplaceChild(old, replacement Node) {
 		n.SetGuardedPattern(replacement.(*GuardedPattern))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type SwitchStatement struct {
@@ -17259,7 +17259,7 @@ func (n *SwitchStatement) ReplaceChild(old, replacement Node) {
 	if n.members.replaceChild(old, replacement) {
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type SymbolLiteral struct {
@@ -17331,7 +17331,7 @@ func (n *SymbolLiteral) namedChildEntities() []Entity {
 }
 
 func (n *SymbolLiteral) ReplaceChild(old, replacement Node) {
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type ThisExpression struct {
@@ -17394,7 +17394,7 @@ func (n *ThisExpression) namedChildEntities() []Entity {
 }
 
 func (n *ThisExpression) ReplaceChild(old, replacement Node) {
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type ThrowExpression struct {
@@ -17478,7 +17478,7 @@ func (n *ThrowExpression) ReplaceChild(old, replacement Node) {
 		n.SetExpression(replacement.(Expression))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type TopLevelVariableDeclaration struct {
@@ -17614,7 +17614,7 @@ func (n *TopLevelVariableDeclaration) ReplaceChild(old, replacement Node) {
 		n.SetVariables(replacement.(*VariableDeclarationList))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type TryStatement struct {
@@ -17727,7 +17727,7 @@ func (n *TryStatement) ReplaceChild(old, replacement Node) {
 		n.SetFinallyBlock(replacement.(*Block))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type TypeArgumentList struct {
@@ -17787,7 +17787,7 @@ func (n *TypeArgumentList) ReplaceChild(old, replacement Node) {
 	if n.arguments.replaceChild(old, replacement) {
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type TypeLiteral struct {
@@ -17866,7 +17866,7 @@ func (n *TypeLiteral) ReplaceChild(old, replacement Node) {
 		n.SetType(replacement.(*NamedType))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type TypeParameter struct {
@@ -17995,7 +17995,7 @@ func (n *TypeParameter) ReplaceChild(old, replacement Node) {
 		n.SetBound(replacement.(TypeAnnotation))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type TypeParameterList struct {
@@ -18055,7 +18055,7 @@ func (n *TypeParameterList) ReplaceChild(old, replacement Node) {
 	if n.typeParameters.replaceChild(old, replacement) {
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type VariableDeclaration struct {
@@ -18175,7 +18175,7 @@ func (n *VariableDeclaration) ReplaceChild(old, replacement Node) {
 		n.SetInitializer(replacement.(Expression))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type VariableDeclarationList struct {
@@ -18318,7 +18318,7 @@ func (n *VariableDeclarationList) ReplaceChild(old, replacement Node) {
 	if n.variables.replaceChild(old, replacement) {
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type VariableDeclarationStatement struct {
@@ -18386,7 +18386,7 @@ func (n *VariableDeclarationStatement) ReplaceChild(old, replacement Node) {
 		n.SetVariables(replacement.(*VariableDeclarationList))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type WhenClause struct {
@@ -18450,7 +18450,7 @@ func (n *WhenClause) ReplaceChild(old, replacement Node) {
 		n.SetExpression(replacement.(Expression))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type WhileStatement struct {
@@ -18551,7 +18551,7 @@ func (n *WhileStatement) ReplaceChild(old, replacement Node) {
 		n.SetBody(replacement.(Statement))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type WildcardPattern struct {
@@ -18632,7 +18632,7 @@ func (n *WildcardPattern) ReplaceChild(old, replacement Node) {
 		n.SetType(replacement.(TypeAnnotation))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type WithClause struct {
@@ -18688,7 +18688,7 @@ func (n *WithClause) ReplaceChild(old, replacement Node) {
 	if n.mixinTypes.replaceChild(old, replacement) {
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }
 
 type YieldStatement struct {
@@ -18768,5 +18768,5 @@ func (n *YieldStatement) ReplaceChild(old, replacement Node) {
 		n.SetExpression(replacement.(Expression))
 		return
 	}
-	panic("ast: old node is not a child of this node")
+	rejectReplacement(old, replacement)
 }

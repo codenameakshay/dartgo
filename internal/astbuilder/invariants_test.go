@@ -18,3 +18,39 @@ func TestChildEntitiesUseSourceOrder(t *testing.T) {
 		t.Fatalf("want @a, doc comment, @b in source order, got %+v", es)
 	}
 }
+
+func TestReplaceChildKeepsNewParent(t *testing.T) {
+	r := ParseString([]byte("var x = [a, b];"))
+	if r.Threw || r.Unit == nil {
+		t.Fatal("failed to parse list")
+	}
+	declaration := r.Unit.Declarations().First().(*ast.TopLevelVariableDeclaration)
+	list := declaration.Variables().Variables().First().Initializer().(*ast.ListLiteral)
+	old := list.Elements().First().(*ast.SimpleIdentifier)
+	// Building the replacement already moves a child out of the old slot.
+	replacement := ast.NewParenthesizedExpression(old, list.LeftBracket(), list.RightBracket())
+	list.ReplaceChild(old, replacement)
+	if list.Elements().First() != replacement || replacement.Parent() != list || old.Parent() != replacement {
+		t.Fatal("list replacement did not keep the new parent links")
+	}
+	next := ast.NewSimpleIdentifier(list.Elements().Last().BeginToken())
+	replacement.ReplaceChild(old, next)
+	if replacement.Expression() != next || next.Parent() != replacement {
+		t.Fatal("single-slot replacement did not set the parent")
+	}
+}
+
+func TestReplaceChildIdentity(t *testing.T) {
+	r := ParseString([]byte("var x = a;"))
+	if r.Threw || r.Unit == nil {
+		t.Fatal("failed to parse declaration")
+	}
+	declaration := r.Unit.Declarations().First().(*ast.TopLevelVariableDeclaration)
+	leaf := declaration.Variables().Variables().First().Initializer().(*ast.SimpleIdentifier)
+	// Dart's AstNodeImpl treats an identity replacement as a no-op, including
+	// when the receiver is a leaf.
+	leaf.ReplaceChild(leaf, leaf)
+	if leaf.Parent() == nil || leaf.Token().Lexeme() != "a" {
+		t.Fatal("identity replacement changed the leaf")
+	}
+}

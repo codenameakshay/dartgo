@@ -549,7 +549,7 @@ import (
         out.write('\tif n.${p.field}.replaceChild(old, replacement) {\n\t\treturn\n\t}\n');
       }
     }
-    out.write('\tpanic("ast: old node is not a child of this node")\n}\n\n');
+    out.write('\trejectReplacement(old, replacement)\n}\n\n');
   }
 
   String beginBody(String cn, Cls cls, List<Prop> props, List<Ent> ents) {
