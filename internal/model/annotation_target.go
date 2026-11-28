@@ -2,71 +2,78 @@
 
 package model
 
-var _overrideTargetKinds map[TargetKind]struct{} = map[TargetKind]struct{}{TargetKind_field: {}, TargetKind_getter: {}, TargetKind_method: {}, TargetKind_setter: {}}
-
-var _targetKindsByName map[string]TargetKind = func() map[string]TargetKind {
-	_m0 := map[string]TargetKind{}
-	for _, kind := range TargetKind_values {
-		_m0[kind.Name()] = kind
-	}
+var _overrideTargetKinds *rtOrderedSet[TargetKind] = func() *rtOrderedSet[TargetKind] {
+	_m0 := rtNewOrderedSet[TargetKind]()
+	_m0.Add(TargetKind_field)
+	_m0.Add(TargetKind_getter)
+	_m0.Add(TargetKind_method)
+	_m0.Add(TargetKind_setter)
 	return _m0
 }()
 
+var _targetKindsByName *rtOrderedMap[string, TargetKind] = func() *rtOrderedMap[string, TargetKind] {
+	_m1 := rtNewOrderedMap[string, TargetKind]()
+	for _, kind := range TargetKind_values {
+		_m1.Put(kind.Name(), kind)
+	}
+	return _m1
+}()
+
 func IsAnnotationValidAtElement(annotation ElementAnnotation, element Element) *bool {
-	var kinds map[TargetKind]struct{} = ElementAnnotationTargetKinds_targetKinds(annotation)
+	var kinds *rtOrderedSet[TargetKind] = ElementAnnotationTargetKinds_targetKinds(annotation)
 	if kinds == nil {
 		return nil
 	}
 	return rtPtr(IsValidAnnotationTargetElement(element, kinds))
 }
 
-func IsValidAnnotationTargetElement(element Element, kinds map[TargetKind]struct{}) bool {
-	if rtSetHas[TargetKind](kinds, TargetKind_overridableMember) && _isOverridableMember_(element) {
+func IsValidAnnotationTargetElement(element Element, kinds *rtOrderedSet[TargetKind]) bool {
+	if kinds.Has(TargetKind_overridableMember) && _isOverridableMember_(element) {
 		return true
 	}
 	return func() bool {
-		_s1 := element
-		_ = _s1
+		_s2 := element
+		_ = _s2
 		switch {
-		case rtIs[ClassElement](_s1):
-			return rtSetHas[TargetKind](kinds, TargetKind_classType) || rtSetHas[TargetKind](kinds, TargetKind_type)
-		case rtIs[ConstructorElement](_s1):
-			return rtSetHas[TargetKind](kinds, TargetKind_constructor)
-		case rtIs[EnumElement](_s1):
-			return rtSetHas[TargetKind](kinds, TargetKind_enumType) || rtSetHas[TargetKind](kinds, TargetKind_type)
-		case rtIs[ExtensionElement](_s1):
-			return rtSetHas[TargetKind](kinds, TargetKind_extension)
-		case rtIs[ExtensionTypeElement](_s1):
-			return rtSetHas[TargetKind](kinds, TargetKind_extensionType)
-		case rtIs[FieldElement](_s1):
-			var isEnumConstant bool = _s1.(FieldElement).IsEnumConstant()
+		case rtIs[ClassElement](_s2):
+			return kinds.Has(TargetKind_classType) || kinds.Has(TargetKind_type)
+		case rtIs[ConstructorElement](_s2):
+			return kinds.Has(TargetKind_constructor)
+		case rtIs[EnumElement](_s2):
+			return kinds.Has(TargetKind_enumType) || kinds.Has(TargetKind_type)
+		case rtIs[ExtensionElement](_s2):
+			return kinds.Has(TargetKind_extension)
+		case rtIs[ExtensionTypeElement](_s2):
+			return kinds.Has(TargetKind_extensionType)
+		case rtIs[FieldElement](_s2):
+			var isEnumConstant bool = _s2.(FieldElement).IsEnumConstant()
 			return func() bool {
 				if isEnumConstant {
-					return rtSetHas[TargetKind](kinds, TargetKind_enumValue)
+					return kinds.Has(TargetKind_enumValue)
 				}
-				return rtSetHas[TargetKind](kinds, TargetKind_field)
+				return kinds.Has(TargetKind_field)
 			}()
-		case rtIs[FormalParameterElement](_s1):
-			var isOptional bool = _s1.(FormalParameterElement).IsOptional()
-			return rtSetHas[TargetKind](kinds, TargetKind_parameter) || isOptional && rtSetHas[TargetKind](kinds, TargetKind_optionalParameter)
-		case rtIs[GetterElement](_s1):
-			return rtSetHas[TargetKind](kinds, TargetKind_getter)
-		case rtIs[LibraryElement](_s1):
-			return rtSetHas[TargetKind](kinds, TargetKind_library)
-		case (rtIs[LocalFunctionElement](_s1) || rtIs[TopLevelFunctionElement](_s1)):
-			return rtSetHas[TargetKind](kinds, TargetKind_function)
-		case rtIs[MethodElement](_s1):
-			return rtSetHas[TargetKind](kinds, TargetKind_method)
-		case rtIs[MixinElement](_s1):
-			return rtSetHas[TargetKind](kinds, TargetKind_mixinType) || rtSetHas[TargetKind](kinds, TargetKind_type)
-		case rtIs[SetterElement](_s1):
-			return rtSetHas[TargetKind](kinds, TargetKind_setter)
-		case rtIs[TopLevelVariableElement](_s1):
-			return rtSetHas[TargetKind](kinds, TargetKind_topLevelVariable)
-		case rtIs[TypeAliasElement](_s1):
-			return rtSetHas[TargetKind](kinds, TargetKind_typedefType) || rtSetHas[TargetKind](kinds, TargetKind_type)
-		case rtIs[TypeParameterElement](_s1):
-			return rtSetHas[TargetKind](kinds, TargetKind_typeParameter)
+		case rtIs[FormalParameterElement](_s2):
+			var isOptional bool = _s2.(FormalParameterElement).IsOptional()
+			return kinds.Has(TargetKind_parameter) || isOptional && kinds.Has(TargetKind_optionalParameter)
+		case rtIs[GetterElement](_s2):
+			return kinds.Has(TargetKind_getter)
+		case rtIs[LibraryElement](_s2):
+			return kinds.Has(TargetKind_library)
+		case (rtIs[LocalFunctionElement](_s2) || rtIs[TopLevelFunctionElement](_s2)):
+			return kinds.Has(TargetKind_function)
+		case rtIs[MethodElement](_s2):
+			return kinds.Has(TargetKind_method)
+		case rtIs[MixinElement](_s2):
+			return kinds.Has(TargetKind_mixinType) || kinds.Has(TargetKind_type)
+		case rtIs[SetterElement](_s2):
+			return kinds.Has(TargetKind_setter)
+		case rtIs[TopLevelVariableElement](_s2):
+			return kinds.Has(TargetKind_topLevelVariable)
+		case rtIs[TypeAliasElement](_s2):
+			return kinds.Has(TargetKind_typedefType) || kinds.Has(TargetKind_type)
+		case rtIs[TypeParameterElement](_s2):
+			return kinds.Has(TargetKind_typeParameter)
 		default:
 			return false
 		}
@@ -75,38 +82,38 @@ func IsValidAnnotationTargetElement(element Element, kinds map[TargetKind]struct
 
 func _isOverridableMember_(element Element) bool {
 	{
-		_s2 := element
-		_ = _s2
-		if rtIs[FieldElement](_s2) {
-			var isStatic bool = _s2.(FieldElement).IsStatic()
-			var enclosingElement InstanceElement = _s2.(FieldElement).EnclosingElement().(InstanceElement)
-			return !isStatic && _isOverridableMemberContainer_(enclosingElement)
-		}
-	}
-	{
 		_s3 := element
 		_ = _s3
-		if rtIs[GetterElement](_s3) {
-			var isStatic bool = _s3.(GetterElement).IsStatic()
-			var enclosingElement Element = _s3.(GetterElement).EnclosingElement()
+		if rtIs[FieldElement](_s3) {
+			var isStatic bool = _s3.(FieldElement).IsStatic()
+			var enclosingElement InstanceElement = _s3.(FieldElement).EnclosingElement().(InstanceElement)
 			return !isStatic && _isOverridableMemberContainer_(enclosingElement)
 		}
 	}
 	{
 		_s4 := element
 		_ = _s4
-		if rtIs[MethodElement](_s4) {
-			var isStatic bool = _s4.(MethodElement).IsStatic()
-			var enclosingElement Element = _s4.(MethodElement).EnclosingElement()
+		if rtIs[GetterElement](_s4) {
+			var isStatic bool = _s4.(GetterElement).IsStatic()
+			var enclosingElement Element = _s4.(GetterElement).EnclosingElement()
 			return !isStatic && _isOverridableMemberContainer_(enclosingElement)
 		}
 	}
 	{
 		_s5 := element
 		_ = _s5
-		if rtIs[SetterElement](_s5) {
-			var isStatic bool = _s5.(SetterElement).IsStatic()
-			var enclosingElement Element = _s5.(SetterElement).EnclosingElement()
+		if rtIs[MethodElement](_s5) {
+			var isStatic bool = _s5.(MethodElement).IsStatic()
+			var enclosingElement Element = _s5.(MethodElement).EnclosingElement()
+			return !isStatic && _isOverridableMemberContainer_(enclosingElement)
+		}
+	}
+	{
+		_s6 := element
+		_ = _s6
+		if rtIs[SetterElement](_s6) {
+			var isStatic bool = _s6.(SetterElement).IsStatic()
+			var enclosingElement Element = _s6.(SetterElement).EnclosingElement()
 			return !isStatic && _isOverridableMemberContainer_(enclosingElement)
 		}
 	}
@@ -117,7 +124,7 @@ func _isOverridableMemberContainer_(element Element) bool {
 	return rtIs[ClassElement](element) || rtIs[ExtensionTypeElement](element) || rtIs[MixinElement](element)
 }
 
-func ElementAnnotationTargetKinds_targetKinds(this ElementAnnotation) map[TargetKind]struct{} {
+func ElementAnnotationTargetKinds_targetKinds(this ElementAnnotation) *rtOrderedSet[TargetKind] {
 	if this.IsOverride() {
 		return _overrideTargetKinds
 	}
@@ -140,30 +147,30 @@ func ElementAnnotationTargetKinds_targetKinds(this ElementAnnotation) map[Target
 			if value == nil {
 				return nil
 			}
-			var annotationKinds map[DartObject]struct{} = func() map[DartObject]struct{} {
-				if _t6 := value.GetField("kinds"); _t6 != nil {
-					return _t6.ToSetValue()
+			var annotationKinds *rtOrderedSet[DartObject] = func() *rtOrderedSet[DartObject] {
+				if _t7 := value.GetField("kinds"); _t7 != nil {
+					return rtSetFromGo(_t7.ToSetValue())
 				}
 				return nil
 			}()
 			if annotationKinds == nil {
 				return nil
 			}
-			return rtSetOf[TargetKind](rtNonNil(rtMapSeq(rtMapSeq(rtSetKeys(annotationKinds), func(e DartObject) *string {
+			return rtOrderedSetOf[TargetKind](rtNonNil(rtMapSeq(rtMapSeq(annotationKinds.Items(), func(e DartObject) *string {
 				var field DartObject = func() DartObject {
-					if _v7 := e.GetField("name"); _v7 != nil {
-						return _v7
+					if _v8 := e.GetField("name"); _v8 != nil {
+						return _v8
 					}
 					return e.GetField("_name")
 				}()
 				return func() *string {
-					if _t8 := field; _t8 != nil {
-						return _t8.ToStringValue()
+					if _t9 := field; _t9 != nil {
+						return _t9.ToStringValue()
 					}
 					return nil
 				}()
 			}), func(name *string) TargetKind {
-				return _targetKindsByName[(*name)]
+				return _targetKindsByName.Get((*name))
 			}))...)
 		}
 	}

@@ -150,7 +150,7 @@ func TestRemoveOfLibrariesWithConcurrentLookups(t *testing.T) {
 	x, _ := concurrencyWorld(t)
 	session := x.TestLibrary().Session().(AnalysisSessionImpl)
 	im, ch := session.InheritanceManager(), session.ClassHierarchy()
-	uris := map[string]struct{}{x.TestLibrary().Uri(): {}}
+	uris := rtOrderedSetOf(x.TestLibrary().Uri())
 	classes := []InterfaceElementImpl{}
 	for _, n := range []string{"A", "B", "C", "D"} {
 		classes = append(classes, x.ClassElement(n).(InterfaceElementImpl))

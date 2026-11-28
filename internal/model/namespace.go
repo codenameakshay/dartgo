@@ -9,41 +9,41 @@ import (
 type Namespace interface {
 	Get2(name string) Element
 	GetPrefixed2(prefix string, name string) Element
-	_definedNames() map[string]Element
-	DefinedNames2() map[string]Element
-	set_definedNames(v map[string]Element)
+	_definedNames() *rtOrderedMap[string, Element]
+	DefinedNames2() *rtOrderedMap[string, Element]
+	set_definedNames(v *rtOrderedMap[string, Element])
 	is_Namespace()
 }
 type namespaceObj struct {
 	self            Namespace
-	f__definedNames map[string]Element
+	f__definedNames *rtOrderedMap[string, Element]
 }
 
-func (this *namespaceObj) is_Namespace()                     {}
-func (this *namespaceObj) _definedNames() map[string]Element { return this.f__definedNames }
-func (this *namespaceObj) set_definedNames(v map[string]Element) {
+func (this *namespaceObj) is_Namespace()                                 {}
+func (this *namespaceObj) _definedNames() *rtOrderedMap[string, Element] { return this.f__definedNames }
+func (this *namespaceObj) set_definedNames(v *rtOrderedMap[string, Element]) {
 	rtAssertMutable(this.self)
 	this.f__definedNames = v
 }
-func init_Namespace(this *namespaceObj, self Namespace, definedNames map[string]Element) {
+func init_Namespace(this *namespaceObj, self Namespace, definedNames *rtOrderedMap[string, Element]) {
 	this.self = self
 	this.f__definedNames = definedNames
 }
 
-func NewNamespace(definedNames map[string]Element) Namespace {
+func NewNamespace(definedNames *rtOrderedMap[string, Element]) Namespace {
 	o := &namespaceObj{}
 	init_Namespace(o, o, definedNames)
 	return o
 }
 
-var Namespace_EMPTY Namespace = NewNamespace(map[string]Element{})
+var Namespace_EMPTY Namespace = NewNamespace(rtNewOrderedMap[string, Element]())
 
-func (this *namespaceObj) DefinedNames2() map[string]Element {
+func (this *namespaceObj) DefinedNames2() *rtOrderedMap[string, Element] {
 	return this.f__definedNames
 }
 
 func (this *namespaceObj) Get2(name string) Element {
-	return this.f__definedNames[name]
+	return this.f__definedNames.Get(name)
 }
 
 func (this *namespaceObj) GetPrefixed2(prefix string, name string) Element {
@@ -54,11 +54,11 @@ type NamespaceBuilder interface {
 	CreateExportNamespaceForDirective2(export LibraryExportImpl) Namespace
 	CreateImportNamespaceForDirective(combinators []NamespaceCombinator, importedLibrary LibraryElementImpl, prefix PrefixFragment) Namespace
 	CreatePublicNamespaceForLibrary(library LibraryElementImpl) Namespace
-	_addIfPublic(definedNames map[string]Element, element Element)
-	_applyCombinators(definedNames map[string]Element, combinators []NamespaceCombinator) map[string]Element
-	_getExportMapping(library LibraryElementImpl) map[string]Element
-	_hide(definedNames map[string]Element, hiddenNames []string) map[string]Element
-	_show(definedNames map[string]Element, shownNames []string) map[string]Element
+	_addIfPublic(definedNames *rtOrderedMap[string, Element], element Element)
+	_applyCombinators(definedNames *rtOrderedMap[string, Element], combinators []NamespaceCombinator) *rtOrderedMap[string, Element]
+	_getExportMapping(library LibraryElementImpl) *rtOrderedMap[string, Element]
+	_hide(definedNames *rtOrderedMap[string, Element], hiddenNames []string) *rtOrderedMap[string, Element]
+	_show(definedNames *rtOrderedMap[string, Element], shownNames []string) *rtOrderedMap[string, Element]
 	is_NamespaceBuilder()
 }
 type namespaceBuilderObj struct {
@@ -81,24 +81,24 @@ func (this *namespaceBuilderObj) CreateExportNamespaceForDirective2(export Libra
 	if exportedLibrary == nil {
 		return Namespace_EMPTY
 	}
-	var exportedNames map[string]Element = this.self._getExportMapping(exportedLibrary)
+	var exportedNames *rtOrderedMap[string, Element] = this.self._getExportMapping(exportedLibrary)
 	exportedNames = this.self._applyCombinators(exportedNames, export.Combinators())
 	return NewNamespace(exportedNames)
 }
 
 func (this *namespaceBuilderObj) CreateImportNamespaceForDirective(combinators []NamespaceCombinator, importedLibrary LibraryElementImpl, prefix PrefixFragment) Namespace {
-	var exportedNames map[string]Element = this.self._getExportMapping(importedLibrary)
+	var exportedNames *rtOrderedMap[string, Element] = this.self._getExportMapping(importedLibrary)
 	exportedNames = this.self._applyCombinators(exportedNames, combinators)
 	{
-		_s618 := func() *string {
-			if _t619 := prefix; _t619 != nil {
-				return _t619.Name()
+		_s556 := func() *string {
+			if _t557 := prefix; _t557 != nil {
+				return _t557.Name()
 			}
 			return nil
 		}()
-		_ = _s618
-		if _s618 != nil {
-			var name string = (*_s618)
+		_ = _s556
+		if _s556 != nil {
+			var name string = (*_s556)
 			return NewPrefixedNamespace(name, exportedNames)
 		}
 	}
@@ -106,7 +106,7 @@ func (this *namespaceBuilderObj) CreateImportNamespaceForDirective(combinators [
 }
 
 func (this *namespaceBuilderObj) CreatePublicNamespaceForLibrary(library LibraryElementImpl) Namespace {
-	var definedNames map[string]Element = map[string]Element{}
+	var definedNames *rtOrderedMap[string, Element] = rtNewOrderedMap[string, Element]()
 	for _, element := range rtConvSlice[ClassElementImpl, ClassElement](library.Classes()) {
 		this.self._addIfPublic(definedNames, element)
 	}
@@ -135,20 +135,20 @@ func (this *namespaceBuilderObj) CreatePublicNamespaceForLibrary(library Library
 		this.self._addIfPublic(definedNames, element)
 	}
 	if library.IsDartCore() {
-		definedNames["dynamic"] = DynamicElementImpl_instance
-		definedNames["Never"] = NeverElementImpl_instance
+		definedNames.Put("dynamic", DynamicElementImpl_instance)
+		definedNames.Put("Never", NeverElementImpl_instance)
 	}
 	return NewNamespace(definedNames)
 }
 
-func (this *namespaceBuilderObj) _addIfPublic(definedNames map[string]Element, element Element) {
+func (this *namespaceBuilderObj) _addIfPublic(definedNames *rtOrderedMap[string, Element], element Element) {
 	var name *string = element.Name()
 	if name != nil && (len((*name)) > 0) && !Identifier_isPrivateName((*name)) {
-		definedNames[(*name)] = element
+		definedNames.Put((*name), element)
 	}
 }
 
-func (this *namespaceBuilderObj) _applyCombinators(definedNames map[string]Element, combinators []NamespaceCombinator) map[string]Element {
+func (this *namespaceBuilderObj) _applyCombinators(definedNames *rtOrderedMap[string, Element], combinators []NamespaceCombinator) *rtOrderedMap[string, Element] {
 	for _, combinator := range combinators {
 		if rtIs[HideElementCombinator](combinator) {
 			definedNames = this.self._hide(definedNames, combinator.(HideElementCombinator).HiddenNames())
@@ -161,38 +161,38 @@ func (this *namespaceBuilderObj) _applyCombinators(definedNames map[string]Eleme
 	return definedNames
 }
 
-func (this *namespaceBuilderObj) _getExportMapping(library LibraryElementImpl) map[string]Element {
+func (this *namespaceBuilderObj) _getExportMapping(library LibraryElementImpl) *rtOrderedMap[string, Element] {
 	return library.ExportNamespace().DefinedNames2()
 }
 
-func (this *namespaceBuilderObj) _hide(definedNames map[string]Element, hiddenNames []string) map[string]Element {
-	var newNames map[string]Element = func() map[string]Element {
-		_m620 := map[string]Element{}
+func (this *namespaceBuilderObj) _hide(definedNames *rtOrderedMap[string, Element], hiddenNames []string) *rtOrderedMap[string, Element] {
+	var newNames *rtOrderedMap[string, Element] = func() *rtOrderedMap[string, Element] {
+		_m558 := rtNewOrderedMap[string, Element]()
 		{
-			for _k621, _v622 := range definedNames {
-				_m620[_k621] = _v622
+			for _, _e559 := range definedNames.Entries() {
+				_m558.Put(_e559.Key, _e559.Value)
 			}
 		}
-		return _m620
+		return _m558
 	}()
 	for _, name := range hiddenNames {
-		rtMapRemove[string, Element](newNames, name)
-		rtMapRemove[string, Element](newNames, name+"=")
+		newNames.Remove(name)
+		newNames.Remove(name + "=")
 	}
 	return newNames
 }
 
-func (this *namespaceBuilderObj) _show(definedNames map[string]Element, shownNames []string) map[string]Element {
-	var newNames map[string]Element = map[string]Element{}
+func (this *namespaceBuilderObj) _show(definedNames *rtOrderedMap[string, Element], shownNames []string) *rtOrderedMap[string, Element] {
+	var newNames *rtOrderedMap[string, Element] = rtNewOrderedMap[string, Element]()
 	for _, name := range shownNames {
-		var element Element = definedNames[name]
+		var element Element = definedNames.Get(name)
 		if element != nil {
-			newNames[name] = element
+			newNames.Put(name, element)
 		}
 		var setterName string = ConsiderCanonicalizeString(name + "=")
-		element = definedNames[setterName]
+		element = definedNames.Get(setterName)
 		if element != nil {
-			newNames[setterName] = element
+			newNames.Put(setterName, element)
 		}
 	}
 	return newNames
@@ -208,39 +208,41 @@ type prefixedNamespaceObj struct {
 	self            PrefixedNamespace
 	f__prefix       string
 	f__length       int
-	f__definedNames map[string]Element
+	f__definedNames *rtOrderedMap[string, Element]
 }
 
-func (this *prefixedNamespaceObj) is_PrefixedNamespace()             {}
-func (this *prefixedNamespaceObj) is_Namespace()                     {}
-func (this *prefixedNamespaceObj) _prefix() string                   { return this.f__prefix }
-func (this *prefixedNamespaceObj) _length() int                      { return this.f__length }
-func (this *prefixedNamespaceObj) _definedNames() map[string]Element { return this.f__definedNames }
-func (this *prefixedNamespaceObj) set_definedNames(v map[string]Element) {
+func (this *prefixedNamespaceObj) is_PrefixedNamespace() {}
+func (this *prefixedNamespaceObj) is_Namespace()         {}
+func (this *prefixedNamespaceObj) _prefix() string       { return this.f__prefix }
+func (this *prefixedNamespaceObj) _length() int          { return this.f__length }
+func (this *prefixedNamespaceObj) _definedNames() *rtOrderedMap[string, Element] {
+	return this.f__definedNames
+}
+func (this *prefixedNamespaceObj) set_definedNames(v *rtOrderedMap[string, Element]) {
 	rtAssertMutable(this.self)
 	this.f__definedNames = v
 }
-func init_PrefixedNamespace(this *prefixedNamespaceObj, self PrefixedNamespace, prefix string, definedNames map[string]Element) {
+func init_PrefixedNamespace(this *prefixedNamespaceObj, self PrefixedNamespace, prefix string, definedNames *rtOrderedMap[string, Element]) {
 	this.self = self
 	this.f__definedNames = definedNames
 	this.f__prefix = prefix
 	this.f__length = len(prefix)
 }
 
-func NewPrefixedNamespace(prefix string, definedNames map[string]Element) PrefixedNamespace {
+func NewPrefixedNamespace(prefix string, definedNames *rtOrderedMap[string, Element]) PrefixedNamespace {
 	o := &prefixedNamespaceObj{}
 	init_PrefixedNamespace(o, o, prefix, definedNames)
 	return o
 }
 
-func (this *prefixedNamespaceObj) DefinedNames2() map[string]Element {
+func (this *prefixedNamespaceObj) DefinedNames2() *rtOrderedMap[string, Element] {
 	return this.f__definedNames
 }
 
 func (this *prefixedNamespaceObj) Get2(name string) Element {
 	if len(name) > this.f__length && strings.HasPrefix(name, this.f__prefix) {
 		if int(name[this.f__length]) == int("."[0]) {
-			return this.f__definedNames[name[this.f__length+1:]]
+			return this.f__definedNames.Get(name[this.f__length+1:])
 		}
 	}
 	return nil
@@ -248,7 +250,7 @@ func (this *prefixedNamespaceObj) Get2(name string) Element {
 
 func (this *prefixedNamespaceObj) GetPrefixed2(prefix string, name string) Element {
 	if prefix == this.f__prefix {
-		return this.f__definedNames[name]
+		return this.f__definedNames.Get(name)
 	}
 	return nil
 }

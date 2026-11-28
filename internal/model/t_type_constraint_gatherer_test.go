@@ -547,8 +547,8 @@ func (this *typeConstraintGathererTestObj) _checkMatch(P TypeImpl, Q TypeImpl, e
 	var gatherer TypeConstraintGatherer = NewTypeConstraintGatherer(nil, false, typeParameters, NewTypeSystemOperations(this.f_typeSystem, false))
 	var isMatch bool = gatherer.PerformSubtypeConstraintGenerationInternal(P, Q, nil, leftSchema)
 	Expect(isMatch, IsTrue, nil)
-	var constraints map[TypeParameterElementImpl]MergedTypeConstraint = rtConvMapKV[TypeParameterElementImpl, MergedTypeConstraint, flow.SharedTypeParameter, MergedTypeConstraint](gatherer.ComputeConstraints())
-	var constraintsStr []string = rtCopy(rtMapSeq(rtEntries(constraints), func(e rtEntry[TypeParameterElementImpl, MergedTypeConstraint]) string {
+	var constraints *rtOrderedMap[TypeParameterElementImpl, MergedTypeConstraint] = rtConvOrderedMapKV[TypeParameterElementImpl, MergedTypeConstraint, flow.SharedTypeParameter, MergedTypeConstraint](rtMapFromGo(gatherer.ComputeConstraints()))
+	var constraintsStr []string = rtCopy(rtMapSeq(constraints.Entries(), func(e rtEntry[TypeParameterElementImpl, MergedTypeConstraint]) string {
 		var lowerStr string = e.Value.Lower().GetDisplayString()
 		var upperStr string = e.Value.Upper().GetDisplayString()
 		return lowerStr + " <: " + rtStr(e.Key.Name()) + " <: " + upperStr

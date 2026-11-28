@@ -10,14 +10,14 @@ type LeastGreatestClosureHelper interface {
 	TopType() TypeImpl
 	TopFunctionType() TypeImpl
 	BottomType() TypeImpl
-	EliminationTargets() map[TypeParameterElementImpl]struct{}
+	EliminationTargets() *rtOrderedSet[TypeParameterElementImpl]
 	_isLeastClosure() bool
 	_isCovariant() bool
 	_functionReplacement() TypeImpl
 	_typeParameterReplacement() TypeImpl
 	set_isLeastClosure(v bool)
 	set_isCovariant(v bool)
-	SetEliminationTargets(v map[TypeParameterElementImpl]struct{})
+	SetEliminationTargets(v *rtOrderedSet[TypeParameterElementImpl])
 	is_LeastGreatestClosureHelper()
 }
 type leastGreatestClosureHelperObj struct {
@@ -27,7 +27,7 @@ type leastGreatestClosureHelperObj struct {
 	f_topType            TypeImpl
 	f_topFunctionType    TypeImpl
 	f_bottomType         TypeImpl
-	f_eliminationTargets map[TypeParameterElementImpl]struct{}
+	f_eliminationTargets *rtOrderedSet[TypeParameterElementImpl]
 	f__isLeastClosure    bool
 	f__isCovariant       bool
 }
@@ -40,10 +40,10 @@ func (this *leastGreatestClosureHelperObj) TypeSystem() TypeSystemImpl     { ret
 func (this *leastGreatestClosureHelperObj) TopType() TypeImpl              { return this.f_topType }
 func (this *leastGreatestClosureHelperObj) TopFunctionType() TypeImpl      { return this.f_topFunctionType }
 func (this *leastGreatestClosureHelperObj) BottomType() TypeImpl           { return this.f_bottomType }
-func (this *leastGreatestClosureHelperObj) EliminationTargets() map[TypeParameterElementImpl]struct{} {
+func (this *leastGreatestClosureHelperObj) EliminationTargets() *rtOrderedSet[TypeParameterElementImpl] {
 	return this.f_eliminationTargets
 }
-func (this *leastGreatestClosureHelperObj) SetEliminationTargets(v map[TypeParameterElementImpl]struct{}) {
+func (this *leastGreatestClosureHelperObj) SetEliminationTargets(v *rtOrderedSet[TypeParameterElementImpl]) {
 	rtAssertMutable(this.self)
 	this.f_eliminationTargets = v
 }
@@ -57,7 +57,7 @@ func (this *leastGreatestClosureHelperObj) set_isCovariant(v bool) {
 	rtAssertMutable(this.self)
 	this.f__isCovariant = v
 }
-func init_LeastGreatestClosureHelper(this *leastGreatestClosureHelperObj, self LeastGreatestClosureHelper, bottomType TypeImpl, eliminationTargets map[TypeParameterElementImpl]struct{}, topFunctionType TypeImpl, topType TypeImpl, typeSystem TypeSystemImpl) {
+func init_LeastGreatestClosureHelper(this *leastGreatestClosureHelperObj, self LeastGreatestClosureHelper, bottomType TypeImpl, eliminationTargets *rtOrderedSet[TypeParameterElementImpl], topFunctionType TypeImpl, topType TypeImpl, typeSystem TypeSystemImpl) {
 	this.self = self
 	this.f__isCovariant = true
 	this.f_bottomType = bottomType
@@ -68,7 +68,7 @@ func init_LeastGreatestClosureHelper(this *leastGreatestClosureHelperObj, self L
 	init_ReplacementVisitor(&this.replacementVisitorObj, self)
 }
 
-func NewLeastGreatestClosureHelper(bottomType TypeImpl, eliminationTargets map[TypeParameterElementImpl]struct{}, topFunctionType TypeImpl, topType TypeImpl, typeSystem TypeSystemImpl) LeastGreatestClosureHelper {
+func NewLeastGreatestClosureHelper(bottomType TypeImpl, eliminationTargets *rtOrderedSet[TypeParameterElementImpl], topFunctionType TypeImpl, topType TypeImpl, typeSystem TypeSystemImpl) LeastGreatestClosureHelper {
 	o := &leastGreatestClosureHelperObj{}
 	init_LeastGreatestClosureHelper(o, o, bottomType, eliminationTargets, topFunctionType, topType, typeSystem)
 	return o
@@ -100,8 +100,8 @@ func (this *leastGreatestClosureHelperObj) EliminateToGreatest(type_ TypeImpl) T
 	this.f__isCovariant = true
 	this.f__isLeastClosure = false
 	return func() TypeImpl {
-		if _v407 := rtAsNil[TypeImpl](type_.Accept(this.self)); _v407 != nil {
-			return _v407
+		if _v342 := rtAsNil[TypeImpl](type_.Accept(this.self)); _v342 != nil {
+			return _v342
 		}
 		return type_
 	}()
@@ -111,8 +111,8 @@ func (this *leastGreatestClosureHelperObj) EliminateToLeast(type_ TypeImpl) Type
 	this.f__isCovariant = true
 	this.f__isLeastClosure = true
 	return func() TypeImpl {
-		if _v408 := rtAsNil[TypeImpl](type_.Accept(this.self)); _v408 != nil {
-			return _v408
+		if _v343 := rtAsNil[TypeImpl](type_.Accept(this.self)); _v343 != nil {
+			return _v343
 		}
 		return type_
 	}()
@@ -121,10 +121,10 @@ func (this *leastGreatestClosureHelperObj) EliminateToLeast(type_ TypeImpl) Type
 func (this *leastGreatestClosureHelperObj) VisitFunctionType(node FunctionType) any {
 	for _, typeParameter := range node.TypeParameters() {
 		{
-			_s409 := typeParameter.Bound()
-			_ = _s409
-			if _s409 != nil && rtIs[TypeImpl](_s409) && (_s409.(TypeImpl).ReferencesAny(this.f_eliminationTargets)) {
-				var bound TypeImpl = _s409.(TypeImpl)
+			_s344 := typeParameter.Bound()
+			_ = _s344
+			if _s344 != nil && rtIs[TypeImpl](_s344) && (_s344.(TypeImpl).ReferencesAny(this.f_eliminationTargets)) {
+				var bound TypeImpl = _s344.(TypeImpl)
 				_ = bound
 				return this.self._functionReplacement()
 			}
@@ -134,7 +134,7 @@ func (this *leastGreatestClosureHelperObj) VisitFunctionType(node FunctionType) 
 }
 
 func (this *leastGreatestClosureHelperObj) VisitTypeParameterType(type_ TypeParameterType) any {
-	if rtSetHas[TypeParameterElementImpl](this.f_eliminationTargets, type_.Element().(TypeParameterElement).(TypeParameterElementImpl)) {
+	if this.f_eliminationTargets.Has(type_.Element().(TypeParameterElement).(TypeParameterElementImpl)) {
 		var replacement TypeImpl = this.self._typeParameterReplacement()
 		return replacement.WithNullability(UniteNullabilities(replacement.NullabilitySuffix(), type_.NullabilitySuffix()))
 	}
@@ -190,8 +190,8 @@ func (this *patternGreatestClosureHelperObj) ChangeVariance() {
 func (this *patternGreatestClosureHelperObj) EliminateToGreatest(type_ TypeImpl) TypeImpl {
 	this.f__isCovariant = true
 	return func() TypeImpl {
-		if _v410 := rtAsNil[TypeImpl](type_.Accept(this.self)); _v410 != nil {
-			return _v410
+		if _v345 := rtAsNil[TypeImpl](type_.Accept(this.self)); _v345 != nil {
+			return _v345
 		}
 		return type_
 	}()
