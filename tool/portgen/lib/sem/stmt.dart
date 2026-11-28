@@ -66,6 +66,30 @@ extension SemStmt on Sem {
   }
 
   String tryStmt(TryStatement s) {
+    final rt = retType;
+    final hasValue = rt != null && rt is! VoidType && !generator;
+    final ctx = TryCtx(fresh('_tr'), hasValue ? goType(rt) : null);
+    tryStack.add(ctx);
+    final text = tryInner(s);
+    tryStack.removeLast();
+    final decl = StringBuffer();
+    if (ctx.used) {
+      if (ctx.type != null) decl.write('var ${ctx.name} ${ctx.type}\n');
+      decl.write('var ${ctx.name}d bool\n');
+    }
+    final after = ctx.used ? 'if ${ctx.name}d {\n${returnText(ctx.type != null ? ctx.name : null)}}\n' : '';
+    return '$decl$text$after';
+  }
+
+  /// A return of [value] (already converted) from the current context; inside a try closure it records the value.
+  String returnText(String? value) {
+    if (tryStack.isEmpty) return value == null ? 'return\n' : 'return $value\n';
+    final c = tryStack.last;
+    c.used = true;
+    return '${c.type != null && value != null ? '${c.name} = $value\n' : ''}${c.name}d = true\nreturn\n';
+  }
+
+  String tryInner(TryStatement s) {
     final b = StringBuffer('func() {\n');
     if (s.finallyBlock != null) b.write('defer func() {\n${blockInner(s.finallyBlock!)}}()\n');
     if (s.catchClauses.isNotEmpty) {
@@ -112,6 +136,7 @@ extension SemStmt on Sem {
       final op = e.operator.lexeme;
       if (op == '++' || op == '--') return incDec(placeOf(e.operand, writeEl: e.writeElement, wt: e.writeType), op);
     }
+    if (e is PatternAssignment) return patternAssignment(e);
     if (e is ThrowExpression) return 'panic(${throwValue(e.expression)})';
     if (e is RethrowExpression) return 'panic(rtErr)';
     if (e is CascadeExpression) {
@@ -134,16 +159,53 @@ extension SemStmt on Sem {
     return '_ = $s';
   }
 
+  /// `(a, b) = f()` stores each field of the record into the assigned variables.
+  String patternAssignment(PatternAssignment e) {
+    final v = fresh('_p');
+    final sb = StringBuffer('$v := ${expr(e.expression)}\n_ = $v\n');
+    void assign(DartPattern p, String src) {
+      var q = p;
+      while (q is ParenthesizedPattern) {
+        q = q.pattern;
+      }
+      if (q is AssignedVariablePattern) {
+        final el = q.element;
+        if (el is LocalVariableElement || el is FormalParameterElement) {
+          usedLocals.add(el!);
+          sb.write('${renames[el] ?? local(el.name!)} = $src\n');
+        } else {
+          todo('pattern-assign', 'target ${q.name.lexeme}');
+        }
+      } else if (q is RecordPattern) {
+        var i = 0;
+        for (final f in q.fields) {
+          final n = f.name;
+          if (n != null) {
+            assign(f.pattern, '$src.${capitalize(f.effectiveName ?? '')}');
+          } else {
+            assign(f.pattern, '$src.F$i');
+            i++;
+          }
+        }
+      } else if (q is! WildcardPattern) {
+        todo('pattern-assign', q.runtimeType.toString());
+      }
+    }
+
+    assign(e.pattern, v);
+    return sb.toString().trimRight();
+  }
+
   bool isCallLike(String s) => RegExp(r'^[\w.\[\]]+(\[[^\]]*\])?\(').hasMatch(s) && s.endsWith(')') && !s.startsWith('len(') && !s.startsWith('cap(') && !s.startsWith('append(');
 
   String returnStmt(ReturnStatement s) {
     final e = s.expression;
     if (generator) return 'return $generatorVar\n';
-    if (e == null) return 'return\n';
+    if (e == null) return returnText(null);
     if (e is ThrowExpression) return 'panic(${throwValue(e.expression)})\n';
     final rt = retType;
-    if (rt == null || rt is VoidType) return '${exprStatement(e)}\nreturn\n';
-    return 'return ${exprAs(e, rt)}\n';
+    if (rt == null || rt is VoidType) return '${exprStatement(e)}\n${returnText(null)}';
+    return returnText(exprAs(e, rt));
   }
 
   String varDecls(VariableDeclarationList list) {
@@ -306,6 +368,8 @@ extension SemStmt on Sem {
     var rt = returnType;
     if (body.isAsynchronous && !body.isGenerator && rt is InterfaceType && rt.typeArguments.isNotEmpty) rt = rt.typeArguments.first;
     final savedRet = retType, savedGen = generator, savedVar = generatorVar;
+    final savedTry = tryStack;
+    tryStack = [];
     retType = rt;
     generator = isGen;
     if (isGen) generatorVar = fresh('_r');
@@ -317,7 +381,7 @@ extension SemStmt on Sem {
       if (isGen) {
         sb.write('return $generatorVar\n');
       } else if (nonVoid && !terminates(body.block)) {
-        sb.write('panic("unreachable")\n');
+        sb.write(goType(rt) == 'any' ? 'return nil\n' : 'panic("unreachable")\n');
       }
     } else if (body is ExpressionFunctionBody) {
       final e = body.expression;
@@ -334,6 +398,7 @@ extension SemStmt on Sem {
     retType = savedRet;
     generator = savedGen;
     generatorVar = savedVar;
+    tryStack = savedTry;
     return sb.toString();
   }
 
@@ -343,7 +408,7 @@ extension SemStmt on Sem {
     if (s is ReturnStatement) return true;
     if (s is ExpressionStatement && (s.expression is ThrowExpression || s.expression is RethrowExpression)) return true;
     if (s is IfStatement) {
-      return s.elseStatement != null && s.caseClause == null && terminates(s.thenStatement) && terminates(s.elseStatement!);
+      return s.elseStatement != null && terminates(s.thenStatement) && terminates(s.elseStatement!);
     }
     if (s is WhileStatement) {
       final c = s.condition;
@@ -438,7 +503,7 @@ extension SemStmt on Sem {
         if (c.isDefault) b.write('default:\n');
       }
       b.write('}\n');
-      return isExpr ? '$head${b}panic("unreachable")\n}()' : b.toString();
+      return isExpr ? '$head$b${cases.any((c) => c.isDefault && c.pats.isEmpty) ? '' : 'panic("unreachable")\n'}}()' : b.toString();
     }
     if (typeSwitchOk(cases, vt)) {
       b.write('switch tsv := any(${expr(scrut)}).(type) {\n');
@@ -459,7 +524,7 @@ extension SemStmt on Sem {
         b.write(body(c, r == null ? '' : bindDecls(r)));
       }
       b.write('}\n');
-      return isExpr ? '$head${b}panic("unreachable")\n}()' : b.toString();
+      return isExpr ? '$head$b${cases.any((c) => c.pats.isEmpty) ? '' : 'panic("unreachable")\n'}}()' : b.toString();
     }
     b.write('$sv := ${expr(scrut)}\n_ = $sv\nswitch {\n');
     var hasDefault = false;

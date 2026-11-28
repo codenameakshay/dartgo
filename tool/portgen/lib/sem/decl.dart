@@ -62,7 +62,16 @@ extension SemDecl on Sem {
   /// Per root member, the declaration with the most parameters: overrides may add optional ones.
   String wideKey(ExecutableElement e) => '${e is GetterElement ? 'g' : e is SetterElement ? 's' : 'm'}:${keyOf(e.enclosingElement!)}.${baseName(e)}';
 
+  String wideFind(String k) {
+    var r = k;
+    while (wideParent[r] != null && wideParent[r] != r) {
+      r = wideParent[r]!;
+    }
+    return r;
+  }
+
   void computeWide() {
+    final owners = <String, List<ExecutableElement>>{};
     for (final el in oursEls.values) {
       if (el is! InterfaceElement) continue;
       final all = <ExecutableElement>[...el.methods, ...el.getters, ...el.setters];
@@ -74,6 +83,33 @@ extension SemDecl on Sem {
         if (m.formalParameters.length > cur.formalParameters.length) wideSigs[k] = m;
         wideSigs.putIfAbsent(k, () => root);
       }
+    }
+    // A class that inherits one member from several unrelated roots needs one signature for all of them.
+    for (final el in oursEls.values) {
+      if (el is! InterfaceElement) continue;
+      final seen = <String, Set<String>>{};
+      for (final st in [el.thisType, ...el.thisType.allSupertypes]) {
+        if (!isOurs(st.element)) continue;
+        for (final m in [...st.element.methods, ...st.element.getters, ...st.element.setters]) {
+          if (m.isStatic) continue;
+          final root = canon(m);
+          seen.putIfAbsent('${root is GetterElement ? 'g' : root is SetterElement ? 's' : 'm'}:${baseName(root)}', () => {}).add(wideKey(root));
+          owners.putIfAbsent(wideKey(root), () => []).add(root);
+        }
+      }
+      for (final keys in seen.values) {
+        if (keys.length < 2) continue;
+        final first = wideFind(keys.first);
+        for (final k in keys.skip(1)) {
+          wideParent[wideFind(k)] = first;
+        }
+      }
+    }
+    for (final k in wideSigs.keys.toList()) {
+      final r = wideFind(k);
+      if (r == k) continue;
+      final a = wideSigs[k]!, b = wideSigs[r]!;
+      if (a.formalParameters.length > b.formalParameters.length) wideSigs[r] = a;
     }
   }
 
@@ -99,7 +135,7 @@ extension SemDecl on Sem {
   /// The signature every override of [el] has in Go.
   ExecutableElement sigOf(ExecutableElement el) {
     final root = canon(el);
-    final w = wideSigs[wideKey(root)];
+    final w = wideSigs[wideFind(wideKey(root))];
     if (w != null && w.formalParameters.length > root.formalParameters.length) return w;
     return root;
   }
@@ -161,7 +197,7 @@ extension SemDecl on Sem {
     final sb = StringBuffer('type $iface$tpd interface {\n');
     final embedded = <String>[];
     void emb(InterfaceType? t) {
-      if (t == null || isCore(t.element)) return;
+      if (t == null || isCore(t.element) || spec.skip.contains(t.element.name)) return;
       final g = goType(t);
       if (g == 'any') return;
       embedded.add(g);
@@ -218,6 +254,10 @@ extension SemDecl on Sem {
       if (st != null && st.isOriginVariable && identical(canon(st), st)) line(setter(f.name!), '(v ${goType(f.type)})');
       if (st == null && f.isFinal && !f.isLate && isListType(f.type) && gt != null && identical(canon(gt), gt)) line(setter(f.name!), '(v ${goType(f.type)})');
     }
+    if (hashedBases.contains(keyOf(el))) {
+      line('Equal', '(other any) bool');
+      line('Hash', '() int');
+    }
     sb.write('\tis_$iface()\n');
     sb.write('}\n');
     out.add(Chunk('iface', iface, sb.toString(), true));
@@ -234,6 +274,9 @@ extension SemDecl on Sem {
       if (f.isStatic || !declaredField(f)) continue;
       if (f.isAbstract || skipped(f.name!)) continue;
       st.write('\t${field(f.name!)} ${goType(f.type)}\n');
+    }
+    for (final x in spec.extraFields[el.name] ?? const <String>[]) {
+      st.write('\t$x\n');
     }
     st.write('}\n');
     out.add(Chunk('struct', obj, st.toString(), true));
@@ -256,6 +299,10 @@ extension SemDecl on Sem {
       }
     }
 
+    if (hashedBases.contains(keyOf(el)) && !declaresEquality(el)) {
+      out.add(Chunk('equality', iface, 'func (this *$obj$tpu) Equal(other any) bool { return any(this.self) == other }\n\nfunc (this *$obj$tpu) Hash() int { return rtHash(any(this.self)) }\n\n', true));
+    }
+
     // Constructors.
     final ctors = <ConstructorDeclaration>[];
     final fieldDecls = <FieldDeclaration>[];
@@ -274,10 +321,23 @@ extension SemDecl on Sem {
       }
     }
 
+    final suiteBase = spec.suiteBase;
+    if (suiteBase != null && !(el is ClassElement && el.isAbstract) && ctors.isEmpty && [el, ...el.allSupertypes.map((s) => s.element)].any((e) => e.name == suiteBase) && methods.any((m) => m.name.lexeme.startsWith('test_'))) {
+      final marks = <String>[];
+      for (final m in methods) {
+        for (final a in m.metadata) {
+          final n = a.name.name;
+          if (const {'failingTest', 'FailingTest', 'skippedTest', 'SkippedTest'}.contains(n)) marks.add('${quote(m.name.lexeme)}: ${quote(n.toLowerCase().replaceAll('test', ''))}');
+        }
+      }
+      out.add(Chunk('suite', iface, 'func init() {\n\tRegisterSuite(${quote(curFile)}, ${quote(el.name!)}, func() $suiteBase { return New$iface() }, map[string]string{${marks.join(', ')}})\n}\n\n', true));
+    }
+
     // Static fields.
     for (final f in fieldDecls) {
       if (!f.isStatic) continue;
       for (final v in f.fields.variables) {
+        if (spec.skip.contains('${el.name}.${v.name.lexeme}')) continue;
         out.add(chunkOf('static', v.name.lexeme, () => staticField(cls, v))!);
       }
     }
@@ -390,7 +450,7 @@ extension SemDecl on Sem {
   String? method(MethodDeclaration m, InterfaceElement owner, String iface, String obj, String tpd, String tpu) {
     final el = m.declaredFragment!.element;
     if (m.body is EmptyFunctionBody || m.isAbstract) return null;
-    if (spec.skip.contains('${owner.name}.${m.name.lexeme}')) return null;
+    if (spec.skip.contains('${owner.name}.${m.name.lexeme}') || spec.hand.contains('${owner.name}.${m.name.lexeme}')) return null;
     final name = m.name.lexeme;
     if (m.isStatic) return staticMethod(m, owner, el);
     final cn = sigOf(el);
@@ -507,6 +567,7 @@ extension SemDecl on Sem {
     final ctorName = c.name?.lexeme;
     final ce = c.declaredFragment!.element;
     final name = '${el.name}.${ctorName ?? 'new'}';
+    if (spec.hand.contains(name)) return [];
     if (c.factoryKeyword != null) {
       return [chunkOf('factory', name, () => factoryCtor(c, ce, el, iface, tpd, tpu))!];
     }
@@ -722,6 +783,7 @@ extension SemDecl on Sem {
       final fieldDecls = [for (final m in body.members) if (m is FieldDeclaration) m];
       final newFns = <String, String>{};
       for (final c in ctors) {
+        if (c.factoryKeyword != null) continue;
         final cn = c.name?.lexeme ?? 'new';
         final ch = chunkOf('enum-ctor', '${el.name}.$cn', () {
           final fps = canonParams<FormalParameter>(c.parameters.parameters, (p) => p.isNamed, (p) => p.name?.lexeme ?? '');
@@ -763,7 +825,19 @@ extension SemDecl on Sem {
       }
     }
     for (final m in body.members) {
-      if (m is MethodDeclaration && m.body is! EmptyFunctionBody) {
+      if (m is ConstructorDeclaration && m.factoryKeyword != null) {
+        final fc = chunkOf('factory', '${el.name}.${m.name?.lexeme ?? 'new'}', () {
+          final ce = m.declaredFragment!.element;
+          final fps = canonParams<FormalParameter>(m.parameters.parameters, (p) => p.isNamed, (p) => p.name?.lexeme ?? '');
+          final ps = [for (final p in fps) '${paramName(p.declaredFragment!.element)} ${goType(p.declaredFragment!.element.type)}'];
+          final saved = retType;
+          retType = ce.returnType;
+          final fb = funcBody(m.body, ce.returnType, ce.formalParameters);
+          retType = saved;
+          return 'func ${newBase(el, m.name?.lexeme)}(${ps.join(', ')}) $name {\n$fb}\n\n';
+        });
+        if (fc != null) out.add(fc);
+      } else if (m is MethodDeclaration && m.body is! EmptyFunctionBody) {
         final c = chunkOf('method', '${el.name}.${m.name.lexeme}', () {
           final me = m.declaredFragment!.element;
           if (m.isStatic) return staticMethod(m, el, me);
@@ -807,7 +881,7 @@ extension SemDecl on Sem {
     for (final m in membersOf(d)) {
       if (m is MethodDeclaration) {
         final me = m.declaredFragment!.element;
-        if (m.body is EmptyFunctionBody) continue;
+        if (m.body is EmptyFunctionBody || spec.skip.contains('${el.name}.${m.name.lexeme}')) continue;
         final c = chunkOf('ext-method', '${el.name}.${m.name.lexeme}', () {
           final nm = m.name.lexeme;
           final fnName = m.isSetter ? extFn(el, '$nm=') : extFn(el, nm);
@@ -846,6 +920,7 @@ extension SemDecl on Sem {
     out.add(Chunk('exttype', name, 'type $name${tpDecl(tps)} $body\n\n', true));
     final recv = '(this $name${tpUse(tps)})';
     for (final m in membersOf(d)) {
+      if (m is MethodDeclaration && (spec.skip.contains('${el.name}.${m.name.lexeme}') || spec.hand.contains('${el.name}.${m.name.lexeme}'))) continue;
       if (m is MethodDeclaration && m.body is! EmptyFunctionBody) {
         final me = m.declaredFragment!.element;
         final c = chunkOf('method', '${el.name}.${m.name.lexeme}', () {
