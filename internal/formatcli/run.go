@@ -401,8 +401,13 @@ func (r *runner) formatPaths(paths []string) {
 		g := &group{}
 		add := func(file, display string) {
 			j := &job{path: file, display: display, fo: r.resolve(file, display), grp: g, done: make(chan struct{}), emitted: make(chan struct{})}
-			abs, _ := filepath.Abs(file)
-			j.prev, last[abs] = last[abs], j
+			if r.o.output == "write" {
+				key, err := resolvedPath(file)
+				if err != nil {
+					key, _ = filepath.Abs(file)
+				}
+				j.prev, last[key] = last[key], j
+			}
 			jobs = append(jobs, j)
 			steps = append(steps, step{j: j})
 		}
@@ -450,6 +455,14 @@ func (r *runner) formatPaths(paths []string) {
 		}
 	}
 	wg.Wait()
+}
+
+func resolvedPath(path string) (string, error) {
+	target, err := filepath.EvalSymlinks(path)
+	if err != nil {
+		return "", err
+	}
+	return filepath.Abs(target)
 }
 
 func (j *job) format() {
