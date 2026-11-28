@@ -1,0 +1,31 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_inference/list_literal_test.dart",
+ "class": "ListLiteralTest",
+ "test": "test_noContext_noTypeArgs_spread_nullAware_typeParameter_implementsNever",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 1,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 82,
+     "length": 4,
+     "code": "diag.invalidNullAwareOperator",
+     "message": "The receiver can't be null, so the null-aware operator '?...' is unnecessary."
+    }
+   ]
+  }
+ }
+}

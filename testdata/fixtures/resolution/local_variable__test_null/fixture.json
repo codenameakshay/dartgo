@@ -1,0 +1,22 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_inference/local_variable_test.dart",
+ "class": "LocalVariableTest",
+ "test": "test_null",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 1,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/enum_with_name_values_test.dart",
+ "class": "EnumWithNameValuesTest",
+ "test": "test_name",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 5,
+     "length": 6,
+     "code": "diag.enumWithNameValues",
+     "message": "The name 'values' is not a valid name for an enum."
+    }
+   ]
+  }
+ }
+}

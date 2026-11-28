@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/relational_pattern_test.dart",
+ "class": "RelationalPatternResolutionTest",
+ "test": "test_notEqual_ofObject",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleGuardedPattern.pattern",
+   "expected": "RelationalPattern\n  operator: !=\n  operand: IntegerLiteral\n    literal: 0\n    staticType: int\n  element: dart:core::@class::Object::@method::==\n  matchedValueType: A\n"
+  }
+ ]
+}

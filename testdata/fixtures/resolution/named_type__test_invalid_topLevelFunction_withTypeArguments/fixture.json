@@ -1,0 +1,46 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/named_type_test.dart",
+ "class": "NamedTypeResolutionTest",
+ "test": "test_invalid_topLevelFunction_withTypeArguments",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 7,
+     "length": 1,
+     "code": "diag.notAType",
+     "message": "T isn't a type.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 26,
+       "length": 1,
+       "message": "The declaration of 'T' is here."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.namedType('T<int>')",
+   "expected": "NamedType\n  name: T\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  element: <testLibrary>::@function::T\n  type: InvalidType\n"
+  }
+ ]
+}

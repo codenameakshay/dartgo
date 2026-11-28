@@ -1,0 +1,22 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/avoid_function_literals_in_foreach_calls_test.dart",
+ "class": "AvoidFunctionLiteralsInForeachCalls",
+ "test": "test_functionExpression_nullAwareChain",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:avoid_function_literals_in_foreach_calls",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ }
+}

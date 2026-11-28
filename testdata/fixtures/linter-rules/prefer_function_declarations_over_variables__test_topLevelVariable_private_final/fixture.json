@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/prefer_function_declarations_over_variables_test.dart",
+ "class": "PreferFunctionDeclarationsOverVariablesTest",
+ "test": "test_topLevelVariable_private_final",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:prefer_function_declarations_over_variables",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 6,
+     "length": 10,
+     "code": "lint.prefer_function_declarations_over_variables"
+    }
+   ]
+  }
+ }
+}

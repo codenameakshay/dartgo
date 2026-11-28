@@ -1,0 +1,90 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/flutter_style_todos_test.dart",
+ "class": "FlutterStyleTodosTest",
+ "test": "test_badPatterns",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:flutter_style_todos",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 0,
+     "length": 17,
+     "code": "lint.flutter_style_todos"
+    },
+    {
+     "offset": 3,
+     "length": 14,
+     "code": "diag.todo"
+    },
+    {
+     "offset": 18,
+     "length": 17,
+     "code": "lint.flutter_style_todos"
+    },
+    {
+     "offset": 36,
+     "length": 17,
+     "code": "lint.flutter_style_todos"
+    },
+    {
+     "offset": 54,
+     "length": 27,
+     "code": "lint.flutter_style_todos"
+    },
+    {
+     "offset": 57,
+     "length": 24,
+     "code": "diag.todo"
+    },
+    {
+     "offset": 82,
+     "length": 18,
+     "code": "lint.flutter_style_todos"
+    },
+    {
+     "offset": 85,
+     "length": 15,
+     "code": "diag.todo"
+    },
+    {
+     "offset": 101,
+     "length": 28,
+     "code": "lint.flutter_style_todos"
+    },
+    {
+     "offset": 130,
+     "length": 28,
+     "code": "lint.flutter_style_todos"
+    },
+    {
+     "offset": 159,
+     "length": 28,
+     "code": "lint.flutter_style_todos"
+    },
+    {
+     "offset": 191,
+     "length": 53,
+     "code": "diag.todo"
+    },
+    {
+     "offset": 245,
+     "length": 64,
+     "code": "lint.flutter_style_todos"
+    }
+   ]
+  }
+ }
+}

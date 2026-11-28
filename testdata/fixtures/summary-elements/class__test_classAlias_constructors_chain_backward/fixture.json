@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_classAlias_constructors_chain_backward",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          constructors\n            #F2 isOriginDeclaration named (nameOffset:14) (firstTokenOffset:12) (offset:14)\n              element: <testLibrary>::@class::A::@constructor::named\n              typeName: A\n              typeNameOffset: 12\n              periodOffset: 13\n        #F3 isMixinApplication class C (nameOffset:32) (firstTokenOffset:26) (offset:32)\n          element: <testLibrary>::@class::C\n          constructors\n            #F4 isOriginMixinApplication named (nameOffset:<null>) (firstTokenOffset:<null>) (offset:32)\n              element: <testLibrary>::@class::C::@constructor::named\n              typeName: C\n        #F5 isMixinApplication class B (nameOffset:52) (firstTokenOffset:46) (offset:52)\n          element: <testLibrary>::@class::B\n          constructors\n            #F6 isOriginMixinApplication named (nameOffset:<null>) (firstTokenOffset:<null>) (offset:52)\n              element: <testLibrary>::@class::B::@constructor::named\n              typeName: B\n      mixins\n        #F7 mixin M (nameOffset:73) (firstTokenOffset:67) (offset:73)\n          element: <testLibrary>::@mixin::M\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      constructors\n        isOriginDeclaration named\n          reference: <testLibrary>::@class::A::@constructor::named\n          firstFragment: #F2\n    isMixinApplication isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F3\n      supertype: B\n      mixins\n        M\n      constructors\n        isOriginMixinApplication named\n          reference: <testLibrary>::@class::C::@constructor::named\n          firstFragment: #F4\n          constantInitializers\n            SuperConstructorInvocation\n              superKeyword: super @0\n              period: . @0\n              constructorName: SimpleIdentifier\n                token: named @-1\n                element: <testLibrary>::@class::B::@constructor::named\n                staticType: null\n              argumentList: ArgumentList\n                leftParenthesis: ( @0\n                rightParenthesis: ) @0\n              element: <testLibrary>::@class::B::@constructor::named\n          superConstructor: <testLibrary>::@class::B::@constructor::named\n    isMixinApplication isSimplyBounded class B\n      reference: <testLibrary>::@class::B\n      firstFragment: #F5\n      supertype: A\n      mixins\n        M\n      constructors\n        isOriginMixinApplication named\n          reference: <testLibrary>::@class::B::@constructor::named\n          firstFragment: #F6\n          constantInitializers\n            SuperConstructorInvocation\n              superKeyword: super @0\n              period: . @0\n              constructorName: SimpleIdentifier\n                token: named @-1\n                element: <testLibrary>::@class::A::@constructor::named\n                staticType: null\n              argumentList: ArgumentList\n                leftParenthesis: ( @0\n                rightParenthesis: ) @0\n              element: <testLibrary>::@class::A::@constructor::named\n          superConstructor: <testLibrary>::@class::A::@constructor::named\n  mixins\n    isSimplyBounded mixin M\n      reference: <testLibrary>::@mixin::M\n      firstFragment: #F7\n      superclassConstraints\n        Object\n"
+ }
+}

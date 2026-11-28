@@ -1,0 +1,44 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/pattern_variable_declaration_statement_test.dart",
+ "class": "PatternVariableDeclarationStatementResolutionTest",
+ "test": "test_var_untyped_multiple",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 33,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'a' isn't used."
+    },
+    {
+     "offset": 36,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'b' isn't used."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singlePatternVariableDeclarationStatement",
+   "expected": "PatternVariableDeclarationStatement\n  declaration: PatternVariableDeclaration\n    keyword: var\n    pattern: RecordPattern\n      leftParenthesis: (\n      fields\n        PatternField\n          pattern: DeclaredVariablePattern\n            name: a\n            declaredFragment: isPublic a@33\n              element: hasImplicitType isPublic\n                type: int\n            matchedValueType: int\n          element: <null>\n        PatternField\n          pattern: DeclaredVariablePattern\n            name: b\n            declaredFragment: isPublic b@36\n              element: hasImplicitType isPublic\n                type: String\n            matchedValueType: String\n          element: <null>\n      rightParenthesis: )\n      matchedValueType: (int, String)\n    equals: =\n    expression: SimpleIdentifier\n      token: x\n      element: <testLibrary>::@function::f::@formalParameter::x\n      staticType: (int, String)\n    patternTypeSchema: (_, _)\n  semicolon: ;\n"
+  }
+ ]
+}

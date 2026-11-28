@@ -1,0 +1,29 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/constant_pattern_with_non_constant_expression_test.dart",
+ "class": "ConstantPatternWithNonConstantExpressionTest",
+ "test": "test_importPrefix_class_field_notConst",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleGuardedPattern",
+   "expected": "GuardedPattern\n  pattern: ConstantPattern\n    expression: PropertyAccess\n      target: PrefixedIdentifier\n        prefix: SimpleIdentifier\n          token: prefix\n          element: <testLibraryFragment>::@prefix::prefix\n          staticType: null\n        period: .\n        identifier: SimpleIdentifier\n          token: A\n          element: package:test/a.dart::@class::A\n          staticType: null\n        element: package:test/a.dart::@class::A\n        staticType: null\n      operator: .\n      propertyName: SimpleIdentifier\n        token: a\n        element: package:test/a.dart::@class::A::@getter::a\n        staticType: int\n      staticType: int\n    matchedValueType: dynamic\n"
+  }
+ ]
+}

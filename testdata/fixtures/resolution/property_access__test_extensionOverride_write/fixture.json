@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/property_access_test.dart",
+ "class": "PropertyAccessResolutionTest",
+ "test": "test_extensionOverride_write",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.assignment('foo = 1')",
+   "expected": "AssignmentExpression\n  leftHandSide: PropertyAccess\n    target: ExtensionOverride\n      name: E\n      argumentList: ArgumentList\n        leftParenthesis: (\n        arguments\n          SimpleIdentifier\n            token: a\n            correspondingParameter: <null>\n            element: <testLibrary>::@function::f::@formalParameter::a\n            staticType: A\n        rightParenthesis: )\n      element: <testLibrary>::@extension::E\n      extendedType: A\n      staticType: null\n    operator: .\n    propertyName: SimpleIdentifier\n      token: foo\n      element: <null>\n      staticType: null\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 1\n    correspondingParameter: <testLibrary>::@extension::E::@setter::foo::@formalParameter::_\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <testLibrary>::@extension::E::@setter::foo\n  writeType: int\n  element: <null>\n  staticType: int\n"
+  }
+ ]
+}

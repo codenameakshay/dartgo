@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/enum_test.dart",
+ "class": "EnumDeclarationResolutionTest",
+ "test": "test_constructor_unresolved_unnamed",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 11,
+     "length": 1,
+     "code": "diag.undefinedEnumConstructorUnnamed",
+     "message": "The enum doesn't have an unnamed constructor."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.enumConstantDeclaration('v(')",
+   "expected": "EnumConstantDeclaration\n  name: v\n  arguments: EnumConstantArguments\n    argumentList: ArgumentList\n      leftParenthesis: (\n      arguments\n        IntegerLiteral\n          literal: 42\n          correspondingParameter: <null>\n          staticType: int\n      rightParenthesis: )\n  constructorElement: <null>\n  declaredFragment: <testLibraryFragment> v@11\n"
+  }
+ ]
+}

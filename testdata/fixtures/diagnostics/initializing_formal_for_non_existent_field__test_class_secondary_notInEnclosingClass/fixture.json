@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/initializing_formal_for_non_existent_field_test.dart",
+ "class": "InitializingFormalForNonExistentFieldTest",
+ "test": "test_class_secondary_notInEnclosingClass",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 49,
+     "length": 6,
+     "code": "diag.initializingFormalForNonExistentField",
+     "message": "'x' isn't a field in the enclosing class."
+    }
+   ]
+  }
+ }
+}

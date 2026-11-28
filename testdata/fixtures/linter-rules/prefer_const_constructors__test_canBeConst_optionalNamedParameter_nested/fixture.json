@@ -1,0 +1,35 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/prefer_const_constructors_test.dart",
+ "class": "PreferConstConstructorsTest",
+ "test": "test_canBeConst_optionalNamedParameter_nested",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:prefer_const_constructors",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 59,
+     "length": 21,
+     "code": "lint.prefer_const_constructors"
+    },
+    {
+     "offset": 72,
+     "length": 5,
+     "code": "lint.prefer_const_constructors"
+    }
+   ]
+  }
+ }
+}

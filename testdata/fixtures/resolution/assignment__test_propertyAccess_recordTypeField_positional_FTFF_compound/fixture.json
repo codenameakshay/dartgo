@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "AssignmentExpressionResolutionTest",
+ "test": "test_propertyAccess_recordTypeField_positional_FTFF_compound",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 83,
+     "length": 2,
+     "code": "diag.assignmentToFinalNoSetter",
+     "message": "There isn't a setter named '$3' in class 'E'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.assignment('+= 0')",
+   "expected": "AssignmentExpression\n  leftHandSide: PropertyAccess\n    target: SimpleIdentifier\n      token: r\n      element: <testLibrary>::@function::f::@formalParameter::r\n      staticType: (int, String)\n    operator: .\n    propertyName: SimpleIdentifier\n      token: $3\n      element: <null>\n      staticType: null\n    staticType: null\n  operator: +=\n  rightHandSide: IntegerLiteral\n    literal: 0\n    correspondingParameter: dart:core::@class::num::@method::+::@formalParameter::other\n    staticType: int\n  readElement: <testLibrary>::@extension::E::@getter::$3\n  readType: int\n  writeElement: <testLibrary>::@extension::E::@getter::$3\n  writeType: InvalidType\n  element: dart:core::@class::num::@method::+\n  staticType: int\n"
+  }
+ ]
+}

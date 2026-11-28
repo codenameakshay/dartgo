@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_reference_test.dart",
+ "class": "FunctionReferenceResolutionTest",
+ "test": "test_instanceMethod_explicitReceiver_variable_promoted",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.functionReference('expectStaticType<Exactly<int>>;')",
+   "expected": "FunctionReference\n  function: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: x\n      element: x@22\n      staticType: int\n    period: .\n    identifier: SimpleIdentifier\n      token: expectStaticType\n      element: SubstitutedMethodElementImpl\n        baseElement: <testLibrary>::@extension::StaticType::@method::expectStaticType\n        substitution: {T: int, X: X}\n      staticType: void Function<X extends int Function(int)>()\n    element: SubstitutedMethodElementImpl\n      baseElement: <testLibrary>::@extension::StaticType::@method::expectStaticType\n      substitution: {T: int, X: X}\n    staticType: void Function<X extends int Function(int)>()\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: Exactly\n        typeArguments: TypeArgumentList\n          leftBracket: <\n          arguments\n            NamedType\n              name: int\n              element: dart:core::@class::int\n              type: int\n          rightBracket: >\n        element: <testLibrary>::@typeAlias::Exactly\n        type: int Function(int)\n          alias: <testLibrary>::@typeAlias::Exactly\n            typeArguments\n              int\n    rightBracket: >\n  staticType: void Function()\n  typeArgumentTypes\n    int Function(int)\n      alias: <testLibrary>::@typeAlias::Exactly\n        typeArguments\n          int\n"
+  }
+ ]
+}

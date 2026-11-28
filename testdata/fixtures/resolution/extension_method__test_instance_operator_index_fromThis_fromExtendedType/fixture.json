@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/extension_method_test.dart",
+ "class": "ExtensionMethodsInternalReferenceTest",
+ "test": "test_instance_operator_index_fromThis_fromExtendedType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.index('this[2]')",
+   "expected": "IndexExpression\n  target: ThisExpression\n    thisKeyword: this\n    staticType: C\n  leftBracket: [\n  index: IntegerLiteral\n    literal: 2\n    correspondingParameter: <testLibrary>::@class::C::@method::[]::@formalParameter::index\n    staticType: int\n  rightBracket: ]\n  element: <testLibrary>::@class::C::@method::[]\n  staticType: void\n"
+  }
+ ]
+}

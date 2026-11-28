@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/constant_pattern_test.dart",
+ "class": "ConstantPatternResolutionTest",
+ "test": "test_expression_integerLiteral_contextType_double",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleGuardedPattern.pattern",
+   "expected": "ConstantPattern\n  expression: IntegerLiteral\n    literal: 0\n    staticType: double\n  matchedValueType: double\n"
+  }
+ ]
+}

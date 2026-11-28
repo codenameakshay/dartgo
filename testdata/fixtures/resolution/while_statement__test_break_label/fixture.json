@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/while_statement_test.dart",
+ "class": "WhileStatementResolutionTest",
+ "test": "test_break_label",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleLabeledStatement",
+   "expected": "LabeledStatement\n  labels\n    Label\n      name: L\n      colon: :\n      declaredFragment: <testLibraryFragment> L@13\n  statement: WhileStatement\n    whileKeyword: while\n    leftParenthesis: (\n    condition: BooleanLiteral\n      literal: true\n      staticType: bool\n    rightParenthesis: )\n    body: Block\n      leftBracket: {\n      statements\n        BreakStatement\n          breakKeyword: break\n          label: LabelReference\n            name: L\n            element: L@13\n          semicolon: ;\n      rightBracket: }\n"
+  }
+ ]
+}

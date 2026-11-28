@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_rewrite_nullShorting",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.functionExpressionInvocation('content()')",
+   "expected": "FunctionExpressionInvocation\n  function: PropertyAccess\n    target: PropertyAccess\n      target: ParenthesizedExpression\n        leftParenthesis: (\n        expression: AsExpression\n          expression: NullLiteral\n            literal: null\n            staticType: Null\n          asOperator: as\n          type: NamedType\n            name: B\n            question: ?\n            element: <testLibrary>::@class::B\n            type: B?\n          staticType: B?\n        rightParenthesis: )\n        staticType: B?\n      operator: ?.\n      propertyName: SimpleIdentifier\n        token: a\n        element: <testLibrary>::@class::B::@getter::a\n        staticType: A\n      staticType: A\n    operator: .\n    propertyName: SimpleIdentifier\n      token: content\n      element: <testLibrary>::@class::A::@getter::content\n      staticType: String Function()\n    staticType: String Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: String Function()\n  staticType: String?\n"
+  }
+ ]
+}

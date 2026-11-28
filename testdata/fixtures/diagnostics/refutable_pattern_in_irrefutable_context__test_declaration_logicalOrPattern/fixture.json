@@ -1,0 +1,44 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/refutable_pattern_in_irrefutable_context_test.dart",
+ "class": "RefutablePatternInIrrefutableContextTest",
+ "test": "test_declaration_logicalOrPattern",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 18,
+     "length": 6,
+     "code": "diag.refutablePatternInIrrefutableContext",
+     "message": "Refutable patterns can't be used in an irrefutable context."
+    },
+    {
+     "offset": 20,
+     "length": 4,
+     "code": "diag.deadCode",
+     "message": "Dead code."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singlePatternVariableDeclaration",
+   "expected": "PatternVariableDeclaration\n  keyword: var\n  pattern: ParenthesizedPattern\n    leftParenthesis: (\n    pattern: LogicalOrPattern\n      leftOperand: WildcardPattern\n        name: _\n        matchedValueType: int\n      operator: ||\n      rightOperand: WildcardPattern\n        name: _\n        matchedValueType: int\n      matchedValueType: int\n    rightParenthesis: )\n    matchedValueType: int\n  equals: =\n  expression: IntegerLiteral\n    literal: 0\n    staticType: int\n  patternTypeSchema: _\n"
+  }
+ ]
+}

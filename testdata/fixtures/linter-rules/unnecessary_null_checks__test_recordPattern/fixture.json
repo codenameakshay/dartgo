@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/unnecessary_null_checks_test.dart",
+ "class": "UnnecessaryNullChecksTest",
+ "test": "test_recordPattern",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:unnecessary_null_checks",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 29,
+     "length": 1,
+     "code": "lint.unnecessary_null_checks"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/dot_shorthand_invocation_test.dart",
+ "class": "DotShorthandInvocationResolutionTest",
+ "test": "test_typeParameters_notAssignable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 105,
+     "length": 9,
+     "code": "diag.invalidAssignment",
+     "message": "A value of type 'C<int>' can't be assigned to a variable of type 'C<bool>'."
+    }
+   ]
+  }
+ }
+}

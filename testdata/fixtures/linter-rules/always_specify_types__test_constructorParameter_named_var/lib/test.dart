@@ -1,0 +1,4 @@
+// @dart = 3.10
+class C {
+  C({var p1, required var p2});
+}

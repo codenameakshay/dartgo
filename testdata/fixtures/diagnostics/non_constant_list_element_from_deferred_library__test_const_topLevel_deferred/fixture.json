@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/non_constant_list_element_from_deferred_library_test.dart",
+ "class": "NonConstantListElementFromDeferredLibraryTest",
+ "test": "test_const_topLevel_deferred",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 51,
+     "length": 1,
+     "code": "diag.nonConstantListElementFromDeferredLibrary",
+     "message": "Constant values from a deferred library can't be used as values in a 'const' list literal."
+    }
+   ]
+  }
+ }
+}

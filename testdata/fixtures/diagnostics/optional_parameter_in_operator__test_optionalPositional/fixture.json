@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/optional_parameter_in_operator_test.dart",
+ "class": "OptionalParameterInOperatorTest",
+ "test": "test_optionalPositional",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 28,
+     "length": 13,
+     "code": "diag.optionalParameterInOperator",
+     "message": "Optional parameters aren't allowed when defining an operator."
+    }
+   ]
+  }
+ }
+}

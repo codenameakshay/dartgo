@@ -1,0 +1,70 @@
+summary-elements: 2264 tests, 2093 extracted, 171 skipped
+  93	no checkElementText
+  22	map element
+  20	no code written
+  18	statement CascadeExpressionImpl
+  11	assignment declaredVariables
+  3	marked skippedTest
+  3	statement IfStatementImpl
+  1	unsupported expression MethodInvocationImpl
+diagnostics: 9929 tests, 9188 extracted, 741 skipped
+  301	package config builder
+  90	class overrides testPackageRootPath
+  51	unsupported call _addDartFooLibrary
+  49	package config option angularMeta
+  41	marked skippedTest
+  34	package config option flutter
+  33	strict casts run twice
+  28	no code written
+  27	class mixin DeadCodeTestCases_Language212
+  23	unknown identifier testPackageLibSrcFile
+  14	class mixin InvalidExportOfInternalElementTest
+  12	unsupported expression MethodInvocationImpl
+  9	marked failingTest
+  9	class mixin LintRegistrationMixin
+  6	unknown property ExperimentStatus.currentVersion
+  2	unsupported call _configureTestPackageLanguageVersion
+  1	assignment declaredVariables
+  1	file outside the test package: /home/foo/bar/lib/a.dart
+  1	unknown identifier workspaceThirdPartyDartPath
+  1	class overrides collectionIncludedPaths
+  1	file outside the test package: Instance of 'Raw'/lib/js.dart
+  1	file outside the test package: Instance of 'Raw'/lib/ui.dart
+  1	unknown identifier testPackageDartToolPath
+  1	unknown identifier testPackageImplementationFilePath
+  1	unknown property latestVersion.major
+  1	statement SimpleIdentifierImpl
+  1	unsupported call deleteFile
+  1	call on analysisDriver.changeFile2
+resolution: 3250 tests, 3150 extracted, 100 skipped
+  22	no code written
+  21	class mixin BinaryExpressionResolutionTestCases
+  18	class overrides additionalMockSdkLibraries
+  13	class mixin GenericTypeAliasResolutionTestCases
+  7	marked failingTest
+  6	assignment declaredVariables
+  3	marked skippedTest
+  2	unknown identifier _currentLanguageVersion
+  2	assignment enableIndex
+  2	assignment librarySummaryFiles
+  2	class mixin HorizontalInferenceTestCases
+  1	statement FunctionDeclarationStatementImpl
+  1	statement AsExpressionImpl
+linter-rules: 5774 tests, 4738 extracted, 1036 skipped
+  277	needs the mock flutter package
+  256	needs the mock TestReflectiveLoader package
+  243	class overrides testPackageRootPath
+  46	unsupported call _testCasts
+  46	unsupported call _testChecks
+  46	needs the mock Fixnum package
+  36	call on analyzerLibSource.copyTo
+  26	marked failingTest
+  20	no code written
+  12	unsupported call testVersion
+  11	unknown identifier testPackagePubspecPath
+  7	call on packageConfigBuilder.add
+  3	statement ForStatementImpl
+  3	unknown identifier testFileName
+  2	unknown identifier actualEnumSource
+  1	class overrides testPackageLibPath
+  1	unsupported call writePackageConfig

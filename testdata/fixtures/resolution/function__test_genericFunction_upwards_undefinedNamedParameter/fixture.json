@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_inference/function_test.dart",
+ "class": "FunctionTest",
+ "test": "test_genericFunction_upwards_undefinedNamedParameter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 44,
+     "length": 1,
+     "code": "diag.undefinedNamedParameter",
+     "message": "The named parameter 'z' isn't defined."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodInvocation('foo(')",
+   "expected": "MethodInvocation\n  methodName: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@function::foo\n    staticType: void Function<T>(T, T)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 1\n        correspondingParameter: SubstitutedFormalParameterElementImpl\n          baseElement: <testLibrary>::@function::foo::@formalParameter::x\n          substitution: {T: int}\n        staticType: int\n      IntegerLiteral\n        literal: 2\n        correspondingParameter: SubstitutedFormalParameterElementImpl\n          baseElement: <testLibrary>::@function::foo::@formalParameter::y\n          substitution: {T: int}\n        staticType: int\n      NamedArgument\n        name: z\n        colon: :\n        argumentExpression: IntegerLiteral\n          literal: 3\n          staticType: int\n        correspondingParameter: <null>\n    rightParenthesis: )\n  staticInvokeType: void Function(int, int)\n  staticType: void\n  typeArgumentTypes\n    int\n"
+  }
+ ]
+}

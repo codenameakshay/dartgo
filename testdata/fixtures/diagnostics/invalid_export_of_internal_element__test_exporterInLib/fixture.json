@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_export_of_internal_element_test.dart",
+ "class": "InvalidExportOfInternalElement_PackageBuildPackageTest",
+ "test": "test_exporterInLib",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/bar.dart"
+  ],
+  "expected": {
+   "lib/bar.dart": [
+    {
+     "offset": 0,
+     "length": 35,
+     "code": "diag.invalidExportOfInternalElement",
+     "message": "The member 'One' can't be exported as a part of a package's public API."
+    }
+   ]
+  }
+ }
+}

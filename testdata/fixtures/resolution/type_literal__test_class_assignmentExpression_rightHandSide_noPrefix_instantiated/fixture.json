@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_literal_test.dart",
+ "class": "TypeLiteralResolutionTest",
+ "test": "test_class_assignmentExpression_rightHandSide_noPrefix_instantiated",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.typeLiteral('C<int>')",
+   "expected": "TypeLiteral\n  type: NamedType\n    name: C\n    typeArguments: TypeArgumentList\n      leftBracket: <\n      arguments\n        NamedType\n          name: int\n          element: dart:core::@class::int\n          type: int\n      rightBracket: >\n    element: <testLibrary>::@class::C\n    type: C<int>\n  correspondingParameter: <testLibrary>::@setter::t::@formalParameter::value\n  staticType: Type\n"
+  }
+ ]
+}

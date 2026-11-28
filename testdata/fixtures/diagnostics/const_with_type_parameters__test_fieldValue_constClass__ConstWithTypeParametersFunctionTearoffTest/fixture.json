@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/const_with_type_parameters_test.dart",
+ "class": "ConstWithTypeParametersFunctionTearoffTest",
+ "test": "test_fieldValue_constClass",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 33,
+     "length": 5,
+     "code": "diag.constConstructorWithFieldInitializedByNonConst",
+     "message": "Can't define the 'const' constructor because the field 'x' is initialized with a non-constant value."
+    },
+    {
+     "offset": 58,
+     "length": 1,
+     "code": "diag.constWithTypeParametersFunctionTearoff",
+     "message": "A constant function tearoff can't use a type parameter as a type argument."
+    }
+   ]
+  }
+ }
+}

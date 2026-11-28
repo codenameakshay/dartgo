@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/switch_on_type_test.dart",
+ "class": "SwitchStatementOnTypeTest",
+ "test": "test_runtimeTypeToString",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:switch_on_type",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 26,
+     "length": 24,
+     "code": "lint.switch_on_type"
+    }
+   ]
+  }
+ }
+}

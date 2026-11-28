@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/non_constant_list_element_test.dart",
+ "class": "NonConstantListElementTest",
+ "test": "test_const_ifElement_thenElseTrue_finalElse",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 54,
+     "length": 1,
+     "code": "diag.nonConstantListElement",
+     "message": "The values in a const list literal must be constants."
+    }
+   ]
+  }
+ }
+}

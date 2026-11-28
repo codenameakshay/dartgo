@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/function_type_annotation_test.dart",
+ "class": "FunctionTypeAnnotationElementTest",
+ "test": "test_genericFunction_typeParameter_asTypedefArgument",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      typeAliases\n        #F1 F1 (nameOffset:8) (firstTokenOffset:0) (offset:8)\n          element: <testLibrary>::@typeAlias::F1\n        #F2 F2 (nameOffset:43) (firstTokenOffset:35) (offset:43)\n          element: <testLibrary>::@typeAlias::F2\n          typeParameters\n            #F3 V2 (nameOffset:46) (firstTokenOffset:46) (offset:46)\n              element: #E0 V2\n  typeAliases\n    isSimplyBounded F1\n      reference: <testLibrary>::@typeAlias::F1\n      firstFragment: #F1\n      aliasedType: dynamic Function<V1>(V1 Function())\n    isSimplyBounded F2\n      reference: <testLibrary>::@typeAlias::F2\n      firstFragment: #F2\n      typeParameters\n        #E0 V2\n          firstFragment: #F3\n      aliasedType: V2 Function()\n"
+ }
+}

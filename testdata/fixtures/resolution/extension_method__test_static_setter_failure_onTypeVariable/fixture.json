@@ -1,0 +1,31 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/extension_method_test.dart",
+ "class": "ExtensionMethodsExternalReferenceTest",
+ "test": "test_static_setter_failure_onTypeVariable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 96,
+     "length": 3,
+     "code": "diag.undefinedSetter",
+     "message": "The setter 'foo' isn't defined for the type 'String'."
+    }
+   ]
+  }
+ }
+}

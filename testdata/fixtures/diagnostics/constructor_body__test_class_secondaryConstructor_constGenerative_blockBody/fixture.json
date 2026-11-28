@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/constructor_body_test.dart",
+ "class": "ConstructorBodyTest",
+ "test": "test_class_secondaryConstructor_constGenerative_blockBody",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 22,
+     "length": 1,
+     "code": "diag.constConstructorWithBody",
+     "message": "Const constructors can't have a body."
+    }
+   ]
+  }
+ }
+}

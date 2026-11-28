@@ -1,0 +1,38 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/ambiguous_extension_member_access_test.dart",
+ "class": "AmbiguousExtensionMemberAccessTest",
+ "test": "test_getter_getter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 98,
+     "length": 1,
+     "code": "diag.ambiguousExtensionMemberAccessTwo",
+     "message": "A member named 'a' is defined in 'extension E1 on int' and 'extension E2 on int', and neither is more specific."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.propertyAccess('0.a')",
+   "expected": "PropertyAccess\n  target: IntegerLiteral\n    literal: 0\n    staticType: int\n  operator: .\n  propertyName: SimpleIdentifier\n    token: a\n    element: <null>\n    staticType: InvalidType\n  staticType: InvalidType\n"
+  }
+ ]
+}

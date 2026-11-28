@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/top_level_variable_test.dart",
+ "class": "TopLevelVariableElementTest",
+ "test": "test_variable_functionTyped_nested_invalid_functionTypedFormal",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      topLevelVariables\n        #F1 isFinal isOriginDeclaration isStatic foo (nameOffset:38) (firstTokenOffset:38) (offset:38)\n          element: <testLibrary>::@topLevelVariable::foo\n          inducedGetter: #F2\n      getters\n        #F2 isComplete isOriginVariable isStatic foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:38)\n          element: <testLibrary>::@getter::foo\n          inducingVariable: #F1\n  topLevelVariables\n    isFinal isOriginDeclaration isStatic foo\n      reference: <testLibrary>::@topLevelVariable::foo\n      firstFragment: #F1\n      type: int Function(int, {void Function() fn})?\n      getter: <testLibrary>::@getter::foo\n  getters\n    isOriginVariable isStatic foo\n      reference: <testLibrary>::@getter::foo\n      firstFragment: #F2\n      returnType: int Function(int, {void Function() fn})?\n      variable: <testLibrary>::@topLevelVariable::foo\n"
+ }
+}

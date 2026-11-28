@@ -1,0 +1,4 @@
+enum Foo {
+  bar,
+  Baz,
+}

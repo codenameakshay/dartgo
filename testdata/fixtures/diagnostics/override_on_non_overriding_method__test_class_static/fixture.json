@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/override_on_non_overriding_method_test.dart",
+ "class": "OverrideOnNonOverridingMethodTest",
+ "test": "test_class_static",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 58,
+     "length": 3,
+     "code": "diag.overrideOnNonOverridingMethod",
+     "message": "The method doesn't override an inherited method."
+    }
+   ]
+  }
+ }
+}

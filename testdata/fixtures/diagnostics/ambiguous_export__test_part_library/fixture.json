@@ -1,0 +1,32 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/ambiguous_export_test.dart",
+ "class": "AmbiguousExportTest",
+ "test": "test_part_library",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/a.dart",
+   "lib/b.dart"
+  ],
+  "expected": {
+   "lib/b.dart": [
+    {
+     "offset": 25,
+     "length": 11,
+     "code": "diag.ambiguousExport",
+     "message": "The name 'N' is defined in the libraries 'package:test/lib1.dart' and 'package:test/lib2.dart'."
+    }
+   ]
+  }
+ }
+}

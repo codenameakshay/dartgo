@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_inference/extension_methods_test.dart",
+ "class": "ExtensionMethodsTest",
+ "test": "test_implicit_targetTypeParameter_hasBound_propertyAccess_setter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.assignment('(x).test')",
+   "expected": "AssignmentExpression\n  leftHandSide: PropertyAccess\n    target: ParenthesizedExpression\n      leftParenthesis: (\n      expression: SimpleIdentifier\n        token: x\n        element: <testLibrary>::@function::f::@formalParameter::x\n        staticType: S\n      rightParenthesis: )\n      staticType: S\n    operator: .\n    propertyName: SimpleIdentifier\n      token: test\n      element: <null>\n      staticType: null\n    staticType: null\n  operator: =\n  rightHandSide: MethodInvocation\n    methodName: SimpleIdentifier\n      token: g\n      element: <testLibrary>::@function::g\n      staticType: T Function<T>()\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    correspondingParameter: SubstitutedFormalParameterElementImpl\n      baseElement: <testLibrary>::@extension::Test::@setter::test::@formalParameter::_\n      substitution: {T: S}\n    staticInvokeType: S Function()\n    staticType: S\n    typeArgumentTypes\n      S\n  readElement: <null>\n  readType: null\n  writeElement: SubstitutedSetterElementImpl\n    baseElement: <testLibrary>::@extension::Test::@setter::test\n    substitution: {T: S}\n  writeType: S\n  element: <null>\n  staticType: S\n"
+  }
+ ]
+}

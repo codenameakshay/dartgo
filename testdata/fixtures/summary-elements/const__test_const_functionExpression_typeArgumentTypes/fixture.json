@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/const_test.dart",
+ "class": "ConstElementTest",
+ "test": "test_const_functionExpression_typeArgumentTypes",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      topLevelVariables\n        #F1 hasInitializer isConst isOriginDeclaration isStatic v (nameOffset:44) (firstTokenOffset:44) (offset:44)\n          element: <testLibrary>::@topLevelVariable::v\n          initializer: expression_0\n            FunctionReference\n              function: SimpleIdentifier\n                token: f @48\n                element: <testLibrary>::@function::f\n                staticType: void Function<T>(T)\n              staticType: void Function(int)\n              typeArgumentTypes\n                int\n          inducedGetter: #F2\n      getters\n        #F2 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:44)\n          element: <testLibrary>::@getter::v\n          inducingVariable: #F1\n      functions\n        #F3 isComplete isOriginDeclaration isStatic f (nameOffset:5) (firstTokenOffset:0) (offset:5)\n          element: <testLibrary>::@function::f\n          typeParameters\n            #F4 T (nameOffset:7) (firstTokenOffset:7) (offset:7)\n              element: #E0 T\n          formalParameters\n            #F5 requiredPositional isOriginDeclaration a (nameOffset:12) (firstTokenOffset:10) (offset:12)\n              element: <testLibrary>::@function::f::@formalParameter::a\n  topLevelVariables\n    hasInitializer isConst isOriginDeclaration isStatic v\n      reference: <testLibrary>::@topLevelVariable::v\n      firstFragment: #F1\n      type: void Function(int)\n      constantInitializer\n        fragment: #F1\n        expression: expression_0\n      getter: <testLibrary>::@getter::v\n  getters\n    isOriginVariable isStatic v\n      reference: <testLibrary>::@getter::v\n      firstFragment: #F2\n      returnType: void Function(int)\n      variable: <testLibrary>::@topLevelVariable::v\n  functions\n    isOriginDeclaration isStatic f\n      reference: <testLibrary>::@function::f\n      firstFragment: #F3\n      typeParameters\n        #E0 T\n          firstFragment: #F4\n      formalParameters\n        #E1 requiredPositional a\n          firstFragment: #F5\n          type: T\n      returnType: void\n"
+ }
+}

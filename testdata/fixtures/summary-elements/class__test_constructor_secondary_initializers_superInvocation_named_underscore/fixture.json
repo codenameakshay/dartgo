@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_constructor_secondary_initializers_superInvocation_named_underscore",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          constructors\n            #F2 isConst isOriginDeclaration _ (nameOffset:20) (firstTokenOffset:12) (offset:20)\n              element: <testLibrary>::@class::A::@constructor::_\n              typeName: A\n              typeNameOffset: 18\n              periodOffset: 19\n        #F3 hasExtendsClause class B (nameOffset:34) (firstTokenOffset:28) (offset:34)\n          element: <testLibrary>::@class::B\n          constructors\n            #F4 isComplete isConst isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:50) (offset:56)\n              element: <testLibrary>::@class::B::@constructor::new\n              typeName: B\n              typeNameOffset: 56\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      constructors\n        isConst isOriginDeclaration _\n          reference: <testLibrary>::@class::A::@constructor::_\n          firstFragment: #F2\n    isSimplyBounded class B\n      reference: <testLibrary>::@class::B\n      firstFragment: #F3\n      supertype: A\n      constructors\n        isConst isOriginDeclaration new\n          reference: <testLibrary>::@class::B::@constructor::new\n          firstFragment: #F4\n          constantInitializers\n            SuperConstructorInvocation\n              superKeyword: super @62\n              period: . @67\n              constructorName: SimpleIdentifier\n                token: _ @68\n                element: <testLibrary>::@class::A::@constructor::_\n                staticType: null\n              argumentList: ArgumentList\n                leftParenthesis: ( @69\n                rightParenthesis: ) @70\n              element: <testLibrary>::@class::A::@constructor::_\n          superConstructor: <testLibrary>::@class::A::@constructor::_\n"
+ }
+}

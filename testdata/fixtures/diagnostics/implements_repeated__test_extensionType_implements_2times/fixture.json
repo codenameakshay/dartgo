@@ -1,0 +1,38 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/implements_repeated_test.dart",
+ "class": "ImplementsRepeatedTest",
+ "test": "test_extensionType_implements_2times",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 41,
+     "length": 3,
+     "code": "diag.implementsRepeated",
+     "message": "'int' can only be implemented once."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleImplementsClause",
+   "expected": "ImplementsClause\n  implementsKeyword: implements\n  interfaces\n    NamedType\n      name: int\n      element: dart:core::@class::int\n      type: int\n    NamedType\n      name: int\n      element: dart:core::@class::int\n      type: int\n"
+  }
+ ]
+}

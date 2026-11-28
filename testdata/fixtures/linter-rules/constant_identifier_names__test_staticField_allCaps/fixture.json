@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/constant_identifier_names_test.dart",
+ "class": "ConstantIdentifierNamesTest",
+ "test": "test_staticField_allCaps",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:constant_identifier_names",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 25,
+     "length": 5,
+     "code": "lint.constant_identifier_names"
+    }
+   ]
+  }
+ }
+}

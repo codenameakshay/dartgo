@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/default_value_test.dart",
+ "class": "DefaultValueElementTest",
+ "test": "test_defaultValue_recordLiteral_named_const",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      functions\n        #F1 isComplete isOriginDeclaration isStatic f (nameOffset:5) (firstTokenOffset:0) (offset:5)\n          element: <testLibrary>::@function::f\n          formalParameters\n            #F2 optionalNamed isOriginDeclaration x (nameOffset:28) (firstTokenOffset:8) (offset:28)\n              element: <testLibrary>::@function::f::@formalParameter::x\n              initializer: expression_0\n                RecordLiteral\n                  constKeyword: const @32\n                  leftParenthesis: ( @38\n                  fields\n                    RecordLiteralNamedField\n                      name: f1 @39\n                      colon: : @41\n                      fieldExpression: IntegerLiteral\n                        literal: 1 @43\n                        staticType: int\n                    RecordLiteralNamedField\n                      name: f2 @46\n                      colon: : @48\n                      fieldExpression: BooleanLiteral\n                        literal: true @50\n                        staticType: bool\n                  rightParenthesis: ) @54\n                  staticType: ({int f1, bool f2})\n  functions\n    isOriginDeclaration isStatic f\n      reference: <testLibrary>::@function::f\n      firstFragment: #F1\n      formalParameters\n        #E0 optionalNamed hasDefaultValue x\n          firstFragment: #F2\n          type: ({int f1, bool f2})\n          constantInitializer\n            fragment: #F2\n            expression: expression_0\n      returnType: void\n"
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/constant_test.dart",
+ "class": "ConstantResolutionTest",
+ "test": "test_imported_super_defaultFieldFormalParameter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/a.dart",
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "dartObject",
+   "query": "bElement.computeConstantValue()",
+   "expected": "B\n  (super): A\n    f1: bool false\n    f2: bool false\n    constructorInvocation\n      constructor: package:test/a.dart::@class::A::@constructor::new\n  constructorInvocation\n    constructor: <testLibrary>::@class::B::@constructor::new\n  variable: package:test/a.dart::@class::A::@field::b\n"
+  }
+ ]
+}

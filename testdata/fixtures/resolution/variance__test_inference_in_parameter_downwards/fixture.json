@@ -1,0 +1,41 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/variance_test.dart",
+ "class": "VarianceResolutionTest",
+ "test": "test_inference_in_parameter_downwards",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "printerConfig": {
+  "nodeTextConfiguration.skipArgumentList": true
+ },
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 76,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'b' isn't used."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.instanceCreation('B(<num>')",
+   "expected": "InstanceCreationExpression\n  constructorName: ConstructorName\n    type: NamedType\n      name: B\n      element: <testLibrary>::@class::B\n      type: B<num>\n    element: SubstitutedConstructorElementImpl\n      baseElement: <testLibrary>::@class::B::@constructor::new\n      substitution: {T: num}\n  staticType: B<num>\n"
+  }
+ ]
+}

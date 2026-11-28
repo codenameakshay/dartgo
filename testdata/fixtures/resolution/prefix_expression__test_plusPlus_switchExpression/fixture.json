@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/prefix_expression_test.dart",
+ "class": "PrefixExpressionResolutionTest",
+ "test": "test_plusPlus_switchExpression",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 51,
+     "length": 1,
+     "code": "diag.missingAssignableSelector",
+     "message": "Missing selector such as '.identifier' or '[0]'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.prefix('++switch')",
+   "expected": "PrefixExpression\n  operator: ++\n  operand: SwitchExpression\n    switchKeyword: switch\n    leftParenthesis: (\n    expression: SimpleIdentifier\n      token: x\n      element: <testLibrary>::@function::f::@formalParameter::x\n      staticType: Object?\n    rightParenthesis: )\n    leftBracket: {\n    cases\n      SwitchExpressionCase\n        guardedPattern: GuardedPattern\n          pattern: WildcardPattern\n            name: _\n            matchedValueType: Object?\n        arrow: =>\n        expression: IntegerLiteral\n          literal: 0\n          staticType: int\n    rightBracket: }\n    staticType: int\n  readElement: <null>\n  readType: InvalidType\n  writeElement: <null>\n  writeType: InvalidType\n  element: <null>\n  staticType: InvalidType\n"
+  }
+ ]
+}

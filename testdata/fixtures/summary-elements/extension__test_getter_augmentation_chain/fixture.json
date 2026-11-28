@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/extension_test.dart",
+ "class": "ExtensionElementTest",
+ "test": "test_getter_augmentation_chain",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      extensions\n        #F1 extension A (nameOffset:10) (firstTokenOffset:0) (offset:10)\n          element: <testLibrary>::@extension::A\n          nextFragment: #F2\n          fields\n            #F3 isOriginGetterSetter foo1 (nameOffset:<null>) (firstTokenOffset:<null>) (offset:10)\n              element: <testLibrary>::@extension::A::@field::foo1\n            #F4 isOriginGetterSetter foo2 (nameOffset:<null>) (firstTokenOffset:<null>) (offset:10)\n              element: <testLibrary>::@extension::A::@field::foo2\n          getters\n            #F5 isComplete isOriginDeclaration foo1 (nameOffset:31) (firstTokenOffset:23) (offset:31)\n              element: <testLibrary>::@extension::A::@getter::foo1\n              nextFragment: #F6\n            #F7 isComplete isOriginDeclaration foo2 (nameOffset:52) (firstTokenOffset:44) (offset:52)\n              element: <testLibrary>::@extension::A::@getter::foo2\n        #F2 isAugmentation extension A (nameOffset:84) (firstTokenOffset:66) (offset:84)\n          element: <testLibrary>::@extension::A\n          previousFragment: #F1\n          getters\n            #F6 isAugmentation isComplete isOriginDeclaration foo1 (nameOffset:106) (firstTokenOffset:90) (offset:106)\n              element: <testLibrary>::@extension::A::@getter::foo1\n              previousFragment: #F5\n  extensions\n    extension A\n      reference: <testLibrary>::@extension::A\n      firstFragment: #F1\n      extendedType: int\n      onDeclaration: dart:core::@class::int\n      fields\n        isOriginGetterSetter foo1\n          reference: <testLibrary>::@extension::A::@field::foo1\n          firstFragment: #F3\n          type: int\n          getter: <testLibrary>::@extension::A::@getter::foo1\n        isOriginGetterSetter foo2\n          reference: <testLibrary>::@extension::A::@field::foo2\n          firstFragment: #F4\n          type: int\n          getter: <testLibrary>::@extension::A::@getter::foo2\n      getters\n        isOriginDeclaration foo1\n          reference: <testLibrary>::@extension::A::@getter::foo1\n          firstFragment: #F5\n          returnType: int\n          variable: <testLibrary>::@extension::A::@field::foo1\n        isOriginDeclaration foo2\n          reference: <testLibrary>::@extension::A::@getter::foo2\n          firstFragment: #F7\n          returnType: int\n          variable: <testLibrary>::@extension::A::@field::foo2\n"
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/cascade_invocations_test.dart",
+ "class": "CascadeInvocationsTest",
+ "test": "test_nullAwareAssignment",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:cascade_invocations",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 43,
+     "length": 10,
+     "code": "lint.cascade_invocations"
+    }
+   ]
+  }
+ }
+}

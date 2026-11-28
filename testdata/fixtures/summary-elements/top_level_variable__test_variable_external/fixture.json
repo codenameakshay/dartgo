@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/top_level_variable_test.dart",
+ "class": "TopLevelVariableElementTest",
+ "test": "test_variable_external",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      topLevelVariables\n        #F1 isExternal isOriginDeclaration isStatic i (nameOffset:13) (firstTokenOffset:13) (offset:13)\n          element: <testLibrary>::@topLevelVariable::i\n          inducedGetter: #F2\n          inducedSetter: #F3\n      getters\n        #F2 isComplete isOriginVariable isStatic i (nameOffset:<null>) (firstTokenOffset:<null>) (offset:13)\n          element: <testLibrary>::@getter::i\n          inducingVariable: #F1\n      setters\n        #F3 isComplete isOriginVariable isStatic i (nameOffset:<null>) (firstTokenOffset:<null>) (offset:13)\n          element: <testLibrary>::@setter::i\n          inducingVariable: #F1\n          formalParameters\n            #F4 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:13)\n              element: <testLibrary>::@setter::i::@formalParameter::value\n  topLevelVariables\n    isExternal isOriginDeclaration isStatic i\n      reference: <testLibrary>::@topLevelVariable::i\n      firstFragment: #F1\n      type: int\n      getter: <testLibrary>::@getter::i\n      setter: <testLibrary>::@setter::i\n  getters\n    isOriginVariable isStatic i\n      reference: <testLibrary>::@getter::i\n      firstFragment: #F2\n      returnType: int\n      variable: <testLibrary>::@topLevelVariable::i\n  setters\n    isOriginVariable isStatic i\n      reference: <testLibrary>::@setter::i\n      firstFragment: #F3\n      formalParameters\n        #E0 requiredPositional value\n          firstFragment: #F4\n          type: int\n      returnType: void\n      variable: <testLibrary>::@topLevelVariable::i\n"
+ }
+}

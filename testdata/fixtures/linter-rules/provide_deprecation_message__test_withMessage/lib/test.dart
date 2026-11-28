@@ -1,0 +1,2 @@
+@Deprecated("Text.")
+class C {}

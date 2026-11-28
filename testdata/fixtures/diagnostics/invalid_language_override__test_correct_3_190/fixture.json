@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_language_override_test.dart",
+ "class": "InvalidLanguageOverrideTest",
+ "test": "test_correct_3_190",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 0,
+     "length": 16,
+     "code": "diag.invalidLanguageVersionOverrideGreater",
+     "message": "The language version override can't specify a version greater than the latest known language version: 3.13."
+    }
+   ]
+  }
+ }
+}

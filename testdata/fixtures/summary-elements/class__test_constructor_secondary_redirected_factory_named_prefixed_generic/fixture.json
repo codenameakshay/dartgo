@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_constructor_secondary_redirected_factory_named_prefixed_generic",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      libraryImports\n        package:test/foo.dart as foo (nameOffset:21) (firstTokenOffset:<null>) (offset:21)\n      prefixes\n        <testLibraryFragment>::@prefix::foo\n          fragments: @21\n      classes\n        #F1 class C (nameOffset:33) (firstTokenOffset:27) (offset:33)\n          element: <testLibrary>::@class::C\n          typeParameters\n            #F2 T (nameOffset:35) (firstTokenOffset:35) (offset:35)\n              element: #E0 T\n            #F3 U (nameOffset:38) (firstTokenOffset:38) (offset:38)\n              element: #E1 U\n          constructors\n            #F4 isComplete isFactory isOriginDeclaration isRedirecting new (nameOffset:<null>) (firstTokenOffset:45) (offset:53)\n              element: <testLibrary>::@class::C::@constructor::new\n              factoryKeywordOffset: 45\n              typeName: C\n              typeNameOffset: 53\n            #F5 isOriginDeclaration _ (nameOffset:82) (firstTokenOffset:80) (offset:82)\n              element: <testLibrary>::@class::C::@constructor::_\n              typeName: C\n              typeNameOffset: 80\n              periodOffset: 81\n  classes\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      typeParameters\n        #E0 T\n          firstFragment: #F2\n        #E1 U\n          firstFragment: #F3\n      constructors\n        hasEnclosingTypeParameterReference isFactory isOriginDeclaration isRedirecting new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F4\n          redirectedConstructor: SubstitutedConstructorElementImpl\n            baseElement: package:test/foo.dart::@class::D::@constructor::named\n            substitution: {T: U, U: T}\n        hasEnclosingTypeParameterReference isOriginDeclaration _\n          reference: <testLibrary>::@class::C::@constructor::_\n          firstFragment: #F5\n"
+ }
+}

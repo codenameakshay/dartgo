@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/return_of_do_not_store_test.dart",
+ "class": "ReturnOfDoNotStoreTest",
+ "test": "test_constructor",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 95,
+     "length": 3,
+     "code": "diag.returnOfInvalidTypeFromMethod",
+     "message": "A value of type 'A' can't be returned from the method 'getA' because it has a return type of 'String'."
+    }
+   ]
+  }
+ }
+}

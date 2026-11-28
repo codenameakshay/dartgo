@@ -1,0 +1,22 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_method_augmentation_chain_formalParameters_rN1_rN1__rN1",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {
+   "withExportScope": true
+  },
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          constructors\n            #F2 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n          methods\n            #F3 isComplete isOriginDeclaration foo (nameOffset:17) (firstTokenOffset:12) (offset:17)\n              element: <testLibrary>::@class::A::@method::foo\n              nextFragment: #F4\n              formalParameters\n                #F5 requiredNamed isOriginDeclaration n1 (nameOffset:35) (firstTokenOffset:22) (offset:35)\n                  element: <testLibrary>::@class::A::@method::foo::@formalParameter::n1\n                  nextFragment: #F6\n                #F7 requiredNamed isOriginDeclaration n1 (nameOffset:52) (firstTokenOffset:39) (offset:52)\n                  element: <testLibrary>::@class::A::@method::foo::@formalParameter::n1\n                  nextFragment: #F8\n            #F4 isAugmentation isComplete isOriginDeclaration foo (nameOffset:75) (firstTokenOffset:62) (offset:75)\n              element: <testLibrary>::@class::A::@method::foo\n              previousFragment: #F3\n              formalParameters\n                #F6 requiredNamed isOriginDeclaration n1 (nameOffset:93) (firstTokenOffset:80) (offset:93)\n                  element: <testLibrary>::@class::A::@method::foo::@formalParameter::n1\n                  previousFragment: #F5\n                #F8 requiredNamed isOriginOtherFragmentOfEnclosing n1 (nameOffset:<null>) (firstTokenOffset:<null>) (offset:75)\n                  element: <testLibrary>::@class::A::@method::foo::@formalParameter::n1\n                  previousFragment: #F7\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F2\n      methods\n        isOriginDeclaration foo\n          reference: <testLibrary>::@class::A::@method::foo\n          firstFragment: #F3\n          formalParameters\n            #E0 requiredNamed n1\n              firstFragment: #F5\n              type: int\n            #E1 requiredNamed n1\n              firstFragment: #F7\n              type: int\n          returnType: void\n  exportEntries\n    declared <testLibrary>::@class::A\n  exportNamespace\n    A: <testLibrary>::@class::A\n"
+ }
+}

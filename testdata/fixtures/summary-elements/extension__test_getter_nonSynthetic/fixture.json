@@ -1,0 +1,22 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/extension_test.dart",
+ "class": "ExtensionElementTest",
+ "test": "test_getter_nonSynthetic",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {
+   "withNonSynthetic": true
+  },
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      extensions\n        #F1 extension E (nameOffset:10) (firstTokenOffset:0) (offset:10)\n          element: <testLibrary>::@extension::E\n          fields\n            #F2 isOriginGetterSetter foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:10)\n              element: <testLibrary>::@extension::E::@field::foo\n          getters\n            #F3 isComplete isOriginDeclaration foo (nameOffset:31) (firstTokenOffset:23) (offset:31)\n              element: <testLibrary>::@extension::E::@getter::foo\n  extensions\n    extension E\n      reference: <testLibrary>::@extension::E\n      firstFragment: #F1\n      extendedType: int\n      onDeclaration: dart:core::@class::int\n      fields\n        isOriginGetterSetter foo\n          reference: <testLibrary>::@extension::E::@field::foo\n          firstFragment: #F2\n          type: int\n          getter: <testLibrary>::@extension::E::@getter::foo\n      getters\n        isOriginDeclaration foo\n          reference: <testLibrary>::@extension::E::@getter::foo\n          firstFragment: #F3\n          returnType: int\n          variable: <testLibrary>::@extension::E::@field::foo\n"
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/list_pattern_test.dart",
+ "class": "ListPatternResolutionTest",
+ "test": "test_matchObject_noTypeArguments_variable_typed",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 48,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'a' isn't used."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleGuardedPattern.pattern",
+   "expected": "ListPattern\n  leftBracket: [\n  elements\n    DeclaredVariablePattern\n      type: NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n      name: a\n      declaredFragment: isPublic a@48\n        element: isPublic\n          type: int\n      matchedValueType: Object?\n  rightBracket: ]\n  matchedValueType: Object\n  requiredType: List<Object?>\n"
+  }
+ ]
+}

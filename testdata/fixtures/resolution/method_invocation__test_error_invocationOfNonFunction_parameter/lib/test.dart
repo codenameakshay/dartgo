@@ -1,0 +1,3 @@
+main(Object foo) {
+  foo();
+}

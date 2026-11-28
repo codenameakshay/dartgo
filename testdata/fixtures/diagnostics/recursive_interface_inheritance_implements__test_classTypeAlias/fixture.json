@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/recursive_interface_inheritance_implements_test.dart",
+ "class": "RecursiveInterfaceInheritanceImplementsTest",
+ "test": "test_classTypeAlias",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 52,
+     "length": 1,
+     "code": "diag.recursiveInterfaceInheritanceImplements",
+     "message": "'B' can't implement itself."
+    }
+   ]
+  }
+ }
+}

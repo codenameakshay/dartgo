@@ -1,0 +1,9 @@
+analyzer:
+  enable-experiment:
+    - augmentations
+    - enhanced-parts
+    - static-extensions
+    - variance
+linter:
+  rules:
+    - no_wildcard_variable_uses

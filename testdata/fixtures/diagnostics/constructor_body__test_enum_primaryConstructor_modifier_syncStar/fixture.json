@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/constructor_body_test.dart",
+ "class": "ConstructorBodyTest",
+ "test": "test_enum_primaryConstructor_modifier_syncStar",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 23,
+     "length": 4,
+     "code": "diag.primaryConstructorBodyWithModifier",
+     "message": "A primary constructor body can't have the modifier 'sync*'."
+    },
+    {
+     "offset": 29,
+     "length": 1,
+     "code": "diag.constPrimaryConstructorWithBlockBody",
+     "message": "The body part of a constant primary constructor can't have a block body."
+    }
+   ]
+  }
+ }
+}

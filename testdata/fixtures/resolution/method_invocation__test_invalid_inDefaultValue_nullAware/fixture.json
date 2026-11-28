@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_invalid_inDefaultValue_nullAware",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 12,
+     "length": 1,
+     "code": "diag.undefinedIdentifier",
+     "message": "Undefined name 'b'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodInvocation('?.foo()')",
+   "expected": "MethodInvocation\n  target: SimpleIdentifier\n    token: b\n    element: <null>\n    staticType: InvalidType\n  operator: ?.\n  methodName: SimpleIdentifier\n    token: foo\n    element: <null>\n    staticType: InvalidType\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: InvalidType\n  staticType: InvalidType\n"
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/offsets_test.dart",
+ "class": "OffsetsElementTest",
+ "test": "test_codeRange_extensions",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {
+   "withCodeRanges": true
+  },
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          constructors\n            #F2 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n      extensions\n        #F3 extension Raw (nameOffset:22) (firstTokenOffset:12) (offset:22)\n          element: <testLibrary>::@extension::Raw\n        #F4 extension HasDocComment (nameOffset:75) (firstTokenOffset:35) (offset:75)\n          element: <testLibrary>::@extension::HasDocComment\n        #F5 extension HasAnnotation (nameOffset:118) (firstTokenOffset:98) (offset:118)\n          element: <testLibrary>::@extension::HasAnnotation\n        #F6 extension AnnotationThenComment (nameOffset:191) (firstTokenOffset:141) (offset:191)\n          element: <testLibrary>::@extension::AnnotationThenComment\n        #F7 extension CommentThenAnnotation (nameOffset:272) (firstTokenOffset:222) (offset:272)\n          element: <testLibrary>::@extension::CommentThenAnnotation\n        #F8 extension CommentAroundAnnotation (nameOffset:353) (firstTokenOffset:318) (offset:353)\n          element: <testLibrary>::@extension::CommentAroundAnnotation\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F2\n  extensions\n    extension Raw\n      reference: <testLibrary>::@extension::Raw\n      firstFragment: #F3\n      extendedType: A\n      onDeclaration: <testLibrary>::@class::A\n    extension HasDocComment\n      reference: <testLibrary>::@extension::HasDocComment\n      firstFragment: #F4\n      documentationComment: /// Comment 1.\\n/// Comment 2.\n      extendedType: A\n      onDeclaration: <testLibrary>::@class::A\n    extension HasAnnotation\n      reference: <testLibrary>::@extension::HasAnnotation\n      firstFragment: #F5\n      extendedType: A\n      onDeclaration: <testLibrary>::@class::A\n    extension AnnotationThenComment\n      reference: <testLibrary>::@extension::AnnotationThenComment\n      firstFragment: #F6\n      documentationComment: /// Comment 1.\\n/// Comment 2.\n      extendedType: A\n      onDeclaration: <testLibrary>::@class::A\n    extension CommentThenAnnotation\n      reference: <testLibrary>::@extension::CommentThenAnnotation\n      firstFragment: #F7\n      documentationComment: /// Comment 1.\\n/// Comment 2.\n      extendedType: A\n      onDeclaration: <testLibrary>::@class::A\n    extension CommentAroundAnnotation\n      reference: <testLibrary>::@extension::CommentAroundAnnotation\n      firstFragment: #F8\n      documentationComment: /// Comment 2.\n      extendedType: A\n      onDeclaration: <testLibrary>::@class::A\n"
+ }
+}

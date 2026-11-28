@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/ambiguous_import_test.dart",
+ "class": "AmbiguousImportTest",
+ "test": "test_implements",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 59,
+     "length": 1,
+     "code": "diag.implementsNonClass",
+     "message": "Classes and mixins can only implement other classes and mixins."
+    },
+    {
+     "offset": 59,
+     "length": 1,
+     "code": "diag.ambiguousImport",
+     "message": "The name 'N' is defined in the libraries 'package:test/lib1.dart' and 'package:test/lib2.dart'."
+    }
+   ]
+  }
+ }
+}

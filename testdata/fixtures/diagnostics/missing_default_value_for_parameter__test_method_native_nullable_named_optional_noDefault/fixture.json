@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/missing_default_value_for_parameter_test.dart",
+ "class": "MissingDefaultValueForParameterTest",
+ "test": "test_method_native_nullable_named_optional_noDefault",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 31,
+     "length": 7,
+     "code": "diag.nativeFunctionBodyInNonSdkCode",
+     "message": "Native functions can only be declared in the SDK and code that is loaded through native extensions."
+    }
+   ]
+  }
+ }
+}

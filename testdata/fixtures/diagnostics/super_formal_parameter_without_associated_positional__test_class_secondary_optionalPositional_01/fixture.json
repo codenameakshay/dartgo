@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/super_formal_parameter_without_associated_positional_test.dart",
+ "class": "SuperFormalParameterWithoutAssociatedPositionalTest",
+ "test": "test_class_secondary_optionalPositional_01",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 43,
+     "length": 1,
+     "code": "diag.superFormalParameterWithoutAssociatedPositional",
+     "message": "No associated positional super constructor parameter."
+    }
+   ]
+  }
+ }
+}

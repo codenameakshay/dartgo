@@ -1,0 +1,3 @@
+f() {
+  Symbol s = #print;
+}

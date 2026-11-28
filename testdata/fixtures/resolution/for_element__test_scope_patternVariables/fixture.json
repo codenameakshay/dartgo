@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/for_element_test.dart",
+ "class": "ForElementResolutionTest_ForPartsWithPattern",
+ "test": "test_scope_patternVariables",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleForElement",
+   "expected": "ForElement\n  forKeyword: for\n  leftParenthesis: (\n  forLoopParts: ForPartsWithPattern\n    variables: PatternVariableDeclaration\n      keyword: var\n      pattern: RecordPattern\n        leftParenthesis: (\n        fields\n          PatternField\n            pattern: DeclaredVariablePattern\n              name: a\n              declaredFragment: isPublic a@37\n                element: hasImplicitType isPublic\n                  type: int\n              matchedValueType: int\n            element: <null>\n          PatternField\n            pattern: DeclaredVariablePattern\n              name: b\n              declaredFragment: isPublic b@40\n                element: hasImplicitType isPublic\n                  type: bool\n              matchedValueType: bool\n            element: <null>\n        rightParenthesis: )\n        matchedValueType: (int, bool)\n      equals: =\n      expression: SimpleIdentifier\n        token: x\n        element: <testLibrary>::@function::f::@formalParameter::x\n        staticType: (int, bool)\n      patternTypeSchema: (_, _)\n    leftSeparator: ;\n    condition: SimpleIdentifier\n      token: b\n      element: b@40\n      staticType: bool\n    rightSeparator: ;\n    updaters\n      PostfixExpression\n        operand: SimpleIdentifier\n          token: a\n          element: a@37\n          staticType: null\n        operator: --\n        readElement: a@37\n        readType: int\n        writeElement: a@37\n        writeType: int\n        element: dart:core::@class::num::@method::-\n        staticType: int\n  rightParenthesis: )\n  body: IntegerLiteral\n    literal: 0\n    staticType: int\n"
+  }
+ ]
+}

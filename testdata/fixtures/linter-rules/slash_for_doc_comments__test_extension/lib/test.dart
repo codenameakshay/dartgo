@@ -1,0 +1,2 @@
+/** A */
+extension on int {}

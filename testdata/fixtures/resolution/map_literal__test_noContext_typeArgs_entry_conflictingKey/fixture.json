@@ -1,0 +1,31 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_inference/map_literal_test.dart",
+ "class": "MapLiteralTest",
+ "test": "test_noContext_typeArgs_entry_conflictingKey",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 1,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 22,
+     "length": 1,
+     "code": "diag.mapKeyTypeNotAssignable",
+     "message": "The element type 'int' can't be assigned to the map key type 'String'."
+    }
+   ]
+  }
+ }
+}

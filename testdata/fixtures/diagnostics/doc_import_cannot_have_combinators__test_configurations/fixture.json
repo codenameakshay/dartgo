@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/doc_import_cannot_have_combinators_test.dart",
+ "class": "DocImportCannotHaveCombinatorsTest",
+ "test": "test_configurations",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 27,
+     "length": 8,
+     "code": "diag.docImportCannotHaveCombinators",
+     "message": "Doc imports can't have show or hide combinators."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_reference_test.dart",
+ "class": "FunctionReferenceResolutionTest_genericFunctionInstantiation",
+ "test": "test_implicitCallReference",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.implicitCallReference('c;')",
+   "expected": "ImplicitCallReference\n  expression: SimpleIdentifier\n    token: c\n    element: <testLibrary>::@function::foo::@formalParameter::c\n    staticType: C\n  element: <testLibrary>::@class::C::@method::call\n  staticType: void Function(int)\n  typeArgumentTypes\n    int\n"
+  }
+ ]
+}

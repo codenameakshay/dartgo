@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/unnecessary_null_check_pattern_test.dart",
+ "class": "UnnecessaryNullCheckPatternTest",
+ "test": "test_invalidType_nonNullable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 0,
+     "length": 11,
+     "code": "diag.undefinedClass",
+     "message": "Undefined class 'UnknownType'."
+    },
+    {
+     "offset": 26,
+     "length": 11,
+     "code": "diag.undefinedFunction",
+     "message": "The function 'UnknownType' isn't defined."
+    }
+   ]
+  }
+ }
+}

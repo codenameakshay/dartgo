@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/enum_test.dart",
+ "class": "EnumDeclarationResolutionTest",
+ "test": "test_setter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodDeclaration('set foo')",
+   "expected": "MethodDeclaration\n  propertyKeyword: set\n  name: foo\n  parameters: FormalParameterList\n    leftParenthesis: (\n    parameter: RegularFormalParameter\n      type: NamedType\n        name: T\n        element: #E0 T\n        type: T\n      name: a\n      declaredFragment: <testLibraryFragment> a@29\n        element: isPublic\n          type: T\n    rightParenthesis: )\n  body: BlockFunctionBody\n    block: Block\n      leftBracket: {\n      rightBracket: }\n  declaredFragment: <testLibraryFragment> foo@23\n    element: <testLibrary>::@enum::E::@setter::foo\n      type: void Function(T)\n"
+  }
+ ]
+}

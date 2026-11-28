@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/must_be_immutable_test.dart",
+ "class": "MustBeImmutableTest",
+ "test": "test_mixinApplication",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 86,
+     "length": 1,
+     "code": "diag.mustBeImmutable",
+     "message": "This class (or a class that this class inherits from) is marked as '@immutable', but one or more of its instance fields aren't final: B.x"
+    }
+   ]
+  }
+ }
+}

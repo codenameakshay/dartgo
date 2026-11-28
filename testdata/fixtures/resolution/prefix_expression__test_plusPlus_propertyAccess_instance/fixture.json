@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/prefix_expression_test.dart",
+ "class": "PrefixExpressionResolutionTest",
+ "test": "test_plusPlus_propertyAccess_instance",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.prefix('++')",
+   "expected": "PrefixExpression\n  operator: ++\n  operand: PropertyAccess\n    target: InstanceCreationExpression\n      constructorName: ConstructorName\n        type: NamedType\n          name: A\n          element: <testLibrary>::@class::A\n          type: A\n        element: <testLibrary>::@class::A::@constructor::new\n      argumentList: ArgumentList\n        leftParenthesis: (\n        rightParenthesis: )\n      staticType: A\n    operator: .\n    propertyName: SimpleIdentifier\n      token: x\n      element: <null>\n      staticType: null\n    staticType: null\n  readElement: <testLibrary>::@class::A::@getter::x\n  readType: int\n  writeElement: <testLibrary>::@class::A::@setter::x\n  writeType: int\n  element: dart:core::@class::num::@method::+\n  staticType: int\n"
+  }
+ ]
+}

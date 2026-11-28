@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/recursive_factory_redirect_test.dart",
+ "class": "RecursiveFactoryRedirectTest",
+ "test": "test_diverging",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 35,
+     "length": 7,
+     "code": "diag.recursiveFactoryRedirect",
+     "message": "Constructors can't redirect to themselves either directly or indirectly."
+    }
+   ]
+  }
+ }
+}

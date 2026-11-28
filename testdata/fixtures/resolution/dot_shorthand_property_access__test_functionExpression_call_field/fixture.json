@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/dot_shorthand_property_access_test.dart",
+ "class": "DotShorthandPropertyAccessResolutionTest",
+ "test": "test_functionExpression_call_field",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleFunctionExpressionInvocation",
+   "expected": "FunctionExpressionInvocation\n  function: DotShorthandPropertyAccess\n    period: .\n    propertyName: SimpleIdentifier\n      token: field\n      element: <testLibrary>::@class::C::@getter::field\n      staticType: C\n    isDotShorthand: false\n    staticType: C\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  element: <testLibrary>::@class::C::@method::call\n  staticInvokeType: C Function()\n  staticType: C\n"
+  }
+ ]
+}

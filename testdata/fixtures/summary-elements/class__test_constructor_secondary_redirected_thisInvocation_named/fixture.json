@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_constructor_secondary_redirected_thisInvocation_named",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class C (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::C\n          constructors\n            #F2 isConst isOriginDeclaration named (nameOffset:20) (firstTokenOffset:12) (offset:20)\n              element: <testLibrary>::@class::C::@constructor::named\n              typeName: C\n              typeNameOffset: 18\n              periodOffset: 19\n            #F3 isComplete isConst isOriginDeclaration isRedirecting new (nameOffset:<null>) (firstTokenOffset:31) (offset:37)\n              element: <testLibrary>::@class::C::@constructor::new\n              typeName: C\n              typeNameOffset: 37\n  classes\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      constructors\n        isConst isOriginDeclaration named\n          reference: <testLibrary>::@class::C::@constructor::named\n          firstFragment: #F2\n        isConst isOriginDeclaration isRedirecting new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F3\n          constantInitializers\n            RedirectingConstructorInvocation\n              thisKeyword: this @43\n              period: . @47\n              constructorName: SimpleIdentifier\n                token: named @48\n                element: <testLibrary>::@class::C::@constructor::named\n                staticType: null\n              argumentList: ArgumentList\n                leftParenthesis: ( @53\n                rightParenthesis: ) @54\n              element: <testLibrary>::@class::C::@constructor::named\n          redirectedConstructor: <testLibrary>::@class::C::@constructor::named\n"
+ }
+}

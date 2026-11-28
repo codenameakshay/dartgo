@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/one_member_abstracts_test.dart",
+ "class": "OneMemberAbstractsTest",
+ "test": "test_oneMember_abstract",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:one_member_abstracts",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 15,
+     "length": 1,
+     "code": "lint.one_member_abstracts"
+    }
+   ]
+  }
+ }
+}

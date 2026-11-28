@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/unnecessary_null_assert_pattern_test.dart",
+ "class": "UnnecessaryNullAssertPatternTest",
+ "test": "test_typeParameter_nonNullable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 60,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'a' isn't used."
+    },
+    {
+     "offset": 61,
+     "length": 1,
+     "code": "diag.unnecessaryNullAssertPattern",
+     "message": "The null-assert pattern will have no effect because the matched type isn't nullable."
+    }
+   ]
+  }
+ }
+}

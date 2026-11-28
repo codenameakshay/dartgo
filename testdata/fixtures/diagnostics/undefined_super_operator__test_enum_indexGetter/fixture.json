@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/undefined_super_operator_test.dart",
+ "class": "UndefinedSuperOperatorTest",
+ "test": "test_enum_indexGetter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 36,
+     "length": 3,
+     "code": "diag.undefinedSuperOperator",
+     "message": "The operator '[]' isn't defined in a superclass of 'E'."
+    }
+   ]
+  }
+ }
+}

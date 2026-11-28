@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/subtype_of_ffi_class_test.dart",
+ "class": "SubtypeOfFfiClassInExtendsTest",
+ "test": "test_Uint64",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 35,
+     "length": 6,
+     "code": "diag.finalClassExtendedOutsideOfLibrary",
+     "message": "The class 'Uint64' can't be extended outside of its library because it's a final class."
+    }
+   ]
+  }
+ }
+}

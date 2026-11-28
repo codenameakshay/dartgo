@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/slash_for_doc_comments_test.dart",
+ "class": "SlashForDocCommentsTest",
+ "test": "test_enum",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:slash_for_doc_comments",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 0,
+     "length": 8,
+     "code": "lint.slash_for_doc_comments"
+    }
+   ]
+  }
+ }
+}

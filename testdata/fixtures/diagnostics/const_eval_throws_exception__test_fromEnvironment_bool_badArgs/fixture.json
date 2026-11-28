@@ -1,0 +1,49 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/const_eval_throws_exception_test.dart",
+ "class": "ConstEvalThrowsExceptionTest",
+ "test": "test_fromEnvironment_bool_badArgs",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 9,
+     "length": 29,
+     "code": "diag.constEvalThrowsException",
+     "message": "Evaluation of this constant expression throws an exception."
+    },
+    {
+     "offset": 36,
+     "length": 1,
+     "code": "diag.argumentTypeNotAssignable",
+     "message": "The argument type 'int' can't be assigned to the parameter type 'String'."
+    },
+    {
+     "offset": 49,
+     "length": 48,
+     "code": "diag.constEvalThrowsException",
+     "message": "Evaluation of this constant expression throws an exception."
+    },
+    {
+     "offset": 95,
+     "length": 1,
+     "code": "diag.argumentTypeNotAssignable",
+     "message": "The argument type 'int' can't be assigned to the parameter type 'bool'."
+    }
+   ]
+  }
+ }
+}

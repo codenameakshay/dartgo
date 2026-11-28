@@ -1,0 +1,44 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/map_pattern_test.dart",
+ "class": "MapPatternResolutionTest",
+ "test": "test_matchMap_noTypeArguments_restElement_withPattern",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 50,
+     "length": 11,
+     "code": "diag.restElementInMapPattern",
+     "message": "A map pattern can't contain a rest pattern."
+    },
+    {
+     "offset": 57,
+     "length": 4,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'rest' isn't used."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleGuardedPattern.pattern",
+   "expected": "MapPattern\n  leftBracket: {\n  elements\n    MapPatternEntry\n      key: IntegerLiteral\n        literal: 0\n        staticType: int\n      separator: :\n      value: ConstantPattern\n        expression: SimpleStringLiteral\n          literal: ''\n        matchedValueType: String\n    RestPatternElement\n      operator: ...\n      pattern: DeclaredVariablePattern\n        keyword: var\n        name: rest\n        declaredFragment: isPublic rest@57\n          element: hasImplicitType isPublic\n            type: dynamic\n        matchedValueType: dynamic\n  rightBracket: }\n  matchedValueType: Map<int, String>\n  requiredType: Map<int, String>\n"
+  }
+ ]
+}

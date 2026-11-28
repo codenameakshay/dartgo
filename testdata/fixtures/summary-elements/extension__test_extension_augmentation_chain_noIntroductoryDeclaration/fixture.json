@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/extension_test.dart",
+ "class": "ExtensionElementTest",
+ "test": "test_extension_augmentation_chain_noIntroductoryDeclaration",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      extensions\n        #F1 isAugmentation extension A (nameOffset:18) (firstTokenOffset:0) (offset:18)\n          element: <testLibrary>::@extension::A\n          nextFragment: #F2\n          methods\n            #F3 isComplete isOriginDeclaration foo1 (nameOffset:29) (firstTokenOffset:24) (offset:29)\n              element: <testLibrary>::@extension::A::@method::foo1\n        #F2 isAugmentation extension A (nameOffset:60) (firstTokenOffset:42) (offset:60)\n          element: <testLibrary>::@extension::A\n          previousFragment: #F1\n          methods\n            #F4 isComplete isOriginDeclaration foo2 (nameOffset:71) (firstTokenOffset:66) (offset:71)\n              element: <testLibrary>::@extension::A::@method::foo2\n  extensions\n    extension A\n      reference: <testLibrary>::@extension::A\n      firstFragment: #F1\n      extendedType: InvalidType\n      onDeclaration: <null>\n      methods\n        isOriginDeclaration foo1\n          reference: <testLibrary>::@extension::A::@method::foo1\n          firstFragment: #F3\n          returnType: void\n        isOriginDeclaration foo2\n          reference: <testLibrary>::@extension::A::@method::foo2\n          firstFragment: #F4\n          returnType: void\n"
+ }
+}

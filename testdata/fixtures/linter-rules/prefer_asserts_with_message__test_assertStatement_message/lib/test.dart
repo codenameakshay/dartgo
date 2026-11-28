@@ -1,0 +1,3 @@
+void f() {
+  assert(true, '');
+}

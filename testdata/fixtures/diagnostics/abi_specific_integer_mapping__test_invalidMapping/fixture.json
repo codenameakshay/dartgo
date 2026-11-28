@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/abi_specific_integer_mapping_test.dart",
+ "class": "AbiSpecificIntegerMappingTest",
+ "test": "test_invalidMapping",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 96,
+     "length": 8,
+     "code": "diag.abiSpecificIntegerMappingUnsupported",
+     "message": "Invalid mapping to 'IntPtr'; only mappings to 'Int8', 'Int16', 'Int32', 'Int64', 'Uint8', 'Uint16', 'UInt32', and 'Uint64' are supported."
+    },
+    {
+     "offset": 125,
+     "length": 9,
+     "code": "diag.abiSpecificIntegerMappingUnsupported",
+     "message": "Invalid mapping to 'UintPtr'; only mappings to 'Int8', 'Int16', 'Int32', 'Int64', 'Uint8', 'Uint16', 'UInt32', and 'Uint64' are supported."
+    }
+   ]
+  }
+ }
+}

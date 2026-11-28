@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/concrete_class_with_abstract_member_test.dart",
+ "class": "ConcreteClassWithAbstractMemberTest",
+ "test": "test_setter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 12,
+     "length": 13,
+     "code": "diag.concreteClassWithAbstractMember",
+     "message": "'s' must have a method body because 'A' isn't abstract."
+    }
+   ]
+  }
+ }
+}

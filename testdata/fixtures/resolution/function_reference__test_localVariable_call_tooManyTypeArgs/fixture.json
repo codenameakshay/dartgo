@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_reference_test.dart",
+ "class": "FunctionReferenceResolutionTest",
+ "test": "test_localVariable_call_tooManyTypeArgs",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 74,
+     "length": 5,
+     "code": "diag.wrongNumberOfTypeArgumentsFunction",
+     "message": "The type of this function is 'void Function(int)', which has 0 type parameters, but 1 type arguments were given."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.functionReference('fn.call<int>;')",
+   "expected": "FunctionReference\n  function: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: fn\n      element: fn@55\n      staticType: void Function(int)\n    period: .\n    identifier: SimpleIdentifier\n      token: call\n      element: <null>\n      staticType: void Function(int)\n    element: <null>\n    staticType: void Function(int)\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  staticType: void Function(int)\n"
+  }
+ ]
+}

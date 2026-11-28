@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_namedArgument",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodInvocation('foo(b:')",
+   "expected": "MethodInvocation\n  methodName: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@function::foo\n    staticType: void Function({int? a, bool? b})\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      NamedArgument\n        name: b\n        colon: :\n        argumentExpression: BooleanLiteral\n          literal: false\n          staticType: bool\n        correspondingParameter: <testLibrary>::@function::foo::@formalParameter::b\n      NamedArgument\n        name: a\n        colon: :\n        argumentExpression: IntegerLiteral\n          literal: 0\n          staticType: int\n        correspondingParameter: <testLibrary>::@function::foo::@formalParameter::a\n    rightParenthesis: )\n  staticInvokeType: void Function({int? a, bool? b})\n  staticType: void\n"
+  }
+ ]
+}

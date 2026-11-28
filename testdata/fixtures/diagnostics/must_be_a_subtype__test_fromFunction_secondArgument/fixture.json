@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/must_be_a_subtype_test.dart",
+ "class": "MustBeASubtypeTest",
+ "test": "test_fromFunction_secondArgument",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 115,
+     "length": 2,
+     "code": "diag.mustBeASubtype",
+     "message": "The type 'String' must be a subtype of 'Int8' for 'fromFunction'."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/duplicate_definition_test.dart",
+ "class": "DuplicateDefinitionTest",
+ "test": "test_block_localFunction_wildcard",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 13,
+     "length": 11,
+     "code": "diag.deadCode",
+     "message": "Dead code."
+    },
+    {
+     "offset": 27,
+     "length": 19,
+     "code": "diag.deadCode",
+     "message": "Dead code."
+    },
+    {
+     "offset": 49,
+     "length": 24,
+     "code": "diag.deadCode",
+     "message": "Dead code."
+    }
+   ]
+  }
+ }
+}

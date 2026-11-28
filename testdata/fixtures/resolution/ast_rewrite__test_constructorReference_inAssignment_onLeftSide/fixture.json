@@ -1,0 +1,31 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/ast_rewrite_test.dart",
+ "class": "AstRewritePrefixedIdentifierTest",
+ "test": "test_constructorReference_inAssignment_onLeftSide",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 1,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 27,
+     "length": 3,
+     "code": "diag.undefinedSetter",
+     "message": "The setter 'new' isn't defined for the type 'C'."
+    }
+   ]
+  }
+ }
+}

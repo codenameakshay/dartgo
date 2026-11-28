@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/use_of_void_result_test.dart",
+ "class": "UseOfVoidResultTest",
+ "test": "test_extensionOnVoid_this_error",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 22,
+     "length": 8,
+     "code": "diag.unusedElement",
+     "message": "The declaration 'testVoid' isn't referenced."
+    },
+    {
+     "offset": 96,
+     "length": 4,
+     "code": "diag.useOfVoidResult",
+     "message": "This expression has a type of 'void' so its value can't be used."
+    }
+   ]
+  }
+ }
+}

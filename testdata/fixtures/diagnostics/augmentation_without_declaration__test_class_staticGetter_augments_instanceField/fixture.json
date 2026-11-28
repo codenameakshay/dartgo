@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/augmentation_without_declaration_test.dart",
+ "class": "AugmentationWithoutDeclarationTest",
+ "test": "test_class_staticGetter_augments_instanceField",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 47,
+     "length": 7,
+     "code": "diag.augmentationWithoutDeclaration",
+     "message": "The declaration being augmented doesn't exist."
+    },
+    {
+     "offset": 70,
+     "length": 3,
+     "code": "diag.conflictingStaticAndInstance",
+     "message": "Class 'A' can't define static member 'foo' and have instance member 'A.foo' with the same name."
+    }
+   ]
+  }
+ }
+}

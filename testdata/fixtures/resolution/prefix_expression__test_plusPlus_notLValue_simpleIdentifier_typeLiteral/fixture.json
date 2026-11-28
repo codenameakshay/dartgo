@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/prefix_expression_test.dart",
+ "class": "PrefixExpressionResolutionTest",
+ "test": "test_plusPlus_notLValue_simpleIdentifier_typeLiteral",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 15,
+     "length": 3,
+     "code": "diag.assignmentToType",
+     "message": "Types can't be assigned a value."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.prefix('++int')",
+   "expected": "PrefixExpression\n  operator: ++\n  operand: SimpleIdentifier\n    token: int\n    element: <null>\n    staticType: null\n  readElement: dart:core::@class::int\n  readType: InvalidType\n  writeElement: dart:core::@class::int\n  writeType: InvalidType\n  element: <null>\n  staticType: InvalidType\n"
+  }
+ ]
+}

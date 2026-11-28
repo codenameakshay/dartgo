@@ -1,0 +1,51 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/const_eval_type_string_test.dart",
+ "class": "ConstEvalTypeStringTest",
+ "test": "test_length_unresolvedType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 70,
+     "length": 4,
+     "code": "diag.constEvalTypeString",
+     "message": "In constant expressions, operands of this operator must be of type 'String'.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 47,
+       "length": 8,
+       "message": "The error is in the field initializer of 'B', and occurs here."
+      }
+     ]
+    },
+    {
+     "offset": 72,
+     "length": 1,
+     "code": "diag.undefinedIdentifier",
+     "message": "Undefined name 'x'."
+    },
+    {
+     "offset": 72,
+     "length": 1,
+     "code": "diag.constWithNonConstantArgument",
+     "message": "Arguments of a constant creation must be constant expressions."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/field_promotion_test.dart",
+ "class": "FieldPromotionTest",
+ "test": "test_class_field_notFinal",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.prefixed('c._foo;')",
+   "expected": "PrefixedIdentifier\n  prefix: SimpleIdentifier\n    token: c\n    element: <testLibrary>::@function::f::@formalParameter::c\n    staticType: C\n  period: .\n  identifier: SimpleIdentifier\n    token: _foo\n    element: <testLibrary>::@class::C::@getter::_foo\n    staticType: int?\n  element: <testLibrary>::@class::C::@getter::_foo\n  staticType: int?\n"
+  }
+ ]
+}

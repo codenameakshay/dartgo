@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/creation_with_non_type_test.dart",
+ "class": "CreationWithNonTypeTest",
+ "test": "test_implicit_nonPrefix_unnamed",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 38,
+     "length": 5,
+     "code": "diag.undefinedMethod",
+     "message": "The method 'Class' isn't defined for the type 'Function'."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/index_expression_test.dart",
+ "class": "IndexExpressionResolutionTest",
+ "test": "test_read_target_unresolved",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 13,
+     "length": 1,
+     "code": "diag.undefinedIdentifier",
+     "message": "Undefined name 'a'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleIndexExpression",
+   "expected": "IndexExpression\n  target: SimpleIdentifier\n    token: a\n    element: <null>\n    staticType: InvalidType\n  leftBracket: [\n  index: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  rightBracket: ]\n  element: <null>\n  staticType: InvalidType\n"
+  }
+ ]
+}

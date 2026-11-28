@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/extension_test.dart",
+ "class": "ExtensionElementTest",
+ "test": "test_getter_augmentation_chain_twoDeclarations",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      extensions\n        #F1 extension A (nameOffset:10) (firstTokenOffset:0) (offset:10)\n          element: <testLibrary>::@extension::A\n          nextFragment: #F2\n          fields\n            #F3 isOriginGetterSetter foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:10)\n              element: <testLibrary>::@extension::A::@field::foo\n          getters\n            #F4 isComplete isOriginDeclaration foo (nameOffset:31) (firstTokenOffset:23) (offset:31)\n              element: <testLibrary>::@extension::A::@getter::foo\n              nextFragment: #F5\n        #F2 isAugmentation extension A (nameOffset:62) (firstTokenOffset:44) (offset:62)\n          element: <testLibrary>::@extension::A\n          previousFragment: #F1\n          nextFragment: #F6\n          getters\n            #F5 isAugmentation isComplete isOriginDeclaration foo (nameOffset:84) (firstTokenOffset:68) (offset:84)\n              element: <testLibrary>::@extension::A::@getter::foo\n              previousFragment: #F4\n              nextFragment: #F7\n        #F6 isAugmentation extension A (nameOffset:115) (firstTokenOffset:97) (offset:115)\n          element: <testLibrary>::@extension::A\n          previousFragment: #F2\n          getters\n            #F7 isAugmentation isComplete isOriginDeclaration foo (nameOffset:137) (firstTokenOffset:121) (offset:137)\n              element: <testLibrary>::@extension::A::@getter::foo\n              previousFragment: #F5\n  extensions\n    extension A\n      reference: <testLibrary>::@extension::A\n      firstFragment: #F1\n      extendedType: int\n      onDeclaration: dart:core::@class::int\n      fields\n        isOriginGetterSetter foo\n          reference: <testLibrary>::@extension::A::@field::foo\n          firstFragment: #F3\n          type: int\n          getter: <testLibrary>::@extension::A::@getter::foo\n      getters\n        isOriginDeclaration foo\n          reference: <testLibrary>::@extension::A::@getter::foo\n          firstFragment: #F4\n          returnType: int\n          variable: <testLibrary>::@extension::A::@field::foo\n"
+ }
+}

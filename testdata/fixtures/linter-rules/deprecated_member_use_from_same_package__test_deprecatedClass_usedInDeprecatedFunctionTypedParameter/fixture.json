@@ -1,0 +1,22 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/deprecated_member_use_from_same_package_test.dart",
+ "class": "DeprecatedMemberUseFromSamePackageTest",
+ "test": "test_deprecatedClass_usedInDeprecatedFunctionTypedParameter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:deprecated_member_use_from_same_package",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ }
+}

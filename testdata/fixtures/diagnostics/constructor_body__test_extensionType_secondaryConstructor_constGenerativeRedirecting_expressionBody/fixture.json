@@ -1,0 +1,49 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/constructor_body_test.dart",
+ "class": "ConstructorBodyTest",
+ "test": "test_extensionType_secondaryConstructor_constGenerativeRedirecting_expressionBody",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 61,
+     "length": 2,
+     "code": "diag.redirectingConstructorWithBody",
+     "message": "Redirecting constructors can't have a body."
+    },
+    {
+     "offset": 61,
+     "length": 2,
+     "code": "diag.constConstructorWithBody",
+     "message": "Const constructors can't have a body."
+    },
+    {
+     "offset": 61,
+     "length": 8,
+     "code": "diag.returnInGenerativeConstructor",
+     "message": "Constructors can't return values."
+    },
+    {
+     "offset": 64,
+     "length": 4,
+     "code": "diag.returnOfInvalidTypeFromConstructor",
+     "message": "A value of type 'Null' can't be returned from the constructor 'E.named' because it has a return type of 'E'."
+    }
+   ]
+  }
+ }
+}

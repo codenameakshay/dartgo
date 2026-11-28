@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/list_element_type_not_assignable_test.dart",
+ "class": "ListElementTypeNotAssignableTest",
+ "test": "test_nonConst_genericFunction_genericContext_nonAssignable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 66,
+     "length": 1,
+     "code": "diag.listElementTypeNotAssignable",
+     "message": "The element type 'T Function<T>(T)' can't be assigned to the list type 'U Function<U>(U, int)'."
+    }
+   ]
+  }
+ }
+}

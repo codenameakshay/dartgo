@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/property_access_test.dart",
+ "class": "PropertyAccessResolutionTest",
+ "test": "test_inClass_superQualifier_identifier_setter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 97,
+     "length": 3,
+     "code": "diag.undefinedSuperGetter",
+     "message": "The getter 'foo' isn't defined in a superclass of 'B'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.propertyAccess('foo;')",
+   "expected": "PropertyAccess\n  target: SuperExpression\n    superKeyword: super\n    staticType: B\n  operator: .\n  propertyName: SimpleIdentifier\n    token: foo\n    element: <null>\n    staticType: InvalidType\n  staticType: InvalidType\n"
+  }
+ ]
+}

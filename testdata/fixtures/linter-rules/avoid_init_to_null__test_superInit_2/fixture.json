@@ -1,0 +1,35 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/avoid_init_to_null_test.dart",
+ "class": "AvoidInitToNullSuperFormalsTest",
+ "test": "test_superInit_2",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:avoid_init_to_null",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 28,
+     "length": 13,
+     "code": "lint.avoid_init_to_null"
+    },
+    {
+     "offset": 72,
+     "length": 14,
+     "code": "lint.avoid_init_to_null"
+    }
+   ]
+  }
+ }
+}

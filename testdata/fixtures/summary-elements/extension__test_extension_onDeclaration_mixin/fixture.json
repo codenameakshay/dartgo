@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/extension_test.dart",
+ "class": "ExtensionElementTest",
+ "test": "test_extension_onDeclaration_mixin",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      extensions\n        #F1 extension E (nameOffset:22) (firstTokenOffset:12) (offset:22)\n          element: <testLibrary>::@extension::E\n      mixins\n        #F2 mixin A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@mixin::A\n  extensions\n    extension E\n      reference: <testLibrary>::@extension::E\n      firstFragment: #F1\n      extendedType: A\n      onDeclaration: <testLibrary>::@mixin::A\n  mixins\n    isSimplyBounded mixin A\n      reference: <testLibrary>::@mixin::A\n      firstFragment: #F2\n      superclassConstraints\n        Object\n"
+ }
+}

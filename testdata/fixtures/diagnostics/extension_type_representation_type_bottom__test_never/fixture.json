@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/extension_type_representation_type_bottom_test.dart",
+ "class": "ExtensionTypeRepresentationTypeBottomTest",
+ "test": "test_never",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 17,
+     "length": 5,
+     "code": "diag.extensionTypeRepresentationTypeBottom",
+     "message": "The representation type can't be a bottom type."
+    }
+   ]
+  }
+ }
+}

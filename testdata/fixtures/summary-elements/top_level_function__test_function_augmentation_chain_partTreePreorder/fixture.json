@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/top_level_function_test.dart",
+ "class": "TopLevelFunctionElementTest",
+ "test": "test_function_augmentation_chain_partTreePreorder",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      nextFragment: #F1\n      parts\n        part_0\n          uri: package:test/a1.dart\n          partKeywordOffset: 0\n          unit: #F1\n        part_1\n          uri: package:test/a2.dart\n          partKeywordOffset: 16\n          unit: #F2\n      functions\n        #F3 isComplete isOriginDeclaration isStatic foo (nameOffset:38) (firstTokenOffset:33) (offset:38)\n          element: <testLibrary>::@function::foo\n          nextFragment: #F4\n    #F1 package:test/a1.dart\n      element: <testLibrary>\n      enclosingFragment: #F0\n      previousFragment: #F0\n      nextFragment: #F5\n      parts\n        part_2\n          uri: package:test/a11.dart\n          partKeywordOffset: 21\n          unit: #F5\n        part_3\n          uri: package:test/a12.dart\n          partKeywordOffset: 38\n          unit: #F6\n      functions\n        #F4 isAugmentation isComplete isOriginDeclaration isStatic foo (nameOffset:68) (firstTokenOffset:55) (offset:68)\n          element: <testLibrary>::@function::foo\n          previousFragment: #F3\n          nextFragment: #F7\n    #F5 package:test/a11.dart\n      element: <testLibrary>\n      enclosingFragment: #F1\n      previousFragment: #F1\n      nextFragment: #F6\n      functions\n        #F7 isAugmentation isComplete isOriginDeclaration isStatic foo (nameOffset:32) (firstTokenOffset:19) (offset:32)\n          element: <testLibrary>::@function::foo\n          previousFragment: #F4\n          nextFragment: #F8\n    #F6 package:test/a12.dart\n      element: <testLibrary>\n      enclosingFragment: #F1\n      previousFragment: #F5\n      nextFragment: #F2\n      functions\n        #F8 isAugmentation isComplete isOriginDeclaration isStatic foo (nameOffset:32) (firstTokenOffset:19) (offset:32)\n          element: <testLibrary>::@function::foo\n          previousFragment: #F7\n          nextFragment: #F9\n    #F2 package:test/a2.dart\n      element: <testLibrary>\n      enclosingFragment: #F0\n      previousFragment: #F6\n      nextFragment: #F10\n      parts\n        part_4\n          uri: package:test/a21.dart\n          partKeywordOffset: 21\n          unit: #F10\n        part_5\n          uri: package:test/a22.dart\n          partKeywordOffset: 38\n          unit: #F11\n      functions\n        #F9 isAugmentation isComplete isOriginDeclaration isStatic foo (nameOffset:68) (firstTokenOffset:55) (offset:68)\n          element: <testLibrary>::@function::foo\n          previousFragment: #F8\n          nextFragment: #F12\n    #F10 package:test/a21.dart\n      element: <testLibrary>\n      enclosingFragment: #F2\n      previousFragment: #F2\n      nextFragment: #F11\n      functions\n        #F12 isAugmentation isComplete isOriginDeclaration isStatic foo (nameOffset:32) (firstTokenOffset:19) (offset:32)\n          element: <testLibrary>::@function::foo\n          previousFragment: #F9\n          nextFragment: #F13\n    #F11 package:test/a22.dart\n      element: <testLibrary>\n      enclosingFragment: #F2\n      previousFragment: #F10\n      functions\n        #F13 isAugmentation isComplete isOriginDeclaration isStatic foo (nameOffset:32) (firstTokenOffset:19) (offset:32)\n          element: <testLibrary>::@function::foo\n          previousFragment: #F12\n  functions\n    isOriginDeclaration isStatic foo\n      reference: <testLibrary>::@function::foo\n      firstFragment: #F3\n      returnType: void\n"
+ }
+}

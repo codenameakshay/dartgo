@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/conflicting_type_variable_and_member_test.dart",
+ "class": "ConflictingTypeVariableAndMemberExtensionTest",
+ "test": "test_setter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 12,
+     "length": 1,
+     "code": "diag.conflictingTypeVariableAndMemberExtension",
+     "message": "'T' can't be used to name both a type parameter and a member in this extension."
+    }
+   ]
+  }
+ }
+}

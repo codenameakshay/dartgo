@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/late_final_local_already_assigned_test.dart",
+ "class": "LateFinalLocalAlreadyAssignedTest",
+ "test": "test_postfixExpression_nullCheck",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 36,
+     "length": 1,
+     "code": "diag.unnecessaryNonNullAssertion",
+     "message": "The '!' will have no effect because the receiver can't be null."
+    }
+   ]
+  }
+ }
+}

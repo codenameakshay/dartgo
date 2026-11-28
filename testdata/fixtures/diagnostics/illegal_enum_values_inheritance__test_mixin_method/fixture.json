@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/illegal_enum_values_inheritance_test.dart",
+ "class": "IllegalEnumValuesInheritanceTest",
+ "test": "test_mixin_method",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 40,
+     "length": 1,
+     "code": "diag.illegalEnumValuesInheritance",
+     "message": "An instance member named 'values' can't be inherited from 'A' in a class that implements 'Enum'."
+    }
+   ]
+  }
+ }
+}

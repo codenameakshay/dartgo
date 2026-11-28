@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/extension_type_test.dart",
+ "class": "ExtensionTypeResolutionTest",
+ "test": "test_primaryConstructor_formalParameters_scope",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 17,
+     "length": 3,
+     "code": "diag.notAType",
+     "message": "int isn't a type."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleExtensionTypeDeclaration",
+   "expected": "ExtensionTypeDeclaration\n  extensionKeyword: extension\n  typeKeyword: type\n  namePart: PrimaryConstructorDeclaration\n    typeName: A\n    formalParameters: FormalParameterList\n      leftParenthesis: (\n      parameter: RegularFormalParameter\n        type: NamedType\n          name: int\n          element: <testLibrary>::@extensionType::A::@getter::int\n          type: InvalidType\n        name: it\n        declaredFragment: <testLibraryFragment> it@21\n          element: isFinal isPublic\n            type: InvalidType\n            field: <testLibrary>::@extensionType::A::@field::it\n      rightParenthesis: )\n    declaredFragment: <testLibraryFragment> new@null\n      element: <testLibrary>::@extensionType::A::@constructor::new\n        type: A Function(InvalidType)\n  body: BlockClassBody\n    leftBracket: {\n    members\n      FieldDeclaration\n        staticKeyword: static\n        fields: VariableDeclarationList\n          keyword: const\n          type: NamedType\n            name: String\n            element: dart:core::@class::String\n            type: String\n          variables\n            VariableDeclaration\n              name: int\n              equals: =\n              initializer: SimpleStringLiteral\n                literal: 'not a type'\n              declaredFragment: <testLibraryFragment> int@49\n        semicolon: ;\n        declaredFragment: <null>\n    rightBracket: }\n  declaredFragment: <testLibraryFragment> A@15\n"
+  }
+ ]
+}

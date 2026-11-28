@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/undefined_extension_operator_test.dart",
+ "class": "UndefinedExtensionOperatorTest",
+ "test": "test_index_getSet_hasNone",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 48,
+     "length": 3,
+     "code": "diag.undefinedExtensionOperator",
+     "message": "The operator '[]' isn't defined for the extension 'E'."
+    },
+    {
+     "offset": 48,
+     "length": 3,
+     "code": "diag.undefinedExtensionOperator",
+     "message": "The operator '[]=' isn't defined for the extension 'E'."
+    }
+   ]
+  }
+ }
+}

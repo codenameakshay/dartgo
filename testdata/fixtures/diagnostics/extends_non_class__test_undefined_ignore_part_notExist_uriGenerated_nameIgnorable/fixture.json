@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/extends_non_class_test.dart",
+ "class": "ExtendsNonClassTest",
+ "test": "test_undefined_ignore_part_notExist_uriGenerated_nameIgnorable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 5,
+     "length": 10,
+     "code": "diag.uriHasNotBeenGenerated",
+     "message": "Target of URI hasn't been generated: 'package:test/a.g.dart'."
+    }
+   ]
+  }
+ }
+}

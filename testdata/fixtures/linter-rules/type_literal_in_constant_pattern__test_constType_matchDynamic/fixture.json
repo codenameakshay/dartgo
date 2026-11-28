@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/type_literal_in_constant_pattern_test.dart",
+ "class": "PreferPatternTypeLiteralEqualityTest",
+ "test": "test_constType_matchDynamic",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:type_literal_in_constant_pattern",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 33,
+     "length": 3,
+     "code": "lint.type_literal_in_constant_pattern"
+    }
+   ]
+  }
+ }
+}

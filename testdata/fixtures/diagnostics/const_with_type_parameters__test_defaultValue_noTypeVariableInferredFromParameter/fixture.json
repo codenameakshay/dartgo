@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/const_with_type_parameters_test.dart",
+ "class": "ConstWithTypeParametersConstructorTearoffTest",
+ "test": "test_defaultValue_noTypeVariableInferredFromParameter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 44,
+     "length": 5,
+     "code": "diag.invalidAssignment",
+     "message": "A value of type 'A<dynamic> Function()' can't be assigned to a variable of type 'A<T> Function()'."
+    }
+   ]
+  }
+ }
+}

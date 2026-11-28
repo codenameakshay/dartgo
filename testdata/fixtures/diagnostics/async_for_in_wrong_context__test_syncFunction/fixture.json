@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/async_for_in_wrong_context_test.dart",
+ "class": "AsyncForInWrongContextTest",
+ "test": "test_syncFunction",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 12,
+     "length": 5,
+     "code": "diag.asyncForInWrongContext",
+     "message": "The async for-in loop can only be used in an async function."
+    },
+    {
+     "offset": 27,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'e' isn't used."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,5 @@
+/**
+ * aaa
+ * bbb
+ */
+library test;

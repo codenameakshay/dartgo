@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/simple_identifier_test.dart",
+ "class": "SimpleIdentifierResolutionTest",
+ "test": "test_inExtension_onRecordType_named",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.simple('foo;')",
+   "expected": "SimpleIdentifier\n  token: foo\n  element: <null>\n  staticType: int\n"
+  }
+ ]
+}

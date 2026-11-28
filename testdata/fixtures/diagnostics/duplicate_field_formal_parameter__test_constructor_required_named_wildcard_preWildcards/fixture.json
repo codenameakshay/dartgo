@@ -1,0 +1,57 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/duplicate_field_formal_parameter_test.dart",
+ "class": "DuplicateFieldFormalParameterTest",
+ "test": "test_constructor_required_named_wildcard_preWildcards",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 60,
+     "length": 1,
+     "code": "diag.unusedField",
+     "message": "The value of the field '_' isn't used."
+    },
+    {
+     "offset": 82,
+     "length": 1,
+     "code": "diag.experimentNotEnabled",
+     "message": "This requires the 'private-named-parameters' language feature to be enabled."
+    },
+    {
+     "offset": 99,
+     "length": 1,
+     "code": "diag.duplicateFieldFormalParameter",
+     "message": "The field '_' can't be initialized by multiple parameters in the same constructor.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 82,
+       "length": 1,
+       "message": "The first definition of this name."
+      }
+     ]
+    },
+    {
+     "offset": 99,
+     "length": 1,
+     "code": "diag.experimentNotEnabled",
+     "message": "This requires the 'private-named-parameters' language feature to be enabled."
+    }
+   ]
+  }
+ }
+}

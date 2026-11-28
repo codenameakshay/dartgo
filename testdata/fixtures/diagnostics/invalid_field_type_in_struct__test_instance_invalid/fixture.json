@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_field_type_in_struct_test.dart",
+ "class": "InvalidFieldTypeInStructTest",
+ "test": "test_instance_invalid",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 61,
+     "length": 6,
+     "code": "diag.invalidFieldTypeInStruct",
+     "message": "Fields in struct classes can't have the type 'String'. They can only be declared as 'int', 'double', 'Array', 'Pointer', or subtype of 'Struct' or 'Union'."
+    }
+   ]
+  }
+ }
+}

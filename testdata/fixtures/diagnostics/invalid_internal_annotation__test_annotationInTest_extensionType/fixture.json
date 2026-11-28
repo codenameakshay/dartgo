@@ -1,0 +1,22 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_internal_annotation_test.dart",
+ "class": "InvalidInternalAnnotationTest",
+ "test": "test_annotationInTest_extensionType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "test/foo_test.dart"
+  ],
+  "expected": {}
+ }
+}

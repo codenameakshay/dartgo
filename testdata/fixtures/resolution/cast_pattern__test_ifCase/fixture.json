@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/cast_pattern_test.dart",
+ "class": "CastPatternResolutionTest",
+ "test": "test_ifCase",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 29,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'y' isn't used."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleGuardedPattern.pattern",
+   "expected": "CastPattern\n  pattern: DeclaredVariablePattern\n    keyword: var\n    name: y\n    declaredFragment: isPublic y@29\n      element: hasImplicitType isPublic\n        type: int\n    matchedValueType: int\n  asToken: as\n  type: NamedType\n    name: int\n    element: dart:core::@class::int\n    type: int\n  matchedValueType: dynamic\n"
+  }
+ ]
+}

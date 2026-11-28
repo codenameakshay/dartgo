@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/extension_type_representation_depends_on_itself_test.dart",
+ "class": "ExtensionTypeRepresentationDependsOnItselfTest",
+ "test": "test_depends_self_direct",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 15,
+     "length": 1,
+     "code": "diag.extensionTypeRepresentationDependsOnItself",
+     "message": "The extension type representation can't depend on itself."
+    }
+   ]
+  }
+ }
+}

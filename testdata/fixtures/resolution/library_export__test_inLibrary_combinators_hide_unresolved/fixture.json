@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/library_export_test.dart",
+ "class": "ExportDirectiveResolutionTest",
+ "test": "test_inLibrary_combinators_hide_unresolved",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 24,
+     "length": 10,
+     "code": "diag.undefinedHiddenName",
+     "message": "The library 'dart:math' doesn't export a member with the hidden name 'Unresolved'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleExportDirective",
+   "expected": "ExportDirective\n  exportKeyword: export\n  uri: SimpleStringLiteral\n    literal: 'dart:math'\n  combinators\n    HideCombinator\n      keyword: hide\n      hiddenNames\n        SimpleIdentifier\n          token: Unresolved\n          element: <null>\n          staticType: null\n  semicolon: ;\n  libraryExport: LibraryExport\n    uri: DirectiveUriWithLibrary\n      uri: dart:math\n"
+  }
+ ]
+}

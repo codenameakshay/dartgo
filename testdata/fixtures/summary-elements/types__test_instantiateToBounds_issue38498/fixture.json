@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/types_test.dart",
+ "class": "TypesElementTest",
+ "test": "test_instantiateToBounds_issue38498",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          typeParameters\n            #F2 R (nameOffset:8) (firstTokenOffset:8) (offset:8)\n              element: #E0 R\n          fields\n            #F3 hasImplicitType hasInitializer isFinal isOriginDeclaration values (nameOffset:31) (firstTokenOffset:31) (offset:31)\n              element: <testLibrary>::@class::A::@field::values\n              inducedGetter: #F4\n          constructors\n            #F5 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n          getters\n            #F4 isComplete isOriginVariable values (nameOffset:<null>) (firstTokenOffset:<null>) (offset:31)\n              element: <testLibrary>::@class::A::@getter::values\n              inducingVariable: #F3\n        #F6 class B (nameOffset:56) (firstTokenOffset:50) (offset:56)\n          element: <testLibrary>::@class::B\n          typeParameters\n            #F7 T (nameOffset:58) (firstTokenOffset:58) (offset:58)\n              element: #E1 T\n          constructors\n            #F8 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:56)\n              element: <testLibrary>::@class::B::@constructor::new\n              typeName: B\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      typeParameters\n        #E0 R\n          firstFragment: #F2\n          bound: B<num>\n      fields\n        hasImplicitType hasInitializer isFinal isOriginDeclaration isTypeInferredFromInitializer values\n          reference: <testLibrary>::@class::A::@field::values\n          firstFragment: #F3\n          type: List<B<num>>\n          getter: <testLibrary>::@class::A::@getter::values\n      constructors\n        hasEnclosingTypeParameterReference isOriginImplicitDefault new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F5\n      getters\n        isOriginVariable values\n          reference: <testLibrary>::@class::A::@getter::values\n          firstFragment: #F4\n          returnType: List<B<num>>\n          variable: <testLibrary>::@class::A::@field::values\n    isSimplyBounded class B\n      reference: <testLibrary>::@class::B\n      firstFragment: #F6\n      typeParameters\n        #E1 T\n          firstFragment: #F7\n          bound: num\n      constructors\n        hasEnclosingTypeParameterReference isOriginImplicitDefault new\n          reference: <testLibrary>::@class::B::@constructor::new\n          firstFragment: #F8\n"
+ }
+}

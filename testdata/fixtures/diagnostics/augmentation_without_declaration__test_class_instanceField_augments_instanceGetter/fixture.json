@@ -1,0 +1,39 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/augmentation_without_declaration_test.dart",
+ "class": "AugmentationWithoutDeclarationTest",
+ "test": "test_class_instanceField_augments_instanceGetter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 74,
+     "length": 3,
+     "code": "diag.augmentationWithoutSetterDeclaration",
+     "message": "This augmentation induces a setter, but no setter declaration named 'foo' exists to augment.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 20,
+       "length": 3,
+       "message": "The corresponding getter is declared here."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

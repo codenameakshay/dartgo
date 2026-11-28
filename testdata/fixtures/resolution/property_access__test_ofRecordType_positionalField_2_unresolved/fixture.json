@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/property_access_test.dart",
+ "class": "PropertyAccessResolutionTest",
+ "test": "test_ofRecordType_positionalField_2_unresolved",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 30,
+     "length": 2,
+     "code": "diag.undefinedGetter",
+     "message": "The getter '$3' isn't defined for the type '(int, String)'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.propertyAccess(r'$3;')",
+   "expected": "PropertyAccess\n  target: SimpleIdentifier\n    token: r\n    element: <testLibrary>::@function::f::@formalParameter::r\n    staticType: (int, String)\n  operator: .\n  propertyName: SimpleIdentifier\n    token: $3\n    element: <null>\n    staticType: InvalidType\n  staticType: InvalidType\n"
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_constructor_secondary_initializers_thisInvocation_unnamed",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class C (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::C\n          constructors\n            #F2 isComplete isConst isOriginDeclaration isRedirecting named (nameOffset:20) (firstTokenOffset:12) (offset:20)\n              element: <testLibrary>::@class::C::@constructor::named\n              typeName: C\n              typeNameOffset: 18\n              periodOffset: 19\n            #F3 isConst isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:48) (offset:54)\n              element: <testLibrary>::@class::C::@constructor::new\n              typeName: C\n              typeNameOffset: 54\n              formalParameters\n                #F4 requiredPositional isOriginDeclaration a (nameOffset:60) (firstTokenOffset:56) (offset:60)\n                  element: <testLibrary>::@class::C::@constructor::new::@formalParameter::a\n                #F5 requiredPositional isOriginDeclaration b (nameOffset:70) (firstTokenOffset:63) (offset:70)\n                  element: <testLibrary>::@class::C::@constructor::new::@formalParameter::b\n  classes\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      constructors\n        isConst isOriginDeclaration isRedirecting named\n          reference: <testLibrary>::@class::C::@constructor::named\n          firstFragment: #F2\n          constantInitializers\n            RedirectingConstructorInvocation\n              thisKeyword: this @30\n              argumentList: ArgumentList\n                leftParenthesis: ( @34\n                arguments\n                  IntegerLiteral\n                    literal: 1 @35\n                    staticType: int\n                  SimpleStringLiteral\n                    literal: 'bbb' @38\n                rightParenthesis: ) @43\n              element: <testLibrary>::@class::C::@constructor::new\n          redirectedConstructor: <testLibrary>::@class::C::@constructor::new\n        isConst isOriginDeclaration new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F3\n          formalParameters\n            #E0 requiredPositional a\n              firstFragment: #F4\n              type: int\n            #E1 requiredPositional b\n              firstFragment: #F5\n              type: String\n"
+ }
+}

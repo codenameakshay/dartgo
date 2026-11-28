@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/use_of_nullable_value_test.dart",
+ "class": "UncheckedUseOfNullableValueTest",
+ "test": "test_yieldEach_nullable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 37,
+     "length": 1,
+     "code": "diag.uncheckedUseOfNullableValueInYieldEach",
+     "message": "A nullable expression can't be used in a yield-each statement."
+    },
+    {
+     "offset": 37,
+     "length": 1,
+     "code": "diag.yieldEachOfInvalidType",
+     "message": "The type 'List<int>?' implied by the 'yield*' expression must be assignable to 'Iterable<dynamic>'."
+    }
+   ]
+  }
+ }
+}

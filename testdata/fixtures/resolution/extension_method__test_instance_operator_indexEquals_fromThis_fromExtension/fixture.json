@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/extension_method_test.dart",
+ "class": "ExtensionMethodsInternalReferenceTest",
+ "test": "test_instance_operator_indexEquals_fromThis_fromExtension",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.assignment('this[2]')",
+   "expected": "AssignmentExpression\n  leftHandSide: IndexExpression\n    target: ThisExpression\n      thisKeyword: this\n      staticType: C\n    leftBracket: [\n    index: IntegerLiteral\n      literal: 2\n      correspondingParameter: <testLibrary>::@extension::E::@method::[]=::@formalParameter::index\n      staticType: int\n    rightBracket: ]\n    element: <null>\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 3\n    correspondingParameter: <testLibrary>::@extension::E::@method::[]=::@formalParameter::value\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <testLibrary>::@extension::E::@method::[]=\n  writeType: int\n  element: <null>\n  staticType: int\n"
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/subtype_of_struct_class_test.dart",
+ "class": "SubtypeOfStructClassInWithTest",
+ "test": "test_with_struct",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 31,
+     "length": 1,
+     "code": "diag.emptyStruct",
+     "message": "The class 'S' can't be empty because it's a subclass of 'Struct'."
+    },
+    {
+     "offset": 70,
+     "length": 1,
+     "code": "diag.classUsedAsMixin",
+     "message": "The class 'S' can't be used as a mixin because it's neither a mixin class nor a mixin."
+    },
+    {
+     "offset": 70,
+     "length": 1,
+     "code": "diag.subtypeOfStructClassInWith",
+     "message": "The class 'C' can't mix in 'S' because 'S' is a subtype of 'Struct', 'Union', or 'AbiSpecificInteger'."
+    }
+   ]
+  }
+ }
+}

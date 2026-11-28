@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/redirect_to_abstract_class_constructor_test.dart",
+ "class": "RedirectToAbstractClassConstructorTest",
+ "test": "test_redirectsToAbstractSubclass",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 32,
+     "length": 1,
+     "code": "diag.redirectToAbstractClassConstructor",
+     "message": "The redirecting constructor 'A.named' can't redirect to a constructor of the abstract class 'B'."
+    }
+   ]
+  }
+ }
+}

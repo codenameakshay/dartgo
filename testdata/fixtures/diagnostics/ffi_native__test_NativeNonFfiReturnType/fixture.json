@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/ffi_native_test.dart",
+ "class": "NativeTest",
+ "test": "test_NativeNonFfiReturnType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 70,
+     "length": 16,
+     "code": "diag.mustBeANativeFunctionType",
+     "message": "The type 'double Function(IntPtr)' given to 'Native' must be a valid 'dart:ffi' native function type."
+    }
+   ]
+  }
+ }
+}

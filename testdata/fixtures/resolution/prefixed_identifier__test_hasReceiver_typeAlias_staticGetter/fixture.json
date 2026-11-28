@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/prefixed_identifier_test.dart",
+ "class": "PrefixedIdentifierResolutionTest",
+ "test": "test_hasReceiver_typeAlias_staticGetter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.prefixed('B.foo')",
+   "expected": "PrefixedIdentifier\n  prefix: SimpleIdentifier\n    token: B\n    element: <testLibrary>::@typeAlias::B\n    staticType: null\n  period: .\n  identifier: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@class::A::@getter::foo\n    staticType: int\n  element: <testLibrary>::@class::A::@getter::foo\n  staticType: int\n"
+  }
+ ]
+}

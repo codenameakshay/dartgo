@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/object_pattern_test.dart",
+ "class": "ObjectPatternResolutionTest",
+ "test": "test_variableDeclaration_inferredType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 32,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'a' isn't used."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singlePatternVariableDeclaration",
+   "expected": "PatternVariableDeclaration\n  keyword: var\n  pattern: ObjectPattern\n    type: NamedType\n      name: A\n      element: <testLibrary>::@class::A\n      type: A<int>\n    leftParenthesis: (\n    fields\n      PatternField\n        name: PatternFieldName\n          name: foo\n          colon: :\n        pattern: DeclaredVariablePattern\n          name: a\n          declaredFragment: isPublic a@32\n            element: hasImplicitType isPublic\n              type: int\n          matchedValueType: int\n        element: SubstitutedGetterElementImpl\n          baseElement: <testLibrary>::@class::A::@getter::foo\n          substitution: {T: int}\n    rightParenthesis: )\n    matchedValueType: A<int>\n  equals: =\n  expression: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: A<int>\n  patternTypeSchema: A<dynamic>\n"
+  }
+ ]
+}

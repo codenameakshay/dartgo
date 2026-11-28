@@ -1,0 +1,38 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/extension_type_constructor_with_super_invocation_test.dart",
+ "class": "ExtensionTypeConstructorWithSuperInvocationTest",
+ "test": "test_named",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 49,
+     "length": 5,
+     "code": "diag.extensionTypeConstructorWithSuperInvocation",
+     "message": "Extension type constructors can't include super initializers."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleSuperConstructorInvocation",
+   "expected": "SuperConstructorInvocation\n  superKeyword: super\n  period: .\n  constructorName: SimpleIdentifier\n    token: named\n    element: <null>\n    staticType: null\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  element: <null>\n"
+  }
+ ]
+}

@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/no_adjacent_strings_in_list_test.dart",
+ "class": "NoAdjacentStringsInListTest",
+ "test": "test_forElement",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:no_adjacent_strings_in_list",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 33,
+     "length": 9,
+     "code": "lint.no_adjacent_strings_in_list"
+    }
+   ]
+  }
+ }
+}

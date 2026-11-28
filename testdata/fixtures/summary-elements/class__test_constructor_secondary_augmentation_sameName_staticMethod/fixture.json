@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_constructor_secondary_augmentation_sameName_staticMethod",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          nextFragment: #F2\n          methods\n            #F3 isComplete isOriginDeclaration isStatic foo (nameOffset:24) (firstTokenOffset:12) (offset:24)\n              element: <testLibrary>::@class::A::@method::foo\n        #F2 isAugmentation class A (nameOffset:49) (firstTokenOffset:35) (offset:49)\n          element: <testLibrary>::@class::A\n          previousFragment: #F1\n          constructors\n            #F4 isAugmentation isOriginDeclaration foo (nameOffset:65) (firstTokenOffset:55) (offset:65)\n              element: <testLibrary>::@class::A::@constructor::foo\n              typeName: A\n              typeNameOffset: 63\n              periodOffset: 64\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      constructors\n        isOriginDeclaration foo\n          reference: <testLibrary>::@class::A::@constructor::foo\n          firstFragment: #F4\n          previousFragmentOfDifferentKind: #F3\n      methods\n        isOriginDeclaration isStatic foo\n          reference: <testLibrary>::@class::A::@method::foo\n          firstFragment: #F3\n          returnType: void\n"
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/null_aware_elements_const_literals_error_test.dart",
+ "class": "NullAwareElementsConstLiteralsErrorTest",
+ "test": "test_duplicated_in_key_named_null_aware_key_in_map",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 86,
+     "length": 1,
+     "code": "diag.equalKeysInConstMap",
+     "message": "Two keys in a constant map literal can't be equal.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 70,
+       "length": 8,
+       "message": "The first key with this value."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

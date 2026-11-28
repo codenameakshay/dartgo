@@ -1,0 +1,32 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/recursive_interface_inheritance_on_test.dart",
+ "class": "RecursiveInterfaceInheritanceOnTest",
+ "test": "test_1_inAugmentation_part",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/a.dart",
+   "lib/b.dart"
+  ],
+  "expected": {
+   "lib/b.dart": [
+    {
+     "offset": 38,
+     "length": 1,
+     "code": "diag.recursiveInterfaceInheritanceOn",
+     "message": "'A' can't use itself as a superclass constraint."
+    }
+   ]
+  }
+ }
+}

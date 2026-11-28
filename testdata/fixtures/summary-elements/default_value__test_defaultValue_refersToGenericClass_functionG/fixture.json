@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/default_value_test.dart",
+ "class": "DefaultValueElementTest",
+ "test": "test_defaultValue_refersToGenericClass_functionG",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class B (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::B\n          typeParameters\n            #F2 T (nameOffset:8) (firstTokenOffset:8) (offset:8)\n              element: #E0 T\n          constructors\n            #F3 isConst isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:15) (offset:21)\n              element: <testLibrary>::@class::B::@constructor::new\n              typeName: B\n              typeNameOffset: 21\n      functions\n        #F4 isComplete isOriginDeclaration isStatic foo (nameOffset:34) (firstTokenOffset:29) (offset:34)\n          element: <testLibrary>::@function::foo\n          typeParameters\n            #F5 T (nameOffset:38) (firstTokenOffset:38) (offset:38)\n              element: #E1 T\n          formalParameters\n            #F6 optionalPositional isOriginDeclaration b (nameOffset:47) (firstTokenOffset:42) (offset:47)\n              element: <testLibrary>::@function::foo::@formalParameter::b\n              initializer: expression_0\n                InstanceCreationExpression\n                  keyword: const @51\n                  constructorName: ConstructorName\n                    type: NamedType\n                      name: B @57\n                      element: <testLibrary>::@class::B\n                      type: B<Never>\n                    element: SubstitutedConstructorElementImpl\n                      baseElement: <testLibrary>::@class::B::@constructor::new\n                      substitution: {T: Never}\n                  argumentList: ArgumentList\n                    leftParenthesis: ( @58\n                    rightParenthesis: ) @59\n                  staticType: B<Never>\n  classes\n    isSimplyBounded class B\n      reference: <testLibrary>::@class::B\n      firstFragment: #F1\n      typeParameters\n        #E0 T\n          firstFragment: #F2\n      constructors\n        hasEnclosingTypeParameterReference isConst isOriginDeclaration new\n          reference: <testLibrary>::@class::B::@constructor::new\n          firstFragment: #F3\n  functions\n    isOriginDeclaration isStatic foo\n      reference: <testLibrary>::@function::foo\n      firstFragment: #F4\n      typeParameters\n        #E1 T\n          firstFragment: #F5\n      formalParameters\n        #E2 optionalPositional hasDefaultValue b\n          firstFragment: #F6\n          type: B<T>\n          constantInitializer\n            fragment: #F6\n            expression: expression_0\n      returnType: void\n"
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/must_be_a_native_function_type_test.dart",
+ "class": "MustBeANativeFunctionTypeTest",
+ "test": "test_lookupFunction_PointerNativeFunction",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 173,
+     "length": 1,
+     "code": "diag.mustBeANativeFunctionType",
+     "message": "The type 'S' given to 'lookupFunction' must be a valid 'dart:ffi' native function type."
+    }
+   ]
+  }
+ }
+}

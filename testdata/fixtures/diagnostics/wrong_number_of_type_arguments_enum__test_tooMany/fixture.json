@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/wrong_number_of_type_arguments_enum_test.dart",
+ "class": "WrongNumberOfTypeArgumentsEnumTest",
+ "test": "test_tooMany",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 15,
+     "length": 10,
+     "code": "diag.wrongNumberOfTypeArgumentsEnum",
+     "message": "The enum is declared with 1 type parameters, but 2 type arguments were given."
+    }
+   ]
+  }
+ }
+}

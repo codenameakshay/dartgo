@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/metadata_test.dart",
+ "class": "MetadataResolutionTest",
+ "test": "test_value_prefix_typeAlias_class_staticConstField",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 1,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.annotation('@prefix.B')",
+   "expected": "Annotation\n  atSign: @\n  name: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: prefix\n      element: <testLibraryFragment>::@prefix::prefix\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: B\n      element: package:test/a.dart::@typeAlias::B\n      staticType: null\n    element: package:test/a.dart::@typeAlias::B\n    staticType: null\n  period: .\n  constructorName: SimpleIdentifier\n    token: foo\n    element: package:test/a.dart::@class::A::@getter::foo\n    staticType: null\n  element: package:test/a.dart::@class::A::@getter::foo\n"
+  }
+ ]
+}

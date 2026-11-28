@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/enum_test.dart",
+ "class": "EnumDeclarationResolutionTest",
+ "test": "test_getter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodDeclaration('get foo')",
+   "expected": "MethodDeclaration\n  returnType: NamedType\n    name: T\n    element: #E0 T\n    type: T\n  propertyKeyword: get\n  name: foo\n  body: ExpressionFunctionBody\n    functionDefinition: =>\n    expression: ThrowExpression\n      throwKeyword: throw\n      expression: IntegerLiteral\n        literal: 0\n        staticType: int\n      staticType: Never\n    semicolon: ;\n  declaredFragment: <testLibraryFragment> foo@25\n    element: <testLibrary>::@enum::E::@getter::foo\n      type: T Function()\n"
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/index_expression_test.dart",
+ "class": "IndexExpressionResolutionTest",
+ "test": "test_readWrite_assignment_generic",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.assignment('a[0]')",
+   "expected": "AssignmentExpression\n  leftHandSide: IndexExpression\n    target: SimpleIdentifier\n      token: a\n      element: <testLibrary>::@function::f::@formalParameter::a\n      staticType: A<double>\n    leftBracket: [\n    index: IntegerLiteral\n      literal: 0\n      correspondingParameter: SubstitutedFormalParameterElementImpl\n        baseElement: <testLibrary>::@class::A::@method::[]=::@formalParameter::index\n        substitution: {T: double}\n      staticType: int\n    rightBracket: ]\n    element: <null>\n    staticType: null\n  operator: +=\n  rightHandSide: DoubleLiteral\n    literal: 1.2\n    correspondingParameter: dart:core::@class::double::@method::+::@formalParameter::other\n    staticType: double\n  readElement: SubstitutedMethodElementImpl\n    baseElement: <testLibrary>::@class::A::@method::[]\n    substitution: {T: double}\n  readType: double\n  writeElement: SubstitutedMethodElementImpl\n    baseElement: <testLibrary>::@class::A::@method::[]=\n    substitution: {T: double}\n  writeType: double\n  element: dart:core::@class::double::@method::+\n  staticType: double\n"
+  }
+ ]
+}

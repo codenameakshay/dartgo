@@ -1,0 +1,31 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/class_test.dart",
+ "class": "ClassDeclarationResolutionTest_constructor_super",
+ "test": "test_unnamed_P_superFormals_none_hasSuper_none",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 59,
+     "length": 1,
+     "code": "diag.notEnoughPositionalArgumentsNameSingular",
+     "message": "1 positional argument expected by 'A.new', but 0 found."
+    }
+   ]
+  }
+ }
+}

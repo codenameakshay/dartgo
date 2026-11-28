@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/super_formal_parameter_test.dart",
+ "class": "SuperFormalParameterResolutionTest",
+ "test": "test_invalid_notConstructor",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 7,
+     "length": 5,
+     "code": "diag.invalidSuperFormalParameterLocation",
+     "message": "Super parameters can only be used in non-redirecting generative constructors."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.superFormalParameter('super.')",
+   "expected": "SuperFormalParameter\n  superKeyword: super\n  period: .\n  name: a\n  declaredFragment: <testLibraryFragment> a@13\n    element: hasImplicitType isFinal isPublic\n      type: dynamic\n"
+  }
+ ]
+}

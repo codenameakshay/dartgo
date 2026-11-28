@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_inference/tear_off_test.dart",
+ "class": "TearOffTest",
+ "test": "test_empty_notGeneric",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 54,
+     "length": 7,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'context' isn't used."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.simple('f; // 1')",
+   "expected": "SimpleIdentifier\n  token: f\n  correspondingParameter: <null>\n  element: <testLibrary>::@function::f\n  staticType: int Function(int)\n"
+  }
+ ]
+}

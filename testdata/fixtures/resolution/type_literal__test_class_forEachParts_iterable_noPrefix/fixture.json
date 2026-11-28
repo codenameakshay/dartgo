@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_literal_test.dart",
+ "class": "TypeLiteralResolutionTest",
+ "test": "test_class_forEachParts_iterable_noPrefix",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 38,
+     "length": 1,
+     "code": "diag.forInOfInvalidType",
+     "message": "The type 'Type' used in the 'for' loop must implement 'Iterable'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.typeLiteral('C)')",
+   "expected": "TypeLiteral\n  type: NamedType\n    name: C\n    element: <testLibrary>::@class::C\n    type: C\n  staticType: Type\n"
+  }
+ ]
+}

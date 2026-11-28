@@ -1,0 +1,22 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_class_typeParameters_augmentation_chain_count_123",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {
+   "withConstructors": false
+  },
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          nextFragment: #F2\n          typeParameters\n            #F3 T (nameOffset:8) (firstTokenOffset:8) (offset:8)\n              element: #E0 T\n              nextFragment: #F4\n            #F5 isOriginOtherFragmentOfEnclosing U (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: #E1 U\n              nextFragment: #F6\n            #F7 isOriginOtherFragmentOfEnclosing V (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: #E2 V\n              nextFragment: #F8\n        #F2 isAugmentation class A (nameOffset:28) (firstTokenOffset:14) (offset:28)\n          element: <testLibrary>::@class::A\n          previousFragment: #F1\n          nextFragment: #F9\n          typeParameters\n            #F4 T (nameOffset:30) (firstTokenOffset:30) (offset:30)\n              element: #E0 T\n              previousFragment: #F3\n              nextFragment: #F10\n            #F6 U (nameOffset:33) (firstTokenOffset:33) (offset:33)\n              element: #E1 U\n              previousFragment: #F5\n              nextFragment: #F11\n            #F8 isOriginOtherFragmentOfEnclosing V (nameOffset:<null>) (firstTokenOffset:<null>) (offset:28)\n              element: #E2 V\n              previousFragment: #F7\n              nextFragment: #F12\n        #F9 isAugmentation class A (nameOffset:53) (firstTokenOffset:39) (offset:53)\n          element: <testLibrary>::@class::A\n          previousFragment: #F2\n          typeParameters\n            #F10 T (nameOffset:55) (firstTokenOffset:55) (offset:55)\n              element: #E0 T\n              previousFragment: #F4\n            #F11 U (nameOffset:58) (firstTokenOffset:58) (offset:58)\n              element: #E1 U\n              previousFragment: #F6\n            #F12 V (nameOffset:61) (firstTokenOffset:61) (offset:61)\n              element: #E2 V\n              previousFragment: #F8\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      typeParameters\n        #E0 T\n          firstFragment: #F3\n"
+ }
+}

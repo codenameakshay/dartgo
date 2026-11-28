@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/ffi_async_callback_test.dart",
+ "class": "FfiNativeCallableListenersMustReturnVoid",
+ "test": "test_NativeCallable_isolateLocal_exceptionMustBeASubtype",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 128,
+     "length": 3,
+     "code": "diag.mustBeASubtype",
+     "message": "The type 'String' must be a subtype of 'Int32' for 'isolateLocal'."
+    }
+   ]
+  }
+ }
+}

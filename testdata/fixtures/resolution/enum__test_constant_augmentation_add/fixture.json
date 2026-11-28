@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/enum_test.dart",
+ "class": "EnumDeclarationResolutionTest",
+ "test": "test_constant_augmentation_add",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.unit",
+   "expected": "CompilationUnit\n  declarations\n    EnumDeclaration\n      enumKeyword: enum\n      namePart: NameWithTypeParameters\n        typeName: A\n      body: BlockEnumBody\n        leftBracket: {\n        constants\n          EnumConstantDeclaration\n            name: v1\n            constructorElement: <testLibrary>::@enum::A::@constructor::new\n            declaredFragment: <testLibraryFragment> v1@11\n        rightBracket: }\n      declaredFragment: <testLibraryFragment> A@5\n    EnumDeclaration\n      augmentKeyword: augment\n      enumKeyword: enum\n      namePart: NameWithTypeParameters\n        typeName: A\n      body: BlockEnumBody\n        leftBracket: {\n        constants\n          EnumConstantDeclaration\n            name: v2\n            constructorElement: <testLibrary>::@enum::A::@constructor::new\n            declaredFragment: <testLibraryFragment> v2@36\n        rightBracket: }\n      declaredFragment: <testLibraryFragment> A@30\n    FunctionDeclaration\n      returnType: NamedType\n        name: void\n        element: <null>\n        type: void\n      name: f\n      functionExpression: FunctionExpression\n        parameters: FormalParameterList\n          leftParenthesis: (\n          rightParenthesis: )\n        body: BlockFunctionBody\n          block: Block\n            leftBracket: {\n            statements\n              ExpressionStatement\n                expression: PrefixedIdentifier\n                  prefix: SimpleIdentifier\n                    token: A\n                    element: <testLibrary>::@enum::A\n                    staticType: null\n                  period: .\n                  identifier: SimpleIdentifier\n                    token: v2\n                    element: <testLibrary>::@enum::A::@getter::v2\n                    staticType: A\n                  element: <testLibrary>::@enum::A::@getter::v2\n                  staticType: A\n                semicolon: ;\n            rightBracket: }\n        declaredFragment: <testLibraryFragment> f@47\n          element: <testLibrary>::@function::f\n            type: void Function()\n        staticType: void Function()\n      declaredFragment: <testLibraryFragment> f@47\n        element: <testLibrary>::@function::f\n          type: void Function()\n"
+  }
+ ]
+}

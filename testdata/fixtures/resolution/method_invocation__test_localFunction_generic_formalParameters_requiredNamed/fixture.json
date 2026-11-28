@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_localFunction_generic_formalParameters_requiredNamed",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleMethodInvocation",
+   "expected": "MethodInvocation\n  methodName: SimpleIdentifier\n    token: g\n    element: g@15\n    staticType: T Function<T>({required T a})\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      NamedArgument\n        name: a\n        colon: :\n        argumentExpression: IntegerLiteral\n          literal: 0\n          staticType: int\n        correspondingParameter: SubstitutedFormalParameterElementImpl\n          baseElement: a@32\n          substitution: {T: int}\n    rightParenthesis: )\n  staticInvokeType: int Function({required int a})\n  staticType: int\n  typeArgumentTypes\n    int\n"
+  }
+ ]
+}

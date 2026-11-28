@@ -1,0 +1,53 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_override_test.dart",
+ "class": "InvalidOverrideTest",
+ "test": "test_getter_returnType_twoInterfaces_conflicting",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 144,
+     "length": 1,
+     "code": "diag.invalidOverride",
+     "message": "'B.g' ('double Function()') isn't a valid override of 'I.g' ('int Function()').",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 30,
+       "length": 1,
+       "message": "The member being overridden."
+      }
+     ]
+    },
+    {
+     "offset": 144,
+     "length": 1,
+     "code": "diag.invalidOverride",
+     "message": "'B.g' ('double Function()') isn't a valid override of 'J.g' ('String Function()').",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 76,
+       "length": 1,
+       "message": "The member being overridden."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

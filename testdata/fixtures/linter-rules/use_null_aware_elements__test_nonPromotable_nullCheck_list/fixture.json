@@ -1,0 +1,35 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/use_null_aware_elements_test.dart",
+ "class": "UseNullAwareElementsTest",
+ "test": "test_nonPromotable_nullCheck_list",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:use_null_aware_elements",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 84,
+     "length": 1,
+     "code": "diag.listElementTypeNotAssignableNullability"
+    },
+    {
+     "offset": 106,
+     "length": 1,
+     "code": "diag.listElementTypeNotAssignableNullability"
+    }
+   ]
+  }
+ }
+}

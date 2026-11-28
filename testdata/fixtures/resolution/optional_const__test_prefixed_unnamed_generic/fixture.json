@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/optional_const_test.dart",
+ "class": "OptionalConstResolutionTest",
+ "test": "test_prefixed_unnamed_generic",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.instanceCreation('p.C<int>()')",
+   "expected": "InstanceCreationExpression\n  constructorName: ConstructorName\n    type: NamedType\n      importPrefix: ImportPrefixReference\n        name: p\n        period: .\n        element: <testLibraryFragment>::@prefix::p\n      name: C\n      typeArguments: TypeArgumentList\n        leftBracket: <\n        arguments\n          NamedType\n            name: int\n            element: dart:core::@class::int\n            type: int\n        rightBracket: >\n      element: package:test/a.dart::@class::C\n      type: C<int>\n    element: SubstitutedConstructorElementImpl\n      baseElement: package:test/a.dart::@class::C::@constructor::new\n      substitution: {T: int}\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticType: C<int>\n"
+  }
+ ]
+}

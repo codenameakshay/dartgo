@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/omit_obvious_local_variable_types_test.dart",
+ "class": "OmitObviousLocalVariableTypesTest",
+ "test": "test_literal_symbol",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:omit_obvious_local_variable_types",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 8,
+     "length": 6,
+     "code": "lint.omit_obvious_local_variable_types"
+    }
+   ]
+  }
+ }
+}

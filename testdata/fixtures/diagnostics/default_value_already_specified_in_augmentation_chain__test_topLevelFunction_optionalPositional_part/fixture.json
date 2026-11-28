@@ -1,0 +1,32 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/default_value_already_specified_in_augmentation_chain_test.dart",
+ "class": "DefaultValueAlreadySpecifiedInAugmentationChainTest",
+ "test": "test_topLevelFunction_optionalPositional_part",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/a.dart",
+   "lib/b.dart"
+  ],
+  "expected": {
+   "lib/b.dart": [
+    {
+     "offset": 41,
+     "length": 1,
+     "code": "diag.defaultValueAlreadySpecifiedInAugmentationChain",
+     "message": "The default value for this optional parameter was already specified in the augmentation chain."
+    }
+   ]
+  }
+ }
+}

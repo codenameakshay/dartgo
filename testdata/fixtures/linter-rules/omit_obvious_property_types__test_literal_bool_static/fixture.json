@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/omit_obvious_property_types_test.dart",
+ "class": "OmitObviousPropertyTypesTest",
+ "test": "test_literal_bool_static",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:omit_obvious_property_types",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 19,
+     "length": 4,
+     "code": "lint.omit_obvious_property_types"
+    }
+   ]
+  }
+ }
+}

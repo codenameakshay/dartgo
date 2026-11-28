@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/undefined_extension_setter_test.dart",
+ "class": "UndefinedExtensionSetterTest",
+ "test": "test_override_undefined_hasGetterAndNonExtensionSetter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 117,
+     "length": 2,
+     "code": "diag.undefinedExtensionSetter",
+     "message": "The setter 'id' isn't defined for the extension 'Ext'."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_expression_invocation_test.dart",
+ "class": "FunctionExpressionInvocationTest",
+ "test": "test_formalParameter_generic_withTypeArguments",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleFunctionExpressionInvocation",
+   "expected": "FunctionExpressionInvocation\n  function: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@function::f::@formalParameter::a\n    staticType: int Function<T>(T)\n      alias: <testLibrary>::@typeAlias::F\n        typeArguments\n          int\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: String\n        element: dart:core::@class::String\n        type: String\n    rightBracket: >\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      SimpleStringLiteral\n        literal: 'hello'\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: int Function(String)\n  staticType: int\n  typeArgumentTypes\n    String\n"
+  }
+ ]
+}

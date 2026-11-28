@@ -1,0 +1,22 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/library_export_test.dart",
+ "class": "LibraryExportElementTest",
+ "test": "test_exportScope_part_nested_class",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {
+   "withExportScope": true
+  },
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      nextFragment: #F1\n      parts\n        part_0\n          uri: package:test/a.dart\n          partKeywordOffset: 0\n          unit: #F1\n      classes\n        #F2 class C (nameOffset:22) (firstTokenOffset:16) (offset:22)\n          element: <testLibrary>::@class::C\n          constructors\n            #F3 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)\n              element: <testLibrary>::@class::C::@constructor::new\n              typeName: C\n    #F1 package:test/a.dart\n      element: <testLibrary>\n      enclosingFragment: #F0\n      previousFragment: #F0\n      nextFragment: #F4\n      parts\n        part_1\n          uri: package:test/b.dart\n          partKeywordOffset: 21\n          unit: #F4\n      classes\n        #F5 class A (nameOffset:42) (firstTokenOffset:36) (offset:42)\n          element: <testLibrary>::@class::A\n          constructors\n            #F6 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:42)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n    #F4 package:test/b.dart\n      element: <testLibrary>\n      enclosingFragment: #F1\n      previousFragment: #F1\n      classes\n        #F7 class B (nameOffset:24) (firstTokenOffset:18) (offset:24)\n          element: <testLibrary>::@class::B\n          constructors\n            #F8 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:24)\n              element: <testLibrary>::@class::B::@constructor::new\n              typeName: B\n  classes\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F2\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F3\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F5\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F6\n    isSimplyBounded class B\n      reference: <testLibrary>::@class::B\n      firstFragment: #F7\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::B::@constructor::new\n          firstFragment: #F8\n  exportEntries\n    declared <testLibrary>::@class::A\n    declared <testLibrary>::@class::B\n    declared <testLibrary>::@class::C\n  exportNamespace\n    A: <testLibrary>::@class::A\n    B: <testLibrary>::@class::B\n    C: <testLibrary>::@class::C\n"
+ }
+}

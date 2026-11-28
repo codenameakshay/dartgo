@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/for_statement_test.dart",
+ "class": "ForStatementResolutionTest_ForEachPartsWithDeclaration",
+ "test": "test_sync_iterable_nullable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 48,
+     "length": 6,
+     "code": "diag.uncheckedUseOfNullableValueAsIterator",
+     "message": "A nullable expression can't be used as an iterator in a for-in loop."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleForStatement",
+   "expected": "ForStatement\n  forKeyword: for\n  leftParenthesis: (\n  forLoopParts: ForEachPartsWithDeclaration\n    loopVariable: DeclaredIdentifier\n      keyword: var\n      name: v\n      declaredFragment: isPublic v@43\n        element: hasImplicitType isPublic\n          type: int\n    inKeyword: in\n    iterable: SimpleIdentifier\n      token: values\n      element: <testLibrary>::@function::f::@formalParameter::values\n      staticType: Iterable<int>?\n  rightParenthesis: )\n  body: Block\n    leftBracket: {\n    statements\n      ExpressionStatement\n        expression: SimpleIdentifier\n          token: v\n          element: v@43\n          staticType: int\n        semicolon: ;\n    rightBracket: }\n"
+  }
+ ]
+}

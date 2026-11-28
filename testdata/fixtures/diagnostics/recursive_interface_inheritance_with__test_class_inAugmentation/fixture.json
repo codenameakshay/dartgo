@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/recursive_interface_inheritance_with_test.dart",
+ "class": "RecursiveInterfaceInheritanceWithTest",
+ "test": "test_class_inAugmentation",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 47,
+     "length": 1,
+     "code": "diag.recursiveInterfaceInheritanceWith",
+     "message": "'A' can't use itself as a mixin."
+    },
+    {
+     "offset": 47,
+     "length": 1,
+     "code": "diag.classUsedAsMixin",
+     "message": "The class 'A' can't be used as a mixin because it's neither a mixin class nor a mixin."
+    }
+   ]
+  }
+ }
+}

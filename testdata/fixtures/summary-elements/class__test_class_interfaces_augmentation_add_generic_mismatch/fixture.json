@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_class_interfaces_augmentation_add_generic_mismatch",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          nextFragment: #F2\n          typeParameters\n            #F3 T (nameOffset:8) (firstTokenOffset:8) (offset:8)\n              element: #E0 T\n              nextFragment: #F4\n            #F5 isOriginOtherFragmentOfEnclosing T2 (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: #E1 T2\n              nextFragment: #F6\n          constructors\n            #F7 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n        #F8 class I1 (nameOffset:34) (firstTokenOffset:28) (offset:34)\n          element: <testLibrary>::@class::I1\n          constructors\n            #F9 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:34)\n              element: <testLibrary>::@class::I1::@constructor::new\n              typeName: I1\n        #F2 isAugmentation class A (nameOffset:55) (firstTokenOffset:41) (offset:55)\n          element: <testLibrary>::@class::A\n          previousFragment: #F1\n          typeParameters\n            #F4 T (nameOffset:57) (firstTokenOffset:57) (offset:57)\n              element: #E0 T\n              previousFragment: #F3\n            #F6 T2 (nameOffset:60) (firstTokenOffset:60) (offset:60)\n              element: #E1 T2\n              previousFragment: #F5\n        #F10 class I2 (nameOffset:91) (firstTokenOffset:85) (offset:91)\n          element: <testLibrary>::@class::I2\n          typeParameters\n            #F11 E (nameOffset:94) (firstTokenOffset:94) (offset:94)\n              element: #E2 E\n          constructors\n            #F12 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:91)\n              element: <testLibrary>::@class::I2::@constructor::new\n              typeName: I2\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      typeParameters\n        #E0 T\n          firstFragment: #F3\n      interfaces\n        I1\n        I2<InvalidType>\n      constructors\n        hasEnclosingTypeParameterReference isOriginImplicitDefault new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F7\n    isSimplyBounded class I1\n      reference: <testLibrary>::@class::I1\n      firstFragment: #F8\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::I1::@constructor::new\n          firstFragment: #F9\n    isSimplyBounded class I2\n      reference: <testLibrary>::@class::I2\n      firstFragment: #F10\n      typeParameters\n        #E2 E\n          firstFragment: #F11\n      constructors\n        hasEnclosingTypeParameterReference isOriginImplicitDefault new\n          reference: <testLibrary>::@class::I2::@constructor::new\n          firstFragment: #F12\n"
+ }
+}

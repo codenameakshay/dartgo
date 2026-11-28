@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/constant_test.dart",
+ "class": "ConstantResolutionTest",
+ "test": "test_constantValue_defaultParameter_noDefaultValue",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 1,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 27,
+     "length": 9,
+     "code": "diag.constConstructorParamTypeMismatch",
+     "message": "A value of type 'Null' can't be assigned to a parameter of type 'int' in a const constructor."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "dartObject",
+   "query": "p.computeConstantValue()",
+   "expected": "Null null\n"
+  }
+ ]
+}

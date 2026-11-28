@@ -1,0 +1,2 @@
+/// @docImport 'foo.dart';
+library;

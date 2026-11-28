@@ -1,0 +1,1 @@
+augment extension type A {}

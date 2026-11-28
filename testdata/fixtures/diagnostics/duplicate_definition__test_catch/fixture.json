@@ -1,0 +1,45 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/duplicate_definition_test.dart",
+ "class": "DuplicateDefinitionTest",
+ "test": "test_catch",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 28,
+     "length": 1,
+     "code": "diag.duplicateDefinition",
+     "message": "The name 'e' is already defined.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 25,
+       "length": 1,
+       "message": "The first definition of this name."
+      }
+     ]
+    },
+    {
+     "offset": 28,
+     "length": 1,
+     "code": "diag.unusedCatchStack",
+     "message": "The stack trace variable 'e' isn't used and can be removed."
+    }
+   ]
+  }
+ }
+}

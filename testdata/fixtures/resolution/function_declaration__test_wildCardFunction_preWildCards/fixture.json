@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_declaration_test.dart",
+ "class": "FunctionDeclarationResolutionTest",
+ "test": "test_wildCardFunction_preWildCards",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 44,
+     "length": 1,
+     "code": "diag.unusedElement",
+     "message": "The declaration '_' isn't referenced."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleFunctionDeclaration",
+   "expected": "FunctionDeclaration\n  name: _\n  functionExpression: FunctionExpression\n    parameters: FormalParameterList\n      leftParenthesis: (\n      rightParenthesis: )\n    body: BlockFunctionBody\n      block: Block\n        leftBracket: {\n        rightBracket: }\n    declaredFragment: <testLibraryFragment> _@44\n      element: <testLibrary>::@function::_\n        type: dynamic Function()\n    staticType: dynamic Function()\n  declaredFragment: <testLibraryFragment> _@44\n    element: <testLibrary>::@function::_\n      type: dynamic Function()\n"
+  }
+ ]
+}

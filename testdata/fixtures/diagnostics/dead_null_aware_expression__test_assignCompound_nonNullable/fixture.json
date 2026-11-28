@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/dead_null_aware_expression_test.dart",
+ "class": "DeadNullAwareExpressionTest",
+ "test": "test_assignCompound_nonNullable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 19,
+     "length": 2,
+     "code": "diag.deadCode",
+     "message": "Dead code."
+    },
+    {
+     "offset": 19,
+     "length": 1,
+     "code": "diag.deadNullAwareExpression",
+     "message": "The left operand can't be null, so the right operand is never executed."
+    }
+   ]
+  }
+ }
+}

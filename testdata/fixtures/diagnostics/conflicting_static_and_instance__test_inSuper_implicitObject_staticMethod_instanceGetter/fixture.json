@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/conflicting_static_and_instance_test.dart",
+ "class": "ConflictingStaticAndInstanceClassTest",
+ "test": "test_inSuper_implicitObject_staticMethod_instanceGetter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 26,
+     "length": 11,
+     "code": "diag.conflictingStaticAndInstance",
+     "message": "Class 'A' can't define static member 'runtimeType' and have instance member 'Object.runtimeType' with the same name."
+    }
+   ]
+  }
+ }
+}

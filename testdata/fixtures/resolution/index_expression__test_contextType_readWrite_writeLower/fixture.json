@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/index_expression_test.dart",
+ "class": "IndexExpressionResolutionTest",
+ "test": "test_contextType_readWrite_writeLower",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 107,
+     "length": 3,
+     "code": "diag.argumentTypeNotAssignable",
+     "message": "The argument type 'num' can't be assigned to the parameter type 'int'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodInvocation('g()')",
+   "expected": "MethodInvocation\n  methodName: SimpleIdentifier\n    token: g\n    element: <testLibrary>::@function::g\n    staticType: T Function<T>()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  correspondingParameter: <testLibrary>::@class::A::@method::[]=::@formalParameter::index\n  staticInvokeType: num Function()\n  staticType: num\n  typeArgumentTypes\n    num\n"
+  }
+ ]
+}

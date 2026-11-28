@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/const_test.dart",
+ "class": "ConstElementTest",
+ "test": "test_const_invokeConstructor_unnamed_imported_withPrefix",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      libraryImports\n        package:test/a.dart as p (nameOffset:19) (firstTokenOffset:<null>) (offset:19)\n      prefixes\n        <testLibraryFragment>::@prefix::p\n          fragments: @19\n      topLevelVariables\n        #F1 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic V (nameOffset:29) (firstTokenOffset:29) (offset:29)\n          element: <testLibrary>::@topLevelVariable::V\n          initializer: expression_0\n            InstanceCreationExpression\n              keyword: const @33\n              constructorName: ConstructorName\n                type: NamedType\n                  importPrefix: ImportPrefixReference\n                    name: p @39\n                    period: . @40\n                    element: <testLibraryFragment>::@prefix::p\n                  name: C @41\n                  element: package:test/a.dart::@class::C\n                  type: C\n                element: package:test/a.dart::@class::C::@constructor::new\n              argumentList: ArgumentList\n                leftParenthesis: ( @42\n                rightParenthesis: ) @43\n              staticType: C\n          inducedGetter: #F2\n      getters\n        #F2 isComplete isOriginVariable isStatic V (nameOffset:<null>) (firstTokenOffset:<null>) (offset:29)\n          element: <testLibrary>::@getter::V\n          inducingVariable: #F1\n  topLevelVariables\n    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer V\n      reference: <testLibrary>::@topLevelVariable::V\n      firstFragment: #F1\n      type: C\n      constantInitializer\n        fragment: #F1\n        expression: expression_0\n      getter: <testLibrary>::@getter::V\n  getters\n    isOriginVariable isStatic V\n      reference: <testLibrary>::@getter::V\n      firstFragment: #F2\n      returnType: C\n      variable: <testLibrary>::@topLevelVariable::V\n"
+ }
+}

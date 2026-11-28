@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/enum_test.dart",
+ "class": "EnumDeclarationResolutionTest",
+ "test": "test_method_toString",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodDeclaration('toString()')",
+   "expected": "MethodDeclaration\n  returnType: NamedType\n    name: String\n    element: dart:core::@class::String\n    type: String\n  name: toString\n  parameters: FormalParameterList\n    leftParenthesis: (\n    rightParenthesis: )\n  body: ExpressionFunctionBody\n    functionDefinition: =>\n    expression: SimpleStringLiteral\n      literal: 'E'\n    semicolon: ;\n  declaredFragment: <testLibraryFragment> toString@23\n    element: <testLibrary>::@enum::E::@method::toString\n      type: String Function()\n"
+  }
+ ]
+}

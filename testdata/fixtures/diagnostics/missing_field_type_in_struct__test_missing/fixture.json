@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/missing_field_type_in_struct_test.dart",
+ "class": "MissingFieldTypeInStructTest",
+ "test": "test_missing",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 65,
+     "length": 3,
+     "code": "diag.missingFieldTypeInStruct",
+     "message": "Fields in struct classes must have an explicitly declared type of 'int', 'double' or 'Pointer'."
+    }
+   ]
+  }
+ }
+}

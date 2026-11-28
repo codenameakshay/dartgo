@@ -1,0 +1,43 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/pattern_never_matches_value_type_test.dart",
+ "class": "PatternNeverMatchesValueTypeTest",
+ "test": "test_refutable_pattern_reportPattern_notMatch",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 43,
+     "length": 16,
+     "code": "diag.patternNeverMatchesValueType",
+     "message": "The matched value type '(int,)' can never match the required type '(Object?, Object?)'."
+    },
+    {
+     "offset": 48,
+     "length": 2,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'f1' isn't used."
+    },
+    {
+     "offset": 56,
+     "length": 2,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'f2' isn't used."
+    }
+   ]
+  }
+ }
+}

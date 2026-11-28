@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/invalid_case_patterns_test.dart",
+ "class": "InvalidCasePatternsTestLanguage219",
+ "test": "test_unaryOperator_minus",
+ "language": "2.19",
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:invalid_case_patterns",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 50,
+     "length": 2,
+     "code": "lint.invalid_case_patterns"
+    }
+   ]
+  }
+ }
+}

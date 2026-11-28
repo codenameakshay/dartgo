@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_reference_test.dart",
+ "class": "FunctionReferenceResolutionTest_genericFunctionInstantiation",
+ "test": "test_methodInvocation",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.functionReference('c.m();')",
+   "expected": "FunctionReference\n  function: MethodInvocation\n    target: SimpleIdentifier\n      token: c\n      element: <testLibrary>::@function::foo::@formalParameter::c\n      staticType: C\n    operator: .\n    methodName: SimpleIdentifier\n      token: m\n      element: <testLibrary>::@class::C::@method::m\n      staticType: void Function<T>(T) Function()\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    staticInvokeType: void Function<T>(T) Function()\n    staticType: void Function<T>(T)\n  staticType: void Function(int)\n  typeArgumentTypes\n    int\n"
+  }
+ ]
+}

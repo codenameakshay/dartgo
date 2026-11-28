@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_constructor_secondary_formalParameter_field_requiredPositional_functionTypedSuffix_withReturnType_generic",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class C (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::C\n          fields\n            #F2 isOriginDeclaration f (nameOffset:23) (firstTokenOffset:23) (offset:23)\n              element: <testLibrary>::@class::C::@field::f\n              inducedGetter: #F3\n              inducedSetter: #F4\n          constructors\n            #F5 isComplete isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:28) (offset:28)\n              element: <testLibrary>::@class::C::@constructor::new\n              typeName: C\n              typeNameOffset: 28\n              formalParameters\n                #F6 requiredPositional isFinal isOriginDeclaration this.f (nameOffset:43) (firstTokenOffset:30) (offset:43)\n                  element: <testLibrary>::@class::C::@constructor::new::@formalParameter::f\n          getters\n            #F3 isComplete isOriginVariable f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:23)\n              element: <testLibrary>::@class::C::@getter::f\n              inducingVariable: #F2\n          setters\n            #F4 isComplete isOriginVariable f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:23)\n              element: <testLibrary>::@class::C::@setter::f\n              inducingVariable: #F2\n              formalParameters\n                #F7 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:23)\n                  element: <testLibrary>::@class::C::@setter::f::@formalParameter::value\n  classes\n    hasNonFinalField isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      fields\n        isOriginDeclaration f\n          reference: <testLibrary>::@class::C::@field::f\n          firstFragment: #F2\n          type: dynamic Function()\n          getter: <testLibrary>::@class::C::@getter::f\n          setter: <testLibrary>::@class::C::@setter::f\n      constructors\n        isOriginDeclaration new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F5\n          formalParameters\n            #E0 requiredPositional isFinal this.f\n              firstFragment: #F6\n              type: List<U> Function<T, U>(T)\n              field: <testLibrary>::@class::C::@field::f\n      getters\n        isOriginVariable f\n          reference: <testLibrary>::@class::C::@getter::f\n          firstFragment: #F3\n          returnType: dynamic Function()\n          variable: <testLibrary>::@class::C::@field::f\n      setters\n        isOriginVariable f\n          reference: <testLibrary>::@class::C::@setter::f\n          firstFragment: #F4\n          formalParameters\n            #E1 requiredPositional value\n              firstFragment: #F7\n              type: dynamic Function()\n          returnType: void\n          variable: <testLibrary>::@class::C::@field::f\n"
+ }
+}

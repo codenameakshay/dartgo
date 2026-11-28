@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/non_bool_condition_test.dart",
+ "class": "NonBoolConditionTest",
+ "test": "test_do_fromLiteral",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 29,
+     "length": 9,
+     "code": "diag.nonBoolCondition",
+     "message": "Conditions must have a static type of 'bool'."
+    }
+   ]
+  }
+ }
+}

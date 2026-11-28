@@ -1,0 +1,43 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/argument_type_not_assignable_test.dart",
+ "class": "ArgumentTypeNotAssignableTest",
+ "test": "test_index_invalidRead_validWrite",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 103,
+     "length": 3,
+     "code": "diag.argumentTypeNotAssignable",
+     "message": "The argument type 'String' can't be assigned to the parameter type 'int'."
+    },
+    {
+     "offset": 120,
+     "length": 3,
+     "code": "diag.argumentTypeNotAssignable",
+     "message": "The argument type 'String' can't be assigned to the parameter type 'int'."
+    },
+    {
+     "offset": 130,
+     "length": 3,
+     "code": "diag.argumentTypeNotAssignable",
+     "message": "The argument type 'String' can't be assigned to the parameter type 'int'."
+    }
+   ]
+  }
+ }
+}

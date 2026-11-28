@@ -1,0 +1,45 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/duplicate_definition_test.dart",
+ "class": "DuplicateDefinitionTest",
+ "test": "test_parameters_primaryConstructor_this_super",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 52,
+     "length": 1,
+     "code": "diag.implicitSuperInitializerMissingArguments",
+     "message": "The implicitly invoked unnamed constructor from 'A' has required parameters."
+    },
+    {
+     "offset": 68,
+     "length": 1,
+     "code": "diag.duplicateDefinition",
+     "message": "The name 'x' is already defined.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 59,
+       "length": 1,
+       "message": "The first definition of this name."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

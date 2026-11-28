@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/if_element_test.dart",
+ "class": "IfElementResolutionTest",
+ "test": "test_caseClause_topLevelVariableInitializer",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleIfElement",
+   "expected": "IfElement\n  ifKeyword: if\n  leftParenthesis: (\n  expression: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@getter::x\n    staticType: int\n  caseClause: CaseClause\n    caseKeyword: case\n    guardedPattern: GuardedPattern\n      pattern: DeclaredVariablePattern\n        keyword: var\n        name: a\n        declaredFragment: isPublic a@40\n          element: hasImplicitType isPublic\n            type: int\n        matchedValueType: int\n  rightParenthesis: )\n  thenElement: SimpleIdentifier\n    token: a\n    element: a@40\n    staticType: int\n"
+  }
+ ]
+}

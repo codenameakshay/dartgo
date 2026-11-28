@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_localFunction_generic",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleMethodInvocation",
+   "expected": "MethodInvocation\n  methodName: SimpleIdentifier\n    token: g\n    element: g@15\n    staticType: T Function<T, U>(T, U)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 1\n        correspondingParameter: SubstitutedFormalParameterElementImpl\n          baseElement: a@25\n          substitution: {T: int, U: String}\n        staticType: int\n      SimpleStringLiteral\n        literal: '2'\n    rightParenthesis: )\n  staticInvokeType: int Function(int, String)\n  staticType: int\n  typeArgumentTypes\n    int\n    String\n"
+  }
+ ]
+}

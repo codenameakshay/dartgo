@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/inconsistent_inheritance_getter_and_method_test.dart",
+ "class": "InconsistentInheritanceGetterAndMethodTest",
+ "test": "test_mixin_on_getter_implements_method_declaresGetter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 108,
+     "length": 3,
+     "code": "diag.inconsistentInheritanceGetterAndMethod",
+     "message": "'foo' is inherited as a getter (from 'A') and also a method (from 'B')."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/ffi_native_test.dart",
+ "class": "NativeTest",
+ "test": "test_NativeDuplicateAnnotation",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 53,
+     "length": 6,
+     "code": "diag.ffiNativeInvalidMultipleAnnotations",
+     "message": "Native functions and fields must have exactly one `@Native` annotation."
+    }
+   ]
+  }
+ }
+}

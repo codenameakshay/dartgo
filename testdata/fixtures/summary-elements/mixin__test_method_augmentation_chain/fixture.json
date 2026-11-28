@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/mixin_test.dart",
+ "class": "MixinElementTest",
+ "test": "test_method_augmentation_chain",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      mixins\n        #F1 mixin A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@mixin::A\n          nextFragment: #F2\n          methods\n            #F3 isComplete isOriginDeclaration foo1 (nameOffset:17) (firstTokenOffset:12) (offset:17)\n              element: <testLibrary>::@mixin::A::@method::foo1\n              nextFragment: #F4\n            #F5 isComplete isOriginDeclaration foo2 (nameOffset:34) (firstTokenOffset:29) (offset:34)\n              element: <testLibrary>::@mixin::A::@method::foo2\n        #F2 isAugmentation mixin A (nameOffset:61) (firstTokenOffset:47) (offset:61)\n          element: <testLibrary>::@mixin::A\n          previousFragment: #F1\n          methods\n            #F4 isAugmentation isComplete isOriginDeclaration foo1 (nameOffset:80) (firstTokenOffset:67) (offset:80)\n              element: <testLibrary>::@mixin::A::@method::foo1\n              previousFragment: #F3\n  mixins\n    isSimplyBounded mixin A\n      reference: <testLibrary>::@mixin::A\n      firstFragment: #F1\n      superclassConstraints\n        Object\n      methods\n        isOriginDeclaration foo1\n          reference: <testLibrary>::@mixin::A::@method::foo1\n          firstFragment: #F3\n          returnType: void\n        isOriginDeclaration foo2\n          reference: <testLibrary>::@mixin::A::@method::foo2\n          firstFragment: #F5\n          returnType: void\n"
+ }
+}

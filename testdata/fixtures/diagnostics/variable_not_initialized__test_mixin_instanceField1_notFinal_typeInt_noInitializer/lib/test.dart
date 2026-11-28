@@ -1,0 +1,3 @@
+mixin A {
+  int v;
+}

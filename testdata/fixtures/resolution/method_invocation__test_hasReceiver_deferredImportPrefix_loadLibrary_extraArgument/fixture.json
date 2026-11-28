@@ -1,0 +1,44 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_hasReceiver_deferredImportPrefix_loadLibrary_extraArgument",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 7,
+     "length": 11,
+     "code": "diag.unusedImport",
+     "message": "Unused import: 'dart:math'."
+    },
+    {
+     "offset": 66,
+     "length": 5,
+     "code": "diag.extraPositionalArguments",
+     "message": "Too many positional arguments: 0 expected, but 1 found."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodInvocation('loadLibrary(1 + 2)')",
+   "expected": "MethodInvocation\n  target: SimpleIdentifier\n    token: math\n    element: <testLibraryFragment>::@prefix::math\n    staticType: null\n  operator: .\n  methodName: SimpleIdentifier\n    token: loadLibrary\n    element: dart:math::@function::loadLibrary\n    staticType: Future<dynamic> Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      BinaryExpression\n        leftOperand: IntegerLiteral\n          literal: 1\n          staticType: int\n        operator: +\n        rightOperand: IntegerLiteral\n          literal: 2\n          correspondingParameter: dart:core::@class::num::@method::+::@formalParameter::other\n          staticType: int\n        correspondingParameter: <null>\n        element: dart:core::@class::num::@method::+\n        staticInvokeType: num Function(num)\n        staticType: int\n    rightParenthesis: )\n  staticInvokeType: Future<dynamic> Function()\n  staticType: Future<dynamic>\n"
+  }
+ ]
+}

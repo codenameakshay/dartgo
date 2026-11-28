@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/avoid_renaming_method_parameters_test.dart",
+ "class": "AvoidRenamingMethodParametersTest",
+ "test": "test_enumMixingIn",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:avoid_renaming_method_parameters",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 88,
+     "length": 1,
+     "code": "lint.avoid_renaming_method_parameters"
+    }
+   ]
+  }
+ }
+}

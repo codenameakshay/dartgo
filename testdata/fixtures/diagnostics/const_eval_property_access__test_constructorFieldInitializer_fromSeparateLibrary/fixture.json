@@ -1,0 +1,46 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/const_eval_property_access_test.dart",
+ "class": "ConstEvalPropertyAccessTest",
+ "test": "test_constructorFieldInitializer_fromSeparateLibrary",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/lib.dart",
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/lib.dart": [
+    {
+     "offset": 46,
+     "length": 5,
+     "code": "diag.invalidConstant",
+     "message": "Invalid constant value."
+    },
+    {
+     "offset": 48,
+     "length": 3,
+     "code": "diag.undefinedGetter",
+     "message": "The getter 'foo' isn't defined for the type 'Type'."
+    }
+   ],
+   "lib/test.dart": [
+    {
+     "offset": 29,
+     "length": 9,
+     "code": "diag.constEvalPropertyAccess",
+     "message": "The property 'foo' can't be accessed on the type 'Type' in a constant expression."
+    }
+   ]
+  }
+ }
+}

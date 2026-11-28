@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/unnecessary_import_test.dart",
+ "class": "UnnecessaryImportTest",
+ "test": "test_library_unnecessaryImport",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 7,
+     "length": 11,
+     "code": "diag.unnecessaryImport",
+     "message": "The import of 'lib1.dart' is unnecessary because all of the used elements are also provided by the import of 'lib2.dart'."
+    }
+   ]
+  }
+ }
+}

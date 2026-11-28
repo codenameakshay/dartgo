@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/dot_shorthand_constructor_invocation_test.dart",
+ "class": "DotShorthandConstructorInvocationResolutionTest",
+ "test": "test_equality_pattern",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleDotShorthandConstructorInvocation",
+   "expected": "DotShorthandConstructorInvocation\n  constKeyword: const\n  period: .\n  constructorName: SimpleIdentifier\n    token: named\n    element: <testLibrary>::@class::C::@constructor::named\n    staticType: null\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 2\n        correspondingParameter: <testLibrary>::@class::C::@constructor::named::@formalParameter::x\n        staticType: int\n    rightParenthesis: )\n  isDotShorthand: true\n  staticType: C\n"
+  }
+ ]
+}

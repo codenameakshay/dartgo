@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/prefixed_identifier_test.dart",
+ "class": "PrefixedIdentifierResolutionTest",
+ "test": "test_ofExtensionType_read_nullableType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 69,
+     "length": 3,
+     "code": "diag.uncheckedPropertyAccessOfNullableValue",
+     "message": "The property 'foo' can't be unconditionally accessed because the receiver can be 'null'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singlePrefixedIdentifier",
+   "expected": "PrefixedIdentifier\n  prefix: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@function::f::@formalParameter::a\n    staticType: A?\n  period: .\n  identifier: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@extensionType::A::@getter::foo\n    staticType: int\n  element: <testLibrary>::@extensionType::A::@getter::foo\n  staticType: int\n"
+  }
+ ]
+}

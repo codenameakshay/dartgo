@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_clamp_int_context_int",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodInvocation('h(a')",
+   "expected": "MethodInvocation\n  methodName: SimpleIdentifier\n    token: h\n    element: <testLibrary>::@function::h\n    staticType: dynamic Function(int)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      MethodInvocation\n        target: SimpleIdentifier\n          token: a\n          element: <testLibrary>::@function::g::@formalParameter::a\n          staticType: int\n        operator: .\n        methodName: SimpleIdentifier\n          token: clamp\n          element: dart:core::@class::num::@method::clamp\n          staticType: num Function(num, num)\n        argumentList: ArgumentList\n          leftParenthesis: (\n          arguments\n            MethodInvocation\n              methodName: SimpleIdentifier\n                token: f\n                element: <testLibrary>::@function::f\n                staticType: T Function<T>()\n              argumentList: ArgumentList\n                leftParenthesis: (\n                rightParenthesis: )\n              correspondingParameter: dart:core::@class::num::@method::clamp::@formalParameter::lowerLimit\n              staticInvokeType: int Function()\n              staticType: int\n              typeArgumentTypes\n                int\n            MethodInvocation\n              methodName: SimpleIdentifier\n                token: f\n                element: <testLibrary>::@function::f\n                staticType: T Function<T>()\n              argumentList: ArgumentList\n                leftParenthesis: (\n                rightParenthesis: )\n              correspondingParameter: dart:core::@class::num::@method::clamp::@formalParameter::upperLimit\n              staticInvokeType: int Function()\n              staticType: int\n              typeArgumentTypes\n                int\n          rightParenthesis: )\n        correspondingParameter: <testLibrary>::@function::h::@formalParameter::x\n        staticInvokeType: num Function(num, num)\n        staticType: int\n    rightParenthesis: )\n  staticInvokeType: dynamic Function(int)\n  staticType: dynamic\n"
+  }
+ ]
+}

@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/yield_in_non_generator_test.dart",
+ "class": "YieldInNonGeneratorTest",
+ "test": "test_sync",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 8,
+     "length": 5,
+     "code": "diag.expectedToken",
+     "message": "Expected to find ';'."
+    },
+    {
+     "offset": 8,
+     "length": 5,
+     "code": "diag.undefinedIdentifier",
+     "message": "Undefined name 'yield'."
+    }
+   ]
+  }
+ }
+}

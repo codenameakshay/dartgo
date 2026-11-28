@@ -1,0 +1,3 @@
+class MyTest {
+  void foo() {}
+}

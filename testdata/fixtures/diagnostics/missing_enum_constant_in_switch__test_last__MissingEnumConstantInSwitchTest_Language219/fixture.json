@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/missing_enum_constant_in_switch_test.dart",
+ "class": "MissingEnumConstantInSwitchTest_Language219",
+ "test": "test_last",
+ "language": "2.19",
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 44,
+     "length": 10,
+     "code": "diag.missingEnumConstantInSwitch",
+     "message": "Missing case clause for 'three'."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,1 @@
+const V = const C();

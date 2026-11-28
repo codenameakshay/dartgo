@@ -1,0 +1,39 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/duplicate_field_formal_parameter_test.dart",
+ "class": "DuplicateFieldFormalParameterTest",
+ "test": "test_primaryConstructor_required_named",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 40,
+     "length": 1,
+     "code": "diag.duplicateFieldFormalParameter",
+     "message": "The field 'a' can't be initialized by multiple parameters in the same constructor.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 23,
+       "length": 1,
+       "message": "The first definition of this name."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

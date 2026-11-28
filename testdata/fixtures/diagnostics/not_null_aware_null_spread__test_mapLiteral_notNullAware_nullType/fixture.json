@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/not_null_aware_null_spread_test.dart",
+ "class": "NotNullAwareNullSpreadTest",
+ "test": "test_mapLiteral_notNullAware_nullType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 37,
+     "length": 1,
+     "code": "diag.invalidUseOfNullValue",
+     "message": "An expression whose value is always 'null' can't be dereferenced."
+    },
+    {
+     "offset": 37,
+     "length": 1,
+     "code": "diag.notNullAwareNullSpread",
+     "message": "The Null-typed expression can't be used with a non-null-aware spread."
+    }
+   ]
+  }
+ }
+}

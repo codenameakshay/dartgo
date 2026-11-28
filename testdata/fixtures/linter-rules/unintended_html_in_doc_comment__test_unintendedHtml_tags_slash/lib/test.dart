@@ -1,0 +1,2 @@
+/// </bad> <bad/>
+class C {}

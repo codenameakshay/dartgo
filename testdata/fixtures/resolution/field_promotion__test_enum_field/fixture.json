@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/field_promotion_test.dart",
+ "class": "FieldPromotionTest",
+ "test": "test_enum_field",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.prefixed('._foo;')",
+   "expected": "PrefixedIdentifier\n  prefix: SimpleIdentifier\n    token: e\n    element: <testLibrary>::@function::f::@formalParameter::e\n    staticType: E\n  period: .\n  identifier: SimpleIdentifier\n    token: _foo\n    element: <testLibrary>::@enum::E::@getter::_foo\n    staticType: int\n  element: <testLibrary>::@enum::E::@getter::_foo\n  staticType: int\n"
+  }
+ ]
+}

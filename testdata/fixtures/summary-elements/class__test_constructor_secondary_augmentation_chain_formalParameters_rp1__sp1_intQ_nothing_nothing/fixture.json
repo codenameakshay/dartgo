@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_constructor_secondary_augmentation_chain_formalParameters_rp1__sp1_intQ_nothing_nothing",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          constructors\n            #F2 isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:12) (offset:12)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n              typeNameOffset: 12\n              formalParameters\n                #F3 optionalPositional isOriginDeclaration p1 (nameOffset:20) (firstTokenOffset:15) (offset:20)\n                  element: <testLibrary>::@class::A::@constructor::new::@formalParameter::p1\n        #F4 hasExtendsClause class B (nameOffset:34) (firstTokenOffset:28) (offset:34)\n          element: <testLibrary>::@class::B\n          constructors\n            #F5 isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:50) (offset:50)\n              element: <testLibrary>::@class::B::@constructor::new\n              typeName: B\n              typeNameOffset: 50\n              formalParameters\n                #F6 optionalPositional hasImplicitType isOriginDeclaration p1 (nameOffset:53) (firstTokenOffset:53) (offset:53)\n                  element: <testLibrary>::@class::B::@constructor::new::@formalParameter::p1\n                  nextFragment: #F7\n              nextFragment: #F8\n            #F8 isAugmentation isComplete isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:61) (offset:69)\n              element: <testLibrary>::@class::B::@constructor::new\n              typeName: B\n              typeNameOffset: 69\n              formalParameters\n                #F7 optionalPositional hasImplicitType isFinal isOriginDeclaration super.p1 (nameOffset:78) (firstTokenOffset:72) (offset:78)\n                  element: <testLibrary>::@class::B::@constructor::new::@formalParameter::p1\n                  previousFragment: #F6\n              previousFragment: #F5\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      constructors\n        isOriginDeclaration new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F2\n          formalParameters\n            #E0 optionalPositional p1\n              firstFragment: #F3\n              type: int?\n    isSimplyBounded class B\n      reference: <testLibrary>::@class::B\n      firstFragment: #F4\n      supertype: A\n      constructors\n        isOriginDeclaration new\n          reference: <testLibrary>::@class::B::@constructor::new\n          firstFragment: #F5\n          formalParameters\n            #E1 optionalPositional hasImplicitType isFinal super.p1\n              firstFragment: #F6\n              type: dynamic\n              superConstructorParameter: <testLibrary>::@class::A::@constructor::new::@formalParameter::p1\n          superConstructor: <testLibrary>::@class::A::@constructor::new\n"
+ }
+}

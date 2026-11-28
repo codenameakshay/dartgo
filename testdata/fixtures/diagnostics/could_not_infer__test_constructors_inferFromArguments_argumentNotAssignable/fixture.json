@@ -1,0 +1,43 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/could_not_infer_test.dart",
+ "class": "CouldNotInferTest",
+ "test": "test_constructors_inferFromArguments_argumentNotAssignable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 98,
+     "length": 4,
+     "code": "diag.returnOfInvalidTypeFromFunction",
+     "message": "A value of type 'Null' can't be returned from the function 'myF' because it has a return type of 'NotA'."
+    },
+    {
+     "offset": 120,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'x' isn't used."
+    },
+    {
+     "offset": 126,
+     "length": 3,
+     "code": "diag.argumentTypeNotAssignable",
+     "message": "The argument type 'NotA Function()' can't be assigned to the parameter type 'F<A>'."
+    }
+   ]
+  }
+ }
+}

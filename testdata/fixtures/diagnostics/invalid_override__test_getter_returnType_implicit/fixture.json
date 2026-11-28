@@ -1,0 +1,53 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_override_test.dart",
+ "class": "InvalidOverrideTest",
+ "test": "test_getter_returnType_implicit",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 52,
+     "length": 1,
+     "code": "diag.invalidOverride",
+     "message": "'B.f' ('int? Function()') isn't a valid override of 'A.f' ('String? Function()').",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 20,
+       "length": 1,
+       "message": "The member being overridden."
+      }
+     ]
+    },
+    {
+     "offset": 52,
+     "length": 1,
+     "code": "diag.invalidOverrideSetter",
+     "message": "The setter 'B.f' ('void Function(int?)') isn't a valid override of 'A.f' ('void Function(String?)').",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 20,
+       "length": 1,
+       "message": "The setter being overridden."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

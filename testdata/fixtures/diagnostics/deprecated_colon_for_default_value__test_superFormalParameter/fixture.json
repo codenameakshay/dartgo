@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/deprecated_colon_for_default_value_test.dart",
+ "class": "DeprecatedColonForDefaultValueTest",
+ "test": "test_superFormalParameter",
+ "language": "2.19",
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 74,
+     "length": 1,
+     "code": "diag.deprecatedColonForDefaultValue",
+     "message": "Using a colon as the separator before a default value is deprecated and will not be supported in language version 3.0 and later."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/extension_override_argument_not_assignable_test.dart",
+ "class": "ExtensionOverrideArgumentNotAssignableTest",
+ "test": "test_supertype",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 85,
+     "length": 1,
+     "code": "diag.extensionOverrideArgumentNotAssignable",
+     "message": "The type of the argument to the extension override 'A' isn't assignable to the extended type 'B'."
+    }
+   ]
+  }
+ }
+}

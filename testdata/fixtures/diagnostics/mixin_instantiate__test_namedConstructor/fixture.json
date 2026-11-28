@@ -1,0 +1,44 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/mixin_instantiate_test.dart",
+ "class": "MixinInstantiateTest",
+ "test": "test_namedConstructor",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 12,
+     "length": 1,
+     "code": "diag.mixinDeclaresConstructor",
+     "message": "Mixins can't declare constructors."
+    },
+    {
+     "offset": 45,
+     "length": 1,
+     "code": "diag.mixinInstantiate",
+     "message": "Mixins can't be instantiated."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleInstanceCreationExpression",
+   "expected": "InstanceCreationExpression\n  keyword: new\n  constructorName: ConstructorName\n    type: NamedType\n      name: M\n      element: <testLibrary>::@mixin::M\n      type: M\n    period: .\n    name: SimpleIdentifier\n      token: named\n      element: <null>\n      staticType: null\n    element: <null>\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticType: M\ninvalidNodes\n  ConstructorDeclarationImpl [12, 24)\n"
+  }
+ ]
+}

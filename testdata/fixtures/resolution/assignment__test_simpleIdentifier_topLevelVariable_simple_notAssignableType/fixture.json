@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "AssignmentExpressionResolutionTest",
+ "test": "test_simpleIdentifier_topLevelVariable_simple_notAssignableType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 29,
+     "length": 4,
+     "code": "diag.invalidAssignment",
+     "message": "A value of type 'bool' can't be assigned to a variable of type 'int'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.assignment('x = true')",
+   "expected": "AssignmentExpression\n  leftHandSide: SimpleIdentifier\n    token: x\n    element: <null>\n    staticType: null\n  operator: =\n  rightHandSide: BooleanLiteral\n    literal: true\n    correspondingParameter: <testLibrary>::@setter::x::@formalParameter::value\n    staticType: bool\n  readElement: <null>\n  readType: null\n  writeElement: <testLibrary>::@setter::x\n  writeType: int\n  element: <null>\n  staticType: bool\n"
+  }
+ ]
+}

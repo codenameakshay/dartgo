@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/avoid_escaping_inner_quotes_test.dart",
+ "class": "AvoidEscapingInnerQuotesTest",
+ "test": "test_doubleQuotes_escapedQuote",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:avoid_escaping_inner_quotes",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 19,
+     "length": 4,
+     "code": "lint.avoid_escaping_inner_quotes"
+    }
+   ]
+  }
+ }
+}

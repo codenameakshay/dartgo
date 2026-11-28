@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_reference_test.dart",
+ "class": "FunctionReferenceResolutionTest",
+ "test": "test_constructorReference_prefixed",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 50,
+     "length": 5,
+     "code": "diag.wrongNumberOfTypeArgumentsConstructor",
+     "message": "The constructor 'a.Future.delayed' doesn't have type parameters."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.functionReference('a.Future.delayed<int>;')",
+   "expected": "FunctionReference\n  function: ConstructorReference\n    constructorName: ConstructorName\n      type: NamedType\n        importPrefix: ImportPrefixReference\n          name: a\n          period: .\n          element: <testLibraryFragment>::@prefix::a\n        name: Future\n        element: dart:async::@class::Future\n        type: null\n      period: .\n      name: SimpleIdentifier\n        token: delayed\n        element: dart:async::@class::Future::@constructor::delayed\n        staticType: null\n      element: dart:async::@class::Future::@constructor::delayed\n    staticType: Future<T> Function<T>(Duration, [FutureOr<T> Function()?])\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  staticType: InvalidType\n"
+  }
+ ]
+}

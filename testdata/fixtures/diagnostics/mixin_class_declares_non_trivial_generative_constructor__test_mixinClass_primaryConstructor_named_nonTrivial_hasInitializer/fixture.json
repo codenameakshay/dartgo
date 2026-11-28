@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/mixin_class_declares_non_trivial_generative_constructor_test.dart",
+ "class": "MixinClassDeclaresNonTrivialGenerativeConstructorTest",
+ "test": "test_mixinClass_primaryConstructor_named_nonTrivial_hasInitializer",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 31,
+     "length": 1,
+     "code": "diag.mixinClassDeclaresNonTrivialGenerativeConstructor",
+     "message": "The mixin class 'A' can't declare a non-trivial generative constructor."
+    }
+   ]
+  }
+ }
+}

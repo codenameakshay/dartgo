@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/simple_identifier_test.dart",
+ "class": "SimpleIdentifierResolutionTest",
+ "test": "test_implicitCall_tearOff_nullable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 68,
+     "length": 1,
+     "code": "diag.returnOfInvalidTypeFromFunction",
+     "message": "A value of type 'A?' can't be returned from the function 'foo' because it has a return type of 'int Function()'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.simple('a;')",
+   "expected": "SimpleIdentifier\n  token: a\n  element: <testLibrary>::@function::foo::@formalParameter::a\n  staticType: A?\n"
+  }
+ ]
+}

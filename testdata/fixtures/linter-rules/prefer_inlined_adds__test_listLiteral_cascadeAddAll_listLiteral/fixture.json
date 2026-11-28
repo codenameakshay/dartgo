@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/prefer_inlined_adds_test.dart",
+ "class": "PreferInlinedAddsTest",
+ "test": "test_listLiteral_cascadeAddAll_listLiteral",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:prefer_inlined_adds",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 15,
+     "length": 6,
+     "code": "lint.prefer_inlined_adds"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,55 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/extension_declares_member_of_object_test.dart",
+ "class": "ExtensionDeclaresMemberOfObjectTest",
+ "test": "test_instance_sameKind",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 39,
+     "length": 2,
+     "code": "diag.extensionDeclaresMemberOfObject",
+     "message": "Extensions can't declare members with the same name as a member declared by 'Object'."
+    },
+    {
+     "offset": 72,
+     "length": 8,
+     "code": "diag.extensionDeclaresMemberOfObject",
+     "message": "Extensions can't declare members with the same name as a member declared by 'Object'."
+    },
+    {
+     "offset": 96,
+     "length": 8,
+     "code": "diag.extensionDeclaresMemberOfObject",
+     "message": "Extensions can't declare members with the same name as a member declared by 'Object'."
+    },
+    {
+     "offset": 128,
+     "length": 11,
+     "code": "diag.extensionDeclaresMemberOfObject",
+     "message": "Extensions can't declare members with the same name as a member declared by 'Object'."
+    },
+    {
+     "offset": 159,
+     "length": 12,
+     "code": "diag.extensionDeclaresMemberOfObject",
+     "message": "Extensions can't declare members with the same name as a member declared by 'Object'."
+    }
+   ]
+  }
+ }
+}

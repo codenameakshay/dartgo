@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/binary_expression_test.dart",
+ "class": "InferenceUpdate3Test",
+ "test": "test_ifNull_contextUsedInsteadOfLubIfLubDoesNotSatisfyContext",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.binary('c1 ?? c2')",
+   "expected": "BinaryExpression\n  leftOperand: SimpleIdentifier\n    token: c1\n    element: <testLibrary>::@function::f::@formalParameter::c1\n    staticType: C1?\n  operator: ??\n  rightOperand: SimpleIdentifier\n    token: c2\n    correspondingParameter: <null>\n    element: <testLibrary>::@function::f::@formalParameter::c2\n    staticType: C2\n  element: <null>\n  staticInvokeType: null\n  staticType: B1\n"
+  }
+ ]
+}
