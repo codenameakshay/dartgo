@@ -227,6 +227,7 @@ type runner struct {
 	stdout io.Writer
 	errw   io.Writer
 	args   []string
+	dart   string
 	o      options
 	exit   int
 	cache  *configCache
@@ -244,16 +245,20 @@ func (r *runner) errf(f string, a ...any) {
 // handoffRun hands the whole run to dart format. stdin is what dart reads.
 func (r *runner) handoffRun(reason string, stdin io.Reader) int {
 	r.out.Flush()
-	return handoff(reason, r.args, stdin, r.stdout, r.errw)
+	return handoff(r.dart, reason, r.args, stdin, r.stdout, r.errw)
 }
 
 // Run is `dartgo format`: it behaves like `dart format` (dart_style, see
 // dart_style.pin), handing the run to the real dart format whenever it cannot
 // guarantee the same output (see docs/format.md). It returns the process exit code.
 func Run(args []string, stdin *os.File, stdout, stderr io.Writer) int {
-	r := &runner{out: bufio.NewWriterSize(stdout, 1<<16), stdout: stdout, errw: stderr, args: args}
+	if os.Getenv(dartChildEnv) == "1" {
+		fmt.Fprintln(stderr, "dartgo: dart invoked dartgo format recursively")
+		return 1
+	}
+	r := &runner{out: bufio.NewWriterSize(stdout, 1<<16), stdout: stdout, errw: stderr, args: args, dart: locateDart()}
 	defer r.out.Flush()
-	if reason := versionGuard(); reason != "" {
+	if reason := versionGuard(r.dart); reason != "" {
 		return r.handoffRun(reason, stdin)
 	}
 	verbose := slices.Contains(args, "-v") || slices.Contains(args, "--verbose")

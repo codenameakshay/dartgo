@@ -57,12 +57,12 @@ exits with the exit code of `dart format`. Nothing is written before the hand-of
 
 The run is handed off when:
 
-- The Dart SDK is not the pinned one. dartgo reads the `version` file of the SDK in
-  `$FLUTTER_ROOT/bin/cache/dart-sdk`, or of the SDK that `dart` in `PATH` belongs to (next
-  to a Flutter checkout's `bin/dart`, or at the root of a plain SDK). It never starts
-  `dart` for this check. `$DARTGO_DART` names the `dart` to use instead. If a `dart`
-  exists but its version cannot be read, the run is handed off. Without any `dart`,
-  dartgo runs.
+- The Dart SDK is not the pinned one. dartgo runs `dart --version` so wrappers and
+  shims report the SDK they select. It uses `$DARTGO_DART` if set. Otherwise it looks
+  for the Dart executable under `$FLUTTER_ROOT/bin/cache/dart-sdk`, in `PATH`, and in
+  the FVM default location, in that order. If `dart` exists but its version cannot be
+  read, the run is handed off. If `dart` resolves back to dartgo, the hand-off stops
+  with an error. Without any `dart`, dartgo runs.
 - `--summary=profile` is used with paths (it prints timings).
 - Something in the configuration makes `dart format` crash with a stack trace: an
   `analysis_options.yaml` (or a file it includes) that is not valid YAML, and a

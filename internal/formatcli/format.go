@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
-	"os"
 	"os/exec"
 	"path/filepath"
 	"strconv"
@@ -141,9 +140,11 @@ func formatWithDart(src, name string, o format.Options) (string, error) {
 	for _, f := range o.ExperimentFlags {
 		args = append(args, "--enable-experiment="+f)
 	}
-	cmd := exec.Command(DartBinary(), args...)
+	cmd, err := dartCommand(locateDart(), args...)
+	if err != nil {
+		return "", err
+	}
 	cmd.Stdin = strings.NewReader(src)
-	cmd.Env = append(os.Environ(), "DART_SUPPRESS_ANALYTICS=true")
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	if err := cmd.Run(); err != nil {

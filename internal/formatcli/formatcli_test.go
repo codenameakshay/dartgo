@@ -19,13 +19,12 @@ func TestShortStyleHandoff(t *testing.T) {
 	const source = "// @dart=3.6\nvoid  f() {}\n"
 	const formatted = "// @dart=3.6\n  void f() {}\n"
 	dir := t.TempDir()
-	file, dart := filepath.Join(dir, "input.dart"), fakeDartPath(t, dir)
-	t.Setenv("DARTGO_DART", dart)
+	file := filepath.Join(dir, "input.dart")
 	for _, tc := range []struct {
 		name, child, want string
 		code              int
 	}{
-		{"missing", "", source, 65},
+		{"missing", "", source, 1},
 		{"syntax error", "printf 'partial output'; echo 'parse error' >&2; exit 65", source, 65},
 		{"unexpected exit", "printf 'partial output'; exit 2", source, 65},
 		{"empty success", "exit 0", source, 65},
@@ -34,14 +33,13 @@ func TestShortStyleHandoff(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			write(t, file, source)
+			dart := filepath.Join(dir, "missing", "dart")
 			if tc.child != "" {
-				script := "#!/bin/sh\n" +
-					`[ "$*" = "format --output=show --show=none --summary=none --language-version=3.9 --page-width=40 --indent=2 --trailing-commas=preserve --stdin-name=$INPUT --enable-experiment=records --enable-experiment=patterns" ] || exit 99` +
+				script := `[ "$*" = "format --output=show --show=none --summary=none --language-version=3.9 --page-width=40 --indent=2 --trailing-commas=preserve --stdin-name=$INPUT --enable-experiment=records --enable-experiment=patterns" ] || exit 99` +
 					"\n" + `[ "$(cat)" = "$(cat "$INPUT")" ] || exit 98` + "\n" + tc.child + "\n"
-				if err := os.WriteFile(dart, []byte(script), 0o755); err != nil {
-					t.Fatal(err)
-				}
+				dart = sdkAt(t, dir, DartSDKVersion, script)
 			}
+			t.Setenv("DARTGO_DART", dart)
 			t.Setenv("INPUT", file)
 			var stdout, stderr bytes.Buffer
 			got := Run([]string{"--language-version=3.9", "--page-width=40", "--indent=2", "--trailing-commas=preserve", "--enable-experiment=records,patterns", file}, os.Stdin, &stdout, &stderr)
@@ -97,14 +95,6 @@ func TestMerge(t *testing.T) {
 	if got != want {
 		t.Fatalf("got %s\nwant %s", got, want)
 	}
-}
-
-// fakeDartPath is where a test writes a stand-in dart: in an SDK layout that reports
-// the pinned version, so the version guard lets dartgo run.
-func fakeDartPath(t *testing.T, dir string) string {
-	t.Helper()
-	write(t, filepath.Join(dir, "sdk", "cache", "dart-sdk", "version"), DartSDKVersion+"\n")
-	return filepath.Join(dir, "sdk", "dart")
 }
 
 func write(t *testing.T, path, content string) {
