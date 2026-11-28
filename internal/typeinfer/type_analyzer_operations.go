@@ -132,14 +132,14 @@ func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDe
 		if this.self.IsKnownType(constraint.Upper()) {
 			return constraint.Upper().UnwrapTypeSchemaView().(SharedType)
 		}
-		if !(rtIs[SharedUnknownTypeSchemaView](constraint.Lower())) {
+		if !(rtIs[SharedUnknownType](constraint.Lower().UnwrapTypeSchemaView())) {
 			return func() SharedType {
 				if grounded {
 					return this.self.LeastClosureOfSchema(constraint.Lower()).UnwrapTypeView().(SharedType)
 				}
 				return constraint.Lower().UnwrapTypeSchemaView().(SharedType)
 			}()
-		} else if !(rtIs[SharedUnknownTypeSchemaView](constraint.Upper())) {
+		} else if !(rtIs[SharedUnknownType](constraint.Upper().UnwrapTypeSchemaView())) {
 			return func() SharedType {
 				if grounded {
 					return this.self.GreatestClosureOfSchema(constraint.Upper(), nil).UnwrapTypeView().(SharedType)
@@ -156,14 +156,14 @@ func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDe
 		if this.self.IsKnownType(constraint.Lower()) {
 			return constraint.Lower().UnwrapTypeSchemaView().(SharedType)
 		}
-		if !(rtIs[SharedUnknownTypeSchemaView](constraint.Upper())) {
+		if !(rtIs[SharedUnknownType](constraint.Upper().UnwrapTypeSchemaView())) {
 			return func() SharedType {
 				if grounded {
 					return this.self.GreatestClosureOfSchema(constraint.Upper(), nil).UnwrapTypeView().(SharedType)
 				}
 				return constraint.Upper().UnwrapTypeSchemaView().(SharedType)
 			}()
-		} else if !(rtIs[SharedUnknownTypeSchemaView](constraint.Lower())) {
+		} else if !(rtIs[SharedUnknownType](constraint.Lower().UnwrapTypeSchemaView())) {
 			return func() SharedType {
 				if grounded {
 					return this.self.LeastClosureOfSchema(constraint.Lower()).UnwrapTypeView().(SharedType)
@@ -247,8 +247,8 @@ func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDe
 	if typeFromPreviousInference != nil && isLegacyCovariant && this.self.IsKnownType(NewSharedTypeSchemaView(typeFromPreviousInference)) {
 		return typeFromPreviousInference
 	}
-	if inferenceUsingBoundsIsEnabled && !(rtIs[SharedUnknownTypeSchemaView](constraint.Lower())) && !this.self.IsBoundOmitted(typeParameterToInfer) {
-		var constraintFromBound MergedTypeConstraint[Variable, TypeDeclarationType, TypeDeclaration, AstNode] = this.self.MergeInConstraintsFromBound(dataForTesting, constraints, inferenceUsingBoundsIsEnabled, constraint.Lower().UnwrapTypeSchemaView().(SharedType), typeParameterToInfer, rtCast[SharedTypeParameterView](typeParametersToInfer))
+	if inferenceUsingBoundsIsEnabled && !(rtIs[SharedUnknownType](constraint.Lower().UnwrapTypeSchemaView())) && !this.self.IsBoundOmitted(typeParameterToInfer) {
+		var constraintFromBound MergedTypeConstraint[Variable, TypeDeclarationType, TypeDeclaration, AstNode] = this.self.MergeInConstraintsFromBound(dataForTesting, constraints, inferenceUsingBoundsIsEnabled, constraint.Lower().UnwrapTypeSchemaView().(SharedType), typeParameterToInfer, wrapTypeParameterViews(typeParametersToInfer))
 		constraint.MergeInTypeSchemaUpper(constraintFromBound.Upper(), this.self)
 		constraint.MergeInTypeSchemaLower(constraintFromBound.Lower(), this.self)
 	}
@@ -267,8 +267,8 @@ func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDe
 	if !this.self.IsKnownType(NewSharedTypeSchemaView(t)) {
 		return t
 	}
-	if inferenceUsingBoundsIsEnabled && !(rtIs[SharedUnknownTypeSchemaView](constraint.Lower())) && !this.self.IsBoundOmitted(typeParameterToInfer) {
-		var constraintFromBound MergedTypeConstraint[Variable, TypeDeclarationType, TypeDeclaration, AstNode] = this.self.MergeInConstraintsFromBound(dataForTesting, constraints, inferenceUsingBoundsIsEnabled, constraint.Lower().UnwrapTypeSchemaView().(SharedType), typeParameterToInfer, rtCast[SharedTypeParameterView](typeParametersToInfer))
+	if inferenceUsingBoundsIsEnabled && !(rtIs[SharedUnknownType](constraint.Lower().UnwrapTypeSchemaView())) && !this.self.IsBoundOmitted(typeParameterToInfer) {
+		var constraintFromBound MergedTypeConstraint[Variable, TypeDeclarationType, TypeDeclaration, AstNode] = this.self.MergeInConstraintsFromBound(dataForTesting, constraints, inferenceUsingBoundsIsEnabled, constraint.Lower().UnwrapTypeSchemaView().(SharedType), typeParameterToInfer, wrapTypeParameterViews(typeParametersToInfer))
 		constraint.MergeInTypeSchemaUpper(constraintFromBound.Upper(), this.self)
 		constraint.MergeInTypeSchemaLower(constraintFromBound.Lower(), this.self)
 	}
@@ -512,13 +512,13 @@ func (this *TypeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclar
 	{
 		_s162 := this.self.TypeAnalyzerOperations().MatchFutureOrInternal(q)
 		_ = _s162
-		if _s162 != nil && this.self.EnableDiscrepantObliviousnessOfNullabilitySuffixOfFutureOr() || !q.IsQuestionType() {
+		if _s162 != nil && (this.self.EnableDiscrepantObliviousnessOfNullabilitySuffixOfFutureOr() || !q.IsQuestionType()) {
 			var q0 SharedType = _s162
 			var state TypeConstraintGeneratorState = this.self.CurrentState()
 			{
 				_s163 := this.self.TypeAnalyzerOperations().MatchFutureOrInternal(p)
 				_ = _s163
-				if _s163 != nil && this.self.EnableDiscrepantObliviousnessOfNullabilitySuffixOfFutureOr() || !p.IsQuestionType() {
+				if _s163 != nil && (this.self.EnableDiscrepantObliviousnessOfNullabilitySuffixOfFutureOr() || !p.IsQuestionType()) {
 					var p0 SharedType = _s163
 					if this.self.PerformSubtypeConstraintGenerationInternal(p0, q0, astNodeForTesting, leftSchema) {
 						return true
@@ -589,9 +589,9 @@ func (this *TypeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclar
 		case rtIs[TypeDeclarationMatchResult[TypeDeclarationType, TypeDeclaration]](_s164.F0) && rtIs[TypeDeclarationMatchResult[TypeDeclarationType, TypeDeclaration]](_s164.F1):
 			return rtPtr(this.self._interfaceTypes(p, q, leftSchema, astNodeForTesting))
 		case (_s164.F0 == nil || rtIs[TypeDeclarationMatchResult[TypeDeclarationType, TypeDeclaration]](_s164.F0)) && (_s164.F1 == nil || rtIs[TypeDeclarationMatchResult[TypeDeclarationType, TypeDeclaration]](_s164.F1)):
-			var pMatched TypeDeclarationMatchResult[TypeDeclarationType, TypeDeclaration] = _s164.F0.(TypeDeclarationMatchResult[TypeDeclarationType, TypeDeclaration])
+			var pMatched TypeDeclarationMatchResult[TypeDeclarationType, TypeDeclaration] = rtAsNil[TypeDeclarationMatchResult[TypeDeclarationType, TypeDeclaration]](_s164.F0)
 			_ = pMatched
-			var qMatched TypeDeclarationMatchResult[TypeDeclarationType, TypeDeclaration] = _s164.F1.(TypeDeclarationMatchResult[TypeDeclarationType, TypeDeclaration])
+			var qMatched TypeDeclarationMatchResult[TypeDeclarationType, TypeDeclaration] = rtAsNil[TypeDeclarationMatchResult[TypeDeclarationType, TypeDeclaration]](_s164.F1)
 			_ = qMatched
 			return nil
 		}
@@ -854,7 +854,7 @@ func (this *TypeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclar
 			{
 				_s176 := this.self.GetTypeArgumentsAsInstanceOf(pTypeDeclarationType, qTypeDeclaration)
 				_ = _s176
-				if rtIs[[]SharedType](_s176) {
+				if _s176 != nil {
 					var typeArguments []SharedType = _s176
 					return this.self._interfaceTypeArguments(qTypeDeclaration, typeArguments, qTypeArguments, leftSchema, astNodeForTesting)
 				}

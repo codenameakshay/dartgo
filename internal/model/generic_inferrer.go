@@ -416,32 +416,6 @@ func (this *genericInferrerObj) _squashConstraints(constraints []MergedTypeConst
 	return NewMergedTypeConstraint(flow.NewSharedTypeSchemaView(lower), origin, flow.NewSharedTypeSchemaView(upper))
 }
 
-func (this *genericInferrerObj) _tryMatchSubtypeOf(t1 TypeImpl, t2 TypeImpl, origin TypeConstraintOrigin, covariant bool, nodeForTesting AstNodeImpl) bool {
-	var gatherer TypeConstraintGatherer = NewTypeConstraintGatherer(this.f_dataForTesting, this.f_inferenceUsingBoundsIsEnabled, this.f__typeParameters, this.f__typeSystemOperations)
-	var success bool = gatherer.PerformSubtypeConstraintGenerationInternal(t1, t2, nodeForTesting, !covariant)
-	if success {
-		var constraints map[TypeParameterElementImpl]MergedTypeConstraint = rtConvMapKV[TypeParameterElementImpl, MergedTypeConstraint, flow.SharedTypeParameter, MergedTypeConstraint](gatherer.ComputeConstraints())
-		for typeParameterIndex := 0; typeParameterIndex < len(this.f__typeParameters); typeParameterIndex++ {
-			var typeParameter TypeParameterElementImpl = this.f__typeParameters[typeParameterIndex]
-			var constraint MergedTypeConstraint = constraints[typeParameter]
-			if constraint != nil && !constraint.IsEmpty(this.f__typeSystemOperations) && rtEquals(this.f__typesInferredSoFar[typeParameterIndex], UnknownInferredType_instance) {
-				var existingConstraint []MergedTypeConstraint = this.f__constraints[typeParameter]
-				existingConstraint = append(existingConstraint, func() MergedTypeConstraint {
-					_c334 := constraint
-					_c334.SetOrigin(origin)
-					return _c334
-				}())
-				func() {
-					if _t335 := InferenceLogWriter(); _t335 != nil {
-						_t335.RecordGeneratedConstraint(typeParameter, constraint)
-					}
-				}()
-			}
-		}
-	}
-	return success
-}
-
 func (this *genericInferrerObj) _typeStr(type_ DartType) string {
 	return type_.GetDisplayString(false, true)
 }

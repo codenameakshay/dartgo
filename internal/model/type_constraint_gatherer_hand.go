@@ -159,9 +159,9 @@ func (this *typeConstraintGathererObj) InstantiateFunctionTypesAndProvideFreshTy
 	for i := range pf.TypeParameters() {
 		Z := NewTypeParameterElementImpl_synthetic("Z" + strconv.Itoa(i))
 		if leftSchema {
-			Z.SetBound(pf.TypeParameters()[i].(TypeParameterElementImpl).Bound().(TypeImpl))
+			Z.SetBound(tpBound(pf.TypeParameters()[i]))
 		} else {
-			Z.SetBound(qf.TypeParameters()[i].(TypeParameterElementImpl).Bound().(TypeImpl))
+			Z.SetBound(tpBound(qf.TypeParameters()[i]))
 		}
 		newTypeParameters = append(newTypeParameters, Z)
 	}
@@ -204,4 +204,12 @@ func NewUnknownTypeConstraintOrigin() UnknownTypeConstraintOrigin {
 
 func NewMergedTypeConstraint(lower flow.SharedTypeSchemaView, origin TypeConstraintOrigin, upper flow.SharedTypeSchemaView) MergedTypeConstraint {
 	return typeinfer.NewMergedTypeConstraint[PromotableElementImpl, InterfaceTypeImpl, InterfaceElementImpl, AstNodeImpl](lower, origin, upper)
+}
+
+func tpBound(p TypeParameterElement) TypeImpl {
+	b := p.(TypeParameterElementImpl).Bound()
+	if b == nil {
+		return nil
+	}
+	return b.(TypeImpl)
 }

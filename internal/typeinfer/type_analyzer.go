@@ -585,7 +585,7 @@ func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Erro
 	if !continueNullShorting {
 		nullShortingTargetDepth = rtPtr(this.self.NullShortingDepth())
 	}
-	if rtIs[SharedDynamicTypeSchemaView](schema) {
+	if rtIs[SharedDynamicType](schema.Unwrap()) {
 		schema = this.self.Operations().(TypeAnalyzerOperations[Variable, TypeDeclarationType, TypeDeclaration, Node]).UnknownType()
 	}
 	var result ExpressionTypeAnalysisResult = this.self.DispatchExpression(node, schema, isVoidAllowed, needsCoercion)

@@ -3034,7 +3034,7 @@ func (this *extensionElementImplObj) OnDeclaration() InterfaceElementImpl {
 			_s80 := this.self.ExtendedType().(TypeImpl).Element()
 			_ = _s80
 			switch {
-			case (rtIs[ClassElementImpl](_s80) && !this.self.ExtendedType().(TypeImpl).IsDartAsyncFutureOr()) || (rtIs[MixinElementImpl](_s80)) || (rtIs[EnumElementImpl](_s80)) || (rtIs[ExtensionTypeElementImpl](_s80)):
+			case (rtIs[ClassElementImpl](_s80) && (!this.self.ExtendedType().(TypeImpl).IsDartAsyncFutureOr())) || (rtIs[MixinElementImpl](_s80)) || (rtIs[EnumElementImpl](_s80)) || (rtIs[ExtensionTypeElementImpl](_s80)):
 				return this.self.ExtendedType().(TypeImpl).Element().(InterfaceElementImpl)
 			default:
 				return nil

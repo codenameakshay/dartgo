@@ -34,3 +34,11 @@ func unwrapPositional[V namedView](positional []V) []SharedType {
 	}
 	return out
 }
+
+func wrapTypeParameterViews(ps []SharedTypeParameter) []SharedTypeParameterView {
+	out := make([]SharedTypeParameterView, len(ps))
+	for i, p := range ps {
+		out[i] = NewSharedTypeParameterView(p)
+	}
+	return out
+}

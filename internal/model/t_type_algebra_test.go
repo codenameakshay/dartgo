@@ -595,8 +595,8 @@ func (this *substituteWithNullabilityTestObj) Test_withNullability_updatesAlias_
 	var type_ TypeImpl = alias.InstantiateImpl(NullabilitySuffix_question, []TypeImpl{})
 	var result TypeImpl = type_.WithNullability(NullabilitySuffix_none)
 	Expect(func() *NullabilitySuffix {
-		if _t688 := rtAsNil[InstantiatedTypeAliasElementImpl](result.Alias()); _t688 != nil {
-			return rtPtr(_t688.NullabilitySuffix())
+		if _t686 := rtAsNil[InstantiatedTypeAliasElementImpl](result.Alias()); _t686 != nil {
+			return rtPtr(_t686.NullabilitySuffix())
 		}
 		return nil
 	}(), NullabilitySuffix_none, nil)
@@ -610,8 +610,8 @@ func (this *substituteWithNullabilityTestObj) Test_withNullability_updatesAlias_
 	var type_ TypeImpl = alias.InstantiateImpl(NullabilitySuffix_question, []TypeImpl{})
 	var result TypeImpl = type_.WithNullability(NullabilitySuffix_none)
 	Expect(func() *NullabilitySuffix {
-		if _t689 := rtAsNil[InstantiatedTypeAliasElementImpl](result.Alias()); _t689 != nil {
-			return rtPtr(_t689.NullabilitySuffix())
+		if _t687 := rtAsNil[InstantiatedTypeAliasElementImpl](result.Alias()); _t687 != nil {
+			return rtPtr(_t687.NullabilitySuffix())
 		}
 		return nil
 	}(), NullabilitySuffix_none, nil)
@@ -625,8 +625,8 @@ func (this *substituteWithNullabilityTestObj) Test_withNullability_updatesAlias_
 	var type_ TypeImpl = alias.InstantiateImpl(NullabilitySuffix_question, []TypeImpl{})
 	var result TypeImpl = type_.WithNullability(NullabilitySuffix_none)
 	Expect(func() *NullabilitySuffix {
-		if _t690 := rtAsNil[InstantiatedTypeAliasElementImpl](result.Alias()); _t690 != nil {
-			return rtPtr(_t690.NullabilitySuffix())
+		if _t688 := rtAsNil[InstantiatedTypeAliasElementImpl](result.Alias()); _t688 != nil {
+			return rtPtr(_t688.NullabilitySuffix())
 		}
 		return nil
 	}(), NullabilitySuffix_none, nil)
@@ -642,8 +642,8 @@ func (this *substituteWithNullabilityTestObj) Test_withNullability_updatesAlias_
 		var result TypeImpl = type_.WithNullability(NullabilitySuffix_none)
 		Expect(rtAsNil[InstantiatedTypeAliasElementImpl](result.Alias()), IsNotNull, nil)
 		Expect(func() *NullabilitySuffix {
-			if _t691 := rtAsNil[InstantiatedTypeAliasElementImpl](result.Alias()); _t691 != nil {
-				return rtPtr(_t691.NullabilitySuffix())
+			if _t689 := rtAsNil[InstantiatedTypeAliasElementImpl](result.Alias()); _t689 != nil {
+				return rtPtr(_t689.NullabilitySuffix())
 			}
 			return nil
 		}(), NullabilitySuffix_none, nil)
