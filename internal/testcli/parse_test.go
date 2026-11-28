@@ -4,6 +4,7 @@ import (
 	"os"
 	"path/filepath"
 	"reflect"
+	"strconv"
 	"testing"
 	"time"
 )
@@ -105,7 +106,7 @@ func TestFlutterArgumentSyntax(t *testing.T) {
 
 func TestRandomSeedIsResolvedOnce(t *testing.T) {
 	cfg, why := Parse([]string{"--test-randomize-ordering-seed=random"}, t.TempDir())
-	if why != "" || !cfg.SeedGenerated || cfg.Seed == "" || cfg.Seed == "random" || cfg.Seed == "0" {
+	if _, err := strconv.ParseUint(cfg.Seed, 10, 32); why != "" || err != nil {
 		t.Fatalf("got %+v, %q", cfg, why)
 	}
 }

@@ -247,6 +247,9 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 	if opts.CompileOnly {
 		return &r.report, nil
 	}
+	if opts.Seed != "" && opts.Reporter != "json" {
+		fmt.Fprintf(opts.Out, "Shuffling test order with --test-randomize-ordering-seed=%s\n", opts.Seed)
+	}
 	parent := ctx
 	ctx, r.cancel = context.WithCancel(parent)
 	defer r.cancel()
