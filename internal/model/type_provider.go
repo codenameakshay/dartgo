@@ -5,17 +5,17 @@ package model
 var _nonSubtypableClassMap map[string]map[string]struct{} = map[string]map[string]struct{}{"dart:async": _nonSubtypableDartAsyncClassNames, "dart:core": _nonSubtypableDartCoreClassNames, "dart:typed_data": _nonSubtypableDartTypedDataClassNames}
 
 var _nonSubtypableClassNames map[string]struct{} = func() map[string]struct{} {
-	_m508 := map[string]struct{}{}
+	_m514 := map[string]struct{}{}
 	for _, _x := range rtSetKeys(_nonSubtypableDartCoreClassNames) {
-		_m508[_x] = struct{}{}
+		_m514[_x] = struct{}{}
 	}
 	for _, _x := range rtSetKeys(_nonSubtypableDartAsyncClassNames) {
-		_m508[_x] = struct{}{}
+		_m514[_x] = struct{}{}
 	}
 	for _, _x := range rtSetKeys(_nonSubtypableDartTypedDataClassNames) {
-		_m508[_x] = struct{}{}
+		_m514[_x] = struct{}{}
 	}
-	return _m508
+	return _m514
 }()
 
 var _nonSubtypableDartAsyncClassNames map[string]struct{} = map[string]struct{}{"FutureOr": {}}
@@ -503,9 +503,9 @@ func (this *typeProviderImplObj) BoolElement() ClassElement {
 	return func() ClassElementImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n509 := this.f__boolElement == nil
+			_n515 := this.f__boolElement == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n509 {
+			if _n515 {
 				_lz := this.self._getClassElement(this.f__coreLibrary, "bool")
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__boolElement == nil {
@@ -525,9 +525,9 @@ func (this *typeProviderImplObj) BoolType() InterfaceType {
 	return func() InterfaceTypeImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n510 := this.f__boolType == nil
+			_n516 := this.f__boolType == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n510 {
+			if _n516 {
 				_lz := this.self.BoolElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, []TypeImpl{})
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__boolType == nil {
@@ -551,9 +551,9 @@ func (this *typeProviderImplObj) DeprecatedElement() ClassElementImpl {
 	return func() ClassElementImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n511 := this.f__deprecatedElement == nil
+			_n517 := this.f__deprecatedElement == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n511 {
+			if _n517 {
 				_lz := this.self._getClassElement(this.f__coreLibrary, "Deprecated")
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__deprecatedElement == nil {
@@ -573,9 +573,9 @@ func (this *typeProviderImplObj) DeprecatedType() InterfaceType {
 	return func() InterfaceTypeImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n512 := this.f__deprecatedType == nil
+			_n518 := this.f__deprecatedType == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n512 {
+			if _n518 {
 				_lz := this.self.DeprecatedElement().InstantiateImpl(NullabilitySuffix_none, []TypeImpl{})
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__deprecatedType == nil {
@@ -595,9 +595,9 @@ func (this *typeProviderImplObj) DoubleElement() ClassElement {
 	return func() ClassElementImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n513 := this.f__doubleElement == nil
+			_n519 := this.f__doubleElement == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n513 {
+			if _n519 {
 				_lz := this.self._getClassElement(this.f__coreLibrary, "double")
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__doubleElement == nil {
@@ -617,9 +617,9 @@ func (this *typeProviderImplObj) DoubleType() InterfaceType {
 	return func() InterfaceTypeImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n514 := this.f__doubleType == nil
+			_n520 := this.f__doubleType == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n514 {
+			if _n520 {
 				_lz := this.self.DoubleElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, []TypeImpl{})
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__doubleType == nil {
@@ -639,9 +639,9 @@ func (this *typeProviderImplObj) DoubleTypeQuestion() InterfaceTypeImpl {
 	return func() InterfaceTypeImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n515 := this.f__doubleTypeQuestion == nil
+			_n521 := this.f__doubleTypeQuestion == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n515 {
+			if _n521 {
 				_lz := this.self.DoubleType().(InterfaceTypeImpl).WithNullability(NullabilitySuffix_question).(InterfaceTypeImpl)
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__doubleTypeQuestion == nil {
@@ -686,9 +686,9 @@ func (this *typeProviderImplObj) FunctionElement() ClassElementImpl {
 	return func() ClassElementImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n516 := this.f__functionElement == nil
+			_n522 := this.f__functionElement == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n516 {
+			if _n522 {
 				_lz := this.self._getClassElement(this.f__coreLibrary, "Function")
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__functionElement == nil {
@@ -708,9 +708,9 @@ func (this *typeProviderImplObj) FunctionType() InterfaceType {
 	return func() InterfaceTypeImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n517 := this.f__functionType == nil
+			_n523 := this.f__functionType == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n517 {
+			if _n523 {
 				_lz := this.self.FunctionElement().InstantiateImpl(NullabilitySuffix_none, []TypeImpl{})
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__functionType == nil {
@@ -730,9 +730,9 @@ func (this *typeProviderImplObj) FutureDynamicType() InterfaceType {
 	return func() InterfaceTypeImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n518 := this.f__futureDynamicType == nil
+			_n524 := this.f__futureDynamicType == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n518 {
+			if _n524 {
 				_lz := this.self.FutureElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, FixedTypeList(this.self.DynamicType().(TypeImpl), nil))
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__futureDynamicType == nil {
@@ -752,9 +752,9 @@ func (this *typeProviderImplObj) FutureElement() ClassElement {
 	return func() ClassElementImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n519 := this.f__futureElement == nil
+			_n525 := this.f__futureElement == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n519 {
+			if _n525 {
 				_lz := this.self._getClassElement(this.f__asyncLibrary, "Future")
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__futureElement == nil {
@@ -774,9 +774,9 @@ func (this *typeProviderImplObj) FutureNullType() InterfaceType {
 	return func() InterfaceTypeImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n520 := this.f__futureNullType == nil
+			_n526 := this.f__futureNullType == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n520 {
+			if _n526 {
 				_lz := this.self.FutureElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, FixedTypeList(this.self.NullType().(InterfaceTypeImpl), nil))
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__futureNullType == nil {
@@ -796,9 +796,9 @@ func (this *typeProviderImplObj) FutureOrElement() ClassElement {
 	return func() ClassElementImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n521 := this.f__futureOrElement == nil
+			_n527 := this.f__futureOrElement == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n521 {
+			if _n527 {
 				_lz := this.self._getClassElement(this.f__asyncLibrary, "FutureOr")
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__futureOrElement == nil {
@@ -818,9 +818,9 @@ func (this *typeProviderImplObj) FutureOrNullType() InterfaceType {
 	return func() InterfaceTypeImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n522 := this.f__futureOrNullType == nil
+			_n528 := this.f__futureOrNullType == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n522 {
+			if _n528 {
 				_lz := this.self.FutureOrElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, FixedTypeList(this.self.NullType().(InterfaceTypeImpl), nil))
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__futureOrNullType == nil {
@@ -840,9 +840,9 @@ func (this *typeProviderImplObj) IntElement() ClassElement {
 	return func() ClassElementImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n523 := this.f__intElement == nil
+			_n529 := this.f__intElement == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n523 {
+			if _n529 {
 				_lz := this.self._getClassElement(this.f__coreLibrary, "int")
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__intElement == nil {
@@ -862,9 +862,9 @@ func (this *typeProviderImplObj) IntType() InterfaceType {
 	return func() InterfaceTypeImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n524 := this.f__intType == nil
+			_n530 := this.f__intType == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n524 {
+			if _n530 {
 				_lz := this.self.IntElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, []TypeImpl{})
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__intType == nil {
@@ -884,9 +884,9 @@ func (this *typeProviderImplObj) IntTypeQuestion() InterfaceTypeImpl {
 	return func() InterfaceTypeImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n525 := this.f__intTypeQuestion == nil
+			_n531 := this.f__intTypeQuestion == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n525 {
+			if _n531 {
 				_lz := this.self.IntType().(InterfaceTypeImpl).WithNullability(NullabilitySuffix_question).(InterfaceTypeImpl)
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__intTypeQuestion == nil {
@@ -906,9 +906,9 @@ func (this *typeProviderImplObj) IterableDynamicType() InterfaceType {
 	return func() InterfaceTypeImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n526 := this.f__iterableDynamicType == nil
+			_n532 := this.f__iterableDynamicType == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n526 {
+			if _n532 {
 				_lz := this.self.IterableElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, FixedTypeList(this.self.DynamicType().(TypeImpl), nil))
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__iterableDynamicType == nil {
@@ -928,9 +928,9 @@ func (this *typeProviderImplObj) IterableElement() ClassElement {
 	return func() ClassElementImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n527 := this.f__iterableElement == nil
+			_n533 := this.f__iterableElement == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n527 {
+			if _n533 {
 				_lz := this.self._getClassElement(this.f__coreLibrary, "Iterable")
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__iterableElement == nil {
@@ -951,9 +951,9 @@ func (this *typeProviderImplObj) IterableObjectType() InterfaceType {
 	return func() InterfaceTypeImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n528 := this.f__iterableObjectType == nil
+			_n534 := this.f__iterableObjectType == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n528 {
+			if _n534 {
 				_lz := this.self.IterableElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, FixedTypeList(this.self.ObjectType().(InterfaceTypeImpl), nil))
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__iterableObjectType == nil {
@@ -973,9 +973,9 @@ func (this *typeProviderImplObj) ListElement() ClassElement {
 	return func() ClassElementImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n529 := this.f__listElement == nil
+			_n535 := this.f__listElement == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n529 {
+			if _n535 {
 				_lz := this.self._getClassElement(this.f__coreLibrary, "List")
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__listElement == nil {
@@ -995,9 +995,9 @@ func (this *typeProviderImplObj) MapElement() ClassElement {
 	return func() ClassElementImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n530 := this.f__mapElement == nil
+			_n536 := this.f__mapElement == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n530 {
+			if _n536 {
 				_lz := this.self._getClassElement(this.f__coreLibrary, "Map")
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__mapElement == nil {
@@ -1018,9 +1018,9 @@ func (this *typeProviderImplObj) MapObjectObjectType() InterfaceType {
 	return func() InterfaceTypeImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n531 := this.f__mapObjectObjectType == nil
+			_n537 := this.f__mapObjectObjectType == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n531 {
+			if _n537 {
 				_lz := this.self.MapElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, FixedTypeList(this.self.ObjectType().(InterfaceTypeImpl), this.self.ObjectType().(InterfaceTypeImpl)))
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__mapObjectObjectType == nil {
@@ -1044,9 +1044,9 @@ func (this *typeProviderImplObj) NullElement() ClassElement {
 	return func() ClassElementImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n532 := this.f__nullElement == nil
+			_n538 := this.f__nullElement == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n532 {
+			if _n538 {
 				_lz := this.self._getClassElement(this.f__coreLibrary, "Null")
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__nullElement == nil {
@@ -1066,9 +1066,9 @@ func (this *typeProviderImplObj) NullType() InterfaceType {
 	return func() InterfaceTypeImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n533 := this.f__nullType == nil
+			_n539 := this.f__nullType == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n533 {
+			if _n539 {
 				_lz := this.self.NullElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, []TypeImpl{})
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__nullType == nil {
@@ -1088,9 +1088,9 @@ func (this *typeProviderImplObj) NumElement() ClassElement {
 	return func() ClassElementImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n534 := this.f__numElement == nil
+			_n540 := this.f__numElement == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n534 {
+			if _n540 {
 				_lz := this.self._getClassElement(this.f__coreLibrary, "num")
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__numElement == nil {
@@ -1110,9 +1110,9 @@ func (this *typeProviderImplObj) NumType() InterfaceType {
 	return func() InterfaceTypeImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n535 := this.f__numType == nil
+			_n541 := this.f__numType == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n535 {
+			if _n541 {
 				_lz := this.self.NumElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, []TypeImpl{})
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__numType == nil {
@@ -1132,9 +1132,9 @@ func (this *typeProviderImplObj) NumTypeQuestion() InterfaceTypeImpl {
 	return func() InterfaceTypeImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n536 := this.f__numTypeQuestion == nil
+			_n542 := this.f__numTypeQuestion == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n536 {
+			if _n542 {
 				_lz := this.self.NumType().(InterfaceTypeImpl).WithNullability(NullabilitySuffix_question).(InterfaceTypeImpl)
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__numTypeQuestion == nil {
@@ -1154,9 +1154,9 @@ func (this *typeProviderImplObj) ObjectElement() ClassElement {
 	return func() ClassElementImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n537 := this.f__objectElement == nil
+			_n543 := this.f__objectElement == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n537 {
+			if _n543 {
 				_lz := this.self._getClassElement(this.f__coreLibrary, "Object")
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__objectElement == nil {
@@ -1176,9 +1176,9 @@ func (this *typeProviderImplObj) ObjectQuestionType() InterfaceType {
 	return func() InterfaceTypeImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n538 := this.f__objectQuestionType == nil
+			_n544 := this.f__objectQuestionType == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n538 {
+			if _n544 {
 				_lz := this.self.ObjectElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_question, []TypeImpl{})
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__objectQuestionType == nil {
@@ -1198,9 +1198,9 @@ func (this *typeProviderImplObj) ObjectType() InterfaceType {
 	return func() InterfaceTypeImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n539 := this.f__objectType == nil
+			_n545 := this.f__objectType == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n539 {
+			if _n545 {
 				_lz := this.self.ObjectElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, []TypeImpl{})
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__objectType == nil {
@@ -1220,9 +1220,9 @@ func (this *typeProviderImplObj) RecordElement() ClassElement {
 	return func() ClassElementImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n540 := this.f__recordElement == nil
+			_n546 := this.f__recordElement == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n540 {
+			if _n546 {
 				_lz := this.self._getClassElement(this.f__coreLibrary, "Record")
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__recordElement == nil {
@@ -1242,9 +1242,9 @@ func (this *typeProviderImplObj) RecordType() InterfaceType {
 	return func() InterfaceTypeImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n541 := this.f__recordType == nil
+			_n547 := this.f__recordType == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n541 {
+			if _n547 {
 				_lz := this.self.RecordElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, []TypeImpl{})
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__recordType == nil {
@@ -1264,9 +1264,9 @@ func (this *typeProviderImplObj) SetElement() ClassElement {
 	return func() ClassElementImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n542 := this.f__setElement == nil
+			_n548 := this.f__setElement == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n542 {
+			if _n548 {
 				_lz := this.self._getClassElement(this.f__coreLibrary, "Set")
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__setElement == nil {
@@ -1286,9 +1286,9 @@ func (this *typeProviderImplObj) StackTraceElement() ClassElementImpl {
 	return func() ClassElementImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n543 := this.f__stackTraceElement == nil
+			_n549 := this.f__stackTraceElement == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n543 {
+			if _n549 {
 				_lz := this.self._getClassElement(this.f__coreLibrary, "StackTrace")
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__stackTraceElement == nil {
@@ -1308,9 +1308,9 @@ func (this *typeProviderImplObj) StackTraceType() InterfaceType {
 	return func() InterfaceTypeImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n544 := this.f__stackTraceType == nil
+			_n550 := this.f__stackTraceType == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n544 {
+			if _n550 {
 				_lz := this.self.StackTraceElement().InstantiateImpl(NullabilitySuffix_none, []TypeImpl{})
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__stackTraceType == nil {
@@ -1330,9 +1330,9 @@ func (this *typeProviderImplObj) StreamDynamicType() InterfaceType {
 	return func() InterfaceTypeImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n545 := this.f__streamDynamicType == nil
+			_n551 := this.f__streamDynamicType == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n545 {
+			if _n551 {
 				_lz := this.self.StreamElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, FixedTypeList(this.self.DynamicType().(TypeImpl), nil))
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__streamDynamicType == nil {
@@ -1352,9 +1352,9 @@ func (this *typeProviderImplObj) StreamElement() ClassElement {
 	return func() ClassElementImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n546 := this.f__streamElement == nil
+			_n552 := this.f__streamElement == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n546 {
+			if _n552 {
 				_lz := this.self._getClassElement(this.f__asyncLibrary, "Stream")
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__streamElement == nil {
@@ -1374,9 +1374,9 @@ func (this *typeProviderImplObj) StringElement() ClassElement {
 	return func() ClassElementImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n547 := this.f__stringElement == nil
+			_n553 := this.f__stringElement == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n547 {
+			if _n553 {
 				_lz := this.self._getClassElement(this.f__coreLibrary, "String")
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__stringElement == nil {
@@ -1396,9 +1396,9 @@ func (this *typeProviderImplObj) StringType() InterfaceType {
 	return func() InterfaceTypeImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n548 := this.f__stringType == nil
+			_n554 := this.f__stringType == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n548 {
+			if _n554 {
 				_lz := this.self.StringElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, []TypeImpl{})
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__stringType == nil {
@@ -1418,9 +1418,9 @@ func (this *typeProviderImplObj) SymbolElement() ClassElement {
 	return func() ClassElementImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n549 := this.f__symbolElement == nil
+			_n555 := this.f__symbolElement == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n549 {
+			if _n555 {
 				_lz := this.self._getClassElement(this.f__coreLibrary, "Symbol")
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__symbolElement == nil {
@@ -1440,9 +1440,9 @@ func (this *typeProviderImplObj) SymbolType() InterfaceType {
 	return func() InterfaceTypeImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n550 := this.f__symbolType == nil
+			_n556 := this.f__symbolType == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n550 {
+			if _n556 {
 				_lz := this.self.SymbolElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, []TypeImpl{})
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__symbolType == nil {
@@ -1462,9 +1462,9 @@ func (this *typeProviderImplObj) TypeElement() ClassElementImpl {
 	return func() ClassElementImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n551 := this.f__typeElement == nil
+			_n557 := this.f__typeElement == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n551 {
+			if _n557 {
 				_lz := this.self._getClassElement(this.f__coreLibrary, "Type")
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__typeElement == nil {
@@ -1484,9 +1484,9 @@ func (this *typeProviderImplObj) TypeType() InterfaceType {
 	return func() InterfaceTypeImpl {
 		{
 			this.lz_TypeProviderImpl.RLock()
-			_n552 := this.f__typeType == nil
+			_n558 := this.f__typeType == nil
 			this.lz_TypeProviderImpl.RUnlock()
-			if _n552 {
+			if _n558 {
 				_lz := this.self.TypeElement().InstantiateImpl(NullabilitySuffix_none, []TypeImpl{})
 				this.lz_TypeProviderImpl.Lock()
 				if this.f__typeType == nil {

@@ -15,7 +15,23 @@ class Place {
   final bool simple;
   final String? global;
   final String? lockOwner;
-  Place(this.read, this.write, this.type, {this.simple = false, this.global, this.lockOwner});
+
+  /// For an index place whose target or index has side effects: the same place over
+  /// temporaries, and the statements that bind them, so a read-modify-write
+  /// evaluates the target and index once, as Dart does.
+  final Place? hoisted;
+  final String prelude;
+  Place(this.read, this.write, this.type, {this.simple = false, this.global, this.lockOwner, this.hoisted, this.prelude = ''});
+}
+
+bool _pureOperand(Expression x) {
+  while (x is ParenthesizedExpression) {
+    x = x.expression;
+  }
+  if (x is SimpleIdentifier || x is Literal || x is ThisExpression || x is PrefixedIdentifier) return true;
+  if (x is PropertyAccess) return !x.isNullAware && _pureOperand(x.realTarget);
+  if (x is BinaryExpression) return _pureOperand(x.leftOperand) && _pureOperand(x.rightOperand);
+  return false;
 }
 
 extension SemAccess on Sem {
@@ -327,6 +343,10 @@ extension SemAccess on Sem {
       return 'func() ${goType(e.staticType)} { $v := ${exprAs(e.rightHandSide, e.staticType)}; ${p.write(adapt(v, e.staticType, wt))}; return $v }()';
     }
     final ty = goType(e.writeType);
+    if (p.hoisted != null) {
+      final hp = p.hoisted!;
+      return 'func() $ty {\n${p.prelude}\n${assignStmt(e, hp)}\nreturn ${hp.read} }()';
+    }
     final stmt = assignStmt(e, p);
     if (e.operator.lexeme == '??=' && isFieldPlace(p)) {
       final lk = lazyLock(p);
@@ -359,6 +379,7 @@ extension SemAccess on Sem {
 
   String assignStmt(AssignmentExpression e, Place p) {
     final op = e.operator.lexeme;
+    if (op != '=' && p.hoisted != null) return '{\n${p.prelude}\n${assignStmt(e, p.hoisted!)}\n}';
     final wt = e.writeType ?? p.type;
     if (op == '=') return p.write(exprAs(e.rightHandSide, wt));
     if (op == '??=') {
@@ -406,6 +427,7 @@ extension SemAccess on Sem {
   bool isFieldPlace(Place p) => p.lockOwner != null && p.simple && RegExp(r'^[\w.]+\.f_\w+$').hasMatch(p.read);
 
   String incDec(Place p, String op) {
+    if (p.hoisted != null) return '{\n${p.prelude}\n${incDec(p.hoisted!, op)}\n}';
     if (p.global != null && goType(p.type) == 'int') return 'rtAddInt(&${p.global}, ${op == '++' ? 1 : -1})';
     if (p.simple && !ptrRepr(p.type)) return '${p.read}$op';
     final one = goType(p.type) == 'float64' ? '1.0' : '1';
@@ -414,7 +436,12 @@ extension SemAccess on Sem {
     return p.write(ptrRepr(p.type) ? 'rtPtr($nv)' : nv);
   }
 
-  Place placeOf(Expression lhs0, {Element? writeEl, DartType? wt, String? targetOverride, DartType? targetTypeOverride}) {
+  DartType? _indexKeyType(DartType? tt) {
+    if (tt is InterfaceType && isCore(tt.element) && tt.element.name == 'Map') return tt.typeArguments.first;
+    return null;
+  }
+
+  Place placeOf(Expression lhs0, {Element? writeEl, DartType? wt, String? targetOverride, DartType? targetTypeOverride, String? indexOverride}) {
     var lhs = lhs0;
     while (lhs is ParenthesizedExpression) {
       lhs = lhs.expression;
@@ -441,11 +468,17 @@ extension SemAccess on Sem {
     if (lhs is IndexExpression) {
       final t = lhs.realTarget;
       final tt = t.staticType;
+      if (targetOverride == null && !(_pureOperand(t) && _pureOperand(lhs.index))) {
+        final tv = fresh('_ixt'), iv = fresh('_ix');
+        final plain = placeOf(lhs, writeEl: writeEl, wt: wt, targetOverride: tv, targetTypeOverride: targetTypeOverride, indexOverride: iv);
+        final direct = placeOf(lhs, writeEl: writeEl, wt: wt, targetOverride: expr(t), targetTypeOverride: targetTypeOverride);
+        return Place(direct.read, direct.write, direct.type, hoisted: plain, prelude: '$tv := ${expr(t)}\n$iv := ${exprAs(lhs.index, _indexKeyType(tt))}');
+      }
       final tgt = targetOverride ?? expr(t);
-      final idx = expr(lhs.index);
+      final idx = indexOverride ?? expr(lhs.index);
       if (tt is InterfaceType && isCore(tt.element) && tt.element.name == 'Map') {
         final k = tt.typeArguments.first;
-        final ix = exprAs(lhs.index, k);
+        final ix = indexOverride ?? exprAs(lhs.index, k);
         final hashed = hashKey(k);
         final read = hashed ? '$tgt.Get($ix)' : '$tgt[$ix]';
         return Place(read, (v) => hashed ? '$tgt.Put($ix, $v)' : '$tgt[$ix] = $v', wt);
