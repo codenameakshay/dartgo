@@ -1,0 +1,4 @@
+a: | # comment
+  text
+b: >- # c
+  more

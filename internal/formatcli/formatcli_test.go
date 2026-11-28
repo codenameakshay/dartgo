@@ -12,19 +12,19 @@ import (
 	"testing"
 
 	"github.com/codenameakshay/dartgo/internal/format"
+	"github.com/codenameakshay/dartgo/internal/project"
 )
 
 func TestShortStyleHandoff(t *testing.T) {
 	const source = "// @dart=3.6\nvoid  f() {}\n"
 	const formatted = "// @dart=3.6\n  void f() {}\n"
 	dir := t.TempDir()
-	file, dart := filepath.Join(dir, "input.dart"), filepath.Join(dir, "dart")
-	t.Setenv("DARTGO_DART", dart)
+	file := filepath.Join(dir, "input.dart")
 	for _, tc := range []struct {
 		name, child, want string
 		code              int
 	}{
-		{"missing", "", source, 65},
+		{"missing", "", source, 1},
 		{"syntax error", "printf 'partial output'; echo 'parse error' >&2; exit 65", source, 65},
 		{"unexpected exit", "printf 'partial output'; exit 2", source, 65},
 		{"empty success", "exit 0", source, 65},
@@ -33,14 +33,13 @@ func TestShortStyleHandoff(t *testing.T) {
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			write(t, file, source)
+			dart := filepath.Join(dir, "missing", "dart")
 			if tc.child != "" {
-				script := "#!/bin/sh\n" +
-					`[ "$*" = "format --output=show --show=none --summary=none --language-version=3.9 --page-width=40 --indent=2 --trailing-commas=preserve --stdin-name=$INPUT --enable-experiment=records --enable-experiment=patterns" ] || exit 99` +
+				script := `[ "$*" = "format --output=show --show=none --summary=none --language-version=3.9 --page-width=40 --indent=2 --trailing-commas=preserve --stdin-name=$INPUT --enable-experiment=records --enable-experiment=patterns" ] || exit 99` +
 					"\n" + `[ "$(cat)" = "$(cat "$INPUT")" ] || exit 98` + "\n" + tc.child + "\n"
-				if err := os.WriteFile(dart, []byte(script), 0o755); err != nil {
-					t.Fatal(err)
-				}
+				dart = sdkAt(t, dir, DartSDKVersion, script)
 			}
+			t.Setenv("DARTGO_DART", dart)
 			t.Setenv("INPUT", file)
 			var stdout, stderr bytes.Buffer
 			got := Run([]string{"--language-version=3.9", "--page-width=40", "--indent=2", "--trailing-commas=preserve", "--enable-experiment=records,patterns", file}, os.Stdin, &stdout, &stderr)
@@ -79,13 +78,22 @@ func TestConfigYAMLAnchors(t *testing.T) {
 	}
 }
 
+func parseNode(t *testing.T, src string) *project.Node {
+	t.Helper()
+	n, err := project.ParseYAMLNode(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return n
+}
+
 func TestMerge(t *testing.T) {
-	d := map[string]any{"f": map[string]any{"page_width": 100, "trailing_commas": "preserve"}, "l": []any{"a", "b"}, "r": []any{"x"}}
-	o := map[string]any{"f": map[string]any{"page_width": 120, "trailing_commas": nil}, "l": []any{"b", "c"}, "r": map[string]any{"y": true}}
-	got := merge(d, o).(map[string]any)
-	want := map[string]any{"f": map[string]any{"page_width": 120, "trailing_commas": "preserve"}, "l": []any{"a", "b", "c"}, "r": map[string]any{"x": true, "y": true}}
-	if !reflect.DeepEqual(got, want) {
-		t.Fatalf("got %#v\nwant %#v", got, want)
+	d := parseNode(t, "f: {page_width: 100, trailing_commas: preserve}\nl: [a, b]\nr: [x]\n")
+	o := parseNode(t, "f: {page_width: 120, trailing_commas: ~}\nl: [b, c]\nr: {y: true}\n")
+	got := merge(d, o).DartString()
+	want := "{f: {page_width: 120, trailing_commas: preserve}, l: [a, b, c], r: {x: true, y: true}}"
+	if got != want {
+		t.Fatalf("got %s\nwant %s", got, want)
 	}
 }
 
@@ -180,8 +188,8 @@ func TestConfigIncludeCycle(t *testing.T) {
 	var stderr bytes.Buffer
 	c := newConfigCache(func(f string, a ...any) { fmt.Fprintf(&stderr, f, a...) })
 	c.findFormatterOptions(dir + "/input.dart")
-	if !strings.Contains(stderr.String(), "Cyclic analysis options include") {
-		t.Fatalf("expected cycle warning, got %q", &stderr)
+	if !strings.Contains(stderr.String(), "Cyclic analysis options include") || c.handoff != "" {
+		t.Fatalf("expected cycle warning, got %q (hand-off %q)", &stderr, c.handoff)
 	}
 }
 

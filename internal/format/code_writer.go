@@ -298,6 +298,18 @@ func (w *CodeWriter) formatInline(piece Piece) {
 	}
 }
 
+// StartSelection sets the selection start to be start code units into the output.
+func (w *CodeWriter) StartSelection(start int) {
+	w.flushWhitespace()
+	w.code.StartSelection(start)
+}
+
+// EndSelection sets the selection end to be end code units into the output.
+func (w *CodeWriter) EndSelection(end int) {
+	w.flushWhitespace()
+	w.code.EndSelection(end)
+}
+
 func (w *CodeWriter) SetFormattingEnabled(enabled bool, sourceOffset int) {
 	w.code.SetFormattingEnabled(enabled, sourceOffset)
 }

@@ -1,0 +1,12 @@
+map 1
+  ? str "a"
+  : list 5
+    - int 1
+    - str "two"
+    - str "three"
+    - list 2
+      - int 4
+      - int 5
+    - map 1
+      ? str "six"
+      : int 6

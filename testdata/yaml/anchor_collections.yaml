@@ -1,0 +1,6 @@
+base: &b
+  x: 1
+  y: [1, 2]
+other: *b
+list: &l [a, b]
+copy: *l

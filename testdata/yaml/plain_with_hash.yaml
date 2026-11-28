@@ -1,0 +1,3 @@
+a: value # comment
+b: value#nocomment
+c: "#quoted"

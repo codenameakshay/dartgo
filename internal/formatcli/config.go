@@ -1,10 +1,15 @@
 package formatcli
 
 import (
+	"errors"
 	"fmt"
+	"math"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
+	"syscall"
+	"unicode/utf8"
 
 	"github.com/codenameakshay/dartgo/internal/format"
 	"github.com/codenameakshay/dartgo/internal/project"
@@ -20,6 +25,9 @@ type configCache struct {
 	dirVersions map[string]*format.Version
 	dirOptions  map[string]fmtOptions
 	failedReads map[string]bool
+	// handoff is set to a reason when the config holds something dart format fails on
+	// in a way dartgo cannot reproduce byte for byte (a crash with a stack trace).
+	handoff string
 }
 
 type fmtOptions struct {
@@ -58,9 +66,8 @@ func (c *configCache) findPackageConfig(dir string, forVersion bool, display str
 				var rerr error
 				cfg, rerr = project.ReadPackageConfig(p)
 				c.configs[p] = cfg
-				if rerr != nil && forVersion {
-					c.stderr("Could not read package configuration for %s:\n%v\n", display, rerr)
-					c.stderr("To avoid searching for a package configuration, specify a language version using \"--language-version\".\n")
+				if rerr != nil {
+					c.needHandoff("cannot read " + p)
 				}
 			}
 			break
@@ -75,7 +82,7 @@ func (c *configCache) findPackageConfig(dir string, forVersion bool, display str
 
 // findLanguageVersion is the language version of the package around file, or nil.
 func (c *configCache) findLanguageVersion(file, display string) *format.Version {
-	abs, _ := filepath.Abs(file)
+	abs := abs(file)
 	dir := filepath.Dir(abs)
 	if v, ok := c.dirVersions[dir]; ok {
 		return v
@@ -95,7 +102,7 @@ func (c *configCache) findLanguageVersion(file, display string) *format.Version 
 // findFormatterOptions reads the `formatter:` section of the nearest
 // analysis_options.yaml around file.
 func (c *configCache) findFormatterOptions(file string) fmtOptions {
-	abs, _ := filepath.Abs(file)
+	abs := abs(file)
 	dir := filepath.Dir(abs)
 	if o, ok := c.dirOptions[dir]; ok {
 		return o
@@ -109,21 +116,24 @@ func (c *configCache) findFormatterOptions(file string) fmtOptions {
 	})
 	if err != nil {
 		c.stderr("Warning: Package resolution error when reading \"analysis_options.yaml\" file for \"%s\":\n%v\n", file, err)
-	} else if f, ok := opts["formatter"].(map[string]any); ok {
-		if w, ok := f["page_width"].(int); ok {
-			out.pageWidth = w
-			out.pageWidthSet = true
+	} else if f := opts.ValueAt("formatter"); f != nil && f.Kind == project.MapNode {
+		if w := f.ValueAt("page_width"); w != nil && w.Kind == project.ScalarNode {
+			if n, ok := w.Value.(int); ok {
+				out.pageWidth = n
+				out.pageWidthSet = true
+			}
 		}
-		if commas, ok := f["trailing_commas"]; ok {
-			switch commas {
-			case "automate":
+		if commas := f.ValueAt("trailing_commas"); commas != nil {
+			s, _ := commas.String()
+			switch {
+			case commas.Kind == project.ScalarNode && s == "automate":
 				v := format.TrailingCommasAutomate
 				out.trailingCommas = &v
-			case "preserve":
+			case commas.Kind == project.ScalarNode && s == "preserve":
 				v := format.TrailingCommasPreserve
 				out.trailingCommas = &v
 			default:
-				c.stderr("Warning: \"trailing_commas\" option should be \"automate\" or \"preserve\", but was \"%v\".\n", dartString(commas))
+				c.stderr("Warning: \"trailing_commas\" option should be \"automate\" or \"preserve\", but was \"%s\".\n", commas.DartString())
 			}
 		}
 	}
@@ -131,29 +141,43 @@ func (c *configCache) findFormatterOptions(file string) fmtOptions {
 	return out
 }
 
-// dartString renders a YAML value like Dart's string interpolation.
-func dartString(v any) string {
-	if v == nil {
-		return "null"
+func (c *configCache) needHandoff(reason string) {
+	if c.handoff == "" {
+		c.handoff = reason
 	}
-	return fmt.Sprint(v)
 }
 
-type yamlMap = map[string]any
-
-func (c *configCache) findAnalysisOptions(dir string, resolve func(string) string) (yamlMap, error) {
+// findAnalysisOptions is findAnalysisOptions in analysis_options_file.dart: the merged
+// options of the nearest analysis_options.yaml at or above dir.
+func (c *configCache) findAnalysisOptions(dir string, resolve func(string) string) (*project.Node, error) {
 	for d := dir; ; d = filepath.Dir(d) {
 		p := filepath.Join(d, "analysis_options.yaml")
 		if st, err := os.Stat(p); err == nil && !st.IsDir() {
 			return c.readAnalysisOptions(p, resolve, map[string]bool{})
 		}
 		if filepath.Dir(d) == d {
-			return yamlMap{}, nil
+			return emptyMap(), nil
 		}
 	}
 }
 
-func (c *configCache) readAnalysisOptions(path string, resolve func(string) string, active map[string]bool) (yamlMap, error) {
+func emptyMap() *project.Node { return &project.Node{Kind: project.MapNode} }
+
+// dartJoin is package:path's join for a posix path: an absolute second part wins and
+// nothing is normalized.
+func dartJoin(dir, p string) string {
+	switch {
+	case filepath.IsAbs(p):
+		return p
+	case p == "":
+		return dir
+	case strings.HasSuffix(dir, "/"):
+		return dir + p
+	}
+	return dir + "/" + p
+}
+
+func (c *configCache) readAnalysisOptions(path string, resolve func(string) string, active map[string]bool) (*project.Node, error) {
 	key, err := resolvedPath(path)
 	if err != nil {
 		key = filepath.Clean(path)
@@ -164,156 +188,175 @@ func (c *configCache) readAnalysisOptions(path string, resolve func(string) stri
 	active[key] = true
 	defer delete(active, key)
 
-	var doc any
+	var doc *project.Node
 	data, err := os.ReadFile(path)
+	if err == nil && !utf8.Valid(data) {
+		err = errors.New("invalid UTF-8")
+	}
 	if err != nil {
 		if !c.failedReads[path] {
 			c.failedReads[path] = true
 			c.stderr("Warning: Couldn't read file \"%s\".\n", path)
 		}
-	} else if doc, err = project.ParseYAML(string(data)); err != nil {
-		// ponytail: dart_style crashes on invalid YAML; we warn and treat the file as empty.
-		c.stderr("Warning: Couldn't parse YAML in \"%s\": %v\n", path, err)
-		doc = nil
+	} else {
+		var warned bool
+		doc, warned, err = project.ParseYAMLNodeWithWarnings(string(data))
+		if err != nil {
+			c.needHandoff("invalid YAML in " + path)
+			return emptyMap(), nil
+		}
+		if warned {
+			c.needHandoff("YAML directive warning in " + path)
+			return emptyMap(), nil
+		}
 	}
-	options, ok := doc.(yamlMap)
-	if !ok {
-		return yamlMap{}, nil
+	if doc == nil || doc.Kind != project.MapNode {
+		return emptyMap(), nil
 	}
-	options = merge(yamlMap{}, options).(yamlMap) // copy
+	options := &project.Node{Kind: project.MapNode, Keys: slices.Clone(doc.Keys), Vals: slices.Clone(doc.Vals)}
 
-	fromInclude := func(include string) (yamlMap, error) {
-		if strings.HasPrefix(include, "package:") {
+	fromInclude := func(include string) (*project.Node, error) {
+		if len(include) >= 8 && strings.EqualFold(include[:8], "package:") {
 			p := resolve(include)
 			if p == "" {
 				return nil, fmt.Errorf("Failed to resolve package URI \"%s\" in include at \"%s\".", include, path)
 			}
 			include = p
 		}
-		if !filepath.IsAbs(include) {
-			include = filepath.Join(filepath.Dir(path), include)
-		}
-		return c.readAnalysisOptions(include, resolve, active)
+		return c.readAnalysisOptions(dartJoin(filepath.Dir(filepath.Clean(abs(path))), include), resolve, active)
 	}
 
-	inc := options["include"]
-	delete(options, "include")
-	switch v := inc.(type) {
-	case nil:
+	idx := slices.IndexFunc(options.Keys, func(k *project.Node) bool { s, ok := k.String(); return ok && s == "include" })
+	if idx < 0 {
 		return options, nil
-	case string:
-		defaults, err := fromInclude(v)
+	}
+	inc := options.Vals[idx]
+	options.Keys = slices.Delete(options.Keys, idx, idx+1)
+	options.Vals = slices.Delete(options.Vals, idx, idx+1)
+	if s, ok := inc.String(); ok {
+		defaults, err := fromInclude(s)
 		if err != nil {
 			return nil, err
 		}
-		return merge(defaults, options).(yamlMap), nil
-	case []any:
-		merged := yamlMap{}
-		for _, e := range v {
-			s, ok := e.(string)
+		return merge(defaults, options), nil
+	}
+	switch {
+	case inc.IsNullScalar():
+		return options, nil
+	case inc.Kind == project.ListNode:
+		merged := emptyMap()
+		for _, e := range inc.List {
+			s, ok := e.String()
 			if !ok {
-				return nil, fmt.Errorf("Unsupported \"include\" value in analysis options include list: \"%v\".", e)
+				return nil, fmt.Errorf("Unsupported \"include\" value in analysis options include list: \"%s\".", e.DartString())
 			}
 			defaults, err := fromInclude(s)
 			if err != nil {
 				return nil, err
 			}
-			merged = merge(merged, defaults).(yamlMap)
+			merged = merge(merged, defaults)
 		}
-		return merge(merged, options).(yamlMap), nil
-	default:
-		return nil, fmt.Errorf("Unsupported \"include\" value in analysis options: \"%v\".", v)
+		return merge(merged, options), nil
 	}
+	return nil, fmt.Errorf("Unsupported \"include\" value in analysis options: \"%s\".", inc.DartString())
+}
+
+// abs is Dart's p.absolute: relative to the physical working directory (getcwd, which
+// has no symlinks), not to $PWD.
+func abs(path string) string {
+	if filepath.IsAbs(path) {
+		return path
+	}
+	cwd, err := syscall.Getwd()
+	if err != nil {
+		return path
+	}
+	return filepath.Join(cwd, path)
 }
 
 // merge is dart_style's merge_options.dart: lists concatenate without duplicates, a
 // string list promotes to a map of trues against a map of bools, maps union
-// recursively, and a non-null override replaces the default.
-func merge(defaults, overrides any) any {
-	switch d := defaults.(type) {
-	case []any:
-		switch o := overrides.(type) {
-		case []any:
-			out := append([]any{}, d...)
-			for _, e := range o {
-				if !contains(out, e) {
-					out = append(out, e)
-				}
-			}
-			return out
-		case yamlMap:
-			if allStrings(d) && allBools(o) {
-				return merge(promote(d), o)
-			}
-		}
-	case yamlMap:
-		switch o := overrides.(type) {
-		case yamlMap:
-			out := yamlMap{}
-			for k, v := range d {
-				out[k] = deepCopy(v)
-			}
-			for k, v := range o {
-				if dv, ok := out[k]; ok {
-					out[k] = merge(dv, v)
-				} else {
-					out[k] = deepCopy(v)
-				}
-			}
-			return out
-		case []any:
-			if allBools(d) && allStrings(o) {
-				return merge(d, promote(o))
+// recursively, and a non-null override replaces the default. A nil node is Dart null.
+func merge(defaults, overrides *project.Node) *project.Node {
+	d, o := defaults, overrides
+	switch {
+	case d != nil && o != nil && d.Kind == project.ListNode && allStrings(d) && o.Kind == project.MapNode && allBools(o):
+		return merge(promote(d), o)
+	case d != nil && o != nil && d.Kind == project.MapNode && allBools(d) && o.Kind == project.ListNode && allStrings(o):
+		return merge(d, promote(o))
+	case d != nil && o != nil && d.Kind == project.MapNode && o.Kind == project.MapNode:
+		merged := &project.Node{Kind: project.MapNode, Keys: slices.Clone(d.Keys), Vals: slices.Clone(d.Vals)}
+		for i, k := range o.Keys {
+			if j := indexOfKey(merged.Keys, k); j >= 0 {
+				merged.Vals[j] = merge(merged.Vals[j], o.Vals[i])
+			} else {
+				merged.Keys = append(merged.Keys, k)
+				merged.Vals = append(merged.Vals, o.Vals[i])
 			}
 		}
-	}
-	if overrides == nil {
-		return defaults
-	}
-	return overrides
-}
-
-func deepCopy(v any) any {
-	switch x := v.(type) {
-	case yamlMap:
-		return merge(yamlMap{}, x)
-	case []any:
-		return merge([]any{}, x)
-	}
-	return v
-}
-
-func contains(l []any, e any) bool {
-	for _, x := range l {
-		if fmt.Sprintf("%T%v", x, x) == fmt.Sprintf("%T%v", e, e) {
-			return true
+		return merged
+	case d != nil && o != nil && d.Kind == project.ListNode && o.Kind == project.ListNode:
+		merged := &project.Node{Kind: project.ListNode, List: []*project.Node{}}
+		for _, e := range append(slices.Clone(d.List), o.List...) {
+			if !slices.ContainsFunc(merged.List, func(x *project.Node) bool { return sameValue(x, e) }) {
+				merged.List = append(merged.List, e)
+			}
 		}
+		return merged
+	case o == nil || o.IsNullScalar():
+		return d
 	}
-	return false
+	return o
 }
 
-func allStrings(l []any) bool {
-	for _, e := range l {
-		if _, ok := e.(string); !ok {
+func allStrings(l *project.Node) bool {
+	for _, e := range l.List {
+		if _, ok := e.String(); !ok {
 			return false
 		}
 	}
 	return true
 }
 
-func allBools(m yamlMap) bool {
-	for _, e := range m {
-		if _, ok := e.(bool); !ok {
+func allBools(m *project.Node) bool {
+	for _, e := range m.Vals {
+		if _, ok := e.Bool(); !ok {
 			return false
 		}
 	}
 	return true
 }
 
-func promote(l []any) yamlMap {
-	m := yamlMap{}
-	for _, e := range l {
-		m[e.(string)] = true
+func promote(l *project.Node) *project.Node {
+	m := emptyMap()
+	for _, e := range l.List {
+		if indexOfKey(m.Keys, e) < 0 {
+			m.Keys = append(m.Keys, e)
+			m.Vals = append(m.Vals, &project.Node{Kind: project.ScalarNode, Value: true})
+		}
 	}
 	return m
+}
+
+func indexOfKey(keys []*project.Node, k *project.Node) int {
+	return slices.IndexFunc(keys, func(x *project.Node) bool { return sameValue(x, k) })
+}
+
+// sameValue is Dart's == on values from package:yaml: scalars compare by value (an
+// integral double equals the int), maps and lists only by identity.
+func sameValue(a, b *project.Node) bool {
+	if a == b {
+		return true
+	}
+	if a == nil || b == nil || a.Kind != project.ScalarNode || b.Kind != project.ScalarNode {
+		return false
+	}
+	x, y := a.Value, b.Value
+	if f, ok := x.(float64); ok && f == math.Trunc(f) && math.Abs(f) < 1<<63 {
+		x = int(f)
+	}
+	if f, ok := y.(float64); ok && f == math.Trunc(f) && math.Abs(f) < 1<<63 {
+		y = int(f)
+	}
+	return x == y
 }

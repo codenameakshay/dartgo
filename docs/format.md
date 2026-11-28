@@ -1,0 +1,118 @@
+# dartgo format
+
+`dartgo format` is a drop-in replacement for `dart format`. It formats Dart source with a
+Go port of dart_style and prints the same text, in the same order, with the same exit
+codes as the real command. Replace `dart format` with `dartgo format` in scripts and CI;
+the arguments do not change.
+
+Pinned releases (`internal/formatcli/dart_style.pin`, read by `dartgo format --version`
+and by the `tool/` scripts):
+
+| What | Version |
+| --- | --- |
+| dart_style | 3.1.13 |
+| Dart SDK that ships it | 3.13.7 |
+
+## Usage
+
+```
+dartgo format [options...] <files or directories...>
+dartgo format [options...] < source.dart
+```
+
+Every option of `dart format` is supported with the same meaning, defaults and error
+messages. `dartgo format --help` and `--help --verbose` print the text of `dart format`.
+
+| Option | Notes |
+| --- | --- |
+| `-o, --output=write\|show\|json\|none` | `write` is the default for paths, `show` for stdin. `json` prints one object per file: `path`, `source`, `selection` (`offset` and `length`, both `-1` for files). |
+| `--show=all\|changed\|none` | Which file names to print. |
+| `--summary=line\|profile\|none` | `profile` is handed off (see below). `json` output has no summary and rejects `--summary=line`. |
+| `--set-exit-if-changed` | Exit code 1 when any file changes. |
+| `--language-version=<major.minor>\|latest` | Default: the package config around each file. Code below 3.7 uses the short style, which is formatted by the real `dart format`. |
+| `--enable-experiment=<name>[,<name>]` | May be repeated. |
+| `--page-width=<n>`, `-l, --line-length=<n>` | Default: `formatter: page_width` in the nearest `analysis_options.yaml`, else 80. |
+| `--trailing-commas=automate\|preserve` | Default: `formatter: trailing_commas`, else `automate`. |
+| `-i, --indent=<n>` | Leading indentation in spaces. |
+| `--follow-links` | Follow links to files and directories. |
+| `--stdin-name=<path>` | Names the stdin source in errors and finds the package config and analysis options around it. |
+| `--selection=<start>:<length>` | Stdin only. The selection is tracked through formatting; with `-o json` the result is in `selection`. Offsets count UTF-16 code units. |
+| `-v, --verbose` | Only with `--help`. |
+| `--version` | Prints the pinned dart_style version (`--verbose` adds the language versions). |
+
+Reading from stdin (no paths) works as in `dart format`: output defaults to `show`,
+`--output=write` is an error, and a terminal on stdin is a usage error.
+
+Files are replaced atomically when possible. When a new file cannot take the place of the
+old one (read-only directory, hard links, extended attributes or ACLs) the file is
+rewritten in place, as `dart format` does, so links and metadata stay. A file that changes
+while it is being formatted is not overwritten (exit code 65).
+
+## When dartgo hands the run to `dart format`
+
+dartgo only runs when it can guarantee the output of `dart format` byte for byte.
+Otherwise it runs the real `dart format` with the original arguments, stdin, stdout and
+stderr, prints one line on stderr (`dartgo: handing off to dart format: <reason>`), and
+exits with the exit code of `dart format`. Nothing is written before the hand-off.
+
+The run is handed off when:
+
+- The Dart SDK is not the pinned one. dartgo runs `dart --version` so wrappers and
+  shims report the SDK they select. It uses `$DARTGO_DART` if set. Otherwise it looks
+  for the Dart executable under `$FLUTTER_ROOT/bin/cache/dart-sdk`, in `PATH`, and in
+  `~/fvm/default/bin/dart`, in that order. If `dart` exists but its version cannot be
+  read, the run is handed off. If `dart` resolves back to dartgo, the hand-off stops
+  with an error. Without any `dart`, dartgo runs.
+- `--summary=profile` is used with paths (it prints timings).
+- Something in the configuration makes `dart format` crash with a stack trace: an
+  `analysis_options.yaml` (or a file it includes) that is not valid YAML, and a
+  `.dart_tool/package_config.json` that cannot be read.
+- An analysis options file has a YAML directive that `dart format` warns about.
+- stdin is not valid UTF-8, or `--selection` lies outside the text.
+- stdin holds short-style code (language version below 3.7) and the run asks for JSON
+  output or a selection.
+- A `--language-version` number is too large for a 64-bit integer.
+
+Short-style files (language version below 3.7, or an `// @dart=` comment below 3.7) in an
+otherwise native run are formatted by `dart format` one file at a time.
+
+## Known differences
+
+- A file that is not valid UTF-8 is reported as `Hit a bug in the formatter when
+  formatting <path>.` with the error text, but without the Dart stack trace that follows
+  it in `dart format`. The exit code (65) and the other files are the same.
+- A cyclic `include` in `analysis_options.yaml` never ends in `dart format`. dartgo prints
+  a package resolution warning and uses the default options.
+- `testdata/errors/cr_only.dart` (CR line endings only) is not idempotent in either tool:
+  a second pass changes it or fails. `tool/format-idem.sh` only fails when the two tools
+  disagree about a file.
+- The time in the summary line differs from run to run.
+- `--summary=profile`, an invalid analysis options file and the other hand-off cases cost
+  the start of `dart format` (about 0.4 s).
+
+## Checks
+
+| Command | What it checks |
+| --- | --- |
+| `tool/conformance.sh format <root>...`, `format120` | Output of the Go formatter against dart_style on every file (page width 80 and 120). |
+| `tool/format-e2e.sh <package>...` | `dart format .` and `dartgo format .` on damaged copies: exit code, stdout, tree. |
+| `tool/format-idem.sh <root>...` | A second pass changes the same files in both. |
+| `tool/format-cli-parity.sh` | A table of invocations (every option, stdin, errors, links, read-only files, JSON, selection, config files, hand-offs) run against both tools: stdout, stderr, exit code and resulting files byte for byte. |
+| `go test ./internal/format` | The 3,177 dart_style fixtures, 45 with selection markers compared in full. |
+| `tool/yaml-conformance.sh` | The YAML reader against `package:yaml`. |
+
+## Speed
+
+Measured with `tool/format-bench.sh -n 5` (`format --output=none lib test`, median of
+five runs, Apple silicon, other work running on the machine).
+
+| Run | dart format | dartgo format | Speed-up |
+| --- | --- | --- | --- |
+| SplitFast app, `lib test` (1,468 files) | 7.07 s | 1.77 s | 4.0x |
+| SplitFast app, the slowest file alone (`lib/features/agent/agent_surface.dart`) | 2.84 s | 1.35 s | 2.1x |
+| SplitFast app without that file | 4.29 s | 0.43 s | 10x |
+| beui, `lib test` (640 files) | 1.82 s | 0.18 s | 10x |
+
+Wall-clock seconds. dartgo uses all cores (user time 5.07 s on SplitFast, peak memory about
+310 MB against 135 MB); the largest single file is limited by one core. A run of one file
+or a stdin run costs the same as the start of a Go program, a few milliseconds.

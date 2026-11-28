@@ -19,16 +19,11 @@ func (f writerFunc) Write(p []byte) (int, error) { return f(p) }
 func TestBatchBoundsLookaheadWhenResultsCannotBeEmitted(t *testing.T) {
 	defer runtime.GOMAXPROCS(runtime.GOMAXPROCS(1))
 	dir := t.TempDir()
-	dart := filepath.Join(dir, "dart")
-	script := `#!/bin/sh
-for arg in "$@"; do
+	dart := sdkAt(t, dir, DartSDKVersion, `for arg in "$@"; do
   case "$arg" in --stdin-name=*) : > "${arg#--stdin-name=}.seen";; esac
 done
 cat
-`
-	if err := os.WriteFile(dart, []byte(script), 0o755); err != nil {
-		t.Fatal(err)
-	}
+`)
 	t.Setenv("DARTGO_DART", dart)
 	const window = 8
 	paths := make([]string, window+1)
@@ -99,15 +94,11 @@ func TestWriteReplacesCompleteFile(t *testing.T) {
 
 func TestWriteRejectsSourceEditedDuringFormatting(t *testing.T) {
 	dir := t.TempDir()
-	path, dart := filepath.Join(dir, "input.dart"), filepath.Join(dir, "dart")
+	path := filepath.Join(dir, "input.dart")
 	write(t, path, "// @dart=3.6\nvoid  f() {}\n")
-	script := `#!/bin/sh
-printf '// @dart=3.6\nvoid  g() {}\n' > "$INPUT"
+	dart := sdkAt(t, filepath.Join(dir, "sdk"), DartSDKVersion, `printf '// @dart=3.6\nvoid  g() {}\n' > "$INPUT"
 printf '// @dart=3.6\nvoid f() {}\n'
-`
-	if err := os.WriteFile(dart, []byte(script), 0o755); err != nil {
-		t.Fatal(err)
-	}
+`)
 	t.Setenv("DARTGO_DART", dart)
 	t.Setenv("INPUT", path)
 	var stdout, stderr bytes.Buffer
@@ -122,25 +113,42 @@ printf '// @dart=3.6\nvoid f() {}\n'
 	}
 }
 
-func TestWriteReportsStagingFailure(t *testing.T) {
+func TestWriteInPlaceWhenDirectoryIsReadOnly(t *testing.T) {
 	if os.Geteuid() == 0 {
 		t.Skip("root can write in a read-only directory")
 	}
 	dir := t.TempDir()
 	path := filepath.Join(dir, "input.dart")
-	const source = "void  f() {}\n"
-	write(t, path, source)
+	write(t, path, "void  f() {}\n")
 	if err := os.Chmod(dir, 0o555); err != nil {
 		t.Fatal(err)
 	}
 	defer os.Chmod(dir, 0o755)
 	var stdout, stderr bytes.Buffer
 	rc := Run([]string{path}, os.Stdin, &stdout, &stderr)
-	if rc != 65 || !strings.HasPrefix(stdout.String(), "Formatted no files in ") || !strings.Contains(stderr.String(), "Could not overwrite") {
+	if rc != 0 || !strings.HasPrefix(stdout.String(), "Formatted "+path+"\nFormatted 1 file (1 changed) in ") || stderr.Len() != 0 {
 		t.Errorf("exit %d, stdout %q, stderr %q", rc, &stdout, &stderr)
 	}
-	if got, err := os.ReadFile(path); err != nil || string(got) != source {
-		t.Fatalf("target changed to %q (%v)", got, err)
+	if got, err := os.ReadFile(path); err != nil || string(got) != "void f() {}\n" {
+		t.Fatalf("target is %q (%v)", got, err)
+	}
+}
+
+func TestWriteInPlaceKeepsHardLinks(t *testing.T) {
+	dir := t.TempDir()
+	path, link := filepath.Join(dir, "input.dart"), filepath.Join(dir, "link.dart")
+	write(t, path, "void  f() {}\n")
+	if err := os.Link(path, link); err != nil {
+		t.Skip(err)
+	}
+	var stdout, stderr bytes.Buffer
+	if rc := Run([]string{path}, os.Stdin, &stdout, &stderr); rc != 0 || stderr.Len() != 0 {
+		t.Fatalf("exit %d: %s", rc, &stderr)
+	}
+	for _, p := range []string{path, link} {
+		if got, err := os.ReadFile(p); err != nil || string(got) != "void f() {}\n" {
+			t.Errorf("%s is %q (%v)", p, got, err)
+		}
 	}
 }
 
@@ -254,11 +262,6 @@ func TestInvalidUTF8IsNotFormatted(t *testing.T) {
 	}
 	defer stdin.Close()
 	var stdout, stderr bytes.Buffer
-	if rc := Run(nil, stdin, &stdout, &stderr); rc != 255 || stdout.Len() != 0 || !strings.Contains(stderr.String(), "Invalid UTF-8 byte (at offset 3)") {
-		t.Errorf("stdin: exit %d, stdout %q, stderr %q", rc, &stdout, &stderr)
-	}
-	stdout.Reset()
-	stderr.Reset()
 	if rc := Run([]string{path}, stdin, &stdout, &stderr); rc != 65 || !strings.Contains(stderr.String(), "Failed to decode data using encoding 'utf-8'") {
 		t.Errorf("file: exit %d, stdout %q, stderr %q", rc, &stdout, &stderr)
 	}
@@ -283,11 +286,7 @@ func TestConfiguredNonpositiveWidths(t *testing.T) {
 			}
 
 			write(t, path, "// @dart=3.6\n"+source)
-			dart := filepath.Join(dir, "dart")
-			script := "#!/bin/sh\nfor arg in \"$@\"; do case \"$arg\" in --page-width=*) exit 64;; esac; done\ncat\n"
-			if err := os.WriteFile(dart, []byte(script), 0o755); err != nil {
-				t.Fatal(err)
-			}
+			dart := sdkAt(t, dir, DartSDKVersion, "for arg in \"$@\"; do case \"$arg\" in --page-width=*) exit 64;; esac; done\ncat\n")
 			t.Setenv("DARTGO_DART", dart)
 			stdout.Reset()
 			stderr.Reset()

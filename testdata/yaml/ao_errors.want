@@ -1,0 +1,11 @@
+map 1
+  ? str "analyzer"
+  : map 1
+    ? str "errors"
+    : map 3
+      ? str "missing_required_param"
+      : str "error"
+      ? str "todo"
+      : str "ignore"
+      ? str "deprecated_member_use"
+      : str "warning"

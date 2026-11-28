@@ -77,7 +77,8 @@ type fxOptions struct {
 
 type fxEntry struct {
 	description string
-	text        string // selection markers already removed
+	text        string  // selection markers already removed
+	sel         *[2]int // selection start and length in UTF-16 units
 }
 
 type fxTest struct {
@@ -129,13 +130,24 @@ func fxUnescape(s string) string {
 	})
 }
 
-// fxExtractSelection strips the selection markers and reports whether any
-// were present.
-func fxExtractSelection(s string) (string, bool) {
-	had := strings.ContainsAny(s, "‹›")
+// fxExtractSelection strips the selection markers like _extractSelection in
+// test_file.dart and returns the selection they marked, if any.
+func fxExtractSelection(s string) (string, *[2]int) {
+	u16 := func(s string) int { return len(utf16.Encode([]rune(s))) }
+	start := strings.Index(s, "‹")
+	if start >= 0 {
+		start = u16(s[:start])
+	}
 	s = strings.ReplaceAll(s, "‹", "")
+	end := strings.Index(s, "›")
+	if end >= 0 {
+		end = u16(s[:end])
+	}
 	s = strings.ReplaceAll(s, "›", "")
-	return s, had
+	if start < 0 {
+		return s, nil
+	}
+	return s, &[2]int{start, end - start}
 }
 
 // fxSplitLines mimics File.readAsLinesSync.
@@ -198,12 +210,13 @@ func fxParseFile(rel string, data string) (f *fxFile, err error) {
 			in.WriteString(readLine())
 			in.WriteByte('\n')
 		}
-		inText, selection := fxExtractSelection(fxUnescape(in.String()))
+		inText, inSel := fxExtractSelection(fxUnescape(in.String()))
+		selection := inSel != nil
 
 		t := fxTest{
 			line:    lineNumber,
 			options: opts,
-			input:   fxEntry{desc, inText},
+			input:   fxEntry{desc, inText, inSel},
 			outputs: map[fxVersion]fxEntry{},
 		}
 
@@ -237,13 +250,13 @@ func fxParseFile(rel string, data string) (f *fxFile, err error) {
 			if !f.isUnit {
 				outText = strings.TrimSuffix(outText, "\n")
 			}
-			outText, sel := fxExtractSelection(fxUnescape(outText))
-			selection = selection || sel
+			outText, outSel := fxExtractSelection(fxUnescape(outText))
+			selection = selection || outSel != nil
 
 			if _, dup := t.outputs[ver]; dup {
 				return nil, fail(fmt.Sprintf("Multiple outputs with the same version %s.", ver))
 			}
-			t.outputs[ver] = fxEntry{outDesc, outText}
+			t.outputs[ver] = fxEntry{outDesc, outText, outSel}
 		}
 		if len(t.outputs) == 0 {
 			return nil, fail("Test must have at least one output.")
@@ -422,9 +435,9 @@ func TestFixtures(t *testing.T) {
 	})
 
 	line := fmt.Sprintf("fixtures: %d/%d", pass.Load(), total.Load())
-	t.Logf("%s (selection markers stripped, text-only compare: %d cases)", line, selection.Load())
+	t.Logf("%s (%d cases with selection markers, compared in full)", line, selection.Load())
 	if os.Getenv("DARTGO_FIXTURE_SUMMARY") == "1" {
-		fmt.Fprintf(os.Stderr, "%s (selection-stripped cases: %d)\n", line, selection.Load())
+		fmt.Fprintf(os.Stderr, "%s (cases with selection: %d)\n", line, selection.Load())
 	}
 }
 
@@ -468,29 +481,54 @@ func runFixtureCase(t *testing.T, f *fxFile, ft fxTest) bool {
 			opts.TrailingCommas = TrailingCommasPreserve
 		}
 
-		format := FormatStatement
-		if f.isUnit {
-			format = Format
+		run := func(text string, sel *[2]int) (*SourceCode, error) {
+			src := NewSourceCode(text, f.isUnit)
+			if sel != nil {
+				src.WithSelection(sel[0], sel[1])
+			}
+			return FormatSource(src, opts)
 		}
-		want := tested[v].text
+		selOf := func(s *SourceCode) *[2]int {
+			if !s.HasSelection {
+				return nil
+			}
+			return &[2]int{s.SelectionStart, s.SelectionLength}
+		}
+		check := func(reason string, got *SourceCode, want string, wantSel *[2]int) bool {
+			if got.Text != want {
+				t.Errorf("at %s: %s:\n%s", v, reason, fxLineDiff(want, got.Text))
+				return false
+			}
+			if gs := selOf(got); (gs == nil) != (wantSel == nil) || gs != nil && *gs != *wantSel {
+				withMarkers := func(text string, sel *[2]int) string {
+					if sel == nil {
+						return text
+					}
+					s := NewSourceCode(text, f.isUnit).WithSelection(sel[0], sel[1])
+					return s.TextWithSelectionMarkers()
+				}
+				t.Errorf("at %s: selection %s. Expected:\n%s\nActual:\n%s", v, reason, withMarkers(want, wantSel), withMarkers(got.Text, gs))
+				return false
+			}
+			return true
+		}
+		want := tested[v]
 
-		got, err := format(ft.input.text, opts)
+		got, err := run(ft.input.text, ft.input.sel)
 		if err != nil {
 			t.Errorf("at %s: format error: %v", v, err)
 			ok = false
 			continue
 		}
-		if got != want {
-			t.Errorf("at %s: did not match expectation:\n%s", v, fxLineDiff(want, got))
+		if !check("did not match expectation", got, want.text, want.sel) {
 			ok = false
 			continue
 		}
-		again, err := format(got, opts)
+		again, err := run(got.Text, selOf(got))
 		if err != nil {
 			t.Errorf("at %s: idempotency format error: %v", v, err)
 			ok = false
-		} else if again != got {
-			t.Errorf("at %s: was not idempotent:\n%s", v, fxLineDiff(got, again))
+		} else if !check("was not idempotent", again, got.Text, selOf(got)) {
 			ok = false
 		}
 	}

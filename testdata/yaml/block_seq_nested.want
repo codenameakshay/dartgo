@@ -1,0 +1,12 @@
+list 4
+  - str "a"
+  - list 2
+    - str "b"
+    - str "c"
+  - list 1
+    - str "d"
+  - map 2
+    ? str "e"
+    : int 1
+    ? str "f"
+    : int 2

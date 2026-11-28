@@ -1,0 +1,15 @@
+map 7
+  ? str "a"
+  : int 5
+  ? str "b"
+  : str "."
+  ? str "c"
+  : str "+"
+  ? str "d"
+  : str "-x"
+  ? str "e"
+  : str "~x"
+  ? str "f"
+  : str ".5"
+  ? str "g"
+  : str "-"

@@ -11,10 +11,42 @@ type TextPiece struct {
 	PieceBase
 	Lines  []string
 	IsSoft bool
+
+	// selStart and selEnd are the UTF-16 offsets from the beginning of the text where
+	// the selection starts and ends, or -1 when it does not do so within this piece.
+	selStart, selEnd int
 }
 
 func newTextPiece(soft bool) TextPiece {
-	return TextPiece{Lines: []string{""}, IsSoft: soft}
+	return TextPiece{Lines: []string{""}, IsSoft: soft, selStart: -1, selEnd: -1}
+}
+
+// appendSelection is Append that notes where selection markers (offsets into text, or
+// -1) fall.
+func (t *TextPiece) appendSelection(text string, multiline bool, selStart, selEnd int) {
+	if selStart >= 0 {
+		t.selStart = t.adjustSelection(selStart)
+	}
+	if selEnd >= 0 {
+		t.selEnd = t.adjustSelection(selEnd)
+	}
+	t.Append(text, multiline)
+}
+
+func (t *TextPiece) adjustSelection(offset int) int {
+	for _, line := range t.Lines {
+		offset += Length16(line)
+	}
+	return offset
+}
+
+func (t *TextPiece) formatSelection(writer *CodeWriter) {
+	if t.selStart >= 0 {
+		writer.StartSelection(t.selStart)
+	}
+	if t.selEnd >= 0 {
+		writer.EndSelection(t.selEnd)
+	}
 }
 
 // Append is append(text, multiline: multiline).
@@ -82,6 +114,8 @@ func (p *CodePiece) AddHangingComment(comment Piece) {
 }
 
 func (p *CodePiece) Format(writer *CodeWriter, state State) {
+	p.formatSelection(writer)
+
 	if len(p.LeadingComments) > 0 {
 		writer.Newline(false, false)
 
@@ -121,6 +155,7 @@ func NewCommentPiece(trailingWhitespace Whitespace, soft bool) *CommentPiece {
 }
 
 func (p *CommentPiece) Format(writer *CodeWriter, state State) {
+	p.formatSelection(writer)
 	p.formatLines(writer, true)
 	writer.Whitespace(p.TrailingWhitespace, false)
 }
