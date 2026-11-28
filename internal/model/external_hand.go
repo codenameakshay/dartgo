@@ -41,6 +41,8 @@ type AnnotationImpl interface {
 	Annotation
 	Element() Element
 	SetElementAnnotation(v ElementAnnotationImpl)
+	// SingleStringArgument is the value of the only argument when it is a plain string literal.
+	SingleStringArgument() (string, bool)
 }
 
 type SimpleIdentifier interface {
