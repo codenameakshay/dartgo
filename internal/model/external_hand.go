@@ -1,6 +1,7 @@
 package model
 
 import (
+	"github.com/codenameakshay/dartgo/internal/typeinfer"
 	"strconv"
 	"strings"
 )
@@ -218,13 +219,14 @@ func (o *topLevelInferenceErrorNoCombinedSuperSignatureObj) Equal(other any) boo
 	return ok && x.CandidateSignatures() == o.candidateSignatures
 }
 
-type JoinedPatternVariableInconsistency int
+type JoinedPatternVariableInconsistency = typeinfer.JoinedPatternVariableInconsistency
 
 const (
-	JoinedPatternVariableInconsistency_none JoinedPatternVariableInconsistency = iota
-	JoinedPatternVariableInconsistency_sameName
-	JoinedPatternVariableInconsistency_differentFinality
-	JoinedPatternVariableInconsistency_differentType
+	JoinedPatternVariableInconsistency_none                    = typeinfer.JoinedPatternVariableInconsistency_none
+	JoinedPatternVariableInconsistency_logicalOr               = typeinfer.JoinedPatternVariableInconsistency_logicalOr
+	JoinedPatternVariableInconsistency_sharedCaseAbsent        = typeinfer.JoinedPatternVariableInconsistency_sharedCaseAbsent
+	JoinedPatternVariableInconsistency_sharedCaseHasLabel      = typeinfer.JoinedPatternVariableInconsistency_sharedCaseHasLabel
+	JoinedPatternVariableInconsistency_differentFinalityOrType = typeinfer.JoinedPatternVariableInconsistency_differentFinalityOrType
 )
 
 type DartObject interface {
