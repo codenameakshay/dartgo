@@ -17,7 +17,7 @@ const (
 type codeItem struct {
 	text  string
 	group *GroupCode
-	num   int32
+	num   int
 	kind  codeKind
 	blank bool
 }
@@ -36,7 +36,7 @@ func (g *GroupCode) Write(text string) {
 
 func (g *GroupCode) Newline(blank bool, indent int) {
 	if len(g.children) > 0 {
-		g.children = append(g.children, codeItem{kind: codeNewline, blank: blank, num: int32(indent)})
+		g.children = append(g.children, codeItem{kind: codeNewline, blank: blank, num: indent})
 	}
 }
 
@@ -45,7 +45,7 @@ func (g *GroupCode) Group(c *GroupCode) {
 }
 
 func (g *GroupCode) SetFormattingEnabled(enabled bool, sourceOffset int) {
-	g.children = append(g.children, codeItem{kind: codeEnableFormatting, blank: enabled, num: int32(sourceOffset)})
+	g.children = append(g.children, codeItem{kind: codeEnableFormatting, blank: enabled, num: sourceOffset})
 }
 
 // Build writes the code out as text.
@@ -77,7 +77,7 @@ func (b *stringBuilder) traverse(g *GroupCode) {
 				if c.blank {
 					b.buf.WriteString(b.lineEnding)
 				}
-				b.indent = int(c.num)
+				b.indent = c.num
 			}
 		case codeText:
 			if b.disableStart == -1 {
@@ -92,10 +92,10 @@ func (b *stringBuilder) traverse(g *GroupCode) {
 		case codeEnableFormatting:
 			if !c.blank {
 				if b.disableStart == -1 {
-					b.disableStart = int(c.num)
+					b.disableStart = c.num
 				}
 			} else if b.disableStart != -1 {
-				b.buf.WriteString(b.source.Substring(b.disableStart, int(c.num)))
+				b.buf.WriteString(b.source.Substring(b.disableStart, c.num))
 				b.disableStart = -1
 			}
 		}

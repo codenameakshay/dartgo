@@ -81,7 +81,7 @@ type CodeWriter struct {
 
 	currentUnsolvedPieces []Piece
 	currentLinePieces     []Piece
-	lineEpoch             uint32
+	lineEpoch             uint64
 }
 
 func NewCodeWriter(pageWidth, leadingIndent, subsequentIndent int, cache *SolutionCache, solution *Solution) *CodeWriter {
