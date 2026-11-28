@@ -57,7 +57,7 @@ switch {
 case rtIs[string](_s2):
 var s string = _s2.(string)
 return len(s)
-case rtIs[[]int](_s2) && (len(_s2.([]int)) > 0):
+case rtIs[[]int](_s2) && ((len(_s2.([]int)) > 0)):
 var l []int = _s2.([]int)
 return len(l)
 default:

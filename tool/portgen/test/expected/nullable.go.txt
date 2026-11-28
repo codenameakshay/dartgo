@@ -17,6 +17,7 @@ type nObj struct {
 	f_v *int
 	f_s *string
 	lz_N rtLazyLock
+	lzd_s rtLazyDone
 }
 func (this *nObj) is_N() {}
 func (this *nObj) Next() N { return this.f_next }
@@ -24,7 +25,7 @@ func (this *nObj) SetNext(v N) { rtAssertMutable(this.self); this.f_next = v }
 func (this *nObj) V() *int { return this.f_v }
 func (this *nObj) SetV(v *int) { rtAssertMutable(this.self); this.f_v = v }
 func (this *nObj) S() *string { return this.f_s }
-func (this *nObj) SetS(v *string) { rtAssertMutable(this.self); this.f_s = v }
+func (this *nObj) SetS(v *string) { rtAssertMutable(this.self); this.lzd_s.Store(false); this.f_s = v }
 func init_N(this *nObj, self N) {
 this.self = self
 }
