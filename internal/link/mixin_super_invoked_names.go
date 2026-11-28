@@ -4,7 +4,10 @@
 
 package link
 
-import . "github.com/codenameakshay/dartgo/internal/model"
+import (
+	"github.com/codenameakshay/dartgo/internal/ast"
+	"github.com/codenameakshay/dartgo/internal/scanner"
+)
 
 type MixinSuperInvokedNamesCollector interface {
 	RecursiveAstVisitor[struct{}]
@@ -36,11 +39,15 @@ func NewMixinSuperInvokedNamesCollector(names map[string]struct{}) MixinSuperInv
 	return o
 }
 
+func (this *mixinSuperInvokedNamesCollectorObj) VisitNode(node ast.Node) {
+	node.VisitChildren(this.self)
+}
+
 func (this *mixinSuperInvokedNamesCollectorObj) VisitBinaryExpression(node BinaryExpression) {
 	if rtIs[SuperExpression](node.LeftOperand()) {
 		rtSetAdd[string](this.f__names, node.Operator().Lexeme())
 	}
-	nil(node)
+	node.VisitChildren(this.self)
 }
 
 func (this *mixinSuperInvokedNamesCollectorObj) VisitIndexExpression(node IndexExpression) {
@@ -52,26 +59,26 @@ func (this *mixinSuperInvokedNamesCollectorObj) VisitIndexExpression(node IndexE
 			rtSetAdd[string](this.f__names, "[]=")
 		}
 	}
-	nil(node)
+	node.VisitChildren(this.self)
 }
 
 func (this *mixinSuperInvokedNamesCollectorObj) VisitMethodInvocation(node MethodInvocation) {
 	if rtIs[SuperExpression](node.Target()) {
 		rtSetAdd[string](this.f__names, node.MethodName().Name())
 	}
-	nil(node)
+	node.VisitChildren(this.self)
 }
 
 func (this *mixinSuperInvokedNamesCollectorObj) VisitPrefixExpression(node PrefixExpression) {
 	if rtIs[SuperExpression](node.Operand()) {
-		var operatorType TokenType = node.Operator().Type()
-		if operatorType == TokenType_MINUS {
+		var operatorType *scanner.TokenType = node.Operator().Type
+		if operatorType == scanner.TokenTypeMinus {
 			rtSetAdd[string](this.f__names, "unary-")
-		} else if operatorType == TokenType_TILDE {
+		} else if operatorType == scanner.TokenTypeTilde {
 			rtSetAdd[string](this.f__names, "~")
 		}
 	}
-	nil(node)
+	node.VisitChildren(this.self)
 }
 
 func (this *mixinSuperInvokedNamesCollectorObj) VisitPropertyAccess(node PropertyAccess) {
@@ -84,5 +91,5 @@ func (this *mixinSuperInvokedNamesCollectorObj) VisitPropertyAccess(node Propert
 			rtSetAdd[string](this.f__names, name+"=")
 		}
 	}
-	nil(node)
+	node.VisitChildren(this.self)
 }

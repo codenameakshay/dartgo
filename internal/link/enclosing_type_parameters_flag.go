@@ -40,7 +40,7 @@ func (this *enclosingTypeParameterReferenceFlagObj) Perform() {
 				var hasTypeParameterReference func(type_ DartType) bool
 				hasTypeParameterReference = func(type_ DartType) bool {
 					var visitor _ReferencesTypeParameterVisitor = new_ReferencesTypeParameterVisitor(instanceElement)
-					type_.Accept(visitor).(bool)
+					type_.Accept(visitor)
 					return visitor.Result()
 				}
 				_ = hasTypeParameterReference
@@ -78,14 +78,14 @@ func (this *enclosingTypeParameterReferenceFlagObj) Perform() {
 }
 
 type _ReferencesTypeParameterVisitor interface {
-	RecursiveTypeVisitor
-	VisitTypeParameterType(type_ TypeParameterType) bool
+	TypeVisitor
 	InstanceElement() InstanceElementImpl
 	Result() bool
 	SetResult(v bool)
 	is__ReferencesTypeParameterVisitor()
 }
 type _referencesTypeParameterVisitorObj struct {
+	RecursiveTypeVisitor
 	self              _ReferencesTypeParameterVisitor
 	f_instanceElement InstanceElementImpl
 	f_result          bool
@@ -99,6 +99,8 @@ func (this *_referencesTypeParameterVisitorObj) Result() bool     { return this.
 func (this *_referencesTypeParameterVisitorObj) SetResult(v bool) { this.f_result = v }
 func init__ReferencesTypeParameterVisitor(this *_referencesTypeParameterVisitorObj, self _ReferencesTypeParameterVisitor, instanceElement InstanceElementImpl) {
 	this.self = self
+	this.Self = self
+	this.IncludeTypeAliasArguments = true
 	this.f_result = false
 	this.f_instanceElement = instanceElement
 }
@@ -109,7 +111,7 @@ func new_ReferencesTypeParameterVisitor(instanceElement InstanceElementImpl) _Re
 	return o
 }
 
-func (this *_referencesTypeParameterVisitorObj) VisitTypeParameterType(type_ TypeParameterType) bool {
+func (this *_referencesTypeParameterVisitorObj) VisitTypeParameterType(type_ TypeParameterType) any {
 	if type_.Element().(TypeParameterElement).EnclosingElement() == this.f_instanceElement {
 		this.f_result = true
 	}

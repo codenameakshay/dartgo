@@ -20,13 +20,13 @@ func BuildExtensionTypes(linker Linker) {
 }
 
 type _DependenciesCollector interface {
-	RecursiveTypeVisitor
-	VisitInterfaceType(type_ InterfaceType) bool
+	TypeVisitor
 	Dependencies() []ExtensionTypeElementImpl
 	SetDependencies(v []ExtensionTypeElementImpl)
 	is__DependenciesCollector()
 }
 type _dependenciesCollectorObj struct {
+	RecursiveTypeVisitor
 	self           _DependenciesCollector
 	f_dependencies []ExtensionTypeElementImpl
 }
@@ -40,6 +40,7 @@ func (this *_dependenciesCollectorObj) SetDependencies(v []ExtensionTypeElementI
 }
 func init__DependenciesCollector(this *_dependenciesCollectorObj, self _DependenciesCollector) {
 	this.self = self
+	this.Self = self
 	this.f_dependencies = []ExtensionTypeElementImpl{}
 }
 
@@ -49,12 +50,12 @@ func new_DependenciesCollector() _DependenciesCollector {
 	return o
 }
 
-func (this *_dependenciesCollectorObj) VisitInterfaceType(type_ InterfaceType) bool {
+func (this *_dependenciesCollectorObj) VisitInterfaceType(type_ InterfaceType) any {
 	var element InterfaceElement = type_.Element().(InterfaceElement)
 	if rtIs[ExtensionTypeElementImpl](element) {
 		this.f_dependencies = append(this.f_dependencies, element.(ExtensionTypeElementImpl))
 	}
-	return nil(type_)
+	return this.RecursiveTypeVisitor.VisitInterfaceType(type_)
 }
 
 type _Node interface {
@@ -96,7 +97,7 @@ func new_Node(walker _Walker, element ExtensionTypeElementImpl) _Node {
 func (this *_nodeObj) ComputeDependencies() []_Node {
 	var type_ TypeImpl = this.f_element.Representation().(FieldElementImpl).Type().(TypeImpl)
 	var visitor _DependenciesCollector = new_DependenciesCollector()
-	type_.Accept(visitor).(bool)
+	type_.Accept(visitor)
 	var dependencies []_Node = []_Node{}
 	for _, element := range visitor.Dependencies() {
 		if this.f_walker.Linker().IsLinkingElement(element) {

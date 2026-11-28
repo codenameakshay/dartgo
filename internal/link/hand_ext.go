@@ -82,3 +82,87 @@ func (this *recordTypeBuilderObj) Hash() int          { return rtHash(any(this.s
 func (this *recordTypeBuilderObj) WithNullability(NullabilitySuffix) TypeImpl {
 	panic("record type builder has no withNullability")
 }
+
+// RecursiveTypeVisitor is the analyzer's RecursiveTypeVisitor. Embed it, set Self
+// to the embedding visitor so its overrides see the nested types, and override
+// Visit methods; a Visit method returns false to stop the walk.
+type RecursiveTypeVisitor struct {
+	LinkTypeVisitorBase
+	Self                      TypeVisitor
+	IncludeTypeAliasArguments bool
+}
+
+func (v *RecursiveTypeVisitor) visitChildren(types []DartType) bool {
+	for _, t := range types {
+		if !t.Accept(v.Self).(bool) {
+			return false
+		}
+	}
+	return true
+}
+
+func (v *RecursiveTypeVisitor) aliasArguments(t DartType) []DartType {
+	if v.IncludeTypeAliasArguments {
+		if a := t.Alias(); !isNilNode(a) {
+			return a.TypeArguments()
+		}
+	}
+	return nil
+}
+
+func (v *RecursiveTypeVisitor) visitDartType(t DartType) any {
+	v.visitChildren(v.aliasArguments(t))
+	return true
+}
+
+func (v *RecursiveTypeVisitor) VisitDynamicType(t DynamicType) any { return v.visitDartType(t) }
+func (v *RecursiveTypeVisitor) VisitInvalidType(t InvalidType) any { return v.visitDartType(t) }
+func (v *RecursiveTypeVisitor) VisitNeverType(t NeverType) any     { return v.visitDartType(t) }
+func (v *RecursiveTypeVisitor) VisitVoidType(t VoidType) any       { return v.visitDartType(t) }
+func (v *RecursiveTypeVisitor) VisitTypeParameterType(t TypeParameterType) any {
+	return v.visitDartType(t)
+}
+
+func (v *RecursiveTypeVisitor) VisitFunctionType(t FunctionType) any {
+	if !v.visitChildren(v.aliasArguments(t)) || !t.ReturnType().Accept(v.Self).(bool) {
+		return false
+	}
+	for _, tp := range t.TypeParameters() {
+		if b := tp.Bound(); !isNilNode(b) && !b.Accept(v.Self).(bool) {
+			return false
+		}
+	}
+	for _, p := range t.FormalParameters() {
+		if !p.Type().Accept(v.Self).(bool) {
+			return false
+		}
+	}
+	return true
+}
+
+func (v *RecursiveTypeVisitor) VisitInterfaceType(t InterfaceType) any {
+	return v.visitChildren(v.aliasArguments(t)) && v.visitChildren(t.TypeArguments())
+}
+
+func (v *RecursiveTypeVisitor) VisitRecordType(t RecordType) any {
+	if !v.visitChildren(v.aliasArguments(t)) {
+		return false
+	}
+	for _, f := range t.PositionalFields() {
+		if !f.Type().Accept(v.Self).(bool) {
+			return false
+		}
+	}
+	for _, f := range t.NamedFields() {
+		if !f.Type().Accept(v.Self).(bool) {
+			return false
+		}
+	}
+	return true
+}
+
+// RecursiveAstVisitor is the analyzer's RecursiveAstVisitor: a visitor that
+// implements it visits the children of every node it has no Visit method for.
+type RecursiveAstVisitor[R any] interface {
+	ast.NodeVisitor
+}
