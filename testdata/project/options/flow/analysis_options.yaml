@@ -1,0 +1,13 @@
+include: >-
+  base.yaml
+analyzer: {
+  "language": {
+    "strict-casts":true,
+    "strict-raw-types":true,
+  },
+}
+linter:
+  rules: [
+    avoid_print,
+    camel_case_types, # comment within a flow list
+  ]
