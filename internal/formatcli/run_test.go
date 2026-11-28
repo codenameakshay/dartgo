@@ -2,6 +2,7 @@ package formatcli
 
 import (
 	"bytes"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
@@ -259,5 +260,36 @@ func TestInvalidUTF8IsNotFormatted(t *testing.T) {
 	}
 	if got, err := os.ReadFile(path); err != nil || string(got) != source {
 		t.Fatalf("invalid file changed to %q (%v)", got, err)
+	}
+}
+
+func TestConfiguredNonpositiveWidths(t *testing.T) {
+	for _, width := range []int{0, -1} {
+		t.Run(fmt.Sprint(width), func(t *testing.T) {
+			dir := t.TempDir()
+			write(t, filepath.Join(dir, "analysis_options.yaml"), fmt.Sprintf("formatter:\n  page_width: %d\n", width))
+			path := filepath.Join(dir, "input.dart")
+			const source = "var x = call(argumentOne, argumentTwo, argumentThree);\n"
+			const formatted = "var x = call(\n  argumentOne,\n  argumentTwo,\n  argumentThree,\n);\n"
+			write(t, path, source)
+			var stdout, stderr bytes.Buffer
+			args := []string{"--output=show", "--summary=none", path}
+			if rc := Run(args, os.Stdin, &stdout, &stderr); rc != 0 || stdout.String() != formatted {
+				t.Errorf("tall: exit %d, stdout %q, stderr %q", rc, &stdout, &stderr)
+			}
+
+			write(t, path, "// @dart=3.6\n"+source)
+			dart := filepath.Join(dir, "dart")
+			script := "#!/bin/sh\nfor arg in \"$@\"; do case \"$arg\" in --page-width=*) exit 64;; esac; done\ncat\n"
+			if err := os.WriteFile(dart, []byte(script), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			t.Setenv("DARTGO_DART", dart)
+			stdout.Reset()
+			stderr.Reset()
+			if rc := Run(args, os.Stdin, &stdout, &stderr); rc != 0 || stdout.String() != "// @dart=3.6\n"+source {
+				t.Errorf("short: exit %d, stdout %q, stderr %q", rc, &stdout, &stderr)
+			}
+		})
 	}
 }
