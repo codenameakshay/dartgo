@@ -31,3 +31,8 @@ for p in test test_reflective_loader analyzer_testing; do
 done
 sed -i.bak "s#\"packages\": \[#\"packages\": [$shim#" "$dst/.dart_tool/package_config.json"
 rm -f "$dst/.dart_tool/package_config.json.bak"
+
+# InheritanceManager3._combinedSignatures only feeds fine-grained manifests; the port drops it.
+im="$dst/analyzer/lib/src/dart/element/inheritance_manager3.dart"
+perl -0pi -e 's/  \/\/\/ Tracks signatures from superinterfaces that were combined\.\n.*?_combinedSignatures = \{\};\n//s; s/\n    var expandedCandidates = candidates;\n.*?\(_combinedSignatures\[targetClass\] \?\?= \{\}\)\[name\] = expandedCandidates;\n//s; s/_combinedSignatures\.remove\(element\) \?\? \{\}/const {}/g' "$im"
+! grep -q _combinedSignatures "$im"

@@ -1,10 +1,5 @@
-list-param-mutation: conflicts: the caller does not see the change
-list-param-mutation: formalParameters: the caller does not see the change
 collection: NullAwareElementImpl
 async: async body
-unclean inheritance_manager3.dart: method InheritanceManager3.combineSignatureTypes
-unclean inheritance_manager3.dart: method InheritanceManager3._combineSignaturesImpl
-unclean type.dart: factory FunctionTypeImpl.new
 unclean @analyzer/lib/src/summary2/reference.dart: method LibraryReference.children
 unclean @analyzer/test/src/dart/element/type_algebra_test.dart: method SubstituteEmptyTest.test_interface
 unclean @analyzer/test/src/dart/element/type_algebra_test.dart: method SubstituteFromInterfaceTypeTest.test_methodReturnType

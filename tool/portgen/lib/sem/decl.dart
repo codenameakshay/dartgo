@@ -159,7 +159,14 @@ extension SemDecl on Sem {
       final name = paramName(o);
       final ot = goType(o.type);
       final ct = goType(c.type);
-      if (ct == ot) {
+      if (byRef(c)) {
+        ps.add('${name}_p *$ct');
+        if (byRef(o)) {
+          pre.write('var $name $ct\nif ${name}_p != nil { $name = *${name}_p }\ndefer func() { if ${name}_p != nil { *${name}_p = $name } }()\n');
+        } else {
+          pre.write('var $name $ct\nif ${name}_p != nil { $name = *${name}_p }\n_ = $name\n');
+        }
+      } else if (ct == ot) {
         ps.add('$name $ot');
       } else {
         ps.add('${name}_in $ct');
@@ -169,7 +176,19 @@ extension SemDecl on Sem {
     return Sig(ps.join(', '), retStr(cn.returnType), pre.toString());
   }
 
-  String params(ExecutableElement e) => [for (final p in canonEl(e.formalParameters)) '${paramName(p)} ${goType(p.type)}'].join(', ');
+  String params(ExecutableElement e) =>
+      [for (final p in canonEl(e.formalParameters)) byRef(p) ? '${paramName(p)}_p *${goType(p.type)}' : '${paramName(p)} ${goType(p.type)}'].join(', ');
+
+  /// Copies the by-reference list parameters of [e] into locals and writes them back when the function returns.
+  String refPrelude(ExecutableElement e) {
+    final b = StringBuffer();
+    for (final p in canonEl(e.formalParameters)) {
+      if (!byRef(p)) continue;
+      final n = paramName(p);
+      b.write('var $n ${goType(p.type)}\nif ${n}_p != nil { $n = *${n}_p }\ndefer func() { if ${n}_p != nil { *${n}_p = $n } }()\n');
+    }
+    return b.toString();
+  }
 
   // ------------------------------------------------------------------ class
 
@@ -275,6 +294,7 @@ extension SemDecl on Sem {
       if (f.isAbstract || skipped(f.name!)) continue;
       st.write('\t${field(f.name!)} ${goType(f.type)}\n');
     }
+    if (lazyOwners.contains(keyOf(el))) st.write('\tlz_$iface rtLazyLock\n');
     for (final x in spec.extraFields[el.name] ?? const <String>[]) {
       st.write('\t$x\n');
     }
@@ -295,7 +315,7 @@ extension SemDecl on Sem {
       final s = f.setter;
       final listSetter = f.setter == null && f.isFinal && !f.isLate && isListType(f.type);
       if (s != null && s.isOriginVariable || listSetter) {
-        out.add(Chunk('accessor', 'set_${f.name}', 'func (this *$obj$tpu) ${setter(f.name!)}(v ${goType(f.type)}) { this.${field(f.name!)} = v }\n', true));
+        out.add(Chunk('accessor', 'set_${f.name}', 'func (this *$obj$tpu) ${setter(f.name!)}(v ${goType(f.type)}) { rtAssertMutable(this.self); this.${field(f.name!)} = ${storeList(f, 'v')} }\n', true));
       }
     }
 
@@ -459,7 +479,7 @@ extension SemDecl on Sem {
     final prev = [retType];
     thisName = 'this';
     final rt = m.isSetter ? null : cn.returnType;
-    final body = funcBody(m.body, rt, el.formalParameters);
+    final body = (m.isSetter ? 'rtAssertMutable(this.self)\n' : '') + funcBody(m.body, rt, el.formalParameters);
     retType = prev[0];
     final sp = el.typeParameters.isEmpty ? '' : '';
     return 'func (this *$obj$tpu) $gn(${s.params}) ${s.ret} {\n${s.prelude}$body}\n\n$sp'.replaceAll(RegExp(r'\) +\{\n'), ') {\n');
@@ -473,7 +493,7 @@ extension SemDecl on Sem {
     final saved = curClass;
     curClass = null;
     curClass = saved;
-    return 'func $gn$tps(${params(el)}) ${m.isSetter ? '' : retStr(el.returnType)} {\n$body}\n\n'.replaceAll(RegExp(r'\) +\{\n'), ') {\n');
+    return 'func $gn$tps(${params(el)}) ${m.isSetter ? '' : retStr(el.returnType)} {\n${refPrelude(el)}$body}\n\n'.replaceAll(RegExp(r'\) +\{\n'), ') {\n');
   }
 
   String staticField(InterfaceElement owner, VariableDeclaration v) {
@@ -584,7 +604,7 @@ extension SemDecl on Sem {
           final n = paramName(pe);
           ps.add('$n ${goType(pe.type)}');
           if (p is FieldFormalParameter) {
-            assigns.write('this.${field(p.name.lexeme)} = $n\n');
+            assigns.write('this.${field(p.name.lexeme)} = ${storeList((pe as FieldFormalParameterElement).field, n)}\n');
           } else if (p is SuperFormalParameter) {
             if (pe.isNamed) {
               superNamed[pe.name!] = n;
@@ -607,7 +627,7 @@ extension SemDecl on Sem {
           if (i is ConstructorFieldInitializer) {
             final fe = i.fieldName.element;
             final ft = fe is FieldElement ? fe.type : null;
-            b.write('this.${field(i.fieldName.name)} = ${exprAs(i.expression, ft)}\n');
+            b.write('this.${field(i.fieldName.name)} = ${storeList(fe, exprAs(i.expression, ft))}\n');
           } else if (i is SuperConstructorInvocation) {
             superCalled = true;
             final sup = el.supertype!;
@@ -790,7 +810,7 @@ extension SemDecl on Sem {
           final ps = [for (final p in fps) '${paramName(p.declaredFragment!.element)} ${goType(p.declaredFragment!.element.type)}'];
           final sb2 = StringBuffer('func ${names}New${cn == 'new' ? '' : '_$cn'}(${ps.join(', ')}) $data {\nvar this $data\n');
           for (final p in fps) {
-            if (p is FieldFormalParameter) sb2.write('this.${field(p.name.lexeme)} = ${paramName(p.declaredFragment!.element)}\n');
+            if (p is FieldFormalParameter) sb2.write('this.${field(p.name.lexeme)} = ${storeList((p.declaredFragment!.element as FieldFormalParameterElement).field, paramName(p.declaredFragment!.element))}\n');
           }
           sb2.write(fieldInitsEnum(fieldDecls));
           for (final i in c.initializers) {
@@ -843,7 +863,7 @@ extension SemDecl on Sem {
           if (m.isStatic) return staticMethod(m, el, me);
           final gn = m.isSetter ? setter(m.name.lexeme) : member(m.name.lexeme);
           final fb = funcBody(m.body, m.isSetter ? null : me.returnType, me.formalParameters);
-          return 'func (this $name) $gn(${params(me)}) ${m.isSetter ? '' : retStr(me.returnType)} {\n$fb}\n\n'.replaceAll(RegExp(r'\) +\{\n'), ') {\n');
+          return 'func (this $name) $gn(${params(me)}) ${m.isSetter ? '' : retStr(me.returnType)} {\n${refPrelude(me)}$fb}\n\n'.replaceAll(RegExp(r'\) +\{\n'), ') {\n');
         });
         if (c != null) out.add(c);
       } else if (m is FieldDeclaration && m.isStatic) {
@@ -927,7 +947,7 @@ extension SemDecl on Sem {
           if (m.isStatic) return staticMethod(m, el, me);
           final gn = m.isSetter ? setter(m.name.lexeme) : member(m.name.lexeme);
           final fb = funcBody(m.body, m.isSetter ? null : me.returnType, me.formalParameters);
-          return 'func $recv $gn(${params(me)}) ${m.isSetter ? '' : retStr(me.returnType)} {\n$fb}\n\n'.replaceAll(RegExp(r'\) +\{\n'), ') {\n');
+          return 'func $recv $gn(${params(me)}) ${m.isSetter ? '' : retStr(me.returnType)} {\n${refPrelude(me)}$fb}\n\n'.replaceAll(RegExp(r'\) +\{\n'), ') {\n');
         });
         if (c != null) out.add(c);
       } else if (m is ConstructorDeclaration) {
@@ -976,7 +996,7 @@ extension SemDecl on Sem {
       curExt = null;
       final name = d.isGetter ? topName(el) : (d.isSetter ? '${topName(el)}_set' : topName(el));
       final body = funcBody(fe.body, d.isSetter ? null : el.returnType, el.formalParameters);
-      return 'func $name${tpDecl(el.typeParameters)}(${params(el)}) ${d.isSetter ? '' : retStr(el.returnType)} {\n$body}\n\n'.replaceAll(RegExp(r'\) +\{\n'), ') {\n');
+      return 'func $name${tpDecl(el.typeParameters)}(${params(el)}) ${d.isSetter ? '' : retStr(el.returnType)} {\n${refPrelude(el)}$body}\n\n'.replaceAll(RegExp(r'\) +\{\n'), ') {\n');
     });
   }
 
