@@ -134,7 +134,7 @@ func ParseFile(source string, forOverriding, fs *features.FeatureSet, pkg featur
 
 // ParseLink is ParseFile for linking: declaration-level block function bodies outside
 // mixins are empty blocks that keep their async and star keywords and brace tokens.
-// A file whose token stream has scanner errors is parsed in full.
+// Methods with super references and files with scanner errors are parsed in full.
 func ParseLink(source string, forOverriding, fs *features.FeatureSet, pkg features.Version) Result {
 	return parseWith(source, forOverriding, fs, pkg, true)
 }

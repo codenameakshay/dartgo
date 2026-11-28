@@ -36,14 +36,14 @@ func (p *Parser) skipExpression(token *scanner.Token) *scanner.Token {
 	return skip.ParseExpression(token)
 }
 
-// SetSkipDeclarationBodies makes declaration-level block bodies outside mixins
-// empty blocks; the caller must pass a token stream the scanner reported clean.
+// SetSkipDeclarationBodies enables outlining. The caller must pass a token
+// stream the scanner reported clean.
 func (p *Parser) SetSkipDeclarationBodies(skip bool) { p.skipDeclarationBodies = skip }
 
-func (p *Parser) parseDeclarationBody(token *scanner.Token, allowAbstract bool) *scanner.Token {
+func (p *Parser) parseDeclarationBody(token *scanner.Token, allowAbstract, preserveSuper bool) *scanner.Token {
 	if p.skipDeclarationBodies && !p.inMixin && p.mode == parseFull {
 		if begin := nonNull(token.Next); begin.IsA(scanner.TokenTypeOpenCurlyBracket) {
-			if end := begin.EndGroup(); end != nil && !end.IsSynthetic() {
+			if end := begin.EndGroup(); end != nil && !end.IsSynthetic() && (!preserveSuper || !bodyHasSuper(begin, end)) {
 				p.Listener.BeginBlockFunctionBody(begin)
 				p.Listener.EndBlockFunctionBody(0, begin, end)
 				return end
@@ -51,4 +51,14 @@ func (p *Parser) parseDeclarationBody(token *scanner.Token, allowAbstract bool) 
 		}
 	}
 	return p.ParseFunctionBody(token, false, allowAbstract)
+}
+
+// The linker derives invokesSuperSelf from the AST, including parser recovery.
+func bodyHasSuper(begin, end *scanner.Token) bool {
+	for t := begin.Next; t != nil && t != end && !t.IsA(scanner.TokenTypeEof); t = t.Next {
+		if t.Keyword() == scanner.KeywordSuper {
+			return true
+		}
+	}
+	return false
 }
