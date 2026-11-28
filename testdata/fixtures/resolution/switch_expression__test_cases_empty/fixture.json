@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/switch_expression_test.dart",
+ "class": "SwitchExpressionResolutionTest",
+ "test": "test_cases_empty",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 10,
+     "length": 6,
+     "code": "diag.nonExhaustiveSwitchExpression",
+     "message": "The type 'int' isn't exhaustively matched by the switch cases since it doesn't match the pattern 'int()'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleSwitchExpression",
+   "expected": "SwitchExpression\n  switchKeyword: switch\n  leftParenthesis: (\n  expression: IntegerLiteral\n    literal: 0\n    staticType: int\n  rightParenthesis: )\n  leftBracket: {\n  rightBracket: }\n  staticType: Never\n"
+  }
+ ]
+}

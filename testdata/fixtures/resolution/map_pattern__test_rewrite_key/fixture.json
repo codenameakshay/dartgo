@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/map_pattern_test.dart",
+ "class": "MapPatternResolutionTest",
+ "test": "test_rewrite_key",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 45,
+     "length": 3,
+     "code": "diag.nonConstantMapPatternKey",
+     "message": "Key expressions in map patterns must be constants."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleGuardedPattern.pattern",
+   "expected": "MapPattern\n  leftBracket: {\n  elements\n    MapPatternEntry\n      key: FunctionExpressionInvocation\n        function: SimpleIdentifier\n          token: a\n          element: <testLibrary>::@function::f::@formalParameter::a\n          staticType: bool Function()\n        argumentList: ArgumentList\n          leftParenthesis: (\n          rightParenthesis: )\n        element: <null>\n        staticInvokeType: bool Function()\n        staticType: bool\n      separator: :\n      value: ConstantPattern\n        expression: IntegerLiteral\n          literal: 0\n          staticType: int\n        matchedValueType: dynamic\n  rightBracket: }\n  matchedValueType: dynamic\n  requiredType: Map<dynamic, dynamic>\n"
+  }
+ ]
+}

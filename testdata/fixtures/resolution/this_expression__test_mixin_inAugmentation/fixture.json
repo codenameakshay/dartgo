@@ -1,0 +1,32 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/this_expression_test.dart",
+ "class": "ThisExpressionResolutionTest",
+ "test": "test_mixin_inAugmentation",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "printerConfig": {
+  "nodeTextConfiguration.withInterfaceTypeElements": true
+ },
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleThisExpression",
+   "expected": "ThisExpression\n  thisKeyword: this\n  staticType: M\n    element: <testLibrary>::@mixin::M\n"
+  }
+ ]
+}

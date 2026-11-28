@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/for_statement_test.dart",
+ "class": "ForStatementResolutionTest_ForPartsWithPattern",
+ "test": "test_metadata",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleForStatement",
+   "expected": "ForStatement\n  forKeyword: for\n  leftParenthesis: (\n  forLoopParts: ForPartsWithPattern\n    variables: PatternVariableDeclaration\n      metadata\n        Annotation\n          atSign: @\n          name: SimpleIdentifier\n            token: deprecated\n            element: dart:core::@getter::deprecated\n            staticType: null\n          element: dart:core::@getter::deprecated\n      keyword: var\n      pattern: ParenthesizedPattern\n        leftParenthesis: (\n        pattern: DeclaredVariablePattern\n          name: a\n          declaredFragment: isPublic a@35\n            element: hasImplicitType isPublic\n              type: int\n          matchedValueType: int\n        rightParenthesis: )\n        matchedValueType: int\n      equals: =\n      expression: ParenthesizedExpression\n        leftParenthesis: (\n        expression: IntegerLiteral\n          literal: 0\n          staticType: int\n        rightParenthesis: )\n        staticType: int\n      patternTypeSchema: _\n    leftSeparator: ;\n    condition: BinaryExpression\n      leftOperand: SimpleIdentifier\n        token: a\n        element: a@35\n        staticType: int\n      operator: <=\n      rightOperand: IntegerLiteral\n        literal: 2\n        correspondingParameter: dart:core::@class::num::@method::<=::@formalParameter::other\n        staticType: int\n      element: dart:core::@class::num::@method::<=\n      staticInvokeType: bool Function(num)\n      staticType: bool\n    rightSeparator: ;\n    updaters\n      PostfixExpression\n        operand: SimpleIdentifier\n          token: a\n          element: a@35\n          staticType: null\n        operator: ++\n        readElement: a@35\n        readType: int\n        writeElement: a@35\n        writeType: int\n        element: dart:core::@class::num::@method::+\n        staticType: int\n  rightParenthesis: )\n  body: Block\n    leftBracket: {\n    statements\n      ExpressionStatement\n        expression: SimpleIdentifier\n          token: a\n          element: a@35\n          staticType: int\n        semicolon: ;\n    rightBracket: }\n"
+  }
+ ]
+}

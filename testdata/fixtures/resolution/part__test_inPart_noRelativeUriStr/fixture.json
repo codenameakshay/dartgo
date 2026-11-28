@@ -1,0 +1,39 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/part_test.dart",
+ "class": "PartDirectiveResolutionTest",
+ "test": "test_inPart_noRelativeUriStr",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/a.dart",
+   "lib/b.dart"
+  ],
+  "expected": {
+   "lib/b.dart": [
+    {
+     "offset": 23,
+     "length": 15,
+     "code": "diag.uriWithInterpolation",
+     "message": "URIs can't use string interpolation."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singlePartDirective",
+   "expected": "PartDirective\n  partKeyword: part\n  uri: StringInterpolation\n    elements\n      InterpolationString\n        contents: '\n      InterpolationExpression\n        leftBracket: ${\n        expression: SimpleStringLiteral\n          literal: 'foo'\n        rightBracket: }\n      InterpolationString\n        contents: .dart'\n    staticType: String\n    stringValue: null\n  semicolon: ;\n  partInclude: PartInclude\n    uri: DirectiveUri\n"
+  }
+ ]
+}

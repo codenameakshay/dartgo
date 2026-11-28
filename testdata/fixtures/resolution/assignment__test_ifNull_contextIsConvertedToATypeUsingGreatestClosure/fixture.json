@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "InferenceUpdate3Test",
+ "test": "test_ifNull_contextIsConvertedToATypeUsingGreatestClosure",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.assignment('o ??= c2')",
+   "expected": "AssignmentExpression\n  leftHandSide: SimpleIdentifier\n    token: o\n    element: <testLibrary>::@function::f::@formalParameter::o\n    staticType: null\n  operator: ??=\n  rightHandSide: SimpleIdentifier\n    token: c2\n    correspondingParameter: <null>\n    element: <testLibrary>::@function::f::@formalParameter::c2\n    staticType: C2<double>\n  correspondingParameter: SubstitutedFormalParameterElementImpl\n    baseElement: <testLibrary>::@function::contextB1::@formalParameter::b1\n    substitution: {T: Object?}\n  readElement: <testLibrary>::@function::f::@formalParameter::o\n  readType: C1<int>?\n  writeElement: <testLibrary>::@function::f::@formalParameter::o\n  writeType: Object?\n  element: <null>\n  staticType: B1<Object?>\n"
+  }
+ ]
+}

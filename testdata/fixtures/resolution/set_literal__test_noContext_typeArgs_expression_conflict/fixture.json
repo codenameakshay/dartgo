@@ -1,0 +1,31 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_inference/set_literal_test.dart",
+ "class": "SetLiteralTest",
+ "test": "test_noContext_typeArgs_expression_conflict",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 1,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 17,
+     "length": 1,
+     "code": "diag.setElementTypeNotAssignable",
+     "message": "The element type 'int' can't be assigned to the set type 'String'."
+    }
+   ]
+  }
+ }
+}

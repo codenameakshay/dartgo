@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_reference_test.dart",
+ "class": "FunctionReferenceResolutionTest",
+ "test": "test_dynamicTyped_targetOfMethodCall",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 31,
+     "length": 1,
+     "code": "diag.disallowedTypeInstantiationExpression",
+     "message": "Only a generic type, generic function, generic instance method, or generic constructor can have type arguments."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.functionReference('i<int>.foo();')",
+   "expected": "FunctionReference\n  function: SimpleIdentifier\n    token: i\n    element: <testLibrary>::@getter::i\n    staticType: dynamic\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  staticType: InvalidType\n"
+  }
+ ]
+}

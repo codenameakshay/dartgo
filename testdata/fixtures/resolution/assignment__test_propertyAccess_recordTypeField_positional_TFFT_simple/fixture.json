@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "AssignmentExpressionResolutionTest",
+ "test": "test_propertyAccess_recordTypeField_positional_TFFT_simple",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 83,
+     "length": 2,
+     "code": "diag.undefinedSetter",
+     "message": "The setter '$1' isn't defined for the type '(int, String)'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.assignment('= 0')",
+   "expected": "AssignmentExpression\n  leftHandSide: PropertyAccess\n    target: SimpleIdentifier\n      token: r\n      element: <testLibrary>::@function::f::@formalParameter::r\n      staticType: (int, String)\n    operator: .\n    propertyName: SimpleIdentifier\n      token: $1\n      element: <null>\n      staticType: null\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <null>\n  writeType: InvalidType\n  element: <null>\n  staticType: int\n"
+  }
+ ]
+}

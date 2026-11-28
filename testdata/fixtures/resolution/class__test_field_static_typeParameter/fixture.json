@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/class_test.dart",
+ "class": "ClassDeclarationResolutionTest",
+ "test": "test_field_static_typeParameter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 22,
+     "length": 1,
+     "code": "diag.typeParameterReferencedByStatic",
+     "message": "Static members can't reference type parameters of the class."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleFieldDeclaration",
+   "expected": "FieldDeclaration\n  staticKeyword: static\n  fields: VariableDeclarationList\n    type: NamedType\n      name: T\n      question: ?\n      element: #E0 T\n      type: InvalidType\n    variables\n      VariableDeclaration\n        name: foo\n        declaredFragment: <testLibraryFragment> foo@25\n  semicolon: ;\n  declaredFragment: <null>\n"
+  }
+ ]
+}

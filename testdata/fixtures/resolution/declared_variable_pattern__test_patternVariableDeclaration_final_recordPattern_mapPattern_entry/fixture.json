@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/declared_variable_pattern_test.dart",
+ "class": "DeclaredVariablePatternResolutionTest",
+ "test": "test_patternVariableDeclaration_final_recordPattern_mapPattern_entry",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singlePatternVariableDeclaration.pattern",
+   "expected": "MapPattern\n  leftBracket: {\n  elements\n    MapPatternEntry\n      key: IntegerLiteral\n        literal: 0\n        staticType: int\n      separator: :\n      value: DeclaredVariablePattern\n        name: a\n        declaredFragment: isFinal isPublic a@57\n          element: hasImplicitType isFinal isPublic\n            type: int\n        matchedValueType: int\n  rightBracket: }\n  matchedValueType: Map<int, int>\n  requiredType: Map<int, int>\n"
+  }
+ ]
+}

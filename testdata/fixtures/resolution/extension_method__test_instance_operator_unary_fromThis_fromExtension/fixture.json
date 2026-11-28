@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/extension_method_test.dart",
+ "class": "ExtensionMethodsInternalReferenceTest",
+ "test": "test_instance_operator_unary_fromThis_fromExtension",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.prefix('-this')",
+   "expected": "PrefixExpression\n  operator: -\n  operand: ThisExpression\n    thisKeyword: this\n    staticType: C\n  element: <testLibrary>::@extension::E::@method::unary-\n  staticType: void\n"
+  }
+ ]
+}

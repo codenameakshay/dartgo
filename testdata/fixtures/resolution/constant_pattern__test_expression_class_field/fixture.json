@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/constant_pattern_test.dart",
+ "class": "ConstantPatternResolutionTest",
+ "test": "test_expression_class_field",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleGuardedPattern.pattern",
+   "expected": "ConstantPattern\n  expression: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: A\n      element: <testLibrary>::@class::A\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: foo\n      element: <testLibrary>::@class::A::@getter::foo\n      staticType: int\n    element: <testLibrary>::@class::A::@getter::foo\n    staticType: int\n  matchedValueType: dynamic\n"
+  }
+ ]
+}

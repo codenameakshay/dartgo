@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_reference_test.dart",
+ "class": "FunctionReferenceResolutionTest",
+ "test": "test_loadLibrary",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 7,
+     "length": 8,
+     "code": "diag.unusedImport",
+     "message": "Unused import: 'a.dart'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.expressionStatement('prefix.loadLibrary')",
+   "expected": "ExpressionStatement\n  expression: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: prefix\n      element: <testLibraryFragment>::@prefix::prefix\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: loadLibrary\n      element: package:test/a.dart::@function::loadLibrary\n      staticType: Future<dynamic> Function()\n    element: package:test/a.dart::@function::loadLibrary\n    staticType: Future<dynamic> Function()\n  semicolon: ;\n"
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/for_statement_test.dart",
+ "class": "ForStatementResolutionTest_ForEachPartsWithDeclaration",
+ "test": "test_sync_iterable_dynamic",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 36,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'v' isn't used."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleForStatement",
+   "expected": "ForStatement\n  forKeyword: for\n  leftParenthesis: (\n  forLoopParts: ForEachPartsWithDeclaration\n    loopVariable: DeclaredIdentifier\n      keyword: var\n      name: v\n      declaredFragment: isPublic v@36\n        element: hasImplicitType isPublic\n          type: dynamic\n    inKeyword: in\n    iterable: SimpleIdentifier\n      token: values\n      element: <testLibrary>::@function::f::@formalParameter::values\n      staticType: dynamic\n  rightParenthesis: )\n  body: Block\n    leftBracket: {\n    rightBracket: }\n"
+  }
+ ]
+}

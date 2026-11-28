@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_hasReceiver_interfaceType_switchExpression",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodInvocation('toString()')",
+   "expected": "MethodInvocation\n  target: SwitchExpression\n    switchKeyword: switch\n    leftParenthesis: (\n    expression: SimpleIdentifier\n      token: x\n      element: <testLibrary>::@function::f::@formalParameter::x\n      staticType: Object?\n    rightParenthesis: )\n    leftBracket: {\n    cases\n      SwitchExpressionCase\n        guardedPattern: GuardedPattern\n          pattern: WildcardPattern\n            name: _\n            matchedValueType: Object?\n        arrow: =>\n        expression: IntegerLiteral\n          literal: 0\n          staticType: int\n    rightBracket: }\n    staticType: int\n  operator: .\n  methodName: SimpleIdentifier\n    token: toString\n    element: dart:core::@class::int::@method::toString\n    staticType: String Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: String Function()\n  staticType: String\n"
+  }
+ ]
+}

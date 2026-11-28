@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_expression_test.dart",
+ "class": "FunctionExpressionResolutionTest",
+ "test": "test_signatureScope_noFormalParameters",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 18,
+     "length": 1,
+     "code": "diag.undefinedIdentifier",
+     "message": "Undefined name 'x'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleFormalParameterList",
+   "expected": "FormalParameterList\n  leftParenthesis: (\n  leftDelimiter: {\n  parameter: RegularFormalParameter\n    type: NamedType\n      name: int\n      element: dart:core::@class::int\n      type: int\n    name: x\n    defaultClause: FormalParameterDefaultClause\n      separator: =\n      value: SimpleIdentifier\n        token: x\n        element: <null>\n        staticType: InvalidType\n    declaredFragment: <testLibraryFragment> x@14\n      element: isPublic\n        type: int\n  rightDelimiter: }\n  rightParenthesis: )\n"
+  }
+ ]
+}

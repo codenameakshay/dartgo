@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/property_access_test.dart",
+ "class": "PropertyAccessResolutionTest",
+ "test": "test_ofMixin_augmentationAugments",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singlePropertyAccess",
+   "expected": "PropertyAccess\n  target: ParenthesizedExpression\n    leftParenthesis: (\n    expression: SimpleIdentifier\n      token: a\n      element: <testLibrary>::@function::f::@formalParameter::a\n      staticType: A\n    rightParenthesis: )\n    staticType: A\n  operator: .\n  propertyName: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@mixin::A::@getter::foo\n    staticType: int\n  staticType: int\n"
+  }
+ ]
+}

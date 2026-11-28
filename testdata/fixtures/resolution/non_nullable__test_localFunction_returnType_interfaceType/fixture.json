@@ -1,0 +1,37 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/non_nullable_test.dart",
+ "class": "NonNullableTest",
+ "test": "test_localFunction_returnType_interfaceType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 2,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 16,
+     "length": 1,
+     "code": "diag.unusedElement",
+     "message": "The declaration 'f' isn't referenced."
+    },
+    {
+     "offset": 32,
+     "length": 1,
+     "code": "diag.unusedElement",
+     "message": "The declaration 'g' isn't referenced."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "AssignmentExpressionResolutionTest",
+ "test": "test_simpleIdentifier_synthetic_simple",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 18,
+     "length": 1,
+     "code": "diag.missingIdentifier",
+     "message": "Expected an identifier."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.assignment('= y')",
+   "expected": "AssignmentExpression\n  leftHandSide: SimpleIdentifier\n    token: <empty> <synthetic>\n    element: <null>\n    staticType: null\n  operator: =\n  rightHandSide: SimpleIdentifier\n    token: y\n    correspondingParameter: <null>\n    element: <testLibrary>::@function::f::@formalParameter::y\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <null>\n  writeType: InvalidType\n  element: <null>\n  staticType: int\n"
+  }
+ ]
+}

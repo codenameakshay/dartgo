@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_inference/tear_off_test.dart",
+ "class": "TearOffTest",
+ "test": "test_null_notTearOff",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleMethodInvocation",
+   "expected": "MethodInvocation\n  methodName: SimpleIdentifier\n    token: f\n    element: <testLibrary>::@function::f\n    staticType: T Function<T>(T)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: SubstitutedFormalParameterElementImpl\n          baseElement: <testLibrary>::@function::f::@formalParameter::x\n          substitution: {T: int}\n        staticType: int\n    rightParenthesis: )\n  staticInvokeType: int Function(int)\n  staticType: int\n  typeArgumentTypes\n    int\n"
+  }
+ ]
+}

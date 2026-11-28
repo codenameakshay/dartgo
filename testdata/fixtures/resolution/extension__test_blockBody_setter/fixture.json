@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/extension_test.dart",
+ "class": "ExtensionDeclarationResolutionTest",
+ "test": "test_blockBody_setter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleExtensionDeclaration",
+   "expected": "ExtensionDeclaration\n  extensionKeyword: extension\n  name: E\n  onClause: ExtensionOnClause\n    onKeyword: on\n    extendedType: NamedType\n      name: int\n      element: dart:core::@class::int\n      type: int\n  body: BlockClassBody\n    leftBracket: {\n    members\n      MethodDeclaration\n        propertyKeyword: set\n        name: s\n        parameters: FormalParameterList\n          leftParenthesis: (\n          parameter: RegularFormalParameter\n            type: NamedType\n              name: int\n              element: dart:core::@class::int\n              type: int\n            name: v\n            declaredFragment: <testLibraryFragment> v@33\n              element: isPublic\n                type: int\n          rightParenthesis: )\n        body: BlockFunctionBody\n          block: Block\n            leftBracket: {\n            rightBracket: }\n        declaredFragment: <testLibraryFragment> s@27\n          element: <testLibrary>::@extension::E::@setter::s\n            type: void Function(int)\n    rightBracket: }\n  declaredFragment: <testLibraryFragment> E@10\n"
+  }
+ ]
+}

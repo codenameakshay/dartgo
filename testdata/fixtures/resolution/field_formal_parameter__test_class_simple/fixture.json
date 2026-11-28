@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/field_formal_parameter_test.dart",
+ "class": "FieldFormalParameterResolutionTest",
+ "test": "test_class_simple",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleFieldFormalParameter",
+   "expected": "FieldFormalParameter\n  thisKeyword: this\n  period: .\n  name: f\n  declaredFragment: <testLibraryFragment> f@28\n    element: hasImplicitType isFinal isPublic\n      type: int\n      field: <testLibrary>::@class::A::@field::f\n"
+  }
+ ]
+}

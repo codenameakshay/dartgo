@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/object_pattern_test.dart",
+ "class": "ObjectPatternResolutionTest",
+ "test": "test_extensionType_notGeneric_noName_variable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 96,
+     "length": 3,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'foo' isn't used."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleGuardedPattern.pattern",
+   "expected": "ObjectPattern\n  type: NamedType\n    name: A\n    element: <testLibrary>::@extensionType::A\n    type: A\n  leftParenthesis: (\n  fields\n    PatternField\n      name: PatternFieldName\n        colon: :\n      pattern: DeclaredVariablePattern\n        keyword: final\n        name: foo\n        declaredFragment: isFinal isPublic foo@96\n          element: hasImplicitType isFinal isPublic\n            type: int\n        matchedValueType: int\n      element: <testLibrary>::@extensionType::A::@getter::foo\n  rightParenthesis: )\n  matchedValueType: dynamic\n"
+  }
+ ]
+}

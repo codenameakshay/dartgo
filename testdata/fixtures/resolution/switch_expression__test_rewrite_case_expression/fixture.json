@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/switch_expression_test.dart",
+ "class": "SwitchExpressionResolutionTest",
+ "test": "test_rewrite_case_expression",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.switchExpressionCase('_')",
+   "expected": "SwitchExpressionCase\n  guardedPattern: GuardedPattern\n    pattern: WildcardPattern\n      name: _\n      matchedValueType: Object?\n  arrow: =>\n  expression: FunctionExpressionInvocation\n    function: SimpleIdentifier\n      token: a\n      element: <testLibrary>::@function::f::@formalParameter::a\n      staticType: int Function()\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    element: <null>\n    staticInvokeType: int Function()\n    staticType: int\n"
+  }
+ ]
+}

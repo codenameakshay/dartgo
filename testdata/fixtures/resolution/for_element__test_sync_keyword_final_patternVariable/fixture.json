@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/for_element_test.dart",
+ "class": "ForElementResolutionTest_ForEachPartsWithPattern",
+ "test": "test_sync_keyword_final_patternVariable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleForElement",
+   "expected": "ForElement\n  forKeyword: for\n  leftParenthesis: (\n  forLoopParts: ForEachPartsWithPattern\n    keyword: final\n    pattern: ParenthesizedPattern\n      leftParenthesis: (\n      pattern: DeclaredVariablePattern\n        name: a\n        declaredFragment: isFinal isPublic a@37\n          element: hasImplicitType isFinal isPublic\n            type: int\n        matchedValueType: int\n      rightParenthesis: )\n      matchedValueType: int\n    inKeyword: in\n    iterable: SimpleIdentifier\n      token: x\n      element: <testLibrary>::@function::f::@formalParameter::x\n      staticType: List<int>\n  rightParenthesis: )\n  body: SimpleIdentifier\n    token: a\n    element: a@37\n    staticType: int\n"
+  }
+ ]
+}

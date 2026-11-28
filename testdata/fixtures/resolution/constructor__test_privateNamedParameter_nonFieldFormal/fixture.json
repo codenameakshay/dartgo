@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/constructor_test.dart",
+ "class": "ConstructorDeclarationResolutionTest",
+ "test": "test_privateNamedParameter_nonFieldFormal",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 20,
+     "length": 2,
+     "code": "diag.privateNamedNonFieldParameter",
+     "message": "Named parameters that don't refer to instance variables can't start with underscore."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleConstructorDeclaration",
+   "expected": "ConstructorDeclaration\n  typeName: SimpleIdentifier\n    token: C\n    element: <testLibrary>::@class::C\n    staticType: null\n  parameters: FormalParameterList\n    leftParenthesis: (\n    leftDelimiter: {\n    parameter: RegularFormalParameter\n      type: NamedType\n        name: int\n        question: ?\n        element: dart:core::@class::int\n        type: int?\n      name: _x\n      declaredFragment: <testLibraryFragment> _x@20\n        element: isPrivate\n          type: int?\n    rightDelimiter: }\n    rightParenthesis: )\n  body: EmptyFunctionBody\n    semicolon: ;\n  declaredFragment: <testLibraryFragment> new@null\n    element: <testLibrary>::@class::C::@constructor::new\n      type: C Function({int? _x})\n"
+  }
+ ]
+}

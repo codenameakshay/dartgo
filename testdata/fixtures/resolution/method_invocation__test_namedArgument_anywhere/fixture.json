@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_namedArgument_anywhere",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodInvocation('foo(g')",
+   "expected": "MethodInvocation\n  methodName: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@function::foo\n    staticType: void Function(A, B, {C? c, D? d})\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      MethodInvocation\n        methodName: SimpleIdentifier\n          token: g1\n          element: <testLibrary>::@function::g1\n          staticType: T Function<T>()\n        argumentList: ArgumentList\n          leftParenthesis: (\n          rightParenthesis: )\n        correspondingParameter: <testLibrary>::@function::foo::@formalParameter::a\n        staticInvokeType: A Function()\n        staticType: A\n        typeArgumentTypes\n          A\n      NamedArgument\n        name: c\n        colon: :\n        argumentExpression: MethodInvocation\n          methodName: SimpleIdentifier\n            token: g3\n            element: <testLibrary>::@function::g3\n            staticType: T Function<T>()\n          argumentList: ArgumentList\n            leftParenthesis: (\n            rightParenthesis: )\n          staticInvokeType: C? Function()\n          staticType: C?\n          typeArgumentTypes\n            C?\n        correspondingParameter: <testLibrary>::@function::foo::@formalParameter::c\n      MethodInvocation\n        methodName: SimpleIdentifier\n          token: g2\n          element: <testLibrary>::@function::g2\n          staticType: T Function<T>()\n        argumentList: ArgumentList\n          leftParenthesis: (\n          rightParenthesis: )\n        correspondingParameter: <testLibrary>::@function::foo::@formalParameter::b\n        staticInvokeType: B Function()\n        staticType: B\n        typeArgumentTypes\n          B\n      NamedArgument\n        name: d\n        colon: :\n        argumentExpression: MethodInvocation\n          methodName: SimpleIdentifier\n            token: g4\n            element: <testLibrary>::@function::g4\n            staticType: T Function<T>()\n          argumentList: ArgumentList\n            leftParenthesis: (\n            rightParenthesis: )\n          staticInvokeType: D? Function()\n          staticType: D?\n          typeArgumentTypes\n            D?\n        correspondingParameter: <testLibrary>::@function::foo::@formalParameter::d\n    rightParenthesis: )\n  staticInvokeType: void Function(A, B, {C? c, D? d})\n  staticType: void\n"
+  }
+ ]
+}

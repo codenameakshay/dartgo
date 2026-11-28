@@ -1,0 +1,31 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/class_test.dart",
+ "class": "ClassDeclarationResolutionTest_primaryConstructor_super",
+ "test": "test_unnamed_N1_N2_superFormals_N1_hasBody_noSuper",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 96,
+     "length": 4,
+     "code": "diag.implicitSuperInitializerMissingArguments",
+     "message": "The implicitly invoked unnamed constructor from 'A' has required parameters."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/postfix_expression_test.dart",
+ "class": "PostfixExpressionResolutionTest",
+ "test": "test_inc_prefixedIdentifier_topLevel",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.postfix('x++')",
+   "expected": "PostfixExpression\n  operand: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: p\n      element: <testLibraryFragment>::@prefix::p\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: x\n      element: <null>\n      staticType: null\n    element: <null>\n    staticType: null\n  operator: ++\n  readElement: package:test/a.dart::@getter::x\n  readType: int\n  writeElement: package:test/a.dart::@setter::x\n  writeType: int\n  element: dart:core::@class::num::@method::+\n  staticType: int\n"
+  }
+ ]
+}

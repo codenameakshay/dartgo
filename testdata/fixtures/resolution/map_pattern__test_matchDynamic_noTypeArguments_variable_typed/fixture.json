@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/map_pattern_test.dart",
+ "class": "MapPatternResolutionTest",
+ "test": "test_matchDynamic_noTypeArguments_variable_typed",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 47,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'a' isn't used."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleGuardedPattern.pattern",
+   "expected": "MapPattern\n  leftBracket: {\n  elements\n    MapPatternEntry\n      key: IntegerLiteral\n        literal: 0\n        staticType: int\n      separator: :\n      value: DeclaredVariablePattern\n        type: NamedType\n          name: String\n          element: dart:core::@class::String\n          type: String\n        name: a\n        declaredFragment: isPublic a@47\n          element: isPublic\n            type: String\n        matchedValueType: dynamic\n  rightBracket: }\n  matchedValueType: dynamic\n  requiredType: Map<dynamic, dynamic>\n"
+  }
+ ]
+}

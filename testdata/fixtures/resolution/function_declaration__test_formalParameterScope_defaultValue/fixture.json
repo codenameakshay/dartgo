@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_declaration_test.dart",
+ "class": "FunctionDeclarationResolutionTest",
+ "test": "test_formalParameterScope_defaultValue",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.simple('foo + 1')",
+   "expected": "SimpleIdentifier\n  token: foo\n  element: <testLibrary>::@getter::foo\n  staticType: int\n"
+  }
+ ]
+}

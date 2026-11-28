@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/map_pattern_test.dart",
+ "class": "MapPatternResolutionTest",
+ "test": "test_matchObject_noTypeArguments_constant",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleGuardedPattern.pattern",
+   "expected": "MapPattern\n  leftBracket: {\n  elements\n    MapPatternEntry\n      key: BooleanLiteral\n        literal: true\n        staticType: bool\n      separator: :\n      value: ConstantPattern\n        expression: IntegerLiteral\n          literal: 0\n          staticType: int\n        matchedValueType: Object?\n  rightBracket: }\n  matchedValueType: Object\n  requiredType: Map<Object?, Object?>\n"
+  }
+ ]
+}

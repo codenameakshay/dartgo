@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_expression_test.dart",
+ "class": "FunctionExpressionResolutionTest",
+ "test": "test_genericFunctionExpression_simpleDefaultType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.functionExpression('<T extends')",
+   "expected": "FunctionExpression\n  typeParameters: TypeParameterList\n    leftBracket: <\n    typeParameters\n      TypeParameter\n        name: T\n        extendsKeyword: extends\n        bound: NamedType\n          name: num\n          element: dart:core::@class::num\n          type: num\n        declaredFragment: <testLibraryFragment> T@14\n          defaultType: num\n    rightBracket: >\n  parameters: FormalParameterList\n    leftParenthesis: (\n    rightParenthesis: )\n  body: BlockFunctionBody\n    block: Block\n      leftBracket: {\n      rightBracket: }\n  declaredFragment: <testLibraryFragment> null@null\n    element: null@null\n      type: Null Function<T extends num>()\n  staticType: Null Function<T extends num>()\n"
+  }
+ ]
+}

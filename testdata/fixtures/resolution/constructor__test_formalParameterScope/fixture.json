@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/constructor_test.dart",
+ "class": "ConstructorDeclarationResolutionTest",
+ "test": "test_formalParameterScope",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.constructorDeclaration('B(')",
+   "expected": "ConstructorDeclaration\n  typeName: SimpleIdentifier\n    token: B\n    element: <testLibrary>::@class::B\n    staticType: null\n  parameters: FormalParameterList\n    leftParenthesis: (\n    parameter: RegularFormalParameter\n      type: NamedType\n        name: a\n        element: <testLibrary>::@class::a\n        type: a\n      name: a\n      declaredFragment: <testLibraryFragment> a@28\n        element: isPublic\n          type: a\n    rightParenthesis: )\n  body: BlockFunctionBody\n    block: Block\n      leftBracket: {\n      statements\n        ExpressionStatement\n          expression: SimpleIdentifier\n            token: a\n            element: <testLibrary>::@class::B::@constructor::new::@formalParameter::a\n            staticType: a\n          semicolon: ;\n      rightBracket: }\n  declaredFragment: <testLibraryFragment> new@null\n    element: <testLibrary>::@class::B::@constructor::new\n      type: B Function(a)\n"
+  }
+ ]
+}

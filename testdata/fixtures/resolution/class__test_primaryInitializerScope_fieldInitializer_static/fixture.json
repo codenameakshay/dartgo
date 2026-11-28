@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/class_test.dart",
+ "class": "ClassDeclarationResolutionTest",
+ "test": "test_primaryInitializerScope_fieldInitializer_static",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 38,
+     "length": 3,
+     "code": "diag.undefinedIdentifier",
+     "message": "Undefined name 'foo'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleFieldDeclaration",
+   "expected": "FieldDeclaration\n  staticKeyword: static\n  fields: VariableDeclarationList\n    keyword: var\n    variables\n      VariableDeclaration\n        name: bar\n        equals: =\n        initializer: SimpleIdentifier\n          token: foo\n          element: <null>\n          staticType: InvalidType\n        declaredFragment: <testLibraryFragment> bar@32\n  semicolon: ;\n  declaredFragment: <null>\n"
+  }
+ ]
+}

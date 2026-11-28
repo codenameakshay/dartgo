@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/mixin_test.dart",
+ "class": "MixinDeclarationResolutionTest",
+ "test": "test_field",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleFieldDeclaration",
+   "expected": "FieldDeclaration\n  fields: VariableDeclarationList\n    lateKeyword: late\n    type: NamedType\n      name: T\n      element: #E0 T\n      type: T\n    variables\n      VariableDeclaration\n        name: f\n        declaredFragment: <testLibraryFragment> f@22\n  semicolon: ;\n  declaredFragment: <null>\n"
+  }
+ ]
+}

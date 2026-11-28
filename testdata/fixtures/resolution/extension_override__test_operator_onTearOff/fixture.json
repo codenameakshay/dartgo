@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/extension_override_test.dart",
+ "class": "ExtensionOverrideResolutionTest",
+ "test": "test_operator_onTearOff",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 45,
+     "length": 1,
+     "code": "diag.undefinedExtensionSetter",
+     "message": "The setter 'v' isn't defined for the extension 'E'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.postfix('++;')",
+   "expected": "PostfixExpression\n  operand: PropertyAccess\n    target: ExtensionOverride\n      name: E\n      argumentList: ArgumentList\n        leftParenthesis: (\n        arguments\n          IntegerLiteral\n            literal: 0\n            correspondingParameter: <null>\n            staticType: int\n        rightParenthesis: )\n      element: <testLibrary>::@extension::E\n      extendedType: int\n      staticType: null\n    operator: .\n    propertyName: SimpleIdentifier\n      token: v\n      element: <null>\n      staticType: null\n    staticType: null\n  operator: ++\n  readElement: <testLibrary>::@extension::E::@method::v\n  readType: InvalidType\n  writeElement: <null>\n  writeType: InvalidType\n  element: <null>\n  staticType: InvalidType\n"
+  }
+ ]
+}

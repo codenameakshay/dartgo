@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/dot_shorthand_constructor_invocation_test.dart",
+ "class": "DotShorthandConstructorInvocationResolutionTest",
+ "test": "test_equality_inferTypeParameters",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleDotShorthandConstructorInvocation",
+   "expected": "DotShorthandConstructorInvocation\n  period: .\n  constructorName: SimpleIdentifier\n    token: filled\n    element: SubstitutedConstructorElementImpl\n      baseElement: dart:core::@class::List::@constructor::filled\n      substitution: {E: String}\n    staticType: null\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 2\n        correspondingParameter: SubstitutedFormalParameterElementImpl\n          baseElement: dart:core::@class::List::@constructor::filled::@formalParameter::length\n          substitution: {E: String}\n        staticType: int\n      SimpleStringLiteral\n        literal: '2'\n    rightParenthesis: )\n  isDotShorthand: true\n  correspondingParameter: dart:core::@class::Object::@method::==::@formalParameter::other\n  staticType: List<String>\n"
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_literal_test.dart",
+ "class": "TypeLiteralResolutionTest",
+ "test": "test_typeAlias_propertyAccess_target_noPrefix_instantiated_setter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 58,
+     "length": 3,
+     "code": "diag.undefinedSetterOnFunctionType",
+     "message": "The setter 'foo' isn't defined for the 'Fn' function type."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.typeLiteral('Fn<int>')",
+   "expected": "TypeLiteral\n  type: NamedType\n    name: Fn\n    typeArguments: TypeArgumentList\n      leftBracket: <\n      arguments\n        NamedType\n          name: int\n          element: dart:core::@class::int\n          type: int\n      rightBracket: >\n    element: <testLibrary>::@typeAlias::Fn\n    type: void Function(int)\n      alias: <testLibrary>::@typeAlias::Fn\n        typeArguments\n          int\n  staticType: Type\n"
+  }
+ ]
+}

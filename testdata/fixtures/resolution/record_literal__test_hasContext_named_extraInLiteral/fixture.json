@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/record_literal_test.dart",
+ "class": "RecordLiteralResolutionTest",
+ "test": "test_hasContext_named_extraInLiteral",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.recordLiteral('(f1:')",
+   "expected": "RecordLiteral\n  leftParenthesis: (\n  fields\n    RecordLiteralNamedField\n      name: f1\n      colon: :\n      fieldExpression: MethodInvocation\n        methodName: SimpleIdentifier\n          token: g\n          element: <testLibrary>::@function::g\n          staticType: T Function<T>()\n        argumentList: ArgumentList\n          leftParenthesis: (\n          rightParenthesis: )\n        staticInvokeType: dynamic Function()\n        staticType: dynamic\n        typeArgumentTypes\n          dynamic\n    RecordLiteralNamedField\n      name: f2\n      colon: :\n      fieldExpression: MethodInvocation\n        methodName: SimpleIdentifier\n          token: g\n          element: <testLibrary>::@function::g\n          staticType: T Function<T>()\n        argumentList: ArgumentList\n          leftParenthesis: (\n          rightParenthesis: )\n        staticInvokeType: dynamic Function()\n        staticType: dynamic\n        typeArgumentTypes\n          dynamic\n  rightParenthesis: )\n  staticType: ({dynamic f1, dynamic f2})\n"
+  }
+ ]
+}

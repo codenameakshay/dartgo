@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "AssignmentExpressionResolutionTest",
+ "test": "test_propertyAccess_nullShorting_notAssignable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 103,
+     "length": 4,
+     "code": "diag.invalidAssignment",
+     "message": "A value of type 'Null' can't be assigned to a variable of type 'int'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.assignment('= null')",
+   "expected": "AssignmentExpression\n  leftHandSide: PropertyAccess\n    target: PropertyAccess\n      target: SimpleIdentifier\n        token: a\n        element: <testLibrary>::@function::test::@formalParameter::a\n        staticType: A?\n      operator: ?.\n      propertyName: SimpleIdentifier\n        token: b\n        element: <testLibrary>::@class::A::@getter::b\n        staticType: B\n      staticType: B\n    operator: .\n    propertyName: SimpleIdentifier\n      token: setter\n      element: <null>\n      staticType: null\n    staticType: null\n  operator: =\n  rightHandSide: NullLiteral\n    literal: null\n    correspondingParameter: <testLibrary>::@class::B::@setter::setter::@formalParameter::i\n    staticType: Null\n  readElement: <null>\n  readType: null\n  writeElement: <testLibrary>::@class::B::@setter::setter\n  writeType: int\n  element: <null>\n  staticType: Null\n"
+  }
+ ]
+}

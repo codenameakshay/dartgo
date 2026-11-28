@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/library_export_test.dart",
+ "class": "ExportDirectiveResolutionTest",
+ "test": "test_inLibrary_noRelativeUri",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 7,
+     "length": 6,
+     "code": "diag.invalidUri",
+     "message": "Invalid URI syntax: ':net'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.export('export')",
+   "expected": "ExportDirective\n  exportKeyword: export\n  uri: SimpleStringLiteral\n    literal: ':net'\n  semicolon: ;\n  libraryExport: LibraryExport\n    uri: DirectiveUriWithRelativeUriString\n      relativeUriString: :net\n"
+  }
+ ]
+}

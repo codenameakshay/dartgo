@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_declaration_test.dart",
+ "class": "FunctionDeclarationResolutionTest",
+ "test": "test_genericLocalFunction_simpleDefaultType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 18,
+     "length": 1,
+     "code": "diag.unusedElement",
+     "message": "The declaration 'm' isn't referenced."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleFunctionDeclarationStatement.functionDeclaration",
+   "expected": "FunctionDeclaration\n  returnType: NamedType\n    name: void\n    element: <null>\n    type: void\n  name: m\n  functionExpression: FunctionExpression\n    typeParameters: TypeParameterList\n      leftBracket: <\n      typeParameters\n        TypeParameter\n          name: T\n          extendsKeyword: extends\n          bound: NamedType\n            name: num\n            element: dart:core::@class::num\n            type: num\n          declaredFragment: <testLibraryFragment> T@20\n            defaultType: num\n      rightBracket: >\n    parameters: FormalParameterList\n      leftParenthesis: (\n      rightParenthesis: )\n    body: BlockFunctionBody\n      block: Block\n        leftBracket: {\n        rightBracket: }\n    declaredFragment: <testLibraryFragment> m@18\n      element: m@18\n        type: void Function<T extends num>()\n    staticType: void Function<T extends num>()\n  declaredFragment: <testLibraryFragment> m@18\n    element: m@18\n      type: void Function<T extends num>()\n"
+  }
+ ]
+}

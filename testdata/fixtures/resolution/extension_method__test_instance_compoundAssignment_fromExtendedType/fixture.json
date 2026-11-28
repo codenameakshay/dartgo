@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/extension_method_test.dart",
+ "class": "ExtensionMethodsExternalReferenceTest",
+ "test": "test_instance_compoundAssignment_fromExtendedType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.assignment('+=')",
+   "expected": "AssignmentExpression\n  leftHandSide: SimpleIdentifier\n    token: c\n    element: <testLibrary>::@function::f::@formalParameter::c\n    staticType: null\n  operator: +=\n  rightHandSide: IntegerLiteral\n    literal: 2\n    correspondingParameter: <testLibrary>::@class::C::@method::+::@formalParameter::i\n    staticType: int\n  readElement: <testLibrary>::@function::f::@formalParameter::c\n  readType: C\n  writeElement: <testLibrary>::@function::f::@formalParameter::c\n  writeType: C\n  element: <testLibrary>::@class::C::@method::+\n  staticType: C\n"
+  }
+ ]
+}

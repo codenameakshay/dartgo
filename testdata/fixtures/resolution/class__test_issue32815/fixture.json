@@ -1,0 +1,43 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/class_test.dart",
+ "class": "ClassDeclarationResolutionTest",
+ "test": "test_issue32815",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 6,
+     "length": 1,
+     "code": "diag.recursiveInterfaceInheritance",
+     "message": "'A' can't be a superinterface of itself: B, A."
+    },
+    {
+     "offset": 33,
+     "length": 1,
+     "code": "diag.recursiveInterfaceInheritance",
+     "message": "'B' can't be a superinterface of itself: B, A."
+    },
+    {
+     "offset": 150,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'x' isn't used."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/property_access_test.dart",
+ "class": "PropertyAccessResolutionTest",
+ "test": "test_ofRecordType_Object_hashCode",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.propertyAccess('hashCode;')",
+   "expected": "PropertyAccess\n  target: SimpleIdentifier\n    token: r\n    element: <testLibrary>::@function::f::@formalParameter::r\n    staticType: ({int foo})\n  operator: .\n  propertyName: SimpleIdentifier\n    token: hashCode\n    element: dart:core::@class::Object::@getter::hashCode\n    staticType: int\n  staticType: int\n"
+  }
+ ]
+}

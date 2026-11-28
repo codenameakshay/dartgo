@@ -1,0 +1,44 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/metadata_test.dart",
+ "class": "MetadataResolutionTest",
+ "test": "test_value_class_namedConstructor_unresolved_hasFormalParameter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 48,
+     "length": 12,
+     "code": "diag.invalidAnnotation",
+     "message": "Annotation must be either a const variable reference or const constructor invocation."
+    },
+    {
+     "offset": 67,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'x' isn't used."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleAnnotation",
+   "expected": "Annotation\n  atSign: @\n  name: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: A\n      element: <testLibrary>::@class::A\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: named\n      element: <null>\n      staticType: null\n    element: <null>\n    staticType: null\n  arguments: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 42\n        correspondingParameter: <null>\n        staticType: int\n    rightParenthesis: )\n  element: <null>\n"
+  }
+ ]
+}

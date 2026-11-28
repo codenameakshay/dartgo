@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/as_expression_test.dart",
+ "class": "AsExpressionResolutionTest",
+ "test": "test_expression_constVariable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 33,
+     "length": 8,
+     "code": "diag.constEvalThrowsException",
+     "message": "Evaluation of this constant expression throws an exception."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.asExpression('as int')",
+   "expected": "AsExpression\n  expression: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@getter::a\n    staticType: num\n  asOperator: as\n  type: NamedType\n    name: int\n    element: dart:core::@class::int\n    type: int\n  staticType: int\n"
+  }
+ ]
+}

@@ -1,0 +1,32 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/constant_test.dart",
+ "class": "ConstantResolutionTest",
+ "test": "test_functionType_element_typeArguments",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "printerConfig": {
+  "dartObjectPrinterConfiguration.withTypeArguments": true
+ },
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "dartObject",
+   "query": "v.computeConstantValue()!",
+   "expected": "C<double Function(int)>\n  typeArguments\n    double Function(int)\n      alias: package:test/a.dart::@typeAlias::F\n        typeArguments\n          double\n  constructorInvocation\n    constructor: SubstitutedConstructorElementImpl\n      baseElement: package:test/a.dart::@class::C::@constructor::new\n      substitution: {T: double Function(int)}\n  variable: <testLibrary>::@topLevelVariable::v\n"
+  }
+ ]
+}

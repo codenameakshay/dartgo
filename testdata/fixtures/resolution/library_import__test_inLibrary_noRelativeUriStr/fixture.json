@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/library_import_test.dart",
+ "class": "ImportDirectiveResolutionTest",
+ "test": "test_inLibrary_noRelativeUriStr",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 7,
+     "length": 15,
+     "code": "diag.uriWithInterpolation",
+     "message": "URIs can't use string interpolation."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleImportDirective",
+   "expected": "ImportDirective\n  importKeyword: import\n  uri: StringInterpolation\n    elements\n      InterpolationString\n        contents: '\n      InterpolationExpression\n        leftBracket: ${\n        expression: SimpleStringLiteral\n          literal: 'foo'\n        rightBracket: }\n      InterpolationString\n        contents: .dart'\n    staticType: String\n    stringValue: null\n  semicolon: ;\n  libraryImport: LibraryImport\n    uri: DirectiveUri\n"
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/map_pattern_test.dart",
+ "class": "MapPatternResolutionTest",
+ "test": "test_matchObject_noTypeArguments_empty",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 32,
+     "length": 2,
+     "code": "diag.emptyMapPattern",
+     "message": "A map pattern must have at least one entry."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleGuardedPattern.pattern",
+   "expected": "MapPattern\n  leftBracket: {\n  rightBracket: }\n  matchedValueType: Object\n  requiredType: Map<Object?, Object?>\n"
+  }
+ ]
+}

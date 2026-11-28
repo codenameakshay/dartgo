@@ -1,0 +1,44 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_syntheticName",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 2,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 18,
+     "length": 1,
+     "code": "diag.missingAssignmentInInitializer",
+     "message": "Expected an assignment after the field name."
+    },
+    {
+     "offset": 18,
+     "length": 13,
+     "code": "diag.initializerForNonExistentField",
+     "message": "'B' isn't a field in the enclosing class."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodInvocation(');')",
+   "expected": "MethodInvocation\n  methodName: SimpleIdentifier\n    token: <empty> <synthetic>\n    element: <null>\n    staticType: InvalidType\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      BinaryExpression\n        leftOperand: IntegerLiteral\n          literal: 1\n          staticType: int\n        operator: +\n        rightOperand: IntegerLiteral\n          literal: 2\n          correspondingParameter: dart:core::@class::num::@method::+::@formalParameter::other\n          staticType: int\n        correspondingParameter: <null>\n        element: dart:core::@class::num::@method::+\n        staticInvokeType: num Function(num)\n        staticType: int\n      ListLiteral\n        leftBracket: [\n        elements\n          IntegerLiteral\n            literal: 0\n            staticType: int\n        rightBracket: ]\n        correspondingParameter: <null>\n        staticType: List<int>\n    rightParenthesis: )\n  staticInvokeType: InvalidType\n  staticType: InvalidType\n"
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/index_expression_test.dart",
+ "class": "IndexExpressionResolutionTest",
+ "test": "test_write_ofExtension",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleAssignmentExpression",
+   "expected": "AssignmentExpression\n  leftHandSide: IndexExpression\n    target: IntegerLiteral\n      literal: 0\n      staticType: int\n    leftBracket: [\n    index: IntegerLiteral\n      literal: 1\n      correspondingParameter: <testLibrary>::@extension::E::@method::[]=::@formalParameter::index\n      staticType: int\n    rightBracket: ]\n    element: <null>\n    staticType: null\n  operator: =\n  rightHandSide: DoubleLiteral\n    literal: 2.3\n    correspondingParameter: <testLibrary>::@extension::E::@method::[]=::@formalParameter::value\n    staticType: double\n  readElement: <null>\n  readType: null\n  writeElement: <testLibrary>::@extension::E::@method::[]=\n  writeType: num\n  element: <null>\n  staticType: double\n"
+  }
+ ]
+}

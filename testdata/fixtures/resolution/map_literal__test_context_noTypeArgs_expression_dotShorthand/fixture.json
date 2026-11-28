@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_inference/map_literal_test.dart",
+ "class": "MapLiteralTest",
+ "test": "test_context_noTypeArgs_expression_dotShorthand",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 36,
+     "length": 4,
+     "code": "diag.expressionInMap",
+     "message": "Expressions can't be used in a map literal."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleSetOrMapLiteral",
+   "expected": "SetOrMapLiteral\n  leftBracket: {\n  elements\n    DotShorthandPropertyAccess\n      period: .\n      propertyName: SimpleIdentifier\n        token: one\n        element: <testLibrary>::@enum::E::@getter::one\n        staticType: E\n      isDotShorthand: true\n      staticType: E\n  rightBracket: }\n  isMap: true\n  staticType: Map<E, String>\n"
+  }
+ ]
+}

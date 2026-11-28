@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/record_pattern_test.dart",
+ "class": "RecordPatternResolutionTest",
+ "test": "test_interfaceType_named_variable_typed",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 54,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'y' isn't used."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleGuardedPattern.pattern",
+   "expected": "RecordPattern\n  leftParenthesis: (\n  fields\n    PatternField\n      name: PatternFieldName\n        name: foo\n        colon: :\n      pattern: DeclaredVariablePattern\n        type: NamedType\n          name: int\n          element: dart:core::@class::int\n          type: int\n        name: y\n        declaredFragment: isPublic y@54\n          element: isPublic\n            type: int\n        matchedValueType: Object?\n      element: <null>\n  rightParenthesis: )\n  matchedValueType: Object?\n"
+  }
+ ]
+}

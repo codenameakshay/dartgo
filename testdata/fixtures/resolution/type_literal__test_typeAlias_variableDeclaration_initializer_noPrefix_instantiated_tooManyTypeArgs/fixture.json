@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_literal_test.dart",
+ "class": "TypeLiteralResolutionTest",
+ "test": "test_typeAlias_variableDeclaration_initializer_noPrefix_instantiated_tooManyTypeArgs",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 44,
+     "length": 13,
+     "code": "diag.wrongNumberOfTypeArguments",
+     "message": "The type 'Fn' is declared with 1 type parameters, but 2 type arguments were given."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.typeLiteral('Fn<int, String>;')",
+   "expected": "TypeLiteral\n  type: NamedType\n    name: Fn\n    typeArguments: TypeArgumentList\n      leftBracket: <\n      arguments\n        NamedType\n          name: int\n          element: dart:core::@class::int\n          type: int\n        NamedType\n          name: String\n          element: dart:core::@class::String\n          type: String\n      rightBracket: >\n    element: <testLibrary>::@typeAlias::Fn\n    type: void Function(dynamic)\n      alias: <testLibrary>::@typeAlias::Fn\n        typeArguments\n          dynamic\n  staticType: Type\n"
+  }
+ ]
+}

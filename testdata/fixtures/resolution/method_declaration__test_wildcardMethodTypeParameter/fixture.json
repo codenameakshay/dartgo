@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_declaration_test.dart",
+ "class": "MethodDeclarationResolutionTest",
+ "test": "test_wildcardMethodTypeParameter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.variableDeclaration('_ = _;')",
+   "expected": "VariableDeclaration\n  name: _\n  equals: =\n  initializer: SimpleIdentifier\n    token: _\n    element: <testLibrary>::@class::C::@getter::_\n    staticType: int\n  declaredFragment: isPrivate _@51\n    element: isPrivate\n      type: int\n"
+  }
+ ]
+}

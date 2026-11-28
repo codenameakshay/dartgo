@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_demoteType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodInvocation('test(s)')",
+   "expected": "MethodInvocation\n  methodName: SimpleIdentifier\n    token: test\n    element: <testLibrary>::@function::test\n    staticType: void Function<T>(T)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      SimpleIdentifier\n        token: s\n        correspondingParameter: SubstitutedFormalParameterElementImpl\n          baseElement: <testLibrary>::@function::test::@formalParameter::t\n          substitution: {T: S}\n        element: <testLibrary>::@function::f::@formalParameter::s\n        staticType: S & int\n    rightParenthesis: )\n  staticInvokeType: void Function(S)\n  staticType: void\n  typeArgumentTypes\n    S\n"
+  }
+ ]
+}

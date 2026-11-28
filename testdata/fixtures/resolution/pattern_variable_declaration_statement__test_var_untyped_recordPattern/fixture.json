@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/pattern_variable_declaration_statement_test.dart",
+ "class": "PatternVariableDeclarationStatementResolutionTest",
+ "test": "test_var_untyped_recordPattern",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 18,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'a' isn't used."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singlePatternVariableDeclarationStatement",
+   "expected": "PatternVariableDeclarationStatement\n  declaration: PatternVariableDeclaration\n    keyword: var\n    pattern: RecordPattern\n      leftParenthesis: (\n      fields\n        PatternField\n          pattern: DeclaredVariablePattern\n            name: a\n            declaredFragment: isPublic a@18\n              element: hasImplicitType isPublic\n                type: int\n            matchedValueType: int\n          element: <null>\n      rightParenthesis: )\n      matchedValueType: (int,)\n    equals: =\n    expression: MethodInvocation\n      methodName: SimpleIdentifier\n        token: g\n        element: <testLibrary>::@function::g\n        staticType: T Function<T>(T)\n      argumentList: ArgumentList\n        leftParenthesis: (\n        arguments\n          RecordLiteral\n            leftParenthesis: (\n            fields\n              IntegerLiteral\n                literal: 0\n                staticType: int\n            rightParenthesis: )\n            staticType: (int,)\n        rightParenthesis: )\n      staticInvokeType: (int,) Function((int,))\n      staticType: (int,)\n      typeArgumentTypes\n        (int,)\n    patternTypeSchema: (_,)\n  semicolon: ;\n"
+  }
+ ]
+}

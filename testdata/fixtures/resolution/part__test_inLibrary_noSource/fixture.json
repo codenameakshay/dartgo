@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/part_test.dart",
+ "class": "PartDirectiveResolutionTest",
+ "test": "test_inLibrary_noSource",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 5,
+     "length": 9,
+     "code": "diag.uriDoesNotExist",
+     "message": "Target of URI doesn't exist: 'foo:bar'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singlePartDirective",
+   "expected": "PartDirective\n  partKeyword: part\n  uri: SimpleStringLiteral\n    literal: 'foo:bar'\n  semicolon: ;\n  partInclude: PartInclude\n    uri: DirectiveUriWithRelativeUri\n      relativeUri: foo:bar\n"
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/for_statement_test.dart",
+ "class": "ForStatementResolutionTest_ForEachPartsWithDeclaration",
+ "test": "test_sync_iterable_missing",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 26,
+     "length": 1,
+     "code": "diag.missingIdentifier",
+     "message": "Expected an identifier."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleForStatement",
+   "expected": "ForStatement\n  forKeyword: for\n  leftParenthesis: (\n  forLoopParts: ForEachPartsWithDeclaration\n    loopVariable: DeclaredIdentifier\n      keyword: var\n      name: v\n      declaredFragment: isPublic v@22\n        element: hasImplicitType isPublic\n          type: InvalidType\n    inKeyword: in\n    iterable: SimpleIdentifier\n      token: <empty> <synthetic>\n      element: <null>\n      staticType: InvalidType\n  rightParenthesis: )\n  body: Block\n    leftBracket: {\n    statements\n      ExpressionStatement\n        expression: SimpleIdentifier\n          token: v\n          element: v@22\n          staticType: InvalidType\n        semicolon: ;\n    rightBracket: }\n"
+  }
+ ]
+}

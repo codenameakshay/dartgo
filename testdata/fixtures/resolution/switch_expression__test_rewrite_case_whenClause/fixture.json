@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/switch_expression_test.dart",
+ "class": "SwitchExpressionResolutionTest",
+ "test": "test_rewrite_case_whenClause",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.switchExpressionCase('=> true')",
+   "expected": "SwitchExpressionCase\n  guardedPattern: GuardedPattern\n    pattern: ConstantPattern\n      expression: IntegerLiteral\n        literal: 0\n        staticType: int\n      matchedValueType: Object?\n    whenClause: WhenClause\n      whenKeyword: when\n      expression: FunctionExpressionInvocation\n        function: SimpleIdentifier\n          token: a\n          element: <testLibrary>::@function::f::@formalParameter::a\n          staticType: bool Function()\n        argumentList: ArgumentList\n          leftParenthesis: (\n          rightParenthesis: )\n        element: <null>\n        staticInvokeType: bool Function()\n        staticType: bool\n  arrow: =>\n  expression: BooleanLiteral\n    literal: true\n    staticType: bool\n"
+  }
+ ]
+}

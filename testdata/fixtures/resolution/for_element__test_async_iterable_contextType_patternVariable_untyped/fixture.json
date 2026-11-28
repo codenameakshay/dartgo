@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/for_element_test.dart",
+ "class": "ForElementResolutionTest_ForEachPartsWithPattern_await",
+ "test": "test_async_iterable_contextType_patternVariable_untyped",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleForElement",
+   "expected": "ForElement\n  awaitKeyword: await\n  forKeyword: for\n  leftParenthesis: (\n  forLoopParts: ForEachPartsWithPattern\n    keyword: var\n    pattern: ParenthesizedPattern\n      leftParenthesis: (\n      pattern: DeclaredVariablePattern\n        name: a\n        declaredFragment: isPublic a@36\n          element: hasImplicitType isPublic\n            type: Object?\n        matchedValueType: Object?\n      rightParenthesis: )\n      matchedValueType: Object?\n    inKeyword: in\n    iterable: MethodInvocation\n      methodName: SimpleIdentifier\n        token: g\n        element: <testLibrary>::@function::g\n        staticType: T Function<T>()\n      argumentList: ArgumentList\n        leftParenthesis: (\n        rightParenthesis: )\n      staticInvokeType: Stream<Object?> Function()\n      staticType: Stream<Object?>\n      typeArgumentTypes\n        Stream<Object?>\n  rightParenthesis: )\n  body: SimpleIdentifier\n    token: a\n    element: a@36\n    staticType: Object?\n"
+  }
+ ]
+}

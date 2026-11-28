@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_error_prefixIdentifierNotFollowedByDot",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 39,
+     "length": 6,
+     "code": "diag.prefixIdentifierNotFollowedByDot",
+     "message": "The name 'prefix' refers to an import prefix, so it must be followed by '.'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodInvocation('foo();')",
+   "expected": "MethodInvocation\n  target: SimpleIdentifier\n    token: prefix\n    element: <testLibraryFragment>::@prefix::prefix\n    staticType: null\n  operator: ?.\n  methodName: SimpleIdentifier\n    token: foo\n    element: package:test/a.dart::@function::foo\n    staticType: void Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: void Function()\n  staticType: void\n"
+  }
+ ]
+}

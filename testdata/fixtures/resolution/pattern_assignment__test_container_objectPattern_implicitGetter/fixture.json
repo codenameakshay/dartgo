@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/pattern_assignment_test.dart",
+ "class": "PatternAssignmentResolutionTest",
+ "test": "test_container_objectPattern_implicitGetter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singlePatternAssignment",
+   "expected": "PatternAssignment\n  pattern: ObjectPattern\n    type: NamedType\n      name: A\n      element: <testLibrary>::@class::A\n      type: A\n    leftParenthesis: (\n    fields\n      PatternField\n        name: PatternFieldName\n          colon: :\n        pattern: AssignedVariablePattern\n          name: foo\n          element: <testLibrary>::@function::f::@formalParameter::foo\n          matchedValueType: int\n        element: <testLibrary>::@class::A::@getter::foo\n    rightParenthesis: )\n    matchedValueType: A\n  equals: =\n  expression: InstanceCreationExpression\n    constructorName: ConstructorName\n      type: NamedType\n        name: A\n        element: <testLibrary>::@class::A\n        type: A\n      element: <testLibrary>::@class::A::@constructor::new\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    staticType: A\n  patternTypeSchema: A\n  staticType: A\n"
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_literal_test.dart",
+ "class": "TypeLiteralResolutionTest",
+ "test": "test_classAlias_variableDeclaration_initializer_noPrefix_instantiated_functionTypeArg",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.typeLiteral('CA<void Function()>;')",
+   "expected": "TypeLiteral\n  type: NamedType\n    name: CA\n    typeArguments: TypeArgumentList\n      leftBracket: <\n      arguments\n        GenericFunctionType\n          returnType: NamedType\n            name: void\n            element: <null>\n            type: void\n          functionKeyword: Function\n          parameters: FormalParameterList\n            leftParenthesis: (\n            rightParenthesis: )\n          declaredFragment: GenericFunctionTypeElement\n            parameters\n            returnType: void\n            type: void Function()\n          type: void Function()\n      rightBracket: >\n    element: <testLibrary>::@typeAlias::CA\n    type: C<void Function()>\n      alias: <testLibrary>::@typeAlias::CA\n        typeArguments\n          void Function()\n  staticType: Type\n"
+  }
+ ]
+}

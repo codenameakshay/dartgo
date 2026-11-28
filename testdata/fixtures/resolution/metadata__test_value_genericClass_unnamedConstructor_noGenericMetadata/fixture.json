@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/metadata_test.dart",
+ "class": "MetadataResolutionTest",
+ "test": "test_value_genericClass_unnamedConstructor_noGenericMetadata",
+ "language": "2.12",
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 1,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.annotation('@A')",
+   "expected": "Annotation\n  atSign: @\n  name: SimpleIdentifier\n    token: A\n    element: <testLibrary>::@class::A\n    staticType: null\n  arguments: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 42\n        correspondingParameter: SubstitutedFieldFormalParameterElementImpl\n          baseElement: <testLibrary>::@class::A::@constructor::new::@formalParameter::f\n          substitution: {T: dynamic}\n        staticType: int\n    rightParenthesis: )\n  element: SubstitutedConstructorElementImpl\n    baseElement: <testLibrary>::@class::A::@constructor::new\n    substitution: {T: dynamic}\n"
+  }
+ ]
+}

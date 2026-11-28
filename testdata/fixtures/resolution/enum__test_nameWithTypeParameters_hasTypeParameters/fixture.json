@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/enum_test.dart",
+ "class": "EnumDeclarationResolutionTest",
+ "test": "test_nameWithTypeParameters_hasTypeParameters",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleEnumDeclaration",
+   "expected": "EnumDeclaration\n  enumKeyword: enum\n  namePart: NameWithTypeParameters\n    typeName: A\n    typeParameters: TypeParameterList\n      leftBracket: <\n      typeParameters\n        TypeParameter\n          name: T\n          extendsKeyword: extends\n          bound: NamedType\n            name: int\n            element: dart:core::@class::int\n            type: int\n          declaredFragment: <testLibraryFragment> T@7\n            defaultType: int\n      rightBracket: >\n  body: BlockEnumBody\n    leftBracket: {\n    constants\n      EnumConstantDeclaration\n        name: v\n        constructorElement: SubstitutedConstructorElementImpl\n          baseElement: <testLibrary>::@enum::A::@constructor::new\n          substitution: {T: int}\n        declaredFragment: <testLibraryFragment> v@23\n    rightBracket: }\n  declaredFragment: <testLibraryFragment> A@5\n"
+  }
+ ]
+}

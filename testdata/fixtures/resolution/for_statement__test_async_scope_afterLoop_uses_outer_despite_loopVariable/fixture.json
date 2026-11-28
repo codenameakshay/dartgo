@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/for_statement_test.dart",
+ "class": "ForStatementResolutionTest_ForEachPartsWithDeclaration",
+ "test": "test_async_scope_afterLoop_uses_outer_despite_loopVariable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 54,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'i' isn't used."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleBlockFunctionBody",
+   "expected": "BlockFunctionBody\n  keyword: async\n  block: Block\n    leftBracket: {\n    statements\n      ForStatement\n        awaitKeyword: await\n        forKeyword: for\n        leftParenthesis: (\n        forLoopParts: ForEachPartsWithDeclaration\n          loopVariable: DeclaredIdentifier\n            keyword: var\n            name: i\n            declaredFragment: isPublic i@54\n              element: hasImplicitType isPublic\n                type: int\n          inKeyword: in\n          iterable: SimpleIdentifier\n            token: x\n            element: <testLibrary>::@function::f::@formalParameter::x\n            staticType: Stream<int>\n        rightParenthesis: )\n        body: Block\n          leftBracket: {\n          rightBracket: }\n      ExpressionStatement\n        expression: SimpleIdentifier\n          token: i\n          element: <testLibrary>::@function::f::@formalParameter::i\n          staticType: int\n        semicolon: ;\n    rightBracket: }\n"
+  }
+ ]
+}

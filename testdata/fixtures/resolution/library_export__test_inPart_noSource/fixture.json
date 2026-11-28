@@ -1,0 +1,39 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/library_export_test.dart",
+ "class": "ExportDirectiveResolutionTest",
+ "test": "test_inPart_noSource",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/a.dart",
+   "lib/b.dart"
+  ],
+  "expected": {
+   "lib/b.dart": [
+    {
+     "offset": 25,
+     "length": 9,
+     "code": "diag.uriDoesNotExist",
+     "message": "Target of URI doesn't exist: 'foo:bar'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.export('export')",
+   "expected": "ExportDirective\n  exportKeyword: export\n  uri: SimpleStringLiteral\n    literal: 'foo:bar'\n  semicolon: ;\n  libraryExport: LibraryExport\n    uri: DirectiveUriWithRelativeUri\n      relativeUri: foo:bar\n"
+  }
+ ]
+}

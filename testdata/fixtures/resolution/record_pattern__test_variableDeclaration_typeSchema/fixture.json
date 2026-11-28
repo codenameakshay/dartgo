@@ -1,0 +1,44 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/record_pattern_test.dart",
+ "class": "RecordPatternResolutionTest",
+ "test": "test_variableDeclaration_typeSchema",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 22,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'a' isn't used."
+    },
+    {
+     "offset": 32,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'b' isn't used."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singlePatternVariableDeclaration",
+   "expected": "PatternVariableDeclaration\n  keyword: var\n  pattern: RecordPattern\n    leftParenthesis: (\n    fields\n      PatternField\n        pattern: DeclaredVariablePattern\n          type: NamedType\n            name: int\n            element: dart:core::@class::int\n            type: int\n          name: a\n          declaredFragment: isPublic a@22\n            element: isPublic\n              type: int\n          matchedValueType: int\n        element: <null>\n      PatternField\n        pattern: DeclaredVariablePattern\n          type: NamedType\n            name: String\n            element: dart:core::@class::String\n            type: String\n          name: b\n          declaredFragment: isPublic b@32\n            element: isPublic\n              type: String\n          matchedValueType: String\n        element: <null>\n    rightParenthesis: )\n    matchedValueType: (int, String)\n  equals: =\n  expression: MethodInvocation\n    methodName: SimpleIdentifier\n      token: g\n      element: <testLibrary>::@function::g\n      staticType: (T, U) Function<T, U>()\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    staticInvokeType: (int, String) Function()\n    staticType: (int, String)\n    typeArgumentTypes\n      int\n      String\n  patternTypeSchema: (int, String)\n"
+  }
+ ]
+}

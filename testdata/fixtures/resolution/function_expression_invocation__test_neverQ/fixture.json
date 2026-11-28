@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_expression_invocation_test.dart",
+ "class": "FunctionExpressionInvocationTest",
+ "test": "test_neverQ",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 21,
+     "length": 1,
+     "code": "diag.uncheckedInvocationOfNullableValue",
+     "message": "The function can't be unconditionally invoked because it can be 'null'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.functionExpressionInvocation('x<int>(1 + 2)')",
+   "expected": "FunctionExpressionInvocation\n  function: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: Never?\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      BinaryExpression\n        leftOperand: IntegerLiteral\n          literal: 1\n          staticType: int\n        operator: +\n        rightOperand: IntegerLiteral\n          literal: 2\n          correspondingParameter: dart:core::@class::num::@method::+::@formalParameter::other\n          staticType: int\n        correspondingParameter: <null>\n        element: dart:core::@class::num::@method::+\n        staticInvokeType: num Function(num)\n        staticType: int\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: InvalidType\n  staticType: InvalidType\n  typeArgumentTypes\n    int\n"
+  }
+ ]
+}

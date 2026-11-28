@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/switch_expression_test.dart",
+ "class": "SwitchExpressionResolutionTest",
+ "test": "test_contextType_case_expression",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.switchExpression('switch')",
+   "expected": "SwitchExpression\n  switchKeyword: switch\n  leftParenthesis: (\n  expression: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@class::A::@method::bar::@formalParameter::x\n    staticType: Object?\n  rightParenthesis: )\n  leftBracket: {\n  cases\n    SwitchExpressionCase\n      guardedPattern: GuardedPattern\n        pattern: WildcardPattern\n          name: _\n          matchedValueType: Object?\n      arrow: =>\n      expression: MethodInvocation\n        methodName: SimpleIdentifier\n          token: foo\n          element: <testLibrary>::@class::A::@method::foo\n          staticType: T Function<T>()\n        argumentList: ArgumentList\n          leftParenthesis: (\n          rightParenthesis: )\n        staticInvokeType: int Function()\n        staticType: int\n        typeArgumentTypes\n          int\n  rightBracket: }\n  staticType: int\n"
+  }
+ ]
+}

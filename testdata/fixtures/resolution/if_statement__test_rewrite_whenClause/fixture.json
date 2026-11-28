@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/if_statement_test.dart",
+ "class": "IfStatementResolutionTest",
+ "test": "test_rewrite_whenClause",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.ifStatement('if (x')",
+   "expected": "IfStatement\n  ifKeyword: if\n  leftParenthesis: (\n  expression: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: dynamic\n  caseClause: CaseClause\n    caseKeyword: case\n    guardedPattern: GuardedPattern\n      pattern: ConstantPattern\n        expression: IntegerLiteral\n          literal: 0\n          staticType: int\n        matchedValueType: dynamic\n      whenClause: WhenClause\n        whenKeyword: when\n        expression: FunctionExpressionInvocation\n          function: SimpleIdentifier\n            token: a\n            element: <testLibrary>::@function::f::@formalParameter::a\n            staticType: bool Function()\n          argumentList: ArgumentList\n            leftParenthesis: (\n            rightParenthesis: )\n          element: <null>\n          staticInvokeType: bool Function()\n          staticType: bool\n  rightParenthesis: )\n  thenStatement: Block\n    leftBracket: {\n    rightBracket: }\n"
+  }
+ ]
+}

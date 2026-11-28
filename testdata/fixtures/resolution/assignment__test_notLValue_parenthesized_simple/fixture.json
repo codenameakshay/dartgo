@@ -1,0 +1,44 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "AssignmentExpressionResolutionTest",
+ "test": "test_notLValue_parenthesized_simple",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 29,
+     "length": 1,
+     "code": "diag.patternTypeMismatchInIrrefutableContext",
+     "message": "The matched value of type 'double' isn't assignable to the required type 'int'."
+    },
+    {
+     "offset": 31,
+     "length": 1,
+     "code": "diag.expectedToken",
+     "message": "Expected to find ')'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singlePatternAssignment",
+   "expected": "PatternAssignment\n  pattern: ParenthesizedPattern\n    leftParenthesis: (\n    pattern: AssignedVariablePattern\n      name: a\n      element: <testLibrary>::@function::f::@formalParameter::a\n      matchedValueType: double\n    rightParenthesis: )\n    matchedValueType: double\n  equals: =\n  expression: SimpleIdentifier\n    token: b\n    element: <testLibrary>::@function::f::@formalParameter::b\n    staticType: double\n  patternTypeSchema: int\n  staticType: double\n"
+  }
+ ]
+}

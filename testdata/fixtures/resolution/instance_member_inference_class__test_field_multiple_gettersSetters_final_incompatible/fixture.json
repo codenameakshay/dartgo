@@ -1,0 +1,65 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/instance_member_inference_class_test.dart",
+ "class": "InstanceMemberInferenceClassTest",
+ "test": "test_field_multiple_gettersSetters_final_incompatible",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 1,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 120,
+     "length": 1,
+     "code": "diag.nonAbstractClassInheritsAbstractMemberOne",
+     "message": "Missing concrete implementation of 'setter C.foo'."
+    },
+    {
+     "offset": 151,
+     "length": 3,
+     "code": "diag.invalidOverride",
+     "message": "'X.foo' ('dynamic Function()') isn't a valid override of 'A.foo' ('String Function()').",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 23,
+       "length": 3,
+       "message": "The member being overridden."
+      }
+     ]
+    },
+    {
+     "offset": 151,
+     "length": 3,
+     "code": "diag.invalidOverride",
+     "message": "'X.foo' ('dynamic Function()') isn't a valid override of 'B.foo' ('int Function()').",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 61,
+       "length": 3,
+       "message": "The member being overridden."
+      }
+     ]
+    },
+    {
+     "offset": 151,
+     "length": 3,
+     "code": "diag.finalNotInitialized",
+     "message": "The final variable 'foo' must be initialized."
+    }
+   ]
+  }
+ }
+}

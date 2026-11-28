@@ -1,0 +1,31 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_inference/extension_methods_test.dart",
+ "class": "ExtensionMethodsTest",
+ "test": "test_override_inferTypeArguments_error_couldNotInfer",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 2,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 71,
+     "length": 1,
+     "code": "diag.extensionOverrideArgumentNotAssignable",
+     "message": "The type of the argument to the extension override 'String' isn't assignable to the extended type 'num'."
+    }
+   ]
+  }
+ }
+}

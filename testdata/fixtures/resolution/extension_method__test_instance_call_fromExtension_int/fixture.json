@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/extension_method_test.dart",
+ "class": "ExtensionMethodsExternalReferenceTest",
+ "test": "test_instance_call_fromExtension_int",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.functionExpressionInvocation('1(2)')",
+   "expected": "FunctionExpressionInvocation\n  function: IntegerLiteral\n    literal: 1\n    staticType: int\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 2\n        correspondingParameter: <testLibrary>::@extension::E::@method::call::@formalParameter::x\n        staticType: int\n    rightParenthesis: )\n  element: <testLibrary>::@extension::E::@method::call\n  staticInvokeType: int Function(int)\n  staticType: int\n"
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_inference/function_expression_test.dart",
+ "class": "FunctionExpressionTest",
+ "test": "test_contextFunctionType_returnType_async_blockBody_futureVoid",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 1,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 48,
+     "length": 1,
+     "code": "diag.returnOfInvalidTypeFromClosure",
+     "message": "The returned type 'int' isn't returnable from a 'Future<void>' function, as required by the closure's context."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/instance_member_inference_mixin_test.dart",
+ "class": "InstanceMemberInferenceClassTest",
+ "test": "test_method_return_multiple_same_void",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 1,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 25,
+     "length": 1,
+     "code": "diag.expectedClassMember",
+     "message": "Expected a class member."
+    },
+    {
+     "offset": 54,
+     "length": 1,
+     "code": "diag.expectedClassMember",
+     "message": "Expected a class member."
+    },
+    {
+     "offset": 86,
+     "length": 1,
+     "code": "diag.expectedClassMember",
+     "message": "Expected a class member."
+    }
+   ]
+  }
+ }
+}

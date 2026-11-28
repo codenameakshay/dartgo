@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/constructor_test.dart",
+ "class": "ConstructorDeclarationResolutionTest",
+ "test": "test_redirectedConstructor_unnamed_unresolved",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 71,
+     "length": 1,
+     "code": "diag.redirectToMissingConstructor",
+     "message": "The constructor 'A' couldn't be found in 'A'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.constructorDeclaration('factory B')",
+   "expected": "ConstructorDeclaration\n  factoryKeyword: factory\n  typeName: SimpleIdentifier\n    token: B\n    element: <testLibrary>::@class::B\n    staticType: null\n  period: .\n  name: named\n  parameters: FormalParameterList\n    leftParenthesis: (\n    rightParenthesis: )\n  separator: =\n  redirectedConstructor: ConstructorName\n    type: NamedType\n      name: A\n      element: <testLibrary>::@class::A\n      type: A\n    element: <null>\n  body: EmptyFunctionBody\n    semicolon: ;\n  declaredFragment: <testLibraryFragment> named@61\n    element: <testLibrary>::@class::B::@constructor::named\n      type: B Function()\n"
+  }
+ ]
+}

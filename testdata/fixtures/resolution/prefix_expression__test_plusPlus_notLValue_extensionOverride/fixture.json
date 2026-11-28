@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/prefix_expression_test.dart",
+ "class": "PrefixExpressionResolutionTest",
+ "test": "test_plusPlus_notLValue_extensionOverride",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 103,
+     "length": 1,
+     "code": "diag.missingAssignableSelector",
+     "message": "Missing selector such as '.identifier' or '[0]'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.prefix('++Ext')",
+   "expected": "PrefixExpression\n  operator: ++\n  operand: ExtensionOverride\n    name: Ext\n    argumentList: ArgumentList\n      leftParenthesis: (\n      arguments\n        SimpleIdentifier\n          token: c\n          correspondingParameter: <null>\n          element: <testLibrary>::@function::f::@formalParameter::c\n          staticType: C\n      rightParenthesis: )\n    element: <testLibrary>::@extension::Ext\n    extendedType: C\n    staticType: null\n  readElement: <null>\n  readType: InvalidType\n  writeElement: <null>\n  writeType: InvalidType\n  element: <testLibrary>::@extension::Ext::@method::+\n  staticType: InvalidType\n"
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_reference_test.dart",
+ "class": "FunctionReferenceResolutionTest_genericFunctionInstantiation",
+ "test": "test_functionExpression",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.functionReference('<T>(T a) {};')",
+   "expected": "FunctionReference\n  function: FunctionExpression\n    typeParameters: TypeParameterList\n      leftBracket: <\n      typeParameters\n        TypeParameter\n          name: T\n          declaredFragment: <testLibraryFragment> T@37\n            defaultType: dynamic\n      rightBracket: >\n    parameters: FormalParameterList\n      leftParenthesis: (\n      parameter: RegularFormalParameter\n        type: NamedType\n          name: T\n          element: #E0 T\n          type: T\n        name: a\n        declaredFragment: <testLibraryFragment> a@42\n          element: isPublic\n            type: T\n      rightParenthesis: )\n    body: BlockFunctionBody\n      block: Block\n        leftBracket: {\n        rightBracket: }\n    declaredFragment: <testLibraryFragment> null@null\n      element: null@null\n        type: Null Function<T>(T)\n    staticType: Null Function<T>(T)\n  staticType: Null Function(int)\n  typeArgumentTypes\n    int\n"
+  }
+ ]
+}

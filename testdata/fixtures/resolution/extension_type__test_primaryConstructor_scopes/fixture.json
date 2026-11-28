@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/extension_type_test.dart",
+ "class": "ExtensionTypeResolutionTest",
+ "test": "test_primaryConstructor_scopes",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singlePrimaryConstructorDeclaration",
+   "expected": "PrimaryConstructorDeclaration\n  typeName: E\n  typeParameters: TypeParameterList\n    leftBracket: <\n    typeParameters\n      TypeParameter\n        metadata\n          Annotation\n            atSign: @\n            name: SimpleIdentifier\n              token: foo\n              element: <testLibrary>::@getter::foo\n              staticType: null\n            element: <testLibrary>::@getter::foo\n        name: T\n        declaredFragment: <testLibraryFragment> T@37\n          defaultType: dynamic\n    rightBracket: >\n  formalParameters: FormalParameterList\n    leftParenthesis: (\n    leftDelimiter: [\n    parameter: RegularFormalParameter\n      metadata\n        Annotation\n          atSign: @\n          name: SimpleIdentifier\n            token: foo\n            element: <testLibrary>::@extensionType::E::@getter::foo\n            staticType: null\n          element: <testLibrary>::@extensionType::E::@getter::foo\n      type: NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n      name: it\n      defaultClause: FormalParameterDefaultClause\n        separator: =\n        value: SimpleIdentifier\n          token: foo\n          element: <testLibrary>::@extensionType::E::@getter::foo\n          staticType: int\n      declaredFragment: <testLibraryFragment> it@50\n        element: isFinal isPublic\n          type: int\n          field: <testLibrary>::@extensionType::E::@field::it\n    rightDelimiter: ]\n    rightParenthesis: )\n  declaredFragment: <testLibraryFragment> new@null\n    element: <testLibrary>::@extensionType::E::@constructor::new\n      type: E<T> Function([int])\n"
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/extension_type_test.dart",
+ "class": "ExtensionTypeResolutionTest",
+ "test": "test_typeParameters_wildcards",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleExtensionTypeDeclaration",
+   "expected": "ExtensionTypeDeclaration\n  extensionKeyword: extension\n  typeKeyword: type\n  namePart: PrimaryConstructorDeclaration\n    typeName: ET\n    typeParameters: TypeParameterList\n      leftBracket: <\n      typeParameters\n        TypeParameter\n          name: _\n          declaredFragment: <testLibraryFragment> _@18\n            defaultType: dynamic\n        TypeParameter\n          name: _\n          declaredFragment: <testLibraryFragment> _@21\n            defaultType: dynamic\n        TypeParameter\n          name: _\n          extendsKeyword: extends\n          bound: NamedType\n            name: num\n            element: dart:core::@class::num\n            type: num\n          declaredFragment: <testLibraryFragment> _@24\n            defaultType: num\n      rightBracket: >\n    formalParameters: FormalParameterList\n      leftParenthesis: (\n      parameter: RegularFormalParameter\n        type: NamedType\n          name: int\n          element: dart:core::@class::int\n          type: int\n        name: _\n        declaredFragment: <testLibraryFragment> _@43\n          element: isFinal isPrivate\n            type: int\n            field: <testLibrary>::@extensionType::ET::@field::_\n      rightParenthesis: )\n    declaredFragment: <testLibraryFragment> new@null\n      element: <testLibrary>::@extensionType::ET::@constructor::new\n        type: ET<_, _, _> Function(int)\n  body: BlockClassBody\n    leftBracket: {\n    rightBracket: }\n  declaredFragment: <testLibraryFragment> ET@15\n"
+  }
+ ]
+}

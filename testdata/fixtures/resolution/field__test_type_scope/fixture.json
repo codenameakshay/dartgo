@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/field_test.dart",
+ "class": "FieldDeclarationResolutionTest",
+ "test": "test_type_scope",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleFieldDeclaration",
+   "expected": "FieldDeclaration\n  fields: VariableDeclarationList\n    keyword: var\n    variables\n      VariableDeclaration\n        name: f\n        equals: =\n        initializer: ListLiteral\n          typeArguments: TypeArgumentList\n            leftBracket: <\n            arguments\n              NamedType\n                name: T\n                element: #E0 T\n                type: T\n            rightBracket: >\n          leftBracket: [\n          rightBracket: ]\n          staticType: List<T>\n        declaredFragment: <testLibraryFragment> f@19\n  semicolon: ;\n  declaredFragment: <null>\n"
+  }
+ ]
+}

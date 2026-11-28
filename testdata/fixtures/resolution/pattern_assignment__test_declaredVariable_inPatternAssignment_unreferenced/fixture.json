@@ -1,0 +1,37 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/pattern_assignment_test.dart",
+ "class": "PatternAssignmentResolutionTest",
+ "test": "test_declaredVariable_inPatternAssignment_unreferenced",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 25,
+     "length": 1,
+     "code": "diag.patternAssignmentDeclaresVariable",
+     "message": "Variable 'd' can't be declared in a pattern assignment."
+    },
+    {
+     "offset": 25,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'd' isn't used."
+    }
+   ]
+  }
+ }
+}

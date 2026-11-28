@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_identifier_topLevelFunction_arguments_duplicateNamed",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 60,
+     "length": 1,
+     "code": "diag.duplicateNamedArgument",
+     "message": "The argument for the named parameter 'p' was already specified."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleMethodInvocation",
+   "expected": "MethodInvocation\n  methodName: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@function::foo\n    staticType: void Function({int? p})\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      NamedArgument\n        name: p\n        colon: :\n        argumentExpression: IntegerLiteral\n          literal: 0\n          staticType: int\n        correspondingParameter: <testLibrary>::@function::foo::@formalParameter::p\n      NamedArgument\n        name: p\n        colon: :\n        argumentExpression: SimpleIdentifier\n          token: a\n          element: <testLibrary>::@getter::a\n          staticType: int\n        correspondingParameter: <testLibrary>::@function::foo::@formalParameter::p\n    rightParenthesis: )\n  staticInvokeType: void Function({int? p})\n  staticType: void\n"
+  }
+ ]
+}

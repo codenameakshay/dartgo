@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "AssignmentExpressionResolutionTest",
+ "test": "test_propertyAccess_forwardingStub",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.assignment('x = 1')",
+   "expected": "AssignmentExpression\n  leftHandSide: PropertyAccess\n    target: InstanceCreationExpression\n      keyword: new\n      constructorName: ConstructorName\n        type: NamedType\n          name: B\n          element: <testLibrary>::@class::B\n          type: B\n        element: <testLibrary>::@class::B::@constructor::new\n      argumentList: ArgumentList\n        leftParenthesis: (\n        rightParenthesis: )\n      staticType: B\n    operator: .\n    propertyName: SimpleIdentifier\n      token: x\n      element: <null>\n      staticType: null\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 1\n    correspondingParameter: <testLibrary>::@class::A::@setter::x::@formalParameter::value\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <testLibrary>::@class::A::@setter::x\n  writeType: int\n  element: <null>\n  staticType: int\n"
+  }
+ ]
+}
