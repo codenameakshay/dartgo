@@ -104,8 +104,12 @@ func parseArgs(args []string) (*parsed, string) {
 			name, val, hasVal := strings.Cut(a[2:], "=")
 			s := find(func(s spec) bool { return s.name == name })
 			if s == nil {
-				if base, ok := strings.CutPrefix(name, "no-"); ok && find(func(s spec) bool { return s.name == base }) != nil {
-					return nil, fmt.Sprintf("Cannot negate option \"--%s\".", name)
+				if base, ok := strings.CutPrefix(name, "no-"); ok {
+					if positive := find(func(s spec) bool { return s.name == base }); positive != nil && positive.flag {
+						return nil, fmt.Sprintf("Cannot negate option \"--%s\".", name)
+					} else if positive != nil {
+						return nil, fmt.Sprintf("Cannot negate non-flag option \"--%s\".", name)
+					}
 				}
 				return nil, fmt.Sprintf("Could not find an option named \"--%s\".", name)
 			}
