@@ -54,7 +54,7 @@ func SplitChunks(items []Item, size int) [][]Item {
 	sort.SliceStable(sorted, func(i, j int) bool { return sorted[i].Path < sorted[j].Path })
 	n := 1
 	if size > 0 {
-		n = (len(sorted) + size - 1) / size
+		n = 1 + (len(sorted)-1)/size
 	}
 	chunks := make([][]Item, 0, n)
 	for i := 0; i < n; i++ {
@@ -92,8 +92,8 @@ func PlanJobs(chunks [][]Item, k, batch int) []Job {
 		byWeight(normal)
 		byWeight(solo)
 		bins := min(len(normal), k)
-		if batch > 0 {
-			bins = max(bins, (len(normal)+batch-1)/batch)
+		if batch > 0 && len(normal) > 0 {
+			bins = max(bins, 1+(len(normal)-1)/batch)
 		}
 		load := make([]float64, bins)
 		files := make([][]string, bins)
@@ -103,7 +103,7 @@ func PlanJobs(chunks [][]Item, k, batch int) []Job {
 				if batch > 0 && len(files[i]) >= batch {
 					continue
 				}
-				if best < 0 || load[i] < load[best] {
+				if best < 0 || load[i] < load[best] || (load[i] == load[best] && len(files[i]) < len(files[best])) {
 					best = i
 				}
 			}
