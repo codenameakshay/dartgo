@@ -81,6 +81,25 @@ func TestEmptyLibrary(t *testing.T) {
 	}
 }
 
+func TestSubstitutionPrintsSyntheticParametersInDeclarationOrder(t *testing.T) {
+	l := newLib(testLibraryUri)
+	f, e := l.addClass("C", 6, 0)
+	z, a := NewTypeParameterFragmentImpl(nil, ptr("Z")), NewTypeParameterFragmentImpl(nil, ptr("A"))
+	NewTypeParameterElementImpl(z)
+	NewTypeParameterElementImpl(a)
+	f.SetTypeParameters([]TypeParameterFragmentImpl{z, a})
+	c := NewConstructorFragmentImpl("new")
+	f.AddConstructor(c)
+	constructor := NewConstructorElementImpl(c, ptr("new"), e.Reference().(MemberContainerReference).DeclareConstructor("new"))
+	substitution := Substitution_fromPairs2(e.TypeParameters(), []DartType{DynamicTypeImpl_instance, VoidTypeImpl_instance})
+	var text strings.Builder
+	printer := NewElementPrinter(NewElementPrinterConfiguration(), NewTreeStringSink("", &text))
+	printer.WriteNamedElement2("constructor", NewSubstitutedConstructorElementImpl(constructor, substitution))
+	if want := "substitution: {Z: dynamic, A: void}"; !strings.Contains(text.String(), want) {
+		t.Fatalf("want %q in:\n%s", want, text.String())
+	}
+}
+
 func (l *lib) addCoreClass(name string) ClassElementImpl {
 	_, e := l.addClass(name, 0, 0)
 	return e

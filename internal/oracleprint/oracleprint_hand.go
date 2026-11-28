@@ -134,10 +134,22 @@ func nonPromotabilityEntries(info map[string]FieldNameNonPromotabilityInfo) []rt
 	return out
 }
 
-// substitutionEntries is a substitution map's entries in Dart's insertion order, which
-// follows the declaration order of the type parameters: by their fragment offset.
+// Member substitutions are built in the owner's type-parameter order. Offsets
+// alone cannot recover that order for synthetic or recovered parameters.
 func substitutionEntries(m map[TypeParameterElement]DartType) []rtEntry[TypeParameterElement, DartType] {
 	out := rtEntries(m)
+	if len(out) < 2 {
+		return out
+	}
+	order := map[TypeParameterElement]int{}
+	owner := out[0].Key.EnclosingElement()
+	if generic, ok := owner.(interface{ TypeParameters() []TypeParameterElement }); ok && rtEvery(out, func(e rtEntry[TypeParameterElement, DartType]) bool {
+		return e.Key.EnclosingElement() == owner
+	}) {
+		for i, parameter := range generic.TypeParameters() {
+			order[parameter] = i + 1
+		}
+	}
 	offset := func(e TypeParameterElement) int {
 		if f, ok := e.(interface{ FirstFragment() Fragment }); ok && f.FirstFragment() != nil {
 			return f.FirstFragment().Offset()
@@ -145,11 +157,19 @@ func substitutionEntries(m map[TypeParameterElement]DartType) []rtEntry[TypePara
 		return -1
 	}
 	sort.SliceStable(out, func(i, j int) bool {
+		pi, pj := order[out[i].Key], order[out[j].Key]
+		if pi != pj {
+			return pj == 0 || pi != 0 && pi < pj
+		}
 		oi, oj := offset(out[i].Key), offset(out[j].Key)
 		if oi != oj {
 			return oi < oj
 		}
-		return rtStr(out[i].Key.Name()) < rtStr(out[j].Key.Name())
+		ni, nj := rtStr(out[i].Key.Name()), rtStr(out[j].Key.Name())
+		if ni != nj {
+			return ni < nj
+		}
+		return out[i].Value.GetDisplayString(false, true) < out[j].Value.GetDisplayString(false, true)
 	})
 	return out
 }
