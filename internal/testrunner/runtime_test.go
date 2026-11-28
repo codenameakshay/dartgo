@@ -422,3 +422,50 @@ func TestFileFilteredOutWholeIsNotACrash(t *testing.T) {
 		t.Fatalf("unexpected results %q", got)
 	}
 }
+
+func TestFileFilteredOutWholeIsNotACrashInFailingJob(t *testing.T) {
+	events := strings.NewReplacer(`"result":"success","skipped":false,"hidden":false`, `"result":"failure","skipped":false,"hidden":false`,
+		`"success":true`, `"success":false`).Replace(completedEvents())
+	r := runtimeRunner(t, eventsTester(t, events, 1))
+	r.runJob(context.Background(), Job{Files: []string{"/p/a_test.dart", "/p/excluded_test.dart"}}, true)
+	if r.report.OK() || r.report.Crashed != 0 || r.report.Testers != 1 {
+		t.Fatalf("normal failure with an excluded file: %+v", r.report)
+	}
+}
+
+func TestUnexpectedTesterExitBeforeResultsIsNoTestsNotAnIdleFailure(t *testing.T) {
+	events := completedEvents()
+	at := strings.Index(events, `{"testID":3,"result":`)
+	if at < 0 {
+		t.Fatal("fixture has no test completion")
+	}
+	events = events[:at]
+	r := runtimeRunner(t, eventsTester(t, events, 7))
+	r.runJob(context.Background(), Job{Files: []string{"/p/a_test.dart"}}, true)
+	if r.report.OK() || !r.report.CrashedWithoutResults() {
+		t.Fatalf("expected stock's no-completed-tests crash case: %+v", r.report)
+	}
+	r.report.Results = append(r.report.Results, TestResult{Result: "success"})
+	if r.report.CrashedWithoutResults() {
+		t.Fatal("a crash after a completed test must be an ordinary failure")
+	}
+}
+
+func TestFailFastKeepsCompletedPassFromIncompleteSuite(t *testing.T) {
+	events := strings.Replace(completedEvents(), `"testCount":1`, `"testCount":3`, 1)
+	events = strings.Replace(events, `{"success":true,"type":"done","time":24}`, strings.Join([]string{
+		`{"test":{"id":4,"name":"fails","suiteID":0},"type":"testStart"}`,
+		`{"testID":4,"result":"failure","type":"testDone"}`,
+		`{"success":false,"type":"done","time":24}`,
+	}, "\n"), 1)
+	r := runtimeRunner(t, eventsTester(t, events, 1))
+	r.opts.FailFast = true
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	r.cancel = cancel
+	r.runJob(ctx, Job{Files: []string{"/p/a_test.dart"}}, true)
+	got := strings.Join(Normalize(r.report.Results), "\n")
+	if !strings.Contains(got, "passes\tsuccess") || !strings.Contains(got, "fails\tfailure") || r.report.Crashed != 0 {
+		t.Fatalf("fail-fast lost results from an incomplete suite: %q, report=%+v", got, r.report)
+	}
+}

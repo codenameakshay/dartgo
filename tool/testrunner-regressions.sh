@@ -98,6 +98,120 @@ DART
   exit "$fail"
 fi
 
+if [[ "${CASE:-}" == "cache" ]]; then
+  cd "$fixture" || exit 1
+  mkdir -p lib
+  printf 'const answer = 1;\n' > lib/value.dart
+  cat > test/a_test.dart <<'DART'
+import 'package:flutter_test/flutter_test.dart';
+import '../lib/value.dart';
+void main() { test('original suite name', () => expect(answer, const int.fromEnvironment('ANSWER'))); }
+DART
+  printf "import 'package:flutter_test/flutter_test.dart';\nvoid main() { test('other chunk', () {}); }\n" > test/b_test.dart
+  cache_run() {
+    local value=$1
+    "$dg" test --no-pub --no-test-assets -j 1 --dartgo-chunk 1 "-DANSWER=$value" test/a_test.dart test/b_test.dart
+  }
+  cache_run 1 >"$work/cold.out" 2>"$work/cold.err" || bad "cold cache fixture failed"
+  sed 's/original suite name/edited suite name/' test/a_test.dart > test/a.new
+  mv test/a.new test/a_test.dart
+  cache_run 1 >"$work/test-edit.out" 2>"$work/test-edit.err" || bad "edited test failed"
+  grep -q 'edited suite name' "$work/test-edit.out" || bad "warm cache retained the old test source"
+  printf 'const answer = 2;\n' > lib/value.dart
+  cache_run 1 >"$work/lib-edit.out" 2>"$work/lib-edit.err"
+  [[ $? -eq 1 ]] && grep -q 'Actual: <2>' "$work/lib-edit.out" || bad "warm cache retained the old library source"
+  cache_run 2 >"$work/define-edit.out" 2>"$work/define-edit.err" || bad "warm cache retained the old define"
+  printf '\n# changed resolution input\n' >> pubspec.lock
+  cache_run 2 >"$work/lock-edit.out" 2>"$work/lock-edit.err" || bad "lockfile edit failed"
+  cp test/b_test.dart test/b.good
+  printf 'void main() { invalid syntax; }\n' > test/b_test.dart
+  cache_run 2 >"$work/bad-chunk.out" 2>"$work/bad-chunk.err"
+  if [[ $? -ne 1 ]] || ! grep -q 'handing the run to flutter test: compile' "$work/bad-chunk.err" ||
+    grep -q 'running [0-9]* test files on' "$work/bad-chunk.err"; then
+    bad "bad second chunk did not hand off before any accelerated tester ran"
+  fi
+  mv test/b.good test/b_test.dart
+  cache_run 2 >"$work/repaired-chunk.out" 2>"$work/repaired-chunk.err" || bad "repair still used the bad chunk"
+  exit "$fail"
+fi
+
+if [[ "${CASE:-}" == "exits" ]]; then
+  cd "$fixture" || exit 1
+  cat > test/normal_test.dart <<'DART'
+import 'package:flutter_test/flutter_test.dart';
+void main() {
+  test('passes', () {});
+  test('fails', () => fail('deliberate failure'));
+  test('later', () {});
+}
+DART
+  cat > test/timeout_test.dart <<'DART'
+import 'package:flutter_test/flutter_test.dart';
+void main() { test('times out', () async => Future<void>.delayed(const Duration(seconds: 3))); }
+DART
+  cat > test/crash_test.dart <<'DART'
+import 'dart:io';
+import 'package:flutter_test/flutter_test.dart';
+void main() { test('tester exits', () => exit(7)); }
+DART
+  printf "import 'missing.dart';\nvoid main() {}\n" > test/compile_test.dart
+  printf "void main() => throw StateError('deliberate load error');\n" > test/load_test.dart
+  printf 'void main() {}\n' > test/empty_test.dart
+  exit_case() {
+    local label=$1 want=$2; shift 2
+    local stock_code=0 runner_code=0
+    flutter test --no-pub --no-test-assets -j 1 "$@" >"$work/$label.stock.out" 2>"$work/$label.stock.err" || stock_code=$?
+    "$dg" test --no-pub --no-test-assets -j 1 "$@" >"$work/$label.runner.out" 2>"$work/$label.runner.err" || runner_code=$?
+    if [[ $stock_code -ne $want || $runner_code -ne $stock_code ]]; then bad "$label: stock=$stock_code runner=$runner_code expected=$want"; fi
+    echo "$label: stock=$stock_code runner=$runner_code"
+  }
+  exit_case pass 0 --name '^passes$' test/normal_test.dart
+  exit_case failure 1 test/normal_test.dart
+  exit_case empty 79 test/empty_test.dart
+  exit_case filtered 79 --name never_matches test/normal_test.dart
+  exit_case compile 1 test/compile_test.dart
+  exit_case load 1 test/load_test.dart
+  exit_case crash 79 test/crash_test.dart
+  exit_case timeout 1 --timeout 1s test/timeout_test.dart
+  exit_case fail-fast 1 --fail-fast test/normal_test.dart
+  grep -q '+1 -1: Some tests failed\.' "$work/fail-fast.runner.out" ||
+    bad "fail-fast discarded a completed pass before the first failure"
+  exit_case bad-filter 64 --name '[' test/normal_test.dart
+  cat > test/interrupt_test.dart <<'DART'
+import 'dart:io';
+import 'package:flutter_test/flutter_test.dart';
+void main() {
+  test('waits for SIGINT', () async {
+    File('ready-for-interrupt').writeAsStringSync('ready');
+    await Future<void>.delayed(const Duration(seconds: 8));
+  });
+}
+DART
+  interrupt_case() {
+    ruby - "$work/$1" "${@:2}" <<'RUBY'
+prefix = ARGV.shift
+File.delete('ready-for-interrupt') if File.exist?('ready-for-interrupt')
+pid = Process.spawn(*ARGV, pgroup: true, out: prefix + '.out', err: prefix + '.err')
+deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 20
+until File.exist?('ready-for-interrupt') || Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
+  sleep 0.05
+end
+ready = File.exist?('ready-for-interrupt')
+Process.kill('INT', -pid) if ready
+_, status = Process.wait2(pid)
+abort('test never reached the interrupt marker') unless ready
+puts status.exitstatus || 128 + status.termsig
+RUBY
+  }
+  flags=(test --no-pub --no-test-assets -j 1 test/interrupt_test.dart)
+  stock_code=$(interrupt_case interrupt.stock flutter "${flags[@]}") || bad "stock interrupt probe did not start"
+  runner_code=$(interrupt_case interrupt.runner "$dg" "${flags[@]}") || bad "runner interrupt probe did not start"
+  if [[ "$stock_code" != "$runner_code" ]]; then bad "Ctrl-C: stock=$stock_code runner=$runner_code"; fi
+  if pgrep -f "flutter_tester.*$fixture" >/dev/null; then bad "interrupt left a tester running"; fi
+  echo "Ctrl-C: stock=$stock_code runner=$runner_code"
+  exit "$fail"
+fi
+
 cat > "$fixture/test/alpha_test.dart" <<'DART'
 import 'package:flutter_test/flutter_test.dart';
 void main() {
@@ -403,7 +517,7 @@ kill -INT "$dgt_pid"
 wait "$dgt_pid"; code=$?
 sleep 0.5
 if tester_alive; then bad "tester survived SIGINT"; pkill -9 -f "flutter_tester.*$fixture"; fi
-if [[ $code -ne 130 ]]; then bad "SIGINT exit $code, expected 130"; fi
+if [[ $code -ne 0 ]]; then bad "SIGINT exit $code, expected stock's 0"; fi
 "$dg" test --no-pub -j 1 test/hang_test.dart >"$work/sigterm.out" 2>"$work/sigterm.err" &
 dgt_pid=$!
 for _ in $(seq 100); do tester_alive && break; sleep 0.2; done
