@@ -121,7 +121,18 @@ func ParseStringWith(source string, version features.Version, flags []string) Re
 	return parseSource(source, features.NewFeatureSet(version, flags))
 }
 
-func parseSource(source string, fs *features.FeatureSet) (res Result) {
+func parseSource(source string, fs *features.FeatureSet) Result {
+	return parseWith(source, fs, fs, features.CurrentVersion)
+}
+
+// ParseFile parses source text like the analyzer's FileState.parseCode: forOverriding is
+// the feature set of the file, fs the same restricted to the package language version
+// pkg, and a `// @dart` comment restricts forOverriding to its version.
+func ParseFile(source string, forOverriding, fs *features.FeatureSet, pkg features.Version) Result {
+	return parseWith(source, forOverriding, fs, pkg)
+}
+
+func parseWith(source string, forOverriding, fs *features.FeatureSet, pkg features.Version) (res Result) {
 	res.Source = source
 	reporter := diagnostic.NewReporter()
 	defer func() {
@@ -133,7 +144,6 @@ func parseSource(source string, fs *features.FeatureSet) (res Result) {
 			res.Threw = true
 		}
 	}()
-	forOverriding := fs
 	var override *features.Version
 	changed := func(sc *scanner.Utf8BytesScanner, versionToken *scanner.Token) {
 		major, minor := versionToken.Major(), versionToken.Minor()
@@ -155,7 +165,7 @@ func parseSource(source string, fs *features.FeatureSet) (res Result) {
 	for i := 0; i < result.LineStarts.Length()-1; i++ {
 		starts = append(starts, result.LineStarts.At(i))
 	}
-	res.Version = features.LibraryLanguageVersion{Package: features.CurrentVersion, Override: override}
+	res.Version = features.LibraryLanguageVersion{Package: pkg, Override: override}
 	lineInfo := &ast.LineInfo{LineStarts: starts}
 	builder := NewAstBuilder(reporter, "", true, fs, res.Version, lineInfo, nil)
 	p := parser.NewParser(builder, flags{fs}, true)
