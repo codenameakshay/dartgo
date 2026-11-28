@@ -113,7 +113,10 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		ResultsFile: cfg.Results, Verbose: cfg.Verbose, Out: stdout, Err: stderr,
 		Tags: cfg.Tags, ExcludeTags: cfg.ExcludeTags, FailFast: cfg.FailFast, RunSkipped: cfg.RunSkipped,
 		Timeout: cfg.Timeout, IgnoreTimeouts: cfg.IgnoreTimeouts, Seed: cfg.Seed, Defines: cfg.Defines,
-		NoAssets: !cfg.TestAssets, Batch: cfg.Batch,
+		NoAssets: !cfg.TestAssets, Batch: cfg.Batch, ChunkSize: cfg.ChunkSize, Reporter: cfg.Reporter,
+	}
+	if cfg.ChunkSize == 0 {
+		opts.ChunkSize = 100
 	}
 	if !cfg.BatchSet {
 		opts.Batch = 20
@@ -170,9 +173,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "dartgo test:", err)
 		return 2
 	}
-	if cfg.Reporter != "json" && cfg.Reporter != "silent" {
-		rep.Summarize(stdout)
-	}
+	rep.WriteNotes(stderr, cfg.Verbose)
 	if !rep.OK() {
 		return 1
 	}

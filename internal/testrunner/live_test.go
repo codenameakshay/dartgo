@@ -1,0 +1,137 @@
+package testrunner
+
+import (
+	"regexp"
+	"strconv"
+	"strings"
+	"testing"
+)
+
+var clock = regexp.MustCompile(`(?m)^\d\d:\d\d `)
+
+func liveOutput(t *testing.T, lines ...string) string {
+	t.Helper()
+	var out strings.Builder
+	l := newLiveReporter(&out)
+	st := NewShardState()
+	for _, line := range lines {
+		l.Feed(1, []byte(line))
+		st.Feed([]byte(line))
+	}
+	l.Finish(&Report{Results: st.Results(nil), Files: 1})
+	return clock.ReplaceAllString(out.String(), "MM:SS ")
+}
+
+const (
+	liveSuite = `{"suite":{"id":0,"platform":"vm","path":"/p/a_test.dart"},"type":"suite","time":0}`
+	liveLoad  = `{"test":{"id":1,"name":"loading /p/a_test.dart","suiteID":0,"groupIDs":[],"metadata":{"skip":false}},"type":"testStart","time":0}`
+	liveLoadD = `{"testID":1,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":1}`
+	liveGroup = `{"group":{"id":2,"suiteID":0,"parentID":null,"name":null,"testCount":3},"type":"group","time":1}`
+)
+
+func liveTestStart(id int, name string) string {
+	return `{"test":{"id":` + strconv.Itoa(id) + `,"name":"` + name + `","suiteID":0,"groupIDs":[2]},"type":"testStart","time":2}`
+}
+
+func liveTestDone(id int, result string, skipped bool) string {
+	sk := "false"
+	if skipped {
+		sk = "true"
+	}
+	return `{"testID":` + strconv.Itoa(id) + `,"result":"` + result + `","skipped":` + sk + `,"hidden":false,"type":"testDone","time":3}`
+}
+
+func TestLiveCompactAllPassed(t *testing.T) {
+	got := liveOutput(t, liveSuite, liveLoad, liveLoadD, liveGroup,
+		liveTestStart(3, "adds"), liveTestDone(3, "success", false),
+		`{"protocolVersion":"0.1.1","type":"start"}`,
+		liveTestStart(4, "subtracts"), liveTestDone(4, "success", false),
+		`{"success":true,"type":"done","time":9}`)
+	want := "MM:SS +0: loading /p/a_test.dart\n" +
+		"MM:SS +0: /p/a_test.dart: adds\n" +
+		"MM:SS +1: /p/a_test.dart: adds\n" +
+		"MM:SS +1: /p/a_test.dart: subtracts\n" +
+		"MM:SS +2: /p/a_test.dart: subtracts\n" +
+		"MM:SS +2: All tests passed!\n"
+	if got != want {
+		t.Fatalf("got:\n%s\nwant:\n%s", got, want)
+	}
+}
+
+func TestLiveCompactFailureBlockSkipAndSummary(t *testing.T) {
+	got := liveOutput(t, liveSuite, liveLoad, liveLoadD, liveGroup,
+		liveTestStart(3, "ok"), liveTestDone(3, "success", false),
+		liveTestStart(4, "later"), liveTestDone(4, "success", true),
+		liveTestStart(5, "bad"),
+		`{"testID":5,"messageType":"print","message":"hello","type":"print","time":4}`,
+		`{"testID":5,"error":"Expected: <3>\n  Actual: <2>","stackTrace":"package:test expect\nt.dart 5:3 main.<fn>","isFailure":true,"type":"error","time":5}`,
+		liveTestDone(5, "failure", false))
+	for _, want := range []string{
+		"MM:SS +1 ~1: /p/a_test.dart: later\n",
+		"hello\n",
+		"MM:SS +1 ~1 -1: /p/a_test.dart: bad [E]\n  Expected: <3>\n    Actual: <2>\n  package:test expect\n  t.dart 5:3 main.<fn>\n",
+		"MM:SS +1 ~1 -1: Some tests failed.\n\nFailing tests:\n  /p/a_test.dart: bad\n",
+	} {
+		if !strings.Contains(got, want) {
+			t.Errorf("output lacks %q:\n%s", want, got)
+		}
+	}
+	if strings.Contains(got, "All tests passed") {
+		t.Errorf("a failing run said it passed:\n%s", got)
+	}
+}
+
+func TestLiveCompactSkippedOnlyAndNoTests(t *testing.T) {
+	got := liveOutput(t, liveSuite, liveLoad, liveLoadD, liveGroup,
+		liveTestStart(3, "s"), liveTestDone(3, "success", true))
+	if !strings.HasSuffix(got, "MM:SS +0 ~1: All tests skipped.\n") {
+		t.Errorf("got:\n%s", got)
+	}
+	got = liveOutput(t, liveSuite, liveLoad, liveLoadD, liveGroup,
+		liveTestStart(3, "a"), liveTestDone(3, "success", false),
+		liveTestStart(4, "s"), liveTestDone(4, "success", true))
+	if !strings.HasSuffix(got, "MM:SS +1 ~1: 1 skipped test.\nMM:SS +1 ~1: All other tests passed!\n") {
+		t.Errorf("got:\n%s", got)
+	}
+	var out strings.Builder
+	l := newLiveReporter(&out)
+	l.Finish(&Report{})
+	if out.String() != "No tests ran.\n" {
+		t.Errorf("empty run printed %q", out.String())
+	}
+}
+
+func TestLiveFailureSummaryListsFourThenCount(t *testing.T) {
+	var out strings.Builder
+	var fails []TestResult
+	for _, n := range []string{"e", "d", "c", "b", "a", "f"} {
+		fails = append(fails, TestResult{File: "/p/x_test.dart", Name: n, Result: "failure"})
+	}
+	writeFailureSummary(&out, fails)
+	want := "\nFailing tests:\n  /p/x_test.dart: a\n  /p/x_test.dart: b\n  /p/x_test.dart: c\n  /p/x_test.dart: d\n  ... and 2 more\n"
+	if out.String() != want {
+		t.Fatalf("got %q want %q", out.String(), want)
+	}
+}
+
+func TestLiveShowsFailureOfCrashedTesterFromResults(t *testing.T) {
+	var out strings.Builder
+	l := newLiveReporter(&out)
+	l.Finish(&Report{Crashed: 1, Results: []TestResult{
+		{File: "/p/a_test.dart", Name: "(tester crashed)", Result: "error", Errors: []TestError{{Message: "boom"}}},
+	}})
+	got := clock.ReplaceAllString(out.String(), "MM:SS ")
+	if !strings.Contains(got, "/p/a_test.dart: (tester crashed) [E]\n  boom\n") || !strings.Contains(got, "Some tests failed.") {
+		t.Fatalf("got:\n%s", got)
+	}
+}
+
+func TestTruncateTextKeepsFirstAndLastWords(t *testing.T) {
+	text := "one two three four five six seven eight nine ten"
+	if got := truncateText(text, 40); got != "one ... five six seven eight nine ten" {
+		t.Fatalf("got %q", got)
+	}
+	if got := truncateText(text, 200); got != text {
+		t.Fatalf("got %q", got)
+	}
+}
