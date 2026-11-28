@@ -10738,14 +10738,14 @@ type GuardedPattern struct {
 	nodeBase
 	pattern    DartPattern
 	whenClause *WhenClause
-	variables  *OrderedMap[model.PatternVariableElementImpl]
+	variables  *model.OrderedMap[string, model.PatternVariableElementImpl]
 }
 
-func (n *GuardedPattern) Variables() *OrderedMap[model.PatternVariableElementImpl] {
+func (n *GuardedPattern) Variables() *model.OrderedMap[string, model.PatternVariableElementImpl] {
 	return n.variables
 }
 
-func (n *GuardedPattern) SetVariables(v *OrderedMap[model.PatternVariableElementImpl]) {
+func (n *GuardedPattern) SetVariables(v *model.OrderedMap[string, model.PatternVariableElementImpl]) {
 	n.variables = v
 }
 
@@ -18991,12 +18991,12 @@ type SuperConstructorInvocation struct {
 	period          *scanner.Token
 	constructorName *SimpleIdentifier
 	argumentList    *ArgumentList
-	element         model.ConstructorElementImpl
+	element         model.InternalConstructorElement
 }
 
-func (n *SuperConstructorInvocation) Element() model.ConstructorElementImpl { return n.element }
+func (n *SuperConstructorInvocation) Element() model.InternalConstructorElement { return n.element }
 
-func (n *SuperConstructorInvocation) SetElement(v model.ConstructorElementImpl) { n.element = v }
+func (n *SuperConstructorInvocation) SetElement(v model.InternalConstructorElement) { n.element = v }
 
 func NewSuperConstructorInvocation(argumentList *ArgumentList, constructorName *SimpleIdentifier, period *scanner.Token, superKeyword *scanner.Token) *SuperConstructorInvocation {
 	n := &SuperConstructorInvocation{}

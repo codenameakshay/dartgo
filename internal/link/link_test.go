@@ -240,7 +240,7 @@ typedef Alias<T extends num> = B<T>;
 				t.Fatalf("expected redirect to B<num>.named, got %v", constructor.RedirectedConstructor())
 			}
 			parameter := lib.Classes()[1].TypeParameters()[0]
-			if got := target.Substitution().Map()[parameter]; got == nil || !got.IsDartCoreNum() {
+			if got := target.Substitution().Map().Get(parameter); got == nil || !got.IsDartCoreNum() {
 				t.Errorf("substitution for %s = %v, want num", *parameter.Name(), got)
 			}
 			return

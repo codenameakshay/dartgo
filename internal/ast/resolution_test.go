@@ -83,11 +83,8 @@ func TestResolutionState(t *testing.T) {
 		t.Fatal("ReplaceWith")
 	}
 
-	m := NewOrderedMap[int]()
-	m.Set("b", 1)
-	m.Set("a", 2)
-	m.Set("b", 3)
-	if k := m.Keys(); len(k) != 2 || k[0] != "b" || m.Values()[0] != 3 {
-		t.Fatalf("ordered map %v %v", m.Keys(), m.Values())
+	info := &LocalVariableInfo{}
+	if info.IsPotentiallyMutatedInScope(nil) || info.PotentiallyMutatedInScope() != nil {
+		t.Fatal("empty LocalVariableInfo")
 	}
 }
