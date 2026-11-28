@@ -6548,11 +6548,11 @@ func (this *interfaceElementImplObj) LookUpInheritedConcreteSetter(setterName st
 
 func (this *interfaceElementImplObj) LookUpInheritedMethod(library LibraryElement, methodName string) MethodElement {
 
-	return rtAsNil[MethodElement](this.self.InheritanceManager().GetInherited(this.self, NewName_forLibrary(library, methodName)))
+	return rtTryCast[MethodElement](this.self.InheritanceManager().GetInherited(this.self, NewName_forLibrary(library, methodName)))
 }
 
 func (this *interfaceElementImplObj) LookupStaticGetter(name string, library LibraryElement) InternalGetterElement {
-	return rtAsNil[InternalGetterElement](rtFirstWhereOrNull(this.self._implementationsOfGetter(name), func(element InternalPropertyAccessorElement) bool {
+	return rtTryCast[InternalGetterElement](rtFirstWhereOrNull(this.self._implementationsOfGetter(name), func(element InternalPropertyAccessorElement) bool {
 		return element.IsStatic() && element.IsAccessibleIn(library)
 	}))
 }
@@ -6564,7 +6564,7 @@ func (this *interfaceElementImplObj) LookupStaticMethod(name string, library Lib
 }
 
 func (this *interfaceElementImplObj) LookupStaticSetter(name string, library LibraryElement) InternalSetterElement {
-	return rtAsNil[InternalSetterElement](rtFirstWhereOrNull(this.self._implementationsOfSetter(name), func(element InternalPropertyAccessorElement) bool {
+	return rtTryCast[InternalSetterElement](rtFirstWhereOrNull(this.self._implementationsOfSetter(name), func(element InternalPropertyAccessorElement) bool {
 		return element.IsStatic() && element.IsAccessibleIn(library)
 	}))
 }

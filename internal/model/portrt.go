@@ -70,6 +70,11 @@ func rtAsNil[T any](v any) T {
 	return v.(T)
 }
 
+func rtTryCast[T any](v any) T {
+	x, _ := v.(T)
+	return x
+}
+
 func rtTypeName(s string) any { return s }
 
 func rtTypeOf(v any) string { return fmt.Sprintf("%T", v) }

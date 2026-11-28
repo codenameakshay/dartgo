@@ -1,0 +1,24 @@
+package rt
+
+import (
+	"reflect"
+	"testing"
+)
+
+func TestTranslatedTryCast(t *testing.T) {
+	if got := TryInt("not an int"); got != nil {
+		t.Fatalf("failed int cast returned %v", got)
+	}
+	if got := TryInt(7); got == nil || *got != 7 {
+		t.Fatalf("int cast returned %v, want 7", got)
+	}
+	if got := TryList(nil); got != nil {
+		t.Fatalf("null list cast returned %v", got)
+	}
+	if got := TryList("not a list"); got != nil {
+		t.Fatalf("failed list cast returned %v", got)
+	}
+	if got := TryList([]int{7}); !reflect.DeepEqual(got, []int{7}) {
+		t.Fatalf("list cast returned %v, want [7]", got)
+	}
+}

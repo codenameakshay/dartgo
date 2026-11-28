@@ -681,7 +681,13 @@ extension SemAccess on Sem {
     final params = paramsOf(el, e.methodName.staticType);
     final owner = el?.enclosingElement;
     if (el is MethodElement && owner is ExtensionElement && isCoreExtension(owner)) {
-      if (name == 'tryCast') return 'rtAsNil[${goType(e.typeArgumentTypes!.first)}]($target)';
+      if (name == 'tryCast') {
+        final type = goType(e.typeArgumentTypes!.first);
+        final result = goType(e.staticType);
+        return result.startsWith('*')
+            ? 'rtTryBox[${result.substring(1)}]($target)'
+            : 'rtTryCast[$type]($target)';
+      }
       return coreCall(target, tt, e, targetNode: targetNode);
     }
     if (el is MethodElement && owner is ExtensionElement && !isCore(owner)) {
