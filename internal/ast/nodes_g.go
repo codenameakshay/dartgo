@@ -4,6 +4,7 @@ package ast
 
 import (
 	"github.com/codenameakshay/dartgo/internal/features"
+	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
@@ -372,6 +373,8 @@ type FormalParameter interface {
 	IsRequired() bool
 	IsRequiredNamed() bool
 	IsRequiredPositional() bool
+	DeclaredFragment() model.FormalParameterFragmentImpl
+	SetDeclaredFragment(model.FormalParameterFragmentImpl)
 }
 
 type FunctionBody interface {
@@ -522,6 +525,8 @@ type TypeAlias interface {
 type TypeAnnotation interface {
 	Node
 	isTypeAnnotation()
+	Type() model.TypeImpl
+	SetType(model.TypeImpl)
 }
 
 type TypedLiteral interface {
@@ -2830,7 +2835,12 @@ type ClassDeclaration struct {
 	implementsClause     *ImplementsClause
 	nativeClause         *NativeClause
 	body                 ClassBody
+	declaredFragment     model.ClassFragmentImpl
 }
+
+func (n *ClassDeclaration) DeclaredFragment() model.ClassFragmentImpl { return n.declaredFragment }
+
+func (n *ClassDeclaration) SetDeclaredFragment(v model.ClassFragmentImpl) { n.declaredFragment = v }
 
 func NewClassDeclaration(abstractKeyword *scanner.Token, augmentKeyword *scanner.Token, baseKeyword *scanner.Token, body ClassBody, classKeyword *scanner.Token, comment *Comment, extendsClause *ExtendsClause, finalKeyword *scanner.Token, implementsClause *ImplementsClause, interfaceKeyword *scanner.Token, metadata []*Annotation, mixinKeyword *scanner.Token, namePart ClassNamePart, nativeClause *NativeClause, sealedKeyword *scanner.Token, withClause *WithClause) *ClassDeclaration {
 	n := &ClassDeclaration{}
@@ -3135,7 +3145,12 @@ type ClassTypeAlias struct {
 	superclass           *NamedType
 	withClause           *WithClause
 	implementsClause     *ImplementsClause
+	declaredFragment     model.ClassFragmentImpl
 }
+
+func (n *ClassTypeAlias) DeclaredFragment() model.ClassFragmentImpl { return n.declaredFragment }
+
+func (n *ClassTypeAlias) SetDeclaredFragment(v model.ClassFragmentImpl) { n.declaredFragment = v }
 
 func NewClassTypeAlias(abstractKeyword *scanner.Token, augmentKeyword *scanner.Token, baseKeyword *scanner.Token, comment *Comment, equals *scanner.Token, finalKeyword *scanner.Token, implementsClause *ImplementsClause, interfaceKeyword *scanner.Token, metadata []*Annotation, mixinKeyword *scanner.Token, name *scanner.Token, sealedKeyword *scanner.Token, semicolon *scanner.Token, superclass *NamedType, typeParameters *TypeParameterList, typedefKeyword *scanner.Token, withClause *WithClause) *ClassTypeAlias {
 	n := &ClassTypeAlias{}
@@ -3545,16 +3560,21 @@ func (n *CommentReference) ReplaceChild(old, replacement Node) {
 
 type CompilationUnit struct {
 	nodeBase
-	beginToken      *scanner.Token
-	scriptTag       *ScriptTag
-	directives      NodeList[Directive]
-	declarations    NodeList[CompilationUnitMember]
-	endToken        *scanner.Token
-	lineInfo        *LineInfo
-	languageVersion features.LibraryLanguageVersion
-	featureSet      *features.FeatureSet
-	invalidNodes    []Node
+	beginToken       *scanner.Token
+	scriptTag        *ScriptTag
+	directives       NodeList[Directive]
+	declarations     NodeList[CompilationUnitMember]
+	endToken         *scanner.Token
+	lineInfo         *LineInfo
+	languageVersion  features.LibraryLanguageVersion
+	featureSet       *features.FeatureSet
+	invalidNodes     []Node
+	declaredFragment model.LibraryFragmentImpl
 }
+
+func (n *CompilationUnit) DeclaredFragment() model.LibraryFragmentImpl { return n.declaredFragment }
+
+func (n *CompilationUnit) SetDeclaredFragment(v model.LibraryFragmentImpl) { n.declaredFragment = v }
 
 func NewCompilationUnit(beginToken *scanner.Token, declarations []CompilationUnitMember, directives []Directive, endToken *scanner.Token, featureSet *features.FeatureSet, invalidNodes []Node, languageVersion features.LibraryLanguageVersion, lineInfo *LineInfo, scriptTag *ScriptTag) *CompilationUnit {
 	n := &CompilationUnit{}
@@ -4006,6 +4026,15 @@ type ConstructorDeclaration struct {
 	initializers          NodeList[ConstructorInitializer]
 	redirectedConstructor *ConstructorName
 	body                  FunctionBody
+	declaredFragment      model.ConstructorFragmentImpl
+}
+
+func (n *ConstructorDeclaration) DeclaredFragment() model.ConstructorFragmentImpl {
+	return n.declaredFragment
+}
+
+func (n *ConstructorDeclaration) SetDeclaredFragment(v model.ConstructorFragmentImpl) {
+	n.declaredFragment = v
 }
 
 func NewConstructorDeclaration(augmentKeyword *scanner.Token, body FunctionBody, comment *Comment, constKeyword *scanner.Token, externalKeyword *scanner.Token, factoryKeyword *scanner.Token, initializers []ConstructorInitializer, metadata []*Annotation, name *scanner.Token, newKeyword *scanner.Token, parameters *FormalParameterList, period *scanner.Token, redirectedConstructor *ConstructorName, separator *scanner.Token, typeName *SimpleIdentifier) *ConstructorDeclaration {
@@ -5916,6 +5945,15 @@ type EnumConstantDeclaration struct {
 	augmentKeyword       *scanner.Token
 	name                 *scanner.Token
 	arguments            *EnumConstantArguments
+	declaredFragment     model.FieldFragmentImpl
+}
+
+func (n *EnumConstantDeclaration) DeclaredFragment() model.FieldFragmentImpl {
+	return n.declaredFragment
+}
+
+func (n *EnumConstantDeclaration) SetDeclaredFragment(v model.FieldFragmentImpl) {
+	n.declaredFragment = v
 }
 
 func NewEnumConstantDeclaration(arguments *EnumConstantArguments, augmentKeyword *scanner.Token, comment *Comment, metadata []*Annotation, name *scanner.Token) *EnumConstantDeclaration {
@@ -6043,7 +6081,12 @@ type EnumDeclaration struct {
 	withClause           *WithClause
 	implementsClause     *ImplementsClause
 	body                 EnumBody
+	declaredFragment     model.EnumFragmentImpl
 }
+
+func (n *EnumDeclaration) DeclaredFragment() model.EnumFragmentImpl { return n.declaredFragment }
+
+func (n *EnumDeclaration) SetDeclaredFragment(v model.EnumFragmentImpl) { n.declaredFragment = v }
 
 func NewEnumDeclaration(augmentKeyword *scanner.Token, body EnumBody, comment *Comment, enumKeyword *scanner.Token, implementsClause *ImplementsClause, metadata []*Annotation, namePart ClassNamePart, withClause *WithClause) *EnumDeclaration {
 	n := &EnumDeclaration{}
@@ -6596,6 +6639,15 @@ type ExtensionDeclaration struct {
 	typeParameters       *TypeParameterList
 	onClause             *ExtensionOnClause
 	body                 ClassBody
+	declaredFragment     model.ExtensionFragmentImpl
+}
+
+func (n *ExtensionDeclaration) DeclaredFragment() model.ExtensionFragmentImpl {
+	return n.declaredFragment
+}
+
+func (n *ExtensionDeclaration) SetDeclaredFragment(v model.ExtensionFragmentImpl) {
+	n.declaredFragment = v
 }
 
 func NewExtensionDeclaration(augmentKeyword *scanner.Token, body ClassBody, comment *Comment, extensionKeyword *scanner.Token, metadata []*Annotation, name *scanner.Token, onClause *ExtensionOnClause, typeKeyword *scanner.Token, typeParameters *TypeParameterList) *ExtensionDeclaration {
@@ -6977,6 +7029,15 @@ type ExtensionTypeDeclaration struct {
 	namePart             ClassNamePart
 	implementsClause     *ImplementsClause
 	body                 ClassBody
+	declaredFragment     model.ExtensionTypeFragmentImpl
+}
+
+func (n *ExtensionTypeDeclaration) DeclaredFragment() model.ExtensionTypeFragmentImpl {
+	return n.declaredFragment
+}
+
+func (n *ExtensionTypeDeclaration) SetDeclaredFragment(v model.ExtensionTypeFragmentImpl) {
+	n.declaredFragment = v
 }
 
 func NewExtensionTypeDeclaration(augmentKeyword *scanner.Token, body ClassBody, comment *Comment, extensionKeyword *scanner.Token, implementsClause *ImplementsClause, metadata []*Annotation, namePart ClassNamePart, typeKeyword *scanner.Token) *ExtensionTypeDeclaration {
@@ -7302,6 +7363,15 @@ type FieldFormalParameter struct {
 	kind                   ParameterKind
 	thisKeyword            *scanner.Token
 	period                 *scanner.Token
+	declaredFragment       model.FormalParameterFragmentImpl
+}
+
+func (n *FieldFormalParameter) DeclaredFragment() model.FormalParameterFragmentImpl {
+	return n.declaredFragment
+}
+
+func (n *FieldFormalParameter) SetDeclaredFragment(v model.FormalParameterFragmentImpl) {
+	n.declaredFragment = v
 }
 
 func NewFieldFormalParameter(comment *Comment, constFinalOrVarKeyword *scanner.Token, covariantKeyword *scanner.Token, defaultClause *FormalParameterDefaultClause, functionTypedSuffix *FunctionTypedFormalParameterSuffix, kind ParameterKind, metadata []*Annotation, name *scanner.Token, period *scanner.Token, requiredKeyword *scanner.Token, thisKeyword *scanner.Token, type_ TypeAnnotation) *FieldFormalParameter {
@@ -8525,6 +8595,15 @@ type FunctionDeclaration struct {
 	propertyKeyword      *scanner.Token
 	name                 *scanner.Token
 	functionExpression   *FunctionExpression
+	declaredFragment     model.ExecutableFragmentImpl
+}
+
+func (n *FunctionDeclaration) DeclaredFragment() model.ExecutableFragmentImpl {
+	return n.declaredFragment
+}
+
+func (n *FunctionDeclaration) SetDeclaredFragment(v model.ExecutableFragmentImpl) {
+	n.declaredFragment = v
 }
 
 func NewFunctionDeclaration(augmentKeyword *scanner.Token, comment *Comment, externalKeyword *scanner.Token, functionExpression *FunctionExpression, metadata []*Annotation, name *scanner.Token, propertyKeyword *scanner.Token, returnType TypeAnnotation) *FunctionDeclaration {
@@ -8758,6 +8837,15 @@ type FunctionExpression struct {
 	parameters              *FormalParameterList
 	body                    FunctionBody
 	wasFunctionTypeSupplied bool
+	declaredFragment        model.ExecutableFragmentImpl
+}
+
+func (n *FunctionExpression) DeclaredFragment() model.ExecutableFragmentImpl {
+	return n.declaredFragment
+}
+
+func (n *FunctionExpression) SetDeclaredFragment(v model.ExecutableFragmentImpl) {
+	n.declaredFragment = v
 }
 
 func NewFunctionExpression(body FunctionBody, parameters *FormalParameterList, typeParameters *TypeParameterList) *FunctionExpression {
@@ -9171,6 +9259,13 @@ type FunctionTypeAlias struct {
 	returnType           TypeAnnotation
 	typeParameters       *TypeParameterList
 	parameters           *FormalParameterList
+	declaredFragment     model.TypeAliasFragmentImpl
+}
+
+func (n *FunctionTypeAlias) DeclaredFragment() model.TypeAliasFragmentImpl { return n.declaredFragment }
+
+func (n *FunctionTypeAlias) SetDeclaredFragment(v model.TypeAliasFragmentImpl) {
+	n.declaredFragment = v
 }
 
 func NewFunctionTypeAlias(augmentKeyword *scanner.Token, comment *Comment, metadata []*Annotation, name *scanner.Token, parameters *FormalParameterList, returnType TypeAnnotation, semicolon *scanner.Token, typeParameters *TypeParameterList, typedefKeyword *scanner.Token) *FunctionTypeAlias {
@@ -9442,12 +9537,26 @@ func (n *FunctionTypedFormalParameterSuffix) ReplaceChild(old, replacement Node)
 
 type GenericFunctionType struct {
 	nodeBase
-	returnType      TypeAnnotation
-	functionKeyword *scanner.Token
-	typeParameters  *TypeParameterList
-	parameters      *FormalParameterList
-	question        *scanner.Token
+	returnType       TypeAnnotation
+	functionKeyword  *scanner.Token
+	typeParameters   *TypeParameterList
+	parameters       *FormalParameterList
+	question         *scanner.Token
+	declaredFragment model.GenericFunctionTypeFragmentImpl
+	type_            model.TypeImpl
 }
+
+func (n *GenericFunctionType) DeclaredFragment() model.GenericFunctionTypeFragmentImpl {
+	return n.declaredFragment
+}
+
+func (n *GenericFunctionType) SetDeclaredFragment(v model.GenericFunctionTypeFragmentImpl) {
+	n.declaredFragment = v
+}
+
+func (n *GenericFunctionType) Type() model.TypeImpl { return n.type_ }
+
+func (n *GenericFunctionType) SetType(v model.TypeImpl) { n.type_ = v }
 
 func NewGenericFunctionType(functionKeyword *scanner.Token, parameters *FormalParameterList, question *scanner.Token, returnType TypeAnnotation, typeParameters *TypeParameterList) *GenericFunctionType {
 	n := &GenericFunctionType{}
@@ -9572,7 +9681,12 @@ type GenericTypeAlias struct {
 	typeParameters       *TypeParameterList
 	equals               *scanner.Token
 	type_                TypeAnnotation
+	declaredFragment     model.TypeAliasFragmentImpl
 }
+
+func (n *GenericTypeAlias) DeclaredFragment() model.TypeAliasFragmentImpl { return n.declaredFragment }
+
+func (n *GenericTypeAlias) SetDeclaredFragment(v model.TypeAliasFragmentImpl) { n.declaredFragment = v }
 
 func NewGenericTypeAlias(augmentKeyword *scanner.Token, comment *Comment, equals *scanner.Token, metadata []*Annotation, name *scanner.Token, semicolon *scanner.Token, type_ TypeAnnotation, typeParameters *TypeParameterList, typedefKeyword *scanner.Token) *GenericTypeAlias {
 	n := &GenericTypeAlias{}
@@ -10528,9 +10642,14 @@ func (n *ImportDirective) ReplaceChild(old, replacement Node) {
 
 type ImportPrefixReference struct {
 	nodeBase
-	name   *scanner.Token
-	period *scanner.Token
+	name    *scanner.Token
+	period  *scanner.Token
+	element model.Element
 }
+
+func (n *ImportPrefixReference) Element() model.Element { return n.element }
+
+func (n *ImportPrefixReference) SetElement(v model.Element) { n.element = v }
 
 func NewImportPrefixReference(name *scanner.Token, period *scanner.Token) *ImportPrefixReference {
 	n := &ImportPrefixReference{}
@@ -11381,7 +11500,12 @@ type LibraryDirective struct {
 	libraryKeyword       *scanner.Token
 	name                 *DottedName
 	semicolon            *scanner.Token
+	element              model.LibraryElement
 }
+
+func (n *LibraryDirective) Element() model.LibraryElement { return n.element }
+
+func (n *LibraryDirective) SetElement(v model.LibraryElement) { n.element = v }
 
 func NewLibraryDirective(comment *Comment, libraryKeyword *scanner.Token, metadata []*Annotation, name *DottedName, semicolon *scanner.Token) *LibraryDirective {
 	n := &LibraryDirective{}
@@ -12210,6 +12334,15 @@ type MethodDeclaration struct {
 	typeParameters       *TypeParameterList
 	parameters           *FormalParameterList
 	body                 FunctionBody
+	declaredFragment     model.ExecutableFragmentImpl
+}
+
+func (n *MethodDeclaration) DeclaredFragment() model.ExecutableFragmentImpl {
+	return n.declaredFragment
+}
+
+func (n *MethodDeclaration) SetDeclaredFragment(v model.ExecutableFragmentImpl) {
+	n.declaredFragment = v
 }
 
 func NewMethodDeclaration(augmentKeyword *scanner.Token, body FunctionBody, comment *Comment, externalKeyword *scanner.Token, metadata []*Annotation, modifierKeyword *scanner.Token, name *scanner.Token, operatorKeyword *scanner.Token, parameters *FormalParameterList, propertyKeyword *scanner.Token, returnType TypeAnnotation, typeParameters *TypeParameterList) *MethodDeclaration {
@@ -12614,7 +12747,12 @@ type MixinDeclaration struct {
 	onClause             *MixinOnClause
 	implementsClause     *ImplementsClause
 	body                 ClassBody
+	declaredFragment     model.MixinFragmentImpl
 }
+
+func (n *MixinDeclaration) DeclaredFragment() model.MixinFragmentImpl { return n.declaredFragment }
+
+func (n *MixinDeclaration) SetDeclaredFragment(v model.MixinFragmentImpl) { n.declaredFragment = v }
 
 func NewMixinDeclaration(augmentKeyword *scanner.Token, baseKeyword *scanner.Token, body ClassBody, comment *Comment, implementsClause *ImplementsClause, metadata []*Annotation, mixinKeyword *scanner.Token, name *scanner.Token, onClause *MixinOnClause, typeParameters *TypeParameterList) *MixinDeclaration {
 	n := &MixinDeclaration{}
@@ -12943,7 +13081,17 @@ type NamedType struct {
 	name          *scanner.Token
 	typeArguments *TypeArgumentList
 	question      *scanner.Token
+	element       model.Element
+	type_         model.TypeImpl
 }
+
+func (n *NamedType) Element() model.Element { return n.element }
+
+func (n *NamedType) SetElement(v model.Element) { n.element = v }
+
+func (n *NamedType) Type() model.TypeImpl { return n.type_ }
+
+func (n *NamedType) SetType(v model.TypeImpl) { n.type_ = v }
 
 func NewNamedType(importPrefix *ImportPrefixReference, name *scanner.Token, question *scanner.Token, typeArguments *TypeArgumentList) *NamedType {
 	n := &NamedType{}
@@ -15008,6 +15156,15 @@ type PrimaryConstructorDeclaration struct {
 	typeParameters   *TypeParameterList
 	constructorName  *PrimaryConstructorName
 	formalParameters *FormalParameterList
+	declaredFragment model.ConstructorFragmentImpl
+}
+
+func (n *PrimaryConstructorDeclaration) DeclaredFragment() model.ConstructorFragmentImpl {
+	return n.declaredFragment
+}
+
+func (n *PrimaryConstructorDeclaration) SetDeclaredFragment(v model.ConstructorFragmentImpl) {
+	n.declaredFragment = v
 }
 
 func NewPrimaryConstructorDeclaration(constKeyword *scanner.Token, constructorName *PrimaryConstructorName, formalParameters *FormalParameterList, typeName *scanner.Token, typeParameters *TypeParameterList) *PrimaryConstructorDeclaration {
@@ -15571,7 +15728,12 @@ type RecordTypeAnnotation struct {
 	namedFields      *RecordTypeAnnotationNamedFields
 	rightParenthesis *scanner.Token
 	question         *scanner.Token
+	type_            model.TypeImpl
 }
+
+func (n *RecordTypeAnnotation) Type() model.TypeImpl { return n.type_ }
+
+func (n *RecordTypeAnnotation) SetType(v model.TypeImpl) { n.type_ = v }
 
 func NewRecordTypeAnnotation(leftParenthesis *scanner.Token, namedFields *RecordTypeAnnotationNamedFields, positionalFields []*RecordTypeAnnotationPositionalField, question *scanner.Token, rightParenthesis *scanner.Token) *RecordTypeAnnotation {
 	n := &RecordTypeAnnotation{}
@@ -16006,6 +16168,15 @@ type RegularFormalParameter struct {
 	functionTypedSuffix    *FunctionTypedFormalParameterSuffix
 	defaultClause          *FormalParameterDefaultClause
 	kind                   ParameterKind
+	declaredFragment       model.FormalParameterFragmentImpl
+}
+
+func (n *RegularFormalParameter) DeclaredFragment() model.FormalParameterFragmentImpl {
+	return n.declaredFragment
+}
+
+func (n *RegularFormalParameter) SetDeclaredFragment(v model.FormalParameterFragmentImpl) {
+	n.declaredFragment = v
 }
 
 func NewRegularFormalParameter(comment *Comment, constFinalOrVarKeyword *scanner.Token, covariantKeyword *scanner.Token, defaultClause *FormalParameterDefaultClause, functionTypedSuffix *FunctionTypedFormalParameterSuffix, kind ParameterKind, metadata []*Annotation, name *scanner.Token, requiredKeyword *scanner.Token, type_ TypeAnnotation) *RegularFormalParameter {
@@ -16800,8 +16971,13 @@ func (n *ShowCombinator) ReplaceChild(old, replacement Node) {
 
 type SimpleIdentifier struct {
 	nodeBase
-	token *scanner.Token
+	token   *scanner.Token
+	element model.Element
 }
+
+func (n *SimpleIdentifier) Element() model.Element { return n.element }
+
+func (n *SimpleIdentifier) SetElement(v model.Element) { n.element = v }
 
 func NewSimpleIdentifier(token *scanner.Token) *SimpleIdentifier {
 	n := &SimpleIdentifier{}
@@ -17323,6 +17499,15 @@ type SuperFormalParameter struct {
 	kind                   ParameterKind
 	superKeyword           *scanner.Token
 	period                 *scanner.Token
+	declaredFragment       model.FormalParameterFragmentImpl
+}
+
+func (n *SuperFormalParameter) DeclaredFragment() model.FormalParameterFragmentImpl {
+	return n.declaredFragment
+}
+
+func (n *SuperFormalParameter) SetDeclaredFragment(v model.FormalParameterFragmentImpl) {
+	n.declaredFragment = v
 }
 
 func NewSuperFormalParameter(comment *Comment, constFinalOrVarKeyword *scanner.Token, covariantKeyword *scanner.Token, defaultClause *FormalParameterDefaultClause, functionTypedSuffix *FunctionTypedFormalParameterSuffix, kind ParameterKind, metadata []*Annotation, name *scanner.Token, period *scanner.Token, requiredKeyword *scanner.Token, superKeyword *scanner.Token, type_ TypeAnnotation) *SuperFormalParameter {
@@ -18840,6 +19025,13 @@ type TypeParameter struct {
 	name                 *scanner.Token
 	extendsKeyword       *scanner.Token
 	bound                TypeAnnotation
+	declaredFragment     model.TypeParameterFragmentImpl
+}
+
+func (n *TypeParameter) DeclaredFragment() model.TypeParameterFragmentImpl { return n.declaredFragment }
+
+func (n *TypeParameter) SetDeclaredFragment(v model.TypeParameterFragmentImpl) {
+	n.declaredFragment = v
 }
 
 func NewTypeParameter(bound TypeAnnotation, comment *Comment, extendsKeyword *scanner.Token, metadata []*Annotation, name *scanner.Token, varianceKeyword *scanner.Token) *TypeParameter {
@@ -19036,6 +19228,15 @@ type VariableDeclaration struct {
 	equals               *scanner.Token
 	initializer          Expression
 	hasInitializer       bool
+	declaredFragment     model.VariableFragmentImpl
+}
+
+func (n *VariableDeclaration) DeclaredFragment() model.VariableFragmentImpl {
+	return n.declaredFragment
+}
+
+func (n *VariableDeclaration) SetDeclaredFragment(v model.VariableFragmentImpl) {
+	n.declaredFragment = v
 }
 
 func NewVariableDeclaration(comment *Comment, equals *scanner.Token, initializer Expression, metadata []*Annotation, name *scanner.Token) *VariableDeclaration {
