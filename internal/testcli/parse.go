@@ -83,7 +83,7 @@ var options = []option{
 	{"run-skipped", 0, negatableOpt},
 	{"test-assets", 0, negatableOpt},
 	{"pub", 0, negatableOpt},
-	{"verbose", 'v', flagOpt},
+	{"dartgo-verbose", 0, flagOpt},
 	{"dartgo-results", 0, valueOpt},
 	{"dartgo-idle-timeout", 0, valueOpt},
 	{"dartgo-tester-concurrency", 0, valueOpt},
@@ -211,7 +211,7 @@ func Parse(args []string, cwd string) (cfg Config, handoff string) {
 	cfg.PlainNames = values["plain-name"]
 	cfg.UpdateGoldens = flags["update-goldens"]
 	cfg.IgnoreTimeouts = flags["ignore-timeouts"]
-	cfg.Verbose = flags["verbose"]
+	cfg.Verbose = flags["dartgo-verbose"]
 	cfg.CompileOnly = flags["dartgo-compile-only"]
 	if v, ok := flags["fail-fast"]; ok {
 		cfg.FailFast = v
@@ -378,6 +378,9 @@ func resolveDefines(files, defines []string, cwd string) ([]string, string) {
 		}
 		if !strings.HasPrefix(strings.TrimSpace(string(b)), "{") {
 			return nil, "--dart-define-from-file with an env file"
+		}
+		if !json.Valid(b) {
+			return nil, "unparsable --dart-define-from-file"
 		}
 		dec := json.NewDecoder(bytes.NewReader(b))
 		dec.UseNumber()
