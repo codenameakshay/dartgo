@@ -13,9 +13,10 @@ type Item struct {
 	Solo   bool
 }
 
-// Job is one tester process: the files it runs.
+// Job is one tester process: the files it runs, all from one compiled chunk.
 type Job struct {
 	Files []string
+	Chunk int
 }
 
 // Weights costs each file by its previous duration when known, else by size
@@ -43,59 +44,85 @@ func Weights(files []TestFile, timings map[string]float64) []Item {
 	return items
 }
 
-// Plan spreads items over k slots, longest first onto the least loaded slot.
-// A solo item gets its own job and pays soloCost for the extra process start.
-// Each slot runs its jobs one after another: its ordinary files in jobs of at
-// most batch files (0 for one job), then its solo jobs. A fresh tester per batch
-// bounds what a long-lived tester accumulates. Empty slots are dropped.
-func Plan(items []Item, k int, soloCost float64, batch int) [][]Job {
+// SplitChunks cuts items, in path order, into the fewest chunks of at most
+// size items, of nearly equal length. A size under 1 keeps one chunk.
+func SplitChunks(items []Item, size int) [][]Item {
+	if len(items) == 0 {
+		return nil
+	}
+	sorted := append([]Item(nil), items...)
+	sort.SliceStable(sorted, func(i, j int) bool { return sorted[i].Path < sorted[j].Path })
+	n := 1
+	if size > 0 {
+		n = (len(sorted) + size - 1) / size
+	}
+	chunks := make([][]Item, 0, n)
+	for i := 0; i < n; i++ {
+		chunks = append(chunks, sorted[i*len(sorted)/n:(i+1)*len(sorted)/n])
+	}
+	return chunks
+}
+
+// PlanJobs turns chunks into the queue testers pull from, in chunk order. Each
+// chunk's ordinary files are balanced over k jobs (more when a job would hold
+// over batch files), the longest first. A solo item gets its own job after
+// them. A fresh tester per job bounds what a long-lived one accumulates.
+func PlanJobs(chunks [][]Item, k, batch int) []Job {
 	if k < 1 {
 		k = 1
 	}
-	sorted := append([]Item(nil), items...)
-	sort.SliceStable(sorted, func(i, j int) bool {
-		if sorted[i].Weight != sorted[j].Weight {
-			return sorted[i].Weight > sorted[j].Weight
-		}
-		return sorted[i].Path < sorted[j].Path
-	})
-	load := make([]float64, k)
-	normal := make([][]string, k)
-	solo := make([][]string, k)
-	for _, it := range sorted {
-		best := 0
-		for i := range load {
-			if load[i] < load[best] {
-				best = i
+	var jobs []Job
+	for c, items := range chunks {
+		var normal, solo []Item
+		for _, it := range items {
+			if it.Solo {
+				solo = append(solo, it)
+			} else {
+				normal = append(normal, it)
 			}
 		}
-		load[best] += it.Weight
-		if it.Solo {
-			load[best] += soloCost
-			solo[best] = append(solo[best], it.Path)
-		} else {
-			normal[best] = append(normal[best], it.Path)
+		byWeight := func(s []Item) {
+			sort.SliceStable(s, func(i, j int) bool {
+				if s[i].Weight != s[j].Weight {
+					return s[i].Weight > s[j].Weight
+				}
+				return s[i].Path < s[j].Path
+			})
 		}
-	}
-	var slots [][]Job
-	for i := 0; i < k; i++ {
-		var jobs []Job
-		for rest := normal[i]; len(rest) > 0; {
-			n := len(rest)
-			if batch > 0 && n > batch {
-				n = batch
+		byWeight(normal)
+		byWeight(solo)
+		bins := min(len(normal), k)
+		if batch > 0 {
+			bins = max(bins, (len(normal)+batch-1)/batch)
+		}
+		load := make([]float64, bins)
+		files := make([][]string, bins)
+		for _, it := range normal {
+			best := -1
+			for i := range load {
+				if batch > 0 && len(files[i]) >= batch {
+					continue
+				}
+				if best < 0 || load[i] < load[best] {
+					best = i
+				}
 			}
-			jobs = append(jobs, Job{Files: rest[:n]})
-			rest = rest[n:]
+			load[best] += it.Weight
+			files[best] = append(files[best], it.Path)
 		}
-		for _, p := range solo[i] {
-			jobs = append(jobs, Job{Files: []string{p}})
+		order := make([]int, bins)
+		for i := range order {
+			order[i] = i
 		}
-		if len(jobs) > 0 {
-			slots = append(slots, jobs)
+		sort.SliceStable(order, func(a, b int) bool { return load[order[a]] > load[order[b]] })
+		for _, i := range order {
+			jobs = append(jobs, Job{Files: files[i], Chunk: c})
+		}
+		for _, it := range solo {
+			jobs = append(jobs, Job{Files: []string{it.Path}, Chunk: c})
 		}
 	}
-	return slots
+	return jobs
 }
 
 // LoadTimings reads per-file seconds saved by an earlier run.

@@ -24,7 +24,7 @@ func TestTesterArgsCarryEveryFilter(t *testing.T) {
 }
 
 func TestFrontendArgsCarryDefines(t *testing.T) {
-	args := (Env{}).frontendArgs("/p", "/o.dill", "/s.dart", "", []string{"A=1", "B=two words"})
+	args := (Env{}).frontendArgs("/p", "/o.dill", []string{"A=1", "B=two words"})
 	var seen []string
 	for _, a := range args {
 		if len(a) > 2 && a[:2] == "-D" && (a == "-DA=1" || a == "-DB=two words") {
