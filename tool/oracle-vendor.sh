@@ -13,8 +13,8 @@ for f in src/summary/element_text.dart src/summary/resolved_ast_printer.dart uti
     echo "// Vendored from pkg/analyzer/test/$f by tool/oracle-vendor.sh. Do not edit."
     echo "// ignore_for_file: invalid_use_of_visible_for_testing_member, deprecated_member_use, unnecessary_import"
     sed \
-      -e "s#package:analyzer_utilities/testing/tree_string_sink.dart#package:dartgo_oracle/vendor/tree_string_sink.dart#" \
-      -e "s#package:test/test.dart#package:dartgo_oracle/vendor/expect.dart#" \
+      -e "s#^import 'package:analyzer_utilities/testing/tree_string_sink.dart';#import 'package:dartgo_oracle/vendor/tree_string_sink.dart';#" \
+      -e "s#^import 'package:test/test.dart';#import 'package:dartgo_oracle/vendor/expect.dart';#" \
       -e "s#^import '\(\.\./\)*\(util/\)\{0,1\}\(element_printer\)\.dart';#import 'element_printer.dart';#" \
       "$t/$f"
   } > "$dst"

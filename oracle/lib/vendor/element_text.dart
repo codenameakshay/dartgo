@@ -1086,7 +1086,7 @@ class _Element2Writer extends _AbstractElementWriter {
       _sink.writeHeaderFlags(f.flagsForTesting);
 
       var uriStr = f.source.uri.toString();
-      if (uriStr == 'package:dartgo_oracle/vendor/expect.dart') {
+      if (uriStr == 'package:test/test.dart') {
         _sink.write('<testLibraryFragment>');
       } else {
         _sink.write(uriStr);

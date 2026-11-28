@@ -22,7 +22,9 @@ import 'package:crypto/crypto.dart' show sha256;
 import 'package:linter/src/rules.dart' show registerLintRules;
 import 'package:path/path.dart' as p;
 
-final MemoryByteStore sharedByteStore = MemoryByteStore();
+MemoryByteStore sharedByteStore = MemoryByteStore();
+
+void resetByteStore() => sharedByteStore = MemoryByteStore();
 
 class Scrub {
   final String root;

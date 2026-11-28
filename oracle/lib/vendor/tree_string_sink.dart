@@ -31,9 +31,9 @@ class TreeStringSink {
   }
 
   void writeHeaderFlags(Map<String, bool> flags) {
-    for (var entry in flags.entries) {
-      if (entry.value) {
-        write(entry.key);
+    for (var key in flags.keys.toList()..sort()) {
+      if (flags[key]!) {
+        write(key);
         write(' ');
       }
     }
