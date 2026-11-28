@@ -2,10 +2,7 @@
 
 package libgraph
 
-import (
-	"io"
-	"os"
-)
+import "os"
 
 // readSource reads the file into *buf. The result is only valid until the buffer is reused.
 func readSource(path string, buf *[]byte) ([]byte, error) {
@@ -18,21 +15,8 @@ func readSource(path string, buf *[]byte) ([]byte, error) {
 	if err != nil {
 		return nil, err
 	}
-	if !info.Mode().IsRegular() {
+	if !info.Mode().IsRegular() || info.Size() < 0 {
 		return nil, os.ErrInvalid
 	}
-	b := sized(buf, int(info.Size()))
-	n, err := io.ReadFull(f, b)
-	if err != nil && err != io.ErrUnexpectedEOF && err != io.EOF {
-		return nil, err
-	}
-	*buf = b[:n]
-	return *buf, nil
-}
-
-func sized(buf *[]byte, size int) []byte {
-	if cap(*buf) < size {
-		*buf = make([]byte, size)
-	}
-	return (*buf)[:size]
+	return readSourceBytes(buf, info.Size(), f.Read)
 }
