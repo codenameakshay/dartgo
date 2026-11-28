@@ -6,8 +6,14 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/codenameakshay/dartgo/internal/libgraph"
+	"github.com/codenameakshay/dartgo/internal/link"
+	"github.com/codenameakshay/dartgo/internal/model"
+	"github.com/codenameakshay/dartgo/internal/project"
 )
 
 // TestResolvedFixtures resolves a few resolution fixtures end to end (link, then
@@ -61,6 +67,84 @@ func TestResolvedFixtures(t *testing.T) {
 				}
 			}
 		})
+	}
+}
+
+func TestResolvedMalformed(t *testing.T) {
+	sdk := dartSDK("")
+	if sdk == "" {
+		t.Skip("no Dart SDK")
+	}
+	check := func(t *testing.T, path string) {
+		t.Helper()
+		var out bytes.Buffer
+		if err := runResolved(&out, "dump", path, sdk, nil); err != nil {
+			t.Fatal(err)
+		}
+		if !strings.Contains(out.String(), "CompilationUnit") {
+			t.Fatalf("no resolved unit:\n%s", &out)
+		}
+	}
+	t.Run("non_method_call", func(t *testing.T) {
+		path := writeResolvedSource(t, t.TempDir(), "invalid.dart", `
+class C { int get call => 1; }
+int Function() convert(C value) => value;
+`)
+		check(t, path)
+	})
+	errs, err := filepath.Glob("../../testdata/errors/*.dart")
+	if err != nil || len(errs) == 0 {
+		t.Fatalf("no malformed inputs: %v", err)
+	}
+	for _, path := range errs {
+		t.Run(filepath.Base(path), func(t *testing.T) { check(t, path) })
+	}
+	for _, name := range []string{
+		"assignment__test_compound_plus_int_context_int",
+		"record_literal__test_hasContext_named_extraInContext",
+		"field_promotion__test_super_get_inGenericClass",
+	} {
+		t.Run(name, func(t *testing.T) {
+			files, err := filepath.Glob(filepath.Join("../../testdata/fixtures/resolution", name, "lib", "*.dart"))
+			if err != nil || len(files) == 0 {
+				t.Fatalf("no fixture sources: %v", err)
+			}
+			input, err := os.ReadFile(files[0])
+			if err != nil {
+				t.Fatal(err)
+			}
+			for i := 1; i < 4; i++ {
+				t.Run(strconv.Itoa(i), func(t *testing.T) {
+					path := writeResolvedSource(t, t.TempDir(), filepath.Base(files[0]), string(input[:len(input)*i/4]))
+					check(t, path)
+				})
+			}
+		})
+	}
+}
+
+func TestInheritedGetterIsNotAMethod(t *testing.T) {
+	sdk := dartSDK("")
+	if sdk == "" {
+		t.Skip("no Dart SDK")
+	}
+	dir := t.TempDir()
+	path := writeResolvedSource(t, dir, "main.dart", "class A { int get call => 1; } class B extends A {}")
+	g := libgraph.New(libgraph.NewContext(project.Locate(dir)[0], sdk, nil))
+	g.Discover([]string{path})
+	file := g.Add(path)
+	g.ComputeCycles([]*libgraph.File{file})
+	res, err := link.LinkProject(g, elementsParse(true))
+	if err != nil {
+		t.Fatal(err)
+	}
+	lib := res.Libraries[file.URIString()]
+	class := lib.Classes()[1]
+	if class.(model.InterfaceElementImpl).GetInheritedMember(model.NewName(nil, "call")) == nil {
+		t.Fatal("fixture did not inherit the getter")
+	}
+	if got := class.(model.InterfaceElementImpl).LookUpInheritedMethod(lib, "call"); got != nil {
+		t.Fatalf("getter was returned as a method: %v", got)
 	}
 }
 
