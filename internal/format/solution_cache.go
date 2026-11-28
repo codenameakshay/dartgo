@@ -11,8 +11,8 @@ type SolutionCache struct {
 	Style       *FormattingStyle
 	cache       map[solutionKey]*Solution
 	writers     []*CodeWriter
+	epoch       uint32
 	bindVisitor bindVisitor
-	nodes       []stateNode
 }
 
 func NewSolutionCache(style *FormattingStyle) *SolutionCache {
@@ -31,4 +31,10 @@ func (c *SolutionCache) Find(root Piece, parent *Solution, pageWidth, indent, su
 	s := NewSolver(c, pageWidth, indent, subsequentIndent).Format(root, stateIfBound)
 	c.cache[key] = s
 	return s
+}
+
+// nextEpoch returns a value no line of this cache's writers has used yet.
+func (c *SolutionCache) nextEpoch() uint32 {
+	c.epoch++
+	return c.epoch
 }
