@@ -246,6 +246,7 @@
     "InterfaceElementImpl._nonNullableInstance",
     "InterfaceElementImpl._nullableInstance",
     "InterfaceElementImpl._thisType",
+    "LibraryFragmentScope._extensions",
     "FragmentImpl.readFlags",
     "FragmentImpl.writeFlags",
     "ElementAnnotationImpl.constantEvaluationErrors",
@@ -371,6 +372,7 @@
     "InterfaceElementImpl.instantiateImpl",
     "InterfaceElementImpl.thisType",
     "InterfaceElementImpl.resetCachedAllSupertypes",
+    "LibraryFragmentScope.accessibleExtensions",
     "Substitution.fromInterfaceType",
     "InterfaceTypeImpl.withNullability",
     "InterfaceTypeImpl.superclass",
@@ -405,6 +407,9 @@
       "superclassF atomic.Pointer[typeBox]",
       "interfacesF atomic.Pointer[listBox]",
       "mixinsF atomic.Pointer[listBox]"
+    ],
+    "LibraryFragmentScope": [
+      "extensionsF atomic.Pointer[[]ExtensionElement]"
     ],
     "LibraryElementImpl": [
       "frozenF atomic.Bool"
