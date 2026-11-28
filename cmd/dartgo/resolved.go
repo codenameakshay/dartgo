@@ -13,12 +13,13 @@ import (
 	"strings"
 
 	"github.com/codenameakshay/dartgo/internal/libgraph"
+	"github.com/codenameakshay/dartgo/internal/link"
 	"github.com/codenameakshay/dartgo/internal/project"
 )
 
 // resolvedGraph links g and returns the resolved syntax tree text of each analyzed file
 // by path. It is set by resolved_link.go.
-var resolvedGraph func(g *libgraph.Graph, analyzed []string) (map[string]string, error)
+var resolvedGraph func(shared *link.Shared, g *libgraph.Graph, analyzed []string) (map[string]string, error)
 
 // resolvedMain is oracle/bin/resolved.dart: `hash <root>` prints one line per analyzed
 // file (path, line count, sha256 of its dump), `dump <file-or-dir>` prints the dumps in
@@ -67,7 +68,7 @@ func resolvedMain(args []string) int {
 }
 
 func runResolved(w io.Writer, mode, target, sdk string, declared map[string]string) error {
-	startRun()
+	shared := link.NewShared()
 	root, isFile, err := elementsRoot(target)
 	if err != nil {
 		return err
@@ -108,7 +109,7 @@ func runResolved(w io.Writer, mode, target, sdk string, declared map[string]stri
 			continue
 		}
 		slices.SortFunc(analyzed, project.CompareDartStrings)
-		texts, err := resolvedGraph(libgraph.New(ctx), analyzed)
+		texts, err := resolvedGraph(shared, libgraph.New(ctx), analyzed)
 		if err != nil {
 			return fmt.Errorf("%s: %w", cr.Root, err)
 		}

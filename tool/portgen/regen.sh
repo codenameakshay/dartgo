@@ -6,6 +6,10 @@
 #       model    internal/model: the element model, type system, mock SDK and the ported analyzer tests (hand files: *_hand.go, *_hand_test.go)
 #       element  all of analyzer's dart/element, a dry run into out/portgen/element/*.go.txt (not compiled in)
 #   tool/portgen/regen.sh --list                               the units
+# parser, builder and model reproduce the committed code (builder and model byte for byte:
+# `git status` is clean after regen.sh builder / model). resolve, link, flow, element and
+# the other dry units only seed internal/<pkg>, which carries hand fixes
+# (internal/resolve/build.sh gen applies its scripts and does not reproduce the committed files).
 # The parser output is generated into out/gen only (the committed parser has hand
 # fixes); the builder output replaces internal/astbuilder's two generated files.
 # doc_comment_builder.go is a hand-maintained port of doc_comment_builder.dart

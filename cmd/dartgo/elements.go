@@ -16,12 +16,13 @@ import (
 	"github.com/codenameakshay/dartgo/internal/astbuilder"
 	feat "github.com/codenameakshay/dartgo/internal/features"
 	"github.com/codenameakshay/dartgo/internal/libgraph"
+	"github.com/codenameakshay/dartgo/internal/link"
 	"github.com/codenameakshay/dartgo/internal/project"
 )
 
 // linkGraph links every library of g and returns the oracle element text by URI of
 // the libraries in want (all of them when want is nil). It is set by elements_link.go.
-var linkGraph func(g *libgraph.Graph, parse func(*libgraph.File) *ast.CompilationUnit, want map[string]bool) (map[string]string, error)
+var linkGraph func(shared *link.Shared, g *libgraph.Graph, parse func(*libgraph.File) *ast.CompilationUnit, want map[string]bool) (map[string]string, error)
 
 // elementsLinkModeDefault is the parse mode `dartgo elements` uses without a flag.
 // ponytail: full-parse equivalence holds on the gate fixtures and the damaged corpus (tool/elements-linkmode.sh).
@@ -139,7 +140,10 @@ func elementsParse(linkMode bool) func(f *libgraph.File) *ast.CompilationUnit {
 }
 
 func runElements(w io.Writer, mode, target, sdk string, declared map[string]string, linkMode bool) error {
-	startRun()
+	return runElementsShared(w, mode, target, sdk, declared, linkMode, link.NewShared())
+}
+
+func runElementsShared(w io.Writer, mode, target, sdk string, declared map[string]string, linkMode bool, shared *link.Shared) error {
 	root, isFile, err := elementsRoot(target)
 	if err != nil {
 		return err
@@ -164,7 +168,7 @@ func runElements(w io.Writer, mode, target, sdk string, declared map[string]stri
 		return scrubText(path)
 	}
 
-	files, err := elementsFiles(root, only, sdk, declared, linkMode)
+	files, err := elementsFiles(root, only, sdk, declared, linkMode, shared)
 	if err != nil {
 		return err
 	}
@@ -193,7 +197,7 @@ func runElements(w io.Writer, mode, target, sdk string, declared map[string]stri
 
 // elementsFiles is Project.analyzedFiles: contexts by root path, each one's analyzed
 // .dart files that have a URI, sorted. Each context's graph is linked.
-func elementsFiles(root, only, sdk string, declared map[string]string, linkMode bool) ([]elementsFile, error) {
+func elementsFiles(root, only, sdk string, declared map[string]string, linkMode bool, shared *link.Shared) ([]elementsFile, error) {
 	roots := project.Locate(root)
 	slices.SortFunc(roots, func(a, b *project.ContextRoot) int { return project.CompareDartStrings(a.Root, b.Root) })
 	var out []elementsFile
@@ -231,7 +235,7 @@ func elementsFiles(root, only, sdk string, declared map[string]string, linkMode 
 		}
 		slices.SortFunc(libs, func(a, b *libgraph.File) int { return project.CompareDartStrings(a.Path, b.Path) })
 		g.ComputeCycles(libs)
-		texts, err := linkGraph(g, elementsParse(linkMode), want)
+		texts, err := linkGraph(shared, g, elementsParse(linkMode), want)
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", cr.Root, err)
 		}
