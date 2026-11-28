@@ -482,7 +482,7 @@ func (this *elementPrinterObj) _typeStr(type_ DartType) string {
 }
 
 func (this *elementPrinterObj) _writeSubstitutedElement(element SubstitutedElementImpl) {
-	this.f__sink.Writeln(rtStr(rtTypeOf(element)))
+	this.f__sink.Writeln(dartRuntimeType(element))
 	this.f__sink.WithIndent(func() {
 		this.self.WriteNamedElement2("baseElement", element.BaseElement().(ElementImpl))
 		var writeSubstitution func(name string, substitution MapSubstitution)

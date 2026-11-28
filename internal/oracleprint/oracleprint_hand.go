@@ -100,3 +100,11 @@ func (this *_element2WriterObj) _writeTypeInferenceError(err TopLevelInferenceEr
 		this.f__sink.WritelnWithIndent("typeInferenceError: overrideNoCombinedSuperSignature")
 	}
 }
+
+// dartRuntimeType is the Dart runtimeType name of a model object: *model.fooImplObj is FooImpl.
+func dartRuntimeType(v any) string {
+	name := rtTypeOf(v)
+	name = name[strings.LastIndexByte(name, '.')+1:]
+	name = strings.TrimSuffix(name, "Obj")
+	return strings.ToUpper(name[:1]) + name[1:]
+}
