@@ -237,7 +237,7 @@ type SimplyBoundedNode interface {
 	ComputeDependencies() []SimplyBoundedNode
 	_evaluate()
 	_markCircular()
-	_visitType(dependencies []SimplyBoundedNode, type_ TypeAnnotation, allowTypeParameters bool) bool
+	_visitType(dependencies *[]SimplyBoundedNode, type_ TypeAnnotation, allowTypeParameters bool) bool
 	_walker() SimplyBoundedDependencyWalker
 	_node() ASTAstNode
 	_typeParameters() []TypeParameter
@@ -292,14 +292,14 @@ func (this *simplyBoundedNodeObj) ComputeDependencies() []SimplyBoundedNode {
 	for _, typeParameter := range this.f__typeParameters {
 		var bound TypeAnnotation = typeParameter.Bound()
 		if bound != nil {
-			if !this.self._visitType(dependencies, bound, false) {
+			if !this.self._visitType(&dependencies, bound, false) {
 				this.f_isSimplyBounded = false
 				return []SimplyBoundedNode{}
 			}
 		}
 	}
 	for _, type_ := range this.f__rhsTypes {
-		if !this.self._visitType(dependencies, type_, true) {
+		if !this.self._visitType(&dependencies, type_, true) {
 			this.f_isSimplyBounded = false
 			return []SimplyBoundedNode{}
 		}
@@ -322,7 +322,7 @@ func (this *simplyBoundedNodeObj) _markCircular() {
 	this.f_isEvaluated = true
 }
 
-func (this *simplyBoundedNodeObj) _visitType(dependencies []SimplyBoundedNode, type_ TypeAnnotation, allowTypeParameters bool) bool {
+func (this *simplyBoundedNodeObj) _visitType(dependencies *[]SimplyBoundedNode, type_ TypeAnnotation, allowTypeParameters bool) bool {
 	if rtIs[ASTNamedType](type_) {
 		var element Element = type_.(ASTNamedType).Element()
 		if rtIs[TypeParameterElement](element) {
@@ -337,7 +337,7 @@ func (this *simplyBoundedNodeObj) _visitType(dependencies []SimplyBoundedNode, t
 				}
 				return true
 			}
-			dependencies = append(dependencies, graphNode)
+			*dependencies = append(*dependencies, graphNode)
 		} else {
 			for _, argument := range arguments.Arguments().Slice() {
 				if !this.self._visitType(dependencies, argument, allowTypeParameters) {
