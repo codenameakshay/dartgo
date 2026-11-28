@@ -1,6 +1,7 @@
 package project
 
 import (
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -45,6 +46,20 @@ func TestOptionsUnreadableAndMalformed(t *testing.T) {
 		if o := NewOptionsSession().Parse(sf, f); o.Lint || len(o.Excludes) != 0 {
 			t.Errorf("%s: %+v", f, o)
 		}
+	}
+}
+
+func TestOptionsDeepIncludeChain(t *testing.T) {
+	dir := t.TempDir()
+	const length = 4096
+	name := func(i int) string { return fmt.Sprintf("options-%d.yaml", i) }
+	for i := 0; i < length-1; i++ {
+		writeFile(t, filepath.Join(dir, name(i)), "include: "+name(i+1)+"\n")
+	}
+	writeFile(t, filepath.Join(dir, name(length-1)), "formatter: {page_width: 94}\n")
+	sf := NewSourceFactory(NewBasicWorkspace(&Packages{}, dir), nil)
+	if got := NewOptionsSession().Parse(sf, filepath.Join(dir, name(0))).PageWidth; got != 94 {
+		t.Fatalf("page width = %d, want 94 from the end of the chain", got)
 	}
 }
 
