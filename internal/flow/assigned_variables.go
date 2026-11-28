@@ -169,7 +169,8 @@ func (this *assignedVariablesObj[Node, Variable]) Read(variable Variable) {
 }
 
 func (this *assignedVariablesObj[Node, Variable]) ReassignInfo(from Node, to Node) {
-	var info AssignedVariablesNodeInfo = rtMapRemove(this.f__info, from)
+	info := this.self.GetInfoForNode(from)
+	delete(this.f__info, from)
 	this.f__info[to] = info
 }
 
