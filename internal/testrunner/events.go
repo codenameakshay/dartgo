@@ -35,15 +35,16 @@ type rawEvent struct {
 		ParentID  *int `json:"parentID"`
 		TestCount int  `json:"testCount"`
 	} `json:"group"`
-	TestID     int    `json:"testID"`
-	Result     string `json:"result"`
-	Skipped    bool   `json:"skipped"`
-	Hidden     bool   `json:"hidden"`
-	Error      string `json:"error"`
-	StackTrace string `json:"stackTrace"`
-	IsFailure  bool   `json:"isFailure"`
-	Message    string `json:"message"`
-	Success    *bool  `json:"success"`
+	TestID      int    `json:"testID"`
+	Result      string `json:"result"`
+	Skipped     bool   `json:"skipped"`
+	Hidden      bool   `json:"hidden"`
+	Error       string `json:"error"`
+	StackTrace  string `json:"stackTrace"`
+	IsFailure   bool   `json:"isFailure"`
+	Message     string `json:"message"`
+	MessageType string `json:"messageType"`
+	Success     *bool  `json:"success"`
 }
 
 // TestError is one error event attached to a test.

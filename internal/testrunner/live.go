@@ -114,7 +114,11 @@ func (l *liveReporter) Feed(tester int, line []byte) {
 		if lt := l.tests[liveKey{tester, e.TestID}]; lt != nil && !lt.skipped {
 			l.progress(lt.description(), false, "")
 			l.breakLine()
-			fmt.Fprintln(l.w, e.Message)
+			if e.MessageType == "skip" {
+				fmt.Fprintln(l.w, indent(e.Message))
+			} else {
+				fmt.Fprintln(l.w, e.Message)
+			}
 		}
 	case "error":
 		lt := l.tests[liveKey{tester, e.TestID}]
