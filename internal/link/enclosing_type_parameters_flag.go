@@ -70,8 +70,12 @@ func (this *enclosingTypeParameterReferenceFlagObj) Perform() {
 				topElement.(TopLevelFunctionElementImpl).SetHasEnclosingTypeParameterReference(false)
 			case TopLevelVariableElementImpl:
 				_ = tsv
-				rtAsNil[GetterElementImpl](topElement.(TopLevelVariableElementImpl).Getter()).SetHasEnclosingTypeParameterReference(false)
-				rtAsNil[SetterElementImpl](topElement.(TopLevelVariableElementImpl).Setter()).SetHasEnclosingTypeParameterReference(false)
+				if getter := rtAsNil[GetterElementImpl](topElement.(TopLevelVariableElementImpl).Getter()); getter != nil {
+					getter.SetHasEnclosingTypeParameterReference(false)
+				}
+				if setter := rtAsNil[SetterElementImpl](topElement.(TopLevelVariableElementImpl).Setter()); setter != nil {
+					setter.SetHasEnclosingTypeParameterReference(false)
+				}
 			}
 		}
 	}

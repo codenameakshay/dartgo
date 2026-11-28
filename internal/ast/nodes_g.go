@@ -17932,13 +17932,18 @@ func (n *ShowCombinator) ReplaceChild(old, replacement Node) {
 
 type SimpleIdentifier struct {
 	nodeBase
-	token   *scanner.Token
-	element model.Element
+	token      *scanner.Token
+	element    model.Element
+	staticType model.TypeImpl
 }
 
 func (n *SimpleIdentifier) Element() model.Element { return n.element }
 
 func (n *SimpleIdentifier) SetElement(v model.Element) { n.element = v }
+
+func (n *SimpleIdentifier) StaticType() model.TypeImpl { return n.staticType }
+
+func (n *SimpleIdentifier) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewSimpleIdentifier(token *scanner.Token) *SimpleIdentifier {
 	n := &SimpleIdentifier{}
@@ -18309,7 +18314,12 @@ type SuperConstructorInvocation struct {
 	period          *scanner.Token
 	constructorName *SimpleIdentifier
 	argumentList    *ArgumentList
+	element         model.ConstructorElementImpl
 }
+
+func (n *SuperConstructorInvocation) Element() model.ConstructorElementImpl { return n.element }
+
+func (n *SuperConstructorInvocation) SetElement(v model.ConstructorElementImpl) { n.element = v }
 
 func NewSuperConstructorInvocation(argumentList *ArgumentList, constructorName *SimpleIdentifier, period *scanner.Token, superKeyword *scanner.Token) *SuperConstructorInvocation {
 	n := &SuperConstructorInvocation{}
