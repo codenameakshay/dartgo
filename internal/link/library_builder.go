@@ -338,9 +338,16 @@ func (this *libraryBuilderObj) CollectMixinSuperInvokedNames() {
 	}
 }
 
-// ComputeFieldPromotability stands for _FieldPromotability.perform, which needs the
-// shared FieldPromotability algorithm; until it is ported no field is promotable.
-func (this *libraryBuilderObj) ComputeFieldPromotability() {}
+func (this *libraryBuilderObj) ComputeFieldPromotability() {
+	p := &fieldPromotability{
+		builder:       this,
+		enabled:       this.f_element.FeatureSet().IsEnabled(Feature_inference_update_2),
+		info:          map[string]*nonPromotabilityInfo{},
+		interfaceSets: map[InterfaceElementImpl]map[string]struct{}{},
+		implSets:      map[InterfaceElementImpl]map[string]struct{}{},
+	}
+	p.perform()
+}
 
 // ResolveConstructors stands for ConstructorInitializerResolver.resolve. Not ported yet.
 func (this *libraryBuilderObj) ResolveConstructors() {}
