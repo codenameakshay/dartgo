@@ -15,11 +15,11 @@ func BuildLibrariesFromSpec(analysisContext AnalysisContext, analysisSession Ana
 
 func _materializeInterfaceTypes_(types []_ParsedType, scope _Scope) []InterfaceTypeImpl {
 	return func() []InterfaceTypeImpl {
-		var _l567 []InterfaceTypeImpl
+		var _l561 []InterfaceTypeImpl
 		for _, type_ := range types {
-			_l567 = append(_l567, type_.Materialize(scope).(InterfaceTypeImpl))
+			_l561 = append(_l561, type_.Materialize(scope).(InterfaceTypeImpl))
 		}
-		return _l567
+		return _l561
 	}()
 }
 
@@ -392,18 +392,18 @@ func init__ClassDeclaration_(this *_classDeclarationObj, self _ClassDeclaration,
 	this.f_header = header
 	this.f_typeParameters = new_TypeParameterDeclarations(header.TypeParameters())
 	this.f_constructors = func() []_ConstructorDeclaration {
-		var _l568 []_ConstructorDeclaration
+		var _l562 []_ConstructorDeclaration
 		for _, constructorSpec := range spec.Constructors() {
-			_l568 = append(_l568, new_ConstructorDeclaration_fromSpec(constructorSpec))
+			_l562 = append(_l562, new_ConstructorDeclaration_fromSpec(constructorSpec))
 		}
-		return _l568
+		return _l562
 	}()
 	this.f_methods = func() []_MethodDeclaration {
-		var _l569 []_MethodDeclaration
+		var _l563 []_MethodDeclaration
 		for _, methodSpec := range spec.Methods() {
-			_l569 = append(_l569, new_MethodDeclaration_fromSpec(methodSpec))
+			_l563 = append(_l563, new_MethodDeclaration_fromSpec(methodSpec))
 		}
-		return _l569
+		return _l563
 	}()
 }
 
@@ -415,11 +415,11 @@ func new_ClassDeclaration_(spec ClassSpec, header _ParsedClassHeader) _ClassDecl
 
 func (this *_classDeclarationObj) CreateElement(libraryReference LibraryReference) {
 	this.f_fragment = func() ClassFragmentImpl {
-		_c570 := NewClassFragmentImpl(rtPtr(this.f_header.Name()))
-		_c570.SetTypeParameters(this.f_typeParameters.CreateFragments())
-		_c570.SetIsAbstract(this.f_header.IsAbstract())
-		_c570.SetIsSealed(this.f_header.IsSealed())
-		return _c570
+		_c564 := NewClassFragmentImpl(rtPtr(this.f_header.Name()))
+		_c564.SetTypeParameters(this.f_typeParameters.CreateFragments())
+		_c564.SetIsAbstract(this.f_header.IsAbstract())
+		_c564.SetIsSealed(this.f_header.IsSealed())
+		return _c564
 	}()
 	this.f_element = NewClassElementImpl(libraryReference.DeclareClass(this.f_header.Name()), this.f_fragment)
 	for _, constructorDeclaration := range this.f_constructors {
@@ -505,12 +505,12 @@ func new_ConstructorDeclaration_(spec ConstructorSpec, header _ParsedConstructor
 
 func (this *_constructorDeclarationObj) CreateElement(classElement ClassElementImpl) {
 	this.f_fragment = func() ConstructorFragmentImpl {
-		_c571 := NewConstructorFragmentImpl(this.f_header.Name())
-		_c571.SetFormalParameters(this.f_formalParameters.CreateFragments())
-		_c571.SetIsOriginDeclaration(true)
-		_c571.SetIsConst(this.f_header.IsConst())
-		_c571.SetIsFactory(this.f_header.IsFactory())
-		return _c571
+		_c565 := NewConstructorFragmentImpl(this.f_header.Name())
+		_c565.SetFormalParameters(this.f_formalParameters.CreateFragments())
+		_c565.SetIsOriginDeclaration(true)
+		_c565.SetIsConst(this.f_header.IsConst())
+		_c565.SetIsFactory(this.f_header.IsFactory())
+		return _c565
 	}()
 	this.f_element = NewConstructorElementImpl(this.f_fragment, rtPtr(this.f_header.Name()), classElement.Reference().(MemberContainerReference).DeclareConstructor(this.f_header.Name()))
 	this.f_formalParameters.CreateElements()
@@ -572,16 +572,16 @@ func new_EnumDeclaration_(spec EnumSpec, header _ParsedEnumHeader) _EnumDeclarat
 func (this *_enumDeclarationObj) CreateElement(libraryReference LibraryReference) {
 	this.f_fragment = NewEnumFragmentImpl(rtPtr(this.f_header.Name()))
 	this.f_fragment.SetFields(func() []FieldFragmentImpl {
-		var _l572 []FieldFragmentImpl
+		var _l566 []FieldFragmentImpl
 		for _, name := range this.f_spec.Constants() {
-			_l572 = append(_l572, func() FieldFragmentImpl {
-				_c573 := NewFieldFragmentImpl(rtPtr(name))
-				_c573.SetIsEnumConstant(true)
-				_c573.SetIsOriginDeclaration(true)
-				return _c573
+			_l566 = append(_l566, func() FieldFragmentImpl {
+				_c567 := NewFieldFragmentImpl(rtPtr(name))
+				_c567.SetIsEnumConstant(true)
+				_c567.SetIsOriginDeclaration(true)
+				return _c567
 			}())
 		}
-		return _l572
+		return _l566
 	}())
 	this.f_element = NewEnumElementImpl(libraryReference.DeclareEnum(this.f_header.Name()), this.f_fragment)
 }
@@ -694,15 +694,15 @@ func new_ExtensionTypeDeclaration_(spec ExtensionTypeSpec, header _ParsedExtensi
 
 func (this *_extensionTypeDeclarationObj) CreateElement(libraryReference LibraryReference) {
 	var fieldFragment FieldFragmentImpl = func() FieldFragmentImpl {
-		_c574 := NewFieldFragmentImpl(rtPtr(this.f_header.RepresentationName()))
-		_c574.SetIsOriginDeclaringFormalParameter(true)
-		return _c574
+		_c568 := NewFieldFragmentImpl(rtPtr(this.f_header.RepresentationName()))
+		_c568.SetIsOriginDeclaringFormalParameter(true)
+		return _c568
 	}()
 	this.f_fragment = func() ExtensionTypeFragmentImpl {
-		_c575 := NewExtensionTypeFragmentImpl(rtPtr(this.f_header.Name()))
-		_c575.SetTypeParameters(this.f_typeParameters.CreateFragments())
-		_c575.SetFields([]FieldFragmentImpl{fieldFragment})
-		return _c575
+		_c569 := NewExtensionTypeFragmentImpl(rtPtr(this.f_header.Name()))
+		_c569.SetTypeParameters(this.f_typeParameters.CreateFragments())
+		_c569.SetFields([]FieldFragmentImpl{fieldFragment})
+		return _c569
 	}()
 	this.f_element = NewExtensionTypeElementImpl(libraryReference.DeclareExtensionType(this.f_header.Name()), this.f_fragment)
 	var fieldElement FieldElementImpl = NewFieldElementImpl(fieldFragment, this.f_element.Reference().(MemberContainerReference).DeclareField(this.f_header.RepresentationName()))
@@ -764,13 +764,13 @@ func (this *_formalParameterDeclarationObj) CreateElement() {
 
 func (this *_formalParameterDeclarationObj) CreateFragment() FormalParameterFragmentImpl {
 	return func() FormalParameterFragmentImpl {
-		_v576 := func() FormalParameterFragmentImpl {
-			_c577 := NewFormalParameterFragmentImpl(nil, this.f_parsed.Name(), rtPtr(0), this.f_parsed.Kind())
-			_c577.SetIsExplicitlyCovariant(this.f_parsed.IsCovariant())
-			return _c577
+		_v570 := func() FormalParameterFragmentImpl {
+			_c571 := NewFormalParameterFragmentImpl(nil, this.f_parsed.Name(), rtPtr(0), this.f_parsed.Kind())
+			_c571.SetIsExplicitlyCovariant(this.f_parsed.IsCovariant())
+			return _c571
 		}()
-		this.f_fragment = _v576
-		return _v576
+		this.f_fragment = _v570
+		return _v570
 	}()
 }
 
@@ -803,11 +803,11 @@ func (this *_formalParameterDeclarationsObj) set_declarations(v []_FormalParamet
 func init__FormalParameterDeclarations(this *_formalParameterDeclarationsObj, self _FormalParameterDeclarations, formalParameters []_ParsedFormalParameter) {
 	this.self = self
 	this.f__declarations = func() []_FormalParameterDeclaration {
-		var _l578 []_FormalParameterDeclaration
+		var _l572 []_FormalParameterDeclaration
 		for _, parsed := range formalParameters {
-			_l578 = append(_l578, new_FormalParameterDeclaration(parsed))
+			_l572 = append(_l572, new_FormalParameterDeclaration(parsed))
 		}
-		return _l578
+		return _l572
 	}()
 }
 
@@ -825,11 +825,11 @@ func (this *_formalParameterDeclarationsObj) CreateElements() {
 
 func (this *_formalParameterDeclarationsObj) CreateFragments() []FormalParameterFragmentImpl {
 	return func() []FormalParameterFragmentImpl {
-		var _l579 []FormalParameterFragmentImpl
+		var _l573 []FormalParameterFragmentImpl
 		for _, declaration := range this.f__declarations {
-			_l579 = append(_l579, declaration.CreateFragment())
+			_l573 = append(_l573, declaration.CreateFragment())
 		}
-		return _l579
+		return _l573
 	}()
 }
 
@@ -838,11 +838,11 @@ func (this *_formalParameterDeclarationsObj) MaterializeStandalone(scope _Scope)
 	this.self.CreateElements()
 	this.self.Resolve(scope)
 	return func() []FormalParameterElementImpl {
-		var _l580 []FormalParameterElementImpl
+		var _l574 []FormalParameterElementImpl
 		for _, declaration := range this.f__declarations {
-			_l580 = append(_l580, declaration.Element())
+			_l574 = append(_l574, declaration.Element())
 		}
-		return _l580
+		return _l574
 	}()
 }
 
@@ -909,11 +909,11 @@ func init__LibraryBuilder(this *_libraryBuilderObj, self _LibraryBuilder, rootRe
 	this.f_analysisSession = analysisSession
 	this.f_externalLibraries = externalLibraries
 	this.f__libraries = func() []_LibraryDeclaration {
-		var _l581 []_LibraryDeclaration
+		var _l575 []_LibraryDeclaration
 		for _, spec := range specs.Values() {
-			_l581 = append(_l581, new_LibraryDeclaration_fromSpec(spec))
+			_l575 = append(_l575, new_LibraryDeclaration_fromSpec(spec))
 		}
-		return _l581
+		return _l575
 	}()
 }
 
@@ -946,18 +946,18 @@ func (this *_libraryBuilderObj) _scopeFor(spec LibrarySpec) _Scope {
 	var libraries []LibraryElementImpl = []LibraryElementImpl{}
 	for _, importUri := range spec.Imports() {
 		{
-			_s582 := this.f_externalLibraries.Get(importUri)
-			_ = _s582
-			if _s582 != nil {
-				var externalLibrary LibraryElementImpl = _s582
+			_s576 := this.f_externalLibraries.Get(importUri)
+			_ = _s576
+			if _s576 != nil {
+				var externalLibrary LibraryElementImpl = _s576
 				libraries = append(libraries, externalLibrary)
 			}
 		}
 		{
-			_s583 := this.f__libraryElements.Get(importUri)
-			_ = _s583
-			if _s583 != nil {
-				var builtLibrary LibraryElementImpl = _s583
+			_s577 := this.f__libraryElements.Get(importUri)
+			_ = _s577
+			if _s577 != nil {
+				var builtLibrary LibraryElementImpl = _s577
 				libraries = append(libraries, builtLibrary)
 			}
 		}
@@ -1059,46 +1059,46 @@ func init__LibraryDeclaration_fromSpec(this *_libraryDeclarationObj, self _Libra
 	this.self = self
 	this.f_spec = spec
 	this.f_classes = func() []_ClassDeclaration {
-		var _l584 []_ClassDeclaration
+		var _l578 []_ClassDeclaration
 		for _, classSpec := range spec.Classes() {
-			_l584 = append(_l584, new_ClassDeclaration_fromSpec(classSpec))
+			_l578 = append(_l578, new_ClassDeclaration_fromSpec(classSpec))
 		}
-		return _l584
+		return _l578
 	}()
 	this.f_enums = func() []_EnumDeclaration {
-		var _l585 []_EnumDeclaration
+		var _l579 []_EnumDeclaration
 		for _, enumSpec := range spec.Enums() {
-			_l585 = append(_l585, new_EnumDeclaration_fromSpec(enumSpec))
+			_l579 = append(_l579, new_EnumDeclaration_fromSpec(enumSpec))
 		}
-		return _l585
+		return _l579
 	}()
 	this.f_extensionTypes = func() []_ExtensionTypeDeclaration {
-		var _l586 []_ExtensionTypeDeclaration
+		var _l580 []_ExtensionTypeDeclaration
 		for _, extensionTypeSpec := range spec.ExtensionTypes() {
-			_l586 = append(_l586, new_ExtensionTypeDeclaration_fromSpec(extensionTypeSpec))
+			_l580 = append(_l580, new_ExtensionTypeDeclaration_fromSpec(extensionTypeSpec))
 		}
-		return _l586
+		return _l580
 	}()
 	this.f_functions = func() []_TopLevelFunctionDeclaration {
-		var _l587 []_TopLevelFunctionDeclaration
+		var _l581 []_TopLevelFunctionDeclaration
 		for _, functionSpec := range spec.Functions() {
-			_l587 = append(_l587, new_TopLevelFunctionDeclaration_fromSpec(functionSpec))
+			_l581 = append(_l581, new_TopLevelFunctionDeclaration_fromSpec(functionSpec))
 		}
-		return _l587
+		return _l581
 	}()
 	this.f_mixins = func() []_MixinDeclaration {
-		var _l588 []_MixinDeclaration
+		var _l582 []_MixinDeclaration
 		for _, mixinSpec := range spec.Mixins() {
-			_l588 = append(_l588, new_MixinDeclaration_fromSpec(mixinSpec))
+			_l582 = append(_l582, new_MixinDeclaration_fromSpec(mixinSpec))
 		}
-		return _l588
+		return _l582
 	}()
 	this.f_typeAliases = func() []_TypeAliasDeclaration {
-		var _l589 []_TypeAliasDeclaration
+		var _l583 []_TypeAliasDeclaration
 		for _, typeAliasSpec := range spec.TypeAliases() {
-			_l589 = append(_l589, new_TypeAliasDeclaration_fromSpec(typeAliasSpec))
+			_l583 = append(_l583, new_TypeAliasDeclaration_fromSpec(typeAliasSpec))
 		}
-		return _l589
+		return _l583
 	}()
 }
 
@@ -1234,10 +1234,10 @@ func new_MethodDeclaration_(spec MethodSpec, header _ParsedExecutableHeader) _Me
 
 func (this *_methodDeclarationObj) CreateElement(classElement ClassElementImpl) {
 	this.f_fragment = func() MethodFragmentImpl {
-		_c590 := NewMethodFragmentImpl(rtPtr(this.f_header.Name()))
-		_c590.SetTypeParameters(this.f_typeParameters.CreateFragments())
-		_c590.SetFormalParameters(this.f_formalParameters.CreateFragments())
-		return _c590
+		_c584 := NewMethodFragmentImpl(rtPtr(this.f_header.Name()))
+		_c584.SetTypeParameters(this.f_typeParameters.CreateFragments())
+		_c584.SetFormalParameters(this.f_formalParameters.CreateFragments())
+		return _c584
 	}()
 	this.f_element = NewMethodElementImpl(this.f_fragment, rtPtr(this.f_header.Name()), classElement.Reference().(MemberContainerReference).DeclareMethod(this.f_header.Name()))
 	this.f_formalParameters.CreateElements()
@@ -1307,9 +1307,9 @@ func new_MixinDeclaration_(spec MixinSpec, header _ParsedMixinHeader) _MixinDecl
 
 func (this *_mixinDeclarationObj) CreateElement(libraryReference LibraryReference) {
 	this.f_fragment = func() MixinFragmentImpl {
-		_c591 := NewMixinFragmentImpl(rtPtr(this.f_header.Name()))
-		_c591.SetTypeParameters(this.f_typeParameters.CreateFragments())
-		return _c591
+		_c585 := NewMixinFragmentImpl(rtPtr(this.f_header.Name()))
+		_c585.SetTypeParameters(this.f_typeParameters.CreateFragments())
+		return _c585
 	}()
 	this.f_element = NewMixinElementImpl(libraryReference.DeclareMixin(this.f_header.Name()), this.f_fragment)
 }
@@ -1770,18 +1770,18 @@ func new_ParsedNamedType(args []_ParsedType, name string) _ParsedNamedType {
 
 func (this *_parsedNamedTypeObj) Materialize(scope _Scope) TypeImpl {
 	{
-		_s592 := scope.LookupTypeParameter(this.f_name)
-		_ = _s592
-		if _s592 != nil {
-			var element TypeParameterElementImpl = _s592
+		_s586 := scope.LookupTypeParameter(this.f_name)
+		_ = _s586
+		if _s586 != nil {
+			var element TypeParameterElementImpl = _s586
 			return NewTypeParameterTypeImpl(nil, element, NullabilitySuffix_none, nil)
 		}
 	}
 	{
-		_s593 := scope.LookupTypeAlias(this.f_name)
-		_ = _s593
-		if _s593 != nil {
-			var element TypeAliasElementImpl = _s593
+		_s587 := scope.LookupTypeAlias(this.f_name)
+		_ = _s587
+		if _s587 != nil {
+			var element TypeAliasElementImpl = _s587
 			return element.InstantiateImpl(NullabilitySuffix_none, rtCopy(rtMapSeq(this.f_args, func(arg _ParsedType) TypeImpl {
 				return arg.Materialize(scope)
 			})))
@@ -1902,17 +1902,17 @@ func new_ParsedRecordType(namedFields []Rec_Name_string_Type_ParsedType, positio
 
 func (this *_parsedRecordTypeObj) Materialize(scope _Scope) TypeImpl {
 	return NewRecordTypeImpl(nil, func() []RecordTypeNamedFieldImpl {
-		var _l594 []RecordTypeNamedFieldImpl
+		var _l588 []RecordTypeNamedFieldImpl
 		for _, field := range this.f_namedFields {
-			_l594 = append(_l594, NewRecordTypeNamedFieldImpl(field.Name, field.Type.Materialize(scope)))
+			_l588 = append(_l588, NewRecordTypeNamedFieldImpl(field.Name, field.Type.Materialize(scope)))
 		}
-		return _l594
+		return _l588
 	}(), NullabilitySuffix_none, func() []RecordTypePositionalFieldImpl {
-		var _l595 []RecordTypePositionalFieldImpl
+		var _l589 []RecordTypePositionalFieldImpl
 		for _, type_ := range this.f_positionalFields {
-			_l595 = append(_l595, NewRecordTypePositionalFieldImpl(type_.Materialize(scope)))
+			_l589 = append(_l589, NewRecordTypePositionalFieldImpl(type_.Materialize(scope)))
 		}
-		return _l595
+		return _l589
 	}())
 }
 
@@ -2061,50 +2061,50 @@ func new_Scope_forLibraries(libraries []LibraryElementImpl, typeParameters []Typ
 	for _, library := range libraries {
 		for _, element := range rtConvSlice[ClassElementImpl, ClassElement](library.Classes()) {
 			{
-				_s596 := element.Name()
-				_ = _s596
-				if _s596 != nil {
-					var name string = (*_s596)
+				_s590 := element.Name()
+				_ = _s590
+				if _s590 != nil {
+					var name string = (*_s590)
 					interfaces.Put(name, element)
 				}
 			}
 		}
 		for _, element := range rtConvSlice[EnumElementImpl, EnumElement](library.Enums()) {
 			{
-				_s597 := element.Name()
-				_ = _s597
-				if _s597 != nil {
-					var name string = (*_s597)
+				_s591 := element.Name()
+				_ = _s591
+				if _s591 != nil {
+					var name string = (*_s591)
 					interfaces.Put(name, element)
 				}
 			}
 		}
 		for _, element := range rtConvSlice[ExtensionTypeElementImpl, ExtensionTypeElement](library.ExtensionTypes()) {
 			{
-				_s598 := element.Name()
-				_ = _s598
-				if _s598 != nil {
-					var name string = (*_s598)
+				_s592 := element.Name()
+				_ = _s592
+				if _s592 != nil {
+					var name string = (*_s592)
 					interfaces.Put(name, element)
 				}
 			}
 		}
 		for _, element := range rtConvSlice[MixinElementImpl, MixinElement](library.Mixins()) {
 			{
-				_s599 := element.Name()
-				_ = _s599
-				if _s599 != nil {
-					var name string = (*_s599)
+				_s593 := element.Name()
+				_ = _s593
+				if _s593 != nil {
+					var name string = (*_s593)
 					interfaces.Put(name, element)
 				}
 			}
 		}
 		for _, element := range rtConvSlice[TypeAliasElementImpl, TypeAliasElement](library.TypeAliases()) {
 			{
-				_s600 := element.Name()
-				_ = _s600
-				if _s600 != nil {
-					var name string = (*_s600)
+				_s594 := element.Name()
+				_ = _s594
+				if _s594 != nil {
+					var name string = (*_s594)
 					typeAliases.Put(name, element)
 				}
 			}
@@ -2145,12 +2145,12 @@ func (this *_scopeObj) LookupTypeAlias(name string) TypeAliasElementImpl {
 
 func (this *_scopeObj) LookupTypeParameter(name string) TypeParameterElementImpl {
 	return func() TypeParameterElementImpl {
-		if _v603 := this.f__typeParameters.Get(name); _v603 != nil {
-			return _v603
+		if _v597 := this.f__typeParameters.Get(name); _v597 != nil {
+			return _v597
 		}
 		return func() TypeParameterElementImpl {
-			if _t604 := this.f_parent; _t604 != nil {
-				return _t604.LookupTypeParameter(name)
+			if _t598 := this.f_parent; _t598 != nil {
+				return _t598.LookupTypeParameter(name)
 			}
 			return nil
 		}()
@@ -2208,15 +2208,15 @@ func (this *_specParserObj) _parseClassHeader() _ParsedClassHeader {
 	var isSealed bool = false
 	for !this.f__stream.IsAtEnd() && !this.f__stream.PeekIs("class") {
 		{
-			_s605 := this.f__stream.Consume()
-			_ = _s605
+			_s599 := this.f__stream.Consume()
+			_ = _s599
 			switch {
-			case _s605 == "abstract":
+			case _s599 == "abstract":
 				isAbstract = true
-			case _s605 == "sealed":
+			case _s599 == "sealed":
 				isSealed = true
 			case true:
-				var modifier string = _s605
+				var modifier string = _s599
 				panic("Unsupported class modifier: " + modifier)
 			}
 		}
@@ -2233,9 +2233,9 @@ func (this *_specParserObj) _parseClassHeader() _ParsedClassHeader {
 	var mixins []_ParsedType = []_ParsedType{}
 	if this.f__stream.Match("with") {
 		mixins = this.self._parseTypes(func() *rtOrderedSet[string] {
-			_m606 := rtNewOrderedSet[string]()
-			_m606.Add("implements")
-			return _m606
+			_m600 := rtNewOrderedSet[string]()
+			_m600.Add("implements")
+			return _m600
 		}())
 	}
 	var interfaces []_ParsedType = []_ParsedType{}
@@ -2263,9 +2263,9 @@ func (this *_specParserObj) _parseEnumHeader() _ParsedEnumHeader {
 	var mixins []_ParsedType = []_ParsedType{}
 	if this.f__stream.Match("with") {
 		mixins = this.self._parseTypes(func() *rtOrderedSet[string] {
-			_m607 := rtNewOrderedSet[string]()
-			_m607.Add("implements")
-			return _m607
+			_m601 := rtNewOrderedSet[string]()
+			_m601.Add("implements")
+			return _m601
 		}())
 	}
 	var interfaces []_ParsedType = []_ParsedType{}
@@ -2321,12 +2321,12 @@ func (this *_specParserObj) _parseFormalParameter(kind ParameterKind) _ParsedFor
 	var type_ _ParsedType = this.self._parseType()
 	var name *string
 	if !this.f__stream.IsAtEnd() && !this.f__stream.PeekIsAnyOf(func() *rtOrderedSet[string] {
-		_m608 := rtNewOrderedSet[string]()
-		_m608.Add(",")
-		_m608.Add(")")
-		_m608.Add("]")
-		_m608.Add("}")
-		return _m608
+		_m602 := rtNewOrderedSet[string]()
+		_m602.Add(",")
+		_m602.Add(")")
+		_m602.Add("]")
+		_m602.Add("}")
+		return _m602
 	}()) {
 		name = rtPtr(this.f__stream.Consume())
 	}
@@ -2339,11 +2339,11 @@ func (this *_specParserObj) _parseFormalParameters() []_ParsedFormalParameter {
 		return formalParameters
 	}
 	for !this.f__stream.IsAtEnd() && !this.f__stream.PeekIsAnyOf(func() *rtOrderedSet[string] {
-		_m609 := rtNewOrderedSet[string]()
-		_m609.Add(")")
-		_m609.Add("[")
-		_m609.Add("{")
-		return _m609
+		_m603 := rtNewOrderedSet[string]()
+		_m603.Add(")")
+		_m603.Add("[")
+		_m603.Add("{")
+		return _m603
 	}()) {
 		formalParameters = append(formalParameters, this.self._parseFormalParameter(ParameterKind_REQUIRED))
 		this.f__stream.Match(",")
@@ -2372,9 +2372,9 @@ func (this *_specParserObj) _parseMixinHeader() _ParsedMixinHeader {
 	var constraints []_ParsedType = []_ParsedType{new_ParsedNamedType([]_ParsedType{}, "Object")}
 	if this.f__stream.Match("on") {
 		constraints = this.self._parseTypes(func() *rtOrderedSet[string] {
-			_m610 := rtNewOrderedSet[string]()
-			_m610.Add("implements")
-			return _m610
+			_m604 := rtNewOrderedSet[string]()
+			_m604.Add("implements")
+			return _m604
 		}())
 	}
 	var interfaces []_ParsedType = []_ParsedType{}
@@ -2394,17 +2394,17 @@ func (this *_specParserObj) _parseOperatorName() string {
 		return "[]"
 	}
 	if this.f__stream.PeekIsAnyOf(func() *rtOrderedSet[string] {
-		_m611 := rtNewOrderedSet[string]()
-		_m611.Add("+")
-		_m611.Add("-")
-		_m611.Add("*")
-		_m611.Add("/")
-		_m611.Add("%")
-		_m611.Add("~")
-		_m611.Add("&")
-		_m611.Add("|")
-		_m611.Add("^")
-		return _m611
+		_m605 := rtNewOrderedSet[string]()
+		_m605.Add("+")
+		_m605.Add("-")
+		_m605.Add("*")
+		_m605.Add("/")
+		_m605.Add("%")
+		_m605.Add("~")
+		_m605.Add("&")
+		_m605.Add("|")
+		_m605.Add("^")
+		return _m605
 	}()) {
 		return this.f__stream.Consume()
 	}
@@ -2449,10 +2449,10 @@ func (this *_specParserObj) _parseParenthesizedOrRecordType() _ParsedType {
 	var namedFields []Rec_Name_string_Type_ParsedType = []Rec_Name_string_Type_ParsedType{}
 	var hasComma bool = false
 	for !this.f__stream.IsAtEnd() && !this.f__stream.PeekIsAnyOf(func() *rtOrderedSet[string] {
-		_m612 := rtNewOrderedSet[string]()
-		_m612.Add(")")
-		_m612.Add("{")
-		return _m612
+		_m606 := rtNewOrderedSet[string]()
+		_m606.Add(")")
+		_m606.Add("{")
+		return _m606
 	}()) {
 		positionalFields = append(positionalFields, this.self._parseType())
 		hasComma = this.f__stream.Match(",")
@@ -2546,10 +2546,10 @@ func (this *_specParserObj) _parseTypeParametersRest(context _TypeParameterConte
 	for !this.f__stream.IsAtEnd() && !this.f__stream.PeekIs(">") {
 		var variance *flow.Variance
 		{
-			_s614 := _SpecParser__varianceForKeyword(this.f__stream.Peek())
-			_ = _s614
-			if _s614 != nil {
-				var keywordVariance flow.Variance = (*_s614)
+			_s608 := _SpecParser__varianceForKeyword(this.f__stream.Peek())
+			_ = _s608
+			if _s608 != nil {
+				var keywordVariance flow.Variance = (*_s608)
 				this.f__stream.Consume()
 				if !context.AllowsVariance() {
 					panic("Variance modifiers are not allowed in " + context.Name() + ".")
@@ -2799,10 +2799,10 @@ func new_TopLevelFunctionDeclaration_(spec TopLevelFunctionSpec, header _ParsedE
 
 func (this *_topLevelFunctionDeclarationObj) CreateElement(libraryReference LibraryReference) {
 	this.f_fragment = func() TopLevelFunctionFragmentImpl {
-		_c616 := NewTopLevelFunctionFragmentImpl(rtPtr(this.f_header.Name()))
-		_c616.SetTypeParameters(this.f_typeParameters.CreateFragments())
-		_c616.SetFormalParameters(this.f_formalParameters.CreateFragments())
-		return _c616
+		_c610 := NewTopLevelFunctionFragmentImpl(rtPtr(this.f_header.Name()))
+		_c610.SetTypeParameters(this.f_typeParameters.CreateFragments())
+		_c610.SetFormalParameters(this.f_formalParameters.CreateFragments())
+		return _c610
 	}()
 	this.f_element = NewTopLevelFunctionElementImpl(libraryReference.DeclareTopLevelFunction(this.f_header.Name()), this.f_fragment)
 	this.f_formalParameters.CreateElements()
@@ -2872,9 +2872,9 @@ func new_TypeAliasDeclaration_(spec TypeAliasSpec, header _ParsedTypeAliasHeader
 
 func (this *_typeAliasDeclarationObj) CreateElement(libraryReference LibraryReference) {
 	this.f_fragment = func() TypeAliasFragmentImpl {
-		_c617 := NewTypeAliasFragmentImpl(nil, rtPtr(this.f_header.Name()))
-		_c617.SetTypeParameters(this.f_typeParameters.CreateFragments())
-		return _c617
+		_c611 := NewTypeAliasFragmentImpl(nil, rtPtr(this.f_header.Name()))
+		_c611.SetTypeParameters(this.f_typeParameters.CreateFragments())
+		return _c611
 	}()
 	this.f_element = NewTypeAliasElementImpl(libraryReference.DeclareTypeAlias(this.f_header.Name()), this.f_fragment)
 }
@@ -2979,26 +2979,26 @@ func (this *_typeParameterDeclarationObj) CreateElement() {
 
 func (this *_typeParameterDeclarationObj) CreateFragment() TypeParameterFragmentImpl {
 	return func() TypeParameterFragmentImpl {
-		_v618 := NewTypeParameterFragmentImpl(nil, rtPtr(this.f_parsed.Name()))
-		this.f_fragment = _v618
-		return _v618
+		_v612 := NewTypeParameterFragmentImpl(nil, rtPtr(this.f_parsed.Name()))
+		this.f_fragment = _v612
+		return _v612
 	}()
 }
 
 func (this *_typeParameterDeclarationObj) Resolve(scope _Scope) {
 	{
-		_s619 := this.f_parsed.Bound()
-		_ = _s619
-		if _s619 != nil {
-			var bound _ParsedType = _s619
+		_s613 := this.f_parsed.Bound()
+		_ = _s613
+		if _s613 != nil {
+			var bound _ParsedType = _s613
 			this.self.Element().SetBound(bound.Materialize(scope))
 		}
 	}
 	{
-		_s620 := this.f_parsed.Variance()
-		_ = _s620
-		if _s620 != nil {
-			var variance flow.Variance = (*_s620)
+		_s614 := this.f_parsed.Variance()
+		_ = _s614
+		if _s614 != nil {
+			var variance flow.Variance = (*_s614)
 			this.self.Element().SetVariance(rtPtr(variance))
 		}
 	}
@@ -3030,11 +3030,11 @@ func (this *_typeParameterDeclarationsObj) set_declarations(v []_TypeParameterDe
 func init__TypeParameterDeclarations(this *_typeParameterDeclarationsObj, self _TypeParameterDeclarations, parameters []_ParsedTypeParameter) {
 	this.self = self
 	this.f__declarations = func() []_TypeParameterDeclaration {
-		var _l621 []_TypeParameterDeclaration
+		var _l615 []_TypeParameterDeclaration
 		for _, parameter := range parameters {
-			_l621 = append(_l621, new_TypeParameterDeclaration(parameter))
+			_l615 = append(_l615, new_TypeParameterDeclaration(parameter))
 		}
-		return _l621
+		return _l615
 	}()
 }
 
@@ -3046,11 +3046,11 @@ func new_TypeParameterDeclarations(parameters []_ParsedTypeParameter) _TypeParam
 
 func (this *_typeParameterDeclarationsObj) Elements() []TypeParameterElementImpl {
 	return func() []TypeParameterElementImpl {
-		var _l622 []TypeParameterElementImpl
+		var _l616 []TypeParameterElementImpl
 		for _, declaration := range this.f__declarations {
-			_l622 = append(_l622, declaration.Element())
+			_l616 = append(_l616, declaration.Element())
 		}
-		return _l622
+		return _l616
 	}()
 }
 
@@ -3062,11 +3062,11 @@ func (this *_typeParameterDeclarationsObj) CreateElements() {
 
 func (this *_typeParameterDeclarationsObj) CreateFragments() []TypeParameterFragmentImpl {
 	return func() []TypeParameterFragmentImpl {
-		var _l623 []TypeParameterFragmentImpl
+		var _l617 []TypeParameterFragmentImpl
 		for _, declaration := range this.f__declarations {
-			_l623 = append(_l623, declaration.CreateFragment())
+			_l617 = append(_l617, declaration.CreateFragment())
 		}
-		return _l623
+		return _l617
 	}()
 }
 

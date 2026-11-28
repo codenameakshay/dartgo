@@ -211,8 +211,8 @@ func new_CombinedSubstitution(first Substitution, second Substitution) _Combined
 
 func (this *_combinedSubstitutionObj) GetSubstitute(parameter TypeParameterElement, upperBound bool) DartType {
 	return func() DartType {
-		if _v461 := this.f_first.GetSubstitute(parameter, upperBound); _v461 != nil {
-			return _v461
+		if _v455 := this.f_first.GetSubstitute(parameter, upperBound); _v455 != nil {
+			return _v455
 		}
 		return this.f_second.GetSubstitute(parameter, upperBound)
 	}()
@@ -320,13 +320,13 @@ func (this *_mapSubstitutionObj) AndThen(after MapSubstitution) MapSubstitution 
 		return this.self
 	}
 	var combinedMap *rtOrderedMap[TypeParameterElement, DartType] = func() *rtOrderedMap[TypeParameterElement, DartType] {
-		_m462 := rtNewOrderedMap[TypeParameterElement, DartType]()
-		for _, _e463 := range this.f_map.Entries() {
-			var key TypeParameterElement = _e463.Key
-			var value DartType = _e463.Value
-			_m462.Put(key, after.SubstituteType(value, false))
+		_m456 := rtNewOrderedMap[TypeParameterElement, DartType]()
+		for _, _e457 := range this.f_map.Entries() {
+			var key TypeParameterElement = _e457.Key
+			var value DartType = _e457.Value
+			_m456.Put(key, after.SubstituteType(value, false))
 		}
-		return _m462
+		return _m456
 	}()
 	return Substitution_fromMap(combinedMap)
 }
