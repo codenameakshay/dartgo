@@ -171,7 +171,7 @@ func (this *linkerObj) buildOutlines() {
 		library.ComputeFieldPromotability()
 	}
 	NewSuperConstructorResolver(this.self).Perform()
-	performTopLevelInferencePending(this.self)
+	performTopLevelInference(this)
 	BuildExtensionTypes(this.self)
 	for _, library := range this.f_builderList {
 		library.ResolveConstructors()
@@ -195,10 +195,6 @@ func (this *linkerObj) buildOutlines() {
 		detachElementsFromNodesPending(builder.Element())
 	}
 }
-
-// performTopLevelInferencePending stands for TopLevelInference.infer: field and
-// variable types inferred from initializers. Not ported yet.
-func performTopLevelInferencePending(linker Linker) {}
 
 // resolveConstantInitializersPending stands for ConstantInitializersResolver.perform:
 // resolution of const variable initializers. Not ported yet.
