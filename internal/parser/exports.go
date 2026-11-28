@@ -1,6 +1,9 @@
 package parser
 
-import "github.com/codenameakshay/dartgo/internal/scanner"
+import (
+	"github.com/codenameakshay/dartgo/internal/parser/diag"
+	"github.com/codenameakshay/dartgo/internal/scanner"
+)
 
 // Exported forms of the helpers the parser keeps private, for the AST builder.
 
@@ -17,3 +20,7 @@ func IsLetterOrDigit(c int) bool { return isLetterOrDigit(c) }
 func IsWhitespace(c int) bool { return isWhitespace(c) }
 
 func IsDigit(c int) bool { return isDigit(c) }
+
+func GetExperimentNotEnabledMessage(flag ExperimentalFlag) *diag.Message {
+	return getExperimentNotEnabledMessage(flag)
+}

@@ -549,15 +549,19 @@ func NewReplacementToken(typ *TokenType, replacedToken *Token) *Token {
 
 func (t *Token) ReplacedToken() *Token { return t.replacedToken }
 
+// The Is...Token tests are false for nil, like Dart's `is` on null.
 func (t *Token) IsBeginToken() bool {
-	return t.class == classBegin || t.class == classSyntheticBegin
+	return t != nil && t.class == classBegin || t.class == classSyntheticBegin
 }
 
 func (t *Token) IsKeywordToken() bool {
-	return t.class == classKeyword || t.class == classSyntheticKeyword
+	return t != nil && t.class == classKeyword || t.class == classSyntheticKeyword
 }
 
 func (t *Token) IsStringToken() bool {
+	if t == nil {
+		return false
+	}
 	switch t.class {
 	case classString, classComment, classDartDoc, classLanguageVersion, classSyntheticString:
 		return true
@@ -566,14 +570,14 @@ func (t *Token) IsStringToken() bool {
 }
 
 func (t *Token) IsCommentToken() bool {
-	return t.class == classComment || t.class == classDartDoc || t.class == classLanguageVersion
+	return t != nil && t.class == classComment || t.class == classDartDoc || t.class == classLanguageVersion
 }
 
 func (t *Token) IsDocumentationCommentToken() bool { return t.class == classDartDoc }
 
 func (t *Token) IsLanguageVersionToken() bool { return t.class == classLanguageVersion }
 
-func (t *Token) IsErrorToken() bool { return t.class == classError }
+func (t *Token) IsErrorToken() bool { return t != nil && t.class == classError }
 
 func (t *Token) IsSyntheticToken() bool {
 	switch t.class {
