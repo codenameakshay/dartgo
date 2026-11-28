@@ -9123,7 +9123,9 @@ func (this *libraryFragmentImplObj) ShouldIgnoreUndefined(name string, prefix *s
 }
 
 func (this *libraryFragmentImplObj) _buildLibraryImportPrefixes() []PrefixElementImpl {
-	var prefixes map[PrefixElementImpl]struct{} = map[PrefixElementImpl]struct{}{}
+	// Dart's set keeps insertion order: the prefixes in import order.
+	seen := map[PrefixElementImpl]struct{}{}
+	var prefixes []PrefixElementImpl
 	for _, import_ := range rtConvSlice[LibraryImportImpl, LibraryImport](this.self.LibraryImports()) {
 		var prefix PrefixElementImpl = func() PrefixElementImpl {
 			if _t189 := rtAsNil[PrefixFragmentImpl](import_.Prefix()); _t189 != nil {
@@ -9131,11 +9133,12 @@ func (this *libraryFragmentImplObj) _buildLibraryImportPrefixes() []PrefixElemen
 			}
 			return nil
 		}()
-		if prefix != nil {
-			rtSetAdd[PrefixElementImpl](prefixes, prefix)
+		if _, dup := seen[prefix]; prefix != nil && !dup {
+			seen[prefix] = struct{}{}
+			prefixes = append(prefixes, prefix)
 		}
 	}
-	return rtCopy(rtSetKeys(prefixes))
+	return prefixes
 }
 
 type LibraryImportImpl interface {
