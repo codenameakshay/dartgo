@@ -389,12 +389,13 @@ class Sem {
       fields.add('${capitalize(_clean(f.name))} ${goType(f.type)}');
     }
     var shape = fields.join('; ');
+    final nameShape = shape.replaceAll('*', 'P');
     for (var i = 0; i < tps.length; i++) {
       shape = shape.replaceAllMapped(RegExp('\\b${RegExp.escape(_clean(tps[i].name!))}\\b'), (_) => '\u0003$i');
     }
     var name = recordNames[shape];
     if (name == null) {
-      var base = 'Rec_${shape.replaceAll(RegExp(r'[^A-Za-z0-9]+'), '_').replaceAll('\u0003', 'T').replaceAll(RegExp(r'_+$'), '')}';
+      var base = 'Rec_${nameShape.replaceAll(RegExp(r'[^A-Za-z0-9\u0003]+'), '_').replaceAll('\u0003', 'T').replaceAll(RegExp(r'_+$'), '')}';
       if (base.length > 64) base = '${base.substring(0, 40)}_${_hash(shape)}';
       var cand = base;
       var n = 1;
@@ -467,6 +468,7 @@ class Sem {
   String tpBound(TypeParameterElement p) {
     final b = p.bound;
     if (b == null || isObjectish(b)) return 'any';
+    if (b is InterfaceType && isCore(b.element) && const {'num', 'int', 'double'}.contains(b.element.name)) return 'rtNum';
     if (b is InterfaceType && !isCore(b.element)) {
       final s = goType(b);
       if (s.startsWith('*')) return 'any';

@@ -76,7 +76,17 @@ extension SemExpr on Sem {
 
   bool isSubclass(InterfaceType from, InterfaceType to) => from.element.allSupertypes.any((s) => s.element == to.element);
 
-  String exprAs(Expression e, DartType? target) => adapt(expr(e), e.staticType, target, node: e);
+  String exprAs(Expression e, DartType? target) {
+    var x = e;
+    while (x is ParenthesizedExpression) {
+      x = x.expression;
+    }
+    if (x is RecordLiteral && target is RecordType) {
+      final lit = recordLiteral(x, target);
+      return ptrRepr(target) ? 'rtPtr($lit)' : lit;
+    }
+    return adapt(expr(e), e.staticType, target, node: e);
+  }
 
   /// Value of [e] for a context of Dart type [target], with literals typed by the context.
   String value(Expression e, DartType? target) => exprAs(e, target);
@@ -180,8 +190,8 @@ extension SemExpr on Sem {
     return 'rtStr($s)';
   }
 
-  String recordLiteral(RecordLiteral e) {
-    final t = e.staticType;
+  String recordLiteral(RecordLiteral e, [DartType? expected]) {
+    final t = expected is RecordType ? expected : e.staticType;
     if (t is! RecordType) return todoExpr('record literal', t);
     final fs = <String>[];
     var i = 0;
@@ -194,7 +204,8 @@ extension SemExpr on Sem {
         i++;
       }
     }
-    final ty = goType(t);
+    var ty = goType(t);
+    if (ty.startsWith('*')) ty = ty.substring(1);
     return '$ty{${fs.join(', ')}}';
   }
 
@@ -516,6 +527,10 @@ extension SemExpr on Sem {
     }
     if (lt is InterfaceType && isCoreNamed(lt, 'bool') && (op == '|' || op == '&' || op == '^')) {
       return '${const {'|': 'rtOr', '&': 'rtAnd', '^': 'rtXor'}[op]}(${expr(l)}, ${expr(r)})';
+    }
+    if (op == '*' && lt is InterfaceType && isCoreNamed(lt, 'String')) {
+      imports.add('strings');
+      return 'strings.Repeat(${expr(l)}, ${expr(r)})';
     }
     final isCmp = const {'<', '<=', '>', '>='}.contains(op);
     final wantFloat = (lg == 'float64' || rg == 'float64') && (lg != rg || isCmp || true);

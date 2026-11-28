@@ -215,6 +215,10 @@ extension SemAccess on Sem {
 
   /// A read of an instance member: field, getter or method tear-off.
   String memberRead(String target, Element? el, String idName, DartType? targetType, {DartType? actual, bool implicitThis = false}) {
+    if (targetType is RecordType && (el == null || el.enclosingElement == null)) {
+      if (RegExp(r'^\$\d+$').hasMatch(idName)) return '$target.F${int.parse(idName.substring(1)) - 1}';
+      return '$target.${capitalize(idName)}';
+    }
     if (el == null) {
       todo('dynamic-member', idName);
       return '$target.${member(idName)}()';
@@ -223,10 +227,8 @@ extension SemAccess on Sem {
     final name = v.name!;
     final owner = el.enclosingElement;
     final isMethod = el is MethodElement;
-    if (owner is ExtensionElement) {
-      if (isMethod) return '${extFn(owner, name)}($target)';
-      return '${extFn(owner, name)}($target)';
-    }
+    if (owner is ExtensionElement && isCore(owner)) return coreProperty(target, targetType, name, el, actual);
+    if (owner is ExtensionElement) return '${extFn(owner, name)}($target)';
     if (targetType is RecordType) {
       if (name.startsWith(r'$')) return '$target.F${int.parse(name.substring(1)) - 1}';
       return '$target.${capitalize(name)}';
@@ -533,7 +535,7 @@ extension SemAccess on Sem {
     final name = e.methodName.name;
     final params = paramsOf(el, e.methodName.staticType);
     final owner = el?.enclosingElement;
-    if (el is MethodElement && owner is ExtensionElement) {
+    if (el is MethodElement && owner is ExtensionElement && !isCore(owner)) {
       final a = args(e.argumentList, params);
       return '${extFn(owner, name)}($target${a.isEmpty ? '' : ', $a'})';
     }
