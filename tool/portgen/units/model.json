@@ -141,6 +141,94 @@
         "ExportEntry",
         "ExportLocation"
       ]
+    },
+    {
+      "path": "@analyzer/lib/src/test_utilities/test_library_builder.dart",
+      "out": "test_library_builder_test"
+    },
+    {
+      "path": "@analyzer/test/generated/type_system_base.dart",
+      "out": "type_system_base_test"
+    },
+    {
+      "path": "@analyzer/test/src/dart/element/subtype_test.dart",
+      "out": "t_subtype_test"
+    },
+    {
+      "path": "@analyzer/test/src/dart/element/assignable_test.dart",
+      "out": "t_assignable_test"
+    },
+    {
+      "path": "@analyzer/test/src/dart/element/least_upper_bound_helper_test.dart",
+      "out": "t_least_upper_bound_helper_test"
+    },
+    {
+      "path": "@analyzer/test/src/dart/element/upper_lower_bound_test.dart",
+      "out": "t_upper_lower_bound_test"
+    },
+    {
+      "path": "@analyzer/test/src/dart/element/normalize_type_test.dart",
+      "out": "t_normalize_type_test"
+    },
+    {
+      "path": "@analyzer/test/src/dart/element/top_merge_test.dart",
+      "out": "t_top_merge_test"
+    },
+    {
+      "path": "@analyzer/test/src/dart/element/type_algebra_test.dart",
+      "out": "t_type_algebra_test"
+    },
+    {
+      "path": "@analyzer/test/src/dart/element/factor_type_test.dart",
+      "out": "t_factor_type_test"
+    },
+    {
+      "path": "@analyzer/test/src/dart/element/flatten_type_test.dart",
+      "out": "t_flatten_type_test"
+    },
+    {
+      "path": "@analyzer/test/src/dart/element/future_or_base_test.dart",
+      "out": "t_future_or_base_test"
+    },
+    {
+      "path": "@analyzer/test/src/dart/element/future_value_type_test.dart",
+      "out": "t_future_value_type_test"
+    },
+    {
+      "path": "@analyzer/test/src/dart/element/nullable_test.dart",
+      "out": "t_nullable_test"
+    },
+    {
+      "path": "@analyzer/test/src/dart/element/replace_top_bottom_test.dart",
+      "out": "t_replace_top_bottom_test"
+    },
+    {
+      "path": "@analyzer/test/src/dart/element/resolve_to_bound_test.dart",
+      "out": "t_resolve_to_bound_test"
+    },
+    {
+      "path": "@analyzer/test/src/dart/element/runtime_type_equality_test.dart",
+      "out": "t_runtime_type_equality_test"
+    },
+    {
+      "path": "@analyzer/test/src/dart/element/least_greatest_closure_test.dart",
+      "out": "t_least_greatest_closure_test"
+    },
+    {
+      "path": "@analyzer/test/src/dart/element/class_hierarchy_test.dart",
+      "out": "t_class_hierarchy_test"
+    },
+    {
+      "path": "@analyzer/test/src/dart/element/function_type_test.dart",
+      "out": "t_function_type_test"
+    },
+    {
+      "path": "@analyzer/test/src/dart/element/type_bounded_test.dart",
+      "out": "t_type_bounded_test"
+    },
+    {
+      "path": "@analyzer/lib/src/test_utilities/mock_sdk_elements.dart",
+      "out": "mock_sdk_elements_test"
     }
   ],
   "noop": [
@@ -186,7 +274,13 @@
     "TypeSystemImpl.inferGenericFunctionOrType",
     "TypeSystemImpl.inferTypeParameter",
     "LibraryFragmentImpl.shouldIgnoreUndefinedIdentifier",
-    "LibraryFragmentImpl.shouldIgnoreUndefinedNamedType"
+    "LibraryFragmentImpl.shouldIgnoreUndefinedNamedType",
+    "ResourceProviderMixin",
+    "expect",
+    "fail",
+    "AbstractTypeSystemTest.typeSystemOperations",
+    "main",
+    "ElementImpl._sinceSdkVersion"
   ],
   "typeMap": {
     "EnumSet": "EnumSet"
@@ -195,6 +289,10 @@
     "ClassFragmentImpl._buildMixinAppConstructors",
     "ClassElementImpl._buildMixinAppConstructors",
     "ElementImpl.sinceSdkVersion",
-    "InstanceScope._isStatic"
-  ]
+    "InstanceScope._isStatic",
+    "_TokenStream.fromString",
+    "AbstractTypeSystemTest.setUp",
+    "FormalParameterFragmentImpl._linkFragments"
+  ],
+  "suiteBase": "AbstractTypeSystemTest"
 }

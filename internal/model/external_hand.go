@@ -93,7 +93,21 @@ type Source interface {
 	Hash() int
 }
 
-type LineInfo interface{}
+type LineInfo interface {
+	LineStarts() []int
+}
+
+type lineInfo struct{ starts []int }
+
+func (l lineInfo) LineStarts() []int { return l.starts }
+
+func NewLineInfo(starts []int) LineInfo { return lineInfo{starts} }
+
+type latestFeatureSet struct{}
+
+func (latestFeatureSet) IsEnabled(Feature) bool { return true }
+
+func NewFeatureSet_latestLanguageVersion(flags []string) FeatureSet { return latestFeatureSet{} }
 
 func IsGenerated(relativeUri string) bool {
 	return strings.HasSuffix(relativeUri, ".g.dart") || strings.HasSuffix(relativeUri, ".freezed.dart")
@@ -180,8 +194,13 @@ type ConstantEvaluationTarget interface{}
 
 type AnalysisSession interface{}
 
+type SourceFactory interface {
+	ForUri(uri string) Source
+}
+
 type AnalysisContext interface {
 	DeclaredVariables() DeclaredVariables
+	SourceFactory() SourceFactory
 }
 
 type AnalysisSessionImpl interface {

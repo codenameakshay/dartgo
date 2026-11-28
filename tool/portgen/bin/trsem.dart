@@ -81,6 +81,8 @@ Future<void> main(List<String> argv) async {
   for (final e in units.entries) {
     final f = e.key;
     final chunks = byFile.putIfAbsent(f, () => []);
+    sem.curFile = f.path.split('/').last.replaceAll('.dart', '');
+    sem.curIsTest = (f.out ?? '').endsWith('_test');
     bool want(String n) => f.only == null || f.only!.contains(n);
     for (final d in e.value.declarations) {
       try {
@@ -158,11 +160,12 @@ Future<void> main(List<String> argv) async {
     }
     writeUnit(outDir, '$base$ext', spec, sem, text.toString(), e.key.path);
   }
-  final rec = StringBuffer();
-  for (final r in sem.recordDecls.values) {
-    rec.write('$r\n');
+  final rec = StringBuffer(), recTest = StringBuffer();
+  for (final r in sem.recordDecls.entries) {
+    (sem.testRecords.contains(r.key) ? recTest : rec).write('${r.value}\n');
   }
   if (rec.isNotEmpty) writeUnit(outDir, 'records_gen$ext', spec, sem, rec.toString(), 'record shapes');
+  if (recTest.isNotEmpty) writeUnit(outDir, 'records_gen_test$ext', spec, sem, recTest.toString(), 'record shapes of the tests');
   final rt = File('${Directory.fromUri(Platform.script).parent.parent.path}/runtime/portrt.go.txt');
   writeUnit(outDir, 'portrt$ext', spec, sem, rt.readAsStringSync().replaceFirst(RegExp(r'^package .*\n', multiLine: true), ''), 'runtime helpers', raw: true);
 
@@ -183,11 +186,11 @@ Future<void> main(List<String> argv) async {
 
 void writeUnit(String dir, String name, UnitSpec spec, Sem sem, String body, String from, {bool raw = false}) {
   final imps = <String>{...sem.imports};
-  for (final std in ['strconv', 'strings', 'fmt', 'math']) {
+  for (final std in ['strconv', 'strings', 'fmt', 'math', 'regexp']) {
     if (RegExp('\\b$std\\.').hasMatch(body)) imps.add(std);
   }
   if (raw) {
-    for (final std in ['cmp', 'sort', 'strings', 'fmt', 'math', 'strconv', 'hash/maphash', 'reflect']) {
+    for (final std in ['cmp', 'sort', 'strings', 'fmt', 'math', 'strconv', 'hash/maphash', 'reflect', 'sync']) {
       if (RegExp('\\b${std.split('/').last}\\.').hasMatch(body)) imps.add(std);
     }
   }

@@ -1,28 +1,39 @@
-core-creation: String.fromCharCodes
-expr: core creation String.fromCharCodes
-core-type: Expando
-core-creation: Expando.new
-expr: core creation Expando.new
-core-type: RegExp
-core-creation: RegExp.new
-expr: core creation RegExp.new
-core-method: RegExp.hasMatch
-expr: core method RegExp.hasMatch
-expr: hash map copy
-core-method: map.mapValue
-expr: core method Map.mapValue
-expr: expr PatternAssignmentImpl
+list-param-mutation: conflicts: the caller does not see the change
+list-param-mutation: formalParameters: the caller does not see the change
 collection: NullAwareElementImpl
-expr: core creation Map.identity
-unclean display_string_builder.dart: method ElementDisplayStringBuilder._uniqueTypeParameters
-unclean element.dart: static _sinceSdkVersion
-unclean extensions.dart: static _positionalName
-unclean extensions.dart: ext-method RecordTypeExtension.positionalFieldIndex
-unclean inheritance_manager3.dart: method InheritanceManager3._getInterfaceClass
-unclean inheritance_manager3.dart: method InheritanceManager3._getInterfaceExtensionType
-unclean inheritance_manager3.dart: method InheritanceManager3._getInterfaceMixin
-unclean type.dart: method InterfaceTypeImpl.inheritedConcreteMembers
-unclean type.dart: method InterfaceTypeImpl.interfaceMembers
-unclean type_system.dart: method TypeSystemImpl.canBeSubtypeOf
+async: async body
+unclean inheritance_manager3.dart: method InheritanceManager3.combineSignatureTypes
+unclean inheritance_manager3.dart: method InheritanceManager3._combineSignaturesImpl
+unclean type.dart: factory FunctionTypeImpl.new
 unclean @analyzer/lib/src/summary2/reference.dart: method LibraryReference.children
-unclean @analyzer/lib/src/summary2/reference.dart: ctor LibraryReferenceBuilder.new
+unclean @analyzer/test/src/dart/element/type_algebra_test.dart: method SubstituteEmptyTest.test_interface
+unclean @analyzer/test/src/dart/element/type_algebra_test.dart: method SubstituteFromInterfaceTypeTest.test_methodReturnType
+unclean @analyzer/test/src/dart/element/type_algebra_test.dart: method SubstituteFromPairsTest.test_methodReturnType
+unclean @analyzer/test/src/dart/element/type_algebra_test.dart: method SubstituteTest.test_bottom
+unclean @analyzer/test/src/dart/element/type_algebra_test.dart: method SubstituteTest.test_dynamic
+unclean @analyzer/test/src/dart/element/type_algebra_test.dart: method SubstituteTest.test_function_fromAlias_hasRef
+unclean @analyzer/test/src/dart/element/type_algebra_test.dart: method SubstituteTest.test_function_fromAlias_noRef
+unclean @analyzer/test/src/dart/element/type_algebra_test.dart: method SubstituteTest.test_function_fromAlias_noTypeParameters
+unclean @analyzer/test/src/dart/element/type_algebra_test.dart: method SubstituteTest.test_function_noSubstitutions
+unclean @analyzer/test/src/dart/element/type_algebra_test.dart: method SubstituteTest.test_function_parameters_returnType
+unclean @analyzer/test/src/dart/element/type_algebra_test.dart: method SubstituteTest.test_function_typeFormals
+unclean @analyzer/test/src/dart/element/type_algebra_test.dart: method SubstituteTest.test_function_typeFormals_bounds
+unclean @analyzer/test/src/dart/element/type_algebra_test.dart: method SubstituteTest.test_interface_arguments
+unclean @analyzer/test/src/dart/element/type_algebra_test.dart: method SubstituteTest.test_interface_arguments_deep
+unclean @analyzer/test/src/dart/element/type_algebra_test.dart: method SubstituteTest.test_interface_noArguments
+unclean @analyzer/test/src/dart/element/type_algebra_test.dart: method SubstituteTest.test_interface_noArguments_inArguments
+unclean @analyzer/test/src/dart/element/type_algebra_test.dart: method SubstituteTest.test_interface_noTypeParameters_fromAlias_hasRef
+unclean @analyzer/test/src/dart/element/type_algebra_test.dart: method SubstituteTest.test_interface_noTypeParameters_fromAlias_noRef
+unclean @analyzer/test/src/dart/element/type_algebra_test.dart: method SubstituteTest.test_interface_noTypeParameters_fromAlias_noTypeParameters
+unclean @analyzer/test/src/dart/element/type_algebra_test.dart: method SubstituteTest.test_invalid
+unclean @analyzer/test/src/dart/element/type_algebra_test.dart: method SubstituteTest.test_record_doesNotUseTypeParameter2
+unclean @analyzer/test/src/dart/element/type_algebra_test.dart: method SubstituteTest.test_record_fromAlias
+unclean @analyzer/test/src/dart/element/type_algebra_test.dart: method SubstituteTest.test_record_fromAlias2
+unclean @analyzer/test/src/dart/element/type_algebra_test.dart: method SubstituteTest.test_record_named
+unclean @analyzer/test/src/dart/element/type_algebra_test.dart: method SubstituteTest.test_record_positional
+unclean @analyzer/test/src/dart/element/type_algebra_test.dart: method SubstituteTest.test_typeParameter_nullability
+unclean @analyzer/test/src/dart/element/type_algebra_test.dart: method SubstituteTest.test_unknownInferredType
+unclean @analyzer/test/src/dart/element/type_algebra_test.dart: method SubstituteTest.test_void
+unclean @analyzer/test/src/dart/element/type_algebra_test.dart: method SubstituteTest.test_void_emptyMap
+unclean @analyzer/test/src/dart/element/type_algebra_test.dart: method SubstituteWithNullabilityTest.test_interface_none
+unclean @analyzer/test/src/dart/element/type_algebra_test.dart: method SubstituteWithNullabilityTest.test_interface_question

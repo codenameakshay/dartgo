@@ -254,7 +254,7 @@ func (this *importsTrackingObj) NotifyExtensionUsed(element ExtensionElement) {
 func (this *importsTrackingObj) TrackerOf(import_ LibraryImportImpl) ImportsTrackingOfPrefix {
 	var prefix PrefixElementImpl = func() PrefixElementImpl {
 		if _t426 := rtAsNil[PrefixFragmentImpl](import_.Prefix()); _t426 != nil {
-			return rtAsNil[PrefixElementImpl](_t426.Element())
+			return _t426.Element().(PrefixElementImpl)
 		}
 		return nil
 	}()
@@ -609,7 +609,7 @@ func (this *libraryFragmentScopeObj) set_importsTracking(v ImportsTracking) {
 func NewLibraryFragmentScope(fragment LibraryFragmentImpl) LibraryFragmentScope {
 	var parent LibraryFragmentScope = func() LibraryFragmentScope {
 		if _t432 := rtAsNil[LibraryFragmentImpl](fragment.EnclosingFragment()); _t432 != nil {
-			return rtAsNil[LibraryFragmentScope](_t432.Scope())
+			return _t432.Scope().(LibraryFragmentScope)
 		}
 		return nil
 	}()
@@ -1004,7 +1004,7 @@ func init_PrefixScope(this *prefixScopeObj, self PrefixScope, libraryFragment Li
 		var importedUri DirectiveUri = import_.Uri()
 		if rtIs[DirectiveUriWithLibraryImpl](importedUri) && func() PrefixElementImpl {
 			if _t450 := rtAsNil[PrefixFragmentImpl](import_.Prefix()); _t450 != nil {
-				return rtAsNil[PrefixElementImpl](_t450.Element())
+				return _t450.Element().(PrefixElementImpl)
 			}
 			return nil
 		}() == prefix {

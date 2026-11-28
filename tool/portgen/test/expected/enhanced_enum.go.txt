@@ -49,7 +49,7 @@ return this.Mass() / this.Radius()
 }
 
 func (this Planet) Label() string {
-return rtTodo[string]("core property Planet.name") + ":" + strconv.Itoa(this.Index())
+return this.Name() + ":" + strconv.Itoa(this.Index())
 }
 
 func Planet_heaviest() Planet {

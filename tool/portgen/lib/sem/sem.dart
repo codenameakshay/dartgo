@@ -35,6 +35,9 @@ class Sem {
   final UnitSpec spec;
   Sem(this.spec);
 
+  String curFile = '';
+  bool curIsTest = false;
+  final Set<String> testRecords = {};
   final Set<String> oursKeys = {};
   final Map<String, Element> oursEls = {};
   final Map<Element, Expression> defaults = {};
@@ -350,11 +353,13 @@ class Sem {
       case 'Set':
       case 'LinkedHashSet':
       case 'HashSet':
+        if (t.typeArguments.isNotEmpty && ptrRepr(t.typeArguments[0]) && isPrim(t.typeArguments[0])) todo('nullable-key', 'Set<${t.typeArguments[0]}> is keyed by pointer identity');
         if (t.typeArguments.isNotEmpty && hashKey(t.typeArguments[0])) return '*rtHashSet[${a(0)}]';
         return 'map[${a(0)}]struct{}';
       case 'Map':
       case 'LinkedHashMap':
       case 'HashMap':
+        if (t.typeArguments.isNotEmpty && ptrRepr(t.typeArguments[0]) && isPrim(t.typeArguments[0])) todo('nullable-key', 'Map<${t.typeArguments[0]}, ...> is keyed by pointer identity');
         if (t.typeArguments.isNotEmpty && hashKey(t.typeArguments[0])) return '*rtHashMap[${a(0)}, ${a(1)}]';
         return 'map[${a(0)}]${a(1)}';
       case 'MapEntry':
@@ -380,6 +385,11 @@ class Sem {
         return '[]int';
       case 'Stopwatch':
         return 'any';
+      case 'Expando':
+        return '*rtExpando[${a(0)}]';
+      case 'RegExp':
+        imports.add('regexp');
+        return '*regexp.Regexp';
     }
     todo('core-type', n);
     return 'any';
@@ -433,6 +443,7 @@ class Sem {
       }
       name = cand;
       recordNames[shape] = name;
+      if (curIsTest) testRecords.add(name);
       final tpDecl = tps.isEmpty ? '' : '[${[for (var i = 0; i < tps.length; i++) 'T$i any'].join(', ')}]';
       final body = shape.replaceAllMapped(RegExp('\u0003(\\d+)'), (m) => 'T${m[1]}');
       recordDecls[name] = 'type $name$tpDecl struct {\n${body.split('; ').where((x) => x.isNotEmpty).map((x) => '\t$x\n').join()}}\n';

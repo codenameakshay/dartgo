@@ -729,7 +729,9 @@ func (this *interfaceTypeImplObj) InheritedConcreteMembers() *rtHashMap[Name, Ex
 	if len(substitution.Map()) == 0 {
 		return rtConvHashMap[Name, ExecutableElement, InternalExecutableElement](rtConvHashMap[Name, InternalExecutableElement, ExecutableElement](this.f_element.InheritedConcreteMembers()))
 	}
-	return rtTodo[*rtHashMap[Name, ExecutableElement]]("core method Map.mapValue")
+	return rtHashMapMapValue[Name, InternalExecutableElement, ExecutableElement](rtConvHashMap[Name, InternalExecutableElement, ExecutableElement](this.f_element.InheritedConcreteMembers()), func(member InternalExecutableElement) InternalExecutableElement {
+		return member.Substitute(substitution)
+	})
 }
 
 func (this *interfaceTypeImplObj) InterfaceMembers() *rtHashMap[Name, ExecutableElement] {
@@ -737,7 +739,9 @@ func (this *interfaceTypeImplObj) InterfaceMembers() *rtHashMap[Name, Executable
 	if len(substitution.Map()) == 0 {
 		return rtConvHashMap[Name, ExecutableElement, InternalExecutableElement](rtConvHashMap[Name, InternalExecutableElement, ExecutableElement](this.f_element.InterfaceMembers()))
 	}
-	return rtTodo[*rtHashMap[Name, ExecutableElement]]("core method Map.mapValue")
+	return rtHashMapMapValue[Name, InternalExecutableElement, ExecutableElement](rtConvHashMap[Name, InternalExecutableElement, ExecutableElement](this.f_element.InterfaceMembers()), func(member InternalExecutableElement) InternalExecutableElement {
+		return member.Substitute(substitution)
+	})
 }
 
 func (this *interfaceTypeImplObj) Interfaces() []InterfaceType {
