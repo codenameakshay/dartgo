@@ -83,6 +83,8 @@ func init_AssignedVariables[Node comparable, Variable comparable](this *assigned
 	this.f_promotionKeyStore = NewPromotionKeyStore[Variable]()
 }
 
+// NewAssignedVariables tracks nodes and variables by identity. Use pointers or
+// unique IDs when distinct nodes or variables can have the same contents.
 func NewAssignedVariables[Node comparable, Variable comparable]() AssignedVariables[Node, Variable] {
 	o := &assignedVariablesObj[Node, Variable]{}
 	init_AssignedVariables(o, o)

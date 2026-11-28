@@ -38,6 +38,8 @@ func init_PromotionKeyStore[Variable comparable](this *promotionKeyStoreObj[Vari
 	this.f_thisPromotionKey = this.makeNewKey(promotionKeyVariable[Variable]{})
 }
 
+// NewPromotionKeyStore treats variable handles that compare equal as the same
+// variable. Use pointers or unique IDs to distinguish equal-looking variables.
 func NewPromotionKeyStore[Variable comparable]() PromotionKeyStore[Variable] {
 	o := &promotionKeyStoreObj[Variable]{}
 	init_PromotionKeyStore(o, o)

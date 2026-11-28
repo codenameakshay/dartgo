@@ -182,3 +182,27 @@ func TestTypedDemotionReasonsReachVisitor(t *testing.T) {
 		}
 	}
 }
+
+func TestFlowKeepsIdenticalLookingNodesAndVariablesSeparate(t *testing.T) {
+	type ident struct{ name string }
+	left, right := &ident{"same"}, &ident{"same"}
+	assigned := NewAssignedVariables[*ident, *ident]()
+	assigned.Declare(left, false)
+	assigned.Declare(right, false)
+	for _, node := range []*ident{left, right} {
+		assigned.BeginNode()
+		assigned.Read(node)
+		assigned.EndNode(node, false)
+	}
+	assigned.Finish()
+	keys := assigned.PromotionKeyStore()
+	if lk, rk := keys.KeyForVariable(left), keys.KeyForVariable(right); lk == rk {
+		t.Fatal("different variables shared a promotion key")
+	}
+	for _, node := range []*ident{left, right} {
+		reads := assigned.GetInfoForNode(node).Read()
+		if _, ok := reads[keys.KeyForVariable(node)]; !ok || len(reads) != 1 {
+			t.Fatalf("node %p has the wrong reads: %v", node, reads)
+		}
+	}
+}
