@@ -1337,10 +1337,8 @@ func (this *prefixScopeObj) _merge(existing Element, other Element) Element {
 			return existing
 		}
 	}
-	var conflictingElements map[Element]struct{} = map[Element]struct{}{}
-	PrefixScope__addElement(conflictingElements, existing)
-	PrefixScope__addElement(conflictingElements, other)
-	return NewMultiplyDefinedElementImpl(this.f_libraryFragment, (*rtFirst(rtSetKeys(conflictingElements)).Name()), rtCopy(rtSetKeys(conflictingElements)))
+	conflictingElements := orderedDistinct(append(conflictingOf(existing), conflictingOf(other)...)) // regen: re-apply (Dart set keeps insertion order)
+	return NewMultiplyDefinedElementImpl(this.f_libraryFragment, (*conflictingElements[0].Name()), conflictingElements)
 }
 
 func (this *prefixScopeObj) _shouldAdd(importedLibrary LibraryElementImpl, element Element) bool {

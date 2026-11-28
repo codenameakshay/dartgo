@@ -34,3 +34,11 @@ func (this *libraryFragmentScopeObj) orderedPrefixElements() []PrefixElementImpl
 	}
 	return out
 }
+
+// conflictingOf is what PrefixScope._addElement adds for element, in order.
+func conflictingOf(element Element) []Element {
+	if m, ok := element.(MultiplyDefinedElementImpl); ok {
+		return m.ConflictingElements()
+	}
+	return []Element{element}
+}
