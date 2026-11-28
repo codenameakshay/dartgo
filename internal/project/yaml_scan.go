@@ -1,6 +1,7 @@
 package project
 
 import (
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
@@ -67,7 +68,10 @@ type yamlError struct{ err error }
 type yposition struct{ line, col int }
 
 func (p yposition) fail(msg string) {
-	msg = strings.ToUpper(msg[:1]) + msg[1:] + "."
+	p.failMessage(strings.ToUpper(msg[:1]) + msg[1:] + ".")
+}
+
+func (p yposition) failMessage(msg string) {
 	panic(yamlError{fmt.Errorf("line %d, column %d: %s", p.line+1, p.col+1, msg)})
 }
 
@@ -145,8 +149,10 @@ func decodeUTF16(buf []uint16) string {
 }
 
 func (s *yscanner) fail(msg string) {
-	yposition{s.line, s.col}.fail(msg)
+	s.location().fail(msg)
 }
+
+func (s *yscanner) location() yposition { return yposition{s.line, s.col} }
 
 func (s *yscanner) indent() int   { return s.indents[len(s.indents)-1].col }
 func (s *yscanner) inBlock() bool { return len(s.simpleKeys) == 1 }
@@ -196,7 +202,7 @@ func (s *yscanner) matches(str string) bool {
 
 func (s *yscanner) expect(str string) {
 	if !s.matches(str) {
-		s.fail(fmt.Sprintf("expected %q", str))
+		s.location().failMessage(fmt.Sprintf("expected %q.", str))
 	}
 	for range str {
 		s.readChar()
@@ -392,7 +398,7 @@ func (s *yscanner) fetchNextToken() {
 		return
 	}
 	s.scanToNextToken()
-	s.tokenStart = yposition{s.line, s.col}
+	s.tokenStart = s.location()
 	s.staleSimpleKeys()
 	s.unrollIndent(s.col)
 	if s.done() {
@@ -618,7 +624,7 @@ func (s *yscanner) fetchValue() {
 		s.simpleKeyAllowed = false
 	} else if s.inBlock() {
 		if !s.simpleKeyAllowed {
-			s.fail("mapping values are not allowed here")
+			s.location().failMessage("Mapping values are not allowed here. Did you miss a colon earlier?")
 		}
 		s.rollIndent(s.tokenStart, tBlockMappingStart, nil)
 		s.simpleKeyAllowed = true
@@ -713,7 +719,7 @@ func (s *yscanner) scanDirective() (ytoken, bool) {
 	s.skipBlanks()
 	s.skipComment()
 	if !s.isBreakOrEnd() {
-		s.fail("expected comment or line break after directive")
+		s.tokenStart.fail("expected comment or line break after directive")
 	}
 	s.skipLine()
 	return t, true
@@ -738,7 +744,11 @@ func (s *yscanner) scanVersionNumber() int {
 	for s.isDigit() {
 		s.readChar()
 	}
-	n, err := strconv.Atoi(s.text(start))
+	text := s.text(start)
+	n, err := strconv.Atoi(text)
+	if errors.Is(err, strconv.ErrRange) {
+		panic(yamlError{fmt.Errorf("FormatException: Positive input exceeds the limit of integer\n%s", text)})
+	}
 	if err != nil {
 		s.fail("expected version number")
 	}
@@ -809,7 +819,7 @@ func (s *yscanner) scanTagURI(flowSeparators bool) string {
 	}
 	decoded, ok := uriDecodeFull(s.text(start))
 	if !ok {
-		s.fail("invalid URL encoding")
+		panic(yamlError{fmt.Errorf("Invalid argument(s): Invalid URL encoding")})
 	}
 	return decoded
 }
@@ -853,13 +863,13 @@ func (s *yscanner) scanBlockScalar(literal bool) ytoken {
 		s.readCodePoint()
 		if s.isDigit() {
 			if s.peek() == '0' {
-				s.fail("0 may not be used as an indentation indicator")
+				s.tokenStart.fail("0 may not be used as an indentation indicator")
 			}
 			increment = s.readChar() - '0'
 		}
 	} else if s.isDigit() {
 		if s.peek() == '0' {
-			s.fail("0 may not be used as an indentation indicator")
+			s.tokenStart.fail("0 may not be used as an indentation indicator")
 		}
 		increment = s.readChar() - '0'
 		if c := s.peek(); c == '+' || c == '-' {
@@ -1030,6 +1040,7 @@ func (s *yscanner) scanFlowScalar(single bool) ytoken {
 }
 
 func (s *yscanner) scanEscape(buf []uint16) []uint16 {
+	start := s.location()
 	codeLength := 0
 	switch c := s.peekAt(1); c {
 	case '0':
@@ -1077,7 +1088,7 @@ func (s *yscanner) scanEscape(buf []uint16) []uint16 {
 	value := 0
 	for range codeLength {
 		if !s.isHex() {
-			s.fail(fmt.Sprintf("expected %d-digit hexidecimal number", codeLength))
+			start.fail(fmt.Sprintf("expected %d-digit hexidecimal number", codeLength))
 		}
 		d := s.readChar()
 		switch {
@@ -1091,7 +1102,7 @@ func (s *yscanner) scanEscape(buf []uint16) []uint16 {
 		value = value<<4 + d
 	}
 	if (value >= 0xD800 && value <= 0xDFFF) || value > 0x10FFFF {
-		s.fail("invalid Unicode character escape code")
+		start.fail("invalid Unicode character escape code")
 	}
 	return utf16.AppendRune(buf, rune(value))
 }
