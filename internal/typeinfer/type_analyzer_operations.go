@@ -955,3 +955,43 @@ func NewTypeDeclarationMatchResult[TypeDeclarationType comparable, TypeDeclarati
 }
 
 type TypeConstraintGeneratorState int
+
+// typeAnalyzerOps is what TypeAnalyzer asks of its operations: the methods
+// that do not depend on the AST node type, so an analyzer whose node type
+// differs from its operations' (the resolver) can still use them.
+type typeAnalyzerOps[Variable comparable] interface {
+	FlowAnalysisOperations[Variable]
+	DoubleType() SharedTypeView
+	DynamicType() SharedTypeView
+	ErrorType() SharedTypeView
+	Flatten(type_ SharedTypeView) SharedTypeView
+	FutureOrTypeSchema(argumentTypeSchema SharedTypeSchemaView) SharedTypeSchemaView
+	GreatestClosureOfSchema(schema SharedTypeSchemaView, topType *SharedTypeView) SharedTypeView
+	IntType() SharedTypeView
+	IsAlwaysExhaustiveType(type_ SharedTypeView) bool
+	IsAssignableTo(fromType SharedTypeView, toType SharedTypeView) bool
+	IsTypeSchemaSatisfied(type_ SharedTypeView, typeSchema SharedTypeSchemaView) bool
+	IsVariableFinal(node Variable) bool
+	IterableTypeSchema(elementTypeSchema SharedTypeSchemaView) SharedTypeSchemaView
+	ListType(elementType SharedTypeView) SharedTypeView
+	ListTypeSchema(elementTypeSchema SharedTypeSchemaView) SharedTypeSchemaView
+	Lub(type1 SharedTypeView, type2 SharedTypeView) SharedTypeView
+	MakeTypeSchemaNullable(typeSchema SharedTypeSchemaView) SharedTypeSchemaView
+	MapType(keyType SharedTypeView, valueType SharedTypeView) SharedTypeView
+	MapTypeSchema(keyTypeSchema SharedTypeSchemaView, valueTypeSchema SharedTypeSchemaView) SharedTypeSchemaView
+	MatchIterableType(type_ SharedTypeView) *SharedTypeView
+	MatchIterableTypeSchema(typeSchema SharedTypeSchemaView) *SharedTypeSchemaView
+	MatchListType(type_ SharedTypeView) *SharedTypeView
+	MatchMapType(type_ SharedTypeView) *Rec_KeyType_SharedTypeView_ValueType_SharedTypeView
+	MatchStreamType(type_ SharedTypeView) *SharedTypeView
+	MatchTypeSchemaFutureOr(typeSchema SharedTypeSchemaView) *SharedTypeSchemaView
+	NeverType() SharedTypeView
+	Normalize(type_ SharedTypeView) SharedTypeView
+	ObjectQuestionType() SharedTypeView
+	RecordType(named []Rec_F0_string_F1_SharedTypeView, positional []SharedTypeView) SharedTypeView
+	RecordTypeSchema(named []Rec_F0_string_F1_SharedTypeSchemaView, positional []SharedTypeSchemaView) SharedTypeSchemaView
+	StreamTypeSchema(elementTypeSchema SharedTypeSchemaView) SharedTypeSchemaView
+	TypeSchemaGlb(typeSchema1 SharedTypeSchemaView, typeSchema2 SharedTypeSchemaView) SharedTypeSchemaView
+	TypeToSchema(type_ SharedTypeView) SharedTypeSchemaView
+	UnknownType() SharedTypeSchemaView
+}
