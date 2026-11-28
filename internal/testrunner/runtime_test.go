@@ -333,7 +333,7 @@ echo $! > %q
 wait
 `, pidPath))
 	r := runtimeRunner(t, tester)
-	r.opts.IdleTimeout = 1500 * time.Millisecond
+	r.opts.IdleTimeout = 5 * time.Second
 	out := r.execute(context.Background(), 1, Job{Files: []string{"/p/a_test.dart"}}, NewShardState())
 	if !out.timedOut {
 		t.Fatal("idle timeout did not fire")
