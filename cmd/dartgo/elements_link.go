@@ -15,7 +15,7 @@ import (
 func init() {
 	linkGraph = func(g *libgraph.Graph, parse func(*libgraph.File) *ast.CompilationUnit, want map[string]bool) (map[string]string, error) {
 		t0 := time.Now()
-		res, err := link.LinkProject(g, link.ParseFunc(parse))
+		res, err := linkContext(g, link.ParseFunc(parse))
 		if err != nil {
 			return nil, err
 		}

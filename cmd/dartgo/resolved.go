@@ -67,6 +67,7 @@ func resolvedMain(args []string) int {
 }
 
 func runResolved(w io.Writer, mode, target, sdk string, declared map[string]string) error {
+	startRun()
 	root, isFile, err := elementsRoot(target)
 	if err != nil {
 		return err

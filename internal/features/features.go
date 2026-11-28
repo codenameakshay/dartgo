@@ -1,6 +1,8 @@
 // Package features holds the language version and feature set a syntax tree is built with.
 package features
 
+import "fmt"
+
 // Version is a language version, such as 3.13.
 type Version struct {
 	Major, Minor, Patch int
@@ -35,6 +37,11 @@ type FeatureSet struct {
 	sdk      Version
 	enabled  []bool
 	disabled []bool
+}
+
+// Key identifies the feature set: two sets with the same key enable the same features.
+func (s *FeatureSet) Key() string {
+	return fmt.Sprintf("%v|%v|%v|%v", s.flags, s.sdk, s.enabled, s.disabled)
 }
 
 // Latest is the feature set of the newest language version, with no experiment flags.
