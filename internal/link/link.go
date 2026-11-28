@@ -1,0 +1,326 @@
+// Ported from summary2/link.dart (first by tool/portgen, then by hand).
+
+package link
+
+import (
+	"github.com/codenameakshay/dartgo/internal/libgraph"
+	. "github.com/codenameakshay/dartgo/internal/model"
+)
+
+// Link builds the elements of one library cycle. The libraries of the cycles it
+// depends on must have been linked into the same factory.
+func Link(elementFactory ElementFactory, inputLibraries []*libgraph.File, parse ParseFunc) Linker {
+	linker := NewLinker(elementFactory, parse)
+	linker.Link(inputLibraries)
+	return linker
+}
+
+type DeclaringFormalParameterInfo interface {
+	Node() FormalParameterImpl
+	FieldFragment() FieldFragmentImpl
+	FormalFragment() FormalParameterFragmentImpl
+	is_DeclaringFormalParameterInfo()
+}
+type declaringFormalParameterInfoObj struct {
+	self             DeclaringFormalParameterInfo
+	f_node           FormalParameterImpl
+	f_fieldFragment  FieldFragmentImpl
+	f_formalFragment FormalParameterFragmentImpl
+}
+
+func (this *declaringFormalParameterInfoObj) is_DeclaringFormalParameterInfo() {}
+func (this *declaringFormalParameterInfoObj) Node() FormalParameterImpl        { return this.f_node }
+func (this *declaringFormalParameterInfoObj) FieldFragment() FieldFragmentImpl {
+	return this.f_fieldFragment
+}
+func (this *declaringFormalParameterInfoObj) FormalFragment() FormalParameterFragmentImpl {
+	return this.f_formalFragment
+}
+
+func NewDeclaringFormalParameterInfo(fieldFragment FieldFragmentImpl, formalFragment FormalParameterFragmentImpl, node FormalParameterImpl) DeclaringFormalParameterInfo {
+	o := &declaringFormalParameterInfoObj{f_fieldFragment: fieldFragment, f_formalFragment: formalFragment, f_node: node}
+	o.self = o
+	return o
+}
+
+type Linker interface {
+	GetLinkingNode(fragment FragmentImpl) ASTAstNode
+	IsLinkingElement(element Element) bool
+	Link(inputLibraries []*libgraph.File)
+	SetFragmentNode(fragment FragmentImpl, node ASTAstNode)
+	ElementFactory() ElementFactory
+	Parse() ParseFunc
+	// Builders is the builders by library URI; BuilderList is the same builders in
+	// the order the libraries were given, for phases whose result depends on order.
+	Builders() map[string]LibBuilder
+	BuilderList() []LibBuilder
+	DeclaringFormalParameters() map[FormalParameterImpl]DeclaringFormalParameterInfo
+	Inheritance() InheritanceManager3
+	AnalysisContext() AnalysisContext
+	DeclaredVariables() DeclaredVariables
+	RootReference() RootReference
+	is_Linker()
+}
+
+type linkerObj struct {
+	self                        Linker
+	f_elementFactory            ElementFactory
+	f_parse                     ParseFunc
+	f_builders                  map[string]LibBuilder
+	f_builderList               []LibBuilder
+	f__fragmentNodes            map[FragmentImpl]ASTAstNode
+	f_declaringFormalParameters map[FormalParameterImpl]DeclaringFormalParameterInfo
+	f_inheritance               InheritanceManager3
+}
+
+func (this *linkerObj) is_Linker()                       {}
+func (this *linkerObj) ElementFactory() ElementFactory   { return this.f_elementFactory }
+func (this *linkerObj) Parse() ParseFunc                 { return this.f_parse }
+func (this *linkerObj) Builders() map[string]LibBuilder  { return this.f_builders }
+func (this *linkerObj) BuilderList() []LibBuilder        { return this.f_builderList }
+func (this *linkerObj) Inheritance() InheritanceManager3 { return this.f_inheritance }
+func (this *linkerObj) DeclaringFormalParameters() map[FormalParameterImpl]DeclaringFormalParameterInfo {
+	return this.f_declaringFormalParameters
+}
+
+func NewLinker(elementFactory ElementFactory, parse ParseFunc) Linker {
+	o := &linkerObj{
+		f_elementFactory:            elementFactory,
+		f_parse:                     parse,
+		f_builders:                  map[string]LibBuilder{},
+		f__fragmentNodes:            map[FragmentImpl]ASTAstNode{},
+		f_declaringFormalParameters: map[FormalParameterImpl]DeclaringFormalParameterInfo{},
+	}
+	o.self = o
+	return o
+}
+
+func (this *linkerObj) addBuilder(builder LibBuilder) {
+	this.f_builders[builder.Uri()] = builder
+	this.f_builderList = append(this.f_builderList, builder)
+}
+
+func (this *linkerObj) AnalysisContext() AnalysisContext {
+	return this.f_elementFactory.AnalysisContext()
+}
+
+func (this *linkerObj) DeclaredVariables() DeclaredVariables {
+	return this.self.AnalysisContext().DeclaredVariables()
+}
+
+func (this *linkerObj) RootReference() RootReference {
+	return this.f_elementFactory.RootReference()
+}
+
+func (this *linkerObj) isLinkingDartCore() bool {
+	return rtHasKey(this.f_builders, "dart:core")
+}
+
+func (this *linkerObj) GetLinkingNode(fragment FragmentImpl) ASTAstNode {
+	return this.f__fragmentNodes[fragment]
+}
+
+func (this *linkerObj) IsLinkingElement(element Element) bool {
+	library := element.Library()
+	if library == nil {
+		return false
+	}
+	return rtHasKey(this.f_builders, library.Uri())
+}
+
+func (this *linkerObj) Link(inputLibraries []*libgraph.File) {
+	for _, inputLibrary := range inputLibraries {
+		LibraryBuilder_build(inputLibrary, this)
+	}
+	this.buildOutlines()
+}
+
+func (this *linkerObj) SetFragmentNode(fragment FragmentImpl, node ASTAstNode) {
+	this.f__fragmentNodes[fragment] = node
+}
+
+func (this *linkerObj) buildOutlines() {
+	if !this.isLinkingDartCore() {
+		this.createTypeSystem()
+	}
+	this.computeLibraryScopes()
+	this.createTypeSystem()
+	this.resolveTypes()
+	this.computeHasNonFinalField()
+	for _, library := range this.f_builderList {
+		library.SetDefaultSupertypes()
+	}
+	for _, library := range this.f_builderList {
+		library.BuildClassSyntheticConstructors()
+	}
+	for _, library := range this.f_builderList {
+		library.BuildEnumSyntheticConstructors()
+	}
+	for _, library := range this.f_builderList {
+		library.ReplaceConstFieldsIfNoConstConstructor()
+	}
+	for _, library := range this.f_builderList {
+		library.ResolveConstructorFieldFormals()
+	}
+	for _, library := range this.f_builderList {
+		library.BuildEnumChildren()
+	}
+	for _, library := range this.f_builderList {
+		library.ComputeFieldPromotability()
+	}
+	NewSuperConstructorResolver(this.self).Perform()
+	performTopLevelInference(this)
+	BuildExtensionTypes(this.self)
+	for _, library := range this.f_builderList {
+		library.ResolveConstructors()
+	}
+	resolveConstantInitializersPending(this.self)
+	for _, library := range this.f_builderList {
+		library.ResolveDefaultValues()
+	}
+	for _, library := range this.f_builderList {
+		library.ResolveMetadata()
+	}
+	for _, library := range this.f_builderList {
+		library.CollectMixinSuperInvokedNames()
+	}
+	NewEnclosingTypeParameterReferenceFlag(this.self).Perform()
+	for _, builder := range this.f_builderList {
+		element := builder.Element()
+		element.SetNameUnion(ElementNameUnion_forLibrary(element))
+		// Import scopes in dependent cycles read these lazily cached flags.
+		for _, fragment := range element.Internal().Fragments() {
+			for _, export := range fragment.LibraryExports() {
+				export.Metadata().(MetadataImpl).HasDeprecated()
+			}
+		}
+	}
+}
+
+// resolveConstantInitializersPending stands for ConstantInitializersResolver.perform:
+// resolution of const variable initializers. Not ported yet.
+func resolveConstantInitializersPending(linker Linker) {}
+
+func (this *linkerObj) buildExportScopes() {
+	for _, library := range this.f_builderList {
+		library.BuildInitialExportScope()
+	}
+	exportingBuilders := map[LibBuilder]struct{}{}
+	var exportedBuilders []LibBuilder
+	for _, library := range this.f_builderList {
+		library.AddExporters()
+	}
+	for _, library := range this.f_builderList {
+		if len(library.Exports()) > 0 {
+			exportedBuilders = append(exportedBuilders, library)
+			for _, export := range library.Exports() {
+				exportingBuilders[export.Exporter()] = struct{}{}
+			}
+		}
+	}
+	var both []LibBuilder
+	for _, exported := range exportedBuilders {
+		if _, ok := exportingBuilders[exported]; ok {
+			both = append(both, exported)
+		}
+		for _, export := range exported.Exports() {
+			exported.ExportScope().ForEach(func(entry ExportEntry) { export.AddToExportScope(entry) })
+		}
+	}
+	var additionalExports []_AdditionalExport
+	addExport := func(export Export, entry ExportEntry) {
+		if export.AddToExportScope(entry) {
+			additionalExports = append(additionalExports, _AdditionalExport{export.Exporter(), entry})
+		}
+	}
+	for _, exported := range both {
+		for _, export := range exported.Exports() {
+			exported.ExportScope().ForEach(func(entry ExportEntry) {
+				addExport(export, entry)
+			})
+		}
+	}
+	for len(additionalExports) > 0 {
+		additionalExport := rtRemoveLast(&additionalExports)
+		for _, export := range additionalExport.exportedLibrary.Exports() {
+			addExport(export, additionalExport.entry)
+		}
+	}
+	for _, library := range this.f_builderList {
+		library.StoreExportScope()
+	}
+}
+
+func (this *linkerObj) computeHasNonFinalField() {
+	linkingElements := map[InterfaceElementImpl]struct{}{}
+	var ordered []InterfaceElementImpl
+	for _, builder := range this.f_builderList {
+		for _, child := range builder.Element().Children() {
+			if e, ok := child.(InterfaceElementImpl); ok {
+				if _, seen := linkingElements[e]; !seen {
+					linkingElements[e] = struct{}{}
+					ordered = append(ordered, e)
+				}
+			}
+		}
+	}
+	alreadyComputed := map[InterfaceElementImpl]struct{}{}
+	var computeFor func(element InterfaceElementImpl) bool
+	computeFor = func(element InterfaceElementImpl) bool {
+		_, linking := linkingElements[element]
+		_, done := alreadyComputed[element]
+		if !linking || done {
+			return element.HasNonFinalField()
+		}
+		alreadyComputed[element] = struct{}{}
+		var supertypes []InterfaceTypeImpl
+		if s := rtAsNil[InterfaceTypeImpl](element.Supertype()); s != nil {
+			supertypes = append(supertypes, s)
+		}
+		supertypes = append(supertypes, rtConvSlice[InterfaceTypeImpl, InterfaceType](element.Mixins())...)
+		hasNonFinalField := rtAny(supertypes, func(type_ InterfaceTypeImpl) bool {
+			return computeFor(type_.Element().(InterfaceElementImpl))
+		})
+		hasNonFinalField = hasNonFinalField || !rtEvery(rtWhere(rtConvSlice[FieldElementImpl, FieldElement](element.Fields()), func(field FieldElementImpl) bool {
+			return field.IsInstanceField()
+		}), func(field FieldElementImpl) bool {
+			if (field.IsOriginDeclaration() && !field.IsAbstract()) || field.IsOriginDeclaringFormalParameter() {
+				return field.IsFinal() || field.IsConst()
+			}
+			return true
+		})
+		element.SetHasNonFinalField(hasNonFinalField)
+		return hasNonFinalField
+	}
+	for _, element := range ordered {
+		computeFor(element)
+	}
+}
+
+func (this *linkerObj) computeLibraryScopes() {
+	for _, library := range this.f_builderList {
+		library.BuildElements()
+	}
+	this.buildExportScopes()
+}
+
+func (this *linkerObj) createTypeSystem() {
+	this.f_elementFactory.CreateTypeProviders(this.f_elementFactory.DartCoreElement(), this.f_elementFactory.DartAsyncElement())
+	this.f_inheritance = NewInheritanceManager3()
+}
+
+func (this *linkerObj) resolveTypes() {
+	nodesToBuildType := NewNodesToBuildType()
+	for _, library := range this.f_builderList {
+		library.ResolveTypes(nodesToBuildType)
+	}
+	NewVarianceBuilder(this.self).Perform()
+	ComputeSimplyBounded(this.self)
+	NewTypeAliasSelfReferenceFinder().Perform(this.self)
+	NewTypesBuilder(this.self).Build(nodesToBuildType)
+}
+
+type _AdditionalExport struct {
+	exportedLibrary LibBuilder
+	entry           ExportEntry
+}

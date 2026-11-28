@@ -1,0 +1,24 @@
+{
+  "name": "oracleprint",
+  "package": "oracleprint",
+  "root": "",
+  "dry": true,
+  "files": [
+    "@lib/vendor/tree_string_sink.dart",
+    "@lib/vendor/element_printer.dart",
+    "@lib/vendor/element_text.dart"
+  ],
+  "noop": [
+    "expect"
+  ],
+  "hand": [
+    "TreeStringSink.write",
+    "TreeStringSink.writeIndent",
+    "TreeStringSink.writeln",
+    "IdMap.[]",
+    "_AbstractElementWriter._createAstPrinter",
+    "_AbstractElementWriter._writeNode",
+    "_AbstractElementWriter._writeExportEntries",
+    "_Element2Writer._writeTypeInferenceError"
+  ]
+}

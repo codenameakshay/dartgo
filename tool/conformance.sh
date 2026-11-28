@@ -61,7 +61,8 @@ else
   oracle=out/oracle
   [ "$oracle" -nt oracle/bin/tokens.dart ] || (cd oracle && dart pub get --offline >/dev/null && dart compile exe bin/tokens.dart -o "../$oracle" >/dev/null)
 fi
-go build -o out/dartgo ./cmd/dartgo
+# DARTGO_PREBUILT=1 keeps the out/dartgo the caller built (tool/elements-gate.sh builds it once with -tags wip).
+[ -n "${DARTGO_PREBUILT:-}" ] && [ -x out/dartgo ] || go build -o out/dartgo ./cmd/dartgo
 rc=0
 wait_for_memory() {
   tries=0

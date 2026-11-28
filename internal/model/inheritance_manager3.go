@@ -402,25 +402,13 @@ func (this *inheritanceManager3Obj) _addCandidates(interface_ Interface, namedCa
 	var map_ *rtHashMap[Name, InternalExecutableElement] = interface_.Map()
 	if substitution == Substitution_empty {
 		for _, entry := range map_.Entries() {
-			var candidates []InternalExecutableElement = func() []InternalExecutableElement {
-				if namedCandidates.Get(entry.Key) == nil {
-					namedCandidates.Put(entry.Key, []InternalExecutableElement{})
-				}
-				return namedCandidates.Get(entry.Key)
-			}()
-			candidates = append(candidates, entry.Value)
+			namedCandidates.Put(entry.Key, append(namedCandidates.Get(entry.Key), entry.Value))
 		}
 	} else {
 		for _, entry := range map_.Entries() {
 			var candidate InternalExecutableElement = entry.Value
 			candidate = candidate.Substitute(substitution)
-			var candidates []InternalExecutableElement = func() []InternalExecutableElement {
-				if namedCandidates.Get(entry.Key) == nil {
-					namedCandidates.Put(entry.Key, []InternalExecutableElement{})
-				}
-				return namedCandidates.Get(entry.Key)
-			}()
-			candidates = append(candidates, candidate)
+			namedCandidates.Put(entry.Key, append(namedCandidates.Get(entry.Key), candidate))
 		}
 	}
 }
@@ -916,7 +904,7 @@ func (this *inheritanceManager3Obj) _getInterfaceExtensionType(element Extension
 		if len(elements) == 1 {
 			uniqueRedeclared.Put(name, rtCopy(elements))
 		} else {
-			uniqueRedeclared.Put(name, rtCopy(rtSetKeys(rtSetOf[InternalExecutableElement](elements...))))
+			uniqueRedeclared.Put(name, orderedDistinct(elements)) // regen: re-apply (elements.toSet() keeps order)
 		}
 	}
 	return NewInterface_(func() *rtHashMap[Name, []InternalExecutableElement] {
