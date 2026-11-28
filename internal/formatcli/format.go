@@ -9,6 +9,7 @@ import (
 	"os/exec"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/codenameakshay/dartgo/internal/format"
 )
@@ -97,5 +98,9 @@ func formatWithDart(src, name string, o format.Options) (string, error) {
 		}
 		return "", fmt.Errorf("dart format failed: %v: %s", err, strings.TrimSpace(stderr.String()))
 	}
-	return stdout.String(), nil
+	out := stdout.String()
+	if out == "" || !utf8.ValidString(out) || !format.EqualIgnoringWhitespace(src, out) {
+		return "", errors.New("dart format returned invalid output")
+	}
+	return out, nil
 }
