@@ -1,6 +1,7 @@
 package rt
 
 import (
+	"math/rand"
 	"reflect"
 	"testing"
 )
@@ -172,7 +173,7 @@ func TestHashedTablesReleaseDeletedEntries(t *testing.T) {
 	s.Add(b)
 	m.Remove(a)
 	s.Remove(a)
-	if m.keys[0] != nil || m.vals[0] != nil || s.s.keys[0] != nil {
+	if m.ents[:2][1] != (rtHashEntry[*collisionKey, *int]{}) || s.s.keys[0] != nil {
 		t.Error("deleted slots retained their entries")
 	}
 	for i := 0; i < 100; i++ {
@@ -182,7 +183,7 @@ func TestHashedTablesReleaseDeletedEntries(t *testing.T) {
 		m.Remove(x)
 		s.Remove(x)
 	}
-	if len(m.keys) > 33 || len(s.s.keys) > 33 {
+	if len(m.ents) > 33 || len(s.s.keys) > 33 {
 		t.Error("repeated colliding deletes grew the backing storage")
 	}
 	m.Put(a, rtPtr(4))
@@ -273,4 +274,258 @@ func TestHashedKeysKeepInsertionOrder(t *testing.T) {
 	if !reflect.DeepEqual(ids, []int{2, 1, 0, 7}) {
 		t.Fatalf("hashed union order: %v", ids)
 	}
+}
+
+type constKey struct{ id int }
+
+func (k constKey) Equal(o any) bool { x, ok := o.(constKey); return ok && x.id == k.id }
+func (k constKey) Hash() int        { return 7 }
+
+func hashKeys(m *rtHashMap[rtKey, int]) []int {
+	var r []int
+	for _, k := range m.Keys() {
+		r = append(r, k.id)
+	}
+	return r
+}
+
+func TestHashMapOrderOverwriteRemoveReinsert(t *testing.T) {
+	m := rtNewHashMap[rtKey, int]()
+	for _, id := range []int{5, 3, 9} {
+		m.Put(rtKey{id}, id)
+	}
+	m.Put(rtKey{3}, 30)
+	if got := hashKeys(m); !reflect.DeepEqual(got, []int{5, 3, 9}) || m.Get(rtKey{3}) != 30 || m.Len() != 3 {
+		t.Fatalf("overwrite changed order: %v", got)
+	}
+	if m.Remove(rtKey{5}) != 5 || m.Remove(rtKey{5}) != 0 {
+		t.Fatal("remove result")
+	}
+	m.Put(rtKey{5}, 50)
+	if got := hashKeys(m); !reflect.DeepEqual(got, []int{3, 9, 5}) {
+		t.Fatalf("reinsert goes last: %v", got)
+	}
+	if !reflect.DeepEqual(m.Values(), []int{30, 9, 50}) || len(m.Entries()) != 3 || m.Entries()[2] != (rtEntry2[rtKey, int]{rtKey{5}, 50}) {
+		t.Fatalf("values/entries: %v %v", m.Values(), m.Entries())
+	}
+}
+
+func TestHashMapManyRemovalsCompact(t *testing.T) {
+	for _, n := range []int{20, 200, 5000} {
+		m := rtNewHashMap[rtKey, int]()
+		for i := 0; i < n; i++ {
+			m.Put(rtKey{i}, i)
+		}
+		var want []int
+		for i := 0; i < n; i++ {
+			if i%10 != 0 {
+				m.Remove(rtKey{i})
+			} else {
+				want = append(want, i)
+			}
+		}
+		if got := hashKeys(m); !reflect.DeepEqual(got, want) {
+			t.Fatalf("n=%d order after removals: %v", n, got)
+		}
+		for _, i := range want {
+			if !m.Has(rtKey{i}) || m.Get(rtKey{i}) != i {
+				t.Fatalf("n=%d lost key %d", n, i)
+			}
+		}
+		if len(m.ents) > 2*m.Len()+33 {
+			t.Fatalf("n=%d not compacted: %d entries for %d", n, len(m.ents), m.Len())
+		}
+		for _, i := range want {
+			m.Remove(rtKey{i})
+		}
+		m.Put(rtKey{1}, 1)
+		if m.Len() != 1 || !m.Has(rtKey{1}) || m.Has(rtKey{0}) {
+			t.Fatalf("n=%d after emptying", n)
+		}
+	}
+}
+
+func TestHashMapConcurrentModification(t *testing.T) {
+	check := func(name string, f func(m *rtHashMap[rtKey, int])) {
+		defer func() {
+			if got := recover(); got != "ConcurrentModificationError" {
+				t.Errorf("%s: recovered %v", name, got)
+			}
+		}()
+		m := rtNewHashMap[rtKey, int]()
+		m.Put(rtKey{1}, 1)
+		m.Put(rtKey{2}, 2)
+		f(m)
+	}
+	check("put", func(m *rtHashMap[rtKey, int]) { m.ForEach(func(k rtKey, _ int) { m.Put(rtKey{k.id + 10}, 0) }) })
+	check("remove", func(m *rtHashMap[rtKey, int]) { m.ForEach(func(k rtKey, _ int) { m.Remove(k) }) })
+	check("clear", func(m *rtHashMap[rtKey, int]) { m.ForEach(func(rtKey, int) { m.Clear() }) })
+	check("removeWhere", func(m *rtHashMap[rtKey, int]) {
+		m.RemoveWhere(func(k rtKey, _ int) bool { m.Put(rtKey{k.id + 10}, 0); return false })
+	})
+	m := rtNewHashMap[rtKey, int]()
+	m.Put(rtKey{1}, 1)
+	m.ForEach(func(k rtKey, _ int) { m.Put(k, 5) })
+	if m.Get(rtKey{1}) != 5 {
+		t.Error("overwrite during ForEach must be allowed")
+	}
+}
+
+func TestHashMapNilReceiver(t *testing.T) {
+	var m *rtHashMap[rtKey, int]
+	m.ForEach(func(rtKey, int) { t.Error("called") })
+	if m.Len() != 0 || m.Get(rtKey{1}) != 0 || m.GetPtr(rtKey{1}) != nil || m.Has(rtKey{1}) ||
+		m.Keys() != nil || m.Values() != nil || m.Entries() != nil || m.ContainsValue(0) {
+		t.Fatal("nil map reads")
+	}
+	if rtNewHashMap[rtKey, int]().Keys() != nil {
+		t.Fatal("empty Keys must be nil")
+	}
+}
+
+func TestHashMapCollidingHashes(t *testing.T) {
+	for _, n := range []int{5, 9, 300} {
+		m := rtNewHashMap[constKey, int]()
+		for i := 0; i < n; i++ {
+			m.Put(constKey{i}, i)
+		}
+		for i := 0; i < n; i += 3 {
+			m.Remove(constKey{i})
+		}
+		for i := 0; i < n; i++ {
+			if m.Has(constKey{i}) != (i%3 != 0) {
+				t.Fatalf("n=%d key %d", n, i)
+			}
+		}
+		for i := 0; i < n; i++ {
+			if i%3 != 0 && m.Get(constKey{i}) != i {
+				t.Fatalf("n=%d value %d", n, i)
+			}
+		}
+	}
+}
+
+func TestHashMapGrowthAcrossSmallThreshold(t *testing.T) {
+	m := rtNewHashMap[rtKey, int]()
+	for i := 0; i < rtHashMapSmall; i++ {
+		m.Put(rtKey{i}, i)
+		if m.tab != nil {
+			t.Fatalf("table allocated at %d entries", i+1)
+		}
+	}
+	m.Put(rtKey{rtHashMapSmall}, rtHashMapSmall)
+	if m.tab == nil {
+		t.Fatal("table missing at 9 entries")
+	}
+	for i := 0; i <= rtHashMapSmall; i++ {
+		if m.Get(rtKey{i}) != i {
+			t.Fatalf("lost %d across the threshold", i)
+		}
+	}
+	for i := 0; i < 1000; i++ {
+		m.Put(rtKey{i}, i)
+	}
+	for i := 0; i < 1000; i++ {
+		if m.Get(rtKey{i}) != i {
+			t.Fatalf("lost %d after growth", i)
+		}
+	}
+	for i := 0; i < 995; i++ {
+		m.Remove(rtKey{i})
+	}
+	if len(m.ents) > 33 {
+		t.Fatalf("not compacted: %d entries", len(m.ents))
+	}
+	if got := hashKeys(m); !reflect.DeepEqual(got, []int{995, 996, 997, 998, 999}) {
+		t.Fatalf("order after shrink: %v", got)
+	}
+}
+
+func TestHashMapHelpers(t *testing.T) {
+	m := rtNewHashMap[rtKey, int]()
+	calls := 0
+	if m.PutIfAbsent(rtKey{1}, func() int { calls++; return 4 }) != 4 || m.PutIfAbsent(rtKey{1}, func() int { calls++; return 5 }) != 4 || calls != 1 {
+		t.Fatal("PutIfAbsent")
+	}
+	if m.Update(rtKey{1}, func(v int) int { return v + 1 }) != 5 || m.Update(rtKey{2}, nil, func() int { return 9 }) != 9 {
+		t.Fatal("Update")
+	}
+	o := rtNewHashMap[rtKey, int]()
+	o.AddAll(m)
+	o.AddEntries([]rtEntry2[rtKey, int]{{rtKey{3}, 3}, {rtKey{1}, 7}})
+	if !reflect.DeepEqual(hashKeys(o), []int{1, 2, 3}) || o.Get(rtKey{1}) != 7 || !o.ContainsValue(9) {
+		t.Fatalf("AddAll/AddEntries: %v", o.Entries())
+	}
+	o.RemoveWhere(func(k rtKey, _ int) bool { return k.id == 2 })
+	c := rtConvHashMap[rtKey, any](o)
+	if !reflect.DeepEqual(hashKeys(o), []int{1, 3}) || c.Len() != 2 || c.Get(rtKey{3}) != 3 {
+		t.Fatalf("RemoveWhere/conv: %v", o.Entries())
+	}
+	var nilMap *rtHashMap[rtKey, int]
+	if rtConvHashMap[rtKey, any](nilMap) != nil {
+		t.Fatal("conv of nil map")
+	}
+	o.Clear()
+	if o.Len() != 0 || o.Has(rtKey{1}) {
+		t.Fatal("Clear")
+	}
+}
+
+func TestHashMapRandomOpsAgainstReference(t *testing.T) {
+	rng := rand.New(rand.NewSource(1))
+	for _, keySpace := range []int{6, 40, 2000} {
+		m := rtNewHashMap[constKeyMix, int]()
+		ref := map[int]int{}
+		var order []int
+		for op := 0; op < 100000/3; op++ {
+			id := rng.Intn(keySpace)
+			switch rng.Intn(4) {
+			case 0, 1:
+				if _, ok := ref[id]; !ok {
+					order = append(order, id)
+				}
+				ref[id] = op
+				m.Put(constKeyMix{id}, op)
+			case 2:
+				want := ref[id]
+				if _, ok := ref[id]; ok {
+					for i, x := range order {
+						if x == id {
+							order = append(order[:i], order[i+1:]...)
+							break
+						}
+					}
+				}
+				delete(ref, id)
+				if got := m.Remove(constKeyMix{id}); got != want {
+					t.Fatalf("remove %d: %d want %d", id, got, want)
+				}
+			default:
+				_, ok := ref[id]
+				if m.Has(constKeyMix{id}) != ok || m.Get(constKeyMix{id}) != ref[id] {
+					t.Fatalf("lookup %d", id)
+				}
+			}
+			if m.Len() != len(ref) {
+				t.Fatalf("len %d want %d", m.Len(), len(ref))
+			}
+		}
+		var got []int
+		for _, k := range m.Keys() {
+			got = append(got, k.id)
+		}
+		if len(got) != len(order) || (len(got) > 0 && !reflect.DeepEqual(got, order)) {
+			t.Fatalf("keySpace %d: order mismatch", keySpace)
+		}
+	}
+}
+
+type constKeyMix struct{ id int }
+
+func (k constKeyMix) Equal(o any) bool { x, ok := o.(constKeyMix); return ok && x.id == k.id }
+func (k constKeyMix) Hash() int {
+	if k.id%3 == 0 {
+		return 1
+	}
+	return k.id * 2654435761
 }
