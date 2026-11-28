@@ -2,14 +2,17 @@ package formatcli
 
 import (
 	"errors"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
+	"syscall"
 )
 
 var (
 	errSourceChanged     = errors.New("file changed while formatting")
 	errUnsafeReplacement = errors.New("cannot safely replace this file")
+	errTargetNotWritable = errors.New("target is not writable")
 )
 
 type fileSnapshot struct {
@@ -58,6 +61,10 @@ func (s *fileSnapshot) replace(path, out string) error {
 		if os.IsNotExist(err) {
 			return errSourceChanged
 		}
+		// Preserve Dart's exit and reporting behavior for a read-only target.
+		if os.IsPermission(err) || errors.Is(err, syscall.EROFS) {
+			return errors.Join(errTargetNotWritable, err)
+		}
 		return err
 	}
 	defer f.Close()
@@ -69,7 +76,7 @@ func (s *fileSnapshot) replace(path, out string) error {
 	defer tmp.Close()
 	original := identity(s.info)
 	if original.links > 1 {
-		return errUnsafeReplacement
+		return fmt.Errorf("%w: file has multiple hard links", errUnsafeReplacement)
 	}
 	tempInfo, err := tmp.Stat()
 	if err != nil {
@@ -84,6 +91,9 @@ func (s *fileSnapshot) replace(path, out string) error {
 		return err
 	}
 	if err := tmp.Chmod(s.info.Mode() & (os.ModePerm | os.ModeSetuid | os.ModeSetgid | os.ModeSticky)); err != nil {
+		return err
+	}
+	if err := checkReplacementMetadata(tmp, tempInfo); err != nil {
 		return err
 	}
 	if err := tmp.Sync(); err != nil {
@@ -113,7 +123,21 @@ func (s *fileSnapshot) replace(path, out string) error {
 	if err != nil || !s.matches(info) {
 		return errSourceChanged
 	}
+	if err := checkReplacementMetadata(f, info); err != nil {
+		return err
+	}
 	return os.Rename(tmp.Name(), target)
+}
+
+func checkReplacementMetadata(f *os.File, info os.FileInfo) error {
+	special, err := hasSpecialMetadata(f, info)
+	if err != nil {
+		return fmt.Errorf("could not check file metadata: %w", err)
+	}
+	if special {
+		return fmt.Errorf("%w: file has extended metadata", errUnsafeReplacement)
+	}
+	return nil
 }
 
 type fileIdentity struct {

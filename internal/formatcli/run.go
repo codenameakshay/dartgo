@@ -553,15 +553,11 @@ func (r *runner) emit(j *job, result jobResult) {
 // j is nil for stdin.
 func (r *runner) afterFile(j *job, snapshot *fileSnapshot, display, src, out string) {
 	changed := src != out
-	r.files++
-	if changed {
-		r.chgd++
-	}
 	overwritten := false
 	if changed && r.o.output == "write" {
 		overwritten = true
 		if err := snapshot.replace(j.path, out); err != nil {
-			if errors.Is(err, errSourceChanged) || errors.Is(err, errUnsafeReplacement) {
+			if !errors.Is(err, errTargetNotWritable) {
 				j.grp.failed = true
 				r.errf("Could not overwrite %s: %v\n", display, err)
 				return
@@ -574,6 +570,10 @@ func (r *runner) afterFile(j *job, snapshot *fileSnapshot, display, src, out str
 			}
 			r.errf("Could not overwrite %s: %s (error code %d)\n", display, text, int(errno))
 		}
+	}
+	r.files++
+	if changed {
+		r.chgd++
 	}
 	change := func() {
 		if overwritten {
