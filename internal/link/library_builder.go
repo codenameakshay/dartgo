@@ -141,6 +141,7 @@ type libraryBuilderObj struct {
 	f__topFragments         map[LibraryFragmentImpl][]FragmentImpl
 	f__parentChildFragments map[FragmentImpl][]FragmentImpl
 	f__declaredReferences   map[string]ExportableReference
+	f_declaredOrder         []string
 	f_exportScope           ExportScope
 	f_exports               []Export
 	f_references            LibraryReferenceBuilder
@@ -310,12 +311,11 @@ func (this *libraryBuilderObj) BuildEnumSyntheticConstructors() {
 
 func (this *libraryBuilderObj) BuildInitialExportScope() {
 	this.f_exportScope = NewExportScope()
-	rtForEachMap(this.f__declaredReferences, func(name string, reference ExportableReference) {
-		if strings.HasPrefix(name, "_") {
-			return
+	for _, name := range this.f_declaredOrder {
+		if !strings.HasPrefix(name, "_") {
+			this.f_exportScope.Declare(name, this.f__declaredReferences[name])
 		}
-		this.f_exportScope.Declare(name, reference)
-	})
+	}
 }
 
 func (this *libraryBuilderObj) CollectMixinSuperInvokedNames() {
@@ -361,6 +361,9 @@ func (this *libraryBuilderObj) Declare(element Element, reference ExportableRefe
 		_ = _s8
 		if _s8 != nil {
 			var lookupName string = (*_s8)
+			if _, ok := this.f__declaredReferences[lookupName]; !ok {
+				this.f_declaredOrder = append(this.f_declaredOrder, lookupName)
+			}
 			this.f__declaredReferences[lookupName] = reference
 		}
 	}
@@ -451,7 +454,7 @@ func (this *libraryBuilderObj) SetDefaultSupertypes() {
 func (this *libraryBuilderObj) StoreExportScope() {
 	this.f_element.SetExportEntries(this.f_exportScope.ToExportEntries())
 	var definedNames map[string]Element = map[string]Element{}
-	for _, entry := range rtValues(this.f_exportScope.EntriesByName()) {
+	for _, entry := range this.f_exportScope.ToExportEntries() {
 		var element ElementImpl = this.f_linker.ElementFactory().ElementOfReference3(entry.Reference())
 		definedNames[entry.Name()] = element
 	}
