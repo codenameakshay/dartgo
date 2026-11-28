@@ -24,10 +24,13 @@ func methods(t *testing.T, source string, link bool) []*ast.MethodDeclaration {
 	return out
 }
 
-func TestInvokesSuperSelfSkippedMatchesVisitor(t *testing.T) {
+func TestInvokesSuperSelfLinkMatchesFull(t *testing.T) {
 	trues := 0
 	for _, source := range []string{
 		"class A { int get foo { super.foo; } }",
+		"class A { int get foo { super?.foo; } }",
+		"class A { void foo() { super?.foo(); } }",
+		"class A { set foo(int v) { super?.foo = v; } }",
 		"class A { int get foo { (super.foo).foo = 0; } }",
 		"class A { void foo() { super.foo(); } }",
 		"class A { void foo() { super.bar(); } }",
@@ -40,17 +43,14 @@ func TestInvokesSuperSelfSkippedMatchesVisitor(t *testing.T) {
 		"class A { bool operator ==(Object o) { return super == o; } }",
 	} {
 		full := methods(t, source, false)
-		skipped := methods(t, source, true)
-		for i, m := range skipped {
-			got, ok := invokesSuperSelfSkipped(m)
-			if !ok {
-				t.Fatalf("%s: body not skipped", source)
-			}
+		linked := methods(t, source, true)
+		for i, m := range linked {
+			got := MethodDeclarationExtension_invokesSuperSelf(m)
 			if got {
 				trues++
 			}
 			if want := MethodDeclarationExtension_invokesSuperSelf(full[i]); got != want {
-				t.Errorf("%s: token scan %v, visitor %v", source, got, want)
+				t.Errorf("%s: link mode %v, full parse %v", source, got, want)
 			}
 		}
 	}

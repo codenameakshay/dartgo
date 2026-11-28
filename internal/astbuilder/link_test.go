@@ -63,11 +63,23 @@ func sameTok(a, b *scanner.Token) bool {
 	return a.Offset == b.Offset && a.End() == b.End()
 }
 
+func methodBodyHasSuper(b *ast.BlockFunctionBody) bool {
+	if _, ok := b.Parent().(*ast.MethodDeclaration); !ok {
+		return false
+	}
+	for t := b.Block().LeftBracket().Next; t != nil && t != b.Block().RightBracket() && !t.IsA(scanner.TokenTypeEof); t = t.Next {
+		if t.Keyword() == scanner.KeywordSuper {
+			return true
+		}
+	}
+	return false
+}
+
 func compareTrees(full, link ast.Node, path string, skipped bool) error {
 	if full.NodeKind() != link.NodeKind() || full.Offset() != link.Offset() || full.End() != link.End() {
 		return fmt.Errorf("%s: %v(%d,%d) vs %v(%d,%d)", path, full.NodeKind(), full.Offset(), full.End(), link.NodeKind(), link.Offset(), link.End())
 	}
-	if fb, ok := full.(*ast.BlockFunctionBody); ok && skipped && !inMixin(fb) && declarationLevel(fb) {
+	if fb, ok := full.(*ast.BlockFunctionBody); ok && skipped && !inMixin(fb) && declarationLevel(fb) && !methodBodyHasSuper(fb) {
 		lb := link.(*ast.BlockFunctionBody)
 		if lb.Block().Statements().Len() != 0 || !sameTok(fb.Keyword(), lb.Keyword()) || !sameTok(fb.Star(), lb.Star()) ||
 			!sameTok(fb.Block().LeftBracket(), lb.Block().LeftBracket()) || !sameTok(fb.Block().RightBracket(), lb.Block().RightBracket()) {
