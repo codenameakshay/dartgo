@@ -16,6 +16,6 @@ func TuneRuntime() {
 		return
 	}
 	runtime.GOMAXPROCS(max(1, runtime.NumCPU()*2/3))
-	debug.SetGCPercent(200)
+	debug.SetGCPercent(800)
 	debug.SetMemoryLimit(gcFloor)
 }
