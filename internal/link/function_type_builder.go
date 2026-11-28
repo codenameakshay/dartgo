@@ -109,7 +109,9 @@ func (this *functionTypeBuilderObj) Build() TypeImpl {
 	var fresh FreshTypeParameters = GetFreshTypeParameters(rtConvSlice[TypeParameterElement, TypeParameterElementImpl](this.f_typeParameters))
 	type_ = fresh.ApplyToFunctionType(type_)
 	this.f__type = type_
-	this.f_node.SetType(type_)
+	if this.f_node != nil {
+		this.f_node.SetType(type_)
+	}
 	return type_
 }
 

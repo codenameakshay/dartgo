@@ -13,3 +13,8 @@ type LinkReplacementVisitor struct{ replacementVisitorObj }
 func InitLinkReplacementVisitor(this *LinkReplacementVisitor, self ReplacementVisitor) {
 	init_ReplacementVisitor(&this.replacementVisitorObj, self)
 }
+
+// TypeArguments is ReplacementVisitor._typeArguments for the linker's builder visits.
+func (this *LinkReplacementVisitor) TypeArguments(parameters []TypeParameterElementImpl, arguments []TypeImpl) []TypeImpl {
+	return this._typeArguments(parameters, arguments)
+}

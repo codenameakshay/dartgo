@@ -130,7 +130,9 @@ func (this *namedTypeBuilderObj) Build() TypeImpl {
 	} else {
 		this.f__type = InvalidTypeImpl_instance
 	}
-	this.f_node.SetType(this.f__type)
+	if this.f_node != nil {
+		this.f_node.SetType(this.f__type)
+	}
 	return this.f__type
 }
 
