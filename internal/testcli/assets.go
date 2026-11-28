@@ -43,7 +43,7 @@ func pubspecAssetPaths(pubspec string) []string {
 	var out []string
 	inFlutter := false
 	curKey := ""
-	childIndent := -1
+	childIndent, itemIndent := -1, -1
 	for _, line := range strings.Split(pubspec, "\n") {
 		line = strings.TrimRight(line, "\r")
 		trimmed := strings.TrimSpace(line)
@@ -52,7 +52,7 @@ func pubspecAssetPaths(pubspec string) []string {
 		}
 		if !strings.HasPrefix(line, " ") && !strings.HasPrefix(line, "\t") {
 			inFlutter = strings.HasPrefix(line, "flutter:")
-			curKey, childIndent = "", -1
+			curKey, childIndent, itemIndent = "", -1, -1
 			continue
 		}
 		if !inFlutter {
@@ -64,7 +64,7 @@ func pubspecAssetPaths(pubspec string) []string {
 				childIndent = indent
 			}
 			if indent == childIndent {
-				curKey = m[2]
+				curKey, itemIndent = m[2], -1
 				if rest := yamlScalar(m[3]); strings.HasPrefix(rest, "[") {
 					for _, item := range strings.Split(strings.Trim(rest, "[]"), ",") {
 						if v := yamlScalar(item); v != "" && (curKey == "assets" || curKey == "shaders") {
@@ -72,6 +72,15 @@ func pubspecAssetPaths(pubspec string) []string {
 						}
 					}
 				}
+				continue
+			}
+		}
+		if m := yamlItemRE.FindStringSubmatch(line); m != nil && curKey != "fonts" {
+			indent := len(line) - len(strings.TrimLeft(line, " \t"))
+			if itemIndent < 0 {
+				itemIndent = indent
+			}
+			if indent != itemIndent {
 				continue
 			}
 		}
