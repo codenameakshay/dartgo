@@ -4,10 +4,59 @@ import (
 	"bytes"
 	"os"
 	"os/exec"
+	"os/signal"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"testing"
 )
+
+func TestInPlaceWriteKeepsOriginalAfterShortWrite(t *testing.T) {
+	const original = "var x=1;"
+	if path := os.Getenv("DARTGO_TEST_LIMITED_WRITE"); path != "" {
+		var limit syscall.Rlimit
+		if err := syscall.Getrlimit(syscall.RLIMIT_FSIZE, &limit); err != nil {
+			t.Fatal(err)
+		}
+		limit.Cur = uint64(len(original) + 1)
+		signal.Ignore(syscall.SIGXFSZ)
+		if err := syscall.Setrlimit(syscall.RLIMIT_FSIZE, &limit); err != nil {
+			t.Fatal(err)
+		}
+		var stdout, stderr bytes.Buffer
+		Run([]string{path}, os.Stdin, &stdout, &stderr)
+		if !strings.Contains(stderr.String(), "File too large") {
+			t.Fatalf("expected the write to hit the size limit, stderr %q", &stderr)
+		}
+		return
+	}
+	dir := t.TempDir()
+	path, link := filepath.Join(dir, "input.dart"), filepath.Join(dir, "link.dart")
+	write(t, path, original)
+	if err := os.Chmod(path, 0o640); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Link(path, link); err != nil {
+		t.Fatal(err)
+	}
+	exe, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.Command(exe, "-test.run=^TestInPlaceWriteKeepsOriginalAfterShortWrite$")
+	cmd.Env = append(os.Environ(), "DARTGO_TEST_LIMITED_WRITE="+path)
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("formatter subprocess: %v: %s", err, out)
+	}
+	for _, name := range []string{path, link} {
+		if data, err := os.ReadFile(name); err != nil || string(data) != original {
+			t.Errorf("%s after failed rewrite = %q (%v), want %q", name, data, err, original)
+		}
+		if info, err := os.Stat(name); err != nil || info.Mode().Perm() != 0o640 {
+			t.Errorf("%s permissions changed: %v (%v)", name, info, err)
+		}
+	}
+}
 
 func TestWriteDoesNotDropMacFileMetadata(t *testing.T) {
 	for _, tc := range []struct {
