@@ -1,10 +1,10 @@
 package testcli
 
 import (
+	"context"
 	"encoding/json"
 	"io"
 	"os"
-	"os/exec"
 	"path/filepath"
 )
 
@@ -51,9 +51,9 @@ func pubGetNeeded(root, frameworkVersion string) bool {
 	return true
 }
 
-func pubGet(flutter, root string, stdout, stderr io.Writer) error {
-	cmd := exec.Command(flutter, "pub", "get")
+func pubGet(ctx context.Context, flutter, root string, stdout, stderr io.Writer) error {
+	cmd := prepCommand(ctx, flutter, "pub", "get")
 	cmd.Dir = root
 	cmd.Stdout, cmd.Stderr = stdout, stderr
-	return cmd.Run()
+	return runPrep(cmd)
 }

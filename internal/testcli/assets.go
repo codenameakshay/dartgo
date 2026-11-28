@@ -2,11 +2,11 @@ package testcli
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"io/fs"
 	"os"
-	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -236,7 +236,7 @@ func nativeAssetsFresh(root string) bool {
 // buildAssets lets flutter test build build/unit_test_assets and the native
 // assets, by running it on an empty test file: the tool's own code makes the
 // bundle, so it is the same directory a stock run produces.
-func buildAssets(flutter, root, versionKey string, stderr interface{ Write([]byte) (int, error) }) error {
+func buildAssets(ctx context.Context, flutter, root, versionKey string, stderr interface{ Write([]byte) (int, error) }) error {
 	probeDir := filepath.Join(root, "build", "dartgo_assets_probe")
 	if err := os.MkdirAll(probeDir, 0o755); err != nil {
 		return err
@@ -246,11 +246,11 @@ func buildAssets(flutter, root, versionKey string, stderr interface{ Write([]byt
 	if err := os.WriteFile(probe, []byte("void main() {}\n"), 0o644); err != nil {
 		return err
 	}
-	cmd := exec.Command(flutter, "test", "--no-pub", probe)
+	cmd := prepCommand(ctx, flutter, "test", "--no-pub", probe)
 	cmd.Dir = root
 	var out bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &out
-	runErr := cmd.Run()
+	runErr := runPrep(cmd)
 	manifest := filepath.Join(root, "build", assetsDirName, assetsManifest)
 	if _, err := os.Stat(manifest); err != nil {
 		_, _ = stderr.Write(out.Bytes())
