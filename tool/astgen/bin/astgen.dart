@@ -113,6 +113,13 @@ final extras = [
   Extra('AnnotatedNode', 'DocumentationComment() *Comment', (n) => 'return n.documentationComment'),
   Extra('FunctionBody', 'Keyword() *scanner.Token', (n) => 'return nil'),
   Extra('FunctionBody', 'Star() *scanner.Token', (n) => 'return nil'),
+  Extra('FunctionBody', 'IsAsynchronous() bool', (n) => 'return n.propIsAsynchronous()'),
+  Extra('FunctionBody', 'IsGenerator() bool', (n) => 'return n.propIsGenerator()'),
+  Extra('ClassBody', 'Members() *NodeList[ClassMember]', (n) => 'return &emptyClassMembers'),
+  Extra('EnumBody', 'Constants() *NodeList[*EnumConstantDeclaration]', (n) => 'return &emptyEnumConstants'),
+  Extra('EnumBody', 'Members() *NodeList[ClassMember]', (n) => 'return &emptyClassMembers'),
+  Extra('ClassNamePart', 'TypeName() *scanner.Token', (n) => 'return n.typeName'),
+  Extra('ClassNamePart', 'TypeParameters() *TypeParameterList', (n) => 'return n.typeParameters'),
   Extra('RecordTypeAnnotationField', 'Name() *scanner.Token', (n) => 'return n.name'),
   Extra('Identifier', 'Name() string', (n) => n == 'SimpleIdentifier' ? 'return n.token.Lexeme()' : 'return n.prefix.Name() + "." + n.identifier.Name()'),
   Extra('StringLiteral', 'StringValue() *string', (n) => const {
