@@ -1,0 +1,35 @@
+package rt
+
+import (
+	"reflect"
+	"testing"
+)
+
+type SharedTypeParameter = int
+type TypeParameterElementImpl = int
+type MergedTypeConstraint[V, T, E, N any] = int
+type PromotableElementImpl = struct{}
+type InterfaceTypeImpl = struct{}
+type InterfaceElementImpl = struct{}
+type AstNodeImpl = struct{}
+
+type TypeConstraintGatherer struct {
+	data *rtOrderedMap[int, int]
+}
+
+func (g TypeConstraintGatherer) ComputeConstraints() *rtOrderedMap[int, int] { return g.data }
+
+func TestTranslatedConstraintBoundary(t *testing.T) {
+	n := 0
+	got := GatherOnce(func() TypeConstraintGatherer {
+		n++
+		m := rtNewOrderedMap[int, int]()
+		m.Put(3, 30)
+		m.Put(1, 10)
+		return TypeConstraintGatherer{m}
+	}).(*rtOrderedMap[int, int])
+	if n != 1 || !reflect.DeepEqual(got.Keys(), []int{3, 1}) ||
+		!reflect.DeepEqual(got.Values(), []int{30, 10}) {
+		t.Fatalf("boundary evaluated %d times, yielding %v", n, got.Entries())
+	}
+}

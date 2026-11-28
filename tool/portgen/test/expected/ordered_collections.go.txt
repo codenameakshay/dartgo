@@ -116,3 +116,26 @@ counts[x] = (func() int { if _v3 := rtGetPtr(counts, x); _v3 != nil { return *_v
 return len(counts)
 }
 
+func OrderThroughAlias() []int {
+var original *rtOrderedMap[int, int] = func() *rtOrderedMap[int, int] { _m4 := rtNewOrderedMap[int, int]()
+_m4.Put(3, 30)
+_m4.Put(1, 10)
+return _m4 }()
+var alias *rtOrderedMap[int, int] = original
+original.Put(2, 20)
+return rtCopy(alias.Keys())
+}
+
+func ReadSetOrder(values *rtOrderedSet[int]) []int {
+return rtCopy(values.Items())
+}
+
+func OrderThroughArgument() []int {
+var values *rtOrderedSet[int] = func() *rtOrderedSet[int] { _m5 := rtNewOrderedSet[int]()
+_m5.Add(3)
+_m5.Add(1)
+return _m5 }()
+values.Add(2)
+return ReadSetOrder(values)
+}
+
