@@ -181,6 +181,7 @@ func dumpContext(b *strings.Builder, p Paths, index int, root *project.ContextRo
 		s := g.Stats
 		fmt.Fprintf(os.Stderr, "context %d: files=%d bytes=%d read=%s parse=%s resolve=%s graph=%s (read, parse, resolve are summed over workers)\n",
 			index, s.Files, s.Bytes, s.Read.Round(time.Millisecond), s.Parse.Round(time.Millisecond), s.Resolve.Round(time.Millisecond), s.Graph.Round(time.Millisecond))
+		fmt.Fprintf(os.Stderr, "context %d: lean=%d full=%v\n", index, s.Lean, s.Fallback)
 	}
 }
 

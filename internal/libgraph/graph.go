@@ -2,8 +2,6 @@ package libgraph
 
 import (
 	"crypto/md5"
-	"io"
-	"os"
 	"path/filepath"
 	"runtime"
 	"sort"
@@ -129,6 +127,8 @@ func (f *File) LibraryName() *string {
 type Stats struct {
 	Read, Parse, Resolve, Graph time.Duration
 	Files, Bytes                int64
+	Lean                        int64
+	Fallback                    map[string]int64 // files parsed in full, by reason
 }
 
 // Context is the analysis context a graph is built for.
@@ -179,10 +179,12 @@ func (c *Context) OptionsFor(path string) *project.Options {
 type Graph struct {
 	Ctx *Context
 
-	mu     sync.Mutex
-	byPath map[string]*File
-	wg     sync.WaitGroup
-	sem    chan struct{}
+	mu       sync.Mutex
+	byPath   map[string]*File
+	resolved sync.Map // URI string -> resolvedURI
+	wg       sync.WaitGroup
+	sem      chan struct{}
+	reads    chan struct{}
 
 	statMu sync.Mutex
 	Stats  Stats
@@ -193,7 +195,7 @@ type Graph struct {
 
 // New creates an empty graph for the context.
 func New(ctx *Context) *Graph {
-	return &Graph{Ctx: ctx, byPath: map[string]*File{}, sem: make(chan struct{}, runtime.GOMAXPROCS(0))}
+	return &Graph{Ctx: ctx, byPath: map[string]*File{}, sem: make(chan struct{}, runtime.GOMAXPROCS(0)), reads: make(chan struct{}, min(runtime.GOMAXPROCS(0), maxReaders))}
 }
 
 // Files lists every known file, sorted by canonical URI.
@@ -248,12 +250,24 @@ func (g *Graph) spawn(f *File) {
 	}()
 }
 
+type resolvedURI struct {
+	path string
+	ok   bool
+}
+
+// fileForURI resolves a URI once: most directives name the same few thousand files,
+// and each resolution stats the disk.
 func (g *Graph) fileForURI(abs project.URI) *File {
-	path, ok := g.Ctx.SF.ForURI(abs)
-	if !ok {
-		return nil
+	key := abs.String()
+	r, loaded := g.resolved.Load(key)
+	if !loaded {
+		path, ok := g.Ctx.SF.ForURI(abs)
+		r, _ = g.resolved.LoadOrStore(key, resolvedURI{path, ok})
 	}
-	return g.Add(path)
+	if res := r.(resolvedURI); res.ok {
+		return g.Add(res.path)
+	}
+	return nil
 }
 
 func (g *Graph) findPackage(f *File) *project.Package {
@@ -297,9 +311,29 @@ func (g *Graph) fileFeatures(f *File) (*features.FeatureSet, project.Version) {
 	return opts.Features, project.Version{Major: features.CurrentVersion.Major, Minor: features.CurrentVersion.Minor}
 }
 
+// maxReaders bounds the files read at once: the kernel's path lookups contend, and
+// more than a few readers cost CPU without finishing sooner.
+const maxReaders = 6
+
+var readBuffers = sync.Pool{New: func() any { return new([]byte) }}
+
+// maxPooledBuffer keeps one very large file from pinning memory in the pool.
+const maxPooledBuffer = 4 << 20
+
+// fullOnly makes load always parse fully; tests use it to compare both paths.
+var fullOnly bool
+
 func (g *Graph) load(f *File) {
 	t0 := time.Now()
-	data, err := readSource(f.Path)
+	buf := readBuffers.Get().(*[]byte)
+	g.reads <- struct{}{}
+	data, err := readSource(f.Path, buf)
+	<-g.reads
+	defer func() {
+		if cap(*buf) <= maxPooledBuffer {
+			readBuffers.Put(buf)
+		}
+	}()
 	f.Exists = err == nil && utf8.Valid(data)
 	if f.Exists {
 		f.Hash = md5.Sum(data)
@@ -313,11 +347,22 @@ func (g *Graph) load(f *File) {
 	f.Features, f.Lang = fs, lang
 	f.Unlinked = &Unlinked{}
 	if f.Exists {
-		res := astbuilder.ParseFile(astbuilder.Decode(data), fs, fs.RestrictToVersion(features.Version{Major: lang.Major, Minor: lang.Minor}), features.Version{Major: lang.Major, Minor: lang.Minor})
-		if res.Unit != nil && !res.Threw {
-			f.Unlinked = extract(res.Unit)
+		restricted := fs.RestrictToVersion(features.Version{Major: lang.Major, Minor: lang.Minor})
+		u, override, why := leanRead(data, fs, restricted, features.Version{Major: lang.Major, Minor: lang.Minor})
+		if why != leanOK || fullOnly {
+			u, override = fullDirectives(data, fs, restricted, lang)
 		}
-		f.Override = res.Version.Override
+		f.Unlinked, f.Override = u, override
+		g.statMu.Lock()
+		if why == leanOK {
+			g.Stats.Lean++
+		} else {
+			if g.Stats.Fallback == nil {
+				g.Stats.Fallback = map[string]int64{}
+			}
+			g.Stats.Fallback[why]++
+		}
+		g.statMu.Unlock()
 	}
 	t2 := time.Now()
 	g.resolve(f)
@@ -331,20 +376,13 @@ func (g *Graph) load(f *File) {
 	g.statMu.Unlock()
 }
 
-func readSource(path string) ([]byte, error) {
-	f, err := os.OpenFile(path, sourceOpenFlags, 0)
-	if err != nil {
-		return nil, err
+func fullDirectives(data []byte, fs, restricted *features.FeatureSet, lang project.Version) (*Unlinked, *features.Version) {
+	res := astbuilder.ParseFile(astbuilder.Decode(data), fs, restricted, features.Version{Major: lang.Major, Minor: lang.Minor})
+	u := &Unlinked{}
+	if res.Unit != nil && !res.Threw {
+		u = extract(res.Unit)
 	}
-	defer f.Close()
-	info, err := f.Stat()
-	if err != nil {
-		return nil, err
-	}
-	if !info.Mode().IsRegular() {
-		return nil, os.ErrInvalid
-	}
-	return io.ReadAll(f)
+	return u, res.Version.Override
 }
 
 func (g *Graph) dirURI(f *File, s *string) DirURI {
