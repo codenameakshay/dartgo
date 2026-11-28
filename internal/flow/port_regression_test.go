@@ -150,3 +150,11 @@ func TestReassignMissingAssignmentInfoLeavesDestinationIntact(t *testing.T) {
 		t.Fatal("failed reassignment changed the destination")
 	}
 }
+
+func TestWriteCapturedPromotionModelCanBeFormatted(t *testing.T) {
+	model := NewPromotionModel_fresh(false, nil)
+	const want = "PromotionModel(null, writeCaptured: true)"
+	if got := model.String(); got != want {
+		t.Fatalf("captured model = %q, want %q", got, want)
+	}
+}

@@ -1139,7 +1139,7 @@ func (this *promotionModelObj) DiscardPromotionsAndMarkNotUnassigned(nonPromotio
 }
 
 func (this *promotionModelObj) String() string {
-	var parts []string = []string{this.f_ssaNode.String()}
+	var parts []string = []string{rtStr(this.f_ssaNode)}
 	if len(this.f_promotedTypes) > 0 {
 		parts = append(parts, "promotedTypes: "+rtStr(this.f_promotedTypes))
 	}
