@@ -8,6 +8,7 @@ import (
 
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/libgraph"
+	"github.com/codenameakshay/dartgo/internal/link"
 )
 
 // TestElementsOutputFormat checks the hash and dump plumbing of `dartgo elements` with a
@@ -35,7 +36,7 @@ func TestElementsOutputFormat(t *testing.T) {
 
 	saved := linkGraph
 	defer func() { linkGraph = saved }()
-	linkGraph = func(g *libgraph.Graph, parse func(*libgraph.File) *ast.CompilationUnit, want map[string]bool) (map[string]string, error) {
+	linkGraph = func(_ *link.Shared, g *libgraph.Graph, parse func(*libgraph.File) *ast.CompilationUnit, want map[string]bool) (map[string]string, error) {
 		texts := map[string]string{}
 		for _, c := range g.Cycles {
 			for _, l := range c.Libraries {

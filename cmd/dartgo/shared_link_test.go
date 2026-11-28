@@ -5,6 +5,8 @@ import (
 	"os"
 	"path/filepath"
 	"testing"
+
+	"github.com/codenameakshay/dartgo/internal/link"
 )
 
 // TestSharedLinkMatchesPerContext links a package and an example that depends on it, a
@@ -48,16 +50,19 @@ func TestSharedLinkMatchesPerContext(t *testing.T) {
 		}
 		return out.String()
 	}
-	elements := func(b *bytes.Buffer) error { return runElements(b, "dump", root, sdk, nil, true) }
+	shared := link.NewShared()
+	elements := func(b *bytes.Buffer) error {
+		return runElementsShared(b, "dump", root, sdk, nil, true, shared)
+	}
 	resolved := func(b *bytes.Buffer) error { return runResolved(b, "dump", root, sdk, nil) }
 	for name, f := range map[string]func(*bytes.Buffer) error{"elements": elements, "resolved": resolved} {
 		alone := run(false, name, f)
-		shared := run(true, name, f)
-		if sharedLink.Reused() == 0 {
-			t.Errorf("%s: the second context reused no cycle", name)
+		got := run(true, name, f)
+		if alone == "" || alone != got {
+			t.Errorf("%s: shared output differs from per-context output\nalone:\n%s\nshared:\n%s", name, alone, got)
 		}
-		if alone == "" || alone != shared {
-			t.Errorf("%s: shared output differs from per-context output\nalone:\n%s\nshared:\n%s", name, alone, shared)
-		}
+	}
+	if shared.Reused() == 0 {
+		t.Error("the later contexts reused no cycle")
 	}
 }
