@@ -136,3 +136,28 @@ func TestWriteAliasesInArgumentOrder(t *testing.T) {
 		t.Fatalf("link %q: %v", got, err)
 	}
 }
+
+func TestSyntaxErrorNamesInput(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "syntax.dart")
+	write(t, path, "void f(\n")
+	for _, tc := range []struct {
+		args []string
+		name string
+	}{
+		{[]string{path}, path},
+		{[]string{"--stdin-name=./virtual.dart"}, "virtual.dart"},
+		{[]string{"--stdin-name="}, "."},
+	} {
+		stdin, err := os.Open(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var stdout, stderr bytes.Buffer
+		rc := Run(tc.args, stdin, &stdout, &stderr)
+		stdin.Close()
+		want := "line 2, column 1 of " + tc.name + ": A function body must be provided."
+		if rc != 65 || !strings.Contains(stderr.String(), want) {
+			t.Errorf("args %q: exit %d, stderr %q, want %q", tc.args, rc, &stderr, want)
+		}
+	}
+}

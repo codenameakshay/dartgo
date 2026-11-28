@@ -5,8 +5,10 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"net/url"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"strconv"
 	"strings"
 	"unicode/utf8"
@@ -45,6 +47,15 @@ func FormatNamed(src, name string, o format.Options) (string, error) {
 	out, err := FormatNative(src, o)
 	if errors.Is(err, format.ErrShortStyle) {
 		return formatWithDart(src, name, o)
+	}
+	if syntax, ok := err.(*format.FormatterException); ok && name != "" {
+		if uri, err := url.Parse(name); err == nil && uri.Scheme == "" {
+			name = uri.Path
+		}
+		if !strings.Contains(name, "://") {
+			name = filepath.Clean(name)
+		}
+		syntax.URI = name
 	}
 	return out, err
 }
