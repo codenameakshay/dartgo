@@ -1,0 +1,93 @@
+//go:build verifyport
+
+package verify
+
+import (
+	"reflect"
+
+	"github.com/codenameakshay/dartgo/internal/ast"
+	"github.com/codenameakshay/dartgo/internal/scanner"
+)
+
+func rtAssertMutable(any) {}
+
+// The analyzer's visitor base classes. Dispatch is by method name (ast.Node.Accept).
+type AstVisitor interface{}
+type RecursiveAstVisitor interface{}
+type SimpleAstVisitor interface{}
+type GeneralizingAstVisitor interface{}
+
+type NodeList[T ast.Node] = *ast.NodeList[T]
+type NodeListImpl[T ast.Node] = *ast.NodeList[T]
+
+func isNilNode(x any) bool {
+	if x == nil {
+		return true
+	}
+	v := reflect.ValueOf(x)
+	return v.Kind() == reflect.Pointer && v.IsNil()
+}
+
+// Syntax names the translated code uses that internal/ast spells differently.
+type ASTTokenType = *scanner.TokenType
+type ASTKeyword = *scanner.Keyword
+
+var (
+	TokenType_AMPERSAND_AMPERSAND         = scanner.TokenTypeAmpersandAmpersand
+	TokenType_BANG                        = scanner.TokenTypeBang
+	TokenType_BANG_EQ                     = scanner.TokenTypeBangEq
+	TokenType_BAR_BAR                     = scanner.TokenTypeBarBar
+	TokenType_COLON                       = scanner.TokenTypeColon
+	TokenType_COMMA                       = scanner.TokenTypeComma
+	TokenType_EQ_EQ                       = scanner.TokenTypeEqEq
+	TokenType_GT_GT_GT                    = scanner.TokenTypeGtGtGt
+	TokenType_HEXADECIMAL_WITH_SEPARATORS = scanner.TokenTypeHexadecimalWithSeparators
+	TokenType_INT_WITH_SEPARATORS         = scanner.TokenTypeIntWithSeparators
+	TokenType_MULTI_LINE_COMMENT          = scanner.TokenTypeMultiLineComment
+	TokenType_QUESTION_PERIOD             = scanner.TokenTypeQuestionPeriod
+	TokenType_QUESTION_PERIOD_PERIOD      = scanner.TokenTypeQuestionPeriodPeriod
+	TokenType_QUESTION_QUESTION           = scanner.TokenTypeQuestionQuestion
+	TokenType_QUESTION_QUESTION_EQ        = scanner.TokenTypeQuestionQuestionEq
+	TokenType_SCRIPT_TAG                  = scanner.TokenTypeScriptTag
+	TokenType_SINGLE_LINE_COMMENT         = scanner.TokenTypeSingleLineComment
+
+	Keyword_AUGMENT  = scanner.KeywordAugment
+	Keyword_EXTERNAL = scanner.KeywordExternal
+	Keyword_FACTORY  = scanner.KeywordFactory
+	Keyword_FINAL    = scanner.KeywordFinal
+	Keyword_INOUT    = scanner.KeywordInout
+	Keyword_NEW      = scanner.KeywordNew
+	Keyword_OUT      = scanner.KeywordOut
+	Keyword_VAR      = scanner.KeywordVar
+)
+
+// Character codes of package:charcode.
+const (
+	_STAB   = '\t'
+	_SLF    = '\n'
+	_SCR    = '\r'
+	_SSPACE = ' '
+	_SSTAR  = '*'
+	_SSLASH = '/'
+	_S_     = '_'
+	_S0     = '0'
+	_S9     = '9'
+	_SAT    = '@'
+	_SA     = 'A'
+	_SC     = 'C'
+	_SD     = 'D'
+	_SE     = 'E'
+	_SF     = 'F'
+	_SH     = 'H'
+	_SI     = 'I'
+	_SK     = 'K'
+	_SM     = 'M'
+	_SN     = 'N'
+	_SO     = 'O'
+	_ST     = 'T'
+	_SU     = 'U'
+	_SX     = 'X'
+	_SZ     = 'Z'
+	_Sa     = 'a'
+	_Sz     = 'z'
+)
