@@ -30,7 +30,7 @@ type EnumInfo[T, EnumClass, EnumElement, EnumElementValue comparable] struct {
 	enumClass      EnumClass
 	created        bool
 	elements       []*EnumElementStaticType[T]
-	elementValues  []EnumElementValue
+	elementIndices map[EnumElementValue]int
 }
 
 func NewEnumInfo[T, EnumClass, EnumElement, EnumElementValue comparable](
@@ -50,7 +50,9 @@ func NewEnumInfo[T, EnumClass, EnumElement, EnumElementValue comparable](
 func (e *EnumInfo[T, EnumClass, EnumElement, EnumElementValue]) enumElementTypes() []*EnumElementStaticType[T] {
 	if !e.created {
 		e.created = true
-		for _, element := range e.enumOperations.GetEnumElements(e.enumClass) {
+		elements := e.enumOperations.GetEnumElements(e.enumClass)
+		e.elementIndices = make(map[EnumElementValue]int, len(elements))
+		for _, element := range elements {
 			value, ok := e.enumOperations.GetEnumElementValue(element)
 			if !ok {
 				continue
@@ -63,15 +65,10 @@ func (e *EnumInfo[T, EnumClass, EnumElement, EnumElementValue]) enumElementTypes
 				e.enumOperations.GetEnumElementName(element),
 				element,
 			)
-			replaced := false
-			for i, v := range e.elementValues {
-				if v == value {
-					e.elements[i] = st
-					replaced = true
-				}
-			}
-			if !replaced {
-				e.elementValues = append(e.elementValues, value)
+			if i, ok := e.elementIndices[value]; ok {
+				e.elements[i] = st
+			} else {
+				e.elementIndices[value] = len(e.elements)
 				e.elements = append(e.elements, st)
 			}
 		}
@@ -82,10 +79,8 @@ func (e *EnumInfo[T, EnumClass, EnumElement, EnumElementValue]) enumElementTypes
 // GetEnumElement returns the StaticType corresponding to enumElementValue.
 func (e *EnumInfo[T, EnumClass, EnumElement, EnumElementValue]) GetEnumElement(enumElementValue EnumElementValue) *EnumElementStaticType[T] {
 	e.enumElementTypes()
-	for i, v := range e.elementValues {
-		if v == enumElementValue {
-			return e.elements[i]
-		}
+	if i, ok := e.elementIndices[enumElementValue]; ok {
+		return e.elements[i]
 	}
 	return nil
 }
