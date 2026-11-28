@@ -64,6 +64,12 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	if reason != "" {
 		return handOff(cfg, reason, stderr)
 	}
+	if cfg.Reporter == "" {
+		cfg.Reporter = testrunner.DefaultReporter(stdout)
+		if cfg.Reporter == "github" {
+			return handOff(cfg, "GitHub Actions reporter is not reproduced", stderr)
+		}
+	}
 	if _, err := os.Stat("pubspec.yaml"); err != nil {
 		return handOff(cfg, "no pubspec.yaml in the current directory", stderr)
 	}
