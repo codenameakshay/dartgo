@@ -7734,12 +7734,13 @@ func (this *libraryElementImplObj) SetEnums(value []EnumElementImpl) {
 }
 
 func (this *libraryElementImplObj) ExportedLibraries() []LibraryElement {
+	// regen: re-apply (toSet() keeps insertion order)
 
-	return rtConvSlice[LibraryElement, LibraryElementImpl](rtCopy(rtSetKeys(rtSetOf[LibraryElementImpl](rtNonNil(rtMapSeq(rtExpand(this.self._fragments(), func(fragment LibraryFragmentImpl) []LibraryExportImpl {
+	return rtConvSlice[LibraryElement, LibraryElementImpl](orderedDistinct(rtNonNil(rtMapSeq(rtExpand(this.self._fragments(), func(fragment LibraryFragmentImpl) []LibraryExportImpl {
 		return rtConvSlice[LibraryExportImpl, LibraryExport](fragment.LibraryExports())
 	}), func(export LibraryExportImpl) LibraryElementImpl {
 		return rtAsNil[LibraryElementImpl](export.ExportedLibrary())
-	}))...))))
+	}))))
 }
 
 func (this *libraryElementImplObj) ExportNamespace() Namespace {
@@ -8403,7 +8404,9 @@ func (this *libraryElementImplInternalObj) InheritanceManager() InheritanceManag
 }
 
 func (this *libraryElementImplInternalObj) AllUnitSourceUris() []string {
+	// regen: re-apply (the Dart set keeps insertion order)
 	var unitUris map[string]struct{} = map[string]struct{}{}
+	var unitUriList []string
 	var appendUnitUris func(fragment LibraryFragmentImpl, partDirectiveUri DirectiveUri)
 	appendUnitUris = func(fragment LibraryFragmentImpl, partDirectiveUri DirectiveUri) {
 		fragment = func() LibraryFragmentImpl {
@@ -8428,6 +8431,7 @@ func (this *libraryElementImplInternalObj) AllUnitSourceUris() []string {
 		if !rtSetAdd[string](unitUris, source.Uri()) {
 			return
 		}
+		unitUriList = append(unitUriList, source.Uri())
 		if fragment != nil {
 			for _, partInclude := range fragment.PartIncludes() {
 				appendUnitUris(nil, partInclude.Uri())
@@ -8436,7 +8440,7 @@ func (this *libraryElementImplInternalObj) AllUnitSourceUris() []string {
 	}
 	_ = appendUnitUris
 	appendUnitUris(this.f__library._firstFragment().(LibraryFragmentImpl), nil)
-	return rtCopy(rtSetKeys(unitUris))
+	return unitUriList
 }
 
 type LibraryExportImpl interface {
@@ -8861,9 +8865,10 @@ func (this *libraryFragmentImplObj) Hash() int {
 }
 
 func (this *libraryFragmentImplObj) ImportedLibraries() []LibraryElement {
-	return rtConvSlice[LibraryElement, LibraryElementImpl](rtCopy(rtSetKeys(rtSetOf[LibraryElementImpl](rtNonNil(rtMapSeq(rtConvSlice[LibraryImportImpl, LibraryImport](this.self.LibraryImports()), func(import_ LibraryImportImpl) LibraryElementImpl {
+	// regen: re-apply (toSet() keeps insertion order)
+	return rtConvSlice[LibraryElement, LibraryElementImpl](orderedDistinct(rtNonNil(rtMapSeq(rtConvSlice[LibraryImportImpl, LibraryImport](this.self.LibraryImports()), func(import_ LibraryImportImpl) LibraryElementImpl {
 		return rtAsNil[LibraryElementImpl](import_.ImportedLibrary())
-	}))...))))
+	}))))
 }
 
 func (this *libraryFragmentImplObj) IsOriginNotExistingFile() bool {
@@ -9216,7 +9221,9 @@ func (this *libraryFragmentImplObj) ShouldIgnoreUndefined(name string, prefix *s
 }
 
 func (this *libraryFragmentImplObj) _buildLibraryImportPrefixes() []PrefixElementImpl {
-	var prefixes map[PrefixElementImpl]struct{} = map[PrefixElementImpl]struct{}{}
+	// Dart's set keeps insertion order: the prefixes in import order. regen: re-apply
+	seen := map[PrefixElementImpl]struct{}{}
+	var prefixes []PrefixElementImpl
 	for _, import_ := range rtConvSlice[LibraryImportImpl, LibraryImport](this.self.LibraryImports()) {
 		var prefix PrefixElementImpl = func() PrefixElementImpl {
 			if _t188 := rtAsNil[PrefixFragmentImpl](import_.Prefix()); _t188 != nil {
@@ -9224,11 +9231,12 @@ func (this *libraryFragmentImplObj) _buildLibraryImportPrefixes() []PrefixElemen
 			}
 			return nil
 		}()
-		if prefix != nil {
-			rtSetAdd[PrefixElementImpl](prefixes, prefix)
+		if _, dup := seen[prefix]; prefix != nil && !dup {
+			seen[prefix] = struct{}{}
+			prefixes = append(prefixes, prefix)
 		}
 	}
-	return rtCopy(rtSetKeys(prefixes))
+	return prefixes
 }
 
 type LibraryImportImpl interface {

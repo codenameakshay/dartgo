@@ -3,6 +3,7 @@
 package model
 
 import (
+	"slices"
 	"strings"
 )
 
@@ -680,18 +681,14 @@ func (this *libraryFragmentScopeObj) AccessibleExtensions() []ExtensionElement {
 	}
 
 	return func() []ExtensionElement {
-		_v466 := rtCopy(rtSetKeys(func() map[ExtensionElement]struct{} {
-			_m467 := map[ExtensionElement]struct{}{}
+		_v466 := orderedDistinct(func() []ExtensionElement { // regen: re-apply (Dart set and map keep insertion order)
+			var _m467 []ExtensionElement
 			for _, _x := range this.f_fragment.Library().LibraryDeclarations().Extensions() {
-				_m467[_x] = struct{}{}
+				_m467 = append(_m467, _x)
 			}
-			for _, _x := range rtSetKeys(this.f_noPrefixScope._extensions()) {
-				_m467[_x] = struct{}{}
-			}
-			for _, prefix := range rtValues(this.f__prefixElements) {
-				for _, _x := range rtSetKeys(prefix.Scope().(PrefixScope)._extensions()) {
-					_m467[_x] = struct{}{}
-				}
+			_m467 = append(_m467, this.f_noPrefixScope._extensions()...)
+			for _, prefix := range this.orderedPrefixElements() {
+				_m467 = append(_m467, prefix.Scope().(PrefixScope)._extensions()...)
 			}
 			if func() []ExtensionElement {
 				if _t468 := this.f_parent; _t468 != nil {
@@ -705,11 +702,11 @@ func (this *libraryFragmentScopeObj) AccessibleExtensions() []ExtensionElement {
 					}
 					return nil
 				}() {
-					_m467[_x] = struct{}{}
+					_m467 = append(_m467, _x)
 				}
 			}
 			return _m467
-		}()))
+		}())
 		this.f__extensions = _v466
 		return _v466
 	}()
@@ -723,15 +720,11 @@ func (this *libraryFragmentScopeObj) ImportedLibrariesContributingExtensions() [
 				_n469 := this.f__importedLibrariesContributingExtensions == nil
 				this.lz_LibraryFragmentScope.RUnlock()
 				if _n469 {
-					_lz := rtCopy(rtSetKeys(func() map[LibraryElementImpl]struct{} {
-						_m470 := map[LibraryElementImpl]struct{}{}
-						for _, _x := range this.f_noPrefixScope._importedLibraries() {
-							_m470[_x] = struct{}{}
-						}
-						for _, prefix := range rtValues(this.f__prefixElements) {
-							for _, _x := range prefix.Scope().(PrefixScope)._importedLibraries() {
-								_m470[_x] = struct{}{}
-							}
+					_lz := orderedDistinct(func() []LibraryElementImpl { // regen: re-apply (Dart set and map keep insertion order)
+						var _m470 []LibraryElementImpl
+						_m470 = append(_m470, this.f_noPrefixScope._importedLibraries()...)
+						for _, prefix := range this.orderedPrefixElements() {
+							_m470 = append(_m470, prefix.Scope().(PrefixScope)._importedLibraries()...)
 						}
 						if func() []LibraryElementImpl {
 							if _t471 := this.f_parent; _t471 != nil {
@@ -745,11 +738,11 @@ func (this *libraryFragmentScopeObj) ImportedLibrariesContributingExtensions() [
 								}
 								return nil
 							}() {
-								_m470[_x] = struct{}{}
+								_m470 = append(_m470, _x)
 							}
 						}
 						return _m470
-					}()))
+					}())
 					this.lz_LibraryFragmentScope.Lock()
 					if this.f__importedLibrariesContributingExtensions == nil {
 						this.lzd__importedLibrariesContributingExtensions.Store(false)
@@ -962,7 +955,7 @@ type PrefixScope interface {
 	_setters() map[string]Element
 	_settersFromDeprecatedExport() map[string]struct{}
 	_gettersFromDeprecatedExport() map[string]struct{}
-	_extensions() map[ExtensionElement]struct{}
+	_extensions() []ExtensionElement
 	_deferredLibrary() LibraryElement
 	_importsTracking() ImportsTrackingOfPrefix
 	_requirementState() PrefixScopeRequirementState
@@ -975,7 +968,7 @@ type PrefixScope interface {
 	set_importedLibraries(v []LibraryElementImpl)
 	set_getters(v map[string]Element)
 	set_setters(v map[string]Element)
-	set_extensions(v map[ExtensionElement]struct{})
+	set_extensions(v []ExtensionElement)
 	is_PrefixScope()
 }
 type prefixScopeObj struct {
@@ -988,7 +981,7 @@ type prefixScopeObj struct {
 	f__setters                       map[string]Element
 	f__settersFromDeprecatedExport   map[string]struct{}
 	f__gettersFromDeprecatedExport   map[string]struct{}
-	f__extensions                    map[ExtensionElement]struct{}
+	f__extensions                    []ExtensionElement // regen: re-apply (Dart set and map keep insertion order)
 	f__deferredLibrary               LibraryElement
 	f__importsTracking               ImportsTrackingOfPrefix
 	f__requirementState              PrefixScopeRequirementState
@@ -1040,8 +1033,8 @@ func (this *prefixScopeObj) set_gettersFromDeprecatedExport(v map[string]struct{
 	this.lzd__gettersFromDeprecatedExport.Store(false)
 	this.f__gettersFromDeprecatedExport = v
 }
-func (this *prefixScopeObj) _extensions() map[ExtensionElement]struct{} { return this.f__extensions }
-func (this *prefixScopeObj) set_extensions(v map[ExtensionElement]struct{}) {
+func (this *prefixScopeObj) _extensions() []ExtensionElement { return this.f__extensions }
+func (this *prefixScopeObj) set_extensions(v []ExtensionElement) {
 	rtAssertMutable(this.self)
 	this.f__extensions = v
 }
@@ -1067,7 +1060,7 @@ func init_PrefixScope(this *prefixScopeObj, self PrefixScope, libraryFragment Li
 	this.f__importedLibraries = []LibraryElementImpl{}
 	this.f__getters = map[string]Element{}
 	this.f__setters = map[string]Element{}
-	this.f__extensions = map[ExtensionElement]struct{}{}
+	this.f__extensions = []ExtensionElement{}
 	this.f__requirementState = NewPrefixScopeRequirementState()
 	this.f_libraryFragment = libraryFragment
 	this.f_parent = parent
@@ -1221,7 +1214,10 @@ func (this *prefixScopeObj) _add(element Element, isFromDeprecatedExport bool) {
 	} else {
 		this.self._addTo(element, isFromDeprecatedExport, false)
 		if rtIs[ExtensionElement](element) {
-			rtSetAdd[ExtensionElement](this.f__extensions, element.(ExtensionElement))
+			// ponytail: linear membership check; a library scope holds few extensions.
+			if !slices.Contains(this.f__extensions, element.(ExtensionElement)) { // regen: re-apply (Dart set and map keep insertion order)
+				this.f__extensions = append(this.f__extensions, element.(ExtensionElement))
+			}
 		}
 	}
 }
@@ -1341,10 +1337,8 @@ func (this *prefixScopeObj) _merge(existing Element, other Element) Element {
 			return existing
 		}
 	}
-	var conflictingElements map[Element]struct{} = map[Element]struct{}{}
-	PrefixScope__addElement(conflictingElements, existing)
-	PrefixScope__addElement(conflictingElements, other)
-	return NewMultiplyDefinedElementImpl(this.f_libraryFragment, (*rtFirst(rtSetKeys(conflictingElements)).Name()), rtCopy(rtSetKeys(conflictingElements)))
+	conflictingElements := orderedDistinct(append(conflictingOf(existing), conflictingOf(other)...)) // regen: re-apply (Dart set keeps insertion order)
+	return NewMultiplyDefinedElementImpl(this.f_libraryFragment, (*conflictingElements[0].Name()), conflictingElements)
 }
 
 func (this *prefixScopeObj) _shouldAdd(importedLibrary LibraryElementImpl, element Element) bool {

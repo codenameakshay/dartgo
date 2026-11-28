@@ -113,6 +113,13 @@ final extras = [
   Extra('AnnotatedNode', 'DocumentationComment() *Comment', (n) => 'return n.documentationComment'),
   Extra('FunctionBody', 'Keyword() *scanner.Token', (n) => 'return nil'),
   Extra('FunctionBody', 'Star() *scanner.Token', (n) => 'return nil'),
+  Extra('FunctionBody', 'IsAsynchronous() bool', (n) => 'return n.propIsAsynchronous()'),
+  Extra('FunctionBody', 'IsGenerator() bool', (n) => 'return n.propIsGenerator()'),
+  Extra('ClassBody', 'Members() *NodeList[ClassMember]', (n) => 'return &emptyClassMembers'),
+  Extra('EnumBody', 'Constants() *NodeList[*EnumConstantDeclaration]', (n) => 'return &emptyEnumConstants'),
+  Extra('EnumBody', 'Members() *NodeList[ClassMember]', (n) => 'return &emptyClassMembers'),
+  Extra('ClassNamePart', 'TypeName() *scanner.Token', (n) => 'return n.typeName'),
+  Extra('ClassNamePart', 'TypeParameters() *TypeParameterList', (n) => 'return n.typeParameters'),
   Extra('RecordTypeAnnotationField', 'Name() *scanner.Token', (n) => 'return n.name'),
   Extra('Identifier', 'Name() string', (n) => n == 'SimpleIdentifier' ? 'return n.token.Lexeme()' : 'return n.prefix.Name() + "." + n.identifier.Name()'),
   Extra('StringLiteral', 'StringValue() *string', (n) => const {
@@ -120,12 +127,56 @@ final extras = [
         'AdjacentStrings': 'return adjacentStringsValue(n)',
       }[n] ?? 'return nil'),
   Extra('SingleStringLiteral', 'IsMultiline() bool', (n) => 'return hand${n}_isMultiline(n)'),
+  Extra('Expression', 'ToSource() string', (n) => 'return nodeToSource(n)'),
   Extra('Expression', 'InConstantContext() bool', (n) => 'return n.propInConstantContext()'),
   Extra('Expression', 'UnParenthesized() Expression', (n) => n == 'ParenthesizedExpression' ? 'return unParenthesizedExpression(n)' : 'return n'),
   Extra('Expression', 'Precedence() Precedence', (n) => 'return expressionPrecedence(n)'),
   Extra('DartPattern', 'UnParenthesized() DartPattern', (n) => n == 'ParenthesizedPattern' ? 'return unParenthesizedPattern(n)' : 'return n'),
   Extra('DartPattern', 'Precedence() PatternPrecedence', (n) => 'return patternPrecedence(n)'),
 ];
+
+// State the linker writes on nodes, by Go node name: field name and its model type.
+const resolutionFields = {
+  'Annotation': [('elementAnnotation', 'ElementAnnotationImpl'), ('element', 'Element')],
+  'PrimaryConstructorBody': [('formalParameterInitializerScope', 'Scope')],
+  'Comment': [('nameScope', 'Scope')],
+  'ClassDeclaration': [('declaredFragment', 'ClassFragmentImpl'), ('nameScope', 'Scope'), ('bodyScope', 'Scope')],
+  'ClassTypeAlias': [('declaredFragment', 'ClassFragmentImpl'), ('typeParameterScope', 'Scope')],
+  'CompilationUnit': [('declaredFragment', 'LibraryFragmentImpl'), ('nameScope', 'Scope')],
+  'ConstructorDeclaration': [('declaredFragment', 'ConstructorFragmentImpl'), ('formalParameterInitializerScope', 'Scope')],
+  'EnumConstantDeclaration': [('declaredFragment', 'FieldFragmentImpl')],
+  'EnumDeclaration': [('declaredFragment', 'EnumFragmentImpl'), ('nameScope', 'Scope'), ('bodyScope', 'Scope')],
+  'ExtensionDeclaration': [('declaredFragment', 'ExtensionFragmentImpl'), ('nameScope', 'Scope'), ('bodyScope', 'Scope')],
+  'ExtensionTypeDeclaration': [('declaredFragment', 'ExtensionTypeFragmentImpl'), ('nameScope', 'Scope'), ('bodyScope', 'Scope')],
+  'FieldFormalParameter': [('declaredFragment', 'FormalParameterFragmentImpl'), ('scope', 'Scope')],
+  'RegularFormalParameter': [('declaredFragment', 'FormalParameterFragmentImpl'), ('scope', 'Scope')],
+  'SuperFormalParameter': [('declaredFragment', 'FormalParameterFragmentImpl'), ('scope', 'Scope')],
+  'FunctionDeclaration': [('declaredFragment', 'ExecutableFragmentImpl'), ('nameScope', 'Scope')],
+  'FunctionExpression': [('declaredFragment', 'ExecutableFragmentImpl')],
+  'MethodDeclaration': [('declaredFragment', 'ExecutableFragmentImpl'), ('nameScope', 'Scope'), ('typeParameterScope', 'Scope')],
+  'FunctionTypeAlias': [('declaredFragment', 'TypeAliasFragmentImpl')],
+  'GenericTypeAlias': [('declaredFragment', 'TypeAliasFragmentImpl'), ('nameScope', 'Scope')],
+  'GenericFunctionType': [('declaredFragment', 'GenericFunctionTypeFragmentImpl'), ('type', 'TypeImpl'), ('nameScope', 'Scope')],
+  'MixinDeclaration': [('declaredFragment', 'MixinFragmentImpl'), ('nameScope', 'Scope'), ('bodyScope', 'Scope')],
+  'PrimaryConstructorDeclaration': [('declaredFragment', 'ConstructorFragmentImpl')],
+  'TypeParameter': [('declaredFragment', 'TypeParameterFragmentImpl')],
+  'VariableDeclaration': [('declaredFragment', 'VariableFragmentImpl'), ('initializerScope', 'Scope')],
+  'NamedType': [('element', 'Element'), ('type', 'TypeImpl')],
+  'RecordTypeAnnotation': [('type', 'TypeImpl')],
+  'ImportPrefixReference': [('element', 'Element')],
+  'SimpleIdentifier': [('element', 'Element'), ('staticType', 'TypeImpl')],
+  'SuperConstructorInvocation': [('element', 'ConstructorElementImpl')],
+  'LibraryDirective': [('element', 'LibraryElement')],
+  'ExportDirective': [('libraryExport', 'LibraryExportImpl')],
+  'ImportDirective': [('libraryImport', 'LibraryImportImpl')],
+  'PartDirective': [('partInclude', 'PartIncludeImpl')],
+};
+
+// Accessors the category interfaces of those nodes share.
+const resolutionCategories = {
+  'FormalParameter': ['DeclaredFragment() model.FormalParameterFragmentImpl', 'SetDeclaredFragment(model.FormalParameterFragmentImpl)', 'Scope() model.Scope', 'SetScope(model.Scope)'],
+  'TypeAnnotation': ['Type() model.TypeImpl', 'SetType(model.TypeImpl)'],
+};
 
 final problems = <String>[];
 final classes = <String, Cls>{};
@@ -413,6 +464,7 @@ package ast
 
 import (
 	"github.com/codenameakshay/dartgo/internal/features"
+	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
@@ -439,6 +491,9 @@ import (
         if (e.category == cat) accessors.add('\t${e.sig}');
       }
       if (cat == 'AnnotatedNode') accessors.add('\tFirstTokenAfterCommentAndMetadata() *scanner.Token');
+      for (final a in resolutionCategories[cat] ?? const <String>[]) {
+        accessors.add('\t$a');
+      }
       out.write('type $cat interface {\n\tNode\n${supers.map((x) => '\t$x\n').join()}\tis$cat()\n${accessors.join('\n')}${accessors.isEmpty ? '' : '\n'}}\n\n');
     }
 
@@ -464,7 +519,15 @@ import (
     for (final p in props) {
       out.write('\t${p.field} ${p.fieldType}\n');
     }
+    final res = resolutionFields[n] ?? const [];
+    for (final (name, type) in res) {
+      out.write('\t${fieldName(name)} model.$type\n');
+    }
     out.write('}\n\n');
+    for (final (name, type) in res) {
+      out.write('func (n *$n) ${cap(name)}() model.$type { return n.${fieldName(name)} }\n\n');
+      out.write('func (n *$n) Set${cap(name)}(v model.$type) { n.${fieldName(name)} = v }\n\n');
+    }
 
     // constructor
     final params = ctorParams(cn);
@@ -489,6 +552,8 @@ import (
     out.write('\treturn n\n}\n\n');
 
     out.write('func (n *$n) NodeKind() NodeKind { return Kind$n }\n\n');
+    out.write('func (n *$n) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }\n\n');
+    out.write('func (n *$n) VisitChildren(visitor any) { visitChildren(visitor, n) }\n\n');
     for (final cat in cats) {
       out.write('func (n *$n) is$cat() {}\n\n');
     }
