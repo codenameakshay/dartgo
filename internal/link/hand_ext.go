@@ -7,6 +7,7 @@ import (
 
 	"github.com/codenameakshay/dartgo/internal/ast"
 	. "github.com/codenameakshay/dartgo/internal/model"
+	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
 type TypeBuilder interface {
@@ -165,4 +166,80 @@ func (v *RecursiveTypeVisitor) VisitRecordType(t RecordType) any {
 // implements it visits the children of every node it has no Visit method for.
 type RecursiveAstVisitor[R any] interface {
 	ast.NodeVisitor
+}
+
+// CorrespondingPublicName is the public name of a private identifier, or nil
+// when it has none.
+func CorrespondingPublicName(identifier string) *string {
+	if len(identifier) < 2 || identifier[0] != '_' {
+		return nil
+	}
+	if c := identifier[1]; c == '_' || ('0' <= c && c <= '9') {
+		return nil
+	}
+	publicName := identifier[1:]
+	if k, ok := scanner.Keywords[publicName]; ok && k.KeywordStyle == scanner.KeywordStyleReserved {
+		return nil
+	}
+	return &publicName
+}
+
+// MethodDeclarationExtension_invokesSuperSelf reports whether the method's body
+// invokes the same-named member of super: a write for a setter, a read otherwise.
+func MethodDeclarationExtension_invokesSuperSelf(node *ast.MethodDeclaration) bool {
+	name, writing := node.Name().Lexeme(), node.IsSetter()
+	isSuper := func(e ast.Expression) bool { _, ok := e.(*ast.SuperExpression); return ok }
+	found := false
+	ast.Walk(node.Body(), func(n ast.Node) bool {
+		switch n := n.(type) {
+		case *ast.AssignmentExpression:
+			if left, ok := n.LeftHandSide().(*ast.PropertyAccess); writing && ok && isSuper(left.Target()) && left.PropertyName().Name() == name {
+				found = true
+				return false
+			}
+		case *ast.BinaryExpression:
+			if !writing && isSuper(n.LeftOperand()) && n.Operator().Lexeme() == name {
+				found = true
+				return false
+			}
+		case *ast.MethodInvocation:
+			if !writing && isSuper(n.Target()) && n.MethodName().Name() == name {
+				found = true
+				return false
+			}
+		case *ast.PropertyAccess:
+			if a, ok := n.Parent().(*ast.AssignmentExpression); ok && a.LeftHandSide() == ast.Expression(n) {
+				break
+			}
+			if !writing && isSuper(n.Target()) && n.PropertyName().Name() == name {
+				found = true
+				return false
+			}
+		}
+		return true
+	})
+	return found
+}
+
+// The analyzer's Tokens: unlinked tokens at offset 0 for synthetic nodes.
+func Tokens_closeParenthesis() *scanner.Token {
+	return scanner.NewToken(scanner.TokenTypeCloseParen, 0, nil)
+}
+func Tokens_closeSquareBracket() *scanner.Token {
+	return scanner.NewToken(scanner.TokenTypeCloseSquareBracket, 0, nil)
+}
+func Tokens_eq() *scanner.Token { return scanner.NewToken(scanner.TokenTypeEq, 0, nil) }
+func Tokens_gt() *scanner.Token { return scanner.NewToken(scanner.TokenTypeGt, 0, nil) }
+func Tokens_lt() *scanner.Token { return scanner.NewToken(scanner.TokenTypeLt, 0, nil) }
+func Tokens_openParenthesis() *scanner.Token {
+	return scanner.NewToken(scanner.TokenTypeOpenParen, 0, nil)
+}
+func Tokens_openSquareBracket() *scanner.Token {
+	return scanner.NewToken(scanner.TokenTypeOpenSquareBracket, 0, nil)
+}
+func Tokens_period() *scanner.Token { return scanner.NewToken(scanner.TokenTypePeriod, 0, nil) }
+func Tokens_const_() *scanner.Token { return scanner.NewKeywordToken(scanner.KeywordConst, 0, nil) }
+
+func newStringToken(typ *scanner.TokenType, value string, offset int, precedingComment *scanner.Token) *scanner.Token {
+	return scanner.NewStringTokenImplFromString(typ, value, offset, precedingComment)
 }

@@ -1,5 +1,7 @@
 package ast
 
+import "github.com/codenameakshay/dartgo/internal/scanner"
+
 func primaryConstructorBodyOf(parent Node) *PrimaryConstructorBody {
 	var body Node
 	switch p := parent.(type) {
@@ -42,4 +44,14 @@ func (n *PrimaryConstructorBody) Declaration() *PrimaryConstructorDeclaration {
 	}
 	d, _ := namePart.(*PrimaryConstructorDeclaration)
 	return d
+}
+
+// FinalOrVarKeyword is ConstFinalOrVarKeyword when it is `final` or `var`.
+func (n *RegularFormalParameter) FinalOrVarKeyword() *scanner.Token {
+	if t := n.constFinalOrVarKeyword; t != nil {
+		if k := t.Keyword(); k == scanner.KeywordFinal || k == scanner.KeywordVar {
+			return t
+		}
+	}
+	return nil
 }
