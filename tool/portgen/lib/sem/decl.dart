@@ -297,7 +297,12 @@ extension SemDecl on Sem {
       if (f.isAbstract || skipped(f.name!)) continue;
       st.write('\t${field(f.name!)} ${goType(f.type)}\n');
     }
-    if (lazyOwners.contains(keyOf(el))) st.write('\tlz_$iface rtLazyLock\n');
+    if (lazyOwners.contains(keyOf(el))) {
+      st.write('\tlz_$iface rtLazyLock\n');
+      for (final f in el.fields) {
+        if (lazyFields.contains('${keyOf(el)}.${f.name}')) st.write('\tlzd_${field(f.name!).substring(2)} rtLazyDone\n');
+      }
+    }
     for (final x in spec.extraFields[el.name] ?? const <String>[]) {
       st.write('\t$x\n');
     }
@@ -319,7 +324,7 @@ extension SemDecl on Sem {
       final s = f.setter;
       final listSetter = f.setter == null && f.isFinal && !f.isLate && isListType(f.type);
       if (s != null && s.isOriginVariable || listSetter) {
-        out.add(Chunk('accessor', 'set_${f.name}', 'func (this *$obj$tpu) ${setter(f.name!)}(v ${goType(f.type)}) { rtAssertMutable(this.self); this.${field(f.name!)} = ${storeList(f, 'v')} }\n', true));
+        out.add(Chunk('accessor', 'set_${f.name}', 'func (this *$obj$tpu) ${setter(f.name!)}(v ${goType(f.type)}) { rtAssertMutable(this.self); ${lazyFields.contains('${keyOf(el)}.${f.name}') ? 'this.lzd_${field(f.name!).substring(2)}.Store(false); ' : ''}this.${field(f.name!)} = ${storeList(f, 'v')} }\n', true));
       }
     }
 

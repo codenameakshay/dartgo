@@ -287,8 +287,8 @@ func (this *inheritanceManager3Obj) CombineSignatureTypes(candidates []InternalE
 	var validOverrides []InternalExecutableElement = InheritanceManager3__getValidOverrides(candidates, typeSystem)
 	if len(validOverrides) == 0 {
 		func() {
-			if _t334 := conflicts; _t334 != nil {
-				conflicts = append(_t334, NewCandidatesConflict(candidates, name))
+			if _t333 := conflicts; _t333 != nil {
+				conflicts = append(_t333, NewCandidatesConflict(candidates, name))
 			}
 		}()
 		return nil
@@ -314,15 +314,15 @@ func (this *inheritanceManager3Obj) GetInheritedConcreteMap(element InterfaceEle
 	_ = element.(InterfaceElementImpl)
 	if rtIs[ExtensionTypeElementImpl](element.(InterfaceElementImpl)) {
 		return func() *rtHashMap[Name, InternalExecutableElement] {
-			_m335 := rtNewHashMap[Name, InternalExecutableElement]()
-			return _m335
+			_m334 := rtNewHashMap[Name, InternalExecutableElement]()
+			return _m334
 		}()
 	}
 	var interface_ Interface = this.self.GetInterface(element.(InterfaceElementImpl))
 	if len(interface_.SuperImplemented()) == 0 {
 		return func() *rtHashMap[Name, InternalExecutableElement] {
-			_m336 := rtNewHashMap[Name, InternalExecutableElement]()
-			return _m336
+			_m335 := rtNewHashMap[Name, InternalExecutableElement]()
+			return _m335
 		}()
 	}
 	return rtLast(interface_.SuperImplemented())
@@ -334,12 +334,12 @@ func (this *inheritanceManager3Obj) GetInheritedMap(element InterfaceElement) *r
 	var inheritedMap *rtHashMap[Name, InternalExecutableElement] = interface_.InheritedMap()
 	if inheritedMap == nil {
 		inheritedMap = func() *rtHashMap[Name, InternalExecutableElement] {
-			_v337 := func() *rtHashMap[Name, InternalExecutableElement] {
-				_m338 := rtNewHashMap[Name, InternalExecutableElement]()
-				return _m338
+			_v336 := func() *rtHashMap[Name, InternalExecutableElement] {
+				_m337 := rtNewHashMap[Name, InternalExecutableElement]()
+				return _m337
 			}()
-			interface_.SetInheritedMap(_v337)
-			return _v337
+			interface_.SetInheritedMap(_v336)
+			return _v336
 		}()
 		this.self._findMostSpecificFromNamedCandidates(element.(InterfaceElementImpl), inheritedMap, func() *rtHashMap[Name, []InternalExecutableElement] {
 			if rtIs[ExtensionTypeElementImpl](element.(InterfaceElementImpl)) {
@@ -513,8 +513,8 @@ func (this *inheritanceManager3Obj) _combineSignaturesImpl(candidates []Internal
 	var validOverrides []InternalExecutableElement = InheritanceManager3__getValidOverrides(candidates, typeSystem)
 	if len(validOverrides) == 0 {
 		func() {
-			if _t340 := conflicts; _t340 != nil {
-				conflicts = append(_t340, NewCandidatesConflict(candidates, name))
+			if _t339 := conflicts; _t339 != nil {
+				conflicts = append(_t339, NewCandidatesConflict(candidates, name))
 			}
 		}()
 		return nil
@@ -548,13 +548,13 @@ func (this *inheritanceManager3Obj) _findMostSpecificFromNamedCandidates(targetC
 
 func (this *inheritanceManager3Obj) _getInterfaceClass(element InterfaceElementImpl) Interface {
 	var namedCandidates *rtHashMap[Name, []InternalExecutableElement] = func() *rtHashMap[Name, []InternalExecutableElement] {
-		_m341 := rtNewHashMap[Name, []InternalExecutableElement]()
-		return _m341
+		_m340 := rtNewHashMap[Name, []InternalExecutableElement]()
+		return _m340
 	}()
 	var superImplemented []*rtHashMap[Name, InternalExecutableElement] = []*rtHashMap[Name, InternalExecutableElement]{}
 	var implemented *rtHashMap[Name, InternalExecutableElement] = func() *rtHashMap[Name, InternalExecutableElement] {
-		_m342 := rtNewHashMap[Name, InternalExecutableElement]()
-		return _m342
+		_m341 := rtNewHashMap[Name, InternalExecutableElement]()
+		return _m341
 	}()
 	var superType InterfaceType = rtAsNil[InterfaceTypeImpl](element.Supertype())
 	var superTypeInterface Interface
@@ -580,8 +580,8 @@ func (this *inheritanceManager3Obj) _getInterfaceClass(element InterfaceElementI
 		var substitution MapSubstitution = Substitution_fromInterfaceType(mixin)
 		var mixinInterface Interface = this.self.GetInterface(mixinElement)
 		var candidatesFromSuperAndMixin *rtHashMap[Name, []InternalExecutableElement] = func() *rtHashMap[Name, []InternalExecutableElement] {
-			_m343 := rtNewHashMap[Name, []InternalExecutableElement]()
-			return _m343
+			_m342 := rtNewHashMap[Name, []InternalExecutableElement]()
+			return _m342
 		}()
 		var mixinConflicts []Conflict = []Conflict{}
 		for _, entry := range mixinInterface.Map().Entries() {
@@ -615,8 +615,8 @@ func (this *inheritanceManager3Obj) _getInterfaceClass(element InterfaceElementI
 		}
 		{
 			var map_ *rtHashMap[Name, InternalExecutableElement] = func() *rtHashMap[Name, InternalExecutableElement] {
-				_m344 := rtNewHashMap[Name, InternalExecutableElement]()
-				return _m344
+				_m343 := rtNewHashMap[Name, InternalExecutableElement]()
+				return _m343
 			}()
 			this.self._findMostSpecificFromNamedCandidates(element, map_, candidatesFromSuperAndMixin)
 			for _, entry := range map_.Entries() {
@@ -650,8 +650,8 @@ func (this *inheritanceManager3Obj) _getInterfaceClass(element InterfaceElementI
 		var noSuchMethod InternalExecutableElement = implemented.Get(InheritanceManager3__noSuchMethodName)
 		if noSuchMethod != nil && !InheritanceManager3__isDeclaredInObject(noSuchMethod) {
 			var superForwarders *rtHashSet[Name] = func() *rtHashSet[Name] {
-				if _t345 := superTypeInterface; _t345 != nil {
-					return _t345.NoSuchMethodForwarders()
+				if _t344 := superTypeInterface; _t344 != nil {
+					return _t344.NoSuchMethodForwarders()
 				}
 				return nil
 			}()
@@ -662,8 +662,8 @@ func (this *inheritanceManager3Obj) _getInterfaceClass(element InterfaceElementI
 					_ = (func() *rtHashSet[Name] {
 						if noSuchMethodForwarders == nil {
 							noSuchMethodForwarders = func() *rtHashSet[Name] {
-								_m346 := rtNewHashSet[Name]()
-								return _m346
+								_m345 := rtNewHashSet[Name]()
+								return _m345
 							}()
 						}
 						return noSuchMethodForwarders
@@ -686,39 +686,39 @@ func (this *inheritanceManager3Obj) _getInterfaceClass(element InterfaceElementI
 		}
 	}
 	return NewInterface_(func() *rtHashMap[Name, []InternalExecutableElement] {
-		_m347 := rtNewHashMap[Name, []InternalExecutableElement]()
-		return _m347
+		_m346 := rtNewHashMap[Name, []InternalExecutableElement]()
+		return _m346
 	}(), rtCopy(conflicts), declared, implemented, interface_, func() *rtHashSet[Name] {
-		if _v348 := noSuchMethodForwarders; _v348 != nil {
-			return _v348
+		if _v347 := noSuchMethodForwarders; _v347 != nil {
+			return _v347
 		}
 		return func() *rtHashSet[Name] {
-			_m349 := rtNewHashSet[Name]()
-			return _m349
+			_m348 := rtNewHashSet[Name]()
+			return _m348
 		}()
 	}(), namedCandidates, func() *rtHashMap[Name, []InternalExecutableElement] {
-		_m350 := rtNewHashMap[Name, []InternalExecutableElement]()
-		return _m350
+		_m349 := rtNewHashMap[Name, []InternalExecutableElement]()
+		return _m349
 	}(), superImplemented)
 }
 
 func (this *inheritanceManager3Obj) _getInterfaceExtensionType(element ExtensionTypeElementImpl) Interface {
 	var declared *rtHashMap[Name, InternalExecutableElement] = func() *rtHashMap[Name, InternalExecutableElement] {
-		_m351 := rtNewHashMap[Name, InternalExecutableElement]()
-		return _m351
+		_m350 := rtNewHashMap[Name, InternalExecutableElement]()
+		return _m350
 	}()
 	this.self._addImplemented(declared, element)
 	var precludedNames *rtHashSet[Name] = func() *rtHashSet[Name] {
+		_m351 := rtNewHashSet[Name]()
+		return _m351
+	}()
+	var precludedMethods *rtHashSet[Name] = func() *rtHashSet[Name] {
 		_m352 := rtNewHashSet[Name]()
 		return _m352
 	}()
-	var precludedMethods *rtHashSet[Name] = func() *rtHashSet[Name] {
+	var precludedSetters *rtHashSet[Name] = func() *rtHashSet[Name] {
 		_m353 := rtNewHashSet[Name]()
 		return _m353
-	}()
-	var precludedSetters *rtHashSet[Name] = func() *rtHashSet[Name] {
-		_m354 := rtNewHashSet[Name]()
-		return _m354
 	}()
 	for _, entry := range declared.Entries() {
 		var name Name = entry.Key
@@ -734,12 +734,12 @@ func (this *inheritanceManager3Obj) _getInterfaceExtensionType(element Extension
 	}
 	var implemented *rtHashMap[Name, InternalExecutableElement] = rtHashMapCopy(declared)
 	var extensionCandidates *rtHashMap[Name, _ExtensionTypeCandidates] = func() *rtHashMap[Name, _ExtensionTypeCandidates] {
-		_m356 := rtNewHashMap[Name, _ExtensionTypeCandidates]()
-		return _m356
+		_m355 := rtNewHashMap[Name, _ExtensionTypeCandidates]()
+		return _m355
 	}()
 	var notExtensionCandidates *rtHashMap[Name, _ExtensionTypeCandidates] = func() *rtHashMap[Name, _ExtensionTypeCandidates] {
-		_m357 := rtNewHashMap[Name, _ExtensionTypeCandidates]()
-		return _m357
+		_m356 := rtNewHashMap[Name, _ExtensionTypeCandidates]()
+		return _m356
 	}()
 	for _, interface_ := range rtConvSlice[InterfaceTypeImpl, InterfaceType](element.Interfaces()) {
 		var substitution MapSubstitution = Substitution_fromInterfaceType(interface_)
@@ -764,8 +764,8 @@ func (this *inheritanceManager3Obj) _getInterfaceExtensionType(element Extension
 		}
 	}
 	var redeclared *rtHashMap[Name, []InternalExecutableElement] = func() *rtHashMap[Name, []InternalExecutableElement] {
-		_m358 := rtNewHashMap[Name, []InternalExecutableElement]()
-		return _m358
+		_m357 := rtNewHashMap[Name, []InternalExecutableElement]()
+		return _m357
 	}()
 	var conflicts []Conflict = []Conflict{}
 	for _, entry := range extensionCandidates.Entries() {
@@ -828,18 +828,18 @@ func (this *inheritanceManager3Obj) _getInterfaceExtensionType(element Extension
 		implemented.Put(name, combinedSignature)
 	}
 	for _, member := range func() []ExecutableElementImpl {
-		var _l364 []ExecutableElementImpl
-		_l364 = append(_l364, rtConvSlice[ExecutableElementImpl, MethodElementImpl](rtConvSlice[MethodElementImpl, MethodElement](element.Methods()))...)
-		_l364 = append(_l364, rtConvSlice[ExecutableElementImpl, GetterElementImpl](rtConvSlice[GetterElementImpl, GetterElement](element.Getters()))...)
-		_l364 = append(_l364, rtConvSlice[ExecutableElementImpl, SetterElementImpl](rtConvSlice[SetterElementImpl, SetterElement](element.Setters()))...)
-		return _l364
+		var _l363 []ExecutableElementImpl
+		_l363 = append(_l363, rtConvSlice[ExecutableElementImpl, MethodElementImpl](rtConvSlice[MethodElementImpl, MethodElement](element.Methods()))...)
+		_l363 = append(_l363, rtConvSlice[ExecutableElementImpl, GetterElementImpl](rtConvSlice[GetterElementImpl, GetterElement](element.Getters()))...)
+		_l363 = append(_l363, rtConvSlice[ExecutableElementImpl, SetterElementImpl](rtConvSlice[SetterElementImpl, SetterElement](element.Setters()))...)
+		return _l363
 	}() {
 		if !member.IsStatic() {
 			continue
 		}
 		var getterName Name = func() Name {
-			if _t359 := Name_forElement(member); _t359 != nil {
-				return _t359.ForGetter()
+			if _t358 := Name_forElement(member); _t358 != nil {
+				return _t358.ForGetter()
 			}
 			return nil
 		}()
@@ -847,30 +847,30 @@ func (this *inheritanceManager3Obj) _getInterfaceExtensionType(element Extension
 			continue
 		}
 		{
-			_s360 := func() InternalExecutableElement {
-				if _t361 := redeclared.Get(getterName); _t361 != nil {
-					return rtFirstOrNull(_t361)
+			_s359 := func() InternalExecutableElement {
+				if _t360 := redeclared.Get(getterName); _t360 != nil {
+					return rtFirstOrNull(_t360)
 				}
 				return nil
 			}()
-			_ = _s360
-			if _s360 != nil {
-				var inherited InternalExecutableElement = _s360
+			_ = _s359
+			if _s359 != nil {
+				var inherited InternalExecutableElement = _s359
 				conflicts = append(conflicts, NewExtensionTypeConflictingStaticAndInstanceConflict(member, inherited, getterName))
 				continue
 			}
 		}
 		var setterName Name = getterName.ForSetter()
 		{
-			_s362 := func() InternalExecutableElement {
-				if _t363 := redeclared.Get(setterName); _t363 != nil {
-					return rtFirstOrNull(_t363)
+			_s361 := func() InternalExecutableElement {
+				if _t362 := redeclared.Get(setterName); _t362 != nil {
+					return rtFirstOrNull(_t362)
 				}
 				return nil
 			}()
-			_ = _s362
-			if _s362 != nil {
-				var inherited InternalExecutableElement = _s362
+			_ = _s361
+			if _s361 != nil {
+				var inherited InternalExecutableElement = _s361
 				conflicts = append(conflicts, NewExtensionTypeConflictingStaticAndInstanceConflict(member, inherited, setterName))
 			}
 		}
@@ -890,14 +890,14 @@ func (this *inheritanceManager3Obj) _getInterfaceExtensionType(element Extension
 			continue
 		}
 		var setterCandidates []InternalSetterElement = func() []InternalSetterElement {
-			if _t365 := redeclared.Get(setterName); _t365 != nil {
-				return rtWhereType[InternalSetterElement](_t365)
+			if _t364 := redeclared.Get(setterName); _t364 != nil {
+				return rtWhereType[InternalSetterElement](_t364)
 			}
 			return nil
 		}()
 		var setter InternalSetterElement = func() InternalSetterElement {
-			if _t366 := setterCandidates; _t366 != nil {
-				return rtFirstOrNull(_t366)
+			if _t365 := setterCandidates; _t365 != nil {
+				return rtFirstOrNull(_t365)
 			}
 			return nil
 		}()
@@ -907,8 +907,8 @@ func (this *inheritanceManager3Obj) _getInterfaceExtensionType(element Extension
 		conflicts = append(conflicts, NewExtensionTypeConflictingInheritedMethodAndSetterConflict(method, methodName, setter))
 	}
 	var uniqueRedeclared *rtHashMap[Name, []InternalExecutableElement] = func() *rtHashMap[Name, []InternalExecutableElement] {
-		_m367 := rtNewHashMap[Name, []InternalExecutableElement]()
-		return _m367
+		_m366 := rtNewHashMap[Name, []InternalExecutableElement]()
+		return _m366
 	}()
 	for _, entry := range redeclared.Entries() {
 		var name Name = entry.Key
@@ -920,21 +920,21 @@ func (this *inheritanceManager3Obj) _getInterfaceExtensionType(element Extension
 		}
 	}
 	return NewInterface_(func() *rtHashMap[Name, []InternalExecutableElement] {
-		_m368 := rtNewHashMap[Name, []InternalExecutableElement]()
-		return _m368
+		_m367 := rtNewHashMap[Name, []InternalExecutableElement]()
+		return _m367
 	}(), rtCopy(conflicts), declared, implemented, implemented, func() *rtHashSet[Name] {
-		_m369 := rtNewHashSet[Name]()
-		return _m369
+		_m368 := rtNewHashSet[Name]()
+		return _m368
 	}(), func() *rtHashMap[Name, []InternalExecutableElement] {
-		_m370 := rtNewHashMap[Name, []InternalExecutableElement]()
-		return _m370
+		_m369 := rtNewHashMap[Name, []InternalExecutableElement]()
+		return _m369
 	}(), uniqueRedeclared, []*rtHashMap[Name, InternalExecutableElement]{})
 }
 
 func (this *inheritanceManager3Obj) _getInterfaceMixin(element MixinElementImpl) Interface {
 	var superCandidates *rtHashMap[Name, []InternalExecutableElement] = func() *rtHashMap[Name, []InternalExecutableElement] {
-		_m371 := rtNewHashMap[Name, []InternalExecutableElement]()
-		return _m371
+		_m370 := rtNewHashMap[Name, []InternalExecutableElement]()
+		return _m370
 	}()
 	for _, constraint := range rtConvSlice[InterfaceTypeImpl, InterfaceType](element.SuperclassConstraints()) {
 		var substitution MapSubstitution = Substitution_fromInterfaceType(constraint)
@@ -942,8 +942,8 @@ func (this *inheritanceManager3Obj) _getInterfaceMixin(element MixinElementImpl)
 		this.self._addCandidates(interfaceObj, superCandidates, substitution)
 	}
 	var superInterface *rtHashMap[Name, InternalExecutableElement] = func() *rtHashMap[Name, InternalExecutableElement] {
-		_m372 := rtNewHashMap[Name, InternalExecutableElement]()
-		return _m372
+		_m371 := rtNewHashMap[Name, InternalExecutableElement]()
+		return _m371
 	}()
 	var superConflicts []Conflict = this.self._findMostSpecificFromNamedCandidates(element, superInterface, superCandidates)
 	var interfaceCandidates *rtHashMap[Name, []InternalExecutableElement] = rtHashMapCopy(superCandidates)
@@ -954,24 +954,24 @@ func (this *inheritanceManager3Obj) _getInterfaceMixin(element MixinElementImpl)
 	var interface_ *rtHashMap[Name, InternalExecutableElement] = rtHashMapCopy(declared)
 	var interfaceConflicts []Conflict = this.self._findMostSpecificFromNamedCandidates(element, interface_, interfaceCandidates)
 	var implemented *rtHashMap[Name, InternalExecutableElement] = func() *rtHashMap[Name, InternalExecutableElement] {
-		_m373 := rtNewHashMap[Name, InternalExecutableElement]()
-		return _m373
+		_m372 := rtNewHashMap[Name, InternalExecutableElement]()
+		return _m372
 	}()
 	this.self._addImplemented(implemented, element)
 	return NewInterface_(func() *rtHashMap[Name, []InternalExecutableElement] {
-		_m374 := rtNewHashMap[Name, []InternalExecutableElement]()
-		return _m374
+		_m373 := rtNewHashMap[Name, []InternalExecutableElement]()
+		return _m373
 	}(), rtCopy(func() []Conflict {
-		var _l375 []Conflict
-		_l375 = append(_l375, superConflicts...)
-		_l375 = append(_l375, interfaceConflicts...)
-		return _l375
+		var _l374 []Conflict
+		_l374 = append(_l374, superConflicts...)
+		_l374 = append(_l374, interfaceConflicts...)
+		return _l374
 	}()), declared, implemented, interface_, func() *rtHashSet[Name] {
-		_m376 := rtNewHashSet[Name]()
-		return _m376
+		_m375 := rtNewHashSet[Name]()
+		return _m375
 	}(), interfaceCandidates, func() *rtHashMap[Name, []InternalExecutableElement] {
-		_m377 := rtNewHashMap[Name, []InternalExecutableElement]()
-		return _m377
+		_m376 := rtNewHashMap[Name, []InternalExecutableElement]()
+		return _m376
 	}(), []*rtHashMap[Name, InternalExecutableElement]{superInterface})
 }
 
@@ -995,8 +995,8 @@ func (this *inheritanceManager3Obj) _inheritCovariance(class_ InterfaceElementIm
 			if parameter.IsCovariant() {
 				if covariantParameters == nil {
 					covariantParameters = func() *rtHashSet[_ParameterDesc] {
-						_m378 := rtNewHashSet[_ParameterDesc]()
-						return _m378
+						_m377 := rtNewHashSet[_ParameterDesc]()
+						return _m377
 					}()
 				}
 				covariantParameters.Add(new_ParameterDesc(i, parameter))
@@ -1013,11 +1013,11 @@ func (this *inheritanceManager3Obj) _inheritCovariance(class_ InterfaceElementIm
 		if parameter.IsCovariant() != shouldBeCovariant {
 			if transformedParameters == nil {
 				transformedParameters = func() []FormalParameterElementImpl {
-					var _l379 []FormalParameterElementImpl
+					var _l378 []FormalParameterElementImpl
 					for _, parameter := range parameters {
-						_l379 = append(_l379, parameter.BaseElement().(FormalParameterElementImpl))
+						_l378 = append(_l378, parameter.BaseElement().(FormalParameterElementImpl))
 					}
-					return _l379
+					return _l378
 				}()
 			}
 			transformedParameters[index] = FormalParameterElementMixinExtension_copyWith(parameter.BaseElement().(FormalParameterElementImpl), rtPtr(shouldBeCovariant), nil, nil)
@@ -1028,17 +1028,17 @@ func (this *inheritanceManager3Obj) _inheritCovariance(class_ InterfaceElementIm
 	}
 	if rtIs[InternalMethodElement](executable) {
 		var fragmentName string = func() string {
-			if _v380 := executable.(InternalMethodElement).Name(); _v380 != nil {
-				return *_v380
+			if _v379 := executable.(InternalMethodElement).Name(); _v379 != nil {
+				return *_v379
 			}
 			return ""
 		}()
 		var elementReference MemberReference = class_.Reference().(MemberContainerReference).GetOrCreateMethod(fragmentName)
 		{
-			_s381 := elementReference.Element()
-			_ = _s381
-			if rtIs[MethodElementImpl](_s381) {
-				var result MethodElementImpl = _s381.(MethodElementImpl)
+			_s380 := elementReference.Element()
+			_ = _s380
+			if rtIs[MethodElementImpl](_s380) {
+				var result MethodElementImpl = _s380.(MethodElementImpl)
 				return result
 			}
 		}
@@ -1059,17 +1059,17 @@ func (this *inheritanceManager3Obj) _inheritCovariance(class_ InterfaceElementIm
 	}
 	if rtIs[SetterElementImpl](executable) {
 		var fragmentName string = func() string {
-			if _v382 := executable.(SetterElementImpl).Name(); _v382 != nil {
-				return *_v382
+			if _v381 := executable.(SetterElementImpl).Name(); _v381 != nil {
+				return *_v381
 			}
 			return ""
 		}()
 		var setterReference MemberReference = class_.Reference().(MemberContainerReference).GetOrCreateSetter(fragmentName)
 		{
-			_s383 := setterReference.Element()
-			_ = _s383
-			if rtIs[SetterElementImpl](_s383) {
-				var result SetterElementImpl = _s383.(SetterElementImpl)
+			_s382 := setterReference.Element()
+			_ = _s382
+			if rtIs[SetterElementImpl](_s382) {
+				var result SetterElementImpl = _s382.(SetterElementImpl)
 				return result
 			}
 		}
@@ -1121,10 +1121,10 @@ func (this *inheritanceManager3Obj) _topMerge(typeSystem TypeSystemImpl, targetC
 		var fragmentName string = (*firstElement.(InternalMethodElement).FirstFragment().(MethodFragmentImpl).Name())
 		var elementReference MemberReference = targetClass.Reference().(MemberContainerReference).GetOrCreateMethod(fragmentName)
 		{
-			_s384 := elementReference.Element()
-			_ = _s384
-			if rtIs[MethodElementImpl](_s384) {
-				var result MethodElementImpl = _s384.(MethodElementImpl)
+			_s383 := elementReference.Element()
+			_ = _s383
+			if rtIs[MethodElementImpl](_s383) {
+				var result MethodElementImpl = _s383.(MethodElementImpl)
 				return result
 			}
 		}
@@ -1152,10 +1152,10 @@ func (this *inheritanceManager3Obj) _topMerge(typeSystem TypeSystemImpl, targetC
 		if rtIs[InternalGetterElement](firstElement.(InternalPropertyAccessorElement)) {
 			var elementReference MemberReference = targetClass.Reference().(MemberContainerReference).GetOrCreateGetter(fragmentName)
 			{
-				_s385 := elementReference.Element()
-				_ = _s385
-				if rtIs[GetterElementImpl](_s385) {
-					var result GetterElementImpl = _s385.(GetterElementImpl)
+				_s384 := elementReference.Element()
+				_ = _s384
+				if rtIs[GetterElementImpl](_s384) {
+					var result GetterElementImpl = _s384.(GetterElementImpl)
 					return result
 				}
 			}
@@ -1166,10 +1166,10 @@ func (this *inheritanceManager3Obj) _topMerge(typeSystem TypeSystemImpl, targetC
 		} else {
 			var elementReference MemberReference = targetClass.Reference().(MemberContainerReference).GetOrCreateSetter(fragmentName)
 			{
-				_s386 := elementReference.Element()
-				_ = _s386
-				if rtIs[SetterElementImpl](_s386) {
-					var result SetterElementImpl = _s386.(SetterElementImpl)
+				_s385 := elementReference.Element()
+				_ = _s385
+				if rtIs[SetterElementImpl](_s385) {
+					var result SetterElementImpl = _s385.(SetterElementImpl)
 					return result
 				}
 			}
@@ -1204,8 +1204,8 @@ func (this *inheritanceManager3Obj) _topMerge(typeSystem TypeSystemImpl, targetC
 
 func InheritanceManager3__getTypeMembers(element InterfaceElementImpl) *rtHashMap[Name, InternalExecutableElement] {
 	var declared *rtHashMap[Name, InternalExecutableElement] = func() *rtHashMap[Name, InternalExecutableElement] {
-		_m387 := rtNewHashMap[Name, InternalExecutableElement]()
-		return _m387
+		_m386 := rtNewHashMap[Name, InternalExecutableElement]()
+		return _m386
 	}()
 	var libraryUri string = element.Library().(LibraryElementImpl).Uri()
 	var addMember func(member InternalExecutableElement)
@@ -1380,29 +1380,29 @@ func NewInterface_(combinedSignatures *rtHashMap[Name, []InternalExecutableEleme
 }
 
 var Interface__empty Interface = NewInterface_(func() *rtHashMap[Name, []InternalExecutableElement] {
-	_m388 := rtNewHashMap[Name, []InternalExecutableElement]()
-	return _m388
+	_m387 := rtNewHashMap[Name, []InternalExecutableElement]()
+	return _m387
 }(), []Conflict{}, func() *rtHashMap[Name, InternalExecutableElement] {
+	_m388 := rtNewHashMap[Name, InternalExecutableElement]()
+	return _m388
+}(), func() *rtHashMap[Name, InternalExecutableElement] {
 	_m389 := rtNewHashMap[Name, InternalExecutableElement]()
 	return _m389
 }(), func() *rtHashMap[Name, InternalExecutableElement] {
 	_m390 := rtNewHashMap[Name, InternalExecutableElement]()
 	return _m390
-}(), func() *rtHashMap[Name, InternalExecutableElement] {
-	_m391 := rtNewHashMap[Name, InternalExecutableElement]()
-	return _m391
 }(), func() *rtHashSet[Name] {
-	_m392 := rtNewHashSet[Name]()
+	_m391 := rtNewHashSet[Name]()
+	return _m391
+}(), func() *rtHashMap[Name, []InternalExecutableElement] {
+	_m392 := rtNewHashMap[Name, []InternalExecutableElement]()
 	return _m392
 }(), func() *rtHashMap[Name, []InternalExecutableElement] {
 	_m393 := rtNewHashMap[Name, []InternalExecutableElement]()
 	return _m393
-}(), func() *rtHashMap[Name, []InternalExecutableElement] {
-	_m394 := rtNewHashMap[Name, []InternalExecutableElement]()
-	return _m394
 }(), []*rtHashMap[Name, InternalExecutableElement]{func() *rtHashMap[Name, InternalExecutableElement] {
-	_m395 := rtNewHashMap[Name, InternalExecutableElement]()
-	return _m395
+	_m394 := rtNewHashMap[Name, InternalExecutableElement]()
+	return _m394
 }()})
 
 func (this *interfaceObj) IsSuperImplemented(name Name) bool {
@@ -1446,8 +1446,8 @@ func NewName(libraryUri *string, name string) Name {
 
 func NewName_forLibrary(library LibraryElement, name string) Name {
 	return NewName(func() *string {
-		if _t396 := library; _t396 != nil {
-			return rtPtr(_t396.Uri())
+		if _t395 := library; _t395 != nil {
+			return rtPtr(_t395.Uri())
 		}
 		return nil
 	}(), name)
@@ -1605,11 +1605,11 @@ func new_ExtensionTypeCandidates(name Name) _ExtensionTypeCandidates {
 
 func (this *_extensionTypeCandidatesObj) All() []InternalExecutableElement {
 	return func() []InternalExecutableElement {
-		var _l397 []InternalExecutableElement
-		_l397 = append(_l397, rtConvSlice[InternalExecutableElement, InternalMethodElement](this.f_methods)...)
-		_l397 = append(_l397, rtConvSlice[InternalExecutableElement, InternalGetterElement](this.f_getters)...)
-		_l397 = append(_l397, rtConvSlice[InternalExecutableElement, InternalSetterElement](this.f_setters)...)
-		return _l397
+		var _l396 []InternalExecutableElement
+		_l396 = append(_l396, rtConvSlice[InternalExecutableElement, InternalMethodElement](this.f_methods)...)
+		_l396 = append(_l396, rtConvSlice[InternalExecutableElement, InternalGetterElement](this.f_getters)...)
+		_l396 = append(_l396, rtConvSlice[InternalExecutableElement, InternalSetterElement](this.f_setters)...)
+		return _l396
 	}()
 }
 
@@ -1632,15 +1632,15 @@ func (this *_extensionTypeCandidatesObj) NotPrecluded(precludedMethods *rtHashSe
 		return []InternalExecutableElement{}
 	}
 	return func() []InternalExecutableElement {
-		var _l399 []InternalExecutableElement
+		var _l398 []InternalExecutableElement
 		if !precludedMethods.Has(this.f_name) {
-			_l399 = append(_l399, rtConvSlice[InternalExecutableElement, InternalMethodElement](this.f_methods)...)
+			_l398 = append(_l398, rtConvSlice[InternalExecutableElement, InternalMethodElement](this.f_methods)...)
 		}
-		_l399 = append(_l399, rtConvSlice[InternalExecutableElement, InternalGetterElement](this.f_getters)...)
+		_l398 = append(_l398, rtConvSlice[InternalExecutableElement, InternalGetterElement](this.f_getters)...)
 		if !precludedSetters.Has(this.f_name) {
-			_l399 = append(_l399, rtConvSlice[InternalExecutableElement, InternalSetterElement](this.f_setters)...)
+			_l398 = append(_l398, rtConvSlice[InternalExecutableElement, InternalSetterElement](this.f_setters)...)
 		}
-		return _l399
+		return _l398
 	}()
 }
 
@@ -1689,16 +1689,16 @@ func init__FreshExecutableTypeParameters(this *_freshExecutableTypeParametersObj
 	this.self = self
 	this.f__source = source
 	this.f_fragments = func() []TypeParameterFragmentImpl {
-		var _l400 []TypeParameterFragmentImpl
+		var _l399 []TypeParameterFragmentImpl
 		for _, typeParameter := range source {
-			_l400 = append(_l400, NewTypeParameterFragmentImpl_synthetic(rtPtr(func() string {
-				if _v401 := typeParameter.Name(); _v401 != nil {
-					return *_v401
+			_l399 = append(_l399, NewTypeParameterFragmentImpl_synthetic(rtPtr(func() string {
+				if _v400 := typeParameter.Name(); _v400 != nil {
+					return *_v400
 				}
 				return ""
 			}())))
 		}
-		return _l400
+		return _l399
 	}()
 }
 
@@ -1710,21 +1710,21 @@ func new_FreshExecutableTypeParameters(source []TypeParameterElementImpl) _Fresh
 
 func (this *_freshExecutableTypeParametersObj) FreshFormalParameterElements(formalParameters []InternalFormalParameterElement) []FormalParameterElementImpl {
 	return func() []FormalParameterElementImpl {
-		var _l402 []FormalParameterElementImpl
+		var _l401 []FormalParameterElementImpl
 		for _, formalParameter := range formalParameters {
-			_l402 = append(_l402, FormalParameterElementMixinExtension_copyWith(formalParameter, nil, nil, this.self.Substitute(formalParameter.Type().(TypeImpl))))
+			_l401 = append(_l401, FormalParameterElementMixinExtension_copyWith(formalParameter, nil, nil, this.self.Substitute(formalParameter.Type().(TypeImpl))))
 		}
-		return _l402
+		return _l401
 	}()
 }
 
 func (this *_freshExecutableTypeParametersObj) InitializeElements(target []TypeParameterElementImpl) {
 	this.f__substitution = Substitution_fromPairs2(rtConvSlice[TypeParameterElement, TypeParameterElementImpl](this.f__source), func() []DartType {
-		var _l403 []DartType
+		var _l402 []DartType
 		for _, element := range target {
-			_l403 = append(_l403, NewTypeParameterTypeImpl(nil, element, NullabilitySuffix_none, nil))
+			_l402 = append(_l402, NewTypeParameterTypeImpl(nil, element, NullabilitySuffix_none, nil))
 		}
-		return _l403
+		return _l402
 	}())
 	for i := 0; i < len(this.f__source); i++ {
 		var sourceTypeParameter TypeParameterElementImpl = this.f__source[i]
@@ -1798,23 +1798,23 @@ func new_ParameterDesc_name(name *string) _ParameterDesc {
 
 func (this *_parameterDescObj) Hash() int {
 	return func() int {
-		if _v404 := func() *int {
-			if _v405 := func() *int {
-				if _t406 := this.f_index; _t406 != nil {
+		if _v403 := func() *int {
+			if _v404 := func() *int {
+				if _t405 := this.f_index; _t405 != nil {
+					return rtPtr(rtHash((*_t405)))
+				}
+				return nil
+			}(); _v404 != nil {
+				return _v404
+			}
+			return func() *int {
+				if _t406 := this.f_name; _t406 != nil {
 					return rtPtr(rtHash((*_t406)))
 				}
 				return nil
-			}(); _v405 != nil {
-				return _v405
-			}
-			return func() *int {
-				if _t407 := this.f_name; _t407 != nil {
-					return rtPtr(rtHash((*_t407)))
-				}
-				return nil
 			}()
-		}(); _v404 != nil {
-			return *_v404
+		}(); _v403 != nil {
+			return *_v403
 		}
 		return 0
 	}()

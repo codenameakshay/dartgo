@@ -100,8 +100,8 @@ func (this *leastGreatestClosureHelperObj) EliminateToGreatest(type_ TypeImpl) T
 	this.f__isCovariant = true
 	this.f__isLeastClosure = false
 	return func() TypeImpl {
-		if _v408 := rtAsNil[TypeImpl](type_.Accept(this.self)); _v408 != nil {
-			return _v408
+		if _v407 := rtAsNil[TypeImpl](type_.Accept(this.self)); _v407 != nil {
+			return _v407
 		}
 		return type_
 	}()
@@ -111,8 +111,8 @@ func (this *leastGreatestClosureHelperObj) EliminateToLeast(type_ TypeImpl) Type
 	this.f__isCovariant = true
 	this.f__isLeastClosure = true
 	return func() TypeImpl {
-		if _v409 := rtAsNil[TypeImpl](type_.Accept(this.self)); _v409 != nil {
-			return _v409
+		if _v408 := rtAsNil[TypeImpl](type_.Accept(this.self)); _v408 != nil {
+			return _v408
 		}
 		return type_
 	}()
@@ -121,10 +121,10 @@ func (this *leastGreatestClosureHelperObj) EliminateToLeast(type_ TypeImpl) Type
 func (this *leastGreatestClosureHelperObj) VisitFunctionType(node FunctionType) any {
 	for _, typeParameter := range node.TypeParameters() {
 		{
-			_s410 := typeParameter.Bound()
-			_ = _s410
-			if _s410 != nil && rtIs[TypeImpl](_s410) && (_s410.(TypeImpl).ReferencesAny(this.f_eliminationTargets)) {
-				var bound TypeImpl = _s410.(TypeImpl)
+			_s409 := typeParameter.Bound()
+			_ = _s409
+			if _s409 != nil && rtIs[TypeImpl](_s409) && (_s409.(TypeImpl).ReferencesAny(this.f_eliminationTargets)) {
+				var bound TypeImpl = _s409.(TypeImpl)
 				_ = bound
 				return this.self._functionReplacement()
 			}
@@ -190,8 +190,8 @@ func (this *patternGreatestClosureHelperObj) ChangeVariance() {
 func (this *patternGreatestClosureHelperObj) EliminateToGreatest(type_ TypeImpl) TypeImpl {
 	this.f__isCovariant = true
 	return func() TypeImpl {
-		if _v411 := rtAsNil[TypeImpl](type_.Accept(this.self)); _v411 != nil {
-			return _v411
+		if _v410 := rtAsNil[TypeImpl](type_.Accept(this.self)); _v410 != nil {
+			return _v410
 		}
 		return type_
 	}()
