@@ -1,0 +1,57 @@
+{
+  "name": "resolve",
+  "package": "resolve",
+  "root": "analyzer/lib/src/dart/resolver/",
+  "dry": true,
+  "files": [
+    "annotation_resolver.dart",
+    "applicable_extensions.dart",
+    "assignment_expression_resolver.dart",
+    "ast_rewrite.dart",
+    "binary_expression_resolver.dart",
+    "comment_reference_resolver.dart",
+    "constructor_reference_resolver.dart",
+    "element_binding_visitor.dart",
+    "exit_detector.dart",
+    "extension_member_resolver.dart",
+    "flow_analysis_visitor.dart",
+    "for_resolver.dart",
+    "function_expression_invocation_resolver.dart",
+    "function_expression_resolver.dart",
+    "function_reference_resolver.dart",
+    "instance_creation_expression_resolver.dart",
+    "invocation_inference_helper.dart",
+    "invocation_inferrer.dart",
+    "lexical_lookup.dart",
+    "list_pattern_resolver.dart",
+    "method_invocation_resolver.dart",
+    "named_type_resolver.dart",
+    "postfix_expression_resolver.dart",
+    "prefix_expression_resolver.dart",
+    "prefixed_identifier_resolver.dart",
+    "property_element_resolver.dart",
+    "record_literal_resolver.dart",
+    "record_type_annotation_resolver.dart",
+    "resolution_result.dart",
+    "scope.dart",
+    "shared_type_analyzer.dart",
+    "simple_identifier_resolver.dart",
+    "this_lookup.dart",
+    "type_property_resolver.dart",
+    "typed_literal_resolver.dart",
+    "variable_declaration_resolver.dart",
+    "yield_statement_resolver.dart",
+    {
+      "path": "@analyzer/lib/src/generated/resolver.dart",
+      "out": "resolver_visitor"
+    },
+    {
+      "path": "@analyzer/lib/src/generated/element_resolver.dart",
+      "out": "element_resolver"
+    },
+    {
+      "path": "@analyzer/lib/src/generated/static_type_analyzer.dart",
+      "out": "static_type_analyzer"
+    }
+  ]
+}
