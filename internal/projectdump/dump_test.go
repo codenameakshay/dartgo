@@ -79,6 +79,16 @@ func TestDumpFacts(t *testing.T) {
 			t.Errorf("dump lacks %q", want)
 		}
 	}
+	out = run(t, filepath.Join(root, "embedder"), sdk, nil)
+	for _, want := range []string{
+		`sdk embedder language-version=`,
+		`size=2 libraries=[dart:ui, package:emb/main.dart]`,
+		`detail "dart:ui" import 1 prefix=- deferred=false access=allowed`,
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("dump lacks %q", want)
+		}
+	}
 	out = run(t, filepath.Join(root, "condimports"), sdk, map[string]string{"dart.library.io": "true", "feature": "y"})
 	for _, want := range []string{
 		"selected=1", "selected=primary", "selected=0",
