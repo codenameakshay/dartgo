@@ -35,3 +35,20 @@ func (p *Parser) skipExpression(token *scanner.Token) *scanner.Token {
 	skip.LoopState = p.LoopState
 	return skip.ParseExpression(token)
 }
+
+// SetSkipDeclarationBodies makes declaration-level block bodies outside mixins
+// empty blocks; the caller must pass a token stream the scanner reported clean.
+func (p *Parser) SetSkipDeclarationBodies(skip bool) { p.skipDeclarationBodies = skip }
+
+func (p *Parser) parseDeclarationBody(token *scanner.Token, allowAbstract bool) *scanner.Token {
+	if p.skipDeclarationBodies && !p.inMixin && p.mode == parseFull {
+		if begin := nonNull(token.Next); begin.IsA(scanner.TokenTypeOpenCurlyBracket) {
+			if end := begin.EndGroup(); end != nil && !end.IsSynthetic() {
+				p.Listener.BeginBlockFunctionBody(begin)
+				p.Listener.EndBlockFunctionBody(0, begin, end)
+				return end
+			}
+		}
+	}
+	return p.ParseFunctionBody(token, false, allowAbstract)
+}

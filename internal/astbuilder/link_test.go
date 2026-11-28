@@ -1,0 +1,192 @@
+package astbuilder
+
+import (
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"strings"
+	"testing"
+	"time"
+
+	"github.com/codenameakshay/dartgo/internal/ast"
+	"github.com/codenameakshay/dartgo/internal/features"
+	"github.com/codenameakshay/dartgo/internal/scanner"
+)
+
+const splitfastApp = "/Users/codenameakshay/.t3/scratch/2026-11-27-akshay-mode-poteto-mode-i-4c75f3d9/splitfast/app"
+
+func dartFiles(t testing.TB, root string) []string {
+	var files []string
+	filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
+		if err == nil && !d.IsDir() && strings.HasSuffix(p, ".dart") {
+			files = append(files, p)
+		}
+		return nil
+	})
+	return files
+}
+
+func parseBoth(src string) (full, link Result) {
+	fs := features.Latest()
+	return ParseFile(src, fs, fs, features.CurrentVersion), ParseLink(src, fs, fs, features.CurrentVersion)
+}
+
+func inMixin(n ast.Node) bool {
+	for p := n; p != nil; p = p.Parent() {
+		if _, ok := p.(*ast.MixinDeclaration); ok {
+			return true
+		}
+	}
+	return false
+}
+
+func declarationLevel(b *ast.BlockFunctionBody) bool {
+	switch p := b.Parent().(type) {
+	case *ast.MethodDeclaration, *ast.ConstructorDeclaration, *ast.PrimaryConstructorBody:
+		return true
+	case *ast.FunctionExpression:
+		fd, ok := p.Parent().(*ast.FunctionDeclaration)
+		if !ok {
+			return false
+		}
+		_, local := fd.Parent().(*ast.FunctionDeclarationStatement)
+		return !local
+	}
+	return false
+}
+
+func sameTok(a, b *scanner.Token) bool {
+	if a == nil || b == nil {
+		return a == b
+	}
+	return a.Offset == b.Offset && a.End() == b.End()
+}
+
+func compareTrees(full, link ast.Node, path string, skipped bool) error {
+	if full.NodeKind() != link.NodeKind() || full.Offset() != link.Offset() || full.End() != link.End() {
+		return fmt.Errorf("%s: %v(%d,%d) vs %v(%d,%d)", path, full.NodeKind(), full.Offset(), full.End(), link.NodeKind(), link.Offset(), link.End())
+	}
+	if fb, ok := full.(*ast.BlockFunctionBody); ok && skipped && !inMixin(fb) && declarationLevel(fb) {
+		lb := link.(*ast.BlockFunctionBody)
+		if lb.Block().Statements().Len() != 0 || !sameTok(fb.Keyword(), lb.Keyword()) || !sameTok(fb.Star(), lb.Star()) ||
+			!sameTok(fb.Block().LeftBracket(), lb.Block().LeftBracket()) || !sameTok(fb.Block().RightBracket(), lb.Block().RightBracket()) {
+			return fmt.Errorf("%s: link body is not an empty twin", path)
+		}
+		return nil
+	}
+	fe, le := ast.SyntacticEntities(full), ast.SyntacticEntities(link)
+	if len(fe) != len(le) {
+		return fmt.Errorf("%s: %d vs %d children", path, len(fe), len(le))
+	}
+	for i := range fe {
+		if fe[i].Name != le[i].Name || !sameTok(fe[i].Token, le[i].Token) || (fe[i].Node == nil) != (le[i].Node == nil) {
+			return fmt.Errorf("%s: entity %d differs (%s)", path, i, fe[i].Name)
+		}
+		if fe[i].Node != nil {
+			if err := compareTrees(fe[i].Node, le[i].Node, path+"/"+fe[i].Name, skipped); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+func TestParseLinkMatchesFull(t *testing.T) {
+	roots := []string{"../../testdata/fixtures/summary-elements", "../../testdata/errors", splitfastApp}
+	total, fallbacks := 0, 0
+	for _, root := range roots {
+		if _, err := os.Stat(root); err != nil {
+			t.Logf("skipping missing %s", root)
+			continue
+		}
+		for _, f := range dartFiles(t, root) {
+			data, err := os.ReadFile(f)
+			if err != nil {
+				t.Fatal(err)
+			}
+			src := Decode(data)
+			full, link := parseBoth(src)
+			total++
+			if full.Threw != link.Threw {
+				t.Errorf("%s: threw %v vs %v", f, full.Threw, link.Threw)
+				continue
+			}
+			if full.Threw {
+				continue
+			}
+			if len(full.Diagnostics) != len(link.Diagnostics) && len(full.Diagnostics) == 0 {
+				t.Errorf("%s: link mode reported %d diagnostics on a clean file", f, len(link.Diagnostics))
+				continue
+			}
+			clean := !scanner.Scan([]byte(src), scannerConfiguration(features.Latest()), true, nil, false).HasErrors
+			if !clean {
+				fallbacks++
+			}
+			if err := compareTrees(full.Unit, link.Unit, f, clean); err != nil {
+				t.Errorf("%v", err)
+			}
+		}
+	}
+	t.Logf("%d files compared, %d fell back to full parse", total, fallbacks)
+}
+
+func TestParseLinkSkipsBodies(t *testing.T) {
+	src := "class A { A() { x; } void f() async { y; } }\nmixin M { void g() { super.g(); } }\nint h() { return 1; }\nvar v = () { z; };\n"
+	full, link := parseBoth(src)
+	if len(link.Diagnostics) != 0 || len(full.Diagnostics) != 0 {
+		t.Fatal(link.Diagnostics)
+	}
+	count := func(r Result) (n int) {
+		ast.Walk(r.Unit, func(nd ast.Node) bool {
+			if _, ok := nd.(*ast.ExpressionStatement); ok {
+				n++
+			}
+			return true
+		})
+		return
+	}
+	if count(full) != 4 || count(link) != 2 {
+		t.Fatalf("statements full=%d link=%d", count(full), count(link))
+	}
+}
+
+func TestParseLinkFallsBackOnScannerErrors(t *testing.T) {
+	src := "class A { void f() { x; }\n"
+	full, link := parseBoth(src)
+	if kinds(full) != kinds(link) || len(full.Diagnostics) != len(link.Diagnostics) {
+		t.Fatalf("link mode must match full on an unbalanced file")
+	}
+}
+
+func TestParseLinkSpeed(t *testing.T) {
+	if _, err := os.Stat(splitfastApp); err != nil {
+		t.Skip("no splitfast app")
+	}
+	var srcs []string
+	for _, f := range dartFiles(t, splitfastApp) {
+		if data, err := os.ReadFile(f); err == nil {
+			srcs = append(srcs, Decode(data))
+		}
+	}
+	run := func(link bool) time.Duration {
+		best := time.Hour
+		for i := 0; i < 3; i++ {
+			start := time.Now()
+			fs := features.Latest()
+			for _, s := range srcs {
+				if link {
+					ParseLink(s, fs, fs, features.CurrentVersion)
+				} else {
+					ParseFile(s, fs, fs, features.CurrentVersion)
+				}
+			}
+			if d := time.Since(start); d < best {
+				best = d
+			}
+		}
+		return best
+	}
+	f, l := run(false), run(true)
+	t.Logf("%d files: full %v, link %v, link/full %.2f", len(srcs), f, l, float64(l)/float64(f))
+}
