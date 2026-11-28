@@ -393,3 +393,15 @@ func TestRunJobRerunDoesNotReplaceRecordedFailureWithPass(t *testing.T) {
 		t.Fatalf("unfinished test from the crashed attempt leaked as a failure: %+v", r.report.Results)
 	}
 }
+
+func TestFileFilteredOutWholeIsNotACrash(t *testing.T) {
+	events := completedEvents()
+	r := runtimeRunner(t, retryTester(t, events, events, 0))
+	r.runJob(context.Background(), Job{Files: []string{"/p/a_test.dart", "/p/excluded_test.dart"}}, true)
+	if r.report.Crashed != 0 || len(r.report.Reruns) != 0 {
+		t.Fatalf("a file removed whole by a tag filter was treated as a crash: %+v", r.report)
+	}
+	if got := strings.Join(Normalize(r.report.Results), "\n"); got != "/p/a_test.dart\tpasses\tsuccess\tfalse" {
+		t.Fatalf("unexpected results %q", got)
+	}
+}
