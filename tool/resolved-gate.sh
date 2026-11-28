@@ -11,6 +11,7 @@
 # The log out/resolved-gate-<mode>.log has one `name pass` or `name fail <category>` line per
 # fixture; failures are grouped by the property of the first differing oracle line, or as
 # node:<Kind> when that line is a node (one the resolver rewrites, or a parse difference).
+# A dartgo run that fails is error:<start of its message>.
 set -eu
 # The whole run holds one ~/.cache/dartgo/heavy.sh slot and checks one fixture at a time.
 if [ -z "${DARTGO_IN_HEAVY:-}" ]; then
@@ -40,18 +41,23 @@ for d in "$fixtures"/*/; do
   name=$(basename "$d")
   if [ -n "$filter" ] && ! echo "$name" | grep -q -e "$filter"; then continue; fi
   [ -f "$cache/$name.txt" ] || "$oracle" dump "$d" --sdk="$DARTGO_SDK" > "$cache/$name.txt" 2>&1 || true
-  out/dartgo resolved dump "$d" > "$got" 2>&1 || true
+  failed=
+  out/dartgo resolved dump "$d" > "$got" 2>&1 || failed=1
   if [ "$mode" = syntax ]; then
     awk -f tool/resolved-strip.awk "$cache/$name.txt" > "$want"
     awk -f tool/resolved-strip.awk "$got" > "$got.tmp" && mv "$got.tmp" "$got"
   else
     cp "$cache/$name.txt" "$want"
   fi
-  if cmp -s "$want" "$got"; then
+  if [ -n "$failed" ]; then
+    err=$(grep -m1 '^dartgo resolved: ' "$got" | sed 's/^dartgo resolved: [^ ]*: //')
+    category=error:$(echo "$err" | sed 's/^resolve: //; s/^\([^:]*:[^:]*\).*/\1/; s/ /_/g' | cut -c1-60)
+    echo "$name fail $category $(echo "$err" | cut -c1-160)" >> "$log"
+  elif cmp -s "$want" "$got"; then
     echo "$name pass" >> "$log"
   else
     first=$(diff "$want" "$got" | grep -m1 '^[<>]' | cut -c3- | sed 's/^ *//')
-    if echo "$first" | grep -qE '^([a-zA-Z]+: )?[A-Z][A-Za-z]*$'; then
+    if echo "$first" | grep -qE '^([a-zA-Z]+: )?[A-Z][A-Za-z]*$' && ! echo "$first" | grep -qE 'Impl$'; then
       category=node:$(echo "$first" | sed 's/^[a-zA-Z]*: //')
     else
       category=$(echo "$first" | sed 's/:.*//; s/ .*//')
