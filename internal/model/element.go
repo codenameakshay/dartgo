@@ -7675,7 +7675,7 @@ func (this *libraryElementImplObj) SetEnums(value []EnumElementImpl) {
 func (this *libraryElementImplObj) ExportedLibraries() []LibraryElement {
 
 	return rtConvSlice[LibraryElement, LibraryElementImpl](rtCopy(rtOrderedSetOf[LibraryElementImpl](rtNonNil(rtMapSeq(rtExpand(this.self._fragments(), func(fragment LibraryFragmentImpl) []LibraryExportImpl {
-		return rtConvSlice[LibraryExportImpl, LibraryExport](fragment.LibraryExports())
+		return fragment.LibraryExportsTyped()
 	}), func(export LibraryExportImpl) LibraryElementImpl {
 		return rtAsNil[LibraryElementImpl](export.ExportedLibrary())
 	}))...).Items()))
@@ -8231,7 +8231,7 @@ func (this *libraryElementImplObj) IsFromDeprecatedExport(entry ExportEntry) boo
 	if entry.IsReExported() {
 		for _, location := range entry.Locations() {
 			var fragment LibraryFragmentImpl = this.self._fragmentAt(location.FragmentIndex())
-			var export LibraryExportImpl = any(fragment.LibraryExports()[location.ExportIndex()]).(LibraryExportImpl)
+			var export LibraryExportImpl = fragment.LibraryExportsTyped()[location.ExportIndex()]
 			if !export.Metadata().(MetadataImpl).HasDeprecated() {
 				return false
 			}
@@ -8471,6 +8471,7 @@ type LibraryFragmentImpl interface {
 	_scope() LibraryFragmentScope
 	Accessors() []PropertyAccessorFragmentImpl
 	Hash() int
+	LibraryExportsTyped() []LibraryExportImpl
 	Parts() []PartIncludeImpl
 	SetLineInfo(v LineInfo)
 	set_libraryExports(v []LibraryExportImpl)
@@ -8815,9 +8816,13 @@ func (this *libraryFragmentImplObj) SetIsOriginNotExistingFile(value bool) {
 	this.self.SetFlag(_FragmentStorageFlag_libraryFragment_isOriginNotExistingFile, value)
 }
 
-func (this *libraryFragmentImplObj) LibraryExports() []LibraryExport {
+func (this *libraryFragmentImplObj) LibraryExportsTyped() []LibraryExportImpl {
 
-	return rtConvSlice[LibraryExport, LibraryExportImpl](this.f__libraryExports)
+	return this.f__libraryExports
+}
+
+func (this *libraryFragmentImplObj) LibraryExports() []LibraryExport {
+	return rtConvSlice[LibraryExport, LibraryExportImpl](this.self.LibraryExportsTyped())
 }
 
 func (this *libraryFragmentImplObj) SetLibraryExports(exports []LibraryExportImpl) {

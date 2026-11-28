@@ -259,6 +259,7 @@ extension SemDecl on Sem {
     }
     for (final g in el.getters) {
       if (g.isStatic || g.name == 'runtimeType' || skipped(g.name!)) continue;
+      if (isTyped(g)) line('${member(g.name!)}Typed', '() ${goType(g.returnType)}');
       if (!identical(canon(g), g)) continue;
       line(member(g.name!), '() ${goType(g.returnType)}');
     }
@@ -386,6 +387,12 @@ extension SemDecl on Sem {
     return out;
   }
 
+  /// A getter listed in the unit's `typed` set: its Go method has a `Typed` twin with the getter's own list type.
+  bool isTyped(ExecutableElement g) {
+    final o = g.enclosingElement;
+    return g is GetterElement && o is InterfaceElement && !g.isStatic && spec.typed.contains('${o.name}.${g.name}') && !identical(canon(g), g);
+  }
+
   bool declaredField(FieldElement f) => f.isOriginDeclaration || f.isOriginDeclaringFormalParameter;
 
   bool isListType(DartType? t) => t is InterfaceType && isCore(t.element) && (t.element.name == 'List' || t.element.name == 'Set' || t.element.name == 'Map') && !isNullable(t);
@@ -488,6 +495,13 @@ extension SemDecl on Sem {
     final prev = [retType];
     thisName = 'this';
     final rt = m.isSetter ? null : cn.returnType;
+    if (isTyped(el)) {
+      final own = el.returnType;
+      retType = own;
+      final typed = funcBody(m.body, own, el.formalParameters);
+      retType = prev[0];
+      return 'func (this *$obj$tpu) ${gn}Typed() ${goType(own)} {\n$typed}\n\nfunc (this *$obj$tpu) $gn() ${s.ret} {\n\treturn ${adapt('this.self.${gn}Typed()', own, cn.returnType)}\n}\n\n';
+    }
     final body = (m.isSetter ? 'rtAssertMutable(this.self)\n' : '') + funcBody(m.body, rt, el.formalParameters);
     retType = prev[0];
     final sp = el.typeParameters.isEmpty ? '' : '';
