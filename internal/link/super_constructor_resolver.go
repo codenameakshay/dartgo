@@ -13,73 +13,95 @@ type SuperConstructorResolver interface {
 	is_SuperConstructorResolver()
 }
 type superConstructorResolverObj struct {
-	self SuperConstructorResolver
+	self      SuperConstructorResolver
 	f__linker Linker
 }
+
 func (this *superConstructorResolverObj) is_SuperConstructorResolver() {}
-func (this *superConstructorResolverObj) _linker() Linker { return this.f__linker }
+func (this *superConstructorResolverObj) _linker() Linker              { return this.f__linker }
 func init_SuperConstructorResolver(this *superConstructorResolverObj, self SuperConstructorResolver, linker Linker) {
-this.self = self
-this.f__linker = linker
+	this.self = self
+	this.f__linker = linker
 }
 
 func NewSuperConstructorResolver(linker Linker) SuperConstructorResolver {
-o := &superConstructorResolverObj{}
-init_SuperConstructorResolver(o, o, linker)
-return o
+	o := &superConstructorResolverObj{}
+	init_SuperConstructorResolver(o, o, linker)
+	return o
 }
 
 func (this *superConstructorResolverObj) Perform() {
-for _, builder := range rtValues(this.f__linker.Builders()) {
-for _, interfaceElement := range func() []InterfaceElementImpl { var _l210 []InterfaceElementImpl
-_l210 = append(_l210, rtConvSlice[InterfaceElementImpl, ClassElementImpl](rtConvSlice[ClassElementImpl, ClassElement](builder.Element().Classes()))...)
-_l210 = append(_l210, rtConvSlice[InterfaceElementImpl, EnumElementImpl](rtConvSlice[EnumElementImpl, EnumElement](builder.Element().Enums()))...)
-return _l210 }() {
-for _, constructorElement := range rtConvSlice[ConstructorElementImpl, ConstructorElement](interfaceElement.Constructors()) {
-this.self._constructor(interfaceElement, constructorElement)
-}
-}
-}
+	for _, builder := range rtValues(this.f__linker.Builders()) {
+		for _, interfaceElement := range func() []InterfaceElementImpl {
+			var _l210 []InterfaceElementImpl
+			_l210 = append(_l210, rtConvSlice[InterfaceElementImpl, ClassElementImpl](rtConvSlice[ClassElementImpl, ClassElement](builder.Element().Classes()))...)
+			_l210 = append(_l210, rtConvSlice[InterfaceElementImpl, EnumElementImpl](rtConvSlice[EnumElementImpl, EnumElement](builder.Element().Enums()))...)
+			return _l210
+		}() {
+			for _, constructorElement := range rtConvSlice[ConstructorElementImpl, ConstructorElement](interfaceElement.Constructors()) {
+				this.self._constructor(interfaceElement, constructorElement)
+			}
+		}
+	}
 }
 
 func (this *superConstructorResolverObj) _constructor(interfaceElement InterfaceElementImpl, element ConstructorElementImpl) {
-if rtIs[ClassElementImpl](interfaceElement) && interfaceElement.(ClassElementImpl).IsMixinApplication() {
-return
+	if rtIs[ClassElementImpl](interfaceElement) && interfaceElement.(ClassElementImpl).IsMixinApplication() {
+		return
+	}
+	if element.IsFactory() {
+		return
+	}
+	var invokesDefaultSuperConstructor bool = true
+	var handleInitializers func(initializers []ASTConstructorInitializer)
+	handleInitializers = func(initializers []ASTConstructorInitializer) {
+		for _, initializer := range initializers {
+			if rtIs[RedirectingConstructorInvocation](initializer) {
+				invokesDefaultSuperConstructor = false
+			} else if rtIs[SuperConstructorInvocation](initializer) {
+				invokesDefaultSuperConstructor = false
+				var name string = func() string {
+					if _v211 := func() *string {
+						if _t212 := initializer.(SuperConstructorInvocation).ConstructorName(); _t212 != nil {
+							return rtPtr(_t212.Name())
+						}
+						return nil
+					}(); _v211 != nil {
+						return *_v211
+					}
+					return "new"
+				}()
+				element.SetSuperConstructor(func() InternalConstructorElement {
+					if _t213 := rtAsNil[InterfaceTypeImpl](interfaceElement.Supertype()); _t213 != nil {
+						return _t213.GetNamedConstructor(name)
+					}
+					return nil
+				}())
+			}
+		}
+	}
+	_ = handleInitializers
+	for _, fragment := range rtConvSlice[ConstructorFragmentImpl, ConstructorFragment](element.Fragments()) {
+		var node ASTAstNode = this.f__linker.GetLinkingNode(fragment)
+		if rtIs[ConstructorDeclaration](node) {
+			handleInitializers(node.(ConstructorDeclaration).Initializers())
+		} else if rtIs[PrimaryConstructorDeclaration](node) {
+			{
+				_s214 := node.(PrimaryConstructorDeclaration).Body()
+				_ = _s214
+				if _s214 != nil {
+					var body PrimaryConstructorBody = _s214
+					handleInitializers(body.Initializers())
+				}
+			}
+		}
+	}
+	if invokesDefaultSuperConstructor {
+		element.SetSuperConstructor(func() InternalConstructorElement {
+			if _t215 := rtAsNil[InterfaceTypeImpl](interfaceElement.Supertype()); _t215 != nil {
+				return _t215.GetNamedConstructor("new")
+			}
+			return nil
+		}())
+	}
 }
-if element.IsFactory() {
-return
-}
-var invokesDefaultSuperConstructor bool = true
-var handleInitializers func(initializers []ASTConstructorInitializer)
-handleInitializers = func(initializers []ASTConstructorInitializer) {
-for _, initializer := range initializers {
-if rtIs[RedirectingConstructorInvocation](initializer) {
-invokesDefaultSuperConstructor = false
-} else if rtIs[SuperConstructorInvocation](initializer) {
-invokesDefaultSuperConstructor = false
-var name string = func() string { if _v211 := func() *string { if _t212 := initializer.(SuperConstructorInvocation).ConstructorName(); _t212 != nil { return rtPtr(_t212.Name()) }; return nil }(); _v211 != nil { return *_v211 }; return "new" }()
-element.SetSuperConstructor(func() InternalConstructorElement { if _t213 := rtAsNil[InterfaceTypeImpl](interfaceElement.Supertype()); _t213 != nil { return _t213.GetNamedConstructor(name) }; return nil }())
-}
-}
-}
-_ = handleInitializers
-for _, fragment := range rtConvSlice[ConstructorFragmentImpl, ConstructorFragment](element.Fragments()) {
-var node ASTAstNode = this.f__linker.GetLinkingNode(fragment)
-if rtIs[ConstructorDeclaration](node) {
-handleInitializers(node.(ConstructorDeclaration).Initializers())
-} else if rtIs[PrimaryConstructorDeclaration](node) {
-{
-_s214 := node.(PrimaryConstructorDeclaration).Body()
-_ = _s214
-if _s214 != nil {
-var body PrimaryConstructorBody = _s214
-handleInitializers(body.Initializers())
-}
-}
-}
-}
-if invokesDefaultSuperConstructor {
-element.SetSuperConstructor(func() InternalConstructorElement { if _t215 := rtAsNil[InterfaceTypeImpl](interfaceElement.Supertype()); _t215 != nil { return _t215.GetNamedConstructor("new") }; return nil }())
-}
-}
-

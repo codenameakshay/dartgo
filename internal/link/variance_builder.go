@@ -22,213 +22,218 @@ type VarianceBuilder interface {
 	is_VarianceBuilder()
 }
 type varianceBuilderObj struct {
-	self VarianceBuilder
-	f__linker Linker
+	self       VarianceBuilder
+	f__linker  Linker
 	f__pending map[TypeAlias]struct{}
-	f__visit map[TypeAlias]struct{}
+	f__visit   map[TypeAlias]struct{}
 }
-func (this *varianceBuilderObj) is_VarianceBuilder() {}
-func (this *varianceBuilderObj) _linker() Linker { return this.f__linker }
-func (this *varianceBuilderObj) _pending() map[TypeAlias]struct{} { return this.f__pending }
+
+func (this *varianceBuilderObj) is_VarianceBuilder()                  {}
+func (this *varianceBuilderObj) _linker() Linker                      { return this.f__linker }
+func (this *varianceBuilderObj) _pending() map[TypeAlias]struct{}     { return this.f__pending }
 func (this *varianceBuilderObj) set_pending(v map[TypeAlias]struct{}) { this.f__pending = v }
-func (this *varianceBuilderObj) _visit() map[TypeAlias]struct{} { return this.f__visit }
-func (this *varianceBuilderObj) set_visit(v map[TypeAlias]struct{}) { this.f__visit = v }
+func (this *varianceBuilderObj) _visit() map[TypeAlias]struct{}       { return this.f__visit }
+func (this *varianceBuilderObj) set_visit(v map[TypeAlias]struct{})   { this.f__visit = v }
 func init_VarianceBuilder(this *varianceBuilderObj, self VarianceBuilder, linker Linker) {
-this.self = self
-this.f__pending = make(map[TypeAlias]struct{})
-this.f__visit = make(map[TypeAlias]struct{})
-this.f__linker = linker
+	this.self = self
+	this.f__pending = make(map[TypeAlias]struct{})
+	this.f__visit = make(map[TypeAlias]struct{})
+	this.f__linker = linker
 }
 
 func NewVarianceBuilder(linker Linker) VarianceBuilder {
-o := &varianceBuilderObj{}
-init_VarianceBuilder(o, o, linker)
-return o
+	o := &varianceBuilderObj{}
+	init_VarianceBuilder(o, o, linker)
+	return o
 }
 
 func (this *varianceBuilderObj) Perform() {
-for _, builder := range rtValues(this.f__linker.Builders()) {
-for _, linkingUnit := range builder.Units() {
-for _, node := range linkingUnit.Node().Declarations().Slice() {
-if rtIs[FunctionTypeAliasImpl](node) {
-rtSetAdd[TypeAlias](this.f__pending, node.(FunctionTypeAliasImpl))
-} else if rtIs[GenericTypeAliasImpl](node) {
-rtSetAdd[TypeAlias](this.f__pending, node.(GenericTypeAliasImpl))
-}
-}
-}
-}
-for _, builder := range rtValues(this.f__linker.Builders()) {
-for _, linkingUnit := range builder.Units() {
-for _, node := range linkingUnit.Node().Declarations().Slice() {
-if rtIs[ClassTypeAliasImpl](node) {
-this.self._typeParameters(rtAsNil[TypeParameterListImpl](node.(ClassTypeAliasImpl).TypeParameters()))
-} else if rtIs[ClassDeclarationImpl](node) {
-this.self._typeParameters(rtAsNil[TypeParameterListImpl](node.(ClassDeclarationImpl).NamePart().(ClassNamePartImpl).TypeParameters()))
-} else if rtIs[EnumDeclarationImpl](node) {
-this.self._typeParameters(rtAsNil[TypeParameterListImpl](node.(EnumDeclarationImpl).NamePart().(ClassNamePartImpl).TypeParameters()))
-} else if rtIs[FunctionTypeAliasImpl](node) {
-this.self._functionTypeAlias(node.(FunctionTypeAliasImpl))
-} else if rtIs[GenericTypeAliasImpl](node) {
-this.self._genericTypeAlias(node.(GenericTypeAliasImpl))
-} else if rtIs[MixinDeclarationImpl](node) {
-this.self._typeParameters(rtAsNil[TypeParameterListImpl](node.(MixinDeclarationImpl).TypeParameters()))
-}
-}
-}
-}
+	for _, builder := range rtValues(this.f__linker.Builders()) {
+		for _, linkingUnit := range builder.Units() {
+			for _, node := range linkingUnit.Node().Declarations().Slice() {
+				if rtIs[FunctionTypeAliasImpl](node) {
+					rtSetAdd[TypeAlias](this.f__pending, node.(FunctionTypeAliasImpl))
+				} else if rtIs[GenericTypeAliasImpl](node) {
+					rtSetAdd[TypeAlias](this.f__pending, node.(GenericTypeAliasImpl))
+				}
+			}
+		}
+	}
+	for _, builder := range rtValues(this.f__linker.Builders()) {
+		for _, linkingUnit := range builder.Units() {
+			for _, node := range linkingUnit.Node().Declarations().Slice() {
+				if rtIs[ClassTypeAliasImpl](node) {
+					this.self._typeParameters(rtAsNil[TypeParameterListImpl](node.(ClassTypeAliasImpl).TypeParameters()))
+				} else if rtIs[ClassDeclarationImpl](node) {
+					this.self._typeParameters(rtAsNil[TypeParameterListImpl](node.(ClassDeclarationImpl).NamePart().(ClassNamePartImpl).TypeParameters()))
+				} else if rtIs[EnumDeclarationImpl](node) {
+					this.self._typeParameters(rtAsNil[TypeParameterListImpl](node.(EnumDeclarationImpl).NamePart().(ClassNamePartImpl).TypeParameters()))
+				} else if rtIs[FunctionTypeAliasImpl](node) {
+					this.self._functionTypeAlias(node.(FunctionTypeAliasImpl))
+				} else if rtIs[GenericTypeAliasImpl](node) {
+					this.self._genericTypeAlias(node.(GenericTypeAliasImpl))
+				} else if rtIs[MixinDeclarationImpl](node) {
+					this.self._typeParameters(rtAsNil[TypeParameterListImpl](node.(MixinDeclarationImpl).TypeParameters()))
+				}
+			}
+		}
+	}
 }
 
 func (this *varianceBuilderObj) _compute(variable TypeParameterElement, type_ DartType) Variance {
-if rtIs[TypeParameterType](type_) {
-if type_.(TypeParameterType).Element().(TypeParameterElement) == variable {
-return Variance_covariant
-} else {
-return Variance_unrelated
-}
-} else if rtIs[NamedTypeBuilder](type_) {
-var element Element = type_.(NamedTypeBuilder).Element()
-var arguments []TypeImpl = type_.(NamedTypeBuilder).Arguments()
-if rtIs[InterfaceElementImpl](element) {
-var result Variance = Variance_unrelated
-if (len(arguments) > 0) {
-var typeParameters []TypeParameterElementImpl = rtConvSlice[TypeParameterElementImpl, TypeParameterElement](element.(InterfaceElementImpl).TypeParameters())
-for i := 0; i < len(arguments) && i < len(typeParameters); i++ {
-var typeParameter TypeParameterElementImpl = typeParameters[i]
-result = result.Meet(typeParameter.Variance().Combine(this.self._compute(variable, arguments[i])))
-}
-}
-return result
-} else if rtIs[TypeAliasElementImpl](element) {
-this.self._typeAliasElement(element.(TypeAliasElementImpl))
-var result Variance = Variance_unrelated
-if (len(arguments) > 0) {
-var typeParameters []TypeParameterElementImpl = rtConvSlice[TypeParameterElementImpl, TypeParameterElement](element.(TypeAliasElementImpl).TypeParameters())
-for i := 0; i < len(arguments) && i < len(typeParameters); i++ {
-var typeParameter TypeParameterElementImpl = typeParameters[i]
-var typeParameterVariance Variance = typeParameter.Variance()
-result = result.Meet(typeParameterVariance.Combine(this.self._compute(variable, arguments[i])))
-}
-}
-return result
-}
-} else if rtIs[FunctionTypeBuilder](type_) {
-return this.self._computeFunctionType(variable, rtConvSlice[FormalParameterElement, FormalParameterElementImpl](type_.(FunctionTypeBuilder).FormalParameters()), type_.(FunctionTypeBuilder).ReturnType(), rtConvSlice[TypeParameterElement, TypeParameterElementImpl](type_.(FunctionTypeBuilder).TypeParameters()))
-} else if rtIs[RecordTypeBuilder](type_) {
-var result Variance = Variance_unrelated
-for _, field := range RecordTypeAnnotationExtension_fields(type_.(RecordTypeBuilder).Node()) {
-result = result.Meet(this.self._compute(variable, TypeAnnotationExtension_typeOrThrow(field.Type())))
-}
-return result
-}
-return Variance_unrelated
+	if rtIs[TypeParameterType](type_) {
+		if type_.(TypeParameterType).Element().(TypeParameterElement) == variable {
+			return Variance_covariant
+		} else {
+			return Variance_unrelated
+		}
+	} else if rtIs[NamedTypeBuilder](type_) {
+		var element Element = type_.(NamedTypeBuilder).Element()
+		var arguments []TypeImpl = type_.(NamedTypeBuilder).Arguments()
+		if rtIs[InterfaceElementImpl](element) {
+			var result Variance = Variance_unrelated
+			if len(arguments) > 0 {
+				var typeParameters []TypeParameterElementImpl = rtConvSlice[TypeParameterElementImpl, TypeParameterElement](element.(InterfaceElementImpl).TypeParameters())
+				for i := 0; i < len(arguments) && i < len(typeParameters); i++ {
+					var typeParameter TypeParameterElementImpl = typeParameters[i]
+					result = result.Meet(typeParameter.Variance().Combine(this.self._compute(variable, arguments[i])))
+				}
+			}
+			return result
+		} else if rtIs[TypeAliasElementImpl](element) {
+			this.self._typeAliasElement(element.(TypeAliasElementImpl))
+			var result Variance = Variance_unrelated
+			if len(arguments) > 0 {
+				var typeParameters []TypeParameterElementImpl = rtConvSlice[TypeParameterElementImpl, TypeParameterElement](element.(TypeAliasElementImpl).TypeParameters())
+				for i := 0; i < len(arguments) && i < len(typeParameters); i++ {
+					var typeParameter TypeParameterElementImpl = typeParameters[i]
+					var typeParameterVariance Variance = typeParameter.Variance()
+					result = result.Meet(typeParameterVariance.Combine(this.self._compute(variable, arguments[i])))
+				}
+			}
+			return result
+		}
+	} else if rtIs[FunctionTypeBuilder](type_) {
+		return this.self._computeFunctionType(variable, rtConvSlice[FormalParameterElement, FormalParameterElementImpl](type_.(FunctionTypeBuilder).FormalParameters()), type_.(FunctionTypeBuilder).ReturnType(), rtConvSlice[TypeParameterElement, TypeParameterElementImpl](type_.(FunctionTypeBuilder).TypeParameters()))
+	} else if rtIs[RecordTypeBuilder](type_) {
+		var result Variance = Variance_unrelated
+		for _, field := range RecordTypeAnnotationExtension_fields(type_.(RecordTypeBuilder).Node()) {
+			result = result.Meet(this.self._compute(variable, TypeAnnotationExtension_typeOrThrow(field.Type())))
+		}
+		return result
+	}
+	return Variance_unrelated
 }
 
 func (this *varianceBuilderObj) _computeFunctionType(variable TypeParameterElement, formalParameters []FormalParameterElement, returnType DartType, typeParameters []TypeParameterElement) Variance {
-var result Variance = Variance_unrelated
-result = result.Meet(this.self._compute(variable, returnType))
-if typeParameters != nil {
-for _, typeParameter := range typeParameters {
-var bound DartType = typeParameter.Bound()
-if bound != nil && this.self._compute(variable, bound) != Variance_unrelated {
-result = Variance_invariant
-}
-}
-}
-for _, formalParameter := range formalParameters {
-result = result.Meet(Variance_contravariant.Combine(this.self._compute(variable, formalParameter.Type())))
-}
-return result
+	var result Variance = Variance_unrelated
+	result = result.Meet(this.self._compute(variable, returnType))
+	if typeParameters != nil {
+		for _, typeParameter := range typeParameters {
+			var bound DartType = typeParameter.Bound()
+			if bound != nil && this.self._compute(variable, bound) != Variance_unrelated {
+				result = Variance_invariant
+			}
+		}
+	}
+	for _, formalParameter := range formalParameters {
+		result = result.Meet(Variance_contravariant.Combine(this.self._compute(variable, formalParameter.Type())))
+	}
+	return result
 }
 
 func (this *varianceBuilderObj) _functionTypeAlias(node FunctionTypeAliasImpl) {
-var parameterList TypeParameterListImpl = rtAsNil[TypeParameterListImpl](node.TypeParameters())
-if parameterList == nil {
-return
-}
-if rtSetHas[TypeAlias](this.f__visit, node) {
-for _, typeParameter := range parameterList.TypeParameters().Slice() {
-VarianceBuilder__setVariance(typeParameter, Variance_covariant)
-}
-return
-}
-if !rtSetRemove[TypeAlias](this.f__pending, node) {
-return
-}
-rtSetAdd[TypeAlias](this.f__visit, node)
-func() {
-defer func() {
-rtSetRemove[TypeAlias](this.f__visit, node)
-}()
-for _, typeParameter := range parameterList.TypeParameters().Slice() {
-var variance Variance = this.self._computeFunctionType(rtAsNil[TypeParameterFragmentImpl](typeParameter.DeclaredFragment()).Element().(TypeParameterElementImpl), rtConvSlice[FormalParameterElement, FormalParameterElementImpl](FunctionTypeBuilder_getParameters(node.Parameters().(FormalParameterListImpl))), func() TypeImpl { if _t199 := rtAsNil[TypeAnnotationImpl](node.ReturnType()); _t199 != nil { return rtAsNil[TypeImpl](_t199.Type()) }; return nil }(), nil)
-VarianceBuilder__setVariance(typeParameter, variance)
-}
-}()
+	var parameterList TypeParameterListImpl = rtAsNil[TypeParameterListImpl](node.TypeParameters())
+	if parameterList == nil {
+		return
+	}
+	if rtSetHas[TypeAlias](this.f__visit, node) {
+		for _, typeParameter := range parameterList.TypeParameters().Slice() {
+			VarianceBuilder__setVariance(typeParameter, Variance_covariant)
+		}
+		return
+	}
+	if !rtSetRemove[TypeAlias](this.f__pending, node) {
+		return
+	}
+	rtSetAdd[TypeAlias](this.f__visit, node)
+	func() {
+		defer func() {
+			rtSetRemove[TypeAlias](this.f__visit, node)
+		}()
+		for _, typeParameter := range parameterList.TypeParameters().Slice() {
+			var variance Variance = this.self._computeFunctionType(rtAsNil[TypeParameterFragmentImpl](typeParameter.DeclaredFragment()).Element().(TypeParameterElementImpl), rtConvSlice[FormalParameterElement, FormalParameterElementImpl](FunctionTypeBuilder_getParameters(node.Parameters().(FormalParameterListImpl))), func() TypeImpl {
+				if _t199 := rtAsNil[TypeAnnotationImpl](node.ReturnType()); _t199 != nil {
+					return rtAsNil[TypeImpl](_t199.Type())
+				}
+				return nil
+			}(), nil)
+			VarianceBuilder__setVariance(typeParameter, variance)
+		}
+	}()
 }
 
 func (this *varianceBuilderObj) _genericTypeAlias(node GenericTypeAlias) {
-var parameterList TypeParameterList = node.TypeParameters()
-if parameterList == nil {
-return
-}
-if rtSetHas[TypeAlias](this.f__visit, node) {
-for _, typeParameter := range parameterList.TypeParameters().Slice() {
-VarianceBuilder__setVariance(typeParameter, Variance_covariant)
-}
-return
-}
-if !rtSetRemove[TypeAlias](this.f__pending, node) {
-return
-}
-var type_ DartType = node.Type().Type()
-if type_ == nil {
-for _, typeParameter := range parameterList.TypeParameters().Slice() {
-VarianceBuilder__setVariance(typeParameter, Variance_covariant)
-}
-}
-rtSetAdd[TypeAlias](this.f__visit, node)
-func() {
-defer func() {
-rtSetRemove[TypeAlias](this.f__visit, node)
-}()
-for _, typeParameter := range parameterList.TypeParameters().Slice() {
-var variance Variance = this.self._compute(rtAsNil[TypeParameterFragment](typeParameter.DeclaredFragment()).Element().(TypeParameterElement), type_)
-VarianceBuilder__setVariance(typeParameter, variance)
-}
-}()
+	var parameterList TypeParameterList = node.TypeParameters()
+	if parameterList == nil {
+		return
+	}
+	if rtSetHas[TypeAlias](this.f__visit, node) {
+		for _, typeParameter := range parameterList.TypeParameters().Slice() {
+			VarianceBuilder__setVariance(typeParameter, Variance_covariant)
+		}
+		return
+	}
+	if !rtSetRemove[TypeAlias](this.f__pending, node) {
+		return
+	}
+	var type_ DartType = node.Type().Type()
+	if type_ == nil {
+		for _, typeParameter := range parameterList.TypeParameters().Slice() {
+			VarianceBuilder__setVariance(typeParameter, Variance_covariant)
+		}
+	}
+	rtSetAdd[TypeAlias](this.f__visit, node)
+	func() {
+		defer func() {
+			rtSetRemove[TypeAlias](this.f__visit, node)
+		}()
+		for _, typeParameter := range parameterList.TypeParameters().Slice() {
+			var variance Variance = this.self._compute(rtAsNil[TypeParameterFragment](typeParameter.DeclaredFragment()).Element().(TypeParameterElement), type_)
+			VarianceBuilder__setVariance(typeParameter, variance)
+		}
+	}()
 }
 
 func (this *varianceBuilderObj) _typeAliasElement(element TypeAliasElementImpl) {
-if !this.f__linker.IsLinkingElement(element) {
-return
-}
-var node ASTAstNode = this.f__linker.GetLinkingNode(element.FirstFragment().(TypeAliasFragmentImpl))
-if node == nil {
-} else if rtIs[GenericTypeAliasImpl](node) {
-this.self._genericTypeAlias(node.(GenericTypeAliasImpl))
-} else if rtIs[FunctionTypeAliasImpl](node) {
-this.self._functionTypeAlias(node.(FunctionTypeAliasImpl))
-} else {
-panic("(" + rtStr(rtTypeOf(node)) + ") " + rtStr(node))
-}
+	if !this.f__linker.IsLinkingElement(element) {
+		return
+	}
+	var node ASTAstNode = this.f__linker.GetLinkingNode(element.FirstFragment().(TypeAliasFragmentImpl))
+	if node == nil {
+	} else if rtIs[GenericTypeAliasImpl](node) {
+		this.self._genericTypeAlias(node.(GenericTypeAliasImpl))
+	} else if rtIs[FunctionTypeAliasImpl](node) {
+		this.self._functionTypeAlias(node.(FunctionTypeAliasImpl))
+	} else {
+		panic("(" + rtStr(rtTypeOf(node)) + ") " + rtStr(node))
+	}
 }
 
 func (this *varianceBuilderObj) _typeParameters(parameterList TypeParameterListImpl) {
-if parameterList == nil {
-return
-}
-for _, typeParameter := range parameterList.TypeParameters().Slice() {
-var varianceKeyword ASTToken = typeParameter.VarianceKeyword()
-if varianceKeyword != nil {
-var variance Variance = NewVariance_fromKeywordString(varianceKeyword.Lexeme())
-VarianceBuilder__setVariance(typeParameter, variance)
-}
-}
+	if parameterList == nil {
+		return
+	}
+	for _, typeParameter := range parameterList.TypeParameters().Slice() {
+		var varianceKeyword ASTToken = typeParameter.VarianceKeyword()
+		if varianceKeyword != nil {
+			var variance Variance = NewVariance_fromKeywordString(varianceKeyword.Lexeme())
+			VarianceBuilder__setVariance(typeParameter, variance)
+		}
+	}
 }
 
 func VarianceBuilder__setVariance(node TypeParameter, variance Variance) {
-var element TypeParameterElementImpl = rtAsNil[TypeParameterFragment](node.DeclaredFragment()).Element().(TypeParameterElement).(TypeParameterElementImpl)
-element.SetVariance(variance)
+	var element TypeParameterElementImpl = rtAsNil[TypeParameterFragment](node.DeclaredFragment()).Element().(TypeParameterElement).(TypeParameterElementImpl)
+	element.SetVariance(variance)
 }
-

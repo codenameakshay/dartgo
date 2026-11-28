@@ -19,17 +19,18 @@ type definingLinkingUnitObj struct {
 	linkingUnitObj
 	self DefiningLinkingUnit
 }
+
 func (this *definingLinkingUnitObj) is_DefiningLinkingUnit() {}
-func (this *definingLinkingUnitObj) is_LinkingUnit() {}
+func (this *definingLinkingUnitObj) is_LinkingUnit()         {}
 func init_DefiningLinkingUnit(this *definingLinkingUnitObj, self DefiningLinkingUnit, fragment LibraryFragmentImpl, informativeBytes []int, node CompilationUnitImpl) {
-this.self = self
-init_LinkingUnit(&this.linkingUnitObj, self, fragment, informativeBytes, node)
+	this.self = self
+	init_LinkingUnit(&this.linkingUnitObj, self, fragment, informativeBytes, node)
 }
 
 func NewDefiningLinkingUnit(fragment LibraryFragmentImpl, informativeBytes []int, node CompilationUnitImpl) DefiningLinkingUnit {
-o := &definingLinkingUnitObj{}
-init_DefiningLinkingUnit(o, o, fragment, informativeBytes, node)
-return o
+	o := &definingLinkingUnitObj{}
+	init_DefiningLinkingUnit(o, o, fragment, informativeBytes, node)
+	return o
 }
 
 type ImplicitEnumNodes interface {
@@ -44,37 +45,42 @@ type ImplicitEnumNodes interface {
 	is_ImplicitEnumNodes()
 }
 type implicitEnumNodesObj struct {
-	self ImplicitEnumNodes
-	f_fragment EnumFragmentImpl
-	f_valuesTypeNode NamedTypeImpl
-	f_valuesNode VariableDeclarationImpl
-	f_valuesFragment FieldFragmentImpl
-	f_valuesNames map[string]struct{}
+	self                ImplicitEnumNodes
+	f_fragment          EnumFragmentImpl
+	f_valuesTypeNode    NamedTypeImpl
+	f_valuesNode        VariableDeclarationImpl
+	f_valuesFragment    FieldFragmentImpl
+	f_valuesNames       map[string]struct{}
 	f_valuesInitializer ListLiteralImpl
 }
-func (this *implicitEnumNodesObj) is_ImplicitEnumNodes() {}
-func (this *implicitEnumNodesObj) Fragment() EnumFragmentImpl { return this.f_fragment }
-func (this *implicitEnumNodesObj) ValuesTypeNode() NamedTypeImpl { return this.f_valuesTypeNode }
-func (this *implicitEnumNodesObj) ValuesNode() VariableDeclarationImpl { return this.f_valuesNode }
-func (this *implicitEnumNodesObj) ValuesFragment() FieldFragmentImpl { return this.f_valuesFragment }
-func (this *implicitEnumNodesObj) ValuesNames() map[string]struct{} { return this.f_valuesNames }
+
+func (this *implicitEnumNodesObj) is_ImplicitEnumNodes()                {}
+func (this *implicitEnumNodesObj) Fragment() EnumFragmentImpl           { return this.f_fragment }
+func (this *implicitEnumNodesObj) ValuesTypeNode() NamedTypeImpl        { return this.f_valuesTypeNode }
+func (this *implicitEnumNodesObj) ValuesNode() VariableDeclarationImpl  { return this.f_valuesNode }
+func (this *implicitEnumNodesObj) ValuesFragment() FieldFragmentImpl    { return this.f_valuesFragment }
+func (this *implicitEnumNodesObj) ValuesNames() map[string]struct{}     { return this.f_valuesNames }
 func (this *implicitEnumNodesObj) SetValuesNames(v map[string]struct{}) { this.f_valuesNames = v }
-func (this *implicitEnumNodesObj) ValuesInitializer() ListLiteralImpl { return this.f_valuesInitializer }
-func (this *implicitEnumNodesObj) SetValuesInitializer(v ListLiteralImpl) { this.f_valuesInitializer = v }
+func (this *implicitEnumNodesObj) ValuesInitializer() ListLiteralImpl {
+	return this.f_valuesInitializer
+}
+func (this *implicitEnumNodesObj) SetValuesInitializer(v ListLiteralImpl) {
+	this.f_valuesInitializer = v
+}
 func init_ImplicitEnumNodes(this *implicitEnumNodesObj, self ImplicitEnumNodes, fragment EnumFragmentImpl, valuesFragment FieldFragmentImpl, valuesInitializer ListLiteralImpl, valuesNames map[string]struct{}, valuesNode VariableDeclarationImpl, valuesTypeNode NamedTypeImpl) {
-this.self = self
-this.f_fragment = fragment
-this.f_valuesFragment = valuesFragment
-this.f_valuesInitializer = valuesInitializer
-this.f_valuesNames = valuesNames
-this.f_valuesNode = valuesNode
-this.f_valuesTypeNode = valuesTypeNode
+	this.self = self
+	this.f_fragment = fragment
+	this.f_valuesFragment = valuesFragment
+	this.f_valuesInitializer = valuesInitializer
+	this.f_valuesNames = valuesNames
+	this.f_valuesNode = valuesNode
+	this.f_valuesTypeNode = valuesTypeNode
 }
 
 func NewImplicitEnumNodes(fragment EnumFragmentImpl, valuesFragment FieldFragmentImpl, valuesInitializer ListLiteralImpl, valuesNames map[string]struct{}, valuesNode VariableDeclarationImpl, valuesTypeNode NamedTypeImpl) ImplicitEnumNodes {
-o := &implicitEnumNodesObj{}
-init_ImplicitEnumNodes(o, o, fragment, valuesFragment, valuesInitializer, valuesNames, valuesNode, valuesTypeNode)
-return o
+	o := &implicitEnumNodesObj{}
+	init_ImplicitEnumNodes(o, o, fragment, valuesFragment, valuesInitializer, valuesNames, valuesNode, valuesTypeNode)
+	return o
 }
 
 type LibBuilder interface {
@@ -132,555 +138,635 @@ type LibBuilder interface {
 	is_LibraryBuilder()
 }
 type libraryBuilderObj struct {
-	self LibBuilder
-	f_linker Linker
-	f_kind LibraryFileKind
-	f_uri string
-	f_reference LibraryReference
-	f_element LibraryElementImpl
-	f_units []LinkingUnit
-	f_implicitEnumNodes map[EnumFragmentImpl]ImplicitEnumNodes
-	f__topFragments map[LibraryFragmentImpl][]FragmentImpl
+	self                    LibBuilder
+	f_linker                Linker
+	f_kind                  LibraryFileKind
+	f_uri                   string
+	f_reference             LibraryReference
+	f_element               LibraryElementImpl
+	f_units                 []LinkingUnit
+	f_implicitEnumNodes     map[EnumFragmentImpl]ImplicitEnumNodes
+	f__topFragments         map[LibraryFragmentImpl][]FragmentImpl
 	f__parentChildFragments map[FragmentImpl][]FragmentImpl
-	f__declaredReferences map[string]ExportableReference
-	f_exportScope ExportScope
-	f_exports []Export
-	f_references LibraryReferenceBuilder
+	f__declaredReferences   map[string]ExportableReference
+	f_exportScope           ExportScope
+	f_exports               []Export
+	f_references            LibraryReferenceBuilder
 	f__nextLocalReferenceId int
-	f_finalInstanceFields map[FieldFragmentImpl]struct{}
+	f_finalInstanceFields   map[FieldFragmentImpl]struct{}
 }
-func (this *libraryBuilderObj) is_LibraryBuilder() {}
-func (this *libraryBuilderObj) Linker() Linker { return this.f_linker }
-func (this *libraryBuilderObj) Kind() LibraryFileKind { return this.f_kind }
-func (this *libraryBuilderObj) Uri() string { return this.f_uri }
+
+func (this *libraryBuilderObj) is_LibraryBuilder()          {}
+func (this *libraryBuilderObj) Linker() Linker              { return this.f_linker }
+func (this *libraryBuilderObj) Kind() LibraryFileKind       { return this.f_kind }
+func (this *libraryBuilderObj) Uri() string                 { return this.f_uri }
 func (this *libraryBuilderObj) Reference() LibraryReference { return this.f_reference }
 func (this *libraryBuilderObj) Element() LibraryElementImpl { return this.f_element }
-func (this *libraryBuilderObj) Units() []LinkingUnit { return this.f_units }
-func (this *libraryBuilderObj) SetUnits(v []LinkingUnit) { this.f_units = v }
-func (this *libraryBuilderObj) ImplicitEnumNodes() map[EnumFragmentImpl]ImplicitEnumNodes { return this.f_implicitEnumNodes }
-func (this *libraryBuilderObj) SetImplicitEnumNodes(v map[EnumFragmentImpl]ImplicitEnumNodes) { this.f_implicitEnumNodes = v }
-func (this *libraryBuilderObj) _topFragments() map[LibraryFragmentImpl][]FragmentImpl { return this.f__topFragments }
-func (this *libraryBuilderObj) set_topFragments(v map[LibraryFragmentImpl][]FragmentImpl) { this.f__topFragments = v }
-func (this *libraryBuilderObj) _parentChildFragments() map[FragmentImpl][]FragmentImpl { return this.f__parentChildFragments }
-func (this *libraryBuilderObj) set_parentChildFragments(v map[FragmentImpl][]FragmentImpl) { this.f__parentChildFragments = v }
-func (this *libraryBuilderObj) _declaredReferences() map[string]ExportableReference { return this.f__declaredReferences }
-func (this *libraryBuilderObj) set_declaredReferences(v map[string]ExportableReference) { this.f__declaredReferences = v }
-func (this *libraryBuilderObj) ExportScope() ExportScope { return this.f_exportScope }
-func (this *libraryBuilderObj) SetExportScope(v ExportScope) { this.f_exportScope = v }
-func (this *libraryBuilderObj) Exports() []Export { return this.f_exports }
-func (this *libraryBuilderObj) SetExports(v []Export) { this.f_exports = v }
+func (this *libraryBuilderObj) Units() []LinkingUnit        { return this.f_units }
+func (this *libraryBuilderObj) SetUnits(v []LinkingUnit)    { this.f_units = v }
+func (this *libraryBuilderObj) ImplicitEnumNodes() map[EnumFragmentImpl]ImplicitEnumNodes {
+	return this.f_implicitEnumNodes
+}
+func (this *libraryBuilderObj) SetImplicitEnumNodes(v map[EnumFragmentImpl]ImplicitEnumNodes) {
+	this.f_implicitEnumNodes = v
+}
+func (this *libraryBuilderObj) _topFragments() map[LibraryFragmentImpl][]FragmentImpl {
+	return this.f__topFragments
+}
+func (this *libraryBuilderObj) set_topFragments(v map[LibraryFragmentImpl][]FragmentImpl) {
+	this.f__topFragments = v
+}
+func (this *libraryBuilderObj) _parentChildFragments() map[FragmentImpl][]FragmentImpl {
+	return this.f__parentChildFragments
+}
+func (this *libraryBuilderObj) set_parentChildFragments(v map[FragmentImpl][]FragmentImpl) {
+	this.f__parentChildFragments = v
+}
+func (this *libraryBuilderObj) _declaredReferences() map[string]ExportableReference {
+	return this.f__declaredReferences
+}
+func (this *libraryBuilderObj) set_declaredReferences(v map[string]ExportableReference) {
+	this.f__declaredReferences = v
+}
+func (this *libraryBuilderObj) ExportScope() ExportScope            { return this.f_exportScope }
+func (this *libraryBuilderObj) SetExportScope(v ExportScope)        { this.f_exportScope = v }
+func (this *libraryBuilderObj) Exports() []Export                   { return this.f_exports }
+func (this *libraryBuilderObj) SetExports(v []Export)               { this.f_exports = v }
 func (this *libraryBuilderObj) References() LibraryReferenceBuilder { return this.f_references }
-func (this *libraryBuilderObj) _nextLocalReferenceId() int { return this.f__nextLocalReferenceId }
-func (this *libraryBuilderObj) set_nextLocalReferenceId(v int) { this.f__nextLocalReferenceId = v }
-func (this *libraryBuilderObj) FinalInstanceFields() map[FieldFragmentImpl]struct{} { return this.f_finalInstanceFields }
-func (this *libraryBuilderObj) SetFinalInstanceFields(v map[FieldFragmentImpl]struct{}) { this.f_finalInstanceFields = v }
+func (this *libraryBuilderObj) _nextLocalReferenceId() int          { return this.f__nextLocalReferenceId }
+func (this *libraryBuilderObj) set_nextLocalReferenceId(v int)      { this.f__nextLocalReferenceId = v }
+func (this *libraryBuilderObj) FinalInstanceFields() map[FieldFragmentImpl]struct{} {
+	return this.f_finalInstanceFields
+}
+func (this *libraryBuilderObj) SetFinalInstanceFields(v map[FieldFragmentImpl]struct{}) {
+	this.f_finalInstanceFields = v
+}
 func init_LibraryBuilder_(this *libraryBuilderObj, self LibBuilder, element LibraryElementImpl, kind LibraryFileKind, linker Linker, reference LibraryReference, units []LinkingUnit, uri string) {
-this.self = self
-this.f_implicitEnumNodes = make(map[EnumFragmentImpl]ImplicitEnumNodes)
-this.f__topFragments = map[LibraryFragmentImpl][]FragmentImpl{}
-this.f__parentChildFragments = make(map[FragmentImpl][]FragmentImpl)
-this.f__declaredReferences = map[string]ExportableReference{}
-this.f_exportScope = NewExportScope()
-this.f_exports = []Export{}
-this.f__nextLocalReferenceId = 0
-this.f_finalInstanceFields = make(map[FieldFragmentImpl]struct{})
-this.f_element = element
-this.f_kind = kind
-this.f_linker = linker
-this.f_reference = reference
-this.f_units = units
-this.f_uri = uri
-this.f_references = NewLibraryReferenceBuilder(this.f_reference)
+	this.self = self
+	this.f_implicitEnumNodes = make(map[EnumFragmentImpl]ImplicitEnumNodes)
+	this.f__topFragments = map[LibraryFragmentImpl][]FragmentImpl{}
+	this.f__parentChildFragments = make(map[FragmentImpl][]FragmentImpl)
+	this.f__declaredReferences = map[string]ExportableReference{}
+	this.f_exportScope = NewExportScope()
+	this.f_exports = []Export{}
+	this.f__nextLocalReferenceId = 0
+	this.f_finalInstanceFields = make(map[FieldFragmentImpl]struct{})
+	this.f_element = element
+	this.f_kind = kind
+	this.f_linker = linker
+	this.f_reference = reference
+	this.f_units = units
+	this.f_uri = uri
+	this.f_references = NewLibraryReferenceBuilder(this.f_reference)
 }
 
 func NewLibraryBuilder_(element LibraryElementImpl, kind LibraryFileKind, linker Linker, reference LibraryReference, units []LinkingUnit, uri string) LibBuilder {
-o := &libraryBuilderObj{}
-init_LibraryBuilder_(o, o, element, kind, linker, reference, units, uri)
-return o
+	o := &libraryBuilderObj{}
+	init_LibraryBuilder_(o, o, element, kind, linker, reference, units, uri)
+	return o
 }
 
 func (this *libraryBuilderObj) AddChildFragment(parent FragmentImpl, child FragmentImpl) {
-child.SetEnclosingFragment(parent)
-this.f__parentChildFragments[parent] = append((func() []FragmentImpl { if this.f__parentChildFragments[parent] == nil { this.f__parentChildFragments[parent] = []FragmentImpl{} }; return this.f__parentChildFragments[parent] }()), child)
+	child.SetEnclosingFragment(parent)
+	this.f__parentChildFragments[parent] = append((func() []FragmentImpl {
+		if this.f__parentChildFragments[parent] == nil {
+			this.f__parentChildFragments[parent] = []FragmentImpl{}
+		}
+		return this.f__parentChildFragments[parent]
+	}()), child)
 }
 
 func (this *libraryBuilderObj) AddExporters() {
-for _, _e5 := range rtTodo[[]Rec_F0_int_F1_LibraryFragmentImpl]("core property List.indexed") {
-var fragmentIndex int = _e5.F0
-var fragment LibraryFragmentImpl = _e5.F1
-for _, _e4 := range rtTodo[[]Rec_F0_int_F1_LibraryExportImpl]("core property List.indexed") {
-var exportIndex int = _e4.F0
-var exportElement LibraryExportImpl = _e4.F1
-var exportedLibrary LibraryElementImpl = rtAsNil[LibraryElementImpl](exportElement.ExportedLibrary())
-if exportedLibrary == nil {
-continue
-}
-var exportedUri string = exportedLibrary.Uri()
-var exportedBuilder LibBuilder = this.f_linker.Builders()[exportedUri]
-var combinators []Combinator = NamespaceCombinatorListExtension_build(exportElement.Combinators())
-var export Export = NewExport(combinators, this.self, NewExportLocation(exportIndex, fragmentIndex))
-if exportedBuilder != nil {
-exportedBuilder.SetExports(append(exportedBuilder.Exports(), export))
-} else {
-var exportEntries []ExportEntry = exportedLibrary.ExportEntries()
-for _, entry := range exportEntries {
-export.AddToExportScope(entry)
-}
-}
-}
-}
+	for _, _e5 := range rtTodo[[]Rec_F0_int_F1_LibraryFragmentImpl]("core property List.indexed") {
+		var fragmentIndex int = _e5.F0
+		var fragment LibraryFragmentImpl = _e5.F1
+		for _, _e4 := range rtTodo[[]Rec_F0_int_F1_LibraryExportImpl]("core property List.indexed") {
+			var exportIndex int = _e4.F0
+			var exportElement LibraryExportImpl = _e4.F1
+			var exportedLibrary LibraryElementImpl = rtAsNil[LibraryElementImpl](exportElement.ExportedLibrary())
+			if exportedLibrary == nil {
+				continue
+			}
+			var exportedUri string = exportedLibrary.Uri()
+			var exportedBuilder LibBuilder = this.f_linker.Builders()[exportedUri]
+			var combinators []Combinator = NamespaceCombinatorListExtension_build(exportElement.Combinators())
+			var export Export = NewExport(combinators, this.self, NewExportLocation(exportIndex, fragmentIndex))
+			if exportedBuilder != nil {
+				exportedBuilder.SetExports(append(exportedBuilder.Exports(), export))
+			} else {
+				var exportEntries []ExportEntry = exportedLibrary.ExportEntries()
+				for _, entry := range exportEntries {
+					export.AddToExportScope(entry)
+				}
+			}
+		}
+	}
 }
 
 func (this *libraryBuilderObj) AddTopFragment(parent LibraryFragmentImpl, fragment FragmentImpl) {
-fragment.SetEnclosingFragment(parent)
-this.f__topFragments[parent] = append((func() []FragmentImpl { if this.f__topFragments[parent] == nil { this.f__topFragments[parent] = []FragmentImpl{} }; return this.f__topFragments[parent] }()), fragment)
+	fragment.SetEnclosingFragment(parent)
+	this.f__topFragments[parent] = append((func() []FragmentImpl {
+		if this.f__topFragments[parent] == nil {
+			this.f__topFragments[parent] = []FragmentImpl{}
+		}
+		return this.f__topFragments[parent]
+	}()), fragment)
 }
 
 func (this *libraryBuilderObj) BuildClassSyntheticConstructors() {
-for _, classElement := range this.f_element.Children() {
-if !(rtIs[ClassElementImpl](classElement)) {
-continue
-}
-if classElement.(ClassElementImpl).IsMixinApplication() {
-continue
-}
-if (len(rtConvSlice[ConstructorElementImpl, ConstructorElement](classElement.(ClassElementImpl).Constructors())) > 0) {
-continue
-}
-var fragment ConstructorFragmentImpl = NewConstructorFragmentImpl("new")
-fragment.SetIsOriginImplicitDefault(true)
-fragment.SetTypeName(classElement.(ClassElementImpl).Name())
-classElement.(ClassElementImpl).FirstFragment().(ClassFragmentImpl).SetConstructors(rtCopy([]ConstructorFragmentImpl{fragment}))
-classElement.(ClassElementImpl).SetConstructors([]ConstructorElementImpl{NewConstructorElementImpl(fragment, rtPtr(fragment.Name()), classElement.(ClassElementImpl).Reference().(MemberContainerReference).DeclareConstructor("new"))})
-}
+	for _, classElement := range this.f_element.Children() {
+		if !(rtIs[ClassElementImpl](classElement)) {
+			continue
+		}
+		if classElement.(ClassElementImpl).IsMixinApplication() {
+			continue
+		}
+		if len(rtConvSlice[ConstructorElementImpl, ConstructorElement](classElement.(ClassElementImpl).Constructors())) > 0 {
+			continue
+		}
+		var fragment ConstructorFragmentImpl = NewConstructorFragmentImpl("new")
+		fragment.SetIsOriginImplicitDefault(true)
+		fragment.SetTypeName(classElement.(ClassElementImpl).Name())
+		classElement.(ClassElementImpl).FirstFragment().(ClassFragmentImpl).SetConstructors(rtCopy([]ConstructorFragmentImpl{fragment}))
+		classElement.(ClassElementImpl).SetConstructors([]ConstructorElementImpl{NewConstructorElementImpl(fragment, rtPtr(fragment.Name()), classElement.(ClassElementImpl).Reference().(MemberContainerReference).DeclareConstructor("new"))})
+	}
 }
 
 func (this *libraryBuilderObj) BuildElements() {
-this.self._buildDirectives(this.f_element.FirstFragment().(LibraryFragmentImpl), this.f_kind)
-for _, linkingUnit := range this.f_units {
-var fragmentBuilder FragmentBuilder = NewFragmentBuilder(this.self, linkingUnit.Fragment())
-fragmentBuilder.BuildDirectives(linkingUnit.Node())
-fragmentBuilder.BuildDeclarationFragments(linkingUnit.Node())
-if rtIs[DefiningLinkingUnit](linkingUnit) {
-fragmentBuilder.BuildLibraryMetadata(linkingUnit.(DefiningLinkingUnit).Node())
-}
-}
-NewElementBuilder(this.self).BuildElements(this.f__parentChildFragments, this.f__topFragments)
-for _, linkingUnit := range this.f_units {
-NewInformativeDataApplier().ApplyFromBytes(linkingUnit.Fragment(), linkingUnit.InformativeBytes())
-}
-this.self._declareDartCoreDynamicNever()
+	this.self._buildDirectives(this.f_element.FirstFragment().(LibraryFragmentImpl), this.f_kind)
+	for _, linkingUnit := range this.f_units {
+		var fragmentBuilder FragmentBuilder = NewFragmentBuilder(this.self, linkingUnit.Fragment())
+		fragmentBuilder.BuildDirectives(linkingUnit.Node())
+		fragmentBuilder.BuildDeclarationFragments(linkingUnit.Node())
+		if rtIs[DefiningLinkingUnit](linkingUnit) {
+			fragmentBuilder.BuildLibraryMetadata(linkingUnit.(DefiningLinkingUnit).Node())
+		}
+	}
+	NewElementBuilder(this.self).BuildElements(this.f__parentChildFragments, this.f__topFragments)
+	for _, linkingUnit := range this.f_units {
+		NewInformativeDataApplier().ApplyFromBytes(linkingUnit.Fragment(), linkingUnit.InformativeBytes())
+	}
+	this.self._declareDartCoreDynamicNever()
 }
 
 func (this *libraryBuilderObj) BuildEnumChildren() {
-var typeProvider TypeProviderImpl = this.f_element.TypeProvider().(TypeProviderImpl)
-for _, enum_ := range rtValues(this.f_implicitEnumNodes) {
-enum_.Fragment().Element().(EnumElementImpl).SetSupertype(func() InterfaceTypeImpl { if _v6 := rtAsNil[InterfaceTypeImpl](typeProvider.EnumType()); _v6 != nil { return _v6 }; return typeProvider.ObjectType().(InterfaceTypeImpl) }())
-var valuesType InterfaceTypeImpl = typeProvider.ListType(this.f_element.TypeSystem().(TypeSystemImpl).InstantiateInterfaceToBounds(EnumElementImplExtension_asElement2(enum_.Fragment()), typeProvider.ObjectType().(InterfaceTypeImpl).NullabilitySuffix()).(InterfaceTypeImpl)).(InterfaceTypeImpl)
-enum_.ValuesTypeNode().SetType(valuesType)
-enum_.ValuesFragment().Element().(FieldElementImpl).SetType(valuesType)
-}
+	var typeProvider TypeProviderImpl = this.f_element.TypeProvider().(TypeProviderImpl)
+	for _, enum_ := range rtValues(this.f_implicitEnumNodes) {
+		enum_.Fragment().Element().(EnumElementImpl).SetSupertype(func() InterfaceTypeImpl {
+			if _v6 := rtAsNil[InterfaceTypeImpl](typeProvider.EnumType()); _v6 != nil {
+				return _v6
+			}
+			return typeProvider.ObjectType().(InterfaceTypeImpl)
+		}())
+		var valuesType InterfaceTypeImpl = typeProvider.ListType(this.f_element.TypeSystem().(TypeSystemImpl).InstantiateInterfaceToBounds(EnumElementImplExtension_asElement2(enum_.Fragment()), typeProvider.ObjectType().(InterfaceTypeImpl).NullabilitySuffix()).(InterfaceTypeImpl)).(InterfaceTypeImpl)
+		enum_.ValuesTypeNode().SetType(valuesType)
+		enum_.ValuesFragment().Element().(FieldElementImpl).SetType(valuesType)
+	}
 }
 
 func (this *libraryBuilderObj) BuildEnumSyntheticConstructors() {
-var hasConstructor func(enumElement EnumElementImpl) bool
-hasConstructor = func(enumElement EnumElementImpl) bool {
-for _, constructor := range rtConvSlice[ConstructorElementImpl, ConstructorElement](enumElement.Constructors()) {
-if constructor.IsGenerative() || rtPtrEq(constructor.Name(), "new") {
-return true
-}
-}
-return false
-}
-_ = hasConstructor
-for _, enumElement := range rtConvSlice[EnumElementImpl, EnumElement](this.f_element.Enums()) {
-if hasConstructor(enumElement) {
-continue
-}
-var constructorFragment ConstructorFragmentImpl = func() ConstructorFragmentImpl { _c7 := NewConstructorFragmentImpl("new")
-_c7.SetIsOriginImplicitDefault(true)
-_c7.SetIsConst(true)
-_c7.SetTypeName(enumElement.Name())
-return _c7 }()
-enumElement.FirstFragment().(EnumFragmentImpl).AddConstructor(constructorFragment)
-var constructorElement ConstructorElementImpl = NewConstructorElementImpl(constructorFragment, rtPtr(constructorFragment.Name()), enumElement.Reference().(MemberContainerReference).DeclareConstructor("new"))
-enumElement.AddConstructor(constructorElement)
-}
+	var hasConstructor func(enumElement EnumElementImpl) bool
+	hasConstructor = func(enumElement EnumElementImpl) bool {
+		for _, constructor := range rtConvSlice[ConstructorElementImpl, ConstructorElement](enumElement.Constructors()) {
+			if constructor.IsGenerative() || rtPtrEq(constructor.Name(), "new") {
+				return true
+			}
+		}
+		return false
+	}
+	_ = hasConstructor
+	for _, enumElement := range rtConvSlice[EnumElementImpl, EnumElement](this.f_element.Enums()) {
+		if hasConstructor(enumElement) {
+			continue
+		}
+		var constructorFragment ConstructorFragmentImpl = func() ConstructorFragmentImpl {
+			_c7 := NewConstructorFragmentImpl("new")
+			_c7.SetIsOriginImplicitDefault(true)
+			_c7.SetIsConst(true)
+			_c7.SetTypeName(enumElement.Name())
+			return _c7
+		}()
+		enumElement.FirstFragment().(EnumFragmentImpl).AddConstructor(constructorFragment)
+		var constructorElement ConstructorElementImpl = NewConstructorElementImpl(constructorFragment, rtPtr(constructorFragment.Name()), enumElement.Reference().(MemberContainerReference).DeclareConstructor("new"))
+		enumElement.AddConstructor(constructorElement)
+	}
 }
 
 func (this *libraryBuilderObj) BuildInitialExportScope() {
-this.f_exportScope = NewExportScope()
-rtForEachMap(this.f__declaredReferences, func(name string, reference ExportableReference) {
-if strings.HasPrefix(name, "_") {
-return
-}
-this.f_exportScope.Declare(name, reference)
-})
+	this.f_exportScope = NewExportScope()
+	rtForEachMap(this.f__declaredReferences, func(name string, reference ExportableReference) {
+		if strings.HasPrefix(name, "_") {
+			return
+		}
+		this.f_exportScope.Declare(name, reference)
+	})
 }
 
 func (this *libraryBuilderObj) CollectMixinSuperInvokedNames() {
-for _, linkingUnit := range this.f_units {
-for _, declaration := range linkingUnit.Node().Declarations().Slice() {
-if rtIs[MixinDeclarationImpl](declaration) {
-var names map[string]struct{} = map[string]struct{}{}
-var collector MixinSuperInvokedNamesCollector = NewMixinSuperInvokedNamesCollector(names)
-for _, executable := range declaration.(MixinDeclarationImpl).Body().(ClassBodyImpl).Members().(NodeListImpl[ClassMemberImpl]) {
-if rtIs[MethodDeclarationImpl](executable) {
-executable.(MethodDeclarationImpl).Body().(FunctionBodyImpl).Accept(collector)
-}
-}
-var fragment MixinFragmentImpl = rtAsNil[MixinFragmentImpl](declaration.(MixinDeclarationImpl).DeclaredFragment())
-fragment.SetSuperInvokedNames(rtSorted(rtSetKeys(names), nil))
-}
-}
-}
+	for _, linkingUnit := range this.f_units {
+		for _, declaration := range linkingUnit.Node().Declarations().Slice() {
+			if rtIs[MixinDeclarationImpl](declaration) {
+				var names map[string]struct{} = map[string]struct{}{}
+				var collector MixinSuperInvokedNamesCollector = NewMixinSuperInvokedNamesCollector(names)
+				for _, executable := range declaration.(MixinDeclarationImpl).Body().(ClassBodyImpl).Members().(NodeListImpl[ClassMemberImpl]) {
+					if rtIs[MethodDeclarationImpl](executable) {
+						executable.(MethodDeclarationImpl).Body().(FunctionBodyImpl).Accept(collector)
+					}
+				}
+				var fragment MixinFragmentImpl = rtAsNil[MixinFragmentImpl](declaration.(MixinDeclarationImpl).DeclaredFragment())
+				fragment.SetSuperInvokedNames(rtSorted(rtSetKeys(names), nil))
+			}
+		}
+	}
 }
 
 func (this *libraryBuilderObj) ComputeFieldPromotability() {
-new_FieldPromotability(this.self, this.f_element.FeatureSet().IsEnabled(Feature_inference_update_2)).Perform()
+	new_FieldPromotability(this.self, this.f_element.FeatureSet().IsEnabled(Feature_inference_update_2)).Perform()
 }
 
 func (this *libraryBuilderObj) Declare(element Element, reference ExportableReference) {
-{
-_s8 := element.LookupName()
-_ = _s8
-if _s8 != nil {
-var lookupName string = (*_s8)
-this.f__declaredReferences[lookupName] = reference
-}
-}
+	{
+		_s8 := element.LookupName()
+		_ = _s8
+		if _s8 != nil {
+			var lookupName string = (*_s8)
+			this.f__declaredReferences[lookupName] = reference
+		}
+	}
 }
 
 func (this *libraryBuilderObj) ReplaceConstFieldsIfNoConstConstructor() {
-var hasConstConstructorCache map[InterfaceElement]bool = map[InterfaceElement]bool{}
-var hasConstConstructor func(element Element) bool
-hasConstConstructor = func(element Element) bool {
-if rtIs[InterfaceElement](element) {
-var result *bool = rtGetPtr(hasConstConstructorCache, element.(InterfaceElement))
-if result == nil {
-result = rtPtr(rtAny(element.(InterfaceElement).Constructors(), func(e ConstructorElement) bool {
-return e.IsConst()
-}))
-hasConstConstructorCache[element.(InterfaceElement)] = (*result)
-}
-return (*result)
-}
-return false
-}
-_ = hasConstConstructor
-for fieldFragment := range this.f_finalInstanceFields {
-var enclosingElement InstanceElementImpl = fieldFragment.EnclosingFragment().(InstanceFragmentImpl).Element().(InstanceElementImpl)
-if !hasConstConstructor(enclosingElement) {
-fieldFragment.SetConstantInitializer(nil)
-}
-}
+	var hasConstConstructorCache map[InterfaceElement]bool = map[InterfaceElement]bool{}
+	var hasConstConstructor func(element Element) bool
+	hasConstConstructor = func(element Element) bool {
+		if rtIs[InterfaceElement](element) {
+			var result *bool = rtGetPtr(hasConstConstructorCache, element.(InterfaceElement))
+			if result == nil {
+				result = rtPtr(rtAny(element.(InterfaceElement).Constructors(), func(e ConstructorElement) bool {
+					return e.IsConst()
+				}))
+				hasConstConstructorCache[element.(InterfaceElement)] = (*result)
+			}
+			return (*result)
+		}
+		return false
+	}
+	_ = hasConstConstructor
+	for fieldFragment := range this.f_finalInstanceFields {
+		var enclosingElement InstanceElementImpl = fieldFragment.EnclosingFragment().(InstanceFragmentImpl).Element().(InstanceElementImpl)
+		if !hasConstConstructor(enclosingElement) {
+			fieldFragment.SetConstantInitializer(nil)
+		}
+	}
 }
 
 func (this *libraryBuilderObj) ResolveConstructorFieldFormals() {
-for _, interfaceElement := range this.f_element.Children() {
-if !(rtIs[InterfaceElementImpl](interfaceElement)) {
-continue
-}
-if rtIs[ClassElementImpl](interfaceElement.(InterfaceElementImpl)) && interfaceElement.(ClassElementImpl).IsMixinApplication() {
-continue
-}
-for _, constructor := range rtConvSlice[ConstructorElementImpl, ConstructorElement](interfaceElement.(InterfaceElementImpl).Constructors()) {
-for _, parameter := range constructor.FormalParametersIncludingRecovery() {
-if rtIs[FieldFormalParameterElementImpl](parameter) {
-parameter.(FieldFormalParameterElementImpl).SetField(rtAsNil[FieldElementImpl](interfaceElement.(InterfaceElementImpl).GetField(func() string { if _v9 := func() *string { if _v10 := parameter.(FieldFormalParameterElementImpl).PrivateName(); _v10 != nil { return _v10 }; return parameter.(FieldFormalParameterElementImpl).Name() }(); _v9 != nil { return *_v9 }; return "" }())))
-}
-}
-}
-}
+	for _, interfaceElement := range this.f_element.Children() {
+		if !(rtIs[InterfaceElementImpl](interfaceElement)) {
+			continue
+		}
+		if rtIs[ClassElementImpl](interfaceElement.(InterfaceElementImpl)) && interfaceElement.(ClassElementImpl).IsMixinApplication() {
+			continue
+		}
+		for _, constructor := range rtConvSlice[ConstructorElementImpl, ConstructorElement](interfaceElement.(InterfaceElementImpl).Constructors()) {
+			for _, parameter := range constructor.FormalParametersIncludingRecovery() {
+				if rtIs[FieldFormalParameterElementImpl](parameter) {
+					parameter.(FieldFormalParameterElementImpl).SetField(rtAsNil[FieldElementImpl](interfaceElement.(InterfaceElementImpl).GetField(func() string {
+						if _v9 := func() *string {
+							if _v10 := parameter.(FieldFormalParameterElementImpl).PrivateName(); _v10 != nil {
+								return _v10
+							}
+							return parameter.(FieldFormalParameterElementImpl).Name()
+						}(); _v9 != nil {
+							return *_v9
+						}
+						return ""
+					}())))
+				}
+			}
+		}
+	}
 }
 
 func (this *libraryBuilderObj) ResolveConstructors() {
-NewConstructorInitializerResolver(this.f_linker, this.self).Resolve()
+	NewConstructorInitializerResolver(this.f_linker, this.self).Resolve()
 }
 
 func (this *libraryBuilderObj) ResolveDefaultValues() {
-NewDefaultValueResolver(this.f_linker, this.self).Resolve()
+	NewDefaultValueResolver(this.f_linker, this.self).Resolve()
 }
 
 func (this *libraryBuilderObj) ResolveMetadata() {
-for _, linkingUnit := range this.f_units {
-var resolver MetadataResolver = NewMetadataResolver(this.f_linker, linkingUnit.Fragment(), this.self)
-acceptNode(resolver, linkingUnit.Node())
-}
+	for _, linkingUnit := range this.f_units {
+		var resolver MetadataResolver = NewMetadataResolver(this.f_linker, linkingUnit.Fragment(), this.self)
+		acceptNode(resolver, linkingUnit.Node())
+	}
 }
 
 func (this *libraryBuilderObj) ResolveTypes(nodesToBuildType NodesToBuildType) {
-for _, linkingUnit := range this.f_units {
-var resolver ReferenceResolver = NewReferenceResolver(this.f_linker, nodesToBuildType, this.f_element.TypeSystem().(TypeSystemImpl), linkingUnit.Fragment().Scope().(LibraryFragmentScope), linkingUnit.Fragment())
-acceptNode(resolver, linkingUnit.Node())
-}
+	for _, linkingUnit := range this.f_units {
+		var resolver ReferenceResolver = NewReferenceResolver(this.f_linker, nodesToBuildType, this.f_element.TypeSystem().(TypeSystemImpl), linkingUnit.Fragment().Scope().(LibraryFragmentScope), linkingUnit.Fragment())
+		acceptNode(resolver, linkingUnit.Node())
+	}
 }
 
 func (this *libraryBuilderObj) SetDefaultSupertypes() {
-var shouldResetClassHierarchies bool = false
-var objectType InterfaceTypeImpl = this.f_element.TypeProvider().(TypeProviderImpl).ObjectType().(InterfaceTypeImpl)
-for _, classElement := range rtConvSlice[ClassElementImpl, ClassElement](this.f_element.Classes()) {
-if !classElement.IsDartCoreObject() {
-if rtAsNil[InterfaceTypeImpl](classElement.Supertype()) == nil {
-shouldResetClassHierarchies = true
-classElement.SetSupertype(objectType)
-}
-}
-}
-for _, mixinElement := range rtConvSlice[MixinElementImpl, MixinElement](this.f_element.Mixins()) {
-if (len(rtConvSlice[InterfaceTypeImpl, InterfaceType](mixinElement.SuperclassConstraints())) == 0) {
-shouldResetClassHierarchies = true
-mixinElement.SetSuperclassConstraints([]InterfaceTypeImpl{objectType})
-}
-}
-if shouldResetClassHierarchies {
-this.f_element.Session().(AnalysisSessionImpl).ClassHierarchy().RemoveOfLibraries(map[string]struct{}{this.f_uri: {}})
-}
+	var shouldResetClassHierarchies bool = false
+	var objectType InterfaceTypeImpl = this.f_element.TypeProvider().(TypeProviderImpl).ObjectType().(InterfaceTypeImpl)
+	for _, classElement := range rtConvSlice[ClassElementImpl, ClassElement](this.f_element.Classes()) {
+		if !classElement.IsDartCoreObject() {
+			if rtAsNil[InterfaceTypeImpl](classElement.Supertype()) == nil {
+				shouldResetClassHierarchies = true
+				classElement.SetSupertype(objectType)
+			}
+		}
+	}
+	for _, mixinElement := range rtConvSlice[MixinElementImpl, MixinElement](this.f_element.Mixins()) {
+		if len(rtConvSlice[InterfaceTypeImpl, InterfaceType](mixinElement.SuperclassConstraints())) == 0 {
+			shouldResetClassHierarchies = true
+			mixinElement.SetSuperclassConstraints([]InterfaceTypeImpl{objectType})
+		}
+	}
+	if shouldResetClassHierarchies {
+		this.f_element.Session().(AnalysisSessionImpl).ClassHierarchy().RemoveOfLibraries(map[string]struct{}{this.f_uri: {}})
+	}
 }
 
 func (this *libraryBuilderObj) StoreExportScope() {
-this.f_element.SetExportEntries(this.f_exportScope.ToExportEntries())
-var definedNames map[string]Element = map[string]Element{}
-for _, entry := range rtValues(this.f_exportScope.EntriesByName()) {
-var element ElementImpl = this.f_linker.ElementFactory().ElementOfReference3(entry.Reference())
-definedNames[entry.Name()] = element
-}
-var namespace Namespace = NewNamespace(definedNames)
-this.f_element.SetExportNamespace(namespace)
-var entryPoint Element = namespace.Get2(TopLevelFunctionElement_MAIN_FUNCTION_NAME)
-if rtIs[TopLevelFunctionElementImpl](entryPoint) {
-this.f_element.SetEntryPoint(entryPoint.(TopLevelFunctionElementImpl))
-}
+	this.f_element.SetExportEntries(this.f_exportScope.ToExportEntries())
+	var definedNames map[string]Element = map[string]Element{}
+	for _, entry := range rtValues(this.f_exportScope.EntriesByName()) {
+		var element ElementImpl = this.f_linker.ElementFactory().ElementOfReference3(entry.Reference())
+		definedNames[entry.Name()] = element
+	}
+	var namespace Namespace = NewNamespace(definedNames)
+	this.f_element.SetExportNamespace(namespace)
+	var entryPoint Element = namespace.Get2(TopLevelFunctionElement_MAIN_FUNCTION_NAME)
+	if rtIs[TopLevelFunctionElementImpl](entryPoint) {
+		this.f_element.SetEntryPoint(entryPoint.(TopLevelFunctionElementImpl))
+	}
 }
 
 func (this *libraryBuilderObj) _buildCombinators(combinators2 []UnlinkedCombinator) []NamespaceCombinator {
-return rtCopy(rtMapSeq(combinators2, func(unlinked UnlinkedCombinator) NamespaceCombinator {
-if unlinked.IsShow() {
-return func() ShowElementCombinatorImpl { _c11 := NewShowElementCombinatorImpl()
-_c11.SetOffset(unlinked.KeywordOffset())
-_c11.SetEnd(unlinked.EndOffset())
-_c11.SetShownNames(unlinked.Names())
-return _c11 }()
-} else {
-return func() HideElementCombinatorImpl { _c12 := NewHideElementCombinatorImpl()
-_c12.SetOffset(unlinked.KeywordOffset())
-_c12.SetEnd(unlinked.EndOffset())
-_c12.SetHiddenNames(unlinked.Names())
-return _c12 }()
-}
-}))
+	return rtCopy(rtMapSeq(combinators2, func(unlinked UnlinkedCombinator) NamespaceCombinator {
+		if unlinked.IsShow() {
+			return func() ShowElementCombinatorImpl {
+				_c11 := NewShowElementCombinatorImpl()
+				_c11.SetOffset(unlinked.KeywordOffset())
+				_c11.SetEnd(unlinked.EndOffset())
+				_c11.SetShownNames(unlinked.Names())
+				return _c11
+			}()
+		} else {
+			return func() HideElementCombinatorImpl {
+				_c12 := NewHideElementCombinatorImpl()
+				_c12.SetOffset(unlinked.KeywordOffset())
+				_c12.SetEnd(unlinked.EndOffset())
+				_c12.SetHiddenNames(unlinked.Names())
+				return _c12
+			}()
+		}
+	}))
 }
 
 func (this *libraryBuilderObj) _buildDirectives(containerUnit LibraryFragmentImpl, kind FileKind) {
-containerUnit.SetLibraryExports(rtCopy(rtMapSeq(kind.LibraryExports(), func(state LibraryExportState[DirectiveUri]) LibraryExportImpl {
-return this.self._buildLibraryExport(state)
-})))
-containerUnit.SetLibraryImports(rtCopy(rtMapSeq(kind.LibraryImports(), func(state LibraryImportState[DirectiveUri]) LibraryImportImpl {
-return this.self._buildLibraryImport(containerUnit, state)
-})))
-containerUnit.SetParts(rtCopy(rtMapSeq(kind.PartIncludes(), func(partState PartIncludeState[DirectiveUri]) PartIncludeImpl {
-return this.self._buildPartInclude(this.f_element, containerUnit, partState)
-})))
+	containerUnit.SetLibraryExports(rtCopy(rtMapSeq(kind.LibraryExports(), func(state LibraryExportState[DirectiveUri]) LibraryExportImpl {
+		return this.self._buildLibraryExport(state)
+	})))
+	containerUnit.SetLibraryImports(rtCopy(rtMapSeq(kind.LibraryImports(), func(state LibraryImportState[DirectiveUri]) LibraryImportImpl {
+		return this.self._buildLibraryImport(containerUnit, state)
+	})))
+	containerUnit.SetParts(rtCopy(rtMapSeq(kind.PartIncludes(), func(partState PartIncludeState[DirectiveUri]) PartIncludeImpl {
+		return this.self._buildPartInclude(this.f_element, containerUnit, partState)
+	})))
 }
 
 func (this *libraryBuilderObj) _buildLibraryExport(state LibraryExportState[DirectiveUri]) LibraryExportImpl {
-var combinators []NamespaceCombinator = this.self._buildCombinators(state.Unlinked().Combinators())
-var uri DirectiveUri
-switch tsv := any(state).(type) {
-case LibraryExportWithFile:
-_ = tsv
-var exportedLibraryKind LibraryFileKind = state.(LibraryExportWithFile).ExportedLibrary()
-if exportedLibraryKind != nil {
-var exportedFile FileState = exportedLibraryKind.File()
-var exportedUri string = exportedFile.Uri()
-var elementFactory LinkedElementFactory = this.f_linker.ElementFactory()
-var exportedLibrary LibraryElementImpl = elementFactory.LibraryOfUri2(exportedUri)
-uri = NewDirectiveUriWithLibraryImpl(exportedLibrary, state.(LibraryExportWithFile).SelectedUri().RelativeUri(), state.(LibraryExportWithFile).SelectedUri().RelativeUriStr(), exportedLibrary.Source())
-} else {
-uri = NewDirectiveUriWithSourceImpl(state.(LibraryExportWithFile).SelectedUri().RelativeUri(), state.(LibraryExportWithFile).SelectedUri().RelativeUriStr(), state.(LibraryExportWithFile).ExportedSource().(FileSource))
-}
-case LibraryExportWithInSummarySource:
-_ = tsv
-var exportedLibrarySource InSummarySource = rtAsNil[InSummarySource](state.(LibraryExportWithInSummarySource).ExportedLibrarySource())
-if exportedLibrarySource != nil {
-var exportedUri string = exportedLibrarySource.Uri()
-var elementFactory LinkedElementFactory = this.f_linker.ElementFactory()
-var exportedLibrary LibraryElementImpl = elementFactory.LibraryOfUri2(exportedUri)
-uri = NewDirectiveUriWithLibraryImpl(exportedLibrary, state.(LibraryExportWithInSummarySource).SelectedUri().RelativeUri(), state.(LibraryExportWithInSummarySource).SelectedUri().RelativeUriStr(), exportedLibrary.Source())
-} else {
-uri = NewDirectiveUriWithSourceImpl(state.(LibraryExportWithInSummarySource).SelectedUri().RelativeUri(), state.(LibraryExportWithInSummarySource).SelectedUri().RelativeUriStr(), state.(LibraryExportWithInSummarySource).ExportedSource().(InSummarySource))
-}
-default:
-_ = tsv
-var selectedUri DirectiveUri = state.SelectedUri()
-switch tsv := any(selectedUri).(type) {
-case DirectiveUriWithUri:
-_ = tsv
-uri = NewDirectiveUriWithRelativeUriImpl(selectedUri.(DirectiveUriWithUri).RelativeUri(), selectedUri.(DirectiveUriWithUri).RelativeUriStr())
-case DirectiveUriWithString:
-_ = tsv
-uri = NewDirectiveUriWithRelativeUriStringImpl(selectedUri.(DirectiveUriWithString).RelativeUriStr())
-default:
-_ = tsv
-uri = NewDirectiveUriImpl()
-}
-}
-return NewLibraryExportImpl(combinators, state.Unlinked().ExportKeywordOffset(), uri)
+	var combinators []NamespaceCombinator = this.self._buildCombinators(state.Unlinked().Combinators())
+	var uri DirectiveUri
+	switch tsv := any(state).(type) {
+	case LibraryExportWithFile:
+		_ = tsv
+		var exportedLibraryKind LibraryFileKind = state.(LibraryExportWithFile).ExportedLibrary()
+		if exportedLibraryKind != nil {
+			var exportedFile FileState = exportedLibraryKind.File()
+			var exportedUri string = exportedFile.Uri()
+			var elementFactory LinkedElementFactory = this.f_linker.ElementFactory()
+			var exportedLibrary LibraryElementImpl = elementFactory.LibraryOfUri2(exportedUri)
+			uri = NewDirectiveUriWithLibraryImpl(exportedLibrary, state.(LibraryExportWithFile).SelectedUri().RelativeUri(), state.(LibraryExportWithFile).SelectedUri().RelativeUriStr(), exportedLibrary.Source())
+		} else {
+			uri = NewDirectiveUriWithSourceImpl(state.(LibraryExportWithFile).SelectedUri().RelativeUri(), state.(LibraryExportWithFile).SelectedUri().RelativeUriStr(), state.(LibraryExportWithFile).ExportedSource().(FileSource))
+		}
+	case LibraryExportWithInSummarySource:
+		_ = tsv
+		var exportedLibrarySource InSummarySource = rtAsNil[InSummarySource](state.(LibraryExportWithInSummarySource).ExportedLibrarySource())
+		if exportedLibrarySource != nil {
+			var exportedUri string = exportedLibrarySource.Uri()
+			var elementFactory LinkedElementFactory = this.f_linker.ElementFactory()
+			var exportedLibrary LibraryElementImpl = elementFactory.LibraryOfUri2(exportedUri)
+			uri = NewDirectiveUriWithLibraryImpl(exportedLibrary, state.(LibraryExportWithInSummarySource).SelectedUri().RelativeUri(), state.(LibraryExportWithInSummarySource).SelectedUri().RelativeUriStr(), exportedLibrary.Source())
+		} else {
+			uri = NewDirectiveUriWithSourceImpl(state.(LibraryExportWithInSummarySource).SelectedUri().RelativeUri(), state.(LibraryExportWithInSummarySource).SelectedUri().RelativeUriStr(), state.(LibraryExportWithInSummarySource).ExportedSource().(InSummarySource))
+		}
+	default:
+		_ = tsv
+		var selectedUri DirectiveUri = state.SelectedUri()
+		switch tsv := any(selectedUri).(type) {
+		case DirectiveUriWithUri:
+			_ = tsv
+			uri = NewDirectiveUriWithRelativeUriImpl(selectedUri.(DirectiveUriWithUri).RelativeUri(), selectedUri.(DirectiveUriWithUri).RelativeUriStr())
+		case DirectiveUriWithString:
+			_ = tsv
+			uri = NewDirectiveUriWithRelativeUriStringImpl(selectedUri.(DirectiveUriWithString).RelativeUriStr())
+		default:
+			_ = tsv
+			uri = NewDirectiveUriImpl()
+		}
+	}
+	return NewLibraryExportImpl(combinators, state.Unlinked().ExportKeywordOffset(), uri)
 }
 
 func (this *libraryBuilderObj) _buildLibraryImport(containerUnit LibraryFragmentImpl, state LibraryImportState[DirectiveUri]) LibraryImportImpl {
-var prefixFragment PrefixFragmentImpl = ext0_mapOrNull(state.Unlinked().Prefix(), func() func(UnlinkedLibraryImportPrefix) R { _f := func(unlinked UnlinkedLibraryImportPrefix) PrefixFragmentImpl {
-return this.self._buildLibraryImportPrefixFragment(unlinked.DeferredOffset() != nil, containerUnit, unlinked.NameOffset(), unlinked.Name())
-}; return func(_a0 UnlinkedLibraryImportPrefix) R { return _f(_a0) } }())
-var combinators []NamespaceCombinator = this.self._buildCombinators(state.Unlinked().Combinators())
-var uri DirectiveUri
-switch tsv := any(state).(type) {
-case LibraryImportWithFile:
-_ = tsv
-var importedLibraryKind LibraryFileKind = state.(LibraryImportWithFile).ImportedLibrary()
-if importedLibraryKind != nil {
-var importedFile FileState = importedLibraryKind.File()
-var importedUri string = importedFile.Uri()
-var elementFactory LinkedElementFactory = this.f_linker.ElementFactory()
-var importedLibrary LibraryElementImpl = elementFactory.LibraryOfUri2(importedUri)
-uri = NewDirectiveUriWithLibraryImpl(importedLibrary, state.(LibraryImportWithFile).SelectedUri().RelativeUri(), state.(LibraryImportWithFile).SelectedUri().RelativeUriStr(), importedLibrary.Source())
-} else {
-uri = NewDirectiveUriWithSourceImpl(state.(LibraryImportWithFile).SelectedUri().RelativeUri(), state.(LibraryImportWithFile).SelectedUri().RelativeUriStr(), state.(LibraryImportWithFile).ImportedSource().(FileSource))
-}
-case LibraryImportWithInSummarySource:
-_ = tsv
-var importedLibrarySource InSummarySource = rtAsNil[InSummarySource](state.(LibraryImportWithInSummarySource).ImportedLibrarySource())
-if importedLibrarySource != nil {
-var importedUri string = importedLibrarySource.Uri()
-var elementFactory LinkedElementFactory = this.f_linker.ElementFactory()
-var importedLibrary LibraryElementImpl = elementFactory.LibraryOfUri2(importedUri)
-uri = NewDirectiveUriWithLibraryImpl(importedLibrary, state.(LibraryImportWithInSummarySource).SelectedUri().RelativeUri(), state.(LibraryImportWithInSummarySource).SelectedUri().RelativeUriStr(), importedLibrary.Source())
-} else {
-uri = NewDirectiveUriWithSourceImpl(state.(LibraryImportWithInSummarySource).SelectedUri().RelativeUri(), state.(LibraryImportWithInSummarySource).SelectedUri().RelativeUriStr(), state.(LibraryImportWithInSummarySource).ImportedSource().(InSummarySource))
-}
-default:
-_ = tsv
-var selectedUri DirectiveUri = state.SelectedUri()
-switch tsv := any(selectedUri).(type) {
-case DirectiveUriWithUri:
-_ = tsv
-uri = NewDirectiveUriWithRelativeUriImpl(selectedUri.(DirectiveUriWithUri).RelativeUri(), selectedUri.(DirectiveUriWithUri).RelativeUriStr())
-case DirectiveUriWithString:
-_ = tsv
-uri = NewDirectiveUriWithRelativeUriStringImpl(selectedUri.(DirectiveUriWithString).RelativeUriStr())
-default:
-_ = tsv
-uri = NewDirectiveUriImpl()
-}
-}
-return NewLibraryImportImpl(combinators, state.Unlinked().ImportKeywordOffset(), state.IsSyntheticDartCore(), prefixFragment, uri)
+	var prefixFragment PrefixFragmentImpl = ext0_mapOrNull(state.Unlinked().Prefix(), func() func(UnlinkedLibraryImportPrefix) R {
+		_f := func(unlinked UnlinkedLibraryImportPrefix) PrefixFragmentImpl {
+			return this.self._buildLibraryImportPrefixFragment(unlinked.DeferredOffset() != nil, containerUnit, unlinked.NameOffset(), unlinked.Name())
+		}
+		return func(_a0 UnlinkedLibraryImportPrefix) R { return _f(_a0) }
+	}())
+	var combinators []NamespaceCombinator = this.self._buildCombinators(state.Unlinked().Combinators())
+	var uri DirectiveUri
+	switch tsv := any(state).(type) {
+	case LibraryImportWithFile:
+		_ = tsv
+		var importedLibraryKind LibraryFileKind = state.(LibraryImportWithFile).ImportedLibrary()
+		if importedLibraryKind != nil {
+			var importedFile FileState = importedLibraryKind.File()
+			var importedUri string = importedFile.Uri()
+			var elementFactory LinkedElementFactory = this.f_linker.ElementFactory()
+			var importedLibrary LibraryElementImpl = elementFactory.LibraryOfUri2(importedUri)
+			uri = NewDirectiveUriWithLibraryImpl(importedLibrary, state.(LibraryImportWithFile).SelectedUri().RelativeUri(), state.(LibraryImportWithFile).SelectedUri().RelativeUriStr(), importedLibrary.Source())
+		} else {
+			uri = NewDirectiveUriWithSourceImpl(state.(LibraryImportWithFile).SelectedUri().RelativeUri(), state.(LibraryImportWithFile).SelectedUri().RelativeUriStr(), state.(LibraryImportWithFile).ImportedSource().(FileSource))
+		}
+	case LibraryImportWithInSummarySource:
+		_ = tsv
+		var importedLibrarySource InSummarySource = rtAsNil[InSummarySource](state.(LibraryImportWithInSummarySource).ImportedLibrarySource())
+		if importedLibrarySource != nil {
+			var importedUri string = importedLibrarySource.Uri()
+			var elementFactory LinkedElementFactory = this.f_linker.ElementFactory()
+			var importedLibrary LibraryElementImpl = elementFactory.LibraryOfUri2(importedUri)
+			uri = NewDirectiveUriWithLibraryImpl(importedLibrary, state.(LibraryImportWithInSummarySource).SelectedUri().RelativeUri(), state.(LibraryImportWithInSummarySource).SelectedUri().RelativeUriStr(), importedLibrary.Source())
+		} else {
+			uri = NewDirectiveUriWithSourceImpl(state.(LibraryImportWithInSummarySource).SelectedUri().RelativeUri(), state.(LibraryImportWithInSummarySource).SelectedUri().RelativeUriStr(), state.(LibraryImportWithInSummarySource).ImportedSource().(InSummarySource))
+		}
+	default:
+		_ = tsv
+		var selectedUri DirectiveUri = state.SelectedUri()
+		switch tsv := any(selectedUri).(type) {
+		case DirectiveUriWithUri:
+			_ = tsv
+			uri = NewDirectiveUriWithRelativeUriImpl(selectedUri.(DirectiveUriWithUri).RelativeUri(), selectedUri.(DirectiveUriWithUri).RelativeUriStr())
+		case DirectiveUriWithString:
+			_ = tsv
+			uri = NewDirectiveUriWithRelativeUriStringImpl(selectedUri.(DirectiveUriWithString).RelativeUriStr())
+		default:
+			_ = tsv
+			uri = NewDirectiveUriImpl()
+		}
+	}
+	return NewLibraryImportImpl(combinators, state.Unlinked().ImportKeywordOffset(), state.IsSyntheticDartCore(), prefixFragment, uri)
 }
 
 func (this *libraryBuilderObj) _buildLibraryImportPrefixFragment(isDeferred bool, libraryFragment LibraryFragmentImpl, offset int, unlinkedName UnlinkedLibraryImportPrefixName) PrefixFragmentImpl {
-var fragment PrefixFragmentImpl = func() PrefixFragmentImpl { _c17 := NewPrefixFragmentImpl(nil, isDeferred, func() *string { if _t18 := unlinkedName; _t18 != nil { return rtPtr(_t18.Name()) }; return nil }(), func() *int { if _t19 := unlinkedName; _t19 != nil { return rtPtr(_t19.NameOffset()) }; return nil }())
-_c17.SetOffset(offset)
-return _c17 }()
-libraryFragment.BindLibraryImportPrefixElement(fragment, func() string { if _v20 := func() *string { if _t21 := unlinkedName; _t21 != nil { return rtPtr(_t21.Name()) }; return nil }(); _v20 != nil { return *_v20 }; return "#" + strconv.Itoa(func() int { _p := this.f__nextLocalReferenceId; this.f__nextLocalReferenceId++; return _p }()) }())
-return fragment
+	var fragment PrefixFragmentImpl = func() PrefixFragmentImpl {
+		_c17 := NewPrefixFragmentImpl(nil, isDeferred, func() *string {
+			if _t18 := unlinkedName; _t18 != nil {
+				return rtPtr(_t18.Name())
+			}
+			return nil
+		}(), func() *int {
+			if _t19 := unlinkedName; _t19 != nil {
+				return rtPtr(_t19.NameOffset())
+			}
+			return nil
+		}())
+		_c17.SetOffset(offset)
+		return _c17
+	}()
+	libraryFragment.BindLibraryImportPrefixElement(fragment, func() string {
+		if _v20 := func() *string {
+			if _t21 := unlinkedName; _t21 != nil {
+				return rtPtr(_t21.Name())
+			}
+			return nil
+		}(); _v20 != nil {
+			return *_v20
+		}
+		return "#" + strconv.Itoa(func() int { _p := this.f__nextLocalReferenceId; this.f__nextLocalReferenceId++; return _p }())
+	}())
+	return fragment
 }
 
 func (this *libraryBuilderObj) _buildPartInclude(containerLibrary LibraryElementImpl, containerUnit LibraryFragmentImpl, state PartIncludeState[DirectiveUri]) PartIncludeImpl {
-var directiveUri DirectiveUriImpl
-switch tsv := any(state).(type) {
-case PartIncludeWithFile:
-_ = tsv
-var includedPart PartFileKind = state.(PartIncludeWithFile).IncludedPart()
-if includedPart != nil {
-var partFile FileState = includedPart.File()
-var partUnitNode CompilationUnitImpl = partFile.Parse(DiagnosticListener_nullListener, NewOperationPerformanceImpl("<root>"), false)
-var libraryFragment LibraryFragmentImpl = NewLibraryFragmentImpl(containerLibrary, partUnitNode.LineInfo(), partFile.Source())
-partUnitNode.SetDeclaredFragment(libraryFragment)
-libraryFragment.SetIsOriginNotExistingFile(!partFile.Exists())
-libraryFragment.SetCodeRange(0, partUnitNode.Length())
-this.f_units = append(this.f_units, NewLinkingUnit(libraryFragment, partFile.Unlinked2().InformativeBytes(), partUnitNode))
-this.self._buildDirectives(libraryFragment, includedPart)
-directiveUri = NewDirectiveUriWithUnitImpl(libraryFragment, state.(PartIncludeWithFile).SelectedUri().RelativeUri(), state.(PartIncludeWithFile).SelectedUri().RelativeUriStr())
-} else {
-directiveUri = NewDirectiveUriWithSourceImpl(state.(PartIncludeWithFile).SelectedUri().RelativeUri(), state.(PartIncludeWithFile).SelectedUri().RelativeUriStr(), state.(PartIncludeWithFile).IncludedFile().Source())
-}
-default:
-_ = tsv
-var uriState DirectiveUri = state.SelectedUri()
-switch tsv := any(uriState).(type) {
-case DirectiveUriWithSource:
-_ = tsv
-directiveUri = NewDirectiveUriWithSourceImpl(uriState.(DirectiveUriWithSource).RelativeUri(), uriState.(DirectiveUriWithSource).RelativeUriStr(), uriState.(DirectiveUriWithSource).Source())
-case DirectiveUriWithUri:
-_ = tsv
-directiveUri = NewDirectiveUriWithRelativeUriImpl(uriState.(DirectiveUriWithUri).RelativeUri(), uriState.(DirectiveUriWithUri).RelativeUriStr())
-case DirectiveUriWithString:
-_ = tsv
-directiveUri = NewDirectiveUriWithRelativeUriStringImpl(uriState.(DirectiveUriWithString).RelativeUriStr())
-default:
-_ = tsv
-directiveUri = NewDirectiveUriImpl()
-}
-}
-return NewPartIncludeImpl(state.Unlinked().PartKeywordOffset(), directiveUri)
+	var directiveUri DirectiveUriImpl
+	switch tsv := any(state).(type) {
+	case PartIncludeWithFile:
+		_ = tsv
+		var includedPart PartFileKind = state.(PartIncludeWithFile).IncludedPart()
+		if includedPart != nil {
+			var partFile FileState = includedPart.File()
+			var partUnitNode CompilationUnitImpl = partFile.Parse(DiagnosticListener_nullListener, NewOperationPerformanceImpl("<root>"), false)
+			var libraryFragment LibraryFragmentImpl = NewLibraryFragmentImpl(containerLibrary, partUnitNode.LineInfo(), partFile.Source())
+			partUnitNode.SetDeclaredFragment(libraryFragment)
+			libraryFragment.SetIsOriginNotExistingFile(!partFile.Exists())
+			libraryFragment.SetCodeRange(0, partUnitNode.Length())
+			this.f_units = append(this.f_units, NewLinkingUnit(libraryFragment, partFile.Unlinked2().InformativeBytes(), partUnitNode))
+			this.self._buildDirectives(libraryFragment, includedPart)
+			directiveUri = NewDirectiveUriWithUnitImpl(libraryFragment, state.(PartIncludeWithFile).SelectedUri().RelativeUri(), state.(PartIncludeWithFile).SelectedUri().RelativeUriStr())
+		} else {
+			directiveUri = NewDirectiveUriWithSourceImpl(state.(PartIncludeWithFile).SelectedUri().RelativeUri(), state.(PartIncludeWithFile).SelectedUri().RelativeUriStr(), state.(PartIncludeWithFile).IncludedFile().Source())
+		}
+	default:
+		_ = tsv
+		var uriState DirectiveUri = state.SelectedUri()
+		switch tsv := any(uriState).(type) {
+		case DirectiveUriWithSource:
+			_ = tsv
+			directiveUri = NewDirectiveUriWithSourceImpl(uriState.(DirectiveUriWithSource).RelativeUri(), uriState.(DirectiveUriWithSource).RelativeUriStr(), uriState.(DirectiveUriWithSource).Source())
+		case DirectiveUriWithUri:
+			_ = tsv
+			directiveUri = NewDirectiveUriWithRelativeUriImpl(uriState.(DirectiveUriWithUri).RelativeUri(), uriState.(DirectiveUriWithUri).RelativeUriStr())
+		case DirectiveUriWithString:
+			_ = tsv
+			directiveUri = NewDirectiveUriWithRelativeUriStringImpl(uriState.(DirectiveUriWithString).RelativeUriStr())
+		default:
+			_ = tsv
+			directiveUri = NewDirectiveUriImpl()
+		}
+	}
+	return NewPartIncludeImpl(state.Unlinked().PartKeywordOffset(), directiveUri)
 }
 
 func (this *libraryBuilderObj) _createLoadLibraryReference() {
-this.f_element.SetLoadLibraryProvider(NewLoadLibraryFunctionProvider(this.f_references.DeclareTopLevelFunction(rtPtr(TopLevelFunctionElement_LOAD_LIBRARY_NAME))))
+	this.f_element.SetLoadLibraryProvider(NewLoadLibraryFunctionProvider(this.f_references.DeclareTopLevelFunction(rtPtr(TopLevelFunctionElement_LOAD_LIBRARY_NAME))))
 }
 
 func (this *libraryBuilderObj) _declareDartCoreDynamicNever() {
-if this.f_reference.UriString() == "dart:core" {
-this.f_reference.DynamicRef().SetElement(DynamicElementImpl_instance)
-this.self.Declare(DynamicElementImpl_instance, this.f_reference.DynamicRef())
-this.f_reference.NeverRef().SetElement(NeverElementImpl_instance)
-this.self.Declare(NeverElementImpl_instance, this.f_reference.NeverRef())
-}
+	if this.f_reference.UriString() == "dart:core" {
+		this.f_reference.DynamicRef().SetElement(DynamicElementImpl_instance)
+		this.self.Declare(DynamicElementImpl_instance, this.f_reference.DynamicRef())
+		this.f_reference.NeverRef().SetElement(NeverElementImpl_instance)
+		this.self.Declare(NeverElementImpl_instance, this.f_reference.NeverRef())
+	}
 }
 
 func LibraryBuilder_build(inputLibrary LibraryFileKind, linker Linker, performance OperationPerformanceImpl) {
-var elementFactory LinkedElementFactory = linker.ElementFactory()
-var rootReference RootReference = linker.RootReference()
-var libraryFile FileState = inputLibrary.File()
-var libraryReference LibraryReference = rootReference.GetOrCreateLibrary(libraryFile.Uri())
-var libraryUnitNode CompilationUnitImpl = performance.Run("libraryFile", func() func(OperationPerformanceImpl) any { _f := func(performance OperationPerformanceImpl) CompilationUnitImpl {
-return libraryFile.Parse(DiagnosticListener_nullListener, performance, false)
-}; return func(_a0 OperationPerformanceImpl) any { return _f(_a0) } }(), nil).(CompilationUnitImpl)
-var name string = ""
-var nameOffset int = -1
-var nameLength int = 0
-for _, directive := range libraryUnitNode.Directives().Slice() {
-if rtIs[LibraryDirectiveImpl](directive) {
-var nameIdentifier DottedNameImpl = rtAsNil[DottedNameImpl](directive.(LibraryDirectiveImpl).Name())
-if nameIdentifier != nil {
-name = rtJoin(rtMapSeq(nameIdentifier.Tokens(), func(e ASTToken) string {
-return e.Lexeme()
-}), "")
-nameOffset = nameIdentifier.Offset()
-nameLength = nameIdentifier.Length()
-}
-break
-}
-}
-var libraryElement LibraryElementImpl = NewLibraryElementImpl(elementFactory.AnalysisContext(), elementFactory.AnalysisSession(), name, nameOffset, nameLength, libraryUnitNode.FeatureSet())
-if !libraryFile.Exists() {
-libraryElement.SetIsSynthetic(true)
-}
-libraryElement.SetLanguageVersion(libraryUnitNode.LanguageVersion())
-libraryElement.SetReference(libraryReference)
-libraryReference.SetElement(libraryElement)
-var linkingUnits []LinkingUnit = []LinkingUnit{}
-{
-var libraryFragment LibraryFragmentImpl = NewLibraryFragmentImpl(libraryElement, libraryUnitNode.LineInfo(), libraryFile.Source())
-libraryUnitNode.SetDeclaredFragment(libraryFragment)
-libraryFragment.SetIsOriginNotExistingFile(!libraryFile.Exists())
-libraryFragment.SetCodeRange(0, libraryUnitNode.Length())
-linkingUnits = append(linkingUnits, NewDefiningLinkingUnit(libraryFragment, libraryFile.Unlinked2().InformativeBytes(), libraryUnitNode))
-libraryElement.SetFirstFragment(libraryFragment)
-}
-var builder LibBuilder = NewLibraryBuilder_(libraryElement, inputLibrary, linker, libraryReference, linkingUnits, libraryFile.Uri())
-builder._createLoadLibraryReference()
-elementFactory.SetLibraryTypeSystem(libraryElement)
-linker.Builders()[builder.Uri()] = builder
+	var elementFactory LinkedElementFactory = linker.ElementFactory()
+	var rootReference RootReference = linker.RootReference()
+	var libraryFile FileState = inputLibrary.File()
+	var libraryReference LibraryReference = rootReference.GetOrCreateLibrary(libraryFile.Uri())
+	var libraryUnitNode CompilationUnitImpl = performance.Run("libraryFile", func() func(OperationPerformanceImpl) any {
+		_f := func(performance OperationPerformanceImpl) CompilationUnitImpl {
+			return libraryFile.Parse(DiagnosticListener_nullListener, performance, false)
+		}
+		return func(_a0 OperationPerformanceImpl) any { return _f(_a0) }
+	}(), nil).(CompilationUnitImpl)
+	var name string = ""
+	var nameOffset int = -1
+	var nameLength int = 0
+	for _, directive := range libraryUnitNode.Directives().Slice() {
+		if rtIs[LibraryDirectiveImpl](directive) {
+			var nameIdentifier DottedNameImpl = rtAsNil[DottedNameImpl](directive.(LibraryDirectiveImpl).Name())
+			if nameIdentifier != nil {
+				name = rtJoin(rtMapSeq(nameIdentifier.Tokens(), func(e ASTToken) string {
+					return e.Lexeme()
+				}), "")
+				nameOffset = nameIdentifier.Offset()
+				nameLength = nameIdentifier.Length()
+			}
+			break
+		}
+	}
+	var libraryElement LibraryElementImpl = NewLibraryElementImpl(elementFactory.AnalysisContext(), elementFactory.AnalysisSession(), name, nameOffset, nameLength, libraryUnitNode.FeatureSet())
+	if !libraryFile.Exists() {
+		libraryElement.SetIsSynthetic(true)
+	}
+	libraryElement.SetLanguageVersion(libraryUnitNode.LanguageVersion())
+	libraryElement.SetReference(libraryReference)
+	libraryReference.SetElement(libraryElement)
+	var linkingUnits []LinkingUnit = []LinkingUnit{}
+	{
+		var libraryFragment LibraryFragmentImpl = NewLibraryFragmentImpl(libraryElement, libraryUnitNode.LineInfo(), libraryFile.Source())
+		libraryUnitNode.SetDeclaredFragment(libraryFragment)
+		libraryFragment.SetIsOriginNotExistingFile(!libraryFile.Exists())
+		libraryFragment.SetCodeRange(0, libraryUnitNode.Length())
+		linkingUnits = append(linkingUnits, NewDefiningLinkingUnit(libraryFragment, libraryFile.Unlinked2().InformativeBytes(), libraryUnitNode))
+		libraryElement.SetFirstFragment(libraryFragment)
+	}
+	var builder LibBuilder = NewLibraryBuilder_(libraryElement, inputLibrary, linker, libraryReference, linkingUnits, libraryFile.Uri())
+	builder._createLoadLibraryReference()
+	elementFactory.SetLibraryTypeSystem(libraryElement)
+	linker.Builders()[builder.Uri()] = builder
 }
 
 type LinkingUnit interface {
@@ -690,26 +776,27 @@ type LinkingUnit interface {
 	is_LinkingUnit()
 }
 type linkingUnitObj struct {
-	self LinkingUnit
-	f_node CompilationUnitImpl
-	f_fragment LibraryFragmentImpl
+	self               LinkingUnit
+	f_node             CompilationUnitImpl
+	f_fragment         LibraryFragmentImpl
 	f_informativeBytes []int
 }
-func (this *linkingUnitObj) is_LinkingUnit() {}
-func (this *linkingUnitObj) Node() CompilationUnitImpl { return this.f_node }
+
+func (this *linkingUnitObj) is_LinkingUnit()               {}
+func (this *linkingUnitObj) Node() CompilationUnitImpl     { return this.f_node }
 func (this *linkingUnitObj) Fragment() LibraryFragmentImpl { return this.f_fragment }
-func (this *linkingUnitObj) InformativeBytes() []int { return this.f_informativeBytes }
+func (this *linkingUnitObj) InformativeBytes() []int       { return this.f_informativeBytes }
 func init_LinkingUnit(this *linkingUnitObj, self LinkingUnit, fragment LibraryFragmentImpl, informativeBytes []int, node CompilationUnitImpl) {
-this.self = self
-this.f_fragment = fragment
-this.f_informativeBytes = informativeBytes
-this.f_node = node
+	this.self = self
+	this.f_fragment = fragment
+	this.f_informativeBytes = informativeBytes
+	this.f_node = node
 }
 
 func NewLinkingUnit(fragment LibraryFragmentImpl, informativeBytes []int, node CompilationUnitImpl) LinkingUnit {
-o := &linkingUnitObj{}
-init_LinkingUnit(o, o, fragment, informativeBytes, node)
-return o
+	o := &linkingUnitObj{}
+	init_LinkingUnit(o, o, fragment, informativeBytes, node)
+	return o
 }
 
 type _FieldPromotability interface {
@@ -724,116 +811,127 @@ type _FieldPromotability interface {
 	is__FieldPromotability()
 }
 type _fieldPromotabilityObj struct {
-	self _FieldPromotability
-	f__libraryBuilder LibBuilder
-	f_enabled bool
+	self                           _FieldPromotability
+	f__libraryBuilder              LibBuilder
+	f_enabled                      bool
 	f__potentiallyPromotableFields []FieldElementImpl
 }
-func (this *_fieldPromotabilityObj) is__FieldPromotability() {}
+
+func (this *_fieldPromotabilityObj) is__FieldPromotability()     {}
 func (this *_fieldPromotabilityObj) _libraryBuilder() LibBuilder { return this.f__libraryBuilder }
-func (this *_fieldPromotabilityObj) Enabled() bool { return this.f_enabled }
-func (this *_fieldPromotabilityObj) _potentiallyPromotableFields() []FieldElementImpl { return this.f__potentiallyPromotableFields }
-func (this *_fieldPromotabilityObj) set_potentiallyPromotableFields(v []FieldElementImpl) { this.f__potentiallyPromotableFields = v }
+func (this *_fieldPromotabilityObj) Enabled() bool               { return this.f_enabled }
+func (this *_fieldPromotabilityObj) _potentiallyPromotableFields() []FieldElementImpl {
+	return this.f__potentiallyPromotableFields
+}
+func (this *_fieldPromotabilityObj) set_potentiallyPromotableFields(v []FieldElementImpl) {
+	this.f__potentiallyPromotableFields = v
+}
 func init__FieldPromotability(this *_fieldPromotabilityObj, self _FieldPromotability, libraryBuilder LibBuilder, enabled bool) {
-this.self = self
-this.f__potentiallyPromotableFields = []FieldElementImpl{}
-this.f__libraryBuilder = libraryBuilder
-this.f_enabled = enabled
+	this.self = self
+	this.f__potentiallyPromotableFields = []FieldElementImpl{}
+	this.f__libraryBuilder = libraryBuilder
+	this.f_enabled = enabled
 }
 
 func new_FieldPromotability(libraryBuilder LibBuilder, enabled bool) _FieldPromotability {
-o := &_fieldPromotabilityObj{}
-init__FieldPromotability(o, o, libraryBuilder, enabled)
-return o
+	o := &_fieldPromotabilityObj{}
+	init__FieldPromotability(o, o, libraryBuilder, enabled)
+	return o
 }
 
 func (this *_fieldPromotabilityObj) GetSuperclasses(class_ InterfaceElementImpl, ignoreImplements bool) []InterfaceElementImpl {
-var result []InterfaceElementImpl = []InterfaceElementImpl{}
-var supertype InterfaceTypeImpl = rtAsNil[InterfaceTypeImpl](class_.Supertype())
-if supertype != nil {
-result = append(result, supertype.Element().(InterfaceElementImpl))
-}
-for _, mixin := range rtConvSlice[InterfaceTypeImpl, InterfaceType](class_.Mixins()) {
-result = append(result, mixin.Element().(InterfaceElementImpl))
-}
-if !ignoreImplements {
-for _, interface_ := range rtConvSlice[InterfaceTypeImpl, InterfaceType](class_.Interfaces()) {
-result = append(result, interface_.Element().(InterfaceElementImpl))
-}
-if rtIs[MixinElementImpl](class_) {
-for _, constraint := range rtConvSlice[InterfaceTypeImpl, InterfaceType](class_.(MixinElementImpl).SuperclassConstraints()) {
-result = append(result, constraint.Element().(InterfaceElementImpl))
-}
-}
-}
-return result
+	var result []InterfaceElementImpl = []InterfaceElementImpl{}
+	var supertype InterfaceTypeImpl = rtAsNil[InterfaceTypeImpl](class_.Supertype())
+	if supertype != nil {
+		result = append(result, supertype.Element().(InterfaceElementImpl))
+	}
+	for _, mixin := range rtConvSlice[InterfaceTypeImpl, InterfaceType](class_.Mixins()) {
+		result = append(result, mixin.Element().(InterfaceElementImpl))
+	}
+	if !ignoreImplements {
+		for _, interface_ := range rtConvSlice[InterfaceTypeImpl, InterfaceType](class_.Interfaces()) {
+			result = append(result, interface_.Element().(InterfaceElementImpl))
+		}
+		if rtIs[MixinElementImpl](class_) {
+			for _, constraint := range rtConvSlice[InterfaceTypeImpl, InterfaceType](class_.(MixinElementImpl).SuperclassConstraints()) {
+				result = append(result, constraint.Element().(InterfaceElementImpl))
+			}
+		}
+	}
+	return result
 }
 
 func (this *_fieldPromotabilityObj) Perform() {
-var element LibraryElementImpl = this.f__libraryBuilder.Element()
-for _, class_ := range rtConvSlice[ClassElementImpl, ClassElement](element.Classes()) {
-this.self._handleMembers(this.self.AddClass(class_, class_.IsAbstract()), class_)
-}
-for _, enum_ := range rtConvSlice[EnumElementImpl, EnumElement](element.Enums()) {
-this.self._handleMembers(this.self.AddClass(enum_, false), enum_)
-}
-for _, mixin_ := range rtConvSlice[MixinElementImpl, MixinElement](element.Mixins()) {
-this.self._handleMembers(this.self.AddClass(mixin_, true), mixin_)
-}
-for _, extensionType := range rtConvSlice[ExtensionTypeElementImpl, ExtensionTypeElement](element.ExtensionTypes()) {
-var representation FieldElementImpl = extensionType.Representation().(FieldElementImpl)
-var representationName *string = representation.Name()
-if representationName != nil {
-if strings.HasPrefix((*representationName), "_") {
-representation.FirstFragment().(FieldFragmentImpl).SetIsPromotable(true)
-}
-}
-}
-var fieldNonPromotabilityInfo map[string]FieldNameNonPromotabilityInfo[InterfaceElementImpl, FieldElementImpl, GetterElementImpl] = this.self.ComputeNonPromotabilityInfo()
-for _, field := range this.f__potentiallyPromotableFields {
-if fieldNonPromotabilityInfo[(*field.Name())] == nil {
-field.FirstFragment().(FieldFragmentImpl).SetIsPromotable(true)
-}
-}
-element.SetFieldNameNonPromotabilityInfo(func() map[string]FieldNameNonPromotabilityInfo { _m24 := map[string]FieldNameNonPromotabilityInfo{}
-for _, _e25 := range rtEntries(fieldNonPromotabilityInfo) {
-var key string = _e25.Key
-var value FieldNameNonPromotabilityInfo[InterfaceElementImpl, FieldElementImpl, GetterElementImpl] = _e25.Value
-_m24[key] = NewFieldNameNonPromotabilityInfo(rtConvSlice[FieldElement, FieldElementImpl](value.ConflictingFields()), rtConvSlice[PropertyAccessorElement, GetterElementImpl](value.ConflictingGetters()), rtConvSlice[InterfaceElement, InterfaceElementImpl](value.ConflictingNsmClasses()))
-}
-return _m24 }())
+	var element LibraryElementImpl = this.f__libraryBuilder.Element()
+	for _, class_ := range rtConvSlice[ClassElementImpl, ClassElement](element.Classes()) {
+		this.self._handleMembers(this.self.AddClass(class_, class_.IsAbstract()), class_)
+	}
+	for _, enum_ := range rtConvSlice[EnumElementImpl, EnumElement](element.Enums()) {
+		this.self._handleMembers(this.self.AddClass(enum_, false), enum_)
+	}
+	for _, mixin_ := range rtConvSlice[MixinElementImpl, MixinElement](element.Mixins()) {
+		this.self._handleMembers(this.self.AddClass(mixin_, true), mixin_)
+	}
+	for _, extensionType := range rtConvSlice[ExtensionTypeElementImpl, ExtensionTypeElement](element.ExtensionTypes()) {
+		var representation FieldElementImpl = extensionType.Representation().(FieldElementImpl)
+		var representationName *string = representation.Name()
+		if representationName != nil {
+			if strings.HasPrefix((*representationName), "_") {
+				representation.FirstFragment().(FieldFragmentImpl).SetIsPromotable(true)
+			}
+		}
+	}
+	var fieldNonPromotabilityInfo map[string]FieldNameNonPromotabilityInfo[InterfaceElementImpl, FieldElementImpl, GetterElementImpl] = this.self.ComputeNonPromotabilityInfo()
+	for _, field := range this.f__potentiallyPromotableFields {
+		if fieldNonPromotabilityInfo[(*field.Name())] == nil {
+			field.FirstFragment().(FieldFragmentImpl).SetIsPromotable(true)
+		}
+	}
+	element.SetFieldNameNonPromotabilityInfo(func() map[string]FieldNameNonPromotabilityInfo {
+		_m24 := map[string]FieldNameNonPromotabilityInfo{}
+		for _, _e25 := range rtEntries(fieldNonPromotabilityInfo) {
+			var key string = _e25.Key
+			var value FieldNameNonPromotabilityInfo[InterfaceElementImpl, FieldElementImpl, GetterElementImpl] = _e25.Value
+			_m24[key] = NewFieldNameNonPromotabilityInfo(rtConvSlice[FieldElement, FieldElementImpl](value.ConflictingFields()), rtConvSlice[PropertyAccessorElement, GetterElementImpl](value.ConflictingGetters()), rtConvSlice[InterfaceElement, InterfaceElementImpl](value.ConflictingNsmClasses()))
+		}
+		return _m24
+	}())
 }
 
 func (this *_fieldPromotabilityObj) _handleMembers(classInfo ClassInfo[InterfaceElementImpl], class_ InterfaceElementImpl) {
-for _, field := range rtConvSlice[FieldElementImpl, FieldElement](class_.Fields()) {
-if field.IsStatic() || field.IsOriginGetterSetter() {
-continue
-}
-var fieldName *string = field.Name()
-if fieldName != nil {
-var nonPromotabilityReason PropertyNonPromotabilityReason = this.self.AddField(classInfo, field, (*fieldName), field.IsAbstract(), field.IsExternal(), field.IsFinal())
-if this.f_enabled && nonPromotabilityReason == nil {
-this.f__potentiallyPromotableFields = append(this.f__potentiallyPromotableFields, field)
-}
-}
-}
-for _, getter := range rtConvSlice[GetterElementImpl, GetterElement](class_.Getters()) {
-if getter.IsStatic() || getter.IsOriginVariable() {
-continue
-}
-var getterName *string = getter.Name()
-if getterName != nil {
-var nonPromotabilityReason PropertyNonPromotabilityReason = this.self.AddGetter(classInfo, getter, (*getterName), getter.IsAbstract())
-if this.f_enabled && nonPromotabilityReason == nil {
-var field FieldElementImpl = getter.Variable().(PropertyInducingElementImpl).(FieldElementImpl)
-this.f__potentiallyPromotableFields = append(this.f__potentiallyPromotableFields, field)
-}
-}
-}
+	for _, field := range rtConvSlice[FieldElementImpl, FieldElement](class_.Fields()) {
+		if field.IsStatic() || field.IsOriginGetterSetter() {
+			continue
+		}
+		var fieldName *string = field.Name()
+		if fieldName != nil {
+			var nonPromotabilityReason PropertyNonPromotabilityReason = this.self.AddField(classInfo, field, (*fieldName), field.IsAbstract(), field.IsExternal(), field.IsFinal())
+			if this.f_enabled && nonPromotabilityReason == nil {
+				this.f__potentiallyPromotableFields = append(this.f__potentiallyPromotableFields, field)
+			}
+		}
+	}
+	for _, getter := range rtConvSlice[GetterElementImpl, GetterElement](class_.Getters()) {
+		if getter.IsStatic() || getter.IsOriginVariable() {
+			continue
+		}
+		var getterName *string = getter.Name()
+		if getterName != nil {
+			var nonPromotabilityReason PropertyNonPromotabilityReason = this.self.AddGetter(classInfo, getter, (*getterName), getter.IsAbstract())
+			if this.f_enabled && nonPromotabilityReason == nil {
+				var field FieldElementImpl = getter.Variable().(PropertyInducingElementImpl).(FieldElementImpl)
+				this.f__potentiallyPromotableFields = append(this.f__potentiallyPromotableFields, field)
+			}
+		}
+	}
 }
 
 func ext0_mapOrNull[T any, R any](this T, mapper func(T) R) R {
-var self_ T = this
-return func() R { if any(self_) != nil { return mapper(self_) }; return rtZero[R]() }()
+	var self_ T = this
+	return func() R {
+		if any(self_) != nil {
+			return mapper(self_)
+		}
+		return rtZero[R]()
+	}()
 }
-

@@ -13,35 +13,36 @@ type TypeAliasSelfReferenceFinder interface {
 type typeAliasSelfReferenceFinderObj struct {
 	self TypeAliasSelfReferenceFinder
 }
+
 func (this *typeAliasSelfReferenceFinderObj) is_TypeAliasSelfReferenceFinder() {}
 func init_TypeAliasSelfReferenceFinder(this *typeAliasSelfReferenceFinderObj, self TypeAliasSelfReferenceFinder) {
-this.self = self
+	this.self = self
 }
 
 func NewTypeAliasSelfReferenceFinder() TypeAliasSelfReferenceFinder {
-o := &typeAliasSelfReferenceFinderObj{}
-init_TypeAliasSelfReferenceFinder(o, o)
-return o
+	o := &typeAliasSelfReferenceFinderObj{}
+	init_TypeAliasSelfReferenceFinder(o, o)
+	return o
 }
 
 func (this *typeAliasSelfReferenceFinderObj) Perform(linker Linker) {
-for _, builder := range rtValues(linker.Builders()) {
-for _, linkingUnit := range builder.Units() {
-for _, node := range linkingUnit.Node().Declarations().Slice() {
-if rtIs[FunctionTypeAliasImpl](node) {
-var finder _Finder = new_Finder(linker, node.(FunctionTypeAliasImpl))
-finder.FunctionTypeAlias(node.(FunctionTypeAliasImpl))
-var fragment TypeAliasFragmentImpl = rtAsNil[TypeAliasFragmentImpl](node.(FunctionTypeAliasImpl).DeclaredFragment())
-fragment.SetHasSelfReference(finder.HasSelfReference())
-} else if rtIs[GenericTypeAliasImpl](node) {
-var finder _Finder = new_Finder(linker, node.(GenericTypeAliasImpl))
-finder.GenericTypeAlias(node.(GenericTypeAliasImpl))
-var fragment TypeAliasFragmentImpl = rtAsNil[TypeAliasFragmentImpl](node.(GenericTypeAliasImpl).DeclaredFragment())
-fragment.SetHasSelfReference(finder.HasSelfReference())
-}
-}
-}
-}
+	for _, builder := range rtValues(linker.Builders()) {
+		for _, linkingUnit := range builder.Units() {
+			for _, node := range linkingUnit.Node().Declarations().Slice() {
+				if rtIs[FunctionTypeAliasImpl](node) {
+					var finder _Finder = new_Finder(linker, node.(FunctionTypeAliasImpl))
+					finder.FunctionTypeAlias(node.(FunctionTypeAliasImpl))
+					var fragment TypeAliasFragmentImpl = rtAsNil[TypeAliasFragmentImpl](node.(FunctionTypeAliasImpl).DeclaredFragment())
+					fragment.SetHasSelfReference(finder.HasSelfReference())
+				} else if rtIs[GenericTypeAliasImpl](node) {
+					var finder _Finder = new_Finder(linker, node.(GenericTypeAliasImpl))
+					finder.GenericTypeAlias(node.(GenericTypeAliasImpl))
+					var fragment TypeAliasFragmentImpl = rtAsNil[TypeAliasFragmentImpl](node.(GenericTypeAliasImpl).DeclaredFragment())
+					fragment.SetHasSelfReference(finder.HasSelfReference())
+				}
+			}
+		}
+	}
 }
 
 type _Finder interface {
@@ -61,133 +62,133 @@ type _Finder interface {
 	is__Finder()
 }
 type _finderObj struct {
-	self _Finder
-	f_linker Linker
-	f_self ASTAstNode
-	f_visited map[ASTAstNode]struct{}
+	self               _Finder
+	f_linker           Linker
+	f_self             ASTAstNode
+	f_visited          map[ASTAstNode]struct{}
 	f_hasSelfReference bool
 }
-func (this *_finderObj) is__Finder() {}
-func (this *_finderObj) Linker() Linker { return this.f_linker }
-func (this *_finderObj) Self() ASTAstNode { return this.f_self }
-func (this *_finderObj) Visited() map[ASTAstNode]struct{} { return this.f_visited }
+
+func (this *_finderObj) is__Finder()                          {}
+func (this *_finderObj) Linker() Linker                       { return this.f_linker }
+func (this *_finderObj) Self() ASTAstNode                     { return this.f_self }
+func (this *_finderObj) Visited() map[ASTAstNode]struct{}     { return this.f_visited }
 func (this *_finderObj) SetVisited(v map[ASTAstNode]struct{}) { this.f_visited = v }
-func (this *_finderObj) HasSelfReference() bool { return this.f_hasSelfReference }
-func (this *_finderObj) SetHasSelfReference(v bool) { this.f_hasSelfReference = v }
+func (this *_finderObj) HasSelfReference() bool               { return this.f_hasSelfReference }
+func (this *_finderObj) SetHasSelfReference(v bool)           { this.f_hasSelfReference = v }
 func init__Finder(this *_finderObj, self _Finder, linker Linker, self_ ASTAstNode) {
-this.self = self
-this.f_visited = make(map[ASTAstNode]struct{})
-this.f_hasSelfReference = false
-this.f_linker = linker
-this.f_self = self_
+	this.self = self
+	this.f_visited = make(map[ASTAstNode]struct{})
+	this.f_hasSelfReference = false
+	this.f_linker = linker
+	this.f_self = self_
 }
 
 func new_Finder(linker Linker, self_ ASTAstNode) _Finder {
-o := &_finderObj{}
-init__Finder(o, o, linker, self_)
-return o
+	o := &_finderObj{}
+	init__Finder(o, o, linker, self_)
+	return o
 }
 
 func (this *_finderObj) FunctionTypeAlias(node FunctionTypeAlias) {
-this.self._typeParameterList(node.TypeParameters())
-this.self._formalParameterList(node.Parameters())
-this.self._visit(node.ReturnType())
+	this.self._typeParameterList(node.TypeParameters())
+	this.self._formalParameterList(node.Parameters())
+	this.self._visit(node.ReturnType())
 }
 
 func (this *_finderObj) GenericTypeAlias(node GenericTypeAlias) {
-this.self._typeParameterList(node.TypeParameters())
-this.self._visit(node.Type())
+	this.self._typeParameterList(node.TypeParameters())
+	this.self._visit(node.Type())
 }
 
 func (this *_finderObj) _argumentList(node TypeArgumentList) {
-if node != nil {
-for _, argument := range node.Arguments().Slice() {
-this.self._visit(argument)
-}
-}
+	if node != nil {
+		for _, argument := range node.Arguments().Slice() {
+			this.self._visit(argument)
+		}
+	}
 }
 
 func (this *_finderObj) _formalParameter(node FormalParameter) {
-{
-_s179 := node.FunctionTypedSuffix()
-_ = _s179
-if _s179 != nil {
-var functionTypedSuffix FunctionTypedFormalParameterSuffix = _s179
-this.self._visit(node.Type())
-this.self._formalParameterList(functionTypedSuffix.FormalParameters())
-} else {
-this.self._visit(node.Type())
-}
-}
+	{
+		_s179 := node.FunctionTypedSuffix()
+		_ = _s179
+		if _s179 != nil {
+			var functionTypedSuffix FunctionTypedFormalParameterSuffix = _s179
+			this.self._visit(node.Type())
+			this.self._formalParameterList(functionTypedSuffix.FormalParameters())
+		} else {
+			this.self._visit(node.Type())
+		}
+	}
 }
 
 func (this *_finderObj) _formalParameterList(node FormalParameterList) {
-for _, parameter := range node.Parameters().Slice() {
-this.self._formalParameter(parameter)
-}
+	for _, parameter := range node.Parameters().Slice() {
+		this.self._formalParameter(parameter)
+	}
 }
 
 func (this *_finderObj) _typeParameterList(node TypeParameterList) {
-if node != nil {
-for _, parameter := range node.TypeParameters().Slice() {
-this.self._visit(parameter.Bound())
-}
-}
+	if node != nil {
+		for _, parameter := range node.TypeParameters().Slice() {
+			this.self._visit(parameter.Bound())
+		}
+	}
 }
 
 func (this *_finderObj) _visit(node TypeAnnotation) {
-if this.f_hasSelfReference {
-return
+	if this.f_hasSelfReference {
+		return
+	}
+	if node == nil {
+		return
+	}
+	if rtIs[ASTNamedType](node) {
+		var element Element = node.(ASTNamedType).Element()
+		if !(rtIs[ElementImpl](element)) {
+			return
+		}
+		if this.f_linker.IsLinkingElement(element.(ElementImpl)) {
+			var typeNode ASTAstNode = this.f_linker.GetLinkingNode(element.(ElementImpl).FirstFragment().(FragmentImpl))
+			if typeNode != nil {
+				if typeNode == this.f_self {
+					this.f_hasSelfReference = true
+					return
+				}
+				if rtIs[ClassDeclaration](typeNode) {
+					if rtSetAdd[ASTAstNode](this.f_visited, typeNode.(ClassDeclaration)) {
+						this.self._typeParameterList(typeNode.(ClassDeclaration).NamePart().TypeParameters())
+					}
+				} else if rtIs[ClassTypeAlias](typeNode) {
+					if rtSetAdd[ASTAstNode](this.f_visited, typeNode.(ClassTypeAlias)) {
+						this.self._typeParameterList(typeNode.(ClassTypeAlias).TypeParameters())
+					}
+				} else if rtIs[FunctionTypeAlias](typeNode) {
+					if rtSetAdd[ASTAstNode](this.f_visited, typeNode.(FunctionTypeAlias)) {
+						this.self.FunctionTypeAlias(typeNode.(FunctionTypeAlias))
+					}
+				} else if rtIs[GenericTypeAlias](typeNode) {
+					if rtSetAdd[ASTAstNode](this.f_visited, typeNode.(GenericTypeAlias)) {
+						this.self.GenericTypeAlias(typeNode.(GenericTypeAlias))
+					}
+				} else if rtIs[MixinDeclaration](typeNode) {
+					if rtSetAdd[ASTAstNode](this.f_visited, typeNode.(MixinDeclaration)) {
+						this.self._typeParameterList(typeNode.(MixinDeclaration).TypeParameters())
+					}
+				}
+			}
+		}
+		this.self._argumentList(node.(ASTNamedType).TypeArguments())
+	} else if rtIs[GenericFunctionType](node) {
+		this.self._typeParameterList(node.(GenericFunctionType).TypeParameters())
+		this.self._formalParameterList(node.(GenericFunctionType).Parameters())
+		this.self._visit(node.(GenericFunctionType).ReturnType())
+	} else if rtIs[RecordTypeAnnotation](node) {
+		for _, field := range RecordTypeAnnotationExtension_fields(node.(RecordTypeAnnotation)) {
+			this.self._visit(field.Type())
+		}
+	} else {
+		panic("(" + rtStr(rtTypeOf(node)) + ") " + rtStr(node))
+	}
 }
-if node == nil {
-return
-}
-if rtIs[ASTNamedType](node) {
-var element Element = node.(ASTNamedType).Element()
-if !(rtIs[ElementImpl](element)) {
-return
-}
-if this.f_linker.IsLinkingElement(element.(ElementImpl)) {
-var typeNode ASTAstNode = this.f_linker.GetLinkingNode(element.(ElementImpl).FirstFragment().(FragmentImpl))
-if typeNode != nil {
-if typeNode == this.f_self {
-this.f_hasSelfReference = true
-return
-}
-if rtIs[ClassDeclaration](typeNode) {
-if rtSetAdd[ASTAstNode](this.f_visited, typeNode.(ClassDeclaration)) {
-this.self._typeParameterList(typeNode.(ClassDeclaration).NamePart().TypeParameters())
-}
-} else if rtIs[ClassTypeAlias](typeNode) {
-if rtSetAdd[ASTAstNode](this.f_visited, typeNode.(ClassTypeAlias)) {
-this.self._typeParameterList(typeNode.(ClassTypeAlias).TypeParameters())
-}
-} else if rtIs[FunctionTypeAlias](typeNode) {
-if rtSetAdd[ASTAstNode](this.f_visited, typeNode.(FunctionTypeAlias)) {
-this.self.FunctionTypeAlias(typeNode.(FunctionTypeAlias))
-}
-} else if rtIs[GenericTypeAlias](typeNode) {
-if rtSetAdd[ASTAstNode](this.f_visited, typeNode.(GenericTypeAlias)) {
-this.self.GenericTypeAlias(typeNode.(GenericTypeAlias))
-}
-} else if rtIs[MixinDeclaration](typeNode) {
-if rtSetAdd[ASTAstNode](this.f_visited, typeNode.(MixinDeclaration)) {
-this.self._typeParameterList(typeNode.(MixinDeclaration).TypeParameters())
-}
-}
-}
-}
-this.self._argumentList(node.(ASTNamedType).TypeArguments())
-} else if rtIs[GenericFunctionType](node) {
-this.self._typeParameterList(node.(GenericFunctionType).TypeParameters())
-this.self._formalParameterList(node.(GenericFunctionType).Parameters())
-this.self._visit(node.(GenericFunctionType).ReturnType())
-} else if rtIs[RecordTypeAnnotation](node) {
-for _, field := range RecordTypeAnnotationExtension_fields(node.(RecordTypeAnnotation)) {
-this.self._visit(field.Type())
-}
-} else {
-panic("(" + rtStr(rtTypeOf(node)) + ") " + rtStr(node))
-}
-}
-
