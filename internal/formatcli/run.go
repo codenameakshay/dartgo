@@ -174,12 +174,16 @@ type group struct{ failed bool }
 type job struct {
 	path, display string
 	fo            format.Options
-	src, out      string
-	snapshot      *fileSnapshot
-	err           error
 	grp           *group
-	prev          *job          // earlier job for the same file: wait until it has been written
-	done, emitted chan struct{} // formatted; result printed and written
+	prev          *job // earlier job for the same file: wait until it has been written
+	result        chan jobResult
+	emitted       chan struct{}
+}
+
+type jobResult struct {
+	src, out string
+	snapshot *fileSnapshot
+	err      error
 }
 
 // step is one thing to emit in order: a job's result, the end of a path argument (65
@@ -374,7 +378,7 @@ func (r *runner) formatStdin(stdin io.Reader, name string) {
 	out, err := FormatNamed(src, name, r.resolve(name, name))
 	switch {
 	case err == nil:
-		r.afterFile(nil, display, src, out)
+		r.afterFile(nil, nil, display, src, out)
 	case syntaxMessage(err) != "":
 		r.errf("%s\n", syntaxMessage(err))
 		r.exit = 65
@@ -401,7 +405,7 @@ func (r *runner) formatPaths(paths []string) {
 	for _, path := range paths {
 		g := &group{}
 		add := func(file, display string) {
-			j := &job{path: file, display: display, fo: r.resolve(file, display), grp: g, done: make(chan struct{}), emitted: make(chan struct{})}
+			j := &job{path: file, display: display, fo: r.resolve(file, display), grp: g, result: make(chan jobResult), emitted: make(chan struct{})}
 			if r.o.output == "write" {
 				key, err := resolvedPath(file)
 				if err != nil {
@@ -431,8 +435,7 @@ func (r *runner) formatPaths(paths []string) {
 		go func() {
 			defer wg.Done()
 			for j := range next {
-				j.format(r.o.output == "write")
-				close(j.done)
+				j.result <- j.format(r.o.output == "write")
 			}
 		}()
 	}
@@ -445,8 +448,7 @@ func (r *runner) formatPaths(paths []string) {
 	for _, s := range steps {
 		switch {
 		case s.j != nil:
-			<-s.j.done
-			r.emit(s.j)
+			r.emit(s.j, <-s.j.result)
 		case s.grp != nil:
 			if s.grp.failed {
 				r.exit = 65
@@ -466,16 +468,17 @@ func resolvedPath(path string) (string, error) {
 	return filepath.Abs(target)
 }
 
-func (j *job) format(writing bool) {
+func (j *job) format(writing bool) jobResult {
 	if j.prev != nil {
 		<-j.prev.emitted // the same path was given twice: dart reads it after writing it
 	}
 	var raw string
 	var err error
+	var result jobResult
 	if writing {
-		j.snapshot, err = snapshotFile(j.path)
+		result.snapshot, err = snapshotFile(j.path)
 		if err == nil {
-			raw = j.snapshot.raw
+			raw = result.snapshot.raw
 		}
 	} else {
 		var data []byte
@@ -486,30 +489,30 @@ func (j *job) format(writing bool) {
 		err = fmt.Errorf("FileSystemException: Failed to decode data using encoding 'utf-8', path = '%s'", j.path)
 	}
 	if err != nil {
-		j.err = err
-		return
+		return jobResult{err: err}
 	}
-	j.src = strings.TrimPrefix(raw, "\ufeff")
-	j.out, j.err = FormatNamed(j.src, j.path, j.fo)
+	result.src = strings.TrimPrefix(raw, "\ufeff")
+	result.out, result.err = FormatNamed(result.src, j.path, j.fo)
+	return result
 }
 
-func (r *runner) emit(j *job) {
+func (r *runner) emit(j *job, result jobResult) {
 	defer close(j.emitted)
-	if j.err == nil {
-		r.afterFile(j, j.display, j.src, j.out)
+	if result.err == nil {
+		r.afterFile(j, result.snapshot, j.display, result.src, result.out)
 		return
 	}
 	j.grp.failed = true
-	if m := syntaxMessage(j.err); m != "" {
+	if m := syntaxMessage(result.err); m != "" {
 		r.errf("%s\n", m)
 	} else {
-		r.errf("Hit a bug in the formatter when formatting %s.\nPlease report at github.com/dart-lang/dart_style/issues.\n%v\n", j.display, j.err)
+		r.errf("Hit a bug in the formatter when formatting %s.\nPlease report at github.com/dart-lang/dart_style/issues.\n%v\n", j.display, result.err)
 	}
 }
 
 // afterFile is FormatterOptions.afterFile: summary counts, writing, showing, exit code.
 // j is nil for stdin.
-func (r *runner) afterFile(j *job, display, src, out string) {
+func (r *runner) afterFile(j *job, snapshot *fileSnapshot, display, src, out string) {
 	changed := src != out
 	r.files++
 	if changed {
@@ -518,7 +521,7 @@ func (r *runner) afterFile(j *job, display, src, out string) {
 	overwritten := false
 	if changed && r.o.output == "write" {
 		overwritten = true
-		if err := j.snapshot.replace(j.path, out); err != nil {
+		if err := snapshot.replace(j.path, out); err != nil {
 			if errors.Is(err, errSourceChanged) || errors.Is(err, errUnsafeReplacement) {
 				j.grp.failed = true
 				r.errf("Could not overwrite %s: %v\n", display, err)
