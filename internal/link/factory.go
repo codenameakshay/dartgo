@@ -40,7 +40,7 @@ func (s *analysisSession) ElementFactory() LinkedElementFactory    { return s.fa
 // NewFactory makes an empty factory for a context with the declared variables.
 func NewFactory(declared map[string]string) *Factory {
 	f := &Factory{context: &analysisContext{declared: declared}, root: NewRootReference()}
-	f.session = &analysisSession{classHierarchy: NewClassHierarchy(), inheritance: NewInheritanceManager3(), factory: f}
+	f.session = &analysisSession{classHierarchy: NewLinkClassHierarchy(), inheritance: NewInheritanceManager3(), factory: f}
 	return f
 }
 

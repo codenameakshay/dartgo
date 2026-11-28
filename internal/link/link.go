@@ -188,6 +188,12 @@ func (this *linkerObj) buildOutlines() {
 	for _, builder := range this.f_builderList {
 		element := builder.Element()
 		element.SetNameUnion(ElementNameUnion_forLibrary(element))
+		// Import scopes in dependent cycles read these lazily cached flags.
+		for _, fragment := range element.Internal().Fragments() {
+			for _, export := range fragment.LibraryExports() {
+				export.Metadata().(MetadataImpl).HasDeprecated()
+			}
+		}
 	}
 	for _, builder := range this.f_builderList {
 		detachElementsFromNodesPending(builder.Element())
