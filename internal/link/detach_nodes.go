@@ -33,8 +33,10 @@ func detachRetainedNodes(library LibraryElementImpl) {
 			if e, ok := f.ConstantInitializer().(ast.Expression); ok && !isNilNode(e) {
 				if replacement := replaceNotSerializableExpression(e); replacement != e {
 					f.SetConstantInitializer(replacement)
-					f.Element().(VariableElementImpl).ResetConstantInitializer()
 				}
+			}
+			if e, ok := f.Element().(VariableElementImpl); ok {
+				e.ResetConstantInitializer()
 			}
 		case ConstructorFragmentImpl:
 			for _, initializer := range f.ConstantInitializers() {
