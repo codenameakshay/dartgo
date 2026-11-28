@@ -76,6 +76,18 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	if err := testrunner.CheckSelection(root, cfg.Paths); err != nil {
 		return handOff(cfg, err.Error(), stderr)
 	}
+	term, stopTerm := signal.NotifyContext(context.Background(), syscall.SIGTERM)
+	defer stopTerm()
+	ctx, cancel := signal.NotifyContext(term, os.Interrupt)
+	defer cancel()
+	interrupted := func() int {
+		if term.Err() != nil {
+			fmt.Fprintln(stderr, "dartgo test: terminated")
+			return 143
+		}
+		fmt.Fprintln(stderr, "dartgo test: interrupted")
+		return 130
+	}
 	env, err := testrunner.FindEnv()
 	if err != nil {
 		return handOff(cfg, err.Error(), stderr)
@@ -88,7 +100,11 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		version, _ := env.Version["frameworkVersion"].(string)
 		if pubGetNeeded(root, version) {
 			fmt.Fprintln(stderr, "dartgo test: running flutter pub get")
-			if err := pubGet(flutter, root, stdout, stderr); err != nil {
+			err := pubGet(ctx, flutter, root, stdout, stderr)
+			if ctx.Err() != nil {
+				return interrupted()
+			}
+			if err != nil {
 				var failure *exec.ExitError
 				if errors.As(err, &failure) && failure.ExitCode() > 0 {
 					return failure.ExitCode()
@@ -114,7 +130,11 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		}
 		if !assetsFresh(root, key, pubCache, env.FlutterRoot) {
 			fmt.Fprintln(stderr, "dartgo test: building build/unit_test_assets")
-			if err := buildAssets(flutter, root, key, stderr); err != nil {
+			err := buildAssets(ctx, flutter, root, key, stderr)
+			if ctx.Err() != nil {
+				return interrupted()
+			}
+			if err != nil {
 				return handOff(cfg, err.Error(), stderr)
 			}
 		}
@@ -165,18 +185,9 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintf(stderr, "Shuffling test order with --test-randomize-ordering-seed=%s\n", cfg.Seed)
 	}
 
-	term, stopTerm := signal.NotifyContext(context.Background(), syscall.SIGTERM)
-	defer stopTerm()
-	ctx, cancel := signal.NotifyContext(term, os.Interrupt)
-	defer cancel()
 	rep, err := testrunner.Run(ctx, opts)
 	if ctx.Err() != nil {
-		if term.Err() != nil {
-			fmt.Fprintln(stderr, "dartgo test: terminated")
-			return 143
-		}
-		fmt.Fprintln(stderr, "dartgo test: interrupted")
-		return 130
+		return interrupted()
 	}
 	if err != nil {
 		var pre *testrunner.PreflightError
