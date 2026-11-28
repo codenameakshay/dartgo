@@ -1,0 +1,31 @@
+{
+  "name": "flow",
+  "package": "flow",
+  "root": "_fe_analyzer_shared/lib/src/",
+  "dry": true,
+  "skip": ["TypeAnalyzerOptions", "FlowAnalysisDebug"],
+  "files": [
+    "flow_analysis/flow_analysis.dart",
+    "flow_analysis/flow_analysis_operations.dart",
+    "flow_analysis/flow_link.dart",
+    "type_inference/assigned_variables.dart",
+    "type_inference/promotion_key_store.dart",
+    "types/shared_type.dart",
+    {"path": "type_inference/type_analyzer.dart", "out": "type_analyzer_test"},
+    {"path": "type_inference/type_analyzer_operations.dart", "out": "type_analyzer_operations_test"},
+    {"path": "type_inference/type_analysis_result.dart", "out": "type_analysis_result_test"},
+    {"path": "type_inference/type_constraint.dart", "out": "type_constraint_test"},
+    {"path": "type_inference/variable_bindings.dart", "out": "variable_bindings_test"},
+    {"path": "type_inference/null_shorting.dart", "out": "null_shorting_test"},
+    {"path": "type_inference/body_inference_context.dart", "out": "body_inference_context_test"},
+    {"path": "type_inference/nullability_suffix.dart", "out": "nullability_suffix_test"},
+    {"path": "@_fe_analyzer_shared/test/mini_types.dart", "out": "mini_types_test"},
+    {"path": "@_fe_analyzer_shared/test/mini_ir.dart", "out": "mini_ir_test"},
+    {"path": "@_fe_analyzer_shared/test/mini_ast.dart", "out": "mini_ast_test"},
+    {"path": "@_fe_analyzer_shared/test/mini_type_constraint_gatherer.dart", "out": "mini_type_constraint_gatherer_test"},
+    {"path": "@_fe_analyzer_shared/test/flow_analysis/flow_analysis_mini_ast.dart", "out": "flow_analysis_mini_ast_test"},
+    {"path": "@_fe_analyzer_shared/test/flow_analysis/flow_analysis_test.dart", "out": "flow_analysis_cases_test"},
+    {"path": "@_fe_analyzer_shared/test/flow_analysis/flow_link_test.dart", "out": "flow_link_cases_test"},
+    {"path": "@_fe_analyzer_shared/test/flow_analysis/assigned_variables_test.dart", "out": "assigned_variables_cases_test"}
+  ]
+}
