@@ -5,6 +5,7 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
+	"sync/atomic"
 )
 
 // Members of the element model that the translator cannot express: they depend
@@ -215,6 +216,7 @@ func FormalParameterFragmentImpl__linkFragments[T FragmentImpl](fragments []T, g
 // the library's elements are complete.
 // Built with -tags dartgo_debug, a setter called on an element of a frozen library panics.
 func Freeze(library LibraryElementImpl) {
+	defer library.(frozenFlagged).frozenFlag().Store(true)
 	defer rtMarkFrozen(library)
 	_ = library.PublicNamespace()
 	_ = library.ExportNamespace()
@@ -312,12 +314,17 @@ func (this *inheritanceManager3Obj) RemoveOfLibraries(uriSet map[string]struct{}
 	for element := range this.f__interfaces {
 		if rtSetHas[string](uriSet, element.Library().(LibraryElementImpl).Uri()) {
 			delete(this.f__interfaces, element)
+			element.(imCached).imCache().Store(nil)
 		}
 	}
 }
 
 func (this *inheritanceManager3Obj) _getInterface(element InterfaceElement) Interface {
 	el := element.(InterfaceElementImpl)
+	cache := el.(imCached).imCache()
+	if e := cache.Load(); e != nil && e.mgr == this {
+		return e.r
+	}
 	this.mu.RLock()
 	r := this.f__interfaces[el]
 	this.mu.RUnlock()
@@ -360,6 +367,7 @@ func (this *inheritanceManager3Obj) _getInterface(element InterfaceElement) Inte
 		return existing
 	}
 	this.f__interfaces[el] = r
+	cache.Store(&imEntry{mgr: this, r: r})
 	return r
 }
 
@@ -378,3 +386,35 @@ func goroutineID() uint64 {
 	}
 	return id
 }
+
+// AllSupertypes publishes the converted slice once: callers share it and must not modify it.
+func (this *interfaceElementImplObj) AllSupertypes() []InterfaceType {
+	if c := this.allSupertypesIface.Load(); c != nil {
+		return *c
+	}
+	impl := this.self.Library().(LibraryElementImpl).Internal().ClassHierarchy().ImplementedInterfaces(this.self)
+	conv := rtClip(rtConvSlice[InterfaceType, InterfaceTypeImpl](impl))
+	if conv == nil {
+		conv = []InterfaceType{}
+	}
+	if this.allSupertypesIface.CompareAndSwap(nil, &conv) {
+		return conv
+	}
+	return *this.allSupertypesIface.Load()
+}
+
+func (this *interfaceElementImplObj) ResetCachedAllSupertypes() {
+	this.allSupertypesIface.Store(nil)
+}
+
+// imEntry is the interface an inheritance manager computed for one element, published on the element so warm lookups take no lock and hash nothing.
+type imEntry struct {
+	mgr *inheritanceManager3Obj
+	r   Interface
+}
+
+type imCached interface {
+	imCache() *atomic.Pointer[imEntry]
+}
+
+func (this *interfaceElementImplObj) imCache() *atomic.Pointer[imEntry] { return &this.imCacheF }

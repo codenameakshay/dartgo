@@ -3,8 +3,10 @@
 package model
 
 import (
+	"github.com/codenameakshay/dartgo/internal/flow"
 	"strings"
 	"sync"
+	"sync/atomic"
 )
 
 var Generated _Generated = new_Generated()
@@ -2487,6 +2489,7 @@ type executableElementImplObj struct {
 	f__returnType            TypeImpl
 	f__type                  FunctionTypeImpl
 	lz_ExecutableElementImpl rtLazyLock
+	lzd__type                rtLazyDone
 }
 
 func (this *executableElementImplObj) is_ExecutableElementImpl()     {}
@@ -2505,6 +2508,7 @@ func (this *executableElementImplObj) set_returnType(v TypeImpl) {
 func (this *executableElementImplObj) _type() FunctionTypeImpl { return this.f__type }
 func (this *executableElementImplObj) set_type(v FunctionTypeImpl) {
 	rtAssertMutable(this.self)
+	this.lzd__type.Store(false)
 	this.f__type = v
 }
 func init_ExecutableElementImpl(this *executableElementImplObj, self ExecutableElementImpl) {
@@ -2668,23 +2672,35 @@ func (this *executableElementImplObj) ReturnType() DartType {
 func (this *executableElementImplObj) SetReturnType(value TypeImpl) {
 	rtAssertMutable(this.self)
 	this.f__returnType = value
+	this.lzd__type.Store(false)
 	this.f__type = nil
 }
 
 func (this *executableElementImplObj) Type() FunctionType {
 	return func() FunctionTypeImpl {
 		{
-			this.lz_ExecutableElementImpl.RLock()
-			_n72 := this.f__type == nil
-			this.lz_ExecutableElementImpl.RUnlock()
-			if _n72 {
-				_lz := NewFunctionTypeImpl(nil, rtConvSlice[InternalFormalParameterElement, FormalParameterElementImpl](rtConvSlice[FormalParameterElementImpl, FormalParameterElement](this.self.FormalParameters())), NullabilitySuffix_none, this.self.ReturnType().(TypeImpl), rtConvSlice[TypeParameterElementImpl, TypeParameterElement](this.self.TypeParameters()))
-				this.lz_ExecutableElementImpl.Lock()
-				if this.f__type == nil {
-					this.f__type = _lz
+			if !this.lzd__type.Load() {
+				this.lz_ExecutableElementImpl.RLock()
+				_n72 := this.f__type == nil
+				this.lz_ExecutableElementImpl.RUnlock()
+				if _n72 {
+					_lz := NewFunctionTypeImpl(nil, rtConvSlice[InternalFormalParameterElement, FormalParameterElementImpl](rtConvSlice[FormalParameterElementImpl, FormalParameterElement](this.self.FormalParameters())), NullabilitySuffix_none, this.self.ReturnType().(TypeImpl), rtConvSlice[TypeParameterElementImpl, TypeParameterElement](this.self.TypeParameters()))
+					this.lz_ExecutableElementImpl.Lock()
+					if this.f__type == nil {
+						this.lzd__type.Store(false)
+						this.f__type = _lz
+					}
+					if !(this.f__type == nil) {
+						this.lzd__type.Store(true)
+					}
+					this.lz_ExecutableElementImpl.Unlock()
+				} else {
+					this.lzd__type.Store(true)
 				}
-				this.lz_ExecutableElementImpl.Unlock()
 			}
+		}
+		if this.lzd__type.Load() {
+			return this.f__type
 		}
 		this.lz_ExecutableElementImpl.RLock()
 		defer this.lz_ExecutableElementImpl.RUnlock()
@@ -3033,7 +3049,7 @@ func (this *extensionElementImplObj) OnDeclaration() InterfaceElementImpl {
 			_s80 := this.self.ExtendedType().(TypeImpl).Element()
 			_ = _s80
 			switch {
-			case (rtIs[ClassElementImpl](_s80) && !this.self.ExtendedType().(TypeImpl).IsDartAsyncFutureOr()) || (rtIs[MixinElementImpl](_s80)) || (rtIs[EnumElementImpl](_s80)) || (rtIs[ExtensionTypeElementImpl](_s80)):
+			case (rtIs[ClassElementImpl](_s80) && (!this.self.ExtendedType().(TypeImpl).IsDartAsyncFutureOr())) || (rtIs[MixinElementImpl](_s80)) || (rtIs[EnumElementImpl](_s80)) || (rtIs[ExtensionTypeElementImpl](_s80)):
 				return this.self.ExtendedType().(TypeImpl).Element().(InterfaceElementImpl)
 			default:
 				return nil
@@ -3652,9 +3668,9 @@ func (this *fieldFormalParameterElementImplObj) is_VariableElement()            
 func (this *fieldFormalParameterElementImplObj) is_InternalFormalParameterElement()      {}
 func (this *fieldFormalParameterElementImplObj) is_FormalParameterElement()              {}
 func (this *fieldFormalParameterElementImplObj) is_LocalElement()                        {}
-func (this *fieldFormalParameterElementImplObj) is_SharedNamedFunctionParameter()        {}
 func (this *fieldFormalParameterElementImplObj) is_InternalFieldFormalParameterElement() {}
 func (this *fieldFormalParameterElementImplObj) is_FieldFormalParameterElement()         {}
+func (this *fieldFormalParameterElementImplObj) Is_SharedNamedFunctionParameter()        {}
 func (this *fieldFormalParameterElementImplObj) _field() FieldElementImpl                { return this.f__field }
 func (this *fieldFormalParameterElementImplObj) set_field(v FieldElementImpl) {
 	rtAssertMutable(this.self)
@@ -4048,7 +4064,7 @@ func (this *formalParameterElementImplObj) is_VariableElement()                {
 func (this *formalParameterElementImplObj) is_InternalFormalParameterElement() {}
 func (this *formalParameterElementImplObj) is_FormalParameterElement()         {}
 func (this *formalParameterElementImplObj) is_LocalElement()                   {}
-func (this *formalParameterElementImplObj) is_SharedNamedFunctionParameter()   {}
+func (this *formalParameterElementImplObj) Is_SharedNamedFunctionParameter()   {}
 func (this *formalParameterElementImplObj) _firstFragment() FragmentImpl {
 	return this.f__firstFragment
 }
@@ -4231,7 +4247,7 @@ func (this *formalParameterElementImplObj) SetType(value TypeImpl) {
 	this.f__type = value
 }
 
-func (this *formalParameterElementImplObj) TypeShared() SharedType {
+func (this *formalParameterElementImplObj) TypeShared() flow.SharedType {
 	return this.self.Type().(TypeImpl)
 }
 
@@ -4922,6 +4938,7 @@ type genericFunctionTypeElementImplObj struct {
 	f_returnType                      TypeImpl
 	f__type                           FunctionTypeImpl
 	lz_GenericFunctionTypeElementImpl rtLazyLock
+	lzd__type                         rtLazyDone
 }
 
 func (this *genericFunctionTypeElementImplObj) is_GenericFunctionTypeElementImpl() {}
@@ -4942,6 +4959,7 @@ func (this *genericFunctionTypeElementImplObj) SetReturnType(v TypeImpl) {
 func (this *genericFunctionTypeElementImplObj) _type() FunctionTypeImpl { return this.f__type }
 func (this *genericFunctionTypeElementImplObj) set_type(v FunctionTypeImpl) {
 	rtAssertMutable(this.self)
+	this.lzd__type.Store(false)
 	this.f__type = v
 }
 func init_GenericFunctionTypeElementImpl(this *genericFunctionTypeElementImplObj, self GenericFunctionTypeElementImpl, firstFragment GenericFunctionTypeFragmentImpl) {
@@ -5015,22 +5033,33 @@ func (this *genericFunctionTypeElementImplObj) Name() *string {
 func (this *genericFunctionTypeElementImplObj) Type() FunctionType {
 	return func() FunctionTypeImpl {
 		{
-			this.lz_GenericFunctionTypeElementImpl.RLock()
-			_n133 := this.f__type == nil
-			this.lz_GenericFunctionTypeElementImpl.RUnlock()
-			if _n133 {
-				_lz := NewFunctionTypeImpl(nil, rtConvSlice[InternalFormalParameterElement, FormalParameterElementImpl](rtConvSlice[FormalParameterElementImpl, FormalParameterElement](this.self.FormalParameters())), func() NullabilitySuffix {
-					if this.f__firstFragment.IsNullable() {
-						return NullabilitySuffix_question
+			if !this.lzd__type.Load() {
+				this.lz_GenericFunctionTypeElementImpl.RLock()
+				_n133 := this.f__type == nil
+				this.lz_GenericFunctionTypeElementImpl.RUnlock()
+				if _n133 {
+					_lz := NewFunctionTypeImpl(nil, rtConvSlice[InternalFormalParameterElement, FormalParameterElementImpl](rtConvSlice[FormalParameterElementImpl, FormalParameterElement](this.self.FormalParameters())), func() NullabilitySuffix {
+						if this.f__firstFragment.IsNullable() {
+							return NullabilitySuffix_question
+						}
+						return NullabilitySuffix_none
+					}(), this.f_returnType, rtConvSlice[TypeParameterElementImpl, TypeParameterElement](this.self.TypeParameters()))
+					this.lz_GenericFunctionTypeElementImpl.Lock()
+					if this.f__type == nil {
+						this.lzd__type.Store(false)
+						this.f__type = _lz
 					}
-					return NullabilitySuffix_none
-				}(), this.f_returnType, rtConvSlice[TypeParameterElementImpl, TypeParameterElement](this.self.TypeParameters()))
-				this.lz_GenericFunctionTypeElementImpl.Lock()
-				if this.f__type == nil {
-					this.f__type = _lz
+					if !(this.f__type == nil) {
+						this.lzd__type.Store(true)
+					}
+					this.lz_GenericFunctionTypeElementImpl.Unlock()
+				} else {
+					this.lzd__type.Store(true)
 				}
-				this.lz_GenericFunctionTypeElementImpl.Unlock()
 			}
+		}
+		if this.lzd__type.Load() {
+			return this.f__type
 		}
 		this.lz_GenericFunctionTypeElementImpl.RLock()
 		defer this.lz_GenericFunctionTypeElementImpl.RUnlock()
@@ -5040,6 +5069,7 @@ func (this *genericFunctionTypeElementImplObj) Type() FunctionType {
 
 func (this *genericFunctionTypeElementImplObj) SetType(type_ FunctionTypeImpl) {
 	rtAssertMutable(this.self)
+	this.lzd__type.Store(false)
 	this.f__type = type_
 }
 
@@ -6161,6 +6191,9 @@ type interfaceElementImplObj struct {
 	f_mixinInferenceCallback func(InterfaceElementImpl) []InterfaceTypeImpl
 	f__hasNonFinalField      bool
 	lz_InterfaceElementImpl  rtLazyLock
+	lzd__allSupertypes       rtLazyDone
+	allSupertypesIface       atomic.Pointer[[]InterfaceType]
+	imCacheF                 atomic.Pointer[imEntry]
 }
 
 func (this *interfaceElementImplObj) is_InterfaceElementImpl()     {}
@@ -6216,6 +6249,7 @@ func (this *interfaceElementImplObj) _allSupertypes() []InterfaceTypeImpl {
 }
 func (this *interfaceElementImplObj) set_allSupertypes(v []InterfaceTypeImpl) {
 	rtAssertMutable(this.self)
+	this.lzd__allSupertypes.Store(false)
 	this.f__allSupertypes = v
 }
 func (this *interfaceElementImplObj) _constructors() []ConstructorElementImpl {
@@ -6246,33 +6280,12 @@ func init_InterfaceElementImpl(this *interfaceElementImplObj, self InterfaceElem
 	init_InstanceElementImpl(&this.instanceElementImplObj, self)
 }
 
-func (this *interfaceElementImplObj) AllSupertypes() []InterfaceType {
-	return rtConvSlice[InterfaceType, InterfaceTypeImpl](func() []InterfaceTypeImpl {
-		{
-			this.lz_InterfaceElementImpl.RLock()
-			_n149 := this.f__allSupertypes == nil
-			this.lz_InterfaceElementImpl.RUnlock()
-			if _n149 {
-				_lz := this.self.Library().(LibraryElementImpl).Internal().ClassHierarchy().ImplementedInterfaces(this.self)
-				this.lz_InterfaceElementImpl.Lock()
-				if this.f__allSupertypes == nil {
-					this.f__allSupertypes = _lz
-				}
-				this.lz_InterfaceElementImpl.Unlock()
-			}
-		}
-		this.lz_InterfaceElementImpl.RLock()
-		defer this.lz_InterfaceElementImpl.RUnlock()
-		return this.f__allSupertypes
-	}())
-}
-
 func (this *interfaceElementImplObj) Children() []Element {
 	return func() []Element {
-		var _l150 []Element
-		_l150 = append(_l150, this.instanceElementImplObj.Children()...)
-		_l150 = append(_l150, rtConvSlice[Element, ConstructorElementImpl](rtConvSlice[ConstructorElementImpl, ConstructorElement](this.self.Constructors()))...)
-		return _l150
+		var _l149 []Element
+		_l149 = append(_l149, this.instanceElementImplObj.Children()...)
+		_l149 = append(_l149, rtConvSlice[Element, ConstructorElementImpl](rtConvSlice[ConstructorElementImpl, ConstructorElement](this.self.Constructors()))...)
+		return _l149
 	}()
 }
 
@@ -6292,25 +6305,25 @@ func (this *interfaceElementImplObj) SetConstructors(value []ConstructorElementI
 
 func (this *interfaceElementImplObj) FlagsForTesting() map[string]bool {
 	return func() map[string]bool {
-		_m151 := map[string]bool{}
+		_m150 := map[string]bool{}
 		{
-			for _k152, _v153 := range this.instanceElementImplObj.FlagsForTesting() {
-				_m151[_k152] = _v153
+			for _k151, _v152 := range this.instanceElementImplObj.FlagsForTesting() {
+				_m150[_k151] = _v152
 			}
 		}
-		_m151["hasNonFinalField"] = this.self.HasNonFinalField()
-		return _m151
+		_m150["hasNonFinalField"] = this.self.HasNonFinalField()
+		return _m150
 	}()
 }
 
 func (this *interfaceElementImplObj) Fragments() []Fragment {
 
 	return rtConvSlice[Fragment, InterfaceFragmentImpl](func() []InterfaceFragmentImpl {
-		var _l154 []InterfaceFragmentImpl
+		var _l153 []InterfaceFragmentImpl
 		for fragment := this.self._firstFragment().(InterfaceFragmentImpl); fragment != nil; fragment = rtAsNil[InterfaceFragmentImpl](fragment.NextFragment()) {
-			_l154 = append(_l154, fragment)
+			_l153 = append(_l153, fragment)
 		}
-		return _l154
+		return _l153
 	}())
 }
 
@@ -6359,13 +6372,13 @@ func (this *interfaceElementImplObj) IsDartCoreEnumImpl() bool {
 
 func (this *interfaceElementImplObj) Mixins() []InterfaceType {
 	{
-		_s155 := this.f_mixinInferenceCallback
-		_ = _s155
-		if _s155 != nil {
-			var mixinInferenceCallback func(InterfaceElementImpl) []InterfaceTypeImpl = _s155
+		_s154 := this.f_mixinInferenceCallback
+		_ = _s154
+		if _s154 != nil {
+			var mixinInferenceCallback func(InterfaceElementImpl) []InterfaceTypeImpl = _s154
 			var mixins []InterfaceTypeImpl = mixinInferenceCallback(this.self)
 			if mixins != nil {
-				return rtConvSlice[InterfaceType, InterfaceTypeImpl](func() []InterfaceTypeImpl { _v156 := mixins; this.f__mixins = _v156; return _v156 }())
+				return rtConvSlice[InterfaceType, InterfaceTypeImpl](func() []InterfaceTypeImpl { _v155 := mixins; this.f__mixins = _v155; return _v155 }())
 			}
 		}
 	}
@@ -6407,9 +6420,9 @@ func (this *interfaceElementImplObj) ThisType() DartType {
 			typeArguments = []TypeImpl{}
 		}
 		return func() InterfaceTypeImpl {
-			_v157 := this.self.InstantiateImpl(NullabilitySuffix_none, typeArguments)
-			this.f__thisType = _v157
-			return _v157
+			_v156 := this.self.InstantiateImpl(NullabilitySuffix_none, typeArguments)
+			this.f__thisType = _v156
+			return _v156
 		}()
 	}
 	return this.f__thisType
@@ -6465,19 +6478,19 @@ func (this *interfaceElementImplObj) InstantiateImpl(nullabilitySuffix Nullabili
 		switch nullabilitySuffix {
 		case NullabilitySuffix_none:
 			{
-				_s159 := this.f__nonNullableInstance
-				_ = _s159
-				if _s159 != nil {
-					var instance InterfaceTypeImpl = _s159
+				_s158 := this.f__nonNullableInstance
+				_ = _s158
+				if _s158 != nil {
+					var instance InterfaceTypeImpl = _s158
 					return instance
 				}
 			}
 		case NullabilitySuffix_question:
 			{
-				_s160 := this.f__nullableInstance
-				_ = _s160
-				if _s160 != nil {
-					var instance InterfaceTypeImpl = _s160
+				_s159 := this.f__nullableInstance
+				_ = _s159
+				if _s159 != nil {
+					var instance InterfaceTypeImpl = _s159
 					return instance
 				}
 			}
@@ -6546,10 +6559,6 @@ func (this *interfaceElementImplObj) LookupStaticSetter(name string, library Lib
 	}))
 }
 
-func (this *interfaceElementImplObj) ResetCachedAllSupertypes() {
-	this.f__allSupertypes = nil
-}
-
 func (this *interfaceElementImplObj) _buildMixinAppConstructors() {
 }
 
@@ -6590,14 +6599,14 @@ func init_InterfaceFragmentImpl(this *interfaceFragmentImplObj, self InterfaceFr
 
 func (this *interfaceFragmentImplObj) Children() []Fragment {
 	return func() []Fragment {
-		var _l162 []Fragment
-		_l162 = append(_l162, rtConvSlice[Fragment, ConstructorFragmentImpl](rtConvSlice[ConstructorFragmentImpl, ConstructorFragment](this.self.Constructors()))...)
-		_l162 = append(_l162, rtConvSlice[Fragment, FieldFragmentImpl](rtConvSlice[FieldFragmentImpl, FieldFragment](this.self.Fields()))...)
-		_l162 = append(_l162, rtConvSlice[Fragment, GetterFragmentImpl](rtConvSlice[GetterFragmentImpl, GetterFragment](this.self.Getters()))...)
-		_l162 = append(_l162, rtConvSlice[Fragment, MethodFragmentImpl](rtConvSlice[MethodFragmentImpl, MethodFragment](this.self.Methods()))...)
-		_l162 = append(_l162, rtConvSlice[Fragment, SetterFragmentImpl](rtConvSlice[SetterFragmentImpl, SetterFragment](this.self.Setters()))...)
-		_l162 = append(_l162, rtConvSlice[Fragment, TypeParameterFragmentImpl](rtConvSlice[TypeParameterFragmentImpl, TypeParameterFragment](this.self.TypeParameters()))...)
-		return _l162
+		var _l161 []Fragment
+		_l161 = append(_l161, rtConvSlice[Fragment, ConstructorFragmentImpl](rtConvSlice[ConstructorFragmentImpl, ConstructorFragment](this.self.Constructors()))...)
+		_l161 = append(_l161, rtConvSlice[Fragment, FieldFragmentImpl](rtConvSlice[FieldFragmentImpl, FieldFragment](this.self.Fields()))...)
+		_l161 = append(_l161, rtConvSlice[Fragment, GetterFragmentImpl](rtConvSlice[GetterFragmentImpl, GetterFragment](this.self.Getters()))...)
+		_l161 = append(_l161, rtConvSlice[Fragment, MethodFragmentImpl](rtConvSlice[MethodFragmentImpl, MethodFragment](this.self.Methods()))...)
+		_l161 = append(_l161, rtConvSlice[Fragment, SetterFragmentImpl](rtConvSlice[SetterFragmentImpl, SetterFragment](this.self.Setters()))...)
+		_l161 = append(_l161, rtConvSlice[Fragment, TypeParameterFragmentImpl](rtConvSlice[TypeParameterFragmentImpl, TypeParameterFragment](this.self.TypeParameters()))...)
+		return _l161
 	}()
 }
 
@@ -6620,8 +6629,8 @@ func (this *interfaceFragmentImplObj) SetConstructors(constructors []Constructor
 
 func (this *interfaceFragmentImplObj) DisplayName() string {
 	return func() string {
-		if _v163 := this.f_name; _v163 != nil {
-			return *_v163
+		if _v162 := this.f_name; _v162 != nil {
+			return *_v162
 		}
 		return ""
 	}()
@@ -6719,8 +6728,8 @@ func (this *internalFieldFormalParameterElementObj) is_VariableElement()        
 func (this *internalFieldFormalParameterElementObj) is_Element()                             {}
 func (this *internalFieldFormalParameterElementObj) is_FormalParameterElement()              {}
 func (this *internalFieldFormalParameterElementObj) is_LocalElement()                        {}
-func (this *internalFieldFormalParameterElementObj) is_SharedNamedFunctionParameter()        {}
 func (this *internalFieldFormalParameterElementObj) is_FieldFormalParameterElement()         {}
+func (this *internalFieldFormalParameterElementObj) Is_SharedNamedFunctionParameter()        {}
 func init_InternalFieldFormalParameterElement(this *internalFieldFormalParameterElementObj, self InternalFieldFormalParameterElement) {
 	this.self = self
 }
@@ -6731,7 +6740,7 @@ func (this *internalFieldFormalParameterElementObj) DeclarationForm() FormalPara
 
 type InternalFormalParameterElement interface {
 	FormalParameterElement
-	SharedNamedFunctionParameter
+	flow.SharedNamedFunctionParameter
 	InternalVariableElement
 	Substitute(substitution MapSubstitution) InternalFormalParameterElement
 	DeclarationForm() FormalParameterDeclarationForm
@@ -6748,7 +6757,7 @@ func (this *internalFormalParameterElementObj) is_VariableElement()             
 func (this *internalFormalParameterElementObj) is_Element()                        {}
 func (this *internalFormalParameterElementObj) is_FormalParameterElement()         {}
 func (this *internalFormalParameterElementObj) is_LocalElement()                   {}
-func (this *internalFormalParameterElementObj) is_SharedNamedFunctionParameter()   {}
+func (this *internalFormalParameterElementObj) Is_SharedNamedFunctionParameter()   {}
 func init_InternalFormalParameterElement(this *internalFormalParameterElementObj, self InternalFormalParameterElement) {
 	this.self = self
 }
@@ -6885,8 +6894,8 @@ func (this *internalSuperFormalParameterElementObj) is_VariableElement()        
 func (this *internalSuperFormalParameterElementObj) is_Element()                             {}
 func (this *internalSuperFormalParameterElementObj) is_FormalParameterElement()              {}
 func (this *internalSuperFormalParameterElementObj) is_LocalElement()                        {}
-func (this *internalSuperFormalParameterElementObj) is_SharedNamedFunctionParameter()        {}
 func (this *internalSuperFormalParameterElementObj) is_SuperFormalParameterElement()         {}
+func (this *internalSuperFormalParameterElementObj) Is_SharedNamedFunctionParameter()        {}
 func init_InternalSuperFormalParameterElement(this *internalSuperFormalParameterElementObj, self InternalSuperFormalParameterElement) {
 	this.self = self
 }
@@ -6955,11 +6964,11 @@ func (this *joinPatternVariableElementImplObj) FirstFragment() Fragment {
 
 func (this *joinPatternVariableElementImplObj) Fragments() []Fragment {
 	return rtConvSlice[Fragment, JoinPatternVariableFragmentImpl](func() []JoinPatternVariableFragmentImpl {
-		var _l164 []JoinPatternVariableFragmentImpl
+		var _l163 []JoinPatternVariableFragmentImpl
 		for fragment := this.self._firstFragment().(JoinPatternVariableFragmentImpl); fragment != nil; fragment = rtAsNil[JoinPatternVariableFragmentImpl](fragment.NextFragment()) {
-			_l164 = append(_l164, fragment)
+			_l163 = append(_l163, fragment)
 		}
-		return _l164
+		return _l163
 	}())
 }
 
@@ -7227,8 +7236,8 @@ func (this *labelFragmentImplObj) Children() []Fragment {
 
 func (this *labelFragmentImplObj) DisplayName() string {
 	return func() string {
-		if _v165 := this.f_name; _v165 != nil {
-			return *_v165
+		if _v164 := this.f_name; _v164 != nil {
+			return *_v164
 		}
 		return ""
 	}()
@@ -7421,6 +7430,11 @@ type libraryElementImplObj struct {
 	f_requirementState               LibraryElementRequirementState
 	f_internal                       LibraryElementImplInternal
 	lz_LibraryElementImpl            rtLazyLock
+	lzd__languageVersion             rtLazyDone
+	lzd__exportNamespace             rtLazyDone
+	lzd__publicNamespace             rtLazyDone
+	lzd__libraryDeclarations         rtLazyDone
+	frozenF                          atomic.Bool
 }
 
 func (this *libraryElementImplObj) is_LibraryElementImpl()    {}
@@ -7460,6 +7474,7 @@ func (this *libraryElementImplObj) _languageVersion() LibraryLanguageVersion {
 }
 func (this *libraryElementImplObj) set_languageVersion(v LibraryLanguageVersion) {
 	rtAssertMutable(this.self)
+	this.lzd__languageVersion.Store(false)
 	this.f__languageVersion = v
 }
 func (this *libraryElementImplObj) HasTypeProviderSystemSet() bool {
@@ -7575,11 +7590,13 @@ func (this *libraryElementImplObj) set_typeAliases(v []TypeAliasElementImpl) {
 func (this *libraryElementImplObj) _exportNamespace() Namespace { return this.f__exportNamespace }
 func (this *libraryElementImplObj) set_exportNamespace(v Namespace) {
 	rtAssertMutable(this.self)
+	this.lzd__exportNamespace.Store(false)
 	this.f__exportNamespace = v
 }
 func (this *libraryElementImplObj) _publicNamespace() Namespace { return this.f__publicNamespace }
 func (this *libraryElementImplObj) set_publicNamespace(v Namespace) {
 	rtAssertMutable(this.self)
+	this.lzd__publicNamespace.Store(false)
 	this.f__publicNamespace = v
 }
 func (this *libraryElementImplObj) _fieldNameNonPromotabilityInfo() map[string]FieldNameNonPromotabilityInfo {
@@ -7594,6 +7611,7 @@ func (this *libraryElementImplObj) _libraryDeclarations() LibraryDeclarations {
 }
 func (this *libraryElementImplObj) set_libraryDeclarations(v LibraryDeclarations) {
 	rtAssertMutable(this.self)
+	this.lzd__libraryDeclarations.Store(false)
 	this.f__libraryDeclarations = v
 }
 func (this *libraryElementImplObj) Manifest() LibraryManifestHandle { return this.f_manifest }
@@ -7647,18 +7665,18 @@ func (this *libraryElementImplObj) BaseElement() Element {
 
 func (this *libraryElementImplObj) Children() []Element {
 	return func() []Element {
-		var _l166 []Element
-		_l166 = append(_l166, rtConvSlice[Element, ClassElementImpl](rtConvSlice[ClassElementImpl, ClassElement](this.self.Classes()))...)
-		_l166 = append(_l166, rtConvSlice[Element, EnumElementImpl](rtConvSlice[EnumElementImpl, EnumElement](this.self.Enums()))...)
-		_l166 = append(_l166, rtConvSlice[Element, ExtensionElementImpl](rtConvSlice[ExtensionElementImpl, ExtensionElement](this.self.Extensions()))...)
-		_l166 = append(_l166, rtConvSlice[Element, ExtensionTypeElementImpl](rtConvSlice[ExtensionTypeElementImpl, ExtensionTypeElement](this.self.ExtensionTypes()))...)
-		_l166 = append(_l166, rtConvSlice[Element, GetterElementImpl](rtConvSlice[GetterElementImpl, GetterElement](this.self.Getters()))...)
-		_l166 = append(_l166, rtConvSlice[Element, MixinElementImpl](rtConvSlice[MixinElementImpl, MixinElement](this.self.Mixins()))...)
-		_l166 = append(_l166, rtConvSlice[Element, SetterElementImpl](rtConvSlice[SetterElementImpl, SetterElement](this.self.Setters()))...)
-		_l166 = append(_l166, rtConvSlice[Element, TopLevelFunctionElementImpl](rtConvSlice[TopLevelFunctionElementImpl, TopLevelFunctionElement](this.self.TopLevelFunctions()))...)
-		_l166 = append(_l166, rtConvSlice[Element, TopLevelVariableElementImpl](rtConvSlice[TopLevelVariableElementImpl, TopLevelVariableElement](this.self.TopLevelVariables()))...)
-		_l166 = append(_l166, rtConvSlice[Element, TypeAliasElementImpl](rtConvSlice[TypeAliasElementImpl, TypeAliasElement](this.self.TypeAliases()))...)
-		return _l166
+		var _l165 []Element
+		_l165 = append(_l165, rtConvSlice[Element, ClassElementImpl](rtConvSlice[ClassElementImpl, ClassElement](this.self.Classes()))...)
+		_l165 = append(_l165, rtConvSlice[Element, EnumElementImpl](rtConvSlice[EnumElementImpl, EnumElement](this.self.Enums()))...)
+		_l165 = append(_l165, rtConvSlice[Element, ExtensionElementImpl](rtConvSlice[ExtensionElementImpl, ExtensionElement](this.self.Extensions()))...)
+		_l165 = append(_l165, rtConvSlice[Element, ExtensionTypeElementImpl](rtConvSlice[ExtensionTypeElementImpl, ExtensionTypeElement](this.self.ExtensionTypes()))...)
+		_l165 = append(_l165, rtConvSlice[Element, GetterElementImpl](rtConvSlice[GetterElementImpl, GetterElement](this.self.Getters()))...)
+		_l165 = append(_l165, rtConvSlice[Element, MixinElementImpl](rtConvSlice[MixinElementImpl, MixinElement](this.self.Mixins()))...)
+		_l165 = append(_l165, rtConvSlice[Element, SetterElementImpl](rtConvSlice[SetterElementImpl, SetterElement](this.self.Setters()))...)
+		_l165 = append(_l165, rtConvSlice[Element, TopLevelFunctionElementImpl](rtConvSlice[TopLevelFunctionElementImpl, TopLevelFunctionElement](this.self.TopLevelFunctions()))...)
+		_l165 = append(_l165, rtConvSlice[Element, TopLevelVariableElementImpl](rtConvSlice[TopLevelVariableElementImpl, TopLevelVariableElement](this.self.TopLevelVariables()))...)
+		_l165 = append(_l165, rtConvSlice[Element, TypeAliasElementImpl](rtConvSlice[TypeAliasElementImpl, TypeAliasElement](this.self.TypeAliases()))...)
+		return _l165
 	}()
 }
 
@@ -7728,17 +7746,28 @@ func (this *libraryElementImplObj) ExportNamespace() Namespace {
 
 	return NewRecordingExportNamespace(func() Namespace {
 		{
-			this.lz_LibraryElementImpl.RLock()
-			_n167 := this.f__exportNamespace == nil
-			this.lz_LibraryElementImpl.RUnlock()
-			if _n167 {
-				_lz := NewNamespace(map[string]Element{})
-				this.lz_LibraryElementImpl.Lock()
-				if this.f__exportNamespace == nil {
-					this.f__exportNamespace = _lz
+			if !this.lzd__exportNamespace.Load() {
+				this.lz_LibraryElementImpl.RLock()
+				_n166 := this.f__exportNamespace == nil
+				this.lz_LibraryElementImpl.RUnlock()
+				if _n166 {
+					_lz := NewNamespace(map[string]Element{})
+					this.lz_LibraryElementImpl.Lock()
+					if this.f__exportNamespace == nil {
+						this.lzd__exportNamespace.Store(false)
+						this.f__exportNamespace = _lz
+					}
+					if !(this.f__exportNamespace == nil) {
+						this.lzd__exportNamespace.Store(true)
+					}
+					this.lz_LibraryElementImpl.Unlock()
+				} else {
+					this.lzd__exportNamespace.Store(true)
 				}
-				this.lz_LibraryElementImpl.Unlock()
 			}
+		}
+		if this.lzd__exportNamespace.Load() {
+			return this.f__exportNamespace
 		}
 		this.lz_LibraryElementImpl.RLock()
 		defer this.lz_LibraryElementImpl.RUnlock()
@@ -7748,6 +7777,7 @@ func (this *libraryElementImplObj) ExportNamespace() Namespace {
 
 func (this *libraryElementImplObj) SetExportNamespace(exportNamespace Namespace) {
 	rtAssertMutable(this.self)
+	this.lzd__exportNamespace.Store(false)
 	this.f__exportNamespace = exportNamespace
 }
 
@@ -7798,14 +7828,14 @@ func (this *libraryElementImplObj) SetFirstFragment(value LibraryFragmentImpl) {
 
 func (this *libraryElementImplObj) FlagsForTesting() map[string]bool {
 	return func() map[string]bool {
-		_m168 := map[string]bool{}
+		_m167 := map[string]bool{}
 		{
-			for _k169, _v170 := range this.elementImplObj.FlagsForTesting() {
-				_m168[_k169] = _v170
+			for _k168, _v169 := range this.elementImplObj.FlagsForTesting() {
+				_m167[_k168] = _v169
 			}
 		}
-		_m168["isSynthetic"] = this.self.IsSynthetic()
-		return _m168
+		_m167["isSynthetic"] = this.self.IsSynthetic()
+		return _m167
 	}()
 }
 
@@ -7866,17 +7896,28 @@ func (this *libraryElementImplObj) LanguageVersion() LibraryLanguageVersion {
 
 	return func() LibraryLanguageVersion {
 		{
-			this.lz_LibraryElementImpl.RLock()
-			_n171 := this.f__languageVersion == nil
-			this.lz_LibraryElementImpl.RUnlock()
-			if _n171 {
-				_lz := NewLibraryLanguageVersion(nil, ExperimentStatus_currentVersion)
-				this.lz_LibraryElementImpl.Lock()
-				if this.f__languageVersion == nil {
-					this.f__languageVersion = _lz
+			if !this.lzd__languageVersion.Load() {
+				this.lz_LibraryElementImpl.RLock()
+				_n170 := this.f__languageVersion == nil
+				this.lz_LibraryElementImpl.RUnlock()
+				if _n170 {
+					_lz := NewLibraryLanguageVersion(nil, ExperimentStatus_currentVersion)
+					this.lz_LibraryElementImpl.Lock()
+					if this.f__languageVersion == nil {
+						this.lzd__languageVersion.Store(false)
+						this.f__languageVersion = _lz
+					}
+					if !(this.f__languageVersion == nil) {
+						this.lzd__languageVersion.Store(true)
+					}
+					this.lz_LibraryElementImpl.Unlock()
+				} else {
+					this.lzd__languageVersion.Store(true)
 				}
-				this.lz_LibraryElementImpl.Unlock()
 			}
+		}
+		if this.lzd__languageVersion.Load() {
+			return this.f__languageVersion
 		}
 		this.lz_LibraryElementImpl.RLock()
 		defer this.lz_LibraryElementImpl.RUnlock()
@@ -7886,6 +7927,7 @@ func (this *libraryElementImplObj) LanguageVersion() LibraryLanguageVersion {
 
 func (this *libraryElementImplObj) SetLanguageVersion(languageVersion LibraryLanguageVersion) {
 	rtAssertMutable(this.self)
+	this.lzd__languageVersion.Store(false)
 	this.f__languageVersion = languageVersion
 }
 
@@ -7896,17 +7938,28 @@ func (this *libraryElementImplObj) Library() LibraryElement {
 func (this *libraryElementImplObj) LibraryDeclarations() LibraryDeclarations {
 	return func() LibraryDeclarations {
 		{
-			this.lz_LibraryElementImpl.RLock()
-			_n172 := this.f__libraryDeclarations == nil
-			this.lz_LibraryElementImpl.RUnlock()
-			if _n172 {
-				_lz := NewLibraryDeclarations(this.self)
-				this.lz_LibraryElementImpl.Lock()
-				if this.f__libraryDeclarations == nil {
-					this.f__libraryDeclarations = _lz
+			if !this.lzd__libraryDeclarations.Load() {
+				this.lz_LibraryElementImpl.RLock()
+				_n171 := this.f__libraryDeclarations == nil
+				this.lz_LibraryElementImpl.RUnlock()
+				if _n171 {
+					_lz := NewLibraryDeclarations(this.self)
+					this.lz_LibraryElementImpl.Lock()
+					if this.f__libraryDeclarations == nil {
+						this.lzd__libraryDeclarations.Store(false)
+						this.f__libraryDeclarations = _lz
+					}
+					if !(this.f__libraryDeclarations == nil) {
+						this.lzd__libraryDeclarations.Store(true)
+					}
+					this.lz_LibraryElementImpl.Unlock()
+				} else {
+					this.lzd__libraryDeclarations.Store(true)
 				}
-				this.lz_LibraryElementImpl.Unlock()
 			}
+		}
+		if this.lzd__libraryDeclarations.Load() {
+			return this.f__libraryDeclarations
 		}
 		this.lz_LibraryElementImpl.RLock()
 		defer this.lz_LibraryElementImpl.RUnlock()
@@ -7980,17 +8033,28 @@ func (this *libraryElementImplObj) PublicNamespace() Namespace {
 
 	return func() Namespace {
 		{
-			this.lz_LibraryElementImpl.RLock()
-			_n173 := this.f__publicNamespace == nil
-			this.lz_LibraryElementImpl.RUnlock()
-			if _n173 {
-				_lz := NewNamespaceBuilder().CreatePublicNamespaceForLibrary(this.self)
-				this.lz_LibraryElementImpl.Lock()
-				if this.f__publicNamespace == nil {
-					this.f__publicNamespace = _lz
+			if !this.lzd__publicNamespace.Load() {
+				this.lz_LibraryElementImpl.RLock()
+				_n172 := this.f__publicNamespace == nil
+				this.lz_LibraryElementImpl.RUnlock()
+				if _n172 {
+					_lz := NewNamespaceBuilder().CreatePublicNamespaceForLibrary(this.self)
+					this.lz_LibraryElementImpl.Lock()
+					if this.f__publicNamespace == nil {
+						this.lzd__publicNamespace.Store(false)
+						this.f__publicNamespace = _lz
+					}
+					if !(this.f__publicNamespace == nil) {
+						this.lzd__publicNamespace.Store(true)
+					}
+					this.lz_LibraryElementImpl.Unlock()
+				} else {
+					this.lzd__publicNamespace.Store(true)
 				}
-				this.lz_LibraryElementImpl.Unlock()
 			}
+		}
+		if this.lzd__publicNamespace.Load() {
+			return this.f__publicNamespace
 		}
 		this.lz_LibraryElementImpl.RLock()
 		defer this.lz_LibraryElementImpl.RUnlock()
@@ -8000,6 +8064,7 @@ func (this *libraryElementImplObj) PublicNamespace() Namespace {
 
 func (this *libraryElementImplObj) SetPublicNamespace(publicNamespace Namespace) {
 	rtAssertMutable(this.self)
+	this.lzd__publicNamespace.Store(false)
 	this.f__publicNamespace = publicNamespace
 }
 
@@ -8063,10 +8128,10 @@ func (this *libraryElementImplObj) Uri() string {
 
 func (this *libraryElementImplObj) _fragments() []LibraryFragmentImpl {
 	return func() []LibraryFragmentImpl {
-		var _l174 []LibraryFragmentImpl
-		_l174 = append(_l174, this.f__firstFragment)
-		_l174 = append(_l174, this.self._partUnits()...)
-		return _l174
+		var _l173 []LibraryFragmentImpl
+		_l173 = append(_l173, this.f__firstFragment)
+		_l173 = append(_l173, this.self._partUnits()...)
+		return _l173
 	}()
 }
 
@@ -8076,10 +8141,10 @@ func (this *libraryElementImplObj) _partUnits() []LibraryFragmentImpl {
 	visitParts = func(unit LibraryFragmentImpl) {
 		for _, part := range unit.Parts() {
 			{
-				_s175 := part.Uri()
-				_ = _s175
-				if rtIs[DirectiveUriWithUnitImpl](_s175) {
-					var uri DirectiveUriWithUnitImpl = _s175.(DirectiveUriWithUnitImpl)
+				_s174 := part.Uri()
+				_ = _s174
+				if rtIs[DirectiveUriWithUnitImpl](_s174) {
+					var uri DirectiveUriWithUnitImpl = _s174.(DirectiveUriWithUnitImpl)
 					var unit LibraryFragmentImpl = uri.LibraryFragment().(LibraryFragmentImpl)
 					result = append(result, unit)
 					visitParts(unit)
@@ -8242,6 +8307,7 @@ func (this *libraryElementImplObj) RecordGetDeclaredClass(name string) {
 }
 
 func (this *libraryElementImplObj) ResetScope() {
+	this.lzd__libraryDeclarations.Store(false)
 	this.f__libraryDeclarations = nil
 	for _, fragment := range rtConvSlice[LibraryFragmentImpl, Fragment](this.self.Fragments()) {
 		fragment.set_scope(nil)
@@ -8341,8 +8407,8 @@ func (this *libraryElementImplInternalObj) AllUnitSourceUris() []string {
 	var appendUnitUris func(fragment LibraryFragmentImpl, partDirectiveUri DirectiveUri)
 	appendUnitUris = func(fragment LibraryFragmentImpl, partDirectiveUri DirectiveUri) {
 		fragment = func() LibraryFragmentImpl {
-			if _v176 := fragment; _v176 != nil {
-				return _v176
+			if _v175 := fragment; _v175 != nil {
+				return _v175
 			}
 			return (func() LibraryFragmentImpl {
 				if rtIs[DirectiveUriWithUnitImpl](partDirectiveUri) {
@@ -8415,10 +8481,10 @@ func NewLibraryExportImpl(combinators []NamespaceCombinator, exportKeywordOffset
 
 func (this *libraryExportImplObj) ExportedLibrary() LibraryElement {
 	{
-		_s177 := this.f_uri
-		_ = _s177
-		if rtIs[DirectiveUriWithLibraryImpl](_s177) {
-			var uri DirectiveUriWithLibraryImpl = _s177.(DirectiveUriWithLibraryImpl)
+		_s176 := this.f_uri
+		_ = _s176
+		if rtIs[DirectiveUriWithLibraryImpl](_s176) {
+			var uri DirectiveUriWithLibraryImpl = _s176.(DirectiveUriWithLibraryImpl)
 			return uri.Library().(LibraryElementImpl)
 		}
 	}
@@ -8522,6 +8588,8 @@ type libraryFragmentImplObj struct {
 	f__variables                 []TopLevelVariableFragmentImpl
 	f__scope                     LibraryFragmentScope
 	lz_LibraryFragmentImpl       rtLazyLock
+	lzd__libraryImportPrefixes   rtLazyDone
+	lzd__scope                   rtLazyDone
 }
 
 func (this *libraryFragmentImplObj) is_LibraryFragmentImpl() {}
@@ -8554,6 +8622,7 @@ func (this *libraryFragmentImplObj) _libraryImportPrefixes() []PrefixElementImpl
 }
 func (this *libraryFragmentImplObj) set_libraryImportPrefixes(v []PrefixElementImpl) {
 	rtAssertMutable(this.self)
+	this.lzd__libraryImportPrefixes.Store(false)
 	this.f__libraryImportPrefixes = v
 }
 func (this *libraryFragmentImplObj) _libraryImportPrefixesById() map[string]PrefixElementImpl {
@@ -8629,6 +8698,7 @@ func (this *libraryFragmentImplObj) set_variables(v []TopLevelVariableFragmentIm
 func (this *libraryFragmentImplObj) _scope() LibraryFragmentScope { return this.f__scope }
 func (this *libraryFragmentImplObj) set_scope(v LibraryFragmentScope) {
 	rtAssertMutable(this.self)
+	this.lzd__scope.Store(false)
 	this.f__scope = v
 }
 func init_LibraryFragmentImpl(this *libraryFragmentImplObj, self LibraryFragmentImpl, library LibraryElementImpl, lineInfo LineInfo, source Source) {
@@ -8665,27 +8735,27 @@ func (this *libraryFragmentImplObj) AccessibleExtensions() []ExtensionElement {
 
 func (this *libraryFragmentImplObj) Accessors() []PropertyAccessorFragmentImpl {
 	return func() []PropertyAccessorFragmentImpl {
-		var _l178 []PropertyAccessorFragmentImpl
-		_l178 = append(_l178, rtConvSlice[PropertyAccessorFragmentImpl, GetterFragmentImpl](rtConvSlice[GetterFragmentImpl, GetterFragment](this.self.Getters()))...)
-		_l178 = append(_l178, rtConvSlice[PropertyAccessorFragmentImpl, SetterFragmentImpl](rtConvSlice[SetterFragmentImpl, SetterFragment](this.self.Setters()))...)
-		return _l178
+		var _l177 []PropertyAccessorFragmentImpl
+		_l177 = append(_l177, rtConvSlice[PropertyAccessorFragmentImpl, GetterFragmentImpl](rtConvSlice[GetterFragmentImpl, GetterFragment](this.self.Getters()))...)
+		_l177 = append(_l177, rtConvSlice[PropertyAccessorFragmentImpl, SetterFragmentImpl](rtConvSlice[SetterFragmentImpl, SetterFragment](this.self.Setters()))...)
+		return _l177
 	}()
 }
 
 func (this *libraryFragmentImplObj) Children() []Fragment {
 	return func() []Fragment {
-		var _l179 []Fragment
-		_l179 = append(_l179, rtConvSlice[Fragment, ClassFragmentImpl](rtConvSlice[ClassFragmentImpl, ClassFragment](this.self.Classes()))...)
-		_l179 = append(_l179, rtConvSlice[Fragment, EnumFragmentImpl](rtConvSlice[EnumFragmentImpl, EnumFragment](this.self.Enums()))...)
-		_l179 = append(_l179, rtConvSlice[Fragment, ExtensionFragmentImpl](rtConvSlice[ExtensionFragmentImpl, ExtensionFragment](this.self.Extensions()))...)
-		_l179 = append(_l179, rtConvSlice[Fragment, ExtensionTypeFragmentImpl](rtConvSlice[ExtensionTypeFragmentImpl, ExtensionTypeFragment](this.self.ExtensionTypes()))...)
-		_l179 = append(_l179, rtConvSlice[Fragment, TopLevelFunctionFragmentImpl](rtConvSlice[TopLevelFunctionFragmentImpl, TopLevelFunctionFragment](this.self.Functions()))...)
-		_l179 = append(_l179, rtConvSlice[Fragment, GetterFragmentImpl](rtConvSlice[GetterFragmentImpl, GetterFragment](this.self.Getters()))...)
-		_l179 = append(_l179, rtConvSlice[Fragment, MixinFragmentImpl](rtConvSlice[MixinFragmentImpl, MixinFragment](this.self.Mixins()))...)
-		_l179 = append(_l179, rtConvSlice[Fragment, SetterFragmentImpl](rtConvSlice[SetterFragmentImpl, SetterFragment](this.self.Setters()))...)
-		_l179 = append(_l179, rtConvSlice[Fragment, TypeAliasFragmentImpl](rtConvSlice[TypeAliasFragmentImpl, TypeAliasFragment](this.self.TypeAliases()))...)
-		_l179 = append(_l179, rtConvSlice[Fragment, TopLevelVariableFragmentImpl](rtConvSlice[TopLevelVariableFragmentImpl, TopLevelVariableFragment](this.self.TopLevelVariables()))...)
-		return _l179
+		var _l178 []Fragment
+		_l178 = append(_l178, rtConvSlice[Fragment, ClassFragmentImpl](rtConvSlice[ClassFragmentImpl, ClassFragment](this.self.Classes()))...)
+		_l178 = append(_l178, rtConvSlice[Fragment, EnumFragmentImpl](rtConvSlice[EnumFragmentImpl, EnumFragment](this.self.Enums()))...)
+		_l178 = append(_l178, rtConvSlice[Fragment, ExtensionFragmentImpl](rtConvSlice[ExtensionFragmentImpl, ExtensionFragment](this.self.Extensions()))...)
+		_l178 = append(_l178, rtConvSlice[Fragment, ExtensionTypeFragmentImpl](rtConvSlice[ExtensionTypeFragmentImpl, ExtensionTypeFragment](this.self.ExtensionTypes()))...)
+		_l178 = append(_l178, rtConvSlice[Fragment, TopLevelFunctionFragmentImpl](rtConvSlice[TopLevelFunctionFragmentImpl, TopLevelFunctionFragment](this.self.Functions()))...)
+		_l178 = append(_l178, rtConvSlice[Fragment, GetterFragmentImpl](rtConvSlice[GetterFragmentImpl, GetterFragment](this.self.Getters()))...)
+		_l178 = append(_l178, rtConvSlice[Fragment, MixinFragmentImpl](rtConvSlice[MixinFragmentImpl, MixinFragment](this.self.Mixins()))...)
+		_l178 = append(_l178, rtConvSlice[Fragment, SetterFragmentImpl](rtConvSlice[SetterFragmentImpl, SetterFragment](this.self.Setters()))...)
+		_l178 = append(_l178, rtConvSlice[Fragment, TypeAliasFragmentImpl](rtConvSlice[TypeAliasFragmentImpl, TypeAliasFragment](this.self.TypeAliases()))...)
+		_l178 = append(_l178, rtConvSlice[Fragment, TopLevelVariableFragmentImpl](rtConvSlice[TopLevelVariableFragmentImpl, TopLevelVariableFragment](this.self.TopLevelVariables()))...)
+		return _l178
 	}()
 }
 
@@ -8751,14 +8821,14 @@ func (this *libraryFragmentImplObj) SetExtensionTypes(fragments []ExtensionTypeF
 
 func (this *libraryFragmentImplObj) FlagsForTesting() map[string]bool {
 	return func() map[string]bool {
-		_m180 := map[string]bool{}
+		_m179 := map[string]bool{}
 		{
-			for _k181, _v182 := range this.fragmentImplObj.FlagsForTesting() {
-				_m180[_k181] = _v182
+			for _k180, _v181 := range this.fragmentImplObj.FlagsForTesting() {
+				_m179[_k180] = _v181
 			}
 		}
-		_m180["isOriginNotExistingFile"] = this.self.IsOriginNotExistingFile()
-		return _m180
+		_m179["isOriginNotExistingFile"] = this.self.IsOriginNotExistingFile()
+		return _m179
 	}()
 }
 
@@ -8831,8 +8901,8 @@ func (this *libraryFragmentImplObj) SetLibraryImports(imports []LibraryImportImp
 	rtAssertMutable(this.self)
 	for _, importElement := range imports {
 		importElement.SetLibraryFragment(this.self)
-		if _na183 := rtAsNil[PrefixFragmentImpl](importElement.Prefix()); _na183 != nil {
-			_na183.SetEnclosingFragment(this.self)
+		if _na182 := rtAsNil[PrefixFragmentImpl](importElement.Prefix()); _na182 != nil {
+			_na182.SetEnclosingFragment(this.self)
 		}
 	}
 	this.f__libraryImports = imports
@@ -8887,10 +8957,10 @@ func (this *libraryFragmentImplObj) SetParts(parts []PartIncludeImpl) {
 	for _, part := range parts {
 		part.SetLibraryFragment(this.self)
 		{
-			_s184 := part.Uri()
-			_ = _s184
-			if rtIs[DirectiveUriWithUnitImpl](_s184) {
-				var uri DirectiveUriWithUnitImpl = _s184.(DirectiveUriWithUnitImpl)
+			_s183 := part.Uri()
+			_ = _s183
+			if rtIs[DirectiveUriWithUnitImpl](_s183) {
+				var uri DirectiveUriWithUnitImpl = _s183.(DirectiveUriWithUnitImpl)
 				uri.LibraryFragment().(LibraryFragmentImpl).SetEnclosingFragment(this.self)
 			}
 		}
@@ -8901,17 +8971,28 @@ func (this *libraryFragmentImplObj) SetParts(parts []PartIncludeImpl) {
 func (this *libraryFragmentImplObj) Prefixes() []PrefixElement {
 	return rtConvSlice[PrefixElement, PrefixElementImpl](func() []PrefixElementImpl {
 		{
-			this.lz_LibraryFragmentImpl.RLock()
-			_n185 := this.f__libraryImportPrefixes == nil
-			this.lz_LibraryFragmentImpl.RUnlock()
-			if _n185 {
-				_lz := this.self._buildLibraryImportPrefixes()
-				this.lz_LibraryFragmentImpl.Lock()
-				if this.f__libraryImportPrefixes == nil {
-					this.f__libraryImportPrefixes = _lz
+			if !this.lzd__libraryImportPrefixes.Load() {
+				this.lz_LibraryFragmentImpl.RLock()
+				_n184 := this.f__libraryImportPrefixes == nil
+				this.lz_LibraryFragmentImpl.RUnlock()
+				if _n184 {
+					_lz := this.self._buildLibraryImportPrefixes()
+					this.lz_LibraryFragmentImpl.Lock()
+					if this.f__libraryImportPrefixes == nil {
+						this.lzd__libraryImportPrefixes.Store(false)
+						this.f__libraryImportPrefixes = _lz
+					}
+					if !(this.f__libraryImportPrefixes == nil) {
+						this.lzd__libraryImportPrefixes.Store(true)
+					}
+					this.lz_LibraryFragmentImpl.Unlock()
+				} else {
+					this.lzd__libraryImportPrefixes.Store(true)
 				}
-				this.lz_LibraryFragmentImpl.Unlock()
 			}
+		}
+		if this.lzd__libraryImportPrefixes.Load() {
+			return this.f__libraryImportPrefixes
 		}
 		this.lz_LibraryFragmentImpl.RLock()
 		defer this.lz_LibraryFragmentImpl.RUnlock()
@@ -8931,17 +9012,28 @@ func (this *libraryFragmentImplObj) PreviousFragment() Fragment {
 func (this *libraryFragmentImplObj) Scope() Scope {
 	return func() LibraryFragmentScope {
 		{
-			this.lz_LibraryFragmentImpl.RLock()
-			_n186 := this.f__scope == nil
-			this.lz_LibraryFragmentImpl.RUnlock()
-			if _n186 {
-				_lz := NewLibraryFragmentScope(this.self)
-				this.lz_LibraryFragmentImpl.Lock()
-				if this.f__scope == nil {
-					this.f__scope = _lz
+			if !this.lzd__scope.Load() {
+				this.lz_LibraryFragmentImpl.RLock()
+				_n185 := this.f__scope == nil
+				this.lz_LibraryFragmentImpl.RUnlock()
+				if _n185 {
+					_lz := NewLibraryFragmentScope(this.self)
+					this.lz_LibraryFragmentImpl.Lock()
+					if this.f__scope == nil {
+						this.lzd__scope.Store(false)
+						this.f__scope = _lz
+					}
+					if !(this.f__scope == nil) {
+						this.lzd__scope.Store(true)
+					}
+					this.lz_LibraryFragmentImpl.Unlock()
+				} else {
+					this.lzd__scope.Store(true)
 				}
-				this.lz_LibraryFragmentImpl.Unlock()
 			}
+		}
+		if this.lzd__scope.Load() {
+			return this.f__scope
 		}
 		this.lz_LibraryFragmentImpl.RLock()
 		defer this.lz_LibraryFragmentImpl.RUnlock()
@@ -9074,6 +9166,7 @@ func (this *libraryFragmentImplObj) BindLibraryImportPrefixElement(fragment Pref
 		element.AddFragment(fragment)
 	}
 	fragment.SetElement(element)
+	this.lzd__libraryImportPrefixes.Store(false)
 	this.f__libraryImportPrefixes = nil
 	return element
 }
@@ -9086,13 +9179,13 @@ func (this *libraryFragmentImplObj) ShouldIgnoreUndefined(name string, prefix *s
 	for _, libraryFragment := range CompilationUnitElementImplExtension_withEnclosing(this.self) {
 		for _, importElement := range rtConvSlice[LibraryImportImpl, LibraryImport](libraryFragment.LibraryImports()) {
 			if rtPtrEqP(func() *string {
-				if _t187 := func() PrefixElementImpl {
-					if _t188 := rtAsNil[PrefixFragmentImpl](importElement.Prefix()); _t188 != nil {
-						return _t188.Element().(PrefixElementImpl)
+				if _t186 := func() PrefixElementImpl {
+					if _t187 := rtAsNil[PrefixFragmentImpl](importElement.Prefix()); _t187 != nil {
+						return _t187.Element().(PrefixElementImpl)
 					}
 					return nil
-				}(); _t187 != nil {
-					return _t187.Name()
+				}(); _t186 != nil {
+					return _t186.Name()
 				}
 				return nil
 			}(), prefix) {
@@ -9126,8 +9219,8 @@ func (this *libraryFragmentImplObj) _buildLibraryImportPrefixes() []PrefixElemen
 	var prefixes map[PrefixElementImpl]struct{} = map[PrefixElementImpl]struct{}{}
 	for _, import_ := range rtConvSlice[LibraryImportImpl, LibraryImport](this.self.LibraryImports()) {
 		var prefix PrefixElementImpl = func() PrefixElementImpl {
-			if _t189 := rtAsNil[PrefixFragmentImpl](import_.Prefix()); _t189 != nil {
-				return _t189.Element().(PrefixElementImpl)
+			if _t188 := rtAsNil[PrefixFragmentImpl](import_.Prefix()); _t188 != nil {
+				return _t188.Element().(PrefixElementImpl)
 			}
 			return nil
 		}()
@@ -9155,6 +9248,7 @@ type libraryImportImplObj struct {
 	f_prefix              PrefixFragmentImpl
 	f__namespace          Namespace
 	lz_LibraryImportImpl  rtLazyLock
+	lzd__namespace        rtLazyDone
 }
 
 func (this *libraryImportImplObj) is_LibraryImportImpl()              {}
@@ -9176,6 +9270,7 @@ func (this *libraryImportImplObj) Prefix() PrefixFragment { return this.f_prefix
 func (this *libraryImportImplObj) _namespace() Namespace  { return this.f__namespace }
 func (this *libraryImportImplObj) set_namespace(v Namespace) {
 	rtAssertMutable(this.self)
+	this.lzd__namespace.Store(false)
 	this.f__namespace = v
 }
 func init_LibraryImportImpl(this *libraryImportImplObj, self LibraryImportImpl, combinators []NamespaceCombinator, importKeywordOffset int, isSynthetic bool, prefix PrefixFragmentImpl, uri DirectiveUri) {
@@ -9195,10 +9290,10 @@ func NewLibraryImportImpl(combinators []NamespaceCombinator, importKeywordOffset
 
 func (this *libraryImportImplObj) ImportedLibrary() LibraryElement {
 	{
-		_s190 := this.f_uri
-		_ = _s190
-		if rtIs[DirectiveUriWithLibraryImpl](_s190) {
-			var uri DirectiveUriWithLibraryImpl = _s190.(DirectiveUriWithLibraryImpl)
+		_s189 := this.f_uri
+		_ = _s189
+		if rtIs[DirectiveUriWithLibraryImpl](_s189) {
+			var uri DirectiveUriWithLibraryImpl = _s189.(DirectiveUriWithLibraryImpl)
 			return uri.Library().(LibraryElementImpl)
 		}
 	}
@@ -9210,17 +9305,28 @@ func (this *libraryImportImplObj) Namespace() Namespace {
 	if rtIs[DirectiveUriWithLibraryImpl](uri) {
 		return func() Namespace {
 			{
-				this.lz_LibraryImportImpl.RLock()
-				_n191 := this.f__namespace == nil
-				this.lz_LibraryImportImpl.RUnlock()
-				if _n191 {
-					_lz := NewNamespaceBuilder().CreateImportNamespaceForDirective(this.f_combinators, uri.(DirectiveUriWithLibraryImpl).Library().(LibraryElementImpl), this.f_prefix)
-					this.lz_LibraryImportImpl.Lock()
-					if this.f__namespace == nil {
-						this.f__namespace = _lz
+				if !this.lzd__namespace.Load() {
+					this.lz_LibraryImportImpl.RLock()
+					_n190 := this.f__namespace == nil
+					this.lz_LibraryImportImpl.RUnlock()
+					if _n190 {
+						_lz := NewNamespaceBuilder().CreateImportNamespaceForDirective(this.f_combinators, uri.(DirectiveUriWithLibraryImpl).Library().(LibraryElementImpl), this.f_prefix)
+						this.lz_LibraryImportImpl.Lock()
+						if this.f__namespace == nil {
+							this.lzd__namespace.Store(false)
+							this.f__namespace = _lz
+						}
+						if !(this.f__namespace == nil) {
+							this.lzd__namespace.Store(true)
+						}
+						this.lz_LibraryImportImpl.Unlock()
+					} else {
+						this.lzd__namespace.Store(true)
 					}
-					this.lz_LibraryImportImpl.Unlock()
 				}
+			}
+			if this.lzd__namespace.Load() {
+				return this.f__namespace
 			}
 			this.lz_LibraryImportImpl.RLock()
 			defer this.lz_LibraryImportImpl.RUnlock()
@@ -9247,6 +9353,7 @@ type loadLibraryFunctionProviderObj struct {
 	f_elementReference             TopLevelReference
 	f__element                     TopLevelFunctionElementImpl
 	lz_LoadLibraryFunctionProvider rtLazyLock
+	lzd__element                   rtLazyDone
 }
 
 func (this *loadLibraryFunctionProviderObj) is_LoadLibraryFunctionProvider() {}
@@ -9258,6 +9365,7 @@ func (this *loadLibraryFunctionProviderObj) _element() TopLevelFunctionElementIm
 }
 func (this *loadLibraryFunctionProviderObj) set_element(v TopLevelFunctionElementImpl) {
 	rtAssertMutable(this.self)
+	this.lzd__element.Store(false)
 	this.f__element = v
 }
 func init_LoadLibraryFunctionProvider(this *loadLibraryFunctionProviderObj, self LoadLibraryFunctionProvider, elementReference TopLevelReference) {
@@ -9274,17 +9382,28 @@ func NewLoadLibraryFunctionProvider(elementReference TopLevelReference) LoadLibr
 func (this *loadLibraryFunctionProviderObj) GetElement(library LibraryElementImpl) TopLevelFunctionElementImpl {
 	return func() TopLevelFunctionElementImpl {
 		{
-			this.lz_LoadLibraryFunctionProvider.RLock()
-			_n192 := this.f__element == nil
-			this.lz_LoadLibraryFunctionProvider.RUnlock()
-			if _n192 {
-				_lz := this.self._create(library)
-				this.lz_LoadLibraryFunctionProvider.Lock()
-				if this.f__element == nil {
-					this.f__element = _lz
+			if !this.lzd__element.Load() {
+				this.lz_LoadLibraryFunctionProvider.RLock()
+				_n191 := this.f__element == nil
+				this.lz_LoadLibraryFunctionProvider.RUnlock()
+				if _n191 {
+					_lz := this.self._create(library)
+					this.lz_LoadLibraryFunctionProvider.Lock()
+					if this.f__element == nil {
+						this.lzd__element.Store(false)
+						this.f__element = _lz
+					}
+					if !(this.f__element == nil) {
+						this.lzd__element.Store(true)
+					}
+					this.lz_LoadLibraryFunctionProvider.Unlock()
+				} else {
+					this.lzd__element.Store(true)
 				}
-				this.lz_LoadLibraryFunctionProvider.Unlock()
 			}
+		}
+		if this.lzd__element.Load() {
+			return this.f__element
 		}
 		this.lz_LoadLibraryFunctionProvider.RLock()
 		defer this.lz_LoadLibraryFunctionProvider.RUnlock()
@@ -9299,9 +9418,9 @@ func (this *loadLibraryFunctionProviderObj) _create(library LibraryElementImpl) 
 	fragment.SetIsStatic(true)
 	fragment.SetEnclosingFragment(library.FirstFragment().(LibraryFragmentImpl))
 	return func() TopLevelFunctionElementImpl {
-		_c193 := NewTopLevelFunctionElementImpl(this.f_elementReference, fragment)
-		_c193.SetReturnType(library.TypeProvider().(TypeProviderImpl).FutureDynamicType().(InterfaceTypeImpl))
-		return _c193
+		_c192 := NewTopLevelFunctionElementImpl(this.f_elementReference, fragment)
+		_c192.SetReturnType(library.TypeProvider().(TypeProviderImpl).FutureDynamicType().(InterfaceTypeImpl))
+		return _c192
 	}()
 }
 
@@ -9363,11 +9482,11 @@ func (this *localFunctionElementImplObj) Name() *string {
 
 func (this *localFunctionElementImplObj) _fragments() []ExecutableFragmentImpl {
 	return rtConvSlice[ExecutableFragmentImpl, LocalFunctionFragmentImpl](func() []LocalFunctionFragmentImpl {
-		var _l194 []LocalFunctionFragmentImpl
+		var _l193 []LocalFunctionFragmentImpl
 		for fragment := this.f__firstFragment; fragment != nil; fragment = rtAsNil[LocalFunctionFragmentImpl](fragment.NextFragment()) {
-			_l194 = append(_l194, fragment)
+			_l193 = append(_l193, fragment)
 		}
-		return _l194
+		return _l193
 	}())
 }
 
@@ -9991,7 +10110,7 @@ func (this *metadataImplObj) _getMetadataFlags() int {
 		}
 	}
 	result = result | MetadataImpl__isReady
-	return func() int { _v196 := result; this.f__metadataFlags2 = _v196; return _v196 }()
+	return func() int { _v195 := result; this.f__metadataFlags2 = _v195; return _v195 }()
 }
 
 type MethodElementImpl interface {
@@ -10070,8 +10189,8 @@ func (this *methodElementImplObj) BaseElement() Element {
 
 func (this *methodElementImplObj) DisplayName() string {
 	return func() string {
-		if _v197 := this.self.LookupName(); _v197 != nil {
-			return *_v197
+		if _v196 := this.self.LookupName(); _v196 != nil {
+			return *_v196
 		}
 		return "<unnamed>"
 	}()
@@ -10088,15 +10207,15 @@ func (this *methodElementImplObj) FirstFragment() Fragment {
 
 func (this *methodElementImplObj) FlagsForTesting() map[string]bool {
 	return func() map[string]bool {
-		_m198 := map[string]bool{}
+		_m197 := map[string]bool{}
 		{
-			for _k199, _v200 := range this.executableElementImplObj.FlagsForTesting() {
-				_m198[_k199] = _v200
+			for _k198, _v199 := range this.executableElementImplObj.FlagsForTesting() {
+				_m197[_k198] = _v199
 			}
 		}
-		_m198["isOriginDeclaration"] = this.self.IsOriginDeclaration()
-		_m198["isOriginInterface"] = this.self.IsOriginInterface()
-		return _m198
+		_m197["isOriginDeclaration"] = this.self.IsOriginDeclaration()
+		_m197["isOriginInterface"] = this.self.IsOriginInterface()
+		return _m197
 	}()
 }
 
@@ -10135,11 +10254,11 @@ func (this *methodElementImplObj) LookupName() *string {
 
 func (this *methodElementImplObj) _fragments() []ExecutableFragmentImpl {
 	return rtConvSlice[ExecutableFragmentImpl, MethodFragmentImpl](func() []MethodFragmentImpl {
-		var _l201 []MethodFragmentImpl
+		var _l200 []MethodFragmentImpl
 		for fragment := this.f__firstFragment; fragment != nil; fragment = rtAsNil[MethodFragmentImpl](fragment.NextFragment()) {
-			_l201 = append(_l201, fragment)
+			_l200 = append(_l200, fragment)
 		}
-		return _l201
+		return _l200
 	}())
 }
 
@@ -10255,15 +10374,15 @@ func (this *methodFragmentImplObj) EnclosingFragment() Fragment {
 
 func (this *methodFragmentImplObj) FlagsForTesting() map[string]bool {
 	return func() map[string]bool {
-		_m202 := map[string]bool{}
+		_m201 := map[string]bool{}
 		{
-			for _k203, _v204 := range this.executableFragmentImplObj.FlagsForTesting() {
-				_m202[_k203] = _v204
+			for _k202, _v203 := range this.executableFragmentImplObj.FlagsForTesting() {
+				_m201[_k202] = _v203
 			}
 		}
-		_m202["isOriginDeclaration"] = this.self.IsOriginDeclaration()
-		_m202["isOriginInterface"] = this.self.IsOriginInterface()
-		return _m202
+		_m201["isOriginDeclaration"] = this.self.IsOriginDeclaration()
+		_m201["isOriginInterface"] = this.self.IsOriginInterface()
+		return _m201
 	}()
 }
 
@@ -10371,14 +10490,14 @@ func (this *mixinElementImplObj) FirstFragment() Fragment {
 
 func (this *mixinElementImplObj) FlagsForTesting() map[string]bool {
 	return func() map[string]bool {
-		_m205 := map[string]bool{}
+		_m204 := map[string]bool{}
 		{
-			for _k206, _v207 := range this.interfaceElementImplObj.FlagsForTesting() {
-				_m205[_k206] = _v207
+			for _k205, _v206 := range this.interfaceElementImplObj.FlagsForTesting() {
+				_m204[_k205] = _v206
 			}
 		}
-		_m205["isBase"] = this.self.IsBase()
-		return _m205
+		_m204["isBase"] = this.self.IsBase()
+		return _m204
 	}()
 }
 
@@ -10427,11 +10546,11 @@ func (this *mixinElementImplObj) SetSupertype(supertype_in InterfaceTypeImpl) {
 
 func (this *mixinElementImplObj) _fragments() []MixinFragmentImpl {
 	return func() []MixinFragmentImpl {
-		var _l208 []MixinFragmentImpl
+		var _l207 []MixinFragmentImpl
 		for fragment := this.f__firstFragment; fragment != nil; fragment = rtAsNil[MixinFragmentImpl](fragment.NextFragment()) {
-			_l208 = append(_l208, fragment)
+			_l207 = append(_l207, fragment)
 		}
-		return _l208
+		return _l207
 	}()
 }
 
@@ -10511,14 +10630,14 @@ func NewMixinFragmentImpl(name *string) MixinFragmentImpl {
 
 func (this *mixinFragmentImplObj) FlagsForTesting() map[string]bool {
 	return func() map[string]bool {
-		_m209 := map[string]bool{}
+		_m208 := map[string]bool{}
 		{
-			for _k210, _v211 := range this.interfaceFragmentImplObj.FlagsForTesting() {
-				_m209[_k210] = _v211
+			for _k209, _v210 := range this.interfaceFragmentImplObj.FlagsForTesting() {
+				_m208[_k209] = _v210
 			}
 		}
-		_m209["isBase"] = this.self.IsBase()
-		return _m209
+		_m208["isBase"] = this.self.IsBase()
+		return _m208
 	}()
 }
 
@@ -10953,14 +11072,14 @@ func (this *nonParameterVariableFragmentImplObj) EnclosingFragment() Fragment {
 
 func (this *nonParameterVariableFragmentImplObj) FlagsForTesting() map[string]bool {
 	return func() map[string]bool {
-		_m214 := map[string]bool{}
+		_m213 := map[string]bool{}
 		{
-			for _k215, _v216 := range this.variableFragmentImplObj.FlagsForTesting() {
-				_m214[_k215] = _v216
+			for _k214, _v215 := range this.variableFragmentImplObj.FlagsForTesting() {
+				_m213[_k214] = _v215
 			}
 		}
-		_m214["hasInitializer"] = this.self.HasInitializer()
-		return _m214
+		_m213["hasInitializer"] = this.self.HasInitializer()
+		return _m213
 	}()
 }
 
@@ -11008,10 +11127,10 @@ func NewPartIncludeImpl(partKeywordOffset int, uri DirectiveUri) PartIncludeImpl
 
 func (this *partIncludeImplObj) IncludedFragment() LibraryFragment {
 	{
-		_s217 := this.f_uri
-		_ = _s217
-		if rtIs[DirectiveUriWithUnitImpl](_s217) {
-			var uri DirectiveUriWithUnitImpl = _s217.(DirectiveUriWithUnitImpl)
+		_s216 := this.f_uri
+		_ = _s216
+		if rtIs[DirectiveUriWithUnitImpl](_s216) {
+			var uri DirectiveUriWithUnitImpl = _s216.(DirectiveUriWithUnitImpl)
 			return uri.LibraryFragment().(LibraryFragmentImpl)
 		}
 	}
@@ -11063,11 +11182,11 @@ func (this *patternVariableElementImplObj) FirstFragment() Fragment {
 
 func (this *patternVariableElementImplObj) Fragments() []Fragment {
 	return rtConvSlice[Fragment, PatternVariableFragmentImpl](func() []PatternVariableFragmentImpl {
-		var _l218 []PatternVariableFragmentImpl
+		var _l217 []PatternVariableFragmentImpl
 		for fragment := this.self._firstFragment().(PatternVariableFragmentImpl); fragment != nil; fragment = rtAsNil[PatternVariableFragmentImpl](fragment.NextFragment()) {
-			_l218 = append(_l218, fragment)
+			_l217 = append(_l217, fragment)
 		}
-		return _l218
+		return _l217
 	}())
 }
 
@@ -11082,8 +11201,8 @@ func (this *patternVariableElementImplObj) SetIsVisitingWhenClause(value bool) {
 
 func (this *patternVariableElementImplObj) Join() JoinPatternVariableElement {
 	return func() JoinPatternVariableElementImpl {
-		if _t219 := rtAsNil[JoinPatternVariableFragmentImpl](this.self._firstFragment().(PatternVariableFragmentImpl).Join()); _t219 != nil {
-			return JoinPatternVariableElementImplExtension_asElement2(_t219)
+		if _t218 := rtAsNil[JoinPatternVariableFragmentImpl](this.self._firstFragment().(PatternVariableFragmentImpl).Join()); _t218 != nil {
+			return JoinPatternVariableElementImplExtension_asElement2(_t218)
 		}
 		return nil
 	}()
@@ -11091,13 +11210,13 @@ func (this *patternVariableElementImplObj) Join() JoinPatternVariableElement {
 
 func (this *patternVariableElementImplObj) RootVariable() PatternVariableElementImpl {
 	return func() PatternVariableElementImpl {
-		if _v220 := func() PatternVariableElementImpl {
-			if _t221 := rtAsNil[JoinPatternVariableElementImpl](this.self.Join()); _t221 != nil {
-				return _t221.RootVariable()
+		if _v219 := func() PatternVariableElementImpl {
+			if _t220 := rtAsNil[JoinPatternVariableElementImpl](this.self.Join()); _t220 != nil {
+				return _t220.RootVariable()
 			}
 			return nil
-		}(); _v220 != nil {
-			return _v220
+		}(); _v219 != nil {
+			return _v219
 		}
 		return this.self
 	}()
@@ -11180,13 +11299,13 @@ func (this *patternVariableFragmentImplObj) PreviousFragment() Fragment {
 
 func (this *patternVariableFragmentImplObj) RootVariable() PatternVariableFragmentImpl {
 	return func() PatternVariableFragmentImpl {
-		if _v222 := func() PatternVariableFragmentImpl {
-			if _t223 := this.f_join; _t223 != nil {
-				return _t223.RootVariable()
+		if _v221 := func() PatternVariableFragmentImpl {
+			if _t222 := this.f_join; _t222 != nil {
+				return _t222.RootVariable()
 			}
 			return nil
-		}(); _v222 != nil {
-			return _v222
+		}(); _v221 != nil {
+			return _v221
 		}
 		return this.self
 	}()
@@ -11253,19 +11372,19 @@ func (this *prefixElementImplObj) FirstFragment() Fragment {
 
 func (this *prefixElementImplObj) Fragments() []Fragment {
 	return rtConvSlice[Fragment, PrefixFragmentImpl](func() []PrefixFragmentImpl {
-		var _l224 []PrefixFragmentImpl
+		var _l223 []PrefixFragmentImpl
 		for fragment := this.f__firstFragment; fragment != nil; fragment = rtAsNil[PrefixFragmentImpl](fragment.NextFragment()) {
-			_l224 = append(_l224, fragment)
+			_l223 = append(_l223, fragment)
 		}
-		return _l224
+		return _l223
 	}())
 }
 
 func (this *prefixElementImplObj) Imports() []LibraryImport {
 	return rtConvSlice[LibraryImport, LibraryImportImpl](rtCopy(rtWhere(rtConvSlice[LibraryImportImpl, LibraryImport](this.f__firstFragment.EnclosingFragment().(LibraryFragmentImpl).LibraryImports()), func(import_ LibraryImportImpl) bool {
 		return func() PrefixElementImpl {
-			if _t225 := rtAsNil[PrefixFragmentImpl](import_.Prefix()); _t225 != nil {
-				return _t225.Element().(PrefixElementImpl)
+			if _t224 := rtAsNil[PrefixFragmentImpl](import_.Prefix()); _t224 != nil {
+				return _t224.Element().(PrefixElementImpl)
 			}
 			return nil
 		}() == this.self
@@ -11457,16 +11576,16 @@ func (this *propertyAccessorElementImplObj) EnclosingElement() Element {
 
 func (this *propertyAccessorElementImplObj) FlagsForTesting() map[string]bool {
 	return func() map[string]bool {
-		_m226 := map[string]bool{}
+		_m225 := map[string]bool{}
 		{
-			for _k227, _v228 := range this.executableElementImplObj.FlagsForTesting() {
-				_m226[_k227] = _v228
+			for _k226, _v227 := range this.executableElementImplObj.FlagsForTesting() {
+				_m225[_k226] = _v227
 			}
 		}
-		_m226["isOriginDeclaration"] = this.self.IsOriginDeclaration()
-		_m226["isOriginInterface"] = this.self.IsOriginInterface()
-		_m226["isOriginVariable"] = this.self.IsOriginVariable()
-		return _m226
+		_m225["isOriginDeclaration"] = this.self.IsOriginDeclaration()
+		_m225["isOriginInterface"] = this.self.IsOriginInterface()
+		_m225["isOriginVariable"] = this.self.IsOriginVariable()
+		return _m225
 	}()
 }
 
@@ -11553,16 +11672,16 @@ func init_PropertyAccessorFragmentImpl(this *propertyAccessorFragmentImplObj, se
 
 func (this *propertyAccessorFragmentImplObj) FlagsForTesting() map[string]bool {
 	return func() map[string]bool {
-		_m229 := map[string]bool{}
+		_m228 := map[string]bool{}
 		{
-			for _k230, _v231 := range this.executableFragmentImplObj.FlagsForTesting() {
-				_m229[_k230] = _v231
+			for _k229, _v230 := range this.executableFragmentImplObj.FlagsForTesting() {
+				_m228[_k229] = _v230
 			}
 		}
-		_m229["isOriginDeclaration"] = this.self.IsOriginDeclaration()
-		_m229["isOriginInterface"] = this.self.IsOriginInterface()
-		_m229["isOriginVariable"] = this.self.IsOriginVariable()
-		return _m229
+		_m228["isOriginDeclaration"] = this.self.IsOriginDeclaration()
+		_m228["isOriginInterface"] = this.self.IsOriginInterface()
+		_m228["isOriginVariable"] = this.self.IsOriginVariable()
+		return _m228
 	}()
 }
 
@@ -11604,10 +11723,10 @@ func (this *propertyAccessorFragmentImplObj) Metadata() Metadata {
 
 func (this *propertyAccessorFragmentImplObj) Offset() int {
 	{
-		_s232 := this.f_nameOffset
-		_ = _s232
-		if _s232 != nil {
-			var nameOffset int = (*_s232)
+		_s231 := this.f_nameOffset
+		_ = _s231
+		if _s231 != nil {
+			var nameOffset int = (*_s231)
 			return nameOffset
 		}
 	}
@@ -11694,17 +11813,17 @@ func init_PropertyInducingElementImpl(this *propertyInducingElementImplObj, self
 
 func (this *propertyInducingElementImplObj) FlagsForTesting() map[string]bool {
 	return func() map[string]bool {
-		_m233 := map[string]bool{}
+		_m232 := map[string]bool{}
 		{
-			for _k234, _v235 := range this.variableElementImplObj.FlagsForTesting() {
-				_m233[_k234] = _v235
+			for _k233, _v234 := range this.variableElementImplObj.FlagsForTesting() {
+				_m232[_k233] = _v234
 			}
 		}
-		_m233["hasInitializer"] = this.self.HasInitializer()
-		_m233["isOriginDeclaration"] = this.self.IsOriginDeclaration()
-		_m233["isOriginGetterSetter"] = this.self.IsOriginGetterSetter()
-		_m233["isTypeInferredFromInitializer"] = this.self.IsTypeInferredFromInitializer()
-		return _m233
+		_m232["hasInitializer"] = this.self.HasInitializer()
+		_m232["isOriginDeclaration"] = this.self.IsOriginDeclaration()
+		_m232["isOriginGetterSetter"] = this.self.IsOriginGetterSetter()
+		_m232["isTypeInferredFromInitializer"] = this.self.IsTypeInferredFromInitializer()
+		return _m232
 	}()
 }
 
@@ -11745,24 +11864,24 @@ func (this *propertyInducingElementImplObj) NonSynthetic() Element {
 		return this.self
 	} else {
 		{
-			_s236 := this.self
-			_ = _s236
-			if rtIs[FieldElementImpl](_s236) && _s236.(FieldElementImpl).IsOriginDeclaringFormalParameter() == true {
+			_s235 := this.self
+			_ = _s235
+			if rtIs[FieldElementImpl](_s235) && _s235.(FieldElementImpl).IsOriginDeclaringFormalParameter() == true {
 				return this.self
 			} else {
 				{
-					_s237 := this.self.EnclosingElement()
-					_ = _s237
-					if rtIs[EnumElementImpl](_s237) {
-						var enclosingElement EnumElementImpl = _s237.(EnumElementImpl)
+					_s236 := this.self.EnclosingElement()
+					_ = _s236
+					if rtIs[EnumElementImpl](_s236) {
+						var enclosingElement EnumElementImpl = _s236.(EnumElementImpl)
 						if rtPtrEq(this.self.Name(), "index") || rtPtrEq(this.self.Name(), "values") {
 							return enclosingElement
 						}
 					}
 				}
 				return (func() PropertyAccessorElementImpl {
-					if _v238 := this.f_getter; _v238 != nil {
-						return _v238
+					if _v237 := this.f_getter; _v237 != nil {
+						return _v237
 					}
 					return this.f_setter
 				}())
@@ -11774,48 +11893,48 @@ func (this *propertyInducingElementImplObj) NonSynthetic() Element {
 func (this *propertyInducingElementImplObj) Type() DartType {
 
 	{
-		_s239 := this.f__type
-		_ = _s239
-		if _s239 != nil {
-			var type_ TypeImpl = _s239
+		_s238 := this.f__type
+		_ = _s238
+		if _s238 != nil {
+			var type_ TypeImpl = _s238
 			return type_
 		}
 	}
 	{
-		_s240 := func() *Rec_IsTypeInferredFromInitializer_bool_Type_TypeImpl {
-			if _t241 := this.f_typeInference; _t241 != nil {
-				return rtPtr(_t241.Perform())
+		_s239 := func() *Rec_IsTypeInferredFromInitializer_bool_Type_TypeImpl {
+			if _t240 := this.f_typeInference; _t240 != nil {
+				return rtPtr(_t240.Perform())
 			}
 			return nil
 		}()
-		_ = _s240
-		if _s240 != nil {
-			var result Rec_IsTypeInferredFromInitializer_bool_Type_TypeImpl = (*_s240)
+		_ = _s239
+		if _s239 != nil {
+			var result Rec_IsTypeInferredFromInitializer_bool_Type_TypeImpl = (*_s239)
 			this.self.SetIsTypeInferredFromInitializer(result.IsTypeInferredFromInitializer)
-			return func() TypeImpl { _v242 := result.Type; this.self.SetType(_v242); return _v242 }()
+			return func() TypeImpl { _v241 := result.Type; this.self.SetType(_v241); return _v241 }()
 		}
 	}
-	return func() InvalidTypeImpl { _v243 := InvalidTypeImpl_instance; this.self.SetType(_v243); return _v243 }()
+	return func() InvalidTypeImpl { _v242 := InvalidTypeImpl_instance; this.self.SetType(_v242); return _v242 }()
 }
 
 func (this *propertyInducingElementImplObj) SetType(value TypeImpl) {
 	rtAssertMutable(this.self)
 	this.f__type = value
 	{
-		_s244 := this.f_getter
-		_ = _s244
-		if _s244 != nil {
-			var getter GetterElementImpl = _s244
+		_s243 := this.f_getter
+		_ = _s243
+		if _s243 != nil {
+			var getter GetterElementImpl = _s243
 			if getter.IsOriginVariable() {
 				getter.SetReturnType(this.self.Type().(TypeImpl))
 			}
 		}
 	}
 	{
-		_s245 := this.f_setter
-		_ = _s245
-		if _s245 != nil {
-			var setter SetterElementImpl = _s245
+		_s244 := this.f_setter
+		_ = _s244
+		if _s244 != nil {
+			var setter SetterElementImpl = _s244
 			if setter.IsOriginVariable() {
 				setter.SetReturnType(VoidTypeImpl_instance)
 				setter.ValueFormalParameter().SetType(this.self.Type().(TypeImpl))
@@ -11951,15 +12070,15 @@ func (this *propertyInducingFragmentImplObj) Children() []Fragment {
 
 func (this *propertyInducingFragmentImplObj) FlagsForTesting() map[string]bool {
 	return func() map[string]bool {
-		_m246 := map[string]bool{}
+		_m245 := map[string]bool{}
 		{
-			for _k247, _v248 := range this.nonParameterVariableFragmentImplObj.FlagsForTesting() {
-				_m246[_k247] = _v248
+			for _k246, _v247 := range this.nonParameterVariableFragmentImplObj.FlagsForTesting() {
+				_m245[_k246] = _v247
 			}
 		}
-		_m246["isOriginDeclaration"] = this.self.IsOriginDeclaration()
-		_m246["isOriginGetterSetter"] = this.self.IsOriginGetterSetter()
-		return _m246
+		_m245["isOriginDeclaration"] = this.self.IsOriginDeclaration()
+		_m245["isOriginGetterSetter"] = this.self.IsOriginGetterSetter()
+		return _m245
 	}()
 }
 
@@ -12104,10 +12223,10 @@ func (this *setterElementImplObj) LastFragment() ExecutableFragmentImpl {
 
 func (this *setterElementImplObj) LookupName() *string {
 	{
-		_s249 := this.self.Name()
-		_ = _s249
-		if _s249 != nil {
-			var name string = (*_s249)
+		_s248 := this.self.Name()
+		_ = _s248
+		if _s248 != nil {
+			var name string = (*_s248)
 			return rtPtr(name + "=")
 		}
 	}
@@ -12135,11 +12254,11 @@ func (this *setterElementImplObj) ValueFormalParameter() FormalParameterElementI
 
 func (this *setterElementImplObj) _fragments() []ExecutableFragmentImpl {
 	return rtConvSlice[ExecutableFragmentImpl, SetterFragmentImpl](func() []SetterFragmentImpl {
-		var _l250 []SetterFragmentImpl
+		var _l249 []SetterFragmentImpl
 		for fragment := this.f__firstFragment; fragment != nil; fragment = rtAsNil[SetterFragmentImpl](fragment.NextFragment()) {
-			_l250 = append(_l250, fragment)
+			_l249 = append(_l249, fragment)
 		}
-		return _l250
+		return _l249
 	}())
 }
 
@@ -12232,10 +12351,10 @@ func NewSetterFragmentImpl(name *string) SetterFragmentImpl {
 
 func (this *setterFragmentImplObj) LookupName() *string {
 	{
-		_s251 := this.f_name
-		_ = _s251
-		if _s251 != nil {
-			var name string = (*_s251)
+		_s250 := this.f_name
+		_ = _s250
+		if _s250 != nil {
+			var name string = (*_s250)
 			return rtPtr(name + "=")
 		}
 	}
@@ -12332,9 +12451,9 @@ func (this *superFormalParameterElementImplObj) is_VariableElement()            
 func (this *superFormalParameterElementImplObj) is_InternalFormalParameterElement()      {}
 func (this *superFormalParameterElementImplObj) is_FormalParameterElement()              {}
 func (this *superFormalParameterElementImplObj) is_LocalElement()                        {}
-func (this *superFormalParameterElementImplObj) is_SharedNamedFunctionParameter()        {}
 func (this *superFormalParameterElementImplObj) is_InternalSuperFormalParameterElement() {}
 func (this *superFormalParameterElementImplObj) is_SuperFormalParameterElement()         {}
+func (this *superFormalParameterElementImplObj) Is_SharedNamedFunctionParameter()        {}
 func init_SuperFormalParameterElementImpl(this *superFormalParameterElementImplObj, self SuperFormalParameterElementImpl, firstFragment FormalParameterFragmentImpl) {
 	this.self = self
 	init_FormalParameterElementImpl(&this.formalParameterElementImplObj, self, firstFragment, nil)
@@ -12356,8 +12475,8 @@ func (this *superFormalParameterElementImplObj) DefaultValueCode() *string {
 		return nil
 	}
 	var constantInitializer ExpressionImpl = func() ExpressionImpl {
-		if _t252 := this.self.ConstantInitializer2(); _t252 != nil {
-			return _t252.Expression()
+		if _t251 := this.self.ConstantInitializer2(); _t251 != nil {
+			return _t251.Expression()
 		}
 		return nil
 	}()
@@ -12366,8 +12485,8 @@ func (this *superFormalParameterElementImplObj) DefaultValueCode() *string {
 	}
 	if this.self._superConstructorParameterDefaultValue() != nil {
 		return func() *string {
-			if _t253 := rtAsNil[InternalFormalParameterElement](this.self.SuperConstructorParameter()); _t253 != nil {
-				return _t253.DefaultValueCode()
+			if _t252 := rtAsNil[InternalFormalParameterElement](this.self.SuperConstructorParameter()); _t252 != nil {
+				return _t252.DefaultValueCode()
 			}
 			return nil
 		}()
@@ -12380,8 +12499,8 @@ func (this *superFormalParameterElementImplObj) EvaluationResult() Constant {
 		return this.formalParameterElementImplObj.f_evaluationResult
 	}
 	var superConstructorParameter FormalParameterElementImpl = func() FormalParameterElementImpl {
-		if _t254 := rtAsNil[InternalFormalParameterElement](this.self.SuperConstructorParameter()); _t254 != nil {
-			return _t254.BaseElement().(FormalParameterElementImpl)
+		if _t253 := rtAsNil[InternalFormalParameterElement](this.self.SuperConstructorParameter()); _t253 != nil {
+			return _t253.BaseElement().(FormalParameterElementImpl)
 		}
 		return nil
 	}()
@@ -12421,8 +12540,8 @@ func (this *superFormalParameterElementImplObj) SuperConstructorParameter() Form
 
 func (this *superFormalParameterElementImplObj) _superConstructorParameterDefaultValue() DartObject {
 	var superDefault DartObject = func() DartObject {
-		if _t255 := rtAsNil[InternalFormalParameterElement](this.self.SuperConstructorParameter()); _t255 != nil {
-			return _t255.ComputeConstantValue()
+		if _t254 := rtAsNil[InternalFormalParameterElement](this.self.SuperConstructorParameter()); _t254 != nil {
+			return _t254.ComputeConstantValue()
 		}
 		return nil
 	}()
@@ -12432,8 +12551,8 @@ func (this *superFormalParameterElementImplObj) _superConstructorParameterDefaul
 	_ = superDefault.(DartObjectImpl)
 	var superDefaultType TypeImpl = superDefault.(DartObjectImpl).Type().(TypeImpl)
 	var typeSystem TypeSystemImpl = func() TypeSystemImpl {
-		if _t256 := rtAsNil[LibraryElementImpl](this.self.Library()); _t256 != nil {
-			return _t256.TypeSystem().(TypeSystemImpl)
+		if _t255 := rtAsNil[LibraryElementImpl](this.self.Library()); _t255 != nil {
+			return _t255.TypeSystem().(TypeSystemImpl)
 		}
 		return nil
 	}()
@@ -12563,15 +12682,15 @@ func (this *topLevelFunctionElementImplObj) FirstFragment() Fragment {
 
 func (this *topLevelFunctionElementImplObj) FlagsForTesting() map[string]bool {
 	return func() map[string]bool {
-		_m257 := map[string]bool{}
+		_m256 := map[string]bool{}
 		{
-			for _k258, _v259 := range this.executableElementImplObj.FlagsForTesting() {
-				_m257[_k258] = _v259
+			for _k257, _v258 := range this.executableElementImplObj.FlagsForTesting() {
+				_m256[_k257] = _v258
 			}
 		}
-		_m257["isOriginDeclaration"] = this.self.IsOriginDeclaration()
-		_m257["isOriginLoadLibrary"] = this.self.IsOriginLoadLibrary()
-		return _m257
+		_m256["isOriginDeclaration"] = this.self.IsOriginDeclaration()
+		_m256["isOriginLoadLibrary"] = this.self.IsOriginLoadLibrary()
+		return _m256
 	}()
 }
 
@@ -12611,11 +12730,11 @@ func (this *topLevelFunctionElementImplObj) Name() *string {
 
 func (this *topLevelFunctionElementImplObj) _fragments() []ExecutableFragmentImpl {
 	return rtConvSlice[ExecutableFragmentImpl, TopLevelFunctionFragmentImpl](func() []TopLevelFunctionFragmentImpl {
-		var _l260 []TopLevelFunctionFragmentImpl
+		var _l259 []TopLevelFunctionFragmentImpl
 		for fragment := this.f__firstFragment; fragment != nil; fragment = rtAsNil[TopLevelFunctionFragmentImpl](fragment.NextFragment()) {
-			_l260 = append(_l260, fragment)
+			_l259 = append(_l259, fragment)
 		}
-		return _l260
+		return _l259
 	}())
 }
 
@@ -12706,15 +12825,15 @@ func (this *topLevelFunctionFragmentImplObj) EnclosingFragment() Fragment {
 
 func (this *topLevelFunctionFragmentImplObj) FlagsForTesting() map[string]bool {
 	return func() map[string]bool {
-		_m261 := map[string]bool{}
+		_m260 := map[string]bool{}
 		{
-			for _k262, _v263 := range this.functionFragmentImplObj.FlagsForTesting() {
-				_m261[_k262] = _v263
+			for _k261, _v262 := range this.functionFragmentImplObj.FlagsForTesting() {
+				_m260[_k261] = _v262
 			}
 		}
-		_m261["isOriginDeclaration"] = this.self.IsOriginDeclaration()
-		_m261["isOriginLoadLibrary"] = this.self.IsOriginLoadLibrary()
-		return _m261
+		_m260["isOriginDeclaration"] = this.self.IsOriginDeclaration()
+		_m260["isOriginLoadLibrary"] = this.self.IsOriginLoadLibrary()
+		return _m260
 	}()
 }
 
@@ -12826,11 +12945,11 @@ func (this *topLevelVariableElementImplObj) Name() *string {
 
 func (this *topLevelVariableElementImplObj) _fragments() []VariableFragmentImpl {
 	return rtConvSlice[VariableFragmentImpl, TopLevelVariableFragmentImpl](func() []TopLevelVariableFragmentImpl {
-		var _l264 []TopLevelVariableFragmentImpl
+		var _l263 []TopLevelVariableFragmentImpl
 		for fragment := this.f__firstFragment; fragment != nil; fragment = rtAsNil[TopLevelVariableFragmentImpl](fragment.NextFragment()) {
-			_l264 = append(_l264, fragment)
+			_l263 = append(_l263, fragment)
 		}
-		return _l264
+		return _l263
 	}())
 }
 
@@ -12998,14 +13117,14 @@ func (this *typeAliasElementImplObj) FirstFragment() Fragment {
 
 func (this *typeAliasElementImplObj) FlagsForTesting() map[string]bool {
 	return func() map[string]bool {
-		_m265 := map[string]bool{}
+		_m264 := map[string]bool{}
 		{
-			for _k266, _v267 := range this.elementImplObj.FlagsForTesting() {
-				_m265[_k266] = _v267
+			for _k265, _v266 := range this.elementImplObj.FlagsForTesting() {
+				_m264[_k265] = _v266
 			}
 		}
-		_m265["isSimplyBounded"] = this.self.IsSimplyBounded()
-		return _m265
+		_m264["isSimplyBounded"] = this.self.IsSimplyBounded()
+		return _m264
 	}()
 }
 
@@ -13032,14 +13151,14 @@ func (this *typeAliasElementImplObj) IsProperRename() bool {
 	}
 	for i := 0; i < typeParameterCount; i++ {
 		var bound TypeImpl = func() TypeImpl {
-			if _v268 := rtAsNil[TypeImpl](typeParameters[i].Bound()); _v268 != nil {
-				return _v268
+			if _v267 := rtAsNil[TypeImpl](typeParameters[i].Bound()); _v267 != nil {
+				return _v267
 			}
 			return DynamicTypeImpl_instance
 		}()
 		var aliasedBound TypeImpl = func() TypeImpl {
-			if _v269 := rtAsNil[TypeImpl](rtConvSlice[TypeParameterElementImpl, TypeParameterElement](aliasedClass.TypeParameters())[i].Bound()); _v269 != nil {
-				return _v269
+			if _v268 := rtAsNil[TypeImpl](rtConvSlice[TypeParameterElementImpl, TypeParameterElement](aliasedClass.TypeParameters())[i].Bound()); _v268 != nil {
+				return _v268
 			}
 			return this.self.Library().(LibraryElementImpl).TypeProvider().(TypeProviderImpl).DynamicType().(TypeImpl)
 		}()
@@ -13088,11 +13207,11 @@ func (this *typeAliasElementImplObj) TypeParameters() []TypeParameterElement {
 
 func (this *typeAliasElementImplObj) _fragments() []TypeAliasFragmentImpl {
 	return func() []TypeAliasFragmentImpl {
-		var _l270 []TypeAliasFragmentImpl
+		var _l269 []TypeAliasFragmentImpl
 		for fragment := this.f__firstFragment; fragment != nil; fragment = nil {
-			_l270 = append(_l270, fragment)
+			_l269 = append(_l269, fragment)
 		}
-		return _l270
+		return _l269
 	}()
 }
 
@@ -13217,8 +13336,8 @@ func (this *typeAliasFragmentImplObj) Children() []Fragment {
 
 func (this *typeAliasFragmentImplObj) DisplayName() string {
 	return func() string {
-		if _v271 := this.f_name; _v271 != nil {
-			return *_v271
+		if _v270 := this.f_name; _v270 != nil {
+			return *_v270
 		}
 		return ""
 	}()
@@ -13239,8 +13358,8 @@ func (this *typeAliasFragmentImplObj) Metadata() Metadata {
 
 func (this *typeAliasFragmentImplObj) Offset() int {
 	return func() int {
-		if _v272 := this.f_nameOffset; _v272 != nil {
-			return *_v272
+		if _v271 := this.f_nameOffset; _v271 != nil {
+			return *_v271
 		}
 		return (*this.f_firstTokenOffset)
 	}()
@@ -13262,21 +13381,21 @@ func (this *typeAliasFragmentImplObj) SetTypeParameters(typeParameters []TypePar
 type TypeParameterElementImpl interface {
 	ElementImpl
 	TypeParameterElement
-	SharedTypeParameter
-	ComputeVarianceInType(type_ DartType) Variance
-	_variance() *Variance
+	flow.SharedTypeParameter
+	ComputeVarianceInType(type_ DartType) flow.Variance
+	_variance() *flow.Variance
 	DefaultType() TypeImpl
-	set_variance(v *Variance)
+	set_variance(v *flow.Variance)
 	SetBound(v TypeImpl)
 	SetDefaultType(v TypeImpl)
-	SetVariance(v *Variance)
+	SetVariance(v *flow.Variance)
 	is_TypeParameterElementImpl()
 }
 type typeParameterElementImplObj struct {
 	elementImplObj
 	self             TypeParameterElementImpl
 	f__firstFragment TypeParameterFragmentImpl
-	f__variance      *Variance
+	f__variance      *flow.Variance
 	f_bound          TypeImpl
 	f_defaultType    TypeImpl
 }
@@ -13285,10 +13404,10 @@ func (this *typeParameterElementImplObj) is_TypeParameterElementImpl() {}
 func (this *typeParameterElementImplObj) is_ElementImpl()              {}
 func (this *typeParameterElementImplObj) is_Element()                  {}
 func (this *typeParameterElementImplObj) is_TypeParameterElement()     {}
-func (this *typeParameterElementImplObj) is_SharedTypeParameter()      {}
+func (this *typeParameterElementImplObj) Is_SharedTypeParameter()      {}
 func (this *typeParameterElementImplObj) _firstFragment() FragmentImpl { return this.f__firstFragment }
-func (this *typeParameterElementImplObj) _variance() *Variance         { return this.f__variance }
-func (this *typeParameterElementImplObj) set_variance(v *Variance) {
+func (this *typeParameterElementImplObj) _variance() *flow.Variance    { return this.f__variance }
+func (this *typeParameterElementImplObj) set_variance(v *flow.Variance) {
 	rtAssertMutable(this.self)
 	this.f__variance = v
 }
@@ -13324,14 +13443,14 @@ func (this *typeParameterElementImplObj) BaseElement() Element {
 	return this.self
 }
 
-func (this *typeParameterElementImplObj) BoundShared() SharedType {
+func (this *typeParameterElementImplObj) BoundShared() flow.SharedType {
 	return this.f_bound
 }
 
 func (this *typeParameterElementImplObj) EnclosingElement() Element {
 	return func() ElementImpl {
-		if _t273 := rtAsNil[FragmentImpl](this.f__firstFragment.EnclosingFragment()); _t273 != nil {
-			return _t273.Element().(ElementImpl)
+		if _t272 := rtAsNil[FragmentImpl](this.f__firstFragment.EnclosingFragment()); _t272 != nil {
+			return _t272.Element().(ElementImpl)
 		}
 		return nil
 	}()
@@ -13343,11 +13462,11 @@ func (this *typeParameterElementImplObj) FirstFragment() Fragment {
 
 func (this *typeParameterElementImplObj) Fragments() []Fragment {
 	return rtConvSlice[Fragment, TypeParameterFragmentImpl](func() []TypeParameterFragmentImpl {
-		var _l274 []TypeParameterFragmentImpl
+		var _l273 []TypeParameterFragmentImpl
 		for fragment := this.f__firstFragment; fragment != nil; fragment = rtAsNil[TypeParameterFragmentImpl](fragment.NextFragment()) {
-			_l274 = append(_l274, fragment)
+			_l273 = append(_l273, fragment)
 		}
-		return _l274
+		return _l273
 	}())
 }
 
@@ -13367,16 +13486,16 @@ func (this *typeParameterElementImplObj) Name() *string {
 	return this.f__firstFragment.Name()
 }
 
-func (this *typeParameterElementImplObj) Variance() Variance {
-	return func() Variance {
-		if _v275 := this.f__variance; _v275 != nil {
-			return *_v275
+func (this *typeParameterElementImplObj) Variance() flow.Variance {
+	return func() flow.Variance {
+		if _v274 := this.f__variance; _v274 != nil {
+			return *_v274
 		}
-		return Variance_covariant
+		return flow.Variance_covariant
 	}()
 }
 
-func (this *typeParameterElementImplObj) SetVariance(newVariance *Variance) {
+func (this *typeParameterElementImplObj) SetVariance(newVariance *flow.Variance) {
 	rtAssertMutable(this.self)
 	this.f__variance = newVariance
 }
@@ -13389,36 +13508,36 @@ func (this *typeParameterElementImplObj) AppendTo(builder ElementDisplayStringBu
 	builder.WriteTypeParameterElement(this.self)
 }
 
-func (this *typeParameterElementImplObj) ComputeVarianceInType(type_ DartType) Variance {
+func (this *typeParameterElementImplObj) ComputeVarianceInType(type_ DartType) flow.Variance {
 	if rtIs[TypeParameterTypeImpl](type_) {
 		if type_.(TypeParameterTypeImpl).Element().(TypeParameterElementImpl) == this.self {
-			return Variance_covariant
+			return flow.Variance_covariant
 		} else {
-			return Variance_unrelated
+			return flow.Variance_unrelated
 		}
 	} else if rtIs[InterfaceTypeImpl](type_) {
-		var result Variance = Variance_unrelated
+		var result flow.Variance = flow.Variance_unrelated
 		for i := 0; i < len(rtConvSlice[TypeImpl, DartType](type_.(InterfaceTypeImpl).TypeArguments())); i++ {
 			var argument TypeImpl = rtConvSlice[TypeImpl, DartType](type_.(InterfaceTypeImpl).TypeArguments())[i]
 			var parameter TypeParameterElementImpl = rtConvSlice[TypeParameterElementImpl, TypeParameterElement](type_.(InterfaceTypeImpl).Element().(InterfaceElementImpl).TypeParameters())[i]
-			var parameterVariance Variance = parameter.Variance()
+			var parameterVariance flow.Variance = parameter.Variance()
 			result = result.Meet(parameterVariance.Combine(this.self.ComputeVarianceInType(argument)))
 		}
 		return result
 	} else if rtIs[FunctionType](type_) {
-		var result Variance = this.self.ComputeVarianceInType(type_.(FunctionType).ReturnType())
+		var result flow.Variance = this.self.ComputeVarianceInType(type_.(FunctionType).ReturnType())
 		for _, parameter := range type_.(FunctionType).TypeParameters() {
 			var bound DartType = parameter.Bound()
 			if bound != nil && !this.self.ComputeVarianceInType(bound).IsUnrelated() {
-				result = Variance_invariant
+				result = flow.Variance_invariant
 			}
 		}
 		for _, formalParameter := range type_.(FunctionType).FormalParameters() {
-			result = result.Meet(Variance_contravariant.Combine(this.self.ComputeVarianceInType(formalParameter.Type())))
+			result = result.Meet(flow.Variance_contravariant.Combine(this.self.ComputeVarianceInType(formalParameter.Type())))
 		}
 		return result
 	}
-	return Variance_unrelated
+	return flow.Variance_unrelated
 }
 
 func (this *typeParameterElementImplObj) Instantiate(nullabilitySuffix NullabilitySuffix) TypeParameterType {
@@ -13508,8 +13627,8 @@ func (this *typeParameterFragmentImplObj) Children() []Fragment {
 
 func (this *typeParameterFragmentImplObj) DisplayName() string {
 	return func() string {
-		if _v276 := this.f_name; _v276 != nil {
-			return *_v276
+		if _v275 := this.f_name; _v275 != nil {
+			return *_v275
 		}
 		return ""
 	}()
@@ -13517,14 +13636,14 @@ func (this *typeParameterFragmentImplObj) DisplayName() string {
 
 func (this *typeParameterFragmentImplObj) FlagsForTesting() map[string]bool {
 	return func() map[string]bool {
-		_m277 := map[string]bool{}
+		_m276 := map[string]bool{}
 		{
-			for _k278, _v279 := range this.fragmentImplObj.FlagsForTesting() {
-				_m277[_k278] = _v279
+			for _k277, _v278 := range this.fragmentImplObj.FlagsForTesting() {
+				_m276[_k277] = _v278
 			}
 		}
-		_m277["isOriginOtherFragmentOfEnclosing"] = this.self.IsOriginOtherFragmentOfEnclosing()
-		return _m277
+		_m276["isOriginOtherFragmentOfEnclosing"] = this.self.IsOriginOtherFragmentOfEnclosing()
+		return _m276
 	}()
 }
 
@@ -13539,8 +13658,8 @@ func (this *typeParameterFragmentImplObj) SetIsOriginOtherFragmentOfEnclosing(va
 
 func (this *typeParameterFragmentImplObj) LibraryFragment() LibraryFragment {
 	return func() LibraryFragmentImpl {
-		if _t280 := this.f_enclosingFragment; _t280 != nil {
-			return rtAsNil[LibraryFragmentImpl](_t280.LibraryFragment())
+		if _t279 := this.f_enclosingFragment; _t279 != nil {
+			return rtAsNil[LibraryFragmentImpl](_t279.LibraryFragment())
 		}
 		return nil
 	}()
@@ -13548,23 +13667,23 @@ func (this *typeParameterFragmentImplObj) LibraryFragment() LibraryFragment {
 
 func (this *typeParameterFragmentImplObj) Offset() int {
 	return func() int {
-		if _v281 := func() *int {
-			if _v282 := func() *int {
-				if _v283 := this.f_nameOffset; _v283 != nil {
-					return _v283
+		if _v280 := func() *int {
+			if _v281 := func() *int {
+				if _v282 := this.f_nameOffset; _v282 != nil {
+					return _v282
 				}
 				return this.f_firstTokenOffset
-			}(); _v282 != nil {
-				return _v282
+			}(); _v281 != nil {
+				return _v281
 			}
 			return func() *int {
-				if _t284 := this.f_enclosingFragment; _t284 != nil {
-					return rtPtr(_t284.Offset())
+				if _t283 := this.f_enclosingFragment; _t283 != nil {
+					return rtPtr(_t283.Offset())
 				}
 				return nil
 			}()
-		}(); _v281 != nil {
-			return *_v281
+		}(); _v280 != nil {
+			return *_v280
 		}
 		return -1
 	}()
@@ -13639,8 +13758,8 @@ func init_VariableElementImpl(this *variableElementImplObj, self VariableElement
 
 func (this *variableElementImplObj) ConstantInitializer() Expression {
 	return func() ExpressionImpl {
-		if _t285 := this.self.ConstantInitializer2(); _t285 != nil {
-			return _t285.Expression()
+		if _t284 := this.self.ConstantInitializer2(); _t284 != nil {
+			return _t284.Expression()
 		}
 		return nil
 	}()
@@ -13648,23 +13767,23 @@ func (this *variableElementImplObj) ConstantInitializer() Expression {
 
 func (this *variableElementImplObj) ConstantInitializer2() ConstantInitializerImpl {
 	{
-		_s286 := this.f__constantInitializer
-		_ = _s286
-		if _s286 != nil {
-			var result ConstantInitializerImpl = _s286
+		_s285 := this.f__constantInitializer
+		_ = _s285
+		if _s285 != nil {
+			var result ConstantInitializerImpl = _s285
 			return result
 		}
 	}
 	for _, fragment := range rtReversed(this.self._fragments()) {
 		{
-			_s287 := fragment.Initializer()
-			_ = _s287
-			if rtIs[ExpressionImpl](_s287) {
-				var expression ExpressionImpl = _s287
+			_s286 := fragment.Initializer()
+			_ = _s286
+			if rtIs[ExpressionImpl](_s286) {
+				var expression ExpressionImpl = _s286
 				return func() ConstantInitializerImpl {
-					_v288 := NewConstantInitializerImpl(expression, fragment)
-					this.f__constantInitializer = _v288
-					return _v288
+					_v287 := NewConstantInitializerImpl(expression, fragment)
+					this.f__constantInitializer = _v287
+					return _v287
 				}()
 			}
 		}
@@ -13674,20 +13793,20 @@ func (this *variableElementImplObj) ConstantInitializer2() ConstantInitializerIm
 
 func (this *variableElementImplObj) FlagsForTesting() map[string]bool {
 	return func() map[string]bool {
-		_m289 := map[string]bool{}
+		_m288 := map[string]bool{}
 		{
-			for _k290, _v291 := range this.elementImplObj.FlagsForTesting() {
-				_m289[_k290] = _v291
+			for _k289, _v290 := range this.elementImplObj.FlagsForTesting() {
+				_m288[_k289] = _v290
 			}
 		}
-		_m289["hasImplicitType"] = this.self.HasImplicitType()
-		_m289["isAbstract"] = this.self.IsAbstract()
-		_m289["isConst"] = this.self.IsConst()
-		_m289["isExternal"] = this.self.IsExternal()
-		_m289["isFinal"] = this.self.IsFinal()
-		_m289["isLate"] = this.self.IsLate()
-		_m289["isStatic"] = this.self.IsStatic()
-		return _m289
+		_m288["hasImplicitType"] = this.self.HasImplicitType()
+		_m288["isAbstract"] = this.self.IsAbstract()
+		_m288["isConst"] = this.self.IsConst()
+		_m288["isExternal"] = this.self.IsExternal()
+		_m288["isFinal"] = this.self.IsFinal()
+		_m288["isLate"] = this.self.IsLate()
+		_m288["isStatic"] = this.self.IsStatic()
+		return _m288
 	}()
 }
 
@@ -13738,8 +13857,8 @@ func (this *variableElementImplObj) AppendTo(builder ElementDisplayStringBuilder
 func (this *variableElementImplObj) ComputeConstantValue() DartObject {
 	if this.f_evaluationResult == nil {
 		var library LibraryElementImpl = func() LibraryElementImpl {
-			if _t292 := this.self.LibraryFragment(); _t292 != nil {
-				return _t292.Element().(LibraryElementImpl)
+			if _t291 := this.self.LibraryFragment(); _t291 != nil {
+				return _t291.Element().(LibraryElementImpl)
 			}
 			return nil
 		}()
@@ -13749,10 +13868,10 @@ func (this *variableElementImplObj) ComputeConstantValue() DartObject {
 		ComputeConstants(NewConstantEvaluationConfiguration(), []ConstantEvaluationTarget{this.self}, library.DeclaredVariables(), library.FeatureSet())
 	}
 	{
-		_s293 := this.f_evaluationResult
-		_ = _s293
-		if rtIs[DartObjectImpl](_s293) {
-			var result DartObjectImpl = _s293.(DartObjectImpl)
+		_s292 := this.f_evaluationResult
+		_ = _s292
+		if rtIs[DartObjectImpl](_s292) {
+			var result DartObjectImpl = _s292.(DartObjectImpl)
 			return result
 		}
 	}
@@ -13816,8 +13935,8 @@ func init_VariableFragmentImpl(this *variableFragmentImplObj, self VariableFragm
 
 func (this *variableFragmentImplObj) DisplayName() string {
 	return func() string {
-		if _v294 := this.self.Name(); _v294 != nil {
-			return *_v294
+		if _v293 := this.self.Name(); _v293 != nil {
+			return *_v293
 		}
 		return ""
 	}()
@@ -13825,20 +13944,20 @@ func (this *variableFragmentImplObj) DisplayName() string {
 
 func (this *variableFragmentImplObj) FlagsForTesting() map[string]bool {
 	return func() map[string]bool {
-		_m295 := map[string]bool{}
+		_m294 := map[string]bool{}
 		{
-			for _k296, _v297 := range this.fragmentImplObj.FlagsForTesting() {
-				_m295[_k296] = _v297
+			for _k295, _v296 := range this.fragmentImplObj.FlagsForTesting() {
+				_m294[_k295] = _v296
 			}
 		}
-		_m295["hasImplicitType"] = this.self.HasImplicitType()
-		_m295["isAbstract"] = this.self.IsAbstract()
-		_m295["isConst"] = this.self.IsConst()
-		_m295["isExternal"] = this.self.IsExternal()
-		_m295["isFinal"] = this.self.IsFinal()
-		_m295["isLate"] = this.self.IsLate()
-		_m295["isStatic"] = this.self.IsStatic()
-		return _m295
+		_m294["hasImplicitType"] = this.self.HasImplicitType()
+		_m294["isAbstract"] = this.self.IsAbstract()
+		_m294["isConst"] = this.self.IsConst()
+		_m294["isExternal"] = this.self.IsExternal()
+		_m294["isFinal"] = this.self.IsFinal()
+		_m294["isLate"] = this.self.IsLate()
+		_m294["isStatic"] = this.self.IsStatic()
+		return _m294
 	}()
 }
 
@@ -13911,47 +14030,47 @@ func (this *variableFragmentImplObj) SetIsStatic(value bool) {
 
 func (this *variableFragmentImplObj) Offset() int {
 	{
-		_s298 := func() *int {
-			if _v299 := this.self.NameOffset(); _v299 != nil {
-				return _v299
+		_s297 := func() *int {
+			if _v298 := this.self.NameOffset(); _v298 != nil {
+				return _v298
 			}
 			return this.f_firstTokenOffset
 		}()
-		_ = _s298
-		if _s298 != nil {
-			var result int = (*_s298)
+		_ = _s297
+		if _s297 != nil {
+			var result int = (*_s297)
 			return result
 		}
 	}
 	{
-		_s300 := this.self
-		_ = _s300
-		if rtIs[PropertyInducingFragmentImpl](_s300) {
-			var property PropertyInducingFragmentImpl = _s300.(PropertyInducingFragmentImpl)
+		_s299 := this.self
+		_ = _s299
+		if rtIs[PropertyInducingFragmentImpl](_s299) {
+			var property PropertyInducingFragmentImpl = _s299.(PropertyInducingFragmentImpl)
 			var getter GetterFragmentImpl = func() GetterFragmentImpl {
-				if _t301 := rtAsNil[GetterElementImpl](property.Element().(PropertyInducingElementImpl).Getter()); _t301 != nil {
-					return _t301._firstFragment().(GetterFragmentImpl)
+				if _t300 := rtAsNil[GetterElementImpl](property.Element().(PropertyInducingElementImpl).Getter()); _t300 != nil {
+					return _t300._firstFragment().(GetterFragmentImpl)
 				}
 				return nil
 			}()
 			var setter SetterFragmentImpl = func() SetterFragmentImpl {
-				if _t302 := rtAsNil[SetterElementImpl](property.Element().(PropertyInducingElementImpl).Setter()); _t302 != nil {
-					return _t302._firstFragment().(SetterFragmentImpl)
+				if _t301 := rtAsNil[SetterElementImpl](property.Element().(PropertyInducingElementImpl).Setter()); _t301 != nil {
+					return _t301._firstFragment().(SetterFragmentImpl)
 				}
 				return nil
 			}()
 			return (func() PropertyAccessorFragmentImpl {
-				if _v303 := getter; _v303 != nil {
-					return _v303
+				if _v302 := getter; _v302 != nil {
+					return _v302
 				}
 				return setter
 			}()).Offset()
 		}
 	}
 	{
-		_s304 := this.self
-		_ = _s304
-		if rtIs[FormalParameterFragmentImpl](_s304) {
+		_s303 := this.self
+		_ = _s303
+		if rtIs[FormalParameterFragmentImpl](_s303) {
 			return this.f_enclosingFragment.Offset()
 		}
 	}

@@ -34,13 +34,16 @@ extension SemDecl on Sem {
     return null;
   }
 
+  /// A supertype whose members fix the Go signature of their overrides: a translated class, or a class that a hand-written Go interface stands for.
+  bool isCanonBase(InterfaceType st) => isOurs(st.element) || (!isCore(st.element) && mapped(st) != null);
+
   /// The member as declared by the topmost translated ancestor: Go has no covariant overrides.
   ExecutableElement canon(ExecutableElement el) {
     final owner = el.enclosingElement;
     if (owner is! InterfaceElement || el.isStatic || el is ConstructorElement) return el;
     final cands = <ExecutableElement>[];
     for (final st in owner.thisType.allSupertypes) {
-      if (!isOurs(st.element)) continue;
+      if (!isCanonBase(st)) continue;
       final m = _lookup(st, el);
       if (m != null && !m.isStatic) cands.add(m);
     }
@@ -48,7 +51,7 @@ extension SemDecl on Sem {
     ExecutableElement pick = cands.last;
     for (final c in cands) {
       final co = c.enclosingElement as InterfaceElement;
-      if (!co.thisType.allSupertypes.any((s) => isOurs(s.element) && _lookup(s, c) != null)) {
+      if (!co.thisType.allSupertypes.any((s) => isCanonBase(s) && _lookup(s, c) != null)) {
         pick = c;
         break;
       }
@@ -294,7 +297,12 @@ extension SemDecl on Sem {
       if (f.isAbstract || skipped(f.name!)) continue;
       st.write('\t${field(f.name!)} ${goType(f.type)}\n');
     }
-    if (lazyOwners.contains(keyOf(el))) st.write('\tlz_$iface rtLazyLock\n');
+    if (lazyOwners.contains(keyOf(el))) {
+      st.write('\tlz_$iface rtLazyLock\n');
+      for (final f in el.fields) {
+        if (lazyFields.contains('${keyOf(el)}.${f.name}')) st.write('\tlzd_${field(f.name!).substring(2)} rtLazyDone\n');
+      }
+    }
     for (final x in spec.extraFields[el.name] ?? const <String>[]) {
       st.write('\t$x\n');
     }
@@ -302,7 +310,8 @@ extension SemDecl on Sem {
     out.add(Chunk('struct', obj, st.toString(), true));
 
     final markers = <String>{iface, for (final st in el.allSupertypes) if (isOurs(st.element)) typeName(st.element.name!)};
-    out.add(Chunk('marker', iface, [for (final m in markers) 'func (this *$obj$tpu) is_$m() {}\n'].join(), true));
+    final foreign = <String>{for (final st in el.allSupertypes) if (!isOurs(st.element) && !isCore(st.element) && mapped(st) != null) typeName(st.element.name!)};
+    out.add(Chunk('marker', iface, [for (final m in markers) 'func (this *$obj$tpu) is_$m() {}\n', for (final m in foreign) 'func (this *$obj$tpu) Is_$m() {}\n'].join(), true));
 
     // Accessors for fields.
     for (final f in el.fields) {
@@ -315,7 +324,7 @@ extension SemDecl on Sem {
       final s = f.setter;
       final listSetter = f.setter == null && f.isFinal && !f.isLate && isListType(f.type);
       if (s != null && s.isOriginVariable || listSetter) {
-        out.add(Chunk('accessor', 'set_${f.name}', 'func (this *$obj$tpu) ${setter(f.name!)}(v ${goType(f.type)}) { rtAssertMutable(this.self); this.${field(f.name!)} = ${storeList(f, 'v')} }\n', true));
+        out.add(Chunk('accessor', 'set_${f.name}', 'func (this *$obj$tpu) ${setter(f.name!)}(v ${goType(f.type)}) { rtAssertMutable(this.self); ${lazyFields.contains('${keyOf(el)}.${f.name}') ? 'this.lzd_${field(f.name!).substring(2)}.Store(false); ' : ''}this.${field(f.name!)} = ${storeList(f, 'v')} }\n', true));
       }
     }
 

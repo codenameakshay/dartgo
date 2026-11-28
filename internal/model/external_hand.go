@@ -266,8 +266,6 @@ type AnalysisSessionImpl interface {
 	ElementFactory() LinkedElementFactory
 }
 
-type TypeConstraintGenerationDataForTesting[V, N any] interface{}
-
 type version struct{ major, minor, patch int }
 
 func (v *version) Major() int { return v.major }

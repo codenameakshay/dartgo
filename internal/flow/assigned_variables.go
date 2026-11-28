@@ -34,7 +34,7 @@ type AssignedVariables[Node comparable, Variable comparable] interface {
 	set_info(v map[Node]AssignedVariablesNodeInfo)
 	set_stack(v []AssignedVariablesNodeInfo)
 	set_deferredInfos(v map[AssignedVariablesNodeInfo]struct{})
-	is_AssignedVariables()
+	Is_AssignedVariables()
 }
 type assignedVariablesObj[Node comparable, Variable comparable] struct {
 	self                AssignedVariables[Node, Variable]
@@ -46,7 +46,7 @@ type assignedVariablesObj[Node comparable, Variable comparable] struct {
 	f_promotionKeyStore PromotionKeyStore[Variable]
 }
 
-func (this *assignedVariablesObj[Node, Variable]) is_AssignedVariables() {}
+func (this *assignedVariablesObj[Node, Variable]) Is_AssignedVariables() {}
 func (this *assignedVariablesObj[Node, Variable]) _info() map[Node]AssignedVariablesNodeInfo {
 	return this.f__info
 }
@@ -215,15 +215,15 @@ type AssignedVariablesForTesting[Node comparable, Variable comparable] interface
 	ReadAnywhere() map[int]struct{}
 	ReadCapturedAnywhere() map[int]struct{}
 	WrittenAnywhere() map[int]struct{}
-	is_AssignedVariablesForTesting()
+	Is_AssignedVariablesForTesting()
 }
 type assignedVariablesForTestingObj[Node comparable, Variable comparable] struct {
 	assignedVariablesObj[Node, Variable]
 	self AssignedVariablesForTesting[Node, Variable]
 }
 
-func (this *assignedVariablesForTestingObj[Node, Variable]) is_AssignedVariablesForTesting() {}
-func (this *assignedVariablesForTestingObj[Node, Variable]) is_AssignedVariables()           {}
+func (this *assignedVariablesForTestingObj[Node, Variable]) Is_AssignedVariablesForTesting() {}
+func (this *assignedVariablesForTestingObj[Node, Variable]) Is_AssignedVariables()           {}
 func init_AssignedVariablesForTesting[Node comparable, Variable comparable](this *assignedVariablesForTestingObj[Node, Variable], self AssignedVariablesForTesting[Node, Variable]) {
 	this.self = self
 	init_AssignedVariables(&this.assignedVariablesObj, self)
@@ -307,7 +307,7 @@ type AssignedVariablesNodeInfo interface {
 	SetReadCaptured(v map[int]struct{})
 	SetCaptured(v map[int]struct{})
 	SetDeclared(v map[int]struct{})
-	is_AssignedVariablesNodeInfo()
+	Is_AssignedVariablesNodeInfo()
 }
 type assignedVariablesNodeInfoObj struct {
 	self           AssignedVariablesNodeInfo
@@ -318,7 +318,7 @@ type assignedVariablesNodeInfoObj struct {
 	f_declared     map[int]struct{}
 }
 
-func (this *assignedVariablesNodeInfoObj) is_AssignedVariablesNodeInfo()  {}
+func (this *assignedVariablesNodeInfoObj) Is_AssignedVariablesNodeInfo()  {}
 func (this *assignedVariablesNodeInfoObj) Read() map[int]struct{}         { return this.f_read }
 func (this *assignedVariablesNodeInfoObj) SetRead(v map[int]struct{})     { this.f_read = v }
 func (this *assignedVariablesNodeInfoObj) Written() map[int]struct{}      { return this.f_written }

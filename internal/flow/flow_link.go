@@ -16,9 +16,9 @@ type FlowLink[Link flowLinkC[Link]] interface {
 	Previous() Link
 	PreviousForKey() Link
 	_depth() int
-	is_FlowLink()
+	Is_FlowLink()
 }
-type flowLinkObj[Link flowLinkC[Link]] struct {
+type FlowLinkObj[Link flowLinkC[Link]] struct {
 	self             FlowLink[Link]
 	f_key            int
 	f_previous       Link
@@ -26,12 +26,12 @@ type flowLinkObj[Link flowLinkC[Link]] struct {
 	f__depth         int
 }
 
-func (this *flowLinkObj[Link]) is_FlowLink()         {}
-func (this *flowLinkObj[Link]) Key() int             { return this.f_key }
-func (this *flowLinkObj[Link]) Previous() Link       { return this.f_previous }
-func (this *flowLinkObj[Link]) PreviousForKey() Link { return this.f_previousForKey }
-func (this *flowLinkObj[Link]) _depth() int          { return this.f__depth }
-func init_FlowLink[Link flowLinkC[Link]](this *flowLinkObj[Link], self FlowLink[Link], key int, previous Link, previousForKey Link) {
+func (this *FlowLinkObj[Link]) Is_FlowLink()         {}
+func (this *FlowLinkObj[Link]) Key() int             { return this.f_key }
+func (this *FlowLinkObj[Link]) Previous() Link       { return this.f_previous }
+func (this *FlowLinkObj[Link]) PreviousForKey() Link { return this.f_previousForKey }
+func (this *FlowLinkObj[Link]) _depth() int          { return this.f__depth }
+func Init_FlowLink[Link flowLinkC[Link]](this *FlowLinkObj[Link], self FlowLink[Link], key int, previous Link, previousForKey Link) {
 	this.self = self
 	this.f_key = key
 	this.f_previous = previous
@@ -39,7 +39,7 @@ func init_FlowLink[Link flowLinkC[Link]](this *flowLinkObj[Link], self FlowLink[
 	this.f__depth = ext0_depth(previous) + 1
 }
 
-func (this *flowLinkObj[Link]) _computePreviousForKey(key int) Link {
+func (this *FlowLinkObj[Link]) _computePreviousForKey(key int) Link {
 	var link Link = this.f_previous
 	for link != rtZero[Link]() {
 		if link.Key() == key {
@@ -61,7 +61,7 @@ type FlowLinkDiffEntry[Link flowLinkC[Link]] interface {
 	set_firstLeft(v Link)
 	set_firstRight(v Link)
 	set_previousForKey(v Link)
-	is_FlowLinkDiffEntry()
+	Is_FlowLinkDiffEntry()
 }
 type flowLinkDiffEntryObj[Link flowLinkC[Link]] struct {
 	self              FlowLinkDiffEntry[Link]
@@ -71,7 +71,7 @@ type flowLinkDiffEntryObj[Link flowLinkC[Link]] struct {
 	f__previousForKey Link
 }
 
-func (this *flowLinkDiffEntryObj[Link]) is_FlowLinkDiffEntry()     {}
+func (this *flowLinkDiffEntryObj[Link]) Is_FlowLinkDiffEntry()     {}
 func (this *flowLinkDiffEntryObj[Link]) Key() int                  { return this.f_key }
 func (this *flowLinkDiffEntryObj[Link]) _firstLeft() Link          { return this.f__firstLeft }
 func (this *flowLinkDiffEntryObj[Link]) set_firstLeft(v Link)      { this.f__firstLeft = v }
@@ -126,35 +126,35 @@ type FlowLinkReader[Link flowLinkC[Link]] interface {
 	set_current(v Link)
 	set_cache(v []Link)
 	set_diffIndices(v []*int)
-	is_FlowLinkReader()
+	Is_FlowLinkReader()
 }
-type flowLinkReaderObj[Link flowLinkC[Link]] struct {
+type FlowLinkReaderObj[Link flowLinkC[Link]] struct {
 	self           FlowLinkReader[Link]
 	f__current     Link
 	f__cache       []Link
 	f__diffIndices []*int
 }
 
-func (this *flowLinkReaderObj[Link]) is_FlowLinkReader()       {}
-func (this *flowLinkReaderObj[Link]) _current() Link           { return this.f__current }
-func (this *flowLinkReaderObj[Link]) set_current(v Link)       { this.f__current = v }
-func (this *flowLinkReaderObj[Link]) _cache() []Link           { return this.f__cache }
-func (this *flowLinkReaderObj[Link]) set_cache(v []Link)       { this.f__cache = v }
-func (this *flowLinkReaderObj[Link]) _diffIndices() []*int     { return this.f__diffIndices }
-func (this *flowLinkReaderObj[Link]) set_diffIndices(v []*int) { this.f__diffIndices = v }
-func init_FlowLinkReader[Link flowLinkC[Link]](this *flowLinkReaderObj[Link], self FlowLinkReader[Link]) {
+func (this *FlowLinkReaderObj[Link]) Is_FlowLinkReader()       {}
+func (this *FlowLinkReaderObj[Link]) _current() Link           { return this.f__current }
+func (this *FlowLinkReaderObj[Link]) set_current(v Link)       { this.f__current = v }
+func (this *FlowLinkReaderObj[Link]) _cache() []Link           { return this.f__cache }
+func (this *FlowLinkReaderObj[Link]) set_cache(v []Link)       { this.f__cache = v }
+func (this *FlowLinkReaderObj[Link]) _diffIndices() []*int     { return this.f__diffIndices }
+func (this *FlowLinkReaderObj[Link]) set_diffIndices(v []*int) { this.f__diffIndices = v }
+func Init_FlowLinkReader[Link flowLinkC[Link]](this *FlowLinkReaderObj[Link], self FlowLinkReader[Link]) {
 	this.self = self
 	this.f__cache = []Link{}
 	this.f__diffIndices = []*int{}
 }
 
 func NewFlowLinkReader[Link flowLinkC[Link]]() FlowLinkReader[Link] {
-	o := &flowLinkReaderObj[Link]{}
-	init_FlowLinkReader(o, o)
+	o := &FlowLinkReaderObj[Link]{}
+	Init_FlowLinkReader(o, o)
 	return o
 }
 
-func (this *flowLinkReaderObj[Link]) Diff(left Link, right Link) Rec_Ancestor_Link_Entries_FlowLinkDiffEntry_Link[Link] {
+func (this *FlowLinkReaderObj[Link]) Diff(left Link, right Link) Rec_Ancestor_Link_Entries_FlowLinkDiffEntry_Link[Link] {
 	if left == right {
 		return Rec_Ancestor_Link_Entries_FlowLinkDiffEntry_Link[Link]{Ancestor: left, Entries: nil}
 	}
@@ -163,7 +163,7 @@ func (this *flowLinkReaderObj[Link]) Diff(left Link, right Link) Rec_Ancestor_Li
 	return Rec_Ancestor_Link_Entries_FlowLinkDiffEntry_Link[Link]{Ancestor: ancestor, Entries: entries}
 }
 
-func (this *flowLinkReaderObj[Link]) Get(link Link, key int) Link {
+func (this *FlowLinkReaderObj[Link]) Get(link Link, key int) Link {
 	if link == rtZero[Link]() {
 		return rtZero[Link]()
 	}
@@ -171,7 +171,7 @@ func (this *flowLinkReaderObj[Link]) Get(link Link, key int) Link {
 	return ext1_get(this.f__cache, key)
 }
 
-func (this *flowLinkReaderObj[Link]) _diffCore(left Link, right Link, entries *[]FlowLinkDiffEntry[Link]) Link {
+func (this *FlowLinkReaderObj[Link]) _diffCore(left Link, right Link, entries *[]FlowLinkDiffEntry[Link]) Link {
 	var stepLeft func(left Link) Link
 	stepLeft = func(left Link) Link {
 		var key int = left.Key()
@@ -232,7 +232,7 @@ func (this *flowLinkReaderObj[Link]) _diffCore(left Link, right Link, entries *[
 	return left
 }
 
-func (this *flowLinkReaderObj[Link]) _setCurrent(value Link) {
+func (this *FlowLinkReaderObj[Link]) _setCurrent(value Link) {
 	if value == this.f__current {
 		return
 	}

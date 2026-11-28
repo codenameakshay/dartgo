@@ -16,11 +16,12 @@ type nodeObj struct {
 	f_id int
 	f__cache []int
 	lz_Node rtLazyLock
+	lzd__cache rtLazyDone
 }
 func (this *nodeObj) is_Node() {}
 func (this *nodeObj) Id() int { return this.f_id }
 func (this *nodeObj) _cache() []int { return this.f__cache }
-func (this *nodeObj) set_cache(v []int) { rtAssertMutable(this.self); this.f__cache = v }
+func (this *nodeObj) set_cache(v []int) { rtAssertMutable(this.self); this.lzd__cache.Store(false); this.f__cache = v }
 func init_Node(this *nodeObj, self Node) {
 this.self = self
 this.f_id = (rtAddInt(&_next, 1) - 1)
@@ -34,6 +35,7 @@ return o
 
 func (this *nodeObj) Values() []int {
 return func() []int { {
+if !this.lzd__cache.Load() {
 this.lz_Node.RLock()
 _n0 := this.f__cache == nil
 this.lz_Node.RUnlock()
@@ -41,10 +43,20 @@ if _n0 {
 _lz := []int{this.f_id, this.f_id + 1}
 this.lz_Node.Lock()
 if this.f__cache == nil {
+this.lzd__cache.Store(false)
 this.f__cache = _lz
 }
-this.lz_Node.Unlock()
+if !(this.f__cache == nil) {
+this.lzd__cache.Store(true)
 }
+this.lz_Node.Unlock()
+} else {
+this.lzd__cache.Store(true)
+}
+}
+}
+if this.lzd__cache.Load() {
+return this.f__cache
 }
 this.lz_Node.RLock()
 defer this.lz_Node.RUnlock()

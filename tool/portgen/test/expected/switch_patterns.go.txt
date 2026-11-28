@@ -111,7 +111,7 @@ func Kind(s Shape) string {
 _s1 := s
 _ = _s1
 switch {
-case rtIs[Circle](_s1) && _s1.(Circle).Radius() > float64(10):
+case rtIs[Circle](_s1) && (_s1.(Circle).Radius() > float64(10)):
 var c Circle = _s1.(Circle)
 _ = c
 return "big circle"
