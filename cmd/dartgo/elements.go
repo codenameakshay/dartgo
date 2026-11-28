@@ -139,6 +139,7 @@ func elementsParse(linkMode bool) func(f *libgraph.File) *ast.CompilationUnit {
 }
 
 func runElements(w io.Writer, mode, target, sdk string, declared map[string]string, linkMode bool) error {
+	startRun()
 	root, isFile, err := elementsRoot(target)
 	if err != nil {
 		return err

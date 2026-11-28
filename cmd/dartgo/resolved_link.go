@@ -15,6 +15,23 @@ import (
 // unset, the units print unresolved.
 var resolveLibrary func(res *link.Result, files []*libgraph.File, units []*ast.CompilationUnit) error
 
+// sharedLink keeps the cycles linked by the contexts of the current run.
+var sharedLink = link.NewShared()
+
+// shareLinks lets a context reuse the cycles an earlier one linked; tests turn it off to
+// compare with linking each context alone.
+var shareLinks = true
+
+func linkContext(g *libgraph.Graph, parse link.ParseFunc) (*link.Result, error) {
+	if !shareLinks {
+		return link.LinkProject(g, parse)
+	}
+	return sharedLink.Link(g, parse)
+}
+
+// startRun forgets the linked cycles of an earlier run in the same process.
+func startRun() { sharedLink = link.NewShared() }
+
 func init() {
 	resolvedGraph = func(g *libgraph.Graph, analyzed []string) (map[string]string, error) {
 		g.Discover(analyzed)
@@ -35,7 +52,7 @@ func init() {
 		}
 		slices.SortFunc(roots, func(a, b *libgraph.File) int { return project.CompareDartStrings(a.Path, b.Path) })
 		g.ComputeCycles(roots)
-		res, err := link.LinkProject(g, link.ParseFunc(elementsParse(true)))
+		res, err := linkContext(g, link.ParseFunc(elementsParse(true)))
 		if err != nil {
 			return nil, err
 		}
