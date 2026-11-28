@@ -112,6 +112,10 @@ void runProject(List<String> args) {
     if (a.startsWith('--define=')) {
       final kv = a.substring(9);
       final i = kv.indexOf('=');
+      if (i <= 0) {
+        stderr.writeln('project.dart: --define requires name=value');
+        exit(64);
+      }
       defines[kv.substring(0, i)] = kv.substring(i + 1);
     }
   }

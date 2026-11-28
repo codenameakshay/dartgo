@@ -36,23 +36,29 @@ func dartSDK(flagValue string) string {
 
 func projectMain(args []string) int {
 	var dir, sdk string
+	usage := func() int {
+		fmt.Fprintln(os.Stderr, "usage: dartgo project <package dir> [--sdk=<dart sdk>] [--define=name=value]...")
+		return 64
+	}
 	declared := map[string]string{}
 	for _, a := range args {
 		switch {
 		case strings.HasPrefix(a, "--sdk="):
 			sdk = a[len("--sdk="):]
 		case strings.HasPrefix(a, "--define="):
-			name, value, _ := strings.Cut(a[len("--define="):], "=")
+			name, value, ok := strings.Cut(a[len("--define="):], "=")
+			if !ok || name == "" {
+				return usage()
+			}
 			declared[name] = value
 		case dir == "":
 			dir = a
 		default:
-			dir = ""
+			return usage()
 		}
 	}
 	if dir == "" {
-		fmt.Fprintln(os.Stderr, "usage: dartgo project <package dir> [--sdk=<dart sdk>] [--define=name=value]...")
-		return 64
+		return usage()
 	}
 	abs, err := filepath.Abs(dir)
 	if err != nil {
