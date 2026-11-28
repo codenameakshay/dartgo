@@ -136,23 +136,23 @@ func (this *substitutedConstructorElementImplObj) Substitute(substitution MapSub
 
 func (this *substitutedConstructorElementImplObj) _redirect(element InternalConstructorElement) InternalConstructorElement {
 	{
-		_s397 := element
-		_ = _s397
+		_s419 := element
+		_ = _s419
 		switch {
-		case _s397 == nil:
+		case _s419 == nil:
 			return nil
-		case rtIs[ConstructorElementImpl](_s397):
+		case rtIs[ConstructorElementImpl](_s419):
 			return element.(ConstructorElementImpl)
-		case rtIs[SubstitutedConstructorElementImpl](_s397):
+		case rtIs[SubstitutedConstructorElementImpl](_s419):
 			var memberMap map[TypeParameterElement]DartType = element.(SubstitutedConstructorElementImpl).Substitution().Map()
 			var map_ map[TypeParameterElement]DartType = func() map[TypeParameterElement]DartType {
-				_m398 := map[TypeParameterElement]DartType{}
-				for _, _e399 := range rtEntries(memberMap) {
-					var key TypeParameterElement = _e399.Key
-					var value DartType = _e399.Value
-					_m398[key] = this.f_substitution.SubstituteType(value, false)
+				_m420 := map[TypeParameterElement]DartType{}
+				for _, _e421 := range rtEntries(memberMap) {
+					var key TypeParameterElement = _e421.Key
+					var value DartType = _e421.Value
+					_m420[key] = this.f_substitution.SubstituteType(value, false)
 				}
-				return _m398
+				return _m420
 			}()
 			return NewSubstitutedConstructorElementImpl(element.(SubstitutedConstructorElementImpl).BaseElement().(ConstructorElementImpl), Substitution_fromMap(map_))
 		default:
@@ -297,10 +297,10 @@ func init_SubstitutedExecutableElementImpl(this *substitutedExecutableElementImp
 
 func (this *substitutedExecutableElementImplObj) Children() []Element {
 	return func() []Element {
-		var _l400 []Element
-		_l400 = append(_l400, rtConvSlice[Element, TypeParameterElementImpl](this.f_typeParameters)...)
-		_l400 = append(_l400, rtConvSlice[Element, InternalFormalParameterElement](rtConvSlice[InternalFormalParameterElement, FormalParameterElement](this.self.FormalParameters()))...)
-		return _l400
+		var _l422 []Element
+		_l422 = append(_l422, rtConvSlice[Element, TypeParameterElementImpl](this.f_typeParameters)...)
+		_l422 = append(_l422, rtConvSlice[Element, InternalFormalParameterElement](rtConvSlice[InternalFormalParameterElement, FormalParameterElement](this.self.FormalParameters()))...)
+		return _l422
 	}()
 }
 
@@ -365,9 +365,9 @@ func (this *substitutedExecutableElementImplObj) Type() FunctionType {
 	return func() FunctionTypeImpl {
 		{
 			this.lz_SubstitutedExecutableElementImpl.RLock()
-			_n401 := this.f__type == nil
+			_n423 := this.f__type == nil
 			this.lz_SubstitutedExecutableElementImpl.RUnlock()
-			if _n401 {
+			if _n423 {
 				_lz := this.f_substitution.MapFunctionType(this.self.BaseElement().(ExecutableElementImpl).Type().(FunctionTypeImpl))
 				this.lz_SubstitutedExecutableElementImpl.Lock()
 				if this.f__type == nil {
@@ -465,8 +465,8 @@ func (this *substitutedFieldElementImplObj) Fragments() []Fragment {
 func (this *substitutedFieldElementImplObj) Getter() GetterElement {
 	var baseGetter GetterElementImpl = rtAsNil[GetterElementImpl](this.self.BaseElement().(FieldElementImpl).Getter())
 	return func() InternalGetterElement {
-		if _t402 := baseGetter; _t402 != nil {
-			return _t402.Substitute(this.f_substitution).(InternalGetterElement)
+		if _t424 := baseGetter; _t424 != nil {
+			return _t424.Substitute(this.f_substitution).(InternalGetterElement)
 		}
 		return nil
 	}()
@@ -527,8 +527,8 @@ func (this *substitutedFieldElementImplObj) Metadata() Metadata {
 func (this *substitutedFieldElementImplObj) Setter() SetterElement {
 	var baseSetter SetterElementImpl = rtAsNil[SetterElementImpl](this.self.BaseElement().(FieldElementImpl).Setter())
 	return func() InternalSetterElement {
-		if _t403 := baseSetter; _t403 != nil {
-			return _t403.Substitute(this.f_substitution).(InternalSetterElement)
+		if _t425 := baseSetter; _t425 != nil {
+			return _t425.Substitute(this.f_substitution).(InternalSetterElement)
 		}
 		return nil
 	}()
@@ -596,8 +596,8 @@ func (this *substitutedFieldFormalParameterElementImplObj) BaseElement() Element
 
 func (this *substitutedFieldFormalParameterElementImplObj) Field() FieldElement {
 	return func() InternalFieldElement {
-		if _t404 := rtAsNil[FieldElementImpl](this.self.BaseElement().(FieldFormalParameterElementImpl).Field()); _t404 != nil {
-			return _t404.Substitute(this.f_substitution)
+		if _t426 := rtAsNil[FieldElementImpl](this.self.BaseElement().(FieldFormalParameterElementImpl).Field()); _t426 != nil {
+			return _t426.Substitute(this.f_substitution)
 		}
 		return nil
 	}()
@@ -817,8 +817,8 @@ func (this *substitutedGetterElementImplObj) BaseElement() Element {
 func (this *substitutedGetterElementImplObj) CorrespondingSetter() SetterElement {
 	var baseSetter SetterElementImpl = rtAsNil[SetterElementImpl](this.self.BaseElement().(GetterElementImpl).Variable().(PropertyInducingElementImpl).Setter())
 	return func() InternalSetterElement {
-		if _t405 := baseSetter; _t405 != nil {
-			return _t405.Substitute(this.f_substitution).(InternalSetterElement)
+		if _t427 := baseSetter; _t427 != nil {
+			return _t427.Substitute(this.f_substitution).(InternalSetterElement)
 		}
 		return nil
 	}()
@@ -1043,8 +1043,8 @@ func (this *substitutedSetterElementImplObj) BaseElement() Element {
 func (this *substitutedSetterElementImplObj) CorrespondingGetter() GetterElement {
 	var baseGetter GetterElementImpl = rtAsNil[GetterElementImpl](this.self.BaseElement().(SetterElementImpl).Variable().(PropertyInducingElementImpl).Getter())
 	return func() InternalGetterElement {
-		if _t407 := baseGetter; _t407 != nil {
-			return _t407.Substitute(this.f_substitution).(InternalGetterElement)
+		if _t429 := baseGetter; _t429 != nil {
+			return _t429.Substitute(this.f_substitution).(InternalGetterElement)
 		}
 		return nil
 	}()
@@ -1206,7 +1206,7 @@ func (this *substitutedVariableElementImplObj) Type() DartType {
 	}
 	var result TypeImpl = this.self.BaseElement().(VariableElementImpl).Type().(TypeImpl)
 	result = this.f_substitution.SubstituteType(result, false)
-	return func() TypeImpl { _v408 := result; this.f__type = _v408; return _v408 }()
+	return func() TypeImpl { _v430 := result; this.f__type = _v430; return _v430 }()
 }
 
 func (this *substitutedVariableElementImplObj) AppendTo(builder ElementDisplayStringBuilder) {
@@ -1268,18 +1268,18 @@ func new_SubstitutedTypeParameters(elements []TypeParameterElementImpl, substitu
 		return new_SubstitutedTypeParameters_(newElements, substitution2)
 	}
 	return new_SubstitutedTypeParameters_(newElements, Substitution_fromMap(func() map[TypeParameterElement]DartType {
-		_m409 := map[TypeParameterElement]DartType{}
+		_m431 := map[TypeParameterElement]DartType{}
 		{
-			for _k410, _v411 := range substitution.Map() {
-				_m409[_k410] = _v411
+			for _k432, _v433 := range substitution.Map() {
+				_m431[_k432] = _v433
 			}
 		}
 		{
-			for _k412, _v413 := range substitution2.Map() {
-				_m409[_k412] = _v413
+			for _k434, _v435 := range substitution2.Map() {
+				_m431[_k434] = _v435
 			}
 		}
-		return _m409
+		return _m431
 	}()))
 }
 

@@ -77,8 +77,8 @@ func (this *subtypeHelperObj) IsSubtypeOf(T0 TypeImpl, T1 TypeImpl) bool {
 			var S TypeImpl = T0.(TypeParameterTypeImpl).PromotedBound()
 			if S == nil {
 				var B TypeImpl = func() TypeImpl {
-					if _v479 := rtAsNil[TypeImpl](T0.(TypeParameterTypeImpl).Element().(TypeParameterElementImpl).Bound()); _v479 != nil {
-						return _v479
+					if _v501 := rtAsNil[TypeImpl](T0.(TypeParameterTypeImpl).Element().(TypeParameterElementImpl).Bound()); _v501 != nil {
+						return _v501
 					}
 					return this.f__objectQuestion
 				}()
@@ -287,10 +287,10 @@ func (this *subtypeHelperObj) _isFunctionSubtypeOf(f FunctionTypeImpl, g Functio
 				}
 				var compareNames int = rtCompare((*fName), (*gName))
 				{
-					_s480 := compareNames
-					_ = _s480
+					_s502 := compareNames
+					_ = _s502
 					switch {
-					case _s480 == 0:
+					case _s502 == 0:
 						if fParameter.IsRequiredNamed() && !gParameter.IsRequiredNamed() {
 							return false
 						} else if this.self.IsSubtypeOf(gParameter.Type().(TypeImpl), fParameter.Type().(TypeImpl)) {
@@ -299,7 +299,7 @@ func (this *subtypeHelperObj) _isFunctionSubtypeOf(f FunctionTypeImpl, g Functio
 						} else {
 							return false
 						}
-					case _s480 < 0:
+					case _s502 < 0:
 						if fParameter.IsRequiredNamed() {
 							return false
 						} else {

@@ -4077,7 +4077,7 @@ type MiniAstOperations interface {
 	Is_MiniAstOperations()
 }
 type miniAstOperationsObj struct {
-	typeAnalyzerOperationsMixinObj[Var, Type, string, Node]
+	TypeAnalyzerOperationsMixinObj[Var, Type, string, Node]
 	self                        MiniAstOperations
 	f_objectQuestionType        SharedTypeView
 	f_objectType                SharedTypeView
@@ -4154,7 +4154,7 @@ func init_MiniAstOperations(this *miniAstOperationsObj, self MiniAstOperations) 
 	this.f__typeSystem = NewTypeSystem()
 	this.f__variance = map[string][]Variance{}
 	this.f_boolType = NewSharedTypeView(NewType("bool"))
-	init_TypeAnalyzerOperationsMixin(&this.typeAnalyzerOperationsMixinObj, self)
+	Init_TypeAnalyzerOperationsMixin(&this.TypeAnalyzerOperationsMixinObj, self)
 	this.f_objectQuestionType = NewSharedTypeView(NewType("Object?"))
 	this.f_objectType = NewSharedTypeView(NewType("Object"))
 	this.f_unknownType = NewSharedTypeSchemaView(NewType("_"))
