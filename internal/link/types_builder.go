@@ -326,7 +326,7 @@ func (this *typesBuilderObj) _extensionTypeDeclaration(node ExtensionTypeDeclara
 						}
 						return nil
 					}(); _t144 != nil {
-						return rtTodo[[]TypeImpl]("core method NodeListImpl.map")
+						return rtMapSeq(_t144.Slice(), func(e NamedTypeImpl) TypeImpl { return e.Type() })
 					}
 					return nil
 				}(); _t143 != nil {
@@ -606,7 +606,7 @@ func (this *typesBuilderObj) _typeParameters(node TypeParameterListImpl) []TypeP
 	if node == nil {
 		return []TypeParameterFragmentImpl{}
 	}
-	return rtCopy(rtTodo[[]TypeParameterFragmentImpl]("core method NodeListImpl.map"))
+	return rtCopy(rtMapSeq(node.TypeParameters().Slice(), func(p TypeParameterImpl) TypeParameterFragmentImpl { return p.DeclaredFragment() }))
 }
 
 func (this *typesBuilderObj) _variableDeclarationList(node VariableDeclarationListImpl) {
