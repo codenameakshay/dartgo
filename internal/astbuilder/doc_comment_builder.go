@@ -39,13 +39,12 @@ func indexOfPair(u units, a, b uint16, from int) int {
 	return -1
 }
 
-func startsWithAt(u units, s string, index int) bool {
-	p := toUnits(s)
-	if index < 0 || index+len(p) > len(u) {
+func startsWithAt(u units, ascii string, index int) bool {
+	if index < 0 || index+len(ascii) > len(u) {
 		return false
 	}
-	for i, c := range p {
-		if u[index+i] != c {
+	for i := 0; i < len(ascii); i++ {
+		if u[index+i] != uint16(ascii[i]) {
 			return false
 		}
 	}
@@ -130,20 +129,20 @@ func newCharacterSequence(token *scanner.Token) characterSequence {
 	if strings.HasPrefix(token.Lexeme(), "///") {
 		return &singleLineSequence{token: token, off: -1}
 	}
-	return &multiLineSequence{token: token, off: -1, end: -1}
+	return &multiLineSequence{lexeme: toUnits(token.Lexeme()), tokenOffset: token.Offset, off: -1, end: -1}
 }
 
 type multiLineSequence struct {
-	token *scanner.Token
-	off   int
-	end   int
+	lexeme      units
+	tokenOffset int
+	off         int
+	end         int
 }
 
 func (s *multiLineSequence) offset() int { return s.off }
 
 func (s *multiLineSequence) next() (docLine, bool) {
-	lexeme := toUnits(s.token.Lexeme())
-	tokenOffset := s.token.Offset
+	lexeme, tokenOffset := s.lexeme, s.tokenOffset
 	if s.off == -1 {
 		s.off = tokenOffset
 		endIndex := indexOfUnit(lexeme, '\n', 0)
@@ -423,14 +422,12 @@ func (b *DocCommentBuilder) endBlockDocDirectiveTag(p *directiveParser, typ *ast
 }
 
 func (b *DocCommentBuilder) fencedCodeBlockDelimiter(content units, minimumTickCount int) int {
-	if len(content) == 0 {
+	// The SDK compares exactly three units, even for a longer opening fence.
+	if minimumTickCount != 3 {
 		return -1
 	}
 	index := readWhitespace(content, 0)
-	if index+3 > len(content) {
-		return -1
-	}
-	if fromUnits(content[index:index+3]) == strings.Repeat("`", minimumTickCount) {
+	if startsWithAt(content, "```", index) {
 		return index
 	}
 	return -1
