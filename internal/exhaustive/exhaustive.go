@@ -224,17 +224,29 @@ func ExpandSealedSubtypes(typ StaticType, keysOfInterest []Key) []StaticType {
 	if !typ.IsSealed() {
 		return []StaticType{typ}
 	}
-	var result []StaticType
-next:
-	for _, sub := range typ.GetSubtypes(keysOfInterest) {
-		for _, e := range ExpandSealedSubtypes(sub, keysOfInterest) {
-			for _, have := range result {
-				if have.Equal(e) {
-					continue next
-				}
+	subtypes := typ.GetSubtypes(keysOfInterest)
+	seen := make(map[uint64][]StaticType, len(subtypes))
+	result := make([]StaticType, 0, len(subtypes))
+	var visit func(StaticType)
+	visit = func(t StaticType) {
+		ProfileCount("expandSealedSubtypes")
+		if t.IsSealed() {
+			for _, sub := range t.GetSubtypes(keysOfInterest) {
+				visit(sub)
 			}
-			result = append(result, e)
+			return
 		}
+		h := staticTypeHash(t)
+		for _, have := range seen[h] {
+			if have.Equal(t) {
+				return
+			}
+		}
+		seen[h] = append(seen[h], t)
+		result = append(result, t)
+	}
+	for _, sub := range subtypes {
+		visit(sub)
 	}
 	return result
 }

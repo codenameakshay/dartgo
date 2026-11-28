@@ -12,9 +12,15 @@ type scaleEnumOps struct {
 	values   map[string]string
 }
 
-func (o scaleEnumOps) GetEnumElements(*envClass) []string  { return o.elements }
-func (o scaleEnumOps) GetEnumElementType(string) *envType { return o.typ }
-func (o scaleEnumOps) GetEnumElementName(e string) string { return e }
+func (o scaleEnumOps) GetEnumElements(*envClass) []string {
+	return o.elements
+}
+func (o scaleEnumOps) GetEnumElementType(string) *envType {
+	return o.typ
+}
+func (o scaleEnumOps) GetEnumElementName(e string) string {
+	return e
+}
 func (o scaleEnumOps) GetEnumElementValue(e string) (string, bool) {
 	if v, ok := o.values[e]; ok {
 		return v, true
