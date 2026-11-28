@@ -77,3 +77,18 @@ int countOnly(List<String> xs) {
   }
   return counts.length;
 }
+
+List<int> orderThroughAlias() {
+  final original = <int, int>{3: 30, 1: 10};
+  final alias = original;
+  original[2] = 20;
+  return alias.keys.toList();
+}
+
+List<int> readSetOrder(Set<int> values) => values.toList();
+
+List<int> orderThroughArgument() {
+  final values = <int>{3, 1};
+  values.add(2);
+  return readSetOrder(values);
+}

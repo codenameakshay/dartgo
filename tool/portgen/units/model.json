@@ -243,6 +243,10 @@
     "ReferenceTableWriter",
     "ElementImpl.readFlags",
     "ElementImpl.writeFlags",
+    "InterfaceElementImpl._nonNullableInstance",
+    "InterfaceElementImpl._nullableInstance",
+    "InterfaceElementImpl._thisType",
+    "LibraryFragmentScope._extensions",
     "FragmentImpl.readFlags",
     "FragmentImpl.writeFlags",
     "ElementAnnotationImpl.constantEvaluationErrors",
@@ -360,11 +364,15 @@
     "ClassHierarchy.removeOfLibraries",
     "InheritanceManager3.removeOfLibraries",
     "InheritanceManager3._getInterface",
+    "InheritanceManager3.getInheritedMap",
     "GenericInferrer._reportInferenceFailure",
     "GenericFunctionInferenceTest._inferCall",
     "GenericInferrer._tryMatchSubtypeOf",
     "InterfaceElementImpl.allSupertypes",
+    "InterfaceElementImpl.instantiateImpl",
+    "InterfaceElementImpl.thisType",
     "InterfaceElementImpl.resetCachedAllSupertypes",
+    "LibraryFragmentScope.accessibleExtensions",
     "Substitution.fromInterfaceType",
     "InterfaceTypeImpl.withNullability",
     "InterfaceTypeImpl.superclass",
@@ -384,9 +392,14 @@
       "mu sync.RWMutex",
       "inflight map[uint64]map[InterfaceElementImpl]bool"
     ],
+    "Interface": [
+      "inheritedOnce sync.Once"
+    ],
     "InterfaceElementImpl": [
       "allSupertypesIface atomic.Pointer[[]InterfaceType]",
-      "imCacheF atomic.Pointer[imEntry]"
+      "imCacheF atomic.Pointer[imEntry]",
+      "instancesF [3]atomic.Pointer[typeBox]",
+      "thisTypeF atomic.Pointer[typeBox]"
     ],
     "InterfaceTypeImpl": [
       "substCacheF atomic.Pointer[substBox]",
@@ -394,6 +407,9 @@
       "superclassF atomic.Pointer[typeBox]",
       "interfacesF atomic.Pointer[listBox]",
       "mixinsF atomic.Pointer[listBox]"
+    ],
+    "LibraryFragmentScope": [
+      "extensionsF atomic.Pointer[[]ExtensionElement]"
     ],
     "LibraryElementImpl": [
       "frozenF atomic.Bool"

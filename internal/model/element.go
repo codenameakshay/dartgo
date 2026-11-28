@@ -6154,12 +6154,9 @@ type InterfaceElementImpl interface {
 	LookupStaticSetter(name string, library LibraryElement) InternalSetterElement
 	ResetCachedAllSupertypes()
 	_buildMixinAppConstructors()
-	_nonNullableInstance() InterfaceTypeImpl
-	_nullableInstance() InterfaceTypeImpl
 	_supertype() InterfaceTypeImpl
 	_mixins() []InterfaceTypeImpl
 	_interfaces() []InterfaceTypeImpl
-	_thisType() InterfaceTypeImpl
 	InterfaceCycle() []InterfaceElementImpl
 	_allSupertypes() []InterfaceTypeImpl
 	_constructors() []ConstructorElementImpl
@@ -6168,12 +6165,9 @@ type InterfaceElementImpl interface {
 	HasNonFinalField() bool
 	InheritanceManager() InheritanceManager3
 	IsDartCoreEnumImpl() bool
-	set_nonNullableInstance(v InterfaceTypeImpl)
-	set_nullableInstance(v InterfaceTypeImpl)
 	set_supertype(v InterfaceTypeImpl)
 	set_mixins(v []InterfaceTypeImpl)
 	set_interfaces(v []InterfaceTypeImpl)
-	set_thisType(v InterfaceTypeImpl)
 	SetInterfaceCycle(v []InterfaceElementImpl)
 	set_allSupertypes(v []InterfaceTypeImpl)
 	set_constructors(v []ConstructorElementImpl)
@@ -6189,12 +6183,9 @@ type InterfaceElementImpl interface {
 type interfaceElementImplObj struct {
 	instanceElementImplObj
 	self                     InterfaceElementImpl
-	f__nonNullableInstance   InterfaceTypeImpl
-	f__nullableInstance      InterfaceTypeImpl
 	f__supertype             InterfaceTypeImpl
 	f__mixins                []InterfaceTypeImpl
 	f__interfaces            []InterfaceTypeImpl
-	f__thisType              InterfaceTypeImpl
 	f_interfaceCycle         []InterfaceElementImpl
 	f__allSupertypes         []InterfaceTypeImpl
 	f__constructors          []ConstructorElementImpl
@@ -6204,29 +6195,17 @@ type interfaceElementImplObj struct {
 	lzd__allSupertypes       rtLazyDone
 	allSupertypesIface       atomic.Pointer[[]InterfaceType]
 	imCacheF                 atomic.Pointer[imEntry]
+	instancesF               [3]atomic.Pointer[typeBox]
+	thisTypeF                atomic.Pointer[typeBox]
 }
 
-func (this *interfaceElementImplObj) is_InterfaceElementImpl()     {}
-func (this *interfaceElementImplObj) is_InstanceElementImpl()      {}
-func (this *interfaceElementImplObj) is_ElementImpl()              {}
-func (this *interfaceElementImplObj) is_Element()                  {}
-func (this *interfaceElementImplObj) is_InstanceElement()          {}
-func (this *interfaceElementImplObj) is_TypeParameterizedElement() {}
-func (this *interfaceElementImplObj) is_InterfaceElement()         {}
-func (this *interfaceElementImplObj) _nonNullableInstance() InterfaceTypeImpl {
-	return this.f__nonNullableInstance
-}
-func (this *interfaceElementImplObj) set_nonNullableInstance(v InterfaceTypeImpl) {
-	rtAssertMutable(this.self)
-	this.f__nonNullableInstance = v
-}
-func (this *interfaceElementImplObj) _nullableInstance() InterfaceTypeImpl {
-	return this.f__nullableInstance
-}
-func (this *interfaceElementImplObj) set_nullableInstance(v InterfaceTypeImpl) {
-	rtAssertMutable(this.self)
-	this.f__nullableInstance = v
-}
+func (this *interfaceElementImplObj) is_InterfaceElementImpl()      {}
+func (this *interfaceElementImplObj) is_InstanceElementImpl()       {}
+func (this *interfaceElementImplObj) is_ElementImpl()               {}
+func (this *interfaceElementImplObj) is_Element()                   {}
+func (this *interfaceElementImplObj) is_InstanceElement()           {}
+func (this *interfaceElementImplObj) is_TypeParameterizedElement()  {}
+func (this *interfaceElementImplObj) is_InterfaceElement()          {}
 func (this *interfaceElementImplObj) _supertype() InterfaceTypeImpl { return this.f__supertype }
 func (this *interfaceElementImplObj) set_supertype(v InterfaceTypeImpl) {
 	rtAssertMutable(this.self)
@@ -6241,11 +6220,6 @@ func (this *interfaceElementImplObj) _interfaces() []InterfaceTypeImpl { return 
 func (this *interfaceElementImplObj) set_interfaces(v []InterfaceTypeImpl) {
 	rtAssertMutable(this.self)
 	this.f__interfaces = v
-}
-func (this *interfaceElementImplObj) _thisType() InterfaceTypeImpl { return this.f__thisType }
-func (this *interfaceElementImplObj) set_thisType(v InterfaceTypeImpl) {
-	rtAssertMutable(this.self)
-	this.f__thisType = v
 }
 func (this *interfaceElementImplObj) InterfaceCycle() []InterfaceElementImpl {
 	return this.f_interfaceCycle
@@ -6419,25 +6393,6 @@ func (this *interfaceElementImplObj) SetSupertype(value InterfaceTypeImpl) {
 	this.f__supertype = value
 }
 
-func (this *interfaceElementImplObj) ThisType() DartType {
-	if this.f__thisType == nil {
-		var typeArguments []TypeImpl
-		if len(rtConvSlice[TypeParameterElementImpl, TypeParameterElement](this.self.TypeParameters())) > 0 {
-			typeArguments = rtGenerate[TypeImpl](len(rtConvSlice[TypeParameterElementImpl, TypeParameterElement](this.self.TypeParameters())), func(index int) TypeParameterTypeImpl {
-				return rtConvSlice[TypeParameterElementImpl, TypeParameterElement](this.self.TypeParameters())[index].Instantiate(NullabilitySuffix_none).(TypeParameterTypeImpl)
-			})
-		} else {
-			typeArguments = []TypeImpl{}
-		}
-		return func() InterfaceTypeImpl {
-			_v145 := this.self.InstantiateImpl(NullabilitySuffix_none, typeArguments)
-			this.f__thisType = _v145
-			return _v145
-		}()
-	}
-	return this.f__thisType
-}
-
 func (this *interfaceElementImplObj) UnnamedConstructor() ConstructorElement {
 	return rtAsNil[ConstructorElementImpl](this.self.GetNamedConstructor("new"))
 }
@@ -6483,45 +6438,6 @@ func (this *interfaceElementImplObj) Instantiate(nullabilitySuffix NullabilitySu
 	return this.self.InstantiateImpl(nullabilitySuffix, rtCast[TypeImpl](typeArguments))
 }
 
-func (this *interfaceElementImplObj) InstantiateImpl(nullabilitySuffix NullabilitySuffix, typeArguments []TypeImpl) InterfaceTypeImpl {
-	if len(typeArguments) == 0 {
-		switch nullabilitySuffix {
-		case NullabilitySuffix_none:
-			{
-				_s147 := this.f__nonNullableInstance
-				_ = _s147
-				if _s147 != nil {
-					var instance InterfaceTypeImpl = _s147
-					return instance
-				}
-			}
-		case NullabilitySuffix_question:
-			{
-				_s148 := this.f__nullableInstance
-				_ = _s148
-				if _s148 != nil {
-					var instance InterfaceTypeImpl = _s148
-					return instance
-				}
-			}
-		case NullabilitySuffix_star:
-			break
-		}
-	}
-	var result InterfaceTypeImpl = NewInterfaceTypeImpl(nil, this.self, nullabilitySuffix, typeArguments)
-	if len(typeArguments) == 0 {
-		switch nullabilitySuffix {
-		case NullabilitySuffix_none:
-			this.f__nonNullableInstance = result
-		case NullabilitySuffix_question:
-			this.f__nullableInstance = result
-		case NullabilitySuffix_star:
-			break
-		}
-	}
-	return result
-}
-
 func (this *interfaceElementImplObj) LookUpConcreteMethod(methodName string, library LibraryElement) MethodElement {
 	return rtFirstWhereOrNull(this.self._implementationsOfMethod(methodName), func(method InternalMethodElement) bool {
 		return !method.IsAbstract() && method.IsAccessibleIn(library)
@@ -6548,11 +6464,11 @@ func (this *interfaceElementImplObj) LookUpInheritedConcreteSetter(setterName st
 
 func (this *interfaceElementImplObj) LookUpInheritedMethod(library LibraryElement, methodName string) MethodElement {
 
-	return rtAsNil[MethodElement](this.self.InheritanceManager().GetInherited(this.self, NewName_forLibrary(library, methodName)))
+	return rtTryCast[MethodElement](this.self.InheritanceManager().GetInherited(this.self, NewName_forLibrary(library, methodName)))
 }
 
 func (this *interfaceElementImplObj) LookupStaticGetter(name string, library LibraryElement) InternalGetterElement {
-	return rtAsNil[InternalGetterElement](rtFirstWhereOrNull(this.self._implementationsOfGetter(name), func(element InternalPropertyAccessorElement) bool {
+	return rtTryCast[InternalGetterElement](rtFirstWhereOrNull(this.self._implementationsOfGetter(name), func(element InternalPropertyAccessorElement) bool {
 		return element.IsStatic() && element.IsAccessibleIn(library)
 	}))
 }
@@ -6564,7 +6480,7 @@ func (this *interfaceElementImplObj) LookupStaticMethod(name string, library Lib
 }
 
 func (this *interfaceElementImplObj) LookupStaticSetter(name string, library LibraryElement) InternalSetterElement {
-	return rtAsNil[InternalSetterElement](rtFirstWhereOrNull(this.self._implementationsOfSetter(name), func(element InternalPropertyAccessorElement) bool {
+	return rtTryCast[InternalSetterElement](rtFirstWhereOrNull(this.self._implementationsOfSetter(name), func(element InternalPropertyAccessorElement) bool {
 		return element.IsStatic() && element.IsAccessibleIn(library)
 	}))
 }

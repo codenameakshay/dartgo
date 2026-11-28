@@ -322,26 +322,6 @@ func (this *inheritanceManager3Obj) GetInheritedConcreteMap(element InterfaceEle
 	return rtLast(interface_.SuperImplemented())
 }
 
-func (this *inheritanceManager3Obj) GetInheritedMap(element InterfaceElement) *rtHashMap[Name, InternalExecutableElement] {
-	_ = element.(InterfaceElementImpl)
-	var interface_ Interface = this.self.GetInterface(element.(InterfaceElementImpl))
-	var inheritedMap *rtHashMap[Name, InternalExecutableElement] = interface_.InheritedMap()
-	if inheritedMap == nil {
-		inheritedMap = func() *rtHashMap[Name, InternalExecutableElement] {
-			_v306 := rtNewHashMap[Name, InternalExecutableElement]()
-			interface_.SetInheritedMap(_v306)
-			return _v306
-		}()
-		this.self._findMostSpecificFromNamedCandidates(element.(InterfaceElementImpl), inheritedMap, func() *rtHashMap[Name, []InternalExecutableElement] {
-			if rtIs[ExtensionTypeElementImpl](element.(InterfaceElementImpl)) {
-				return interface_.Redeclared()
-			}
-			return interface_.Overridden()
-		}())
-	}
-	return inheritedMap
-}
-
 func (this *inheritanceManager3Obj) GetInterface(element InterfaceElement) Interface {
 	_ = element.(InterfaceElementImpl)
 
@@ -1189,6 +1169,7 @@ type interfaceObj struct {
 	f_conflicts              []Conflict
 	f_combinedSignatures     *rtHashMap[Name, []InternalExecutableElement]
 	f_inheritedMap           *rtHashMap[Name, InternalExecutableElement]
+	inheritedOnce            sync.Once
 }
 
 func (this *interfaceObj) is_Interface()                                    {}

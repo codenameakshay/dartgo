@@ -10,3 +10,5 @@ String join(List<String> xs, int n) {
 }
 
 String describe(int? n, bool b) => 'n=$n b=$b ${n ?? 'none'}';
+
+int compareStrings(String a, String b) => a.compareTo(b);

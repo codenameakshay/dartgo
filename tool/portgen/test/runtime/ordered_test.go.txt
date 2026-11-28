@@ -5,6 +5,20 @@ import (
 	"testing"
 )
 
+func TestCompareStringsInDartOrder(t *testing.T) {
+	for _, pair := range [][2]string{
+		{"a", "ab"}, {"z", "\u00e9"}, {"\ud7ff", "\U00010000"},
+		{"\U00010000", "\U00010001"}, {"prefix\U00010400", "prefix\uf900"},
+	} {
+		if got := rtCompare(pair[0], pair[1]); got != -1 {
+			t.Errorf("compare(%q, %q) = %d, want -1", pair[0], pair[1], got)
+		}
+		if got := rtCompare(pair[1], pair[0]); got != 1 {
+			t.Errorf("compare(%q, %q) = %d, want 1", pair[1], pair[0], got)
+		}
+	}
+}
+
 func TestOrderedMapKeepsInsertionOrder(t *testing.T) {
 	m := rtNewOrderedMap[string, int]()
 	m.Put("a", 1)
@@ -31,6 +45,25 @@ func TestOrderedMapKeepsInsertionOrder(t *testing.T) {
 	}
 	if m.Len() != 3 || !m.Has("c") || m.Has("zz") {
 		t.Fatalf("len or has: %d", m.Len())
+	}
+}
+
+func TestMapLookupDoesNotAliasValueSlot(t *testing.T) {
+	plain := rtNewOrderedMap[string, int]()
+	plain.Put("a", 1)
+	a := plain.GetPtr("a")
+	plain.Put("a", 2)
+	plain.Remove("a")
+	if a == nil || *a != 1 {
+		t.Error("replacing or removing a key changed an earlier lookup")
+	}
+	hashed := rtNewHashMap[rtKey, int]()
+	key := rtKey{1}
+	hashed.Put(key, 1)
+	b := hashed.GetPtr(key)
+	hashed.Put(key, 2)
+	if b == nil || *b != 1 {
+		t.Error("replacing a hashed key changed an earlier lookup")
 	}
 }
 
@@ -120,6 +153,102 @@ type rtKey struct{ id int }
 
 func (k rtKey) Equal(o any) bool { x, ok := o.(rtKey); return ok && x.id == k.id }
 func (k rtKey) Hash() int        { return k.id }
+
+type collisionKey struct{ id int }
+
+func (k *collisionKey) Equal(o any) bool {
+	other, ok := o.(*collisionKey)
+	return ok && other.id == k.id
+}
+func (k *collisionKey) Hash() int { return 0 }
+
+func TestHashedTablesReleaseDeletedEntries(t *testing.T) {
+	a, b := &collisionKey{1}, &collisionKey{2}
+	m := rtNewHashMap[*collisionKey, *int]()
+	s := rtNewHashSet[*collisionKey]()
+	m.Put(a, rtPtr(1))
+	m.Put(b, rtPtr(2))
+	s.Add(a)
+	s.Add(b)
+	m.Remove(a)
+	s.Remove(a)
+	if m.keys[0] != nil || m.vals[0] != nil || s.s.keys[0] != nil {
+		t.Error("deleted slots retained their entries")
+	}
+	for i := 0; i < 100; i++ {
+		x := &collisionKey{3}
+		m.Put(x, rtPtr(i))
+		s.Add(x)
+		m.Remove(x)
+		s.Remove(x)
+	}
+	if len(m.keys) > 33 || len(s.s.keys) > 33 {
+		t.Error("repeated colliding deletes grew the backing storage")
+	}
+	m.Put(a, rtPtr(4))
+	s.Add(a)
+	if !reflect.DeepEqual(m.Keys(), []*collisionKey{b, a}) ||
+		!reflect.DeepEqual(s.Items(), []*collisionKey{b, a}) ||
+		*m.Get(&collisionKey{2}) != 2 || !s.Has(&collisionKey{2}) {
+		t.Fatalf("compaction changed insertion order or broke colliding lookup: %v, %v", m.Keys(), s.Items())
+	}
+}
+
+func TestHashedTablesReadNilAndStoreNullKeys(t *testing.T) {
+	var m *rtHashMap[any, int]
+	var s *rtHashSet[any]
+	if m.Len() != 0 || m.Get(nil) != 0 || m.GetPtr(nil) != nil || m.Has(nil) || m.Keys() != nil ||
+		s.Len() != 0 || s.Has(nil) || s.Lookup(nil) != nil || s.Items() != nil {
+		t.Fatal("nil hashed tables must read as empty, like ordered tables")
+	}
+	s = rtHashSetOf[any]("x", nil)
+	if !s.Has(nil) || s.Lookup(nil) != nil || !reflect.DeepEqual(s.Items(), []any{"x", nil}) {
+		t.Fatalf("null key was lost: %v", s.Items())
+	}
+}
+
+type callbackMap interface {
+	Put(int, int)
+	Clear()
+	ForEach(func(int, int))
+	RemoveWhere(func(int, int) bool)
+	Keys() []int
+}
+
+func TestMapCallbacksObserveValuesAndRejectStructuralChanges(t *testing.T) {
+	for name, newMap := range map[string]func() callbackMap{
+		"ordered": func() callbackMap { return rtNewOrderedMap[int, int]() },
+		"hashed":  func() callbackMap { return rtNewHashMap[int, int]() },
+	} {
+		t.Run(name, func(t *testing.T) {
+			m := newMap()
+			m.Put(1, 1)
+			m.Put(2, 2)
+			m.RemoveWhere(func(k, v int) bool {
+				if k == 1 {
+					m.Put(2, 20)
+				}
+				return v == 20
+			})
+			if got := m.Keys(); !reflect.DeepEqual(got, []int{1}) {
+				t.Errorf("removeWhere used a stale value: keys %v", got)
+			}
+			for _, run := range []func(){
+				func() { m.ForEach(func(_, _ int) { m.Put(3, 3) }) },
+				func() { m.RemoveWhere(func(_, _ int) bool { m.Clear(); return false }) },
+			} {
+				func() {
+					defer func() {
+						if got := recover(); got != "ConcurrentModificationError" {
+							t.Errorf("structural mutation did not raise ConcurrentModificationError: %v", got)
+						}
+					}()
+					run()
+				}()
+			}
+		})
+	}
+}
 
 func TestHashedKeysKeepInsertionOrder(t *testing.T) {
 	m := rtNewHashMap[rtKey, int]()

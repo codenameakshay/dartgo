@@ -11,6 +11,7 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
+	"unicode/utf8"
 )
 
 // Runtime helpers the translated code calls. This file is copied into every
@@ -67,6 +68,11 @@ func rtAsNil[T any](v any) T {
 		return z
 	}
 	return v.(T)
+}
+
+func rtTryCast[T any](v any) T {
+	x, _ := v.(T)
+	return x
 }
 
 func rtTypeName(s string) any { return s }
@@ -215,11 +221,31 @@ func rtCompare(a, b any) int {
 	case float64:
 		return cmp.Compare(x, b.(float64))
 	case string:
-		return cmp.Compare(x, b.(string))
+		return rtCompareStrings(x, b.(string))
 	case interface{ CompareTo(any) int }:
 		return x.CompareTo(b)
 	}
 	panic("portgen: uncomparable")
+}
+
+// rtCompareStrings orders Unicode scalars by their UTF-16 encoding.
+func rtCompareStrings(a, b string) int {
+	for len(a) > 0 && len(b) > 0 {
+		x, nx := utf8.DecodeRuneInString(a)
+		y, ny := utf8.DecodeRuneInString(b)
+		if x != y {
+			// Supplementary scalars start with a high surrogate.
+			if x > 0xffff && y >= 0xe000 && y <= 0xffff {
+				return -1
+			}
+			if y > 0xffff && x >= 0xe000 && x <= 0xffff {
+				return 1
+			}
+			return cmp.Compare(x, y)
+		}
+		a, b = a[nx:], b[ny:]
+	}
+	return cmp.Compare(len(a), len(b))
 }
 
 func rtMod(a, b int) int {
@@ -862,14 +888,16 @@ func rtForEachMap[K comparable, V any](m map[K]V, f func(K, V)) {
 	}
 }
 
-func rtUpdate[K comparable, V any](m map[K]V, k K, f func(V) V, ifAbsent ...func() V) {
+func rtUpdate[K comparable, V any](m map[K]V, k K, f func(V) V, ifAbsent ...func() V) V {
 	if v, ok := m[k]; ok {
-		m[k] = f(v)
-		return
+		next := f(v)
+		m[k] = next
+		return next
 	}
-	if len(ifAbsent) > 0 {
-		m[k] = ifAbsent[0]()
+	if len(ifAbsent) > 0 && ifAbsent[0] != nil {
+		return rtPutIfAbsent(m, k, ifAbsent[0])
 	}
+	panic("ArgumentError: Key not in map")
 }
 
 func rtMapMap[K comparable, V any, K2 comparable, V2 any](m map[K]V, f func(K, V) rtEntry[K2, V2]) map[K2]V2 {
@@ -1029,6 +1057,13 @@ type rtHashMap[K rtHashable, V any] struct {
 	vals    []V
 	live    []bool
 	n       int
+	version uint64
+}
+
+func rtCheckTableVersion(before, after uint64) {
+	if before != after {
+		panic("ConcurrentModificationError")
+	}
 }
 
 func rtNewHashMap[K rtHashable, V any]() *rtHashMap[K, V] {
@@ -1036,6 +1071,9 @@ func rtNewHashMap[K rtHashable, V any]() *rtHashMap[K, V] {
 }
 
 func (m *rtHashMap[K, V]) find(k K) int {
+	if m == nil {
+		return -1
+	}
 	for _, i := range m.buckets[rtHash(k)] {
 		if m.live[i] && rtEquals(m.keys[i], k) {
 			return i
@@ -1054,7 +1092,7 @@ func (m *rtHashMap[K, V]) Get(k K) V {
 
 func (m *rtHashMap[K, V]) GetPtr(k K) *V {
 	if i := m.find(k); i >= 0 {
-		return &m.vals[i]
+		return rtPtr(m.vals[i])
 	}
 	return nil
 }
@@ -1067,11 +1105,15 @@ func (m *rtHashMap[K, V]) Put(k K, v V) {
 		return
 	}
 	h := rtHash(k)
+	if m.buckets == nil {
+		m.buckets = map[int][]int{}
+	}
 	m.buckets[h] = append(m.buckets[h], len(m.keys))
 	m.keys = append(m.keys, k)
 	m.vals = append(m.vals, v)
 	m.live = append(m.live, true)
 	m.n++
+	m.version++
 }
 
 func (m *rtHashMap[K, V]) Remove(k K) V {
@@ -1081,8 +1123,13 @@ func (m *rtHashMap[K, V]) Remove(k K) V {
 		return z
 	}
 	v := m.vals[i]
-	m.live[i] = false
+	var zero K
+	m.keys[i], m.vals[i], m.live[i] = zero, z, false
 	m.n--
+	m.version++
+	if len(m.keys) > 32 && m.n*2 < len(m.keys) {
+		m.buckets, m.keys, m.vals, m.live = rtCompactHash(m.keys, m.vals, m.live, m.n)
+	}
 	return v
 }
 
@@ -1095,10 +1142,18 @@ func (m *rtHashMap[K, V]) PutIfAbsent(k K, f func() V) V {
 	return v
 }
 
-func (m *rtHashMap[K, V]) Len() int { return m.n }
+func (m *rtHashMap[K, V]) Len() int {
+	if m == nil {
+		return 0
+	}
+	return m.n
+}
 
 func (m *rtHashMap[K, V]) Keys() []K {
 	var r []K
+	if m == nil {
+		return r
+	}
 	for i, k := range m.keys {
 		if m.live[i] {
 			r = append(r, k)
@@ -1109,6 +1164,9 @@ func (m *rtHashMap[K, V]) Keys() []K {
 
 func (m *rtHashMap[K, V]) Values() []V {
 	var r []V
+	if m == nil {
+		return r
+	}
 	for i, v := range m.vals {
 		if m.live[i] {
 			r = append(r, v)
@@ -1119,6 +1177,9 @@ func (m *rtHashMap[K, V]) Values() []V {
 
 func (m *rtHashMap[K, V]) Entries() []rtEntry2[K, V] {
 	var r []rtEntry2[K, V]
+	if m == nil {
+		return r
+	}
 	for i, k := range m.keys {
 		if m.live[i] {
 			r = append(r, rtEntry2[K, V]{k, m.vals[i]})
@@ -1128,9 +1189,14 @@ func (m *rtHashMap[K, V]) Entries() []rtEntry2[K, V] {
 }
 
 func (m *rtHashMap[K, V]) ForEach(f func(K, V)) {
+	if m == nil {
+		return
+	}
+	version := m.version
 	for i, k := range m.keys {
 		if m.live[i] {
 			f(k, m.vals[i])
+			rtCheckTableVersion(version, m.version)
 		}
 	}
 }
@@ -1140,6 +1206,9 @@ func (m *rtHashMap[K, V]) AddAll(o *rtHashMap[K, V]) {
 }
 
 func (m *rtHashMap[K, V]) Clear() {
+	if m.n != 0 {
+		m.version++
+	}
 	m.buckets = map[int][]int{}
 	m.keys, m.vals, m.live, m.n = nil, nil, nil, 0
 }
@@ -1154,6 +1223,28 @@ type rtHashSetStore struct {
 	keys    []rtHashable
 	live    []bool
 	n       int
+}
+
+func rtCompactHash[K, V any](keys []K, vals []V, live []bool, n int) (map[int][]int, []K, []V, []bool) {
+	buckets := make(map[int][]int, n)
+	keptKeys := make([]K, 0, n)
+	var keptVals []V
+	if vals != nil {
+		keptVals = make([]V, 0, n)
+	}
+	keptLive := make([]bool, 0, n)
+	for i, k := range keys {
+		if live[i] {
+			h := rtHash(k)
+			buckets[h] = append(buckets[h], len(keptKeys))
+			keptKeys = append(keptKeys, k)
+			if vals != nil {
+				keptVals = append(keptVals, vals[i])
+			}
+			keptLive = append(keptLive, true)
+		}
+	}
+	return buckets, keptKeys, keptVals, keptLive
 }
 
 type rtHashSet[K rtHashable] struct {
@@ -1180,6 +1271,9 @@ func rtConvHashSet[To, From rtHashable](s *rtHashSet[From]) *rtHashSet[To] {
 }
 
 func (s *rtHashSet[K]) find(k K) int {
+	if s == nil || s.s == nil {
+		return -1
+	}
 	for _, i := range s.s.buckets[rtHash(k)] {
 		if s.s.live[i] && rtEquals(s.s.keys[i], k) {
 			return i
@@ -1193,6 +1287,9 @@ func (s *rtHashSet[K]) Add(k K) bool {
 		return false
 	}
 	h := rtHash(k)
+	if s.s == nil {
+		s.s = &rtHashSetStore{buckets: map[int][]int{}}
+	}
 	s.s.buckets[h] = append(s.s.buckets[h], len(s.s.keys))
 	s.s.keys = append(s.s.keys, k)
 	s.s.live = append(s.s.live, true)
@@ -1207,24 +1304,38 @@ func (s *rtHashSet[K]) Remove(k K) bool {
 	if i < 0 {
 		return false
 	}
-	s.s.live[i] = false
+	s.s.keys[i], s.s.live[i] = nil, false
 	s.s.n--
+	if len(s.s.keys) > 32 && s.s.n*2 < len(s.s.keys) {
+		s.s.buckets, s.s.keys, _, s.s.live = rtCompactHash[rtHashable, struct{}](s.s.keys, nil, s.s.live, s.s.n)
+	}
 	return true
 }
 
-func (s *rtHashSet[K]) Len() int { return s.s.n }
+func (s *rtHashSet[K]) Len() int {
+	if s == nil || s.s == nil {
+		return 0
+	}
+	return s.s.n
+}
 
 func (s *rtHashSet[K]) Items() []K {
 	var r []K
+	if s == nil || s.s == nil {
+		return r
+	}
 	for i, k := range s.s.keys {
 		if s.s.live[i] {
-			r = append(r, k.(K))
+			r = append(r, rtAsNil[K](k))
 		}
 	}
 	return r
 }
 
 func (s *rtHashSet[K]) Clear() {
+	if s.s == nil {
+		return
+	}
 	s.s.buckets = map[int][]int{}
 	s.s.keys, s.s.live, s.s.n = nil, nil, 0
 }

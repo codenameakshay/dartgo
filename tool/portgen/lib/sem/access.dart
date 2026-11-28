@@ -339,11 +339,15 @@ extension SemAccess on Sem {
   }
 
   String assignmentExprWith(AssignmentExpression e, String? targetOverride, DartType? targetTypeOverride) {
-    final p = placeOf(e.leftHandSide, writeEl: e.writeElement, wt: e.writeType, targetOverride: targetOverride, targetTypeOverride: targetTypeOverride);
+    final lhs = strip(e.leftHandSide);
+    final captureIndex = targetOverride != null && e.operator.lexeme == '=' && lhs is IndexExpression;
+    final ix = captureIndex ? fresh('_ix') : null;
+    final p = placeOf(e.leftHandSide, writeEl: e.writeElement, wt: e.writeType, targetOverride: targetOverride, targetTypeOverride: targetTypeOverride, indexOverride: ix);
     if (e.operator.lexeme == '=' && e.staticType != null) {
       final v = fresh('_v');
       final wt = e.writeType ?? p.type;
-      return 'func() ${goType(e.staticType)} { $v := ${exprAs(e.rightHandSide, e.staticType)}; ${p.write(adapt(v, e.staticType, wt))}; return $v }()';
+      final prelude = captureIndex ? '$ix := ${exprAs(lhs.index, _indexKeyType(targetTypeOverride))}; ' : p.hoisted != null ? '${p.prelude}\n' : '';
+      return 'func() ${goType(e.staticType)} { $prelude$v := ${exprAs(e.rightHandSide, e.staticType)}; ${(p.hoisted ?? p).write(adapt(v, e.staticType, wt))}; return $v }()';
     }
     final ty = goType(e.writeType);
     if (p.hoisted != null) {
@@ -372,8 +376,13 @@ extension SemAccess on Sem {
     while (l is ParenthesizedExpression) {
       l = l.expression;
     }
-    if (l is! PropertyAccess || l.realTarget is ThisExpression || l.realTarget is SuperExpression) return null;
-    return l.isNullAware || shortCircuits(l.realTarget) ? l.realTarget : null;
+    if (l is PropertyAccess && l.realTarget is! ThisExpression && l.realTarget is! SuperExpression) {
+      return l.isNullAware || shortCircuits(l.realTarget) ? l.realTarget : null;
+    }
+    if (l is IndexExpression && !l.isCascaded) {
+      return l.isNullAware || shortCircuits(l.realTarget) ? l.realTarget : null;
+    }
+    return null;
   }
 
   String assignWith(AssignmentExpression e, {String? targetOverride, DartType? targetTypeOverride, required Expression lhs}) {
@@ -672,7 +681,13 @@ extension SemAccess on Sem {
     final params = paramsOf(el, e.methodName.staticType);
     final owner = el?.enclosingElement;
     if (el is MethodElement && owner is ExtensionElement && isCoreExtension(owner)) {
-      if (name == 'tryCast') return 'rtAsNil[${goType(e.typeArgumentTypes!.first)}]($target)';
+      if (name == 'tryCast') {
+        final type = goType(e.typeArgumentTypes!.first);
+        final result = goType(e.staticType);
+        return result.startsWith('*')
+            ? 'rtTryBox[${result.substring(1)}]($target)'
+            : 'rtTryCast[$type]($target)';
+      }
       return coreCall(target, tt, e, targetNode: targetNode);
     }
     if (el is MethodElement && owner is ExtensionElement && !isCore(owner)) {
@@ -786,7 +801,7 @@ extension SemAccess on Sem {
   String fromHand(String call, DartType? t, String? method) {
     final k = kindOf(t);
     if ((k != 'map' && k != 'set') || t is! InterfaceType || t.typeArguments.isEmpty || hashKey(t.typeArguments.first)) return call;
-    if (k == 'map' && method == 'computeConstraints') return 'rtMapFromGoKeyed($call.ToMap(), $call.Keys())';
+    if (k == 'map' && method == 'computeConstraints') return 'rtMapFromOrdered($call)';
     return '${k == 'map' ? 'rtMapFromGo' : 'rtSetFromGo'}($call)';
   }
 

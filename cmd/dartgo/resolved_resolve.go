@@ -9,7 +9,6 @@ import (
 )
 
 func init() {
-	inheritance := model.NewInheritanceManager3()
 	resolveLibrary = func(res *link.Result, files []*libgraph.File, units []*ast.CompilationUnit) error {
 		lib, ok := res.Libraries[files[0].URI.String()]
 		if !ok {
@@ -34,7 +33,7 @@ func init() {
 				uris[i].Exports = append(uris[i].Exports, configurationURIs(d))
 			}
 		}
-		return resolve.ResolveLibrary(lib, units, uris, docImports, inheritance, resolve.NewAnalysisOptions(false, false, false))
+		return resolve.ResolveLibrary(lib, units, uris, docImports, lib.Internal().InheritanceManager(), resolve.NewAnalysisOptions(false, false, false))
 	}
 }
 
