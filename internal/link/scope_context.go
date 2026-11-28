@@ -654,12 +654,10 @@ func (this *scopeContextObj) VisitMixinDeclaration(node MixinDeclarationImpl, vi
 }
 
 func (this *scopeContextObj) VisitPrimaryConstructorBody(node PrimaryConstructorBodyImpl, visitInitializers func(NodeList[ConstructorInitializerImpl]), visitor AstVisitor) {
-	var element ConstructorElementImpl = rtAsNil[ConstructorElementImpl](func() ConstructorFragmentImpl {
-		if _t283 := rtAsNil[PrimaryConstructorDeclarationImpl](node.Declaration()); _t283 != nil {
-			return rtAsNil[ConstructorFragmentImpl](_t283.DeclaredFragment())
-		}
-		return nil
-	}().Element())
+	var element ConstructorElementImpl
+	if declaration := node.Declaration(); declaration != nil {
+		element = declaration.DeclaredFragment().(ConstructorFragmentImpl).Element().(ConstructorElementImpl)
+	}
 	node.Metadata().Accept(visitor)
 	var constructorInitializerScope Scope = func() Scope {
 		if element != nil {
