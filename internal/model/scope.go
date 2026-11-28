@@ -28,10 +28,10 @@ func init_ConstructorInitializerScope(this *constructorInitializerScopeObj, self
 			continue
 		}
 		{
-			_s429 := formalParameter
-			_ = _s429
-			if rtIs[FieldFormalParameterElement](_s429) && _s429.(FieldFormalParameterElement).PrivateName() != nil {
-				var privateName string = (*_s429.(FieldFormalParameterElement).PrivateName())
+			_s430 := formalParameter
+			_ = _s430
+			if rtIs[FieldFormalParameterElement](_s430) && _s430.(FieldFormalParameterElement).PrivateName() != nil {
+				var privateName string = (*_s430.(FieldFormalParameterElement).PrivateName())
 				if this.f__getters[privateName] == nil {
 					this.f__getters[privateName] = formalParameter.(FieldFormalParameterElement)
 				}
@@ -237,13 +237,13 @@ func NewImportsTracking(map_ map[PrefixElementImpl]ImportsTrackingOfPrefix) Impo
 
 func (this *importsTrackingObj) ElementsOf(import_ LibraryImportImpl) map[Element]struct{} {
 	return func() map[Element]struct{} {
-		if _v430 := func() map[LibraryImportImpl]map[Element]struct{} {
-			if _t431 := this.self.TrackerOf(import_); _t431 != nil {
-				return _t431.ImportToUsedElements()
+		if _v431 := func() map[LibraryImportImpl]map[Element]struct{} {
+			if _t432 := this.self.TrackerOf(import_); _t432 != nil {
+				return _t432.ImportToUsedElements()
 			}
 			return nil
-		}()[import_]; _v430 != nil {
-			return _v430
+		}()[import_]; _v431 != nil {
+			return _v431
 		}
 		return map[Element]struct{}{}
 	}()
@@ -257,8 +257,8 @@ func (this *importsTrackingObj) NotifyExtensionUsed(element ExtensionElement) {
 
 func (this *importsTrackingObj) TrackerOf(import_ LibraryImportImpl) ImportsTrackingOfPrefix {
 	var prefix PrefixElementImpl = func() PrefixElementImpl {
-		if _t432 := rtAsNil[PrefixFragmentImpl](import_.Prefix()); _t432 != nil {
-			return _t432.Element().(PrefixElementImpl)
+		if _t433 := rtAsNil[PrefixFragmentImpl](import_.Prefix()); _t433 != nil {
+			return _t433.Element().(PrefixElementImpl)
 		}
 		return nil
 	}()
@@ -349,8 +349,8 @@ func NewImportsTrackingOfPrefix(scope PrefixScope) ImportsTrackingOfPrefix {
 
 func (this *importsTrackingOfPrefixObj) ElementsOf(import_ LibraryImportImpl) map[Element]struct{} {
 	return func() map[Element]struct{} {
-		if _v433 := this.f_importToUsedElements[import_]; _v433 != nil {
-			return _v433
+		if _v434 := this.f_importToUsedElements[import_]; _v434 != nil {
+			return _v434
 		}
 		return map[Element]struct{}{}
 	}()
@@ -381,9 +381,9 @@ func (this *importsTrackingOfPrefixObj) ElementsOf2(import_ LibraryImportImpl) m
 		result = accessedElements
 	}
 	return func() map[Element]struct{} {
-		_v434 := result
-		this.f_importToAccessedElements2[import_] = _v434
-		return _v434
+		_v435 := result
+		this.f_importToAccessedElements2[import_] = _v435
+		return _v435
 	}()
 }
 
@@ -421,14 +421,14 @@ func (this *importsTrackingOfPrefixObj) NotifyExtensionUsed(element ExtensionEle
 		}
 	} else {
 		var parentTracking ImportsTrackingOfPrefix = func() ImportsTrackingOfPrefix {
-			if _t435 := this.f_scope.Parent(); _t435 != nil {
-				return _t435._importsTracking()
+			if _t436 := this.f_scope.Parent(); _t436 != nil {
+				return _t436._importsTracking()
 			}
 			return nil
 		}()
 		func() {
-			if _t436 := parentTracking; _t436 != nil {
-				_t436.NotifyExtensionUsed(element)
+			if _t437 := parentTracking; _t437 != nil {
+				_t437.NotifyExtensionUsed(element)
 			}
 		}()
 	}
@@ -545,8 +545,8 @@ func NewLibraryDeclarations(library LibraryElementImpl) LibraryDeclarations {
 
 func (this *libraryDeclarationsObj) WithName(name string) Element {
 	return func() Element {
-		if _v437 := this.f__getters[name]; _v437 != nil {
-			return _v437
+		if _v438 := this.f__getters[name]; _v438 != nil {
+			return _v438
 		}
 		return this.f__setters[name]
 	}()
@@ -629,14 +629,14 @@ func (this *libraryFragmentScopeObj) set_importsTracking(v ImportsTracking) {
 }
 func NewLibraryFragmentScope(fragment LibraryFragmentImpl) LibraryFragmentScope {
 	var parent LibraryFragmentScope = func() LibraryFragmentScope {
-		if _t438 := rtAsNil[LibraryFragmentImpl](fragment.EnclosingFragment()); _t438 != nil {
-			return _t438.Scope().(LibraryFragmentScope)
+		if _t439 := rtAsNil[LibraryFragmentImpl](fragment.EnclosingFragment()); _t439 != nil {
+			return _t439.Scope().(LibraryFragmentScope)
 		}
 		return nil
 	}()
 	return NewLibraryFragmentScope_(fragment, NewPrefixScope(fragment, rtConvSlice[LibraryImportImpl, LibraryImport](fragment.LibraryImports()), func() PrefixScope {
-		if _t439 := parent; _t439 != nil {
-			return _t439.NoPrefixScope()
+		if _t440 := parent; _t440 != nil {
+			return _t440.NoPrefixScope()
 		}
 		return nil
 	}(), nil), parent)
@@ -650,10 +650,10 @@ func init_LibraryFragmentScope_(this *libraryFragmentScopeObj, self LibraryFragm
 	this.f_parent = parent
 	for _, prefix := range rtConvSlice[PrefixElementImpl, PrefixElement](this.f_fragment.Prefixes()) {
 		{
-			_s440 := prefix.Name()
-			_ = _s440
-			if _s440 != nil {
-				var name string = (*_s440)
+			_s441 := prefix.Name()
+			_ = _s441
+			if _s441 != nil {
+				var name string = (*_s441)
 				this.f__prefixElements[name] = prefix
 			}
 		}
@@ -669,47 +669,47 @@ func NewLibraryFragmentScope_(fragment LibraryFragmentImpl, noPrefixScope Prefix
 
 func (this *libraryFragmentScopeObj) AccessibleExtensions() []ExtensionElement {
 	{
-		_s441 := this.f__extensions
-		_ = _s441
-		if _s441 != nil {
-			var extensions []ExtensionElement = _s441
+		_s442 := this.f__extensions
+		_ = _s442
+		if _s442 != nil {
+			var extensions []ExtensionElement = _s442
 			return extensions
 		}
 	}
 
 	return func() []ExtensionElement {
-		_v442 := rtCopy(rtSetKeys(func() map[ExtensionElement]struct{} {
-			_m443 := map[ExtensionElement]struct{}{}
+		_v443 := rtCopy(rtSetKeys(func() map[ExtensionElement]struct{} {
+			_m444 := map[ExtensionElement]struct{}{}
 			for _, _x := range this.f_fragment.Library().LibraryDeclarations().Extensions() {
-				_m443[_x] = struct{}{}
+				_m444[_x] = struct{}{}
 			}
 			for _, _x := range rtSetKeys(this.f_noPrefixScope._extensions()) {
-				_m443[_x] = struct{}{}
+				_m444[_x] = struct{}{}
 			}
 			for _, prefix := range rtValues(this.f__prefixElements) {
 				for _, _x := range rtSetKeys(prefix.Scope().(PrefixScope)._extensions()) {
-					_m443[_x] = struct{}{}
+					_m444[_x] = struct{}{}
 				}
 			}
 			if func() []ExtensionElement {
-				if _t444 := this.f_parent; _t444 != nil {
-					return _t444.AccessibleExtensions()
+				if _t445 := this.f_parent; _t445 != nil {
+					return _t445.AccessibleExtensions()
 				}
 				return nil
 			}() != nil {
 				for _, _x := range func() []ExtensionElement {
-					if _t444 := this.f_parent; _t444 != nil {
-						return _t444.AccessibleExtensions()
+					if _t445 := this.f_parent; _t445 != nil {
+						return _t445.AccessibleExtensions()
 					}
 					return nil
 				}() {
-					_m443[_x] = struct{}{}
+					_m444[_x] = struct{}{}
 				}
 			}
-			return _m443
+			return _m444
 		}()))
-		this.f__extensions = _v442
-		return _v442
+		this.f__extensions = _v443
+		return _v443
 	}()
 }
 
@@ -717,35 +717,35 @@ func (this *libraryFragmentScopeObj) ImportedLibrariesContributingExtensions() [
 	return func() []LibraryElementImpl {
 		{
 			this.lz_LibraryFragmentScope.RLock()
-			_n445 := this.f__importedLibrariesContributingExtensions == nil
+			_n446 := this.f__importedLibrariesContributingExtensions == nil
 			this.lz_LibraryFragmentScope.RUnlock()
-			if _n445 {
+			if _n446 {
 				_lz := rtCopy(rtSetKeys(func() map[LibraryElementImpl]struct{} {
-					_m446 := map[LibraryElementImpl]struct{}{}
+					_m447 := map[LibraryElementImpl]struct{}{}
 					for _, _x := range this.f_noPrefixScope._importedLibraries() {
-						_m446[_x] = struct{}{}
+						_m447[_x] = struct{}{}
 					}
 					for _, prefix := range rtValues(this.f__prefixElements) {
 						for _, _x := range prefix.Scope().(PrefixScope)._importedLibraries() {
-							_m446[_x] = struct{}{}
+							_m447[_x] = struct{}{}
 						}
 					}
 					if func() []LibraryElementImpl {
-						if _t447 := this.f_parent; _t447 != nil {
-							return _t447.ImportedLibrariesContributingExtensions()
+						if _t448 := this.f_parent; _t448 != nil {
+							return _t448.ImportedLibrariesContributingExtensions()
 						}
 						return nil
 					}() != nil {
 						for _, _x := range func() []LibraryElementImpl {
-							if _t447 := this.f_parent; _t447 != nil {
-								return _t447.ImportedLibrariesContributingExtensions()
+							if _t448 := this.f_parent; _t448 != nil {
+								return _t448.ImportedLibrariesContributingExtensions()
 							}
 							return nil
 						}() {
-							_m446[_x] = struct{}{}
+							_m447[_x] = struct{}{}
 						}
 					}
-					return _m446
+					return _m447
 				}()))
 				this.lz_LibraryFragmentScope.Lock()
 				if this.f__importedLibrariesContributingExtensions == nil {
@@ -762,10 +762,10 @@ func (this *libraryFragmentScopeObj) ImportedLibrariesContributingExtensions() [
 
 func (this *libraryFragmentScopeObj) ImportsTrackingActive(value bool) {
 	{
-		_s448 := this.f__importsTracking
-		_ = _s448
-		if _s448 != nil {
-			var importsTracking ImportsTracking = _s448
+		_s449 := this.f__importsTracking
+		_ = _s449
+		if _s449 != nil {
+			var importsTracking ImportsTracking = _s449
 			for _, tracking := range rtValues(importsTracking.Map()) {
 				tracking.SetActive(value)
 			}
@@ -783,25 +783,25 @@ func (this *libraryFragmentScopeObj) ImportsTrackingDestroy() {
 
 func (this *libraryFragmentScopeObj) ImportsTrackingInit() ImportsTracking {
 	return func() ImportsTracking {
-		_v449 := NewImportsTracking(func() map[PrefixElementImpl]ImportsTrackingOfPrefix {
-			_m450 := map[PrefixElementImpl]ImportsTrackingOfPrefix{}
-			_m450[nil] = this.f_noPrefixScope.ImportsTrackingInit()
+		_v450 := NewImportsTracking(func() map[PrefixElementImpl]ImportsTrackingOfPrefix {
+			_m451 := map[PrefixElementImpl]ImportsTrackingOfPrefix{}
+			_m451[nil] = this.f_noPrefixScope.ImportsTrackingInit()
 			for _, prefixElement := range rtValues(this.f__prefixElements) {
-				_m450[prefixElement] = prefixElement.Scope().(PrefixScope).ImportsTrackingInit()
+				_m451[prefixElement] = prefixElement.Scope().(PrefixScope).ImportsTrackingInit()
 			}
-			return _m450
+			return _m451
 		}())
-		this.f__importsTracking = _v449
-		return _v449
+		this.f__importsTracking = _v450
+		return _v450
 	}()
 }
 
 func (this *libraryFragmentScopeObj) Lookup(id string) ScopeLookupResult {
 	{
-		_s451 := this.self._lookupLibrary(id)
-		_ = _s451
-		if _s451 != nil {
-			var result ScopeLookupResult = _s451
+		_s452 := this.self._lookupLibrary(id)
+		_ = _s452
+		if _s452 != nil {
+			var result ScopeLookupResult = _s452
 			return result
 		}
 	}
@@ -814,8 +814,8 @@ func (this *libraryFragmentScopeObj) Lookup(id string) ScopeLookupResult {
 
 func (this *libraryFragmentScopeObj) NotifyExtensionUsed(element ExtensionElement) {
 	func() {
-		if _t452 := this.f__importsTracking; _t452 != nil {
-			_t452.NotifyExtensionUsed(element)
+		if _t453 := this.f__importsTracking; _t453 != nil {
+			_t453.NotifyExtensionUsed(element)
 		}
 	}()
 }
@@ -823,13 +823,13 @@ func (this *libraryFragmentScopeObj) NotifyExtensionUsed(element ExtensionElemen
 func (this *libraryFragmentScopeObj) _getParentPrefixScope(prefix PrefixElementImpl) PrefixScope {
 	var isDeferred bool = rtAny(rtConvSlice[LibraryImportImpl, LibraryImport](prefix.Imports()), func(import_ LibraryImportImpl) bool {
 		return func() bool {
-			if _v453 := func() *bool {
-				if _t454 := rtAsNil[PrefixFragmentImpl](import_.Prefix()); _t454 != nil {
-					return rtPtr(_t454.IsDeferred())
+			if _v454 := func() *bool {
+				if _t455 := rtAsNil[PrefixFragmentImpl](import_.Prefix()); _t455 != nil {
+					return rtPtr(_t455.IsDeferred())
 				}
 				return nil
-			}(); _v453 != nil {
-				return *_v453
+			}(); _v454 != nil {
+				return *_v454
 			}
 			return false
 		}()
@@ -849,10 +849,10 @@ func (this *libraryFragmentScopeObj) _getParentPrefixScope(prefix PrefixElementI
 func (this *libraryFragmentScopeObj) _lookupCombined(id string) ScopeLookupResult {
 	if this.self._shouldTryPrefixElement(id) {
 		{
-			_s455 := this.f__prefixElements[id]
-			_ = _s455
-			if _s455 != nil {
-				var prefixElement PrefixElementImpl = _s455
+			_s456 := this.f__prefixElements[id]
+			_ = _s456
+			if _s456 != nil {
+				var prefixElement PrefixElementImpl = _s456
 				return NewScopeLookupResultImpl(prefixElement, nil)
 			}
 		}
@@ -862,8 +862,8 @@ func (this *libraryFragmentScopeObj) _lookupCombined(id string) ScopeLookupResul
 		return noPrefixResult
 	}
 	return func() ScopeLookupResult {
-		if _t456 := this.f_parent; _t456 != nil {
-			return _t456._lookupCombined(id)
+		if _t457 := this.f_parent; _t457 != nil {
+			return _t457._lookupCombined(id)
 		}
 		return nil
 	}()
@@ -1056,8 +1056,8 @@ func init_PrefixScope(this *prefixScopeObj, self PrefixScope, libraryFragment Li
 	for _, import_ := range libraryImports {
 		var importedUri DirectiveUri = import_.Uri()
 		if rtIs[DirectiveUriWithLibraryImpl](importedUri) && func() PrefixElementImpl {
-			if _t457 := rtAsNil[PrefixFragmentImpl](import_.Prefix()); _t457 != nil {
-				return _t457.Element().(PrefixElementImpl)
+			if _t458 := rtAsNil[PrefixFragmentImpl](import_.Prefix()); _t458 != nil {
+				return _t458.Element().(PrefixElementImpl)
 			}
 			return nil
 		}() == prefix {
@@ -1074,16 +1074,16 @@ func init_PrefixScope(this *prefixScopeObj, self PrefixScope, libraryFragment Li
 				}
 			}
 			{
-				_s458 := rtAsNil[PrefixFragmentImpl](import_.Prefix())
-				_ = _s458
-				if _s458 != nil {
-					var importPrefix PrefixFragmentImpl = _s458
+				_s459 := rtAsNil[PrefixFragmentImpl](import_.Prefix())
+				_ = _s459
+				if _s459 != nil {
+					var importPrefix PrefixFragmentImpl = _s459
 					if importPrefix.IsDeferred() {
 						{
 							this.lz_PrefixScope.RLock()
-							_n459 := this.f__deferredLibrary == nil
+							_n460 := this.f__deferredLibrary == nil
 							this.lz_PrefixScope.RUnlock()
-							if _n459 {
+							if _n460 {
 								_lz := importedLibrary
 								this.lz_PrefixScope.Lock()
 								if this.f__deferredLibrary == nil {
@@ -1115,9 +1115,9 @@ func (this *prefixScopeObj) ImportsTrackingDestroy() {
 
 func (this *prefixScopeObj) ImportsTrackingInit() ImportsTrackingOfPrefix {
 	return func() ImportsTrackingOfPrefix {
-		_v460 := NewImportsTrackingOfPrefix(this.self)
-		this.f__importsTracking = _v460
-		return _v460
+		_v461 := NewImportsTrackingOfPrefix(this.self)
+		this.f__importsTracking = _v461
+		return _v461
 	}()
 }
 
@@ -1127,10 +1127,10 @@ func (this *prefixScopeObj) Lookup(id string) ScopeLookupResult {
 		return NewScopeLookupResultImpl(deferredLibrary.LoadLibraryFunction(), nil)
 	}
 	{
-		_s461 := GlobalResultRequirements
-		_ = _s461
-		if _s461 != nil {
-			var resultRequirements RequirementsManifest = _s461
+		_s462 := GlobalResultRequirements
+		_ = _s462
+		if _s462 != nil {
+			var resultRequirements RequirementsManifest = _s462
 			resultRequirements.Record_importPrefixScope_lookup(id, this.f__importedLibraries, this.f__requirementState)
 		}
 	}
@@ -1138,42 +1138,42 @@ func (this *prefixScopeObj) Lookup(id string) ScopeLookupResult {
 	var setter Element = this.f__setters[id]
 	if getter != nil || setter != nil {
 		func() {
-			if _t462 := this.f__importsTracking; _t462 != nil {
-				_t462.LookupResult(getter)
+			if _t463 := this.f__importsTracking; _t463 != nil {
+				_t463.LookupResult(getter)
 			}
 		}()
 		func() {
-			if _t463 := this.f__importsTracking; _t463 != nil {
-				_t463.LookupResult(setter)
+			if _t464 := this.f__importsTracking; _t464 != nil {
+				_t464.LookupResult(setter)
 			}
 		}()
 		return NewPrefixScopeLookupResult(getter, func() bool {
-			if _v464 := func() *bool {
-				if _t465 := this.f__gettersFromDeprecatedExport; _t465 != nil {
-					return rtPtr(rtSetHas[string](_t465, id))
+			if _v465 := func() *bool {
+				if _t466 := this.f__gettersFromDeprecatedExport; _t466 != nil {
+					return rtPtr(rtSetHas[string](_t466, id))
 				}
 				return nil
-			}(); _v464 != nil {
-				return *_v464
+			}(); _v465 != nil {
+				return *_v465
 			}
 			return false
 		}(), setter, func() bool {
-			if _v466 := func() *bool {
-				if _t467 := this.f__settersFromDeprecatedExport; _t467 != nil {
-					return rtPtr(rtSetHas[string](_t467, id))
+			if _v467 := func() *bool {
+				if _t468 := this.f__settersFromDeprecatedExport; _t468 != nil {
+					return rtPtr(rtSetHas[string](_t468, id))
 				}
 				return nil
-			}(); _v466 != nil {
-				return *_v466
+			}(); _v467 != nil {
+				return *_v467
 			}
 			return false
 		}())
 	}
 	{
-		_s468 := this.f_parent
-		_ = _s468
-		if _s468 != nil {
-			var parent PrefixScope = _s468
+		_s469 := this.f_parent
+		_ = _s469
+		if _s469 != nil {
+			var parent PrefixScope = _s469
 			return parent.Lookup(id)
 		}
 	}
@@ -1182,8 +1182,8 @@ func (this *prefixScopeObj) Lookup(id string) ScopeLookupResult {
 
 func (this *prefixScopeObj) NotifyPrefixUsedInCommentReference() {
 	func() {
-		if _t469 := this.f__importsTracking; _t469 != nil {
-			_t469.NotifyPrefixUsedInCommentReference()
+		if _t470 := this.f__importsTracking; _t470 != nil {
+			_t470.NotifyPrefixUsedInCommentReference()
 		}
 	}()
 }
@@ -1215,9 +1215,9 @@ func (this *prefixScopeObj) _addTo(element Element, isFromDeprecatedExport bool,
 				rtSetAdd[string]((func() map[string]struct{} {
 					{
 						this.lz_PrefixScope.RLock()
-						_n470 := this.f__settersFromDeprecatedExport == nil
+						_n471 := this.f__settersFromDeprecatedExport == nil
 						this.lz_PrefixScope.RUnlock()
-						if _n470 {
+						if _n471 {
 							_lz := map[string]struct{}{}
 							this.lz_PrefixScope.Lock()
 							if this.f__settersFromDeprecatedExport == nil {
@@ -1234,9 +1234,9 @@ func (this *prefixScopeObj) _addTo(element Element, isFromDeprecatedExport bool,
 				rtSetAdd[string]((func() map[string]struct{} {
 					{
 						this.lz_PrefixScope.RLock()
-						_n471 := this.f__gettersFromDeprecatedExport == nil
+						_n472 := this.f__gettersFromDeprecatedExport == nil
 						this.lz_PrefixScope.RUnlock()
-						if _n471 {
+						if _n472 {
 							_lz := map[string]struct{}{}
 							this.lz_PrefixScope.Lock()
 							if this.f__gettersFromDeprecatedExport == nil {
@@ -1260,13 +1260,13 @@ func (this *prefixScopeObj) _addTo(element Element, isFromDeprecatedExport bool,
 		return this.f__gettersFromDeprecatedExport
 	}()
 	var wasFromDeprecatedExport bool = func() bool {
-		if _v472 := func() *bool {
-			if _t473 := deprecatedSet; _t473 != nil {
-				return rtPtr(rtSetHas[string](_t473, id))
+		if _v473 := func() *bool {
+			if _t474 := deprecatedSet; _t474 != nil {
+				return rtPtr(rtSetHas[string](_t474, id))
 			}
 			return nil
-		}(); _v472 != nil {
-			return *_v472
+		}(); _v473 != nil {
+			return *_v473
 		}
 		return false
 	}()

@@ -309,7 +309,18 @@ extension SemAccess on Sem {
   // ---------------------------------------------------------------- assigns
 
   String assignmentExpr(AssignmentExpression e) {
-    final p = placeOf(e.leftHandSide, writeEl: e.writeElement, wt: e.writeType);
+    final g = nullAwareTarget(e);
+    if (g != null) {
+      final t = fresh('_na');
+      final ty = goType(e.staticType);
+      final inner = assignmentExprWith(e, t, g.staticType);
+      return 'func() $ty { if $t := ${expr(g)}; ${tgtNilTest(t, g.staticType)} { return $inner }; return ${zeroOf(e.staticType)} }()';
+    }
+    return assignmentExprWith(e, null, null);
+  }
+
+  String assignmentExprWith(AssignmentExpression e, String? targetOverride, DartType? targetTypeOverride) {
+    final p = placeOf(e.leftHandSide, writeEl: e.writeElement, wt: e.writeType, targetOverride: targetOverride, targetTypeOverride: targetTypeOverride);
     if (e.operator.lexeme == '=' && e.staticType != null) {
       final v = fresh('_v');
       final wt = e.writeType ?? p.type;
@@ -324,7 +335,22 @@ extension SemAccess on Sem {
     return 'func() $ty { $stmt; return ${p.read} }()';
   }
 
-  String assignmentStmt(AssignmentExpression e) => assignWith(e, lhs: e.leftHandSide);
+  String assignmentStmt(AssignmentExpression e) {
+    final g = nullAwareTarget(e);
+    if (g == null) return assignWith(e, lhs: e.leftHandSide);
+    final t = fresh('_na');
+    return 'if $t := ${expr(g)}; ${tgtNilTest(t, g.staticType)} {\n${assignWith(e, lhs: e.leftHandSide, targetOverride: t, targetTypeOverride: g.staticType)}\n}';
+  }
+
+  /// The receiver of `a?.b = c` (or `a?.b.c = d`): the assignment is skipped when it is null.
+  Expression? nullAwareTarget(AssignmentExpression e) {
+    var l = e.leftHandSide;
+    while (l is ParenthesizedExpression) {
+      l = l.expression;
+    }
+    if (l is! PropertyAccess || l.realTarget is ThisExpression || l.realTarget is SuperExpression) return null;
+    return l.isNullAware || shortCircuits(l.realTarget) ? l.realTarget : null;
+  }
 
   String assignWith(AssignmentExpression e, {String? targetOverride, DartType? targetTypeOverride, required Expression lhs}) {
     final p = placeOf(lhs, writeEl: e.writeElement, wt: e.writeType, targetOverride: targetOverride, targetTypeOverride: targetTypeOverride);
