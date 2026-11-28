@@ -127,6 +127,42 @@ final extras = [
   Extra('DartPattern', 'Precedence() PatternPrecedence', (n) => 'return patternPrecedence(n)'),
 ];
 
+// State the linker writes on nodes, by Go node name: field name and its model type.
+const resolutionFields = {
+  'ClassDeclaration': [('declaredFragment', 'ClassFragmentImpl')],
+  'ClassTypeAlias': [('declaredFragment', 'ClassFragmentImpl')],
+  'CompilationUnit': [('declaredFragment', 'LibraryFragmentImpl')],
+  'ConstructorDeclaration': [('declaredFragment', 'ConstructorFragmentImpl')],
+  'EnumConstantDeclaration': [('declaredFragment', 'FieldFragmentImpl')],
+  'EnumDeclaration': [('declaredFragment', 'EnumFragmentImpl')],
+  'ExtensionDeclaration': [('declaredFragment', 'ExtensionFragmentImpl')],
+  'ExtensionTypeDeclaration': [('declaredFragment', 'ExtensionTypeFragmentImpl')],
+  'FieldFormalParameter': [('declaredFragment', 'FormalParameterFragmentImpl')],
+  'RegularFormalParameter': [('declaredFragment', 'FormalParameterFragmentImpl')],
+  'SuperFormalParameter': [('declaredFragment', 'FormalParameterFragmentImpl')],
+  'FunctionDeclaration': [('declaredFragment', 'ExecutableFragmentImpl')],
+  'FunctionExpression': [('declaredFragment', 'ExecutableFragmentImpl')],
+  'MethodDeclaration': [('declaredFragment', 'ExecutableFragmentImpl')],
+  'FunctionTypeAlias': [('declaredFragment', 'TypeAliasFragmentImpl')],
+  'GenericTypeAlias': [('declaredFragment', 'TypeAliasFragmentImpl')],
+  'GenericFunctionType': [('declaredFragment', 'GenericFunctionTypeFragmentImpl'), ('type', 'TypeImpl')],
+  'MixinDeclaration': [('declaredFragment', 'MixinFragmentImpl')],
+  'PrimaryConstructorDeclaration': [('declaredFragment', 'ConstructorFragmentImpl')],
+  'TypeParameter': [('declaredFragment', 'TypeParameterFragmentImpl')],
+  'VariableDeclaration': [('declaredFragment', 'VariableFragmentImpl')],
+  'NamedType': [('element', 'Element'), ('type', 'TypeImpl')],
+  'RecordTypeAnnotation': [('type', 'TypeImpl')],
+  'ImportPrefixReference': [('element', 'Element')],
+  'SimpleIdentifier': [('element', 'Element')],
+  'LibraryDirective': [('element', 'LibraryElement')],
+};
+
+// Accessors the category interfaces of those nodes share.
+const resolutionCategories = {
+  'FormalParameter': ['DeclaredFragment() model.FormalParameterFragmentImpl', 'SetDeclaredFragment(model.FormalParameterFragmentImpl)'],
+  'TypeAnnotation': ['Type() model.TypeImpl', 'SetType(model.TypeImpl)'],
+};
+
 final problems = <String>[];
 final classes = <String, Cls>{};
 final concrete = <String>[]; // Dart names, source order
@@ -413,6 +449,7 @@ package ast
 
 import (
 	"github.com/codenameakshay/dartgo/internal/features"
+	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
@@ -439,6 +476,9 @@ import (
         if (e.category == cat) accessors.add('\t${e.sig}');
       }
       if (cat == 'AnnotatedNode') accessors.add('\tFirstTokenAfterCommentAndMetadata() *scanner.Token');
+      for (final a in resolutionCategories[cat] ?? const <String>[]) {
+        accessors.add('\t$a');
+      }
       out.write('type $cat interface {\n\tNode\n${supers.map((x) => '\t$x\n').join()}\tis$cat()\n${accessors.join('\n')}${accessors.isEmpty ? '' : '\n'}}\n\n');
     }
 
@@ -464,7 +504,15 @@ import (
     for (final p in props) {
       out.write('\t${p.field} ${p.fieldType}\n');
     }
+    final res = resolutionFields[n] ?? const [];
+    for (final (name, type) in res) {
+      out.write('\t${fieldName(name)} model.$type\n');
+    }
     out.write('}\n\n');
+    for (final (name, type) in res) {
+      out.write('func (n *$n) ${cap(name)}() model.$type { return n.${fieldName(name)} }\n\n');
+      out.write('func (n *$n) Set${cap(name)}(v model.$type) { n.${fieldName(name)} = v }\n\n');
+    }
 
     // constructor
     final params = ctorParams(cn);

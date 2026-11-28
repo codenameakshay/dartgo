@@ -1,0 +1,25 @@
+{
+  "name": "link",
+  "package": "link",
+  "root": "analyzer/lib/src/summary2/",
+  "dry": true,
+  "files": [
+    "link.dart",
+    "library_builder.dart",
+    "element_builder.dart",
+    "reference_resolver.dart",
+    "types_builder.dart",
+    "named_type_builder.dart",
+    "function_type_builder.dart",
+    "record_type_builder.dart",
+    "type_alias.dart",
+    "interface_cycles.dart",
+    "simply_bounded.dart",
+    "variance_builder.dart",
+    "default_types_builder.dart",
+    "extension_type.dart",
+    "super_constructor_resolver.dart",
+    "enclosing_type_parameters_flag.dart",
+    "detach_nodes.dart"
+  ]
+}
