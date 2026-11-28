@@ -8,7 +8,8 @@
 # `handoff` is one dartgo gives to the real dart format: its stderr must start with the
 # `dartgo: handing off to dart format:` line, which is removed before comparing. A case
 # marked `stack` ends in a Dart stack trace on stderr: stderr is compared up to the first
-# stack frame. Env: DARTGO_DART (default dart in PATH), FORMAT_PARITY_DIR.
+# stack frame. Env: DARTGO_DART (default dart in PATH), FORMAT_PARITY_DIR,
+# FORMAT_PARITY_REAL_ROOT (optional cupertino_sheet checkout for JSON cases).
 # Needs the pinned dart_style (internal/formatcli/dart_style.pin). Exit 0 only when every
 # case matches.
 set -u
@@ -44,6 +45,7 @@ w "$IN/ws.dart" '  \n\n'
 w "$IN/nonl.dart" 'void  a( ){}'
 w "$IN/comma.dart" 'var x = f(a, b,);\nvoid g() { h(argumentNumberOne, argumentNumberTwo, argumentNumberThree); }\n'
 w "$IN/short.dart" '// @dart=3.6\nvoid  a( ){print( 1 );}\n'
+w "$IN/selection_moves.dart" '  // before 😀\r\nvoid  f( ){print(   "a😀b"   ); /* after 😀\r\n  comment */}\r\n  \r\n'
 w "$IN/stmt.dart" 'class A { void m() { if (a) b(); } }\n'
 
 base() {
@@ -105,7 +107,7 @@ none() { :; }
 PASS=0
 FAIL=0
 FAILED=
-sedtime='s/ in [0-9]\{1,\}\.[0-9]\{1,\} seconds\./ in T seconds./'
+sedtime='s/^\(Formatted .*\) in [0-9]\{1,\}\.[0-9]\{1,\} seconds\.$/\1 in T seconds./'
 
 fmt() {
   if [ "$TOOL" = dart ]; then
@@ -258,6 +260,13 @@ t output_json_dir base 'fmt -o json .'
 t output_json_summary_explicit base 'fmt -o json --summary=line a.dart'
 t output_json_summary_none base 'fmt -o json --summary=none a.dart'
 t output_json_summary_profile base 'fmt -o json --summary=profile a.dart'
+base_json_escaping() {
+  w 'quote"back\slash-é😀.dart' '// <>&/ " \\ \001 \037 \342\200\250 😀\r\nvoid  f( ){}\r\n'
+}
+t output_json_escaping base_json_escaping 'fmt -o json .'
+if [ -n "${FORMAT_PARITY_REAL_ROOT:-}" ]; then
+  t output_json_real_files none 'fmt -o json "$FORMAT_PARITY_REAL_ROOT/lib/cupertino_sheet.dart" "$FORMAT_PARITY_REAL_ROOT/lib/src/cupertino_sheet_route.dart" "$FORMAT_PARITY_REAL_ROOT/test/src/motion_test.dart"'
+fi
 t output_none base 'fmt -o none a.dart sub'
 t output_none_show_all base 'fmt -o none --show=all a.dart ok.dart'
 t output_none_show_none base 'fmt -o none --show=none a.dart'
@@ -425,6 +434,13 @@ t selection_spaces base 'fmt "--selection= 10 : 3 " -o json < "$U"'
 t selection_show base 'fmt --selection=10:3 < "$U"'
 t selection_unchanged base 'fmt --selection=2:3 -o json < "$IN/fmt.dart"'
 t selection_crlf base 'fmt --selection=10:5 -o json < "$IN/crlf.dart"'
+t selection_move_initial none 'fmt --selection=0:0 -o json < "$IN/selection_moves.dart"'
+t selection_move_comment none 'fmt --selection=10:3 -o json < "$IN/selection_moves.dart"'
+t selection_move_string none 'fmt --selection=38:2 -o json < "$IN/selection_moves.dart"'
+t selection_move_whitespace none 'fmt --selection=34:11 -o json < "$IN/selection_moves.dart"'
+t selection_move_block_comment none 'fmt --selection=56:11 -o json < "$IN/selection_moves.dart"'
+t selection_move_trailing none 'fmt --selection=74:2 -o json < "$IN/selection_moves.dart"'
+t selection_overflow none 'fmt --selection=3:9223372036854775807 -o json < "$U"' handoff stack
 t selection_name base_opts 'fmt --selection=10:5 --stdin-name=c.dart -o json < "$IN/comma.dart"'
 t selection_with_paths base 'fmt --selection=1:2 a.dart'
 t selection_bad_format base 'fmt --selection=abc < "$U"'
