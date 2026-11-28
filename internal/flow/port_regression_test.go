@@ -158,3 +158,27 @@ func TestWriteCapturedPromotionModelCanBeFormatted(t *testing.T) {
 		t.Fatalf("captured model = %q, want %q", got, want)
 	}
 }
+
+type reasonVisitor struct {
+	NonPromotionReasonVisitor[any, any, any]
+}
+
+func (reasonVisitor) VisitDemoteViaExplicitWrite(reason DemoteViaExplicitWrite[any]) any {
+	return [2]any{reason.Variable(), reason.Node()}
+}
+
+func (reasonVisitor) VisitDemoteViaSuspension(reason DemoteViaSuspension[any]) any {
+	return [2]any{reason.Variable(), reason.Node()}
+}
+
+func TestTypedDemotionReasonsReachVisitor(t *testing.T) {
+	for _, reason := range []NonPromotionReason{NewDemoteViaExplicitWrite(3, "write"), NewDemoteViaSuspension(4, "await")} {
+		want := [2]any{3, "write"}
+		if _, ok := reason.(DemoteViaSuspension[int]); ok {
+			want = [2]any{4, "await"}
+		}
+		if got := reason.Accept(reasonVisitor{}); got != want {
+			t.Errorf("visited %v, want %v", got, want)
+		}
+	}
+}
