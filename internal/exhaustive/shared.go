@@ -205,7 +205,7 @@ func (c *ExhaustivenessCache[T, Class, EnumClass, EnumElement, EnumElementValue]
 	nonNullable := c.typeOperations.GetNonNullable(typ)
 	staticType, ok := c.uniqueTypeMap[uniqueValue]
 	if !ok {
-		staticType = NewGeneralValueStaticType[T](c.typeOperations, c, nonNullable, IdentityRestriction[T]{uniqueValue}, textualRepresentation, uniqueValue)
+		staticType = NewGeneralValueStaticType[T](c.typeOperations, c, nonNullable, &IdentityRestriction[T]{uniqueValue}, textualRepresentation, uniqueValue)
 		c.uniqueTypeMap[uniqueValue] = staticType
 	}
 	if c.typeOperations.IsNullable(typ) {

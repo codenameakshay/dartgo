@@ -38,5 +38,5 @@ func newBoolValueStaticType[T comparable](typeOperations TypeOperations[T], fiel
 	if value {
 		name = "true"
 	}
-	return newValueStaticType(typeOperations, fieldLookup, typ, IdentityRestriction[T]{value}, name, func(b DartTemplateBuffer) { b.WriteBoolValue(value) })
+	return newValueStaticType(typeOperations, fieldLookup, typ, &IdentityRestriction[T]{value}, name, func(b DartTemplateBuffer) { b.WriteBoolValue(value) })
 }

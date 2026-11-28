@@ -59,7 +59,7 @@ func (e *EnumInfo[T, EnumClass, EnumElement, EnumElementValue]) enumElementTypes
 				e.typeOperations,
 				e.fieldLookup,
 				e.enumOperations.GetEnumElementType(element),
-				IdentityRestriction[T]{element},
+				&IdentityRestriction[T]{element},
 				e.enumOperations.GetEnumElementName(element),
 				element,
 			)
