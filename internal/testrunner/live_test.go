@@ -61,7 +61,9 @@ func TestLiveCompactAllPassed(t *testing.T) {
 func TestLiveCompactFailureBlockSkipAndSummary(t *testing.T) {
 	got := liveOutput(t, liveSuite, liveLoad, liveLoadD, liveGroup,
 		liveTestStart(3, "ok"), liveTestDone(3, "success", false),
-		liveTestStart(4, "later"), liveTestDone(4, "success", true),
+		liveTestStart(4, "later"),
+		`{"testID":4,"messageType":"skip","message":"Skip: not yet","type":"print","time":3}`,
+		liveTestDone(4, "success", true),
 		liveTestStart(5, "bad"),
 		`{"testID":5,"messageType":"print","message":"hello","type":"print","time":4}`,
 		`{"testID":5,"error":"Expected: <3>\n  Actual: <2>","stackTrace":"package:test expect\nt.dart 5:3 main.<fn>","isFailure":true,"type":"error","time":5}`,
@@ -69,6 +71,7 @@ func TestLiveCompactFailureBlockSkipAndSummary(t *testing.T) {
 	for _, want := range []string{
 		"MM:SS +1 ~1: /p/a_test.dart: later\n",
 		"hello\n",
+		"\n  Skip: not yet\n",
 		"MM:SS +1 ~1 -1: /p/a_test.dart: bad [E]\n  Expected: <3>\n    Actual: <2>\n  package:test expect\n  t.dart 5:3 main.<fn>\n",
 		"MM:SS +1 ~1 -1: Some tests failed.\n\nFailing tests:\n  /p/a_test.dart: bad\n",
 	} {
