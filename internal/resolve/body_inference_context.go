@@ -194,13 +194,11 @@ func (this *bodyInferenceContextObj) _computeActualReturnedType(endOfBlockIsReac
 }
 
 func BodyInferenceContext__argumentOf(type_ TypeImpl, element InterfaceElement) TypeImpl {
-	var elementType InterfaceTypeImpl = rtAsNil[InterfaceTypeImpl](type_.AsInstanceOf(element))
-	return func() []TypeImpl {
-		if _t35 := elementType; _t35 != nil {
-			return rtConvSlice[TypeImpl, DartType](_t35.TypeArguments())
-		}
+	elementType, _ := type_.AsInstanceOf(element).(InterfaceTypeImpl)
+	if isNilNode(elementType) {
 		return nil
-	}()[0]
+	}
+	return elementType.TypeArguments()[0].(TypeImpl)
 }
 
 func BodyInferenceContext__contextTypeForImposed(typeSystem TypeSystemImpl, node FunctionBody, imposedType TypeImpl) TypeImpl {

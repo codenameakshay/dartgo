@@ -135,37 +135,18 @@ func (this *recordLiteralResolverObj) _resolveFields(node RecordLiteralImpl, con
 	var contextTypeAsRecord RecordTypeImpl = this.self._matchContextType(node, contextType)
 	var index int = 0
 	for _, field := range node.Fields().Slice() {
-		if rtIs[RecordLiteralNamedFieldImpl](field) {
-			var name string = field.(RecordLiteralNamedFieldImpl).Name().Lexeme()
-			var fieldContextType TypeImpl = func() TypeImpl {
-				if _v268 := rtAsNil[TypeImpl](func() RecordTypeNamedFieldImpl {
-					if _t269 := contextTypeAsRecord; _t269 != nil {
-						return RecordTypeExtension_namedField(_t269, name)
-					}
-					return nil
-				}().Type()); _v268 != nil {
-					return _v268
-				}
-				return UnknownInferredType_instance
-			}()
-			namedFields = append(namedFields, NewRecordTypeNamedFieldImpl(name, this.self._resolveField(field.(RecordLiteralNamedFieldImpl), fieldContextType)))
+		var fieldContextType TypeImpl = UnknownInferredType_instance
+		if named, ok := field.(RecordLiteralNamedFieldImpl); ok {
+			name := named.Name().Lexeme()
+			if contextTypeAsRecord != nil {
+				fieldContextType = RecordTypeExtension_namedField(contextTypeAsRecord, name).Type().(TypeImpl)
+			}
+			namedFields = append(namedFields, NewRecordTypeNamedFieldImpl(name, this.self._resolveField(named, fieldContextType)))
 		} else {
-			var fieldContextType TypeImpl = func() TypeImpl {
-				if _v270 := func() TypeImpl {
-					if _t271 := func() []RecordTypePositionalFieldImpl {
-						if _t272 := contextTypeAsRecord; _t272 != nil {
-							return rtConvSlice[RecordTypePositionalFieldImpl, RecordTypePositionalField](_t272.PositionalFields())
-						}
-						return nil
-					}()[func() int { _p := index; index++; return _p }()]; _t271 != nil {
-						return _t271.Type().(TypeImpl)
-					}
-					return nil
-				}(); _v270 != nil {
-					return _v270
-				}
-				return UnknownInferredType_instance
-			}()
+			if contextTypeAsRecord != nil {
+				fieldContextType = contextTypeAsRecord.PositionalFields()[index].Type().(TypeImpl)
+				index++
+			}
 			positionalFields = append(positionalFields, NewRecordTypePositionalFieldImpl(this.self._resolveField(field, fieldContextType)))
 		}
 	}
