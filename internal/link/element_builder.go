@@ -138,8 +138,8 @@ func (this *elementBuilderObj) _buildInstanceElementMembers(parentChildFragments
 			}
 			return _l28
 		}()
-		var lastInstanceFragments map[*string]FragmentImpl = map[*string]FragmentImpl{}
-		var lastStaticFragments map[*string]FragmentImpl = map[*string]FragmentImpl{}
+		var lastInstanceFragments map[string]FragmentImpl = map[string]FragmentImpl{}
+		var lastStaticFragments map[string]FragmentImpl = map[string]FragmentImpl{}
 		for _, fragment := range childFragments {
 			var isInStaticNamespace bool = func() bool {
 				switch tsv := any(fragment).(type) {
@@ -167,13 +167,13 @@ func (this *elementBuilderObj) _buildInstanceElementMembers(parentChildFragments
 					return false
 				}
 			}()
-			var lastFragments map[*string]FragmentImpl = func() map[*string]FragmentImpl {
+			var lastFragments map[string]FragmentImpl = func() map[string]FragmentImpl {
 				if isInStaticNamespace {
 					return lastStaticFragments
 				}
 				return lastInstanceFragments
 			}()
-			var lastFragment FragmentImpl = lastFragments[fragment.Name()]
+			var lastFragment FragmentImpl = lastFragments[nameKey(fragment.Name())]
 			var fragmentToTrack FragmentImpl = fragment
 			switch tsv := any(fragment).(type) {
 			case FieldFragmentImpl:
@@ -195,7 +195,7 @@ func (this *elementBuilderObj) _buildInstanceElementMembers(parentChildFragments
 				_ = tsv
 				panic(rtStr(rtTypeOf(fragment)))
 			}
-			lastFragments[fragmentToTrack.Name()] = fragmentToTrack
+			lastFragments[nameKey(fragmentToTrack.Name())] = fragmentToTrack
 		}
 		if rtIs[ExtensionTypeElementImpl](instanceElement.(InstanceElementImpl)) {
 			for _, executable := range instanceElement.(ExtensionTypeElementImpl).Children() {
@@ -213,11 +213,10 @@ func (this *elementBuilderObj) _buildInstanceElementMembers(parentChildFragments
 }
 
 func (this *elementBuilderObj) _buildTopFragments(topFragments map[LibraryFragmentImpl][]FragmentImpl) {
-	var lastFragments map[*string]FragmentImpl = map[*string]FragmentImpl{}
-	for _, libraryFragmentEntry := range rtEntries(topFragments) {
-		var libraryFragment LibraryFragmentImpl = libraryFragmentEntry.Key
-		for _, fragment := range libraryFragmentEntry.Value {
-			var lastFragment FragmentImpl = lastFragments[fragment.Name()]
+	var lastFragments map[string]FragmentImpl = map[string]FragmentImpl{}
+	for _, libraryFragment := range orderedLibraryFragments(this.self.LibraryElement(), topFragments) {
+		for _, fragment := range topFragments[libraryFragment] {
+			var lastFragment FragmentImpl = lastFragments[nameKey(fragment.Name())]
 			switch tsv := any(fragment).(type) {
 			case ClassFragmentImpl:
 				_ = tsv
@@ -253,7 +252,7 @@ func (this *elementBuilderObj) _buildTopFragments(topFragments map[LibraryFragme
 				_ = tsv
 				panic(rtStr(rtTypeOf(fragment)))
 			}
-			lastFragments[fragment.Name()] = fragment
+			lastFragments[nameKey(fragment.Name())] = fragment
 		}
 	}
 }
@@ -866,12 +865,6 @@ func (this *elementBuilderObj) _linkFormalParameters(currentFragment ExecutableF
 	}
 	for i := 0; i < len(currentPositionalResult); i++ {
 		previousPositional[i].AddFragment(currentPositionalResult[i])
-	}
-	nameKey := func(name *string) string {
-		if name == nil {
-			return "\x00"
-		}
-		return *name
 	}
 	var previousNamedKeys []string
 	previousNamedMap := map[string][]FormalParameterFragmentImpl{}

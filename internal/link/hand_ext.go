@@ -380,3 +380,26 @@ func nilIfNilType(t TypeImpl) any {
 	}
 	return t
 }
+
+// nameKey keys a Dart String? map by value; nil gets a key no name can have.
+func nameKey(name *string) string {
+	if name == nil {
+		return "\x00"
+	}
+	return *name
+}
+
+// orderedLibraryFragments is the keys of a library's fragment map in the
+// library's fragment order, which is the order the Dart map was filled in.
+func orderedLibraryFragments[V any](library LibraryElementImpl, m map[LibraryFragmentImpl]V) []LibraryFragmentImpl {
+	var out []LibraryFragmentImpl
+	for _, f := range library.Fragments() {
+		if lf := f.(LibraryFragmentImpl); rtHasKey(m, lf) {
+			out = append(out, lf)
+		}
+	}
+	if len(out) != len(m) {
+		panic("link: fragment map has a key outside the library")
+	}
+	return out
+}

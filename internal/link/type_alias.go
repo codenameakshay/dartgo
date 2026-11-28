@@ -26,7 +26,7 @@ func NewTypeAliasSelfReferenceFinder() TypeAliasSelfReferenceFinder {
 }
 
 func (this *typeAliasSelfReferenceFinderObj) Perform(linker Linker) {
-	for _, builder := range rtValues(linker.Builders()) {
+	for _, builder := range linker.BuilderList() {
 		for _, linkingUnit := range builder.Units() {
 			for _, node := range linkingUnit.Node().Declarations().Slice() {
 				if rtIs[FunctionTypeAliasImpl](node) {

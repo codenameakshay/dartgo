@@ -115,6 +115,8 @@ type typesBuilderObj struct {
 	self             TypesBuilder
 	f__linker        Linker
 	f__toInferMixins map[InstanceElementImpl]_ToInferMixins
+	// toInferMixinsOrder is the keys of f__toInferMixins in insertion order.
+	toInferMixinsOrder []InstanceElementImpl
 }
 
 func (this *typesBuilderObj) is_TypesBuilder() {}
@@ -154,7 +156,7 @@ func (this *typesBuilderObj) Build(nodes NodesToBuildType) {
 		this.self._declaration(declaration)
 	}
 	this.self._copyDeclaringFormalParametersExplicitTypes()
-	new_MixinsInference(this.f__toInferMixins).Perform()
+	new_MixinsInference(this.f__toInferMixins, this.toInferMixinsOrder).Perform()
 	BreakInterfaceCycles(this.f__linker, nodes.Declarations())
 }
 
@@ -164,6 +166,7 @@ func (this *typesBuilderObj) _addFragmentWithClause(fragment InterfaceFragmentIm
 		var inferrer _ToInferMixins = func() _ToInferMixins {
 			if this.f__toInferMixins[element] == nil {
 				this.f__toInferMixins[element] = new_ToInferMixins(element)
+				this.toInferMixinsOrder = append(this.toInferMixinsOrder, element)
 			}
 			return this.f__toInferMixins[element]
 		}()
@@ -782,6 +785,7 @@ type _MixinsInference interface {
 type _mixinsInferenceObj struct {
 	self            _MixinsInference
 	f__declarations map[InstanceElementImpl]_ToInferMixins
+	order           []InstanceElementImpl
 }
 
 func (this *_mixinsInferenceObj) is__MixinsInference() {}
@@ -796,18 +800,27 @@ func init__MixinsInference(this *_mixinsInferenceObj, self _MixinsInference, dec
 	this.f__declarations = declarations
 }
 
-func new_MixinsInference(declarations map[InstanceElementImpl]_ToInferMixins) _MixinsInference {
-	o := &_mixinsInferenceObj{}
+func new_MixinsInference(declarations map[InstanceElementImpl]_ToInferMixins, order []InstanceElementImpl) _MixinsInference {
+	o := &_mixinsInferenceObj{order: order}
 	init__MixinsInference(o, o, declarations)
 	return o
 }
 
+// orderedDeclarations is the declarations in the order they were added.
+func (this *_mixinsInferenceObj) orderedDeclarations() []_ToInferMixins {
+	out := make([]_ToInferMixins, 0, len(this.order))
+	for _, e := range this.order {
+		out = append(out, this.f__declarations[e])
+	}
+	return out
+}
+
 func (this *_mixinsInferenceObj) Perform() {
-	for _, declaration := range rtValues(this.f__declarations) {
+	for _, declaration := range this.orderedDeclarations() {
 		var element InterfaceElementImpl = declaration.Element()
 		element.SetMixinInferenceCallback(this.self._callbackWhenRecursion)
 	}
-	for _, declaration := range rtValues(this.f__declarations) {
+	for _, declaration := range this.orderedDeclarations() {
 		this.self._inferDeclaration(declaration)
 	}
 	this.self._resetHierarchies()
@@ -846,7 +859,7 @@ func (this *_mixinsInferenceObj) _inferDeclaration(declaration _ToInferMixins) {
 }
 
 func (this *_mixinsInferenceObj) _resetHierarchies() {
-	for _, declaration := range rtValues(this.f__declarations) {
+	for _, declaration := range this.orderedDeclarations() {
 		var element InterfaceElementImpl = declaration.Element()
 		element.Library().(LibraryElementImpl).Session().(AnalysisSessionImpl).ClassHierarchy().Remove(element)
 	}
