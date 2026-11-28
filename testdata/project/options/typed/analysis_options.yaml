@@ -1,0 +1,12 @@
+analyzer:
+  language:
+    strict-casts: "TRUE"
+    strict-inference: yes
+    unknown-key: true
+  exclude: lib/not_a_list
+  errors:
+    - not_a_map
+linter: not_a_map
+formatter:
+  page_width: -4
+  trailing_commas: sometimes

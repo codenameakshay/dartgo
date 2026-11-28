@@ -1,0 +1,14 @@
+ws
+ws/packages/a
+options
+excludes
+condimports
+parts
+imports
+dartcomment
+symlink
+generated
+embedder
+nopackageconfig
+nested
+augment

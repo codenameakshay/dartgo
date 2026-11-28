@@ -229,9 +229,9 @@ func (s *SDK) MapDartURI(dartURI string) string {
 		}
 		return filepath.Clean(srcPath)
 	}
-	file := filepath.Clean(filepath.Join(s.libDir(), lib.Path))
+	file := JoinPath(s.libDir(), lib.Path)
 	if relativePath != "" {
-		file = filepath.Clean(filepath.Join(filepath.Dir(file), relativePath))
+		file = JoinPath(filepath.Dir(file), relativePath)
 	}
 	return file
 }

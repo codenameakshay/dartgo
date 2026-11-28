@@ -1,0 +1,11 @@
+library lib_a;
+import 'a_part1.dart';
+part 'a_part1.dart';
+part 'shared.dart';
+part 'missing_part.dart';
+part 'not_part.dart';
+part 'wrong_owner.dart';
+part 'by_name.dart';
+part 'shared_named.dart';
+part 'both.dart';
+part 'a_part1.dart';

@@ -1,0 +1,17 @@
+{
+  "configVersion": 2,
+  "packages": [
+    {
+      "name": "imp",
+      "rootUri": "../",
+      "packageUri": "lib/",
+      "languageVersion": "3.13"
+    },
+    {
+      "name": "other",
+      "rootUri": "../other",
+      "packageUri": "lib/",
+      "languageVersion": "3.13"
+    }
+  ]
+}

@@ -1,0 +1,4 @@
+include: ../../analysis/base.yaml
+analyzer:
+  language:
+    strict-casts: true

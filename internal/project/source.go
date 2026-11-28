@@ -48,11 +48,14 @@ func (f *SourceFactory) resolvePackageMap(u URI) (string, bool) {
 	if !ok {
 		return "", false
 	}
-	return filepath.Clean(filepath.Join(lib, filepath.Join(segs[1:]...))), true
+	return JoinPath(lib, strings.Join(segs[1:], "/")), true
 }
 
 // ForURI resolves an absolute URI to a file path. The file need not exist.
 func (f *SourceFactory) ForURI(u URI) (string, bool) {
+	if !u.IsAbsolute() {
+		return "", false
+	}
 	if u.Scheme == "dart" && f.SDK != nil {
 		p := f.SDK.MapDartURI(u.String())
 		return p, p != ""
@@ -108,7 +111,9 @@ func (f *SourceFactory) PathToURI(path string) URI {
 		}
 	}
 	if bestLen >= 0 {
-		return URI{Scheme: "package", Path: bestName + "/" + path[bestLen+1:]}
+		if u, err := ParseURI("package:" + bestName + "/" + path[bestLen+1:]); err == nil {
+			return u
+		}
 	}
 	return FileURI(path)
 }

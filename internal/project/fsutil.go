@@ -70,3 +70,11 @@ func Relative(parent, p string) string {
 	}
 	return filepath.ToSlash(r)
 }
+
+// JoinPath is normalize(join(base, rel)): an absolute rel replaces base.
+func JoinPath(base, rel string) string {
+	if strings.HasPrefix(rel, "/") {
+		return filepath.Clean(rel)
+	}
+	return filepath.Clean(base + "/" + rel)
+}

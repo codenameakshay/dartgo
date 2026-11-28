@@ -1,3 +1,4 @@
 .dart_tool/
 /bin/
 /out/
+!/testdata/project/**/.dart_tool/

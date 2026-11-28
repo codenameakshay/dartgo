@@ -1,0 +1,7 @@
+include: ../rules/extra.yaml
+analyzer:
+  exclude:
+    - lib2/**
+linter:
+  rules:
+    - avoid_empty_else

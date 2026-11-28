@@ -1,0 +1,8 @@
+linter:
+  rules:
+    - sort_child_properties_last
+analyzer:
+  errors:
+    dead_code: error
+  exclude:
+    - lib/extra_excluded/**

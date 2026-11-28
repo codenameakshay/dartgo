@@ -1,0 +1,17 @@
+{
+  "configVersion": 2,
+  "packages": [
+    {
+      "name": "emb",
+      "rootUri": "../",
+      "packageUri": "lib/",
+      "languageVersion": "3.13"
+    },
+    {
+      "name": "sky_engine",
+      "rootUri": "../fake_sky_engine",
+      "packageUri": "lib/",
+      "languageVersion": "3.11"
+    }
+  ]
+}

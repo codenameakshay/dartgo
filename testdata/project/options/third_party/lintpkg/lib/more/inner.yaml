@@ -1,0 +1,7 @@
+linter:
+  rules:
+    - camel_case_types
+    - prefer_const_constructors
+analyzer:
+  language:
+    strict-inference: true

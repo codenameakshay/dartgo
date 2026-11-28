@@ -1,0 +1,22 @@
+{
+  "configVersion": 2,
+  "packages": [
+    {
+      "name": "dc",
+      "rootUri": "../",
+      "packageUri": "lib/",
+      "languageVersion": "3.13"
+    },
+    {
+      "name": "oldpkg",
+      "rootUri": "../oldpkg",
+      "packageUri": "lib/",
+      "languageVersion": "2.12"
+    },
+    {
+      "name": "nover",
+      "rootUri": "../nover",
+      "packageUri": "lib/"
+    }
+  ]
+}

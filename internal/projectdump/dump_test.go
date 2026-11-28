@@ -1,0 +1,83 @@
+package projectdump
+
+import (
+	"bytes"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"runtime"
+	"strings"
+	"testing"
+)
+
+func testSDK(t *testing.T) string {
+	t.Helper()
+	if env := os.Getenv("DARTGO_SDK"); env != "" {
+		return env
+	}
+	dart, err := exec.LookPath("dart")
+	if err != nil {
+		t.Skip("no Dart SDK")
+	}
+	real, _ := filepath.EvalSymlinks(dart)
+	bin := filepath.Dir(real)
+	if cached := filepath.Join(bin, "cache", "dart-sdk"); fileExists(filepath.Join(cached, "version")) {
+		return cached
+	}
+	return filepath.Dir(bin)
+}
+
+func fileExists(p string) bool { _, err := os.Stat(p); return err == nil }
+
+func run(t *testing.T, dir, sdk string, defines map[string]string) string {
+	t.Helper()
+	var out bytes.Buffer
+	if err := Run(&out, dir, sdk, defines); err != nil {
+		t.Fatal(err)
+	}
+	return out.String()
+}
+
+// The graph must not depend on how goroutines are scheduled.
+func TestDumpIsDeterministic(t *testing.T) {
+	sdk := testSDK(t)
+	root, err := filepath.Abs("../../testdata/project")
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, fixture := range []string{"parts", "imports", "nested", "symlink"} {
+		dir := filepath.Join(root, fixture)
+		want := run(t, dir, sdk, nil)
+		for _, procs := range []int{1, 2, runtime.NumCPU()} {
+			old := runtime.GOMAXPROCS(procs)
+			got := run(t, dir, sdk, nil)
+			runtime.GOMAXPROCS(old)
+			if got != want {
+				t.Fatalf("%s differs with GOMAXPROCS=%d", fixture, procs)
+			}
+		}
+	}
+}
+
+func TestDumpFacts(t *testing.T) {
+	sdk := testSDK(t)
+	root, _ := filepath.Abs("../../testdata/project")
+	out := run(t, filepath.Join(root, "parts"), sdk, nil)
+	for _, want := range []string{
+		"[part-of-mismatch]",
+		"[not-a-part]",
+		"[not-a-library]",
+		"part-of-name name=\"disc_lib\" library=package:prt/disc/l.dart",
+		"exists=false",
+	} {
+		if !strings.Contains(out, want) {
+			t.Errorf("dump lacks %q", want)
+		}
+	}
+	out = run(t, filepath.Join(root, "condimports"), sdk, map[string]string{"dart.library.io": "true", "feature": "y"})
+	for _, want := range []string{"selected=1", "selected=primary", "selected=0"} {
+		if !strings.Contains(out, want) {
+			t.Errorf("dump lacks %q", want)
+		}
+	}
+}

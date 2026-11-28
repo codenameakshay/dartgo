@@ -268,6 +268,8 @@ func dumpOptions(b *strings.Builder, p Paths, o *project.Options) {
 		sev := e.Severity
 		if sev == "" {
 			sev = "ignore"
+		} else {
+			sev = strings.ToUpper(sev)
 		}
 		fmt.Fprintf(b, "    error %s %s\n", e.Code, sev)
 	}
