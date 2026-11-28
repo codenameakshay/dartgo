@@ -259,7 +259,9 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 
 	jobs := PlanJobs(chunks, r.opts.Jobs, r.opts.Batch)
 	workers := max(1, min(r.opts.Jobs, len(jobs)))
-	fmt.Fprintf(opts.Err, "running %d test files on %d testers\n", len(runnable), workers)
+	if opts.Verbose {
+		fmt.Fprintf(opts.Err, "running %d test files on %d testers\n", len(runnable), workers)
+	}
 
 	start := time.Now()
 	r.start = start
