@@ -204,3 +204,17 @@ func EntitiesOf(n Node) []any {
 	}
 	return out
 }
+
+// NodeSequence is a NodeList of any element type.
+type NodeSequence interface {
+	Nodes() []Node
+}
+
+// Nodes returns the elements as nodes.
+func (l *NodeList[E]) Nodes() []Node {
+	out := make([]Node, len(l.elems))
+	for i, e := range l.elems {
+		out[i] = e
+	}
+	return out
+}

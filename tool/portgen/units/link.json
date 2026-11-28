@@ -20,6 +20,14 @@
     "extension_type.dart",
     "super_constructor_resolver.dart",
     "enclosing_type_parameters_flag.dart",
-    "detach_nodes.dart"
+    "detach_nodes.dart",
+    {
+      "path": "export.dart",
+      "out": "export_link",
+      "only": [
+        "Export",
+        "ExportScope"
+      ]
+    }
   ]
 }
