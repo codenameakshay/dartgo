@@ -213,7 +213,7 @@ void writeUnit(String dir, String name, UnitSpec spec, Sem sem, String body, Str
   }
   if (RegExp(r'\batomic\.').hasMatch(body)) imps.add('sync/atomic');
   if (raw) {
-    for (final std in ['cmp', 'sort', 'strings', 'fmt', 'math', 'strconv', 'hash/maphash', 'reflect', 'sync', 'sync/atomic']) {
+    for (final std in ['cmp', 'sort', 'strings', 'fmt', 'math', 'strconv', 'hash/maphash', 'reflect', 'sync', 'sync/atomic', 'unicode/utf8']) {
       if (RegExp('\\b${std.split('/').last}\\.').hasMatch(body)) imps.add(std);
     }
   }
