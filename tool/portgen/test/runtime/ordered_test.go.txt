@@ -154,6 +154,59 @@ type rtKey struct{ id int }
 func (k rtKey) Equal(o any) bool { x, ok := o.(rtKey); return ok && x.id == k.id }
 func (k rtKey) Hash() int        { return k.id }
 
+type collisionKey struct{ id int }
+
+func (k *collisionKey) Equal(o any) bool {
+	other, ok := o.(*collisionKey)
+	return ok && other.id == k.id
+}
+func (k *collisionKey) Hash() int { return 0 }
+
+func TestHashedTablesReleaseDeletedEntries(t *testing.T) {
+	a, b := &collisionKey{1}, &collisionKey{2}
+	m := rtNewHashMap[*collisionKey, *int]()
+	s := rtNewHashSet[*collisionKey]()
+	m.Put(a, rtPtr(1))
+	m.Put(b, rtPtr(2))
+	s.Add(a)
+	s.Add(b)
+	m.Remove(a)
+	s.Remove(a)
+	if m.keys[0] != nil || m.vals[0] != nil || s.s.keys[0] != nil {
+		t.Error("deleted slots retained their entries")
+	}
+	for i := 0; i < 100; i++ {
+		x := &collisionKey{3}
+		m.Put(x, rtPtr(i))
+		s.Add(x)
+		m.Remove(x)
+		s.Remove(x)
+	}
+	if len(m.keys) > 33 || len(s.s.keys) > 33 {
+		t.Error("repeated colliding deletes grew the backing storage")
+	}
+	m.Put(a, rtPtr(4))
+	s.Add(a)
+	if !reflect.DeepEqual(m.Keys(), []*collisionKey{b, a}) ||
+		!reflect.DeepEqual(s.Items(), []*collisionKey{b, a}) ||
+		*m.Get(&collisionKey{2}) != 2 || !s.Has(&collisionKey{2}) {
+		t.Fatalf("compaction changed insertion order or broke colliding lookup: %v, %v", m.Keys(), s.Items())
+	}
+}
+
+func TestHashedTablesReadNilAndStoreNullKeys(t *testing.T) {
+	var m *rtHashMap[any, int]
+	var s *rtHashSet[any]
+	if m.Len() != 0 || m.Get(nil) != 0 || m.GetPtr(nil) != nil || m.Has(nil) || m.Keys() != nil ||
+		s.Len() != 0 || s.Has(nil) || s.Lookup(nil) != nil || s.Items() != nil {
+		t.Fatal("nil hashed tables must read as empty, like ordered tables")
+	}
+	s = rtHashSetOf[any]("x", nil)
+	if !s.Has(nil) || s.Lookup(nil) != nil || !reflect.DeepEqual(s.Items(), []any{"x", nil}) {
+		t.Fatalf("null key was lost: %v", s.Items())
+	}
+}
+
 type callbackMap interface {
 	Put(int, int)
 	Clear()

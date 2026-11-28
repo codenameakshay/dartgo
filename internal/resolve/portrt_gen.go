@@ -1069,6 +1069,9 @@ func rtNewHashMap[K rtHashable, V any]() *rtHashMap[K, V] {
 }
 
 func (m *rtHashMap[K, V]) find(k K) int {
+	if m == nil {
+		return -1
+	}
 	for _, i := range m.buckets[rtHash(k)] {
 		if m.live[i] && rtEquals(m.keys[i], k) {
 			return i
@@ -1100,6 +1103,9 @@ func (m *rtHashMap[K, V]) Put(k K, v V) {
 		return
 	}
 	h := rtHash(k)
+	if m.buckets == nil {
+		m.buckets = map[int][]int{}
+	}
 	m.buckets[h] = append(m.buckets[h], len(m.keys))
 	m.keys = append(m.keys, k)
 	m.vals = append(m.vals, v)
@@ -1115,9 +1121,13 @@ func (m *rtHashMap[K, V]) Remove(k K) V {
 		return z
 	}
 	v := m.vals[i]
-	m.live[i] = false
+	var zero K
+	m.keys[i], m.vals[i], m.live[i] = zero, z, false
 	m.n--
 	m.version++
+	if len(m.keys) > 32 && m.n*2 < len(m.keys) {
+		m.buckets, m.keys, m.vals, m.live = rtCompactHash(m.keys, m.vals, m.live, m.n)
+	}
 	return v
 }
 
@@ -1130,10 +1140,18 @@ func (m *rtHashMap[K, V]) PutIfAbsent(k K, f func() V) V {
 	return v
 }
 
-func (m *rtHashMap[K, V]) Len() int { return m.n }
+func (m *rtHashMap[K, V]) Len() int {
+	if m == nil {
+		return 0
+	}
+	return m.n
+}
 
 func (m *rtHashMap[K, V]) Keys() []K {
 	var r []K
+	if m == nil {
+		return r
+	}
 	for i, k := range m.keys {
 		if m.live[i] {
 			r = append(r, k)
@@ -1144,6 +1162,9 @@ func (m *rtHashMap[K, V]) Keys() []K {
 
 func (m *rtHashMap[K, V]) Values() []V {
 	var r []V
+	if m == nil {
+		return r
+	}
 	for i, v := range m.vals {
 		if m.live[i] {
 			r = append(r, v)
@@ -1154,6 +1175,9 @@ func (m *rtHashMap[K, V]) Values() []V {
 
 func (m *rtHashMap[K, V]) Entries() []rtEntry2[K, V] {
 	var r []rtEntry2[K, V]
+	if m == nil {
+		return r
+	}
 	for i, k := range m.keys {
 		if m.live[i] {
 			r = append(r, rtEntry2[K, V]{k, m.vals[i]})
@@ -1163,6 +1187,9 @@ func (m *rtHashMap[K, V]) Entries() []rtEntry2[K, V] {
 }
 
 func (m *rtHashMap[K, V]) ForEach(f func(K, V)) {
+	if m == nil {
+		return
+	}
 	version := m.version
 	for i, k := range m.keys {
 		if m.live[i] {
@@ -1196,6 +1223,28 @@ type rtHashSetStore struct {
 	n       int
 }
 
+func rtCompactHash[K, V any](keys []K, vals []V, live []bool, n int) (map[int][]int, []K, []V, []bool) {
+	buckets := make(map[int][]int, n)
+	keptKeys := make([]K, 0, n)
+	var keptVals []V
+	if vals != nil {
+		keptVals = make([]V, 0, n)
+	}
+	keptLive := make([]bool, 0, n)
+	for i, k := range keys {
+		if live[i] {
+			h := rtHash(k)
+			buckets[h] = append(buckets[h], len(keptKeys))
+			keptKeys = append(keptKeys, k)
+			if vals != nil {
+				keptVals = append(keptVals, vals[i])
+			}
+			keptLive = append(keptLive, true)
+		}
+	}
+	return buckets, keptKeys, keptVals, keptLive
+}
+
 type rtHashSet[K rtHashable] struct {
 	s *rtHashSetStore
 }
@@ -1220,6 +1269,9 @@ func rtConvHashSet[To, From rtHashable](s *rtHashSet[From]) *rtHashSet[To] {
 }
 
 func (s *rtHashSet[K]) find(k K) int {
+	if s == nil || s.s == nil {
+		return -1
+	}
 	for _, i := range s.s.buckets[rtHash(k)] {
 		if s.s.live[i] && rtEquals(s.s.keys[i], k) {
 			return i
@@ -1233,6 +1285,9 @@ func (s *rtHashSet[K]) Add(k K) bool {
 		return false
 	}
 	h := rtHash(k)
+	if s.s == nil {
+		s.s = &rtHashSetStore{buckets: map[int][]int{}}
+	}
 	s.s.buckets[h] = append(s.s.buckets[h], len(s.s.keys))
 	s.s.keys = append(s.s.keys, k)
 	s.s.live = append(s.s.live, true)
@@ -1247,24 +1302,38 @@ func (s *rtHashSet[K]) Remove(k K) bool {
 	if i < 0 {
 		return false
 	}
-	s.s.live[i] = false
+	s.s.keys[i], s.s.live[i] = nil, false
 	s.s.n--
+	if len(s.s.keys) > 32 && s.s.n*2 < len(s.s.keys) {
+		s.s.buckets, s.s.keys, _, s.s.live = rtCompactHash[rtHashable, struct{}](s.s.keys, nil, s.s.live, s.s.n)
+	}
 	return true
 }
 
-func (s *rtHashSet[K]) Len() int { return s.s.n }
+func (s *rtHashSet[K]) Len() int {
+	if s == nil || s.s == nil {
+		return 0
+	}
+	return s.s.n
+}
 
 func (s *rtHashSet[K]) Items() []K {
 	var r []K
+	if s == nil || s.s == nil {
+		return r
+	}
 	for i, k := range s.s.keys {
 		if s.s.live[i] {
-			r = append(r, k.(K))
+			r = append(r, rtAsNil[K](k))
 		}
 	}
 	return r
 }
 
 func (s *rtHashSet[K]) Clear() {
+	if s.s == nil {
+		return
+	}
 	s.s.buckets = map[int][]int{}
 	s.s.keys, s.s.live, s.s.n = nil, nil, 0
 }
