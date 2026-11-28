@@ -1159,6 +1159,9 @@ func (this *Parser) ParseClassOrMixinOrExtensionBody(token *scanner.Token, kind 
 		return this.SkipClassOrMixinOrExtensionBody(token)
 	}
 	var begin *scanner.Token = func() *scanner.Token { var _v *scanner.Token = nonNull(token.Next); token = _v; return _v }()
+	savedInMixin := this.inMixin
+	this.inMixin = kind == DeclarationKindMixin
+	defer func() { this.inMixin = savedInMixin }()
 	this.Listener.BeginClassOrMixinOrExtensionBody(kind, token)
 	var count int = 0
 	for this.NotEofOrType(scanner.TokenTypeCloseCurlyBracket, nonNull(token.Next)) {

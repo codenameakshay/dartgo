@@ -122,17 +122,24 @@ func ParseStringWith(source string, version features.Version, flags []string) Re
 }
 
 func parseSource(source string, fs *features.FeatureSet) Result {
-	return parseWith(source, fs, fs, features.CurrentVersion)
+	return parseWith(source, fs, fs, features.CurrentVersion, false)
 }
 
 // ParseFile parses source text like the analyzer's FileState.parseCode: forOverriding is
 // the feature set of the file, fs the same restricted to the package language version
 // pkg, and a `// @dart` comment restricts forOverriding to its version.
 func ParseFile(source string, forOverriding, fs *features.FeatureSet, pkg features.Version) Result {
-	return parseWith(source, forOverriding, fs, pkg)
+	return parseWith(source, forOverriding, fs, pkg, false)
 }
 
-func parseWith(source string, forOverriding, fs *features.FeatureSet, pkg features.Version) (res Result) {
+// ParseLink is ParseFile for linking: declaration-level block function bodies outside
+// mixins are empty blocks that keep their async and star keywords and brace tokens.
+// A file whose token stream has scanner errors is parsed in full.
+func ParseLink(source string, forOverriding, fs *features.FeatureSet, pkg features.Version) Result {
+	return parseWith(source, forOverriding, fs, pkg, true)
+}
+
+func parseWith(source string, forOverriding, fs *features.FeatureSet, pkg features.Version, link bool) (res Result) {
 	res.Source = source
 	reporter := diagnostic.NewReporter()
 	defer func() {
@@ -169,6 +176,7 @@ func parseWith(source string, forOverriding, fs *features.FeatureSet, pkg featur
 	lineInfo := &ast.LineInfo{LineStarts: starts}
 	builder := NewAstBuilder(reporter, "", true, fs, res.Version, lineInfo, nil)
 	p := parser.NewParser(builder, flags{fs}, true)
+	p.SetSkipDeclarationBodies(link && !result.HasErrors)
 	builder.SetParser(p)
 	builder.SetAllowNativeClause(true)
 	p.ParseUnit(result.Tokens)
