@@ -15,7 +15,7 @@ func TestPlanBalancesAndIsolatesSolo(t *testing.T) {
 		{Path: "a", Weight: 10}, {Path: "b", Weight: 9}, {Path: "c", Weight: 5},
 		{Path: "d", Weight: 4}, {Path: "e", Weight: 3}, {Path: "f", Weight: 1, Solo: true},
 	}
-	slots := Plan(items, 2, 1)
+	slots := Plan(items, 2, 1, 0)
 	load := make([]float64, len(slots))
 	seen := map[string]int{}
 	w := map[string]float64{}
@@ -51,11 +51,11 @@ func TestPlanBalancesAndIsolatesSolo(t *testing.T) {
 }
 
 func TestPlanLongestFirstWithinJobAndDropsEmptySlots(t *testing.T) {
-	slots := Plan([]Item{{Path: "s", Weight: 1}, {Path: "l", Weight: 9}, {Path: "m", Weight: 5}}, 1, 0)
+	slots := Plan([]Item{{Path: "s", Weight: 1}, {Path: "l", Weight: 9}, {Path: "m", Weight: 5}}, 1, 0, 0)
 	if len(slots) != 1 || !reflect.DeepEqual(slots[0][0].Files, []string{"l", "m", "s"}) {
 		t.Fatalf("got %v", slots)
 	}
-	if got := Plan([]Item{{Path: "x", Weight: 1}}, 8, 0); len(got) != 1 {
+	if got := Plan([]Item{{Path: "x", Weight: 1}}, 8, 0, 0); len(got) != 1 {
 		t.Fatalf("empty slots kept: %v", got)
 	}
 }

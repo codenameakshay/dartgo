@@ -109,6 +109,7 @@ It hands off for:
   are still separate per file. Files that register fonts (`FontLoader`,
   `loadFontFromList`, directly or through a same-package import) run one per
   process, because the font registry is process-wide.
+- Each tester process runs at most 20 files, then a fresh one takes the next 20. This keeps the memory of a tester from growing across hundreds of files. Every tester still loads the one compiled program for the whole run (about 230 MB for 582 files).
 - A tester that crashes or hangs is killed after 2 minutes without events,
   and its unfinished files rerun one per process. A rerun that reports a
   failure keeps it. Same-name tests at one source location that swap places on
