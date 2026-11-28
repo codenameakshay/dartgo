@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"sync"
+	"sync/atomic"
 )
 
 func _getExpressionReference_(expressionInfo ExpressionInfo) _Reference {
@@ -1740,6 +1742,8 @@ type ssaNodeObj struct {
 	f_conditionVariableState   ExpressionInfo
 	f__promotableProperties    map[string]_PropertySsaNode
 	f__nonPromotableProperties map[string]_PropertySsaNode
+	debugOnce                  sync.Once
+	debugID                    uint64
 }
 
 func (this *ssaNodeObj) is_SsaNode()                            {}
@@ -1769,9 +1773,7 @@ func NewSsaNode(conditionVariableState ExpressionInfo) SsaNode {
 	return o
 }
 
-var SsaNode__debugIds = map[SsaNode]int{}
-
-var SsaNode__nextDebugId int = 0
+var nextSSADebugID atomic.Uint64
 
 func (this *ssaNodeObj) GetOrCreatePropertyNode(propertyName string, promotionKeyStore PromotionKeyStoreBase, isPromotable bool) _PropertySsaNode {
 	if isPromotable {
@@ -1791,13 +1793,8 @@ func (this *ssaNodeObj) GetOrCreatePropertyNode(propertyName string, promotionKe
 }
 
 func (this *ssaNodeObj) String() string {
-	id, ok := SsaNode__debugIds[this.self]
-	if !ok {
-		id = SsaNode__nextDebugId
-		SsaNode__nextDebugId++
-		SsaNode__debugIds[this.self] = id
-	}
-	return "ssa" + strconv.Itoa(id)
+	this.debugOnce.Do(func() { this.debugID = nextSSADebugID.Add(1) - 1 })
+	return "ssa" + strconv.FormatUint(this.debugID, 10)
 }
 
 func (this *ssaNodeObj) _applyPropertyPromotions(helper FlowModelHelper, afterTrySsaNode SsaNode, finallySsaNode SsaNode, beforeFinallyInfo PromotionInfo, afterFinallyInfo PromotionInfo, newFlowModel FlowModel) FlowModel {
