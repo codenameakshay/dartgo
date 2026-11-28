@@ -1,6 +1,6 @@
 #!/bin/sh
 # Compare internal/project's YAML reader with package:yaml on testdata/yaml.
-# usage: tool/yaml-conformance.sh [--update | --extra absolute-path... | --diagnostics | --stress]
+# usage: tool/yaml-conformance.sh [--update | --extra absolute-path... | --diagnostics [path...] | --stress]
 # Dumps every testdata/yaml/*.yaml with oracle/bin/yaml.dart (package:yaml's
 # loadYamlNode) and checks the dumps equal the committed .want files and the Go
 # reader's dumps (tool/yamldump). --update rewrites the .want files from the oracle.
@@ -40,7 +40,7 @@ case ${1:-} in
       printf 'formatter: {page_width: !!int no}\n' >"$tmp/tag.yaml"
       printf 'formatter: !unknown no\n' >"$tmp/unknown-tag.yaml"
       printf 'analyzer:\n\texclude: []\n' >"$tmp/indent.yaml"
-      set -- "$tmp"/*.yaml
+      set -- "$root"/testdata/yaml/*.yaml "$tmp"/*.yaml
     fi
     dart --packages=oracle/.dart_tool/package_config.json tool/yaml-diagnostics.dart "$@" >"$tmp/oracle.txt"
     go run ./tool/yamldump --diagnostics "$@" >"$tmp/go.txt"

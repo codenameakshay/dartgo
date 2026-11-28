@@ -1,6 +1,10 @@
 package project
 
-import "fmt"
+import (
+	"errors"
+	"fmt"
+	"unicode/utf8"
+)
 
 type yevType uint8
 
@@ -393,15 +397,15 @@ func (p *yparser) processDirectives() {
 	for t := p.s.peekToken(); t.typ == tVersionDirective || t.typ == tTagDirective; t = p.s.advance() {
 		if t.typ == tVersionDirective {
 			if sawVersion {
-				p.s.fail("duplicate %YAML directive")
+				t.start.fail("duplicate %YAML directive")
 			}
 			if t.major != 1 || t.minor == 0 {
-				p.s.fail("incompatible YAML document; only YAML 1.1 and 1.2 are supported")
+				t.start.failMessage("Incompatible YAML document. This parser only supports YAML 1.1 and 1.2.")
 			}
 			sawVersion = true
 		} else {
 			if _, dup := p.tagDirectives[t.handle]; dup {
-				p.s.fail("duplicate %TAG directive")
+				t.start.fail("duplicate %TAG directive")
 			}
 			p.tagDirectives[t.handle] = t.value
 		}
@@ -485,6 +489,17 @@ func (l *yloader) loadNode(ev yevent) *Node {
 		case ev.hasTag:
 			v, ok := resolveTagged(ev.tag, ev.value)
 			if !ok {
+				// package:yaml indexes numeric scalars before checking their length.
+				switch ev.tag {
+				case "tag:yaml.org,2002:int", "tag:yaml.org,2002:float":
+					if ev.value == "" {
+						panic(yamlError{errors.New("RangeError (length): Invalid value: Valid value range is empty: 0")})
+					}
+					r, size := utf8.DecodeRuneInString(ev.value)
+					if ev.tag == "tag:yaml.org,2002:float" && r < 0x10000 && size == len(ev.value) {
+						panic(yamlError{errors.New("RangeError (length): Invalid value: Only valid value is 0: 1")})
+					}
+				}
 				switch ev.tag {
 				case "tag:yaml.org,2002:null", "tag:yaml.org,2002:bool", "tag:yaml.org,2002:int", "tag:yaml.org,2002:float":
 					ev.start.fail("invalid " + ev.tag[len("tag:yaml.org,2002:"):] + " scalar")

@@ -82,6 +82,32 @@ func TestYAMLDiagnosticLocations(t *testing.T) {
 	}
 }
 
+func TestYAMLScannerDiagnostics(t *testing.T) {
+	for name, want := range map[string]string{
+		"block_deeper_key_after_scalar":  "line 2, column 4: Mapping values are not allowed here. Did you miss a colon earlier?",
+		"block_indent_zero":              "line 1, column 4: 0 may not be used as an indentation indicator.",
+		"directive_junk":                 "line 1, column 1: Expected comment or line break after directive.",
+		"directive_yaml_10":              "line 1, column 1: Incompatible YAML document. This parser only supports YAML 1.1 and 1.2.",
+		"directive_yaml_dup":             "line 2, column 1: Duplicate %YAML directive.",
+		"double_quoted_bad_hex":          "line 1, column 5: Expected 2-digit hexidecimal number.",
+		"double_quoted_surrogate_escape": "line 1, column 5: Invalid Unicode character escape code.",
+		"edge_directive_tag_bad_handle":  `line 1, column 6: expected "!".`,
+		"edge_version_big":               "FormatException: Positive input exceeds the limit of integer\n99999999999999999999",
+		"tag_duplicate_directive":        "line 2, column 1: Duplicate %TAG directive.",
+		"tag_empty_value_seq":            "RangeError (length): Invalid value: Valid value range is empty: 0",
+		"tag_float_single_digit":         "RangeError (length): Invalid value: Only valid value is 0: 1",
+		"tag_percent_bad":                "Invalid argument(s): Invalid URL encoding",
+	} {
+		src, err := os.ReadFile("../../testdata/yaml/" + name + ".yaml")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := ParseYAMLNode(string(src)); err == nil || err.Error() != want {
+			t.Errorf("%s: error = %v, want %q", name, err, want)
+		}
+	}
+}
+
 func TestYAMLScalesAcrossWideMaps(t *testing.T) {
 	testYAMLScaling(t, 20_000, func(n int) string {
 		var src strings.Builder
