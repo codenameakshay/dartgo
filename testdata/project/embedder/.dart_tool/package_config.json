@@ -9,7 +9,7 @@
     },
     {
       "name": "sky_engine",
-      "rootUri": "../fake_sky_engine",
+      "rootUri": "../../fake_sky_engine/",
       "packageUri": "lib/",
       "languageVersion": "3.11"
     }
