@@ -87,9 +87,15 @@ func (c *Code) PseudoSharedCode() (PseudoSharedCode, bool) {
 }
 
 class Entry {
-  final String dartName, name, problem;
+  final String dartName, name, problem, type;
   final bool hasArgs;
-  Entry(this.dartName, this.name, this.problem, this.hasArgs);
+  Entry(this.dartName, this.name, this.problem, this.hasArgs, this.type);
+}
+
+// DiagnosticType.SYNTACTIC_ERROR as the Go constant TypeSyntacticError.
+String goType(Expression? e) {
+  if (e is! PrefixedIdentifier) return 'TypeUnknown';
+  return 'Type' + e.identifier.name.split('_').map((w) => cap(w.toLowerCase())).join();
 }
 
 void genAnalyzer(String sdk, String out) {
@@ -109,7 +115,7 @@ void genAnalyzer(String sdk, String out) {
         final problem = stringArg(args, 'problemMessage');
         if (name == null || problem == null) continue;
         final hasArgs = namedArg(args, 'withArguments') != null;
-        entries[v.name.lexeme] = Entry(v.name.lexeme, name, problem, hasArgs);
+        entries[v.name.lexeme] = Entry(v.name.lexeme, name, problem, hasArgs, goType(namedArg(args, 'type')));
       }
     } else if (d is FunctionDeclaration && d.name.lexeme.startsWith('_withArguments')) {
       final params = <(String, String)>[];
@@ -166,7 +172,7 @@ package diagnostic
     final go = cap(name);
     final problem = e.problem.replaceAll('\\', '\\\\').replaceAll('"', '\\"').replaceAll('\n', '\\n');
     if (!e.hasArgs) {
-      b.write('var $go = &Code{Name: "${e.name}", Problem: "$problem"}\n\n');
+      b.write('var $go = &Code{Name: "${e.name}", Problem: "$problem", Type: ${e.type}}\n\n');
       continue;
     }
     final fn = funcs['_withArguments$go'];
@@ -176,7 +182,7 @@ package diagnostic
     }
     final params = [...fn.$1]..sort((a, b) => a.$1.compareTo(b.$1));
     final sig = params.map((p) => '${p.$1} ${p.$2}').join(', ');
-    b.write('var $go = &CodeWithArguments[func($sig) *Located]{Code: Code{Name: "${e.name}", Problem: "$problem"}}\n\n');
+    b.write('var $go = &CodeWithArguments[func($sig) *Located]{Code: Code{Name: "${e.name}", Problem: "$problem", Type: ${e.type}}}\n\n');
     inits.write('\t$go.WithArguments = func($sig) *Located { return newLocated(&$go.Code, []any{${fn.$2.join(', ')}}) }\n');
   }
   b.write('func init() {\n$inits}\n\n');

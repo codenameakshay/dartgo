@@ -2,507 +2,507 @@
 
 package diagnostic
 
-var AbstractClassMember = &Code{Name: "abstract_class_member", Problem: "Members of classes can't be declared to be 'abstract'."}
+var AbstractClassMember = &Code{Name: "abstract_class_member", Problem: "Members of classes can't be declared to be 'abstract'.", Type: TypeSyntacticError}
 
-var AbstractExternalField = &Code{Name: "abstract_external_field", Problem: "Fields can't be declared both 'abstract' and 'external'."}
+var AbstractExternalField = &Code{Name: "abstract_external_field", Problem: "Fields can't be declared both 'abstract' and 'external'.", Type: TypeSyntacticError}
 
-var AbstractFinalBaseClass = &Code{Name: "abstract_final_base_class", Problem: "An 'abstract' class can't be declared as both 'final' and 'base'."}
+var AbstractFinalBaseClass = &Code{Name: "abstract_final_base_class", Problem: "An 'abstract' class can't be declared as both 'final' and 'base'.", Type: TypeSyntacticError}
 
-var AbstractFinalInterfaceClass = &Code{Name: "abstract_final_interface_class", Problem: "An 'abstract' class can't be declared as both 'final' and 'interface'."}
+var AbstractFinalInterfaceClass = &Code{Name: "abstract_final_interface_class", Problem: "An 'abstract' class can't be declared as both 'final' and 'interface'.", Type: TypeSyntacticError}
 
-var AbstractLateField = &Code{Name: "abstract_late_field", Problem: "Abstract fields cannot be late."}
+var AbstractLateField = &Code{Name: "abstract_late_field", Problem: "Abstract fields cannot be late.", Type: TypeSyntacticError}
 
-var AbstractSealedClass = &Code{Name: "abstract_sealed_class", Problem: "A 'sealed' class can't be marked 'abstract' because it's already implicitly abstract."}
+var AbstractSealedClass = &Code{Name: "abstract_sealed_class", Problem: "A 'sealed' class can't be marked 'abstract' because it's already implicitly abstract.", Type: TypeSyntacticError}
 
-var AbstractStaticField = &Code{Name: "abstract_static_field", Problem: "Static fields can't be declared 'abstract'."}
+var AbstractStaticField = &Code{Name: "abstract_static_field", Problem: "Static fields can't be declared 'abstract'.", Type: TypeSyntacticError}
 
-var AnnotationOnTypeArgument = &Code{Name: "annotation_on_type_argument", Problem: "Type arguments can't have annotations because they aren't declarations."}
+var AnnotationOnTypeArgument = &Code{Name: "annotation_on_type_argument", Problem: "Type arguments can't have annotations because they aren't declarations.", Type: TypeSyntacticError}
 
-var AnnotationSpaceBeforeParenthesis = &Code{Name: "annotation_space_before_parenthesis", Problem: "Annotations can't have spaces or comments before the parenthesis."}
+var AnnotationSpaceBeforeParenthesis = &Code{Name: "annotation_space_before_parenthesis", Problem: "Annotations can't have spaces or comments before the parenthesis.", Type: TypeSyntacticError}
 
-var AnnotationWithTypeArguments = &Code{Name: "annotation_with_type_arguments", Problem: "An annotation can't use type arguments."}
+var AnnotationWithTypeArguments = &Code{Name: "annotation_with_type_arguments", Problem: "An annotation can't use type arguments.", Type: TypeSyntacticError}
 
-var AnnotationWithTypeArgumentsUninstantiated = &Code{Name: "annotation_with_type_arguments_uninstantiated", Problem: "An annotation with type arguments must be followed by an argument list."}
+var AnnotationWithTypeArgumentsUninstantiated = &Code{Name: "annotation_with_type_arguments_uninstantiated", Problem: "An annotation with type arguments must be followed by an argument list.", Type: TypeSyntacticError}
 
-var AnonymousMethodWrongParameterList = &Code{Name: "anonymous_method_wrong_parameter_list", Problem: "An anonymous method with a parameter list must have exactly one required, positional parameter."}
+var AnonymousMethodWrongParameterList = &Code{Name: "anonymous_method_wrong_parameter_list", Problem: "An anonymous method with a parameter list must have exactly one required, positional parameter.", Type: TypeSyntacticError}
 
-var AssignmentToPrimaryConstructorParameter = &Code{Name: "assignment_to_primary_constructor_parameter", Problem: "A primary constructor parameter can't be assigned to in an initializer."}
+var AssignmentToPrimaryConstructorParameter = &Code{Name: "assignment_to_primary_constructor_parameter", Problem: "A primary constructor parameter can't be assigned to in an initializer.", Type: TypeCompileTimeError}
 
-var AsyncForInWrongContext = &Code{Name: "async_for_in_wrong_context", Problem: "The async for-in loop can only be used in an async function."}
+var AsyncForInWrongContext = &Code{Name: "async_for_in_wrong_context", Problem: "The async for-in loop can only be used in an async function.", Type: TypeCompileTimeError}
 
-var AsyncKeywordUsedAsIdentifier = &Code{Name: "async_keyword_used_as_identifier", Problem: "The keywords 'await' and 'yield' can't be used as identifiers in an asynchronous or generator function."}
+var AsyncKeywordUsedAsIdentifier = &Code{Name: "async_keyword_used_as_identifier", Problem: "The keywords 'await' and 'yield' can't be used as identifiers in an asynchronous or generator function.", Type: TypeSyntacticError}
 
-var AwaitInWrongContext = &Code{Name: "await_in_wrong_context", Problem: "The await expression can only be used in an async function."}
+var AwaitInWrongContext = &Code{Name: "await_in_wrong_context", Problem: "The await expression can only be used in an async function.", Type: TypeCompileTimeError}
 
-var BaseEnum = &Code{Name: "base_enum", Problem: "Enums can't be declared to be 'base'."}
+var BaseEnum = &Code{Name: "base_enum", Problem: "Enums can't be declared to be 'base'.", Type: TypeSyntacticError}
 
-var BinaryOperatorWrittenOut = &CodeWithArguments[func(actualOperator string, expectedOperator string) *Located]{Code: Code{Name: "binary_operator_written_out", Problem: "Binary operator '{0}' is written as '{1}' instead of the written out word."}}
+var BinaryOperatorWrittenOut = &CodeWithArguments[func(actualOperator string, expectedOperator string) *Located]{Code: Code{Name: "binary_operator_written_out", Problem: "Binary operator '{0}' is written as '{1}' instead of the written out word.", Type: TypeSyntacticError}}
 
-var BreakOutsideOfLoop = &Code{Name: "break_outside_of_loop", Problem: "A break statement can't be used outside of a loop or switch statement."}
+var BreakOutsideOfLoop = &Code{Name: "break_outside_of_loop", Problem: "A break statement can't be used outside of a loop or switch statement.", Type: TypeSyntacticError}
 
-var BuiltInIdentifierAsType = &CodeWithArguments[func(token string) *Located]{Code: Code{Name: "built_in_identifier_as_type", Problem: "The built-in identifier '{0}' can't be used as a type."}}
+var BuiltInIdentifierAsType = &CodeWithArguments[func(token string) *Located]{Code: Code{Name: "built_in_identifier_as_type", Problem: "The built-in identifier '{0}' can't be used as a type.", Type: TypeCompileTimeError}}
 
-var CatchSyntax = &Code{Name: "catch_syntax", Problem: "'catch' must be followed by '(identifier)' or '(identifier, identifier)'."}
+var CatchSyntax = &Code{Name: "catch_syntax", Problem: "'catch' must be followed by '(identifier)' or '(identifier, identifier)'.", Type: TypeSyntacticError}
 
-var CatchSyntaxExtraParameters = &Code{Name: "catch_syntax_extra_parameters", Problem: "'catch' must be followed by '(identifier)' or '(identifier, identifier)'."}
+var CatchSyntaxExtraParameters = &Code{Name: "catch_syntax_extra_parameters", Problem: "'catch' must be followed by '(identifier)' or '(identifier, identifier)'.", Type: TypeSyntacticError}
 
-var ClassInClass = &Code{Name: "class_in_class", Problem: "Classes can't be declared inside other classes."}
+var ClassInClass = &Code{Name: "class_in_class", Problem: "Classes can't be declared inside other classes.", Type: TypeSyntacticError}
 
-var ColonInPlaceOfIn = &Code{Name: "colon_in_place_of_in", Problem: "For-in loops use 'in' rather than a colon."}
+var ColonInPlaceOfIn = &Code{Name: "colon_in_place_of_in", Problem: "For-in loops use 'in' rather than a colon.", Type: TypeSyntacticError}
 
-var ConflictingModifiers = &CodeWithArguments[func(earlierModifier string, modifier string) *Located]{Code: Code{Name: "conflicting_modifiers", Problem: "Members can't be declared to be both '{0}' and '{1}'."}}
+var ConflictingModifiers = &CodeWithArguments[func(earlierModifier string, modifier string) *Located]{Code: Code{Name: "conflicting_modifiers", Problem: "Members can't be declared to be both '{0}' and '{1}'.", Type: TypeSyntacticError}}
 
-var ConstAndFinal = &Code{Name: "const_and_final", Problem: "Members can't be declared to be both 'const' and 'final'."}
+var ConstAndFinal = &Code{Name: "const_and_final", Problem: "Members can't be declared to be both 'const' and 'final'.", Type: TypeSyntacticError}
 
-var ConstClass = &Code{Name: "const_class", Problem: "Classes can't be declared to be 'const'."}
+var ConstClass = &Code{Name: "const_class", Problem: "Classes can't be declared to be 'const'.", Type: TypeSyntacticError}
 
-var ConstFactory = &Code{Name: "const_factory", Problem: "Only redirecting factory constructors can be declared to be 'const'."}
+var ConstFactory = &Code{Name: "const_factory", Problem: "Only redirecting factory constructors can be declared to be 'const'.", Type: TypeSyntacticError}
 
-var ConstMethod = &Code{Name: "const_method", Problem: "Getters, setters and methods can't be declared to be 'const'."}
+var ConstMethod = &Code{Name: "const_method", Problem: "Getters, setters and methods can't be declared to be 'const'.", Type: TypeSyntacticError}
 
-var ConstWithoutPrimaryConstructor = &Code{Name: "const_without_primary_constructor", Problem: "'const' can only be used together with a primary constructor declaration."}
+var ConstWithoutPrimaryConstructor = &Code{Name: "const_without_primary_constructor", Problem: "'const' can only be used together with a primary constructor declaration.", Type: TypeSyntacticError}
 
-var ConstructorWithReturnType = &Code{Name: "constructor_with_return_type", Problem: "Constructors can't have a return type."}
+var ConstructorWithReturnType = &Code{Name: "constructor_with_return_type", Problem: "Constructors can't have a return type.", Type: TypeSyntacticError}
 
-var ConstructorWithTypeArguments = &Code{Name: "constructor_with_type_arguments", Problem: "A constructor invocation can't have type arguments after the constructor name."}
+var ConstructorWithTypeArguments = &Code{Name: "constructor_with_type_arguments", Problem: "A constructor invocation can't have type arguments after the constructor name.", Type: TypeSyntacticError}
 
-var ContinueOutsideOfLoop = &Code{Name: "continue_outside_of_loop", Problem: "A continue statement can't be used outside of a loop or switch statement."}
+var ContinueOutsideOfLoop = &Code{Name: "continue_outside_of_loop", Problem: "A continue statement can't be used outside of a loop or switch statement.", Type: TypeSyntacticError}
 
-var ContinueWithoutLabelInCase = &Code{Name: "continue_without_label_in_case", Problem: "A continue statement in a switch statement must have a label as a target."}
+var ContinueWithoutLabelInCase = &Code{Name: "continue_without_label_in_case", Problem: "A continue statement in a switch statement must have a label as a target.", Type: TypeSyntacticError}
 
-var CovariantAndStatic = &Code{Name: "covariant_and_static", Problem: "Members can't be declared to be both 'covariant' and 'static'."}
+var CovariantAndStatic = &Code{Name: "covariant_and_static", Problem: "Members can't be declared to be both 'covariant' and 'static'.", Type: TypeSyntacticError}
 
-var CovariantMember = &Code{Name: "covariant_member", Problem: "Getters, setters and methods can't be declared to be 'covariant'."}
+var CovariantMember = &Code{Name: "covariant_member", Problem: "Getters, setters and methods can't be declared to be 'covariant'.", Type: TypeSyntacticError}
 
-var DefaultInSwitchExpression = &Code{Name: "default_in_switch_expression", Problem: "A switch expression may not use the `default` keyword."}
+var DefaultInSwitchExpression = &Code{Name: "default_in_switch_expression", Problem: "A switch expression may not use the `default` keyword.", Type: TypeSyntacticError}
 
-var DefaultValueInFunctionType = &Code{Name: "default_value_in_function_type", Problem: "Parameters in a function type can't have default values."}
+var DefaultValueInFunctionType = &Code{Name: "default_value_in_function_type", Problem: "Parameters in a function type can't have default values.", Type: TypeSyntacticError}
 
-var DeferredAfterPrefix = &Code{Name: "deferred_after_prefix", Problem: "The deferred keyword should come immediately before the prefix ('as' clause)."}
+var DeferredAfterPrefix = &Code{Name: "deferred_after_prefix", Problem: "The deferred keyword should come immediately before the prefix ('as' clause).", Type: TypeSyntacticError}
 
-var DirectiveAfterDeclaration = &Code{Name: "directive_after_declaration", Problem: "Directives must appear before any declarations."}
+var DirectiveAfterDeclaration = &Code{Name: "directive_after_declaration", Problem: "Directives must appear before any declarations.", Type: TypeSyntacticError}
 
-var DocDirectiveMissingClosingBrace = &Code{Name: "doc_directive_missing_closing_brace", Problem: "Doc directive is missing a closing curly brace ('}')."}
+var DocDirectiveMissingClosingBrace = &Code{Name: "doc_directive_missing_closing_brace", Problem: "Doc directive is missing a closing curly brace ('}').", Type: TypeStaticWarning}
 
-var DocDirectiveMissingClosingTag = &CodeWithArguments[func(tagName string) *Located]{Code: Code{Name: "doc_directive_missing_closing_tag", Problem: "Doc directive is missing a closing tag."}}
+var DocDirectiveMissingClosingTag = &CodeWithArguments[func(tagName string) *Located]{Code: Code{Name: "doc_directive_missing_closing_tag", Problem: "Doc directive is missing a closing tag.", Type: TypeStaticWarning}}
 
-var DocDirectiveMissingOpeningTag = &CodeWithArguments[func(tagName string) *Located]{Code: Code{Name: "doc_directive_missing_opening_tag", Problem: "Doc directive is missing an opening tag."}}
+var DocDirectiveMissingOpeningTag = &CodeWithArguments[func(tagName string) *Located]{Code: Code{Name: "doc_directive_missing_opening_tag", Problem: "Doc directive is missing an opening tag.", Type: TypeStaticWarning}}
 
-var DocDirectiveUnknown = &CodeWithArguments[func(directive string) *Located]{Code: Code{Name: "doc_directive_unknown", Problem: "Doc directive '{0}' is unknown."}}
+var DocDirectiveUnknown = &CodeWithArguments[func(directive string) *Located]{Code: Code{Name: "doc_directive_unknown", Problem: "Doc directive '{0}' is unknown.", Type: TypeStaticWarning}}
 
-var DuplicateDeferred = &Code{Name: "duplicate_deferred", Problem: "An import directive can only have one 'deferred' keyword."}
+var DuplicateDeferred = &Code{Name: "duplicate_deferred", Problem: "An import directive can only have one 'deferred' keyword.", Type: TypeSyntacticError}
 
-var DuplicateLabelInSwitchStatement = &Code{Name: "duplicate_label_in_switch_statement", Problem: "The label '{0}' was already used in this switch statement."}
+var DuplicateLabelInSwitchStatement = &Code{Name: "duplicate_label_in_switch_statement", Problem: "The label '{0}' was already used in this switch statement.", Type: TypeSyntacticError}
 
-var DuplicatePrefix = &Code{Name: "duplicate_prefix", Problem: "An import directive can only have one prefix ('as' clause)."}
+var DuplicatePrefix = &Code{Name: "duplicate_prefix", Problem: "An import directive can only have one prefix ('as' clause).", Type: TypeSyntacticError}
 
-var DuplicatedModifier = &Code{Name: "duplicated_modifier", Problem: "The modifier '{0}' was already specified."}
+var DuplicatedModifier = &Code{Name: "duplicated_modifier", Problem: "The modifier '{0}' was already specified.", Type: TypeSyntacticError}
 
-var EmptyRecordLiteralWithComma = &Code{Name: "empty_record_literal_with_comma", Problem: "A record literal without fields can't have a trailing comma."}
+var EmptyRecordLiteralWithComma = &Code{Name: "empty_record_literal_with_comma", Problem: "A record literal without fields can't have a trailing comma.", Type: TypeSyntacticError}
 
-var EmptyRecordTypeNamedFieldsList = &Code{Name: "empty_record_type_named_fields_list", Problem: "The list of named fields in a record type can't be empty."}
+var EmptyRecordTypeNamedFieldsList = &Code{Name: "empty_record_type_named_fields_list", Problem: "The list of named fields in a record type can't be empty.", Type: TypeSyntacticError}
 
-var EmptyRecordTypeWithComma = &Code{Name: "empty_record_type_with_comma", Problem: "A record type without fields can't have a trailing comma."}
+var EmptyRecordTypeWithComma = &Code{Name: "empty_record_type_with_comma", Problem: "A record type without fields can't have a trailing comma.", Type: TypeSyntacticError}
 
-var Encoding = &Code{Name: "encoding", Problem: "Unable to decode bytes as UTF-8."}
+var Encoding = &Code{Name: "encoding", Problem: "Unable to decode bytes as UTF-8.", Type: TypeSyntacticError}
 
-var EnumInClass = &Code{Name: "enum_in_class", Problem: "Enums can't be declared inside classes."}
+var EnumInClass = &Code{Name: "enum_in_class", Problem: "Enums can't be declared inside classes.", Type: TypeSyntacticError}
 
-var EqualityCannotBeEqualityOperand = &Code{Name: "equality_cannot_be_equality_operand", Problem: "A comparison expression can't be an operand of another comparison expression."}
+var EqualityCannotBeEqualityOperand = &Code{Name: "equality_cannot_be_equality_operand", Problem: "A comparison expression can't be an operand of another comparison expression.", Type: TypeSyntacticError}
 
-var ExpectedCatchClauseBody = &Code{Name: "expected_body", Problem: "A catch clause must have a body, even if it is empty."}
+var ExpectedCatchClauseBody = &Code{Name: "expected_body", Problem: "A catch clause must have a body, even if it is empty.", Type: TypeSyntacticError}
 
-var ExpectedClassBody = &Code{Name: "expected_body", Problem: "A class declaration must have a body, even if it is empty."}
+var ExpectedClassBody = &Code{Name: "expected_body", Problem: "A class declaration must have a body, even if it is empty.", Type: TypeSyntacticError}
 
-var ExpectedClassMember = &Code{Name: "expected_class_member", Problem: "Expected a class member."}
+var ExpectedClassMember = &Code{Name: "expected_class_member", Problem: "Expected a class member.", Type: TypeSyntacticError}
 
-var ExpectedElseOrComma = &Code{Name: "expected_else_or_comma", Problem: "Expected 'else' or comma."}
+var ExpectedElseOrComma = &Code{Name: "expected_else_or_comma", Problem: "Expected 'else' or comma.", Type: TypeSyntacticError}
 
-var ExpectedExecutable = &Code{Name: "expected_executable", Problem: "Expected a method, getter, setter or operator declaration."}
+var ExpectedExecutable = &Code{Name: "expected_executable", Problem: "Expected a method, getter, setter or operator declaration.", Type: TypeSyntacticError}
 
-var ExpectedExtensionBody = &Code{Name: "expected_body", Problem: "An extension declaration must have a body, even if it is empty."}
+var ExpectedExtensionBody = &Code{Name: "expected_body", Problem: "An extension declaration must have a body, even if it is empty.", Type: TypeSyntacticError}
 
-var ExpectedExtensionTypeBody = &Code{Name: "expected_body", Problem: "An extension type declaration must have a body, even if it is empty."}
+var ExpectedExtensionTypeBody = &Code{Name: "expected_body", Problem: "An extension type declaration must have a body, even if it is empty.", Type: TypeSyntacticError}
 
-var ExpectedFinallyClauseBody = &Code{Name: "expected_body", Problem: "A finally clause must have a body, even if it is empty."}
+var ExpectedFinallyClauseBody = &Code{Name: "expected_body", Problem: "A finally clause must have a body, even if it is empty.", Type: TypeSyntacticError}
 
-var ExpectedIdentifierButGotKeyword = &Code{Name: "expected_identifier_but_got_keyword", Problem: "'{0}' can't be used as an identifier because it's a keyword."}
+var ExpectedIdentifierButGotKeyword = &Code{Name: "expected_identifier_but_got_keyword", Problem: "'{0}' can't be used as an identifier because it's a keyword.", Type: TypeSyntacticError}
 
-var ExpectedInstead = &CodeWithArguments[func(expected string) *Located]{Code: Code{Name: "expected_instead", Problem: "Expected '{0}' instead of this."}}
+var ExpectedInstead = &CodeWithArguments[func(expected string) *Located]{Code: Code{Name: "expected_instead", Problem: "Expected '{0}' instead of this.", Type: TypeSyntacticError}}
 
-var ExpectedMixinBody = &Code{Name: "expected_body", Problem: "A mixin declaration must have a body, even if it is empty."}
+var ExpectedMixinBody = &Code{Name: "expected_body", Problem: "A mixin declaration must have a body, even if it is empty.", Type: TypeSyntacticError}
 
-var ExpectedNamedTypeExtends = &Code{Name: "expected_named_type", Problem: "Expected a class name."}
+var ExpectedNamedTypeExtends = &Code{Name: "expected_named_type", Problem: "Expected a class name.", Type: TypeSyntacticError}
 
-var ExpectedNamedTypeImplements = &Code{Name: "expected_named_type", Problem: "Expected the name of a class or mixin."}
+var ExpectedNamedTypeImplements = &Code{Name: "expected_named_type", Problem: "Expected the name of a class or mixin.", Type: TypeSyntacticError}
 
-var ExpectedNamedTypeOn = &Code{Name: "expected_named_type", Problem: "Expected the name of a class or mixin."}
+var ExpectedNamedTypeOn = &Code{Name: "expected_named_type", Problem: "Expected the name of a class or mixin.", Type: TypeSyntacticError}
 
-var ExpectedNamedTypeWith = &Code{Name: "expected_named_type", Problem: "Expected a mixin name."}
+var ExpectedNamedTypeWith = &Code{Name: "expected_named_type", Problem: "Expected a mixin name.", Type: TypeSyntacticError}
 
-var ExpectedStringLiteral = &Code{Name: "expected_string_literal", Problem: "Expected a string literal."}
+var ExpectedStringLiteral = &Code{Name: "expected_string_literal", Problem: "Expected a string literal.", Type: TypeSyntacticError}
 
-var ExpectedSwitchExpressionBody = &Code{Name: "expected_body", Problem: "A switch expression must have a body, even if it is empty."}
+var ExpectedSwitchExpressionBody = &Code{Name: "expected_body", Problem: "A switch expression must have a body, even if it is empty.", Type: TypeSyntacticError}
 
-var ExpectedSwitchStatementBody = &Code{Name: "expected_body", Problem: "A switch statement must have a body, even if it is empty."}
+var ExpectedSwitchStatementBody = &Code{Name: "expected_body", Problem: "A switch statement must have a body, even if it is empty.", Type: TypeSyntacticError}
 
-var ExpectedToken = &CodeWithArguments[func(token string) *Located]{Code: Code{Name: "expected_token", Problem: "Expected to find '{0}'."}}
+var ExpectedToken = &CodeWithArguments[func(token string) *Located]{Code: Code{Name: "expected_token", Problem: "Expected to find '{0}'.", Type: TypeSyntacticError}}
 
-var ExpectedTryStatementBody = &Code{Name: "expected_body", Problem: "A try statement must have a body, even if it is empty."}
+var ExpectedTryStatementBody = &Code{Name: "expected_body", Problem: "A try statement must have a body, even if it is empty.", Type: TypeSyntacticError}
 
-var ExpectedTypeName = &Code{Name: "expected_type_name", Problem: "Expected a type name."}
+var ExpectedTypeName = &Code{Name: "expected_type_name", Problem: "Expected a type name.", Type: TypeSyntacticError}
 
-var ExperimentNotEnabled = &CodeWithArguments[func(enabledVersion string, featureName string) *Located]{Code: Code{Name: "experiment_not_enabled", Problem: "This requires the '{0}' language feature to be enabled."}}
+var ExperimentNotEnabled = &CodeWithArguments[func(enabledVersion string, featureName string) *Located]{Code: Code{Name: "experiment_not_enabled", Problem: "This requires the '{0}' language feature to be enabled.", Type: TypeSyntacticError}}
 
-var ExperimentNotEnabledOffByDefault = &CodeWithArguments[func(featureName string) *Located]{Code: Code{Name: "experiment_not_enabled_off_by_default", Problem: "This requires the experimental '{0}' language feature to be enabled."}}
+var ExperimentNotEnabledOffByDefault = &CodeWithArguments[func(featureName string) *Located]{Code: Code{Name: "experiment_not_enabled_off_by_default", Problem: "This requires the experimental '{0}' language feature to be enabled.", Type: TypeSyntacticError}}
 
-var ExportDirectiveAfterPartDirective = &Code{Name: "export_directive_after_part_directive", Problem: "Export directives must precede part directives."}
+var ExportDirectiveAfterPartDirective = &Code{Name: "export_directive_after_part_directive", Problem: "Export directives must precede part directives.", Type: TypeSyntacticError}
 
-var ExtensionAugmentationHasOnClause = &Code{Name: "extension_augmentation_has_on_clause", Problem: "Extension augmentations can't have 'on' clauses."}
+var ExtensionAugmentationHasOnClause = &Code{Name: "extension_augmentation_has_on_clause", Problem: "Extension augmentations can't have 'on' clauses.", Type: TypeSyntacticError}
 
-var ExtensionDeclaresAbstractMember = &Code{Name: "extension_declares_abstract_member", Problem: "Extensions can't declare abstract members."}
+var ExtensionDeclaresAbstractMember = &Code{Name: "extension_declares_abstract_member", Problem: "Extensions can't declare abstract members.", Type: TypeSyntacticError}
 
-var ExtensionDeclaresConstructor = &Code{Name: "extension_declares_constructor", Problem: "Extensions can't declare constructors."}
+var ExtensionDeclaresConstructor = &Code{Name: "extension_declares_constructor", Problem: "Extensions can't declare constructors.", Type: TypeSyntacticError}
 
-var ExtensionPrimaryConstructor = &Code{Name: "extension_primary_constructor", Problem: "Extensions can't have primary constructors."}
+var ExtensionPrimaryConstructor = &Code{Name: "extension_primary_constructor", Problem: "Extensions can't have primary constructors.", Type: TypeSyntacticError}
 
-var ExtensionTypeAugmentationSpecifiesRepresentationField = &Code{Name: "extension_type_augmentation_specifies_representation_field", Problem: "An extension type augmentation can't specify a representation field."}
+var ExtensionTypeAugmentationSpecifiesRepresentationField = &Code{Name: "extension_type_augmentation_specifies_representation_field", Problem: "An extension type augmentation can't specify a representation field.", Type: TypeSyntacticError}
 
-var ExtensionTypeExtends = &Code{Name: "extension_type_extends", Problem: "An extension type declaration can't have an 'extends' clause."}
+var ExtensionTypeExtends = &Code{Name: "extension_type_extends", Problem: "An extension type declaration can't have an 'extends' clause.", Type: TypeSyntacticError}
 
-var ExtensionTypeWith = &Code{Name: "extension_type_with", Problem: "An extension type declaration can't have a 'with' clause."}
+var ExtensionTypeWith = &Code{Name: "extension_type_with", Problem: "An extension type declaration can't have a 'with' clause.", Type: TypeSyntacticError}
 
-var ExternalClass = &Code{Name: "external_class", Problem: "Classes can't be declared to be 'external'."}
+var ExternalClass = &Code{Name: "external_class", Problem: "Classes can't be declared to be 'external'.", Type: TypeSyntacticError}
 
-var ExternalConstructorWithFieldInitializers = &Code{Name: "external_constructor_with_field_initializers", Problem: "An external constructor can't initialize fields."}
+var ExternalConstructorWithFieldInitializers = &Code{Name: "external_constructor_with_field_initializers", Problem: "An external constructor can't initialize fields.", Type: TypeSyntacticError}
 
-var ExternalConstructorWithInitializer = &Code{Name: "external_constructor_with_initializer", Problem: "An external constructor can't have any initializers."}
+var ExternalConstructorWithInitializer = &Code{Name: "external_constructor_with_initializer", Problem: "An external constructor can't have any initializers.", Type: TypeSyntacticError}
 
-var ExternalEnum = &Code{Name: "external_enum", Problem: "Enums can't be declared to be 'external'."}
+var ExternalEnum = &Code{Name: "external_enum", Problem: "Enums can't be declared to be 'external'.", Type: TypeSyntacticError}
 
-var ExternalFactoryRedirection = &Code{Name: "external_factory_redirection", Problem: "A redirecting factory can't be external."}
+var ExternalFactoryRedirection = &Code{Name: "external_factory_redirection", Problem: "A redirecting factory can't be external.", Type: TypeSyntacticError}
 
-var ExternalFactoryWithBody = &Code{Name: "external_factory_with_body", Problem: "External factories can't have a body."}
+var ExternalFactoryWithBody = &Code{Name: "external_factory_with_body", Problem: "External factories can't have a body.", Type: TypeSyntacticError}
 
-var ExternalLateField = &Code{Name: "external_late_field", Problem: "External fields cannot be late."}
+var ExternalLateField = &Code{Name: "external_late_field", Problem: "External fields cannot be late.", Type: TypeSyntacticError}
 
-var ExternalMethodWithBody = &Code{Name: "external_method_with_body", Problem: "An external or native method can't have a body."}
+var ExternalMethodWithBody = &Code{Name: "external_method_with_body", Problem: "An external or native method can't have a body.", Type: TypeSyntacticError}
 
-var ExternalTypedef = &Code{Name: "external_typedef", Problem: "Typedefs can't be declared to be 'external'."}
+var ExternalTypedef = &Code{Name: "external_typedef", Problem: "Typedefs can't be declared to be 'external'.", Type: TypeSyntacticError}
 
-var ExtraneousModifier = &Code{Name: "extraneous_modifier", Problem: "Can't have modifier '{0}' here."}
+var ExtraneousModifier = &Code{Name: "extraneous_modifier", Problem: "Can't have modifier '{0}' here.", Type: TypeSyntacticError}
 
-var ExtraneousModifierInExtensionType = &Code{Name: "extraneous_modifier_in_extension_type", Problem: "Can't have modifier '{0}' in an extension type."}
+var ExtraneousModifierInExtensionType = &Code{Name: "extraneous_modifier_in_extension_type", Problem: "Can't have modifier '{0}' in an extension type.", Type: TypeSyntacticError}
 
-var ExtraneousModifierInPrimaryConstructor = &Code{Name: "extraneous_modifier_in_primary_constructor", Problem: "Can't have modifier '{0}' in a primary constructor."}
+var ExtraneousModifierInPrimaryConstructor = &Code{Name: "extraneous_modifier_in_primary_constructor", Problem: "Can't have modifier '{0}' in a primary constructor.", Type: TypeSyntacticError}
 
-var FactoryConstructorNewName = &Code{Name: "factory_constructor_new_name", Problem: "Factory constructors can't be named 'new'."}
+var FactoryConstructorNewName = &Code{Name: "factory_constructor_new_name", Problem: "Factory constructors can't be named 'new'.", Type: TypeSyntacticError}
 
-var FactoryTopLevelDeclaration = &Code{Name: "factory_top_level_declaration", Problem: "Top-level declarations can't be declared to be 'factory'."}
+var FactoryTopLevelDeclaration = &Code{Name: "factory_top_level_declaration", Problem: "Top-level declarations can't be declared to be 'factory'.", Type: TypeSyntacticError}
 
-var FieldInitializedInDeclarationAndInitializerOfPrimaryConstructor = &Code{Name: "field_initialized_in_declaration_and_initializer_of_primary_constructor", Problem: "Fields can't be initialized in both the primary constructor and at their declaration."}
+var FieldInitializedInDeclarationAndInitializerOfPrimaryConstructor = &Code{Name: "field_initialized_in_declaration_and_initializer_of_primary_constructor", Problem: "Fields can't be initialized in both the primary constructor and at their declaration.", Type: TypeCompileTimeError}
 
-var FieldInitializedInDeclarationAndParameterOfPrimaryConstructor = &Code{Name: "field_initialized_in_declaration_and_parameter_of_primary_constructor", Problem: "Fields can't be initialized in both the primary constructor parameter list and at their declaration."}
+var FieldInitializedInDeclarationAndParameterOfPrimaryConstructor = &Code{Name: "field_initialized_in_declaration_and_parameter_of_primary_constructor", Problem: "Fields can't be initialized in both the primary constructor parameter list and at their declaration.", Type: TypeCompileTimeError}
 
-var FieldInitializedOutsideDeclaringClass = &Code{Name: "field_initialized_outside_declaring_class", Problem: "A field can only be initialized in its declaring class"}
+var FieldInitializedOutsideDeclaringClass = &Code{Name: "field_initialized_outside_declaring_class", Problem: "A field can only be initialized in its declaring class", Type: TypeSyntacticError}
 
-var FieldInitializerOutsideConstructor = &Code{Name: "field_initializer_outside_constructor", Problem: "Field formal parameters can only be used in a constructor."}
+var FieldInitializerOutsideConstructor = &Code{Name: "field_initializer_outside_constructor", Problem: "Field formal parameters can only be used in a constructor.", Type: TypeCompileTimeError}
 
-var FinalAndCovariant = &Code{Name: "final_and_covariant", Problem: "Members can't be declared to be both 'final' and 'covariant'."}
+var FinalAndCovariant = &Code{Name: "final_and_covariant", Problem: "Members can't be declared to be both 'final' and 'covariant'.", Type: TypeSyntacticError}
 
-var FinalAndCovariantLateWithInitializer = &Code{Name: "final_and_covariant_late_with_initializer", Problem: "Members marked 'late' with an initializer can't be declared to be both 'final' and 'covariant'."}
+var FinalAndCovariantLateWithInitializer = &Code{Name: "final_and_covariant_late_with_initializer", Problem: "Members marked 'late' with an initializer can't be declared to be both 'final' and 'covariant'.", Type: TypeSyntacticError}
 
-var FinalAndVar = &Code{Name: "final_and_var", Problem: "Members can't be declared to be both 'final' and 'var'."}
+var FinalAndVar = &Code{Name: "final_and_var", Problem: "Members can't be declared to be both 'final' and 'var'.", Type: TypeSyntacticError}
 
-var FinalEnum = &Code{Name: "final_enum", Problem: "Enums can't be declared to be 'final'."}
+var FinalEnum = &Code{Name: "final_enum", Problem: "Enums can't be declared to be 'final'.", Type: TypeSyntacticError}
 
-var FinalMixin = &Code{Name: "final_mixin", Problem: "A mixin can't be declared 'final'."}
+var FinalMixin = &Code{Name: "final_mixin", Problem: "A mixin can't be declared 'final'.", Type: TypeSyntacticError}
 
-var FinalMixinClass = &Code{Name: "final_mixin_class", Problem: "A mixin class can't be declared 'final'."}
+var FinalMixinClass = &Code{Name: "final_mixin_class", Problem: "A mixin class can't be declared 'final'.", Type: TypeSyntacticError}
 
-var FunctionTypedParameterVar = &Code{Name: "function_typed_parameter_var", Problem: "Function-typed parameters can't specify 'const', 'final' or 'var' in place of a return type."}
+var FunctionTypedParameterVar = &Code{Name: "function_typed_parameter_var", Problem: "Function-typed parameters can't specify 'const', 'final' or 'var' in place of a return type.", Type: TypeSyntacticError}
 
-var GetterConstructor = &Code{Name: "getter_constructor", Problem: "Constructors can't be a getter."}
+var GetterConstructor = &Code{Name: "getter_constructor", Problem: "Constructors can't be a getter.", Type: TypeSyntacticError}
 
-var GetterWithParameters = &Code{Name: "getter_with_parameters", Problem: "Getters must be declared without a parameter list."}
+var GetterWithParameters = &Code{Name: "getter_with_parameters", Problem: "Getters must be declared without a parameter list.", Type: TypeSyntacticError}
 
-var IllegalAssignmentToNonAssignable = &Code{Name: "illegal_assignment_to_non_assignable", Problem: "Illegal assignment to non-assignable expression."}
+var IllegalAssignmentToNonAssignable = &Code{Name: "illegal_assignment_to_non_assignable", Problem: "Illegal assignment to non-assignable expression.", Type: TypeSyntacticError}
 
-var IllegalCharacter = &CodeWithArguments[func(codePoint int) *Located]{Code: Code{Name: "illegal_character", Problem: "Illegal character '{0}'."}}
+var IllegalCharacter = &CodeWithArguments[func(codePoint int) *Located]{Code: Code{Name: "illegal_character", Problem: "Illegal character '{0}'.", Type: TypeSyntacticError}}
 
-var IllegalPatternAssignmentVariableName = &Code{Name: "illegal_pattern_assignment_variable_name", Problem: "A variable assigned by a pattern assignment can't be named '{0}'."}
+var IllegalPatternAssignmentVariableName = &Code{Name: "illegal_pattern_assignment_variable_name", Problem: "A variable assigned by a pattern assignment can't be named '{0}'.", Type: TypeSyntacticError}
 
-var IllegalPatternIdentifierName = &Code{Name: "illegal_pattern_identifier_name", Problem: "A pattern can't refer to an identifier named '{0}'."}
+var IllegalPatternIdentifierName = &Code{Name: "illegal_pattern_identifier_name", Problem: "A pattern can't refer to an identifier named '{0}'.", Type: TypeSyntacticError}
 
-var IllegalPatternVariableName = &Code{Name: "illegal_pattern_variable_name", Problem: "The variable declared by a variable pattern can't be named '{0}'."}
+var IllegalPatternVariableName = &Code{Name: "illegal_pattern_variable_name", Problem: "The variable declared by a variable pattern can't be named '{0}'.", Type: TypeSyntacticError}
 
-var ImplementsBeforeExtends = &Code{Name: "implements_before_extends", Problem: "The extends clause must be before the implements clause."}
+var ImplementsBeforeExtends = &Code{Name: "implements_before_extends", Problem: "The extends clause must be before the implements clause.", Type: TypeSyntacticError}
 
-var ImplementsBeforeOn = &Code{Name: "implements_before_on", Problem: "The on clause must be before the implements clause."}
+var ImplementsBeforeOn = &Code{Name: "implements_before_on", Problem: "The on clause must be before the implements clause.", Type: TypeSyntacticError}
 
-var ImplementsBeforeWith = &Code{Name: "implements_before_with", Problem: "The with clause must be before the implements clause."}
+var ImplementsBeforeWith = &Code{Name: "implements_before_with", Problem: "The with clause must be before the implements clause.", Type: TypeSyntacticError}
 
-var ImportDirectiveAfterPartDirective = &Code{Name: "import_directive_after_part_directive", Problem: "Import directives must precede part directives."}
+var ImportDirectiveAfterPartDirective = &Code{Name: "import_directive_after_part_directive", Problem: "Import directives must precede part directives.", Type: TypeSyntacticError}
 
-var InitializedVariableInForEach = &Code{Name: "initialized_variable_in_for_each", Problem: "The loop variable in a for-each loop can't be initialized."}
+var InitializedVariableInForEach = &Code{Name: "initialized_variable_in_for_each", Problem: "The loop variable in a for-each loop can't be initialized.", Type: TypeSyntacticError}
 
-var InitializingDeclaringParameter = &Code{Name: "initializing_declaring_parameter", Problem: "Declaring parameters can't be initializing."}
+var InitializingDeclaringParameter = &Code{Name: "initializing_declaring_parameter", Problem: "Declaring parameters can't be initializing.", Type: TypeSyntacticError}
 
-var InterfaceEnum = &Code{Name: "interface_enum", Problem: "Enums can't be declared to be 'interface'."}
+var InterfaceEnum = &Code{Name: "interface_enum", Problem: "Enums can't be declared to be 'interface'.", Type: TypeSyntacticError}
 
-var InterfaceMixin = &Code{Name: "interface_mixin", Problem: "A mixin can't be declared 'interface'."}
+var InterfaceMixin = &Code{Name: "interface_mixin", Problem: "A mixin can't be declared 'interface'.", Type: TypeSyntacticError}
 
-var InterfaceMixinClass = &Code{Name: "interface_mixin_class", Problem: "A mixin class can't be declared 'interface'."}
+var InterfaceMixinClass = &Code{Name: "interface_mixin_class", Problem: "A mixin class can't be declared 'interface'.", Type: TypeSyntacticError}
 
-var InvalidAwaitInFor = &Code{Name: "invalid_await_in_for", Problem: "The keyword 'await' isn't allowed for a normal 'for' statement."}
+var InvalidAwaitInFor = &Code{Name: "invalid_await_in_for", Problem: "The keyword 'await' isn't allowed for a normal 'for' statement.", Type: TypeSyntacticError}
 
-var InvalidCodePoint = &CodeWithArguments[func(escapeSequence string) *Located]{Code: Code{Name: "invalid_code_point", Problem: "The escape sequence '{0}' isn't a valid code point."}}
+var InvalidCodePoint = &CodeWithArguments[func(escapeSequence string) *Located]{Code: Code{Name: "invalid_code_point", Problem: "The escape sequence '{0}' isn't a valid code point.", Type: TypeSyntacticError}}
 
-var InvalidConstantConstPrefix = &Code{Name: "invalid_constant_const_prefix", Problem: "The expression can't be prefixed by 'const' to form a constant pattern."}
+var InvalidConstantConstPrefix = &Code{Name: "invalid_constant_const_prefix", Problem: "The expression can't be prefixed by 'const' to form a constant pattern.", Type: TypeSyntacticError}
 
-var InvalidConstantPatternBinary = &Code{Name: "invalid_constant_pattern_binary", Problem: "The binary operator {0} is not supported as a constant pattern."}
+var InvalidConstantPatternBinary = &Code{Name: "invalid_constant_pattern_binary", Problem: "The binary operator {0} is not supported as a constant pattern.", Type: TypeSyntacticError}
 
-var InvalidConstantPatternDuplicateConst = &Code{Name: "invalid_constant_pattern_duplicate_const", Problem: "Duplicate 'const' keyword in constant expression."}
+var InvalidConstantPatternDuplicateConst = &Code{Name: "invalid_constant_pattern_duplicate_const", Problem: "Duplicate 'const' keyword in constant expression.", Type: TypeSyntacticError}
 
-var InvalidConstantPatternEmptyRecordLiteral = &Code{Name: "invalid_constant_pattern_empty_record_literal", Problem: "The empty record literal is not supported as a constant pattern."}
+var InvalidConstantPatternEmptyRecordLiteral = &Code{Name: "invalid_constant_pattern_empty_record_literal", Problem: "The empty record literal is not supported as a constant pattern.", Type: TypeSyntacticError}
 
-var InvalidConstantPatternGeneric = &Code{Name: "invalid_constant_pattern_generic", Problem: "This expression is not supported as a constant pattern."}
+var InvalidConstantPatternGeneric = &Code{Name: "invalid_constant_pattern_generic", Problem: "This expression is not supported as a constant pattern.", Type: TypeSyntacticError}
 
-var InvalidConstantPatternNegation = &Code{Name: "invalid_constant_pattern_negation", Problem: "Only negation of a numeric literal is supported as a constant pattern."}
+var InvalidConstantPatternNegation = &Code{Name: "invalid_constant_pattern_negation", Problem: "Only negation of a numeric literal is supported as a constant pattern.", Type: TypeSyntacticError}
 
-var InvalidConstantPatternUnary = &Code{Name: "invalid_constant_pattern_unary", Problem: "The unary operator {0} is not supported as a constant pattern."}
+var InvalidConstantPatternUnary = &Code{Name: "invalid_constant_pattern_unary", Problem: "The unary operator {0} is not supported as a constant pattern.", Type: TypeSyntacticError}
 
-var InvalidConstructorName = &Code{Name: "invalid_constructor_name", Problem: "The name of a constructor must match the name of the enclosing class."}
+var InvalidConstructorName = &Code{Name: "invalid_constructor_name", Problem: "The name of a constructor must match the name of the enclosing class.", Type: TypeSyntacticError}
 
-var InvalidCovariantModifierInPrimaryConstructor = &Code{Name: "invalid_covariant_modifier_in_primary_constructor", Problem: "The 'covariant' modifier can only be used on non-final declaring parameters."}
+var InvalidCovariantModifierInPrimaryConstructor = &Code{Name: "invalid_covariant_modifier_in_primary_constructor", Problem: "The 'covariant' modifier can only be used on non-final declaring parameters.", Type: TypeSyntacticError}
 
-var InvalidHexEscape = &Code{Name: "invalid_hex_escape", Problem: "An escape sequence starting with '\\x' must be followed by 2 hexadecimal digits."}
+var InvalidHexEscape = &Code{Name: "invalid_hex_escape", Problem: "An escape sequence starting with '\\x' must be followed by 2 hexadecimal digits.", Type: TypeSyntacticError}
 
-var InvalidInitializer = &Code{Name: "invalid_initializer", Problem: "Not a valid initializer."}
+var InvalidInitializer = &Code{Name: "invalid_initializer", Problem: "Not a valid initializer.", Type: TypeSyntacticError}
 
-var InvalidInlineFunctionType = &Code{Name: "invalid_inline_function_type", Problem: "Inline function types can't be used for parameters in a generic function type."}
+var InvalidInlineFunctionType = &Code{Name: "invalid_inline_function_type", Problem: "Inline function types can't be used for parameters in a generic function type.", Type: TypeCompileTimeError}
 
-var InvalidInsideUnaryPattern = &Code{Name: "invalid_inside_unary_pattern", Problem: "This pattern cannot appear inside a unary pattern (cast pattern, null check pattern, or null assert pattern) without parentheses."}
+var InvalidInsideUnaryPattern = &Code{Name: "invalid_inside_unary_pattern", Problem: "This pattern cannot appear inside a unary pattern (cast pattern, null check pattern, or null assert pattern) without parentheses.", Type: TypeSyntacticError}
 
-var InvalidLanguageVersionOverrideGreater = &CodeWithArguments[func(latestMajor int, latestMinor int) *Located]{Code: Code{Name: "invalid_language_version_override", Problem: "The language version override can't specify a version greater than the latest known language version: {0}.{1}."}}
+var InvalidLanguageVersionOverrideGreater = &CodeWithArguments[func(latestMajor int, latestMinor int) *Located]{Code: Code{Name: "invalid_language_version_override", Problem: "The language version override can't specify a version greater than the latest known language version: {0}.{1}.", Type: TypeStaticWarning}}
 
-var InvalidLiteralInConfiguration = &Code{Name: "invalid_literal_in_configuration", Problem: "The literal in a configuration can't contain interpolation."}
+var InvalidLiteralInConfiguration = &Code{Name: "invalid_literal_in_configuration", Problem: "The literal in a configuration can't contain interpolation.", Type: TypeSyntacticError}
 
-var InvalidModifierOnSetter = &Code{Name: "invalid_modifier_on_setter", Problem: "Setters can't use 'async', 'async*', or 'sync*'."}
+var InvalidModifierOnSetter = &Code{Name: "invalid_modifier_on_setter", Problem: "Setters can't use 'async', 'async*', or 'sync*'.", Type: TypeCompileTimeError}
 
-var InvalidOperator = &Code{Name: "invalid_operator", Problem: "The string '{0}' isn't a user-definable operator."}
+var InvalidOperator = &Code{Name: "invalid_operator", Problem: "The string '{0}' isn't a user-definable operator.", Type: TypeSyntacticError}
 
-var InvalidOperatorQuestionmarkPeriodForSuper = &Code{Name: "invalid_operator_questionmark_period_for_super", Problem: "The operator '?.' cannot be used with 'super' because 'super' cannot be null."}
+var InvalidOperatorQuestionmarkPeriodForSuper = &Code{Name: "invalid_operator_questionmark_period_for_super", Problem: "The operator '?.' cannot be used with 'super' because 'super' cannot be null.", Type: TypeSyntacticError}
 
-var InvalidSuperInInitializer = &Code{Name: "invalid_super_in_initializer", Problem: "Can only use 'super' in an initializer for calling the superclass constructor (e.g. 'super()' or 'super.namedConstructor()')"}
+var InvalidSuperInInitializer = &Code{Name: "invalid_super_in_initializer", Problem: "Can only use 'super' in an initializer for calling the superclass constructor (e.g. 'super()' or 'super.namedConstructor()')", Type: TypeSyntacticError}
 
-var InvalidThisInInitializer = &Code{Name: "invalid_this_in_initializer", Problem: "Can only use 'this' in an initializer for field initialization (e.g. 'this.x = something') and constructor redirection (e.g. 'this()' or 'this.namedConstructor())"}
+var InvalidThisInInitializer = &Code{Name: "invalid_this_in_initializer", Problem: "Can only use 'this' in an initializer for field initialization (e.g. 'this.x = something') and constructor redirection (e.g. 'this()' or 'this.namedConstructor())", Type: TypeSyntacticError}
 
-var InvalidUnicodeEscapeStarted = &Code{Name: "invalid_unicode_escape_started", Problem: "The string '\\' can't stand alone."}
+var InvalidUnicodeEscapeStarted = &Code{Name: "invalid_unicode_escape_started", Problem: "The string '\\' can't stand alone.", Type: TypeSyntacticError}
 
-var InvalidUnicodeEscapeUBracket = &Code{Name: "invalid_unicode_escape_u_bracket", Problem: "An escape sequence starting with '\\u{' must be followed by 1 to 6 hexadecimal digits followed by a '}'."}
+var InvalidUnicodeEscapeUBracket = &Code{Name: "invalid_unicode_escape_u_bracket", Problem: "An escape sequence starting with '\\u{' must be followed by 1 to 6 hexadecimal digits followed by a '}'.", Type: TypeSyntacticError}
 
-var InvalidUnicodeEscapeUNoBracket = &Code{Name: "invalid_unicode_escape_u_no_bracket", Problem: "An escape sequence starting with '\\u' must be followed by 4 hexadecimal digits."}
+var InvalidUnicodeEscapeUNoBracket = &Code{Name: "invalid_unicode_escape_u_no_bracket", Problem: "An escape sequence starting with '\\u' must be followed by 4 hexadecimal digits.", Type: TypeSyntacticError}
 
-var InvalidUnicodeEscapeUStarted = &Code{Name: "invalid_unicode_escape_u_started", Problem: "An escape sequence starting with '\\u' must be followed by 4 hexadecimal digits or from 1 to 6 digits between '{' and '}'."}
+var InvalidUnicodeEscapeUStarted = &Code{Name: "invalid_unicode_escape_u_started", Problem: "An escape sequence starting with '\\u' must be followed by 4 hexadecimal digits or from 1 to 6 digits between '{' and '}'.", Type: TypeSyntacticError}
 
-var InvalidUseOfCovariantInExtension = &Code{Name: "invalid_use_of_covariant_in_extension", Problem: "Can't have modifier '{0}' in an extension."}
+var InvalidUseOfCovariantInExtension = &Code{Name: "invalid_use_of_covariant_in_extension", Problem: "Can't have modifier '{0}' in an extension.", Type: TypeSyntacticError}
 
-var LatePatternVariableDeclaration = &Code{Name: "late_pattern_variable_declaration", Problem: "A pattern variable declaration may not use the `late` keyword."}
+var LatePatternVariableDeclaration = &Code{Name: "late_pattern_variable_declaration", Problem: "A pattern variable declaration may not use the `late` keyword.", Type: TypeSyntacticError}
 
-var LibraryDirectiveNotFirst = &Code{Name: "library_directive_not_first", Problem: "The library directive must appear before all other directives."}
+var LibraryDirectiveNotFirst = &Code{Name: "library_directive_not_first", Problem: "The library directive must appear before all other directives.", Type: TypeSyntacticError}
 
-var LiteralWithClass = &Code{Name: "literal_with_class", Problem: "A {0} literal can't be prefixed by '{1}'."}
+var LiteralWithClass = &Code{Name: "literal_with_class", Problem: "A {0} literal can't be prefixed by '{1}'.", Type: TypeSyntacticError}
 
-var LiteralWithClassAndNew = &Code{Name: "literal_with_class_and_new", Problem: "A {0} literal can't be prefixed by 'new {1}'."}
+var LiteralWithClassAndNew = &Code{Name: "literal_with_class_and_new", Problem: "A {0} literal can't be prefixed by 'new {1}'.", Type: TypeSyntacticError}
 
-var LiteralWithNew = &Code{Name: "literal_with_new", Problem: "A literal can't be prefixed by 'new'."}
+var LiteralWithNew = &Code{Name: "literal_with_new", Problem: "A literal can't be prefixed by 'new'.", Type: TypeSyntacticError}
 
-var MemberWithClassName = &Code{Name: "member_with_class_name", Problem: "A class member can't have the same name as the enclosing class."}
+var MemberWithClassName = &Code{Name: "member_with_class_name", Problem: "A class member can't have the same name as the enclosing class.", Type: TypeSyntacticError}
 
-var MissingAssignableSelector = &Code{Name: "missing_assignable_selector", Problem: "Missing selector such as '.identifier' or '[0]'."}
+var MissingAssignableSelector = &Code{Name: "missing_assignable_selector", Problem: "Missing selector such as '.identifier' or '[0]'.", Type: TypeSyntacticError}
 
-var MissingAssignmentInInitializer = &Code{Name: "missing_assignment_in_initializer", Problem: "Expected an assignment after the field name."}
+var MissingAssignmentInInitializer = &Code{Name: "missing_assignment_in_initializer", Problem: "Expected an assignment after the field name.", Type: TypeSyntacticError}
 
-var MissingCatchOrFinally = &Code{Name: "missing_catch_or_finally", Problem: "A try block must be followed by an 'on', 'catch', or 'finally' clause."}
+var MissingCatchOrFinally = &Code{Name: "missing_catch_or_finally", Problem: "A try block must be followed by an 'on', 'catch', or 'finally' clause.", Type: TypeSyntacticError}
 
-var MissingConstFinalVarOrType = &Code{Name: "missing_const_final_var_or_type", Problem: "Variables must be declared using the keywords 'const', 'final', 'var' or a type name."}
+var MissingConstFinalVarOrType = &Code{Name: "missing_const_final_var_or_type", Problem: "Variables must be declared using the keywords 'const', 'final', 'var' or a type name.", Type: TypeSyntacticError}
 
-var MissingDigit = &Code{Name: "missing_digit", Problem: "Decimal digit expected."}
+var MissingDigit = &Code{Name: "missing_digit", Problem: "Decimal digit expected.", Type: TypeSyntacticError}
 
-var MissingEnumBody = &Code{Name: "missing_enum_body", Problem: "An enum definition must have a body with at least one constant name."}
+var MissingEnumBody = &Code{Name: "missing_enum_body", Problem: "An enum definition must have a body with at least one constant name.", Type: TypeSyntacticError}
 
-var MissingExpressionInThrow = &Code{Name: "missing_expression_in_throw", Problem: "Missing expression after 'throw'."}
+var MissingExpressionInThrow = &Code{Name: "missing_expression_in_throw", Problem: "Missing expression after 'throw'.", Type: TypeSyntacticError}
 
-var MissingFunctionBody = &Code{Name: "missing_function_body", Problem: "A function body must be provided."}
+var MissingFunctionBody = &Code{Name: "missing_function_body", Problem: "A function body must be provided.", Type: TypeSyntacticError}
 
-var MissingFunctionParameters = &Code{Name: "missing_function_parameters", Problem: "Functions must have an explicit list of parameters."}
+var MissingFunctionParameters = &Code{Name: "missing_function_parameters", Problem: "Functions must have an explicit list of parameters.", Type: TypeSyntacticError}
 
-var MissingHexDigit = &Code{Name: "missing_hex_digit", Problem: "Hexadecimal digit expected."}
+var MissingHexDigit = &Code{Name: "missing_hex_digit", Problem: "Hexadecimal digit expected.", Type: TypeSyntacticError}
 
-var MissingIdentifier = &Code{Name: "missing_identifier", Problem: "Expected an identifier."}
+var MissingIdentifier = &Code{Name: "missing_identifier", Problem: "Expected an identifier.", Type: TypeSyntacticError}
 
-var MissingInitializer = &Code{Name: "missing_initializer", Problem: "Expected an initializer."}
+var MissingInitializer = &Code{Name: "missing_initializer", Problem: "Expected an initializer.", Type: TypeSyntacticError}
 
-var MissingKeywordOperator = &Code{Name: "missing_keyword_operator", Problem: "Operator declarations must be preceded by the keyword 'operator'."}
+var MissingKeywordOperator = &Code{Name: "missing_keyword_operator", Problem: "Operator declarations must be preceded by the keyword 'operator'.", Type: TypeSyntacticError}
 
-var MissingMethodParameters = &Code{Name: "missing_method_parameters", Problem: "Methods must have an explicit list of parameters."}
+var MissingMethodParameters = &Code{Name: "missing_method_parameters", Problem: "Methods must have an explicit list of parameters.", Type: TypeSyntacticError}
 
-var MissingPrefixInDeferredImport = &Code{Name: "missing_prefix_in_deferred_import", Problem: "Deferred imports should have a prefix."}
+var MissingPrefixInDeferredImport = &Code{Name: "missing_prefix_in_deferred_import", Problem: "Deferred imports should have a prefix.", Type: TypeSyntacticError}
 
-var MissingPrimaryConstructor = &Code{Name: "missing_primary_constructor", Problem: "An extension type declaration must have a primary constructor declaration."}
+var MissingPrimaryConstructor = &Code{Name: "missing_primary_constructor", Problem: "An extension type declaration must have a primary constructor declaration.", Type: TypeSyntacticError}
 
-var MissingPrimaryConstructorParameters = &Code{Name: "missing_primary_constructor_parameters", Problem: "A primary constructor declaration must have formal parameters."}
+var MissingPrimaryConstructorParameters = &Code{Name: "missing_primary_constructor_parameters", Problem: "A primary constructor declaration must have formal parameters.", Type: TypeSyntacticError}
 
-var MissingStarAfterSync = &Code{Name: "missing_star_after_sync", Problem: "The modifier 'sync' must be followed by a star ('*')."}
+var MissingStarAfterSync = &Code{Name: "missing_star_after_sync", Problem: "The modifier 'sync' must be followed by a star ('*').", Type: TypeSyntacticError}
 
-var MissingStatement = &Code{Name: "missing_statement", Problem: "Expected a statement."}
+var MissingStatement = &Code{Name: "missing_statement", Problem: "Expected a statement.", Type: TypeSyntacticError}
 
-var MissingTypedefParameters = &Code{Name: "missing_typedef_parameters", Problem: "Typedefs must have an explicit list of parameters."}
+var MissingTypedefParameters = &Code{Name: "missing_typedef_parameters", Problem: "Typedefs must have an explicit list of parameters.", Type: TypeSyntacticError}
 
-var MixinApplicationClassAugmentation = &Code{Name: "mixin_application_class_augmentation", Problem: "A mixin application class can't be augmented."}
+var MixinApplicationClassAugmentation = &Code{Name: "mixin_application_class_augmentation", Problem: "A mixin application class can't be augmented.", Type: TypeSyntacticError}
 
-var MixinDeclaresConstructor = &Code{Name: "mixin_declares_constructor", Problem: "Mixins can't declare constructors."}
+var MixinDeclaresConstructor = &Code{Name: "mixin_declares_constructor", Problem: "Mixins can't declare constructors.", Type: TypeSyntacticError}
 
-var MixinPrimaryConstructor = &Code{Name: "mixin_primary_constructor", Problem: "Mixins can't have primary constructors."}
+var MixinPrimaryConstructor = &Code{Name: "mixin_primary_constructor", Problem: "Mixins can't have primary constructors.", Type: TypeSyntacticError}
 
-var MixinWithClause = &Code{Name: "mixin_with_clause", Problem: "A mixin can't have a with clause."}
+var MixinWithClause = &Code{Name: "mixin_with_clause", Problem: "A mixin can't have a with clause.", Type: TypeSyntacticError}
 
-var ModifierOutOfOrder = &CodeWithArguments[func(expectedLaterModifier string, modifier string) *Located]{Code: Code{Name: "modifier_out_of_order", Problem: "The modifier '{0}' should be before the modifier '{1}'."}}
+var ModifierOutOfOrder = &CodeWithArguments[func(expectedLaterModifier string, modifier string) *Located]{Code: Code{Name: "modifier_out_of_order", Problem: "The modifier '{0}' should be before the modifier '{1}'.", Type: TypeSyntacticError}}
 
-var MultipleClauses = &CodeWithArguments[func(clauseKind string, definitionKind string) *Located]{Code: Code{Name: "multiple_clauses", Problem: "Each '{0}' definition can have at most one '{1}' clause."}}
+var MultipleClauses = &CodeWithArguments[func(clauseKind string, definitionKind string) *Located]{Code: Code{Name: "multiple_clauses", Problem: "Each '{0}' definition can have at most one '{1}' clause.", Type: TypeSyntacticError}}
 
-var MultipleExtendsClauses = &Code{Name: "multiple_extends_clauses", Problem: "Each class definition can have at most one extends clause."}
+var MultipleExtendsClauses = &Code{Name: "multiple_extends_clauses", Problem: "Each class definition can have at most one extends clause.", Type: TypeSyntacticError}
 
-var MultipleImplementsClauses = &Code{Name: "multiple_implements_clauses", Problem: "Each class or mixin definition can have at most one implements clause."}
+var MultipleImplementsClauses = &Code{Name: "multiple_implements_clauses", Problem: "Each class or mixin definition can have at most one implements clause.", Type: TypeSyntacticError}
 
-var MultipleLibraryDirectives = &Code{Name: "multiple_library_directives", Problem: "Only one library directive may be declared in a file."}
+var MultipleLibraryDirectives = &Code{Name: "multiple_library_directives", Problem: "Only one library directive may be declared in a file.", Type: TypeSyntacticError}
 
-var MultipleOnClauses = &Code{Name: "multiple_on_clauses", Problem: "Each mixin definition can have at most one on clause."}
+var MultipleOnClauses = &Code{Name: "multiple_on_clauses", Problem: "Each mixin definition can have at most one on clause.", Type: TypeSyntacticError}
 
-var MultiplePartOfDirectives = &Code{Name: "multiple_part_of_directives", Problem: "Only one part-of directive may be declared in a file."}
+var MultiplePartOfDirectives = &Code{Name: "multiple_part_of_directives", Problem: "Only one part-of directive may be declared in a file.", Type: TypeSyntacticError}
 
-var MultiplePrimaryConstructorBodyDeclarations = &Code{Name: "multiple_primary_constructor_body_declarations", Problem: "Only one primary constructor body declaration is allowed."}
+var MultiplePrimaryConstructorBodyDeclarations = &Code{Name: "multiple_primary_constructor_body_declarations", Problem: "Only one primary constructor body declaration is allowed.", Type: TypeCompileTimeError}
 
-var MultipleVarianceModifiers = &Code{Name: "multiple_variance_modifiers", Problem: "Each type parameter can have at most one variance modifier."}
+var MultipleVarianceModifiers = &Code{Name: "multiple_variance_modifiers", Problem: "Each type parameter can have at most one variance modifier.", Type: TypeSyntacticError}
 
-var MultipleWithClauses = &Code{Name: "multiple_with_clauses", Problem: "Each class definition can have at most one with clause."}
+var MultipleWithClauses = &Code{Name: "multiple_with_clauses", Problem: "Each class definition can have at most one with clause.", Type: TypeSyntacticError}
 
-var NamedFunctionExpression = &Code{Name: "named_function_expression", Problem: "Function expressions can't be named."}
+var NamedFunctionExpression = &Code{Name: "named_function_expression", Problem: "Function expressions can't be named.", Type: TypeSyntacticError}
 
-var NamedParameterOutsideGroup = &Code{Name: "named_parameter_outside_group", Problem: "Named parameters must be enclosed in curly braces ('{' and '}')."}
+var NamedParameterOutsideGroup = &Code{Name: "named_parameter_outside_group", Problem: "Named parameters must be enclosed in curly braces ('{' and '}').", Type: TypeSyntacticError}
 
-var NativeClauseShouldBeAnnotation = &Code{Name: "native_clause_should_be_annotation", Problem: "Native clause in this form is deprecated."}
+var NativeClauseShouldBeAnnotation = &Code{Name: "native_clause_should_be_annotation", Problem: "Native clause in this form is deprecated.", Type: TypeSyntacticError}
 
-var NewConstructorDotName = &Code{Name: "new_constructor_dot_name", Problem: "Constructors declared with the 'new' keyword can't use '.' before the constructor name."}
+var NewConstructorDotName = &Code{Name: "new_constructor_dot_name", Problem: "Constructors declared with the 'new' keyword can't use '.' before the constructor name.", Type: TypeSyntacticError}
 
-var NewConstructorNewName = &Code{Name: "new_constructor_new_name", Problem: "Constructors declared with the 'new' keyword can't be named 'new'."}
+var NewConstructorNewName = &Code{Name: "new_constructor_new_name", Problem: "Constructors declared with the 'new' keyword can't be named 'new'.", Type: TypeSyntacticError}
 
-var NewConstructorQualifiedName = &Code{Name: "new_constructor_qualified_name", Problem: "Constructors declared with the 'new' keyword can't have qualified names."}
+var NewConstructorQualifiedName = &Code{Name: "new_constructor_qualified_name", Problem: "Constructors declared with the 'new' keyword can't have qualified names.", Type: TypeSyntacticError}
 
-var NonPartOfDirectiveInPart = &Code{Name: "non_part_of_directive_in_part", Problem: "The part-of directive must be the only directive in a part."}
+var NonPartOfDirectiveInPart = &Code{Name: "non_part_of_directive_in_part", Problem: "The part-of directive must be the only directive in a part.", Type: TypeSyntacticError}
 
-var NonRedirectingGenerativeConstructorWithPrimary = &Code{Name: "non_redirecting_generative_constructor_with_primary", Problem: "Classes with primary constructors can't have non-redirecting generative constructors."}
+var NonRedirectingGenerativeConstructorWithPrimary = &Code{Name: "non_redirecting_generative_constructor_with_primary", Problem: "Classes with primary constructors can't have non-redirecting generative constructors.", Type: TypeCompileTimeError}
 
-var NonSyncFactory = &Code{Name: "non_sync_factory", Problem: "Factory bodies can't use 'async', 'async*', or 'sync*'."}
+var NonSyncFactory = &Code{Name: "non_sync_factory", Problem: "Factory bodies can't use 'async', 'async*', or 'sync*'.", Type: TypeCompileTimeError}
 
-var NullAwareCascadeOutOfOrder = &Code{Name: "null_aware_cascade_out_of_order", Problem: "The '?..' cascade operator must be first in the cascade sequence."}
+var NullAwareCascadeOutOfOrder = &Code{Name: "null_aware_cascade_out_of_order", Problem: "The '?..' cascade operator must be first in the cascade sequence.", Type: TypeSyntacticError}
 
-var OutOfOrderClauses = &CodeWithArguments[func(expectedEarlierClause string, expectedLaterClause string) *Located]{Code: Code{Name: "out_of_order_clauses", Problem: "The '{0}' clause must come before the '{1}' clause."}}
+var OutOfOrderClauses = &CodeWithArguments[func(expectedEarlierClause string, expectedLaterClause string) *Located]{Code: Code{Name: "out_of_order_clauses", Problem: "The '{0}' clause must come before the '{1}' clause.", Type: TypeSyntacticError}}
 
-var PartOfName = &Code{Name: "part_of_name", Problem: "The 'part of' directive can't use a name with the enhanced-parts feature."}
+var PartOfName = &Code{Name: "part_of_name", Problem: "The 'part of' directive can't use a name with the enhanced-parts feature.", Type: TypeSyntacticError}
 
-var PatternAssignmentDeclaresVariable = &Code{Name: "pattern_assignment_declares_variable", Problem: "Variable '{0}' can't be declared in a pattern assignment."}
+var PatternAssignmentDeclaresVariable = &Code{Name: "pattern_assignment_declares_variable", Problem: "Variable '{0}' can't be declared in a pattern assignment.", Type: TypeSyntacticError}
 
-var PatternVariableDeclarationOutsideFunctionOrMethod = &Code{Name: "pattern_variable_declaration_outside_function_or_method", Problem: "A pattern variable declaration may not appear outside a function or method."}
+var PatternVariableDeclarationOutsideFunctionOrMethod = &Code{Name: "pattern_variable_declaration_outside_function_or_method", Problem: "A pattern variable declaration may not appear outside a function or method.", Type: TypeSyntacticError}
 
-var PositionalAfterNamedArgument = &Code{Name: "positional_after_named_argument", Problem: "Positional arguments must occur before named arguments."}
+var PositionalAfterNamedArgument = &Code{Name: "positional_after_named_argument", Problem: "Positional arguments must occur before named arguments.", Type: TypeSyntacticError}
 
-var PrefixAfterCombinator = &Code{Name: "prefix_after_combinator", Problem: "The prefix ('as' clause) should come before any show/hide combinators."}
+var PrefixAfterCombinator = &Code{Name: "prefix_after_combinator", Problem: "The prefix ('as' clause) should come before any show/hide combinators.", Type: TypeSyntacticError}
 
-var PrimaryConstructorBodyWithModifier = &CodeWithArguments[func(modifier string) *Located]{Code: Code{Name: "primary_constructor_body_with_modifier", Problem: "A primary constructor body can't have the modifier '{0}'."}}
+var PrimaryConstructorBodyWithModifier = &CodeWithArguments[func(modifier string) *Located]{Code: Code{Name: "primary_constructor_body_with_modifier", Problem: "A primary constructor body can't have the modifier '{0}'.", Type: TypeSyntacticError}}
 
-var PrimaryConstructorBodyWithoutDeclaration = &Code{Name: "primary_constructor_body_without_declaration", Problem: "A primary constructor body requires a primary constructor declaration."}
+var PrimaryConstructorBodyWithoutDeclaration = &Code{Name: "primary_constructor_body_without_declaration", Problem: "A primary constructor body requires a primary constructor declaration.", Type: TypeCompileTimeError}
 
-var PrivateNamedNonFieldParameter = &Code{Name: "private_named_non_field_parameter", Problem: "Named parameters that don't refer to instance variables can't start with underscore."}
+var PrivateNamedNonFieldParameter = &Code{Name: "private_named_non_field_parameter", Problem: "Named parameters that don't refer to instance variables can't start with underscore.", Type: TypeSyntacticError}
 
-var PrivateOptionalParameter = &Code{Name: "private_optional_parameter", Problem: "Named parameters can't start with an underscore."}
+var PrivateOptionalParameter = &Code{Name: "private_optional_parameter", Problem: "Named parameters can't start with an underscore.", Type: TypeSyntacticError}
 
-var RecordLiteralOnePositionalNoTrailingComma = &Code{Name: "record_literal_one_positional_no_trailing_comma", Problem: "A record literal with exactly one positional field requires a trailing comma."}
+var RecordLiteralOnePositionalNoTrailingComma = &Code{Name: "record_literal_one_positional_no_trailing_comma", Problem: "A record literal with exactly one positional field requires a trailing comma.", Type: TypeSyntacticError}
 
-var RecordTypeOnePositionalNoTrailingComma = &Code{Name: "record_type_one_positional_no_trailing_comma", Problem: "A record type with exactly one positional field requires a trailing comma."}
+var RecordTypeOnePositionalNoTrailingComma = &Code{Name: "record_type_one_positional_no_trailing_comma", Problem: "A record type with exactly one positional field requires a trailing comma.", Type: TypeSyntacticError}
 
-var RedirectGenerativeToNonGenerativeConstructor = &Code{Name: "redirect_generative_to_non_generative_constructor", Problem: "Generative constructors can't redirect to a factory constructor."}
+var RedirectGenerativeToNonGenerativeConstructor = &Code{Name: "redirect_generative_to_non_generative_constructor", Problem: "Generative constructors can't redirect to a factory constructor.", Type: TypeCompileTimeError}
 
-var RedirectingConstructorWithBody = &Code{Name: "redirecting_constructor_with_body", Problem: "Redirecting constructors can't have a body."}
+var RedirectingConstructorWithBody = &Code{Name: "redirecting_constructor_with_body", Problem: "Redirecting constructors can't have a body.", Type: TypeSyntacticError}
 
-var RedirectionInNonFactoryConstructor = &Code{Name: "redirection_in_non_factory_constructor", Problem: "Only factory constructor can specify '=' redirection."}
+var RedirectionInNonFactoryConstructor = &Code{Name: "redirection_in_non_factory_constructor", Problem: "Only factory constructor can specify '=' redirection.", Type: TypeSyntacticError}
 
-var ReturnInGenerator = &Code{Name: "return_in_generator", Problem: "Can't return a value from a generator function that uses the 'async*' or 'sync*' modifier."}
+var ReturnInGenerator = &Code{Name: "return_in_generator", Problem: "Can't return a value from a generator function that uses the 'async*' or 'sync*' modifier.", Type: TypeCompileTimeError}
 
-var SealedEnum = &Code{Name: "sealed_enum", Problem: "Enums can't be declared to be 'sealed'."}
+var SealedEnum = &Code{Name: "sealed_enum", Problem: "Enums can't be declared to be 'sealed'.", Type: TypeSyntacticError}
 
-var SealedMixin = &Code{Name: "sealed_mixin", Problem: "A mixin can't be declared 'sealed'."}
+var SealedMixin = &Code{Name: "sealed_mixin", Problem: "A mixin can't be declared 'sealed'.", Type: TypeSyntacticError}
 
-var SealedMixinClass = &Code{Name: "sealed_mixin_class", Problem: "A mixin class can't be declared 'sealed'."}
+var SealedMixinClass = &Code{Name: "sealed_mixin_class", Problem: "A mixin class can't be declared 'sealed'.", Type: TypeSyntacticError}
 
-var SetterConstructor = &Code{Name: "setter_constructor", Problem: "Constructors can't be a setter."}
+var SetterConstructor = &Code{Name: "setter_constructor", Problem: "Constructors can't be a setter.", Type: TypeSyntacticError}
 
-var StackOverflow = &Code{Name: "stack_overflow", Problem: "The file has too many nested expressions or statements."}
+var StackOverflow = &Code{Name: "stack_overflow", Problem: "The file has too many nested expressions or statements.", Type: TypeSyntacticError}
 
-var StaticConstructor = &Code{Name: "static_constructor", Problem: "Constructors can't be static."}
+var StaticConstructor = &Code{Name: "static_constructor", Problem: "Constructors can't be static.", Type: TypeSyntacticError}
 
-var StaticOperator = &Code{Name: "static_operator", Problem: "Operators can't be static."}
+var StaticOperator = &Code{Name: "static_operator", Problem: "Operators can't be static.", Type: TypeSyntacticError}
 
-var SuperInitializingDeclaringParameter = &Code{Name: "super_initializing_declaring_parameter", Problem: "Declaring parameters can't be super parameters."}
+var SuperInitializingDeclaringParameter = &Code{Name: "super_initializing_declaring_parameter", Problem: "Declaring parameters can't be super parameters.", Type: TypeSyntacticError}
 
-var SwitchHasCaseAfterDefaultCase = &Code{Name: "switch_has_case_after_default_case", Problem: "The default case should be the last case in a switch statement."}
+var SwitchHasCaseAfterDefaultCase = &Code{Name: "switch_has_case_after_default_case", Problem: "The default case should be the last case in a switch statement.", Type: TypeSyntacticError}
 
-var SwitchHasMultipleDefaultCases = &Code{Name: "switch_has_multiple_default_cases", Problem: "The 'default' case can only be declared once."}
+var SwitchHasMultipleDefaultCases = &Code{Name: "switch_has_multiple_default_cases", Problem: "The 'default' case can only be declared once.", Type: TypeSyntacticError}
 
-var TopLevelOperator = &Code{Name: "top_level_operator", Problem: "Operators must be declared within a class."}
+var TopLevelOperator = &Code{Name: "top_level_operator", Problem: "Operators must be declared within a class.", Type: TypeSyntacticError}
 
-var TypeArgumentsOnTypeVariable = &Code{Name: "type_arguments_on_type_variable", Problem: "Can't use type arguments with type variable '{0}'."}
+var TypeArgumentsOnTypeVariable = &Code{Name: "type_arguments_on_type_variable", Problem: "Can't use type arguments with type variable '{0}'.", Type: TypeSyntacticError}
 
-var TypeBeforeFactory = &Code{Name: "type_before_factory", Problem: "Factory constructors cannot have a return type."}
+var TypeBeforeFactory = &Code{Name: "type_before_factory", Problem: "Factory constructors cannot have a return type.", Type: TypeSyntacticError}
 
-var TypeParameterOnConstructor = &Code{Name: "type_parameter_on_constructor", Problem: "Constructors can't have type parameters."}
+var TypeParameterOnConstructor = &Code{Name: "type_parameter_on_constructor", Problem: "Constructors can't have type parameters.", Type: TypeSyntacticError}
 
-var TypeParameterOnOperator = &Code{Name: "type_parameter_on_operator", Problem: "Types parameters aren't allowed when defining an operator."}
+var TypeParameterOnOperator = &Code{Name: "type_parameter_on_operator", Problem: "Types parameters aren't allowed when defining an operator.", Type: TypeSyntacticError}
 
-var TypedefAugmentation = &Code{Name: "typedef_augmentation", Problem: "Type aliases can't be augmented."}
+var TypedefAugmentation = &Code{Name: "typedef_augmentation", Problem: "Type aliases can't be augmented.", Type: TypeSyntacticError}
 
-var TypedefInClass = &Code{Name: "typedef_in_class", Problem: "Typedefs can't be declared inside classes."}
+var TypedefInClass = &Code{Name: "typedef_in_class", Problem: "Typedefs can't be declared inside classes.", Type: TypeSyntacticError}
 
-var UnexpectedDollarInString = &Code{Name: "unexpected_dollar_in_string", Problem: "A '$' has special meaning inside a string, and must be followed by an identifier or an expression in curly braces ({})."}
+var UnexpectedDollarInString = &Code{Name: "unexpected_dollar_in_string", Problem: "A '$' has special meaning inside a string, and must be followed by an identifier or an expression in curly braces ({}).", Type: TypeSyntacticError}
 
-var UnexpectedSeparatorInNumber = &Code{Name: "unexpected_separator_in_number", Problem: "Digit separators ('_') in a number literal can only be placed between two digits."}
+var UnexpectedSeparatorInNumber = &Code{Name: "unexpected_separator_in_number", Problem: "Digit separators ('_') in a number literal can only be placed between two digits.", Type: TypeSyntacticError}
 
-var UnexpectedToken = &CodeWithArguments[func(text string) *Located]{Code: Code{Name: "unexpected_token", Problem: "Unexpected text '{0}'."}}
+var UnexpectedToken = &CodeWithArguments[func(text string) *Located]{Code: Code{Name: "unexpected_token", Problem: "Unexpected text '{0}'.", Type: TypeSyntacticError}}
 
-var UnexpectedTokens = &Code{Name: "unexpected_tokens", Problem: "Unexpected tokens."}
+var UnexpectedTokens = &Code{Name: "unexpected_tokens", Problem: "Unexpected tokens.", Type: TypeSyntacticError}
 
-var UnsupportedOperator = &CodeWithArguments[func(lexeme string) *Located]{Code: Code{Name: "unsupported_operator", Problem: "The '{0}' operator is not supported."}}
+var UnsupportedOperator = &CodeWithArguments[func(lexeme string) *Located]{Code: Code{Name: "unsupported_operator", Problem: "The '{0}' operator is not supported.", Type: TypeSyntacticError}}
 
-var UnterminatedMultiLineComment = &Code{Name: "unterminated_multi_line_comment", Problem: "Unterminated multi-line comment."}
+var UnterminatedMultiLineComment = &Code{Name: "unterminated_multi_line_comment", Problem: "Unterminated multi-line comment.", Type: TypeSyntacticError}
 
-var UnterminatedStringLiteral = &Code{Name: "unterminated_string_literal", Problem: "Unterminated string literal."}
+var UnterminatedStringLiteral = &Code{Name: "unterminated_string_literal", Problem: "Unterminated string literal.", Type: TypeSyntacticError}
 
-var VarAndType = &Code{Name: "var_and_type", Problem: "Variables can't be declared using both 'var' and a type name."}
+var VarAndType = &Code{Name: "var_and_type", Problem: "Variables can't be declared using both 'var' and a type name.", Type: TypeSyntacticError}
 
-var VarAsTypeName = &Code{Name: "var_as_type_name", Problem: "The keyword 'var' can't be used as a type name."}
+var VarAsTypeName = &Code{Name: "var_as_type_name", Problem: "The keyword 'var' can't be used as a type name.", Type: TypeSyntacticError}
 
-var VarReturnType = &Code{Name: "var_return_type", Problem: "The return type can't be 'var'."}
+var VarReturnType = &Code{Name: "var_return_type", Problem: "The return type can't be 'var'.", Type: TypeSyntacticError}
 
-var VariablePatternKeywordInDeclarationContext = &Code{Name: "variable_pattern_keyword_in_declaration_context", Problem: "Variable patterns in declaration context can't specify 'var' or 'final' keyword."}
+var VariablePatternKeywordInDeclarationContext = &Code{Name: "variable_pattern_keyword_in_declaration_context", Problem: "Variable patterns in declaration context can't specify 'var' or 'final' keyword.", Type: TypeSyntacticError}
 
-var VoidWithTypeArguments = &Code{Name: "void_with_type_arguments", Problem: "Type 'void' can't have type arguments."}
+var VoidWithTypeArguments = &Code{Name: "void_with_type_arguments", Problem: "Type 'void' can't have type arguments.", Type: TypeSyntacticError}
 
-var WithBeforeExtends = &Code{Name: "with_before_extends", Problem: "The extends clause must be before the with clause."}
+var WithBeforeExtends = &Code{Name: "with_before_extends", Problem: "The extends clause must be before the with clause.", Type: TypeSyntacticError}
 
-var WrongNumberOfParametersForSetter = &Code{Name: "wrong_number_of_parameters_for_setter", Problem: "Setters must declare exactly one required positional parameter."}
+var WrongNumberOfParametersForSetter = &Code{Name: "wrong_number_of_parameters_for_setter", Problem: "Setters must declare exactly one required positional parameter.", Type: TypeSyntacticError}
 
-var WrongSeparatorForPositionalParameter = &Code{Name: "wrong_separator_for_positional_parameter", Problem: "The default value of a positional parameter should be preceded by '='."}
+var WrongSeparatorForPositionalParameter = &Code{Name: "wrong_separator_for_positional_parameter", Problem: "The default value of a positional parameter should be preceded by '='.", Type: TypeSyntacticError}
 
 func init() {
 	BinaryOperatorWrittenOut.WithArguments = func(actualOperator string, expectedOperator string) *Located {

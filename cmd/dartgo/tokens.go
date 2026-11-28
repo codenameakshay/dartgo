@@ -141,17 +141,19 @@ type hashResult struct {
 // utf16Key orders paths like Dart's List<String>.sort(): by UTF-16 code unit.
 func utf16Key(s string) []uint16 { return utf16.Encode([]rune(s)) }
 
-func runHash(w io.Writer, rootArg string, dump dumpFunc) error {
+// sortedDartFiles lists the .dart files below rootArg (links not followed) sorted like
+// the oracles do. It returns the absolute root and the absolute file paths.
+func sortedDartFiles(rootArg string) (string, []string, error) {
 	root, err := filepath.Abs(rootArg)
 	if err != nil {
-		return err
+		return "", nil, err
 	}
 	info, err := os.Stat(root)
 	if err != nil {
-		return err
+		return "", nil, err
 	}
 	if !info.IsDir() {
-		return fmt.Errorf("not a directory: %s", root)
+		return "", nil, fmt.Errorf("not a directory: %s", root)
 	}
 	var files []string
 	err = filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
@@ -164,13 +166,21 @@ func runHash(w io.Writer, rootArg string, dump dumpFunc) error {
 		return nil
 	})
 	if err != nil {
-		return err
+		return "", nil, err
 	}
 	keys := make(map[string][]uint16, len(files))
 	for _, f := range files {
 		keys[f] = utf16Key(f)
 	}
 	slices.SortFunc(files, func(a, b string) int { return slices.Compare(keys[a], keys[b]) })
+	return root, files, nil
+}
+
+func runHash(w io.Writer, rootArg string, dump dumpFunc) error {
+	root, files, err := sortedDartFiles(rootArg)
+	if err != nil {
+		return err
+	}
 
 	results := make([]hashResult, len(files))
 	next := make(chan int)

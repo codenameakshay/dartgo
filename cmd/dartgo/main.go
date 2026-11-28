@@ -11,6 +11,12 @@ func main() {
 	if len(args) == 4 && args[0] == "ast" && args[1] == "props" {
 		args = append([]string{"astprops"}, args[2:]...)
 	}
+	if len(args) > 0 && args[0] == "fmtref" {
+		os.Exit(fmtrefMain(args[1:]))
+	}
+	if len(args) > 0 && args[0] == "format" {
+		os.Exit(formatMain(args[1:]))
+	}
 	var dump dumpFunc
 	if len(args) == 3 && (args[1] == "hash" || args[1] == "dump") {
 		switch args[0] {

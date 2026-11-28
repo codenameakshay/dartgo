@@ -206,6 +206,9 @@ var NodeKinds = []NodeKind{KindAdjacentStrings, KindAnnotation, KindAnonymousBlo
 type AnnotatedNode interface {
 	Node
 	isAnnotatedNode()
+	Metadata() *NodeList[*Annotation]
+	DocumentationComment() *Comment
+	FirstTokenAfterCommentAndMetadata() *scanner.Token
 }
 
 type AnonymousMethodBody interface {
@@ -272,6 +275,8 @@ type DartPattern interface {
 	Node
 	ListPatternElement
 	isDartPattern()
+	UnParenthesized() DartPattern
+	Precedence() PatternPrecedence
 }
 
 type Declaration interface {
@@ -309,6 +314,9 @@ type Expression interface {
 	RecordLiteralField
 	isExpression()
 	IsAssignable() bool
+	InConstantContext() bool
+	UnParenthesized() Expression
+	Precedence() Precedence
 }
 
 type ForEachParts interface {
@@ -369,6 +377,8 @@ type FormalParameter interface {
 type FunctionBody interface {
 	Node
 	isFunctionBody()
+	Keyword() *scanner.Token
+	Star() *scanner.Token
 }
 
 type Identifier interface {
@@ -379,6 +389,7 @@ type Identifier interface {
 	Expression
 	RecordLiteralField
 	isIdentifier()
+	Name() string
 }
 
 type IfElementOrStatement interface {
@@ -446,6 +457,7 @@ type RecordTypeAnnotationField interface {
 	Metadata() *NodeList[*Annotation]
 	Type() TypeAnnotation
 	SetType(TypeAnnotation)
+	Name() *scanner.Token
 }
 
 type RewrittenMethodInvocation interface {
@@ -466,6 +478,7 @@ type SingleStringLiteral interface {
 	RecordLiteralField
 	StringLiteral
 	isSingleStringLiteral()
+	IsMultiline() bool
 }
 
 type Statement interface {
@@ -481,6 +494,7 @@ type StringLiteral interface {
 	Literal
 	RecordLiteralField
 	isStringLiteral()
+	StringValue() *string
 }
 
 type SwitchMember interface {
@@ -578,6 +592,22 @@ func (n *AdjacentStrings) FieldExpression() Expression {
 
 func (n *AdjacentStrings) IsAssignable() bool {
 	return false
+}
+
+func (n *AdjacentStrings) StringValue() *string {
+	return adjacentStringsValue(n)
+}
+
+func (n *AdjacentStrings) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *AdjacentStrings) UnParenthesized() Expression {
+	return n
+}
+
+func (n *AdjacentStrings) Precedence() Precedence {
+	return expressionPrecedence(n)
 }
 
 func (n *AdjacentStrings) Strings() *NodeList[StringLiteral] { return &n.strings }
@@ -943,6 +973,18 @@ func (n *AnonymousMethodInvocation) IsAssignable() bool {
 	return false
 }
 
+func (n *AnonymousMethodInvocation) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *AnonymousMethodInvocation) UnParenthesized() Expression {
+	return n
+}
+
+func (n *AnonymousMethodInvocation) Precedence() Precedence {
+	return expressionPrecedence(n)
+}
+
 func (n *AnonymousMethodInvocation) IsDotShorthand() bool { return n.isDotShorthand }
 
 func (n *AnonymousMethodInvocation) SetIsDotShorthand(v bool) { n.isDotShorthand = v }
@@ -1131,6 +1173,18 @@ func (n *AsExpression) FieldExpression() Expression {
 
 func (n *AsExpression) IsAssignable() bool {
 	return false
+}
+
+func (n *AsExpression) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *AsExpression) UnParenthesized() Expression {
+	return n
+}
+
+func (n *AsExpression) Precedence() Precedence {
+	return expressionPrecedence(n)
 }
 
 func (n *AsExpression) Expression() Expression { return n.expression }
@@ -1438,6 +1492,14 @@ func (n *AssignedVariablePattern) isDartPattern() {}
 
 func (n *AssignedVariablePattern) isListPatternElement() {}
 
+func (n *AssignedVariablePattern) UnParenthesized() DartPattern {
+	return n
+}
+
+func (n *AssignedVariablePattern) Precedence() PatternPrecedence {
+	return patternPrecedence(n)
+}
+
 func (n *AssignedVariablePattern) Name() *scanner.Token { return n.name }
 
 func (n *AssignedVariablePattern) FieldNameWithImplicitName() *PatternFieldName {
@@ -1526,6 +1588,18 @@ func (n *AssignmentExpression) FieldExpression() Expression {
 
 func (n *AssignmentExpression) IsAssignable() bool {
 	return false
+}
+
+func (n *AssignmentExpression) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *AssignmentExpression) UnParenthesized() Expression {
+	return n
+}
+
+func (n *AssignmentExpression) Precedence() Precedence {
+	return expressionPrecedence(n)
 }
 
 func (n *AssignmentExpression) LeftHandSide() Expression { return n.leftHandSide }
@@ -1628,6 +1702,18 @@ func (n *AwaitExpression) IsAssignable() bool {
 	return false
 }
 
+func (n *AwaitExpression) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *AwaitExpression) UnParenthesized() Expression {
+	return n
+}
+
+func (n *AwaitExpression) Precedence() Precedence {
+	return expressionPrecedence(n)
+}
+
 func (n *AwaitExpression) AwaitKeyword() *scanner.Token { return n.awaitKeyword }
 
 func (n *AwaitExpression) Expression() Expression { return n.expression }
@@ -1715,6 +1801,18 @@ func (n *BinaryExpression) FieldExpression() Expression {
 
 func (n *BinaryExpression) IsAssignable() bool {
 	return false
+}
+
+func (n *BinaryExpression) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *BinaryExpression) UnParenthesized() Expression {
+	return n
+}
+
+func (n *BinaryExpression) Precedence() Precedence {
+	return expressionPrecedence(n)
 }
 
 func (n *BinaryExpression) LeftOperand() Expression { return n.leftOperand }
@@ -2098,6 +2196,18 @@ func (n *BooleanLiteral) IsAssignable() bool {
 	return false
 }
 
+func (n *BooleanLiteral) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *BooleanLiteral) UnParenthesized() Expression {
+	return n
+}
+
+func (n *BooleanLiteral) Precedence() Precedence {
+	return expressionPrecedence(n)
+}
+
 func (n *BooleanLiteral) Literal() *scanner.Token { return n.literal }
 
 func (n *BooleanLiteral) Value() bool { return n.value }
@@ -2255,6 +2365,18 @@ func (n *CascadeExpression) IsAssignable() bool {
 	return false
 }
 
+func (n *CascadeExpression) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *CascadeExpression) UnParenthesized() Expression {
+	return n
+}
+
+func (n *CascadeExpression) Precedence() Precedence {
+	return expressionPrecedence(n)
+}
+
 func (n *CascadeExpression) Target() Expression { return n.target }
 
 func (n *CascadeExpression) SetTarget(v Expression) {
@@ -2397,6 +2519,14 @@ func (n *CastPattern) NodeKind() NodeKind { return KindCastPattern }
 func (n *CastPattern) isDartPattern() {}
 
 func (n *CastPattern) isListPatternElement() {}
+
+func (n *CastPattern) UnParenthesized() DartPattern {
+	return n
+}
+
+func (n *CastPattern) Precedence() PatternPrecedence {
+	return patternPrecedence(n)
+}
 
 func (n *CastPattern) Pattern() DartPattern { return n.pattern }
 
@@ -2865,6 +2995,31 @@ func (n *ClassDeclaration) EndToken() *scanner.Token {
 	return n.body.EndToken()
 }
 
+func (n *ClassDeclaration) FirstTokenAfterCommentAndMetadata() *scanner.Token {
+	if n.augmentKeyword != nil {
+		return n.augmentKeyword
+	}
+	if n.abstractKeyword != nil {
+		return n.abstractKeyword
+	}
+	if n.sealedKeyword != nil {
+		return n.sealedKeyword
+	}
+	if n.baseKeyword != nil {
+		return n.baseKeyword
+	}
+	if n.interfaceKeyword != nil {
+		return n.interfaceKeyword
+	}
+	if n.finalKeyword != nil {
+		return n.finalKeyword
+	}
+	if n.mixinKeyword != nil {
+		return n.mixinKeyword
+	}
+	return n.classKeyword
+}
+
 func (n *ClassDeclaration) Offset() int { return n.BeginToken().Offset }
 
 func (n *ClassDeclaration) End() int { return n.EndToken().End() }
@@ -3130,6 +3285,31 @@ func (n *ClassTypeAlias) BeginToken() *scanner.Token {
 
 func (n *ClassTypeAlias) EndToken() *scanner.Token {
 	return n.semicolon
+}
+
+func (n *ClassTypeAlias) FirstTokenAfterCommentAndMetadata() *scanner.Token {
+	if n.augmentKeyword != nil {
+		return n.augmentKeyword
+	}
+	if n.abstractKeyword != nil {
+		return n.abstractKeyword
+	}
+	if n.sealedKeyword != nil {
+		return n.sealedKeyword
+	}
+	if n.baseKeyword != nil {
+		return n.baseKeyword
+	}
+	if n.interfaceKeyword != nil {
+		return n.interfaceKeyword
+	}
+	if n.finalKeyword != nil {
+		return n.finalKeyword
+	}
+	if n.mixinKeyword != nil {
+		return n.mixinKeyword
+	}
+	return n.typedefKeyword
 }
 
 func (n *ClassTypeAlias) Offset() int { return n.BeginToken().Offset }
@@ -3506,6 +3686,18 @@ func (n *ConditionalExpression) IsAssignable() bool {
 	return false
 }
 
+func (n *ConditionalExpression) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *ConditionalExpression) UnParenthesized() Expression {
+	return n
+}
+
+func (n *ConditionalExpression) Precedence() Precedence {
+	return expressionPrecedence(n)
+}
+
 func (n *ConditionalExpression) Condition() Expression { return n.condition }
 
 func (n *ConditionalExpression) SetCondition(v Expression) {
@@ -3740,6 +3932,14 @@ func (n *ConstantPattern) isDartPattern() {}
 
 func (n *ConstantPattern) isListPatternElement() {}
 
+func (n *ConstantPattern) UnParenthesized() DartPattern {
+	return n
+}
+
+func (n *ConstantPattern) Precedence() PatternPrecedence {
+	return patternPrecedence(n)
+}
+
 func (n *ConstantPattern) ConstKeyword() *scanner.Token { return n.constKeyword }
 
 func (n *ConstantPattern) Expression() Expression { return n.expression }
@@ -3945,6 +4145,22 @@ func (n *ConstructorDeclaration) BeginToken() *scanner.Token {
 
 func (n *ConstructorDeclaration) EndToken() *scanner.Token {
 	return n.body.EndToken()
+}
+
+func (n *ConstructorDeclaration) FirstTokenAfterCommentAndMetadata() *scanner.Token {
+	if t := lexicallyFirst(n.augmentKeyword, n.externalKeyword, n.constKeyword, n.factoryKeyword, n.newKeyword); t != nil {
+		return t
+	}
+	if n.typeName != nil {
+		return n.typeName.BeginToken()
+	}
+	if n.period != nil {
+		return n.period
+	}
+	if n.name != nil {
+		return n.name
+	}
+	return n.parameters.BeginToken()
 }
 
 func (n *ConstructorDeclaration) Offset() int { return n.BeginToken().Offset }
@@ -4277,6 +4493,18 @@ func (n *ConstructorReference) IsAssignable() bool {
 	return false
 }
 
+func (n *ConstructorReference) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *ConstructorReference) UnParenthesized() Expression {
+	return n
+}
+
+func (n *ConstructorReference) Precedence() Precedence {
+	return expressionPrecedence(n)
+}
+
 func (n *ConstructorReference) ConstructorName() *ConstructorName { return n.constructorName }
 
 func (n *ConstructorReference) SetConstructorName(v *ConstructorName) {
@@ -4541,6 +4769,16 @@ func (n *DeclaredIdentifier) EndToken() *scanner.Token {
 	return n.name
 }
 
+func (n *DeclaredIdentifier) FirstTokenAfterCommentAndMetadata() *scanner.Token {
+	if n.keyword != nil {
+		return n.keyword
+	}
+	if n.type_ != nil {
+		return n.type_.BeginToken()
+	}
+	return n.name
+}
+
 func (n *DeclaredIdentifier) Offset() int { return n.BeginToken().Offset }
 
 func (n *DeclaredIdentifier) End() int { return n.EndToken().End() }
@@ -4610,6 +4848,14 @@ func (n *DeclaredVariablePattern) isVariablePattern() {}
 func (n *DeclaredVariablePattern) isDartPattern() {}
 
 func (n *DeclaredVariablePattern) isListPatternElement() {}
+
+func (n *DeclaredVariablePattern) UnParenthesized() DartPattern {
+	return n
+}
+
+func (n *DeclaredVariablePattern) Precedence() PatternPrecedence {
+	return patternPrecedence(n)
+}
 
 func (n *DeclaredVariablePattern) Name() *scanner.Token { return n.name }
 
@@ -4859,6 +5105,18 @@ func (n *DotShorthandConstructorInvocation) IsAssignable() bool {
 	return false
 }
 
+func (n *DotShorthandConstructorInvocation) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *DotShorthandConstructorInvocation) UnParenthesized() Expression {
+	return n
+}
+
+func (n *DotShorthandConstructorInvocation) Precedence() Precedence {
+	return expressionPrecedence(n)
+}
+
 func (n *DotShorthandConstructorInvocation) ArgumentList() *ArgumentList { return n.argumentList }
 
 func (n *DotShorthandConstructorInvocation) SetArgumentList(v *ArgumentList) {
@@ -5008,6 +5266,18 @@ func (n *DotShorthandInvocation) IsAssignable() bool {
 	return false
 }
 
+func (n *DotShorthandInvocation) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *DotShorthandInvocation) UnParenthesized() Expression {
+	return n
+}
+
+func (n *DotShorthandInvocation) Precedence() Precedence {
+	return expressionPrecedence(n)
+}
+
 func (n *DotShorthandInvocation) ArgumentList() *ArgumentList { return n.argumentList }
 
 func (n *DotShorthandInvocation) SetArgumentList(v *ArgumentList) {
@@ -5131,6 +5401,18 @@ func (n *DotShorthandPropertyAccess) FieldExpression() Expression {
 
 func (n *DotShorthandPropertyAccess) IsAssignable() bool {
 	return false
+}
+
+func (n *DotShorthandPropertyAccess) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *DotShorthandPropertyAccess) UnParenthesized() Expression {
+	return n
+}
+
+func (n *DotShorthandPropertyAccess) Precedence() Precedence {
+	return expressionPrecedence(n)
 }
 
 func (n *DotShorthandPropertyAccess) IsDotShorthand() bool { return n.isDotShorthand }
@@ -5263,6 +5545,18 @@ func (n *DoubleLiteral) FieldExpression() Expression {
 
 func (n *DoubleLiteral) IsAssignable() bool {
 	return false
+}
+
+func (n *DoubleLiteral) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *DoubleLiteral) UnParenthesized() Expression {
+	return n
+}
+
+func (n *DoubleLiteral) Precedence() Precedence {
+	return expressionPrecedence(n)
 }
 
 func (n *DoubleLiteral) Literal() *scanner.Token { return n.literal }
@@ -5422,6 +5716,14 @@ func NewEmptyFunctionBody(semicolon *scanner.Token) *EmptyFunctionBody {
 func (n *EmptyFunctionBody) NodeKind() NodeKind { return KindEmptyFunctionBody }
 
 func (n *EmptyFunctionBody) isFunctionBody() {}
+
+func (n *EmptyFunctionBody) Keyword() *scanner.Token {
+	return nil
+}
+
+func (n *EmptyFunctionBody) Star() *scanner.Token {
+	return nil
+}
 
 func (n *EmptyFunctionBody) Semicolon() *scanner.Token { return n.semicolon }
 
@@ -5679,6 +5981,13 @@ func (n *EnumConstantDeclaration) EndToken() *scanner.Token {
 	return n.name
 }
 
+func (n *EnumConstantDeclaration) FirstTokenAfterCommentAndMetadata() *scanner.Token {
+	if n.augmentKeyword != nil {
+		return n.augmentKeyword
+	}
+	return n.name
+}
+
 func (n *EnumConstantDeclaration) Offset() int { return n.BeginToken().Offset }
 
 func (n *EnumConstantDeclaration) End() int { return n.EndToken().End() }
@@ -5837,6 +6146,13 @@ func (n *EnumDeclaration) EndToken() *scanner.Token {
 	return n.body.EndToken()
 }
 
+func (n *EnumDeclaration) FirstTokenAfterCommentAndMetadata() *scanner.Token {
+	if n.augmentKeyword != nil {
+		return n.augmentKeyword
+	}
+	return n.enumKeyword
+}
+
 func (n *EnumDeclaration) Offset() int { return n.BeginToken().Offset }
 
 func (n *EnumDeclaration) End() int { return n.EndToken().End() }
@@ -5977,6 +6293,10 @@ func (n *ExportDirective) BeginToken() *scanner.Token {
 
 func (n *ExportDirective) EndToken() *scanner.Token {
 	return n.semicolon
+}
+
+func (n *ExportDirective) FirstTokenAfterCommentAndMetadata() *scanner.Token {
+	return n.exportKeyword
 }
 
 func (n *ExportDirective) Offset() int { return n.BeginToken().Offset }
@@ -6372,6 +6692,13 @@ func (n *ExtensionDeclaration) EndToken() *scanner.Token {
 	return n.body.EndToken()
 }
 
+func (n *ExtensionDeclaration) FirstTokenAfterCommentAndMetadata() *scanner.Token {
+	if n.augmentKeyword != nil {
+		return n.augmentKeyword
+	}
+	return n.extensionKeyword
+}
+
 func (n *ExtensionDeclaration) Offset() int { return n.BeginToken().Offset }
 
 func (n *ExtensionDeclaration) End() int { return n.EndToken().End() }
@@ -6545,6 +6872,18 @@ func (n *ExtensionOverride) FieldExpression() Expression {
 
 func (n *ExtensionOverride) IsAssignable() bool {
 	return false
+}
+
+func (n *ExtensionOverride) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *ExtensionOverride) UnParenthesized() Expression {
+	return n
+}
+
+func (n *ExtensionOverride) Precedence() Precedence {
+	return expressionPrecedence(n)
 }
 
 func (n *ExtensionOverride) ImportPrefix() *ImportPrefixReference { return n.importPrefix }
@@ -6731,6 +7070,13 @@ func (n *ExtensionTypeDeclaration) EndToken() *scanner.Token {
 	return n.body.EndToken()
 }
 
+func (n *ExtensionTypeDeclaration) FirstTokenAfterCommentAndMetadata() *scanner.Token {
+	if n.augmentKeyword != nil {
+		return n.augmentKeyword
+	}
+	return n.extensionKeyword
+}
+
 func (n *ExtensionTypeDeclaration) Offset() int { return n.BeginToken().Offset }
 
 func (n *ExtensionTypeDeclaration) End() int { return n.EndToken().End() }
@@ -6878,6 +7224,13 @@ func (n *FieldDeclaration) BeginToken() *scanner.Token {
 
 func (n *FieldDeclaration) EndToken() *scanner.Token {
 	return n.semicolon
+}
+
+func (n *FieldDeclaration) FirstTokenAfterCommentAndMetadata() *scanner.Token {
+	if t := lexicallyFirst(n.augmentKeyword, n.externalKeyword, n.staticKeyword, n.abstractKeyword, n.covariantKeyword); t != nil {
+		return t
+	}
+	return n.fields.BeginToken()
 }
 
 func (n *FieldDeclaration) Offset() int { return n.BeginToken().Offset }
@@ -7104,6 +7457,22 @@ func (n *FieldFormalParameter) EndToken() *scanner.Token {
 		return n.name
 	}
 	return n.period
+}
+
+func (n *FieldFormalParameter) FirstTokenAfterCommentAndMetadata() *scanner.Token {
+	if n.requiredKeyword != nil {
+		return n.requiredKeyword
+	}
+	if n.covariantKeyword != nil {
+		return n.covariantKeyword
+	}
+	if n.constFinalOrVarKeyword != nil {
+		return n.constFinalOrVarKeyword
+	}
+	if n.type_ != nil {
+		return n.type_.BeginToken()
+	}
+	return n.thisKeyword
 }
 
 func (n *FieldFormalParameter) Offset() int { return n.BeginToken().Offset }
@@ -8248,6 +8617,22 @@ func (n *FunctionDeclaration) EndToken() *scanner.Token {
 	return n.functionExpression.EndToken()
 }
 
+func (n *FunctionDeclaration) FirstTokenAfterCommentAndMetadata() *scanner.Token {
+	if n.augmentKeyword != nil {
+		return n.augmentKeyword
+	}
+	if n.externalKeyword != nil {
+		return n.externalKeyword
+	}
+	if n.returnType != nil {
+		return n.returnType.BeginToken()
+	}
+	if n.propertyKeyword != nil {
+		return n.propertyKeyword
+	}
+	return n.name
+}
+
 func (n *FunctionDeclaration) Offset() int { return n.BeginToken().Offset }
 
 func (n *FunctionDeclaration) End() int { return n.EndToken().End() }
@@ -8414,6 +8799,18 @@ func (n *FunctionExpression) IsAssignable() bool {
 	return false
 }
 
+func (n *FunctionExpression) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *FunctionExpression) UnParenthesized() Expression {
+	return n
+}
+
+func (n *FunctionExpression) Precedence() Precedence {
+	return expressionPrecedence(n)
+}
+
 func (n *FunctionExpression) TypeParameters() *TypeParameterList { return n.typeParameters }
 
 func (n *FunctionExpression) SetTypeParameters(v *TypeParameterList) {
@@ -8550,6 +8947,18 @@ func (n *FunctionExpressionInvocation) IsAssignable() bool {
 	return false
 }
 
+func (n *FunctionExpressionInvocation) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *FunctionExpressionInvocation) UnParenthesized() Expression {
+	return n
+}
+
+func (n *FunctionExpressionInvocation) Precedence() Precedence {
+	return expressionPrecedence(n)
+}
+
 func (n *FunctionExpressionInvocation) ArgumentList() *ArgumentList { return n.argumentList }
 
 func (n *FunctionExpressionInvocation) SetArgumentList(v *ArgumentList) {
@@ -8673,6 +9082,18 @@ func (n *FunctionReference) FieldExpression() Expression {
 
 func (n *FunctionReference) IsAssignable() bool {
 	return false
+}
+
+func (n *FunctionReference) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *FunctionReference) UnParenthesized() Expression {
+	return n
+}
+
+func (n *FunctionReference) Precedence() Precedence {
+	return expressionPrecedence(n)
 }
 
 func (n *FunctionReference) IsDotShorthand() bool { return n.isDotShorthand }
@@ -8848,6 +9269,13 @@ func (n *FunctionTypeAlias) BeginToken() *scanner.Token {
 
 func (n *FunctionTypeAlias) EndToken() *scanner.Token {
 	return n.semicolon
+}
+
+func (n *FunctionTypeAlias) FirstTokenAfterCommentAndMetadata() *scanner.Token {
+	if n.augmentKeyword != nil {
+		return n.augmentKeyword
+	}
+	return n.typedefKeyword
 }
 
 func (n *FunctionTypeAlias) Offset() int { return n.BeginToken().Offset }
@@ -9232,6 +9660,13 @@ func (n *GenericTypeAlias) BeginToken() *scanner.Token {
 
 func (n *GenericTypeAlias) EndToken() *scanner.Token {
 	return n.semicolon
+}
+
+func (n *GenericTypeAlias) FirstTokenAfterCommentAndMetadata() *scanner.Token {
+	if n.augmentKeyword != nil {
+		return n.augmentKeyword
+	}
+	return n.typedefKeyword
 }
 
 func (n *GenericTypeAlias) Offset() int { return n.BeginToken().Offset }
@@ -9845,6 +10280,18 @@ func (n *ImplicitCallReference) IsAssignable() bool {
 	return false
 }
 
+func (n *ImplicitCallReference) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *ImplicitCallReference) UnParenthesized() Expression {
+	return n
+}
+
+func (n *ImplicitCallReference) Precedence() Precedence {
+	return expressionPrecedence(n)
+}
+
 func (n *ImplicitCallReference) Expression() Expression { return n.expression }
 
 func (n *ImplicitCallReference) SetExpression(v Expression) {
@@ -10005,6 +10452,10 @@ func (n *ImportDirective) BeginToken() *scanner.Token {
 
 func (n *ImportDirective) EndToken() *scanner.Token {
 	return n.semicolon
+}
+
+func (n *ImportDirective) FirstTokenAfterCommentAndMetadata() *scanner.Token {
+	return n.importKeyword
 }
 
 func (n *ImportDirective) Offset() int { return n.BeginToken().Offset }
@@ -10179,6 +10630,18 @@ func (n *IndexExpression) IsAssignable() bool {
 	return true
 }
 
+func (n *IndexExpression) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *IndexExpression) UnParenthesized() Expression {
+	return n
+}
+
+func (n *IndexExpression) Precedence() Precedence {
+	return expressionPrecedence(n)
+}
+
 func (n *IndexExpression) IsDotShorthand() bool { return n.isDotShorthand }
 
 func (n *IndexExpression) SetIsDotShorthand(v bool) { n.isDotShorthand = v }
@@ -10317,6 +10780,18 @@ func (n *InstanceCreationExpression) IsAssignable() bool {
 	return false
 }
 
+func (n *InstanceCreationExpression) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *InstanceCreationExpression) UnParenthesized() Expression {
+	return n
+}
+
+func (n *InstanceCreationExpression) Precedence() Precedence {
+	return expressionPrecedence(n)
+}
+
 func (n *InstanceCreationExpression) Keyword() *scanner.Token { return n.keyword }
 
 func (n *InstanceCreationExpression) SetKeyword(v *scanner.Token) { n.keyword = v }
@@ -10437,6 +10912,18 @@ func (n *IntegerLiteral) FieldExpression() Expression {
 
 func (n *IntegerLiteral) IsAssignable() bool {
 	return false
+}
+
+func (n *IntegerLiteral) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *IntegerLiteral) UnParenthesized() Expression {
+	return n
+}
+
+func (n *IntegerLiteral) Precedence() Precedence {
+	return expressionPrecedence(n)
 }
 
 func (n *IntegerLiteral) Literal() *scanner.Token { return n.literal }
@@ -10641,6 +11128,18 @@ func (n *IsExpression) FieldExpression() Expression {
 
 func (n *IsExpression) IsAssignable() bool {
 	return false
+}
+
+func (n *IsExpression) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *IsExpression) UnParenthesized() Expression {
+	return n
+}
+
+func (n *IsExpression) Precedence() Precedence {
+	return expressionPrecedence(n)
 }
 
 func (n *IsExpression) Expression() Expression { return n.expression }
@@ -10941,6 +11440,10 @@ func (n *LibraryDirective) EndToken() *scanner.Token {
 	return n.semicolon
 }
 
+func (n *LibraryDirective) FirstTokenAfterCommentAndMetadata() *scanner.Token {
+	return n.libraryKeyword
+}
+
 func (n *LibraryDirective) Offset() int { return n.BeginToken().Offset }
 
 func (n *LibraryDirective) End() int { return n.EndToken().End() }
@@ -11030,6 +11533,18 @@ func (n *ListLiteral) FieldExpression() Expression {
 
 func (n *ListLiteral) IsAssignable() bool {
 	return false
+}
+
+func (n *ListLiteral) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *ListLiteral) UnParenthesized() Expression {
+	return n
+}
+
+func (n *ListLiteral) Precedence() Precedence {
+	return expressionPrecedence(n)
 }
 
 func (n *ListLiteral) ConstKeyword() *scanner.Token { return n.constKeyword }
@@ -11130,6 +11645,14 @@ func (n *ListPattern) isDartPattern() {}
 
 func (n *ListPattern) isListPatternElement() {}
 
+func (n *ListPattern) UnParenthesized() DartPattern {
+	return n
+}
+
+func (n *ListPattern) Precedence() PatternPrecedence {
+	return patternPrecedence(n)
+}
+
 func (n *ListPattern) TypeArguments() *TypeArgumentList { return n.typeArguments }
 
 func (n *ListPattern) SetTypeArguments(v *TypeArgumentList) {
@@ -11219,6 +11742,14 @@ func (n *LogicalAndPattern) isDartPattern() {}
 
 func (n *LogicalAndPattern) isListPatternElement() {}
 
+func (n *LogicalAndPattern) UnParenthesized() DartPattern {
+	return n
+}
+
+func (n *LogicalAndPattern) Precedence() PatternPrecedence {
+	return patternPrecedence(n)
+}
+
 func (n *LogicalAndPattern) LeftOperand() DartPattern { return n.leftOperand }
 
 func (n *LogicalAndPattern) SetLeftOperand(v DartPattern) {
@@ -11307,6 +11838,14 @@ func (n *LogicalOrPattern) NodeKind() NodeKind { return KindLogicalOrPattern }
 func (n *LogicalOrPattern) isDartPattern() {}
 
 func (n *LogicalOrPattern) isListPatternElement() {}
+
+func (n *LogicalOrPattern) UnParenthesized() DartPattern {
+	return n
+}
+
+func (n *LogicalOrPattern) Precedence() PatternPrecedence {
+	return patternPrecedence(n)
+}
 
 func (n *LogicalOrPattern) LeftOperand() DartPattern { return n.leftOperand }
 
@@ -11587,6 +12126,14 @@ func (n *MapPattern) isDartPattern() {}
 
 func (n *MapPattern) isListPatternElement() {}
 
+func (n *MapPattern) UnParenthesized() DartPattern {
+	return n
+}
+
+func (n *MapPattern) Precedence() PatternPrecedence {
+	return patternPrecedence(n)
+}
+
 func (n *MapPattern) TypeArguments() *TypeArgumentList { return n.typeArguments }
 
 func (n *MapPattern) SetTypeArguments(v *TypeArgumentList) {
@@ -11787,6 +12334,22 @@ func (n *MethodDeclaration) EndToken() *scanner.Token {
 	return n.body.EndToken()
 }
 
+func (n *MethodDeclaration) FirstTokenAfterCommentAndMetadata() *scanner.Token {
+	if n.augmentKeyword != nil {
+		return n.augmentKeyword
+	}
+	if t := lexicallyFirst(n.externalKeyword, n.modifierKeyword); t != nil {
+		return t
+	}
+	if n.returnType != nil {
+		return n.returnType.BeginToken()
+	}
+	if t := lexicallyFirst(n.propertyKeyword, n.operatorKeyword); t != nil {
+		return t
+	}
+	return n.name
+}
+
 func (n *MethodDeclaration) Offset() int { return n.BeginToken().Offset }
 
 func (n *MethodDeclaration) End() int { return n.EndToken().End() }
@@ -11919,6 +12482,18 @@ func (n *MethodInvocation) FieldExpression() Expression {
 
 func (n *MethodInvocation) IsAssignable() bool {
 	return false
+}
+
+func (n *MethodInvocation) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *MethodInvocation) UnParenthesized() Expression {
+	return n
+}
+
+func (n *MethodInvocation) Precedence() Precedence {
+	return expressionPrecedence(n)
 }
 
 func (n *MethodInvocation) ArgumentList() *ArgumentList { return n.argumentList }
@@ -12149,6 +12724,16 @@ func (n *MixinDeclaration) BeginToken() *scanner.Token {
 
 func (n *MixinDeclaration) EndToken() *scanner.Token {
 	return n.body.EndToken()
+}
+
+func (n *MixinDeclaration) FirstTokenAfterCommentAndMetadata() *scanner.Token {
+	if n.augmentKeyword != nil {
+		return n.augmentKeyword
+	}
+	if n.baseKeyword != nil {
+		return n.baseKeyword
+	}
+	return n.mixinKeyword
 }
 
 func (n *MixinDeclaration) Offset() int { return n.BeginToken().Offset }
@@ -12615,6 +13200,14 @@ func (n *NativeFunctionBody) NodeKind() NodeKind { return KindNativeFunctionBody
 
 func (n *NativeFunctionBody) isFunctionBody() {}
 
+func (n *NativeFunctionBody) Keyword() *scanner.Token {
+	return nil
+}
+
+func (n *NativeFunctionBody) Star() *scanner.Token {
+	return nil
+}
+
 func (n *NativeFunctionBody) NativeKeyword() *scanner.Token { return n.nativeKeyword }
 
 func (n *NativeFunctionBody) StringLiteral() StringLiteral { return n.stringLiteral }
@@ -12687,6 +13280,14 @@ func (n *NullAssertPattern) NodeKind() NodeKind { return KindNullAssertPattern }
 func (n *NullAssertPattern) isDartPattern() {}
 
 func (n *NullAssertPattern) isListPatternElement() {}
+
+func (n *NullAssertPattern) UnParenthesized() DartPattern {
+	return n
+}
+
+func (n *NullAssertPattern) Precedence() PatternPrecedence {
+	return patternPrecedence(n)
+}
 
 func (n *NullAssertPattern) Pattern() DartPattern { return n.pattern }
 
@@ -12822,6 +13423,14 @@ func (n *NullCheckPattern) isDartPattern() {}
 
 func (n *NullCheckPattern) isListPatternElement() {}
 
+func (n *NullCheckPattern) UnParenthesized() DartPattern {
+	return n
+}
+
+func (n *NullCheckPattern) Precedence() PatternPrecedence {
+	return patternPrecedence(n)
+}
+
 func (n *NullCheckPattern) Pattern() DartPattern { return n.pattern }
 
 func (n *NullCheckPattern) SetPattern(v DartPattern) {
@@ -12903,6 +13512,18 @@ func (n *NullLiteral) IsAssignable() bool {
 	return false
 }
 
+func (n *NullLiteral) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *NullLiteral) UnParenthesized() Expression {
+	return n
+}
+
+func (n *NullLiteral) Precedence() Precedence {
+	return expressionPrecedence(n)
+}
+
 func (n *NullLiteral) Literal() *scanner.Token { return n.literal }
 
 func (n *NullLiteral) BeginToken() *scanner.Token {
@@ -12958,6 +13579,14 @@ func (n *ObjectPattern) NodeKind() NodeKind { return KindObjectPattern }
 func (n *ObjectPattern) isDartPattern() {}
 
 func (n *ObjectPattern) isListPatternElement() {}
+
+func (n *ObjectPattern) UnParenthesized() DartPattern {
+	return n
+}
+
+func (n *ObjectPattern) Precedence() PatternPrecedence {
+	return patternPrecedence(n)
+}
 
 func (n *ObjectPattern) Type() *NamedType { return n.type_ }
 
@@ -13058,6 +13687,18 @@ func (n *ParenthesizedExpression) IsAssignable() bool {
 	return false
 }
 
+func (n *ParenthesizedExpression) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *ParenthesizedExpression) UnParenthesized() Expression {
+	return unParenthesizedExpression(n)
+}
+
+func (n *ParenthesizedExpression) Precedence() Precedence {
+	return expressionPrecedence(n)
+}
+
 func (n *ParenthesizedExpression) LeftParenthesis() *scanner.Token { return n.leftParenthesis }
 
 func (n *ParenthesizedExpression) Expression() Expression { return n.expression }
@@ -13134,6 +13775,14 @@ func (n *ParenthesizedPattern) NodeKind() NodeKind { return KindParenthesizedPat
 func (n *ParenthesizedPattern) isDartPattern() {}
 
 func (n *ParenthesizedPattern) isListPatternElement() {}
+
+func (n *ParenthesizedPattern) UnParenthesized() DartPattern {
+	return unParenthesizedPattern(n)
+}
+
+func (n *ParenthesizedPattern) Precedence() PatternPrecedence {
+	return patternPrecedence(n)
+}
 
 func (n *ParenthesizedPattern) LeftParenthesis() *scanner.Token { return n.leftParenthesis }
 
@@ -13252,6 +13901,10 @@ func (n *PartDirective) BeginToken() *scanner.Token {
 
 func (n *PartDirective) EndToken() *scanner.Token {
 	return n.semicolon
+}
+
+func (n *PartDirective) FirstTokenAfterCommentAndMetadata() *scanner.Token {
+	return n.partKeyword
 }
 
 func (n *PartDirective) Offset() int { return n.BeginToken().Offset }
@@ -13381,6 +14034,10 @@ func (n *PartOfDirective) EndToken() *scanner.Token {
 	return n.semicolon
 }
 
+func (n *PartOfDirective) FirstTokenAfterCommentAndMetadata() *scanner.Token {
+	return n.partKeyword
+}
+
 func (n *PartOfDirective) Offset() int { return n.BeginToken().Offset }
 
 func (n *PartOfDirective) End() int { return n.EndToken().End() }
@@ -13475,6 +14132,18 @@ func (n *PatternAssignment) FieldExpression() Expression {
 
 func (n *PatternAssignment) IsAssignable() bool {
 	return false
+}
+
+func (n *PatternAssignment) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *PatternAssignment) UnParenthesized() Expression {
+	return n
+}
+
+func (n *PatternAssignment) Precedence() Precedence {
+	return expressionPrecedence(n)
 }
 
 func (n *PatternAssignment) Pattern() DartPattern { return n.pattern }
@@ -13751,6 +14420,10 @@ func (n *PatternVariableDeclaration) EndToken() *scanner.Token {
 	return n.expression.EndToken()
 }
 
+func (n *PatternVariableDeclaration) FirstTokenAfterCommentAndMetadata() *scanner.Token {
+	return n.keyword
+}
+
 func (n *PatternVariableDeclaration) Offset() int { return n.BeginToken().Offset }
 
 func (n *PatternVariableDeclaration) End() int { return n.EndToken().End() }
@@ -13916,6 +14589,18 @@ func (n *PostfixExpression) IsAssignable() bool {
 	return false
 }
 
+func (n *PostfixExpression) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *PostfixExpression) UnParenthesized() Expression {
+	return n
+}
+
+func (n *PostfixExpression) Precedence() Precedence {
+	return expressionPrecedence(n)
+}
+
 func (n *PostfixExpression) IsDotShorthand() bool { return n.isDotShorthand }
 
 func (n *PostfixExpression) SetIsDotShorthand(v bool) { n.isDotShorthand = v }
@@ -14011,6 +14696,22 @@ func (n *PrefixedIdentifier) FieldExpression() Expression {
 
 func (n *PrefixedIdentifier) IsAssignable() bool {
 	return true
+}
+
+func (n *PrefixedIdentifier) Name() string {
+	return n.prefix.Name() + "." + n.identifier.Name()
+}
+
+func (n *PrefixedIdentifier) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *PrefixedIdentifier) UnParenthesized() Expression {
+	return n
+}
+
+func (n *PrefixedIdentifier) Precedence() Precedence {
+	return expressionPrecedence(n)
 }
 
 func (n *PrefixedIdentifier) Prefix() *SimpleIdentifier { return n.prefix }
@@ -14111,6 +14812,18 @@ func (n *PrefixExpression) FieldExpression() Expression {
 
 func (n *PrefixExpression) IsAssignable() bool {
 	return false
+}
+
+func (n *PrefixExpression) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *PrefixExpression) UnParenthesized() Expression {
+	return n
+}
+
+func (n *PrefixExpression) Precedence() Precedence {
+	return expressionPrecedence(n)
 }
 
 func (n *PrefixExpression) Operator() *scanner.Token { return n.operator }
@@ -14231,6 +14944,10 @@ func (n *PrimaryConstructorBody) BeginToken() *scanner.Token {
 
 func (n *PrimaryConstructorBody) EndToken() *scanner.Token {
 	return n.body.EndToken()
+}
+
+func (n *PrimaryConstructorBody) FirstTokenAfterCommentAndMetadata() *scanner.Token {
+	return n.thisKeyword
 }
 
 func (n *PrimaryConstructorBody) Offset() int { return n.BeginToken().Offset }
@@ -14510,6 +15227,18 @@ func (n *PropertyAccess) IsAssignable() bool {
 	return true
 }
 
+func (n *PropertyAccess) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *PropertyAccess) UnParenthesized() Expression {
+	return n
+}
+
+func (n *PropertyAccess) Precedence() Precedence {
+	return expressionPrecedence(n)
+}
+
 func (n *PropertyAccess) IsDotShorthand() bool { return n.isDotShorthand }
 
 func (n *PropertyAccess) SetIsDotShorthand(v bool) { n.isDotShorthand = v }
@@ -14618,6 +15347,18 @@ func (n *RecordLiteral) FieldExpression() Expression {
 
 func (n *RecordLiteral) IsAssignable() bool {
 	return false
+}
+
+func (n *RecordLiteral) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *RecordLiteral) UnParenthesized() Expression {
+	return n
+}
+
+func (n *RecordLiteral) Precedence() Precedence {
+	return expressionPrecedence(n)
 }
 
 func (n *RecordLiteral) ConstKeyword() *scanner.Token { return n.constKeyword }
@@ -14767,6 +15508,14 @@ func (n *RecordPattern) NodeKind() NodeKind { return KindRecordPattern }
 func (n *RecordPattern) isDartPattern() {}
 
 func (n *RecordPattern) isListPatternElement() {}
+
+func (n *RecordPattern) UnParenthesized() DartPattern {
+	return n
+}
+
+func (n *RecordPattern) Precedence() PatternPrecedence {
+	return patternPrecedence(n)
+}
 
 func (n *RecordPattern) LeftParenthesis() *scanner.Token { return n.leftParenthesis }
 
@@ -15431,6 +16180,31 @@ func (n *RegularFormalParameter) EndToken() *scanner.Token {
 	panic("ast: expected at least one non-null child")
 }
 
+func (n *RegularFormalParameter) FirstTokenAfterCommentAndMetadata() *scanner.Token {
+	if n.requiredKeyword != nil {
+		return n.requiredKeyword
+	}
+	if n.covariantKeyword != nil {
+		return n.covariantKeyword
+	}
+	if n.constFinalOrVarKeyword != nil {
+		return n.constFinalOrVarKeyword
+	}
+	if n.type_ != nil {
+		return n.type_.BeginToken()
+	}
+	if n.name != nil {
+		return n.name
+	}
+	if n.functionTypedSuffix != nil {
+		return n.functionTypedSuffix.BeginToken()
+	}
+	if n.defaultClause != nil {
+		return n.defaultClause.BeginToken()
+	}
+	panic("ast: expected at least one non-null child")
+}
+
 func (n *RegularFormalParameter) Offset() int { return n.BeginToken().Offset }
 
 func (n *RegularFormalParameter) End() int { return n.EndToken().End() }
@@ -15517,6 +16291,14 @@ func (n *RelationalPattern) NodeKind() NodeKind { return KindRelationalPattern }
 func (n *RelationalPattern) isDartPattern() {}
 
 func (n *RelationalPattern) isListPatternElement() {}
+
+func (n *RelationalPattern) UnParenthesized() DartPattern {
+	return n
+}
+
+func (n *RelationalPattern) Precedence() PatternPrecedence {
+	return patternPrecedence(n)
+}
 
 func (n *RelationalPattern) Operator() *scanner.Token { return n.operator }
 
@@ -15666,6 +16448,18 @@ func (n *RethrowExpression) FieldExpression() Expression {
 
 func (n *RethrowExpression) IsAssignable() bool {
 	return false
+}
+
+func (n *RethrowExpression) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *RethrowExpression) UnParenthesized() Expression {
+	return n
+}
+
+func (n *RethrowExpression) Precedence() Precedence {
+	return expressionPrecedence(n)
 }
 
 func (n *RethrowExpression) RethrowKeyword() *scanner.Token { return n.rethrowKeyword }
@@ -15862,6 +16656,18 @@ func (n *SetOrMapLiteral) IsAssignable() bool {
 	return false
 }
 
+func (n *SetOrMapLiteral) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *SetOrMapLiteral) UnParenthesized() Expression {
+	return n
+}
+
+func (n *SetOrMapLiteral) Precedence() Precedence {
+	return expressionPrecedence(n)
+}
+
 func (n *SetOrMapLiteral) ConstKeyword() *scanner.Token { return n.constKeyword }
 
 func (n *SetOrMapLiteral) SetConstKeyword(v *scanner.Token) { n.constKeyword = v }
@@ -16029,6 +16835,22 @@ func (n *SimpleIdentifier) IsAssignable() bool {
 	return true
 }
 
+func (n *SimpleIdentifier) Name() string {
+	return n.token.Lexeme()
+}
+
+func (n *SimpleIdentifier) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *SimpleIdentifier) UnParenthesized() Expression {
+	return n
+}
+
+func (n *SimpleIdentifier) Precedence() Precedence {
+	return expressionPrecedence(n)
+}
+
 func (n *SimpleIdentifier) Token() *scanner.Token { return n.token }
 
 func (n *SimpleIdentifier) BeginToken() *scanner.Token {
@@ -16098,6 +16920,26 @@ func (n *SimpleStringLiteral) FieldExpression() Expression {
 
 func (n *SimpleStringLiteral) IsAssignable() bool {
 	return false
+}
+
+func (n *SimpleStringLiteral) StringValue() *string {
+	return &n.value
+}
+
+func (n *SimpleStringLiteral) IsMultiline() bool {
+	return handSimpleStringLiteral_isMultiline(n)
+}
+
+func (n *SimpleStringLiteral) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *SimpleStringLiteral) UnParenthesized() Expression {
+	return n
+}
+
+func (n *SimpleStringLiteral) Precedence() Precedence {
+	return expressionPrecedence(n)
 }
 
 func (n *SimpleStringLiteral) Literal() *scanner.Token { return n.literal }
@@ -16235,6 +17077,26 @@ func (n *StringInterpolation) FieldExpression() Expression {
 
 func (n *StringInterpolation) IsAssignable() bool {
 	return false
+}
+
+func (n *StringInterpolation) StringValue() *string {
+	return nil
+}
+
+func (n *StringInterpolation) IsMultiline() bool {
+	return handStringInterpolation_isMultiline(n)
+}
+
+func (n *StringInterpolation) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *StringInterpolation) UnParenthesized() Expression {
+	return n
+}
+
+func (n *StringInterpolation) Precedence() Precedence {
+	return expressionPrecedence(n)
 }
 
 func (n *StringInterpolation) Elements() *NodeList[InterpolationElement] { return &n.elements }
@@ -16403,6 +17265,18 @@ func (n *SuperExpression) FieldExpression() Expression {
 
 func (n *SuperExpression) IsAssignable() bool {
 	return false
+}
+
+func (n *SuperExpression) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *SuperExpression) UnParenthesized() Expression {
+	return n
+}
+
+func (n *SuperExpression) Precedence() Precedence {
+	return expressionPrecedence(n)
 }
 
 func (n *SuperExpression) SuperKeyword() *scanner.Token { return n.superKeyword }
@@ -16604,6 +17478,22 @@ func (n *SuperFormalParameter) EndToken() *scanner.Token {
 		return n.name
 	}
 	return n.period
+}
+
+func (n *SuperFormalParameter) FirstTokenAfterCommentAndMetadata() *scanner.Token {
+	if n.requiredKeyword != nil {
+		return n.requiredKeyword
+	}
+	if n.covariantKeyword != nil {
+		return n.covariantKeyword
+	}
+	if n.constFinalOrVarKeyword != nil {
+		return n.constFinalOrVarKeyword
+	}
+	if n.type_ != nil {
+		return n.type_.BeginToken()
+	}
+	return n.superKeyword
 }
 
 func (n *SuperFormalParameter) Offset() int { return n.BeginToken().Offset }
@@ -16985,6 +17875,18 @@ func (n *SwitchExpression) IsAssignable() bool {
 	return false
 }
 
+func (n *SwitchExpression) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *SwitchExpression) UnParenthesized() Expression {
+	return n
+}
+
+func (n *SwitchExpression) Precedence() Precedence {
+	return expressionPrecedence(n)
+}
+
 func (n *SwitchExpression) SwitchKeyword() *scanner.Token { return n.switchKeyword }
 
 func (n *SwitchExpression) LeftParenthesis() *scanner.Token { return n.leftParenthesis }
@@ -17299,6 +18201,18 @@ func (n *SymbolLiteral) IsAssignable() bool {
 	return false
 }
 
+func (n *SymbolLiteral) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *SymbolLiteral) UnParenthesized() Expression {
+	return n
+}
+
+func (n *SymbolLiteral) Precedence() Precedence {
+	return expressionPrecedence(n)
+}
+
 func (n *SymbolLiteral) PoundSign() *scanner.Token { return n.poundSign }
 
 func (n *SymbolLiteral) Components() []*scanner.Token { return n.components }
@@ -17367,6 +18281,18 @@ func (n *ThisExpression) IsAssignable() bool {
 	return false
 }
 
+func (n *ThisExpression) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *ThisExpression) UnParenthesized() Expression {
+	return n
+}
+
+func (n *ThisExpression) Precedence() Precedence {
+	return expressionPrecedence(n)
+}
+
 func (n *ThisExpression) ThisKeyword() *scanner.Token { return n.thisKeyword }
 
 func (n *ThisExpression) BeginToken() *scanner.Token {
@@ -17433,6 +18359,18 @@ func (n *ThrowExpression) FieldExpression() Expression {
 
 func (n *ThrowExpression) IsAssignable() bool {
 	return false
+}
+
+func (n *ThrowExpression) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *ThrowExpression) UnParenthesized() Expression {
+	return n
+}
+
+func (n *ThrowExpression) Precedence() Precedence {
+	return expressionPrecedence(n)
 }
 
 func (n *ThrowExpression) ThrowKeyword() *scanner.Token { return n.throwKeyword }
@@ -17564,6 +18502,19 @@ func (n *TopLevelVariableDeclaration) BeginToken() *scanner.Token {
 
 func (n *TopLevelVariableDeclaration) EndToken() *scanner.Token {
 	return n.semicolon
+}
+
+func (n *TopLevelVariableDeclaration) FirstTokenAfterCommentAndMetadata() *scanner.Token {
+	if n.augmentKeyword != nil {
+		return n.augmentKeyword
+	}
+	if n.externalKeyword != nil {
+		return n.externalKeyword
+	}
+	if n.abstractKeyword != nil {
+		return n.abstractKeyword
+	}
+	return n.variables.BeginToken()
 }
 
 func (n *TopLevelVariableDeclaration) Offset() int { return n.BeginToken().Offset }
@@ -17828,6 +18779,18 @@ func (n *TypeLiteral) IsAssignable() bool {
 	return false
 }
 
+func (n *TypeLiteral) InConstantContext() bool {
+	return n.propInConstantContext()
+}
+
+func (n *TypeLiteral) UnParenthesized() Expression {
+	return n
+}
+
+func (n *TypeLiteral) Precedence() Precedence {
+	return expressionPrecedence(n)
+}
+
 func (n *TypeLiteral) Type() *NamedType { return n.type_ }
 
 func (n *TypeLiteral) SetType(v *NamedType) {
@@ -17948,6 +18911,13 @@ func (n *TypeParameter) EndToken() *scanner.Token {
 	}
 	if n.extendsKeyword != nil {
 		return n.extendsKeyword
+	}
+	return n.name
+}
+
+func (n *TypeParameter) FirstTokenAfterCommentAndMetadata() *scanner.Token {
+	if n.varianceKeyword != nil {
+		return n.varianceKeyword
 	}
 	return n.name
 }
@@ -18135,6 +19105,10 @@ func (n *VariableDeclaration) EndToken() *scanner.Token {
 	return n.name
 }
 
+func (n *VariableDeclaration) FirstTokenAfterCommentAndMetadata() *scanner.Token {
+	return n.name
+}
+
 func (n *VariableDeclaration) Offset() int { return n.BeginToken().Offset }
 
 func (n *VariableDeclaration) End() int { return n.EndToken().End() }
@@ -18266,6 +19240,22 @@ func (n *VariableDeclarationList) EndToken() *scanner.Token {
 	}
 	if n.lateKeyword != nil {
 		return n.lateKeyword
+	}
+	panic("ast: expected at least one non-null child")
+}
+
+func (n *VariableDeclarationList) FirstTokenAfterCommentAndMetadata() *scanner.Token {
+	if n.lateKeyword != nil {
+		return n.lateKeyword
+	}
+	if n.keyword != nil {
+		return n.keyword
+	}
+	if n.type_ != nil {
+		return n.type_.BeginToken()
+	}
+	if t := n.variables.BeginToken(); t != nil {
+		return t
 	}
 	panic("ast: expected at least one non-null child")
 }
@@ -18577,6 +19567,14 @@ func (n *WildcardPattern) NodeKind() NodeKind { return KindWildcardPattern }
 func (n *WildcardPattern) isDartPattern() {}
 
 func (n *WildcardPattern) isListPatternElement() {}
+
+func (n *WildcardPattern) UnParenthesized() DartPattern {
+	return n
+}
+
+func (n *WildcardPattern) Precedence() PatternPrecedence {
+	return patternPrecedence(n)
+}
 
 func (n *WildcardPattern) Keyword() *scanner.Token { return n.keyword }
 

@@ -107,6 +107,24 @@ final extras = [
   Extra('Expression', 'IsAssignable() bool', (n) => 'return ${const {'SimpleIdentifier', 'PrefixedIdentifier', 'IndexExpression', 'PropertyAccess'}.contains(n)}'),
   for (final m in ['IsNamed', 'IsOptional', 'IsOptionalNamed', 'IsOptionalPositional', 'IsPositional', 'IsRequired', 'IsRequiredNamed', 'IsRequiredPositional'])
     Extra('FormalParameter', '$m() bool', (n) => 'return n.kind.$m()'),
+  // What the formatter reads through the interfaces. A node that already has the
+  // member as a property keeps it; the others get the body here.
+  Extra('AnnotatedNode', 'Metadata() *NodeList[*Annotation]', (n) => 'return &n.metadata'),
+  Extra('AnnotatedNode', 'DocumentationComment() *Comment', (n) => 'return n.documentationComment'),
+  Extra('FunctionBody', 'Keyword() *scanner.Token', (n) => 'return nil'),
+  Extra('FunctionBody', 'Star() *scanner.Token', (n) => 'return nil'),
+  Extra('RecordTypeAnnotationField', 'Name() *scanner.Token', (n) => 'return n.name'),
+  Extra('Identifier', 'Name() string', (n) => n == 'SimpleIdentifier' ? 'return n.token.Lexeme()' : 'return n.prefix.Name() + "." + n.identifier.Name()'),
+  Extra('StringLiteral', 'StringValue() *string', (n) => const {
+        'SimpleStringLiteral': 'return &n.value',
+        'AdjacentStrings': 'return adjacentStringsValue(n)',
+      }[n] ?? 'return nil'),
+  Extra('SingleStringLiteral', 'IsMultiline() bool', (n) => 'return hand${n}_isMultiline(n)'),
+  Extra('Expression', 'InConstantContext() bool', (n) => 'return n.propInConstantContext()'),
+  Extra('Expression', 'UnParenthesized() Expression', (n) => n == 'ParenthesizedExpression' ? 'return unParenthesizedExpression(n)' : 'return n'),
+  Extra('Expression', 'Precedence() Precedence', (n) => 'return expressionPrecedence(n)'),
+  Extra('DartPattern', 'UnParenthesized() DartPattern', (n) => n == 'ParenthesizedPattern' ? 'return unParenthesizedPattern(n)' : 'return n'),
+  Extra('DartPattern', 'Precedence() PatternPrecedence', (n) => 'return patternPrecedence(n)'),
 ];
 
 final problems = <String>[];
@@ -420,6 +438,7 @@ import (
       for (final e in extras) {
         if (e.category == cat) accessors.add('\t${e.sig}');
       }
+      if (cat == 'AnnotatedNode') accessors.add('\tFirstTokenAfterCommentAndMetadata() *scanner.Token');
       out.write('type $cat interface {\n\tNode\n${supers.map((x) => '\t$x\n').join()}\tis$cat()\n${accessors.join('\n')}${accessors.isEmpty ? '' : '\n'}}\n\n');
     }
 
@@ -506,6 +525,11 @@ import (
       out.write(customEnd.containsKey(n) ? '\treturn ${customEnd[n]}\n' : endBody(cn, cls, props, ents));
       out.write('}\n\n');
     }
+    if (lineage(cn).contains('_AnnotatedNodeMixin')) {
+      out.write('func (n *$n) FirstTokenAfterCommentAndMetadata() *scanner.Token {\n');
+      out.write(beginBody(cn, cls, props, ents, skipComment: true));
+      out.write('}\n\n');
+    }
     if (customOffset.contains(n)) {
       out.write('func (n *$n) Offset() int { return 0 }\n\nfunc (n *$n) Length() int { return n.endToken.End() }\n\nfunc (n *$n) End() int { return n.Length() }\n\n');
     } else {
@@ -552,11 +576,11 @@ import (
     out.write('\trejectReplacement(old, replacement)\n}\n\n');
   }
 
-  String beginBody(String cn, Cls cls, List<Prop> props, List<Ent> ents) {
+  String beginBody(String cn, Cls cls, List<Prop> props, List<Ent> ents, {bool skipComment = false}) {
     final byName = {for (final p in props) p.name: p};
     final own = ownPart(cn, ents);
     final b = StringBuffer();
-    if (lineage(cn).contains('_AnnotatedNodeMixin')) {
+    if (!skipComment && lineage(cn).contains('_AnnotatedNodeMixin')) {
       b.write('\tif t := commentAndMetadataBegin(n.documentationComment, &n.metadata); t != nil {\n\t\treturn t\n\t}\n');
     }
     for (var i = 0; i < own.length; i++) {

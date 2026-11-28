@@ -31,23 +31,69 @@ type Feature struct {
 
 // FeatureSet is the set of language features enabled for a file.
 type FeatureSet struct {
-	flags []bool
+	flags    []bool
+	sdk      Version
+	enabled  []bool
+	disabled []bool
 }
 
 // Latest is the feature set of the newest language version, with no experiment flags.
-func Latest() *FeatureSet { return forVersion(CurrentVersion) }
+func Latest() *FeatureSet { return NewFeatureSet(CurrentVersion, nil) }
 
-func forVersion(v Version) *FeatureSet {
-	flags := make([]bool, len(Features))
-	for _, f := range Features {
-		if f.ReleaseVersion != nil && v.Compare(*f.ReleaseVersion) >= 0 {
-			flags[f.Index] = true
+// NewFeatureSet is FeatureSet.fromEnableFlags2: the features of language version
+// sdk plus the experiments named in flags ("name" enables, "no-name" disables,
+// the last of a name wins, unknown names are ignored).
+func NewFeatureSet(sdk Version, flags []string) *FeatureSet {
+	explicit := map[int]bool{}
+	for _, flag := range flags {
+		name, value := flag, true
+		if len(flag) > 3 && flag[:3] == "no-" {
+			name, value = flag[3:], false
+		}
+		for _, f := range Features {
+			if f.EnableString == name {
+				explicit[f.Index] = value
+			}
 		}
 	}
-	return &FeatureSet{flags}
+	enabled := make([]bool, len(Features))
+	disabled := make([]bool, len(Features))
+	for i, v := range explicit {
+		if v {
+			enabled[i] = true
+		} else {
+			disabled[i] = true
+		}
+	}
+	return &FeatureSet{flags: restrictFlags(sdk, enabled, disabled, sdk), sdk: sdk, enabled: enabled, disabled: disabled}
+}
+
+// restrictFlags is restrictEnableFlagsToVersion.
+func restrictFlags(sdk Version, enabled, disabled []bool, version Version) []bool {
+	decoded := make([]bool, len(Features))
+	for _, f := range Features {
+		if disabled[f.Index] {
+			continue
+		}
+		if f.ReleaseVersion != nil && version.Compare(*f.ReleaseVersion) >= 0 {
+			decoded[f.Index] = true
+		}
+		if enabled[f.Index] {
+			if f.ExperimentalReleaseVersion == nil {
+				if version.Compare(sdk) == 0 {
+					decoded[f.Index] = true
+				}
+			} else if version.Compare(*f.ExperimentalReleaseVersion) >= 0 || version.Compare(sdk) >= 0 {
+				decoded[f.Index] = true
+			}
+		}
+	}
+	return decoded
 }
 
 func (s *FeatureSet) IsEnabled(f *Feature) bool { return s.flags[f.Index] }
 
 // RestrictToVersion is the feature set code at language version v sees.
-func (s *FeatureSet) RestrictToVersion(v Version) *FeatureSet { return forVersion(v) }
+func (s *FeatureSet) RestrictToVersion(v Version) *FeatureSet {
+	return &FeatureSet{flags: restrictFlags(s.sdk, s.enabled, s.disabled, v), sdk: s.sdk, enabled: s.enabled, disabled: s.disabled}
+}

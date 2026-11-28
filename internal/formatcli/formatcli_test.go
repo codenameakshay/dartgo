@@ -1,0 +1,193 @@
+package formatcli
+
+import (
+	"os"
+	"path/filepath"
+	"reflect"
+	"strings"
+	"testing"
+
+	"github.com/codenameakshay/dartgo/internal/format"
+)
+
+func TestParseYAML(t *testing.T) {
+	src := `# comment
+include: package:lints/recommended.yaml   # trailing
+analyzer:
+  exclude:
+    - "build/**"
+    - 'lib/gen/*.dart'
+  errors: {a: ignore, b: "x # y"}
+linter:
+  rules:
+  - one
+  - two: false
+formatter:
+  page_width: 120
+  trailing_commas: preserve
+empty:
+list: [1, 2.5, true, null, 'a''b']
+`
+	got, err := parseYAML(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]any{
+		"include": "package:lints/recommended.yaml",
+		"analyzer": map[string]any{
+			"exclude": []any{"build/**", "lib/gen/*.dart"},
+			"errors":  map[string]any{"a": "ignore", "b": "x # y"},
+		},
+		"linter":    map[string]any{"rules": []any{"one", map[string]any{"two": false}}},
+		"formatter": map[string]any{"page_width": 120, "trailing_commas": "preserve"},
+		"empty":     nil,
+		"list":      []any{1, 2.5, true, nil, "a'b"},
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %#v\nwant %#v", got, want)
+	}
+}
+
+func TestParseYAMLNested(t *testing.T) {
+	got, err := parseYAML("a:\n  - x: 1\n    y: 2\n  - z\n  -\n    - q\nb: |\n  text\n  more\nc: after\n")
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := map[string]any{
+		"a": []any{map[string]any{"x": 1, "y": 2}, "z", []any{"q"}},
+		"b": "text\nmore\n",
+		"c": "after",
+	}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %#v\nwant %#v", got, want)
+	}
+}
+
+func TestParseYAMLNonMapAndErrors(t *testing.T) {
+	if v, err := parseYAML("# nothing\n"); v != nil || err != nil {
+		t.Fatal(v, err)
+	}
+	if v, _ := parseYAML("just text"); v != "just text" {
+		t.Fatal(v)
+	}
+	if _, err := parseYAML("a:\n    b: 1\n  c: 2\n"); err == nil {
+		t.Fatal("expected indentation error")
+	}
+}
+
+func TestMerge(t *testing.T) {
+	d := map[string]any{"f": map[string]any{"page_width": 100, "trailing_commas": "preserve"}, "l": []any{"a", "b"}, "r": []any{"x"}}
+	o := map[string]any{"f": map[string]any{"page_width": 120, "trailing_commas": nil}, "l": []any{"b", "c"}, "r": map[string]any{"y": true}}
+	got := merge(d, o).(map[string]any)
+	want := map[string]any{"f": map[string]any{"page_width": 120, "trailing_commas": "preserve"}, "l": []any{"a", "b", "c"}, "r": map[string]any{"x": true, "y": true}}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %#v\nwant %#v", got, want)
+	}
+}
+
+func write(t *testing.T, path, content string) {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestConfigResolution(t *testing.T) {
+	dir, _ := filepath.EvalSymlinks(t.TempDir())
+	write(t, dir+"/pkg/.dart_tool/package_config.json", `{"configVersion":2,"packages":[
+	  {"name":"app","rootUri":"../","packageUri":"lib/","languageVersion":"3.9"},
+	  {"name":"shared","rootUri":"../../shared","packageUri":"lib/","languageVersion":"3.2"}]}`)
+	write(t, dir+"/pkg/analysis_options.yaml", "include: package:shared/base.yaml\nformatter:\n  page_width: 90\n")
+	write(t, dir+"/shared/lib/base.yaml", "include: ../inner.yaml\nformatter:\n  page_width: 70\n  trailing_commas: preserve\n")
+	write(t, dir+"/shared/inner.yaml", "formatter:\n  page_width: 60\n")
+	write(t, dir+"/pkg/lib/a.dart", "")
+	var warnings []string
+	c := newConfigCache(func(f string, a ...any) { warnings = append(warnings, f) })
+	file := dir + "/pkg/lib/a.dart"
+	if v := c.findLanguageVersion(file, file); v == nil || *v != (format.Version{Major: 3, Minor: 9}) {
+		t.Fatalf("version %v", v)
+	}
+	o := c.findFormatterOptions(file)
+	if o.pageWidth != 90 || o.trailingCommas == nil || *o.trailingCommas != format.TrailingCommasPreserve {
+		t.Fatalf("options %+v", o)
+	}
+	if len(warnings) != 0 {
+		t.Fatal(warnings)
+	}
+	// A file outside any package has no version and no options.
+	other := dir + "/none/x.dart"
+	write(t, other, "")
+	if v := c.findLanguageVersion(other, other); v != nil {
+		t.Fatalf("version %v", v)
+	}
+	if o := c.findFormatterOptions(other); o.pageWidth != 0 || o.trailingCommas != nil {
+		t.Fatalf("options %+v", o)
+	}
+}
+
+func TestConfigUnresolvedPackageInclude(t *testing.T) {
+	dir, _ := filepath.EvalSymlinks(t.TempDir())
+	write(t, dir+"/analysis_options.yaml", "include: package:nope/x.yaml\nformatter:\n  page_width: 90\n")
+	write(t, dir+"/a.dart", "")
+	var warnings []string
+	c := newConfigCache(func(f string, a ...any) { warnings = append(warnings, f) })
+	if o := c.findFormatterOptions(dir + "/a.dart"); o.pageWidth != 0 {
+		t.Fatalf("options %+v", o)
+	}
+	if len(warnings) != 1 || !strings.Contains(warnings[0], "Package resolution error") {
+		t.Fatal(warnings)
+	}
+}
+
+func TestParseArgs(t *testing.T) {
+	p, msg := parseArgs([]string{"lib", "-o", "none", "--page-width=100", "-hv", "--set-exit-if-changed", "--", "-x"})
+	if msg != "" {
+		t.Fatal(msg)
+	}
+	if p.opt("output", "") != "none" || p.opt("page-width", "") != "100" || !p.flags["help"] || !p.flags["verbose"] || !p.flags["set-exit-if-changed"] {
+		t.Fatalf("%+v", p)
+	}
+	if !reflect.DeepEqual(p.rest, []string{"lib", "-x"}) {
+		t.Fatal(p.rest)
+	}
+	for in, want := range map[string]string{
+		"--bogus":                 `Could not find an option named "--bogus".`,
+		"-x":                      `Could not find an option or flag "-x".`,
+		"--output=foo":            `"foo" is not an allowed value for option "--output".`,
+		"-ofoo":                   `"foo" is not an allowed value for option "-o".`,
+		"--set-exit-if-changed=1": `Flag option "--set-exit-if-changed" should not be given a value.`,
+		"--language-version":      `Missing argument for "--language-version".`,
+	} {
+		if _, msg := parseArgs([]string{in}); msg != want {
+			t.Errorf("%s: got %q want %q", in, msg, want)
+		}
+	}
+}
+
+func TestListDartFiles(t *testing.T) {
+	dir := t.TempDir()
+	for _, f := range []string{"b.dart", "a.dart", "z/c.dart", ".hid/d.dart", "lib/.x/e.dart", "n.txt", "Q.dart", "a/b.dart"} {
+		write(t, filepath.Join(dir, f), "")
+	}
+	os.Symlink(filepath.Join(dir, "z"), filepath.Join(dir, "link"))
+	os.Symlink(filepath.Join(dir, "a.dart"), filepath.Join(dir, "l.dart"))
+	rel := func(fs []string) (out []string) {
+		for _, f := range fs {
+			out = append(out, strings.TrimPrefix(f, dir+"/"))
+		}
+		return
+	}
+	got := rel(listDartFiles(dir, false))
+	want := []string{"Q.dart", "a.dart", "a/b.dart", "b.dart", "z/c.dart"}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %v want %v", got, want)
+	}
+	got = rel(listDartFiles(dir, true))
+	want = []string{"Q.dart", "a.dart", "a/b.dart", "b.dart", "l.dart", "link/c.dart", "z/c.dart"}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("follow: got %v want %v", got, want)
+	}
+}

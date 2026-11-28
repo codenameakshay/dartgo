@@ -110,8 +110,18 @@ func scannerConfiguration(fs *features.FeatureSet) *scanner.ScannerConfiguration
 }
 
 // ParseString parses a file like the analyzer's parseString with the latest feature set.
-func ParseString(data []byte) (res Result) {
-	source := Decode(data)
+func ParseString(data []byte) Result {
+	return parseSource(Decode(data), features.Latest())
+}
+
+// ParseStringWith parses source text as the analyzer's parseString does with
+// FeatureSet.fromEnableFlags2(sdkLanguageVersion: version, flags: flags). The text
+// is parsed as given: it must be valid UTF-8, and a byte order mark is not dropped.
+func ParseStringWith(source string, version features.Version, flags []string) Result {
+	return parseSource(source, features.NewFeatureSet(version, flags))
+}
+
+func parseSource(source string, fs *features.FeatureSet) (res Result) {
 	res.Source = source
 	reporter := diagnostic.NewReporter()
 	defer func() {
@@ -123,7 +133,6 @@ func ParseString(data []byte) (res Result) {
 			res.Threw = true
 		}
 	}()
-	fs := features.Latest()
 	forOverriding := fs
 	var override *features.Version
 	changed := func(sc *scanner.Utf8BytesScanner, versionToken *scanner.Token) {

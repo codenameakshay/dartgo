@@ -8,10 +8,23 @@ import (
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
+// Type is the analyzer's DiagnosticType of a code.
+type Type int
+
+const (
+	TypeUnknown Type = iota
+	TypeCompileTimeError
+	TypeHint
+	TypeStaticWarning
+	TypeSyntacticError
+	TypeTodo
+)
+
 // Code is a diagnostic code with its message template; {0}, {1} stand for arguments.
 type Code struct {
 	Name    string
 	Problem string
+	Type    Type
 }
 
 // CodeWithArguments is a code that takes arguments through WithArguments.
