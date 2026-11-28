@@ -1,5 +1,3 @@
-//go:build resolvewip
-
 package resolve
 
 import . "github.com/codenameakshay/dartgo/internal/model"

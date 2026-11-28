@@ -15,7 +15,7 @@ ENV = dict(os.environ, PATH='/opt/homebrew/bin:' + os.environ['PATH'])
 
 
 def build():
-    p = subprocess.run(['go', 'build', '-tags', 'resolvewip', '-gcflags=-e', './internal/resolve'], cwd=REPO, capture_output=True, text=True, env=ENV)
+    p = subprocess.run(['go', 'build', '-gcflags=-e', './internal/resolve'], cwd=REPO, capture_output=True, text=True, env=ENV)
     return p.stdout + p.stderr
 
 

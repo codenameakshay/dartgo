@@ -1,5 +1,3 @@
-//go:build resolvewip
-
 package main
 
 import (

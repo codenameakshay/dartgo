@@ -82,6 +82,8 @@ def convert(s):
         s = s.replace('package resolve\n', 'package resolve\n\nimport (\n' + IMPORTS + ')\n', 1)
     head, sep, body = s.partition('\n)\n')
     body = CLASH_RE.sub(r'AST\1', body)
+    # a type switch case or the last type of a case list ends in ':' too
+    body = re.sub(r'(\bcase [^\n:]*?)(?<![.\w])(' + '|'.join(AST_CLASH) + r'):', r'\1AST\2:', body)
     # the visitor base classes are marker interfaces (hand.go)
     body = re.sub(r'\b(AstVisitor|RecursiveAstVisitor|GeneralizingAstVisitor|ThrowingAstVisitor|SimpleAstVisitor)\[[^\]]*\]', r'\1', body)
     body = node_methods(body)
@@ -97,8 +99,6 @@ def convert(s):
     return head + sep + body
 
 
-# Until the package compiles, its files build only with -tags resolvewip.
-WIP = '//go:build resolvewip\n\n'
 
 
 def main():
@@ -124,7 +124,7 @@ def main():
         elif base != 'portrt_gen':
             s = convert(s)
         with open(os.path.join(ROOT, base + '.go'), 'w') as f:
-            f.write(WIP + s)
+            f.write(s)
 
 
 if __name__ == '__main__':

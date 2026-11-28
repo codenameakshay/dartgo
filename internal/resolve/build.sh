@@ -15,5 +15,5 @@ if [ "${1:-}" = gen ]; then
   python3 internal/resolve/fixerrs.py
 fi
 gofmt -w internal/resolve
-go build -tags resolvewip -gcflags=-e ./internal/resolve >out/resolve-build.txt 2>&1 || true
+go build -gcflags=-e ./internal/resolve >out/resolve-build.txt 2>&1 || true
 grep -c '^internal/resolve' out/resolve-build.txt || true
