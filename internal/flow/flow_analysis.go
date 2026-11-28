@@ -2782,7 +2782,7 @@ func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) For_bod
 	}
 	var context _WhileContext = new_WhileContext(this.f__current.Reachable().Parent(), conditionInfo.IfFalse())
 	this.f__stack = append(this.f__stack, context)
-	if any(node) != nil {
+	if !isAbsentArgument(node) {
 		this.f__statementToContext[node] = context
 	}
 	this.f__current = conditionInfo.IfTrue()
@@ -3483,7 +3483,7 @@ func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) SwitchS
 	this.f__current = this.f__current.Split()
 	var context _SwitchStatementContext = new_SwitchStatementContext(this.f__current.Reachable().Parent(), this.f__current, matchedValueInfo)
 	this.f__stack = append(this.f__stack, context)
-	if any(switchStatement) != nil {
+	if !isAbsentArgument(switchStatement) {
 		this.f__statementToContext[switchStatement] = context
 	}
 }
@@ -3535,11 +3535,11 @@ func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) TryCatc
 func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) TryCatchStatement_catchBegin(exceptionVariable Variable, stackTraceVariable Variable) {
 	var context _TryContext = rtLast(this.f__stack).(_TryContext)
 	this.f__current = context._beforeCatch()
-	if any(exceptionVariable) != nil {
+	if !isAbsentArgument(exceptionVariable) {
 		var exceptionVariableKey int = this.f_promotionKeyStore.KeyForVariable(exceptionVariable)
 		this.f__current = this.f__current.Declare(this.self, exceptionVariableKey, true)
 	}
-	if any(stackTraceVariable) != nil {
+	if !isAbsentArgument(stackTraceVariable) {
 		var stackTraceVariableKey int = this.f_promotionKeyStore.KeyForVariable(stackTraceVariable)
 		this.f__current = this.f__current.Declare(this.self, stackTraceVariableKey, true)
 	}
@@ -4113,7 +4113,7 @@ func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) _nullAw
 	} else {
 		nullAwareExpressionInfo = nil
 	}
-	if any(guardVariable) != nil {
+	if !isAbsentArgument(guardVariable) {
 		var promotionKey int = this.f_promotionKeyStore.KeyForVariable(guardVariable)
 		var nonNullType SharedTypeView = this.f_operations.PromoteToNonNull(targetType)
 		this.f__current = this.f__current.UpdatePromotionInfo(this.self, promotionKey, NewPromotionModel(true, nil, func() []SharedTypeView {
