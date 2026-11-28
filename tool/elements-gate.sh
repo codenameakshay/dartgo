@@ -6,9 +6,12 @@
 #   selected  (default) the fixtures TestElementsSelection selects, minus the names in
 #             tool/elements-excluded.txt (`name  # reason` lines); exits 1 on any failure
 #   excluded  every other fixture; only reports how many pass
-# A name-filter (grep pattern) narrows the list. Batches of 50 fixtures run through
-# ~/.cache/dartgo/heavy.sh; the full log is out/elements-gate-<mode>.log.
+# A name-filter (grep pattern) narrows the list. The full log is out/elements-gate-<mode>.log.
 set -eu
+# The whole run holds one ~/.cache/dartgo/heavy.sh slot and checks one fixture at a time.
+if [ -z "${DARTGO_IN_HEAVY:-}" ]; then
+  DARTGO_IN_HEAVY=1 exec "${DARTGO_HEAVY:-$HOME/.cache/dartgo/heavy.sh}" "$0" "$@"
+fi
 cd "$(dirname "$0")/.."
 repo=$PWD
 mode=${1:-selected}
@@ -16,7 +19,6 @@ filter=${2:-}
 export PATH="/opt/homebrew/bin:$PATH"
 : "${DARTGO_SDK:=$HOME/fvm/versions/stable/bin/cache/dart-sdk}"
 export DARTGO_SDK
-heavy=${DARTGO_HEAVY:-$HOME/.cache/dartgo/heavy.sh}
 fixtures=testdata/fixtures/summary-elements
 mkdir -p out
 DARTGO_SELECT_OUT=$repo/out/elements-selected.txt go test ./cmd/dartgo -run TestElementsSelection -count=1 >/dev/null
@@ -37,7 +39,7 @@ log=out/elements-gate-$mode.log
 run_batch() {
   [ -n "$1" ] || return 0
   # shellcheck disable=SC2086
-  DARTGO_PREBUILT=1 "$heavy" tool/conformance.sh elements $1 >> "$log" 2>&1 || true
+  DARTGO_PREBUILT=1 tool/conformance.sh elements $1 >> "$log" 2>&1 || true
 }
 batch=
 n=0
