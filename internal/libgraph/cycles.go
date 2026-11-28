@@ -127,6 +127,12 @@ func (w *walker) walk(start *node) {
 
 // ComputeCycles computes the library cycle of each library in roots, in order.
 func (g *Graph) ComputeCycles(roots []*File) {
+	for _, c := range g.Cycles {
+		for _, f := range c.Libraries {
+			f.cycle = nil
+		}
+	}
+	g.Cycles = nil
 	for _, r := range roots {
 		w := &walker{g: g, nodes: map[*File]*node{}}
 		w.walk(w.node(r))

@@ -493,7 +493,7 @@ func dumpFile(b *strings.Builder, p Paths, g *libgraph.Graph, f *libgraph.File) 
 	for _, e := range entries {
 		e.write()
 	}
-	if f.CoreImport != nil {
+	if f.IsLibrary() && f.CoreImport != nil {
 		fmt.Fprintf(b, "    import \"dart:core\" implicit -> %s\n", res(p, f.CoreImport.SelectedURI()))
 	}
 	for _, d := range f.DocImports {
@@ -510,8 +510,13 @@ func dumpGraph(b *strings.Builder, p Paths, g *libgraph.Graph, analyzed []string
 
 	seen := map[*libgraph.File]bool{}
 	var roots []*libgraph.File
+	var recovered []*libgraph.File
 	for _, path := range analyzed {
-		if lib := g.LibraryOf(g.Add(path)); lib != nil && !seen[lib] {
+		f := g.Add(path)
+		lib := g.AnalysisLibraryOf(f)
+		if lib.IsPart() {
+			recovered = append(recovered, lib)
+		} else if !seen[lib] {
 			seen[lib] = true
 			roots = append(roots, lib)
 		}
@@ -568,4 +573,29 @@ func dumpGraph(b *strings.Builder, p Paths, g *libgraph.Graph, analyzed []string
 	}
 	fmt.Fprintf(b, "  totals files=%d libraries=%d cycles=%d roots=%d parts=%d part-of-name=%d part-of-uri=%d orphan-parts=%d largest-cycles=[%s]\n",
 		len(files), libraries, len(g.Cycles), len(roots), parts, partsOfName, partsOfURI, orphans, strings.Join(ts, ","))
+
+	if len(recovered) != 0 {
+		roots = append(roots, recovered...)
+		sort.Slice(roots, func(i, j int) bool { return roots[i].Path < roots[j].Path })
+		g.ComputeCycles(roots)
+	}
+	dumpSchedule(b, p, g.Cycles)
+}
+
+func dumpSchedule(b *strings.Builder, p Paths, cycles []*libgraph.Cycle) {
+	fmt.Fprintf(b, "\n  schedule %d\n", len(cycles))
+	for _, c := range cycles {
+		deps := make([]string, 0, len(c.Deps))
+		for _, dep := range c.Deps {
+			deps = append(deps, strconv.Itoa(dep.Index))
+		}
+		fmt.Fprintf(b, "  step %d deps=[%s]\n", c.Index, strings.Join(deps, ","))
+		for _, lib := range c.Libraries {
+			var units []string
+			for _, f := range libgraph.FileKinds(lib) {
+				units = append(units, q(p.FileURI(f.URI)))
+			}
+			fmt.Fprintf(b, "    link %s recovered=%v units=[%s]\n", p.FileURI(lib.URI), lib.IsPart(), strings.Join(units, ","))
+		}
+	}
 }

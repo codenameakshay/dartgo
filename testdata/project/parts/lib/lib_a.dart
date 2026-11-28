@@ -1,6 +1,8 @@
 library lib_a;
 import 'a_part1.dart';
 part 'a_part1.dart';
+part 'z_order.dart';
+part 'a_order.dart';
 part 'shared.dart';
 part 'missing_part.dart';
 part 'not_part.dart';

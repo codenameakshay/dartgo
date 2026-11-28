@@ -81,7 +81,7 @@ type File struct {
 	PartTarget *File
 
 	Imports    []*DirectiveState
-	CoreImport *DirectiveState
+	CoreImport *DirectiveState // implicit import when linked as a library, including recovery
 	Exports    []*DirectiveState
 	Parts      []*DirectiveState
 	DocImports []*DirectiveState
@@ -361,7 +361,7 @@ func (g *Graph) resolve(f *File) {
 	for _, d := range u.Imports {
 		f.Imports = append(f.Imports, g.state(f, d))
 	}
-	if f.Kind == Library && f.URIString() != "dart:core" && !u.HasDartCoreImport {
+	if f.URIString() != "dart:core" && !u.HasDartCoreImport {
 		core := "dart:core"
 		f.CoreImport = g.state(f, Directive{Offset: -1, URI: &core})
 	}
