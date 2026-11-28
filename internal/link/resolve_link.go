@@ -82,7 +82,7 @@ func resolveConstantVariable(linker *linkerObj, analysisOptions resolve.Analysis
 	fragment := constantInitializer.Fragment()
 	node := linker.GetLinkingNode(fragment.(FragmentImpl)).(*ast.VariableDeclaration)
 	astResolver := resolve.NewAstResolver(linker.self, fragment.LibraryFragment().(LibraryFragmentImpl), node.InitializerScope(), analysisOptions, nil, nil)
-	astResolver.ResolveExpression(func() ast.Expression { return node.Initializer() }, element.Type(), primaryConstructorParametersInScope(element))
+	astResolver.ResolveExpression(func() ast.Expression { return node.Initializer() }, element.Type().(TypeImpl), primaryConstructorParametersInScope(element))
 	fragment.SetConstantInitializer(node.Initializer())
 }
 
