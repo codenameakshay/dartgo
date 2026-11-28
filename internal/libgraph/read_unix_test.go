@@ -14,7 +14,7 @@ func TestReadSourceRejectsSpecialFiles(t *testing.T) {
 		t.Fatal(err)
 	}
 	for _, path := range []string{"/dev/null", path} {
-		if _, err := readSource(path); err == nil {
+		if _, err := readSource(path, new([]byte)); err == nil {
 			t.Errorf("accepted %s as source", path)
 		}
 	}
