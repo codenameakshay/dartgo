@@ -52,7 +52,7 @@ func NewAstNodeVisitor(style *FormattingStyle, lineInfo *LineInfo, source *Sourc
 //
 // This is the only method that should be called externally. Everything else is
 // effectively private.
-func (v *AstNodeVisitor) Run(source *SourceCode, node ast.Node) string {
+func (v *AstNodeVisitor) Run(source *SourceCode, node ast.Node) *SourceCode {
 	// Always treat the code being formatted as contained in a sequence, even if
 	// we aren't formatting an entire compilation unit. That way, comments before
 	// and after the node are handled properly.

@@ -1,4 +1,4 @@
-// Port of front_end/piece_writer.dart. Selection support is not ported.
+// Port of front_end/piece_writer.dart.
 package format
 
 import (
@@ -27,10 +27,15 @@ type PieceWriter struct {
 	pendingSpace bool
 
 	visitor *AstNodeVisitor
+
+	// passedSelectionStart and passedSelectionEnd record that the markers have been
+	// placed in some piece, even if they lie between two tokens in the input.
+	passedSelectionStart, passedSelectionEnd bool
+	selectionEnd                             int // end of the selection without trailing whitespace; -1 until needed
 }
 
 func NewPieceWriter(source *SourceCode, comments *CommentWriter) *PieceWriter {
-	return &PieceWriter{source: source, comments: comments}
+	return &PieceWriter{source: source, comments: comments, selectionEnd: -1}
 }
 
 // BindVisitor wires the PieceWriter to the AstNodeVisitor so it can visit nodes.
@@ -60,7 +65,7 @@ func (w *PieceWriter) Token(token *scanner.Token, spaceBefore, spaceAfter, soft 
 			w.pendingSpace = false
 		}
 
-		code.Append(token.Lexeme(), false)
+		w.write(&code.TextPiece, token.Lexeme(), token.Offset, false)
 	} else {
 		w.beginCodeToken(token, soft)
 	}
@@ -75,7 +80,7 @@ func (w *PieceWriter) MultilineToken(token *scanner.Token, soft bool) {
 	comments := w.comments.CommentsBefore(token)
 
 	piece := NewCodePiece(w.splitComments(comments, token), w.visitor.Style.UseSoftOverflow() && soft)
-	piece.Append(token.Lexeme(), true)
+	w.write(&piece.TextPiece, token.Lexeme(), token.Offset, true)
 
 	w.previousCode = piece
 
@@ -222,7 +227,7 @@ func (w *PieceWriter) CommentPiece(comment *SourceComment, trailingWhitespace Wh
 		piece, text = p, &p.TextPiece
 	}
 
-	text.Append(comment.Text, comment.Type.MayBeMultiline())
+	w.write(text, comment.Text, comment.Offset, comment.Type.MayBeMultiline())
 	return piece
 }
 
@@ -271,7 +276,7 @@ func (w *PieceWriter) makeCodePiece(token *scanner.Token, discardedToken *scanne
 	}
 
 	piece := NewCodePiece(w.splitComments(comments, token), w.visitor.Style.UseSoftOverflow() && soft)
-	piece.Append(token.Lexeme(), false)
+	w.write(&piece.TextPiece, token.Lexeme(), token.Offset, false)
 
 	w.previousCode = piece
 	return piece
@@ -314,8 +319,74 @@ func (w *PieceWriter) splitComments(comments *CommentSequence, token *scanner.To
 	return leadingComments
 }
 
+// write appends text, which starts at offset in the original source, to piece and
+// notes any selection markers inside it.
+func (w *PieceWriter) write(piece *TextPiece, text string, offset int, multiline bool) {
+	if !w.source.HasSelection {
+		piece.Append(text, multiline)
+		return
+	}
+	length := Length16(text)
+	piece.appendSelection(text, multiline, w.findSelectionStartWithin(offset, length), w.findSelectionEndWithin(offset, length))
+}
+
+func (w *PieceWriter) findSelectionStartWithin(position, length int) int {
+	if w.passedSelectionStart {
+		return -1
+	}
+	relativeStart := w.source.SelectionStart - position
+	// Push a start in the whitespace before this text to the beginning of the text.
+	relativeStart = max(relativeStart, 0)
+	// A start right at the end of the token belongs to the next token, which moves it
+	// past any whitespace in between.
+	if relativeStart >= length {
+		return -1
+	}
+	w.passedSelectionStart = true
+	return relativeStart
+}
+
+func (w *PieceWriter) findSelectionEndWithin(position, length int) int {
+	if w.passedSelectionEnd {
+		return -1
+	}
+	if w.selectionEnd < 0 {
+		w.selectionEnd = w.findSelectionEnd()
+	}
+	relativeEnd := max(w.selectionEnd-position, 0)
+	// Unlike the start, an end right at the end of this text is reached here, so it is
+	// pulled tight to the text instead of pushed past the whitespace.
+	if relativeEnd > length {
+		return -1
+	}
+	// A selection entirely in whitespace between two tokens would end before it
+	// starts: push the end to the next token where the start also goes.
+	if relativeEnd == length && w.selectionEnd == w.source.SelectionStart {
+		return -1
+	}
+	w.passedSelectionEnd = true
+	return relativeEnd
+}
+
+// findSelectionEnd is the end of the selection with trailing whitespace removed.
+func (w *PieceWriter) findSelectionEnd() int {
+	start := w.source.SelectionStart
+	end := start + w.source.SelectionLength
+	if end == Length16(w.source.Text) {
+		return end
+	}
+	for end > start {
+		c := w.source.Substring(end-1, end)
+		if c != " " && c != "\t" && c != "\n" && c != "\r" {
+			break
+		}
+		end--
+	}
+	return end
+}
+
 // Finish finishes writing and returns the final formatted output.
-func (w *PieceWriter) Finish(style *FormattingStyle, source *SourceCode, rootPiece Piece) string {
+func (w *PieceWriter) Finish(style *FormattingStyle, source *SourceCode, rootPiece Piece) *SourceCode {
 	cache := NewSolutionCache(style)
 	solver := NewSolver(cache, style.PageWidth, style.LeadingIndent, style.LeadingIndent)
 
