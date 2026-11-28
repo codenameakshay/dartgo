@@ -20,12 +20,13 @@ func NewTypeTestPiece(expression, operator, typ Piece, canBlockSplit bool) *Type
 	return p
 }
 
+var typeTestPieceStates = [...][]State{
+	0: {StateSplit},
+	1: {typeTestPieceBlockSplitExpression, StateSplit},
+}
+
 func (p *TypeTestPiece) AdditionalStates() []State {
-	var states []State
-	if p.CanBlockSplit {
-		states = append(states, typeTestPieceBlockSplitExpression)
-	}
-	return append(states, StateSplit)
+	return typeTestPieceStates[b2i(p.CanBlockSplit)<<0]
 }
 
 func (p *TypeTestPiece) Format(writer *CodeWriter, state State) {

@@ -23,12 +23,13 @@ func NewClausePiece(header Piece, clauses []Piece, allowLeadingClause bool) *Cla
 	return p
 }
 
+var clausePieceStates = [...][]State{
+	0: {StateSplit},
+	1: {clausePieceBetweenClauses, StateSplit},
+}
+
 func (p *ClausePiece) AdditionalStates() []State {
-	var states []State
-	if p.AllowLeadingClause {
-		states = append(states, clausePieceBetweenClauses)
-	}
-	return append(states, StateSplit)
+	return clausePieceStates[b2i(p.AllowLeadingClause)<<0]
 }
 
 func (p *ClausePiece) AllowedChildShapes(state State, child Piece) ShapeSet {

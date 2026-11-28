@@ -22,8 +22,10 @@ func NewTypeParameterBoundPiece(typeParameter, bound Piece) *TypeParameterBoundP
 	return p
 }
 
+var typeParameterBoundPieceStates = []State{typeParameterBoundPieceInsideBound, typeParameterBoundPieceBeforeExtends}
+
 func (p *TypeParameterBoundPiece) AdditionalStates() []State {
-	return []State{typeParameterBoundPieceInsideBound, typeParameterBoundPieceBeforeExtends}
+	return typeParameterBoundPieceStates
 }
 
 func (p *TypeParameterBoundPiece) AllowedChildShapes(state State, child Piece) ShapeSet {

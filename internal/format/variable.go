@@ -25,15 +25,15 @@ func NewVariablePiece(header Piece, variables []Piece, hasType, is3Dot7 bool) *V
 	return p
 }
 
+var variablePieceStates = [...][]State{
+	0: {},
+	1: {variablePieceBetweenVariables},
+	2: {variablePieceAfterType},
+	3: {variablePieceBetweenVariables, variablePieceAfterType},
+}
+
 func (p *VariablePiece) AdditionalStates() []State {
-	var states []State
-	if len(p.Variables) > 1 {
-		states = append(states, variablePieceBetweenVariables)
-	}
-	if p.HasType {
-		states = append(states, variablePieceAfterType)
-	}
-	return states
+	return variablePieceStates[b2i(len(p.Variables) > 1)<<0+b2i(p.HasType)<<1]
 }
 
 func (p *VariablePiece) AllowedChildShapes(state State, child Piece) ShapeSet {

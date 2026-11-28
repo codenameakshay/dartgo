@@ -55,15 +55,15 @@ func newChainPieceBase(target Piece, calls []*ChainCall, cascade bool, leadingPr
 	}
 }
 
+var chainPieceStates = [...][]State{
+	0: {StateSplit},
+	1: {ChainPieceBlockFormatTrailingCall, StateSplit},
+	2: {ChainPieceSplitAfterProperties, StateSplit},
+	3: {ChainPieceBlockFormatTrailingCall, ChainPieceSplitAfterProperties, StateSplit},
+}
+
 func (c *ChainPiece) AdditionalStates() []State {
-	var states []State
-	if c.BlockCallIndex != -1 {
-		states = append(states, ChainPieceBlockFormatTrailingCall)
-	}
-	if c.LeadingProperties > 0 {
-		states = append(states, ChainPieceSplitAfterProperties)
-	}
-	return append(states, StateSplit)
+	return chainPieceStates[b2i(c.BlockCallIndex != -1)<<0+b2i(c.LeadingProperties > 0)<<1]
 }
 
 func (c *ChainPiece) StateCost(state State) int {

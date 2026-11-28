@@ -28,14 +28,14 @@ func NewTypePiece(header, body Piece, bodyType TypeBodyType) *TypePiece {
 
 func (p *TypePiece) AdditionalStates() []State {
 	if p.BodyType == TypeBodyTypeList {
-		return []State{StateSplit}
+		return splitOnlyStates
 	}
 	return nil
 }
 
 func (p *TypePiece) ApplyConstraints(state State, constrain Constrain) {
 	if state == StateSplit {
-		constrain(p.Body, StateSplit)
+		constrain.constrain(p.Body, StateSplit)
 	}
 }
 
@@ -85,12 +85,13 @@ func NewPrimaryTypePiece(header, parameters Piece, clauses []Piece, body Piece, 
 	return p
 }
 
+var primaryTypePieceStates = [...][]State{
+	0: {PrimaryTypePieceBetweenClauses, StateSplit},
+	1: {PrimaryTypePieceBeforeClauses, PrimaryTypePieceInlineClauses, PrimaryTypePieceBetweenClauses, StateSplit},
+}
+
 func (p *PrimaryTypePiece) AdditionalStates() []State {
-	var states []State
-	if len(p.Clauses) > 0 {
-		states = append(states, PrimaryTypePieceBeforeClauses, PrimaryTypePieceInlineClauses)
-	}
-	return append(states, PrimaryTypePieceBetweenClauses, StateSplit)
+	return primaryTypePieceStates[b2i(len(p.Clauses) > 0)<<0]
 }
 
 func (p *PrimaryTypePiece) AllowedChildShapes(state State, child Piece) ShapeSet {

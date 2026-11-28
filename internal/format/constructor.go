@@ -53,31 +53,31 @@ func NewConstructorPieceThisBlock(header, body, initializerSeparator, initialize
 	return p
 }
 
+var constructorPieceStates = [...][]State{
+	0: {},
+	1: {ConstructorPieceSplitBeforeInitializers},
+	2: {},
+	3: {ConstructorPieceSplitBeforeInitializers, ConstructorPieceSplitBetweenInitializers},
+}
+
 func (p *ConstructorPiece) AdditionalStates() []State {
-	var states []State
-	if p.Initializers != nil {
-		states = append(states, ConstructorPieceSplitBeforeInitializers)
-	}
-	if p.CanSplitParameters && p.Initializers != nil {
-		states = append(states, ConstructorPieceSplitBetweenInitializers)
-	}
-	return states
+	return constructorPieceStates[b2i(p.Initializers != nil)<<0+b2i(p.CanSplitParameters && p.Initializers != nil)<<1]
 }
 
 func (p *ConstructorPiece) ApplyConstraints(state State, constrain Constrain) {
 	if p.Parameters != nil && p.Initializers != nil {
 		switch state {
 		case StateUnsplit:
-			constrain(p.Parameters, StateUnsplit)
-			constrain(p.Initializers, StateUnsplit)
+			constrain.constrain(p.Parameters, StateUnsplit)
+			constrain.constrain(p.Initializers, StateUnsplit)
 
 		case ConstructorPieceSplitBeforeInitializers:
-			constrain(p.Parameters, StateUnsplit)
-			constrain(p.Initializers, StateSplit)
+			constrain.constrain(p.Parameters, StateUnsplit)
+			constrain.constrain(p.Initializers, StateSplit)
 
 		case ConstructorPieceSplitBetweenInitializers:
-			constrain(p.Parameters, StateSplit)
-			constrain(p.Initializers, StateSplit)
+			constrain.constrain(p.Parameters, StateSplit)
+			constrain.constrain(p.Initializers, StateSplit)
 		}
 	}
 }

@@ -8,7 +8,13 @@ import (
 )
 
 // Constrain pins another piece to a state when this piece is in a state.
-type Constrain func(other Piece, constrainedState State)
+type Constrain interface {
+	constrain(other Piece, constrainedState State)
+}
+
+type pinConstrain struct{}
+
+func (pinConstrain) constrain(other Piece, st State) { other.Pin(st) }
 
 // State is a way a piece can be split. States with equal values are the same state.
 type State struct {
@@ -33,6 +39,16 @@ func cmpInt(a, b int) int {
 		return -1
 	}
 	if a > b {
+		return 1
+	}
+	return 0
+}
+
+// splitOnlyStates is the shared AdditionalStates of pieces that only split one way.
+var splitOnlyStates = []State{StateSplit}
+
+func b2i(b bool) int {
+	if b {
 		return 1
 	}
 	return 0
@@ -183,7 +199,7 @@ func (b *PieceBase) Pin(state State) {
 	}
 	s := state
 	b.pinnedState = &s
-	b.self.ApplyConstraints(state, func(other Piece, constrained State) { other.Pin(constrained) })
+	b.self.ApplyConstraints(state, pinConstrain{})
 }
 
 func (b *PieceBase) PreventSplit() { b.Pin(StateUnsplit) }

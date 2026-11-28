@@ -33,7 +33,7 @@ func NewInfixPieceConditional(operands []Piece, is3Dot7 bool) Piece {
 	return p
 }
 
-func (p *InfixPiece) AdditionalStates() []State { return []State{StateSplit} }
+func (p *InfixPiece) AdditionalStates() []State { return splitOnlyStates }
 
 func (p *InfixPiece) AllowedChildShapes(state State, child Piece) ShapeSet {
 	return ShapeAnyIf(state == StateSplit)

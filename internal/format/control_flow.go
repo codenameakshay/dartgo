@@ -19,13 +19,13 @@ func (p *ControlFlowPiece) Add(header, statement Piece, isBlock bool) {
 	p.Sections = append(p.Sections, &Section{header, statement, isBlock})
 }
 
-func (p *ControlFlowPiece) AdditionalStates() []State { return []State{StateSplit} }
+func (p *ControlFlowPiece) AdditionalStates() []State { return splitOnlyStates }
 
 func (p *ControlFlowPiece) ApplyConstraints(state State, constrain Constrain) {
 	if !p.IsStatement {
 		for _, section := range p.Sections {
 			if section.IsBlock {
-				constrain(section.Statement, state)
+				constrain.constrain(section.Statement, state)
 			}
 		}
 	}
