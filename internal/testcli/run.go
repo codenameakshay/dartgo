@@ -1,0 +1,186 @@
+package testcli
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"os/exec"
+	"os/signal"
+	"path/filepath"
+	"strings"
+	"syscall"
+	"time"
+
+	"github.com/codenameakshay/dartgo/internal/testrunner"
+)
+
+// execFlutter replaces this process with flutter. Tests swap it out.
+var execFlutter = func(path string, argv []string) int {
+	err := syscall.Exec(path, argv, os.Environ())
+	fmt.Fprintln(os.Stderr, "dartgo test:", err)
+	return 2
+}
+
+func flutterBinary() string {
+	if root := os.Getenv("FLUTTER_ROOT"); root != "" {
+		if p := filepath.Join(root, "bin", "flutter"); isExecutable(p) {
+			return p
+		}
+	}
+	p, err := exec.LookPath("flutter")
+	if err != nil {
+		return ""
+	}
+	return p
+}
+
+func isExecutable(p string) bool {
+	st, err := os.Stat(p)
+	return err == nil && st.Mode().IsRegular() && st.Mode()&0o111 != 0
+}
+
+// handOff runs the real flutter test with the original arguments.
+func handOff(cfg Config, reason string, stderr io.Writer) int {
+	reason, _, _ = strings.Cut(reason, "\n")
+	fmt.Fprintf(stderr, "dartgo test: handing the run to flutter test: %s\n", reason)
+	bin := flutterBinary()
+	if bin == "" {
+		fmt.Fprintln(stderr, "dartgo test: flutter not found: set FLUTTER_ROOT or put flutter on PATH")
+		return 2
+	}
+	return execFlutter(bin, append([]string{bin, "test"}, cfg.Flutter...))
+}
+
+// Run executes `dartgo test` with the arguments after the subcommand.
+func Run(args []string, stdout, stderr io.Writer) int {
+	root, err := os.Getwd()
+	if err != nil {
+		fmt.Fprintln(stderr, "dartgo test:", err)
+		return 2
+	}
+	cfg, reason := Parse(args, root)
+	if reason != "" {
+		return handOff(cfg, reason, stderr)
+	}
+	if _, err := os.Stat("pubspec.yaml"); err != nil {
+		return handOff(cfg, "no pubspec.yaml in the current directory", stderr)
+	}
+	env, err := testrunner.FindEnv()
+	if err != nil {
+		return handOff(cfg, err.Error(), stderr)
+	}
+	flutter := filepath.Join(env.FlutterRoot, "bin", "flutter")
+	if key := unsupportedTestConfig(root); key != "" {
+		return handOff(cfg, "dart_test.yaml sets "+key, stderr)
+	}
+	if cfg.Pub {
+		version, _ := env.Version["frameworkVersion"].(string)
+		if pubGetNeeded(root, version) {
+			fmt.Fprintln(stderr, "dartgo test: running flutter pub get")
+			if err := pubGet(flutter, root, stdout, stderr); err != nil {
+				return handOff(cfg, "flutter pub get failed", stderr)
+			}
+		}
+	}
+	config, err := testrunner.FindPackageConfig(root)
+	if err != nil || config == "" {
+		return handOff(cfg, "no .dart_tool/package_config.json", stderr)
+	}
+	pkgs := packageRoots(config)
+	if name := nativeAssetHook(pkgs); name != "" {
+		return handOff(cfg, "package "+name+" builds native assets", stderr)
+	}
+	if cfg.TestAssets {
+		key := versionKey(env)
+		pubCache := os.Getenv("PUB_CACHE")
+		if pubCache == "" {
+			home, _ := os.UserHomeDir()
+			pubCache = filepath.Join(home, ".pub-cache")
+		}
+		if !assetsFresh(root, key, pubCache, env.FlutterRoot) {
+			fmt.Fprintln(stderr, "dartgo test: building build/unit_test_assets")
+			if err := buildAssets(flutter, root, key, stderr); err != nil {
+				return handOff(cfg, err.Error(), stderr)
+			}
+		}
+	}
+
+	opts := testrunner.Options{
+		Root: root, Paths: cfg.Paths, Jobs: cfg.Jobs, Names: cfg.Names, PlainNames: cfg.PlainNames,
+		Concurrency: cfg.TesterThreads, UpdateGoldens: cfg.UpdateGoldens, IdleTimeout: cfg.IdleTimeout,
+		ResultsFile: cfg.Results, Verbose: cfg.Verbose, Out: stdout, Err: stderr,
+		Tags: cfg.Tags, ExcludeTags: cfg.ExcludeTags, FailFast: cfg.FailFast, RunSkipped: cfg.RunSkipped,
+		Timeout: cfg.Timeout, IgnoreTimeouts: cfg.IgnoreTimeouts, Seed: cfg.Seed, Defines: cfg.Defines,
+		NoAssets: !cfg.TestAssets,
+	}
+	if opts.Jobs == 0 {
+		opts.Jobs = testrunner.DefaultJobs()
+	}
+	if opts.IdleTimeout == 0 {
+		opts.IdleTimeout = 2 * time.Minute
+	}
+	if cfg.Reporter == "json" {
+		opts.JSON = append(opts.JSON, stdout)
+	}
+	if cfg.FileReporter != "" {
+		path := cfg.FileReporter
+		if !filepath.IsAbs(path) {
+			path = filepath.Join(root, path)
+		}
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			return handOff(cfg, err.Error(), stderr)
+		}
+		f, err := os.Create(path)
+		if err != nil {
+			return handOff(cfg, err.Error(), stderr)
+		}
+		defer f.Close()
+		opts.JSON = append(opts.JSON, f)
+	}
+	if cfg.SeedGenerated {
+		fmt.Fprintf(stderr, "Shuffling test order with --test-randomize-ordering-seed=%s\n", cfg.Seed)
+	}
+
+	term, stopTerm := signal.NotifyContext(context.Background(), syscall.SIGTERM)
+	defer stopTerm()
+	ctx, cancel := signal.NotifyContext(term, os.Interrupt)
+	defer cancel()
+	rep, err := testrunner.Run(ctx, opts)
+	if ctx.Err() != nil {
+		if term.Err() != nil {
+			fmt.Fprintln(stderr, "dartgo test: terminated")
+			return 143
+		}
+		fmt.Fprintln(stderr, "dartgo test: interrupted")
+		return 130
+	}
+	if err != nil {
+		if errors.Is(err, testrunner.ErrNoTestsSelected) {
+			fmt.Fprintln(stderr, "dartgo test:", err)
+			return 79
+		}
+		var pre *testrunner.PreflightError
+		if errors.As(err, &pre) {
+			return handOff(cfg, pre.Error(), stderr)
+		}
+		fmt.Fprintln(stderr, "dartgo test:", err)
+		return 2
+	}
+	if cfg.Reporter != "json" && cfg.Reporter != "silent" {
+		rep.Summarize(stdout)
+	}
+	if !rep.OK() {
+		return 1
+	}
+	if rep.NoTests() {
+		return 79
+	}
+	return 0
+}
+
+func versionKey(env testrunner.Env) string {
+	s := func(k string) string { v, _ := env.Version[k].(string); return v }
+	return s("frameworkRevision") + "/" + s("engineRevision") + "/" + env.FlutterRoot
+}

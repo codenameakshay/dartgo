@@ -12,7 +12,9 @@ import (
 	"path/filepath"
 	"runtime"
 	"slices"
+	"strings"
 	"sync"
+	"sync/atomic"
 	"syscall"
 	"time"
 )
@@ -24,6 +26,17 @@ const (
 
 // ErrNoTestFiles is returned when default test discovery finds no files.
 var ErrNoTestFiles = errors.New("no test files found")
+
+// ErrNoTestsSelected is returned when every named path is a directory that
+// holds no test files.
+var ErrNoTestsSelected = errors.New("no test files found in the named paths")
+
+// PreflightError wraps a failure that happened before any tester started, so
+// a caller can still hand the whole run to another runner.
+type PreflightError struct{ Err error }
+
+func (e *PreflightError) Error() string { return e.Err.Error() }
+func (e *PreflightError) Unwrap() error { return e.Err }
 
 // Options configures a run.
 type Options struct {
@@ -39,6 +52,19 @@ type Options struct {
 	Verbose       bool
 	Out           io.Writer
 	Err           io.Writer
+
+	Tags           string
+	ExcludeTags    string
+	FailFast       bool
+	RunSkipped     bool
+	Timeout        string
+	IgnoreTimeouts bool
+	Seed           string
+	Defines        []string
+	NoAssets       bool
+
+	// JSON receives the merged package:test JSON event stream, one event per line.
+	JSON []io.Writer
 }
 
 // Rerun records files re-executed one per process after a shard failed.
@@ -99,7 +125,12 @@ type runner struct {
 	seq         int
 	report      Report
 	timing      map[string]float64
-	resultIndex map[resultKey]int
+	resultIndex map[groupKey][]int
+
+	cancel    context.CancelFunc
+	stopped   atomic.Bool
+	merger    *JSONMerger
+	startedAt time.Time
 }
 
 // Run executes the whole pipeline and returns the report.
@@ -121,15 +152,21 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 	files, err := Discover(opts.Root, opts.Paths)
 	if err != nil {
 		if len(opts.Paths) == 0 && errors.Is(err, os.ErrNotExist) {
-			return nil, ErrNoTestFiles
+			return nil, &PreflightError{ErrNoTestFiles}
 		}
 		return nil, err
 	}
 	if len(files) == 0 {
 		if len(opts.Paths) == 0 {
-			return nil, ErrNoTestFiles
+			return nil, &PreflightError{ErrNoTestFiles}
 		}
-		return nil, fmt.Errorf("no test files found in selected paths")
+		return nil, ErrNoTestsSelected
+	}
+	integration := filepath.Join(opts.Root, "integration_test")
+	for _, f := range files {
+		if rel, err := filepath.Rel(integration, f.Path); err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator)) {
+			return nil, &PreflightError{errors.New("integration tests need a device")}
+		}
 	}
 	var runnable []TestFile
 	var missing []TestFile
@@ -158,15 +195,26 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 	}
 	env, err := FindEnv()
 	if err != nil {
-		return nil, err
+		return nil, &PreflightError{err}
 	}
 	r.env = env
-	r.assets = filepath.Join(opts.Root, "build", "unit_test_assets")
-	if st, err := os.Stat(r.assets); err != nil || !st.IsDir() {
-		return nil, fmt.Errorf("%s does not exist: run stock `flutter test` once in this package to build the test assets, then retry", r.assets)
+	if !opts.NoAssets {
+		r.assets = filepath.Join(opts.Root, "build", "unit_test_assets")
+		if st, err := os.Stat(r.assets); err != nil || !st.IsDir() {
+			return nil, &PreflightError{fmt.Errorf("%s does not exist", r.assets)}
+		}
 	}
 	if err := r.prepare(ctx, runnable); err != nil {
+		if ctx.Err() == nil {
+			err = &PreflightError{err}
+		}
 		return nil, err
+	}
+	parent := ctx
+	ctx, r.cancel = context.WithCancel(parent)
+	defer r.cancel()
+	if len(opts.JSON) > 0 {
+		r.merger = NewJSONMerger(opts.JSON...)
 	}
 
 	timingsPath := filepath.Join(r.dir, timingsName)
@@ -175,6 +223,7 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 
 	start := time.Now()
 	r.start = start
+	r.startedAt = start
 	stop := r.progress(len(runnable), start)
 	var wg sync.WaitGroup
 	for _, jobs := range slots {
@@ -192,7 +241,7 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 	wg.Wait()
 	stop()
 	r.report.Run = time.Since(start)
-	if err := ctx.Err(); err != nil {
+	if err := parent.Err(); err != nil {
 		return nil, err
 	}
 	r.addResults(missingResults)
@@ -203,6 +252,9 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 		if err := WriteResults(opts.ResultsFile, r.report.Results); err != nil {
 			return nil, err
 		}
+	}
+	if r.merger != nil {
+		r.merger.Finish(r.report.OK(), time.Since(start).Milliseconds())
 	}
 	return &r.report, nil
 }
@@ -263,7 +315,7 @@ func (r *runner) prepare(ctx context.Context, files []TestFile) error {
 		return err
 	}
 	t := time.Now()
-	err = r.env.Compile(ctx, r.dir, filepath.Join(r.dir, cacheName), r.pc, map[string]string{childSrc: childDill, rootSrc: rootDill})
+	err = r.env.Compile(ctx, r.dir, filepath.Join(r.dir, cacheName), r.pc, map[string]string{childSrc: childDill, rootSrc: rootDill}, r.opts.Defines)
 	r.report.Compile = time.Since(t)
 	return err
 }
@@ -276,6 +328,12 @@ func (r *runner) writeErr(format string, args ...any) {
 
 func (r *runner) args(events string) []string {
 	a := []string{"--no-color", "-r", "silent", "--file-reporter=json:" + events, "--chain-stack-traces"}
+	if r.opts.Timeout != "" {
+		a = append(a, "--timeout", r.opts.Timeout)
+	}
+	if r.opts.IgnoreTimeouts {
+		a = append(a, "--ignore-timeouts")
+	}
 	if r.opts.Concurrency > 0 {
 		a = append(a, fmt.Sprintf("--concurrency=%d", r.opts.Concurrency))
 	}
@@ -284,6 +342,21 @@ func (r *runner) args(events string) []string {
 	}
 	for _, n := range r.opts.PlainNames {
 		a = append(a, "--plain-name", n)
+	}
+	if r.opts.Seed != "" {
+		a = append(a, "--test-randomize-ordering-seed="+r.opts.Seed)
+	}
+	if r.opts.Tags != "" {
+		a = append(a, "--tags", r.opts.Tags)
+	}
+	if r.opts.ExcludeTags != "" {
+		a = append(a, "--exclude-tags", r.opts.ExcludeTags)
+	}
+	if r.opts.FailFast {
+		a = append(a, "--fail-fast")
+	}
+	if r.opts.RunSkipped {
+		a = append(a, "--run-skipped")
 	}
 	return a
 }
@@ -343,6 +416,12 @@ func (r *runner) runJob(ctx context.Context, j Job, allowRerun bool) {
 	validNoTestsExit := out.exitCode == 79 && st.SuccessfulTerminal() && !visible
 	terminalFailure := st.Finished() && !st.SuccessfulTerminal()
 	normalFailureExit := terminalFailure && out.exitCode == 1 && failedResult
+	if r.opts.FailFast && (failedResult || r.stopped.Load()) {
+		r.stopRun()
+		r.addResults(st.Results(completed))
+		r.addResults(st.ObservedFailures(pathSet(missing)))
+		return
+	}
 	conflicting := st.conflictingEvents()
 	crashed := conflicting || !st.Finished() || (st.SuccessfulTerminal() && out.exitErr != nil && !validNoTestsExit) || (terminalFailure && !normalFailureExit)
 	if !crashed && len(missing) == 0 {
@@ -391,6 +470,95 @@ func (r *runner) note(rr Rerun) {
 	r.mu.Unlock()
 }
 
+// stopRun ends a fail-fast run: no new files start and running testers die.
+func (r *runner) stopRun() {
+	r.stopped.Store(true)
+	r.cancel()
+}
+
+type groupKey struct {
+	file, name string
+	source     sourceLocation
+}
+
+func (t TestResult) group() groupKey { return groupKey{t.File, t.Name, t.source} }
+
+// mergeAttempts combines the rows one attempt produced for a (file, name,
+// location) group with those of another. Same-name tests at one location are
+// interchangeable across attempts, so the merged group keeps the larger row
+// count and the larger failure count, and its first failing row carries the
+// diagnostics of every attempt.
+func mergeAttempts(prev, next []TestResult) []TestResult {
+	var failed, passed []TestResult
+	nFailed := 0
+	for _, side := range [][]TestResult{prev, next} {
+		n := 0
+		for _, t := range side {
+			if t.Failed() {
+				n++
+			}
+		}
+		nFailed = max(nFailed, n)
+	}
+	rows := max(len(prev), len(next))
+	for _, side := range [][]TestResult{prev, next} {
+		for _, t := range side {
+			if t.Failed() {
+				failed = append(failed, t)
+			} else {
+				passed = append(passed, t)
+			}
+		}
+	}
+	out := make([]TestResult, 0, rows)
+	if nFailed > 0 {
+		first := failed[0]
+		first.Errors = nil
+		first.Prints = failed[0].Prints
+		for _, t := range failed {
+			if t.Result == "error" {
+				first.Result = "error"
+			}
+		}
+		take := func(side []TestResult) {
+			for _, t := range side {
+				if !t.Failed() {
+					continue
+				}
+				for _, e := range t.Errors {
+					if !slices.Contains(first.Errors, e) {
+						first.Errors = append(first.Errors, e)
+					}
+				}
+			}
+		}
+		take(prev)
+		take(next)
+		out = append(out, first)
+		for _, side := range [][]TestResult{prev, next} {
+			seen := 0
+			for _, t := range side {
+				if !t.Failed() {
+					continue
+				}
+				if seen++; seen > 1 && len(out) < nFailed {
+					out = append(out, t)
+				}
+			}
+		}
+	}
+	for _, t := range passed {
+		if len(out) >= rows {
+			break
+		}
+		out = append(out, t)
+	}
+	for i := range out {
+		out[i].ordinal = i
+	}
+	return out
+}
+
 func (r *runner) addResults(rs []TestResult) {
 	if len(rs) == 0 {
 		return
@@ -398,24 +566,38 @@ func (r *runner) addResults(rs []TestResult) {
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	if r.resultIndex == nil {
-		r.resultIndex = make(map[resultKey]int)
+		r.resultIndex = make(map[groupKey][]int)
 	}
+	var order []groupKey
+	incoming := map[groupKey][]TestResult{}
 	for _, next := range rs {
-		key := next.key()
-		if i, ok := r.resultIndex[key]; !ok {
-			r.resultIndex[key] = len(r.report.Results)
-			r.report.Results = append(r.report.Results, next)
-		} else if !r.report.Results[i].Failed() {
-			r.report.Results[i] = next
-		} else if next.Failed() {
-			previous := &r.report.Results[i]
-			if next.Result == "error" {
-				previous.Result = "error"
+		k := next.group()
+		if _, ok := incoming[k]; !ok {
+			order = append(order, k)
+		}
+		incoming[k] = append(incoming[k], next)
+	}
+	for _, k := range order {
+		next := incoming[k]
+		idx, ok := r.resultIndex[k]
+		if !ok {
+			for _, t := range next {
+				r.resultIndex[k] = append(r.resultIndex[k], len(r.report.Results))
+				r.report.Results = append(r.report.Results, t)
 			}
-			for _, err := range next.Errors {
-				if !slices.Contains(previous.Errors, err) {
-					previous.Errors = append(previous.Errors, err)
-				}
+			continue
+		}
+		prev := make([]TestResult, len(idx))
+		for i, at := range idx {
+			prev[i] = r.report.Results[at]
+		}
+		merged := mergeAttempts(prev, next)
+		for i, t := range merged {
+			if i < len(idx) {
+				r.report.Results[idx[i]] = t
+			} else {
+				r.resultIndex[k] = append(r.resultIndex[k], len(r.report.Results))
+				r.report.Results = append(r.report.Results, t)
 			}
 		}
 	}
@@ -452,7 +634,9 @@ func (r *runner) execute(ctx context.Context, id int, j Job, st *ShardState) job
 		"--use-test-fonts",
 		"--disable-asset-fonts",
 		"--packages=" + r.pc,
-		"--flutter-assets-dir=" + r.assets,
+	}
+	if r.assets != "" {
+		cmdArgs = append(cmdArgs, "--flutter-assets-dir="+r.assets)
 	}
 	if r.env.ICUData != "" {
 		cmdArgs = append([]string{"--icu-data-file-path=" + r.env.ICUData}, cmdArgs...)
@@ -469,10 +653,12 @@ func (r *runner) execute(ctx context.Context, id int, j Job, st *ShardState) job
 	cmd.Env = append(os.Environ(),
 		"FLUTTER_TEST="+flutterTest,
 		"FONTCONFIG_FILE="+filepath.Join(r.dir, "fonts", "fonts.conf"),
-		"UNIT_TEST_ASSETS="+r.assets,
 		"APP_NAME="+filepath.Base(r.opts.Root),
 		"DARTGO_TEST_SPEC="+spec,
 	)
+	if r.assets != "" {
+		cmd.Env = append(cmd.Env, "UNIT_TEST_ASSETS="+r.assets)
+	}
 	if err := cmd.Start(); err != nil {
 		out.exitErr = err
 		return out
@@ -481,6 +667,9 @@ func (r *runner) execute(ctx context.Context, id int, j Job, st *ShardState) job
 	waitCh := make(chan error, 1)
 	go func() { waitCh <- cmd.Wait() }()
 	tail := &tailer{path: events, state: st}
+	if r.merger != nil {
+		tail.stream = r.merger.Stream(time.Since(r.startedAt).Milliseconds())
+	}
 	tick := time.NewTicker(50 * time.Millisecond)
 	defer tick.Stop()
 	last := time.Now()
@@ -501,6 +690,9 @@ func (r *runner) execute(ctx context.Context, id int, j Job, st *ShardState) job
 		case <-tick.C:
 			if tail.poll() {
 				last = time.Now()
+				if r.opts.FailFast && st.Counts().Failed > 0 {
+					r.stopRun()
+				}
 			}
 			if r.opts.IdleTimeout > 0 && time.Since(last) > r.opts.IdleTimeout {
 				killProcessGroup(cmd)
@@ -536,6 +728,7 @@ func killProcessGroup(cmd *exec.Cmd) {
 type tailer struct {
 	path   string
 	state  *ShardState
+	stream *JSONStream
 	offset int64
 	buf    []byte
 }
@@ -562,7 +755,13 @@ func (t *tailer) poll() bool {
 			break
 		}
 		t.state.Feed(t.buf[:i])
+		if t.stream != nil {
+			t.stream.Feed(t.buf[:i])
+		}
 		t.buf = t.buf[i+1:]
+	}
+	if t.stream != nil {
+		t.stream.Flush(t.state.CompleteFiles())
 	}
 	return true
 }

@@ -17,6 +17,12 @@ func main() {
 	if len(args) > 0 && args[0] == "project" {
 		os.Exit(projectMain(args[1:]))
 	}
+	if len(args) > 0 && args[0] == "test" {
+		os.Exit(testMain(args[1:]))
+	}
+	if len(args) > 0 && args[0] == "test-normalize" {
+		os.Exit(testNormalizeMain(args[1:]))
+	}
 	if len(args) > 0 && args[0] == "format" {
 		os.Exit(formatMain(args[1:]))
 	}
@@ -34,7 +40,7 @@ func main() {
 		}
 	}
 	if dump == nil {
-		fmt.Fprintln(os.Stderr, "usage: dartgo tokens|parse|ast|astprops hash <root> | dump <file>")
+		fmt.Fprintln(os.Stderr, "usage: dartgo tokens|parse|ast|astprops hash <root> | dump <file>\n       dartgo test [flutter test arguments]")
 		os.Exit(64)
 	}
 	out := bufio.NewWriterSize(os.Stdout, 1<<16)
