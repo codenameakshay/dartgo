@@ -551,11 +551,11 @@ func (t *Token) ReplacedToken() *Token { return t.replacedToken }
 
 // The Is...Token tests are false for nil, like Dart's `is` on null.
 func (t *Token) IsBeginToken() bool {
-	return t != nil && t.class == classBegin || t.class == classSyntheticBegin
+	return t != nil && (t.class == classBegin || t.class == classSyntheticBegin)
 }
 
 func (t *Token) IsKeywordToken() bool {
-	return t != nil && t.class == classKeyword || t.class == classSyntheticKeyword
+	return t != nil && (t.class == classKeyword || t.class == classSyntheticKeyword)
 }
 
 func (t *Token) IsStringToken() bool {
@@ -570,7 +570,7 @@ func (t *Token) IsStringToken() bool {
 }
 
 func (t *Token) IsCommentToken() bool {
-	return t != nil && t.class == classComment || t.class == classDartDoc || t.class == classLanguageVersion
+	return t != nil && (t.class == classComment || t.class == classDartDoc || t.class == classLanguageVersion)
 }
 
 func (t *Token) IsDocumentationCommentToken() bool { return t.class == classDartDoc }

@@ -287,3 +287,18 @@ func doubleFromToken(token *scanner.Token, hasSeparators bool) float64 {
 	}
 	return v
 }
+
+// isList is Dart's `is List`: any slice, whatever its element type.
+func isList(v any) bool {
+	return v != nil && reflect.TypeOf(v).Kind() == reflect.Slice
+}
+
+// anyList is the List<Object> view of a list; adding to it does not change the original.
+func anyList(v any) []any {
+	rv := reflect.ValueOf(v)
+	out := make([]any, rv.Len())
+	for i := range out {
+		out[i] = rv.Index(i).Interface()
+	}
+	return out
+}

@@ -529,6 +529,8 @@ class Emitter {
       }
     } else if (target is InterfaceType && isNull(target)) {
       test = '$v == nil';
+    } else if (builderMode && target is InterfaceType && origin(target.element) == Origin.core && target.element.name == 'List' && type(target) == '[]any') {
+      test = 'isList($v)';
     } else if (builderMode && target is InterfaceType && (origin(target.element) == Origin.ast || origin(target.element) == Origin.ours) && !isNullable(target)) {
       test = 'func() bool { _, ok := any($v).(${type(target)}); return ok }()';
     } else {
@@ -937,6 +939,9 @@ class Emitter {
         }
         if (dt.element != st.element && model.of(st.element) != null && model.of(dt.element) != null) {
           return '$base.(${type(st)})';
+        }
+        if (builderMode && st.element.name == 'List' && origin(st.element) == Origin.core && type(st) == '[]any' && dt.element.name == 'Object') {
+          return 'anyList($base)';
         }
         if (builderMode && dt.element != st.element && (isAstOrOurs(st) || origin(st.element) == Origin.scanner || origin(st.element) == Origin.core && const {'List'}.contains(st.element.name)) && (isAstOrOurs(dt) || dt.element.name == 'Object' || dt.element.name == 'SyntacticEntity')) {
           return '$base.(${type(st)})';

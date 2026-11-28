@@ -3027,10 +3027,10 @@ func (this *AstBuilder) HandlePatternVariableDeclarationStatement(keyword *scann
 func (this *AstBuilder) HandleQualified(period *scanner.Token) {
 	var identifier any = this.Pop(nil)
 	var prefix any = this.Pop(nil)
-	if func() bool { _, ok := any(prefix).([]any); return ok }() {
-		prefix = append(prefix.([]any), period)
-		prefix = append(prefix.([]any), identifier)
-		this.Push(prefix.([]any))
+	if isList(prefix) {
+		prefix = append(anyList(prefix), period)
+		prefix = append(anyList(prefix), identifier)
+		this.Push(anyList(prefix))
 	} else if func() bool { _, ok := any(prefix).(*ast.SimpleIdentifier); return ok }() {
 		this.Push(ast.NewPrefixedIdentifier(cast[*ast.SimpleIdentifier](identifier), period, prefix.(*ast.SimpleIdentifier)))
 	} else {
