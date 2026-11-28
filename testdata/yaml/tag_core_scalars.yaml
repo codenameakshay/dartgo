@@ -1,0 +1,8 @@
+a: !!str 123
+b: !!int "42"
+c: !!float "1.5"
+d: !!bool "true"
+e: !!null ""
+f: !!str
+g: !!float 1
+h: !!int 0x1F

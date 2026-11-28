@@ -1,0 +1,9 @@
+map 3
+  ? str "a"
+  : int 1
+  ? str "b"
+  : list 2
+    - str "x"
+    - str "y"
+  ? str "c"
+  : str "l1\nl2\n"

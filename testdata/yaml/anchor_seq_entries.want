@@ -1,0 +1,7 @@
+list 4
+  - str "x"
+  - str "x"
+  - list 1
+    - int 1
+  - list 1
+    - int 1

@@ -1,0 +1,8 @@
+map 2
+  ? str "a"
+  : map 1
+    ? str "x:1"
+    : null
+  ? str "b"
+  : list 1
+    - str "x:1"

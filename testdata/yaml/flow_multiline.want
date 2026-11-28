@@ -1,0 +1,12 @@
+map 2
+  ? str "a"
+  : list 3
+    - str "one"
+    - str "two"
+    - str "three"
+  ? str "b"
+  : map 2
+    ? str "x"
+    : int 1
+    ? str "y"
+    : int 2

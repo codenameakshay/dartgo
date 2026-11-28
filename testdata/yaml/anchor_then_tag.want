@@ -1,0 +1,7 @@
+map 3
+  ? str "a"
+  : str "1"
+  ? str "b"
+  : str "2"
+  ? str "c"
+  : str "1"

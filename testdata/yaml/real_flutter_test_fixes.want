@@ -1,0 +1,6 @@
+map 1
+  ? str "linter"
+  : map 1
+    ? str "rules"
+    : list 1
+      - str "deprecated_member_use_from_same_package"

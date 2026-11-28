@@ -1,0 +1,3 @@
+map 1
+  ? str "a"
+  : str "x\u0085y"

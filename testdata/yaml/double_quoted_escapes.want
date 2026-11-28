@@ -1,0 +1,9 @@
+map 4
+  ? str "a"
+  : str "a\tb\nc\\d\"e/f"
+  ? str "b"
+  : str "\u0000\u0007\u0008\u000b\u000c\r\u001b"
+  ? str "c"
+  : str "\u0085\u00a0\u2028\u2029 x"
+  ? str "d"
+  : str "A\u00e9\ud83d\ude00"

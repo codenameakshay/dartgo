@@ -1,0 +1,15 @@
+map 2
+  ? str "include"
+  : str "../analysis_options.yaml"
+  ? str "analyzer"
+  : map 1
+    ? str "exclude"
+    : list 8
+      - str "test_fixes/**"
+      - str "build/**"
+      - str "android/**"
+      - str "ios/**"
+      - str "web/**"
+      - str "windows/**"
+      - str "macos/**"
+      - str "linux/**"

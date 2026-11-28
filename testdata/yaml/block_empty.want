@@ -1,0 +1,9 @@
+map 4
+  ? str "a"
+  : str ""
+  ? str "b"
+  : str ""
+  ? str "c"
+  : str "\n"
+  ? str "d"
+  : str "x"

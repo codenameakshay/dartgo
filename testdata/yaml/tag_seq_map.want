@@ -1,0 +1,15 @@
+map 4
+  ? str "a"
+  : list 1
+    - int 1
+  ? str "b"
+  : map 1
+    ? str "x"
+    : int 1
+  ? str "c"
+  : list 1
+    - int 1
+  ? str "d"
+  : map 1
+    ? str "x"
+    : int 1

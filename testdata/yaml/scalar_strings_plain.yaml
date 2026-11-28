@@ -1,0 +1,9 @@
+a: hello world
+b: package:lints/recommended.yaml
+c: a:b
+d: a#b
+e: http://x.y/z?q=1#frag
+f: -dash
+g: ?q
+h: :colon
+i: x: y

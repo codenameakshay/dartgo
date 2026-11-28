@@ -1,0 +1,4 @@
+map 1
+  ? str "a"
+  : list 1
+    - str "1 2"

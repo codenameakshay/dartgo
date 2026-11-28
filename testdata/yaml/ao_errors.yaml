@@ -1,0 +1,5 @@
+analyzer:
+  errors:
+    missing_required_param: error
+    todo: ignore
+    "deprecated_member_use": warning
