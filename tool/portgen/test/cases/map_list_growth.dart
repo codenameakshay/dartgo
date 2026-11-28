@@ -9,3 +9,8 @@ int appendToLocalBucket(String key, int value) {
   map.putIfAbsent(key, () => []).addAll([value]);
   return map[key]!.single;
 }
+
+void appendToIndexedBucket(Map<String, List<int>> Function() buckets,
+    String Function() key, int value) {
+  (buckets()[key()] ??= []).add(value);
+}

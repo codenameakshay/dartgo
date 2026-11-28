@@ -17,3 +17,12 @@ return []int{}
 return rtSingle(map_[key])
 }
 
+func AppendToIndexedBucket(buckets func() *rtOrderedMap[string, []int], key func() string, value int) {
+func() {
+_ixt8 := buckets()
+_ix9 := key()
+if _ixt8.Get(_ix9) == nil { _ixt8.Put(_ix9, []int{}) }
+_ixt8.Put(_ix9, append(_ixt8.Get(_ix9), value))
+}()
+}
+

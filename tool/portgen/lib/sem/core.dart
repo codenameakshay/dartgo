@@ -465,6 +465,14 @@ extension SemCore on Sem {
     String back(String v) => targetNode == null ? '$t = $v' : assignBack(targetNode, t, v);
     String appendTo(String value) {
       final call = targetNode == null ? null : strip(targetNode);
+      if (call is AssignmentExpression && call.operator.lexeme == '??=' &&
+          strip(call.leftHandSide) is IndexExpression && nullAwareTarget(call) == null) {
+        final place = placeOf(call.leftHandSide, writeEl: call.writeElement, wt: call.writeType);
+        final captured = place.hoisted;
+        if (captured != null) {
+          return stmt('func() {\n${place.prelude}\n${assignStmt(call, captured)}\n${captured.write('append(${captured.read}, $value)')}\n}()');
+        }
+      }
       if (call is MethodInvocation && call.methodName.name == 'putIfAbsent' &&
           isCore(call.methodName.element) && !call.isNullAware) {
         final table = call.realTarget;

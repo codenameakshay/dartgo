@@ -26,4 +26,10 @@ func TestTranslatedMapListGrowth(t *testing.T) {
 	if got := AppendToLocalBucket("bucket", 7); got != 7 {
 		t.Fatalf("plain map bucket = %d, want 7", got)
 	}
+	calls = nil
+	AppendToIndexedBucket(buckets, key, 9)
+	if got := m.Get("bucket"); !reflect.DeepEqual(got, []int{3, 5, 9}) ||
+		!reflect.DeepEqual(calls, []string{"receiver", "key"}) {
+		t.Fatalf("indexed bucket = %v, evaluations = %v", got, calls)
+	}
 }
