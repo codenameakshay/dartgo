@@ -801,7 +801,7 @@ extension SemAccess on Sem {
   String fromHand(String call, DartType? t, String? method) {
     final k = kindOf(t);
     if ((k != 'map' && k != 'set') || t is! InterfaceType || t.typeArguments.isEmpty || hashKey(t.typeArguments.first)) return call;
-    if (k == 'map' && method == 'computeConstraints') return 'rtMapFromGoKeyed($call.ToMap(), $call.Keys())';
+    if (k == 'map' && method == 'computeConstraints') return 'rtMapFromOrdered($call)';
     return '${k == 'map' ? 'rtMapFromGo' : 'rtSetFromGo'}($call)';
   }
 
