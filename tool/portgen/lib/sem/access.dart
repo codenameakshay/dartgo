@@ -603,7 +603,7 @@ extension SemAccess on Sem {
     }
     final tel = tgt is SimpleIdentifier ? tgt.element : (tgt is PrefixedIdentifier ? tgt.identifier.element : null);
     final isTypeTarget = (tgt is SimpleIdentifier || tgt is PrefixedIdentifier && tgt.prefix.element is PrefixElement) && (tel is InterfaceElement || tel is TypeAliasElement || tel is ExtensionElement);
-    if (tgt is SimpleIdentifier && tgt.element is PrefixElement || tgt is PrefixedIdentifier && tgt.prefix.element is PrefixElement && tel is! InterfaceElement) {
+    if (tgt is SimpleIdentifier && tgt.element is PrefixElement || tgt is PrefixedIdentifier && tgt.prefix.element is PrefixElement && tel is! InterfaceElement && tel is! PropertyAccessorElement && tel is! TopLevelVariableElement) {
       return implicitCall(e);
     }
     if (isTypeTarget) return staticCall(tel!, e);
