@@ -66,12 +66,10 @@ func (s *StackImpl) Pop(nullValue *NullValue) any {
 
 func (s *StackImpl) Values() []any { return append([]any(nil), s.array...) }
 
+// take lends slots to a list pop. The caller clears them before the next push.
 func (s *StackImpl) take(count int) []any {
 	start := len(s.array) - count
-	values := append([]any(nil), s.array[start:]...)
-	for i := start; i < len(s.array); i++ {
-		s.array[i] = nil
-	}
+	values := s.array[start:]
 	s.array = s.array[:start]
 	return values
 }
@@ -81,7 +79,9 @@ func (s *StackImpl) take(count int) []any {
 func PopList[T any](s Stack, count int, list []T, nullValue *NullValue) []T {
 	impl := s.(*StackImpl)
 	isParserRecovery := false
-	for i, value := range impl.take(count) {
+	values := impl.take(count)
+	defer clear(values)
+	for i, value := range values {
 		nv, isNull := value.(*NullValue)
 		var zero T
 		if isNull && nullValue == nil || isNull && nv == nullValue {
@@ -101,7 +101,9 @@ func PopList[T any](s Stack, count int, list []T, nullValue *NullValue) []T {
 func PopNonNullableList[T any](s Stack, count int, list []T) []T {
 	impl := s.(*StackImpl)
 	isParserRecovery := false
-	for i, value := range impl.take(count) {
+	values := impl.take(count)
+	defer clear(values)
+	for i, value := range values {
 		if _, ok := value.(*ParserRecovery); ok {
 			isParserRecovery = true
 		} else {
@@ -117,7 +119,9 @@ func PopNonNullableList[T any](s Stack, count int, list []T) []T {
 func PopNonNullableNewList[T any](s Stack, count int) []T {
 	impl := s.(*StackImpl)
 	out := make([]T, count)
-	for i, value := range impl.take(count) {
+	values := impl.take(count)
+	defer clear(values)
+	for i, value := range values {
 		out[i] = cast[T](value)
 	}
 	return out
