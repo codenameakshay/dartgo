@@ -3,14 +3,18 @@ package testcli
 import (
 	"bytes"
 	"context"
-	"encoding/json"
+	"errors"
 	"fmt"
+	"io"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strings"
 	"time"
+
+	"github.com/codenameakshay/dartgo/internal/testrunner"
 )
 
 const (
@@ -23,6 +27,7 @@ var (
 	yamlKeyRE   = regexp.MustCompile(`^(\s*)([A-Za-z_][\w-]*)\s*:\s*(.*)$`)
 	yamlItemRE  = regexp.MustCompile(`^\s*-\s+(.*)$`)
 	yamlAssetRE = regexp.MustCompile(`^\s*(?:-\s+)?asset\s*:\s*(.+)$`)
+	variantRE   = regexp.MustCompile(`^\d+(\.\d+)?x$`)
 )
 
 func yamlScalar(s string) string {
@@ -118,28 +123,47 @@ func newerThan(path string, t time.Time) bool {
 	return err == nil && st.ModTime().After(t)
 }
 
-// anyNewer reports whether path, or anything below it when it is a directory,
-// changed after t.
-func anyNewer(path string, t time.Time) bool {
+// assetChanged also checks for deletions and resolution variants.
+func assetChanged(path string, t time.Time) bool {
 	st, err := os.Stat(path)
 	if err != nil {
-		return false
+		return true
 	}
 	if !st.IsDir() {
-		return st.ModTime().After(t)
+		if st.ModTime().After(t) || newerThan(filepath.Dir(path), t) {
+			return true
+		}
+		entries, err := os.ReadDir(filepath.Dir(path))
+		if err != nil {
+			return true
+		}
+		for _, ent := range entries {
+			if variantRE.MatchString(ent.Name()) {
+				variant := filepath.Join(filepath.Dir(path), ent.Name())
+				if newerThan(variant, t) || newerThan(filepath.Join(variant, filepath.Base(path)), t) {
+					return true
+				}
+			}
+		}
+		return false
 	}
 	newer := false
-	_ = filepath.WalkDir(path, func(p string, d fs.DirEntry, err error) error {
+	// WalkDir does not follow a symlink used as the root of a directory asset.
+	path, err = filepath.EvalSymlinks(path)
+	if err != nil {
+		return true
+	}
+	err = filepath.WalkDir(path, func(p string, d fs.DirEntry, err error) error {
 		if err != nil {
-			return nil
+			return err
 		}
-		if info, err := d.Info(); err == nil && info.ModTime().After(t) {
+		if info, err := d.Info(); err != nil || info.ModTime().After(t) || d.Type()&fs.ModeSymlink != 0 {
 			newer = true
 			return filepath.SkipAll
 		}
 		return nil
 	})
-	return newer
+	return newer || err != nil
 }
 
 // assetsFresh reports whether build/unit_test_assets can be reused as is. It
@@ -157,18 +181,19 @@ func assetsFresh(root, versionKey, pubCache, flutterRoot string) bool {
 		return false
 	}
 	t := manifest.ModTime()
-	config := ""
-	for _, c := range []string{filepath.Join(root, ".dart_tool", "package_config.json")} {
-		if _, err := os.Stat(c); err == nil {
-			config = c
-		}
-	}
-	if config == "" {
+	config, err := testrunner.FindPackageConfig(root)
+	if err != nil || config == "" {
 		return false
 	}
 	var pkgs []packageEntry
 	pkgs = append(pkgs, packageEntry{Name: "", RootURI: root})
-	for _, p := range packageRoots(config) {
+	packages := packageRoots(config)
+	if nativeAssetHook(packages) != "" {
+		// Flutter's hook runner checks its own inputs and outputs. Do not
+		// second-guess its cache, which also covers files outside the project.
+		return false
+	}
+	for _, p := range packages {
 		if isUnder(pubCache, p.RootURI) || isUnder(flutterRoot, p.RootURI) {
 			continue
 		}
@@ -186,46 +211,11 @@ func assetsFresh(root, versionKey, pubCache, flutterRoot string) bool {
 		if err != nil {
 			continue
 		}
+		if complexFlutterAssets(string(b)) {
+			return false
+		}
 		for _, rel := range pubspecAssetPaths(string(b)) {
-			if anyNewer(filepath.Join(p.RootURI, filepath.FromSlash(rel)), t) {
-				return false
-			}
-		}
-	}
-	return nativeAssetsFresh(root)
-}
-
-// nativeAssetsFresh reports whether the native assets flutter test built
-// (hook outputs and the manifest copied into the assets directory) still
-// match their inputs: every dependency a hook recorded is older than its
-// output.
-func nativeAssetsFresh(root string) bool {
-	runner := filepath.Join(root, ".dart_tool", "hooks_runner")
-	if _, err := os.Stat(runner); err != nil {
-		return true
-	}
-	if _, err := os.Stat(filepath.Join(root, "build", assetsDirName, "NativeAssetsManifest.json")); err != nil {
-		return false
-	}
-	outputs, _ := filepath.Glob(filepath.Join(runner, "*", "*", "output.json"))
-	for _, out := range outputs {
-		st, err := os.Stat(out)
-		if err != nil {
-			return false
-		}
-		b, err := os.ReadFile(out)
-		if err != nil {
-			return false
-		}
-		var o struct {
-			Dependencies []string `json:"dependencies"`
-		}
-		if json.Unmarshal(b, &o) != nil {
-			return false
-		}
-		for _, dep := range o.Dependencies {
-			info, err := os.Stat(strings.TrimPrefix(dep, "file://"))
-			if err != nil || info.ModTime().After(st.ModTime()) {
+			if assetChanged(filepath.Join(p.RootURI, filepath.FromSlash(rel)), t) {
 				return false
 			}
 		}
@@ -233,12 +223,38 @@ func nativeAssetsFresh(root string) bool {
 	return true
 }
 
+// A few declarations need a full YAML parser. Let Flutter read them every
+// time instead of stamping an asset bundle whose inputs we cannot enumerate.
+func complexFlutterAssets(pubspec string) bool {
+	inFlutter := false
+	for _, line := range strings.Split(pubspec, "\n") {
+		s := strings.TrimSpace(line)
+		if s == "" || strings.HasPrefix(s, "#") {
+			continue
+		}
+		key, value, _ := strings.Cut(s, ":")
+		if line == strings.TrimLeft(line, " \t") {
+			inFlutter = yamlScalar(key) == "flutter"
+			if inFlutter && (key != "flutter" || strings.TrimSpace(strings.SplitN(value, "#", 2)[0]) != "") {
+				return true
+			}
+		} else if inFlutter && (strings.ContainsAny(s, "{}&*\\") || key != yamlScalar(key) && (strings.HasPrefix(key, "'") || strings.HasPrefix(key, `"`))) {
+			return true
+		}
+	}
+	return false
+}
+
 // buildAssets lets flutter test build build/unit_test_assets and the native
 // assets, by running it on an empty test file: the tool's own code makes the
 // bundle, so it is the same directory a stock run produces.
-func buildAssets(ctx context.Context, flutter, root, versionKey string, stderr interface{ Write([]byte) (int, error) }) error {
-	probeDir := filepath.Join(root, "build", "dartgo_assets_probe")
-	if err := os.MkdirAll(probeDir, 0o755); err != nil {
+func buildAssets(ctx context.Context, flutter, root, versionKey string, stderr io.Writer) error {
+	buildDir := filepath.Join(root, "build")
+	if err := os.MkdirAll(buildDir, 0o755); err != nil {
+		return err
+	}
+	probeDir, err := os.MkdirTemp(buildDir, "dartgo_assets_probe-")
+	if err != nil {
 		return err
 	}
 	defer os.RemoveAll(probeDir)
@@ -246,17 +262,37 @@ func buildAssets(ctx context.Context, flutter, root, versionKey string, stderr i
 	if err := os.WriteFile(probe, []byte("void main() {}\n"), 0o644); err != nil {
 		return err
 	}
-	cmd := prepCommand(ctx, flutter, "test", "--no-pub", probe)
+	config := "import 'dart:async';\nFuture<void> testExecutable(FutureOr<void> Function() main) async => await main();\n"
+	if err := os.WriteFile(filepath.Join(probeDir, "flutter_test_config.dart"), []byte(config), 0o644); err != nil {
+		return err
+	}
+	stamp := filepath.Join(buildDir, assetsStamp)
+	if err := os.Remove(stamp); err != nil && !os.IsNotExist(err) {
+		return err
+	}
+	manifest := filepath.Join(buildDir, assetsDirName, assetsManifest)
+	backup := filepath.Join(probeDir, assetsManifest)
+	// Flutter's own cache check is narrower (for example, it cannot see a
+	// deleted variant). Make Flutter write the bundle when we found it stale.
+	if err := os.Rename(manifest, backup); err == nil {
+		defer func() {
+			if _, err := os.Stat(manifest); os.IsNotExist(err) {
+				_ = os.Rename(backup, manifest)
+			}
+		}()
+	} else if !os.IsNotExist(err) {
+		return err
+	}
+	cmd := prepCommand(ctx, flutter, "test", "--no-pub", "--reporter=silent", "-j", "1", probe)
 	cmd.Dir = root
 	var out bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &out, &out
 	runErr := runPrep(cmd)
-	manifest := filepath.Join(root, "build", assetsDirName, assetsManifest)
-	if _, err := os.Stat(manifest); err != nil {
+	var exit *exec.ExitError
+	emptyProbe := errors.As(runErr, &exit) && exit.ExitCode() == 79
+	if _, err := os.Stat(manifest); err != nil || runErr != nil && !emptyProbe {
 		_, _ = stderr.Write(out.Bytes())
 		return fmt.Errorf("flutter test did not build %s (%v)", filepath.Dir(manifest), runErr)
 	}
-	now := time.Now()
-	_ = os.Chtimes(manifest, now, now)
-	return os.WriteFile(filepath.Join(root, "build", assetsStamp), []byte(versionKey), 0o644)
+	return os.WriteFile(stamp, []byte(versionKey), 0o644)
 }
