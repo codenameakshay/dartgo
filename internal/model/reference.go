@@ -152,10 +152,14 @@ func (this *libraryReferenceObj) _topLevelsByKind() []map[string]TopLevelReferen
 	return this.f__topLevelsByKind
 }
 func (this *libraryReferenceObj) set_topLevelsByKind(v []map[string]TopLevelReference) {
+	rtAssertMutable(this.self)
 	this.f__topLevelsByKind = v
 }
-func (this *libraryReferenceObj) _builtInByKind() []BuiltInReference     { return this.f__builtInByKind }
-func (this *libraryReferenceObj) set_builtInByKind(v []BuiltInReference) { this.f__builtInByKind = v }
+func (this *libraryReferenceObj) _builtInByKind() []BuiltInReference { return this.f__builtInByKind }
+func (this *libraryReferenceObj) set_builtInByKind(v []BuiltInReference) {
+	rtAssertMutable(this.self)
+	this.f__builtInByKind = v
+}
 func init_LibraryReference_(this *libraryReferenceObj, self LibraryReference, uriString string) {
 	this.self = self
 	this.f__topLevelsByKind = rtFilled[map[string]TopLevelReference](len(_TopLevelReferenceKind_values), nil)
@@ -414,6 +418,7 @@ func (this *libraryReferenceBuilderObj) _keyAllocatorByReference() map[Reference
 	return this.f__keyAllocatorByReference
 }
 func (this *libraryReferenceBuilderObj) set_keyAllocatorByReference(v map[Reference]_KeyAllocator) {
+	rtAssertMutable(this.self)
 	this.f__keyAllocatorByReference = v
 }
 func init_LibraryReferenceBuilder(this *libraryReferenceBuilderObj, self LibraryReferenceBuilder, reference LibraryReference) {
@@ -540,6 +545,7 @@ func (this *memberContainerReferenceObj) _membersByKind() []map[string]MemberRef
 	return this.f__membersByKind
 }
 func (this *memberContainerReferenceObj) set_membersByKind(v []map[string]MemberReference) {
+	rtAssertMutable(this.self)
 	this.f__membersByKind = v
 }
 func init_MemberContainerReference_(this *memberContainerReferenceObj, self MemberContainerReference, key string, kind _TopLevelReferenceKind, library LibraryReference) {
@@ -687,7 +693,7 @@ type referenceObj struct {
 
 func (this *referenceObj) is_Reference()            {}
 func (this *referenceObj) Element() ElementImpl     { return this.f_element }
-func (this *referenceObj) SetElement(v ElementImpl) { this.f_element = v }
+func (this *referenceObj) SetElement(v ElementImpl) { rtAssertMutable(this.self); this.f_element = v }
 func init_Reference_(this *referenceObj, self Reference) {
 	this.self = self
 }
@@ -789,10 +795,13 @@ type rootReferenceObj struct {
 	f__libraries map[string]LibraryReference
 }
 
-func (this *rootReferenceObj) is_RootReference()                           {}
-func (this *rootReferenceObj) is_Reference()                               {}
-func (this *rootReferenceObj) _libraries() map[string]LibraryReference     { return this.f__libraries }
-func (this *rootReferenceObj) set_libraries(v map[string]LibraryReference) { this.f__libraries = v }
+func (this *rootReferenceObj) is_RootReference()                       {}
+func (this *rootReferenceObj) is_Reference()                           {}
+func (this *rootReferenceObj) _libraries() map[string]LibraryReference { return this.f__libraries }
+func (this *rootReferenceObj) set_libraries(v map[string]LibraryReference) {
+	rtAssertMutable(this.self)
+	this.f__libraries = v
+}
 func init_RootReference(this *rootReferenceObj, self RootReference) {
 	this.self = self
 	this.f__libraries = map[string]LibraryReference{}
@@ -919,10 +928,14 @@ func (this *_keyAllocatorObj) _nextDuplicateIndexByKind() []map[string]int {
 	return this.f__nextDuplicateIndexByKind
 }
 func (this *_keyAllocatorObj) set_nextDuplicateIndexByKind(v []map[string]int) {
+	rtAssertMutable(this.self)
 	this.f__nextDuplicateIndexByKind = v
 }
-func (this *_keyAllocatorObj) _nextUnnamedIndex() int     { return this.f__nextUnnamedIndex }
-func (this *_keyAllocatorObj) set_nextUnnamedIndex(v int) { this.f__nextUnnamedIndex = v }
+func (this *_keyAllocatorObj) _nextUnnamedIndex() int { return this.f__nextUnnamedIndex }
+func (this *_keyAllocatorObj) set_nextUnnamedIndex(v int) {
+	rtAssertMutable(this.self)
+	this.f__nextUnnamedIndex = v
+}
 func init__KeyAllocator(this *_keyAllocatorObj, self _KeyAllocator, kindCount int) {
 	this.self = self
 	this.f__nextUnnamedIndex = 0

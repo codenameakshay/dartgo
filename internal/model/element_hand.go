@@ -141,7 +141,9 @@ func FormalParameterFragmentImpl__linkFragments[T FragmentImpl](fragments []T, g
 // Freeze computes the lazily derived state of a library so that readers on
 // other goroutines only read it. The linker calls it once per library, after
 // the library's elements are complete.
+// Built with -tags dartgo_debug, a setter called on an element of a frozen library panics.
 func Freeze(library LibraryElementImpl) {
+	defer rtMarkFrozen(library)
 	_ = library.PublicNamespace()
 	_ = library.ExportNamespace()
 	if library.LoadLibraryProvider() != nil {

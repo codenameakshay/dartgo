@@ -134,18 +134,20 @@ func (this *functionTypeImplObj) is_SharedType()         {}
 func (this *functionTypeImplObj) is_FunctionType()       {}
 func (this *functionTypeImplObj) is_SharedFunctionType() {}
 func (this *functionTypeImplObj) Hash() int              { return this.f_hashCode }
-func (this *functionTypeImplObj) SetHashCode(v int)      { this.f_hashCode = v }
+func (this *functionTypeImplObj) SetHashCode(v int)      { rtAssertMutable(this.self); this.f_hashCode = v }
 func (this *functionTypeImplObj) ReturnType() DartType   { return this.f_returnType }
 func (this *functionTypeImplObj) TypeParameters() []TypeParameterElement {
 	return rtConvSlice[TypeParameterElement, TypeParameterElementImpl](this.f_typeParameters)
 }
 func (this *functionTypeImplObj) SetTypeParameters(v []TypeParameterElementImpl) {
+	rtAssertMutable(this.self)
 	this.f_typeParameters = v
 }
 func (this *functionTypeImplObj) Parameters() []InternalFormalParameterElement {
 	return this.f_parameters
 }
 func (this *functionTypeImplObj) SetParameters(v []InternalFormalParameterElement) {
+	rtAssertMutable(this.self)
 	this.f_parameters = v
 }
 func (this *functionTypeImplObj) NullabilitySuffix() NullabilitySuffix {
@@ -155,6 +157,7 @@ func (this *functionTypeImplObj) PositionalParameterTypes() []TypeImpl {
 	return this.f_positionalParameterTypes
 }
 func (this *functionTypeImplObj) SetPositionalParameterTypes(v []TypeImpl) {
+	rtAssertMutable(this.self)
 	this.f_positionalParameterTypes = v
 }
 func (this *functionTypeImplObj) RequiredPositionalParameterCount() int {
@@ -164,6 +167,7 @@ func (this *functionTypeImplObj) SortedNamedParameters() []InternalFormalParamet
 	return this.f_sortedNamedParameters
 }
 func (this *functionTypeImplObj) SetSortedNamedParameters(v []InternalFormalParameterElement) {
+	rtAssertMutable(this.self)
 	this.f_sortedNamedParameters = v
 }
 func NewFunctionTypeImpl(alias InstantiatedTypeAliasElementImpl, formalParameters []InternalFormalParameterElement, nullabilitySuffix NullabilitySuffix, returnType TypeImpl, typeParameters []TypeParameterElementImpl) FunctionTypeImpl {
@@ -544,6 +548,7 @@ func (this *instantiatedTypeAliasElementImplObj) TypeArguments() []DartType {
 	return rtConvSlice[DartType, TypeImpl](this.f_typeArguments)
 }
 func (this *instantiatedTypeAliasElementImplObj) SetTypeArguments(v []TypeImpl) {
+	rtAssertMutable(this.self)
 	this.f_typeArguments = v
 }
 func (this *instantiatedTypeAliasElementImplObj) NullabilitySuffix() NullabilitySuffix {
@@ -613,7 +618,10 @@ func (this *interfaceTypeImplObj) Element() Element      { return this.f_element
 func (this *interfaceTypeImplObj) TypeArguments() []DartType {
 	return rtConvSlice[DartType, TypeImpl](this.f_typeArguments)
 }
-func (this *interfaceTypeImplObj) SetTypeArguments(v []TypeImpl) { this.f_typeArguments = v }
+func (this *interfaceTypeImplObj) SetTypeArguments(v []TypeImpl) {
+	rtAssertMutable(this.self)
+	this.f_typeArguments = v
+}
 func (this *interfaceTypeImplObj) NullabilitySuffix() NullabilitySuffix {
 	return this.f_nullabilitySuffix
 }
@@ -622,14 +630,24 @@ func (this *interfaceTypeImplObj) _constructors() []InternalConstructorElement {
 	return this.f__constructors
 }
 func (this *interfaceTypeImplObj) set_constructors(v []InternalConstructorElement) {
+	rtAssertMutable(this.self)
 	this.f__constructors = v
 }
-func (this *interfaceTypeImplObj) _getters() []InternalGetterElement     { return this.f__getters }
-func (this *interfaceTypeImplObj) set_getters(v []InternalGetterElement) { this.f__getters = v }
-func (this *interfaceTypeImplObj) _setters() []InternalSetterElement     { return this.f__setters }
-func (this *interfaceTypeImplObj) set_setters(v []InternalSetterElement) { this.f__setters = v }
-func (this *interfaceTypeImplObj) _methods() []InternalMethodElement     { return this.f__methods }
-func (this *interfaceTypeImplObj) set_methods(v []InternalMethodElement) { this.f__methods = v }
+func (this *interfaceTypeImplObj) _getters() []InternalGetterElement { return this.f__getters }
+func (this *interfaceTypeImplObj) set_getters(v []InternalGetterElement) {
+	rtAssertMutable(this.self)
+	this.f__getters = v
+}
+func (this *interfaceTypeImplObj) _setters() []InternalSetterElement { return this.f__setters }
+func (this *interfaceTypeImplObj) set_setters(v []InternalSetterElement) {
+	rtAssertMutable(this.self)
+	this.f__setters = v
+}
+func (this *interfaceTypeImplObj) _methods() []InternalMethodElement { return this.f__methods }
+func (this *interfaceTypeImplObj) set_methods(v []InternalMethodElement) {
+	rtAssertMutable(this.self)
+	this.f__methods = v
+}
 func NewInterfaceTypeImpl(alias InstantiatedTypeAliasElementImpl, element InterfaceElementImpl, nullabilitySuffix NullabilitySuffix, typeArguments []TypeImpl) InterfaceTypeImpl {
 	if rtPtrEq(element.Name(), "FutureOr") && element.Library().(LibraryElementImpl).IsDartAsync() {
 		return NewFutureOrTypeImpl(alias, element, nullabilitySuffix, func() TypeImpl {
@@ -1400,13 +1418,17 @@ func (this *recordTypeImplObj) PositionalFields() []RecordTypePositionalField {
 	return rtConvSlice[RecordTypePositionalField, RecordTypePositionalFieldImpl](this.f_positionalFields)
 }
 func (this *recordTypeImplObj) SetPositionalFields(v []RecordTypePositionalFieldImpl) {
+	rtAssertMutable(this.self)
 	this.f_positionalFields = v
 }
 func (this *recordTypeImplObj) NamedFields() []RecordTypeNamedField {
 	return rtConvSlice[RecordTypeNamedField, RecordTypeNamedFieldImpl](this.f_namedFields)
 }
-func (this *recordTypeImplObj) SetNamedFields(v []RecordTypeNamedFieldImpl) { this.f_namedFields = v }
-func (this *recordTypeImplObj) NullabilitySuffix() NullabilitySuffix        { return this.f_nullabilitySuffix }
+func (this *recordTypeImplObj) SetNamedFields(v []RecordTypeNamedFieldImpl) {
+	rtAssertMutable(this.self)
+	this.f_namedFields = v
+}
+func (this *recordTypeImplObj) NullabilitySuffix() NullabilitySuffix { return this.f_nullabilitySuffix }
 func (this *recordTypeImplObj) PositionalTypesShared() []SharedType {
 	return rtConvSlice[SharedType, TypeImpl](this.f_positionalTypesShared)
 }

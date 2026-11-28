@@ -22,9 +22,12 @@ type classHierarchyObj struct {
 	mu     sync.RWMutex
 }
 
-func (this *classHierarchyObj) is_ClassHierarchy()                            {}
-func (this *classHierarchyObj) _map() map[InterfaceElementImpl]_Hierarchy     { return this.f__map }
-func (this *classHierarchyObj) set_map(v map[InterfaceElementImpl]_Hierarchy) { this.f__map = v }
+func (this *classHierarchyObj) is_ClassHierarchy()                        {}
+func (this *classHierarchyObj) _map() map[InterfaceElementImpl]_Hierarchy { return this.f__map }
+func (this *classHierarchyObj) set_map(v map[InterfaceElementImpl]_Hierarchy) {
+	rtAssertMutable(this.self)
+	this.f__map = v
+}
 func init_ClassHierarchy(this *classHierarchyObj, self ClassHierarchy) {
 	this.self = self
 	this.f__map = map[InterfaceElementImpl]_Hierarchy{}
@@ -127,6 +130,7 @@ func (this *interfacesMergerObj) _map() map[InterfaceElementImpl]_ClassInterface
 	return this.f__map
 }
 func (this *interfacesMergerObj) set_map(v map[InterfaceElementImpl]_ClassInterfaceType) {
+	rtAssertMutable(this.self)
 	this.f__map = v
 }
 func init_InterfacesMerger(this *interfacesMergerObj, self InterfacesMerger, typeSystem TypeSystemImpl) {
@@ -189,15 +193,24 @@ type _classInterfaceTypeObj struct {
 	f__currentResult    InterfaceTypeImpl
 }
 
-func (this *_classInterfaceTypeObj) is__ClassInterfaceType()               {}
-func (this *_classInterfaceTypeObj) _typeSystem() TypeSystemImpl           { return this.f__typeSystem }
-func (this *_classInterfaceTypeObj) _isDartCoreObject() bool               { return this.f__isDartCoreObject }
-func (this *_classInterfaceTypeObj) _error() ClassHierarchyError           { return this.f__error }
-func (this *_classInterfaceTypeObj) set_error(v ClassHierarchyError)       { this.f__error = v }
-func (this *_classInterfaceTypeObj) _singleType() InterfaceTypeImpl        { return this.f__singleType }
-func (this *_classInterfaceTypeObj) set_singleType(v InterfaceTypeImpl)    { this.f__singleType = v }
-func (this *_classInterfaceTypeObj) _currentResult() InterfaceTypeImpl     { return this.f__currentResult }
-func (this *_classInterfaceTypeObj) set_currentResult(v InterfaceTypeImpl) { this.f__currentResult = v }
+func (this *_classInterfaceTypeObj) is__ClassInterfaceType()     {}
+func (this *_classInterfaceTypeObj) _typeSystem() TypeSystemImpl { return this.f__typeSystem }
+func (this *_classInterfaceTypeObj) _isDartCoreObject() bool     { return this.f__isDartCoreObject }
+func (this *_classInterfaceTypeObj) _error() ClassHierarchyError { return this.f__error }
+func (this *_classInterfaceTypeObj) set_error(v ClassHierarchyError) {
+	rtAssertMutable(this.self)
+	this.f__error = v
+}
+func (this *_classInterfaceTypeObj) _singleType() InterfaceTypeImpl { return this.f__singleType }
+func (this *_classInterfaceTypeObj) set_singleType(v InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
+	this.f__singleType = v
+}
+func (this *_classInterfaceTypeObj) _currentResult() InterfaceTypeImpl { return this.f__currentResult }
+func (this *_classInterfaceTypeObj) set_currentResult(v InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
+	this.f__currentResult = v
+}
 func init__ClassInterfaceType(this *_classInterfaceTypeObj, self _ClassInterfaceType, typeSystem TypeSystemImpl, isDartCoreObject bool) {
 	this.self = self
 	this.f__typeSystem = typeSystem
@@ -275,11 +288,17 @@ type _hierarchyObj struct {
 	f_interfaces []InterfaceTypeImpl
 }
 
-func (this *_hierarchyObj) is__Hierarchy()                      {}
-func (this *_hierarchyObj) Errors() []ClassHierarchyError       { return this.f_errors }
-func (this *_hierarchyObj) SetErrors(v []ClassHierarchyError)   { this.f_errors = v }
-func (this *_hierarchyObj) Interfaces() []InterfaceTypeImpl     { return this.f_interfaces }
-func (this *_hierarchyObj) SetInterfaces(v []InterfaceTypeImpl) { this.f_interfaces = v }
+func (this *_hierarchyObj) is__Hierarchy()                {}
+func (this *_hierarchyObj) Errors() []ClassHierarchyError { return this.f_errors }
+func (this *_hierarchyObj) SetErrors(v []ClassHierarchyError) {
+	rtAssertMutable(this.self)
+	this.f_errors = v
+}
+func (this *_hierarchyObj) Interfaces() []InterfaceTypeImpl { return this.f_interfaces }
+func (this *_hierarchyObj) SetInterfaces(v []InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
+	this.f_interfaces = v
+}
 func init__Hierarchy(this *_hierarchyObj, self _Hierarchy, errors []ClassHierarchyError, interfaces []InterfaceTypeImpl) {
 	this.self = self
 	this.f_errors = errors

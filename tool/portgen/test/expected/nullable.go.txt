@@ -20,11 +20,11 @@ type nObj struct {
 }
 func (this *nObj) is_N() {}
 func (this *nObj) Next() N { return this.f_next }
-func (this *nObj) SetNext(v N) { this.f_next = v }
+func (this *nObj) SetNext(v N) { rtAssertMutable(this.self); this.f_next = v }
 func (this *nObj) V() *int { return this.f_v }
-func (this *nObj) SetV(v *int) { this.f_v = v }
+func (this *nObj) SetV(v *int) { rtAssertMutable(this.self); this.f_v = v }
 func (this *nObj) S() *string { return this.f_s }
-func (this *nObj) SetS(v *string) { this.f_s = v }
+func (this *nObj) SetS(v *string) { rtAssertMutable(this.self); this.f_s = v }
 func init_N(this *nObj, self N) {
 this.self = self
 }

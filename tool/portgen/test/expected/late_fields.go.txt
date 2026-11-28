@@ -23,10 +23,10 @@ type lazyObj struct {
 }
 func (this *lazyObj) is_Lazy() {}
 func (this *lazyObj) A() int { return this.f_a }
-func (this *lazyObj) SetA(v int) { this.f_a = v }
+func (this *lazyObj) SetA(v int) { rtAssertMutable(this.self); this.f_a = v }
 func (this *lazyObj) B() string { return this.f_b }
 func (this *lazyObj) Xs() []int { return this.f_xs }
-func (this *lazyObj) SetXs(v []int) { this.f_xs = v }
+func (this *lazyObj) SetXs(v []int) { rtAssertMutable(this.self); this.f_xs = v }
 func init_Lazy(this *lazyObj, self Lazy) {
 this.self = self
 this.f_b = "b" + strconv.Itoa(this.f_a)

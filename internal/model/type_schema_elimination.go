@@ -25,7 +25,10 @@ func (this *typeSchemaEliminationVisitorObj) is_InferenceTypeVisitor()         {
 func (this *typeSchemaEliminationVisitorObj) _topType() TypeImpl               { return this.f__topType }
 func (this *typeSchemaEliminationVisitorObj) _bottomType() TypeImpl            { return this.f__bottomType }
 func (this *typeSchemaEliminationVisitorObj) _isLeastClosure() bool            { return this.f__isLeastClosure }
-func (this *typeSchemaEliminationVisitorObj) set_isLeastClosure(v bool)        { this.f__isLeastClosure = v }
+func (this *typeSchemaEliminationVisitorObj) set_isLeastClosure(v bool) {
+	rtAssertMutable(this.self)
+	this.f__isLeastClosure = v
+}
 func init_TypeSchemaEliminationVisitor_(this *typeSchemaEliminationVisitorObj, self TypeSchemaEliminationVisitor, topType TypeImpl, bottomType TypeImpl, isLeastClosure bool) {
 	this.self = self
 	this.f__topType = topType

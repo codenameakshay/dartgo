@@ -18,7 +18,7 @@ type namedObj struct {
 }
 func (this *namedObj) is_Named() {}
 func (this *namedObj) Name() string { return this.f_name }
-func (this *namedObj) SetName(v string) { this.f_name = v }
+func (this *namedObj) SetName(v string) { rtAssertMutable(this.self); this.f_name = v }
 func init_Named(this *namedObj, self Named) {
 this.self = self
 this.f_name = "x"
@@ -40,7 +40,7 @@ type counterObj struct {
 }
 func (this *counterObj) is_Counter() {}
 func (this *counterObj) Count() int { return this.f_count }
-func (this *counterObj) SetCount(v int) { this.f_count = v }
+func (this *counterObj) SetCount(v int) { rtAssertMutable(this.self); this.f_count = v }
 func init_Counter(this *counterObj, self Counter) {
 this.self = self
 this.f_count = 0
@@ -62,7 +62,7 @@ type baseObj struct {
 }
 func (this *baseObj) is_Base() {}
 func (this *baseObj) Id() int { return this.f_id }
-func (this *baseObj) SetId(v int) { this.f_id = v }
+func (this *baseObj) SetId(v int) { rtAssertMutable(this.self); this.f_id = v }
 func init_Base(this *baseObj, self Base) {
 this.self = self
 this.f_id = 1

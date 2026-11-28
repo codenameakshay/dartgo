@@ -19,9 +19,12 @@ type namespaceObj struct {
 	f__definedNames map[string]Element
 }
 
-func (this *namespaceObj) is_Namespace()                         {}
-func (this *namespaceObj) _definedNames() map[string]Element     { return this.f__definedNames }
-func (this *namespaceObj) set_definedNames(v map[string]Element) { this.f__definedNames = v }
+func (this *namespaceObj) is_Namespace()                     {}
+func (this *namespaceObj) _definedNames() map[string]Element { return this.f__definedNames }
+func (this *namespaceObj) set_definedNames(v map[string]Element) {
+	rtAssertMutable(this.self)
+	this.f__definedNames = v
+}
 func init_Namespace(this *namespaceObj, self Namespace, definedNames map[string]Element) {
 	this.self = self
 	this.f__definedNames = definedNames
@@ -208,12 +211,15 @@ type prefixedNamespaceObj struct {
 	f__definedNames map[string]Element
 }
 
-func (this *prefixedNamespaceObj) is_PrefixedNamespace()                 {}
-func (this *prefixedNamespaceObj) is_Namespace()                         {}
-func (this *prefixedNamespaceObj) _prefix() string                       { return this.f__prefix }
-func (this *prefixedNamespaceObj) _length() int                          { return this.f__length }
-func (this *prefixedNamespaceObj) _definedNames() map[string]Element     { return this.f__definedNames }
-func (this *prefixedNamespaceObj) set_definedNames(v map[string]Element) { this.f__definedNames = v }
+func (this *prefixedNamespaceObj) is_PrefixedNamespace()             {}
+func (this *prefixedNamespaceObj) is_Namespace()                     {}
+func (this *prefixedNamespaceObj) _prefix() string                   { return this.f__prefix }
+func (this *prefixedNamespaceObj) _length() int                      { return this.f__length }
+func (this *prefixedNamespaceObj) _definedNames() map[string]Element { return this.f__definedNames }
+func (this *prefixedNamespaceObj) set_definedNames(v map[string]Element) {
+	rtAssertMutable(this.self)
+	this.f__definedNames = v
+}
 func init_PrefixedNamespace(this *prefixedNamespaceObj, self PrefixedNamespace, prefix string, definedNames map[string]Element) {
 	this.self = self
 	this.f__definedNames = definedNames

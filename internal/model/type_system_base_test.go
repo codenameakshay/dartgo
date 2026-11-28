@@ -41,19 +41,32 @@ type abstractTypeSystemTestObj struct {
 
 func (this *abstractTypeSystemTestObj) is_AbstractTypeSystemTest() {}
 func (this *abstractTypeSystemTestObj) _hasTestLibrary() bool      { return this.f__hasTestLibrary }
-func (this *abstractTypeSystemTestObj) set_hasTestLibrary(v bool)  { this.f__hasTestLibrary = v }
+func (this *abstractTypeSystemTestObj) set_hasTestLibrary(v bool) {
+	rtAssertMutable(this.self)
+	this.f__hasTestLibrary = v
+}
 func (this *abstractTypeSystemTestObj) AnalysisContext() TestAnalysisContext {
 	return this.f_analysisContext
 }
 func (this *abstractTypeSystemTestObj) SetAnalysisContext(v TestAnalysisContext) {
+	rtAssertMutable(this.self)
 	this.f_analysisContext = v
 }
-func (this *abstractTypeSystemTestObj) TestLibrary() LibraryElementImpl     { return this.f_testLibrary }
-func (this *abstractTypeSystemTestObj) SetTestLibrary(v LibraryElementImpl) { this.f_testLibrary = v }
-func (this *abstractTypeSystemTestObj) TypeProvider() TypeProviderImpl      { return this.f_typeProvider }
-func (this *abstractTypeSystemTestObj) SetTypeProvider(v TypeProviderImpl)  { this.f_typeProvider = v }
-func (this *abstractTypeSystemTestObj) TypeSystem() TypeSystemImpl          { return this.f_typeSystem }
-func (this *abstractTypeSystemTestObj) SetTypeSystem(v TypeSystemImpl)      { this.f_typeSystem = v }
+func (this *abstractTypeSystemTestObj) TestLibrary() LibraryElementImpl { return this.f_testLibrary }
+func (this *abstractTypeSystemTestObj) SetTestLibrary(v LibraryElementImpl) {
+	rtAssertMutable(this.self)
+	this.f_testLibrary = v
+}
+func (this *abstractTypeSystemTestObj) TypeProvider() TypeProviderImpl { return this.f_typeProvider }
+func (this *abstractTypeSystemTestObj) SetTypeProvider(v TypeProviderImpl) {
+	rtAssertMutable(this.self)
+	this.f_typeProvider = v
+}
+func (this *abstractTypeSystemTestObj) TypeSystem() TypeSystemImpl { return this.f_typeSystem }
+func (this *abstractTypeSystemTestObj) SetTypeSystem(v TypeSystemImpl) {
+	rtAssertMutable(this.self)
+	this.f_typeSystem = v
+}
 func init_AbstractTypeSystemTest(this *abstractTypeSystemTestObj, self AbstractTypeSystemTest) {
 	this.self = self
 	this.f__hasTestLibrary = false
@@ -162,13 +175,17 @@ type typeParsingScopeObj struct {
 	f__typeParameters []TypeParameterElementImpl
 }
 
-func (this *typeParsingScopeObj) is_TypeParsingScope()                 {}
-func (this *typeParsingScopeObj) _libraries() []LibraryElementImpl     { return this.f__libraries }
-func (this *typeParsingScopeObj) set_libraries(v []LibraryElementImpl) { this.f__libraries = v }
+func (this *typeParsingScopeObj) is_TypeParsingScope()             {}
+func (this *typeParsingScopeObj) _libraries() []LibraryElementImpl { return this.f__libraries }
+func (this *typeParsingScopeObj) set_libraries(v []LibraryElementImpl) {
+	rtAssertMutable(this.self)
+	this.f__libraries = v
+}
 func (this *typeParsingScopeObj) _typeParameters() []TypeParameterElementImpl {
 	return this.f__typeParameters
 }
 func (this *typeParsingScopeObj) set_typeParameters(v []TypeParameterElementImpl) {
+	rtAssertMutable(this.self)
 	this.f__typeParameters = v
 }
 func init_TypeParsingScope(this *typeParsingScopeObj, self TypeParsingScope, libraries []LibraryElementImpl, typeParameters []TypeParameterElementImpl) {

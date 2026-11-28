@@ -64,6 +64,7 @@ func (this *bindPatternVariableElementImplObj) IsDuplicate() bool {
 }
 
 func (this *bindPatternVariableElementImplObj) SetIsDuplicate(value bool) {
+	rtAssertMutable(this.self)
 	this.self._firstFragment().(BindPatternVariableFragmentImpl).SetIsDuplicate(value)
 }
 
@@ -105,8 +106,11 @@ func (this *bindPatternVariableFragmentImplObj) is_BindPatternVariableFragment()
 func (this *bindPatternVariableFragmentImplObj) Node() DeclaredVariablePatternImpl {
 	return this.f_node
 }
-func (this *bindPatternVariableFragmentImplObj) IsDuplicate() bool     { return this.f_isDuplicate }
-func (this *bindPatternVariableFragmentImplObj) SetIsDuplicate(v bool) { this.f_isDuplicate = v }
+func (this *bindPatternVariableFragmentImplObj) IsDuplicate() bool { return this.f_isDuplicate }
+func (this *bindPatternVariableFragmentImplObj) SetIsDuplicate(v bool) {
+	rtAssertMutable(this.self)
+	this.f_isDuplicate = v
+}
 func init_BindPatternVariableFragmentImpl(this *bindPatternVariableFragmentImplObj, self BindPatternVariableFragmentImpl, firstTokenOffset *int, name *string, node DeclaredVariablePatternImpl) {
 	this.self = self
 	this.f_isDuplicate = false
@@ -329,6 +333,7 @@ func (this *classElementImplObj) IsAbstract() bool {
 }
 
 func (this *classElementImplObj) SetIsAbstract(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_ElementStorageFlag_classElement_isAbstract, value)
 }
 
@@ -337,6 +342,7 @@ func (this *classElementImplObj) IsBase() bool {
 }
 
 func (this *classElementImplObj) SetIsBase(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_ElementStorageFlag_classElement_isBase, value)
 }
 
@@ -373,6 +379,7 @@ func (this *classElementImplObj) IsFinal() bool {
 }
 
 func (this *classElementImplObj) SetIsFinal(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_ElementStorageFlag_classElement_isFinal, value)
 }
 
@@ -385,6 +392,7 @@ func (this *classElementImplObj) IsInterface() bool {
 }
 
 func (this *classElementImplObj) SetIsInterface(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_ElementStorageFlag_classElement_isInterface, value)
 }
 
@@ -499,7 +507,10 @@ func (this *classFragmentImplObj) is_TypeParameterizedFragment() {}
 func (this *classFragmentImplObj) is_InterfaceFragment()         {}
 func (this *classFragmentImplObj) is_ClassFragment()             {}
 func (this *classFragmentImplObj) Element() Element              { return this.f_element }
-func (this *classFragmentImplObj) SetElement(v ClassElementImpl) { this.f_element = v }
+func (this *classFragmentImplObj) SetElement(v ClassElementImpl) {
+	rtAssertMutable(this.self)
+	this.f_element = v
+}
 func init_ClassFragmentImpl(this *classFragmentImplObj, self ClassFragmentImpl, name *string) {
 	this.self = self
 	init_InterfaceFragmentImpl(&this.interfaceFragmentImplObj, self, name)
@@ -536,6 +547,7 @@ func (this *classFragmentImplObj) HasExtendsClause() bool {
 }
 
 func (this *classFragmentImplObj) SetHasExtendsClause(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_classFragment_hasExtendsClause, value)
 }
 
@@ -544,6 +556,7 @@ func (this *classFragmentImplObj) IsAbstract() bool {
 }
 
 func (this *classFragmentImplObj) SetIsAbstract(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_classFragment_isAbstract, value)
 }
 
@@ -552,6 +565,7 @@ func (this *classFragmentImplObj) IsBase() bool {
 }
 
 func (this *classFragmentImplObj) SetIsBase(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_classFragment_isBase, value)
 }
 
@@ -560,6 +574,7 @@ func (this *classFragmentImplObj) IsFinal() bool {
 }
 
 func (this *classFragmentImplObj) SetIsFinal(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_classFragment_isFinal, value)
 }
 
@@ -568,6 +583,7 @@ func (this *classFragmentImplObj) IsInterface() bool {
 }
 
 func (this *classFragmentImplObj) SetIsInterface(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_classFragment_isInterface, value)
 }
 
@@ -576,6 +592,7 @@ func (this *classFragmentImplObj) IsMixinApplication() bool {
 }
 
 func (this *classFragmentImplObj) SetIsMixinApplication(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_classFragment_isMixinApplication, value)
 }
 
@@ -584,6 +601,7 @@ func (this *classFragmentImplObj) IsMixinClass() bool {
 }
 
 func (this *classFragmentImplObj) SetIsMixinClass(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_classFragment_isMixinClass, value)
 }
 
@@ -592,6 +610,7 @@ func (this *classFragmentImplObj) IsSealed() bool {
 }
 
 func (this *classFragmentImplObj) SetIsSealed(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_classFragment_isSealed, value)
 }
 
@@ -697,18 +716,26 @@ func (this *constructorElementImplObj) _redirectedConstructor() InternalConstruc
 	return this.f__redirectedConstructor
 }
 func (this *constructorElementImplObj) set_redirectedConstructor(v InternalConstructorElement) {
+	rtAssertMutable(this.self)
 	this.f__redirectedConstructor = v
 }
 func (this *constructorElementImplObj) _superConstructor() InternalConstructorElement {
 	return this.f__superConstructor
 }
 func (this *constructorElementImplObj) set_superConstructor(v InternalConstructorElement) {
+	rtAssertMutable(this.self)
 	this.f__superConstructor = v
 }
-func (this *constructorElementImplObj) IsCycleFree() bool             { return this.f_isCycleFree }
-func (this *constructorElementImplObj) SetIsCycleFree(v bool)         { this.f_isCycleFree = v }
-func (this *constructorElementImplObj) IsConstantEvaluated() bool     { return this.f_isConstantEvaluated }
-func (this *constructorElementImplObj) SetIsConstantEvaluated(v bool) { this.f_isConstantEvaluated = v }
+func (this *constructorElementImplObj) IsCycleFree() bool { return this.f_isCycleFree }
+func (this *constructorElementImplObj) SetIsCycleFree(v bool) {
+	rtAssertMutable(this.self)
+	this.f_isCycleFree = v
+}
+func (this *constructorElementImplObj) IsConstantEvaluated() bool { return this.f_isConstantEvaluated }
+func (this *constructorElementImplObj) SetIsConstantEvaluated(v bool) {
+	rtAssertMutable(this.self)
+	this.f_isConstantEvaluated = v
+}
 func init_ConstructorElementImpl(this *constructorElementImplObj, self ConstructorElementImpl, firstFragment ConstructorFragmentImpl, name *string, reference MemberReference) {
 	this.self = self
 	this.f_isCycleFree = true
@@ -864,6 +891,7 @@ func (this *constructorElementImplObj) RedirectedConstructor() ConstructorElemen
 }
 
 func (this *constructorElementImplObj) SetRedirectedConstructor(value InternalConstructorElement) {
+	rtAssertMutable(this.self)
 	this.f__redirectedConstructor = value
 }
 
@@ -885,6 +913,7 @@ func (this *constructorElementImplObj) SuperConstructor() ConstructorElement {
 }
 
 func (this *constructorElementImplObj) SetSuperConstructor(superConstructor InternalConstructorElement) {
+	rtAssertMutable(this.self)
 	this.f__superConstructor = superConstructor
 }
 
@@ -996,50 +1025,78 @@ type constructorFragmentImplObj struct {
 	f_nextFragment          ConstructorFragmentImpl
 }
 
-func (this *constructorFragmentImplObj) is_ConstructorFragmentImpl()         {}
-func (this *constructorFragmentImplObj) is_ExecutableFragmentImpl()          {}
-func (this *constructorFragmentImplObj) is_FunctionTypedFragmentImpl()       {}
-func (this *constructorFragmentImplObj) is_FragmentImpl()                    {}
-func (this *constructorFragmentImplObj) is_Fragment()                        {}
-func (this *constructorFragmentImplObj) is_FunctionTypedFragment()           {}
-func (this *constructorFragmentImplObj) is_TypeParameterizedFragment()       {}
-func (this *constructorFragmentImplObj) is_ExecutableFragment()              {}
-func (this *constructorFragmentImplObj) is_ConstructorFragment()             {}
-func (this *constructorFragmentImplObj) Element() Element                    { return this.f_element }
-func (this *constructorFragmentImplObj) SetElement(v ConstructorElementImpl) { this.f_element = v }
+func (this *constructorFragmentImplObj) is_ConstructorFragmentImpl()   {}
+func (this *constructorFragmentImplObj) is_ExecutableFragmentImpl()    {}
+func (this *constructorFragmentImplObj) is_FunctionTypedFragmentImpl() {}
+func (this *constructorFragmentImplObj) is_FragmentImpl()              {}
+func (this *constructorFragmentImplObj) is_Fragment()                  {}
+func (this *constructorFragmentImplObj) is_FunctionTypedFragment()     {}
+func (this *constructorFragmentImplObj) is_TypeParameterizedFragment() {}
+func (this *constructorFragmentImplObj) is_ExecutableFragment()        {}
+func (this *constructorFragmentImplObj) is_ConstructorFragment()       {}
+func (this *constructorFragmentImplObj) Element() Element              { return this.f_element }
+func (this *constructorFragmentImplObj) SetElement(v ConstructorElementImpl) {
+	rtAssertMutable(this.self)
+	this.f_element = v
+}
 func (this *constructorFragmentImplObj) _constantInitializers() []ConstructorInitializer {
 	return this.f__constantInitializers
 }
 func (this *constructorFragmentImplObj) set_constantInitializers(v []ConstructorInitializer) {
+	rtAssertMutable(this.self)
 	this.f__constantInitializers = v
 }
-func (this *constructorFragmentImplObj) NewKeywordOffset() *int     { return this.f_newKeywordOffset }
-func (this *constructorFragmentImplObj) SetNewKeywordOffset(v *int) { this.f_newKeywordOffset = v }
+func (this *constructorFragmentImplObj) NewKeywordOffset() *int { return this.f_newKeywordOffset }
+func (this *constructorFragmentImplObj) SetNewKeywordOffset(v *int) {
+	rtAssertMutable(this.self)
+	this.f_newKeywordOffset = v
+}
 func (this *constructorFragmentImplObj) FactoryKeywordOffset() *int {
 	return this.f_factoryKeywordOffset
 }
 func (this *constructorFragmentImplObj) SetFactoryKeywordOffset(v *int) {
+	rtAssertMutable(this.self)
 	this.f_factoryKeywordOffset = v
 }
-func (this *constructorFragmentImplObj) TypeName() *string           { return this.f_typeName }
-func (this *constructorFragmentImplObj) SetTypeName(v *string)       { this.f_typeName = v }
-func (this *constructorFragmentImplObj) TypeNameOffset() *int        { return this.f_typeNameOffset }
-func (this *constructorFragmentImplObj) SetTypeNameOffset(v *int)    { this.f_typeNameOffset = v }
-func (this *constructorFragmentImplObj) PeriodOffset() *int          { return this.f_periodOffset }
-func (this *constructorFragmentImplObj) SetPeriodOffset(v *int)      { this.f_periodOffset = v }
-func (this *constructorFragmentImplObj) Name() *string               { return rtPtr(this.f_name) }
-func (this *constructorFragmentImplObj) NameOffset() *int            { return this.f_nameOffset }
-func (this *constructorFragmentImplObj) SetNameOffset(v *int)        { this.f_nameOffset = v }
-func (this *constructorFragmentImplObj) NameEnd() *int               { return this.f_nameEnd }
-func (this *constructorFragmentImplObj) SetNameEnd(v *int)           { this.f_nameEnd = v }
-func (this *constructorFragmentImplObj) ThisKeywordOffset() *int     { return this.f_thisKeywordOffset }
-func (this *constructorFragmentImplObj) SetThisKeywordOffset(v *int) { this.f_thisKeywordOffset = v }
-func (this *constructorFragmentImplObj) PreviousFragment() Fragment  { return this.f_previousFragment }
+func (this *constructorFragmentImplObj) TypeName() *string { return this.f_typeName }
+func (this *constructorFragmentImplObj) SetTypeName(v *string) {
+	rtAssertMutable(this.self)
+	this.f_typeName = v
+}
+func (this *constructorFragmentImplObj) TypeNameOffset() *int { return this.f_typeNameOffset }
+func (this *constructorFragmentImplObj) SetTypeNameOffset(v *int) {
+	rtAssertMutable(this.self)
+	this.f_typeNameOffset = v
+}
+func (this *constructorFragmentImplObj) PeriodOffset() *int { return this.f_periodOffset }
+func (this *constructorFragmentImplObj) SetPeriodOffset(v *int) {
+	rtAssertMutable(this.self)
+	this.f_periodOffset = v
+}
+func (this *constructorFragmentImplObj) Name() *string    { return rtPtr(this.f_name) }
+func (this *constructorFragmentImplObj) NameOffset() *int { return this.f_nameOffset }
+func (this *constructorFragmentImplObj) SetNameOffset(v *int) {
+	rtAssertMutable(this.self)
+	this.f_nameOffset = v
+}
+func (this *constructorFragmentImplObj) NameEnd() *int { return this.f_nameEnd }
+func (this *constructorFragmentImplObj) SetNameEnd(v *int) {
+	rtAssertMutable(this.self)
+	this.f_nameEnd = v
+}
+func (this *constructorFragmentImplObj) ThisKeywordOffset() *int { return this.f_thisKeywordOffset }
+func (this *constructorFragmentImplObj) SetThisKeywordOffset(v *int) {
+	rtAssertMutable(this.self)
+	this.f_thisKeywordOffset = v
+}
+func (this *constructorFragmentImplObj) PreviousFragment() Fragment { return this.f_previousFragment }
 func (this *constructorFragmentImplObj) SetPreviousFragment(v ConstructorFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f_previousFragment = v
 }
 func (this *constructorFragmentImplObj) NextFragment() Fragment { return this.f_nextFragment }
 func (this *constructorFragmentImplObj) SetNextFragment(v ConstructorFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f_nextFragment = v
 }
 func init_ConstructorFragmentImpl(this *constructorFragmentImplObj, self ConstructorFragmentImpl, name string) {
@@ -1061,6 +1118,7 @@ func (this *constructorFragmentImplObj) ConstantInitializers() []ConstructorInit
 }
 
 func (this *constructorFragmentImplObj) SetConstantInitializers(constantInitializers []ConstructorInitializer) {
+	rtAssertMutable(this.self)
 	this.f__constantInitializers = constantInitializers
 }
 
@@ -1108,6 +1166,7 @@ func (this *constructorFragmentImplObj) IsConst() bool {
 }
 
 func (this *constructorFragmentImplObj) SetIsConst(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_constructorFragment_isConst, value)
 }
 
@@ -1128,6 +1187,7 @@ func (this *constructorFragmentImplObj) IsFactory() bool {
 }
 
 func (this *constructorFragmentImplObj) SetIsFactory(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_constructorFragment_isFactory, value)
 }
 
@@ -1140,6 +1200,7 @@ func (this *constructorFragmentImplObj) IsOriginDeclaration() bool {
 }
 
 func (this *constructorFragmentImplObj) SetIsOriginDeclaration(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_constructorFragment_isOriginDeclaration, value)
 }
 
@@ -1148,6 +1209,7 @@ func (this *constructorFragmentImplObj) IsOriginExtensionTypeRecovery() bool {
 }
 
 func (this *constructorFragmentImplObj) SetIsOriginExtensionTypeRecovery(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_constructorFragment_isOriginExtensionTypeRecovery, value)
 }
 
@@ -1156,6 +1218,7 @@ func (this *constructorFragmentImplObj) IsOriginImplicitDefault() bool {
 }
 
 func (this *constructorFragmentImplObj) SetIsOriginImplicitDefault(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_constructorFragment_isOriginImplicitDefault, value)
 }
 
@@ -1164,6 +1227,7 @@ func (this *constructorFragmentImplObj) IsOriginMixinApplication() bool {
 }
 
 func (this *constructorFragmentImplObj) SetIsOriginMixinApplication(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_constructorFragment_isOriginMixinApplication, value)
 }
 
@@ -1172,6 +1236,7 @@ func (this *constructorFragmentImplObj) IsPrimary() bool {
 }
 
 func (this *constructorFragmentImplObj) SetIsPrimary(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_constructorFragment_isPrimary, value)
 }
 
@@ -1180,6 +1245,7 @@ func (this *constructorFragmentImplObj) IsRedirecting() bool {
 }
 
 func (this *constructorFragmentImplObj) SetIsRedirecting(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_constructorFragment_isRedirecting, value)
 }
 
@@ -1251,7 +1317,10 @@ func (this *directiveUriWithLibraryImplObj) is_DirectiveUriWithRelativeUri()    
 func (this *directiveUriWithLibraryImplObj) is_DirectiveUriWithSource()                {}
 func (this *directiveUriWithLibraryImplObj) is_DirectiveUriWithLibrary()               {}
 func (this *directiveUriWithLibraryImplObj) Library() LibraryElement                   { return this.f_library }
-func (this *directiveUriWithLibraryImplObj) SetLibrary(v LibraryElementImpl)           { this.f_library = v }
+func (this *directiveUriWithLibraryImplObj) SetLibrary(v LibraryElementImpl) {
+	rtAssertMutable(this.self)
+	this.f_library = v
+}
 func init_DirectiveUriWithLibraryImpl(this *directiveUriWithLibraryImplObj, self DirectiveUriWithLibraryImpl, library LibraryElementImpl, relativeUri string, relativeUriString string, source Source) {
 	this.self = self
 	this.f_library = library
@@ -1574,12 +1643,19 @@ func (this *elementAnnotationImplObj) LibraryFragment() LibraryFragment {
 	return this.f_libraryFragment
 }
 func (this *elementAnnotationImplObj) SetLibraryFragment(v LibraryFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f_libraryFragment = v
 }
-func (this *elementAnnotationImplObj) AnnotationAst() AnnotationImpl     { return this.f_annotationAst }
-func (this *elementAnnotationImplObj) SetAnnotationAst(v AnnotationImpl) { this.f_annotationAst = v }
-func (this *elementAnnotationImplObj) EvaluationResult() Constant        { return this.f_evaluationResult }
-func (this *elementAnnotationImplObj) SetEvaluationResult(v Constant)    { this.f_evaluationResult = v }
+func (this *elementAnnotationImplObj) AnnotationAst() AnnotationImpl { return this.f_annotationAst }
+func (this *elementAnnotationImplObj) SetAnnotationAst(v AnnotationImpl) {
+	rtAssertMutable(this.self)
+	this.f_annotationAst = v
+}
+func (this *elementAnnotationImplObj) EvaluationResult() Constant { return this.f_evaluationResult }
+func (this *elementAnnotationImplObj) SetEvaluationResult(v Constant) {
+	rtAssertMutable(this.self)
+	this.f_evaluationResult = v
+}
 func init_ElementAnnotationImpl(this *elementAnnotationImplObj, self ElementAnnotationImpl, libraryFragment LibraryFragmentImpl, annotationAst AnnotationImpl) {
 	this.self = self
 	this.f_libraryFragment = libraryFragment
@@ -1941,11 +2017,15 @@ func (this *elementDirectiveImplObj) is_ElementDirectiveImpl()         {}
 func (this *elementDirectiveImplObj) is_ElementDirective()             {}
 func (this *elementDirectiveImplObj) LibraryFragment() LibraryFragment { return this.f_libraryFragment }
 func (this *elementDirectiveImplObj) SetLibraryFragment(v LibraryFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f_libraryFragment = v
 }
-func (this *elementDirectiveImplObj) Uri() DirectiveUri          { return this.f_uri }
-func (this *elementDirectiveImplObj) Metadata() Metadata         { return this.f_metadata }
-func (this *elementDirectiveImplObj) SetMetadata(v MetadataImpl) { this.f_metadata = v }
+func (this *elementDirectiveImplObj) Uri() DirectiveUri  { return this.f_uri }
+func (this *elementDirectiveImplObj) Metadata() Metadata { return this.f_metadata }
+func (this *elementDirectiveImplObj) SetMetadata(v MetadataImpl) {
+	rtAssertMutable(this.self)
+	this.f_metadata = v
+}
 func init_ElementDirectiveImpl(this *elementDirectiveImplObj, self ElementDirectiveImpl, uri DirectiveUri) {
 	this.self = self
 	this.f_metadata = NewMetadataImpl([]ElementAnnotationImpl{})
@@ -1998,10 +2078,11 @@ func (this *elementImplObj) PreviousFragmentOfDifferentKind() FragmentImpl {
 	return this.f_previousFragmentOfDifferentKind
 }
 func (this *elementImplObj) SetPreviousFragmentOfDifferentKind(v FragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f_previousFragmentOfDifferentKind = v
 }
 func (this *elementImplObj) _flags() EnumSet     { return this.f__flags }
-func (this *elementImplObj) set_flags(v EnumSet) { this.f__flags = v }
+func (this *elementImplObj) set_flags(v EnumSet) { rtAssertMutable(this.self); this.f__flags = v }
 func init_ElementImpl(this *elementImplObj, self ElementImpl) {
 	this.self = self
 	this.f_id = (rtAddInt(&FragmentImpl__NEXT_ID, 1) - 1)
@@ -2057,6 +2138,7 @@ func (this *elementImplObj) HasSinceSdkVersionComputed() bool {
 }
 
 func (this *elementImplObj) SetHasSinceSdkVersionComputed(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_ElementStorageFlag_element_hasSinceSdkVersionComputed, value)
 }
 
@@ -2065,6 +2147,7 @@ func (this *elementImplObj) HasSinceSdkVersionValue() bool {
 }
 
 func (this *elementImplObj) SetHasSinceSdkVersionValue(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_ElementStorageFlag_element_hasSinceSdkVersionValue, value)
 }
 
@@ -2339,7 +2422,10 @@ func (this *enumFragmentImplObj) is_TypeParameterizedFragment() {}
 func (this *enumFragmentImplObj) is_InterfaceFragment()         {}
 func (this *enumFragmentImplObj) is_EnumFragment()              {}
 func (this *enumFragmentImplObj) Element() Element              { return this.f_element }
-func (this *enumFragmentImplObj) SetElement(v EnumElementImpl)  { this.f_element = v }
+func (this *enumFragmentImplObj) SetElement(v EnumElementImpl) {
+	rtAssertMutable(this.self)
+	this.f_element = v
+}
 func init_EnumFragmentImpl(this *enumFragmentImplObj, self EnumFragmentImpl, name *string) {
 	this.self = self
 	init_InterfaceFragmentImpl(&this.interfaceFragmentImplObj, self, name)
@@ -2409,9 +2495,15 @@ func (this *executableElementImplObj) is_TypeParameterizedElement()  {}
 func (this *executableElementImplObj) is_InternalExecutableElement() {}
 func (this *executableElementImplObj) is_ExecutableElement()         {}
 func (this *executableElementImplObj) _returnType() TypeImpl         { return this.f__returnType }
-func (this *executableElementImplObj) set_returnType(v TypeImpl)     { this.f__returnType = v }
-func (this *executableElementImplObj) _type() FunctionTypeImpl       { return this.f__type }
-func (this *executableElementImplObj) set_type(v FunctionTypeImpl)   { this.f__type = v }
+func (this *executableElementImplObj) set_returnType(v TypeImpl) {
+	rtAssertMutable(this.self)
+	this.f__returnType = v
+}
+func (this *executableElementImplObj) _type() FunctionTypeImpl { return this.f__type }
+func (this *executableElementImplObj) set_type(v FunctionTypeImpl) {
+	rtAssertMutable(this.self)
+	this.f__type = v
+}
 func init_ExecutableElementImpl(this *executableElementImplObj, self ExecutableElementImpl) {
 	this.self = self
 	init_FunctionTypedElementImpl(&this.functionTypedElementImplObj, self)
@@ -2485,6 +2577,7 @@ func (this *executableElementImplObj) HasEnclosingTypeParameterReference() bool 
 }
 
 func (this *executableElementImplObj) SetHasEnclosingTypeParameterReference(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_ElementStorageFlag_executableElement_hasEnclosingTypeParameterReference, value)
 }
 
@@ -2515,6 +2608,7 @@ func (this *executableElementImplObj) IsExtensionTypeMember() bool {
 }
 
 func (this *executableElementImplObj) SetIsExtensionTypeMember(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_ElementStorageFlag_executableElement_isExtensionTypeMember, value)
 }
 
@@ -2569,6 +2663,7 @@ func (this *executableElementImplObj) ReturnType() DartType {
 }
 
 func (this *executableElementImplObj) SetReturnType(value TypeImpl) {
+	rtAssertMutable(this.self)
 	this.f__returnType = value
 	this.f__type = nil
 }
@@ -2668,12 +2763,14 @@ func (this *executableFragmentImplObj) _typeParameters() []TypeParameterFragment
 	return this.f__typeParameters
 }
 func (this *executableFragmentImplObj) set_typeParameters(v []TypeParameterFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f__typeParameters = v
 }
 func (this *executableFragmentImplObj) _formalParameters() []FormalParameterFragmentImpl {
 	return this.f__formalParameters
 }
 func (this *executableFragmentImplObj) set_formalParameters(v []FormalParameterFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f__formalParameters = v
 }
 func init_ExecutableFragmentImpl(this *executableFragmentImplObj, self ExecutableFragmentImpl, firstTokenOffset *int) {
@@ -2731,6 +2828,7 @@ func (this *executableFragmentImplObj) FormalParameters() []FormalParameterFragm
 }
 
 func (this *executableFragmentImplObj) SetFormalParameters(formalParameters []FormalParameterFragmentImpl) {
+	rtAssertMutable(this.self)
 	for _, formalParameter := range formalParameters {
 		formalParameter.SetEnclosingFragment(this.self)
 	}
@@ -2742,6 +2840,7 @@ func (this *executableFragmentImplObj) HasImplicitReturnType() bool {
 }
 
 func (this *executableFragmentImplObj) SetHasImplicitReturnType(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_executableFragment_hasImplicitReturnType, value)
 }
 
@@ -2750,6 +2849,7 @@ func (this *executableFragmentImplObj) InvokesSuperSelf() bool {
 }
 
 func (this *executableFragmentImplObj) SetInvokesSuperSelf(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_executableFragment_invokesSuperSelf, value)
 }
 
@@ -2758,6 +2858,7 @@ func (this *executableFragmentImplObj) IsAbstract() bool {
 }
 
 func (this *executableFragmentImplObj) SetIsAbstract(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_executableFragment_isAbstract, value)
 }
 
@@ -2766,6 +2867,7 @@ func (this *executableFragmentImplObj) IsAsynchronous() bool {
 }
 
 func (this *executableFragmentImplObj) SetIsAsynchronous(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_executableFragment_isAsynchronous, value)
 }
 
@@ -2774,6 +2876,7 @@ func (this *executableFragmentImplObj) IsExternal() bool {
 }
 
 func (this *executableFragmentImplObj) SetIsExternal(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_executableFragment_isExternal, value)
 }
 
@@ -2782,6 +2885,7 @@ func (this *executableFragmentImplObj) IsGenerator() bool {
 }
 
 func (this *executableFragmentImplObj) SetIsGenerator(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_executableFragment_isGenerator, value)
 }
 
@@ -2794,6 +2898,7 @@ func (this *executableFragmentImplObj) IsStatic() bool {
 }
 
 func (this *executableFragmentImplObj) SetIsStatic(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_executableFragment_isStatic, value)
 }
 
@@ -2835,6 +2940,7 @@ func (this *executableFragmentImplObj) TypeParameters() []TypeParameterFragment 
 }
 
 func (this *executableFragmentImplObj) SetTypeParameters(typeParameters []TypeParameterFragmentImpl) {
+	rtAssertMutable(this.self)
 	for _, typeParameter := range typeParameters {
 		typeParameter.SetEnclosingFragment(this.self)
 	}
@@ -2871,7 +2977,10 @@ func (this *extensionElementImplObj) is_ExtensionElement()         {}
 func (this *extensionElementImplObj) Reference() Reference         { return this.f_reference }
 func (this *extensionElementImplObj) _firstFragment() FragmentImpl { return this.f__firstFragment }
 func (this *extensionElementImplObj) _extendedType() TypeImpl      { return this.f__extendedType }
-func (this *extensionElementImplObj) set_extendedType(v TypeImpl)  { this.f__extendedType = v }
+func (this *extensionElementImplObj) set_extendedType(v TypeImpl) {
+	rtAssertMutable(this.self)
+	this.f__extendedType = v
+}
 func init_ExtensionElementImpl(this *extensionElementImplObj, self ExtensionElementImpl, reference MemberContainerReference, firstFragment ExtensionFragmentImpl) {
 	this.self = self
 	this.f__extendedType = InvalidTypeImpl_instance
@@ -2897,6 +3006,7 @@ func (this *extensionElementImplObj) ExtendedType() DartType {
 }
 
 func (this *extensionElementImplObj) SetExtendedType(value TypeImpl) {
+	rtAssertMutable(this.self)
 	this.f__extendedType = value
 }
 
@@ -2985,15 +3095,18 @@ type extensionFragmentImplObj struct {
 	f_element ExtensionElementImpl
 }
 
-func (this *extensionFragmentImplObj) is_ExtensionFragmentImpl()         {}
-func (this *extensionFragmentImplObj) is_InstanceFragmentImpl()          {}
-func (this *extensionFragmentImplObj) is_FragmentImpl()                  {}
-func (this *extensionFragmentImplObj) is_Fragment()                      {}
-func (this *extensionFragmentImplObj) is_InstanceFragment()              {}
-func (this *extensionFragmentImplObj) is_TypeParameterizedFragment()     {}
-func (this *extensionFragmentImplObj) is_ExtensionFragment()             {}
-func (this *extensionFragmentImplObj) Element() Element                  { return this.f_element }
-func (this *extensionFragmentImplObj) SetElement(v ExtensionElementImpl) { this.f_element = v }
+func (this *extensionFragmentImplObj) is_ExtensionFragmentImpl()     {}
+func (this *extensionFragmentImplObj) is_InstanceFragmentImpl()      {}
+func (this *extensionFragmentImplObj) is_FragmentImpl()              {}
+func (this *extensionFragmentImplObj) is_Fragment()                  {}
+func (this *extensionFragmentImplObj) is_InstanceFragment()          {}
+func (this *extensionFragmentImplObj) is_TypeParameterizedFragment() {}
+func (this *extensionFragmentImplObj) is_ExtensionFragment()         {}
+func (this *extensionFragmentImplObj) Element() Element              { return this.f_element }
+func (this *extensionFragmentImplObj) SetElement(v ExtensionElementImpl) {
+	rtAssertMutable(this.self)
+	this.f_element = v
+}
 func init_ExtensionFragmentImpl(this *extensionFragmentImplObj, self ExtensionFragmentImpl, name *string) {
 	this.self = self
 	init_InstanceFragmentImpl(&this.instanceFragmentImplObj, self, name)
@@ -3094,16 +3207,21 @@ func (this *extensionTypeElementImplObj) HasRepresentationSelfReference() bool {
 	return this.f_hasRepresentationSelfReference
 }
 func (this *extensionTypeElementImplObj) SetHasRepresentationSelfReference(v bool) {
+	rtAssertMutable(this.self)
 	this.f_hasRepresentationSelfReference = v
 }
 func (this *extensionTypeElementImplObj) HasImplementsSelfReference() bool {
 	return this.f_hasImplementsSelfReference
 }
 func (this *extensionTypeElementImplObj) SetHasImplementsSelfReference(v bool) {
+	rtAssertMutable(this.self)
 	this.f_hasImplementsSelfReference = v
 }
-func (this *extensionTypeElementImplObj) _typeErasure() TypeImpl     { return this.f__typeErasure }
-func (this *extensionTypeElementImplObj) set_typeErasure(v TypeImpl) { this.f__typeErasure = v }
+func (this *extensionTypeElementImplObj) _typeErasure() TypeImpl { return this.f__typeErasure }
+func (this *extensionTypeElementImplObj) set_typeErasure(v TypeImpl) {
+	rtAssertMutable(this.self)
+	this.f__typeErasure = v
+}
 func init_ExtensionTypeElementImpl(this *extensionTypeElementImplObj, self ExtensionTypeElementImpl, reference MemberContainerReference, firstFragment ExtensionTypeFragmentImpl) {
 	this.self = self
 	this.f_hasRepresentationSelfReference = false
@@ -3152,6 +3270,7 @@ func (this *extensionTypeElementImplObj) TypeErasure() DartType {
 }
 
 func (this *extensionTypeElementImplObj) SetTypeErasure(value TypeImpl) {
+	rtAssertMutable(this.self)
 	this.f__typeErasure = value
 }
 
@@ -3204,17 +3323,20 @@ type extensionTypeFragmentImplObj struct {
 	f_element ExtensionTypeElementImpl
 }
 
-func (this *extensionTypeFragmentImplObj) is_ExtensionTypeFragmentImpl()         {}
-func (this *extensionTypeFragmentImplObj) is_InterfaceFragmentImpl()             {}
-func (this *extensionTypeFragmentImplObj) is_InstanceFragmentImpl()              {}
-func (this *extensionTypeFragmentImplObj) is_FragmentImpl()                      {}
-func (this *extensionTypeFragmentImplObj) is_Fragment()                          {}
-func (this *extensionTypeFragmentImplObj) is_InstanceFragment()                  {}
-func (this *extensionTypeFragmentImplObj) is_TypeParameterizedFragment()         {}
-func (this *extensionTypeFragmentImplObj) is_InterfaceFragment()                 {}
-func (this *extensionTypeFragmentImplObj) is_ExtensionTypeFragment()             {}
-func (this *extensionTypeFragmentImplObj) Element() Element                      { return this.f_element }
-func (this *extensionTypeFragmentImplObj) SetElement(v ExtensionTypeElementImpl) { this.f_element = v }
+func (this *extensionTypeFragmentImplObj) is_ExtensionTypeFragmentImpl() {}
+func (this *extensionTypeFragmentImplObj) is_InterfaceFragmentImpl()     {}
+func (this *extensionTypeFragmentImplObj) is_InstanceFragmentImpl()      {}
+func (this *extensionTypeFragmentImplObj) is_FragmentImpl()              {}
+func (this *extensionTypeFragmentImplObj) is_Fragment()                  {}
+func (this *extensionTypeFragmentImplObj) is_InstanceFragment()          {}
+func (this *extensionTypeFragmentImplObj) is_TypeParameterizedFragment() {}
+func (this *extensionTypeFragmentImplObj) is_InterfaceFragment()         {}
+func (this *extensionTypeFragmentImplObj) is_ExtensionTypeFragment()     {}
+func (this *extensionTypeFragmentImplObj) Element() Element              { return this.f_element }
+func (this *extensionTypeFragmentImplObj) SetElement(v ExtensionTypeElementImpl) {
+	rtAssertMutable(this.self)
+	this.f_element = v
+}
 func init_ExtensionTypeFragmentImpl(this *extensionTypeFragmentImplObj, self ExtensionTypeFragmentImpl, name *string) {
 	this.self = self
 	init_InterfaceFragmentImpl(&this.interfaceFragmentImplObj, self, name)
@@ -3381,6 +3503,7 @@ func (this *fieldElementImplObj) HasEnclosingTypeParameterReference() bool {
 }
 
 func (this *fieldElementImplObj) SetHasEnclosingTypeParameterReference(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_ElementStorageFlag_fieldElement_hasEnclosingTypeParameterReference, value)
 }
 
@@ -3530,7 +3653,10 @@ func (this *fieldFormalParameterElementImplObj) is_SharedNamedFunctionParameter(
 func (this *fieldFormalParameterElementImplObj) is_InternalFieldFormalParameterElement() {}
 func (this *fieldFormalParameterElementImplObj) is_FieldFormalParameterElement()         {}
 func (this *fieldFormalParameterElementImplObj) _field() FieldElementImpl                { return this.f__field }
-func (this *fieldFormalParameterElementImplObj) set_field(v FieldElementImpl)            { this.f__field = v }
+func (this *fieldFormalParameterElementImplObj) set_field(v FieldElementImpl) {
+	rtAssertMutable(this.self)
+	this.f__field = v
+}
 func init_FieldFormalParameterElementImpl(this *fieldFormalParameterElementImplObj, self FieldFormalParameterElementImpl, firstFragment FormalParameterFragmentImpl) {
 	this.self = self
 	init_FormalParameterElementImpl(&this.formalParameterElementImplObj, self, firstFragment, nil)
@@ -3553,6 +3679,7 @@ func (this *fieldFormalParameterElementImplObj) Field() FieldElement {
 }
 
 func (this *fieldFormalParameterElementImplObj) SetField(value FieldElementImpl) {
+	rtAssertMutable(this.self)
 	this.f__field = value
 }
 
@@ -3649,6 +3776,7 @@ func (this *fieldFormalParameterFragmentImplObj) IsDeclaring() bool {
 }
 
 func (this *fieldFormalParameterFragmentImplObj) SetIsDeclaring(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_fieldFormalParameterFragment_isDeclaring, value)
 }
 
@@ -3694,9 +3822,15 @@ func (this *fieldFragmentImplObj) is_VariableFragment()                 {}
 func (this *fieldFragmentImplObj) is_PropertyInducingFragment()         {}
 func (this *fieldFragmentImplObj) is_FieldFragment()                    {}
 func (this *fieldFragmentImplObj) InheritsCovariant() bool              { return this.f_inheritsCovariant }
-func (this *fieldFragmentImplObj) SetInheritsCovariant(v bool)          { this.f_inheritsCovariant = v }
-func (this *fieldFragmentImplObj) Element() Element                     { return this.f_element }
-func (this *fieldFragmentImplObj) SetElement(v FieldElementImpl)        { this.f_element = v }
+func (this *fieldFragmentImplObj) SetInheritsCovariant(v bool) {
+	rtAssertMutable(this.self)
+	this.f_inheritsCovariant = v
+}
+func (this *fieldFragmentImplObj) Element() Element { return this.f_element }
+func (this *fieldFragmentImplObj) SetElement(v FieldElementImpl) {
+	rtAssertMutable(this.self)
+	this.f_element = v
+}
 func init_FieldFragmentImpl(this *fieldFragmentImplObj, self FieldFragmentImpl, name *string) {
 	this.self = self
 	this.f_inheritsCovariant = false
@@ -3741,6 +3875,7 @@ func (this *fieldFragmentImplObj) IsEnumConstant() bool {
 }
 
 func (this *fieldFragmentImplObj) SetIsEnumConstant(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_fieldFragment_isEnumConstant, value)
 }
 
@@ -3749,6 +3884,7 @@ func (this *fieldFragmentImplObj) IsExplicitlyCovariant() bool {
 }
 
 func (this *fieldFragmentImplObj) SetIsExplicitlyCovariant(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_fieldFragment_isExplicitlyCovariant, value)
 }
 
@@ -3757,6 +3893,7 @@ func (this *fieldFragmentImplObj) IsOriginDeclaringFormalParameter() bool {
 }
 
 func (this *fieldFragmentImplObj) SetIsOriginDeclaringFormalParameter(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_fieldFragment_isOriginDeclaringFormalParameter, value)
 }
 
@@ -3765,6 +3902,7 @@ func (this *fieldFragmentImplObj) IsOriginEnumValues() bool {
 }
 
 func (this *fieldFragmentImplObj) SetIsOriginEnumValues(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_fieldFragment_isOriginEnumValues, value)
 }
 
@@ -3773,6 +3911,7 @@ func (this *fieldFragmentImplObj) IsOriginExtensionTypeRecoveryRepresentation() 
 }
 
 func (this *fieldFragmentImplObj) SetIsOriginExtensionTypeRecoveryRepresentation(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_fieldFragment_isOriginExtensionTypeRecoveryRepresentation, value)
 }
 
@@ -3781,6 +3920,7 @@ func (this *fieldFragmentImplObj) IsPromotable() bool {
 }
 
 func (this *fieldFragmentImplObj) SetIsPromotable(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_fieldFragment_isPromotable, value)
 }
 
@@ -3909,8 +4049,11 @@ func (this *formalParameterElementImplObj) is_SharedNamedFunctionParameter()   {
 func (this *formalParameterElementImplObj) _firstFragment() FragmentImpl {
 	return this.f__firstFragment
 }
-func (this *formalParameterElementImplObj) _type() TypeImpl     { return this.f__type }
-func (this *formalParameterElementImplObj) set_type(v TypeImpl) { this.f__type = v }
+func (this *formalParameterElementImplObj) _type() TypeImpl { return this.f__type }
+func (this *formalParameterElementImplObj) set_type(v TypeImpl) {
+	rtAssertMutable(this.self)
+	this.f__type = v
+}
 func (this *formalParameterElementImplObj) _baseFormalParameter() FormalParameterElementImpl {
 	return this.f__baseFormalParameter
 }
@@ -4005,6 +4148,7 @@ func (this *formalParameterElementImplObj) IsCovariant() bool {
 }
 
 func (this *formalParameterElementImplObj) SetIsCovariant(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_ElementStorageFlag_formalParameterElement_isCovariant, value)
 }
 
@@ -4080,6 +4224,7 @@ func (this *formalParameterElementImplObj) Type() DartType {
 }
 
 func (this *formalParameterElementImplObj) SetType(value TypeImpl) {
+	rtAssertMutable(this.self)
 	this.f__type = value
 }
 
@@ -4185,7 +4330,10 @@ func (this *formalParameterFragmentImplObj) is_FormalParameterFragment()     {}
 func (this *formalParameterFragmentImplObj) is_LocalFragment()               {}
 func (this *formalParameterFragmentImplObj) Name() *string                   { return this.f_name }
 func (this *formalParameterFragmentImplObj) NameOffset() *int                { return this.f_nameOffset }
-func (this *formalParameterFragmentImplObj) SetNameOffset(v *int)            { this.f_nameOffset = v }
+func (this *formalParameterFragmentImplObj) SetNameOffset(v *int) {
+	rtAssertMutable(this.self)
+	this.f_nameOffset = v
+}
 func (this *formalParameterFragmentImplObj) ParameterKind() ParameterKind {
 	return this.f_parameterKind
 }
@@ -4193,16 +4341,19 @@ func (this *formalParameterFragmentImplObj) _element() FormalParameterElementImp
 	return this.f__element
 }
 func (this *formalParameterFragmentImplObj) set_element(v FormalParameterElementImpl) {
+	rtAssertMutable(this.self)
 	this.f__element = v
 }
 func (this *formalParameterFragmentImplObj) NextFragment() Fragment { return this.f_nextFragment }
 func (this *formalParameterFragmentImplObj) SetNextFragment(v FormalParameterFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f_nextFragment = v
 }
 func (this *formalParameterFragmentImplObj) PreviousFragment() Fragment {
 	return this.f_previousFragment
 }
 func (this *formalParameterFragmentImplObj) SetPreviousFragment(v FormalParameterFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f_previousFragment = v
 }
 func init_FormalParameterFragmentImpl(this *formalParameterFragmentImplObj, self FormalParameterFragmentImpl, firstTokenOffset *int, name *string, nameOffset *int, parameterKind ParameterKind) {
@@ -4263,6 +4414,7 @@ func (this *formalParameterFragmentImplObj) IsExplicitlyCovariant() bool {
 }
 
 func (this *formalParameterFragmentImplObj) SetIsExplicitlyCovariant(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_formalParameterFragment_isExplicitlyCovariant, value)
 }
 
@@ -4287,6 +4439,7 @@ func (this *formalParameterFragmentImplObj) IsOriginDeclaration() bool {
 }
 
 func (this *formalParameterFragmentImplObj) SetIsOriginDeclaration(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_formalParameterFragment_isOriginDeclaration, value)
 }
 
@@ -4295,6 +4448,7 @@ func (this *formalParameterFragmentImplObj) IsOriginMixinApplicationClassConstru
 }
 
 func (this *formalParameterFragmentImplObj) SetIsOriginMixinApplicationClassConstructor(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_formalParameterFragment_isOriginMixinApplicationClassConstructor, value)
 }
 
@@ -4303,6 +4457,7 @@ func (this *formalParameterFragmentImplObj) IsOriginOtherFragmentOfEnclosing() b
 }
 
 func (this *formalParameterFragmentImplObj) SetIsOriginOtherFragmentOfEnclosing(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_formalParameterFragment_isOriginOtherFragmentOfEnclosing, value)
 }
 
@@ -4419,23 +4574,41 @@ type fragmentImplObj struct {
 	f__codeLength          *int
 }
 
-func (this *fragmentImplObj) is_FragmentImpl()                    {}
-func (this *fragmentImplObj) is_Fragment()                        {}
-func (this *fragmentImplObj) Id() int                             { return this.f_id }
-func (this *fragmentImplObj) EnclosingFragment() Fragment         { return this.f_enclosingFragment }
-func (this *fragmentImplObj) SetEnclosingFragment(v FragmentImpl) { this.f_enclosingFragment = v }
-func (this *fragmentImplObj) FirstTokenOffset() *int              { return this.f_firstTokenOffset }
-func (this *fragmentImplObj) SetFirstTokenOffset(v *int)          { this.f_firstTokenOffset = v }
-func (this *fragmentImplObj) _flags() EnumSet                     { return this.f__flags }
-func (this *fragmentImplObj) set_flags(v EnumSet)                 { this.f__flags = v }
-func (this *fragmentImplObj) DocumentationComment() *string       { return this.f_documentationComment }
-func (this *fragmentImplObj) SetDocumentationComment(v *string)   { this.f_documentationComment = v }
-func (this *fragmentImplObj) Metadata() Metadata                  { return this.f_metadata }
-func (this *fragmentImplObj) SetMetadata(v MetadataImpl)          { this.f_metadata = v }
-func (this *fragmentImplObj) _codeOffset() *int                   { return this.f__codeOffset }
-func (this *fragmentImplObj) set_codeOffset(v *int)               { this.f__codeOffset = v }
-func (this *fragmentImplObj) _codeLength() *int                   { return this.f__codeLength }
-func (this *fragmentImplObj) set_codeLength(v *int)               { this.f__codeLength = v }
+func (this *fragmentImplObj) is_FragmentImpl()            {}
+func (this *fragmentImplObj) is_Fragment()                {}
+func (this *fragmentImplObj) Id() int                     { return this.f_id }
+func (this *fragmentImplObj) EnclosingFragment() Fragment { return this.f_enclosingFragment }
+func (this *fragmentImplObj) SetEnclosingFragment(v FragmentImpl) {
+	rtAssertMutable(this.self)
+	this.f_enclosingFragment = v
+}
+func (this *fragmentImplObj) FirstTokenOffset() *int { return this.f_firstTokenOffset }
+func (this *fragmentImplObj) SetFirstTokenOffset(v *int) {
+	rtAssertMutable(this.self)
+	this.f_firstTokenOffset = v
+}
+func (this *fragmentImplObj) _flags() EnumSet               { return this.f__flags }
+func (this *fragmentImplObj) set_flags(v EnumSet)           { rtAssertMutable(this.self); this.f__flags = v }
+func (this *fragmentImplObj) DocumentationComment() *string { return this.f_documentationComment }
+func (this *fragmentImplObj) SetDocumentationComment(v *string) {
+	rtAssertMutable(this.self)
+	this.f_documentationComment = v
+}
+func (this *fragmentImplObj) Metadata() Metadata { return this.f_metadata }
+func (this *fragmentImplObj) SetMetadata(v MetadataImpl) {
+	rtAssertMutable(this.self)
+	this.f_metadata = v
+}
+func (this *fragmentImplObj) _codeOffset() *int { return this.f__codeOffset }
+func (this *fragmentImplObj) set_codeOffset(v *int) {
+	rtAssertMutable(this.self)
+	this.f__codeOffset = v
+}
+func (this *fragmentImplObj) _codeLength() *int { return this.f__codeLength }
+func (this *fragmentImplObj) set_codeLength(v *int) {
+	rtAssertMutable(this.self)
+	this.f__codeLength = v
+}
 func init_FragmentImpl(this *fragmentImplObj, self FragmentImpl, firstTokenOffset *int) {
 	this.self = self
 	this.f_id = (rtAddInt(&FragmentImpl__NEXT_ID, 1) - 1)
@@ -4522,6 +4695,7 @@ func (this *fragmentImplObj) IsAugmentation() bool {
 }
 
 func (this *fragmentImplObj) SetIsAugmentation(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_fragment_isAugmentation, value)
 }
 
@@ -4530,6 +4704,7 @@ func (this *fragmentImplObj) IsComplete() bool {
 }
 
 func (this *fragmentImplObj) SetIsComplete(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_fragment_isComplete, value)
 }
 
@@ -4647,7 +4822,10 @@ func (this *functionFragmentImplObj) is_TypeParameterizedFragment() {}
 func (this *functionFragmentImplObj) is_ExecutableFragment()        {}
 func (this *functionFragmentImplObj) Name() *string                 { return this.f_name }
 func (this *functionFragmentImplObj) NameOffset() *int              { return this.f_nameOffset }
-func (this *functionFragmentImplObj) SetNameOffset(v *int)          { this.f_nameOffset = v }
+func (this *functionFragmentImplObj) SetNameOffset(v *int) {
+	rtAssertMutable(this.self)
+	this.f_nameOffset = v
+}
 func init_FunctionFragmentImpl(this *functionFragmentImplObj, self FunctionFragmentImpl, firstTokenOffset *int, name *string) {
 	this.self = self
 	this.f_name = name
@@ -4710,7 +4888,10 @@ type generateElementFlagsObj struct {
 
 func (this *generateElementFlagsObj) is_GenerateElementFlags() {}
 func (this *generateElementFlagsObj) Flags() []rtEnum          { return this.f_flags }
-func (this *generateElementFlagsObj) SetFlags(v []rtEnum)      { this.f_flags = v }
+func (this *generateElementFlagsObj) SetFlags(v []rtEnum) {
+	rtAssertMutable(this.self)
+	this.f_flags = v
+}
 func init_GenerateElementFlags(this *generateElementFlagsObj, self GenerateElementFlags, flags []rtEnum) {
 	this.self = self
 	this.f_flags = flags
@@ -4750,10 +4931,16 @@ func (this *genericFunctionTypeElementImplObj) is_GenericFunctionTypeElement()  
 func (this *genericFunctionTypeElementImplObj) _firstFragment() FragmentImpl {
 	return this.f__firstFragment
 }
-func (this *genericFunctionTypeElementImplObj) ReturnType() DartType        { return this.f_returnType }
-func (this *genericFunctionTypeElementImplObj) SetReturnType(v TypeImpl)    { this.f_returnType = v }
-func (this *genericFunctionTypeElementImplObj) _type() FunctionTypeImpl     { return this.f__type }
-func (this *genericFunctionTypeElementImplObj) set_type(v FunctionTypeImpl) { this.f__type = v }
+func (this *genericFunctionTypeElementImplObj) ReturnType() DartType { return this.f_returnType }
+func (this *genericFunctionTypeElementImplObj) SetReturnType(v TypeImpl) {
+	rtAssertMutable(this.self)
+	this.f_returnType = v
+}
+func (this *genericFunctionTypeElementImplObj) _type() FunctionTypeImpl { return this.f__type }
+func (this *genericFunctionTypeElementImplObj) set_type(v FunctionTypeImpl) {
+	rtAssertMutable(this.self)
+	this.f__type = v
+}
 func init_GenericFunctionTypeElementImpl(this *genericFunctionTypeElementImplObj, self GenericFunctionTypeElementImpl, firstFragment GenericFunctionTypeFragmentImpl) {
 	this.self = self
 	this.f__firstFragment = firstFragment
@@ -4849,6 +5036,7 @@ func (this *genericFunctionTypeElementImplObj) Type() FunctionType {
 }
 
 func (this *genericFunctionTypeElementImplObj) SetType(type_ FunctionTypeImpl) {
+	rtAssertMutable(this.self)
 	this.f__type = type_
 }
 
@@ -4901,18 +5089,24 @@ func (this *genericFunctionTypeFragmentImplObj) _typeParameters() []TypeParamete
 	return this.f__typeParameters
 }
 func (this *genericFunctionTypeFragmentImplObj) set_typeParameters(v []TypeParameterFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f__typeParameters = v
 }
 func (this *genericFunctionTypeFragmentImplObj) _formalParameters() []FormalParameterFragmentImpl {
 	return this.f__formalParameters
 }
 func (this *genericFunctionTypeFragmentImplObj) set_formalParameters(v []FormalParameterFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f__formalParameters = v
 }
-func (this *genericFunctionTypeFragmentImplObj) IsNullable() bool     { return this.f_isNullable }
-func (this *genericFunctionTypeFragmentImplObj) SetIsNullable(v bool) { this.f_isNullable = v }
-func (this *genericFunctionTypeFragmentImplObj) Element() Element     { return this.f_element }
+func (this *genericFunctionTypeFragmentImplObj) IsNullable() bool { return this.f_isNullable }
+func (this *genericFunctionTypeFragmentImplObj) SetIsNullable(v bool) {
+	rtAssertMutable(this.self)
+	this.f_isNullable = v
+}
+func (this *genericFunctionTypeFragmentImplObj) Element() Element { return this.f_element }
 func (this *genericFunctionTypeFragmentImplObj) SetElement(v GenericFunctionTypeElementImpl) {
+	rtAssertMutable(this.self)
 	this.f_element = v
 }
 func init_GenericFunctionTypeFragmentImpl(this *genericFunctionTypeFragmentImplObj, self GenericFunctionTypeFragmentImpl, firstTokenOffset *int) {
@@ -4943,6 +5137,7 @@ func (this *genericFunctionTypeFragmentImplObj) FormalParameters() []FormalParam
 }
 
 func (this *genericFunctionTypeFragmentImplObj) SetFormalParameters(formalParameters []FormalParameterFragmentImpl) {
+	rtAssertMutable(this.self)
 	for _, formalParameter := range formalParameters {
 		formalParameter.SetEnclosingFragment(this.self)
 	}
@@ -4979,6 +5174,7 @@ func (this *genericFunctionTypeFragmentImplObj) TypeParameters() []TypeParameter
 }
 
 func (this *genericFunctionTypeFragmentImplObj) SetTypeParameters(typeParameters []TypeParameterFragmentImpl) {
+	rtAssertMutable(this.self)
 	for _, typeParameter := range typeParameters {
 		typeParameter.SetEnclosingFragment(this.self)
 	}
@@ -5015,8 +5211,11 @@ func (this *getterElementImplObj) is_PropertyAccessorElement()         {}
 func (this *getterElementImplObj) is_InternalGetterElement()           {}
 func (this *getterElementImplObj) is_GetterElement()                   {}
 func (this *getterElementImplObj) Reference() Reference                { return this.f_reference }
-func (this *getterElementImplObj) SetReference(v DeclarationReference) { this.f_reference = v }
-func (this *getterElementImplObj) _firstFragment() FragmentImpl        { return this.f__firstFragment }
+func (this *getterElementImplObj) SetReference(v DeclarationReference) {
+	rtAssertMutable(this.self)
+	this.f_reference = v
+}
+func (this *getterElementImplObj) _firstFragment() FragmentImpl { return this.f__firstFragment }
 func init_GetterElementImpl(this *getterElementImplObj, self GetterElementImpl, reference DeclarationReference, firstFragment GetterFragmentImpl) {
 	this.self = self
 	this.f_reference = reference
@@ -5150,13 +5349,20 @@ func (this *getterFragmentImplObj) is_ExecutableFragment()           {}
 func (this *getterFragmentImplObj) is_PropertyAccessorFragment()     {}
 func (this *getterFragmentImplObj) is_GetterFragment()               {}
 func (this *getterFragmentImplObj) Element() Element                 { return this.f_element }
-func (this *getterFragmentImplObj) SetElement(v GetterElementImpl)   { this.f_element = v }
-func (this *getterFragmentImplObj) PreviousFragment() Fragment       { return this.f_previousFragment }
+func (this *getterFragmentImplObj) SetElement(v GetterElementImpl) {
+	rtAssertMutable(this.self)
+	this.f_element = v
+}
+func (this *getterFragmentImplObj) PreviousFragment() Fragment { return this.f_previousFragment }
 func (this *getterFragmentImplObj) SetPreviousFragment(v GetterFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f_previousFragment = v
 }
-func (this *getterFragmentImplObj) NextFragment() Fragment               { return this.f_nextFragment }
-func (this *getterFragmentImplObj) SetNextFragment(v GetterFragmentImpl) { this.f_nextFragment = v }
+func (this *getterFragmentImplObj) NextFragment() Fragment { return this.f_nextFragment }
+func (this *getterFragmentImplObj) SetNextFragment(v GetterFragmentImpl) {
+	rtAssertMutable(this.self)
+	this.f_nextFragment = v
+}
 func init_GetterFragmentImpl(this *getterFragmentImplObj, self GetterFragmentImpl, name *string) {
 	this.self = self
 	init_PropertyAccessorFragmentImpl(&this.propertyAccessorFragmentImplObj, self, nil, name)
@@ -5193,11 +5399,17 @@ func (this *hideElementCombinatorImplObj) is_HideElementCombinatorImpl() {}
 func (this *hideElementCombinatorImplObj) is_HideElementCombinator()     {}
 func (this *hideElementCombinatorImplObj) is_NamespaceCombinator()       {}
 func (this *hideElementCombinatorImplObj) HiddenNames() []string         { return this.f_hiddenNames }
-func (this *hideElementCombinatorImplObj) SetHiddenNames(v []string)     { this.f_hiddenNames = v }
-func (this *hideElementCombinatorImplObj) Offset() int                   { return this.f_offset }
-func (this *hideElementCombinatorImplObj) SetOffset(v int)               { this.f_offset = v }
-func (this *hideElementCombinatorImplObj) End() int                      { return this.f_end }
-func (this *hideElementCombinatorImplObj) SetEnd(v int)                  { this.f_end = v }
+func (this *hideElementCombinatorImplObj) SetHiddenNames(v []string) {
+	rtAssertMutable(this.self)
+	this.f_hiddenNames = v
+}
+func (this *hideElementCombinatorImplObj) Offset() int { return this.f_offset }
+func (this *hideElementCombinatorImplObj) SetOffset(v int) {
+	rtAssertMutable(this.self)
+	this.f_offset = v
+}
+func (this *hideElementCombinatorImplObj) End() int     { return this.f_end }
+func (this *hideElementCombinatorImplObj) SetEnd(v int) { rtAssertMutable(this.self); this.f_end = v }
 func init_HideElementCombinatorImpl(this *hideElementCombinatorImplObj, self HideElementCombinatorImpl) {
 	this.self = self
 	this.f_hiddenNames = []string{}
@@ -5262,23 +5474,36 @@ type instanceElementImplObj struct {
 	f_requirementState InstanceElementRequirementState
 }
 
-func (this *instanceElementImplObj) is_InstanceElementImpl()           {}
-func (this *instanceElementImplObj) is_ElementImpl()                   {}
-func (this *instanceElementImplObj) is_Element()                       {}
-func (this *instanceElementImplObj) is_InstanceElement()               {}
-func (this *instanceElementImplObj) is_TypeParameterizedElement()      {}
-func (this *instanceElementImplObj) _fields() []FieldElementImpl       { return this.f__fields }
-func (this *instanceElementImplObj) set_fields(v []FieldElementImpl)   { this.f__fields = v }
-func (this *instanceElementImplObj) _getters() []GetterElementImpl     { return this.f__getters }
-func (this *instanceElementImplObj) set_getters(v []GetterElementImpl) { this.f__getters = v }
-func (this *instanceElementImplObj) _setters() []SetterElementImpl     { return this.f__setters }
-func (this *instanceElementImplObj) set_setters(v []SetterElementImpl) { this.f__setters = v }
-func (this *instanceElementImplObj) _methods() []MethodElementImpl     { return this.f__methods }
-func (this *instanceElementImplObj) set_methods(v []MethodElementImpl) { this.f__methods = v }
+func (this *instanceElementImplObj) is_InstanceElementImpl()      {}
+func (this *instanceElementImplObj) is_ElementImpl()              {}
+func (this *instanceElementImplObj) is_Element()                  {}
+func (this *instanceElementImplObj) is_InstanceElement()          {}
+func (this *instanceElementImplObj) is_TypeParameterizedElement() {}
+func (this *instanceElementImplObj) _fields() []FieldElementImpl  { return this.f__fields }
+func (this *instanceElementImplObj) set_fields(v []FieldElementImpl) {
+	rtAssertMutable(this.self)
+	this.f__fields = v
+}
+func (this *instanceElementImplObj) _getters() []GetterElementImpl { return this.f__getters }
+func (this *instanceElementImplObj) set_getters(v []GetterElementImpl) {
+	rtAssertMutable(this.self)
+	this.f__getters = v
+}
+func (this *instanceElementImplObj) _setters() []SetterElementImpl { return this.f__setters }
+func (this *instanceElementImplObj) set_setters(v []SetterElementImpl) {
+	rtAssertMutable(this.self)
+	this.f__setters = v
+}
+func (this *instanceElementImplObj) _methods() []MethodElementImpl { return this.f__methods }
+func (this *instanceElementImplObj) set_methods(v []MethodElementImpl) {
+	rtAssertMutable(this.self)
+	this.f__methods = v
+}
 func (this *instanceElementImplObj) RequirementState() InstanceElementRequirementState {
 	return this.f_requirementState
 }
 func (this *instanceElementImplObj) SetRequirementState(v InstanceElementRequirementState) {
+	rtAssertMutable(this.self)
 	this.f_requirementState = v
 }
 func init_InstanceElementImpl(this *instanceElementImplObj, self InstanceElementImpl) {
@@ -5325,6 +5550,7 @@ func (this *instanceElementImplObj) Fields() []FieldElement {
 }
 
 func (this *instanceElementImplObj) SetFields(value []FieldElementImpl) {
+	rtAssertMutable(this.self)
 	this.f__fields = value
 }
 
@@ -5347,6 +5573,7 @@ func (this *instanceElementImplObj) Getters() []GetterElement {
 }
 
 func (this *instanceElementImplObj) SetGetters(value []GetterElementImpl) {
+	rtAssertMutable(this.self)
 	this.f__getters = value
 }
 
@@ -5363,6 +5590,7 @@ func (this *instanceElementImplObj) IsSimplyBounded() bool {
 }
 
 func (this *instanceElementImplObj) SetIsSimplyBounded(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_ElementStorageFlag_instanceElement_isSimplyBounded, value)
 }
 
@@ -5380,6 +5608,7 @@ func (this *instanceElementImplObj) Methods() []MethodElement {
 }
 
 func (this *instanceElementImplObj) SetMethods(value []MethodElementImpl) {
+	rtAssertMutable(this.self)
 	this.f__methods = value
 }
 
@@ -5398,6 +5627,7 @@ func (this *instanceElementImplObj) Setters() []SetterElement {
 }
 
 func (this *instanceElementImplObj) SetSetters(value []SetterElementImpl) {
+	rtAssertMutable(this.self)
 	this.f__setters = value
 }
 
@@ -5676,27 +5906,47 @@ func (this *instanceFragmentImplObj) is_InstanceFragment()          {}
 func (this *instanceFragmentImplObj) is_TypeParameterizedFragment() {}
 func (this *instanceFragmentImplObj) Name() *string                 { return this.f_name }
 func (this *instanceFragmentImplObj) NameOffset() *int              { return this.f_nameOffset }
-func (this *instanceFragmentImplObj) SetNameOffset(v *int)          { this.f_nameOffset = v }
-func (this *instanceFragmentImplObj) PreviousFragment() Fragment    { return this.f_previousFragment }
+func (this *instanceFragmentImplObj) SetNameOffset(v *int) {
+	rtAssertMutable(this.self)
+	this.f_nameOffset = v
+}
+func (this *instanceFragmentImplObj) PreviousFragment() Fragment { return this.f_previousFragment }
 func (this *instanceFragmentImplObj) SetPreviousFragment(v InstanceFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f_previousFragment = v
 }
-func (this *instanceFragmentImplObj) NextFragment() Fragment                 { return this.f_nextFragment }
-func (this *instanceFragmentImplObj) SetNextFragment(v InstanceFragmentImpl) { this.f_nextFragment = v }
+func (this *instanceFragmentImplObj) NextFragment() Fragment { return this.f_nextFragment }
+func (this *instanceFragmentImplObj) SetNextFragment(v InstanceFragmentImpl) {
+	rtAssertMutable(this.self)
+	this.f_nextFragment = v
+}
 func (this *instanceFragmentImplObj) _typeParameters() []TypeParameterFragmentImpl {
 	return this.f__typeParameters
 }
 func (this *instanceFragmentImplObj) set_typeParameters(v []TypeParameterFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f__typeParameters = v
 }
-func (this *instanceFragmentImplObj) _fields() []FieldFragmentImpl       { return this.f__fields }
-func (this *instanceFragmentImplObj) set_fields(v []FieldFragmentImpl)   { this.f__fields = v }
-func (this *instanceFragmentImplObj) _getters() []GetterFragmentImpl     { return this.f__getters }
-func (this *instanceFragmentImplObj) set_getters(v []GetterFragmentImpl) { this.f__getters = v }
-func (this *instanceFragmentImplObj) _setters() []SetterFragmentImpl     { return this.f__setters }
-func (this *instanceFragmentImplObj) set_setters(v []SetterFragmentImpl) { this.f__setters = v }
-func (this *instanceFragmentImplObj) _methods() []MethodFragmentImpl     { return this.f__methods }
-func (this *instanceFragmentImplObj) set_methods(v []MethodFragmentImpl) { this.f__methods = v }
+func (this *instanceFragmentImplObj) _fields() []FieldFragmentImpl { return this.f__fields }
+func (this *instanceFragmentImplObj) set_fields(v []FieldFragmentImpl) {
+	rtAssertMutable(this.self)
+	this.f__fields = v
+}
+func (this *instanceFragmentImplObj) _getters() []GetterFragmentImpl { return this.f__getters }
+func (this *instanceFragmentImplObj) set_getters(v []GetterFragmentImpl) {
+	rtAssertMutable(this.self)
+	this.f__getters = v
+}
+func (this *instanceFragmentImplObj) _setters() []SetterFragmentImpl { return this.f__setters }
+func (this *instanceFragmentImplObj) set_setters(v []SetterFragmentImpl) {
+	rtAssertMutable(this.self)
+	this.f__setters = v
+}
+func (this *instanceFragmentImplObj) _methods() []MethodFragmentImpl { return this.f__methods }
+func (this *instanceFragmentImplObj) set_methods(v []MethodFragmentImpl) {
+	rtAssertMutable(this.self)
+	this.f__methods = v
+}
 func init_InstanceFragmentImpl(this *instanceFragmentImplObj, self InstanceFragmentImpl, name *string) {
 	this.self = self
 	this.f__typeParameters = []TypeParameterFragmentImpl{}
@@ -5730,6 +5980,7 @@ func (this *instanceFragmentImplObj) Fields() []FieldFragment {
 }
 
 func (this *instanceFragmentImplObj) SetFields(fields []FieldFragmentImpl) {
+	rtAssertMutable(this.self)
 	for _, field := range fields {
 		field.SetEnclosingFragment(this.self)
 	}
@@ -5745,6 +5996,7 @@ func (this *instanceFragmentImplObj) Getters() []GetterFragment {
 }
 
 func (this *instanceFragmentImplObj) SetGetters(getters []GetterFragmentImpl) {
+	rtAssertMutable(this.self)
 	for _, getter := range getters {
 		getter.SetEnclosingFragment(this.self)
 	}
@@ -5769,6 +6021,7 @@ func (this *instanceFragmentImplObj) Methods() []MethodFragment {
 }
 
 func (this *instanceFragmentImplObj) SetMethods(methods []MethodFragmentImpl) {
+	rtAssertMutable(this.self)
 	for _, method := range methods {
 		method.SetEnclosingFragment(this.self)
 	}
@@ -5793,6 +6046,7 @@ func (this *instanceFragmentImplObj) Setters() []SetterFragment {
 }
 
 func (this *instanceFragmentImplObj) SetSetters(setters []SetterFragmentImpl) {
+	rtAssertMutable(this.self)
 	for _, setter := range setters {
 		setter.SetEnclosingFragment(this.self)
 	}
@@ -5805,6 +6059,7 @@ func (this *instanceFragmentImplObj) TypeParameters() []TypeParameterFragment {
 }
 
 func (this *instanceFragmentImplObj) SetTypeParameters(typeParameters []TypeParameterFragmentImpl) {
+	rtAssertMutable(this.self)
 	for _, typeParameter := range typeParameters {
 		typeParameter.SetEnclosingFragment(this.self)
 	}
@@ -5916,48 +6171,69 @@ func (this *interfaceElementImplObj) _nonNullableInstance() InterfaceTypeImpl {
 	return this.f__nonNullableInstance
 }
 func (this *interfaceElementImplObj) set_nonNullableInstance(v InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
 	this.f__nonNullableInstance = v
 }
 func (this *interfaceElementImplObj) _nullableInstance() InterfaceTypeImpl {
 	return this.f__nullableInstance
 }
 func (this *interfaceElementImplObj) set_nullableInstance(v InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
 	this.f__nullableInstance = v
 }
-func (this *interfaceElementImplObj) _supertype() InterfaceTypeImpl        { return this.f__supertype }
-func (this *interfaceElementImplObj) set_supertype(v InterfaceTypeImpl)    { this.f__supertype = v }
-func (this *interfaceElementImplObj) _mixins() []InterfaceTypeImpl         { return this.f__mixins }
-func (this *interfaceElementImplObj) set_mixins(v []InterfaceTypeImpl)     { this.f__mixins = v }
-func (this *interfaceElementImplObj) _interfaces() []InterfaceTypeImpl     { return this.f__interfaces }
-func (this *interfaceElementImplObj) set_interfaces(v []InterfaceTypeImpl) { this.f__interfaces = v }
-func (this *interfaceElementImplObj) _thisType() InterfaceTypeImpl         { return this.f__thisType }
-func (this *interfaceElementImplObj) set_thisType(v InterfaceTypeImpl)     { this.f__thisType = v }
+func (this *interfaceElementImplObj) _supertype() InterfaceTypeImpl { return this.f__supertype }
+func (this *interfaceElementImplObj) set_supertype(v InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
+	this.f__supertype = v
+}
+func (this *interfaceElementImplObj) _mixins() []InterfaceTypeImpl { return this.f__mixins }
+func (this *interfaceElementImplObj) set_mixins(v []InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
+	this.f__mixins = v
+}
+func (this *interfaceElementImplObj) _interfaces() []InterfaceTypeImpl { return this.f__interfaces }
+func (this *interfaceElementImplObj) set_interfaces(v []InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
+	this.f__interfaces = v
+}
+func (this *interfaceElementImplObj) _thisType() InterfaceTypeImpl { return this.f__thisType }
+func (this *interfaceElementImplObj) set_thisType(v InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
+	this.f__thisType = v
+}
 func (this *interfaceElementImplObj) InterfaceCycle() []InterfaceElementImpl {
 	return this.f_interfaceCycle
 }
 func (this *interfaceElementImplObj) SetInterfaceCycle(v []InterfaceElementImpl) {
+	rtAssertMutable(this.self)
 	this.f_interfaceCycle = v
 }
 func (this *interfaceElementImplObj) _allSupertypes() []InterfaceTypeImpl {
 	return this.f__allSupertypes
 }
 func (this *interfaceElementImplObj) set_allSupertypes(v []InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
 	this.f__allSupertypes = v
 }
 func (this *interfaceElementImplObj) _constructors() []ConstructorElementImpl {
 	return this.f__constructors
 }
 func (this *interfaceElementImplObj) set_constructors(v []ConstructorElementImpl) {
+	rtAssertMutable(this.self)
 	this.f__constructors = v
 }
 func (this *interfaceElementImplObj) MixinInferenceCallback() func(InterfaceElementImpl) []InterfaceTypeImpl {
 	return this.f_mixinInferenceCallback
 }
 func (this *interfaceElementImplObj) SetMixinInferenceCallback(v func(InterfaceElementImpl) []InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
 	this.f_mixinInferenceCallback = v
 }
-func (this *interfaceElementImplObj) _hasNonFinalField() bool     { return this.f__hasNonFinalField }
-func (this *interfaceElementImplObj) set_hasNonFinalField(v bool) { this.f__hasNonFinalField = v }
+func (this *interfaceElementImplObj) _hasNonFinalField() bool { return this.f__hasNonFinalField }
+func (this *interfaceElementImplObj) set_hasNonFinalField(v bool) {
+	rtAssertMutable(this.self)
+	this.f__hasNonFinalField = v
+}
 func init_InterfaceElementImpl(this *interfaceElementImplObj, self InterfaceElementImpl) {
 	this.self = self
 	this.f__mixins = []InterfaceTypeImpl{}
@@ -6007,6 +6283,7 @@ func (this *interfaceElementImplObj) Constructors() []ConstructorElement {
 }
 
 func (this *interfaceElementImplObj) SetConstructors(value []ConstructorElementImpl) {
+	rtAssertMutable(this.self)
 	this.f__constructors = value
 }
 
@@ -6040,6 +6317,7 @@ func (this *interfaceElementImplObj) HasNonFinalField() bool {
 }
 
 func (this *interfaceElementImplObj) SetHasNonFinalField(value bool) {
+	rtAssertMutable(this.self)
 	this.f__hasNonFinalField = value
 }
 
@@ -6068,6 +6346,7 @@ func (this *interfaceElementImplObj) Interfaces() []InterfaceType {
 }
 
 func (this *interfaceElementImplObj) SetInterfaces(interfaces []InterfaceType) {
+	rtAssertMutable(this.self)
 	this.f__interfaces = rtCast[InterfaceTypeImpl](interfaces)
 }
 
@@ -6092,6 +6371,7 @@ func (this *interfaceElementImplObj) Mixins() []InterfaceType {
 }
 
 func (this *interfaceElementImplObj) SetMixins(mixins []InterfaceType) {
+	rtAssertMutable(this.self)
 	this.f__mixins = rtCast[InterfaceTypeImpl](mixins)
 }
 
@@ -6109,6 +6389,7 @@ func (this *interfaceElementImplObj) Supertype() InterfaceType {
 }
 
 func (this *interfaceElementImplObj) SetSupertype(value InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
 	this.f__supertype = value
 }
 
@@ -6295,6 +6576,7 @@ func (this *interfaceFragmentImplObj) _constructors() []ConstructorFragmentImpl 
 	return this.f__constructors
 }
 func (this *interfaceFragmentImplObj) set_constructors(v []ConstructorFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f__constructors = v
 }
 func init_InterfaceFragmentImpl(this *interfaceFragmentImplObj, self InterfaceFragmentImpl, name *string) {
@@ -6326,6 +6608,7 @@ func (this *interfaceFragmentImplObj) Constructors() []ConstructorFragment {
 }
 
 func (this *interfaceFragmentImplObj) SetConstructors(constructors []ConstructorFragmentImpl) {
+	rtAssertMutable(this.self)
 	for _, constructor := range constructors {
 		constructor.SetEnclosingFragment(this.self)
 	}
@@ -6682,6 +6965,7 @@ func (this *joinPatternVariableElementImplObj) Inconsistency() JoinedPatternVari
 }
 
 func (this *joinPatternVariableElementImplObj) SetInconsistency(value JoinedPatternVariableInconsistency) {
+	rtAssertMutable(this.self)
 	this.self._firstFragment().(JoinPatternVariableFragmentImpl).SetInconsistency(value)
 }
 
@@ -6690,6 +6974,7 @@ func (this *joinPatternVariableElementImplObj) IsConsistent() bool {
 }
 
 func (this *joinPatternVariableElementImplObj) SetIsFinal(value bool) {
+	rtAssertMutable(this.self)
 	this.self._firstFragment().(JoinPatternVariableFragmentImpl).SetIsFinal(value)
 }
 
@@ -6759,18 +7044,21 @@ func (this *joinPatternVariableFragmentImplObj) Variables() []PatternVariableFra
 	return this.f_variables
 }
 func (this *joinPatternVariableFragmentImplObj) SetVariables(v []PatternVariableFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f_variables = v
 }
 func (this *joinPatternVariableFragmentImplObj) Inconsistency() JoinedPatternVariableInconsistency {
 	return this.f_inconsistency
 }
 func (this *joinPatternVariableFragmentImplObj) SetInconsistency(v JoinedPatternVariableInconsistency) {
+	rtAssertMutable(this.self)
 	this.f_inconsistency = v
 }
 func (this *joinPatternVariableFragmentImplObj) References() []SimpleIdentifier {
 	return this.f_references
 }
 func (this *joinPatternVariableFragmentImplObj) SetReferences(v []SimpleIdentifier) {
+	rtAssertMutable(this.self)
 	this.f_references = v
 }
 func init_JoinPatternVariableFragmentImpl(this *joinPatternVariableFragmentImplObj, self JoinPatternVariableFragmentImpl, firstTokenOffset *int, inconsistency JoinedPatternVariableInconsistency, name *string, variables []PatternVariableFragmentImpl) {
@@ -7132,120 +7420,189 @@ type libraryElementImplObj struct {
 	lz_LibraryElementImpl            rtLazyLock
 }
 
-func (this *libraryElementImplObj) is_LibraryElementImpl()          {}
-func (this *libraryElementImplObj) is_ElementImpl()                 {}
-func (this *libraryElementImplObj) is_Element()                     {}
-func (this *libraryElementImplObj) is_LibraryElement()              {}
-func (this *libraryElementImplObj) _context() AnalysisContext       { return this.f__context }
-func (this *libraryElementImplObj) Reference() Reference            { return this.f_reference }
-func (this *libraryElementImplObj) SetReference(v LibraryReference) { this.f_reference = v }
-func (this *libraryElementImplObj) _metadata() MetadataImpl         { return this.f__metadata }
-func (this *libraryElementImplObj) set_metadata(v MetadataImpl)     { this.f__metadata = v }
+func (this *libraryElementImplObj) is_LibraryElementImpl()    {}
+func (this *libraryElementImplObj) is_ElementImpl()           {}
+func (this *libraryElementImplObj) is_Element()               {}
+func (this *libraryElementImplObj) is_LibraryElement()        {}
+func (this *libraryElementImplObj) _context() AnalysisContext { return this.f__context }
+func (this *libraryElementImplObj) Reference() Reference      { return this.f_reference }
+func (this *libraryElementImplObj) SetReference(v LibraryReference) {
+	rtAssertMutable(this.self)
+	this.f_reference = v
+}
+func (this *libraryElementImplObj) _metadata() MetadataImpl { return this.f__metadata }
+func (this *libraryElementImplObj) set_metadata(v MetadataImpl) {
+	rtAssertMutable(this.self)
+	this.f__metadata = v
+}
 func (this *libraryElementImplObj) _documentationComment() *string {
 	return this.f__documentationComment
 }
 func (this *libraryElementImplObj) set_documentationComment(v *string) {
+	rtAssertMutable(this.self)
 	this.f__documentationComment = v
 }
-func (this *libraryElementImplObj) _session() AnalysisSessionImpl     { return this.f__session }
-func (this *libraryElementImplObj) set_session(v AnalysisSessionImpl) { this.f__session = v }
-func (this *libraryElementImplObj) _firstFragment() FragmentImpl      { return this.f__firstFragment }
+func (this *libraryElementImplObj) _session() AnalysisSessionImpl { return this.f__session }
+func (this *libraryElementImplObj) set_session(v AnalysisSessionImpl) {
+	rtAssertMutable(this.self)
+	this.f__session = v
+}
+func (this *libraryElementImplObj) _firstFragment() FragmentImpl { return this.f__firstFragment }
 func (this *libraryElementImplObj) set_firstFragment(v LibraryFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f__firstFragment = v
 }
 func (this *libraryElementImplObj) _languageVersion() LibraryLanguageVersion {
 	return this.f__languageVersion
 }
 func (this *libraryElementImplObj) set_languageVersion(v LibraryLanguageVersion) {
+	rtAssertMutable(this.self)
 	this.f__languageVersion = v
 }
 func (this *libraryElementImplObj) HasTypeProviderSystemSet() bool {
 	return this.f_hasTypeProviderSystemSet
 }
 func (this *libraryElementImplObj) SetHasTypeProviderSystemSet(v bool) {
+	rtAssertMutable(this.self)
 	this.f_hasTypeProviderSystemSet = v
 }
-func (this *libraryElementImplObj) TypeProvider() TypeProvider         { return this.f_typeProvider }
-func (this *libraryElementImplObj) SetTypeProvider(v TypeProviderImpl) { this.f_typeProvider = v }
-func (this *libraryElementImplObj) TypeSystem() TypeSystem             { return this.f_typeSystem }
-func (this *libraryElementImplObj) SetTypeSystem(v TypeSystemImpl)     { this.f_typeSystem = v }
-func (this *libraryElementImplObj) ExportEntries() []ExportEntry       { return this.f_exportEntries }
-func (this *libraryElementImplObj) SetExportEntries(v []ExportEntry)   { this.f_exportEntries = v }
-func (this *libraryElementImplObj) NameUnion() ElementNameUnion        { return this.f_nameUnion }
-func (this *libraryElementImplObj) SetNameUnion(v ElementNameUnion)    { this.f_nameUnion = v }
-func (this *libraryElementImplObj) _featureSet() FeatureSet            { return this.f__featureSet }
+func (this *libraryElementImplObj) TypeProvider() TypeProvider { return this.f_typeProvider }
+func (this *libraryElementImplObj) SetTypeProvider(v TypeProviderImpl) {
+	rtAssertMutable(this.self)
+	this.f_typeProvider = v
+}
+func (this *libraryElementImplObj) TypeSystem() TypeSystem { return this.f_typeSystem }
+func (this *libraryElementImplObj) SetTypeSystem(v TypeSystemImpl) {
+	rtAssertMutable(this.self)
+	this.f_typeSystem = v
+}
+func (this *libraryElementImplObj) ExportEntries() []ExportEntry { return this.f_exportEntries }
+func (this *libraryElementImplObj) SetExportEntries(v []ExportEntry) {
+	rtAssertMutable(this.self)
+	this.f_exportEntries = v
+}
+func (this *libraryElementImplObj) NameUnion() ElementNameUnion { return this.f_nameUnion }
+func (this *libraryElementImplObj) SetNameUnion(v ElementNameUnion) {
+	rtAssertMutable(this.self)
+	this.f_nameUnion = v
+}
+func (this *libraryElementImplObj) _featureSet() FeatureSet { return this.f__featureSet }
 func (this *libraryElementImplObj) _entryPoint() TopLevelFunctionElementImpl {
 	return this.f__entryPoint
 }
 func (this *libraryElementImplObj) set_entryPoint(v TopLevelFunctionElementImpl) {
+	rtAssertMutable(this.self)
 	this.f__entryPoint = v
 }
 func (this *libraryElementImplObj) LoadLibraryProvider() LoadLibraryFunctionProvider {
 	return this.f_loadLibraryProvider
 }
 func (this *libraryElementImplObj) SetLoadLibraryProvider(v LoadLibraryFunctionProvider) {
+	rtAssertMutable(this.self)
 	this.f_loadLibraryProvider = v
 }
-func (this *libraryElementImplObj) _name() string                           { return this.f__name }
-func (this *libraryElementImplObj) set_name(v string)                       { this.f__name = v }
-func (this *libraryElementImplObj) _nameOffset() int                        { return this.f__nameOffset }
-func (this *libraryElementImplObj) set_nameOffset(v int)                    { this.f__nameOffset = v }
-func (this *libraryElementImplObj) _nameLength() int                        { return this.f__nameLength }
-func (this *libraryElementImplObj) set_nameLength(v int)                    { this.f__nameLength = v }
-func (this *libraryElementImplObj) _classes() []ClassElementImpl            { return this.f__classes }
-func (this *libraryElementImplObj) set_classes(v []ClassElementImpl)        { this.f__classes = v }
-func (this *libraryElementImplObj) _enums() []EnumElementImpl               { return this.f__enums }
-func (this *libraryElementImplObj) set_enums(v []EnumElementImpl)           { this.f__enums = v }
-func (this *libraryElementImplObj) _extensions() []ExtensionElementImpl     { return this.f__extensions }
-func (this *libraryElementImplObj) set_extensions(v []ExtensionElementImpl) { this.f__extensions = v }
+func (this *libraryElementImplObj) _name() string     { return this.f__name }
+func (this *libraryElementImplObj) set_name(v string) { rtAssertMutable(this.self); this.f__name = v }
+func (this *libraryElementImplObj) _nameOffset() int  { return this.f__nameOffset }
+func (this *libraryElementImplObj) set_nameOffset(v int) {
+	rtAssertMutable(this.self)
+	this.f__nameOffset = v
+}
+func (this *libraryElementImplObj) _nameLength() int { return this.f__nameLength }
+func (this *libraryElementImplObj) set_nameLength(v int) {
+	rtAssertMutable(this.self)
+	this.f__nameLength = v
+}
+func (this *libraryElementImplObj) _classes() []ClassElementImpl { return this.f__classes }
+func (this *libraryElementImplObj) set_classes(v []ClassElementImpl) {
+	rtAssertMutable(this.self)
+	this.f__classes = v
+}
+func (this *libraryElementImplObj) _enums() []EnumElementImpl { return this.f__enums }
+func (this *libraryElementImplObj) set_enums(v []EnumElementImpl) {
+	rtAssertMutable(this.self)
+	this.f__enums = v
+}
+func (this *libraryElementImplObj) _extensions() []ExtensionElementImpl { return this.f__extensions }
+func (this *libraryElementImplObj) set_extensions(v []ExtensionElementImpl) {
+	rtAssertMutable(this.self)
+	this.f__extensions = v
+}
 func (this *libraryElementImplObj) _extensionTypes() []ExtensionTypeElementImpl {
 	return this.f__extensionTypes
 }
 func (this *libraryElementImplObj) set_extensionTypes(v []ExtensionTypeElementImpl) {
+	rtAssertMutable(this.self)
 	this.f__extensionTypes = v
 }
-func (this *libraryElementImplObj) _getters() []GetterElementImpl     { return this.f__getters }
-func (this *libraryElementImplObj) set_getters(v []GetterElementImpl) { this.f__getters = v }
-func (this *libraryElementImplObj) _setters() []SetterElementImpl     { return this.f__setters }
-func (this *libraryElementImplObj) set_setters(v []SetterElementImpl) { this.f__setters = v }
-func (this *libraryElementImplObj) _mixins() []MixinElementImpl       { return this.f__mixins }
-func (this *libraryElementImplObj) set_mixins(v []MixinElementImpl)   { this.f__mixins = v }
+func (this *libraryElementImplObj) _getters() []GetterElementImpl { return this.f__getters }
+func (this *libraryElementImplObj) set_getters(v []GetterElementImpl) {
+	rtAssertMutable(this.self)
+	this.f__getters = v
+}
+func (this *libraryElementImplObj) _setters() []SetterElementImpl { return this.f__setters }
+func (this *libraryElementImplObj) set_setters(v []SetterElementImpl) {
+	rtAssertMutable(this.self)
+	this.f__setters = v
+}
+func (this *libraryElementImplObj) _mixins() []MixinElementImpl { return this.f__mixins }
+func (this *libraryElementImplObj) set_mixins(v []MixinElementImpl) {
+	rtAssertMutable(this.self)
+	this.f__mixins = v
+}
 func (this *libraryElementImplObj) _topLevelFunctions() []TopLevelFunctionElementImpl {
 	return this.f__topLevelFunctions
 }
 func (this *libraryElementImplObj) set_topLevelFunctions(v []TopLevelFunctionElementImpl) {
+	rtAssertMutable(this.self)
 	this.f__topLevelFunctions = v
 }
 func (this *libraryElementImplObj) _topLevelVariables() []TopLevelVariableElementImpl {
 	return this.f__topLevelVariables
 }
 func (this *libraryElementImplObj) set_topLevelVariables(v []TopLevelVariableElementImpl) {
+	rtAssertMutable(this.self)
 	this.f__topLevelVariables = v
 }
-func (this *libraryElementImplObj) _typeAliases() []TypeAliasElementImpl     { return this.f__typeAliases }
-func (this *libraryElementImplObj) set_typeAliases(v []TypeAliasElementImpl) { this.f__typeAliases = v }
-func (this *libraryElementImplObj) _exportNamespace() Namespace              { return this.f__exportNamespace }
-func (this *libraryElementImplObj) set_exportNamespace(v Namespace)          { this.f__exportNamespace = v }
-func (this *libraryElementImplObj) _publicNamespace() Namespace              { return this.f__publicNamespace }
-func (this *libraryElementImplObj) set_publicNamespace(v Namespace)          { this.f__publicNamespace = v }
+func (this *libraryElementImplObj) _typeAliases() []TypeAliasElementImpl { return this.f__typeAliases }
+func (this *libraryElementImplObj) set_typeAliases(v []TypeAliasElementImpl) {
+	rtAssertMutable(this.self)
+	this.f__typeAliases = v
+}
+func (this *libraryElementImplObj) _exportNamespace() Namespace { return this.f__exportNamespace }
+func (this *libraryElementImplObj) set_exportNamespace(v Namespace) {
+	rtAssertMutable(this.self)
+	this.f__exportNamespace = v
+}
+func (this *libraryElementImplObj) _publicNamespace() Namespace { return this.f__publicNamespace }
+func (this *libraryElementImplObj) set_publicNamespace(v Namespace) {
+	rtAssertMutable(this.self)
+	this.f__publicNamespace = v
+}
 func (this *libraryElementImplObj) _fieldNameNonPromotabilityInfo() map[string]FieldNameNonPromotabilityInfo {
 	return this.f__fieldNameNonPromotabilityInfo
 }
 func (this *libraryElementImplObj) set_fieldNameNonPromotabilityInfo(v map[string]FieldNameNonPromotabilityInfo) {
+	rtAssertMutable(this.self)
 	this.f__fieldNameNonPromotabilityInfo = v
 }
 func (this *libraryElementImplObj) _libraryDeclarations() LibraryDeclarations {
 	return this.f__libraryDeclarations
 }
 func (this *libraryElementImplObj) set_libraryDeclarations(v LibraryDeclarations) {
+	rtAssertMutable(this.self)
 	this.f__libraryDeclarations = v
 }
-func (this *libraryElementImplObj) Manifest() LibraryManifestHandle     { return this.f_manifest }
-func (this *libraryElementImplObj) SetManifest(v LibraryManifestHandle) { this.f_manifest = v }
+func (this *libraryElementImplObj) Manifest() LibraryManifestHandle { return this.f_manifest }
+func (this *libraryElementImplObj) SetManifest(v LibraryManifestHandle) {
+	rtAssertMutable(this.self)
+	this.f_manifest = v
+}
 func (this *libraryElementImplObj) RequirementState() LibraryElementRequirementState {
 	return this.f_requirementState
 }
 func (this *libraryElementImplObj) SetRequirementState(v LibraryElementRequirementState) {
+	rtAssertMutable(this.self)
 	this.f_requirementState = v
 }
 func (this *libraryElementImplObj) Internal() LibraryElementImplInternal { return this.f_internal }
@@ -7308,6 +7665,7 @@ func (this *libraryElementImplObj) Classes() []ClassElement {
 }
 
 func (this *libraryElementImplObj) SetClasses(value []ClassElementImpl) {
+	rtAssertMutable(this.self)
 	this.f__classes = value
 }
 
@@ -7326,6 +7684,7 @@ func (this *libraryElementImplObj) DocumentationComment() *string {
 }
 
 func (this *libraryElementImplObj) SetDocumentationComment(value *string) {
+	rtAssertMutable(this.self)
 	this.f__documentationComment = value
 }
 
@@ -7339,6 +7698,7 @@ func (this *libraryElementImplObj) EntryPoint() TopLevelFunctionElement {
 }
 
 func (this *libraryElementImplObj) SetEntryPoint(value TopLevelFunctionElementImpl) {
+	rtAssertMutable(this.self)
 	this.f__entryPoint = value
 }
 
@@ -7348,6 +7708,7 @@ func (this *libraryElementImplObj) Enums() []EnumElement {
 }
 
 func (this *libraryElementImplObj) SetEnums(value []EnumElementImpl) {
+	rtAssertMutable(this.self)
 	this.f__enums = value
 }
 
@@ -7383,6 +7744,7 @@ func (this *libraryElementImplObj) ExportNamespace() Namespace {
 }
 
 func (this *libraryElementImplObj) SetExportNamespace(exportNamespace Namespace) {
+	rtAssertMutable(this.self)
 	this.f__exportNamespace = exportNamespace
 }
 
@@ -7392,6 +7754,7 @@ func (this *libraryElementImplObj) Extensions() []ExtensionElement {
 }
 
 func (this *libraryElementImplObj) SetExtensions(value []ExtensionElementImpl) {
+	rtAssertMutable(this.self)
 	this.f__extensions = value
 }
 
@@ -7401,6 +7764,7 @@ func (this *libraryElementImplObj) ExtensionTypes() []ExtensionTypeElement {
 }
 
 func (this *libraryElementImplObj) SetExtensionTypes(value []ExtensionTypeElementImpl) {
+	rtAssertMutable(this.self)
 	this.f__extensionTypes = value
 }
 
@@ -7415,6 +7779,7 @@ func (this *libraryElementImplObj) FieldNameNonPromotabilityInfo() map[string]Fi
 }
 
 func (this *libraryElementImplObj) SetFieldNameNonPromotabilityInfo(value map[string]FieldNameNonPromotabilityInfo) {
+	rtAssertMutable(this.self)
 	this.f__fieldNameNonPromotabilityInfo = value
 }
 
@@ -7424,6 +7789,7 @@ func (this *libraryElementImplObj) FirstFragment() Fragment {
 }
 
 func (this *libraryElementImplObj) SetFirstFragment(value LibraryFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f__firstFragment = value
 }
 
@@ -7451,6 +7817,7 @@ func (this *libraryElementImplObj) Getters() []GetterElement {
 }
 
 func (this *libraryElementImplObj) SetGetters(value []GetterElementImpl) {
+	rtAssertMutable(this.self)
 	this.f__getters = value
 }
 
@@ -7484,6 +7851,7 @@ func (this *libraryElementImplObj) IsSynthetic() bool {
 }
 
 func (this *libraryElementImplObj) SetIsSynthetic(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_ElementStorageFlag_libraryElement_isSynthetic, value)
 }
 
@@ -7514,6 +7882,7 @@ func (this *libraryElementImplObj) LanguageVersion() LibraryLanguageVersion {
 }
 
 func (this *libraryElementImplObj) SetLanguageVersion(languageVersion LibraryLanguageVersion) {
+	rtAssertMutable(this.self)
 	this.f__languageVersion = languageVersion
 }
 
@@ -7556,6 +7925,7 @@ func (this *libraryElementImplObj) Metadata() Metadata {
 }
 
 func (this *libraryElementImplObj) SetMetadata(value MetadataImpl) {
+	rtAssertMutable(this.self)
 	this.f__metadata = value
 }
 
@@ -7565,6 +7935,7 @@ func (this *libraryElementImplObj) Mixins() []MixinElement {
 }
 
 func (this *libraryElementImplObj) SetMixins(value []MixinElementImpl) {
+	rtAssertMutable(this.self)
 	this.f__mixins = value
 }
 
@@ -7574,6 +7945,7 @@ func (this *libraryElementImplObj) Name() *string {
 }
 
 func (this *libraryElementImplObj) SetName(name string) {
+	rtAssertMutable(this.self)
 	this.f__name = name
 }
 
@@ -7583,6 +7955,7 @@ func (this *libraryElementImplObj) NameLength() int {
 }
 
 func (this *libraryElementImplObj) SetNameLength(nameLength int) {
+	rtAssertMutable(this.self)
 	this.f__nameLength = nameLength
 }
 
@@ -7592,6 +7965,7 @@ func (this *libraryElementImplObj) NameOffset() int {
 }
 
 func (this *libraryElementImplObj) SetNameOffset(nameOffset int) {
+	rtAssertMutable(this.self)
 	this.f__nameOffset = nameOffset
 }
 
@@ -7622,6 +7996,7 @@ func (this *libraryElementImplObj) PublicNamespace() Namespace {
 }
 
 func (this *libraryElementImplObj) SetPublicNamespace(publicNamespace Namespace) {
+	rtAssertMutable(this.self)
 	this.f__publicNamespace = publicNamespace
 }
 
@@ -7631,6 +8006,7 @@ func (this *libraryElementImplObj) Session() AnalysisSession {
 }
 
 func (this *libraryElementImplObj) SetSession(value AnalysisSessionImpl) {
+	rtAssertMutable(this.self)
 	this.f__session = value
 }
 
@@ -7640,6 +8016,7 @@ func (this *libraryElementImplObj) Setters() []SetterElement {
 }
 
 func (this *libraryElementImplObj) SetSetters(value []SetterElementImpl) {
+	rtAssertMutable(this.self)
 	this.f__setters = value
 }
 
@@ -7653,6 +8030,7 @@ func (this *libraryElementImplObj) TopLevelFunctions() []TopLevelFunctionElement
 }
 
 func (this *libraryElementImplObj) SetTopLevelFunctions(value []TopLevelFunctionElementImpl) {
+	rtAssertMutable(this.self)
 	this.f__topLevelFunctions = value
 }
 
@@ -7662,6 +8040,7 @@ func (this *libraryElementImplObj) TopLevelVariables() []TopLevelVariableElement
 }
 
 func (this *libraryElementImplObj) SetTopLevelVariables(value []TopLevelVariableElementImpl) {
+	rtAssertMutable(this.self)
 	this.f__topLevelVariables = value
 }
 
@@ -7671,6 +8050,7 @@ func (this *libraryElementImplObj) TypeAliases() []TypeAliasElement {
 }
 
 func (this *libraryElementImplObj) SetTypeAliases(value []TypeAliasElementImpl) {
+	rtAssertMutable(this.self)
 	this.f__typeAliases = value
 }
 
@@ -8003,14 +8383,20 @@ type libraryExportImplObj struct {
 	f_exportKeywordOffset int
 }
 
-func (this *libraryExportImplObj) is_LibraryExportImpl()                  {}
-func (this *libraryExportImplObj) is_ElementDirectiveImpl()               {}
-func (this *libraryExportImplObj) is_ElementDirective()                   {}
-func (this *libraryExportImplObj) is_LibraryExport()                      {}
-func (this *libraryExportImplObj) Combinators() []NamespaceCombinator     { return this.f_combinators }
-func (this *libraryExportImplObj) SetCombinators(v []NamespaceCombinator) { this.f_combinators = v }
-func (this *libraryExportImplObj) ExportKeywordOffset() int               { return this.f_exportKeywordOffset }
-func (this *libraryExportImplObj) SetExportKeywordOffset(v int)           { this.f_exportKeywordOffset = v }
+func (this *libraryExportImplObj) is_LibraryExportImpl()              {}
+func (this *libraryExportImplObj) is_ElementDirectiveImpl()           {}
+func (this *libraryExportImplObj) is_ElementDirective()               {}
+func (this *libraryExportImplObj) is_LibraryExport()                  {}
+func (this *libraryExportImplObj) Combinators() []NamespaceCombinator { return this.f_combinators }
+func (this *libraryExportImplObj) SetCombinators(v []NamespaceCombinator) {
+	rtAssertMutable(this.self)
+	this.f_combinators = v
+}
+func (this *libraryExportImplObj) ExportKeywordOffset() int { return this.f_exportKeywordOffset }
+func (this *libraryExportImplObj) SetExportKeywordOffset(v int) {
+	rtAssertMutable(this.self)
+	this.f_exportKeywordOffset = v
+}
 func init_LibraryExportImpl(this *libraryExportImplObj, self LibraryExportImpl, combinators []NamespaceCombinator, exportKeywordOffset int, uri DirectiveUri) {
 	this.self = self
 	this.f_combinators = combinators
@@ -8135,78 +8521,113 @@ type libraryFragmentImplObj struct {
 	lz_LibraryFragmentImpl       rtLazyLock
 }
 
-func (this *libraryFragmentImplObj) is_LibraryFragmentImpl()     {}
-func (this *libraryFragmentImplObj) is_FragmentImpl()            {}
-func (this *libraryFragmentImplObj) is_Fragment()                {}
-func (this *libraryFragmentImplObj) is_LibraryFragment()         {}
-func (this *libraryFragmentImplObj) Source() Source              { return this.f_source }
-func (this *libraryFragmentImplObj) LineInfo() LineInfo          { return this.f_lineInfo }
-func (this *libraryFragmentImplObj) SetLineInfo(v LineInfo)      { this.f_lineInfo = v }
+func (this *libraryFragmentImplObj) is_LibraryFragmentImpl() {}
+func (this *libraryFragmentImplObj) is_FragmentImpl()        {}
+func (this *libraryFragmentImplObj) is_Fragment()            {}
+func (this *libraryFragmentImplObj) is_LibraryFragment()     {}
+func (this *libraryFragmentImplObj) Source() Source          { return this.f_source }
+func (this *libraryFragmentImplObj) LineInfo() LineInfo      { return this.f_lineInfo }
+func (this *libraryFragmentImplObj) SetLineInfo(v LineInfo) {
+	rtAssertMutable(this.self)
+	this.f_lineInfo = v
+}
 func (this *libraryFragmentImplObj) Library() LibraryElementImpl { return this.f_library }
 func (this *libraryFragmentImplObj) _libraryExports() []LibraryExportImpl {
 	return this.f__libraryExports
 }
 func (this *libraryFragmentImplObj) set_libraryExports(v []LibraryExportImpl) {
+	rtAssertMutable(this.self)
 	this.f__libraryExports = v
 }
 func (this *libraryFragmentImplObj) _libraryImports() []LibraryImportImpl {
 	return this.f__libraryImports
 }
 func (this *libraryFragmentImplObj) set_libraryImports(v []LibraryImportImpl) {
+	rtAssertMutable(this.self)
 	this.f__libraryImports = v
 }
 func (this *libraryFragmentImplObj) _libraryImportPrefixes() []PrefixElementImpl {
 	return this.f__libraryImportPrefixes
 }
 func (this *libraryFragmentImplObj) set_libraryImportPrefixes(v []PrefixElementImpl) {
+	rtAssertMutable(this.self)
 	this.f__libraryImportPrefixes = v
 }
 func (this *libraryFragmentImplObj) _libraryImportPrefixesById() map[string]PrefixElementImpl {
 	return this.f__libraryImportPrefixesById
 }
 func (this *libraryFragmentImplObj) set_libraryImportPrefixesById(v map[string]PrefixElementImpl) {
+	rtAssertMutable(this.self)
 	this.f__libraryImportPrefixesById = v
 }
-func (this *libraryFragmentImplObj) _parts() []PartIncludeImpl                { return this.f__parts }
-func (this *libraryFragmentImplObj) set_parts(v []PartIncludeImpl)            { this.f__parts = v }
-func (this *libraryFragmentImplObj) _getters() []GetterFragmentImpl           { return this.f__getters }
-func (this *libraryFragmentImplObj) set_getters(v []GetterFragmentImpl)       { this.f__getters = v }
-func (this *libraryFragmentImplObj) _setters() []SetterFragmentImpl           { return this.f__setters }
-func (this *libraryFragmentImplObj) set_setters(v []SetterFragmentImpl)       { this.f__setters = v }
-func (this *libraryFragmentImplObj) _classes() []ClassFragmentImpl            { return this.f__classes }
-func (this *libraryFragmentImplObj) set_classes(v []ClassFragmentImpl)        { this.f__classes = v }
-func (this *libraryFragmentImplObj) _enums() []EnumFragmentImpl               { return this.f__enums }
-func (this *libraryFragmentImplObj) set_enums(v []EnumFragmentImpl)           { this.f__enums = v }
-func (this *libraryFragmentImplObj) _extensions() []ExtensionFragmentImpl     { return this.f__extensions }
-func (this *libraryFragmentImplObj) set_extensions(v []ExtensionFragmentImpl) { this.f__extensions = v }
+func (this *libraryFragmentImplObj) _parts() []PartIncludeImpl { return this.f__parts }
+func (this *libraryFragmentImplObj) set_parts(v []PartIncludeImpl) {
+	rtAssertMutable(this.self)
+	this.f__parts = v
+}
+func (this *libraryFragmentImplObj) _getters() []GetterFragmentImpl { return this.f__getters }
+func (this *libraryFragmentImplObj) set_getters(v []GetterFragmentImpl) {
+	rtAssertMutable(this.self)
+	this.f__getters = v
+}
+func (this *libraryFragmentImplObj) _setters() []SetterFragmentImpl { return this.f__setters }
+func (this *libraryFragmentImplObj) set_setters(v []SetterFragmentImpl) {
+	rtAssertMutable(this.self)
+	this.f__setters = v
+}
+func (this *libraryFragmentImplObj) _classes() []ClassFragmentImpl { return this.f__classes }
+func (this *libraryFragmentImplObj) set_classes(v []ClassFragmentImpl) {
+	rtAssertMutable(this.self)
+	this.f__classes = v
+}
+func (this *libraryFragmentImplObj) _enums() []EnumFragmentImpl { return this.f__enums }
+func (this *libraryFragmentImplObj) set_enums(v []EnumFragmentImpl) {
+	rtAssertMutable(this.self)
+	this.f__enums = v
+}
+func (this *libraryFragmentImplObj) _extensions() []ExtensionFragmentImpl { return this.f__extensions }
+func (this *libraryFragmentImplObj) set_extensions(v []ExtensionFragmentImpl) {
+	rtAssertMutable(this.self)
+	this.f__extensions = v
+}
 func (this *libraryFragmentImplObj) _extensionTypes() []ExtensionTypeFragmentImpl {
 	return this.f__extensionTypes
 }
 func (this *libraryFragmentImplObj) set_extensionTypes(v []ExtensionTypeFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f__extensionTypes = v
 }
 func (this *libraryFragmentImplObj) _functions() []TopLevelFunctionFragmentImpl {
 	return this.f__functions
 }
 func (this *libraryFragmentImplObj) set_functions(v []TopLevelFunctionFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f__functions = v
 }
-func (this *libraryFragmentImplObj) _mixins() []MixinFragmentImpl     { return this.f__mixins }
-func (this *libraryFragmentImplObj) set_mixins(v []MixinFragmentImpl) { this.f__mixins = v }
+func (this *libraryFragmentImplObj) _mixins() []MixinFragmentImpl { return this.f__mixins }
+func (this *libraryFragmentImplObj) set_mixins(v []MixinFragmentImpl) {
+	rtAssertMutable(this.self)
+	this.f__mixins = v
+}
 func (this *libraryFragmentImplObj) _typeAliases() []TypeAliasFragmentImpl {
 	return this.f__typeAliases
 }
 func (this *libraryFragmentImplObj) set_typeAliases(v []TypeAliasFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f__typeAliases = v
 }
 func (this *libraryFragmentImplObj) _variables() []TopLevelVariableFragmentImpl {
 	return this.f__variables
 }
 func (this *libraryFragmentImplObj) set_variables(v []TopLevelVariableFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f__variables = v
 }
-func (this *libraryFragmentImplObj) _scope() LibraryFragmentScope     { return this.f__scope }
-func (this *libraryFragmentImplObj) set_scope(v LibraryFragmentScope) { this.f__scope = v }
+func (this *libraryFragmentImplObj) _scope() LibraryFragmentScope { return this.f__scope }
+func (this *libraryFragmentImplObj) set_scope(v LibraryFragmentScope) {
+	rtAssertMutable(this.self)
+	this.f__scope = v
+}
 func init_LibraryFragmentImpl(this *libraryFragmentImplObj, self LibraryFragmentImpl, library LibraryElementImpl, lineInfo LineInfo, source Source) {
 	this.self = self
 	this.f__libraryExports = _Sentinel_libraryExport
@@ -8270,6 +8691,7 @@ func (this *libraryFragmentImplObj) Classes() []ClassFragment {
 }
 
 func (this *libraryFragmentImplObj) SetClasses(classes []ClassFragmentImpl) {
+	rtAssertMutable(this.self)
 	for _, class_ := range classes {
 		class_.SetEnclosingFragment(this.self)
 	}
@@ -8293,6 +8715,7 @@ func (this *libraryFragmentImplObj) Enums() []EnumFragment {
 }
 
 func (this *libraryFragmentImplObj) SetEnums(enums []EnumFragmentImpl) {
+	rtAssertMutable(this.self)
 	for _, fragment := range enums {
 		fragment.SetEnclosingFragment(this.self)
 	}
@@ -8304,6 +8727,7 @@ func (this *libraryFragmentImplObj) Extensions() []ExtensionFragment {
 }
 
 func (this *libraryFragmentImplObj) SetExtensions(extensions []ExtensionFragmentImpl) {
+	rtAssertMutable(this.self)
 	for _, extension := range extensions {
 		extension.SetEnclosingFragment(this.self)
 	}
@@ -8315,6 +8739,7 @@ func (this *libraryFragmentImplObj) ExtensionTypes() []ExtensionTypeFragment {
 }
 
 func (this *libraryFragmentImplObj) SetExtensionTypes(fragments []ExtensionTypeFragmentImpl) {
+	rtAssertMutable(this.self)
 	for _, fragment := range fragments {
 		fragment.SetEnclosingFragment(this.self)
 	}
@@ -8339,6 +8764,7 @@ func (this *libraryFragmentImplObj) Functions() []TopLevelFunctionFragment {
 }
 
 func (this *libraryFragmentImplObj) SetFunctions(functions []TopLevelFunctionFragmentImpl) {
+	rtAssertMutable(this.self)
 	for _, function := range functions {
 		function.SetEnclosingFragment(this.self)
 	}
@@ -8350,6 +8776,7 @@ func (this *libraryFragmentImplObj) Getters() []GetterFragment {
 }
 
 func (this *libraryFragmentImplObj) SetGetters(getters []GetterFragmentImpl) {
+	rtAssertMutable(this.self)
 	for _, getter := range getters {
 		getter.SetEnclosingFragment(this.self)
 	}
@@ -8371,6 +8798,7 @@ func (this *libraryFragmentImplObj) IsOriginNotExistingFile() bool {
 }
 
 func (this *libraryFragmentImplObj) SetIsOriginNotExistingFile(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_libraryFragment_isOriginNotExistingFile, value)
 }
 
@@ -8380,6 +8808,7 @@ func (this *libraryFragmentImplObj) LibraryExports() []LibraryExport {
 }
 
 func (this *libraryFragmentImplObj) SetLibraryExports(exports []LibraryExportImpl) {
+	rtAssertMutable(this.self)
 	for _, exportElement := range exports {
 		exportElement.SetLibraryFragment(this.self)
 	}
@@ -8396,6 +8825,7 @@ func (this *libraryFragmentImplObj) LibraryImports() []LibraryImport {
 }
 
 func (this *libraryFragmentImplObj) SetLibraryImports(imports []LibraryImportImpl) {
+	rtAssertMutable(this.self)
 	for _, importElement := range imports {
 		importElement.SetLibraryFragment(this.self)
 		rtAsNil[PrefixFragmentImpl](importElement.Prefix()).SetEnclosingFragment(this.self)
@@ -8408,6 +8838,7 @@ func (this *libraryFragmentImplObj) Mixins() []MixinFragment {
 }
 
 func (this *libraryFragmentImplObj) SetMixins(mixins []MixinFragmentImpl) {
+	rtAssertMutable(this.self)
 	for _, mixin_ := range mixins {
 		mixin_.SetEnclosingFragment(this.self)
 	}
@@ -8447,6 +8878,7 @@ func (this *libraryFragmentImplObj) Parts() []PartIncludeImpl {
 }
 
 func (this *libraryFragmentImplObj) SetParts(parts []PartIncludeImpl) {
+	rtAssertMutable(this.self)
 	for _, part := range parts {
 		part.SetLibraryFragment(this.self)
 		{
@@ -8517,6 +8949,7 @@ func (this *libraryFragmentImplObj) Setters() []SetterFragment {
 }
 
 func (this *libraryFragmentImplObj) SetSetters(setters []SetterFragmentImpl) {
+	rtAssertMutable(this.self)
 	for _, setter := range setters {
 		setter.SetEnclosingFragment(this.self)
 	}
@@ -8528,6 +8961,7 @@ func (this *libraryFragmentImplObj) TopLevelVariables() []TopLevelVariableFragme
 }
 
 func (this *libraryFragmentImplObj) SetTopLevelVariables(variables []TopLevelVariableFragmentImpl) {
+	rtAssertMutable(this.self)
 	for _, variable := range variables {
 		variable.SetEnclosingFragment(this.self)
 	}
@@ -8539,6 +8973,7 @@ func (this *libraryFragmentImplObj) TypeAliases() []TypeAliasFragment {
 }
 
 func (this *libraryFragmentImplObj) SetTypeAliases(typeAliases []TypeAliasFragmentImpl) {
+	rtAssertMutable(this.self)
 	for _, typeAlias := range typeAliases {
 		typeAlias.SetEnclosingFragment(this.self)
 	}
@@ -8717,18 +9152,27 @@ type libraryImportImplObj struct {
 	lz_LibraryImportImpl  rtLazyLock
 }
 
-func (this *libraryImportImplObj) is_LibraryImportImpl()                  {}
-func (this *libraryImportImplObj) is_ElementDirectiveImpl()               {}
-func (this *libraryImportImplObj) is_ElementDirective()                   {}
-func (this *libraryImportImplObj) is_LibraryImport()                      {}
-func (this *libraryImportImplObj) IsSynthetic() bool                      { return this.f_isSynthetic }
-func (this *libraryImportImplObj) Combinators() []NamespaceCombinator     { return this.f_combinators }
-func (this *libraryImportImplObj) SetCombinators(v []NamespaceCombinator) { this.f_combinators = v }
-func (this *libraryImportImplObj) ImportKeywordOffset() int               { return this.f_importKeywordOffset }
-func (this *libraryImportImplObj) SetImportKeywordOffset(v int)           { this.f_importKeywordOffset = v }
-func (this *libraryImportImplObj) Prefix() PrefixFragment                 { return this.f_prefix }
-func (this *libraryImportImplObj) _namespace() Namespace                  { return this.f__namespace }
-func (this *libraryImportImplObj) set_namespace(v Namespace)              { this.f__namespace = v }
+func (this *libraryImportImplObj) is_LibraryImportImpl()              {}
+func (this *libraryImportImplObj) is_ElementDirectiveImpl()           {}
+func (this *libraryImportImplObj) is_ElementDirective()               {}
+func (this *libraryImportImplObj) is_LibraryImport()                  {}
+func (this *libraryImportImplObj) IsSynthetic() bool                  { return this.f_isSynthetic }
+func (this *libraryImportImplObj) Combinators() []NamespaceCombinator { return this.f_combinators }
+func (this *libraryImportImplObj) SetCombinators(v []NamespaceCombinator) {
+	rtAssertMutable(this.self)
+	this.f_combinators = v
+}
+func (this *libraryImportImplObj) ImportKeywordOffset() int { return this.f_importKeywordOffset }
+func (this *libraryImportImplObj) SetImportKeywordOffset(v int) {
+	rtAssertMutable(this.self)
+	this.f_importKeywordOffset = v
+}
+func (this *libraryImportImplObj) Prefix() PrefixFragment { return this.f_prefix }
+func (this *libraryImportImplObj) _namespace() Namespace  { return this.f__namespace }
+func (this *libraryImportImplObj) set_namespace(v Namespace) {
+	rtAssertMutable(this.self)
+	this.f__namespace = v
+}
 func init_LibraryImportImpl(this *libraryImportImplObj, self LibraryImportImpl, combinators []NamespaceCombinator, importKeywordOffset int, isSynthetic bool, prefix PrefixFragmentImpl, uri DirectiveUri) {
 	this.self = self
 	this.f_combinators = combinators
@@ -8808,6 +9252,7 @@ func (this *loadLibraryFunctionProviderObj) _element() TopLevelFunctionElementIm
 	return this.f__element
 }
 func (this *loadLibraryFunctionProviderObj) set_element(v TopLevelFunctionElementImpl) {
+	rtAssertMutable(this.self)
 	this.f__element = v
 }
 func init_LoadLibraryFunctionProvider(this *loadLibraryFunctionProviderObj, self LoadLibraryFunctionProvider, elementReference TopLevelReference) {
@@ -8958,10 +9403,12 @@ func (this *localFunctionFragmentImplObj) is_LocalFragment()             {}
 func (this *localFunctionFragmentImplObj) Element() Element              { return this.f_element }
 func (this *localFunctionFragmentImplObj) PreviousFragment() Fragment    { return this.f_previousFragment }
 func (this *localFunctionFragmentImplObj) SetPreviousFragment(v LocalFunctionFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f_previousFragment = v
 }
 func (this *localFunctionFragmentImplObj) NextFragment() Fragment { return this.f_nextFragment }
 func (this *localFunctionFragmentImplObj) SetNextFragment(v LocalFunctionFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f_nextFragment = v
 }
 func init_LocalFunctionFragmentImpl(this *localFunctionFragmentImplObj, self LocalFunctionFragmentImpl, firstTokenOffset *int, name *string) {
@@ -8999,7 +9446,10 @@ func (this *localVariableElementImplObj) is_LocalVariableElement()     {}
 func (this *localVariableElementImplObj) is_LocalElement()             {}
 func (this *localVariableElementImplObj) _firstFragment() FragmentImpl { return this.f__firstFragment }
 func (this *localVariableElementImplObj) Type() DartType               { return this.f_type }
-func (this *localVariableElementImplObj) SetType(v TypeImpl)           { this.f_type = v }
+func (this *localVariableElementImplObj) SetType(v TypeImpl) {
+	rtAssertMutable(this.self)
+	this.f_type = v
+}
 func init_LocalVariableElementImpl(this *localVariableElementImplObj, self LocalVariableElementImpl, firstFragment LocalVariableFragmentImpl) {
 	this.self = self
 	this.f_type = InvalidTypeImpl_instance
@@ -9085,11 +9535,15 @@ func (this *localVariableFragmentImplObj) _element2() LocalVariableElementImpl {
 	return this.f__element2
 }
 func (this *localVariableFragmentImplObj) set_element2(v LocalVariableElementImpl) {
+	rtAssertMutable(this.self)
 	this.f__element2 = v
 }
-func (this *localVariableFragmentImplObj) Name() *string        { return this.f_name }
-func (this *localVariableFragmentImplObj) NameOffset() *int     { return this.f_nameOffset }
-func (this *localVariableFragmentImplObj) SetNameOffset(v *int) { this.f_nameOffset = v }
+func (this *localVariableFragmentImplObj) Name() *string    { return this.f_name }
+func (this *localVariableFragmentImplObj) NameOffset() *int { return this.f_nameOffset }
+func (this *localVariableFragmentImplObj) SetNameOffset(v *int) {
+	rtAssertMutable(this.self)
+	this.f_nameOffset = v
+}
 func init_LocalVariableFragmentImpl(this *localVariableFragmentImplObj, self LocalVariableFragmentImpl, firstTokenOffset *int, name *string) {
 	this.self = self
 	this.f_name = name
@@ -9153,14 +9607,20 @@ type metadataImplObj struct {
 	f_annotations     []ElementAnnotationImpl
 }
 
-func (this *metadataImplObj) is_MetadataImpl()         {}
-func (this *metadataImplObj) is_Metadata()             {}
-func (this *metadataImplObj) _metadataFlags2() int     { return this.f__metadataFlags2 }
-func (this *metadataImplObj) set_metadataFlags2(v int) { this.f__metadataFlags2 = v }
+func (this *metadataImplObj) is_MetadataImpl()     {}
+func (this *metadataImplObj) is_Metadata()         {}
+func (this *metadataImplObj) _metadataFlags2() int { return this.f__metadataFlags2 }
+func (this *metadataImplObj) set_metadataFlags2(v int) {
+	rtAssertMutable(this.self)
+	this.f__metadataFlags2 = v
+}
 func (this *metadataImplObj) Annotations() []ElementAnnotation {
 	return rtConvSlice[ElementAnnotation, ElementAnnotationImpl](this.f_annotations)
 }
-func (this *metadataImplObj) SetAnnotations(v []ElementAnnotationImpl) { this.f_annotations = v }
+func (this *metadataImplObj) SetAnnotations(v []ElementAnnotationImpl) {
+	rtAssertMutable(this.self)
+	this.f_annotations = v
+}
 func init_MetadataImpl(this *metadataImplObj, self MetadataImpl, annotations []ElementAnnotationImpl) {
 	this.self = self
 	this.f__metadataFlags2 = 0
@@ -9568,12 +10028,14 @@ func (this *methodElementImplObj) IsOperatorEqualWithParameterTypeFromObject() b
 	return this.f_isOperatorEqualWithParameterTypeFromObject
 }
 func (this *methodElementImplObj) SetIsOperatorEqualWithParameterTypeFromObject(v bool) {
+	rtAssertMutable(this.self)
 	this.f_isOperatorEqualWithParameterTypeFromObject = v
 }
 func (this *methodElementImplObj) TypeInferenceError() TopLevelInferenceError {
 	return this.f_typeInferenceError
 }
 func (this *methodElementImplObj) SetTypeInferenceError(v TopLevelInferenceError) {
+	rtAssertMutable(this.self)
 	this.f_typeInferenceError = v
 }
 func init_MethodElementImpl(this *methodElementImplObj, self MethodElementImpl, firstFragment MethodFragmentImpl, name *string, reference MemberReference) {
@@ -9732,26 +10194,36 @@ type methodFragmentImplObj struct {
 	f_nextFragment     MethodFragmentImpl
 }
 
-func (this *methodFragmentImplObj) is_MethodFragmentImpl()         {}
-func (this *methodFragmentImplObj) is_ExecutableFragmentImpl()     {}
-func (this *methodFragmentImplObj) is_FunctionTypedFragmentImpl()  {}
-func (this *methodFragmentImplObj) is_FragmentImpl()               {}
-func (this *methodFragmentImplObj) is_Fragment()                   {}
-func (this *methodFragmentImplObj) is_FunctionTypedFragment()      {}
-func (this *methodFragmentImplObj) is_TypeParameterizedFragment()  {}
-func (this *methodFragmentImplObj) is_ExecutableFragment()         {}
-func (this *methodFragmentImplObj) is_MethodFragment()             {}
-func (this *methodFragmentImplObj) Element() Element               { return this.f_element }
-func (this *methodFragmentImplObj) SetElement(v MethodElementImpl) { this.f_element = v }
-func (this *methodFragmentImplObj) Name() *string                  { return this.f_name }
-func (this *methodFragmentImplObj) NameOffset() *int               { return this.f_nameOffset }
-func (this *methodFragmentImplObj) SetNameOffset(v *int)           { this.f_nameOffset = v }
-func (this *methodFragmentImplObj) PreviousFragment() Fragment     { return this.f_previousFragment }
+func (this *methodFragmentImplObj) is_MethodFragmentImpl()        {}
+func (this *methodFragmentImplObj) is_ExecutableFragmentImpl()    {}
+func (this *methodFragmentImplObj) is_FunctionTypedFragmentImpl() {}
+func (this *methodFragmentImplObj) is_FragmentImpl()              {}
+func (this *methodFragmentImplObj) is_Fragment()                  {}
+func (this *methodFragmentImplObj) is_FunctionTypedFragment()     {}
+func (this *methodFragmentImplObj) is_TypeParameterizedFragment() {}
+func (this *methodFragmentImplObj) is_ExecutableFragment()        {}
+func (this *methodFragmentImplObj) is_MethodFragment()            {}
+func (this *methodFragmentImplObj) Element() Element              { return this.f_element }
+func (this *methodFragmentImplObj) SetElement(v MethodElementImpl) {
+	rtAssertMutable(this.self)
+	this.f_element = v
+}
+func (this *methodFragmentImplObj) Name() *string    { return this.f_name }
+func (this *methodFragmentImplObj) NameOffset() *int { return this.f_nameOffset }
+func (this *methodFragmentImplObj) SetNameOffset(v *int) {
+	rtAssertMutable(this.self)
+	this.f_nameOffset = v
+}
+func (this *methodFragmentImplObj) PreviousFragment() Fragment { return this.f_previousFragment }
 func (this *methodFragmentImplObj) SetPreviousFragment(v MethodFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f_previousFragment = v
 }
-func (this *methodFragmentImplObj) NextFragment() Fragment               { return this.f_nextFragment }
-func (this *methodFragmentImplObj) SetNextFragment(v MethodFragmentImpl) { this.f_nextFragment = v }
+func (this *methodFragmentImplObj) NextFragment() Fragment { return this.f_nextFragment }
+func (this *methodFragmentImplObj) SetNextFragment(v MethodFragmentImpl) {
+	rtAssertMutable(this.self)
+	this.f_nextFragment = v
+}
 func init_MethodFragmentImpl(this *methodFragmentImplObj, self MethodFragmentImpl, name *string) {
 	this.self = self
 	this.f_name = name
@@ -9804,6 +10276,7 @@ func (this *methodFragmentImplObj) IsOriginDeclaration() bool {
 }
 
 func (this *methodFragmentImplObj) SetIsOriginDeclaration(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_methodFragment_isOriginDeclaration, value)
 }
 
@@ -9812,6 +10285,7 @@ func (this *methodFragmentImplObj) IsOriginInterface() bool {
 }
 
 func (this *methodFragmentImplObj) SetIsOriginInterface(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_methodFragment_isOriginInterface, value)
 }
 
@@ -9863,6 +10337,7 @@ func (this *mixinElementImplObj) _superclassConstraints() []InterfaceTypeImpl {
 	return this.f__superclassConstraints
 }
 func (this *mixinElementImplObj) set_superclassConstraints(v []InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
 	this.f__superclassConstraints = v
 }
 func init_MixinElementImpl(this *mixinElementImplObj, self MixinElementImpl, reference MemberContainerReference, firstFragment MixinFragmentImpl) {
@@ -9920,6 +10395,7 @@ func (this *mixinElementImplObj) Kind() ElementKind {
 }
 
 func (this *mixinElementImplObj) SetMixins(mixins []InterfaceType) {
+	rtAssertMutable(this.self)
 	panic("Attempt to set mixins for a mixin declaration.")
 }
 
@@ -9929,6 +10405,7 @@ func (this *mixinElementImplObj) SuperclassConstraints() []InterfaceType {
 }
 
 func (this *mixinElementImplObj) SetSuperclassConstraints(value []InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
 	this.f__superclassConstraints = value
 }
 
@@ -9939,6 +10416,7 @@ func (this *mixinElementImplObj) SuperInvokedNames() []string {
 func (this *mixinElementImplObj) SetSupertype(supertype_in InterfaceTypeImpl) {
 	var supertype InterfaceType = supertype_in
 	_ = supertype
+	rtAssertMutable(this.self)
 	panic("Attempt to set a supertype for a mixin declaration.")
 }
 
@@ -9996,19 +10474,25 @@ type mixinFragmentImplObj struct {
 	f_superInvokedNames []string
 }
 
-func (this *mixinFragmentImplObj) is_MixinFragmentImpl()           {}
-func (this *mixinFragmentImplObj) is_InterfaceFragmentImpl()       {}
-func (this *mixinFragmentImplObj) is_InstanceFragmentImpl()        {}
-func (this *mixinFragmentImplObj) is_FragmentImpl()                {}
-func (this *mixinFragmentImplObj) is_Fragment()                    {}
-func (this *mixinFragmentImplObj) is_InstanceFragment()            {}
-func (this *mixinFragmentImplObj) is_TypeParameterizedFragment()   {}
-func (this *mixinFragmentImplObj) is_InterfaceFragment()           {}
-func (this *mixinFragmentImplObj) is_MixinFragment()               {}
-func (this *mixinFragmentImplObj) Element() Element                { return this.f_element }
-func (this *mixinFragmentImplObj) SetElement(v MixinElementImpl)   { this.f_element = v }
-func (this *mixinFragmentImplObj) SuperInvokedNames() []string     { return this.f_superInvokedNames }
-func (this *mixinFragmentImplObj) SetSuperInvokedNames(v []string) { this.f_superInvokedNames = v }
+func (this *mixinFragmentImplObj) is_MixinFragmentImpl()         {}
+func (this *mixinFragmentImplObj) is_InterfaceFragmentImpl()     {}
+func (this *mixinFragmentImplObj) is_InstanceFragmentImpl()      {}
+func (this *mixinFragmentImplObj) is_FragmentImpl()              {}
+func (this *mixinFragmentImplObj) is_Fragment()                  {}
+func (this *mixinFragmentImplObj) is_InstanceFragment()          {}
+func (this *mixinFragmentImplObj) is_TypeParameterizedFragment() {}
+func (this *mixinFragmentImplObj) is_InterfaceFragment()         {}
+func (this *mixinFragmentImplObj) is_MixinFragment()             {}
+func (this *mixinFragmentImplObj) Element() Element              { return this.f_element }
+func (this *mixinFragmentImplObj) SetElement(v MixinElementImpl) {
+	rtAssertMutable(this.self)
+	this.f_element = v
+}
+func (this *mixinFragmentImplObj) SuperInvokedNames() []string { return this.f_superInvokedNames }
+func (this *mixinFragmentImplObj) SetSuperInvokedNames(v []string) {
+	rtAssertMutable(this.self)
+	this.f_superInvokedNames = v
+}
 func init_MixinFragmentImpl(this *mixinFragmentImplObj, self MixinFragmentImpl, name *string) {
 	this.self = self
 	init_InterfaceFragmentImpl(&this.interfaceFragmentImplObj, self, name)
@@ -10038,6 +10522,7 @@ func (this *mixinFragmentImplObj) IsBase() bool {
 }
 
 func (this *mixinFragmentImplObj) SetIsBase(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_mixinFragment_isBase, value)
 }
 
@@ -10084,6 +10569,7 @@ func (this *multiplyDefinedElementImplObj) ConflictingElements() []Element {
 	return this.f_conflictingElements
 }
 func (this *multiplyDefinedElementImplObj) SetConflictingElements(v []Element) {
+	rtAssertMutable(this.self)
 	this.f_conflictingElements = v
 }
 func (this *multiplyDefinedElementImplObj) _firstFragment() FragmentImpl {
@@ -10478,6 +10964,7 @@ func (this *nonParameterVariableFragmentImplObj) HasInitializer() bool {
 }
 
 func (this *nonParameterVariableFragmentImplObj) SetHasInitializer(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_nonParameterVariableFragment_hasInitializer, value)
 }
 
@@ -10493,12 +10980,15 @@ type partIncludeImplObj struct {
 	f_partKeywordOffset int
 }
 
-func (this *partIncludeImplObj) is_PartIncludeImpl()        {}
-func (this *partIncludeImplObj) is_ElementDirectiveImpl()   {}
-func (this *partIncludeImplObj) is_ElementDirective()       {}
-func (this *partIncludeImplObj) is_PartInclude()            {}
-func (this *partIncludeImplObj) PartKeywordOffset() int     { return this.f_partKeywordOffset }
-func (this *partIncludeImplObj) SetPartKeywordOffset(v int) { this.f_partKeywordOffset = v }
+func (this *partIncludeImplObj) is_PartIncludeImpl()      {}
+func (this *partIncludeImplObj) is_ElementDirectiveImpl() {}
+func (this *partIncludeImplObj) is_ElementDirective()     {}
+func (this *partIncludeImplObj) is_PartInclude()          {}
+func (this *partIncludeImplObj) PartKeywordOffset() int   { return this.f_partKeywordOffset }
+func (this *partIncludeImplObj) SetPartKeywordOffset(v int) {
+	rtAssertMutable(this.self)
+	this.f_partKeywordOffset = v
+}
 func init_PartIncludeImpl(this *partIncludeImplObj, self PartIncludeImpl, partKeywordOffset int, uri DirectiveUri) {
 	this.self = self
 	this.f_partKeywordOffset = partKeywordOffset
@@ -10581,6 +11071,7 @@ func (this *patternVariableElementImplObj) IsVisitingWhenClause() bool {
 }
 
 func (this *patternVariableElementImplObj) SetIsVisitingWhenClause(value bool) {
+	rtAssertMutable(this.self)
 	this.self._firstFragment().(PatternVariableFragmentImpl).SetIsVisitingWhenClause(value)
 }
 
@@ -10648,12 +11139,14 @@ func (this *patternVariableFragmentImplObj) is_LocalFragment()                  
 func (this *patternVariableFragmentImplObj) is_PatternVariableFragment()          {}
 func (this *patternVariableFragmentImplObj) Join() JoinPatternVariableFragment    { return this.f_join }
 func (this *patternVariableFragmentImplObj) SetJoin(v JoinPatternVariableFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f_join = v
 }
 func (this *patternVariableFragmentImplObj) IsVisitingWhenClause() bool {
 	return this.f_isVisitingWhenClause
 }
 func (this *patternVariableFragmentImplObj) SetIsVisitingWhenClause(v bool) {
+	rtAssertMutable(this.self)
 	this.f_isVisitingWhenClause = v
 }
 func init_PatternVariableFragmentImpl(this *patternVariableFragmentImplObj, self PatternVariableFragmentImpl, firstTokenOffset *int, name *string) {
@@ -10715,16 +11208,22 @@ type prefixElementImplObj struct {
 	f__scope         PrefixScope
 }
 
-func (this *prefixElementImplObj) is_PrefixElementImpl()                {}
-func (this *prefixElementImplObj) is_ElementImpl()                      {}
-func (this *prefixElementImplObj) is_Element()                          {}
-func (this *prefixElementImplObj) is_PrefixElement()                    {}
-func (this *prefixElementImplObj) LocalId() string                      { return this.f_localId }
-func (this *prefixElementImplObj) _firstFragment() FragmentImpl         { return this.f__firstFragment }
-func (this *prefixElementImplObj) LastFragment() PrefixFragmentImpl     { return this.f_lastFragment }
-func (this *prefixElementImplObj) SetLastFragment(v PrefixFragmentImpl) { this.f_lastFragment = v }
-func (this *prefixElementImplObj) _scope() PrefixScope                  { return this.f__scope }
-func (this *prefixElementImplObj) set_scope(v PrefixScope)              { this.f__scope = v }
+func (this *prefixElementImplObj) is_PrefixElementImpl()            {}
+func (this *prefixElementImplObj) is_ElementImpl()                  {}
+func (this *prefixElementImplObj) is_Element()                      {}
+func (this *prefixElementImplObj) is_PrefixElement()                {}
+func (this *prefixElementImplObj) LocalId() string                  { return this.f_localId }
+func (this *prefixElementImplObj) _firstFragment() FragmentImpl     { return this.f__firstFragment }
+func (this *prefixElementImplObj) LastFragment() PrefixFragmentImpl { return this.f_lastFragment }
+func (this *prefixElementImplObj) SetLastFragment(v PrefixFragmentImpl) {
+	rtAssertMutable(this.self)
+	this.f_lastFragment = v
+}
+func (this *prefixElementImplObj) _scope() PrefixScope { return this.f__scope }
+func (this *prefixElementImplObj) set_scope(v PrefixScope) {
+	rtAssertMutable(this.self)
+	this.f__scope = v
+}
 func init_PrefixElementImpl(this *prefixElementImplObj, self PrefixElementImpl, firstFragment PrefixFragmentImpl, localId string) {
 	this.self = self
 	this.f_localId = localId
@@ -10786,6 +11285,7 @@ func (this *prefixElementImplObj) Scope() Scope {
 }
 
 func (this *prefixElementImplObj) SetScope(value PrefixScope) {
+	rtAssertMutable(this.self)
 	this.f__scope = value
 }
 
@@ -10828,24 +11328,34 @@ type prefixFragmentImplObj struct {
 	f_nextFragment     PrefixFragmentImpl
 }
 
-func (this *prefixFragmentImplObj) is_PrefixFragmentImpl()         {}
-func (this *prefixFragmentImplObj) is_FragmentImpl()               {}
-func (this *prefixFragmentImplObj) is_Fragment()                   {}
-func (this *prefixFragmentImplObj) is_PrefixFragment()             {}
-func (this *prefixFragmentImplObj) Name() *string                  { return this.f_name }
-func (this *prefixFragmentImplObj) NameOffset() *int               { return this.f_nameOffset }
-func (this *prefixFragmentImplObj) SetNameOffset(v *int)           { this.f_nameOffset = v }
-func (this *prefixFragmentImplObj) Offset() int                    { return this.f_offset }
-func (this *prefixFragmentImplObj) SetOffset(v int)                { this.f_offset = v }
-func (this *prefixFragmentImplObj) IsDeferred() bool               { return this.f_isDeferred }
-func (this *prefixFragmentImplObj) Element() Element               { return this.f_element }
-func (this *prefixFragmentImplObj) SetElement(v PrefixElementImpl) { this.f_element = v }
-func (this *prefixFragmentImplObj) PreviousFragment() Fragment     { return this.f_previousFragment }
+func (this *prefixFragmentImplObj) is_PrefixFragmentImpl() {}
+func (this *prefixFragmentImplObj) is_FragmentImpl()       {}
+func (this *prefixFragmentImplObj) is_Fragment()           {}
+func (this *prefixFragmentImplObj) is_PrefixFragment()     {}
+func (this *prefixFragmentImplObj) Name() *string          { return this.f_name }
+func (this *prefixFragmentImplObj) NameOffset() *int       { return this.f_nameOffset }
+func (this *prefixFragmentImplObj) SetNameOffset(v *int) {
+	rtAssertMutable(this.self)
+	this.f_nameOffset = v
+}
+func (this *prefixFragmentImplObj) Offset() int      { return this.f_offset }
+func (this *prefixFragmentImplObj) SetOffset(v int)  { rtAssertMutable(this.self); this.f_offset = v }
+func (this *prefixFragmentImplObj) IsDeferred() bool { return this.f_isDeferred }
+func (this *prefixFragmentImplObj) Element() Element { return this.f_element }
+func (this *prefixFragmentImplObj) SetElement(v PrefixElementImpl) {
+	rtAssertMutable(this.self)
+	this.f_element = v
+}
+func (this *prefixFragmentImplObj) PreviousFragment() Fragment { return this.f_previousFragment }
 func (this *prefixFragmentImplObj) SetPreviousFragment(v PrefixFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f_previousFragment = v
 }
-func (this *prefixFragmentImplObj) NextFragment() Fragment               { return this.f_nextFragment }
-func (this *prefixFragmentImplObj) SetNextFragment(v PrefixFragmentImpl) { this.f_nextFragment = v }
+func (this *prefixFragmentImplObj) NextFragment() Fragment { return this.f_nextFragment }
+func (this *prefixFragmentImplObj) SetNextFragment(v PrefixFragmentImpl) {
+	rtAssertMutable(this.self)
+	this.f_nextFragment = v
+}
 func init_PrefixFragmentImpl(this *prefixFragmentImplObj, self PrefixFragmentImpl, firstTokenOffset *int, isDeferred bool, name *string, nameOffset *int) {
 	this.self = self
 	this.f_offset = 0
@@ -10923,6 +11433,7 @@ func (this *propertyAccessorElementImplObj) _variable3() PropertyInducingElement
 	return this.f__variable3
 }
 func (this *propertyAccessorElementImplObj) set_variable3(v PropertyInducingElementImpl) {
+	rtAssertMutable(this.self)
 	this.f__variable3 = v
 }
 func init_PropertyAccessorElementImpl(this *propertyAccessorElementImplObj, self PropertyAccessorElementImpl) {
@@ -10981,6 +11492,7 @@ func (this *propertyAccessorElementImplObj) Variable() PropertyInducingElement {
 }
 
 func (this *propertyAccessorElementImplObj) SetVariable(value PropertyInducingElementImpl) {
+	rtAssertMutable(this.self)
 	this.f__variable3 = value
 }
 
@@ -11017,11 +11529,15 @@ func (this *propertyAccessorFragmentImplObj) is_ExecutableFragment()           {
 func (this *propertyAccessorFragmentImplObj) is_PropertyAccessorFragment()     {}
 func (this *propertyAccessorFragmentImplObj) Name() *string                    { return this.f_name }
 func (this *propertyAccessorFragmentImplObj) NameOffset() *int                 { return this.f_nameOffset }
-func (this *propertyAccessorFragmentImplObj) SetNameOffset(v *int)             { this.f_nameOffset = v }
+func (this *propertyAccessorFragmentImplObj) SetNameOffset(v *int) {
+	rtAssertMutable(this.self)
+	this.f_nameOffset = v
+}
 func (this *propertyAccessorFragmentImplObj) _inducingVariable() PropertyInducingFragmentImpl {
 	return this.f__inducingVariable
 }
 func (this *propertyAccessorFragmentImplObj) set_inducingVariable(v PropertyInducingFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f__inducingVariable = v
 }
 func init_PropertyAccessorFragmentImpl(this *propertyAccessorFragmentImplObj, self PropertyAccessorFragmentImpl, firstTokenOffset *int, name *string) {
@@ -11054,6 +11570,7 @@ func (this *propertyAccessorFragmentImplObj) IsOriginDeclaration() bool {
 }
 
 func (this *propertyAccessorFragmentImplObj) SetIsOriginDeclaration(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_propertyAccessorFragment_isOriginDeclaration, value)
 }
 
@@ -11062,6 +11579,7 @@ func (this *propertyAccessorFragmentImplObj) IsOriginInterface() bool {
 }
 
 func (this *propertyAccessorFragmentImplObj) SetIsOriginInterface(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_propertyAccessorFragment_isOriginInterface, value)
 }
 
@@ -11070,6 +11588,7 @@ func (this *propertyAccessorFragmentImplObj) IsOriginVariable() bool {
 }
 
 func (this *propertyAccessorFragmentImplObj) SetIsOriginVariable(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_propertyAccessorFragment_isOriginVariable, value)
 }
 
@@ -11130,21 +11649,32 @@ func (this *propertyInducingElementImplObj) is_VariableElement()                
 func (this *propertyInducingElementImplObj) is_InternalPropertyInducingElement() {}
 func (this *propertyInducingElementImplObj) is_PropertyInducingElement()         {}
 func (this *propertyInducingElementImplObj) Getter() GetterElement               { return this.f_getter }
-func (this *propertyInducingElementImplObj) SetGetter(v GetterElementImpl)       { this.f_getter = v }
-func (this *propertyInducingElementImplObj) Setter() SetterElement               { return this.f_setter }
-func (this *propertyInducingElementImplObj) SetSetter(v SetterElementImpl)       { this.f_setter = v }
-func (this *propertyInducingElementImplObj) _type() TypeImpl                     { return this.f__type }
-func (this *propertyInducingElementImplObj) set_type(v TypeImpl)                 { this.f__type = v }
+func (this *propertyInducingElementImplObj) SetGetter(v GetterElementImpl) {
+	rtAssertMutable(this.self)
+	this.f_getter = v
+}
+func (this *propertyInducingElementImplObj) Setter() SetterElement { return this.f_setter }
+func (this *propertyInducingElementImplObj) SetSetter(v SetterElementImpl) {
+	rtAssertMutable(this.self)
+	this.f_setter = v
+}
+func (this *propertyInducingElementImplObj) _type() TypeImpl { return this.f__type }
+func (this *propertyInducingElementImplObj) set_type(v TypeImpl) {
+	rtAssertMutable(this.self)
+	this.f__type = v
+}
 func (this *propertyInducingElementImplObj) TypeInference() PropertyInducingElementTypeInference {
 	return this.f_typeInference
 }
 func (this *propertyInducingElementImplObj) SetTypeInference(v PropertyInducingElementTypeInference) {
+	rtAssertMutable(this.self)
 	this.f_typeInference = v
 }
 func (this *propertyInducingElementImplObj) TypeInferenceError() TopLevelInferenceError {
 	return this.f_typeInferenceError
 }
 func (this *propertyInducingElementImplObj) SetTypeInferenceError(v TopLevelInferenceError) {
+	rtAssertMutable(this.self)
 	this.f_typeInferenceError = v
 }
 func (this *propertyInducingElementImplObj) Internal() PropertyInducingElementImplInternal {
@@ -11197,6 +11727,7 @@ func (this *propertyInducingElementImplObj) IsTypeInferredFromInitializer() bool
 }
 
 func (this *propertyInducingElementImplObj) SetIsTypeInferredFromInitializer(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_ElementStorageFlag_propertyInducingElement_isTypeInferredFromInitializer, value)
 }
 
@@ -11263,6 +11794,7 @@ func (this *propertyInducingElementImplObj) Type() DartType {
 }
 
 func (this *propertyInducingElementImplObj) SetType(value TypeImpl) {
+	rtAssertMutable(this.self)
 	this.f__type = value
 	{
 		_s243 := this.f_getter
@@ -11372,27 +11904,34 @@ func (this *propertyInducingFragmentImplObj) is_VariableFragment()              
 func (this *propertyInducingFragmentImplObj) is_PropertyInducingFragment()         {}
 func (this *propertyInducingFragmentImplObj) Name() *string                        { return this.f_name }
 func (this *propertyInducingFragmentImplObj) NameOffset() *int                     { return this.f_nameOffset }
-func (this *propertyInducingFragmentImplObj) SetNameOffset(v *int)                 { this.f_nameOffset = v }
+func (this *propertyInducingFragmentImplObj) SetNameOffset(v *int) {
+	rtAssertMutable(this.self)
+	this.f_nameOffset = v
+}
 func (this *propertyInducingFragmentImplObj) _inducedGetter() GetterFragmentImpl {
 	return this.f__inducedGetter
 }
 func (this *propertyInducingFragmentImplObj) set_inducedGetter(v GetterFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f__inducedGetter = v
 }
 func (this *propertyInducingFragmentImplObj) _inducedSetter() SetterFragmentImpl {
 	return this.f__inducedSetter
 }
 func (this *propertyInducingFragmentImplObj) set_inducedSetter(v SetterFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f__inducedSetter = v
 }
 func (this *propertyInducingFragmentImplObj) PreviousFragment() Fragment {
 	return this.f_previousFragment
 }
 func (this *propertyInducingFragmentImplObj) SetPreviousFragment(v PropertyInducingFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f_previousFragment = v
 }
 func (this *propertyInducingFragmentImplObj) NextFragment() Fragment { return this.f_nextFragment }
 func (this *propertyInducingFragmentImplObj) SetNextFragment(v PropertyInducingFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f_nextFragment = v
 }
 func init_PropertyInducingFragmentImpl(this *propertyInducingFragmentImplObj, self PropertyInducingFragmentImpl, name *string) {
@@ -11434,6 +11973,7 @@ func (this *propertyInducingFragmentImplObj) InducedGetter() GetterFragment {
 }
 
 func (this *propertyInducingFragmentImplObj) SetInducedGetter(value GetterFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f__inducedGetter = value
 	value.set_inducingVariable(this.self)
 }
@@ -11443,6 +11983,7 @@ func (this *propertyInducingFragmentImplObj) InducedSetter() SetterFragment {
 }
 
 func (this *propertyInducingFragmentImplObj) SetInducedSetter(value SetterFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f__inducedSetter = value
 	value.set_inducingVariable(this.self)
 }
@@ -11452,6 +11993,7 @@ func (this *propertyInducingFragmentImplObj) IsOriginDeclaration() bool {
 }
 
 func (this *propertyInducingFragmentImplObj) SetIsOriginDeclaration(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_propertyInducingFragment_isOriginDeclaration, value)
 }
 
@@ -11460,6 +12002,7 @@ func (this *propertyInducingFragmentImplObj) IsOriginGetterSetter() bool {
 }
 
 func (this *propertyInducingFragmentImplObj) SetIsOriginGetterSetter(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_propertyInducingFragment_isOriginGetterSetter, value)
 }
 
@@ -11498,8 +12041,11 @@ func (this *setterElementImplObj) is_PropertyAccessorElement()         {}
 func (this *setterElementImplObj) is_InternalSetterElement()           {}
 func (this *setterElementImplObj) is_SetterElement()                   {}
 func (this *setterElementImplObj) Reference() Reference                { return this.f_reference }
-func (this *setterElementImplObj) SetReference(v DeclarationReference) { this.f_reference = v }
-func (this *setterElementImplObj) _firstFragment() FragmentImpl        { return this.f__firstFragment }
+func (this *setterElementImplObj) SetReference(v DeclarationReference) {
+	rtAssertMutable(this.self)
+	this.f_reference = v
+}
+func (this *setterElementImplObj) _firstFragment() FragmentImpl { return this.f__firstFragment }
 func init_SetterElementImpl(this *setterElementImplObj, self SetterElementImpl, reference DeclarationReference, firstFragment SetterFragmentImpl) {
 	this.self = self
 	this.f_reference = reference
@@ -11654,13 +12200,20 @@ func (this *setterFragmentImplObj) is_ExecutableFragment()           {}
 func (this *setterFragmentImplObj) is_PropertyAccessorFragment()     {}
 func (this *setterFragmentImplObj) is_SetterFragment()               {}
 func (this *setterFragmentImplObj) Element() Element                 { return this.f_element }
-func (this *setterFragmentImplObj) SetElement(v SetterElementImpl)   { this.f_element = v }
-func (this *setterFragmentImplObj) PreviousFragment() Fragment       { return this.f_previousFragment }
+func (this *setterFragmentImplObj) SetElement(v SetterElementImpl) {
+	rtAssertMutable(this.self)
+	this.f_element = v
+}
+func (this *setterFragmentImplObj) PreviousFragment() Fragment { return this.f_previousFragment }
 func (this *setterFragmentImplObj) SetPreviousFragment(v SetterFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f_previousFragment = v
 }
-func (this *setterFragmentImplObj) NextFragment() Fragment               { return this.f_nextFragment }
-func (this *setterFragmentImplObj) SetNextFragment(v SetterFragmentImpl) { this.f_nextFragment = v }
+func (this *setterFragmentImplObj) NextFragment() Fragment { return this.f_nextFragment }
+func (this *setterFragmentImplObj) SetNextFragment(v SetterFragmentImpl) {
+	rtAssertMutable(this.self)
+	this.f_nextFragment = v
+}
 func init_SetterFragmentImpl(this *setterFragmentImplObj, self SetterFragmentImpl, name *string) {
 	this.self = self
 	init_PropertyAccessorFragmentImpl(&this.propertyAccessorFragmentImplObj, self, nil, name)
@@ -11713,11 +12266,17 @@ func (this *showElementCombinatorImplObj) is_ShowElementCombinatorImpl() {}
 func (this *showElementCombinatorImplObj) is_ShowElementCombinator()     {}
 func (this *showElementCombinatorImplObj) is_NamespaceCombinator()       {}
 func (this *showElementCombinatorImplObj) ShownNames() []string          { return this.f_shownNames }
-func (this *showElementCombinatorImplObj) SetShownNames(v []string)      { this.f_shownNames = v }
-func (this *showElementCombinatorImplObj) Offset() int                   { return this.f_offset }
-func (this *showElementCombinatorImplObj) SetOffset(v int)               { this.f_offset = v }
-func (this *showElementCombinatorImplObj) End() int                      { return this.f_end }
-func (this *showElementCombinatorImplObj) SetEnd(v int)                  { this.f_end = v }
+func (this *showElementCombinatorImplObj) SetShownNames(v []string) {
+	rtAssertMutable(this.self)
+	this.f_shownNames = v
+}
+func (this *showElementCombinatorImplObj) Offset() int { return this.f_offset }
+func (this *showElementCombinatorImplObj) SetOffset(v int) {
+	rtAssertMutable(this.self)
+	this.f_offset = v
+}
+func (this *showElementCombinatorImplObj) End() int     { return this.f_end }
+func (this *showElementCombinatorImplObj) SetEnd(v int) { rtAssertMutable(this.self); this.f_end = v }
 func init_ShowElementCombinatorImpl(this *showElementCombinatorImplObj, self ShowElementCombinatorImpl) {
 	this.self = self
 	this.f_shownNames = []string{}
@@ -12110,16 +12669,19 @@ func (this *topLevelFunctionFragmentImplObj) is_ExecutableFragment()           {
 func (this *topLevelFunctionFragmentImplObj) is_TopLevelFunctionFragment()     {}
 func (this *topLevelFunctionFragmentImplObj) Element() Element                 { return this.f_element }
 func (this *topLevelFunctionFragmentImplObj) SetElement(v TopLevelFunctionElementImpl) {
+	rtAssertMutable(this.self)
 	this.f_element = v
 }
 func (this *topLevelFunctionFragmentImplObj) PreviousFragment() Fragment {
 	return this.f_previousFragment
 }
 func (this *topLevelFunctionFragmentImplObj) SetPreviousFragment(v TopLevelFunctionFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f_previousFragment = v
 }
 func (this *topLevelFunctionFragmentImplObj) NextFragment() Fragment { return this.f_nextFragment }
 func (this *topLevelFunctionFragmentImplObj) SetNextFragment(v TopLevelFunctionFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f_nextFragment = v
 }
 func init_TopLevelFunctionFragmentImpl(this *topLevelFunctionFragmentImplObj, self TopLevelFunctionFragmentImpl, name *string) {
@@ -12156,6 +12718,7 @@ func (this *topLevelFunctionFragmentImplObj) IsOriginDeclaration() bool {
 }
 
 func (this *topLevelFunctionFragmentImplObj) SetIsOriginDeclaration(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_topLevelFunctionFragment_isOriginDeclaration, value)
 }
 
@@ -12164,6 +12727,7 @@ func (this *topLevelFunctionFragmentImplObj) IsOriginLoadLibrary() bool {
 }
 
 func (this *topLevelFunctionFragmentImplObj) SetIsOriginLoadLibrary(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_topLevelFunctionFragment_isOriginLoadLibrary, value)
 }
 
@@ -12301,6 +12865,7 @@ func (this *topLevelVariableFragmentImplObj) is_PropertyInducingFragment()      
 func (this *topLevelVariableFragmentImplObj) is_TopLevelVariableFragment()         {}
 func (this *topLevelVariableFragmentImplObj) Element() Element                     { return this.f_element }
 func (this *topLevelVariableFragmentImplObj) SetElement(v TopLevelVariableElementImpl) {
+	rtAssertMutable(this.self)
 	this.f_element = v
 }
 func init_TopLevelVariableFragmentImpl(this *topLevelVariableFragmentImplObj, self TopLevelVariableFragmentImpl, name *string) {
@@ -12377,7 +12942,10 @@ func (this *typeAliasElementImplObj) is_TypeParameterizedElement() {}
 func (this *typeAliasElementImplObj) Reference() Reference         { return this.f_reference }
 func (this *typeAliasElementImplObj) _firstFragment() FragmentImpl { return this.f__firstFragment }
 func (this *typeAliasElementImplObj) _aliasedType() TypeImpl       { return this.f__aliasedType }
-func (this *typeAliasElementImplObj) set_aliasedType(v TypeImpl)   { this.f__aliasedType = v }
+func (this *typeAliasElementImplObj) set_aliasedType(v TypeImpl) {
+	rtAssertMutable(this.self)
+	this.f__aliasedType = v
+}
 func init_TypeAliasElementImpl(this *typeAliasElementImplObj, self TypeAliasElementImpl, reference TopLevelReference, firstFragment TypeAliasFragmentImpl) {
 	this.self = self
 	this.f_reference = reference
@@ -12402,6 +12970,7 @@ func (this *typeAliasElementImplObj) AliasedType() DartType {
 }
 
 func (this *typeAliasElementImplObj) SetAliasedType(rawType DartType) {
+	rtAssertMutable(this.self)
 	this.f__aliasedType = rawType.(TypeImpl)
 }
 
@@ -12485,6 +13054,7 @@ func (this *typeAliasElementImplObj) IsSimplyBounded() bool {
 }
 
 func (this *typeAliasElementImplObj) SetIsSimplyBounded(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_ElementStorageFlag_typeAliasElement_isSimplyBounded, value)
 }
 
@@ -12591,21 +13161,37 @@ func (this *typeAliasFragmentImplObj) is_TypeAliasFragment()         {}
 func (this *typeAliasFragmentImplObj) is_TypeParameterizedFragment() {}
 func (this *typeAliasFragmentImplObj) Name() *string                 { return this.f_name }
 func (this *typeAliasFragmentImplObj) NameOffset() *int              { return this.f_nameOffset }
-func (this *typeAliasFragmentImplObj) SetNameOffset(v *int)          { this.f_nameOffset = v }
+func (this *typeAliasFragmentImplObj) SetNameOffset(v *int) {
+	rtAssertMutable(this.self)
+	this.f_nameOffset = v
+}
 func (this *typeAliasFragmentImplObj) _typeParameters() []TypeParameterFragmentImpl {
 	return this.f__typeParameters
 }
 func (this *typeAliasFragmentImplObj) set_typeParameters(v []TypeParameterFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f__typeParameters = v
 }
-func (this *typeAliasFragmentImplObj) PreviousFragment() Fragment        { return nil }
-func (this *typeAliasFragmentImplObj) SetPreviousFragment(v any)         { this.f_previousFragment = v }
-func (this *typeAliasFragmentImplObj) NextFragment() Fragment            { return nil }
-func (this *typeAliasFragmentImplObj) SetNextFragment(v any)             { this.f_nextFragment = v }
-func (this *typeAliasFragmentImplObj) HasSelfReference() bool            { return this.f_hasSelfReference }
-func (this *typeAliasFragmentImplObj) SetHasSelfReference(v bool)        { this.f_hasSelfReference = v }
-func (this *typeAliasFragmentImplObj) Element() Element                  { return this.f_element }
-func (this *typeAliasFragmentImplObj) SetElement(v TypeAliasElementImpl) { this.f_element = v }
+func (this *typeAliasFragmentImplObj) PreviousFragment() Fragment { return nil }
+func (this *typeAliasFragmentImplObj) SetPreviousFragment(v any) {
+	rtAssertMutable(this.self)
+	this.f_previousFragment = v
+}
+func (this *typeAliasFragmentImplObj) NextFragment() Fragment { return nil }
+func (this *typeAliasFragmentImplObj) SetNextFragment(v any) {
+	rtAssertMutable(this.self)
+	this.f_nextFragment = v
+}
+func (this *typeAliasFragmentImplObj) HasSelfReference() bool { return this.f_hasSelfReference }
+func (this *typeAliasFragmentImplObj) SetHasSelfReference(v bool) {
+	rtAssertMutable(this.self)
+	this.f_hasSelfReference = v
+}
+func (this *typeAliasFragmentImplObj) Element() Element { return this.f_element }
+func (this *typeAliasFragmentImplObj) SetElement(v TypeAliasElementImpl) {
+	rtAssertMutable(this.self)
+	this.f_element = v
+}
 func init_TypeAliasFragmentImpl(this *typeAliasFragmentImplObj, self TypeAliasFragmentImpl, firstTokenOffset *int, name *string) {
 	this.self = self
 	this.f__typeParameters = []TypeParameterFragmentImpl{}
@@ -12661,6 +13247,7 @@ func (this *typeAliasFragmentImplObj) TypeParameters() []TypeParameterFragment {
 }
 
 func (this *typeAliasFragmentImplObj) SetTypeParameters(typeParameters []TypeParameterFragmentImpl) {
+	rtAssertMutable(this.self)
 	for _, typeParameter := range typeParameters {
 		typeParameter.SetEnclosingFragment(this.self)
 	}
@@ -12696,11 +13283,20 @@ func (this *typeParameterElementImplObj) is_TypeParameterElement()     {}
 func (this *typeParameterElementImplObj) is_SharedTypeParameter()      {}
 func (this *typeParameterElementImplObj) _firstFragment() FragmentImpl { return this.f__firstFragment }
 func (this *typeParameterElementImplObj) _variance() *Variance         { return this.f__variance }
-func (this *typeParameterElementImplObj) set_variance(v *Variance)     { this.f__variance = v }
-func (this *typeParameterElementImplObj) Bound() DartType              { return this.f_bound }
-func (this *typeParameterElementImplObj) SetBound(v TypeImpl)          { this.f_bound = v }
-func (this *typeParameterElementImplObj) DefaultType() TypeImpl        { return this.f_defaultType }
-func (this *typeParameterElementImplObj) SetDefaultType(v TypeImpl)    { this.f_defaultType = v }
+func (this *typeParameterElementImplObj) set_variance(v *Variance) {
+	rtAssertMutable(this.self)
+	this.f__variance = v
+}
+func (this *typeParameterElementImplObj) Bound() DartType { return this.f_bound }
+func (this *typeParameterElementImplObj) SetBound(v TypeImpl) {
+	rtAssertMutable(this.self)
+	this.f_bound = v
+}
+func (this *typeParameterElementImplObj) DefaultType() TypeImpl { return this.f_defaultType }
+func (this *typeParameterElementImplObj) SetDefaultType(v TypeImpl) {
+	rtAssertMutable(this.self)
+	this.f_defaultType = v
+}
 func init_TypeParameterElementImpl(this *typeParameterElementImplObj, self TypeParameterElementImpl, firstFragment TypeParameterFragmentImpl) {
 	this.self = self
 	this.f__firstFragment = firstFragment
@@ -12776,6 +13372,7 @@ func (this *typeParameterElementImplObj) Variance() Variance {
 }
 
 func (this *typeParameterElementImplObj) SetVariance(newVariance *Variance) {
+	rtAssertMutable(this.self)
 	this.f__variance = newVariance
 }
 
@@ -12857,17 +13454,25 @@ func (this *typeParameterFragmentImplObj) is_Fragment()                  {}
 func (this *typeParameterFragmentImplObj) is_TypeParameterFragment()     {}
 func (this *typeParameterFragmentImplObj) Name() *string                 { return this.f_name }
 func (this *typeParameterFragmentImplObj) NameOffset() *int              { return this.f_nameOffset }
-func (this *typeParameterFragmentImplObj) SetNameOffset(v *int)          { this.f_nameOffset = v }
-func (this *typeParameterFragmentImplObj) PreviousFragment() Fragment    { return this.f_previousFragment }
+func (this *typeParameterFragmentImplObj) SetNameOffset(v *int) {
+	rtAssertMutable(this.self)
+	this.f_nameOffset = v
+}
+func (this *typeParameterFragmentImplObj) PreviousFragment() Fragment { return this.f_previousFragment }
 func (this *typeParameterFragmentImplObj) SetPreviousFragment(v TypeParameterFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f_previousFragment = v
 }
 func (this *typeParameterFragmentImplObj) NextFragment() Fragment { return this.f_nextFragment }
 func (this *typeParameterFragmentImplObj) SetNextFragment(v TypeParameterFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f_nextFragment = v
 }
-func (this *typeParameterFragmentImplObj) Element() Element                      { return this.f_element }
-func (this *typeParameterFragmentImplObj) SetElement(v TypeParameterElementImpl) { this.f_element = v }
+func (this *typeParameterFragmentImplObj) Element() Element { return this.f_element }
+func (this *typeParameterFragmentImplObj) SetElement(v TypeParameterElementImpl) {
+	rtAssertMutable(this.self)
+	this.f_element = v
+}
 func init_TypeParameterFragmentImpl(this *typeParameterFragmentImplObj, self TypeParameterFragmentImpl, firstTokenOffset *int, name *string) {
 	this.self = self
 	this.f_name = name
@@ -12923,6 +13528,7 @@ func (this *typeParameterFragmentImplObj) IsOriginOtherFragmentOfEnclosing() boo
 }
 
 func (this *typeParameterFragmentImplObj) SetIsOriginOtherFragmentOfEnclosing(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_typeParameterFragment_isOriginOtherFragmentOfEnclosing, value)
 }
 
@@ -13012,10 +13618,14 @@ func (this *variableElementImplObj) _constantInitializer() ConstantInitializerIm
 	return this.f__constantInitializer
 }
 func (this *variableElementImplObj) set_constantInitializer(v ConstantInitializerImpl) {
+	rtAssertMutable(this.self)
 	this.f__constantInitializer = v
 }
-func (this *variableElementImplObj) EvaluationResult() Constant     { return this.f_evaluationResult }
-func (this *variableElementImplObj) SetEvaluationResult(v Constant) { this.f_evaluationResult = v }
+func (this *variableElementImplObj) EvaluationResult() Constant { return this.f_evaluationResult }
+func (this *variableElementImplObj) SetEvaluationResult(v Constant) {
+	rtAssertMutable(this.self)
+	this.f_evaluationResult = v
+}
 func init_VariableElementImpl(this *variableElementImplObj, self VariableElementImpl) {
 	this.self = self
 	init_ElementImpl(&this.elementImplObj, self)
@@ -13113,6 +13723,7 @@ func (this *variableElementImplObj) LibraryFragment() LibraryFragmentImpl {
 }
 
 func (this *variableElementImplObj) SetType(type_ TypeImpl) {
+	rtAssertMutable(this.self)
 }
 
 func (this *variableElementImplObj) AppendTo(builder ElementDisplayStringBuilder) {
@@ -13190,6 +13801,7 @@ func (this *variableFragmentImplObj) ConstantInitializer() ExpressionImpl {
 	return this.f_constantInitializer
 }
 func (this *variableFragmentImplObj) SetConstantInitializer(v ExpressionImpl) {
+	rtAssertMutable(this.self)
 	this.f_constantInitializer = v
 }
 func init_VariableFragmentImpl(this *variableFragmentImplObj, self VariableFragmentImpl, firstTokenOffset *int) {
@@ -13230,6 +13842,7 @@ func (this *variableFragmentImplObj) HasImplicitType() bool {
 }
 
 func (this *variableFragmentImplObj) SetHasImplicitType(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_variableFragment_hasImplicitType, value)
 }
 
@@ -13242,6 +13855,7 @@ func (this *variableFragmentImplObj) IsAbstract() bool {
 }
 
 func (this *variableFragmentImplObj) SetIsAbstract(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_variableFragment_isAbstract, value)
 }
 
@@ -13250,6 +13864,7 @@ func (this *variableFragmentImplObj) IsConst() bool {
 }
 
 func (this *variableFragmentImplObj) SetIsConst(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_variableFragment_isConst, value)
 }
 
@@ -13258,6 +13873,7 @@ func (this *variableFragmentImplObj) IsExternal() bool {
 }
 
 func (this *variableFragmentImplObj) SetIsExternal(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_variableFragment_isExternal, value)
 }
 
@@ -13266,6 +13882,7 @@ func (this *variableFragmentImplObj) IsFinal() bool {
 }
 
 func (this *variableFragmentImplObj) SetIsFinal(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_variableFragment_isFinal, value)
 }
 
@@ -13274,6 +13891,7 @@ func (this *variableFragmentImplObj) IsLate() bool {
 }
 
 func (this *variableFragmentImplObj) SetIsLate(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_variableFragment_isLate, value)
 }
 
@@ -13282,6 +13900,7 @@ func (this *variableFragmentImplObj) IsStatic() bool {
 }
 
 func (this *variableFragmentImplObj) SetIsStatic(value bool) {
+	rtAssertMutable(this.self)
 	this.self.SetFlag(_FragmentStorageFlag_variableFragment_isStatic, value)
 }
 
