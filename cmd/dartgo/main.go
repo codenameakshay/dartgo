@@ -14,6 +14,9 @@ func main() {
 	if len(args) > 0 && args[0] == "fmtref" {
 		os.Exit(fmtrefMain(args[1:]))
 	}
+	if len(args) > 0 && args[0] == "project" {
+		os.Exit(projectMain(args[1:]))
+	}
 	if len(args) > 0 && args[0] == "format" {
 		os.Exit(formatMain(args[1:]))
 	}

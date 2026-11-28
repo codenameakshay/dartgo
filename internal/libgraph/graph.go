@@ -1,0 +1,441 @@
+package libgraph
+
+import (
+	"crypto/md5"
+	"os"
+	"path/filepath"
+	"runtime"
+	"sort"
+	"strings"
+	"sync"
+	"time"
+	"unicode/utf8"
+
+	"github.com/codenameakshay/dartgo/internal/astbuilder"
+	"github.com/codenameakshay/dartgo/internal/features"
+	"github.com/codenameakshay/dartgo/internal/project"
+)
+
+// DirKind says how far a URI written in a directive could be resolved.
+type DirKind int
+
+const (
+	// WithoutString: the directive has no constant URI string.
+	WithoutString DirKind = iota
+	// WithString: the string is not a URI.
+	WithString
+	// WithURI: a URI that names no file.
+	WithURI
+	// WithFile: a URI that names a file.
+	WithFile
+)
+
+// DirURI is a URI written in a directive and what it resolves to.
+type DirURI struct {
+	Kind DirKind
+	Rel  *string
+	Abs  project.URI
+	File *File
+}
+
+// DirectiveState is a directive with its resolved URIs: the primary one, one per
+// configuration and the one the declared variables select.
+type DirectiveState struct {
+	Directive
+	Primary  DirURI
+	Configs  []DirURI
+	Selected int // index into Configs, or -1 for the primary URI
+}
+
+// SelectedURI is the URI the declared variables select.
+func (d *DirectiveState) SelectedURI() DirURI {
+	if d.Selected >= 0 {
+		return d.Configs[d.Selected]
+	}
+	return d.Primary
+}
+
+// KindType is what a file is.
+type KindType int
+
+const (
+	Library KindType = iota
+	PartOfName
+	PartOfURIKnown
+	PartOfURIUnknown
+)
+
+// File is a file the analyzer knows: the analyzer's FileState with its FileKind.
+type File struct {
+	Path     string
+	URI      project.URI
+	Exists   bool
+	Package  *project.WSPackage
+	Lang     project.Version
+	Override *features.Version
+	Features *features.FeatureSet
+	Hash     [16]byte
+	Unlinked *Unlinked
+
+	Kind       KindType
+	PartTarget *File
+
+	Imports    []*DirectiveState
+	CoreImport *DirectiveState
+	Exports    []*DirectiveState
+	Parts      []*DirectiveState
+	DocImports []*DirectiveState
+
+	cycle *Cycle
+}
+
+// URIString is the canonical URI as a string.
+func (f *File) URIString() string { return f.URI.String() }
+
+// IsLibrary says whether the file is a library, not a part.
+func (f *File) IsLibrary() bool { return f.Kind == Library }
+
+// LibraryName is the name of a library file.
+func (f *File) LibraryName() *string {
+	if f.Kind == Library && f.Unlinked.HasLibrary {
+		return f.Unlinked.LibraryName
+	}
+	return nil
+}
+
+// Stats is the time spent in each phase: Read and Parse add up the time of every
+// worker, Graph is wall time.
+type Stats struct {
+	Read, Parse, Resolve, Graph time.Duration
+	Files, Bytes                int64
+}
+
+// Context is the analysis context a graph is built for.
+type Context struct {
+	Root     *project.ContextRoot
+	SF       *project.SourceFactory
+	SDK      *project.SDK
+	Declared map[string]string
+
+	optionFolders []string
+	optionsByDir  map[string]*project.Options
+	defaultOpts   *project.Options
+	OptionsByFile map[string]*project.Options
+}
+
+// NewContext is ContextBuilder.createContext for a located root.
+func NewContext(root *project.ContextRoot, sdkDir string, declared map[string]string) *Context {
+	sdk := project.LoadSDK(sdkDir, root.WS)
+	sf := project.NewSourceFactory(root.WS, sdk)
+	c := &Context{Root: root, SF: sf, SDK: sdk, Declared: declared, optionsByDir: map[string]*project.Options{}, OptionsByFile: map[string]*project.Options{}}
+	session := project.NewOptionsSession()
+	for _, file := range root.OptionsOrder {
+		opts := session.Parse(sf, file)
+		c.OptionsByFile[file] = opts
+		for _, folder := range root.OptionsFileMap[file] {
+			c.optionsByDir[folder] = opts
+		}
+	}
+	c.defaultOpts = &project.Options{Features: features.Latest()}
+	for folder := range c.optionsByDir {
+		c.optionFolders = append(c.optionFolders, folder)
+	}
+	sort.Sort(sort.Reverse(sort.StringSlice(c.optionFolders)))
+	return c
+}
+
+// OptionsFor is the analysis options that apply to the file at path.
+func (c *Context) OptionsFor(path string) *project.Options {
+	for _, folder := range c.optionFolders {
+		if project.Within(folder, path) {
+			return c.optionsByDir[folder]
+		}
+	}
+	return c.defaultOpts
+}
+
+// Graph is the set of files known to a context.
+type Graph struct {
+	Ctx *Context
+
+	mu     sync.Mutex
+	byPath map[string]*File
+	wg     sync.WaitGroup
+	sem    chan struct{}
+
+	statMu sync.Mutex
+	Stats  Stats
+
+	libsByName map[string][]*File
+	Cycles     []*Cycle
+}
+
+// New creates an empty graph for the context.
+func New(ctx *Context) *Graph {
+	return &Graph{Ctx: ctx, byPath: map[string]*File{}, sem: make(chan struct{}, runtime.GOMAXPROCS(0))}
+}
+
+// Files lists every known file, sorted by canonical URI.
+func (g *Graph) Files(label func(*File) string) []*File {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	out := make([]*File, 0, len(g.byPath))
+	for _, f := range g.byPath {
+		out = append(out, f)
+	}
+	sort.Slice(out, func(i, j int) bool { return label(out[i]) < label(out[j]) })
+	return out
+}
+
+func (g *Graph) all() []*File {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	out := make([]*File, 0, len(g.byPath))
+	for _, f := range g.byPath {
+		out = append(out, f)
+	}
+	sort.Slice(out, func(i, j int) bool { return out[i].Path < out[j].Path })
+	return out
+}
+
+// Add makes the file at path known, like FileSystemState.getFileForPath.
+func (g *Graph) Add(path string) *File {
+	g.mu.Lock()
+	if f, ok := g.byPath[path]; ok {
+		g.mu.Unlock()
+		return f
+	}
+	f := &File{Path: path, URI: g.Ctx.SF.PathToURI(path)}
+	g.byPath[path] = f
+	g.mu.Unlock()
+	g.spawn(f)
+	return f
+}
+
+func (g *Graph) spawn(f *File) {
+	g.wg.Add(1)
+	go func() {
+		defer g.wg.Done()
+		g.sem <- struct{}{}
+		defer func() { <-g.sem }()
+		g.load(f)
+	}()
+}
+
+func (g *Graph) fileForURI(abs project.URI) *File {
+	path, ok := g.Ctx.SF.ForURI(abs)
+	if !ok {
+		return nil
+	}
+	return g.Add(path)
+}
+
+func (g *Graph) findPackage(f *File) *project.Package {
+	pkgs := g.Ctx.Root.WS.Packages
+	switch f.URI.Scheme {
+	case "package", "asset":
+		if segs := f.URI.PathSegments(); len(segs) > 0 {
+			if p := pkgs.Get(segs[0]); p != nil {
+				return p
+			}
+		}
+	case "file":
+		if p := pkgs.PackageForPath(filepath.Clean(f.URI.FilePath())); p != nil {
+			return p
+		}
+	}
+	return pkgs.PackageForPath(f.Path)
+}
+
+func (g *Graph) fileFeatures(f *File) (*features.FeatureSet, project.Version) {
+	ctx := g.Ctx
+	sdk := features.Version{Major: ctx.SDK.LangVersion.Major, Minor: ctx.SDK.LangVersion.Minor}
+	opts := ctx.OptionsFor(f.Path)
+	if f.URI.Scheme == "dart" {
+		var exps []string
+		if segs := f.URI.PathSegments(); len(segs) > 0 {
+			exps = ctx.SDK.Allowed.ForSDKLibrary(segs[0])
+		}
+		return features.NewFeatureSet(sdk, exps), ctx.SDK.LangVersion
+	}
+	if pkg := g.findPackage(f); pkg != nil {
+		fs := opts.Features
+		if exps, ok := ctx.SDK.Allowed.Packages[pkg.Name]; ok {
+			fs = features.NewFeatureSet(sdk, exps)
+		}
+		if pkg.Version != nil {
+			return fs, *pkg.Version
+		}
+		return fs, ctx.SDK.LangVersion
+	}
+	return opts.Features, project.Version{Major: features.CurrentVersion.Major, Minor: features.CurrentVersion.Minor}
+}
+
+func (g *Graph) load(f *File) {
+	t0 := time.Now()
+	data, err := os.ReadFile(f.Path)
+	f.Exists = err == nil && utf8.Valid(data)
+	if f.Exists {
+		f.Hash = md5.Sum(data)
+	} else {
+		data = nil
+		f.Hash = md5.Sum(nil)
+	}
+	t1 := time.Now()
+	f.Package = g.Ctx.Root.WS.FindPackageFor(f.Path)
+	fs, lang := g.fileFeatures(f)
+	f.Features, f.Lang = fs, lang
+	f.Unlinked = &Unlinked{}
+	if f.Exists {
+		res := astbuilder.ParseFile(astbuilder.Decode(data), fs, fs.RestrictToVersion(features.Version{Major: lang.Major, Minor: lang.Minor}), features.Version{Major: lang.Major, Minor: lang.Minor})
+		if res.Unit != nil && !res.Threw {
+			f.Unlinked = extract(res.Unit)
+		}
+		f.Override = res.Version.Override
+	}
+	t2 := time.Now()
+	g.resolve(f)
+	t3 := time.Now()
+	g.statMu.Lock()
+	g.Stats.Read += t1.Sub(t0)
+	g.Stats.Parse += t2.Sub(t1)
+	g.Stats.Resolve += t3.Sub(t2)
+	g.Stats.Files++
+	g.Stats.Bytes += int64(len(data))
+	g.statMu.Unlock()
+}
+
+func (g *Graph) relativeURI(f *File, s *string) *File {
+	if s == nil {
+		return nil
+	}
+	rel, err := project.ParseURI(*s)
+	if err != nil {
+		return nil
+	}
+	return g.fileForURI(f.URI.Resolve(rel))
+}
+
+func (g *Graph) dirURI(f *File, s *string) DirURI {
+	if s == nil {
+		return DirURI{Kind: WithoutString}
+	}
+	rel, err := project.ParseURI(*s)
+	if err != nil {
+		return DirURI{Kind: WithString, Rel: s}
+	}
+	abs := f.URI.Resolve(rel)
+	if file := g.fileForURI(abs); file != nil {
+		return DirURI{Kind: WithFile, Rel: s, Abs: abs, File: file}
+	}
+	return DirURI{Kind: WithURI, Rel: s, Abs: abs}
+}
+
+func (g *Graph) state(f *File, d Directive) *DirectiveState {
+	st := &DirectiveState{Directive: d, Primary: g.dirURI(f, d.URI), Selected: -1}
+	for i, c := range d.Configs {
+		st.Configs = append(st.Configs, g.dirURI(f, c.URI))
+		if v, ok := g.Ctx.Declared[c.Name]; ok && v == c.ValueOrTrue() && st.Selected < 0 {
+			st.Selected = i
+		}
+	}
+	return st
+}
+
+func (g *Graph) resolve(f *File) {
+	u := f.Unlinked
+	switch {
+	case u.HasLibrary:
+		f.Kind = Library
+	case u.HasPartOfName:
+		f.Kind = PartOfName
+	case u.HasPartOfURI:
+		if target := g.relativeURI(f, u.PartOfURI); target != nil {
+			f.Kind, f.PartTarget = PartOfURIKnown, target
+		} else {
+			f.Kind = PartOfURIUnknown
+		}
+	default:
+		f.Kind = Library
+	}
+	for _, d := range u.Imports {
+		f.Imports = append(f.Imports, g.state(f, d))
+	}
+	if f.Kind == Library && f.URIString() != "dart:core" && !u.HasDartCoreImport {
+		core := "dart:core"
+		f.CoreImport = g.state(f, Directive{Offset: -1, URI: &core})
+	}
+	for _, d := range u.Exports {
+		f.Exports = append(f.Exports, g.state(f, d))
+	}
+	for _, d := range u.Parts {
+		f.Parts = append(f.Parts, g.state(f, d))
+	}
+	var docs []Directive
+	switch f.Kind {
+	case Library:
+		if u.HasLibrary {
+			docs = u.LibraryDocs
+		}
+	case PartOfName:
+		docs = u.PartOfNameDocs
+	default:
+		docs = u.PartOfURIDocs
+	}
+	for _, d := range docs {
+		f.DocImports = append(f.DocImports, g.state(f, d))
+	}
+}
+
+func (g *Graph) indexLibraries() {
+	g.libsByName = map[string][]*File{}
+	for _, f := range g.all() {
+		if n := f.LibraryName(); n != nil {
+			g.libsByName[*n] = append(g.libsByName[*n], f)
+		}
+	}
+}
+
+// Discover loads every file reachable from the given paths and from dart:core. A
+// part with `part of name;` and no library of that name known makes the Dart files
+// next to it known, as the analyzer does while it looks for the library.
+func (g *Graph) Discover(paths []string) {
+	for _, p := range paths {
+		g.Add(p)
+	}
+	if core, ok := g.Ctx.SF.ForURI(project.URI{Scheme: "dart", Path: "core"}); ok {
+		g.Add(core)
+	}
+	for {
+		g.wg.Wait()
+		g.indexLibraries()
+		grew := false
+		for _, f := range g.all() {
+			if f.Kind != PartOfName || len(g.libsByName[f.Unlinked.PartOfName]) > 0 {
+				continue
+			}
+			before := len(g.byPath)
+			g.discoverSiblings(f)
+			if len(g.byPath) != before {
+				grew = true
+				break
+			}
+		}
+		if !grew {
+			return
+		}
+	}
+}
+
+func (g *Graph) discoverSiblings(f *File) {
+	_, files, err := project.Children(filepath.Dir(f.Path))
+	if err != nil {
+		return
+	}
+	sort.Strings(files)
+	for _, s := range files {
+		if strings.HasSuffix(s, ".dart") {
+			g.Add(s)
+		}
+	}
+}
