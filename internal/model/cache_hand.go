@@ -7,6 +7,24 @@ type substBox struct{ s MapSubstitution }
 
 type typeBox struct{ t TypeImpl }
 
+func (this *libraryFragmentScopeObj) AccessibleExtensions() []ExtensionElement {
+	if cached := this.extensionsF.Load(); cached != nil {
+		return *cached
+	}
+	extensions := rtNewOrderedSet[ExtensionElement]()
+	extensions.AddAll(this.f_fragment.Library().LibraryDeclarations().Extensions())
+	extensions.AddAll(this.f_noPrefixScope._extensions().Items())
+	for _, prefix := range this.f__prefixElements.Values() {
+		extensions.AddAll(prefix.Scope().(PrefixScope)._extensions().Items())
+	}
+	if this.f_parent != nil {
+		extensions.AddAll(this.f_parent.AccessibleExtensions())
+	}
+	result := extensions.Items()
+	this.extensionsF.CompareAndSwap(nil, &result)
+	return *this.extensionsF.Load()
+}
+
 func (this *interfaceElementImplObj) ThisType() DartType {
 	if b := this.thisTypeF.Load(); b != nil {
 		return b.t

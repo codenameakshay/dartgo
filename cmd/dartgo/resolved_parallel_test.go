@@ -59,7 +59,7 @@ func TestResolvedParallelLibrariesShareInheritedMembers(t *testing.T) {
 		t.Skip("no Dart SDK")
 	}
 	dir := t.TempDir()
-	shared := writeResolvedSource(t, dir, "shared.dart", "class Parent { int get value => 1; } class Shared extends Parent {} class Generic<T> {}")
+	shared := writeResolvedSource(t, dir, "shared.dart", "class Parent { int get value => 1; } class Shared extends Parent {} class Generic<T> {} extension Display on Shared {}")
 	const consumer = "import 'shared.dart'; int read(Shared s) { final other = s as Shared?; return other?.value ?? 0; }"
 	a := writeResolvedSource(t, dir, "a.dart", consumer)
 	b := writeResolvedSource(t, dir, "b.dart", consumer)
@@ -71,7 +71,9 @@ func TestResolvedParallelLibrariesShareInheritedMembers(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	classes := res.Libraries[g.Add(shared).URIString()].Classes()
+	sharedLib := res.Libraries[g.Add(shared).URIString()]
+	classes := sharedLib.Classes()
+	scope := sharedLib.FirstFragment().(model.LibraryFragmentImpl).Scope().(model.LibraryFragmentScope)
 	parent, generic := classes[1], classes[2]
 	manager := res.Factory.AnalysisSession().InheritanceManager()
 	name := model.NewName(nil, "value")
@@ -89,6 +91,10 @@ func TestResolvedParallelLibrariesShareInheritedMembers(t *testing.T) {
 			}
 			if got := generic.ThisType().GetDisplayString(false, false); got != "Generic<T>" {
 				t.Fatalf("wrong generic this type: %s", got)
+			}
+			extensions := scope.AccessibleExtensions()
+			if len(extensions) == 0 || extensions[0].Name() == nil || *extensions[0].Name() != "Display" {
+				t.Fatalf("shared scope did not expose its local extension first: %v", extensions)
 			}
 		})
 	}
