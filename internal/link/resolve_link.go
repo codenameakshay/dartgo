@@ -1,0 +1,495 @@
+//go:build dartgo_resolve
+
+package link
+
+import (
+	"sort"
+
+	"github.com/codenameakshay/dartgo/internal/ast"
+	. "github.com/codenameakshay/dartgo/internal/model"
+	"github.com/codenameakshay/dartgo/internal/resolve"
+)
+
+// analysisOptionsOf is LibraryBuilder.kind.file.analysisOptions.
+// ponytail: the linker does not read analysis_options.yaml yet, so the strict
+// modes are off; pass the file's options once libgraph carries them.
+func analysisOptionsOf(LibBuilder) resolve.AnalysisOptions {
+	return resolve.NewAnalysisOptions(false, false, false)
+}
+
+func instanceElementsOf(library LibraryElementImpl) []InstanceElementImpl {
+	var out []InstanceElementImpl
+	for _, e := range library.Classes() {
+		out = append(out, e.(InstanceElementImpl))
+	}
+	for _, e := range library.Enums() {
+		out = append(out, e.(InstanceElementImpl))
+	}
+	for _, e := range library.Extensions() {
+		out = append(out, e.(InstanceElementImpl))
+	}
+	for _, e := range library.ExtensionTypes() {
+		out = append(out, e.(InstanceElementImpl))
+	}
+	for _, e := range library.Mixins() {
+		out = append(out, e.(InstanceElementImpl))
+	}
+	return out
+}
+
+// primaryConstructorParametersInScope is the formal parameters of the primary
+// constructor an instance field's initializer sees.
+func primaryConstructorParametersInScope(element PropertyInducingElementImpl) []FormalParameterElementImpl {
+	field, ok := element.(FieldElementImpl)
+	if !ok || !field.IsInstanceField() || field.IsLate() {
+		return nil
+	}
+	enclosing, ok := field.EnclosingElement().(InterfaceElementImpl)
+	if !ok {
+		return nil
+	}
+	primary, ok := enclosing.PrimaryConstructor().(ConstructorElementImpl)
+	if !ok || primary == nil {
+		return nil
+	}
+	return rtConvSlice[FormalParameterElementImpl, FormalParameterElement](primary.FormalParameters())
+}
+
+// resolveConstantInitializers is ConstantInitializersResolver.perform.
+func resolveConstantInitializers(linker *linkerObj) {
+	for _, builder := range linker.f_builderList {
+		analysisOptions := analysisOptionsOf(builder)
+		library := builder.Element()
+		for _, instance := range instanceElementsOf(library) {
+			for _, field := range instance.Fields() {
+				resolveConstantVariable(linker, analysisOptions, field.(PropertyInducingElementImpl))
+			}
+		}
+		for _, variable := range library.TopLevelVariables() {
+			resolveConstantVariable(linker, analysisOptions, variable.(PropertyInducingElementImpl))
+		}
+	}
+}
+
+func resolveConstantVariable(linker *linkerObj, analysisOptions resolve.AnalysisOptions, element PropertyInducingElementImpl) {
+	if field, ok := element.(FieldElementImpl); ok && field.IsEnumConstant() {
+		return
+	}
+	constantInitializer := element.ConstantInitializer2()
+	if constantInitializer == nil {
+		return
+	}
+	fragment := constantInitializer.Fragment()
+	node := linker.GetLinkingNode(fragment.(FragmentImpl)).(*ast.VariableDeclaration)
+	astResolver := resolve.NewAstResolver(linker.self, fragment.LibraryFragment().(LibraryFragmentImpl), node.InitializerScope(), analysisOptions, nil, nil)
+	astResolver.ResolveExpression(func() ast.Expression { return node.Initializer() }, element.Type(), primaryConstructorParametersInScope(element))
+	fragment.SetConstantInitializer(node.Initializer())
+}
+
+func (p *propertyTypeInference) Perform() Rec_IsTypeInferredFromInitializer_bool_Type_TypeImpl {
+	var initializerLibraryFragment LibraryFragmentImpl
+	var scope Scope
+	var getInitializer func() ast.Expression
+	var inScopePrimaryConstructorParameters []FormalParameterElementImpl
+	for _, fragment := range p.element.Fragments() {
+		switch node := p.linker.GetLinkingNode(fragment.(FragmentImpl)).(type) {
+		case *ast.VariableDeclaration:
+			if node.Initializer() != nil {
+				initializerLibraryFragment = fragment.LibraryFragment().(LibraryFragmentImpl)
+				scope = node.InitializerScope()
+				getInitializer = func() ast.Expression { return node.Initializer() }
+				inScopePrimaryConstructorParameters = primaryConstructorParametersInScope(p.element)
+			}
+		case ast.FormalParameter:
+			if clause := node.DefaultClause(); clause != nil {
+				initializerLibraryFragment = fragment.LibraryFragment().(LibraryFragmentImpl)
+				scope = node.Scope()
+				getInitializer = func() ast.Expression { return clause.Value() }
+			} else if _, regular := node.(*ast.RegularFormalParameter); regular && node.FunctionTypedSuffix() == nil {
+				p.status = inferred
+				return Rec_IsTypeInferredFromInitializer_bool_Type_TypeImpl{Type: p.element.Library().(LibraryElementImpl).TypeSystem().(TypeSystemImpl).ObjectQuestion()}
+			}
+		}
+	}
+	if initializerLibraryFragment == nil || scope == nil || getInitializer == nil {
+		p.status = inferred
+		return Rec_IsTypeInferredFromInitializer_bool_Type_TypeImpl{Type: DynamicTypeImpl_instance}
+	}
+	if p.status == inferred {
+		return Rec_IsTypeInferredFromInitializer_bool_Type_TypeImpl{Type: DynamicTypeImpl_instance}
+	}
+	if p.status == beingInferred {
+		stack := *p.inferring
+		start := 0
+		for i, e := range stack {
+			if e == p {
+				start = i
+				break
+			}
+		}
+		cycle := stack[start:]
+		names := make([]string, len(cycle))
+		for i, e := range cycle {
+			if n := e.element.Name(); n != nil {
+				names[i] = *n
+			}
+		}
+		sort.Strings(names)
+		inferenceError := NewTopLevelInferenceErrorDependencyCycle(names)
+		for _, inference := range cycle {
+			if inference.status == beingInferred {
+				inference.element.SetTypeInferenceError(inferenceError)
+				inference.element.SetType(DynamicTypeImpl_instance)
+				inference.status = inferred
+			}
+		}
+		return Rec_IsTypeInferredFromInitializer_bool_Type_TypeImpl{Type: DynamicTypeImpl_instance}
+	}
+
+	*p.inferring = append(*p.inferring, p)
+	p.status = beingInferred
+
+	enclosingInterfaceElement, _ := p.element.EnclosingElement().(InterfaceElementImpl)
+	astResolver := resolve.NewAstResolver(p.linker.self, initializerLibraryFragment, scope, analysisOptionsOf(p.builder), enclosingInterfaceElement, nil)
+	astResolver.ResolveExpression(getInitializer, UnknownInferredType_instance, inScopePrimaryConstructorParameters)
+
+	*p.inferring = (*p.inferring)[:len(*p.inferring)-1]
+
+	if p.status == inferred {
+		return Rec_IsTypeInferredFromInitializer_bool_Type_TypeImpl{Type: p.element.Type().(TypeImpl)}
+	}
+	p.status = inferred
+
+	initializerType := getInitializer().StaticType()
+	if initializerType == nil {
+		panic("ast: expression has no static type")
+	}
+	return Rec_IsTypeInferredFromInitializer_bool_Type_TypeImpl{IsTypeInferredFromInitializer: true, Type: p.refineType(initializerType)}
+}
+
+func (p *propertyTypeInference) refineType(t TypeImpl) TypeImpl {
+	if t.IsDartCoreNull() {
+		if field, ok := p.element.(FieldElementImpl); ok && field.DeclaringFormalParameter() != nil {
+			return p.element.Library().(LibraryElementImpl).TypeSystem().(TypeSystemImpl).ObjectQuestion()
+		}
+		return DynamicTypeImpl_instance
+	}
+	return t
+}
+
+// ResolveConstructors is ConstructorInitializerResolver.resolve.
+func (this *libraryBuilderObj) ResolveConstructors() {
+	library := this.f_element
+	var interfaces []InterfaceElementImpl
+	for _, e := range library.Classes() {
+		interfaces = append(interfaces, e.(InterfaceElementImpl))
+	}
+	for _, e := range library.Enums() {
+		interfaces = append(interfaces, e.(InterfaceElementImpl))
+	}
+	for _, e := range library.ExtensionTypes() {
+		interfaces = append(interfaces, e.(InterfaceElementImpl))
+	}
+	for _, e := range library.Mixins() {
+		interfaces = append(interfaces, e.(InterfaceElementImpl))
+	}
+	for _, interfaceElement := range interfaces {
+		for _, c := range interfaceElement.Constructors() {
+			this.resolveConstructor(interfaceElement, c.(ConstructorElementImpl))
+		}
+	}
+}
+
+func (this *libraryBuilderObj) resolveConstructor(interfaceElement InterfaceElementImpl, element ConstructorElementImpl) {
+	if !element.IsOriginDeclaration() {
+		return
+	}
+	for _, f := range element.Fragments() {
+		fragment := f.(FragmentImpl)
+		libraryFragment := fragment.LibraryFragment().(LibraryFragmentImpl)
+		switch node := this.f_linker.GetLinkingNode(fragment).(type) {
+		case *ast.ConstructorDeclaration:
+			localElementsVisitor := resolve.NewElementBindingVisitor_forPartialResolution(libraryFragment)
+			for _, initializer := range node.Initializers().Slice() {
+				localElementsVisitor.BindSubtree(fragment, initializer)
+			}
+			if redirected := node.RedirectedConstructor(); redirected != nil {
+				localElementsVisitor.BindSubtree(fragment, redirected)
+			}
+			astResolver := resolve.NewAstResolver(this.f_linker, libraryFragment, node.FormalParameterInitializerScope(), analysisOptionsOf(this.self), interfaceElement, element)
+			node.Body().SetLocalVariableInfo(&ast.LocalVariableInfo{})
+			astResolver.ResolveConstructorDeclaration(node)
+			if node.FactoryKeyword() != nil {
+				var target InternalConstructorElement
+				if redirected := node.RedirectedConstructor(); redirected != nil {
+					target = redirected.Element()
+				}
+				element.SetRedirectedConstructor(target)
+			} else {
+				for _, initializer := range node.Initializers().Slice() {
+					if invocation, ok := initializer.(*ast.RedirectingConstructorInvocation); ok {
+						var target InternalConstructorElement
+						if e := invocation.Element(); e != nil {
+							target = e
+						}
+						element.SetRedirectedConstructor(target)
+					}
+				}
+			}
+		case *ast.PrimaryConstructorDeclaration:
+			if body := node.Body(); body != nil {
+				astResolver := resolve.NewAstResolver(this.f_linker, libraryFragment, body.FormalParameterInitializerScope(), analysisOptionsOf(this.self), interfaceElement, element)
+				astResolver.ResolvePrimaryConstructor(node, body)
+			}
+		}
+	}
+}
+
+// ResolveDefaultValues is DefaultValueResolver.resolve.
+func (this *libraryBuilderObj) ResolveDefaultValues() {
+	library := this.f_element
+	for _, instance := range instanceElementsOf(library) {
+		interfaceElement, _ := instance.(InterfaceElementImpl)
+		for _, method := range instance.Methods() {
+			this.resolveDefaultValuesOf(method.(ExecutableElementImpl), interfaceElement)
+		}
+		if interfaceElement != nil {
+			for _, constructor := range interfaceElement.Constructors() {
+				this.resolveDefaultValuesOf(constructor.(ExecutableElementImpl), interfaceElement)
+			}
+		}
+	}
+	for _, function := range library.TopLevelFunctions() {
+		this.resolveDefaultValuesOf(function.(ExecutableElementImpl), nil)
+	}
+}
+
+func (this *libraryBuilderObj) resolveDefaultValuesOf(element ExecutableElementImpl, enclosingInterfaceElement InterfaceElementImpl) {
+	typeSystem := this.f_element.TypeSystem().(TypeSystemImpl)
+	for _, p := range element.FormalParameters() {
+		formalParameter := p.(FormalParameterElementImpl)
+		firstFragment := formalParameter.FirstFragment().(FormalParameterFragmentImpl)
+		firstNode, ok := this.f_linker.GetLinkingNode(firstFragment).(ast.FormalParameter)
+		if !ok || isNilNode(firstNode) || firstNode.DefaultClause() == nil {
+			continue
+		}
+		contextType := typeSystem.EliminateTypeVariables(formalParameter.Type())
+		astResolver := resolve.NewAstResolver(this.f_linker, firstFragment.LibraryFragment().(LibraryFragmentImpl), firstNode.Scope(), analysisOptionsOf(this.self), enclosingInterfaceElement, element)
+		astResolver.ResolveExpression(func() ast.Expression { return firstNode.DefaultClause().Value() }, contextType, nil)
+		firstFragment.SetConstantInitializer(firstNode.DefaultClause().Value())
+	}
+}
+
+// ResolveMetadata is LibraryBuilder.resolveMetadata.
+func (this *libraryBuilderObj) ResolveMetadata() {
+	for _, unit := range this.f_units {
+		fragment := unit.Fragment()
+		resolver := &metadataResolver{linker: this.f_linker, builder: this.self, libraryFragment: fragment, containerScope: fragment.Scope()}
+		resolver.scope = resolver.containerScope
+		acceptNode(resolver, unit.Node())
+	}
+}
+
+// metadataResolver is MetadataResolver, a ThrowingAstVisitor.
+type metadataResolver struct {
+	linker          Linker
+	builder         LibBuilder
+	libraryFragment LibraryFragmentImpl
+	containerScope  Scope
+	scope           Scope
+}
+
+func (r *metadataResolver) accept(x any) { acceptNode(r, x) }
+
+func (r *metadataResolver) withBodyScope(scope Scope, f func()) {
+	r.scope = scope
+	defer func() { r.scope = r.containerScope }()
+	f()
+}
+
+func (r *metadataResolver) primaryConstructorParameters(namePart ast.ClassNamePart) {
+	if p, ok := namePart.(*ast.PrimaryConstructorDeclaration); ok {
+		r.accept(p.FormalParameters())
+	}
+}
+
+func (r *metadataResolver) VisitAnnotation(node *ast.Annotation) {
+	if _, ok := node.ElementAnnotation().(ElementAnnotationImpl); ok {
+		resolve.NewAstResolver(r.linker, r.libraryFragment, r.scope, analysisOptionsOf(r.builder), nil, nil).ResolveAnnotation(node)
+	}
+}
+
+func (r *metadataResolver) VisitBlockClassBody(node *ast.BlockClassBody) { node.VisitChildren(r) }
+func (r *metadataResolver) VisitBlockEnumBody(node *ast.BlockEnumBody)   { node.VisitChildren(r) }
+
+func (r *metadataResolver) VisitClassDeclaration(node *ast.ClassDeclaration) {
+	r.accept(node.Metadata())
+	r.accept(node.NamePart().TypeParameters())
+	r.withBodyScope(node.BodyScope(), func() {
+		r.primaryConstructorParameters(node.NamePart())
+		r.accept(node.Body())
+	})
+}
+
+func (r *metadataResolver) VisitClassTypeAlias(node *ast.ClassTypeAlias) {
+	r.accept(node.Metadata())
+	r.accept(node.TypeParameters())
+}
+
+func (r *metadataResolver) VisitCompilationUnit(node *ast.CompilationUnit) {
+	r.accept(node.Directives())
+	r.accept(node.Declarations())
+}
+
+func (r *metadataResolver) VisitConstructorDeclaration(node *ast.ConstructorDeclaration) {
+	r.accept(node.Metadata())
+	r.accept(node.Parameters())
+}
+
+func (r *metadataResolver) VisitEmptyClassBody(*ast.EmptyClassBody) {}
+func (r *metadataResolver) VisitEmptyEnumBody(*ast.EmptyEnumBody)   {}
+
+func (r *metadataResolver) VisitEnumConstantDeclaration(node *ast.EnumConstantDeclaration) {
+	r.accept(node.Metadata())
+}
+
+func (r *metadataResolver) VisitEnumDeclaration(node *ast.EnumDeclaration) {
+	r.accept(node.Metadata())
+	r.accept(node.NamePart().TypeParameters())
+	r.withBodyScope(node.BodyScope(), func() {
+		r.primaryConstructorParameters(node.NamePart())
+		r.accept(node.Body())
+	})
+}
+
+func (r *metadataResolver) VisitExportDirective(node *ast.ExportDirective) {
+	r.accept(node.Metadata())
+	node.LibraryExport().Metadata().(MetadataImpl).ResetCache()
+}
+
+func (r *metadataResolver) VisitExtensionDeclaration(node *ast.ExtensionDeclaration) {
+	r.accept(node.Metadata())
+	r.accept(node.TypeParameters())
+	r.withBodyScope(node.BodyScope(), func() { r.accept(node.Body()) })
+}
+
+func (r *metadataResolver) VisitExtensionTypeDeclaration(node *ast.ExtensionTypeDeclaration) {
+	r.accept(node.Metadata())
+	r.accept(node.NamePart().TypeParameters())
+	r.withBodyScope(node.BodyScope(), func() {
+		r.primaryConstructorParameters(node.NamePart())
+		r.accept(node.Body())
+	})
+}
+
+func (r *metadataResolver) VisitFieldDeclaration(node *ast.FieldDeclaration) {
+	r.accept(node.Metadata())
+}
+
+func (r *metadataResolver) VisitFieldFormalParameter(node *ast.FieldFormalParameter) {
+	r.accept(node.Metadata())
+	if suffix := node.FunctionTypedSuffix(); suffix != nil {
+		r.accept(suffix.FormalParameters())
+	}
+}
+
+func (r *metadataResolver) VisitFormalParameterList(node *ast.FormalParameterList) {
+	r.accept(node.Parameters())
+}
+
+func (r *metadataResolver) VisitFunctionDeclaration(node *ast.FunctionDeclaration) {
+	r.accept(node.Metadata())
+	r.accept(node.FunctionExpression())
+}
+
+func (r *metadataResolver) VisitFunctionExpression(node *ast.FunctionExpression) {
+	r.accept(node.TypeParameters())
+	r.accept(node.Parameters())
+}
+
+func (r *metadataResolver) VisitFunctionTypeAlias(node *ast.FunctionTypeAlias) {
+	r.accept(node.Metadata())
+	r.accept(node.TypeParameters())
+	r.accept(node.Parameters())
+}
+
+func (r *metadataResolver) VisitGenericFunctionType(node *ast.GenericFunctionType) {
+	r.accept(node.TypeParameters())
+	r.accept(node.Parameters())
+}
+
+func (r *metadataResolver) VisitGenericTypeAlias(node *ast.GenericTypeAlias) {
+	r.accept(node.Metadata())
+	r.accept(node.TypeParameters())
+	if t, ok := node.Type().(*ast.GenericFunctionType); ok {
+		r.accept(t)
+	}
+}
+
+func (r *metadataResolver) VisitImportDirective(node *ast.ImportDirective) {
+	r.accept(node.Metadata())
+}
+
+func (r *metadataResolver) VisitLibraryDirective(node *ast.LibraryDirective) {
+	r.accept(node.Metadata())
+}
+
+func (r *metadataResolver) VisitMethodDeclaration(node *ast.MethodDeclaration) {
+	r.accept(node.Metadata())
+	r.accept(node.TypeParameters())
+	r.accept(node.Parameters())
+}
+
+func (r *metadataResolver) VisitMixinDeclaration(node *ast.MixinDeclaration) {
+	r.accept(node.Metadata())
+	r.accept(node.TypeParameters())
+	r.withBodyScope(node.BodyScope(), func() { r.accept(node.Body()) })
+}
+
+func (r *metadataResolver) VisitNameWithTypeParameters(node *ast.NameWithTypeParameters) {
+	r.accept(node.TypeParameters())
+}
+
+func (r *metadataResolver) VisitPartDirective(node *ast.PartDirective) {
+	r.accept(node.Metadata())
+}
+
+func (r *metadataResolver) VisitPartOfDirective(node *ast.PartOfDirective) {
+	r.accept(node.Metadata())
+}
+
+func (r *metadataResolver) VisitPrimaryConstructorBody(node *ast.PrimaryConstructorBody) {
+	r.accept(node.Metadata())
+}
+
+func (r *metadataResolver) VisitPrimaryConstructorDeclaration(node *ast.PrimaryConstructorDeclaration) {
+	r.accept(node.TypeParameters())
+	r.accept(node.FormalParameters())
+}
+
+func (r *metadataResolver) VisitRegularFormalParameter(node *ast.RegularFormalParameter) {
+	r.accept(node.Metadata())
+	if suffix := node.FunctionTypedSuffix(); suffix != nil {
+		r.accept(suffix.TypeParameters())
+		r.accept(suffix.FormalParameters())
+	}
+}
+
+func (r *metadataResolver) VisitSuperFormalParameter(node *ast.SuperFormalParameter) {
+	r.accept(node.Metadata())
+	if suffix := node.FunctionTypedSuffix(); suffix != nil {
+		r.accept(suffix.FormalParameters())
+	}
+}
+
+func (r *metadataResolver) VisitTopLevelVariableDeclaration(node *ast.TopLevelVariableDeclaration) {
+	r.accept(node.Metadata())
+}
+
+func (r *metadataResolver) VisitTypeParameter(node *ast.TypeParameter) {
+	r.accept(node.Metadata())
+}
+
+func (r *metadataResolver) VisitTypeParameterList(node *ast.TypeParameterList) {
+	r.accept(node.TypeParameters())
+}
