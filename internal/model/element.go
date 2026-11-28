@@ -8404,7 +8404,9 @@ func (this *libraryElementImplInternalObj) InheritanceManager() InheritanceManag
 }
 
 func (this *libraryElementImplInternalObj) AllUnitSourceUris() []string {
+	// regen: re-apply (the Dart set keeps insertion order)
 	var unitUris map[string]struct{} = map[string]struct{}{}
+	var unitUriList []string
 	var appendUnitUris func(fragment LibraryFragmentImpl, partDirectiveUri DirectiveUri)
 	appendUnitUris = func(fragment LibraryFragmentImpl, partDirectiveUri DirectiveUri) {
 		fragment = func() LibraryFragmentImpl {
@@ -8429,6 +8431,7 @@ func (this *libraryElementImplInternalObj) AllUnitSourceUris() []string {
 		if !rtSetAdd[string](unitUris, source.Uri()) {
 			return
 		}
+		unitUriList = append(unitUriList, source.Uri())
 		if fragment != nil {
 			for _, partInclude := range fragment.PartIncludes() {
 				appendUnitUris(nil, partInclude.Uri())
@@ -8437,7 +8440,7 @@ func (this *libraryElementImplInternalObj) AllUnitSourceUris() []string {
 	}
 	_ = appendUnitUris
 	appendUnitUris(this.f__library._firstFragment().(LibraryFragmentImpl), nil)
-	return rtCopy(rtSetKeys(unitUris))
+	return unitUriList
 }
 
 type LibraryExportImpl interface {
