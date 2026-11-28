@@ -1,5 +1,3 @@
-//go:build resolvewip
-
 // Hand port of _fe_analyzer_shared's deferred_function_literal_heuristic.dart
 // with its DependencyWalker (util/dependency_walker.dart); the translation of
 // the F-bounded generics does not compile.
