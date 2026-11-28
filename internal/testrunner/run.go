@@ -44,6 +44,7 @@ func (e *PreflightError) Unwrap() error { return e.Err }
 // Options configures a run.
 type Options struct {
 	Root          string
+	AppName       string
 	Paths         []string
 	Jobs          int
 	Names         []string
@@ -729,7 +730,7 @@ func (r *runner) execute(ctx context.Context, id int, j Job, st *ShardState) job
 	cmd.Env = append(os.Environ(),
 		"FLUTTER_TEST="+flutterTest,
 		"FONTCONFIG_FILE="+filepath.Join(r.dir, "fonts", "fonts.conf"),
-		"APP_NAME="+filepath.Base(r.opts.Root),
+		"APP_NAME="+r.opts.AppName,
 		"DARTGO_TEST_SPEC="+spec,
 		"DARTGO_CHILD_DILL="+r.dills[j.Chunk],
 		"DARTGO_CHILD_URI="+(&url.URL{Scheme: "file", Path: childSrc}).String(),

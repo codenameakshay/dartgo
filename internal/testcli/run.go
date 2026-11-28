@@ -70,10 +70,15 @@ func Run(args []string, stdout, stderr io.Writer) int {
 			return handOff(cfg, "GitHub Actions reporter is not reproduced", stderr)
 		}
 	}
-	if _, err := os.Stat("pubspec.yaml"); err != nil {
+	pubspec, err := os.ReadFile("pubspec.yaml")
+	if err != nil {
 		return handOff(cfg, "no pubspec.yaml in the current directory", stderr)
 	}
 	if err := testrunner.CheckSelection(root, cfg.Paths); err != nil {
+		return handOff(cfg, err.Error(), stderr)
+	}
+	appName, implicitDefines, err := manifestSettings(string(pubspec), cfg.Defines)
+	if err != nil {
 		return handOff(cfg, err.Error(), stderr)
 	}
 	term, stopTerm := signal.NotifyContext(context.Background(), syscall.SIGTERM)
@@ -141,11 +146,11 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	}
 
 	opts := testrunner.Options{
-		Root: root, Paths: cfg.Paths, Jobs: cfg.Jobs, Names: cfg.Names, PlainNames: cfg.PlainNames,
+		Root: root, AppName: appName, Paths: cfg.Paths, Jobs: cfg.Jobs, Names: cfg.Names, PlainNames: cfg.PlainNames,
 		Concurrency: cfg.TesterThreads, UpdateGoldens: cfg.UpdateGoldens, IdleTimeout: cfg.IdleTimeout,
 		ResultsFile: cfg.Results, Verbose: cfg.Verbose, Out: stdout, Err: stderr,
 		Tags: cfg.Tags, ExcludeTags: cfg.ExcludeTags, FailFast: cfg.FailFast, RunSkipped: cfg.RunSkipped,
-		Timeout: cfg.Timeout, IgnoreTimeouts: cfg.IgnoreTimeouts, Seed: cfg.Seed, Defines: cfg.Defines,
+		Timeout: cfg.Timeout, IgnoreTimeouts: cfg.IgnoreTimeouts, Seed: cfg.Seed, Defines: append(cfg.Defines, implicitDefines...),
 		NoAssets: !cfg.TestAssets, Batch: cfg.Batch, ChunkSize: cfg.ChunkSize, CompileOnly: cfg.CompileOnly, Reporter: cfg.Reporter,
 	}
 	if cfg.ChunkSize == 0 {
