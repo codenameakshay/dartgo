@@ -164,18 +164,28 @@ var widthCommentPattern = regexp.MustCompile(`^// dart format width=(\d+)$`)
 
 // Format formats source, an entire compilation unit.
 func Format(source string, opts Options) (string, error) {
-	return formatSource(NewSourceCode(source, true), opts)
+	out, err := FormatSource(NewSourceCode(source, true), opts)
+	if err != nil {
+		return "", err
+	}
+	return out.Text, nil
 }
 
 // FormatStatement formats source, a single statement.
 func FormatStatement(source string, opts Options) (string, error) {
-	return formatSource(NewSourceCode(source, false), opts)
+	out, err := FormatSource(NewSourceCode(source, false), opts)
+	if err != nil {
+		return "", err
+	}
+	return out.Text, nil
 }
 
-func formatSource(source *SourceCode, opts Options) (result string, err error) {
+// FormatSource formats source and returns the result with its selection, if source
+// has one.
+func FormatSource(source *SourceCode, opts Options) (result *SourceCode, err error) {
 	defer func() {
 		if r := recover(); r != nil {
-			result, err = "", &InternalError{Value: r, Stack: debug.Stack()}
+			result, err = nil, &InternalError{Value: r, Stack: debug.Stack()}
 		}
 	}()
 
@@ -195,11 +205,14 @@ func formatSource(source *SourceCode, opts Options) (result string, err error) {
 		text = prefix + text + "\n }"
 		unitSourceCode = NewSourceCode(text, false)
 		unitSourceCode.URI = source.URI
+		if source.HasSelection {
+			unitSourceCode.WithSelection(source.SelectionStart+inputOffset, source.SelectionLength)
+		}
 	}
 
 	parseResult := astbuilder.ParseStringWith(text, features.Version{Major: languageVersion.Major, Minor: languageVersion.Minor}, opts.ExperimentFlags)
 	if parseResult.Threw {
-		return "", &InternalError{Value: "the parser failed", Stack: nil}
+		return nil, &InternalError{Value: "the parser failed", Stack: nil}
 	}
 
 	lineInfo := NewLineInfo(parseResult.Unit.LineInfo())
@@ -219,7 +232,7 @@ func formatSource(source *SourceCode, opts Options) (result string, err error) {
 		}
 	}
 	if len(syntacticErrors) != 0 {
-		return "", &FormatterException{Errors: syntacticErrors, Source: text, URI: source.URI}
+		return nil, &FormatterException{Errors: syntacticErrors, Source: text, URI: source.URI}
 	}
 
 	var node ast.Node
@@ -240,7 +253,7 @@ func formatSource(source *SourceCode, opts Options) (result string, err error) {
 				length = 1
 			}
 			code := &diagnostic.Code{Name: "UnexpectedToken", Problem: message, Type: diagnostic.TypeSyntacticError}
-			return "", &FormatterException{
+			return nil, &FormatterException{
 				Errors: []*diagnostic.Diagnostic{{Code: code, Offset: token.Offset - inputOffset, Length: length, Message: message}},
 				Source: text,
 				URI:    source.URI,
@@ -256,7 +269,7 @@ func formatSource(source *SourceCode, opts Options) (result string, err error) {
 
 	// Use language version to determine what formatting style to apply.
 	if sourceLanguageVersion.Compare(latestShortStyleLanguageVersion) <= 0 {
-		return "", ErrShortStyle
+		return nil, ErrShortStyle
 	}
 
 	// Look for a page width comment before the code.
@@ -285,8 +298,8 @@ func formatSource(source *SourceCode, opts Options) (result string, err error) {
 	output := visitor.Run(unitSourceCode, node)
 
 	// Sanity check that only whitespace was changed if that's all we expect.
-	if !EqualIgnoringWhitespace(source.Text, output) {
-		return "", &UnexpectedOutputException{Input: source.Text, Output: output}
+	if !EqualIgnoringWhitespace(source.Text, output.Text) {
+		return nil, &UnexpectedOutputException{Input: source.Text, Output: output.Text}
 	}
 
 	return output, nil
