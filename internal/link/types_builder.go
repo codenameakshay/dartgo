@@ -29,9 +29,9 @@ func _isInterfaceTypeClass_(type_ InterfaceType) bool {
 	return IsInterfaceTypeInterface(type_)
 }
 
-func _toInterfaceTypeList_(nodeList []ASTNamedType) []InterfaceTypeImpl {
+func _toInterfaceTypeList_(nodeList NodeListImpl[NamedTypeImpl]) []InterfaceTypeImpl {
 	if nodeList != nil {
-		return rtCopy(rtWhere(rtWhereType[InterfaceTypeImpl](rtMapSeq(nodeList, func(e ASTNamedType) DartType {
+		return rtCopy(rtWhere(rtWhereType[InterfaceTypeImpl](rtMapSeq(nodeList.Slice(), func(e ASTNamedType) DartType {
 			return e.Type()
 		})), func(_x InterfaceTypeImpl) bool { return IsInterfaceTypeInterface(_x) }))
 	}
@@ -237,7 +237,7 @@ func (this *typesBuilderObj) _copyDeclaringFormalParametersExplicitTypes() {
 	for _, info := range rtValues(this.f__linker.DeclaringFormalParameters()) {
 		var formalElement FormalParameterElementImpl = info.FormalFragment().Element().(FormalParameterElementImpl)
 		if !formalElement.HasImplicitType() {
-			info.FieldFragment().Element().(FieldElementImpl).SetType(formalElement.Type())
+			info.FieldFragment().Element().(FieldElementImpl).SetType(formalElement.Type().(TypeImpl))
 		}
 	}
 }
@@ -544,13 +544,13 @@ func (this *typesBuilderObj) _setSyntheticVariableType(element ExecutableElement
 		_ = tsv
 		var variable PropertyInducingElementImpl = element.(GetterElementImpl).Variable().(PropertyInducingElementImpl)
 		if variable.IsOriginGetterSetter() {
-			variable.SetType(element.(GetterElementImpl).ReturnType())
+			variable.SetType(element.(GetterElementImpl).ReturnType().(TypeImpl))
 		}
 	case SetterElementImpl:
 		_ = tsv
 		var variable PropertyInducingElementImpl = element.(SetterElementImpl).Variable().(PropertyInducingElementImpl)
 		if variable.IsOriginGetterSetter() && rtAsNil[GetterElementImpl](variable.Getter()) == nil {
-			var valueType TypeImpl = element.(SetterElementImpl).ValueFormalParameter().Type()
+			var valueType TypeImpl = element.(SetterElementImpl).ValueFormalParameter().Type().(TypeImpl)
 			variable.SetType(valueType)
 		}
 	}
@@ -641,7 +641,6 @@ type _MixinInference interface {
 	TypeSystem() TypeSystemImpl
 	FeatureSet() FeatureSet
 	ClassType() InterfaceType
-	TypeSystemOperations() TypeSystemOperations
 	InterfacesMerger() InterfacesMerger
 	SetInterfacesMerger(v InterfacesMerger)
 	is__MixinInference()
@@ -652,7 +651,6 @@ type _mixinInferenceObj struct {
 	f_typeSystem           TypeSystemImpl
 	f_featureSet           FeatureSet
 	f_classType            InterfaceType
-	f_typeSystemOperations TypeSystemOperations
 	f_interfacesMerger     InterfacesMerger
 }
 
@@ -661,25 +659,21 @@ func (this *_mixinInferenceObj) Element() InterfaceElementImpl { return this.f_e
 func (this *_mixinInferenceObj) TypeSystem() TypeSystemImpl    { return this.f_typeSystem }
 func (this *_mixinInferenceObj) FeatureSet() FeatureSet        { return this.f_featureSet }
 func (this *_mixinInferenceObj) ClassType() InterfaceType      { return this.f_classType }
-func (this *_mixinInferenceObj) TypeSystemOperations() TypeSystemOperations {
-	return this.f_typeSystemOperations
-}
 func (this *_mixinInferenceObj) InterfacesMerger() InterfacesMerger     { return this.f_interfacesMerger }
 func (this *_mixinInferenceObj) SetInterfacesMerger(v InterfacesMerger) { this.f_interfacesMerger = v }
-func init__MixinInference(this *_mixinInferenceObj, self _MixinInference, element InterfaceElementImpl, featureSet FeatureSet, typeSystemOperations TypeSystemOperations) {
+func init__MixinInference(this *_mixinInferenceObj, self _MixinInference, element InterfaceElementImpl, featureSet FeatureSet) {
 	this.self = self
 	this.f_element = element
 	this.f_featureSet = featureSet
-	this.f_typeSystemOperations = typeSystemOperations
 	this.f_typeSystem = element.Library().(LibraryElementImpl).TypeSystem().(TypeSystemImpl)
 	this.f_classType = element.ThisType().(InterfaceTypeImpl)
 	this.f_interfacesMerger = NewInterfacesMerger(this.f_typeSystem)
 	this.f_interfacesMerger.AddWithSupertypes(rtAsNil[InterfaceTypeImpl](this.f_element.Supertype()))
 }
 
-func new_MixinInference(element InterfaceElementImpl, featureSet FeatureSet, typeSystemOperations TypeSystemOperations) _MixinInference {
+func new_MixinInference(element InterfaceElementImpl, featureSet FeatureSet) _MixinInference {
 	o := &_mixinInferenceObj{}
-	init__MixinInference(o, o, element, featureSet, typeSystemOperations)
+	init__MixinInference(o, o, element, featureSet)
 	return o
 }
 
@@ -761,7 +755,7 @@ func (this *_mixinInferenceObj) _inferSingle(mixinNode NamedTypeImpl) InterfaceT
 	if matchingInterfaceTypes == nil {
 		return mixinType
 	}
-	var inferredTypeArguments []TypeImpl = this.f_typeSystem.MatchSupertypeConstraints(typeParameters, rtConvSlice[TypeImpl, InterfaceTypeImpl](supertypeConstraints), rtConvSlice[TypeImpl, InterfaceTypeImpl](matchingInterfaceTypes), this.f_featureSet.IsEnabled(Feature_generic_metadata), this.f_featureSet.IsEnabled(Feature_inference_using_bounds), false, false, this.f_typeSystemOperations)
+	var inferredTypeArguments []TypeImpl = matchSupertypeConstraintsPending(this.f_typeSystem, typeParameters, rtConvSlice[TypeImpl, InterfaceTypeImpl](supertypeConstraints), rtConvSlice[TypeImpl, InterfaceTypeImpl](matchingInterfaceTypes), this.f_featureSet.IsEnabled(Feature_generic_metadata), this.f_featureSet.IsEnabled(Feature_inference_using_bounds))
 	if inferredTypeArguments == nil {
 		return mixinType
 	}
@@ -840,8 +834,7 @@ func (this *_mixinsInferenceObj) _inferDeclaration(declaration _ToInferMixins) {
 		defer func() {
 			element.SetMixinInferenceCallback(nil)
 		}()
-		var typeSystemOperations TypeSystemOperations = NewTypeSystemOperations(library.TypeSystem().(TypeSystemImpl), false)
-		var inference _MixinInference = new_MixinInference(element, library.FeatureSet(), typeSystemOperations)
+		var inference _MixinInference = new_MixinInference(element, library.FeatureSet())
 		element.SetMixins(func() []InterfaceType {
 			var _l166 []InterfaceType
 			for _, fragment := range declaration.Fragments() {
@@ -911,4 +904,10 @@ func new_ToInferMixins(element InterfaceElementImpl) _ToInferMixins {
 	o := &_toInferMixinsObj{}
 	init__ToInferMixins(o, o, element)
 	return o
+}
+
+// matchSupertypeConstraintsPending is TypeSystemImpl.matchSupertypeConstraints with
+// TypeSystemOperations(strictCasts: false), which the element model does not have yet.
+func matchSupertypeConstraintsPending(typeSystem TypeSystemImpl, typeParameters []TypeParameterElementImpl, constraints, matching []TypeImpl, genericMetadata, inferenceUsingBounds bool) []TypeImpl {
+	panic("link: mixin type argument inference needs TypeSystemImpl.MatchSupertypeConstraints")
 }
