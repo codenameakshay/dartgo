@@ -364,8 +364,9 @@ func (r *runner) prepare(ctx context.Context, files []TestFile, chunks [][]Item)
 		return err
 	}
 	t := time.Now()
+	lock := filepath.Join(filepath.Dir(filepath.Dir(projectConfig)), "pubspec.lock")
 	compile := func() error {
-		return r.env.Compile(ctx, r.dir, filepath.Join(r.dir, cacheName), r.pc, scripts, r.opts.Defines)
+		return r.env.Compile(ctx, r.dir, filepath.Join(r.dir, cacheName), r.pc, scripts, r.opts.Defines, lock)
 	}
 	err = compile()
 	var compileErr *CompileError
