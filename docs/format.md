@@ -60,7 +60,7 @@ The run is handed off when:
 - The Dart SDK is not the pinned one. dartgo runs `dart --version` so wrappers and
   shims report the SDK they select. It uses `$DARTGO_DART` if set. Otherwise it looks
   for the Dart executable under `$FLUTTER_ROOT/bin/cache/dart-sdk`, in `PATH`, and in
-  the FVM default location, in that order. If `dart` exists but its version cannot be
+  `~/fvm/default/bin/dart`, in that order. If `dart` exists but its version cannot be
   read, the run is handed off. If `dart` resolves back to dartgo, the hand-off stops
   with an error. Without any `dart`, dartgo runs.
 - `--summary=profile` is used with paths (it prints timings).

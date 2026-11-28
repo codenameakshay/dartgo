@@ -9,8 +9,11 @@ import (
 )
 
 func TestMain(m *testing.M) {
-	if os.Getenv("DARTGO_TEST_REENTRY") == "1" {
+	switch os.Getenv("DARTGO_TEST_REENTRY") {
+	case "1":
 		os.Exit(Run(nil, os.Stdin, os.Stdout, os.Stderr))
+	case "reject":
+		os.Exit(98)
 	}
 	dir, err := os.MkdirTemp("", "dartgo-sdk")
 	if err != nil {
@@ -152,6 +155,7 @@ func TestHandoffRejectsDartgoAlias(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Setenv("DARTGO_DART", dart)
+	t.Setenv("DARTGO_TEST_REENTRY", "reject")
 	var stdout, stderr bytes.Buffer
 	if rc := Run(nil, os.Stdin, &stdout, &stderr); rc != 1 || stdout.Len() != 0 || !strings.Contains(stderr.String(), "dart resolves to dartgo") {
 		t.Fatalf("exit %d, stdout %q, stderr %q", rc, &stdout, &stderr)
@@ -215,6 +219,20 @@ func TestVersionGuardDoesNotSkipRelativePathDart(t *testing.T) {
 	if rc := Run([]string{"--version"}, os.Stdin, &stdout, &stderr); rc != 1 || stdout.Len() != 0 ||
 		!strings.Contains(stderr.String(), "executable found relative to current directory") {
 		t.Fatalf("exit %d, stdout %q, stderr %q", rc, &stdout, &stderr)
+	}
+}
+
+func TestVersionGuardFindsTheUsersFVMDefault(t *testing.T) {
+	testHome := t.TempDir()
+	dart := sdkAt(t, filepath.Join(testHome, "fvm", "default"), "3.0.1", "exit 42")
+	t.Setenv("HOME", testHome)
+	t.Setenv("DARTGO_DART", "")
+	t.Setenv("FLUTTER_ROOT", "")
+	t.Setenv("PATH", filepath.Join(testHome, "empty"))
+	var stdout, stderr bytes.Buffer
+	if rc := Run([]string{"--version"}, os.Stdin, &stdout, &stderr); rc != 42 || stdout.Len() != 0 ||
+		!strings.Contains(stderr.String(), "Dart SDK 3.0.1 is not the pinned") {
+		t.Fatalf("want hand-off to %s: exit %d, stdout %q, stderr %q", dart, rc, &stdout, &stderr)
 	}
 }
 
