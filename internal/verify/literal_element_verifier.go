@@ -5,10 +5,7 @@
 package verify
 
 import (
-	"github.com/codenameakshay/dartgo/internal/ast"
-	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
-	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
 type LiteralElementVerifier interface {
@@ -95,16 +92,16 @@ func (this *literalElementVerifierObj) _checkAssignableToElementType(type_ TypeI
 	if !this.f_typeSystem.IsAssignableTo(type_, elementType, this.self._strictCasts()) {
 		var assignableWhenNullable bool = this.f_typeSystem.IsAssignableTo(type_, this.f_typeSystem.MakeNullable(elementType), this.self._strictCasts())
 		var errorCode DiagnosticWithArguments[func(DartType, DartType) vLocatable] = func() DiagnosticWithArguments[func(DartType, DartType) vLocatable] {
-			_s266 := Rec_AssignableWhenNullable_bool_ForList_bool{ForList: this.f_forList, AssignableWhenNullable: assignableWhenNullable}
-			_ = _s266
+			_s265 := Rec_AssignableWhenNullable_bool_ForList_bool{ForList: this.f_forList, AssignableWhenNullable: assignableWhenNullable}
+			_ = _s265
 			switch {
-			case _s266.ForList == false && _s266.AssignableWhenNullable == false:
+			case _s265.ForList == false && _s265.AssignableWhenNullable == false:
 				return SetElementTypeNotAssignable
-			case _s266.ForList == false && _s266.AssignableWhenNullable == true:
+			case _s265.ForList == false && _s265.AssignableWhenNullable == true:
 				return SetElementTypeNotAssignableNullability
-			case _s266.ForList == true && _s266.AssignableWhenNullable == false:
+			case _s265.ForList == true && _s265.AssignableWhenNullable == false:
 				return ListElementTypeNotAssignable
-			case _s266.ForList == true && _s266.AssignableWhenNullable == true:
+			case _s265.ForList == true && _s265.AssignableWhenNullable == true:
 				return ListElementTypeNotAssignableNullability
 			}
 			panic("unreachable")
@@ -115,10 +112,10 @@ func (this *literalElementVerifierObj) _checkAssignableToElementType(type_ TypeI
 
 func (this *literalElementVerifierObj) _verifyElement(element CollectionElementImpl) {
 	{
-		_s267 := element
-		_ = _s267
+		_s266 := element
+		_ = _s266
 		switch {
-		case rtIs[ASTExpressionImpl](_s267):
+		case rtIs[ASTExpressionImpl](_s266):
 			if this.f_forList || this.f_forSet {
 				if !(rtIs[VoidType](this.f_elementType)) && this.f__errorVerifier.CheckForUseOfVoidResult(element.(ASTExpressionImpl)) {
 					return
@@ -127,18 +124,18 @@ func (this *literalElementVerifierObj) _verifyElement(element CollectionElementI
 			} else {
 				vReport(this.f__diagnosticReporter, ExpressionInMap.At(element.(ASTExpressionImpl)))
 			}
-		case rtIs[ForElementImpl](_s267):
+		case rtIs[ForElementImpl](_s266):
 			this.self._verifyElement(element.(ForElementImpl).Body().(CollectionElementImpl))
-		case rtIs[IfElementImpl](_s267):
+		case rtIs[IfElementImpl](_s266):
 			this.self._verifyElement(element.(IfElementImpl).ThenElement().(CollectionElementImpl))
 			this.self._verifyElement(rtAsNil[CollectionElementImpl](element.(IfElementImpl).ElseElement()))
-		case rtIs[MapLiteralEntryImpl](_s267):
+		case rtIs[MapLiteralEntryImpl](_s266):
 			if this.f_forMap {
 				this.self._verifyMapLiteralEntry(element.(MapLiteralEntryImpl))
 			} else {
 				vReport(this.f__diagnosticReporter, MapEntryNotInMap.At(element.(MapLiteralEntryImpl)))
 			}
-		case rtIs[SpreadElementImpl](_s267):
+		case rtIs[SpreadElementImpl](_s266):
 			var isNullAware bool = element.(SpreadElementImpl).IsNullAware()
 			var expression ASTExpression = element.(SpreadElementImpl).Expression().(ASTExpressionImpl)
 			if this.f_forList || this.f_forSet {
@@ -146,7 +143,7 @@ func (this *literalElementVerifierObj) _verifyElement(element CollectionElementI
 			} else if this.f_forMap {
 				this.self._verifySpreadForMap(isNullAware, expression)
 			}
-		case rtIs[NullAwareElementImpl](_s267):
+		case rtIs[NullAwareElementImpl](_s266):
 			if this.f_forList || this.f_forSet {
 				var valueType TypeImpl = ExpressionImplExtension_typeOrThrow(element.(NullAwareElementImpl).Value().(ASTExpressionImpl))
 				if rtIs[VoidType](valueType) {
@@ -157,7 +154,7 @@ func (this *literalElementVerifierObj) _verifyElement(element CollectionElementI
 			} else {
 				vReport(this.f__diagnosticReporter, ExpressionInMap.At(element.(NullAwareElementImpl)))
 			}
-		case _s267 == nil:
+		case _s266 == nil:
 			break
 		}
 	}

@@ -5,10 +5,7 @@
 package verify
 
 import (
-	"github.com/codenameakshay/dartgo/internal/ast"
-	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
-	"github.com/codenameakshay/dartgo/internal/scanner"
 	"strings"
 )
 
@@ -91,8 +88,8 @@ func (this *inheritanceOverrideVerifierObj) VerifyUnit(unit CompilationUnitImpl,
 		if rtIs[ClassDeclarationImpl](declaration) {
 			var fragment ClassFragmentImpl = rtAsNil[ClassFragmentImpl](declaration.(ClassDeclarationImpl).DeclaredFragment())
 			verifier = new_ClassVerifier(fragment.Element().(ClassElementImpl), fragment, declaration.(ClassDeclarationImpl).NamePart().(ClassNamePartImpl).TypeName(), rtAsNil[LibraryFragmentImpl](unit.DeclaredFragment()).Source(), unit.FeatureSet(), rtAsNil[ImplementsClauseImpl](declaration.(ClassDeclarationImpl).ImplementsClause()), this.f__inheritance, interfaceElementState(fragment.Element().(ClassElementImpl)), library, declaration.(ClassDeclarationImpl).Body().(ClassBodyImpl).Members().(NodeListImpl[ClassMemberImpl]), declaration.(ClassDeclarationImpl), nil, rtTryCast[PrimaryConstructorDeclarationImpl](declaration.(ClassDeclarationImpl).NamePart().(ClassNamePartImpl)), this.self._reportInterfaceConflicts, reporter, func() NamedTypeImpl {
-				if _t240 := rtAsNil[ExtendsClauseImpl](declaration.(ClassDeclarationImpl).ExtendsClause()); _t240 != nil {
-					return _t240.Superclass()
+				if _t239 := rtAsNil[ExtendsClauseImpl](declaration.(ClassDeclarationImpl).ExtendsClause()); _t239 != nil {
+					return _t239.Superclass()
 				}
 				return nil
 			}(), this.self._targetForElement, this.f__typeProvider, this.f__typeSystem, rtAsNil[WithClauseImpl](declaration.(ClassDeclarationImpl).WithClause()))
@@ -127,13 +124,13 @@ func (this *inheritanceOverrideVerifierObj) _reportInterfaceConflicts(element In
 			_ = tsv
 			var target _DiagnosticTarget = interfaceTarget
 			{
-				_s242 := interface_.Declared().Get(conflict.(GetterMethodConflict).Name())
-				_ = _s242
-				if _s242 != nil {
-					var declared InternalExecutableElement = _s242
+				_s241 := interface_.Declared().Get(conflict.(GetterMethodConflict).Name())
+				_ = _s241
+				if _s241 != nil {
+					var declared InternalExecutableElement = _s241
 					target = func() _DiagnosticTarget {
-						if _v243 := this.self._targetForElement(declared); _v243 != nil {
-							return _v243
+						if _v242 := this.self._targetForElement(declared); _v242 != nil {
+							return _v242
 						}
 						return target
 					}()
@@ -174,8 +171,8 @@ func (this *inheritanceOverrideVerifierObj) _targetForFragment(fragment Fragment
 	}
 	var offset *int = fragment.NameOffset()
 	var length *int = func() *int {
-		if _t244 := fragment.Name(); _t244 != nil {
-			return rtPtr(len((*_t244)))
+		if _t243 := fragment.Name(); _t243 != nil {
+			return rtPtr(len((*_t243)))
 		}
 		return nil
 	}()
@@ -187,8 +184,8 @@ func (this *inheritanceOverrideVerifierObj) _targetForFragment(fragment Fragment
 
 func InheritanceOverrideVerifier_missingMustBeOverridden(node CompilationUnitMember) []ExecutableElement {
 	return func() []ExecutableElement {
-		if _v245 := _missingMustBeOverridden.Get(node); _v245 != nil {
-			return _v245
+		if _v244 := _missingMustBeOverridden.Get(node); _v244 != nil {
+			return _v244
 		}
 		return []ExecutableElement{}
 	}()
@@ -196,8 +193,8 @@ func InheritanceOverrideVerifier_missingMustBeOverridden(node CompilationUnitMem
 
 func InheritanceOverrideVerifier_missingOverrides(node CompilationUnitMember) []ExecutableElement {
 	return func() []ExecutableElement {
-		if _v246 := _missingOverrides.Get(node); _v246 != nil {
-			return _v246
+		if _v245 := _missingOverrides.Get(node); _v245 != nil {
+			return _v245
 		}
 		return []ExecutableElement{}
 	}()
@@ -377,13 +374,13 @@ func (this *_classVerifierObj) Verify() bool {
 		this.f_directSuperInterfaces = append(this.f_directSuperInterfaces, rtConvSlice[InterfaceTypeImpl, InterfaceType](element.(MixinElementImpl).SuperclassConstraints())...)
 	}
 	var mixinNodes []ASTNamedType = func() []ASTNamedType {
-		if _v247 := func() NodeList[ASTNamedType] {
-			if _t248 := this.f_withClause; _t248 != nil {
-				return _t248.MixinTypes()
+		if _v246 := func() NodeList[ASTNamedType] {
+			if _t247 := this.f_withClause; _t247 != nil {
+				return _t247.MixinTypes()
 			}
 			return nil
-		}(); _v247 != nil {
-			return _v247.Slice()
+		}(); _v246 != nil {
+			return _v246.Slice()
 		}
 		return []ASTNamedType{}
 	}()
@@ -420,8 +417,8 @@ func (this *_classVerifierObj) Verify() bool {
 				continue
 			}
 			this.self._checkDeclaredMember(member.(MethodDeclarationImpl).Name(), this.f_libraryUri, rtAsNil[ExecutableFragmentImpl](member.(MethodDeclarationImpl).DeclaredFragment()).Element().(ExecutableElementImpl), func() NodeListImpl[FormalParameterImpl] {
-				if _t249 := rtAsNil[FormalParameterListImpl](member.(MethodDeclarationImpl).Parameters()); _t249 != nil {
-					return _t249.Parameters()
+				if _t248 := rtAsNil[FormalParameterListImpl](member.(MethodDeclarationImpl).Parameters()); _t248 != nil {
+					return _t248.Parameters()
 				}
 				return nil
 			}(), -1)
@@ -458,10 +455,10 @@ func (this *_classVerifierObj) Verify() bool {
 					continue
 				}
 				if rtIs[EnumElementImpl](element) && func() *rtOrderedSet[string] {
-					_m250 := rtNewOrderedSet[string]()
-					_m250.Add("values")
-					_m250.Add("values=")
-					return _m250
+					_m249 := rtNewOrderedSet[string]()
+					_m249.Add("values")
+					_m249.Add("values=")
+					return _m249
 				}().Has(name.Name()) {
 					continue
 				}
@@ -548,8 +545,8 @@ func (this *_classVerifierObj) _checkDeclaringFormalParameterFields() {
 	}
 	for _, formalParameter := range primaryConstructor.FormalParameters().Parameters().Slice() {
 		var formalParameterElement FormalParameterElementImpl = func() FormalParameterElementImpl {
-			if _t251 := rtAsNil[FormalParameterFragmentImpl](formalParameter.DeclaredFragment()); _t251 != nil {
-				return _t251.Element().(FormalParameterElementImpl)
+			if _t250 := rtAsNil[FormalParameterFragmentImpl](formalParameter.DeclaredFragment()); _t250 != nil {
+				return _t250.Element().(FormalParameterElementImpl)
 			}
 			return nil
 		}()
@@ -577,16 +574,16 @@ func (this *_classVerifierObj) _checkDirectSuperType(hasEnum func(), notSubtypab
 			return false
 		}
 		func() {
-			if _t252 := hasEnum; _t252 != nil {
-				_t252()
+			if _t251 := hasEnum; _t251 != nil {
+				_t251()
 			}
 		}()
 		return true
 	}
 	if this.f_typeProvider.IsNonSubtypableClass(typeElement) {
 		func() {
-			if _t253 := notSubtypable; _t253 != nil {
-				_t253()
+			if _t252 := notSubtypable; _t252 != nil {
+				_t252()
 			}
 		}()
 		return true
@@ -649,10 +646,10 @@ func (this *_classVerifierObj) _checkForRecursiveInterfaceInheritance(element In
 		return false
 	}
 	{
-		_s254 := this.f_superclass
-		_ = _s254
-		if _s254 != nil {
-			var superclass ASTNamedType = _s254
+		_s253 := this.f_superclass
+		_ = _s253
+		if _s253 != nil {
+			var superclass ASTNamedType = _s253
 			if superclass.Element() == element {
 				vReport(this.f_reporter, RecursiveInterfaceInheritanceExtends.WithArguments()(element.DisplayName()).At(superclass))
 				this.f_interfaceElementState.SetHasReportedRecursiveInterfaceInheritance(true)
@@ -661,10 +658,10 @@ func (this *_classVerifierObj) _checkForRecursiveInterfaceInheritance(element In
 		}
 	}
 	{
-		_s255 := this.f_onClause
-		_ = _s255
-		if _s255 != nil {
-			var onClause MixinOnClause = _s255
+		_s254 := this.f_onClause
+		_ = _s254
+		if _s254 != nil {
+			var onClause MixinOnClause = _s254
 			for _, typeAnnotation := range onClause.SuperclassConstraints().Slice() {
 				if typeAnnotation.Element() == element {
 					vReport(this.f_reporter, RecursiveInterfaceInheritanceOn.WithArguments()(element.DisplayName()).At(typeAnnotation))
@@ -675,10 +672,10 @@ func (this *_classVerifierObj) _checkForRecursiveInterfaceInheritance(element In
 		}
 	}
 	{
-		_s256 := this.f_withClause
-		_ = _s256
-		if _s256 != nil {
-			var withClause WithClause = _s256
+		_s255 := this.f_withClause
+		_ = _s255
+		if _s255 != nil {
+			var withClause WithClause = _s255
 			for _, typeAnnotation := range withClause.MixinTypes().Slice() {
 				if typeAnnotation.Element() == element {
 					vReport(this.f_reporter, RecursiveInterfaceInheritanceWith.WithArguments()(element.DisplayName()).At(typeAnnotation))
@@ -689,10 +686,10 @@ func (this *_classVerifierObj) _checkForRecursiveInterfaceInheritance(element In
 		}
 	}
 	{
-		_s257 := this.f_implementsClause
-		_ = _s257
-		if _s257 != nil {
-			var implementsClause ImplementsClause = _s257
+		_s256 := this.f_implementsClause
+		_ = _s256
+		if _s256 != nil {
+			var implementsClause ImplementsClause = _s256
 			for _, typeAnnotation := range implementsClause.Interfaces().Slice() {
 				if typeAnnotation.Element() == element {
 					vReport(this.f_reporter, RecursiveInterfaceInheritanceImplements.WithArguments()(element.DisplayName()).At(typeAnnotation))
@@ -706,8 +703,8 @@ func (this *_classVerifierObj) _checkForRecursiveInterfaceInheritance(element In
 		return true
 	}
 	func() {
-		if _t258 := this.f_targetForElement(element); _t258 != nil {
-			_t258.Report(RecursiveInterfaceInheritance.WithArguments()(element.DisplayName(), rtJoin(rtMapSeq(cycle, func(e InterfaceElementImpl) string {
+		if _t257 := this.f_targetForElement(element); _t257 != nil {
+			_t257.Report(RecursiveInterfaceInheritance.WithArguments()(element.DisplayName(), rtJoin(rtMapSeq(cycle, func(e InterfaceElementImpl) string {
 				return e.DisplayName()
 			}), ", ")))
 		}
@@ -721,11 +718,11 @@ func (this *_classVerifierObj) _checkIllegalConcreteEnumMemberDeclaration(name A
 		var classElement InterfaceElementImpl = this.self.ClassElement()
 		if rtIs[ClassElementImpl](classElement) && !classElement.(ClassElementImpl).IsDartCoreEnumImpl() || rtIs[EnumElementImpl](classElement) || rtIs[MixinElementImpl](classElement) {
 			if func() *rtOrderedSet[string] {
-				_m259 := rtNewOrderedSet[string]()
-				_m259.Add("index")
-				_m259.Add("hashCode")
-				_m259.Add("==")
-				return _m259
+				_m258 := rtNewOrderedSet[string]()
+				_m258.Add("index")
+				_m258.Add("hashCode")
+				_m258.Add("==")
+				return _m258
 			}().Has(name.Lexeme()) {
 				vReport(this.f_reporter, IllegalConcreteEnumMemberDeclaration.WithArguments()(name.Lexeme()).At(name))
 			}
@@ -774,8 +771,8 @@ func (this *_classVerifierObj) _checkIllegalEnumValuesInheritance() {
 		var getter InternalExecutableElement = this.f_inheritance.GetInherited(this.f_classElement, NewName(rtPtr(this.f_libraryUri), "values"))
 		var setter InternalExecutableElement = this.f_inheritance.GetInherited(this.f_classElement, NewName(rtPtr(this.f_libraryUri), "values="))
 		var inherited InternalExecutableElement = func() InternalExecutableElement {
-			if _v260 := getter; _v260 != nil {
-				return _v260
+			if _v259 := getter; _v259 != nil {
+				return _v259
 			}
 			return setter
 		}()
@@ -805,8 +802,8 @@ func (this *_classVerifierObj) _checkMixinOfEnum(namedType ASTNamedType) bool {
 
 func (this *_classVerifierObj) _isNotImplementedInConcreteSuperClass(name Name) bool {
 	var superElement InterfaceElementImpl = func() InterfaceElementImpl {
-		if _t261 := rtAsNil[InterfaceTypeImpl](this.f_classElement.Supertype()); _t261 != nil {
-			return _t261.Element().(InterfaceElementImpl)
+		if _t260 := rtAsNil[InterfaceTypeImpl](this.f_classElement.Supertype()); _t260 != nil {
+			return _t260.Element().(InterfaceElementImpl)
 		}
 		return nil
 	}()
@@ -827,8 +824,8 @@ func (this *_classVerifierObj) _reportConcreteClassWithAbstractMember(name strin
 				}
 				return ConcreteClassWithAbstractMember
 			}()).WithArguments()(func() string {
-				if _v262 := this.f_classElement.Name(); _v262 != nil {
-					return *_v262
+				if _v261 := this.f_classElement.Name(); _v261 != nil {
+					return *_v261
 				}
 				return ""
 			}(), displayName).At(member))
@@ -911,8 +908,8 @@ func (this *_classVerifierObj) _reportNoCombinedSuperSignature(node MethodDeclar
 		var inferenceError TopLevelInferenceError = fragment.(MethodFragmentImpl).Element().(MethodElementImpl).TypeInferenceError()
 		if rtIs[TopLevelInferenceErrorNoCombinedSuperSignature](inferenceError) {
 			vReport(this.f_reporter, NoCombinedSuperSignature.WithArguments()(inferenceError.(TopLevelInferenceErrorNoCombinedSuperSignature).CandidateSignatures(), func() string {
-				if _v264 := this.f_classElement.Name(); _v264 != nil {
-					return *_v264
+				if _v263 := this.f_classElement.Name(); _v263 != nil {
+					return *_v263
 				}
 				return ""
 			}()).At(node.Name()))
@@ -993,20 +990,20 @@ func (this *_classVerifierObj) _verifyMustBeOverridden() {
 	})...).Items())
 	var locatableDiagnostic vLocatable
 	{
-		_s265 := namesForError
-		_ = _s265
+		_s264 := namesForError
+		_ = _s264
 		switch {
-		case len(_s265) == 1:
-			var member string = _s265[0]
+		case len(_s264) == 1:
+			var member string = _s264[0]
 			locatableDiagnostic = MissingOverrideOfMustBeOverriddenOne.WithArguments()(member)
-		case len(_s265) == 2:
-			var firstMember string = _s265[0]
-			var secondMember string = _s265[1]
+		case len(_s264) == 2:
+			var firstMember string = _s264[0]
+			var secondMember string = _s264[1]
 			locatableDiagnostic = MissingOverrideOfMustBeOverriddenTwo.WithArguments()(firstMember, secondMember)
-		case len(_s265) >= 2:
-			var firstMember string = _s265[0]
-			var secondMember string = _s265[1]
-			var remainingMembers []string = _s265[2 : len(_s265)-0]
+		case len(_s264) >= 2:
+			var firstMember string = _s264[0]
+			var secondMember string = _s264[1]
+			var remainingMembers []string = _s264[2 : len(_s264)-0]
 			locatableDiagnostic = MissingOverrideOfMustBeOverriddenThreePlus.WithArguments()(len(remainingMembers), firstMember, secondMember)
 		default:
 			return

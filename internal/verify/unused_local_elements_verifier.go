@@ -5,10 +5,7 @@
 package verify
 
 import (
-	"github.com/codenameakshay/dartgo/internal/ast"
-	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
-	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
 type GatherUsedLocalElementsVisitor interface {
@@ -139,8 +136,8 @@ func (this *gatherUsedLocalElementsVisitorObj) VisitCatchClause(node CatchClause
 	var stackTraceParameter CatchClauseParameter = node.StackTraceParameter()
 	if exceptionParameter != nil {
 		var element LocalVariableElement = func() LocalVariableElement {
-			if _t338 := exceptionParameter.DeclaredFragment(); _t338 != nil {
-				return _t338.Element().(LocalVariableElement)
+			if _t337 := exceptionParameter.DeclaredFragment(); _t337 != nil {
+				return _t337.Element().(LocalVariableElement)
 			}
 			return nil
 		}()
@@ -151,8 +148,8 @@ func (this *gatherUsedLocalElementsVisitorObj) VisitCatchClause(node CatchClause
 	}
 	if stackTraceParameter != nil {
 		var element LocalVariableElement = func() LocalVariableElement {
-			if _t339 := stackTraceParameter.DeclaredFragment(); _t339 != nil {
-				return _t339.Element().(LocalVariableElement)
+			if _t338 := stackTraceParameter.DeclaredFragment(); _t338 != nil {
+				return _t338.Element().(LocalVariableElement)
 			}
 			return nil
 		}()
@@ -163,8 +160,8 @@ func (this *gatherUsedLocalElementsVisitorObj) VisitCatchClause(node CatchClause
 
 func (this *gatherUsedLocalElementsVisitorObj) VisitClassDeclaration(node ClassDeclaration) {
 	var element ClassElement = func() ClassElement {
-		if _t340 := rtAsNil[ClassFragment](node.DeclaredFragment()); _t340 != nil {
-			return _t340.Element().(ClassElement)
+		if _t339 := rtAsNil[ClassFragment](node.DeclaredFragment()); _t339 != nil {
+			return _t339.Element().(ClassElement)
 		}
 		return nil
 	}()
@@ -179,8 +176,8 @@ func (this *gatherUsedLocalElementsVisitorObj) VisitClassDeclaration(node ClassD
 			this.f__enclosingClass = enclosingClassOld
 		}()
 		this.f__enclosingClass = func() ClassElement {
-			if _t342 := rtAsNil[ClassFragment](node.DeclaredFragment()); _t342 != nil {
-				return _t342.Element().(ClassElement)
+			if _t341 := rtAsNil[ClassFragment](node.DeclaredFragment()); _t341 != nil {
+				return _t341.Element().(ClassElement)
 			}
 			return nil
 		}()
@@ -204,8 +201,8 @@ func (this *gatherUsedLocalElementsVisitorObj) VisitConstructorDeclaration(node 
 
 func (this *gatherUsedLocalElementsVisitorObj) VisitDotShorthandConstructorInvocation(node DotShorthandConstructorInvocation) {
 	this.f_usedElements.AddElement(func() InterfaceElement {
-		if _t343 := node.Element(); _t343 != nil {
-			return rtAsNil[InterfaceElement](_t343.EnclosingElement())
+		if _t342 := node.Element(); _t342 != nil {
+			return rtAsNil[InterfaceElement](_t342.EnclosingElement())
 		}
 		return nil
 	}())
@@ -215,8 +212,8 @@ func (this *gatherUsedLocalElementsVisitorObj) VisitDotShorthandConstructorInvoc
 
 func (this *gatherUsedLocalElementsVisitorObj) VisitDotShorthandInvocation(node DotShorthandInvocation) {
 	this.f_usedElements.AddElement(func() Element {
-		if _t344 := node.MemberName().Element(); _t344 != nil {
-			return _t344.EnclosingElement()
+		if _t343 := node.MemberName().Element(); _t343 != nil {
+			return _t343.EnclosingElement()
 		}
 		return nil
 	}())
@@ -226,8 +223,8 @@ func (this *gatherUsedLocalElementsVisitorObj) VisitDotShorthandInvocation(node 
 
 func (this *gatherUsedLocalElementsVisitorObj) VisitDotShorthandPropertyAccess(node DotShorthandPropertyAccess) {
 	this.f_usedElements.AddElement(func() Element {
-		if _t345 := node.PropertyName().Element(); _t345 != nil {
-			return _t345.EnclosingElement()
+		if _t344 := node.PropertyName().Element(); _t344 != nil {
+			return _t344.EnclosingElement()
 		}
 		return nil
 	}())
@@ -236,14 +233,14 @@ func (this *gatherUsedLocalElementsVisitorObj) VisitDotShorthandPropertyAccess(n
 
 func (this *gatherUsedLocalElementsVisitorObj) VisitEnumConstantDeclaration(node EnumConstantDeclaration) {
 	this.f_usedElements.AddElement(func() ConstructorElement {
-		if _t346 := node.ConstructorElement(); _t346 != nil {
-			return _t346.BaseElement().(ConstructorElement)
+		if _t345 := node.ConstructorElement(); _t345 != nil {
+			return _t345.BaseElement().(ConstructorElement)
 		}
 		return nil
 	}())
 	var argumentList ArgumentList = func() ArgumentList {
-		if _t347 := node.Arguments(); _t347 != nil {
-			return _t347.ArgumentList()
+		if _t346 := node.Arguments(); _t346 != nil {
+			return _t346.ArgumentList()
 		}
 		return nil
 	}()
@@ -260,8 +257,8 @@ func (this *gatherUsedLocalElementsVisitorObj) VisitFunctionDeclaration(node Fun
 			this.f__enclosingExec = enclosingExecOld
 		}()
 		this.f__enclosingExec = func() ExecutableElement {
-			if _t349 := rtAsNil[ExecutableFragment](node.DeclaredFragment()); _t349 != nil {
-				return _t349.Element().(ExecutableElement)
+			if _t348 := rtAsNil[ExecutableFragment](node.DeclaredFragment()); _t348 != nil {
+				return _t348.Element().(ExecutableElement)
 			}
 			return nil
 		}()
@@ -272,8 +269,8 @@ func (this *gatherUsedLocalElementsVisitorObj) VisitFunctionDeclaration(node Fun
 func (this *gatherUsedLocalElementsVisitorObj) VisitFunctionExpression(node FunctionExpression) {
 	if !(rtIs[FunctionDeclaration](node.Parent())) {
 		this.f_usedElements.AddElement(func() ExecutableElement {
-			if _t350 := node.DeclaredFragment(); _t350 != nil {
-				return _t350.Element().(ExecutableElement)
+			if _t349 := node.DeclaredFragment(); _t349 != nil {
+				return _t349.Element().(ExecutableElement)
 			}
 			return nil
 		}())
@@ -331,8 +328,8 @@ func (this *gatherUsedLocalElementsVisitorObj) VisitMethodDeclaration(node Metho
 			this.f__enclosingExec = enclosingExecOld
 		}()
 		this.f__enclosingExec = func() ExecutableElement {
-			if _t353 := rtAsNil[ExecutableFragment](node.DeclaredFragment()); _t353 != nil {
-				return _t353.Element().(ExecutableElement)
+			if _t352 := rtAsNil[ExecutableFragment](node.DeclaredFragment()); _t352 != nil {
+				return _t352.Element().(ExecutableElement)
 			}
 			return nil
 		}()
@@ -389,8 +386,8 @@ func (this *gatherUsedLocalElementsVisitorObj) VisitSimpleIdentifier(node ASTSim
 		element = element.(SubstitutedExecutableElementImpl).BaseElement().(ExecutableElementImpl)
 	}
 	var variable PropertyInducingElement = func() PropertyInducingElement {
-		if _t354 := rtTryCast[PropertyAccessorElement](element); _t354 != nil {
-			return _t354.Variable()
+		if _t353 := rtTryCast[PropertyAccessorElement](element); _t353 != nil {
+			return _t353.Variable()
 		}
 		return nil
 	}()
@@ -419,8 +416,8 @@ func (this *gatherUsedLocalElementsVisitorObj) VisitSimpleIdentifier(node ASTSim
 			}
 		}
 		var enclosingElement Element = func() Element {
-			if _t355 := element; _t355 != nil {
-				return _t355.EnclosingElement()
+			if _t354 := element; _t354 != nil {
+				return _t354.EnclosingElement()
 			}
 			return nil
 		}()
@@ -450,8 +447,8 @@ func (this *gatherUsedLocalElementsVisitorObj) VisitSuperConstructorInvocation(n
 
 func (this *gatherUsedLocalElementsVisitorObj) VisitSuperFormalParameter(node SuperFormalParameter) {
 	var element FormalParameterElement = func() FormalParameterElement {
-		if _t356 := rtAsNil[SuperFormalParameterFragment](node.DeclaredFragment()); _t356 != nil {
-			return _t356.Element().(FormalParameterElement)
+		if _t355 := rtAsNil[SuperFormalParameterFragment](node.DeclaredFragment()); _t355 != nil {
+			return _t355.Element().(FormalParameterElement)
 		}
 		return nil
 	}()
@@ -473,8 +470,8 @@ func (this *gatherUsedLocalElementsVisitorObj) VisitVariableDeclarationList(node
 		}()
 		this.f__enclosingVariableDeclaration = node
 		func() {
-			if _t358 := node.Type(); _t358 != nil {
-				_t358.Accept(this.self)
+			if _t357 := node.Type(); _t357 != nil {
+				_t357.Accept(this.self)
 			}
 		}()
 	}()
@@ -541,10 +538,10 @@ func GatherUsedLocalElementsVisitor__matchParameters(firstList []FormalParameter
 		for _, element := range elements {
 			if element.IsNamed() {
 				{
-					_s359 := element.Name()
-					_ = _s359
-					if _s359 != nil {
-						var name string = (*_s359)
+					_s358 := element.Name()
+					_ = _s358
+					if _s358 != nil {
+						var name string = (*_s358)
 						(func() *rtOrderedMap[string, FormalParameterElement] {
 							if named == nil {
 								named = rtNewOrderedMap[string, FormalParameterElement]()
@@ -565,14 +562,14 @@ func GatherUsedLocalElementsVisitor__matchParameters(firstList []FormalParameter
 		return Rec_F0_FormalParameterElement_F1_PrtOrde_d76629c5{F0: positional, F1: named}
 	}
 	_ = segregate
-	_d362 := segregate(firstList)
+	_d361 := segregate(firstList)
+	_ = _d361
+	var firstPositional []FormalParameterElement = _d361.F0
+	var firstNamed *rtOrderedMap[string, FormalParameterElement] = _d361.F1
+	_d362 := segregate(secondList)
 	_ = _d362
-	var firstPositional []FormalParameterElement = _d362.F0
-	var firstNamed *rtOrderedMap[string, FormalParameterElement] = _d362.F1
-	_d363 := segregate(secondList)
-	_ = _d363
-	var secondPositional []FormalParameterElement = _d363.F0
-	var secondNamed *rtOrderedMap[string, FormalParameterElement] = _d363.F1
+	var secondPositional []FormalParameterElement = _d362.F0
+	var secondNamed *rtOrderedMap[string, FormalParameterElement] = _d362.F1
 	if firstPositional != nil && secondPositional != nil {
 		var positionalLength int = min(len(firstPositional), len(secondPositional))
 		for i := 0; i < positionalLength; i++ {
@@ -582,10 +579,10 @@ func GatherUsedLocalElementsVisitor__matchParameters(firstList []FormalParameter
 	if firstNamed != nil && secondNamed != nil {
 		for _, firstEntry := range firstNamed.Entries() {
 			{
-				_s364 := secondNamed.Get(firstEntry.Key)
-				_ = _s364
-				if _s364 != nil {
-					var second FormalParameterElement = _s364
+				_s363 := secondNamed.Get(firstEntry.Key)
+				_ = _s363
+				if _s363 != nil {
+					var second FormalParameterElement = _s363
 					f(firstEntry.Value, second)
 				}
 			}
@@ -767,8 +764,8 @@ func (this *unusedLocalElementsVerifierObj) VisitForPartsWithDeclarations(node F
 
 func (this *unusedLocalElementsVerifierObj) VisitFunctionDeclaration(node FunctionDeclaration) {
 	var declaredElement ExecutableElement = func() ExecutableElement {
-		if _t365 := rtAsNil[ExecutableFragment](node.DeclaredFragment()); _t365 != nil {
-			return _t365.Element().(ExecutableElement)
+		if _t364 := rtAsNil[ExecutableFragment](node.DeclaredFragment()); _t364 != nil {
+			return _t364.Element().(ExecutableElement)
 		}
 		return nil
 	}()
@@ -790,8 +787,8 @@ func (this *unusedLocalElementsVerifierObj) VisitFunctionTypeAlias(node Function
 
 func (this *unusedLocalElementsVerifierObj) VisitGenericTypeAlias(node GenericTypeAlias) {
 	var declaredElement TypeAliasElement = func() Element {
-		if _t366 := node.DeclaredFragment(); _t366 != nil {
-			return _t366.Element()
+		if _t365 := node.DeclaredFragment(); _t365 != nil {
+			return _t365.Element()
 		}
 		return nil
 	}().(TypeAliasElement)
@@ -801,8 +798,8 @@ func (this *unusedLocalElementsVerifierObj) VisitGenericTypeAlias(node GenericTy
 
 func (this *unusedLocalElementsVerifierObj) VisitMethodDeclaration(node MethodDeclaration) {
 	var declaredElement ExecutableElement = func() ExecutableElement {
-		if _t367 := rtAsNil[ExecutableFragment](node.DeclaredFragment()); _t367 != nil {
-			return _t367.Element().(ExecutableElement)
+		if _t366 := rtAsNil[ExecutableFragment](node.DeclaredFragment()); _t366 != nil {
+			return _t366.Element().(ExecutableElement)
 		}
 		return nil
 	}()
@@ -823,11 +820,11 @@ func (this *unusedLocalElementsVerifierObj) VisitMixinDeclaration(node MixinDecl
 func (this *unusedLocalElementsVerifierObj) VisitPatternVariableDeclaration(node PatternVariableDeclaration) {
 	var outerPatternVariableElements []BindPatternVariableElement = this.f__patternVariableElements
 	var patternVariableElements []BindPatternVariableElement = func() []BindPatternVariableElement {
-		_v368 := []BindPatternVariableElement{}
-		this.f__patternVariableElements = _v368
-		return _v368
+		_v367 := []BindPatternVariableElement{}
+		this.f__patternVariableElements = _v367
+		return _v367
 	}()
-	var _tr369d bool
+	var _tr368d bool
 	func() {
 		defer func() {
 			this.f__patternVariableElements = outerPatternVariableElements
@@ -837,7 +834,7 @@ func (this *unusedLocalElementsVerifierObj) VisitPatternVariableDeclaration(node
 		for _, element := range patternVariableElements {
 			var isUsed bool = rtSetHas[Element](this.f__usedElements.Elements(), element)
 			if isUsed {
-				_tr369d = true
+				_tr368d = true
 				return
 			}
 			if !this.self._isNamedWildcard(element) {
@@ -848,7 +845,7 @@ func (this *unusedLocalElementsVerifierObj) VisitPatternVariableDeclaration(node
 			this.self._reportDiagnosticForElement(UnusedLocalVariable.WithArguments()(element.DisplayName()), element)
 		}
 	}()
-	if _tr369d {
+	if _tr368d {
 		return
 	}
 }
@@ -905,8 +902,8 @@ func (this *unusedLocalElementsVerifierObj) VisitSimpleIdentifier(node ASTSimple
 func (this *unusedLocalElementsVerifierObj) VisitTopLevelVariableDeclaration(node TopLevelVariableDeclaration) {
 	for _, variable := range node.Variables().Variables().Slice() {
 		this.self._visitTopLevelVariableElement(func() VariableElement {
-			if _t371 := rtAsNil[VariableFragment](variable.DeclaredFragment()); _t371 != nil {
-				return _t371.Element().(VariableElement)
+			if _t370 := rtAsNil[VariableFragment](variable.DeclaredFragment()); _t370 != nil {
+				return _t370.Element().(VariableElement)
 			}
 			return nil
 		}().(TopLevelVariableElement))
@@ -1124,28 +1121,28 @@ func (this *unusedLocalElementsVerifierObj) _reportDiagnosticForElement(locatabl
 	if element != nil {
 		var fragment Fragment = element.FirstFragment()
 		vReport(this.f__diagnosticReporter, locatableDiagnostic.AtOffset(func() int {
-			if _v372 := func() *int {
-				if _t373 := fragment.Name(); _t373 != nil {
-					return rtPtr(len((*_t373)))
+			if _v371 := func() *int {
+				if _t372 := fragment.Name(); _t372 != nil {
+					return rtPtr(len((*_t372)))
 				}
 				return nil
-			}(); _v372 != nil {
-				return *_v372
+			}(); _v371 != nil {
+				return *_v371
 			}
 			return 0
 		}(), func() int {
-			if _v374 := func() *int {
-				if _v375 := fragment.NameOffset(); _v375 != nil {
-					return _v375
+			if _v373 := func() *int {
+				if _v374 := fragment.NameOffset(); _v374 != nil {
+					return _v374
 				}
 				return func() *int {
-					if _t376 := fragment.EnclosingFragment(); _t376 != nil {
-						return _t376.NameOffset()
+					if _t375 := fragment.EnclosingFragment(); _t375 != nil {
+						return _t375.NameOffset()
 					}
 					return nil
 				}()
-			}(); _v374 != nil {
-				return *_v374
+			}(); _v373 != nil {
+				return *_v373
 			}
 			return 0
 		}()))

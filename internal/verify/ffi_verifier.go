@@ -5,10 +5,7 @@
 package verify
 
 import (
-	"github.com/codenameakshay/dartgo/internal/ast"
-	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
-	"github.com/codenameakshay/dartgo/internal/scanner"
 	"strings"
 )
 
@@ -150,77 +147,77 @@ var FfiVerifier__nativeCallable string = "NativeCallable"
 var FfiVerifier__opaqueClassName string = "Opaque"
 
 var FfiVerifier__addressOfExtensionNames *rtOrderedSet[string] = func() *rtOrderedSet[string] {
-	_m581 := rtNewOrderedSet[string]()
+	_m600 := rtNewOrderedSet[string]()
 	for _, _x := range FfiVerifier__addressOfCompoundExtensionNames.Items() {
-		_m581.Add(_x)
+		_m600.Add(_x)
 	}
 	for _, _x := range FfiVerifier__addressOfPrimitiveExtensionNames.Items() {
-		_m581.Add(_x)
+		_m600.Add(_x)
 	}
 	for _, _x := range FfiVerifier__addressOfTypedDataExtensionNames.Items() {
-		_m581.Add(_x)
+		_m600.Add(_x)
 	}
-	return _m581
+	return _m600
 }()
 
 var FfiVerifier__addressOfCompoundExtensionNames *rtOrderedSet[string] = func() *rtOrderedSet[string] {
-	_m582 := rtNewOrderedSet[string]()
-	_m582.Add("ArrayAddress")
-	_m582.Add("StructAddress")
-	_m582.Add("UnionAddress")
-	return _m582
+	_m601 := rtNewOrderedSet[string]()
+	_m601.Add("ArrayAddress")
+	_m601.Add("StructAddress")
+	_m601.Add("UnionAddress")
+	return _m601
 }()
 
 var FfiVerifier__addressOfPrimitiveExtensionNames *rtOrderedSet[string] = func() *rtOrderedSet[string] {
-	_m583 := rtNewOrderedSet[string]()
-	_m583.Add("BoolAddress")
-	_m583.Add("DoubleAddress")
-	_m583.Add("IntAddress")
-	return _m583
+	_m602 := rtNewOrderedSet[string]()
+	_m602.Add("BoolAddress")
+	_m602.Add("DoubleAddress")
+	_m602.Add("IntAddress")
+	return _m602
 }()
 
 var FfiVerifier__addressOfTypedDataExtensionNames *rtOrderedSet[string] = func() *rtOrderedSet[string] {
-	_m584 := rtNewOrderedSet[string]()
-	_m584.Add("Float32ListAddress")
-	_m584.Add("Float64ListAddress")
-	_m584.Add("Int16ListAddress")
-	_m584.Add("Int32ListAddress")
-	_m584.Add("Int64ListAddress")
-	_m584.Add("Int8ListAddress")
-	_m584.Add("Uint16ListAddress")
-	_m584.Add("Uint32ListAddress")
-	_m584.Add("Uint64ListAddress")
-	_m584.Add("Uint8ListAddress")
-	return _m584
+	_m603 := rtNewOrderedSet[string]()
+	_m603.Add("Float32ListAddress")
+	_m603.Add("Float64ListAddress")
+	_m603.Add("Int16ListAddress")
+	_m603.Add("Int32ListAddress")
+	_m603.Add("Int64ListAddress")
+	_m603.Add("Int8ListAddress")
+	_m603.Add("Uint16ListAddress")
+	_m603.Add("Uint32ListAddress")
+	_m603.Add("Uint64ListAddress")
+	_m603.Add("Uint8ListAddress")
+	return _m603
 }()
 
 var FfiVerifier__primitiveIntegerNativeTypesFixedSize *rtOrderedSet[string] = func() *rtOrderedSet[string] {
-	_m585 := rtNewOrderedSet[string]()
-	_m585.Add("Int8")
-	_m585.Add("Int16")
-	_m585.Add("Int32")
-	_m585.Add("Int64")
-	_m585.Add("Uint8")
-	_m585.Add("Uint16")
-	_m585.Add("Uint32")
-	_m585.Add("Uint64")
-	return _m585
+	_m604 := rtNewOrderedSet[string]()
+	_m604.Add("Int8")
+	_m604.Add("Int16")
+	_m604.Add("Int32")
+	_m604.Add("Int64")
+	_m604.Add("Uint8")
+	_m604.Add("Uint16")
+	_m604.Add("Uint32")
+	_m604.Add("Uint64")
+	return _m604
 }()
 
 var FfiVerifier__primitiveIntegerNativeTypes *rtOrderedSet[string] = func() *rtOrderedSet[string] {
-	_m586 := rtNewOrderedSet[string]()
+	_m605 := rtNewOrderedSet[string]()
 	for _, _x := range FfiVerifier__primitiveIntegerNativeTypesFixedSize.Items() {
-		_m586.Add(_x)
+		_m605.Add(_x)
 	}
-	_m586.Add("IntPtr")
-	return _m586
+	_m605.Add("IntPtr")
+	return _m605
 }()
 
 var FfiVerifier__primitiveDoubleNativeTypes *rtOrderedSet[string] = func() *rtOrderedSet[string] {
-	_m587 := rtNewOrderedSet[string]()
-	_m587.Add("Float")
-	_m587.Add("Double")
-	return _m587
+	_m606 := rtNewOrderedSet[string]()
+	_m606.Add("Float")
+	_m606.Add("Double")
+	return _m606
 }()
 
 var FfiVerifier__primitiveBoolNativeType string = "Bool"
@@ -243,8 +240,8 @@ func (this *ffiVerifierObj) VisitClassDeclaration(node ClassDeclarationImpl) {
 				this.f_compound = node
 				if ext11_isEmptyStruct(rtAsNil[ClassFragmentImpl](node.DeclaredFragment()).Element().(ClassElementImpl)) {
 					vReport(this.f__diagnosticReporter, EmptyStruct.WithArguments()(node.NamePart().(ClassNamePartImpl).TypeName().Lexeme(), func() string {
-						if _v588 := className; _v588 != nil {
-							return *_v588
+						if _v607 := className; _v607 != nil {
+							return *_v607
 						}
 						return "<null>"
 					}()).At(node.NamePart().(ClassNamePartImpl).TypeName()))
@@ -263,8 +260,8 @@ func (this *ffiVerifierObj) VisitClassDeclaration(node ClassDeclarationImpl) {
 	var checkSupertype func(typename ASTNamedType, subtypeOfStructCode DiagnosticWithArguments[func(string, string) vLocatable])
 	checkSupertype = func(typename ASTNamedType, subtypeOfStructCode DiagnosticWithArguments[func(string, string) vLocatable]) {
 		var superName *string = func() *string {
-			if _t589 := typename.Element(); _t589 != nil {
-				return _t589.Name()
+			if _t608 := typename.Element(); _t608 != nil {
+				return _t608.Name()
 			}
 			return nil
 		}()
@@ -314,8 +311,8 @@ func (this *ffiVerifierObj) VisitFieldDeclaration(node FieldDeclaration) {
 	}
 	for _, declared := range node.Fields().Variables().Slice() {
 		var declaredElement VariableElement = func() VariableElement {
-			if _t590 := rtAsNil[VariableFragment](declared.DeclaredFragment()); _t590 != nil {
-				return _t590.Element().(VariableElement)
+			if _t609 := rtAsNil[VariableFragment](declared.DeclaredFragment()); _t609 != nil {
+				return _t609.Element().(VariableElement)
 			}
 			return nil
 		}()
@@ -357,8 +354,8 @@ func (this *ffiVerifierObj) VisitIndexExpression(node IndexExpressionImpl) {
 func (this *ffiVerifierObj) VisitInstanceCreationExpression(node InstanceCreationExpressionImpl) {
 	var constructor InternalConstructorElement = rtAsNil[InternalConstructorElement](node.ConstructorName().Element())
 	var class_ InterfaceElementImpl = func() InterfaceElementImpl {
-		if _t591 := constructor; _t591 != nil {
-			return _t591.EnclosingElement().(InterfaceElementImpl)
+		if _t610 := constructor; _t610 != nil {
+			return _t610.EnclosingElement().(InterfaceElementImpl)
 		}
 		return nil
 	}()
@@ -375,10 +372,10 @@ func (this *ffiVerifierObj) VisitInstanceCreationExpression(node InstanceCreatio
 func (this *ffiVerifierObj) VisitLibraryDirective(node LibraryDirective) {
 	var hasDefaultAsset bool = false
 	{
-		_s592 := node.Element()
-		_ = _s592
-		if rtIs[LibraryElementImpl](_s592) {
-			var library LibraryElementImpl = _s592.(LibraryElementImpl)
+		_s611 := node.Element()
+		_ = _s611
+		if rtIs[LibraryElementImpl](_s611) {
+			var library LibraryElementImpl = _s611.(LibraryElementImpl)
 			for _, _cv1 := range library.Metadata().(MetadataImpl).Annotations() {
 				annotation := any(_cv1).(ElementAnnotationImpl)
 				var annotationValue DartObject = annotation.ComputeConstantValue()
@@ -478,8 +475,8 @@ func (this *ffiVerifierObj) VisitPropertyAccess(node PropertyAccessImpl) {
 func (this *ffiVerifierObj) VisitTopLevelVariableDeclaration(node TopLevelVariableDeclaration) {
 	for _, declared := range node.Variables().Variables().Slice() {
 		var declaredElement VariableElement = func() VariableElement {
-			if _t593 := rtAsNil[VariableFragment](declared.DeclaredFragment()); _t593 != nil {
-				return _t593.Element().(VariableElement)
+			if _t612 := rtAsNil[VariableFragment](declared.DeclaredFragment()); _t612 != nil {
+				return _t612.Element().(VariableElement)
 			}
 			return nil
 		}()
@@ -500,13 +497,13 @@ func (this *ffiVerifierObj) _canonicalFfiTypeForDartType(dartType TypeImpl) Type
 
 func (this *ffiVerifierObj) _checkFfiNative(declarationElement Element, errorNode ASTToken, formalParameterList FormalParameterList, isExternal bool, metadata NodeList[ASTAnnotation]) {
 	var formalParameters []FormalParameter = func() []FormalParameter {
-		if _v594 := func() NodeList[FormalParameter] {
-			if _t595 := formalParameterList; _t595 != nil {
-				return _t595.Parameters()
+		if _v613 := func() NodeList[FormalParameter] {
+			if _t614 := formalParameterList; _t614 != nil {
+				return _t614.Parameters()
 			}
 			return nil
-		}(); _v594 != nil {
-			return _v594.Slice()
+		}(); _v613 != nil {
+			return _v613.Slice()
 		}
 		return []FormalParameter{}
 	}()
@@ -514,8 +511,8 @@ func (this *ffiVerifierObj) _checkFfiNative(declarationElement Element, errorNod
 	for _, annotation := range declarationElement.Metadata().Annotations() {
 		var annotationValue DartObject = annotation.ComputeConstantValue()
 		var annotationType DartType = func() DartType {
-			if _t596 := annotationValue; _t596 != nil {
-				return _t596.Type()
+			if _t615 := annotationValue; _t615 != nil {
+				return _t615.Type()
 			}
 			return nil
 		}()
@@ -540,9 +537,9 @@ func (this *ffiVerifierObj) _checkFfiNative(declarationElement Element, errorNod
 			}
 		} else {
 			{
-				_s597 := declarationElement
-				_ = _s597
-				if rtIs[TopLevelFunctionElement](_s597) || rtIs[MethodElement](_s597) {
+				_s616 := declarationElement
+				_ = _s616
+				if rtIs[TopLevelFunctionElement](_s616) || rtIs[MethodElement](_s616) {
 					declarationElement = declarationElement.(InternalExecutableElement)
 					var dartSignature FunctionTypeImpl = declarationElement.(InternalExecutableElement).Type().(FunctionTypeImpl)
 					if declarationElement.(InternalExecutableElement).IsStatic() && rtIs[DynamicType](ffiSignature) {
@@ -551,9 +548,9 @@ func (this *ffiVerifierObj) _checkFfiNative(declarationElement Element, errorNod
 								{
 									if !this.lzd_ffiVoidType.Load() {
 										this.lz_FfiVerifier.RLock()
-										_n598 := this.f_ffiVoidType == nil
+										_n617 := this.f_ffiVoidType == nil
 										this.lz_FfiVerifier.RUnlock()
-										if _n598 {
+										if _n617 {
 											_lz := rtAsNil[ClassElementImpl](annotationType.(InterfaceTypeImpl).Element().(InterfaceElementImpl).Library().(LibraryElementImpl).GetClass("Void")).ThisType().(InterfaceTypeImpl)
 											this.lz_FfiVerifier.Lock()
 											if this.f_ffiVoidType == nil {
@@ -624,13 +621,13 @@ func (this *ffiVerifierObj) _checkFfiNativeField(errorToken ASTToken, declaratio
 
 func (this *ffiVerifierObj) _checkFfiNativeFunction(errorToken ASTToken, declarationElement InternalExecutableElement, ffiSignature FunctionTypeImpl, annotationValue DartObject, formalParameters []FormalParameter) {
 	var isLeaf bool = func() bool {
-		if _v599 := func() *bool {
-			if _t600 := annotationValue.GetField(FfiVerifier__isLeafParamName); _t600 != nil {
-				return _t600.ToBoolValue()
+		if _v618 := func() *bool {
+			if _t619 := annotationValue.GetField(FfiVerifier__isLeafParamName); _t619 != nil {
+				return _t619.ToBoolValue()
 			}
 			return nil
-		}(); _v599 != nil {
-			return *_v599
+		}(); _v618 != nil {
+			return *_v618
 		}
 		return false
 	}()
@@ -669,10 +666,10 @@ func (this *ffiVerifierObj) _checkFfiNativeFunction(errorToken ASTToken, declara
 			return
 		}
 		dartType = NewFunctionTypeImpl(nil, func() []InternalFormalParameterElement {
-			var _l602 []InternalFormalParameterElement
-			_l602 = append(_l602, NewFormalParameterElementImpl_synthetic(nil, receiverType.(TypeImpl), ParameterKind_REQUIRED, nil))
-			_l602 = append(_l602, rtConvSlice[InternalFormalParameterElement, FormalParameterElement](dartType.FormalParameters())...)
-			return _l602
+			var _l621 []InternalFormalParameterElement
+			_l621 = append(_l621, NewFormalParameterElementImpl_synthetic(nil, receiverType.(TypeImpl), ParameterKind_REQUIRED, nil))
+			_l621 = append(_l621, rtConvSlice[InternalFormalParameterElement, FormalParameterElement](dartType.FormalParameters())...)
+			return _l621
 		}(), dartType.NullabilitySuffix(), dartType.ReturnType().(TypeImpl), rtConvSlice[TypeParameterElementImpl, TypeParameterElement](dartType.TypeParameters()))
 		ffiParameterTypes = ffiParameterTypes[1:]
 	} else if isInstanceMember {
@@ -682,13 +679,13 @@ func (this *ffiVerifierObj) _checkFfiNativeFunction(errorToken ASTToken, declara
 		}
 		if ext14_isPointer(any(ffiSignature.NormalParameterTypes()[0]).(TypeImpl)) {
 			var receiverType InterfaceType = func() InterfaceType {
-				_s603 := enclosingElement
-				_ = _s603
+				_s622 := enclosingElement
+				_ = _s622
 				switch {
-				case rtIs[InterfaceElement](_s603):
+				case rtIs[InterfaceElement](_s622):
 					return enclosingElement.(InterfaceElement).ThisType().(InterfaceType)
-				case rtIs[ExtensionElement](_s603) && rtIs[InterfaceType](_s603.(ExtensionElement).ExtendedType()):
-					var type_ InterfaceType = _s603.(ExtensionElement).ExtendedType().(InterfaceType)
+				case rtIs[ExtensionElement](_s622) && rtIs[InterfaceType](_s622.(ExtensionElement).ExtendedType()):
+					var type_ InterfaceType = _s622.(ExtensionElement).ExtendedType().(InterfaceType)
 					return type_
 				default:
 					return nil
@@ -744,8 +741,8 @@ func (this *ffiVerifierObj) _extendsNativeFieldWrapperClass1(type_ InterfaceType
 func (this *ffiVerifierObj) _isConst(expr ASTExpression) bool {
 	var computedConstant AttemptedConstantEvaluationResult = expr.ComputeConstantValue()
 	return func() DartObject {
-		if _t604 := computedConstant; _t604 != nil {
-			return _t604.Value()
+		if _t623 := computedConstant; _t623 != nil {
+			return _t623.Value()
 		}
 		return nil
 	}() != nil
@@ -757,16 +754,16 @@ func (this *ffiVerifierObj) _isLeaf(args NodeList[Argument]) bool {
 	}
 	for _, arg := range args.Slice() {
 		if !(rtIs[NamedArgument](arg)) || !rtPtrEq(func() *string {
-			if _t605 := arg.(NamedArgument).CorrespondingParameter(); _t605 != nil {
-				return _t605.Name()
+			if _t624 := arg.(NamedArgument).CorrespondingParameter(); _t624 != nil {
+				return _t624.Name()
 			}
 			return nil
 		}(), FfiVerifier__isLeafParamName) {
 			continue
 		}
 		return func() bool {
-			if _v606 := this.self._maybeGetBoolConstValue(arg.(NamedArgument).ArgumentExpression()); _v606 != nil {
-				return *_v606
+			if _v625 := this.self._maybeGetBoolConstValue(arg.(NamedArgument).ArgumentExpression()); _v625 != nil {
+				return *_v625
 			}
 			return false
 		}()
@@ -872,8 +869,8 @@ func (this *ffiVerifierObj) _isValidTypedData(nativeType InterfaceType, dartType
 	if ext14_isPointer(nativeType) {
 		var elementType DartType = rtSingle(nativeType.TypeArguments())
 		var elementName *string = func() *string {
-			if _t609 := elementType.Element(); _t609 != nil {
-				return _t609.Name()
+			if _t628 := elementType.Element(); _t628 != nil {
+				return _t628.Name()
 			}
 			return nil
 		}()
@@ -900,8 +897,8 @@ func (this *ffiVerifierObj) _maybeGetBoolConstValue(expr ASTExpression) *bool {
 		var element Element = expr.(Identifier).Element()
 		if rtIs[VariableElement](element) && element.(VariableElement).IsConst() {
 			return func() *bool {
-				if _t610 := element.(VariableElement).ComputeConstantValue(); _t610 != nil {
-					return _t610.ToBoolValue()
+				if _t629 := element.(VariableElement).ComputeConstantValue(); _t629 != nil {
+					return _t629.ToBoolValue()
 				}
 				return nil
 			}()
@@ -910,8 +907,8 @@ func (this *ffiVerifierObj) _maybeGetBoolConstValue(expr ASTExpression) *bool {
 			var variable PropertyInducingElement = element.(PropertyAccessorElement).Variable()
 			if variable.IsConst() {
 				return func() *bool {
-					if _t611 := variable.ComputeConstantValue(); _t611 != nil {
-						return _t611.ToBoolValue()
+					if _t630 := variable.ComputeConstantValue(); _t630 != nil {
+						return _t630.ToBoolValue()
 					}
 					return nil
 				}()
@@ -966,13 +963,13 @@ func (this *ffiVerifierObj) _typeForAnnotation(annotation ASTAnnotation) _Primit
 
 func (this *ffiVerifierObj) _validateAbiSpecificIntegerAnnotation(node ClassDeclarationImpl) {
 	if (func() int {
-		if _v612 := func() *int {
-			if _t613 := rtAsNil[TypeParameterListImpl](node.NamePart().(ClassNamePartImpl).TypeParameters()); _t613 != nil {
-				return rtPtr(_t613.Length())
+		if _v631 := func() *int {
+			if _t632 := rtAsNil[TypeParameterListImpl](node.NamePart().(ClassNamePartImpl).TypeParameters()); _t632 != nil {
+				return rtPtr(_t632.Length())
 			}
 			return nil
-		}(); _v612 != nil {
-			return *_v612
+		}(); _v631 != nil {
+			return *_v631
 		}
 		return 0
 	}()) != 0 || node.Body().(ClassBodyImpl).Members().Length() != 1 || !(rtIs[ConstructorDeclaration](rtSingle(node.Body().(ClassBodyImpl).Members().Slice()))) || (any(rtSingle(node.Body().(ClassBodyImpl).Members().Slice())).(ConstructorDeclaration)).ConstKeyword() == nil {
@@ -994,8 +991,8 @@ func (this *ffiVerifierObj) _validateAbiSpecificIntegerMappingAnnotation(errorTo
 	}
 	var annotation ASTAnnotation = rtFirst(ffiPackedAnnotations)
 	var arguments NodeList[Argument] = func() NodeList[Argument] {
-		if _t614 := annotation.Arguments(); _t614 != nil {
-			return _t614.Arguments()
+		if _t633 := annotation.Arguments(); _t633 != nil {
+			return _t633.Arguments()
 		}
 		return nil
 	}()
@@ -1019,19 +1016,19 @@ func (this *ffiVerifierObj) _validateAbiSpecificIntegerMappingAnnotation(errorTo
 		}
 	}
 	var annotationConstant DartObject = func() DartObject {
-		if _t615 := annotation.ElementAnnotation(); _t615 != nil {
-			return _t615.ComputeConstantValue()
+		if _t634 := annotation.ElementAnnotation(); _t634 != nil {
+			return _t634.ComputeConstantValue()
 		}
 		return nil
 	}()
 	var mappingValues *rtOrderedMap[DartObject, DartObject] = func() *rtOrderedMap[DartObject, DartObject] {
-		if _t616 := func() DartObject {
-			if _t617 := annotationConstant; _t617 != nil {
-				return _t617.GetField("mapping")
+		if _t635 := func() DartObject {
+			if _t636 := annotationConstant; _t636 != nil {
+				return _t636.GetField("mapping")
 			}
 			return nil
-		}(); _t616 != nil {
-			return rtMapFromGo(_t616.ToMapValue())
+		}(); _t635 != nil {
+			return rtMapFromGo(_t635.ToMapValue())
 		}
 		return nil
 	}()
@@ -1040,8 +1037,8 @@ func (this *ffiVerifierObj) _validateAbiSpecificIntegerMappingAnnotation(errorTo
 	}
 	for _, nativeType := range mappingValues.Values() {
 		var type_ DartType = func() DartType {
-			if _t618 := nativeType; _t618 != nil {
-				return _t618.Type()
+			if _t637 := nativeType; _t637 != nil {
+				return _t637.Type()
 			}
 			return nil
 		}()
@@ -1057,16 +1054,16 @@ func (this *ffiVerifierObj) _validateAbiSpecificIntegerMappingAnnotation(errorTo
 func (this *ffiVerifierObj) _validateAddressPosition(node ASTExpression, errorNode ASTAstNode) {
 	var parent ASTAstNode = node.Parent()
 	if rtIs[MethodInvocation](parent) && rtIs[MethodElement](parent.(MethodInvocation).MethodName().Element()) && parent.(MethodInvocation).MethodName().Name() == "cast" && rtIs[ClassElement](func() Element {
-		if _t619 := parent.(MethodInvocation).MethodName().Element(); _t619 != nil {
-			return _t619.EnclosingElement()
+		if _t638 := parent.(MethodInvocation).MethodName().Element(); _t638 != nil {
+			return _t638.EnclosingElement()
 		}
 		return nil
 	}()) && ext12_isPointer(parent.(MethodInvocation).MethodName().Element().EnclosingElement()) {
 		parent = parent.(MethodInvocation).Parent()
 	}
 	var grandParent ASTAstNode = func() ASTAstNode {
-		if _t620 := parent; _t620 != nil {
-			return _t620.Parent()
+		if _t639 := parent; _t639 != nil {
+			return _t639.Parent()
 		}
 		return nil
 	}()
@@ -1079,13 +1076,13 @@ func (this *ffiVerifierObj) _validateAddressPrefixedIdentifier(node ASTPrefixedI
 	var errorNode ASTSimpleIdentifier = node.Identifier()
 	this.self._validateAddressPosition(node, errorNode)
 	var extensionName *string = func() *string {
-		if _t621 := func() Element {
-			if _t622 := node.Element(); _t622 != nil {
-				return _t622.EnclosingElement()
+		if _t640 := func() Element {
+			if _t641 := node.Element(); _t641 != nil {
+				return _t641.EnclosingElement()
 			}
 			return nil
-		}(); _t621 != nil {
-			return _t621.Name()
+		}(); _t640 != nil {
+			return _t640.Name()
 		}
 		return nil
 	}()
@@ -1097,13 +1094,13 @@ func (this *ffiVerifierObj) _validateAddressPropertyAccess(node PropertyAccess) 
 	var errorNode ASTSimpleIdentifier = node.PropertyName()
 	this.self._validateAddressPosition(node, errorNode)
 	var extensionName *string = func() *string {
-		if _t623 := func() Element {
-			if _t624 := node.PropertyName().Element(); _t624 != nil {
-				return _t624.EnclosingElement()
+		if _t642 := func() Element {
+			if _t643 := node.PropertyName().Element(); _t643 != nil {
+				return _t643.EnclosingElement()
 			}
 			return nil
-		}(); _t623 != nil {
-			return _t623.Name()
+		}(); _t642 != nil {
+			return _t642.Name()
 		}
 		return nil
 	}()
@@ -1123,32 +1120,32 @@ func (this *ffiVerifierObj) _validateAddressReceiver(node ASTExpression, extensi
 		_ = tsv
 		var arrayOrTypedData ASTExpression = receiver.(IndexExpression).Target()
 		var type_ DartType = func() DartType {
-			if _t626 := arrayOrTypedData; _t626 != nil {
-				return _t626.StaticType()
+			if _t645 := arrayOrTypedData; _t645 != nil {
+				return _t645.StaticType()
 			}
 			return nil
 		}()
 		if func() bool {
-			if _v627 := func() *bool {
-				if _t628 := type_; _t628 != nil {
-					return rtPtr(ext14_isArray(_t628))
+			if _v646 := func() *bool {
+				if _t647 := type_; _t647 != nil {
+					return rtPtr(ext14_isArray(_t647))
 				}
 				return nil
-			}(); _v627 != nil {
-				return *_v627
+			}(); _v646 != nil {
+				return *_v646
 			}
 			return false
 		}() {
 			return
 		}
 		if func() bool {
-			if _v629 := func() *bool {
-				if _t630 := type_; _t630 != nil {
-					return rtPtr(ext14_isTypedData(_t630))
+			if _v648 := func() *bool {
+				if _t649 := type_; _t649 != nil {
+					return rtPtr(ext14_isTypedData(_t649))
 				}
 				return nil
-			}(); _v629 != nil {
-				return *_v629
+			}(); _v648 != nil {
+				return *_v648
 			}
 			return false
 		}() {
@@ -1159,13 +1156,13 @@ func (this *ffiVerifierObj) _validateAddressReceiver(node ASTExpression, extensi
 		var compound ASTSimpleIdentifier = receiver.(ASTPrefixedIdentifier).Prefix()
 		var type_ DartType = compound.StaticType()
 		if func() bool {
-			if _v631 := func() *bool {
-				if _t632 := type_; _t632 != nil {
-					return rtPtr(ext14_isCompoundSubtype(_t632))
+			if _v650 := func() *bool {
+				if _t651 := type_; _t651 != nil {
+					return rtPtr(ext14_isCompoundSubtype(_t651))
 				}
 				return nil
-			}(); _v631 != nil {
-				return *_v631
+			}(); _v650 != nil {
+				return *_v650
 			}
 			return false
 		}() {
@@ -1175,19 +1172,19 @@ func (this *ffiVerifierObj) _validateAddressReceiver(node ASTExpression, extensi
 		_ = tsv
 		var compound ASTExpression = receiver.(PropertyAccess).Target()
 		var type_ DartType = func() DartType {
-			if _t633 := compound; _t633 != nil {
-				return _t633.StaticType()
+			if _t652 := compound; _t652 != nil {
+				return _t652.StaticType()
 			}
 			return nil
 		}()
 		if func() bool {
-			if _v634 := func() *bool {
-				if _t635 := type_; _t635 != nil {
-					return rtPtr(ext14_isCompoundSubtype(_t635))
+			if _v653 := func() *bool {
+				if _t654 := type_; _t654 != nil {
+					return rtPtr(ext14_isCompoundSubtype(_t654))
 				}
 				return nil
-			}(); _v634 != nil {
-				return *_v634
+			}(); _v653 != nil {
+				return *_v653
 			}
 			return false
 		}() {
@@ -1215,13 +1212,13 @@ func (this *ffiVerifierObj) _validateAnnotations(errorNode TypeAnnotation, annot
 	var extraAnnotations []ASTAnnotation = []ASTAnnotation{}
 	for _, annotation := range annotations.Slice() {
 		if ext12_ffiClass(annotation.Element()) != nil || rtPtrEq(func() *bool {
-			if _t636 := func() Element {
-				if _t637 := annotation.Element(); _t637 != nil {
-					return _t637.EnclosingElement()
+			if _t655 := func() Element {
+				if _t656 := annotation.Element(); _t656 != nil {
+					return _t656.EnclosingElement()
 				}
 				return nil
-			}(); _t636 != nil {
-				return rtPtr(ext12_isAbiSpecificIntegerSubclass(_t636))
+			}(); _t655 != nil {
+				return rtPtr(ext12_isAbiSpecificIntegerSubclass(_t655))
 			}
 			return nil
 		}(), true) {
@@ -1252,8 +1249,8 @@ func (this *ffiVerifierObj) _validateAnnotations(errorNode TypeAnnotation, annot
 
 func (this *ffiVerifierObj) _validateAsFunction(node MethodInvocationImpl, element InternalMethodElement) {
 	var typeArguments NodeListImpl[TypeAnnotationImpl] = func() NodeListImpl[TypeAnnotationImpl] {
-		if _t638 := rtAsNil[TypeArgumentListImpl](node.TypeArguments()); _t638 != nil {
-			return _t638.Arguments()
+		if _t657 := rtAsNil[TypeArgumentListImpl](node.TypeArguments()); _t657 != nil {
+			return _t657.Arguments()
 		}
 		return nil
 	}()
@@ -1326,13 +1323,13 @@ func (this *ffiVerifierObj) _validateCompatibleFunctionTypes(direction _FfiTypeC
 func (this *ffiVerifierObj) _validateCompatibleNativeType(direction _FfiTypeCheckDirection, dartType TypeImpl, nativeType TypeImpl, allowFunctions bool, nativeFieldWrappersAsPointer bool) bool {
 	var nativeReturnType _PrimitiveDartType = this.self._primitiveNativeType(nativeType)
 	if nativeReturnType == _PrimitiveDartType_int || (rtIs[InterfaceTypeImpl](nativeType) && rtPtrEq(func() *string {
-		if _t639 := func() InterfaceElementImpl {
-			if _t640 := rtAsNil[InterfaceTypeImpl](nativeType.(InterfaceTypeImpl).Superclass()); _t640 != nil {
-				return _t640.Element().(InterfaceElementImpl)
+		if _t658 := func() InterfaceElementImpl {
+			if _t659 := rtAsNil[InterfaceTypeImpl](nativeType.(InterfaceTypeImpl).Superclass()); _t659 != nil {
+				return _t659.Element().(InterfaceElementImpl)
 			}
 			return nil
-		}(); _t639 != nil {
-			return _t639.Name()
+		}(); _t658 != nil {
+			return _t658.Name()
 		}
 		return nil
 	}(), FfiVerifier__abiSpecificIntegerClassName)) {
@@ -1381,8 +1378,8 @@ func (this *ffiVerifierObj) _validateCreate(node MethodInvocationImpl, errorClas
 
 func (this *ffiVerifierObj) _validateElementAt(node MethodInvocation) {
 	var targetType DartType = func() DartType {
-		if _t641 := node.RealTarget(); _t641 != nil {
-			return _t641.StaticType()
+		if _t660 := node.RealTarget(); _t660 != nil {
+			return _t660.StaticType()
 		}
 		return nil
 	}()
@@ -1437,8 +1434,8 @@ func (this *ffiVerifierObj) _validateFieldsInCompound(node FieldDeclaration) {
 				var errorNode ASTAstNode = fieldType
 				if rtIs[ASTNamedType](fieldType) {
 					var typeArguments NodeList[TypeAnnotation] = func() NodeList[TypeAnnotation] {
-						if _t642 := fieldType.(ASTNamedType).TypeArguments(); _t642 != nil {
-							return _t642.Arguments()
+						if _t661 := fieldType.(ASTNamedType).TypeArguments(); _t661 != nil {
+							return _t661.Arguments()
 						}
 						return nil
 					}()
@@ -1450,52 +1447,52 @@ func (this *ffiVerifierObj) _validateFieldsInCompound(node FieldDeclaration) {
 			}
 			var arrayDimensions int = ext14_arrayDimensions(declaredType.(InterfaceType))
 			var fieldElement VariableElement = func() VariableElement {
-				if _t643 := rtAsNil[VariableFragment](rtFirst(node.Fields().Variables().Slice()).DeclaredFragment()); _t643 != nil {
-					return _t643.Element().(VariableElement)
+				if _t662 := rtAsNil[VariableFragment](rtFirst(node.Fields().Variables().Slice()).DeclaredFragment()); _t662 != nil {
+					return _t662.Element().(VariableElement)
 				}
 				return nil
 			}()
 			var lastElement FieldElement = func() FieldElement {
-				if _t644 := func() []FieldElement {
-					if _t645 := func() []FieldElement {
-						if _t650 := func() []FieldElement {
-							if _t651 := (rtAsNil[ClassElement](func() Element {
-								if _t652 := fieldElement; _t652 != nil {
-									return _t652.EnclosingElement()
+				if _t663 := func() []FieldElement {
+					if _t664 := func() []FieldElement {
+						if _t669 := func() []FieldElement {
+							if _t670 := (rtAsNil[ClassElement](func() Element {
+								if _t671 := fieldElement; _t671 != nil {
+									return _t671.EnclosingElement()
 								}
 								return nil
-							}())); _t651 != nil {
-								return _t651.Fields()
+							}())); _t670 != nil {
+								return _t670.Fields()
 							}
 							return nil
-						}(); _t650 != nil {
-							return rtReversed(_t650)
+						}(); _t669 != nil {
+							return rtReversed(_t669)
 						}
 						return nil
-					}(); _t645 != nil {
-						return rtWhere(_t645, func(field FieldElement) bool {
+					}(); _t664 != nil {
+						return rtWhere(_t664, func(field FieldElement) bool {
 							if field.IsStatic() {
 								return false
 							}
 							if !field.IsExternal() {
 								if !(func() bool {
-									if _v646 := func() *bool {
-										if _t647 := field.Getter(); _t647 != nil {
-											return rtPtr(_t647.IsExternal())
+									if _v665 := func() *bool {
+										if _t666 := field.Getter(); _t666 != nil {
+											return rtPtr(_t666.IsExternal())
 										}
 										return nil
-									}(); _v646 != nil {
-										return *_v646
+									}(); _v665 != nil {
+										return *_v665
 									}
 									return false
 								}()) && !(func() bool {
-									if _v648 := func() *bool {
-										if _t649 := field.Setter(); _t649 != nil {
-											return rtPtr(_t649.IsExternal())
+									if _v667 := func() *bool {
+										if _t668 := field.Setter(); _t668 != nil {
+											return rtPtr(_t668.IsExternal())
 										}
 										return nil
-									}(); _v648 != nil {
-										return *_v648
+									}(); _v667 != nil {
+										return *_v667
 									}
 									return false
 								}()) {
@@ -1506,8 +1503,8 @@ func (this *ffiVerifierObj) _validateFieldsInCompound(node FieldDeclaration) {
 						})
 					}
 					return nil
-				}(); _t644 != nil {
-					return rtFirstOrNull(_t644)
+				}(); _t663 != nil {
+					return rtFirstOrNull(_t663)
 				}
 				return nil
 			}()
@@ -1533,13 +1530,13 @@ func (this *ffiVerifierObj) _validateFromFunction(node MethodInvocationImpl, ele
 	if !this.self._isValidFfiNativeFunctionType(T) {
 		var errorNode ASTAstNode = node.MethodName()
 		var typeArgument TypeAnnotationImpl = func() TypeAnnotationImpl {
-			if _t654 := func() NodeListImpl[TypeAnnotationImpl] {
-				if _t653 := rtAsNil[TypeArgumentListImpl](node.TypeArguments()); _t653 != nil {
-					return _t653.Arguments()
+			if _t673 := func() NodeListImpl[TypeAnnotationImpl] {
+				if _t672 := rtAsNil[TypeArgumentListImpl](node.TypeArguments()); _t672 != nil {
+					return _t672.Arguments()
 				}
 				return nil
-			}(); _t654 != nil {
-				return _t654.OpIndex(0)
+			}(); _t673 != nil {
+				return _t673.OpIndex(0)
 			}
 			return nil
 		}()
@@ -1580,8 +1577,8 @@ func (this *ffiVerifierObj) _validateIsLeafIsConst(node MethodInvocation) {
 		for _, arg := range args.Slice() {
 			if rtIs[NamedArgument](arg) {
 				if rtPtrEq(func() *string {
-					if _t655 := arg.(NamedArgument).CorrespondingParameter(); _t655 != nil {
-						return _t655.Name()
+					if _t674 := arg.(NamedArgument).CorrespondingParameter(); _t674 != nil {
+						return _t674.Name()
 					}
 					return nil
 				}(), FfiVerifier__isLeafParamName) {
@@ -1596,8 +1593,8 @@ func (this *ffiVerifierObj) _validateIsLeafIsConst(node MethodInvocation) {
 
 func (this *ffiVerifierObj) _validateLookupFunction(node MethodInvocationImpl) {
 	var typeArguments NodeListImpl[TypeAnnotationImpl] = func() NodeListImpl[TypeAnnotationImpl] {
-		if _t656 := rtAsNil[TypeArgumentListImpl](node.TypeArguments()); _t656 != nil {
-			return _t656.Arguments()
+		if _t675 := rtAsNil[TypeArgumentListImpl](node.TypeArguments()); _t675 != nil {
+			return _t675.Arguments()
 		}
 		return nil
 	}()
@@ -1637,8 +1634,8 @@ func (this *ffiVerifierObj) _validateNativeAddressOf(node MethodInvocationImpl) 
 		case IdentifierImpl:
 			_ = tsv
 			return func() Element {
-				if _t658 := argument.(IdentifierImpl).Element(); _t658 != nil {
-					return _t658.NonSynthetic()
+				if _t677 := argument.(IdentifierImpl).Element(); _t677 != nil {
+					return _t677.NonSynthetic()
 				}
 				return nil
 			}()
@@ -1651,8 +1648,8 @@ func (this *ffiVerifierObj) _validateNativeAddressOf(node MethodInvocationImpl) 
 		for _, annotation := range referencedElement.Metadata().Annotations() {
 			var value DartObject = annotation.ComputeConstantValue()
 			var annotationType DartType = func() DartType {
-				if _t659 := value; _t659 != nil {
-					return _t659.Type()
+				if _t678 := value; _t678 != nil {
+					return _t678.Type()
 				}
 				return nil
 			}()
@@ -1660,9 +1657,9 @@ func (this *ffiVerifierObj) _validateNativeAddressOf(node MethodInvocationImpl) 
 				var nativeType TypeImpl = any(annotationType.(InterfaceTypeImpl).TypeArguments()[0]).(TypeImpl)
 				if rtIs[FunctionType](nativeType) {
 					{
-						_s660 := targetType
-						_ = _s660
-						if rtIs[InterfaceTypeImpl](_s660) && ext14_isNativeFunction(_s660.(InterfaceTypeImpl)) == true {
+						_s679 := targetType
+						_ = _s679
+						if rtIs[InterfaceTypeImpl](_s679) && ext14_isNativeFunction(_s679.(InterfaceTypeImpl)) == true {
 							var targetFunctionType TypeImpl = any(targetType.(InterfaceTypeImpl).TypeArguments()[0]).(TypeImpl)
 							if !this.f_typeSystem.IsEqualTo(nativeType, targetFunctionType) {
 								vReport(this.f__diagnosticReporter, MustBeASubtype.WithArguments()(FfiVerifier__nativeAddressOf, nativeType, targetFunctionType).At(node))
@@ -1673,19 +1670,19 @@ func (this *ffiVerifierObj) _validateNativeAddressOf(node MethodInvocationImpl) 
 					}
 				} else {
 					{
-						_s661 := rtAsNil[TypeImpl](argument.ArgumentExpression().(ASTExpressionImpl).StaticType())
-						_ = _s661
-						if _s661 != nil && (rtIs[DynamicType](nativeType)) {
-							var staticType TypeImpl = _s661
+						_s680 := rtAsNil[TypeImpl](argument.ArgumentExpression().(ASTExpressionImpl).StaticType())
+						_ = _s680
+						if _s680 != nil && (rtIs[DynamicType](nativeType)) {
+							var staticType TypeImpl = _s680
 							if rtIs[FunctionTypeImpl](staticType) {
 								if rtIs[VoidType](staticType.(FunctionTypeImpl).ReturnType().(TypeImpl)) {
 									staticType = NewFunctionTypeImpl(nil, rtConvSlice[InternalFormalParameterElement, FormalParameterElement](staticType.(FunctionTypeImpl).FormalParameters()), staticType.(FunctionTypeImpl).NullabilitySuffix(), func() InterfaceTypeImpl {
 										{
 											if !this.lzd_ffiVoidType.Load() {
 												this.lz_FfiVerifier.RLock()
-												_n662 := this.f_ffiVoidType == nil
+												_n681 := this.f_ffiVoidType == nil
 												this.lz_FfiVerifier.RUnlock()
-												if _n662 {
+												if _n681 {
 													_lz := rtAsNil[ClassElementImpl](annotationType.(InterfaceTypeImpl).Element().(InterfaceElementImpl).Library().(LibraryElementImpl).GetClass("Void")).ThisType().(InterfaceTypeImpl)
 													this.lz_FfiVerifier.Lock()
 													if this.f_ffiVoidType == nil {
@@ -1710,9 +1707,9 @@ func (this *ffiVerifierObj) _validateNativeAddressOf(node MethodInvocationImpl) 
 									}(), rtConvSlice[TypeParameterElementImpl, TypeParameterElement](staticType.(FunctionTypeImpl).TypeParameters()))
 								}
 								{
-									_s663 := targetType
-									_ = _s663
-									if rtIs[InterfaceTypeImpl](_s663) && ext14_isNativeFunction(_s663.(InterfaceTypeImpl)) == true {
+									_s682 := targetType
+									_ = _s682
+									if rtIs[InterfaceTypeImpl](_s682) && ext14_isNativeFunction(_s682.(InterfaceTypeImpl)) == true {
 										var targetFunctionType TypeImpl = any(targetType.(InterfaceTypeImpl).TypeArguments()[0]).(TypeImpl)
 										if !this.f_typeSystem.IsEqualTo(staticType.(FunctionTypeImpl), targetFunctionType) {
 											vReport(this.f__diagnosticReporter, MustBeASubtype.WithArguments()(FfiVerifier__nativeAddressOf, staticType.(FunctionTypeImpl), targetFunctionType).At(node))
@@ -1741,13 +1738,13 @@ func (this *ffiVerifierObj) _validateNativeAddressOf(node MethodInvocationImpl) 
 
 func (this *ffiVerifierObj) _validateNativeCallable(node InstanceCreationExpressionImpl) {
 	var name string = func() string {
-		if _v664 := func() *string {
-			if _t665 := rtAsNil[ASTSimpleIdentifierImpl](node.ConstructorName().Name()); _t665 != nil {
-				return rtPtr(_t665.String())
+		if _v683 := func() *string {
+			if _t684 := rtAsNil[ASTSimpleIdentifierImpl](node.ConstructorName().Name()); _t684 != nil {
+				return rtPtr(_t684.String())
 			}
 			return nil
-		}(); _v664 != nil {
-			return *_v664
+		}(); _v683 != nil {
+			return *_v683
 		}
 		return ""
 	}()
@@ -1817,16 +1814,16 @@ func (this *ffiVerifierObj) _validatePackedAnnotation(annotations NodeList[ASTAn
 	}
 	var annotation ASTAnnotation = rtFirst(ffiPackedAnnotations)
 	var value *int = func() *int {
-		if _t666 := annotation.ElementAnnotation(); _t666 != nil {
-			return ext17_packedMemberAlignment(_t666)
+		if _t685 := annotation.ElementAnnotation(); _t685 != nil {
+			return ext17_packedMemberAlignment(_t685)
 		}
 		return nil
 	}()
 	if !rtContains([]int{1, 2, 4, 8, 16}, value) {
 		var errorNode ASTAstNode = annotation
 		var arguments NodeList[Argument] = func() NodeList[Argument] {
-			if _t667 := annotation.Arguments(); _t667 != nil {
-				return _t667.Arguments()
+			if _t686 := annotation.Arguments(); _t686 != nil {
+				return _t686.Arguments()
 			}
 			return nil
 		}()
@@ -1860,8 +1857,8 @@ func (this *ffiVerifierObj) _validateRefPropertyAccess(node PropertyAccessImpl) 
 
 func (this *ffiVerifierObj) _validateRefWithFinalizer(node MethodInvocationImpl) {
 	var targetType TypeImpl = func() TypeImpl {
-		if _t668 := rtAsNil[ASTExpressionImpl](node.RealTarget()); _t668 != nil {
-			return ExpressionImplExtension_typeOrThrow(_t668)
+		if _t687 := rtAsNil[ASTExpressionImpl](node.RealTarget()); _t687 != nil {
+			return ExpressionImplExtension_typeOrThrow(_t687)
 		}
 		return nil
 	}()
@@ -1894,20 +1891,20 @@ func (this *ffiVerifierObj) _validateSizeOfAnnotation(errorEntity SyntacticEntit
 		}
 	}
 	var annotation ASTAnnotation = rtFirst(ffiSizeAnnotations)
-	_d669 := func() Rec_F0_int_F1_bool {
-		if _v670 := func() *Rec_F0_int_F1_bool {
-			if _t671 := annotation.ElementAnnotation(); _t671 != nil {
-				return rtPtr(ext17_arraySizeDimensions(_t671))
+	_d688 := func() Rec_F0_int_F1_bool {
+		if _v689 := func() *Rec_F0_int_F1_bool {
+			if _t690 := annotation.ElementAnnotation(); _t690 != nil {
+				return rtPtr(ext17_arraySizeDimensions(_t690))
 			}
 			return nil
-		}(); _v670 != nil {
-			return *_v670
+		}(); _v689 != nil {
+			return *_v689
 		}
 		return Rec_F0_int_F1_bool{F0: []int{}, F1: false}
 	}()
-	_ = _d669
-	var dimensions []int = _d669.F0
-	var variableLength bool = _d669.F1
+	_ = _d688
+	var dimensions []int = _d688.F0
+	var variableLength bool = _d688.F1
 	var annotationDimensions int = len(dimensions)
 	if annotationDimensions != arrayDimensions {
 		vReport(this.f__diagnosticReporter, SizeAnnotationDimensions.At(annotation))
@@ -1920,18 +1917,18 @@ func (this *ffiVerifierObj) _validateSizeOfAnnotation(errorEntity SyntacticEntit
 	var getArgumentNodes func() Rec_F0_AstNode_F1_AstNode
 	getArgumentNodes = func() Rec_F0_AstNode_F1_AstNode {
 		return rtConvRec[Rec_F0_AstNode_F1_AstNode, Rec_F0_NodeList_AstNode_F1_Expression](func() Rec_F0_NodeList_AstNode_F1_Expression {
-			_s672 := annotation.Arguments()
-			_ = _s672
+			_s691 := annotation.Arguments()
+			_ = _s691
 			switch {
-			case rtIs[ArgumentList](_s672) && len(_s672.Arguments().Slice()) == 2 && rtIs[ListLiteral](_s672.Arguments()[0]) && rtIs[NamedArgument](_s672.Arguments()[1]):
-				var dimensions ListLiteral = _s672.Arguments()[0].(ListLiteral)
-				var variableDimension NamedArgument = _s672.Arguments()[1].(NamedArgument)
+			case rtIs[ArgumentList](_s691) && len(_s691.Arguments().Slice()) == 2 && rtIs[ListLiteral](_s691.Arguments()[0]) && rtIs[NamedArgument](_s691.Arguments()[1]):
+				var dimensions ListLiteral = _s691.Arguments()[0].(ListLiteral)
+				var variableDimension NamedArgument = _s691.Arguments()[1].(NamedArgument)
 				return Rec_F0_NodeList_AstNode_F1_Expression{F0: dimensions.Elements(), F1: variableDimension.ArgumentExpression()}
-			case rtIs[ArgumentList](_s672) && len(_s672.Arguments().Slice()) == 1 && rtIs[ListLiteral](_s672.Arguments()[0]):
-				var dimensions ListLiteral = _s672.Arguments()[0].(ListLiteral)
+			case rtIs[ArgumentList](_s691) && len(_s691.Arguments().Slice()) == 1 && rtIs[ListLiteral](_s691.Arguments()[0]):
+				var dimensions ListLiteral = _s691.Arguments()[0].(ListLiteral)
 				return Rec_F0_NodeList_AstNode_F1_Expression{F0: dimensions.Elements(), F1: nil}
-			case rtIs[ArgumentList](_s672):
-				var dimensions NodeList[Argument] = _s672.Arguments()
+			case rtIs[ArgumentList](_s691):
+				var dimensions NodeList[Argument] = _s691.Arguments()
 				return Rec_F0_NodeList_AstNode_F1_Expression{F0: dimensions, F1: nil}
 			default:
 				return Rec_F0_NodeList_AstNode_F1_Expression{F0: nil, F1: nil}
@@ -1939,22 +1936,22 @@ func (this *ffiVerifierObj) _validateSizeOfAnnotation(errorEntity SyntacticEntit
 		}())
 	}
 	_ = getArgumentNodes
-	_d673 := getArgumentNodes()
-	_ = _d673
-	var dimensionsNodes []ASTAstNode = _d673.F0
-	var variableDimensionNode ASTAstNode = _d673.F1
+	_d692 := getArgumentNodes()
+	_ = _d692
+	var dimensionsNodes []ASTAstNode = _d692.F0
+	var variableDimensionNode ASTAstNode = _d692.F1
 	var errorNode ASTAstNode = func() ASTAstNode {
-		if _v674 := variableDimensionNode; _v674 != nil {
-			return _v674
+		if _v693 := variableDimensionNode; _v693 != nil {
+			return _v693
 		}
 		return annotation
 	}()
 	for i := 0; i < len(dimensions); i++ {
 		{
-			_s675 := dimensionsNodes
-			_ = _s675
-			if _s675 != nil {
-				var dimensionsNodes []ASTAstNode = _s675
+			_s694 := dimensionsNodes
+			_ = _s694
+			if _s694 != nil {
+				var dimensionsNodes []ASTAstNode = _s694
 				if len(dimensionsNodes) > i && variableDimensionNode == nil {
 					var node ASTAstNode = dimensionsNodes[i]
 					errorNode = func() ASTAstNode {
@@ -2056,50 +2053,50 @@ func ext18_isPacked(this ASTAnnotation) bool {
 func ext17_arraySizeDimensions(this ElementAnnotation) Rec_F0_int_F1_bool {
 	var value DartObject = this.ComputeConstantValue()
 	var variableDimension *int = func() *int {
-		if _t677 := func() DartObject {
-			if _t678 := value; _t678 != nil {
-				return _t678.GetField("variableDimension")
+		if _t696 := func() DartObject {
+			if _t697 := value; _t697 != nil {
+				return _t697.GetField("variableDimension")
 			}
 			return nil
-		}(); _t677 != nil {
-			return _t677.ToIntValue()
+		}(); _t696 != nil {
+			return _t696.ToIntValue()
 		}
 		return nil
 	}()
 	var variableLength bool = variableDimension != nil
 	var listField DartObject = func() DartObject {
-		if _t679 := value; _t679 != nil {
-			return _t679.GetField("dimensions")
+		if _t698 := value; _t698 != nil {
+			return _t698.GetField("dimensions")
 		}
 		return nil
 	}()
 	if listField != nil {
 		var listValues []int = func() []int {
-			if _t680 := func() []int {
-				if _t681 := func() []*int {
-					if _t682 := listField.ToListValue(); _t682 != nil {
-						return rtMapSeq(_t682, func(dartValue DartObject) *int {
+			if _t699 := func() []int {
+				if _t700 := func() []*int {
+					if _t701 := listField.ToListValue(); _t701 != nil {
+						return rtMapSeq(_t701, func(dartValue DartObject) *int {
 							return dartValue.ToIntValue()
 						})
 					}
 					return nil
-				}(); _t681 != nil {
-					return rtWhereType[int](_t681)
+				}(); _t700 != nil {
+					return rtWhereType[int](_t700)
 				}
 				return nil
-			}(); _t680 != nil {
-				return rtCopy(_t680)
+			}(); _t699 != nil {
+				return rtCopy(_t699)
 			}
 			return nil
 		}()
 		if listValues != nil {
 			return Rec_F0_int_F1_bool{F0: func() []int {
-				var _l683 []int
+				var _l702 []int
 				if variableLength {
-					_l683 = append(_l683, (*variableDimension))
+					_l702 = append(_l702, (*variableDimension))
 				}
-				_l683 = append(_l683, listValues...)
-				return _l683
+				_l702 = append(_l702, listValues...)
+				return _l702
 			}(), F1: variableLength}
 		}
 	}
@@ -2107,13 +2104,13 @@ func ext17_arraySizeDimensions(this ElementAnnotation) Rec_F0_int_F1_bool {
 	var result []int = []int{}
 	for _, dimensionFieldName := range dimensionFieldNames {
 		var dimensionValue *int = func() *int {
-			if _t684 := func() DartObject {
-				if _t685 := value; _t685 != nil {
-					return _t685.GetField(dimensionFieldName)
+			if _t703 := func() DartObject {
+				if _t704 := value; _t704 != nil {
+					return _t704.GetField(dimensionFieldName)
 				}
 				return nil
-			}(); _t684 != nil {
-				return _t684.ToIntValue()
+			}(); _t703 != nil {
+				return _t703.ToIntValue()
 			}
 			return nil
 		}()
@@ -2132,8 +2129,8 @@ func ext17_isArray(this ElementAnnotation) bool {
 func ext17_isNativeLeaf(this ElementAnnotation) bool {
 	var annotationValue DartObject = this.ComputeConstantValue()
 	var annotationType DartType = func() DartType {
-		if _t686 := annotationValue; _t686 != nil {
-			return _t686.Type()
+		if _t705 := annotationValue; _t705 != nil {
+			return _t705.Type()
 		}
 		return nil
 	}()
@@ -2144,13 +2141,13 @@ func ext17_isNativeLeaf(this ElementAnnotation) bool {
 		return false
 	}
 	return func() bool {
-		if _v687 := func() *bool {
-			if _t688 := annotationValue.GetField(FfiVerifier__isLeafParamName); _t688 != nil {
-				return _t688.ToBoolValue()
+		if _v706 := func() *bool {
+			if _t707 := annotationValue.GetField(FfiVerifier__isLeafParamName); _t707 != nil {
+				return _t707.ToBoolValue()
 			}
 			return nil
-		}(); _v687 != nil {
-			return *_v687
+		}(); _v706 != nil {
+			return *_v706
 		}
 		return false
 	}()
@@ -2164,13 +2161,13 @@ func ext17_isPacked(this ElementAnnotation) bool {
 func ext17_packedMemberAlignment(this ElementAnnotation) *int {
 	var value DartObject = this.ComputeConstantValue()
 	return func() *int {
-		if _t689 := func() DartObject {
-			if _t690 := value; _t690 != nil {
-				return _t690.GetField("memberAlignment")
+		if _t708 := func() DartObject {
+			if _t709 := value; _t709 != nil {
+				return _t709.GetField("memberAlignment")
 			}
 			return nil
-		}(); _t689 != nil {
-			return _t689.ToIntValue()
+		}(); _t708 != nil {
+			return _t708.ToIntValue()
 		}
 		return nil
 	}()
@@ -2564,12 +2561,12 @@ func ext15_flattenVarArgs(this []TypeImpl) []TypeImpl {
 		return this
 	}
 	return func() []TypeImpl {
-		var _l693 []TypeImpl
-		_l693 = append(_l693, rtTake(this, len(this)-1)...)
+		var _l712 []TypeImpl
+		_l712 = append(_l712, rtTake(this, len(this)-1)...)
 		for _, _cv2 := range typeArgument.(RecordTypeImpl).PositionalFields() {
 			field := any(_cv2).(RecordTypePositionalFieldImpl)
-			_l693 = append(_l693, field.Type().(TypeImpl))
+			_l712 = append(_l712, field.Type().(TypeImpl))
 		}
-		return _l693
+		return _l712
 	}()
 }

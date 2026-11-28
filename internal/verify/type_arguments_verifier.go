@@ -5,10 +5,7 @@
 package verify
 
 import (
-	"github.com/codenameakshay/dartgo/internal/ast"
-	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
-	"github.com/codenameakshay/dartgo/internal/scanner"
 	"strconv"
 )
 
@@ -95,11 +92,11 @@ func (this *typeArgumentsVerifierObj) CheckConstructorReference(node Constructor
 		return
 	}
 	var typeArguments []TypeImpl = func() []TypeImpl {
-		var _l320 []TypeImpl
+		var _l319 []TypeImpl
 		for _, type_ := range typeArgumentList.Arguments().Slice() {
-			_l320 = append(_l320, rtAsNil[TypeImpl](type_.Type()))
+			_l319 = append(_l319, rtAsNil[TypeImpl](type_.Type()))
 		}
-		return _l320
+		return _l319
 	}()
 	if len(typeArguments) != len(typeParameters) {
 		return
@@ -139,14 +136,14 @@ func (this *typeArgumentsVerifierObj) CheckEnumConstantDeclaration(node EnumCons
 		}
 	}
 	var typeArgumentList TypeArgumentListImpl = func() TypeArgumentListImpl {
-		if _t321 := rtAsNil[EnumConstantArgumentsImpl](node.Arguments()); _t321 != nil {
-			return rtAsNil[TypeArgumentListImpl](_t321.TypeArguments())
+		if _t320 := rtAsNil[EnumConstantArgumentsImpl](node.Arguments()); _t320 != nil {
+			return rtAsNil[TypeArgumentListImpl](_t320.TypeArguments())
 		}
 		return nil
 	}()
 	var typeArgumentNodes NodeListImpl[TypeAnnotationImpl] = func() NodeListImpl[TypeAnnotationImpl] {
-		if _t322 := typeArgumentList; _t322 != nil {
-			return _t322.Arguments()
+		if _t321 := typeArgumentList; _t321 != nil {
+			return _t321.Arguments()
 		}
 		return nil
 	}()
@@ -168,13 +165,13 @@ func (this *typeArgumentsVerifierObj) CheckEnumConstantDeclaration(node EnumCons
 		bound = substitution.SubstituteType(bound, false)
 		if !this.self._typeSystem().IsSubtypeOf(typeArgument, bound) {
 			var errorTarget SyntacticEntity = func() SyntacticEntity {
-				if _v323 := func() TypeAnnotationImpl {
-					if _t324 := typeArgumentNodes; _t324 != nil {
-						return _t324.OpIndex(i)
+				if _v322 := func() TypeAnnotationImpl {
+					if _t323 := typeArgumentNodes; _t323 != nil {
+						return _t323.OpIndex(i)
 					}
 					return nil
-				}(); _v323 != nil {
-					return _v323
+				}(); _v322 != nil {
+					return _v322
 				}
 				return node.Name()
 			}()
@@ -185,19 +182,19 @@ func (this *typeArgumentsVerifierObj) CheckEnumConstantDeclaration(node EnumCons
 
 func (this *typeArgumentsVerifierObj) CheckFunctionExpressionInvocation(node FunctionExpressionInvocation) {
 	var functionType DartType = func() DartType {
-		if _v325 := func() FunctionType {
-			if _t326 := node.Element(); _t326 != nil {
-				return _t326.Type()
+		if _v324 := func() FunctionType {
+			if _t325 := node.Element(); _t325 != nil {
+				return _t325.Type()
 			}
 			return nil
-		}(); _v325 != nil {
-			return _v325
+		}(); _v324 != nil {
+			return _v324
 		}
 		return node.Function().StaticType()
 	}()
 	this.self._checkInvocationTypeArguments(func() NodeList[TypeAnnotation] {
-		if _t327 := node.TypeArguments(); _t327 != nil {
-			return _t327.Arguments()
+		if _t326 := node.TypeArguments(); _t326 != nil {
+			return _t326.Arguments()
 		}
 		return nil
 	}(), functionType, node.StaticInvokeType())
@@ -205,8 +202,8 @@ func (this *typeArgumentsVerifierObj) CheckFunctionExpressionInvocation(node Fun
 
 func (this *typeArgumentsVerifierObj) CheckFunctionReference(node FunctionReference) {
 	this.self._checkInvocationTypeArguments(func() NodeList[TypeAnnotation] {
-		if _t328 := node.TypeArguments(); _t328 != nil {
-			return _t328.Arguments()
+		if _t327 := node.TypeArguments(); _t327 != nil {
+			return _t327.Arguments()
 		}
 		return nil
 	}(), node.Function().StaticType(), node.StaticType())
@@ -238,8 +235,8 @@ func (this *typeArgumentsVerifierObj) CheckMapLiteral(node SetOrMapLiteral) {
 
 func (this *typeArgumentsVerifierObj) CheckMethodInvocation(node MethodInvocation) {
 	this.self._checkInvocationTypeArguments(func() NodeList[TypeAnnotation] {
-		if _t329 := node.TypeArguments(); _t329 != nil {
-			return _t329.Arguments()
+		if _t328 := node.TypeArguments(); _t328 != nil {
+			return _t328.Arguments()
 		}
 		return nil
 	}(), node.Function().StaticType(), node.StaticInvokeType())
@@ -470,15 +467,15 @@ func (this *typeArgumentsVerifierObj) _checkTypeArgumentConst(typeAnnotation Typ
 		var parameters FormalParameterList = tsv.Parameters()
 		for _, parameter := range parameters.Parameters().Slice() {
 			{
-				_s331 := parameter
-				_ = _s331
-				if rtIs[RegularFormalParameter](_s331) && _s331.(RegularFormalParameter).FunctionTypedSuffix() == nil && _s331.(RegularFormalParameter).Type() != nil {
-					var typeAnnotation TypeAnnotation = _s331.(RegularFormalParameter).Type()
+				_s330 := parameter
+				_ = _s330
+				if rtIs[RegularFormalParameter](_s330) && _s330.(RegularFormalParameter).FunctionTypedSuffix() == nil && _s330.(RegularFormalParameter).Type() != nil {
+					var typeAnnotation TypeAnnotation = _s330.(RegularFormalParameter).Type()
 					{
-						_s332 := typeAnnotation
-						_ = _s332
-						if rtIs[TypeParameterType](_s332.Type()) {
-							var type_ TypeParameterType = _s332.Type().(TypeParameterType)
+						_s331 := typeAnnotation
+						_ = _s331
+						if rtIs[TypeParameterType](_s331.Type()) {
+							var type_ TypeParameterType = _s331.Type().(TypeParameterType)
 							vReport(this.f__diagnosticReporter, diagnosticCode.WithArguments()(type_.GetDisplayString(true)).At(typeAnnotation))
 						} else {
 							this.self._checkTypeArgumentConst(typeAnnotation, diagnosticCode)
@@ -488,10 +485,10 @@ func (this *typeArgumentsVerifierObj) _checkTypeArgumentConst(typeAnnotation Typ
 			}
 		}
 		{
-			_s333 := returnType
-			_ = _s333
-			if rtIs[TypeAnnotation](_s333) {
-				var type_ DartType = _s333.Type()
+			_s332 := returnType
+			_ = _s332
+			if rtIs[TypeAnnotation](_s332) {
+				var type_ DartType = _s332.Type()
 				if rtIs[TypeParameterType](type_) {
 					vReport(this.f__diagnosticReporter, diagnosticCode.WithArguments()(type_.(TypeParameterType).GetDisplayString(true)).At(returnType))
 				} else {
@@ -505,10 +502,10 @@ func (this *typeArgumentsVerifierObj) _checkTypeArgumentConst(typeAnnotation Typ
 		for _, field := range fields {
 			var typeAnnotation TypeAnnotation = field.Type()
 			{
-				_s334 := typeAnnotation
-				_ = _s334
-				if rtIs[TypeParameterType](_s334.Type()) {
-					var type_ TypeParameterType = _s334.Type().(TypeParameterType)
+				_s333 := typeAnnotation
+				_ = _s333
+				if rtIs[TypeParameterType](_s333.Type()) {
+					var type_ TypeParameterType = _s333.Type().(TypeParameterType)
 					vReport(this.f__diagnosticReporter, diagnosticCode.WithArguments()(type_.GetDisplayString(true)).At(typeAnnotation))
 				} else {
 					this.self._checkTypeArgumentConst(typeAnnotation, diagnosticCode)
@@ -551,16 +548,16 @@ func (this *typeArgumentsVerifierObj) _isMissingTypeArguments(node ASTAstNode, t
 
 func (this *typeArgumentsVerifierObj) _shouldAllowSuperBoundedTypes(namedType ASTNamedType) bool {
 	{
-		_s335 := namedType.Parent()
-		_ = _s335
+		_s334 := namedType.Parent()
+		_ = _s334
 		switch {
-		case (rtIs[ClassTypeAlias](_s335)) || (rtIs[ConstructorName](_s335)) || (rtIs[ExtendsClause](_s335)) || (rtIs[GenericTypeAlias](_s335)) || (rtIs[ImplementsClause](_s335)) || (rtIs[MixinOnClause](_s335)) || (rtIs[WithClause](_s335)):
+		case (rtIs[ClassTypeAlias](_s334)) || (rtIs[ConstructorName](_s334)) || (rtIs[ExtendsClause](_s334)) || (rtIs[GenericTypeAlias](_s334)) || (rtIs[ImplementsClause](_s334)) || (rtIs[MixinOnClause](_s334)) || (rtIs[WithClause](_s334)):
 			return false
 		}
 	}
 	if rtIs[ExtensionTypeElement](func() Element {
-		if _t336 := namedType.Type(); _t336 != nil {
-			return _t336.Element()
+		if _t335 := namedType.Type(); _t335 != nil {
+			return _t335.Element()
 		}
 		return nil
 	}()) {
@@ -571,8 +568,8 @@ func (this *typeArgumentsVerifierObj) _shouldAllowSuperBoundedTypes(namedType AS
 
 func TypeArgumentsVerifier__typeArgumentErrorNode(node ASTNamedType, index int) TypeAnnotation {
 	var typeArguments NodeList[TypeAnnotation] = func() NodeList[TypeAnnotation] {
-		if _t337 := node.TypeArguments(); _t337 != nil {
-			return _t337.Arguments()
+		if _t336 := node.TypeArguments(); _t336 != nil {
+			return _t336.Arguments()
 		}
 		return nil
 	}()

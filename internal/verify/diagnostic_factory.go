@@ -5,10 +5,7 @@
 package verify
 
 import (
-	"github.com/codenameakshay/dartgo/internal/ast"
-	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
-	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
 type DiagnosticFactory interface {
@@ -51,8 +48,8 @@ func (this *diagnosticFactoryObj) DuplicateAssignmentPatternVariable(duplicate A
 func (this *diagnosticFactoryObj) DuplicateDefinition(locatableDiagnostic vLocatable, duplicateFragment FragmentImpl, originalElement ElementImpl) vLocated {
 	var originalFragment Fragment = originalElement.NonSynthetic().FirstFragment()
 	return locatableDiagnostic.WithContextMessages([]DiagnosticMessage{NewDiagnosticMessageImpl(originalFragment.LibraryFragment().Source().FullName(), len((*originalElement.NonSynthetic().Name())), "The first definition of this name.", originalFragment.Offset(), nil)}).AtOffset(len((*duplicateFragment.Name())), func() int {
-		if _v694 := duplicateFragment.NameOffset(); _v694 != nil {
-			return *_v694
+		if _v713 := duplicateFragment.NameOffset(); _v713 != nil {
+			return *_v713
 		}
 		return -1
 	}())
@@ -77,15 +74,15 @@ func (this *diagnosticFactoryObj) DuplicateFieldDefinitionInType(source Source, 
 func (this *diagnosticFactoryObj) DuplicatePatternField(duplicateField PatternField, name string, originalField PatternField, source Source) vLocated {
 	var originalNode PatternFieldName = originalField.Name()
 	var originalTarget ASTToken = func() ASTToken {
-		if _v695 := originalNode.Name(); _v695 != nil {
-			return _v695
+		if _v714 := originalNode.Name(); _v714 != nil {
+			return _v714
 		}
 		return originalNode.Colon()
 	}()
 	var duplicateNode PatternFieldName = duplicateField.Name()
 	var duplicateTarget ASTToken = func() ASTToken {
-		if _v696 := duplicateNode.Name(); _v696 != nil {
-			return _v696
+		if _v715 := duplicateNode.Name(); _v715 != nil {
+			return _v715
 		}
 		return duplicateNode.Colon()
 	}()
@@ -112,13 +109,13 @@ func (this *diagnosticFactoryObj) IncompatibleLint(incompatibleRules *rtOrderedM
 	return IncompatibleLint.WithArguments()(IterableOfStringExtension_quotedAndCommaSeparatedWithAnd(rtMapSeq(incompatibleRules.Values(), func(node YamlScalar) string {
 		return node.Value().(string)
 	})), reference.Value().(string)).WithContextMessages(func() []DiagnosticMessage {
-		var _l697 []DiagnosticMessage
-		for _, _e698 := range incompatibleRules.Entries() {
-			var file string = _e698.Key
-			var incompatible YamlScalar = _e698.Value
-			_l697 = append(_l697, NewDiagnosticMessageImpl(file, incompatible.Span().Length(), "The rule '"+rtStr(incompatible.Value())+"' is enabled here.", incompatible.Span().Start().Offset(), rtPtr(file)))
+		var _l716 []DiagnosticMessage
+		for _, _e717 := range incompatibleRules.Entries() {
+			var file string = _e717.Key
+			var incompatible YamlScalar = _e717.Value
+			_l716 = append(_l716, NewDiagnosticMessageImpl(file, incompatible.Span().Length(), "The rule '"+rtStr(incompatible.Value())+"' is enabled here.", incompatible.Span().Start().Offset(), rtPtr(file)))
 		}
-		return _l697
+		return _l716
 	}()).AtSourceSpan(reference.Span())
 }
 
@@ -126,13 +123,13 @@ func (this *diagnosticFactoryObj) IncompatibleLintFiles(incompatibleRules *rtOrd
 	return IncompatibleLintFiles.WithArguments()(IterableOfStringExtension_quotedAndCommaSeparatedWithAnd(rtMapSeq(incompatibleRules.Values(), func(node YamlScalar) string {
 		return node.Value().(string)
 	})), reference.Value().(string)).WithContextMessages(func() []DiagnosticMessage {
-		var _l699 []DiagnosticMessage
-		for _, _e700 := range incompatibleRules.Entries() {
-			var file string = _e700.Key
-			var incompatible YamlScalar = _e700.Value
-			_l699 = append(_l699, NewDiagnosticMessageImpl(file, incompatible.Span().Length(), "The rule '"+rtStr(incompatible.Value())+"' is enabled here "+"in the file '"+file+"'.", incompatible.Span().Start().Offset(), rtPtr(file)))
+		var _l718 []DiagnosticMessage
+		for _, _e719 := range incompatibleRules.Entries() {
+			var file string = _e719.Key
+			var incompatible YamlScalar = _e719.Value
+			_l718 = append(_l718, NewDiagnosticMessageImpl(file, incompatible.Span().Length(), "The rule '"+rtStr(incompatible.Value())+"' is enabled here "+"in the file '"+file+"'.", incompatible.Span().Start().Offset(), rtPtr(file)))
 		}
-		return _l699
+		return _l718
 	}()).AtSourceSpan(reference.Span())
 }
 
@@ -145,13 +142,13 @@ func (this *diagnosticFactoryObj) IncompatibleLintIncluded(fileCount int, incomp
 		}
 		return "s"
 	}(), reference.Value().(string)).WithContextMessages(func() []DiagnosticMessage {
-		var _l701 []DiagnosticMessage
-		for _, _e702 := range incompatibleRules.Entries() {
-			var file string = _e702.Key
-			var incompatible YamlScalar = _e702.Value
-			_l701 = append(_l701, NewDiagnosticMessageImpl(file, incompatible.Span().Length(), "The rule '"+rtStr(incompatible.Value())+"' is enabled here.", incompatible.Span().Start().Offset(), rtPtr(file)))
+		var _l720 []DiagnosticMessage
+		for _, _e721 := range incompatibleRules.Entries() {
+			var file string = _e721.Key
+			var incompatible YamlScalar = _e721.Value
+			_l720 = append(_l720, NewDiagnosticMessageImpl(file, incompatible.Span().Length(), "The rule '"+rtStr(incompatible.Value())+"' is enabled here.", incompatible.Span().Start().Offset(), rtPtr(file)))
 		}
-		return _l701
+		return _l720
 	}()).AtSourceSpan(reference.Span())
 }
 
@@ -159,34 +156,34 @@ func (this *diagnosticFactoryObj) InvalidOverride(source Source, code Diagnostic
 	var superElement ElementImpl = superMember.NonSynthetic().BaseElement().(ElementImpl)
 	var superLocation FirstFragmentLocation = superElement.FirstFragmentLocation()
 	return code.WithArguments()(func() string {
-		if _v703 := member.EnclosingElement().Name(); _v703 != nil {
-			return *_v703
+		if _v722 := member.EnclosingElement().Name(); _v722 != nil {
+			return *_v722
 		}
 		return "<unknown>"
 	}(), memberName, func() string {
-		if _v704 := superMember.EnclosingElement().Name(); _v704 != nil {
-			return *_v704
+		if _v723 := superMember.EnclosingElement().Name(); _v723 != nil {
+			return *_v723
 		}
 		return "<unknown>"
 	}(), member.Type(), superMember.Type()).WithContextMessages(func() []DiagnosticMessage {
-		var _l705 []DiagnosticMessage
+		var _l724 []DiagnosticMessage
 		if code == InvalidOverride {
-			_l705 = append(_l705, NewDiagnosticMessageImpl(superLocation.LibraryFragment().Source().FullName(), len((*superLocation.Name())), "The member being overridden.", func() int {
-				if _v706 := superLocation.NameOffset(); _v706 != nil {
-					return *_v706
+			_l724 = append(_l724, NewDiagnosticMessageImpl(superLocation.LibraryFragment().Source().FullName(), len((*superLocation.Name())), "The member being overridden.", func() int {
+				if _v725 := superLocation.NameOffset(); _v725 != nil {
+					return *_v725
 				}
 				return -1
 			}(), nil))
 		}
 		if code == InvalidOverrideSetter {
-			_l705 = append(_l705, NewDiagnosticMessageImpl(superLocation.LibraryFragment().Source().FullName(), len((*superLocation.Name())), "The setter being overridden.", func() int {
-				if _v707 := superLocation.NameOffset(); _v707 != nil {
-					return *_v707
+			_l724 = append(_l724, NewDiagnosticMessageImpl(superLocation.LibraryFragment().Source().FullName(), len((*superLocation.Name())), "The setter being overridden.", func() int {
+				if _v726 := superLocation.NameOffset(); _v726 != nil {
+					return *_v726
 				}
 				return -1
 			}(), nil))
 		}
-		return _l705
+		return _l724
 	}()).At(errorNode)
 }
 
@@ -194,8 +191,8 @@ func (this *diagnosticFactoryObj) ReferencedBeforeDeclaration(source Source, ele
 	var name string = nameToken.Lexeme()
 	var locatableDiagnostic vLocatable = ReferencedBeforeDeclaration.WithArguments()(name)
 	var declarationOffset int = func() int {
-		if _v708 := element2.FirstFragment().NameOffset(); _v708 != nil {
-			return *_v708
+		if _v727 := element2.FirstFragment().NameOffset(); _v727 != nil {
+			return *_v727
 		}
 		return -1
 	}()

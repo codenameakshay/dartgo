@@ -5,10 +5,7 @@
 package verify
 
 import (
-	"github.com/codenameakshay/dartgo/internal/ast"
-	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
-	"github.com/codenameakshay/dartgo/internal/scanner"
 	"strings"
 )
 
@@ -55,8 +52,8 @@ func (this *mustCallSuperVerifierObj) CheckMethodDeclaration(node MethodDeclarat
 	}
 	if rtIs[MethodElement](element) && this.self._hasConcreteSuperMethod(element.(MethodElement)) {
 		this.self._verifySuperIsCalled(node, rtPtr((*overriddenName)), func() *string {
-			if _t286 := overridden.EnclosingElement(); _t286 != nil {
-				return _t286.Name()
+			if _t285 := overridden.EnclosingElement(); _t285 != nil {
+				return _t285.Name()
 			}
 			return nil
 		}())
@@ -70,8 +67,8 @@ func (this *mustCallSuperVerifierObj) CheckMethodDeclaration(node MethodDeclarat
 		var inheritedConcreteGetter ExecutableElement = ext6_lookupInheritedConcreteMember(enclosingElement.(ClassElement), element.(GetterElement))
 		if rtIs[GetterElement](inheritedConcreteGetter) {
 			this.self._verifySuperIsCalled(node, rtPtr((*overriddenName)), func() *string {
-				if _t287 := overridden.EnclosingElement(); _t287 != nil {
-					return _t287.Name()
+				if _t286 := overridden.EnclosingElement(); _t286 != nil {
+					return _t286.Name()
 				}
 				return nil
 			}())
@@ -86,8 +83,8 @@ func (this *mustCallSuperVerifierObj) CheckMethodDeclaration(node MethodDeclarat
 				name = name[0 : len(name)-1]
 			}
 			this.self._verifySuperIsCalled(node, rtPtr(name), func() *string {
-				if _t288 := overridden.EnclosingElement(); _t288 != nil {
-					return _t288.Name()
+				if _t287 := overridden.EnclosingElement(); _t287 != nil {
+					return _t287.Name()
 				}
 				return nil
 			}())
@@ -138,8 +135,8 @@ func (this *mustCallSuperVerifierObj) _findOverriddenMemberWithMustCallSuper(ele
 		case GetterElement:
 			_ = tsv
 			member = func() ExecutableElement {
-				if _v290 := ancestor.GetMethod((*name)); _v290 != nil {
-					return _v290
+				if _v289 := ancestor.GetMethod((*name)); _v289 != nil {
+					return _v289
 				}
 				return ancestor.GetGetter((*name))
 			}()
