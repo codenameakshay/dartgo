@@ -366,7 +366,7 @@ extension SemCore on Sem {
       el = n.element;
       if (el is LocalVariableElement || el is FormalParameterElement) {
         usedLocals.add(el!);
-        if (el is FormalParameterElement) todo('list-param-mutation', '${el.name}: the caller does not see the change');
+        if (el is FormalParameterElement && !byRef(el) && !reassignedParams.contains(AliasScan.paramKey(el))) todo('list-param-mutation', '${el.name}: the caller does not see the change');
         return '${renames[el] ?? local(el.name!)} = $value';
       }
       owner = null;

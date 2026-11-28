@@ -41,6 +41,8 @@ type AnnotationImpl interface {
 	Annotation
 	Element() Element
 	SetElementAnnotation(v ElementAnnotationImpl)
+	// SingleStringArgument is the value of the only argument when it is a plain string literal.
+	SingleStringArgument() (string, bool)
 }
 
 type SimpleIdentifier interface {
@@ -162,7 +164,61 @@ type Diagnostic interface{}
 
 type DiagnosticReporter interface{}
 
-type TopLevelInferenceError interface{}
+type TopLevelInferenceError interface {
+	is_TopLevelInferenceError()
+}
+
+type TopLevelInferenceErrorDependencyCycle interface {
+	TopLevelInferenceError
+	Cycle() []string
+	Equal(other any) bool
+}
+
+type TopLevelInferenceErrorNoCombinedSuperSignature interface {
+	TopLevelInferenceError
+	CandidateSignatures() string
+	Equal(other any) bool
+}
+
+type topLevelInferenceErrorDependencyCycleObj struct{ cycle []string }
+
+type topLevelInferenceErrorNoCombinedSuperSignatureObj struct{ candidateSignatures string }
+
+func NewTopLevelInferenceErrorDependencyCycle(cycle []string) TopLevelInferenceErrorDependencyCycle {
+	return &topLevelInferenceErrorDependencyCycleObj{cycle}
+}
+
+func NewTopLevelInferenceErrorNoCombinedSuperSignature(candidateSignatures string) TopLevelInferenceErrorNoCombinedSuperSignature {
+	return &topLevelInferenceErrorNoCombinedSuperSignatureObj{candidateSignatures}
+}
+
+func (*topLevelInferenceErrorDependencyCycleObj) is_TopLevelInferenceError() {}
+
+func (*topLevelInferenceErrorNoCombinedSuperSignatureObj) is_TopLevelInferenceError() {}
+
+func (o *topLevelInferenceErrorDependencyCycleObj) Cycle() []string { return o.cycle }
+
+func (o *topLevelInferenceErrorNoCombinedSuperSignatureObj) CandidateSignatures() string {
+	return o.candidateSignatures
+}
+
+func (o *topLevelInferenceErrorDependencyCycleObj) Equal(other any) bool {
+	x, ok := other.(TopLevelInferenceErrorDependencyCycle)
+	if !ok || len(x.Cycle()) != len(o.cycle) {
+		return false
+	}
+	for i, c := range o.cycle {
+		if x.Cycle()[i] != c {
+			return false
+		}
+	}
+	return true
+}
+
+func (o *topLevelInferenceErrorNoCombinedSuperSignatureObj) Equal(other any) bool {
+	x, ok := other.(TopLevelInferenceErrorNoCombinedSuperSignature)
+	return ok && x.CandidateSignatures() == o.candidateSignatures
+}
 
 type JoinedPatternVariableInconsistency int
 

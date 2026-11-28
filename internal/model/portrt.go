@@ -44,10 +44,7 @@ func (it *rtIter[T]) MoveNext() bool {
 
 func (it *rtIter[T]) Current() T { return it.items[it.pos] }
 
-type rtHashable interface {
-	Equal(other any) bool
-	Hash() int
-}
+type rtHashable = any
 
 func rtTodo[T any](msg string) T { panic("portgen: " + msg) }
 
@@ -121,7 +118,38 @@ func rtEquals(a, b any) bool {
 	if e, ok := a.(interface{ Equal(other any) bool }); ok {
 		return e.Equal(b)
 	}
+	switch x := a.(type) {
+	case *string:
+		y, ok := b.(*string)
+		return ok && (x == nil && y == nil || x != nil && y != nil && *x == *y)
+	case *int:
+		y, ok := b.(*int)
+		return ok && (x == nil && y == nil || x != nil && y != nil && *x == *y)
+	case *bool:
+		y, ok := b.(*bool)
+		return ok && (x == nil && y == nil || x != nil && y != nil && *x == *y)
+	case *float64:
+		y, ok := b.(*float64)
+		return ok && (x == nil && y == nil || x != nil && y != nil && *x == *y)
+	}
+	if ra, rb := reflect.ValueOf(a), reflect.ValueOf(b); ra.Kind() == reflect.Struct && ra.Type() == rb.Type() && rtExportedStruct(ra.Type()) {
+		for i := 0; i < ra.NumField(); i++ {
+			if !rtEquals(ra.Field(i).Interface(), rb.Field(i).Interface()) {
+				return false
+			}
+		}
+		return true
+	}
 	return a == b
+}
+
+func rtExportedStruct(t reflect.Type) bool {
+	for i := 0; i < t.NumField(); i++ {
+		if !t.Field(i).IsExported() {
+			return false
+		}
+	}
+	return true
 }
 
 func rtHash(v any) int {
@@ -141,6 +169,17 @@ func rtHash(v any) int {
 		if x != nil {
 			return rtHash(*x)
 		}
+	case *float64:
+		if x != nil {
+			return rtHash(*x)
+		}
+	}
+	if rv := reflect.ValueOf(v); rv.Kind() == reflect.Struct && rtExportedStruct(rv.Type()) {
+		h := 17
+		for i := 0; i < rv.NumField(); i++ {
+			h = h*31 + rtHash(rv.Field(i).Interface())
+		}
+		return h
 	}
 	if rv := reflect.ValueOf(v); rv.Kind() == reflect.Pointer || rv.Kind() == reflect.Slice && rv.Len() > 0 {
 		return int(rv.Pointer() >> 3)
@@ -985,8 +1024,8 @@ func rtNewHashMap[K rtHashable, V any]() *rtHashMap[K, V] {
 }
 
 func (m *rtHashMap[K, V]) find(k K) int {
-	for _, i := range m.buckets[k.Hash()] {
-		if m.live[i] && m.keys[i].Equal(k) {
+	for _, i := range m.buckets[rtHash(k)] {
+		if m.live[i] && rtEquals(m.keys[i], k) {
 			return i
 		}
 	}
@@ -1015,7 +1054,7 @@ func (m *rtHashMap[K, V]) Put(k K, v V) {
 		m.vals[i] = v
 		return
 	}
-	h := k.Hash()
+	h := rtHash(k)
 	m.buckets[h] = append(m.buckets[h], len(m.keys))
 	m.keys = append(m.keys, k)
 	m.vals = append(m.vals, v)
@@ -1129,8 +1168,8 @@ func rtConvHashSet[To, From rtHashable](s *rtHashSet[From]) *rtHashSet[To] {
 }
 
 func (s *rtHashSet[K]) find(k K) int {
-	for _, i := range s.s.buckets[k.Hash()] {
-		if s.s.live[i] && s.s.keys[i].Equal(k) {
+	for _, i := range s.s.buckets[rtHash(k)] {
+		if s.s.live[i] && rtEquals(s.s.keys[i], k) {
 			return i
 		}
 	}
@@ -1141,7 +1180,7 @@ func (s *rtHashSet[K]) Add(k K) bool {
 	if s.find(k) >= 0 {
 		return false
 	}
-	h := k.Hash()
+	h := rtHash(k)
 	s.s.buckets[h] = append(s.s.buckets[h], len(s.s.keys))
 	s.s.keys = append(s.s.keys, k)
 	s.s.live = append(s.s.live, true)
@@ -1333,5 +1372,7 @@ func rtAddInt(p *int, d int) int {
 	return *p
 }
 
-// rtLazyMu guards the lazily filled caches of translated objects: readers take it shared, the first computed value wins.
-var rtLazyMu sync.RWMutex
+// rtLazyLock guards the lazily filled caches of one object: readers take it shared, the first computed value wins.
+type rtLazyLock = sync.RWMutex
+
+func rtClip[T any](s []T) []T { return s[:len(s):len(s)] }

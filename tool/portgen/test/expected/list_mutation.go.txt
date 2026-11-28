@@ -19,9 +19,9 @@ type holderObj struct {
 }
 func (this *holderObj) is_Holder() {}
 func (this *holderObj) Maybe() []int { return this.f_maybe }
-func (this *holderObj) SetMaybe(v []int) { this.f_maybe = v }
+func (this *holderObj) SetMaybe(v []int) { rtAssertMutable(this.self); this.f_maybe = rtClip(v) }
 func (this *holderObj) ByName() map[string][]int { return this.f_byName }
-func (this *holderObj) SetByName(v map[string][]int) { this.f_byName = v }
+func (this *holderObj) SetByName(v map[string][]int) { rtAssertMutable(this.self); this.f_byName = v }
 func init_Holder(this *holderObj, self Holder) {
 this.self = self
 this.f_byName = map[string][]int{}

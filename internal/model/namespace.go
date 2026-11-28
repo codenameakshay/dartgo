@@ -19,9 +19,12 @@ type namespaceObj struct {
 	f__definedNames map[string]Element
 }
 
-func (this *namespaceObj) is_Namespace()                         {}
-func (this *namespaceObj) _definedNames() map[string]Element     { return this.f__definedNames }
-func (this *namespaceObj) set_definedNames(v map[string]Element) { this.f__definedNames = v }
+func (this *namespaceObj) is_Namespace()                     {}
+func (this *namespaceObj) _definedNames() map[string]Element { return this.f__definedNames }
+func (this *namespaceObj) set_definedNames(v map[string]Element) {
+	rtAssertMutable(this.self)
+	this.f__definedNames = v
+}
 func init_Namespace(this *namespaceObj, self Namespace, definedNames map[string]Element) {
 	this.self = self
 	this.f__definedNames = definedNames
@@ -87,15 +90,15 @@ func (this *namespaceBuilderObj) CreateImportNamespaceForDirective(combinators [
 	var exportedNames map[string]Element = this.self._getExportMapping(importedLibrary)
 	exportedNames = this.self._applyCombinators(exportedNames, combinators)
 	{
-		_s593 := func() *string {
-			if _t594 := prefix; _t594 != nil {
-				return _t594.Name()
+		_s589 := func() *string {
+			if _t590 := prefix; _t590 != nil {
+				return _t590.Name()
 			}
 			return nil
 		}()
-		_ = _s593
-		if _s593 != nil {
-			var name string = (*_s593)
+		_ = _s589
+		if _s589 != nil {
+			var name string = (*_s589)
 			return NewPrefixedNamespace(name, exportedNames)
 		}
 	}
@@ -164,13 +167,13 @@ func (this *namespaceBuilderObj) _getExportMapping(library LibraryElementImpl) m
 
 func (this *namespaceBuilderObj) _hide(definedNames map[string]Element, hiddenNames []string) map[string]Element {
 	var newNames map[string]Element = func() map[string]Element {
-		_m595 := map[string]Element{}
+		_m591 := map[string]Element{}
 		{
-			for _k596, _v597 := range definedNames {
-				_m595[_k596] = _v597
+			for _k592, _v593 := range definedNames {
+				_m591[_k592] = _v593
 			}
 		}
-		return _m595
+		return _m591
 	}()
 	for _, name := range hiddenNames {
 		rtMapRemove[string, Element](newNames, name)
@@ -208,12 +211,15 @@ type prefixedNamespaceObj struct {
 	f__definedNames map[string]Element
 }
 
-func (this *prefixedNamespaceObj) is_PrefixedNamespace()                 {}
-func (this *prefixedNamespaceObj) is_Namespace()                         {}
-func (this *prefixedNamespaceObj) _prefix() string                       { return this.f__prefix }
-func (this *prefixedNamespaceObj) _length() int                          { return this.f__length }
-func (this *prefixedNamespaceObj) _definedNames() map[string]Element     { return this.f__definedNames }
-func (this *prefixedNamespaceObj) set_definedNames(v map[string]Element) { this.f__definedNames = v }
+func (this *prefixedNamespaceObj) is_PrefixedNamespace()             {}
+func (this *prefixedNamespaceObj) is_Namespace()                     {}
+func (this *prefixedNamespaceObj) _prefix() string                   { return this.f__prefix }
+func (this *prefixedNamespaceObj) _length() int                      { return this.f__length }
+func (this *prefixedNamespaceObj) _definedNames() map[string]Element { return this.f__definedNames }
+func (this *prefixedNamespaceObj) set_definedNames(v map[string]Element) {
+	rtAssertMutable(this.self)
+	this.f__definedNames = v
+}
 func init_PrefixedNamespace(this *prefixedNamespaceObj, self PrefixedNamespace, prefix string, definedNames map[string]Element) {
 	this.self = self
 	this.f__definedNames = definedNames

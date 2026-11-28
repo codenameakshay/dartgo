@@ -431,9 +431,11 @@ extension SemExpr on Sem {
     final ty = goType(t);
     final c = fresh('_c');
     final b = StringBuffer('func() $ty { $c := ${expr(e.target)}\n');
+    if (e.isNullAware) b.write('if ${tgtNilTest(c, e.target.staticType)} {\n');
     for (final s in e.cascadeSections) {
       b.write('${cascadeSection(s, c, e.target.staticType)}\n');
     }
+    if (e.isNullAware) b.write('}\n');
     b.write('return $c }()');
     return b.toString();
   }

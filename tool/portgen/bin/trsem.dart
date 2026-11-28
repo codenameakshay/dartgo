@@ -13,6 +13,7 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 
+import '../lib/sem/alias.dart';
 import '../lib/sem/decl.dart';
 import '../lib/sem/sem.dart';
 import '../lib/sem/unit.dart';
@@ -57,6 +58,7 @@ Future<void> main(List<String> argv) async {
       }
     }
     e.value.accept(_Defaults(sem));
+    e.value.accept(_LazyOwners(sem));
   }
   for (final e in units.entries) {
     final only = e.key.only;
@@ -75,6 +77,14 @@ Future<void> main(List<String> argv) async {
     }
   }
 
+  final scan = AliasScan(sem.mutatedParams, sem.aliasSites);
+  for (final e in units.entries) {
+    e.value.accept(scan);
+  }
+  scan.classify();
+  scan.closeForwards();
+  sem.reassignedParams.addAll(scan.reassignedParams);
+  sem.aliasFields.addAll(scan.aliasFields);
   sem.computeWide();
   sem.computeHashed();
   final byFile = <SrcFile, List<Chunk>>{};
@@ -175,6 +185,7 @@ Future<void> main(List<String> argv) async {
     if (seen.add(n)) notes.writeln(n);
   }
   File('$outDir/translation-notes.txt').writeAsStringSync(notes.toString() + stats.toString());
+  File('$outDir/alias-sites.txt').writeAsStringSync(([for (final a in sem.aliasSites) a.toString()]..sort()).join('\n') + '\n');
   final miss = sem.missing.entries.map((e) => '${e.key}\t${e.value}').toList()..sort();
   File('$outDir/missing-types.txt').writeAsStringSync('${miss.join('\n')}\n');
   stderr.writeln('${spec.name}: $total declarations, $clean without translation notes, ${sem.missing.length} untranslated types');
@@ -218,5 +229,21 @@ class _Defaults extends RecursiveAstVisitor<void> {
       if (d != null && el != null) sem.defaults[el] = d.value;
     }
     super.visitFormalParameterList(node);
+  }
+}
+
+class _LazyOwners extends RecursiveAstVisitor<void> {
+  final Sem sem;
+  _LazyOwners(this.sem);
+
+  @override
+  void visitAssignmentExpression(AssignmentExpression node) {
+    if (node.operator.lexeme == '??=') {
+      final w = node.writeElement;
+      final v = w is PropertyAccessorElement ? w.variable : w;
+      final o = v?.enclosingElement;
+      if (v is FieldElement && !v.isStatic && o is InterfaceElement) sem.lazyOwners.add(sem.keyOf(o));
+    }
+    super.visitAssignmentExpression(node);
   }
 }

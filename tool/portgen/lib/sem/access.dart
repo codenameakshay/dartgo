@@ -14,7 +14,8 @@ class Place {
   final DartType? type;
   final bool simple;
   final String? global;
-  Place(this.read, this.write, this.type, {this.simple = false, this.global});
+  final String? lockOwner;
+  Place(this.read, this.write, this.type, {this.simple = false, this.global, this.lockOwner});
 }
 
 extension SemAccess on Sem {
@@ -308,7 +309,18 @@ extension SemAccess on Sem {
   // ---------------------------------------------------------------- assigns
 
   String assignmentExpr(AssignmentExpression e) {
-    final p = placeOf(e.leftHandSide, writeEl: e.writeElement, wt: e.writeType);
+    final g = nullAwareTarget(e);
+    if (g != null) {
+      final t = fresh('_na');
+      final ty = goType(e.staticType);
+      final inner = assignmentExprWith(e, t, g.staticType);
+      return 'func() $ty { if $t := ${expr(g)}; ${tgtNilTest(t, g.staticType)} { return $inner }; return ${zeroOf(e.staticType)} }()';
+    }
+    return assignmentExprWith(e, null, null);
+  }
+
+  String assignmentExprWith(AssignmentExpression e, String? targetOverride, DartType? targetTypeOverride) {
+    final p = placeOf(e.leftHandSide, writeEl: e.writeElement, wt: e.writeType, targetOverride: targetOverride, targetTypeOverride: targetTypeOverride);
     if (e.operator.lexeme == '=' && e.staticType != null) {
       final v = fresh('_v');
       final wt = e.writeType ?? p.type;
@@ -316,11 +328,29 @@ extension SemAccess on Sem {
     }
     final ty = goType(e.writeType);
     final stmt = assignStmt(e, p);
-    if (e.operator.lexeme == '??=' && isFieldPlace(p)) return 'func() $ty { $stmt\nrtLazyMu.RLock()\ndefer rtLazyMu.RUnlock()\nreturn ${p.read} }()';
+    if (e.operator.lexeme == '??=' && isFieldPlace(p)) {
+      final lk = lazyLock(p);
+      return 'func() $ty { $stmt\n$lk.RLock()\ndefer $lk.RUnlock()\nreturn ${p.read} }()';
+    }
     return 'func() $ty { $stmt; return ${p.read} }()';
   }
 
-  String assignmentStmt(AssignmentExpression e) => assignWith(e, lhs: e.leftHandSide);
+  String assignmentStmt(AssignmentExpression e) {
+    final g = nullAwareTarget(e);
+    if (g == null) return assignWith(e, lhs: e.leftHandSide);
+    final t = fresh('_na');
+    return 'if $t := ${expr(g)}; ${tgtNilTest(t, g.staticType)} {\n${assignWith(e, lhs: e.leftHandSide, targetOverride: t, targetTypeOverride: g.staticType)}\n}';
+  }
+
+  /// The receiver of `a?.b = c` (or `a?.b.c = d`): the assignment is skipped when it is null.
+  Expression? nullAwareTarget(AssignmentExpression e) {
+    var l = e.leftHandSide;
+    while (l is ParenthesizedExpression) {
+      l = l.expression;
+    }
+    if (l is! PropertyAccess || l.realTarget is ThisExpression || l.realTarget is SuperExpression) return null;
+    return l.isNullAware || shortCircuits(l.realTarget) ? l.realTarget : null;
+  }
 
   String assignWith(AssignmentExpression e, {String? targetOverride, DartType? targetTypeOverride, required Expression lhs}) {
     final p = placeOf(lhs, writeEl: e.writeElement, wt: e.writeType, targetOverride: targetOverride, targetTypeOverride: targetTypeOverride);
@@ -335,7 +365,8 @@ extension SemAccess on Sem {
       final nilTest = wt is TypeParameterType ? 'any(${p.read}) == nil' : '${p.read} == nil';
       if (isFieldPlace(p)) {
         final v = fresh('_n');
-        return '{\nrtLazyMu.RLock()\n$v := $nilTest\nrtLazyMu.RUnlock()\nif $v {\n_lz := ${exprAs(e.rightHandSide, wt)}\nrtLazyMu.Lock()\nif $nilTest {\n${p.write('_lz')}\n}\nrtLazyMu.Unlock()\n}\n}';
+        final lk = lazyLock(p);
+        return '{\n$lk.RLock()\n$v := $nilTest\n$lk.RUnlock()\nif $v {\n_lz := ${exprAs(e.rightHandSide, wt)}\n$lk.Lock()\nif $nilTest {\n${p.write('_lz')}\n}\n$lk.Unlock()\n}\n}';
       }
       return 'if $nilTest { ${p.write(exprAs(e.rightHandSide, wt))} }';
     }
@@ -365,7 +396,14 @@ extension SemAccess on Sem {
   }
 
   /// A plain Go field of an object (`this.f_x`): the lazily filled caches of the model.
-  bool isFieldPlace(Place p) => p.simple && RegExp(r'^[\w.]+\.f_\w+$').hasMatch(p.read);
+  /// The lock of the object that owns the lazily filled field: one per object, so unrelated objects never wait for each other.
+  String lazyLock(Place p) {
+    final o = p.lockOwner;
+    if (o == null) throw 'lazy field without an owning class: ${p.read}';
+    return '${p.read.substring(0, p.read.lastIndexOf('.f_'))}.lz_$o';
+  }
+
+  bool isFieldPlace(Place p) => p.lockOwner != null && p.simple && RegExp(r'^[\w.]+\.f_\w+$').hasMatch(p.read);
 
   String incDec(Place p, String op) {
     if (p.global != null && goType(p.type) == 'int') return 'rtAddInt(&${p.global}, ${op == '++' ? 1 : -1})';
@@ -452,7 +490,7 @@ extension SemAccess on Sem {
       final c = curClass;
       if (c != null && isField && owner is InterfaceElement && embeds(c, owner) && !v.isAbstract && c is! EnumElement) {
         final n = '$thisName.${field(name)}';
-        return Place(n, (x) => '$n = $x', wt, simple: true);
+        return Place(n, (x) => '$n = ${storeList(v, x)}', wt, simple: true, lockOwner: typeName(owner.name!));
       }
       final t = curExt != null ? thisName : thisRef();
       return Place('$t.${member(name)}()', (x) => '$t.${setter(name)}($x)', wt);
@@ -682,16 +720,27 @@ extension SemAccess on Sem {
     for (final p in canonEl(params)) {
       if (p.isPositional) {
         if (pi < positional.length) {
-          out.add(exprAs(positional[pi++], instType(p, inst)));
+          out.add(byRef(p) ? refArg(positional[pi++], instType(p, inst)) : exprAs(positional[pi++], instType(p, inst)));
         } else {
           out.add(defaultOf(p));
         }
       } else {
         final v = named[p.name];
-        out.add(v != null ? exprAs(v, instType(p, inst)) : defaultOf(p));
+        out.add(v != null ? (byRef(p) ? refArg(v, instType(p, inst)) : exprAs(v, instType(p, inst))) : (byRef(p) ? 'nil' : defaultOf(p)));
       }
     }
     return out.join(', ');
+  }
+
+  /// A list parameter that the function grows or shrinks is passed as a pointer to the caller's slice.
+  bool byRef(FormalParameterElement p) => mutatedParams.contains(AliasScan.paramKey(p));
+
+  String refArg(Expression e, DartType? t) {
+    final x = strip(e);
+    if (x is NullLiteral) return 'nil';
+    final lv = lvalueTextOrNull(x);
+    if (lv != null) return '&$lv';
+    return 'rtPtr(${exprAs(e, t)})';
   }
 
   String argExpr(Expression e, FormalParameterElement p) => exprAs(e, p.type);

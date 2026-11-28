@@ -19,11 +19,14 @@ type notWellBoundedTypeResultObj struct {
 	f_issues      []TypeArgumentIssue
 }
 
-func (this *notWellBoundedTypeResultObj) is_NotWellBoundedTypeResult()    {}
-func (this *notWellBoundedTypeResultObj) is_TypeBoundedResult()           {}
-func (this *notWellBoundedTypeResultObj) ElementName() string             { return this.f_elementName }
-func (this *notWellBoundedTypeResultObj) Issues() []TypeArgumentIssue     { return this.f_issues }
-func (this *notWellBoundedTypeResultObj) SetIssues(v []TypeArgumentIssue) { this.f_issues = v }
+func (this *notWellBoundedTypeResultObj) is_NotWellBoundedTypeResult() {}
+func (this *notWellBoundedTypeResultObj) is_TypeBoundedResult()        {}
+func (this *notWellBoundedTypeResultObj) ElementName() string          { return this.f_elementName }
+func (this *notWellBoundedTypeResultObj) Issues() []TypeArgumentIssue  { return this.f_issues }
+func (this *notWellBoundedTypeResultObj) SetIssues(v []TypeArgumentIssue) {
+	rtAssertMutable(this.self)
+	this.f_issues = v
+}
 func init_NotWellBoundedTypeResult_(this *notWellBoundedTypeResultObj, self NotWellBoundedTypeResult, elementName string, issues []TypeArgumentIssue) {
 	this.self = self
 	this.f_elementName = elementName

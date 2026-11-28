@@ -15,11 +15,12 @@ type nodeObj struct {
 	self Node
 	f_id int
 	f__cache []int
+	lz_Node rtLazyLock
 }
 func (this *nodeObj) is_Node() {}
 func (this *nodeObj) Id() int { return this.f_id }
 func (this *nodeObj) _cache() []int { return this.f__cache }
-func (this *nodeObj) set_cache(v []int) { this.f__cache = v }
+func (this *nodeObj) set_cache(v []int) { rtAssertMutable(this.self); this.f__cache = v }
 func init_Node(this *nodeObj, self Node) {
 this.self = self
 this.f_id = (rtAddInt(&_next, 1) - 1)
@@ -33,20 +34,20 @@ return o
 
 func (this *nodeObj) Values() []int {
 return func() []int { {
-rtLazyMu.RLock()
+this.lz_Node.RLock()
 _n0 := this.f__cache == nil
-rtLazyMu.RUnlock()
+this.lz_Node.RUnlock()
 if _n0 {
 _lz := []int{this.f_id, this.f_id + 1}
-rtLazyMu.Lock()
+this.lz_Node.Lock()
 if this.f__cache == nil {
 this.f__cache = _lz
 }
-rtLazyMu.Unlock()
+this.lz_Node.Unlock()
 }
 }
-rtLazyMu.RLock()
-defer rtLazyMu.RUnlock()
+this.lz_Node.RLock()
+defer this.lz_Node.RUnlock()
 return this.f__cache }()
 }
 

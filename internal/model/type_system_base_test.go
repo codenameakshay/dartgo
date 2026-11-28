@@ -41,19 +41,32 @@ type abstractTypeSystemTestObj struct {
 
 func (this *abstractTypeSystemTestObj) is_AbstractTypeSystemTest() {}
 func (this *abstractTypeSystemTestObj) _hasTestLibrary() bool      { return this.f__hasTestLibrary }
-func (this *abstractTypeSystemTestObj) set_hasTestLibrary(v bool)  { this.f__hasTestLibrary = v }
+func (this *abstractTypeSystemTestObj) set_hasTestLibrary(v bool) {
+	rtAssertMutable(this.self)
+	this.f__hasTestLibrary = v
+}
 func (this *abstractTypeSystemTestObj) AnalysisContext() TestAnalysisContext {
 	return this.f_analysisContext
 }
 func (this *abstractTypeSystemTestObj) SetAnalysisContext(v TestAnalysisContext) {
+	rtAssertMutable(this.self)
 	this.f_analysisContext = v
 }
-func (this *abstractTypeSystemTestObj) TestLibrary() LibraryElementImpl     { return this.f_testLibrary }
-func (this *abstractTypeSystemTestObj) SetTestLibrary(v LibraryElementImpl) { this.f_testLibrary = v }
-func (this *abstractTypeSystemTestObj) TypeProvider() TypeProviderImpl      { return this.f_typeProvider }
-func (this *abstractTypeSystemTestObj) SetTypeProvider(v TypeProviderImpl)  { this.f_typeProvider = v }
-func (this *abstractTypeSystemTestObj) TypeSystem() TypeSystemImpl          { return this.f_typeSystem }
-func (this *abstractTypeSystemTestObj) SetTypeSystem(v TypeSystemImpl)      { this.f_typeSystem = v }
+func (this *abstractTypeSystemTestObj) TestLibrary() LibraryElementImpl { return this.f_testLibrary }
+func (this *abstractTypeSystemTestObj) SetTestLibrary(v LibraryElementImpl) {
+	rtAssertMutable(this.self)
+	this.f_testLibrary = v
+}
+func (this *abstractTypeSystemTestObj) TypeProvider() TypeProviderImpl { return this.f_typeProvider }
+func (this *abstractTypeSystemTestObj) SetTypeProvider(v TypeProviderImpl) {
+	rtAssertMutable(this.self)
+	this.f_typeProvider = v
+}
+func (this *abstractTypeSystemTestObj) TypeSystem() TypeSystemImpl { return this.f_typeSystem }
+func (this *abstractTypeSystemTestObj) SetTypeSystem(v TypeSystemImpl) {
+	rtAssertMutable(this.self)
+	this.f_typeSystem = v
+}
 func init_AbstractTypeSystemTest(this *abstractTypeSystemTestObj, self AbstractTypeSystemTest) {
 	this.self = self
 	this.f__hasTestLibrary = false
@@ -63,8 +76,8 @@ var AbstractTypeSystemTest__testLibraryUri string = "package:test/test.dart"
 
 func (this *abstractTypeSystemTestObj) BuildLibraries(specs map[string]LibrarySpec, externalLibraries map[string]LibraryElementImpl) map[string]LibraryElementImpl {
 	var libraries map[string]LibraryElementImpl = BuildLibrariesFromSpec(this.f_analysisContext.(AnalysisContext), this.f_analysisContext.AnalysisSession(), func() map[string]LibraryElementImpl {
-		if _v653 := externalLibraries; _v653 != nil {
-			return _v653
+		if _v649 := externalLibraries; _v649 != nil {
+			return _v649
 		}
 		return map[string]LibraryElementImpl{"dart:core": this.f_analysisContext.CoreLibrary(), "dart:async": this.f_analysisContext.AsyncLibrary()}
 	}(), this.f_analysisContext.RootReference(), specs)
@@ -127,17 +140,17 @@ func (this *abstractTypeSystemTestObj) WithTypeParameterScope(spec string, opera
 
 func (this *abstractTypeSystemTestObj) _typeParsingScope(libraries []LibraryElementImpl, typeParameters []TypeParameterElementImpl) TypeParsingScope {
 	return NewTypeParsingScope(func() []LibraryElementImpl {
-		if _v654 := libraries; _v654 != nil {
-			return _v654
+		if _v650 := libraries; _v650 != nil {
+			return _v650
 		}
 		return func() []LibraryElementImpl {
-			var _l655 []LibraryElementImpl
-			_l655 = append(_l655, this.f_analysisContext.CoreLibrary())
-			_l655 = append(_l655, this.f_analysisContext.AsyncLibrary())
+			var _l651 []LibraryElementImpl
+			_l651 = append(_l651, this.f_analysisContext.CoreLibrary())
+			_l651 = append(_l651, this.f_analysisContext.AsyncLibrary())
 			if this.f__hasTestLibrary {
-				_l655 = append(_l655, this.f_testLibrary)
+				_l651 = append(_l651, this.f_testLibrary)
 			}
-			return _l655
+			return _l651
 		}()
 	}(), typeParameters)
 }
@@ -162,13 +175,17 @@ type typeParsingScopeObj struct {
 	f__typeParameters []TypeParameterElementImpl
 }
 
-func (this *typeParsingScopeObj) is_TypeParsingScope()                 {}
-func (this *typeParsingScopeObj) _libraries() []LibraryElementImpl     { return this.f__libraries }
-func (this *typeParsingScopeObj) set_libraries(v []LibraryElementImpl) { this.f__libraries = v }
+func (this *typeParsingScopeObj) is_TypeParsingScope()             {}
+func (this *typeParsingScopeObj) _libraries() []LibraryElementImpl { return this.f__libraries }
+func (this *typeParsingScopeObj) set_libraries(v []LibraryElementImpl) {
+	rtAssertMutable(this.self)
+	this.f__libraries = v
+}
 func (this *typeParsingScopeObj) _typeParameters() []TypeParameterElementImpl {
 	return this.f__typeParameters
 }
 func (this *typeParsingScopeObj) set_typeParameters(v []TypeParameterElementImpl) {
+	rtAssertMutable(this.self)
 	this.f__typeParameters = v
 }
 func init_TypeParsingScope(this *typeParsingScopeObj, self TypeParsingScope, libraries []LibraryElementImpl, typeParameters []TypeParameterElementImpl) {
@@ -220,9 +237,9 @@ func (this *typeParsingScopeObj) TypeParameter(name string) TypeParameterElement
 func (this *typeParsingScopeObj) WithTypeParameterScope(spec string, operation func(TypeParsingScope) any) any {
 	var newTypeParameters []TypeParameterElementImpl = NewTypeSpecParser(this.f__libraries, this.f__typeParameters).ParseTypeParameters(spec)
 	return operation(NewTypeParsingScope(this.f__libraries, func() []TypeParameterElementImpl {
-		var _l656 []TypeParameterElementImpl
-		_l656 = append(_l656, this.f__typeParameters...)
-		_l656 = append(_l656, newTypeParameters...)
-		return _l656
+		var _l652 []TypeParameterElementImpl
+		_l652 = append(_l652, this.f__typeParameters...)
+		_l652 = append(_l652, newTypeParameters...)
+		return _l652
 	}()))
 }

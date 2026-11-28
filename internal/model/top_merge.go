@@ -279,6 +279,7 @@ func (this *_mergeTypeParametersResultObj) TypeParameters() []TypeParameterEleme
 	return this.f_typeParameters
 }
 func (this *_mergeTypeParametersResultObj) SetTypeParameters(v []TypeParameterElementImpl) {
+	rtAssertMutable(this.self)
 	this.f_typeParameters = v
 }
 func (this *_mergeTypeParametersResultObj) ASubstitution() Substitution { return this.f_aSubstitution }

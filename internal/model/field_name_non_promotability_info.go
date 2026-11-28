@@ -23,18 +23,21 @@ func (this *fieldNameNonPromotabilityInfoObj) ConflictingFields() []FieldElement
 	return this.f_conflictingFields
 }
 func (this *fieldNameNonPromotabilityInfoObj) SetConflictingFields(v []FieldElement) {
+	rtAssertMutable(this.self)
 	this.f_conflictingFields = v
 }
 func (this *fieldNameNonPromotabilityInfoObj) ConflictingGetters() []PropertyAccessorElement {
 	return this.f_conflictingGetters
 }
 func (this *fieldNameNonPromotabilityInfoObj) SetConflictingGetters(v []PropertyAccessorElement) {
+	rtAssertMutable(this.self)
 	this.f_conflictingGetters = v
 }
 func (this *fieldNameNonPromotabilityInfoObj) ConflictingNsmClasses() []InterfaceElement {
 	return this.f_conflictingNsmClasses
 }
 func (this *fieldNameNonPromotabilityInfoObj) SetConflictingNsmClasses(v []InterfaceElement) {
+	rtAssertMutable(this.self)
 	this.f_conflictingNsmClasses = v
 }
 func init_FieldNameNonPromotabilityInfo(this *fieldNameNonPromotabilityInfoObj, self FieldNameNonPromotabilityInfo, conflictingFields []FieldElement, conflictingGetters []PropertyAccessorElement, conflictingNsmClasses []InterfaceElement) {
