@@ -210,6 +210,14 @@
       "out": "t_type_bounded_test"
     },
     {
+      "path": "@analyzer/test/src/dart/element/generic_inferrer_test.dart",
+      "out": "t_generic_inferrer_test"
+    },
+    {
+      "path": "@analyzer/test/src/dart/element/type_constraint_gatherer_test.dart",
+      "out": "t_type_constraint_gatherer_test"
+    },
+    {
       "path": "@analyzer/lib/src/test_utilities/mock_sdk_elements.dart",
       "out": "mock_sdk_elements_test"
     }
@@ -256,7 +264,6 @@
     "ResourceProviderMixin",
     "expect",
     "fail",
-    "AbstractTypeSystemTest.typeSystemOperations",
     "main",
     "ElementImpl._sinceSdkVersion"
   ],
@@ -353,7 +360,9 @@
     "ClassHierarchy.removeOfLibraries",
     "InheritanceManager3.removeOfLibraries",
     "InheritanceManager3._getInterface",
-    "GenericInferrer._reportInferenceFailure"
+    "GenericInferrer._reportInferenceFailure",
+    "GenericFunctionInferenceTest._inferCall",
+    "GenericInferrer._tryMatchSubtypeOf"
   ],
   "suiteBase": "AbstractTypeSystemTest",
   "extraFields": {

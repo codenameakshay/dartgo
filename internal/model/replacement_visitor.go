@@ -43,28 +43,28 @@ func (this *replacementVisitorObj) CreateFunctionType(newAlias InstantiatedTypeA
 		return nil
 	}
 	return NewFunctionTypeImpl(func() InstantiatedTypeAliasElementImpl {
-		if _v440 := newAlias; _v440 != nil {
-			return _v440
+		if _v438 := newAlias; _v438 != nil {
+			return _v438
 		}
 		return rtAsNil[InstantiatedTypeAliasElementImpl](type_.Alias())
 	}(), func() []InternalFormalParameterElement {
-		if _v441 := newParameters; _v441 != nil {
-			return _v441
+		if _v439 := newParameters; _v439 != nil {
+			return _v439
 		}
 		return rtConvSlice[InternalFormalParameterElement, FormalParameterElement](type_.FormalParameters())
 	}(), func() NullabilitySuffix {
-		if _v442 := newNullability; _v442 != nil {
-			return *_v442
+		if _v440 := newNullability; _v440 != nil {
+			return *_v440
 		}
 		return type_.NullabilitySuffix()
 	}(), func() TypeImpl {
-		if _v443 := newReturnType; _v443 != nil {
-			return _v443
+		if _v441 := newReturnType; _v441 != nil {
+			return _v441
 		}
 		return type_.ReturnType().(TypeImpl)
 	}(), func() []TypeParameterElementImpl {
-		if _v444 := newTypeParameters; _v444 != nil {
-			return _v444
+		if _v442 := newTypeParameters; _v442 != nil {
+			return _v442
 		}
 		return rtConvSlice[TypeParameterElementImpl, TypeParameterElement](type_.TypeParameters())
 	}())
@@ -75,18 +75,18 @@ func (this *replacementVisitorObj) CreateInterfaceType(newAlias InstantiatedType
 		return nil
 	}
 	return NewInterfaceTypeImpl(func() InstantiatedTypeAliasElementImpl {
-		if _v445 := newAlias; _v445 != nil {
-			return _v445
+		if _v443 := newAlias; _v443 != nil {
+			return _v443
 		}
 		return rtAsNil[InstantiatedTypeAliasElementImpl](type_.Alias())
 	}(), type_.Element().(InterfaceElementImpl), func() NullabilitySuffix {
-		if _v446 := newNullability; _v446 != nil {
-			return *_v446
+		if _v444 := newNullability; _v444 != nil {
+			return *_v444
 		}
 		return type_.NullabilitySuffix()
 	}(), func() []TypeImpl {
-		if _v447 := newTypeArguments; _v447 != nil {
-			return _v447
+		if _v445 := newTypeArguments; _v445 != nil {
+			return _v445
 		}
 		return rtConvSlice[TypeImpl, DartType](type_.TypeArguments())
 	}())
@@ -105,13 +105,13 @@ func (this *replacementVisitorObj) CreatePromotedTypeParameterType(newNullabilit
 	}
 	var promotedBound TypeImpl = (type_.(TypeParameterTypeImpl)).PromotedBound()
 	return NewTypeParameterTypeImpl(rtAsNil[InstantiatedTypeAliasElementImpl](type_.(TypeParameterTypeImpl).Alias()), type_.(TypeParameterTypeImpl).Element().(TypeParameterElementImpl), func() NullabilitySuffix {
-		if _v448 := newNullability; _v448 != nil {
-			return *_v448
+		if _v446 := newNullability; _v446 != nil {
+			return *_v446
 		}
 		return type_.(TypeParameterTypeImpl).NullabilitySuffix()
 	}(), func() DartType {
-		if _v449 := newPromotedBound; _v449 != nil {
-			return _v449
+		if _v447 := newPromotedBound; _v447 != nil {
+			return _v447
 		}
 		return promotedBound
 	}())
@@ -142,9 +142,9 @@ func (this *replacementVisitorObj) VisitFunctionType(node FunctionType) any {
 					newTypeParameters = rtCopy(rtConvSlice[TypeParameterElementImpl, TypeParameterElement](node.(FunctionTypeImpl).TypeParameters()))
 				}
 				newTypeParameters[i] = func() TypeParameterElementImpl {
-					_c450 := TypeParameterElement2Extension_freshCopy(typeParameter)
-					_c450.SetBound(newBound.(TypeImpl))
-					return _c450
+					_c448 := TypeParameterElement2Extension_freshCopy(typeParameter)
+					_c448.SetBound(newBound.(TypeImpl))
+					return _c448
 				}()
 			}
 		}
@@ -175,8 +175,8 @@ func (this *replacementVisitorObj) VisitFunctionType(node FunctionType) any {
 		var result TypeImpl = rtAsNil[TypeImpl](type_.Accept(this.self))
 		if substitution != nil {
 			result = substitution.SubstituteType(func() TypeImpl {
-				if _v451 := result; _v451 != nil {
-					return _v451
+				if _v449 := result; _v449 != nil {
+					return _v449
 				}
 				return type_
 			}(), false)
@@ -297,23 +297,23 @@ func (this *replacementVisitorObj) VisitRecordType(type__in RecordType) any {
 		return rtZero[any]()
 	}
 	return NewRecordTypeImpl(func() InstantiatedTypeAliasElementImpl {
-		if _v452 := newAlias; _v452 != nil {
-			return _v452
+		if _v450 := newAlias; _v450 != nil {
+			return _v450
 		}
 		return rtAsNil[InstantiatedTypeAliasElementImpl](type_.Alias())
 	}(), func() []RecordTypeNamedFieldImpl {
-		if _v453 := newNamedFields; _v453 != nil {
-			return _v453
+		if _v451 := newNamedFields; _v451 != nil {
+			return _v451
 		}
 		return rtConvSlice[RecordTypeNamedFieldImpl, RecordTypeNamedField](type_.NamedFields())
 	}(), func() NullabilitySuffix {
-		if _v454 := newNullability; _v454 != nil {
-			return *_v454
+		if _v452 := newNullability; _v452 != nil {
+			return *_v452
 		}
 		return type_.NullabilitySuffix()
 	}(), func() []RecordTypePositionalFieldImpl {
-		if _v455 := newPositionalFields; _v455 != nil {
-			return _v455
+		if _v453 := newPositionalFields; _v453 != nil {
+			return _v453
 		}
 		return rtConvSlice[RecordTypePositionalFieldImpl, RecordTypePositionalField](type_.PositionalFields())
 	}())

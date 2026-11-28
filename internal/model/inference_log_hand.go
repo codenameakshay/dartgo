@@ -61,3 +61,23 @@ func Max[T int | float64](a, b T) T {
 	}
 	return b
 }
+
+// A list read out of a map and appended to is written back: the translator aliases it as a local.
+func (this *genericInferrerObj) _tryMatchSubtypeOf(t1 TypeImpl, t2 TypeImpl, origin TypeConstraintOrigin, covariant bool, nodeForTesting AstNodeImpl) bool {
+	gatherer := NewTypeConstraintGatherer(this.f_dataForTesting, this.f_inferenceUsingBoundsIsEnabled, this.f__typeParameters, this.f__typeSystemOperations)
+	success := gatherer.PerformSubtypeConstraintGenerationInternal(t1, t2, nodeForTesting, !covariant)
+	if success {
+		constraints := rtConvMapKV[TypeParameterElementImpl, MergedTypeConstraint, flow.SharedTypeParameter, MergedTypeConstraint](gatherer.ComputeConstraints())
+		for i, typeParameter := range this.f__typeParameters {
+			constraint := constraints[typeParameter]
+			if constraint != nil && !constraint.IsEmpty(this.f__typeSystemOperations) && rtEquals(this.f__typesInferredSoFar[i], UnknownInferredType_instance) {
+				constraint.SetOrigin(origin)
+				this.f__constraints[typeParameter] = append(this.f__constraints[typeParameter], constraint)
+				if w := InferenceLogWriter(); w != nil {
+					w.RecordGeneratedConstraint(typeParameter, constraint)
+				}
+			}
+		}
+	}
+	return success
+}
