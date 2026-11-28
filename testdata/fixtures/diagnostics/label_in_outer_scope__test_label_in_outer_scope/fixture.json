@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/label_in_outer_scope_test.dart",
+ "class": "LabelInOuterScopeTest",
+ "test": "test_label_in_outer_scope",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 62,
+     "length": 1,
+     "code": "diag.unusedElement",
+     "message": "The declaration 'f' isn't referenced."
+    },
+    {
+     "offset": 82,
+     "length": 1,
+     "code": "diag.labelInOuterScope",
+     "message": "Can't reference label 'l' declared in an outer method."
+    }
+   ]
+  }
+ }
+}

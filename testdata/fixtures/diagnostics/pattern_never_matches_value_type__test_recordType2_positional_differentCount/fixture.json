@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/pattern_never_matches_value_type_test.dart",
+ "class": "PatternNeverMatchesValueTypeTest",
+ "test": "test_recordType2_positional_differentCount",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 32,
+     "length": 13,
+     "code": "diag.patternNeverMatchesValueType",
+     "message": "The matched value type '(int,)' can never match the required type '(int, String)'."
+    }
+   ]
+  }
+ }
+}

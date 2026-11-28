@@ -1,0 +1,79 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/text_direction_code_point_test.dart",
+ "class": "UnsafeTextDirectionCodepointTest",
+ "test": "test_simpleStrings",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 13,
+     "length": 1,
+     "code": "diag.textDirectionCodePointInLiteral",
+     "message": "The Unicode code point 'U+202A' changes the appearance of text from how it's interpreted by the compiler."
+    },
+    {
+     "offset": 30,
+     "length": 1,
+     "code": "diag.textDirectionCodePointInLiteral",
+     "message": "The Unicode code point 'U+202B' changes the appearance of text from how it's interpreted by the compiler."
+    },
+    {
+     "offset": 47,
+     "length": 1,
+     "code": "diag.textDirectionCodePointInLiteral",
+     "message": "The Unicode code point 'U+202C' changes the appearance of text from how it's interpreted by the compiler."
+    },
+    {
+     "offset": 64,
+     "length": 1,
+     "code": "diag.textDirectionCodePointInLiteral",
+     "message": "The Unicode code point 'U+202D' changes the appearance of text from how it's interpreted by the compiler."
+    },
+    {
+     "offset": 81,
+     "length": 1,
+     "code": "diag.textDirectionCodePointInLiteral",
+     "message": "The Unicode code point 'U+202E' changes the appearance of text from how it's interpreted by the compiler."
+    },
+    {
+     "offset": 98,
+     "length": 1,
+     "code": "diag.textDirectionCodePointInLiteral",
+     "message": "The Unicode code point 'U+2066' changes the appearance of text from how it's interpreted by the compiler."
+    },
+    {
+     "offset": 115,
+     "length": 1,
+     "code": "diag.textDirectionCodePointInLiteral",
+     "message": "The Unicode code point 'U+2067' changes the appearance of text from how it's interpreted by the compiler."
+    },
+    {
+     "offset": 132,
+     "length": 1,
+     "code": "diag.textDirectionCodePointInLiteral",
+     "message": "The Unicode code point 'U+2068' changes the appearance of text from how it's interpreted by the compiler."
+    },
+    {
+     "offset": 149,
+     "length": 1,
+     "code": "diag.textDirectionCodePointInLiteral",
+     "message": "The Unicode code point 'U+2069' changes the appearance of text from how it's interpreted by the compiler."
+    }
+   ]
+  }
+ }
+}

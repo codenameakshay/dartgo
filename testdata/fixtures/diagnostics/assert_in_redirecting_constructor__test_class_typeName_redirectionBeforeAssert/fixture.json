@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/assert_in_redirecting_constructor_test.dart",
+ "class": "AssertInRedirectingConstructorTest",
+ "test": "test_class_typeName_redirectionBeforeAssert",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 36,
+     "length": 13,
+     "code": "diag.assertInRedirectingConstructor",
+     "message": "A redirecting constructor can't have an 'assert' initializer."
+    }
+   ]
+  }
+ }
+}

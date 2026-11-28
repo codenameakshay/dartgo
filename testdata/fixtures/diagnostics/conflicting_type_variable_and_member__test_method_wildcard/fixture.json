@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/conflicting_type_variable_and_member_test.dart",
+ "class": "ConflictingTypeVariableAndMemberClassTest",
+ "test": "test_method_wildcard",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 15,
+     "length": 1,
+     "code": "diag.unusedElement",
+     "message": "The declaration '_' isn't referenced."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/unused_import_test.dart",
+ "class": "UnusedImportTest",
+ "test": "test_library_hide",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 27,
+     "length": 11,
+     "code": "diag.unusedImport",
+     "message": "Unused import: 'lib1.dart'."
+    }
+   ]
+  }
+ }
+}

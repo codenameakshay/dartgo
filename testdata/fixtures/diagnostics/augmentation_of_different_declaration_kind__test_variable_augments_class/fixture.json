@@ -1,0 +1,39 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/augmentation_of_different_declaration_kind_test.dart",
+ "class": "AugmentationOfDifferentDeclarationKindTest",
+ "test": "test_variable_augments_class",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 23,
+     "length": 1,
+     "code": "diag.augmentationOfDifferentDeclarationKind",
+     "message": "Can't augment a class with a top level variable.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 6,
+       "length": 1,
+       "message": "The declaration being augmented."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

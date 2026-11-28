@@ -1,0 +1,39 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_override_test.dart",
+ "class": "InvalidOverrideTest",
+ "test": "test_getter_returnType_twoInterfaces",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 157,
+     "length": 6,
+     "code": "diag.invalidOverride",
+     "message": "'B.getter' ('String Function()') isn't a valid override of 'I.getter' ('int Function()').",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 29,
+       "length": 6,
+       "message": "The member being overridden."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

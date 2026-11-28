@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/expected_two_map_type_arguments_test.dart",
+ "class": "ExpectedTwoMapTypeArgumentsTest",
+ "test": "test_three_type_arguments_ambiguous",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 11,
+     "length": 15,
+     "code": "diag.expectedTwoMapTypeArguments",
+     "message": "Map literals require two type arguments or none, but 3 found."
+    }
+   ]
+  }
+ }
+}

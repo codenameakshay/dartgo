@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/unnecessary_null_comparison_test.dart",
+ "class": "UnnecessaryNullComparisonTrueTest",
+ "test": "test_notEqual_notNullable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 15,
+     "length": 7,
+     "code": "diag.unnecessaryNullComparisonNeverNullTrue",
+     "message": "The operand can't be 'null', so the condition is always 'true'."
+    },
+    {
+     "offset": 26,
+     "length": 7,
+     "code": "diag.unnecessaryNullComparisonNeverNullTrue",
+     "message": "The operand can't be 'null', so the condition is always 'true'."
+    }
+   ]
+  }
+ }
+}

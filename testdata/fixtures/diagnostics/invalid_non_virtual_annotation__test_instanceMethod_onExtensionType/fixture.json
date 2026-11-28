@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_non_virtual_annotation_test.dart",
+ "class": "InvalidNonVirtualAnnotationTest",
+ "test": "test_instanceMethod_onExtensionType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 63,
+     "length": 10,
+     "code": "diag.invalidNonVirtualAnnotation",
+     "message": "The annotation '@nonVirtual' can only be applied to a concrete instance member."
+    }
+   ]
+  }
+ }
+}

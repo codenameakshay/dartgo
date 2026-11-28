@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/argument_type_not_assignable_to_error_handler_test.dart",
+ "class": "ArgumentTypeNotAssignableToErrorHandler_StreamListenTest",
+ "test": "test_functionExpression_secondParameterIsNamed",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 54,
+     "length": 39,
+     "code": "diag.argumentTypeNotAssignableToErrorHandler",
+     "message": "The argument type 'Null Function(Object, {StackTrace? b})' can't be assigned to the parameter type 'void Function(Object)' or 'void Function(Object, StackTrace)'."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/yield_of_invalid_type_test.dart",
+ "class": "YieldOfInvalidTypeTest",
+ "test": "test_none_syncStar_int_to_stream",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 0,
+     "length": 11,
+     "code": "diag.illegalSyncGeneratorReturnType",
+     "message": "Functions marked 'sync*' must have a return type that is a supertype of 'Iterable<T>' for some type 'T'."
+    }
+   ]
+  }
+ }
+}

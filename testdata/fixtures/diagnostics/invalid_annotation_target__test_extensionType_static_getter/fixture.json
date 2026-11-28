@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_annotation_target_test.dart",
+ "class": "InvalidAnnotationTarget_RedeclareTest",
+ "test": "test_extensionType_static_getter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 100,
+     "length": 9,
+     "code": "diag.invalidAnnotationTarget",
+     "message": "The annotation 'redeclare' can only be used on instance members of extension types."
+    }
+   ]
+  }
+ }
+}

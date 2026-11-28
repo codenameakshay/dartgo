@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/use_of_nullable_value_test.dart",
+ "class": "UncheckedUseOfNullableValueTest",
+ "test": "test_cascade_nullable_property_access",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 17,
+     "length": 6,
+     "code": "diag.uncheckedPropertyAccessOfNullableValue",
+     "message": "The property 'isEven' can't be unconditionally accessed because the receiver can be 'null'."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,2 @@
+@Deprecated.mixin()
+class C {}

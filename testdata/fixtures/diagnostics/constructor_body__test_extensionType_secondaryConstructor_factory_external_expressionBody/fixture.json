@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/constructor_body_test.dart",
+ "class": "ConstructorBodyTest",
+ "test": "test_extensionType_secondaryConstructor_factory_external_expressionBody",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 62,
+     "length": 2,
+     "code": "diag.externalFactoryWithBody",
+     "message": "External factories can't have a body."
+    },
+    {
+     "offset": 65,
+     "length": 4,
+     "code": "diag.returnOfInvalidTypeFromConstructor",
+     "message": "A value of type 'Null' can't be returned from the constructor 'E.named' because it has a return type of 'E'."
+    }
+   ]
+  }
+ }
+}

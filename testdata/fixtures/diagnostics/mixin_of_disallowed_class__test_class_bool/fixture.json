@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/mixin_of_disallowed_class_test.dart",
+ "class": "MixinOfDisallowedClassTest",
+ "test": "test_class_bool",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 28,
+     "length": 4,
+     "code": "diag.mixinOfDisallowedClass",
+     "message": "Classes can't mixin 'bool'."
+    }
+   ]
+  }
+ }
+}

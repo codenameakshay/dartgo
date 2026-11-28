@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_modifier_on_constructor_test.dart",
+ "class": "InvalidModifierOnConstructorTest",
+ "test": "test_asyncStar",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 16,
+     "length": 5,
+     "code": "diag.invalidModifierOnConstructor",
+     "message": "The modifier 'async' can't be applied to the body of a constructor."
+    }
+   ]
+  }
+ }
+}

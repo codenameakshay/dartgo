@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/mixin_of_non_class_test.dart",
+ "class": "MixinOfNonClassTest",
+ "test": "test_undefined_ignore_part_notExist_uriNotGenerated_nameIgnorable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 5,
+     "length": 8,
+     "code": "diag.uriDoesNotExist",
+     "message": "Target of URI doesn't exist: 'package:test/a.dart'."
+    },
+    {
+     "offset": 29,
+     "length": 3,
+     "code": "diag.mixinOfNonClass",
+     "message": "Classes can only mix in mixins and classes."
+    }
+   ]
+  }
+ }
+}

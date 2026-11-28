@@ -1,0 +1,33 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/inconsistent_inheritance_test.dart",
+ "class": "InconsistentInheritanceTest",
+ "test": "test_class_augmentWithInterface_augmentWithMixin",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/a.dart",
+   "lib/b.dart",
+   "lib/c.dart"
+  ],
+  "expected": {
+   "lib/a.dart": [
+    {
+     "offset": 122,
+     "length": 1,
+     "code": "diag.inconsistentInheritance",
+     "message": "Superinterfaces don't have a valid override for 'foo': A.foo (void Function(int)), B.foo (void Function(String))."
+    }
+   ]
+  }
+ }
+}

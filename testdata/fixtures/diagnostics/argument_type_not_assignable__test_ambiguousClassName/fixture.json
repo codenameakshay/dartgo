@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/argument_type_not_assignable_test.dart",
+ "class": "ArgumentTypeNotAssignableTest",
+ "test": "test_ambiguousClassName",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 1,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 42,
+     "length": 9,
+     "code": "diag.argumentTypeNotAssignable",
+     "message": "The argument type 'Null Function(_A)' can't be assigned to the parameter type 'dynamic Function(_A)'."
+    }
+   ]
+  }
+ }
+}

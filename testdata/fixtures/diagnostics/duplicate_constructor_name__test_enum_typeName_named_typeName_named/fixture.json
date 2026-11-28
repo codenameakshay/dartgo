@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/duplicate_constructor_name_test.dart",
+ "class": "DuplicateConstructorNameTest",
+ "test": "test_enum_typeName_named_typeName_named",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 45,
+     "length": 5,
+     "code": "diag.duplicateConstructorName",
+     "message": "The constructor with name 'foo' is already defined."
+    },
+    {
+     "offset": 47,
+     "length": 3,
+     "code": "diag.unusedElement",
+     "message": "The declaration 'E.foo' isn't referenced."
+    }
+   ]
+  }
+ }
+}

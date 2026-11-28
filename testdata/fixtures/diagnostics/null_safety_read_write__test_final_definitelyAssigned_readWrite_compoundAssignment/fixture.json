@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/null_safety_read_write_test.dart",
+ "class": "ReadWriteTest",
+ "test": "test_final_definitelyAssigned_readWrite_compoundAssignment",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 1,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 36,
+     "length": 1,
+     "code": "diag.assignmentToFinalLocal",
+     "message": "The final variable 'x' can only be set once."
+    }
+   ]
+  }
+ }
+}

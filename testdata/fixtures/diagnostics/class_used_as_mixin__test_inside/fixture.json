@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/class_used_as_mixin_test.dart",
+ "class": "ClassUsedAsMixinTest",
+ "test": "test_inside",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 28,
+     "length": 3,
+     "code": "diag.classUsedAsMixin",
+     "message": "The class 'Foo' can't be used as a mixin because it's neither a mixin class nor a mixin."
+    }
+   ]
+  }
+ }
+}

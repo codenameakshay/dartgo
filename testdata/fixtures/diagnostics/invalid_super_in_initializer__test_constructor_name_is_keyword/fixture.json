@@ -1,0 +1,43 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_super_in_initializer_test.dart",
+ "class": "InvalidSuperInInitializerTest",
+ "test": "test_constructor_name_is_keyword",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 18,
+     "length": 5,
+     "code": "diag.invalidSuperInInitializer",
+     "message": "Can only use 'super' in an initializer for calling the superclass constructor (e.g. 'super()' or 'super.namedConstructor()')"
+    },
+    {
+     "offset": 24,
+     "length": 5,
+     "code": "diag.expectedIdentifierButGotKeyword",
+     "message": "'const' can't be used as an identifier because it's a keyword."
+    },
+    {
+     "offset": 24,
+     "length": 5,
+     "code": "diag.missingIdentifier",
+     "message": "Expected an identifier."
+    }
+   ]
+  }
+ }
+}

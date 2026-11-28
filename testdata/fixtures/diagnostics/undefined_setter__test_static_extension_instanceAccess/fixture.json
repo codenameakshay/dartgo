@@ -1,0 +1,38 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/undefined_setter_test.dart",
+ "class": "UndefinedSetterTest",
+ "test": "test_static_extension_instanceAccess",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 72,
+     "length": 1,
+     "code": "diag.undefinedSetter",
+     "message": "The setter 'a' isn't defined for the type 'C'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.assignment('a =')",
+   "expected": "AssignmentExpression\n  leftHandSide: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: c\n      element: <testLibrary>::@function::f::@formalParameter::c\n      staticType: C\n    period: .\n    identifier: SimpleIdentifier\n      token: a\n      element: <null>\n      staticType: null\n    element: <null>\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 2\n    correspondingParameter: <null>\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <null>\n  writeType: InvalidType\n  element: <null>\n  staticType: int\n"
+  }
+ ]
+}

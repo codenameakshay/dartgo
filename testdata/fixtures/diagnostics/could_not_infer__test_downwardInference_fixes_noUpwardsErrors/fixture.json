@@ -1,0 +1,73 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/could_not_infer_test.dart",
+ "class": "CouldNotInferTest",
+ "test": "test_downwardInference_fixes_noUpwardsErrors",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 93,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'a' isn't used."
+    },
+    {
+     "offset": 101,
+     "length": 1,
+     "code": "diag.notAssignedPotentiallyNonNullableLocalVariable",
+     "message": "The non-nullable local variable 'x' must be assigned before it can be used."
+    },
+    {
+     "offset": 117,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'b' isn't used."
+    },
+    {
+     "offset": 125,
+     "length": 1,
+     "code": "diag.notAssignedPotentiallyNonNullableLocalVariable",
+     "message": "The non-nullable local variable 'x' must be assigned before it can be used."
+    },
+    {
+     "offset": 142,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'c' isn't used."
+    },
+    {
+     "offset": 150,
+     "length": 1,
+     "code": "diag.notAssignedPotentiallyNonNullableLocalVariable",
+     "message": "The non-nullable local variable 'x' must be assigned before it can be used."
+    },
+    {
+     "offset": 163,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'd' isn't used."
+    },
+    {
+     "offset": 171,
+     "length": 1,
+     "code": "diag.notAssignedPotentiallyNonNullableLocalVariable",
+     "message": "The non-nullable local variable 'x' must be assigned before it can be used."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/unused_element_test.dart",
+ "class": "UnusedElementTest",
+ "test": "test_classPrivate_secondaryConstructor_namedPrivate_fieldFormal_optionalNamed_notUsed",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 45,
+     "length": 1,
+     "code": "diag.unusedElementParameter",
+     "message": "A value for optional parameter 'f' isn't ever given."
+    }
+   ]
+  }
+ }
+}

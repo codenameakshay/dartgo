@@ -1,0 +1,32 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/base_class_implemented_outside_of_library_test.dart",
+ "class": "BaseClassImplementedOutsideOfLibraryTest",
+ "test": "test_class_outside_sealed",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/a.dart",
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 69,
+     "length": 1,
+     "code": "diag.baseClassImplementedOutsideOfLibrary",
+     "message": "The class 'A' can't be implemented outside of its library because it's a base class."
+    }
+   ]
+  }
+ }
+}

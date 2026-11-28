@@ -1,0 +1,2 @@
+@override
+class C {}

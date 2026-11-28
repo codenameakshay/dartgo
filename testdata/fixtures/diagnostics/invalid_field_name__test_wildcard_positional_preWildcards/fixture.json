@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_field_name_test.dart",
+ "class": "InvalidFieldName_RecordTypeAnnotationTest",
+ "test": "test_wildcard_positional_preWildcards",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 56,
+     "length": 1,
+     "code": "diag.invalidFieldNamePrivate",
+     "message": "Record field names can't be private."
+    }
+   ]
+  }
+ }
+}

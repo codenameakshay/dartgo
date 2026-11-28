@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/missing_default_value_for_parameter_test.dart",
+ "class": "MissingDefaultValueForParameterWithAnnotationTest",
+ "test": "test_method_withAnnotation",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 105,
+     "length": 1,
+     "code": "diag.missingDefaultValueForParameterWithAnnotation",
+     "message": "With null safety, use the 'required' keyword, not the '@required' annotation."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,77 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/could_not_infer_test.dart",
+ "class": "CouldNotInferTest",
+ "test": "test_constructors_inferenceFBounded",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 94,
+     "length": 3,
+     "code": "diag.notInitializedNonNullableInstanceFieldConstructor",
+     "message": "Non-nullable instance field 't' must be initialized."
+    },
+    {
+     "offset": 94,
+     "length": 3,
+     "code": "diag.notInitializedNonNullableInstanceFieldConstructor",
+     "message": "Non-nullable instance field 'u' must be initialized."
+    },
+    {
+     "offset": 154,
+     "length": 3,
+     "code": "diag.couldNotInfer",
+     "message": "Couldn't infer type parameter 'T'.\\n\\nTried to infer 'C<Object?>' for 'T' which doesn't work:\\n  Type parameter 'T' is declared to extend 'C<T>' producing 'C<C<Object?>>'.\\n\\nConsider passing explicit type argument(s) to the generic."
+    },
+    {
+     "offset": 154,
+     "length": 3,
+     "code": "diag.couldNotInfer",
+     "message": "Couldn't infer type parameter 'U'.\\n\\nTried to infer 'C<Object?>' for 'U' which doesn't work:\\n  Type parameter 'U' is declared to extend 'C<U>' producing 'C<C<Object?>>'.\\n\\nConsider passing explicit type argument(s) to the generic."
+    },
+    {
+     "offset": 154,
+     "length": 1,
+     "code": "diag.typeArgumentNotMatchingBounds",
+     "message": "'C<Object?>' doesn't conform to the bound 'C<C<Object?>>' of the type parameter 'T'.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 154,
+       "length": 1,
+       "message": "The raw type was instantiated as 'P<C<Object?>, C<Object?>>', and is not regular-bounded."
+      }
+     ]
+    },
+    {
+     "offset": 154,
+     "length": 1,
+     "code": "diag.typeArgumentNotMatchingBounds",
+     "message": "'C<Object?>' doesn't conform to the bound 'C<C<Object?>>' of the type parameter 'U'.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 154,
+       "length": 1,
+       "message": "The raw type was instantiated as 'P<C<Object?>, C<Object?>>', and is not regular-bounded."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

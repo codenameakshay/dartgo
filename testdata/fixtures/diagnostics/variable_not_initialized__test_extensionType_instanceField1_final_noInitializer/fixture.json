@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/variable_not_initialized_test.dart",
+ "class": "VariableNotInitializedTest",
+ "test": "test_extensionType_instanceField1_final_noInitializer",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 15,
+     "length": 1,
+     "code": "diag.finalNotInitializedConstructor1",
+     "message": "All final variables must be initialized, but 'v' isn't."
+    },
+    {
+     "offset": 39,
+     "length": 1,
+     "code": "diag.extensionTypeDeclaresInstanceField",
+     "message": "Extension types can't declare instance fields."
+    }
+   ]
+  }
+ }
+}

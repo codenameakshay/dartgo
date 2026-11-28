@@ -1,0 +1,22 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_export_of_internal_element_test.dart",
+ "class": "InvalidExportOfInternalElement_PackageBuildPackageTest",
+ "test": "test_exporterInLibSrc",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/src/bar.dart"
+  ],
+  "expected": {}
+ }
+}

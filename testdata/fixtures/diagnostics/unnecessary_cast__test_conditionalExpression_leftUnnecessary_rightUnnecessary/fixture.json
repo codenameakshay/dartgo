@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/unnecessary_cast_test.dart",
+ "class": "UnnecessaryCastTest",
+ "test": "test_conditionalExpression_leftUnnecessary_rightUnnecessary",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 47,
+     "length": 8,
+     "code": "diag.unnecessaryCast",
+     "message": "Unnecessary cast."
+    },
+    {
+     "offset": 58,
+     "length": 8,
+     "code": "diag.unnecessaryCast",
+     "message": "Unnecessary cast."
+    }
+   ]
+  }
+ }
+}

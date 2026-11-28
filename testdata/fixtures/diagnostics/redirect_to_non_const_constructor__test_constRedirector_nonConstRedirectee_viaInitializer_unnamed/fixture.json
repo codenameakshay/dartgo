@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/redirect_to_non_const_constructor_test.dart",
+ "class": "RedirectToNonConstConstructorTest",
+ "test": "test_constRedirector_nonConstRedirectee_viaInitializer_unnamed",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 37,
+     "length": 4,
+     "code": "diag.redirectToNonConstConstructor",
+     "message": "A constant redirecting constructor can't redirect to a non-constant constructor."
+    }
+   ]
+  }
+ }
+}

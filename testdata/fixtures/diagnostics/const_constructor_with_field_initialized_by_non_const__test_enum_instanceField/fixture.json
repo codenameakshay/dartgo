@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/const_constructor_with_field_initialized_by_non_const_test.dart",
+ "class": "ConstConstructorWithFieldInitializedByNonConstTest",
+ "test": "test_enum_instanceField",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 30,
+     "length": 3,
+     "code": "diag.constEvalMethodInvocation",
+     "message": "Methods can't be invoked in constant expressions."
+    },
+    {
+     "offset": 37,
+     "length": 5,
+     "code": "diag.constConstructorWithFieldInitializedByNonConst",
+     "message": "Can't define the 'const' constructor because the field 'i' is initialized with a non-constant value."
+    }
+   ]
+  }
+ }
+}

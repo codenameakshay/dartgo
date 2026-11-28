@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/undefined_operator_test.dart",
+ "class": "UndefinedOperatorTest",
+ "test": "test_indexSetter_undefined",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 23,
+     "length": 3,
+     "code": "diag.undefinedOperator",
+     "message": "The operator '[]=' isn't defined for the type 'A'."
+    }
+   ]
+  }
+ }
+}

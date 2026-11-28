@@ -1,0 +1,6 @@
+analyzer:
+  enable-experiment:
+    - augmentations
+    - enhanced-parts
+    - static-extensions
+    - variance

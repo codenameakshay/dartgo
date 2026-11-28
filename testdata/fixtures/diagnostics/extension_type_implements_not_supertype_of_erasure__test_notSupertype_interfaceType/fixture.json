@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/extension_type_implements_not_supertype_of_erasure_test.dart",
+ "class": "ExtensionTypeImplementsNotSupertypeTest",
+ "test": "test_notSupertype_interfaceType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 36,
+     "length": 6,
+     "code": "diag.extensionTypeImplementsNotSupertype",
+     "message": "'String' is not a supertype of 'int', the representation type."
+    }
+   ]
+  }
+ }
+}

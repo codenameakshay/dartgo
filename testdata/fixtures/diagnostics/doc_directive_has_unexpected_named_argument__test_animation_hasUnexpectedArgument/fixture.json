@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/doc_directive_has_unexpected_named_argument_test.dart",
+ "class": "DocDirectiveHasUnexpectedNamedArgumentTest",
+ "test": "test_animation_hasUnexpectedArgument",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 42,
+     "length": 7,
+     "code": "diag.docDirectiveHasUnexpectedNamedArgument",
+     "message": "The 'animation' directive has an unexpected named argument, 'foo'."
+    }
+   ]
+  }
+ }
+}

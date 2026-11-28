@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/ffi_leaf_call_must_not_use_handle_test.dart",
+ "class": "LeafCallMustNotUseHandle",
+ "test": "test_AsFunctionReturnsHandle",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 224,
+     "length": 10,
+     "code": "diag.leafCallMustNotReturnHandle",
+     "message": "FFI leaf call can't return a 'Handle'."
+    }
+   ]
+  }
+ }
+}

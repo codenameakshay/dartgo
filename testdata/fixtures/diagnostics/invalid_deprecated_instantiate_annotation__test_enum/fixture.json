@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_deprecated_instantiate_annotation_test.dart",
+ "class": "InvalidDeprecatedInstantiateAnnotationTest",
+ "test": "test_enum",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 1,
+     "length": 22,
+     "code": "diag.invalidDeprecatedInstantiateAnnotation",
+     "message": "The annotation '@Deprecated.instantiate' can only be applied to classes."
+    }
+   ]
+  }
+ }
+}

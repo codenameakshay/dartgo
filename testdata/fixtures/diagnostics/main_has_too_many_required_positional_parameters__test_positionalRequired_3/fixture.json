@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/main_has_too_many_required_positional_parameters_test.dart",
+ "class": "MainHasTooManyRequiredPositionalParametersTest",
+ "test": "test_positionalRequired_3",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 5,
+     "length": 4,
+     "code": "diag.mainHasTooManyRequiredPositionalParameters",
+     "message": "The function 'main' can't have more than two required positional parameters."
+    }
+   ]
+  }
+ }
+}

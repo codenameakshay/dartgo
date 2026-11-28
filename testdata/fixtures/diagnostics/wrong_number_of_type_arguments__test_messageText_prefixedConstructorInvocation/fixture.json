@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/wrong_number_of_type_arguments_test.dart",
+ "class": "WrongNumberOfTypeArgumentsTest",
+ "test": "test_messageText_prefixedConstructorInvocation",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 43,
+     "length": 5,
+     "code": "diag.wrongNumberOfTypeArgumentsConstructor",
+     "message": "The constructor 'p.Foo.bar' doesn't have type parameters."
+    }
+   ]
+  }
+ }
+}

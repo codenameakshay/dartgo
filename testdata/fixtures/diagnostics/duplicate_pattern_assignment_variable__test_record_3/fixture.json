@@ -1,0 +1,53 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/duplicate_pattern_assignment_variable_test.dart",
+ "class": "DuplicatePatternAssignmentVariableTest",
+ "test": "test_record_3",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 26,
+     "length": 1,
+     "code": "diag.duplicatePatternAssignmentVariable",
+     "message": "The variable 'a' is already assigned in this pattern.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 23,
+       "length": 1,
+       "message": "The first assigned variable pattern."
+      }
+     ]
+    },
+    {
+     "offset": 29,
+     "length": 1,
+     "code": "diag.duplicatePatternAssignmentVariable",
+     "message": "The variable 'a' is already assigned in this pattern.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 23,
+       "length": 1,
+       "message": "The first assigned variable pattern."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

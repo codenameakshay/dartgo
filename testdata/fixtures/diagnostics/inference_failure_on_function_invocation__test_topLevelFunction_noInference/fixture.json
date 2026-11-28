@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/inference_failure_on_function_invocation_test.dart",
+ "class": "InferenceFailureOnFunctionInvocationTest",
+ "test": "test_topLevelFunction_noInference",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 29,
+     "length": 1,
+     "code": "diag.inferenceFailureOnFunctionInvocation",
+     "message": "The type argument(s) of the function 'f' can't be inferred."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/super_in_redirecting_constructor_test.dart",
+ "class": "SuperInRedirectingConstructorTest",
+ "test": "test_typeName_redirectionSuper",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 31,
+     "length": 7,
+     "code": "diag.superInRedirectingConstructor",
+     "message": "The redirecting constructor can't have a 'super' initializer."
+    }
+   ]
+  }
+ }
+}

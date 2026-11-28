@@ -1,0 +1,39 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/augmentation_formal_parameter_test.dart",
+ "class": "AugmentationFormalParameterTypeTest",
+ "test": "test_topLevelFunction_rP1ftt__rP1ftt_differentParameterType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 39,
+     "length": 3,
+     "code": "diag.augmentationFormalParameterTypeMismatch",
+     "message": "The augmentation's formal parameter type 'int Function<T>(String)' must be the same as the declaration's formal parameter type 'int Function<T>(T)'.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 11,
+       "length": 2,
+       "message": "The formal parameter is here."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

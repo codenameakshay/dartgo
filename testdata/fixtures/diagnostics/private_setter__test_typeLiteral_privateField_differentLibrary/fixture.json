@@ -1,0 +1,38 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/private_setter_test.dart",
+ "class": "PrivateSetterTest",
+ "test": "test_typeLiteral_privateField_differentLibrary",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 31,
+     "length": 4,
+     "code": "diag.privateSetter",
+     "message": "The setter '_foo' is private and can't be accessed outside the library that declares it."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.assignment('_foo =')",
+   "expected": "AssignmentExpression\n  leftHandSide: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: A\n      element: package:test/a.dart::@class::A\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: _foo\n      element: <null>\n      staticType: null\n    element: <null>\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 0\n    correspondingParameter: package:test/a.dart::@class::A::@setter::_foo::@formalParameter::value\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: package:test/a.dart::@class::A::@setter::_foo\n  writeType: int\n  element: <null>\n  staticType: int\n"
+  }
+ ]
+}

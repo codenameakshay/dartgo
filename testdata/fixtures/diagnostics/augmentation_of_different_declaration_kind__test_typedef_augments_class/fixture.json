@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/augmentation_of_different_declaration_kind_test.dart",
+ "class": "AugmentationOfDifferentDeclarationKindTest",
+ "test": "test_typedef_augments_class",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 11,
+     "length": 7,
+     "code": "diag.typedefAugmentation",
+     "message": "Type aliases can't be augmented."
+    }
+   ]
+  }
+ }
+}

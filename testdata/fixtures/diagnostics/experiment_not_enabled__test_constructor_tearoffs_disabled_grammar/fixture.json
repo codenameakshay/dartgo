@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/experiment_not_enabled_test.dart",
+ "class": "ExperimentNotEnabledTest",
+ "test": "test_constructor_tearoffs_disabled_grammar",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 86,
+     "length": 5,
+     "code": "diag.experimentNotEnabled",
+     "message": "This requires the 'constructor-tearoffs' language feature to be enabled."
+    },
+    {
+     "offset": 96,
+     "length": 3,
+     "code": "diag.undefinedMethod",
+     "message": "The method 'baz' isn't defined for the type 'Function'."
+    }
+   ]
+  }
+ }
+}

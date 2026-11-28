@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/mixin_on_type_alias_expands_to_type_parameter_test.dart",
+ "class": "MixinOnTypeAliasExpandsToTypeParameterTest",
+ "test": "test_class_noTypeArguments",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 50,
+     "length": 1,
+     "code": "diag.mixinOnTypeAliasExpandsToTypeParameter",
+     "message": "A type alias that expands to a type parameter can't be used as a superclass constraint."
+    }
+   ]
+  }
+ }
+}

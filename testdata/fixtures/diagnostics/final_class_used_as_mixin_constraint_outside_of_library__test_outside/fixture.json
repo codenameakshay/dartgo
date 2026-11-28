@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/final_class_used_as_mixin_constraint_outside_of_library_test.dart",
+ "class": "FinalClassUsedAsMixinConstraintOutsideOfLibraryTest",
+ "test": "test_outside",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 33,
+     "length": 1,
+     "code": "diag.finalClassUsedAsMixinConstraintOutsideOfLibrary",
+     "message": "The class 'A' can't be used as a mixin superclass constraint outside of its library because it's a final class."
+    }
+   ]
+  }
+ }
+}

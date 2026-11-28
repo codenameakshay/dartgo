@@ -1,0 +1,49 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/todo_test.dart",
+ "class": "TodoTest",
+ "test": "test_todo_multiLineCommentWrapped",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 14,
+     "length": 64,
+     "code": "diag.todo",
+     "message": "TODO(a): Implement something that is too long for one line"
+    },
+    {
+     "offset": 129,
+     "length": 61,
+     "code": "diag.todo",
+     "message": "TODO: Implement something that is too long for one line"
+    },
+    {
+     "offset": 241,
+     "length": 64,
+     "code": "diag.todo",
+     "message": "TODO(a): Implement something that is too long for one line"
+    },
+    {
+     "offset": 362,
+     "length": 61,
+     "code": "diag.todo",
+     "message": "TODO: Implement something that is too long for one line"
+    }
+   ]
+  }
+ }
+}

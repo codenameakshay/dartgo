@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/deprecated_subclass_test.dart",
+ "class": "DeprecatedSubclassTest",
+ "test": "test_mixinImplementsClass",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 40,
+     "length": 3,
+     "code": "diag.deprecatedSubclass",
+     "message": "Subclassing 'Foo' is deprecated."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,45 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/not_a_type_test.dart",
+ "class": "NotATypeTest",
+ "test": "test_function",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 18,
+     "length": 1,
+     "code": "diag.notAType",
+     "message": "f isn't a type.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": -1,
+       "length": -1,
+       "message": "[column 1][length 1] The declaration of 'f' is here."
+      }
+     ]
+    },
+    {
+     "offset": 20,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'v' isn't used."
+    }
+   ]
+  }
+ }
+}

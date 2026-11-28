@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_annotation_target_test.dart",
+ "class": "InvalidAnnotationTargetTest",
+ "test": "test_overridableMember_topLevelFunction_visibleForOverriding",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 34,
+     "length": 20,
+     "code": "diag.invalidAnnotationTarget",
+     "message": "The annotation 'visibleForOverriding' can only be used on overridable members."
+    }
+   ]
+  }
+ }
+}

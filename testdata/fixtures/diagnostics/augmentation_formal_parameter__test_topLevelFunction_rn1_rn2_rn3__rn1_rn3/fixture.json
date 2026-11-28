@@ -1,0 +1,39 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/augmentation_formal_parameter_test.dart",
+ "class": "AugmentationFormalParameterShapeTest",
+ "test": "test_topLevelFunction_rn1_rn2_rn3__rn1_rn3",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 70,
+     "length": 1,
+     "code": "diag.augmentationNamedFormalParameterMissing",
+     "message": "The augmentation is missing the named formal parameter 'n2' from the declaration.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 22,
+       "length": 2,
+       "message": "The formal parameter is here."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

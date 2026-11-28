@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/must_be_a_subtype_test.dart",
+ "class": "MustBeASubtypeTest",
+ "test": "test_fromFunction_firstArgument",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 122,
+     "length": 1,
+     "code": "diag.mustBeASubtype",
+     "message": "The type 'String Function(int)' must be a subtype of 'T' for 'fromFunction'."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/implements_repeated_test.dart",
+ "class": "ImplementsRepeatedTest",
+ "test": "test_enum_implements_2times_augmentation_part",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/a.dart",
+   "lib/b.dart"
+  ],
+  "expected": {
+   "lib/b.dart": [
+    {
+     "offset": 45,
+     "length": 1,
+     "code": "diag.implementsRepeated",
+     "message": "'A' can only be implemented once."
+    }
+   ]
+  }
+ }
+}

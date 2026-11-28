@@ -1,0 +1,45 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_constant_test.dart",
+ "class": "InvalidConstantTest",
+ "test": "test_in_initializer_instanceCreation",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 47,
+     "length": 7,
+     "code": "diag.invalidConstant",
+     "message": "Invalid constant value."
+    },
+    {
+     "offset": 77,
+     "length": 9,
+     "code": "diag.invalidConstant",
+     "message": "Invalid constant value.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 47,
+       "length": 7,
+       "message": "The error is in the field initializer of 'B', and occurs here."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/extension_override_with_cascade_test.dart",
+ "class": "ExtensionOverrideWithCascadeTest",
+ "test": "test_method",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 1,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 45,
+     "length": 1,
+     "code": "diag.extensionOverrideWithCascade",
+     "message": "Extension overrides have no value so they can't be used as the receiver of a cascade expression."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/equal_keys_in_map_test.dart",
+ "class": "EqualKeysInMapTest",
+ "test": "test_literal_literal",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 15,
+     "length": 1,
+     "code": "diag.equalKeysInMap",
+     "message": "Two keys in a map literal shouldn't be equal."
+    }
+   ]
+  }
+ }
+}

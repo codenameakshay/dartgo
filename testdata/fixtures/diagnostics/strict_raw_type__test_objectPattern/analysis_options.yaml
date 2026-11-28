@@ -1,0 +1,8 @@
+analyzer:
+  enable-experiment:
+    - augmentations
+    - enhanced-parts
+    - static-extensions
+    - variance
+  language:
+    strict-raw-types: true

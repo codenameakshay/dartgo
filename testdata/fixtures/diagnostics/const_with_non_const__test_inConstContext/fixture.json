@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/const_with_non_const_test.dart",
+ "class": "ConstWithNonConstTest",
+ "test": "test_inConstContext",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 57,
+     "length": 3,
+     "code": "diag.constWithNonConst",
+     "message": "The constructor being called isn't a const constructor."
+    }
+   ]
+  }
+ }
+}

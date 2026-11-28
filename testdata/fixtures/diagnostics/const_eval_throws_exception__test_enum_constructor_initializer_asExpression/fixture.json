@@ -1,0 +1,39 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/const_eval_throws_exception_test.dart",
+ "class": "ConstEvalThrowsExceptionTest",
+ "test": "test_enum_constructor_initializer_asExpression",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 11,
+     "length": 3,
+     "code": "diag.constEvalThrowsException",
+     "message": "Evaluation of this constant expression throws an exception.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 57,
+       "length": 8,
+       "message": "The error is in the field initializer of 'E', and occurs here."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

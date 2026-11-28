@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/default_value_in_function_type_test.dart",
+ "class": "DefaultValueInFunctionTypeTest",
+ "test": "test_new_named_ambiguous",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 35,
+     "length": 1,
+     "code": "diag.defaultValueInFunctionType",
+     "message": "Parameters in a function type can't have default values."
+    },
+    {
+     "offset": 37,
+     "length": 15,
+     "code": "diag.ambiguousSetOrMapLiteralBoth",
+     "message": "The literal can't be either a map or a set because it contains at least one literal map entry or a spread operator spreading a 'Map', and at least one element which is neither of these."
+    }
+   ]
+  }
+ }
+}

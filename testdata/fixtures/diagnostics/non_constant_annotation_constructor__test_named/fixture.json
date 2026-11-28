@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/non_constant_annotation_constructor_test.dart",
+ "class": "NonConstantAnnotationConstructorTest",
+ "test": "test_named",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 29,
+     "length": 12,
+     "code": "diag.nonConstantAnnotationConstructor",
+     "message": "Annotation creation can only call a const constructor."
+    }
+   ]
+  }
+ }
+}

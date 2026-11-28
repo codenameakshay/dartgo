@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/built_in_identifier_as_type_parameter_name_test.dart",
+ "class": "BuiltInIdentifierAsTypeParameterNameTest",
+ "test": "test_class_out",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 8,
+     "length": 3,
+     "code": "diag.builtInIdentifierAsTypeParameterName",
+     "message": "The built-in identifier 'out' can't be used as a type parameter name."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/not_assigned_potentially_non_nullable_local_variable_test.dart",
+ "class": "NotInitializedPotentiallyNonNullableLocalVariableTest",
+ "test": "test_functionExpression_localFunction_local",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 17,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'v' isn't used."
+    },
+    {
+     "offset": 38,
+     "length": 1,
+     "code": "diag.unusedElement",
+     "message": "The declaration 'f' isn't referenced."
+    },
+    {
+     "offset": 64,
+     "length": 1,
+     "code": "diag.notAssignedPotentiallyNonNullableLocalVariable",
+     "message": "The non-nullable local variable 'v' must be assigned before it can be used."
+    }
+   ]
+  }
+ }
+}

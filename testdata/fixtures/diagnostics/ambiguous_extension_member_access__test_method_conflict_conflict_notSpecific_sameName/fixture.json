@@ -1,0 +1,33 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/ambiguous_extension_member_access_test.dart",
+ "class": "AmbiguousExtensionMemberAccessTest",
+ "test": "test_method_conflict_conflict_notSpecific_sameName",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/one.dart",
+   "lib/test.dart",
+   "lib/two.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 87,
+     "length": 3,
+     "code": "diag.ambiguousExtensionMemberAccessTwo",
+     "message": "A member named 'foo' is defined in 'extension E on int (where E is defined in /home/test/lib/one.dart)' and 'extension E on int (where E is defined in /home/test/lib/two.dart)', and neither is more specific."
+    }
+   ]
+  }
+ }
+}

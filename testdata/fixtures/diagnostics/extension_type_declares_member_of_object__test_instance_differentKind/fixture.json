@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/extension_type_declares_member_of_object_test.dart",
+ "class": "ExtensionTypeDeclaresMemberOfObjectTest",
+ "test": "test_instance_differentKind",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 37,
+     "length": 8,
+     "code": "diag.extensionTypeDeclaresMemberOfObject",
+     "message": "Extension types can't declare members with the same name as a member declared by 'Object'."
+    }
+   ]
+  }
+ }
+}

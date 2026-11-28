@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/main_is_not_function_test.dart",
+ "class": "MainIsNotFunctionTest",
+ "test": "test_variable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 4,
+     "length": 4,
+     "code": "diag.mainIsNotFunction",
+     "message": "The declaration named 'main' must be a function."
+    }
+   ]
+  }
+ }
+}

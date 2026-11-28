@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/conflicting_type_variable_and_member_test.dart",
+ "class": "ConflictingTypeVariableAndMemberClassTest",
+ "test": "test_method_wildcard_preWildcards",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 52,
+     "length": 1,
+     "code": "diag.conflictingTypeVariableAndMemberClass",
+     "message": "'_' can't be used to name both a type parameter and a member in this class."
+    },
+    {
+     "offset": 59,
+     "length": 1,
+     "code": "diag.unusedElement",
+     "message": "The declaration '_' isn't referenced."
+    }
+   ]
+  }
+ }
+}

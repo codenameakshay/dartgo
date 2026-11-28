@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/variable_not_initialized_test.dart",
+ "class": "VariableNotInitializedTest",
+ "test": "test_class_instanceField1_const_noInitializer",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 12,
+     "length": 5,
+     "code": "diag.constInstanceField",
+     "message": "Only static fields can be declared as const."
+    },
+    {
+     "offset": 22,
+     "length": 1,
+     "code": "diag.constNotInitialized",
+     "message": "The constant 'v' must be initialized."
+    }
+   ]
+  }
+ }
+}

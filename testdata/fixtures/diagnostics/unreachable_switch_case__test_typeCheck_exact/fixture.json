@@ -1,0 +1,55 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/unreachable_switch_case_test.dart",
+ "class": "UnreachableSwitchCaseTest_SwitchStatement",
+ "test": "test_typeCheck_exact",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 64,
+     "length": 4,
+     "code": "diag.deadCode",
+     "message": "Dead code."
+    },
+    {
+     "offset": 64,
+     "length": 4,
+     "code": "diag.unreachableSwitchCase",
+     "message": "This case is covered by the previous cases."
+    },
+    {
+     "offset": 80,
+     "length": 4,
+     "code": "diag.deadCode",
+     "message": "Dead code."
+    },
+    {
+     "offset": 80,
+     "length": 4,
+     "code": "diag.unreachableSwitchCase",
+     "message": "This case is covered by the previous cases."
+    },
+    {
+     "offset": 98,
+     "length": 6,
+     "code": "diag.deadCode",
+     "message": "Dead code."
+    }
+   ]
+  }
+ }
+}

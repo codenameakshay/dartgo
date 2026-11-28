@@ -1,0 +1,38 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/augmentation_type_parameter_count_test.dart",
+ "class": "AugmentationTypeParameterCountTest",
+ "test": "test_topLevelFunction_1_2",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 33,
+     "length": 1,
+     "code": "diag.augmentationTypeParameterCount",
+     "message": "The augmentation must have the same number of type parameters as the declaration."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.functionDeclaration('augment void f')",
+   "expected": "FunctionDeclaration\n  augmentKeyword: augment\n  returnType: NamedType\n    name: void\n    element: <null>\n    type: void\n  name: f\n  functionExpression: FunctionExpression\n    typeParameters: TypeParameterList\n      leftBracket: <\n      typeParameters\n        TypeParameter\n          name: T\n          declaredFragment: <testLibraryFragment> T@30\n            defaultType: dynamic\n        TypeParameter\n          name: U\n          declaredFragment: <testLibraryFragment> U@33\n            defaultType: null\n      rightBracket: >\n    parameters: FormalParameterList\n      leftParenthesis: (\n      rightParenthesis: )\n    body: EmptyFunctionBody\n      semicolon: ;\n    declaredFragment: <testLibraryFragment> f@28\n      element: <testLibrary>::@function::f\n        type: void Function<T>()\n    staticType: void Function<T>()\n  declaredFragment: <testLibraryFragment> f@28\n    element: <testLibrary>::@function::f\n      type: void Function<T>()\n"
+  }
+ ]
+}

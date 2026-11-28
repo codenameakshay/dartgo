@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/unawaited_return_in_try_block_test.dart",
+ "class": "UnawaitedReturnInTryBlockTest",
+ "test": "test_wrongType2",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 36,
+     "length": 24,
+     "code": "diag.returnOfInvalidTypeFromFunction",
+     "message": "A value of type 'Future<Null>' can't be returned from the function 'foo' because it has a return type of 'Future<int>?'."
+    }
+   ]
+  }
+ }
+}

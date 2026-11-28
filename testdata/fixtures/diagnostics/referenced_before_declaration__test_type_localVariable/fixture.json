@@ -1,0 +1,39 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/referenced_before_declaration_test.dart",
+ "class": "ReferencedBeforeDeclarationTest",
+ "test": "test_type_localVariable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 23,
+     "length": 6,
+     "code": "diag.referencedBeforeDeclaration",
+     "message": "Local variable 'String' can't be referenced before it is declared.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 44,
+       "length": 6,
+       "message": "The declaration of 'String' is here."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

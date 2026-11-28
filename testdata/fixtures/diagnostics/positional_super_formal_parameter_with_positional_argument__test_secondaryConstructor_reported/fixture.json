@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/positional_super_formal_parameter_with_positional_argument_test.dart",
+ "class": "PositionalSuperFormalParameterWithPositionalArgumentTest",
+ "test": "test_secondaryConstructor_reported",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 62,
+     "length": 1,
+     "code": "diag.positionalSuperFormalParameterWithPositionalArgument",
+     "message": "Positional super parameters can't be used when the super constructor invocation has a positional argument."
+    }
+   ]
+  }
+ }
+}

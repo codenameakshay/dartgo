@@ -1,0 +1,32 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_use_of_protected_member_test.dart",
+ "class": "InvalidUseOfProtectedMemberTest",
+ "test": "test_closure",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/lib1.dart",
+   "lib/lib2.dart"
+  ],
+  "expected": {
+   "lib/lib2.dart": [
+    {
+     "offset": 56,
+     "length": 1,
+     "code": "diag.invalidUseOfProtectedMember",
+     "message": "The member 'a' can only be used within instance members of subclasses of 'A'."
+    }
+   ]
+  }
+ }
+}

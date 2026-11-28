@@ -1,0 +1,39 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/type_argument_not_matching_bounds_test.dart",
+ "class": "TypeArgumentNotMatchingBoundsTest",
+ "test": "test_genericFunctionTypeArgument_invariant",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 119,
+     "length": 5,
+     "code": "diag.typeArgumentNotMatchingBounds",
+     "message": "'FB<F>' doesn't conform to the bound 'F' of the type parameter 'T'.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 116,
+       "length": 9,
+       "message": "The inverted type 'CB<S Function<S extends T Function<T>(T)>(S)>' is also not regular-bounded, so the type is not well-bounded."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/augmentation_of_different_declaration_kind_test.dart",
+ "class": "AugmentationOfDifferentDeclarationKindTest",
+ "test": "test_class_staticSetter_augments_staticMethod",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 55,
+     "length": 7,
+     "code": "diag.augmentationOfDifferentDeclarationKind",
+     "message": "Can't augment a method with a setter.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 24,
+       "length": 3,
+       "message": "The declaration being augmented."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

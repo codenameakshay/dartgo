@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/recursive_interface_inheritance_implements_test.dart",
+ "class": "RecursiveInterfaceInheritanceImplementsTest",
+ "test": "test_mixin",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 6,
+     "length": 1,
+     "code": "diag.recursiveInterfaceInheritance",
+     "message": "'A' can't be a superinterface of itself: B, A."
+    },
+    {
+     "offset": 30,
+     "length": 1,
+     "code": "diag.recursiveInterfaceInheritance",
+     "message": "'B' can't be a superinterface of itself: B, A."
+    }
+   ]
+  }
+ }
+}

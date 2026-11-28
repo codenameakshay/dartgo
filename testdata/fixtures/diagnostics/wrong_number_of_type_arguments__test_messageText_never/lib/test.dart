@@ -1,0 +1,1 @@
+Never<int> f() => throw '';

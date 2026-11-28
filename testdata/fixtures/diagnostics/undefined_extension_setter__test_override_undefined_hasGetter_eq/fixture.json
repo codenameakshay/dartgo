@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/undefined_extension_setter_test.dart",
+ "class": "UndefinedExtensionSetterTest",
+ "test": "test_override_undefined_hasGetter_eq",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 56,
+     "length": 3,
+     "code": "diag.undefinedExtensionSetter",
+     "message": "The setter 'foo' isn't defined for the extension 'E'."
+    }
+   ]
+  }
+ }
+}

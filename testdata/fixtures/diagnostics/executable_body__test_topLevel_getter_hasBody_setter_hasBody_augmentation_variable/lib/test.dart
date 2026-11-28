@@ -1,0 +1,3 @@
+int get foo => 0;
+set foo(int _) {}
+augment int foo = 1;

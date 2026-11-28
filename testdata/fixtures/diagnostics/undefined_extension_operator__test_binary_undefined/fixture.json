@@ -1,0 +1,38 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/undefined_extension_operator_test.dart",
+ "class": "UndefinedExtensionOperatorTest",
+ "test": "test_binary_undefined",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 40,
+     "length": 1,
+     "code": "diag.undefinedExtensionOperator",
+     "message": "The operator '+' isn't defined for the extension 'E'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.binary('+ 1')",
+   "expected": "BinaryExpression\n  leftOperand: ExtensionOverride\n    name: E\n    argumentList: ArgumentList\n      leftParenthesis: (\n      arguments\n        SimpleStringLiteral\n          literal: 'a'\n      rightParenthesis: )\n    element: <testLibrary>::@extension::E\n    extendedType: String\n    staticType: null\n  operator: +\n  rightOperand: IntegerLiteral\n    literal: 1\n    correspondingParameter: <null>\n    staticType: int\n  element: <null>\n  staticInvokeType: null\n  staticType: InvalidType\n"
+  }
+ ]
+}

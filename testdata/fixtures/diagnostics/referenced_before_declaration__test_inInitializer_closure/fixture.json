@@ -1,0 +1,39 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/referenced_before_declaration_test.dart",
+ "class": "ReferencedBeforeDeclarationTest",
+ "test": "test_inInitializer_closure",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 25,
+     "length": 1,
+     "code": "diag.referencedBeforeDeclaration",
+     "message": "Local variable 'v' can't be referenced before it is declared.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 15,
+       "length": 1,
+       "message": "The declaration of 'v' is here."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

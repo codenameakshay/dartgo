@@ -1,0 +1,39 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/not_a_type_test.dart",
+ "class": "NotATypeTest",
+ "test": "test_class_constructor",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 24,
+     "length": 5,
+     "code": "diag.notAType",
+     "message": "A.foo isn't a type.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 14,
+       "length": 3,
+       "message": "The declaration of 'foo' is here."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

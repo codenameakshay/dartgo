@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/super_in_extension_test.dart",
+ "class": "SuperInExtensionTest",
+ "test": "test_methodInvocation_method_instance",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 40,
+     "length": 5,
+     "code": "diag.superInExtension",
+     "message": "The 'super' keyword can't be used in an extension because an extension doesn't have a superclass."
+    }
+   ]
+  }
+ }
+}

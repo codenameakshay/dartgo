@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/type_argument_not_matching_bounds_test.dart",
+ "class": "TypeArgumentNotMatchingBoundsTest",
+ "test": "test_functionExpressionInvocation_implicitCall",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 63,
+     "length": 6,
+     "code": "diag.typeArgumentNotMatchingBounds",
+     "message": "'String' doesn't conform to the bound 'num' of the type parameter 'T'."
+    }
+   ]
+  }
+ }
+}

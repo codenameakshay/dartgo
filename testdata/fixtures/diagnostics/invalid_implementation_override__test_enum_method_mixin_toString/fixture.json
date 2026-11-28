@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_implementation_override_test.dart",
+ "class": "InvalidImplementationOverrideTest",
+ "test": "test_enum_method_mixin_toString",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 60,
+     "length": 2,
+     "code": "diag.invalidImplementationOverride",
+     "message": "'Object.toString' ('String Function()') isn't a valid concrete implementation of 'I.toString' ('String Function([int?])')."
+    }
+   ]
+  }
+ }
+}

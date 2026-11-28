@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/export_internal_library_test.dart",
+ "class": "ExportInternalLibraryTest",
+ "test": "test_export_internal_library",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 0,
+     "length": 24,
+     "code": "diag.exportInternalLibrary",
+     "message": "The library 'dart:_internal' is internal and can't be exported."
+    }
+   ]
+  }
+ }
+}

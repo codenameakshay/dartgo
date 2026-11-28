@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/no_default_super_constructor_test.dart",
+ "class": "NoDefaultSuperConstructorTest",
+ "test": "test_super_requiredNamed_subclass_superParameter_oneLeft_primaryConstructor_hasBody",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 95,
+     "length": 4,
+     "code": "diag.implicitSuperInitializerMissingArguments",
+     "message": "The implicitly invoked unnamed constructor from 'A' has required parameters."
+    }
+   ]
+  }
+ }
+}

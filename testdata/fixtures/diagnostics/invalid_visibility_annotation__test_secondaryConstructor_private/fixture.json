@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_visibility_annotation_test.dart",
+ "class": "InvalidVisibilityAnnotationTest",
+ "test": "test_secondaryConstructor_private",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 46,
+     "length": 17,
+     "code": "diag.invalidVisibilityAnnotation",
+     "message": "The member '_' is annotated with 'visibleForTesting', but this annotation is only meaningful on declarations of public members."
+    }
+   ]
+  }
+ }
+}

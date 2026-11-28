@@ -1,0 +1,9 @@
+import 'package:meta/meta_meta.dart';
+
+@Target({TargetKind.enumType})
+class A {
+  const A();
+}
+
+@A()
+class C {}

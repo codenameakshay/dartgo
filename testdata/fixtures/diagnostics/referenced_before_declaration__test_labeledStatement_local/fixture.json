@@ -1,0 +1,29 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/referenced_before_declaration_test.dart",
+ "class": "ReferencedBeforeDeclarationTest",
+ "test": "test_labeledStatement_local",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.simple('v;')",
+   "expected": "SimpleIdentifier\n  token: v\n  element: v@49\n  staticType: int\n"
+  }
+ ]
+}

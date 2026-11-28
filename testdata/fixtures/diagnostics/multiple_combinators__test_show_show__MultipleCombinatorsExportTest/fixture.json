@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/multiple_combinators_test.dart",
+ "class": "MultipleCombinatorsExportTest",
+ "test": "test_show_show",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 20,
+     "length": 31,
+     "code": "diag.multipleCombinators",
+     "message": "Using multiple 'hide' or 'show' combinators is never necessary and often produces surprising results."
+    }
+   ]
+  }
+ }
+}

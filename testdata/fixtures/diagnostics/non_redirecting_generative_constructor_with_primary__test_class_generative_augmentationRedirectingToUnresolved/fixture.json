@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/non_redirecting_generative_constructor_with_primary_test.dart",
+ "class": "NonRedirectingGenerativeConstructorWithPrimaryTest",
+ "test": "test_class_generative_augmentationRedirectingToUnresolved",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 73,
+     "length": 14,
+     "code": "diag.redirectGenerativeToMissingConstructor",
+     "message": "The constructor 'C.missing' couldn't be found in 'C'."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/extension_conflicting_static_and_instance_test.dart",
+ "class": "ExtensionConflictingStaticAndInstanceTest",
+ "test": "test_staticSetter_instanceSetter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 37,
+     "length": 3,
+     "code": "diag.extensionConflictingStaticAndInstance",
+     "message": "An extension can't define static member 'foo' and an instance member with the same name."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/return_of_do_not_store_test.dart",
+ "class": "ReturnOfDoNotStoreTest",
+ "test": "test_returnFromClosureInFunction",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 97,
+     "length": 2,
+     "code": "diag.returnOfDoNotStore",
+     "message": "'_v' is annotated with 'doNotStore' and shouldn't be returned unless 'f' is also annotated."
+    }
+   ]
+  }
+ }
+}

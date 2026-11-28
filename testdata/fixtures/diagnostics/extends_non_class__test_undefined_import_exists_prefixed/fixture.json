@@ -1,0 +1,38 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/extends_non_class_test.dart",
+ "class": "ExtendsNonClassTest",
+ "test": "test_undefined_import_exists_prefixed",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 42,
+     "length": 3,
+     "code": "diag.extendsNonClass",
+     "message": "Classes can only extend other classes."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleExtendsClause",
+   "expected": "ExtendsClause\n  extendsKeyword: extends\n  superclass: NamedType\n    importPrefix: ImportPrefixReference\n      name: p\n      period: .\n      element: <testLibraryFragment>::@prefix::p\n    name: A\n    element: <null>\n    type: InvalidType\n"
+  }
+ ]
+}

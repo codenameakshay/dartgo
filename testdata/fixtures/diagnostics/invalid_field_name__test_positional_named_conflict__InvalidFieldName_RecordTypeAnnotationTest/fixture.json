@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_field_name_test.dart",
+ "class": "InvalidFieldName_RecordTypeAnnotationTest",
+ "test": "test_positional_named_conflict",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 26,
+     "length": 2,
+     "code": "diag.invalidFieldNamePositional",
+     "message": "Record field names can't be a dollar sign followed by an integer when the integer is the index of a positional field."
+    }
+   ]
+  }
+ }
+}

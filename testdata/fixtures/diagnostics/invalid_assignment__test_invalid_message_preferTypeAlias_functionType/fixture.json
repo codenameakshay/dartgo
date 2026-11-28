@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_assignment_test.dart",
+ "class": "InvalidAssignment_ImplicitCallReferenceTest",
+ "test": "test_invalid_message_preferTypeAlias_functionType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 61,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'b' isn't used."
+    },
+    {
+     "offset": 65,
+     "length": 1,
+     "code": "diag.invalidAssignment",
+     "message": "A value of type 'A<int>' can't be assigned to a variable of type 'A<String>'."
+    }
+   ]
+  }
+ }
+}

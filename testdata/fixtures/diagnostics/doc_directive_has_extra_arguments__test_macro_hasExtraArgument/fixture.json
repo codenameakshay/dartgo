@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/doc_directive_has_extra_arguments_test.dart",
+ "class": "DocDirectiveHasExtraArgumentsTest",
+ "test": "test_macro_hasExtraArgument",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 16,
+     "length": 3,
+     "code": "diag.docDirectiveHasExtraArguments",
+     "message": "The 'macro' directive has '2' arguments, but only '1' are expected."
+    }
+   ]
+  }
+ }
+}

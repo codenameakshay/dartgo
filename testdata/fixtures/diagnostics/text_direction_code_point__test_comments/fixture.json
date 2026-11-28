@@ -1,0 +1,49 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/text_direction_code_point_test.dart",
+ "class": "UnsafeTextDirectionCodepointTest",
+ "test": "test_comments",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 3,
+     "length": 1,
+     "code": "diag.textDirectionCodePointInComment",
+     "message": "The Unicode code point 'U+2066' changes the appearance of text from how it's interpreted by the compiler."
+    },
+    {
+     "offset": 9,
+     "length": 1,
+     "code": "diag.textDirectionCodePointInComment",
+     "message": "The Unicode code point 'U+2066' changes the appearance of text from how it's interpreted by the compiler."
+    },
+    {
+     "offset": 25,
+     "length": 1,
+     "code": "diag.textDirectionCodePointInComment",
+     "message": "The Unicode code point 'U+2066' changes the appearance of text from how it's interpreted by the compiler."
+    },
+    {
+     "offset": 32,
+     "length": 1,
+     "code": "diag.textDirectionCodePointInComment",
+     "message": "The Unicode code point 'U+2066' changes the appearance of text from how it's interpreted by the compiler."
+    }
+   ]
+  }
+ }
+}

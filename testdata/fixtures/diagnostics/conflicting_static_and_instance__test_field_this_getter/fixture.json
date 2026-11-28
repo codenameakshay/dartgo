@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/conflicting_static_and_instance_test.dart",
+ "class": "ConflictingStaticAndInstanceEnumTest",
+ "test": "test_field_this_getter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 33,
+     "length": 3,
+     "code": "diag.conflictingStaticAndInstance",
+     "message": "Class 'E' can't define static member 'foo' and have instance member 'E.foo' with the same name."
+    }
+   ]
+  }
+ }
+}
