@@ -6,6 +6,7 @@ import (
 	"strings"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
+	"github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
@@ -405,4 +406,19 @@ func orderedLibraryFragments[V any](library LibraryElementImpl, m map[LibraryFra
 		panic("link: fragment map has a key outside the library")
 	}
 	return out
+}
+
+// varianceFromKeywordString is Variance.fromKeywordString.
+func varianceFromKeywordString(keyword string) flow.Variance {
+	switch keyword {
+	case "in":
+		return flow.Variance_contravariant
+	case "inout":
+		return flow.Variance_invariant
+	case "out":
+		return flow.Variance_covariant
+	case "unrelated":
+		return flow.Variance_unrelated
+	}
+	panic("Invalid keyword string for variance: " + keyword)
 }

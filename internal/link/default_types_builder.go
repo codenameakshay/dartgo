@@ -4,7 +4,10 @@
 
 package link
 
-import . "github.com/codenameakshay/dartgo/internal/model"
+import (
+	"github.com/codenameakshay/dartgo/internal/flow"
+	. "github.com/codenameakshay/dartgo/internal/model"
+)
 
 type DefaultTypesBuilder interface {
 	Build(nodes []ASTAstNode)
@@ -438,8 +441,8 @@ type _UpperLowerReplacementVisitor interface {
 	Run(type_ TypeImpl) TypeImpl
 	_upper() map[TypeParameterElement]TypeImpl
 	_lower() map[TypeParameterElement]TypeImpl
-	_variance() Variance
-	set_variance(v Variance)
+	_variance() flow.Variance
+	set_variance(v flow.Variance)
 	set_upper(v map[TypeParameterElement]TypeImpl)
 	set_lower(v map[TypeParameterElement]TypeImpl)
 	is__UpperLowerReplacementVisitor()
@@ -449,7 +452,7 @@ type _upperLowerReplacementVisitorObj struct {
 	self        _UpperLowerReplacementVisitor
 	f__upper    map[TypeParameterElement]TypeImpl
 	f__lower    map[TypeParameterElement]TypeImpl
-	f__variance Variance
+	f__variance flow.Variance
 }
 
 func (this *_upperLowerReplacementVisitorObj) is__UpperLowerReplacementVisitor() {}
@@ -465,9 +468,9 @@ func (this *_upperLowerReplacementVisitorObj) _lower() map[TypeParameterElement]
 func (this *_upperLowerReplacementVisitorObj) set_lower(v map[TypeParameterElement]TypeImpl) {
 	this.f__lower = v
 }
-func (this *_upperLowerReplacementVisitorObj) _variance() Variance     { return this.f__variance }
-func (this *_upperLowerReplacementVisitorObj) set_variance(v Variance) { this.f__variance = v }
-func init__UpperLowerReplacementVisitor(this *_upperLowerReplacementVisitorObj, self _UpperLowerReplacementVisitor, lower map[TypeParameterElement]TypeImpl, upper map[TypeParameterElement]TypeImpl, variance Variance) {
+func (this *_upperLowerReplacementVisitorObj) _variance() flow.Variance     { return this.f__variance }
+func (this *_upperLowerReplacementVisitorObj) set_variance(v flow.Variance) { this.f__variance = v }
+func init__UpperLowerReplacementVisitor(this *_upperLowerReplacementVisitorObj, self _UpperLowerReplacementVisitor, lower map[TypeParameterElement]TypeImpl, upper map[TypeParameterElement]TypeImpl, variance flow.Variance) {
 	this.self = self
 	InitLinkReplacementVisitor(&this.LinkReplacementVisitor, self)
 	this.f__upper = upper
@@ -475,17 +478,17 @@ func init__UpperLowerReplacementVisitor(this *_upperLowerReplacementVisitorObj, 
 	this.f__variance = variance
 }
 
-func new_UpperLowerReplacementVisitor(lower map[TypeParameterElement]TypeImpl, upper map[TypeParameterElement]TypeImpl, variance Variance) _UpperLowerReplacementVisitor {
+func new_UpperLowerReplacementVisitor(lower map[TypeParameterElement]TypeImpl, upper map[TypeParameterElement]TypeImpl, variance flow.Variance) _UpperLowerReplacementVisitor {
 	o := &_upperLowerReplacementVisitorObj{}
 	init__UpperLowerReplacementVisitor(o, o, lower, upper, variance)
 	return o
 }
 
 func (this *_upperLowerReplacementVisitorObj) ChangeVariance() {
-	if this.f__variance == Variance_covariant {
-		this.f__variance = Variance_contravariant
-	} else if this.f__variance == Variance_contravariant {
-		this.f__variance = Variance_covariant
+	if this.f__variance == flow.Variance_covariant {
+		this.f__variance = flow.Variance_contravariant
+	} else if this.f__variance == flow.Variance_contravariant {
+		this.f__variance = flow.Variance_covariant
 	}
 }
 
@@ -499,7 +502,7 @@ func (this *_upperLowerReplacementVisitorObj) Run(type_ TypeImpl) TypeImpl {
 }
 
 func (this *_upperLowerReplacementVisitorObj) VisitTypeArgument(parameter TypeParameterElementImpl, argument TypeImpl) TypeImpl {
-	var savedVariance Variance = this.f__variance
+	var savedVariance flow.Variance = this.f__variance
 	var _tr209 TypeImpl
 	var _tr209d bool
 	func() {
@@ -519,7 +522,7 @@ func (this *_upperLowerReplacementVisitorObj) VisitTypeArgument(parameter TypePa
 
 func (this *_upperLowerReplacementVisitorObj) VisitTypeParameterType(type_ TypeParameterType) any {
 	var t TypeImpl
-	if this.f__variance == Variance_contravariant {
+	if this.f__variance == flow.Variance_contravariant {
 		t = this.f__lower[type_.Element().(TypeParameterElement)]
 	} else {
 		t = this.f__upper[type_.Element().(TypeParameterElement)]
