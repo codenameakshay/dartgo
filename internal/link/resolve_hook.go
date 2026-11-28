@@ -1,5 +1,3 @@
-//go:build dartgo_resolve
-
 package link
 
 import (

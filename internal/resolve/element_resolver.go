@@ -339,7 +339,7 @@ func (this *elementResolverObj) VisitSuperConstructorInvocation(node SuperConstr
 	var argumentList ArgumentListImpl = node.ArgumentList()
 	var parameters []InternalFormalParameterElement = this.self._resolveArgumentsToFunction(argumentList, element, func() FormalParameterListImpl {
 		if _v465 := func() FormalParameterListImpl {
-			if _t466 := rtAsNil[ConstructorDeclarationImpl](rtAsNil[ASTAstNodeImpl](node.Parent())); _t466 != nil {
+			if _t466 := tryCast[ConstructorDeclarationImpl](node.Parent()); _t466 != nil {
 				return _t466.Parameters()
 			}
 			return nil
@@ -348,7 +348,7 @@ func (this *elementResolverObj) VisitSuperConstructorInvocation(node SuperConstr
 		}
 		return func() FormalParameterListImpl {
 			if _t467 := func() PrimaryConstructorDeclarationImpl {
-				if _t468 := rtAsNil[PrimaryConstructorBodyImpl](rtAsNil[ASTAstNodeImpl](node.Parent())); _t468 != nil {
+				if _t468 := tryCast[PrimaryConstructorBodyImpl](node.Parent()); _t468 != nil {
 					return rtAsNil[PrimaryConstructorDeclarationImpl](_t468.Declaration())
 				}
 				return nil

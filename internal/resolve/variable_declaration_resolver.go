@@ -49,7 +49,7 @@ func (this *variableDeclarationResolverObj) Resolve(node VariableDeclarationImpl
 	if rtIs[FieldElementImpl](element) && element.(FieldElementImpl).IsInstanceField() && !element.(FieldElementImpl).IsLate() {
 		inScopePrimaryConstructorParameters = func() []FormalParameterElementImpl {
 			if _t451 := func() ConstructorElementImpl {
-				if _t452 := rtAsNil[InterfaceElementImpl](element.(FieldElementImpl).EnclosingElement().(InstanceElementImpl)); _t452 != nil {
+				if _t452 := tryCast[InterfaceElementImpl](element.(FieldElementImpl).EnclosingElement().(InstanceElementImpl)); _t452 != nil {
 					return rtAsNil[ConstructorElementImpl](_t452.PrimaryConstructor())
 				}
 				return nil
