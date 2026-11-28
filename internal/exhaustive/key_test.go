@@ -69,3 +69,14 @@ func TestKeyMapPreservesEqualityAndFirstKey(t *testing.T) {
 		t.Fatalf("extension key lookup by equal receiver got %d, found %v", got, ok)
 	}
 }
+
+func TestMapRestrictionsCompareKeySetsButKeepTheirOrder(t *testing.T) {
+	a := NewMapKey("a", "'a'")
+	alias := NewMapKey("a", `"a"`)
+	b := NewMapKey("b", "'b'")
+	left := NewMapTypeRestriction("String", "Object", []*MapKey{a, b, alias}, "")
+	right := NewMapTypeRestriction("String", "Object", []*MapKey{b, alias}, "")
+	if len(left.Keys) != 2 || left.Keys[0] != a || left.Keys[1] != b || !left.EqualRestriction(right) {
+		t.Fatal("restriction did not preserve order while comparing keys as a set")
+	}
+}
