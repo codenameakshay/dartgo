@@ -212,11 +212,11 @@ func (Unrestricted[T]) EqualRestriction(other Restriction[T]) bool {
 // must be comparable with ==.
 type IdentityRestriction[T comparable] struct{ Identity any }
 
-func (IdentityRestriction[T]) IsUnrestricted() bool { return false }
-func (r IdentityRestriction[T]) IsSubtypeOf(_ TypeOperations[T], other Restriction[T]) bool {
-	return other.IsUnrestricted() || r.EqualRestriction(other)
+func (*IdentityRestriction[T]) IsUnrestricted() bool { return false }
+func (r *IdentityRestriction[T]) IsSubtypeOf(_ TypeOperations[T], other Restriction[T]) bool {
+	o, ok := other.(*IdentityRestriction[T])
+	return other.IsUnrestricted() || (ok && r.Identity == o.Identity)
 }
-func (r IdentityRestriction[T]) EqualRestriction(other Restriction[T]) bool {
-	o, ok := other.(IdentityRestriction[T])
-	return ok && r.Identity == o.Identity
+func (r *IdentityRestriction[T]) EqualRestriction(other Restriction[T]) bool {
+	return other == r
 }
