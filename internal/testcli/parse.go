@@ -247,8 +247,8 @@ func Parse(args []string, cwd string) (cfg Config, handoff string) {
 	}
 	if v, ok := last("reporter"); ok {
 		switch {
-		case v == "github":
-			return cfg, "reporter github is not reproduced"
+		case v == "github" || v == "failures-only":
+			return cfg, "reporter " + v + " is not reproduced"
 		}
 		cfg.Reporter = v
 	}

@@ -28,6 +28,9 @@ type rawEvent struct {
 		Name     string `json:"name"`
 		SuiteID  int    `json:"suiteID"`
 		GroupIDs []int  `json:"groupIDs"`
+		Metadata struct {
+			Skip bool `json:"skip"`
+		} `json:"metadata"`
 		sourceLocation
 	} `json:"test"`
 	Group *struct {

@@ -76,6 +76,18 @@ func TestHandOffOutsideAPackage(t *testing.T) {
 	}
 }
 
+func TestHandOffForDefaultGitHubReporter(t *testing.T) {
+	calls := fakeFlutter(t)
+	t.Setenv("GITHUB_ACTIONS", "true")
+	t.Setenv("_DART_TEST_TESTING", "")
+	inDir(t, t.TempDir())
+	var out, errOut bytes.Buffer
+	if code := Run([]string{"test"}, &out, &errOut); code != 42 || len(*calls) != 1 ||
+		!strings.Contains(errOut.String(), "GitHub Actions reporter") {
+		t.Fatalf("exit %d, calls %d, stderr %q", code, len(*calls), errOut.String())
+	}
+}
+
 func TestUnsupportedTestConfigAndHooks(t *testing.T) {
 	root := t.TempDir()
 	os.WriteFile(filepath.Join(root, "dart_test.yaml"), []byte("tags:\n  golden:\nplatforms: [vm, chrome]\n"), 0o644)

@@ -12,14 +12,24 @@ var clock = regexp.MustCompile(`(?m)^\d\d:\d\d `)
 func liveOutput(t *testing.T, lines ...string) string {
 	t.Helper()
 	var out strings.Builder
-	l := newLiveReporter(&out)
+	l := newLiveReporter(&out, true, true, "")
+	l.color = false
 	st := NewShardState()
 	for _, line := range lines {
 		l.Feed(1, []byte(line))
 		st.Feed([]byte(line))
 	}
 	l.Finish(&Report{Results: st.Results(nil), Files: 1})
-	return clock.ReplaceAllString(out.String(), "MM:SS ")
+	var normalized []string
+	for _, line := range strings.Split(strings.ReplaceAll(out.String(), "\r", "\n"), "\n") {
+		if strings.HasPrefix(line, "00:") {
+			line = strings.TrimRight(line, " ")
+		}
+		if line != "" {
+			normalized = append(normalized, line)
+		}
+	}
+	return clock.ReplaceAllString(strings.Join(normalized, "\n")+"\n", "MM:SS ")
 }
 
 const (
@@ -58,10 +68,10 @@ func TestLiveCompactAllPassed(t *testing.T) {
 	}
 }
 
-func TestLiveCompactFailureBlockSkipAndSummary(t *testing.T) {
+func TestLiveCompactFailureBlockAndSkip(t *testing.T) {
 	got := liveOutput(t, liveSuite, liveLoad, liveLoadD, liveGroup,
 		liveTestStart(3, "ok"), liveTestDone(3, "success", false),
-		liveTestStart(4, "later"),
+		`{"test":{"id":4,"name":"later","suiteID":0,"groupIDs":[2],"metadata":{"skip":true}},"type":"testStart"}`,
 		`{"testID":4,"messageType":"skip","message":"Skip: not yet","type":"print","time":3}`,
 		liveTestDone(4, "success", true),
 		liveTestStart(5, "bad"),
@@ -71,16 +81,15 @@ func TestLiveCompactFailureBlockSkipAndSummary(t *testing.T) {
 	for _, want := range []string{
 		"MM:SS +1 ~1: /p/a_test.dart: later\n",
 		"hello\n",
-		"\n  Skip: not yet\n",
 		"MM:SS +1 ~1 -1: /p/a_test.dart: bad [E]\n  Expected: <3>\n    Actual: <2>\n  package:test expect\n  t.dart 5:3 main.<fn>\n",
-		"MM:SS +1 ~1 -1: Some tests failed.\n\nFailing tests:\n  /p/a_test.dart: bad\n",
+		"MM:SS +1 ~1 -1: Some tests failed.\n",
 	} {
 		if !strings.Contains(got, want) {
 			t.Errorf("output lacks %q:\n%s", want, got)
 		}
 	}
-	if strings.Contains(got, "All tests passed") {
-		t.Errorf("a failing run said it passed:\n%s", got)
+	if strings.Contains(got, "All tests passed") || strings.Contains(got, "Skip:") || strings.Contains(got, "Failing tests:") {
+		t.Errorf("compact reporter printed an incorrect message:\n%s", got)
 	}
 }
 
@@ -97,7 +106,7 @@ func TestLiveCompactSkippedOnlyAndNoTests(t *testing.T) {
 		t.Errorf("got:\n%s", got)
 	}
 	var out strings.Builder
-	l := newLiveReporter(&out)
+	l := newLiveReporter(&out, true, true, "")
 	l.Finish(&Report{})
 	if out.String() != "No tests ran.\n" {
 		t.Errorf("empty run printed %q", out.String())
@@ -119,7 +128,7 @@ func TestLiveFailureSummaryListsFourThenCount(t *testing.T) {
 
 func TestLiveShowsFailureOfCrashedTesterFromResults(t *testing.T) {
 	var out strings.Builder
-	l := newLiveReporter(&out)
+	l := newLiveReporter(&out, false, true, "")
 	l.Finish(&Report{Crashed: 1, Results: []TestResult{
 		{File: "/p/a_test.dart", Name: "(tester crashed)", Result: "error", Errors: []TestError{{Message: "boom"}}},
 	}})

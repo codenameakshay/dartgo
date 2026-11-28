@@ -60,6 +60,44 @@ echo "== build"
 (cd "$repo" && go build -o "$work/dartgo" ./cmd/dartgo) || exit 1
 dg="$work/dartgo"
 
+if [[ "${CASE:-}" == "compact" ]]; then
+  cat > "$fixture/test/report_test.dart" <<'DART'
+import 'package:flutter_test/flutter_test.dart';
+void main() {
+  test('passes and prints', () => print('reporter print'));
+  test('skips', () {}, skip: 'skip reason');
+  test('fails', () => fail('assertion failure'));
+  group('setup', () {
+    setUpAll(() => throw StateError('setup failure'));
+    test('blocked', () {});
+  });
+}
+DART
+  cat > "$fixture/test/report_load_test.dart" <<'DART'
+void main() => throw StateError('load failure');
+DART
+  cd "$fixture" || exit 1
+  # After timestamps are removed, adjacent identical CR updates differ only
+  # because stock spends longer loading the suite.
+  strip_clock() { perl -0777 -pe 's/(^|[\r\n])\d\d:\d\d /$1MM:SS /g; s/(\rMM:SS [^\r\n]*)\1+/$1/g' "$1"; }
+  for label in many single expanded default; do
+    paths=(test/report_test.dart)
+    [[ "$label" == single ]] || paths+=(test/report_load_test.dart)
+    reporter=(-r compact)
+    if [[ "$label" == expanded ]]; then reporter=(-r expanded); fi
+    if [[ "$label" == default ]]; then reporter=(); fi
+    stock_code=0
+    runner_code=0
+    flutter test --no-pub --no-test-assets ${reporter[@]+"${reporter[@]}"} -j 1 "${paths[@]}" >"$work/$label.stock.out" 2>"$work/$label.stock.err" || stock_code=$?
+    "$dg" test --no-pub --no-test-assets ${reporter[@]+"${reporter[@]}"} -j 1 "${paths[@]}" >"$work/$label.runner.out" 2>"$work/$label.runner.err" || runner_code=$?
+    if [[ $stock_code -ne 1 || $runner_code -ne $stock_code ]]; then bad "$label compact exits: stock=$stock_code runner=$runner_code"; fi
+    strip_clock "$work/$label.stock.out" >"$work/$label.stock.norm"
+    strip_clock "$work/$label.runner.out" >"$work/$label.runner.norm"
+    cmp -s "$work/$label.stock.norm" "$work/$label.runner.norm" || bad "$label reporter bytes differ"
+  done
+  exit "$fail"
+fi
+
 cat > "$fixture/test/alpha_test.dart" <<'DART'
 import 'package:flutter_test/flutter_test.dart';
 void main() {
