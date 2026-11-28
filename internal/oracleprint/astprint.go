@@ -148,7 +148,11 @@ func (p *astPrinter) node(n ast.Node) {
 			case "T":
 				p.ep.WriteNamedType(name, asType(prop(n, name)))
 			case "E":
-				p.ep.WriteNamedElement2(name, asElement(prop(n, name)))
+				target := n
+				if pi, ok := n.(*ast.PrefixedIdentifier); ok {
+					target = pi.Identifier()
+				}
+				p.ep.WriteNamedElement2(name, asElement(prop(target, name)))
 			case "L":
 				if types := asTypes(prop(n, name)); types != nil {
 					p.ep.WriteTypeList(name, types)
@@ -267,7 +271,13 @@ func (p *astPrinter) parameterElement(n ast.Node) {
 		}
 	}
 	if write {
-		p.ep.WriteNamedElement2("correspondingParameter", asElement(prop(n, "correspondingParameter")))
+		var param Element
+		if a, ok := n.(ast.Argument); ok {
+			if e := ast.ArgumentCorrespondingParameter(a); !isNilValue(e) {
+				param = e
+			}
+		}
+		p.ep.WriteNamedElement2("correspondingParameter", param)
 	}
 }
 
