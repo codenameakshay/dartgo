@@ -48,7 +48,7 @@ func (LinkTypeBase) IsDartCoreType() bool                        { linkTypeUnsup
 func (LinkTypeBase) IsQuestionType() bool                        { linkTypeUnsupported(); return false }
 func (LinkTypeBase) IsStructurallyEqualTo(flow.SharedType) bool  { linkTypeUnsupported(); return false }
 func (LinkTypeBase) Name() *string                               { linkTypeUnsupported(); return nil }
-func (LinkTypeBase) ReferencesAny(map[TypeParameterElementImpl]struct{}) bool {
+func (LinkTypeBase) ReferencesAny(*rtOrderedSet[TypeParameterElementImpl]) bool {
 	linkTypeUnsupported()
 	return false
 }

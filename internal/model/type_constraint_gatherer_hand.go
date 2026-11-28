@@ -117,14 +117,14 @@ func (this *typeConstraintGathererObj) AddUpperConstraintForParameter(element fl
 	this.record(typeinfer.NewGeneratedTypeConstraint_upper[PromotableElementImpl](flow.NewSharedTypeParameterView(element), flow.NewSharedTypeSchemaView(upper)), astNodeForTesting)
 }
 
-func (this *typeConstraintGathererObj) ComputeConstraints() map[flow.SharedTypeParameter]MergedTypeConstraint {
-	result := map[flow.SharedTypeParameter]MergedTypeConstraint{}
+func (this *typeConstraintGathererObj) ComputeConstraints() *typeinfer.ConstraintMap[MergedTypeConstraint] {
+	result := typeinfer.NewConstraintMap[MergedTypeConstraint]()
 	for _, parameter := range this.f_typeParametersToConstrain {
-		result[parameter] = typeinfer.NewMergedTypeConstraint(flow.NewSharedTypeSchemaView(UnknownInferredType_instance), typeinfer.NewUnknownTypeConstraintOrigin[PromotableElementImpl, InterfaceTypeImpl, InterfaceElementImpl, AstNodeImpl](), flow.NewSharedTypeSchemaView(UnknownInferredType_instance))
+		result.Put(parameter, typeinfer.NewMergedTypeConstraint(flow.NewSharedTypeSchemaView(UnknownInferredType_instance), typeinfer.NewUnknownTypeConstraintOrigin[PromotableElementImpl, InterfaceTypeImpl, InterfaceElementImpl, AstNodeImpl](), flow.NewSharedTypeSchemaView(UnknownInferredType_instance)))
 	}
 	for _, constraint := range this.f__constraints {
 		parameter := constraint.TypeParameter().UnwrapTypeParameterViewAsTypeParameterStructure().(flow.SharedTypeParameter)
-		result[parameter].MergeIn(constraint, this.f__typeSystemOperations)
+		result.Get(parameter).MergeIn(constraint, this.f__typeSystemOperations)
 	}
 	return result
 }

@@ -29,7 +29,7 @@ type ElementPrinter interface {
 	_libraryImportPrefixElementToReferenceString(element PrefixElementImpl) string
 	_referenceToString(reference Reference) string
 	_stringOfSource(source Source) string
-	_substitutionMapStr(map_ map[TypeParameterElement]DartType) string
+	_substitutionMapStr(map_ *OrderedMap[TypeParameterElement, DartType]) string
 	_toPosixUriStr(uriStr string) string
 	_typeStr(type_ DartType) string
 	_writeSubstitutedElement(element SubstitutedElementImpl)
@@ -463,8 +463,8 @@ func (this *elementPrinterObj) _stringOfSource(source Source) string {
 	return rtStr(source.Uri())
 }
 
-func (this *elementPrinterObj) _substitutionMapStr(map_ map[TypeParameterElement]DartType) string {
-	var entriesStr string = rtJoin(rtMapSeq(substitutionEntries(map_), func(entry rtEntry[TypeParameterElement, DartType]) string {
+func (this *elementPrinterObj) _substitutionMapStr(map_ *OrderedMap[TypeParameterElement, DartType]) string {
+	var entriesStr string = rtJoin(rtMapSeq(substitutionEntries(map_), func(entry OrderedEntry[TypeParameterElement, DartType]) string {
 		return rtStr(entry.Key.Name()) + ": " + this.self._typeStr(entry.Value)
 	}), ", ")
 	return "{" + entriesStr + "}"
@@ -487,8 +487,8 @@ func (this *elementPrinterObj) _writeSubstitutedElement(element SubstitutedEleme
 		this.self.WriteNamedElement2("baseElement", element.BaseElement().(ElementImpl))
 		var writeSubstitution func(name string, substitution MapSubstitution)
 		writeSubstitution = func(name string, substitution MapSubstitution) {
-			var map_ map[TypeParameterElement]DartType = substitution.Map()
-			if len(map_) > 0 {
+			var map_ *OrderedMap[TypeParameterElement, DartType] = substitution.Map()
+			if map_.Len() > 0 {
 				var mapStr string = this.self._substitutionMapStr(map_)
 				this.f__sink.WritelnWithIndent(name + ": " + mapStr)
 			}

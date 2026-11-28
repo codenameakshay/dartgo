@@ -200,11 +200,10 @@ func (p *fieldPromotability) perform() {
 			field.FirstFragment().(FieldFragmentImpl).SetIsPromotable(true)
 		}
 	}
-	result := map[string]FieldNameNonPromotabilityInfo{}
+	result := NewOrderedMap[string, FieldNameNonPromotabilityInfo]()
 	for _, name := range p.infoNames {
 		i := p.info[name]
-		result[name] = NewFieldNameNonPromotabilityInfo(i.fields, i.getters, i.nsmClasses)
+		result.Put(name, NewFieldNameNonPromotabilityInfo(i.fields, i.getters, i.nsmClasses))
 	}
-	SetFieldNameNonPromotabilityOrder(result, p.infoNames)
 	element.SetFieldNameNonPromotabilityInfo(result)
 }

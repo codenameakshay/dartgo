@@ -268,9 +268,9 @@ func replacementVisitFunctionTypeBuilder(v ReplacementVisitor, node FunctionType
 	}
 	var substitution Substitution
 	if newTypeParameters != nil {
-		map_ := map[TypeParameterElement]DartType{}
+		map_ := NewOrderedMap[TypeParameterElement, DartType]()
 		for i, newTypeParameter := range newTypeParameters {
-			map_[node.TypeParameters()[i]] = newTypeParameter.Instantiate(NullabilitySuffix_none)
+			map_.Put(node.TypeParameters()[i], newTypeParameter.Instantiate(NullabilitySuffix_none))
 		}
 		substitution = Substitution_fromMap(map_)
 		for _, newTypeParameter := range newTypeParameters {

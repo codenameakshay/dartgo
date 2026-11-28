@@ -14,6 +14,6 @@ func NewLinkClassHierarchy() ClassHierarchy {
 func (h *linkClassHierarchy) Remove(element InterfaceElementImpl) {
 	element.ResetCachedAllSupertypes()
 	h.mu.Lock()
-	delete(h.f__map, element)
+	h.f__map.Remove(element)
 	h.mu.Unlock()
 }

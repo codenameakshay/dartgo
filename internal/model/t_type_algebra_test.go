@@ -2,8 +2,8 @@
 
 package model
 
-func Substitute(type_ DartType, substitution map[TypeParameterElement]DartType) DartType {
-	if len(substitution) == 0 {
+func Substitute(type_ DartType, substitution *rtOrderedMap[TypeParameterElement, DartType]) DartType {
+	if substitution.Len() == 0 {
 		return type_
 	}
 	return Substitution_fromMap(substitution).SubstituteType(type_, false)
@@ -42,7 +42,11 @@ func init() {
 func (this *mapSubstitutionTestObj) Test_andThen_empty_andThenNotEmpty() any {
 	this.self.WithTypeParameterScope("T", func(scope TypeParsingScope) any {
 		var T TypeParameterElementImpl = scope.TypeParameter("T")
-		var after MapSubstitution = Substitution_fromMap(map[TypeParameterElement]DartType{T: scope.ParseType("int").(TypeImpl)})
+		var after MapSubstitution = Substitution_fromMap(func() *rtOrderedMap[TypeParameterElement, DartType] {
+			_m630 := rtNewOrderedMap[TypeParameterElement, DartType]()
+			_m630.Put(T, scope.ParseType("int").(TypeImpl))
+			return _m630
+		}())
 		var combined MapSubstitution = Substitution_empty.AndThen(after)
 		Expect(combined, Same(Substitution_empty), nil)
 		return nil
@@ -53,7 +57,11 @@ func (this *mapSubstitutionTestObj) Test_andThen_empty_andThenNotEmpty() any {
 func (this *mapSubstitutionTestObj) Test_andThen_notEmpty_andThenEmpty() any {
 	this.self.WithTypeParameterScope("T", func(scope TypeParsingScope) any {
 		var T TypeParameterElementImpl = scope.TypeParameter("T")
-		var inner MapSubstitution = Substitution_fromMap(map[TypeParameterElement]DartType{T: scope.ParseType("int").(TypeImpl)})
+		var inner MapSubstitution = Substitution_fromMap(func() *rtOrderedMap[TypeParameterElement, DartType] {
+			_m631 := rtNewOrderedMap[TypeParameterElement, DartType]()
+			_m631.Put(T, scope.ParseType("int").(TypeImpl))
+			return _m631
+		}())
 		var combined MapSubstitution = inner.AndThen(Substitution_empty)
 		Expect(combined, Same(inner), nil)
 		return nil
@@ -65,8 +73,16 @@ func (this *mapSubstitutionTestObj) Test_andThen_notEmpty_andThenNotEmpty() any 
 	this.self.WithTypeParameterScope("T, G", func(scope TypeParsingScope) any {
 		var T TypeParameterElementImpl = scope.TypeParameter("T")
 		var G TypeParameterElementImpl = scope.TypeParameter("G")
-		var inner MapSubstitution = Substitution_fromMap(map[TypeParameterElement]DartType{T: scope.ParseType("List<G>").(TypeImpl)})
-		var after MapSubstitution = Substitution_fromMap(map[TypeParameterElement]DartType{G: this.self.ParseType("String", nil)})
+		var inner MapSubstitution = Substitution_fromMap(func() *rtOrderedMap[TypeParameterElement, DartType] {
+			_m632 := rtNewOrderedMap[TypeParameterElement, DartType]()
+			_m632.Put(T, scope.ParseType("List<G>").(TypeImpl))
+			return _m632
+		}())
+		var after MapSubstitution = Substitution_fromMap(func() *rtOrderedMap[TypeParameterElement, DartType] {
+			_m633 := rtNewOrderedMap[TypeParameterElement, DartType]()
+			_m633.Put(G, this.self.ParseType("String", nil))
+			return _m633
+		}())
 		var combined MapSubstitution = inner.AndThen(after)
 		var result TypeImpl = combined.SubstituteType(scope.ParseType("T").(TypeImpl), false)
 		this.self.AssertType(result, "List<String>")
@@ -217,7 +233,7 @@ type SubstituteTest interface {
 	Test_unknownInferredType() any
 	Test_void() any
 	Test_void_emptyMap() any
-	_assertIdenticalType(type_ DartType, substitution map[TypeParameterElement]DartType)
+	_assertIdenticalType(type_ DartType, substitution *rtOrderedMap[TypeParameterElement, DartType])
 	is_SubstituteTest()
 }
 type substituteTestObj struct {
@@ -246,7 +262,11 @@ func init() {
 func (this *substituteTestObj) Test_bottom() any {
 	this.self.WithTypeParameterScope("T", func(scope TypeParsingScope) any {
 		var T TypeParameterElementImpl = scope.TypeParameter("T")
-		this.self._assertIdenticalType(this.f_typeProvider.BottomType().(TypeImpl), map[TypeParameterElement]DartType{T: scope.ParseType("int").(TypeImpl)})
+		this.self._assertIdenticalType(this.f_typeProvider.BottomType().(TypeImpl), func() *rtOrderedMap[TypeParameterElement, DartType] {
+			_m634 := rtNewOrderedMap[TypeParameterElement, DartType]()
+			_m634.Put(T, scope.ParseType("int").(TypeImpl))
+			return _m634
+		}())
 		return nil
 	}, nil, []TypeParameterElementImpl{})
 	return nil
@@ -255,7 +275,11 @@ func (this *substituteTestObj) Test_bottom() any {
 func (this *substituteTestObj) Test_dynamic() any {
 	this.self.WithTypeParameterScope("T", func(scope TypeParsingScope) any {
 		var T TypeParameterElementImpl = scope.TypeParameter("T")
-		this.self._assertIdenticalType(this.f_typeProvider.DynamicType().(TypeImpl), map[TypeParameterElement]DartType{T: scope.ParseType("int").(TypeImpl)})
+		this.self._assertIdenticalType(this.f_typeProvider.DynamicType().(TypeImpl), func() *rtOrderedMap[TypeParameterElement, DartType] {
+			_m635 := rtNewOrderedMap[TypeParameterElement, DartType]()
+			_m635.Put(T, scope.ParseType("int").(TypeImpl))
+			return _m635
+		}())
 		return nil
 	}, nil, []TypeParameterElementImpl{})
 	return nil
@@ -267,7 +291,11 @@ func (this *substituteTestObj) Test_function_fromAlias_hasRef() any {
 		var U TypeParameterElementImpl = scope.TypeParameter("U")
 		var type_ TypeImpl = scope.ParseType("Alias<U>").(TypeImpl)
 		this.self.AssertType(type_, "void Function() via Alias<U>")
-		this.self._assertSubstitution(type_, map[TypeParameterElement]DartType{U: this.self.ParseType("int", nil)}, "void Function() via Alias<int>")
+		this.self._assertSubstitution(type_, func() *rtOrderedMap[TypeParameterElement, DartType] {
+			_m636 := rtNewOrderedMap[TypeParameterElement, DartType]()
+			_m636.Put(U, this.self.ParseType("int", nil))
+			return _m636
+		}(), "void Function() via Alias<int>")
 		return nil
 	}, nil, []TypeParameterElementImpl{})
 	return nil
@@ -279,7 +307,11 @@ func (this *substituteTestObj) Test_function_fromAlias_noRef() any {
 	this.self.AssertType(type_, "void Function() via Alias<double>")
 	this.self.WithTypeParameterScope("U", func(scope TypeParsingScope) any {
 		var U TypeParameterElementImpl = scope.TypeParameter("U")
-		this.self._assertIdenticalType(type_, map[TypeParameterElement]DartType{U: scope.ParseType("int").(TypeImpl)})
+		this.self._assertIdenticalType(type_, func() *rtOrderedMap[TypeParameterElement, DartType] {
+			_m637 := rtNewOrderedMap[TypeParameterElement, DartType]()
+			_m637.Put(U, scope.ParseType("int").(TypeImpl))
+			return _m637
+		}())
 		return nil
 	}, nil, []TypeParameterElementImpl{})
 	return nil
@@ -291,7 +323,11 @@ func (this *substituteTestObj) Test_function_fromAlias_noTypeParameters() any {
 	this.self.AssertType(type_, "void Function() via Alias<int>")
 	this.self.WithTypeParameterScope("U", func(scope TypeParsingScope) any {
 		var U TypeParameterElementImpl = scope.TypeParameter("U")
-		this.self._assertIdenticalType(type_, map[TypeParameterElement]DartType{U: scope.ParseType("int").(TypeImpl)})
+		this.self._assertIdenticalType(type_, func() *rtOrderedMap[TypeParameterElement, DartType] {
+			_m638 := rtNewOrderedMap[TypeParameterElement, DartType]()
+			_m638.Put(U, scope.ParseType("int").(TypeImpl))
+			return _m638
+		}())
 		return nil
 	}, nil, []TypeParameterElementImpl{})
 	return nil
@@ -301,7 +337,11 @@ func (this *substituteTestObj) Test_function_noSubstitutions() any {
 	var type_ TypeImpl = this.self.ParseType("bool Function(int)", nil)
 	this.self.WithTypeParameterScope("T", func(scope TypeParsingScope) any {
 		var T TypeParameterElementImpl = scope.TypeParameter("T")
-		this.self._assertIdenticalType(type_, map[TypeParameterElement]DartType{T: scope.ParseType("int").(TypeImpl)})
+		this.self._assertIdenticalType(type_, func() *rtOrderedMap[TypeParameterElement, DartType] {
+			_m639 := rtNewOrderedMap[TypeParameterElement, DartType]()
+			_m639.Put(T, scope.ParseType("int").(TypeImpl))
+			return _m639
+		}())
 		return nil
 	}, nil, []TypeParameterElementImpl{})
 	return nil
@@ -313,8 +353,17 @@ func (this *substituteTestObj) Test_function_parameters_returnType() any {
 		var U TypeParameterElementImpl = scope.TypeParameter("U")
 		var type_ TypeImpl = scope.ParseType("T Function(U, bool)").(TypeImpl)
 		this.self.AssertType(type_, "T Function(U, bool)")
-		this.self._assertSubstitution(type_, map[TypeParameterElement]DartType{T: this.self.ParseType("int", nil)}, "int Function(U, bool)")
-		this.self._assertSubstitution(type_, map[TypeParameterElement]DartType{T: this.self.ParseType("int", nil), U: this.self.ParseType("double", nil)}, "int Function(double, bool)")
+		this.self._assertSubstitution(type_, func() *rtOrderedMap[TypeParameterElement, DartType] {
+			_m640 := rtNewOrderedMap[TypeParameterElement, DartType]()
+			_m640.Put(T, this.self.ParseType("int", nil))
+			return _m640
+		}(), "int Function(U, bool)")
+		this.self._assertSubstitution(type_, func() *rtOrderedMap[TypeParameterElement, DartType] {
+			_m641 := rtNewOrderedMap[TypeParameterElement, DartType]()
+			_m641.Put(T, this.self.ParseType("int", nil))
+			_m641.Put(U, this.self.ParseType("double", nil))
+			return _m641
+		}(), "int Function(double, bool)")
 		return nil
 	}, nil, []TypeParameterElementImpl{})
 	return nil
@@ -325,7 +374,11 @@ func (this *substituteTestObj) Test_function_typeFormals() any {
 		var T TypeParameterElementImpl = scope.TypeParameter("T")
 		var type_ TypeImpl = scope.ParseType("T Function<U extends T>(U)").(TypeImpl)
 		this.self.AssertType(type_, "T Function<U extends T>(U)")
-		this.self._assertSubstitution(type_, map[TypeParameterElement]DartType{T: this.self.ParseType("int", nil)}, "int Function<U extends int>(U)")
+		this.self._assertSubstitution(type_, func() *rtOrderedMap[TypeParameterElement, DartType] {
+			_m642 := rtNewOrderedMap[TypeParameterElement, DartType]()
+			_m642.Put(T, this.self.ParseType("int", nil))
+			return _m642
+		}(), "int Function<U extends int>(U)")
 		return nil
 	}, nil, []TypeParameterElementImpl{})
 	return nil
@@ -337,7 +390,11 @@ func (this *substituteTestObj) Test_function_typeFormals_bounds() any {
 		var V TypeParameterElementImpl = scope.TypeParameter("V")
 		var type_ TypeImpl = scope.ParseType("bool Function<T extends Triple<T, U, V>, U>()").(TypeImpl)
 		this.self.AssertType(type_, "bool Function<T extends Triple<T, U, V>, U>()")
-		var result FunctionType = Substitute(type_, map[TypeParameterElement]DartType{V: this.self.ParseType("int", nil)}).(FunctionType)
+		var result FunctionType = Substitute(type_, func() *rtOrderedMap[TypeParameterElement, DartType] {
+			_m643 := rtNewOrderedMap[TypeParameterElement, DartType]()
+			_m643.Put(V, this.self.ParseType("int", nil))
+			return _m643
+		}()).(FunctionType)
 		this.self.AssertType(result, "bool Function<T extends Triple<T, U, int>, U>()")
 		var T2 TypeParameterElement = result.TypeParameters()[0]
 		var U2 TypeParameterElement = result.TypeParameters()[1]
@@ -355,7 +412,11 @@ func (this *substituteTestObj) Test_interface_arguments() any {
 		var U TypeParameterElementImpl = scope.TypeParameter("U")
 		var type_ TypeImpl = scope.ParseType("A<U>").(TypeImpl)
 		this.self.AssertType(type_, "A<U>")
-		this.self._assertSubstitution(type_, map[TypeParameterElement]DartType{U: this.self.ParseType("int", nil)}, "A<int>")
+		this.self._assertSubstitution(type_, func() *rtOrderedMap[TypeParameterElement, DartType] {
+			_m644 := rtNewOrderedMap[TypeParameterElement, DartType]()
+			_m644.Put(U, this.self.ParseType("int", nil))
+			return _m644
+		}(), "A<int>")
 		return nil
 	}, nil, []TypeParameterElementImpl{})
 	return nil
@@ -367,7 +428,11 @@ func (this *substituteTestObj) Test_interface_arguments_deep() any {
 		var U TypeParameterElementImpl = scope.TypeParameter("U")
 		var type_ TypeImpl = scope.ParseType("A<List<U>>").(TypeImpl)
 		this.self.AssertType(type_, "A<List<U>>")
-		this.self._assertSubstitution(type_, map[TypeParameterElement]DartType{U: this.self.ParseType("int", nil)}, "A<List<int>>")
+		this.self._assertSubstitution(type_, func() *rtOrderedMap[TypeParameterElement, DartType] {
+			_m645 := rtNewOrderedMap[TypeParameterElement, DartType]()
+			_m645.Put(U, this.self.ParseType("int", nil))
+			return _m645
+		}(), "A<List<int>>")
 		return nil
 	}, nil, []TypeParameterElementImpl{})
 	return nil
@@ -378,7 +443,11 @@ func (this *substituteTestObj) Test_interface_noArguments() any {
 	var type_ InterfaceTypeImpl = this.self.ParseInterfaceType("A", nil)
 	this.self.WithTypeParameterScope("T", func(scope TypeParsingScope) any {
 		var T TypeParameterElementImpl = scope.TypeParameter("T")
-		this.self._assertIdenticalType(type_, map[TypeParameterElement]DartType{T: scope.ParseType("int").(TypeImpl)})
+		this.self._assertIdenticalType(type_, func() *rtOrderedMap[TypeParameterElement, DartType] {
+			_m646 := rtNewOrderedMap[TypeParameterElement, DartType]()
+			_m646.Put(T, scope.ParseType("int").(TypeImpl))
+			return _m646
+		}())
 		return nil
 	}, nil, []TypeParameterElementImpl{})
 	return nil
@@ -389,7 +458,11 @@ func (this *substituteTestObj) Test_interface_noArguments_inArguments() any {
 	var type_ InterfaceTypeImpl = this.self.ParseInterfaceType("A<int>", nil)
 	this.self.WithTypeParameterScope("U", func(scope TypeParsingScope) any {
 		var U TypeParameterElementImpl = scope.TypeParameter("U")
-		this.self._assertIdenticalType(type_, map[TypeParameterElement]DartType{U: scope.ParseType("double").(TypeImpl)})
+		this.self._assertIdenticalType(type_, func() *rtOrderedMap[TypeParameterElement, DartType] {
+			_m647 := rtNewOrderedMap[TypeParameterElement, DartType]()
+			_m647.Put(U, scope.ParseType("double").(TypeImpl))
+			return _m647
+		}())
 		return nil
 	}, nil, []TypeParameterElementImpl{})
 	return nil
@@ -401,7 +474,11 @@ func (this *substituteTestObj) Test_interface_noTypeParameters_fromAlias_hasRef(
 		var U TypeParameterElementImpl = scope.TypeParameter("U")
 		var type_ TypeImpl = scope.ParseType("Alias<U>").(TypeImpl)
 		this.self.AssertType(type_, "A via Alias<U>")
-		this.self._assertSubstitution(type_, map[TypeParameterElement]DartType{U: this.self.ParseType("int", nil)}, "A via Alias<int>")
+		this.self._assertSubstitution(type_, func() *rtOrderedMap[TypeParameterElement, DartType] {
+			_m648 := rtNewOrderedMap[TypeParameterElement, DartType]()
+			_m648.Put(U, this.self.ParseType("int", nil))
+			return _m648
+		}(), "A via Alias<int>")
 		return nil
 	}, nil, []TypeParameterElementImpl{})
 	return nil
@@ -413,7 +490,11 @@ func (this *substituteTestObj) Test_interface_noTypeParameters_fromAlias_noRef()
 	this.self.AssertType(type_, "A via Alias<double>")
 	this.self.WithTypeParameterScope("U", func(scope TypeParsingScope) any {
 		var U TypeParameterElementImpl = scope.TypeParameter("U")
-		this.self._assertIdenticalType(type_, map[TypeParameterElement]DartType{U: scope.ParseType("int").(TypeImpl)})
+		this.self._assertIdenticalType(type_, func() *rtOrderedMap[TypeParameterElement, DartType] {
+			_m649 := rtNewOrderedMap[TypeParameterElement, DartType]()
+			_m649.Put(U, scope.ParseType("int").(TypeImpl))
+			return _m649
+		}())
 		return nil
 	}, nil, []TypeParameterElementImpl{})
 	return nil
@@ -425,7 +506,11 @@ func (this *substituteTestObj) Test_interface_noTypeParameters_fromAlias_noTypeP
 	this.self.AssertType(type_, "A via Alias")
 	this.self.WithTypeParameterScope("T", func(scope TypeParsingScope) any {
 		var T TypeParameterElementImpl = scope.TypeParameter("T")
-		this.self._assertIdenticalType(type_, map[TypeParameterElement]DartType{T: scope.ParseType("int").(TypeImpl)})
+		this.self._assertIdenticalType(type_, func() *rtOrderedMap[TypeParameterElement, DartType] {
+			_m650 := rtNewOrderedMap[TypeParameterElement, DartType]()
+			_m650.Put(T, scope.ParseType("int").(TypeImpl))
+			return _m650
+		}())
 		return nil
 	}, nil, []TypeParameterElementImpl{})
 	return nil
@@ -434,7 +519,11 @@ func (this *substituteTestObj) Test_interface_noTypeParameters_fromAlias_noTypeP
 func (this *substituteTestObj) Test_invalid() any {
 	this.self.WithTypeParameterScope("T", func(scope TypeParsingScope) any {
 		var T TypeParameterElementImpl = scope.TypeParameter("T")
-		this.self._assertIdenticalType(InvalidTypeImpl_instance, map[TypeParameterElement]DartType{T: scope.ParseType("int").(TypeImpl)})
+		this.self._assertIdenticalType(InvalidTypeImpl_instance, func() *rtOrderedMap[TypeParameterElement, DartType] {
+			_m651 := rtNewOrderedMap[TypeParameterElement, DartType]()
+			_m651.Put(T, scope.ParseType("int").(TypeImpl))
+			return _m651
+		}())
 		return nil
 	}, nil, []TypeParameterElementImpl{})
 	return nil
@@ -445,7 +534,11 @@ func (this *substituteTestObj) Test_record_doesNotUseTypeParameter2() any {
 		var T TypeParameterElementImpl = scope.TypeParameter("T")
 		var type_ RecordTypeImpl = this.self.ParseRecordType("(int,)", nil)
 		this.self.AssertType(type_, "(int,)")
-		this.self._assertIdenticalType(type_, map[TypeParameterElement]DartType{T: scope.ParseType("int").(TypeImpl)})
+		this.self._assertIdenticalType(type_, func() *rtOrderedMap[TypeParameterElement, DartType] {
+			_m652 := rtNewOrderedMap[TypeParameterElement, DartType]()
+			_m652.Put(T, scope.ParseType("int").(TypeImpl))
+			return _m652
+		}())
 		return nil
 	}, nil, []TypeParameterElementImpl{})
 	return nil
@@ -457,7 +550,11 @@ func (this *substituteTestObj) Test_record_fromAlias() any {
 		var U TypeParameterElementImpl = scope.TypeParameter("U")
 		var type_ TypeImpl = scope.ParseType("Alias<U>").(TypeImpl)
 		this.self.AssertType(type_, "(int, String) via Alias<U>")
-		this.self._assertSubstitution(type_, map[TypeParameterElement]DartType{U: this.self.ParseType("int", nil)}, "(int, String) via Alias<int>")
+		this.self._assertSubstitution(type_, func() *rtOrderedMap[TypeParameterElement, DartType] {
+			_m653 := rtNewOrderedMap[TypeParameterElement, DartType]()
+			_m653.Put(U, this.self.ParseType("int", nil))
+			return _m653
+		}(), "(int, String) via Alias<int>")
 		return nil
 	}, nil, []TypeParameterElementImpl{})
 	return nil
@@ -475,7 +572,11 @@ func (this *substituteTestObj) Test_record_named() any {
 		var T TypeParameterElementImpl = scope.TypeParameter("T")
 		var type_ TypeImpl = scope.ParseType("({T f1, List<T> f2})").(TypeImpl)
 		this.self.AssertType(type_, "({T f1, List<T> f2})")
-		this.self._assertSubstitution(type_, map[TypeParameterElement]DartType{T: this.self.ParseType("int", nil)}, "({int f1, List<int> f2})")
+		this.self._assertSubstitution(type_, func() *rtOrderedMap[TypeParameterElement, DartType] {
+			_m654 := rtNewOrderedMap[TypeParameterElement, DartType]()
+			_m654.Put(T, this.self.ParseType("int", nil))
+			return _m654
+		}(), "({int f1, List<int> f2})")
 		return nil
 	}, nil, []TypeParameterElementImpl{})
 	return nil
@@ -486,7 +587,11 @@ func (this *substituteTestObj) Test_record_positional() any {
 		var T TypeParameterElementImpl = scope.TypeParameter("T")
 		var type_ TypeImpl = scope.ParseType("(T, List<T>)").(TypeImpl)
 		this.self.AssertType(type_, "(T, List<T>)")
-		this.self._assertSubstitution(type_, map[TypeParameterElement]DartType{T: this.self.ParseType("int", nil)}, "(int, List<int>)")
+		this.self._assertSubstitution(type_, func() *rtOrderedMap[TypeParameterElement, DartType] {
+			_m655 := rtNewOrderedMap[TypeParameterElement, DartType]()
+			_m655.Put(T, this.self.ParseType("int", nil))
+			return _m655
+		}(), "(int, List<int>)")
 		return nil
 	}, nil, []TypeParameterElementImpl{})
 	return nil
@@ -497,7 +602,11 @@ func (this *substituteTestObj) Test_typeParameter_nullability() any {
 		var T TypeParameterElementImpl = scope.TypeParameter("T")
 		var check func(type_ string, typeArgument DartType, expectedType DartType)
 		check = func(type_ string, typeArgument DartType, expectedType DartType) {
-			var result TypeImpl = Substitution_fromMap(map[TypeParameterElement]DartType{T: typeArgument}).SubstituteType(scope.ParseType(type_).(TypeImpl), false)
+			var result TypeImpl = Substitution_fromMap(func() *rtOrderedMap[TypeParameterElement, DartType] {
+				_m656 := rtNewOrderedMap[TypeParameterElement, DartType]()
+				_m656.Put(T, typeArgument)
+				return _m656
+			}()).SubstituteType(scope.ParseType(type_).(TypeImpl), false)
 			Expect(result, expectedType, nil)
 		}
 		_ = check
@@ -513,7 +622,11 @@ func (this *substituteTestObj) Test_typeParameter_nullability() any {
 func (this *substituteTestObj) Test_unknownInferredType() any {
 	this.self.WithTypeParameterScope("T", func(scope TypeParsingScope) any {
 		var T TypeParameterElementImpl = scope.TypeParameter("T")
-		this.self._assertIdenticalType(UnknownInferredType_instance, map[TypeParameterElement]DartType{T: scope.ParseType("int").(TypeImpl)})
+		this.self._assertIdenticalType(UnknownInferredType_instance, func() *rtOrderedMap[TypeParameterElement, DartType] {
+			_m657 := rtNewOrderedMap[TypeParameterElement, DartType]()
+			_m657.Put(T, scope.ParseType("int").(TypeImpl))
+			return _m657
+		}())
 		return nil
 	}, nil, []TypeParameterElementImpl{})
 	return nil
@@ -522,18 +635,22 @@ func (this *substituteTestObj) Test_unknownInferredType() any {
 func (this *substituteTestObj) Test_void() any {
 	this.self.WithTypeParameterScope("T", func(scope TypeParsingScope) any {
 		var T TypeParameterElementImpl = scope.TypeParameter("T")
-		this.self._assertIdenticalType(this.f_typeProvider.VoidType().(VoidTypeImpl), map[TypeParameterElement]DartType{T: scope.ParseType("int").(TypeImpl)})
+		this.self._assertIdenticalType(this.f_typeProvider.VoidType().(VoidTypeImpl), func() *rtOrderedMap[TypeParameterElement, DartType] {
+			_m658 := rtNewOrderedMap[TypeParameterElement, DartType]()
+			_m658.Put(T, scope.ParseType("int").(TypeImpl))
+			return _m658
+		}())
 		return nil
 	}, nil, []TypeParameterElementImpl{})
 	return nil
 }
 
 func (this *substituteTestObj) Test_void_emptyMap() any {
-	this.self._assertIdenticalType(this.self.ParseType("int", nil), map[TypeParameterElement]DartType{})
+	this.self._assertIdenticalType(this.self.ParseType("int", nil), rtNewOrderedMap[TypeParameterElement, DartType]())
 	return nil
 }
 
-func (this *substituteTestObj) _assertIdenticalType(type_ DartType, substitution map[TypeParameterElement]DartType) {
+func (this *substituteTestObj) _assertIdenticalType(type_ DartType, substitution *rtOrderedMap[TypeParameterElement, DartType]) {
 	var result DartType = Substitute(type_, substitution)
 	Expect(result, Same(type_), nil)
 }
@@ -572,7 +689,11 @@ func (this *substituteWithNullabilityTestObj) Test_interface_none() any {
 	this.self.WithTypeParameterScope("U", func(scope TypeParsingScope) any {
 		var U TypeParameterElementImpl = scope.TypeParameter("U")
 		var type_ TypeImpl = scope.ParseType("A<U>").(TypeImpl)
-		this.self._assertSubstitution(type_, map[TypeParameterElement]DartType{U: this.self.ParseType("int", nil)}, "A<int>")
+		this.self._assertSubstitution(type_, func() *rtOrderedMap[TypeParameterElement, DartType] {
+			_m659 := rtNewOrderedMap[TypeParameterElement, DartType]()
+			_m659.Put(U, this.self.ParseType("int", nil))
+			return _m659
+		}(), "A<int>")
 		return nil
 	}, nil, []TypeParameterElementImpl{})
 	return nil
@@ -583,7 +704,11 @@ func (this *substituteWithNullabilityTestObj) Test_interface_question() any {
 	this.self.WithTypeParameterScope("U", func(scope TypeParsingScope) any {
 		var U TypeParameterElementImpl = scope.TypeParameter("U")
 		var type_ TypeImpl = scope.ParseType("A<U>?").(TypeImpl)
-		this.self._assertSubstitution(type_, map[TypeParameterElement]DartType{U: this.self.ParseType("int", nil)}, "A<int>?")
+		this.self._assertSubstitution(type_, func() *rtOrderedMap[TypeParameterElement, DartType] {
+			_m660 := rtNewOrderedMap[TypeParameterElement, DartType]()
+			_m660.Put(U, this.self.ParseType("int", nil))
+			return _m660
+		}(), "A<int>?")
 		return nil
 	}, nil, []TypeParameterElementImpl{})
 	return nil
@@ -595,8 +720,8 @@ func (this *substituteWithNullabilityTestObj) Test_withNullability_updatesAlias_
 	var type_ TypeImpl = alias.InstantiateImpl(NullabilitySuffix_question, []TypeImpl{})
 	var result TypeImpl = type_.WithNullability(NullabilitySuffix_none)
 	Expect(func() *NullabilitySuffix {
-		if _t684 := rtAsNil[InstantiatedTypeAliasElementImpl](result.Alias()); _t684 != nil {
-			return rtPtr(_t684.NullabilitySuffix())
+		if _t661 := rtAsNil[InstantiatedTypeAliasElementImpl](result.Alias()); _t661 != nil {
+			return rtPtr(_t661.NullabilitySuffix())
 		}
 		return nil
 	}(), NullabilitySuffix_none, nil)
@@ -610,8 +735,8 @@ func (this *substituteWithNullabilityTestObj) Test_withNullability_updatesAlias_
 	var type_ TypeImpl = alias.InstantiateImpl(NullabilitySuffix_question, []TypeImpl{})
 	var result TypeImpl = type_.WithNullability(NullabilitySuffix_none)
 	Expect(func() *NullabilitySuffix {
-		if _t685 := rtAsNil[InstantiatedTypeAliasElementImpl](result.Alias()); _t685 != nil {
-			return rtPtr(_t685.NullabilitySuffix())
+		if _t662 := rtAsNil[InstantiatedTypeAliasElementImpl](result.Alias()); _t662 != nil {
+			return rtPtr(_t662.NullabilitySuffix())
 		}
 		return nil
 	}(), NullabilitySuffix_none, nil)
@@ -625,8 +750,8 @@ func (this *substituteWithNullabilityTestObj) Test_withNullability_updatesAlias_
 	var type_ TypeImpl = alias.InstantiateImpl(NullabilitySuffix_question, []TypeImpl{})
 	var result TypeImpl = type_.WithNullability(NullabilitySuffix_none)
 	Expect(func() *NullabilitySuffix {
-		if _t686 := rtAsNil[InstantiatedTypeAliasElementImpl](result.Alias()); _t686 != nil {
-			return rtPtr(_t686.NullabilitySuffix())
+		if _t663 := rtAsNil[InstantiatedTypeAliasElementImpl](result.Alias()); _t663 != nil {
+			return rtPtr(_t663.NullabilitySuffix())
 		}
 		return nil
 	}(), NullabilitySuffix_none, nil)
@@ -642,8 +767,8 @@ func (this *substituteWithNullabilityTestObj) Test_withNullability_updatesAlias_
 		var result TypeImpl = type_.WithNullability(NullabilitySuffix_none)
 		Expect(rtAsNil[InstantiatedTypeAliasElementImpl](result.Alias()), IsNotNull, nil)
 		Expect(func() *NullabilitySuffix {
-			if _t687 := rtAsNil[InstantiatedTypeAliasElementImpl](result.Alias()); _t687 != nil {
-				return rtPtr(_t687.NullabilitySuffix())
+			if _t664 := rtAsNil[InstantiatedTypeAliasElementImpl](result.Alias()); _t664 != nil {
+				return rtPtr(_t664.NullabilitySuffix())
 			}
 			return nil
 		}(), NullabilitySuffix_none, nil)
@@ -655,7 +780,7 @@ func (this *substituteWithNullabilityTestObj) Test_withNullability_updatesAlias_
 type _Base interface {
 	AbstractTypeSystemTest
 	AssertType(type_ DartType, expected string)
-	_assertSubstitution(type_ DartType, substitution map[TypeParameterElement]DartType, expected string)
+	_assertSubstitution(type_ DartType, substitution *rtOrderedMap[TypeParameterElement, DartType], expected string)
 	is__Base()
 }
 type _baseObj struct {
@@ -681,7 +806,7 @@ func (this *_baseObj) AssertType(type_ DartType, expected string) {
 	Expect(typeStr, expected, nil)
 }
 
-func (this *_baseObj) _assertSubstitution(type_ DartType, substitution map[TypeParameterElement]DartType, expected string) {
+func (this *_baseObj) _assertSubstitution(type_ DartType, substitution *rtOrderedMap[TypeParameterElement, DartType], expected string) {
 	var result DartType = Substitute(type_, substitution)
 	this.self.AssertType(result, expected)
 	Expect(result, IsNot(Same(type_)), nil)

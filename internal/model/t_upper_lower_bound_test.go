@@ -24,7 +24,7 @@ type BoundsHelperPredicatesTest interface {
 	Test_isTop() any
 	_assertIsBottomOrNull(type_ TypeImpl)
 	_assertIsTopOrObject(type_ TypeImpl)
-	_checkUniqueTypeStr(map_ map[string]any, str string)
+	_checkUniqueTypeStr(map_ *rtOrderedMap[string, any], str string)
 	is_BoundsHelperPredicatesTest()
 }
 type boundsHelperPredicatesTestObj struct {
@@ -50,9 +50,9 @@ func init() {
 	RegisterSuite("upper_lower_bound_test", "BoundsHelperPredicatesTest", func() AbstractTypeSystemTest { return NewBoundsHelperPredicatesTest() }, map[string]string{})
 }
 
-var BoundsHelperPredicatesTest__isMoreBottomChecked map[string]any = map[string]any{}
+var BoundsHelperPredicatesTest__isMoreBottomChecked *rtOrderedMap[string, any] = rtNewOrderedMap[string, any]()
 
-var BoundsHelperPredicatesTest__isMoreTopChecked map[string]any = map[string]any{}
+var BoundsHelperPredicatesTest__isMoreTopChecked *rtOrderedMap[string, any] = rtNewOrderedMap[string, any]()
 
 func (this *boundsHelperPredicatesTestObj) IsBottom(type_ TypeImpl) {
 	Expect(type_.IsBottom(), IsTrue, rtPtr(rtStr(type_)))
@@ -312,12 +312,12 @@ func (this *boundsHelperPredicatesTestObj) _assertIsTopOrObject(type_ TypeImpl) 
 	Expect(this.f_typeSystem.IsTop(type_) || this.f_typeSystem.IsObject(type_), IsTrue, rtPtr(rtStr(type_)))
 }
 
-func (this *boundsHelperPredicatesTestObj) _checkUniqueTypeStr(map_ map[string]any, str string) {
-	var previousStack any = map_[str]
+func (this *boundsHelperPredicatesTestObj) _checkUniqueTypeStr(map_ *rtOrderedMap[string, any], str string) {
+	var previousStack any = map_.Get(str)
 	if previousStack != nil {
 		Fail("Not unique: " + str + "\n" + rtStr(previousStack))
 	} else {
-		map_[str] = any(nil)
+		map_.Put(str, any(nil))
 	}
 }
 

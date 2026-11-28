@@ -352,9 +352,9 @@ func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDe
 	var typeParameterToInferBound SharedType = typeParameterToInfer.BoundShared()
 	var typeConstraintGatherer TypeConstraintGenerator[Variable, TypeDeclarationType, TypeDeclaration, AstNode] = this.self.CreateTypeConstraintGenerator(inferenceUsingBoundsIsEnabled, this.self, nil, typeParametersToInfer)
 	typeConstraintGatherer.PerformSubtypeConstraintGenerationInternal(lower, typeParameterToInferBound, rtZero[AstNode](), true)
-	var constraintsPerTypeVariable map[SharedTypeParameter]MergedTypeConstraint[Variable, TypeDeclarationType, TypeDeclaration, AstNode] = typeConstraintGatherer.ComputeConstraints()
-	for _, typeParameter := range rtKeys(constraintsPerTypeVariable) {
-		var constraint MergedTypeConstraint[Variable, TypeDeclarationType, TypeDeclaration, AstNode] = constraintsPerTypeVariable[typeParameter]
+	var constraintsPerTypeVariable *ConstraintMap[MergedTypeConstraint[Variable, TypeDeclarationType, TypeDeclaration, AstNode]] = typeConstraintGatherer.ComputeConstraints()
+	for _, typeParameter := range constraintsPerTypeVariable.Keys() {
+		var constraint MergedTypeConstraint[Variable, TypeDeclarationType, TypeDeclaration, AstNode] = constraintsPerTypeVariable.Get(typeParameter)
 		constraint.SetOrigin(NewTypeConstraintFromExtendsClause[Variable, TypeDeclarationType, TypeDeclaration, AstNode](NewSharedTypeView(typeParameterToInferBound), NewSharedTypeView(typeParameterToInferBound), typeParameterToInfer.DisplayName()))
 		if !constraint.IsEmpty(this.self) {
 			var constraintForParameter MergedTypeConstraint[Variable, TypeDeclarationType, TypeDeclaration, AstNode] = inferencePhaseConstraints[typeParameter]
@@ -366,7 +366,7 @@ func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDe
 			}
 		}
 	}
-	return constraintsPerTypeVariable[typeParameterToInfer]
+	return constraintsPerTypeVariable.Get(typeParameterToInfer)
 }
 
 func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDeclaration, AstNode]) RecordType(named []Rec_F0_string_F1_SharedTypeView, positional []SharedTypeView) SharedTypeView {
@@ -404,7 +404,7 @@ func (this *TypeAnalyzerOperationsMixinObj[Variable, TypeDeclarationType, TypeDe
 type TypeConstraintGenerator[Variable comparable, TypeDeclarationType comparable, TypeDeclaration comparable, AstNode comparable] interface {
 	AddLowerConstraintForParameter(typeParameter SharedTypeParameter, lower SharedType, astNodeForTesting AstNode)
 	AddUpperConstraintForParameter(typeParameter SharedTypeParameter, upper SharedType, astNodeForTesting AstNode)
-	ComputeConstraints() map[SharedTypeParameter]MergedTypeConstraint[Variable, TypeDeclarationType, TypeDeclaration, AstNode]
+	ComputeConstraints() *ConstraintMap[MergedTypeConstraint[Variable, TypeDeclarationType, TypeDeclaration, AstNode]]
 	EliminateTypeParametersInGeneratedConstraints(typeParametersToEliminate []SharedTypeParameter, eliminationStartState TypeConstraintGeneratorState, astNodeForTesting AstNode)
 	GetTypeArgumentsAsInstanceOf(type_ TypeDeclarationType, typeDeclaration TypeDeclaration) []SharedType
 	InstantiateFunctionTypesAndProvideFreshTypeParameters(p SharedFunctionType, q SharedFunctionType, leftSchema bool) Rec_F0_SharedType_F1_SharedType_TypePara_ef76f537

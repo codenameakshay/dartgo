@@ -73,7 +73,7 @@ type FunctionType interface {
 	DartType
 	Instantiate(argumentTypes []DartType) FunctionType
 	FormalParameters() []FormalParameterElement
-	NamedParameterTypes() map[string]DartType
+	NamedParameterTypes() *rtOrderedMap[string, DartType]
 	NormalParameterTypes() []DartType
 	OptionalParameterTypes() []DartType
 	ReturnType() DartType
@@ -229,7 +229,7 @@ func (this *recordTypeObj) Equal(other any) bool { return any(this.self) == othe
 
 func (this *recordTypeObj) Hash() int { return rtHash(any(this.self)) }
 
-func NewRecordType(named map[string]DartType, nullabilitySuffix NullabilitySuffix, positional []DartType) RecordType {
+func NewRecordType(named *rtOrderedMap[string, DartType], nullabilitySuffix NullabilitySuffix, positional []DartType) RecordType {
 	return NewRecordTypeImpl_fromApi(named, nullabilitySuffix, positional)
 }
 

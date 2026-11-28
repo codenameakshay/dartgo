@@ -110,40 +110,16 @@ func dartRuntimeType(v any) string {
 	return strings.ToUpper(name[:1]) + name[1:]
 }
 
-// nonPromotabilityEntries is info's entries in the linker's insertion order, which Dart's
-// map keeps; names the linker did not record follow, sorted.
-func nonPromotabilityEntries(info map[string]FieldNameNonPromotabilityInfo) []rtEntry[string, FieldNameNonPromotabilityInfo] {
-	out := make([]rtEntry[string, FieldNameNonPromotabilityInfo], 0, len(info))
-	seen := map[string]bool{}
-	for _, k := range FieldNameNonPromotabilityOrder(info) {
-		if v, ok := info[k]; ok && !seen[k] {
-			seen[k] = true
-			out = append(out, rtEntry[string, FieldNameNonPromotabilityInfo]{k, v})
-		}
-	}
-	var rest []string
-	for k := range info {
-		if !seen[k] {
-			rest = append(rest, k)
-		}
-	}
-	sort.Strings(rest)
-	for _, k := range rest {
-		out = append(out, rtEntry[string, FieldNameNonPromotabilityInfo]{k, info[k]})
-	}
-	return out
-}
-
 // Member substitutions are built in the owner's type-parameter order. Offsets
 // alone cannot recover that order for synthetic or recovered parameters.
-func substitutionEntries(m map[TypeParameterElement]DartType) []rtEntry[TypeParameterElement, DartType] {
-	out := rtEntries(m)
+func substitutionEntries(m *OrderedMap[TypeParameterElement, DartType]) []OrderedEntry[TypeParameterElement, DartType] {
+	out := m.Entries()
 	if len(out) < 2 {
 		return out
 	}
 	order := map[TypeParameterElement]int{}
 	owner := out[0].Key.EnclosingElement()
-	if generic, ok := owner.(interface{ TypeParameters() []TypeParameterElement }); ok && rtEvery(out, func(e rtEntry[TypeParameterElement, DartType]) bool {
+	if generic, ok := owner.(interface{ TypeParameters() []TypeParameterElement }); ok && rtEvery(out, func(e OrderedEntry[TypeParameterElement, DartType]) bool {
 		return e.Key.EnclosingElement() == owner
 	}) {
 		for i, parameter := range generic.TypeParameters() {
