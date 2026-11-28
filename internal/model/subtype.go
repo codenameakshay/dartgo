@@ -2,6 +2,10 @@
 
 package model
 
+import (
+	"github.com/codenameakshay/dartgo/internal/flow"
+)
+
 type SubtypeHelper interface {
 	IsSubtypeOf(T0 TypeImpl, T1 TypeImpl) bool
 	_interfaceArguments(element InterfaceElementImpl, subType InterfaceTypeImpl, superType InterfaceTypeImpl) bool
@@ -215,7 +219,7 @@ func (this *subtypeHelperObj) _interfaceArguments(element InterfaceElementImpl, 
 		var parameter TypeParameterElementImpl = parameters[i]
 		var subArgument TypeImpl = subArguments[i]
 		var superArgument TypeImpl = superArguments[i]
-		var variance Variance = parameter.Variance()
+		var variance flow.Variance = parameter.Variance()
 		if variance.IsCovariant() {
 			if !this.self.IsSubtypeOf(subArgument, superArgument) {
 				return false

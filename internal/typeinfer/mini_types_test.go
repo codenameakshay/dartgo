@@ -1153,7 +1153,7 @@ func (this *typeObj) Type() string {
 	return this.self.String(false)
 }
 
-func (this *typeObj) GetDisplayString() string {
+func (this *typeObj) DisplayStringShared() string {
 	return this.self.Type()
 }
 

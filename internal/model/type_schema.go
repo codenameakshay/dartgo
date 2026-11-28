@@ -2,9 +2,13 @@
 
 package model
 
+import (
+	"github.com/codenameakshay/dartgo/internal/flow"
+)
+
 type UnknownInferredType interface {
 	TypeImpl
-	SharedUnknownType
+	flow.SharedUnknownType
 	Equal(other any) bool
 	Hash() int
 	is_UnknownInferredType()
@@ -17,8 +21,8 @@ type unknownInferredTypeObj struct {
 func (this *unknownInferredTypeObj) is_UnknownInferredType() {}
 func (this *unknownInferredTypeObj) is_TypeImpl()            {}
 func (this *unknownInferredTypeObj) is_DartType()            {}
-func (this *unknownInferredTypeObj) is_SharedType()          {}
-func (this *unknownInferredTypeObj) is_SharedUnknownType()   {}
+func (this *unknownInferredTypeObj) Is_SharedType()          {}
+func (this *unknownInferredTypeObj) Is_SharedUnknownType()   {}
 func init_UnknownInferredType_(this *unknownInferredTypeObj, self UnknownInferredType) {
 	this.self = self
 	init_TypeImpl(&this.typeImplObj, self, nil)

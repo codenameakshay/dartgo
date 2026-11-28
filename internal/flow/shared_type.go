@@ -205,7 +205,7 @@ func init_SharedRecordType(this *sharedRecordTypeObj, self SharedRecordType) {
 
 type SharedType interface {
 	AsQuestionType(isQuestionType bool) SharedType
-	GetDisplayString() string
+	DisplayStringShared() string
 	IsStructurallyEqualTo(other SharedType) bool
 	IsQuestionType() bool
 	Is_SharedType()
@@ -404,7 +404,7 @@ func (this SharedTypeSchemaView) IsQuestionType() bool {
 }
 
 func (this SharedTypeSchemaView) GetDisplayString() string {
-	return this.f__typeStructure.GetDisplayString()
+	return this.f__typeStructure.DisplayStringShared()
 }
 
 func (this SharedTypeSchemaView) IsStructurallyEqualTo(other SharedTypeSchemaView) bool {
@@ -429,7 +429,7 @@ func (this SharedTypeView) IsQuestionType() bool {
 }
 
 func (this SharedTypeView) GetDisplayString() string {
-	return this.f__typeStructure.GetDisplayString()
+	return this.f__typeStructure.DisplayStringShared()
 }
 
 func (this SharedTypeView) IsStructurallyEqualTo(other SharedTypeView) bool {
