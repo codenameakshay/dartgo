@@ -90,6 +90,8 @@ type Report struct {
 	Compile time.Duration
 	Run     time.Duration
 	Testers int
+
+	unexpectedExits int
 }
 
 // OK reports whether the run passed cleanly.
@@ -119,6 +121,21 @@ func (r *Report) NoTests() bool {
 	return true
 }
 
+// CrashedWithoutResults mirrors package:test's no-tests exit for an actual
+// tester exit before any test completed or reported an error. An idle timeout
+// or a broken event stream is a runner failure, not this stock case.
+func (r *Report) CrashedWithoutResults() bool {
+	if r.Crashed == 0 || r.Crashed != r.unexpectedExits {
+		return false
+	}
+	for _, t := range r.Results {
+		if !t.synthetic && (!t.Hidden || t.Failed()) {
+			return false
+		}
+	}
+	return true
+}
+
 type runner struct {
 	opts   Options
 	env    Env
@@ -135,6 +152,8 @@ type runner struct {
 	report      Report
 	timing      map[string]float64
 	resultIndex map[groupKey][]int
+	setupError  string
+	noTestsNote string
 
 	cancel    context.CancelFunc
 	stopped   atomic.Bool
@@ -273,6 +292,9 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 	if err := parent.Err(); err != nil {
 		return nil, err
 	}
+	if r.setupError != "" && len(r.report.Results) == 0 && r.report.Crashed == 0 {
+		return nil, &PreflightError{errors.New(r.setupError)}
+	}
 	r.addResults(missingResults)
 	if err := SaveTimings(timingsPath, r.timing); err != nil {
 		fmt.Fprintf(opts.Err, "warning: saving timings: %v\n", err)
@@ -289,6 +311,9 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 	}
 	if r.live != nil {
 		r.live.Finish(&r.report)
+	}
+	if r.report.NoTests() && r.noTestsNote != "" {
+		fmt.Fprintln(opts.Err, r.noTestsNote)
 	}
 	return &r.report, nil
 }
@@ -468,6 +493,15 @@ func (r *runner) runJob(ctx context.Context, j Job, allowRerun bool) {
 
 	began := time.Now()
 	out := r.execute(ctx, id, j, st)
+	if ctx.Err() != nil && !r.stopped.Load() {
+		return
+	}
+	if (out.exitCode == 64 || out.exitCode == 65 || out.exitCode == 66) && !st.SawAnySuite() {
+		r.mu.Lock()
+		r.setupError = "package:test rejected the test arguments or configuration"
+		r.mu.Unlock()
+		return
+	}
 	if r.opts.Verbose {
 		r.writeErr("tester %d: %d files, started +%.1fs, ran %.1fs\n", id, len(j.Files),
 			began.Sub(r.start).Seconds(), time.Since(began).Seconds())
@@ -479,18 +513,6 @@ func (r *runner) runJob(ctx context.Context, j Job, allowRerun bool) {
 	}
 	r.mu.Unlock()
 
-	var missing []string
-	cleanExit := st.SuccessfulTerminal() && (out.exitCode == 0 || out.exitCode == 79) && !out.timedOut
-	completed := map[string]float64{}
-	for _, f := range j.Files {
-		if d, ok := done[f]; ok {
-			completed[f] = d
-		} else if cleanExit && !st.SawSuite(f) {
-			completed[f] = 0
-		} else {
-			missing = append(missing, f)
-		}
-	}
 	selected := pathSet(j.Files)
 	visible, failedResult := false, false
 	var unexpectedFailures []TestResult
@@ -507,10 +529,33 @@ func (r *runner) runJob(ctx context.Context, j Job, allowRerun bool) {
 	validNoTestsExit := out.exitCode == 79 && st.SuccessfulTerminal() && !visible
 	terminalFailure := st.Finished() && !st.SuccessfulTerminal()
 	normalFailureExit := terminalFailure && out.exitCode == 1 && failedResult
+	if validNoTestsExit {
+		log, _ := os.ReadFile(out.logPath)
+		for _, prefix := range []string{"No tests were found.", "No tests match "} {
+			if idx := strings.Index(string(log), prefix); idx != -1 {
+				r.mu.Lock()
+				r.noTestsNote = strings.TrimSpace(string(log[idx:]))
+				r.mu.Unlock()
+				break
+			}
+		}
+	}
+	var missing []string
+	normalExit := !out.timedOut && (normalFailureExit || validNoTestsExit || st.SuccessfulTerminal() && out.exitCode == 0)
+	completed := map[string]float64{}
+	for _, f := range j.Files {
+		if d, ok := done[f]; ok {
+			completed[f] = d
+		} else if normalExit && !st.SawSuite(f) {
+			completed[f] = 0
+		} else {
+			missing = append(missing, f)
+		}
+	}
 	if r.opts.FailFast && (failedResult || r.stopped.Load()) {
 		r.stopRun()
 		r.addResults(st.Results(completed))
-		r.addResults(st.ObservedFailures(pathSet(missing)))
+		r.addResults(st.observedResults(pathSet(missing), false))
 		return
 	}
 	conflicting := st.conflictingEvents()
@@ -528,6 +573,10 @@ func (r *runner) runJob(ctx context.Context, j Job, allowRerun bool) {
 	}
 	r.mu.Lock()
 	r.report.Crashed++
+	var processExit *exec.ExitError
+	if !out.timedOut && !conflicting && !st.Finished() && st.SawAnySuite() && errors.As(out.exitErr, &processExit) {
+		r.report.unexpectedExits++
+	}
 	r.mu.Unlock()
 	r.addResults(st.Results(completed))
 	if len(missing) == 0 {
@@ -537,7 +586,7 @@ func (r *runner) runJob(ctx context.Context, j Job, allowRerun bool) {
 	if !allowRerun {
 		r.addResults(st.Results(pathSet(missing)))
 		r.addResults([]TestResult{{File: missing[0], Name: "(tester crashed)", Result: "error",
-			Errors: []TestError{{Message: reason + exitNote(out.exitErr) + "\n" + tailFile(out.logPath, 30)}}}})
+			synthetic: true, Errors: []TestError{{Message: reason + exitNote(out.exitErr) + "\n" + tailFile(out.logPath, 30)}}}})
 		return
 	}
 	r.addResults(st.ObservedFailures(pathSet(missing)))

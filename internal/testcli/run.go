@@ -91,7 +91,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 			return 143
 		}
 		fmt.Fprintln(stderr, "dartgo test: interrupted")
-		return 130
+		return 0 // Flutter exits successfully after handling SIGINT.
 	}
 	env, err := testrunner.FindEnv()
 	if err != nil {
@@ -203,6 +203,9 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		return 2
 	}
 	rep.WriteNotes(stderr, cfg.Verbose)
+	if rep.CrashedWithoutResults() {
+		return 79
+	}
 	if !rep.OK() {
 		return 1
 	}
