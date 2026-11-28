@@ -12,7 +12,8 @@ type expansionBranch struct {
 	children []StaticType
 }
 
-func (b expansionBranch) IsSealed() bool                { return true }
+func (b expansionBranch) IsSealed() bool { return true }
+
 func (b expansionBranch) GetSubtypes([]Key) []StaticType { return b.children }
 
 func TestExpandKeepsSiblingsAfterDuplicate(t *testing.T) {
