@@ -360,6 +360,24 @@ func (r *runner) prepare(ctx context.Context, files []TestFile, chunks [][]Item)
 	compile := func() error {
 		return r.env.Compile(ctx, r.dir, filepath.Join(r.dir, cacheName), r.pc, scripts, r.opts.Defines, lock)
 	}
+	err = r.compileWithPackages(ctx, projectConfig, toolsConfig, lock, compile)
+	r.report.Compile = time.Since(t)
+	return err
+}
+
+func (r *runner) compileWithPackages(ctx context.Context, project, tools, lock string, compile func() error) error {
+	graph := filepath.Join(filepath.Dir(tools), "package_graph.json")
+	key := r.env.FlutterRoot + "\n" + fmt.Sprintln(r.env.Version) + fileSum(project) + fileSum(tools) + fileSum(graph) + fileSum(lock)
+	marker := filepath.Join(r.dir, cacheName, "project-packages")
+	known, _ := os.ReadFile(marker)
+	projectFirst := string(known) == key
+	replaced, err := mergePackageConfig(project, tools, r.pc, !projectFirst)
+	if err != nil {
+		return err
+	}
+	if r.opts.Verbose && len(replaced) > 0 {
+		fmt.Fprintf(r.opts.Err, "using flutter_tools' newer copy of %v for test_core\n", replaced)
+	}
 	err = compile()
 	var failed *CompileError
 	if !errors.As(err, &failed) || ctx.Err() != nil || !projectFirst && len(replaced) == 0 {
@@ -394,24 +412,6 @@ func (r *runner) writeErr(format string, args ...any) {
 	r.printMu.Lock()
 	defer r.printMu.Unlock()
 	fmt.Fprintf(r.opts.Err, format, args...)
-	err = r.compileWithPackages(ctx, projectConfig, toolsConfig, lock, compile)
-	r.report.Compile = time.Since(t)
-	return err
-}
-
-func (r *runner) compileWithPackages(ctx context.Context, project, tools, lock string, compile func() error) error {
-	graph := filepath.Join(filepath.Dir(tools), "package_graph.json")
-	key := r.env.FlutterRoot + "\n" + fmt.Sprintln(r.env.Version) + fileSum(project) + fileSum(tools) + fileSum(graph) + fileSum(lock)
-	marker := filepath.Join(r.dir, cacheName, "project-packages")
-	known, _ := os.ReadFile(marker)
-	projectFirst := string(known) == key
-	replaced, err := mergePackageConfig(project, tools, r.pc, !projectFirst)
-	if err != nil {
-		return err
-	}
-	if r.opts.Verbose && len(replaced) > 0 {
-		fmt.Fprintf(r.opts.Err, "using flutter_tools' newer copy of %v for test_core\n", replaced)
-	}
 }
 
 func (r *runner) args(events string) []string {
