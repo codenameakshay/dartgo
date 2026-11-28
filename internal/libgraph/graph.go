@@ -99,6 +99,7 @@ type File struct {
 
 	Kind       KindType
 	PartTarget *File
+	PartOf     *DirURI
 
 	Imports    []*DirectiveState
 	CoreImport *DirectiveState // implicit import when linked as a library, including recovery
@@ -346,17 +347,6 @@ func readSource(path string) ([]byte, error) {
 	return io.ReadAll(f)
 }
 
-func (g *Graph) relativeURI(f *File, s *string) *File {
-	if s == nil {
-		return nil
-	}
-	rel, err := project.ParseURI(*s)
-	if err != nil {
-		return nil
-	}
-	return g.fileForURI(f.URI.Resolve(rel))
-}
-
 func (g *Graph) dirURI(f *File, s *string) DirURI {
 	if s == nil {
 		return DirURI{Kind: WithoutString}
@@ -391,8 +381,10 @@ func (g *Graph) resolve(f *File) {
 	case u.HasPartOfName:
 		f.Kind = PartOfName
 	case u.HasPartOfURI:
-		if target := g.relativeURI(f, u.PartOfURI); target != nil {
-			f.Kind, f.PartTarget = PartOfURIKnown, target
+		partOf := g.dirURI(f, u.PartOfURI)
+		f.PartOf = &partOf
+		if partOf.File != nil {
+			f.Kind, f.PartTarget = PartOfURIKnown, partOf.File
 		} else {
 			f.Kind = PartOfURIUnknown
 		}
