@@ -20,6 +20,9 @@ func main() {
 	if len(args) > 0 && args[0] == "elements" {
 		os.Exit(elementsMain(args[1:]))
 	}
+	if len(args) > 0 && args[0] == "resolved" {
+		os.Exit(resolvedMain(args[1:]))
+	}
 	if len(args) > 0 && args[0] == "format" {
 		os.Exit(formatMain(args[1:]))
 	}
