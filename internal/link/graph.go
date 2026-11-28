@@ -4,7 +4,7 @@
 
 package link
 
-func ComputeStrongComponents[T any](graph Graph[T]) [][]T {
+func ComputeStrongComponents[T comparable](graph Graph[T]) [][]T {
 	var result [][]T = [][]T{}
 	var count int = 0
 	var preorderNumbers map[T]int = map[T]int{}
@@ -49,16 +49,16 @@ func ComputeStrongComponents[T any](graph Graph[T]) [][]T {
 	return result
 }
 
-type Graph[T any] interface {
+type Graph[T comparable] interface {
 	NeighborsOf(vertex T) []T
 	Vertices() []T
 	is_Graph()
 }
-type graphObj[T any] struct {
+type graphObj[T comparable] struct {
 	self Graph[T]
 }
 
 func (this *graphObj[T]) is_Graph() {}
-func init_Graph[T any](this *graphObj[T], self Graph[T]) {
+func init_Graph[T comparable](this *graphObj[T], self Graph[T]) {
 	this.self = self
 }
