@@ -194,11 +194,12 @@ func damages(src string, key string) map[string]string {
 
 // TestLeanDamage damages the directive region of real files and requires that every
 // result the lean path accepts equals the full parse. DARTGO_LEAN_CORPUS is a
-// colon-separated list of directories; DARTGO_LEAN_FILES limits the files per run.
+// colon-separated list of directories, testdata/project when unset; tool/lean-damage.sh
+// runs it on SplitFast and Flutter.
 func TestLeanDamage(t *testing.T) {
 	roots := filepath.SplitList(os.Getenv("DARTGO_LEAN_CORPUS"))
 	if len(roots) == 0 || roots[0] == "" {
-		t.Skip("DARTGO_LEAN_CORPUS not set")
+		roots = []string{"../../testdata/project"}
 	}
 	files := dartFiles(roots)
 	limit := 300
@@ -242,6 +243,9 @@ func TestLeanDamage(t *testing.T) {
 			}
 			rejected++
 			reasons[why]++
+			if kind == "intact" {
+				t.Logf("intact file fell back (%s, full parse differs: %v): %s", why, !same, path)
+			}
 			if same {
 				unnecessary++
 				reasons["(unneeded) "+why]++

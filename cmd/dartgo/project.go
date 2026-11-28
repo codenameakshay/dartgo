@@ -7,6 +7,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime/pprof"
+	"runtime/pprof"
 	"strings"
 
 	"github.com/codenameakshay/dartgo/internal/project"
@@ -69,6 +70,12 @@ func projectMain(args []string) int {
 	if sdk = dartSDK(sdk); sdk == "" {
 		fmt.Fprintln(os.Stderr, "dartgo: no Dart SDK: pass --sdk or set DARTGO_SDK")
 		return 64
+	}
+	if path := os.Getenv("DARTGO_CPUPROFILE"); path != "" {
+		if pf, err := os.Create(path); err == nil {
+			pprof.StartCPUProfile(pf)
+			defer pprof.StopCPUProfile()
+		}
 	}
 	if path := os.Getenv("DARTGO_CPUPROFILE"); path != "" {
 		if pf, err := os.Create(path); err == nil {
