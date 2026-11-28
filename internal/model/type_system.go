@@ -29,8 +29,8 @@ func NewExtensionTypeErasure() ExtensionTypeErasure {
 
 func (this *extensionTypeErasureObj) Perform(type_ TypeImpl) TypeImpl {
 	return func() TypeImpl {
-		if _v495 := rtAsNil[TypeImpl](type_.Accept(this.self)); _v495 != nil {
-			return _v495
+		if _v558 := rtAsNil[TypeImpl](type_.Accept(this.self)); _v558 != nil {
+			return _v558
 		}
 		return type_
 	}()
@@ -40,13 +40,13 @@ func (this *extensionTypeErasureObj) VisitInterfaceType(type__in InterfaceType) 
 	var type_ InterfaceTypeImpl = type__in.(InterfaceTypeImpl)
 	_ = type_
 	{
-		_s496 := type_.RepresentationType()
-		_ = _s496
-		if _s496 != nil {
-			var representationType TypeImpl = _s496
+		_s559 := type_.RepresentationType()
+		_ = _s559
+		if _s559 != nil {
+			var representationType TypeImpl = _s559
 			var erased TypeImpl = func() TypeImpl {
-				if _v497 := rtAsNil[TypeImpl](representationType.Accept(this.self)); _v497 != nil {
-					return _v497
+				if _v560 := rtAsNil[TypeImpl](representationType.Accept(this.self)); _v560 != nil {
+					return _v560
 				}
 				return representationType
 			}()
@@ -218,27 +218,63 @@ func NewTypeSystemImpl(typeProvider TypeProvider) TypeSystemImpl {
 
 func (this *typeSystemImplObj) NullNone() InterfaceTypeImpl {
 	return func() InterfaceTypeImpl {
-		if this.f__nullNone == nil {
-			this.f__nullNone = this.f_typeProvider.NullType().(InterfaceTypeImpl).WithNullability(NullabilitySuffix_none).(InterfaceTypeImpl)
+		{
+			rtLazyMu.RLock()
+			_n561 := this.f__nullNone == nil
+			rtLazyMu.RUnlock()
+			if _n561 {
+				_lz := this.f_typeProvider.NullType().(InterfaceTypeImpl).WithNullability(NullabilitySuffix_none).(InterfaceTypeImpl)
+				rtLazyMu.Lock()
+				if this.f__nullNone == nil {
+					this.f__nullNone = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__nullNone
 	}()
 }
 
 func (this *typeSystemImplObj) ObjectNone() InterfaceTypeImpl {
 	return func() InterfaceTypeImpl {
-		if this.f__objectNone == nil {
-			this.f__objectNone = this.f_typeProvider.ObjectType().(InterfaceTypeImpl).WithNullability(NullabilitySuffix_none).(InterfaceTypeImpl)
+		{
+			rtLazyMu.RLock()
+			_n562 := this.f__objectNone == nil
+			rtLazyMu.RUnlock()
+			if _n562 {
+				_lz := this.f_typeProvider.ObjectType().(InterfaceTypeImpl).WithNullability(NullabilitySuffix_none).(InterfaceTypeImpl)
+				rtLazyMu.Lock()
+				if this.f__objectNone == nil {
+					this.f__objectNone = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__objectNone
 	}()
 }
 
 func (this *typeSystemImplObj) ObjectQuestion() InterfaceTypeImpl {
 	return func() InterfaceTypeImpl {
-		if this.f__objectQuestion == nil {
-			this.f__objectQuestion = this.f_typeProvider.ObjectType().(InterfaceTypeImpl).WithNullability(NullabilitySuffix_question).(InterfaceTypeImpl)
+		{
+			rtLazyMu.RLock()
+			_n563 := this.f__objectQuestion == nil
+			rtLazyMu.RUnlock()
+			if _n563 {
+				_lz := this.f_typeProvider.ObjectType().(InterfaceTypeImpl).WithNullability(NullabilitySuffix_question).(InterfaceTypeImpl)
+				rtLazyMu.Lock()
+				if this.f__objectQuestion == nil {
+					this.f__objectQuestion = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__objectQuestion
 	}()
 }
@@ -251,15 +287,15 @@ func (this *typeSystemImplObj) AcceptsFunctionType(t DartType) bool {
 }
 
 func (this *typeSystemImplObj) CanBeSubtypeOf(left TypeImpl, right TypeImpl, eraseTypes func(TypeImpl, TypeImpl) Rec_F0_TypeImpl_F1_TypeImpl) bool {
-	_p498 := func() Rec_F0_TypeImpl_F1_TypeImpl {
+	_p564 := func() Rec_F0_TypeImpl_F1_TypeImpl {
 		if eraseTypes != nil {
 			return eraseTypes(left, right)
 		}
 		return Rec_F0_TypeImpl_F1_TypeImpl{F0: left.ExtensionTypeErasure().(TypeImpl), F1: right.ExtensionTypeErasure().(TypeImpl)}
 	}()
-	_ = _p498
-	left = _p498.F0
-	right = _p498.F1
+	_ = _p564
+	left = _p564.F0
+	right = _p564.F1
 	var leftIsNullable bool = this.self.IsPotentiallyNullable(left)
 	var rightIsNullable bool = this.self.IsPotentiallyNullable(right)
 	if left.IsDartCoreNull() {
@@ -320,10 +356,10 @@ func (this *typeSystemImplObj) CanBeSubtypeOf(left TypeImpl, right TypeImpl, era
 			var allSubtypes []InterfaceTypeImpl = leftElement.(ClassElementImpl).AllSubtypes()
 			if allSubtypes != nil {
 				for _, candidate := range func() []InterfaceTypeImpl {
-					var _l499 []InterfaceTypeImpl
-					_l499 = append(_l499, left.(InterfaceTypeImpl))
-					_l499 = append(_l499, allSubtypes...)
-					return _l499
+					var _l565 []InterfaceTypeImpl
+					_l565 = append(_l565, left.(InterfaceTypeImpl))
+					_l565 = append(_l565, allSubtypes...)
+					return _l565
 				}() {
 					var asRight InterfaceTypeImpl = rtAsNil[InterfaceTypeImpl](candidate.AsInstanceOf(rightElement))
 					if asRight != nil {
@@ -339,10 +375,10 @@ func (this *typeSystemImplObj) CanBeSubtypeOf(left TypeImpl, right TypeImpl, era
 			var allSubtypes []InterfaceTypeImpl = rightElement.(ClassElementImpl).AllSubtypes()
 			if allSubtypes != nil {
 				for _, candidate := range func() []InterfaceTypeImpl {
-					var _l500 []InterfaceTypeImpl
-					_l500 = append(_l500, right.(InterfaceTypeImpl))
-					_l500 = append(_l500, allSubtypes...)
-					return _l500
+					var _l566 []InterfaceTypeImpl
+					_l566 = append(_l566, right.(InterfaceTypeImpl))
+					_l566 = append(_l566, allSubtypes...)
+					return _l566
 				}() {
 					var asLeft InterfaceTypeImpl = rtAsNil[InterfaceTypeImpl](candidate.AsInstanceOf(leftElement))
 					if asLeft != nil {
@@ -402,8 +438,8 @@ func (this *typeSystemImplObj) CanBeSubtypeOf(left TypeImpl, right TypeImpl, era
 func (this *typeSystemImplObj) DemoteType(type_ TypeImpl) TypeImpl {
 	var visitor DemotionVisitor = NewDemotionVisitor()
 	return func() TypeImpl {
-		if _v501 := rtAsNil[TypeImpl](type_.Accept(visitor)); _v501 != nil {
-			return _v501
+		if _v567 := rtAsNil[TypeImpl](type_.Accept(visitor)); _v567 != nil {
+			return _v567
 		}
 		return type_
 	}()
@@ -535,8 +571,8 @@ func (this *typeSystemImplObj) GatherMixinSupertypeConstraintsForInference(mixin
 func (this *typeSystemImplObj) GetCallMethodType(t DartType) FunctionTypeImpl {
 	if rtIs[InterfaceTypeImpl](t) {
 		return func() FunctionTypeImpl {
-			if _t502 := rtAsNil[InternalMethodElement](t.(InterfaceTypeImpl).LookUpMethod(MethodElement_CALL_METHOD_NAME, t.(InterfaceTypeImpl).Element().(InterfaceElementImpl).Library().(LibraryElementImpl), false, false, false)); _t502 != nil {
-				return _t502.Type().(FunctionTypeImpl)
+			if _t568 := rtAsNil[InternalMethodElement](t.(InterfaceTypeImpl).LookUpMethod(MethodElement_CALL_METHOD_NAME, t.(InterfaceTypeImpl).Element().(InterfaceElementImpl).Library().(LibraryElementImpl), false, false, false)); _t568 != nil {
+				return _t568.Type().(FunctionTypeImpl)
 			}
 			return nil
 		}()
@@ -572,13 +608,13 @@ func (this *typeSystemImplObj) GetFreeParameters(rootType DartType, candidates m
 				return p.Type()
 			}), appendParameters)
 			func() {
-				if _t503 := func() []DartType {
-					if _t504 := type_.(FunctionType).Alias(); _t504 != nil {
-						return _t504.TypeArguments()
+				if _t569 := func() []DartType {
+					if _t570 := type_.(FunctionType).Alias(); _t570 != nil {
+						return _t570.TypeArguments()
 					}
 					return nil
-				}(); _t503 != nil {
-					rtForEach(_t503, appendParameters)
+				}(); _t569 != nil {
+					rtForEach(_t569, appendParameters)
 				}
 			}()
 			rtSetRemoveAll[TypeParameterElement](boundTypeParameters, type_.(FunctionType).TypeParameters())
@@ -649,8 +685,8 @@ func (this *typeSystemImplObj) InstantiateTypeFormalsToBounds(typeParameters []T
 	}
 	var all map[TypeParameterElement]struct{} = map[TypeParameterElement]struct{}{}
 	var defaults map[TypeParameterElement]TypeImpl = func() map[TypeParameterElement]TypeImpl {
-		if _v505 := knownTypes; _v505 != nil {
-			return _v505
+		if _v571 := knownTypes; _v571 != nil {
+			return _v571
 		}
 		return map[TypeParameterElement]TypeImpl{}
 	}()
@@ -659,8 +695,8 @@ func (this *typeSystemImplObj) InstantiateTypeFormalsToBounds(typeParameters []T
 		rtSetAdd[TypeParameterElement](all, typeParameter)
 		if !rtHasKey[TypeParameterElement, TypeImpl](defaults, typeParameter) {
 			var bound TypeImpl = func() TypeImpl {
-				if _v506 := rtAsNil[TypeImpl](typeParameter.Bound()); _v506 != nil {
-					return _v506
+				if _v572 := rtAsNil[TypeImpl](typeParameter.Bound()); _v572 != nil {
+					return _v572
 				}
 				return DynamicTypeImpl_instance
 			}()
@@ -827,18 +863,18 @@ func (this *typeSystemImplObj) IsIncompatibleWithAwait(T TypeImpl) bool {
 	}
 	if rtIs[TypeParameterTypeImpl](T) {
 		{
-			_s507 := T.(TypeParameterTypeImpl).PromotedBound()
-			_ = _s507
-			if _s507 != nil {
-				var B TypeImpl = _s507
+			_s573 := T.(TypeParameterTypeImpl).PromotedBound()
+			_ = _s573
+			if _s573 != nil {
+				var B TypeImpl = _s573
 				return this.self.IsIncompatibleWithAwait(B)
 			}
 		}
 		{
-			_s508 := rtAsNil[TypeImpl](T.(TypeParameterTypeImpl).Element().(TypeParameterElementImpl).Bound())
-			_ = _s508
-			if _s508 != nil {
-				var S TypeImpl = _s508
+			_s574 := rtAsNil[TypeImpl](T.(TypeParameterTypeImpl).Element().(TypeParameterElementImpl).Bound())
+			_ = _s574
+			if _s574 != nil {
+				var S TypeImpl = _s574
 				return this.self.IsIncompatibleWithAwait(S)
 			}
 		}
@@ -1462,8 +1498,8 @@ func _RemoveBoundsOfGenericFunctionTypeVisitor_run(bottomType TypeImpl, type_ Ty
 	var visitor _RemoveBoundsOfGenericFunctionTypeVisitor = new_RemoveBoundsOfGenericFunctionTypeVisitor_(bottomType)
 	var result TypeImpl = rtAsNil[TypeImpl](type_.Accept(visitor))
 	return func() TypeImpl {
-		if _v509 := result; _v509 != nil {
-			return _v509
+		if _v575 := result; _v575 != nil {
+			return _v575
 		}
 		return type_
 	}()

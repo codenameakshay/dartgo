@@ -1,5 +1,7 @@
 package model
 
+import "runtime"
+
 // Members of the element model that the translator cannot express: they depend
 // on the lazy summary reader, the AST or the constant evaluator, which linking
 // replaces. Each keeps the analyzer's name and result type.
@@ -134,4 +136,146 @@ func FormalParameterFragmentImpl__linkFragments[T FragmentImpl](fragments []T, g
 	for _, fp := range first {
 		fp.InitElement()
 	}
+}
+
+// Freeze computes the lazily derived state of a library so that readers on
+// other goroutines only read it. The linker calls it once per library, after
+// the library's elements are complete.
+func Freeze(library LibraryElementImpl) {
+	_ = library.PublicNamespace()
+	_ = library.ExportNamespace()
+	if library.LoadLibraryProvider() != nil {
+		_ = library.LoadLibraryFunction()
+	}
+	for _, c := range library.Children() {
+		if i, ok := c.(InterfaceElementImpl); ok {
+			_ = i.ThisType()
+		}
+	}
+}
+
+// _getHierarchy computes the interface hierarchy of an element once. The linker
+// removes class hierarchy cycles, so no placeholder is needed; the first
+// computed result is published and every caller uses that one.
+func (this *classHierarchyObj) _getHierarchy(element InterfaceElementImpl) _Hierarchy {
+	return this.getHierarchyIn(element, map[InterfaceElementImpl]bool{})
+}
+
+func (this *classHierarchyObj) getHierarchyIn(element InterfaceElementImpl, inProgress map[InterfaceElementImpl]bool) _Hierarchy {
+	if inProgress[element] {
+		return new_Hierarchy([]ClassHierarchyError{}, []InterfaceTypeImpl{})
+	}
+	this.mu.RLock()
+	h := this.f__map[element]
+	this.mu.RUnlock()
+	if h != nil {
+		return h
+	}
+	inProgress[element] = true
+	defer delete(inProgress, element)
+	hierarchy := new_Hierarchy([]ClassHierarchyError{}, []InterfaceTypeImpl{})
+	typeSystem := element.Library().(LibraryElementImpl).TypeSystem().(TypeSystemImpl)
+	interfacesMerger := NewInterfacesMerger(typeSystem)
+	appendType := func(type_ InterfaceTypeImpl) {
+		if type_ == nil {
+			return
+		}
+		interfacesMerger.Add(type_)
+		substitution := Substitution_fromInterfaceType(type_)
+		for _, rawInterface := range this.getHierarchyIn(type_.Element().(InterfaceElementImpl), inProgress).Interfaces() {
+			interfacesMerger.Add(substitution.MapInterfaceType(rawInterface))
+		}
+	}
+	appendType(rtAsNil[InterfaceTypeImpl](element.Supertype()))
+	if m, ok := element.(MixinElementImpl); ok {
+		for _, t := range m.SuperclassConstraints() {
+			appendType(t.(InterfaceTypeImpl))
+		}
+	}
+	for _, t := range element.Interfaces() {
+		appendType(t.(InterfaceTypeImpl))
+	}
+	for _, t := range element.Mixins() {
+		appendType(t.(InterfaceTypeImpl))
+	}
+	var errors []ClassHierarchyError
+	var interfaces []InterfaceTypeImpl
+	for _, collector := range rtValues(interfacesMerger._map()) {
+		if e := collector._error(); e != nil {
+			errors = append(errors, e)
+		}
+		interfaces = append(interfaces, collector.Type())
+	}
+	hierarchy.SetErrors(errors)
+	hierarchy.SetInterfaces(interfaces)
+	this.mu.Lock()
+	defer this.mu.Unlock()
+	if existing := this.f__map[element]; existing != nil {
+		return existing
+	}
+	this.f__map[element] = hierarchy
+	return hierarchy
+}
+
+func (this *inheritanceManager3Obj) _getInterface(element InterfaceElement) Interface {
+	el := element.(InterfaceElementImpl)
+	this.mu.RLock()
+	r := this.f__interfaces[el]
+	this.mu.RUnlock()
+	if r != nil {
+		return r
+	}
+	g := goroutineID()
+	this.mu.Lock()
+	if this.inflight == nil {
+		this.inflight = map[uint64]map[InterfaceElementImpl]bool{}
+	}
+	if this.inflight[g] == nil {
+		this.inflight[g] = map[InterfaceElementImpl]bool{}
+	}
+	if this.inflight[g][el] {
+		this.mu.Unlock()
+		return Interface__empty
+	}
+	this.inflight[g][el] = true
+	this.mu.Unlock()
+	defer func() {
+		this.mu.Lock()
+		delete(this.inflight[g], el)
+		if len(this.inflight[g]) == 0 {
+			delete(this.inflight, g)
+		}
+		this.mu.Unlock()
+	}()
+	switch e := el.(type) {
+	case ExtensionTypeElementImpl:
+		r = this.self._getInterfaceExtensionType(e)
+	case MixinElementImpl:
+		r = this.self._getInterfaceMixin(e)
+	default:
+		r = this.self._getInterfaceClass(el)
+	}
+	this.mu.Lock()
+	defer this.mu.Unlock()
+	if existing := this.f__interfaces[el]; existing != nil {
+		return existing
+	}
+	this.f__interfaces[el] = r
+	return r
+}
+
+// goroutineID identifies the goroutine that is computing an inheritance
+// interface, so that a class that reaches itself through its own supertypes
+// sees the empty placeholder on that goroutine only. It runs on cache misses.
+func goroutineID() uint64 {
+	var buf [64]byte
+	n := runtime.Stack(buf[:], false)
+	var id uint64
+	for _, c := range buf[len("goroutine "):n] {
+		if c < '0' || c > '9' {
+			break
+		}
+		id = id*10 + uint64(c-'0')
+	}
+	return id
 }

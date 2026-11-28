@@ -1323,3 +1323,15 @@ func rtMapMapValue[K comparable, V, W, F any](m map[K]V, f func(V) F) map[K]W {
 	}
 	return r
 }
+
+var rtGlobalMu sync.Mutex
+
+func rtAddInt(p *int, d int) int {
+	rtGlobalMu.Lock()
+	defer rtGlobalMu.Unlock()
+	*p += d
+	return *p
+}
+
+// rtLazyMu guards the lazily filled caches of translated objects: readers take it shared, the first computed value wins.
+var rtLazyMu sync.RWMutex

@@ -648,6 +648,7 @@ extension SemExpr on Sem {
       return s;
     }
     final p = placeOf(e.operand, writeEl: e.writeElement, wt: e.writeType);
+    if (p.global != null && goType(p.type) == 'int') return '(rtAddInt(&${p.global}, ${op == '++' ? 1 : -1}) ${op == '++' ? '-' : '+'} 1)';
     return 'func() ${goType(e.staticType)} { _p := ${p.read}; ${incDec(p, op)}; return _p }()';
   }
 

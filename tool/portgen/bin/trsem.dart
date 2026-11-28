@@ -186,7 +186,7 @@ Future<void> main(List<String> argv) async {
 
 void writeUnit(String dir, String name, UnitSpec spec, Sem sem, String body, String from, {bool raw = false}) {
   final imps = <String>{...sem.imports};
-  for (final std in ['strconv', 'strings', 'fmt', 'math', 'regexp']) {
+  for (final std in ['strconv', 'strings', 'fmt', 'math', 'regexp', 'sync']) {
     if (RegExp('\\b$std\\.').hasMatch(body)) imps.add(std);
   }
   if (raw) {

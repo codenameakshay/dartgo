@@ -13,7 +13,8 @@ class Place {
   final String Function(String) write;
   final DartType? type;
   final bool simple;
-  Place(this.read, this.write, this.type, {this.simple = false});
+  final String? global;
+  Place(this.read, this.write, this.type, {this.simple = false, this.global});
 }
 
 extension SemAccess on Sem {
@@ -315,6 +316,7 @@ extension SemAccess on Sem {
     }
     final ty = goType(e.writeType);
     final stmt = assignStmt(e, p);
+    if (e.operator.lexeme == '??=' && isFieldPlace(p)) return 'func() $ty { $stmt\nrtLazyMu.RLock()\ndefer rtLazyMu.RUnlock()\nreturn ${p.read} }()';
     return 'func() $ty { $stmt; return ${p.read} }()';
   }
 
@@ -331,6 +333,10 @@ extension SemAccess on Sem {
     if (op == '=') return p.write(exprAs(e.rightHandSide, wt));
     if (op == '??=') {
       final nilTest = wt is TypeParameterType ? 'any(${p.read}) == nil' : '${p.read} == nil';
+      if (isFieldPlace(p)) {
+        final v = fresh('_n');
+        return '{\nrtLazyMu.RLock()\n$v := $nilTest\nrtLazyMu.RUnlock()\nif $v {\n_lz := ${exprAs(e.rightHandSide, wt)}\nrtLazyMu.Lock()\nif $nilTest {\n${p.write('_lz')}\n}\nrtLazyMu.Unlock()\n}\n}';
+      }
       return 'if $nilTest { ${p.write(exprAs(e.rightHandSide, wt))} }';
     }
     final bop = op.substring(0, op.length - 1);
@@ -358,7 +364,11 @@ extension SemAccess on Sem {
     return p.write(ptrRepr(wt) ? 'rtPtr($nv)' : nv);
   }
 
+  /// A plain Go field of an object (`this.f_x`): the lazily filled caches of the model.
+  bool isFieldPlace(Place p) => p.simple && RegExp(r'^[\w.]+\.f_\w+$').hasMatch(p.read);
+
   String incDec(Place p, String op) {
+    if (p.global != null && goType(p.type) == 'int') return 'rtAddInt(&${p.global}, ${op == '++' ? 1 : -1})';
     if (p.simple && !ptrRepr(p.type)) return '${p.read}$op';
     final one = goType(p.type) == 'float64' ? '1.0' : '1';
     final cur = ptrRepr(p.type) ? '(*${p.read})' : p.read;
@@ -419,7 +429,7 @@ extension SemAccess on Sem {
     final v = variableOf(el);
     if (v is TopLevelVariableElement) {
       final n = topName(v);
-      return Place(n, (x) => '$n = $x', wt, simple: true);
+      return Place(n, (x) => '$n = $x', wt, simple: true, global: n);
     }
     if (el == null || v == null) {
       todo('assign-target', id.name);
@@ -430,7 +440,7 @@ extension SemAccess on Sem {
     if (_static(el)) {
       final n = staticName(owner as InterfaceElement, name);
       if (el is SetterElement && !el.isOriginVariable) return Place('$n()', (x) => '${n}_set($x)', wt);
-      return Place(n, (x) => '$n = $x', wt, simple: true);
+      return Place(n, (x) => '$n = $x', wt, simple: true, global: n);
     }
     final explicit = el is PropertyAccessorElement && !el.isOriginVariable;
     if (owner is ExtensionElement) {
