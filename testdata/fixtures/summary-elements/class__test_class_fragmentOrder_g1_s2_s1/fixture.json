@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_class_fragmentOrder_g1_s2_s1",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          fields\n            #F2 isOriginGetterSetter a (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::A::@field::a\n            #F3 isOriginGetterSetter b (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::A::@field::b\n          constructors\n            #F4 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n          getters\n            #F5 isComplete isOriginDeclaration a (nameOffset:20) (firstTokenOffset:12) (offset:20)\n              element: <testLibrary>::@class::A::@getter::a\n          setters\n            #F6 hasImplicitReturnType isComplete isOriginDeclaration b (nameOffset:34) (firstTokenOffset:30) (offset:34)\n              element: <testLibrary>::@class::A::@setter::b\n              formalParameters\n                #F7 requiredPositional isOriginDeclaration _ (nameOffset:40) (firstTokenOffset:36) (offset:40)\n                  element: <testLibrary>::@class::A::@setter::b::@formalParameter::_\n            #F8 hasImplicitReturnType isComplete isOriginDeclaration a (nameOffset:52) (firstTokenOffset:48) (offset:52)\n              element: <testLibrary>::@class::A::@setter::a\n              formalParameters\n                #F9 requiredPositional isOriginDeclaration _ (nameOffset:58) (firstTokenOffset:54) (offset:58)\n                  element: <testLibrary>::@class::A::@setter::a::@formalParameter::_\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      fields\n        isOriginGetterSetter a\n          reference: <testLibrary>::@class::A::@field::a\n          firstFragment: #F2\n          type: int\n          getter: <testLibrary>::@class::A::@getter::a\n          setter: <testLibrary>::@class::A::@setter::a\n        isOriginGetterSetter b\n          reference: <testLibrary>::@class::A::@field::b\n          firstFragment: #F3\n          type: int\n          setter: <testLibrary>::@class::A::@setter::b\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F4\n      getters\n        isOriginDeclaration a\n          reference: <testLibrary>::@class::A::@getter::a\n          firstFragment: #F5\n          returnType: int\n          variable: <testLibrary>::@class::A::@field::a\n      setters\n        isOriginDeclaration b\n          reference: <testLibrary>::@class::A::@setter::b\n          firstFragment: #F6\n          formalParameters\n            #E0 requiredPositional _\n              firstFragment: #F7\n              type: int\n          returnType: void\n          variable: <testLibrary>::@class::A::@field::b\n        isOriginDeclaration a\n          reference: <testLibrary>::@class::A::@setter::a\n          firstFragment: #F8\n          formalParameters\n            #E1 requiredPositional _\n              firstFragment: #F9\n              type: int\n          returnType: void\n          variable: <testLibrary>::@class::A::@field::a\n"
+ }
+}

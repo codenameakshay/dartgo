@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/top_level_variable_test.dart",
+ "class": "TopLevelVariableElementTest",
+ "test": "test_variable_propagatedType_implicit_dep",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      libraryImports\n        package:test/b.dart\n      topLevelVariables\n        #F1 hasImplicitType hasInitializer isFinal isOriginDeclaration isStatic x (nameOffset:24) (firstTokenOffset:24) (offset:24)\n          element: <testLibrary>::@topLevelVariable::x\n          inducedGetter: #F2\n      getters\n        #F2 isComplete isOriginVariable isStatic x (nameOffset:<null>) (firstTokenOffset:<null>) (offset:24)\n          element: <testLibrary>::@getter::x\n          inducingVariable: #F1\n  topLevelVariables\n    hasImplicitType hasInitializer isFinal isOriginDeclaration isStatic isTypeInferredFromInitializer x\n      reference: <testLibrary>::@topLevelVariable::x\n      firstFragment: #F1\n      type: C\n      getter: <testLibrary>::@getter::x\n  getters\n    isOriginVariable isStatic x\n      reference: <testLibrary>::@getter::x\n      firstFragment: #F2\n      returnType: C\n      variable: <testLibrary>::@topLevelVariable::x\n"
+ }
+}

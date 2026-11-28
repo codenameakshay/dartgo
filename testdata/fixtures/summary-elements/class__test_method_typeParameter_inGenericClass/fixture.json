@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_method_typeParameter_inGenericClass",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class C (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::C\n          typeParameters\n            #F2 T (nameOffset:8) (firstTokenOffset:8) (offset:8)\n              element: #E0 T\n            #F3 U (nameOffset:11) (firstTokenOffset:11) (offset:11)\n              element: #E1 U\n          constructors\n            #F4 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::C::@constructor::new\n              typeName: C\n          methods\n            #F5 isComplete isOriginDeclaration f (nameOffset:20) (firstTokenOffset:18) (offset:20)\n              element: <testLibrary>::@class::C::@method::f\n              typeParameters\n                #F6 V (nameOffset:22) (firstTokenOffset:22) (offset:22)\n                  element: #E2 V\n                #F7 W (nameOffset:25) (firstTokenOffset:25) (offset:25)\n                  element: #E3 W\n              formalParameters\n                #F8 requiredPositional isOriginDeclaration t (nameOffset:30) (firstTokenOffset:28) (offset:30)\n                  element: <testLibrary>::@class::C::@method::f::@formalParameter::t\n                #F9 requiredPositional isOriginDeclaration u (nameOffset:35) (firstTokenOffset:33) (offset:35)\n                  element: <testLibrary>::@class::C::@method::f::@formalParameter::u\n                #F10 requiredPositional isOriginDeclaration w (nameOffset:40) (firstTokenOffset:38) (offset:40)\n                  element: <testLibrary>::@class::C::@method::f::@formalParameter::w\n  classes\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      typeParameters\n        #E0 T\n          firstFragment: #F2\n        #E1 U\n          firstFragment: #F3\n      constructors\n        hasEnclosingTypeParameterReference isOriginImplicitDefault new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F4\n      methods\n        hasEnclosingTypeParameterReference isOriginDeclaration f\n          reference: <testLibrary>::@class::C::@method::f\n          firstFragment: #F5\n          typeParameters\n            #E2 V\n              firstFragment: #F6\n            #E3 W\n              firstFragment: #F7\n          formalParameters\n            #E4 requiredPositional t\n              firstFragment: #F8\n              type: T\n            #E5 requiredPositional u\n              firstFragment: #F9\n              type: U\n            #E6 requiredPositional w\n              firstFragment: #F10\n              type: W\n          returnType: V\n"
+ }
+}

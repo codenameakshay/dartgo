@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_constructor_secondary_formalParameter_field_requiredPositional_private_noCorrespondingPublic",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class C (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::C\n          fields\n            #F2 isOriginDeclaration _123 (nameOffset:17) (firstTokenOffset:17) (offset:17)\n              element: <testLibrary>::@class::C::@field::_123\n              inducedGetter: #F3\n              inducedSetter: #F4\n          constructors\n            #F5 isComplete isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:25) (offset:25)\n              element: <testLibrary>::@class::C::@constructor::new\n              typeName: C\n              typeNameOffset: 25\n              formalParameters\n                #F6 optionalNamed hasImplicitType isFinal isOriginDeclaration this._123 (nameOffset:33) (firstTokenOffset:28) (offset:33)\n                  element: <testLibrary>::@class::C::@constructor::new::@formalParameter::_123\n          getters\n            #F3 isComplete isOriginVariable _123 (nameOffset:<null>) (firstTokenOffset:<null>) (offset:17)\n              element: <testLibrary>::@class::C::@getter::_123\n              inducingVariable: #F2\n          setters\n            #F4 isComplete isOriginVariable _123 (nameOffset:<null>) (firstTokenOffset:<null>) (offset:17)\n              element: <testLibrary>::@class::C::@setter::_123\n              inducingVariable: #F2\n              formalParameters\n                #F7 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:17)\n                  element: <testLibrary>::@class::C::@setter::_123::@formalParameter::value\n  classes\n    hasNonFinalField isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      fields\n        isOriginDeclaration _123\n          reference: <testLibrary>::@class::C::@field::_123\n          firstFragment: #F2\n          type: int?\n          getter: <testLibrary>::@class::C::@getter::_123\n          setter: <testLibrary>::@class::C::@setter::_123\n      constructors\n        isOriginDeclaration new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F5\n          formalParameters\n            #E0 optionalNamed hasImplicitType isFinal this._123\n              firstFragment: #F6\n              type: int?\n              field: <testLibrary>::@class::C::@field::_123\n      getters\n        isOriginVariable _123\n          reference: <testLibrary>::@class::C::@getter::_123\n          firstFragment: #F3\n          returnType: int?\n          variable: <testLibrary>::@class::C::@field::_123\n      setters\n        isOriginVariable _123\n          reference: <testLibrary>::@class::C::@setter::_123\n          firstFragment: #F4\n          formalParameters\n            #E1 requiredPositional value\n              firstFragment: #F7\n              type: int?\n          returnType: void\n          variable: <testLibrary>::@class::C::@field::_123\n  fieldNameNonPromotabilityInfo\n    _123\n      conflictingFields\n        <testLibrary>::@class::C::@field::_123\n"
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/library_import_test.dart",
+ "class": "LibraryImportElementTest",
+ "test": "test_imports",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      libraryImports\n        package:test/a.dart\n        package:test/b.dart\n      topLevelVariables\n        #F1 isOriginDeclaration isStatic c (nameOffset:37) (firstTokenOffset:37) (offset:37)\n          element: <testLibrary>::@topLevelVariable::c\n          inducedGetter: #F2\n          inducedSetter: #F3\n        #F4 isOriginDeclaration isStatic d (nameOffset:42) (firstTokenOffset:42) (offset:42)\n          element: <testLibrary>::@topLevelVariable::d\n          inducedGetter: #F5\n          inducedSetter: #F6\n      getters\n        #F2 isComplete isOriginVariable isStatic c (nameOffset:<null>) (firstTokenOffset:<null>) (offset:37)\n          element: <testLibrary>::@getter::c\n          inducingVariable: #F1\n        #F5 isComplete isOriginVariable isStatic d (nameOffset:<null>) (firstTokenOffset:<null>) (offset:42)\n          element: <testLibrary>::@getter::d\n          inducingVariable: #F4\n      setters\n        #F3 isComplete isOriginVariable isStatic c (nameOffset:<null>) (firstTokenOffset:<null>) (offset:37)\n          element: <testLibrary>::@setter::c\n          inducingVariable: #F1\n          formalParameters\n            #F7 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:37)\n              element: <testLibrary>::@setter::c::@formalParameter::value\n        #F6 isComplete isOriginVariable isStatic d (nameOffset:<null>) (firstTokenOffset:<null>) (offset:42)\n          element: <testLibrary>::@setter::d\n          inducingVariable: #F4\n          formalParameters\n            #F8 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:42)\n              element: <testLibrary>::@setter::d::@formalParameter::value\n  topLevelVariables\n    isOriginDeclaration isStatic c\n      reference: <testLibrary>::@topLevelVariable::c\n      firstFragment: #F1\n      type: C\n      getter: <testLibrary>::@getter::c\n      setter: <testLibrary>::@setter::c\n    isOriginDeclaration isStatic d\n      reference: <testLibrary>::@topLevelVariable::d\n      firstFragment: #F4\n      type: D\n      getter: <testLibrary>::@getter::d\n      setter: <testLibrary>::@setter::d\n  getters\n    isOriginVariable isStatic c\n      reference: <testLibrary>::@getter::c\n      firstFragment: #F2\n      returnType: C\n      variable: <testLibrary>::@topLevelVariable::c\n    isOriginVariable isStatic d\n      reference: <testLibrary>::@getter::d\n      firstFragment: #F5\n      returnType: D\n      variable: <testLibrary>::@topLevelVariable::d\n  setters\n    isOriginVariable isStatic c\n      reference: <testLibrary>::@setter::c\n      firstFragment: #F3\n      formalParameters\n        #E0 requiredPositional value\n          firstFragment: #F7\n          type: C\n      returnType: void\n      variable: <testLibrary>::@topLevelVariable::c\n    isOriginVariable isStatic d\n      reference: <testLibrary>::@setter::d\n      firstFragment: #F6\n      formalParameters\n        #E1 requiredPositional value\n          firstFragment: #F8\n          type: D\n      returnType: void\n      variable: <testLibrary>::@topLevelVariable::d\n"
+ }
+}

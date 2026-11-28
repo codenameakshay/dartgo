@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_constructor_secondary_redirected_factory_unnamed_generic",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class C (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::C\n          typeParameters\n            #F2 T (nameOffset:8) (firstTokenOffset:8) (offset:8)\n              element: #E0 T\n            #F3 U (nameOffset:11) (firstTokenOffset:11) (offset:11)\n              element: #E1 U\n          constructors\n            #F4 isComplete isFactory isOriginDeclaration isRedirecting new (nameOffset:<null>) (firstTokenOffset:18) (offset:26)\n              element: <testLibrary>::@class::C::@constructor::new\n              factoryKeywordOffset: 18\n              typeName: C\n              typeNameOffset: 26\n            #F5 isOriginDeclaration _ (nameOffset:45) (firstTokenOffset:43) (offset:45)\n              element: <testLibrary>::@class::C::@constructor::_\n              typeName: C\n              typeNameOffset: 43\n              periodOffset: 44\n        #F6 hasExtendsClause class D (nameOffset:59) (firstTokenOffset:53) (offset:59)\n          element: <testLibrary>::@class::D\n          typeParameters\n            #F7 T (nameOffset:61) (firstTokenOffset:61) (offset:61)\n              element: #E2 T\n            #F8 U (nameOffset:64) (firstTokenOffset:64) (offset:64)\n              element: #E3 U\n          constructors\n            #F9 isComplete isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:87) (offset:87)\n              element: <testLibrary>::@class::D::@constructor::new\n              typeName: D\n              typeNameOffset: 87\n  classes\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      typeParameters\n        #E0 T\n          firstFragment: #F2\n        #E1 U\n          firstFragment: #F3\n      constructors\n        hasEnclosingTypeParameterReference isFactory isOriginDeclaration isRedirecting new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F4\n          redirectedConstructor: SubstitutedConstructorElementImpl\n            baseElement: <testLibrary>::@class::D::@constructor::new\n            substitution: {T: U, U: T}\n        hasEnclosingTypeParameterReference isOriginDeclaration _\n          reference: <testLibrary>::@class::C::@constructor::_\n          firstFragment: #F5\n    isSimplyBounded class D\n      reference: <testLibrary>::@class::D\n      firstFragment: #F6\n      typeParameters\n        #E2 T\n          firstFragment: #F7\n        #E3 U\n          firstFragment: #F8\n      supertype: C<U, T>\n      constructors\n        hasEnclosingTypeParameterReference isOriginDeclaration new\n          reference: <testLibrary>::@class::D::@constructor::new\n          firstFragment: #F9\n          superConstructor: SubstitutedConstructorElementImpl\n            baseElement: <testLibrary>::@class::C::@constructor::_\n            substitution: {T: U, U: T}\n"
+ }
+}

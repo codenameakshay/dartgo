@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/type_inference_test.dart",
+ "class": "TypeInferenceElementTest",
+ "test": "test_inferred_type_refers_to_function_typed_param_of_typedef",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      typeAliases\n        #F1 F (nameOffset:13) (firstTokenOffset:0) (offset:13)\n          element: <testLibrary>::@typeAlias::F\n      topLevelVariables\n        #F2 hasImplicitType hasInitializer isOriginDeclaration isStatic v (nameOffset:53) (firstTokenOffset:53) (offset:53)\n          element: <testLibrary>::@topLevelVariable::v\n          inducedGetter: #F3\n          inducedSetter: #F4\n      getters\n        #F3 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:53)\n          element: <testLibrary>::@getter::v\n          inducingVariable: #F2\n      setters\n        #F4 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:53)\n          element: <testLibrary>::@setter::v\n          inducingVariable: #F2\n          formalParameters\n            #F5 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:53)\n              element: <testLibrary>::@setter::v::@formalParameter::value\n      functions\n        #F6 hasImplicitReturnType isComplete isOriginDeclaration isStatic h (nameOffset:33) (firstTokenOffset:33) (offset:33)\n          element: <testLibrary>::@function::h\n          formalParameters\n            #F7 requiredPositional isOriginDeclaration f (nameOffset:37) (firstTokenOffset:35) (offset:37)\n              element: <testLibrary>::@function::h::@formalParameter::f\n  typeAliases\n    isSimplyBounded F\n      reference: <testLibrary>::@typeAlias::F\n      firstFragment: #F1\n      aliasedType: void Function(int Function(String))\n  topLevelVariables\n    hasImplicitType hasInitializer isOriginDeclaration isStatic isTypeInferredFromInitializer v\n      reference: <testLibrary>::@topLevelVariable::v\n      firstFragment: #F2\n      type: dynamic\n      getter: <testLibrary>::@getter::v\n      setter: <testLibrary>::@setter::v\n  getters\n    isOriginVariable isStatic v\n      reference: <testLibrary>::@getter::v\n      firstFragment: #F3\n      returnType: dynamic\n      variable: <testLibrary>::@topLevelVariable::v\n  setters\n    isOriginVariable isStatic v\n      reference: <testLibrary>::@setter::v\n      firstFragment: #F4\n      formalParameters\n        #E0 requiredPositional value\n          firstFragment: #F5\n          type: dynamic\n      returnType: void\n      variable: <testLibrary>::@topLevelVariable::v\n  functions\n    isOriginDeclaration isStatic h\n      reference: <testLibrary>::@function::h\n      firstFragment: #F6\n      formalParameters\n        #E1 requiredPositional f\n          firstFragment: #F7\n          type: void Function(int Function(String))\n            alias: <testLibrary>::@typeAlias::F\n      returnType: dynamic\n"
+ }
+}

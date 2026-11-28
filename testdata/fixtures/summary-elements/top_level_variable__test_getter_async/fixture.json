@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/top_level_variable_test.dart",
+ "class": "TopLevelVariableElementTest",
+ "test": "test_getter_async",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      topLevelVariables\n        #F1 isOriginGetterSetter isStatic foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:16)\n          element: <testLibrary>::@topLevelVariable::foo\n      getters\n        #F2 isAsynchronous isComplete isOriginDeclaration isStatic foo (nameOffset:16) (firstTokenOffset:0) (offset:16)\n          element: <testLibrary>::@getter::foo\n  topLevelVariables\n    isOriginGetterSetter isStatic foo\n      reference: <testLibrary>::@topLevelVariable::foo\n      firstFragment: #F1\n      type: Future<int>\n      getter: <testLibrary>::@getter::foo\n  getters\n    isOriginDeclaration isStatic foo\n      reference: <testLibrary>::@getter::foo\n      firstFragment: #F2\n      returnType: Future<int>\n      variable: <testLibrary>::@topLevelVariable::foo\n"
+ }
+}

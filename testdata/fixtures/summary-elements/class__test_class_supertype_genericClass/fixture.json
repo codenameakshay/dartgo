@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_class_supertype_genericClass",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 hasExtendsClause class C (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::C\n          constructors\n            #F2 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::C::@constructor::new\n              typeName: C\n        #F3 class D (nameOffset:41) (firstTokenOffset:35) (offset:41)\n          element: <testLibrary>::@class::D\n          typeParameters\n            #F4 T1 (nameOffset:43) (firstTokenOffset:43) (offset:43)\n              element: #E0 T1\n            #F5 T2 (nameOffset:47) (firstTokenOffset:47) (offset:47)\n              element: #E1 T2\n          constructors\n            #F6 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:41)\n              element: <testLibrary>::@class::D::@constructor::new\n              typeName: D\n  classes\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      supertype: D<int, double>\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F2\n          superConstructor: SubstitutedConstructorElementImpl\n            baseElement: <testLibrary>::@class::D::@constructor::new\n            substitution: {T1: int, T2: double}\n    isSimplyBounded class D\n      reference: <testLibrary>::@class::D\n      firstFragment: #F3\n      typeParameters\n        #E0 T1\n          firstFragment: #F4\n        #E1 T2\n          firstFragment: #F5\n      constructors\n        hasEnclosingTypeParameterReference isOriginImplicitDefault new\n          reference: <testLibrary>::@class::D::@constructor::new\n          firstFragment: #F6\n"
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/type_alias_test.dart",
+ "class": "TypeAliasElementTest",
+ "test": "test_typeAlias_typeParameters_variance_interface_covariant2",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      typeAliases\n        #F1 A (nameOffset:8) (firstTokenOffset:0) (offset:8)\n          element: <testLibrary>::@typeAlias::A\n          typeParameters\n            #F2 T (nameOffset:10) (firstTokenOffset:10) (offset:10)\n              element: #E0 T\n        #F3 B (nameOffset:36) (firstTokenOffset:28) (offset:36)\n          element: <testLibrary>::@typeAlias::B\n          typeParameters\n            #F4 T (nameOffset:38) (firstTokenOffset:38) (offset:38)\n              element: #E1 T\n  typeAliases\n    isSimplyBounded A\n      reference: <testLibrary>::@typeAlias::A\n      firstFragment: #F1\n      typeParameters\n        #E0 T\n          firstFragment: #F2\n      aliasedType: Map<int, T>\n    isSimplyBounded B\n      reference: <testLibrary>::@typeAlias::B\n      firstFragment: #F3\n      typeParameters\n        #E1 T\n          firstFragment: #F4\n      aliasedType: List<Map<int, T>>\n"
+ }
+}

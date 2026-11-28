@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/extension_test.dart",
+ "class": "ExtensionElementTest",
+ "test": "test_method_augmentation_chain",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      extensions\n        #F1 extension A (nameOffset:10) (firstTokenOffset:0) (offset:10)\n          element: <testLibrary>::@extension::A\n          nextFragment: #F2\n          methods\n            #F3 isComplete isOriginDeclaration foo1 (nameOffset:28) (firstTokenOffset:23) (offset:28)\n              element: <testLibrary>::@extension::A::@method::foo1\n              nextFragment: #F4\n            #F5 isComplete isOriginDeclaration foo2 (nameOffset:45) (firstTokenOffset:40) (offset:45)\n              element: <testLibrary>::@extension::A::@method::foo2\n        #F2 isAugmentation extension A (nameOffset:76) (firstTokenOffset:58) (offset:76)\n          element: <testLibrary>::@extension::A\n          previousFragment: #F1\n          methods\n            #F4 isAugmentation isComplete isOriginDeclaration foo1 (nameOffset:95) (firstTokenOffset:82) (offset:95)\n              element: <testLibrary>::@extension::A::@method::foo1\n              previousFragment: #F3\n  extensions\n    extension A\n      reference: <testLibrary>::@extension::A\n      firstFragment: #F1\n      extendedType: int\n      onDeclaration: dart:core::@class::int\n      methods\n        isOriginDeclaration foo1\n          reference: <testLibrary>::@extension::A::@method::foo1\n          firstFragment: #F3\n          returnType: void\n        isOriginDeclaration foo2\n          reference: <testLibrary>::@extension::A::@method::foo2\n          firstFragment: #F5\n          returnType: void\n"
+ }
+}

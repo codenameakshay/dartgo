@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/top_level_variable_test.dart",
+ "class": "TopLevelVariableElementTest",
+ "test": "test_variable_final",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      topLevelVariables\n        #F1 hasInitializer isFinal isOriginDeclaration isStatic x (nameOffset:10) (firstTokenOffset:10) (offset:10)\n          element: <testLibrary>::@topLevelVariable::x\n          inducedGetter: #F2\n      getters\n        #F2 isComplete isOriginVariable isStatic x (nameOffset:<null>) (firstTokenOffset:<null>) (offset:10)\n          element: <testLibrary>::@getter::x\n          inducingVariable: #F1\n  topLevelVariables\n    hasInitializer isFinal isOriginDeclaration isStatic x\n      reference: <testLibrary>::@topLevelVariable::x\n      firstFragment: #F1\n      type: int\n      getter: <testLibrary>::@getter::x\n  getters\n    isOriginVariable isStatic x\n      reference: <testLibrary>::@getter::x\n      firstFragment: #F2\n      returnType: int\n      variable: <testLibrary>::@topLevelVariable::x\n"
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/top_level_variable_test.dart",
+ "class": "TopLevelVariableElementTest",
+ "test": "test_getter_augmentation_chain_fromVariable_const",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      topLevelVariables\n        #F1 hasInitializer isConst isOriginDeclaration isStatic foo (nameOffset:10) (firstTokenOffset:10) (offset:10)\n          element: <testLibrary>::@topLevelVariable::foo\n          initializer: expression_0\n            IntegerLiteral\n              literal: 0 @16\n              staticType: int\n          inducedGetter: #F2\n      getters\n        #F2 isComplete isOriginVariable isStatic foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:10)\n          element: <testLibrary>::@getter::foo\n          inducingVariable: #F1\n          nextFragment: #F3\n        #F3 isAugmentation isComplete isOriginDeclaration isStatic foo (nameOffset:35) (firstTokenOffset:19) (offset:35)\n          element: <testLibrary>::@getter::foo\n          previousFragment: #F2\n  topLevelVariables\n    hasInitializer isConst isOriginDeclaration isStatic foo\n      reference: <testLibrary>::@topLevelVariable::foo\n      firstFragment: #F1\n      type: int\n      constantInitializer\n        fragment: #F1\n        expression: expression_0\n      getter: <testLibrary>::@getter::foo\n  getters\n    isOriginVariable isStatic foo\n      reference: <testLibrary>::@getter::foo\n      firstFragment: #F2\n      returnType: int\n      variable: <testLibrary>::@topLevelVariable::foo\n"
+ }
+}

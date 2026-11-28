@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/library_import_test.dart",
+ "class": "LibraryImportElementTest",
+ "test": "test_import_export",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      libraryImports\n        dart:async as i1 (nameOffset:23) (firstTokenOffset:<null>) (offset:23)\n        dart:async as i2 (nameOffset:70) (firstTokenOffset:<null>) (offset:70)\n        dart:async as i3 (nameOffset:117) (firstTokenOffset:<null>) (offset:117)\n      prefixes\n        <testLibraryFragment>::@prefix::i1\n          fragments: @23\n        <testLibraryFragment>::@prefix::i2\n          fragments: @70\n        <testLibraryFragment>::@prefix::i3\n          fragments: @117\n      libraryExports\n        dart:math\n        dart:math\n        dart:math\n"
+ }
+}

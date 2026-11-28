@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/const_test.dart",
+ "class": "ConstElementTest",
+ "test": "test_const_list_spread",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      topLevelVariables\n        #F1 hasInitializer isConst isOriginDeclaration isStatic x (nameOffset:13) (firstTokenOffset:13) (offset:13)\n          element: <testLibrary>::@topLevelVariable::x\n          initializer: expression_0\n            ListLiteral\n              constKeyword: const @17\n              typeArguments: TypeArgumentList\n                leftBracket: < @23\n                arguments\n                  NamedType\n                    name: int @24\n                    element: dart:core::@class::int\n                    type: int\n                rightBracket: > @27\n              leftBracket: [ @28\n              elements\n                SpreadElement\n                  spreadOperator: ... @32\n                  expression: ListLiteral\n                    typeArguments: TypeArgumentList\n                      leftBracket: < @35\n                      arguments\n                        NamedType\n                          name: int @36\n                          element: dart:core::@class::int\n                          type: int\n                      rightBracket: > @39\n                    leftBracket: [ @40\n                    elements\n                      IntegerLiteral\n                        literal: 1 @41\n                        staticType: int\n                    rightBracket: ] @42\n                    staticType: List<int>\n              rightBracket: ] @45\n              staticType: List<int>\n          inducedGetter: #F2\n      getters\n        #F2 isComplete isOriginVariable isStatic x (nameOffset:<null>) (firstTokenOffset:<null>) (offset:13)\n          element: <testLibrary>::@getter::x\n          inducingVariable: #F1\n  topLevelVariables\n    hasInitializer isConst isOriginDeclaration isStatic x\n      reference: <testLibrary>::@topLevelVariable::x\n      firstFragment: #F1\n      type: Object\n      constantInitializer\n        fragment: #F1\n        expression: expression_0\n      getter: <testLibrary>::@getter::x\n  getters\n    isOriginVariable isStatic x\n      reference: <testLibrary>::@getter::x\n      firstFragment: #F2\n      returnType: Object\n      variable: <testLibrary>::@topLevelVariable::x\n"
+ }
+}

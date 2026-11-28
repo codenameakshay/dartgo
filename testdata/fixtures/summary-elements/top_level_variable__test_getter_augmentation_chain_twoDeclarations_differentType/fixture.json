@@ -1,0 +1,22 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/top_level_variable_test.dart",
+ "class": "TopLevelVariableElementTest",
+ "test": "test_getter_augmentation_chain_twoDeclarations_differentType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {
+   "withExportScope": true
+  },
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      topLevelVariables\n        #F1 isOriginGetterSetter isStatic foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:8)\n          element: <testLibrary>::@topLevelVariable::foo\n      getters\n        #F2 isComplete isOriginDeclaration isStatic foo (nameOffset:8) (firstTokenOffset:0) (offset:8)\n          element: <testLibrary>::@getter::foo\n          nextFragment: #F3\n        #F3 isAugmentation isComplete isOriginDeclaration isStatic foo (nameOffset:34) (firstTokenOffset:18) (offset:34)\n          element: <testLibrary>::@getter::foo\n          previousFragment: #F2\n          nextFragment: #F4\n        #F4 isAugmentation isComplete isOriginDeclaration isStatic foo (nameOffset:63) (firstTokenOffset:44) (offset:63)\n          element: <testLibrary>::@getter::foo\n          previousFragment: #F3\n  topLevelVariables\n    isOriginGetterSetter isStatic foo\n      reference: <testLibrary>::@topLevelVariable::foo\n      firstFragment: #F1\n      type: int\n      getter: <testLibrary>::@getter::foo\n  getters\n    isOriginDeclaration isStatic foo\n      reference: <testLibrary>::@getter::foo\n      firstFragment: #F2\n      returnType: int\n      variable: <testLibrary>::@topLevelVariable::foo\n  exportEntries\n    declared <testLibrary>::@getter::foo\n  exportNamespace\n    foo: <testLibrary>::@getter::foo\n"
+ }
+}

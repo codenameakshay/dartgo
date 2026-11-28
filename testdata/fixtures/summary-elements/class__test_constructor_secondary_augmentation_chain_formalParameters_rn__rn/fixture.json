@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_constructor_secondary_augmentation_chain_formalParameters_rn__rn",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      libraryImports\n        dart:core as core (nameOffset:22) (firstTokenOffset:<null>) (offset:22)\n      prefixes\n        <testLibraryFragment>::@prefix::core\n          fragments: @22\n      classes\n        #F1 class A (nameOffset:34) (firstTokenOffset:28) (offset:34)\n          element: <testLibrary>::@class::A\n          nextFragment: #F2\n          constructors\n            #F3 isOriginDeclaration named (nameOffset:42) (firstTokenOffset:40) (offset:42)\n              element: <testLibrary>::@class::A::@constructor::named\n              typeName: A\n              typeNameOffset: 40\n              periodOffset: 41\n              formalParameters\n                #F4 optionalNamed isOriginDeclaration <null-name> (nameOffset:<null>) (firstTokenOffset:49) (offset:49)\n                  element: <testLibrary>::@class::A::@constructor::named::@formalParameter::<null-name>\n                  nextFragment: #F5\n              nextFragment: #F6\n        #F2 isAugmentation class A (nameOffset:77) (firstTokenOffset:63) (offset:77)\n          element: <testLibrary>::@class::A\n          previousFragment: #F1\n          constructors\n            #F6 isAugmentation isOriginDeclaration named (nameOffset:93) (firstTokenOffset:83) (offset:93)\n              element: <testLibrary>::@class::A::@constructor::named\n              typeName: A\n              typeNameOffset: 91\n              periodOffset: 92\n              formalParameters\n                #F5 optionalNamed isOriginDeclaration <null-name> (nameOffset:<null>) (firstTokenOffset:100) (offset:100)\n                  element: <testLibrary>::@class::A::@constructor::named::@formalParameter::<null-name>\n                  previousFragment: #F4\n              previousFragment: #F3\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      constructors\n        isOriginDeclaration named\n          reference: <testLibrary>::@class::A::@constructor::named\n          firstFragment: #F3\n          formalParameters\n            #E0 optionalNamed <null-name>\n              firstFragment: #F4\n              type: int\n"
+ }
+}

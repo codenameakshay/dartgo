@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/const_test.dart",
+ "class": "ConstElementTest",
+ "test": "test_const_reference_staticField_imported",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      libraryImports\n        package:test/a.dart\n      topLevelVariables\n        #F1 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic V (nameOffset:24) (firstTokenOffset:24) (offset:24)\n          element: <testLibrary>::@topLevelVariable::V\n          initializer: expression_0\n            PrefixedIdentifier\n              prefix: SimpleIdentifier\n                token: C @28\n                element: package:test/a.dart::@class::C\n                staticType: null\n              period: . @29\n              identifier: SimpleIdentifier\n                token: F @30\n                element: package:test/a.dart::@class::C::@getter::F\n                staticType: int\n              element: package:test/a.dart::@class::C::@getter::F\n              staticType: int\n          inducedGetter: #F2\n      getters\n        #F2 isComplete isOriginVariable isStatic V (nameOffset:<null>) (firstTokenOffset:<null>) (offset:24)\n          element: <testLibrary>::@getter::V\n          inducingVariable: #F1\n  topLevelVariables\n    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer V\n      reference: <testLibrary>::@topLevelVariable::V\n      firstFragment: #F1\n      type: int\n      constantInitializer\n        fragment: #F1\n        expression: expression_0\n      getter: <testLibrary>::@getter::V\n  getters\n    isOriginVariable isStatic V\n      reference: <testLibrary>::@getter::V\n      firstFragment: #F2\n      returnType: int\n      variable: <testLibrary>::@topLevelVariable::V\n"
+ }
+}

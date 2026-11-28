@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/library_import_test.dart",
+ "class": "LibraryImportElementTest",
+ "test": "test_import_self",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 2,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      libraryImports\n        package:test/test.dart as p (nameOffset:22) (firstTokenOffset:<null>) (offset:22)\n      prefixes\n        <testLibraryFragment>::@prefix::p\n          fragments: @22\n      classes\n        #F1 class C (nameOffset:32) (firstTokenOffset:26) (offset:32)\n          element: <testLibrary>::@class::C\n          constructors\n            #F2 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:32)\n              element: <testLibrary>::@class::C::@constructor::new\n              typeName: C\n        #F3 hasExtendsClause class D (nameOffset:44) (firstTokenOffset:38) (offset:44)\n          element: <testLibrary>::@class::D\n          constructors\n            #F4 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:44)\n              element: <testLibrary>::@class::D::@constructor::new\n              typeName: D\n  classes\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F2\n    isSimplyBounded class D\n      reference: <testLibrary>::@class::D\n      firstFragment: #F3\n      supertype: C\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::D::@constructor::new\n          firstFragment: #F4\n          superConstructor: <testLibrary>::@class::C::@constructor::new\n"
+ }
+}

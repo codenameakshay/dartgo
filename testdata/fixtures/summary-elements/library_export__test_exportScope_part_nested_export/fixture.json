@@ -1,0 +1,22 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/library_export_test.dart",
+ "class": "LibraryExportElementTest",
+ "test": "test_exportScope_part_nested_export",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {
+   "withExportScope": true
+  },
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      nextFragment: #F1\n      parts\n        part_0\n          uri: package:test/c.dart\n          partKeywordOffset: 0\n          unit: #F1\n      classes\n        #F2 class X (nameOffset:22) (firstTokenOffset:16) (offset:22)\n          element: <testLibrary>::@class::X\n          constructors\n            #F3 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)\n              element: <testLibrary>::@class::X::@constructor::new\n              typeName: X\n    #F1 package:test/c.dart\n      element: <testLibrary>\n      enclosingFragment: #F0\n      previousFragment: #F0\n      nextFragment: #F4\n      libraryExports\n        package:test/a.dart\n      parts\n        part_1\n          uri: package:test/d.dart\n          partKeywordOffset: 21\n          unit: #F4\n    #F4 package:test/d.dart\n      element: <testLibrary>\n      enclosingFragment: #F1\n      previousFragment: #F1\n      libraryExports\n        package:test/b.dart\n  classes\n    isSimplyBounded class X\n      reference: <testLibrary>::@class::X\n      firstFragment: #F2\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::X::@constructor::new\n          firstFragment: #F3\n  exportEntries\n    exported[(1, 0)] package:test/a.dart::@class::A\n    exported[(2, 0)] package:test/b.dart::@class::B\n    declared <testLibrary>::@class::X\n  exportNamespace\n    A: package:test/a.dart::@class::A\n    B: package:test/b.dart::@class::B\n    X: <testLibrary>::@class::X\n"
+ }
+}

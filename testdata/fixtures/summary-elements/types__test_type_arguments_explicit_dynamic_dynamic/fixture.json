@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/types_test.dart",
+ "class": "TypesElementTest",
+ "test": "test_type_arguments_explicit_dynamic_dynamic",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      topLevelVariables\n        #F1 isOriginDeclaration isStatic m (nameOffset:22) (firstTokenOffset:22) (offset:22)\n          element: <testLibrary>::@topLevelVariable::m\n          inducedGetter: #F2\n          inducedSetter: #F3\n      getters\n        #F2 isComplete isOriginVariable isStatic m (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)\n          element: <testLibrary>::@getter::m\n          inducingVariable: #F1\n      setters\n        #F3 isComplete isOriginVariable isStatic m (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)\n          element: <testLibrary>::@setter::m\n          inducingVariable: #F1\n          formalParameters\n            #F4 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)\n              element: <testLibrary>::@setter::m::@formalParameter::value\n  topLevelVariables\n    isOriginDeclaration isStatic m\n      reference: <testLibrary>::@topLevelVariable::m\n      firstFragment: #F1\n      type: Map<dynamic, dynamic>\n      getter: <testLibrary>::@getter::m\n      setter: <testLibrary>::@setter::m\n  getters\n    isOriginVariable isStatic m\n      reference: <testLibrary>::@getter::m\n      firstFragment: #F2\n      returnType: Map<dynamic, dynamic>\n      variable: <testLibrary>::@topLevelVariable::m\n  setters\n    isOriginVariable isStatic m\n      reference: <testLibrary>::@setter::m\n      firstFragment: #F3\n      formalParameters\n        #E0 requiredPositional value\n          firstFragment: #F4\n          type: Map<dynamic, dynamic>\n      returnType: void\n      variable: <testLibrary>::@topLevelVariable::m\n"
+ }
+}

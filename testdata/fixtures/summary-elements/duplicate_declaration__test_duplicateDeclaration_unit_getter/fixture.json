@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/duplicate_declaration_test.dart",
+ "class": "DuplicateDeclarationElementTest",
+ "test": "test_duplicateDeclaration_unit_getter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      topLevelVariables\n        #F1 isOriginGetterSetter isStatic foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:8)\n          element: <testLibrary>::@topLevelVariable::foo\n        #F2 isOriginGetterSetter isStatic foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:26)\n          element: <testLibrary>::@topLevelVariable::foo#1\n      getters\n        #F3 isComplete isOriginDeclaration isStatic foo (nameOffset:8) (firstTokenOffset:0) (offset:8)\n          element: <testLibrary>::@getter::foo\n        #F4 isComplete isOriginDeclaration isStatic foo (nameOffset:26) (firstTokenOffset:15) (offset:26)\n          element: <testLibrary>::@getter::foo#1\n  topLevelVariables\n    isOriginGetterSetter isStatic foo\n      reference: <testLibrary>::@topLevelVariable::foo\n      firstFragment: #F1\n      type: int\n      getter: <testLibrary>::@getter::foo\n    isOriginGetterSetter isStatic foo\n      reference: <testLibrary>::@topLevelVariable::foo#1\n      firstFragment: #F2\n      type: double\n      getter: <testLibrary>::@getter::foo#1\n  getters\n    isOriginDeclaration isStatic foo\n      reference: <testLibrary>::@getter::foo\n      firstFragment: #F3\n      returnType: int\n      variable: <testLibrary>::@topLevelVariable::foo\n    isOriginDeclaration isStatic foo\n      reference: <testLibrary>::@getter::foo#1\n      firstFragment: #F4\n      returnType: double\n      variable: <testLibrary>::@topLevelVariable::foo#1\n"
+ }
+}

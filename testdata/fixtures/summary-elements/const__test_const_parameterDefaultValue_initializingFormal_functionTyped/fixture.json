@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/const_test.dart",
+ "class": "ConstElementTest",
+ "test": "test_const_parameterDefaultValue_initializingFormal_functionTyped",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class C (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::C\n          fields\n            #F2 hasImplicitType isFinal isOriginDeclaration x (nameOffset:18) (firstTokenOffset:18) (offset:18)\n              element: <testLibrary>::@class::C::@field::x\n              inducedGetter: #F3\n          constructors\n            #F4 isComplete isConst isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:23) (offset:29)\n              element: <testLibrary>::@class::C::@constructor::new\n              typeName: C\n              typeNameOffset: 29\n              formalParameters\n                #F5 optionalNamed hasImplicitType isFinal isOriginDeclaration this.x (nameOffset:37) (firstTokenOffset:32) (offset:37)\n                  element: <testLibrary>::@class::C::@constructor::new::@formalParameter::x\n                  initializer: expression_0\n                    SimpleIdentifier\n                      token: foo @40\n                      element: <testLibrary>::@function::foo\n                      staticType: int Function()\n          getters\n            #F3 isComplete isOriginVariable x (nameOffset:<null>) (firstTokenOffset:<null>) (offset:18)\n              element: <testLibrary>::@class::C::@getter::x\n              inducingVariable: #F2\n      functions\n        #F6 isComplete isOriginDeclaration isStatic foo (nameOffset:54) (firstTokenOffset:50) (offset:54)\n          element: <testLibrary>::@function::foo\n  classes\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      fields\n        hasImplicitType isFinal isOriginDeclaration x\n          reference: <testLibrary>::@class::C::@field::x\n          firstFragment: #F2\n          type: dynamic\n          getter: <testLibrary>::@class::C::@getter::x\n      constructors\n        isConst isOriginDeclaration new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F4\n          formalParameters\n            #E0 optionalNamed hasDefaultValue hasImplicitType isFinal this.x\n              firstFragment: #F5\n              type: dynamic\n              constantInitializer\n                fragment: #F5\n                expression: expression_0\n              field: <testLibrary>::@class::C::@field::x\n      getters\n        isOriginVariable x\n          reference: <testLibrary>::@class::C::@getter::x\n          firstFragment: #F3\n          returnType: dynamic\n          variable: <testLibrary>::@class::C::@field::x\n  functions\n    isOriginDeclaration isStatic foo\n      reference: <testLibrary>::@function::foo\n      firstFragment: #F6\n      returnType: int\n"
+ }
+}

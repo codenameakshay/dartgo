@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/mixin_test.dart",
+ "class": "MixinElementTest",
+ "test": "test_getter_augmentation_chain_fromField_twoDeclarations",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      mixins\n        #F1 mixin A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@mixin::A\n          nextFragment: #F2\n          fields\n            #F3 hasInitializer isOriginDeclaration foo (nameOffset:16) (firstTokenOffset:16) (offset:16)\n              element: <testLibrary>::@mixin::A::@field::foo\n              inducedGetter: #F4\n              inducedSetter: #F5\n          getters\n            #F4 isComplete isOriginVariable foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:16)\n              element: <testLibrary>::@mixin::A::@getter::foo\n              inducingVariable: #F3\n              nextFragment: #F6\n          setters\n            #F5 isComplete isOriginVariable foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:16)\n              element: <testLibrary>::@mixin::A::@setter::foo\n              inducingVariable: #F3\n              formalParameters\n                #F7 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:16)\n                  element: <testLibrary>::@mixin::A::@setter::foo::@formalParameter::value\n        #F2 isAugmentation mixin A (nameOffset:42) (firstTokenOffset:28) (offset:42)\n          element: <testLibrary>::@mixin::A\n          previousFragment: #F1\n          nextFragment: #F8\n          getters\n            #F6 isAugmentation isComplete isOriginDeclaration foo (nameOffset:64) (firstTokenOffset:48) (offset:64)\n              element: <testLibrary>::@mixin::A::@getter::foo\n              previousFragment: #F4\n              nextFragment: #F9\n        #F8 isAugmentation mixin A (nameOffset:91) (firstTokenOffset:77) (offset:91)\n          element: <testLibrary>::@mixin::A\n          previousFragment: #F2\n          getters\n            #F9 isAugmentation isComplete isOriginDeclaration foo (nameOffset:113) (firstTokenOffset:97) (offset:113)\n              element: <testLibrary>::@mixin::A::@getter::foo\n              previousFragment: #F6\n  mixins\n    hasNonFinalField isSimplyBounded mixin A\n      reference: <testLibrary>::@mixin::A\n      firstFragment: #F1\n      superclassConstraints\n        Object\n      fields\n        hasInitializer isOriginDeclaration foo\n          reference: <testLibrary>::@mixin::A::@field::foo\n          firstFragment: #F3\n          type: int\n          getter: <testLibrary>::@mixin::A::@getter::foo\n          setter: <testLibrary>::@mixin::A::@setter::foo\n      getters\n        isOriginVariable foo\n          reference: <testLibrary>::@mixin::A::@getter::foo\n          firstFragment: #F4\n          returnType: int\n          variable: <testLibrary>::@mixin::A::@field::foo\n      setters\n        isOriginVariable foo\n          reference: <testLibrary>::@mixin::A::@setter::foo\n          firstFragment: #F5\n          formalParameters\n            #E0 requiredPositional value\n              firstFragment: #F7\n              type: int\n          returnType: void\n          variable: <testLibrary>::@mixin::A::@field::foo\n"
+ }
+}

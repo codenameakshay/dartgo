@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/types_test.dart",
+ "class": "TypesElementTest",
+ "test": "test_instantiateToBounds_functionTypeAlias_reexported",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      libraryImports\n        package:test/b.dart\n      classes\n        #F1 class C (nameOffset:24) (firstTokenOffset:18) (offset:24)\n          element: <testLibrary>::@class::C\n          constructors\n            #F2 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:24)\n              element: <testLibrary>::@class::C::@constructor::new\n              typeName: C\n          methods\n            #F3 isComplete isOriginDeclaration f (nameOffset:32) (firstTokenOffset:30) (offset:32)\n              element: <testLibrary>::@class::C::@method::f\n  classes\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F2\n      methods\n        isOriginDeclaration f\n          reference: <testLibrary>::@class::C::@method::f\n          firstFragment: #F3\n          returnType: O Function(O)\n            alias: package:test/a.dart::@typeAlias::F\n              typeArguments\n                O\n"
+ }
+}

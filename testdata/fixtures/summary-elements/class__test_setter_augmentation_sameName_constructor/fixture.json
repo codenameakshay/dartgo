@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_setter_augmentation_sameName_constructor",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          nextFragment: #F2\n          constructors\n            #F3 isOriginDeclaration foo (nameOffset:14) (firstTokenOffset:12) (offset:14)\n              element: <testLibrary>::@class::A::@constructor::foo\n              typeName: A\n              typeNameOffset: 12\n              periodOffset: 13\n        #F2 isAugmentation class A (nameOffset:37) (firstTokenOffset:23) (offset:37)\n          element: <testLibrary>::@class::A\n          previousFragment: #F1\n          fields\n            #F4 isOriginGetterSetter foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:37)\n              element: <testLibrary>::@class::A::@field::foo\n          setters\n            #F5 hasImplicitReturnType isAugmentation isComplete isOriginDeclaration foo (nameOffset:55) (firstTokenOffset:43) (offset:55)\n              element: <testLibrary>::@class::A::@setter::foo\n              formalParameters\n                #F6 requiredPositional isOriginDeclaration _ (nameOffset:63) (firstTokenOffset:59) (offset:63)\n                  element: <testLibrary>::@class::A::@setter::foo::@formalParameter::_\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      fields\n        isOriginGetterSetter foo\n          reference: <testLibrary>::@class::A::@field::foo\n          firstFragment: #F4\n          type: int\n          setter: <testLibrary>::@class::A::@setter::foo\n      constructors\n        isOriginDeclaration foo\n          reference: <testLibrary>::@class::A::@constructor::foo\n          firstFragment: #F3\n      setters\n        isOriginDeclaration foo\n          reference: <testLibrary>::@class::A::@setter::foo\n          firstFragment: #F5\n          formalParameters\n            #E0 requiredPositional _\n              firstFragment: #F6\n              type: int\n          returnType: void\n          variable: <testLibrary>::@class::A::@field::foo\n"
+ }
+}

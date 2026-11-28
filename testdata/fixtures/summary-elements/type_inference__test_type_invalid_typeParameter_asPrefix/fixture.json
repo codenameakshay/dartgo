@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/type_inference_test.dart",
+ "class": "TypeInferenceElementTest",
+ "test": "test_type_invalid_typeParameter_asPrefix",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class C (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::C\n          typeParameters\n            #F2 T (nameOffset:8) (firstTokenOffset:8) (offset:8)\n              element: #E0 T\n          constructors\n            #F3 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::C::@constructor::new\n              typeName: C\n          methods\n            #F4 hasImplicitReturnType isComplete isOriginDeclaration m (nameOffset:15) (firstTokenOffset:15) (offset:15)\n              element: <testLibrary>::@class::C::@method::m\n              formalParameters\n                #F5 requiredPositional isOriginDeclaration p (nameOffset:21) (firstTokenOffset:17) (offset:21)\n                  element: <testLibrary>::@class::C::@method::m::@formalParameter::p\n  classes\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      typeParameters\n        #E0 T\n          firstFragment: #F2\n      constructors\n        hasEnclosingTypeParameterReference isOriginImplicitDefault new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F3\n      methods\n        isOriginDeclaration m\n          reference: <testLibrary>::@class::C::@method::m\n          firstFragment: #F4\n          formalParameters\n            #E1 requiredPositional p\n              firstFragment: #F5\n              type: InvalidType\n          returnType: dynamic\n"
+ }
+}

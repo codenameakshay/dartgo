@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_field_propagatedType_final_dep_inLib",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      libraryImports\n        package:test/a.dart\n      classes\n        #F1 class C (nameOffset:24) (firstTokenOffset:18) (offset:24)\n          element: <testLibrary>::@class::C\n          fields\n            #F2 hasImplicitType hasInitializer isFinal isOriginDeclaration b (nameOffset:36) (firstTokenOffset:36) (offset:36)\n              element: <testLibrary>::@class::C::@field::b\n              inducedGetter: #F3\n          constructors\n            #F4 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:24)\n              element: <testLibrary>::@class::C::@constructor::new\n              typeName: C\n          getters\n            #F3 isComplete isOriginVariable b (nameOffset:<null>) (firstTokenOffset:<null>) (offset:36)\n              element: <testLibrary>::@class::C::@getter::b\n              inducingVariable: #F2\n  classes\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      fields\n        hasImplicitType hasInitializer isFinal isOriginDeclaration isTypeInferredFromInitializer b\n          reference: <testLibrary>::@class::C::@field::b\n          firstFragment: #F2\n          type: double\n          getter: <testLibrary>::@class::C::@getter::b\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F4\n      getters\n        isOriginVariable b\n          reference: <testLibrary>::@class::C::@getter::b\n          firstFragment: #F3\n          returnType: double\n          variable: <testLibrary>::@class::C::@field::b\n"
+ }
+}

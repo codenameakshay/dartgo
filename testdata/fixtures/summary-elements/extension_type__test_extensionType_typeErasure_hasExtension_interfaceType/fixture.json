@@ -1,0 +1,22 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/extension_type_test.dart",
+ "class": "ExtensionTypeElementTest",
+ "test": "test_extensionType_typeErasure_hasExtension_interfaceType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {
+   "withConstructors": false
+  },
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      extensionTypes\n        #F1 extension type A (nameOffset:15) (firstTokenOffset:0) (offset:15)\n          element: <testLibrary>::@extensionType::A\n          typeParameters\n            #F2 T (nameOffset:17) (firstTokenOffset:17) (offset:17)\n              element: #E0 T\n          fields\n            #F3 isFinal isOriginDeclaringFormalParameter it (nameOffset:<null>) (firstTokenOffset:<null>) (offset:15)\n              element: <testLibrary>::@extensionType::A::@field::it\n              inducedGetter: #F4\n          getters\n            #F4 isComplete isOriginVariable it (nameOffset:<null>) (firstTokenOffset:<null>) (offset:15)\n              element: <testLibrary>::@extensionType::A::@getter::it\n              inducingVariable: #F3\n        #F5 extension type B (nameOffset:45) (firstTokenOffset:30) (offset:45)\n          element: <testLibrary>::@extensionType::B\n          fields\n            #F6 isFinal isOriginDeclaringFormalParameter it (nameOffset:<null>) (firstTokenOffset:<null>) (offset:45)\n              element: <testLibrary>::@extensionType::B::@field::it\n              inducedGetter: #F7\n          getters\n            #F7 isComplete isOriginVariable it (nameOffset:<null>) (firstTokenOffset:<null>) (offset:45)\n              element: <testLibrary>::@extensionType::B::@getter::it\n              inducingVariable: #F6\n  extensionTypes\n    isSimplyBounded extension type A\n      reference: <testLibrary>::@extensionType::A\n      firstFragment: #F1\n      typeParameters\n        #E0 T\n          firstFragment: #F2\n      representation: <testLibrary>::@extensionType::A::@field::it\n      primaryConstructor: <testLibrary>::@extensionType::A::@constructor::new\n      typeErasure: T\n      fields\n        hasEnclosingTypeParameterReference isFinal isOriginDeclaringFormalParameter it\n          reference: <testLibrary>::@extensionType::A::@field::it\n          firstFragment: #F3\n          type: T\n          getter: <testLibrary>::@extensionType::A::@getter::it\n          declaringFormalParameter: <testLibrary>::@extensionType::A::@constructor::new::@formalParameter::it\n      getters\n        hasEnclosingTypeParameterReference isExtensionTypeMember isOriginVariable it\n          reference: <testLibrary>::@extensionType::A::@getter::it\n          firstFragment: #F4\n          returnType: T\n          variable: <testLibrary>::@extensionType::A::@field::it\n    isSimplyBounded extension type B\n      reference: <testLibrary>::@extensionType::B\n      firstFragment: #F5\n      representation: <testLibrary>::@extensionType::B::@field::it\n      primaryConstructor: <testLibrary>::@extensionType::B::@constructor::new\n      typeErasure: double\n      fields\n        isFinal isOriginDeclaringFormalParameter it\n          reference: <testLibrary>::@extensionType::B::@field::it\n          firstFragment: #F6\n          type: A<double>\n          getter: <testLibrary>::@extensionType::B::@getter::it\n          declaringFormalParameter: <testLibrary>::@extensionType::B::@constructor::new::@formalParameter::it\n      getters\n        isExtensionTypeMember isOriginVariable it\n          reference: <testLibrary>::@extensionType::B::@getter::it\n          firstFragment: #F7\n          returnType: A<double>\n          variable: <testLibrary>::@extensionType::B::@field::it\n"
+ }
+}

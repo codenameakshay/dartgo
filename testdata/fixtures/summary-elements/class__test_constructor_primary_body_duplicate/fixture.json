@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_constructor_primary_body_duplicate",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:12) (firstTokenOffset:0) (offset:12)\n          element: <testLibrary>::@class::A\n          fields\n            #F2 isFinal isOriginDeclaration x (nameOffset:30) (firstTokenOffset:30) (offset:30)\n              element: <testLibrary>::@class::A::@field::x\n              inducedGetter: #F3\n          constructors\n            #F4 isComplete isConst isOriginDeclaration isPrimary new (nameOffset:<null>) (firstTokenOffset:6) (offset:12)\n              element: <testLibrary>::@class::A::@constructor::new\n              metadata\n                Annotation\n                  atSign: @ @35\n                  name: SimpleIdentifier\n                    token: Deprecated @36\n                    element: dart:core::@class::Deprecated\n                    staticType: null\n                  arguments: ArgumentList\n                    leftParenthesis: ( @46\n                    arguments\n                      SimpleStringLiteral\n                        literal: '0' @47\n                    rightParenthesis: ) @50\n                  element: dart:core::@class::Deprecated::@constructor::new\n              typeName: A\n              typeNameOffset: 12\n              thisKeywordOffset: 54\n          getters\n            #F3 isComplete isOriginVariable x (nameOffset:<null>) (firstTokenOffset:<null>) (offset:30)\n              element: <testLibrary>::@class::A::@getter::x\n              inducingVariable: #F2\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      fields\n        isFinal isOriginDeclaration x\n          reference: <testLibrary>::@class::A::@field::x\n          firstFragment: #F2\n          type: int\n          getter: <testLibrary>::@class::A::@getter::x\n      constructors\n        isConst isOriginDeclaration isPrimary new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F4\n          metadata\n            Annotation\n              atSign: @ @35\n              name: SimpleIdentifier\n                token: Deprecated @36\n                element: dart:core::@class::Deprecated\n                staticType: null\n              arguments: ArgumentList\n                leftParenthesis: ( @46\n                arguments\n                  SimpleStringLiteral\n                    literal: '0' @47\n                rightParenthesis: ) @50\n              element: dart:core::@class::Deprecated::@constructor::new\n          constantInitializers\n            ConstructorFieldInitializer\n              fieldName: SimpleIdentifier\n                token: x @61\n                element: <testLibrary>::@class::A::@field::x\n                staticType: null\n              equals: = @63\n              expression: IntegerLiteral\n                literal: 0 @65\n                staticType: int\n      getters\n        isOriginVariable x\n          reference: <testLibrary>::@class::A::@getter::x\n          firstFragment: #F3\n          returnType: int\n          variable: <testLibrary>::@class::A::@field::x\n"
+ }
+}

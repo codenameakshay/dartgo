@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/const_test.dart",
+ "class": "ConstElementTest",
+ "test": "test_const_topLevel_methodInvocation_questionPeriod",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      topLevelVariables\n        #F1 hasInitializer isConst isOriginDeclaration isStatic a (nameOffset:11) (firstTokenOffset:11) (offset:11)\n          element: <testLibrary>::@topLevelVariable::a\n          initializer: expression_0\n            IntegerLiteral\n              literal: 0 @15\n              staticType: int\n          inducedGetter: #F2\n        #F3 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic b (nameOffset:24) (firstTokenOffset:24) (offset:24)\n          element: <testLibrary>::@topLevelVariable::b\n          initializer: expression_1\n            MethodInvocation\n              target: SimpleIdentifier\n                token: a @28\n                element: <testLibrary>::@getter::a\n                staticType: int?\n              operator: ?. @29\n              methodName: SimpleIdentifier\n                token: toString @31\n                element: dart:core::@class::int::@method::toString\n                staticType: String Function()\n              argumentList: ArgumentList\n                leftParenthesis: ( @39\n                rightParenthesis: ) @40\n              staticInvokeType: String Function()\n              staticType: String?\n          inducedGetter: #F4\n      getters\n        #F2 isComplete isOriginVariable isStatic a (nameOffset:<null>) (firstTokenOffset:<null>) (offset:11)\n          element: <testLibrary>::@getter::a\n          inducingVariable: #F1\n        #F4 isComplete isOriginVariable isStatic b (nameOffset:<null>) (firstTokenOffset:<null>) (offset:24)\n          element: <testLibrary>::@getter::b\n          inducingVariable: #F3\n  topLevelVariables\n    hasInitializer isConst isOriginDeclaration isStatic a\n      reference: <testLibrary>::@topLevelVariable::a\n      firstFragment: #F1\n      type: int?\n      constantInitializer\n        fragment: #F1\n        expression: expression_0\n      getter: <testLibrary>::@getter::a\n    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer b\n      reference: <testLibrary>::@topLevelVariable::b\n      firstFragment: #F3\n      type: String?\n      constantInitializer\n        fragment: #F3\n        expression: expression_1\n      getter: <testLibrary>::@getter::b\n  getters\n    isOriginVariable isStatic a\n      reference: <testLibrary>::@getter::a\n      firstFragment: #F2\n      returnType: int?\n      variable: <testLibrary>::@topLevelVariable::a\n    isOriginVariable isStatic b\n      reference: <testLibrary>::@getter::b\n      firstFragment: #F4\n      returnType: String?\n      variable: <testLibrary>::@topLevelVariable::b\n"
+ }
+}

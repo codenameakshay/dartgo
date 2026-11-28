@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/formal_parameter_test.dart",
+ "class": "FormalParameterElementTest",
+ "test": "test_parameter_covariant_inherited_named",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          constructors\n            #F2 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n          methods\n            #F3 isComplete isOriginDeclaration m (nameOffset:17) (firstTokenOffset:12) (offset:17)\n              element: <testLibrary>::@class::A::@method::m\n              formalParameters\n                #F4 optionalNamed isExplicitlyCovariant isOriginDeclaration a (nameOffset:32) (firstTokenOffset:20) (offset:32)\n                  element: <testLibrary>::@class::A::@method::m::@formalParameter::a\n        #F5 hasExtendsClause class B (nameOffset:48) (firstTokenOffset:42) (offset:48)\n          element: <testLibrary>::@class::B\n          constructors\n            #F6 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:48)\n              element: <testLibrary>::@class::B::@constructor::new\n              typeName: B\n          methods\n            #F7 isComplete isOriginDeclaration m (nameOffset:69) (firstTokenOffset:64) (offset:69)\n              element: <testLibrary>::@class::B::@method::m\n              formalParameters\n                #F8 optionalNamed isOriginDeclaration a (nameOffset:74) (firstTokenOffset:72) (offset:74)\n                  element: <testLibrary>::@class::B::@method::m::@formalParameter::a\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F2\n      methods\n        isOriginDeclaration m\n          reference: <testLibrary>::@class::A::@method::m\n          firstFragment: #F3\n          formalParameters\n            #E0 optionalNamed isCovariant a\n              firstFragment: #F4\n              type: A\n          returnType: void\n    isSimplyBounded class B\n      reference: <testLibrary>::@class::B\n      firstFragment: #F5\n      supertype: A\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::B::@constructor::new\n          firstFragment: #F6\n          superConstructor: <testLibrary>::@class::A::@constructor::new\n      methods\n        isOriginDeclaration m\n          reference: <testLibrary>::@class::B::@method::m\n          firstFragment: #F7\n          formalParameters\n            #E1 optionalNamed isCovariant a\n              firstFragment: #F8\n              type: B\n          returnType: void\n"
+ }
+}

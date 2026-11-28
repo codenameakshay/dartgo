@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/extension_test.dart",
+ "class": "ExtensionElementTest",
+ "test": "test_method_augmentation_add_generic",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      extensions\n        #F1 extension A (nameOffset:10) (firstTokenOffset:0) (offset:10)\n          element: <testLibrary>::@extension::A\n          nextFragment: #F2\n          typeParameters\n            #F3 T (nameOffset:12) (firstTokenOffset:12) (offset:12)\n              element: #E0 T\n              nextFragment: #F4\n          methods\n            #F5 isComplete isOriginDeclaration foo (nameOffset:28) (firstTokenOffset:26) (offset:28)\n              element: <testLibrary>::@extension::A::@method::foo\n        #F2 isAugmentation extension A (nameOffset:67) (firstTokenOffset:49) (offset:67)\n          element: <testLibrary>::@extension::A\n          previousFragment: #F1\n          typeParameters\n            #F4 T (nameOffset:69) (firstTokenOffset:69) (offset:69)\n              element: #E0 T\n              previousFragment: #F3\n          methods\n            #F6 isComplete isOriginDeclaration bar (nameOffset:78) (firstTokenOffset:76) (offset:78)\n              element: <testLibrary>::@extension::A::@method::bar\n  extensions\n    extension A\n      reference: <testLibrary>::@extension::A\n      firstFragment: #F1\n      typeParameters\n        #E0 T\n          firstFragment: #F3\n      extendedType: int\n      onDeclaration: dart:core::@class::int\n      methods\n        hasEnclosingTypeParameterReference isOriginDeclaration foo\n          reference: <testLibrary>::@extension::A::@method::foo\n          firstFragment: #F5\n          returnType: T\n        hasEnclosingTypeParameterReference isOriginDeclaration bar\n          reference: <testLibrary>::@extension::A::@method::bar\n          firstFragment: #F6\n          returnType: T\n"
+ }
+}

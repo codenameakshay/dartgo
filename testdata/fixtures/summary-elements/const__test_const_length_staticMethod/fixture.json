@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/const_test.dart",
+ "class": "ConstElementTest",
+ "test": "test_const_length_staticMethod",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class C (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::C\n          constructors\n            #F2 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::C::@constructor::new\n              typeName: C\n          methods\n            #F3 isComplete isOriginDeclaration isStatic length (nameOffset:23) (firstTokenOffset:12) (offset:23)\n              element: <testLibrary>::@class::C::@method::length\n      topLevelVariables\n        #F4 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic v (nameOffset:48) (firstTokenOffset:48) (offset:48)\n          element: <testLibrary>::@topLevelVariable::v\n          initializer: expression_0\n            PrefixedIdentifier\n              prefix: SimpleIdentifier\n                token: C @52\n                element: <testLibrary>::@class::C\n                staticType: null\n              period: . @53\n              identifier: SimpleIdentifier\n                token: length @54\n                element: <testLibrary>::@class::C::@method::length\n                staticType: int Function()\n              element: <testLibrary>::@class::C::@method::length\n              staticType: int Function()\n          inducedGetter: #F5\n      getters\n        #F5 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:48)\n          element: <testLibrary>::@getter::v\n          inducingVariable: #F4\n  classes\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F2\n      methods\n        isOriginDeclaration isStatic length\n          reference: <testLibrary>::@class::C::@method::length\n          firstFragment: #F3\n          returnType: int\n  topLevelVariables\n    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer v\n      reference: <testLibrary>::@topLevelVariable::v\n      firstFragment: #F4\n      type: int Function()\n      constantInitializer\n        fragment: #F4\n        expression: expression_0\n      getter: <testLibrary>::@getter::v\n  getters\n    isOriginVariable isStatic v\n      reference: <testLibrary>::@getter::v\n      firstFragment: #F5\n      returnType: int Function()\n      variable: <testLibrary>::@topLevelVariable::v\n"
+ }
+}

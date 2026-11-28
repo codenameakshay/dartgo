@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/const_test.dart",
+ "class": "ConstElementTest",
+ "test": "test_const_reference_unresolved_prefix2",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      libraryImports\n        package:test/foo.dart as p (nameOffset:21) (firstTokenOffset:<null>) (offset:21)\n      prefixes\n        <testLibraryFragment>::@prefix::p\n          fragments: @21\n      topLevelVariables\n        #F1 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic V (nameOffset:31) (firstTokenOffset:31) (offset:31)\n          element: <testLibrary>::@topLevelVariable::V\n          initializer: expression_0\n            PropertyAccess\n              target: PrefixedIdentifier\n                prefix: SimpleIdentifier\n                  token: p @35\n                  element: <testLibraryFragment>::@prefix::p\n                  staticType: null\n                period: . @36\n                identifier: SimpleIdentifier\n                  token: C @37\n                  element: package:test/foo.dart::@class::C\n                  staticType: null\n                element: package:test/foo.dart::@class::C\n                staticType: null\n              operator: . @38\n              propertyName: SimpleIdentifier\n                token: foo @39\n                element: <null>\n                staticType: InvalidType\n              staticType: InvalidType\n          inducedGetter: #F2\n      getters\n        #F2 isComplete isOriginVariable isStatic V (nameOffset:<null>) (firstTokenOffset:<null>) (offset:31)\n          element: <testLibrary>::@getter::V\n          inducingVariable: #F1\n  topLevelVariables\n    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer V\n      reference: <testLibrary>::@topLevelVariable::V\n      firstFragment: #F1\n      type: InvalidType\n      constantInitializer\n        fragment: #F1\n        expression: expression_0\n      getter: <testLibrary>::@getter::V\n  getters\n    isOriginVariable isStatic V\n      reference: <testLibrary>::@getter::V\n      firstFragment: #F2\n      returnType: InvalidType\n      variable: <testLibrary>::@topLevelVariable::V\n"
+ }
+}

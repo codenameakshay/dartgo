@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/type_inference_test.dart",
+ "class": "TypeInferenceElementTest",
+ "test": "test_inferred_type_functionExpressionInvocation_oppositeOrder",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          fields\n            #F2 hasImplicitType hasInitializer isFinal isOriginDeclaration isStatic foo (nameOffset:25) (firstTokenOffset:25) (offset:25)\n              element: <testLibrary>::@class::A::@field::foo\n              inducedGetter: #F3\n            #F4 hasImplicitType hasInitializer isFinal isOriginDeclaration isStatic bar (nameOffset:56) (firstTokenOffset:56) (offset:56)\n              element: <testLibrary>::@class::A::@field::bar\n              inducedGetter: #F5\n          constructors\n            #F6 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n          getters\n            #F3 isComplete isOriginVariable isStatic foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:25)\n              element: <testLibrary>::@class::A::@getter::foo\n              inducingVariable: #F2\n            #F5 isComplete isOriginVariable isStatic bar (nameOffset:<null>) (firstTokenOffset:<null>) (offset:56)\n              element: <testLibrary>::@class::A::@getter::bar\n              inducingVariable: #F4\n          methods\n            #F7 isComplete isOriginDeclaration isStatic baz (nameOffset:100) (firstTokenOffset:72) (offset:100)\n              element: <testLibrary>::@class::A::@method::baz\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      fields\n        hasImplicitType hasInitializer isFinal isOriginDeclaration isStatic isTypeInferredFromInitializer foo\n          reference: <testLibrary>::@class::A::@field::foo\n          firstFragment: #F2\n          type: int\n          getter: <testLibrary>::@class::A::@getter::foo\n        hasImplicitType hasInitializer isFinal isOriginDeclaration isStatic isTypeInferredFromInitializer bar\n          reference: <testLibrary>::@class::A::@field::bar\n          firstFragment: #F4\n          type: int Function(double)\n          getter: <testLibrary>::@class::A::@getter::bar\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F6\n      getters\n        isOriginVariable isStatic foo\n          reference: <testLibrary>::@class::A::@getter::foo\n          firstFragment: #F3\n          returnType: int\n          variable: <testLibrary>::@class::A::@field::foo\n        isOriginVariable isStatic bar\n          reference: <testLibrary>::@class::A::@getter::bar\n          firstFragment: #F5\n          returnType: int Function(double)\n          variable: <testLibrary>::@class::A::@field::bar\n      methods\n        isOriginDeclaration isStatic baz\n          reference: <testLibrary>::@class::A::@method::baz\n          firstFragment: #F7\n          returnType: int Function(double)\n"
+ }
+}

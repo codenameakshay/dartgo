@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/default_value_test.dart",
+ "class": "DefaultValueElementTest",
+ "test": "test_defaultValue_refersToExtension_method_inside",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          constructors\n            #F2 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n      extensions\n        #F3 extension E (nameOffset:22) (firstTokenOffset:12) (offset:22)\n          element: <testLibrary>::@extension::E\n          methods\n            #F4 isComplete isOriginDeclaration isStatic f (nameOffset:45) (firstTokenOffset:33) (offset:45)\n              element: <testLibrary>::@extension::E::@method::f\n            #F5 isComplete isOriginDeclaration isStatic g (nameOffset:66) (firstTokenOffset:54) (offset:66)\n              element: <testLibrary>::@extension::E::@method::g\n              formalParameters\n                #F6 optionalPositional isOriginDeclaration p (nameOffset:76) (firstTokenOffset:69) (offset:76)\n                  element: <testLibrary>::@extension::E::@method::g::@formalParameter::p\n                  initializer: expression_0\n                    SimpleIdentifier\n                      token: f @80\n                      element: <testLibrary>::@extension::E::@method::f\n                      staticType: void Function()\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F2\n  extensions\n    extension E\n      reference: <testLibrary>::@extension::E\n      firstFragment: #F3\n      extendedType: A\n      onDeclaration: <testLibrary>::@class::A\n      methods\n        isOriginDeclaration isStatic f\n          reference: <testLibrary>::@extension::E::@method::f\n          firstFragment: #F4\n          returnType: void\n        isOriginDeclaration isStatic g\n          reference: <testLibrary>::@extension::E::@method::g\n          firstFragment: #F5\n          formalParameters\n            #E0 optionalPositional hasDefaultValue p\n              firstFragment: #F6\n              type: Object\n              constantInitializer\n                fragment: #F6\n                expression: expression_0\n          returnType: void\n"
+ }
+}

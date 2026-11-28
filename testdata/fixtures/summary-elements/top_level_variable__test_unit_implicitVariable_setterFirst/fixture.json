@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/top_level_variable_test.dart",
+ "class": "TopLevelVariableElementTest",
+ "test": "test_unit_implicitVariable_setterFirst",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      topLevelVariables\n        #F1 isOriginGetterSetter isStatic x (nameOffset:<null>) (firstTokenOffset:<null>) (offset:33)\n          element: <testLibrary>::@topLevelVariable::x\n      getters\n        #F2 isComplete isOriginDeclaration isStatic x (nameOffset:33) (firstTokenOffset:25) (offset:33)\n          element: <testLibrary>::@getter::x\n      setters\n        #F3 isComplete isOriginDeclaration isStatic x (nameOffset:9) (firstTokenOffset:0) (offset:9)\n          element: <testLibrary>::@setter::x\n          formalParameters\n            #F4 requiredPositional isOriginDeclaration value (nameOffset:15) (firstTokenOffset:11) (offset:15)\n              element: <testLibrary>::@setter::x::@formalParameter::value\n  topLevelVariables\n    isOriginGetterSetter isStatic x\n      reference: <testLibrary>::@topLevelVariable::x\n      firstFragment: #F1\n      type: int\n      getter: <testLibrary>::@getter::x\n      setter: <testLibrary>::@setter::x\n  getters\n    isOriginDeclaration isStatic x\n      reference: <testLibrary>::@getter::x\n      firstFragment: #F2\n      returnType: int\n      variable: <testLibrary>::@topLevelVariable::x\n  setters\n    isOriginDeclaration isStatic x\n      reference: <testLibrary>::@setter::x\n      firstFragment: #F3\n      formalParameters\n        #E0 requiredPositional value\n          firstFragment: #F4\n          type: int\n      returnType: void\n      variable: <testLibrary>::@topLevelVariable::x\n"
+ }
+}

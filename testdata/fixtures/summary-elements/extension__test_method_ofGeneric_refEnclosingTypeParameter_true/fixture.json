@@ -1,0 +1,22 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/extension_test.dart",
+ "class": "ExtensionElementTest",
+ "test": "test_method_ofGeneric_refEnclosingTypeParameter_true",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {
+   "withConstructors": false
+  },
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      extensions\n        #F1 extension E (nameOffset:10) (firstTokenOffset:0) (offset:10)\n          element: <testLibrary>::@extension::E\n          typeParameters\n            #F2 T (nameOffset:12) (firstTokenOffset:12) (offset:12)\n              element: #E0 T\n          methods\n            #F3 isComplete isOriginDeclaration foo (nameOffset:35) (firstTokenOffset:30) (offset:35)\n              element: <testLibrary>::@extension::E::@method::foo\n              formalParameters\n                #F4 requiredPositional isOriginDeclaration _ (nameOffset:41) (firstTokenOffset:39) (offset:41)\n                  element: <testLibrary>::@extension::E::@method::foo::@formalParameter::_\n  extensions\n    extension E\n      reference: <testLibrary>::@extension::E\n      firstFragment: #F1\n      typeParameters\n        #E0 T\n          firstFragment: #F2\n      extendedType: List<T>\n      onDeclaration: dart:core::@class::List\n      methods\n        hasEnclosingTypeParameterReference isOriginDeclaration foo\n          reference: <testLibrary>::@extension::E::@method::foo\n          firstFragment: #F3\n          formalParameters\n            #E1 requiredPositional _\n              firstFragment: #F4\n              type: T\n          returnType: void\n"
+ }
+}

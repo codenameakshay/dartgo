@@ -1,0 +1,22 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_class_augmentation_chain_partTreePreorder",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {
+   "withExportScope": true
+  },
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      nextFragment: #F1\n      parts\n        part_0\n          uri: package:test/a1.dart\n          partKeywordOffset: 0\n          unit: #F1\n        part_1\n          uri: package:test/a2.dart\n          partKeywordOffset: 16\n          unit: #F2\n      classes\n        #F3 class A (nameOffset:39) (firstTokenOffset:33) (offset:39)\n          element: <testLibrary>::@class::A\n          nextFragment: #F4\n          constructors\n            #F5 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:39)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n    #F1 package:test/a1.dart\n      element: <testLibrary>\n      enclosingFragment: #F0\n      previousFragment: #F0\n      nextFragment: #F6\n      parts\n        part_2\n          uri: package:test/a11.dart\n          partKeywordOffset: 21\n          unit: #F6\n        part_3\n          uri: package:test/a12.dart\n          partKeywordOffset: 38\n          unit: #F7\n      classes\n        #F4 isAugmentation class A (nameOffset:69) (firstTokenOffset:55) (offset:69)\n          element: <testLibrary>::@class::A\n          previousFragment: #F3\n          nextFragment: #F8\n    #F6 package:test/a11.dart\n      element: <testLibrary>\n      enclosingFragment: #F1\n      previousFragment: #F1\n      nextFragment: #F7\n      classes\n        #F8 isAugmentation class A (nameOffset:33) (firstTokenOffset:19) (offset:33)\n          element: <testLibrary>::@class::A\n          previousFragment: #F4\n          nextFragment: #F9\n    #F7 package:test/a12.dart\n      element: <testLibrary>\n      enclosingFragment: #F1\n      previousFragment: #F6\n      nextFragment: #F2\n      classes\n        #F9 isAugmentation class A (nameOffset:33) (firstTokenOffset:19) (offset:33)\n          element: <testLibrary>::@class::A\n          previousFragment: #F8\n          nextFragment: #F10\n    #F2 package:test/a2.dart\n      element: <testLibrary>\n      enclosingFragment: #F0\n      previousFragment: #F7\n      nextFragment: #F11\n      parts\n        part_4\n          uri: package:test/a21.dart\n          partKeywordOffset: 21\n          unit: #F11\n        part_5\n          uri: package:test/a22.dart\n          partKeywordOffset: 38\n          unit: #F12\n      classes\n        #F10 isAugmentation class A (nameOffset:69) (firstTokenOffset:55) (offset:69)\n          element: <testLibrary>::@class::A\n          previousFragment: #F9\n          nextFragment: #F13\n    #F11 package:test/a21.dart\n      element: <testLibrary>\n      enclosingFragment: #F2\n      previousFragment: #F2\n      nextFragment: #F12\n      classes\n        #F13 isAugmentation class A (nameOffset:33) (firstTokenOffset:19) (offset:33)\n          element: <testLibrary>::@class::A\n          previousFragment: #F10\n          nextFragment: #F14\n    #F12 package:test/a22.dart\n      element: <testLibrary>\n      enclosingFragment: #F2\n      previousFragment: #F11\n      classes\n        #F14 isAugmentation class A (nameOffset:33) (firstTokenOffset:19) (offset:33)\n          element: <testLibrary>::@class::A\n          previousFragment: #F13\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F3\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F5\n  exportEntries\n    declared <testLibrary>::@class::A\n  exportNamespace\n    A: <testLibrary>::@class::A\n"
+ }
+}

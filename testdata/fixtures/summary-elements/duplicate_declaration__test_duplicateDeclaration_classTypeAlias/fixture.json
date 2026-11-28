@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/duplicate_declaration_test.dart",
+ "class": "DuplicateDeclarationElementTest",
+ "test": "test_duplicateDeclaration_classTypeAlias",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          constructors\n            #F2 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n        #F3 class B (nameOffset:18) (firstTokenOffset:12) (offset:18)\n          element: <testLibrary>::@class::B\n          constructors\n            #F4 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:18)\n              element: <testLibrary>::@class::B::@constructor::new\n              typeName: B\n        #F5 isMixinApplication class X (nameOffset:30) (firstTokenOffset:24) (offset:30)\n          element: <testLibrary>::@class::X\n          constructors\n            #F6 isOriginMixinApplication new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:30)\n              element: <testLibrary>::@class::X::@constructor::new\n              typeName: X\n        #F7 isMixinApplication class X (nameOffset:50) (firstTokenOffset:44) (offset:50)\n          element: <testLibrary>::@class::X#1\n          constructors\n            #F8 isOriginMixinApplication new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:50)\n              element: <testLibrary>::@class::X#1::@constructor::new\n              typeName: X\n      mixins\n        #F9 mixin M (nameOffset:71) (firstTokenOffset:65) (offset:71)\n          element: <testLibrary>::@mixin::M\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F2\n    isSimplyBounded class B\n      reference: <testLibrary>::@class::B\n      firstFragment: #F3\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::B::@constructor::new\n          firstFragment: #F4\n    isMixinApplication isSimplyBounded class X\n      reference: <testLibrary>::@class::X\n      firstFragment: #F5\n      supertype: A\n      mixins\n        M\n      constructors\n        isOriginMixinApplication new\n          reference: <testLibrary>::@class::X::@constructor::new\n          firstFragment: #F6\n          constantInitializers\n            SuperConstructorInvocation\n              superKeyword: super @0\n              argumentList: ArgumentList\n                leftParenthesis: ( @0\n                rightParenthesis: ) @0\n              element: <testLibrary>::@class::A::@constructor::new\n          superConstructor: <testLibrary>::@class::A::@constructor::new\n    isMixinApplication isSimplyBounded class X\n      reference: <testLibrary>::@class::X#1\n      firstFragment: #F7\n      supertype: B\n      mixins\n        M\n      constructors\n        isOriginMixinApplication new\n          reference: <testLibrary>::@class::X#1::@constructor::new\n          firstFragment: #F8\n          constantInitializers\n            SuperConstructorInvocation\n              superKeyword: super @0\n              argumentList: ArgumentList\n                leftParenthesis: ( @0\n                rightParenthesis: ) @0\n              element: <testLibrary>::@class::B::@constructor::new\n          superConstructor: <testLibrary>::@class::B::@constructor::new\n  mixins\n    isSimplyBounded mixin M\n      reference: <testLibrary>::@mixin::M\n      firstFragment: #F9\n      superclassConstraints\n        Object\n"
+ }
+}

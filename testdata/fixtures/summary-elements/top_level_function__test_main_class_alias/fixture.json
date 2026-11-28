@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/top_level_function_test.dart",
+ "class": "TopLevelFunctionElementTest",
+ "test": "test_main_class_alias",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 isMixinApplication class main (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::main\n          constructors\n            #F2 isOriginMixinApplication new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::main::@constructor::new\n              typeName: main\n        #F3 class C (nameOffset:30) (firstTokenOffset:24) (offset:30)\n          element: <testLibrary>::@class::C\n          constructors\n            #F4 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:30)\n              element: <testLibrary>::@class::C::@constructor::new\n              typeName: C\n        #F5 class D (nameOffset:42) (firstTokenOffset:36) (offset:42)\n          element: <testLibrary>::@class::D\n          constructors\n            #F6 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:42)\n              element: <testLibrary>::@class::D::@constructor::new\n              typeName: D\n  classes\n    isMixinApplication isSimplyBounded class main\n      reference: <testLibrary>::@class::main\n      firstFragment: #F1\n      supertype: C\n      mixins\n        D\n      constructors\n        isOriginMixinApplication new\n          reference: <testLibrary>::@class::main::@constructor::new\n          firstFragment: #F2\n          constantInitializers\n            SuperConstructorInvocation\n              superKeyword: super @0\n              argumentList: ArgumentList\n                leftParenthesis: ( @0\n                rightParenthesis: ) @0\n              element: <testLibrary>::@class::C::@constructor::new\n          superConstructor: <testLibrary>::@class::C::@constructor::new\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F3\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F4\n    isSimplyBounded class D\n      reference: <testLibrary>::@class::D\n      firstFragment: #F5\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::D::@constructor::new\n          firstFragment: #F6\n"
+ }
+}

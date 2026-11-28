@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/types_test.dart",
+ "class": "TypesElementTest",
+ "test": "test_instantiateToBounds_simple",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class C (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::C\n          typeParameters\n            #F2 T (nameOffset:8) (firstTokenOffset:8) (offset:8)\n              element: #E0 T\n          constructors\n            #F3 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::C::@constructor::new\n              typeName: C\n      topLevelVariables\n        #F4 isOriginDeclaration isStatic c (nameOffset:29) (firstTokenOffset:29) (offset:29)\n          element: <testLibrary>::@topLevelVariable::c\n          inducedGetter: #F5\n          inducedSetter: #F6\n      getters\n        #F5 isComplete isOriginVariable isStatic c (nameOffset:<null>) (firstTokenOffset:<null>) (offset:29)\n          element: <testLibrary>::@getter::c\n          inducingVariable: #F4\n      setters\n        #F6 isComplete isOriginVariable isStatic c (nameOffset:<null>) (firstTokenOffset:<null>) (offset:29)\n          element: <testLibrary>::@setter::c\n          inducingVariable: #F4\n          formalParameters\n            #F7 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:29)\n              element: <testLibrary>::@setter::c::@formalParameter::value\n  classes\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      typeParameters\n        #E0 T\n          firstFragment: #F2\n          bound: num\n      constructors\n        hasEnclosingTypeParameterReference isOriginImplicitDefault new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F3\n  topLevelVariables\n    isOriginDeclaration isStatic c\n      reference: <testLibrary>::@topLevelVariable::c\n      firstFragment: #F4\n      type: C<num>\n      getter: <testLibrary>::@getter::c\n      setter: <testLibrary>::@setter::c\n  getters\n    isOriginVariable isStatic c\n      reference: <testLibrary>::@getter::c\n      firstFragment: #F5\n      returnType: C<num>\n      variable: <testLibrary>::@topLevelVariable::c\n  setters\n    isOriginVariable isStatic c\n      reference: <testLibrary>::@setter::c\n      firstFragment: #F6\n      formalParameters\n        #E1 requiredPositional value\n          firstFragment: #F7\n          type: C<num>\n      returnType: void\n      variable: <testLibrary>::@topLevelVariable::c\n"
+ }
+}
