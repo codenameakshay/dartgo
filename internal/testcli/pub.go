@@ -28,11 +28,14 @@ func pubGetNeeded(root, frameworkVersion string) bool {
 		return true
 	}
 	if b, err := os.ReadFile(config); err == nil {
-		var c struct {
-			Generator string `json:"generator"`
-		}
-		if json.Unmarshal(b, &c) == nil && c.Generator != "" && c.Generator != "pub" {
-			return false
+		var c map[string]json.RawMessage
+		if json.Unmarshal(b, &c) == nil {
+			if value, ok := c["generator"]; ok && string(value) != `"pub"` {
+				var generator string
+				if json.Unmarshal(value, &generator) != nil || generator != "pub" {
+					return false
+				}
+			}
 		}
 	}
 	workspaceRoot := filepath.Dir(filepath.Dir(config))
