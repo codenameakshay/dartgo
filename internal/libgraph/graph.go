@@ -129,6 +129,8 @@ func (f *File) LibraryName() *string {
 type Stats struct {
 	Read, Parse, Resolve, Graph time.Duration
 	Files, Bytes                int64
+	Lean                        int64
+	Fallback                    map[string]int64 // files parsed in full, by reason
 }
 
 // Context is the analysis context a graph is built for.
@@ -297,9 +299,23 @@ func (g *Graph) fileFeatures(f *File) (*features.FeatureSet, project.Version) {
 	return opts.Features, project.Version{Major: features.CurrentVersion.Major, Minor: features.CurrentVersion.Minor}
 }
 
+var readBuffers = sync.Pool{New: func() any { return new([]byte) }}
+
+// maxPooledBuffer keeps one very large file from pinning memory in the pool.
+const maxPooledBuffer = 4 << 20
+
+// fullOnly makes load always parse fully; tests use it to compare both paths.
+var fullOnly bool
+
 func (g *Graph) load(f *File) {
 	t0 := time.Now()
-	data, err := readSource(f.Path)
+	buf := readBuffers.Get().(*[]byte)
+	data, err := readSource(f.Path, buf)
+	defer func() {
+		if cap(*buf) <= maxPooledBuffer {
+			readBuffers.Put(buf)
+		}
+	}()
 	f.Exists = err == nil && utf8.Valid(data)
 	if f.Exists {
 		f.Hash = md5.Sum(data)
@@ -313,11 +329,22 @@ func (g *Graph) load(f *File) {
 	f.Features, f.Lang = fs, lang
 	f.Unlinked = &Unlinked{}
 	if f.Exists {
-		res := astbuilder.ParseFile(astbuilder.Decode(data), fs, fs.RestrictToVersion(features.Version{Major: lang.Major, Minor: lang.Minor}), features.Version{Major: lang.Major, Minor: lang.Minor})
-		if res.Unit != nil && !res.Threw {
-			f.Unlinked = extract(res.Unit)
+		restricted := fs.RestrictToVersion(features.Version{Major: lang.Major, Minor: lang.Minor})
+		u, override, why := leanRead(data, fs, restricted, features.Version{Major: lang.Major, Minor: lang.Minor})
+		if why != leanOK || fullOnly {
+			u, override = fullDirectives(data, fs, restricted, lang)
 		}
-		f.Override = res.Version.Override
+		f.Unlinked, f.Override = u, override
+		g.statMu.Lock()
+		if why == leanOK {
+			g.Stats.Lean++
+		} else {
+			if g.Stats.Fallback == nil {
+				g.Stats.Fallback = map[string]int64{}
+			}
+			g.Stats.Fallback[why]++
+		}
+		g.statMu.Unlock()
 	}
 	t2 := time.Now()
 	g.resolve(f)
@@ -331,7 +358,18 @@ func (g *Graph) load(f *File) {
 	g.statMu.Unlock()
 }
 
-func readSource(path string) ([]byte, error) {
+func fullDirectives(data []byte, fs, restricted *features.FeatureSet, lang project.Version) (*Unlinked, *features.Version) {
+	res := astbuilder.ParseFile(astbuilder.Decode(data), fs, restricted, features.Version{Major: lang.Major, Minor: lang.Minor})
+	u := &Unlinked{}
+	if res.Unit != nil && !res.Threw {
+		u = extract(res.Unit)
+	}
+	return u, res.Version.Override
+}
+
+// readSource reads the file into *buf, growing it when needed. The result is only
+// valid until the buffer is reused.
+func readSource(path string, buf *[]byte) ([]byte, error) {
 	f, err := os.OpenFile(path, sourceOpenFlags, 0)
 	if err != nil {
 		return nil, err
@@ -344,7 +382,25 @@ func readSource(path string) ([]byte, error) {
 	if !info.Mode().IsRegular() {
 		return nil, os.ErrInvalid
 	}
-	return io.ReadAll(f)
+	b := (*buf)[:0]
+	if size := int(info.Size()) + 512; cap(b) < size {
+		b = make([]byte, 0, size)
+	}
+	for {
+		if len(b) == cap(b) {
+			b = append(b, 0)[:len(b)]
+		}
+		n, err := f.Read(b[len(b):cap(b)])
+		b = b[:len(b)+n]
+		if err == io.EOF {
+			break
+		}
+		if err != nil {
+			return nil, err
+		}
+	}
+	*buf = b
+	return b, nil
 }
 
 func (g *Graph) dirURI(f *File, s *string) DirURI {
