@@ -102,6 +102,22 @@ func TestParseYAMLNested(t *testing.T) {
 	}
 }
 
+func TestConfigYAMLEncodings(t *testing.T) {
+	for name, src := range map[string]string{
+		"bom":     "\ufeffformatter:\n  page_width: 30\n",
+		"bare CR": "formatter:\r  page_width: 30\r",
+	} {
+		t.Run(name, func(t *testing.T) {
+			dir := t.TempDir()
+			write(t, dir+"/analysis_options.yaml", src)
+			c := newConfigCache(func(f string, a ...any) { t.Errorf(f, a...) })
+			if o := c.findFormatterOptions(dir + "/input.dart"); o.pageWidth != 30 {
+				t.Fatalf("width %d, want 30", o.pageWidth)
+			}
+		})
+	}
+}
+
 func TestParseYAMLNonMapAndErrors(t *testing.T) {
 	if v, err := parseYAML("# nothing\n"); v != nil || err != nil {
 		t.Fatal(v, err)
