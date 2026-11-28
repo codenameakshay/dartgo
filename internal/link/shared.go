@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"hash"
 	"maps"
 	"slices"
 	"strings"
@@ -49,8 +50,9 @@ func cycleKeys(g *libgraph.Graph) map[*libgraph.Cycle]string {
 	for _, c := range g.Cycles {
 		h := sha256.New()
 		for _, lib := range c.Libraries {
+			h.Write([]byte("library\x00"))
 			for _, f := range libgraph.FileKinds(lib) {
-				fmt.Fprintf(h, "%s\x00%s\x00%x\x00%v\x00%v\x00", f.URIString(), f.Path, f.Hash, f.Exists, f.Lang)
+				fmt.Fprintf(h, "%q\x00%q\x00%x\x00%v\x00%v\x00", f.URIString(), f.Path, f.Hash, f.Exists, f.Lang)
 				if f.Override != nil {
 					fmt.Fprintf(h, "%v", *f.Override)
 				}
@@ -58,6 +60,19 @@ func cycleKeys(g *libgraph.Graph) map[*libgraph.Cycle]string {
 					h.Write([]byte(f.Features.Key()))
 				}
 				h.Write([]byte{1})
+				for _, d := range f.Imports {
+					writeDirectiveKey(h, d)
+				}
+				if f == lib && f.CoreImport != nil {
+					writeDirectiveKey(h, f.CoreImport)
+				}
+				for _, d := range f.Exports {
+					writeDirectiveKey(h, d)
+				}
+				for _, d := range f.Parts {
+					writeDirectiveKey(h, d)
+					fmt.Fprintf(h, "%t\x00", libgraph.IncludedPart(f, d) != nil)
+				}
 			}
 		}
 		deps := make([]string, 0, len(c.Deps))
@@ -71,6 +86,16 @@ func cycleKeys(g *libgraph.Graph) map[*libgraph.Cycle]string {
 		keys[c] = hex.EncodeToString(h.Sum(nil))
 	}
 	return keys
+}
+
+// Dependency keys cover imported and exported libraries, but not invalid targets
+// (such as an import of a part). These still affect the linked directive's URI.
+func writeDirectiveKey(h hash.Hash, d *libgraph.DirectiveState) {
+	u := d.SelectedURI()
+	fmt.Fprintf(h, "%d\x00%d\x00", d.Selected, u.Kind)
+	if u.Kind == libgraph.WithFile {
+		fmt.Fprintf(h, "%q\x00%q\x00%t\x00", u.File.URIString(), u.File.Path, u.File.IsLibrary())
+	}
 }
 
 // factoryFor is the shared factory when g can use it: its SDK and declared variables
