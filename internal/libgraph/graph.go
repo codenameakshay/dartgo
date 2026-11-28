@@ -203,7 +203,12 @@ func (g *Graph) Files(label func(*File) string) []*File {
 	for _, f := range g.byPath {
 		out = append(out, f)
 	}
-	sort.Slice(out, func(i, j int) bool { return label(out[i]) < label(out[j]) })
+	sort.Slice(out, func(i, j int) bool {
+		if cmp := project.CompareDartStrings(label(out[i]), label(out[j])); cmp != 0 {
+			return cmp < 0
+		}
+		return project.CompareDartStrings(out[i].Path, out[j].Path) < 0
+	})
 	return out
 }
 
@@ -214,7 +219,7 @@ func (g *Graph) all() []*File {
 	for _, f := range g.byPath {
 		out = append(out, f)
 	}
-	sort.Slice(out, func(i, j int) bool { return out[i].Path < out[j].Path })
+	sort.Slice(out, func(i, j int) bool { return project.CompareDartStrings(out[i].Path, out[j].Path) < 0 })
 	return out
 }
 

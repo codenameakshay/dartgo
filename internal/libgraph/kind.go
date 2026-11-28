@@ -1,6 +1,6 @@
 package libgraph
 
-import "sort"
+import "github.com/codenameakshay/dartgo/internal/project"
 
 func (g *Graph) count() int {
 	g.mu.Lock()
@@ -56,7 +56,7 @@ func (g *Graph) LibraryOf(f *File) *File {
 	case PartOfName:
 		var result *File
 		for _, lib := range g.libsByName[f.Unlinked.PartOfName] {
-			if g.HasPart(lib, f) && (result == nil || lib.Path < result.Path) {
+			if g.HasPart(lib, f) && (result == nil || project.CompareDartStrings(lib.Path, result.Path) < 0) {
 				result = lib
 			}
 		}
@@ -127,6 +127,5 @@ func (g *Graph) Libraries() []*File {
 			out = append(out, f)
 		}
 	}
-	sort.Slice(out, func(i, j int) bool { return out[i].Path < out[j].Path })
 	return out
 }
