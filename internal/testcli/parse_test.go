@@ -72,6 +72,36 @@ func TestParseDoubleDashEndsOptions(t *testing.T) {
 	}
 }
 
+func TestHandOffPreservesOptionValuesAndPaths(t *testing.T) {
+	for _, tc := range []struct{ args, want []string }{
+		{[]string{"--dartgo-compile-only", "--coverage", "test/a_test.dart"}, []string{"--coverage", "test/a_test.dart"}},
+		{[]string{"--coverage", "--", "--dartgo-results", "test/a_test.dart"}, []string{"--coverage", "--", "--dartgo-results", "test/a_test.dart"}},
+		{[]string{"--name", "--dartgo-compile-only", "--coverage"}, []string{"--name", "--dartgo-compile-only", "--coverage"}},
+		{[]string{"-d", "--dartgo-batch", "--dartgo-compile-only"}, []string{"-d", "--dartgo-batch"}},
+		{[]string{"--dartgo-unknown", "test/a_test.dart"}, []string{"--dartgo-unknown", "test/a_test.dart"}},
+	} {
+		cfg, why := Parse(tc.args, t.TempDir())
+		if why == "" || !reflect.DeepEqual(cfg.Flutter, tc.want) {
+			t.Errorf("%q: got argv %q and reason %q; want %q on hand-off", tc.args, cfg.Flutter, why, tc.want)
+		}
+	}
+}
+
+func TestFlutterArgumentSyntax(t *testing.T) {
+	cfg, why := Parse([]string{"--no-pub=true", "-t=slow", "-D=KEY=val"}, t.TempDir())
+	if why != "" || cfg.Pub || cfg.Tags != "=slow" || !reflect.DeepEqual(cfg.Defines, []string{"=KEY=val"}) {
+		t.Fatalf("got %+v, %q", cfg, why)
+	}
+	for _, args := range [][]string{
+		{"-j=2"}, {"--reporter=invalid", "--reporter=json"}, {"--name=two\nlines"},
+		{"test/a_test.dart:42"}, {"test/*_test.dart"}, {"test/[ab]_test.dart"},
+	} {
+		if _, why := Parse(args, t.TempDir()); why == "" {
+			t.Errorf("%q was not handed off", args)
+		}
+	}
+}
+
 func TestRandomSeedIsResolvedOnce(t *testing.T) {
 	cfg, why := Parse([]string{"--test-randomize-ordering-seed=random"}, t.TempDir())
 	if why != "" || !cfg.SeedGenerated || cfg.Seed == "" || cfg.Seed == "random" || cfg.Seed == "0" {

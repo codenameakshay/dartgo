@@ -10,6 +10,7 @@ import (
 	"math/rand/v2"
 	"os"
 	"path/filepath"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -110,6 +111,7 @@ func lookupAbbr(c byte) (option, bool) {
 }
 
 var reporters = map[string]bool{"compact": true, "expanded": true, "failures-only": true, "github": true, "json": true, "silent": true}
+var lineTarget = regexp.MustCompile(`:\d+(?::\d+)?$`)
 
 // Parse reads args the way flutter test's argument parser does. A non-empty
 // handoff is the reason the whole run must go to the real flutter test.
@@ -131,6 +133,10 @@ func Parse(args []string, cwd string) (cfg Config, handoff string) {
 			bad("%s prints flutter's help", a)
 		case strings.HasPrefix(a, "--"):
 			name, value, hasValue := strings.Cut(a[2:], "=")
+			if strings.ContainsAny(value, "\r\n") {
+				bad("unsupported option %s", name)
+				break
+			}
 			negated := false
 			o, ok := lookup(name)
 			if !ok {
@@ -146,7 +152,7 @@ func Parse(args []string, cwd string) (cfg Config, handoff string) {
 			}
 			switch o.kind {
 			case flagOpt, negatableOpt:
-				if hasValue {
+				if hasValue && !negated {
 					bad("option %s takes no value", a)
 					break
 				}
@@ -184,8 +190,9 @@ func Parse(args []string, cwd string) (cfg Config, handoff string) {
 				}
 				i++
 				rest = args[i]
-			} else {
-				rest = strings.TrimPrefix(rest, "=")
+			} else if strings.ContainsAny(rest, "\r\n") {
+				bad("unsupported combined option %s", a)
+				break
 			}
 			set(o, rest)
 		}
@@ -233,10 +240,13 @@ func Parse(args []string, cwd string) (cfg Config, handoff string) {
 		}
 		cfg.Jobs = n
 	}
+	for _, v := range values["reporter"] {
+		if !reporters[v] {
+			return cfg, "unknown reporter " + v
+		}
+	}
 	if v, ok := last("reporter"); ok {
 		switch {
-		case !reporters[v]:
-			return cfg, "unknown reporter " + v
 		case v == "github":
 			return cfg, "reporter github is not reproduced"
 		}
@@ -291,8 +301,8 @@ func Parse(args []string, cwd string) (cfg Config, handoff string) {
 		cfg.ChunkSize = n
 	}
 	for _, p := range cfg.Paths {
-		if strings.Contains(p, "?") {
-			return cfg, "test path with a query string"
+		if strings.ContainsAny(p, "?*[") || lineTarget.MatchString(p) {
+			return cfg, "test path with a query, glob or line selector"
 		}
 	}
 	defines, why := resolveDefines(values["dart-define-from-file"], values["dart-define"], cwd)
@@ -308,15 +318,46 @@ func flutterArgs(args []string) []string {
 	var out []string
 	for i := 0; i < len(args); i++ {
 		a := args[i]
-		if strings.HasPrefix(a, "--dartgo-") {
-			if !strings.Contains(a, "=") {
+		if a == "--" {
+			return append(out, args[i:]...)
+		}
+		var o option
+		var separate bool
+		if name, long := strings.CutPrefix(a, "--"); long {
+			name, _, attached := strings.Cut(name, "=")
+			o, _ = lookup(name)
+			separate = !attached && ((o.name != "" && o.kind <= multiOpt) || flutterValueOption(name))
+		} else if len(a) == 2 && a[0] == '-' {
+			o, _ = lookupAbbr(a[1])
+			separate = (o.name != "" && o.kind <= multiOpt) || a == "-d"
+		}
+		if strings.HasPrefix(o.name, "dartgo-") {
+			if separate && i+1 < len(args) {
 				i++
 			}
 			continue
 		}
 		out = append(out, a)
+		if separate && i+1 < len(args) {
+			i++
+			out = append(out, args[i])
+		}
 	}
 	return out
+}
+
+// Options Flutter accepts but does not run through the fast path. Their
+// separate values are not dartgo options even if they look like them.
+func flutterValueOption(name string) bool {
+	switch name {
+	case "coverage-path", "coverage-package", "platform", "shard-index", "total-shards",
+		"frontend-server-starter-path", "enable-experiment", "dart-defines", "device-user",
+		"flavor", "dds-port", "device-id", "wrap-column", "packages", "local-engine-src-path",
+		"local-engine", "local-engine-host", "local-web-sdk", "debug-logs-dir":
+		return true
+	default:
+		return false
+	}
 }
 
 // resolveDefines turns --dart-define-from-file and --dart-define into the
