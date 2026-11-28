@@ -246,10 +246,15 @@ class Sem {
   }
 
   bool hasCustomEquality(DartType? t) {
+    if (t is RecordType) return [...t.positionalFields, ...t.namedFields].any((f) => hashKey(f.type));
     if (t is! InterfaceType) return false;
     if (isCore(t.element)) return false;
     return hashedBases.contains(keyOf(t.element));
   }
+
+  /// `String?`, `int?`, `bool?` and `double?` are Go pointers, which compare by address.
+  bool isNullablePrim(DartType? t) =>
+      t is InterfaceType && isNullable(t) && isCore(t.element) && const {'String', 'Symbol', 'int', 'double', 'num', 'bool'}.contains(t.element.name);
 
   bool declaresEquality(InterfaceElement el) {
     final chain = [el, ...el.allSupertypes.map((s) => s.element)].where(isOurs);
@@ -311,7 +316,7 @@ class Sem {
   }
 
   /// Set and map keys whose type defines its own equality need the hash table type.
-  bool hashKey(DartType? k) => hasCustomEquality(k);
+  bool hashKey(DartType? k) => hasCustomEquality(k) || isNullablePrim(k);
 
   String coreType(InterfaceType t) {
     final n = t.element.name!;
@@ -353,13 +358,11 @@ class Sem {
       case 'Set':
       case 'LinkedHashSet':
       case 'HashSet':
-        if (t.typeArguments.isNotEmpty && ptrRepr(t.typeArguments[0]) && isPrim(t.typeArguments[0])) todo('nullable-key', 'Set<${t.typeArguments[0]}> is keyed by pointer identity');
         if (t.typeArguments.isNotEmpty && hashKey(t.typeArguments[0])) return '*rtHashSet[${a(0)}]';
         return 'map[${a(0)}]struct{}';
       case 'Map':
       case 'LinkedHashMap':
       case 'HashMap':
-        if (t.typeArguments.isNotEmpty && ptrRepr(t.typeArguments[0]) && isPrim(t.typeArguments[0])) todo('nullable-key', 'Map<${t.typeArguments[0]}, ...> is keyed by pointer identity');
         if (t.typeArguments.isNotEmpty && hashKey(t.typeArguments[0])) return '*rtHashMap[${a(0)}, ${a(1)}]';
         return 'map[${a(0)}]${a(1)}';
       case 'MapEntry':
