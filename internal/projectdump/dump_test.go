@@ -77,7 +77,17 @@ func TestDumpFacts(t *testing.T) {
 		}
 	}
 	out = run(t, filepath.Join(root, "condimports"), sdk, map[string]string{"dart.library.io": "true", "feature": "y"})
-	for _, want := range []string{"selected=1", "selected=primary", "selected=0"} {
+	for _, want := range []string{
+		"selected=1", "selected=primary", "selected=0",
+		`prefix="impl" deferred=true access=- combinators=[show("Z","A"),hide("Z")] selected=1 uris=[file("stub.dart","package:cond/stub.dart")`,
+		`combinators=[hide("B"),show("Z","A")] selected=1`,
+		`selected=-1 uris=[no-string,no-string]`,
+		`selected=1 uris=[no-string,no-string,no-string]`,
+		`detail "package:ui/access.dart" import 0 prefix=- deferred=false access=allowed`,
+		`detail "package:ui/access.dart" import 1 prefix=- deferred=false access=allowed`,
+		`detail "package:ui/access.dart" import 2 prefix=- deferred=false access=internal`,
+		`detail "package:ui/access.dart" export 0 prefix=- deferred=false access=internal`,
+	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("dump lacks %q", want)
 		}

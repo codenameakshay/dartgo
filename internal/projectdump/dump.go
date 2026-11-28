@@ -49,10 +49,9 @@ func (p Paths) FileURI(u project.URI) string {
 	return u.String()
 }
 
-func q(s string) string {
-	r := strings.NewReplacer(`\`, `\\`, `"`, `\"`, "\n", `\n`, "\r", `\r`, "\t", `\t`)
-	return `"` + r.Replace(s) + `"`
-}
+var quoteEscapes = strings.NewReplacer(`\`, `\\`, `"`, `\"`, "\n", `\n`, "\r", `\r`, "\t", `\t`)
+
+func q(s string) string { return `"` + quoteEscapes.Replace(s) + `"` }
 
 func ver(v *project.Version) string {
 	if v == nil {
@@ -580,6 +579,7 @@ func dumpGraph(b *strings.Builder, p Paths, g *libgraph.Graph, analyzed []string
 		g.ComputeCycles(roots)
 	}
 	dumpSchedule(b, p, g.Cycles)
+	dumpDirectiveDetails(b, p, g, files)
 }
 
 func dumpSchedule(b *strings.Builder, p Paths, cycles []*libgraph.Cycle) {
@@ -596,6 +596,68 @@ func dumpSchedule(b *strings.Builder, p Paths, cycles []*libgraph.Cycle) {
 				units = append(units, q(p.FileURI(f.URI)))
 			}
 			fmt.Fprintf(b, "    link %s recovered=%v units=[%s]\n", p.FileURI(lib.URI), lib.IsPart(), strings.Join(units, ","))
+		}
+	}
+}
+
+func dumpDirectiveDetails(b *strings.Builder, p Paths, g *libgraph.Graph, files []*libgraph.File) {
+	b.WriteString("\n  directive-details\n")
+	uri := func(u libgraph.DirURI) string {
+		switch u.Kind {
+		case libgraph.WithString:
+			return "not-a-uri"
+		case libgraph.WithURI, libgraph.WithFile:
+			kind := "unresolved"
+			if u.Kind == libgraph.WithFile {
+				kind = "file"
+			}
+			return kind + "(" + q(p.text(u.Relative.String())) + "," + q(p.text(u.Abs.String())) + ")"
+		default:
+			return "no-string"
+		}
+	}
+	for _, f := range files {
+		owner := g.AnalysisLibraryOf(f)
+		for _, group := range []struct {
+			name string
+			list []*libgraph.DirectiveState
+		}{{"import", f.Imports}, {"export", f.Exports}, {"part", f.Parts}, {"doc-import", f.DocImports}} {
+			for i, d := range group.list {
+				prefix, deferred := "-", false
+				if d.Prefix != nil {
+					prefix, deferred = "synthetic", d.Prefix.Deferred
+					if d.Prefix.Name != nil {
+						prefix = q(*d.Prefix.Name)
+					}
+				}
+				access := "-"
+				if group.name == "import" || group.name == "export" {
+					access = d.SDKAccess(owner, group.name == "export")
+				}
+				fmt.Fprintf(b, "    detail %s %s %d prefix=%s deferred=%v access=%s combinators=[", q(p.FileURI(f.URI)), group.name, i, prefix, deferred, access)
+				for j, c := range d.Combinators {
+					if j > 0 {
+						b.WriteByte(',')
+					}
+					mode := "hide"
+					if c.Show {
+						mode = "show"
+					}
+					b.WriteString(mode + "(")
+					for k, n := range c.Names {
+						if k > 0 {
+							b.WriteByte(',')
+						}
+						b.WriteString(q(n))
+					}
+					b.WriteByte(')')
+				}
+				fmt.Fprintf(b, "] selected=%d uris=[%s", d.Selected, uri(d.Primary))
+				for _, config := range d.Configs {
+					b.WriteString("," + uri(config))
+				}
+				b.WriteString("]\n")
+			}
 		}
 	}
 }
