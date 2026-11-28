@@ -466,7 +466,7 @@ func (r *runner) formatStdin(stdin io.Reader, name string, named bool, selection
 	source := format.NewSourceCode(src, true).WithSelection(0, 0)
 	if selection != nil {
 		n := format.Length16(src)
-		if start, length := selection[0], selection[1]; start < 0 || start > n || length < 0 || start+length > n {
+		if start, length := selection[0], selection[1]; start < 0 || start > n || length < 0 || length > n-start {
 			replay("selection is outside the text")
 			return
 		}
