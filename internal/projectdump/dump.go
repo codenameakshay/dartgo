@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -75,7 +76,7 @@ func Run(w io.Writer, dir, sdk string, declared map[string]string) (err error) {
 	}
 	p := Paths{Root: dir, SDK: sdk, Home: home}
 	roots := project.Locate(dir)
-	sort.Slice(roots, func(i, j int) bool { return roots[i].Root < roots[j].Root })
+	sort.Slice(roots, func(i, j int) bool { return project.CompareDartStrings(roots[i].Root, roots[j].Root) < 0 })
 	b := &strings.Builder{}
 	fmt.Fprintf(b, "root %s\nsdk %s\n", dir, sdk)
 	fmt.Fprintf(b, "contexts %d\n", len(roots))
@@ -83,7 +84,7 @@ func Run(w io.Writer, dir, sdk string, declared map[string]string) (err error) {
 	for k := range declared {
 		names = append(names, k)
 	}
-	sort.Strings(names)
+	slices.SortFunc(names, project.CompareDartStrings)
 	for _, k := range names {
 		fmt.Fprintf(b, "define %s=%s\n", k, declared[k])
 	}
@@ -120,7 +121,7 @@ func dumpContext(b *strings.Builder, p Paths, index int, root *project.ContextRo
 	for _, g := range root.ExcludedGlobs {
 		globs = append(globs, p.PP(g.Parent)+" "+q(g.Glob.Pattern))
 	}
-	sort.Strings(globs)
+	slices.SortFunc(globs, project.CompareDartStrings)
 	for _, g := range globs {
 		fmt.Fprintf(b, "  exclude-glob %s\n", g)
 	}
@@ -142,7 +143,7 @@ func dumpContext(b *strings.Builder, p Paths, index int, root *project.ContextRo
 		fmt.Fprintf(b, "  package %s root=%s lib=%s language=%s\n", pkg.Name, p.PP(pkg.Root), p.PP(pkg.LibDir()), ver(pkg.Version))
 	}
 	files := append([]string{}, root.OptionsOrder...)
-	sort.Strings(files)
+	slices.SortFunc(files, project.CompareDartStrings)
 	for _, f := range files {
 		folders := sortedPP(p, root.OptionsFileMap[f])
 		fmt.Fprintf(b, "  options %s folders=%s\n", p.PP(f), strings.Join(folders, ","))
@@ -188,7 +189,7 @@ func sortedPP(p Paths, paths []string) []string {
 	for i, s := range paths {
 		out[i] = p.PP(s)
 	}
-	sort.Strings(out)
+	slices.SortFunc(out, project.CompareDartStrings)
 	return out
 }
 
@@ -239,7 +240,7 @@ func excludedFiles(root *project.ContextRoot) []string {
 			walk(inc)
 		}
 	}
-	sort.Strings(out)
+	slices.SortFunc(out, project.CompareDartStrings)
 	return out
 }
 
@@ -520,7 +521,8 @@ func dumpGraph(b *strings.Builder, p Paths, g *libgraph.Graph, analyzed []string
 			roots = append(roots, lib)
 		}
 	}
-	sort.Slice(roots, func(i, j int) bool { return roots[i].Path < roots[j].Path })
+	byPath := func(a, b *libgraph.File) int { return project.CompareDartStrings(a.Path, b.Path) }
+	slices.SortFunc(roots, byPath)
 	t0 := time.Now()
 	g.ComputeCycles(roots)
 	g.Stats.Graph = time.Since(t0)
@@ -532,7 +534,7 @@ func dumpGraph(b *strings.Builder, p Paths, g *libgraph.Graph, analyzed []string
 		for i, l := range c.Libraries {
 			uris[i] = p.FileURI(l.URI)
 		}
-		sort.Strings(uris)
+		slices.SortFunc(uris, project.CompareDartStrings)
 		deps := make([]int, len(c.Deps))
 		for i, d := range c.Deps {
 			deps[i] = d.Index
@@ -575,7 +577,7 @@ func dumpGraph(b *strings.Builder, p Paths, g *libgraph.Graph, analyzed []string
 
 	if len(recovered) != 0 {
 		roots = append(roots, recovered...)
-		sort.Slice(roots, func(i, j int) bool { return roots[i].Path < roots[j].Path })
+		slices.SortFunc(roots, byPath)
 		g.ComputeCycles(roots)
 	}
 	dumpSchedule(b, p, g.Cycles)

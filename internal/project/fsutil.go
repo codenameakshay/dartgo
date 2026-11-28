@@ -4,7 +4,33 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"unicode/utf8"
 )
+
+// CompareDartStrings orders UTF-8 strings as Dart's UTF-16 String.compareTo.
+func CompareDartStrings(a, b string) int {
+	for i := 0; i < min(len(a), len(b)); i++ {
+		if a[i] == b[i] {
+			continue
+		}
+		order := int(a[i]) - int(b[i])
+		if a[i] >= utf8.RuneSelf && b[i] >= utf8.RuneSelf {
+			start := i
+			for start > 0 && (!utf8.RuneStart(a[start]) || !utf8.RuneStart(b[start])) {
+				start--
+			}
+			x, _ := utf8.DecodeRuneInString(a[start:])
+			y, _ := utf8.DecodeRuneInString(b[start:])
+			// Surrogate pairs sort before BMP code points above the surrogates.
+			if (x > 0xffff && y >= 0xe000 && y <= 0xffff) ||
+				(y > 0xffff && x >= 0xe000 && x <= 0xffff) {
+				return -order
+			}
+		}
+		return order
+	}
+	return len(a) - len(b)
+}
 
 // IsDir reports whether p is a directory, following links.
 func IsDir(p string) bool {

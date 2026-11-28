@@ -118,7 +118,7 @@ func (r *ContextRoot) AnalyzedFiles() []string {
 			out = append(out, inc)
 		}
 	}
-	sort.Strings(out)
+	sort.Slice(out, func(i, j int) bool { return CompareDartStrings(out[i], out[j]) < 0 })
 	return out
 }
 

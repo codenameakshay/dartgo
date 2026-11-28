@@ -42,3 +42,13 @@ func TestSelfImportIsNotADependencyCycle(t *testing.T) {
 		t.Fatalf("%+v", g.Cycles)
 	}
 }
+
+func TestCyclesKeepDirectDependencyOrder(t *testing.T) {
+	a, b := lib("/a.dart"), lib("/b.dart")
+	top := lib("/top.dart", b, a, b)
+	g := &Graph{}
+	g.ComputeCycles([]*File{a, b, top})
+	if got := top.Cycle().Deps; len(got) != 2 || got[0] != b.Cycle() || got[1] != a.Cycle() {
+		t.Fatalf("direct dependencies are not in first-reference order: %+v", got)
+	}
+}

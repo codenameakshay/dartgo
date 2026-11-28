@@ -1,6 +1,10 @@
 package libgraph
 
-import "sort"
+import (
+	"sort"
+
+	"github.com/codenameakshay/dartgo/internal/project"
+)
 
 // Cycle is a strongly connected component of libraries and the cycles it depends on.
 type Cycle struct {
@@ -61,7 +65,7 @@ func (w *walker) dependencies(n *node) []*node {
 }
 
 func (w *walker) evaluateScc(scc []*node) {
-	sort.Slice(scc, func(i, j int) bool { return scc[i].file.Path < scc[j].file.Path })
+	sort.Slice(scc, func(i, j int) bool { return project.CompareDartStrings(scc[i].file.Path, scc[j].file.Path) < 0 })
 	c := &Cycle{Index: len(w.g.Cycles)}
 	seen := map[*Cycle]bool{}
 	for _, n := range scc {

@@ -563,7 +563,10 @@ void _dumpGraph(
   }
 
   final files = fs.knownFiles.toList()
-    ..sort((a, b) => fileUri(a.uri).compareTo(fileUri(b.uri)));
+    ..sort((a, b) {
+      final label = fileUri(a.uri).compareTo(fileUri(b.uri));
+      return label != 0 ? label : a.path.compareTo(b.path);
+    });
   out.write('\n  files ${files.length}\n');
   for (final file in files) {
     _dumpFile(out, file, driver.declaredVariables);
