@@ -5,11 +5,7 @@
 package resolve
 
 import (
-	"github.com/codenameakshay/dartgo/internal/ast"
-	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
-	"github.com/codenameakshay/dartgo/internal/scanner"
-	"github.com/codenameakshay/dartgo/internal/typeinfer"
 )
 
 type NamedTypeResolver interface {
@@ -306,7 +302,7 @@ func (this *namedTypeResolverObj) _resolveToElement(node NamedTypeImpl, element 
 	node.SetElement(element)
 	if element == nil {
 		node.SetType(InvalidTypeImpl_instance)
-		if !this.f__libraryFragment.ShouldIgnoreUndefinedNamedType(node) {
+		if !shouldIgnoreUndefinedNamedType(this.f__libraryFragment, node) {
 			new_ErrorHelper(this.f_diagnosticReporter).ReportNullOrNonTypeElement(node, nil)
 		}
 		return
@@ -439,15 +435,15 @@ func (this *namedTypeResolverObj) _verifyTypeAliasForContext(node ASTNamedType, 
 			}
 			return InvalidTypeImpl_instance
 		}
-		var diagnosticCode LocatableDiagnostic
+		var diagnosticCode *LocatableDiagnostic
 		if rtIs[ExtendsClause](parent) {
-			diagnosticCode = ExtendsTypeAliasExpandsToTypeParameter
+			diagnosticCode = &ExtendsTypeAliasExpandsToTypeParameter
 		} else if rtIs[ImplementsClause](parent) {
-			diagnosticCode = ImplementsTypeAliasExpandsToTypeParameter
+			diagnosticCode = &ImplementsTypeAliasExpandsToTypeParameter
 		} else if rtIs[MixinOnClause](parent) {
-			diagnosticCode = MixinOnTypeAliasExpandsToTypeParameter
+			diagnosticCode = &MixinOnTypeAliasExpandsToTypeParameter
 		} else if rtIs[WithClause](parent) {
-			diagnosticCode = MixinOfTypeAliasExpandsToTypeParameter
+			diagnosticCode = &MixinOfTypeAliasExpandsToTypeParameter
 		}
 		if diagnosticCode != nil {
 			var errorRange SourceRange = _ErrorHelper__getErrorRange(node, false)

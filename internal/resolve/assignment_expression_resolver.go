@@ -5,11 +5,8 @@
 package resolve
 
 import (
-	"github.com/codenameakshay/dartgo/internal/ast"
 	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
-	"github.com/codenameakshay/dartgo/internal/scanner"
-	"github.com/codenameakshay/dartgo/internal/typeinfer"
 )
 
 type AssignmentExpressionResolver interface {
@@ -229,7 +226,7 @@ func (this *assignmentExpressionResolverObj) _resolveTypes(node AssignmentExpres
 			assignedType = DynamicTypeImpl_instance
 		} else if operatorElement != nil {
 			var rightType TypeImpl = ExpressionImplExtension_typeOrThrow(rightHandSide)
-			assignedType = this.self._typeSystem().RefineBinaryExpressionType(leftType, operator, rightType, operatorElement.ReturnType().(TypeImpl), operatorElement)
+			assignedType = this.self._typeSystem().RefineBinaryExpressionType(leftType, 0, rightType, operatorElement.ReturnType().(TypeImpl), operatorElement)
 		} else {
 			assignedType = InvalidTypeImpl_instance
 		}

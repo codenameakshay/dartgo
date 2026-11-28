@@ -5,11 +5,8 @@
 package resolve
 
 import (
-	"github.com/codenameakshay/dartgo/internal/ast"
 	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
-	"github.com/codenameakshay/dartgo/internal/scanner"
-	"github.com/codenameakshay/dartgo/internal/typeinfer"
 )
 
 type ListPatternResolver interface {
@@ -52,7 +49,7 @@ func (this *listPatternResolverObj) Resolve(context MatchContext[ASTAstNodeImpl,
 				}
 				return nil
 			}(); _t195 != nil {
-				return rtFirst(_t195)
+				return rtFirst(_t195.Slice())
 			}
 			return nil
 		}(); _t194 != nil {
@@ -60,12 +57,12 @@ func (this *listPatternResolverObj) Resolve(context MatchContext[ASTAstNodeImpl,
 		}
 		return nil
 	}()
-	var result ListPatternResult[struct{}] = this.f_resolverVisitor.AnalyzeListPattern(context, node, func() SharedTypeView {
+	var result ListPatternResult[struct{}] = this.f_resolverVisitor.AnalyzeListPattern(context, node, func() *SharedTypeView {
 		if _t197 := elementType; _t197 != nil {
-			return SharedTypeStructureExtension_wrapSharedTypeView(_t197)
+			return rtPtr(SharedTypeStructureExtension_wrapSharedTypeView(_t197))
 		}
 		return nil
-	}(), node.Elements().Slice())
+	}(), rtConvSlice[ASTAstNodeImpl](node.Elements().Slice()))
 	node.SetRequiredType(result.RequiredType().UnwrapTypeView().(TypeImpl))
 	this.f_resolverVisitor.CheckPatternNeverMatchesValueType(context, result.MatchedValueType().UnwrapTypeView().(TypeImpl), node, result.RequiredType().UnwrapTypeView().(TypeImpl))
 	return result

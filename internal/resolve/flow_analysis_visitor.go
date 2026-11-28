@@ -5,11 +5,8 @@
 package resolve
 
 import (
-	"github.com/codenameakshay/dartgo/internal/ast"
 	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
-	"github.com/codenameakshay/dartgo/internal/scanner"
-	"github.com/codenameakshay/dartgo/internal/typeinfer"
 )
 
 type FlowAnalysisDataForTesting interface {
@@ -247,7 +244,7 @@ func (this *flowAnalysisHelperObj) BodyOrInitializer_enter(node ASTAstNodeImpl, 
 	if this.f_dataForTesting != nil {
 		this.f_dataForTesting.AssignedVariables()[node] = this.f_assignedVariables.(AssignedVariablesForTesting[ASTAstNodeImpl, PromotableElementImpl])
 	}
-	this.f_flow = NewFlowAnalysis(this.f_typeOperations, this.f_assignedVariables, this.f_typeAnalyzerOptions)
+	this.f_flow = NewFlowAnalysis[ASTAstNodeImpl, StatementImpl, ASTExpressionImpl, PromotableElementImpl](this.f_typeOperations, this.f_assignedVariables, this.f_typeAnalyzerOptions)
 }
 
 func (this *flowAnalysisHelperObj) BodyOrInitializer_exit() {
@@ -291,7 +288,7 @@ func (this *flowAnalysisHelperObj) ContinueStatement(node ContinueStatement) {
 
 func (this *flowAnalysisHelperObj) DeclarePrimaryConstructorParameters(primaryConstructorParameters []FormalParameterElementImpl) {
 	for _, parameter := range primaryConstructorParameters {
-		this.f_flow.Declare(parameter, NewSharedTypeView(parameter.Type()), true)
+		this.f_flow.Declare(parameter, NewSharedTypeView(parameter.Type().(TypeImpl)), true)
 	}
 }
 
@@ -301,7 +298,7 @@ func (this *flowAnalysisHelperObj) ExecutableDeclaration_enter(node ASTAstNodeIm
 	}
 	if parameters != nil {
 		for _, parameter := range parameters {
-			this.f_flow.Declare(parameter, NewSharedTypeView(parameter.Type()), true)
+			this.f_flow.Declare(parameter, NewSharedTypeView(parameter.Type().(TypeImpl)), true)
 		}
 	}
 }
@@ -415,7 +412,7 @@ func (this *flowAnalysisHelperObj) StoreExpressionInfo(expression ASTExpression,
 func (this *flowAnalysisHelperObj) TransferTestData(oldNode ASTAstNode, newNode ASTAstNode) {
 	var dataForTesting FlowAnalysisDataForTesting = this.self.DataForTesting()
 	if dataForTesting != nil {
-		var oldNonPromotionReasons *string = rtGetPtr(dataForTesting.NonPromotionReasons(), oldNode)
+		var oldNonPromotionReasons *string = rtGetPtr(dataForTesting.NonPromotionReasons(), SyntacticEntity(oldNode))
 		if oldNonPromotionReasons != nil {
 			dataForTesting.NonPromotionReasons()[newNode] = (*oldNonPromotionReasons)
 		}
@@ -458,9 +455,9 @@ func (this *flowAnalysisHelperObj) WithFlowAnalysis(formalParameters []FormalPar
 func FlowAnalysisHelper_computeAssignedVariables(node ASTAstNodeImpl, parameters []FormalParameterElementImpl, retainDataForTesting bool, visit func(AstVisitor)) AssignedVariables[ASTAstNodeImpl, PromotableElementImpl] {
 	var assignedVariables AssignedVariables[ASTAstNodeImpl, PromotableElementImpl] = func() AssignedVariables[ASTAstNodeImpl, PromotableElementImpl] {
 		if retainDataForTesting {
-			return NewAssignedVariablesForTesting()
+			return NewAssignedVariablesForTesting[ASTAstNodeImpl, PromotableElementImpl]()
 		}
-		return NewAssignedVariables()
+		return NewAssignedVariables[ASTAstNodeImpl, PromotableElementImpl]()
 	}()
 	var assignedVariablesVisitor _AssignedVariablesVisitor = new_AssignedVariablesVisitor(assignedVariables)
 	assignedVariablesVisitor._declareParameters(parameters)
@@ -550,7 +547,7 @@ type _AssignedVariablesVisitor interface {
 	VisitWhileStatement(node WhileStatement)
 	_declareParameters(parameters []FormalParameterElementImpl)
 	_handleFor(node ASTAstNode, forLoopParts ForLoopPartsImpl, body ASTAstNode)
-	_visitIf(node IfElementOrStatementImpl[ASTAstNodeImpl])
+	_visitIf(node ifElementOrStatement)
 	AssignedVariables() AssignedVariables[ASTAstNode, PromotableElementImpl]
 	is__AssignedVariablesVisitor()
 }
@@ -741,8 +738,7 @@ func (this *_assignedVariablesVisitorObj) VisitSwitchExpression(node SwitchExpre
 	node.Expression().(ASTExpressionImpl).Accept(this.self)
 	for _, case_ := range node.Cases().Slice() {
 		var guardedPattern GuardedPatternImpl = case_.GuardedPattern()
-		var variables map[string]PatternVariableElementImpl = guardedPattern.Variables()
-		for _, variable := range rtValues(variables) {
+		for _, variable := range orderedValues(guardedPattern.Variables()) {
 			this.f_assignedVariables.Declare(variable, false)
 		}
 		case_.Accept(this.self)
@@ -759,7 +755,7 @@ func (this *_assignedVariablesVisitorObj) VisitSwitchStatement(node SwitchStatem
 			} else if rtIs[SwitchPatternCaseImpl](member) {
 				var guardedPattern GuardedPatternImpl = member.(SwitchPatternCaseImpl).GuardedPattern()
 				guardedPattern.Pattern().(DartPatternImpl).Accept(this.self)
-				for _, variable := range rtValues(guardedPattern.Variables()) {
+				for _, variable := range orderedValues(guardedPattern.Variables()) {
 					this.f_assignedVariables.Declare(variable, false)
 				}
 				func() {
@@ -769,7 +765,7 @@ func (this *_assignedVariablesVisitorObj) VisitSwitchStatement(node SwitchStatem
 				}()
 			}
 		}
-		for _, variable := range rtValues(group.Variables) {
+		for _, variable := range orderedValues(group.Variables) {
 			this.f_assignedVariables.Declare(variable, true)
 		}
 		group.Statements().Accept(this.self)
@@ -878,13 +874,13 @@ func (this *_assignedVariablesVisitorObj) _handleFor(node ASTAstNode, forLoopPar
 	}
 }
 
-func (this *_assignedVariablesVisitorObj) _visitIf(node IfElementOrStatementImpl[ASTAstNodeImpl]) {
+func (this *_assignedVariablesVisitorObj) _visitIf(node ifElementOrStatement) {
 	node.Expression().Accept(this.self)
 	var caseClause CaseClauseImpl = node.CaseClause()
 	if caseClause != nil {
 		var guardedPattern GuardedPatternImpl = caseClause.GuardedPattern()
 		this.f_assignedVariables.BeginNode()
-		for _, variable := range rtValues(guardedPattern.Variables()) {
+		for _, variable := range orderedValues(guardedPattern.Variables()) {
 			this.f_assignedVariables.Declare(variable, false)
 		}
 		func() {
@@ -892,19 +888,19 @@ func (this *_assignedVariablesVisitorObj) _visitIf(node IfElementOrStatementImpl
 				_t119.Accept(this.self)
 			}
 		}()
-		node.IfTrue().Accept(this.self)
+		ifTrueOf(node).Accept(this.self)
 		this.f_assignedVariables.EndNode(node, false)
 		func() {
-			if _t120 := node.IfFalse(); _t120 != nil {
+			if _t120 := ifFalseOf(node); _t120 != nil {
 				_t120.Accept(this.self)
 			}
 		}()
 	} else {
 		this.f_assignedVariables.BeginNode()
-		node.IfTrue().Accept(this.self)
+		ifTrueOf(node).Accept(this.self)
 		this.f_assignedVariables.EndNode(node, false)
 		func() {
-			if _t121 := node.IfFalse(); _t121 != nil {
+			if _t121 := ifFalseOf(node); _t121 != nil {
 				_t121.Accept(this.self)
 			}
 		}()
@@ -939,7 +935,7 @@ func (this *_localVariableTypeProviderObj) GetType(node ASTSimpleIdentifierImpl,
 	var variable InternalVariableElement = node.Element().(InternalVariableElement)
 	var flow FlowAnalysis[ASTAstNodeImpl, StatementImpl, ASTExpressionImpl, PromotableElementImpl] = this.f__manager.Flow()
 	if rtIs[PromotableElementImpl](variable) && flow != nil {
-		var promotedType SharedTypeView
+		var promotedType *SharedTypeView
 		if isRead {
 			var expressionInfo ExpressionInfo
 			_p122 := flow.VariableRead(variable.(PromotableElementImpl))

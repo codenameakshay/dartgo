@@ -5,11 +5,7 @@
 package resolve
 
 import (
-	"github.com/codenameakshay/dartgo/internal/ast"
-	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
-	"github.com/codenameakshay/dartgo/internal/scanner"
-	"github.com/codenameakshay/dartgo/internal/typeinfer"
 	"strings"
 )
 
@@ -100,7 +96,7 @@ func (this *recordTypeAnnotationResolverObj) ReportInvalidFieldNames(node Record
 			} else {
 				var index *int = RecordTypeExtension_positionalFieldIndex(name)
 				if index != nil {
-					if (*index) < positionalCount && rtTodo[int]("core method NodeListImpl.indexOf") != (*index) {
+					if (*index) < positionalCount && positionalFields.IndexOf(field) != (*index) {
 						LiterateDiagnosticReporter_report(this.f__diagnosticReporter, droppedDiagnostic.At(nameToken))
 					}
 				} else if RecordLiteralResolver_isForbiddenNameForRecordField(name) {
@@ -118,7 +114,9 @@ func (this *recordTypeAnnotationResolverObj) Resolve(node RecordTypeAnnotationIm
 }
 
 func (this *recordTypeAnnotationResolverObj) _buildType(node RecordTypeAnnotationImpl) {
-	var positionalFields []RecordTypePositionalFieldImpl = rtCopy(rtTodo[[]RecordTypePositionalFieldImpl]("core method NodeListImpl.map"))
+	var positionalFields []RecordTypePositionalFieldImpl = rtMapSeq(node.PositionalFields().Slice(), func(field RecordTypeAnnotationPositionalFieldImpl) RecordTypePositionalFieldImpl {
+		return NewRecordTypePositionalFieldImpl(TypeAnnotationImplExtension_typeOrThrow(field.Type()))
+	})
 	var namedFields []RecordTypeNamedFieldImpl = func() []RecordTypeNamedFieldImpl {
 		if _t274 := func() []RecordTypeNamedFieldImpl {
 			if _t275 := func() NodeListImpl[RecordTypeAnnotationNamedFieldImpl] {
@@ -127,7 +125,9 @@ func (this *recordTypeAnnotationResolverObj) _buildType(node RecordTypeAnnotatio
 				}
 				return nil
 			}(); _t275 != nil {
-				return rtTodo[[]RecordTypeNamedFieldImpl]("core method NodeListImpl.map")
+				return rtMapSeq(_t275.Slice(), func(field RecordTypeAnnotationNamedFieldImpl) RecordTypeNamedFieldImpl {
+					return NewRecordTypeNamedFieldImpl(field.Name().Lexeme(), TypeAnnotationImplExtension_typeOrThrow(field.Type()))
+				})
 			}
 			return nil
 		}(); _t274 != nil {

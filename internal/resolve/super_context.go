@@ -6,10 +6,6 @@ package resolve
 
 import (
 	"github.com/codenameakshay/dartgo/internal/ast"
-	. "github.com/codenameakshay/dartgo/internal/flow"
-	. "github.com/codenameakshay/dartgo/internal/model"
-	"github.com/codenameakshay/dartgo/internal/scanner"
-	"github.com/codenameakshay/dartgo/internal/typeinfer"
 )
 
 type SuperContext interface {
@@ -24,40 +20,36 @@ type superContextObj struct {
 func (this *superContextObj) is_SuperContext() {}
 func (this *superContextObj) Name() string     { return this.f_name }
 func NewSuperContext_of(expression SuperExpression) SuperContext {
-	for node := expression; node != nil; node = node.Parent() {
-		if rtIs[ASTAnnotation](node) {
+	for node := ast.Node(expression); node != nil; node = node.Parent() {
+		switch n := node.(type) {
+		case ASTAnnotation:
 			return SuperContext_annotation
-		} else if rtIs[AnonymousMethodBody](node) && rtIs[AnonymousMethodInvocation](node.Parent()) && (node.Parent().(AnonymousMethodInvocation)).Parameters() == nil {
-			return SuperContext_anonymousMethod
-		} else if rtIs[ClassDeclaration](node) {
+		case AnonymousMethodBody:
+			if inv, ok := n.Parent().(AnonymousMethodInvocation); ok && inv.Parameters() == nil {
+				return SuperContext_anonymousMethod
+			}
+		case ClassDeclaration, EnumDeclaration, MixinDeclaration:
 			return SuperContext_valid
-		} else if rtIs[CompilationUnit](node) {
+		case CompilationUnit:
 			return SuperContext_static
-		} else if rtIs[ConstructorDeclaration](node) {
-			if node.FactoryKeyword() != nil {
+		case ConstructorDeclaration:
+			if n.FactoryKeyword() != nil {
 				return SuperContext_static
 			}
-		} else if rtIs[ASTConstructorInitializer](node) {
+		case ASTConstructorInitializer:
 			return SuperContext_static
-		} else if rtIs[EnumDeclaration](node) {
-			return SuperContext_valid
-		} else if rtIs[ExtensionDeclaration](node) {
+		case ExtensionDeclaration:
 			return SuperContext_extension
-		} else if rtIs[ExtensionTypeDeclaration](node) {
+		case ExtensionTypeDeclaration:
 			return SuperContext_extensionType
-		} else if rtIs[FieldDeclaration](node) {
-			if node.StaticKeyword() != nil {
+		case FieldDeclaration:
+			if n.StaticKeyword() != nil || n.Fields().LateKeyword() == nil {
 				return SuperContext_static
 			}
-			if node.Fields().LateKeyword() == nil {
+		case MethodDeclaration:
+			if n.IsStatic() {
 				return SuperContext_static
 			}
-		} else if rtIs[MethodDeclaration](node) {
-			if node.IsStatic() {
-				return SuperContext_static
-			}
-		} else if rtIs[MixinDeclaration](node) {
-			return SuperContext_valid
 		}
 	}
 	return SuperContext_static

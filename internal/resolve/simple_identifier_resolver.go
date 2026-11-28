@@ -5,11 +5,7 @@
 package resolve
 
 import (
-	"github.com/codenameakshay/dartgo/internal/ast"
-	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
-	"github.com/codenameakshay/dartgo/internal/scanner"
-	"github.com/codenameakshay/dartgo/internal/typeinfer"
 )
 
 type SimpleIdentifierResolver interface {
@@ -71,7 +67,7 @@ func (this *simpleIdentifierResolverObj) Resolve(node ASTSimpleIdentifierImpl, c
 	}
 	this.f__resolver.CheckUnreachableNode(node)
 	this.f__resolver.CheckReadOfNotAssignedLocalVariable(node, node.Element())
-	this.self._reportDeprecatedExportUse(nil)
+	this._reportDeprecatedExportUseNode(node)
 	var propertyResult PropertyElementResolverResult = this.self._resolve1(node, contextType)
 	this.self._resolve2(node, propertyResult, contextType)
 }
@@ -126,7 +122,7 @@ func (this *simpleIdentifierResolverObj) _isValidAsPrefix(node ASTSimpleIdentifi
 	return false
 }
 
-func (this *simpleIdentifierResolverObj) _reportDeprecatedExportUse(_ ASTToken) {
+func (this *simpleIdentifierResolverObj) _reportDeprecatedExportUseNode(node ASTSimpleIdentifierImpl) {
 	var scopeLookupResult ScopeLookupResult = node.ScopeLookupResult()
 	if scopeLookupResult != nil {
 		this.self.ReportDeprecatedExportUseGetter(node.Token(), scopeLookupResult)
@@ -199,7 +195,7 @@ func (this *simpleIdentifierResolverObj) _resolve1(node ASTSimpleIdentifierImpl,
 	} else if element == nil {
 		if node.Name() == "await" && this.f__resolver.EnclosingFunction() != nil {
 			LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), droppedDiagnostic.At(node))
-		} else if !this.f__resolver.LibraryFragment().ShouldIgnoreUndefinedIdentifier(node) {
+		} else if !shouldIgnoreUndefinedIdentifier(this.f__resolver.LibraryFragment(), node) {
 			LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), UndefinedIdentifier.WithArguments()(node.Name()).At(node))
 		}
 	}

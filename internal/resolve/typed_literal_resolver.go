@@ -5,11 +5,7 @@
 package resolve
 
 import (
-	"github.com/codenameakshay/dartgo/internal/ast"
-	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
-	"github.com/codenameakshay/dartgo/internal/scanner"
-	"github.com/codenameakshay/dartgo/internal/typeinfer"
 )
 
 type CollectionLiteralContext interface {
@@ -225,7 +221,7 @@ func (this *typedLiteralResolverObj) ResolveSetOrMapLiteral(node SetOrMapLiteral
 
 func (this *typedLiteralResolverObj) _computeElementType(element CollectionElementImpl) TypeImpl {
 	switch tsv := any(element).(type) {
-	case ExpressionImpl:
+	case ASTExpressionImpl:
 		_ = tsv
 		return ExpressionImplExtension_typeOrThrow(element.(ASTExpressionImpl))
 	case ForElementImpl:
@@ -274,9 +270,9 @@ func (this *typedLiteralResolverObj) _computeElementType(element CollectionEleme
 }
 
 func (this *typedLiteralResolverObj) _computeSetOrMapResolution(literal SetOrMapLiteral, contextType TypeImpl) _LiteralResolution {
-	var typeArgumentsResolution _LiteralResolution = this.self._fromTypeArguments(func() NodeList[TypeAnnotation] {
+	var typeArgumentsResolution _LiteralResolution = this.self._fromTypeArguments(func() []TypeAnnotation {
 		if _t430 := literal.TypeArguments(); _t430 != nil {
-			return _t430.Arguments()
+			return _t430.Arguments().Slice()
 		}
 		return nil
 	}())
@@ -350,7 +346,7 @@ func (this *typedLiteralResolverObj) _fromTypeArguments(arguments []TypeAnnotati
 
 func (this *typedLiteralResolverObj) _inferCollectionElementType(element CollectionElementImpl) _InferredCollectionElementTypeInformation {
 	switch tsv := any(element).(type) {
-	case ExpressionImpl:
+	case ASTExpressionImpl:
 		_ = tsv
 		return new_InferredCollectionElementTypeInformation(ExpressionImplExtension_typeOrThrow(element.(ASTExpressionImpl)), nil, nil)
 	case ForElementImpl:
@@ -417,7 +413,7 @@ func (this *typedLiteralResolverObj) _inferListTypeUpwards(inferrer GenericInfer
 	var element ClassElementImpl = this.f__typeProvider.ListElement().(ClassElementImpl)
 	var typeParameters []TypeParameterElementImpl = rtConvSlice[TypeParameterElementImpl, TypeParameterElement](element.TypeParameters())
 	var genericElementType TypeParameterTypeImpl = typeParameters[0].Instantiate(NullabilitySuffix_none).(TypeParameterTypeImpl)
-	var elementTypes []TypeImpl = rtCopy(rtTodo[[]TypeImpl]("core method NodeListImpl.map"))
+	var elementTypes []TypeImpl = rtMapSeq(node.Elements().Slice(), this.self._computeElementType)
 	var syntheticParameter FormalParameterElementImpl = NewFormalParameterElementImpl_synthetic(rtPtr("element"), genericElementType, ParameterKind_POSITIONAL, nil)
 	var parameters []FormalParameterElementImpl = rtFilled[FormalParameterElementImpl](len(elementTypes), syntheticParameter)
 	if this.f__strictInference && (len(parameters) == 0) && rtIs[UnknownInferredType](contextType) {

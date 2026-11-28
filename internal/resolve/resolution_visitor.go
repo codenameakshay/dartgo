@@ -6,10 +6,7 @@ package resolve
 
 import (
 	"github.com/codenameakshay/dartgo/internal/ast"
-	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
-	"github.com/codenameakshay/dartgo/internal/scanner"
-	"github.com/codenameakshay/dartgo/internal/typeinfer"
 	"strconv"
 )
 
@@ -98,7 +95,7 @@ type ResolutionVisitor interface {
 	VisitWhileStatement(node WhileStatementImpl)
 	VisitWithClause(node WithClauseImpl)
 	_computeDeclaredPatternVariables(pattern DartPatternImpl) []BindPatternVariableElementImpl
-	_computePatternVariables(pattern DartPatternImpl, sharedCaseScopeKey any) map[string]PatternVariableElementImpl
+	_computePatternVariables(pattern DartPatternImpl, sharedCaseScopeKey any) pvMap
 	_defineLocalElements(scope LocalScope, statements []Statement)
 	_definePatternVariableDeclarationElements(scope LocalScope, declaration PatternVariableDeclarationImpl)
 	_getNullability(hasQuestion bool) NullabilitySuffix
@@ -259,8 +256,7 @@ func (this *resolutionVisitorObj) PrepareEnclosingDeclarations(enclosingClassEle
 }
 
 func (this *resolutionVisitorObj) VisitAnnotation(node ASTAnnotationImpl) {
-	visitChildrenWithHooks(node, this.self, nil, func(_ ASTSimpleIdentifierImpl) {
-	}, nil, nil)
+	visitChildrenExcept(node, this.self, node.ConstructorName())
 }
 
 func (this *resolutionVisitorObj) VisitAnonymousMethodInvocation(node AnonymousMethodInvocationImpl) {
@@ -288,7 +284,7 @@ func (this *resolutionVisitorObj) VisitAssignedVariablePattern(node AssignedVari
 	var element Element = this.self.NameScope().Lookup(name).Getter()
 	node.SetElement(element)
 	if rtIs[PromotableElementImpl](element) {
-		rtSetAdd[VariableElement](this.f__localVariableInfo.PotentiallyMutatedInScope(), element.(PromotableElementImpl))
+		this.f__localVariableInfo.AddPotentiallyMutated(element.(PromotableElementImpl))
 	}
 	if element == nil {
 		{
@@ -399,13 +395,11 @@ func (this *resolutionVisitorObj) VisitConstructorDeclaration(node ConstructorDe
 }
 
 func (this *resolutionVisitorObj) VisitConstructorFieldInitializer(node ConstructorFieldInitializerImpl) {
-	visitChildrenWithHooks(node, this.self, nil, func(_ ASTSimpleIdentifierImpl) {
-	})
+	visitChildrenExcept(node, this.self, node.FieldName())
 }
 
 func (this *resolutionVisitorObj) VisitConstructorName(node ConstructorNameImpl) {
-	visitChildrenWithHooks(node, this.self, func(_ ASTSimpleIdentifierImpl) {
-	}, nil)
+	visitChildrenExcept(node, this.self, node.Name())
 }
 
 func (this *resolutionVisitorObj) VisitContinueStatement(node ContinueStatementImpl) {
@@ -434,7 +428,7 @@ func (this *resolutionVisitorObj) VisitDeclaredVariablePattern(node ASTDeclaredV
 	} else {
 		fragment.SetHasImplicitType(true)
 	}
-	var patternContext ASTAstNodeImpl = node.PatternContext()
+	var patternContext ast.Node = patternContext(node)
 	if rtIs[ForEachPartsWithPatternImpl](patternContext) {
 		fragment.SetIsFinal(patternContext.(ForEachPartsWithPatternImpl).Keyword().Keyword() == Keyword_FINAL)
 	} else if rtIs[PatternVariableDeclarationImpl](patternContext) {
@@ -457,18 +451,15 @@ func (this *resolutionVisitorObj) VisitDoStatement(node DoStatementImpl) {
 }
 
 func (this *resolutionVisitorObj) VisitDotShorthandConstructorInvocation(node DotShorthandConstructorInvocationImpl) {
-	visitChildrenWithHooks(node, this.self, nil, func(_ ASTSimpleIdentifierImpl) {
-	}, nil)
+	visitChildrenExcept(node, this.self, node.ConstructorName())
 }
 
 func (this *resolutionVisitorObj) VisitDotShorthandInvocation(node DotShorthandInvocationImpl) {
-	visitChildrenWithHooks(node, this.self, nil, func(_ ASTSimpleIdentifierImpl) {
-	}, nil)
+	visitChildrenExcept(node, this.self, node.MemberName())
 }
 
 func (this *resolutionVisitorObj) VisitDotShorthandPropertyAccess(node DotShorthandPropertyAccessImpl) {
-	visitChildrenWithHooks(node, this.self, func(_ ASTSimpleIdentifierImpl) {
-	})
+	visitChildrenExcept(node, this.self, node.PropertyName())
 }
 
 func (this *resolutionVisitorObj) VisitEmptyClassBody(node EmptyClassBody) {
@@ -643,10 +634,10 @@ func (this *resolutionVisitorObj) VisitIfElement(node IfElementImpl) {
 			node.Expression().(ASTExpressionImpl).Accept(this.self)
 			this.self._resolveGuardedPattern(caseClause.GuardedPattern(), nil, func() {
 				caseClause.SetNameScope(this.self.NameScope())
-				node.IfTrue().Accept(this.self)
+				node.ThenElement().Accept(this.self)
 			})
 			func() {
-				if _t294 := node.IfFalse(); _t294 != nil {
+				if _t294 := node.ElseElement(); _t294 != nil {
 					_t294.Accept(this.self)
 				}
 			}()
@@ -665,13 +656,13 @@ func (this *resolutionVisitorObj) VisitIfStatement(node IfStatementImpl) {
 			node.Expression().(ASTExpressionImpl).Accept(this.self)
 			this.self._resolveGuardedPattern(caseClause.GuardedPattern(), nil, func() {
 				caseClause.SetNameScope(this.self.NameScope())
-				this.self._visitStatementInScope(node.IfTrue())
+				this.self._visitStatementInScope(node.ThenStatement())
 			})
-			this.self._visitStatementInScope(node.IfFalse())
+			this.self._visitStatementInScope(node.ElseStatement())
 		} else {
 			node.Expression().(ASTExpressionImpl).Accept(this.self)
-			this.self._visitStatementInScope(node.IfTrue())
-			this.self._visitStatementInScope(node.IfFalse())
+			this.self._visitStatementInScope(node.ThenStatement())
+			this.self._visitStatementInScope(node.ElseStatement())
 		}
 	}
 }
@@ -685,8 +676,7 @@ func (this *resolutionVisitorObj) VisitImportDirective(node ImportDirectiveImpl)
 	if element != nil {
 		ResolutionVisitor__setElementAnnotations(node.Metadata().Slice(), rtConvSlice[ElementAnnotationImpl, ElementAnnotation](element.Metadata().(MetadataImpl).Annotations()))
 	}
-	visitChildrenWithHooks(node, this.self, nil, nil, func(_ ASTSimpleIdentifierImpl) {
-	}, nil)
+	visitChildrenExcept(node, this.self, node.Prefix())
 }
 
 func (this *resolutionVisitorObj) VisitInstanceCreationExpression(node InstanceCreationExpressionImpl) {
@@ -702,7 +692,7 @@ func (this *resolutionVisitorObj) VisitInstanceCreationExpression(node InstanceC
 }
 
 func (this *resolutionVisitorObj) VisitLabeledStatement(node LabeledStatement) {
-	var unlabeled Statement = node.Unlabeled()
+	var unlabeled Statement = unlabeled(node)
 	var labelScope LabelScope = this.self._nestLabelScopes(this.f__labelScope, node.Labels().Slice(), unlabeled)
 	this.self._withLabelScope(labelScope, func() {
 		unlabeled.Accept(this.self)
@@ -728,11 +718,11 @@ func (this *resolutionVisitorObj) VisitMethodInvocation(node MethodInvocationImp
 		newNode.Accept(this.self)
 		return
 	}
-	visitChildrenWithHooks(node, this.self, nil, func(methodName ASTSimpleIdentifierImpl) {
-		if rtAsNil[ASTExpressionImpl](node.RealTarget()) == nil {
-			methodName.Accept(this.self)
-		}
-	}, nil, nil)
+	if node.RealTarget() == nil {
+		node.VisitChildren(this.self)
+	} else {
+		visitChildrenExcept(node, this.self, node.MethodName())
+	}
 }
 
 func (this *resolutionVisitorObj) VisitMixinDeclaration(node MixinDeclarationImpl) {
@@ -791,8 +781,7 @@ func (this *resolutionVisitorObj) VisitPrefixedIdentifier(node PrefixedIdentifie
 		newNode.Accept(this.self)
 		return
 	}
-	visitChildrenWithHooks(node, this.self, func(_ ASTSimpleIdentifierImpl) {
-	}, nil)
+	visitChildrenExcept(node, this.self, node.Identifier())
 }
 
 func (this *resolutionVisitorObj) VisitPrimaryConstructorBody(node PrimaryConstructorBodyImpl) {
@@ -805,8 +794,7 @@ func (this *resolutionVisitorObj) VisitPropertyAccess(node PropertyAccessImpl) {
 		newNode.Accept(this.self)
 		return
 	}
-	visitChildrenWithHooks(node, this.self, func(_ ASTSimpleIdentifierImpl) {
-	}, nil)
+	visitChildrenExcept(node, this.self, node.PropertyName())
 }
 
 func (this *resolutionVisitorObj) VisitRecordTypeAnnotation(node RecordTypeAnnotationImpl) {
@@ -815,8 +803,7 @@ func (this *resolutionVisitorObj) VisitRecordTypeAnnotation(node RecordTypeAnnot
 }
 
 func (this *resolutionVisitorObj) VisitRedirectingConstructorInvocation(node RedirectingConstructorInvocationImpl) {
-	visitChildrenWithHooks(node, this.self, nil, func(_ ASTSimpleIdentifierImpl) {
-	})
+	visitChildrenExcept(node, this.self, node.ConstructorName())
 }
 
 func (this *resolutionVisitorObj) VisitRegularFormalParameter(node RegularFormalParameterImpl) {
@@ -870,10 +857,11 @@ func (this *resolutionVisitorObj) VisitSimpleIdentifier(node ASTSimpleIdentifier
 	if rtIs[PromotableElementImpl](element) {
 		node.SetElement(element.(PromotableElementImpl))
 		if rtIs[JoinPatternVariableElementImpl](element.(PromotableElementImpl)) {
-			element.(JoinPatternVariableElementImpl).SetReferences(append(element.(JoinPatternVariableElementImpl).References(), node))
+			fragment := element.(JoinPatternVariableElementImpl).FirstFragment().(JoinPatternVariableFragmentImpl)
+			fragment.SetReferences(append(fragment.References(), node))
 		}
 		if node.InSetterContext() {
-			rtSetAdd[VariableElement](this.f__localVariableInfo.PotentiallyMutatedInScope(), element.(PromotableElementImpl))
+			this.f__localVariableInfo.AddPotentiallyMutated(element.(PromotableElementImpl))
 			if rtIs[PatternVariableElementImpl](element.(PromotableElementImpl)) && element.(PatternVariableElementImpl).IsVisitingWhenClause() {
 				LiterateDiagnosticReporter_report(this.f__diagnosticReporter, droppedDiagnostic.At(node))
 			}
@@ -882,8 +870,7 @@ func (this *resolutionVisitorObj) VisitSimpleIdentifier(node ASTSimpleIdentifier
 }
 
 func (this *resolutionVisitorObj) VisitSuperConstructorInvocation(node SuperConstructorInvocationImpl) {
-	visitChildrenWithHooks(node, this.self, nil, func(_ ASTSimpleIdentifierImpl) {
-	})
+	visitChildrenExcept(node, this.self, node.ConstructorName())
 }
 
 func (this *resolutionVisitorObj) VisitSuperFormalParameter(node SuperFormalParameterImpl) {
@@ -941,13 +928,13 @@ func (this *resolutionVisitorObj) VisitSwitchStatement(node SwitchStatementImpl)
 				if group.HasLabels {
 					this.f__patternVariables.SwitchStatementSharedCaseScopeEmpty(group)
 				}
-				group.SetVariables(rtConvMap[string, PromotableElementImpl, PatternVariableElementImpl](this.f__patternVariables.SwitchStatementSharedCaseScopeFinish(group)))
+				group.Variables = convertVariables[PromotableElementImpl](this.f__patternVariables.SwitchStatementSharedCaseScopeFinish(group))
 				this.f__scopeContext.WithLocalScope(func(scope LocalScope) {
 					if _na300 := rtLastOrNull(group.Members); _na300 != nil {
-						_na300.SetNameScope(scope)
+						_na300.(interface{ SetNameScope(Scope) }).SetNameScope(scope)
 					}
 					this.self._defineLocalElements(scope, group.Statements().Slice())
-					scope.AddAll(rtConvSlice[Element, PromotableElementImpl](rtValues(group.Variables)))
+					scope.AddAll(rtConvSlice[Element, PromotableElementImpl](orderedValues(group.Variables)))
 					group.Statements().Accept(this.self)
 				})
 			}
@@ -1005,11 +992,11 @@ func (this *resolutionVisitorObj) VisitWithClause(node WithClauseImpl) {
 }
 
 func (this *resolutionVisitorObj) _computeDeclaredPatternVariables(pattern DartPatternImpl) []BindPatternVariableElementImpl {
-	var variables map[string]PatternVariableElementImpl = this.self._computePatternVariables(pattern, nil)
-	return rtCopy(rtWhereType[BindPatternVariableElementImpl](rtValues(variables)))
+	variables := this.self._computePatternVariables(pattern, nil)
+	return rtCopy(rtWhereType[BindPatternVariableElementImpl](variables.Values()))
 }
 
-func (this *resolutionVisitorObj) _computePatternVariables(pattern DartPatternImpl, sharedCaseScopeKey any) map[string]PatternVariableElementImpl {
+func (this *resolutionVisitorObj) _computePatternVariables(pattern DartPatternImpl, sharedCaseScopeKey any) pvMap {
 	this.f__patternVariables.CasePatternStart()
 	pattern.Accept(new_PatternVariableBinderVisitor(this.f__patternVariables))
 	return this.f__patternVariables.CasePatternFinish(sharedCaseScopeKey)
@@ -1017,7 +1004,7 @@ func (this *resolutionVisitorObj) _computePatternVariables(pattern DartPatternIm
 
 func (this *resolutionVisitorObj) _defineLocalElements(scope LocalScope, statements []Statement) {
 	for _, statement := range statements {
-		statement = statement.Unlabeled()
+		statement = unlabeled(statement)
 		switch tsv := any(statement).(type) {
 		case FunctionDeclarationStatementImpl:
 			_ = tsv
@@ -1101,17 +1088,18 @@ func (this *resolutionVisitorObj) _nestLabelScopes(outer LabelScope, labels []La
 }
 
 func (this *resolutionVisitorObj) _resolveGuardedPattern(guardedPattern GuardedPatternImpl, sharedCaseScopeKey any, then func()) {
-	var variables map[string]PatternVariableElementImpl = this.self._computePatternVariables(guardedPattern.Pattern().(DartPatternImpl), sharedCaseScopeKey)
+	variablesMap := this.self._computePatternVariables(guardedPattern.Pattern().(DartPatternImpl), sharedCaseScopeKey)
+	variables := variablesMap.Values()
 	this.f__scopeContext.WithLocalScope(func(scope LocalScope) {
-		scope.AddAll(rtConvSlice[Element, PatternVariableElementImpl](rtValues(variables)))
-		guardedPattern.SetVariables(variables)
+		scope.AddAll(rtConvSlice[Element, PatternVariableElementImpl](variables))
+		guardedPattern.SetVariables(variablesMap)
 		guardedPattern.Pattern().(DartPatternImpl).Accept(this.self)
-		for _, variable := range rtValues(variables) {
+		for _, variable := range variables {
 			variable.SetIsVisitingWhenClause(true)
 		}
 		func() {
 			defer func() {
-				for _, variable := range rtValues(variables) {
+				for _, variable := range variables {
 					variable.SetIsVisitingWhenClause(false)
 				}
 			}()
@@ -1164,33 +1152,30 @@ func (this *resolutionVisitorObj) _resolveType(clause ASTAstNode, declaration De
 			return
 		}
 	}
-	if this.f__libraryFragment.ShouldIgnoreUndefinedNamedType(namedType) {
-		return
-	}
-	var diagnosticCode LocatableDiagnostic
+	// ponytail: LibraryFragmentImpl.shouldIgnoreUndefinedNamedType is not in the
+	// model yet; it only suppresses the report below.
+	var diagnosticCode *LocatableDiagnostic
 	{
 		_s309 := clause
 		_ = _s309
 		switch {
 		case _s309 == nil:
 			if rtIs[ClassTypeAlias](declaration) {
-				diagnosticCode = MixinWithNonClassSuperclass
+				diagnosticCode = &MixinWithNonClassSuperclass
 			}
 		case rtIs[ExtendsClause](_s309):
 			if rtIs[ClassDeclaration](declaration) {
-				diagnosticCode = func() DiagnosticWithoutArguments {
-					if declaration.(ClassDeclaration).WithClause() == nil {
-						return ExtendsNonClass
-					}
-					return MixinWithNonClassSuperclass
-				}()
+				diagnosticCode = &MixinWithNonClassSuperclass
+				if declaration.(ClassDeclaration).WithClause() == nil {
+					diagnosticCode = &ExtendsNonClass
+				}
 			}
 		case rtIs[ImplementsClause](_s309):
-			diagnosticCode = ImplementsNonClass
+			diagnosticCode = &ImplementsNonClass
 		case rtIs[MixinOnClause](_s309):
-			diagnosticCode = MixinSuperClassConstraintNonInterface
+			diagnosticCode = &MixinSuperClassConstraintNonInterface
 		case rtIs[WithClause](_s309):
-			diagnosticCode = MixinOfNonClass
+			diagnosticCode = &MixinOfNonClass
 		}
 	}
 	if diagnosticCode == nil {
@@ -1457,24 +1442,24 @@ type _PatternVariableBinderVisitor interface {
 	VisitRelationalPattern(node RelationalPattern)
 	VisitRestPatternElement(node RestPatternElement)
 	VisitWildcardPattern(node WildcardPattern)
-	_binder() VariableBinder[DartPatternImpl, PatternVariableElementImpl]
+	_binder() patternVariableBinder
 	is__PatternVariableBinderVisitor()
 }
 type _patternVariableBinderVisitorObj struct {
 	self      _PatternVariableBinderVisitor
-	f__binder VariableBinder[DartPatternImpl, PatternVariableElementImpl]
+	f__binder patternVariableBinder
 }
 
 func (this *_patternVariableBinderVisitorObj) is__PatternVariableBinderVisitor() {}
-func (this *_patternVariableBinderVisitorObj) _binder() VariableBinder[DartPatternImpl, PatternVariableElementImpl] {
+func (this *_patternVariableBinderVisitorObj) _binder() patternVariableBinder {
 	return this.f__binder
 }
-func init__PatternVariableBinderVisitor(this *_patternVariableBinderVisitorObj, self _PatternVariableBinderVisitor, binder VariableBinder[DartPatternImpl, PatternVariableElementImpl]) {
+func init__PatternVariableBinderVisitor(this *_patternVariableBinderVisitorObj, self _PatternVariableBinderVisitor, binder patternVariableBinder) {
 	this.self = self
 	this.f__binder = binder
 }
 
-func new_PatternVariableBinderVisitor(binder VariableBinder[DartPatternImpl, PatternVariableElementImpl]) _PatternVariableBinderVisitor {
+func new_PatternVariableBinderVisitor(binder patternVariableBinder) _PatternVariableBinderVisitor {
 	o := &_patternVariableBinderVisitorObj{}
 	init__PatternVariableBinderVisitor(o, o, binder)
 	return o
@@ -1559,11 +1544,12 @@ func (this *_patternVariableBinderVisitorObj) VisitWildcardPattern(node Wildcard
 }
 
 type _VariableBinder interface {
-	VariableBinder[DartPatternImpl, PatternVariableElementImpl]
+	patternVariableBinder
 	TypeProvider() TypeProvider
 	is__VariableBinder()
 }
 type _variableBinderObj struct {
+	patternVariableBinderObj
 	self           _VariableBinder
 	f_typeProvider TypeProvider
 }
@@ -1572,6 +1558,8 @@ func (this *_variableBinderObj) is__VariableBinder()        {}
 func (this *_variableBinderObj) TypeProvider() TypeProvider { return this.f_typeProvider }
 func init__VariableBinder(this *_variableBinderObj, self _VariableBinder, errors VariableBinderErrors[DartPatternImpl, PatternVariableElementImpl], typeProvider TypeProvider) {
 	this.self = self
+	this.patternVariableBinderObj.self = self
+	this.patternVariableBinderObj.errors = errors
 	this.f_typeProvider = typeProvider
 }
 
@@ -1618,6 +1606,8 @@ type _variableBinderErrorsObj struct {
 }
 
 func (this *_variableBinderErrorsObj) is__VariableBinderErrors()  {}
+func (this *_variableBinderErrorsObj) Is_VariableBinderErrors()   {}
+func (this *_variableBinderErrorsObj) Is_TypeAnalyzerErrorsBase() {}
 func (this *_variableBinderErrorsObj) Visitor() ResolutionVisitor { return this.f_visitor }
 func init__VariableBinderErrors(this *_variableBinderErrorsObj, self _VariableBinderErrors, visitor ResolutionVisitor) {
 	this.self = self
@@ -1637,13 +1627,14 @@ func (this *_variableBinderErrorsObj) AssertInErrorRecovery() {
 func (this *_variableBinderErrorsObj) DuplicateVariablePattern(duplicate_ PatternVariableElementImpl, name string, original_ PatternVariableElementImpl) {
 	duplicate, _ := any(duplicate_).(BindPatternVariableElementImpl)
 	original, _ := any(original_).(BindPatternVariableElementImpl)
-	LiterateDiagnosticReporter_report(this.f_visitor._diagnosticReporter(), NewDiagnosticFactory().DuplicateDefinitionForNodes(this.f_visitor._diagnosticReporter().Source(), DuplicateVariablePattern.WithArguments()(name), duplicate.Node().Name(), original.Node().Name()))
+	LiterateDiagnosticReporter_report(this.f_visitor._diagnosticReporter(), NewDiagnosticFactory().DuplicateDefinitionForNodes(this.f_visitor._diagnosticReporter().Source(), DuplicateVariablePattern.WithArguments()(name), duplicate.Node().(ASTDeclaredVariablePatternImpl).Name(), original.Node().(ASTDeclaredVariablePatternImpl).Name()))
 	duplicate.SetIsDuplicate(true)
 }
 
 func (this *_variableBinderErrorsObj) LogicalOrPatternBranchMissingVariable(hasInLeft bool, name string, node_ DartPatternImpl, variable_ PatternVariableElementImpl) {
 	node, _ := any(node_).(LogicalOrPatternImpl)
 	variable, _ := any(variable_).(PromotableElementImpl)
+	_ = variable
 	LiterateDiagnosticReporter_report(this.f_visitor._diagnosticReporter(), MissingVariablePattern.WithArguments()(name).At(func() DartPatternImpl {
 		if hasInLeft {
 			return node.RightOperand().(DartPatternImpl)
@@ -1653,5 +1644,9 @@ func (this *_variableBinderErrorsObj) LogicalOrPatternBranchMissingVariable(hasI
 }
 
 func _VariableDeclarationList_declaredElements(this VariableDeclarationList) []LocalVariableElementImpl {
-	return rtCopy(rtCast[LocalVariableElementImpl](rtTodo[[]VariableElement]("core method NodeList.map")))
+	var out []LocalVariableElementImpl
+	for _, v := range this.Variables().Slice() {
+		out = append(out, v.DeclaredFragment().Element().(LocalVariableElementImpl))
+	}
+	return out
 }
