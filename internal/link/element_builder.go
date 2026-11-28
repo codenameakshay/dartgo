@@ -4,7 +4,11 @@
 
 package link
 
-import . "github.com/codenameakshay/dartgo/internal/model"
+import (
+	"github.com/codenameakshay/dartgo/internal/ast"
+	. "github.com/codenameakshay/dartgo/internal/model"
+	"github.com/codenameakshay/dartgo/internal/scanner"
+)
 
 type ElementBuilder interface {
 	BuildElements(parentChildFragments map[FragmentImpl][]FragmentImpl, topFragments map[LibraryFragmentImpl][]FragmentImpl)
@@ -127,7 +131,7 @@ func (this *elementBuilderObj) _buildInstanceElementMembers(parentChildFragments
 		}
 		var childFragments []FragmentImpl = func() []FragmentImpl {
 			var _l28 []FragmentImpl
-			for _, instanceFragment := range rtConvSlice[InstanceFragmentImpl, TypeParameterizedFragment](instanceElement.(InstanceElementImpl).Fragments()) {
+			for _, instanceFragment := range rtConvSlice[InstanceFragmentImpl, Fragment](instanceElement.(InstanceElementImpl).Fragments()) {
 				if parentChildFragments[instanceFragment] != nil {
 					_l28 = append(_l28, parentChildFragments[instanceFragment]...)
 				}
@@ -338,7 +342,7 @@ func (this *elementBuilderObj) _handleInstanceConstructorFragment(interfaceEleme
 		this.self._linkFormalParameters(fragment, lastFragment.(ConstructorFragmentImpl))
 		return
 	}
-	var element ConstructorElementImpl = NewConstructorElementImpl(fragment, rtPtr(fragment.Name()), this.f_libraryBuilder.References().DeclareMemberConstructor(interfaceElement.Reference().(MemberContainerReference), rtPtr(fragment.Name())))
+	var element ConstructorElementImpl = NewConstructorElementImpl(fragment, fragment.Name(), this.f_libraryBuilder.References().DeclareMemberConstructor(interfaceElement.Reference().(MemberContainerReference), fragment.Name()))
 	this.f__executableElements = append(this.f__executableElements, element)
 	if fragment.IsAugmentation() && lastFragment != nil {
 		element.SetPreviousFragmentOfDifferentKind(lastFragment)
@@ -353,7 +357,7 @@ func (this *elementBuilderObj) _handleInstanceFieldFragment(instanceElement Inst
 		var augmentationImplicit ImplicitEnumNodes = rtMapRemove[EnumFragmentImpl, ImplicitEnumNodes](implicitsMap, instanceFragment.(EnumFragmentImpl))
 		var firstFragment EnumFragmentImpl = instanceFragment.(EnumFragmentImpl).Element().(EnumElementImpl).FirstFragment().(EnumFragmentImpl)
 		var firstImplicit ImplicitEnumNodes = implicitsMap[firstFragment]
-		firstImplicit.ValuesInitializer().AddElements(augmentationImplicit.ValuesInitializer().Elements())
+		firstImplicit.ValuesInitializer().AddElements(augmentationImplicit.ValuesInitializer().Elements().Slice())
 		return firstImplicit.ValuesFragment()
 	}
 	instanceFragment.AddField(fieldFragment)
@@ -849,14 +853,10 @@ func (this *elementBuilderObj) _linkFormalParameters(currentFragment ExecutableF
 	currentParameters = rtConvSlice[FormalParameterFragmentImpl, FormalParameterFragment](currentFragment.FormalParameters())
 	previousPositionalSize = getPositionalSize(previousParameters)
 	currentPositionalSize = getPositionalSize(currentParameters)
-	_d63 := rtTodo[Rec_F0_FormalParameterFragmentImpl_F1_Fo_190d83f1]("core method List.splitAt")
-	_ = _d63
-	var previousPositional []FormalParameterFragmentImpl = _d63.F0
-	var previousNamed []FormalParameterFragmentImpl = _d63.F1
-	_d64 := rtTodo[Rec_F0_FormalParameterFragmentImpl_F1_Fo_190d83f1]("core method List.splitAt")
-	_ = _d64
-	var currentPositionalResult []FormalParameterFragmentImpl = _d64.F0
-	var currentNamedResult []FormalParameterFragmentImpl = _d64.F1
+	previousPositional := append([]FormalParameterFragmentImpl{}, previousParameters[:previousPositionalSize]...)
+	previousNamed := append([]FormalParameterFragmentImpl{}, previousParameters[previousPositionalSize:]...)
+	currentPositionalResult := append([]FormalParameterFragmentImpl{}, currentParameters[:currentPositionalSize]...)
+	currentNamedResult := append([]FormalParameterFragmentImpl{}, currentParameters[currentPositionalSize:]...)
 	var hasSyntheticCurrentParameter bool = false
 	for len(currentPositionalResult) < len(previousPositional) {
 		var previousParameter FormalParameterFragmentImpl = previousPositional[len(currentPositionalResult)]
@@ -867,26 +867,36 @@ func (this *elementBuilderObj) _linkFormalParameters(currentFragment ExecutableF
 	for i := 0; i < len(currentPositionalResult); i++ {
 		previousPositional[i].AddFragment(currentPositionalResult[i])
 	}
-	var previousNamedMap map[*string][]FormalParameterFragmentImpl = map[*string][]FormalParameterFragmentImpl{}
+	nameKey := func(name *string) string {
+		if name == nil {
+			return "\x00"
+		}
+		return *name
+	}
+	var previousNamedKeys []string
+	previousNamedMap := map[string][]FormalParameterFragmentImpl{}
 	for _, previousParameter := range previousNamed {
-		_ = previousParameter
-		rtTodo[struct{}]("core method Map.add")
+		key := nameKey(previousParameter.Name())
+		if _, ok := previousNamedMap[key]; !ok {
+			previousNamedKeys = append(previousNamedKeys, key)
+		}
+		previousNamedMap[key] = append(previousNamedMap[key], previousParameter)
 	}
 	for _, currentParameter := range currentNamedResult {
-		var previousParameter FormalParameterFragmentImpl = func() FormalParameterFragmentImpl {
-			if _t65 := previousNamedMap[currentParameter.Name()]; _t65 != nil {
-				return rtTodo[FormalParameterFragmentImpl]("core method List.removeFirstOrNull")
-			}
-			return nil
-		}()
+		var previousParameter FormalParameterFragmentImpl
+		key := nameKey(currentParameter.Name())
+		if list := previousNamedMap[key]; len(list) > 0 {
+			previousParameter = list[0]
+			previousNamedMap[key] = list[1:]
+		}
 		if previousParameter != nil {
 			previousParameter.AddFragment(currentParameter)
 		} else {
 			growPrecedingFragmentsWithNamed(currentParameter)
 		}
 	}
-	for _, previousParameters := range rtValues(previousNamedMap) {
-		for _, previousParameter := range previousParameters {
+	for _, key := range previousNamedKeys {
+		for _, previousParameter := range previousNamedMap[key] {
 			var syntheticParameter FormalParameterFragmentImpl = createSyntheticFragment(previousParameter)
 			previousParameter.AddFragment(syntheticParameter)
 			currentNamedResult = append(currentNamedResult, syntheticParameter)
@@ -1048,7 +1058,7 @@ type FragmentBuilder interface {
 	_addChildFragment(child FragmentImpl)
 	_buildExecutableElementChildren(formalParameters FormalParameterList, fragment ExecutableFragmentImpl, typeParameters TypeParameterList)
 	_buildFunctionTypedParameterSuffix(fragment FormalParameterFragmentImpl, suffix FunctionTypedFormalParameterSuffix)
-	_buildMetadata(nodeList []ASTAnnotationImpl) MetadataImpl
+	_buildMetadata(nodeList NodeListImpl[ASTAnnotationImpl]) MetadataImpl
 	_getFragmentName(nameToken ASTToken) *string
 	_withEnclosing(context _EnclosingContext, f func())
 	_libraryBuilder() LibBuilder
@@ -1121,13 +1131,13 @@ func (this *fragmentBuilderObj) BuildDirectives(unit CompilationUnitImpl) {
 
 func (this *fragmentBuilderObj) BuildLibraryMetadata(unit CompilationUnitImpl) {
 	var libraryElement LibraryElementImpl = this.f__libraryBuilder.Element()
-	var libraryDirective LibraryDirectiveImpl = rtFirstOrNull(rtTodo[[]LibraryDirectiveImpl]("core method NodeListImpl.whereType"))
+	var libraryDirective LibraryDirectiveImpl = rtFirstOrNull(rtWhereType[LibraryDirectiveImpl](unit.Directives().Slice()))
 	if libraryDirective != nil {
 		libraryDirective.SetElement(libraryElement)
 		libraryElement.SetMetadata(this.self._buildMetadata(libraryDirective.Metadata()))
 		return
 	}
-	var firstDirective DirectiveImpl = rtFirstOrNull(unit.Directives())
+	var firstDirective DirectiveImpl = unit.Directives().FirstOrNull()
 	if firstDirective != nil {
 		var firstDirectiveMetadata MetadataImpl
 		switch tsv := any(firstDirective).(type) {
@@ -1256,7 +1266,7 @@ func (this *fragmentBuilderObj) VisitConstructorDeclaration(node ConstructorDecl
 	fragment.SetIsConst(node.ConstKeyword() != nil)
 	fragment.SetIsExternal(node.ExternalKeyword() != nil)
 	fragment.SetIsFactory(node.FactoryKeyword() != nil)
-	fragment.SetIsRedirecting(rtAsNil[ConstructorNameImpl](node.RedirectedConstructor()) != nil || rtTodo[bool]("core method NodeListImpl.any"))
+	fragment.SetIsRedirecting(rtAsNil[ConstructorNameImpl](node.RedirectedConstructor()) != nil || node.Initializers().Any(func(e ASTConstructorInitializer) bool { return rtIs[RedirectingConstructorInvocation](e) }))
 	fragment.SetIsComplete(node.IsComplete())
 	fragment.SetMetadata(this.self._buildMetadata(node.Metadata()))
 	fragment.SetTypeName(func() *string {
@@ -1269,7 +1279,7 @@ func (this *fragmentBuilderObj) VisitConstructorDeclaration(node ConstructorDecl
 		fragment.SetIsConst(true)
 	}
 	if fragment.IsConst() || fragment.IsFactory() {
-		fragment.SetConstantInitializers(node.Initializers())
+		fragment.SetConstantInitializers(rtConvSlice[ConstructorInitializer, ASTConstructorInitializer](node.Initializers().Slice()))
 	}
 	node.SetDeclaredFragment(fragment)
 	this.self._linker().SetFragmentNode(fragment, node)
@@ -1303,7 +1313,7 @@ func (this *fragmentBuilderObj) VisitEnumDeclaration(node EnumDeclarationImpl) {
 	this.self._withEnclosing(holder, func() {
 		var valuesElements []ASTSimpleIdentifierImpl = []ASTSimpleIdentifierImpl{}
 		var valuesNames map[string]struct{} = map[string]struct{}{}
-		for _, constant := range node.Body().(EnumBodyImpl).Constants() {
+		for _, constant := range node.Body().(EnumBodyImpl).Constants().Slice() {
 			var nameToken ASTToken = constant.Name()
 			var name string = nameToken.Lexeme()
 			var field FieldFragmentImpl = func() FieldFragmentImpl {
@@ -1336,7 +1346,7 @@ func (this *fragmentBuilderObj) VisitEnumDeclaration(node EnumDeclarationImpl) {
 				}
 				return nil
 			}()
-			var initializer InstanceCreationExpressionImpl = NewInstanceCreationExpressionImpl(func() ArgumentListImpl {
+			var initializer InstanceCreationExpressionImpl = ast.NewInstanceCreationExpression(func() ArgumentListImpl {
 				if _v90 := func() ArgumentListImpl {
 					if _t91 := constantArguments; _t91 != nil {
 						return _t91.ArgumentList()
@@ -1345,10 +1355,10 @@ func (this *fragmentBuilderObj) VisitEnumDeclaration(node EnumDeclarationImpl) {
 				}(); _v90 != nil {
 					return _v90
 				}
-				return NewArgumentListImpl([]ArgumentImpl{}, Tokens_openParenthesis(), Tokens_closeParenthesis())
-			}(), NewConstructorNameImpl(func() ASTSimpleIdentifierImpl {
+				return ast.NewArgumentList([]ArgumentImpl{}, Tokens_openParenthesis(), Tokens_closeParenthesis())
+			}(), ast.NewConstructorName(func() ASTSimpleIdentifierImpl {
 				if constructorName != nil {
-					return NewSimpleIdentifierImpl(NewStringToken(TokenType_STRING, (*constructorName), -1, nil))
+					return ast.NewSimpleIdentifier(newStringToken(scanner.TokenTypeString, (*constructorName), -1, nil))
 				}
 				return nil
 			}(), func() ASTToken {
@@ -1356,7 +1366,7 @@ func (this *fragmentBuilderObj) VisitEnumDeclaration(node EnumDeclarationImpl) {
 					return Tokens_period()
 				}
 				return nil
-			}(), NewNamedTypeImpl(nil, NewStringToken(TokenType_STRING, func() string {
+			}(), ast.NewNamedType(nil, newStringToken(scanner.TokenTypeString, func() string {
 				if _v92 := fragment.Name(); _v92 != nil {
 					return *_v92
 				}
@@ -1367,15 +1377,15 @@ func (this *fragmentBuilderObj) VisitEnumDeclaration(node EnumDeclarationImpl) {
 				}
 				return nil
 			}())), nil, nil)
-			var variableDeclaration VariableDeclarationImpl = NewVariableDeclarationImpl(nil, Tokens_eq(), initializer, []ASTAnnotationImpl{}, NewStringToken(TokenType_STRING, name, -1, nil))
+			var variableDeclaration VariableDeclarationImpl = ast.NewVariableDeclaration(nil, Tokens_eq(), initializer, []ASTAnnotationImpl{}, newStringToken(scanner.TokenTypeString, name, -1, nil))
 			constant.SetDeclaredFragment(field)
 			variableDeclaration.SetDeclaredFragment(field)
-			_ = NewVariableDeclarationListImpl(nil, nil, nil, nil, nil, []VariableDeclarationImpl{variableDeclaration})
+			_ = ast.NewVariableDeclarationList(nil, nil, nil, nil, nil, []VariableDeclarationImpl{variableDeclaration})
 			this.self._linker().SetFragmentNode(field, variableDeclaration)
 			this.self._addChildFragment(field)
-			AstNodeImpl_linkNodeTokens(initializer)
+			ast.LinkNodeTokens(initializer)
 			field.SetConstantInitializer(initializer)
-			valuesElements = append(valuesElements, NewSimpleIdentifierImpl(NewStringToken(TokenType_STRING, name, -1, nil)))
+			valuesElements = append(valuesElements, ast.NewSimpleIdentifier(newStringToken(scanner.TokenTypeString, name, -1, nil)))
 			rtSetAdd[string](valuesNames, name)
 		}
 		var valuesField FieldFragmentImpl = func() FieldFragmentImpl {
@@ -1385,22 +1395,22 @@ func (this *fragmentBuilderObj) VisitEnumDeclaration(node EnumDeclarationImpl) {
 			_c94.SetIsOriginEnumValues(true)
 			return _c94
 		}()
-		var initializer ListLiteralImpl = NewListLiteralImpl(nil, rtConvSlice[CollectionElementImpl, ASTSimpleIdentifierImpl](valuesElements), Tokens_openSquareBracket(), Tokens_closeSquareBracket(), nil)
-		AstNodeImpl_linkNodeTokens(initializer)
+		var initializer ListLiteralImpl = ast.NewListLiteral(nil, rtConvSlice[CollectionElementImpl, ASTSimpleIdentifierImpl](valuesElements), Tokens_openSquareBracket(), Tokens_closeSquareBracket(), nil)
+		ast.LinkNodeTokens(initializer)
 		valuesField.SetConstantInitializer(initializer)
-		var variableDeclaration VariableDeclarationImpl = NewVariableDeclarationImpl(nil, Tokens_eq(), initializer, []ASTAnnotationImpl{}, NewStringToken(TokenType_STRING, "values", -1, nil))
-		var valuesTypeNode NamedTypeImpl = NewNamedTypeImpl(nil, NewStringToken(TokenType_STRING, "List", -1, nil), nil, NewTypeArgumentListImpl([]TypeAnnotationImpl{NewNamedTypeImpl(nil, NewStringToken(TokenType_STRING, func() string {
+		var variableDeclaration VariableDeclarationImpl = ast.NewVariableDeclaration(nil, Tokens_eq(), initializer, []ASTAnnotationImpl{}, newStringToken(scanner.TokenTypeString, "values", -1, nil))
+		var valuesTypeNode NamedTypeImpl = ast.NewNamedType(nil, newStringToken(scanner.TokenTypeString, "List", -1, nil), nil, ast.NewTypeArgumentList([]TypeAnnotationImpl{ast.NewNamedType(nil, newStringToken(scanner.TokenTypeString, func() string {
 			if _v95 := fragment.Name(); _v95 != nil {
 				return *_v95
 			}
 			return ""
 		}(), -1, nil), nil, nil)}, Tokens_lt(), Tokens_gt()))
-		_ = NewVariableDeclarationListImpl(nil, Tokens_const_(), nil, nil, valuesTypeNode, []VariableDeclarationImpl{variableDeclaration})
+		_ = ast.NewVariableDeclarationList(nil, Tokens_const_(), nil, nil, valuesTypeNode, []VariableDeclarationImpl{variableDeclaration})
 		this.self._linker().SetFragmentNode(valuesField, variableDeclaration)
 		this.self._addChildFragment(valuesField)
 		this.f__libraryBuilder.ImplicitEnumNodes()[fragment] = NewImplicitEnumNodes(fragment, valuesField, initializer, valuesNames, variableDeclaration, valuesTypeNode)
 		acceptNode(this.self, node.NamePart().(ClassNamePartImpl))
-		for _, member := range node.Body().(EnumBodyImpl).Members() {
+		for _, member := range node.Body().(EnumBodyImpl).Members().Slice() {
 			member.Accept(this.self)
 		}
 	})
@@ -1434,7 +1444,7 @@ func (this *fragmentBuilderObj) VisitExtensionDeclaration(node ExtensionDeclarat
 				acceptNode(this.self, _t96)
 			}
 		}()
-		for _, member := range node.Body().(ClassBodyImpl).Members() {
+		for _, member := range node.Body().(ClassBodyImpl).Members().Slice() {
 			member.Accept(this.self)
 		}
 	})
@@ -1526,7 +1536,7 @@ func (this *fragmentBuilderObj) VisitFieldFormalParameter(node FieldFormalParame
 			name2 = rtPtr((*publicName))
 		}
 	}
-	var fragment FieldFormalParameterFragmentImpl = NewFieldFormalParameterFragmentImpl(nil, name2, nil, node.Kind(), privateName)
+	var fragment FieldFormalParameterFragmentImpl = NewFieldFormalParameterFragmentImpl(nil, name2, nil, modelParameterKind(node.Kind()), privateName)
 	this.self._linker().SetFragmentNode(fragment, node)
 	this.f__enclosingContext.AddParameter(fragment)
 	fragment.SetConstantInitializer(func() ASTExpressionImpl {
@@ -1838,14 +1848,14 @@ func (this *fragmentBuilderObj) VisitPrimaryConstructorDeclaration(node PrimaryC
 			var body PrimaryConstructorBodyImpl = _s119
 			fragment.SetMetadata(this.self._buildMetadata(body.Metadata()))
 			if fragment.IsConst() {
-				fragment.SetConstantInitializers(body.Initializers())
+				fragment.SetConstantInitializers(rtConvSlice[ConstructorInitializer, ASTConstructorInitializer](body.Initializers().Slice()))
 			}
 		}
 	}
 	var formalParameters NodeListImpl[FormalParameterImpl] = node.FormalParameters().Parameters()
 	var isFirstFormalExtensionTypeRepresentation bool = false
 	if rtIs[ExtensionTypeDeclarationImpl](parent) {
-		var firstFormalParameter FormalParameterImpl = rtFirstOrNull(formalParameters)
+		var firstFormalParameter FormalParameterImpl = formalParameters.FirstOrNull()
 		isFirstFormalExtensionTypeRepresentation = rtIs[RegularFormalParameterImpl](firstFormalParameter)
 		if !isFirstFormalExtensionTypeRepresentation {
 			var fieldFragment FieldFragmentImpl = NewFieldFragmentImpl(nil)
@@ -1855,9 +1865,7 @@ func (this *fragmentBuilderObj) VisitPrimaryConstructorDeclaration(node PrimaryC
 			this.self._addChildFragment(fieldFragment)
 		}
 	}
-	for _, _e120 := range rtTodo[[]Rec_F0_int_F1_FormalParameterImpl]("core property NodeListImpl.indexed") {
-		var i int = _e120.F0
-		var formalParameter FormalParameterImpl = _e120.F1
+	for i, formalParameter := range formalParameters.Slice() {
 		if !(rtIs[RegularFormalParameterImpl](formalParameter)) {
 			continue
 		}
@@ -1881,7 +1889,7 @@ func (this *fragmentBuilderObj) VisitPrimaryConstructorDeclaration(node PrimaryC
 					formalParameterName = rtPtr((*publicName))
 				}
 			}
-			var formalFragment FieldFormalParameterFragmentImpl = NewFieldFormalParameterFragmentImpl(nil, formalParameterName, nil, formalParameter.(RegularFormalParameterImpl).Kind(), formalParameterPrivateName)
+			var formalFragment FieldFormalParameterFragmentImpl = NewFieldFormalParameterFragmentImpl(nil, formalParameterName, nil, modelParameterKind(formalParameter.(RegularFormalParameterImpl).Kind()), formalParameterPrivateName)
 			formalFragment.SetIsDeclaring(true)
 			this.self._linker().DeclaringFormalParameters()[formalParameter.(RegularFormalParameterImpl)] = NewDeclaringFormalParameterInfo(fieldFragment, formalFragment, formalParameter.(RegularFormalParameterImpl))
 		}
@@ -1917,7 +1925,7 @@ func (this *fragmentBuilderObj) VisitRegularFormalParameter(node RegularFormalPa
 		fragment = declaringFormalInfo.FormalFragment()
 	} else {
 		var name *string = this.self._getFragmentName(node.Name())
-		fragment = NewFormalParameterFragmentImpl(nil, name, nil, node.Kind())
+		fragment = NewFormalParameterFragmentImpl(nil, name, nil, modelParameterKind(node.Kind()))
 	}
 	this.self._linker().SetFragmentNode(fragment, node)
 	this.f__enclosingContext.AddParameter(fragment)
@@ -1944,7 +1952,7 @@ func (this *fragmentBuilderObj) VisitRegularFormalParameter(node RegularFormalPa
 func (this *fragmentBuilderObj) VisitSuperFormalParameter(node SuperFormalParameterImpl) {
 	var nameToken ASTToken = node.Name()
 	var name2 *string = this.self._getFragmentName(nameToken)
-	var fragment SuperFormalParameterFragmentImpl = NewSuperFormalParameterFragmentImpl(nil, name2, nil, node.Kind())
+	var fragment SuperFormalParameterFragmentImpl = NewSuperFormalParameterFragmentImpl(nil, name2, nil, modelParameterKind(node.Kind()))
 	this.self._linker().SetFragmentNode(fragment, node)
 	this.f__enclosingContext.AddParameter(fragment)
 	fragment.SetConstantInitializer(func() ASTExpressionImpl {
@@ -2063,13 +2071,13 @@ func (this *fragmentBuilderObj) _buildFunctionTypedParameterSuffix(fragment Form
 	}
 }
 
-func (this *fragmentBuilderObj) _buildMetadata(nodeList []ASTAnnotationImpl) MetadataImpl {
-	var length int = len(nodeList)
+func (this *fragmentBuilderObj) _buildMetadata(nodeList NodeListImpl[ASTAnnotationImpl]) MetadataImpl {
+	var length int = nodeList.Length()
 	if length == 0 {
 		return NewMetadataImpl([]ElementAnnotationImpl{})
 	}
 	return NewMetadataImpl(rtGenerate[ElementAnnotationImpl](length, func(index int) ElementAnnotationImpl {
-		return NewElementAnnotationImpl(this.f__libraryFragment, nodeList[index])
+		return NewElementAnnotationImpl(this.f__libraryFragment, nodeList.At(index))
 	}))
 }
 

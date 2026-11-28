@@ -646,19 +646,19 @@ type _MixinInference interface {
 	is__MixinInference()
 }
 type _mixinInferenceObj struct {
-	self                   _MixinInference
-	f_element              InterfaceElementImpl
-	f_typeSystem           TypeSystemImpl
-	f_featureSet           FeatureSet
-	f_classType            InterfaceType
-	f_interfacesMerger     InterfacesMerger
+	self               _MixinInference
+	f_element          InterfaceElementImpl
+	f_typeSystem       TypeSystemImpl
+	f_featureSet       FeatureSet
+	f_classType        InterfaceType
+	f_interfacesMerger InterfacesMerger
 }
 
-func (this *_mixinInferenceObj) is__MixinInference()           {}
-func (this *_mixinInferenceObj) Element() InterfaceElementImpl { return this.f_element }
-func (this *_mixinInferenceObj) TypeSystem() TypeSystemImpl    { return this.f_typeSystem }
-func (this *_mixinInferenceObj) FeatureSet() FeatureSet        { return this.f_featureSet }
-func (this *_mixinInferenceObj) ClassType() InterfaceType      { return this.f_classType }
+func (this *_mixinInferenceObj) is__MixinInference()                    {}
+func (this *_mixinInferenceObj) Element() InterfaceElementImpl          { return this.f_element }
+func (this *_mixinInferenceObj) TypeSystem() TypeSystemImpl             { return this.f_typeSystem }
+func (this *_mixinInferenceObj) FeatureSet() FeatureSet                 { return this.f_featureSet }
+func (this *_mixinInferenceObj) ClassType() InterfaceType               { return this.f_classType }
 func (this *_mixinInferenceObj) InterfacesMerger() InterfacesMerger     { return this.f_interfacesMerger }
 func (this *_mixinInferenceObj) SetInterfacesMerger(v InterfacesMerger) { this.f_interfacesMerger = v }
 func init__MixinInference(this *_mixinInferenceObj, self _MixinInference, element InterfaceElementImpl, featureSet FeatureSet) {
