@@ -317,17 +317,6 @@ func (r *runner) prepare(ctx context.Context, files []TestFile, chunks [][]Item)
 		return fmt.Errorf("no .dart_tool/package_config.json found from package root %s", r.opts.Root)
 	}
 	toolsConfig := filepath.Join(r.env.FlutterRoot, "packages", "flutter_tools", ".dart_tool", "package_config.json")
-	sum := fileSum(projectConfig) + fileSum(toolsConfig)
-	marker := filepath.Join(r.dir, cacheName, "project-packages")
-	known, _ := os.ReadFile(marker)
-	preferProject := sum != "" && string(known) == sum
-	replaced, err := mergePackageConfig(projectConfig, toolsConfig, r.pc, !preferProject)
-	if err != nil {
-		return err
-	}
-	if r.opts.Verbose && len(replaced) > 0 {
-		fmt.Fprintf(r.opts.Err, "using flutter_tools' newer copy of %v for test_core\n", replaced)
-	}
 	rootSrc := filepath.Join(r.dir, "root.dart")
 	rootDill := filepath.Join(r.dir, "root.dill")
 	if err := os.WriteFile(rootSrc, []byte(GenerateRoot()), 0o644); err != nil {
@@ -372,18 +361,24 @@ func (r *runner) prepare(ctx context.Context, files []TestFile, chunks [][]Item)
 		return r.env.Compile(ctx, r.dir, filepath.Join(r.dir, cacheName), r.pc, scripts, r.opts.Defines, lock)
 	}
 	err = compile()
-	var compileErr *CompileError
-	if errors.As(err, &compileErr) && len(replaced) > 0 && ctx.Err() == nil {
-		if _, mergeErr := mergePackageConfig(projectConfig, toolsConfig, r.pc, false); mergeErr == nil {
-			if r.opts.Verbose {
-				fmt.Fprintf(r.opts.Err, "compile failed with flutter_tools' copy of %v; retrying with the project's\n", replaced)
-			}
-			if err = compile(); err == nil && sum != "" && os.MkdirAll(filepath.Dir(marker), 0o755) == nil {
-				_ = os.WriteFile(marker, []byte(sum), 0o644)
-			}
+	var failed *CompileError
+	if !errors.As(err, &failed) || ctx.Err() != nil || !projectFirst && len(replaced) == 0 {
+		return err
+	}
+	secondReplaced, mergeErr := mergePackageConfig(project, tools, r.pc, projectFirst)
+	if mergeErr != nil || projectFirst && len(secondReplaced) == 0 {
+		return err
+	}
+	if r.opts.Verbose {
+		fmt.Fprintln(r.opts.Err, "compile failed; retrying with the other package config")
+	}
+	if err = compile(); err == nil {
+		if projectFirst {
+			_ = os.Remove(marker)
+		} else if os.MkdirAll(filepath.Dir(marker), 0o755) == nil {
+			_ = os.WriteFile(marker, []byte(key), 0o644)
 		}
 	}
-	r.report.Compile = time.Since(t)
 	return err
 }
 
@@ -399,6 +394,24 @@ func (r *runner) writeErr(format string, args ...any) {
 	r.printMu.Lock()
 	defer r.printMu.Unlock()
 	fmt.Fprintf(r.opts.Err, format, args...)
+	err = r.compileWithPackages(ctx, projectConfig, toolsConfig, lock, compile)
+	r.report.Compile = time.Since(t)
+	return err
+}
+
+func (r *runner) compileWithPackages(ctx context.Context, project, tools, lock string, compile func() error) error {
+	graph := filepath.Join(filepath.Dir(tools), "package_graph.json")
+	key := r.env.FlutterRoot + "\n" + fmt.Sprintln(r.env.Version) + fileSum(project) + fileSum(tools) + fileSum(graph) + fileSum(lock)
+	marker := filepath.Join(r.dir, cacheName, "project-packages")
+	known, _ := os.ReadFile(marker)
+	projectFirst := string(known) == key
+	replaced, err := mergePackageConfig(project, tools, r.pc, !projectFirst)
+	if err != nil {
+		return err
+	}
+	if r.opts.Verbose && len(replaced) > 0 {
+		fmt.Fprintf(r.opts.Err, "using flutter_tools' newer copy of %v for test_core\n", replaced)
+	}
 }
 
 func (r *runner) args(events string) []string {

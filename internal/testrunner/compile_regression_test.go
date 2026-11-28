@@ -263,6 +263,72 @@ func TestCompileInvalidatesWarmCacheForLockfileAndDefines(t *testing.T) {
 	assertColdInvocation(t, log, "dart define changed")
 }
 
+func TestRememberedPackageConfigDoesNotPreventRetry(t *testing.T) {
+	root := t.TempDir()
+	project := filepath.Join(root, "project.json")
+	tools := filepath.Join(root, "tools.json")
+	lock := filepath.Join(root, "pubspec.lock")
+	for path, content := range map[string]string{
+		project: `{"packages":[{"name":"analyzer","rootUri":"file:///cache/hosted/pub.dev/analyzer-1.0.0/"}]}`,
+		tools:   `{"packages":[{"name":"analyzer","rootUri":"file:///cache/hosted/pub.dev/analyzer-2.0.0/"}]}`,
+		filepath.Join(root, "package_graph.json"): `{"packages":[{"name":"test_core","dependencies":["analyzer"]}]}`,
+		lock: "initial lock",
+	} {
+		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	r := &runner{dir: root, pc: filepath.Join(root, "merged.json")}
+	run := func(wanted string) string {
+		t.Helper()
+		var attempts []string
+		err := r.compileWithPackages(context.Background(), project, tools, lock, func() error {
+			b, err := os.ReadFile(r.pc)
+			if err != nil {
+				return err
+			}
+			actual := "tools"
+			if strings.Contains(string(b), "analyzer-1.0.0") {
+				actual = "project"
+			}
+			attempts = append(attempts, actual)
+			if actual != wanted {
+				return &CompileError{Diagnostics: "fixture requires " + wanted}
+			}
+			return nil
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return strings.Join(attempts, ",")
+	}
+	if got := run("project"); got != "tools,project" {
+		t.Fatalf("first compile attempts %q", got)
+	}
+	if got := run("tools"); got != "project,tools" {
+		t.Fatalf("stale preference prevented the SDK retry: %q", got)
+	}
+	if got := run("project"); got != "tools,project" {
+		t.Fatalf("SDK success did not clear the preference: %q", got)
+	}
+	if err := os.WriteFile(lock, []byte("changed lock"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if got := run("tools"); got != "tools" {
+		t.Fatalf("lockfile change did not invalidate the preference: %q", got)
+	}
+}
+
+func TestPackageConfigWithoutNameIsAnError(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "package_config.json")
+	if err := os.WriteFile(path, []byte(`{"packages":[{"rootUri":"../"}]}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := readPackages(path); err == nil {
+		t.Fatal("malformed package config would panic during merging")
+	}
+}
+
 func TestCompileRetriesColdAfterWarmIncrementalFailure(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("fake frontend uses a POSIX shell")
