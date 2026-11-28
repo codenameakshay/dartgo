@@ -10,6 +10,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"sync"
 	"testing"
 
 	"github.com/codenameakshay/dartgo/internal/features"
@@ -109,6 +110,85 @@ func TestLeanMatchesFull(t *testing.T) {
 			t.Errorf("%s: override differs on fallback: %v vs %v", name, gotV, wantV)
 		}
 		t.Logf("%s: %q", name, why)
+	}
+}
+
+func TestLeanResultsSurviveBufferReuse(t *testing.T) {
+	sources := []string{
+		"// @dart=3.9\n/// @docImport 'doc.dart' if (flag == 'yes') 'alt_doc.dart' as doc show Doc hide Private;\n@Annotation()\nlibrary owned;\n" +
+			"import 'dart:core' as core;\nimport r'primary.dart' if (feature == 'on') 'conditional.dart' deferred as pref show Public, API hide Private;\n" +
+			"export 'export.dart' if (feature.flag) 'alt_export.dart' show Exported;\npart 'part.dart';\n",
+		"/**\n * @docImport 'named_doc.dart' as named show Name;\n */\npart of owned;\n",
+		"/// @docImport 'uri_doc.dart' as uri hide Hidden;\npart of 'owner.dart';\n",
+	}
+	type result struct {
+		got, want   *Unlinked
+		gotV, wantV *features.Version
+	}
+	buf := make([]byte, 1024)
+	var results []result
+	for _, source := range sources {
+		data := buf[:copy(buf, source)]
+		got, gotV, why := leanFor(data)
+		if why != leanOK {
+			t.Fatalf("fixture did not use the lean path: %s", why)
+		}
+		want, wantV := fullRead([]byte(source))
+		results = append(results, result{got, want, gotV, wantV})
+	}
+	if len(results[0].want.LibraryDocs) != 1 || len(results[1].want.PartOfNameDocs) != 1 || len(results[2].want.PartOfURIDocs) != 1 {
+		t.Fatalf("fixtures must exercise each doc import location: %d, %d, %d", len(results[0].want.LibraryDocs), len(results[1].want.PartOfNameDocs), len(results[2].want.PartOfURIDocs))
+	}
+	start := make(chan struct{})
+	var wg sync.WaitGroup
+	wg.Add(1)
+	go func() {
+		defer wg.Done()
+		<-start
+		for range 100 {
+			for i := range buf {
+				buf[i] = 'Z'
+			}
+		}
+	}()
+	close(start)
+	check := func() {
+		for i, r := range results {
+			if !reflect.DeepEqual(r.got, r.want) || !reflect.DeepEqual(r.gotV, r.wantV) {
+				t.Errorf("source %d changed after buffer reuse\nlean:\n%s\nfull:\n%s", i, dump(r.got), dump(r.want))
+			}
+		}
+	}
+	for range 20 {
+		check()
+	}
+	wg.Wait()
+	check()
+}
+
+func TestLeanFallsBackForLateDirectives(t *testing.T) {
+	for _, source := range []string{
+		"class A {} @marker import 'a.dart';",
+		"class A {} @marker export 'a.dart';",
+		"class A {} augment part 'a.dart';",
+		"class A {} import\f'a.dart';",
+		"class A {} import missing;",
+	} {
+		want, _ := fullRead([]byte(source))
+		if len(want.Imports)+len(want.Exports)+len(want.Parts) == 0 {
+			t.Errorf("reference did not find a directive in %q", source)
+			continue
+		}
+		if _, _, why := leanFor([]byte(source)); why == leanOK {
+			t.Errorf("lean accepted %q without the late directive", source)
+		}
+	}
+}
+
+func TestLeanIgnoresDirectiveTextInCommentsAndStrings(t *testing.T) {
+	source := "class A {}\n/* example:\nimport 'example.dart';\n*/\nconst example = '''\nexport 'example.dart';\n''';\n"
+	if _, _, why := leanFor([]byte(source)); why != leanOK {
+		t.Fatalf("lean fell back for comment or string text: %s", why)
 	}
 }
 
