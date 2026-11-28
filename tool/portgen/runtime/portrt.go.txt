@@ -1535,6 +1535,15 @@ func (m *rtOrderedMap[K, V]) Clear() {
 	m.idx, m.keys, m.vals, m.dead, m.n = nil, nil, nil, nil, 0
 }
 
+// rtMapFromGoKeyed takes a Go map with the key order its hand-written package kept next to it.
+func rtMapFromGoKeyed[K comparable, V any](m map[K]V, keys []K) *rtOrderedMap[K, V] {
+	r := rtNewOrderedMap[K, V]()
+	for _, k := range keys {
+		r.Put(k, m[k])
+	}
+	return r
+}
+
 // rtMapFromGo takes a Go map from a hand-written package; its iteration order is already lost.
 func rtMapFromGo[K comparable, V any](m map[K]V) *rtOrderedMap[K, V] {
 	if m == nil {

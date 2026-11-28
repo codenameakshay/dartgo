@@ -307,7 +307,7 @@ func (this *Parser) ParsePrimaryConstructorBody(token *scanner.Token) *scanner.T
 		this.ReportRecoverableError(next, diag.PrimaryConstructorBodyWithModifier.WithArguments(modifier))
 	}
 	token = this.ParseAsyncModifierOpt(token)
-	token = this.ParseFunctionBody(token, false, this.InPlainSync())
+	token = this.parseDeclarationBody(token, this.InPlainSync(), false)
 	this.Listener.EndPrimaryConstructorBody(beginToken, func() *scanner.Token {
 		if _t := beforeInitializers; _t != nil {
 			return _t.Next

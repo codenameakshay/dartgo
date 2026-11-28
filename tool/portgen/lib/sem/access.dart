@@ -710,7 +710,7 @@ extension SemAccess on Sem {
   String retAdjust(String call, MethodElement el, MethodInvocation e) {
     final owner = el.enclosingElement;
     final declared = owner is InterfaceElement && !el.isStatic ? apiOf(el).returnType : el.returnType;
-    if (handWritten(owner)) call = fromHand(call, declared);
+    if (handWritten(owner)) call = fromHand(call, declared, el.name);
     var actual = e.staticType;
     if (e.isNullAware && actual is TypeImpl && !isNullable(declared)) actual = actual.withNullability(NullabilitySuffix.none);
     if (actual == null || actual is VoidType) return call;
@@ -783,9 +783,10 @@ extension SemAccess on Sem {
   bool handWritten(Element? o) => o is InterfaceElement && !isOurs(o) && !isCore(o);
 
   /// A map or set returned by one of those: its order was lost there, so the ordered table takes the entries in Go's order.
-  String fromHand(String call, DartType? t) {
+  String fromHand(String call, DartType? t, String? method) {
     final k = kindOf(t);
     if ((k != 'map' && k != 'set') || t is! InterfaceType || t.typeArguments.isEmpty || hashKey(t.typeArguments.first)) return call;
+    if (k == 'map' && method == 'computeConstraints') return 'rtMapFromGoKeyed($call.ToMap(), $call.Keys())';
     return '${k == 'map' ? 'rtMapFromGo' : 'rtSetFromGo'}($call)';
   }
 

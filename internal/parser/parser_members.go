@@ -320,7 +320,7 @@ func (this *Parser) ParseTopLevelMethod(beforeStart *scanner.Token, augmentToken
 	if isExternal && !nonNull(token.Next).IsA(scanner.TokenTypeSemicolon) {
 		this.ReportRecoverableError(externalToken, diag.ExternalMethodWithBody)
 	}
-	token = this.ParseFunctionBody(token, false, isExternal || this.IsAugmentationsFeatureEnabled)
+	token = this.parseDeclarationBody(token, isExternal || this.IsAugmentationsFeatureEnabled, false)
 	this.AsyncState = savedAsyncModifier
 	this.Listener.EndTopLevelMethod(nonNull(beforeStart.Next), getOrSet, token)
 	return token
@@ -926,7 +926,7 @@ func (this *Parser) ParseMethod(beforeStart *scanner.Token, abstractToken *scann
 		this.ReportRecoverableError(bodyStart, diag.RedirectionInNonFactory)
 		token = this.ParseRedirectingFactoryBody(token)
 	} else {
-		token = this.ParseFunctionBody(token, false, (staticToken == nil || externalToken != nil || this.IsAugmentationsFeatureEnabled) && this.InPlainSync())
+		token = this.parseDeclarationBody(token, (staticToken == nil || externalToken != nil || this.IsAugmentationsFeatureEnabled) && this.InPlainSync(), !isConstructor)
 	}
 	this.AsyncState = savedAsyncModifier
 	if isConstructor {
@@ -1072,7 +1072,7 @@ func (this *Parser) ParseFactoryMethod(token *scanner.Token, kind DeclarationKin
 				this.Listener.HandleConstFactory(varFinalOrConst)
 			}
 		}
-		token = this.ParseFunctionBody(token, false, this.IsAugmentationsFeatureEnabled)
+		token = this.parseDeclarationBody(token, this.IsAugmentationsFeatureEnabled, false)
 	}
 	switch kind {
 	case DeclarationKindClass, DeclarationKindEnum, DeclarationKindExtensionType:
