@@ -3,12 +3,10 @@
 package fixture
 
 func Count(names []*string) int {
-var m *rtHashMap[*string, int] = func() *rtHashMap[*string, int] { _m0 := rtNewHashMap[*string, int]()
-return _m0 }()
-var seen *rtHashSet[*string] = func() *rtHashSet[*string] { _m1 := rtNewHashSet[*string]()
-return _m1 }()
+var m *rtHashMap[*string, int] = rtNewHashMap[*string, int]()
+var seen *rtHashSet[*string] = rtNewHashSet[*string]()
 for _, n := range names {
-m.Put(n, (func() int { if _v2 := m.GetPtr(n); _v2 != nil { return *_v2 }; return 0 }()) + 1)
+m.Put(n, (func() int { if _v0 := m.GetPtr(n); _v0 != nil { return *_v0 }; return 0 }()) + 1)
 seen.Add(n)
 }
 return m.Len() + seen.Len() + (func() int { if rtContainsEq(names, nil) { return 1 }; return 0 }())

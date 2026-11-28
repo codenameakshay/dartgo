@@ -254,7 +254,7 @@ type _AbstractElementWriter interface {
 	_createAstPrinter() any
 	_writeDirectiveUri(uri DirectiveUri)
 	_writeExportEntries(e LibraryElementImpl)
-	_writeFieldNameNonPromotabilityInfo(info map[string]FieldNameNonPromotabilityInfo)
+	_writeFieldNameNonPromotabilityInfo(info *OrderedMap[string, FieldNameNonPromotabilityInfo])
 	_writeNode(node AstNode)
 	_writeReference(e ElementImpl)
 	_sink() TreeStringSink
@@ -305,13 +305,13 @@ func (this *_abstractElementWriterObj) _writeDirectiveUri(uri DirectiveUri) {
 	}
 }
 
-func (this *_abstractElementWriterObj) _writeFieldNameNonPromotabilityInfo(info map[string]FieldNameNonPromotabilityInfo) {
-	if info == nil || (len(info) == 0) {
+func (this *_abstractElementWriterObj) _writeFieldNameNonPromotabilityInfo(info *OrderedMap[string, FieldNameNonPromotabilityInfo]) {
+	if info == nil || info.Len() == 0 {
 		return
 	}
 	this.f__sink.WritelnWithIndent("fieldNameNonPromotabilityInfo")
 	this.f__sink.WithIndent(func() {
-		for _, entry := range nonPromotabilityEntries(info) {
+		for _, entry := range info.Entries() {
 			this.f__sink.WritelnWithIndent(entry.Key)
 			this.f__sink.WithIndent(func() {
 				this.f__elementPrinter.WriteElementList2("conflictingFields", rtConvSlice[Element, FieldElement](entry.Value.ConflictingFields()))
@@ -679,8 +679,8 @@ func (this *_element2WriterObj) _writeElementReference(name string, e Element) {
 }
 
 func (this *_element2WriterObj) _writeExportNamespace(e LibraryElement) {
-	var map_ map[string]Element = e.ExportNamespace().DefinedNames2()
-	var sortedEntries []rtEntry[string, Element] = rtSortedBy(rtEntries(map_), func(entry rtEntry[string, Element]) string {
+	var map_ *OrderedMap[string, Element] = e.ExportNamespace().DefinedNames2()
+	var sortedEntries []OrderedEntry[string, Element] = rtSortedBy(map_.Entries(), func(entry OrderedEntry[string, Element]) string {
 		return entry.Key
 	})
 	for _, entry := range sortedEntries {

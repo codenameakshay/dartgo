@@ -15,7 +15,6 @@ import (
 	"runtime"
 	"strconv"
 	"strings"
-	"sync"
 	"syscall"
 	"time"
 	"unicode"
@@ -73,7 +72,7 @@ func FindEnv() (Env, error) {
 	return e, nil
 }
 
-func (e Env) frontendArgs(packages, dill, script, initFrom string) []string {
+func (e Env) frontendArgs(packages, dill, script, initFrom string, defines []string) []string {
 	s := func(k string) string { v, _ := e.Version[k].(string); return v }
 	args := []string{
 		e.Frontend,
@@ -95,6 +94,9 @@ func (e Env) frontendArgs(packages, dill, script, initFrom string) []string {
 		"--track-widget-creation",
 		"--verbosity=error",
 		"--enable-experiment=alternative-invalidation-strategy",
+	}
+	for _, d := range defines {
+		args = append(args, "-D"+d)
 	}
 	if initFrom != "" {
 		args = append(args, "--initialize-from-dill", initFrom)
@@ -164,52 +166,47 @@ func sameFilePath(a, b string) bool {
 	return errA == nil && errB == nil && a == b
 }
 
-// Compile runs the frontend server once per script, in parallel, and fails on
-// any diagnostic error or missing output. Each output dill is also linked into
-// cacheDir, and an earlier copy there seeds the incremental compiler so an
-// unchanged package recompiles in a fraction of the time.
-func (e Env) Compile(ctx context.Context, dir, cacheDir, packages string, scripts map[string]string) error {
-	ctx, cancel := context.WithTimeout(ctx, 5*time.Minute)
-	defer cancel()
-	var wg sync.WaitGroup
-	errs := make(chan error, len(scripts))
-	for script, dill := range scripts {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			errs <- e.compileOne(ctx, dir, cacheDir, packages, script, dill)
-		}()
-	}
-	wg.Wait()
-	close(errs)
-	var all []error
-	for err := range errs {
-		if err != nil {
-			all = append(all, err)
-		}
-	}
-	return errors.Join(all...)
-}
+// CompileScript is one entrypoint and the dill it compiles to.
+type CompileScript struct{ Script, Dill string }
 
-func (e Env) compileOne(ctx context.Context, dir, cacheDir, packages, script, dill string) error {
-	if err := os.Remove(dill); err != nil && !errors.Is(err, os.ErrNotExist) {
-		return fmt.Errorf("remove stale compile output %s: %w", dill, err)
-	}
-	fingerprint, err := compileFingerprint(e, packages)
+// Compile runs the frontend server once per script, one after another so only
+// one is in memory at a time, and fails on any diagnostic error or missing
+// output. Each output dill is also linked into cacheDir. A compile starts from
+// that earlier dill, or else from the dill the script before it just produced,
+// so only changed or new libraries are compiled again: an unchanged package
+// recompiles in a fraction of the time.
+func (e Env) Compile(ctx context.Context, dir, cacheDir, packages string, scripts []CompileScript, defines []string, inputs ...string) error {
+	ctx, cancel := context.WithTimeout(ctx, 10*time.Minute)
+	defer cancel()
+	fingerprint, err := compileFingerprint(e, packages, defines, inputs...)
 	if err != nil {
 		return err
+	}
+	prev := ""
+	for _, s := range scripts {
+		if err := e.compileOne(ctx, dir, cacheDir, packages, s.Script, s.Dill, prev, defines, fingerprint); err != nil {
+			return err
+		}
+		prev = s.Dill
+	}
+	return nil
+}
+
+func (e Env) compileOne(ctx context.Context, dir, cacheDir, packages, script, dill, prev string, defines []string, fingerprint [32]byte) error {
+	if err := os.Remove(dill); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return fmt.Errorf("remove stale compile output %s: %w", dill, err)
 	}
 	cached := filepath.Join(cacheDir, fmt.Sprintf("%s-%x", filepath.Base(dill), fingerprint[:8]))
 	initFrom := cached
 	if _, err := os.Stat(cached); err != nil {
-		initFrom = ""
+		initFrom = prev
 	}
-	err = e.compileAttempt(ctx, dir, packages, script, dill, initFrom)
+	err := e.compileAttempt(ctx, dir, packages, script, dill, initFrom, defines)
 	if err != nil && initFrom != "" && ctx.Err() == nil {
 		if removeErr := os.Remove(dill); removeErr != nil && !errors.Is(removeErr, os.ErrNotExist) {
 			return fmt.Errorf("remove failed warm compile output %s: %w", dill, removeErr)
 		}
-		err = e.compileAttempt(ctx, dir, packages, script, dill, "")
+		err = e.compileAttempt(ctx, dir, packages, script, dill, "", defines)
 	}
 	if err != nil {
 		return err
@@ -221,8 +218,8 @@ func (e Env) compileOne(ctx context.Context, dir, cacheDir, packages, script, di
 	return os.Link(dill, cached)
 }
 
-func (e Env) compileAttempt(ctx context.Context, dir, packages, script, dill, initFrom string) error {
-	cmd := exec.CommandContext(ctx, e.DartAOT, e.frontendArgs(packages, dill, script, initFrom)...)
+func (e Env) compileAttempt(ctx context.Context, dir, packages, script, dill, initFrom string, defines []string) error {
+	cmd := exec.CommandContext(ctx, e.DartAOT, e.frontendArgs(packages, dill, script, initFrom, defines)...)
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 	cmd.Cancel = func() error {
 		killProcessGroup(cmd)
@@ -263,7 +260,7 @@ func (e Env) compileAttempt(ctx context.Context, dir, packages, script, dill, in
 	return nil
 }
 
-func compileFingerprint(e Env, packages string) ([32]byte, error) {
+func compileFingerprint(e Env, packages string, defines []string, inputs ...string) ([32]byte, error) {
 	var zero [32]byte
 	f, err := os.Open(packages)
 	if err != nil {
@@ -282,6 +279,12 @@ func compileFingerprint(e Env, packages string) ([32]byte, error) {
 		return zero, err
 	}
 	_, _ = io.WriteString(h, e.FlutterRoot+"\x00"+e.DartAOT+"\x00"+e.Frontend+"\x00"+e.PlatformDir+"\x00")
+	for _, d := range defines {
+		_, _ = io.WriteString(h, d+"\x00")
+	}
+	for _, path := range inputs {
+		_, _ = io.WriteString(h, "\x00"+path+"\x00"+fileSum(path))
+	}
 	_, _ = h.Write(version)
 	copy(zero[:], h.Sum(nil))
 	return zero, nil

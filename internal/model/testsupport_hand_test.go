@@ -140,6 +140,20 @@ func derefBasic(v any) any {
 	return v
 }
 
+// asGoTable turns an ordered map or set into a Go map: the matcher equals compares maps and sets without their order.
+func asGoTable(v any) any {
+	rv := reflect.ValueOf(v)
+	if rv.Kind() != reflect.Pointer {
+		return v
+	}
+	for _, name := range []string{"ToMap", "ToSet"} {
+		if m := rv.MethodByName(name); m.IsValid() {
+			return m.Call(nil)[0].Interface()
+		}
+	}
+	return v
+}
+
 func valuesEqual(a, b any) bool {
 	if m, ok := b.(Matcher); ok {
 		return match(a, m) == ""
@@ -148,6 +162,7 @@ func valuesEqual(a, b any) bool {
 		return isNilValue(a) && isNilValue(b)
 	}
 	a, b = derefBasic(a), derefBasic(b)
+	a, b = asGoTable(a), asGoTable(b)
 	if ra, rb := reflect.ValueOf(a), reflect.ValueOf(b); ra.Kind() == reflect.Map && rb.Kind() == reflect.Map {
 		return reflect.DeepEqual(a, b)
 	}

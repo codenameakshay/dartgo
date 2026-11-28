@@ -439,16 +439,16 @@ func (this *libraryBuilderObj) SetDefaultSupertypes() {
 		}
 	}
 	if shouldResetClassHierarchies {
-		this.f_element.Session().(AnalysisSessionImpl).ClassHierarchy().RemoveOfLibraries(map[string]struct{}{this.f_uri: {}})
+		this.f_element.Session().(AnalysisSessionImpl).ClassHierarchy().RemoveOfLibraries(NewOrderedSet(this.f_uri))
 	}
 }
 
 func (this *libraryBuilderObj) StoreExportScope() {
 	this.f_element.SetExportEntries(this.f_exportScope.ToExportEntries())
-	var definedNames map[string]Element = map[string]Element{}
+	var definedNames *OrderedMap[string, Element] = NewOrderedMap[string, Element]()
 	for _, entry := range this.f_exportScope.ToExportEntries() {
 		var element ElementImpl = this.f_linker.ElementFactory().ElementOfReference3(entry.Reference())
-		definedNames[entry.Name()] = element
+		definedNames.Put(entry.Name(), element)
 	}
 	var namespace Namespace = NewNamespace(definedNames)
 	this.f_element.SetExportNamespace(namespace)

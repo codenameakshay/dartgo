@@ -62,7 +62,7 @@ func TestCompileAcceptsWarningsButRejectsFrontendErrors(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			err := env.Compile(context.Background(), root, filepath.Join(root, "cache"), filepath.Join(root, "package_config.json"), map[string]string{script: dill})
+			err := env.Compile(context.Background(), root, filepath.Join(root, "cache"), filepath.Join(root, "package_config.json"), []CompileScript{{script, dill}}, nil)
 			if (err != nil) != tc.wantErr {
 				t.Fatalf("Compile() error = %v, want error %v", err, tc.wantErr)
 			}
@@ -81,7 +81,7 @@ func TestCompileCancellationKillsFrontendProcessGroup(t *testing.T) {
 	defer cancel()
 	done := make(chan error, 1)
 	go func() {
-		done <- env.Compile(ctx, root, filepath.Join(root, "cache"), filepath.Join(root, "package_config.json"), map[string]string{script: dill})
+		done <- env.Compile(ctx, root, filepath.Join(root, "cache"), filepath.Join(root, "package_config.json"), []CompileScript{{script, dill}}, nil)
 	}()
 	var pid int
 	deadline := time.Now().Add(3 * time.Second)
@@ -125,7 +125,7 @@ func TestCompileKillsPipeHoldingDescendantAfterFrontendExit(t *testing.T) {
 	marker := filepath.Join(root, "child.pid")
 	t.Setenv("DARTGO_TEST_FRONTEND_MARKER", marker)
 	started := time.Now()
-	err := env.Compile(context.Background(), root, filepath.Join(root, "cache"), filepath.Join(root, "package_config.json"), map[string]string{script: dill})
+	err := env.Compile(context.Background(), root, filepath.Join(root, "cache"), filepath.Join(root, "package_config.json"), []CompileScript{{script, dill}}, nil)
 	if err == nil || time.Since(started) > 2*time.Second {
 		t.Fatalf("Compile() after frontend exited with a pipe-holding child = %v, elapsed %s", err, time.Since(started))
 	}
@@ -150,7 +150,7 @@ func TestCompileKillsDescendantAfterDiagnosticFailure(t *testing.T) {
 	env, root, script, dill := compileFixture(t, "error-child")
 	marker := filepath.Join(root, "child.pid")
 	t.Setenv("DARTGO_TEST_FRONTEND_MARKER", marker)
-	err := env.Compile(context.Background(), root, filepath.Join(root, "cache"), filepath.Join(root, "package_config.json"), map[string]string{script: dill})
+	err := env.Compile(context.Background(), root, filepath.Join(root, "cache"), filepath.Join(root, "package_config.json"), []CompileScript{{script, dill}}, nil)
 	if err == nil || !strings.Contains(err.Error(), "Error: expected ;") {
 		t.Fatalf("compile did not report the diagnostic: %v", err)
 	}
@@ -176,7 +176,7 @@ func TestCompileRejectsNonzeroFrontendExitEvenWithDill(t *testing.T) {
 		t.Skip("fake frontend uses a POSIX shell")
 	}
 	env, root, script, dill := compileFixture(t, "exit")
-	err := env.Compile(context.Background(), root, filepath.Join(root, "cache"), filepath.Join(root, "package_config.json"), map[string]string{script: dill})
+	err := env.Compile(context.Background(), root, filepath.Join(root, "cache"), filepath.Join(root, "package_config.json"), []CompileScript{{script, dill}}, nil)
 	if err == nil {
 		t.Fatal("Compile() accepted a frontend process that exited unsuccessfully")
 	}
@@ -196,7 +196,7 @@ func TestCompileRejectsUnremovableStaleDill(t *testing.T) {
 	if err := os.WriteFile(filepath.Join(dill, "keep"), []byte("stale"), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	err := env.Compile(context.Background(), root, filepath.Join(root, "cache"), filepath.Join(root, "package_config.json"), map[string]string{script: dill})
+	err := env.Compile(context.Background(), root, filepath.Join(root, "cache"), filepath.Join(root, "package_config.json"), []CompileScript{{script, dill}}, nil)
 	if err == nil || !strings.Contains(err.Error(), "remove stale compile output") {
 		t.Fatalf("Compile() did not reject unremovable stale output: %v", err)
 	}
@@ -213,7 +213,7 @@ func TestCompileInvalidatesWarmCacheForSDKAndPackageConfigChanges(t *testing.T) 
 	t.Setenv("DARTGO_TEST_FRONTEND_LOG", log)
 	compile := func(e Env) {
 		t.Helper()
-		if err := e.Compile(context.Background(), root, cache, packages, map[string]string{script: dill}); err != nil {
+		if err := e.Compile(context.Background(), root, cache, packages, []CompileScript{{script, dill}}, nil); err != nil {
 			t.Fatalf("Compile(): %v", err)
 		}
 	}
@@ -235,6 +235,100 @@ func TestCompileInvalidatesWarmCacheForSDKAndPackageConfigChanges(t *testing.T) 
 	assertColdInvocation(t, log, "package configuration changed")
 }
 
+func TestCompileInvalidatesWarmCacheForLockfileAndDefines(t *testing.T) {
+	env, root, script, dill := compileFixture(t, "success")
+	log := filepath.Join(root, "argv.log")
+	lock := filepath.Join(root, "pubspec.lock")
+	t.Setenv("DARTGO_TEST_FRONTEND_LOG", log)
+	compile := func(lockContents, value string) {
+		t.Helper()
+		for path, body := range map[string]string{lock: lockContents, log: ""} {
+			if err := os.WriteFile(path, []byte(body), 0o600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := env.Compile(context.Background(), root, filepath.Join(root, "cache"),
+			filepath.Join(root, "package_config.json"), []CompileScript{{script, dill}}, []string{"VALUE=" + value}, lock); err != nil {
+			t.Fatal(err)
+		}
+	}
+	compile("lock 1", "old")
+	compile("lock 1", "old")
+	if b, _ := os.ReadFile(log); !strings.Contains(string(b), "init=1") {
+		t.Fatalf("unchanged inputs did not use a seed: %s", b)
+	}
+	compile("lock 2", "old")
+	assertColdInvocation(t, log, "lockfile changed")
+	compile("lock 2", "new")
+	assertColdInvocation(t, log, "dart define changed")
+}
+
+func TestRememberedPackageConfigDoesNotPreventRetry(t *testing.T) {
+	root := t.TempDir()
+	project := filepath.Join(root, "project.json")
+	tools := filepath.Join(root, "tools.json")
+	lock := filepath.Join(root, "pubspec.lock")
+	for path, content := range map[string]string{
+		project: `{"packages":[{"name":"analyzer","rootUri":"file:///cache/hosted/pub.dev/analyzer-1.0.0/"}]}`,
+		tools:   `{"packages":[{"name":"analyzer","rootUri":"file:///cache/hosted/pub.dev/analyzer-2.0.0/"}]}`,
+		filepath.Join(root, "package_graph.json"): `{"packages":[{"name":"test_core","dependencies":["analyzer"]}]}`,
+		lock: "initial lock",
+	} {
+		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	r := &runner{dir: root, pc: filepath.Join(root, "merged.json")}
+	run := func(wanted string) string {
+		t.Helper()
+		var attempts []string
+		err := r.compileWithPackages(context.Background(), project, tools, lock, func() error {
+			b, err := os.ReadFile(r.pc)
+			if err != nil {
+				return err
+			}
+			actual := "tools"
+			if strings.Contains(string(b), "analyzer-1.0.0") {
+				actual = "project"
+			}
+			attempts = append(attempts, actual)
+			if actual != wanted {
+				return &CompileError{Diagnostics: "fixture requires " + wanted}
+			}
+			return nil
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return strings.Join(attempts, ",")
+	}
+	if got := run("project"); got != "tools,project" {
+		t.Fatalf("first compile attempts %q", got)
+	}
+	if got := run("tools"); got != "project,tools" {
+		t.Fatalf("stale preference prevented the SDK retry: %q", got)
+	}
+	if got := run("project"); got != "tools,project" {
+		t.Fatalf("SDK success did not clear the preference: %q", got)
+	}
+	if err := os.WriteFile(lock, []byte("changed lock"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if got := run("tools"); got != "tools" {
+		t.Fatalf("lockfile change did not invalidate the preference: %q", got)
+	}
+}
+
+func TestPackageConfigWithoutNameIsAnError(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "package_config.json")
+	if err := os.WriteFile(path, []byte(`{"packages":[{"rootUri":"../"}]}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := readPackages(path); err == nil {
+		t.Fatal("malformed package config would panic during merging")
+	}
+}
+
 func TestCompileRetriesColdAfterWarmIncrementalFailure(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("fake frontend uses a POSIX shell")
@@ -244,7 +338,7 @@ func TestCompileRetriesColdAfterWarmIncrementalFailure(t *testing.T) {
 	if err := os.MkdirAll(cache, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	fingerprint, err := compileFingerprint(env, filepath.Join(root, "package_config.json"))
+	fingerprint, err := compileFingerprint(env, filepath.Join(root, "package_config.json"), nil)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -254,7 +348,7 @@ func TestCompileRetriesColdAfterWarmIncrementalFailure(t *testing.T) {
 	}
 	log := filepath.Join(root, "argv.log")
 	t.Setenv("DARTGO_TEST_FRONTEND_LOG", log)
-	if err := env.Compile(context.Background(), root, cache, filepath.Join(root, "package_config.json"), map[string]string{script: dill}); err != nil {
+	if err := env.Compile(context.Background(), root, cache, filepath.Join(root, "package_config.json"), []CompileScript{{script, dill}}, nil); err != nil {
 		t.Fatalf("Compile() did not recover with a cold retry: %v", err)
 	}
 	lines, err := os.ReadFile(log)
@@ -264,6 +358,24 @@ func TestCompileRetriesColdAfterWarmIncrementalFailure(t *testing.T) {
 	invocations := strings.Split(strings.TrimSpace(string(lines)), "\n")
 	if len(invocations) != 2 || !strings.Contains(invocations[0], "init=1") || !strings.Contains(invocations[1], "init=0") {
 		t.Fatalf("expected warm failure followed by cold retry, got invocations %q", invocations)
+	}
+}
+
+func TestCompileSeedsLaterScriptsFromTheDillBefore(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("fake frontend uses a POSIX shell")
+	}
+	env, root, script, dill := compileFixture(t, "success")
+	log := filepath.Join(root, "argv.log")
+	t.Setenv("DARTGO_TEST_FRONTEND_LOG", log)
+	second := filepath.Join(root, "second.dart")
+	scripts := []CompileScript{{script, dill}, {second, filepath.Join(root, "second.dill")}}
+	if err := env.Compile(context.Background(), root, filepath.Join(root, "cache"), filepath.Join(root, "package_config.json"), scripts, nil); err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(log)
+	if err != nil || !strings.HasPrefix(string(b), "success init=0\nsuccess init=1\n") {
+		t.Fatalf("want a cold first compile then one seeded from it, got %q, %v", b, err)
 	}
 }
 

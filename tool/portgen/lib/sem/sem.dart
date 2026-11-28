@@ -334,6 +334,15 @@ class Sem {
   /// Set and map keys whose type defines its own equality need the hash table type.
   bool hashKey(DartType? k) => hasCustomEquality(k) || isNullablePrim(k);
 
+  /// Local variables whose map or set is only looked up, never iterated, copied or passed on (see order.dart): they stay plain Go maps.
+  final Set<Element> plainVars = {};
+
+  /// The initializers of [plainVars]: a plain Go map literal or `make`.
+  final Set<Expression> plainNodes = {};
+
+  /// Every map or set creation emitted, by node: 'plain', 'ordered' or 'hashed'.
+  final Map<Expression, String> tableSites = {};
+
   String coreType(InterfaceType t) {
     final n = t.element.name!;
     final nullable = isNullable(t);
@@ -375,12 +384,12 @@ class Sem {
       case 'LinkedHashSet':
       case 'HashSet':
         if (t.typeArguments.isNotEmpty && hashKey(t.typeArguments[0])) return '*rtHashSet[${a(0)}]';
-        return 'map[${a(0)}]struct{}';
+        return n == 'HashSet' ? 'map[${a(0)}]struct{}' : '*rtOrderedSet[${a(0)}]';
       case 'Map':
       case 'LinkedHashMap':
       case 'HashMap':
         if (t.typeArguments.isNotEmpty && hashKey(t.typeArguments[0])) return '*rtHashMap[${a(0)}, ${a(1)}]';
-        return 'map[${a(0)}]${a(1)}';
+        return n == 'HashMap' ? 'map[${a(0)}]${a(1)}' : '*rtOrderedMap[${a(0)}, ${a(1)}]';
       case 'MapEntry':
         return 'rtEntry[${a(0)}, ${a(1)}]';
       case 'Uri':

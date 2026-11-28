@@ -11,30 +11,30 @@ type Masks interface {
 	Add(codes []int)
 	Key() string
 	Mask() []int
-	Counts() map[string]int
+	Counts() *rtOrderedMap[string, int]
 	Calls() int
 	SetCalls(v int)
 	SetMask(v []int)
-	SetCounts(v map[string]int)
+	SetCounts(v *rtOrderedMap[string, int])
 	is_Masks()
 }
 type masksObj struct {
 	self Masks
 	f_mask []int
-	f_counts map[string]int
+	f_counts *rtOrderedMap[string, int]
 	f_calls int
 }
 func (this *masksObj) is_Masks() {}
 func (this *masksObj) Mask() []int { return this.f_mask }
 func (this *masksObj) SetMask(v []int) { rtAssertMutable(this.self); this.f_mask = v }
-func (this *masksObj) Counts() map[string]int { return this.f_counts }
-func (this *masksObj) SetCounts(v map[string]int) { rtAssertMutable(this.self); this.f_counts = v }
+func (this *masksObj) Counts() *rtOrderedMap[string, int] { return this.f_counts }
+func (this *masksObj) SetCounts(v *rtOrderedMap[string, int]) { rtAssertMutable(this.self); this.f_counts = v }
 func (this *masksObj) Calls() int { return this.f_calls }
 func (this *masksObj) SetCalls(v int) { rtAssertMutable(this.self); this.f_calls = v }
 func init_Masks(this *masksObj, self Masks) {
 this.self = self
 this.f_mask = rtFilled[int](4, 0)
-this.f_counts = map[string]int{}
+this.f_counts = rtNewOrderedMap[string, int]()
 this.f_calls = 0
 }
 

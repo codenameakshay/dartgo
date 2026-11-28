@@ -223,7 +223,7 @@ func TestExportScope(t *testing.T) {
 	l := newLib(testLibraryUri)
 	_, ae := l.addClass("A", 6, 0)
 	l.el.SetExportEntries([]ExportEntry{NewExportEntry(nil, "A", ae.Reference().(ExportableReference))})
-	l.el.SetExportNamespace(NewNamespace(map[string]Element{"A": ae}))
+	l.el.SetExportNamespace(NewNamespace(OrderedMapFromGo(map[string]Element{"A": ae})))
 
 	cfg := OracleConfig()
 	cfg.SetWithAllSupertypes(false)

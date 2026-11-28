@@ -15,6 +15,7 @@ import 'package:analyzer/dart/element/element.dart';
 
 import '../lib/sem/alias.dart';
 import '../lib/sem/decl.dart';
+import '../lib/sem/order.dart';
 import '../lib/sem/sem.dart';
 import '../lib/sem/unit.dart';
 
@@ -87,6 +88,11 @@ Future<void> main(List<String> argv) async {
   sem.aliasFields.addAll(scan.aliasFields);
   sem.computeWide();
   sem.computeHashed();
+  final order = OrderScan(sem);
+  for (final u in units.values) {
+    u.accept(order);
+  }
+  order.classify();
   final byFile = <SrcFile, List<Chunk>>{};
   for (final e in units.entries) {
     final f = e.key;
@@ -189,6 +195,11 @@ Future<void> main(List<String> argv) async {
   final miss = sem.missing.entries.map((e) => '${e.key}\t${e.value}').toList()..sort();
   File('$outDir/missing-types.txt').writeAsStringSync('${miss.join('\n')}\n');
   stderr.writeln('${spec.name}: $total declarations, $clean without translation notes, ${sem.missing.length} untranslated types');
+  final sites = <String, int>{};
+  for (final k in sem.tableSites.values) {
+    sites[k] = (sites[k] ?? 0) + 1;
+  }
+  stderr.writeln('  map and set creations: ${sites['ordered'] ?? 0} ordered, ${sites['hashed'] ?? 0} hashed, ${sites['plain'] ?? 0} plain, ${sites['unordered'] ?? 0} HashMap or HashSet; ${order.variables} variables, ${sem.plainVars.length} plain');
   final cats = sem.stats.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
   for (final c in cats) {
     stderr.writeln('  note ${c.key}: ${c.value}');

@@ -64,11 +64,35 @@ extension SemCore on Sem {
 
   bool hashedSet(DartType? t) => t is InterfaceType && t.typeArguments.isNotEmpty && hashKey(t.typeArguments[0]);
 
+  /// The Go type of a plain map or set (see order.dart): Go's own map, for a local that only looks things up.
+  String plainType(DartType t) {
+    final a = (t as InterfaceType).typeArguments;
+    return kindOf(t) == 'set' ? 'map[${goType(a[0])}]struct{}' : 'map[${goType(a[0])}]${goType(a[1])}';
+  }
+
+  /// HashMap and HashSet (Dart leaves their order unspecified) with plain keys: Go maps, as before.
+  bool unorderedType(DartType? t) =>
+      t is InterfaceType && isCore(t.element) && (t.element.name == 'HashSet' || t.element.name == 'HashMap') && t.typeArguments.isNotEmpty && !hashKey(t.typeArguments.first);
+
+  /// Whether a receiver of static type [tt] read from [n] is a plain Go map or set: a HashMap or HashSet, or a local that only looks things up.
+  /// Every other map and set is a pointer to an ordered or hashed table with methods.
+  bool plainOf(Expression? n, DartType? tt) => unorderedType(tt) || plainRecv(n);
+
+  bool plainRecv(Expression? n) {
+    while (n is ParenthesizedExpression) {
+      n = n.expression;
+    }
+    if (unorderedType(n?.staticType)) return true;
+    if (n is! SimpleIdentifier) return false;
+    final el = n.element;
+    return plainVars.contains(el is PropertyAccessorElement ? el.variable : el);
+  }
+
   /// The elements of an iterable receiver as a Go slice.
   String seqOf(String t, DartType? tt) {
     final k = kindOf(tt);
-    if (k == 'set') return hashedSet(tt) ? '$t.Items()' : 'rtSetKeys($t)';
-    if (k == 'map') return 'rtEntries($t)';
+    if (k == 'set') return unorderedType(tt) ? 'rtSetKeys($t)' : '$t.Items()';
+    if (k == 'map') return unorderedType(tt) ? 'rtEntries($t)' : '$t.Entries()';
     return t;
   }
 
@@ -81,8 +105,10 @@ extension SemCore on Sem {
 
   // -------------------------------------------------------------- properties
 
-  String coreProperty(String t, DartType? tt, String name, Element el, DartType? actual) {
+  String coreProperty(String t, DartType? tt, String name, Element el, DartType? actual, {Expression? node}) {
     final k = kindOf(tt);
+    final plain = (k == 'map' || k == 'set') && plainOf(node, tt);
+    final table = (k == 'map' || k == 'set') && !plain;
     final owner = el.enclosingElement?.name;
     final isStr = k == 'String';
     if (k == 'StringBuffer' && name == 'length') return '$t.Len()';
@@ -90,13 +116,13 @@ extension SemCore on Sem {
     if (k == 'StringBuffer' && name == 'isNotEmpty') return '($t.Len() > 0)';
     switch (name) {
       case 'length':
-        if (k == 'map' && hashKey((tt as InterfaceType).typeArguments.first) || k == 'set' && hashedSet(tt)) return '$t.Len()';
+        if (table) return '$t.Len()';
         return 'len($t)';
       case 'isEmpty':
-        if (k == 'map' && hashKey((tt as InterfaceType).typeArguments.first) || k == 'set' && hashedSet(tt)) return '($t.Len() == 0)';
+        if (table) return '($t.Len() == 0)';
         return '(len($t) == 0)';
       case 'isNotEmpty':
-        if (k == 'map' && hashKey((tt as InterfaceType).typeArguments.first) || k == 'set' && hashedSet(tt)) return '($t.Len() > 0)';
+        if (table) return '($t.Len() > 0)';
         return '(len($t) > 0)';
       case 'first':
         return 'rtFirst(${seqOf(t, tt)})';
@@ -113,11 +139,11 @@ extension SemCore on Sem {
       case 'reversed':
         return 'rtReversed($t)';
       case 'keys':
-        if (k == 'map') return hashKey((tt as InterfaceType).typeArguments.first) ? '$t.Keys()' : 'rtKeys($t)';
+        if (k == 'map') return plain ? 'rtKeys($t)' : '$t.Keys()';
       case 'values':
-        if (k == 'map') return hashKey((tt as InterfaceType).typeArguments.first) ? '$t.Values()' : 'rtValues($t)';
+        if (k == 'map') return plain ? 'rtValues($t)' : '$t.Values()';
       case 'entries':
-        if (k == 'map') return hashKey((tt as InterfaceType).typeArguments.first) ? '$t.Entries()' : 'rtEntries($t)';
+        if (k == 'map') return plain ? 'rtEntries($t)' : '$t.Entries()';
       case 'key':
         if (k == 'MapEntry') return '$t.Key';
       case 'value':
@@ -127,11 +153,7 @@ extension SemCore on Sem {
       case 'index':
         if (owner == 'Enum' || k == 'Enum') return '$t.Index()';
       case 'containsKey':
-        if (k == 'map') {
-          final kt = (tt as InterfaceType).typeArguments.first;
-          if (hashKey(kt)) return '$t.Has';
-          return 'func(_k ${goType(kt)}) bool { return rtHasKey[${mapKV(tt)}]($t, _k) }';
-        }
+        if (k == 'map') return plain ? 'func(_k ${goType((tt as InterfaceType).typeArguments.first)}) bool { return rtHasKey[${mapKV(tt)}]($t, _k) }' : '$t.Has';
       case 'hashCode':
         return 'rtHash($t)';
       case 'runtimeType':
@@ -231,7 +253,7 @@ extension SemCore on Sem {
         return setFromIterable(e, xs[0]);
       case 'Map.of':
       case 'Map.from':
-        return 'rtCopyMap(${expr(xs[0])})';
+        return hashKey((e.staticType as InterfaceType).typeArguments.first) ? 'rtHashMapCopy(${expr(xs[0])})' : 'rtCopyOrderedMap(${expr(xs[0])})';
       case 'Object.hash':
         return 'rtHashAll(${xs.map(expr).join(', ')})';
       case 'Object.hashAll':
@@ -247,7 +269,7 @@ extension SemCore on Sem {
     final t = e.staticType as InterfaceType;
     final et = t.typeArguments.first;
     if (hashKey(et)) return 'rtHashSetOf[${goType(et)}](${seqOf(expr(src), src.staticType)}...)';
-    return 'rtSetOf[${goType(et)}](${seqOf(expr(src), src.staticType)}...)';
+    return 'rtOrderedSetOf[${goType(et)}](${seqOf(expr(src), src.staticType)}...)';
   }
 
   List<Expression> _argNodes(ArgumentList l) => [for (final a in l.arguments) a is NamedArgument ? a.argumentExpression : a as Expression];
@@ -280,22 +302,32 @@ extension SemCore on Sem {
       case 'LinkedHashMap':
         final hk = hashKey(ty.typeArguments.first);
         final kv = '${goType(ty.typeArguments[0])}, ${goType(ty.typeArguments[1])}';
-        if (cn == 'fromIterables') return hk ? 'rtHashMapFromIterables[$kv](${seqOf(expr(xs[0]), xs[0].staticType)}, ${seqOf(expr(xs[1]), xs[1].staticType)})' : 'rtMapFromIterables(${seqOf(expr(xs[0]), xs[0].staticType)}, ${seqOf(expr(xs[1]), xs[1].staticType)})';
-        if (cn == 'of' || cn == 'from' || cn == 'unmodifiable') return hk ? 'rtHashMapCopy(${expr(xs[0])})' : 'rtCopyMap(${expr(xs[0])})';
-        if (cn == 'identity') return hk ? 'rtNewHashMap[$kv]()' : 'make($tn)';
-        if (cn != null && cn != 'new') return todoExpr('core creation $n.$cn', ty);
-        if (hk) return 'rtNewHashMap[$kv]()';
-        return 'make($tn)';
+        final unordered = (n == 'HashMap') && !hk;
+        if (unordered && cn == 'fromIterables') return 'rtMapFromIterables(${seqOf(expr(xs[0]), xs[0].staticType)}, ${seqOf(expr(xs[1]), xs[1].staticType)})'.also(() => tableSites[e] = 'unordered');
+        if (unordered && (cn == 'of' || cn == 'from' || cn == 'unmodifiable')) return 'rtCopyMap(${expr(xs[0])})'.also(() => tableSites[e] = 'unordered');
+        if (unordered && (cn == null || cn == 'new' || cn == 'identity')) return 'make($tn)'.also(() => tableSites[e] = 'unordered');
+        if (cn == 'fromIterables') return hk ? 'rtHashMapFromIterables[$kv](${seqOf(expr(xs[0]), xs[0].staticType)}, ${seqOf(expr(xs[1]), xs[1].staticType)})' : 'rtOrderedMapFromIterables(${seqOf(expr(xs[0]), xs[0].staticType)}, ${seqOf(expr(xs[1]), xs[1].staticType)})';
+        if (cn == 'of' || cn == 'from' || cn == 'unmodifiable') return hk ? 'rtHashMapCopy(${expr(xs[0])})' : 'rtCopyOrderedMap(${expr(xs[0])})';
+        if (cn != null && cn != 'new' && cn != 'identity') return todoExpr('core creation $n.$cn', ty);
+        if (hk) return 'rtNewHashMap[$kv]()'.also(() => tableSites[e] = 'hashed');
+        if (plainNodes.contains(e)) return 'make(${plainType(ty)})'.also(() => tableSites[e] = 'plain');
+        return 'rtNewOrderedMap[$kv]()'.also(() => tableSites[e] = 'ordered');
       case 'Set':
       case 'HashSet':
       case 'LinkedHashSet':
+        if (n == 'HashSet' && !hashKey(ty.typeArguments.first)) {
+          tableSites[e] = 'unordered';
+          if (cn == 'of' || cn == 'from') return 'rtSetOf[${goType(ty.typeArguments.first)}](${seqOf(expr(xs[0]), xs[0].staticType)}...)';
+          return 'make($tn)';
+        }
         if (cn == 'of' || cn == 'from') {
           return hashKey(ty.typeArguments.first)
               ? 'rtHashSetOf[${goType(ty.typeArguments.first)}](${seqOf(expr(xs[0]), xs[0].staticType)}...)'
-              : 'rtSetOf[${goType(ty.typeArguments.first)}](${seqOf(expr(xs[0]), xs[0].staticType)}...)';
+              : 'rtOrderedSetOf[${goType(ty.typeArguments.first)}](${seqOf(expr(xs[0]), xs[0].staticType)}...)';
         }
-        if (hashKey(ty.typeArguments.first)) return 'rtNewHashSet[${goType(ty.typeArguments.first)}]()';
-        return 'make($tn)';
+        if (hashKey(ty.typeArguments.first)) return 'rtNewHashSet[${goType(ty.typeArguments.first)}]()'.also(() => tableSites[e] = 'hashed');
+        if (plainNodes.contains(e)) return 'make(${plainType(ty)})'.also(() => tableSites[e] = 'plain');
+        return 'rtNewOrderedSet[${goType(ty.typeArguments.first)}]()'.also(() => tableSites[e] = 'ordered');
       case 'MapEntry':
         return '$tn{Key: ${expr(xs[0])}, Value: ${expr(xs[1])}}';
       case 'Object':
@@ -426,8 +458,8 @@ extension SemCore on Sem {
     String raw(int i) => expr(nodes[i]);
     final et = elemOf(tt);
     final s = seqOf(t, tt);
-    final hashedMap = k == 'map' && hashKey((tt as InterfaceType).typeArguments.first);
-    final hs = hashedSet(tt);
+    final plain = (k == 'map' || k == 'set') && plainOf(targetNode, tt);
+    String ordSet(String s, DartType? st) => unorderedType(st) ? 'rtSetFromGo($s)' : s;
     final ret = e.staticType;
     String stmt(String code) => '$stmtMark$code';
     String back(String v) => targetNode == null ? '$t = $v' : assignBack(targetNode, t, v);
@@ -549,31 +581,32 @@ extension SemCore on Sem {
       String kx(int i) => exprAs(nodes[i], kt);
       switch (name) {
         case 'containsKey':
-          return hashedMap ? '$t.Has(${kx(0)})' : 'rtHasKey[${mapKV(tt)}]($t, ${kx(0)})';
+          return plain ? 'rtHasKey[${mapKV(tt)}]($t, ${kx(0)})' : '$t.Has(${kx(0)})';
         case 'containsValue':
-          return 'rtContainsValue($t, ${raw(0)})';
+          return plain ? 'rtContainsValue($t, ${raw(0)})' : '$t.ContainsValue(${raw(0)})';
         case 'remove':
-          return hashedMap ? '$t.Remove(${kx(0)})' : 'rtMapRemove[${mapKV(tt)}]($t, ${kx(0)})';
+          return plain ? 'rtMapRemove[${mapKV(tt)}]($t, ${kx(0)})' : '$t.Remove(${kx(0)})';
         case 'putIfAbsent':
-          return hashedMap ? '$t.PutIfAbsent(${kx(0)}, ${raw(1)})' : 'rtPutIfAbsent[${mapKV(tt)}]($t, ${kx(0)}, ${raw(1)})';
+          return plain ? 'rtPutIfAbsent[${mapKV(tt)}]($t, ${kx(0)}, ${raw(1)})' : '$t.PutIfAbsent(${kx(0)}, ${raw(1)})';
         case 'addAll':
-          return stmt(hashedMap ? '$t.AddAll(${raw(0)})' : 'rtAddAllMap($t, ${raw(0)})');
+          return stmt(plain ? 'rtAddAllMap($t, ${raw(0)})' : '$t.AddAll(${raw(0)})');
         case 'clear':
-          return stmt(hashedMap ? '$t.Clear()' : 'clear($t)');
+          return stmt(plain ? 'clear($t)' : '$t.Clear()');
         case 'forEach':
-          return stmt(hashedMap ? '$t.ForEach(${raw(0)})' : 'rtForEachMap($t, ${raw(0)})');
+          return stmt(plain ? 'rtForEachMap($t, ${raw(0)})' : '$t.ForEach(${raw(0)})');
         case 'update':
-          return stmt('rtUpdate($t, ${kx(0)}, ${raw(1)}${nodes.length > 2 || named.containsKey('ifAbsent') ? ', ${named['ifAbsent'] != null ? expr(named['ifAbsent']!) : raw(2)}' : ''})');
+          if (plain) return stmt('rtUpdate($t, ${kx(0)}, ${raw(1)}${nodes.length > 2 || named.containsKey('ifAbsent') ? ', ${named['ifAbsent'] != null ? expr(named['ifAbsent']!) : raw(2)}' : ''})');
+          return stmt('$t.Update(${kx(0)}, ${raw(1)}${nodes.length > 2 || named.containsKey('ifAbsent') ? ', ${named['ifAbsent'] != null ? expr(named['ifAbsent']!) : raw(2)}' : ''})');
         case 'map':
-          return 'rtMapMap($t, ${raw(0)})';
+          return 'rtOrderedMapMap(${plain ? 'rtMapFromGo($t)' : t}, ${raw(0)})';
         case 'mapValue':
           final rv = ret is InterfaceType && ret.typeArguments.length > 1 ? goType(ret.typeArguments[1]) : 'any';
           final vv = (tt as InterfaceType).typeArguments[1];
-          return hashedMap ? 'rtHashMapMapValue[${goType(tt.typeArguments[0])}, ${goType(vv)}, $rv]($t, ${raw(0)})' : 'rtMapMapValue[${goType(tt.typeArguments[0])}, ${goType(vv)}, $rv]($t, ${raw(0)})';
+          return hashKey(kt) ? 'rtHashMapMapValue[${goType(kt)}, ${goType(vv)}, $rv]($t, ${raw(0)})' : 'rtOrderedMapMapValue[${goType(kt)}, ${goType(vv)}, $rv](${plain ? 'rtMapFromGo($t)' : t}, ${raw(0)})';
         case 'addEntries':
-          return stmt('rtAddEntries($t, ${raw(0)})');
+          return stmt(plain ? 'rtAddEntries($t, ${raw(0)})' : '$t.AddEntries(${raw(0)})');
         case 'removeWhere':
-          return stmt('rtRemoveWhereMap($t, ${raw(0)})');
+          return stmt(plain ? 'rtRemoveWhereMap($t, ${raw(0)})' : '$t.RemoveWhere(${raw(0)})');
       }
     }
     if (k == 'set') {
@@ -581,27 +614,27 @@ extension SemCore on Sem {
       String ex(int i) => exprAs(nodes[i], xt);
       switch (name) {
         case 'add':
-          return hs ? '$t.Add(${ex(0)})' : 'rtSetAdd[${goType(xt)}]($t, ${ex(0)})';
+          return plain ? 'rtSetAdd[${goType(xt)}]($t, ${ex(0)})' : '$t.Add(${ex(0)})';
         case 'addAll':
-          return stmt(hs ? 'for _, _x := range ${seqOf(raw(0), nodes[0].staticType)} { $t.Add(_x) }' : 'rtSetAddAll[${goType(xt)}]($t, ${seqOf(raw(0), nodes[0].staticType)})');
+          return stmt(plain ? 'rtSetAddAll[${goType(xt)}]($t, ${seqOf(raw(0), nodes[0].staticType)})' : '$t.AddAll(${seqOf(raw(0), nodes[0].staticType)})');
         case 'contains':
-          return hs ? '$t.Has(${ex(0)})' : 'rtSetHas[${goType(xt)}]($t, ${ex(0)})';
+          return plain ? 'rtSetHas[${goType(xt)}]($t, ${ex(0)})' : '$t.Has(${ex(0)})';
         case 'remove':
-          return hs ? '$t.Remove(${ex(0)})' : 'rtSetRemove[${goType(xt)}]($t, ${ex(0)})';
+          return plain ? 'rtSetRemove[${goType(xt)}]($t, ${ex(0)})' : '$t.Remove(${ex(0)})';
         case 'clear':
-          return stmt(hs ? '$t.Clear()' : 'clear($t)');
+          return stmt(plain ? 'clear($t)' : '$t.Clear()');
         case 'union':
-          return hs ? 'rtHashUnion[${goType(xt)}]($t, ${raw(0)})' : 'rtUnion[${goType(xt)}]($t, ${raw(0)})';
+          return hashedSet(tt) ? 'rtHashUnion[${goType(xt)}]($t, ${raw(0)})' : '${ordSet(t, tt)}.Union(${ordSet(raw(0), nodes[0].staticType)})';
         case 'intersection':
-          return hs ? 'rtHashIntersection[${goType(xt)}]($t, ${raw(0)})' : 'rtIntersection[${goType(xt)}]($t, ${raw(0)})';
+          return hashedSet(tt) ? 'rtHashIntersection[${goType(xt)}]($t, ${raw(0)})' : '${ordSet(t, tt)}.Intersection(${ordSet(raw(0), nodes[0].staticType)})';
         case 'difference':
-          return hs ? 'rtHashDifference[${goType(xt)}]($t, ${raw(0)})' : 'rtDifference[${goType(xt)}]($t, ${raw(0)})';
+          return hashedSet(tt) ? 'rtHashDifference[${goType(xt)}]($t, ${raw(0)})' : '${ordSet(t, tt)}.Difference(${ordSet(raw(0), nodes[0].staticType)})';
         case 'removeAll':
-          return stmt('rtSetRemoveAll[${goType(xt)}]($t, ${rtConvTo(goType(xt), nodes[0].staticType, seqOf(raw(0), nodes[0].staticType))})');
+          return stmt('${plain ? 'rtSetRemoveAll[${goType(xt)}]($t, ' : '$t.RemoveAll('}${rtConvTo(goType(xt), nodes[0].staticType, seqOf(raw(0), nodes[0].staticType))})');
         case 'lookup':
-          return 'rtLookup[${goType(xt)}]($t, ${ex(0)})';
+          return plain ? 'rtLookup[${goType(xt)}]($t, ${ex(0)})' : '$t.Lookup(${ex(0)})';
         case 'toSet':
-          return hs ? 'rtHashSetOf[${goType(xt)}]($t.Items()...)' : 'rtCopySet($t)';
+          return hashedSet(tt) ? 'rtHashSetOf[${goType(xt)}]($t.Items()...)' : '${ordSet(t, tt)}.Copy()';
       }
     }
     if (k == 'seq' || k == 'set') {
@@ -641,7 +674,7 @@ extension SemCore on Sem {
         case 'toList':
           return 'rtCopy($s)';
         case 'toSet':
-          return hashKey(et) ? 'rtHashSetOf[${goType(et)}]($s...)' : 'rtSetOf[${goType(et)}]($s...)';
+          return hashKey(et) ? 'rtHashSetOf[${goType(et)}]($s...)' : 'rtOrderedSetOf[${goType(et)}]($s...)';
         case 'contains':
           return hashKey(et) || et is TypeParameterType || hasCustomEquality(et) ? 'rtContainsEq($s, ${x(0)})' : 'rtContains($s, ${x(0)})';
         case 'indexOf':
@@ -692,7 +725,7 @@ extension SemCore on Sem {
         case 'toList_':
           return 'rtCast[${goType((ret as InterfaceType).typeArguments.first)}]($s)';
         case 'asMap':
-          return 'rtAsMap($s)';
+          return 'rtAsOrderedMap($s)';
         case 'reversed':
           return 'rtReversed($s)';
         case 'iterator':
@@ -750,7 +783,8 @@ extension SemCore on Sem {
       final m = expr(n.target!);
       final k = expr(n.index);
       final rs = retStr(ret);
-      return 'func() $rs { _k := $k; _l := $m[_k]; _r := $fn(&_l$extra); $m[_k] = _l; return _r }()';
+      final plain = plainRecv(n.target);
+      return 'func() $rs { _k := $k; _l := ${plain ? '$m[_k]' : '$m.Get(_k)'}; _r := $fn(&_l$extra); ${plain ? '$m[_k] = _l' : '$m.Put(_k, _l)'}; return _r }()';
     }
     return '$fn(&${lvalueFor(node, t)}$extra)';
   }
