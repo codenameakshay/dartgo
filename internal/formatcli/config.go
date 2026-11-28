@@ -1,15 +1,13 @@
 package formatcli
 
 import (
-	"encoding/json"
 	"fmt"
-	"net/url"
 	"os"
 	"path/filepath"
-	"strconv"
 	"strings"
 
 	"github.com/codenameakshay/dartgo/internal/format"
+	"github.com/codenameakshay/dartgo/internal/project"
 )
 
 // configCache mirrors dart_style's ConfigCache: the default language version and the
@@ -17,8 +15,8 @@ import (
 // safe for concurrent use; the CLI resolves all configs on one goroutine.
 type configCache struct {
 	stderr      func(format string, args ...any)
-	configs     map[string]*packageConfig // by package_config.json path; nil entry = unreadable
-	dirConfigs  map[string]*packageConfig // by directory
+	configs     map[string]*project.PackageConfig // by package_config.json path; nil entry = unreadable
+	dirConfigs  map[string]*project.PackageConfig // by directory
 	dirVersions map[string]*format.Version
 	dirOptions  map[string]fmtOptions
 	failedReads map[string]bool
@@ -33,117 +31,32 @@ type fmtOptions struct {
 func newConfigCache(stderr func(string, ...any)) *configCache {
 	return &configCache{
 		stderr:      stderr,
-		configs:     map[string]*packageConfig{},
-		dirConfigs:  map[string]*packageConfig{},
+		configs:     map[string]*project.PackageConfig{},
+		dirConfigs:  map[string]*project.PackageConfig{},
 		dirVersions: map[string]*format.Version{},
 		dirOptions:  map[string]fmtOptions{},
 		failedReads: map[string]bool{},
 	}
 }
 
-type pkg struct {
-	name, root, packageURI string // root is an absolute directory path without a trailing slash
-	version                *format.Version
-}
-
-type packageConfig struct{ pkgs []pkg }
-
-// packageOf returns the package whose root directory contains path (the deepest one).
-func (c *packageConfig) packageOf(path string) *pkg {
-	var best *pkg
-	for i := range c.pkgs {
-		p := &c.pkgs[i]
-		if (path == p.root || strings.HasPrefix(path, p.root+string(filepath.Separator))) && (best == nil || len(p.root) > len(best.root)) {
-			best = p
-		}
-	}
-	return best
-}
-
-// resolve maps a package: URI to a file path, or "" if the package is unknown.
-func (c *packageConfig) resolve(uri string) string {
-	rest := strings.TrimPrefix(uri, "package:")
-	name, path, _ := strings.Cut(rest, "/")
-	path, err := url.PathUnescape(path)
-	if err != nil {
-		return ""
-	}
-	for _, p := range c.pkgs {
-		if p.name == name {
-			return filepath.Join(p.root, filepath.FromSlash(p.packageURI), filepath.FromSlash(path))
-		}
-	}
-	return ""
-}
-
-// readPackageConfig parses a package_config.json; relative rootUris are relative to
-// the directory containing the file.
-func readPackageConfig(path string) (*packageConfig, error) {
-	data, err := os.ReadFile(path)
-	if err != nil {
-		return nil, err
-	}
-	var raw struct {
-		ConfigVersion int `json:"configVersion"`
-		Packages      []struct {
-			Name            string  `json:"name"`
-			RootURI         string  `json:"rootUri"`
-			PackageURI      string  `json:"packageUri"`
-			LanguageVersion *string `json:"languageVersion"`
-		} `json:"packages"`
-	}
-	if err := json.Unmarshal(data, &raw); err != nil {
-		return nil, fmt.Errorf("FormatException: %v", err)
-	}
-	if raw.ConfigVersion != 2 {
-		return nil, fmt.Errorf("Unsupported package configuration version: %d", raw.ConfigVersion)
-	}
-	cfg := &packageConfig{}
-	base := filepath.Dir(path)
-	for _, r := range raw.Packages {
-		u, err := url.Parse(r.RootURI)
-		if err != nil {
-			return nil, fmt.Errorf("FormatException: bad rootUri %q", r.RootURI)
-		}
-		root := filepath.FromSlash(u.Path)
-		if u.Scheme == "" && !filepath.IsAbs(root) {
-			root = filepath.Join(base, root)
-		}
-		packageURI, err := url.Parse(r.PackageURI)
-		if err != nil {
-			return nil, fmt.Errorf("FormatException: bad packageUri %q", r.PackageURI)
-		}
-		p := pkg{name: r.Name, root: filepath.Clean(root), packageURI: packageURI.Path}
-		if r.LanguageVersion != nil {
-			if v, ok := parseVersion(*r.LanguageVersion); ok {
-				p.version = &v
-			}
-		}
-		cfg.pkgs = append(cfg.pkgs, p)
-	}
-	return cfg, nil
-}
-
 func parseVersion(s string) (format.Version, bool) {
-	maj, min, ok := strings.Cut(s, ".")
-	a, e1 := strconv.Atoi(maj)
-	b, e2 := strconv.Atoi(min)
-	return format.Version{Major: a, Minor: b}, ok && e1 == nil && e2 == nil
+	v, ok := project.ParseVersion(s)
+	return format.Version{Major: v.Major, Minor: v.Minor}, ok
 }
 
 // findPackageConfig walks up from dir looking for .dart_tool/package_config.json.
-func (c *configCache) findPackageConfig(dir string, forVersion bool, display string) *packageConfig {
+func (c *configCache) findPackageConfig(dir string, forVersion bool, display string) *project.PackageConfig {
 	if cfg, ok := c.dirConfigs[dir]; ok {
 		return cfg
 	}
-	var cfg *packageConfig
+	var cfg *project.PackageConfig
 	for d := dir; ; d = filepath.Dir(d) {
 		p := filepath.Join(d, ".dart_tool", "package_config.json")
 		if _, err := os.Stat(p); err == nil {
 			var ok bool
 			if cfg, ok = c.configs[p]; !ok {
 				var rerr error
-				cfg, rerr = readPackageConfig(p)
+				cfg, rerr = project.ReadPackageConfig(p)
 				c.configs[p] = cfg
 				if rerr != nil && forVersion {
 					c.stderr("Could not read package configuration for %s:\n%v\n", display, rerr)
@@ -169,8 +82,10 @@ func (c *configCache) findLanguageVersion(file, display string) *format.Version 
 	}
 	var v *format.Version
 	if cfg := c.findPackageConfig(dir, true, display); cfg != nil {
-		if p := cfg.packageOf(abs); p != nil {
-			v = p.version
+		if p := cfg.PackageOf(abs); p != nil {
+			if p.Version != nil {
+				v = &format.Version{Major: p.Version.Major, Minor: p.Version.Minor}
+			}
 		}
 	}
 	c.dirVersions[dir] = v
@@ -188,7 +103,7 @@ func (c *configCache) findFormatterOptions(file string) fmtOptions {
 	var out fmtOptions
 	opts, err := c.findAnalysisOptions(dir, func(uri string) string {
 		if cfg := c.findPackageConfig(dir, false, abs); cfg != nil {
-			return cfg.resolve(uri)
+			return cfg.Resolve(uri)
 		}
 		return ""
 	})
@@ -256,7 +171,7 @@ func (c *configCache) readAnalysisOptions(path string, resolve func(string) stri
 			c.failedReads[path] = true
 			c.stderr("Warning: Couldn't read file \"%s\".\n", path)
 		}
-	} else if doc, err = parseYAML(string(data)); err != nil {
+	} else if doc, err = project.ParseYAML(string(data)); err != nil {
 		// ponytail: dart_style crashes on invalid YAML; we warn and treat the file as empty.
 		c.stderr("Warning: Couldn't parse YAML in \"%s\": %v\n", path, err)
 		doc = nil

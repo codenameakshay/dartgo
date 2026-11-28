@@ -1,0 +1,127 @@
+package project
+
+import (
+	"path/filepath"
+	"strings"
+)
+
+// SourceFactory resolves absolute URIs to file paths and file paths to canonical
+// URIs, with the resolvers of the context's workspace: dart: (when there is an SDK),
+// package: and file:.
+type SourceFactory struct {
+	WS  *Workspace
+	SDK *SDK
+
+	pkgNames []string
+	pkgLibs  map[string]string
+}
+
+// NewSourceFactory is Workspace.createSourceFactory; sdk may be nil.
+func NewSourceFactory(ws *Workspace, sdk *SDK) *SourceFactory {
+	f := &SourceFactory{WS: ws, SDK: sdk, pkgLibs: map[string]string{}}
+	for _, p := range ws.Packages.List {
+		if _, ok := f.pkgLibs[p.Name]; !ok {
+			f.pkgNames = append(f.pkgNames, p.Name)
+		}
+		f.pkgLibs[p.Name] = p.LibDir()
+	}
+	return f
+}
+
+// builtFile is PackageConfigWorkspace.builtFile: the generated counterpart of a package file, or "".
+func (f *SourceFactory) builtFile(builtPath, packageName string) string {
+	if f.WS.Packages.Get(packageName) == nil {
+		return ""
+	}
+	return filepath.Clean(filepath.Join(f.WS.Root, ".dart_tool", "build", "generated", packageName, builtPath))
+}
+
+func (f *SourceFactory) resolvePackageMap(u URI) (string, bool) {
+	if u.Scheme != "package" {
+		return "", false
+	}
+	segs := u.PathSegments()
+	if len(segs) < 2 {
+		return "", false
+	}
+	lib, ok := f.pkgLibs[segs[0]]
+	if !ok {
+		return "", false
+	}
+	return filepath.Clean(filepath.Join(lib, filepath.Join(segs[1:]...))), true
+}
+
+// ForURI resolves an absolute URI to a file path. The file need not exist.
+func (f *SourceFactory) ForURI(u URI) (string, bool) {
+	if u.Scheme == "dart" && f.SDK != nil {
+		p := f.SDK.MapDartURI(u.String())
+		return p, p != ""
+	}
+	if u.Scheme == "package" {
+		basic, ok := f.resolvePackageMap(u)
+		if f.WS.Pub {
+			if ok && IsFile(basic) {
+				return basic, true
+			}
+			slash := strings.IndexByte(u.Path, '/')
+			if slash < 1 {
+				return "", false
+			}
+			if built := f.builtFile(filepath.Join("lib", filepath.FromSlash(u.Path[slash+1:])), u.Path[:slash]); built != "" && IsFile(built) {
+				return built, true
+			}
+		}
+		return basic, ok
+	}
+	if u.Scheme == "file" {
+		path := filepath.Clean(u.FilePath())
+		if IsDir(path) {
+			return "", false
+		}
+		if f.WS.Pub {
+			if pkg := f.WS.FindPackageFor(path); pkg != nil && pkg.Pub {
+				rel := Relative(pkg.Root, path)
+				if built := f.builtFile(filepath.FromSlash(rel), pkg.Name); built != "" && IsFile(built) {
+					return built, true
+				}
+			}
+		}
+		return path, true
+	}
+	return "", false
+}
+
+// PathToURI is pathToUri: the canonical URI of a file path.
+func (f *SourceFactory) PathToURI(path string) URI {
+	if f.SDK != nil {
+		if s := f.SDK.PathToURI(path); s != "" {
+			if u, err := ParseURI(s); err == nil {
+				return u
+			}
+		}
+	}
+	bestName, bestLen := "", -1
+	for _, name := range f.pkgNames {
+		lib := f.pkgLibs[name]
+		if len(path) >= len(lib)+1 && strings.HasPrefix(path, lib) && path[len(lib)] == '/' && len(lib) > bestLen {
+			bestName, bestLen = name, len(lib)
+		}
+	}
+	if bestLen >= 0 {
+		return URI{Scheme: "package", Path: bestName + "/" + path[bestLen+1:]}
+	}
+	return FileURI(path)
+}
+
+// Resolve resolves a possibly relative URI string against the canonical URI base, as
+// SourceFactory.resolveUri does for directives: the path of the file, or false.
+func (f *SourceFactory) Resolve(base URI, ref string) (string, bool) {
+	u, err := ParseURI(ref)
+	if err != nil {
+		return "", false
+	}
+	if !u.IsAbsolute() {
+		u = base.Resolve(u)
+	}
+	return f.ForURI(u)
+}

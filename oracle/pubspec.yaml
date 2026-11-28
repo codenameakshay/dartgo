@@ -7,6 +7,8 @@ dependencies:
   _fe_analyzer_shared: 104.0.0
   analyzer: 14.1.0-dev
   crypto: ^3.0.0
+  linter: any
+  path: any
   dart_style: 3.1.13
 dependency_overrides:
   dart_style:
@@ -15,3 +17,5 @@ dependency_overrides:
     path: /Users/codenameakshay/.cache/dartgo/sdk/pkg/_fe_analyzer_shared
   analyzer:
     path: /Users/codenameakshay/.cache/dartgo/sdk/pkg/analyzer
+  linter:
+    path: /Users/codenameakshay/.cache/dartgo/sdk/pkg/linter

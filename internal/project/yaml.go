@@ -1,4 +1,4 @@
-package formatcli
+package project
 
 import (
 	"fmt"
@@ -7,13 +7,100 @@ import (
 	"strings"
 )
 
-// parseYAML reads the YAML subset analysis_options.yaml files use: block maps and
-// block lists nested by indentation (a list may sit at its key's indent), `- key: v`
-// list items, flow lists and maps of scalars, quoted and plain scalars, comments and
-// `|`/`>` block scalars. Maps are map[string]any, lists []any; scalars are string,
-// int, float64, bool or nil. Anchors on block values and aliases are supported.
-// Not supported: tags, multi-line plain or quoted scalars, merge keys and multiple documents.
-func parseYAML(src string) (any, error) {
+// NodeKind is the kind of a YAML node.
+type NodeKind int
+
+const (
+	ScalarNode NodeKind = iota
+	MapNode
+	ListNode
+)
+
+// Node is a parsed YAML value. A scalar's Value is nil, bool, int, float64 or string;
+// map entries keep their source order.
+type Node struct {
+	Kind  NodeKind
+	Value any
+	List  []*Node
+	Keys  []*Node
+	Vals  []*Node
+}
+
+// ValueAt is the value of the entry whose key is the string key, or nil.
+func (n *Node) ValueAt(key string) *Node {
+	if n == nil || n.Kind != MapNode {
+		return nil
+	}
+	for i, k := range n.Keys {
+		if k.Kind == ScalarNode {
+			if s, ok := k.Value.(string); ok && s == key {
+				return n.Vals[i]
+			}
+		}
+	}
+	return nil
+}
+
+// IsNullScalar reports whether n is a scalar null.
+func (n *Node) IsNullScalar() bool { return n != nil && n.Kind == ScalarNode && n.Value == nil }
+
+// String is the scalar's value when it is a string.
+func (n *Node) String() (string, bool) {
+	if n != nil && n.Kind == ScalarNode {
+		s, ok := n.Value.(string)
+		return s, ok
+	}
+	return "", false
+}
+
+// Bool is the scalar's value when it is a bool.
+func (n *Node) Bool() (bool, bool) {
+	if n != nil && n.Kind == ScalarNode {
+		b, ok := n.Value.(bool)
+		return b, ok
+	}
+	return false, false
+}
+
+// Any converts the tree to map[string]any, []any and scalars, the shape ParseYAML returns.
+func (n *Node) Any() any {
+	if n == nil {
+		return nil
+	}
+	switch n.Kind {
+	case MapNode:
+		m := map[string]any{}
+		for i, k := range n.Keys {
+			m[fmt.Sprint(k.Value)] = n.Vals[i].Any()
+		}
+		return m
+	case ListNode:
+		l := make([]any, len(n.List))
+		for i, e := range n.List {
+			l[i] = e.Any()
+		}
+		return l
+	}
+	return n.Value
+}
+
+// ParseYAML reads the YAML subset analysis_options.yaml files use. Maps are
+// map[string]any, lists []any; scalars are string, int, float64, bool or nil.
+// See ParseYAMLNode for what is supported.
+func ParseYAML(src string) (any, error) {
+	n, err := ParseYAMLNode(src)
+	if n == nil {
+		return nil, err
+	}
+	return n.Any(), err
+}
+
+// ParseYAMLNode reads block maps and block lists nested by indentation (a list may
+// sit at its key's indent), `- key: v` list items, flow lists and maps of scalars,
+// quoted and plain scalars, comments and `|`/`>` block scalars. Anchors on block
+// values and aliases are supported. Not supported: tags, multi-line plain or quoted
+// scalars, merge keys and multiple documents.
+func ParseYAMLNode(src string) (*Node, error) {
 	src = strings.TrimPrefix(src, "\ufeff")
 	src = strings.ReplaceAll(strings.ReplaceAll(src, "\r\n", "\n"), "\r", "\n")
 	var lines []*yline
@@ -48,11 +135,12 @@ type yline struct {
 type yparser struct {
 	lines      []*yline
 	i          int
-	anchors    map[string]any
+	anchors    map[string]*Node
 	aliasNodes int
 }
 
-// stripComment removes a trailing `# comment` that is outside quotes.
+func nullNode() *Node        { return &Node{Kind: ScalarNode} }
+func scalarNode(v any) *Node { return &Node{Kind: ScalarNode, Value: v} }
 func stripComment(s string) string {
 	var quote byte
 	for i := 0; i < len(s); i++ {
@@ -75,7 +163,6 @@ func stripComment(s string) string {
 
 func isSeqItem(t string) bool { return t == "-" || strings.HasPrefix(t, "- ") }
 
-// keyColon returns the index of the `:` ending a mapping key in t, or -1.
 func keyColon(t string) int {
 	if t == "" || t[0] == '[' || t[0] == '{' {
 		return -1
@@ -99,7 +186,7 @@ func keyColon(t string) int {
 	return -1
 }
 
-func (p *yparser) block(indent int) (any, error) {
+func (p *yparser) block(indent int) (*Node, error) {
 	l := p.lines[p.i]
 	switch {
 	case isSeqItem(l.text):
@@ -111,20 +198,18 @@ func (p *yparser) block(indent int) (any, error) {
 	return p.value(indent, l.text, false)
 }
 
-// child parses the value after a `key:` or bare `-` on the current line: a deeper
-// block, a list at the same indent (maps only), or null.
-func (p *yparser) child(indent int, allowSameIndentSeq bool) (any, error) {
+func (p *yparser) child(indent int, allowSameIndentSeq bool) (*Node, error) {
 	if p.i >= len(p.lines) {
-		return nil, nil
+		return nullNode(), nil
 	}
 	n := p.lines[p.i]
 	if n.indent > indent || (allowSameIndentSeq && n.indent == indent && isSeqItem(n.text)) {
 		return p.block(n.indent)
 	}
-	return nil, nil
+	return nullNode(), nil
 }
 
-func (p *yparser) value(indent int, text string, allowSameIndentSeq bool) (any, error) {
+func (p *yparser) value(indent int, text string, allowSameIndentSeq bool) (*Node, error) {
 	var anchor string
 	if strings.HasPrefix(text, "&") {
 		end := strings.IndexAny(text, " \t")
@@ -136,27 +221,27 @@ func (p *yparser) value(indent int, text string, allowSameIndentSeq bool) (any, 
 			return nil, fmt.Errorf("missing anchor name")
 		}
 	}
-	var v any
+	var v *Node
 	var err error
 	switch {
 	case text == "":
 		v, err = p.child(indent, allowSameIndentSeq)
 	case text[0] == '|' || text[0] == '>':
-		v = p.blockScalar(indent, text[0] == '|')
+		v = scalarNode(p.blockScalar(indent, text[0] == '|'))
 	default:
 		v, err = p.scalar(text)
 	}
 	if anchor != "" && err == nil {
 		if p.anchors == nil {
-			p.anchors = map[string]any{}
+			p.anchors = map[string]*Node{}
 		}
 		p.anchors[anchor] = v
 	}
 	return v, err
 }
 
-func (p *yparser) mapping(indent int) (any, error) {
-	m := map[string]any{}
+func (p *yparser) mapping(indent int) (*Node, error) {
+	m := &Node{Kind: MapNode}
 	for p.i < len(p.lines) && p.lines[p.i].indent == indent {
 		l := p.lines[p.i]
 		c := keyColon(l.text)
@@ -167,14 +252,24 @@ func (p *yparser) mapping(indent int) (any, error) {
 		if err != nil {
 			return nil, err
 		}
-		key := fmt.Sprint(k)
 		rest := strings.TrimSpace(l.text[c+1:])
 		p.i++
 		v, err := p.value(indent, rest, true)
 		if err != nil {
 			return nil, fmt.Errorf("line %d: %w", l.no, err)
 		}
-		m[key] = v
+		replaced := false
+		for j, existing := range m.Keys {
+			if fmt.Sprint(existing.Value) == fmt.Sprint(k.Value) {
+				m.Vals[j] = v
+				replaced = true
+				break
+			}
+		}
+		if !replaced {
+			m.Keys = append(m.Keys, k)
+			m.Vals = append(m.Vals, v)
+		}
 	}
 	if p.i < len(p.lines) && p.lines[p.i].indent > indent {
 		return nil, fmt.Errorf("line %d: unexpected indentation", p.lines[p.i].no)
@@ -194,19 +289,18 @@ func (p *yparser) blockScalar(indent int, literal bool) string {
 	return strings.Join(parts, " ") + "\n"
 }
 
-func (p *yparser) seq(indent int) (any, error) {
-	list := []any{}
+func (p *yparser) seq(indent int) (*Node, error) {
+	list := &Node{Kind: ListNode, List: []*Node{}}
 	for p.i < len(p.lines) && p.lines[p.i].indent == indent && isSeqItem(p.lines[p.i].text) {
 		l := p.lines[p.i]
 		rest := strings.TrimLeft(l.text[1:], " ")
-		var v any
+		var v *Node
 		var err error
 		switch {
 		case rest == "":
 			p.i++
 			v, err = p.child(indent, false)
 		case keyColon(rest) >= 0:
-			// `- key: value` starts a map whose keys line up after the dash.
 			l.indent += len(l.text) - len(rest)
 			l.text = rest
 			v, err = p.mapping(l.indent)
@@ -217,7 +311,7 @@ func (p *yparser) seq(indent int) (any, error) {
 		if err != nil {
 			return nil, fmt.Errorf("line %d: %w", l.no, err)
 		}
-		list = append(list, v)
+		list.List = append(list.List, v)
 	}
 	return list, nil
 }
@@ -227,8 +321,7 @@ var (
 	floatRe = regexp.MustCompile(`^[-+]?(\.[0-9]+|[0-9]+(\.[0-9]*)?)([eE][-+]?[0-9]+)?$`)
 )
 
-// scalar parses an inline value: flow list or map, quoted string or plain scalar.
-func (p *yparser) scalar(s string) (any, error) {
+func (p *yparser) scalar(s string) (*Node, error) {
 	s = strings.TrimSpace(s)
 	if s != "" && (s[0] == '[' || s[0] == '{') {
 		pos := 0
@@ -241,14 +334,14 @@ func (p *yparser) scalar(s string) (any, error) {
 	return p.plain(s)
 }
 
-func (p *yparser) plain(s string) (any, error) {
+func (p *yparser) plain(s string) (*Node, error) {
 	switch {
 	case s == "" || s == "~" || s == "null" || s == "Null" || s == "NULL":
-		return nil, nil
+		return nullNode(), nil
 	case s == "true" || s == "True" || s == "TRUE":
-		return true, nil
+		return scalarNode(true), nil
 	case s == "false" || s == "False" || s == "FALSE":
-		return false, nil
+		return scalarNode(false), nil
 	case s[0] == '*':
 		value, ok := p.anchors[s[1:]]
 		if !ok {
@@ -263,61 +356,54 @@ func (p *yparser) plain(s string) (any, error) {
 		if err != nil {
 			return nil, fmt.Errorf("bad double-quoted string %s", s)
 		}
-		return u, nil
+		return scalarNode(u), nil
 	case s[0] == '\'':
 		if len(s) < 2 || s[len(s)-1] != '\'' {
 			return nil, fmt.Errorf("bad single-quoted string %s", s)
 		}
-		return strings.ReplaceAll(s[1:len(s)-1], "''", "'"), nil
+		return scalarNode(strings.ReplaceAll(s[1:len(s)-1], "''", "'")), nil
 	case intRe.MatchString(s):
 		n, err := strconv.Atoi(strings.TrimPrefix(s, "+"))
 		if err != nil {
-			return s, nil
+			return scalarNode(s), nil
 		}
-		return n, nil
+		return scalarNode(n), nil
 	case strings.HasPrefix(s, "0x"):
 		if n, err := strconv.ParseInt(s[2:], 16, 64); err == nil {
-			return int(n), nil
+			return scalarNode(int(n)), nil
 		}
 	case floatRe.MatchString(s):
 		f, _ := strconv.ParseFloat(s, 64)
-		return f, nil
+		return scalarNode(f), nil
 	}
-	return s, nil
+	return scalarNode(s), nil
 }
 
-// Charge references before the options merger copies their contents.
-func (p *yparser) chargeAlias(v any) bool {
+func (p *yparser) chargeAlias(v *Node) bool {
 	p.aliasNodes++
 	if p.aliasNodes > 16_384 {
 		return false
 	}
-	switch v := v.(type) {
-	case []any:
-		for _, element := range v {
-			if !p.chargeAlias(element) {
-				return false
-			}
+	for _, element := range v.List {
+		if !p.chargeAlias(element) {
+			return false
 		}
-	case yamlMap:
-		for _, entry := range v {
-			if !p.chargeAlias(entry) {
-				return false
-			}
+	}
+	for _, entry := range v.Vals {
+		if !p.chargeAlias(entry) {
+			return false
 		}
 	}
 	return true
 }
 
-// flow parses `[a, b]` or `{k: v}` starting at s[*pos].
-func (p *yparser) flow(s string, pos *int) (any, error) {
+func (p *yparser) flow(s string, pos *int) (*Node, error) {
 	skip := func() {
 		for *pos < len(s) && (s[*pos] == ' ' || s[*pos] == '\t') {
 			*pos++
 		}
 	}
-	// item reads one scalar or nested collection up to `,`, `]`, `}` or (for keys) `:`.
-	item := func(stop string) (any, error) {
+	item := func(stop string) (*Node, error) {
 		skip()
 		if *pos < len(s) && (s[*pos] == '[' || s[*pos] == '{') {
 			return p.flow(s, pos)
@@ -350,8 +436,8 @@ func (p *yparser) flow(s string, pos *int) (any, error) {
 		closer, stop = '}', ",}:"
 	}
 	*pos++
-	list := []any{}
-	m := map[string]any{}
+	list := &Node{Kind: ListNode, List: []*Node{}}
+	m := &Node{Kind: MapNode}
 	for {
 		skip()
 		if *pos >= len(s) {
@@ -366,7 +452,7 @@ func (p *yparser) flow(s string, pos *int) (any, error) {
 			return nil, err
 		}
 		if open == '{' {
-			var val any
+			val := nullNode()
 			skip()
 			if *pos < len(s) && s[*pos] == ':' {
 				*pos++
@@ -374,9 +460,20 @@ func (p *yparser) flow(s string, pos *int) (any, error) {
 					return nil, err
 				}
 			}
-			m[fmt.Sprint(v)] = val
+			replaced := false
+			for j, existing := range m.Keys {
+				if fmt.Sprint(existing.Value) == fmt.Sprint(v.Value) {
+					m.Vals[j] = val
+					replaced = true
+					break
+				}
+			}
+			if !replaced {
+				m.Keys = append(m.Keys, v)
+				m.Vals = append(m.Vals, val)
+			}
 		} else {
-			list = append(list, v)
+			list.List = append(list.List, v)
 		}
 		skip()
 		if *pos < len(s) && s[*pos] == ',' {
