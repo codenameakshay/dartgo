@@ -2984,8 +2984,7 @@ func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) IsFinal
 	if !this.f_typeAnalyzerOptions.InferenceUpdate4Enabled {
 		return false
 	}
-	var variable Variable = this.f_promotionKeyStore.VariableForKey(variableKey)
-	if any(variable) != nil && this.f_operations.IsFinal(variable) {
+	if variable, ok := this.f_promotionKeyStore.lookupVariableForKey(variableKey); ok && this.f_operations.IsFinal(variable) {
 		return true
 	}
 	return false
@@ -3917,8 +3916,8 @@ func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) _getNon
 			}
 		}
 	} else if currentPromotionInfo != nil {
-		var variable Variable = this.f_promotionKeyStore.VariableForKey(reference.PromotionKey())
-		if any(variable) == nil {
+		variable, ok := this.f_promotionKeyStore.lookupVariableForKey(reference.PromotionKey())
+		if !ok {
 			if !this.f_typeAnalyzerOptions.ThisPromotionEnabled {
 				var promotedTypes []SharedTypeView = currentPromotionInfo.PromotedTypes()
 				if len(promotedTypes) > 0 {

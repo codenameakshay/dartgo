@@ -6,19 +6,22 @@ type PromotionKeyStore[Variable comparable] interface {
 	KeyForVariable(variable Variable) int
 	MakeTemporaryKey() int
 	VariableForKey(variableKey int) Variable
-	_makeNewKey(variable Variable) int
+	lookupVariableForKey(variableKey int) (Variable, bool)
 	ThisPromotionKey() int
 	_variableKeys() map[Variable]int
-	_keyToVariable() []Variable
 	set_variableKeys(v map[Variable]int)
-	set_keyToVariable(v []Variable)
 	is_PromotionKeyStore()
 }
 type promotionKeyStoreObj[Variable comparable] struct {
 	self               PromotionKeyStore[Variable]
 	f_thisPromotionKey int
 	f__variableKeys    map[Variable]int
-	f__keyToVariable   []Variable
+	f__keyToVariable   []promotionKeyVariable[Variable]
+}
+
+type promotionKeyVariable[Variable comparable] struct {
+	variable Variable
+	present  bool
 }
 
 func (this *promotionKeyStoreObj[Variable]) is_PromotionKeyStore() {}
@@ -29,15 +32,10 @@ func (this *promotionKeyStoreObj[Variable]) _variableKeys() map[Variable]int {
 func (this *promotionKeyStoreObj[Variable]) set_variableKeys(v map[Variable]int) {
 	this.f__variableKeys = v
 }
-func (this *promotionKeyStoreObj[Variable]) _keyToVariable() []Variable { return this.f__keyToVariable }
-func (this *promotionKeyStoreObj[Variable]) set_keyToVariable(v []Variable) {
-	this.f__keyToVariable = v
-}
 func init_PromotionKeyStore[Variable comparable](this *promotionKeyStoreObj[Variable], self PromotionKeyStore[Variable]) {
 	this.self = self
 	this.f__variableKeys = map[Variable]int{}
-	this.f__keyToVariable = []Variable{}
-	this.f_thisPromotionKey = this.self._makeNewKey(rtZero[Variable]())
+	this.f_thisPromotionKey = this.makeNewKey(promotionKeyVariable[Variable]{})
 }
 
 func NewPromotionKeyStore[Variable comparable]() PromotionKeyStore[Variable] {
@@ -50,20 +48,26 @@ func (this *promotionKeyStoreObj[Variable]) KeyForVariable(variable Variable) in
 	if k, ok := this.f__variableKeys[variable]; ok {
 		return k
 	}
-	k := this.self._makeNewKey(variable)
+	k := this.makeNewKey(promotionKeyVariable[Variable]{variable, true})
 	this.f__variableKeys[variable] = k
 	return k
 }
 
 func (this *promotionKeyStoreObj[Variable]) MakeTemporaryKey() int {
-	return this.self._makeNewKey(rtZero[Variable]())
+	return this.makeNewKey(promotionKeyVariable[Variable]{})
 }
 
 func (this *promotionKeyStoreObj[Variable]) VariableForKey(variableKey int) Variable {
-	return this.f__keyToVariable[variableKey]
+	v, _ := this.lookupVariableForKey(variableKey)
+	return v
 }
 
-func (this *promotionKeyStoreObj[Variable]) _makeNewKey(variable Variable) int {
+func (this *promotionKeyStoreObj[Variable]) lookupVariableForKey(variableKey int) (Variable, bool) {
+	v := this.f__keyToVariable[variableKey]
+	return v.variable, v.present
+}
+
+func (this *promotionKeyStoreObj[Variable]) makeNewKey(variable promotionKeyVariable[Variable]) int {
 	var key int = len(this.f__keyToVariable)
 	this.f__keyToVariable = append(this.f__keyToVariable, variable)
 	return key
