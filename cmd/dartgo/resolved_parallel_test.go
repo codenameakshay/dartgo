@@ -4,8 +4,10 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
+	"weak"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/libgraph"
@@ -89,5 +91,36 @@ func TestResolvedParallelLibrariesShareInheritedMembers(t *testing.T) {
 				t.Fatalf("wrong generic this type: %s", got)
 			}
 		})
+	}
+}
+
+func TestResolvedProjectCanBeCollected(t *testing.T) {
+	sdk := dartSDK("")
+	if sdk == "" {
+		t.Skip("no Dart SDK")
+	}
+	released := func() weak.Pointer[link.Factory] {
+		dir := t.TempDir()
+		path := writeResolvedSource(t, dir, "main.dart", `
+class Parent { int method() => 1; }
+class Child extends Parent {}
+int read(Child child) => child.method();
+`)
+		g := libgraph.New(libgraph.NewContext(project.Locate(dir)[0], sdk, nil))
+		g.Discover([]string{path})
+		lib := g.Add(path)
+		g.ComputeCycles([]*libgraph.File{lib})
+		res, err := link.LinkProject(g, elementsParse(true))
+		if err != nil {
+			t.Fatal(err)
+		}
+		if err := resolveLibrary(res, []*libgraph.File{lib}, []*ast.CompilationUnit{elementsParse(false)(lib)}); err != nil {
+			t.Fatal(err)
+		}
+		return weak.Make(res.Factory.(*link.Factory))
+	}()
+	runtime.GC()
+	if released.Value() != nil {
+		t.Fatal("resolver retained the linked project after the request completed")
 	}
 }
