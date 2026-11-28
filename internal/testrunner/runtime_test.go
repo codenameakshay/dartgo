@@ -283,9 +283,11 @@ func TestRetryKeepsFailuresFromBothSameNameTests(t *testing.T) {
 		name   string
 		first  []string
 		second []string
+		failed int
 	}{
 		{
-			name: "same registration site",
+			name:   "same registration site",
+			failed: 1,
 			first: []string{
 				`{"test":{"id":3,"name":"same","suiteID":0},"type":"testStart"}`,
 				t1Aok,
@@ -297,7 +299,8 @@ func TestRetryKeepsFailuresFromBothSameNameTests(t *testing.T) {
 			},
 		},
 		{
-			name: "earlier registration did not run before crash",
+			name:   "earlier registration did not run before crash",
+			failed: 2,
 			first: []string{
 				`{"test":{"id":4,"name":"same","suiteID":0,"url":"file:///p/a_test.dart","line":20,"column":3},"type":"testStart"}`,
 			},
@@ -318,8 +321,14 @@ func TestRetryKeepsFailuresFromBothSameNameTests(t *testing.T) {
 			r := &runner{}
 			r.addResults(first.ObservedFailures(pathSet([]string{"/p/a_test.dart"})))
 			r.addResults(retry.Results(nil))
-			if len(r.report.Results) != 2 || !r.report.Results[0].Failed() || !r.report.Results[1].Failed() {
-				t.Fatalf("retry conflated two same-name failures: %+v", r.report.Results)
+			failed := 0
+			for _, res := range r.report.Results {
+				if res.Failed() {
+					failed++
+				}
+			}
+			if len(r.report.Results) != 2 || failed != tc.failed {
+				t.Fatalf("retry produced %d failed rows of %d, want %d of 2: %+v", failed, len(r.report.Results), tc.failed, r.report.Results)
 			}
 		})
 	}

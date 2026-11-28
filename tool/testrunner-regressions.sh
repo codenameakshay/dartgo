@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Small real-flutter_tester regressions for dartgo-test.
+# Small real-flutter_tester regressions for `dartgo test`.
 #
 #   tool/testrunner-regressions.sh <prepared package>
 #
@@ -57,8 +57,8 @@ oom_guard() {
 }
 
 echo "== build"
-(cd "$repo" && go build -o "$work/dartgo-test" ./cmd/dartgo-test) || exit 1
-dgt="$work/dartgo-test"
+(cd "$repo" && go build -o "$work/dartgo" ./cmd/dartgo) || exit 1
+dg="$work/dartgo"
 
 cat > "$fixture/test/alpha_test.dart" <<'DART'
 import 'package:flutter_test/flutter_test.dart';
@@ -115,10 +115,10 @@ compare_case() {
   local stock_exit=0 runner_exit=0
   flutter test --no-pub -j "$JOBS" --file-reporter "json:$work/$label.stock.jsonl" "$@" >"$work/$label.stock.out" 2>&1 || stock_exit=$?
   oom_guard "$stock_exit" "$label stock"
-  "$dgt" -j "$JOBS" --results "$work/$label.runner.tsv" "$@" >"$work/$label.runner.out" 2>"$work/$label.runner.err" || runner_exit=$?
+  "$dg" test --no-pub -j "$JOBS" --dartgo-results "$work/$label.runner.tsv" "$@" >"$work/$label.runner.out" 2>"$work/$label.runner.err" || runner_exit=$?
   oom_guard "$runner_exit" "$label runner"
   if [[ ! -f "$work/$label.runner.tsv" ]]; then bad "$label did not write runner results"; return; fi
-  "$dgt" normalize "$work/$label.stock.jsonl" | sort >"$work/$label.stock.norm" || { bad "$label could not normalize stock"; return; }
+  "$dg" test-normalize "$work/$label.stock.jsonl" | sort >"$work/$label.stock.norm" || { bad "$label could not normalize stock"; return; }
   sort "$work/$label.runner.tsv" >"$work/$label.runner.norm"
   if ! diff -u "$work/$label.stock.norm" "$work/$label.runner.norm" >"$work/$label.diff"; then
     bad "$label results differ from stock"; sed -n '1,30p' "$work/$label.diff"
@@ -148,13 +148,14 @@ mkdir -p "$empty_pkg/test"
 cp "$pkg/pubspec.yaml" "$empty_pkg/pubspec.yaml"
 (cd "$empty_pkg" && flutter test --no-pub -j "$JOBS") >"$work/no-tests.stock.out" 2>&1
 stock_code=$?
-(cd "$empty_pkg" && "$dgt" -j "$JOBS") >"$work/no-tests.runner.out" 2>"$work/no-tests.runner.err"
+(cd "$empty_pkg" && "$dg" test --no-pub -j "$JOBS") >"$work/no-tests.runner.out" 2>"$work/no-tests.runner.err"
 runner_code=$?
 oom_guard "$stock_code" "empty default stock"
 oom_guard "$runner_code" "empty default runner"
 if [[ $stock_code -ne 1 ]]; then bad "empty default test directory stock exit $stock_code, expected 1"; fi
-if [[ $runner_code -ne 1 ]] || ! grep -q 'no test files found' "$work/no-tests.runner.err"; then
-  bad "empty default test directory did not fail at discovery (exit $runner_code)"
+if [[ $runner_code -ne 1 ]] || ! grep -q 'handing the run to flutter test' "$work/no-tests.runner.err" ||
+    ! grep -q 'does not appear to contain any test files' "$work/no-tests.runner.out"; then
+  bad "empty default test directory was not handed to flutter test (exit $runner_code)"
 fi
 
 echo "== symlink working directory with relative child path"
@@ -199,7 +200,7 @@ compare_case nested-config-file test/nearest/config_test.dart
 echo "== encoded filename, plain-name and golden update/recheck"
 special='test/special/é 😀 #50%_test.dart'
 special_name='golden [literal] path'
-"$dgt" -j "$JOBS" --plain-name '[literal]' --update-goldens --results "$work/golden-update.tsv" "$special" >"$work/golden-update.out" 2>"$work/golden-update.err"
+"$dg" test --no-pub -j "$JOBS" --plain-name '[literal]' --update-goldens --dartgo-results "$work/golden-update.tsv" "$special" >"$work/golden-update.out" 2>"$work/golden-update.err"
 code=$?
 oom_guard "$code" "golden update"
 if [[ $code -ne 0 ]]; then bad "golden update exited $code"; fi
@@ -282,7 +283,7 @@ void main() {
   });
 }
 DART
-"$dgt" -j "$JOBS" --results "$work/retry.tsv" test/crash_probe_test.dart >"$work/retry.out" 2>"$work/retry.err"
+"$dg" test --no-pub -j "$JOBS" --dartgo-results "$work/retry.tsv" test/crash_probe_test.dart >"$work/retry.out" 2>"$work/retry.err"
 retry_code=$?
 oom_guard "$retry_code" "crash retry"
 if [[ $retry_code -ne 1 ]]; then bad "crash retry exit $retry_code, expected retained test failure exit 1"; fi
@@ -310,7 +311,7 @@ void main() {
   });
 }
 DART
-"$dgt" -j "$JOBS" --results "$work/duplicate-retry.tsv" test/duplicate_retry_test.dart >"$work/duplicate-retry.out" 2>"$work/duplicate-retry.err"
+"$dg" test --no-pub -j "$JOBS" --dartgo-results "$work/duplicate-retry.tsv" test/duplicate_retry_test.dart >"$work/duplicate-retry.out" 2>"$work/duplicate-retry.err"
 code=$?
 if [[ $code -ne 1 || $(grep -c $'\tsame name\tfailure\tfalse' "$work/duplicate-retry.tsv") -ne 2 ]]; then
   bad "retry did not retain failures from both same-name tests"
@@ -331,7 +332,7 @@ void main() {
   });
 }
 DART
-"$dgt" -j 1 --results "$work/teardown-exit.tsv" test/teardown_exit_test.dart >"$work/teardown-exit.out" 2>"$work/teardown-exit.err"
+"$dg" test --no-pub -j 1 --dartgo-results "$work/teardown-exit.tsv" test/teardown_exit_test.dart >"$work/teardown-exit.out" 2>"$work/teardown-exit.err"
 code=$?
 if [[ $code -ne 1 ]] || ! grep -q 'reran 1 file' "$work/teardown-exit.out" ||
     [[ $(grep -c $'\tcompleted before teardown\tsuccess\tfalse' "$work/teardown-exit.tsv") -ne 1 ]]; then
@@ -348,7 +349,7 @@ void main() {
 }
 DART
 tester_alive() { pgrep -f "flutter_tester.*$fixture" >/dev/null; }
-"$dgt" -j 1 test/hang_test.dart >"$work/sigint.out" 2>"$work/sigint.err" &
+"$dg" test --no-pub -j 1 test/hang_test.dart >"$work/sigint.out" 2>"$work/sigint.err" &
 dgt_pid=$!
 for _ in $(seq 100); do tester_alive && break; sleep 0.2; done
 if ! tester_alive; then bad "hang tester never started"; fi
@@ -357,7 +358,7 @@ wait "$dgt_pid"; code=$?
 sleep 0.5
 if tester_alive; then bad "tester survived SIGINT"; pkill -9 -f "flutter_tester.*$fixture"; fi
 if [[ $code -ne 130 ]]; then bad "SIGINT exit $code, expected 130"; fi
-"$dgt" -j 1 test/hang_test.dart >"$work/sigterm.out" 2>"$work/sigterm.err" &
+"$dg" test --no-pub -j 1 test/hang_test.dart >"$work/sigterm.out" 2>"$work/sigterm.err" &
 dgt_pid=$!
 for _ in $(seq 100); do tester_alive && break; sleep 0.2; done
 if ! tester_alive; then bad "hang tester never started for SIGTERM"; fi
@@ -365,7 +366,7 @@ kill -TERM "$dgt_pid"
 wait "$dgt_pid"; code=$?
 if tester_alive; then bad "tester survived SIGTERM"; pkill -9 -f "flutter_tester.*$fixture"; fi
 if [[ $code -ne 143 ]]; then bad "SIGTERM exit $code, expected 143"; fi
-"$dgt" -j 1 --idle-timeout 4s test/hang_test.dart >"$work/idle.out" 2>"$work/idle.err"
+"$dg" test --no-pub -j 1 --dartgo-idle-timeout 4s test/hang_test.dart >"$work/idle.out" 2>"$work/idle.err"
 code=$?
 sleep 0.5
 if tester_alive; then bad "tester survived idle timeout"; pkill -9 -f "flutter_tester.*$fixture"; fi
@@ -386,7 +387,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:$member_name/regression_marker.dart';
 void main() { test('workspace member', () => expect(marker, 42)); }
 DART
-(cd "$ws/member" && "$dgt" -j "$JOBS" --results "$work/ws.tsv") >"$work/ws.out" 2>"$work/ws.err"
+(cd "$ws/member" && "$dg" test --no-pub -j "$JOBS" --dartgo-results "$work/ws.tsv") >"$work/ws.out" 2>"$work/ws.err"
 code=$?
 oom_guard "$code" "workspace member"
 if [[ $code -ne 0 ]] || ! grep -q $'workspace member\tsuccess' "$work/ws.tsv"; then bad "workspace member run failed (exit $code)"; fi
@@ -418,7 +419,7 @@ Future<void> registerFont() async {
   await loader.load();
 }
 DART
-"$dgt" -j 1 --results "$work/fonts.tsv" test/alpha_test.dart test/fonts/consumer_test.dart >"$work/fonts.out" 2>"$work/fonts.err"
+"$dg" test --no-pub -j 1 --dartgo-results "$work/fonts.tsv" test/alpha_test.dart test/fonts/consumer_test.dart >"$work/fonts.out" 2>"$work/fonts.err"
 code=$?
 if [[ $code -ne 0 ]] || ! grep -q '2 tester processes started' "$work/fonts.out"; then
   bad "font registration reached through an encoded URI did not get a separate tester"
@@ -428,10 +429,11 @@ echo "== compile error for a missing import"
 printf "import 'nonexistent.dart';\nvoid main() {}\n" > "$fixture/test/compile_error_test.dart"
 flutter test --no-pub -j "$JOBS" test/compile_error_test.dart >"$work/compile.stock.out" 2>&1
 stock_code=$?
-"$dgt" -j "$JOBS" test/compile_error_test.dart >"$work/compile.runner.out" 2>"$work/compile.runner.err"
+"$dg" test --no-pub -j "$JOBS" test/compile_error_test.dart >"$work/compile.runner.out" 2>"$work/compile.runner.err"
 runner_code=$?
 if [[ $stock_code -ne 1 || $runner_code -ne $stock_code ]] ||
-    ! grep -q 'Error:.*nonexistent.dart' "$work/compile.runner.err" ||
+    ! grep -q 'handing the run to flutter test' "$work/compile.runner.err" ||
+    ! grep -q 'Error:.*nonexistent.dart' "$work/compile.runner.out" ||
     grep -q 'running [0-9]* test files' "$work/compile.runner.err" || tester_alive; then
   bad "compile error: stock=$stock_code runner=$runner_code, expected exit 1 before testers start"
 fi
