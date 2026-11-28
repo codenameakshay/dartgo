@@ -59,7 +59,8 @@ func performTopLevelInference(linker *linkerObj) {
 }
 
 // propertyTypeInference is _PropertyInducingElementTypeInference without the
-// AstResolver: an initializer's type is known only for a literal
+// AstResolver: an initializer's type is known only for an enum constant (the
+// enum's type, which its synthetic `E(...)` creation has) and a literal
 // (literalInitializerType); any other initializer is dynamic until expression
 // resolution is ported.
 type propertyTypeInference struct {
@@ -69,6 +70,11 @@ type propertyTypeInference struct {
 
 func (p *propertyTypeInference) Perform() Rec_IsTypeInferredFromInitializer_bool_Type_TypeImpl {
 	library := p.element.Library().(LibraryElementImpl)
+	if field, ok := p.element.(FieldElementImpl); ok && field.IsEnumConstant() {
+		if enum, ok := field.EnclosingElement().(EnumElementImpl); ok {
+			return Rec_IsTypeInferredFromInitializer_bool_Type_TypeImpl{IsTypeInferredFromInitializer: true, Type: enum.ThisType().(TypeImpl)}
+		}
+	}
 	var initializer ast.Expression
 	for _, fragment := range p.element.Fragments() {
 		switch node := p.linker.GetLinkingNode(fragment.(FragmentImpl)).(type) {
