@@ -1,0 +1,1 @@
+extension fooBar on Object {}

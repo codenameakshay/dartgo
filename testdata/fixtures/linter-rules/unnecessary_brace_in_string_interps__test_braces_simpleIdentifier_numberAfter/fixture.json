@@ -1,0 +1,22 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/unnecessary_brace_in_string_interps_test.dart",
+ "class": "UnnecessaryBraceInStringInterpsTest",
+ "test": "test_braces_simpleIdentifier_numberAfter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:unnecessary_brace_in_string_interps",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ }
+}

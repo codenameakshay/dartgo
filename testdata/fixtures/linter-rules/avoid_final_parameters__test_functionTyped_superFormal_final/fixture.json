@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/avoid_final_parameters_test.dart",
+ "class": "AvoidFinalParametersPrePrimaryConstructorsTest",
+ "test": "test_functionTyped_superFormal_final",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:avoid_final_parameters",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 83,
+     "length": 5,
+     "code": "lint.avoid_final_parameters"
+    }
+   ]
+  }
+ }
+}

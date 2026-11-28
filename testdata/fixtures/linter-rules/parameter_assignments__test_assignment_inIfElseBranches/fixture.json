@@ -1,0 +1,35 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/parameter_assignments_test.dart",
+ "class": "ParameterAssignmentsTest",
+ "test": "test_assignment_inIfElseBranches",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:parameter_assignments",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 48,
+     "length": 17,
+     "code": "lint.parameter_assignments"
+    },
+    {
+     "offset": 82,
+     "length": 17,
+     "code": "lint.parameter_assignments"
+    }
+   ]
+  }
+ }
+}

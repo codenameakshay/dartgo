@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/use_full_hex_values_for_flutter_colors_test.dart",
+ "class": "UseFullHexValuesForFlutterColorsTest",
+ "test": "test_decimal",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:use_full_hex_values_for_flutter_colors",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 32,
+     "length": 1,
+     "code": "lint.use_full_hex_values_for_flutter_colors"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/matching_super_parameters_test.dart",
+ "class": "MatchingSuperParametersTest",
+ "test": "test_inBodyToPrimary_implicitInvocation_nonMatching_omittedOptional",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:matching_super_parameters",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 51,
+     "length": 7,
+     "code": "lint.matching_super_parameters"
+    }
+   ]
+  }
+ }
+}

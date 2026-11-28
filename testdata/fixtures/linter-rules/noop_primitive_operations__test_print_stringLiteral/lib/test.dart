@@ -1,0 +1,3 @@
+onPrint() {
+  print(''); // OK
+}

@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/avoid_positional_boolean_parameters_test.dart",
+ "class": "AvoidPositionalBooleanParametersTest",
+ "test": "test_constructor_primary_declaringParameter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:avoid_positional_boolean_parameters",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 8,
+     "length": 12,
+     "code": "lint.avoid_positional_boolean_parameters"
+    }
+   ]
+  }
+ }
+}

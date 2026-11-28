@@ -1,0 +1,3 @@
+class C {
+  Null x;
+}

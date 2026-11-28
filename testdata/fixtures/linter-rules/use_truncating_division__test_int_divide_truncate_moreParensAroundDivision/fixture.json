@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/use_truncating_division_test.dart",
+ "class": "UseTruncatingDivisionTest",
+ "test": "test_int_divide_truncate_moreParensAroundDivision",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:use_truncating_division",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 25,
+     "length": 19,
+     "code": "lint.use_truncating_division"
+    }
+   ]
+  }
+ }
+}

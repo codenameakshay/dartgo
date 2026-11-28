@@ -1,0 +1,1 @@
+typedef t(int x);

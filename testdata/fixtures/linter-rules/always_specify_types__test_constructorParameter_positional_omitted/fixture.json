@@ -1,0 +1,35 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/always_specify_types_test.dart",
+ "class": "AlwaysSpecifyTypesTest",
+ "test": "test_constructorParameter_positional_omitted",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:always_specify_types",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 14,
+     "length": 2,
+     "code": "lint.always_specify_types"
+    },
+    {
+     "offset": 19,
+     "length": 2,
+     "code": "lint.always_specify_types"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/migrate_design_widgets_test.dart",
+ "class": "MigrateDesignWidgetsTest",
+ "test": "test_migrateCupertino",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:migrate_design_widgets",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 7,
+     "length": 32,
+     "code": "lint.migrate_design_widgets"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,11 @@
+analyzer:
+  exclude:
+    - deps/**
+  enable-experiment:
+    - augmentations
+    - enhanced-parts
+    - static-extensions
+    - variance
+linter:
+  rules:
+    - collection_methods_unrelated_type

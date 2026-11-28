@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/prefer_for_elements_to_map_fromIterable_test.dart",
+ "class": "PreferForElementsToMapFromIterableTest",
+ "test": "test_hasKeyAndValue_blockBody_singleReturn",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:prefer_for_elements_to_map_fromiterable",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 28,
+     "length": 73,
+     "code": "lint.prefer_for_elements_to_map_fromiterable"
+    }
+   ]
+  }
+ }
+}

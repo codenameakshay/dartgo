@@ -1,0 +1,3 @@
+mixin M {
+  final f = () {};
+}
