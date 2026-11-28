@@ -48,6 +48,25 @@ func TestOrderedMapKeepsInsertionOrder(t *testing.T) {
 	}
 }
 
+func TestMapLookupDoesNotAliasValueSlot(t *testing.T) {
+	plain := rtNewOrderedMap[string, int]()
+	plain.Put("a", 1)
+	a := plain.GetPtr("a")
+	plain.Put("a", 2)
+	plain.Remove("a")
+	if a == nil || *a != 1 {
+		t.Error("replacing or removing a key changed an earlier lookup")
+	}
+	hashed := rtNewHashMap[rtKey, int]()
+	key := rtKey{1}
+	hashed.Put(key, 1)
+	b := hashed.GetPtr(key)
+	hashed.Put(key, 2)
+	if b == nil || *b != 1 {
+		t.Error("replacing a hashed key changed an earlier lookup")
+	}
+}
+
 func TestOrderedMapManyRemovals(t *testing.T) {
 	m := rtNewOrderedMap[int, int]()
 	for i := 0; i < 200; i++ {

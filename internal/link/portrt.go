@@ -1024,7 +1024,7 @@ func (m *rtHashMap[K, V]) Get(k K) V {
 
 func (m *rtHashMap[K, V]) GetPtr(k K) *V {
 	if i := m.find(k); i >= 0 {
-		return &m.vals[i]
+		return rtPtr(m.vals[i])
 	}
 	return nil
 }
