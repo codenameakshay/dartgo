@@ -28,3 +28,19 @@ func TestSSADebugIDsAreStableAcrossConcurrentAnalyses(t *testing.T) {
 		seen[name] = true
 	}
 }
+
+type zeroFinalOperations struct{ FlowAnalysisOperations[int] }
+
+func (zeroFinalOperations) IsFinal(v int) bool { return v == 0 }
+
+func TestSyntheticPromotionKeysAreNotTheZeroVariable(t *testing.T) {
+	assigned := NewAssignedVariables[int, int]()
+	keys := assigned.PromotionKeyStore()
+	flow := NewFlowAnalysis[int, int, int, int](zeroFinalOperations{}, assigned, TypeAnalyzerOptions{InferenceUpdate4Enabled: true}).(FlowModelHelper)
+	if !flow.IsFinal(keys.KeyForVariable(0)) {
+		t.Fatal("the actual zero-valued variable is final")
+	}
+	if flow.IsFinal(keys.ThisPromotionKey()) || flow.IsFinal(keys.MakeTemporaryKey()) {
+		t.Fatal("synthetic keys must not inherit finality from a variable")
+	}
+}
