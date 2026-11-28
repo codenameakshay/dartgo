@@ -191,8 +191,8 @@ int after() => 0;
 		t.Fatal(err)
 	}
 	lib := res.Libraries[uri]
-	if got := lib.TopLevelVariables()[1].Type().GetDisplayString(false, false); got != "dynamic" {
-		t.Errorf("inferred type = %s, want dynamic until expression resolution is ported", got)
+	if got := lib.TopLevelVariables()[1].Type().GetDisplayString(false, false); got != "int" {
+		t.Errorf("inferred type = %s, want int", got)
 	}
 	class := lib.Classes()[0]
 	constructor := class.Constructors()[0].(model.ConstructorElementImpl)
