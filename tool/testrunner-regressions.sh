@@ -270,8 +270,16 @@ compare_case failures test/failures_test.dart test/load_failure_test.dart
 if grep -q 'tester(s) crashed or hung' "$work/failures.runner.out" "$work/failures.runner.err"; then bad "framework failures were misreported as tester crashes"; fi
 if ! grep -q $'skipped failure\tsuccess\ttrue' "$work/failures.runner.tsv"; then bad "skipped test was not preserved"; fi
 compare_case skipped-only --name 'skipped failure' test/failures_test.dart
-compare_case missing test/alpha_test.dart test/missing_test.dart
-compare_case missing-extensionless external/not_present
+for missing in test/missing_test.dart external/not_present; do
+  stock_code=0
+  runner_code=0
+  flutter test --no-pub --no-test-assets -j "$JOBS" test/alpha_test.dart "$missing" >"$work/missing.stock.out" 2>"$work/missing.stock.err" || stock_code=$?
+  "$dg" test --no-pub --no-test-assets -j "$JOBS" test/alpha_test.dart "$missing" >"$work/missing.runner.out" 2>"$work/missing.runner.err" || runner_code=$?
+  if [[ $stock_code -ne 1 || $runner_code -ne $stock_code ]] ||
+    ! grep -q 'handing the run to flutter test: test path does not exist' "$work/missing.runner.err"; then
+    bad "missing path $missing: stock=$stock_code runner=$runner_code"
+  fi
+done
 cat > "$fixture/test/loading_name_test.dart" <<'DART'
 import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';

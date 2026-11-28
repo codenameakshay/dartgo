@@ -88,6 +88,33 @@ func TestHandOffForDefaultGitHubReporter(t *testing.T) {
 	}
 }
 
+func TestSelectionHandsOffBeforeSDKAndPubPreparation(t *testing.T) {
+	calls := fakeFlutter(t)
+	root := t.TempDir()
+	inDir(t, root)
+	for _, rel := range []string{"pubspec.yaml", "test", "valid.dart", "integration_test_extra.dart"} {
+		if err := os.WriteFile(filepath.Join(root, rel), []byte("name: x\n"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, tc := range []struct {
+		args []string
+		want string
+	}{
+		{nil, "no test files found"},
+		{[]string{"valid.dart", "missing.dart"}, "test path does not exist"},
+		{[]string{"integration_test_extra.dart"}, "integration tests need Flutter"},
+	} {
+		var out, errOut bytes.Buffer
+		if code := Run(tc.args, &out, &errOut); code != 42 || !strings.Contains(errOut.String(), tc.want) {
+			t.Errorf("Run(%q): exit %d, stderr %q; want hand-off for %q", tc.args, code, errOut.String(), tc.want)
+		}
+	}
+	if len(*calls) != 3 {
+		t.Fatalf("got %d Flutter invocations, want three", len(*calls))
+	}
+}
+
 func TestUnsupportedTestConfigAndHooks(t *testing.T) {
 	root := t.TempDir()
 	os.WriteFile(filepath.Join(root, "dart_test.yaml"), []byte("tags:\n  golden:\nplatforms: [vm, chrome]\n"), 0o644)
