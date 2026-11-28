@@ -297,28 +297,6 @@ func rtConvHashMap[K rtHashable, To, From any](m *rtHashMap[K, From]) *rtHashMap
 	return r
 }
 
-func rtConvMapKV[K2 comparable, V2 any, K comparable, V any](m map[K]V) map[K2]V2 {
-	if m == nil {
-		return nil
-	}
-	r := make(map[K2]V2, len(m))
-	for k, v := range m {
-		r[any(k).(K2)] = any(v).(V2)
-	}
-	return r
-}
-
-func rtConvMap[K comparable, To, From any](m map[K]From) map[K]To {
-	if m == nil {
-		return nil
-	}
-	r := make(map[K]To, len(m))
-	for k, v := range m {
-		r[k] = any(v).(To)
-	}
-	return r
-}
-
 func rtCast[R, T any](s []T) []R { return rtConvSlice[R](s) }
 
 func rtWhereType[R, T any](s []T) []R {
@@ -744,14 +722,6 @@ func rtReplaceRange[T any](s []T, start, end int, with []T) []T {
 
 func rtRemoveRange[T any](s []T, start, end int) []T { return append(s[:start], s[end:]...) }
 
-func rtAsMap[T any](s []T) map[int]T {
-	m := make(map[int]T, len(s))
-	for i, x := range s {
-		m[i] = x
-	}
-	return m
-}
-
 func rtGenerate[T, U any](n int, f func(int) U) []T {
 	r := make([]T, n)
 	for i := range r {
@@ -798,30 +768,6 @@ func rtCodeUnits(s string) []int {
 
 // ------------------------------------------------------------------ maps
 
-func rtKeys[K comparable, V any](m map[K]V) []K {
-	r := make([]K, 0, len(m))
-	for k := range m {
-		r = append(r, k)
-	}
-	return r
-}
-
-func rtValues[K comparable, V any](m map[K]V) []V {
-	r := make([]V, 0, len(m))
-	for _, v := range m {
-		r = append(r, v)
-	}
-	return r
-}
-
-func rtEntries[K comparable, V any](m map[K]V) []rtEntry[K, V] {
-	r := make([]rtEntry[K, V], 0, len(m))
-	for k, v := range m {
-		r = append(r, rtEntry[K, V]{k, v})
-	}
-	return r
-}
-
 func rtHasKey[K comparable, V any](m map[K]V, k K) bool {
 	_, ok := m[k]
 	return ok
@@ -850,68 +796,6 @@ func rtPutIfAbsent[K comparable, V any](m map[K]V, k K, f func() V) V {
 	return v
 }
 
-func rtAddAllMap[K comparable, V any](m, o map[K]V) {
-	for k, v := range o {
-		m[k] = v
-	}
-}
-
-func rtForEachMap[K comparable, V any](m map[K]V, f func(K, V)) {
-	for k, v := range m {
-		f(k, v)
-	}
-}
-
-func rtUpdate[K comparable, V any](m map[K]V, k K, f func(V) V, ifAbsent ...func() V) {
-	if v, ok := m[k]; ok {
-		m[k] = f(v)
-		return
-	}
-	if len(ifAbsent) > 0 {
-		m[k] = ifAbsent[0]()
-	}
-}
-
-func rtMapMap[K comparable, V any, K2 comparable, V2 any](m map[K]V, f func(K, V) rtEntry[K2, V2]) map[K2]V2 {
-	r := make(map[K2]V2, len(m))
-	for k, v := range m {
-		e := f(k, v)
-		r[e.Key] = e.Value
-	}
-	return r
-}
-
-func rtAddEntries[K comparable, V any](m map[K]V, es []rtEntry[K, V]) {
-	for _, e := range es {
-		m[e.Key] = e.Value
-	}
-}
-
-func rtRemoveWhereMap[K comparable, V any](m map[K]V, f func(K, V) bool) {
-	for k, v := range m {
-		if f(k, v) {
-			delete(m, k)
-		}
-	}
-}
-
-func rtContainsValue[K comparable, V any](m map[K]V, v V) bool {
-	for _, x := range m {
-		if rtEquals(x, v) {
-			return true
-		}
-	}
-	return false
-}
-
-func rtMapFromIterables[K comparable, V any](ks []K, vs []V) map[K]V {
-	r := make(map[K]V, len(ks))
-	for i, k := range ks {
-		r[k] = vs[i]
-	}
-	return r
-}
-
 func rtHashMapFromIterables[K rtHashable, V any](ks []K, vs []V) *rtHashMap[K, V] {
 	r := rtNewHashMap[K, V]()
 	for i, k := range ks {
@@ -920,31 +804,7 @@ func rtHashMapFromIterables[K rtHashable, V any](ks []K, vs []V) *rtHashMap[K, V
 	return r
 }
 
-func rtCopyMap[K comparable, V any](m map[K]V) map[K]V {
-	r := make(map[K]V, len(m))
-	for k, v := range m {
-		r[k] = v
-	}
-	return r
-}
-
 // ------------------------------------------------------------------ sets
-
-func rtSetOf[T comparable](xs ...T) map[T]struct{} {
-	m := make(map[T]struct{}, len(xs))
-	for _, x := range xs {
-		m[x] = struct{}{}
-	}
-	return m
-}
-
-func rtSetKeys[T comparable](m map[T]struct{}) []T {
-	r := make([]T, 0, len(m))
-	for k := range m {
-		r = append(r, k)
-	}
-	return r
-}
 
 func rtSetAdd[T comparable](m map[T]struct{}, v T) bool {
 	if _, ok := m[v]; ok {
@@ -952,12 +812,6 @@ func rtSetAdd[T comparable](m map[T]struct{}, v T) bool {
 	}
 	m[v] = struct{}{}
 	return true
-}
-
-func rtSetAddAll[T comparable](m map[T]struct{}, vs []T) {
-	for _, v := range vs {
-		m[v] = struct{}{}
-	}
 }
 
 func rtSetHas[T comparable](m map[T]struct{}, v T) bool {
@@ -969,56 +823,6 @@ func rtSetRemove[T comparable](m map[T]struct{}, v T) bool {
 	_, ok := m[v]
 	delete(m, v)
 	return ok
-}
-
-func rtSetRemoveAll[T comparable](m map[T]struct{}, vs []T) {
-	for _, v := range vs {
-		delete(m, v)
-	}
-}
-
-func rtUnion[T comparable](a, b map[T]struct{}) map[T]struct{} {
-	r := rtCopySet(a)
-	for k := range b {
-		r[k] = struct{}{}
-	}
-	return r
-}
-
-func rtIntersection[T comparable](a, b map[T]struct{}) map[T]struct{} {
-	r := map[T]struct{}{}
-	for k := range a {
-		if _, ok := b[k]; ok {
-			r[k] = struct{}{}
-		}
-	}
-	return r
-}
-
-func rtDifference[T comparable](a, b map[T]struct{}) map[T]struct{} {
-	r := map[T]struct{}{}
-	for k := range a {
-		if _, ok := b[k]; !ok {
-			r[k] = struct{}{}
-		}
-	}
-	return r
-}
-
-func rtLookup[T comparable](m map[T]struct{}, v T) T {
-	var z T
-	if _, ok := m[v]; ok {
-		return v
-	}
-	return z
-}
-
-func rtCopySet[T comparable](m map[T]struct{}) map[T]struct{} {
-	r := make(map[T]struct{}, len(m))
-	for k := range m {
-		r[k] = struct{}{}
-	}
-	return r
 }
 
 // ------------------------------------------- tables for keys with their own ==
@@ -1139,6 +943,36 @@ func (m *rtHashMap[K, V]) AddAll(o *rtHashMap[K, V]) {
 	o.ForEach(func(k K, v V) { m.Put(k, v) })
 }
 
+func (m *rtHashMap[K, V]) AddEntries(es []rtEntry2[K, V]) {
+	for _, e := range es {
+		m.Put(e.Key, e.Value)
+	}
+}
+
+func (m *rtHashMap[K, V]) Update(k K, f func(V) V, ifAbsent ...func() V) {
+	if i := m.find(k); i >= 0 {
+		m.vals[i] = f(m.vals[i])
+		return
+	}
+	if len(ifAbsent) > 0 {
+		m.Put(k, ifAbsent[0]())
+	}
+}
+
+func (m *rtHashMap[K, V]) RemoveWhere(f func(K, V) bool) {
+	for _, e := range m.Entries() {
+		if f(e.Key, e.Value) {
+			m.Remove(e.Key)
+		}
+	}
+}
+
+func (m *rtHashMap[K, V]) ContainsValue(v V) bool {
+	found := false
+	m.ForEach(func(_ K, x V) { found = found || rtEquals(x, v) })
+	return found
+}
+
 func (m *rtHashMap[K, V]) Clear() {
 	m.buckets = map[int][]int{}
 	m.keys, m.vals, m.live, m.n = nil, nil, nil, 0
@@ -1224,6 +1058,26 @@ func (s *rtHashSet[K]) Items() []K {
 	return r
 }
 
+func (s *rtHashSet[K]) AddAll(xs []K) {
+	for _, x := range xs {
+		s.Add(x)
+	}
+}
+
+func (s *rtHashSet[K]) RemoveAll(xs []K) {
+	for _, x := range xs {
+		s.Remove(x)
+	}
+}
+
+func (s *rtHashSet[K]) Lookup(k K) K {
+	var z K
+	if i := s.find(k); i >= 0 {
+		return s.s.keys[i].(K)
+	}
+	return z
+}
+
 func (s *rtHashSet[K]) Clear() {
 	s.s.buckets = map[int][]int{}
 	s.s.keys, s.s.live, s.s.n = nil, nil, 0
@@ -1257,6 +1111,196 @@ func rtHashDifference[K rtHashable](a, b *rtHashSet[K]) *rtHashSet[K] {
 	return r
 }
 
+// ----------------------- plain Go maps and sets: HashMap and HashSet, and locals that are only looked up (see lib/sem/order.dart)
+
+func rtKeys[K comparable, V any](m map[K]V) []K {
+	r := make([]K, 0, len(m))
+	for k := range m {
+		r = append(r, k)
+	}
+	return r
+}
+
+func rtValues[K comparable, V any](m map[K]V) []V {
+	r := make([]V, 0, len(m))
+	for _, v := range m {
+		r = append(r, v)
+	}
+	return r
+}
+
+func rtEntries[K comparable, V any](m map[K]V) []rtEntry[K, V] {
+	r := make([]rtEntry[K, V], 0, len(m))
+	for k, v := range m {
+		r = append(r, rtEntry[K, V]{k, v})
+	}
+	return r
+}
+
+func rtAddAllMap[K comparable, V any](m, o map[K]V) {
+	for k, v := range o {
+		m[k] = v
+	}
+}
+
+func rtForEachMap[K comparable, V any](m map[K]V, f func(K, V)) {
+	for k, v := range m {
+		f(k, v)
+	}
+}
+
+func rtUpdate[K comparable, V any](m map[K]V, k K, f func(V) V, ifAbsent ...func() V) {
+	if v, ok := m[k]; ok {
+		m[k] = f(v)
+		return
+	}
+	if len(ifAbsent) > 0 {
+		m[k] = ifAbsent[0]()
+	}
+}
+
+func rtMapMap[K comparable, V any, K2 comparable, V2 any](m map[K]V, f func(K, V) rtEntry[K2, V2]) map[K2]V2 {
+	r := make(map[K2]V2, len(m))
+	for k, v := range m {
+		e := f(k, v)
+		r[e.Key] = e.Value
+	}
+	return r
+}
+
+func rtAddEntries[K comparable, V any](m map[K]V, es []rtEntry[K, V]) {
+	for _, e := range es {
+		m[e.Key] = e.Value
+	}
+}
+
+func rtRemoveWhereMap[K comparable, V any](m map[K]V, f func(K, V) bool) {
+	for k, v := range m {
+		if f(k, v) {
+			delete(m, k)
+		}
+	}
+}
+
+func rtContainsValue[K comparable, V any](m map[K]V, v V) bool {
+	for _, x := range m {
+		if rtEquals(x, v) {
+			return true
+		}
+	}
+	return false
+}
+
+func rtMapFromIterables[K comparable, V any](ks []K, vs []V) map[K]V {
+	r := make(map[K]V, len(ks))
+	for i, k := range ks {
+		r[k] = vs[i]
+	}
+	return r
+}
+
+func rtCopyMap[K comparable, V any](m map[K]V) map[K]V {
+	r := make(map[K]V, len(m))
+	for k, v := range m {
+		r[k] = v
+	}
+	return r
+}
+
+func rtSetOf[T comparable](xs ...T) map[T]struct{} {
+	m := make(map[T]struct{}, len(xs))
+	for _, x := range xs {
+		m[x] = struct{}{}
+	}
+	return m
+}
+
+func rtSetKeys[T comparable](m map[T]struct{}) []T {
+	r := make([]T, 0, len(m))
+	for k := range m {
+		r = append(r, k)
+	}
+	return r
+}
+
+func rtSetAddAll[T comparable](m map[T]struct{}, vs []T) {
+	for _, v := range vs {
+		m[v] = struct{}{}
+	}
+}
+
+func rtSetRemoveAll[T comparable](m map[T]struct{}, vs []T) {
+	for _, v := range vs {
+		delete(m, v)
+	}
+}
+
+func rtUnion[T comparable](a, b map[T]struct{}) map[T]struct{} {
+	r := rtCopySet(a)
+	for k := range b {
+		r[k] = struct{}{}
+	}
+	return r
+}
+
+func rtIntersection[T comparable](a, b map[T]struct{}) map[T]struct{} {
+	r := map[T]struct{}{}
+	for k := range a {
+		if _, ok := b[k]; ok {
+			r[k] = struct{}{}
+		}
+	}
+	return r
+}
+
+func rtDifference[T comparable](a, b map[T]struct{}) map[T]struct{} {
+	r := map[T]struct{}{}
+	for k := range a {
+		if _, ok := b[k]; !ok {
+			r[k] = struct{}{}
+		}
+	}
+	return r
+}
+
+func rtLookup[T comparable](m map[T]struct{}, v T) T {
+	var z T
+	if _, ok := m[v]; ok {
+		return v
+	}
+	return z
+}
+
+func rtCopySet[T comparable](m map[T]struct{}) map[T]struct{} {
+	r := make(map[T]struct{}, len(m))
+	for k := range m {
+		r[k] = struct{}{}
+	}
+	return r
+}
+
+func rtConvMapKV[K2 comparable, V2 any, K comparable, V any](m map[K]V) map[K2]V2 {
+	if m == nil {
+		return nil
+	}
+	r := make(map[K2]V2, len(m))
+	for k, v := range m {
+		r[any(k).(K2)] = any(v).(V2)
+	}
+	return r
+}
+
+func rtConvMap[K comparable, To, From any](m map[K]From) map[K]To {
+	if m == nil {
+		return nil
+	}
+	r := make(map[K]To, len(m))
+	for k, v := range m {
+		r[k] = any(v).(To)
+	}
+	return r
+}
+
 func rtConvSet[To, From comparable](s map[From]struct{}) map[To]struct{} {
 	if s == nil {
 		return nil
@@ -1264,6 +1308,501 @@ func rtConvSet[To, From comparable](s map[From]struct{}) map[To]struct{} {
 	r := make(map[To]struct{}, len(s))
 	for k := range s {
 		r[any(k).(To)] = struct{}{}
+	}
+	return r
+}
+
+func rtMapMapValue[K comparable, V, W, F any](m map[K]V, f func(V) F) map[K]W {
+	r := make(map[K]W, len(m))
+	for k, v := range m {
+		var w W
+		if x := any(f(v)); x != nil {
+			w = x.(W)
+		}
+		r[k] = w
+	}
+	return r
+}
+
+// ------------------------------- insertion-ordered tables: Dart's Map and Set literals and constructors
+
+// rtOrderedMap is a Dart Map: iteration follows insertion order, a key keeps its place when its value is replaced,
+// and a removed key that is put again goes to the end. Reads work on a nil map and take no lock or write.
+type rtOrderedMap[K comparable, V any] struct {
+	idx  map[K]int
+	keys []K
+	vals []V
+	dead []bool
+	n    int
+}
+
+func rtNewOrderedMap[K comparable, V any]() *rtOrderedMap[K, V] { return &rtOrderedMap[K, V]{} }
+
+func (m *rtOrderedMap[K, V]) Get(k K) V {
+	if m != nil {
+		if i, ok := m.idx[k]; ok {
+			return m.vals[i]
+		}
+	}
+	var z V
+	return z
+}
+
+func (m *rtOrderedMap[K, V]) GetPtr(k K) *V {
+	if m != nil {
+		if i, ok := m.idx[k]; ok {
+			return &m.vals[i]
+		}
+	}
+	return nil
+}
+
+func (m *rtOrderedMap[K, V]) Has(k K) bool {
+	if m == nil {
+		return false
+	}
+	_, ok := m.idx[k]
+	return ok
+}
+
+func (m *rtOrderedMap[K, V]) Put(k K, v V) {
+	if i, ok := m.idx[k]; ok {
+		m.vals[i] = v
+		return
+	}
+	if m.idx == nil {
+		m.idx = map[K]int{}
+	}
+	m.idx[k] = len(m.keys)
+	m.keys = append(m.keys, k)
+	m.vals = append(m.vals, v)
+	if m.dead != nil {
+		m.dead = append(m.dead, false)
+	}
+	m.n++
+}
+
+func (m *rtOrderedMap[K, V]) Remove(k K) V {
+	var z V
+	if m == nil {
+		return z
+	}
+	i, ok := m.idx[k]
+	if !ok {
+		return z
+	}
+	v := m.vals[i]
+	delete(m.idx, k)
+	m.n--
+	if last := len(m.keys) - 1; i == last {
+		var zk K
+		m.keys[i], m.vals[i] = zk, z
+		m.keys, m.vals = m.keys[:last], m.vals[:last]
+		if m.dead != nil {
+			m.dead = m.dead[:last]
+		}
+		return v
+	}
+	if m.dead == nil {
+		m.dead = make([]bool, len(m.keys), cap(m.keys))
+	}
+	var zk K
+	m.dead[i], m.keys[i], m.vals[i] = true, zk, z
+	if len(m.keys) > 32 && m.n*2 < len(m.keys) {
+		m.compact()
+	}
+	return v
+}
+
+func (m *rtOrderedMap[K, V]) compact() {
+	keys := make([]K, 0, m.n)
+	vals := make([]V, 0, m.n)
+	for i, k := range m.keys {
+		if !m.dead[i] {
+			m.idx[k] = len(keys)
+			keys = append(keys, k)
+			vals = append(vals, m.vals[i])
+		}
+	}
+	m.keys, m.vals, m.dead = keys, vals, nil
+}
+
+func (m *rtOrderedMap[K, V]) PutIfAbsent(k K, f func() V) V {
+	if i, ok := m.idx[k]; ok {
+		return m.vals[i]
+	}
+	v := f()
+	m.Put(k, v)
+	return v
+}
+
+func (m *rtOrderedMap[K, V]) Update(k K, f func(V) V, ifAbsent ...func() V) {
+	if i, ok := m.idx[k]; ok {
+		m.Put(k, f(m.vals[i]))
+		return
+	}
+	if len(ifAbsent) > 0 {
+		m.Put(k, ifAbsent[0]())
+	}
+}
+
+func (m *rtOrderedMap[K, V]) Len() int {
+	if m == nil {
+		return 0
+	}
+	return m.n
+}
+
+func (m *rtOrderedMap[K, V]) Keys() []K {
+	if m == nil {
+		return nil
+	}
+	if m.dead == nil {
+		return append(make([]K, 0, len(m.keys)), m.keys...)
+	}
+	r := make([]K, 0, m.n)
+	for i, k := range m.keys {
+		if !m.dead[i] {
+			r = append(r, k)
+		}
+	}
+	return r
+}
+
+func (m *rtOrderedMap[K, V]) Values() []V {
+	if m == nil {
+		return nil
+	}
+	if m.dead == nil {
+		return append(make([]V, 0, len(m.vals)), m.vals...)
+	}
+	r := make([]V, 0, m.n)
+	for i, v := range m.vals {
+		if !m.dead[i] {
+			r = append(r, v)
+		}
+	}
+	return r
+}
+
+func (m *rtOrderedMap[K, V]) Entries() []rtEntry[K, V] {
+	if m == nil {
+		return nil
+	}
+	r := make([]rtEntry[K, V], 0, m.n)
+	for i, k := range m.keys {
+		if m.dead == nil || !m.dead[i] {
+			r = append(r, rtEntry[K, V]{k, m.vals[i]})
+		}
+	}
+	return r
+}
+
+func (m *rtOrderedMap[K, V]) ForEach(f func(K, V)) {
+	if m == nil {
+		return
+	}
+	keys, vals, dead := m.keys, m.vals, m.dead
+	for i, k := range keys {
+		if dead == nil || !dead[i] {
+			f(k, vals[i])
+		}
+	}
+}
+
+func (m *rtOrderedMap[K, V]) AddAll(o *rtOrderedMap[K, V]) {
+	o.ForEach(func(k K, v V) { m.Put(k, v) })
+}
+
+func (m *rtOrderedMap[K, V]) AddEntries(es []rtEntry[K, V]) {
+	for _, e := range es {
+		m.Put(e.Key, e.Value)
+	}
+}
+
+func (m *rtOrderedMap[K, V]) RemoveWhere(f func(K, V) bool) {
+	for _, e := range m.Entries() {
+		if f(e.Key, e.Value) {
+			m.Remove(e.Key)
+		}
+	}
+}
+
+func (m *rtOrderedMap[K, V]) ContainsValue(v V) bool {
+	found := false
+	m.ForEach(func(_ K, x V) { found = found || rtEquals(x, v) })
+	return found
+}
+
+// ToMap is the entries as a Go map, for the hand-written packages whose signatures take one; the order is lost.
+func (m *rtOrderedMap[K, V]) ToMap() map[K]V {
+	if m == nil {
+		return nil
+	}
+	r := make(map[K]V, m.n)
+	m.ForEach(func(k K, v V) { r[k] = v })
+	return r
+}
+
+func (m *rtOrderedMap[K, V]) Clear() {
+	m.idx, m.keys, m.vals, m.dead, m.n = nil, nil, nil, nil, 0
+}
+
+// rtMapFromGo takes a Go map from a hand-written package; its iteration order is already lost.
+func rtMapFromGo[K comparable, V any](m map[K]V) *rtOrderedMap[K, V] {
+	if m == nil {
+		return nil
+	}
+	r := rtNewOrderedMap[K, V]()
+	for k, v := range m {
+		r.Put(k, v)
+	}
+	return r
+}
+
+func rtCopyOrderedMap[K comparable, V any](m *rtOrderedMap[K, V]) *rtOrderedMap[K, V] {
+	r := rtNewOrderedMap[K, V]()
+	r.AddAll(m)
+	return r
+}
+
+func rtOrderedMapFromIterables[K comparable, V any](ks []K, vs []V) *rtOrderedMap[K, V] {
+	r := rtNewOrderedMap[K, V]()
+	for i, k := range ks {
+		r.Put(k, vs[i])
+	}
+	return r
+}
+
+func rtOrderedMapMap[K comparable, V any, K2 comparable, V2 any](m *rtOrderedMap[K, V], f func(K, V) rtEntry[K2, V2]) *rtOrderedMap[K2, V2] {
+	r := rtNewOrderedMap[K2, V2]()
+	m.ForEach(func(k K, v V) {
+		e := f(k, v)
+		r.Put(e.Key, e.Value)
+	})
+	return r
+}
+
+func rtOrderedMapMapValue[K comparable, V, W, F any](m *rtOrderedMap[K, V], f func(V) F) *rtOrderedMap[K, W] {
+	r := rtNewOrderedMap[K, W]()
+	m.ForEach(func(k K, v V) {
+		var w W
+		if x := any(f(v)); x != nil {
+			w = x.(W)
+		}
+		r.Put(k, w)
+	})
+	return r
+}
+
+func rtConvOrderedMap[K comparable, To, From any](m *rtOrderedMap[K, From]) *rtOrderedMap[K, To] {
+	if m == nil {
+		return nil
+	}
+	r := rtNewOrderedMap[K, To]()
+	m.ForEach(func(k K, v From) { r.Put(k, any(v).(To)) })
+	return r
+}
+
+func rtConvOrderedMapKV[K2 comparable, V2 any, K comparable, V any](m *rtOrderedMap[K, V]) *rtOrderedMap[K2, V2] {
+	if m == nil {
+		return nil
+	}
+	r := rtNewOrderedMap[K2, V2]()
+	m.ForEach(func(k K, v V) { r.Put(any(k).(K2), any(v).(V2)) })
+	return r
+}
+
+func rtAsOrderedMap[T any](s []T) *rtOrderedMap[int, T] {
+	r := rtNewOrderedMap[int, T]()
+	for i, x := range s {
+		r.Put(i, x)
+	}
+	return r
+}
+
+// rtOrderedSet is a Dart Set with the same ordering rules as rtOrderedMap.
+type rtOrderedSet[K comparable] struct {
+	idx   map[K]int
+	items []K
+	dead  []bool
+	n     int
+}
+
+func rtNewOrderedSet[K comparable]() *rtOrderedSet[K] { return &rtOrderedSet[K]{} }
+
+func rtOrderedSetOf[K comparable](xs ...K) *rtOrderedSet[K] {
+	s := rtNewOrderedSet[K]()
+	for _, x := range xs {
+		s.Add(x)
+	}
+	return s
+}
+
+func (s *rtOrderedSet[K]) Has(k K) bool {
+	if s == nil {
+		return false
+	}
+	_, ok := s.idx[k]
+	return ok
+}
+
+func (s *rtOrderedSet[K]) Add(k K) bool {
+	if _, ok := s.idx[k]; ok {
+		return false
+	}
+	if s.idx == nil {
+		s.idx = map[K]int{}
+	}
+	s.idx[k] = len(s.items)
+	s.items = append(s.items, k)
+	if s.dead != nil {
+		s.dead = append(s.dead, false)
+	}
+	s.n++
+	return true
+}
+
+func (s *rtOrderedSet[K]) AddAll(xs []K) {
+	for _, x := range xs {
+		s.Add(x)
+	}
+}
+
+func (s *rtOrderedSet[K]) Remove(k K) bool {
+	if s == nil {
+		return false
+	}
+	i, ok := s.idx[k]
+	if !ok {
+		return false
+	}
+	delete(s.idx, k)
+	s.n--
+	var z K
+	if last := len(s.items) - 1; i == last {
+		s.items[i] = z
+		s.items = s.items[:last]
+		if s.dead != nil {
+			s.dead = s.dead[:last]
+		}
+		return true
+	}
+	if s.dead == nil {
+		s.dead = make([]bool, len(s.items), cap(s.items))
+	}
+	s.dead[i], s.items[i] = true, z
+	if len(s.items) > 32 && s.n*2 < len(s.items) {
+		items := make([]K, 0, s.n)
+		for j, x := range s.items {
+			if !s.dead[j] {
+				s.idx[x] = len(items)
+				items = append(items, x)
+			}
+		}
+		s.items, s.dead = items, nil
+	}
+	return true
+}
+
+func (s *rtOrderedSet[K]) RemoveAll(xs []K) {
+	for _, x := range xs {
+		s.Remove(x)
+	}
+}
+
+func (s *rtOrderedSet[K]) Len() int {
+	if s == nil {
+		return 0
+	}
+	return s.n
+}
+
+func (s *rtOrderedSet[K]) Items() []K {
+	if s == nil {
+		return nil
+	}
+	if s.dead == nil {
+		return append(make([]K, 0, len(s.items)), s.items...)
+	}
+	r := make([]K, 0, s.n)
+	for i, x := range s.items {
+		if !s.dead[i] {
+			r = append(r, x)
+		}
+	}
+	return r
+}
+
+// ToSet is the items as a Go map, for the hand-written packages whose signatures take one; the order is lost.
+func (s *rtOrderedSet[K]) ToSet() map[K]struct{} {
+	if s == nil {
+		return nil
+	}
+	r := make(map[K]struct{}, s.n)
+	for _, x := range s.Items() {
+		r[x] = struct{}{}
+	}
+	return r
+}
+
+func (s *rtOrderedSet[K]) Clear() { s.idx, s.items, s.dead, s.n = nil, nil, nil, 0 }
+
+func (s *rtOrderedSet[K]) Lookup(k K) K {
+	var z K
+	if s.Has(k) {
+		return k
+	}
+	return z
+}
+
+func (s *rtOrderedSet[K]) Copy() *rtOrderedSet[K] { return rtOrderedSetOf(s.Items()...) }
+
+func (s *rtOrderedSet[K]) Union(o *rtOrderedSet[K]) *rtOrderedSet[K] {
+	r := s.Copy()
+	r.AddAll(o.Items())
+	return r
+}
+
+func (s *rtOrderedSet[K]) Intersection(o *rtOrderedSet[K]) *rtOrderedSet[K] {
+	r := rtNewOrderedSet[K]()
+	for _, x := range s.Items() {
+		if o.Has(x) {
+			r.Add(x)
+		}
+	}
+	return r
+}
+
+func (s *rtOrderedSet[K]) Difference(o *rtOrderedSet[K]) *rtOrderedSet[K] {
+	r := rtNewOrderedSet[K]()
+	for _, x := range s.Items() {
+		if !o.Has(x) {
+			r.Add(x)
+		}
+	}
+	return r
+}
+
+// rtSetFromGo takes a Go set from a hand-written package; its iteration order is already lost.
+func rtSetFromGo[K comparable](m map[K]struct{}) *rtOrderedSet[K] {
+	if m == nil {
+		return nil
+	}
+	r := rtNewOrderedSet[K]()
+	for k := range m {
+		r.Add(k)
+	}
+	return r
+}
+
+func rtConvOrderedSet[To, From comparable](s *rtOrderedSet[From]) *rtOrderedSet[To] {
+	if s == nil {
+		return nil
+	}
+	r := rtNewOrderedSet[To]()
+	for _, x := range s.Items() {
+		r.Add(any(x).(To))
 	}
 	return r
 }
@@ -1360,18 +1899,6 @@ func rtHashMapMapValue[K rtHashable, V, W, F any](m *rtHashMap[K, V], f func(V) 
 		}
 		r.Put(k, w)
 	})
-	return r
-}
-
-func rtMapMapValue[K comparable, V, W, F any](m map[K]V, f func(V) F) map[K]W {
-	r := make(map[K]W, len(m))
-	for k, v := range m {
-		var w W
-		if x := any(f(v)); x != nil {
-			w = x.(W)
-		}
-		r[k] = w
-	}
 	return r
 }
 

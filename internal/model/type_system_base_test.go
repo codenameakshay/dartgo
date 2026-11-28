@@ -3,8 +3,8 @@
 package model
 
 type AbstractTypeSystemTest interface {
-	BuildLibraries(specs map[string]LibrarySpec, externalLibraries map[string]LibraryElementImpl) map[string]LibraryElementImpl
-	BuildTestLibrary(classes []ClassSpec, enums []EnumSpec, extensionTypes []ExtensionTypeSpec, externalLibraries map[string]LibraryElementImpl, functions []TopLevelFunctionSpec, imports []string, mixins []MixinSpec, typeAliases []TypeAliasSpec) LibraryElementImpl
+	BuildLibraries(specs *rtOrderedMap[string, LibrarySpec], externalLibraries *rtOrderedMap[string, LibraryElementImpl]) *rtOrderedMap[string, LibraryElementImpl]
+	BuildTestLibrary(classes []ClassSpec, enums []EnumSpec, extensionTypes []ExtensionTypeSpec, externalLibraries *rtOrderedMap[string, LibraryElementImpl], functions []TopLevelFunctionSpec, imports []string, mixins []MixinSpec, typeAliases []TypeAliasSpec) LibraryElementImpl
 	ClassElement(name string) ClassElementImpl
 	EnumElement(name string) EnumElementImpl
 	ExtensionTypeElement(name string) ExtensionTypeElementImpl
@@ -84,22 +84,31 @@ func init_AbstractTypeSystemTest(this *abstractTypeSystemTestObj, self AbstractT
 
 var AbstractTypeSystemTest__testLibraryUri string = "package:test/test.dart"
 
-func (this *abstractTypeSystemTestObj) BuildLibraries(specs map[string]LibrarySpec, externalLibraries map[string]LibraryElementImpl) map[string]LibraryElementImpl {
-	var libraries map[string]LibraryElementImpl = BuildLibrariesFromSpec(this.f_analysisContext.(AnalysisContext), this.f_analysisContext.AnalysisSession(), func() map[string]LibraryElementImpl {
-		if _v680 := externalLibraries; _v680 != nil {
-			return _v680
+func (this *abstractTypeSystemTestObj) BuildLibraries(specs *rtOrderedMap[string, LibrarySpec], externalLibraries *rtOrderedMap[string, LibraryElementImpl]) *rtOrderedMap[string, LibraryElementImpl] {
+	var libraries *rtOrderedMap[string, LibraryElementImpl] = BuildLibrariesFromSpec(this.f_analysisContext.(AnalysisContext), this.f_analysisContext.AnalysisSession(), func() *rtOrderedMap[string, LibraryElementImpl] {
+		if _v624 := externalLibraries; _v624 != nil {
+			return _v624
 		}
-		return map[string]LibraryElementImpl{"dart:core": this.f_analysisContext.CoreLibrary(), "dart:async": this.f_analysisContext.AsyncLibrary()}
+		return func() *rtOrderedMap[string, LibraryElementImpl] {
+			_m625 := rtNewOrderedMap[string, LibraryElementImpl]()
+			_m625.Put("dart:core", this.f_analysisContext.CoreLibrary())
+			_m625.Put("dart:async", this.f_analysisContext.AsyncLibrary())
+			return _m625
+		}()
 	}(), this.f_analysisContext.RootReference(), specs)
-	for _, library := range rtValues(libraries) {
+	for _, library := range libraries.Values() {
 		library.SetTypeProvider(this.f_typeProvider)
 		library.SetTypeSystem(this.f_typeSystem)
 	}
 	return libraries
 }
 
-func (this *abstractTypeSystemTestObj) BuildTestLibrary(classes []ClassSpec, enums []EnumSpec, extensionTypes []ExtensionTypeSpec, externalLibraries map[string]LibraryElementImpl, functions []TopLevelFunctionSpec, imports []string, mixins []MixinSpec, typeAliases []TypeAliasSpec) LibraryElementImpl {
-	this.f_testLibrary = this.self.BuildLibraries(map[string]LibrarySpec{AbstractTypeSystemTest__testLibraryUri: NewLibrarySpec(classes, enums, extensionTypes, functions, imports, mixins, typeAliases, AbstractTypeSystemTest__testLibraryUri)}, externalLibraries)[AbstractTypeSystemTest__testLibraryUri]
+func (this *abstractTypeSystemTestObj) BuildTestLibrary(classes []ClassSpec, enums []EnumSpec, extensionTypes []ExtensionTypeSpec, externalLibraries *rtOrderedMap[string, LibraryElementImpl], functions []TopLevelFunctionSpec, imports []string, mixins []MixinSpec, typeAliases []TypeAliasSpec) LibraryElementImpl {
+	this.f_testLibrary = this.self.BuildLibraries(func() *rtOrderedMap[string, LibrarySpec] {
+		_m626 := rtNewOrderedMap[string, LibrarySpec]()
+		_m626.Put(AbstractTypeSystemTest__testLibraryUri, NewLibrarySpec(classes, enums, extensionTypes, functions, imports, mixins, typeAliases, AbstractTypeSystemTest__testLibraryUri))
+		return _m626
+	}(), externalLibraries).Get(AbstractTypeSystemTest__testLibraryUri)
 	this.f__hasTestLibrary = true
 	return this.f_testLibrary
 }
@@ -150,17 +159,17 @@ func (this *abstractTypeSystemTestObj) WithTypeParameterScope(spec string, opera
 
 func (this *abstractTypeSystemTestObj) _typeParsingScope(libraries []LibraryElementImpl, typeParameters []TypeParameterElementImpl) TypeParsingScope {
 	return NewTypeParsingScope(func() []LibraryElementImpl {
-		if _v681 := libraries; _v681 != nil {
-			return _v681
+		if _v627 := libraries; _v627 != nil {
+			return _v627
 		}
 		return func() []LibraryElementImpl {
-			var _l682 []LibraryElementImpl
-			_l682 = append(_l682, this.f_analysisContext.CoreLibrary())
-			_l682 = append(_l682, this.f_analysisContext.AsyncLibrary())
+			var _l628 []LibraryElementImpl
+			_l628 = append(_l628, this.f_analysisContext.CoreLibrary())
+			_l628 = append(_l628, this.f_analysisContext.AsyncLibrary())
 			if this.f__hasTestLibrary {
-				_l682 = append(_l682, this.f_testLibrary)
+				_l628 = append(_l628, this.f_testLibrary)
 			}
-			return _l682
+			return _l628
 		}()
 	}(), typeParameters)
 }
@@ -247,9 +256,9 @@ func (this *typeParsingScopeObj) TypeParameter(name string) TypeParameterElement
 func (this *typeParsingScopeObj) WithTypeParameterScope(spec string, operation func(TypeParsingScope) any) any {
 	var newTypeParameters []TypeParameterElementImpl = NewTypeSpecParser(this.f__libraries, this.f__typeParameters).ParseTypeParameters(spec)
 	return operation(NewTypeParsingScope(this.f__libraries, func() []TypeParameterElementImpl {
-		var _l683 []TypeParameterElementImpl
-		_l683 = append(_l683, this.f__typeParameters...)
-		_l683 = append(_l683, newTypeParameters...)
-		return _l683
+		var _l629 []TypeParameterElementImpl
+		_l629 = append(_l629, this.f__typeParameters...)
+		_l629 = append(_l629, newTypeParameters...)
+		return _l629
 	}()))
 }

@@ -96,8 +96,8 @@ func (this *elementDisplayStringBuilderObj) String() string {
 
 func (this *elementDisplayStringBuilderObj) WriteAbstractElement(element ElementImpl) {
 	this.self._write(func() string {
-		if _v12 := element.Name(); _v12 != nil {
-			return *_v12
+		if _v13 := element.Name(); _v13 != nil {
+			return *_v13
 		}
 		return "<unnamed " + rtStr(rtTypeOf(element)) + ">"
 	}())
@@ -130,8 +130,8 @@ func (this *elementDisplayStringBuilderObj) WriteClassElement(element ClassEleme
 func (this *elementDisplayStringBuilderObj) WriteConstructorElement(element InternalConstructorElement) {
 	this.self._writeType(element.ReturnType().(InterfaceTypeImpl))
 	var displayName string = func() string {
-		if _v13 := element.Name(); _v13 != nil {
-			return *_v13
+		if _v14 := element.Name(); _v14 != nil {
+			return *_v14
 		}
 		return "<null-name>"
 	}()
@@ -172,10 +172,10 @@ func (this *elementDisplayStringBuilderObj) WriteExecutableElement(element Inter
 func (this *elementDisplayStringBuilderObj) WriteExtensionElement(element ExtensionElementImpl) {
 	this.self._write("extension")
 	{
-		_s14 := element.Name()
-		_ = _s14
-		if _s14 != nil {
-			var name string = (*_s14)
+		_s15 := element.Name()
+		_ = _s15
+		if _s15 != nil {
+			var name string = (*_s15)
 			this.self._write(" " + name)
 		}
 	}
@@ -191,8 +191,8 @@ func (this *elementDisplayStringBuilderObj) WriteExtensionTypeElement(element Ex
 	this.self._write("(")
 	this.self._writeType(element.Representation().(FieldElementImpl).Type().(TypeImpl))
 	this.self._write(" " + func() string {
-		if _v15 := element.Representation().(FieldElementImpl).Name(); _v15 != nil {
-			return *_v15
+		if _v16 := element.Representation().(FieldElementImpl).Name(); _v16 != nil {
+			return *_v16
 		}
 		return "<null-name>"
 	}())
@@ -242,8 +242,8 @@ func (this *elementDisplayStringBuilderObj) WriteInterfaceType(type_ InterfaceTy
 		return
 	}
 	this.self._write(func() string {
-		if _v16 := type_.Element().(InterfaceElement).Name(); _v16 != nil {
-			return *_v16
+		if _v17 := type_.Element().(InterfaceElement).Name(); _v17 != nil {
+			return *_v17
 		}
 		return "<null>"
 	}())
@@ -257,8 +257,8 @@ func (this *elementDisplayStringBuilderObj) WriteInvalidType() {
 
 func (this *elementDisplayStringBuilderObj) WriteLabelElement(element LabelElementImpl) {
 	this.self._write(func() string {
-		if _v17 := element.Name(); _v17 != nil {
-			return *_v17
+		if _v18 := element.Name(); _v18 != nil {
+			return *_v18
 		}
 		return "<null-name>"
 	}())
@@ -281,8 +281,8 @@ func (this *elementDisplayStringBuilderObj) WriteLibraryImport(element LibraryIm
 func (this *elementDisplayStringBuilderObj) WriteLocalFunctionElement(element LocalFunctionElementImpl) {
 	this.self._writeType(element.ReturnType().(TypeImpl))
 	this.self._write(" " + func() string {
-		if _v18 := element.Name(); _v18 != nil {
-			return *_v18
+		if _v19 := element.Name(); _v19 != nil {
+			return *_v19
 		}
 		return "<null-name>"
 	}())
@@ -293,8 +293,8 @@ func (this *elementDisplayStringBuilderObj) WriteLocalFunctionElement(element Lo
 func (this *elementDisplayStringBuilderObj) WriteMethodElement(element MethodElementImpl) {
 	this.self._writeType(element.ReturnType().(TypeImpl))
 	this.self._write(" " + func() string {
-		if _v19 := element.Name(); _v19 != nil {
-			return *_v19
+		if _v20 := element.Name(); _v20 != nil {
+			return *_v20
 		}
 		return "<null-name>"
 	}())
@@ -380,8 +380,8 @@ func (this *elementDisplayStringBuilderObj) WriteSetterElement(element SetterEle
 func (this *elementDisplayStringBuilderObj) WriteTopLevelFunctionElement(element TopLevelFunctionElementImpl) {
 	this.self._writeType(element.ReturnType().(TypeImpl))
 	this.self._write(" " + func() string {
-		if _v20 := element.Name(); _v20 != nil {
-			return *_v20
+		if _v21 := element.Name(); _v21 != nil {
+			return *_v21
 		}
 		return "<null-name>"
 	}())
@@ -445,13 +445,13 @@ func (this *elementDisplayStringBuilderObj) WriteVoidType() {
 func (this *elementDisplayStringBuilderObj) _maybeWriteTypeAlias(type_ DartType) bool {
 	if this.f_preferTypeAlias {
 		{
-			_s21 := type_.Alias()
-			_ = _s21
-			if _s21 != nil {
-				var alias InstantiatedTypeAliasElement = _s21
+			_s22 := type_.Alias()
+			_ = _s22
+			if _s22 != nil {
+				var alias InstantiatedTypeAliasElement = _s22
 				this.self._write(func() string {
-					if _v22 := alias.Element().Name(); _v22 != nil {
-						return *_v22
+					if _v23 := alias.Element().Name(); _v23 != nil {
+						return *_v23
 					}
 					return "<null>"
 				}())
@@ -612,10 +612,10 @@ func (this *elementDisplayStringBuilderObj) _writeWithoutDelimiters(element Inte
 	this.self._writeType(element.Type().(TypeImpl))
 	if forElement || element.IsNamed() {
 		{
-			_s24 := element.Name()
-			_ = _s24
-			if _s24 != nil {
-				var name string = (*_s24)
+			_s25 := element.Name()
+			_ = _s25
+			if _s25 != nil {
+				var name string = (*_s25)
 				this.self._write(" " + name)
 			}
 		}
@@ -633,11 +633,11 @@ func ElementDisplayStringBuilder__uniqueTypeParameters(type_ FunctionTypeImpl) F
 	if len(rtConvSlice[TypeParameterElementImpl, TypeParameterElement](type_.TypeParameters())) == 0 {
 		return type_
 	}
-	var referencedTypeParameters map[TypeParameterElement]struct{} = map[TypeParameterElement]struct{}{}
+	var referencedTypeParameters *rtOrderedSet[TypeParameterElement] = rtNewOrderedSet[TypeParameterElement]()
 	var collectTypeParameters func(type_ DartType)
 	collectTypeParameters = func(type_ DartType) {
 		if rtIs[TypeParameterType](type_) {
-			rtSetAdd[TypeParameterElement](referencedTypeParameters, type_.(TypeParameterType).Element().(TypeParameterElement))
+			referencedTypeParameters.Add(type_.(TypeParameterType).Element().(TypeParameterElement))
 		} else if rtIs[FunctionType](type_) {
 			for _, typeParameter := range type_.(FunctionType).TypeParameters() {
 				collectTypeParameters(typeParameter.Bound())
@@ -654,16 +654,16 @@ func ElementDisplayStringBuilder__uniqueTypeParameters(type_ FunctionTypeImpl) F
 	}
 	_ = collectTypeParameters
 	collectTypeParameters(type_)
-	rtSetRemoveAll[TypeParameterElement](referencedTypeParameters, rtConvSlice[TypeParameterElement, TypeParameterElementImpl](rtConvSlice[TypeParameterElementImpl, TypeParameterElement](type_.TypeParameters())))
+	referencedTypeParameters.RemoveAll(rtConvSlice[TypeParameterElement, TypeParameterElementImpl](rtConvSlice[TypeParameterElementImpl, TypeParameterElement](type_.TypeParameters())))
 	var namesToAvoid map[string]struct{} = map[string]struct{}{}
-	for typeParameter := range referencedTypeParameters {
+	for _, typeParameter := range referencedTypeParameters.Items() {
 		rtSetAdd[string](namesToAvoid, typeParameter.DisplayName())
 	}
 	var newTypeParameters []TypeParameterElementImpl = []TypeParameterElementImpl{}
 	for _, typeParameter := range rtConvSlice[TypeParameterElementImpl, TypeParameterElement](type_.TypeParameters()) {
 		var name string = func() string {
-			if _v25 := typeParameter.Name(); _v25 != nil {
-				return *_v25
+			if _v26 := typeParameter.Name(); _v26 != nil {
+				return *_v26
 			}
 			return ""
 		}()
@@ -704,10 +704,10 @@ func (this _WriteFormalParameterKind) String() string {
 
 func ext0_libraryName(this LibraryImportImpl) string {
 	{
-		_s26 := this.Uri()
-		_ = _s26
-		if rtIs[DirectiveUriWithRelativeUriString](_s26) {
-			var uri DirectiveUriWithRelativeUriString = _s26.(DirectiveUriWithRelativeUriString)
+		_s27 := this.Uri()
+		_ = _s27
+		if rtIs[DirectiveUriWithRelativeUriString](_s27) {
+			var uri DirectiveUriWithRelativeUriString = _s27.(DirectiveUriWithRelativeUriString)
 			return uri.RelativeUriString()
 		}
 	}
