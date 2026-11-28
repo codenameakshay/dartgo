@@ -10,7 +10,7 @@ const unicodeReplacementCharacter = 0xFFFD
 // decodeString decodes data[start:end] like Dart's decodeString and returns the
 // result with its length in UTF-16 code units. A string flagged ASCII is read
 // as Latin-1 (String.fromCharCodes), anything else as malformed-tolerant UTF-8.
-func decodeString(data string, start, end int, isAscii bool) (string, int) {
+func decodeString(data string, start, end int, isAscii bool, keepBOM bool) (string, int) {
 	s := data[start:end]
 	if isAscii {
 		for i := 0; i < len(s); i++ {
@@ -24,7 +24,7 @@ func decodeString(data string, start, end int, isAscii bool) (string, int) {
 		}
 		return s, len(s)
 	}
-	return decodeUtf8Allowing(s)
+	return decodeUtf8Allowing(s, keepBOM)
 }
 
 func utf16Length(s string) int {
@@ -40,14 +40,14 @@ func utf16Length(s string) int {
 }
 
 // utf8DecodedLength is the UTF-16 length of utf8.decode(s, allowMalformed: true).
-func utf8DecodedLength(s string) int {
-	_, n := decodeUtf8Allowing(s)
+func utf8DecodedLength(s string, keepBOM bool) int {
+	_, n := decodeUtf8Allowing(s, keepBOM)
 	return n
 }
 
 // decodeUtf8Allowing follows Dart's Utf8Decoder(allowMalformed: true): one
 // U+FFFD per maximal ill-formed subpart, and a leading BOM is dropped.
-func decodeUtf8Allowing(s string) (string, int) {
+func decodeUtf8Allowing(s string, keepBOM bool) (string, int) {
 	ascii := true
 	for i := 0; i < len(s); i++ {
 		if s[i] >= 0x80 {
@@ -62,7 +62,7 @@ func decodeUtf8Allowing(s string) (string, int) {
 	b.Grow(len(s))
 	n16 := 0
 	i := 0
-	if len(s) >= 3 && s[0] == 0xEF && s[1] == 0xBB && s[2] == 0xBF {
+	if !keepBOM && len(s) >= 3 && s[0] == 0xEF && s[1] == 0xBB && s[2] == 0xBF {
 		i = 3
 	}
 	for i < len(s) {

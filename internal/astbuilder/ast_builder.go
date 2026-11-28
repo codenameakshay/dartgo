@@ -2500,9 +2500,9 @@ func (this *AstBuilder) HandleForLoopParts(forKeyword *scanner.Token, leftParen 
 	var rightSeparator_local *scanner.Token
 	if func() bool { _, ok := any(conditionStatement).(*ast.ExpressionStatement); return ok }() {
 		condition = conditionStatement.(*ast.ExpressionStatement).Expression()
-		rightSeparator = nonNull(conditionStatement.(*ast.ExpressionStatement).Semicolon())
+		rightSeparator_local = nonNull(conditionStatement.(*ast.ExpressionStatement).Semicolon())
 	} else {
-		rightSeparator = (cast[*ast.EmptyStatement](conditionStatement)).Semicolon()
+		rightSeparator_local = (cast[*ast.EmptyStatement](conditionStatement)).Semicolon()
 	}
 	var forLoopParts ast.ForParts
 	if func() bool { _, ok := any(initializerPart).(*ast.VariableDeclarationStatement); return ok }() {

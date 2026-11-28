@@ -658,6 +658,7 @@ class Emitter {
       }
     }
     if (r is NullLiteral && builderMode && expr(l).startsWith('pseudoCode(')) return '${expr(l)} $op -1';
+    if (r is NullLiteral && builderMode && type(l.staticType) == 'any') return '${op == '!=' ? '!' : ''}isNil(${expr(l)})';
     if (r is NullLiteral) return '${expr(l)} $op nil';
     if (l is NullLiteral) return 'nil $op ${expr(r)}';
     final lt = l.staticType, rt = r.staticType;
@@ -874,7 +875,7 @@ class Emitter {
       }
     }
     if (el is LocalVariableElement || el is FormalParameterElement) {
-      return compound(localName(el!.name!), op, r, null as dynamic);
+      return compound(renames[el] ?? localName(el!.name!), op, r, null as dynamic);
     }
     if (el is TopLevelVariableElement) {
       return compound(topLevelName(el.name!), op, r, null as dynamic);

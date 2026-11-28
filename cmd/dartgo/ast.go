@@ -11,54 +11,8 @@ import (
 // astThrew is the output for a file the analyzer throws on, like oracle/bin/ast.dart.
 const astThrew = "// PARSER THREW\n"
 
-// utf16Offsets maps byte offsets in the source to the UTF-16 offsets the analyzer reports.
-type utf16Offsets struct {
-	table []int
-	n     int
-}
-
-func newUTF16Offsets(src string) *utf16Offsets {
-	ascii := true
-	for i := 0; i < len(src); i++ {
-		if src[i] >= 0x80 {
-			ascii = false
-			break
-		}
-	}
-	o := &utf16Offsets{n: len(src)}
-	if ascii {
-		return o
-	}
-	o.table = make([]int, len(src)+1)
-	u := 0
-	for i, r := range src {
-		o.table[i] = u
-		if r >= 0x10000 {
-			u += 2
-		} else {
-			u++
-		}
-		for k := i + 1; k < len(src) && k < i+4 && src[k]&0xC0 == 0x80; k++ {
-			o.table[k] = u
-		}
-	}
-	o.table[len(src)] = u
-	return o
-}
-
-func (o *utf16Offsets) at(b int) int {
-	if o.table == nil || b < 0 {
-		return b
-	}
-	if b > o.n {
-		return o.table[o.n] + b - o.n
-	}
-	return o.table[b]
-}
-
 type astPrinter struct {
 	b []byte
-	o *utf16Offsets
 }
 
 func (p *astPrinter) int(n int) {
@@ -73,7 +27,7 @@ func (p *astPrinter) token(depth int, t *scanner.Token) {
 	p.tab()
 	p.b = append(p.b, t.Type.Name...)
 	p.tab()
-	p.int(p.o.at(t.Offset))
+	p.int(t.Offset)
 	if t.IsSynthetic() {
 		p.b = append(p.b, "\ts\t"...)
 	} else {
@@ -96,21 +50,21 @@ func (p *astPrinter) directiveTag(t *ast.DocDirectiveTag) {
 	p.b = append(p.b, t.Type.Name...)
 	for _, n := range []int{t.Offset, t.End, t.NameOffset, t.NameEnd} {
 		p.tab()
-		p.int(p.o.at(n))
+		p.int(n)
 	}
 	for _, a := range t.PositionalArguments {
 		p.b = append(p.b, "\tp:"...)
-		p.int(p.o.at(a.Offset))
+		p.int(a.Offset)
 		p.b = append(p.b, ':')
-		p.int(p.o.at(a.End))
+		p.int(a.End)
 		p.b = append(p.b, ':')
 		p.b = appendJSONString(p.b, a.Value)
 	}
 	for _, a := range t.NamedArguments {
 		p.b = append(p.b, "\tn:"...)
-		p.int(p.o.at(a.Offset))
+		p.int(a.Offset)
 		p.b = append(p.b, ':')
-		p.int(p.o.at(a.End))
+		p.int(a.End)
 		p.b = append(p.b, ':')
 		p.b = appendJSONString(p.b, *a.Name)
 		p.b = append(p.b, ':')
@@ -134,15 +88,15 @@ func (p *astPrinter) comment(depth int, c *ast.Comment) {
 		p.str(blk.InfoString)
 		for _, l := range blk.Lines {
 			p.tab()
-			p.int(p.o.at(l.Offset))
+			p.int(l.Offset)
 			p.b = append(p.b, ':')
-			p.int(p.o.at(l.Offset+l.Length) - p.o.at(l.Offset))
+			p.int(l.Offset + l.Length - l.Offset)
 		}
 		p.b = append(p.b, '\n')
 	}
 	for _, d := range c.DocImports() {
 		p.b = append(p.b, "I\t"...)
-		p.int(p.o.at(d.Offset))
+		p.int(d.Offset)
 		p.b = append(p.b, '\n')
 		p.node(depth+1, d.Import)
 	}
@@ -165,9 +119,9 @@ func (p *astPrinter) node(depth int, n ast.Node) {
 	p.tab()
 	p.b = append(p.b, n.NodeKind().String()...)
 	p.tab()
-	p.int(p.o.at(n.Offset()))
+	p.int(n.Offset())
 	p.tab()
-	p.int(p.o.at(n.End()))
+	p.int(n.End())
 	p.b = append(p.b, '\n')
 	if c, ok := n.(*ast.Comment); ok {
 		p.comment(depth, c)
@@ -187,7 +141,7 @@ func astDump(b []byte, data []byte) ([]byte, int) {
 		b = append(b, astThrew...)
 		return b, 1
 	}
-	p := &astPrinter{b: b, o: newUTF16Offsets(res.Source)}
+	p := &astPrinter{b: b}
 	if !printTree(p, res) {
 		p.b = append(b, astThrew...)
 	}
@@ -219,7 +173,7 @@ func printTree(p *astPrinter, res astbuilder.Result) (ok bool) {
 			p.b = append(p.b, 'C', '\t')
 			p.b = append(p.b, c.Type.Name...)
 			p.tab()
-			p.int(p.o.at(c.Offset))
+			p.int(c.Offset)
 			p.tab()
 			p.b = appendJSONString(p.b, c.Lexeme())
 			p.b = append(p.b, '\n')
@@ -242,7 +196,7 @@ func printTree(p *astPrinter, res astbuilder.Result) (ok bool) {
 	}
 	p.tab()
 	if t := languageVersionToken(unit); t != nil {
-		p.int(p.o.at(t.Offset))
+		p.int(t.Offset)
 	} else {
 		p.b = append(p.b, "null"...)
 	}
@@ -251,16 +205,16 @@ func printTree(p *astPrinter, res astbuilder.Result) (ok bool) {
 		if i > 0 {
 			p.b = append(p.b, ',')
 		}
-		p.int(p.o.at(s))
+		p.int(s)
 	}
 	p.b = append(p.b, '\n')
 	for _, d := range res.Diagnostics {
 		p.b = append(p.b, "E\t"...)
 		p.b = append(p.b, d.Code.Name...)
 		p.tab()
-		p.int(p.o.at(d.Offset))
+		p.int(d.Offset)
 		p.tab()
-		p.int(p.o.at(d.Offset+d.Length) - p.o.at(d.Offset))
+		p.int(d.Offset + d.Length - d.Offset)
 		p.tab()
 		p.b = appendJSONString(p.b, d.Message)
 		p.b = append(p.b, '\n')

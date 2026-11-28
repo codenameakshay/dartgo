@@ -16,6 +16,7 @@ const lazyAssignmentEnabled = false
 type AbstractScanner struct {
 	includeComments        bool
 	languageVersionChanged LanguageVersionChanged
+	splitSurrogates        bool
 
 	enableTripleShift   bool
 	enableAugmentations bool
@@ -85,6 +86,7 @@ func (s *AbstractScanner) SetConfiguration(config *ScannerConfiguration) {
 	if config != nil {
 		s.enableTripleShift = config.EnableTripleShift
 		s.enableAugmentations = config.EnableAugmentations
+		s.splitSurrogates = config.SplitSurrogates
 	}
 }
 
@@ -1812,6 +1814,12 @@ func (s *Utf8BytesScanner) TokenizeMultiLineString(quoteChar int, quoteStart int
 
 func (s *Utf8BytesScanner) Unexpected(character int) int {
 	errorToken := BuildUnexpectedCharacterToken(character, s.tokenStart)
+	var lowSurrogate *Token
+	if s.splitSurrogates && character > 0xFFFF {
+		c := character - 0x10000
+		errorToken = BuildUnexpectedCharacterToken(0xD800+c>>10, s.tokenStart)
+		lowSurrogate = BuildUnexpectedCharacterToken(0xDC00+c&0x3FF, s.tokenStart+1)
+	}
 	if errorToken.IsNonAsciiIdentifierToken() {
 		var charOffset int
 		var identifier strings.Builder
@@ -1822,8 +1830,14 @@ func (s *Utf8BytesScanner) Unexpected(character int) int {
 		} else {
 			charOffset = errorToken.CharOffset()
 		}
-		identifier.WriteRune(rune(errorToken.err.character))
-		s.PrependErrorToken(errorToken)
+		if lowSurrogate != nil {
+			identifier.WriteRune(rune(character))
+			s.PrependErrorToken(errorToken)
+			s.PrependErrorToken(lowSurrogate)
+		} else {
+			identifier.WriteRune(rune(errorToken.err.character))
+			s.PrependErrorToken(errorToken)
+		}
 		next := s.AdvanceAfterError()
 		for isIdentifierChar(next, true) {
 			identifier.WriteByte(byte(next))
@@ -1904,6 +1918,11 @@ func (l *LineStarts) Last() int { return l.array[len(l.array)-1] }
 // ScannerConfiguration contains information for configuring which tokens the
 // scanner produces based upon the Dart language level.
 type ScannerConfiguration struct {
+	// SplitSurrogates scans like the analyzer's string scanner instead of the byte
+	// scanner: a character outside the basic plane is the two UTF-16 units of its
+	// surrogate pair, and a byte order mark stays in the lexeme it starts.
+	SplitSurrogates bool
+
 	EnableTripleShift   bool
 	EnableAugmentations bool
 }

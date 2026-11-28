@@ -105,6 +105,7 @@ func scannerConfiguration(fs *features.FeatureSet) *scanner.ScannerConfiguration
 	return &scanner.ScannerConfiguration{
 		EnableTripleShift:   fs.IsEnabled(features.FeatureTriple_shift),
 		EnableAugmentations: fs.IsEnabled(features.FeatureAugmentations),
+		SplitSurrogates:     true,
 	}
 }
 

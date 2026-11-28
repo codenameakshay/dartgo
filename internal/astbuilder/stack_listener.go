@@ -214,7 +214,7 @@ func (this *stackListenerBase) Discard(n int) {
 }
 
 func (this *stackListenerBase) Push(node any) {
-	if node == nil {
+	if isNil(node) {
 		internalProblem(diag.InternalProblemUnhandled.WithArguments("null", "push"), -1, this.selfStackListener.Uri())
 	}
 	this.Stack().Push(node)
@@ -236,7 +236,7 @@ func (this *stackListenerBase) Pop(nullValue *NullValue) any {
 
 func (this *stackListenerBase) PopIfNotNull(value any) any {
 	return func() any {
-		if value == nil {
+		if isNil(value) {
 			return nil
 		}
 		return this.Pop(nil)

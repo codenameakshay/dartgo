@@ -226,7 +226,7 @@ func (s *Utf8BytesScanner) CurrentAsUnicode(next int) int {
 
 func (s *Utf8BytesScanner) HandleUnicode(startScanOffset int) {
 	end := s.byteOffset
-	s.utf8Slack += (end - startScanOffset) - utf8DecodedLength(s.bytes[startScanOffset:end])
+	s.utf8Slack += (end - startScanOffset) - utf8DecodedLength(s.bytes[startScanOffset:end], s.splitSurrogates)
 }
 
 func (s *Utf8BytesScanner) StringOffset() int {
@@ -237,20 +237,20 @@ func (s *Utf8BytesScanner) StringOffset() int {
 }
 
 func (s *Utf8BytesScanner) CreateSubstringToken(typ *TokenType, start int, asciiOnly bool, extraOffset int, allowLazy bool) *Token {
-	return NewStringTokenImplFromUtf8Bytes(typ, s.bytes, start, s.byteOffset+extraOffset, asciiOnly, s.tokenStart, s.comments)
+	return NewStringTokenImplFromUtf8Bytes(typ, s.bytes, start, s.byteOffset+extraOffset, asciiOnly, s.tokenStart, s.comments, s.splitSurrogates)
 }
 
 func (s *Utf8BytesScanner) CreateSyntheticSubstringToken(typ *TokenType, start int, asciiOnly bool, syntheticChars string) *Token {
-	value, length := decodeString(s.bytes, start, s.byteOffset, asciiOnly)
+	value, length := decodeString(s.bytes, start, s.byteOffset, asciiOnly, s.splitSurrogates)
 	return NewSyntheticStringToken(typ, value+syntheticChars, s.tokenStart, length)
 }
 
 func (s *Utf8BytesScanner) CreateCommentToken(typ *TokenType, start int, asciiOnly bool, extraOffset int) *Token {
-	return NewCommentTokenImplFromUtf8Bytes(typ, s.bytes, start, s.byteOffset+extraOffset, asciiOnly, s.tokenStart)
+	return NewCommentTokenImplFromUtf8Bytes(typ, s.bytes, start, s.byteOffset+extraOffset, asciiOnly, s.tokenStart, s.splitSurrogates)
 }
 
 func (s *Utf8BytesScanner) CreateDartDocToken(typ *TokenType, start int, asciiOnly bool, extraOffset int) *Token {
-	return NewDartDocTokenFromUtf8Bytes(typ, s.bytes, start, s.byteOffset+extraOffset, asciiOnly, s.tokenStart)
+	return NewDartDocTokenFromUtf8Bytes(typ, s.bytes, start, s.byteOffset+extraOffset, asciiOnly, s.tokenStart, s.splitSurrogates)
 }
 
 func (s *Utf8BytesScanner) CreateLanguageVersionToken(start int, major, minor int) *Token {

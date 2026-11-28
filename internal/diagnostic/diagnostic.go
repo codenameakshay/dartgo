@@ -125,6 +125,7 @@ func argString(v any) string {
 // Reporter collects diagnostics in report order.
 type Reporter struct {
 	Diagnostics []*Diagnostic
+	seen        map[Diagnostic]bool
 	// LockLevel above zero suppresses reports, as inside comments.
 	LockLevel int
 }
@@ -146,5 +147,13 @@ func (r *Reporter) ReportError(d *Diagnostic) {
 	if r.LockLevel != 0 {
 		return
 	}
+	// The analyzer records diagnostics in a set: an equal one is not recorded twice.
+	if r.seen == nil {
+		r.seen = map[Diagnostic]bool{}
+	}
+	if r.seen[*d] {
+		return
+	}
+	r.seen[*d] = true
 	r.Diagnostics = append(r.Diagnostics, d)
 }

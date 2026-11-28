@@ -15,23 +15,23 @@ func NewStringTokenImplFromString(typ *TokenType, value string, charOffset int, 
 
 // NewStringTokenImplFromUtf8Bytes is StringTokenImpl.fromUtf8Bytes with data
 // holding the source bytes as a string; allowLazy is always false here.
-func NewStringTokenImplFromUtf8Bytes(typ *TokenType, data string, start, end int, asciiOnly bool, charOffset int, precedingComments *Token) *Token {
-	value, length := decodeString(data, start, end, asciiOnly)
+func NewStringTokenImplFromUtf8Bytes(typ *TokenType, data string, start, end int, asciiOnly bool, charOffset int, precedingComments *Token, keepBOM bool) *Token {
+	value, length := decodeString(data, start, end, asciiOnly, keepBOM)
 	return newStringTokenImpl(classString, typ, value, length, charOffset, precedingComments)
 }
 
-func NewCommentTokenImplFromUtf8Bytes(typ *TokenType, data string, start, end int, asciiOnly bool, charOffset int) *Token {
-	value, length := decodeString(data, start, end, asciiOnly)
+func NewCommentTokenImplFromUtf8Bytes(typ *TokenType, data string, start, end int, asciiOnly bool, charOffset int, keepBOM bool) *Token {
+	value, length := decodeString(data, start, end, asciiOnly, keepBOM)
 	return newStringTokenImpl(classComment, typ, value, length, charOffset, nil)
 }
 
-func NewDartDocTokenFromUtf8Bytes(typ *TokenType, data string, start, end int, asciiOnly bool, charOffset int) *Token {
-	value, length := decodeString(data, start, end, asciiOnly)
+func NewDartDocTokenFromUtf8Bytes(typ *TokenType, data string, start, end int, asciiOnly bool, charOffset int, keepBOM bool) *Token {
+	value, length := decodeString(data, start, end, asciiOnly, keepBOM)
 	return newStringTokenImpl(classDartDoc, typ, value, length, charOffset, nil)
 }
 
 func NewLanguageVersionTokenImplFromUtf8Bytes(data string, start, end int, tokenStart int, major, minor int) *Token {
-	value, length := decodeString(data, start, end, true)
+	value, length := decodeString(data, start, end, true, false)
 	t := newStringTokenImpl(classLanguageVersion, TokenTypeSingleLineComment, value, length, tokenStart, nil)
 	t.version = &languageVersion{major, minor}
 	return t
