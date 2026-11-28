@@ -153,10 +153,10 @@ func variablePattern(p ast.DartPattern) ast.VariablePattern {
 
 // omap is an ordered map of the syntax tree as the shared analyzer's map.
 // ponytail: Go maps lose the insertion order; the analyzer only looks names up.
-func omap[W any, V any](m *ast.OrderedMap[V]) map[string]W {
+func omap[W any, V any](m *OrderedMap[string, V]) map[string]W {
 	out := make(map[string]W, m.Len())
 	for _, k := range m.Keys() {
-		v, _ := m.Get(k)
+		v := m.Get(k)
 		out[k] = any(v).(W)
 	}
 	return out
