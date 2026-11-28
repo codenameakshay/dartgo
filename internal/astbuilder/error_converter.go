@@ -140,6 +140,12 @@ func (r *FastaErrorReporter) reportByCode(offset, length int, code *diagnostic.C
 func (r *FastaErrorReporter) ReportMessage(message *diag.Message, offset, length int) {
 	code := message.Code
 	if shared, ok := code.SharedCode(); ok {
+		// Reported by ErrorVerifier.
+		switch shared {
+		case diag.SharedCodeExternalFactoryWithBody, diag.SharedCodeRedirectingConstructorWithBody,
+			diag.SharedCodeExternalMethodWithBody, diag.SharedCodeExtensionDeclaresAbstractMember:
+			return
+		}
 		if c := diagnostic.SharedAnalyzerCodes[shared]; c != nil && r.DiagnosticReporter != nil {
 			r.DiagnosticReporter.ReportCode(c, offset, length, messageArguments(message))
 		}

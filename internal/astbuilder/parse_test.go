@@ -1,0 +1,70 @@
+package astbuilder
+
+import (
+	"fmt"
+	"strings"
+	"sync"
+	"testing"
+
+	"github.com/codenameakshay/dartgo/internal/ast"
+)
+
+func kinds(res Result) string {
+	var b strings.Builder
+	ast.Walk(res.Unit, func(n ast.Node) bool {
+		fmt.Fprintf(&b, "%v(%d,%d) ", n.NodeKind(), n.Offset(), n.End())
+		return true
+	})
+	return b.String()
+}
+
+func TestParseClass(t *testing.T) {
+	res := ParseString([]byte("class A { int x = 1; }\n"))
+	if res.Threw || len(res.Diagnostics) != 0 {
+		t.Fatalf("threw=%v diagnostics=%v", res.Threw, res.Diagnostics)
+	}
+	want := "CompilationUnit(0,23) ClassDeclaration(0,22) NameWithTypeParameters(6,7) BlockClassBody(8,22) FieldDeclaration(10,20) VariableDeclarationList(10,19) NamedType(10,13) VariableDeclaration(14,19) IntegerLiteral(18,19) "
+	if got := kinds(res); got != want {
+		t.Fatalf("got  %s\nwant %s", got, want)
+	}
+}
+
+func TestParseRecovery(t *testing.T) {
+	res := ParseString([]byte("var a = 1 +;\n"))
+	if len(res.Diagnostics) != 1 || res.Diagnostics[0].Code.Name != "missing_identifier" || res.Diagnostics[0].Message != "Expected an identifier." {
+		t.Fatalf("diagnostics: %+v", res.Diagnostics)
+	}
+}
+
+func TestLanguageVersionOverride(t *testing.T) {
+	res := ParseString([]byte("// @dart = 2.12\nvar a = 1;\n"))
+	if o := res.Version.Override; o == nil || o.Major != 2 || o.Minor != 12 {
+		t.Fatalf("override %v", o)
+	}
+	res = ParseString([]byte("// @dart = 99.1\nvar a = 1;\n"))
+	if res.Version.Override != nil || len(res.Diagnostics) != 1 || res.Diagnostics[0].Code.Name != "invalid_language_version_override" {
+		t.Fatalf("override %v diagnostics %+v", res.Version.Override, res.Diagnostics)
+	}
+}
+
+func TestDecode(t *testing.T) {
+	if got := Decode([]byte("\xef\xbb\xbfa\xe2\x82b\xff")); got != "a�b�" {
+		t.Fatalf("got %q", got)
+	}
+}
+
+func TestParseInParallel(t *testing.T) {
+	src := []byte("class A<T> extends B with C { A(this.x); final x; void f(int a, {b}) async { await g(a); } }\nvar s = 'a${1 + 2}b';\n")
+	want := kinds(ParseString(src))
+	var wg sync.WaitGroup
+	for i := 0; i < 16; i++ {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			if got := kinds(ParseString(src)); got != want {
+				t.Errorf("parallel parse differs")
+			}
+		}()
+	}
+	wg.Wait()
+}
