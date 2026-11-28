@@ -1,0 +1,26 @@
+{
+  "name": "exhaustive",
+  "package": "exhaustive",
+  "root": "_fe_analyzer_shared/lib/src/exhaustiveness/",
+  "outDir": "internal/exhaustive",
+  "dry": true,
+  "files": [
+    "dart_template_buffer.dart",
+    "exhaustive.dart",
+    "key.dart",
+    "path.dart",
+    "profile.dart",
+    "shared.dart",
+    "space.dart",
+    "static_type.dart",
+    "types.dart",
+    "witness.dart",
+    "types/bool.dart",
+    "types/enum.dart",
+    "types/future_or.dart",
+    "types/list.dart",
+    "types/map.dart",
+    "types/record.dart",
+    "types/sealed.dart"
+  ]
+}
