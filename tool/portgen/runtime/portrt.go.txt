@@ -119,6 +119,22 @@ func rtHash(v any) int {
 	return int(h.Sum64() >> 1)
 }
 
+func rtHashAll(xs ...any) int {
+	h := 17
+	for _, x := range xs {
+		h = h*31 + rtHash(x)
+	}
+	return h & 0x3fffffff
+}
+
+func rtHashAllOf[T any](xs []T) int {
+	h := 17
+	for _, x := range xs {
+		h = h*31 + rtHash(x)
+	}
+	return h & 0x3fffffff
+}
+
 func rtCompare(a, b any) int {
 	switch x := a.(type) {
 	case int:
@@ -717,6 +733,22 @@ func rtContainsValue[K comparable, V any](m map[K]V, v V) bool {
 		}
 	}
 	return false
+}
+
+func rtMapFromIterables[K comparable, V any](ks []K, vs []V) map[K]V {
+	r := make(map[K]V, len(ks))
+	for i, k := range ks {
+		r[k] = vs[i]
+	}
+	return r
+}
+
+func rtHashMapFromIterables[K rtHashable, V any](ks []K, vs []V) *rtHashMap[K, V] {
+	r := rtNewHashMap[K, V]()
+	for i, k := range ks {
+		r.Put(k, vs[i])
+	}
+	return r
 }
 
 func rtCopyMap[K comparable, V any](m map[K]V) map[K]V {

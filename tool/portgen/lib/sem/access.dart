@@ -37,7 +37,7 @@ extension SemAccess on Sem {
         }
         return s;
       }
-      if (ptrRepr(actual) && !ptrRepr(declared)) return 'rtAsNil[$ga]($s)';
+      if (isNullable(actual)) return 'rtAsNil[$ga]($s)';
       return castTo(s, declared, actual);
     }
     return s;
@@ -481,10 +481,10 @@ extension SemAccess on Sem {
   String staticCall(Element owner, MethodInvocation e) {
     final el = e.methodName.element;
     final name = e.methodName.name;
+    if (owner is InterfaceElement && isCore(owner)) return coreStaticCall(owner, e, '');
     final a = args(e.argumentList, paramsOf(el, e.methodName.staticType));
     if (owner is ExtensionElement) return '${extFn(owner, name)}($a)';
     owner as InterfaceElement;
-    if (isCore(owner)) return coreStaticCall(owner, e, a);
     final m = mapped(owner.thisType);
     if (m != null) return '${mappedQual(m)}${_clean2(owner.name!)}_$name($a)';
     if (!isOurs(owner)) missing.putIfAbsent(owner.name!, () => owner.library.uri.toString());
@@ -495,6 +495,7 @@ extension SemAccess on Sem {
   String implicitCall(MethodInvocation e) {
     final el = e.methodName.element;
     final name = e.methodName.name;
+    if (el is TopLevelFunctionElement && isCore(el)) return coreFunction(name, e, '');
     final a = args(e.argumentList, paramsOf(el, e.methodName.staticType));
     if (el is MethodElement) {
       final owner = el.enclosingElement;
@@ -655,8 +656,8 @@ extension SemAccess on Sem {
     final ty = e.staticType;
     final owner = c?.enclosingElement;
     if (c == null || owner == null || ty is! InterfaceType) return todoExpr('creation ${e.constructorName}', ty);
+    if (isCore(owner)) return coreCreation(owner, c, e, '');
     final a = args(e.argumentList, c.formalParameters);
-    if (isCore(owner)) return coreCreation(owner, c, e, a);
     if (owner is ExtensionTypeElement && isOurs(owner)) {
       final first = e.argumentList.arguments.first;
       final r = exprAs(first is NamedArgument ? first.argumentExpression : first as Expression, owner.representation.type);
