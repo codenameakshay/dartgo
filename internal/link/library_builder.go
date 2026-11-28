@@ -349,9 +349,6 @@ func (this *libraryBuilderObj) ComputeFieldPromotability() {
 	p.perform()
 }
 
-// ResolveConstructors stands for ConstructorInitializerResolver.resolve. Not ported yet.
-func (this *libraryBuilderObj) ResolveConstructors() {}
-
 // ResolveDefaultValues stands for DefaultValueResolver.resolve. Not ported yet.
 func (this *libraryBuilderObj) ResolveDefaultValues() {}
 
