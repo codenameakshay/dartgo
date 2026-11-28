@@ -67,6 +67,7 @@ type Options struct {
 	NoAssets       bool
 	Batch          int
 	ChunkSize      int
+	CompileOnly    bool
 	Reporter       string
 
 	// JSON receives the merged package:test JSON event stream, one event per line.
@@ -220,6 +221,12 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 		}
 		return nil, err
 	}
+	if opts.Verbose {
+		fmt.Fprintf(opts.Err, "compiled %d chunks in %.1fs\n", len(chunks), r.report.Compile.Seconds())
+	}
+	if opts.CompileOnly {
+		return &r.report, nil
+	}
 	parent := ctx
 	ctx, r.cancel = context.WithCancel(parent)
 	defer r.cancel()
@@ -357,7 +364,7 @@ func (r *runner) prepare(ctx context.Context, files []TestFile, chunks [][]Item)
 	}
 	t := time.Now()
 	compile := func() error {
-		return r.env.Compile(ctx, r.dir, r.pc, scripts, r.opts.Defines)
+		return r.env.Compile(ctx, r.dir, filepath.Join(r.dir, cacheName), r.pc, scripts, r.opts.Defines)
 	}
 	err = compile()
 	var compileErr *CompileError

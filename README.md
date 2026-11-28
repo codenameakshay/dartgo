@@ -109,8 +109,8 @@ It hands off for:
   are still separate per file. Files that register fonts (`FontLoader`,
   `loadFontFromList`, directly or through a same-package import) run one per
   process, because the font registry is process-wide.
-- Test files are compiled in chunks of up to 100 files, one frontend server
-  after another, so the compiler's memory peak stays at or below stock's. A
+- Test files are compiled in chunks of up to 30 files, one frontend server
+  after another, so the compiler's memory peak stays near stock's. A
   tester loads only its chunk's program. Each tester process runs at most 20
   files, then a fresh one takes the next job.
 - A tester that crashes or hangs is killed after 2 minutes without events,
