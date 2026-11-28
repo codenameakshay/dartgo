@@ -385,9 +385,9 @@ func (this *functionTypeTestObj) Test_synthetic_instantiate_no_type_formals() an
 func (this *functionTypeTestObj) Test_synthetic_namedParameter() any {
 	var f FunctionType = this.self.ParseFunctionType("dynamic Function({Object x})", nil)
 	this.self.BasicChecks(f, "dynamic Function({Object x})", func() *rtOrderedMap[string, string] {
-		_m666 := rtNewOrderedMap[string, string]()
-		_m666.Put("x", "Object")
-		return _m666
+		_m660 := rtNewOrderedMap[string, string]()
+		_m660.Put("x", "Object")
+		return _m660
 	}(), IsEmpty, IsEmpty, IsEmpty, IsEmpty, HasLength(1), "dynamic", IsEmpty)
 	Expect(f.FormalParameters()[0].IsNamed(), IsTrue, nil)
 	Expect(f.FormalParameters()[0].Name(), "x", nil)
@@ -457,10 +457,10 @@ func (this *functionTypeTestObj) _testHashesSometimesDiffer(generate func(int) a
 
 func (this *functionTypeTestObj) _testHashesSometimesDifferPairwise(generate func(int) Rec_F0_any_F1_any) {
 	for i := 1; i < 10; i++ {
-		_d667 := generate(i)
-		_ = _d667
-		var x any = _d667.F0
-		var y any = _d667.F1
+		_d661 := generate(i)
+		_ = _d661
+		var x any = _d661.F0
+		var y any = _d661.F1
 		if rtHash(x) != rtHash(y) {
 			return
 		}

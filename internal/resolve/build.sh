@@ -13,6 +13,7 @@ if [ "${1:-}" = gen ]; then
   python3 internal/resolve/genslots.py
   gofmt -w internal/resolve
   python3 internal/resolve/fixerrs.py
+  go run ./tool/portgen/convelide internal/resolve
 fi
 gofmt -w internal/resolve
 go build -gcflags=-e ./internal/resolve >out/resolve-build.txt 2>&1 || true

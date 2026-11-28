@@ -77,7 +77,8 @@ func (this *elementBuilderObj) BuildElements(parentChildFragments map[FragmentIm
 }
 
 func (this *elementBuilderObj) _addExtensionTypeRecoveryFragments(parentChildFragments map[FragmentImpl][]FragmentImpl) {
-	for _, extensionType := range rtConvSlice[ExtensionTypeElementImpl, ExtensionTypeElement](this.self.LibraryElement().ExtensionTypes()) {
+	for _, _cv1 := range this.self.LibraryElement().ExtensionTypes() {
+		extensionType := any(_cv1).(ExtensionTypeElementImpl)
 		var firstFragment ExtensionTypeFragmentImpl = extensionType.FirstFragment().(ExtensionTypeFragmentImpl)
 		var childFragments []FragmentImpl = func() []FragmentImpl {
 			if parentChildFragments[firstFragment] == nil {
@@ -117,7 +118,8 @@ func (this *elementBuilderObj) _addExtensionTypeRecoveryFragments(parentChildFra
 
 func (this *elementBuilderObj) _buildFormalParameterElements() {
 	for _, element := range this.f__executableElements {
-		for _, formalParameter := range rtConvSlice[FormalParameterFragmentImpl, FormalParameterFragment](element.FirstFragment().(ExecutableFragmentImpl).FormalParameters()) {
+		for _, _cv2 := range element.FirstFragment().(ExecutableFragmentImpl).FormalParameters() {
+			formalParameter := any(_cv2).(FormalParameterFragmentImpl)
 			formalParameter.InitElement()
 		}
 	}
@@ -130,7 +132,8 @@ func (this *elementBuilderObj) _buildInstanceElementMembers(parentChildFragments
 		}
 		var childFragments []FragmentImpl = func() []FragmentImpl {
 			var _l28 []FragmentImpl
-			for _, instanceFragment := range rtConvSlice[InstanceFragmentImpl, Fragment](instanceElement.(InstanceElementImpl).Fragments()) {
+			for _, _cv3 := range instanceElement.(InstanceElementImpl).Fragments() {
+				instanceFragment := any(_cv3).(InstanceFragmentImpl)
 				if parentChildFragments[instanceFragment] != nil {
 					_l28 = append(_l28, parentChildFragments[instanceFragment]...)
 				}
@@ -1411,7 +1414,7 @@ func (this *fragmentBuilderObj) VisitEnumDeclaration(node EnumDeclarationImpl) {
 
 func (this *fragmentBuilderObj) VisitExportDirective(node ExportDirectiveImpl) {
 	var index int = func() int { _p := this.f__exportDirectiveIndex; this.f__exportDirectiveIndex++; return _p }()
-	var exportElement LibraryExportImpl = rtConvSlice[LibraryExportImpl, LibraryExport](this.f__libraryFragment.LibraryExports())[index]
+	var exportElement LibraryExportImpl = any(this.f__libraryFragment.LibraryExports()[index]).(LibraryExportImpl)
 	exportElement.SetMetadata(this.self._buildMetadata(node.Metadata()))
 	node.SetLibraryExport(exportElement)
 }
@@ -1678,7 +1681,7 @@ func (this *fragmentBuilderObj) VisitImplementsClause(node ImplementsClause) {
 
 func (this *fragmentBuilderObj) VisitImportDirective(node ImportDirectiveImpl) {
 	var index int = func() int { _p := this.f__importDirectiveIndex; this.f__importDirectiveIndex++; return _p }()
-	var importElement LibraryImportImpl = rtConvSlice[LibraryImportImpl, LibraryImport](this.f__libraryFragment.LibraryImports())[index]
+	var importElement LibraryImportImpl = any(this.f__libraryFragment.LibraryImports()[index]).(LibraryImportImpl)
 	importElement.SetMetadata(this.self._buildMetadata(node.Metadata()))
 	node.SetLibraryImport(importElement)
 }

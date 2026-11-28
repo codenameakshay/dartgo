@@ -75,6 +75,13 @@ func rtTryCast[T any](v any) T {
 	return x
 }
 
+func rtTryBox[T any](v any) *T {
+	if x, ok := v.(T); ok {
+		return &x
+	}
+	return rtTryCast[*T](v)
+}
+
 func rtTypeName(s string) any { return s }
 
 func rtTypeOf(v any) string { return fmt.Sprintf("%T", v) }
@@ -853,40 +860,89 @@ func rtSetRemove[T comparable](m map[T]struct{}, v T) bool {
 
 // ------------------------------------------- tables for keys with their own ==
 
+type rtHashEntry[K rtHashable, V any] struct {
+	k    K
+	v    V
+	h    int
+	live bool
+}
+
 type rtHashMap[K rtHashable, V any] struct {
-	buckets map[int][]int
-	keys    []K
-	vals    []V
-	live    []bool
+	ents    []rtHashEntry[K, V]
+	tab     []int32
+	shift   uint8
 	n       int
 	version uint64
 }
 
-func rtCheckTableVersion(before, after uint64) {
-	if before != after {
-		panic("ConcurrentModificationError")
-	}
-}
+const rtHashMapSmall = 8
 
 func rtNewHashMap[K rtHashable, V any]() *rtHashMap[K, V] {
-	return &rtHashMap[K, V]{buckets: map[int][]int{}}
+	return &rtHashMap[K, V]{}
 }
 
 func (m *rtHashMap[K, V]) find(k K) int {
 	if m == nil {
 		return -1
 	}
-	for _, i := range m.buckets[rtHash(k)] {
-		if m.live[i] && rtEquals(m.keys[i], k) {
-			return i
+	return m.findH(k, rtHash(k))
+}
+
+func (m *rtHashMap[K, V]) findH(k K, h int) int {
+	if m.tab == nil {
+		for i := range m.ents {
+			e := &m.ents[i]
+			if e.h == h && e.live && rtEquals(e.k, k) {
+				return i
+			}
+		}
+		return -1
+	}
+	mask := len(m.tab) - 1
+	for p := int((uint64(h) * 0x9E3779B97F4A7C15) >> m.shift); ; p = (p + 1) & mask {
+		s := m.tab[p]
+		if s == 0 {
+			return -1
+		}
+		if e := &m.ents[s-1]; e.h == h && e.live && rtEquals(e.k, k) {
+			return int(s - 1)
 		}
 	}
-	return -1
+}
+
+func (m *rtHashMap[K, V]) link(i int) {
+	mask := len(m.tab) - 1
+	p := int((uint64(m.ents[i].h) * 0x9E3779B97F4A7C15) >> m.shift)
+	for m.tab[p] != 0 {
+		p = (p + 1) & mask
+	}
+	m.tab[p] = int32(i + 1)
+}
+
+func (m *rtHashMap[K, V]) rebuild() {
+	size := 32
+	for size < len(m.ents)*4 {
+		size <<= 1
+	}
+	if len(m.tab) == size {
+		clear(m.tab)
+	} else {
+		m.tab = make([]int32, size)
+	}
+	m.shift = 64
+	for s := size; s > 1; s >>= 1 {
+		m.shift--
+	}
+	for i := range m.ents {
+		if m.ents[i].live {
+			m.link(i)
+		}
+	}
 }
 
 func (m *rtHashMap[K, V]) Get(k K) V {
 	if i := m.find(k); i >= 0 {
-		return m.vals[i]
+		return m.ents[i].v
 	}
 	var z V
 	return z
@@ -894,28 +950,35 @@ func (m *rtHashMap[K, V]) Get(k K) V {
 
 func (m *rtHashMap[K, V]) GetPtr(k K) *V {
 	if i := m.find(k); i >= 0 {
-		return rtPtr(m.vals[i])
+		return rtPtr(m.ents[i].v)
 	}
 	return nil
 }
 
 func (m *rtHashMap[K, V]) Has(k K) bool { return m.find(k) >= 0 }
 
-func (m *rtHashMap[K, V]) Put(k K, v V) {
-	if i := m.find(k); i >= 0 {
-		m.vals[i] = v
+func (m *rtHashMap[K, V]) Put(k K, v V) { m.putH(k, rtHash(k), v) }
+
+func (m *rtHashMap[K, V]) putH(k K, h int, v V) {
+	if i := m.findH(k, h); i >= 0 {
+		m.ents[i].v = v
 		return
 	}
-	h := rtHash(k)
-	if m.buckets == nil {
-		m.buckets = map[int][]int{}
+	if m.ents == nil {
+		m.ents = make([]rtHashEntry[K, V], 0, 4)
 	}
-	m.buckets[h] = append(m.buckets[h], len(m.keys))
-	m.keys = append(m.keys, k)
-	m.vals = append(m.vals, v)
-	m.live = append(m.live, true)
+	m.ents = append(m.ents, rtHashEntry[K, V]{k, v, h, true})
 	m.n++
 	m.version++
+	if m.tab == nil {
+		if len(m.ents) > rtHashMapSmall {
+			m.rebuild()
+		}
+	} else if len(m.ents)*2 > len(m.tab) {
+		m.rebuild()
+	} else {
+		m.link(len(m.ents) - 1)
+	}
 }
 
 func (m *rtHashMap[K, V]) Remove(k K) V {
@@ -924,23 +987,43 @@ func (m *rtHashMap[K, V]) Remove(k K) V {
 	if i < 0 {
 		return z
 	}
-	v := m.vals[i]
-	var zero K
-	m.keys[i], m.vals[i], m.live[i] = zero, z, false
+	v := m.ents[i].v
 	m.n--
 	m.version++
-	if len(m.keys) > 32 && m.n*2 < len(m.keys) {
-		m.buckets, m.keys, m.vals, m.live = rtCompactHash(m.keys, m.vals, m.live, m.n)
+	if m.tab == nil {
+		last := len(m.ents) - 1
+		copy(m.ents[i:], m.ents[i+1:])
+		m.ents[last] = rtHashEntry[K, V]{}
+		m.ents = m.ents[:last]
+		return v
+	}
+	m.ents[i] = rtHashEntry[K, V]{}
+	if len(m.ents) > 32 && m.n*2 < len(m.ents) {
+		j := 0
+		for i := range m.ents {
+			if m.ents[i].live {
+				m.ents[j] = m.ents[i]
+				j++
+			}
+		}
+		clear(m.ents[j:])
+		m.ents = m.ents[:j]
+		if j <= rtHashMapSmall {
+			m.tab = nil
+		} else {
+			m.rebuild()
+		}
 	}
 	return v
 }
 
 func (m *rtHashMap[K, V]) PutIfAbsent(k K, f func() V) V {
-	if i := m.find(k); i >= 0 {
-		return m.vals[i]
+	h := rtHash(k)
+	if i := m.findH(k, h); i >= 0 {
+		return m.ents[i].v
 	}
 	v := f()
-	m.Put(k, v)
+	m.putH(k, h, v)
 	return v
 }
 
@@ -952,39 +1035,39 @@ func (m *rtHashMap[K, V]) Len() int {
 }
 
 func (m *rtHashMap[K, V]) Keys() []K {
-	var r []K
-	if m == nil {
-		return r
+	if m == nil || m.n == 0 {
+		return nil
 	}
-	for i, k := range m.keys {
-		if m.live[i] {
-			r = append(r, k)
+	r := make([]K, 0, m.n)
+	for i := range m.ents {
+		if m.ents[i].live {
+			r = append(r, m.ents[i].k)
 		}
 	}
 	return r
 }
 
 func (m *rtHashMap[K, V]) Values() []V {
-	var r []V
-	if m == nil {
-		return r
+	if m == nil || m.n == 0 {
+		return nil
 	}
-	for i, v := range m.vals {
-		if m.live[i] {
-			r = append(r, v)
+	r := make([]V, 0, m.n)
+	for i := range m.ents {
+		if m.ents[i].live {
+			r = append(r, m.ents[i].v)
 		}
 	}
 	return r
 }
 
 func (m *rtHashMap[K, V]) Entries() []rtEntry2[K, V] {
-	var r []rtEntry2[K, V]
-	if m == nil {
-		return r
+	if m == nil || m.n == 0 {
+		return nil
 	}
-	for i, k := range m.keys {
-		if m.live[i] {
-			r = append(r, rtEntry2[K, V]{k, m.vals[i]})
+	r := make([]rtEntry2[K, V], 0, m.n)
+	for i := range m.ents {
+		if e := &m.ents[i]; e.live {
+			r = append(r, rtEntry2[K, V]{e.k, e.v})
 		}
 	}
 	return r
@@ -995,9 +1078,9 @@ func (m *rtHashMap[K, V]) ForEach(f func(K, V)) {
 		return
 	}
 	version := m.version
-	for i, k := range m.keys {
-		if m.live[i] {
-			f(k, m.vals[i])
+	for i := range m.ents {
+		if e := &m.ents[i]; e.live {
+			f(e.k, e.v)
 			rtCheckTableVersion(version, m.version)
 		}
 	}
@@ -1015,7 +1098,7 @@ func (m *rtHashMap[K, V]) AddEntries(es []rtEntry2[K, V]) {
 
 func (m *rtHashMap[K, V]) Update(k K, f func(V) V, ifAbsent ...func() V) V {
 	if i := m.find(k); i >= 0 {
-		v := f(m.vals[i])
+		v := f(m.ents[i].v)
 		m.Put(k, v)
 		return v
 	}
@@ -1046,8 +1129,7 @@ func (m *rtHashMap[K, V]) Clear() {
 	if m.n != 0 {
 		m.version++
 	}
-	m.buckets = map[int][]int{}
-	m.keys, m.vals, m.live, m.n = nil, nil, nil, 0
+	m.ents, m.tab, m.n = nil, nil, 0
 }
 
 type rtEntry2[K any, V any] struct {
@@ -1451,6 +1533,12 @@ type rtOrderedMap[K comparable, V any] struct {
 	dead    []bool
 	n       int
 	version uint64
+}
+
+func rtCheckTableVersion(before, after uint64) {
+	if before != after {
+		panic("ConcurrentModificationError")
+	}
 }
 
 func rtNewOrderedMap[K comparable, V any]() *rtOrderedMap[K, V] { return &rtOrderedMap[K, V]{} }

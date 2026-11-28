@@ -86,17 +86,20 @@ func (this *interfaceLeastUpperBoundHelperObj) _addSuperinterfaces(set *rtHashSe
 	if rtIs[ExtensionTypeElement](type_.(InterfaceTypeImpl).Element().(InterfaceElementImpl)) {
 		set.Add(this.f_typeSystem.ObjectQuestion())
 	}
-	for _, interface_ := range rtConvSlice[InterfaceTypeImpl, InterfaceType](type_.(InterfaceTypeImpl).Interfaces()) {
+	for _, _cv1 := range type_.(InterfaceTypeImpl).Interfaces() {
+		interface_ := any(_cv1).(InterfaceTypeImpl)
 		if set.Add(interface_) {
 			this.self._addSuperinterfaces(set, interface_)
 		}
 	}
-	for _, mixin := range rtConvSlice[InterfaceTypeImpl, InterfaceType](type_.(InterfaceTypeImpl).Mixins()) {
+	for _, _cv2 := range type_.(InterfaceTypeImpl).Mixins() {
+		mixin := any(_cv2).(InterfaceTypeImpl)
 		if set.Add(mixin) {
 			this.self._addSuperinterfaces(set, mixin)
 		}
 	}
-	for _, constraint := range rtConvSlice[InterfaceTypeImpl, InterfaceType](type_.(InterfaceTypeImpl).SuperclassConstraints()) {
+	for _, _cv3 := range type_.(InterfaceTypeImpl).SuperclassConstraints() {
+		constraint := any(_cv3).(InterfaceTypeImpl)
 		if set.Add(constraint) {
 			this.self._addSuperinterfaces(set, constraint)
 		}
@@ -155,8 +158,8 @@ func InterfaceLeastUpperBoundHelper__computeLongestInheritancePathToObject(type_
 		}
 	}
 	var longestPath int = 0
-	var _tr346 int
-	var _tr346d bool
+	var _tr343 int
+	var _tr343d bool
 	func() {
 		defer func() {
 			visitedElements.Remove(element)
@@ -173,14 +176,14 @@ func InterfaceLeastUpperBoundHelper__computeLongestInheritancePathToObject(type_
 			longestPath = max(longestPath, 1+pathLength)
 		}
 		if !(rtIs[ClassElement](element)) {
-			_tr346 = longestPath
-			_tr346d = true
+			_tr343 = longestPath
+			_tr343d = true
 			return
 		}
 		var supertype InterfaceType = element.(ClassElement).Supertype()
 		if supertype == nil {
-			_tr346 = longestPath
-			_tr346d = true
+			_tr343 = longestPath
+			_tr343d = true
 			return
 		}
 		var superLength int = InterfaceLeastUpperBoundHelper__computeLongestInheritancePathToObject(supertype, visitedElements)
@@ -195,8 +198,8 @@ func InterfaceLeastUpperBoundHelper__computeLongestInheritancePathToObject(type_
 		}
 		longestPath = max(longestPath, 1+superLength)
 	}()
-	if _tr346d {
-		return _tr346
+	if _tr343d {
+		return _tr343
 	}
 	return longestPath
 }
@@ -300,10 +303,10 @@ func (this *leastUpperBoundHelperObj) GetLeastUpperBound(T1 TypeImpl, T2 TypeImp
 		return T1
 	}
 	{
-		_s347 := T1
-		_ = _s347
-		if rtIs[TypeParameterTypeImpl](_s347) && _s347.(TypeParameterTypeImpl).PromotedBound() != nil {
-			var B1 TypeImpl = _s347.(TypeParameterTypeImpl).PromotedBound()
+		_s344 := T1
+		_ = _s344
+		if rtIs[TypeParameterTypeImpl](_s344) && _s344.(TypeParameterTypeImpl).PromotedBound() != nil {
+			var B1 TypeImpl = _s344.(TypeParameterTypeImpl).PromotedBound()
 			var X1 TypeParameterTypeImpl = T1.(TypeParameterTypeImpl).WithoutPromotedBound()
 			if this.f__typeSystem.IsSubtypeOf(X1, T2) {
 				return T2
@@ -316,10 +319,10 @@ func (this *leastUpperBoundHelperObj) GetLeastUpperBound(T1 TypeImpl, T2 TypeImp
 		}
 	}
 	{
-		_s348 := T2
-		_ = _s348
-		if rtIs[TypeParameterTypeImpl](_s348) && _s348.(TypeParameterTypeImpl).PromotedBound() != nil {
-			var B2 TypeImpl = _s348.(TypeParameterTypeImpl).PromotedBound()
+		_s345 := T2
+		_ = _s345
+		if rtIs[TypeParameterTypeImpl](_s345) && _s345.(TypeParameterTypeImpl).PromotedBound() != nil {
+			var B2 TypeImpl = _s345.(TypeParameterTypeImpl).PromotedBound()
 			var X2 TypeParameterTypeImpl = T2.(TypeParameterTypeImpl).WithoutPromotedBound()
 			if this.f__typeSystem.IsSubtypeOf(T1, X2) {
 				return X2
@@ -535,25 +538,25 @@ func (this *leastUpperBoundHelperObj) _functionType(f FunctionTypeImpl, g Functi
 func (this *leastUpperBoundHelperObj) _futureOr(T1 TypeImpl, T2 TypeImpl) TypeImpl {
 	var T1_futureOr TypeImpl = func() TypeImpl {
 		if rtIs[InterfaceTypeImpl](T1) && T1.(InterfaceTypeImpl).IsDartAsyncFutureOr() {
-			return rtConvSlice[TypeImpl, DartType](T1.(InterfaceTypeImpl).TypeArguments())[0]
+			return any(T1.(InterfaceTypeImpl).TypeArguments()[0]).(TypeImpl)
 		}
 		return nil
 	}()
 	var T1_future TypeImpl = func() TypeImpl {
 		if rtIs[InterfaceTypeImpl](T1) && T1.(InterfaceTypeImpl).IsDartAsyncFuture() {
-			return rtConvSlice[TypeImpl, DartType](T1.(InterfaceTypeImpl).TypeArguments())[0]
+			return any(T1.(InterfaceTypeImpl).TypeArguments()[0]).(TypeImpl)
 		}
 		return nil
 	}()
 	var T2_futureOr TypeImpl = func() TypeImpl {
 		if rtIs[InterfaceTypeImpl](T2) && T2.(InterfaceTypeImpl).IsDartAsyncFutureOr() {
-			return rtConvSlice[TypeImpl, DartType](T2.(InterfaceTypeImpl).TypeArguments())[0]
+			return any(T2.(InterfaceTypeImpl).TypeArguments()[0]).(TypeImpl)
 		}
 		return nil
 	}()
 	var T2_future TypeImpl = func() TypeImpl {
 		if rtIs[InterfaceTypeImpl](T2) && T2.(InterfaceTypeImpl).IsDartAsyncFuture() {
-			return rtConvSlice[TypeImpl, DartType](T2.(InterfaceTypeImpl).TypeArguments())[0]
+			return any(T2.(InterfaceTypeImpl).TypeArguments()[0]).(TypeImpl)
 		}
 		return nil
 	}()
@@ -617,8 +620,8 @@ func (this *leastUpperBoundHelperObj) _recordType(T1 RecordTypeImpl, T2 RecordTy
 
 func (this *leastUpperBoundHelperObj) _typeParameterBound(type_ TypeParameterTypeImpl) TypeImpl {
 	var bound TypeImpl = func() TypeImpl {
-		if _v349 := type_.PromotedBound(); _v349 != nil {
-			return _v349
+		if _v346 := type_.PromotedBound(); _v346 != nil {
+			return _v346
 		}
 		return rtAsNil[TypeImpl](type_.Element().(TypeParameterElementImpl).Bound())
 	}()

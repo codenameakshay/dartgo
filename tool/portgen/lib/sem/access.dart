@@ -312,6 +312,7 @@ extension SemAccess on Sem {
       final sg = el is PropertyAccessorElement ? apiOf(el).returnType : null;
       final direct = implicitThis && curClass != null && target == thisRef() && v is FieldElement && !isExplicitAccessor(el) && !(v.isAbstract) && embeds(curClass!, owner);
       if (direct) return promote('$thisName.${field(name)}', v.type, actual);
+      if (el is GetterElement && isTyped(el)) return promote('$target.${member(name)}Typed()', el.returnType, actual);
       var s = '$target.${member(name)}()';
       if (el is PropertyAccessorElement) return promote(s, sg, actual);
       return s;

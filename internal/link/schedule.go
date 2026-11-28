@@ -15,7 +15,27 @@ import (
 // panics, or depends on one that failed, adds an error and leaves the others linking;
 // the result holds the libraries of the cycles that linked.
 func LinkProject(g *libgraph.Graph, parse ParseFunc) (*Result, error) {
-	factory := NewFactory(g.Ctx.Declared)
+	return linkProject(nil, g, parse)
+}
+
+// Link is LinkProject that reuses the cycles of earlier contexts and leaves its own for
+// later ones.
+func (s *Shared) Link(g *libgraph.Graph, parse ParseFunc) (*Result, error) {
+	return linkProject(s, g, parse)
+}
+
+func linkProject(shared *Shared, g *libgraph.Graph, parse ParseFunc) (*Result, error) {
+	var factory *Factory
+	var keys map[*libgraph.Cycle]string
+	if shared != nil {
+		keys = cycleKeys(g)
+		var ok bool
+		if factory, ok = shared.factoryFor(g, keys); !ok {
+			shared, keys = nil, nil
+		}
+	} else {
+		factory = NewFactory(g.Ctx.Declared)
+	}
 	for _, c := range g.Cycles {
 		factory.DeclareLibraries(c.Libraries)
 	}
@@ -24,15 +44,28 @@ func LinkProject(g *libgraph.Graph, parse ParseFunc) (*Result, error) {
 		libs    []LibraryElementImpl
 		err     error
 		skipped bool
+		reused  bool
 	}
 	outcomes := map[*libgraph.Cycle]*outcome{}
 	for _, c := range g.Cycles {
-		outcomes[c] = &outcome{done: make(chan struct{})}
+		o := &outcome{done: make(chan struct{})}
+		if shared != nil {
+			if libs, ok := shared.cycles[keys[c]]; ok {
+				o.libs = libs
+				close(o.done)
+				o.reused = true
+				shared.reused++
+			}
+		}
+		outcomes[c] = o
 	}
 	sem := make(chan struct{}, runtime.GOMAXPROCS(0))
 	for _, c := range g.Cycles {
+		o := outcomes[c]
+		if o.reused {
+			continue
+		}
 		go func() {
-			o := outcomes[c]
 			defer close(o.done)
 			for _, d := range c.Deps {
 				od := outcomes[d]
@@ -71,6 +104,12 @@ func LinkProject(g *libgraph.Graph, parse ParseFunc) (*Result, error) {
 		default:
 			for _, library := range o.libs {
 				result.Libraries[library.Uri()] = library
+			}
+			if shared != nil && !o.reused {
+				shared.cycles[keys[c]] = o.libs
+				for _, lib := range c.Libraries {
+					shared.uriKey[lib.URIString()] = keys[c]
+				}
 			}
 		}
 	}
