@@ -3,8 +3,9 @@
 #
 #   tool/testrunner-regressions.sh <prepared package>
 #
-# The package must already have .dart_tool/package_config.json and
-# build/unit_test_assets. This script does not run pub/get or install anything.
+# The package must already have .dart_tool/package_config.json,
+# .dart_tool/package_graph.json and build/unit_test_assets. This script does
+# not run pub get or install anything.
 # It copies only that metadata and assets into a temporary fixture. JOBS is 2
 # by default and may be set to 4. KEEP=1 preserves logs and the fixture.
 # The font probe also uses a font from the Flutter SDK cache.
@@ -19,8 +20,8 @@ if [[ "$JOBS" != 2 && "$JOBS" != 4 ]]; then
   exit 2
 fi
 
-if [[ ! -f "$pkg/.dart_tool/package_config.json" || ! -d "$pkg/build/unit_test_assets" ]]; then
-  echo "REGRESSION FAIL: package needs .dart_tool/package_config.json and build/unit_test_assets (prepare it with stock flutter test first)"
+if [[ ! -f "$pkg/.dart_tool/package_config.json" || ! -f "$pkg/.dart_tool/package_graph.json" || ! -d "$pkg/build/unit_test_assets" ]]; then
+  echo "REGRESSION FAIL: package needs pub configuration, package graph and build/unit_test_assets (prepare it with stock flutter test first)"
   exit 2
 fi
 
@@ -561,6 +562,7 @@ printf 'name: regression_workspace\nenvironment:\n  sdk: ^3.8.0\nworkspace:\n  -
 cp -R "$pkg/build/unit_test_assets" "$ws/member/build/unit_test_assets"
 member_name=$(jq -er 'first(.packages[] | select(.rootUri == "../") | .name)' "$pkg/.dart_tool/package_config.json") || exit 1
 jq '(.packages[] | select(.rootUri == "../")) |= (.rootUri = "../member/")' "$pkg/.dart_tool/package_config.json" >"$ws/.dart_tool/package_config.json"
+cp "$pkg/.dart_tool/package_graph.json" "$ws/.dart_tool/package_graph.json"
 printf 'const marker = 42;\n' > "$ws/member/lib/regression_marker.dart"
 cat > "$ws/member/test/ws_test.dart" <<DART
 import 'package:flutter_test/flutter_test.dart';
