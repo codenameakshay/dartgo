@@ -11,8 +11,8 @@ import (
 // block lists nested by indentation (a list may sit at its key's indent), `- key: v`
 // list items, flow lists and maps of scalars, quoted and plain scalars, comments and
 // `|`/`>` block scalars. Maps are map[string]any, lists []any; scalars are string,
-// int, float64, bool or nil. Not supported: anchors, tags, multi-line plain or quoted
-// scalars, merge keys and multiple documents.
+// int, float64, bool or nil. Anchors on block values and aliases are supported.
+// Not supported: tags, multi-line plain or quoted scalars, merge keys and multiple documents.
 func parseYAML(src string) (any, error) {
 	src = strings.TrimPrefix(src, "\ufeff")
 	src = strings.ReplaceAll(strings.ReplaceAll(src, "\r\n", "\n"), "\r", "\n")
@@ -46,8 +46,10 @@ type yline struct {
 }
 
 type yparser struct {
-	lines []*yline
-	i     int
+	lines      []*yline
+	i          int
+	anchors    map[string]any
+	aliasNodes int
 }
 
 // stripComment removes a trailing `# comment` that is outside quotes.
@@ -106,7 +108,7 @@ func (p *yparser) block(indent int) (any, error) {
 		return p.mapping(indent)
 	}
 	p.i++
-	return scalar(l.text)
+	return p.value(indent, l.text, false)
 }
 
 // child parses the value after a `key:` or bare `-` on the current line: a deeper
@@ -122,6 +124,37 @@ func (p *yparser) child(indent int, allowSameIndentSeq bool) (any, error) {
 	return nil, nil
 }
 
+func (p *yparser) value(indent int, text string, allowSameIndentSeq bool) (any, error) {
+	var anchor string
+	if strings.HasPrefix(text, "&") {
+		end := strings.IndexAny(text, " \t")
+		if end < 0 {
+			end = len(text)
+		}
+		anchor, text = text[1:end], strings.TrimSpace(text[end:])
+		if anchor == "" {
+			return nil, fmt.Errorf("missing anchor name")
+		}
+	}
+	var v any
+	var err error
+	switch {
+	case text == "":
+		v, err = p.child(indent, allowSameIndentSeq)
+	case text[0] == '|' || text[0] == '>':
+		v = p.blockScalar(indent, text[0] == '|')
+	default:
+		v, err = p.scalar(text)
+	}
+	if anchor != "" && err == nil {
+		if p.anchors == nil {
+			p.anchors = map[string]any{}
+		}
+		p.anchors[anchor] = v
+	}
+	return v, err
+}
+
 func (p *yparser) mapping(indent int) (any, error) {
 	m := map[string]any{}
 	for p.i < len(p.lines) && p.lines[p.i].indent == indent {
@@ -130,22 +163,14 @@ func (p *yparser) mapping(indent int) (any, error) {
 		if c < 0 || isSeqItem(l.text) {
 			break
 		}
-		k, err := scalar(l.text[:c])
+		k, err := p.scalar(l.text[:c])
 		if err != nil {
 			return nil, err
 		}
 		key := fmt.Sprint(k)
 		rest := strings.TrimSpace(l.text[c+1:])
 		p.i++
-		var v any
-		switch {
-		case rest == "":
-			v, err = p.child(indent, true)
-		case rest[0] == '|' || rest[0] == '>':
-			v = p.blockScalar(indent, rest[0] == '|')
-		default:
-			v, err = scalar(rest)
-		}
+		v, err := p.value(indent, rest, true)
 		if err != nil {
 			return nil, fmt.Errorf("line %d: %w", l.no, err)
 		}
@@ -187,7 +212,7 @@ func (p *yparser) seq(indent int) (any, error) {
 			v, err = p.mapping(l.indent)
 		default:
 			p.i++
-			v, err = scalar(rest)
+			v, err = p.value(indent, rest, false)
 		}
 		if err != nil {
 			return nil, fmt.Errorf("line %d: %w", l.no, err)
@@ -203,20 +228,20 @@ var (
 )
 
 // scalar parses an inline value: flow list or map, quoted string or plain scalar.
-func scalar(s string) (any, error) {
+func (p *yparser) scalar(s string) (any, error) {
 	s = strings.TrimSpace(s)
 	if s != "" && (s[0] == '[' || s[0] == '{') {
 		pos := 0
-		v, err := flow(s, &pos)
+		v, err := p.flow(s, &pos)
 		if err == nil && strings.TrimSpace(s[pos:]) != "" {
 			err = fmt.Errorf("unexpected text after flow collection")
 		}
 		return v, err
 	}
-	return plain(s)
+	return p.plain(s)
 }
 
-func plain(s string) (any, error) {
+func (p *yparser) plain(s string) (any, error) {
 	switch {
 	case s == "" || s == "~" || s == "null" || s == "Null" || s == "NULL":
 		return nil, nil
@@ -224,6 +249,15 @@ func plain(s string) (any, error) {
 		return true, nil
 	case s == "false" || s == "False" || s == "FALSE":
 		return false, nil
+	case s[0] == '*':
+		value, ok := p.anchors[s[1:]]
+		if !ok {
+			return nil, fmt.Errorf("unknown alias %s", s)
+		}
+		if !p.chargeAlias(value) {
+			return nil, fmt.Errorf("excessive YAML alias expansion")
+		}
+		return value, nil
 	case s[0] == '"':
 		u, err := strconv.Unquote(s)
 		if err != nil {
@@ -252,8 +286,31 @@ func plain(s string) (any, error) {
 	return s, nil
 }
 
+// Charge references before the options merger copies their contents.
+func (p *yparser) chargeAlias(v any) bool {
+	p.aliasNodes++
+	if p.aliasNodes > 16_384 {
+		return false
+	}
+	switch v := v.(type) {
+	case []any:
+		for _, element := range v {
+			if !p.chargeAlias(element) {
+				return false
+			}
+		}
+	case yamlMap:
+		for _, entry := range v {
+			if !p.chargeAlias(entry) {
+				return false
+			}
+		}
+	}
+	return true
+}
+
 // flow parses `[a, b]` or `{k: v}` starting at s[*pos].
-func flow(s string, pos *int) (any, error) {
+func (p *yparser) flow(s string, pos *int) (any, error) {
 	skip := func() {
 		for *pos < len(s) && (s[*pos] == ' ' || s[*pos] == '\t') {
 			*pos++
@@ -263,7 +320,7 @@ func flow(s string, pos *int) (any, error) {
 	item := func(stop string) (any, error) {
 		skip()
 		if *pos < len(s) && (s[*pos] == '[' || s[*pos] == '{') {
-			return flow(s, pos)
+			return p.flow(s, pos)
 		}
 		start := *pos
 		var quote byte
@@ -285,7 +342,7 @@ func flow(s string, pos *int) (any, error) {
 		if quote != 0 {
 			return nil, fmt.Errorf("unterminated quote in flow collection")
 		}
-		return plain(strings.TrimSpace(s[start:*pos]))
+		return p.plain(strings.TrimSpace(s[start:*pos]))
 	}
 	open := s[*pos]
 	closer, stop := byte(']'), ",]"

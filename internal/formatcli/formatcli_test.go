@@ -121,6 +121,28 @@ func TestConfigYAMLEncodings(t *testing.T) {
 	}
 }
 
+func TestConfigYAMLAnchors(t *testing.T) {
+	dir := t.TempDir()
+	write(t, dir+"/options.yaml", "formatter:\n  trailing_commas: preserve\n")
+	write(t, dir+"/analysis_options.yaml", "base: &base options.yaml\ninclude: [*base]\nsettings: &settings\n  page_width: 30\nformatter: *settings\n")
+	c := newConfigCache(func(f string, a ...any) { t.Errorf(f, a...) })
+	o := c.findFormatterOptions(dir + "/input.dart")
+	if o.pageWidth != 30 || o.trailingCommas == nil || *o.trailingCommas != format.TrailingCommasPreserve {
+		t.Fatalf("options %+v", o)
+	}
+}
+
+func TestYAMLRejectsExcessiveAliasExpansion(t *testing.T) {
+	var src strings.Builder
+	src.WriteString("a0: &a0 [one, two]\n")
+	for i := 1; i <= 18; i++ {
+		fmt.Fprintf(&src, "a%d: &a%d [*a%d, *a%d]\n", i, i, i-1, i-1)
+	}
+	if _, err := parseYAML(src.String()); err == nil || !strings.Contains(err.Error(), "alias expansion") {
+		t.Fatalf("expected bounded alias expansion, got %v", err)
+	}
+}
+
 func TestParseYAMLNonMapAndErrors(t *testing.T) {
 	if v, err := parseYAML("# nothing\n"); v != nil || err != nil {
 		t.Fatal(v, err)
