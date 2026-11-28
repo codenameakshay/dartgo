@@ -28,6 +28,7 @@ type FunctionTypeBuilder interface {
 	is_FunctionTypeBuilder()
 }
 type functionTypeBuilderObj struct {
+	LinkTypeBase
 	self                FunctionTypeBuilder
 	f_typeParameters    []TypeParameterElementImpl
 	f_formalParameters  []FormalParameterElementImpl
@@ -101,7 +102,7 @@ func (this *functionTypeBuilderObj) Build() TypeImpl {
 		}
 	}
 	for _, formalParameter := range this.f_formalParameters {
-		formalParameter.SetType(FunctionTypeBuilder__buildType(formalParameter.Type()))
+		formalParameter.SetType(FunctionTypeBuilder__buildType(formalParameter.Type().(TypeImpl)))
 	}
 	var builtReturnType TypeImpl = FunctionTypeBuilder__buildType(this.f_returnType)
 	type_ = NewFunctionTypeImpl(nil, rtConvSlice[InternalFormalParameterElement, FormalParameterElementImpl](this.f_formalParameters), this.f_nullabilitySuffix, builtReturnType, this.f_typeParameters)
@@ -135,7 +136,16 @@ func (this *functionTypeBuilderObj) WithNullability(nullabilitySuffix Nullabilit
 }
 
 func FunctionTypeBuilder_getParameters(node FormalParameterListImpl) []FormalParameterElementImpl {
-	return rtCopy(rtTodo[[]FormalParameterElementImpl]("core method NodeListImpl.map"))
+	var out []FormalParameterElementImpl
+	for _, parameter := range node.Parameters().Slice() {
+		var name *string
+		if t := parameter.Name(); t != nil && t.Lexeme() != "" {
+			s := t.Lexeme()
+			name = &s
+		}
+		out = append(out, NewFormalParameterElementImpl_synthetic(name, FunctionTypeBuilder__getParameterType(parameter), modelParameterKind(parameter.Kind()), nil))
+	}
+	return out
 }
 
 func FunctionTypeBuilder__buildType(type_ TypeImpl) TypeImpl {
@@ -177,5 +187,9 @@ func FunctionTypeBuilder__getTypeParameters(node TypeParameterListImpl) []TypePa
 	if node == nil {
 		return []TypeParameterElementImpl{}
 	}
-	return rtCopy(rtTodo[[]TypeParameterElementImpl]("core method NodeListImpl.map"))
+	var out []TypeParameterElementImpl
+	for _, p := range node.TypeParameters().Slice() {
+		out = append(out, p.DeclaredFragment().Element().(TypeParameterElementImpl))
+	}
+	return out
 }
