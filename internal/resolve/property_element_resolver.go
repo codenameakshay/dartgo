@@ -130,7 +130,7 @@ func (this *propertyElementResolverObj) ResolveIndexExpression(hasRead bool, has
 	}
 	var result ResolutionResult = this.f__resolver.TypePropertyResolver().Resolve(hasRead, hasWrite, "[]", target, nil, node.LeftBracket(), target, targetType)
 	if hasRead && result.NeedsGetterError() {
-		this.self._reportUnresolvedIndex(node, (func() DiagnosticWithArguments[func(string, DartType) LocatableDiagnostic] {
+		this.self._reportUnresolvedIndex(node, (func() DiagnosticWithArguments[func(string, any) LocatableDiagnostic] {
 			if rtIs[SuperExpression](target) {
 				return UndefinedSuperOperator
 			}
@@ -138,7 +138,7 @@ func (this *propertyElementResolverObj) ResolveIndexExpression(hasRead bool, has
 		}()).WithArguments()("[]", targetType))
 	}
 	if hasWrite && result.NeedsSetterError() {
-		this.self._reportUnresolvedIndex(node, (func() DiagnosticWithArguments[func(string, DartType) LocatableDiagnostic] {
+		this.self._reportUnresolvedIndex(node, (func() DiagnosticWithArguments[func(string, any) LocatableDiagnostic] {
 			if rtIs[SuperExpression](target) {
 				return UndefinedSuperOperator
 			}
@@ -519,7 +519,7 @@ func (this *propertyElementResolverObj) _resolveTargetInterfaceElement(hasRead b
 			if resolvingDotShorthand {
 				LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), DotShorthandUndefinedGetter.WithArguments()(propertyName.Name(), (*typeReference.Name())).At(propertyName))
 			} else {
-				var code DiagnosticWithArguments[func(string, DartType) LocatableDiagnostic] = func() DiagnosticWithArguments[func(string, DartType) LocatableDiagnostic] {
+				var code DiagnosticWithArguments[func(string, any) LocatableDiagnostic] = func() DiagnosticWithArguments[func(string, any) LocatableDiagnostic] {
 					if rtIs[EnumElement](typeReference) {
 						return UndefinedEnumConstant
 					}

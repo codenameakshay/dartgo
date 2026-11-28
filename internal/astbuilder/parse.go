@@ -160,7 +160,7 @@ func parseWith(source string, forOverriding, fs *features.FeatureSet, pkg featur
 		v := features.Version{Major: major, Minor: minor}
 		override = &v
 		if latest := features.CurrentVersion; v.Compare(latest) > 0 {
-			reporter.Report(diagnostic.InvalidLanguageVersionOverrideGreater.WithArguments(latest.Major, latest.Minor).AtOffset(versionToken.Length(), versionToken.Offset))
+			reporter.Report(diagnostic.InvalidLanguageVersionOverrideGreater.WithArguments()(latest.Major, latest.Minor).AtOffset(versionToken.Length(), versionToken.Offset))
 			override = nil
 		} else {
 			fs = forOverriding.RestrictToVersion(v)

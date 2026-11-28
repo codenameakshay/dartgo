@@ -388,7 +388,7 @@ func (b *DocCommentBuilder) Build() *ast.Comment {
 }
 
 func (b *DocCommentBuilder) reportMissingClosingTag(openingTag *ast.DocDirectiveTag) {
-	b.report(diagnostic.DocDirectiveMissingClosingTag.WithArguments(*openingTag.Type.OpposingName).AtOffset(openingTag.End-openingTag.Offset, openingTag.Offset))
+	b.report(diagnostic.DocDirectiveMissingClosingTag.WithArguments()(*openingTag.Type.OpposingName).AtOffset(openingTag.End-openingTag.Offset, openingTag.Offset))
 }
 
 func (b *DocCommentBuilder) endBlockDocDirectiveTag(p *directiveParser, typ *ast.DocDirectiveType) {
@@ -417,7 +417,7 @@ func (b *DocCommentBuilder) endBlockDocDirectiveTag(p *directiveParser, typ *ast
 			return
 		}
 	}
-	b.report(diagnostic.DocDirectiveMissingOpeningTag.WithArguments(closingTag.Type.Name).AtOffset(closingTag.End-closingTag.Offset, closingTag.Offset))
+	b.report(diagnostic.DocDirectiveMissingOpeningTag.WithArguments()(closingTag.Type.Name).AtOffset(closingTag.End-closingTag.Offset, closingTag.Offset))
 	b.pushDocDirective(&ast.SimpleDocDirective{Tag: closingTag})
 }
 
@@ -556,7 +556,7 @@ func (b *DocCommentBuilder) parseDocDirectiveTag(index int, content units) bool 
 		b.pushDocDirective(p.simpleDirective(ast.DocDirectiveTypeYoutube))
 		return true
 	}
-	b.report(diagnostic.DocDirectiveUnknown.WithArguments(name).AtOffset(nameEnd-nameIndex, b.seq.offset()+nameIndex))
+	b.report(diagnostic.DocDirectiveUnknown.WithArguments()(name).AtOffset(nameEnd-nameIndex, b.seq.offset()+nameIndex))
 	return false
 }
 

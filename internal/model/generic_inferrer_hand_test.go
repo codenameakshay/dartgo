@@ -1,26 +1,19 @@
 package model
 
-type recordingDiagnosticReporter struct {
-	DiagnosticReporterBase
-	diagnostics []Diagnostic
-}
-
-func (r *recordingDiagnosticReporter) ReportDiagnostic(d Diagnostic) {
-	r.diagnostics = append(r.diagnostics, d)
-}
+import "github.com/codenameakshay/dartgo/internal/diagnostic"
 
 func (this *genericFunctionInferenceTestObj) _inferCall(ft FunctionTypeImpl, arguments []TypeImpl, expectError bool, returnType TypeImpl) []DartType {
-	reporter := &recordingDiagnosticReporter{}
-	inferrer := this.f_typeSystem.SetupGenericTypeInference(returnType, nil, ft.ReturnType().(TypeImpl), reporter, "null", true, true, false, nil, false, false,
+	reporter := diagnostic.NewReporter()
+	inferrer := this.f_typeSystem.SetupGenericTypeInference(returnType, nil, ft.ReturnType().(TypeImpl), reporter, nil, true, true, false, nil, false, false,
 		rtConvSlice[TypeParameterElementImpl, TypeParameterElement](ft.TypeParameters()), this.f_typeSystemOperations)
 	inferrer.ConstrainArguments2(arguments, nil, rtConvSlice[InternalFormalParameterElement, FormalParameterElement](ft.FormalParameters()))
 	typeArguments := inferrer.ChooseFinalTypes()
 	if expectError {
-		if len(reporter.diagnostics) != 1 || reporter.diagnostics[0].(reportedDiagnostic).Code != "could_not_infer" {
-			currentT.Errorf("expected exactly 1 could not infer error, got %v", reporter.diagnostics)
+		if len(reporter.Diagnostics) != 1 || reporter.Diagnostics[0].Code != diagnostic.CouldNotInfer.DiagnosticCode() {
+			currentT.Errorf("expected exactly 1 could not infer error, got %v", reporter.Diagnostics)
 		}
-	} else if len(reporter.diagnostics) != 0 {
-		currentT.Errorf("did not expect any errors, got %v", reporter.diagnostics)
+	} else if len(reporter.Diagnostics) != 0 {
+		currentT.Errorf("did not expect any errors, got %v", reporter.Diagnostics)
 	}
 	return rtConvSlice[DartType, TypeImpl](typeArguments)
 }

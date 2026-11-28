@@ -161,8 +161,6 @@ const (
 
 type DeclaredVariables interface{}
 
-type Diagnostic interface{}
-
 type TopLevelInferenceError interface {
 	is_TopLevelInferenceError()
 }
