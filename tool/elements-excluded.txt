@@ -4,3 +4,6 @@ mixin__test_mixin_inference_nested_functionType  # mixin inference: with M
 mixin__test_mixin_inference_nested_interfaceType  # mixin inference: with M
 mixin__test_mixin_inference_viaTypeAlias  # mixin inference: through a type alias
 mixin__test_mixin_inference_viaTypeAlias2  # mixin inference: through a type alias
+class__test_constructor_secondary_redirected_factory_named_generic_inference  # needs type argument inference: GenericInferrer
+class__test_constructor_secondary_redirected_factory_unnamed_generic_inference  # needs type argument inference: GenericInferrer
+class__test_constructor_secondary_redirected_factory_unnamed_generic_inference_self  # needs type argument inference: GenericInferrer

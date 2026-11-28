@@ -21,7 +21,7 @@ export PATH="/opt/homebrew/bin:$PATH"
 export DARTGO_SDK
 fixtures=testdata/fixtures/summary-elements
 mkdir -p out
-DARTGO_SELECT_OUT=$repo/out/elements-selected.txt go test ./cmd/dartgo -run TestElementsSelection -count=1 >/dev/null
+DARTGO_SELECT_OUT=$repo/out/elements-selected.txt go test ./cmd/dartgo -run TestElementsSelection -count=1 -v | grep "selected [0-9]* of" | sed "s/.*selected/selection rule: selected/; s/$/ (U4a baseline 950)/"
 sed 's/#.*//; s/[[:space:]]*$//' tool/elements-excluded.txt | grep -v '^$' > out/elements-dropped.txt || true
 list=out/elements-gate-$mode.txt
 case "$mode" in

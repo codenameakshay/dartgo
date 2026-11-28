@@ -99,6 +99,11 @@ func inferenceReason(unit *ast.CompilationUnit) (reason string) {
 				member(m)
 			}
 		case *ast.EnumDeclaration:
+			// Enum constants print resolved initializers (E() creations, the values
+			// list) in any library, which needs the AstResolver.
+			if body, ok := d.Body().(*ast.BlockEnumBody); ok && body.Constants().Len() > 0 {
+				return "enum constants (resolved initializers)"
+			}
 			for _, m := range d.Body().Members().Slice() {
 				member(m)
 			}
