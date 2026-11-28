@@ -30,7 +30,7 @@ func NewEnclosingTypeParameterReferenceFlag(linker Linker) EnclosingTypeParamete
 }
 
 func (this *enclosingTypeParameterReferenceFlagObj) Perform() {
-	for _, builder := range rtValues(this.f__linker.Builders()) {
+	for _, builder := range this.f__linker.BuilderList() {
 		var library LibraryElementImpl = builder.Element()
 		for _, topElement := range library.Children() {
 			switch tsv := any(topElement).(type) {

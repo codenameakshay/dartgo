@@ -9,7 +9,7 @@ import . "github.com/codenameakshay/dartgo/internal/model"
 func ComputeSimplyBounded(linker Linker) {
 	var walker SimplyBoundedDependencyWalker = NewSimplyBoundedDependencyWalker(linker)
 	var nodes []SimplyBoundedNode = []SimplyBoundedNode{}
-	for _, libraryBuilder := range rtValues(linker.Builders()) {
+	for _, libraryBuilder := range linker.BuilderList() {
 		var libraryElement LibraryElementImpl = libraryBuilder.Element()
 		for _, element := range rtConvSlice[ClassElementImpl, ClassElement](libraryElement.Classes()) {
 			var node SimplyBoundedNode = walker.GetNode(element)

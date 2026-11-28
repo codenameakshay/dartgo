@@ -9,7 +9,7 @@ import . "github.com/codenameakshay/dartgo/internal/model"
 func BuildExtensionTypes(linker Linker) {
 	var walker _Walker = new_Walker(linker)
 	var nodes []_Node = []_Node{}
-	for _, builder := range rtValues(linker.Builders()) {
+	for _, builder := range linker.BuilderList() {
 		for _, element := range rtConvSlice[ExtensionTypeElementImpl, ExtensionTypeElement](builder.Element().ExtensionTypes()) {
 			nodes = append(nodes, walker.GetNode(element))
 		}

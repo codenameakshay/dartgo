@@ -48,7 +48,7 @@ func NewVarianceBuilder(linker Linker) VarianceBuilder {
 }
 
 func (this *varianceBuilderObj) Perform() {
-	for _, builder := range rtValues(this.f__linker.Builders()) {
+	for _, builder := range this.f__linker.BuilderList() {
 		for _, linkingUnit := range builder.Units() {
 			for _, node := range linkingUnit.Node().Declarations().Slice() {
 				if rtIs[FunctionTypeAliasImpl](node) {
@@ -59,7 +59,7 @@ func (this *varianceBuilderObj) Perform() {
 			}
 		}
 	}
-	for _, builder := range rtValues(this.f__linker.Builders()) {
+	for _, builder := range this.f__linker.BuilderList() {
 		for _, linkingUnit := range builder.Units() {
 			for _, node := range linkingUnit.Node().Declarations().Slice() {
 				if rtIs[ClassTypeAliasImpl](node) {

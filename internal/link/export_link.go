@@ -58,6 +58,8 @@ type ExportScope interface {
 type exportScopeObj struct {
 	self            ExportScope
 	f_entriesByName map[string]ExportEntry
+	// names is the keys of f_entriesByName in insertion order.
+	names []string
 }
 
 func (this *exportScopeObj) is_ExportScope()                           {}
@@ -75,7 +77,7 @@ func NewExportScope() ExportScope {
 }
 
 func (this *exportScopeObj) Declare(name string, reference ExportableReference) {
-	this.f_entriesByName[name] = NewExportEntry([]ExportLocation{}, name, reference)
+	this.put(name, NewExportEntry([]ExportLocation{}, name, reference))
 }
 
 func (this *exportScopeObj) Export(location ExportLocation, entry ExportEntry) bool {
@@ -95,18 +97,36 @@ func (this *exportScopeObj) Export(location ExportLocation, entry ExportEntry) b
 	if existing != nil {
 		return false
 	}
-	this.f_entriesByName[name] = NewExportEntry([]ExportLocation{location}, name, entry.Reference())
+	this.put(name, NewExportEntry([]ExportLocation{location}, name, entry.Reference()))
 	return true
 }
 
 func (this *exportScopeObj) ForEach(f func(ExportEntry)) {
-	rtForEachMap(this.f_entriesByName, func(_ string, entry ExportEntry) {
+	for _, entry := range this.orderedEntries() {
 		f(entry)
-	})
+	}
 }
 
 func (this *exportScopeObj) ToExportEntries() []ExportEntry {
-	return rtCopy(rtMapSeq(rtValues(this.f_entriesByName), func(entry ExportEntry) ExportEntry {
+	return rtCopy(rtMapSeq(this.orderedEntries(), func(entry ExportEntry) ExportEntry {
 		return entry.ToFinalized()
 	}))
+}
+
+func (this *exportScopeObj) put(name string, entry ExportEntry) {
+	if _, ok := this.f_entriesByName[name]; !ok {
+		this.names = append(this.names, name)
+	}
+	this.f_entriesByName[name] = entry
+}
+
+func (this *exportScopeObj) orderedEntries() []ExportEntry {
+	if len(this.names) != len(this.f_entriesByName) {
+		panic("link: export scope entries changed outside Declare and Export")
+	}
+	out := make([]ExportEntry, 0, len(this.names))
+	for _, name := range this.names {
+		out = append(out, this.f_entriesByName[name])
+	}
+	return out
 }

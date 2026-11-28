@@ -31,7 +31,7 @@ func NewSuperConstructorResolver(linker Linker) SuperConstructorResolver {
 }
 
 func (this *superConstructorResolverObj) Perform() {
-	for _, builder := range rtValues(this.f__linker.Builders()) {
+	for _, builder := range this.f__linker.BuilderList() {
 		for _, interfaceElement := range func() []InterfaceElementImpl {
 			var _l210 []InterfaceElementImpl
 			_l210 = append(_l210, rtConvSlice[InterfaceElementImpl, ClassElementImpl](rtConvSlice[ClassElementImpl, ClassElement](builder.Element().Classes()))...)
