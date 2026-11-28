@@ -228,7 +228,7 @@ func (c *configCache) findAnalysisOptions(dir string, resolve func(string) strin
 	for d := dir; ; d = filepath.Dir(d) {
 		p := filepath.Join(d, "analysis_options.yaml")
 		if st, err := os.Stat(p); err == nil && !st.IsDir() {
-			return c.readAnalysisOptions(p, resolve)
+			return c.readAnalysisOptions(p, resolve, map[string]bool{})
 		}
 		if filepath.Dir(d) == d {
 			return yamlMap{}, nil
@@ -236,7 +236,17 @@ func (c *configCache) findAnalysisOptions(dir string, resolve func(string) strin
 	}
 }
 
-func (c *configCache) readAnalysisOptions(path string, resolve func(string) string) (yamlMap, error) {
+func (c *configCache) readAnalysisOptions(path string, resolve func(string) string, active map[string]bool) (yamlMap, error) {
+	key, err := resolvedPath(path)
+	if err != nil {
+		key = filepath.Clean(path)
+	}
+	if active[key] {
+		return nil, fmt.Errorf("Cyclic analysis options include at %q.", path)
+	}
+	active[key] = true
+	defer delete(active, key)
+
 	var doc any
 	data, err := os.ReadFile(path)
 	if err != nil {
@@ -266,7 +276,7 @@ func (c *configCache) readAnalysisOptions(path string, resolve func(string) stri
 		if !filepath.IsAbs(include) {
 			include = filepath.Join(filepath.Dir(path), include)
 		}
-		return c.readAnalysisOptions(include, resolve)
+		return c.readAnalysisOptions(include, resolve, active)
 	}
 
 	inc := options["include"]

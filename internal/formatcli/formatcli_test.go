@@ -2,9 +2,12 @@ package formatcli
 
 import (
 	"bytes"
+	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"reflect"
+	"runtime/debug"
 	"strings"
 	"testing"
 
@@ -207,6 +210,32 @@ func TestConfigWithEscapedPackageInclude(t *testing.T) {
 	o := c.findFormatterOptions(dir + "/input.dart")
 	if o.pageWidth != 30 || o.trailingCommas == nil || *o.trailingCommas != format.TrailingCommasPreserve {
 		t.Fatalf("options %+v", o)
+	}
+}
+
+func TestConfigIncludeCycle(t *testing.T) {
+	// Run this in a subprocess so a regression fails with a bounded stack.
+	const child = "DARTGO_TEST_CONFIG_CYCLE"
+	if os.Getenv(child) == "" {
+		cmd := exec.Command(os.Args[0], "-test.run=^TestConfigIncludeCycle$")
+		cmd.Env = append(os.Environ(), child+"=1")
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("cycle check: %v\n%s", err, out[:min(len(out), 1000)])
+		}
+		return
+	}
+	debug.SetMaxStack(256 << 10)
+	dir := t.TempDir()
+	write(t, dir+"/analysis_options.yaml", "include: inner.yaml\n")
+	write(t, dir+"/inner.yaml", "include: alias.yaml\n")
+	if err := os.Symlink("analysis_options.yaml", dir+"/alias.yaml"); err != nil {
+		t.Fatal(err)
+	}
+	var stderr bytes.Buffer
+	c := newConfigCache(func(f string, a ...any) { fmt.Fprintf(&stderr, f, a...) })
+	c.findFormatterOptions(dir + "/input.dart")
+	if !strings.Contains(stderr.String(), "Cyclic analysis options include") {
+		t.Fatalf("expected cycle warning, got %q", &stderr)
 	}
 }
 
