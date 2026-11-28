@@ -67,6 +67,20 @@ func TestYAMLAliasesShareNodes(t *testing.T) {
 	}
 }
 
+func TestYAMLDiagnosticLocations(t *testing.T) {
+	for _, tc := range []struct{ src, want string }{
+		{"formatter: *missing\n", "line 1, column 12: Undefined alias."},
+		{"linter:\n  rules:\n    avoid_print: true\n    avoid_print: false\n", "line 4, column 5: Duplicate mapping key."},
+		{"analyzer:\n  exclude: [one, two\n", "line 3, column 1: While parsing a flow sequence, expected ',' or ']'."},
+		{"analyzer:\n\texclude: []\n", "line 2, column 1: Tab characters are not allowed as indentation."},
+		{"formatter: {page_width: !!int no}\n", "line 1, column 25: Invalid int scalar."},
+	} {
+		if _, err := ParseYAMLNode(tc.src); err == nil || err.Error() != tc.want {
+			t.Errorf("ParseYAMLNode(%q) error = %v, want %q", tc.src, err, tc.want)
+		}
+	}
+}
+
 func BenchmarkParseYAMLNode(b *testing.B) {
 	src, err := os.ReadFile("../../testdata/yaml/real_splitfast_shared.yaml")
 	if err != nil {
