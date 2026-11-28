@@ -36,7 +36,15 @@ func TypeAnnotationExtension_typeOrThrow(t ast.TypeAnnotation) TypeImpl {
 }
 
 func IdentifierImplExtension_toNamedType(id ast.Identifier, question *scanner.Token, typeArguments *ast.TypeArgumentList) *ast.NamedType {
-	return ast.ToNamedType(id, question, typeArguments)
+	n := ast.ToNamedType(id, question, typeArguments)
+	switch id := id.(type) {
+	case *ast.PrefixedIdentifier:
+		n.ImportPrefix().SetElement(id.Prefix().Element())
+		n.SetElement(id.Identifier().Element())
+	case *ast.SimpleIdentifier:
+		n.SetElement(id.Element())
+	}
+	return n
 }
 
 func NamedTypeExtension_qualifiedName(n *ast.NamedType) string {
