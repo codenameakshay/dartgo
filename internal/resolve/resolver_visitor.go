@@ -4,7 +4,6 @@ package resolve
 
 import (
 	"fmt"
-	"github.com/codenameakshay/dartgo/internal/ast"
 	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/typeinfer"
@@ -2409,7 +2408,7 @@ func (this *resolverVisitorObj) VisitEnumConstantDeclaration(node EnumConstantDe
 			for _, argument := range argumentList.Arguments().Slice() {
 				this.self.AnalyzeExpression(argument.ArgumentExpression().(ASTExpressionImpl), NewSharedTypeSchemaView(func() TypeImpl {
 					if _v592 := func() TypeImpl {
-						if _t593 := rtAsNil[InternalFormalParameterElement](ast.CorrespondingParameter(argument.(ASTExpressionImpl))); _t593 != nil {
+						if _t593 := argumentCorrespondingParameter(argument); _t593 != nil {
 							return _t593.Type().(TypeImpl)
 						}
 						return nil
