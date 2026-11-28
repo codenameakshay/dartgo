@@ -60,31 +60,32 @@ wait_for_memory() {
   done
 }
 check_project() {
-  root=$1
+  pdir=$1
   defines=
-  if [ -f "$root/.dartgo-defines" ]; then
-    while IFS= read -r line; do [ -n "$line" ] && defines="$defines --define=$line"; done < "$root/.dartgo-defines"
+  if [ -f "$pdir/.dartgo-defines" ]; then
+    while IFS= read -r line; do [ -n "$line" ] && defines="$defines --define=$line"; done < "$pdir/.dartgo-defines"
   fi
   wait_for_memory || { rc=1; return; }
   # shellcheck disable=SC2086
-  "$oracle" dump "$root" $defines > out/want.txt
+  "$oracle" dump "$pdir" $defines > out/want.txt
   # shellcheck disable=SC2086
-  out/dartgo project "$root" $defines > out/got.txt
+  out/dartgo project "$pdir" $defines > out/got.txt
   lines=$(wc -l < out/want.txt | tr -d ' ')
   if cmp -s out/want.txt out/got.txt; then
-    echo "$root: $lines lines, 0 differ"
+    echo "$pdir: $lines lines, 0 differ"
   else
     rc=1
-    echo "$root: $lines lines, $(diff out/want.txt out/got.txt | grep -c '^[<>]') differing lines"
+    echo "$pdir: $lines lines, $(diff out/want.txt out/got.txt | grep -c '^[<>]') differing lines"
     diff out/want.txt out/got.txt | grep '^[<>]' | head -5 | cut -c1-200
   fi
 }
 check_project_root() {
-  root=$1
-  if [ ! -f "$root/pubspec.yaml" ] && [ ! -d "$root/.dart_tool" ] && [ -f "$root/FIXTURES" ]; then
-    while IFS= read -r fixture; do [ -n "$fixture" ] && check_project "$root/$fixture"; done < "$root/FIXTURES"
+  proot=$1
+  if [ ! -f "$proot/pubspec.yaml" ] && [ ! -d "$proot/.dart_tool" ] && [ -f "$proot/FIXTURES" ]; then
+    fixtures=$(cat "$proot/FIXTURES")
+    for fixture in $fixtures; do check_project "$proot/$fixture"; done
   else
-    check_project "$root"
+    check_project "$proot"
   fi
 }
 check() {

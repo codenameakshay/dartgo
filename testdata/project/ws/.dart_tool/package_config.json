@@ -1,0 +1,23 @@
+{
+  "configVersion": 2,
+  "packages": [
+    {
+      "name": "ws_root",
+      "rootUri": "../",
+      "packageUri": "lib/",
+      "languageVersion": "3.13"
+    },
+    {
+      "name": "a",
+      "rootUri": "../packages/a",
+      "packageUri": "lib/",
+      "languageVersion": "3.12"
+    },
+    {
+      "name": "nested",
+      "rootUri": "../packages/b/nested",
+      "packageUri": "lib/",
+      "languageVersion": "3.10"
+    }
+  ]
+}

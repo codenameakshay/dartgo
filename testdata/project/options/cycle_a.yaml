@@ -1,0 +1,3 @@
+include: cycle_b.yaml
+analyzer:
+  exclude: [lib/cyc_a/**]

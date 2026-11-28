@@ -1,0 +1,10 @@
+include: more/inner.yaml
+linter:
+  rules:
+    prefer_const_constructors: false
+    avoid_print: true
+analyzer:
+  exclude:
+    - lib/base_excluded/**
+  errors:
+    unused_element: warning

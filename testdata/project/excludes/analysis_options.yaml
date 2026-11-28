@@ -1,0 +1,13 @@
+analyzer:
+  exclude:
+    - build/**
+    - lib/gen/**
+    - "**/*.g.dart"
+    - test/*_skip.dart
+    - "lib/{a,b}/hidden/**"
+    - lib/generated/*.dart
+    - tool/
+    - bin/[ab]_*.dart
+    - lib/q?.dart
+    - /abs/ignored/**
+    - "*"

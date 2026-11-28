@@ -1,0 +1,7 @@
+include: analysis/base.yaml
+analyzer:
+  exclude:
+    - packages/b/nested/lib/skip/**
+linter:
+  rules:
+    - avoid_print

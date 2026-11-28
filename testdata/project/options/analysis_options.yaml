@@ -1,0 +1,45 @@
+include:
+  - package:lintpkg/base.yaml
+  - missing_options.yaml
+  - cycle_a.yaml
+  - rules/extra.yaml
+  - package:nopkg/none.yaml
+analyzer:
+  exclude:
+    - lib/legacy/**
+    - "**/*.freezed.dart"
+  errors:
+    unused_import: ignore
+    UNUSED_LOCAL_VARIABLE: error
+    invalid_assignment: warning
+    dead_code: info
+    no_such_code_xyz: ignore
+    todo: false
+    avoid_print: info
+  language:
+    strict-casts: true
+    strict-raw-types: true
+  enable-experiment:
+    - enhanced-parts
+  plugins:
+    - foo_plugin
+linter:
+  rules:
+    avoid_print: false
+    prefer_final_locals: true
+    always_declare_return_types: error
+    no_such_lint: true
+    camel_case_types: disable
+formatter:
+  page_width: 100
+  trailing_commas: preserve
+code-style:
+  format: true
+plugins:
+  my_plugin:
+    version: ^1.0.0
+  other_plugin:
+    path: ../plugins/other
+    diagnostics:
+      some_rule: warning
+      other_rule: false

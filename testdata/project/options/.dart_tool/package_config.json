@@ -1,0 +1,17 @@
+{
+  "configVersion": 2,
+  "packages": [
+    {
+      "name": "opts",
+      "rootUri": "../",
+      "packageUri": "lib/",
+      "languageVersion": "3.13"
+    },
+    {
+      "name": "lintpkg",
+      "rootUri": "../third_party/lintpkg",
+      "packageUri": "lib/",
+      "languageVersion": "3.9"
+    }
+  ]
+}

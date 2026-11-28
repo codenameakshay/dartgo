@@ -1,0 +1,9 @@
+# generated
+embedded_libs:
+  "dart:core": "core/core.dart"
+  "dart:async": "async/async.dart"
+  "dart:ui": "ui/ui.dart"
+  "dart:nativewrappers": "_empty.dart"
+  "notdart:foo": "x.dart"
+
+  "dart:_internal": "internal/internal.dart"

@@ -1,0 +1,7 @@
+name: ws_root
+environment:
+  sdk: ^3.13.0
+workspace:
+  - packages/a
+  - packages/b/nested
+  - packages/missing

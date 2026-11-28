@@ -6,7 +6,9 @@ import (
 	"strings"
 )
 
-// URI is a parsed URI with Dart's Uri semantics for the parts analysis needs.
+// URI is a parsed and normalized URI with the semantics of Dart's Uri: scheme and host
+// in lower case, percent-escapes normalized, backslashes in the path turned into
+// slashes and dot segments removed.
 type URI struct {
 	Scheme       string
 	HasAuthority bool
@@ -22,6 +24,11 @@ func isSchemeStart(c byte) bool { return c >= 'a' && c <= 'z' || c >= 'A' && c <
 func isSchemeChar(c byte) bool {
 	return isSchemeStart(c) || c >= '0' && c <= '9' || c == '+' || c == '-' || c == '.'
 }
+
+const (
+	pathChars  = "!$&'()*+,;=:@/"
+	queryChars = "!$&'()*+,;=:@/?"
+)
 
 // ParseURI parses s like Uri.parse; it fails only on a malformed authority.
 func ParseURI(s string) (URI, error) {
@@ -41,11 +48,11 @@ func ParseURI(s string) (URI, error) {
 		}
 	}
 	if i := strings.IndexByte(rest, '#'); i >= 0 {
-		u.HasFragment, u.Fragment = true, rest[i+1:]
+		u.HasFragment, u.Fragment = true, normalizeComponent(rest[i+1:], queryChars, false)
 		rest = rest[:i]
 	}
 	if i := strings.IndexByte(rest, '?'); i >= 0 {
-		u.HasQuery, u.Query = true, rest[i+1:]
+		u.HasQuery, u.Query = true, normalizeComponent(rest[i+1:], queryChars, false)
 		rest = rest[:i]
 	}
 	if strings.HasPrefix(rest, "//") {
@@ -54,26 +61,190 @@ func ParseURI(s string) (URI, error) {
 		if end < 0 {
 			end = len(rest)
 		}
-		u.HasAuthority, u.Authority = true, rest[:end]
+		u.HasAuthority = true
+		auth := rest[:end]
 		rest = rest[end:]
-		host := u.Authority
+		host := auth
+		prefix := ""
 		if at := strings.LastIndexByte(host, '@'); at >= 0 {
-			host = host[at+1:]
+			prefix, host = host[:at+1], host[at+1:]
 		}
+		port := ""
 		if strings.HasPrefix(host, "[") {
 			if !strings.Contains(host, "]") {
 				return u, errors.New("invalid IPv6 host")
 			}
 		} else if c := strings.LastIndexByte(host, ':'); c >= 0 {
-			if port := host[c+1:]; port != "" {
-				if _, err := strconv.Atoi(port); err != nil {
+			port = host[c:]
+			host = host[:c]
+			if len(port) > 1 {
+				if _, err := strconv.Atoi(port[1:]); err != nil {
 					return u, errors.New("invalid port")
 				}
 			}
+			if port == ":" {
+				port = ""
+			}
+		}
+		u.Authority = prefix + strings.ToLower(host) + port
+	}
+	u.Path = makePath(rest, u.Scheme, u.HasAuthority)
+	return u, nil
+}
+
+func isUnreserved(c byte) bool {
+	return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '-' || c == '.' || c == '_' || c == '~'
+}
+
+// normalizeComponent percent-encodes the characters a URI component may not hold and
+// normalizes the escapes it has, as Dart's Uri does: escapes of unreserved characters
+// are decoded, the others get upper case digits, a stray % becomes %25.
+func normalizeComponent(s, allowed string, replaceBackslash bool) string {
+	clean := true
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		if !(isUnreserved(c) || strings.IndexByte(allowed, c) >= 0) {
+			clean = false
+			break
 		}
 	}
-	u.Path = rest
-	return u, nil
+	if clean {
+		return s
+	}
+	var b strings.Builder
+	for i := 0; i < len(s); i++ {
+		c := s[i]
+		switch {
+		case isUnreserved(c) || strings.IndexByte(allowed, c) >= 0:
+			b.WriteByte(c)
+		case c == '%':
+			if i+2 < len(s) {
+				if v, ok := unhex(s[i+1], s[i+2]); ok {
+					if isUnreserved(v) {
+						b.WriteByte(v)
+					} else {
+						b.WriteString(strings.ToUpper(s[i : i+3]))
+					}
+					i += 2
+					continue
+				}
+			}
+			b.WriteString("%25")
+		case c == '\\' && replaceBackslash:
+			b.WriteByte('/')
+		default:
+			b.WriteString("%" + strings.ToUpper(strconv.FormatInt(int64(c)|0x100, 16)[1:]))
+		}
+	}
+	return b.String()
+}
+
+func makePath(path, scheme string, hasAuthority bool) string {
+	isFile := scheme == "file"
+	result := normalizeComponent(path, pathChars, true)
+	if result == "" {
+		if isFile {
+			return "/"
+		}
+	} else if (isFile || hasAuthority) && !strings.HasPrefix(result, "/") {
+		result = "/" + result
+	}
+	return normalizePath(result, scheme, hasAuthority)
+}
+
+func normalizePath(path, scheme string, hasAuthority bool) string {
+	if scheme == "" && !hasAuthority && !strings.HasPrefix(path, "/") && !strings.HasPrefix(path, `\`) {
+		return normalizeRelativePath(path, scheme != "" || hasAuthority)
+	}
+	return removeDotSegments(path)
+}
+
+func mayContainDotSegments(path string) bool {
+	return strings.HasPrefix(path, ".") || strings.Contains(path, "/.")
+}
+
+func removeDotSegments(path string) string {
+	if !mayContainDotSegments(path) {
+		return path
+	}
+	var output []string
+	appendSlash := false
+	for _, segment := range strings.Split(path, "/") {
+		appendSlash = false
+		switch segment {
+		case "..":
+			if len(output) > 0 {
+				output = output[:len(output)-1]
+				if len(output) == 0 {
+					output = append(output, "")
+				}
+			}
+			appendSlash = true
+		case ".":
+			appendSlash = true
+		default:
+			output = append(output, segment)
+		}
+	}
+	if appendSlash {
+		output = append(output, "")
+	}
+	return strings.Join(output, "/")
+}
+
+func escapeScheme(path string) string {
+	if len(path) >= 2 && isSchemeStart(path[0]) {
+		for i := 1; i < len(path); i++ {
+			c := path[i]
+			if c == ':' {
+				return path[:i] + "%3A" + path[i+1:]
+			}
+			if c > 127 || !isSchemeChar(c) {
+				break
+			}
+		}
+	}
+	return path
+}
+
+func normalizeRelativePath(path string, allowScheme bool) string {
+	if !mayContainDotSegments(path) {
+		if !allowScheme {
+			path = escapeScheme(path)
+		}
+		return path
+	}
+	var output []string
+	appendSlash := false
+	for _, segment := range strings.Split(path, "/") {
+		switch {
+		case segment == "..":
+			appendSlash = true
+			if len(output) > 0 && output[len(output)-1] != ".." {
+				output = output[:len(output)-1]
+			} else {
+				output = append(output, "..")
+			}
+		case segment == ".":
+			appendSlash = true
+		default:
+			appendSlash = false
+			if segment == "" && len(output) == 0 {
+				segment = "./"
+			}
+			output = append(output, segment)
+		}
+	}
+	if len(output) == 0 {
+		return "./"
+	}
+	if appendSlash {
+		output = append(output, "")
+	}
+	if !allowScheme {
+		output[0] = escapeScheme(output[0])
+	}
+	return strings.Join(output, "/")
 }
 
 func (u URI) String() string {
@@ -82,7 +253,7 @@ func (u URI) String() string {
 		b.WriteString(u.Scheme)
 		b.WriteByte(':')
 	}
-	if u.HasAuthority {
+	if u.HasAuthority || strings.HasPrefix(u.Path, "//") || u.Scheme == "file" && strings.HasPrefix(u.Path, "/") {
 		b.WriteString("//")
 		b.WriteString(u.Authority)
 	}
@@ -103,11 +274,7 @@ func (u URI) IsAbsolute() bool { return u.Scheme != "" && !u.HasFragment }
 
 // PathSegments is Uri.pathSegments: the decoded segments of the path without the leading slash.
 func (u URI) PathSegments() []string {
-	p := u.Path
-	if p == "" {
-		return nil
-	}
-	p = strings.TrimPrefix(p, "/")
+	p := strings.TrimPrefix(u.Path, "/")
 	if p == "" {
 		return nil
 	}
@@ -160,8 +327,7 @@ func EncodePath(p string) string {
 	for i := 0; i < len(p); i++ {
 		c := p[i]
 		switch {
-		case c >= 'a' && c <= 'z', c >= 'A' && c <= 'Z', c >= '0' && c <= '9',
-			strings.IndexByte("-._~!$&'()*+,;=:@/", c) >= 0:
+		case isUnreserved(c), strings.IndexByte("!$&'()*+,;=:@/", c) >= 0:
 			b.WriteByte(c)
 		default:
 			b.WriteString("%" + strings.ToUpper(strconv.FormatInt(int64(c)|0x100, 16)[1:]))
@@ -177,35 +343,6 @@ func FileURI(path string) URI {
 
 // FilePath is Uri.toFilePath for a file: URI.
 func (u URI) FilePath() string { return PercentDecode(u.Path) }
-
-func removeDotSegments(path string) string {
-	if !strings.Contains(path, ".") {
-		return path
-	}
-	var output []string
-	appendSlash := false
-	for _, segment := range strings.Split(path, "/") {
-		appendSlash = false
-		switch segment {
-		case "..":
-			if len(output) > 0 {
-				output = output[:len(output)-1]
-				if len(output) == 0 {
-					output = append(output, "")
-				}
-			}
-			appendSlash = true
-		case ".":
-			appendSlash = true
-		default:
-			output = append(output, segment)
-		}
-	}
-	if appendSlash {
-		output = append(output, "")
-	}
-	return strings.Join(output, "/")
-}
 
 func mergePaths(base, ref string) string {
 	backCount, refStart := 0, 0
@@ -226,11 +363,33 @@ func mergePaths(base, ref string) string {
 		baseEnd = newEnd
 		backCount--
 	}
-	return base[:baseEnd+1] + ref[refStart-backCount*3:]
+	return base[:baseEnd+1] + ref[refStart-3*backCount:]
 }
 
-// Resolve is Uri.resolveUri, with dart: URIs of the form dart:core/ as the analyzer's
-// resolveRelativeUri does.
+// packageNameEnd is the index of the slash after the package name of a package: URI, or -1.
+func (u URI) packageNameEnd() int {
+	if u.Scheme != "package" || u.HasAuthority {
+		return -1
+	}
+	dots := byte(0)
+	for i := 0; i < len(u.Path); i++ {
+		c := u.Path[i]
+		if c == '/' {
+			if dots != 0 {
+				return i
+			}
+			return -1
+		}
+		if c == '%' || c == ':' {
+			return -1
+		}
+		dots |= c ^ '.'
+	}
+	return -1
+}
+
+// Resolve is the analyzer's resolveRelativeUri: Uri.resolveUri, with dart:core
+// standing for dart:core/ so that dart:core + bool.dart is dart:core/bool.dart.
 func (base URI) Resolve(ref URI) URI {
 	if ref.IsAbsolute() {
 		return ref
@@ -257,22 +416,38 @@ func (base URI) Resolve(ref URI) URI {
 					t.HasQuery, t.Query = base.HasQuery, base.Query
 				}
 			} else {
-				if strings.HasPrefix(ref.Path, "/") {
-					t.Path = removeDotSegments(ref.Path)
-				} else if base.Path == "" {
-					if base.Scheme == "" && !base.HasAuthority {
-						t.Path = ref.Path
+				basePath := base.Path
+				if pne := base.packageNameEnd(); pne > 0 {
+					name := basePath[:pne]
+					if strings.HasPrefix(ref.Path, "/") {
+						t.Path = name + removeDotSegments(ref.Path)
 					} else {
+						t.Path = name + removeDotSegments(mergePaths(basePath[len(name):], ref.Path))
+					}
+				} else if strings.HasPrefix(ref.Path, "/") {
+					t.Path = removeDotSegments(ref.Path)
+				} else if basePath == "" {
+					switch {
+					case !base.HasAuthority && base.Scheme == "":
+						t.Path = ref.Path
+					case !base.HasAuthority:
+						t.Path = removeDotSegments(ref.Path)
+					default:
 						t.Path = removeDotSegments("/" + ref.Path)
 					}
 				} else {
-					merged := mergePaths(base.Path, ref.Path)
-					t.Path = removeDotSegments(merged)
+					merged := mergePaths(basePath, ref.Path)
+					if base.Scheme != "" || base.HasAuthority || strings.HasPrefix(basePath, "/") {
+						t.Path = removeDotSegments(merged)
+					} else {
+						t.Path = normalizeRelativePath(merged, base.Scheme != "" || base.HasAuthority)
+					}
 				}
 				t.HasQuery, t.Query = ref.HasQuery, ref.Query
 			}
 		}
 	}
 	t.HasFragment, t.Fragment = ref.HasFragment, ref.Fragment
+	t.Path = makePath(t.Path, t.Scheme, t.HasAuthority)
 	return t
 }

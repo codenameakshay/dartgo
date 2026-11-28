@@ -9,10 +9,7 @@
 // printed as $ROOT, $SDK and $HOME. The Go port must print the same bytes.
 import 'dart:io';
 
-import 'package:analyzer/dart/analysis/declared_variables.dart';
-import 'package:analyzer/dart/analysis/features.dart';
 import 'package:analyzer/file_system/file_system.dart';
-import 'package:analyzer/file_system/physical_file_system.dart';
 import 'package:analyzer/source/error_processor.dart';
 import 'package:analyzer/src/analysis_options/analysis_options.dart';
 import 'package:analyzer/src/analysis_options/analysis_options_parser.dart';
@@ -40,35 +37,50 @@ late String _sdk;
 late String _home;
 
 String pp(String path) {
-  for (final (prefix, name) in [(_root, r'$ROOT'), (_sdk, r'$SDK'), (_home, r'$HOME')]) {
+  for (final (prefix, name) in [
+    (_root, r'$ROOT'),
+    (_sdk, r'$SDK'),
+    (_home, r'$HOME'),
+  ]) {
     if (path == prefix) return name;
-    if (path.startsWith('$prefix/')) return '$name${path.substring(prefix.length)}';
+    if (path.startsWith('$prefix/'))
+      return '$name${path.substring(prefix.length)}';
   }
   return path;
 }
 
 String ppText(String s) {
-  for (final (prefix, name) in [(_root, r'$ROOT'), (_sdk, r'$SDK'), (_home, r'$HOME')]) {
+  for (final (prefix, name) in [
+    (_root, r'$ROOT'),
+    (_sdk, r'$SDK'),
+    (_home, r'$HOME'),
+  ]) {
     s = s.replaceAll(prefix, name);
   }
   return s;
 }
 
-String fileUri(Uri uri) => uri.isScheme('file') ? 'file:${pp(uri.toFilePath())}' : uri.toString();
+String fileUri(Uri uri) =>
+    uri.isScheme('file') ? 'file:${pp(uri.toFilePath())}' : uri.toString();
 
-String q(String s) => '"${s.replaceAll(r'\', r'\\').replaceAll('"', r'\"').replaceAll('\n', r'\n').replaceAll('\r', r'\r').replaceAll('\t', r'\t')}"';
+String q(String s) =>
+    '"${s.replaceAll(r'\', r'\\').replaceAll('"', r'\"').replaceAll('\n', r'\n').replaceAll('\r', r'\r').replaceAll('\t', r'\t')}"';
 
-String ver(Object? v) => v == null ? '-' : '${(v as dynamic).major}.${(v as dynamic).minor}';
+String ver(Object? v) =>
+    v == null ? '-' : '${(v as dynamic).major}.${(v as dynamic).minor}';
 
 void runProject(List<String> args) {
   if (args.isNotEmpty && args[0] == 'rules') {
     registerLintRules();
-    final names = Registry.ruleRegistry.rules.map((r) => r.name).toList()..sort();
+    final names = Registry.ruleRegistry.rules.map((r) => r.name).toList()
+      ..sort();
     stdout.write('${names.join('\n')}\n');
     return;
   }
   if (args.length < 2 || args[0] != 'dump') {
-    stderr.writeln('usage: project.dart dump <dir> [--sdk=<path>] [--define=name=value]... | rules');
+    stderr.writeln(
+      'usage: project.dart dump <dir> [--sdk=<path>] [--define=name=value]... | rules',
+    );
     exit(64);
   }
   var sdk = Platform.environment['DARTGO_SDK'];
@@ -102,9 +114,13 @@ String dumpProject(Map<String, String> defines) {
   );
   final out = StringBuffer();
   out.write('root $_root\nsdk $_sdk\n');
-  final contexts = collection.contexts.toList()..sort((a, b) => a.contextRoot.root.path.compareTo(b.contextRoot.root.path));
+  final contexts = collection.contexts.toList()
+    ..sort(
+      (a, b) => a.contextRoot.root.path.compareTo(b.contextRoot.root.path),
+    );
   out.write('contexts ${contexts.length}\n');
-  for (final c in defines.entries.toList()..sort((a, b) => a.key.compareTo(b.key))) {
+  for (final c
+      in defines.entries.toList()..sort((a, b) => a.key.compareTo(b.key))) {
     out.write('define ${c.key}=${c.value}\n');
   }
   for (var i = 0; i < contexts.length; i++) {
@@ -113,51 +129,78 @@ String dumpProject(Map<String, String> defines) {
   return out.toString();
 }
 
-void _dumpContext(StringBuffer out, int index, DriverBasedAnalysisContext context) {
+void _dumpContext(
+  StringBuffer out,
+  int index,
+  DriverBasedAnalysisContext context,
+) {
   final root = context.contextRoot as ContextRootImpl;
   final driver = context.driver;
   final ws = root.workspace;
   out.write('\ncontext $index ${pp(root.root.path)}\n');
   out.write('  workspace ${ws.runtimeType} ${pp(ws.root)}');
-  if (ws is PackageConfigWorkspace) out.write(' pub-workspace=${ws.isPubWorkspace}');
+  if (ws is PackageConfigWorkspace)
+    out.write(' pub-workspace=${ws.isPubWorkspace}');
   out.write('\n');
-  out.write('  options-file ${root.optionsFile == null ? '-' : pp(root.optionsFile!.path)}\n');
-  out.write('  packages-file ${root.packagesFile == null ? '-' : pp(root.packagesFile!.path)}\n');
+  out.write(
+    '  options-file ${root.optionsFile == null ? '-' : pp(root.optionsFile!.path)}\n',
+  );
+  out.write(
+    '  packages-file ${root.packagesFile == null ? '-' : pp(root.packagesFile!.path)}\n',
+  );
   for (final path in root.includedPaths.map(pp).toList()..sort()) {
     out.write('  included $path\n');
   }
   for (final path in root.excludedPaths.map(pp).toList()..sort()) {
     out.write('  excluded $path\n');
   }
-  final globs = [for (final g in root.excludedGlobs) '${pp(g.parent.path)} ${q(g.glob.pattern)}']..sort();
+  final globs = [
+    for (final g in root.excludedGlobs)
+      '${pp(g.parent.path)} ${q(g.glob.pattern)}',
+  ]..sort();
   for (final g in globs) {
     out.write('  exclude-glob $g\n');
   }
 
   final sdk = driver.sourceFactory.dartSdk!;
-  out.write('  sdk ${sdk is EmbedderSdk ? 'embedder' : 'folder'} language-version=${ver(sdk.languageVersion)}\n');
-  final libs = sdk.sdkLibraries.toList()..sort((a, b) => a.shortName.compareTo(b.shortName));
+  out.write(
+    '  sdk ${sdk is EmbedderSdk ? 'embedder' : 'folder'} language-version=${ver(sdk.languageVersion)}\n',
+  );
+  final libs = sdk.sdkLibraries.toList()
+    ..sort((a, b) => a.shortName.compareTo(b.shortName));
   for (final lib in libs) {
     out.write('  dartlib ${lib.shortName} ${pp(lib.path)}\n');
   }
 
-  final packages = ws.packages.packages.toList()..sort((a, b) => a.name.compareTo(b.name));
+  final packages = ws.packages.packages.toList()
+    ..sort((a, b) => a.name.compareTo(b.name));
   out.write('  packages ${packages.length}\n');
   for (final pkg in packages) {
-    out.write('  package ${pkg.name} root=${pp(pkg.rootFolder.path)} lib=${pp(pkg.libFolder.path)} language=${ver(pkg.languageVersion)}\n');
+    out.write(
+      '  package ${pkg.name} root=${pp(pkg.rootFolder.path)} lib=${pp(pkg.libFolder.path)} language=${ver(pkg.languageVersion)}\n',
+    );
   }
 
-  final optionFiles = root.optionsFileMap.keys.toList()..sort((a, b) => a.path.compareTo(b.path));
+  final optionFiles = root.optionsFileMap.keys.toList()
+    ..sort((a, b) => a.path.compareTo(b.path));
   final session = AnalysisOptionsParseSession();
   for (final file in optionFiles) {
-    final folders = root.optionsFileMap[file]!.map((f) => pp(f.path)).toList()..sort();
+    final folders = root.optionsFileMap[file]!.map((f) => pp(f.path)).toList()
+      ..sort();
     out.write('  options ${pp(file.path)} folders=${folders.join(',')}\n');
-    final options = session.parse(sourceFactory: driver.sourceFactory, contextRoot: root.root, file: file).analysisOptions;
+    final options = session
+        .parse(
+          sourceFactory: driver.sourceFactory,
+          contextRoot: root.root,
+          file: file,
+        )
+        .analysisOptions;
     _dumpOptions(out, options);
   }
 
   final fs = driver.fsState;
-  final analyzedPaths = root.analyzedFiles().where((f) => f.endsWith('.dart')).toList()..sort();
+  final analyzedPaths =
+      root.analyzedFiles().where((f) => f.endsWith('.dart')).toList()..sort();
   final analyzedDart = <String>[];
   final noUri = <String>[];
   for (final path in analyzedPaths) {
@@ -181,6 +224,7 @@ void _dumpContext(StringBuffer out, int index, DriverBasedAnalysisContext contex
       }
     }
   }
+
   for (final r in root.included) {
     if (r is Folder) walk(r);
   }
@@ -189,7 +233,9 @@ void _dumpContext(StringBuffer out, int index, DriverBasedAnalysisContext contex
   out.write('  excluded-files ${excludedDart.length}\n');
   out.write('  analyzed-without-uri ${noUri.length}\n');
   for (final path in excludedDart) {
-    out.write('  excluded-file ${pp(path)} generated=${file_paths.isGenerated(path)}\n');
+    out.write(
+      '  excluded-file ${pp(path)} generated=${file_paths.isGenerated(path)}\n',
+    );
   }
   for (final path in noUri) {
     out.write('  no-uri ${pp(path)}\n');
@@ -213,13 +259,16 @@ void _dumpContext(StringBuffer out, int index, DriverBasedAnalysisContext contex
     }
     final experiments = [
       for (final f in ExperimentStatus.knownFeatures.values)
-        if (f.releaseVersion == null && file.featureSet.isEnabled(f)) f.enableString,
+        if (f.releaseVersion == null && file.featureSet.isEnabled(f))
+          f.enableString,
     ]..sort();
     final lang = override ?? file.packageLanguageVersion;
-    out.write('  analyzed ${fileUri(file.uri)} path=${pp(path)} package=$pkgName '
-        'package-root=${file.workspacePackage == null ? '-' : pp(file.workspacePackage!.root.path)} '
-        'language=${ver(lang)} from=$from experiments=[${experiments.join(',')}] '
-        'generated=${file_paths.isGenerated(path)} test=${file.isInTestDirectory}\n');
+    out.write(
+      '  analyzed ${fileUri(file.uri)} path=${pp(path)} package=$pkgName '
+      'package-root=${file.workspacePackage == null ? '-' : pp(file.workspacePackage!.root.path)} '
+      'language=${ver(lang)} from=$from experiments=[${experiments.join(',')}] '
+      'generated=${file_paths.isGenerated(path)} test=${file.isInTestDirectory}\n',
+    );
   }
 
   _dumpGraph(out, driver, analyzedDart);
@@ -251,36 +300,54 @@ void _dumpOptions(StringBuffer out, AnalysisOptionsImpl o) {
   for (final name in o.lintRules.map((r) => r.name).toList()..sort()) {
     out.write('    lint-rule $name\n');
   }
-  final processors = o.errorProcessors.toList()..sort((a, b) => a.code.compareTo(b.code));
+  final processors = o.errorProcessors.toList()
+    ..sort((a, b) => a.code.compareTo(b.code));
   for (final ErrorProcessor e in processors) {
     out.write('    error ${e.code} ${e.severity?.name ?? 'ignore'}\n');
   }
   for (final e in o.excludePatterns) {
     out.write('    exclude ${q(e)}\n');
   }
-  out.write('    strict-casts ${o.strictCasts}\n    strict-inference ${o.strictInference}\n    strict-raw-types ${o.strictRawTypes}\n');
-  out.write('    chrome-os-manifest-checks ${o.chromeOsManifestChecks}\n    propagate-linter-exceptions ${o.propagateLinterExceptions}\n');
+  out.write(
+    '    strict-casts ${o.strictCasts}\n    strict-inference ${o.strictInference}\n    strict-raw-types ${o.strictRawTypes}\n',
+  );
+  out.write(
+    '    chrome-os-manifest-checks ${o.chromeOsManifestChecks}\n    propagate-linter-exceptions ${o.propagateLinterExceptions}\n',
+  );
   out.write('    code-style-format ${o.codeStyleOptions.useFormatter}\n');
   for (final name in o.enabledLegacyPluginNames) {
     out.write('    legacy-plugin $name\n');
   }
-  final plugins = o.pluginConfigurations.toList()..sort((a, b) => a.name.compareTo(b.name));
+  final plugins = o.pluginConfigurations.toList()
+    ..sort((a, b) => a.name.compareTo(b.name));
   for (final c in plugins) {
-    out.write('    plugin ${c.name} ${q(ppText(c.source.toYaml(name: c.name).replaceAll('\n', '|')))}\n');
-    for (final d in c.diagnosticConfigs.entries.toList()..sort((a, b) => a.key.compareTo(b.key))) {
-      out.write('    plugin-diagnostic ${c.name} ${d.key} ${d.value.severity.name}\n');
+    out.write(
+      '    plugin ${c.name} ${q(ppText(c.source.toYaml(name: c.name).replaceAll('\n', '|')))}\n',
+    );
+    for (final d
+        in c.diagnosticConfigs.entries.toList()
+          ..sort((a, b) => a.key.compareTo(b.key))) {
+      out.write(
+        '    plugin-diagnostic ${c.name} ${d.key} ${d.value.severity.name}\n',
+      );
     }
   }
   final overrides = o.pluginsOptions.dependencyOverrides;
   if (overrides != null) {
-    for (final e in overrides.entries.toList()..sort((a, b) => a.key.compareTo(b.key))) {
-      out.write('    plugin-override ${e.key} ${q(ppText(e.value.toYaml(name: e.key).replaceAll('\n', '|')))}\n');
+    for (final e
+        in overrides.entries.toList()..sort((a, b) => a.key.compareTo(b.key))) {
+      out.write(
+        '    plugin-override ${e.key} ${q(ppText(e.value.toYaml(name: e.key).replaceAll('\n', '|')))}\n',
+      );
     }
   }
-  out.write('    formatter page_width=${o.formatterOptions.pageWidth ?? '-'} trailing_commas=${o.formatterOptions.trailingCommas?.name ?? '-'}\n');
+  out.write(
+    '    formatter page_width=${o.formatterOptions.pageWidth ?? '-'} trailing_commas=${o.formatterOptions.trailingCommas?.name ?? '-'}\n',
+  );
   final experiments = [
     for (final f in ExperimentStatus.knownFeatures.values)
-      if (f.releaseVersion == null && o.contextFeatures.isEnabled(f)) f.enableString,
+      if (f.releaseVersion == null && o.contextFeatures.isEnabled(f))
+        f.enableString,
   ]..sort();
   out.write('    experiments [${experiments.join(',')}]\n');
 }
@@ -309,7 +376,8 @@ String _res(FileState from, DirectiveUri uri) {
 
 String _kindLine(FileState file) {
   final kind = file.kind;
-  String lib() => kind.library == null ? 'none' : fileUri(kind.library!.file.uri);
+  String lib() =>
+      kind.library == null ? 'none' : fileUri(kind.library!.file.uri);
   switch (kind) {
     case LibraryFileKind():
       return 'library name=${kind.name == null ? '-' : q(kind.name!)}';
@@ -324,62 +392,89 @@ String _kindLine(FileState file) {
   }
 }
 
-void _directive(StringBuffer out, FileState file, String keyword, int offset, String? written, DirectiveUris uris,
-    List<(String, String, String?)> configs, String extra, String Function(FileState) check) {
+void _directive(
+  StringBuffer out,
+  FileState file,
+  String keyword,
+  String? written,
+  DirectiveUris uris,
+  List<(String, String, String?)> configs,
+  String extra,
+) {
   out.write('    $keyword ${written == null ? 'null' : q(written)}');
   if (configs.isNotEmpty) {
-    final selected = uris.configurations.indexWhere((c) => identical(c, uris.selected));
+    final selected = uris.configurations.indexWhere(
+      (c) => identical(c, uris.selected),
+    );
     out.write(' selected=${selected < 0 ? 'primary' : selected}');
   }
   out.write(' -> ${_res(file, uris.selected)}$extra\n');
   for (var i = 0; i < configs.length; i++) {
     final (name, value, uri) = configs[i];
-    out.write('      config $i ${q(name)}=${q(value.isEmpty ? 'true' : value)} ${uri == null ? 'null' : q(uri)} -> ${_res(file, uris.configurations[i])}\n');
+    out.write(
+      '      config $i ${q(name)}=${q(value.isEmpty ? 'true' : value)} ${uri == null ? 'null' : q(uri)} -> ${_res(file, uris.configurations[i])}\n',
+    );
   }
 }
 
 String _importCheck(DirectiveUri uri) {
-  if (uri is DirectiveUriWithFile && uri.file.exists && uri.file.kind is! LibraryFileKind) return ' [not-a-library]';
+  if (uri is DirectiveUriWithFile &&
+      uri.file.exists &&
+      uri.file.kind is! LibraryFileKind)
+    return ' [not-a-library]';
   return '';
 }
 
 void _dumpFile(StringBuffer out, FileState file) {
-  out.write('file ${fileUri(file.uri)} exists=${file.exists} ${_kindLine(file)}\n');
+  out.write(
+    'file ${fileUri(file.uri)} exists=${file.exists} ${_kindLine(file)}\n',
+  );
   final kind = file.kind;
   final entries = <(int, String Function())>[];
   for (final d in kind.libraryImports) {
     if (d.isSyntheticDartCore) continue;
-    entries.add((d.unlinked.importKeywordOffset, () {
-      final b = StringBuffer();
-      _directive(b, file, 'import', d.unlinked.importKeywordOffset, d.unlinked.uri, d.uris,
-          [for (final c in d.unlinked.configurations) (c.name, c.value, c.uri)], _importCheck(d.selectedUri), (_) => '');
-      return b.toString();
-    }));
+    entries.add((
+      d.unlinked.importKeywordOffset,
+      () {
+        final b = StringBuffer();
+        _directive(b, file, 'import', d.unlinked.uri, d.uris, [
+          for (final c in d.unlinked.configurations) (c.name, c.value, c.uri),
+        ], _importCheck(d.selectedUri));
+        return b.toString();
+      },
+    ));
   }
   for (final d in kind.libraryExports) {
-    entries.add((d.unlinked.exportKeywordOffset, () {
-      final b = StringBuffer();
-      _directive(b, file, 'export', d.unlinked.exportKeywordOffset, d.unlinked.uri, d.uris,
-          [for (final c in d.unlinked.configurations) (c.name, c.value, c.uri)], _importCheck(d.selectedUri), (_) => '');
-      return b.toString();
-    }));
+    entries.add((
+      d.unlinked.exportKeywordOffset,
+      () {
+        final b = StringBuffer();
+        _directive(b, file, 'export', d.unlinked.uri, d.uris, [
+          for (final c in d.unlinked.configurations) (c.name, c.value, c.uri),
+        ], _importCheck(d.selectedUri));
+        return b.toString();
+      },
+    ));
   }
   for (final d in kind.partIncludes) {
-    entries.add((d.unlinked.partKeywordOffset, () {
-      var extra = '';
-      final sel = d.selectedUri;
-      if (sel is DirectiveUriWithFile && sel.file.exists) {
-        final fk = sel.file.kind;
-        if (fk is! PartFileKind) {
-          extra = ' [not-a-part]';
-        } else if (!fk.isPartOf(kind)) {
-          extra = ' [part-of-mismatch]';
+    entries.add((
+      d.unlinked.partKeywordOffset,
+      () {
+        var extra = '';
+        final sel = d.selectedUri;
+        if (sel is DirectiveUriWithFile && sel.file.exists) {
+          final fk = sel.file.kind;
+          if (fk is! PartFileKind) {
+            extra = ' [not-a-part]';
+          } else if (!fk.isPartOf(kind)) {
+            extra = ' [part-of-mismatch]';
+          }
         }
-      }
-      final b = StringBuffer();
-      _directive(b, file, 'part', d.unlinked.partKeywordOffset, d.unlinked.uri, d.uris, const [], extra, (_) => '');
-      return b.toString();
-    }));
+        final b = StringBuffer();
+        _directive(b, file, 'part', d.unlinked.uri, d.uris, const [], extra);
+        return b.toString();
+      },
+    ));
   }
   entries.sort((a, b) => a.$1.compareTo(b.$1));
   for (final e in entries) {
@@ -387,18 +482,26 @@ void _dumpFile(StringBuffer out, FileState file) {
   }
   if (kind is LibraryFileKind) {
     for (final d in kind.libraryImports) {
-      if (d.isSyntheticDartCore) out.write('    import "dart:core" implicit -> ${_res(file, d.selectedUri)}\n');
+      if (d.isSyntheticDartCore)
+        out.write(
+          '    import "dart:core" implicit -> ${_res(file, d.selectedUri)}\n',
+        );
     }
   }
   for (final d in kind.docLibraryImports) {
     final b = StringBuffer();
-    _directive(b, file, 'doc-import', d.unlinked.importKeywordOffset, d.unlinked.uri, d.uris,
-        [for (final c in d.unlinked.configurations) (c.name, c.value, c.uri)], '', (_) => '');
+    _directive(b, file, 'doc-import', d.unlinked.uri, d.uris, [
+      for (final c in d.unlinked.configurations) (c.name, c.value, c.uri),
+    ], '');
     out.write(b);
   }
 }
 
-void _dumpGraph(StringBuffer out, AnalysisDriver driver, List<String> analyzed) {
+void _dumpGraph(
+  StringBuffer out,
+  AnalysisDriver driver,
+  List<String> analyzed,
+) {
   final fs = driver.fsState;
   for (final path in analyzed) {
     fs.getFileForPath(path);
@@ -407,7 +510,9 @@ void _dumpGraph(StringBuffer out, AnalysisDriver driver, List<String> analyzed) 
   if (core is UriResolutionFile) core.file.kind.discoverReferencedFiles();
   while (true) {
     fs.discoverReferencedFiles();
-    final parts = fs.knownFiles.where((f) => f.kind is PartOfNameFileKind).toList()..sort((a, b) => a.path.compareTo(b.path));
+    final parts =
+        fs.knownFiles.where((f) => f.kind is PartOfNameFileKind).toList()
+          ..sort((a, b) => a.path.compareTo(b.path));
     var grew = false;
     for (final f in parts) {
       final kind = f.kind as PartOfNameFileKind;
@@ -423,7 +528,8 @@ void _dumpGraph(StringBuffer out, AnalysisDriver driver, List<String> analyzed) 
     if (!grew) break;
   }
 
-  final files = fs.knownFiles.toList()..sort((a, b) => fileUri(a.uri).compareTo(fileUri(b.uri)));
+  final files = fs.knownFiles.toList()
+    ..sort((a, b) => fileUri(a.uri).compareTo(fileUri(b.uri)));
   out.write('\n  files ${files.length}\n');
   for (final file in files) {
     _dumpFile(out, file);
@@ -434,13 +540,15 @@ void _dumpGraph(StringBuffer out, AnalysisDriver driver, List<String> analyzed) 
     final library = fs.getFileForPath(path).kind.library;
     if (library != null) roots.add(library);
   }
-  final sortedRoots = roots.toList()..sort((a, b) => a.file.path.compareTo(b.file.path));
+  final sortedRoots = roots.toList()
+    ..sort((a, b) => a.file.path.compareTo(b.file.path));
   final cycles = <LibraryCycle>{};
   void collect(LibraryCycle c) {
     if (cycles.add(c)) {
       c.directDependencies.forEach(collect);
     }
   }
+
   for (final r in sortedRoots) {
     collect(r.libraryCycle);
   }
@@ -455,7 +563,9 @@ void _dumpGraph(StringBuffer out, AnalysisDriver driver, List<String> analyzed) 
     final deps = c.directDependencies.map((d) => index[d]!).toList()..sort();
     libraries += uris.length;
     sizes.add(uris.length);
-    out.write('  cycle $i size=${uris.length} libraries=[${uris.join(', ')}] deps=[${deps.join(',')}]\n');
+    out.write(
+      '  cycle $i size=${uris.length} libraries=[${uris.join(', ')}] deps=[${deps.join(',')}]\n',
+    );
   }
   sizes.sort((a, b) => b.compareTo(a));
   var parts = 0;
@@ -466,11 +576,16 @@ void _dumpGraph(StringBuffer out, AnalysisDriver driver, List<String> analyzed) 
     final k = f.kind;
     if (k is PartFileKind) {
       parts++;
-      if (k is PartOfNameFileKind) partsOfName++; else partsOfUri++;
+      if (k is PartOfNameFileKind)
+        partsOfName++;
+      else
+        partsOfUri++;
       if (k.library == null) orphans++;
     }
   }
-  out.write('  totals files=${files.length} libraries=$libraries cycles=${ordered.length} roots=${sortedRoots.length} '
-      'parts=$parts part-of-name=$partsOfName part-of-uri=$partsOfUri orphan-parts=$orphans '
-      'largest-cycles=[${sizes.take(5).join(',')}]\n');
+  out.write(
+    '  totals files=${files.length} libraries=$libraries cycles=${ordered.length} roots=${sortedRoots.length} '
+    'parts=$parts part-of-name=$partsOfName part-of-uri=$partsOfUri orphan-parts=$orphans '
+    'largest-cycles=[${sizes.take(5).join(',')}]\n',
+  );
 }

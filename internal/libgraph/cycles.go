@@ -90,7 +90,6 @@ func (w *walker) walk(start *node) {
 	var stack []*node
 	var strongConnect func(n *node)
 	strongConnect = func(n *node) {
-		hasTrivialCycle := false
 		n.index, n.lowLink = index, index
 		index++
 		stack = append(stack, n)
@@ -99,8 +98,9 @@ func (w *walker) walk(start *node) {
 				continue
 			}
 			if d == n {
-				hasTrivialCycle = true
-			} else if d.index == 0 {
+				continue
+			}
+			if d.index == 0 {
 				strongConnect(d)
 				if d.lowLink < n.lowLink {
 					n.lowLink = d.lowLink
@@ -109,7 +109,6 @@ func (w *walker) walk(start *node) {
 				n.lowLink = d.index
 			}
 		}
-		_ = hasTrivialCycle
 		if n.lowLink == n.index {
 			var scc []*node
 			for {

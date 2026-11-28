@@ -1,0 +1,4 @@
+include: package:nope/x.yaml
+linter:
+  rules:
+    - avoid_print

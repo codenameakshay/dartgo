@@ -1,0 +1,17 @@
+{
+  "configVersion": 2,
+  "packages": [
+    {
+      "name": "inner",
+      "rootUri": "../",
+      "packageUri": "lib/",
+      "languageVersion": "3.12"
+    },
+    {
+      "name": "nst",
+      "rootUri": "../../",
+      "packageUri": "lib/",
+      "languageVersion": "3.13"
+    }
+  ]
+}
