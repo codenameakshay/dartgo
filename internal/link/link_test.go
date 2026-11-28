@@ -122,3 +122,43 @@ func TestLinkProjectParallelImportedTypes(t *testing.T) {
 		}
 	}
 }
+
+func TestLinkProjectPanicDoesNotPublishCycle(t *testing.T) {
+	g := projectFromSources(t, map[string]string{
+		"a.dart":          "import 'b.dart'; part 'part.dart'; class A {}",
+		"b.dart":          "import 'a.dart'; class B {}",
+		"part.dart":       "part of 'a.dart';",
+		"dependent.dart":  "import 'b.dart'; class C {}",
+		"transitive.dart": "import 'dependent.dart'; class D {}",
+		"other.dart":      "class E {}",
+	}, "transitive.dart", "other.dart")
+	res, err := LinkProject(g, func(f *libgraph.File) *ast.CompilationUnit {
+		if filepath.Base(f.Path) == "part.dart" {
+			panic("part parse failure")
+		}
+		return parseLink(f)
+	})
+	if err == nil {
+		t.Fatal("expected a link error")
+	}
+	for _, want := range []string{"a.dart: part parse failure", "dependent.dart not linked", "transitive.dart not linked"} {
+		if !strings.Contains(err.Error(), want) {
+			t.Errorf("missing %q in %v", want, err)
+		}
+	}
+	for _, cycle := range g.Cycles {
+		for _, file := range cycle.Libraries {
+			uri := file.URIString()
+			switch filepath.Base(file.Path) {
+			case "a.dart", "b.dart", "dependent.dart", "transitive.dart":
+				if res.Libraries[uri] != nil || res.Factory.RootReference().LibraryIfExists(uri) != nil {
+					t.Errorf("failed cycle published %s", uri)
+				}
+			case "other.dart":
+				if lib := res.Libraries[uri]; lib == nil || res.Factory.LibraryOfUri2(uri) != lib || *lib.Classes()[0].Name() != "E" {
+					t.Errorf("independent library did not link: %s", uri)
+				}
+			}
+		}
+	}
+}
