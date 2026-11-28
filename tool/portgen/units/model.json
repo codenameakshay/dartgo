@@ -360,6 +360,7 @@
     "ClassHierarchy.removeOfLibraries",
     "InheritanceManager3.removeOfLibraries",
     "InheritanceManager3._getInterface",
+    "InheritanceManager3.getInheritedMap",
     "GenericInferrer._reportInferenceFailure",
     "GenericFunctionInferenceTest._inferCall",
     "GenericInferrer._tryMatchSubtypeOf",
@@ -383,6 +384,9 @@
     "InheritanceManager3": [
       "mu sync.RWMutex",
       "inflight map[uint64]map[InterfaceElementImpl]bool"
+    ],
+    "Interface": [
+      "inheritedOnce sync.Once"
     ],
     "InterfaceElementImpl": [
       "allSupertypesIface atomic.Pointer[[]InterfaceType]",
