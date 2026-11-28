@@ -161,3 +161,25 @@ func TestSyntaxErrorNamesInput(t *testing.T) {
 		}
 	}
 }
+
+func TestNumericFlagsAcceptDartIntegers(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "input.dart")
+	write(t, path, "void f() { foo(argumentOne, argumentTwo, argumentThree); }\n")
+	format := func(width, indent string) string {
+		t.Helper()
+		var stdout, stderr bytes.Buffer
+		rc := Run([]string{"--output=show", "--summary=none", "--page-width=" + width, "-i" + indent, path}, os.Stdin, &stdout, &stderr)
+		if rc != 0 || stderr.Len() > 0 {
+			t.Fatalf("width %q, indent %q: exit %d, stderr %q", width, indent, rc, &stderr)
+		}
+		return stdout.String()
+	}
+	if got, want := format(" 0x28 ", "0x2"), format("40", "2"); got != want {
+		t.Fatalf("hex output %q differs from decimal output %q", got, want)
+	}
+	var stdout, stderr bytes.Buffer
+	rc := Run([]string{"--page-width=0xffffffffffffffff", path}, os.Stdin, &stdout, &stderr)
+	if rc != 64 || !strings.HasPrefix(stderr.String(), "Page width must be a positive number, was -1.") {
+		t.Fatalf("overflowing hex: exit %d, stderr %q", rc, &stderr)
+	}
+}
