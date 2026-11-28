@@ -181,7 +181,7 @@ type Graph struct {
 
 	mu       sync.Mutex
 	byPath   map[string]*File
-	resolved sync.Map // URI string -> resolvedURI
+	resolved sync.Map // URI string -> func() resolvedURI, evaluated once
 	wg       sync.WaitGroup
 	sem      chan struct{}
 	reads    chan struct{}
@@ -258,16 +258,22 @@ type resolvedURI struct {
 // fileForURI resolves a URI once: most directives name the same few thousand files,
 // and each resolution stats the disk.
 func (g *Graph) fileForURI(abs project.URI) *File {
-	key := abs.String()
-	r, loaded := g.resolved.Load(key)
-	if !loaded {
+	res := g.resolveURI(abs.String(), func() resolvedURI {
 		path, ok := g.Ctx.SF.ForURI(abs)
-		r, _ = g.resolved.LoadOrStore(key, resolvedURI{path, ok})
-	}
-	if res := r.(resolvedURI); res.ok {
+		return resolvedURI{path, ok}
+	})
+	if res.ok {
 		return g.Add(res.path)
 	}
 	return nil
+}
+
+func (g *Graph) resolveURI(key string, resolve func() resolvedURI) resolvedURI {
+	r, loaded := g.resolved.Load(key)
+	if !loaded {
+		r, _ = g.resolved.LoadOrStore(key, sync.OnceValue(resolve))
+	}
+	return r.(func() resolvedURI)()
 }
 
 func (g *Graph) findPackage(f *File) *project.Package {
