@@ -12,13 +12,17 @@ type SourceFactory struct {
 	WS  *Workspace
 	SDK *SDK
 
-	pkgNames []string
-	pkgLibs  map[string]string
+	pkgNames     []string
+	pkgLibs      map[string]string
+	generatedDir string
 }
 
 // NewSourceFactory is Workspace.createSourceFactory; sdk may be nil.
 func NewSourceFactory(ws *Workspace, sdk *SDK) *SourceFactory {
 	f := &SourceFactory{WS: ws, SDK: sdk, pkgLibs: map[string]string{}}
+	if ws.Pub {
+		f.generatedDir = filepath.Join(ws.Root, ".dart_tool", "build", "generated")
+	}
 	for _, p := range ws.Packages.List {
 		if _, ok := f.pkgLibs[p.Name]; !ok {
 			f.pkgNames = append(f.pkgNames, p.Name)
@@ -33,7 +37,7 @@ func (f *SourceFactory) builtFile(builtPath, packageName string) string {
 	if f.WS.Packages.Get(packageName) == nil {
 		return ""
 	}
-	return filepath.Clean(filepath.Join(f.WS.Root, ".dart_tool", "build", "generated", packageName, builtPath))
+	return filepath.Join(f.generatedDir, packageName, builtPath)
 }
 
 func (f *SourceFactory) resolvePackageMap(u URI) (string, bool) {
@@ -103,6 +107,17 @@ func (f *SourceFactory) PathToURI(path string) URI {
 			}
 		}
 	}
+	var generatedPkg, generatedPath string
+	if f.generatedDir != "" {
+		if rel, ok := strings.CutPrefix(path, f.generatedDir+"/"); ok {
+			generatedPkg, generatedPath, _ = strings.Cut(rel, "/")
+			if libPath, ok := strings.CutPrefix(generatedPath, "lib/"); ok {
+				if u, err := ParseURI("package:" + generatedPkg + "/" + libPath); err == nil {
+					return u
+				}
+			}
+		}
+	}
 	bestName, bestLen := "", -1
 	for _, name := range f.pkgNames {
 		lib := f.pkgLibs[name]
@@ -113,6 +128,11 @@ func (f *SourceFactory) PathToURI(path string) URI {
 	if bestLen >= 0 {
 		if u, err := ParseURI("package:" + bestName + "/" + path[bestLen+1:]); err == nil {
 			return u
+		}
+	}
+	if generatedPath != "" {
+		if pkg := f.WS.FindPackageFor(path); pkg != nil && pkg.Pub && pkg.Name == generatedPkg {
+			return FileURI(filepath.Join(f.WS.Root, generatedPath))
 		}
 	}
 	return FileURI(path)
