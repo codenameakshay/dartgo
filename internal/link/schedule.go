@@ -1,0 +1,80 @@
+//go:build wip
+
+package link
+
+import (
+	"errors"
+	"fmt"
+	"runtime"
+	"runtime/debug"
+
+	"github.com/codenameakshay/dartgo/internal/libgraph"
+	. "github.com/codenameakshay/dartgo/internal/model"
+)
+
+// LinkProject links every cycle of the graph into one factory, at most GOMAXPROCS
+// cycles at a time, each as soon as the cycles it depends on are linked. A cycle that
+// panics, or depends on one that failed, adds an error and leaves the others linking;
+// the result holds the libraries of the cycles that linked.
+func LinkProject(g *libgraph.Graph, parse ParseFunc) (*Result, error) {
+	factory := NewFactory(g.Ctx.Declared)
+	for _, c := range g.Cycles {
+		factory.DeclareLibraries(c.Libraries)
+	}
+	type outcome struct {
+		done    chan struct{}
+		linker  Linker
+		err     error
+		skipped bool
+	}
+	outcomes := map[*libgraph.Cycle]*outcome{}
+	for _, c := range g.Cycles {
+		outcomes[c] = &outcome{done: make(chan struct{})}
+	}
+	sem := make(chan struct{}, runtime.GOMAXPROCS(0))
+	for _, c := range g.Cycles {
+		go func() {
+			o := outcomes[c]
+			defer close(o.done)
+			for _, d := range c.Deps {
+				od := outcomes[d]
+				<-od.done
+				if od.err != nil || od.skipped {
+					o.skipped = true
+				}
+			}
+			if o.skipped {
+				return
+			}
+			sem <- struct{}{}
+			defer func() { <-sem }()
+			o.linker, o.err = linkCycle(factory, c, parse)
+		}()
+	}
+	result := &Result{Libraries: map[string]LibraryElementImpl{}, Factory: factory}
+	var errs []error
+	for _, c := range g.Cycles {
+		o := outcomes[c]
+		<-o.done
+		switch {
+		case o.err != nil:
+			errs = append(errs, o.err)
+		case o.skipped:
+			errs = append(errs, fmt.Errorf("link: cycle of %s not linked: a dependency failed", c.Libraries[0].URIString()))
+		default:
+			for _, b := range o.linker.BuilderList() {
+				result.Libraries[b.Uri()] = b.Element()
+			}
+		}
+	}
+	return result, errors.Join(errs...)
+}
+
+func linkCycle(factory *Factory, c *libgraph.Cycle, parse ParseFunc) (linker Linker, err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			err = fmt.Errorf("link: cycle of %s: %v\n%s", c.Libraries[0].URIString(), r, debug.Stack())
+		}
+	}()
+	return Link(factory, c.Libraries, parse), nil
+}
