@@ -1,0 +1,7 @@
+{
+  "configVersion": 2,
+  "packages": [
+    {"name": "badpkg", "rootUri": "../", "packageUri": "lib/"},
+    {"name": "other", "rootUri": "../bad/", "packageUri": "../lib/"}
+  ]
+}
