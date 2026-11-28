@@ -121,7 +121,7 @@ func (this *simplyBoundedDependencyWalkerObj) GetNode(element ElementImpl) Simpl
 			}()
 			graphNode = NewSimplyBoundedNode(this.self, node.(ClassDeclaration), func() []TypeParameter {
 				if _v184 := parameters; _v184 != nil {
-					return _v184
+					return _v184.Slice()
 				}
 				return []TypeParameter{}
 			}(), []TypeAnnotation{})
@@ -134,7 +134,7 @@ func (this *simplyBoundedDependencyWalkerObj) GetNode(element ElementImpl) Simpl
 			}()
 			graphNode = NewSimplyBoundedNode(this.self, node.(ClassTypeAlias), func() []TypeParameter {
 				if _v186 := parameters; _v186 != nil {
-					return _v186
+					return _v186.Slice()
 				}
 				return []TypeParameter{}
 			}(), []TypeAnnotation{})
@@ -147,7 +147,7 @@ func (this *simplyBoundedDependencyWalkerObj) GetNode(element ElementImpl) Simpl
 			}()
 			graphNode = NewSimplyBoundedNode(this.self, node.(EnumDeclaration), func() []TypeParameter {
 				if _v188 := parameters; _v188 != nil {
-					return _v188
+					return _v188.Slice()
 				}
 				return []TypeParameter{}
 			}(), []TypeAnnotation{})
@@ -160,7 +160,7 @@ func (this *simplyBoundedDependencyWalkerObj) GetNode(element ElementImpl) Simpl
 			}()
 			graphNode = NewSimplyBoundedNode(this.self, node.(ExtensionTypeDeclaration), func() []TypeParameter {
 				if _v190 := parameters; _v190 != nil {
-					return _v190
+					return _v190.Slice()
 				}
 				return []TypeParameter{}
 			}(), []TypeAnnotation{})
@@ -173,7 +173,7 @@ func (this *simplyBoundedDependencyWalkerObj) GetNode(element ElementImpl) Simpl
 			}()
 			graphNode = NewSimplyBoundedNode(this.self, node.(FunctionTypeAlias), func() []TypeParameter {
 				if _v192 := parameters; _v192 != nil {
-					return _v192
+					return _v192.Slice()
 				}
 				return []TypeParameter{}
 			}(), SimplyBoundedDependencyWalker__collectTypedefRhsTypes(node.(FunctionTypeAlias)))
@@ -186,7 +186,7 @@ func (this *simplyBoundedDependencyWalkerObj) GetNode(element ElementImpl) Simpl
 			}()
 			graphNode = NewSimplyBoundedNode(this.self, node.(GenericTypeAlias), func() []TypeParameter {
 				if _v194 := parameters; _v194 != nil {
-					return _v194
+					return _v194.Slice()
 				}
 				return []TypeParameter{}
 			}(), SimplyBoundedDependencyWalker__collectTypedefRhsTypes(node.(GenericTypeAlias)))
@@ -199,7 +199,7 @@ func (this *simplyBoundedDependencyWalkerObj) GetNode(element ElementImpl) Simpl
 			}()
 			graphNode = NewSimplyBoundedNode(this.self, node.(MixinDeclaration), func() []TypeParameter {
 				if _v196 := parameters; _v196 != nil {
-					return _v196
+					return _v196.Slice()
 				}
 				return []TypeParameter{}
 			}(), []TypeAnnotation{})
