@@ -2,6 +2,10 @@
 
 package model
 
+import (
+	"regexp"
+)
+
 func DartTypeExtension_isExtensionType(this DartType) bool {
 	return rtIs[ExtensionTypeElement](this.Element())
 }
@@ -11,7 +15,7 @@ func Element2Extension_firstParameterType(this Element) TypeImpl {
 	if rtIs[InternalMethodElement](self_) {
 		return func() TypeImpl {
 			if _t293 := rtFirstOrNull(rtConvSlice[InternalFormalParameterElement, FormalParameterElement](self_.(InternalMethodElement).FormalParameters())); _t293 != nil {
-				return rtAsNil[TypeImpl](_t293.Type())
+				return _t293.Type().(TypeImpl)
 			}
 			return nil
 		}()
@@ -100,7 +104,7 @@ func LibraryExtension2_hasWildcardVariablesFeatureEnabled(this LibraryElement) b
 	}()
 }
 
-var RecordTypeExtension__positionalName any = rtTodo[any]("core creation RegExp.new")
+var RecordTypeExtension__positionalName *regexp.Regexp = regexp.MustCompile("^\\$[1-9]\\d*$")
 
 func RecordTypeExtension_fields(this RecordType) []RecordTypeField {
 	return func() []RecordTypeField {
@@ -138,7 +142,7 @@ func RecordTypeExtension_positionalField(this RecordType, name string) RecordTyp
 }
 
 func RecordTypeExtension_positionalFieldIndex(name string) *int {
-	if rtTodo[bool]("core method RegExp.hasMatch") {
+	if RecordTypeExtension__positionalName.MatchString(name) {
 		var positionString string = name[1:]
 		var position *int = rtTryParseInt(positionString)
 		if position != nil {

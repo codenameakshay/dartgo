@@ -318,10 +318,23 @@ extension SemDecl on Sem {
       }
     }
 
+    final suiteBase = spec.suiteBase;
+    if (suiteBase != null && !(el is ClassElement && el.isAbstract) && ctors.isEmpty && [el, ...el.allSupertypes.map((s) => s.element)].any((e) => e.name == suiteBase) && methods.any((m) => m.name.lexeme.startsWith('test_'))) {
+      final marks = <String>[];
+      for (final m in methods) {
+        for (final a in m.metadata) {
+          final n = a.name.name;
+          if (const {'failingTest', 'FailingTest', 'skippedTest', 'SkippedTest'}.contains(n)) marks.add('${quote(m.name.lexeme)}: ${quote(n.toLowerCase().replaceAll('test', ''))}');
+        }
+      }
+      out.add(Chunk('suite', iface, 'func init() {\n\tRegisterSuite(${quote(curFile)}, ${quote(el.name!)}, func() $suiteBase { return New$iface() }, map[string]string{${marks.join(', ')}})\n}\n\n', true));
+    }
+
     // Static fields.
     for (final f in fieldDecls) {
       if (!f.isStatic) continue;
       for (final v in f.fields.variables) {
+        if (spec.skip.contains('${el.name}.${v.name.lexeme}')) continue;
         out.add(chunkOf('static', v.name.lexeme, () => staticField(cls, v))!);
       }
     }
@@ -551,6 +564,7 @@ extension SemDecl on Sem {
     final ctorName = c.name?.lexeme;
     final ce = c.declaredFragment!.element;
     final name = '${el.name}.${ctorName ?? 'new'}';
+    if (spec.hand.contains(name)) return [];
     if (c.factoryKeyword != null) {
       return [chunkOf('factory', name, () => factoryCtor(c, ce, el, iface, tpd, tpu))!];
     }

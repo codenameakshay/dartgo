@@ -463,7 +463,7 @@ func (this *throwingElementVisitor2Obj) VisitGetterElement(element GetterElement
 
 func (this *throwingElementVisitor2Obj) VisitLabelElement(element LabelElement) any {
 	this.self._throw(element)
-	panic("unreachable")
+	return nil
 }
 
 func (this *throwingElementVisitor2Obj) VisitLibraryElement(element LibraryElement) any {
@@ -472,12 +472,12 @@ func (this *throwingElementVisitor2Obj) VisitLibraryElement(element LibraryEleme
 
 func (this *throwingElementVisitor2Obj) VisitLocalFunctionElement(element LocalFunctionElement) any {
 	this.self._throw(element)
-	panic("unreachable")
+	return nil
 }
 
 func (this *throwingElementVisitor2Obj) VisitLocalVariableElement(element LocalVariableElement) any {
 	this.self._throw(element)
-	panic("unreachable")
+	return nil
 }
 
 func (this *throwingElementVisitor2Obj) VisitMethodElement(element MethodElement) any {
@@ -494,7 +494,7 @@ func (this *throwingElementVisitor2Obj) VisitMultiplyDefinedElement(element Mult
 
 func (this *throwingElementVisitor2Obj) VisitPrefixElement(element PrefixElement) any {
 	this.self._throw(element)
-	panic("unreachable")
+	return nil
 }
 
 func (this *throwingElementVisitor2Obj) VisitSetterElement(element SetterElement) any {

@@ -281,7 +281,7 @@ func (this *inheritanceManager3Obj) CombineSignatureTypes(candidates []InternalE
 	if len(validOverrides) == 0 {
 		func() {
 			if _t302 := conflicts; _t302 != nil {
-				_t302 = append(_t302, NewCandidatesConflict(candidates, name))
+				conflicts = append(_t302, NewCandidatesConflict(candidates, name))
 			}
 		}()
 		return nil
@@ -495,7 +495,7 @@ func (this *inheritanceManager3Obj) _combineSignaturesImpl(candidates []Internal
 	if len(validOverrides) == 0 {
 		func() {
 			if _t308 := conflicts; _t308 != nil {
-				_t308 = append(_t308, NewCandidatesConflict(candidates, name))
+				conflicts = append(_t308, NewCandidatesConflict(candidates, name))
 			}
 		}()
 		return nil
@@ -670,17 +670,17 @@ func (this *inheritanceManager3Obj) _getInterfaceClass(element InterfaceElementI
 			}
 			return mixinsConflicts
 		}()), mixinConflicts)
-		implemented = rtTodo[*rtHashMap[Name, InternalExecutableElement]]("hash map copy")
+		implemented = rtHashMapCopy(implemented)
 		this.self._addMixinMembers(implemented, mixinInterface, substitution)
 		superImplemented = append(superImplemented, implemented)
 	}
 	for _, interface_ := range rtConvSlice[InterfaceTypeImpl, InterfaceType](element.Interfaces()) {
 		this.self._addCandidates(this.self.GetInterface(interface_.Element().(InterfaceElementImpl)), namedCandidates, Substitution_fromInterfaceType(interface_))
 	}
-	implemented = rtTodo[*rtHashMap[Name, InternalExecutableElement]]("hash map copy")
+	implemented = rtHashMapCopy(implemented)
 	this.self._addImplemented(implemented, element)
 	var declared *rtHashMap[Name, InternalExecutableElement] = InheritanceManager3__getTypeMembers(element)
-	var interface_ *rtHashMap[Name, InternalExecutableElement] = rtTodo[*rtHashMap[Name, InternalExecutableElement]]("hash map copy")
+	var interface_ *rtHashMap[Name, InternalExecutableElement] = rtHashMapCopy(declared)
 	var conflicts []Conflict = this.self._findMostSpecificFromNamedCandidates(element, interface_, namedCandidates)
 	var noSuchMethodForwarders *rtHashSet[Name]
 	if rtIs[ClassElementImpl](element) && element.(ClassElementImpl).IsAbstract() {
@@ -778,7 +778,7 @@ func (this *inheritanceManager3Obj) _getInterfaceExtensionType(element Extension
 			precludedMethods.Add(name.ForGetter())
 		}
 	}
-	var implemented *rtHashMap[Name, InternalExecutableElement] = rtTodo[*rtHashMap[Name, InternalExecutableElement]]("hash map copy")
+	var implemented *rtHashMap[Name, InternalExecutableElement] = rtHashMapCopy(declared)
 	var extensionCandidates *rtHashMap[Name, _ExtensionTypeCandidates] = func() *rtHashMap[Name, _ExtensionTypeCandidates] {
 		_m328 := rtNewHashMap[Name, _ExtensionTypeCandidates]()
 		return _m328
@@ -997,12 +997,12 @@ func (this *inheritanceManager3Obj) _getInterfaceMixin(element MixinElementImpl)
 		return _m345
 	}()
 	var superConflicts []Conflict = this.self._findMostSpecificFromNamedCandidates(element, superInterface, superCandidates)
-	var interfaceCandidates *rtHashMap[Name, []InternalExecutableElement] = rtTodo[*rtHashMap[Name, []InternalExecutableElement]]("hash map copy")
+	var interfaceCandidates *rtHashMap[Name, []InternalExecutableElement] = rtHashMapCopy(superCandidates)
 	for _, interface_ := range rtConvSlice[InterfaceTypeImpl, InterfaceType](element.Interfaces()) {
 		this.self._addCandidates(this.self.GetInterface(interface_.Element().(InterfaceElementImpl)), interfaceCandidates, Substitution_fromInterfaceType(interface_))
 	}
 	var declared *rtHashMap[Name, InternalExecutableElement] = InheritanceManager3__getTypeMembers(element)
-	var interface_ *rtHashMap[Name, InternalExecutableElement] = rtTodo[*rtHashMap[Name, InternalExecutableElement]]("hash map copy")
+	var interface_ *rtHashMap[Name, InternalExecutableElement] = rtHashMapCopy(declared)
 	var interfaceConflicts []Conflict = this.self._findMostSpecificFromNamedCandidates(element, interface_, interfaceCandidates)
 	var implemented *rtHashMap[Name, InternalExecutableElement] = func() *rtHashMap[Name, InternalExecutableElement] {
 		_m346 := rtNewHashMap[Name, InternalExecutableElement]()

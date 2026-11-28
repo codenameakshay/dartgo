@@ -147,5 +147,5 @@ func (this *_elementVisitor2Obj) VisitElement(element Element) any {
 	if ElementNameUnion__hasInterestingElements(element) {
 		this.generalizingElementVisitor2Obj.VisitElement(element)
 	}
-	panic("unreachable")
+	return nil
 }

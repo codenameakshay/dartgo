@@ -35,8 +35,9 @@ class UnitSpec {
   final Set<String> noop;
   final Set<String> inline;
   final Set<String> hand;
+  final String? suiteBase;
 
-  UnitSpec(this.name, this.package, this.root, this.files, this.typeMap, this.imports, this.skip, this.install, this.outDir, this.stubsFile, this.erase, this.dry, [this.noop = const {}, this.inline = const {}, this.hand = const {}]);
+  UnitSpec(this.name, this.package, this.root, this.files, this.typeMap, this.imports, this.skip, this.install, this.outDir, this.stubsFile, this.erase, this.dry, [this.noop = const {}, this.inline = const {}, this.hand = const {}, this.suiteBase]);
 
   factory UnitSpec.load(String path) {
     final j = jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>;
@@ -72,6 +73,7 @@ class UnitSpec {
       {...?(j['noop'] as List?)?.cast<String>()},
       {...?(j['inline'] as List?)?.cast<String>()},
       {...?(j['hand'] as List?)?.cast<String>()},
+      j['suiteBase'] as String?,
     );
   }
 }

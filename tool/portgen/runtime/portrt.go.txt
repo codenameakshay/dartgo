@@ -116,12 +116,28 @@ func rtHash(v any) int {
 	if h, ok := v.(interface{ Hash() int }); ok {
 		return h.Hash()
 	}
-	if rv := reflect.ValueOf(v); rv.Kind() == reflect.Pointer {
+	switch x := v.(type) {
+	case *string:
+		if x != nil {
+			return rtHash(*x)
+		}
+	case *int:
+		if x != nil {
+			return rtHash(*x)
+		}
+	case *bool:
+		if x != nil {
+			return rtHash(*x)
+		}
+	}
+	if rv := reflect.ValueOf(v); rv.Kind() == reflect.Pointer || rv.Kind() == reflect.Slice && rv.Len() > 0 {
 		return int(rv.Pointer() >> 3)
 	}
-	var h maphash.Hash
-	h.WriteString(fmt.Sprintf("%v", v))
-	return int(h.Sum64() >> 1)
+	h := uint64(14695981039346656037)
+	for _, c := range []byte(fmt.Sprintf("%v", v)) {
+		h = (h ^ uint64(c)) * 1099511628211
+	}
+	return int(h >> 1)
 }
 
 func rtHashAll(xs ...any) int {
@@ -207,6 +223,17 @@ func rtConvSlice[To, From any](s []From) []To {
 		r[i] = any(x).(To)
 	}
 	return r
+}
+
+func rtConvRec[To, From any](v From) To {
+	var to To
+	src, dst := reflect.ValueOf(v), reflect.ValueOf(&to).Elem()
+	for i := 0; i < src.NumField() && i < dst.NumField(); i++ {
+		if f := src.Field(i); f.IsValid() && (f.Kind() != reflect.Interface || !f.IsNil()) {
+			dst.Field(i).Set(f)
+		}
+	}
+	return to
 }
 
 func rtConvHashMap[K rtHashable, To, From any](m *rtHashMap[K, From]) *rtHashMap[K, To] {
@@ -1227,4 +1254,60 @@ func rtWriteAll[T any](sb *strings.Builder, xs []T, sep string) {
 		}
 		sb.WriteString(rtStr(x))
 	}
+}
+
+type rtExpando[T any] struct {
+	m sync.Map
+}
+
+func rtNewExpando[T any]() *rtExpando[T] { return &rtExpando[T]{} }
+
+func (e *rtExpando[T]) Get(k any) T {
+	var z T
+	if v, ok := e.m.Load(k); ok {
+		return v.(T)
+	}
+	return z
+}
+
+func (e *rtExpando[T]) Set(k any, v T) { e.m.Store(k, v) }
+
+func rtFromCharCodes(cs []int) string {
+	r := make([]rune, len(cs))
+	for i, c := range cs {
+		r[i] = rune(c)
+	}
+	return string(r)
+}
+
+func rtHashMapCopy[K rtHashable, V any](m *rtHashMap[K, V]) *rtHashMap[K, V] {
+	r := rtNewHashMap[K, V]()
+	if m != nil {
+		m.ForEach(func(k K, v V) { r.Put(k, v) })
+	}
+	return r
+}
+
+func rtHashMapMapValue[K rtHashable, V, W, F any](m *rtHashMap[K, V], f func(V) F) *rtHashMap[K, W] {
+	r := rtNewHashMap[K, W]()
+	m.ForEach(func(k K, v V) {
+		var w W
+		if x := any(f(v)); x != nil {
+			w = x.(W)
+		}
+		r.Put(k, w)
+	})
+	return r
+}
+
+func rtMapMapValue[K comparable, V, W, F any](m map[K]V, f func(V) F) map[K]W {
+	r := make(map[K]W, len(m))
+	for k, v := range m {
+		var w W
+		if x := any(f(v)); x != nil {
+			w = x.(W)
+		}
+		r[k] = w
+	}
+	return r
 }

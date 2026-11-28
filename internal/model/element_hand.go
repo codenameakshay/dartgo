@@ -97,3 +97,41 @@ func (this *classElementImplObj) _buildMixinAppConstructors() {
 	this.self._firstFragment().(ClassFragmentImpl).SetConstructors(first)
 }
 func NewRecordingExportNamespace(base Namespace, owner LibraryElementImpl) Namespace { return base }
+
+func FormalParameterFragmentImpl__linkFragments[T FragmentImpl](fragments []T, getFragments func(T) []FormalParameterFragmentImpl) {
+	first := getFragments(fragments[0])
+	length := len(first)
+	previous := fragments[0]
+	for _, current := range fragments[1:] {
+		previousFragments := getFragments(previous)
+		currentFragments := getFragments(current)
+		index := 0
+		for index < len(previousFragments) && previousFragments[index].IsPositional() {
+			previousFragments[index].AddFragment(currentFragments[index])
+			index++
+		}
+		named := map[string][]FormalParameterFragmentImpl{}
+		for i := index; i < length; i++ {
+			f := currentFragments[i]
+			name := ""
+			if n := f.Name(); n != nil {
+				name = *n
+			}
+			named[name] = append(named[name], f)
+		}
+		for i := index; i < length; i++ {
+			p := previousFragments[i]
+			name := ""
+			if n := p.Name(); n != nil {
+				name = *n
+			}
+			c := named[name][0]
+			named[name] = named[name][1:]
+			p.AddFragment(c)
+		}
+		previous = current
+	}
+	for _, fp := range first {
+		fp.InitElement()
+	}
+}

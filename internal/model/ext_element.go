@@ -28,10 +28,10 @@ func CompilationUnitElementImplExtension_withEnclosing(this LibraryFragmentImpl)
 	for {
 		result = append(result, current)
 		{
-			_s532 := rtAsNil[LibraryFragmentImpl](current.EnclosingFragment())
-			_ = _s532
-			if _s532 != nil {
-				var enclosing LibraryFragmentImpl = _s532
+			_s533 := rtAsNil[LibraryFragmentImpl](current.EnclosingFragment())
+			_ = _s533
+			if _s533 != nil {
+				var enclosing LibraryFragmentImpl = _s533
 				current = enclosing
 			} else {
 				break
@@ -54,10 +54,10 @@ func Element2Extension_isInternal(this Element) bool {
 		return true
 	}
 	{
-		_s533 := this
-		_ = _s533
-		if rtIs[PropertyAccessorElement](_s533) {
-			var accessor PropertyAccessorElement = _s533.(PropertyAccessorElement)
+		_s534 := this
+		_ = _s534
+		if rtIs[PropertyAccessorElement](_s534) {
+			var accessor PropertyAccessorElement = _s534.(PropertyAccessorElement)
 			var variable PropertyInducingElement = accessor.Variable()
 			if variable.Metadata().HasInternal() {
 				return true
@@ -89,10 +89,10 @@ func Element2Extension_isVisibleForTesting(this Element) bool {
 		return true
 	}
 	{
-		_s534 := this
-		_ = _s534
-		if rtIs[PropertyAccessorElement](_s534) {
-			var accessor PropertyAccessorElement = _s534.(PropertyAccessorElement)
+		_s535 := this
+		_ = _s535
+		if rtIs[PropertyAccessorElement](_s535) {
+			var accessor PropertyAccessorElement = _s535.(PropertyAccessorElement)
 			var variable PropertyInducingElement = accessor.Variable()
 			if variable.Metadata().HasVisibleForTesting() {
 				return true
@@ -132,8 +132,8 @@ func ElementOrNullExtension_asElement2(this FragmentImpl) Element {
 		return nil
 	} else {
 		return func() Element {
-			if _t535 := (rtAsNil[Fragment](self_)); _t535 != nil {
-				return _t535.Element()
+			if _t536 := (rtAsNil[Fragment](self_)); _t536 != nil {
+				return _t536.Element()
 			}
 			return nil
 		}()
@@ -220,10 +220,10 @@ func LibraryFragmentExtension_withEnclosing2(this LibraryFragment) []LibraryFrag
 	for {
 		result = append(result, current)
 		{
-			_s536 := rtAsNil[LibraryFragment](current.EnclosingFragment())
-			_ = _s536
-			if _s536 != nil {
-				var enclosing LibraryFragment = _s536
+			_s537 := rtAsNil[LibraryFragment](current.EnclosingFragment())
+			_ = _s537
+			if _s537 != nil {
+				var enclosing LibraryFragment = _s537
 				current = enclosing
 			} else {
 				break

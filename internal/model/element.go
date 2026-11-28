@@ -2008,8 +2008,6 @@ func init_ElementImpl(this *elementImplObj, self ElementImpl) {
 	this.f__flags = NewEnumSet_empty()
 }
 
-var ElementImpl__sinceSdkVersion any = rtTodo[any]("core creation Expando.new")
-
 func (this *elementImplObj) BaseElement() Element {
 	return this.self
 }
@@ -2089,7 +2087,7 @@ func (this *elementImplObj) IsPublic() bool {
 func (this *elementImplObj) Library() LibraryElement {
 	return func() LibraryElementImpl {
 		if _t61 := rtAsNil[LibraryFragmentImpl](this.self._firstFragment().LibraryFragment()); _t61 != nil {
-			return rtAsNil[LibraryElementImpl](_t61.Element())
+			return _t61.Element().(LibraryElementImpl)
 		}
 		return nil
 	}()
@@ -3957,7 +3955,7 @@ func (this *formalParameterElementImplObj) DefaultValueCode() *string {
 func (this *formalParameterElementImplObj) EnclosingElement() Element {
 	return func() ElementImpl {
 		if _t110 := rtAsNil[FragmentImpl](this.f__firstFragment.EnclosingFragment()); _t110 != nil {
-			return rtAsNil[ElementImpl](_t110.Element())
+			return _t110.Element().(ElementImpl)
 		}
 		return nil
 	}()
@@ -4352,51 +4350,6 @@ func (this *formalParameterFragmentImplObj) InitElement() {
 		fragment = rtAsNil[FormalParameterFragmentImpl](fragment.NextFragment())
 	}
 	_ = NewFormalParameterElementImpl(firstFragment, nil)
-}
-
-func FormalParameterFragmentImpl__linkFragments[T FragmentImpl](fragments []T, getFragments func(T) []FormalParameterFragmentImpl) {
-	(func() {
-		var firstFormalParameters []FormalParameterFragmentImpl = getFragments(rtFirst(fragments))
-		var length int = len(firstFormalParameters)
-		rtReduce(fragments, func(previous T, current T) T {
-			var previousFragments []FormalParameterFragmentImpl = getFragments(previous)
-			var currentFragments []FormalParameterFragmentImpl = getFragments(current)
-			var index int = 0
-			for index < len(previousFragments) {
-				var previousFragment FormalParameterFragmentImpl = previousFragments[index]
-				if !previousFragment.IsPositional() {
-					break
-				}
-				previousFragments[index].AddFragment(currentFragments[index])
-				index++
-			}
-			var namedMap map[*string][]FormalParameterFragmentImpl = map[*string][]FormalParameterFragmentImpl{}
-			for i := index; i < length; i++ {
-				var f FormalParameterFragmentImpl = currentFragments[i]
-				namedMap[f.Name()] = append((func() []FormalParameterFragmentImpl {
-					if namedMap[f.Name()] == nil {
-						namedMap[f.Name()] = []FormalParameterFragmentImpl{}
-					}
-					return namedMap[f.Name()]
-				}()), f)
-			}
-			for i := index; i < length; i++ {
-				var previousParameter FormalParameterFragmentImpl = previousFragments[i]
-				var currentParameter FormalParameterFragmentImpl = func() FormalParameterFragmentImpl {
-					_k := previousParameter.Name()
-					_l := namedMap[_k]
-					_r := rtRemoveAt(&_l, 0)
-					namedMap[_k] = _l
-					return _r
-				}()
-				previousParameter.AddFragment(currentParameter)
-			}
-			return current
-		})
-		for _, formalParameter := range firstFormalParameters {
-			formalParameter.InitElement()
-		}
-	})()
 }
 
 type FragmentImpl interface {
@@ -4813,7 +4766,7 @@ func (this *genericFunctionTypeElementImplObj) DocumentationComment() *string {
 func (this *genericFunctionTypeElementImplObj) EnclosingElement() Element {
 	return func() ElementImpl {
 		if _t130 := rtAsNil[FragmentImpl](this.f__firstFragment.EnclosingFragment()); _t130 != nil {
-			return rtAsNil[ElementImpl](_t130.Element())
+			return _t130.Element().(ElementImpl)
 		}
 		return nil
 	}()
@@ -8621,7 +8574,7 @@ func (this *libraryFragmentImplObj) _buildLibraryImportPrefixes() []PrefixElemen
 	for _, import_ := range rtConvSlice[LibraryImportImpl, LibraryImport](this.self.LibraryImports()) {
 		var prefix PrefixElementImpl = func() PrefixElementImpl {
 			if _t179 := rtAsNil[PrefixFragmentImpl](import_.Prefix()); _t179 != nil {
-				return rtAsNil[PrefixElementImpl](_t179.Element())
+				return _t179.Element().(PrefixElementImpl)
 			}
 			return nil
 		}()
@@ -10669,7 +10622,7 @@ func (this *prefixElementImplObj) Imports() []LibraryImport {
 	return rtConvSlice[LibraryImport, LibraryImportImpl](rtCopy(rtWhere(rtConvSlice[LibraryImportImpl, LibraryImport](this.f__firstFragment.EnclosingFragment().(LibraryFragmentImpl).LibraryImports()), func(import_ LibraryImportImpl) bool {
 		return func() PrefixElementImpl {
 			if _t213 := rtAsNil[PrefixFragmentImpl](import_.Prefix()); _t213 != nil {
-				return rtAsNil[PrefixElementImpl](_t213.Element())
+				return _t213.Element().(PrefixElementImpl)
 			}
 			return nil
 		}() == this.self
@@ -11725,7 +11678,7 @@ func (this *superFormalParameterElementImplObj) EvaluationResult() Constant {
 	}
 	var superConstructorParameter FormalParameterElementImpl = func() FormalParameterElementImpl {
 		if _t242 := rtAsNil[InternalFormalParameterElement](this.self.SuperConstructorParameter()); _t242 != nil {
-			return rtAsNil[FormalParameterElementImpl](_t242.BaseElement())
+			return _t242.BaseElement().(FormalParameterElementImpl)
 		}
 		return nil
 	}()
@@ -11777,7 +11730,7 @@ func (this *superFormalParameterElementImplObj) _superConstructorParameterDefaul
 	var superDefaultType TypeImpl = superDefault.(DartObjectImpl).Type().(TypeImpl)
 	var typeSystem TypeSystemImpl = func() TypeSystemImpl {
 		if _t244 := rtAsNil[LibraryElementImpl](this.self.Library()); _t244 != nil {
-			return rtAsNil[TypeSystemImpl](_t244.TypeSystem())
+			return _t244.TypeSystem().(TypeSystemImpl)
 		}
 		return nil
 	}()
@@ -12638,7 +12591,7 @@ func (this *typeParameterElementImplObj) BoundShared() SharedType {
 func (this *typeParameterElementImplObj) EnclosingElement() Element {
 	return func() ElementImpl {
 		if _t261 := rtAsNil[FragmentImpl](this.f__firstFragment.EnclosingFragment()); _t261 != nil {
-			return rtAsNil[ElementImpl](_t261.Element())
+			return _t261.Element().(ElementImpl)
 		}
 		return nil
 	}()
@@ -13031,7 +12984,7 @@ func (this *variableElementImplObj) ComputeConstantValue() DartObject {
 	if this.f_evaluationResult == nil {
 		var library LibraryElementImpl = func() LibraryElementImpl {
 			if _t280 := this.self.LibraryFragment(); _t280 != nil {
-				return rtAsNil[LibraryElementImpl](_t280.Element())
+				return _t280.Element().(LibraryElementImpl)
 			}
 			return nil
 		}()
@@ -13214,13 +13167,13 @@ func (this *variableFragmentImplObj) Offset() int {
 			var property PropertyInducingFragmentImpl = _s288.(PropertyInducingFragmentImpl)
 			var getter GetterFragmentImpl = func() GetterFragmentImpl {
 				if _t289 := rtAsNil[GetterElementImpl](property.Element().(PropertyInducingElementImpl).Getter()); _t289 != nil {
-					return rtAsNil[GetterFragmentImpl](_t289._firstFragment())
+					return _t289._firstFragment().(GetterFragmentImpl)
 				}
 				return nil
 			}()
 			var setter SetterFragmentImpl = func() SetterFragmentImpl {
 				if _t290 := rtAsNil[SetterElementImpl](property.Element().(PropertyInducingElementImpl).Setter()); _t290 != nil {
-					return rtAsNil[SetterFragmentImpl](_t290._firstFragment())
+					return _t290._firstFragment().(SetterFragmentImpl)
 				}
 				return nil
 			}()
@@ -14143,37 +14096,37 @@ func new_Sentinel() _Sentinel {
 	return o
 }
 
-var _Sentinel_classFragment []ClassFragmentImpl = []ClassFragmentImpl{}
+var _Sentinel_classFragment []ClassFragmentImpl = rtCopy(rtConvSlice[ClassFragmentImpl, any]([]any{}))
 
-var _Sentinel_constructorFragment []ConstructorFragmentImpl = []ConstructorFragmentImpl{}
+var _Sentinel_constructorFragment []ConstructorFragmentImpl = rtCopy(rtConvSlice[ConstructorFragmentImpl, any]([]any{}))
 
-var _Sentinel_enumFragment []EnumFragmentImpl = []EnumFragmentImpl{}
+var _Sentinel_enumFragment []EnumFragmentImpl = rtCopy(rtConvSlice[EnumFragmentImpl, any]([]any{}))
 
-var _Sentinel_extensionFragment []ExtensionFragmentImpl = []ExtensionFragmentImpl{}
+var _Sentinel_extensionFragment []ExtensionFragmentImpl = rtCopy(rtConvSlice[ExtensionFragmentImpl, any]([]any{}))
 
-var _Sentinel_extensionTypeFragment []ExtensionTypeFragmentImpl = []ExtensionTypeFragmentImpl{}
+var _Sentinel_extensionTypeFragment []ExtensionTypeFragmentImpl = rtCopy(rtConvSlice[ExtensionTypeFragmentImpl, any]([]any{}))
 
-var _Sentinel_fieldFragment []FieldFragmentImpl = []FieldFragmentImpl{}
+var _Sentinel_fieldFragment []FieldFragmentImpl = rtCopy(rtConvSlice[FieldFragmentImpl, any]([]any{}))
 
-var _Sentinel_getterFragment []GetterFragmentImpl = []GetterFragmentImpl{}
+var _Sentinel_getterFragment []GetterFragmentImpl = rtCopy(rtConvSlice[GetterFragmentImpl, any]([]any{}))
 
-var _Sentinel_methodFragment []MethodFragmentImpl = []MethodFragmentImpl{}
+var _Sentinel_methodFragment []MethodFragmentImpl = rtCopy(rtConvSlice[MethodFragmentImpl, any]([]any{}))
 
-var _Sentinel_mixinFragment []MixinFragmentImpl = []MixinFragmentImpl{}
+var _Sentinel_mixinFragment []MixinFragmentImpl = rtCopy(rtConvSlice[MixinFragmentImpl, any]([]any{}))
 
-var _Sentinel_setterFragment []SetterFragmentImpl = []SetterFragmentImpl{}
+var _Sentinel_setterFragment []SetterFragmentImpl = rtCopy(rtConvSlice[SetterFragmentImpl, any]([]any{}))
 
-var _Sentinel_typeAliasFragment []TypeAliasFragmentImpl = []TypeAliasFragmentImpl{}
+var _Sentinel_typeAliasFragment []TypeAliasFragmentImpl = rtCopy(rtConvSlice[TypeAliasFragmentImpl, any]([]any{}))
 
-var _Sentinel_topLevelFunctionFragment []TopLevelFunctionFragmentImpl = []TopLevelFunctionFragmentImpl{}
+var _Sentinel_topLevelFunctionFragment []TopLevelFunctionFragmentImpl = rtCopy(rtConvSlice[TopLevelFunctionFragmentImpl, any]([]any{}))
 
-var _Sentinel_topLevelVariableFragment []TopLevelVariableFragmentImpl = []TopLevelVariableFragmentImpl{}
+var _Sentinel_topLevelVariableFragment []TopLevelVariableFragmentImpl = rtCopy(rtConvSlice[TopLevelVariableFragmentImpl, any]([]any{}))
 
-var _Sentinel_constructorElement []ConstructorElementImpl = []ConstructorElementImpl{}
+var _Sentinel_constructorElement []ConstructorElementImpl = rtCopy(rtConvSlice[ConstructorElementImpl, any]([]any{}))
 
-var _Sentinel_libraryExport []LibraryExportImpl = []LibraryExportImpl{}
+var _Sentinel_libraryExport []LibraryExportImpl = rtCopy(rtConvSlice[LibraryExportImpl, any]([]any{}))
 
-var _Sentinel_libraryImport []LibraryImportImpl = []LibraryImportImpl{}
+var _Sentinel_libraryImport []LibraryImportImpl = rtCopy(rtConvSlice[LibraryImportImpl, any]([]any{}))
 
 type _TopLevelFunctionElementFlags int
 

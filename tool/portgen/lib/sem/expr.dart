@@ -55,6 +55,7 @@ extension SemExpr on Sem {
     if (gt == 'float64' && gf == 'int') return 'float64($s)';
     if (gt == '*float64' && gf == 'int') return 'float64($s)';
     if (gt == 'any') return s;
+    if (from is RecordType && to is RecordType && !isNullable(from) && !isNullable(to)) return 'rtConvRec[$gt, $gf]($s)';
     if (gf == 'any') {
       if (to is TypeParameterType) return '$s.($gt)';
       return '$s.($gt)';
@@ -133,6 +134,7 @@ extension SemExpr on Sem {
     if (e is PostfixExpression) return postfix(e);
     if (e is AssignmentExpression) return assignmentExpr(e);
     if (e is ConditionalExpression) return conditional(e);
+    if (e is PatternAssignment) return 'func() { ${patternAssignment(e)} }()';
     if (e is ThisExpression) return thisRef();
     if (e is IndexExpression) return index(e);
     if (e is ListLiteral) return listLiteral(e);
@@ -476,12 +478,13 @@ extension SemExpr on Sem {
 
   String coreIndex(String tgt, InterfaceType tt, IndexExpression e) {
     final n = tt.element.name;
+    if (n == 'Expando') return '$tgt.Get(${expr(e.index)})';
     final idx = n == 'Map' ? exprAs(e.index, tt.typeArguments.first) : expr(e.index);
     if (n == 'String') return 'string($tgt[$idx])';
     if (n == 'Map') {
       final vt = tt.typeArguments.length > 1 ? tt.typeArguments[1] : null;
       final hashed = hashKey(tt.typeArguments.first);
-      final ptr = vt != null && isNullable(e.staticType) && (ptrRepr(e.staticType) || !nilableGo(vt));
+      final ptr = vt != null && vt is! TypeParameterType && isNullable(e.staticType) && (ptrRepr(e.staticType) || !nilableGo(vt));
       if (hashed) return ptr ? '$tgt.GetPtr($idx)' : '$tgt.Get($idx)';
       return ptr ? 'rtGetPtr($tgt, $idx)' : '$tgt[$idx]';
     }

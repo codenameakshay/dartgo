@@ -136,6 +136,7 @@ extension SemStmt on Sem {
       final op = e.operator.lexeme;
       if (op == '++' || op == '--') return incDec(placeOf(e.operand, writeEl: e.writeElement, wt: e.writeType), op);
     }
+    if (e is PatternAssignment) return patternAssignment(e);
     if (e is ThrowExpression) return 'panic(${throwValue(e.expression)})';
     if (e is RethrowExpression) return 'panic(rtErr)';
     if (e is CascadeExpression) {
@@ -156,6 +157,43 @@ extension SemStmt on Sem {
       return s.startsWith('rt') || s.contains('(') && !s.startsWith('(') ? (isCallLike(s) ? s : '_ = $s') : '_ = $s';
     }
     return '_ = $s';
+  }
+
+  /// `(a, b) = f()` stores each field of the record into the assigned variables.
+  String patternAssignment(PatternAssignment e) {
+    final v = fresh('_p');
+    final sb = StringBuffer('$v := ${expr(e.expression)}\n_ = $v\n');
+    void assign(DartPattern p, String src) {
+      var q = p;
+      while (q is ParenthesizedPattern) {
+        q = q.pattern;
+      }
+      if (q is AssignedVariablePattern) {
+        final el = q.element;
+        if (el is LocalVariableElement || el is FormalParameterElement) {
+          usedLocals.add(el!);
+          sb.write('${renames[el] ?? local(el.name!)} = $src\n');
+        } else {
+          todo('pattern-assign', 'target ${q.name.lexeme}');
+        }
+      } else if (q is RecordPattern) {
+        var i = 0;
+        for (final f in q.fields) {
+          final n = f.name;
+          if (n != null) {
+            assign(f.pattern, '$src.${capitalize(f.effectiveName ?? '')}');
+          } else {
+            assign(f.pattern, '$src.F$i');
+            i++;
+          }
+        }
+      } else if (q is! WildcardPattern) {
+        todo('pattern-assign', q.runtimeType.toString());
+      }
+    }
+
+    assign(e.pattern, v);
+    return sb.toString().trimRight();
   }
 
   bool isCallLike(String s) => RegExp(r'^[\w.\[\]]+(\[[^\]]*\])?\(').hasMatch(s) && s.endsWith(')') && !s.startsWith('len(') && !s.startsWith('cap(') && !s.startsWith('append(');
@@ -343,7 +381,7 @@ extension SemStmt on Sem {
       if (isGen) {
         sb.write('return $generatorVar\n');
       } else if (nonVoid && !terminates(body.block)) {
-        sb.write('panic("unreachable")\n');
+        sb.write(goType(rt) == 'any' ? 'return nil\n' : 'panic("unreachable")\n');
       }
     } else if (body is ExpressionFunctionBody) {
       final e = body.expression;

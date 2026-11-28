@@ -3,6 +3,7 @@
 package model
 
 import (
+	"strconv"
 	"strings"
 )
 
@@ -667,10 +668,10 @@ func ElementDisplayStringBuilder__uniqueTypeParameters(type_ FunctionTypeImpl) F
 		}()
 		for counter := 0; !rtSetAdd[string](namesToAvoid, name); counter++ {
 			var unicodeSubscriptZero int = 8320
-			_ = unicodeSubscriptZero
 			var unicodeZero int = 48
-			_ = unicodeZero
-			var subscript string = rtTodo[string]("core creation String.fromCharCodes")
+			var subscript string = rtFromCharCodes(rtMapSeq(rtCodeUnits(strconv.Itoa(counter)), func(n int) int {
+				return unicodeSubscriptZero + (n - unicodeZero)
+			}))
 			name = (*typeParameter.Name()) + subscript
 		}
 		var newTypeParameter TypeParameterElementImpl = NewTypeParameterElementImpl_synthetic(name)

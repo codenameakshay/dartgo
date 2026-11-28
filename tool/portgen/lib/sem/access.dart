@@ -163,7 +163,10 @@ extension SemAccess on Sem {
     if (e.isNullAware || shortCircuits(tgt)) {
       final t = fresh('_t');
       final ty = goType(e.staticType);
-      final inner = nullSafeResult(memberRead(ptrRepr(tt) ? '(*$t)' : t, el, e.propertyName.name, _nn(tt), actual: e.staticType), e.staticType, el);
+      final decl = el is PropertyAccessorElement ? apiOf(el).returnType : el is FieldElement ? el.type : null;
+      var act = e.staticType;
+      if (act is TypeImpl && decl != null && !isNullable(decl)) act = act.withNullability(NullabilitySuffix.none);
+      final inner = nullSafeResult(memberRead(ptrRepr(tt) ? '(*$t)' : t, el, e.propertyName.name, _nn(tt), actual: act), e.staticType, el);
       return 'func() $ty { if $t := ${expr(tgt)}; ${tgtNilTest(t, tt)} { return $inner }; return ${zeroOf(e.staticType)} }()';
     }
     return memberRead(expr(tgt), el, e.propertyName.name, tt, actual: e.staticType);
@@ -399,6 +402,7 @@ extension SemAccess on Sem {
         final read = hashed ? '$tgt.Get($ix)' : '$tgt[$ix]';
         return Place(read, (v) => hashed ? '$tgt.Put($ix, $v)' : '$tgt[$ix] = $v', wt);
       }
+      if (tt is InterfaceType && isCore(tt.element) && tt.element.name == 'Expando') return Place('$tgt.Get($idx)', (v) => '$tgt.Set($idx, $v)', wt);
       if (tt is InterfaceType && isCore(tt.element)) return Place('$tgt[$idx]', (v) => '$tgt[$idx] = $v', wt);
       return Place('$tgt.OpIndex($idx)', (v) => '$tgt.OpIndexSet($idx, $v)', wt);
     }
@@ -503,7 +507,7 @@ extension SemAccess on Sem {
     final tt = tgt.staticType;
     if (e.isNullAware || shortCircuits(tgt)) {
       final t = fresh('_t');
-      final inner = methodCall(ptrRepr(tt) ? '(*$t)' : t, tt, e);
+      final inner = methodCall(ptrRepr(tt) ? '(*$t)' : t, tt, e, targetNode: tgt);
       final ty = goType(e.staticType);
       final rs = retStr(e.staticType);
       if (rs.isEmpty || e.staticType is VoidType) return 'func() { if $t := ${expr(tgt)}; ${tgtNilTest(t, tt)} { ${stripStmt(inner)} } }()';
