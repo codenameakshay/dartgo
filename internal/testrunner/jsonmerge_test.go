@@ -2,6 +2,10 @@ package testrunner
 
 import (
 	"bytes"
+	"errors"
+	"fmt"
+	"io"
+	"os"
 	"strings"
 	"testing"
 )
@@ -46,6 +50,9 @@ func TestJSONMergerRebasesIdsAndKeepsOneDone(t *testing.T) {
 	if n := strings.Count(out.String(), `"type":"start"`); n != 1 {
 		t.Fatalf("want one start event, got %d", n)
 	}
+	if !strings.Contains(out.String(), fmt.Sprintf(`"pid":%d,`, os.Getpid())) {
+		t.Fatalf("start reports a tester PID, not the runner PID: %s", out.String())
+	}
 	if n := strings.Count(out.String(), `"type":"done"`); n != 1 || !strings.Contains(out.String(), `"success":false,"time":9,"type":"done"`) {
 		t.Fatalf("want one failing done event:\n%s", out.String())
 	}
@@ -54,6 +61,39 @@ func TestJSONMergerRebasesIdsAndKeepsOneDone(t *testing.T) {
 	}
 	if !strings.Contains(out.String(), `"time":1005`) {
 		t.Fatalf("second tester's times should be shifted by its start offset:\n%s", out.String())
+	}
+}
+
+func TestJSONMergerKeepsLateErrorsForFlushedSuites(t *testing.T) {
+	var out bytes.Buffer
+	m := NewJSONMerger(&out)
+	s := m.Stream(0)
+	path := "/p/a_test.dart"
+	for _, line := range streamEvents(path, "async test", "success") {
+		s.Feed([]byte(line))
+	}
+	s.Flush(map[string]float64{path: 0})
+	s.Feed([]byte(`{"type":"error","testID":3,"isFailure":false,"error":"late failure","time":9}`))
+	if err := m.Finish(false, 10); err != nil {
+		t.Fatal(err)
+	}
+	merged := NewShardState()
+	if err := merged.ReadEventsStrict(strings.NewReader(out.String())); err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.Join(Normalize(merged.Results(nil)), ""); got != path+"\tasync test\terror\tfalse" {
+		t.Fatalf("late failure was lost: %q\n%s", got, out.String())
+	}
+}
+
+type shortJSONWriter struct{}
+
+func (shortJSONWriter) Write([]byte) (int, error) { return 0, nil }
+
+func TestJSONMergerReportsWriteFailure(t *testing.T) {
+	m := NewJSONMerger(shortJSONWriter{})
+	if err := m.Finish(true, 0); !errors.Is(err, io.ErrShortWrite) {
+		t.Fatalf("JSON write failure was lost: %v", err)
 	}
 }
 

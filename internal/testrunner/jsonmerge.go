@@ -19,6 +19,7 @@ type JSONMerger struct {
 	started bool
 	next    int
 	suites  int
+	err     error
 }
 
 // NewJSONMerger returns a merger writing to every out.
@@ -121,6 +122,12 @@ func (s *JSONStream) Feed(line []byte) {
 	if _, ok := s.path[suite]; !ok {
 		return
 	}
+	if s.emitted[suite] {
+		// package:test can report asynchronous errors after testDone. The
+		// suite and test IDs already exist in the merged stream.
+		s.write([][]byte{line})
+		return
+	}
 	s.buf[suite] = append(s.buf[suite], append([]byte(nil), line...))
 }
 
@@ -209,12 +216,13 @@ func (m *JSONMerger) writeStart() {
 		return
 	}
 	m.started = true
-	h := map[string]any{"protocolVersion": "0.1.1", "runnerVersion": nil, "pid": os.Getpid()}
+	h := map[string]any{"protocolVersion": "0.1.1", "runnerVersion": nil}
 	for k, v := range m.header {
 		h[k] = v
 	}
 	h["type"] = "start"
 	h["time"] = 0
+	h["pid"] = os.Getpid()
 	m.emit(h)
 }
 
@@ -226,15 +234,22 @@ func (m *JSONMerger) emit(e map[string]any) {
 		return
 	}
 	for _, w := range m.out {
-		_, _ = w.Write(b.Bytes())
+		n, err := w.Write(b.Bytes())
+		if n != b.Len() && err == nil {
+			err = io.ErrShortWrite
+		}
+		if m.err == nil {
+			m.err = err
+		}
 	}
 }
 
 // Finish writes the allSuites and done events.
-func (m *JSONMerger) Finish(success bool, elapsedMs int64) {
+func (m *JSONMerger) Finish(success bool, elapsedMs int64) error {
 	m.mu.Lock()
 	defer m.mu.Unlock()
 	m.writeStart()
 	m.emit(map[string]any{"type": "allSuites", "count": m.suites, "time": elapsedMs})
 	m.emit(map[string]any{"type": "done", "success": success, "time": elapsedMs})
+	return m.err
 }
