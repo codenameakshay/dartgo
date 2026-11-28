@@ -184,6 +184,7 @@ type Graph struct {
 	resolved sync.Map // URI string -> resolvedURI
 	wg       sync.WaitGroup
 	sem      chan struct{}
+	reads    chan struct{}
 
 	statMu sync.Mutex
 	Stats  Stats
@@ -194,7 +195,7 @@ type Graph struct {
 
 // New creates an empty graph for the context.
 func New(ctx *Context) *Graph {
-	return &Graph{Ctx: ctx, byPath: map[string]*File{}, sem: make(chan struct{}, runtime.GOMAXPROCS(0))}
+	return &Graph{Ctx: ctx, byPath: map[string]*File{}, sem: make(chan struct{}, runtime.GOMAXPROCS(0)), reads: make(chan struct{}, min(runtime.GOMAXPROCS(0), maxReaders))}
 }
 
 // Files lists every known file, sorted by canonical URI.
@@ -310,6 +311,10 @@ func (g *Graph) fileFeatures(f *File) (*features.FeatureSet, project.Version) {
 	return opts.Features, project.Version{Major: features.CurrentVersion.Major, Minor: features.CurrentVersion.Minor}
 }
 
+// maxReaders bounds the files read at once: the kernel's path lookups contend, and
+// more than a few readers cost CPU without finishing sooner.
+const maxReaders = 6
+
 var readBuffers = sync.Pool{New: func() any { return new([]byte) }}
 
 // maxPooledBuffer keeps one very large file from pinning memory in the pool.
@@ -321,7 +326,9 @@ var fullOnly bool
 func (g *Graph) load(f *File) {
 	t0 := time.Now()
 	buf := readBuffers.Get().(*[]byte)
+	g.reads <- struct{}{}
 	data, err := readSource(f.Path, buf)
+	<-g.reads
 	defer func() {
 		if cap(*buf) <= maxPooledBuffer {
 			readBuffers.Put(buf)
