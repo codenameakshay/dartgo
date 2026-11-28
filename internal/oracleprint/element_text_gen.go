@@ -311,7 +311,7 @@ func (this *_abstractElementWriterObj) _writeFieldNameNonPromotabilityInfo(info 
 	}
 	this.f__sink.WritelnWithIndent("fieldNameNonPromotabilityInfo")
 	this.f__sink.WithIndent(func() {
-		for _, entry := range rtEntries(info) {
+		for _, entry := range nonPromotabilityEntries(info) {
 			this.f__sink.WritelnWithIndent(entry.Key)
 			this.f__sink.WithIndent(func() {
 				this.f__elementPrinter.WriteElementList2("conflictingFields", rtConvSlice[Element, FieldElement](entry.Value.ConflictingFields()))

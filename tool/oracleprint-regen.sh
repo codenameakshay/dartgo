@@ -36,6 +36,8 @@ perl -0pi -e '
   s/rtConvSlice\[(\w+), PrefixFragment\]\(e\.Fragments\(\)\)/rtConvSlice[$1, Fragment](e.Fragments())/g;
   s/rtConvSlice\[any, TypeParameterElementImpl\]\(e\.TypeParameters\(\)\)/rtConvSlice[any, TypeParameterElement](e.TypeParameters())/g;
   s/GetDisplayString\(true\)/GetDisplayString(false, true)/g;
+  s/rtJoin\(rtMapSeq\(rtEntries\(map_\)/rtJoin(rtMapSeq(substitutionEntries(map_)/g;
+  s/range rtEntries\(info\)/range nonPromotabilityEntries(info)/g;
   s/this\.f__sink\.Writeln\(rtStr\(rtTypeOf\(element\)\)\)/this.f__sink.Writeln(dartRuntimeType(element))/g;
 ' "$dst/element_text_gen.go" "$dst/element_printer_gen.go"
 gofmt -w "$dst"

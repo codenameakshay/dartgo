@@ -2,6 +2,7 @@ package oracleprint
 
 import (
 	"io"
+	"sort"
 	"strings"
 
 	. "github.com/codenameakshay/dartgo/internal/model"
@@ -107,4 +108,48 @@ func dartRuntimeType(v any) string {
 	name = name[strings.LastIndexByte(name, '.')+1:]
 	name = strings.TrimSuffix(name, "Obj")
 	return strings.ToUpper(name[:1]) + name[1:]
+}
+
+// nonPromotabilityEntries is info's entries in the linker's insertion order, which Dart's
+// map keeps; names the linker did not record follow, sorted.
+func nonPromotabilityEntries(info map[string]FieldNameNonPromotabilityInfo) []rtEntry[string, FieldNameNonPromotabilityInfo] {
+	out := make([]rtEntry[string, FieldNameNonPromotabilityInfo], 0, len(info))
+	seen := map[string]bool{}
+	for _, k := range FieldNameNonPromotabilityOrder(info) {
+		if v, ok := info[k]; ok && !seen[k] {
+			seen[k] = true
+			out = append(out, rtEntry[string, FieldNameNonPromotabilityInfo]{k, v})
+		}
+	}
+	var rest []string
+	for k := range info {
+		if !seen[k] {
+			rest = append(rest, k)
+		}
+	}
+	sort.Strings(rest)
+	for _, k := range rest {
+		out = append(out, rtEntry[string, FieldNameNonPromotabilityInfo]{k, info[k]})
+	}
+	return out
+}
+
+// substitutionEntries is a substitution map's entries in Dart's insertion order, which
+// follows the declaration order of the type parameters: by their fragment offset.
+func substitutionEntries(m map[TypeParameterElement]DartType) []rtEntry[TypeParameterElement, DartType] {
+	out := rtEntries(m)
+	offset := func(e TypeParameterElement) int {
+		if f, ok := e.(interface{ FirstFragment() Fragment }); ok && f.FirstFragment() != nil {
+			return f.FirstFragment().Offset()
+		}
+		return -1
+	}
+	sort.SliceStable(out, func(i, j int) bool {
+		oi, oj := offset(out[i].Key), offset(out[j].Key)
+		if oi != oj {
+			return oi < oj
+		}
+		return rtStr(out[i].Key.Name()) < rtStr(out[j].Key.Name())
+	})
+	return out
 }
