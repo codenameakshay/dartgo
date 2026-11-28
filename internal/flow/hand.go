@@ -14,6 +14,18 @@ func isAbsentArgument(value any) bool {
 	}
 }
 
+func addNonPromotionReason(reasons map[SharedTypeView]NonPromotionReason, typ SharedTypeView, reason NonPromotionReason, replace bool) {
+	for key := range reasons {
+		if key.Equal(typ) {
+			if replace {
+				reasons[key] = reason
+			}
+			return
+		}
+	}
+	reasons[typ] = reason
+}
+
 type TypeAnalyzerOptions struct {
 	PatternsEnabled                       bool
 	InferenceUpdate3Enabled               bool
