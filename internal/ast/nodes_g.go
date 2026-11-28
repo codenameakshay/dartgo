@@ -381,6 +381,8 @@ type FormalParameter interface {
 	IsRequiredPositional() bool
 	DeclaredFragment() model.FormalParameterFragmentImpl
 	SetDeclaredFragment(model.FormalParameterFragmentImpl)
+	Scope() model.Scope
+	SetScope(model.Scope)
 }
 
 type FunctionBody interface {
@@ -3314,11 +3316,16 @@ type ClassTypeAlias struct {
 	withClause           *WithClause
 	implementsClause     *ImplementsClause
 	declaredFragment     model.ClassFragmentImpl
+	typeParameterScope   model.Scope
 }
 
 func (n *ClassTypeAlias) DeclaredFragment() model.ClassFragmentImpl { return n.declaredFragment }
 
 func (n *ClassTypeAlias) SetDeclaredFragment(v model.ClassFragmentImpl) { n.declaredFragment = v }
+
+func (n *ClassTypeAlias) TypeParameterScope() model.Scope { return n.typeParameterScope }
+
+func (n *ClassTypeAlias) SetTypeParameterScope(v model.Scope) { n.typeParameterScope = v }
 
 func NewClassTypeAlias(abstractKeyword *scanner.Token, augmentKeyword *scanner.Token, baseKeyword *scanner.Token, comment *Comment, equals *scanner.Token, finalKeyword *scanner.Token, implementsClause *ImplementsClause, interfaceKeyword *scanner.Token, metadata []*Annotation, mixinKeyword *scanner.Token, name *scanner.Token, sealedKeyword *scanner.Token, semicolon *scanner.Token, superclass *NamedType, typeParameters *TypeParameterList, typedefKeyword *scanner.Token, withClause *WithClause) *ClassTypeAlias {
 	n := &ClassTypeAlias{}
@@ -6613,7 +6620,12 @@ type ExportDirective struct {
 	combinators          NodeList[Combinator]
 	semicolon            *scanner.Token
 	exportKeyword        *scanner.Token
+	libraryExport        model.LibraryExportImpl
 }
+
+func (n *ExportDirective) LibraryExport() model.LibraryExportImpl { return n.libraryExport }
+
+func (n *ExportDirective) SetLibraryExport(v model.LibraryExportImpl) { n.libraryExport = v }
 
 func NewExportDirective(combinators []Combinator, comment *Comment, configurations []*Configuration, exportKeyword *scanner.Token, metadata []*Annotation, semicolon *scanner.Token, uri StringLiteral) *ExportDirective {
 	n := &ExportDirective{}
@@ -7776,6 +7788,7 @@ type FieldFormalParameter struct {
 	thisKeyword            *scanner.Token
 	period                 *scanner.Token
 	declaredFragment       model.FormalParameterFragmentImpl
+	scope                  model.Scope
 }
 
 func (n *FieldFormalParameter) DeclaredFragment() model.FormalParameterFragmentImpl {
@@ -7785,6 +7798,10 @@ func (n *FieldFormalParameter) DeclaredFragment() model.FormalParameterFragmentI
 func (n *FieldFormalParameter) SetDeclaredFragment(v model.FormalParameterFragmentImpl) {
 	n.declaredFragment = v
 }
+
+func (n *FieldFormalParameter) Scope() model.Scope { return n.scope }
+
+func (n *FieldFormalParameter) SetScope(v model.Scope) { n.scope = v }
 
 func NewFieldFormalParameter(comment *Comment, constFinalOrVarKeyword *scanner.Token, covariantKeyword *scanner.Token, defaultClause *FormalParameterDefaultClause, functionTypedSuffix *FunctionTypedFormalParameterSuffix, kind ParameterKind, metadata []*Annotation, name *scanner.Token, period *scanner.Token, requiredKeyword *scanner.Token, thisKeyword *scanner.Token, type_ TypeAnnotation) *FieldFormalParameter {
 	n := &FieldFormalParameter{}
@@ -11030,7 +11047,12 @@ type ImportDirective struct {
 	deferredKeyword      *scanner.Token
 	asKeyword            *scanner.Token
 	prefix               *SimpleIdentifier
+	libraryImport        model.LibraryImportImpl
 }
+
+func (n *ImportDirective) LibraryImport() model.LibraryImportImpl { return n.libraryImport }
+
+func (n *ImportDirective) SetLibraryImport(v model.LibraryImportImpl) { n.libraryImport = v }
 
 func NewImportDirective(asKeyword *scanner.Token, combinators []Combinator, comment *Comment, configurations []*Configuration, deferredKeyword *scanner.Token, importKeyword *scanner.Token, metadata []*Annotation, prefix *SimpleIdentifier, semicolon *scanner.Token, uri StringLiteral) *ImportDirective {
 	n := &ImportDirective{}
@@ -12982,6 +13004,7 @@ type MethodDeclaration struct {
 	body                 FunctionBody
 	declaredFragment     model.ExecutableFragmentImpl
 	nameScope            model.Scope
+	typeParameterScope   model.Scope
 }
 
 func (n *MethodDeclaration) DeclaredFragment() model.ExecutableFragmentImpl {
@@ -12995,6 +13018,10 @@ func (n *MethodDeclaration) SetDeclaredFragment(v model.ExecutableFragmentImpl) 
 func (n *MethodDeclaration) NameScope() model.Scope { return n.nameScope }
 
 func (n *MethodDeclaration) SetNameScope(v model.Scope) { n.nameScope = v }
+
+func (n *MethodDeclaration) TypeParameterScope() model.Scope { return n.typeParameterScope }
+
+func (n *MethodDeclaration) SetTypeParameterScope(v model.Scope) { n.typeParameterScope = v }
 
 func NewMethodDeclaration(augmentKeyword *scanner.Token, body FunctionBody, comment *Comment, externalKeyword *scanner.Token, metadata []*Annotation, modifierKeyword *scanner.Token, name *scanner.Token, operatorKeyword *scanner.Token, parameters *FormalParameterList, propertyKeyword *scanner.Token, returnType TypeAnnotation, typeParameters *TypeParameterList) *MethodDeclaration {
 	n := &MethodDeclaration{}
@@ -14735,7 +14762,12 @@ type PartDirective struct {
 	uri                  StringLiteral
 	partKeyword          *scanner.Token
 	semicolon            *scanner.Token
+	partInclude          model.PartIncludeImpl
 }
+
+func (n *PartDirective) PartInclude() model.PartIncludeImpl { return n.partInclude }
+
+func (n *PartDirective) SetPartInclude(v model.PartIncludeImpl) { n.partInclude = v }
 
 func NewPartDirective(comment *Comment, metadata []*Annotation, partKeyword *scanner.Token, semicolon *scanner.Token, uri StringLiteral) *PartDirective {
 	n := &PartDirective{}
@@ -17053,6 +17085,7 @@ type RegularFormalParameter struct {
 	defaultClause          *FormalParameterDefaultClause
 	kind                   ParameterKind
 	declaredFragment       model.FormalParameterFragmentImpl
+	scope                  model.Scope
 }
 
 func (n *RegularFormalParameter) DeclaredFragment() model.FormalParameterFragmentImpl {
@@ -17062,6 +17095,10 @@ func (n *RegularFormalParameter) DeclaredFragment() model.FormalParameterFragmen
 func (n *RegularFormalParameter) SetDeclaredFragment(v model.FormalParameterFragmentImpl) {
 	n.declaredFragment = v
 }
+
+func (n *RegularFormalParameter) Scope() model.Scope { return n.scope }
+
+func (n *RegularFormalParameter) SetScope(v model.Scope) { n.scope = v }
 
 func NewRegularFormalParameter(comment *Comment, constFinalOrVarKeyword *scanner.Token, covariantKeyword *scanner.Token, defaultClause *FormalParameterDefaultClause, functionTypedSuffix *FunctionTypedFormalParameterSuffix, kind ParameterKind, metadata []*Annotation, name *scanner.Token, requiredKeyword *scanner.Token, type_ TypeAnnotation) *RegularFormalParameter {
 	n := &RegularFormalParameter{}
@@ -18464,6 +18501,7 @@ type SuperFormalParameter struct {
 	superKeyword           *scanner.Token
 	period                 *scanner.Token
 	declaredFragment       model.FormalParameterFragmentImpl
+	scope                  model.Scope
 }
 
 func (n *SuperFormalParameter) DeclaredFragment() model.FormalParameterFragmentImpl {
@@ -18473,6 +18511,10 @@ func (n *SuperFormalParameter) DeclaredFragment() model.FormalParameterFragmentI
 func (n *SuperFormalParameter) SetDeclaredFragment(v model.FormalParameterFragmentImpl) {
 	n.declaredFragment = v
 }
+
+func (n *SuperFormalParameter) Scope() model.Scope { return n.scope }
+
+func (n *SuperFormalParameter) SetScope(v model.Scope) { n.scope = v }
 
 func NewSuperFormalParameter(comment *Comment, constFinalOrVarKeyword *scanner.Token, covariantKeyword *scanner.Token, defaultClause *FormalParameterDefaultClause, functionTypedSuffix *FunctionTypedFormalParameterSuffix, kind ParameterKind, metadata []*Annotation, name *scanner.Token, period *scanner.Token, requiredKeyword *scanner.Token, superKeyword *scanner.Token, type_ TypeAnnotation) *SuperFormalParameter {
 	n := &SuperFormalParameter{}
