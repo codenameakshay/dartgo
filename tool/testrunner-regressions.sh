@@ -140,7 +140,7 @@ fi
 echo "== explicit empty file (stock exits 79 without crash)"
 compare_case empty test/empty_probe_test.dart
 if grep -q '[^[:space:]]' "$work/empty.runner.tsv"; then bad "empty file produced test results"; fi
-if grep -q 'crashed or hung' "$work/empty.runner.out"; then bad "empty-file exit 79 was reported as a tester crash"; fi
+if grep -q 'crashed or hung' "$work/empty.runner.out" "$work/empty.runner.err"; then bad "empty-file exit 79 was reported as a tester crash"; fi
 
 echo "== empty default test directory"
 empty_pkg="$work/no-tests"
@@ -229,7 +229,7 @@ cat > "$fixture/test/load_failure_test.dart" <<'DART'
 void main() => throw StateError('load regression');
 DART
 compare_case failures test/failures_test.dart test/load_failure_test.dart
-if grep -q 'tester(s) crashed or hung' "$work/failures.runner.out"; then bad "framework failures were misreported as tester crashes"; fi
+if grep -q 'tester(s) crashed or hung' "$work/failures.runner.out" "$work/failures.runner.err"; then bad "framework failures were misreported as tester crashes"; fi
 if ! grep -q $'skipped failure\tsuccess\ttrue' "$work/failures.runner.tsv"; then bad "skipped test was not preserved"; fi
 compare_case skipped-only --name 'skipped failure' test/failures_test.dart
 compare_case missing test/alpha_test.dart test/missing_test.dart
@@ -257,7 +257,7 @@ void main() {
 DART
 compare_case late-error test/late_error_test.dart
 if [[ $(grep -c $'\tlate error\terror\tfalse' "$work/late-error.runner.tsv") -ne 1 ]] ||
-    grep -q 'crashed or hung' "$work/late-error.runner.out"; then
+    grep -q 'crashed or hung' "$work/late-error.runner.out" "$work/late-error.runner.err"; then
   bad "late test error was not counted as a test failure"
 fi
 
@@ -334,7 +334,7 @@ void main() {
 DART
 "$dg" test --no-pub -j 1 --dartgo-results "$work/teardown-exit.tsv" test/teardown_exit_test.dart >"$work/teardown-exit.out" 2>"$work/teardown-exit.err"
 code=$?
-if [[ $code -ne 1 ]] || ! grep -q 'reran 1 file' "$work/teardown-exit.out" ||
+if [[ $code -ne 1 ]] || ! grep -q 'reran 1 file' "$work/teardown-exit.err" ||
     [[ $(grep -c $'\tcompleted before teardown\tsuccess\tfalse' "$work/teardown-exit.tsv") -ne 1 ]]; then
   bad "incomplete teardown was not rerun after a tester exited 0 without done"
 fi
@@ -419,9 +419,9 @@ Future<void> registerFont() async {
   await loader.load();
 }
 DART
-"$dg" test --no-pub -j 1 --dartgo-results "$work/fonts.tsv" test/alpha_test.dart test/fonts/consumer_test.dart >"$work/fonts.out" 2>"$work/fonts.err"
+"$dg" test --no-pub -v -j 1 --dartgo-results "$work/fonts.tsv" test/alpha_test.dart test/fonts/consumer_test.dart >"$work/fonts.out" 2>"$work/fonts.err"
 code=$?
-if [[ $code -ne 0 ]] || ! grep -q '2 tester processes started' "$work/fonts.out"; then
+if [[ $code -ne 0 ]] || ! grep -q '2 tester processes started' "$work/fonts.err"; then
   bad "font registration reached through an encoded URI did not get a separate tester"
 fi
 
@@ -514,7 +514,7 @@ fi
 "$dg" test --no-pub -j "$JOBS" --reporter silent test/alpha_test.dart >"$work/silent.out" 2>"$work/silent.err"
 if [[ $? -ne 0 || -s "$work/silent.out" ]]; then bad "--reporter silent printed on stdout or failed"; fi
 "$dg" test --no-pub -j "$JOBS" --reporter expanded test/alpha_test.dart >"$work/expanded.out" 2>/dev/null
-if [[ $? -ne 0 ]] || ! grep -q 'passed' "$work/expanded.out"; then bad "--reporter expanded failed"; fi
+if [[ $? -ne 0 ]] || ! grep -q 'All tests passed!' "$work/expanded.out"; then bad "--reporter expanded failed"; fi
 
 echo "== fail-fast stops the run on the first failure"
 mkdir -p "$fixture/test/ff"
@@ -530,7 +530,7 @@ done
 "$dg" test --no-pub -j 2 --fail-fast --dartgo-results "$work/ff.tsv" test/ff >"$work/ff.out" 2>"$work/ff.err"
 code=$?
 oom_guard "$code" "fail-fast"
-if [[ $code -ne 1 ]] || ! grep -q 'failure' "$work/ff.tsv" || grep -q 'crashed or hung' "$work/ff.out"; then
+if [[ $code -ne 1 ]] || ! grep -q 'failure' "$work/ff.tsv" || grep -q 'crashed or hung' "$work/ff.out" "$work/ff.err"; then
   bad "fail-fast exit $code, expected 1 with a failure and no crash note"
 fi
 if [[ $(grep -c 'later' "$work/ff.tsv") -gt 2 ]]; then bad "fail-fast ran later tests after the first failure"; fi
@@ -551,16 +551,24 @@ if [[ $code -ne 64 ]] || ! grep -q 'handing the run to flutter test' "$work/hand
 fi
 
 echo "== explicitly named empty directory runs the default suite as stock does"
-mkdir -p "$fixture/test/emptydir"
-emptydir_files=$(ls "$fixture"/test/*_test.dart | wc -l | tr -d ' ')
-flutter test --no-pub -j "$JOBS" --file-reporter "json:$work/emptydir.stock.jsonl" test/emptydir >"$work/emptydir.stock.out" 2>&1
+named_pkg="$work/named-empty"
+mkdir -p "$named_pkg/test/emptydir" "$named_pkg/build"
+cp "$pkg/pubspec.yaml" "$named_pkg/pubspec.yaml"
+cp -R "$pkg/.dart_tool" "$named_pkg/.dart_tool"
+cp -R "$pkg/build/unit_test_assets" "$named_pkg/build/unit_test_assets"
+cat > "$named_pkg/test/only_test.dart" <<'DART'
+import 'package:flutter_test/flutter_test.dart';
+void main() { test('default suite ran', () {}); }
+DART
+(cd "$named_pkg" && flutter test --no-pub -j "$JOBS" test/emptydir >"$work/emptydir.stock.out" 2>&1)
 stock_code=$?
 oom_guard "$stock_code" "empty named directory stock"
-"$dg" test --no-pub -j "$JOBS" --dartgo-results "$work/emptydir.tsv" test/emptydir >"$work/emptydir.out" 2>"$work/emptydir.err"
+(cd "$named_pkg" && "$dg" test --no-pub -j "$JOBS" test/emptydir >"$work/emptydir.out" 2>"$work/emptydir.err")
 code=$?
 oom_guard "$code" "empty named directory runner"
-if [[ $code -ne $stock_code ]] || ! grep -q 'handing the run to flutter test' "$work/emptydir.err" || grep -q 'running [0-9]* test files' "$work/emptydir.err"; then
-  bad "empty named directory: runner exit $code, stock exit $stock_code; expected a hand-off with the same exit"
+if [[ $code -ne $stock_code ]] || ! grep -q 'handing the run to flutter test' "$work/emptydir.err" ||
+    grep -q 'running [0-9]* test files' "$work/emptydir.err" || ! grep -q 'default suite ran' "$work/emptydir.out"; then
+  bad "empty named directory: runner exit $code, stock exit $stock_code; expected a hand-off that runs the default suite"
 fi
 
 echo "== compile error for a missing import"

@@ -37,9 +37,9 @@ dartgo test --no-pub -j 8 --exclude-tags golden
 dartgo test --name 'cart' --file-reporter json:build/results.json
 ```
 
-Why it is fast: it compiles every test file once, then runs disjoint subsets of
-the files in `-j` `flutter_tester` processes. Stock `flutter test` starts one
-engine per file.
+Why it is fast: it compiles the test files together, in a few programs, then
+runs disjoint subsets of the files in `-j` `flutter_tester` processes. Stock
+`flutter test` compiles and starts one engine per file.
 
 ### Flags
 
@@ -50,13 +50,13 @@ These flags have the names, abbreviations and defaults of `flutter test`.
 | `paths...` | Test files and directories, relative to the package. |
 | `--name`, `--plain-name` | Repeatable. Passed to package:test in every tester. |
 | `-t, --tags`, `-x, --exclude-tags` | Passed to package:test, so `dart_test.yaml` tag definitions and boolean selectors work as they do in stock. |
-| `-j, --concurrency` | Number of tester processes, each running one test file at a time, so `-j N` runs N files at once as stock does. Default: half the cores. |
+| `-j, --concurrency` | Number of tester processes, each running one test file at a time, so `-j N` runs N files at once as stock does. Default: half the cores, as stock. |
 | `--update-goldens` | |
 | `--fail-fast` | The first failure stops every tester. Which tests had run by then can differ from stock. |
 | `--run-skipped` | |
 | `--timeout`, `--ignore-timeouts` | |
 | `--test-randomize-ordering-seed` | A number, or `random` (dartgo picks one and prints it). |
-| `-r, --reporter` | `json` prints one merged JSON event stream. `silent` prints nothing. `compact`, `expanded` and `failures-only` all print dartgo's own summary. |
+| `-r, --reporter` | `json` prints one merged JSON event stream. `silent` prints nothing. `compact` (the default), `expanded` and `failures-only` print package:test's compact lines: see Output. |
 | `--file-reporter json:<path>` | Writes the same merged JSON event stream to a file. |
 | `-D, --dart-define`, `--dart-define-from-file` | A `.json` file with string, bool and integer values. |
 | `--pub`, `--no-pub` | With pub on, `flutter pub get` runs first when flutter itself would run it: the lockfile or package config is missing or older than the pubspec, or the Flutter version changed. |
@@ -109,14 +109,23 @@ It hands off for:
   are still separate per file. Files that register fonts (`FontLoader`,
   `loadFontFromList`, directly or through a same-package import) run one per
   process, because the font registry is process-wide.
-- Each tester process runs at most 20 files, then a fresh one takes the next 20. This keeps the memory of a tester from growing across hundreds of files. Every tester still loads the one compiled program for the whole run (about 230 MB for 582 files).
+- Test files are compiled in chunks of up to 100 files, one frontend server
+  after another, so the compiler's memory peak stays at or below stock's. A
+  tester loads only its chunk's program. Each tester process runs at most 20
+  files, then a fresh one takes the next job.
 - A tester that crashes or hangs is killed after 2 minutes without events,
   and its unfinished files rerun one per process. A rerun that reports a
   failure keeps it. Same-name tests at one source location that swap places on
   a rerun keep one row with the diagnostics of both attempts.
-- Output for humans is dartgo's own summary, not package:test's compact or
-  expanded reporter. `print` output appears only for failing tests, and in the
-  JSON stream.
+- Output is package:test's compact reporter, rebuilt from the merged events of
+  all testers: `MM:SS +passed ~skipped -failed: <file>: <test>` progress lines,
+  one `[E]` block per failure with the error and stack trace, `print` output as
+  it happens, and `All tests passed!` or `Some tests failed.` with flutter's
+  `Failing tests:` list. With several testers the line names the oldest running
+  test of the whole run, so the sequence of lines differs from stock's, and
+  after a crashed tester's files rerun, the live counts can count a test twice;
+  the closing line always has the true counts. `expanded` and `failures-only`
+  print the same lines. Notes about reruns and crashed testers go to stderr.
 - `--fail-fast` and `--reporter json` report whole files: a file that a killed
   or crashed tester did not finish leaves no partial events in the JSON stream.
 - `flutter test` generates a Dart plugin registrant but its tester never runs
