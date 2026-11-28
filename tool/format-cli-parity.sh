@@ -485,6 +485,10 @@ mkdir -p "$fake/bin/cache/dart-sdk/bin"
 printf '3.0.1\n' >"$fake/bin/cache/dart-sdk/version"
 cat >"$fake/bin/cache/dart-sdk/bin/dart" <<EOF
 #!/bin/sh
+if [ "\$1" = --version ]; then
+  echo 'Dart SDK version: 3.0.1 (stable)' >&2
+  exit 0
+fi
 exec "$DART" "\$@"
 EOF
 chmod +x "$fake/bin/cache/dart-sdk/bin/dart"
@@ -493,9 +497,15 @@ t guard_other_sdk_stdin base 'fmt < "$U"' handoff "FLUTTER_ROOT=$fake"
 t guard_other_sdk_help base 'fmt --help' handoff "FLUTTER_ROOT=$fake"
 t guard_other_sdk_version base 'fmt --version' handoff "FLUTTER_ROOT=$fake"
 t guard_other_sdk_usage_error base 'fmt --bogus' handoff "FLUTTER_ROOT=$fake"
-rm -rf "$fake"
-mkdir -p "$fake/bin/cache/dart-sdk"
-printf '%s\n' "$(sed -n 's/^dart_sdk=//p' internal/formatcli/dart_style.pin)" >"$fake/bin/cache/dart-sdk/version"
+pin_sdk=$(sed -n 's/^dart_sdk=//p' internal/formatcli/dart_style.pin)
+cat >"$fake/bin/cache/dart-sdk/bin/dart" <<EOF
+#!/bin/sh
+if [ "\$1" = --version ]; then
+  echo 'Dart SDK version: $pin_sdk (stable)' >&2
+  exit 0
+fi
+exit 99
+EOF
 t guard_same_sdk_native base 'fmt .' "FLUTTER_ROOT=$fake"
 
 echo

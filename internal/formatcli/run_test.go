@@ -19,16 +19,11 @@ func (f writerFunc) Write(p []byte) (int, error) { return f(p) }
 func TestBatchBoundsLookaheadWhenResultsCannotBeEmitted(t *testing.T) {
 	defer runtime.GOMAXPROCS(runtime.GOMAXPROCS(1))
 	dir := t.TempDir()
-	dart := fakeDartPath(t, dir)
-	script := `#!/bin/sh
-for arg in "$@"; do
+	dart := sdkAt(t, dir, DartSDKVersion, `for arg in "$@"; do
   case "$arg" in --stdin-name=*) : > "${arg#--stdin-name=}.seen";; esac
 done
 cat
-`
-	if err := os.WriteFile(dart, []byte(script), 0o755); err != nil {
-		t.Fatal(err)
-	}
+`)
 	t.Setenv("DARTGO_DART", dart)
 	const window = 8
 	paths := make([]string, window+1)
@@ -99,15 +94,11 @@ func TestWriteReplacesCompleteFile(t *testing.T) {
 
 func TestWriteRejectsSourceEditedDuringFormatting(t *testing.T) {
 	dir := t.TempDir()
-	path, dart := filepath.Join(dir, "input.dart"), fakeDartPath(t, dir)
+	path := filepath.Join(dir, "input.dart")
 	write(t, path, "// @dart=3.6\nvoid  f() {}\n")
-	script := `#!/bin/sh
-printf '// @dart=3.6\nvoid  g() {}\n' > "$INPUT"
+	dart := sdkAt(t, filepath.Join(dir, "sdk"), DartSDKVersion, `printf '// @dart=3.6\nvoid  g() {}\n' > "$INPUT"
 printf '// @dart=3.6\nvoid f() {}\n'
-`
-	if err := os.WriteFile(dart, []byte(script), 0o755); err != nil {
-		t.Fatal(err)
-	}
+`)
 	t.Setenv("DARTGO_DART", dart)
 	t.Setenv("INPUT", path)
 	var stdout, stderr bytes.Buffer
@@ -295,11 +286,7 @@ func TestConfiguredNonpositiveWidths(t *testing.T) {
 			}
 
 			write(t, path, "// @dart=3.6\n"+source)
-			dart := fakeDartPath(t, dir)
-			script := "#!/bin/sh\nfor arg in \"$@\"; do case \"$arg\" in --page-width=*) exit 64;; esac; done\ncat\n"
-			if err := os.WriteFile(dart, []byte(script), 0o755); err != nil {
-				t.Fatal(err)
-			}
+			dart := sdkAt(t, dir, DartSDKVersion, "for arg in \"$@\"; do case \"$arg\" in --page-width=*) exit 64;; esac; done\ncat\n")
 			t.Setenv("DARTGO_DART", dart)
 			stdout.Reset()
 			stderr.Reset()

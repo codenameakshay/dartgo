@@ -9,6 +9,9 @@ import (
 )
 
 func TestMain(m *testing.M) {
+	if os.Getenv("DARTGO_TEST_REENTRY") == "1" {
+		os.Exit(Run(nil, os.Stdin, os.Stdout, os.Stderr))
+	}
 	dir, err := os.MkdirTemp("", "dartgo-sdk")
 	if err != nil {
 		panic(err)
@@ -20,7 +23,7 @@ func TestMain(m *testing.M) {
 	if err := os.WriteFile(filepath.Join(dir, "version"), []byte(DartSDKVersion+"\n"), 0o644); err != nil {
 		panic(err)
 	}
-	if err := os.WriteFile(dart, []byte("#!/bin/sh\nexit 99\n"), 0o755); err != nil {
+	if err := os.WriteFile(dart, []byte("#!/bin/sh\n"+versionScript(DartSDKVersion)+"\nexit 99\n"), 0o755); err != nil {
 		panic(err)
 	}
 	os.Setenv("DARTGO_DART", dart)
@@ -29,12 +32,17 @@ func TestMain(m *testing.M) {
 	os.Exit(code)
 }
 
+func versionScript(version string) string {
+	return `if [ "$1" = --version ]; then echo 'Dart SDK version: ` + version + ` (stable) on "macos_arm64"' >&2; exit 0; fi`
+}
+
 // sdkAt writes a stand-in dart that runs script into dir/bin of an SDK whose version
 // file says version, and returns its path.
 func sdkAt(t *testing.T, dir, version, script string) string {
 	t.Helper()
 	if version != "" {
 		write(t, filepath.Join(dir, "version"), version+"\n")
+		script = versionScript(version) + "\n" + script
 	}
 	dart := filepath.Join(dir, "bin", "dart")
 	write(t, dart, "#!/bin/sh\n"+script+"\n")
@@ -44,18 +52,20 @@ func sdkAt(t *testing.T, dir, version, script string) string {
 	return dart
 }
 
+func guardReason() string { return versionGuard(locateDart()) }
+
 func TestVersionGuard(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv("DARTGO_DART", sdkAt(t, filepath.Join(dir, "same"), DartSDKVersion, "exit 0"))
-	if got := versionGuard(); got != "" {
+	if got := guardReason(); got != "" {
 		t.Errorf("pinned SDK: %q", got)
 	}
 	t.Setenv("DARTGO_DART", sdkAt(t, filepath.Join(dir, "other"), "3.0.1", "exit 0"))
-	if got := versionGuard(); !strings.Contains(got, "3.0.1") || !strings.Contains(got, DartSDKVersion) {
+	if got := guardReason(); !strings.Contains(got, "3.0.1") || !strings.Contains(got, DartSDKVersion) {
 		t.Errorf("other SDK: %q", got)
 	}
 	t.Setenv("DARTGO_DART", sdkAt(t, filepath.Join(dir, "unknown"), "", "exit 0"))
-	if got := versionGuard(); !strings.Contains(got, "cannot read") {
+	if got := guardReason(); !strings.Contains(got, "cannot read") {
 		t.Errorf("unreadable version: %q", got)
 	}
 }
@@ -63,22 +73,28 @@ func TestVersionGuard(t *testing.T) {
 func TestVersionGuardUsesFlutterRootThenPath(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv("DARTGO_DART", "")
+	t.Setenv("FLUTTER_ROOT", "")
 	t.Setenv("PATH", filepath.Join(dir, "path", "bin"))
-	if got := versionGuard(); got != "" {
+	if got := versionGuard(""); got != "" {
 		t.Errorf("no dart at all must not hand off: %q", got)
 	}
 	sdkAt(t, filepath.Join(dir, "path"), "3.1.0", "exit 0")
-	if got := versionGuard(); !strings.Contains(got, "3.1.0") {
+	if got := guardReason(); !strings.Contains(got, "3.1.0") {
 		t.Errorf("dart in PATH: %q", got)
 	}
 	flutter := filepath.Join(dir, "flutter")
-	write(t, filepath.Join(flutter, "bin", "cache", "dart-sdk", "version"), "3.2.0\n")
 	t.Setenv("FLUTTER_ROOT", flutter)
-	if got := versionGuard(); !strings.Contains(got, "3.2.0") {
+	sdk := filepath.Join(flutter, "bin", "cache", "dart-sdk")
+	write(t, filepath.Join(sdk, "version"), DartSDKVersion+"\n")
+	if got := guardReason(); !strings.Contains(got, "3.1.0") {
+		t.Errorf("incomplete FLUTTER_ROOT must not hide PATH: %q", got)
+	}
+	sdkAt(t, sdk, "3.2.0", "exit 0")
+	if got := guardReason(); !strings.Contains(got, "3.2.0") {
 		t.Errorf("FLUTTER_ROOT must win over PATH: %q", got)
 	}
-	write(t, filepath.Join(flutter, "bin", "cache", "dart-sdk", "version"), DartSDKVersion+"\n")
-	if got := versionGuard(); got != "" {
+	sdkAt(t, sdk, DartSDKVersion, "exit 0")
+	if got := guardReason(); got != "" {
 		t.Errorf("pinned FLUTTER_ROOT: %q", got)
 	}
 }
@@ -86,17 +102,76 @@ func TestVersionGuardUsesFlutterRootThenPath(t *testing.T) {
 func TestVersionGuardFollowsFlutterWrapperLink(t *testing.T) {
 	dir := t.TempDir()
 	flutter := filepath.Join(dir, "flutter")
-	write(t, filepath.Join(flutter, "bin", "cache", "dart-sdk", "version"), "3.3.0\n")
-	write(t, filepath.Join(flutter, "bin", "dart"), "#!/bin/sh\n")
+	dart := sdkAt(t, flutter, "3.3.0", "exit 0")
 	if err := os.MkdirAll(filepath.Join(dir, "link"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.Symlink(filepath.Join(flutter, "bin", "dart"), filepath.Join(dir, "link", "dart")); err != nil {
+	if err := os.Symlink(dart, filepath.Join(dir, "link", "dart")); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("DARTGO_DART", filepath.Join(dir, "link", "dart"))
-	if got := versionGuard(); !strings.Contains(got, "3.3.0") {
+	if got := guardReason(); !strings.Contains(got, "3.3.0") {
 		t.Errorf("wrapper link: %q", got)
+	}
+}
+
+func TestHandoffUsesVersionOfWrappedDart(t *testing.T) {
+	dir := t.TempDir()
+	write(t, filepath.Join(dir, "version"), DartSDKVersion+"\n")
+	dart := sdkAt(t, dir, "", `
+if [ "$1" = --version ]; then
+  echo 'Dart SDK version: 3.0.1 (stable) on "macos_arm64"' >&2
+  exit 0
+fi
+printf '<%s>\n' "$@"
+cat
+exit 65`)
+	t.Setenv("DARTGO_DART", dart)
+	input := filepath.Join(dir, "stdin.dart")
+	write(t, input, "void  f() {}\n")
+	stdin, err := os.Open(input)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer stdin.Close()
+	var stdout, stderr bytes.Buffer
+	rc := Run([]string{"--new-option", "two words", ""}, stdin, &stdout, &stderr)
+	if rc != 65 || stdout.String() != "<format>\n<--new-option>\n<two words>\n<>\nvoid  f() {}\n" ||
+		!strings.Contains(stderr.String(), "Dart SDK 3.0.1 is not the pinned") {
+		t.Fatalf("exit %d, stdout %q, stderr %q", rc, &stdout, &stderr)
+	}
+}
+
+func TestHandoffRejectsDartgoAlias(t *testing.T) {
+	exe, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	dart := filepath.Join(t.TempDir(), "dart")
+	if err := os.Symlink(exe, dart); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("DARTGO_DART", dart)
+	var stdout, stderr bytes.Buffer
+	if rc := Run(nil, os.Stdin, &stdout, &stderr); rc != 1 || stdout.Len() != 0 || !strings.Contains(stderr.String(), "dart resolves to dartgo") {
+		t.Fatalf("exit %d, stdout %q, stderr %q", rc, &stdout, &stderr)
+	}
+}
+
+func TestHandoffRejectsWrapperReentry(t *testing.T) {
+	exe, err := os.Executable()
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("DARTGO_TEST_BINARY", exe)
+	t.Setenv("DARTGO_DART", sdkAt(t, t.TempDir(), "3.0.1", `
+if [ "$DARTGO_TEST_REENTRY" = 1 ]; then exit 99; fi
+export DARTGO_TEST_REENTRY=1
+exec "$DARTGO_TEST_BINARY"`))
+	var stdout, stderr bytes.Buffer
+	if rc := Run(nil, os.Stdin, &stdout, &stderr); rc != 1 || stdout.Len() != 0 ||
+		!strings.Contains(stderr.String(), "dart invoked dartgo format recursively") {
+		t.Fatalf("exit %d, stdout %q, stderr %q", rc, &stdout, &stderr)
 	}
 }
 

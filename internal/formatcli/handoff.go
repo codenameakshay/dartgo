@@ -28,63 +28,68 @@ func pinned(key string) string {
 }
 
 const fallbackDart = "/Users/codenameakshay/fvm/default/bin/dart"
+const dartChildEnv = "DARTGO_FORMAT_CHILD"
 
-// sdkVersionOf reads the version file of the SDK that the dart executable at path
-// belongs to: next to a Flutter checkout's bin/dart wrapper (bin/cache/dart-sdk) or
-// at the root of a plain SDK (bin/dart). It never starts dart.
-func sdkVersionOf(path string) (string, bool) {
-	if real, err := filepath.EvalSymlinks(path); err == nil {
-		path = real
-	}
-	dir := filepath.Dir(path)
-	for _, file := range []string{
-		filepath.Join(dir, "cache", "dart-sdk", "version"),
-		filepath.Join(filepath.Dir(dir), "version"),
-	} {
-		if data, err := os.ReadFile(file); err == nil {
-			return strings.TrimSpace(string(data)), true
-		}
-	}
-	return "", false
-}
-
-// locateDart finds the dart executable a hand-off would run and the version of its SDK
-// ("" if it cannot be read). $DARTGO_DART wins, then the SDK in $FLUTTER_ROOT, then
-// dart in PATH. It returns "" for the executable when there is none.
-func locateDart() (dart, version string) {
+// locateDart finds the executable a hand-off would run, or "" if none is installed.
+func locateDart() string {
 	if p := os.Getenv("DARTGO_DART"); p != "" {
-		v, _ := sdkVersionOf(p)
-		return p, v
-	}
-	if root := os.Getenv("FLUTTER_ROOT"); root != "" {
-		sdk := filepath.Join(root, "bin", "cache", "dart-sdk")
-		if data, err := os.ReadFile(filepath.Join(sdk, "version")); err == nil {
-			return filepath.Join(sdk, "bin", "dart"), strings.TrimSpace(string(data))
-		}
-	}
-	if p, err := exec.LookPath("dart"); err == nil {
-		v, _ := sdkVersionOf(p)
-		return p, v
-	}
-	return "", ""
-}
-
-// DartBinary is the dart a hand-off runs: see locateDart, else the fvm default.
-func DartBinary() string {
-	if p, _ := locateDart(); p != "" {
 		return p
 	}
-	return fallbackDart
+	if root := os.Getenv("FLUTTER_ROOT"); root != "" {
+		if p, err := exec.LookPath(filepath.Join(root, "bin", "cache", "dart-sdk", "bin", "dart")); err == nil {
+			return p
+		}
+	}
+	for _, candidate := range []string{"dart", fallbackDart} {
+		if p, err := exec.LookPath(candidate); err == nil {
+			return p
+		}
+	}
+	return ""
 }
 
-// versionGuard returns why the run must go to the real dart format because its SDK is
-// not the pinned one, or "" when dartgo may run it. Without any dart there is nothing
-// to compare against, so dartgo runs.
-func versionGuard() string {
-	dart, version := locateDart()
-	switch {
-	case dart == "":
+func dartCommand(dart string, args ...string) (*exec.Cmd, error) {
+	if dart == "" {
+		return nil, errors.New("dart not found")
+	}
+	cmd := exec.Command(dart, args...)
+	if exe, err := os.Executable(); err == nil {
+		self, selfErr := os.Stat(exe)
+		target, targetErr := os.Stat(cmd.Path)
+		if selfErr == nil && targetErr == nil && os.SameFile(self, target) {
+			return nil, errors.New("dart resolves to dartgo")
+		}
+	}
+	cmd.Env = append(os.Environ(), "DART_SUPPRESS_ANALYTICS=true", dartChildEnv+"=1")
+	return cmd, nil
+}
+
+// sdkVersion queries the executable because wrappers can select a different SDK
+// from the one a nearby version file describes.
+func sdkVersion(dart string) string {
+	cmd, err := dartCommand(dart, "--version")
+	if err != nil {
 		return ""
+	}
+	out, err := cmd.CombinedOutput()
+	if err != nil {
+		return ""
+	}
+	for _, line := range strings.Split(string(out), "\n") {
+		if rest, ok := strings.CutPrefix(line, "Dart SDK version: "); ok {
+			version, _, _ := strings.Cut(strings.TrimSpace(rest), " ")
+			return version
+		}
+	}
+	return ""
+}
+
+func versionGuard(dart string) string {
+	if dart == "" {
+		return ""
+	}
+	version := sdkVersion(dart)
+	switch {
 	case version == "":
 		return fmt.Sprintf("cannot read the version of the Dart SDK of %s", dart)
 	case version != DartSDKVersion:
@@ -95,12 +100,13 @@ func versionGuard() string {
 
 // handoff runs the real `dart format` with args, wired to the given streams, after one
 // line on stderr saying why. It returns dart's exit code.
-func handoff(reason string, args []string, stdin io.Reader, stdout, stderr io.Writer) int {
+func handoff(dart, reason string, args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 	fmt.Fprintf(stderr, "dartgo: handing off to dart format: %s\n", reason)
-	cmd := exec.Command(DartBinary(), append([]string{"format"}, args...)...)
-	cmd.Stdin, cmd.Stdout, cmd.Stderr = stdin, stdout, stderr
-	cmd.Env = append(os.Environ(), "DART_SUPPRESS_ANALYTICS=true")
-	err := cmd.Run()
+	cmd, err := dartCommand(dart, append([]string{"format"}, args...)...)
+	if err == nil {
+		cmd.Stdin, cmd.Stdout, cmd.Stderr = stdin, stdout, stderr
+		err = cmd.Run()
+	}
 	var ee *exec.ExitError
 	switch {
 	case err == nil:
