@@ -20,12 +20,12 @@ import (
 )
 
 // linkGraph links every library of g and returns the oracle element text of each
-// library file by URI. It is set by elements_wip.go; without the wip tag it is nil.
+// library file by URI. It is set by elements_link.go.
 var linkGraph func(g *libgraph.Graph, parse func(*libgraph.File) *ast.CompilationUnit) (map[string]string, error)
 
 // elementsLinkModeDefault is the parse mode `dartgo elements` uses without a flag.
-// ponytail: full parse until the link-mode equivalence gate passes; then flip to true.
-var elementsLinkModeDefault = false
+// ponytail: full-parse equivalence holds on the gate fixtures and the damaged corpus (tool/elements-linkmode.sh).
+var elementsLinkModeDefault = true
 
 type elementsContext struct {
 	g     *libgraph.Graph

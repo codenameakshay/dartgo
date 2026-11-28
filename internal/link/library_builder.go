@@ -1,5 +1,3 @@
-//go:build wip
-
 // Ported from summary2/library_builder.dart (first by tool/portgen, then by hand).
 
 package link
