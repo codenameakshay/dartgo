@@ -67,15 +67,37 @@ func TestDecode(t *testing.T) {
 }
 
 func TestParseInParallel(t *testing.T) {
-	src := []byte("class A<T> extends B with C { A(this.x); final x; void f(int a, {b}) async { await g(a); } }\nvar s = 'a${1 + 2}b';\n")
-	want := kinds(ParseString(src))
+	sources := [][]byte{
+		[]byte("class A<T> extends B with C { A(this.x); final x; void f(int a, {b}) async { await g(a); } }\nvar s = 'a${1 + 2}b';\n"),
+		[]byte("// @dart = 2.12\nvar x = 1;"),
+		[]byte("/// 😀 [name]\n/// {@template name}\n/// {@endtemplate}\nvar x = a?..b();"),
+		[]byte("class C() { this {} }\nvar x = switch (1) { 1 => (a: 2,), _ => null };"),
+	}
+	want := make([]string, len(sources))
+	for i, src := range sources {
+		res := ParseString(src)
+		if err := inspectTree(res); err != nil || len(res.Diagnostics) != 0 {
+			t.Fatalf("seed %d: tree error %v, diagnostics %v", i, err, res.Diagnostics)
+		}
+		want[i] = kinds(res)
+	}
 	var wg sync.WaitGroup
 	for i := 0; i < 16; i++ {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			if got := kinds(ParseString(src)); got != want {
-				t.Errorf("parallel parse differs")
+			for range 16 {
+				for j, src := range sources {
+					res := ParseString(src)
+					if err := inspectTree(res); err != nil || len(res.Diagnostics) != 0 {
+						t.Errorf("parallel seed %d: tree error %v, diagnostics %v", j, err, res.Diagnostics)
+						return
+					}
+					if got := kinds(res); got != want[j] {
+						t.Errorf("parallel seed %d differs", j)
+						return
+					}
+				}
 			}
 		}()
 	}

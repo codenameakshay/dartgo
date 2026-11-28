@@ -17,6 +17,28 @@ func TestChildEntitiesUseSourceOrder(t *testing.T) {
 		es[1].Node != f.DocumentationComment() || es[2].Node != f.Metadata().At(1) {
 		t.Fatalf("want @a, doc comment, @b in source order, got %+v", es)
 	}
+	body := f.FunctionExpression().Body().(*ast.BlockFunctionBody).Block()
+	if f.BeginToken() != f.Metadata().First().AtSign() || f.EndToken() != body.RightBracket() {
+		t.Fatal("function boundaries must be the first annotation and body closing token")
+	}
+}
+
+func TestBuilderReparentsInvocationTarget(t *testing.T) {
+	r := ParseString([]byte("var x = (a.b).c();"))
+	if err := inspectTree(r); err != nil || len(r.Diagnostics) != 0 {
+		t.Fatalf("tree error %v, diagnostics %v", err, r.Diagnostics)
+	}
+	decl := r.Unit.Declarations().First().(*ast.TopLevelVariableDeclaration)
+	call := decl.Variables().Variables().First().Initializer().(*ast.MethodInvocation)
+	target := call.Target().(*ast.ParenthesizedExpression)
+	selector := target.Expression().(*ast.PrefixedIdentifier)
+	if target.Parent() != call || selector.Parent() != target || selector.Identifier().Parent() != selector {
+		t.Fatal("the invocation did not adopt its receiver subtree")
+	}
+	if call.BeginToken() != target.LeftParenthesis() || call.EndToken() != call.ArgumentList().RightParenthesis() ||
+		call.EndToken().Next != decl.Semicolon() || decl.Semicolon().Previous != call.EndToken() {
+		t.Fatal("invocation boundaries must be its receiver and argument-list closing token")
+	}
 }
 
 func TestReplaceChildKeepsNewParent(t *testing.T) {
