@@ -59,8 +59,14 @@ func TestResolvedParallelLibrariesShareInheritedMembers(t *testing.T) {
 		t.Skip("no Dart SDK")
 	}
 	dir := t.TempDir()
-	shared := writeResolvedSource(t, dir, "shared.dart", "class Parent { int get value => 1; } class Shared extends Parent {} class Generic<T> {} extension Display on Shared {}")
-	const consumer = "import 'shared.dart'; int read(Shared s) { final other = s as Shared?; return other?.value ?? 0; }"
+	shared := writeResolvedSource(t, dir, "shared.dart", `
+class Parent { int get value => 1; }
+class Shared extends Parent {}
+class Generic<T> {}
+extension Display on Shared {}
+T pick<T extends num>(T value) => value;
+`)
+	const consumer = "import 'shared.dart'; int read(Shared s) { final other = s as Shared?; return other?.value ?? pick(0); }"
 	a := writeResolvedSource(t, dir, "a.dart", consumer)
 	b := writeResolvedSource(t, dir, "b.dart", consumer)
 	g := libgraph.New(libgraph.NewContext(project.Locate(dir)[0], sdk, nil))
@@ -77,7 +83,8 @@ func TestResolvedParallelLibrariesShareInheritedMembers(t *testing.T) {
 	parent, generic := classes[1], classes[2]
 	manager := res.Factory.AnalysisSession().InheritanceManager()
 	name := model.NewName(nil, "value")
-	for _, lib := range libraries {
+	pick := sharedLib.TopLevelFunctions()[0]
+	for _, lib := range append(libraries, g.Add(shared)) {
 		t.Run(filepath.Base(lib.Path), func(t *testing.T) {
 			unit := elementsParse(false)(lib)
 			t.Parallel()
@@ -95,6 +102,12 @@ func TestResolvedParallelLibrariesShareInheritedMembers(t *testing.T) {
 			extensions := scope.AccessibleExtensions()
 			if len(extensions) == 0 || extensions[0].Name() == nil || *extensions[0].Name() != "Display" {
 				t.Fatalf("shared scope did not expose its local extension first: %v", extensions)
+			}
+			if got := pick.TypeParameters()[0].Bound().GetDisplayString(false, false); got != "num" {
+				t.Fatalf("wrong imported type parameter bound: %s", got)
+			}
+			if got := pick.FormalParameters()[0].Type().GetDisplayString(false, false); got != "T" {
+				t.Fatalf("wrong imported parameter type: %s", got)
 			}
 		})
 	}
