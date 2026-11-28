@@ -35,7 +35,7 @@ func TestElementsOutputFormat(t *testing.T) {
 
 	saved := linkGraph
 	defer func() { linkGraph = saved }()
-	linkGraph = func(g *libgraph.Graph, parse func(*libgraph.File) *ast.CompilationUnit) (map[string]string, error) {
+	linkGraph = func(g *libgraph.Graph, parse func(*libgraph.File) *ast.CompilationUnit, want map[string]bool) (map[string]string, error) {
 		texts := map[string]string{}
 		for _, c := range g.Cycles {
 			for _, l := range c.Libraries {
