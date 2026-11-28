@@ -21,7 +21,7 @@ type Node interface {
 	// ChildEntities returns the immediate children in source order.
 	ChildEntities() []Entity
 	ReplaceChild(old, replacement Node)
-	// Accept calls the visitor's Visit<Kind> method; a visitor without one panics.
+	// Accept calls the visitor's Visit<Kind> method, else its VisitNode; a visitor with neither panics.
 	Accept(visitor any) any
 	VisitChildren(visitor any)
 }
