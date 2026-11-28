@@ -5,13 +5,16 @@
 # usage: tool/elements-linkmode.sh [name-filter]
 # Exits 1 on any difference; the differing roots are in out/elements-linkmode.log.
 set -eu
+# The whole run holds one ~/.cache/dartgo/heavy.sh slot and checks one fixture at a time.
+if [ -z "${DARTGO_IN_HEAVY:-}" ]; then
+  DARTGO_IN_HEAVY=1 exec "${DARTGO_HEAVY:-$HOME/.cache/dartgo/heavy.sh}" "$0" "$@"
+fi
 cd "$(dirname "$0")/.."
 repo=$PWD
 filter=${1:-}
 export PATH="/opt/homebrew/bin:$PATH"
 : "${DARTGO_SDK:=$HOME/fvm/versions/stable/bin/cache/dart-sdk}"
 export DARTGO_SDK
-heavy=${DARTGO_HEAVY:-$HOME/.cache/dartgo/heavy.sh}
 mkdir -p out
 go build -tags wip -o out/dartgo-elements ./cmd/dartgo
 corpus=$repo/out/elements-damaged
@@ -39,7 +42,7 @@ for root in "$@"; do
   fi
 done
 BATCH
-xargs -n 50 "$heavy" sh out/elements-linkmode-batch.sh < "$roots" >> "$log" || true
+xargs -n 50 sh out/elements-linkmode-batch.sh < "$roots" >> "$log" || true
 total=$(wc -l < "$roots" | tr -d ' ')
 same=$(grep -c ': same$' "$log" || true)
 echo "link-mode equivalence: $total roots, $same same, $((total - same)) not"
