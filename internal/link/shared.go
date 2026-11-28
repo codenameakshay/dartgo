@@ -102,16 +102,10 @@ func writeDirectiveKey(h hash.Hash, d *libgraph.DirectiveState) {
 // match the store's and none of its library URIs is already linked from other sources.
 // Otherwise it is a private one, and nothing of g is recorded.
 func (s *Shared) factoryFor(g *libgraph.Graph, keys map[*libgraph.Cycle]string, local map[*libgraph.Cycle]bool) (*Factory, bool) {
-	declared, sdk := declaredKey(g.Ctx.Declared), fmt.Sprint(g.Ctx.SDK.Dir, g.Ctx.SDK.Embedder)
-	for _, c := range g.Cycles {
-		if local[c] {
-			for _, lib := range c.Libraries {
-				if uri := lib.URIString(); uri == "dart:core" || uri == "dart:async" {
-					return NewFactory(g.Ctx.Declared), false
-				}
-			}
-		}
+	if !canShareSDK(g.Cycles, local) {
+		return NewFactory(g.Ctx.Declared), false
 	}
+	declared, sdk := declaredKey(g.Ctx.Declared), fmt.Sprint(g.Ctx.SDK.Dir, g.Ctx.SDK.Embedder)
 	if s.factory == nil {
 		s.factory, s.declared, s.sdk = NewFactory(g.Ctx.Declared), declared, sdk
 		return s.factory, true
@@ -130,6 +124,40 @@ func (s *Shared) factoryFor(g *libgraph.Graph, keys map[*libgraph.Cycle]string, 
 		}
 	}
 	return s.factory, true
+}
+
+// The factory initializes types from dart:core and dart:async. Reuse must
+// not supply them to a cycle that cannot reach both in its own graph.
+func canShareSDK(cycles []*libgraph.Cycle, local map[*libgraph.Cycle]bool) bool {
+	ready := make(map[*libgraph.Cycle]bool, len(cycles))
+	for _, c := range cycles {
+		var core, async bool
+		for _, lib := range c.Libraries {
+			switch lib.URIString() {
+			case "dart:core":
+				core = true
+			case "dart:async":
+				async = true
+			}
+		}
+		if core || async {
+			if !core || !async || local[c] {
+				return false
+			}
+			ready[c] = true
+			continue
+		}
+		for _, dep := range c.Deps {
+			if ready[dep] {
+				ready[c] = true
+				break
+			}
+		}
+		if !ready[c] {
+			return false
+		}
+	}
+	return len(cycles) != 0
 }
 
 // Body resolution updates linked declarations. A cycle that can see those
