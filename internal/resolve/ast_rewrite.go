@@ -286,7 +286,7 @@ func (this *astRewriterObj) _instanceCreation_prefix_type_name(classElement Inte
 
 func (this *astRewriterObj) _isTypeLiteralContext(parent ASTAstNode, node ASTExpressionImpl) bool {
 	if rtIs[ASTAstNodeImpl](parent) {
-		return parent.(ASTAstNodeImpl).IsInValueExpressionSlot(node)
+		return isInValueExpressionSlot(parent.(ASTAstNodeImpl), node)
 	}
 	return false
 }

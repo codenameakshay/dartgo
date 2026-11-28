@@ -214,6 +214,7 @@ func NewDotShorthandInvocationInferrer(argumentList ArgumentListImpl, contextTyp
 
 type FullInvocationInferrer[Node ASTAstNodeImpl] interface {
 	InvocationInferrer[Node]
+	ResolveFull() DartType
 	_computeUndeferredParamInfo(rawType FunctionType, parameterMap map[any]InternalFormalParameterElement, deferredFunctionLiterals []_DeferredParamInfo) []_ParamInfo
 	_refineReturnType(returnType TypeImpl) TypeImpl
 	_reportWrongNumberOfTypeArguments(typeArgumentList TypeArgumentList, typeParameters []TypeParameterElement)
@@ -253,7 +254,11 @@ func (this *fullInvocationInferrerObj[Node]) _needsTypeArgumentBoundsCheck() boo
 	return false
 }
 
-func (this *fullInvocationInferrerObj[Node]) ResolveInvocation() {
+// ResolveInvocation of FullInvocationInferrer also returns the invocation's
+// type (Dart narrows the override's void); that is ResolveFull.
+func (this *fullInvocationInferrerObj[Node]) ResolveInvocation() { this.self.ResolveFull() }
+
+func (this *fullInvocationInferrerObj[Node]) ResolveFull() DartType {
 	var rawType FunctionTypeImpl = func() FunctionTypeImpl {
 		if _t164 := this.f_target; _t164 != nil {
 			return _t164.RawType()
@@ -369,7 +374,7 @@ func (this *fullInvocationInferrerObj[Node]) ResolveInvocation() {
 	}
 	var returnType TypeImpl = this.self._refineReturnType(InvocationInferrer_computeInvokeReturnType(invokeType))
 	this.self._recordIdenticalArgumentInfo(identicalArgumentInfo)
-	_ = returnType
+	return returnType
 	return
 }
 

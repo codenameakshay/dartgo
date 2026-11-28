@@ -132,7 +132,7 @@ func (this *functionExpressionInvocationResolverObj) _checkForUseOfVoidResult(ex
 }
 
 func (this *functionExpressionInvocationResolverObj) _resolve(node FunctionExpressionInvocationImpl, whyNotPromotedArguments []func() map[SharedTypeView]NonPromotionReason, contextType TypeImpl, target InvocationTarget) {
-	var returnType DartType = NewFunctionExpressionInvocationInferrer(node.ArgumentList(), contextType, node, this.f__resolver, target, whyNotPromotedArguments).ResolveInvocation().(DartType)
+	var returnType DartType = NewFunctionExpressionInvocationInferrer(node.ArgumentList(), contextType, node, this.f__resolver, target, whyNotPromotedArguments).ResolveFull()
 	recordStaticType(node, returnType, this.f__resolver)
 }
 
@@ -153,7 +153,7 @@ func (this *functionExpressionInvocationResolverObj) _resolveReceiverExtensionOv
 
 func (this *functionExpressionInvocationResolverObj) _unresolved(node FunctionExpressionInvocationImpl, type_ TypeImpl, whyNotPromotedArguments []func() map[SharedTypeView]NonPromotionReason, contextType TypeImpl) {
 	FunctionExpressionInvocationResolver__setExplicitTypeArgumentTypes(node)
-	NewFunctionExpressionInvocationInferrer(node.ArgumentList(), contextType, node, this.f__resolver, nil, whyNotPromotedArguments).ResolveInvocation().(DartType)
+	NewFunctionExpressionInvocationInferrer(node.ArgumentList(), contextType, node, this.f__resolver, nil, whyNotPromotedArguments).ResolveFull()
 	node.SetStaticInvokeType(type_)
 	recordStaticType(node, type_, this.f__resolver)
 }

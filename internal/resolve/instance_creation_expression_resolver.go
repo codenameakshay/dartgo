@@ -97,7 +97,7 @@ func (this *instanceCreationExpressionResolverObj) _resolveDotShorthandConstruct
 		}
 		return NewInvocationTargetConstructorElement(elementToInfer.Element(), elementToInfer.AsType().(FunctionTypeImpl))
 	}()
-	var returnType DartType = NewDotShorthandConstructorInvocationInferrer(node.ArgumentList(), contextType, node, this.f__resolver, target, whyNotPromotedArguments).ResolveInvocation().(DartType)
+	var returnType DartType = NewDotShorthandConstructorInvocationInferrer(node.ArgumentList(), contextType, node, this.f__resolver, target, whyNotPromotedArguments).ResolveFull()
 	recordStaticType(node, returnType, this.f__resolver)
 	this.f__resolver.CheckForArgumentTypesNotAssignableInList(node.ArgumentList(), whyNotPromotedArguments)
 }
@@ -115,7 +115,7 @@ func (this *instanceCreationExpressionResolverObj) _resolveInstanceCreationExpre
 		}
 		return NewInvocationTargetConstructorElement(elementToInfer.Element(), elementToInfer.AsType().(FunctionTypeImpl))
 	}()
-	NewInstanceCreationInferrer(node.ArgumentList(), contextType, node, this.f__resolver, target, whyNotPromotedArguments).ResolveInvocation().(DartType)
+	NewInstanceCreationInferrer(node.ArgumentList(), contextType, node, this.f__resolver, target, whyNotPromotedArguments).ResolveFull()
 	recordStaticType(node, rtAsNil[TypeImpl](node.ConstructorName().Type().Type()), this.f__resolver)
 	this.f__resolver.CheckForArgumentTypesNotAssignableInList(node.ArgumentList(), whyNotPromotedArguments)
 }

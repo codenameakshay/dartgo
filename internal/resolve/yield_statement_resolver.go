@@ -55,7 +55,7 @@ func (this *yieldStatementResolverObj) _typeSystem() TypeSystemImpl {
 }
 
 func (this *yieldStatementResolverObj) Resolve(node YieldStatementImpl) {
-	var bodyContext BodyInferenceContext = this.f__resolver.BodyContext()
+	var bodyContext BodyInferenceContext = this.f__resolver.FullBodyContext()
 	if bodyContext != nil && bodyContext.IsGenerator() {
 		this.self._resolve_generator(bodyContext, node)
 	} else {
@@ -135,7 +135,7 @@ func (this *yieldStatementResolverObj) _resolve_generator(bodyContext BodyInfere
 }
 
 func (this *yieldStatementResolverObj) _resolve_notGenerator(node YieldStatementImpl) {
-	this.f__resolver.AnalyzeExpression(node.Expression().(ASTExpressionImpl), this.f__resolver.Operations().UnknownType(), false, false, false)
+	this.f__resolver.AnalyzeExpression(node.Expression().(ASTExpressionImpl), this.f__resolver.TypeOps().UnknownType(), false, false, false)
 	this.f__resolver.PopRewrite()
 	LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), (func() DiagnosticWithoutArguments {
 		if node.Star() != nil {

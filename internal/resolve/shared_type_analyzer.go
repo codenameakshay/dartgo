@@ -15,23 +15,7 @@ import (
 type SharedTypeAnalyzerErrors interface {
 	TypeAnalyzerErrors[ASTAstNodeImpl, StatementImpl, ASTExpressionImpl, PromotableElementImpl, DartPatternImpl, struct{}]
 	AssertInErrorRecovery()
-	CaseExpressionTypeMismatch(caseExpression ASTExpression, caseExpressionType SharedTypeView, scrutinee ASTExpression, scrutineeType SharedTypeView)
-	DuplicateAssignmentPatternVariable(duplicate AssignedVariablePatternImpl, original AssignedVariablePatternImpl, variable PromotableElementImpl)
-	DuplicateRecordPatternField(duplicate RecordPatternField[PatternFieldImpl, DartPatternImpl], name string, objectOrRecordPattern DartPattern, original RecordPatternField[PatternFieldImpl, DartPatternImpl])
-	DuplicateRestPattern(duplicate RestPatternElementImpl, mapOrListPattern DartPattern, original RestPatternElementImpl)
-	EmptyMapPattern(pattern DartPattern)
 	InconsistentJoinedPatternVariable(component PromotableElementImpl, variable PromotableElementImpl)
-	MatchedTypeIsStrictlyNonNullable(matchedType SharedTypeView, pattern DartPattern)
-	MatchedTypeIsSubtypeOfRequired(matchedType SharedTypeView, pattern CastPatternImpl, requiredType SharedTypeView)
-	NonBooleanCondition(node ASTExpression)
-	PatternForInExpressionIsNotIterable(expression ASTExpression, expressionType SharedTypeView, node ASTAstNode)
-	PatternTypeMismatchInIrrefutableContext(context ASTAstNode, matchedType SharedTypeView, pattern DartPatternImpl, requiredType SharedTypeView)
-	RefutablePatternInIrrefutableContext(context ASTAstNode, pattern ASTAstNode)
-	RelationalPatternOperandTypeNotAssignable(operandType SharedTypeView, parameterType SharedTypeView, pattern RelationalPatternImpl)
-	RelationalPatternOperatorReturnTypeNotAssignableToBool(pattern RelationalPatternImpl, returnType SharedTypeView)
-	RestPatternInMap(element RestPatternElementImpl, node MapPatternImpl)
-	SwitchCaseCompletesNormally(caseIndex int, node SwitchStatementImpl)
-	UnnecessaryWildcardPattern(kind UnnecessaryWildcardKind, pattern WildcardPatternImpl)
 	_diagnosticReporter() DiagnosticReporter
 	is_SharedTypeAnalyzerErrors()
 }
@@ -58,26 +42,37 @@ func NewSharedTypeAnalyzerErrors(diagnosticReporter DiagnosticReporter) SharedTy
 func (this *sharedTypeAnalyzerErrorsObj) AssertInErrorRecovery() {
 }
 
-func (this *sharedTypeAnalyzerErrorsObj) CaseExpressionTypeMismatch(caseExpression ASTExpression, caseExpressionType SharedTypeView, scrutinee ASTExpression, scrutineeType SharedTypeView) {
+func (this *sharedTypeAnalyzerErrorsObj) CaseExpressionTypeMismatch(caseExpression_ ASTExpressionImpl, caseExpressionType SharedTypeView, scrutinee_ ASTExpressionImpl, scrutineeType SharedTypeView) struct{} {
+	caseExpression, _ := any(caseExpression_).(ASTExpression)
+	scrutinee, _ := any(scrutinee_).(ASTExpression)
 	LiterateDiagnosticReporter_report(this.f__diagnosticReporter, CaseExpressionTypeIsNotSwitchExpressionSubtype.WithArguments()(caseExpressionType.UnwrapTypeView().(TypeImpl), scrutineeType.UnwrapTypeView().(TypeImpl)).At(caseExpression))
 }
 
-func (this *sharedTypeAnalyzerErrorsObj) DuplicateAssignmentPatternVariable(duplicate AssignedVariablePatternImpl, original AssignedVariablePatternImpl, variable PromotableElementImpl) {
+func (this *sharedTypeAnalyzerErrorsObj) DuplicateAssignmentPatternVariable(duplicate_ DartPatternImpl, original_ DartPatternImpl, variable PromotableElementImpl) struct{} {
+	duplicate, _ := any(duplicate_).(AssignedVariablePatternImpl)
+	original, _ := any(original_).(AssignedVariablePatternImpl)
 	LiterateDiagnosticReporter_report(this.f__diagnosticReporter, NewDiagnosticFactory().DuplicateAssignmentPatternVariable(duplicate, original, this.f__diagnosticReporter.Source(), variable))
 }
 
-func (this *sharedTypeAnalyzerErrorsObj) DuplicateRecordPatternField(duplicate RecordPatternField[PatternFieldImpl, DartPatternImpl], name string, objectOrRecordPattern DartPattern, original RecordPatternField[PatternFieldImpl, DartPatternImpl]) {
+func (this *sharedTypeAnalyzerErrorsObj) DuplicateRecordPatternField(duplicate_ SharedRecordPatternField[ASTAstNodeImpl, DartPatternImpl], name string, objectOrRecordPattern_ DartPatternImpl, original_ SharedRecordPatternField[ASTAstNodeImpl, DartPatternImpl]) struct{} {
+	duplicate, _ := any(duplicate_).(RecordPatternField[PatternFieldImpl, DartPatternImpl])
+	objectOrRecordPattern, _ := any(objectOrRecordPattern_).(DartPattern)
+	original, _ := any(original_).(RecordPatternField[PatternFieldImpl, DartPatternImpl])
 	if rtIs[RecordPatternImpl](objectOrRecordPattern) {
 		objectOrRecordPattern.(RecordPatternImpl).SetHasDuplicateNamedField(true)
 	}
 	LiterateDiagnosticReporter_report(this.f__diagnosticReporter, NewDiagnosticFactory().DuplicatePatternField(duplicate.Node(), name, original.Node(), this.f__diagnosticReporter.Source()))
 }
 
-func (this *sharedTypeAnalyzerErrorsObj) DuplicateRestPattern(duplicate RestPatternElementImpl, mapOrListPattern DartPattern, original RestPatternElementImpl) {
+func (this *sharedTypeAnalyzerErrorsObj) DuplicateRestPattern(duplicate_ ASTAstNodeImpl, mapOrListPattern_ DartPatternImpl, original_ ASTAstNodeImpl) struct{} {
+	duplicate, _ := any(duplicate_).(RestPatternElementImpl)
+	mapOrListPattern, _ := any(mapOrListPattern_).(DartPattern)
+	original, _ := any(original_).(RestPatternElementImpl)
 	LiterateDiagnosticReporter_report(this.f__diagnosticReporter, NewDiagnosticFactory().DuplicateRestElementInPattern(duplicate, original, this.f__diagnosticReporter.Source()))
 }
 
-func (this *sharedTypeAnalyzerErrorsObj) EmptyMapPattern(pattern DartPattern) {
+func (this *sharedTypeAnalyzerErrorsObj) EmptyMapPattern(pattern_ DartPatternImpl) struct{} {
+	pattern, _ := any(pattern_).(DartPattern)
 	LiterateDiagnosticReporter_report(this.f__diagnosticReporter, droppedDiagnostic.At(pattern))
 }
 
@@ -102,7 +97,8 @@ func (this *sharedTypeAnalyzerErrorsObj) InconsistentJoinedPatternVariable(compo
 	LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InconsistentPatternVariableLogicalOr.WithArguments()((*variable.Name())).AtOffset(length, offset))
 }
 
-func (this *sharedTypeAnalyzerErrorsObj) MatchedTypeIsStrictlyNonNullable(matchedType SharedTypeView, pattern DartPattern) {
+func (this *sharedTypeAnalyzerErrorsObj) MatchedTypeIsStrictlyNonNullable(matchedType SharedTypeView, pattern_ DartPatternImpl) struct{} {
+	pattern, _ := any(pattern_).(DartPattern)
 	if rtIs[NullAssertPattern](pattern) {
 		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, droppedDiagnostic.At(pattern.(NullAssertPattern).Operator()))
 	} else if rtIs[NullCheckPattern](pattern) {
@@ -112,43 +108,56 @@ func (this *sharedTypeAnalyzerErrorsObj) MatchedTypeIsStrictlyNonNullable(matche
 	}
 }
 
-func (this *sharedTypeAnalyzerErrorsObj) MatchedTypeIsSubtypeOfRequired(matchedType SharedTypeView, pattern CastPatternImpl, requiredType SharedTypeView) {
+func (this *sharedTypeAnalyzerErrorsObj) MatchedTypeIsSubtypeOfRequired(matchedType SharedTypeView, pattern_ DartPatternImpl, requiredType SharedTypeView) {
+	pattern, _ := any(pattern_).(CastPatternImpl)
 	LiterateDiagnosticReporter_report(this.f__diagnosticReporter, droppedDiagnostic.At(pattern.AsToken()))
 }
 
-func (this *sharedTypeAnalyzerErrorsObj) NonBooleanCondition(node ASTExpression) {
+func (this *sharedTypeAnalyzerErrorsObj) NonBooleanCondition(node_ ASTExpressionImpl) struct{} {
+	node, _ := any(node_).(ASTExpression)
 	LiterateDiagnosticReporter_report(this.f__diagnosticReporter, droppedDiagnostic.At(node))
 }
 
-func (this *sharedTypeAnalyzerErrorsObj) PatternForInExpressionIsNotIterable(expression ASTExpression, expressionType SharedTypeView, node ASTAstNode) {
+func (this *sharedTypeAnalyzerErrorsObj) PatternForInExpressionIsNotIterable(expression_ ASTExpressionImpl, expressionType SharedTypeView, node_ ASTAstNodeImpl) struct{} {
+	expression, _ := any(expression_).(ASTExpression)
+	node, _ := any(node_).(ASTAstNode)
 	LiterateDiagnosticReporter_report(this.f__diagnosticReporter, ForInOfInvalidType.WithArguments()("Iterable", expressionType.UnwrapTypeView().(TypeImpl)).At(expression))
 }
 
-func (this *sharedTypeAnalyzerErrorsObj) PatternTypeMismatchInIrrefutableContext(context ASTAstNode, matchedType SharedTypeView, pattern DartPatternImpl, requiredType SharedTypeView) {
+func (this *sharedTypeAnalyzerErrorsObj) PatternTypeMismatchInIrrefutableContext(context_ ASTAstNodeImpl, matchedType SharedTypeView, pattern DartPatternImpl, requiredType SharedTypeView) struct{} {
+	context, _ := any(context_).(ASTAstNode)
 	LiterateDiagnosticReporter_report(this.f__diagnosticReporter, PatternTypeMismatchInIrrefutableContext.WithArguments()(matchedType.UnwrapTypeView().(TypeImpl), requiredType.UnwrapTypeView().(TypeImpl)).At(pattern))
 }
 
-func (this *sharedTypeAnalyzerErrorsObj) RefutablePatternInIrrefutableContext(context ASTAstNode, pattern ASTAstNode) {
+func (this *sharedTypeAnalyzerErrorsObj) RefutablePatternInIrrefutableContext(context_ ASTAstNodeImpl, pattern_ ASTAstNodeImpl) struct{} {
+	context, _ := any(context_).(ASTAstNode)
+	pattern, _ := any(pattern_).(ASTAstNode)
 	LiterateDiagnosticReporter_report(this.f__diagnosticReporter, droppedDiagnostic.At(pattern))
 }
 
-func (this *sharedTypeAnalyzerErrorsObj) RelationalPatternOperandTypeNotAssignable(operandType SharedTypeView, parameterType SharedTypeView, pattern RelationalPatternImpl) {
+func (this *sharedTypeAnalyzerErrorsObj) RelationalPatternOperandTypeNotAssignable(operandType SharedTypeView, parameterType SharedTypeView, pattern_ DartPatternImpl) struct{} {
+	pattern, _ := any(pattern_).(RelationalPatternImpl)
 	LiterateDiagnosticReporter_report(this.f__diagnosticReporter, RelationalPatternOperandTypeNotAssignable.WithArguments()(operandType.UnwrapTypeView().(TypeImpl), pattern.Operator().Lexeme(), parameterType.UnwrapTypeView().(TypeImpl)).At(pattern.Operand().(ASTExpressionImpl)))
 }
 
-func (this *sharedTypeAnalyzerErrorsObj) RelationalPatternOperatorReturnTypeNotAssignableToBool(pattern RelationalPatternImpl, returnType SharedTypeView) {
+func (this *sharedTypeAnalyzerErrorsObj) RelationalPatternOperatorReturnTypeNotAssignableToBool(pattern_ DartPatternImpl, returnType SharedTypeView) struct{} {
+	pattern, _ := any(pattern_).(RelationalPatternImpl)
 	LiterateDiagnosticReporter_report(this.f__diagnosticReporter, droppedDiagnostic.At(pattern.Operator()))
 }
 
-func (this *sharedTypeAnalyzerErrorsObj) RestPatternInMap(element RestPatternElementImpl, node MapPatternImpl) {
+func (this *sharedTypeAnalyzerErrorsObj) RestPatternInMap(element_ ASTAstNodeImpl, node_ DartPatternImpl) struct{} {
+	element, _ := any(element_).(RestPatternElementImpl)
+	node, _ := any(node_).(MapPatternImpl)
 	LiterateDiagnosticReporter_report(this.f__diagnosticReporter, droppedDiagnostic.At(element))
 }
 
-func (this *sharedTypeAnalyzerErrorsObj) SwitchCaseCompletesNormally(caseIndex int, node SwitchStatementImpl) {
+func (this *sharedTypeAnalyzerErrorsObj) SwitchCaseCompletesNormally(caseIndex int, node_ StatementImpl) struct{} {
+	node, _ := any(node_).(SwitchStatementImpl)
 	LiterateDiagnosticReporter_report(this.f__diagnosticReporter, droppedDiagnostic.At(node.Members().OpIndex(caseIndex).Keyword()))
 }
 
-func (this *sharedTypeAnalyzerErrorsObj) UnnecessaryWildcardPattern(kind UnnecessaryWildcardKind, pattern WildcardPatternImpl) {
+func (this *sharedTypeAnalyzerErrorsObj) UnnecessaryWildcardPattern(kind UnnecessaryWildcardKind, pattern_ DartPatternImpl) {
+	pattern, _ := any(pattern_).(WildcardPatternImpl)
 	switch kind {
 	case UnnecessaryWildcardKind_logicalAndPatternOperand:
 		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, droppedDiagnostic.At(pattern))

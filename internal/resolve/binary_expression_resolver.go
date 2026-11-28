@@ -178,7 +178,7 @@ func (this *binaryExpressionResolverObj) _resolveIfNull(node BinaryExpressionImp
 	var t2 TypeImpl = ExpressionImplExtension_typeOrThrow(right)
 	var nonNullT1 TypeImpl = this.self._typeSystem().PromoteToNonNull(t1).(TypeImpl)
 	var t TypeImpl = this.self._typeSystem().LeastUpperBound(nonNullT1, t2).(TypeImpl)
-	var s TypeImpl = this.f__resolver.Operations().GreatestClosureOfSchema(NewSharedTypeSchemaView(contextType), nil).UnwrapTypeView().(TypeImpl)
+	var s TypeImpl = this.f__resolver.TypeOps().GreatestClosureOfSchema(NewSharedTypeSchemaView(contextType), nil).UnwrapTypeView().(TypeImpl)
 	var staticType DartType
 	if !this.f__resolver.DefiningLibrary().FeatureSet().IsEnabled(Feature_inference_update_3) {
 		staticType = t
@@ -302,9 +302,9 @@ func (this *binaryExpressionResolverObj) _resolveRightOperand(node BinaryExpress
 }
 
 func (this *binaryExpressionResolverObj) _resolveUnsupportedOperator(node BinaryExpressionImpl) {
-	this.f__resolver.AnalyzeExpression(node.LeftOperand().(ASTExpressionImpl), this.f__resolver.Operations().UnknownType(), false, false, false)
+	this.f__resolver.AnalyzeExpression(node.LeftOperand().(ASTExpressionImpl), this.f__resolver.TypeOps().UnknownType(), false, false, false)
 	this.f__resolver.PopRewrite()
-	this.f__resolver.AnalyzeExpression(node.RightOperand().(ASTExpressionImpl), this.f__resolver.Operations().UnknownType(), false, false, false)
+	this.f__resolver.AnalyzeExpression(node.RightOperand().(ASTExpressionImpl), this.f__resolver.TypeOps().UnknownType(), false, false, false)
 	this.f__resolver.PopRewrite()
 	recordStaticType(node, InvalidTypeImpl_instance, this.f__resolver)
 }

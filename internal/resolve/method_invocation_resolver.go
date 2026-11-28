@@ -165,7 +165,7 @@ func (this *methodInvocationResolverObj) Resolve(node MethodInvocationImpl, whyN
 		}
 	}
 	if rtIs[IdentifierImpl](receiver) {
-		var receiverElement Element = receiver.(IdentifierImpl).Element()
+		var receiverElement Element = identifierElement(receiver)
 		if rtIs[ExtensionElementImpl](receiverElement) {
 			this.self._resolveExtensionMember(node, receiver.(IdentifierImpl), receiverElement.(ExtensionElementImpl), nameNode, name, whyNotPromotedArguments, contextType)
 			return
@@ -180,7 +180,7 @@ func (this *methodInvocationResolverObj) Resolve(node MethodInvocationImpl, whyN
 		return
 	}
 	if rtIs[IdentifierImpl](receiver) {
-		var element Element = receiver.(IdentifierImpl).Element()
+		var element Element = identifierElement(receiver)
 		if rtIs[InterfaceElement](element) {
 			this.self._resolveReceiverTypeLiteral(node, element.(InterfaceElement), nameNode, name, whyNotPromotedArguments, contextType)
 			return
@@ -229,7 +229,7 @@ func (this *methodInvocationResolverObj) ResolveDotShorthand(node DotShorthandIn
 			return this.self._resolveReceiverTypeLiteralForDotShorthand(node, element, node.MemberName(), node.MemberName().Name(), whyNotPromotedArguments, contextType)
 		}
 	}
-	LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), DotShorthandUndefinedInvocation.WithArguments()(contextType.GetDisplayString(), node.MemberName().Name()).At(node.MemberName()))
+	LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), DotShorthandUndefinedInvocation.WithArguments()(contextType.GetDisplayString(false, true), node.MemberName().Name()).At(node.MemberName()))
 	this.self._setInvalidTypeResolutionForDotShorthand(node, contextType, false, whyNotPromotedArguments)
 	return nil
 }
@@ -300,12 +300,12 @@ func (this *methodInvocationResolverObj) _reportUseOfVoidType(errorNode ASTAstNo
 }
 
 func (this *methodInvocationResolverObj) _resolveArguments_finishDotShorthandInference(node DotShorthandInvocationImpl, whyNotPromotedArguments []func() map[SharedTypeView]NonPromotionReason, contextType TypeImpl) {
-	var staticStaticType DartType = NewDotShorthandInvocationInferrer(node.ArgumentList(), contextType, node, this.f__resolver, nil, whyNotPromotedArguments).ResolveInvocation().(DartType)
+	var staticStaticType DartType = NewDotShorthandInvocationInferrer(node.ArgumentList(), contextType, node, this.f__resolver, nil, whyNotPromotedArguments).ResolveFull()
 	recordStaticType(node, staticStaticType, this.f__resolver)
 }
 
 func (this *methodInvocationResolverObj) _resolveArguments_finishInference(node MethodInvocationImpl, whyNotPromotedArguments []func() map[SharedTypeView]NonPromotionReason, contextType TypeImpl) {
-	var staticStaticType DartType = NewMethodInvocationInferrer(node.ArgumentList(), contextType, node, this.f__resolver, nil, whyNotPromotedArguments).ResolveInvocation().(DartType)
+	var staticStaticType DartType = NewMethodInvocationInferrer(node.ArgumentList(), contextType, node, this.f__resolver, nil, whyNotPromotedArguments).ResolveFull()
 	recordStaticType(node, staticStaticType, this.f__resolver)
 }
 
@@ -391,14 +391,14 @@ func (this *methodInvocationResolverObj) _resolveReceiverDynamicBounded(node Met
 		recordStaticType(node, DynamicTypeImpl_instance, this.f__resolver)
 	}
 	this.self._setExplicitTypeArgumentTypes()
-	NewMethodInvocationInferrer(node.ArgumentList(), contextType, node, this.f__resolver, target, whyNotPromotedArguments).ResolveInvocation().(DartType)
+	NewMethodInvocationInferrer(node.ArgumentList(), contextType, node, this.f__resolver, target, whyNotPromotedArguments).ResolveFull()
 }
 
 func (this *methodInvocationResolverObj) _resolveReceiverNever(node MethodInvocationImpl, receiver ASTExpressionImpl, receiverType TypeImpl, whyNotPromotedArguments []func() map[SharedTypeView]NonPromotionReason, contextType TypeImpl, name string, nameNode ASTSimpleIdentifierImpl) {
 	this.self._setExplicitTypeArgumentTypes()
 	var resolveUnreachableInvocation func(reportReceiverOfTypeNever bool, resultType TypeImpl)
 	resolveUnreachableInvocation = func(reportReceiverOfTypeNever bool, resultType TypeImpl) {
-		NewMethodInvocationInferrer(node.ArgumentList(), contextType, node, this.f__resolver, nil, whyNotPromotedArguments).ResolveInvocation().(DartType)
+		NewMethodInvocationInferrer(node.ArgumentList(), contextType, node, this.f__resolver, nil, whyNotPromotedArguments).ResolveFull()
 		if reportReceiverOfTypeNever {
 			LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), droppedDiagnostic.At(receiver))
 		}

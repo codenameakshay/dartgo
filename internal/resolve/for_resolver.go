@@ -219,7 +219,7 @@ func (this *forResolverObj) _forParts(node ASTAstNodeImpl, forParts ForPartsImpl
 			_ = _s133
 			if _s133 != nil {
 				var initialization ASTExpressionImpl = _s133
-				this.f__resolver.AnalyzeExpression(initialization, this.f__resolver.Operations().UnknownType(), false, false, false)
+				this.f__resolver.AnalyzeExpression(initialization, this.f__resolver.TypeOps().UnknownType(), false, false, false)
 				this.f__resolver.PopRewrite()
 			}
 		}
@@ -251,7 +251,7 @@ func (this *forResolverObj) _forParts(node ASTAstNodeImpl, forParts ForPartsImpl
 	}()
 	this.f__resolver.NullSafetyDeadCodeVerifier().For_updaterBegin(forParts.Updaters(), deadCodeForPartsState)
 	for _, updater := range forParts.Updaters().Slice() {
-		this.f__resolver.AnalyzeExpression(updater, this.f__resolver.Operations().UnknownType(), false, false, false)
+		this.f__resolver.AnalyzeExpression(updater, this.f__resolver.TypeOps().UnknownType(), false, false, false)
 		this.f__resolver.PopRewrite()
 	}
 	func() {

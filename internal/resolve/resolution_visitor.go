@@ -127,7 +127,7 @@ type ResolutionVisitor interface {
 	_recordTypeResolver() RecordTypeAnnotationResolver
 	_patternVariables() _VariableBinder
 	TypeSystemOperations() TypeSystemOperations
-	DataForTesting() TypeConstraintGenerationDataForTesting[PromotableElementImpl, ASTAstNodeImpl]
+	DataForTesting() TypeConstraintGenerationDataForTesting
 	_scopeContext() ScopeContext
 	_localVariableInfo() LocalVariableInfo
 	_labelScope() LabelScope
@@ -152,7 +152,7 @@ type resolutionVisitorObj struct {
 	f__recordTypeResolver            RecordTypeAnnotationResolver
 	f__patternVariables              _VariableBinder
 	f_typeSystemOperations           TypeSystemOperations
-	f_dataForTesting                 TypeConstraintGenerationDataForTesting[PromotableElementImpl, ASTAstNodeImpl]
+	f_dataForTesting                 TypeConstraintGenerationDataForTesting
 	f__scopeContext                  ScopeContext
 	f__localVariableInfo             LocalVariableInfo
 	f__labelScope                    LabelScope
@@ -183,7 +183,7 @@ func (this *resolutionVisitorObj) _patternVariables() _VariableBinder {
 func (this *resolutionVisitorObj) TypeSystemOperations() TypeSystemOperations {
 	return this.f_typeSystemOperations
 }
-func (this *resolutionVisitorObj) DataForTesting() TypeConstraintGenerationDataForTesting[PromotableElementImpl, ASTAstNodeImpl] {
+func (this *resolutionVisitorObj) DataForTesting() TypeConstraintGenerationDataForTesting {
 	return this.f_dataForTesting
 }
 func (this *resolutionVisitorObj) _scopeContext() ScopeContext { return this.f__scopeContext }
@@ -214,7 +214,7 @@ func (this *resolutionVisitorObj) set_libraryDirectiveIndex(v int) {
 	rtAssertMutable(this.self)
 	this.f__libraryDirectiveIndex = v
 }
-func NewResolutionVisitor(dataForTesting TypeConstraintGenerationDataForTesting[PromotableElementImpl, ASTAstNodeImpl], diagnosticListener DiagnosticListener, docImportLibraries []LibraryElement, libraryFragment LibraryFragmentImpl, nameScope Scope, strictCasts bool, strictInference bool) ResolutionVisitor {
+func NewResolutionVisitor(dataForTesting TypeConstraintGenerationDataForTesting, diagnosticListener DiagnosticListener, docImportLibraries []LibraryElement, libraryFragment LibraryFragmentImpl, nameScope Scope, strictCasts bool, strictInference bool) ResolutionVisitor {
 	var libraryElement LibraryElementImpl = libraryFragment.Library()
 	var typeProvider TypeProviderImpl = libraryElement.TypeProvider().(TypeProviderImpl)
 	var unitSource Source = libraryFragment.Source()
@@ -226,7 +226,7 @@ func NewResolutionVisitor(dataForTesting TypeConstraintGenerationDataForTesting[
 	return NewResolutionVisitor_(libraryElement, typeProvider, libraryFragment, diagnosticReporter, NewAstRewriter(diagnosticReporter), namedTypeResolver, recordTypeResolver, scopeContext, typeSystemOperations, dataForTesting)
 }
 
-func init_ResolutionVisitor_(this *resolutionVisitorObj, self ResolutionVisitor, libraryElement LibraryElementImpl, typeProvider TypeProviderImpl, libraryFragment LibraryFragmentImpl, diagnosticReporter DiagnosticReporter, astRewriter AstRewriter, namedTypeResolver NamedTypeResolver, recordTypeResolver RecordTypeAnnotationResolver, scopeContext ScopeContext, typeSystemOperations TypeSystemOperations, dataForTesting TypeConstraintGenerationDataForTesting[PromotableElementImpl, ASTAstNodeImpl]) {
+func init_ResolutionVisitor_(this *resolutionVisitorObj, self ResolutionVisitor, libraryElement LibraryElementImpl, typeProvider TypeProviderImpl, libraryFragment LibraryFragmentImpl, diagnosticReporter DiagnosticReporter, astRewriter AstRewriter, namedTypeResolver NamedTypeResolver, recordTypeResolver RecordTypeAnnotationResolver, scopeContext ScopeContext, typeSystemOperations TypeSystemOperations, dataForTesting TypeConstraintGenerationDataForTesting) {
 	this.self = self
 	this.f__localVariableInfo = NewLocalVariableInfo()
 	this.f__unlabeledBreakContinueContext = UnlabeledBreakContinueContext_root
@@ -244,7 +244,7 @@ func init_ResolutionVisitor_(this *resolutionVisitorObj, self ResolutionVisitor,
 	this.f__patternVariables = new_VariableBinder(new_VariableBinderErrors(this.self), this.f__typeProvider)
 }
 
-func NewResolutionVisitor_(libraryElement LibraryElementImpl, typeProvider TypeProviderImpl, libraryFragment LibraryFragmentImpl, diagnosticReporter DiagnosticReporter, astRewriter AstRewriter, namedTypeResolver NamedTypeResolver, recordTypeResolver RecordTypeAnnotationResolver, scopeContext ScopeContext, typeSystemOperations TypeSystemOperations, dataForTesting TypeConstraintGenerationDataForTesting[PromotableElementImpl, ASTAstNodeImpl]) ResolutionVisitor {
+func NewResolutionVisitor_(libraryElement LibraryElementImpl, typeProvider TypeProviderImpl, libraryFragment LibraryFragmentImpl, diagnosticReporter DiagnosticReporter, astRewriter AstRewriter, namedTypeResolver NamedTypeResolver, recordTypeResolver RecordTypeAnnotationResolver, scopeContext ScopeContext, typeSystemOperations TypeSystemOperations, dataForTesting TypeConstraintGenerationDataForTesting) ResolutionVisitor {
 	o := &resolutionVisitorObj{}
 	init_ResolutionVisitor_(o, o, libraryElement, typeProvider, libraryFragment, diagnosticReporter, astRewriter, namedTypeResolver, recordTypeResolver, scopeContext, typeSystemOperations, dataForTesting)
 	return o
@@ -1560,7 +1560,6 @@ func (this *_patternVariableBinderVisitorObj) VisitWildcardPattern(node Wildcard
 
 type _VariableBinder interface {
 	VariableBinder[DartPatternImpl, PatternVariableElementImpl]
-	JoinPatternVariables(components []PatternVariableElementImpl, inconsistency JoinedPatternVariableInconsistency, key any) JoinPatternVariableElementImpl
 	TypeProvider() TypeProvider
 	is__VariableBinder()
 }
@@ -1582,7 +1581,7 @@ func new_VariableBinder(errors VariableBinderErrors[DartPatternImpl, PatternVari
 	return o
 }
 
-func (this *_variableBinderObj) JoinPatternVariables(components []PatternVariableElementImpl, inconsistency JoinedPatternVariableInconsistency, key any) JoinPatternVariableElementImpl {
+func (this *_variableBinderObj) JoinPatternVariables(components []PatternVariableElementImpl, inconsistency JoinedPatternVariableInconsistency, key any) PatternVariableElementImpl {
 	var first PatternVariableElementImpl = rtFirst(components)
 	var expandedVariables []PatternVariableElementImpl
 	if rtIs[LogicalOrPatternImpl](key) {
@@ -1610,8 +1609,6 @@ func (this *_variableBinderObj) JoinPatternVariables(components []PatternVariabl
 type _VariableBinderErrors interface {
 	VariableBinderErrors[DartPatternImpl, PatternVariableElementImpl]
 	AssertInErrorRecovery()
-	DuplicateVariablePattern(duplicate BindPatternVariableElementImpl, name string, original BindPatternVariableElementImpl)
-	LogicalOrPatternBranchMissingVariable(hasInLeft bool, name string, node LogicalOrPatternImpl, variable PromotableElementImpl)
 	Visitor() ResolutionVisitor
 	is__VariableBinderErrors()
 }
@@ -1637,12 +1634,16 @@ func (this *_variableBinderErrorsObj) AssertInErrorRecovery() {
 	panic("UnimplementedError")
 }
 
-func (this *_variableBinderErrorsObj) DuplicateVariablePattern(duplicate BindPatternVariableElementImpl, name string, original BindPatternVariableElementImpl) {
+func (this *_variableBinderErrorsObj) DuplicateVariablePattern(duplicate_ PatternVariableElementImpl, name string, original_ PatternVariableElementImpl) {
+	duplicate, _ := any(duplicate_).(BindPatternVariableElementImpl)
+	original, _ := any(original_).(BindPatternVariableElementImpl)
 	LiterateDiagnosticReporter_report(this.f_visitor._diagnosticReporter(), NewDiagnosticFactory().DuplicateDefinitionForNodes(this.f_visitor._diagnosticReporter().Source(), DuplicateVariablePattern.WithArguments()(name), duplicate.Node().Name(), original.Node().Name()))
 	duplicate.SetIsDuplicate(true)
 }
 
-func (this *_variableBinderErrorsObj) LogicalOrPatternBranchMissingVariable(hasInLeft bool, name string, node LogicalOrPatternImpl, variable PromotableElementImpl) {
+func (this *_variableBinderErrorsObj) LogicalOrPatternBranchMissingVariable(hasInLeft bool, name string, node_ DartPatternImpl, variable_ PatternVariableElementImpl) {
+	node, _ := any(node_).(LogicalOrPatternImpl)
+	variable, _ := any(variable_).(PromotableElementImpl)
 	LiterateDiagnosticReporter_report(this.f_visitor._diagnosticReporter(), MissingVariablePattern.WithArguments()(name).At(func() DartPatternImpl {
 		if hasInLeft {
 			return node.RightOperand().(DartPatternImpl)

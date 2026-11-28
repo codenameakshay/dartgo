@@ -66,7 +66,7 @@ func (this *simpleIdentifierResolverObj) _typeProvider() TypeProviderImpl {
 }
 
 func (this *simpleIdentifierResolverObj) Resolve(node ASTSimpleIdentifierImpl, contextType DartType) {
-	if node.InDeclarationContext() {
+	if inDeclarationContext(node) {
 		return
 	}
 	this.f__resolver.CheckUnreachableNode(node)
@@ -95,7 +95,7 @@ func (this *simpleIdentifierResolverObj) _getTypeOfProperty(accessor PropertyAcc
 
 func (this *simpleIdentifierResolverObj) _isExpressionIdentifier(node Identifier) bool {
 	var parent ASTAstNode = node.Parent()
-	if rtIs[ASTSimpleIdentifier](node) && node.(ASTSimpleIdentifier).InDeclarationContext() {
+	if rtIs[ASTSimpleIdentifier](node) && inDeclarationContext(node.(ASTSimpleIdentifierImpl)) {
 		return false
 	}
 	if rtIs[ConstructorDeclarationImpl](parent) {
@@ -138,7 +138,7 @@ func (this *simpleIdentifierResolverObj) _resolve1(node ASTSimpleIdentifierImpl,
 	if node.IsSynthetic() {
 		return nil
 	}
-	if node.InDeclarationContext() {
+	if inDeclarationContext(node) {
 		return nil
 	}
 	if rtIs[LocalVariableElement](node.Element()) || rtIs[FormalParameterElement](node.Element()) {
@@ -269,7 +269,7 @@ func (this *simpleIdentifierResolverObj) _resolve2(node ASTSimpleIdentifierImpl,
 }
 
 func (this *simpleIdentifierResolverObj) _setExtensionIdentifierType(node IdentifierImpl) {
-	if rtIs[ASTSimpleIdentifierImpl](node) && node.(ASTSimpleIdentifierImpl).InDeclarationContext() {
+	if rtIs[ASTSimpleIdentifierImpl](node) && inDeclarationContext(node.(ASTSimpleIdentifierImpl)) {
 		return
 	}
 	var parent ASTAstNodeImpl = rtAsNil[ASTAstNodeImpl](node.Parent())

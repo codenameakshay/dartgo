@@ -84,7 +84,7 @@ func (this *functionReferenceResolverObj) Resolve(node FunctionReferenceImpl) {
 	} else if rtIs[ConstructorReferenceImpl](function) {
 		var typeArguments TypeArgumentListImpl = rtAsNil[TypeArgumentListImpl](node.TypeArguments())
 		if typeArguments != nil {
-			this.f__resolver.AnalyzeExpression(function.(ConstructorReferenceImpl), this.f__resolver.Operations().UnknownType(), false, false, false)
+			this.f__resolver.AnalyzeExpression(function.(ConstructorReferenceImpl), this.f__resolver.TypeOps().UnknownType(), false, false, false)
 			this.f__resolver.PopRewrite()
 			LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), WrongNumberOfTypeArgumentsConstructor.WithArguments()(NamedTypeExtension_qualifiedName(function.(ConstructorReferenceImpl).ConstructorName().Type()), rtAsNil[ASTSimpleIdentifierImpl](function.(ConstructorReferenceImpl).ConstructorName().Name()).Name()).At(typeArguments))
 			var constructorElement InternalConstructorElement = rtAsNil[InternalConstructorElement](function.(ConstructorReferenceImpl).ConstructorName().Element())
@@ -96,7 +96,7 @@ func (this *functionReferenceResolverObj) Resolve(node FunctionReferenceImpl) {
 			}())
 		}
 	} else {
-		this.f__resolver.AnalyzeExpression(function, this.f__resolver.Operations().UnknownType(), false, false, false)
+		this.f__resolver.AnalyzeExpression(function, this.f__resolver.TypeOps().UnknownType(), false, false, false)
 		function = this.f__resolver.PopRewrite()
 		var functionType TypeImpl = rtAsNil[TypeImpl](function.StaticType())
 		if functionType == nil {
@@ -254,7 +254,7 @@ func (this *functionReferenceResolverObj) _resolveFunctionTypeFunction(receiver 
 }
 
 func (this *functionReferenceResolverObj) _resolvePrefixedIdentifierFunction(node FunctionReferenceImpl, function PrefixedIdentifierImpl) {
-	this.f__resolver.AnalyzeExpression(function, this.f__resolver.Operations().UnknownType(), false, false, false)
+	this.f__resolver.AnalyzeExpression(function, this.f__resolver.TypeOps().UnknownType(), false, false, false)
 	this.f__resolver.PopRewrite()
 	var propertyType TypeImpl = ExpressionImplExtension_typeOrThrow(function)
 	if rtIs[ExtensionElement](function.Element()) {
@@ -302,7 +302,7 @@ func (this *functionReferenceResolverObj) _resolvePrefixedIdentifierFunction(nod
 }
 
 func (this *functionReferenceResolverObj) _resolvePropertyAccessFunction(node FunctionReferenceImpl, function PropertyAccessImpl) {
-	this.f__resolver.AnalyzeExpression(function, this.f__resolver.Operations().UnknownType(), false, false, false)
+	this.f__resolver.AnalyzeExpression(function, this.f__resolver.TypeOps().UnknownType(), false, false, false)
 	this.f__resolver.PopRewrite()
 	var callMethod ExecutableElement = this.self._getCallMethod(node, rtAsNil[TypeImpl](function.StaticType()))
 	if rtIs[MethodElement](callMethod) {
@@ -411,7 +411,7 @@ func (this *functionReferenceResolverObj) _resolveSimpleIdentifierFunction(node 
 			this.self._resolve(rtPtr(function.Name()), node, method.Type().(FunctionTypeImpl), NewInvocationTargetExecutableElement(method))
 			return
 		} else {
-			LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), UndefinedMethod.WithArguments()(function.Name(), receiverType.GetDisplayString()).At(function))
+			LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), UndefinedMethod.WithArguments()(function.Name(), receiverType.GetDisplayString(false, true)).At(function))
 			setPseudoExpressionStaticType(function, InvalidTypeImpl_instance)
 			recordStaticType(node, InvalidTypeImpl_instance, this.f__resolver)
 			return
@@ -521,7 +521,7 @@ func (this *functionReferenceResolverObj) _resolveTypeLiteral(instantiatedType T
 
 func (this *functionReferenceResolverObj) _resolveTypeProperty(name ASTSimpleIdentifierImpl, nameErrorEntity SyntacticEntity, receiver ASTExpressionImpl) DartType {
 	if rtIs[IdentifierImpl](receiver) {
-		var receiverElement Element = receiver.(IdentifierImpl).Element()
+		var receiverElement Element = identifierElement(receiver)
 		if rtIs[InterfaceElement](receiverElement) {
 			var element ExecutableElement = this.self._resolveStaticElement(receiverElement.(InterfaceElement), name)
 			name.SetElement(element)

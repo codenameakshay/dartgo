@@ -116,7 +116,7 @@ func (this *astResolverObj) ResolveConstructorDeclaration(node ConstructorDeclar
 	_ = accept
 	this.self._prepareEnclosingDeclarations()
 	accept(this.f__resolutionVisitor)
-	this.f__flowAnalysis.BodyOrInitializer_enter(node, rtConvSlice[FormalParameterElementImpl, InternalFormalParameterElement](element.FormalParameters()), accept)
+	this.f__flowAnalysis.BodyOrInitializer_enter(node, rtConvSlice[FormalParameterElementImpl, FormalParameterElement](element.FormalParameters()), accept)
 	accept(this.f__resolverVisitor)
 	this.f__resolverVisitor.CheckIdle()
 	this.f__flowAnalysis.BodyOrInitializer_exit()
@@ -148,7 +148,7 @@ func (this *astResolverObj) ResolvePrimaryConstructor(node PrimaryConstructorDec
 	}
 	this.self._prepareEnclosingDeclarations()
 	accept(this.f__resolutionVisitor)
-	this.f__flowAnalysis.BodyOrInitializer_enter(node, rtConvSlice[FormalParameterElementImpl, InternalFormalParameterElement](element.FormalParameters()), accept)
+	this.f__flowAnalysis.BodyOrInitializer_enter(node, rtConvSlice[FormalParameterElementImpl, FormalParameterElement](element.FormalParameters()), accept)
 	accept(this.f__resolverVisitor)
 	this.f__resolverVisitor.CheckIdle()
 	this.f__flowAnalysis.BodyOrInitializer_exit()

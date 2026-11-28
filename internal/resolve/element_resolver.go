@@ -324,7 +324,7 @@ func (this *elementResolverObj) VisitSuperConstructorInvocation(node SuperConstr
 		name.SetElement(element)
 	}
 	node.SetElement(element)
-	var declaration ClassDeclaration = rtAsNil[ClassDeclaration](node.ThisOrAncestorOfType())
+	var declaration ClassDeclaration = thisOrAncestorOfType[ClassDeclaration](node)
 	var extendedNamedType ASTNamedType = func() ASTNamedType {
 		if _t463 := func() ExtendsClause {
 			if _t464 := declaration; _t464 != nil {
