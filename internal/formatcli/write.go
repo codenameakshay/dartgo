@@ -13,6 +13,7 @@ var (
 	errSourceChanged     = errors.New("file changed while formatting")
 	errUnsafeReplacement = errors.New("cannot safely replace this file")
 	errTargetNotWritable = errors.New("target is not writable")
+	errCannotStage       = errors.New("cannot create a replacement next to the file")
 )
 
 type fileSnapshot struct {
@@ -68,8 +69,60 @@ func (s *fileSnapshot) replace(path, out string) error {
 		return err
 	}
 	defer f.Close()
+	err = s.replaceAtomically(f, path, out)
+	if errors.Is(err, errUnsafeReplacement) || errors.Is(err, errCannotStage) {
+		// Dart writes the file in place; do the same when a new file cannot take its place.
+		return s.writeInPlace(f, path, out)
+	}
+	return err
+}
+
+// writeInPlace rewrites the opened target, after checking it is still what was formatted.
+func (s *fileSnapshot) writeInPlace(f *os.File, path, out string) error {
+	if err := s.stillCurrent(f, path); err != nil {
+		return err
+	}
+	if err := f.Truncate(0); err != nil {
+		return err
+	}
+	_, err := f.WriteAt([]byte(out), 0)
+	return err
+}
+
+// stillCurrent reports errSourceChanged unless f and path still lead to the file that
+// was read, with the contents that were read.
+func (s *fileSnapshot) stillCurrent(f *os.File, path string) error {
+	info, err := f.Stat()
+	if err != nil || !s.matches(info) {
+		return errSourceChanged
+	}
+	if _, err := f.Seek(0, io.SeekStart); err != nil {
+		return err
+	}
+	data, err := io.ReadAll(f)
+	if err != nil {
+		return err
+	}
+	if string(data) != s.raw {
+		return errSourceChanged
+	}
+	target, err := resolvedPath(path)
+	if err != nil || target != s.target {
+		return errSourceChanged
+	}
+	info, err = os.Lstat(target)
+	if err != nil || !s.matches(info) {
+		return errSourceChanged
+	}
+	return nil
+}
+
+func (s *fileSnapshot) replaceAtomically(f *os.File, path, out string) error {
 	tmp, err := os.CreateTemp(filepath.Dir(s.target), ".dartgo-format-*")
 	if err != nil {
+		if os.IsPermission(err) || errors.Is(err, syscall.EROFS) {
+			return errors.Join(errCannotStage, err)
+		}
 		return err
 	}
 	defer os.Remove(tmp.Name())
@@ -103,30 +156,17 @@ func (s *fileSnapshot) replace(path, out string) error {
 		return err
 	}
 
-	info, err := f.Stat()
-	if err != nil || !s.matches(info) {
-		return errSourceChanged
-	}
-	data, err := io.ReadAll(f)
-	if err != nil {
+	if err := s.stillCurrent(f, path); err != nil {
 		return err
 	}
-	if string(data) != s.raw {
-		return errSourceChanged
-	}
-	// Check both the original path (which may be a symlink) and the target.
-	target, err := resolvedPath(path)
-	if err != nil || target != s.target {
-		return errSourceChanged
-	}
-	info, err = os.Lstat(target)
-	if err != nil || !s.matches(info) {
+	info, err := os.Lstat(s.target)
+	if err != nil {
 		return errSourceChanged
 	}
 	if err := checkReplacementMetadata(f, info); err != nil {
 		return err
 	}
-	return os.Rename(tmp.Name(), target)
+	return os.Rename(tmp.Name(), s.target)
 }
 
 func checkReplacementMetadata(f *os.File, info os.FileInfo) error {
