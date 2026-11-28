@@ -179,12 +179,12 @@ func (this *libraryReferenceObj) Children() []Reference {
 	return func() []Reference {
 		var _l530 []Reference
 		for _, byKey := range this.f__topLevelsByKind {
-			if rtConvSlice[Reference, TopLevelReference](func() []TopLevelReference {
+			if func() []TopLevelReference {
 				if _t531 := byKey; _t531 != nil {
 					return _t531.Values()
 				}
 				return nil
-			}()) != nil {
+			}() != nil {
 				_l530 = append(_l530, rtConvSlice[Reference, TopLevelReference](func() []TopLevelReference {
 					if _t531 := byKey; _t531 != nil {
 						return _t531.Values()
@@ -579,12 +579,12 @@ func (this *memberContainerReferenceObj) Children() []Reference {
 	return func() []Reference {
 		var _l538 []Reference
 		for _, byKey := range this.f__membersByKind {
-			if rtConvSlice[Reference, MemberReference](func() []MemberReference {
+			if func() []MemberReference {
 				if _t539 := byKey; _t539 != nil {
 					return _t539.Values()
 				}
 				return nil
-			}()) != nil {
+			}() != nil {
 				_l538 = append(_l538, rtConvSlice[Reference, MemberReference](func() []MemberReference {
 					if _t539 := byKey; _t539 != nil {
 						return _t539.Values()

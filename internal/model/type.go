@@ -307,7 +307,7 @@ func (this *functionTypeImplObj) Equal(other any) bool {
 		if other.(FunctionTypeImpl).NullabilitySuffix() != this.f_nullabilitySuffix {
 			return false
 		}
-		if len(rtConvSlice[TypeParameterElementImpl, TypeParameterElement](other.(FunctionTypeImpl).TypeParameters())) != len(this.f_typeParameters) {
+		if len(other.(FunctionTypeImpl).TypeParameters()) != len(this.f_typeParameters) {
 			return false
 		}
 		if len(this.f_typeParameters) > 0 {
@@ -319,7 +319,7 @@ func (this *functionTypeImplObj) Equal(other any) bool {
 			}
 			return rtEquals(this.self.Instantiate(rtConvSlice[DartType, TypeParameterType](freshVariables)).(FunctionTypeImpl), other.(FunctionTypeImpl).Instantiate(rtConvSlice[DartType, TypeParameterType](freshVariables)).(FunctionTypeImpl))
 		}
-		return rtEquals(other.(FunctionTypeImpl).ReturnType().(TypeImpl), this.f_returnType) && FunctionTypeImpl__equalParameters(rtConvSlice[FormalParameterElement, InternalFormalParameterElement](rtConvSlice[InternalFormalParameterElement, FormalParameterElement](other.(FunctionTypeImpl).FormalParameters())), rtConvSlice[FormalParameterElement, InternalFormalParameterElement](rtConvSlice[InternalFormalParameterElement, FormalParameterElement](this.self.FormalParameters())))
+		return rtEquals(other.(FunctionTypeImpl).ReturnType().(TypeImpl), this.f_returnType) && FunctionTypeImpl__equalParameters(rtConvSlice[FormalParameterElement, FormalParameterElement](other.(FunctionTypeImpl).FormalParameters()), rtConvSlice[FormalParameterElement, FormalParameterElement](this.self.FormalParameters()))
 	}
 	return false
 }
@@ -1006,7 +1006,7 @@ func (this *interfaceTypeImplObj) Equal(other any) bool {
 		if other.(InterfaceTypeImpl).NullabilitySuffix() != this.f_nullabilitySuffix {
 			return false
 		}
-		return TypeImpl_equalArrays(rtConvSlice[DartType, TypeImpl](rtConvSlice[TypeImpl, DartType](other.(InterfaceTypeImpl).TypeArguments())), rtConvSlice[DartType, TypeImpl](this.f_typeArguments))
+		return TypeImpl_equalArrays(rtConvSlice[DartType, DartType](other.(InterfaceTypeImpl).TypeArguments()), rtConvSlice[DartType, TypeImpl](this.f_typeArguments))
 	}
 	return false
 }
@@ -1027,7 +1027,8 @@ func (this *interfaceTypeImplObj) AsInstanceOf(targetElement InterfaceElement) I
 	if this.f_element == targetElement {
 		return this.self
 	}
-	for _, rawInterface := range rtConvSlice[InterfaceTypeImpl, InterfaceType](this.f_element.AllSupertypes()) {
+	for _, _cv1 := range this.f_element.AllSupertypes() {
+		rawInterface := any(_cv1).(InterfaceTypeImpl)
 		if rawInterface.Element().(InterfaceElementImpl) == targetElement {
 			var substitution MapSubstitution = Substitution_fromInterfaceType(this.self)
 			return substitution.MapInterfaceType(rawInterface)
@@ -1185,7 +1186,7 @@ func (this *interfaceTypeImplObj) _instantiateSuperTypes(definedTypes []Interfac
 		return definedTypes
 	}
 	var substitution MapSubstitution
-	if len(rtConvSlice[TypeParameterElementImpl, TypeParameterElement](this.f_element.TypeParameters())) > 0 {
+	if len(this.f_element.TypeParameters()) > 0 {
 		substitution = Substitution_fromInterfaceType(this.self)
 	}
 	var results []InterfaceTypeImpl = []InterfaceTypeImpl{}

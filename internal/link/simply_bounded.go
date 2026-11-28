@@ -9,23 +9,28 @@ func ComputeSimplyBounded(linker Linker) {
 	var nodes []SimplyBoundedNode = []SimplyBoundedNode{}
 	for _, libraryBuilder := range linker.BuilderList() {
 		var libraryElement LibraryElementImpl = libraryBuilder.Element()
-		for _, element := range rtConvSlice[ClassElementImpl, ClassElement](libraryElement.Classes()) {
+		for _, _cv1 := range libraryElement.Classes() {
+			element := any(_cv1).(ClassElementImpl)
 			var node SimplyBoundedNode = walker.GetNode(element)
 			nodes = append(nodes, node)
 		}
-		for _, element := range rtConvSlice[EnumElementImpl, EnumElement](libraryElement.Enums()) {
+		for _, _cv2 := range libraryElement.Enums() {
+			element := any(_cv2).(EnumElementImpl)
 			var node SimplyBoundedNode = walker.GetNode(element)
 			nodes = append(nodes, node)
 		}
-		for _, element := range rtConvSlice[ExtensionTypeElementImpl, ExtensionTypeElement](libraryElement.ExtensionTypes()) {
+		for _, _cv3 := range libraryElement.ExtensionTypes() {
+			element := any(_cv3).(ExtensionTypeElementImpl)
 			var node SimplyBoundedNode = walker.GetNode(element)
 			nodes = append(nodes, node)
 		}
-		for _, element := range rtConvSlice[MixinElementImpl, MixinElement](libraryElement.Mixins()) {
+		for _, _cv4 := range libraryElement.Mixins() {
+			element := any(_cv4).(MixinElementImpl)
 			var node SimplyBoundedNode = walker.GetNode(element)
 			nodes = append(nodes, node)
 		}
-		for _, element := range rtConvSlice[TypeAliasElementImpl, TypeAliasElement](libraryElement.TypeAliases()) {
+		for _, _cv5 := range libraryElement.TypeAliases() {
+			element := any(_cv5).(TypeAliasElementImpl)
 			var node SimplyBoundedNode = walker.GetNode(element)
 			nodes = append(nodes, node)
 		}

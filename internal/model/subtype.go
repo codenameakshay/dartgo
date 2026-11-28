@@ -88,13 +88,14 @@ func (this *subtypeHelperObj) IsSubtypeOf(T0 TypeImpl, T1 TypeImpl) bool {
 			}
 		}
 		if T0_nullability == NullabilitySuffix_none && rtIs[InterfaceTypeImpl](T0) && T0.(InterfaceTypeImpl).IsDartAsyncFutureOr() {
-			return this.self.IsSubtypeOf(rtConvSlice[TypeImpl, DartType](T0.(InterfaceTypeImpl).TypeArguments())[0], T1)
+			return this.self.IsSubtypeOf(any(T0.(InterfaceTypeImpl).TypeArguments()[0]).(TypeImpl), T1)
 		}
 		if T0_nullability == NullabilitySuffix_none && T0.IsDartCoreNull() || rtIs[DynamicTypeImpl](T0) || rtIs[InvalidTypeImpl](T0) || rtIs[VoidTypeImpl](T0) || T0_nullability == NullabilitySuffix_question {
 			return false
 		}
 		if rtIs[InterfaceTypeImpl](T0) && rtIs[ExtensionTypeElement](T0.(InterfaceTypeImpl).Element().(InterfaceElementImpl)) {
-			for _, interface_ := range rtConvSlice[InterfaceTypeImpl, InterfaceType](T0.(InterfaceTypeImpl).Interfaces()) {
+			for _, _cv1 := range T0.(InterfaceTypeImpl).Interfaces() {
+				interface_ := any(_cv1).(InterfaceTypeImpl)
 				if this.self.IsSubtypeOf(interface_, T1) {
 					return true
 				}
@@ -105,7 +106,7 @@ func (this *subtypeHelperObj) IsSubtypeOf(T0 TypeImpl, T1 TypeImpl) bool {
 	}
 	if T0_nullability == NullabilitySuffix_none && T0.IsDartCoreNull() {
 		if T1_nullability == NullabilitySuffix_none && rtIs[InterfaceTypeImpl](T1) && T1.(InterfaceTypeImpl).IsDartAsyncFutureOr() {
-			var S TypeImpl = rtConvSlice[TypeImpl, DartType](T1.(InterfaceTypeImpl).TypeArguments())[0]
+			var S TypeImpl = any(T1.(InterfaceTypeImpl).TypeArguments()[0]).(TypeImpl)
 			return this.self.IsSubtypeOf(this.f__nullNone, S)
 		}
 		if T1_nullability == NullabilitySuffix_none && T1.IsDartCoreNull() || T1_nullability == NullabilitySuffix_question {
@@ -117,7 +118,7 @@ func (this *subtypeHelperObj) IsSubtypeOf(T0 TypeImpl, T1 TypeImpl) bool {
 		return false
 	}
 	if T0_nullability == NullabilitySuffix_none && rtIs[InterfaceTypeImpl](T0) && T0.(InterfaceTypeImpl).IsDartAsyncFutureOr() {
-		var S0 TypeImpl = rtConvSlice[TypeImpl, DartType](T0.(InterfaceTypeImpl).TypeArguments())[0]
+		var S0 TypeImpl = any(T0.(InterfaceTypeImpl).TypeArguments()[0]).(TypeImpl)
 		if this.self.IsSubtypeOf(S0, T1) {
 			var FutureS0 InterfaceTypeImpl = this.f__typeProvider.FutureElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, FixedTypeList(S0, nil))
 			return this.self.IsSubtypeOf(FutureS0, T1)
@@ -139,7 +140,7 @@ func (this *subtypeHelperObj) IsSubtypeOf(T0 TypeImpl, T1 TypeImpl) bool {
 		}
 	}
 	if T1_nullability == NullabilitySuffix_none && rtIs[InterfaceTypeImpl](T1) && T1.(InterfaceTypeImpl).IsDartAsyncFutureOr() {
-		var S1 TypeImpl = rtConvSlice[TypeImpl, DartType](T1.(InterfaceTypeImpl).TypeArguments())[0]
+		var S1 TypeImpl = any(T1.(InterfaceTypeImpl).TypeArguments()[0]).(TypeImpl)
 		var FutureS1 InterfaceTypeImpl = this.f__typeProvider.FutureElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, FixedTypeList(S1, nil))
 		if this.self.IsSubtypeOf(T0, FutureS1) {
 			return true
@@ -341,7 +342,8 @@ func (this *subtypeHelperObj) _isInterfaceSubtypeOf(subType InterfaceTypeImpl, s
 	if subType.IsDartCoreFunction() || superType.IsDartCoreFunction() {
 		return false
 	}
-	for _, interface_ := range rtConvSlice[InterfaceTypeImpl, InterfaceType](subElement.AllSupertypes()) {
+	for _, _cv2 := range subElement.AllSupertypes() {
+		interface_ := any(_cv2).(InterfaceTypeImpl)
 		if interface_.Element().(InterfaceElementImpl) == superElement {
 			var substitution MapSubstitution = Substitution_fromInterfaceType(subType)
 			var substitutedInterface InterfaceTypeImpl = substitution.MapInterfaceType(interface_)

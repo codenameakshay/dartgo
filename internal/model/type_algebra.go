@@ -32,7 +32,7 @@ func ReplaceTypeParameters(type_ FunctionTypeImpl, newTypeParameters []TypeParam
 	var typeArguments []TypeParameterTypeImpl = rtCopy(rtMapSeq(newTypeParameters, func(e TypeParameterElementImpl) TypeParameterTypeImpl {
 		return e.Instantiate(NullabilitySuffix_none).(TypeParameterTypeImpl)
 	}))
-	var substitution MapSubstitution = Substitution_fromPairs2(rtConvSlice[TypeParameterElement, TypeParameterElementImpl](rtConvSlice[TypeParameterElementImpl, TypeParameterElement](type_.TypeParameters())), rtConvSlice[DartType, TypeParameterTypeImpl](typeArguments))
+	var substitution MapSubstitution = Substitution_fromPairs2(rtConvSlice[TypeParameterElement, TypeParameterElement](type_.TypeParameters()), rtConvSlice[DartType, TypeParameterTypeImpl](typeArguments))
 	var transformParameter func(p InternalFormalParameterElement) InternalFormalParameterElement
 	transformParameter = func(p InternalFormalParameterElement) InternalFormalParameterElement {
 		var type_ TypeImpl = substitution.SubstituteType(p.Type().(TypeImpl), false)
@@ -536,7 +536,7 @@ func (this *_typeSubstitutorObj) VisitFunctionType(type__in FunctionType) any {
 func (this *_typeSubstitutorObj) VisitInterfaceType(type__in InterfaceType) any {
 	var type_ InterfaceTypeImpl = type__in.(InterfaceTypeImpl)
 	_ = type_
-	if (len(rtConvSlice[TypeImpl, DartType](type_.TypeArguments())) == 0) && rtAsNil[InstantiatedTypeAliasElementImpl](type_.Alias()) == nil {
+	if (len(type_.TypeArguments()) == 0) && rtAsNil[InstantiatedTypeAliasElementImpl](type_.Alias()) == nil {
 		return type_
 	}
 	var before int = this.f_useCounter

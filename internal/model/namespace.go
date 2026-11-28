@@ -107,31 +107,40 @@ func (this *namespaceBuilderObj) CreateImportNamespaceForDirective(combinators [
 
 func (this *namespaceBuilderObj) CreatePublicNamespaceForLibrary(library LibraryElementImpl) Namespace {
 	var definedNames *rtOrderedMap[string, Element] = rtNewOrderedMap[string, Element]()
-	for _, element := range rtConvSlice[ClassElementImpl, ClassElement](library.Classes()) {
+	for _, _cv1 := range library.Classes() {
+		element := any(_cv1).(ClassElementImpl)
 		this.self._addIfPublic(definedNames, element)
 	}
-	for _, element := range rtConvSlice[EnumElementImpl, EnumElement](library.Enums()) {
+	for _, _cv2 := range library.Enums() {
+		element := any(_cv2).(EnumElementImpl)
 		this.self._addIfPublic(definedNames, element)
 	}
-	for _, element := range rtConvSlice[ExtensionElementImpl, ExtensionElement](library.Extensions()) {
+	for _, _cv3 := range library.Extensions() {
+		element := any(_cv3).(ExtensionElementImpl)
 		this.self._addIfPublic(definedNames, element)
 	}
-	for _, element := range rtConvSlice[ExtensionTypeElementImpl, ExtensionTypeElement](library.ExtensionTypes()) {
+	for _, _cv4 := range library.ExtensionTypes() {
+		element := any(_cv4).(ExtensionTypeElementImpl)
 		this.self._addIfPublic(definedNames, element)
 	}
-	for _, element := range rtConvSlice[GetterElementImpl, GetterElement](library.Getters()) {
+	for _, _cv5 := range library.Getters() {
+		element := any(_cv5).(GetterElementImpl)
 		this.self._addIfPublic(definedNames, element)
 	}
-	for _, element := range rtConvSlice[MixinElementImpl, MixinElement](library.Mixins()) {
+	for _, _cv6 := range library.Mixins() {
+		element := any(_cv6).(MixinElementImpl)
 		this.self._addIfPublic(definedNames, element)
 	}
-	for _, element := range rtConvSlice[SetterElementImpl, SetterElement](library.Setters()) {
+	for _, _cv7 := range library.Setters() {
+		element := any(_cv7).(SetterElementImpl)
 		this.self._addIfPublic(definedNames, element)
 	}
-	for _, element := range rtConvSlice[TopLevelFunctionElementImpl, TopLevelFunctionElement](library.TopLevelFunctions()) {
+	for _, _cv8 := range library.TopLevelFunctions() {
+		element := any(_cv8).(TopLevelFunctionElementImpl)
 		this.self._addIfPublic(definedNames, element)
 	}
-	for _, element := range rtConvSlice[TypeAliasElementImpl, TypeAliasElement](library.TypeAliases()) {
+	for _, _cv9 := range library.TypeAliases() {
+		element := any(_cv9).(TypeAliasElementImpl)
 		this.self._addIfPublic(definedNames, element)
 	}
 	if library.IsDartCore() {

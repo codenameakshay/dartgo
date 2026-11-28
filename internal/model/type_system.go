@@ -404,7 +404,8 @@ func (this *typeSystemImplObj) CanBeSubtypeOf(left TypeImpl, right TypeImpl, era
 		}
 		_ = canBeSubtypeOfInterfaces
 		if rtIs[EnumElementImpl](leftElement) {
-			for _, constant := range rtConvSlice[FieldElementImpl, FieldElement](leftElement.(EnumElementImpl).Constants()) {
+			for _, _cv1 := range leftElement.(EnumElementImpl).Constants() {
+				constant := any(_cv1).(FieldElementImpl)
 				var constantType TypeImpl = constant.Type().(TypeImpl)
 				if this.self.IsSubtypeOf(constantType, right.(InterfaceTypeImpl)) {
 					return true
@@ -471,22 +472,22 @@ func (this *typeSystemImplObj) CanBeSubtypeOf(left TypeImpl, right TypeImpl, era
 		}
 	}
 	if rtIs[RecordTypeImpl](left) && rtIs[RecordTypeImpl](right) {
-		if len(rtConvSlice[RecordTypePositionalFieldImpl, RecordTypePositionalField](left.(RecordTypeImpl).PositionalFields())) != len(rtConvSlice[RecordTypePositionalFieldImpl, RecordTypePositionalField](right.(RecordTypeImpl).PositionalFields())) {
+		if len(left.(RecordTypeImpl).PositionalFields()) != len(right.(RecordTypeImpl).PositionalFields()) {
 			return false
 		}
-		for i := 0; i < len(rtConvSlice[RecordTypePositionalFieldImpl, RecordTypePositionalField](left.(RecordTypeImpl).PositionalFields())); i++ {
-			var leftField RecordTypePositionalFieldImpl = rtConvSlice[RecordTypePositionalFieldImpl, RecordTypePositionalField](left.(RecordTypeImpl).PositionalFields())[i]
-			var rightField RecordTypePositionalFieldImpl = rtConvSlice[RecordTypePositionalFieldImpl, RecordTypePositionalField](right.(RecordTypeImpl).PositionalFields())[i]
+		for i := 0; i < len(left.(RecordTypeImpl).PositionalFields()); i++ {
+			var leftField RecordTypePositionalFieldImpl = any(left.(RecordTypeImpl).PositionalFields()[i]).(RecordTypePositionalFieldImpl)
+			var rightField RecordTypePositionalFieldImpl = any(right.(RecordTypeImpl).PositionalFields()[i]).(RecordTypePositionalFieldImpl)
 			if !this.self.CanBeSubtypeOf(leftField.Type().(TypeImpl), rightField.Type().(TypeImpl), eraseTypes) {
 				return false
 			}
 		}
-		if len(rtConvSlice[RecordTypeNamedFieldImpl, RecordTypeNamedField](left.(RecordTypeImpl).NamedFields())) != len(rtConvSlice[RecordTypeNamedFieldImpl, RecordTypeNamedField](right.(RecordTypeImpl).NamedFields())) {
+		if len(left.(RecordTypeImpl).NamedFields()) != len(right.(RecordTypeImpl).NamedFields()) {
 			return false
 		}
-		for i := 0; i < len(rtConvSlice[RecordTypeNamedFieldImpl, RecordTypeNamedField](left.(RecordTypeImpl).NamedFields())); i++ {
-			var leftField RecordTypeNamedFieldImpl = rtConvSlice[RecordTypeNamedFieldImpl, RecordTypeNamedField](left.(RecordTypeImpl).NamedFields())[i]
-			var rightField RecordTypeNamedFieldImpl = rtConvSlice[RecordTypeNamedFieldImpl, RecordTypeNamedField](right.(RecordTypeImpl).NamedFields())[i]
+		for i := 0; i < len(left.(RecordTypeImpl).NamedFields()); i++ {
+			var leftField RecordTypeNamedFieldImpl = any(left.(RecordTypeImpl).NamedFields()[i]).(RecordTypeNamedFieldImpl)
+			var rightField RecordTypeNamedFieldImpl = any(right.(RecordTypeImpl).NamedFields()[i]).(RecordTypeNamedFieldImpl)
 			if leftField.Name() != rightField.Name() {
 				return false
 			}
@@ -527,7 +528,7 @@ func (this *typeSystemImplObj) Factor(T TypeImpl, S TypeImpl) TypeImpl {
 		}
 	}
 	if rtIs[InterfaceTypeImpl](T) && T.(InterfaceTypeImpl).IsDartAsyncFutureOr() {
-		var R TypeImpl = rtConvSlice[TypeImpl, DartType](T.(InterfaceTypeImpl).TypeArguments())[0]
+		var R TypeImpl = any(T.(InterfaceTypeImpl).TypeArguments()[0]).(TypeImpl)
 		var future_R InterfaceTypeImpl = this.f_typeProvider.FutureType(R).(InterfaceTypeImpl)
 		if this.self.IsSubtypeOf(future_R, S) {
 			return this.self.Factor(R, S)
@@ -563,7 +564,7 @@ func (this *typeSystemImplObj) Flatten(T_in DartType) DartType {
 	var futureType TypeImpl = this.self.FutureType(T)
 	if rtIs[InterfaceTypeImpl](futureType) {
 		if futureType.(InterfaceTypeImpl).IsDartAsyncFuture() || futureType.(InterfaceTypeImpl).IsDartAsyncFutureOr() {
-			var S TypeImpl = rtConvSlice[TypeImpl, DartType](futureType.(InterfaceTypeImpl).TypeArguments())[0]
+			var S TypeImpl = any(futureType.(InterfaceTypeImpl).TypeArguments()[0]).(TypeImpl)
 			if futureType.(InterfaceTypeImpl).NullabilitySuffix() == NullabilitySuffix_question {
 				return S.WithNullability(NullabilitySuffix_question)
 			}
@@ -575,7 +576,7 @@ func (this *typeSystemImplObj) Flatten(T_in DartType) DartType {
 
 func (this *typeSystemImplObj) FutureOrBase(type_ TypeImpl) TypeImpl {
 	if rtIs[InterfaceTypeImpl](type_) && type_.(InterfaceTypeImpl).IsDartAsyncFutureOr() {
-		return this.self.FutureOrBase(rtConvSlice[TypeImpl, DartType](type_.(InterfaceTypeImpl).TypeArguments())[0])
+		return this.self.FutureOrBase(any(type_.(InterfaceTypeImpl).TypeArguments()[0]).(TypeImpl))
 	}
 	return type_
 }
@@ -599,7 +600,7 @@ func (this *typeSystemImplObj) FutureValueType(T_in DartType) DartType {
 	}
 	if rtIs[InterfaceTypeImpl](T) {
 		if T.(InterfaceTypeImpl).IsDartAsyncFuture() || T.(InterfaceTypeImpl).IsDartAsyncFutureOr() {
-			return rtConvSlice[TypeImpl, DartType](T.(InterfaceTypeImpl).TypeArguments())[0]
+			return any(T.(InterfaceTypeImpl).TypeArguments()[0]).(TypeImpl)
 		}
 	}
 	if rtIs[DynamicTypeImpl](T) {
@@ -627,7 +628,7 @@ func (this *typeSystemImplObj) GatherMixinSupertypeConstraintsForInference(mixin
 		}
 	}
 	return rtCopy(rtWhere(candidates, func(type_ InterfaceTypeImpl) bool {
-		return (len(rtConvSlice[TypeParameterElementImpl, TypeParameterElement](type_.Element().(InterfaceElementImpl).TypeParameters())) > 0)
+		return (len(type_.Element().(InterfaceElementImpl).TypeParameters()) > 0)
 	}))
 }
 
@@ -716,12 +717,12 @@ func (this *typeSystemImplObj) GreatestLowerBound(T1_in DartType, T2_in DartType
 }
 
 func (this *typeSystemImplObj) InferFunctionTypeInstantiation(contextType FunctionTypeImpl, fnType FunctionTypeImpl, dataForTesting TypeConstraintGenerationDataForTesting, diagnosticReporter DiagnosticReporter, errorNode AstNode, genericMetadataIsEnabled bool, inferenceUsingBoundsIsEnabled bool, nodeForTesting AstNodeImpl, strictCasts bool, strictInference bool, typeSystemOperations TypeSystemOperations) []TypeImpl {
-	if (len(rtConvSlice[TypeParameterElementImpl, TypeParameterElement](contextType.TypeParameters())) > 0) || (len(rtConvSlice[TypeParameterElementImpl, TypeParameterElement](fnType.TypeParameters())) == 0) {
+	if (len(contextType.TypeParameters()) > 0) || (len(fnType.TypeParameters()) == 0) {
 		return []TypeImpl{}
 	}
 	func() {
 		if _t521 := InferenceLogWriter(); _t521 != nil {
-			_t521.EnterGenericInference(rtConvSlice[flow.SharedTypeParameter, TypeParameterElementImpl](rtConvSlice[TypeParameterElementImpl, TypeParameterElement](fnType.TypeParameters())), fnType)
+			_t521.EnterGenericInference(rtConvSlice[flow.SharedTypeParameter, TypeParameterElement](fnType.TypeParameters()), fnType)
 		}
 	}()
 	var inferrer GenericInferrer = NewGenericInferrer(this.self, rtConvSlice[TypeParameterElementImpl, TypeParameterElement](fnType.TypeParameters()), dataForTesting, diagnosticReporter, errorNode, genericMetadataIsEnabled, inferenceUsingBoundsIsEnabled, strictInference, typeSystemOperations)
@@ -1056,8 +1057,8 @@ func (this *typeSystemImplObj) IsMoreTop(T TypeImpl, S TypeImpl) bool {
 		return false
 	}
 	if rtIs[InterfaceTypeImpl](T) && T.(InterfaceTypeImpl).IsDartAsyncFutureOr() && rtIs[InterfaceTypeImpl](S) && S.(InterfaceTypeImpl).IsDartAsyncFutureOr() {
-		var T2 TypeImpl = rtConvSlice[TypeImpl, DartType](T.(InterfaceTypeImpl).TypeArguments())[0]
-		var S2 TypeImpl = rtConvSlice[TypeImpl, DartType](S.(InterfaceTypeImpl).TypeArguments())[0]
+		var T2 TypeImpl = any(T.(InterfaceTypeImpl).TypeArguments()[0]).(TypeImpl)
+		var S2 TypeImpl = any(S.(InterfaceTypeImpl).TypeArguments()[0]).(TypeImpl)
 		return this.self.IsMoreTop(T2, S2)
 	}
 	return false
@@ -1072,10 +1073,10 @@ func (this *typeSystemImplObj) IsNonNullable(type_ DartType) bool {
 		return false
 	} else if rtIs[InterfaceTypeImpl](type_) {
 		if type_.(InterfaceTypeImpl).IsDartAsyncFutureOr() {
-			return this.self.IsNonNullable(rtConvSlice[TypeImpl, DartType](type_.(InterfaceTypeImpl).TypeArguments())[0])
+			return this.self.IsNonNullable(any(type_.(InterfaceTypeImpl).TypeArguments()[0]).(TypeImpl))
 		}
 		if rtIs[ExtensionTypeElement](type_.(InterfaceTypeImpl).Element().(InterfaceElementImpl)) {
-			return (len(rtConvSlice[InterfaceTypeImpl, InterfaceType](type_.(InterfaceTypeImpl).Interfaces())) > 0)
+			return (len(type_.(InterfaceTypeImpl).Interfaces()) > 0)
 		}
 	} else if rtIs[TypeParameterType](type_) {
 		var bound DartType = type_.(TypeParameterType).Element().(TypeParameterElement).Bound()
@@ -1105,7 +1106,7 @@ func (this *typeSystemImplObj) IsNullable(type_ DartType) bool {
 		return true
 	} else if rtIs[InterfaceTypeImpl](type_) {
 		if type_.(InterfaceTypeImpl).IsDartAsyncFutureOr() {
-			return this.self.IsNullable(rtConvSlice[TypeImpl, DartType](type_.(InterfaceTypeImpl).TypeArguments())[0])
+			return this.self.IsNullable(any(type_.(InterfaceTypeImpl).TypeArguments()[0]).(TypeImpl))
 		}
 	}
 	return false
@@ -1119,7 +1120,7 @@ func (this *typeSystemImplObj) IsObject(type_ TypeImpl) bool {
 		return true
 	}
 	if rtIs[InterfaceTypeImpl](type_) && type_.(InterfaceTypeImpl).IsDartAsyncFutureOr() {
-		var T TypeImpl = rtConvSlice[TypeImpl, DartType](type_.(InterfaceTypeImpl).TypeArguments())[0]
+		var T TypeImpl = any(type_.(InterfaceTypeImpl).TypeArguments()[0]).(TypeImpl)
 		return this.self.IsObject(T)
 	}
 	return false
@@ -1140,10 +1141,10 @@ func (this *typeSystemImplObj) IsStrictlyNonNullable(type_ DartType) bool {
 		return false
 	} else if rtIs[InterfaceTypeImpl](type_) {
 		if type_.(InterfaceTypeImpl).IsDartAsyncFutureOr() {
-			return this.self.IsStrictlyNonNullable(rtConvSlice[TypeImpl, DartType](type_.(InterfaceTypeImpl).TypeArguments())[0])
+			return this.self.IsStrictlyNonNullable(any(type_.(InterfaceTypeImpl).TypeArguments()[0]).(TypeImpl))
 		}
 		if rtIs[ExtensionTypeElement](type_.(InterfaceTypeImpl).Element().(InterfaceElementImpl)) {
-			return (len(rtConvSlice[InterfaceTypeImpl, InterfaceType](type_.(InterfaceTypeImpl).Interfaces())) > 0)
+			return (len(type_.(InterfaceTypeImpl).Interfaces()) > 0)
 		}
 	} else if rtIs[TypeParameterType](type_) {
 		return this.self.IsStrictlyNonNullable(type_.(TypeParameterType).Bound())
@@ -1175,7 +1176,7 @@ func (this *typeSystemImplObj) IsTop(type_ TypeImpl) bool {
 		return this.self.IsTop(T) || this.self.IsObject(T)
 	}
 	if rtIs[InterfaceTypeImpl](type_) && type_.(InterfaceTypeImpl).IsDartAsyncFutureOr() {
-		var T TypeImpl = rtConvSlice[TypeImpl, DartType](type_.(InterfaceTypeImpl).TypeArguments())[0]
+		var T TypeImpl = any(type_.(InterfaceTypeImpl).TypeArguments()[0]).(TypeImpl)
 		return this.self.IsTop(T)
 	}
 	return false
@@ -1400,7 +1401,7 @@ func (this *typeSystemImplObj) UnionFreeType(type_ TypeImpl) TypeImpl {
 		return this.self.UnionFreeType(type_.WithNullability(NullabilitySuffix_none))
 	}
 	if rtIs[InterfaceTypeImpl](type_) && type_.(InterfaceTypeImpl).IsDartAsyncFutureOr() {
-		return this.self.UnionFreeType(rtConvSlice[TypeImpl, DartType](type_.(InterfaceTypeImpl).TypeArguments())[0])
+		return this.self.UnionFreeType(any(type_.(InterfaceTypeImpl).TypeArguments()[0]).(TypeImpl))
 	}
 	return type_
 }
