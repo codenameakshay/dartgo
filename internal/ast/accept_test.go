@@ -3,6 +3,7 @@ package ast
 import (
 	"fmt"
 	"slices"
+	"sync"
 	"testing"
 
 	"github.com/codenameakshay/dartgo/internal/scanner"
@@ -112,6 +113,53 @@ func TestAcceptShapes(t *testing.T) {
 		}
 	}()
 	dummyBlock(false).Accept(anyV{})
+}
+
+type genericVisitor[T comparable] struct{ result T }
+
+func (v *genericVisitor[T]) VisitSimpleIdentifier(*SimpleIdentifier) any { return v.result }
+
+type promotedVisitor[T comparable] struct{ *genericVisitor[T] }
+
+type variadicContextVisitor struct{}
+
+func (variadicContextVisitor) VisitSimpleIdentifier(_ *SimpleIdentifier, ctx *int, flags ...string) bool {
+	return ctx == nil && len(flags) == 0
+}
+
+func TestAcceptDefaultsVariadicContext(t *testing.T) {
+	id := dummySimpleIdentifier(false)
+	for range 2 {
+		if got := id.Accept(variadicContextVisitor{}); got != true {
+			t.Errorf("default context = %v, want true", got)
+		}
+	}
+}
+
+func TestAcceptConcurrentPromotedGenericMethods(t *testing.T) {
+	id := dummySimpleIdentifier(false)
+	var workers sync.WaitGroup
+	start := make(chan struct{})
+	for i := range 32 {
+		workers.Add(1)
+		go func() {
+			defer workers.Done()
+			v := promotedVisitor[int]{&genericVisitor[int]{result: i}}
+			s := fmt.Sprint(i)
+			w := promotedVisitor[string]{&genericVisitor[string]{result: s}}
+			<-start
+			for range 10 {
+				if got := id.Accept(v); got != i {
+					t.Errorf("promoted int method = %v, want %d", got, i)
+				}
+				if got := id.Accept(w); got != s {
+					t.Errorf("promoted string method = %v, want %q", got, s)
+				}
+			}
+		}()
+	}
+	close(start)
+	workers.Wait()
 }
 
 func BenchmarkAcceptVoid(b *testing.B) {
