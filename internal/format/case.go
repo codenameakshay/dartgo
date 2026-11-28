@@ -39,16 +39,15 @@ func NewCaseExpressionPiece(pattern, guard, arrow, body Piece, canBlockSplitPatt
 	return p
 }
 
+var caseExpressionPieceStates = [...][]State{
+	0: {caseExpressionPieceBeforeBody},
+	1: {caseExpressionPieceBlockSplitBody, caseExpressionPieceBeforeBody},
+	2: {caseExpressionPieceBeforeBody, caseExpressionPieceBeforeWhenAndBody},
+	3: {caseExpressionPieceBlockSplitBody, caseExpressionPieceBeforeBody, caseExpressionPieceBeforeWhenAndBody},
+}
+
 func (p *CaseExpressionPiece) AdditionalStates() []State {
-	var states []State
-	if p.CanBlockSplitBody {
-		states = append(states, caseExpressionPieceBlockSplitBody)
-	}
-	states = append(states, caseExpressionPieceBeforeBody)
-	if p.Guard != nil {
-		states = append(states, caseExpressionPieceBeforeWhenAndBody)
-	}
-	return states
+	return caseExpressionPieceStates[b2i(p.CanBlockSplitBody)<<0+b2i(p.Guard != nil)<<1]
 }
 
 func (p *CaseExpressionPiece) AllowedChildShapes(state State, child Piece) ShapeSet {

@@ -72,7 +72,7 @@ type CodeWriter struct {
 	softCharacters    int
 
 	indentStack  []indentLevel
-	pieceFormats []*formatState
+	pieceFormats []formatState
 
 	foundExpandLine bool
 	expandPieces    []Piece
@@ -83,15 +83,35 @@ type CodeWriter struct {
 }
 
 func NewCodeWriter(pageWidth, leadingIndent, subsequentIndent int, cache *SolutionCache, solution *Solution) *CodeWriter {
-	w := &CodeWriter{
-		pageWidth:      pageWidth,
-		cache:          cache,
-		solution:       solution,
-		code:           NewGroupCode(leadingIndent),
-		pendingIndent:  leadingIndent,
-		column:         leadingIndent,
-		currentLineSet: map[Piece]struct{}{},
+	return cache.acquireWriter(pageWidth, leadingIndent, subsequentIndent, solution)
+}
+
+func (c *SolutionCache) acquireWriter(pageWidth, leadingIndent, subsequentIndent int, solution *Solution) *CodeWriter {
+	var w *CodeWriter
+	if n := len(c.writers); n > 0 {
+		w = c.writers[n-1]
+		c.writers = c.writers[:n-1]
+		*w = CodeWriter{
+			indentStack:           w.indentStack[:0],
+			pieceFormats:          w.pieceFormats[:0],
+			currentUnsolvedPieces: w.currentUnsolvedPieces[:0],
+			currentLinePieces:     w.currentLinePieces[:0],
+			currentLineSet:        w.currentLineSet,
+		}
+		clear(w.currentLineSet)
+	} else {
+		w = &CodeWriter{
+			indentStack:    make([]indentLevel, 0, 16),
+			pieceFormats:   make([]formatState, 0, 16),
+			currentLineSet: map[Piece]struct{}{},
+		}
 	}
+	w.pageWidth = pageWidth
+	w.cache = c
+	w.solution = solution
+	w.code = NewGroupCode(leadingIndent)
+	w.pendingIndent = leadingIndent
+	w.column = leadingIndent
 	w.indentStack = append(w.indentStack, indentLevel{IndentNone, leadingIndent, 0})
 	if subsequentIndent > leadingIndent {
 		w.indentStack = append(w.indentStack, indentLevel{IndentNone, subsequentIndent, 0})
@@ -192,7 +212,7 @@ func (w *CodeWriter) Newline(blank, flushLeft bool) {
 
 func (w *CodeWriter) Whitespace(ws Whitespace, flushLeft bool) {
 	if ws == WhitespaceNewline || ws == WhitespaceBlankLine {
-		w.applyNewlineToShape(w.pieceFormats[len(w.pieceFormats)-1], ShapeOther)
+		w.applyNewlineToShape(&w.pieceFormats[len(w.pieceFormats)-1], ShapeOther)
 		if flushLeft {
 			w.pendingIndent = 0
 		} else {
@@ -214,7 +234,7 @@ func (w *CodeWriter) Format(piece Piece, separate bool) {
 }
 
 func (w *CodeWriter) formatSeparate(piece Piece) {
-	solution := w.cache.Find(piece, w.solution.PieceStateIfBound(piece), w.pageWidth, w.pendingIndent, w.lastIndent().spaces)
+	solution := w.cache.Find(piece, w.solution, w.pageWidth, w.pendingIndent, w.lastIndent().spaces)
 	w.pendingIndent = 0
 	w.flushWhitespace()
 	w.solution.MergeSubtree(solution)
@@ -230,7 +250,7 @@ func (w *CodeWriter) formatInline(piece Piece) {
 		w.currentUnsolvedPieces = append(w.currentUnsolvedPieces, piece)
 	}
 
-	w.pieceFormats = append(w.pieceFormats, &formatState{piece: piece, shape: ShapeInline, mode: ShapeModeMerge})
+	w.pieceFormats = append(w.pieceFormats, formatState{piece: piece, shape: ShapeInline, mode: ShapeModeMerge})
 	piece.Format(w, w.solution.PieceState(piece))
 	child := w.pieceFormats[len(w.pieceFormats)-1]
 	w.pieceFormats = w.pieceFormats[:len(w.pieceFormats)-1]
@@ -240,7 +260,7 @@ func (w *CodeWriter) formatInline(piece Piece) {
 	}
 
 	if len(w.pieceFormats) > 0 {
-		parent := w.pieceFormats[len(w.pieceFormats)-1]
+		parent := &w.pieceFormats[len(w.pieceFormats)-1]
 		allowed := parent.piece.AllowedChildShapes(w.solution.PieceState(parent.piece), child.piece)
 		var invalid bool
 		if w.cache.Style.Is3Dot7() {

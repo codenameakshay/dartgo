@@ -55,7 +55,7 @@ func NewForInPiece(variable, sequence Piece, canBlockSplitSequence, is3Dot7 bool
 	return p
 }
 
-func (p *ForInPiece) AdditionalStates() []State { return []State{StateSplit} }
+func (p *ForInPiece) AdditionalStates() []State { return splitOnlyStates }
 
 func (p *ForInPiece) Format(writer *CodeWriter, state State) {
 	if state == StateSplit {

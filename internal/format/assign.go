@@ -29,8 +29,10 @@ func NewAssignPiece(left, right Piece, avoidSplit bool) *AssignPiece {
 	return p
 }
 
+var assignPieceStates = []State{assignPieceBlockOrHeadlineSplitRight, assignPieceBlockSplitLeft, StateSplit}
+
 func (p *AssignPiece) AdditionalStates() []State {
-	return []State{assignPieceBlockOrHeadlineSplitRight, assignPieceBlockSplitLeft, StateSplit}
+	return assignPieceStates
 }
 
 func (p *AssignPiece) StateCost(state State) int {

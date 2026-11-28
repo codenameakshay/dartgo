@@ -37,16 +37,13 @@ func NewIfCasePiece(value, pattern, guard Piece, canBlockSplitPattern, canBlockF
 	return p
 }
 
+var ifCasePieceStates = [...][]State{
+	0: {IfCasePieceBeforeCase},
+	1: {IfCasePieceBeforeWhen, IfCasePieceBeforeCase, IfCasePieceBeforeCaseAndWhen},
+}
+
 func (p *IfCasePiece) AdditionalStates() []State {
-	var states []State
-	if p.Guard != nil {
-		states = append(states, IfCasePieceBeforeWhen)
-	}
-	states = append(states, IfCasePieceBeforeCase)
-	if p.Guard != nil {
-		states = append(states, IfCasePieceBeforeCaseAndWhen)
-	}
-	return states
+	return ifCasePieceStates[b2i(p.Guard != nil)<<0]
 }
 
 func (p *IfCasePiece) AllowedChildShapes(state State, child Piece) ShapeSet {

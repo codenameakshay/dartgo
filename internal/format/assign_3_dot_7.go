@@ -36,15 +36,15 @@ func NewAssignPiece3Dot7(operator, right, left Piece, canBlockSplitLeft, canBloc
 	return p
 }
 
+var assignPiece3Dot7States = [...][]State{
+	0: {AssignPiece3Dot7AtOperator},
+	1: {AssignPiece3Dot7BlockSplitLeft, AssignPiece3Dot7AtOperator},
+	2: {AssignPiece3Dot7BlockSplitRight, AssignPiece3Dot7AtOperator},
+	3: {AssignPiece3Dot7BlockSplitLeft, AssignPiece3Dot7BlockSplitRight, AssignPiece3Dot7AtOperator},
+}
+
 func (p *AssignPiece3Dot7) AdditionalStates() []State {
-	var states []State
-	if p.CanBlockSplitLeft {
-		states = append(states, AssignPiece3Dot7BlockSplitLeft)
-	}
-	if p.CanBlockSplitRight {
-		states = append(states, AssignPiece3Dot7BlockSplitRight)
-	}
-	return append(states, AssignPiece3Dot7AtOperator)
+	return assignPiece3Dot7States[b2i(p.CanBlockSplitLeft)<<0+b2i(p.CanBlockSplitRight)<<1]
 }
 
 func (p *AssignPiece3Dot7) StateCost(state State) int {
@@ -57,7 +57,7 @@ func (p *AssignPiece3Dot7) StateCost(state State) int {
 
 func (p *AssignPiece3Dot7) ApplyConstraints(state State, constrain Constrain) {
 	if state == AssignPiece3Dot7BlockSplitLeft {
-		constrain(p.Left, StateSplit)
+		constrain.constrain(p.Left, StateSplit)
 	}
 }
 

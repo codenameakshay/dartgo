@@ -68,14 +68,14 @@ func (p *ListPiece) HasBlockElement() bool {
 	return false
 }
 
-func (p *ListPiece) AdditionalStates() []State { return []State{StateSplit} }
+func (p *ListPiece) AdditionalStates() []State { return splitOnlyStates }
 
 func (p *ListPiece) ApplyConstraints(state State, constrain Constrain) {
 	if p.Style.Commas == CommasTrailing && p.LastNonCommentElement != -1 {
 		if state == StateSplit {
-			constrain(p.Elements[p.LastNonCommentElement], ListElementPieceAppendComma)
+			constrain.constrain(p.Elements[p.LastNonCommentElement], ListElementPieceAppendComma)
 		} else {
-			constrain(p.Elements[p.LastNonCommentElement], StateUnsplit)
+			constrain.constrain(p.Elements[p.LastNonCommentElement], StateUnsplit)
 		}
 	}
 }

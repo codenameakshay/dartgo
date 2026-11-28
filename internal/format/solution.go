@@ -47,26 +47,30 @@ func (s *Solution) TryBindByPageWidth(piece Piece, pageWidth int) bool {
 }
 
 func (s *Solution) PieceState(piece Piece) State {
-	if st := s.PieceStateIfBound(piece); st != nil {
-		return *st
+	if st, ok := s.PieceStateIfBound(piece); ok {
+		return st
 	}
 	return StateUnsplit
 }
 
-func (s *Solution) PieceStateIfBound(piece Piece) *State {
+func (s *Solution) PieceStateIfBound(piece Piece) (State, bool) {
 	if p := piece.PinnedState(); p != nil {
-		return p
+		return *p, true
 	}
 	for n := s.pieceStates; n != nil; n = n.parent {
 		if n.piece == piece {
-			st := n.state
-			return &st
+			return n.state, true
 		}
 	}
-	return nil
+	return State{}, false
 }
 
-func (s *Solution) IsBound(piece Piece) bool { return s.PieceStateIfBound(piece) != nil }
+func (s *Solution) IsBound(piece Piece) bool {
+	_, ok := s.PieceStateIfBound(piece)
+	return ok
+}
+
+func (s *Solution) constrain(other Piece, st State) { s.bind(other, st) }
 
 func (s *Solution) AddOverflow(overflow int) { s.overflow += overflow }
 
@@ -155,18 +159,19 @@ func (s *Solution) format(cache *SolutionCache, root Piece, pageWidth, leadingIn
 	writer := NewCodeWriter(pageWidth, leadingIndent, subsequentIndent, cache, s)
 	writer.Format(root, false)
 	s.code, s.expandPieces = writer.Finish()
+	cache.writers = append(cache.writers, writer)
 }
 
 func (s *Solution) bind(piece Piece, state State) {
 	if s.isDeadEnd {
 		return
 	}
-	bound := s.PieceStateIfBound(piece)
+	bound, isBound := s.PieceStateIfBound(piece)
 	switch {
-	case bound == nil:
+	case !isBound:
 		s.cost += piece.StateCost(state)
 		s.pieceStates = &stateNode{piece, state, s.pieceStates}
-		piece.ApplyConstraints(state, func(other Piece, st State) { s.bind(other, st) })
+		piece.ApplyConstraints(state, s)
 		if !s.isDeadEnd {
 			piece.ForEachChild(func(child Piece) {
 				if s.isDeadEnd {
@@ -178,7 +183,7 @@ func (s *Solution) bind(piece Piece, state State) {
 				}
 			})
 		}
-	case *bound != state:
+	case bound != state:
 		s.isDeadEnd = true
 		s.isValid = false
 	}
@@ -189,8 +194,8 @@ func (s *Solution) constrainOffspring(piece Piece) {
 		if s.isDeadEnd {
 			break
 		}
-		if bound := s.PieceStateIfBound(offspring); bound != nil {
-			if offspring.ContainsNewline(*bound) {
+		if bound, ok := s.PieceStateIfBound(offspring); ok {
+			if offspring.ContainsNewline(bound) {
 				s.isDeadEnd = true
 				s.isValid = false
 			}
