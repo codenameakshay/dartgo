@@ -13,7 +13,7 @@ import (
 )
 
 func init() {
-	linkGraph = func(g *libgraph.Graph, parse func(*libgraph.File) *ast.CompilationUnit) (map[string]string, error) {
+	linkGraph = func(g *libgraph.Graph, parse func(*libgraph.File) *ast.CompilationUnit, want map[string]bool) (map[string]string, error) {
 		t0 := time.Now()
 		res, err := link.LinkProject(g, link.ParseFunc(parse))
 		if err != nil {
@@ -22,6 +22,9 @@ func init() {
 		t1 := time.Now()
 		texts := make(map[string]string, len(res.Libraries))
 		for uri, lib := range res.Libraries {
+			if want != nil && !want[uri] {
+				continue
+			}
 			texts[uri] = oracleprint.LibraryText(lib, oracleprint.OracleConfig())
 		}
 		if os.Getenv("DARTGO_ELEMENTS_STATS") != "" {

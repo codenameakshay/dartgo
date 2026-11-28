@@ -19,9 +19,9 @@ import (
 	"github.com/codenameakshay/dartgo/internal/project"
 )
 
-// linkGraph links every library of g and returns the oracle element text of each
-// library file by URI. It is set by elements_link.go.
-var linkGraph func(g *libgraph.Graph, parse func(*libgraph.File) *ast.CompilationUnit) (map[string]string, error)
+// linkGraph links every library of g and returns the oracle element text by URI of
+// the libraries in want (all of them when want is nil). It is set by elements_link.go.
+var linkGraph func(g *libgraph.Graph, parse func(*libgraph.File) *ast.CompilationUnit, want map[string]bool) (map[string]string, error)
 
 // elementsLinkModeDefault is the parse mode `dartgo elements` uses without a flag.
 // ponytail: full-parse equivalence holds on the gate fixtures and the damaged corpus (tool/elements-linkmode.sh).
@@ -214,16 +214,23 @@ func elementsFiles(root, only, sdk string, declared map[string]string, linkMode 
 		g := libgraph.New(ctx)
 		g.Discover(analyzed)
 		seen := map[*libgraph.File]bool{}
+		want := map[string]bool{}
 		var libs []*libgraph.File
 		for _, path := range analyzed {
 			if lib := g.AnalysisLibraryOf(g.Add(path)); !lib.IsPart() && !seen[lib] {
 				seen[lib] = true
 				libs = append(libs, lib)
+				want[lib.URI.String()] = true
+			}
+		}
+		for _, path := range analyzed {
+			if f := g.Add(path); f.IsLibrary() {
+				want[f.URI.String()] = true
 			}
 		}
 		slices.SortFunc(libs, func(a, b *libgraph.File) int { return project.CompareDartStrings(a.Path, b.Path) })
 		g.ComputeCycles(libs)
-		texts, err := linkGraph(g, elementsParse(linkMode))
+		texts, err := linkGraph(g, elementsParse(linkMode), want)
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", cr.Root, err)
 		}
