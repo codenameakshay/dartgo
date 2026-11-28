@@ -114,24 +114,25 @@ func (p *Packages) PackageForPath(path string) *Package {
 
 // ParsePackagesFile is parsePackageConfigJsonFile: a file the package_config library rejects reads as empty.
 func ParsePackagesFile(path string) *Packages {
-	cfg, err := ReadPackageConfig(path)
+	cfg, err := readPackageConfig(path, true)
 	if err != nil {
 		return &Packages{}
 	}
-	out := &Packages{}
-	index := map[string]int{}
-	for _, p := range cfg.Pkgs {
-		if p.Invalid != "" {
+	names := map[string]bool{}
+	for i, p := range cfg.Pkgs {
+		if names[p.Name] {
 			return &Packages{}
 		}
-		if i, ok := index[p.Name]; ok {
-			out.List[i] = p
-			continue
+		names[p.Name] = true
+		for _, other := range cfg.Pkgs[:i] {
+			if p.Root == other.Root ||
+				Within(p.Root, other.Root) && OrWithin(other.Root, p.LibDir()) ||
+				Within(other.Root, p.Root) && OrWithin(p.Root, other.LibDir()) {
+				return &Packages{}
+			}
 		}
-		index[p.Name] = len(out.List)
-		out.List = append(out.List, p)
 	}
-	return out
+	return &Packages{List: cfg.Pkgs}
 }
 
 // WSPackage is the package of a workspace a file belongs to.
