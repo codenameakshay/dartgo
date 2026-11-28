@@ -490,7 +490,7 @@ extension SemAccess on Sem {
       final c = curClass;
       if (c != null && isField && owner is InterfaceElement && embeds(c, owner) && !v.isAbstract && c is! EnumElement) {
         final n = '$thisName.${field(name)}';
-        return Place(n, (x) => '$n = $x', wt, simple: true, lockOwner: typeName(owner.name!));
+        return Place(n, (x) => '$n = ${storeList(v, x)}', wt, simple: true, lockOwner: typeName(owner.name!));
       }
       final t = curExt != null ? thisName : thisRef();
       return Place('$t.${member(name)}()', (x) => '$t.${setter(name)}($x)', wt);
@@ -720,16 +720,27 @@ extension SemAccess on Sem {
     for (final p in canonEl(params)) {
       if (p.isPositional) {
         if (pi < positional.length) {
-          out.add(exprAs(positional[pi++], instType(p, inst)));
+          out.add(byRef(p) ? refArg(positional[pi++], instType(p, inst)) : exprAs(positional[pi++], instType(p, inst)));
         } else {
           out.add(defaultOf(p));
         }
       } else {
         final v = named[p.name];
-        out.add(v != null ? exprAs(v, instType(p, inst)) : defaultOf(p));
+        out.add(v != null ? (byRef(p) ? refArg(v, instType(p, inst)) : exprAs(v, instType(p, inst))) : (byRef(p) ? 'nil' : defaultOf(p)));
       }
     }
     return out.join(', ');
+  }
+
+  /// A list parameter that the function grows or shrinks is passed as a pointer to the caller's slice.
+  bool byRef(FormalParameterElement p) => mutatedParams.contains(AliasScan.paramKey(p));
+
+  String refArg(Expression e, DartType? t) {
+    final x = strip(e);
+    if (x is NullLiteral) return 'nil';
+    final lv = lvalueTextOrNull(x);
+    if (lv != null) return '&$lv';
+    return 'rtPtr(${exprAs(e, t)})';
   }
 
   String argExpr(Expression e, FormalParameterElement p) => exprAs(e, p.type);

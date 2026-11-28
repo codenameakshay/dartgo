@@ -7,6 +7,7 @@ import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
 
 import '../names.dart';
+import 'alias.dart' show AliasSite, AliasScan;
 import 'unit.dart';
 import 'package:analyzer/src/dart/element/type.dart' show TypeImpl;
 
@@ -237,6 +238,15 @@ class Sem {
 
   /// Classes that declare a field filled lazily with `??=`: their objects carry the lock of that cache.
   final Set<String> lazyOwners = {};
+
+  /// `name.param` of the list parameters that their function grows or shrinks.
+  final Set<String> mutatedParams = {};
+  final List<AliasSite> aliasSites = [];
+  final Set<String> reassignedParams = {};
+  final Set<String> aliasFields = {};
+
+  /// A list stored into a field that is later grown in place: the stored slice gets no spare capacity, so growing it never writes into the storer's backing array.
+  String storeList(Element? f, String value) => f is FieldElement && aliasFields.contains(AliasScan.fieldKey(f)) ? 'rtClip($value)' : value;
 
   void computeHashed() {
     for (final el in oursEls.values) {

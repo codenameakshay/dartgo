@@ -13,6 +13,7 @@ import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 
+import '../lib/sem/alias.dart';
 import '../lib/sem/decl.dart';
 import '../lib/sem/sem.dart';
 import '../lib/sem/unit.dart';
@@ -76,6 +77,14 @@ Future<void> main(List<String> argv) async {
     }
   }
 
+  final scan = AliasScan(sem.mutatedParams, sem.aliasSites);
+  for (final e in units.entries) {
+    e.value.accept(scan);
+  }
+  scan.classify();
+  scan.closeForwards();
+  sem.reassignedParams.addAll(scan.reassignedParams);
+  sem.aliasFields.addAll(scan.aliasFields);
   sem.computeWide();
   sem.computeHashed();
   final byFile = <SrcFile, List<Chunk>>{};
@@ -176,6 +185,7 @@ Future<void> main(List<String> argv) async {
     if (seen.add(n)) notes.writeln(n);
   }
   File('$outDir/translation-notes.txt').writeAsStringSync(notes.toString() + stats.toString());
+  File('$outDir/alias-sites.txt').writeAsStringSync(([for (final a in sem.aliasSites) a.toString()]..sort()).join('\n') + '\n');
   final miss = sem.missing.entries.map((e) => '${e.key}\t${e.value}').toList()..sort();
   File('$outDir/missing-types.txt').writeAsStringSync('${miss.join('\n')}\n');
   stderr.writeln('${spec.name}: $total declarations, $clean without translation notes, ${sem.missing.length} untranslated types');

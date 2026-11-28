@@ -206,7 +206,7 @@ func NewHasNonExtensionAndExtensionMemberConflict(extension []InternalExecutable
 }
 
 type InheritanceManager3 interface {
-	CombineSignatureTypes(candidates []InternalExecutableElement, conflicts []Conflict, name Name, typeSystem TypeSystemImpl) FunctionTypeImpl
+	CombineSignatureTypes(candidates []InternalExecutableElement, conflicts_p *[]Conflict, name Name, typeSystem TypeSystemImpl) FunctionTypeImpl
 	GetInherited(element InterfaceElement, name Name) InternalExecutableElement
 	GetInheritedConcreteMap(element InterfaceElement) *rtHashMap[Name, InternalExecutableElement]
 	GetInheritedMap(element InterfaceElement) *rtHashMap[Name, InternalExecutableElement]
@@ -219,8 +219,8 @@ type InheritanceManager3 interface {
 	_addImplemented(implemented *rtHashMap[Name, InternalExecutableElement], element InterfaceElementImpl)
 	_addMixinMembers(implemented *rtHashMap[Name, InternalExecutableElement], mixin Interface, substitution MapSubstitution)
 	_checkForGetterMethodConflict(name Name, candidates []InternalExecutableElement) Conflict
-	_combineSignatures(candidates []InternalExecutableElement, conflicts []Conflict, name Name, targetClass InterfaceElementImpl) InternalExecutableElement
-	_combineSignaturesImpl(candidates []InternalExecutableElement, conflicts []Conflict, name Name, targetClass InterfaceElementImpl) InternalExecutableElement
+	_combineSignatures(candidates []InternalExecutableElement, conflicts_p *[]Conflict, name Name, targetClass InterfaceElementImpl) InternalExecutableElement
+	_combineSignaturesImpl(candidates []InternalExecutableElement, conflicts_p *[]Conflict, name Name, targetClass InterfaceElementImpl) InternalExecutableElement
 	_findMostSpecificFromNamedCandidates(targetClass InterfaceElementImpl, map_ *rtHashMap[Name, InternalExecutableElement], namedCandidates *rtHashMap[Name, []InternalExecutableElement]) []Conflict
 	_getInterface(element InterfaceElement) Interface
 	_getInterfaceClass(element InterfaceElementImpl) Interface
@@ -271,7 +271,16 @@ func NewInheritanceManager3() InheritanceManager3 {
 
 var InheritanceManager3__noSuchMethodName Name = NewName(nil, MethodElement_NO_SUCH_METHOD_METHOD_NAME)
 
-func (this *inheritanceManager3Obj) CombineSignatureTypes(candidates []InternalExecutableElement, conflicts []Conflict, name Name, typeSystem TypeSystemImpl) FunctionTypeImpl {
+func (this *inheritanceManager3Obj) CombineSignatureTypes(candidates []InternalExecutableElement, conflicts_p *[]Conflict, name Name, typeSystem TypeSystemImpl) FunctionTypeImpl {
+	var conflicts []Conflict
+	if conflicts_p != nil {
+		conflicts = *conflicts_p
+	}
+	defer func() {
+		if conflicts_p != nil {
+			*conflicts_p = conflicts
+		}
+	}()
 	if len(candidates) == 1 {
 		return candidates[0].Type().(FunctionTypeImpl)
 	}
@@ -473,14 +482,32 @@ func (this *inheritanceManager3Obj) _checkForGetterMethodConflict(name Name, can
 	}
 }
 
-func (this *inheritanceManager3Obj) _combineSignatures(candidates []InternalExecutableElement, conflicts []Conflict, name Name, targetClass InterfaceElementImpl) InternalExecutableElement {
+func (this *inheritanceManager3Obj) _combineSignatures(candidates []InternalExecutableElement, conflicts_p *[]Conflict, name Name, targetClass InterfaceElementImpl) InternalExecutableElement {
+	var conflicts []Conflict
+	if conflicts_p != nil {
+		conflicts = *conflicts_p
+	}
+	defer func() {
+		if conflicts_p != nil {
+			*conflicts_p = conflicts
+		}
+	}()
 	if len(candidates) == 1 {
 		return candidates[0]
 	}
-	return this.self._combineSignaturesImpl(candidates, conflicts, name, targetClass)
+	return this.self._combineSignaturesImpl(candidates, &conflicts, name, targetClass)
 }
 
-func (this *inheritanceManager3Obj) _combineSignaturesImpl(candidates []InternalExecutableElement, conflicts []Conflict, name Name, targetClass InterfaceElementImpl) InternalExecutableElement {
+func (this *inheritanceManager3Obj) _combineSignaturesImpl(candidates []InternalExecutableElement, conflicts_p *[]Conflict, name Name, targetClass InterfaceElementImpl) InternalExecutableElement {
+	var conflicts []Conflict
+	if conflicts_p != nil {
+		conflicts = *conflicts_p
+	}
+	defer func() {
+		if conflicts_p != nil {
+			*conflicts_p = conflicts
+		}
+	}()
 	var targetLibrary LibraryElementImpl = targetClass.Library().(LibraryElementImpl)
 	var typeSystem TypeSystemImpl = targetLibrary.TypeSystem().(TypeSystemImpl)
 	var validOverrides []InternalExecutableElement = InheritanceManager3__getValidOverrides(candidates, typeSystem)
@@ -510,7 +537,7 @@ func (this *inheritanceManager3Obj) _findMostSpecificFromNamedCandidates(targetC
 		if map_.Has(name) {
 			continue
 		}
-		var combinedSignature InternalExecutableElement = this.self._combineSignatures(candidates, conflicts, name, targetClass)
+		var combinedSignature InternalExecutableElement = this.self._combineSignatures(candidates, &conflicts, name, targetClass)
 		if combinedSignature != nil {
 			map_.Put(name, combinedSignature)
 			continue
@@ -1550,17 +1577,17 @@ func (this *_extensionTypeCandidatesObj) Name() Name                       { ret
 func (this *_extensionTypeCandidatesObj) Methods() []InternalMethodElement { return this.f_methods }
 func (this *_extensionTypeCandidatesObj) SetMethods(v []InternalMethodElement) {
 	rtAssertMutable(this.self)
-	this.f_methods = v
+	this.f_methods = rtClip(v)
 }
 func (this *_extensionTypeCandidatesObj) Getters() []InternalGetterElement { return this.f_getters }
 func (this *_extensionTypeCandidatesObj) SetGetters(v []InternalGetterElement) {
 	rtAssertMutable(this.self)
-	this.f_getters = v
+	this.f_getters = rtClip(v)
 }
 func (this *_extensionTypeCandidatesObj) Setters() []InternalSetterElement { return this.f_setters }
 func (this *_extensionTypeCandidatesObj) SetSetters(v []InternalSetterElement) {
 	rtAssertMutable(this.self)
-	this.f_setters = v
+	this.f_setters = rtClip(v)
 }
 func init__ExtensionTypeCandidates(this *_extensionTypeCandidatesObj, self _ExtensionTypeCandidates, name Name) {
 	this.self = self

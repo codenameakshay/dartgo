@@ -5485,22 +5485,22 @@ func (this *instanceElementImplObj) is_TypeParameterizedElement() {}
 func (this *instanceElementImplObj) _fields() []FieldElementImpl  { return this.f__fields }
 func (this *instanceElementImplObj) set_fields(v []FieldElementImpl) {
 	rtAssertMutable(this.self)
-	this.f__fields = v
+	this.f__fields = rtClip(v)
 }
 func (this *instanceElementImplObj) _getters() []GetterElementImpl { return this.f__getters }
 func (this *instanceElementImplObj) set_getters(v []GetterElementImpl) {
 	rtAssertMutable(this.self)
-	this.f__getters = v
+	this.f__getters = rtClip(v)
 }
 func (this *instanceElementImplObj) _setters() []SetterElementImpl { return this.f__setters }
 func (this *instanceElementImplObj) set_setters(v []SetterElementImpl) {
 	rtAssertMutable(this.self)
-	this.f__setters = v
+	this.f__setters = rtClip(v)
 }
 func (this *instanceElementImplObj) _methods() []MethodElementImpl { return this.f__methods }
 func (this *instanceElementImplObj) set_methods(v []MethodElementImpl) {
 	rtAssertMutable(this.self)
-	this.f__methods = v
+	this.f__methods = rtClip(v)
 }
 func (this *instanceElementImplObj) RequirementState() InstanceElementRequirementState {
 	return this.f_requirementState
@@ -5554,7 +5554,7 @@ func (this *instanceElementImplObj) Fields() []FieldElement {
 
 func (this *instanceElementImplObj) SetFields(value []FieldElementImpl) {
 	rtAssertMutable(this.self)
-	this.f__fields = value
+	this.f__fields = rtClip(value)
 }
 
 func (this *instanceElementImplObj) FlagsForTesting() map[string]bool {
@@ -5577,7 +5577,7 @@ func (this *instanceElementImplObj) Getters() []GetterElement {
 
 func (this *instanceElementImplObj) SetGetters(value []GetterElementImpl) {
 	rtAssertMutable(this.self)
-	this.f__getters = value
+	this.f__getters = rtClip(value)
 }
 
 func (this *instanceElementImplObj) IsPrivate() bool {
@@ -5612,7 +5612,7 @@ func (this *instanceElementImplObj) Methods() []MethodElement {
 
 func (this *instanceElementImplObj) SetMethods(value []MethodElementImpl) {
 	rtAssertMutable(this.self)
-	this.f__methods = value
+	this.f__methods = rtClip(value)
 }
 
 func (this *instanceElementImplObj) Name() *string {
@@ -5631,7 +5631,7 @@ func (this *instanceElementImplObj) Setters() []SetterElement {
 
 func (this *instanceElementImplObj) SetSetters(value []SetterElementImpl) {
 	rtAssertMutable(this.self)
-	this.f__setters = value
+	this.f__setters = rtClip(value)
 }
 
 func (this *instanceElementImplObj) TypeParameters() []TypeParameterElement {
@@ -5933,22 +5933,22 @@ func (this *instanceFragmentImplObj) set_typeParameters(v []TypeParameterFragmen
 func (this *instanceFragmentImplObj) _fields() []FieldFragmentImpl { return this.f__fields }
 func (this *instanceFragmentImplObj) set_fields(v []FieldFragmentImpl) {
 	rtAssertMutable(this.self)
-	this.f__fields = v
+	this.f__fields = rtClip(v)
 }
 func (this *instanceFragmentImplObj) _getters() []GetterFragmentImpl { return this.f__getters }
 func (this *instanceFragmentImplObj) set_getters(v []GetterFragmentImpl) {
 	rtAssertMutable(this.self)
-	this.f__getters = v
+	this.f__getters = rtClip(v)
 }
 func (this *instanceFragmentImplObj) _setters() []SetterFragmentImpl { return this.f__setters }
 func (this *instanceFragmentImplObj) set_setters(v []SetterFragmentImpl) {
 	rtAssertMutable(this.self)
-	this.f__setters = v
+	this.f__setters = rtClip(v)
 }
 func (this *instanceFragmentImplObj) _methods() []MethodFragmentImpl { return this.f__methods }
 func (this *instanceFragmentImplObj) set_methods(v []MethodFragmentImpl) {
 	rtAssertMutable(this.self)
-	this.f__methods = v
+	this.f__methods = rtClip(v)
 }
 func init_InstanceFragmentImpl(this *instanceFragmentImplObj, self InstanceFragmentImpl, name *string) {
 	this.self = self
@@ -5987,7 +5987,7 @@ func (this *instanceFragmentImplObj) SetFields(fields []FieldFragmentImpl) {
 	for _, field := range fields {
 		field.SetEnclosingFragment(this.self)
 	}
-	this.f__fields = fields
+	this.f__fields = rtClip(fields)
 }
 
 func (this *instanceFragmentImplObj) Getters() []GetterFragment {
@@ -6003,7 +6003,7 @@ func (this *instanceFragmentImplObj) SetGetters(getters []GetterFragmentImpl) {
 	for _, getter := range getters {
 		getter.SetEnclosingFragment(this.self)
 	}
-	this.f__getters = getters
+	this.f__getters = rtClip(getters)
 }
 
 func (this *instanceFragmentImplObj) LibraryFragment() LibraryFragment {
@@ -6028,7 +6028,7 @@ func (this *instanceFragmentImplObj) SetMethods(methods []MethodFragmentImpl) {
 	for _, method := range methods {
 		method.SetEnclosingFragment(this.self)
 	}
-	this.f__methods = methods
+	this.f__methods = rtClip(methods)
 }
 
 func (this *instanceFragmentImplObj) Offset() int {
@@ -6053,7 +6053,7 @@ func (this *instanceFragmentImplObj) SetSetters(setters []SetterFragmentImpl) {
 	for _, setter := range setters {
 		setter.SetEnclosingFragment(this.self)
 	}
-	this.f__setters = setters
+	this.f__setters = rtClip(setters)
 }
 
 func (this *instanceFragmentImplObj) TypeParameters() []TypeParameterFragment {
@@ -6071,7 +6071,7 @@ func (this *instanceFragmentImplObj) SetTypeParameters(typeParameters []TypePara
 
 func (this *instanceFragmentImplObj) AddField(fragment FieldFragmentImpl) {
 	if rtSameSlice(this.f__fields, _Sentinel_fieldFragment) {
-		this.f__fields = []FieldFragmentImpl{}
+		this.f__fields = rtClip([]FieldFragmentImpl{})
 	}
 	this.f__fields = append(this.f__fields, fragment)
 	fragment.SetEnclosingFragment(this.self)
@@ -6079,7 +6079,7 @@ func (this *instanceFragmentImplObj) AddField(fragment FieldFragmentImpl) {
 
 func (this *instanceFragmentImplObj) AddGetter(fragment GetterFragmentImpl) {
 	if rtSameSlice(this.f__getters, _Sentinel_getterFragment) {
-		this.f__getters = []GetterFragmentImpl{}
+		this.f__getters = rtClip([]GetterFragmentImpl{})
 	}
 	this.f__getters = append(this.f__getters, fragment)
 	fragment.SetEnclosingFragment(this.self)
@@ -6087,7 +6087,7 @@ func (this *instanceFragmentImplObj) AddGetter(fragment GetterFragmentImpl) {
 
 func (this *instanceFragmentImplObj) AddMethod(fragment MethodFragmentImpl) {
 	if rtSameSlice(this.f__methods, _Sentinel_methodFragment) {
-		this.f__methods = []MethodFragmentImpl{}
+		this.f__methods = rtClip([]MethodFragmentImpl{})
 	}
 	this.f__methods = append(this.f__methods, fragment)
 	fragment.SetEnclosingFragment(this.self)
@@ -6095,7 +6095,7 @@ func (this *instanceFragmentImplObj) AddMethod(fragment MethodFragmentImpl) {
 
 func (this *instanceFragmentImplObj) AddSetter(fragment SetterFragmentImpl) {
 	if rtSameSlice(this.f__setters, _Sentinel_setterFragment) {
-		this.f__setters = []SetterFragmentImpl{}
+		this.f__setters = rtClip([]SetterFragmentImpl{})
 	}
 	this.f__setters = append(this.f__setters, fragment)
 	fragment.SetEnclosingFragment(this.self)
@@ -6223,7 +6223,7 @@ func (this *interfaceElementImplObj) _constructors() []ConstructorElementImpl {
 }
 func (this *interfaceElementImplObj) set_constructors(v []ConstructorElementImpl) {
 	rtAssertMutable(this.self)
-	this.f__constructors = v
+	this.f__constructors = rtClip(v)
 }
 func (this *interfaceElementImplObj) MixinInferenceCallback() func(InterfaceElementImpl) []InterfaceTypeImpl {
 	return this.f_mixinInferenceCallback
@@ -6287,7 +6287,7 @@ func (this *interfaceElementImplObj) Constructors() []ConstructorElement {
 
 func (this *interfaceElementImplObj) SetConstructors(value []ConstructorElementImpl) {
 	rtAssertMutable(this.self)
-	this.f__constructors = value
+	this.f__constructors = rtClip(value)
 }
 
 func (this *interfaceElementImplObj) FlagsForTesting() map[string]bool {
@@ -6421,7 +6421,7 @@ func (this *interfaceElementImplObj) UnnamedConstructor() ConstructorElement {
 
 func (this *interfaceElementImplObj) AddConstructor(element ConstructorElementImpl) {
 	if rtSameSlice(this.f__constructors, _Sentinel_constructorElement) {
-		this.f__constructors = []ConstructorElementImpl{}
+		this.f__constructors = rtClip([]ConstructorElementImpl{})
 	}
 	this.f__constructors = append(this.f__constructors, element)
 }
@@ -6580,7 +6580,7 @@ func (this *interfaceFragmentImplObj) _constructors() []ConstructorFragmentImpl 
 }
 func (this *interfaceFragmentImplObj) set_constructors(v []ConstructorFragmentImpl) {
 	rtAssertMutable(this.self)
-	this.f__constructors = v
+	this.f__constructors = rtClip(v)
 }
 func init_InterfaceFragmentImpl(this *interfaceFragmentImplObj, self InterfaceFragmentImpl, name *string) {
 	this.self = self
@@ -6615,7 +6615,7 @@ func (this *interfaceFragmentImplObj) SetConstructors(constructors []Constructor
 	for _, constructor := range constructors {
 		constructor.SetEnclosingFragment(this.self)
 	}
-	this.f__constructors = constructors
+	this.f__constructors = rtClip(constructors)
 }
 
 func (this *interfaceFragmentImplObj) DisplayName() string {
@@ -6637,7 +6637,7 @@ func (this *interfaceFragmentImplObj) PreviousFragment() Fragment {
 
 func (this *interfaceFragmentImplObj) AddConstructor(fragment ConstructorFragmentImpl) {
 	if rtSameSlice(this.f__constructors, _Sentinel_constructorFragment) {
-		this.f__constructors = []ConstructorFragmentImpl{}
+		this.f__constructors = rtClip([]ConstructorFragmentImpl{})
 	}
 	this.f__constructors = append(this.f__constructors, fragment)
 	fragment.SetEnclosingFragment(this.self)
@@ -7519,58 +7519,58 @@ func (this *libraryElementImplObj) set_nameLength(v int) {
 func (this *libraryElementImplObj) _classes() []ClassElementImpl { return this.f__classes }
 func (this *libraryElementImplObj) set_classes(v []ClassElementImpl) {
 	rtAssertMutable(this.self)
-	this.f__classes = v
+	this.f__classes = rtClip(v)
 }
 func (this *libraryElementImplObj) _enums() []EnumElementImpl { return this.f__enums }
 func (this *libraryElementImplObj) set_enums(v []EnumElementImpl) {
 	rtAssertMutable(this.self)
-	this.f__enums = v
+	this.f__enums = rtClip(v)
 }
 func (this *libraryElementImplObj) _extensions() []ExtensionElementImpl { return this.f__extensions }
 func (this *libraryElementImplObj) set_extensions(v []ExtensionElementImpl) {
 	rtAssertMutable(this.self)
-	this.f__extensions = v
+	this.f__extensions = rtClip(v)
 }
 func (this *libraryElementImplObj) _extensionTypes() []ExtensionTypeElementImpl {
 	return this.f__extensionTypes
 }
 func (this *libraryElementImplObj) set_extensionTypes(v []ExtensionTypeElementImpl) {
 	rtAssertMutable(this.self)
-	this.f__extensionTypes = v
+	this.f__extensionTypes = rtClip(v)
 }
 func (this *libraryElementImplObj) _getters() []GetterElementImpl { return this.f__getters }
 func (this *libraryElementImplObj) set_getters(v []GetterElementImpl) {
 	rtAssertMutable(this.self)
-	this.f__getters = v
+	this.f__getters = rtClip(v)
 }
 func (this *libraryElementImplObj) _setters() []SetterElementImpl { return this.f__setters }
 func (this *libraryElementImplObj) set_setters(v []SetterElementImpl) {
 	rtAssertMutable(this.self)
-	this.f__setters = v
+	this.f__setters = rtClip(v)
 }
 func (this *libraryElementImplObj) _mixins() []MixinElementImpl { return this.f__mixins }
 func (this *libraryElementImplObj) set_mixins(v []MixinElementImpl) {
 	rtAssertMutable(this.self)
-	this.f__mixins = v
+	this.f__mixins = rtClip(v)
 }
 func (this *libraryElementImplObj) _topLevelFunctions() []TopLevelFunctionElementImpl {
 	return this.f__topLevelFunctions
 }
 func (this *libraryElementImplObj) set_topLevelFunctions(v []TopLevelFunctionElementImpl) {
 	rtAssertMutable(this.self)
-	this.f__topLevelFunctions = v
+	this.f__topLevelFunctions = rtClip(v)
 }
 func (this *libraryElementImplObj) _topLevelVariables() []TopLevelVariableElementImpl {
 	return this.f__topLevelVariables
 }
 func (this *libraryElementImplObj) set_topLevelVariables(v []TopLevelVariableElementImpl) {
 	rtAssertMutable(this.self)
-	this.f__topLevelVariables = v
+	this.f__topLevelVariables = rtClip(v)
 }
 func (this *libraryElementImplObj) _typeAliases() []TypeAliasElementImpl { return this.f__typeAliases }
 func (this *libraryElementImplObj) set_typeAliases(v []TypeAliasElementImpl) {
 	rtAssertMutable(this.self)
-	this.f__typeAliases = v
+	this.f__typeAliases = rtClip(v)
 }
 func (this *libraryElementImplObj) _exportNamespace() Namespace { return this.f__exportNamespace }
 func (this *libraryElementImplObj) set_exportNamespace(v Namespace) {
@@ -7669,7 +7669,7 @@ func (this *libraryElementImplObj) Classes() []ClassElement {
 
 func (this *libraryElementImplObj) SetClasses(value []ClassElementImpl) {
 	rtAssertMutable(this.self)
-	this.f__classes = value
+	this.f__classes = rtClip(value)
 }
 
 func (this *libraryElementImplObj) Context() AnalysisContext {
@@ -7712,7 +7712,7 @@ func (this *libraryElementImplObj) Enums() []EnumElement {
 
 func (this *libraryElementImplObj) SetEnums(value []EnumElementImpl) {
 	rtAssertMutable(this.self)
-	this.f__enums = value
+	this.f__enums = rtClip(value)
 }
 
 func (this *libraryElementImplObj) ExportedLibraries() []LibraryElement {
@@ -7758,7 +7758,7 @@ func (this *libraryElementImplObj) Extensions() []ExtensionElement {
 
 func (this *libraryElementImplObj) SetExtensions(value []ExtensionElementImpl) {
 	rtAssertMutable(this.self)
-	this.f__extensions = value
+	this.f__extensions = rtClip(value)
 }
 
 func (this *libraryElementImplObj) ExtensionTypes() []ExtensionTypeElement {
@@ -7768,7 +7768,7 @@ func (this *libraryElementImplObj) ExtensionTypes() []ExtensionTypeElement {
 
 func (this *libraryElementImplObj) SetExtensionTypes(value []ExtensionTypeElementImpl) {
 	rtAssertMutable(this.self)
-	this.f__extensionTypes = value
+	this.f__extensionTypes = rtClip(value)
 }
 
 func (this *libraryElementImplObj) FeatureSet() FeatureSet {
@@ -7821,7 +7821,7 @@ func (this *libraryElementImplObj) Getters() []GetterElement {
 
 func (this *libraryElementImplObj) SetGetters(value []GetterElementImpl) {
 	rtAssertMutable(this.self)
-	this.f__getters = value
+	this.f__getters = rtClip(value)
 }
 
 func (this *libraryElementImplObj) Identifier() string {
@@ -7939,7 +7939,7 @@ func (this *libraryElementImplObj) Mixins() []MixinElement {
 
 func (this *libraryElementImplObj) SetMixins(value []MixinElementImpl) {
 	rtAssertMutable(this.self)
-	this.f__mixins = value
+	this.f__mixins = rtClip(value)
 }
 
 func (this *libraryElementImplObj) Name() *string {
@@ -8020,7 +8020,7 @@ func (this *libraryElementImplObj) Setters() []SetterElement {
 
 func (this *libraryElementImplObj) SetSetters(value []SetterElementImpl) {
 	rtAssertMutable(this.self)
-	this.f__setters = value
+	this.f__setters = rtClip(value)
 }
 
 func (this *libraryElementImplObj) Source() Source {
@@ -8034,7 +8034,7 @@ func (this *libraryElementImplObj) TopLevelFunctions() []TopLevelFunctionElement
 
 func (this *libraryElementImplObj) SetTopLevelFunctions(value []TopLevelFunctionElementImpl) {
 	rtAssertMutable(this.self)
-	this.f__topLevelFunctions = value
+	this.f__topLevelFunctions = rtClip(value)
 }
 
 func (this *libraryElementImplObj) TopLevelVariables() []TopLevelVariableElement {
@@ -8044,7 +8044,7 @@ func (this *libraryElementImplObj) TopLevelVariables() []TopLevelVariableElement
 
 func (this *libraryElementImplObj) SetTopLevelVariables(value []TopLevelVariableElementImpl) {
 	rtAssertMutable(this.self)
-	this.f__topLevelVariables = value
+	this.f__topLevelVariables = rtClip(value)
 }
 
 func (this *libraryElementImplObj) TypeAliases() []TypeAliasElement {
@@ -8054,7 +8054,7 @@ func (this *libraryElementImplObj) TypeAliases() []TypeAliasElement {
 
 func (this *libraryElementImplObj) SetTypeAliases(value []TypeAliasElementImpl) {
 	rtAssertMutable(this.self)
-	this.f__typeAliases = value
+	this.f__typeAliases = rtClip(value)
 }
 
 func (this *libraryElementImplObj) Uri() string {
@@ -8571,60 +8571,60 @@ func (this *libraryFragmentImplObj) set_parts(v []PartIncludeImpl) {
 func (this *libraryFragmentImplObj) _getters() []GetterFragmentImpl { return this.f__getters }
 func (this *libraryFragmentImplObj) set_getters(v []GetterFragmentImpl) {
 	rtAssertMutable(this.self)
-	this.f__getters = v
+	this.f__getters = rtClip(v)
 }
 func (this *libraryFragmentImplObj) _setters() []SetterFragmentImpl { return this.f__setters }
 func (this *libraryFragmentImplObj) set_setters(v []SetterFragmentImpl) {
 	rtAssertMutable(this.self)
-	this.f__setters = v
+	this.f__setters = rtClip(v)
 }
 func (this *libraryFragmentImplObj) _classes() []ClassFragmentImpl { return this.f__classes }
 func (this *libraryFragmentImplObj) set_classes(v []ClassFragmentImpl) {
 	rtAssertMutable(this.self)
-	this.f__classes = v
+	this.f__classes = rtClip(v)
 }
 func (this *libraryFragmentImplObj) _enums() []EnumFragmentImpl { return this.f__enums }
 func (this *libraryFragmentImplObj) set_enums(v []EnumFragmentImpl) {
 	rtAssertMutable(this.self)
-	this.f__enums = v
+	this.f__enums = rtClip(v)
 }
 func (this *libraryFragmentImplObj) _extensions() []ExtensionFragmentImpl { return this.f__extensions }
 func (this *libraryFragmentImplObj) set_extensions(v []ExtensionFragmentImpl) {
 	rtAssertMutable(this.self)
-	this.f__extensions = v
+	this.f__extensions = rtClip(v)
 }
 func (this *libraryFragmentImplObj) _extensionTypes() []ExtensionTypeFragmentImpl {
 	return this.f__extensionTypes
 }
 func (this *libraryFragmentImplObj) set_extensionTypes(v []ExtensionTypeFragmentImpl) {
 	rtAssertMutable(this.self)
-	this.f__extensionTypes = v
+	this.f__extensionTypes = rtClip(v)
 }
 func (this *libraryFragmentImplObj) _functions() []TopLevelFunctionFragmentImpl {
 	return this.f__functions
 }
 func (this *libraryFragmentImplObj) set_functions(v []TopLevelFunctionFragmentImpl) {
 	rtAssertMutable(this.self)
-	this.f__functions = v
+	this.f__functions = rtClip(v)
 }
 func (this *libraryFragmentImplObj) _mixins() []MixinFragmentImpl { return this.f__mixins }
 func (this *libraryFragmentImplObj) set_mixins(v []MixinFragmentImpl) {
 	rtAssertMutable(this.self)
-	this.f__mixins = v
+	this.f__mixins = rtClip(v)
 }
 func (this *libraryFragmentImplObj) _typeAliases() []TypeAliasFragmentImpl {
 	return this.f__typeAliases
 }
 func (this *libraryFragmentImplObj) set_typeAliases(v []TypeAliasFragmentImpl) {
 	rtAssertMutable(this.self)
-	this.f__typeAliases = v
+	this.f__typeAliases = rtClip(v)
 }
 func (this *libraryFragmentImplObj) _variables() []TopLevelVariableFragmentImpl {
 	return this.f__variables
 }
 func (this *libraryFragmentImplObj) set_variables(v []TopLevelVariableFragmentImpl) {
 	rtAssertMutable(this.self)
-	this.f__variables = v
+	this.f__variables = rtClip(v)
 }
 func (this *libraryFragmentImplObj) _scope() LibraryFragmentScope { return this.f__scope }
 func (this *libraryFragmentImplObj) set_scope(v LibraryFragmentScope) {
@@ -8698,7 +8698,7 @@ func (this *libraryFragmentImplObj) SetClasses(classes []ClassFragmentImpl) {
 	for _, class_ := range classes {
 		class_.SetEnclosingFragment(this.self)
 	}
-	this.f__classes = classes
+	this.f__classes = rtClip(classes)
 }
 
 func (this *libraryFragmentImplObj) Element() Element {
@@ -8722,7 +8722,7 @@ func (this *libraryFragmentImplObj) SetEnums(enums []EnumFragmentImpl) {
 	for _, fragment := range enums {
 		fragment.SetEnclosingFragment(this.self)
 	}
-	this.f__enums = enums
+	this.f__enums = rtClip(enums)
 }
 
 func (this *libraryFragmentImplObj) Extensions() []ExtensionFragment {
@@ -8734,7 +8734,7 @@ func (this *libraryFragmentImplObj) SetExtensions(extensions []ExtensionFragment
 	for _, extension := range extensions {
 		extension.SetEnclosingFragment(this.self)
 	}
-	this.f__extensions = extensions
+	this.f__extensions = rtClip(extensions)
 }
 
 func (this *libraryFragmentImplObj) ExtensionTypes() []ExtensionTypeFragment {
@@ -8746,7 +8746,7 @@ func (this *libraryFragmentImplObj) SetExtensionTypes(fragments []ExtensionTypeF
 	for _, fragment := range fragments {
 		fragment.SetEnclosingFragment(this.self)
 	}
-	this.f__extensionTypes = fragments
+	this.f__extensionTypes = rtClip(fragments)
 }
 
 func (this *libraryFragmentImplObj) FlagsForTesting() map[string]bool {
@@ -8771,7 +8771,7 @@ func (this *libraryFragmentImplObj) SetFunctions(functions []TopLevelFunctionFra
 	for _, function := range functions {
 		function.SetEnclosingFragment(this.self)
 	}
-	this.f__functions = functions
+	this.f__functions = rtClip(functions)
 }
 
 func (this *libraryFragmentImplObj) Getters() []GetterFragment {
@@ -8783,7 +8783,7 @@ func (this *libraryFragmentImplObj) SetGetters(getters []GetterFragmentImpl) {
 	for _, getter := range getters {
 		getter.SetEnclosingFragment(this.self)
 	}
-	this.f__getters = getters
+	this.f__getters = rtClip(getters)
 }
 
 func (this *libraryFragmentImplObj) Hash() int {
@@ -8847,7 +8847,7 @@ func (this *libraryFragmentImplObj) SetMixins(mixins []MixinFragmentImpl) {
 	for _, mixin_ := range mixins {
 		mixin_.SetEnclosingFragment(this.self)
 	}
-	this.f__mixins = mixins
+	this.f__mixins = rtClip(mixins)
 }
 
 func (this *libraryFragmentImplObj) Name() *string {
@@ -8958,7 +8958,7 @@ func (this *libraryFragmentImplObj) SetSetters(setters []SetterFragmentImpl) {
 	for _, setter := range setters {
 		setter.SetEnclosingFragment(this.self)
 	}
-	this.f__setters = setters
+	this.f__setters = rtClip(setters)
 }
 
 func (this *libraryFragmentImplObj) TopLevelVariables() []TopLevelVariableFragment {
@@ -8970,7 +8970,7 @@ func (this *libraryFragmentImplObj) SetTopLevelVariables(variables []TopLevelVar
 	for _, variable := range variables {
 		variable.SetEnclosingFragment(this.self)
 	}
-	this.f__variables = variables
+	this.f__variables = rtClip(variables)
 }
 
 func (this *libraryFragmentImplObj) TypeAliases() []TypeAliasFragment {
@@ -8982,12 +8982,12 @@ func (this *libraryFragmentImplObj) SetTypeAliases(typeAliases []TypeAliasFragme
 	for _, typeAlias := range typeAliases {
 		typeAlias.SetEnclosingFragment(this.self)
 	}
-	this.f__typeAliases = typeAliases
+	this.f__typeAliases = rtClip(typeAliases)
 }
 
 func (this *libraryFragmentImplObj) AddClass(fragment ClassFragmentImpl) {
 	if rtSameSlice(this.f__classes, _Sentinel_classFragment) {
-		this.f__classes = []ClassFragmentImpl{}
+		this.f__classes = rtClip([]ClassFragmentImpl{})
 	}
 	this.f__classes = append(this.f__classes, fragment)
 	fragment.SetEnclosingFragment(this.self)
@@ -8995,7 +8995,7 @@ func (this *libraryFragmentImplObj) AddClass(fragment ClassFragmentImpl) {
 
 func (this *libraryFragmentImplObj) AddEnum(fragment EnumFragmentImpl) {
 	if rtSameSlice(this.f__enums, _Sentinel_enumFragment) {
-		this.f__enums = []EnumFragmentImpl{}
+		this.f__enums = rtClip([]EnumFragmentImpl{})
 	}
 	this.f__enums = append(this.f__enums, fragment)
 	fragment.SetEnclosingFragment(this.self)
@@ -9003,7 +9003,7 @@ func (this *libraryFragmentImplObj) AddEnum(fragment EnumFragmentImpl) {
 
 func (this *libraryFragmentImplObj) AddExtension(fragment ExtensionFragmentImpl) {
 	if rtSameSlice(this.f__extensions, _Sentinel_extensionFragment) {
-		this.f__extensions = []ExtensionFragmentImpl{}
+		this.f__extensions = rtClip([]ExtensionFragmentImpl{})
 	}
 	this.f__extensions = append(this.f__extensions, fragment)
 	fragment.SetEnclosingFragment(this.self)
@@ -9011,7 +9011,7 @@ func (this *libraryFragmentImplObj) AddExtension(fragment ExtensionFragmentImpl)
 
 func (this *libraryFragmentImplObj) AddExtensionType(fragment ExtensionTypeFragmentImpl) {
 	if rtSameSlice(this.f__extensionTypes, _Sentinel_extensionTypeFragment) {
-		this.f__extensionTypes = []ExtensionTypeFragmentImpl{}
+		this.f__extensionTypes = rtClip([]ExtensionTypeFragmentImpl{})
 	}
 	this.f__extensionTypes = append(this.f__extensionTypes, fragment)
 	fragment.SetEnclosingFragment(this.self)
@@ -9019,7 +9019,7 @@ func (this *libraryFragmentImplObj) AddExtensionType(fragment ExtensionTypeFragm
 
 func (this *libraryFragmentImplObj) AddFunction(fragment TopLevelFunctionFragmentImpl) {
 	if rtSameSlice(this.f__functions, _Sentinel_topLevelFunctionFragment) {
-		this.f__functions = []TopLevelFunctionFragmentImpl{}
+		this.f__functions = rtClip([]TopLevelFunctionFragmentImpl{})
 	}
 	this.f__functions = append(this.f__functions, fragment)
 	fragment.SetEnclosingFragment(this.self)
@@ -9027,7 +9027,7 @@ func (this *libraryFragmentImplObj) AddFunction(fragment TopLevelFunctionFragmen
 
 func (this *libraryFragmentImplObj) AddGetter(fragment GetterFragmentImpl) {
 	if rtSameSlice(this.f__getters, _Sentinel_getterFragment) {
-		this.f__getters = []GetterFragmentImpl{}
+		this.f__getters = rtClip([]GetterFragmentImpl{})
 	}
 	this.f__getters = append(this.f__getters, fragment)
 	fragment.SetEnclosingFragment(this.self)
@@ -9035,7 +9035,7 @@ func (this *libraryFragmentImplObj) AddGetter(fragment GetterFragmentImpl) {
 
 func (this *libraryFragmentImplObj) AddMixin(fragment MixinFragmentImpl) {
 	if rtSameSlice(this.f__mixins, _Sentinel_mixinFragment) {
-		this.f__mixins = []MixinFragmentImpl{}
+		this.f__mixins = rtClip([]MixinFragmentImpl{})
 	}
 	this.f__mixins = append(this.f__mixins, fragment)
 	fragment.SetEnclosingFragment(this.self)
@@ -9043,7 +9043,7 @@ func (this *libraryFragmentImplObj) AddMixin(fragment MixinFragmentImpl) {
 
 func (this *libraryFragmentImplObj) AddSetter(fragment SetterFragmentImpl) {
 	if rtSameSlice(this.f__setters, _Sentinel_setterFragment) {
-		this.f__setters = []SetterFragmentImpl{}
+		this.f__setters = rtClip([]SetterFragmentImpl{})
 	}
 	this.f__setters = append(this.f__setters, fragment)
 	fragment.SetEnclosingFragment(this.self)
@@ -9051,7 +9051,7 @@ func (this *libraryFragmentImplObj) AddSetter(fragment SetterFragmentImpl) {
 
 func (this *libraryFragmentImplObj) AddTopLevelVariable(fragment TopLevelVariableFragmentImpl) {
 	if rtSameSlice(this.f__variables, _Sentinel_topLevelVariableFragment) {
-		this.f__variables = []TopLevelVariableFragmentImpl{}
+		this.f__variables = rtClip([]TopLevelVariableFragmentImpl{})
 	}
 	this.f__variables = append(this.f__variables, fragment)
 	fragment.SetEnclosingFragment(this.self)
@@ -9059,7 +9059,7 @@ func (this *libraryFragmentImplObj) AddTopLevelVariable(fragment TopLevelVariabl
 
 func (this *libraryFragmentImplObj) AddTypeAlias(fragment TypeAliasFragmentImpl) {
 	if rtSameSlice(this.f__typeAliases, _Sentinel_typeAliasFragment) {
-		this.f__typeAliases = []TypeAliasFragmentImpl{}
+		this.f__typeAliases = rtClip([]TypeAliasFragmentImpl{})
 	}
 	this.f__typeAliases = append(this.f__typeAliases, fragment)
 	fragment.SetEnclosingFragment(this.self)

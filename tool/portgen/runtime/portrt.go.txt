@@ -1362,3 +1362,5 @@ func rtAddInt(p *int, d int) int {
 
 // rtLazyLock guards the lazily filled caches of one object: readers take it shared, the first computed value wins.
 type rtLazyLock = sync.RWMutex
+
+func rtClip[T any](s []T) []T { return s[:len(s):len(s)] }
