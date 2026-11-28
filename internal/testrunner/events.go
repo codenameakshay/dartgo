@@ -262,7 +262,20 @@ func (s *ShardState) Feed(line []byte) {
 	}
 }
 
-// SuccessfulTerminal reports whether package:test emitted done:true.
+// SawSuite reports whether any event named a suite at path. A file that a tag
+// filter removes whole produces none.
+func (s *ShardState) SawSuite(path string) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, st := range s.suites {
+		if st.path == path {
+			return true
+		}
+	}
+	return false
+}
+
+// SuccessfulTerminal reports whether whether package:test emitted done:true.
 func (s *ShardState) SuccessfulTerminal() bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()

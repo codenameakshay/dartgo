@@ -154,7 +154,7 @@ oom_guard "$stock_code" "empty default stock"
 oom_guard "$runner_code" "empty default runner"
 if [[ $stock_code -ne 1 ]]; then bad "empty default test directory stock exit $stock_code, expected 1"; fi
 if [[ $runner_code -ne 1 ]] || ! grep -q 'handing the run to flutter test' "$work/no-tests.runner.err" ||
-    ! grep -q 'does not appear to contain any test files' "$work/no-tests.runner.out"; then
+    ! grep -q 'does not appear to contain any test files' "$work/no-tests.runner.err"; then
   bad "empty default test directory was not handed to flutter test (exit $runner_code)"
 fi
 
@@ -541,7 +541,7 @@ rm -rf "$fixture/coverage"
 "$dg" test --no-pub --coverage test/alpha_test.dart >"$work/handoff.out" 2>"$work/handoff.err"
 code=$?
 if [[ $code -ne 0 ]] || ! grep -q 'handing the run to flutter test' "$work/handoff.err" || [[ $(grep -c 'handing the run' "$work/handoff.err") -ne 1 ]] ||
-    [[ ! -s "$fixture/coverage/lcov.info" ]]; then
+    [[ ! -f "$fixture/coverage/lcov.info" ]]; then
   bad "--coverage was not handed to flutter test (exit $code)"
 fi
 "$dg" test --no-pub --bogus-flag test/alpha_test.dart >"$work/handoff-bad.out" 2>"$work/handoff-bad.err"

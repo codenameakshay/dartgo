@@ -405,10 +405,13 @@ func (r *runner) runJob(ctx context.Context, j Job, allowRerun bool) {
 	r.mu.Unlock()
 
 	var missing []string
+	cleanExit := st.SuccessfulTerminal() && (out.exitCode == 0 || out.exitCode == 79) && !out.timedOut
 	completed := map[string]float64{}
 	for _, f := range j.Files {
 		if d, ok := done[f]; ok {
 			completed[f] = d
+		} else if cleanExit && !st.SawSuite(f) {
+			completed[f] = 0
 		} else {
 			missing = append(missing, f)
 		}
