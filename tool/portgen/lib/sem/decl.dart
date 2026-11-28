@@ -296,7 +296,7 @@ extension SemDecl on Sem {
       final s = f.setter;
       final listSetter = f.setter == null && f.isFinal && !f.isLate && isListType(f.type);
       if (s != null && s.isOriginVariable || listSetter) {
-        out.add(Chunk('accessor', 'set_${f.name}', 'func (this *$obj$tpu) ${setter(f.name!)}(v ${goType(f.type)}) { this.${field(f.name!)} = v }\n', true));
+        out.add(Chunk('accessor', 'set_${f.name}', 'func (this *$obj$tpu) ${setter(f.name!)}(v ${goType(f.type)}) { rtAssertMutable(this.self); this.${field(f.name!)} = v }\n', true));
       }
     }
 
@@ -460,7 +460,7 @@ extension SemDecl on Sem {
     final prev = [retType];
     thisName = 'this';
     final rt = m.isSetter ? null : cn.returnType;
-    final body = funcBody(m.body, rt, el.formalParameters);
+    final body = (m.isSetter ? 'rtAssertMutable(this.self)\n' : '') + funcBody(m.body, rt, el.formalParameters);
     retType = prev[0];
     final sp = el.typeParameters.isEmpty ? '' : '';
     return 'func (this *$obj$tpu) $gn(${s.params}) ${s.ret} {\n${s.prelude}$body}\n\n$sp'.replaceAll(RegExp(r'\) +\{\n'), ') {\n');

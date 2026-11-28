@@ -72,6 +72,7 @@ func (this *functionTypeTestObj) _classTypes() map[string]InterfaceTypeImpl {
 	return this.f__classTypes
 }
 func (this *functionTypeTestObj) set_classTypes(v map[string]InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
 	this.f__classTypes = v
 }
 func init_FunctionTypeTest(this *functionTypeTestObj, self FunctionTypeTest) {

@@ -218,151 +218,271 @@ type typeProviderImplObj struct {
 	lz_TypeProviderImpl    rtLazyLock
 }
 
-func (this *typeProviderImplObj) is_TypeProviderImpl()               {}
-func (this *typeProviderImplObj) is_TypeProviderBase()               {}
-func (this *typeProviderImplObj) is_TypeProvider()                   {}
-func (this *typeProviderImplObj) _coreLibrary() LibraryElementImpl   { return this.f__coreLibrary }
-func (this *typeProviderImplObj) _asyncLibrary() LibraryElementImpl  { return this.f__asyncLibrary }
-func (this *typeProviderImplObj) _hasEnumElement() bool              { return this.f__hasEnumElement }
-func (this *typeProviderImplObj) set_hasEnumElement(v bool)          { this.f__hasEnumElement = v }
-func (this *typeProviderImplObj) _hasEnumType() bool                 { return this.f__hasEnumType }
-func (this *typeProviderImplObj) set_hasEnumType(v bool)             { this.f__hasEnumType = v }
-func (this *typeProviderImplObj) _boolElement() ClassElementImpl     { return this.f__boolElement }
-func (this *typeProviderImplObj) set_boolElement(v ClassElementImpl) { this.f__boolElement = v }
+func (this *typeProviderImplObj) is_TypeProviderImpl()              {}
+func (this *typeProviderImplObj) is_TypeProviderBase()              {}
+func (this *typeProviderImplObj) is_TypeProvider()                  {}
+func (this *typeProviderImplObj) _coreLibrary() LibraryElementImpl  { return this.f__coreLibrary }
+func (this *typeProviderImplObj) _asyncLibrary() LibraryElementImpl { return this.f__asyncLibrary }
+func (this *typeProviderImplObj) _hasEnumElement() bool             { return this.f__hasEnumElement }
+func (this *typeProviderImplObj) set_hasEnumElement(v bool) {
+	rtAssertMutable(this.self)
+	this.f__hasEnumElement = v
+}
+func (this *typeProviderImplObj) _hasEnumType() bool { return this.f__hasEnumType }
+func (this *typeProviderImplObj) set_hasEnumType(v bool) {
+	rtAssertMutable(this.self)
+	this.f__hasEnumType = v
+}
+func (this *typeProviderImplObj) _boolElement() ClassElementImpl { return this.f__boolElement }
+func (this *typeProviderImplObj) set_boolElement(v ClassElementImpl) {
+	rtAssertMutable(this.self)
+	this.f__boolElement = v
+}
 func (this *typeProviderImplObj) _deprecatedElement() ClassElementImpl {
 	return this.f__deprecatedElement
 }
 func (this *typeProviderImplObj) set_deprecatedElement(v ClassElementImpl) {
+	rtAssertMutable(this.self)
 	this.f__deprecatedElement = v
 }
-func (this *typeProviderImplObj) _doubleElement() ClassElementImpl       { return this.f__doubleElement }
-func (this *typeProviderImplObj) set_doubleElement(v ClassElementImpl)   { this.f__doubleElement = v }
-func (this *typeProviderImplObj) _enumElement() ClassElementImpl         { return this.f__enumElement }
-func (this *typeProviderImplObj) set_enumElement(v ClassElementImpl)     { this.f__enumElement = v }
-func (this *typeProviderImplObj) _functionElement() ClassElementImpl     { return this.f__functionElement }
-func (this *typeProviderImplObj) set_functionElement(v ClassElementImpl) { this.f__functionElement = v }
-func (this *typeProviderImplObj) _futureElement() ClassElementImpl       { return this.f__futureElement }
-func (this *typeProviderImplObj) set_futureElement(v ClassElementImpl)   { this.f__futureElement = v }
-func (this *typeProviderImplObj) _futureOrElement() ClassElementImpl     { return this.f__futureOrElement }
-func (this *typeProviderImplObj) set_futureOrElement(v ClassElementImpl) { this.f__futureOrElement = v }
-func (this *typeProviderImplObj) _intElement() ClassElementImpl          { return this.f__intElement }
-func (this *typeProviderImplObj) set_intElement(v ClassElementImpl)      { this.f__intElement = v }
-func (this *typeProviderImplObj) _iterableElement() ClassElementImpl     { return this.f__iterableElement }
-func (this *typeProviderImplObj) set_iterableElement(v ClassElementImpl) { this.f__iterableElement = v }
-func (this *typeProviderImplObj) _listElement() ClassElementImpl         { return this.f__listElement }
-func (this *typeProviderImplObj) set_listElement(v ClassElementImpl)     { this.f__listElement = v }
-func (this *typeProviderImplObj) _mapElement() ClassElementImpl          { return this.f__mapElement }
-func (this *typeProviderImplObj) set_mapElement(v ClassElementImpl)      { this.f__mapElement = v }
-func (this *typeProviderImplObj) _nullElement() ClassElementImpl         { return this.f__nullElement }
-func (this *typeProviderImplObj) set_nullElement(v ClassElementImpl)     { this.f__nullElement = v }
-func (this *typeProviderImplObj) _numElement() ClassElementImpl          { return this.f__numElement }
-func (this *typeProviderImplObj) set_numElement(v ClassElementImpl)      { this.f__numElement = v }
-func (this *typeProviderImplObj) _objectElement() ClassElementImpl       { return this.f__objectElement }
-func (this *typeProviderImplObj) set_objectElement(v ClassElementImpl)   { this.f__objectElement = v }
-func (this *typeProviderImplObj) _recordElement() ClassElementImpl       { return this.f__recordElement }
-func (this *typeProviderImplObj) set_recordElement(v ClassElementImpl)   { this.f__recordElement = v }
-func (this *typeProviderImplObj) _setElement() ClassElementImpl          { return this.f__setElement }
-func (this *typeProviderImplObj) set_setElement(v ClassElementImpl)      { this.f__setElement = v }
+func (this *typeProviderImplObj) _doubleElement() ClassElementImpl { return this.f__doubleElement }
+func (this *typeProviderImplObj) set_doubleElement(v ClassElementImpl) {
+	rtAssertMutable(this.self)
+	this.f__doubleElement = v
+}
+func (this *typeProviderImplObj) _enumElement() ClassElementImpl { return this.f__enumElement }
+func (this *typeProviderImplObj) set_enumElement(v ClassElementImpl) {
+	rtAssertMutable(this.self)
+	this.f__enumElement = v
+}
+func (this *typeProviderImplObj) _functionElement() ClassElementImpl { return this.f__functionElement }
+func (this *typeProviderImplObj) set_functionElement(v ClassElementImpl) {
+	rtAssertMutable(this.self)
+	this.f__functionElement = v
+}
+func (this *typeProviderImplObj) _futureElement() ClassElementImpl { return this.f__futureElement }
+func (this *typeProviderImplObj) set_futureElement(v ClassElementImpl) {
+	rtAssertMutable(this.self)
+	this.f__futureElement = v
+}
+func (this *typeProviderImplObj) _futureOrElement() ClassElementImpl { return this.f__futureOrElement }
+func (this *typeProviderImplObj) set_futureOrElement(v ClassElementImpl) {
+	rtAssertMutable(this.self)
+	this.f__futureOrElement = v
+}
+func (this *typeProviderImplObj) _intElement() ClassElementImpl { return this.f__intElement }
+func (this *typeProviderImplObj) set_intElement(v ClassElementImpl) {
+	rtAssertMutable(this.self)
+	this.f__intElement = v
+}
+func (this *typeProviderImplObj) _iterableElement() ClassElementImpl { return this.f__iterableElement }
+func (this *typeProviderImplObj) set_iterableElement(v ClassElementImpl) {
+	rtAssertMutable(this.self)
+	this.f__iterableElement = v
+}
+func (this *typeProviderImplObj) _listElement() ClassElementImpl { return this.f__listElement }
+func (this *typeProviderImplObj) set_listElement(v ClassElementImpl) {
+	rtAssertMutable(this.self)
+	this.f__listElement = v
+}
+func (this *typeProviderImplObj) _mapElement() ClassElementImpl { return this.f__mapElement }
+func (this *typeProviderImplObj) set_mapElement(v ClassElementImpl) {
+	rtAssertMutable(this.self)
+	this.f__mapElement = v
+}
+func (this *typeProviderImplObj) _nullElement() ClassElementImpl { return this.f__nullElement }
+func (this *typeProviderImplObj) set_nullElement(v ClassElementImpl) {
+	rtAssertMutable(this.self)
+	this.f__nullElement = v
+}
+func (this *typeProviderImplObj) _numElement() ClassElementImpl { return this.f__numElement }
+func (this *typeProviderImplObj) set_numElement(v ClassElementImpl) {
+	rtAssertMutable(this.self)
+	this.f__numElement = v
+}
+func (this *typeProviderImplObj) _objectElement() ClassElementImpl { return this.f__objectElement }
+func (this *typeProviderImplObj) set_objectElement(v ClassElementImpl) {
+	rtAssertMutable(this.self)
+	this.f__objectElement = v
+}
+func (this *typeProviderImplObj) _recordElement() ClassElementImpl { return this.f__recordElement }
+func (this *typeProviderImplObj) set_recordElement(v ClassElementImpl) {
+	rtAssertMutable(this.self)
+	this.f__recordElement = v
+}
+func (this *typeProviderImplObj) _setElement() ClassElementImpl { return this.f__setElement }
+func (this *typeProviderImplObj) set_setElement(v ClassElementImpl) {
+	rtAssertMutable(this.self)
+	this.f__setElement = v
+}
 func (this *typeProviderImplObj) _stackTraceElement() ClassElementImpl {
 	return this.f__stackTraceElement
 }
 func (this *typeProviderImplObj) set_stackTraceElement(v ClassElementImpl) {
+	rtAssertMutable(this.self)
 	this.f__stackTraceElement = v
 }
-func (this *typeProviderImplObj) _streamElement() ClassElementImpl       { return this.f__streamElement }
-func (this *typeProviderImplObj) set_streamElement(v ClassElementImpl)   { this.f__streamElement = v }
-func (this *typeProviderImplObj) _stringElement() ClassElementImpl       { return this.f__stringElement }
-func (this *typeProviderImplObj) set_stringElement(v ClassElementImpl)   { this.f__stringElement = v }
-func (this *typeProviderImplObj) _symbolElement() ClassElementImpl       { return this.f__symbolElement }
-func (this *typeProviderImplObj) set_symbolElement(v ClassElementImpl)   { this.f__symbolElement = v }
-func (this *typeProviderImplObj) _typeElement() ClassElementImpl         { return this.f__typeElement }
-func (this *typeProviderImplObj) set_typeElement(v ClassElementImpl)     { this.f__typeElement = v }
-func (this *typeProviderImplObj) _boolType() InterfaceTypeImpl           { return this.f__boolType }
-func (this *typeProviderImplObj) set_boolType(v InterfaceTypeImpl)       { this.f__boolType = v }
-func (this *typeProviderImplObj) _deprecatedType() InterfaceTypeImpl     { return this.f__deprecatedType }
-func (this *typeProviderImplObj) set_deprecatedType(v InterfaceTypeImpl) { this.f__deprecatedType = v }
-func (this *typeProviderImplObj) _doubleType() InterfaceTypeImpl         { return this.f__doubleType }
-func (this *typeProviderImplObj) set_doubleType(v InterfaceTypeImpl)     { this.f__doubleType = v }
+func (this *typeProviderImplObj) _streamElement() ClassElementImpl { return this.f__streamElement }
+func (this *typeProviderImplObj) set_streamElement(v ClassElementImpl) {
+	rtAssertMutable(this.self)
+	this.f__streamElement = v
+}
+func (this *typeProviderImplObj) _stringElement() ClassElementImpl { return this.f__stringElement }
+func (this *typeProviderImplObj) set_stringElement(v ClassElementImpl) {
+	rtAssertMutable(this.self)
+	this.f__stringElement = v
+}
+func (this *typeProviderImplObj) _symbolElement() ClassElementImpl { return this.f__symbolElement }
+func (this *typeProviderImplObj) set_symbolElement(v ClassElementImpl) {
+	rtAssertMutable(this.self)
+	this.f__symbolElement = v
+}
+func (this *typeProviderImplObj) _typeElement() ClassElementImpl { return this.f__typeElement }
+func (this *typeProviderImplObj) set_typeElement(v ClassElementImpl) {
+	rtAssertMutable(this.self)
+	this.f__typeElement = v
+}
+func (this *typeProviderImplObj) _boolType() InterfaceTypeImpl { return this.f__boolType }
+func (this *typeProviderImplObj) set_boolType(v InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
+	this.f__boolType = v
+}
+func (this *typeProviderImplObj) _deprecatedType() InterfaceTypeImpl { return this.f__deprecatedType }
+func (this *typeProviderImplObj) set_deprecatedType(v InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
+	this.f__deprecatedType = v
+}
+func (this *typeProviderImplObj) _doubleType() InterfaceTypeImpl { return this.f__doubleType }
+func (this *typeProviderImplObj) set_doubleType(v InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
+	this.f__doubleType = v
+}
 func (this *typeProviderImplObj) _doubleTypeQuestion() InterfaceTypeImpl {
 	return this.f__doubleTypeQuestion
 }
 func (this *typeProviderImplObj) set_doubleTypeQuestion(v InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
 	this.f__doubleTypeQuestion = v
 }
-func (this *typeProviderImplObj) _enumType() InterfaceTypeImpl         { return this.f__enumType }
-func (this *typeProviderImplObj) set_enumType(v InterfaceTypeImpl)     { this.f__enumType = v }
-func (this *typeProviderImplObj) _functionType() InterfaceTypeImpl     { return this.f__functionType }
-func (this *typeProviderImplObj) set_functionType(v InterfaceTypeImpl) { this.f__functionType = v }
+func (this *typeProviderImplObj) _enumType() InterfaceTypeImpl { return this.f__enumType }
+func (this *typeProviderImplObj) set_enumType(v InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
+	this.f__enumType = v
+}
+func (this *typeProviderImplObj) _functionType() InterfaceTypeImpl { return this.f__functionType }
+func (this *typeProviderImplObj) set_functionType(v InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
+	this.f__functionType = v
+}
 func (this *typeProviderImplObj) _futureDynamicType() InterfaceTypeImpl {
 	return this.f__futureDynamicType
 }
 func (this *typeProviderImplObj) set_futureDynamicType(v InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
 	this.f__futureDynamicType = v
 }
-func (this *typeProviderImplObj) _futureNullType() InterfaceTypeImpl     { return this.f__futureNullType }
-func (this *typeProviderImplObj) set_futureNullType(v InterfaceTypeImpl) { this.f__futureNullType = v }
+func (this *typeProviderImplObj) _futureNullType() InterfaceTypeImpl { return this.f__futureNullType }
+func (this *typeProviderImplObj) set_futureNullType(v InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
+	this.f__futureNullType = v
+}
 func (this *typeProviderImplObj) _futureOrNullType() InterfaceTypeImpl {
 	return this.f__futureOrNullType
 }
 func (this *typeProviderImplObj) set_futureOrNullType(v InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
 	this.f__futureOrNullType = v
 }
-func (this *typeProviderImplObj) _intType() InterfaceTypeImpl         { return this.f__intType }
-func (this *typeProviderImplObj) set_intType(v InterfaceTypeImpl)     { this.f__intType = v }
+func (this *typeProviderImplObj) _intType() InterfaceTypeImpl { return this.f__intType }
+func (this *typeProviderImplObj) set_intType(v InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
+	this.f__intType = v
+}
 func (this *typeProviderImplObj) _intTypeQuestion() InterfaceTypeImpl { return this.f__intTypeQuestion }
 func (this *typeProviderImplObj) set_intTypeQuestion(v InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
 	this.f__intTypeQuestion = v
 }
 func (this *typeProviderImplObj) _iterableDynamicType() InterfaceTypeImpl {
 	return this.f__iterableDynamicType
 }
 func (this *typeProviderImplObj) set_iterableDynamicType(v InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
 	this.f__iterableDynamicType = v
 }
 func (this *typeProviderImplObj) _iterableObjectType() InterfaceTypeImpl {
 	return this.f__iterableObjectType
 }
 func (this *typeProviderImplObj) set_iterableObjectType(v InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
 	this.f__iterableObjectType = v
 }
 func (this *typeProviderImplObj) _mapObjectObjectType() InterfaceTypeImpl {
 	return this.f__mapObjectObjectType
 }
 func (this *typeProviderImplObj) set_mapObjectObjectType(v InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
 	this.f__mapObjectObjectType = v
 }
-func (this *typeProviderImplObj) _nullType() InterfaceTypeImpl        { return this.f__nullType }
-func (this *typeProviderImplObj) set_nullType(v InterfaceTypeImpl)    { this.f__nullType = v }
-func (this *typeProviderImplObj) _numType() InterfaceTypeImpl         { return this.f__numType }
-func (this *typeProviderImplObj) set_numType(v InterfaceTypeImpl)     { this.f__numType = v }
+func (this *typeProviderImplObj) _nullType() InterfaceTypeImpl { return this.f__nullType }
+func (this *typeProviderImplObj) set_nullType(v InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
+	this.f__nullType = v
+}
+func (this *typeProviderImplObj) _numType() InterfaceTypeImpl { return this.f__numType }
+func (this *typeProviderImplObj) set_numType(v InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
+	this.f__numType = v
+}
 func (this *typeProviderImplObj) _numTypeQuestion() InterfaceTypeImpl { return this.f__numTypeQuestion }
 func (this *typeProviderImplObj) set_numTypeQuestion(v InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
 	this.f__numTypeQuestion = v
 }
-func (this *typeProviderImplObj) _objectType() InterfaceTypeImpl     { return this.f__objectType }
-func (this *typeProviderImplObj) set_objectType(v InterfaceTypeImpl) { this.f__objectType = v }
+func (this *typeProviderImplObj) _objectType() InterfaceTypeImpl { return this.f__objectType }
+func (this *typeProviderImplObj) set_objectType(v InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
+	this.f__objectType = v
+}
 func (this *typeProviderImplObj) _objectQuestionType() InterfaceTypeImpl {
 	return this.f__objectQuestionType
 }
 func (this *typeProviderImplObj) set_objectQuestionType(v InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
 	this.f__objectQuestionType = v
 }
-func (this *typeProviderImplObj) _recordType() InterfaceTypeImpl         { return this.f__recordType }
-func (this *typeProviderImplObj) set_recordType(v InterfaceTypeImpl)     { this.f__recordType = v }
-func (this *typeProviderImplObj) _stackTraceType() InterfaceTypeImpl     { return this.f__stackTraceType }
-func (this *typeProviderImplObj) set_stackTraceType(v InterfaceTypeImpl) { this.f__stackTraceType = v }
+func (this *typeProviderImplObj) _recordType() InterfaceTypeImpl { return this.f__recordType }
+func (this *typeProviderImplObj) set_recordType(v InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
+	this.f__recordType = v
+}
+func (this *typeProviderImplObj) _stackTraceType() InterfaceTypeImpl { return this.f__stackTraceType }
+func (this *typeProviderImplObj) set_stackTraceType(v InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
+	this.f__stackTraceType = v
+}
 func (this *typeProviderImplObj) _streamDynamicType() InterfaceTypeImpl {
 	return this.f__streamDynamicType
 }
 func (this *typeProviderImplObj) set_streamDynamicType(v InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
 	this.f__streamDynamicType = v
 }
-func (this *typeProviderImplObj) _stringType() InterfaceTypeImpl     { return this.f__stringType }
-func (this *typeProviderImplObj) set_stringType(v InterfaceTypeImpl) { this.f__stringType = v }
-func (this *typeProviderImplObj) _symbolType() InterfaceTypeImpl     { return this.f__symbolType }
-func (this *typeProviderImplObj) set_symbolType(v InterfaceTypeImpl) { this.f__symbolType = v }
-func (this *typeProviderImplObj) _typeType() InterfaceTypeImpl       { return this.f__typeType }
-func (this *typeProviderImplObj) set_typeType(v InterfaceTypeImpl)   { this.f__typeType = v }
+func (this *typeProviderImplObj) _stringType() InterfaceTypeImpl { return this.f__stringType }
+func (this *typeProviderImplObj) set_stringType(v InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
+	this.f__stringType = v
+}
+func (this *typeProviderImplObj) _symbolType() InterfaceTypeImpl { return this.f__symbolType }
+func (this *typeProviderImplObj) set_symbolType(v InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
+	this.f__symbolType = v
+}
+func (this *typeProviderImplObj) _typeType() InterfaceTypeImpl { return this.f__typeType }
+func (this *typeProviderImplObj) set_typeType(v InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
+	this.f__typeType = v
+}
 func init_TypeProviderImpl(this *typeProviderImplObj, self TypeProviderImpl, asyncLibrary LibraryElementImpl, coreLibrary LibraryElementImpl) {
 	this.self = self
 	this.f__hasEnumElement = false

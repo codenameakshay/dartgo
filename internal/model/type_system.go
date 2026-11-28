@@ -77,12 +77,14 @@ func (this *relatedTypeParameters2Obj) TypeParameters() []TypeParameterElementIm
 	return this.f_typeParameters
 }
 func (this *relatedTypeParameters2Obj) SetTypeParameters(v []TypeParameterElementImpl) {
+	rtAssertMutable(this.self)
 	this.f_typeParameters = v
 }
 func (this *relatedTypeParameters2Obj) TypeParameterTypes() []TypeParameterTypeImpl {
 	return this.f_typeParameterTypes
 }
 func (this *relatedTypeParameters2Obj) SetTypeParameterTypes(v []TypeParameterTypeImpl) {
+	rtAssertMutable(this.self)
 	this.f_typeParameterTypes = v
 }
 func init_RelatedTypeParameters2_(this *relatedTypeParameters2Obj, self RelatedTypeParameters2, typeParameters []TypeParameterElementImpl, typeParameterTypes []TypeParameterTypeImpl) {
@@ -180,29 +182,43 @@ type typeSystemImplObj struct {
 	lz_TypeSystemImpl           rtLazyLock
 }
 
-func (this *typeSystemImplObj) is_TypeSystemImpl()                     {}
-func (this *typeSystemImplObj) is_TypeSystem()                         {}
-func (this *typeSystemImplObj) TypeProvider() TypeProviderImpl         { return this.f_typeProvider }
-func (this *typeSystemImplObj) _objectQuestion() InterfaceTypeImpl     { return this.f__objectQuestion }
-func (this *typeSystemImplObj) set_objectQuestion(v InterfaceTypeImpl) { this.f__objectQuestion = v }
-func (this *typeSystemImplObj) _objectNone() InterfaceTypeImpl         { return this.f__objectNone }
-func (this *typeSystemImplObj) set_objectNone(v InterfaceTypeImpl)     { this.f__objectNone = v }
-func (this *typeSystemImplObj) _nullNone() InterfaceTypeImpl           { return this.f__nullNone }
-func (this *typeSystemImplObj) set_nullNone(v InterfaceTypeImpl)       { this.f__nullNone = v }
+func (this *typeSystemImplObj) is_TypeSystemImpl()                 {}
+func (this *typeSystemImplObj) is_TypeSystem()                     {}
+func (this *typeSystemImplObj) TypeProvider() TypeProviderImpl     { return this.f_typeProvider }
+func (this *typeSystemImplObj) _objectQuestion() InterfaceTypeImpl { return this.f__objectQuestion }
+func (this *typeSystemImplObj) set_objectQuestion(v InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
+	this.f__objectQuestion = v
+}
+func (this *typeSystemImplObj) _objectNone() InterfaceTypeImpl { return this.f__objectNone }
+func (this *typeSystemImplObj) set_objectNone(v InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
+	this.f__objectNone = v
+}
+func (this *typeSystemImplObj) _nullNone() InterfaceTypeImpl { return this.f__nullNone }
+func (this *typeSystemImplObj) set_nullNone(v InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
+	this.f__nullNone = v
+}
 func (this *typeSystemImplObj) _greatestLowerBoundHelper() GreatestLowerBoundHelper {
 	return this.f__greatestLowerBoundHelper
 }
 func (this *typeSystemImplObj) set_greatestLowerBoundHelper(v GreatestLowerBoundHelper) {
+	rtAssertMutable(this.self)
 	this.f__greatestLowerBoundHelper = v
 }
 func (this *typeSystemImplObj) _leastUpperBoundHelper() LeastUpperBoundHelper {
 	return this.f__leastUpperBoundHelper
 }
 func (this *typeSystemImplObj) set_leastUpperBoundHelper(v LeastUpperBoundHelper) {
+	rtAssertMutable(this.self)
 	this.f__leastUpperBoundHelper = v
 }
-func (this *typeSystemImplObj) _subtypeHelper() SubtypeHelper     { return this.f__subtypeHelper }
-func (this *typeSystemImplObj) set_subtypeHelper(v SubtypeHelper) { this.f__subtypeHelper = v }
+func (this *typeSystemImplObj) _subtypeHelper() SubtypeHelper { return this.f__subtypeHelper }
+func (this *typeSystemImplObj) set_subtypeHelper(v SubtypeHelper) {
+	rtAssertMutable(this.self)
+	this.f__subtypeHelper = v
+}
 func init_TypeSystemImpl(this *typeSystemImplObj, self TypeSystemImpl, typeProvider TypeProvider) {
 	this.self = self
 	this.f_typeProvider = typeProvider.(TypeProviderImpl)

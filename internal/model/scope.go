@@ -65,7 +65,10 @@ func (this *documentationCommentScopeObj) is_DocumentationCommentScope() {}
 func (this *documentationCommentScopeObj) is_Scope()                     {}
 func (this *documentationCommentScopeObj) is__GettersAndSetters()        {}
 func (this *documentationCommentScopeObj) InnerScope() Scope             { return this.f_innerScope }
-func (this *documentationCommentScopeObj) SetInnerScope(v Scope)         { this.f_innerScope = v }
+func (this *documentationCommentScopeObj) SetInnerScope(v Scope) {
+	rtAssertMutable(this.self)
+	this.f_innerScope = v
+}
 func init_DocumentationCommentScope(this *documentationCommentScopeObj, self DocumentationCommentScope, innerScope Scope, docImportLibraries []LibraryElement) {
 	this.self = self
 	this.f_innerScope = innerScope
@@ -218,6 +221,7 @@ func (this *importsTrackingObj) Map() map[PrefixElementImpl]ImportsTrackingOfPre
 	return this.f_map
 }
 func (this *importsTrackingObj) SetMap(v map[PrefixElementImpl]ImportsTrackingOfPrefix) {
+	rtAssertMutable(this.self)
 	this.f_map = v
 }
 func init_ImportsTracking(this *importsTrackingObj, self ImportsTracking, map_ map[PrefixElementImpl]ImportsTrackingOfPrefix) {
@@ -297,28 +301,35 @@ func (this *importsTrackingOfPrefixObj) _elementImports() map[Element][]LibraryI
 	return this.f__elementImports
 }
 func (this *importsTrackingOfPrefixObj) set_elementImports(v map[Element][]LibraryImportImpl) {
+	rtAssertMutable(this.self)
 	this.f__elementImports = v
 }
 func (this *importsTrackingOfPrefixObj) ImportToUsedElements() map[LibraryImportImpl]map[Element]struct{} {
 	return this.f_importToUsedElements
 }
 func (this *importsTrackingOfPrefixObj) SetImportToUsedElements(v map[LibraryImportImpl]map[Element]struct{}) {
+	rtAssertMutable(this.self)
 	this.f_importToUsedElements = v
 }
 func (this *importsTrackingOfPrefixObj) ImportToAccessedElements2() map[LibraryImportImpl]map[Element]struct{} {
 	return this.f_importToAccessedElements2
 }
 func (this *importsTrackingOfPrefixObj) SetImportToAccessedElements2(v map[LibraryImportImpl]map[Element]struct{}) {
+	rtAssertMutable(this.self)
 	this.f_importToAccessedElements2 = v
 }
 func (this *importsTrackingOfPrefixObj) HasPrefixUsedInCommentReference() bool {
 	return this.f_hasPrefixUsedInCommentReference
 }
 func (this *importsTrackingOfPrefixObj) SetHasPrefixUsedInCommentReference(v bool) {
+	rtAssertMutable(this.self)
 	this.f_hasPrefixUsedInCommentReference = v
 }
-func (this *importsTrackingOfPrefixObj) Active() bool     { return this.f_active }
-func (this *importsTrackingOfPrefixObj) SetActive(v bool) { this.f_active = v }
+func (this *importsTrackingOfPrefixObj) Active() bool { return this.f_active }
+func (this *importsTrackingOfPrefixObj) SetActive(v bool) {
+	rtAssertMutable(this.self)
+	this.f_active = v
+}
 func init_ImportsTrackingOfPrefix(this *importsTrackingOfPrefixObj, self ImportsTrackingOfPrefix, scope PrefixScope) {
 	this.self = self
 	this.f__elementImports = map[Element][]LibraryImportImpl{}
@@ -499,10 +510,13 @@ type libraryDeclarationsObj struct {
 	f_extensions []ExtensionElement
 }
 
-func (this *libraryDeclarationsObj) is_LibraryDeclarations()            {}
-func (this *libraryDeclarationsObj) is__GettersAndSetters()             {}
-func (this *libraryDeclarationsObj) Extensions() []ExtensionElement     { return this.f_extensions }
-func (this *libraryDeclarationsObj) SetExtensions(v []ExtensionElement) { this.f_extensions = v }
+func (this *libraryDeclarationsObj) is_LibraryDeclarations()        {}
+func (this *libraryDeclarationsObj) is__GettersAndSetters()         {}
+func (this *libraryDeclarationsObj) Extensions() []ExtensionElement { return this.f_extensions }
+func (this *libraryDeclarationsObj) SetExtensions(v []ExtensionElement) {
+	rtAssertMutable(this.self)
+	this.f_extensions = v
+}
 func init_LibraryDeclarations(this *libraryDeclarationsObj, self LibraryDeclarations, library LibraryElementImpl) {
 	this.self = self
 	this.f_extensions = []ExtensionElement{}
@@ -591,20 +605,26 @@ func (this *libraryFragmentScopeObj) _prefixElements() map[string]PrefixElementI
 	return this.f__prefixElements
 }
 func (this *libraryFragmentScopeObj) set_prefixElements(v map[string]PrefixElementImpl) {
+	rtAssertMutable(this.self)
 	this.f__prefixElements = v
 }
 func (this *libraryFragmentScopeObj) _importedLibrariesContributingExtensions() []LibraryElementImpl {
 	return this.f__importedLibrariesContributingExtensions
 }
 func (this *libraryFragmentScopeObj) set_importedLibrariesContributingExtensions(v []LibraryElementImpl) {
+	rtAssertMutable(this.self)
 	this.f__importedLibrariesContributingExtensions = v
 }
-func (this *libraryFragmentScopeObj) _extensions() []ExtensionElement     { return this.f__extensions }
-func (this *libraryFragmentScopeObj) set_extensions(v []ExtensionElement) { this.f__extensions = v }
+func (this *libraryFragmentScopeObj) _extensions() []ExtensionElement { return this.f__extensions }
+func (this *libraryFragmentScopeObj) set_extensions(v []ExtensionElement) {
+	rtAssertMutable(this.self)
+	this.f__extensions = v
+}
 func (this *libraryFragmentScopeObj) _importsTracking() ImportsTracking {
 	return this.f__importsTracking
 }
 func (this *libraryFragmentScopeObj) set_importsTracking(v ImportsTracking) {
+	rtAssertMutable(this.self)
 	this.f__importsTracking = v
 }
 func NewLibraryFragmentScope(fragment LibraryFragmentImpl) LibraryFragmentScope {
@@ -962,42 +982,61 @@ type prefixScopeObj struct {
 	lz_PrefixScope                 rtLazyLock
 }
 
-func (this *prefixScopeObj) is_PrefixScope()                          {}
-func (this *prefixScopeObj) is_Scope()                                {}
-func (this *prefixScopeObj) LibraryFragment() LibraryFragmentImpl     { return this.f_libraryFragment }
-func (this *prefixScopeObj) Parent() PrefixScope                      { return this.f_parent }
-func (this *prefixScopeObj) _importElements() []LibraryImportImpl     { return this.f__importElements }
-func (this *prefixScopeObj) set_importElements(v []LibraryImportImpl) { this.f__importElements = v }
+func (this *prefixScopeObj) is_PrefixScope()                      {}
+func (this *prefixScopeObj) is_Scope()                            {}
+func (this *prefixScopeObj) LibraryFragment() LibraryFragmentImpl { return this.f_libraryFragment }
+func (this *prefixScopeObj) Parent() PrefixScope                  { return this.f_parent }
+func (this *prefixScopeObj) _importElements() []LibraryImportImpl { return this.f__importElements }
+func (this *prefixScopeObj) set_importElements(v []LibraryImportImpl) {
+	rtAssertMutable(this.self)
+	this.f__importElements = v
+}
 func (this *prefixScopeObj) _importedLibraries() []LibraryElementImpl {
 	return this.f__importedLibraries
 }
 func (this *prefixScopeObj) set_importedLibraries(v []LibraryElementImpl) {
+	rtAssertMutable(this.self)
 	this.f__importedLibraries = v
 }
-func (this *prefixScopeObj) _getters() map[string]Element     { return this.f__getters }
-func (this *prefixScopeObj) set_getters(v map[string]Element) { this.f__getters = v }
-func (this *prefixScopeObj) _setters() map[string]Element     { return this.f__setters }
-func (this *prefixScopeObj) set_setters(v map[string]Element) { this.f__setters = v }
+func (this *prefixScopeObj) _getters() map[string]Element { return this.f__getters }
+func (this *prefixScopeObj) set_getters(v map[string]Element) {
+	rtAssertMutable(this.self)
+	this.f__getters = v
+}
+func (this *prefixScopeObj) _setters() map[string]Element { return this.f__setters }
+func (this *prefixScopeObj) set_setters(v map[string]Element) {
+	rtAssertMutable(this.self)
+	this.f__setters = v
+}
 func (this *prefixScopeObj) _settersFromDeprecatedExport() map[string]struct{} {
 	return this.f__settersFromDeprecatedExport
 }
 func (this *prefixScopeObj) set_settersFromDeprecatedExport(v map[string]struct{}) {
+	rtAssertMutable(this.self)
 	this.f__settersFromDeprecatedExport = v
 }
 func (this *prefixScopeObj) _gettersFromDeprecatedExport() map[string]struct{} {
 	return this.f__gettersFromDeprecatedExport
 }
 func (this *prefixScopeObj) set_gettersFromDeprecatedExport(v map[string]struct{}) {
+	rtAssertMutable(this.self)
 	this.f__gettersFromDeprecatedExport = v
 }
-func (this *prefixScopeObj) _extensions() map[ExtensionElement]struct{}     { return this.f__extensions }
-func (this *prefixScopeObj) set_extensions(v map[ExtensionElement]struct{}) { this.f__extensions = v }
-func (this *prefixScopeObj) _deferredLibrary() LibraryElement               { return this.f__deferredLibrary }
-func (this *prefixScopeObj) set_deferredLibrary(v LibraryElement)           { this.f__deferredLibrary = v }
+func (this *prefixScopeObj) _extensions() map[ExtensionElement]struct{} { return this.f__extensions }
+func (this *prefixScopeObj) set_extensions(v map[ExtensionElement]struct{}) {
+	rtAssertMutable(this.self)
+	this.f__extensions = v
+}
+func (this *prefixScopeObj) _deferredLibrary() LibraryElement { return this.f__deferredLibrary }
+func (this *prefixScopeObj) set_deferredLibrary(v LibraryElement) {
+	rtAssertMutable(this.self)
+	this.f__deferredLibrary = v
+}
 func (this *prefixScopeObj) _importsTracking() ImportsTrackingOfPrefix {
 	return this.f__importsTracking
 }
 func (this *prefixScopeObj) set_importsTracking(v ImportsTrackingOfPrefix) {
+	rtAssertMutable(this.self)
 	this.f__importsTracking = v
 }
 func (this *prefixScopeObj) _requirementState() PrefixScopeRequirementState {
@@ -1445,11 +1484,17 @@ type _gettersAndSettersObj struct {
 	f__setters map[string]Element
 }
 
-func (this *_gettersAndSettersObj) is__GettersAndSetters()           {}
-func (this *_gettersAndSettersObj) _getters() map[string]Element     { return this.f__getters }
-func (this *_gettersAndSettersObj) set_getters(v map[string]Element) { this.f__getters = v }
-func (this *_gettersAndSettersObj) _setters() map[string]Element     { return this.f__setters }
-func (this *_gettersAndSettersObj) set_setters(v map[string]Element) { this.f__setters = v }
+func (this *_gettersAndSettersObj) is__GettersAndSetters()       {}
+func (this *_gettersAndSettersObj) _getters() map[string]Element { return this.f__getters }
+func (this *_gettersAndSettersObj) set_getters(v map[string]Element) {
+	rtAssertMutable(this.self)
+	this.f__getters = v
+}
+func (this *_gettersAndSettersObj) _setters() map[string]Element { return this.f__setters }
+func (this *_gettersAndSettersObj) set_setters(v map[string]Element) {
+	rtAssertMutable(this.self)
+	this.f__setters = v
+}
 func init__GettersAndSetters(this *_gettersAndSettersObj, self _GettersAndSetters) {
 	this.self = self
 	this.f__getters = map[string]Element{}

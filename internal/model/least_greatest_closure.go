@@ -44,12 +44,19 @@ func (this *leastGreatestClosureHelperObj) EliminationTargets() map[TypeParamete
 	return this.f_eliminationTargets
 }
 func (this *leastGreatestClosureHelperObj) SetEliminationTargets(v map[TypeParameterElementImpl]struct{}) {
+	rtAssertMutable(this.self)
 	this.f_eliminationTargets = v
 }
-func (this *leastGreatestClosureHelperObj) _isLeastClosure() bool     { return this.f__isLeastClosure }
-func (this *leastGreatestClosureHelperObj) set_isLeastClosure(v bool) { this.f__isLeastClosure = v }
-func (this *leastGreatestClosureHelperObj) _isCovariant() bool        { return this.f__isCovariant }
-func (this *leastGreatestClosureHelperObj) set_isCovariant(v bool)    { this.f__isCovariant = v }
+func (this *leastGreatestClosureHelperObj) _isLeastClosure() bool { return this.f__isLeastClosure }
+func (this *leastGreatestClosureHelperObj) set_isLeastClosure(v bool) {
+	rtAssertMutable(this.self)
+	this.f__isLeastClosure = v
+}
+func (this *leastGreatestClosureHelperObj) _isCovariant() bool { return this.f__isCovariant }
+func (this *leastGreatestClosureHelperObj) set_isCovariant(v bool) {
+	rtAssertMutable(this.self)
+	this.f__isCovariant = v
+}
 func init_LeastGreatestClosureHelper(this *leastGreatestClosureHelperObj, self LeastGreatestClosureHelper, bottomType TypeImpl, eliminationTargets map[TypeParameterElementImpl]struct{}, topFunctionType TypeImpl, topType TypeImpl, typeSystem TypeSystemImpl) {
 	this.self = self
 	this.f__isCovariant = true
@@ -158,7 +165,10 @@ func (this *patternGreatestClosureHelperObj) is_InferenceTypeVisitor()         {
 func (this *patternGreatestClosureHelperObj) TopType() TypeImpl                { return this.f_topType }
 func (this *patternGreatestClosureHelperObj) BottomType() TypeImpl             { return this.f_bottomType }
 func (this *patternGreatestClosureHelperObj) _isCovariant() bool               { return this.f__isCovariant }
-func (this *patternGreatestClosureHelperObj) set_isCovariant(v bool)           { this.f__isCovariant = v }
+func (this *patternGreatestClosureHelperObj) set_isCovariant(v bool) {
+	rtAssertMutable(this.self)
+	this.f__isCovariant = v
+}
 func init_PatternGreatestClosureHelper(this *patternGreatestClosureHelperObj, self PatternGreatestClosureHelper, bottomType TypeImpl, topType TypeImpl) {
 	this.self = self
 	this.f__isCovariant = true

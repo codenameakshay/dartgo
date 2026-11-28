@@ -25,11 +25,14 @@ type exportEntryObj struct {
 	f_locations []ExportLocation
 }
 
-func (this *exportEntryObj) is_ExportEntry()                 {}
-func (this *exportEntryObj) Name() string                    { return this.f_name }
-func (this *exportEntryObj) Reference() ExportableReference  { return this.f_reference }
-func (this *exportEntryObj) Locations() []ExportLocation     { return this.f_locations }
-func (this *exportEntryObj) SetLocations(v []ExportLocation) { this.f_locations = v }
+func (this *exportEntryObj) is_ExportEntry()                {}
+func (this *exportEntryObj) Name() string                   { return this.f_name }
+func (this *exportEntryObj) Reference() ExportableReference { return this.f_reference }
+func (this *exportEntryObj) Locations() []ExportLocation    { return this.f_locations }
+func (this *exportEntryObj) SetLocations(v []ExportLocation) {
+	rtAssertMutable(this.self)
+	this.f_locations = v
+}
 func init_ExportEntry(this *exportEntryObj, self ExportEntry, locations []ExportLocation, name string, reference ExportableReference) {
 	this.self = self
 	this.f_locations = locations

@@ -17,9 +17,9 @@ type bufObj struct {
 }
 func (this *bufObj) is_Buf() {}
 func (this *bufObj) N() int { return this.f_n }
-func (this *bufObj) SetN(v int) { this.f_n = v }
+func (this *bufObj) SetN(v int) { rtAssertMutable(this.self); this.f_n = v }
 func (this *bufObj) Items() []int { return this.f_items }
-func (this *bufObj) SetItems(v []int) { this.f_items = v }
+func (this *bufObj) SetItems(v []int) { rtAssertMutable(this.self); this.f_items = v }
 func init_Buf(this *bufObj, self Buf) {
 this.self = self
 this.f_n = 0

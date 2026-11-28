@@ -276,10 +276,14 @@ func (this *substitutedExecutableElementImplObj) TypeParameters() []TypeParamete
 	return rtConvSlice[TypeParameterElement, TypeParameterElementImpl](this.f_typeParameters)
 }
 func (this *substitutedExecutableElementImplObj) SetTypeParameters(v []TypeParameterElementImpl) {
+	rtAssertMutable(this.self)
 	this.f_typeParameters = v
 }
-func (this *substitutedExecutableElementImplObj) _type() FunctionTypeImpl     { return this.f__type }
-func (this *substitutedExecutableElementImplObj) set_type(v FunctionTypeImpl) { this.f__type = v }
+func (this *substitutedExecutableElementImplObj) _type() FunctionTypeImpl { return this.f__type }
+func (this *substitutedExecutableElementImplObj) set_type(v FunctionTypeImpl) {
+	rtAssertMutable(this.self)
+	this.f__type = v
+}
 func init_SubstitutedExecutableElementImpl(this *substitutedExecutableElementImplObj, self SubstitutedExecutableElementImpl, baseElement ExecutableElementImpl, substitution MapSubstitution, typeParameters []TypeParameterElementImpl) {
 	this.self = self
 	this.f_typeParameters = typeParameters
@@ -1154,7 +1158,10 @@ func (this *substitutedVariableElementImplObj) is_Element()                     
 func (this *substitutedVariableElementImplObj) is_InternalVariableElement()        {}
 func (this *substitutedVariableElementImplObj) is_VariableElement()                {}
 func (this *substitutedVariableElementImplObj) _type() TypeImpl                    { return this.f__type }
-func (this *substitutedVariableElementImplObj) set_type(v TypeImpl)                { this.f__type = v }
+func (this *substitutedVariableElementImplObj) set_type(v TypeImpl) {
+	rtAssertMutable(this.self)
+	this.f__type = v
+}
 func init_SubstitutedVariableElementImpl(this *substitutedVariableElementImplObj, self SubstitutedVariableElementImpl, baseElement VariableElementImpl, substitution MapSubstitution) {
 	this.self = self
 	init_SubstitutedElementImpl(&this.substitutedElementImplObj, self, baseElement, substitution)
@@ -1227,6 +1234,7 @@ func (this *_substitutedTypeParametersObj) Elements() []TypeParameterElementImpl
 	return this.f_elements
 }
 func (this *_substitutedTypeParametersObj) SetElements(v []TypeParameterElementImpl) {
+	rtAssertMutable(this.self)
 	this.f_elements = v
 }
 func (this *_substitutedTypeParametersObj) Substitution() MapSubstitution { return this.f_substitution }

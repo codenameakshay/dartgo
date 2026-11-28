@@ -23,6 +23,7 @@ func (this *candidatesConflictObj) is_CandidatesConflict()                  {}
 func (this *candidatesConflictObj) is_Conflict()                            {}
 func (this *candidatesConflictObj) Candidates() []InternalExecutableElement { return this.f_candidates }
 func (this *candidatesConflictObj) SetCandidates(v []InternalExecutableElement) {
+	rtAssertMutable(this.self)
 	this.f_candidates = v
 }
 func init_CandidatesConflict(this *candidatesConflictObj, self CandidatesConflict, candidates []InternalExecutableElement, name Name) {
@@ -181,12 +182,14 @@ func (this *hasNonExtensionAndExtensionMemberConflictObj) NonExtension() []Inter
 	return this.f_nonExtension
 }
 func (this *hasNonExtensionAndExtensionMemberConflictObj) SetNonExtension(v []InternalExecutableElement) {
+	rtAssertMutable(this.self)
 	this.f_nonExtension = v
 }
 func (this *hasNonExtensionAndExtensionMemberConflictObj) Extension() []InternalExecutableElement {
 	return this.f_extension
 }
 func (this *hasNonExtensionAndExtensionMemberConflictObj) SetExtension(v []InternalExecutableElement) {
+	rtAssertMutable(this.self)
 	this.f_extension = v
 }
 func init_HasNonExtensionAndExtensionMemberConflict(this *hasNonExtensionAndExtensionMemberConflictObj, self HasNonExtensionAndExtensionMemberConflict, extension []InternalExecutableElement, name Name, nonExtension []InternalExecutableElement) {
@@ -244,12 +247,14 @@ func (this *inheritanceManager3Obj) _interfaces() map[InterfaceElementImpl]Inter
 	return this.f__interfaces
 }
 func (this *inheritanceManager3Obj) set_interfaces(v map[InterfaceElementImpl]Interface) {
+	rtAssertMutable(this.self)
 	this.f__interfaces = v
 }
 func (this *inheritanceManager3Obj) _processingClasses() map[InterfaceElementImpl]struct{} {
 	return this.f__processingClasses
 }
 func (this *inheritanceManager3Obj) set_processingClasses(v map[InterfaceElementImpl]struct{}) {
+	rtAssertMutable(this.self)
 	this.f__processingClasses = v
 }
 func init_InheritanceManager3(this *inheritanceManager3Obj, self InheritanceManager3) {
@@ -1267,57 +1272,71 @@ type interfaceObj struct {
 	f_inheritedMap           *rtHashMap[Name, InternalExecutableElement]
 }
 
-func (this *interfaceObj) is_Interface()                                        {}
-func (this *interfaceObj) Map() *rtHashMap[Name, InternalExecutableElement]     { return this.f_map }
-func (this *interfaceObj) SetMap(v *rtHashMap[Name, InternalExecutableElement]) { this.f_map = v }
+func (this *interfaceObj) is_Interface()                                    {}
+func (this *interfaceObj) Map() *rtHashMap[Name, InternalExecutableElement] { return this.f_map }
+func (this *interfaceObj) SetMap(v *rtHashMap[Name, InternalExecutableElement]) {
+	rtAssertMutable(this.self)
+	this.f_map = v
+}
 func (this *interfaceObj) Declared() *rtHashMap[Name, InternalExecutableElement] {
 	return this.f_declared
 }
 func (this *interfaceObj) SetDeclared(v *rtHashMap[Name, InternalExecutableElement]) {
+	rtAssertMutable(this.self)
 	this.f_declared = v
 }
 func (this *interfaceObj) Implemented() *rtHashMap[Name, InternalExecutableElement] {
 	return this.f_implemented
 }
 func (this *interfaceObj) SetImplemented(v *rtHashMap[Name, InternalExecutableElement]) {
+	rtAssertMutable(this.self)
 	this.f_implemented = v
 }
 func (this *interfaceObj) NoSuchMethodForwarders() *rtHashSet[Name] {
 	return this.f_noSuchMethodForwarders
 }
 func (this *interfaceObj) SetNoSuchMethodForwarders(v *rtHashSet[Name]) {
+	rtAssertMutable(this.self)
 	this.f_noSuchMethodForwarders = v
 }
 func (this *interfaceObj) Overridden() *rtHashMap[Name, []InternalExecutableElement] {
 	return this.f_overridden
 }
 func (this *interfaceObj) SetOverridden(v *rtHashMap[Name, []InternalExecutableElement]) {
+	rtAssertMutable(this.self)
 	this.f_overridden = v
 }
 func (this *interfaceObj) Redeclared() *rtHashMap[Name, []InternalExecutableElement] {
 	return this.f_redeclared
 }
 func (this *interfaceObj) SetRedeclared(v *rtHashMap[Name, []InternalExecutableElement]) {
+	rtAssertMutable(this.self)
 	this.f_redeclared = v
 }
 func (this *interfaceObj) SuperImplemented() []*rtHashMap[Name, InternalExecutableElement] {
 	return this.f_superImplemented
 }
 func (this *interfaceObj) SetSuperImplemented(v []*rtHashMap[Name, InternalExecutableElement]) {
+	rtAssertMutable(this.self)
 	this.f_superImplemented = v
 }
-func (this *interfaceObj) Conflicts() []Conflict     { return this.f_conflicts }
-func (this *interfaceObj) SetConflicts(v []Conflict) { this.f_conflicts = v }
+func (this *interfaceObj) Conflicts() []Conflict { return this.f_conflicts }
+func (this *interfaceObj) SetConflicts(v []Conflict) {
+	rtAssertMutable(this.self)
+	this.f_conflicts = v
+}
 func (this *interfaceObj) CombinedSignatures() *rtHashMap[Name, []InternalExecutableElement] {
 	return this.f_combinedSignatures
 }
 func (this *interfaceObj) SetCombinedSignatures(v *rtHashMap[Name, []InternalExecutableElement]) {
+	rtAssertMutable(this.self)
 	this.f_combinedSignatures = v
 }
 func (this *interfaceObj) InheritedMap() *rtHashMap[Name, InternalExecutableElement] {
 	return this.f_inheritedMap
 }
 func (this *interfaceObj) SetInheritedMap(v *rtHashMap[Name, InternalExecutableElement]) {
+	rtAssertMutable(this.self)
 	this.f_inheritedMap = v
 }
 func init_Interface_(this *interfaceObj, self Interface, combinedSignatures *rtHashMap[Name, []InternalExecutableElement], conflicts []Conflict, declared *rtHashMap[Name, InternalExecutableElement], implemented *rtHashMap[Name, InternalExecutableElement], map_ *rtHashMap[Name, InternalExecutableElement], noSuchMethodForwarders *rtHashSet[Name], overridden *rtHashMap[Name, []InternalExecutableElement], redeclared *rtHashMap[Name, []InternalExecutableElement], superImplemented []*rtHashMap[Name, InternalExecutableElement]) {
@@ -1496,6 +1515,7 @@ func (this *notUniqueExtensionMemberConflictObj) Candidates() []InternalExecutab
 	return this.f_candidates
 }
 func (this *notUniqueExtensionMemberConflictObj) SetCandidates(v []InternalExecutableElement) {
+	rtAssertMutable(this.self)
 	this.f_candidates = v
 }
 func init_NotUniqueExtensionMemberConflict(this *notUniqueExtensionMemberConflictObj, self NotUniqueExtensionMemberConflict, candidates []InternalExecutableElement, name Name) {
@@ -1531,14 +1551,23 @@ type _extensionTypeCandidatesObj struct {
 	f_setters []InternalSetterElement
 }
 
-func (this *_extensionTypeCandidatesObj) is__ExtensionTypeCandidates()         {}
-func (this *_extensionTypeCandidatesObj) Name() Name                           { return this.f_name }
-func (this *_extensionTypeCandidatesObj) Methods() []InternalMethodElement     { return this.f_methods }
-func (this *_extensionTypeCandidatesObj) SetMethods(v []InternalMethodElement) { this.f_methods = v }
-func (this *_extensionTypeCandidatesObj) Getters() []InternalGetterElement     { return this.f_getters }
-func (this *_extensionTypeCandidatesObj) SetGetters(v []InternalGetterElement) { this.f_getters = v }
-func (this *_extensionTypeCandidatesObj) Setters() []InternalSetterElement     { return this.f_setters }
-func (this *_extensionTypeCandidatesObj) SetSetters(v []InternalSetterElement) { this.f_setters = v }
+func (this *_extensionTypeCandidatesObj) is__ExtensionTypeCandidates()     {}
+func (this *_extensionTypeCandidatesObj) Name() Name                       { return this.f_name }
+func (this *_extensionTypeCandidatesObj) Methods() []InternalMethodElement { return this.f_methods }
+func (this *_extensionTypeCandidatesObj) SetMethods(v []InternalMethodElement) {
+	rtAssertMutable(this.self)
+	this.f_methods = v
+}
+func (this *_extensionTypeCandidatesObj) Getters() []InternalGetterElement { return this.f_getters }
+func (this *_extensionTypeCandidatesObj) SetGetters(v []InternalGetterElement) {
+	rtAssertMutable(this.self)
+	this.f_getters = v
+}
+func (this *_extensionTypeCandidatesObj) Setters() []InternalSetterElement { return this.f_setters }
+func (this *_extensionTypeCandidatesObj) SetSetters(v []InternalSetterElement) {
+	rtAssertMutable(this.self)
+	this.f_setters = v
+}
 func init__ExtensionTypeCandidates(this *_extensionTypeCandidatesObj, self _ExtensionTypeCandidates, name Name) {
 	this.self = self
 	this.f_methods = []InternalMethodElement{}
@@ -1618,18 +1647,21 @@ func (this *_freshExecutableTypeParametersObj) _source() []TypeParameterElementI
 	return this.f__source
 }
 func (this *_freshExecutableTypeParametersObj) set_source(v []TypeParameterElementImpl) {
+	rtAssertMutable(this.self)
 	this.f__source = v
 }
 func (this *_freshExecutableTypeParametersObj) Fragments() []TypeParameterFragmentImpl {
 	return this.f_fragments
 }
 func (this *_freshExecutableTypeParametersObj) SetFragments(v []TypeParameterFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f_fragments = v
 }
 func (this *_freshExecutableTypeParametersObj) _substitution() MapSubstitution {
 	return this.f__substitution
 }
 func (this *_freshExecutableTypeParametersObj) set_substitution(v MapSubstitution) {
+	rtAssertMutable(this.self)
 	this.f__substitution = v
 }
 func init__FreshExecutableTypeParameters(this *_freshExecutableTypeParametersObj, self _FreshExecutableTypeParameters, source []TypeParameterElementImpl) {

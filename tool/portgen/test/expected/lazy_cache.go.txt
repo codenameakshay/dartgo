@@ -20,7 +20,7 @@ type nodeObj struct {
 func (this *nodeObj) is_Node() {}
 func (this *nodeObj) Id() int { return this.f_id }
 func (this *nodeObj) _cache() []int { return this.f__cache }
-func (this *nodeObj) set_cache(v []int) { this.f__cache = v }
+func (this *nodeObj) set_cache(v []int) { rtAssertMutable(this.self); this.f__cache = v }
 func init_Node(this *nodeObj, self Node) {
 this.self = self
 this.f_id = (rtAddInt(&_next, 1) - 1)
