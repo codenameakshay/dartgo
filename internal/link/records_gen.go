@@ -30,4 +30,3 @@ type Rec_F0_int_F1_ArgumentImpl struct {
 	F0 int
 	F1 ArgumentImpl
 }
-

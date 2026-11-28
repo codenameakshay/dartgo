@@ -28,144 +28,154 @@ type FunctionTypeBuilder interface {
 	is_FunctionTypeBuilder()
 }
 type functionTypeBuilderObj struct {
-	self FunctionTypeBuilder
-	f_typeParameters []TypeParameterElementImpl
-	f_formalParameters []FormalParameterElementImpl
-	f_returnType TypeImpl
+	self                FunctionTypeBuilder
+	f_typeParameters    []TypeParameterElementImpl
+	f_formalParameters  []FormalParameterElementImpl
+	f_returnType        TypeImpl
 	f_nullabilitySuffix NullabilitySuffix
-	f_node GenericFunctionTypeImpl
-	f__type FunctionTypeImpl
+	f_node              GenericFunctionTypeImpl
+	f__type             FunctionTypeImpl
 }
+
 func (this *functionTypeBuilderObj) is_FunctionTypeBuilder() {}
-func (this *functionTypeBuilderObj) TypeParameters() []TypeParameterElementImpl { return this.f_typeParameters }
-func (this *functionTypeBuilderObj) SetTypeParameters(v []TypeParameterElementImpl) { this.f_typeParameters = v }
-func (this *functionTypeBuilderObj) FormalParameters() []FormalParameterElementImpl { return this.f_formalParameters }
-func (this *functionTypeBuilderObj) SetFormalParameters(v []FormalParameterElementImpl) { this.f_formalParameters = v }
+func (this *functionTypeBuilderObj) TypeParameters() []TypeParameterElementImpl {
+	return this.f_typeParameters
+}
+func (this *functionTypeBuilderObj) SetTypeParameters(v []TypeParameterElementImpl) {
+	this.f_typeParameters = v
+}
+func (this *functionTypeBuilderObj) FormalParameters() []FormalParameterElementImpl {
+	return this.f_formalParameters
+}
+func (this *functionTypeBuilderObj) SetFormalParameters(v []FormalParameterElementImpl) {
+	this.f_formalParameters = v
+}
 func (this *functionTypeBuilderObj) ReturnType() TypeImpl { return this.f_returnType }
-func (this *functionTypeBuilderObj) NullabilitySuffix() NullabilitySuffix { return this.f_nullabilitySuffix }
+func (this *functionTypeBuilderObj) NullabilitySuffix() NullabilitySuffix {
+	return this.f_nullabilitySuffix
+}
 func (this *functionTypeBuilderObj) Node() GenericFunctionTypeImpl { return this.f_node }
-func (this *functionTypeBuilderObj) _type() FunctionTypeImpl { return this.f__type }
-func (this *functionTypeBuilderObj) set_type(v FunctionTypeImpl) { this.f__type = v }
+func (this *functionTypeBuilderObj) _type() FunctionTypeImpl       { return this.f__type }
+func (this *functionTypeBuilderObj) set_type(v FunctionTypeImpl)   { this.f__type = v }
 func init_FunctionTypeBuilder(this *functionTypeBuilderObj, self FunctionTypeBuilder, formalParameters []FormalParameterElementImpl, node GenericFunctionTypeImpl, nullabilitySuffix NullabilitySuffix, returnType TypeImpl, typeParameters []TypeParameterElementImpl) {
-this.self = self
-this.f_formalParameters = formalParameters
-this.f_node = node
-this.f_nullabilitySuffix = nullabilitySuffix
-this.f_returnType = returnType
-this.f_typeParameters = typeParameters
+	this.self = self
+	this.f_formalParameters = formalParameters
+	this.f_node = node
+	this.f_nullabilitySuffix = nullabilitySuffix
+	this.f_returnType = returnType
+	this.f_typeParameters = typeParameters
 }
 
 func NewFunctionTypeBuilder(formalParameters []FormalParameterElementImpl, node GenericFunctionTypeImpl, nullabilitySuffix NullabilitySuffix, returnType TypeImpl, typeParameters []TypeParameterElementImpl) FunctionTypeBuilder {
-o := &functionTypeBuilderObj{}
-init_FunctionTypeBuilder(o, o, formalParameters, node, nullabilitySuffix, returnType, typeParameters)
-return o
+	o := &functionTypeBuilderObj{}
+	init_FunctionTypeBuilder(o, o, formalParameters, node, nullabilitySuffix, returnType, typeParameters)
+	return o
 }
 
 func NewFunctionTypeBuilder_of(node GenericFunctionTypeImpl, nullabilitySuffix NullabilitySuffix) FunctionTypeBuilder {
-return NewFunctionTypeBuilder(FunctionTypeBuilder_getParameters(node.Parameters()), node, nullabilitySuffix, FunctionTypeBuilder__getNodeType(rtAsNil[TypeAnnotationImpl](node.ReturnType())), FunctionTypeBuilder__getTypeParameters(rtAsNil[TypeParameterListImpl](node.TypeParameters())))
+	return NewFunctionTypeBuilder(FunctionTypeBuilder_getParameters(node.Parameters()), node, nullabilitySuffix, FunctionTypeBuilder__getNodeType(rtAsNil[TypeAnnotationImpl](node.ReturnType())), FunctionTypeBuilder__getTypeParameters(rtAsNil[TypeParameterListImpl](node.TypeParameters())))
 }
 
 func FunctionTypeBuilder__dynamicType() DynamicTypeImpl {
-return DynamicTypeImpl_instance
+	return DynamicTypeImpl_instance
 }
 
 func (this *functionTypeBuilderObj) Accept(visitor TypeVisitor[any]) any {
-if rtIs[LinkingTypeVisitor[any]](visitor) {
-var visitor2 LinkingTypeVisitor[any] = any(visitor).(LinkingTypeVisitor[any])
-return visitor2.VisitFunctionTypeBuilder(this.self)
-} else {
-panic("Should not happen outside linking.")
-}
+	if rtIs[LinkingTypeVisitor[any]](visitor) {
+		var visitor2 LinkingTypeVisitor[any] = any(visitor).(LinkingTypeVisitor[any])
+		return visitor2.VisitFunctionTypeBuilder(this.self)
+	} else {
+		panic("Should not happen outside linking.")
+	}
 }
 
 func (this *functionTypeBuilderObj) Build() TypeImpl {
-var type_ FunctionTypeImpl = this.f__type
-if type_ != nil {
-return type_
-}
-for _, typeParameter := range this.f_typeParameters {
-var bound TypeImpl = rtAsNil[TypeImpl](typeParameter.Bound())
-if bound != nil {
-typeParameter.SetBound(FunctionTypeBuilder__buildType(bound))
-}
-}
-for _, formalParameter := range this.f_formalParameters {
-formalParameter.SetType(FunctionTypeBuilder__buildType(formalParameter.Type()))
-}
-var builtReturnType TypeImpl = FunctionTypeBuilder__buildType(this.f_returnType)
-type_ = NewFunctionTypeImpl(nil, rtConvSlice[InternalFormalParameterElement, FormalParameterElementImpl](this.f_formalParameters), this.f_nullabilitySuffix, builtReturnType, this.f_typeParameters)
-var fresh FreshTypeParameters = GetFreshTypeParameters(rtConvSlice[TypeParameterElement, TypeParameterElementImpl](this.f_typeParameters))
-type_ = fresh.ApplyToFunctionType(type_)
-this.f__type = type_
-this.f_node.SetType(type_)
-return type_
+	var type_ FunctionTypeImpl = this.f__type
+	if type_ != nil {
+		return type_
+	}
+	for _, typeParameter := range this.f_typeParameters {
+		var bound TypeImpl = rtAsNil[TypeImpl](typeParameter.Bound())
+		if bound != nil {
+			typeParameter.SetBound(FunctionTypeBuilder__buildType(bound))
+		}
+	}
+	for _, formalParameter := range this.f_formalParameters {
+		formalParameter.SetType(FunctionTypeBuilder__buildType(formalParameter.Type()))
+	}
+	var builtReturnType TypeImpl = FunctionTypeBuilder__buildType(this.f_returnType)
+	type_ = NewFunctionTypeImpl(nil, rtConvSlice[InternalFormalParameterElement, FormalParameterElementImpl](this.f_formalParameters), this.f_nullabilitySuffix, builtReturnType, this.f_typeParameters)
+	var fresh FreshTypeParameters = GetFreshTypeParameters(rtConvSlice[TypeParameterElement, TypeParameterElementImpl](this.f_typeParameters))
+	type_ = fresh.ApplyToFunctionType(type_)
+	this.f__type = type_
+	this.f_node.SetType(type_)
+	return type_
 }
 
 func (this *functionTypeBuilderObj) String() string {
-var buffer *strings.Builder = &strings.Builder{}
-if (len(this.f_typeParameters) > 0) {
-buffer.WriteString("<")
-buffer.WriteString(rtJoin(this.f_typeParameters, ", "))
-buffer.WriteString(">")
-}
-buffer.WriteString("(")
-buffer.WriteString(rtJoin(this.f_formalParameters, ", "))
-buffer.WriteString(")")
-buffer.WriteString(" → ")
-buffer.WriteString(rtStr(this.f_returnType))
-return rtStr(buffer)
+	var buffer *strings.Builder = &strings.Builder{}
+	if len(this.f_typeParameters) > 0 {
+		buffer.WriteString("<")
+		buffer.WriteString(rtJoin(this.f_typeParameters, ", "))
+		buffer.WriteString(">")
+	}
+	buffer.WriteString("(")
+	buffer.WriteString(rtJoin(this.f_formalParameters, ", "))
+	buffer.WriteString(")")
+	buffer.WriteString(" → ")
+	buffer.WriteString(rtStr(this.f_returnType))
+	return rtStr(buffer)
 }
 
 func (this *functionTypeBuilderObj) WithNullability(nullabilitySuffix NullabilitySuffix) TypeImpl {
-if this.self.NullabilitySuffix() == nullabilitySuffix {
-return this.self
-}
-return NewFunctionTypeBuilder(this.f_formalParameters, this.f_node, nullabilitySuffix, this.f_returnType, this.f_typeParameters)
+	if this.self.NullabilitySuffix() == nullabilitySuffix {
+		return this.self
+	}
+	return NewFunctionTypeBuilder(this.f_formalParameters, this.f_node, nullabilitySuffix, this.f_returnType, this.f_typeParameters)
 }
 
 func FunctionTypeBuilder_getParameters(node FormalParameterListImpl) []FormalParameterElementImpl {
-return rtCopy(rtTodo[[]FormalParameterElementImpl]("core method NodeListImpl.map"))
+	return rtCopy(rtTodo[[]FormalParameterElementImpl]("core method NodeListImpl.map"))
 }
 
 func FunctionTypeBuilder__buildType(type_ TypeImpl) TypeImpl {
-if rtIs[TypeBuilder](type_) {
-return type_.(TypeBuilder).Build()
-} else {
-return type_
-}
+	if rtIs[TypeBuilder](type_) {
+		return type_.(TypeBuilder).Build()
+	} else {
+		return type_
+	}
 }
 
 func FunctionTypeBuilder__getNodeType(node TypeAnnotation) TypeImpl {
-if node == nil {
-return FunctionTypeBuilder__dynamicType()
-} else {
-return TypeAnnotationExtension_typeOrThrow(node)
-}
+	if node == nil {
+		return FunctionTypeBuilder__dynamicType()
+	} else {
+		return TypeAnnotationExtension_typeOrThrow(node)
+	}
 }
 
 func FunctionTypeBuilder__getParameterType(node FormalParameterImpl) TypeImpl {
-{
-_s170 := rtAsNil[FunctionTypedFormalParameterSuffixImpl](node.FunctionTypedSuffix())
-_ = _s170
-if _s170 != nil {
-var functionTypedSuffix FunctionTypedFormalParameterSuffixImpl = _s170
-var nullabilitySuffix NullabilitySuffix
-if functionTypedSuffix.Question() != nil {
-nullabilitySuffix = NullabilitySuffix_question
-} else {
-nullabilitySuffix = NullabilitySuffix_none
-}
-return NewFunctionTypeBuilder(FunctionTypeBuilder_getParameters(functionTypedSuffix.FormalParameters()), nil, nullabilitySuffix, FunctionTypeBuilder__getNodeType(rtAsNil[TypeAnnotationImpl](node.Type())), FunctionTypeBuilder__getTypeParameters(rtAsNil[TypeParameterListImpl](functionTypedSuffix.TypeParameters())))
-} else {
-return FunctionTypeBuilder__getNodeType(rtAsNil[TypeAnnotationImpl](node.Type()))
-}
-}
+	{
+		_s170 := rtAsNil[FunctionTypedFormalParameterSuffixImpl](node.FunctionTypedSuffix())
+		_ = _s170
+		if _s170 != nil {
+			var functionTypedSuffix FunctionTypedFormalParameterSuffixImpl = _s170
+			var nullabilitySuffix NullabilitySuffix
+			if functionTypedSuffix.Question() != nil {
+				nullabilitySuffix = NullabilitySuffix_question
+			} else {
+				nullabilitySuffix = NullabilitySuffix_none
+			}
+			return NewFunctionTypeBuilder(FunctionTypeBuilder_getParameters(functionTypedSuffix.FormalParameters()), nil, nullabilitySuffix, FunctionTypeBuilder__getNodeType(rtAsNil[TypeAnnotationImpl](node.Type())), FunctionTypeBuilder__getTypeParameters(rtAsNil[TypeParameterListImpl](functionTypedSuffix.TypeParameters())))
+		} else {
+			return FunctionTypeBuilder__getNodeType(rtAsNil[TypeAnnotationImpl](node.Type()))
+		}
+	}
 }
 
 func FunctionTypeBuilder__getTypeParameters(node TypeParameterListImpl) []TypeParameterElementImpl {
-if node == nil {
-return []TypeParameterElementImpl{}
+	if node == nil {
+		return []TypeParameterElementImpl{}
+	}
+	return rtCopy(rtTodo[[]TypeParameterElementImpl]("core method NodeListImpl.map"))
 }
-return rtCopy(rtTodo[[]TypeParameterElementImpl]("core method NodeListImpl.map"))
-}
-

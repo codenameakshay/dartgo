@@ -14,7 +14,6 @@ import (
 	"sync"
 )
 
-
 // Runtime helpers the translated code calls. This file is copied into every
 // package tool/portgen/regen.sh generates (as portrt_gen.go); it is not part of
 // the build elsewhere.
