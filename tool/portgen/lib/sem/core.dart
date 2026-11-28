@@ -16,6 +16,14 @@ extension SemCore on Sem {
       case 'Iterable':
       case 'Queue':
       case 'ListQueue':
+      case 'Uint8List':
+      case 'Uint16List':
+      case 'Uint32List':
+      case 'Int8List':
+      case 'Int16List':
+      case 'Int32List':
+      case 'Int64List':
+      case 'Uint64List':
         return 'seq';
       case 'Set':
       case 'LinkedHashSet':
@@ -52,6 +60,7 @@ extension SemCore on Sem {
     final k = kindOf(tt);
     final owner = el.enclosingElement?.name;
     final isStr = k == 'String';
+    if (k == 'StringBuffer' && name == 'length') return '$t.Len()';
     switch (name) {
       case 'length':
         if (k == 'map' && hashKey((tt as InterfaceType).typeArguments.first) || k == 'set' && hashedSet(tt)) return '$t.Len()';
@@ -256,6 +265,15 @@ extension SemCore on Sem {
         return xs.isEmpty ? '""' : expr(xs.first);
       case 'Stopwatch':
         return 'nil';
+      case 'Uint8List':
+      case 'Uint16List':
+      case 'Uint32List':
+      case 'Int8List':
+      case 'Int16List':
+      case 'Int32List':
+      case 'Int64List':
+      case 'Uint64List':
+        return 'make([]int, ${expr(xs[0])})';
     }
     todo('core-creation', '$n.$cn');
     return todoExpr('core creation $n.$cn', ty);
@@ -265,6 +283,7 @@ extension SemCore on Sem {
     final xs = _argNodes(e.argumentList);
     switch (name) {
       case 'identical':
+        if (goType(xs[0].staticType).startsWith('[]') || goType(xs[1].staticType).startsWith('[]')) return 'rtSameSlice(${expr(xs[0])}, ${expr(xs[1])})';
         return '(${expr(xs[0])} == ${expr(xs[1])})';
       case 'print':
         imports.add('fmt');

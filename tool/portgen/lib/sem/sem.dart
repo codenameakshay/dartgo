@@ -157,15 +157,14 @@ class Sem {
   }
 
   String staticName(InterfaceElement owner, String name) {
-    final c = _clean(name);
-    return '${typeName(owner.name!)}_${c.startsWith('_') ? c.substring(1) : c}';
+    return '${typeName(owner.name!)}_${_clean(name)}';
   }
 
   String extFn(ExtensionElement ext, String name) {
     final en = ext.name ?? 'ext${extIndex(ext)}';
     var n = opNames[name] ?? name;
     if (n.endsWith('=') && !opNames.containsKey(name)) n = 'set_${n.substring(0, n.length - 1)}';
-    final r = '${_clean(en)}_${_clean(n).replaceAll(RegExp(r'^_'), '')}'.replaceAll(RegExp(r'^_+'), '');
+    final r = '${_clean(en)}_${_clean(n)}';
     if (!isOurs(ext)) missing.putIfAbsent('ext:$r', () => ext.library.uri.toString());
     return r;
   }
@@ -221,8 +220,8 @@ class Sem {
   bool hasCustomEquality(DartType? t) {
     if (t is! InterfaceType) return false;
     if (isCore(t.element)) return false;
-    if (isOurs(t.element) && t.element.getMethod('==') != null) return true;
-    return t.element.allSupertypes.any((s) => isOurs(s.element) && s.element.getMethod('==') != null);
+    final chain = [t.element, ...t.element.allSupertypes.map((s) => s.element)].where(isOurs);
+    return chain.any((e) => e.getMethod('==') != null) && chain.any((e) => e.getGetter('hashCode') != null);
   }
 
   String typeArgs(List<DartType> args) => args.isEmpty ? '' : '[${args.map((a) => a is VoidType ? 'struct{}' : goType(a)).join(', ')}]';
@@ -341,6 +340,15 @@ class Sem {
       case 'Future':
       case 'FutureOr':
         return a(0);
+      case 'Uint8List':
+      case 'Uint16List':
+      case 'Uint32List':
+      case 'Int8List':
+      case 'Int16List':
+      case 'Int32List':
+      case 'Int64List':
+      case 'Uint64List':
+        return '[]int';
       case 'Stopwatch':
         return 'any';
     }

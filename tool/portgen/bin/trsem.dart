@@ -20,7 +20,8 @@ import '../lib/sem/unit.dart';
 Future<void> main(List<String> argv) async {
   final repo = argv[0];
   final spec = UnitSpec.load(argv[1]);
-  final dry = argv.contains('--dry');
+  final dry = argv.contains('--dry') || spec.dry;
+  
   final mirror = '$repo/out/portsrc';
   final coll = AnalysisContextCollection(includedPaths: [mirror]);
   final units = <SrcFile, CompilationUnit>{};
@@ -106,9 +107,7 @@ Future<void> main(List<String> argv) async {
           if (!d.variables.variables.any((v) => want(v.name.lexeme))) continue;
           chunks.addAll(sem.emitTopVar(d));
         } else if (d is GenericTypeAlias || d is FunctionTypeAlias) {
-          final el = d.declaredFragment!.element as TypeAliasElement;
-          if (!want(el.name!) || spec.skip.contains(el.name)) continue;
-          chunks.add(Chunk('alias', el.name!, 'type ${sem.typeName(el.name!)}${sem.tpDecl(el.typeParameters)} = ${sem.goType(el.aliasedType)}\n\n', true));
+          // aliases are expanded in every resolved type, so none is written
         } else {
           sem.todo('decl', d.runtimeType.toString());
         }

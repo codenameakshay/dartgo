@@ -749,7 +749,10 @@ extension SemDecl on Sem {
       for (final c in body.constants) {
         final al = c.arguments?.argumentList;
         final cn = c.arguments?.constructorSelector?.name.name ?? 'new';
-        final ce = el.constructors.firstWhere((x) => (x.name ?? 'new') == cn || (cn == 'new' && (x.name == null || x.name!.isEmpty)), orElse: () => el.constructors.first);
+        ConstructorElement ce = el.constructors.first;
+        for (final x in el.constructors) {
+          if ((x.name ?? 'new') == cn || (cn == 'new' && (x.name == null || x.name!.isEmpty))) ce = x;
+        }
         final a = al == null ? '' : args(al, ce.formalParameters);
         rows.add('${newFns[cn] ?? '${names}New'}($a)');
       }
