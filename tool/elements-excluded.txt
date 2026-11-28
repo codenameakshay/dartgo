@@ -1,0 +1,6 @@
+class__test_class_mixins_generic_superAfter  # mixin inference: with M2
+mixin__test_mixin_inference  # mixin inference: with M
+mixin__test_mixin_inference_nested_functionType  # mixin inference: with M
+mixin__test_mixin_inference_nested_interfaceType  # mixin inference: with M
+mixin__test_mixin_inference_viaTypeAlias  # mixin inference: through a type alias
+mixin__test_mixin_inference_viaTypeAlias2  # mixin inference: through a type alias
