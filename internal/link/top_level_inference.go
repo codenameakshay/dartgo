@@ -53,6 +53,7 @@ func performTopLevelInference(linker *linkerObj) {
 	NewInstanceMemberInferrer(linker.f_inheritance).Perform(interfaces)
 	for _, e := range toInfer {
 		e.Type()
+		e.SetTypeInference(nil)
 	}
 }
 
