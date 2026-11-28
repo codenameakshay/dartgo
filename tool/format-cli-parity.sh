@@ -455,6 +455,7 @@ t selection_past_end base 'fmt --selection=100:3 < "$U"' handoff stack
 t selection_length_past_end base 'fmt --selection=5:100 < "$U"' handoff stack
 t selection_syntax_error base 'fmt --selection=1:2 < "$IN/bad.dart"'
 t selection_short_style base 'fmt --selection=15:2 -o json < "$IN/short.dart"' handoff
+t selection_short_with_config_warning base_opts_bad 'fmt --stdin-name=c.dart --selection=15:2 -o json < "$IN/short.dart"' handoff
 # help, version and usage errors
 t help base 'fmt --help'
 t help_short base 'fmt -h'

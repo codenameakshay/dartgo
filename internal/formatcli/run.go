@@ -486,9 +486,6 @@ func (r *runner) formatStdin(stdin io.Reader, name string, named bool, selection
 		replay(r.cache.handoff)
 		return
 	}
-	for _, w := range warnings {
-		r.errf("%s", w)
-	}
 	out, err := FormatSourceNamed(source, name, fo)
 	if errors.Is(err, format.ErrShortStyle) {
 		if r.o.output == "json" || selection != nil {
@@ -498,6 +495,9 @@ func (r *runner) formatStdin(stdin io.Reader, name string, named bool, selection
 		var text string
 		text, err = formatWithDart(src, name, fo)
 		out = &format.SourceCode{Text: text}
+	}
+	for _, w := range warnings {
+		r.errf("%s", w)
 	}
 	switch {
 	case err == nil:
