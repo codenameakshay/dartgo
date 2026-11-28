@@ -162,8 +162,6 @@ type DeclaredVariables interface{}
 
 type Diagnostic interface{}
 
-type DiagnosticReporter interface{}
-
 type TopLevelInferenceError interface {
 	is_TopLevelInferenceError()
 }
