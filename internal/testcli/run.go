@@ -187,10 +187,6 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		defer f.Close()
 		opts.JSON = append(opts.JSON, f)
 	}
-	if cfg.SeedGenerated {
-		fmt.Fprintf(stderr, "Shuffling test order with --test-randomize-ordering-seed=%s\n", cfg.Seed)
-	}
-
 	rep, err := testrunner.Run(ctx, opts)
 	if ctx.Err() != nil {
 		return interrupted()

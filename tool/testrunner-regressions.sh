@@ -80,16 +80,25 @@ DART
   # After timestamps are removed, adjacent identical CR updates differ only
   # because stock spends longer loading the suite.
   strip_clock() { perl -0777 -pe 's/(^|[\r\n])\d\d:\d\d /$1MM:SS /g; s/(\rMM:SS [^\r\n]*)\1+/$1/g' "$1"; }
-  for label in many single expanded default; do
+  for label in many single expanded default seed force; do
     paths=(test/report_test.dart)
     [[ "$label" == single ]] || paths+=(test/report_load_test.dart)
     reporter=(-r compact)
     if [[ "$label" == expanded ]]; then reporter=(-r expanded); fi
     if [[ "$label" == default ]]; then reporter=(); fi
+    if [[ "$label" == seed ]]; then reporter=(-r expanded --test-randomize-ordering-seed 4242); fi
+    if [[ "$label" == force ]]; then reporter=(); fi
     stock_code=0
     runner_code=0
-    flutter test --no-pub --no-test-assets ${reporter[@]+"${reporter[@]}"} -j 1 "${paths[@]}" >"$work/$label.stock.out" 2>"$work/$label.stock.err" || stock_code=$?
-    "$dg" test --no-pub --no-test-assets ${reporter[@]+"${reporter[@]}"} -j 1 "${paths[@]}" >"$work/$label.runner.out" 2>"$work/$label.runner.err" || runner_code=$?
+    run_reporter() {
+      if [[ "$label" == force ]]; then
+        unset NO_COLOR
+        export FORCE_COLOR=1 CLICOLOR=1 TERM=xterm GITHUB_ACTIONS=false _DART_TEST_TESTING=false
+      fi
+      "$@" test --no-pub --no-test-assets ${reporter[@]+"${reporter[@]}"} -j 1 "${paths[@]}"
+    }
+    (run_reporter flutter) >"$work/$label.stock.out" 2>"$work/$label.stock.err" || stock_code=$?
+    (run_reporter "$dg") >"$work/$label.runner.out" 2>"$work/$label.runner.err" || runner_code=$?
     if [[ $stock_code -ne 1 || $runner_code -ne $stock_code ]]; then bad "$label compact exits: stock=$stock_code runner=$runner_code"; fi
     strip_clock "$work/$label.stock.out" >"$work/$label.stock.norm"
     strip_clock "$work/$label.runner.out" >"$work/$label.runner.norm"
@@ -662,7 +671,7 @@ if [[ -z "$(order_of "$work/seed.stock.jsonl")" || "$(order_of "$work/seed.stock
   bad "seeded test order differs from stock"
 fi
 "$dg" test --no-pub -j "$JOBS" --test-randomize-ordering-seed random test/flags/order_test.dart >"$work/seed-random.out" 2>"$work/seed-random.err"
-if [[ $? -ne 0 ]] || ! grep -q 'Shuffling test order with --test-randomize-ordering-seed=[0-9]' "$work/seed-random.err"; then
+if [[ $? -ne 0 ]] || [[ $(grep -c 'Shuffling test order with --test-randomize-ordering-seed=[0-9]' "$work/seed-random.out") -ne 1 ]]; then
   bad "--test-randomize-ordering-seed random did not pick and print one seed"
 fi
 
@@ -709,13 +718,13 @@ if tester_alive; then bad "fail-fast left a tester running"; pkill -9 -f "flutte
 
 echo "== hand-off to the real flutter test"
 rm -rf "$fixture/coverage"
-"$dg" test --no-pub --coverage test/alpha_test.dart >"$work/handoff.out" 2>"$work/handoff.err"
+"$dg" test --no-pub -j "$JOBS" --coverage test/alpha_test.dart >"$work/handoff.out" 2>"$work/handoff.err"
 code=$?
 if [[ $code -ne 0 ]] || ! grep -q 'handing the run to flutter test' "$work/handoff.err" || [[ $(grep -c 'handing the run' "$work/handoff.err") -ne 1 ]] ||
     [[ ! -f "$fixture/coverage/lcov.info" ]]; then
   bad "--coverage was not handed to flutter test (exit $code)"
 fi
-"$dg" test --no-pub --bogus-flag test/alpha_test.dart >"$work/handoff-bad.out" 2>"$work/handoff-bad.err"
+"$dg" test --no-pub -j "$JOBS" --bogus-flag test/alpha_test.dart >"$work/handoff-bad.out" 2>"$work/handoff-bad.err"
 code=$?
 if [[ $code -ne 64 ]] || ! grep -q 'handing the run to flutter test' "$work/handoff-bad.err"; then
   bad "an unknown flag did not get flutter's own usage error (exit $code, expected 64)"

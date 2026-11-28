@@ -1,6 +1,7 @@
 package testrunner
 
 import (
+	"os"
 	"regexp"
 	"strconv"
 	"strings"
@@ -38,6 +39,29 @@ const (
 	liveLoadD = `{"testID":1,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":1}`
 	liveGroup = `{"group":{"id":2,"suiteID":0,"parentID":null,"name":null,"testCount":3},"type":"group","time":1}`
 )
+
+func TestForcedCompactStillUsesPlainTextWhenRedirected(t *testing.T) {
+	if value, set := os.LookupEnv("NO_COLOR"); set {
+		t.Cleanup(func() { _ = os.Setenv("NO_COLOR", value) })
+		if err := os.Unsetenv("NO_COLOR"); err != nil {
+			t.Fatal(err)
+		}
+	}
+	t.Setenv("FORCE_COLOR", "1")
+	t.Setenv("CLICOLOR", "1")
+	t.Setenv("TERM", "xterm")
+	t.Setenv("_DART_TEST_TESTING", "false")
+	t.Setenv("GITHUB_ACTIONS", "false")
+	var out strings.Builder
+	if reporter := DefaultReporter(&out); reporter != "compact" {
+		t.Fatalf("FORCE_COLOR selected %q, want compact", reporter)
+	}
+	l := newLiveReporter(&out, true, true, "")
+	l.Finish(&Report{Results: []TestResult{{Result: "success"}}})
+	if got := out.String(); !strings.Contains(got, "All tests passed!") || strings.Contains(got, "\x1b[") {
+		t.Fatalf("redirected compact stdout: %q", got)
+	}
+}
 
 func liveTestStart(id int, name string) string {
 	return `{"test":{"id":` + strconv.Itoa(id) + `,"name":"` + name + `","suiteID":0,"groupIDs":[2]},"type":"testStart","time":2}`

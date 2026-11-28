@@ -69,7 +69,9 @@ func newLiveReporter(w io.Writer, compact, printPath bool, dart string) *liveRep
 		w: w, newline: true, compact: compact, printPath: printPath, dart: dart,
 		suites: map[liveKey]string{}, tests: map[liveKey]*liveTest{}, shown: map[failKey]bool{},
 	}
-	l.color = useTerminalColors(w)
+	// Flutter disables reporter colors when stdout does not support ANSI.
+	// package:test can still select compact output when FORCE_COLOR is set.
+	l.color = isTTY(w) && useTerminalColors(w)
 	if f, ok := w.(*os.File); ok && isTTY(w) {
 		l.width = termWidth(f)
 	}
