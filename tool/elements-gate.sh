@@ -1,6 +1,7 @@
 #!/bin/sh
 # The U4a element gate: `dartgo elements hash` (built with -tags wip) against
 # oracle/bin/elements.dart on the summary-elements fixtures, via tool/conformance.sh.
+# out/dartgo is built once with -tags wip at the start.
 # usage: tool/elements-gate.sh [selected|excluded] [name-filter]
 #   selected  (default) the fixtures TestElementsSelection selects, minus the names in
 #             tool/elements-excluded.txt (`name  # reason` lines); exits 1 on any failure
@@ -29,12 +30,14 @@ case "$mode" in
 esac
 if [ -n "$filter" ]; then grep -e "$filter" "$list" > "$list.tmp" || true; mv "$list.tmp" "$list"; fi
 total=$(wc -l < "$list" | tr -d ' ')
+# One build for the whole run, so link edits made meanwhile do not split it.
+go build -tags wip -o out/dartgo ./cmd/dartgo
 log=out/elements-gate-$mode.log
 : > "$log"
 run_batch() {
   [ -n "$1" ] || return 0
   # shellcheck disable=SC2086
-  GOFLAGS="${GOFLAGS:+$GOFLAGS }-tags=wip" "$heavy" tool/conformance.sh elements $1 >> "$log" 2>&1 || true
+  DARTGO_PREBUILT=1 "$heavy" tool/conformance.sh elements $1 >> "$log" 2>&1 || true
 }
 batch=
 n=0
