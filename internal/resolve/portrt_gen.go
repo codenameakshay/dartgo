@@ -1055,6 +1055,13 @@ type rtHashMap[K rtHashable, V any] struct {
 	vals    []V
 	live    []bool
 	n       int
+	version uint64
+}
+
+func rtCheckTableVersion(before, after uint64) {
+	if before != after {
+		panic("ConcurrentModificationError")
+	}
 }
 
 func rtNewHashMap[K rtHashable, V any]() *rtHashMap[K, V] {
@@ -1098,6 +1105,7 @@ func (m *rtHashMap[K, V]) Put(k K, v V) {
 	m.vals = append(m.vals, v)
 	m.live = append(m.live, true)
 	m.n++
+	m.version++
 }
 
 func (m *rtHashMap[K, V]) Remove(k K) V {
@@ -1109,6 +1117,7 @@ func (m *rtHashMap[K, V]) Remove(k K) V {
 	v := m.vals[i]
 	m.live[i] = false
 	m.n--
+	m.version++
 	return v
 }
 
@@ -1154,9 +1163,11 @@ func (m *rtHashMap[K, V]) Entries() []rtEntry2[K, V] {
 }
 
 func (m *rtHashMap[K, V]) ForEach(f func(K, V)) {
+	version := m.version
 	for i, k := range m.keys {
 		if m.live[i] {
 			f(k, m.vals[i])
+			rtCheckTableVersion(version, m.version)
 		}
 	}
 }
@@ -1166,6 +1177,9 @@ func (m *rtHashMap[K, V]) AddAll(o *rtHashMap[K, V]) {
 }
 
 func (m *rtHashMap[K, V]) Clear() {
+	if m.n != 0 {
+		m.version++
+	}
 	m.buckets = map[int][]int{}
 	m.keys, m.vals, m.live, m.n = nil, nil, nil, 0
 }

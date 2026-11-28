@@ -859,6 +859,13 @@ type rtHashMap[K rtHashable, V any] struct {
 	vals    []V
 	live    []bool
 	n       int
+	version uint64
+}
+
+func rtCheckTableVersion(before, after uint64) {
+	if before != after {
+		panic("ConcurrentModificationError")
+	}
 }
 
 func rtNewHashMap[K rtHashable, V any]() *rtHashMap[K, V] {
@@ -902,6 +909,7 @@ func (m *rtHashMap[K, V]) Put(k K, v V) {
 	m.vals = append(m.vals, v)
 	m.live = append(m.live, true)
 	m.n++
+	m.version++
 }
 
 func (m *rtHashMap[K, V]) Remove(k K) V {
@@ -913,6 +921,7 @@ func (m *rtHashMap[K, V]) Remove(k K) V {
 	v := m.vals[i]
 	m.live[i] = false
 	m.n--
+	m.version++
 	return v
 }
 
@@ -958,9 +967,11 @@ func (m *rtHashMap[K, V]) Entries() []rtEntry2[K, V] {
 }
 
 func (m *rtHashMap[K, V]) ForEach(f func(K, V)) {
+	version := m.version
 	for i, k := range m.keys {
 		if m.live[i] {
 			f(k, m.vals[i])
+			rtCheckTableVersion(version, m.version)
 		}
 	}
 }
@@ -986,9 +997,12 @@ func (m *rtHashMap[K, V]) Update(k K, f func(V) V, ifAbsent ...func() V) {
 }
 
 func (m *rtHashMap[K, V]) RemoveWhere(f func(K, V) bool) {
-	for _, e := range m.Entries() {
-		if f(e.Key, e.Value) {
-			m.Remove(e.Key)
+	for _, k := range m.Keys() {
+		version := m.version
+		remove := f(k, m.Get(k))
+		rtCheckTableVersion(version, m.version)
+		if remove {
+			m.Remove(k)
 		}
 	}
 }
@@ -1000,6 +1014,9 @@ func (m *rtHashMap[K, V]) ContainsValue(v V) bool {
 }
 
 func (m *rtHashMap[K, V]) Clear() {
+	if m.n != 0 {
+		m.version++
+	}
 	m.buckets = map[int][]int{}
 	m.keys, m.vals, m.live, m.n = nil, nil, nil, 0
 }
@@ -1355,11 +1372,12 @@ func rtMapMapValue[K comparable, V, W, F any](m map[K]V, f func(V) F) map[K]W {
 // rtOrderedMap is a Dart Map: iteration follows insertion order, a key keeps its place when its value is replaced,
 // and a removed key that is put again goes to the end. Reads work on a nil map and take no lock or write.
 type rtOrderedMap[K comparable, V any] struct {
-	idx  map[K]int
-	keys []K
-	vals []V
-	dead []bool
-	n    int
+	idx     map[K]int
+	keys    []K
+	vals    []V
+	dead    []bool
+	n       int
+	version uint64
 }
 
 func rtNewOrderedMap[K comparable, V any]() *rtOrderedMap[K, V] { return &rtOrderedMap[K, V]{} }
@@ -1406,6 +1424,7 @@ func (m *rtOrderedMap[K, V]) Put(k K, v V) {
 		m.dead = append(m.dead, false)
 	}
 	m.n++
+	m.version++
 }
 
 func (m *rtOrderedMap[K, V]) Remove(k K) V {
@@ -1420,6 +1439,7 @@ func (m *rtOrderedMap[K, V]) Remove(k K) V {
 	v := m.vals[i]
 	delete(m.idx, k)
 	m.n--
+	m.version++
 	if last := len(m.keys) - 1; i == last {
 		var zk K
 		m.keys[i], m.vals[i] = zk, z
@@ -1529,9 +1549,11 @@ func (m *rtOrderedMap[K, V]) ForEach(f func(K, V)) {
 		return
 	}
 	keys, vals, dead := m.keys, m.vals, m.dead
+	version := m.version
 	for i, k := range keys {
 		if dead == nil || !dead[i] {
 			f(k, vals[i])
+			rtCheckTableVersion(version, m.version)
 		}
 	}
 }
@@ -1547,9 +1569,12 @@ func (m *rtOrderedMap[K, V]) AddEntries(es []rtEntry[K, V]) {
 }
 
 func (m *rtOrderedMap[K, V]) RemoveWhere(f func(K, V) bool) {
-	for _, e := range m.Entries() {
-		if f(e.Key, e.Value) {
-			m.Remove(e.Key)
+	for _, k := range m.Keys() {
+		version := m.version
+		remove := f(k, m.Get(k))
+		rtCheckTableVersion(version, m.version)
+		if remove {
+			m.Remove(k)
 		}
 	}
 }
@@ -1571,6 +1596,9 @@ func (m *rtOrderedMap[K, V]) ToMap() map[K]V {
 }
 
 func (m *rtOrderedMap[K, V]) Clear() {
+	if m.n != 0 {
+		m.version++
+	}
 	m.idx, m.keys, m.vals, m.dead, m.n = nil, nil, nil, nil, 0
 }
 
