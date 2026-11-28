@@ -518,10 +518,11 @@ func (l *yloader) loadNode(ev yevent) *Node {
 		n := &Node{Kind: MapNode, start: ev.start}
 		l.register(ev.anchor, n)
 		l.activate(ev.anchor)
+		index := map[uint64][]*Node{}
 		for e := l.p.parse(); e.typ != eMapEnd; e = l.p.parse() {
 			k := l.loadNode(e)
 			v := l.loadNode(l.p.parse())
-			if err := n.addEntry(k, v); err != nil {
+			if err := n.addEntry(index, k, v); err != nil {
 				k.start.fail(err.Error())
 			}
 		}

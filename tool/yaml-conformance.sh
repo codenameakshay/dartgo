@@ -1,6 +1,6 @@
 #!/bin/sh
 # Compare internal/project's YAML reader with package:yaml on testdata/yaml.
-# usage: tool/yaml-conformance.sh [--update | --extra absolute-path... | --diagnostics]
+# usage: tool/yaml-conformance.sh [--update | --extra absolute-path... | --diagnostics | --stress]
 # Dumps every testdata/yaml/*.yaml with oracle/bin/yaml.dart (package:yaml's
 # loadYamlNode) and checks the dumps equal the committed .want files and the Go
 # reader's dumps (tool/yamldump). --update rewrites the .want files from the oracle.
@@ -12,23 +12,38 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 (cd oracle && dart pub get --offline >/dev/null)
 case ${1:-} in
-  --extra)
-    shift
+  --extra|--stress)
+    if [ "$1" = --stress ]; then
+      awk 'BEGIN {for (i = 0; i < 5000; i++) print "rule_" i ": true"}' >"$tmp/wide.yaml"
+      awk 'BEGIN {printf "text: "; for (i = 0; i < 100000; i++) printf "abcdefgh"; print ""}' >"$tmp/long.yaml"
+      awk 'BEGIN {for (i = 0; i < 250; i++) printf "["; printf "rule"; for (i = 0; i < 250; i++) printf "]"; print ""}' >"$tmp/deep.yaml"
+      printf '9007199254740993: int\n9007199254740992.0: double\n' >"$tmp/numeric-keys.yaml"
+      set -- "$tmp"/*.yaml
+    else
+      shift
+    fi
     (cd oracle && dart run bin/yaml.dart "$@") >"$tmp/oracle.txt"
     go run ./tool/yamldump "$@" >"$tmp/go.txt"
-    diff -u "$tmp/oracle.txt" "$tmp/go.txt"
+    if ! cmp -s "$tmp/oracle.txt" "$tmp/go.txt"; then
+      diff -u "$tmp/oracle.txt" "$tmp/go.txt" | cut -c1-240
+      exit 1
+    fi
     echo "yaml conformance: $# extra files match"
     exit 0
     ;;
   --diagnostics)
-    printf 'analyzer:\n  exclude: [one, two\n' >"$tmp/flow.yaml"
-    printf 'linter:\n  rules:\n    avoid_print: true\n    avoid_print: false\n' >"$tmp/duplicate.yaml"
-    printf 'formatter: *missing\n' >"$tmp/alias.yaml"
-    printf 'formatter: {page_width: !!int no}\n' >"$tmp/tag.yaml"
-    printf 'formatter: !unknown no\n' >"$tmp/unknown-tag.yaml"
-    printf 'analyzer:\n\texclude: []\n' >"$tmp/indent.yaml"
-    dart --packages=oracle/.dart_tool/package_config.json tool/yaml-diagnostics.dart "$tmp"/*.yaml >"$tmp/oracle.txt"
-    go run ./tool/yamldump --diagnostics "$tmp"/*.yaml >"$tmp/go.txt"
+    shift
+    if [ "$#" = 0 ]; then
+      printf 'analyzer:\n  exclude: [one, two\n' >"$tmp/flow.yaml"
+      printf 'linter:\n  rules:\n    avoid_print: true\n    avoid_print: false\n' >"$tmp/duplicate.yaml"
+      printf 'formatter: *missing\n' >"$tmp/alias.yaml"
+      printf 'formatter: {page_width: !!int no}\n' >"$tmp/tag.yaml"
+      printf 'formatter: !unknown no\n' >"$tmp/unknown-tag.yaml"
+      printf 'analyzer:\n\texclude: []\n' >"$tmp/indent.yaml"
+      set -- "$tmp"/*.yaml
+    fi
+    dart --packages=oracle/.dart_tool/package_config.json tool/yaml-diagnostics.dart "$@" >"$tmp/oracle.txt"
+    go run ./tool/yamldump --diagnostics "$@" >"$tmp/go.txt"
     diff -u "$tmp/oracle.txt" "$tmp/go.txt"
     echo 'yaml conformance: diagnostics match'
     exit 0
