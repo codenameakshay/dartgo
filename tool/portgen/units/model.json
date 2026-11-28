@@ -243,6 +243,9 @@
     "ReferenceTableWriter",
     "ElementImpl.readFlags",
     "ElementImpl.writeFlags",
+    "InterfaceElementImpl._nonNullableInstance",
+    "InterfaceElementImpl._nullableInstance",
+    "InterfaceElementImpl._thisType",
     "FragmentImpl.readFlags",
     "FragmentImpl.writeFlags",
     "ElementAnnotationImpl.constantEvaluationErrors",
@@ -365,6 +368,8 @@
     "GenericFunctionInferenceTest._inferCall",
     "GenericInferrer._tryMatchSubtypeOf",
     "InterfaceElementImpl.allSupertypes",
+    "InterfaceElementImpl.instantiateImpl",
+    "InterfaceElementImpl.thisType",
     "InterfaceElementImpl.resetCachedAllSupertypes",
     "Substitution.fromInterfaceType",
     "InterfaceTypeImpl.withNullability",
@@ -390,7 +395,9 @@
     ],
     "InterfaceElementImpl": [
       "allSupertypesIface atomic.Pointer[[]InterfaceType]",
-      "imCacheF atomic.Pointer[imEntry]"
+      "imCacheF atomic.Pointer[imEntry]",
+      "instancesF [3]atomic.Pointer[typeBox]",
+      "thisTypeF atomic.Pointer[typeBox]"
     ],
     "InterfaceTypeImpl": [
       "substCacheF atomic.Pointer[substBox]",

@@ -57,9 +57,10 @@ func TestResolvedParallelLibrariesShareInheritedMembers(t *testing.T) {
 		t.Skip("no Dart SDK")
 	}
 	dir := t.TempDir()
-	shared := writeResolvedSource(t, dir, "shared.dart", "class Parent { int get value => 1; } class Shared extends Parent {}")
-	a := writeResolvedSource(t, dir, "a.dart", "import 'shared.dart'; int read(Shared s) => s.value;")
-	b := writeResolvedSource(t, dir, "b.dart", "import 'shared.dart'; int read(Shared s) => s.value;")
+	shared := writeResolvedSource(t, dir, "shared.dart", "class Parent { int get value => 1; } class Shared extends Parent {} class Generic<T> {}")
+	const consumer = "import 'shared.dart'; int read(Shared s) { final other = s as Shared?; return other?.value ?? 0; }"
+	a := writeResolvedSource(t, dir, "a.dart", consumer)
+	b := writeResolvedSource(t, dir, "b.dart", consumer)
 	g := libgraph.New(libgraph.NewContext(project.Locate(dir)[0], sdk, nil))
 	g.Discover([]string{a, b})
 	libraries := []*libgraph.File{g.Add(a), g.Add(b)}
@@ -68,7 +69,8 @@ func TestResolvedParallelLibrariesShareInheritedMembers(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	parent := res.Libraries[g.Add(shared).URIString()].Classes()[1]
+	classes := res.Libraries[g.Add(shared).URIString()].Classes()
+	parent, generic := classes[1], classes[2]
 	manager := res.Factory.AnalysisSession().InheritanceManager()
 	name := model.NewName(nil, "value")
 	for _, lib := range libraries {
@@ -82,6 +84,9 @@ func TestResolvedParallelLibrariesShareInheritedMembers(t *testing.T) {
 			member := manager.GetInherited(parent, name)
 			if member == nil || !strings.HasPrefix(member.Type().GetDisplayString(false, false), "int Function") {
 				t.Fatalf("wrong inherited getter: %v", member)
+			}
+			if got := generic.ThisType().GetDisplayString(false, false); got != "Generic<T>" {
+				t.Fatalf("wrong generic this type: %s", got)
 			}
 		})
 	}
