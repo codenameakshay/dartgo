@@ -8,6 +8,9 @@ import (
 
 func main() {
 	args := os.Args[1:]
+	if len(args) == 4 && args[0] == "ast" && args[1] == "props" {
+		args = append([]string{"astprops"}, args[2:]...)
+	}
 	var dump dumpFunc
 	if len(args) == 3 && (args[1] == "hash" || args[1] == "dump") {
 		switch args[0] {
@@ -17,10 +20,12 @@ func main() {
 			dump = parseDump
 		case "ast":
 			dump = astDump
+		case "astprops":
+			dump = astPropsDump
 		}
 	}
 	if dump == nil {
-		fmt.Fprintln(os.Stderr, "usage: dartgo tokens|parse|ast hash <root> | dump <file>")
+		fmt.Fprintln(os.Stderr, "usage: dartgo tokens|parse|ast|astprops hash <root> | dump <file>")
 		os.Exit(64)
 	}
 	out := bufio.NewWriterSize(os.Stdout, 1<<16)

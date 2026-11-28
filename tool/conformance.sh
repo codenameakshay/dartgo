@@ -1,8 +1,9 @@
 #!/bin/sh
 # Compare the Go port with the official Dart code on every .dart file under each root.
-# usage: tool/conformance.sh [tokens|parse|ast] <root>...
+# usage: tool/conformance.sh [tokens|parse|ast|astprops] <root>...
 # tokens (the default) compares scanner output, parse compares parser events,
-# ast compares the syntax tree, its comments and the diagnostics.
+# ast compares the syntax tree, its comments and the diagnostics, astprops also the
+# bool and literal properties of every node.
 # An argument that is not a directory is split on whitespace into roots, so an
 # unquoted $ROOTS works in shells that do not split it themselves.
 # Exit 0 only when every file's output is byte-identical.
@@ -10,12 +11,12 @@ set -eu
 cd "$(dirname "$0")/.."
 mode=tokens
 case "${1:-}" in
-  tokens|parse|ast) mode=$1; shift ;;
+  tokens|parse|ast|astprops) mode=$1; shift ;;
 esac
 mkdir -p out
-if [ "$mode" = ast ]; then
-  oracle=out/oracle-ast
-  [ "$oracle" -nt oracle/bin/ast.dart ] || (cd oracle && dart pub get --offline >/dev/null && dart compile exe bin/ast.dart -o "../$oracle" >/dev/null)
+if [ "$mode" = ast ] || [ "$mode" = astprops ]; then
+  oracle=out/oracle-$mode
+  [ "$oracle" -nt oracle/bin/$mode.dart ] && [ "$oracle" -nt oracle/lib/ast_dump.dart ] && [ "$oracle" -nt oracle/lib/props_g.dart ] || (cd oracle && dart pub get --offline >/dev/null && dart compile exe "bin/$mode.dart" -o "../$oracle" >/dev/null)
 elif [ "$mode" = parse ]; then
   oracle=out/oracle-parse
   [ "$oracle" -nt oracle/bin/parse.dart ] && [ "$oracle" -nt oracle/lib/parser_test_listener.dart ] || (cd oracle && dart pub get --offline >/dev/null && dart compile exe bin/parse.dart -o "../$oracle" >/dev/null)

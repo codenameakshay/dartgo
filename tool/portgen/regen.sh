@@ -4,8 +4,9 @@
 #   tool/portgen/regen.sh builder [path to the SDK checkout]  internal/astbuilder: stack_listener.go and ast_builder.go
 # The parser output is generated into out/gen only (the committed parser has hand
 # fixes); the builder output replaces internal/astbuilder's two generated files.
-# doc_comment_builder.go is
-# hand-written and only translated when named: dart run bin/trbuilder.dart <repo> <dir> doc_comment_builder.
+# doc_comment_builder.go is a hand-maintained port of doc_comment_builder.dart
+# (the machine translation of it does not compile: nullable named records, string
+# repetition, StringScanner subclassing and the doc directive enum have no mapping).
 set -eu
 export PATH=/opt/homebrew/bin:$PATH
 repo=$(cd "$(dirname "$0")/../.." && pwd)

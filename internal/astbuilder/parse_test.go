@@ -68,3 +68,32 @@ func TestParseInParallel(t *testing.T) {
 	}
 	wg.Wait()
 }
+
+func TestProps(t *testing.T) {
+	res := ParseString([]byte("class A { static const x = 1; late final y = 'a'; get g => a?..b; }\nvoid f({required int p}) {}\n"))
+	if res.Threw || len(res.Diagnostics) != 0 {
+		t.Fatalf("threw=%v diagnostics=%v", res.Threw, res.Diagnostics)
+	}
+	got := map[string]bool{}
+	ast.Walk(res.Unit, func(n ast.Node) bool {
+		for _, p := range ast.Props(n) {
+			if p.Kind == ast.PropBool && p.Bool {
+				got[n.NodeKind().String()+"."+p.Name] = true
+			}
+			if p.Kind == ast.PropEnum {
+				got[n.NodeKind().String()+"."+p.Name+"="+p.Text] = true
+			}
+		}
+		return true
+	})
+	for _, want := range []string{
+		"VariableDeclarationList.isConst", "VariableDeclaration.isConst", "VariableDeclarationList.isLate",
+		"VariableDeclaration.isFinal", "FieldDeclaration.isStatic", "MethodDeclaration.isGetter",
+		"RegularFormalParameter.isRequired", "RegularFormalParameter.kind=NAMED_REQUIRED",
+		"CascadeExpression.isNullAware", "IntegerLiteral.inConstantContext",
+	} {
+		if !got[want] {
+			t.Errorf("missing %s", want)
+		}
+	}
+}

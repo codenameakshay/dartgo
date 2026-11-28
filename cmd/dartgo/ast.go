@@ -12,7 +12,29 @@ import (
 const astThrew = "// PARSER THREW\n"
 
 type astPrinter struct {
-	b []byte
+	b     []byte
+	props bool
+}
+
+func (p *astPrinter) prop(pr ast.Prop) {
+	p.b = append(p.b, 'P', '\t')
+	p.b = append(p.b, pr.Name...)
+	p.tab()
+	switch pr.Kind {
+	case ast.PropBool:
+		p.b = strconv.AppendBool(p.b, pr.Bool)
+	case ast.PropInt:
+		if pr.Int == nil {
+			p.b = append(p.b, "null"...)
+		} else {
+			p.int(*pr.Int)
+		}
+	case ast.PropText:
+		p.b = appendJSONString(p.b, pr.Text)
+	default:
+		p.b = append(p.b, pr.Text...)
+	}
+	p.b = append(p.b, '\n')
 }
 
 func (p *astPrinter) int(n int) {
@@ -123,6 +145,11 @@ func (p *astPrinter) node(depth int, n ast.Node) {
 	p.tab()
 	p.int(n.End())
 	p.b = append(p.b, '\n')
+	if p.props {
+		for _, pr := range ast.Props(n) {
+			p.prop(pr)
+		}
+	}
 	if c, ok := n.(*ast.Comment); ok {
 		p.comment(depth, c)
 	}
@@ -135,13 +162,17 @@ func (p *astPrinter) node(depth int, n ast.Node) {
 	}
 }
 
-func astDump(b []byte, data []byte) ([]byte, int) {
+func astDump(b []byte, data []byte) ([]byte, int) { return astDumpProps(b, data, false) }
+
+func astPropsDump(b []byte, data []byte) ([]byte, int) { return astDumpProps(b, data, true) }
+
+func astDumpProps(b []byte, data []byte, props bool) ([]byte, int) {
 	res := astbuilder.ParseString(data)
 	if res.Threw {
 		b = append(b, astThrew...)
 		return b, 1
 	}
-	p := &astPrinter{b: b}
+	p := &astPrinter{b: b, props: props}
 	if !printTree(p, res) {
 		p.b = append(b, astThrew...)
 	}
