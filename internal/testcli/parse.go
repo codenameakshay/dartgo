@@ -42,6 +42,7 @@ type Config struct {
 	TesterThreads int
 	Batch         int
 	ChunkSize     int
+	CompileOnly   bool
 	BatchSet      bool
 
 	// Flutter holds the original arguments without dartgo's own flags, for a hand-off.
@@ -86,6 +87,7 @@ var options = []option{
 	{"dartgo-idle-timeout", 0, valueOpt},
 	{"dartgo-tester-concurrency", 0, valueOpt},
 	{"dartgo-chunk", 0, valueOpt},
+	{"dartgo-compile-only", 0, flagOpt},
 	{"dartgo-batch", 0, valueOpt},
 }
 
@@ -203,6 +205,7 @@ func Parse(args []string, cwd string) (cfg Config, handoff string) {
 	cfg.UpdateGoldens = flags["update-goldens"]
 	cfg.IgnoreTimeouts = flags["ignore-timeouts"]
 	cfg.Verbose = flags["verbose"]
+	cfg.CompileOnly = flags["dartgo-compile-only"]
 	if v, ok := flags["fail-fast"]; ok {
 		cfg.FailFast = v
 	}

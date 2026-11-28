@@ -113,10 +113,10 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		ResultsFile: cfg.Results, Verbose: cfg.Verbose, Out: stdout, Err: stderr,
 		Tags: cfg.Tags, ExcludeTags: cfg.ExcludeTags, FailFast: cfg.FailFast, RunSkipped: cfg.RunSkipped,
 		Timeout: cfg.Timeout, IgnoreTimeouts: cfg.IgnoreTimeouts, Seed: cfg.Seed, Defines: cfg.Defines,
-		NoAssets: !cfg.TestAssets, Batch: cfg.Batch, ChunkSize: cfg.ChunkSize, Reporter: cfg.Reporter,
+		NoAssets: !cfg.TestAssets, Batch: cfg.Batch, ChunkSize: cfg.ChunkSize, CompileOnly: cfg.CompileOnly, Reporter: cfg.Reporter,
 	}
 	if cfg.ChunkSize == 0 {
-		opts.ChunkSize = 100
+		opts.ChunkSize = 30
 	}
 	if !cfg.BatchSet {
 		opts.Batch = 20
