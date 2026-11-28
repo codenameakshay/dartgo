@@ -174,7 +174,7 @@ func (this *linkerObj) buildOutlines() {
 	for _, library := range this.f_builderList {
 		library.ResolveConstructors()
 	}
-	resolveConstantInitializersPending(this.self)
+	resolveConstantInitializers(this)
 	for _, library := range this.f_builderList {
 		library.ResolveDefaultValues()
 	}
@@ -196,10 +196,6 @@ func (this *linkerObj) buildOutlines() {
 		}
 	}
 }
-
-// resolveConstantInitializersPending stands for ConstantInitializersResolver.perform:
-// resolution of const variable initializers. Not ported yet.
-func resolveConstantInitializersPending(linker Linker) {}
 
 func (this *linkerObj) buildExportScopes() {
 	for _, library := range this.f_builderList {

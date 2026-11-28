@@ -347,12 +347,6 @@ func (this *libraryBuilderObj) ComputeFieldPromotability() {
 	p.perform()
 }
 
-// ResolveDefaultValues stands for DefaultValueResolver.resolve. Not ported yet.
-func (this *libraryBuilderObj) ResolveDefaultValues() {}
-
-// ResolveMetadata stands for MetadataResolver over each unit. Not ported yet.
-func (this *libraryBuilderObj) ResolveMetadata() {}
-
 func (this *libraryBuilderObj) Declare(element Element, reference ExportableReference) {
 	{
 		_s8 := element.LookupName()
