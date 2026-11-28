@@ -3,7 +3,8 @@ package exhaustive
 
 import (
 	"fmt"
-	"strings"
+
+	"github.com/codenameakshay/dartgo/internal/project"
 )
 
 // Key identifies a property or additional property (list element, map entry)
@@ -55,7 +56,7 @@ func (k *MapKey) String() string { return k.ValueAsText }
 func (k *MapKey) CompareTo(other Key) int {
 	switch o := other.(type) {
 	case *MapKey:
-		return strings.Compare(k.ValueAsText, o.ValueAsText)
+		return project.CompareDartStrings(k.ValueAsText, o.ValueAsText)
 	case *HeadKey, *RestKey, *TailKey:
 		return 1
 	}
@@ -159,9 +160,9 @@ func (k *NameKey) CompareTo(other Key) int {
 	case *RecordIndexKey:
 		return 1
 	case *NameKey:
-		return strings.Compare(k.name, o.name)
+		return project.CompareDartStrings(k.name, o.name)
 	case *RecordNameKey:
-		return strings.Compare(k.name, o.name)
+		return project.CompareDartStrings(k.name, o.name)
 	case *ExtensionKey:
 		return -1
 	}
@@ -217,9 +218,9 @@ func (k *ExtensionKey) String() string {
 }
 func (k *ExtensionKey) CompareTo(other Key) int {
 	if o, ok := other.(*ExtensionKey); ok {
-		r := strings.Compare(k.ReceiverType.Name(), o.ReceiverType.Name())
+		r := project.CompareDartStrings(k.ReceiverType.Name(), o.ReceiverType.Name())
 		if r == 0 {
-			r = strings.Compare(k.name, o.name)
+			r = project.CompareDartStrings(k.name, o.name)
 		}
 		return r
 	}
@@ -234,8 +235,10 @@ type KeyEntry[V any] struct {
 
 // KeyMap is an insertion-ordered map keyed by Key equality, matching the
 // iteration order of Dart's LinkedHashMap. A nil *KeyMap is an empty map.
-// Lookups are linear: maps here hold the handful of properties of one pattern.
-type KeyMap[V any] struct{ entries []KeyEntry[V] }
+type KeyMap[V any] struct {
+	entries []KeyEntry[V]
+	index   map[uint64][]int
+}
 
 func NewKeyMap[V any]() *KeyMap[V] { return &KeyMap[V]{} }
 
@@ -246,6 +249,7 @@ func (m *KeyMap[V]) Len() int {
 	return len(m.entries)
 }
 
+// Entries returns a read-only view in insertion order.
 func (m *KeyMap[V]) Entries() []KeyEntry[V] {
 	if m == nil {
 		return nil
@@ -262,10 +266,8 @@ func (m *KeyMap[V]) Keys() []Key {
 }
 
 func (m *KeyMap[V]) Get(key Key) (V, bool) {
-	for _, e := range m.Entries() {
-		if e.Key.Equal(key) {
-			return e.Value, true
-		}
+	if i := m.indexOf(key); i >= 0 {
+		return m.entries[i].Value, true
 	}
 	var zero V
 	return zero, false
@@ -278,13 +280,11 @@ func (m *KeyMap[V]) Has(key Key) bool {
 
 // Put sets key, keeping the position of an existing equal key.
 func (m *KeyMap[V]) Put(key Key, value V) {
-	for i := range m.entries {
-		if m.entries[i].Key.Equal(key) {
-			m.entries[i].Value = value
-			return
-		}
+	if i := m.indexOf(key); i >= 0 {
+		m.entries[i].Value = value
+		return
 	}
-	m.entries = append(m.entries, KeyEntry[V]{key, value})
+	m.insert(key, value)
 }
 
 func (m *KeyMap[V]) PutIfAbsent(key Key, create func() V) V {
@@ -292,15 +292,42 @@ func (m *KeyMap[V]) PutIfAbsent(key Key, create func() V) V {
 		return v
 	}
 	v := create()
-	m.entries = append(m.entries, KeyEntry[V]{key, v})
+	m.insert(key, v)
 	return v
 }
 
-func addKeyUnique(keys []Key, key Key) []Key {
-	for _, k := range keys {
-		if k.Equal(key) {
-			return keys
+func (m *KeyMap[V]) indexOf(key Key) int {
+	if m == nil {
+		return -1
+	}
+	if m.index == nil {
+		for i, e := range m.entries {
+			if e.Key.Equal(key) {
+				return i
+			}
+		}
+	} else {
+		for _, i := range m.index[keyHash(key)] {
+			if m.entries[i].Key.Equal(key) {
+				return i
+			}
 		}
 	}
-	return append(keys, key)
+	return -1
+}
+
+func (m *KeyMap[V]) insert(key Key, value V) {
+	const linearLimit = 8
+	if m.index == nil && len(m.entries) == linearLimit {
+		m.index = make(map[uint64][]int, len(m.entries)+1)
+		for i, e := range m.entries {
+			h := keyHash(e.Key)
+			m.index[h] = append(m.index[h], i)
+		}
+	}
+	if m.index != nil {
+		h := keyHash(key)
+		m.index[h] = append(m.index[h], len(m.entries))
+	}
+	m.entries = append(m.entries, KeyEntry[V]{key, value})
 }

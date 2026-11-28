@@ -6,6 +6,8 @@ import (
 	"fmt"
 	"strconv"
 	"strings"
+	"sync"
+	"sync/atomic"
 )
 
 func _getExpressionReference_(expressionInfo ExpressionInfo) _Reference {
@@ -95,7 +97,11 @@ func (this *demoteViaExplicitWriteObj[Variable]) ShortName() string {
 }
 
 func (this *demoteViaExplicitWriteObj[Variable]) Accept(visitor NonPromotionReasonVisitor[any, any, any]) any {
-	return visitor.VisitDemoteViaExplicitWrite(this.self.(DemoteViaExplicitWrite[any]))
+	reason, ok := this.self.(DemoteViaExplicitWrite[any])
+	if !ok {
+		reason = NewDemoteViaExplicitWrite[any](this.f_variable, this.f_node)
+	}
+	return visitor.VisitDemoteViaExplicitWrite(reason)
 }
 
 func (this *demoteViaExplicitWriteObj[Variable]) String() string {
@@ -142,7 +148,11 @@ func (this *demoteViaSuspensionObj[Variable]) ShortName() string {
 }
 
 func (this *demoteViaSuspensionObj[Variable]) Accept(visitor NonPromotionReasonVisitor[any, any, any]) any {
-	return visitor.VisitDemoteViaSuspension(this.self.(DemoteViaSuspension[any]))
+	reason, ok := this.self.(DemoteViaSuspension[any])
+	if !ok {
+		reason = NewDemoteViaSuspension[any](this.f_variable, this.f_node)
+	}
+	return visitor.VisitDemoteViaSuspension(reason)
 }
 
 func (this *demoteViaSuspensionObj[Variable]) String() string {
@@ -1137,7 +1147,7 @@ func (this *promotionModelObj) DiscardPromotionsAndMarkNotUnassigned(nonPromotio
 }
 
 func (this *promotionModelObj) String() string {
-	var parts []string = []string{this.f_ssaNode.String()}
+	var parts []string = []string{rtStr(this.f_ssaNode)}
 	if len(this.f_promotedTypes) > 0 {
 		parts = append(parts, "promotedTypes: "+rtStr(this.f_promotedTypes))
 	}
@@ -1245,21 +1255,21 @@ func (this *promotionModelObj) _tryPromoteToTypeOfInterest(helper FlowModelHelpe
 		if !helper.IsValidPromotionStep(type_, currentlyPromotedType) {
 			return
 		}
-		if type_ == writtenType {
+		if type_.Equal(writtenType) {
 			result = PromotionModel__addToPromotedTypes[SharedTypeView]((promotedTypes), writtenType)
 		}
 		if candidates == nil {
 			candidates = []SharedTypeView{type_}
 			return
 		}
-		if !rtContains(candidates, type_) {
+		if !rtContainsEq(candidates, type_) {
 			candidates = append(candidates, type_)
 			return
 		}
 	}
 	_ = handleTypeOfInterest
 	var declaredTypeNonNull SharedTypeView = helper.TypeOperations().PromoteToNonNull(declaredType)
-	if declaredTypeNonNull != declaredType {
+	if !declaredTypeNonNull.Equal(declaredType) {
 		handleTypeOfInterest(declaredTypeNonNull)
 		if result != nil {
 			return result
@@ -1272,7 +1282,7 @@ func (this *promotionModelObj) _tryPromoteToTypeOfInterest(helper FlowModelHelpe
 			return result
 		}
 		var typeNonNull SharedTypeView = helper.TypeOperations().PromoteToNonNull(type_)
-		if typeNonNull != type_ {
+		if !typeNonNull.Equal(type_) {
 			handleTypeOfInterest(typeNonNull)
 			if result != nil {
 				return result
@@ -1354,7 +1364,7 @@ func PromotionModel_joinPromotedTypes(chain1 []SharedTypeView, chain2 []SharedTy
 	for index1 < len(chain1) && index2 < len(chain2) {
 		var type1 SharedTypeView = chain1[index1]
 		var type2 SharedTypeView = chain2[index2]
-		if type1 == type2 {
+		if type1.Equal(type2) {
 			if result == nil {
 				result = []SharedTypeView{}
 			}
@@ -1740,6 +1750,8 @@ type ssaNodeObj struct {
 	f_conditionVariableState   ExpressionInfo
 	f__promotableProperties    map[string]_PropertySsaNode
 	f__nonPromotableProperties map[string]_PropertySsaNode
+	debugOnce                  sync.Once
+	debugID                    uint64
 }
 
 func (this *ssaNodeObj) is_SsaNode()                            {}
@@ -1769,9 +1781,7 @@ func NewSsaNode(conditionVariableState ExpressionInfo) SsaNode {
 	return o
 }
 
-var SsaNode__debugIds = map[SsaNode]int{}
-
-var SsaNode__nextDebugId int = 0
+var nextSSADebugID atomic.Uint64
 
 func (this *ssaNodeObj) GetOrCreatePropertyNode(propertyName string, promotionKeyStore PromotionKeyStoreBase, isPromotable bool) _PropertySsaNode {
 	if isPromotable {
@@ -1791,13 +1801,8 @@ func (this *ssaNodeObj) GetOrCreatePropertyNode(propertyName string, promotionKe
 }
 
 func (this *ssaNodeObj) String() string {
-	id, ok := SsaNode__debugIds[this.self]
-	if !ok {
-		id = SsaNode__nextDebugId
-		SsaNode__nextDebugId++
-		SsaNode__debugIds[this.self] = id
-	}
-	return "ssa" + strconv.Itoa(id)
+	this.debugOnce.Do(func() { this.debugID = nextSSADebugID.Add(1) - 1 })
+	return "ssa" + strconv.FormatUint(this.debugID, 10)
 }
 
 func (this *ssaNodeObj) _applyPropertyPromotions(helper FlowModelHelper, afterTrySsaNode SsaNode, finallySsaNode SsaNode, beforeFinallyInfo PromotionInfo, afterFinallyInfo PromotionInfo, newFlowModel FlowModel) FlowModel {
@@ -2785,7 +2790,7 @@ func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) For_bod
 	}
 	var context _WhileContext = new_WhileContext(this.f__current.Reachable().Parent(), conditionInfo.IfFalse())
 	this.f__stack = append(this.f__stack, context)
-	if any(node) != nil {
+	if !isAbsentArgument(node) {
 		this.f__statementToContext[node] = context
 	}
 	this.f__current = conditionInfo.IfTrue()
@@ -2987,8 +2992,7 @@ func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) IsFinal
 	if !this.f_typeAnalyzerOptions.InferenceUpdate4Enabled {
 		return false
 	}
-	var variable Variable = this.f_promotionKeyStore.VariableForKey(variableKey)
-	if any(variable) != nil && this.f_operations.IsFinal(variable) {
+	if variable, ok := this.f_promotionKeyStore.lookupVariableForKey(variableKey); ok && this.f_operations.IsFinal(variable) {
 		return true
 	}
 	return false
@@ -3017,7 +3021,7 @@ func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) IsValid
 	if this.self.TypeAnalyzerOptions().SoundFlowAnalysisEnabled {
 		return !this.self.TypeOperations().IsSubtypeOf(previousType, newType)
 	} else {
-		return newType != previousType
+		return !newType.Equal(previousType)
 	}
 }
 
@@ -3487,7 +3491,7 @@ func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) SwitchS
 	this.f__current = this.f__current.Split()
 	var context _SwitchStatementContext = new_SwitchStatementContext(this.f__current.Reachable().Parent(), this.f__current, matchedValueInfo)
 	this.f__stack = append(this.f__stack, context)
-	if any(switchStatement) != nil {
+	if !isAbsentArgument(switchStatement) {
 		this.f__statementToContext[switchStatement] = context
 	}
 }
@@ -3539,11 +3543,11 @@ func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) TryCatc
 func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) TryCatchStatement_catchBegin(exceptionVariable Variable, stackTraceVariable Variable) {
 	var context _TryContext = rtLast(this.f__stack).(_TryContext)
 	this.f__current = context._beforeCatch()
-	if any(exceptionVariable) != nil {
+	if !isAbsentArgument(exceptionVariable) {
 		var exceptionVariableKey int = this.f_promotionKeyStore.KeyForVariable(exceptionVariable)
 		this.f__current = this.f__current.Declare(this.self, exceptionVariableKey, true)
 	}
-	if any(stackTraceVariable) != nil {
+	if !isAbsentArgument(stackTraceVariable) {
 		var stackTraceVariableKey int = this.f_promotionKeyStore.KeyForVariable(stackTraceVariable)
 		this.f__current = this.f__current.Declare(this.self, stackTraceVariableKey, true)
 	}
@@ -3907,12 +3911,13 @@ func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) _getNon
 					var result map[SharedTypeView]NonPromotionReason = map[SharedTypeView]NonPromotionReason{}
 					for _, previouslyPromotedTypes := range allPreviouslyPromotedTypes {
 						for _, type_ := range previouslyPromotedTypes {
-							result[type_] = func() PropertyNotPromoted {
+							reason := func() PropertyNotPromoted {
 								if whyNotPromotable == nil {
 									return NewPropertyNotPromotedForNonInherentReason(reference.(_PropertyReference).PropertyName(), propertyMember, this.f_typeAnalyzerOptions.FieldPromotionEnabled)
 								}
 								return NewPropertyNotPromotedForInherentReason(reference.(_PropertyReference).PropertyName(), propertyMember, (*whyNotPromotable), this.f_typeAnalyzerOptions.FieldPromotionEnabled)
 							}()
+							addNonPromotionReason(result, type_, reason, true)
 						}
 					}
 					return result
@@ -3920,15 +3925,15 @@ func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) _getNon
 			}
 		}
 	} else if currentPromotionInfo != nil {
-		var variable Variable = this.f_promotionKeyStore.VariableForKey(reference.PromotionKey())
-		if any(variable) == nil {
+		variable, ok := this.f_promotionKeyStore.lookupVariableForKey(reference.PromotionKey())
+		if !ok {
 			if !this.f_typeAnalyzerOptions.ThisPromotionEnabled {
 				var promotedTypes []SharedTypeView = currentPromotionInfo.PromotedTypes()
 				if len(promotedTypes) > 0 {
 					return func() map[SharedTypeView]NonPromotionReason {
 						var result map[SharedTypeView]NonPromotionReason = map[SharedTypeView]NonPromotionReason{}
 						for _, type_ := range promotedTypes {
-							result[type_] = NewThisNotPromoted()
+							addNonPromotionReason(result, type_, NewThisNotPromoted(), true)
 						}
 						return result
 					}
@@ -3947,9 +3952,7 @@ func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) _getNon
 				for nonPromotionHistory != nil {
 					var nonPromotedType SharedTypeView = nonPromotionHistory.Type()
 					if !this.f_operations.IsSubtypeOf(currentType, nonPromotedType) {
-						if result[nonPromotedType] == nil {
-							result[nonPromotedType] = nonPromotionHistory.NonPromotionReason()
-						}
+						addNonPromotionReason(result, nonPromotedType, nonPromotionHistory.NonPromotionReason(), false)
 					}
 					nonPromotionHistory = nonPromotionHistory.Previous()
 				}
@@ -4117,11 +4120,11 @@ func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) _nullAw
 	} else {
 		nullAwareExpressionInfo = nil
 	}
-	if any(guardVariable) != nil {
+	if !isAbsentArgument(guardVariable) {
 		var promotionKey int = this.f_promotionKeyStore.KeyForVariable(guardVariable)
 		var nonNullType SharedTypeView = this.f_operations.PromoteToNonNull(targetType)
 		this.f__current = this.f__current.UpdatePromotionInfo(this.self, promotionKey, NewPromotionModel(true, nil, func() []SharedTypeView {
-			if nonNullType == targetType {
+			if nonNullType.Equal(targetType) {
 				return []SharedTypeView{}
 			}
 			return []SharedTypeView{nonNullType}

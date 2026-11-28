@@ -419,6 +419,11 @@ type SharedTypeView struct {
 	f__typeStructure SharedType
 }
 
+func (this SharedTypeView) Equal(other any) bool {
+	o, ok := other.(SharedTypeView)
+	return ok && rtEquals(this.f__typeStructure, o.f__typeStructure)
+}
+
 func (this SharedTypeView) IsQuestionType() bool {
 	return this.f__typeStructure.IsQuestionType()
 }

@@ -83,6 +83,8 @@ func init_AssignedVariables[Node comparable, Variable comparable](this *assigned
 	this.f_promotionKeyStore = NewPromotionKeyStore[Variable]()
 }
 
+// NewAssignedVariables tracks nodes and variables by identity. Use pointers or
+// unique IDs when distinct nodes or variables can have the same contents.
 func NewAssignedVariables[Node comparable, Variable comparable]() AssignedVariables[Node, Variable] {
 	o := &assignedVariablesObj[Node, Variable]{}
 	init_AssignedVariables(o, o)
@@ -169,7 +171,8 @@ func (this *assignedVariablesObj[Node, Variable]) Read(variable Variable) {
 }
 
 func (this *assignedVariablesObj[Node, Variable]) ReassignInfo(from Node, to Node) {
-	var info AssignedVariablesNodeInfo = rtMapRemove(this.f__info, from)
+	info := this.self.GetInfoForNode(from)
+	delete(this.f__info, from)
 	this.f__info[to] = info
 }
 

@@ -3,6 +3,22 @@ package exhaustive
 
 import "testing"
 
+func TestIdentityRestrictionsSeparateSpaceEqualityFromSubtyping(t *testing.T) {
+	env := newTestEnv()
+	typ := env.typeFromStaticType(env.createClass("Value"))
+	ops := env.cache.TypeOperations()
+	first := NewGeneralValueStaticType(ops, env.cache, typ, &IdentityRestriction[*envType]{"constant"}, "one", "constant")
+	second := NewGeneralValueStaticType(ops, env.cache, typ, &IdentityRestriction[*envType]{"constant"}, "two", "constant")
+	if first.Equal(second) || !first.IsSubtypeOf(second) || !second.IsSubtypeOf(first) {
+		t.Fatal("separate restrictions for the same value must be mutual subtypes but not equal")
+	}
+	path := RootPath()
+	union := NewSpace(path, first, nil, nil).Union(NewSpace(path, second, nil, nil))
+	if got := union.String(); got != "one|two" {
+		t.Fatalf("union = %q, want one|two", got)
+	}
+}
+
 func TestStaticType(t *testing.T) {
 	check := func(t *testing.T, got, want bool, what string) {
 		t.Helper()

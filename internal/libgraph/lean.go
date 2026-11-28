@@ -314,14 +314,13 @@ func (l *leanListener) EndPartOf(kw, _, semi *scanner.Token, hasName bool) {
 }
 
 func isIdentByte(c byte) bool {
-	return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '_' || c == '$' || c >= 0x80
+	return c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || c == '_' || c == '$'
 }
 
-// lateDirective reports whether rest, the text after the last directive the lean
-// parse read, may hold a directive the full parser would still read: a directive
-// word with what could start its operand after it, at a line start, after `;`, `}`,
-// `)` or a block comment, or on an annotation line. It errs toward true.
-func lateDirective(rest string) bool {
+// lateDirective only scans the remainder if it contains a possible directive
+// word. The parser can recover directives after modifiers or metadata, even
+// with a missing URI, so the prefilter cannot use position or operand shape.
+func lateDirective(rest string, fs *features.FeatureSet) bool {
 	for _, w := range [...]string{"import", "export", "part", "library"} {
 		for i := 0; ; {
 			j := strings.Index(rest[i:], w)
@@ -333,29 +332,14 @@ func lateDirective(rest string) bool {
 			if j > 0 && isIdentByte(rest[j-1]) || i < len(rest) && isIdentByte(rest[i]) {
 				continue
 			}
-			after := strings.TrimLeft(rest[i:], " \t\r\n")
-			if after == "" {
-				continue
+			sc := scanner.NewUtf8BytesScanner(rest, leanScannerConfiguration(fs), false, nil, false)
+			for t := sc.Tokenize(); !t.IsEOF(); t = t.Next {
+				switch t.Type {
+				case scanner.KeywordImport, scanner.KeywordExport, scanner.KeywordPart, scanner.KeywordLibrary:
+					return true
+				}
 			}
-			c := after[0]
-			operand := c == '\'' || c == '"' || c == '/' || c == '@' ||
-				c == 'r' && len(after) > 1 && (after[1] == '\'' || after[1] == '"') ||
-				w == "part" && strings.HasPrefix(after, "of") ||
-				w == "library" && (c == ';' || isIdentByte(c))
-			if !operand {
-				continue
-			}
-			k := j - 1
-			for k >= 0 && (rest[k] == ' ' || rest[k] == '\t') {
-				k--
-			}
-			ls := strings.LastIndexByte(rest[:j], '\n') + 1
-			line := strings.TrimLeft(rest[ls:j], " \t")
-			switch {
-			case strings.HasPrefix(line, "//"):
-			case k < 0, strings.IndexByte("\n\r;})", rest[k]) >= 0, rest[k] == '/' && k > 0 && rest[k-1] == '*', strings.HasPrefix(line, "@"):
-				return true
-			}
+			return false
 		}
 	}
 	return false
@@ -436,7 +420,7 @@ func leanRead(data []byte, forOverriding, fs *features.FeatureSet, pkg features.
 		why = leanScan
 	case l.bad || l.meta != 0:
 		why = leanEvent
-	case lateDirective(src[byteIndex(src, l.end):]):
+	case lateDirective(src[byteIndex(src, l.end):], fs):
 		why = leanLate
 	}
 	return l.u, override, why
