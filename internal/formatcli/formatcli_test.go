@@ -181,6 +181,19 @@ func TestConfigUnresolvedPackageInclude(t *testing.T) {
 	}
 }
 
+func TestConfigWithEscapedPackageInclude(t *testing.T) {
+	dir := t.TempDir()
+	write(t, dir+"/.dart_tool/package_config.json", `{"configVersion":2,"packages":[
+	  {"name":"shared","rootUri":"../rules%20root/","packageUri":"shared%20lib/","languageVersion":"3.7"}]}`)
+	write(t, dir+"/analysis_options.yaml", "include: package:shared/narrow%20rules.yaml\nformatter:\n  trailing_commas: preserve\n")
+	write(t, dir+"/rules root/shared lib/narrow rules.yaml", "formatter:\n  page_width: 30\n")
+	c := newConfigCache(func(f string, a ...any) { t.Errorf(f, a...) })
+	o := c.findFormatterOptions(dir + "/input.dart")
+	if o.pageWidth != 30 || o.trailingCommas == nil || *o.trailingCommas != format.TrailingCommasPreserve {
+		t.Fatalf("options %+v", o)
+	}
+}
+
 func TestParseArgs(t *testing.T) {
 	p, msg := parseArgs([]string{"lib", "-o", "none", "--page-width=100", "-hv", "--set-exit-if-changed", "--", "-x"})
 	if msg != "" {

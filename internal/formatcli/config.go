@@ -63,6 +63,10 @@ func (c *packageConfig) packageOf(path string) *pkg {
 func (c *packageConfig) resolve(uri string) string {
 	rest := strings.TrimPrefix(uri, "package:")
 	name, path, _ := strings.Cut(rest, "/")
+	path, err := url.PathUnescape(path)
+	if err != nil {
+		return ""
+	}
 	for _, p := range c.pkgs {
 		if p.name == name {
 			return filepath.Join(p.root, filepath.FromSlash(p.packageURI), filepath.FromSlash(path))
@@ -104,7 +108,11 @@ func readPackageConfig(path string) (*packageConfig, error) {
 		if u.Scheme == "" && !filepath.IsAbs(root) {
 			root = filepath.Join(base, root)
 		}
-		p := pkg{name: r.Name, root: filepath.Clean(root), packageURI: r.PackageURI}
+		packageURI, err := url.Parse(r.PackageURI)
+		if err != nil {
+			return nil, fmt.Errorf("FormatException: bad packageUri %q", r.PackageURI)
+		}
+		p := pkg{name: r.Name, root: filepath.Clean(root), packageURI: packageURI.Path}
 		if r.LanguageVersion != nil {
 			if v, ok := parseVersion(*r.LanguageVersion); ok {
 				p.version = &v
