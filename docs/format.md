@@ -67,6 +67,7 @@ The run is handed off when:
 - Something in the configuration makes `dart format` crash with a stack trace: an
   `analysis_options.yaml` (or a file it includes) that is not valid YAML, and a
   `.dart_tool/package_config.json` that cannot be read.
+- An analysis options file has a YAML directive that `dart format` warns about.
 - stdin is not valid UTF-8, or `--selection` lies outside the text.
 - stdin holds short-style code (language version below 3.7) and the run asks for JSON
   output or a selection.

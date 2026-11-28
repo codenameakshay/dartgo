@@ -99,6 +99,7 @@ type yscanner struct {
 	simpleKeyAllowed    bool
 	simpleKeys          []*ysimpleKey
 	pendingKeys         map[int]struct{}
+	warned              bool
 }
 
 const (
@@ -711,6 +712,7 @@ func (s *yscanner) scanDirective() (ytoken, bool) {
 		}
 		t = ytoken{typ: tTagDirective, handle: handle, hasHandle: true, value: prefix}
 	default:
+		s.warned = true
 		for !s.isBreakOrEnd() {
 			s.readCodePoint()
 		}
