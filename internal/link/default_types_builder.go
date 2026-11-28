@@ -375,6 +375,7 @@ type _typeParametersGraphObj struct {
 }
 
 func (this *_typeParametersGraphObj) is__TypeParametersGraph() {}
+func (this *_typeParametersGraphObj) is_Graph()                {}
 func (this *_typeParametersGraphObj) Vertices() []int          { return this.f_vertices }
 func (this *_typeParametersGraphObj) SetVertices(v []int)      { this.f_vertices = v }
 func (this *_typeParametersGraphObj) _edges() [][]int          { return this.f__edges }
@@ -435,8 +436,6 @@ type _UpperLowerReplacementVisitor interface {
 	ReplacementVisitor
 	ChangeVariance()
 	Run(type_ TypeImpl) TypeImpl
-	VisitTypeArgument(parameter TypeParameterElementImpl, argument TypeImpl) TypeImpl
-	VisitTypeParameterType(type_ TypeParameterType) TypeImpl
 	_upper() map[TypeParameterElement]TypeImpl
 	_lower() map[TypeParameterElement]TypeImpl
 	_variance() Variance
@@ -446,6 +445,7 @@ type _UpperLowerReplacementVisitor interface {
 	is__UpperLowerReplacementVisitor()
 }
 type _upperLowerReplacementVisitorObj struct {
+	LinkReplacementVisitor
 	self        _UpperLowerReplacementVisitor
 	f__upper    map[TypeParameterElement]TypeImpl
 	f__lower    map[TypeParameterElement]TypeImpl
@@ -469,6 +469,7 @@ func (this *_upperLowerReplacementVisitorObj) _variance() Variance     { return 
 func (this *_upperLowerReplacementVisitorObj) set_variance(v Variance) { this.f__variance = v }
 func init__UpperLowerReplacementVisitor(this *_upperLowerReplacementVisitorObj, self _UpperLowerReplacementVisitor, lower map[TypeParameterElement]TypeImpl, upper map[TypeParameterElement]TypeImpl, variance Variance) {
 	this.self = self
+	InitLinkReplacementVisitor(&this.LinkReplacementVisitor, self)
 	this.f__upper = upper
 	this.f__lower = lower
 	this.f__variance = variance
@@ -506,7 +507,7 @@ func (this *_upperLowerReplacementVisitorObj) VisitTypeArgument(parameter TypePa
 			this.f__variance = savedVariance
 		}()
 		this.f__variance = this.f__variance.Combine(parameter.Variance())
-		_tr209 = nil(parameter, argument)
+		_tr209 = this.LinkReplacementVisitor.VisitTypeArgument(parameter, argument)
 		_tr209d = true
 		return
 	}()
@@ -516,10 +517,15 @@ func (this *_upperLowerReplacementVisitorObj) VisitTypeArgument(parameter TypePa
 	panic("unreachable")
 }
 
-func (this *_upperLowerReplacementVisitorObj) VisitTypeParameterType(type_ TypeParameterType) TypeImpl {
+func (this *_upperLowerReplacementVisitorObj) VisitTypeParameterType(type_ TypeParameterType) any {
+	var t TypeImpl
 	if this.f__variance == Variance_contravariant {
-		return this.f__lower[type_.Element().(TypeParameterElement)]
+		t = this.f__lower[type_.Element().(TypeParameterElement)]
 	} else {
-		return this.f__upper[type_.Element().(TypeParameterElement)]
+		t = this.f__upper[type_.Element().(TypeParameterElement)]
 	}
+	if t == nil {
+		return nil
+	}
+	return t
 }
