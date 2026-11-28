@@ -904,7 +904,7 @@ func (this *inheritanceManager3Obj) _getInterfaceExtensionType(element Extension
 		if len(elements) == 1 {
 			uniqueRedeclared.Put(name, rtCopy(elements))
 		} else {
-			uniqueRedeclared.Put(name, rtCopy(rtSetKeys(rtSetOf[InternalExecutableElement](elements...))))
+			uniqueRedeclared.Put(name, orderedDistinct(elements)) // regen: re-apply (elements.toSet() keeps order)
 		}
 	}
 	return NewInterface_(func() *rtHashMap[Name, []InternalExecutableElement] {
