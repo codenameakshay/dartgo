@@ -56,7 +56,7 @@ extension SemStmt on Sem {
   String seqOf2(Expression e) {
     final t = e.staticType;
     final s = expr(e);
-    if (t is InterfaceType && isCore(t.element) && t.element.name == 'Set') return 'rtSetKeys($s)';
+    if (t is InterfaceType && isCore(t.element) && t.element.name == 'Set') return '$s.Items()';
     return s;
   }
 
@@ -214,7 +214,7 @@ extension SemStmt on Sem {
     final sb = StringBuffer();
     for (final v in list.variables) {
       final el = v.declaredFragment!.element;
-      final ty = goType(el.type);
+      final ty = plainVars.contains(el) ? plainType(el.type) : goType(el.type);
       final name = local(v.name.lexeme);
       final init = v.initializer;
       if (init == null) {
@@ -338,8 +338,8 @@ extension SemStmt on Sem {
     final t = it.staticType;
     final s = expr(it);
     if (t is InterfaceType && isCore(t.element) && (t.element.name == 'Set' || t.element.name == 'LinkedHashSet' || t.element.name == 'HashSet')) {
-      if (hashKey(t.typeArguments.first)) return 'for _, $v := range $s.Items() ';
-      return 'for $v := range $s ';
+      if (unorderedType(t)) return 'for $v := range $s ';
+      return 'for _, $v := range $s.Items() ';
     }
     return 'for $idx, $v := range $s ';
   }

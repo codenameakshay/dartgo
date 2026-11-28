@@ -20,24 +20,24 @@ _l0 = append(_l0, maybe...)
 return _l0 }()
 }
 
-func Table(flag bool) map[string]int {
-return func() map[string]int { _m1 := map[string]int{}
-_m1["a"] = 1
+func Table(flag bool) *rtOrderedMap[string, int] {
+return func() *rtOrderedMap[string, int] { _m1 := rtNewOrderedMap[string, int]()
+_m1.Put("a", 1)
 if flag {
-_m1["b"] = 2
+_m1.Put("b", 2)
 }
 for _, k := range []string{"c", "d"} {
-_m1[k] = 0
+_m1.Put(k, 0)
 }
 return _m1 }()
 }
 
-func Uniq(xs []int) map[int]struct{} {
-return func() map[int]struct{} { _m2 := map[int]struct{}{}
+func Uniq(xs []int) *rtOrderedSet[int] {
+return func() *rtOrderedSet[int] { _m2 := rtNewOrderedSet[int]()
 for _, x := range xs {
-_m2[x + 1] = struct{}{}
+_m2.Add(x + 1)
 }
-_m2[0] = struct{}{}
+_m2.Add(0)
 return _m2 }()
 }
 

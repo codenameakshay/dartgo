@@ -65,15 +65,19 @@ extension SemExpr on Sem {
       if ((fn == 'List' || fn == 'Iterable') && (tn == 'List' || tn == 'Iterable') && from.typeArguments.isNotEmpty && to.typeArguments.isNotEmpty) {
         return 'rtConvSlice[${goType(to.typeArguments[0])}, ${goType(from.typeArguments[0])}]($s)';
       }
+      if (fn == 'HashSet' && tn == 'Set' && from.typeArguments.isNotEmpty && unorderedType(from)) return 'rtSetFromGo($s)';
+      if (fn == 'Set' && tn == 'HashSet' && to.typeArguments.isNotEmpty && unorderedType(to)) return '$s.ToSet()';
+      if (fn == 'HashMap' && tn == 'Map' && from.typeArguments.length > 1 && unorderedType(from)) return 'rtMapFromGo($s)';
+      if (fn == 'Map' && tn == 'HashMap' && to.typeArguments.length > 1 && unorderedType(to)) return '$s.ToMap()';
       if (fn == 'Set' && tn == 'Set' && from.typeArguments.isNotEmpty && to.typeArguments.isNotEmpty) {
         final f = goType(from.typeArguments[0]), t = goType(to.typeArguments[0]);
         if (f == t) return s;
-        return hashKey(to.typeArguments[0]) ? 'rtConvHashSet[$t, $f]($s)' : 'rtConvSet[$t, $f]($s)';
+        return hashKey(to.typeArguments[0]) ? 'rtConvHashSet[$t, $f]($s)' : 'rtConvOrderedSet[$t, $f]($s)';
       }
       if (fn == 'Map' && tn == 'Map' && from.typeArguments.length > 1 && to.typeArguments.length > 1) {
-        final conv = hashKey(to.typeArguments[0]) ? 'rtConvHashMap' : 'rtConvMap';
+        final conv = hashKey(to.typeArguments[0]) ? 'rtConvHashMap' : 'rtConvOrderedMap';
         if (!hashKey(to.typeArguments[0]) && goType(to.typeArguments[0]) != goType(from.typeArguments[0])) {
-          return 'rtConvMapKV[${goType(to.typeArguments[0])}, ${goType(to.typeArguments[1])}, ${goType(from.typeArguments[0])}, ${goType(from.typeArguments[1])}]($s)';
+          return 'rtConvOrderedMapKV[${goType(to.typeArguments[0])}, ${goType(to.typeArguments[1])}, ${goType(from.typeArguments[0])}, ${goType(from.typeArguments[1])}]($s)';
         }
         return '$conv[${goType(to.typeArguments[0])}, ${goType(to.typeArguments[1])}, ${goType(from.typeArguments[1])}]($s)';
       }
@@ -279,9 +283,9 @@ extension SemExpr on Sem {
       final et = x.expression.staticType;
       var s = spreadSource(x.expression);
       if (et is InterfaceType && isCore(et.element) && et.element.name == 'Map' && addPair != null) {
-        final k = fresh('_k'), v = fresh('_v');
+        final e = fresh('_e');
         final nul = x.isNullAware ? 'if $s != nil ' : '';
-        return '$nul{\nfor $k, $v := range $s {\n${addPair(k, v)}\n}\n}\n';
+        return '$nul{\nfor _, $e := range $s.Entries() {\n${addPair('$e.Key', '$e.Value')}\n}\n}\n';
       }
       if (et is InterfaceType && et.typeArguments.length == 1 && elT != null && goType(et.typeArguments.first) != goType(elT)) {
         s = 'rtConvSlice[${goType(elT)}, ${goType(et.typeArguments.first)}]($s)';
@@ -319,22 +323,27 @@ extension SemExpr on Sem {
   String spreadSource(Expression e) {
     final t = e.staticType;
     final s = expr(e);
-    if (t is InterfaceType && isCore(t.element) && t.element.name == 'Set') return 'rtSetKeys($s)';
+    if (t is InterfaceType && isCore(t.element) && t.element.name == 'Set') return '$s.Items()';
     return s;
   }
 
   String setOrMap(SetOrMapLiteral e) {
     final ty = e.staticType;
     if (ty is! InterfaceType) return todoExpr('set or map literal', ty);
-    final tn = goType(_nonNullI(ty));
+    final k0 = ty.typeArguments.isNotEmpty ? ty.typeArguments[0] : null;
+    final plain = plainNodes.contains(e);
+    tableSites[e] = plain ? 'plain' : (k0 != null && hashKey(k0) ? 'hashed' : 'ordered');
+    final tn = plain ? plainType(_nonNullI(ty)) : goType(_nonNullI(ty));
     final isMap = e.isMap;
     final k = ty.typeArguments.isNotEmpty ? ty.typeArguments[0] : null;
     final v = ty.typeArguments.length > 1 ? ty.typeArguments[1] : null;
     final hashed = k != null && hashKey(k);
     final simple = !e.elements.any((x) => x is! Expression && x is! MapLiteralEntry);
-    if (hashed) {
+    if (!plain) {
+      final ctor = hashed ? (isMap ? 'rtNewHashMap' : 'rtNewHashSet') : (isMap ? 'rtNewOrderedMap' : 'rtNewOrderedSet');
+      if (e.elements.isEmpty) return '$ctor[${goType(k)}${isMap ? ', ${goType(v)}' : ''}]()';
       final r = fresh('_m');
-      final b = StringBuffer('func() $tn { $r := ${isMap ? 'rtNewHashMap' : 'rtNewHashSet'}[${goType(k)}${isMap ? ', ${goType(v)}' : ''}]()\n');
+      final b = StringBuffer('func() $tn { $r := $ctor[${goType(k)}${isMap ? ', ${goType(v)}' : ''}]()\n');
       for (final x in e.elements) {
         b.write(collectionElement(x, (a) => '$r.Add($a)', (s, n) => 'for _, _x := range $s { $r.Add(_x) }', k, v, addPair: (a, c) => '$r.Put($a, $c)'));
       }
@@ -450,7 +459,7 @@ extension SemExpr on Sem {
     }
     if (s is MethodInvocation) return stripStmt(methodCall(target, targetType, s));
     if (s is PropertyAccess) return '_ = ${memberRead(target, s.propertyName.element, s.propertyName.name, targetType)}';
-    if (s is IndexExpression) return '_ = $target[${expr(s.index)}]';
+    if (s is IndexExpression) return kindOf(targetType) == 'map' ? '_ = $target.Get(${expr(s.index)})' : '_ = $target[${expr(s.index)}]';
     todo('cascade', '${s.runtimeType}');
     return '/*cascade*/';
   }
@@ -488,9 +497,8 @@ extension SemExpr on Sem {
     if (n == 'String') return 'string($tgt[$idx])';
     if (n == 'Map') {
       final vt = tt.typeArguments.length > 1 ? tt.typeArguments[1] : null;
-      final hashed = hashKey(tt.typeArguments.first);
       final ptr = vt != null && vt is! TypeParameterType && isNullable(e.staticType) && (ptrRepr(e.staticType) || !nilableGo(vt));
-      if (hashed) return ptr ? '$tgt.GetPtr($idx)' : '$tgt.Get($idx)';
+      if (!plainRecv(e.realTarget)) return ptr ? '$tgt.GetPtr($idx)' : '$tgt.Get($idx)';
       return ptr ? 'rtGetPtr($tgt, $idx)' : '$tgt[$idx]';
     }
     return '$tgt[$idx]';
