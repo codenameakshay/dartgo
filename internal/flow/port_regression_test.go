@@ -63,12 +63,12 @@ func TestCatchWithNoBindingsDoesNotAllocateVariableKeys(t *testing.T) {
 	flow.TryCatchStatement_end()
 }
 
-type pointerFlowLink struct{ flowLinkObj[*pointerFlowLink] }
+type pointerFlowLink struct{ FlowLinkObj[*pointerFlowLink] }
 
 func TestFlowLinkReaderAcceptsAConcretePointerLink(t *testing.T) {
 	root, leaf := new(pointerFlowLink), new(pointerFlowLink)
-	init_FlowLink(&root.flowLinkObj, root, 5, nil, nil)
-	init_FlowLink(&leaf.flowLinkObj, leaf, 5, root, root)
+	Init_FlowLink(&root.FlowLinkObj, root, 5, nil, nil)
+	Init_FlowLink(&leaf.FlowLinkObj, leaf, 5, root, root)
 	reader := NewFlowLinkReader[*pointerFlowLink]()
 	if got := reader.Get(leaf, 5); got != leaf {
 		t.Fatal("reader did not return the newest link")

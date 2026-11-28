@@ -18,10 +18,11 @@ type nodeObj struct {
 	f_next Node
 	f_items []int
 	lz_Node rtLazyLock
+	lzd_value rtLazyDone
 }
 func (this *nodeObj) is_Node() {}
 func (this *nodeObj) Value() *int { return this.f_value }
-func (this *nodeObj) SetValue(v *int) { rtAssertMutable(this.self); this.f_value = v }
+func (this *nodeObj) SetValue(v *int) { rtAssertMutable(this.self); this.lzd_value.Store(false); this.f_value = v }
 func (this *nodeObj) Next() Node { return this.f_next }
 func (this *nodeObj) SetNext(v Node) { rtAssertMutable(this.self); this.f_next = v }
 func (this *nodeObj) Items() []int { return this.f_items }

@@ -27,15 +27,15 @@ func _getExpressionReference_(expressionInfo ExpressionInfo) _Reference {
 type CascadePropertyTarget interface {
 	PropertyTarget[any]
 	String() string
-	is_CascadePropertyTarget()
+	Is_CascadePropertyTarget()
 }
 type cascadePropertyTargetObj struct {
 	propertyTargetObj[any]
 	self CascadePropertyTarget
 }
 
-func (this *cascadePropertyTargetObj) is_CascadePropertyTarget() {}
-func (this *cascadePropertyTargetObj) is_PropertyTarget()        {}
+func (this *cascadePropertyTargetObj) Is_CascadePropertyTarget() {}
+func (this *cascadePropertyTargetObj) Is_PropertyTarget()        {}
 func init_CascadePropertyTarget_(this *cascadePropertyTargetObj, self CascadePropertyTarget) {
 	this.self = self
 	init_PropertyTarget_(&this.propertyTargetObj, self)
@@ -62,24 +62,24 @@ type DemoteViaExplicitWrite[Variable comparable] interface {
 	String() string
 	Variable() Variable
 	Node() any
-	is_DemoteViaExplicitWrite()
+	Is_DemoteViaExplicitWrite()
 }
 type demoteViaExplicitWriteObj[Variable comparable] struct {
-	nonPromotionReasonObj
+	NonPromotionReasonObj
 	self       DemoteViaExplicitWrite[Variable]
 	f_variable Variable
 	f_node     any
 }
 
-func (this *demoteViaExplicitWriteObj[Variable]) is_DemoteViaExplicitWrite() {}
-func (this *demoteViaExplicitWriteObj[Variable]) is_NonPromotionReason()     {}
+func (this *demoteViaExplicitWriteObj[Variable]) Is_DemoteViaExplicitWrite() {}
+func (this *demoteViaExplicitWriteObj[Variable]) Is_NonPromotionReason()     {}
 func (this *demoteViaExplicitWriteObj[Variable]) Variable() Variable         { return this.f_variable }
 func (this *demoteViaExplicitWriteObj[Variable]) Node() any                  { return this.f_node }
 func init_DemoteViaExplicitWrite[Variable comparable](this *demoteViaExplicitWriteObj[Variable], self DemoteViaExplicitWrite[Variable], variable Variable, node any) {
 	this.self = self
 	this.f_variable = variable
 	this.f_node = node
-	init_NonPromotionReason(&this.nonPromotionReasonObj, self)
+	Init_NonPromotionReason(&this.NonPromotionReasonObj, self)
 }
 
 func NewDemoteViaExplicitWrite[Variable comparable](variable Variable, node any) DemoteViaExplicitWrite[Variable] {
@@ -113,24 +113,24 @@ type DemoteViaSuspension[Variable comparable] interface {
 	String() string
 	Variable() Variable
 	Node() any
-	is_DemoteViaSuspension()
+	Is_DemoteViaSuspension()
 }
 type demoteViaSuspensionObj[Variable comparable] struct {
-	nonPromotionReasonObj
+	NonPromotionReasonObj
 	self       DemoteViaSuspension[Variable]
 	f_variable Variable
 	f_node     any
 }
 
-func (this *demoteViaSuspensionObj[Variable]) is_DemoteViaSuspension() {}
-func (this *demoteViaSuspensionObj[Variable]) is_NonPromotionReason()  {}
+func (this *demoteViaSuspensionObj[Variable]) Is_DemoteViaSuspension() {}
+func (this *demoteViaSuspensionObj[Variable]) Is_NonPromotionReason()  {}
 func (this *demoteViaSuspensionObj[Variable]) Variable() Variable      { return this.f_variable }
 func (this *demoteViaSuspensionObj[Variable]) Node() any               { return this.f_node }
 func init_DemoteViaSuspension[Variable comparable](this *demoteViaSuspensionObj[Variable], self DemoteViaSuspension[Variable], variable Variable, node any) {
 	this.self = self
 	this.f_variable = variable
 	this.f_node = node
-	init_NonPromotionReason(&this.nonPromotionReasonObj, self)
+	Init_NonPromotionReason(&this.NonPromotionReasonObj, self)
 }
 
 func NewDemoteViaSuspension[Variable comparable](variable Variable, node any) DemoteViaSuspension[Variable] {
@@ -167,7 +167,7 @@ type ExpressionInfo interface {
 	IfFalse() FlowModel
 	IsNonTrivial() bool
 	IsNull() bool
-	is_ExpressionInfo()
+	Is_ExpressionInfo()
 }
 type expressionInfoObj struct {
 	self      ExpressionInfo
@@ -176,7 +176,7 @@ type expressionInfoObj struct {
 	f_ifFalse FlowModel
 }
 
-func (this *expressionInfoObj) is_ExpressionInfo()    {}
+func (this *expressionInfoObj) Is_ExpressionInfo()    {}
 func (this *expressionInfoObj) _type() SharedTypeView { return this.f__type }
 func (this *expressionInfoObj) IfTrue() FlowModel     { return this.f_ifTrue }
 func (this *expressionInfoObj) IfFalse() FlowModel    { return this.f_ifFalse }
@@ -231,7 +231,7 @@ type ExpressionPropertyTarget[Expression comparable] interface {
 	PropertyTarget[Expression]
 	String() string
 	ExpressionInfo() ExpressionInfo
-	is_ExpressionPropertyTarget()
+	Is_ExpressionPropertyTarget()
 }
 type expressionPropertyTargetObj[Expression comparable] struct {
 	propertyTargetObj[Expression]
@@ -239,8 +239,8 @@ type expressionPropertyTargetObj[Expression comparable] struct {
 	f_expressionInfo ExpressionInfo
 }
 
-func (this *expressionPropertyTargetObj[Expression]) is_ExpressionPropertyTarget() {}
-func (this *expressionPropertyTargetObj[Expression]) is_PropertyTarget()           {}
+func (this *expressionPropertyTargetObj[Expression]) Is_ExpressionPropertyTarget() {}
+func (this *expressionPropertyTargetObj[Expression]) Is_PropertyTarget()           {}
 func (this *expressionPropertyTargetObj[Expression]) ExpressionInfo() ExpressionInfo {
 	return this.f_expressionInfo
 }
@@ -391,14 +391,14 @@ type FlowAnalysis[Node comparable, Statement comparable, Expression comparable, 
 	IsReachable() bool
 	Operations() FlowAnalysisOperations[Variable]
 	PromotedTypeOfThis() *SharedTypeView
-	is_FlowAnalysis()
+	Is_FlowAnalysis()
 }
 type flowAnalysisObj[Node comparable, Statement comparable, Expression comparable, Variable comparable] struct {
 	self FlowAnalysis[Node, Statement, Expression, Variable]
 }
 
-func (this *flowAnalysisObj[Node, Statement, Expression, Variable]) is_FlowAnalysis() {}
-func (this *flowAnalysisObj[Node, Statement, Expression, Variable]) is_FlowAnalysisNullShortingInterface() {
+func (this *flowAnalysisObj[Node, Statement, Expression, Variable]) Is_FlowAnalysis() {}
+func (this *flowAnalysisObj[Node, Statement, Expression, Variable]) Is_FlowAnalysisNullShortingInterface() {
 }
 func NewFlowAnalysis[Node comparable, Statement comparable, Expression comparable, Variable comparable](operations FlowAnalysisOperations[Variable], assignedVariables AssignedVariables[Node, Variable], typeAnalyzerOptions TypeAnalyzerOptions) FlowAnalysis[Node, Statement, Expression, Variable] {
 	return new_FlowAnalysisImpl[Node, Statement, Expression, Variable](operations, assignedVariables, typeAnalyzerOptions)
@@ -407,13 +407,13 @@ func NewFlowAnalysis[Node comparable, Statement comparable, Expression comparabl
 type FlowAnalysisNullShortingInterface[Expression comparable, Variable comparable] interface {
 	NullAwareAccess_end()
 	NullAwareAccess_rightBegin(targetInfo ExpressionInfo, targetType SharedTypeView, guardVariable Variable) ExpressionInfo
-	is_FlowAnalysisNullShortingInterface()
+	Is_FlowAnalysisNullShortingInterface()
 }
 type flowAnalysisNullShortingInterfaceObj[Expression comparable, Variable comparable] struct {
 	self FlowAnalysisNullShortingInterface[Expression, Variable]
 }
 
-func (this *flowAnalysisNullShortingInterfaceObj[Expression, Variable]) is_FlowAnalysisNullShortingInterface() {
+func (this *flowAnalysisNullShortingInterfaceObj[Expression, Variable]) Is_FlowAnalysisNullShortingInterface() {
 }
 func init_FlowAnalysisNullShortingInterface[Expression comparable, Variable comparable](this *flowAnalysisNullShortingInterfaceObj[Expression, Variable], self FlowAnalysisNullShortingInterface[Expression, Variable]) {
 	this.self = self
@@ -439,7 +439,7 @@ type FlowModel interface {
 	_finishTypeTest(helper FlowModelHelper, reference _Reference, info PromotionModel, testedType *SharedTypeView, promotedType *SharedTypeView) FlowModel
 	Reachable() Reachability
 	PromotionInfo() PromotionInfo
-	is_FlowModel()
+	Is_FlowModel()
 }
 type flowModelObj struct {
 	self            FlowModel
@@ -447,7 +447,7 @@ type flowModelObj struct {
 	f_promotionInfo PromotionInfo
 }
 
-func (this *flowModelObj) is_FlowModel()                {}
+func (this *flowModelObj) Is_FlowModel()                {}
 func (this *flowModelObj) Reachable() Reachability      { return this.f_reachable }
 func (this *flowModelObj) PromotionInfo() PromotionInfo { return this.f_promotionInfo }
 func init_FlowModel(this *flowModelObj, self FlowModel, reachable Reachability) {
@@ -833,16 +833,16 @@ type FlowModelHelper interface {
 	PromotionKeyStore() PromotionKeyStoreBase
 	TypeAnalyzerOptions() TypeAnalyzerOptions
 	TypeOperations() FlowAnalysisTypeOperations
-	is_FlowModelHelper()
+	Is_FlowModelHelper()
 }
-type flowModelHelperObj struct {
+type FlowModelHelperObj struct {
 	self     FlowModelHelper
 	f_reader FlowLinkReader[PromotionInfo]
 }
 
-func (this *flowModelHelperObj) is_FlowModelHelper()                   {}
-func (this *flowModelHelperObj) Reader() FlowLinkReader[PromotionInfo] { return this.f_reader }
-func init_FlowModelHelper(this *flowModelHelperObj, self FlowModelHelper) {
+func (this *FlowModelHelperObj) Is_FlowModelHelper()                   {}
+func (this *FlowModelHelperObj) Reader() FlowLinkReader[PromotionInfo] { return this.f_reader }
+func Init_FlowModelHelper(this *FlowModelHelperObj, self FlowModelHelper) {
 	this.self = self
 	this.f_reader = NewFlowLinkReader[PromotionInfo]()
 }
@@ -912,7 +912,7 @@ type NonPromotionHistory interface {
 	Type() SharedTypeView
 	NonPromotionReason() NonPromotionReason
 	Previous() NonPromotionHistory
-	is_NonPromotionHistory()
+	Is_NonPromotionHistory()
 }
 type nonPromotionHistoryObj struct {
 	self                 NonPromotionHistory
@@ -921,7 +921,7 @@ type nonPromotionHistoryObj struct {
 	f_previous           NonPromotionHistory
 }
 
-func (this *nonPromotionHistoryObj) is_NonPromotionHistory() {}
+func (this *nonPromotionHistoryObj) Is_NonPromotionHistory() {}
 func (this *nonPromotionHistoryObj) Type() SharedTypeView    { return this.f_type }
 func (this *nonPromotionHistoryObj) NonPromotionReason() NonPromotionReason {
 	return this.f_nonPromotionReason
@@ -952,14 +952,14 @@ type NonPromotionReason interface {
 	Accept(visitor NonPromotionReasonVisitor[any, any, any]) any
 	DocumentationLink() *NonPromotionDocumentationLink
 	ShortName() string
-	is_NonPromotionReason()
+	Is_NonPromotionReason()
 }
-type nonPromotionReasonObj struct {
+type NonPromotionReasonObj struct {
 	self NonPromotionReason
 }
 
-func (this *nonPromotionReasonObj) is_NonPromotionReason() {}
-func init_NonPromotionReason(this *nonPromotionReasonObj, self NonPromotionReason) {
+func (this *NonPromotionReasonObj) Is_NonPromotionReason() {}
+func Init_NonPromotionReason(this *NonPromotionReasonObj, self NonPromotionReason) {
 	this.self = self
 }
 
@@ -969,13 +969,13 @@ type NonPromotionReasonVisitor[R any, Node comparable, Variable comparable] inte
 	VisitPropertyNotPromotedForInherentReason(reason PropertyNotPromotedForInherentReason) R
 	VisitPropertyNotPromotedForNonInherentReason(reason PropertyNotPromotedForNonInherentReason) R
 	VisitThisNotPromoted(reason ThisNotPromoted) R
-	is_NonPromotionReasonVisitor()
+	Is_NonPromotionReasonVisitor()
 }
 type nonPromotionReasonVisitorObj[R any, Node comparable, Variable comparable] struct {
 	self NonPromotionReasonVisitor[R, Node, Variable]
 }
 
-func (this *nonPromotionReasonVisitorObj[R, Node, Variable]) is_NonPromotionReasonVisitor() {}
+func (this *nonPromotionReasonVisitorObj[R, Node, Variable]) Is_NonPromotionReasonVisitor() {}
 func init_NonPromotionReasonVisitor_[R any, Node comparable, Variable comparable](this *nonPromotionReasonVisitorObj[R, Node, Variable], self NonPromotionReasonVisitor[R, Node, Variable]) {
 	this.self = self
 }
@@ -985,7 +985,7 @@ type PatternVariableInfo[Variable comparable] interface {
 	PatternVariablePromotionKeys() map[string]int
 	SetComponentVariables(v map[string][]Variable)
 	SetPatternVariablePromotionKeys(v map[string]int)
-	is_PatternVariableInfo()
+	Is_PatternVariableInfo()
 }
 type patternVariableInfoObj[Variable comparable] struct {
 	self                           PatternVariableInfo[Variable]
@@ -993,7 +993,7 @@ type patternVariableInfoObj[Variable comparable] struct {
 	f_patternVariablePromotionKeys map[string]int
 }
 
-func (this *patternVariableInfoObj[Variable]) is_PatternVariableInfo() {}
+func (this *patternVariableInfoObj[Variable]) Is_PatternVariableInfo() {}
 func (this *patternVariableInfoObj[Variable]) ComponentVariables() map[string][]Variable {
 	return this.f_componentVariables
 }
@@ -1022,21 +1022,21 @@ type PromotionInfo interface {
 	FlowLink[PromotionInfo]
 	Get(helper FlowModelHelper, promotionKey int) PromotionModel
 	Model() PromotionModel
-	is_PromotionInfo()
+	Is_PromotionInfo()
 }
 type promotionInfoObj struct {
-	flowLinkObj[PromotionInfo]
+	FlowLinkObj[PromotionInfo]
 	self    PromotionInfo
 	f_model PromotionModel
 }
 
-func (this *promotionInfoObj) is_PromotionInfo()     {}
-func (this *promotionInfoObj) is_FlowLink()          {}
+func (this *promotionInfoObj) Is_PromotionInfo()     {}
+func (this *promotionInfoObj) Is_FlowLink()          {}
 func (this *promotionInfoObj) Model() PromotionModel { return this.f_model }
 func init_PromotionInfo_(this *promotionInfoObj, self PromotionInfo, model PromotionModel, key int, previous PromotionInfo, previousForKey PromotionInfo) {
 	this.self = self
 	this.f_model = model
-	init_FlowLink(&this.flowLinkObj, self, key, previous, previousForKey)
+	Init_FlowLink(&this.FlowLinkObj, self, key, previous, previousForKey)
 }
 
 func NewPromotionInfo_(model PromotionModel, key int, previous PromotionInfo, previousForKey PromotionInfo) PromotionInfo {
@@ -1071,7 +1071,7 @@ type PromotionModel interface {
 	WriteCaptured() bool
 	SetPromotedTypes(v []SharedTypeView)
 	SetTested(v []SharedTypeView)
-	is_PromotionModel()
+	Is_PromotionModel()
 }
 type promotionModelObj struct {
 	self                  PromotionModel
@@ -1083,7 +1083,7 @@ type promotionModelObj struct {
 	f_nonPromotionHistory NonPromotionHistory
 }
 
-func (this *promotionModelObj) is_PromotionModel()                  {}
+func (this *promotionModelObj) Is_PromotionModel()                  {}
 func (this *promotionModelObj) PromotedTypes() []SharedTypeView     { return this.f_promotedTypes }
 func (this *promotionModelObj) SetPromotedTypes(v []SharedTypeView) { this.f_promotedTypes = v }
 func (this *promotionModelObj) Tested() []SharedTypeView            { return this.f_tested }
@@ -1491,18 +1491,18 @@ type PropertyNotPromoted interface {
 	PropertyName() string
 	PropertyMember() any
 	FieldPromotionEnabled() bool
-	is_PropertyNotPromoted()
+	Is_PropertyNotPromoted()
 }
 type propertyNotPromotedObj struct {
-	nonPromotionReasonObj
+	NonPromotionReasonObj
 	self                    PropertyNotPromoted
 	f_propertyName          string
 	f_propertyMember        any
 	f_fieldPromotionEnabled bool
 }
 
-func (this *propertyNotPromotedObj) is_PropertyNotPromoted()     {}
-func (this *propertyNotPromotedObj) is_NonPromotionReason()      {}
+func (this *propertyNotPromotedObj) Is_PropertyNotPromoted()     {}
+func (this *propertyNotPromotedObj) Is_NonPromotionReason()      {}
 func (this *propertyNotPromotedObj) PropertyName() string        { return this.f_propertyName }
 func (this *propertyNotPromotedObj) PropertyMember() any         { return this.f_propertyMember }
 func (this *propertyNotPromotedObj) FieldPromotionEnabled() bool { return this.f_fieldPromotionEnabled }
@@ -1511,13 +1511,13 @@ func init_PropertyNotPromoted(this *propertyNotPromotedObj, self PropertyNotProm
 	this.f_propertyName = propertyName
 	this.f_propertyMember = propertyMember
 	this.f_fieldPromotionEnabled = fieldPromotionEnabled
-	init_NonPromotionReason(&this.nonPromotionReasonObj, self)
+	Init_NonPromotionReason(&this.NonPromotionReasonObj, self)
 }
 
 type PropertyNotPromotedForInherentReason interface {
 	PropertyNotPromoted
 	WhyNotPromotable() PropertyNonPromotabilityReason
-	is_PropertyNotPromotedForInherentReason()
+	Is_PropertyNotPromotedForInherentReason()
 }
 type propertyNotPromotedForInherentReasonObj struct {
 	propertyNotPromotedObj
@@ -1525,9 +1525,9 @@ type propertyNotPromotedForInherentReasonObj struct {
 	f_whyNotPromotable PropertyNonPromotabilityReason
 }
 
-func (this *propertyNotPromotedForInherentReasonObj) is_PropertyNotPromotedForInherentReason() {}
-func (this *propertyNotPromotedForInherentReasonObj) is_PropertyNotPromoted()                  {}
-func (this *propertyNotPromotedForInherentReasonObj) is_NonPromotionReason()                   {}
+func (this *propertyNotPromotedForInherentReasonObj) Is_PropertyNotPromotedForInherentReason() {}
+func (this *propertyNotPromotedForInherentReasonObj) Is_PropertyNotPromoted()                  {}
+func (this *propertyNotPromotedForInherentReasonObj) Is_NonPromotionReason()                   {}
 func (this *propertyNotPromotedForInherentReasonObj) WhyNotPromotable() PropertyNonPromotabilityReason {
 	return this.f_whyNotPromotable
 }
@@ -1569,17 +1569,17 @@ func (this *propertyNotPromotedForInherentReasonObj) Accept(visitor NonPromotion
 
 type PropertyNotPromotedForNonInherentReason interface {
 	PropertyNotPromoted
-	is_PropertyNotPromotedForNonInherentReason()
+	Is_PropertyNotPromotedForNonInherentReason()
 }
 type propertyNotPromotedForNonInherentReasonObj struct {
 	propertyNotPromotedObj
 	self PropertyNotPromotedForNonInherentReason
 }
 
-func (this *propertyNotPromotedForNonInherentReasonObj) is_PropertyNotPromotedForNonInherentReason() {
+func (this *propertyNotPromotedForNonInherentReasonObj) Is_PropertyNotPromotedForNonInherentReason() {
 }
-func (this *propertyNotPromotedForNonInherentReasonObj) is_PropertyNotPromoted() {}
-func (this *propertyNotPromotedForNonInherentReasonObj) is_NonPromotionReason()  {}
+func (this *propertyNotPromotedForNonInherentReasonObj) Is_PropertyNotPromoted() {}
+func (this *propertyNotPromotedForNonInherentReasonObj) Is_NonPromotionReason()  {}
 func init_PropertyNotPromotedForNonInherentReason(this *propertyNotPromotedForNonInherentReasonObj, self PropertyNotPromotedForNonInherentReason, propertyName string, propertyMember any, fieldPromotionEnabled bool) {
 	this.self = self
 	init_PropertyNotPromoted(&this.propertyNotPromotedObj, self, propertyName, propertyMember, fieldPromotionEnabled)
@@ -1605,13 +1605,13 @@ func (this *propertyNotPromotedForNonInherentReasonObj) Accept(visitor NonPromot
 
 type PropertyTarget[Expression comparable] interface {
 	_getSsaNode(helper _PropertyTargetHelper[any]) SsaNode
-	is_PropertyTarget()
+	Is_PropertyTarget()
 }
 type propertyTargetObj[Expression comparable] struct {
 	self PropertyTarget[Expression]
 }
 
-func (this *propertyTargetObj[Expression]) is_PropertyTarget() {}
+func (this *propertyTargetObj[Expression]) Is_PropertyTarget() {}
 func init_PropertyTarget_[Expression comparable](this *propertyTargetObj[Expression], self PropertyTarget[Expression]) {
 	this.self = self
 }
@@ -1626,7 +1626,7 @@ type Reachability interface {
 	LocallyReachable() bool
 	OverallReachable() bool
 	Depth() int
-	is_Reachability()
+	Is_Reachability()
 }
 type reachabilityObj struct {
 	self               Reachability
@@ -1636,7 +1636,7 @@ type reachabilityObj struct {
 	f_depth            int
 }
 
-func (this *reachabilityObj) is_Reachability()       {}
+func (this *reachabilityObj) Is_Reachability()       {}
 func (this *reachabilityObj) Parent() Reachability   { return this.f_parent }
 func (this *reachabilityObj) LocallyReachable() bool { return this.f_locallyReachable }
 func (this *reachabilityObj) OverallReachable() bool { return this.f_overallReachable }
@@ -1743,7 +1743,7 @@ type SsaNode interface {
 	_nonPromotableProperties() map[string]_PropertySsaNode
 	set_promotableProperties(v map[string]_PropertySsaNode)
 	set_nonPromotableProperties(v map[string]_PropertySsaNode)
-	is_SsaNode()
+	Is_SsaNode()
 }
 type ssaNodeObj struct {
 	self                       SsaNode
@@ -1754,7 +1754,7 @@ type ssaNodeObj struct {
 	debugID                    uint64
 }
 
-func (this *ssaNodeObj) is_SsaNode()                            {}
+func (this *ssaNodeObj) Is_SsaNode()                            {}
 func (this *ssaNodeObj) ConditionVariableState() ExpressionInfo { return this.f_conditionVariableState }
 func (this *ssaNodeObj) _promotableProperties() map[string]_PropertySsaNode {
 	return this.f__promotableProperties
@@ -1895,15 +1895,15 @@ func SsaNode__join(helper FlowModelHelper, first SsaNode, firstPromotionInfo Pro
 type SuperPropertyTarget interface {
 	PropertyTarget[any]
 	String() string
-	is_SuperPropertyTarget()
+	Is_SuperPropertyTarget()
 }
 type superPropertyTargetObj struct {
 	propertyTargetObj[any]
 	self SuperPropertyTarget
 }
 
-func (this *superPropertyTargetObj) is_SuperPropertyTarget() {}
-func (this *superPropertyTargetObj) is_PropertyTarget()      {}
+func (this *superPropertyTargetObj) Is_SuperPropertyTarget() {}
+func (this *superPropertyTargetObj) Is_PropertyTarget()      {}
 func init_SuperPropertyTarget_(this *superPropertyTargetObj, self SuperPropertyTarget) {
 	this.self = self
 	init_PropertyTarget_(&this.propertyTargetObj, self)
@@ -1927,18 +1927,18 @@ func (this *superPropertyTargetObj) _getSsaNode(helper _PropertyTargetHelper[any
 
 type ThisNotPromoted interface {
 	NonPromotionReason
-	is_ThisNotPromoted()
+	Is_ThisNotPromoted()
 }
 type thisNotPromotedObj struct {
-	nonPromotionReasonObj
+	NonPromotionReasonObj
 	self ThisNotPromoted
 }
 
-func (this *thisNotPromotedObj) is_ThisNotPromoted()    {}
-func (this *thisNotPromotedObj) is_NonPromotionReason() {}
+func (this *thisNotPromotedObj) Is_ThisNotPromoted()    {}
+func (this *thisNotPromotedObj) Is_NonPromotionReason() {}
 func init_ThisNotPromoted(this *thisNotPromotedObj, self ThisNotPromoted) {
 	this.self = self
-	init_NonPromotionReason(&this.nonPromotionReasonObj, self)
+	Init_NonPromotionReason(&this.NonPromotionReasonObj, self)
 }
 
 func NewThisNotPromoted() ThisNotPromoted {
@@ -1962,15 +1962,15 @@ func (this *thisNotPromotedObj) Accept(visitor NonPromotionReasonVisitor[any, an
 type ThisPropertyTarget interface {
 	PropertyTarget[any]
 	String() string
-	is_ThisPropertyTarget()
+	Is_ThisPropertyTarget()
 }
 type thisPropertyTargetObj struct {
 	propertyTargetObj[any]
 	self ThisPropertyTarget
 }
 
-func (this *thisPropertyTargetObj) is_ThisPropertyTarget() {}
-func (this *thisPropertyTargetObj) is_PropertyTarget()     {}
+func (this *thisPropertyTargetObj) Is_ThisPropertyTarget() {}
+func (this *thisPropertyTargetObj) Is_PropertyTarget()     {}
 func init_ThisPropertyTarget_(this *thisPropertyTargetObj, self ThisPropertyTarget) {
 	this.self = self
 	init_PropertyTarget_(&this.propertyTargetObj, self)
@@ -1995,16 +1995,16 @@ func (this *thisPropertyTargetObj) _getSsaNode(helper _PropertyTargetHelper[any]
 type TrivialVariableReference interface {
 	_Reference
 	RestoreConditionVariableState(conditionVariableInfo ExpressionInfo, helper FlowModelHelper, current FlowModel) _Reference
-	is_TrivialVariableReference()
+	Is_TrivialVariableReference()
 }
 type trivialVariableReferenceObj struct {
 	_referenceObj
 	self TrivialVariableReference
 }
 
-func (this *trivialVariableReferenceObj) is_TrivialVariableReference() {}
-func (this *trivialVariableReferenceObj) is__Reference()               {}
-func (this *trivialVariableReferenceObj) is_ExpressionInfo()           {}
+func (this *trivialVariableReferenceObj) Is_TrivialVariableReference() {}
+func (this *trivialVariableReferenceObj) Is__Reference()               {}
+func (this *trivialVariableReferenceObj) Is_ExpressionInfo()           {}
 func init_TrivialVariableReference(this *trivialVariableReferenceObj, self TrivialVariableReference, isThisOrSuper bool, model FlowModel, promotionKey int, ssaNode SsaNode, type_ SharedTypeView) {
 	this.self = self
 	init__Reference_trivial(&this._referenceObj, self, isThisOrSuper, model, promotionKey, ssaNode, type_)
@@ -2029,13 +2029,13 @@ func (this *trivialVariableReferenceObj) String() string {
 }
 
 type WhyNotPromotedInfo interface {
-	is_WhyNotPromotedInfo()
+	Is_WhyNotPromotedInfo()
 }
 type whyNotPromotedInfoObj struct {
 	self WhyNotPromotedInfo
 }
 
-func (this *whyNotPromotedInfoObj) is_WhyNotPromotedInfo() {}
+func (this *whyNotPromotedInfoObj) Is_WhyNotPromotedInfo() {}
 func init_WhyNotPromotedInfo(this *whyNotPromotedInfoObj, self WhyNotPromotedInfo) {
 	this.self = self
 }
@@ -2052,7 +2052,7 @@ type _AnonymousBlockContext interface {
 	_checkpoint() Reachability
 	_previousAnonymousBlockContext() _AnonymousBlockContext
 	set_returnModel(v FlowModel)
-	is__AnonymousBlockContext()
+	Is__AnonymousBlockContext()
 }
 type _anonymousBlockContextObj struct {
 	_flowContextObj
@@ -2062,8 +2062,8 @@ type _anonymousBlockContextObj struct {
 	f__previousAnonymousBlockContext _AnonymousBlockContext
 }
 
-func (this *_anonymousBlockContextObj) is__AnonymousBlockContext()  {}
-func (this *_anonymousBlockContextObj) is__FlowContext()            {}
+func (this *_anonymousBlockContextObj) Is__AnonymousBlockContext()  {}
+func (this *_anonymousBlockContextObj) Is__FlowContext()            {}
 func (this *_anonymousBlockContextObj) _returnModel() FlowModel     { return this.f__returnModel }
 func (this *_anonymousBlockContextObj) set_returnModel(v FlowModel) { this.f__returnModel = v }
 func (this *_anonymousBlockContextObj) _checkpoint() Reachability   { return this.f__checkpoint }
@@ -2101,7 +2101,7 @@ type _AssertContext interface {
 	_SimpleContext
 	_conditionTrue() FlowModel
 	set_conditionTrue(v FlowModel)
-	is__AssertContext()
+	Is__AssertContext()
 }
 type _assertContextObj struct {
 	_simpleContextObj
@@ -2109,9 +2109,9 @@ type _assertContextObj struct {
 	f__conditionTrue FlowModel
 }
 
-func (this *_assertContextObj) is__AssertContext()            {}
-func (this *_assertContextObj) is__SimpleContext()            {}
-func (this *_assertContextObj) is__FlowContext()              {}
+func (this *_assertContextObj) Is__AssertContext()            {}
+func (this *_assertContextObj) Is__SimpleContext()            {}
+func (this *_assertContextObj) Is__FlowContext()              {}
 func (this *_assertContextObj) _conditionTrue() FlowModel     { return this.f__conditionTrue }
 func (this *_assertContextObj) set_conditionTrue(v FlowModel) { this.f__conditionTrue = v }
 func init__AssertContext(this *_assertContextObj, self _AssertContext, previous FlowModel) {
@@ -2140,7 +2140,7 @@ func (this *_assertContextObj) _debugType() string {
 type _BranchContext interface {
 	_FlowContext
 	_branchModel() FlowModel
-	is__BranchContext()
+	Is__BranchContext()
 }
 type _branchContextObj struct {
 	_flowContextObj
@@ -2148,8 +2148,8 @@ type _branchContextObj struct {
 	f__branchModel FlowModel
 }
 
-func (this *_branchContextObj) is__BranchContext()      {}
-func (this *_branchContextObj) is__FlowContext()        {}
+func (this *_branchContextObj) Is__BranchContext()      {}
+func (this *_branchContextObj) Is__FlowContext()        {}
 func (this *_branchContextObj) _branchModel() FlowModel { return this.f__branchModel }
 func init__BranchContext(this *_branchContextObj, self _BranchContext, branchModel FlowModel) {
 	this.self = self
@@ -2182,7 +2182,7 @@ type _BranchTargetContext interface {
 	_checkpoint() Reachability
 	set_breakModel(v FlowModel)
 	set_continueModel(v FlowModel)
-	is__BranchTargetContext()
+	Is__BranchTargetContext()
 }
 type _branchTargetContextObj struct {
 	_flowContextObj
@@ -2192,8 +2192,8 @@ type _branchTargetContextObj struct {
 	f__checkpoint    Reachability
 }
 
-func (this *_branchTargetContextObj) is__BranchTargetContext()      {}
-func (this *_branchTargetContextObj) is__FlowContext()              {}
+func (this *_branchTargetContextObj) Is__BranchTargetContext()      {}
+func (this *_branchTargetContextObj) Is__FlowContext()              {}
 func (this *_branchTargetContextObj) _breakModel() FlowModel        { return this.f__breakModel }
 func (this *_branchTargetContextObj) set_breakModel(v FlowModel)    { this.f__breakModel = v }
 func (this *_branchTargetContextObj) _continueModel() FlowModel     { return this.f__continueModel }
@@ -2231,7 +2231,7 @@ type _ConditionalContext interface {
 	_thenModel() FlowModel
 	set_thenInfo(v ExpressionInfo)
 	set_thenModel(v FlowModel)
-	is__ConditionalContext()
+	Is__ConditionalContext()
 }
 type _conditionalContextObj struct {
 	_branchContextObj
@@ -2240,9 +2240,9 @@ type _conditionalContextObj struct {
 	f__thenModel FlowModel
 }
 
-func (this *_conditionalContextObj) is__ConditionalContext()       {}
-func (this *_conditionalContextObj) is__BranchContext()            {}
-func (this *_conditionalContextObj) is__FlowContext()              {}
+func (this *_conditionalContextObj) Is__ConditionalContext()       {}
+func (this *_conditionalContextObj) Is__BranchContext()            {}
+func (this *_conditionalContextObj) Is__FlowContext()              {}
 func (this *_conditionalContextObj) _thenInfo() ExpressionInfo     { return this.f__thenInfo }
 func (this *_conditionalContextObj) set_thenInfo(v ExpressionInfo) { this.f__thenInfo = v }
 func (this *_conditionalContextObj) _thenModel() FlowModel         { return this.f__thenModel }
@@ -2275,7 +2275,7 @@ type _DemotionResult interface {
 	PromotedTypes() []SharedTypeView
 	NonPromotionHistory() NonPromotionHistory
 	SetPromotedTypes(v []SharedTypeView)
-	is__DemotionResult()
+	Is__DemotionResult()
 }
 type _demotionResultObj struct {
 	self                  _DemotionResult
@@ -2283,7 +2283,7 @@ type _demotionResultObj struct {
 	f_nonPromotionHistory NonPromotionHistory
 }
 
-func (this *_demotionResultObj) is__DemotionResult()                 {}
+func (this *_demotionResultObj) Is__DemotionResult()                 {}
 func (this *_demotionResultObj) PromotedTypes() []SharedTypeView     { return this.f_promotedTypes }
 func (this *_demotionResultObj) SetPromotedTypes(v []SharedTypeView) { this.f_promotedTypes = v }
 func (this *_demotionResultObj) NonPromotionHistory() NonPromotionHistory {
@@ -2305,7 +2305,7 @@ type _EqualityCheckIsNullCheck interface {
 	_EqualityCheckResult
 	Reference() _Reference
 	IsReferenceOnRight() bool
-	is__EqualityCheckIsNullCheck()
+	Is__EqualityCheckIsNullCheck()
 }
 type _equalityCheckIsNullCheckObj struct {
 	_equalityCheckResultObj
@@ -2314,8 +2314,8 @@ type _equalityCheckIsNullCheckObj struct {
 	f_isReferenceOnRight bool
 }
 
-func (this *_equalityCheckIsNullCheckObj) is__EqualityCheckIsNullCheck() {}
-func (this *_equalityCheckIsNullCheckObj) is__EqualityCheckResult()      {}
+func (this *_equalityCheckIsNullCheckObj) Is__EqualityCheckIsNullCheck() {}
+func (this *_equalityCheckIsNullCheckObj) Is__EqualityCheckResult()      {}
 func (this *_equalityCheckIsNullCheckObj) Reference() _Reference         { return this.f_reference }
 func (this *_equalityCheckIsNullCheckObj) IsReferenceOnRight() bool      { return this.f_isReferenceOnRight }
 func init__EqualityCheckIsNullCheck(this *_equalityCheckIsNullCheckObj, self _EqualityCheckIsNullCheck, reference _Reference, isReferenceOnRight bool) {
@@ -2332,13 +2332,13 @@ func new_EqualityCheckIsNullCheck(reference _Reference, isReferenceOnRight bool)
 }
 
 type _EqualityCheckResult interface {
-	is__EqualityCheckResult()
+	Is__EqualityCheckResult()
 }
 type _equalityCheckResultObj struct {
 	self _EqualityCheckResult
 }
 
-func (this *_equalityCheckResultObj) is__EqualityCheckResult() {}
+func (this *_equalityCheckResultObj) Is__EqualityCheckResult() {}
 func init__EqualityCheckResult_(this *_equalityCheckResultObj, self _EqualityCheckResult) {
 	this.self = self
 }
@@ -2390,10 +2390,10 @@ type _FlowAnalysisImpl[Node comparable, Statement comparable, Expression compara
 	set_debugDeclaredVariables(v map[Variable]struct{})
 	set_thisSsaNodes(v []SsaNode)
 	set_enclosingFunctionExpressionInfoStack(v []AssignedVariablesNodeInfo)
-	is__FlowAnalysisImpl()
+	Is__FlowAnalysisImpl()
 }
 type _flowAnalysisImplObj[Node comparable, Statement comparable, Expression comparable, Variable comparable] struct {
-	flowModelHelperObj
+	FlowModelHelperObj
 	self                                    _FlowAnalysisImpl[Node, Statement, Expression, Variable]
 	f_typeAnalyzerOptions                   TypeAnalyzerOptions
 	f_operations                            FlowAnalysisOperations[Variable]
@@ -2412,12 +2412,12 @@ type _flowAnalysisImplObj[Node comparable, Statement comparable, Expression comp
 	f__enclosingFunctionExpressionInfoStack []AssignedVariablesNodeInfo
 }
 
-func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) is__FlowAnalysisImpl() {}
-func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) is_FlowAnalysis()      {}
-func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) is_FlowAnalysisNullShortingInterface() {
+func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) Is__FlowAnalysisImpl() {}
+func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) Is_FlowAnalysis()      {}
+func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) Is_FlowAnalysisNullShortingInterface() {
 }
-func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) is__PropertyTargetHelper() {}
-func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) is_FlowModelHelper()       {}
+func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) Is__PropertyTargetHelper() {}
+func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) Is_FlowModelHelper()       {}
 func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) TypeAnalyzerOptions() TypeAnalyzerOptions {
 	return this.f_typeAnalyzerOptions
 }
@@ -2506,7 +2506,7 @@ func init__FlowAnalysisImpl[Node comparable, Statement comparable, Expression co
 	this.f__assignedVariables = assignedVariables
 	this.f_typeAnalyzerOptions = typeAnalyzerOptions
 	this.f_promotionKeyStore = assignedVariables.PromotionKeyStore()
-	init_FlowModelHelper(&this.flowModelHelperObj, self)
+	Init_FlowModelHelper(&this.FlowModelHelperObj, self)
 	this.f__superSsaNode = NewSsaNode(nil)
 	if !this.f__assignedVariables.IsFinished() {
 		this.f__assignedVariables.Finish()
@@ -4263,13 +4263,13 @@ type _FlowContext interface {
 	String() string
 	_debugFields() map[string]any
 	_debugType() string
-	is__FlowContext()
+	Is__FlowContext()
 }
 type _flowContextObj struct {
 	self _FlowContext
 }
 
-func (this *_flowContextObj) is__FlowContext() {}
+func (this *_flowContextObj) Is__FlowContext() {}
 func init__FlowContext(this *_flowContextObj, self _FlowContext) {
 	this.self = self
 }
@@ -4294,7 +4294,7 @@ func (this *_flowContextObj) String() string {
 type _FunctionExpressionContext interface {
 	_SimpleContext
 	_previousAnonymousBlockContext() _AnonymousBlockContext
-	is__FunctionExpressionContext()
+	Is__FunctionExpressionContext()
 }
 type _functionExpressionContextObj struct {
 	_simpleContextObj
@@ -4302,9 +4302,9 @@ type _functionExpressionContextObj struct {
 	f__previousAnonymousBlockContext _AnonymousBlockContext
 }
 
-func (this *_functionExpressionContextObj) is__FunctionExpressionContext() {}
-func (this *_functionExpressionContextObj) is__SimpleContext()             {}
-func (this *_functionExpressionContextObj) is__FlowContext()               {}
+func (this *_functionExpressionContextObj) Is__FunctionExpressionContext() {}
+func (this *_functionExpressionContextObj) Is__SimpleContext()             {}
+func (this *_functionExpressionContextObj) Is__FlowContext()               {}
 func (this *_functionExpressionContextObj) _previousAnonymousBlockContext() _AnonymousBlockContext {
 	return this.f__previousAnonymousBlockContext
 }
@@ -4334,15 +4334,15 @@ func (this *_functionExpressionContextObj) _debugType() string {
 
 type _GuaranteedEqual interface {
 	_EqualityCheckResult
-	is__GuaranteedEqual()
+	Is__GuaranteedEqual()
 }
 type _guaranteedEqualObj struct {
 	_equalityCheckResultObj
 	self _GuaranteedEqual
 }
 
-func (this *_guaranteedEqualObj) is__GuaranteedEqual()     {}
-func (this *_guaranteedEqualObj) is__EqualityCheckResult() {}
+func (this *_guaranteedEqualObj) Is__GuaranteedEqual()     {}
+func (this *_guaranteedEqualObj) Is__EqualityCheckResult() {}
 func init__GuaranteedEqual(this *_guaranteedEqualObj, self _GuaranteedEqual) {
 	this.self = self
 	init__EqualityCheckResult_(&this._equalityCheckResultObj, self)
@@ -4356,15 +4356,15 @@ func new_GuaranteedEqual() _GuaranteedEqual {
 
 type _GuaranteedNotEqual interface {
 	_EqualityCheckResult
-	is__GuaranteedNotEqual()
+	Is__GuaranteedNotEqual()
 }
 type _guaranteedNotEqualObj struct {
 	_equalityCheckResultObj
 	self _GuaranteedNotEqual
 }
 
-func (this *_guaranteedNotEqualObj) is__GuaranteedNotEqual()  {}
-func (this *_guaranteedNotEqualObj) is__EqualityCheckResult() {}
+func (this *_guaranteedNotEqualObj) Is__GuaranteedNotEqual()  {}
+func (this *_guaranteedNotEqualObj) Is__EqualityCheckResult() {}
 func init__GuaranteedNotEqual(this *_guaranteedNotEqualObj, self _GuaranteedNotEqual) {
 	this.self = self
 	init__EqualityCheckResult_(&this._equalityCheckResultObj, self)
@@ -4380,7 +4380,7 @@ type _IfContext interface {
 	_BranchContext
 	_afterThen() FlowModel
 	set_afterThen(v FlowModel)
-	is__IfContext()
+	Is__IfContext()
 }
 type _ifContextObj struct {
 	_branchContextObj
@@ -4388,9 +4388,9 @@ type _ifContextObj struct {
 	f__afterThen FlowModel
 }
 
-func (this *_ifContextObj) is__IfContext()            {}
-func (this *_ifContextObj) is__BranchContext()        {}
-func (this *_ifContextObj) is__FlowContext()          {}
+func (this *_ifContextObj) Is__IfContext()            {}
+func (this *_ifContextObj) Is__BranchContext()        {}
+func (this *_ifContextObj) Is__FlowContext()          {}
 func (this *_ifContextObj) _afterThen() FlowModel     { return this.f__afterThen }
 func (this *_ifContextObj) set_afterThen(v FlowModel) { this.f__afterThen = v }
 func init__IfContext(this *_ifContextObj, self _IfContext, branchModel FlowModel) {
@@ -4419,7 +4419,7 @@ func (this *_ifContextObj) _debugType() string {
 type _IfNullExpressionContext interface {
 	_FlowContext
 	_shortcutState() FlowModel
-	is__IfNullExpressionContext()
+	Is__IfNullExpressionContext()
 }
 type _ifNullExpressionContextObj struct {
 	_flowContextObj
@@ -4427,8 +4427,8 @@ type _ifNullExpressionContextObj struct {
 	f__shortcutState FlowModel
 }
 
-func (this *_ifNullExpressionContextObj) is__IfNullExpressionContext() {}
-func (this *_ifNullExpressionContextObj) is__FlowContext()             {}
+func (this *_ifNullExpressionContextObj) Is__IfNullExpressionContext() {}
+func (this *_ifNullExpressionContextObj) Is__FlowContext()             {}
 func (this *_ifNullExpressionContextObj) _shortcutState() FlowModel    { return this.f__shortcutState }
 func init__IfNullExpressionContext(this *_ifNullExpressionContextObj, self _IfNullExpressionContext, shortcutState FlowModel) {
 	this.self = self
@@ -4456,15 +4456,15 @@ func (this *_ifNullExpressionContextObj) _debugType() string {
 
 type _NoEqualityInformation interface {
 	_EqualityCheckResult
-	is__NoEqualityInformation()
+	Is__NoEqualityInformation()
 }
 type _noEqualityInformationObj struct {
 	_equalityCheckResultObj
 	self _NoEqualityInformation
 }
 
-func (this *_noEqualityInformationObj) is__NoEqualityInformation() {}
-func (this *_noEqualityInformationObj) is__EqualityCheckResult()   {}
+func (this *_noEqualityInformationObj) Is__NoEqualityInformation() {}
+func (this *_noEqualityInformationObj) Is__EqualityCheckResult()   {}
 func init__NoEqualityInformation(this *_noEqualityInformationObj, self _NoEqualityInformation) {
 	this.self = self
 	init__EqualityCheckResult_(&this._equalityCheckResultObj, self)
@@ -4478,16 +4478,16 @@ func new_NoEqualityInformation() _NoEqualityInformation {
 
 type _NullAwareAccessContext interface {
 	_SimpleContext
-	is__NullAwareAccessContext()
+	Is__NullAwareAccessContext()
 }
 type _nullAwareAccessContextObj struct {
 	_simpleContextObj
 	self _NullAwareAccessContext
 }
 
-func (this *_nullAwareAccessContextObj) is__NullAwareAccessContext() {}
-func (this *_nullAwareAccessContextObj) is__SimpleContext()          {}
-func (this *_nullAwareAccessContextObj) is__FlowContext()            {}
+func (this *_nullAwareAccessContextObj) Is__NullAwareAccessContext() {}
+func (this *_nullAwareAccessContextObj) Is__SimpleContext()          {}
+func (this *_nullAwareAccessContextObj) Is__FlowContext()            {}
 func init__NullAwareAccessContext(this *_nullAwareAccessContextObj, self _NullAwareAccessContext, previous FlowModel) {
 	this.self = self
 	init__SimpleContext(&this._simpleContextObj, self, previous)
@@ -4506,7 +4506,7 @@ func (this *_nullAwareAccessContextObj) _debugType() string {
 type _NullAwareMapEntryContext interface {
 	_FlowContext
 	_shortcutState() FlowModel
-	is__NullAwareMapEntryContext()
+	Is__NullAwareMapEntryContext()
 }
 type _nullAwareMapEntryContextObj struct {
 	_flowContextObj
@@ -4514,8 +4514,8 @@ type _nullAwareMapEntryContextObj struct {
 	f__shortcutState FlowModel
 }
 
-func (this *_nullAwareMapEntryContextObj) is__NullAwareMapEntryContext() {}
-func (this *_nullAwareMapEntryContextObj) is__FlowContext()              {}
+func (this *_nullAwareMapEntryContextObj) Is__NullAwareMapEntryContext() {}
+func (this *_nullAwareMapEntryContextObj) Is__FlowContext()              {}
 func (this *_nullAwareMapEntryContextObj) _shortcutState() FlowModel     { return this.f__shortcutState }
 func init__NullAwareMapEntryContext(this *_nullAwareMapEntryContextObj, self _NullAwareMapEntryContext, shortcutState FlowModel) {
 	this.self = self
@@ -4543,15 +4543,15 @@ func (this *_nullAwareMapEntryContextObj) _debugType() string {
 
 type _NullInfo interface {
 	ExpressionInfo
-	is__NullInfo()
+	Is__NullInfo()
 }
 type _nullInfoObj struct {
 	expressionInfoObj
 	self _NullInfo
 }
 
-func (this *_nullInfoObj) is__NullInfo()      {}
-func (this *_nullInfoObj) is_ExpressionInfo() {}
+func (this *_nullInfoObj) Is__NullInfo()      {}
+func (this *_nullInfoObj) Is_ExpressionInfo() {}
 func init__NullInfo(this *_nullInfoObj, self _NullInfo, model FlowModel, type_ SharedTypeView) {
 	this.self = self
 	init_ExpressionInfo_trivial(&this.expressionInfoObj, self, model, type_)
@@ -4576,7 +4576,7 @@ type _OrPatternContext interface {
 	_previousUnmatched() FlowModel
 	_lhsMatched() FlowModel
 	set_lhsMatched(v FlowModel)
-	is__OrPatternContext()
+	Is__OrPatternContext()
 }
 type _orPatternContextObj struct {
 	_patternContextObj
@@ -4585,9 +4585,9 @@ type _orPatternContextObj struct {
 	f__lhsMatched        FlowModel
 }
 
-func (this *_orPatternContextObj) is__OrPatternContext()         {}
-func (this *_orPatternContextObj) is__PatternContext()           {}
-func (this *_orPatternContextObj) is__FlowContext()              {}
+func (this *_orPatternContextObj) Is__OrPatternContext()         {}
+func (this *_orPatternContextObj) Is__PatternContext()           {}
+func (this *_orPatternContextObj) Is__FlowContext()              {}
 func (this *_orPatternContextObj) _previousUnmatched() FlowModel { return this.f__previousUnmatched }
 func (this *_orPatternContextObj) _lhsMatched() FlowModel        { return this.f__lhsMatched }
 func (this *_orPatternContextObj) set_lhsMatched(v FlowModel)    { this.f__lhsMatched = v }
@@ -4620,7 +4620,7 @@ type _PatternContext interface {
 	_FlowContext
 	CreateReference(matchedType SharedTypeView, current FlowModel) TrivialVariableReference
 	_matchedValueInfo() _Reference
-	is__PatternContext()
+	Is__PatternContext()
 }
 type _patternContextObj struct {
 	_flowContextObj
@@ -4628,8 +4628,8 @@ type _patternContextObj struct {
 	f__matchedValueInfo _Reference
 }
 
-func (this *_patternContextObj) is__PatternContext()           {}
-func (this *_patternContextObj) is__FlowContext()              {}
+func (this *_patternContextObj) Is__PatternContext()           {}
+func (this *_patternContextObj) Is__FlowContext()              {}
 func (this *_patternContextObj) _matchedValueInfo() _Reference { return this.f__matchedValueInfo }
 func init__PatternContext(this *_patternContextObj, self _PatternContext, matchedValueInfo _Reference) {
 	this.self = self
@@ -4662,7 +4662,7 @@ func (this *_patternContextObj) CreateReference(matchedType SharedTypeView, curr
 type _PropertyPatternContext interface {
 	_PatternContext
 	_previousScrutinee() _Reference
-	is__PropertyPatternContext()
+	Is__PropertyPatternContext()
 }
 type _propertyPatternContextObj struct {
 	_patternContextObj
@@ -4670,9 +4670,9 @@ type _propertyPatternContextObj struct {
 	f__previousScrutinee _Reference
 }
 
-func (this *_propertyPatternContextObj) is__PropertyPatternContext() {}
-func (this *_propertyPatternContextObj) is__PatternContext()         {}
-func (this *_propertyPatternContextObj) is__FlowContext()            {}
+func (this *_propertyPatternContextObj) Is__PropertyPatternContext() {}
+func (this *_propertyPatternContextObj) Is__PatternContext()         {}
+func (this *_propertyPatternContextObj) Is__FlowContext()            {}
 func (this *_propertyPatternContextObj) _previousScrutinee() _Reference {
 	return this.f__previousScrutinee
 }
@@ -4704,7 +4704,7 @@ type _PropertyReference interface {
 	_Reference
 	PropertyName() string
 	PropertyMember() any
-	is__PropertyReference()
+	Is__PropertyReference()
 }
 type _propertyReferenceObj struct {
 	_referenceObj
@@ -4713,9 +4713,9 @@ type _propertyReferenceObj struct {
 	f_propertyMember any
 }
 
-func (this *_propertyReferenceObj) is__PropertyReference() {}
-func (this *_propertyReferenceObj) is__Reference()         {}
-func (this *_propertyReferenceObj) is_ExpressionInfo()     {}
+func (this *_propertyReferenceObj) Is__PropertyReference() {}
+func (this *_propertyReferenceObj) Is__Reference()         {}
+func (this *_propertyReferenceObj) Is_ExpressionInfo()     {}
 func (this *_propertyReferenceObj) PropertyName() string   { return this.f_propertyName }
 func (this *_propertyReferenceObj) PropertyMember() any    { return this.f_propertyMember }
 func init__PropertyReference(this *_propertyReferenceObj, self _PropertyReference, model FlowModel, promotionKey int, propertyMember any, propertyName string, ssaNode SsaNode, type_ SharedTypeView) {
@@ -4739,7 +4739,7 @@ type _PropertySsaNode interface {
 	SsaNode
 	PromotionKey() int
 	PreviousSsaNode() _PropertySsaNode
-	is__PropertySsaNode()
+	Is__PropertySsaNode()
 }
 type _propertySsaNodeObj struct {
 	ssaNodeObj
@@ -4748,8 +4748,8 @@ type _propertySsaNodeObj struct {
 	f_previousSsaNode _PropertySsaNode
 }
 
-func (this *_propertySsaNodeObj) is__PropertySsaNode()              {}
-func (this *_propertySsaNodeObj) is_SsaNode()                       {}
+func (this *_propertySsaNodeObj) Is__PropertySsaNode()              {}
+func (this *_propertySsaNodeObj) Is_SsaNode()                       {}
 func (this *_propertySsaNodeObj) PromotionKey() int                 { return this.f_promotionKey }
 func (this *_propertySsaNodeObj) PreviousSsaNode() _PropertySsaNode { return this.f_previousSsaNode }
 func init__PropertySsaNode(this *_propertySsaNodeObj, self _PropertySsaNode, promotionKey int, previousSsaNode _PropertySsaNode) {
@@ -4769,13 +4769,13 @@ type _PropertyTargetHelper[Expression comparable] interface {
 	_cascadeTargetStack() []_Reference
 	_superSsaNode() SsaNode
 	_thisSsaNode() SsaNode
-	is__PropertyTargetHelper()
+	Is__PropertyTargetHelper()
 }
 type _propertyTargetHelperObj[Expression comparable] struct {
 	self _PropertyTargetHelper[Expression]
 }
 
-func (this *_propertyTargetHelperObj[Expression]) is__PropertyTargetHelper() {}
+func (this *_propertyTargetHelperObj[Expression]) Is__PropertyTargetHelper() {}
 func init__PropertyTargetHelper[Expression comparable](this *_propertyTargetHelperObj[Expression], self _PropertyTargetHelper[Expression]) {
 	this.self = self
 }
@@ -4785,7 +4785,7 @@ type _Reference interface {
 	PromotionKey() int
 	IsThisOrSuper() bool
 	SsaNode() SsaNode
-	is__Reference()
+	Is__Reference()
 }
 type _referenceObj struct {
 	expressionInfoObj
@@ -4795,8 +4795,8 @@ type _referenceObj struct {
 	f_ssaNode       SsaNode
 }
 
-func (this *_referenceObj) is__Reference()      {}
-func (this *_referenceObj) is_ExpressionInfo()  {}
+func (this *_referenceObj) Is__Reference()      {}
+func (this *_referenceObj) Is_ExpressionInfo()  {}
 func (this *_referenceObj) PromotionKey() int   { return this.f_promotionKey }
 func (this *_referenceObj) IsThisOrSuper() bool { return this.f_isThisOrSuper }
 func (this *_referenceObj) SsaNode() SsaNode    { return this.f_ssaNode }
@@ -4835,7 +4835,7 @@ func (this *_referenceObj) String() string {
 type _ScrutineeContext interface {
 	_FlowContext
 	PreviousScrutineeReference() _Reference
-	is__ScrutineeContext()
+	Is__ScrutineeContext()
 }
 type _scrutineeContextObj struct {
 	_flowContextObj
@@ -4843,8 +4843,8 @@ type _scrutineeContextObj struct {
 	f_previousScrutineeReference _Reference
 }
 
-func (this *_scrutineeContextObj) is__ScrutineeContext() {}
-func (this *_scrutineeContextObj) is__FlowContext()      {}
+func (this *_scrutineeContextObj) Is__ScrutineeContext() {}
+func (this *_scrutineeContextObj) Is__FlowContext()      {}
 func (this *_scrutineeContextObj) PreviousScrutineeReference() _Reference {
 	return this.f_previousScrutineeReference
 }
@@ -4875,7 +4875,7 @@ func (this *_scrutineeContextObj) _debugType() string {
 type _SimpleContext interface {
 	_FlowContext
 	_previous() FlowModel
-	is__SimpleContext()
+	Is__SimpleContext()
 }
 type _simpleContextObj struct {
 	_flowContextObj
@@ -4883,8 +4883,8 @@ type _simpleContextObj struct {
 	f__previous FlowModel
 }
 
-func (this *_simpleContextObj) is__SimpleContext()   {}
-func (this *_simpleContextObj) is__FlowContext()     {}
+func (this *_simpleContextObj) Is__SimpleContext()   {}
+func (this *_simpleContextObj) Is__FlowContext()     {}
 func (this *_simpleContextObj) _previous() FlowModel { return this.f__previous }
 func init__SimpleContext(this *_simpleContextObj, self _SimpleContext, previous FlowModel) {
 	this.self = self
@@ -4903,7 +4903,7 @@ func (this *_simpleContextObj) _debugFields() map[string]any {
 type _SimpleStatementContext interface {
 	_BranchTargetContext
 	_previous() FlowModel
-	is__SimpleStatementContext()
+	Is__SimpleStatementContext()
 }
 type _simpleStatementContextObj struct {
 	_branchTargetContextObj
@@ -4911,9 +4911,9 @@ type _simpleStatementContextObj struct {
 	f__previous FlowModel
 }
 
-func (this *_simpleStatementContextObj) is__SimpleStatementContext() {}
-func (this *_simpleStatementContextObj) is__BranchTargetContext()    {}
-func (this *_simpleStatementContextObj) is__FlowContext()            {}
+func (this *_simpleStatementContextObj) Is__SimpleStatementContext() {}
+func (this *_simpleStatementContextObj) Is__BranchTargetContext()    {}
+func (this *_simpleStatementContextObj) Is__FlowContext()            {}
 func (this *_simpleStatementContextObj) _previous() FlowModel        { return this.f__previous }
 func init__SimpleStatementContext(this *_simpleStatementContextObj, self _SimpleStatementContext, checkpoint Reachability, previous FlowModel) {
 	this.self = self
@@ -4945,7 +4945,7 @@ type _SwitchAlternativesContext[Variable comparable] interface {
 	_patternVariableInfo() PatternVariableInfo[Variable]
 	_combinedModel() FlowModel
 	set_combinedModel(v FlowModel)
-	is__SwitchAlternativesContext()
+	Is__SwitchAlternativesContext()
 }
 type _switchAlternativesContextObj[Variable comparable] struct {
 	_flowContextObj
@@ -4955,8 +4955,8 @@ type _switchAlternativesContextObj[Variable comparable] struct {
 	f__combinedModel          FlowModel
 }
 
-func (this *_switchAlternativesContextObj[Variable]) is__SwitchAlternativesContext() {}
-func (this *_switchAlternativesContextObj[Variable]) is__FlowContext()               {}
+func (this *_switchAlternativesContextObj[Variable]) Is__SwitchAlternativesContext() {}
+func (this *_switchAlternativesContextObj[Variable]) Is__FlowContext()               {}
 func (this *_switchAlternativesContextObj[Variable]) _switchStatementContext() _SwitchStatementContext {
 	return this.f__switchStatementContext
 }
@@ -4999,7 +4999,7 @@ type _SwitchStatementContext interface {
 	_matchedValueInfo() _Reference
 	_unmatched() FlowModel
 	set_unmatched(v FlowModel)
-	is__SwitchStatementContext()
+	Is__SwitchStatementContext()
 }
 type _switchStatementContextObj struct {
 	_simpleStatementContextObj
@@ -5008,10 +5008,10 @@ type _switchStatementContextObj struct {
 	f__unmatched        FlowModel
 }
 
-func (this *_switchStatementContextObj) is__SwitchStatementContext() {}
-func (this *_switchStatementContextObj) is__SimpleStatementContext() {}
-func (this *_switchStatementContextObj) is__BranchTargetContext()    {}
-func (this *_switchStatementContextObj) is__FlowContext()            {}
+func (this *_switchStatementContextObj) Is__SwitchStatementContext() {}
+func (this *_switchStatementContextObj) Is__SimpleStatementContext() {}
+func (this *_switchStatementContextObj) Is__BranchTargetContext()    {}
+func (this *_switchStatementContextObj) Is__FlowContext()            {}
 func (this *_switchStatementContextObj) _matchedValueInfo() _Reference {
 	return this.f__matchedValueInfo
 }
@@ -5046,7 +5046,7 @@ func (this *_switchStatementContextObj) _debugType() string {
 type _TopPatternContext interface {
 	_PatternContext
 	_previousUnmatched() FlowModel
-	is__TopPatternContext()
+	Is__TopPatternContext()
 }
 type _topPatternContextObj struct {
 	_patternContextObj
@@ -5054,9 +5054,9 @@ type _topPatternContextObj struct {
 	f__previousUnmatched FlowModel
 }
 
-func (this *_topPatternContextObj) is__TopPatternContext()        {}
-func (this *_topPatternContextObj) is__PatternContext()           {}
-func (this *_topPatternContextObj) is__FlowContext()              {}
+func (this *_topPatternContextObj) Is__TopPatternContext()        {}
+func (this *_topPatternContextObj) Is__PatternContext()           {}
+func (this *_topPatternContextObj) Is__FlowContext()              {}
 func (this *_topPatternContextObj) _previousUnmatched() FlowModel { return this.f__previousUnmatched }
 func init__TopPatternContext(this *_topPatternContextObj, self _TopPatternContext, matchedValueInfo _Reference, previousUnmatched FlowModel) {
 	this.self = self
@@ -5088,7 +5088,7 @@ type _TryContext interface {
 	_afterBodyAndCatches() FlowModel
 	set_beforeCatch(v FlowModel)
 	set_afterBodyAndCatches(v FlowModel)
-	is__TryContext()
+	Is__TryContext()
 }
 type _tryContextObj struct {
 	_simpleContextObj
@@ -5097,9 +5097,9 @@ type _tryContextObj struct {
 	f__afterBodyAndCatches FlowModel
 }
 
-func (this *_tryContextObj) is__TryContext()                     {}
-func (this *_tryContextObj) is__SimpleContext()                  {}
-func (this *_tryContextObj) is__FlowContext()                    {}
+func (this *_tryContextObj) Is__TryContext()                     {}
+func (this *_tryContextObj) Is__SimpleContext()                  {}
+func (this *_tryContextObj) Is__FlowContext()                    {}
 func (this *_tryContextObj) _beforeCatch() FlowModel             { return this.f__beforeCatch }
 func (this *_tryContextObj) set_beforeCatch(v FlowModel)         { this.f__beforeCatch = v }
 func (this *_tryContextObj) _afterBodyAndCatches() FlowModel     { return this.f__afterBodyAndCatches }
@@ -5136,7 +5136,7 @@ type _TryFinallyContext interface {
 	set_beforeTry(v FlowModel)
 	set_afterTry(v FlowModel)
 	set_beforeFinally(v FlowModel)
-	is__TryFinallyContext()
+	Is__TryFinallyContext()
 }
 type _tryFinallyContextObj struct {
 	_flowContextObj
@@ -5146,8 +5146,8 @@ type _tryFinallyContextObj struct {
 	f__beforeFinally FlowModel
 }
 
-func (this *_tryFinallyContextObj) is__TryFinallyContext()        {}
-func (this *_tryFinallyContextObj) is__FlowContext()              {}
+func (this *_tryFinallyContextObj) Is__TryFinallyContext()        {}
+func (this *_tryFinallyContextObj) Is__FlowContext()              {}
 func (this *_tryFinallyContextObj) _beforeTry() FlowModel         { return this.f__beforeTry }
 func (this *_tryFinallyContextObj) set_beforeTry(v FlowModel)     { this.f__beforeTry = v }
 func (this *_tryFinallyContextObj) _afterTry() FlowModel          { return this.f__afterTry }
@@ -5183,7 +5183,7 @@ func (this *_tryFinallyContextObj) _debugType() string {
 type _WhileContext interface {
 	_BranchTargetContext
 	_conditionFalse() FlowModel
-	is__WhileContext()
+	Is__WhileContext()
 }
 type _whileContextObj struct {
 	_branchTargetContextObj
@@ -5191,9 +5191,9 @@ type _whileContextObj struct {
 	f__conditionFalse FlowModel
 }
 
-func (this *_whileContextObj) is__WhileContext()          {}
-func (this *_whileContextObj) is__BranchTargetContext()   {}
-func (this *_whileContextObj) is__FlowContext()           {}
+func (this *_whileContextObj) Is__WhileContext()          {}
+func (this *_whileContextObj) Is__BranchTargetContext()   {}
+func (this *_whileContextObj) Is__FlowContext()           {}
 func (this *_whileContextObj) _conditionFalse() FlowModel { return this.f__conditionFalse }
 func init__WhileContext(this *_whileContextObj, self _WhileContext, checkpoint Reachability, conditionFalse FlowModel) {
 	this.self = self

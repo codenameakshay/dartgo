@@ -239,6 +239,9 @@ class Sem {
   /// Classes that declare a field filled lazily with `??=`: their objects carry the lock of that cache.
   final Set<String> lazyOwners = {};
 
+  /// `OwnerKey.field` of the fields filled with `??=`: each has a flag that is set once the value is published, so warm reads take no lock.
+  final Set<String> lazyFields = {};
+
   /// `name.param` of the list parameters that their function grows or shrinks.
   final Set<String> mutatedParams = {};
   final List<AliasSite> aliasSites = [];

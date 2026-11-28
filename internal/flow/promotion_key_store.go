@@ -10,7 +10,7 @@ type PromotionKeyStore[Variable comparable] interface {
 	ThisPromotionKey() int
 	_variableKeys() map[Variable]int
 	set_variableKeys(v map[Variable]int)
-	is_PromotionKeyStore()
+	Is_PromotionKeyStore()
 }
 type promotionKeyStoreObj[Variable comparable] struct {
 	self               PromotionKeyStore[Variable]
@@ -24,7 +24,7 @@ type promotionKeyVariable[Variable comparable] struct {
 	present  bool
 }
 
-func (this *promotionKeyStoreObj[Variable]) is_PromotionKeyStore() {}
+func (this *promotionKeyStoreObj[Variable]) Is_PromotionKeyStore() {}
 func (this *promotionKeyStoreObj[Variable]) ThisPromotionKey() int { return this.f_thisPromotionKey }
 func (this *promotionKeyStoreObj[Variable]) _variableKeys() map[Variable]int {
 	return this.f__variableKeys

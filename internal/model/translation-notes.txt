@@ -1,5 +1,7 @@
+list-mutation: MethodInvocationImpl
 collection: NullAwareElementImpl
 async: async body
+unclean generic_inferrer.dart: method GenericInferrer._formatError
 unclean @analyzer/lib/src/summary2/reference.dart: method LibraryReference.children
 unclean @analyzer/test/src/dart/element/type_algebra_test.dart: method SubstituteEmptyTest.test_interface
 unclean @analyzer/test/src/dart/element/type_algebra_test.dart: method SubstituteFromInterfaceTypeTest.test_methodReturnType

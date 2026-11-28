@@ -2,18 +2,22 @@
 
 package model
 
+import (
+	"github.com/codenameakshay/dartgo/internal/flow"
+)
+
 type NonCovariantTypeParameterPositionVisitor interface {
 	TypeVisitor
 	_typeParameters() []TypeParameterElement
-	_variance() Variance
-	set_variance(v Variance)
+	_variance() flow.Variance
+	set_variance(v flow.Variance)
 	set_typeParameters(v []TypeParameterElement)
 	is_NonCovariantTypeParameterPositionVisitor()
 }
 type nonCovariantTypeParameterPositionVisitorObj struct {
 	self              NonCovariantTypeParameterPositionVisitor
 	f__typeParameters []TypeParameterElement
-	f__variance       Variance
+	f__variance       flow.Variance
 }
 
 func (this *nonCovariantTypeParameterPositionVisitorObj) is_NonCovariantTypeParameterPositionVisitor() {
@@ -26,20 +30,20 @@ func (this *nonCovariantTypeParameterPositionVisitorObj) set_typeParameters(v []
 	rtAssertMutable(this.self)
 	this.f__typeParameters = v
 }
-func (this *nonCovariantTypeParameterPositionVisitorObj) _variance() Variance {
+func (this *nonCovariantTypeParameterPositionVisitorObj) _variance() flow.Variance {
 	return this.f__variance
 }
-func (this *nonCovariantTypeParameterPositionVisitorObj) set_variance(v Variance) {
+func (this *nonCovariantTypeParameterPositionVisitorObj) set_variance(v flow.Variance) {
 	rtAssertMutable(this.self)
 	this.f__variance = v
 }
-func init_NonCovariantTypeParameterPositionVisitor(this *nonCovariantTypeParameterPositionVisitorObj, self NonCovariantTypeParameterPositionVisitor, typeParameters []TypeParameterElement, initialVariance Variance) {
+func init_NonCovariantTypeParameterPositionVisitor(this *nonCovariantTypeParameterPositionVisitorObj, self NonCovariantTypeParameterPositionVisitor, typeParameters []TypeParameterElement, initialVariance flow.Variance) {
 	this.self = self
 	this.f__typeParameters = typeParameters
 	this.f__variance = initialVariance
 }
 
-func NewNonCovariantTypeParameterPositionVisitor(typeParameters []TypeParameterElement, initialVariance Variance) NonCovariantTypeParameterPositionVisitor {
+func NewNonCovariantTypeParameterPositionVisitor(typeParameters []TypeParameterElement, initialVariance flow.Variance) NonCovariantTypeParameterPositionVisitor {
 	o := &nonCovariantTypeParameterPositionVisitorObj{}
 	init_NonCovariantTypeParameterPositionVisitor(o, o, typeParameters, initialVariance)
 	return o
@@ -53,15 +57,15 @@ func (this *nonCovariantTypeParameterPositionVisitorObj) VisitFunctionType(type_
 	if type_.ReturnType().Accept(this.self).(bool) {
 		return true
 	}
-	var oldVariance Variance = this.f__variance
-	this.f__variance = Variance_invariant
+	var oldVariance flow.Variance = this.f__variance
+	this.f__variance = flow.Variance_invariant
 	for _, typeParameter := range type_.TypeParameters() {
 		var bound DartType = typeParameter.Bound()
 		if bound != nil && bound.Accept(this.self).(bool) {
 			return true
 		}
 	}
-	this.f__variance = oldVariance.Combine(Variance_contravariant)
+	this.f__variance = oldVariance.Combine(flow.Variance_contravariant)
 	for _, formalParameter := range type_.FormalParameters() {
 		if formalParameter.Type().Accept(this.self).(bool) {
 			return true
@@ -98,7 +102,7 @@ func (this *nonCovariantTypeParameterPositionVisitorObj) VisitRecordType(type_ R
 }
 
 func (this *nonCovariantTypeParameterPositionVisitorObj) VisitTypeParameterType(type_ TypeParameterType) any {
-	return this.f__variance != Variance_covariant && rtContains(this.f__typeParameters, type_.Element().(TypeParameterElement))
+	return this.f__variance != flow.Variance_covariant && rtContains(this.f__typeParameters, type_.Element().(TypeParameterElement))
 }
 
 func (this *nonCovariantTypeParameterPositionVisitorObj) VisitVoidType(type_ VoidType) any {
