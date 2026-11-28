@@ -44,12 +44,19 @@ func (this *leastGreatestClosureHelperObj) EliminationTargets() map[TypeParamete
 	return this.f_eliminationTargets
 }
 func (this *leastGreatestClosureHelperObj) SetEliminationTargets(v map[TypeParameterElementImpl]struct{}) {
+	rtAssertMutable(this.self)
 	this.f_eliminationTargets = v
 }
-func (this *leastGreatestClosureHelperObj) _isLeastClosure() bool     { return this.f__isLeastClosure }
-func (this *leastGreatestClosureHelperObj) set_isLeastClosure(v bool) { this.f__isLeastClosure = v }
-func (this *leastGreatestClosureHelperObj) _isCovariant() bool        { return this.f__isCovariant }
-func (this *leastGreatestClosureHelperObj) set_isCovariant(v bool)    { this.f__isCovariant = v }
+func (this *leastGreatestClosureHelperObj) _isLeastClosure() bool { return this.f__isLeastClosure }
+func (this *leastGreatestClosureHelperObj) set_isLeastClosure(v bool) {
+	rtAssertMutable(this.self)
+	this.f__isLeastClosure = v
+}
+func (this *leastGreatestClosureHelperObj) _isCovariant() bool { return this.f__isCovariant }
+func (this *leastGreatestClosureHelperObj) set_isCovariant(v bool) {
+	rtAssertMutable(this.self)
+	this.f__isCovariant = v
+}
 func init_LeastGreatestClosureHelper(this *leastGreatestClosureHelperObj, self LeastGreatestClosureHelper, bottomType TypeImpl, eliminationTargets map[TypeParameterElementImpl]struct{}, topFunctionType TypeImpl, topType TypeImpl, typeSystem TypeSystemImpl) {
 	this.self = self
 	this.f__isCovariant = true
@@ -93,8 +100,8 @@ func (this *leastGreatestClosureHelperObj) EliminateToGreatest(type_ TypeImpl) T
 	this.f__isCovariant = true
 	this.f__isLeastClosure = false
 	return func() TypeImpl {
-		if _v392 := rtAsNil[TypeImpl](type_.Accept(this.self)); _v392 != nil {
-			return _v392
+		if _v388 := rtAsNil[TypeImpl](type_.Accept(this.self)); _v388 != nil {
+			return _v388
 		}
 		return type_
 	}()
@@ -104,8 +111,8 @@ func (this *leastGreatestClosureHelperObj) EliminateToLeast(type_ TypeImpl) Type
 	this.f__isCovariant = true
 	this.f__isLeastClosure = true
 	return func() TypeImpl {
-		if _v393 := rtAsNil[TypeImpl](type_.Accept(this.self)); _v393 != nil {
-			return _v393
+		if _v389 := rtAsNil[TypeImpl](type_.Accept(this.self)); _v389 != nil {
+			return _v389
 		}
 		return type_
 	}()
@@ -114,10 +121,10 @@ func (this *leastGreatestClosureHelperObj) EliminateToLeast(type_ TypeImpl) Type
 func (this *leastGreatestClosureHelperObj) VisitFunctionType(node FunctionType) any {
 	for _, typeParameter := range node.TypeParameters() {
 		{
-			_s394 := typeParameter.Bound()
-			_ = _s394
-			if _s394 != nil && rtIs[TypeImpl](_s394) && _s394.(TypeImpl).ReferencesAny(this.f_eliminationTargets) {
-				var bound TypeImpl = _s394.(TypeImpl)
+			_s390 := typeParameter.Bound()
+			_ = _s390
+			if _s390 != nil && rtIs[TypeImpl](_s390) && _s390.(TypeImpl).ReferencesAny(this.f_eliminationTargets) {
+				var bound TypeImpl = _s390.(TypeImpl)
 				_ = bound
 				return this.self._functionReplacement()
 			}
@@ -158,7 +165,10 @@ func (this *patternGreatestClosureHelperObj) is_InferenceTypeVisitor()         {
 func (this *patternGreatestClosureHelperObj) TopType() TypeImpl                { return this.f_topType }
 func (this *patternGreatestClosureHelperObj) BottomType() TypeImpl             { return this.f_bottomType }
 func (this *patternGreatestClosureHelperObj) _isCovariant() bool               { return this.f__isCovariant }
-func (this *patternGreatestClosureHelperObj) set_isCovariant(v bool)           { this.f__isCovariant = v }
+func (this *patternGreatestClosureHelperObj) set_isCovariant(v bool) {
+	rtAssertMutable(this.self)
+	this.f__isCovariant = v
+}
 func init_PatternGreatestClosureHelper(this *patternGreatestClosureHelperObj, self PatternGreatestClosureHelper, bottomType TypeImpl, topType TypeImpl) {
 	this.self = self
 	this.f__isCovariant = true
@@ -180,8 +190,8 @@ func (this *patternGreatestClosureHelperObj) ChangeVariance() {
 func (this *patternGreatestClosureHelperObj) EliminateToGreatest(type_ TypeImpl) TypeImpl {
 	this.f__isCovariant = true
 	return func() TypeImpl {
-		if _v395 := rtAsNil[TypeImpl](type_.Accept(this.self)); _v395 != nil {
-			return _v395
+		if _v391 := rtAsNil[TypeImpl](type_.Accept(this.self)); _v391 != nil {
+			return _v391
 		}
 		return type_
 	}()

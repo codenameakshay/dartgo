@@ -294,10 +294,16 @@
     "AbstractTypeSystemTest.setUp",
     "FormalParameterFragmentImpl._linkFragments",
     "ClassHierarchy._getHierarchy",
+    "ClassHierarchy.removeOfLibraries",
+    "InheritanceManager3.removeOfLibraries",
     "InheritanceManager3._getInterface"
   ],
   "suiteBase": "AbstractTypeSystemTest",
   "extraFields": {
+    "ElementImpl": [
+      "sinceOnce sync.Once",
+      "since Version"
+    ],
     "ClassHierarchy": [
       "mu sync.RWMutex"
     ],

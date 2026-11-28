@@ -72,6 +72,7 @@ func (this *functionTypeTestObj) _classTypes() map[string]InterfaceTypeImpl {
 	return this.f__classTypes
 }
 func (this *functionTypeTestObj) set_classTypes(v map[string]InterfaceTypeImpl) {
+	rtAssertMutable(this.self)
 	this.f__classTypes = v
 }
 func init_FunctionTypeTest(this *functionTypeTestObj, self FunctionTypeTest) {
@@ -452,10 +453,10 @@ func (this *functionTypeTestObj) _testHashesSometimesDiffer(generate func(int) a
 
 func (this *functionTypeTestObj) _testHashesSometimesDifferPairwise(generate func(int) Rec_F0_any_F1_any) {
 	for i := 1; i < 10; i++ {
-		_d662 := generate(i)
-		_ = _d662
-		var x any = _d662.F0
-		var y any = _d662.F1
+		_d658 := generate(i)
+		_ = _d658
+		var x any = _d658.F0
+		var y any = _d658.F1
 		if rtHash(x) != rtHash(y) {
 			return
 		}

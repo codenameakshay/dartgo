@@ -142,9 +142,11 @@ extension SemStmt on Sem {
     if (e is CascadeExpression) {
       final c = fresh('_c');
       final b = StringBuffer('{\n$c := ${expr(e.target)}\n');
+      if (e.isNullAware) b.write('if ${tgtNilTest(c, e.target.staticType)} {\n');
       for (final s in e.cascadeSections) {
         b.write('${cascadeSection(s, c, e.target.staticType)}\n');
       }
+      if (e.isNullAware) b.write('}\n');
       b.write('_ = $c\n}');
       return b.toString();
     }

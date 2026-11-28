@@ -14,11 +14,11 @@ func BuildLibrariesFromSpec(analysisContext AnalysisContext, analysisSession Ana
 
 func _materializeInterfaceTypes_(types []_ParsedType, scope _Scope) []InterfaceTypeImpl {
 	return func() []InterfaceTypeImpl {
-		var _l605 []InterfaceTypeImpl
+		var _l601 []InterfaceTypeImpl
 		for _, type_ := range types {
-			_l605 = append(_l605, type_.Materialize(scope).(InterfaceTypeImpl))
+			_l601 = append(_l601, type_.Materialize(scope).(InterfaceTypeImpl))
 		}
-		return _l605
+		return _l601
 	}()
 }
 
@@ -37,12 +37,15 @@ type classSpecObj struct {
 	f_methods      []MethodSpec
 }
 
-func (this *classSpecObj) is_ClassSpec()                       {}
-func (this *classSpecObj) Header() string                      { return this.f_header }
-func (this *classSpecObj) Constructors() []ConstructorSpec     { return this.f_constructors }
-func (this *classSpecObj) SetConstructors(v []ConstructorSpec) { this.f_constructors = v }
-func (this *classSpecObj) Methods() []MethodSpec               { return this.f_methods }
-func (this *classSpecObj) SetMethods(v []MethodSpec)           { this.f_methods = v }
+func (this *classSpecObj) is_ClassSpec()                   {}
+func (this *classSpecObj) Header() string                  { return this.f_header }
+func (this *classSpecObj) Constructors() []ConstructorSpec { return this.f_constructors }
+func (this *classSpecObj) SetConstructors(v []ConstructorSpec) {
+	rtAssertMutable(this.self)
+	this.f_constructors = v
+}
+func (this *classSpecObj) Methods() []MethodSpec     { return this.f_methods }
+func (this *classSpecObj) SetMethods(v []MethodSpec) { rtAssertMutable(this.self); this.f_methods = v }
 func init_ClassSpec(this *classSpecObj, self ClassSpec, header string, constructors []ConstructorSpec, methods []MethodSpec) {
 	this.self = self
 	this.f_header = header
@@ -93,7 +96,7 @@ type enumSpecObj struct {
 func (this *enumSpecObj) is_EnumSpec()            {}
 func (this *enumSpecObj) Header() string          { return this.f_header }
 func (this *enumSpecObj) Constants() []string     { return this.f_constants }
-func (this *enumSpecObj) SetConstants(v []string) { this.f_constants = v }
+func (this *enumSpecObj) SetConstants(v []string) { rtAssertMutable(this.self); this.f_constants = v }
 func init_EnumSpec(this *enumSpecObj, self EnumSpec, header string, constants []string) {
 	this.self = self
 	this.f_header = header
@@ -158,22 +161,31 @@ type librarySpecObj struct {
 	f_typeAliases    []TypeAliasSpec
 }
 
-func (this *librarySpecObj) is_LibrarySpec()                         {}
-func (this *librarySpecObj) Uri() string                             { return this.f_uri }
-func (this *librarySpecObj) Imports() []string                       { return this.f_imports }
-func (this *librarySpecObj) SetImports(v []string)                   { this.f_imports = v }
-func (this *librarySpecObj) Classes() []ClassSpec                    { return this.f_classes }
-func (this *librarySpecObj) SetClasses(v []ClassSpec)                { this.f_classes = v }
-func (this *librarySpecObj) Enums() []EnumSpec                       { return this.f_enums }
-func (this *librarySpecObj) SetEnums(v []EnumSpec)                   { this.f_enums = v }
-func (this *librarySpecObj) ExtensionTypes() []ExtensionTypeSpec     { return this.f_extensionTypes }
-func (this *librarySpecObj) SetExtensionTypes(v []ExtensionTypeSpec) { this.f_extensionTypes = v }
-func (this *librarySpecObj) Functions() []TopLevelFunctionSpec       { return this.f_functions }
-func (this *librarySpecObj) SetFunctions(v []TopLevelFunctionSpec)   { this.f_functions = v }
-func (this *librarySpecObj) Mixins() []MixinSpec                     { return this.f_mixins }
-func (this *librarySpecObj) SetMixins(v []MixinSpec)                 { this.f_mixins = v }
-func (this *librarySpecObj) TypeAliases() []TypeAliasSpec            { return this.f_typeAliases }
-func (this *librarySpecObj) SetTypeAliases(v []TypeAliasSpec)        { this.f_typeAliases = v }
+func (this *librarySpecObj) is_LibrarySpec()                     {}
+func (this *librarySpecObj) Uri() string                         { return this.f_uri }
+func (this *librarySpecObj) Imports() []string                   { return this.f_imports }
+func (this *librarySpecObj) SetImports(v []string)               { rtAssertMutable(this.self); this.f_imports = v }
+func (this *librarySpecObj) Classes() []ClassSpec                { return this.f_classes }
+func (this *librarySpecObj) SetClasses(v []ClassSpec)            { rtAssertMutable(this.self); this.f_classes = v }
+func (this *librarySpecObj) Enums() []EnumSpec                   { return this.f_enums }
+func (this *librarySpecObj) SetEnums(v []EnumSpec)               { rtAssertMutable(this.self); this.f_enums = v }
+func (this *librarySpecObj) ExtensionTypes() []ExtensionTypeSpec { return this.f_extensionTypes }
+func (this *librarySpecObj) SetExtensionTypes(v []ExtensionTypeSpec) {
+	rtAssertMutable(this.self)
+	this.f_extensionTypes = v
+}
+func (this *librarySpecObj) Functions() []TopLevelFunctionSpec { return this.f_functions }
+func (this *librarySpecObj) SetFunctions(v []TopLevelFunctionSpec) {
+	rtAssertMutable(this.self)
+	this.f_functions = v
+}
+func (this *librarySpecObj) Mixins() []MixinSpec          { return this.f_mixins }
+func (this *librarySpecObj) SetMixins(v []MixinSpec)      { rtAssertMutable(this.self); this.f_mixins = v }
+func (this *librarySpecObj) TypeAliases() []TypeAliasSpec { return this.f_typeAliases }
+func (this *librarySpecObj) SetTypeAliases(v []TypeAliasSpec) {
+	rtAssertMutable(this.self)
+	this.f_typeAliases = v
+}
 func init_LibrarySpec(this *librarySpecObj, self LibrarySpec, classes []ClassSpec, enums []EnumSpec, extensionTypes []ExtensionTypeSpec, functions []TopLevelFunctionSpec, imports []string, mixins []MixinSpec, typeAliases []TypeAliasSpec, uri string) {
 	this.self = self
 	this.f_classes = classes
@@ -350,14 +362,24 @@ func (this *_classDeclarationObj) Constructors() []_ConstructorDeclaration {
 	return this.f_constructors
 }
 func (this *_classDeclarationObj) SetConstructors(v []_ConstructorDeclaration) {
+	rtAssertMutable(this.self)
 	this.f_constructors = v
 }
-func (this *_classDeclarationObj) Methods() []_MethodDeclaration     { return this.f_methods }
-func (this *_classDeclarationObj) SetMethods(v []_MethodDeclaration) { this.f_methods = v }
-func (this *_classDeclarationObj) Fragment() ClassFragmentImpl       { return this.f_fragment }
-func (this *_classDeclarationObj) SetFragment(v ClassFragmentImpl)   { this.f_fragment = v }
-func (this *_classDeclarationObj) Element() ClassElementImpl         { return this.f_element }
-func (this *_classDeclarationObj) SetElement(v ClassElementImpl)     { this.f_element = v }
+func (this *_classDeclarationObj) Methods() []_MethodDeclaration { return this.f_methods }
+func (this *_classDeclarationObj) SetMethods(v []_MethodDeclaration) {
+	rtAssertMutable(this.self)
+	this.f_methods = v
+}
+func (this *_classDeclarationObj) Fragment() ClassFragmentImpl { return this.f_fragment }
+func (this *_classDeclarationObj) SetFragment(v ClassFragmentImpl) {
+	rtAssertMutable(this.self)
+	this.f_fragment = v
+}
+func (this *_classDeclarationObj) Element() ClassElementImpl { return this.f_element }
+func (this *_classDeclarationObj) SetElement(v ClassElementImpl) {
+	rtAssertMutable(this.self)
+	this.f_element = v
+}
 func new_ClassDeclaration_fromSpec(spec ClassSpec) _ClassDeclaration {
 	var header _ParsedClassHeader = _SpecParser_parseClassHeader(spec.Header())
 	return new_ClassDeclaration_(spec, header)
@@ -369,18 +391,18 @@ func init__ClassDeclaration_(this *_classDeclarationObj, self _ClassDeclaration,
 	this.f_header = header
 	this.f_typeParameters = new_TypeParameterDeclarations(header.TypeParameters())
 	this.f_constructors = func() []_ConstructorDeclaration {
-		var _l606 []_ConstructorDeclaration
+		var _l602 []_ConstructorDeclaration
 		for _, constructorSpec := range spec.Constructors() {
-			_l606 = append(_l606, new_ConstructorDeclaration_fromSpec(constructorSpec))
+			_l602 = append(_l602, new_ConstructorDeclaration_fromSpec(constructorSpec))
 		}
-		return _l606
+		return _l602
 	}()
 	this.f_methods = func() []_MethodDeclaration {
-		var _l607 []_MethodDeclaration
+		var _l603 []_MethodDeclaration
 		for _, methodSpec := range spec.Methods() {
-			_l607 = append(_l607, new_MethodDeclaration_fromSpec(methodSpec))
+			_l603 = append(_l603, new_MethodDeclaration_fromSpec(methodSpec))
 		}
-		return _l607
+		return _l603
 	}()
 }
 
@@ -392,11 +414,11 @@ func new_ClassDeclaration_(spec ClassSpec, header _ParsedClassHeader) _ClassDecl
 
 func (this *_classDeclarationObj) CreateElement(libraryReference LibraryReference) {
 	this.f_fragment = func() ClassFragmentImpl {
-		_c608 := NewClassFragmentImpl(rtPtr(this.f_header.Name()))
-		_c608.SetTypeParameters(this.f_typeParameters.CreateFragments())
-		_c608.SetIsAbstract(this.f_header.IsAbstract())
-		_c608.SetIsSealed(this.f_header.IsSealed())
-		return _c608
+		_c604 := NewClassFragmentImpl(rtPtr(this.f_header.Name()))
+		_c604.SetTypeParameters(this.f_typeParameters.CreateFragments())
+		_c604.SetIsAbstract(this.f_header.IsAbstract())
+		_c604.SetIsSealed(this.f_header.IsSealed())
+		return _c604
 	}()
 	this.f_element = NewClassElementImpl(libraryReference.DeclareClass(this.f_header.Name()), this.f_fragment)
 	for _, constructorDeclaration := range this.f_constructors {
@@ -452,10 +474,16 @@ func (this *_constructorDeclarationObj) Header() _ParsedConstructorHeader { retu
 func (this *_constructorDeclarationObj) FormalParameters() _FormalParameterDeclarations {
 	return this.f_formalParameters
 }
-func (this *_constructorDeclarationObj) Fragment() ConstructorFragmentImpl     { return this.f_fragment }
-func (this *_constructorDeclarationObj) SetFragment(v ConstructorFragmentImpl) { this.f_fragment = v }
-func (this *_constructorDeclarationObj) Element() ConstructorElementImpl       { return this.f_element }
-func (this *_constructorDeclarationObj) SetElement(v ConstructorElementImpl)   { this.f_element = v }
+func (this *_constructorDeclarationObj) Fragment() ConstructorFragmentImpl { return this.f_fragment }
+func (this *_constructorDeclarationObj) SetFragment(v ConstructorFragmentImpl) {
+	rtAssertMutable(this.self)
+	this.f_fragment = v
+}
+func (this *_constructorDeclarationObj) Element() ConstructorElementImpl { return this.f_element }
+func (this *_constructorDeclarationObj) SetElement(v ConstructorElementImpl) {
+	rtAssertMutable(this.self)
+	this.f_element = v
+}
 func new_ConstructorDeclaration_fromSpec(spec ConstructorSpec) _ConstructorDeclaration {
 	var header _ParsedConstructorHeader = _SpecParser_parseConstructorHeader(spec.Header())
 	return new_ConstructorDeclaration_(spec, header)
@@ -476,12 +504,12 @@ func new_ConstructorDeclaration_(spec ConstructorSpec, header _ParsedConstructor
 
 func (this *_constructorDeclarationObj) CreateElement(classElement ClassElementImpl) {
 	this.f_fragment = func() ConstructorFragmentImpl {
-		_c609 := NewConstructorFragmentImpl(this.f_header.Name())
-		_c609.SetFormalParameters(this.f_formalParameters.CreateFragments())
-		_c609.SetIsOriginDeclaration(true)
-		_c609.SetIsConst(this.f_header.IsConst())
-		_c609.SetIsFactory(this.f_header.IsFactory())
-		return _c609
+		_c605 := NewConstructorFragmentImpl(this.f_header.Name())
+		_c605.SetFormalParameters(this.f_formalParameters.CreateFragments())
+		_c605.SetIsOriginDeclaration(true)
+		_c605.SetIsConst(this.f_header.IsConst())
+		_c605.SetIsFactory(this.f_header.IsFactory())
+		return _c605
 	}()
 	this.f_element = NewConstructorElementImpl(this.f_fragment, rtPtr(this.f_header.Name()), classElement.Reference().(MemberContainerReference).DeclareConstructor(this.f_header.Name()))
 	this.f_formalParameters.CreateElements()
@@ -510,13 +538,19 @@ type _enumDeclarationObj struct {
 	f_element  EnumElementImpl
 }
 
-func (this *_enumDeclarationObj) is__EnumDeclaration()           {}
-func (this *_enumDeclarationObj) Spec() EnumSpec                 { return this.f_spec }
-func (this *_enumDeclarationObj) Header() _ParsedEnumHeader      { return this.f_header }
-func (this *_enumDeclarationObj) Fragment() EnumFragmentImpl     { return this.f_fragment }
-func (this *_enumDeclarationObj) SetFragment(v EnumFragmentImpl) { this.f_fragment = v }
-func (this *_enumDeclarationObj) Element() EnumElementImpl       { return this.f_element }
-func (this *_enumDeclarationObj) SetElement(v EnumElementImpl)   { this.f_element = v }
+func (this *_enumDeclarationObj) is__EnumDeclaration()       {}
+func (this *_enumDeclarationObj) Spec() EnumSpec             { return this.f_spec }
+func (this *_enumDeclarationObj) Header() _ParsedEnumHeader  { return this.f_header }
+func (this *_enumDeclarationObj) Fragment() EnumFragmentImpl { return this.f_fragment }
+func (this *_enumDeclarationObj) SetFragment(v EnumFragmentImpl) {
+	rtAssertMutable(this.self)
+	this.f_fragment = v
+}
+func (this *_enumDeclarationObj) Element() EnumElementImpl { return this.f_element }
+func (this *_enumDeclarationObj) SetElement(v EnumElementImpl) {
+	rtAssertMutable(this.self)
+	this.f_element = v
+}
 func new_EnumDeclaration_fromSpec(spec EnumSpec) _EnumDeclaration {
 	var header _ParsedEnumHeader = _SpecParser_parseEnumHeader(spec.Header())
 	return new_EnumDeclaration_(spec, header)
@@ -537,16 +571,16 @@ func new_EnumDeclaration_(spec EnumSpec, header _ParsedEnumHeader) _EnumDeclarat
 func (this *_enumDeclarationObj) CreateElement(libraryReference LibraryReference) {
 	this.f_fragment = NewEnumFragmentImpl(rtPtr(this.f_header.Name()))
 	this.f_fragment.SetFields(func() []FieldFragmentImpl {
-		var _l610 []FieldFragmentImpl
+		var _l606 []FieldFragmentImpl
 		for _, name := range this.f_spec.Constants() {
-			_l610 = append(_l610, func() FieldFragmentImpl {
-				_c611 := NewFieldFragmentImpl(rtPtr(name))
-				_c611.SetIsEnumConstant(true)
-				_c611.SetIsOriginDeclaration(true)
-				return _c611
+			_l606 = append(_l606, func() FieldFragmentImpl {
+				_c607 := NewFieldFragmentImpl(rtPtr(name))
+				_c607.SetIsEnumConstant(true)
+				_c607.SetIsOriginDeclaration(true)
+				return _c607
 			}())
 		}
-		return _l610
+		return _l606
 	}())
 	this.f_element = NewEnumElementImpl(libraryReference.DeclareEnum(this.f_header.Name()), this.f_fragment)
 }
@@ -631,10 +665,14 @@ func (this *_extensionTypeDeclarationObj) Fragment() ExtensionTypeFragmentImpl {
 	return this.f_fragment
 }
 func (this *_extensionTypeDeclarationObj) SetFragment(v ExtensionTypeFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f_fragment = v
 }
-func (this *_extensionTypeDeclarationObj) Element() ExtensionTypeElementImpl     { return this.f_element }
-func (this *_extensionTypeDeclarationObj) SetElement(v ExtensionTypeElementImpl) { this.f_element = v }
+func (this *_extensionTypeDeclarationObj) Element() ExtensionTypeElementImpl { return this.f_element }
+func (this *_extensionTypeDeclarationObj) SetElement(v ExtensionTypeElementImpl) {
+	rtAssertMutable(this.self)
+	this.f_element = v
+}
 func new_ExtensionTypeDeclaration_fromSpec(spec ExtensionTypeSpec) _ExtensionTypeDeclaration {
 	var header _ParsedExtensionTypeHeader = _SpecParser_parseExtensionTypeHeader(spec.Header())
 	return new_ExtensionTypeDeclaration_(spec, header)
@@ -655,15 +693,15 @@ func new_ExtensionTypeDeclaration_(spec ExtensionTypeSpec, header _ParsedExtensi
 
 func (this *_extensionTypeDeclarationObj) CreateElement(libraryReference LibraryReference) {
 	var fieldFragment FieldFragmentImpl = func() FieldFragmentImpl {
-		_c612 := NewFieldFragmentImpl(rtPtr(this.f_header.RepresentationName()))
-		_c612.SetIsOriginDeclaringFormalParameter(true)
-		return _c612
+		_c608 := NewFieldFragmentImpl(rtPtr(this.f_header.RepresentationName()))
+		_c608.SetIsOriginDeclaringFormalParameter(true)
+		return _c608
 	}()
 	this.f_fragment = func() ExtensionTypeFragmentImpl {
-		_c613 := NewExtensionTypeFragmentImpl(rtPtr(this.f_header.Name()))
-		_c613.SetTypeParameters(this.f_typeParameters.CreateFragments())
-		_c613.SetFields([]FieldFragmentImpl{fieldFragment})
-		return _c613
+		_c609 := NewExtensionTypeFragmentImpl(rtPtr(this.f_header.Name()))
+		_c609.SetTypeParameters(this.f_typeParameters.CreateFragments())
+		_c609.SetFields([]FieldFragmentImpl{fieldFragment})
+		return _c609
 	}()
 	this.f_element = NewExtensionTypeElementImpl(libraryReference.DeclareExtensionType(this.f_header.Name()), this.f_fragment)
 	var fieldElement FieldElementImpl = NewFieldElementImpl(fieldFragment, this.f_element.Reference().(MemberContainerReference).DeclareField(this.f_header.RepresentationName()))
@@ -701,6 +739,7 @@ func (this *_formalParameterDeclarationObj) Fragment() FormalParameterFragmentIm
 	return this.f_fragment
 }
 func (this *_formalParameterDeclarationObj) SetFragment(v FormalParameterFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f_fragment = v
 }
 func init__FormalParameterDeclaration(this *_formalParameterDeclarationObj, self _FormalParameterDeclaration, parsed _ParsedFormalParameter) {
@@ -724,13 +763,13 @@ func (this *_formalParameterDeclarationObj) CreateElement() {
 
 func (this *_formalParameterDeclarationObj) CreateFragment() FormalParameterFragmentImpl {
 	return func() FormalParameterFragmentImpl {
-		_v614 := func() FormalParameterFragmentImpl {
-			_c615 := NewFormalParameterFragmentImpl(nil, this.f_parsed.Name(), rtPtr(0), this.f_parsed.Kind())
-			_c615.SetIsExplicitlyCovariant(this.f_parsed.IsCovariant())
-			return _c615
+		_v610 := func() FormalParameterFragmentImpl {
+			_c611 := NewFormalParameterFragmentImpl(nil, this.f_parsed.Name(), rtPtr(0), this.f_parsed.Kind())
+			_c611.SetIsExplicitlyCovariant(this.f_parsed.IsCovariant())
+			return _c611
 		}()
-		this.f_fragment = _v614
-		return _v614
+		this.f_fragment = _v610
+		return _v610
 	}()
 }
 
@@ -757,16 +796,17 @@ func (this *_formalParameterDeclarationsObj) _declarations() []_FormalParameterD
 	return this.f__declarations
 }
 func (this *_formalParameterDeclarationsObj) set_declarations(v []_FormalParameterDeclaration) {
+	rtAssertMutable(this.self)
 	this.f__declarations = v
 }
 func init__FormalParameterDeclarations(this *_formalParameterDeclarationsObj, self _FormalParameterDeclarations, formalParameters []_ParsedFormalParameter) {
 	this.self = self
 	this.f__declarations = func() []_FormalParameterDeclaration {
-		var _l616 []_FormalParameterDeclaration
+		var _l612 []_FormalParameterDeclaration
 		for _, parsed := range formalParameters {
-			_l616 = append(_l616, new_FormalParameterDeclaration(parsed))
+			_l612 = append(_l612, new_FormalParameterDeclaration(parsed))
 		}
-		return _l616
+		return _l612
 	}()
 }
 
@@ -784,11 +824,11 @@ func (this *_formalParameterDeclarationsObj) CreateElements() {
 
 func (this *_formalParameterDeclarationsObj) CreateFragments() []FormalParameterFragmentImpl {
 	return func() []FormalParameterFragmentImpl {
-		var _l617 []FormalParameterFragmentImpl
+		var _l613 []FormalParameterFragmentImpl
 		for _, declaration := range this.f__declarations {
-			_l617 = append(_l617, declaration.CreateFragment())
+			_l613 = append(_l613, declaration.CreateFragment())
 		}
-		return _l617
+		return _l613
 	}()
 }
 
@@ -797,11 +837,11 @@ func (this *_formalParameterDeclarationsObj) MaterializeStandalone(scope _Scope)
 	this.self.CreateElements()
 	this.self.Resolve(scope)
 	return func() []FormalParameterElementImpl {
-		var _l618 []FormalParameterElementImpl
+		var _l614 []FormalParameterElementImpl
 		for _, declaration := range this.f__declarations {
-			_l618 = append(_l618, declaration.Element())
+			_l614 = append(_l614, declaration.Element())
 		}
-		return _l618
+		return _l614
 	}()
 }
 
@@ -845,16 +885,21 @@ func (this *_libraryBuilderObj) ExternalLibraries() map[string]LibraryElementImp
 	return this.f_externalLibraries
 }
 func (this *_libraryBuilderObj) SetExternalLibraries(v map[string]LibraryElementImpl) {
+	rtAssertMutable(this.self)
 	this.f_externalLibraries = v
 }
 func (this *_libraryBuilderObj) _libraryElements() map[string]LibraryElementImpl {
 	return this.f__libraryElements
 }
 func (this *_libraryBuilderObj) set_libraryElements(v map[string]LibraryElementImpl) {
+	rtAssertMutable(this.self)
 	this.f__libraryElements = v
 }
-func (this *_libraryBuilderObj) _libraries() []_LibraryDeclaration     { return this.f__libraries }
-func (this *_libraryBuilderObj) set_libraries(v []_LibraryDeclaration) { this.f__libraries = v }
+func (this *_libraryBuilderObj) _libraries() []_LibraryDeclaration { return this.f__libraries }
+func (this *_libraryBuilderObj) set_libraries(v []_LibraryDeclaration) {
+	rtAssertMutable(this.self)
+	this.f__libraries = v
+}
 func init__LibraryBuilder(this *_libraryBuilderObj, self _LibraryBuilder, rootReference RootReference, analysisContext AnalysisContext, analysisSession AnalysisSessionImpl, specs map[string]LibrarySpec, externalLibraries map[string]LibraryElementImpl) {
 	this.self = self
 	this.f__libraryElements = map[string]LibraryElementImpl{}
@@ -863,11 +908,11 @@ func init__LibraryBuilder(this *_libraryBuilderObj, self _LibraryBuilder, rootRe
 	this.f_analysisSession = analysisSession
 	this.f_externalLibraries = externalLibraries
 	this.f__libraries = func() []_LibraryDeclaration {
-		var _l619 []_LibraryDeclaration
+		var _l615 []_LibraryDeclaration
 		for _, spec := range rtValues(specs) {
-			_l619 = append(_l619, new_LibraryDeclaration_fromSpec(spec))
+			_l615 = append(_l615, new_LibraryDeclaration_fromSpec(spec))
 		}
-		return _l619
+		return _l615
 	}()
 }
 
@@ -900,18 +945,18 @@ func (this *_libraryBuilderObj) _scopeFor(spec LibrarySpec) _Scope {
 	var libraries []LibraryElementImpl = []LibraryElementImpl{}
 	for _, importUri := range spec.Imports() {
 		{
-			_s620 := this.f_externalLibraries[importUri]
-			_ = _s620
-			if _s620 != nil {
-				var externalLibrary LibraryElementImpl = _s620
+			_s616 := this.f_externalLibraries[importUri]
+			_ = _s616
+			if _s616 != nil {
+				var externalLibrary LibraryElementImpl = _s616
 				libraries = append(libraries, externalLibrary)
 			}
 		}
 		{
-			_s621 := this.f__libraryElements[importUri]
-			_ = _s621
-			if _s621 != nil {
-				var builtLibrary LibraryElementImpl = _s621
+			_s617 := this.f__libraryElements[importUri]
+			_ = _s617
+			if _s617 != nil {
+				var builtLibrary LibraryElementImpl = _s617
 				libraries = append(libraries, builtLibrary)
 			}
 		}
@@ -958,78 +1003,101 @@ type _libraryDeclarationObj struct {
 	f_reference      LibraryReference
 }
 
-func (this *_libraryDeclarationObj) is__LibraryDeclaration()          {}
-func (this *_libraryDeclarationObj) Spec() LibrarySpec                { return this.f_spec }
-func (this *_libraryDeclarationObj) Classes() []_ClassDeclaration     { return this.f_classes }
-func (this *_libraryDeclarationObj) SetClasses(v []_ClassDeclaration) { this.f_classes = v }
-func (this *_libraryDeclarationObj) Enums() []_EnumDeclaration        { return this.f_enums }
-func (this *_libraryDeclarationObj) SetEnums(v []_EnumDeclaration)    { this.f_enums = v }
+func (this *_libraryDeclarationObj) is__LibraryDeclaration()      {}
+func (this *_libraryDeclarationObj) Spec() LibrarySpec            { return this.f_spec }
+func (this *_libraryDeclarationObj) Classes() []_ClassDeclaration { return this.f_classes }
+func (this *_libraryDeclarationObj) SetClasses(v []_ClassDeclaration) {
+	rtAssertMutable(this.self)
+	this.f_classes = v
+}
+func (this *_libraryDeclarationObj) Enums() []_EnumDeclaration { return this.f_enums }
+func (this *_libraryDeclarationObj) SetEnums(v []_EnumDeclaration) {
+	rtAssertMutable(this.self)
+	this.f_enums = v
+}
 func (this *_libraryDeclarationObj) ExtensionTypes() []_ExtensionTypeDeclaration {
 	return this.f_extensionTypes
 }
 func (this *_libraryDeclarationObj) SetExtensionTypes(v []_ExtensionTypeDeclaration) {
+	rtAssertMutable(this.self)
 	this.f_extensionTypes = v
 }
 func (this *_libraryDeclarationObj) Functions() []_TopLevelFunctionDeclaration {
 	return this.f_functions
 }
 func (this *_libraryDeclarationObj) SetFunctions(v []_TopLevelFunctionDeclaration) {
+	rtAssertMutable(this.self)
 	this.f_functions = v
 }
-func (this *_libraryDeclarationObj) Mixins() []_MixinDeclaration              { return this.f_mixins }
-func (this *_libraryDeclarationObj) SetMixins(v []_MixinDeclaration)          { this.f_mixins = v }
-func (this *_libraryDeclarationObj) TypeAliases() []_TypeAliasDeclaration     { return this.f_typeAliases }
-func (this *_libraryDeclarationObj) SetTypeAliases(v []_TypeAliasDeclaration) { this.f_typeAliases = v }
-func (this *_libraryDeclarationObj) Fragment() LibraryFragmentImpl            { return this.f_fragment }
-func (this *_libraryDeclarationObj) SetFragment(v LibraryFragmentImpl)        { this.f_fragment = v }
-func (this *_libraryDeclarationObj) Element() LibraryElementImpl              { return this.f_element }
-func (this *_libraryDeclarationObj) SetElement(v LibraryElementImpl)          { this.f_element = v }
-func (this *_libraryDeclarationObj) Reference() LibraryReference              { return this.f_reference }
-func (this *_libraryDeclarationObj) SetReference(v LibraryReference)          { this.f_reference = v }
+func (this *_libraryDeclarationObj) Mixins() []_MixinDeclaration { return this.f_mixins }
+func (this *_libraryDeclarationObj) SetMixins(v []_MixinDeclaration) {
+	rtAssertMutable(this.self)
+	this.f_mixins = v
+}
+func (this *_libraryDeclarationObj) TypeAliases() []_TypeAliasDeclaration { return this.f_typeAliases }
+func (this *_libraryDeclarationObj) SetTypeAliases(v []_TypeAliasDeclaration) {
+	rtAssertMutable(this.self)
+	this.f_typeAliases = v
+}
+func (this *_libraryDeclarationObj) Fragment() LibraryFragmentImpl { return this.f_fragment }
+func (this *_libraryDeclarationObj) SetFragment(v LibraryFragmentImpl) {
+	rtAssertMutable(this.self)
+	this.f_fragment = v
+}
+func (this *_libraryDeclarationObj) Element() LibraryElementImpl { return this.f_element }
+func (this *_libraryDeclarationObj) SetElement(v LibraryElementImpl) {
+	rtAssertMutable(this.self)
+	this.f_element = v
+}
+func (this *_libraryDeclarationObj) Reference() LibraryReference { return this.f_reference }
+func (this *_libraryDeclarationObj) SetReference(v LibraryReference) {
+	rtAssertMutable(this.self)
+	this.f_reference = v
+}
 func init__LibraryDeclaration_fromSpec(this *_libraryDeclarationObj, self _LibraryDeclaration, spec LibrarySpec) {
 	this.self = self
 	this.f_spec = spec
 	this.f_classes = func() []_ClassDeclaration {
-		var _l622 []_ClassDeclaration
+		var _l618 []_ClassDeclaration
 		for _, classSpec := range spec.Classes() {
-			_l622 = append(_l622, new_ClassDeclaration_fromSpec(classSpec))
+			_l618 = append(_l618, new_ClassDeclaration_fromSpec(classSpec))
+		}
+		return _l618
+	}()
+	this.f_enums = func() []_EnumDeclaration {
+		var _l619 []_EnumDeclaration
+		for _, enumSpec := range spec.Enums() {
+			_l619 = append(_l619, new_EnumDeclaration_fromSpec(enumSpec))
+		}
+		return _l619
+	}()
+	this.f_extensionTypes = func() []_ExtensionTypeDeclaration {
+		var _l620 []_ExtensionTypeDeclaration
+		for _, extensionTypeSpec := range spec.ExtensionTypes() {
+			_l620 = append(_l620, new_ExtensionTypeDeclaration_fromSpec(extensionTypeSpec))
+		}
+		return _l620
+	}()
+	this.f_functions = func() []_TopLevelFunctionDeclaration {
+		var _l621 []_TopLevelFunctionDeclaration
+		for _, functionSpec := range spec.Functions() {
+			_l621 = append(_l621, new_TopLevelFunctionDeclaration_fromSpec(functionSpec))
+		}
+		return _l621
+	}()
+	this.f_mixins = func() []_MixinDeclaration {
+		var _l622 []_MixinDeclaration
+		for _, mixinSpec := range spec.Mixins() {
+			_l622 = append(_l622, new_MixinDeclaration_fromSpec(mixinSpec))
 		}
 		return _l622
 	}()
-	this.f_enums = func() []_EnumDeclaration {
-		var _l623 []_EnumDeclaration
-		for _, enumSpec := range spec.Enums() {
-			_l623 = append(_l623, new_EnumDeclaration_fromSpec(enumSpec))
+	this.f_typeAliases = func() []_TypeAliasDeclaration {
+		var _l623 []_TypeAliasDeclaration
+		for _, typeAliasSpec := range spec.TypeAliases() {
+			_l623 = append(_l623, new_TypeAliasDeclaration_fromSpec(typeAliasSpec))
 		}
 		return _l623
-	}()
-	this.f_extensionTypes = func() []_ExtensionTypeDeclaration {
-		var _l624 []_ExtensionTypeDeclaration
-		for _, extensionTypeSpec := range spec.ExtensionTypes() {
-			_l624 = append(_l624, new_ExtensionTypeDeclaration_fromSpec(extensionTypeSpec))
-		}
-		return _l624
-	}()
-	this.f_functions = func() []_TopLevelFunctionDeclaration {
-		var _l625 []_TopLevelFunctionDeclaration
-		for _, functionSpec := range spec.Functions() {
-			_l625 = append(_l625, new_TopLevelFunctionDeclaration_fromSpec(functionSpec))
-		}
-		return _l625
-	}()
-	this.f_mixins = func() []_MixinDeclaration {
-		var _l626 []_MixinDeclaration
-		for _, mixinSpec := range spec.Mixins() {
-			_l626 = append(_l626, new_MixinDeclaration_fromSpec(mixinSpec))
-		}
-		return _l626
-	}()
-	this.f_typeAliases = func() []_TypeAliasDeclaration {
-		var _l627 []_TypeAliasDeclaration
-		for _, typeAliasSpec := range spec.TypeAliases() {
-			_l627 = append(_l627, new_TypeAliasDeclaration_fromSpec(typeAliasSpec))
-		}
-		return _l627
 	}()
 }
 
@@ -1134,10 +1202,16 @@ func (this *_methodDeclarationObj) FormalParameters() _FormalParameterDeclaratio
 func (this *_methodDeclarationObj) TypeParameters() _TypeParameterDeclarations {
 	return this.f_typeParameters
 }
-func (this *_methodDeclarationObj) Fragment() MethodFragmentImpl     { return this.f_fragment }
-func (this *_methodDeclarationObj) SetFragment(v MethodFragmentImpl) { this.f_fragment = v }
-func (this *_methodDeclarationObj) Element() MethodElementImpl       { return this.f_element }
-func (this *_methodDeclarationObj) SetElement(v MethodElementImpl)   { this.f_element = v }
+func (this *_methodDeclarationObj) Fragment() MethodFragmentImpl { return this.f_fragment }
+func (this *_methodDeclarationObj) SetFragment(v MethodFragmentImpl) {
+	rtAssertMutable(this.self)
+	this.f_fragment = v
+}
+func (this *_methodDeclarationObj) Element() MethodElementImpl { return this.f_element }
+func (this *_methodDeclarationObj) SetElement(v MethodElementImpl) {
+	rtAssertMutable(this.self)
+	this.f_element = v
+}
 func new_MethodDeclaration_fromSpec(spec MethodSpec) _MethodDeclaration {
 	var header _ParsedExecutableHeader = _SpecParser_parseMethodHeader(spec.Header())
 	return new_MethodDeclaration_(spec, header)
@@ -1159,10 +1233,10 @@ func new_MethodDeclaration_(spec MethodSpec, header _ParsedExecutableHeader) _Me
 
 func (this *_methodDeclarationObj) CreateElement(classElement ClassElementImpl) {
 	this.f_fragment = func() MethodFragmentImpl {
-		_c628 := NewMethodFragmentImpl(rtPtr(this.f_header.Name()))
-		_c628.SetTypeParameters(this.f_typeParameters.CreateFragments())
-		_c628.SetFormalParameters(this.f_formalParameters.CreateFragments())
-		return _c628
+		_c624 := NewMethodFragmentImpl(rtPtr(this.f_header.Name()))
+		_c624.SetTypeParameters(this.f_typeParameters.CreateFragments())
+		_c624.SetFormalParameters(this.f_formalParameters.CreateFragments())
+		return _c624
 	}()
 	this.f_element = NewMethodElementImpl(this.f_fragment, rtPtr(this.f_header.Name()), classElement.Reference().(MemberContainerReference).DeclareMethod(this.f_header.Name()))
 	this.f_formalParameters.CreateElements()
@@ -1202,10 +1276,16 @@ func (this *_mixinDeclarationObj) Header() _ParsedMixinHeader { return this.f_he
 func (this *_mixinDeclarationObj) TypeParameters() _TypeParameterDeclarations {
 	return this.f_typeParameters
 }
-func (this *_mixinDeclarationObj) Fragment() MixinFragmentImpl     { return this.f_fragment }
-func (this *_mixinDeclarationObj) SetFragment(v MixinFragmentImpl) { this.f_fragment = v }
-func (this *_mixinDeclarationObj) Element() MixinElementImpl       { return this.f_element }
-func (this *_mixinDeclarationObj) SetElement(v MixinElementImpl)   { this.f_element = v }
+func (this *_mixinDeclarationObj) Fragment() MixinFragmentImpl { return this.f_fragment }
+func (this *_mixinDeclarationObj) SetFragment(v MixinFragmentImpl) {
+	rtAssertMutable(this.self)
+	this.f_fragment = v
+}
+func (this *_mixinDeclarationObj) Element() MixinElementImpl { return this.f_element }
+func (this *_mixinDeclarationObj) SetElement(v MixinElementImpl) {
+	rtAssertMutable(this.self)
+	this.f_element = v
+}
 func new_MixinDeclaration_fromSpec(spec MixinSpec) _MixinDeclaration {
 	var header _ParsedMixinHeader = _SpecParser_parseMixinHeader(spec.Header())
 	return new_MixinDeclaration_(spec, header)
@@ -1226,9 +1306,9 @@ func new_MixinDeclaration_(spec MixinSpec, header _ParsedMixinHeader) _MixinDecl
 
 func (this *_mixinDeclarationObj) CreateElement(libraryReference LibraryReference) {
 	this.f_fragment = func() MixinFragmentImpl {
-		_c629 := NewMixinFragmentImpl(rtPtr(this.f_header.Name()))
-		_c629.SetTypeParameters(this.f_typeParameters.CreateFragments())
-		return _c629
+		_c625 := NewMixinFragmentImpl(rtPtr(this.f_header.Name()))
+		_c625.SetTypeParameters(this.f_typeParameters.CreateFragments())
+		return _c625
 	}()
 	this.f_element = NewMixinElementImpl(libraryReference.DeclareMixin(this.f_header.Name()), this.f_fragment)
 }
@@ -1272,13 +1352,20 @@ func (this *_parsedClassHeaderObj) TypeParameters() []_ParsedTypeParameter {
 	return this.f_typeParameters
 }
 func (this *_parsedClassHeaderObj) SetTypeParameters(v []_ParsedTypeParameter) {
+	rtAssertMutable(this.self)
 	this.f_typeParameters = v
 }
-func (this *_parsedClassHeaderObj) Supertype() _ParsedType        { return this.f_supertype }
-func (this *_parsedClassHeaderObj) Mixins() []_ParsedType         { return this.f_mixins }
-func (this *_parsedClassHeaderObj) SetMixins(v []_ParsedType)     { this.f_mixins = v }
-func (this *_parsedClassHeaderObj) Interfaces() []_ParsedType     { return this.f_interfaces }
-func (this *_parsedClassHeaderObj) SetInterfaces(v []_ParsedType) { this.f_interfaces = v }
+func (this *_parsedClassHeaderObj) Supertype() _ParsedType { return this.f_supertype }
+func (this *_parsedClassHeaderObj) Mixins() []_ParsedType  { return this.f_mixins }
+func (this *_parsedClassHeaderObj) SetMixins(v []_ParsedType) {
+	rtAssertMutable(this.self)
+	this.f_mixins = v
+}
+func (this *_parsedClassHeaderObj) Interfaces() []_ParsedType { return this.f_interfaces }
+func (this *_parsedClassHeaderObj) SetInterfaces(v []_ParsedType) {
+	rtAssertMutable(this.self)
+	this.f_interfaces = v
+}
 func init__ParsedClassHeader(this *_parsedClassHeaderObj, self _ParsedClassHeader, interfaces []_ParsedType, isAbstract bool, isSealed bool, mixins []_ParsedType, name string, supertype _ParsedType, typeParameters []_ParsedTypeParameter) {
 	this.self = self
 	this.f_interfaces = interfaces
@@ -1320,6 +1407,7 @@ func (this *_parsedConstructorHeaderObj) FormalParameters() []_ParsedFormalParam
 	return this.f_formalParameters
 }
 func (this *_parsedConstructorHeaderObj) SetFormalParameters(v []_ParsedFormalParameter) {
+	rtAssertMutable(this.self)
 	this.f_formalParameters = v
 }
 func init__ParsedConstructorHeader(this *_parsedConstructorHeaderObj, self _ParsedConstructorHeader, formalParameters []_ParsedFormalParameter, isConst bool, isFactory bool, name string) {
@@ -1351,12 +1439,18 @@ type _parsedEnumHeaderObj struct {
 	f_interfaces []_ParsedType
 }
 
-func (this *_parsedEnumHeaderObj) is__ParsedEnumHeader()         {}
-func (this *_parsedEnumHeaderObj) Name() string                  { return this.f_name }
-func (this *_parsedEnumHeaderObj) Mixins() []_ParsedType         { return this.f_mixins }
-func (this *_parsedEnumHeaderObj) SetMixins(v []_ParsedType)     { this.f_mixins = v }
-func (this *_parsedEnumHeaderObj) Interfaces() []_ParsedType     { return this.f_interfaces }
-func (this *_parsedEnumHeaderObj) SetInterfaces(v []_ParsedType) { this.f_interfaces = v }
+func (this *_parsedEnumHeaderObj) is__ParsedEnumHeader() {}
+func (this *_parsedEnumHeaderObj) Name() string          { return this.f_name }
+func (this *_parsedEnumHeaderObj) Mixins() []_ParsedType { return this.f_mixins }
+func (this *_parsedEnumHeaderObj) SetMixins(v []_ParsedType) {
+	rtAssertMutable(this.self)
+	this.f_mixins = v
+}
+func (this *_parsedEnumHeaderObj) Interfaces() []_ParsedType { return this.f_interfaces }
+func (this *_parsedEnumHeaderObj) SetInterfaces(v []_ParsedType) {
+	rtAssertMutable(this.self)
+	this.f_interfaces = v
+}
 func init__ParsedEnumHeader(this *_parsedEnumHeaderObj, self _ParsedEnumHeader, interfaces []_ParsedType, mixins []_ParsedType, name string) {
 	this.self = self
 	this.f_interfaces = interfaces
@@ -1393,12 +1487,14 @@ func (this *_parsedExecutableHeaderObj) TypeParameters() []_ParsedTypeParameter 
 	return this.f_typeParameters
 }
 func (this *_parsedExecutableHeaderObj) SetTypeParameters(v []_ParsedTypeParameter) {
+	rtAssertMutable(this.self)
 	this.f_typeParameters = v
 }
 func (this *_parsedExecutableHeaderObj) FormalParameters() []_ParsedFormalParameter {
 	return this.f_formalParameters
 }
 func (this *_parsedExecutableHeaderObj) SetFormalParameters(v []_ParsedFormalParameter) {
+	rtAssertMutable(this.self)
 	this.f_formalParameters = v
 }
 func (this *_parsedExecutableHeaderObj) ReturnType() _ParsedType { return this.f_returnType }
@@ -1469,6 +1565,7 @@ func (this *_parsedExtensionTypeHeaderObj) TypeParameters() []_ParsedTypeParamet
 	return this.f_typeParameters
 }
 func (this *_parsedExtensionTypeHeaderObj) SetTypeParameters(v []_ParsedTypeParameter) {
+	rtAssertMutable(this.self)
 	this.f_typeParameters = v
 }
 func (this *_parsedExtensionTypeHeaderObj) RepresentationType() _ParsedType {
@@ -1477,8 +1574,11 @@ func (this *_parsedExtensionTypeHeaderObj) RepresentationType() _ParsedType {
 func (this *_parsedExtensionTypeHeaderObj) RepresentationName() string {
 	return this.f_representationName
 }
-func (this *_parsedExtensionTypeHeaderObj) Interfaces() []_ParsedType     { return this.f_interfaces }
-func (this *_parsedExtensionTypeHeaderObj) SetInterfaces(v []_ParsedType) { this.f_interfaces = v }
+func (this *_parsedExtensionTypeHeaderObj) Interfaces() []_ParsedType { return this.f_interfaces }
+func (this *_parsedExtensionTypeHeaderObj) SetInterfaces(v []_ParsedType) {
+	rtAssertMutable(this.self)
+	this.f_interfaces = v
+}
 func init__ParsedExtensionTypeHeader(this *_parsedExtensionTypeHeaderObj, self _ParsedExtensionTypeHeader, interfaces []_ParsedType, name string, representationName string, representationType _ParsedType, typeParameters []_ParsedTypeParameter) {
 	this.self = self
 	this.f_interfaces = interfaces
@@ -1550,6 +1650,7 @@ func (this *_parsedFunctionTypeObj) FormalParameters() []_ParsedFormalParameter 
 	return this.f_formalParameters
 }
 func (this *_parsedFunctionTypeObj) SetFormalParameters(v []_ParsedFormalParameter) {
+	rtAssertMutable(this.self)
 	this.f_formalParameters = v
 }
 func (this *_parsedFunctionTypeObj) ReturnType() _ParsedType { return this.f_returnType }
@@ -1557,6 +1658,7 @@ func (this *_parsedFunctionTypeObj) TypeParameters() []_ParsedTypeParameter {
 	return this.f_typeParameters
 }
 func (this *_parsedFunctionTypeObj) SetTypeParameters(v []_ParsedTypeParameter) {
+	rtAssertMutable(this.self)
 	this.f_typeParameters = v
 }
 func init__ParsedFunctionType(this *_parsedFunctionTypeObj, self _ParsedFunctionType, formalParameters []_ParsedFormalParameter, returnType _ParsedType, typeParameters []_ParsedTypeParameter) {
@@ -1605,12 +1707,19 @@ func (this *_parsedMixinHeaderObj) TypeParameters() []_ParsedTypeParameter {
 	return this.f_typeParameters
 }
 func (this *_parsedMixinHeaderObj) SetTypeParameters(v []_ParsedTypeParameter) {
+	rtAssertMutable(this.self)
 	this.f_typeParameters = v
 }
-func (this *_parsedMixinHeaderObj) Constraints() []_ParsedType     { return this.f_constraints }
-func (this *_parsedMixinHeaderObj) SetConstraints(v []_ParsedType) { this.f_constraints = v }
-func (this *_parsedMixinHeaderObj) Interfaces() []_ParsedType      { return this.f_interfaces }
-func (this *_parsedMixinHeaderObj) SetInterfaces(v []_ParsedType)  { this.f_interfaces = v }
+func (this *_parsedMixinHeaderObj) Constraints() []_ParsedType { return this.f_constraints }
+func (this *_parsedMixinHeaderObj) SetConstraints(v []_ParsedType) {
+	rtAssertMutable(this.self)
+	this.f_constraints = v
+}
+func (this *_parsedMixinHeaderObj) Interfaces() []_ParsedType { return this.f_interfaces }
+func (this *_parsedMixinHeaderObj) SetInterfaces(v []_ParsedType) {
+	rtAssertMutable(this.self)
+	this.f_interfaces = v
+}
 func init__ParsedMixinHeader(this *_parsedMixinHeaderObj, self _ParsedMixinHeader, constraints []_ParsedType, interfaces []_ParsedType, name string, typeParameters []_ParsedTypeParameter) {
 	this.self = self
 	this.f_constraints = constraints
@@ -1638,11 +1747,14 @@ type _parsedNamedTypeObj struct {
 	f_name string
 }
 
-func (this *_parsedNamedTypeObj) is__ParsedNamedType()    {}
-func (this *_parsedNamedTypeObj) is__ParsedType()         {}
-func (this *_parsedNamedTypeObj) Args() []_ParsedType     { return this.f_args }
-func (this *_parsedNamedTypeObj) SetArgs(v []_ParsedType) { this.f_args = v }
-func (this *_parsedNamedTypeObj) Name() string            { return this.f_name }
+func (this *_parsedNamedTypeObj) is__ParsedNamedType() {}
+func (this *_parsedNamedTypeObj) is__ParsedType()      {}
+func (this *_parsedNamedTypeObj) Args() []_ParsedType  { return this.f_args }
+func (this *_parsedNamedTypeObj) SetArgs(v []_ParsedType) {
+	rtAssertMutable(this.self)
+	this.f_args = v
+}
+func (this *_parsedNamedTypeObj) Name() string { return this.f_name }
 func init__ParsedNamedType(this *_parsedNamedTypeObj, self _ParsedNamedType, args []_ParsedType, name string) {
 	this.self = self
 	this.f_args = args
@@ -1657,18 +1769,18 @@ func new_ParsedNamedType(args []_ParsedType, name string) _ParsedNamedType {
 
 func (this *_parsedNamedTypeObj) Materialize(scope _Scope) TypeImpl {
 	{
-		_s630 := scope.LookupTypeParameter(this.f_name)
-		_ = _s630
-		if _s630 != nil {
-			var element TypeParameterElementImpl = _s630
+		_s626 := scope.LookupTypeParameter(this.f_name)
+		_ = _s626
+		if _s626 != nil {
+			var element TypeParameterElementImpl = _s626
 			return NewTypeParameterTypeImpl(nil, element, NullabilitySuffix_none, nil)
 		}
 	}
 	{
-		_s631 := scope.LookupTypeAlias(this.f_name)
-		_ = _s631
-		if _s631 != nil {
-			var element TypeAliasElementImpl = _s631
+		_s627 := scope.LookupTypeAlias(this.f_name)
+		_ = _s627
+		if _s627 != nil {
+			var element TypeAliasElementImpl = _s627
 			return element.InstantiateImpl(NullabilitySuffix_none, rtCopy(rtMapSeq(this.f_args, func(arg _ParsedType) TypeImpl {
 				return arg.Materialize(scope)
 			})))
@@ -1767,10 +1879,14 @@ func (this *_parsedRecordTypeObj) NamedFields() []Rec_Name_string_Type_ParsedTyp
 	return this.f_namedFields
 }
 func (this *_parsedRecordTypeObj) SetNamedFields(v []Rec_Name_string_Type_ParsedType) {
+	rtAssertMutable(this.self)
 	this.f_namedFields = v
 }
-func (this *_parsedRecordTypeObj) PositionalFields() []_ParsedType     { return this.f_positionalFields }
-func (this *_parsedRecordTypeObj) SetPositionalFields(v []_ParsedType) { this.f_positionalFields = v }
+func (this *_parsedRecordTypeObj) PositionalFields() []_ParsedType { return this.f_positionalFields }
+func (this *_parsedRecordTypeObj) SetPositionalFields(v []_ParsedType) {
+	rtAssertMutable(this.self)
+	this.f_positionalFields = v
+}
 func init__ParsedRecordType(this *_parsedRecordTypeObj, self _ParsedRecordType, namedFields []Rec_Name_string_Type_ParsedType, positionalFields []_ParsedType) {
 	this.self = self
 	this.f_namedFields = namedFields
@@ -1785,17 +1901,17 @@ func new_ParsedRecordType(namedFields []Rec_Name_string_Type_ParsedType, positio
 
 func (this *_parsedRecordTypeObj) Materialize(scope _Scope) TypeImpl {
 	return NewRecordTypeImpl(nil, func() []RecordTypeNamedFieldImpl {
-		var _l632 []RecordTypeNamedFieldImpl
+		var _l628 []RecordTypeNamedFieldImpl
 		for _, field := range this.f_namedFields {
-			_l632 = append(_l632, NewRecordTypeNamedFieldImpl(field.Name, field.Type.Materialize(scope)))
+			_l628 = append(_l628, NewRecordTypeNamedFieldImpl(field.Name, field.Type.Materialize(scope)))
 		}
-		return _l632
+		return _l628
 	}(), NullabilitySuffix_none, func() []RecordTypePositionalFieldImpl {
-		var _l633 []RecordTypePositionalFieldImpl
+		var _l629 []RecordTypePositionalFieldImpl
 		for _, type_ := range this.f_positionalFields {
-			_l633 = append(_l633, NewRecordTypePositionalFieldImpl(type_.Materialize(scope)))
+			_l629 = append(_l629, NewRecordTypePositionalFieldImpl(type_.Materialize(scope)))
 		}
-		return _l633
+		return _l629
 	}())
 }
 
@@ -1832,6 +1948,7 @@ func (this *_parsedTypeAliasHeaderObj) TypeParameters() []_ParsedTypeParameter {
 	return this.f_typeParameters
 }
 func (this *_parsedTypeAliasHeaderObj) SetTypeParameters(v []_ParsedTypeParameter) {
+	rtAssertMutable(this.self)
 	this.f_typeParameters = v
 }
 func (this *_parsedTypeAliasHeaderObj) AliasedType() _ParsedType { return this.f_aliasedType }
@@ -1906,12 +2023,19 @@ func (this *_scopeObj) _typeParameters() map[string]TypeParameterElementImpl {
 	return this.f__typeParameters
 }
 func (this *_scopeObj) set_typeParameters(v map[string]TypeParameterElementImpl) {
+	rtAssertMutable(this.self)
 	this.f__typeParameters = v
 }
-func (this *_scopeObj) _interfaces() map[string]InterfaceElementImpl      { return this.f__interfaces }
-func (this *_scopeObj) set_interfaces(v map[string]InterfaceElementImpl)  { this.f__interfaces = v }
-func (this *_scopeObj) _typeAliases() map[string]TypeAliasElementImpl     { return this.f__typeAliases }
-func (this *_scopeObj) set_typeAliases(v map[string]TypeAliasElementImpl) { this.f__typeAliases = v }
+func (this *_scopeObj) _interfaces() map[string]InterfaceElementImpl { return this.f__interfaces }
+func (this *_scopeObj) set_interfaces(v map[string]InterfaceElementImpl) {
+	rtAssertMutable(this.self)
+	this.f__interfaces = v
+}
+func (this *_scopeObj) _typeAliases() map[string]TypeAliasElementImpl { return this.f__typeAliases }
+func (this *_scopeObj) set_typeAliases(v map[string]TypeAliasElementImpl) {
+	rtAssertMutable(this.self)
+	this.f__typeAliases = v
+}
 func init__Scope_child(this *_scopeObj, self _Scope, parent _Scope) {
 	this.self = self
 	this.f__typeParameters = map[string]TypeParameterElementImpl{}
@@ -1932,50 +2056,50 @@ func new_Scope_forLibraries(libraries []LibraryElementImpl, typeParameters []Typ
 	for _, library := range libraries {
 		for _, element := range rtConvSlice[ClassElementImpl, ClassElement](library.Classes()) {
 			{
-				_s634 := element.Name()
-				_ = _s634
-				if _s634 != nil {
-					var name string = (*_s634)
+				_s630 := element.Name()
+				_ = _s630
+				if _s630 != nil {
+					var name string = (*_s630)
 					interfaces[name] = element
 				}
 			}
 		}
 		for _, element := range rtConvSlice[EnumElementImpl, EnumElement](library.Enums()) {
 			{
-				_s635 := element.Name()
-				_ = _s635
-				if _s635 != nil {
-					var name string = (*_s635)
+				_s631 := element.Name()
+				_ = _s631
+				if _s631 != nil {
+					var name string = (*_s631)
 					interfaces[name] = element
 				}
 			}
 		}
 		for _, element := range rtConvSlice[ExtensionTypeElementImpl, ExtensionTypeElement](library.ExtensionTypes()) {
 			{
-				_s636 := element.Name()
-				_ = _s636
-				if _s636 != nil {
-					var name string = (*_s636)
+				_s632 := element.Name()
+				_ = _s632
+				if _s632 != nil {
+					var name string = (*_s632)
 					interfaces[name] = element
 				}
 			}
 		}
 		for _, element := range rtConvSlice[MixinElementImpl, MixinElement](library.Mixins()) {
 			{
-				_s637 := element.Name()
-				_ = _s637
-				if _s637 != nil {
-					var name string = (*_s637)
+				_s633 := element.Name()
+				_ = _s633
+				if _s633 != nil {
+					var name string = (*_s633)
 					interfaces[name] = element
 				}
 			}
 		}
 		for _, element := range rtConvSlice[TypeAliasElementImpl, TypeAliasElement](library.TypeAliases()) {
 			{
-				_s638 := element.Name()
-				_ = _s638
-				if _s638 != nil {
-					var name string = (*_s638)
+				_s634 := element.Name()
+				_ = _s634
+				if _s634 != nil {
+					var name string = (*_s634)
 					typeAliases[name] = element
 				}
 			}
@@ -2016,12 +2140,12 @@ func (this *_scopeObj) LookupTypeAlias(name string) TypeAliasElementImpl {
 
 func (this *_scopeObj) LookupTypeParameter(name string) TypeParameterElementImpl {
 	return func() TypeParameterElementImpl {
-		if _v639 := this.f__typeParameters[name]; _v639 != nil {
-			return _v639
+		if _v635 := this.f__typeParameters[name]; _v635 != nil {
+			return _v635
 		}
 		return func() TypeParameterElementImpl {
-			if _t640 := this.f_parent; _t640 != nil {
-				return _t640.LookupTypeParameter(name)
+			if _t636 := this.f_parent; _t636 != nil {
+				return _t636.LookupTypeParameter(name)
 			}
 			return nil
 		}()
@@ -2079,15 +2203,15 @@ func (this *_specParserObj) _parseClassHeader() _ParsedClassHeader {
 	var isSealed bool = false
 	for !this.f__stream.IsAtEnd() && !this.f__stream.PeekIs("class") {
 		{
-			_s641 := this.f__stream.Consume()
-			_ = _s641
+			_s637 := this.f__stream.Consume()
+			_ = _s637
 			switch {
-			case _s641 == "abstract":
+			case _s637 == "abstract":
 				isAbstract = true
-			case _s641 == "sealed":
+			case _s637 == "sealed":
 				isSealed = true
 			case true:
-				var modifier string = _s641
+				var modifier string = _s637
 				panic("Unsupported class modifier: " + modifier)
 			}
 		}
@@ -2375,10 +2499,10 @@ func (this *_specParserObj) _parseTypeParametersRest(context _TypeParameterConte
 	for !this.f__stream.IsAtEnd() && !this.f__stream.PeekIs(">") {
 		var variance *Variance
 		{
-			_s643 := _SpecParser__varianceForKeyword(this.f__stream.Peek())
-			_ = _s643
-			if _s643 != nil {
-				var keywordVariance Variance = (*_s643)
+			_s639 := _SpecParser__varianceForKeyword(this.f__stream.Peek())
+			_ = _s639
+			if _s639 != nil {
+				var keywordVariance Variance = (*_s639)
 				this.f__stream.Consume()
 				if !context.AllowsVariance() {
 					panic("Variance modifiers are not allowed in " + context.Name() + ".")
@@ -2500,9 +2624,9 @@ type _tokenStreamObj struct {
 
 func (this *_tokenStreamObj) is__TokenStream()      {}
 func (this *_tokenStreamObj) _tokens() []string     { return this.f__tokens }
-func (this *_tokenStreamObj) set_tokens(v []string) { this.f__tokens = v }
+func (this *_tokenStreamObj) set_tokens(v []string) { rtAssertMutable(this.self); this.f__tokens = v }
 func (this *_tokenStreamObj) _index() int           { return this.f__index }
-func (this *_tokenStreamObj) set_index(v int)       { this.f__index = v }
+func (this *_tokenStreamObj) set_index(v int)       { rtAssertMutable(this.self); this.f__index = v }
 func init__TokenStream_(this *_tokenStreamObj, self _TokenStream, tokens []string) {
 	this.self = self
 	this.f__index = 0
@@ -2597,12 +2721,14 @@ func (this *_topLevelFunctionDeclarationObj) Fragment() TopLevelFunctionFragment
 	return this.f_fragment
 }
 func (this *_topLevelFunctionDeclarationObj) SetFragment(v TopLevelFunctionFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f_fragment = v
 }
 func (this *_topLevelFunctionDeclarationObj) Element() TopLevelFunctionElementImpl {
 	return this.f_element
 }
 func (this *_topLevelFunctionDeclarationObj) SetElement(v TopLevelFunctionElementImpl) {
+	rtAssertMutable(this.self)
 	this.f_element = v
 }
 func new_TopLevelFunctionDeclaration_fromSpec(spec TopLevelFunctionSpec) _TopLevelFunctionDeclaration {
@@ -2626,10 +2752,10 @@ func new_TopLevelFunctionDeclaration_(spec TopLevelFunctionSpec, header _ParsedE
 
 func (this *_topLevelFunctionDeclarationObj) CreateElement(libraryReference LibraryReference) {
 	this.f_fragment = func() TopLevelFunctionFragmentImpl {
-		_c645 := NewTopLevelFunctionFragmentImpl(rtPtr(this.f_header.Name()))
-		_c645.SetTypeParameters(this.f_typeParameters.CreateFragments())
-		_c645.SetFormalParameters(this.f_formalParameters.CreateFragments())
-		return _c645
+		_c641 := NewTopLevelFunctionFragmentImpl(rtPtr(this.f_header.Name()))
+		_c641.SetTypeParameters(this.f_typeParameters.CreateFragments())
+		_c641.SetFormalParameters(this.f_formalParameters.CreateFragments())
+		return _c641
 	}()
 	this.f_element = NewTopLevelFunctionElementImpl(libraryReference.DeclareTopLevelFunction(this.f_header.Name()), this.f_fragment)
 	this.f_formalParameters.CreateElements()
@@ -2669,10 +2795,16 @@ func (this *_typeAliasDeclarationObj) Header() _ParsedTypeAliasHeader { return t
 func (this *_typeAliasDeclarationObj) TypeParameters() _TypeParameterDeclarations {
 	return this.f_typeParameters
 }
-func (this *_typeAliasDeclarationObj) Fragment() TypeAliasFragmentImpl     { return this.f_fragment }
-func (this *_typeAliasDeclarationObj) SetFragment(v TypeAliasFragmentImpl) { this.f_fragment = v }
-func (this *_typeAliasDeclarationObj) Element() TypeAliasElementImpl       { return this.f_element }
-func (this *_typeAliasDeclarationObj) SetElement(v TypeAliasElementImpl)   { this.f_element = v }
+func (this *_typeAliasDeclarationObj) Fragment() TypeAliasFragmentImpl { return this.f_fragment }
+func (this *_typeAliasDeclarationObj) SetFragment(v TypeAliasFragmentImpl) {
+	rtAssertMutable(this.self)
+	this.f_fragment = v
+}
+func (this *_typeAliasDeclarationObj) Element() TypeAliasElementImpl { return this.f_element }
+func (this *_typeAliasDeclarationObj) SetElement(v TypeAliasElementImpl) {
+	rtAssertMutable(this.self)
+	this.f_element = v
+}
 func new_TypeAliasDeclaration_fromSpec(spec TypeAliasSpec) _TypeAliasDeclaration {
 	var header _ParsedTypeAliasHeader = _SpecParser_parseTypeAliasHeader(spec.Header())
 	return new_TypeAliasDeclaration_(spec, header)
@@ -2693,9 +2825,9 @@ func new_TypeAliasDeclaration_(spec TypeAliasSpec, header _ParsedTypeAliasHeader
 
 func (this *_typeAliasDeclarationObj) CreateElement(libraryReference LibraryReference) {
 	this.f_fragment = func() TypeAliasFragmentImpl {
-		_c646 := NewTypeAliasFragmentImpl(nil, rtPtr(this.f_header.Name()))
-		_c646.SetTypeParameters(this.f_typeParameters.CreateFragments())
-		return _c646
+		_c642 := NewTypeAliasFragmentImpl(nil, rtPtr(this.f_header.Name()))
+		_c642.SetTypeParameters(this.f_typeParameters.CreateFragments())
+		return _c642
 	}()
 	this.f_element = NewTypeAliasElementImpl(libraryReference.DeclareTypeAlias(this.f_header.Name()), this.f_fragment)
 }
@@ -2776,6 +2908,7 @@ func (this *_typeParameterDeclarationObj) Fragment() TypeParameterFragmentImpl {
 	return this.f_fragment
 }
 func (this *_typeParameterDeclarationObj) SetFragment(v TypeParameterFragmentImpl) {
+	rtAssertMutable(this.self)
 	this.f_fragment = v
 }
 func init__TypeParameterDeclaration(this *_typeParameterDeclarationObj, self _TypeParameterDeclaration, parsed _ParsedTypeParameter) {
@@ -2799,26 +2932,26 @@ func (this *_typeParameterDeclarationObj) CreateElement() {
 
 func (this *_typeParameterDeclarationObj) CreateFragment() TypeParameterFragmentImpl {
 	return func() TypeParameterFragmentImpl {
-		_v647 := NewTypeParameterFragmentImpl(nil, rtPtr(this.f_parsed.Name()))
-		this.f_fragment = _v647
-		return _v647
+		_v643 := NewTypeParameterFragmentImpl(nil, rtPtr(this.f_parsed.Name()))
+		this.f_fragment = _v643
+		return _v643
 	}()
 }
 
 func (this *_typeParameterDeclarationObj) Resolve(scope _Scope) {
 	{
-		_s648 := this.f_parsed.Bound()
-		_ = _s648
-		if _s648 != nil {
-			var bound _ParsedType = _s648
+		_s644 := this.f_parsed.Bound()
+		_ = _s644
+		if _s644 != nil {
+			var bound _ParsedType = _s644
 			this.self.Element().SetBound(bound.Materialize(scope))
 		}
 	}
 	{
-		_s649 := this.f_parsed.Variance()
-		_ = _s649
-		if _s649 != nil {
-			var variance Variance = (*_s649)
+		_s645 := this.f_parsed.Variance()
+		_ = _s645
+		if _s645 != nil {
+			var variance Variance = (*_s645)
 			this.self.Element().SetVariance(rtPtr(variance))
 		}
 	}
@@ -2844,16 +2977,17 @@ func (this *_typeParameterDeclarationsObj) _declarations() []_TypeParameterDecla
 	return this.f__declarations
 }
 func (this *_typeParameterDeclarationsObj) set_declarations(v []_TypeParameterDeclaration) {
+	rtAssertMutable(this.self)
 	this.f__declarations = v
 }
 func init__TypeParameterDeclarations(this *_typeParameterDeclarationsObj, self _TypeParameterDeclarations, parameters []_ParsedTypeParameter) {
 	this.self = self
 	this.f__declarations = func() []_TypeParameterDeclaration {
-		var _l650 []_TypeParameterDeclaration
+		var _l646 []_TypeParameterDeclaration
 		for _, parameter := range parameters {
-			_l650 = append(_l650, new_TypeParameterDeclaration(parameter))
+			_l646 = append(_l646, new_TypeParameterDeclaration(parameter))
 		}
-		return _l650
+		return _l646
 	}()
 }
 
@@ -2865,11 +2999,11 @@ func new_TypeParameterDeclarations(parameters []_ParsedTypeParameter) _TypeParam
 
 func (this *_typeParameterDeclarationsObj) Elements() []TypeParameterElementImpl {
 	return func() []TypeParameterElementImpl {
-		var _l651 []TypeParameterElementImpl
+		var _l647 []TypeParameterElementImpl
 		for _, declaration := range this.f__declarations {
-			_l651 = append(_l651, declaration.Element())
+			_l647 = append(_l647, declaration.Element())
 		}
-		return _l651
+		return _l647
 	}()
 }
 
@@ -2881,11 +3015,11 @@ func (this *_typeParameterDeclarationsObj) CreateElements() {
 
 func (this *_typeParameterDeclarationsObj) CreateFragments() []TypeParameterFragmentImpl {
 	return func() []TypeParameterFragmentImpl {
-		var _l652 []TypeParameterFragmentImpl
+		var _l648 []TypeParameterFragmentImpl
 		for _, declaration := range this.f__declarations {
-			_l652 = append(_l652, declaration.CreateFragment())
+			_l648 = append(_l648, declaration.CreateFragment())
 		}
-		return _l652
+		return _l648
 	}()
 }
 

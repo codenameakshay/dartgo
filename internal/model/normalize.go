@@ -32,6 +32,7 @@ func (this *normalizeHelperObj) _typeParameters() map[TypeParameterElement]struc
 	return this.f__typeParameters
 }
 func (this *normalizeHelperObj) set_typeParameters(v map[TypeParameterElement]struct{}) {
+	rtAssertMutable(this.self)
 	this.f__typeParameters = v
 }
 func init_NormalizeHelper(this *normalizeHelperObj, self NormalizeHelper, typeSystem TypeSystemImpl) {
