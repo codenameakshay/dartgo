@@ -79,8 +79,9 @@ func LinkProject(g *libgraph.Graph, parse ParseFunc) (*Result, error) {
 		for uri := range failed {
 			factory.RootReference().RemoveLibrary(uri)
 		}
-		factory.session.ClassHierarchy().RemoveOfLibraries(failed)
-		factory.session.InheritanceManager().RemoveOfLibraries(failed)
+		failedSet := OrderedSetFromGo(failed)
+		factory.session.ClassHierarchy().RemoveOfLibraries(failedSet)
+		factory.session.InheritanceManager().RemoveOfLibraries(failedSet)
 	}
 	return result, errors.Join(errs...)
 }

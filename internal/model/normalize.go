@@ -14,30 +14,30 @@ type NormalizeHelper interface {
 	_typeParameterType_promoted(X TypeParameterElementImpl, S TypeImpl) TypeImpl
 	TypeSystem() TypeSystemImpl
 	TypeProvider() TypeProviderImpl
-	_typeParameters() map[TypeParameterElement]struct{}
-	set_typeParameters(v map[TypeParameterElement]struct{})
+	_typeParameters() *rtOrderedSet[TypeParameterElement]
+	set_typeParameters(v *rtOrderedSet[TypeParameterElement])
 	is_NormalizeHelper()
 }
 type normalizeHelperObj struct {
 	self              NormalizeHelper
 	f_typeSystem      TypeSystemImpl
 	f_typeProvider    TypeProviderImpl
-	f__typeParameters map[TypeParameterElement]struct{}
+	f__typeParameters *rtOrderedSet[TypeParameterElement]
 }
 
 func (this *normalizeHelperObj) is_NormalizeHelper()            {}
 func (this *normalizeHelperObj) TypeSystem() TypeSystemImpl     { return this.f_typeSystem }
 func (this *normalizeHelperObj) TypeProvider() TypeProviderImpl { return this.f_typeProvider }
-func (this *normalizeHelperObj) _typeParameters() map[TypeParameterElement]struct{} {
+func (this *normalizeHelperObj) _typeParameters() *rtOrderedSet[TypeParameterElement] {
 	return this.f__typeParameters
 }
-func (this *normalizeHelperObj) set_typeParameters(v map[TypeParameterElement]struct{}) {
+func (this *normalizeHelperObj) set_typeParameters(v *rtOrderedSet[TypeParameterElement]) {
 	rtAssertMutable(this.self)
 	this.f__typeParameters = v
 }
 func init_NormalizeHelper(this *normalizeHelperObj, self NormalizeHelper, typeSystem TypeSystemImpl) {
 	this.self = self
-	this.f__typeParameters = map[TypeParameterElement]struct{}{}
+	this.f__typeParameters = rtNewOrderedSet[TypeParameterElement]()
 	this.f_typeSystem = typeSystem
 	this.f_typeProvider = typeSystem.TypeProvider()
 }
@@ -155,9 +155,9 @@ func (this *normalizeHelperObj) _typeParameterType(T TypeParameterTypeImpl) Type
 		return T
 	}
 	var S DartType
-	if rtSetAdd[TypeParameterElement](this.f__typeParameters, element) {
+	if this.f__typeParameters.Add(element) {
 		S = this.self._normalize(bound)
-		rtSetRemove[TypeParameterElement](this.f__typeParameters, element)
+		this.f__typeParameters.Remove(element)
 	} else {
 		return T
 	}

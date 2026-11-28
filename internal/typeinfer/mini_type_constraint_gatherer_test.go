@@ -81,7 +81,7 @@ func (this *typeConstraintGathererObj) AddUpperConstraintForParameter(typeParame
 	this.f_constraints = append(this.f_constraints, rtStr(typeParameter)+" <: "+rtStr(upper))
 }
 
-func (this *typeConstraintGathererObj) ComputeConstraints() map[SharedTypeParameter]MergedTypeConstraint[Var, Type, string, Node] {
+func (this *typeConstraintGathererObj) ComputeConstraints() *ConstraintMap[MergedTypeConstraint[Var, Type, string, Node]] {
 	panic("UnimplementedError")
 }
 

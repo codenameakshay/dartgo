@@ -53,31 +53,31 @@ type FunctionTypeTest interface {
 	_testHashesSometimesDiffer(generate func(int) any)
 	_testHashesSometimesDifferPairwise(generate func(int) Rec_F0_any_F1_any)
 	_typeStr(type_ DartType) string
-	_classTypes() map[string]InterfaceTypeImpl
+	_classTypes() *rtOrderedMap[string, InterfaceTypeImpl]
 	ListElement() ClassElement
 	MapElement() ClassElement
 	ObjectType() InterfaceTypeImpl
-	set_classTypes(v map[string]InterfaceTypeImpl)
+	set_classTypes(v *rtOrderedMap[string, InterfaceTypeImpl])
 	is_FunctionTypeTest()
 }
 type functionTypeTestObj struct {
 	abstractTypeSystemTestObj
 	self          FunctionTypeTest
-	f__classTypes map[string]InterfaceTypeImpl
+	f__classTypes *rtOrderedMap[string, InterfaceTypeImpl]
 }
 
 func (this *functionTypeTestObj) is_FunctionTypeTest()       {}
 func (this *functionTypeTestObj) is_AbstractTypeSystemTest() {}
-func (this *functionTypeTestObj) _classTypes() map[string]InterfaceTypeImpl {
+func (this *functionTypeTestObj) _classTypes() *rtOrderedMap[string, InterfaceTypeImpl] {
 	return this.f__classTypes
 }
-func (this *functionTypeTestObj) set_classTypes(v map[string]InterfaceTypeImpl) {
+func (this *functionTypeTestObj) set_classTypes(v *rtOrderedMap[string, InterfaceTypeImpl]) {
 	rtAssertMutable(this.self)
 	this.f__classTypes = v
 }
 func init_FunctionTypeTest(this *functionTypeTestObj, self FunctionTypeTest) {
 	this.self = self
-	this.f__classTypes = map[string]InterfaceTypeImpl{}
+	this.f__classTypes = rtNewOrderedMap[string, InterfaceTypeImpl]()
 	init_AbstractTypeSystemTest(&this.abstractTypeSystemTestObj, self)
 }
 
@@ -105,7 +105,7 @@ func (this *functionTypeTestObj) ObjectType() InterfaceTypeImpl {
 
 func (this *functionTypeTestObj) BasicChecks(f FunctionType, displayName any, namedParameterTypes any, normalParameterNames any, normalParameterTypes any, optionalParameterNames any, optionalParameterTypes any, parameters any, returnType any, typeFormals any) {
 	Expect(f.GetDisplayString(false, true), displayName, rtPtr("displayName"))
-	Expect(rtMapMap(f.NamedParameterTypes(), func(name string, type_ DartType) rtEntry[string, string] {
+	Expect(rtOrderedMapMap(f.NamedParameterTypes(), func(name string, type_ DartType) rtEntry[string, string] {
 		return rtEntry[string, string]{Key: name, Value: this.self._typeStr(type_)}
 	}), namedParameterTypes, rtPtr("namedParameterTypes"))
 	Expect(rtCopy(rtMapSeq(rtWhere(f.FormalParameters(), func(parameter FormalParameterElement) bool {
@@ -384,7 +384,11 @@ func (this *functionTypeTestObj) Test_synthetic_instantiate_no_type_formals() an
 
 func (this *functionTypeTestObj) Test_synthetic_namedParameter() any {
 	var f FunctionType = this.self.ParseFunctionType("dynamic Function({Object x})", nil)
-	this.self.BasicChecks(f, "dynamic Function({Object x})", map[string]string{"x": "Object"}, IsEmpty, IsEmpty, IsEmpty, IsEmpty, HasLength(1), "dynamic", IsEmpty)
+	this.self.BasicChecks(f, "dynamic Function({Object x})", func() *rtOrderedMap[string, string] {
+		_m666 := rtNewOrderedMap[string, string]()
+		_m666.Put("x", "Object")
+		return _m666
+	}(), IsEmpty, IsEmpty, IsEmpty, IsEmpty, HasLength(1), "dynamic", IsEmpty)
 	Expect(f.FormalParameters()[0].IsNamed(), IsTrue, nil)
 	Expect(f.FormalParameters()[0].Name(), "x", nil)
 	Expect(this.self._typeStr(f.FormalParameters()[0].Type()), "Object", nil)
@@ -424,7 +428,7 @@ func (this *functionTypeTestObj) Test_synthetic_typeFormals() any {
 }
 
 func (this *functionTypeTestObj) _classType(name string) InterfaceTypeImpl {
-	return rtPutIfAbsent[string, InterfaceTypeImpl](this.f__classTypes, name, func() InterfaceTypeImpl {
+	return this.f__classTypes.PutIfAbsent(name, func() InterfaceTypeImpl {
 		this.self.BuildTestLibrary([]ClassSpec{NewClassSpec("class "+name, []ConstructorSpec{}, []MethodSpec{})}, []EnumSpec{}, []ExtensionTypeSpec{}, nil, []TopLevelFunctionSpec{}, []string{"dart:core"}, []MixinSpec{}, []TypeAliasSpec{})
 		return this.self.ClassElement(name).ThisType().(InterfaceTypeImpl)
 	})
@@ -453,10 +457,10 @@ func (this *functionTypeTestObj) _testHashesSometimesDiffer(generate func(int) a
 
 func (this *functionTypeTestObj) _testHashesSometimesDifferPairwise(generate func(int) Rec_F0_any_F1_any) {
 	for i := 1; i < 10; i++ {
-		_d689 := generate(i)
-		_ = _d689
-		var x any = _d689.F0
-		var y any = _d689.F1
+		_d667 := generate(i)
+		_ = _d667
+		var x any = _d667.F0
+		var y any = _d667.F1
 		if rtHash(x) != rtHash(y) {
 			return
 		}

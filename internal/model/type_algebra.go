@@ -6,9 +6,9 @@ func GetFreshTypeParameters(typeParameters []TypeParameterElement) FreshTypePara
 	var freshParameters []TypeParameterElementImpl = rtGenerate[TypeParameterElementImpl](len(typeParameters), func(i int) TypeParameterElementImpl {
 		return TypeParameterElement2Extension_freshCopy(typeParameters[i])
 	})
-	var map_ map[TypeParameterElement]DartType = map[TypeParameterElement]DartType{}
+	var map_ *rtOrderedMap[TypeParameterElement, DartType] = rtNewOrderedMap[TypeParameterElement, DartType]()
 	for i := 0; i < len(typeParameters); i++ {
-		map_[typeParameters[i]] = NewTypeParameterTypeImpl(nil, freshParameters[i], NullabilitySuffix_none, nil)
+		map_.Put(typeParameters[i], NewTypeParameterTypeImpl(nil, freshParameters[i], NullabilitySuffix_none, nil))
 	}
 	var substitution MapSubstitution = Substitution_fromMap(map_)
 	for i := 0; i < len(typeParameters); i++ {
@@ -98,7 +98,7 @@ func (this *freshTypeParametersObj) Substitute(type_ DartType) TypeImpl {
 type MapSubstitution interface {
 	Substitution
 	AndThen(after MapSubstitution) MapSubstitution
-	Map() map[TypeParameterElement]DartType
+	Map() *rtOrderedMap[TypeParameterElement, DartType]
 	is_MapSubstitution()
 }
 type mapSubstitutionObj struct {
@@ -159,8 +159,8 @@ func Substitution_combine(first Substitution, second Substitution) Substitution 
 	return new_CombinedSubstitution(first, second)
 }
 
-func Substitution_fromMap(map_ map[TypeParameterElement]DartType) MapSubstitution {
-	if len(map_) == 0 {
+func Substitution_fromMap(map_ *rtOrderedMap[TypeParameterElement, DartType]) MapSubstitution {
+	if map_.Len() == 0 {
 		return _NullSubstitution_instance
 	}
 	return new_MapSubstitution(map_)
@@ -176,7 +176,7 @@ func Substitution_fromPairs2(parameters []TypeParameterElement, types []DartType
 	if len(parameters) == 0 {
 		return _NullSubstitution_instance
 	}
-	return Substitution_fromMap(rtMapFromIterables(parameters, types))
+	return Substitution_fromMap(rtOrderedMapFromIterables(parameters, types))
 }
 
 type _CombinedSubstitution interface {
@@ -211,8 +211,8 @@ func new_CombinedSubstitution(first Substitution, second Substitution) _Combined
 
 func (this *_combinedSubstitutionObj) GetSubstitute(parameter TypeParameterElement, upperBound bool) DartType {
 	return func() DartType {
-		if _v529 := this.f_first.GetSubstitute(parameter, upperBound); _v529 != nil {
-			return _v529
+		if _v461 := this.f_first.GetSubstitute(parameter, upperBound); _v461 != nil {
+			return _v461
 		}
 		return this.f_second.GetSubstitute(parameter, upperBound)
 	}()
@@ -220,30 +220,30 @@ func (this *_combinedSubstitutionObj) GetSubstitute(parameter TypeParameterEleme
 
 type _FreshTypeParametersSubstitutor interface {
 	_TypeSubstitutor
-	Substitution() map[TypeParameterElement]DartType
-	SetSubstitution(v map[TypeParameterElement]DartType)
+	Substitution() *rtOrderedMap[TypeParameterElement, DartType]
+	SetSubstitution(v *rtOrderedMap[TypeParameterElement, DartType])
 	is__FreshTypeParametersSubstitutor()
 }
 type _freshTypeParametersSubstitutorObj struct {
 	_typeSubstitutorObj
 	self           _FreshTypeParametersSubstitutor
-	f_substitution map[TypeParameterElement]DartType
+	f_substitution *rtOrderedMap[TypeParameterElement, DartType]
 }
 
 func (this *_freshTypeParametersSubstitutorObj) is__FreshTypeParametersSubstitutor() {}
 func (this *_freshTypeParametersSubstitutorObj) is__TypeSubstitutor()                {}
 func (this *_freshTypeParametersSubstitutorObj) is_TypeVisitor()                     {}
 func (this *_freshTypeParametersSubstitutorObj) is_InferenceTypeVisitor()            {}
-func (this *_freshTypeParametersSubstitutorObj) Substitution() map[TypeParameterElement]DartType {
+func (this *_freshTypeParametersSubstitutorObj) Substitution() *rtOrderedMap[TypeParameterElement, DartType] {
 	return this.f_substitution
 }
-func (this *_freshTypeParametersSubstitutorObj) SetSubstitution(v map[TypeParameterElement]DartType) {
+func (this *_freshTypeParametersSubstitutorObj) SetSubstitution(v *rtOrderedMap[TypeParameterElement, DartType]) {
 	rtAssertMutable(this.self)
 	this.f_substitution = v
 }
 func init__FreshTypeParametersSubstitutor(this *_freshTypeParametersSubstitutorObj, self _FreshTypeParametersSubstitutor, outer _TypeSubstitutor) {
 	this.self = self
-	this.f_substitution = map[TypeParameterElement]DartType{}
+	this.f_substitution = rtNewOrderedMap[TypeParameterElement, DartType]()
 	init__TypeSubstitutor(&this._typeSubstitutorObj, self, outer)
 }
 
@@ -261,7 +261,7 @@ func (this *_freshTypeParametersSubstitutorObj) FreshTypeParameters(elements []T
 		var element TypeParameterElementImpl = elements[index]
 		var freshElement TypeParameterElementImpl = TypeParameterElement2Extension_freshCopy(element)
 		var freshType TypeParameterTypeImpl = freshElement.Instantiate(NullabilitySuffix_none).(TypeParameterTypeImpl)
-		this.f_substitution[element] = freshType
+		this.f_substitution.Put(element, freshType)
 		if !element.IsLegacyCovariant() {
 			freshElement.SetVariance(rtPtr(element.Variance()))
 		}
@@ -279,7 +279,7 @@ func (this *_freshTypeParametersSubstitutorObj) FreshTypeParameters(elements []T
 }
 
 func (this *_freshTypeParametersSubstitutorObj) Lookup(parameter TypeParameterElement, upperBound bool) DartType {
-	return this.f_substitution[parameter]
+	return this.f_substitution.Get(parameter)
 }
 
 type _MapSubstitution interface {
@@ -290,24 +290,26 @@ type _MapSubstitution interface {
 type _mapSubstitutionObj struct {
 	mapSubstitutionObj
 	self  _MapSubstitution
-	f_map map[TypeParameterElement]DartType
+	f_map *rtOrderedMap[TypeParameterElement, DartType]
 }
 
-func (this *_mapSubstitutionObj) is__MapSubstitution()                   {}
-func (this *_mapSubstitutionObj) is_MapSubstitution()                    {}
-func (this *_mapSubstitutionObj) is_Substitution()                       {}
-func (this *_mapSubstitutionObj) Map() map[TypeParameterElement]DartType { return this.f_map }
-func (this *_mapSubstitutionObj) SetMap(v map[TypeParameterElement]DartType) {
+func (this *_mapSubstitutionObj) is__MapSubstitution() {}
+func (this *_mapSubstitutionObj) is_MapSubstitution()  {}
+func (this *_mapSubstitutionObj) is_Substitution()     {}
+func (this *_mapSubstitutionObj) Map() *rtOrderedMap[TypeParameterElement, DartType] {
+	return this.f_map
+}
+func (this *_mapSubstitutionObj) SetMap(v *rtOrderedMap[TypeParameterElement, DartType]) {
 	rtAssertMutable(this.self)
 	this.f_map = v
 }
-func init__MapSubstitution(this *_mapSubstitutionObj, self _MapSubstitution, map_ map[TypeParameterElement]DartType) {
+func init__MapSubstitution(this *_mapSubstitutionObj, self _MapSubstitution, map_ *rtOrderedMap[TypeParameterElement, DartType]) {
 	this.self = self
 	this.f_map = map_
 	init_MapSubstitution(&this.mapSubstitutionObj, self)
 }
 
-func new_MapSubstitution(map_ map[TypeParameterElement]DartType) _MapSubstitution {
+func new_MapSubstitution(map_ *rtOrderedMap[TypeParameterElement, DartType]) _MapSubstitution {
 	o := &_mapSubstitutionObj{}
 	init__MapSubstitution(o, o, map_)
 	return o
@@ -317,20 +319,20 @@ func (this *_mapSubstitutionObj) AndThen(after MapSubstitution) MapSubstitution 
 	if after == _NullSubstitution_instance {
 		return this.self
 	}
-	var combinedMap map[TypeParameterElement]DartType = func() map[TypeParameterElement]DartType {
-		_m530 := map[TypeParameterElement]DartType{}
-		for _, _e531 := range rtEntries(this.f_map) {
-			var key TypeParameterElement = _e531.Key
-			var value DartType = _e531.Value
-			_m530[key] = after.SubstituteType(value, false)
+	var combinedMap *rtOrderedMap[TypeParameterElement, DartType] = func() *rtOrderedMap[TypeParameterElement, DartType] {
+		_m462 := rtNewOrderedMap[TypeParameterElement, DartType]()
+		for _, _e463 := range this.f_map.Entries() {
+			var key TypeParameterElement = _e463.Key
+			var value DartType = _e463.Value
+			_m462.Put(key, after.SubstituteType(value, false))
 		}
-		return _m530
+		return _m462
 	}()
 	return Substitution_fromMap(combinedMap)
 }
 
 func (this *_mapSubstitutionObj) GetSubstitute(parameter TypeParameterElement, upperBound bool) DartType {
-	return this.f_map[parameter]
+	return this.f_map.Get(parameter)
 }
 
 func (this *_mapSubstitutionObj) String() string {
@@ -363,8 +365,8 @@ func new_NullSubstitution() _NullSubstitution {
 
 var _NullSubstitution_instance _NullSubstitution = new_NullSubstitution()
 
-func (this *_nullSubstitutionObj) Map() map[TypeParameterElement]DartType {
-	return map[TypeParameterElement]DartType{}
+func (this *_nullSubstitutionObj) Map() *rtOrderedMap[TypeParameterElement, DartType] {
+	return rtNewOrderedMap[TypeParameterElement, DartType]()
 }
 
 func (this *_nullSubstitutionObj) AndThen(after MapSubstitution) MapSubstitution {

@@ -38,13 +38,12 @@ return rtHashAll(this.f_a, this.f_b)
 }
 
 func Lookup() int {
-var m *rtHashMap[Key, int] = func() *rtHashMap[Key, int] { _m0 := rtNewHashMap[Key, int]()
-return _m0 }()
+var m *rtHashMap[Key, int] = rtNewHashMap[Key, int]()
 m.Put(NewKey(1, "a"), 5)
-var s *rtHashSet[Key] = func() *rtHashSet[Key] { _m3 := rtNewHashSet[Key]()
-_m3.Add(NewKey(1, "a"))
-return _m3 }()
-return (func() int { if _v4 := m.GetPtr(NewKey(1, "a")); _v4 != nil { return *_v4 }; return 0 }()) + (func() int { if s.Has(NewKey(1, "a")) { return 1 }; return 0 }())
+var s *rtHashSet[Key] = func() *rtHashSet[Key] { _m2 := rtNewHashSet[Key]()
+_m2.Add(NewKey(1, "a"))
+return _m2 }()
+return (func() int { if _v3 := m.GetPtr(NewKey(1, "a")); _v3 != nil { return *_v3 }; return 0 }()) + (func() int { if s.Has(NewKey(1, "a")) { return 1 }; return 0 }())
 }
 
 func Same(x Key, y Key) bool {
