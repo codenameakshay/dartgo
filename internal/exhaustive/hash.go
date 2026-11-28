@@ -74,3 +74,11 @@ func keyHash(key Key) uint64 {
 		return 0
 	}
 }
+
+func singleSpaceHash(s *SingleSpace) uint64 {
+	h := staticTypeHash(s.Type) + uint64(s.Properties.Len())
+	for _, e := range s.Properties.Entries() {
+		h ^= 31*keyHash(e.Key) + hashValue(e.Value)
+	}
+	return h
+}

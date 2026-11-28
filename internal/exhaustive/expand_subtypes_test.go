@@ -51,6 +51,22 @@ func TestExpandDoesNotCompareEveryPairOfSubtypes(t *testing.T) {
 	}
 }
 
+func TestSpaceUnionDoesNotCompareEveryPairOfAlternatives(t *testing.T) {
+	const n = 500
+	var hits int
+	path := RootPath()
+	alternatives := make([]*SingleSpace, 0, n*2)
+	for range 2 {
+		for i := range n {
+			leaf := countedExpansionLeaf{StaticTypeNever, fmt.Sprint(i), &hits}
+			alternatives = append(alternatives, NewSingleSpace(leaf, nil, nil))
+		}
+	}
+	if got := len(SpaceFromSingleSpaces(path, alternatives).SingleSpaces); got != n || hits > 6*n {
+		t.Fatalf("retained %d alternatives using %d equality checks, want %d with at most %d checks", got, hits, n, 6*n)
+	}
+}
+
 func expectExpand(t *testing.T, typ StaticType, expected string) {
 	t.Helper()
 	var names []string
