@@ -8,7 +8,7 @@ import (
 )
 
 var (
-	errSourceChanged      = errors.New("file changed while formatting")
+	errSourceChanged     = errors.New("file changed while formatting")
 	errUnsafeReplacement = errors.New("cannot safely replace this file")
 )
 
