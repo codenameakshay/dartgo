@@ -302,3 +302,15 @@ func anyList(v any) []any {
 	}
 	return out
 }
+
+func dartRemoveLast[T any](l *[]T) T {
+	v := (*l)[len(*l)-1]
+	*l = (*l)[:len(*l)-1]
+	return v
+}
+
+func dartRemoveAt[T any](l *[]T, i int) T {
+	v := (*l)[i]
+	*l = append((*l)[:i], (*l)[i+1:]...)
+	return v
+}

@@ -1578,7 +1578,10 @@ class Emitter {
         case 'insert':
           return '/*stmt*/ $lv = dartInsert($target, ${x(0)}, ${x(1)})';
         case 'removeLast':
+          if (builderMode) return 'dartRemoveLast(&$lv)';
           return '/*stmt*/ $lv = $target[:len($target)-1]';
+        case 'removeAt':
+          return 'dartRemoveAt(&$lv, ${x(0)})';
         case 'clear':
           return '/*stmt*/ $lv = $target[:0]';
         case 'toList':

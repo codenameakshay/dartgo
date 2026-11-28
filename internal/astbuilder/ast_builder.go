@@ -1619,7 +1619,7 @@ func (this *AstBuilder) EndRecordType(leftBracket *scanner.Token, questionMark *
 	}()
 	var last any = lastOrNull(elements)
 	if func() bool { _, ok := any(last).(*ast.RecordTypeAnnotationNamedFields); return ok }() {
-		elements = elements[:len(elements)-1]
+		dartRemoveLast(&elements)
 		namedFields = last.(*ast.RecordTypeAnnotationNamedFields)
 	}
 	var positionalFields []*ast.RecordTypeAnnotationPositionalField = []*ast.RecordTypeAnnotationPositionalField{}
