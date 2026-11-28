@@ -2,7 +2,6 @@ package model
 
 import (
 	"regexp"
-	"runtime"
 	"strconv"
 	"strings"
 	"sync/atomic"
@@ -384,22 +383,6 @@ func (this *inheritanceManager3Obj) _getInterface(element InterfaceElement) Inte
 	this.f__interfaces.Put(el, r)
 	cache.Store(&imEntry{mgr: this, r: r})
 	return r
-}
-
-// goroutineID identifies the goroutine that is computing an inheritance
-// interface, so that a class that reaches itself through its own supertypes
-// sees the empty placeholder on that goroutine only. It runs on cache misses.
-func goroutineID() uint64 {
-	var buf [64]byte
-	n := runtime.Stack(buf[:], false)
-	var id uint64
-	for _, c := range buf[len("goroutine "):n] {
-		if c < '0' || c > '9' {
-			break
-		}
-		id = id*10 + uint64(c-'0')
-	}
-	return id
 }
 
 // AllSupertypes publishes the converted slice once: callers share it and must not modify it.

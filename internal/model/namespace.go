@@ -90,15 +90,15 @@ func (this *namespaceBuilderObj) CreateImportNamespaceForDirective(combinators [
 	var exportedNames *rtOrderedMap[string, Element] = this.self._getExportMapping(importedLibrary)
 	exportedNames = this.self._applyCombinators(exportedNames, combinators)
 	{
-		_s556 := func() *string {
-			if _t557 := prefix; _t557 != nil {
-				return _t557.Name()
+		_s550 := func() *string {
+			if _t551 := prefix; _t551 != nil {
+				return _t551.Name()
 			}
 			return nil
 		}()
-		_ = _s556
-		if _s556 != nil {
-			var name string = (*_s556)
+		_ = _s550
+		if _s550 != nil {
+			var name string = (*_s550)
 			return NewPrefixedNamespace(name, exportedNames)
 		}
 	}
@@ -107,31 +107,40 @@ func (this *namespaceBuilderObj) CreateImportNamespaceForDirective(combinators [
 
 func (this *namespaceBuilderObj) CreatePublicNamespaceForLibrary(library LibraryElementImpl) Namespace {
 	var definedNames *rtOrderedMap[string, Element] = rtNewOrderedMap[string, Element]()
-	for _, element := range rtConvSlice[ClassElementImpl, ClassElement](library.Classes()) {
+	for _, _cv1 := range library.Classes() {
+		element := any(_cv1).(ClassElementImpl)
 		this.self._addIfPublic(definedNames, element)
 	}
-	for _, element := range rtConvSlice[EnumElementImpl, EnumElement](library.Enums()) {
+	for _, _cv2 := range library.Enums() {
+		element := any(_cv2).(EnumElementImpl)
 		this.self._addIfPublic(definedNames, element)
 	}
-	for _, element := range rtConvSlice[ExtensionElementImpl, ExtensionElement](library.Extensions()) {
+	for _, _cv3 := range library.Extensions() {
+		element := any(_cv3).(ExtensionElementImpl)
 		this.self._addIfPublic(definedNames, element)
 	}
-	for _, element := range rtConvSlice[ExtensionTypeElementImpl, ExtensionTypeElement](library.ExtensionTypes()) {
+	for _, _cv4 := range library.ExtensionTypes() {
+		element := any(_cv4).(ExtensionTypeElementImpl)
 		this.self._addIfPublic(definedNames, element)
 	}
-	for _, element := range rtConvSlice[GetterElementImpl, GetterElement](library.Getters()) {
+	for _, _cv5 := range library.Getters() {
+		element := any(_cv5).(GetterElementImpl)
 		this.self._addIfPublic(definedNames, element)
 	}
-	for _, element := range rtConvSlice[MixinElementImpl, MixinElement](library.Mixins()) {
+	for _, _cv6 := range library.Mixins() {
+		element := any(_cv6).(MixinElementImpl)
 		this.self._addIfPublic(definedNames, element)
 	}
-	for _, element := range rtConvSlice[SetterElementImpl, SetterElement](library.Setters()) {
+	for _, _cv7 := range library.Setters() {
+		element := any(_cv7).(SetterElementImpl)
 		this.self._addIfPublic(definedNames, element)
 	}
-	for _, element := range rtConvSlice[TopLevelFunctionElementImpl, TopLevelFunctionElement](library.TopLevelFunctions()) {
+	for _, _cv8 := range library.TopLevelFunctions() {
+		element := any(_cv8).(TopLevelFunctionElementImpl)
 		this.self._addIfPublic(definedNames, element)
 	}
-	for _, element := range rtConvSlice[TypeAliasElementImpl, TypeAliasElement](library.TypeAliases()) {
+	for _, _cv9 := range library.TypeAliases() {
+		element := any(_cv9).(TypeAliasElementImpl)
 		this.self._addIfPublic(definedNames, element)
 	}
 	if library.IsDartCore() {
@@ -167,13 +176,13 @@ func (this *namespaceBuilderObj) _getExportMapping(library LibraryElementImpl) *
 
 func (this *namespaceBuilderObj) _hide(definedNames *rtOrderedMap[string, Element], hiddenNames []string) *rtOrderedMap[string, Element] {
 	var newNames *rtOrderedMap[string, Element] = func() *rtOrderedMap[string, Element] {
-		_m558 := rtNewOrderedMap[string, Element]()
+		_m552 := rtNewOrderedMap[string, Element]()
 		{
-			for _, _e559 := range definedNames.Entries() {
-				_m558.Put(_e559.Key, _e559.Value)
+			for _, _e553 := range definedNames.Entries() {
+				_m552.Put(_e553.Key, _e553.Value)
 			}
 		}
-		return _m558
+		return _m552
 	}()
 	for _, name := range hiddenNames {
 		newNames.Remove(name)

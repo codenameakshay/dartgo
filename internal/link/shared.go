@@ -1,0 +1,96 @@
+package link
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"fmt"
+	"maps"
+	"slices"
+	"strings"
+
+	"github.com/codenameakshay/dartgo/internal/libgraph"
+	. "github.com/codenameakshay/dartgo/internal/model"
+)
+
+// Shared keeps the cycles linked by earlier contexts of one run, so a later context that
+// reaches a cycle with the same sources, language versions, feature sets and
+// dependencies (and the same SDK and declared variables) reuses its elements instead of
+// linking it again. Contexts must link and resolve one after the other: the factory's
+// reference tree is only read while one context's cycles run.
+type Shared struct {
+	factory  *Factory
+	declared string
+	sdk      string
+	cycles   map[string][]LibraryElementImpl
+	uriKey   map[string]string
+	reused   int
+}
+
+// Reused counts the cycles that contexts took from the store instead of linking.
+func (s *Shared) Reused() int { return s.reused }
+
+// NewShared is an empty store.
+func NewShared() *Shared {
+	return &Shared{cycles: map[string][]LibraryElementImpl{}, uriKey: map[string]string{}}
+}
+
+func declaredKey(declared map[string]string) string {
+	var b strings.Builder
+	for _, k := range slices.Sorted(maps.Keys(declared)) {
+		fmt.Fprintf(&b, "%q=%q;", k, declared[k])
+	}
+	return b.String()
+}
+
+// cycleKeys is the reuse key of every cycle of g, by cycle. Dependencies come first in
+// g.Cycles, so a cycle's key can fold in the keys of the cycles it imports.
+func cycleKeys(g *libgraph.Graph) map[*libgraph.Cycle]string {
+	keys := make(map[*libgraph.Cycle]string, len(g.Cycles))
+	for _, c := range g.Cycles {
+		h := sha256.New()
+		for _, lib := range c.Libraries {
+			for _, f := range libgraph.FileKinds(lib) {
+				fmt.Fprintf(h, "%s\x00%s\x00%x\x00%v\x00%v\x00", f.URIString(), f.Path, f.Hash, f.Exists, f.Lang)
+				if f.Override != nil {
+					fmt.Fprintf(h, "%v", *f.Override)
+				}
+				if f.Features != nil {
+					h.Write([]byte(f.Features.Key()))
+				}
+				h.Write([]byte{1})
+			}
+		}
+		deps := make([]string, 0, len(c.Deps))
+		for _, d := range c.Deps {
+			deps = append(deps, keys[d])
+		}
+		slices.Sort(deps)
+		for _, d := range deps {
+			h.Write([]byte(d))
+		}
+		keys[c] = hex.EncodeToString(h.Sum(nil))
+	}
+	return keys
+}
+
+// factoryFor is the shared factory when g can use it: its SDK and declared variables
+// match the store's and none of its library URIs is already linked from other sources.
+// Otherwise it is a private one, and nothing of g is recorded.
+func (s *Shared) factoryFor(g *libgraph.Graph, keys map[*libgraph.Cycle]string) (*Factory, bool) {
+	declared, sdk := declaredKey(g.Ctx.Declared), fmt.Sprint(g.Ctx.SDK.Dir, g.Ctx.SDK.Embedder)
+	if s.factory == nil {
+		s.factory, s.declared, s.sdk = NewFactory(g.Ctx.Declared), declared, sdk
+		return s.factory, true
+	}
+	if s.declared != declared || s.sdk != sdk {
+		return NewFactory(g.Ctx.Declared), false
+	}
+	for _, c := range g.Cycles {
+		for _, lib := range c.Libraries {
+			if k, ok := s.uriKey[lib.URIString()]; ok && k != keys[c] {
+				return NewFactory(g.Ctx.Declared), false
+			}
+		}
+	}
+	return s.factory, true
+}

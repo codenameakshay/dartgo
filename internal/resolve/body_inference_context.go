@@ -160,7 +160,7 @@ func (this *bodyInferenceContextObj) _clampToContextType(T TypeImpl) TypeImpl {
 	if R == nil {
 		return T
 	}
-	if rtIs[VoidType](R) || this.f_isAsync && rtIs[InterfaceTypeImpl](R) && R.(InterfaceTypeImpl).IsDartAsyncFutureOr() && rtIs[VoidType](rtConvSlice[TypeImpl, DartType](R.(InterfaceTypeImpl).TypeArguments())[0]) {
+	if rtIs[VoidType](R) || this.f_isAsync && rtIs[InterfaceTypeImpl](R) && R.(InterfaceTypeImpl).IsDartAsyncFutureOr() && rtIs[VoidType](any(R.(InterfaceTypeImpl).TypeArguments()[0]).(TypeImpl)) {
 		return VoidTypeImpl_instance
 	}
 	if this.f__typeSystem.IsSubtypeOf(T, R) {

@@ -71,10 +71,10 @@ func (this *classHierarchyTestObj) _assertErrors(errors []ClassHierarchyError, e
 func (this *classHierarchyTestObj) _assertInterfaces(interfaces []InterfaceType, expected []string) {
 	var interfacesStr []string = rtCopy(rtMapSeq(interfaces, this.self._interfaceString))
 	Expect(interfacesStr, UnorderedEquals(func() []any {
-		var _l665 []any
-		_l665 = append(_l665, "Object")
-		_l665 = append(_l665, rtConvSlice[any, string](expected)...)
-		return _l665
+		var _l659 []any
+		_l659 = append(_l659, "Object")
+		_l659 = append(_l659, rtConvSlice[any, string](expected)...)
+		return _l659
 	}()), nil)
 }
 

@@ -32,11 +32,12 @@ func (this *superConstructorResolverObj) Perform() {
 	for _, builder := range this.f__linker.BuilderList() {
 		for _, interfaceElement := range func() []InterfaceElementImpl {
 			var _l210 []InterfaceElementImpl
-			_l210 = append(_l210, rtConvSlice[InterfaceElementImpl, ClassElementImpl](rtConvSlice[ClassElementImpl, ClassElement](builder.Element().Classes()))...)
-			_l210 = append(_l210, rtConvSlice[InterfaceElementImpl, EnumElementImpl](rtConvSlice[EnumElementImpl, EnumElement](builder.Element().Enums()))...)
+			_l210 = append(_l210, rtConvSlice[InterfaceElementImpl, ClassElement](builder.Element().Classes())...)
+			_l210 = append(_l210, rtConvSlice[InterfaceElementImpl, EnumElement](builder.Element().Enums())...)
 			return _l210
 		}() {
-			for _, constructorElement := range rtConvSlice[ConstructorElementImpl, ConstructorElement](interfaceElement.Constructors()) {
+			for _, _cv1 := range interfaceElement.Constructors() {
+				constructorElement := any(_cv1).(ConstructorElementImpl)
 				this.self._constructor(interfaceElement, constructorElement)
 			}
 		}
@@ -79,7 +80,8 @@ func (this *superConstructorResolverObj) _constructor(interfaceElement Interface
 		}
 	}
 	_ = handleInitializers
-	for _, fragment := range rtConvSlice[ConstructorFragmentImpl, Fragment](element.Fragments()) {
+	for _, _cv2 := range element.Fragments() {
+		fragment := any(_cv2).(ConstructorFragmentImpl)
 		var node ASTAstNode = this.f__linker.GetLinkingNode(fragment)
 		if rtIs[ConstructorDeclaration](node) {
 			handleInitializers(node.(ConstructorDeclaration).Initializers().Slice())

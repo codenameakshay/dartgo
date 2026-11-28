@@ -155,7 +155,8 @@ func (this *interfacesMergerObj) Add(type_ InterfaceTypeImpl) {
 
 func (this *interfacesMergerObj) AddWithSupertypes(type_ InterfaceTypeImpl) {
 	if type_ != nil {
-		for _, superType := range rtConvSlice[InterfaceTypeImpl, InterfaceType](type_.AllSupertypes()) {
+		for _, _cv1 := range type_.AllSupertypes() {
+			superType := any(_cv1).(InterfaceTypeImpl)
 			this.self.Add(superType)
 		}
 		this.self.Add(type_)

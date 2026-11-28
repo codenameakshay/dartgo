@@ -593,7 +593,7 @@ func (this *resolutionVisitorObj) VisitGenericFunctionType(node GenericFunctionT
 		}
 		return this.f__typeProvider.DynamicType().(TypeImpl)
 	}())
-	var type_ FunctionTypeImpl = NewFunctionTypeImpl(nil, rtConvSlice[InternalFormalParameterElement, FormalParameterElementImpl](rtConvSlice[FormalParameterElementImpl, FormalParameterElement](element.FormalParameters())), this.self._getNullability(node.Question() != nil), element.ReturnType().(TypeImpl), rtConvSlice[TypeParameterElementImpl, TypeParameterElement](element.TypeParameters()))
+	var type_ FunctionTypeImpl = NewFunctionTypeImpl(nil, rtConvSlice[InternalFormalParameterElement, FormalParameterElement](element.FormalParameters()), this.self._getNullability(node.Question() != nil), element.ReturnType().(TypeImpl), rtConvSlice[TypeParameterElementImpl, TypeParameterElement](element.TypeParameters()))
 	element.SetType(type_)
 	node.SetType(type_)
 }

@@ -153,23 +153,23 @@ func (this *greatestLowerBoundHelperObj) GetGreatestLowerBound(T1 TypeImpl, T2 T
 		return T2
 	}
 	if rtIs[InterfaceTypeImpl](T1) && T1.(InterfaceTypeImpl).IsDartAsyncFutureOr() {
-		var S1 TypeImpl = rtConvSlice[TypeImpl, DartType](T1.(InterfaceTypeImpl).TypeArguments())[0]
+		var S1 TypeImpl = any(T1.(InterfaceTypeImpl).TypeArguments()[0]).(TypeImpl)
 		if rtIs[InterfaceTypeImpl](T2) && T2.(InterfaceTypeImpl).IsDartAsyncFutureOr() {
-			var S2 TypeImpl = rtConvSlice[TypeImpl, DartType](T2.(InterfaceTypeImpl).TypeArguments())[0]
+			var S2 TypeImpl = any(T2.(InterfaceTypeImpl).TypeArguments()[0]).(TypeImpl)
 			var S TypeImpl = this.self.GetGreatestLowerBound(S1, S2)
 			return this.self._typeProvider().FutureOrType(S).(InterfaceTypeImpl)
 		}
 		if rtIs[InterfaceTypeImpl](T2) && T2.(InterfaceTypeImpl).IsDartAsyncFuture() {
-			var S2 TypeImpl = rtConvSlice[TypeImpl, DartType](T2.(InterfaceTypeImpl).TypeArguments())[0]
+			var S2 TypeImpl = any(T2.(InterfaceTypeImpl).TypeArguments()[0]).(TypeImpl)
 			var S TypeImpl = this.self.GetGreatestLowerBound(S1, S2)
 			return this.self._typeProvider().FutureType(S).(InterfaceTypeImpl)
 		}
 		return this.self.GetGreatestLowerBound(S1, T2)
 	}
 	if rtIs[InterfaceTypeImpl](T2) && T2.(InterfaceTypeImpl).IsDartAsyncFutureOr() {
-		var S2 TypeImpl = rtConvSlice[TypeImpl, DartType](T2.(InterfaceTypeImpl).TypeArguments())[0]
+		var S2 TypeImpl = any(T2.(InterfaceTypeImpl).TypeArguments()[0]).(TypeImpl)
 		if rtIs[InterfaceTypeImpl](T1) && T1.(InterfaceTypeImpl).IsDartAsyncFuture() {
-			var S1 TypeImpl = rtConvSlice[TypeImpl, DartType](T1.(InterfaceTypeImpl).TypeArguments())[0]
+			var S1 TypeImpl = any(T1.(InterfaceTypeImpl).TypeArguments()[0]).(TypeImpl)
 			var S TypeImpl = this.self.GetGreatestLowerBound(S1, S2)
 			return this.self._typeProvider().FutureType(S).(InterfaceTypeImpl)
 		}

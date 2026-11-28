@@ -606,7 +606,13 @@ func (n *AdjacentStrings) NodeKind() NodeKind { return KindAdjacentStrings }
 
 func (n *AdjacentStrings) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *AdjacentStrings) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *AdjacentStrings) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *AdjacentStrings) isStringLiteral() {}
 
@@ -684,6 +690,20 @@ func (n *AdjacentStrings) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *AdjacentStrings) childrenInOrder() bool {
+	var c offsetOrder
+	for _, e := range n.strings.elems {
+		c.node(e)
+	}
+	return !c.unordered
+}
+
+func (n *AdjacentStrings) acceptChildren(visitor any) {
+	for _, e := range n.strings.elems {
+		e.Accept(visitor)
+	}
+}
+
 func (n *AdjacentStrings) ReplaceChild(old, replacement Node) {
 	if n.strings.replaceChild(old, replacement) {
 		return
@@ -738,7 +758,13 @@ func (n *Annotation) NodeKind() NodeKind { return KindAnnotation }
 
 func (n *Annotation) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *Annotation) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *Annotation) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *Annotation) AtSign() *scanner.Token { return n.atSign }
 
@@ -831,6 +857,44 @@ func (n *Annotation) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *Annotation) childrenInOrder() bool {
+	var c offsetOrder
+	if n.atSign != nil {
+		c.token(n.atSign)
+	}
+	if n.name != nil {
+		c.node(n.name)
+	}
+	if n.typeArguments != nil {
+		c.node(n.typeArguments)
+	}
+	if n.period != nil {
+		c.token(n.period)
+	}
+	if n.constructorName != nil {
+		c.node(n.constructorName)
+	}
+	if n.arguments != nil {
+		c.node(n.arguments)
+	}
+	return !c.unordered
+}
+
+func (n *Annotation) acceptChildren(visitor any) {
+	if n.name != nil {
+		n.name.Accept(visitor)
+	}
+	if n.typeArguments != nil {
+		n.typeArguments.Accept(visitor)
+	}
+	if n.constructorName != nil {
+		n.constructorName.Accept(visitor)
+	}
+	if n.arguments != nil {
+		n.arguments.Accept(visitor)
+	}
+}
+
 func (n *Annotation) ReplaceChild(old, replacement Node) {
 	if Node(n.name) == old {
 		n.SetName(replacement.(Identifier))
@@ -874,7 +938,13 @@ func (n *AnonymousBlockBody) NodeKind() NodeKind { return KindAnonymousBlockBody
 
 func (n *AnonymousBlockBody) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *AnonymousBlockBody) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *AnonymousBlockBody) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *AnonymousBlockBody) isAnonymousMethodBody() {}
 
@@ -911,6 +981,20 @@ func (n *AnonymousBlockBody) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *AnonymousBlockBody) childrenInOrder() bool {
+	var c offsetOrder
+	if n.block != nil {
+		c.node(n.block)
+	}
+	return !c.unordered
+}
+
+func (n *AnonymousBlockBody) acceptChildren(visitor any) {
+	if n.block != nil {
+		n.block.Accept(visitor)
+	}
+}
+
 func (n *AnonymousBlockBody) ReplaceChild(old, replacement Node) {
 	if Node(n.block) == old {
 		n.SetBlock(replacement.(*Block))
@@ -939,7 +1023,13 @@ func (n *AnonymousExpressionBody) NodeKind() NodeKind { return KindAnonymousExpr
 
 func (n *AnonymousExpressionBody) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *AnonymousExpressionBody) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *AnonymousExpressionBody) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *AnonymousExpressionBody) isAnonymousMethodBody() {}
 
@@ -981,6 +1071,23 @@ func (n *AnonymousExpressionBody) namedChildEntities() []Entity {
 		es = append(es, Entity{Name: "expression", Node: n.expression})
 	}
 	return es
+}
+
+func (n *AnonymousExpressionBody) childrenInOrder() bool {
+	var c offsetOrder
+	if n.functionDefinition != nil {
+		c.token(n.functionDefinition)
+	}
+	if n.expression != nil {
+		c.node(n.expression)
+	}
+	return !c.unordered
+}
+
+func (n *AnonymousExpressionBody) acceptChildren(visitor any) {
+	if n.expression != nil {
+		n.expression.Accept(visitor)
+	}
 }
 
 func (n *AnonymousExpressionBody) ReplaceChild(old, replacement Node) {
@@ -1036,7 +1143,13 @@ func (n *AnonymousMethodInvocation) NodeKind() NodeKind { return KindAnonymousMe
 
 func (n *AnonymousMethodInvocation) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *AnonymousMethodInvocation) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *AnonymousMethodInvocation) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *AnonymousMethodInvocation) isExpression() {}
 
@@ -1147,6 +1260,35 @@ func (n *AnonymousMethodInvocation) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *AnonymousMethodInvocation) childrenInOrder() bool {
+	var c offsetOrder
+	if n.target != nil {
+		c.node(n.target)
+	}
+	if n.operator != nil {
+		c.token(n.operator)
+	}
+	if n.parameters != nil {
+		c.node(n.parameters)
+	}
+	if n.body != nil {
+		c.node(n.body)
+	}
+	return !c.unordered
+}
+
+func (n *AnonymousMethodInvocation) acceptChildren(visitor any) {
+	if n.target != nil {
+		n.target.Accept(visitor)
+	}
+	if n.parameters != nil {
+		n.parameters.Accept(visitor)
+	}
+	if n.body != nil {
+		n.body.Accept(visitor)
+	}
+}
+
 func (n *AnonymousMethodInvocation) ReplaceChild(old, replacement Node) {
 	if Node(n.target) == old {
 		n.SetTarget(replacement.(Expression))
@@ -1183,7 +1325,13 @@ func (n *ArgumentList) NodeKind() NodeKind { return KindArgumentList }
 
 func (n *ArgumentList) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *ArgumentList) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *ArgumentList) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *ArgumentList) LeftParenthesis() *scanner.Token { return n.leftParenthesis }
 
@@ -1219,6 +1367,26 @@ func (n *ArgumentList) namedChildEntities() []Entity {
 		es = append(es, Entity{Name: "rightParenthesis", Token: n.rightParenthesis})
 	}
 	return es
+}
+
+func (n *ArgumentList) childrenInOrder() bool {
+	var c offsetOrder
+	if n.leftParenthesis != nil {
+		c.token(n.leftParenthesis)
+	}
+	for _, e := range n.arguments.elems {
+		c.node(e)
+	}
+	if n.rightParenthesis != nil {
+		c.token(n.rightParenthesis)
+	}
+	return !c.unordered
+}
+
+func (n *ArgumentList) acceptChildren(visitor any) {
+	for _, e := range n.arguments.elems {
+		e.Accept(visitor)
+	}
 }
 
 func (n *ArgumentList) ReplaceChild(old, replacement Node) {
@@ -1258,7 +1426,13 @@ func (n *AsExpression) NodeKind() NodeKind { return KindAsExpression }
 
 func (n *AsExpression) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *AsExpression) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *AsExpression) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *AsExpression) isExpression() {}
 
@@ -1346,6 +1520,29 @@ func (n *AsExpression) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *AsExpression) childrenInOrder() bool {
+	var c offsetOrder
+	if n.expression != nil {
+		c.node(n.expression)
+	}
+	if n.asOperator != nil {
+		c.token(n.asOperator)
+	}
+	if n.type_ != nil {
+		c.node(n.type_)
+	}
+	return !c.unordered
+}
+
+func (n *AsExpression) acceptChildren(visitor any) {
+	if n.expression != nil {
+		n.expression.Accept(visitor)
+	}
+	if n.type_ != nil {
+		n.type_.Accept(visitor)
+	}
+}
+
 func (n *AsExpression) ReplaceChild(old, replacement Node) {
 	if Node(n.expression) == old {
 		n.SetExpression(replacement.(Expression))
@@ -1389,7 +1586,13 @@ func (n *AssertInitializer) NodeKind() NodeKind { return KindAssertInitializer }
 
 func (n *AssertInitializer) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *AssertInitializer) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *AssertInitializer) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *AssertInitializer) isConstructorInitializer() {}
 
@@ -1458,6 +1661,38 @@ func (n *AssertInitializer) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *AssertInitializer) childrenInOrder() bool {
+	var c offsetOrder
+	if n.assertKeyword != nil {
+		c.token(n.assertKeyword)
+	}
+	if n.leftParenthesis != nil {
+		c.token(n.leftParenthesis)
+	}
+	if n.condition != nil {
+		c.node(n.condition)
+	}
+	if n.comma != nil {
+		c.token(n.comma)
+	}
+	if n.message != nil {
+		c.node(n.message)
+	}
+	if n.rightParenthesis != nil {
+		c.token(n.rightParenthesis)
+	}
+	return !c.unordered
+}
+
+func (n *AssertInitializer) acceptChildren(visitor any) {
+	if n.condition != nil {
+		n.condition.Accept(visitor)
+	}
+	if n.message != nil {
+		n.message.Accept(visitor)
+	}
+}
+
 func (n *AssertInitializer) ReplaceChild(old, replacement Node) {
 	if Node(n.condition) == old {
 		n.SetCondition(replacement.(Expression))
@@ -1503,7 +1738,13 @@ func (n *AssertStatement) NodeKind() NodeKind { return KindAssertStatement }
 
 func (n *AssertStatement) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *AssertStatement) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *AssertStatement) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *AssertStatement) isStatement() {}
 
@@ -1577,6 +1818,41 @@ func (n *AssertStatement) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *AssertStatement) childrenInOrder() bool {
+	var c offsetOrder
+	if n.assertKeyword != nil {
+		c.token(n.assertKeyword)
+	}
+	if n.leftParenthesis != nil {
+		c.token(n.leftParenthesis)
+	}
+	if n.condition != nil {
+		c.node(n.condition)
+	}
+	if n.comma != nil {
+		c.token(n.comma)
+	}
+	if n.message != nil {
+		c.node(n.message)
+	}
+	if n.rightParenthesis != nil {
+		c.token(n.rightParenthesis)
+	}
+	if n.semicolon != nil {
+		c.token(n.semicolon)
+	}
+	return !c.unordered
+}
+
+func (n *AssertStatement) acceptChildren(visitor any) {
+	if n.condition != nil {
+		n.condition.Accept(visitor)
+	}
+	if n.message != nil {
+		n.message.Accept(visitor)
+	}
+}
+
 func (n *AssertStatement) ReplaceChild(old, replacement Node) {
 	if Node(n.condition) == old {
 		n.SetCondition(replacement.(Expression))
@@ -1615,7 +1891,13 @@ func (n *AssignedVariablePattern) NodeKind() NodeKind { return KindAssignedVaria
 
 func (n *AssignedVariablePattern) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *AssignedVariablePattern) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *AssignedVariablePattern) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *AssignedVariablePattern) isVariablePattern() {}
 
@@ -1668,6 +1950,17 @@ func (n *AssignedVariablePattern) namedChildEntities() []Entity {
 		es = append(es, Entity{Name: "name", Token: n.name})
 	}
 	return es
+}
+
+func (n *AssignedVariablePattern) childrenInOrder() bool {
+	var c offsetOrder
+	if n.name != nil {
+		c.token(n.name)
+	}
+	return !c.unordered
+}
+
+func (n *AssignedVariablePattern) acceptChildren(visitor any) {
 }
 
 func (n *AssignedVariablePattern) ReplaceChild(old, replacement Node) {
@@ -1733,7 +2026,13 @@ func (n *AssignmentExpression) NodeKind() NodeKind { return KindAssignmentExpres
 
 func (n *AssignmentExpression) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *AssignmentExpression) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *AssignmentExpression) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *AssignmentExpression) isExpression() {}
 
@@ -1821,6 +2120,29 @@ func (n *AssignmentExpression) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *AssignmentExpression) childrenInOrder() bool {
+	var c offsetOrder
+	if n.leftHandSide != nil {
+		c.node(n.leftHandSide)
+	}
+	if n.operator != nil {
+		c.token(n.operator)
+	}
+	if n.rightHandSide != nil {
+		c.node(n.rightHandSide)
+	}
+	return !c.unordered
+}
+
+func (n *AssignmentExpression) acceptChildren(visitor any) {
+	if n.leftHandSide != nil {
+		n.leftHandSide.Accept(visitor)
+	}
+	if n.rightHandSide != nil {
+		n.rightHandSide.Accept(visitor)
+	}
+}
+
 func (n *AssignmentExpression) ReplaceChild(old, replacement Node) {
 	if Node(n.leftHandSide) == old {
 		n.SetLeftHandSide(replacement.(Expression))
@@ -1858,7 +2180,13 @@ func (n *AwaitExpression) NodeKind() NodeKind { return KindAwaitExpression }
 
 func (n *AwaitExpression) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *AwaitExpression) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *AwaitExpression) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *AwaitExpression) isExpression() {}
 
@@ -1934,6 +2262,23 @@ func (n *AwaitExpression) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *AwaitExpression) childrenInOrder() bool {
+	var c offsetOrder
+	if n.awaitKeyword != nil {
+		c.token(n.awaitKeyword)
+	}
+	if n.expression != nil {
+		c.node(n.expression)
+	}
+	return !c.unordered
+}
+
+func (n *AwaitExpression) acceptChildren(visitor any) {
+	if n.expression != nil {
+		n.expression.Accept(visitor)
+	}
+}
+
 func (n *AwaitExpression) ReplaceChild(old, replacement Node) {
 	if Node(n.expression) == old {
 		n.SetExpression(replacement.(Expression))
@@ -1982,7 +2327,13 @@ func (n *BinaryExpression) NodeKind() NodeKind { return KindBinaryExpression }
 
 func (n *BinaryExpression) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *BinaryExpression) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *BinaryExpression) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *BinaryExpression) isExpression() {}
 
@@ -2070,6 +2421,29 @@ func (n *BinaryExpression) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *BinaryExpression) childrenInOrder() bool {
+	var c offsetOrder
+	if n.leftOperand != nil {
+		c.node(n.leftOperand)
+	}
+	if n.operator != nil {
+		c.token(n.operator)
+	}
+	if n.rightOperand != nil {
+		c.node(n.rightOperand)
+	}
+	return !c.unordered
+}
+
+func (n *BinaryExpression) acceptChildren(visitor any) {
+	if n.leftOperand != nil {
+		n.leftOperand.Accept(visitor)
+	}
+	if n.rightOperand != nil {
+		n.rightOperand.Accept(visitor)
+	}
+}
+
 func (n *BinaryExpression) ReplaceChild(old, replacement Node) {
 	if Node(n.leftOperand) == old {
 		n.SetLeftOperand(replacement.(Expression))
@@ -2101,7 +2475,13 @@ func (n *BlockClassBody) NodeKind() NodeKind { return KindBlockClassBody }
 
 func (n *BlockClassBody) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *BlockClassBody) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *BlockClassBody) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *BlockClassBody) isClassBody() {}
 
@@ -2141,6 +2521,26 @@ func (n *BlockClassBody) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *BlockClassBody) childrenInOrder() bool {
+	var c offsetOrder
+	if n.leftBracket != nil {
+		c.token(n.leftBracket)
+	}
+	for _, e := range n.members.elems {
+		c.node(e)
+	}
+	if n.rightBracket != nil {
+		c.token(n.rightBracket)
+	}
+	return !c.unordered
+}
+
+func (n *BlockClassBody) acceptChildren(visitor any) {
+	for _, e := range n.members.elems {
+		e.Accept(visitor)
+	}
+}
+
 func (n *BlockClassBody) ReplaceChild(old, replacement Node) {
 	if n.members.replaceChild(old, replacement) {
 		return
@@ -2171,7 +2571,13 @@ func (n *BlockEnumBody) NodeKind() NodeKind { return KindBlockEnumBody }
 
 func (n *BlockEnumBody) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *BlockEnumBody) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *BlockEnumBody) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *BlockEnumBody) isEnumBody() {}
 
@@ -2221,6 +2627,35 @@ func (n *BlockEnumBody) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *BlockEnumBody) childrenInOrder() bool {
+	var c offsetOrder
+	if n.leftBracket != nil {
+		c.token(n.leftBracket)
+	}
+	for _, e := range n.constants.elems {
+		c.node(e)
+	}
+	if n.semicolon != nil {
+		c.token(n.semicolon)
+	}
+	for _, e := range n.members.elems {
+		c.node(e)
+	}
+	if n.rightBracket != nil {
+		c.token(n.rightBracket)
+	}
+	return !c.unordered
+}
+
+func (n *BlockEnumBody) acceptChildren(visitor any) {
+	for _, e := range n.constants.elems {
+		e.Accept(visitor)
+	}
+	for _, e := range n.members.elems {
+		e.Accept(visitor)
+	}
+}
+
 func (n *BlockEnumBody) ReplaceChild(old, replacement Node) {
 	if n.constants.replaceChild(old, replacement) {
 		return
@@ -2263,7 +2698,13 @@ func (n *BlockFunctionBody) NodeKind() NodeKind { return KindBlockFunctionBody }
 
 func (n *BlockFunctionBody) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *BlockFunctionBody) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *BlockFunctionBody) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *BlockFunctionBody) isFunctionBody() {}
 
@@ -2324,6 +2765,26 @@ func (n *BlockFunctionBody) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *BlockFunctionBody) childrenInOrder() bool {
+	var c offsetOrder
+	if n.keyword != nil {
+		c.token(n.keyword)
+	}
+	if n.star != nil {
+		c.token(n.star)
+	}
+	if n.block != nil {
+		c.node(n.block)
+	}
+	return !c.unordered
+}
+
+func (n *BlockFunctionBody) acceptChildren(visitor any) {
+	if n.block != nil {
+		n.block.Accept(visitor)
+	}
+}
+
 func (n *BlockFunctionBody) ReplaceChild(old, replacement Node) {
 	if Node(n.block) == old {
 		n.SetBlock(replacement.(*Block))
@@ -2356,7 +2817,13 @@ func (n *Block) NodeKind() NodeKind { return KindBlock }
 
 func (n *Block) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *Block) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *Block) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *Block) isStatement() {}
 
@@ -2396,6 +2863,26 @@ func (n *Block) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *Block) childrenInOrder() bool {
+	var c offsetOrder
+	if n.leftBracket != nil {
+		c.token(n.leftBracket)
+	}
+	for _, e := range n.statements.elems {
+		c.node(e)
+	}
+	if n.rightBracket != nil {
+		c.token(n.rightBracket)
+	}
+	return !c.unordered
+}
+
+func (n *Block) acceptChildren(visitor any) {
+	for _, e := range n.statements.elems {
+		e.Accept(visitor)
+	}
+}
+
 func (n *Block) ReplaceChild(old, replacement Node) {
 	if n.statements.replaceChild(old, replacement) {
 		return
@@ -2425,7 +2912,13 @@ func (n *BooleanLiteral) NodeKind() NodeKind { return KindBooleanLiteral }
 
 func (n *BooleanLiteral) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *BooleanLiteral) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *BooleanLiteral) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *BooleanLiteral) isLiteral() {}
 
@@ -2493,6 +2986,17 @@ func (n *BooleanLiteral) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *BooleanLiteral) childrenInOrder() bool {
+	var c offsetOrder
+	if n.literal != nil {
+		c.token(n.literal)
+	}
+	return !c.unordered
+}
+
+func (n *BooleanLiteral) acceptChildren(visitor any) {
+}
+
 func (n *BooleanLiteral) ReplaceChild(old, replacement Node) {
 	rejectReplacement(old, replacement)
 }
@@ -2524,7 +3028,13 @@ func (n *BreakStatement) NodeKind() NodeKind { return KindBreakStatement }
 
 func (n *BreakStatement) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *BreakStatement) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *BreakStatement) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *BreakStatement) isStatement() {}
 
@@ -2571,6 +3081,26 @@ func (n *BreakStatement) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *BreakStatement) childrenInOrder() bool {
+	var c offsetOrder
+	if n.breakKeyword != nil {
+		c.token(n.breakKeyword)
+	}
+	if n.label != nil {
+		c.node(n.label)
+	}
+	if n.semicolon != nil {
+		c.token(n.semicolon)
+	}
+	return !c.unordered
+}
+
+func (n *BreakStatement) acceptChildren(visitor any) {
+	if n.label != nil {
+		n.label.Accept(visitor)
+	}
+}
+
 func (n *BreakStatement) ReplaceChild(old, replacement Node) {
 	if Node(n.label) == old {
 		n.SetLabel(replacement.(*LabelReference))
@@ -2604,7 +3134,13 @@ func (n *CascadeExpression) NodeKind() NodeKind { return KindCascadeExpression }
 
 func (n *CascadeExpression) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *CascadeExpression) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *CascadeExpression) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *CascadeExpression) isExpression() {}
 
@@ -2683,6 +3219,26 @@ func (n *CascadeExpression) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *CascadeExpression) childrenInOrder() bool {
+	var c offsetOrder
+	if n.target != nil {
+		c.node(n.target)
+	}
+	for _, e := range n.cascadeSections.elems {
+		c.node(e)
+	}
+	return !c.unordered
+}
+
+func (n *CascadeExpression) acceptChildren(visitor any) {
+	if n.target != nil {
+		n.target.Accept(visitor)
+	}
+	for _, e := range n.cascadeSections.elems {
+		e.Accept(visitor)
+	}
+}
+
 func (n *CascadeExpression) ReplaceChild(old, replacement Node) {
 	if Node(n.target) == old {
 		n.SetTarget(replacement.(Expression))
@@ -2719,7 +3275,13 @@ func (n *CaseClause) NodeKind() NodeKind { return KindCaseClause }
 
 func (n *CaseClause) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *CaseClause) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *CaseClause) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *CaseClause) CaseKeyword() *scanner.Token { return n.caseKeyword }
 
@@ -2757,6 +3319,23 @@ func (n *CaseClause) namedChildEntities() []Entity {
 		es = append(es, Entity{Name: "guardedPattern", Node: n.guardedPattern})
 	}
 	return es
+}
+
+func (n *CaseClause) childrenInOrder() bool {
+	var c offsetOrder
+	if n.caseKeyword != nil {
+		c.token(n.caseKeyword)
+	}
+	if n.guardedPattern != nil {
+		c.node(n.guardedPattern)
+	}
+	return !c.unordered
+}
+
+func (n *CaseClause) acceptChildren(visitor any) {
+	if n.guardedPattern != nil {
+		n.guardedPattern.Accept(visitor)
+	}
 }
 
 func (n *CaseClause) ReplaceChild(old, replacement Node) {
@@ -2797,7 +3376,13 @@ func (n *CastPattern) NodeKind() NodeKind { return KindCastPattern }
 
 func (n *CastPattern) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *CastPattern) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *CastPattern) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *CastPattern) isDartPattern() {}
 
@@ -2861,6 +3446,29 @@ func (n *CastPattern) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *CastPattern) childrenInOrder() bool {
+	var c offsetOrder
+	if n.pattern != nil {
+		c.node(n.pattern)
+	}
+	if n.asToken != nil {
+		c.token(n.asToken)
+	}
+	if n.type_ != nil {
+		c.node(n.type_)
+	}
+	return !c.unordered
+}
+
+func (n *CastPattern) acceptChildren(visitor any) {
+	if n.pattern != nil {
+		n.pattern.Accept(visitor)
+	}
+	if n.type_ != nil {
+		n.type_.Accept(visitor)
+	}
+}
+
 func (n *CastPattern) ReplaceChild(old, replacement Node) {
 	if Node(n.pattern) == old {
 		n.SetPattern(replacement.(DartPattern))
@@ -2916,7 +3524,13 @@ func (n *CatchClause) NodeKind() NodeKind { return KindCatchClause }
 
 func (n *CatchClause) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *CatchClause) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *CatchClause) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *CatchClause) OnKeyword() *scanner.Token { return n.onKeyword }
 
@@ -3036,6 +3650,53 @@ func (n *CatchClause) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *CatchClause) childrenInOrder() bool {
+	var c offsetOrder
+	if n.onKeyword != nil {
+		c.token(n.onKeyword)
+	}
+	if n.exceptionType != nil {
+		c.node(n.exceptionType)
+	}
+	if n.catchKeyword != nil {
+		c.token(n.catchKeyword)
+	}
+	if n.leftParenthesis != nil {
+		c.token(n.leftParenthesis)
+	}
+	if n.exceptionParameter != nil {
+		c.node(n.exceptionParameter)
+	}
+	if n.comma != nil {
+		c.token(n.comma)
+	}
+	if n.stackTraceParameter != nil {
+		c.node(n.stackTraceParameter)
+	}
+	if n.rightParenthesis != nil {
+		c.token(n.rightParenthesis)
+	}
+	if n.body != nil {
+		c.node(n.body)
+	}
+	return !c.unordered
+}
+
+func (n *CatchClause) acceptChildren(visitor any) {
+	if n.exceptionType != nil {
+		n.exceptionType.Accept(visitor)
+	}
+	if n.exceptionParameter != nil {
+		n.exceptionParameter.Accept(visitor)
+	}
+	if n.stackTraceParameter != nil {
+		n.stackTraceParameter.Accept(visitor)
+	}
+	if n.body != nil {
+		n.body.Accept(visitor)
+	}
+}
+
 func (n *CatchClause) ReplaceChild(old, replacement Node) {
 	if Node(n.exceptionType) == old {
 		n.SetExceptionType(replacement.(TypeAnnotation))
@@ -3080,7 +3741,13 @@ func (n *CatchClauseParameter) NodeKind() NodeKind { return KindCatchClauseParam
 
 func (n *CatchClauseParameter) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *CatchClauseParameter) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *CatchClauseParameter) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *CatchClauseParameter) Name() *scanner.Token { return n.name }
 
@@ -3106,6 +3773,17 @@ func (n *CatchClauseParameter) namedChildEntities() []Entity {
 		es = append(es, Entity{Name: "name", Token: n.name})
 	}
 	return es
+}
+
+func (n *CatchClauseParameter) childrenInOrder() bool {
+	var c offsetOrder
+	if n.name != nil {
+		c.token(n.name)
+	}
+	return !c.unordered
+}
+
+func (n *CatchClauseParameter) acceptChildren(visitor any) {
 }
 
 func (n *CatchClauseParameter) ReplaceChild(old, replacement Node) {
@@ -3193,7 +3871,13 @@ func (n *ClassDeclaration) NodeKind() NodeKind { return KindClassDeclaration }
 
 func (n *ClassDeclaration) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *ClassDeclaration) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *ClassDeclaration) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *ClassDeclaration) isCompilationUnitMember() {}
 
@@ -3400,6 +4084,86 @@ func (n *ClassDeclaration) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *ClassDeclaration) childrenInOrder() bool {
+	var c offsetOrder
+	if n.documentationComment != nil {
+		c.node(n.documentationComment)
+	}
+	for _, e := range n.metadata.elems {
+		c.node(e)
+	}
+	if n.augmentKeyword != nil {
+		c.token(n.augmentKeyword)
+	}
+	if n.abstractKeyword != nil {
+		c.token(n.abstractKeyword)
+	}
+	if n.sealedKeyword != nil {
+		c.token(n.sealedKeyword)
+	}
+	if n.baseKeyword != nil {
+		c.token(n.baseKeyword)
+	}
+	if n.interfaceKeyword != nil {
+		c.token(n.interfaceKeyword)
+	}
+	if n.finalKeyword != nil {
+		c.token(n.finalKeyword)
+	}
+	if n.mixinKeyword != nil {
+		c.token(n.mixinKeyword)
+	}
+	if n.classKeyword != nil {
+		c.token(n.classKeyword)
+	}
+	if n.namePart != nil {
+		c.node(n.namePart)
+	}
+	if n.extendsClause != nil {
+		c.node(n.extendsClause)
+	}
+	if n.withClause != nil {
+		c.node(n.withClause)
+	}
+	if n.implementsClause != nil {
+		c.node(n.implementsClause)
+	}
+	if n.nativeClause != nil {
+		c.node(n.nativeClause)
+	}
+	if n.body != nil {
+		c.node(n.body)
+	}
+	return !c.unordered
+}
+
+func (n *ClassDeclaration) acceptChildren(visitor any) {
+	if n.documentationComment != nil {
+		n.documentationComment.Accept(visitor)
+	}
+	for _, e := range n.metadata.elems {
+		e.Accept(visitor)
+	}
+	if n.namePart != nil {
+		n.namePart.Accept(visitor)
+	}
+	if n.extendsClause != nil {
+		n.extendsClause.Accept(visitor)
+	}
+	if n.withClause != nil {
+		n.withClause.Accept(visitor)
+	}
+	if n.implementsClause != nil {
+		n.implementsClause.Accept(visitor)
+	}
+	if n.nativeClause != nil {
+		n.nativeClause.Accept(visitor)
+	}
+	if n.body != nil {
+		n.body.Accept(visitor)
+	}
+}
+
 func (n *ClassDeclaration) ReplaceChild(old, replacement Node) {
 	if Node(n.documentationComment) == old {
 		n.SetDocumentationComment(replacement.(*Comment))
@@ -3507,7 +4271,13 @@ func (n *ClassTypeAlias) NodeKind() NodeKind { return KindClassTypeAlias }
 
 func (n *ClassTypeAlias) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *ClassTypeAlias) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *ClassTypeAlias) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *ClassTypeAlias) isTypeAlias() {}
 
@@ -3709,6 +4479,83 @@ func (n *ClassTypeAlias) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *ClassTypeAlias) childrenInOrder() bool {
+	var c offsetOrder
+	if n.documentationComment != nil {
+		c.node(n.documentationComment)
+	}
+	for _, e := range n.metadata.elems {
+		c.node(e)
+	}
+	if n.augmentKeyword != nil {
+		c.token(n.augmentKeyword)
+	}
+	if n.abstractKeyword != nil {
+		c.token(n.abstractKeyword)
+	}
+	if n.sealedKeyword != nil {
+		c.token(n.sealedKeyword)
+	}
+	if n.baseKeyword != nil {
+		c.token(n.baseKeyword)
+	}
+	if n.interfaceKeyword != nil {
+		c.token(n.interfaceKeyword)
+	}
+	if n.finalKeyword != nil {
+		c.token(n.finalKeyword)
+	}
+	if n.mixinKeyword != nil {
+		c.token(n.mixinKeyword)
+	}
+	if n.typedefKeyword != nil {
+		c.token(n.typedefKeyword)
+	}
+	if n.name != nil {
+		c.token(n.name)
+	}
+	if n.typeParameters != nil {
+		c.node(n.typeParameters)
+	}
+	if n.equals != nil {
+		c.token(n.equals)
+	}
+	if n.superclass != nil {
+		c.node(n.superclass)
+	}
+	if n.withClause != nil {
+		c.node(n.withClause)
+	}
+	if n.implementsClause != nil {
+		c.node(n.implementsClause)
+	}
+	if n.semicolon != nil {
+		c.token(n.semicolon)
+	}
+	return !c.unordered
+}
+
+func (n *ClassTypeAlias) acceptChildren(visitor any) {
+	if n.documentationComment != nil {
+		n.documentationComment.Accept(visitor)
+	}
+	for _, e := range n.metadata.elems {
+		e.Accept(visitor)
+	}
+	if n.typeParameters != nil {
+		n.typeParameters.Accept(visitor)
+	}
+	if n.superclass != nil {
+		n.superclass.Accept(visitor)
+	}
+	if n.withClause != nil {
+		n.withClause.Accept(visitor)
+	}
+	if n.implementsClause != nil {
+		n.implementsClause.Accept(visitor)
+	}
+}
+
 func (n *ClassTypeAlias) ReplaceChild(old, replacement Node) {
 	if Node(n.documentationComment) == old {
 		n.SetDocumentationComment(replacement.(*Comment))
@@ -3766,7 +4613,13 @@ func (n *Comment) NodeKind() NodeKind { return KindComment }
 
 func (n *Comment) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *Comment) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *Comment) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *Comment) Tokens() []*scanner.Token { return n.tokens }
 
@@ -3807,6 +4660,23 @@ func (n *Comment) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *Comment) childrenInOrder() bool {
+	var c offsetOrder
+	for _, e := range n.references.elems {
+		c.node(e)
+	}
+	for _, t := range n.tokens {
+		c.token(t)
+	}
+	return !c.unordered
+}
+
+func (n *Comment) acceptChildren(visitor any) {
+	for _, e := range n.references.elems {
+		e.Accept(visitor)
+	}
+}
+
 func (n *Comment) ReplaceChild(old, replacement Node) {
 	if n.references.replaceChild(old, replacement) {
 		return
@@ -3836,7 +4706,13 @@ func (n *CommentReference) NodeKind() NodeKind { return KindCommentReference }
 
 func (n *CommentReference) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *CommentReference) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *CommentReference) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *CommentReference) NewKeyword() *scanner.Token { return n.newKeyword }
 
@@ -3879,6 +4755,23 @@ func (n *CommentReference) namedChildEntities() []Entity {
 		es = append(es, Entity{Name: "expression", Node: n.expression})
 	}
 	return es
+}
+
+func (n *CommentReference) childrenInOrder() bool {
+	var c offsetOrder
+	if n.newKeyword != nil {
+		c.token(n.newKeyword)
+	}
+	if n.expression != nil {
+		c.node(n.expression)
+	}
+	return !c.unordered
+}
+
+func (n *CommentReference) acceptChildren(visitor any) {
+	if n.expression != nil {
+		n.expression.Accept(visitor)
+	}
 }
 
 func (n *CommentReference) ReplaceChild(old, replacement Node) {
@@ -3933,7 +4826,13 @@ func (n *CompilationUnit) NodeKind() NodeKind { return KindCompilationUnit }
 
 func (n *CompilationUnit) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *CompilationUnit) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *CompilationUnit) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *CompilationUnit) BeginToken() *scanner.Token { return n.beginToken }
 
@@ -3980,6 +4879,32 @@ func (n *CompilationUnit) namedChildEntities() []Entity {
 		es = append(es, Entity{Name: "declarations", Node: c})
 	}
 	return es
+}
+
+func (n *CompilationUnit) childrenInOrder() bool {
+	var c offsetOrder
+	if n.scriptTag != nil {
+		c.node(n.scriptTag)
+	}
+	for _, e := range n.directives.elems {
+		c.node(e)
+	}
+	for _, e := range n.declarations.elems {
+		c.node(e)
+	}
+	return !c.unordered
+}
+
+func (n *CompilationUnit) acceptChildren(visitor any) {
+	if n.scriptTag != nil {
+		n.scriptTag.Accept(visitor)
+	}
+	for _, e := range n.directives.elems {
+		e.Accept(visitor)
+	}
+	for _, e := range n.declarations.elems {
+		e.Accept(visitor)
+	}
 }
 
 func (n *CompilationUnit) ReplaceChild(old, replacement Node) {
@@ -4033,7 +4958,13 @@ func (n *ConditionalExpression) NodeKind() NodeKind { return KindConditionalExpr
 
 func (n *ConditionalExpression) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *ConditionalExpression) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *ConditionalExpression) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *ConditionalExpression) isExpression() {}
 
@@ -4140,6 +5071,38 @@ func (n *ConditionalExpression) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *ConditionalExpression) childrenInOrder() bool {
+	var c offsetOrder
+	if n.condition != nil {
+		c.node(n.condition)
+	}
+	if n.question != nil {
+		c.token(n.question)
+	}
+	if n.thenExpression != nil {
+		c.node(n.thenExpression)
+	}
+	if n.colon != nil {
+		c.token(n.colon)
+	}
+	if n.elseExpression != nil {
+		c.node(n.elseExpression)
+	}
+	return !c.unordered
+}
+
+func (n *ConditionalExpression) acceptChildren(visitor any) {
+	if n.condition != nil {
+		n.condition.Accept(visitor)
+	}
+	if n.thenExpression != nil {
+		n.thenExpression.Accept(visitor)
+	}
+	if n.elseExpression != nil {
+		n.elseExpression.Accept(visitor)
+	}
+}
+
 func (n *ConditionalExpression) ReplaceChild(old, replacement Node) {
 	if Node(n.condition) == old {
 		n.SetCondition(replacement.(Expression))
@@ -4197,7 +5160,13 @@ func (n *Configuration) NodeKind() NodeKind { return KindConfiguration }
 
 func (n *Configuration) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *Configuration) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *Configuration) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *Configuration) IfKeyword() *scanner.Token { return n.ifKeyword }
 
@@ -4276,6 +5245,44 @@ func (n *Configuration) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *Configuration) childrenInOrder() bool {
+	var c offsetOrder
+	if n.ifKeyword != nil {
+		c.token(n.ifKeyword)
+	}
+	if n.leftParenthesis != nil {
+		c.token(n.leftParenthesis)
+	}
+	if n.name != nil {
+		c.node(n.name)
+	}
+	if n.equalToken != nil {
+		c.token(n.equalToken)
+	}
+	if n.value != nil {
+		c.node(n.value)
+	}
+	if n.rightParenthesis != nil {
+		c.token(n.rightParenthesis)
+	}
+	if n.uri != nil {
+		c.node(n.uri)
+	}
+	return !c.unordered
+}
+
+func (n *Configuration) acceptChildren(visitor any) {
+	if n.name != nil {
+		n.name.Accept(visitor)
+	}
+	if n.value != nil {
+		n.value.Accept(visitor)
+	}
+	if n.uri != nil {
+		n.uri.Accept(visitor)
+	}
+}
+
 func (n *Configuration) ReplaceChild(old, replacement Node) {
 	if Node(n.name) == old {
 		n.SetName(replacement.(*DottedName))
@@ -4317,7 +5324,13 @@ func (n *ConstantPattern) NodeKind() NodeKind { return KindConstantPattern }
 
 func (n *ConstantPattern) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *ConstantPattern) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *ConstantPattern) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *ConstantPattern) isDartPattern() {}
 
@@ -4370,6 +5383,23 @@ func (n *ConstantPattern) namedChildEntities() []Entity {
 		es = append(es, Entity{Name: "expression", Node: n.expression})
 	}
 	return es
+}
+
+func (n *ConstantPattern) childrenInOrder() bool {
+	var c offsetOrder
+	if n.constKeyword != nil {
+		c.token(n.constKeyword)
+	}
+	if n.expression != nil {
+		c.node(n.expression)
+	}
+	return !c.unordered
+}
+
+func (n *ConstantPattern) acceptChildren(visitor any) {
+	if n.expression != nil {
+		n.expression.Accept(visitor)
+	}
 }
 
 func (n *ConstantPattern) ReplaceChild(old, replacement Node) {
@@ -4465,7 +5495,13 @@ func (n *ConstructorDeclaration) NodeKind() NodeKind { return KindConstructorDec
 
 func (n *ConstructorDeclaration) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *ConstructorDeclaration) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *ConstructorDeclaration) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *ConstructorDeclaration) isClassMember() {}
 
@@ -4645,6 +5681,80 @@ func (n *ConstructorDeclaration) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *ConstructorDeclaration) childrenInOrder() bool {
+	var c offsetOrder
+	if n.documentationComment != nil {
+		c.node(n.documentationComment)
+	}
+	for _, e := range n.metadata.elems {
+		c.node(e)
+	}
+	if n.augmentKeyword != nil {
+		c.token(n.augmentKeyword)
+	}
+	if n.externalKeyword != nil {
+		c.token(n.externalKeyword)
+	}
+	if n.constKeyword != nil {
+		c.token(n.constKeyword)
+	}
+	if n.factoryKeyword != nil {
+		c.token(n.factoryKeyword)
+	}
+	if n.newKeyword != nil {
+		c.token(n.newKeyword)
+	}
+	if n.typeName != nil {
+		c.node(n.typeName)
+	}
+	if n.period != nil {
+		c.token(n.period)
+	}
+	if n.name != nil {
+		c.token(n.name)
+	}
+	if n.parameters != nil {
+		c.node(n.parameters)
+	}
+	if n.separator != nil {
+		c.token(n.separator)
+	}
+	for _, e := range n.initializers.elems {
+		c.node(e)
+	}
+	if n.redirectedConstructor != nil {
+		c.node(n.redirectedConstructor)
+	}
+	if n.body != nil {
+		c.node(n.body)
+	}
+	return !c.unordered
+}
+
+func (n *ConstructorDeclaration) acceptChildren(visitor any) {
+	if n.documentationComment != nil {
+		n.documentationComment.Accept(visitor)
+	}
+	for _, e := range n.metadata.elems {
+		e.Accept(visitor)
+	}
+	if n.typeName != nil {
+		n.typeName.Accept(visitor)
+	}
+	if n.parameters != nil {
+		n.parameters.Accept(visitor)
+	}
+	for _, e := range n.initializers.elems {
+		e.Accept(visitor)
+	}
+	if n.redirectedConstructor != nil {
+		n.redirectedConstructor.Accept(visitor)
+	}
+	if n.body != nil {
+		n.body.Accept(visitor)
+	}
+}
+
 func (n *ConstructorDeclaration) ReplaceChild(old, replacement Node) {
 	if Node(n.documentationComment) == old {
 		n.SetDocumentationComment(replacement.(*Comment))
@@ -4704,7 +5814,13 @@ func (n *ConstructorFieldInitializer) NodeKind() NodeKind { return KindConstruct
 
 func (n *ConstructorFieldInitializer) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *ConstructorFieldInitializer) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *ConstructorFieldInitializer) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *ConstructorFieldInitializer) isConstructorInitializer() {}
 
@@ -4776,6 +5892,35 @@ func (n *ConstructorFieldInitializer) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *ConstructorFieldInitializer) childrenInOrder() bool {
+	var c offsetOrder
+	if n.thisKeyword != nil {
+		c.token(n.thisKeyword)
+	}
+	if n.period != nil {
+		c.token(n.period)
+	}
+	if n.fieldName != nil {
+		c.node(n.fieldName)
+	}
+	if n.equals != nil {
+		c.token(n.equals)
+	}
+	if n.expression != nil {
+		c.node(n.expression)
+	}
+	return !c.unordered
+}
+
+func (n *ConstructorFieldInitializer) acceptChildren(visitor any) {
+	if n.fieldName != nil {
+		n.fieldName.Accept(visitor)
+	}
+	if n.expression != nil {
+		n.expression.Accept(visitor)
+	}
+}
+
 func (n *ConstructorFieldInitializer) ReplaceChild(old, replacement Node) {
 	if Node(n.fieldName) == old {
 		n.SetFieldName(replacement.(*SimpleIdentifier))
@@ -4818,7 +5963,13 @@ func (n *ConstructorName) NodeKind() NodeKind { return KindConstructorName }
 
 func (n *ConstructorName) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *ConstructorName) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *ConstructorName) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *ConstructorName) Type() *NamedType { return n.type_ }
 
@@ -4878,6 +6029,29 @@ func (n *ConstructorName) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *ConstructorName) childrenInOrder() bool {
+	var c offsetOrder
+	if n.type_ != nil {
+		c.node(n.type_)
+	}
+	if n.period != nil {
+		c.token(n.period)
+	}
+	if n.name != nil {
+		c.node(n.name)
+	}
+	return !c.unordered
+}
+
+func (n *ConstructorName) acceptChildren(visitor any) {
+	if n.type_ != nil {
+		n.type_.Accept(visitor)
+	}
+	if n.name != nil {
+		n.name.Accept(visitor)
+	}
+}
+
 func (n *ConstructorName) ReplaceChild(old, replacement Node) {
 	if Node(n.type_) == old {
 		n.SetType(replacement.(*NamedType))
@@ -4913,7 +6087,13 @@ func (n *ConstructorReference) NodeKind() NodeKind { return KindConstructorRefer
 
 func (n *ConstructorReference) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *ConstructorReference) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *ConstructorReference) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *ConstructorReference) isCommentReferableExpression() {}
 
@@ -4986,6 +6166,20 @@ func (n *ConstructorReference) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *ConstructorReference) childrenInOrder() bool {
+	var c offsetOrder
+	if n.constructorName != nil {
+		c.node(n.constructorName)
+	}
+	return !c.unordered
+}
+
+func (n *ConstructorReference) acceptChildren(visitor any) {
+	if n.constructorName != nil {
+		n.constructorName.Accept(visitor)
+	}
+}
+
 func (n *ConstructorReference) ReplaceChild(old, replacement Node) {
 	if Node(n.constructorName) == old {
 		n.SetConstructorName(replacement.(*ConstructorName))
@@ -5014,7 +6208,13 @@ func (n *ConstructorSelector) NodeKind() NodeKind { return KindConstructorSelect
 
 func (n *ConstructorSelector) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *ConstructorSelector) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *ConstructorSelector) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *ConstructorSelector) Period() *scanner.Token { return n.period }
 
@@ -5054,6 +6254,23 @@ func (n *ConstructorSelector) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *ConstructorSelector) childrenInOrder() bool {
+	var c offsetOrder
+	if n.period != nil {
+		c.token(n.period)
+	}
+	if n.name != nil {
+		c.node(n.name)
+	}
+	return !c.unordered
+}
+
+func (n *ConstructorSelector) acceptChildren(visitor any) {
+	if n.name != nil {
+		n.name.Accept(visitor)
+	}
+}
+
 func (n *ConstructorSelector) ReplaceChild(old, replacement Node) {
 	if Node(n.name) == old {
 		n.SetName(replacement.(*SimpleIdentifier))
@@ -5089,7 +6306,13 @@ func (n *ContinueStatement) NodeKind() NodeKind { return KindContinueStatement }
 
 func (n *ContinueStatement) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *ContinueStatement) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *ContinueStatement) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *ContinueStatement) isStatement() {}
 
@@ -5134,6 +6357,26 @@ func (n *ContinueStatement) namedChildEntities() []Entity {
 		es = append(es, Entity{Name: "semicolon", Token: n.semicolon})
 	}
 	return es
+}
+
+func (n *ContinueStatement) childrenInOrder() bool {
+	var c offsetOrder
+	if n.continueKeyword != nil {
+		c.token(n.continueKeyword)
+	}
+	if n.label != nil {
+		c.node(n.label)
+	}
+	if n.semicolon != nil {
+		c.token(n.semicolon)
+	}
+	return !c.unordered
+}
+
+func (n *ContinueStatement) acceptChildren(visitor any) {
+	if n.label != nil {
+		n.label.Accept(visitor)
+	}
 }
 
 func (n *ContinueStatement) ReplaceChild(old, replacement Node) {
@@ -5182,7 +6425,13 @@ func (n *DeclaredIdentifier) NodeKind() NodeKind { return KindDeclaredIdentifier
 
 func (n *DeclaredIdentifier) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *DeclaredIdentifier) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *DeclaredIdentifier) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *DeclaredIdentifier) isDeclaration() {}
 
@@ -5267,6 +6516,38 @@ func (n *DeclaredIdentifier) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *DeclaredIdentifier) childrenInOrder() bool {
+	var c offsetOrder
+	if n.documentationComment != nil {
+		c.node(n.documentationComment)
+	}
+	for _, e := range n.metadata.elems {
+		c.node(e)
+	}
+	if n.keyword != nil {
+		c.token(n.keyword)
+	}
+	if n.type_ != nil {
+		c.node(n.type_)
+	}
+	if n.name != nil {
+		c.token(n.name)
+	}
+	return !c.unordered
+}
+
+func (n *DeclaredIdentifier) acceptChildren(visitor any) {
+	if n.documentationComment != nil {
+		n.documentationComment.Accept(visitor)
+	}
+	for _, e := range n.metadata.elems {
+		e.Accept(visitor)
+	}
+	if n.type_ != nil {
+		n.type_.Accept(visitor)
+	}
+}
+
 func (n *DeclaredIdentifier) ReplaceChild(old, replacement Node) {
 	if Node(n.documentationComment) == old {
 		n.SetDocumentationComment(replacement.(*Comment))
@@ -5319,7 +6600,13 @@ func (n *DeclaredVariablePattern) NodeKind() NodeKind { return KindDeclaredVaria
 
 func (n *DeclaredVariablePattern) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *DeclaredVariablePattern) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *DeclaredVariablePattern) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *DeclaredVariablePattern) isVariablePattern() {}
 
@@ -5397,6 +6684,26 @@ func (n *DeclaredVariablePattern) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *DeclaredVariablePattern) childrenInOrder() bool {
+	var c offsetOrder
+	if n.keyword != nil {
+		c.token(n.keyword)
+	}
+	if n.type_ != nil {
+		c.node(n.type_)
+	}
+	if n.name != nil {
+		c.token(n.name)
+	}
+	return !c.unordered
+}
+
+func (n *DeclaredVariablePattern) acceptChildren(visitor any) {
+	if n.type_ != nil {
+		n.type_.Accept(visitor)
+	}
+}
+
 func (n *DeclaredVariablePattern) ReplaceChild(old, replacement Node) {
 	if Node(n.fieldNameWithImplicitName) == old {
 		n.SetFieldNameWithImplicitName(replacement.(*PatternFieldName))
@@ -5442,7 +6749,13 @@ func (n *DoStatement) NodeKind() NodeKind { return KindDoStatement }
 
 func (n *DoStatement) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *DoStatement) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *DoStatement) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *DoStatement) isStatement() {}
 
@@ -5514,6 +6827,41 @@ func (n *DoStatement) namedChildEntities() []Entity {
 		es = append(es, Entity{Name: "semicolon", Token: n.semicolon})
 	}
 	return es
+}
+
+func (n *DoStatement) childrenInOrder() bool {
+	var c offsetOrder
+	if n.doKeyword != nil {
+		c.token(n.doKeyword)
+	}
+	if n.body != nil {
+		c.node(n.body)
+	}
+	if n.whileKeyword != nil {
+		c.token(n.whileKeyword)
+	}
+	if n.leftParenthesis != nil {
+		c.token(n.leftParenthesis)
+	}
+	if n.condition != nil {
+		c.node(n.condition)
+	}
+	if n.rightParenthesis != nil {
+		c.token(n.rightParenthesis)
+	}
+	if n.semicolon != nil {
+		c.token(n.semicolon)
+	}
+	return !c.unordered
+}
+
+func (n *DoStatement) acceptChildren(visitor any) {
+	if n.body != nil {
+		n.body.Accept(visitor)
+	}
+	if n.condition != nil {
+		n.condition.Accept(visitor)
+	}
 }
 
 func (n *DoStatement) ReplaceChild(old, replacement Node) {
@@ -5591,7 +6939,13 @@ func (n *DotShorthandConstructorInvocation) NodeKind() NodeKind {
 
 func (n *DotShorthandConstructorInvocation) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *DotShorthandConstructorInvocation) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *DotShorthandConstructorInvocation) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *DotShorthandConstructorInvocation) isInvocationExpression() {}
 
@@ -5715,6 +7069,38 @@ func (n *DotShorthandConstructorInvocation) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *DotShorthandConstructorInvocation) childrenInOrder() bool {
+	var c offsetOrder
+	if n.constKeyword != nil {
+		c.token(n.constKeyword)
+	}
+	if n.period != nil {
+		c.token(n.period)
+	}
+	if n.constructorName != nil {
+		c.node(n.constructorName)
+	}
+	if n.typeArguments != nil {
+		c.node(n.typeArguments)
+	}
+	if n.argumentList != nil {
+		c.node(n.argumentList)
+	}
+	return !c.unordered
+}
+
+func (n *DotShorthandConstructorInvocation) acceptChildren(visitor any) {
+	if n.constructorName != nil {
+		n.constructorName.Accept(visitor)
+	}
+	if n.typeArguments != nil {
+		n.typeArguments.Accept(visitor)
+	}
+	if n.argumentList != nil {
+		n.argumentList.Accept(visitor)
+	}
+}
+
 func (n *DotShorthandConstructorInvocation) ReplaceChild(old, replacement Node) {
 	if Node(n.argumentList) == old {
 		n.SetArgumentList(replacement.(*ArgumentList))
@@ -5777,7 +7163,13 @@ func (n *DotShorthandInvocation) NodeKind() NodeKind { return KindDotShorthandIn
 
 func (n *DotShorthandInvocation) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *DotShorthandInvocation) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *DotShorthandInvocation) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *DotShorthandInvocation) isInvocationExpression() {}
 
@@ -5887,6 +7279,35 @@ func (n *DotShorthandInvocation) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *DotShorthandInvocation) childrenInOrder() bool {
+	var c offsetOrder
+	if n.period != nil {
+		c.token(n.period)
+	}
+	if n.memberName != nil {
+		c.node(n.memberName)
+	}
+	if n.typeArguments != nil {
+		c.node(n.typeArguments)
+	}
+	if n.argumentList != nil {
+		c.node(n.argumentList)
+	}
+	return !c.unordered
+}
+
+func (n *DotShorthandInvocation) acceptChildren(visitor any) {
+	if n.memberName != nil {
+		n.memberName.Accept(visitor)
+	}
+	if n.typeArguments != nil {
+		n.typeArguments.Accept(visitor)
+	}
+	if n.argumentList != nil {
+		n.argumentList.Accept(visitor)
+	}
+}
+
 func (n *DotShorthandInvocation) ReplaceChild(old, replacement Node) {
 	if Node(n.argumentList) == old {
 		n.SetArgumentList(replacement.(*ArgumentList))
@@ -5929,7 +7350,13 @@ func (n *DotShorthandPropertyAccess) NodeKind() NodeKind { return KindDotShortha
 
 func (n *DotShorthandPropertyAccess) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *DotShorthandPropertyAccess) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *DotShorthandPropertyAccess) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *DotShorthandPropertyAccess) isExpression() {}
 
@@ -6013,6 +7440,23 @@ func (n *DotShorthandPropertyAccess) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *DotShorthandPropertyAccess) childrenInOrder() bool {
+	var c offsetOrder
+	if n.period != nil {
+		c.token(n.period)
+	}
+	if n.propertyName != nil {
+		c.node(n.propertyName)
+	}
+	return !c.unordered
+}
+
+func (n *DotShorthandPropertyAccess) acceptChildren(visitor any) {
+	if n.propertyName != nil {
+		n.propertyName.Accept(visitor)
+	}
+}
+
 func (n *DotShorthandPropertyAccess) ReplaceChild(old, replacement Node) {
 	if Node(n.propertyName) == old {
 		n.SetPropertyName(replacement.(*SimpleIdentifier))
@@ -6036,7 +7480,13 @@ func (n *DottedName) NodeKind() NodeKind { return KindDottedName }
 
 func (n *DottedName) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *DottedName) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *DottedName) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *DottedName) Tokens() []*scanner.Token { return n.tokens }
 
@@ -6062,6 +7512,17 @@ func (n *DottedName) namedChildEntities() []Entity {
 		es = append(es, Entity{Name: "tokens", Token: t})
 	}
 	return es
+}
+
+func (n *DottedName) childrenInOrder() bool {
+	var c offsetOrder
+	for _, t := range n.tokens {
+		c.token(t)
+	}
+	return !c.unordered
+}
+
+func (n *DottedName) acceptChildren(visitor any) {
 }
 
 func (n *DottedName) ReplaceChild(old, replacement Node) {
@@ -6090,7 +7551,13 @@ func (n *DoubleLiteral) NodeKind() NodeKind { return KindDoubleLiteral }
 
 func (n *DoubleLiteral) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *DoubleLiteral) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *DoubleLiteral) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *DoubleLiteral) isLiteral() {}
 
@@ -6158,6 +7625,17 @@ func (n *DoubleLiteral) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *DoubleLiteral) childrenInOrder() bool {
+	var c offsetOrder
+	if n.literal != nil {
+		c.token(n.literal)
+	}
+	return !c.unordered
+}
+
+func (n *DoubleLiteral) acceptChildren(visitor any) {
+}
+
 func (n *DoubleLiteral) ReplaceChild(old, replacement Node) {
 	rejectReplacement(old, replacement)
 }
@@ -6179,7 +7657,13 @@ func (n *EmptyClassBody) NodeKind() NodeKind { return KindEmptyClassBody }
 
 func (n *EmptyClassBody) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *EmptyClassBody) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *EmptyClassBody) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *EmptyClassBody) isClassBody() {}
 
@@ -6211,6 +7695,17 @@ func (n *EmptyClassBody) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *EmptyClassBody) childrenInOrder() bool {
+	var c offsetOrder
+	if n.semicolon != nil {
+		c.token(n.semicolon)
+	}
+	return !c.unordered
+}
+
+func (n *EmptyClassBody) acceptChildren(visitor any) {
+}
+
 func (n *EmptyClassBody) ReplaceChild(old, replacement Node) {
 	if n.members.replaceChild(old, replacement) {
 		return
@@ -6237,7 +7732,13 @@ func (n *EmptyEnumBody) NodeKind() NodeKind { return KindEmptyEnumBody }
 
 func (n *EmptyEnumBody) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *EmptyEnumBody) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *EmptyEnumBody) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *EmptyEnumBody) isEnumBody() {}
 
@@ -6269,6 +7770,17 @@ func (n *EmptyEnumBody) namedChildEntities() []Entity {
 		es = append(es, Entity{Name: "semicolon", Token: n.semicolon})
 	}
 	return es
+}
+
+func (n *EmptyEnumBody) childrenInOrder() bool {
+	var c offsetOrder
+	if n.semicolon != nil {
+		c.token(n.semicolon)
+	}
+	return !c.unordered
+}
+
+func (n *EmptyEnumBody) acceptChildren(visitor any) {
 }
 
 func (n *EmptyEnumBody) ReplaceChild(old, replacement Node) {
@@ -6306,7 +7818,13 @@ func (n *EmptyFunctionBody) NodeKind() NodeKind { return KindEmptyFunctionBody }
 
 func (n *EmptyFunctionBody) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *EmptyFunctionBody) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *EmptyFunctionBody) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *EmptyFunctionBody) isFunctionBody() {}
 
@@ -6352,6 +7870,17 @@ func (n *EmptyFunctionBody) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *EmptyFunctionBody) childrenInOrder() bool {
+	var c offsetOrder
+	if n.semicolon != nil {
+		c.token(n.semicolon)
+	}
+	return !c.unordered
+}
+
+func (n *EmptyFunctionBody) acceptChildren(visitor any) {
+}
+
 func (n *EmptyFunctionBody) ReplaceChild(old, replacement Node) {
 	rejectReplacement(old, replacement)
 }
@@ -6371,7 +7900,13 @@ func (n *EmptyStatement) NodeKind() NodeKind { return KindEmptyStatement }
 
 func (n *EmptyStatement) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *EmptyStatement) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *EmptyStatement) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *EmptyStatement) isStatement() {}
 
@@ -6399,6 +7934,17 @@ func (n *EmptyStatement) namedChildEntities() []Entity {
 		es = append(es, Entity{Name: "semicolon", Token: n.semicolon})
 	}
 	return es
+}
+
+func (n *EmptyStatement) childrenInOrder() bool {
+	var c offsetOrder
+	if n.semicolon != nil {
+		c.token(n.semicolon)
+	}
+	return !c.unordered
+}
+
+func (n *EmptyStatement) acceptChildren(visitor any) {
 }
 
 func (n *EmptyStatement) ReplaceChild(old, replacement Node) {
@@ -6433,7 +7979,13 @@ func (n *EnumConstantArguments) NodeKind() NodeKind { return KindEnumConstantArg
 
 func (n *EnumConstantArguments) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *EnumConstantArguments) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *EnumConstantArguments) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *EnumConstantArguments) TypeArguments() *TypeArgumentList { return n.typeArguments }
 
@@ -6502,6 +8054,32 @@ func (n *EnumConstantArguments) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *EnumConstantArguments) childrenInOrder() bool {
+	var c offsetOrder
+	if n.typeArguments != nil {
+		c.node(n.typeArguments)
+	}
+	if n.constructorSelector != nil {
+		c.node(n.constructorSelector)
+	}
+	if n.argumentList != nil {
+		c.node(n.argumentList)
+	}
+	return !c.unordered
+}
+
+func (n *EnumConstantArguments) acceptChildren(visitor any) {
+	if n.typeArguments != nil {
+		n.typeArguments.Accept(visitor)
+	}
+	if n.constructorSelector != nil {
+		n.constructorSelector.Accept(visitor)
+	}
+	if n.argumentList != nil {
+		n.argumentList.Accept(visitor)
+	}
+}
+
 func (n *EnumConstantArguments) ReplaceChild(old, replacement Node) {
 	if Node(n.typeArguments) == old {
 		n.SetTypeArguments(replacement.(*TypeArgumentList))
@@ -6565,7 +8143,13 @@ func (n *EnumConstantDeclaration) NodeKind() NodeKind { return KindEnumConstantD
 
 func (n *EnumConstantDeclaration) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *EnumConstantDeclaration) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *EnumConstantDeclaration) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *EnumConstantDeclaration) isDeclaration() {}
 
@@ -6649,6 +8233,38 @@ func (n *EnumConstantDeclaration) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *EnumConstantDeclaration) childrenInOrder() bool {
+	var c offsetOrder
+	if n.documentationComment != nil {
+		c.node(n.documentationComment)
+	}
+	for _, e := range n.metadata.elems {
+		c.node(e)
+	}
+	if n.augmentKeyword != nil {
+		c.token(n.augmentKeyword)
+	}
+	if n.name != nil {
+		c.token(n.name)
+	}
+	if n.arguments != nil {
+		c.node(n.arguments)
+	}
+	return !c.unordered
+}
+
+func (n *EnumConstantDeclaration) acceptChildren(visitor any) {
+	if n.documentationComment != nil {
+		n.documentationComment.Accept(visitor)
+	}
+	for _, e := range n.metadata.elems {
+		e.Accept(visitor)
+	}
+	if n.arguments != nil {
+		n.arguments.Accept(visitor)
+	}
+}
+
 func (n *EnumConstantDeclaration) ReplaceChild(old, replacement Node) {
 	if Node(n.documentationComment) == old {
 		n.SetDocumentationComment(replacement.(*Comment))
@@ -6723,7 +8339,13 @@ func (n *EnumDeclaration) NodeKind() NodeKind { return KindEnumDeclaration }
 
 func (n *EnumDeclaration) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *EnumDeclaration) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *EnumDeclaration) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *EnumDeclaration) isCompilationUnitMember() {}
 
@@ -6840,6 +8462,56 @@ func (n *EnumDeclaration) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *EnumDeclaration) childrenInOrder() bool {
+	var c offsetOrder
+	if n.documentationComment != nil {
+		c.node(n.documentationComment)
+	}
+	for _, e := range n.metadata.elems {
+		c.node(e)
+	}
+	if n.augmentKeyword != nil {
+		c.token(n.augmentKeyword)
+	}
+	if n.enumKeyword != nil {
+		c.token(n.enumKeyword)
+	}
+	if n.namePart != nil {
+		c.node(n.namePart)
+	}
+	if n.withClause != nil {
+		c.node(n.withClause)
+	}
+	if n.implementsClause != nil {
+		c.node(n.implementsClause)
+	}
+	if n.body != nil {
+		c.node(n.body)
+	}
+	return !c.unordered
+}
+
+func (n *EnumDeclaration) acceptChildren(visitor any) {
+	if n.documentationComment != nil {
+		n.documentationComment.Accept(visitor)
+	}
+	for _, e := range n.metadata.elems {
+		e.Accept(visitor)
+	}
+	if n.namePart != nil {
+		n.namePart.Accept(visitor)
+	}
+	if n.withClause != nil {
+		n.withClause.Accept(visitor)
+	}
+	if n.implementsClause != nil {
+		n.implementsClause.Accept(visitor)
+	}
+	if n.body != nil {
+		n.body.Accept(visitor)
+	}
+}
+
 func (n *EnumDeclaration) ReplaceChild(old, replacement Node) {
 	if Node(n.documentationComment) == old {
 		n.SetDocumentationComment(replacement.(*Comment))
@@ -6905,7 +8577,13 @@ func (n *ExportDirective) NodeKind() NodeKind { return KindExportDirective }
 
 func (n *ExportDirective) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *ExportDirective) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *ExportDirective) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *ExportDirective) isNamespaceDirective() {}
 
@@ -6992,6 +8670,50 @@ func (n *ExportDirective) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *ExportDirective) childrenInOrder() bool {
+	var c offsetOrder
+	if n.documentationComment != nil {
+		c.node(n.documentationComment)
+	}
+	for _, e := range n.metadata.elems {
+		c.node(e)
+	}
+	if n.exportKeyword != nil {
+		c.token(n.exportKeyword)
+	}
+	if n.uri != nil {
+		c.node(n.uri)
+	}
+	for _, e := range n.configurations.elems {
+		c.node(e)
+	}
+	for _, e := range n.combinators.elems {
+		c.node(e)
+	}
+	if n.semicolon != nil {
+		c.token(n.semicolon)
+	}
+	return !c.unordered
+}
+
+func (n *ExportDirective) acceptChildren(visitor any) {
+	if n.documentationComment != nil {
+		n.documentationComment.Accept(visitor)
+	}
+	for _, e := range n.metadata.elems {
+		e.Accept(visitor)
+	}
+	if n.uri != nil {
+		n.uri.Accept(visitor)
+	}
+	for _, e := range n.configurations.elems {
+		e.Accept(visitor)
+	}
+	for _, e := range n.combinators.elems {
+		e.Accept(visitor)
+	}
+}
+
 func (n *ExportDirective) ReplaceChild(old, replacement Node) {
 	if Node(n.documentationComment) == old {
 		n.SetDocumentationComment(replacement.(*Comment))
@@ -7054,7 +8776,13 @@ func (n *ExpressionFunctionBody) NodeKind() NodeKind { return KindExpressionFunc
 
 func (n *ExpressionFunctionBody) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *ExpressionFunctionBody) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *ExpressionFunctionBody) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *ExpressionFunctionBody) isFunctionBody() {}
 
@@ -7130,6 +8858,32 @@ func (n *ExpressionFunctionBody) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *ExpressionFunctionBody) childrenInOrder() bool {
+	var c offsetOrder
+	if n.keyword != nil {
+		c.token(n.keyword)
+	}
+	if n.star != nil {
+		c.token(n.star)
+	}
+	if n.functionDefinition != nil {
+		c.token(n.functionDefinition)
+	}
+	if n.expression != nil {
+		c.node(n.expression)
+	}
+	if n.semicolon != nil {
+		c.token(n.semicolon)
+	}
+	return !c.unordered
+}
+
+func (n *ExpressionFunctionBody) acceptChildren(visitor any) {
+	if n.expression != nil {
+		n.expression.Accept(visitor)
+	}
+}
+
 func (n *ExpressionFunctionBody) ReplaceChild(old, replacement Node) {
 	if Node(n.expression) == old {
 		n.SetExpression(replacement.(Expression))
@@ -7158,7 +8912,13 @@ func (n *ExpressionStatement) NodeKind() NodeKind { return KindExpressionStateme
 
 func (n *ExpressionStatement) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *ExpressionStatement) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *ExpressionStatement) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *ExpressionStatement) isStatement() {}
 
@@ -7203,6 +8963,23 @@ func (n *ExpressionStatement) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *ExpressionStatement) childrenInOrder() bool {
+	var c offsetOrder
+	if n.expression != nil {
+		c.node(n.expression)
+	}
+	if n.semicolon != nil {
+		c.token(n.semicolon)
+	}
+	return !c.unordered
+}
+
+func (n *ExpressionStatement) acceptChildren(visitor any) {
+	if n.expression != nil {
+		n.expression.Accept(visitor)
+	}
+}
+
 func (n *ExpressionStatement) ReplaceChild(old, replacement Node) {
 	if Node(n.expression) == old {
 		n.SetExpression(replacement.(Expression))
@@ -7231,7 +9008,13 @@ func (n *ExtendsClause) NodeKind() NodeKind { return KindExtendsClause }
 
 func (n *ExtendsClause) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *ExtendsClause) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *ExtendsClause) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *ExtendsClause) ExtendsKeyword() *scanner.Token { return n.extendsKeyword }
 
@@ -7269,6 +9052,23 @@ func (n *ExtendsClause) namedChildEntities() []Entity {
 		es = append(es, Entity{Name: "superclass", Node: n.superclass})
 	}
 	return es
+}
+
+func (n *ExtendsClause) childrenInOrder() bool {
+	var c offsetOrder
+	if n.extendsKeyword != nil {
+		c.token(n.extendsKeyword)
+	}
+	if n.superclass != nil {
+		c.node(n.superclass)
+	}
+	return !c.unordered
+}
+
+func (n *ExtendsClause) acceptChildren(visitor any) {
+	if n.superclass != nil {
+		n.superclass.Accept(visitor)
+	}
 }
 
 func (n *ExtendsClause) ReplaceChild(old, replacement Node) {
@@ -7341,7 +9141,13 @@ func (n *ExtensionDeclaration) NodeKind() NodeKind { return KindExtensionDeclara
 
 func (n *ExtensionDeclaration) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *ExtensionDeclaration) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *ExtensionDeclaration) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *ExtensionDeclaration) isCompilationUnitMember() {}
 
@@ -7456,6 +9262,56 @@ func (n *ExtensionDeclaration) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *ExtensionDeclaration) childrenInOrder() bool {
+	var c offsetOrder
+	if n.documentationComment != nil {
+		c.node(n.documentationComment)
+	}
+	for _, e := range n.metadata.elems {
+		c.node(e)
+	}
+	if n.augmentKeyword != nil {
+		c.token(n.augmentKeyword)
+	}
+	if n.extensionKeyword != nil {
+		c.token(n.extensionKeyword)
+	}
+	if n.typeKeyword != nil {
+		c.token(n.typeKeyword)
+	}
+	if n.name != nil {
+		c.token(n.name)
+	}
+	if n.typeParameters != nil {
+		c.node(n.typeParameters)
+	}
+	if n.onClause != nil {
+		c.node(n.onClause)
+	}
+	if n.body != nil {
+		c.node(n.body)
+	}
+	return !c.unordered
+}
+
+func (n *ExtensionDeclaration) acceptChildren(visitor any) {
+	if n.documentationComment != nil {
+		n.documentationComment.Accept(visitor)
+	}
+	for _, e := range n.metadata.elems {
+		e.Accept(visitor)
+	}
+	if n.typeParameters != nil {
+		n.typeParameters.Accept(visitor)
+	}
+	if n.onClause != nil {
+		n.onClause.Accept(visitor)
+	}
+	if n.body != nil {
+		n.body.Accept(visitor)
+	}
+}
+
 func (n *ExtensionDeclaration) ReplaceChild(old, replacement Node) {
 	if Node(n.documentationComment) == old {
 		n.SetDocumentationComment(replacement.(*Comment))
@@ -7499,7 +9355,13 @@ func (n *ExtensionOnClause) NodeKind() NodeKind { return KindExtensionOnClause }
 
 func (n *ExtensionOnClause) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *ExtensionOnClause) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *ExtensionOnClause) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *ExtensionOnClause) OnKeyword() *scanner.Token { return n.onKeyword }
 
@@ -7537,6 +9399,23 @@ func (n *ExtensionOnClause) namedChildEntities() []Entity {
 		es = append(es, Entity{Name: "extendedType", Node: n.extendedType})
 	}
 	return es
+}
+
+func (n *ExtensionOnClause) childrenInOrder() bool {
+	var c offsetOrder
+	if n.onKeyword != nil {
+		c.token(n.onKeyword)
+	}
+	if n.extendedType != nil {
+		c.node(n.extendedType)
+	}
+	return !c.unordered
+}
+
+func (n *ExtensionOnClause) acceptChildren(visitor any) {
+	if n.extendedType != nil {
+		n.extendedType.Accept(visitor)
+	}
 }
 
 func (n *ExtensionOnClause) ReplaceChild(old, replacement Node) {
@@ -7597,7 +9476,13 @@ func (n *ExtensionOverride) NodeKind() NodeKind { return KindExtensionOverride }
 
 func (n *ExtensionOverride) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *ExtensionOverride) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *ExtensionOverride) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *ExtensionOverride) isExpression() {}
 
@@ -7700,6 +9585,35 @@ func (n *ExtensionOverride) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *ExtensionOverride) childrenInOrder() bool {
+	var c offsetOrder
+	if n.importPrefix != nil {
+		c.node(n.importPrefix)
+	}
+	if n.name != nil {
+		c.token(n.name)
+	}
+	if n.typeArguments != nil {
+		c.node(n.typeArguments)
+	}
+	if n.argumentList != nil {
+		c.node(n.argumentList)
+	}
+	return !c.unordered
+}
+
+func (n *ExtensionOverride) acceptChildren(visitor any) {
+	if n.importPrefix != nil {
+		n.importPrefix.Accept(visitor)
+	}
+	if n.typeArguments != nil {
+		n.typeArguments.Accept(visitor)
+	}
+	if n.argumentList != nil {
+		n.argumentList.Accept(visitor)
+	}
+}
+
 func (n *ExtensionOverride) ReplaceChild(old, replacement Node) {
 	if Node(n.importPrefix) == old {
 		n.SetImportPrefix(replacement.(*ImportPrefixReference))
@@ -7776,7 +9690,13 @@ func (n *ExtensionTypeDeclaration) NodeKind() NodeKind { return KindExtensionTyp
 
 func (n *ExtensionTypeDeclaration) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *ExtensionTypeDeclaration) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *ExtensionTypeDeclaration) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *ExtensionTypeDeclaration) isCompilationUnitMember() {}
 
@@ -7888,6 +9808,53 @@ func (n *ExtensionTypeDeclaration) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *ExtensionTypeDeclaration) childrenInOrder() bool {
+	var c offsetOrder
+	if n.documentationComment != nil {
+		c.node(n.documentationComment)
+	}
+	for _, e := range n.metadata.elems {
+		c.node(e)
+	}
+	if n.augmentKeyword != nil {
+		c.token(n.augmentKeyword)
+	}
+	if n.extensionKeyword != nil {
+		c.token(n.extensionKeyword)
+	}
+	if n.typeKeyword != nil {
+		c.token(n.typeKeyword)
+	}
+	if n.namePart != nil {
+		c.node(n.namePart)
+	}
+	if n.implementsClause != nil {
+		c.node(n.implementsClause)
+	}
+	if n.body != nil {
+		c.node(n.body)
+	}
+	return !c.unordered
+}
+
+func (n *ExtensionTypeDeclaration) acceptChildren(visitor any) {
+	if n.documentationComment != nil {
+		n.documentationComment.Accept(visitor)
+	}
+	for _, e := range n.metadata.elems {
+		e.Accept(visitor)
+	}
+	if n.namePart != nil {
+		n.namePart.Accept(visitor)
+	}
+	if n.implementsClause != nil {
+		n.implementsClause.Accept(visitor)
+	}
+	if n.body != nil {
+		n.body.Accept(visitor)
+	}
+}
+
 func (n *ExtensionTypeDeclaration) ReplaceChild(old, replacement Node) {
 	if Node(n.documentationComment) == old {
 		n.SetDocumentationComment(replacement.(*Comment))
@@ -7948,7 +9915,13 @@ func (n *FieldDeclaration) NodeKind() NodeKind { return KindFieldDeclaration }
 
 func (n *FieldDeclaration) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *FieldDeclaration) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *FieldDeclaration) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *FieldDeclaration) isClassMember() {}
 
@@ -8049,6 +10022,50 @@ func (n *FieldDeclaration) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *FieldDeclaration) childrenInOrder() bool {
+	var c offsetOrder
+	if n.documentationComment != nil {
+		c.node(n.documentationComment)
+	}
+	for _, e := range n.metadata.elems {
+		c.node(e)
+	}
+	if n.augmentKeyword != nil {
+		c.token(n.augmentKeyword)
+	}
+	if n.externalKeyword != nil {
+		c.token(n.externalKeyword)
+	}
+	if n.staticKeyword != nil {
+		c.token(n.staticKeyword)
+	}
+	if n.abstractKeyword != nil {
+		c.token(n.abstractKeyword)
+	}
+	if n.covariantKeyword != nil {
+		c.token(n.covariantKeyword)
+	}
+	if n.fields != nil {
+		c.node(n.fields)
+	}
+	if n.semicolon != nil {
+		c.token(n.semicolon)
+	}
+	return !c.unordered
+}
+
+func (n *FieldDeclaration) acceptChildren(visitor any) {
+	if n.documentationComment != nil {
+		n.documentationComment.Accept(visitor)
+	}
+	for _, e := range n.metadata.elems {
+		e.Accept(visitor)
+	}
+	if n.fields != nil {
+		n.fields.Accept(visitor)
+	}
+}
+
 func (n *FieldDeclaration) ReplaceChild(old, replacement Node) {
 	if Node(n.documentationComment) == old {
 		n.SetDocumentationComment(replacement.(*Comment))
@@ -8132,7 +10149,13 @@ func (n *FieldFormalParameter) NodeKind() NodeKind { return KindFieldFormalParam
 
 func (n *FieldFormalParameter) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *FieldFormalParameter) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *FieldFormalParameter) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *FieldFormalParameter) isFormalParameter() {}
 
@@ -8320,6 +10343,62 @@ func (n *FieldFormalParameter) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *FieldFormalParameter) childrenInOrder() bool {
+	var c offsetOrder
+	if n.documentationComment != nil {
+		c.node(n.documentationComment)
+	}
+	for _, e := range n.metadata.elems {
+		c.node(e)
+	}
+	if n.requiredKeyword != nil {
+		c.token(n.requiredKeyword)
+	}
+	if n.covariantKeyword != nil {
+		c.token(n.covariantKeyword)
+	}
+	if n.constFinalOrVarKeyword != nil {
+		c.token(n.constFinalOrVarKeyword)
+	}
+	if n.type_ != nil {
+		c.node(n.type_)
+	}
+	if n.thisKeyword != nil {
+		c.token(n.thisKeyword)
+	}
+	if n.period != nil {
+		c.token(n.period)
+	}
+	if n.name != nil {
+		c.token(n.name)
+	}
+	if n.functionTypedSuffix != nil {
+		c.node(n.functionTypedSuffix)
+	}
+	if n.defaultClause != nil {
+		c.node(n.defaultClause)
+	}
+	return !c.unordered
+}
+
+func (n *FieldFormalParameter) acceptChildren(visitor any) {
+	if n.documentationComment != nil {
+		n.documentationComment.Accept(visitor)
+	}
+	for _, e := range n.metadata.elems {
+		e.Accept(visitor)
+	}
+	if n.type_ != nil {
+		n.type_.Accept(visitor)
+	}
+	if n.functionTypedSuffix != nil {
+		n.functionTypedSuffix.Accept(visitor)
+	}
+	if n.defaultClause != nil {
+		n.defaultClause.Accept(visitor)
+	}
+}
+
 func (n *FieldFormalParameter) ReplaceChild(old, replacement Node) {
 	if Node(n.documentationComment) == old {
 		n.SetDocumentationComment(replacement.(*Comment))
@@ -8368,7 +10447,13 @@ func (n *ForEachPartsWithDeclaration) NodeKind() NodeKind { return KindForEachPa
 
 func (n *ForEachPartsWithDeclaration) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *ForEachPartsWithDeclaration) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *ForEachPartsWithDeclaration) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *ForEachPartsWithDeclaration) isForEachParts() {}
 
@@ -8426,6 +10511,29 @@ func (n *ForEachPartsWithDeclaration) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *ForEachPartsWithDeclaration) childrenInOrder() bool {
+	var c offsetOrder
+	if n.loopVariable != nil {
+		c.node(n.loopVariable)
+	}
+	if n.inKeyword != nil {
+		c.token(n.inKeyword)
+	}
+	if n.iterable != nil {
+		c.node(n.iterable)
+	}
+	return !c.unordered
+}
+
+func (n *ForEachPartsWithDeclaration) acceptChildren(visitor any) {
+	if n.loopVariable != nil {
+		n.loopVariable.Accept(visitor)
+	}
+	if n.iterable != nil {
+		n.iterable.Accept(visitor)
+	}
+}
+
 func (n *ForEachPartsWithDeclaration) ReplaceChild(old, replacement Node) {
 	if Node(n.iterable) == old {
 		n.SetIterable(replacement.(Expression))
@@ -8463,7 +10571,13 @@ func (n *ForEachPartsWithIdentifier) NodeKind() NodeKind { return KindForEachPar
 
 func (n *ForEachPartsWithIdentifier) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *ForEachPartsWithIdentifier) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *ForEachPartsWithIdentifier) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *ForEachPartsWithIdentifier) isForEachParts() {}
 
@@ -8521,6 +10635,29 @@ func (n *ForEachPartsWithIdentifier) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *ForEachPartsWithIdentifier) childrenInOrder() bool {
+	var c offsetOrder
+	if n.identifier != nil {
+		c.node(n.identifier)
+	}
+	if n.inKeyword != nil {
+		c.token(n.inKeyword)
+	}
+	if n.iterable != nil {
+		c.node(n.iterable)
+	}
+	return !c.unordered
+}
+
+func (n *ForEachPartsWithIdentifier) acceptChildren(visitor any) {
+	if n.identifier != nil {
+		n.identifier.Accept(visitor)
+	}
+	if n.iterable != nil {
+		n.iterable.Accept(visitor)
+	}
+}
+
 func (n *ForEachPartsWithIdentifier) ReplaceChild(old, replacement Node) {
 	if Node(n.iterable) == old {
 		n.SetIterable(replacement.(Expression))
@@ -8571,7 +10708,13 @@ func (n *ForEachPartsWithPattern) NodeKind() NodeKind { return KindForEachPartsW
 
 func (n *ForEachPartsWithPattern) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *ForEachPartsWithPattern) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *ForEachPartsWithPattern) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *ForEachPartsWithPattern) isForEachParts() {}
 
@@ -8642,6 +10785,38 @@ func (n *ForEachPartsWithPattern) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *ForEachPartsWithPattern) childrenInOrder() bool {
+	var c offsetOrder
+	for _, e := range n.metadata.elems {
+		c.node(e)
+	}
+	if n.keyword != nil {
+		c.token(n.keyword)
+	}
+	if n.pattern != nil {
+		c.node(n.pattern)
+	}
+	if n.inKeyword != nil {
+		c.token(n.inKeyword)
+	}
+	if n.iterable != nil {
+		c.node(n.iterable)
+	}
+	return !c.unordered
+}
+
+func (n *ForEachPartsWithPattern) acceptChildren(visitor any) {
+	for _, e := range n.metadata.elems {
+		e.Accept(visitor)
+	}
+	if n.pattern != nil {
+		n.pattern.Accept(visitor)
+	}
+	if n.iterable != nil {
+		n.iterable.Accept(visitor)
+	}
+}
+
 func (n *ForEachPartsWithPattern) ReplaceChild(old, replacement Node) {
 	if Node(n.iterable) == old {
 		n.SetIterable(replacement.(Expression))
@@ -8693,7 +10868,13 @@ func (n *ForElement) NodeKind() NodeKind { return KindForElement }
 
 func (n *ForElement) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *ForElement) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *ForElement) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *ForElement) isCollectionElement() {}
 
@@ -8767,6 +10948,38 @@ func (n *ForElement) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *ForElement) childrenInOrder() bool {
+	var c offsetOrder
+	if n.awaitKeyword != nil {
+		c.token(n.awaitKeyword)
+	}
+	if n.forKeyword != nil {
+		c.token(n.forKeyword)
+	}
+	if n.leftParenthesis != nil {
+		c.token(n.leftParenthesis)
+	}
+	if n.forLoopParts != nil {
+		c.node(n.forLoopParts)
+	}
+	if n.rightParenthesis != nil {
+		c.token(n.rightParenthesis)
+	}
+	if n.body != nil {
+		c.node(n.body)
+	}
+	return !c.unordered
+}
+
+func (n *ForElement) acceptChildren(visitor any) {
+	if n.forLoopParts != nil {
+		n.forLoopParts.Accept(visitor)
+	}
+	if n.body != nil {
+		n.body.Accept(visitor)
+	}
+}
+
 func (n *ForElement) ReplaceChild(old, replacement Node) {
 	if Node(n.forLoopParts) == old {
 		n.SetForLoopParts(replacement.(ForLoopParts))
@@ -8799,7 +11012,13 @@ func (n *FormalParameterDefaultClause) NodeKind() NodeKind { return KindFormalPa
 
 func (n *FormalParameterDefaultClause) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *FormalParameterDefaultClause) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *FormalParameterDefaultClause) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *FormalParameterDefaultClause) Separator() *scanner.Token { return n.separator }
 
@@ -8839,6 +11058,23 @@ func (n *FormalParameterDefaultClause) namedChildEntities() []Entity {
 		es = append(es, Entity{Name: "value", Node: n.value})
 	}
 	return es
+}
+
+func (n *FormalParameterDefaultClause) childrenInOrder() bool {
+	var c offsetOrder
+	if n.separator != nil {
+		c.token(n.separator)
+	}
+	if n.value != nil {
+		c.node(n.value)
+	}
+	return !c.unordered
+}
+
+func (n *FormalParameterDefaultClause) acceptChildren(visitor any) {
+	if n.value != nil {
+		n.value.Accept(visitor)
+	}
 }
 
 func (n *FormalParameterDefaultClause) ReplaceChild(old, replacement Node) {
@@ -8934,7 +11170,13 @@ func (n *ForPartsWithDeclarations) NodeKind() NodeKind { return KindForPartsWith
 
 func (n *ForPartsWithDeclarations) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *ForPartsWithDeclarations) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *ForPartsWithDeclarations) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *ForPartsWithDeclarations) isForParts() {}
 
@@ -9005,6 +11247,38 @@ func (n *ForPartsWithDeclarations) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *ForPartsWithDeclarations) childrenInOrder() bool {
+	var c offsetOrder
+	if n.variables != nil {
+		c.node(n.variables)
+	}
+	if n.leftSeparator != nil {
+		c.token(n.leftSeparator)
+	}
+	if n.condition != nil {
+		c.node(n.condition)
+	}
+	if n.rightSeparator != nil {
+		c.token(n.rightSeparator)
+	}
+	for _, e := range n.updaters.elems {
+		c.node(e)
+	}
+	return !c.unordered
+}
+
+func (n *ForPartsWithDeclarations) acceptChildren(visitor any) {
+	if n.variables != nil {
+		n.variables.Accept(visitor)
+	}
+	if n.condition != nil {
+		n.condition.Accept(visitor)
+	}
+	for _, e := range n.updaters.elems {
+		e.Accept(visitor)
+	}
+}
+
 func (n *ForPartsWithDeclarations) ReplaceChild(old, replacement Node) {
 	if Node(n.condition) == old {
 		n.SetCondition(replacement.(Expression))
@@ -9049,7 +11323,13 @@ func (n *ForPartsWithExpression) NodeKind() NodeKind { return KindForPartsWithEx
 
 func (n *ForPartsWithExpression) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *ForPartsWithExpression) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *ForPartsWithExpression) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *ForPartsWithExpression) isForParts() {}
 
@@ -9123,6 +11403,38 @@ func (n *ForPartsWithExpression) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *ForPartsWithExpression) childrenInOrder() bool {
+	var c offsetOrder
+	if n.initialization != nil {
+		c.node(n.initialization)
+	}
+	if n.leftSeparator != nil {
+		c.token(n.leftSeparator)
+	}
+	if n.condition != nil {
+		c.node(n.condition)
+	}
+	if n.rightSeparator != nil {
+		c.token(n.rightSeparator)
+	}
+	for _, e := range n.updaters.elems {
+		c.node(e)
+	}
+	return !c.unordered
+}
+
+func (n *ForPartsWithExpression) acceptChildren(visitor any) {
+	if n.initialization != nil {
+		n.initialization.Accept(visitor)
+	}
+	if n.condition != nil {
+		n.condition.Accept(visitor)
+	}
+	for _, e := range n.updaters.elems {
+		e.Accept(visitor)
+	}
+}
+
 func (n *ForPartsWithExpression) ReplaceChild(old, replacement Node) {
 	if Node(n.condition) == old {
 		n.SetCondition(replacement.(Expression))
@@ -9167,7 +11479,13 @@ func (n *ForPartsWithPattern) NodeKind() NodeKind { return KindForPartsWithPatte
 
 func (n *ForPartsWithPattern) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *ForPartsWithPattern) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *ForPartsWithPattern) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *ForPartsWithPattern) isForParts() {}
 
@@ -9236,6 +11554,38 @@ func (n *ForPartsWithPattern) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *ForPartsWithPattern) childrenInOrder() bool {
+	var c offsetOrder
+	if n.variables != nil {
+		c.node(n.variables)
+	}
+	if n.leftSeparator != nil {
+		c.token(n.leftSeparator)
+	}
+	if n.condition != nil {
+		c.node(n.condition)
+	}
+	if n.rightSeparator != nil {
+		c.token(n.rightSeparator)
+	}
+	for _, e := range n.updaters.elems {
+		c.node(e)
+	}
+	return !c.unordered
+}
+
+func (n *ForPartsWithPattern) acceptChildren(visitor any) {
+	if n.variables != nil {
+		n.variables.Accept(visitor)
+	}
+	if n.condition != nil {
+		n.condition.Accept(visitor)
+	}
+	for _, e := range n.updaters.elems {
+		e.Accept(visitor)
+	}
+}
+
 func (n *ForPartsWithPattern) ReplaceChild(old, replacement Node) {
 	if Node(n.condition) == old {
 		n.SetCondition(replacement.(Expression))
@@ -9287,7 +11637,13 @@ func (n *ForStatement) NodeKind() NodeKind { return KindForStatement }
 
 func (n *ForStatement) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *ForStatement) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *ForStatement) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *ForStatement) isStatement() {}
 
@@ -9361,6 +11717,38 @@ func (n *ForStatement) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *ForStatement) childrenInOrder() bool {
+	var c offsetOrder
+	if n.awaitKeyword != nil {
+		c.token(n.awaitKeyword)
+	}
+	if n.forKeyword != nil {
+		c.token(n.forKeyword)
+	}
+	if n.leftParenthesis != nil {
+		c.token(n.leftParenthesis)
+	}
+	if n.forLoopParts != nil {
+		c.node(n.forLoopParts)
+	}
+	if n.rightParenthesis != nil {
+		c.token(n.rightParenthesis)
+	}
+	if n.body != nil {
+		c.node(n.body)
+	}
+	return !c.unordered
+}
+
+func (n *ForStatement) acceptChildren(visitor any) {
+	if n.forLoopParts != nil {
+		n.forLoopParts.Accept(visitor)
+	}
+	if n.body != nil {
+		n.body.Accept(visitor)
+	}
+}
+
 func (n *ForStatement) ReplaceChild(old, replacement Node) {
 	if Node(n.forLoopParts) == old {
 		n.SetForLoopParts(replacement.(ForLoopParts))
@@ -9425,7 +11813,13 @@ func (n *FunctionDeclaration) NodeKind() NodeKind { return KindFunctionDeclarati
 
 func (n *FunctionDeclaration) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *FunctionDeclaration) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *FunctionDeclaration) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *FunctionDeclaration) isCompilationUnitMember() {}
 
@@ -9546,6 +11940,50 @@ func (n *FunctionDeclaration) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *FunctionDeclaration) childrenInOrder() bool {
+	var c offsetOrder
+	if n.documentationComment != nil {
+		c.node(n.documentationComment)
+	}
+	for _, e := range n.metadata.elems {
+		c.node(e)
+	}
+	if n.augmentKeyword != nil {
+		c.token(n.augmentKeyword)
+	}
+	if n.externalKeyword != nil {
+		c.token(n.externalKeyword)
+	}
+	if n.returnType != nil {
+		c.node(n.returnType)
+	}
+	if n.propertyKeyword != nil {
+		c.token(n.propertyKeyword)
+	}
+	if n.name != nil {
+		c.token(n.name)
+	}
+	if n.functionExpression != nil {
+		c.node(n.functionExpression)
+	}
+	return !c.unordered
+}
+
+func (n *FunctionDeclaration) acceptChildren(visitor any) {
+	if n.documentationComment != nil {
+		n.documentationComment.Accept(visitor)
+	}
+	for _, e := range n.metadata.elems {
+		e.Accept(visitor)
+	}
+	if n.returnType != nil {
+		n.returnType.Accept(visitor)
+	}
+	if n.functionExpression != nil {
+		n.functionExpression.Accept(visitor)
+	}
+}
+
 func (n *FunctionDeclaration) ReplaceChild(old, replacement Node) {
 	if Node(n.documentationComment) == old {
 		n.SetDocumentationComment(replacement.(*Comment))
@@ -9583,7 +12021,13 @@ func (n *FunctionDeclarationStatement) NodeKind() NodeKind { return KindFunction
 
 func (n *FunctionDeclarationStatement) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *FunctionDeclarationStatement) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *FunctionDeclarationStatement) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *FunctionDeclarationStatement) isStatement() {}
 
@@ -9622,6 +12066,20 @@ func (n *FunctionDeclarationStatement) namedChildEntities() []Entity {
 		es = append(es, Entity{Name: "functionDeclaration", Node: n.functionDeclaration})
 	}
 	return es
+}
+
+func (n *FunctionDeclarationStatement) childrenInOrder() bool {
+	var c offsetOrder
+	if n.functionDeclaration != nil {
+		c.node(n.functionDeclaration)
+	}
+	return !c.unordered
+}
+
+func (n *FunctionDeclarationStatement) acceptChildren(visitor any) {
+	if n.functionDeclaration != nil {
+		n.functionDeclaration.Accept(visitor)
+	}
 }
 
 func (n *FunctionDeclarationStatement) ReplaceChild(old, replacement Node) {
@@ -9675,7 +12133,13 @@ func (n *FunctionExpression) NodeKind() NodeKind { return KindFunctionExpression
 
 func (n *FunctionExpression) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *FunctionExpression) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *FunctionExpression) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *FunctionExpression) isExpression() {}
 
@@ -9780,6 +12244,32 @@ func (n *FunctionExpression) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *FunctionExpression) childrenInOrder() bool {
+	var c offsetOrder
+	if n.typeParameters != nil {
+		c.node(n.typeParameters)
+	}
+	if n.parameters != nil {
+		c.node(n.parameters)
+	}
+	if n.body != nil {
+		c.node(n.body)
+	}
+	return !c.unordered
+}
+
+func (n *FunctionExpression) acceptChildren(visitor any) {
+	if n.typeParameters != nil {
+		n.typeParameters.Accept(visitor)
+	}
+	if n.parameters != nil {
+		n.parameters.Accept(visitor)
+	}
+	if n.body != nil {
+		n.body.Accept(visitor)
+	}
+}
+
 func (n *FunctionExpression) ReplaceChild(old, replacement Node) {
 	if Node(n.typeParameters) == old {
 		n.SetTypeParameters(replacement.(*TypeParameterList))
@@ -9849,7 +12339,13 @@ func (n *FunctionExpressionInvocation) NodeKind() NodeKind { return KindFunction
 
 func (n *FunctionExpressionInvocation) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *FunctionExpressionInvocation) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *FunctionExpressionInvocation) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *FunctionExpressionInvocation) isInvocationExpression() {}
 
@@ -9956,6 +12452,32 @@ func (n *FunctionExpressionInvocation) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *FunctionExpressionInvocation) childrenInOrder() bool {
+	var c offsetOrder
+	if n.function != nil {
+		c.node(n.function)
+	}
+	if n.typeArguments != nil {
+		c.node(n.typeArguments)
+	}
+	if n.argumentList != nil {
+		c.node(n.argumentList)
+	}
+	return !c.unordered
+}
+
+func (n *FunctionExpressionInvocation) acceptChildren(visitor any) {
+	if n.function != nil {
+		n.function.Accept(visitor)
+	}
+	if n.typeArguments != nil {
+		n.typeArguments.Accept(visitor)
+	}
+	if n.argumentList != nil {
+		n.argumentList.Accept(visitor)
+	}
+}
+
 func (n *FunctionExpressionInvocation) ReplaceChild(old, replacement Node) {
 	if Node(n.argumentList) == old {
 		n.SetArgumentList(replacement.(*ArgumentList))
@@ -10006,7 +12528,13 @@ func (n *FunctionReference) NodeKind() NodeKind { return KindFunctionReference }
 
 func (n *FunctionReference) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *FunctionReference) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *FunctionReference) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *FunctionReference) isCommentReferableExpression() {}
 
@@ -10100,6 +12628,26 @@ func (n *FunctionReference) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *FunctionReference) childrenInOrder() bool {
+	var c offsetOrder
+	if n.function != nil {
+		c.node(n.function)
+	}
+	if n.typeArguments != nil {
+		c.node(n.typeArguments)
+	}
+	return !c.unordered
+}
+
+func (n *FunctionReference) acceptChildren(visitor any) {
+	if n.function != nil {
+		n.function.Accept(visitor)
+	}
+	if n.typeArguments != nil {
+		n.typeArguments.Accept(visitor)
+	}
+}
+
 func (n *FunctionReference) ReplaceChild(old, replacement Node) {
 	if Node(n.function) == old {
 		n.SetFunction(replacement.(Expression))
@@ -10162,7 +12710,13 @@ func (n *FunctionTypeAlias) NodeKind() NodeKind { return KindFunctionTypeAlias }
 
 func (n *FunctionTypeAlias) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *FunctionTypeAlias) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *FunctionTypeAlias) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *FunctionTypeAlias) isTypeAlias() {}
 
@@ -10281,6 +12835,56 @@ func (n *FunctionTypeAlias) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *FunctionTypeAlias) childrenInOrder() bool {
+	var c offsetOrder
+	if n.documentationComment != nil {
+		c.node(n.documentationComment)
+	}
+	for _, e := range n.metadata.elems {
+		c.node(e)
+	}
+	if n.augmentKeyword != nil {
+		c.token(n.augmentKeyword)
+	}
+	if n.typedefKeyword != nil {
+		c.token(n.typedefKeyword)
+	}
+	if n.returnType != nil {
+		c.node(n.returnType)
+	}
+	if n.name != nil {
+		c.token(n.name)
+	}
+	if n.typeParameters != nil {
+		c.node(n.typeParameters)
+	}
+	if n.parameters != nil {
+		c.node(n.parameters)
+	}
+	if n.semicolon != nil {
+		c.token(n.semicolon)
+	}
+	return !c.unordered
+}
+
+func (n *FunctionTypeAlias) acceptChildren(visitor any) {
+	if n.documentationComment != nil {
+		n.documentationComment.Accept(visitor)
+	}
+	for _, e := range n.metadata.elems {
+		e.Accept(visitor)
+	}
+	if n.returnType != nil {
+		n.returnType.Accept(visitor)
+	}
+	if n.typeParameters != nil {
+		n.typeParameters.Accept(visitor)
+	}
+	if n.parameters != nil {
+		n.parameters.Accept(visitor)
+	}
+}
+
 func (n *FunctionTypeAlias) ReplaceChild(old, replacement Node) {
 	if Node(n.documentationComment) == old {
 		n.SetDocumentationComment(replacement.(*Comment))
@@ -10333,7 +12937,13 @@ func (n *FunctionTypedFormalParameterSuffix) Accept(visitor any) any {
 	return dispatchVisit(visitor, n)
 }
 
-func (n *FunctionTypedFormalParameterSuffix) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *FunctionTypedFormalParameterSuffix) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *FunctionTypedFormalParameterSuffix) TypeParameters() *TypeParameterList {
 	return n.typeParameters
@@ -10395,6 +13005,29 @@ func (n *FunctionTypedFormalParameterSuffix) namedChildEntities() []Entity {
 		es = append(es, Entity{Name: "question", Token: n.question})
 	}
 	return es
+}
+
+func (n *FunctionTypedFormalParameterSuffix) childrenInOrder() bool {
+	var c offsetOrder
+	if n.typeParameters != nil {
+		c.node(n.typeParameters)
+	}
+	if n.formalParameters != nil {
+		c.node(n.formalParameters)
+	}
+	if n.question != nil {
+		c.token(n.question)
+	}
+	return !c.unordered
+}
+
+func (n *FunctionTypedFormalParameterSuffix) acceptChildren(visitor any) {
+	if n.typeParameters != nil {
+		n.typeParameters.Accept(visitor)
+	}
+	if n.formalParameters != nil {
+		n.formalParameters.Accept(visitor)
+	}
 }
 
 func (n *FunctionTypedFormalParameterSuffix) ReplaceChild(old, replacement Node) {
@@ -10460,7 +13093,13 @@ func (n *GenericFunctionType) NodeKind() NodeKind { return KindGenericFunctionTy
 
 func (n *GenericFunctionType) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *GenericFunctionType) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *GenericFunctionType) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *GenericFunctionType) isTypeAnnotation() {}
 
@@ -10537,6 +13176,38 @@ func (n *GenericFunctionType) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *GenericFunctionType) childrenInOrder() bool {
+	var c offsetOrder
+	if n.returnType != nil {
+		c.node(n.returnType)
+	}
+	if n.functionKeyword != nil {
+		c.token(n.functionKeyword)
+	}
+	if n.typeParameters != nil {
+		c.node(n.typeParameters)
+	}
+	if n.parameters != nil {
+		c.node(n.parameters)
+	}
+	if n.question != nil {
+		c.token(n.question)
+	}
+	return !c.unordered
+}
+
+func (n *GenericFunctionType) acceptChildren(visitor any) {
+	if n.returnType != nil {
+		n.returnType.Accept(visitor)
+	}
+	if n.typeParameters != nil {
+		n.typeParameters.Accept(visitor)
+	}
+	if n.parameters != nil {
+		n.parameters.Accept(visitor)
+	}
+}
+
 func (n *GenericFunctionType) ReplaceChild(old, replacement Node) {
 	if Node(n.returnType) == old {
 		n.SetReturnType(replacement.(TypeAnnotation))
@@ -10603,7 +13274,13 @@ func (n *GenericTypeAlias) NodeKind() NodeKind { return KindGenericTypeAlias }
 
 func (n *GenericTypeAlias) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *GenericTypeAlias) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *GenericTypeAlias) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *GenericTypeAlias) isTypeAlias() {}
 
@@ -10715,6 +13392,53 @@ func (n *GenericTypeAlias) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *GenericTypeAlias) childrenInOrder() bool {
+	var c offsetOrder
+	if n.documentationComment != nil {
+		c.node(n.documentationComment)
+	}
+	for _, e := range n.metadata.elems {
+		c.node(e)
+	}
+	if n.augmentKeyword != nil {
+		c.token(n.augmentKeyword)
+	}
+	if n.typedefKeyword != nil {
+		c.token(n.typedefKeyword)
+	}
+	if n.name != nil {
+		c.token(n.name)
+	}
+	if n.typeParameters != nil {
+		c.node(n.typeParameters)
+	}
+	if n.equals != nil {
+		c.token(n.equals)
+	}
+	if n.type_ != nil {
+		c.node(n.type_)
+	}
+	if n.semicolon != nil {
+		c.token(n.semicolon)
+	}
+	return !c.unordered
+}
+
+func (n *GenericTypeAlias) acceptChildren(visitor any) {
+	if n.documentationComment != nil {
+		n.documentationComment.Accept(visitor)
+	}
+	for _, e := range n.metadata.elems {
+		e.Accept(visitor)
+	}
+	if n.typeParameters != nil {
+		n.typeParameters.Accept(visitor)
+	}
+	if n.type_ != nil {
+		n.type_.Accept(visitor)
+	}
+}
+
 func (n *GenericTypeAlias) ReplaceChild(old, replacement Node) {
 	if Node(n.documentationComment) == old {
 		n.SetDocumentationComment(replacement.(*Comment))
@@ -10766,7 +13490,13 @@ func (n *GuardedPattern) NodeKind() NodeKind { return KindGuardedPattern }
 
 func (n *GuardedPattern) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *GuardedPattern) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *GuardedPattern) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *GuardedPattern) Pattern() DartPattern { return n.pattern }
 
@@ -10816,6 +13546,26 @@ func (n *GuardedPattern) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *GuardedPattern) childrenInOrder() bool {
+	var c offsetOrder
+	if n.pattern != nil {
+		c.node(n.pattern)
+	}
+	if n.whenClause != nil {
+		c.node(n.whenClause)
+	}
+	return !c.unordered
+}
+
+func (n *GuardedPattern) acceptChildren(visitor any) {
+	if n.pattern != nil {
+		n.pattern.Accept(visitor)
+	}
+	if n.whenClause != nil {
+		n.whenClause.Accept(visitor)
+	}
+}
+
 func (n *GuardedPattern) ReplaceChild(old, replacement Node) {
 	if Node(n.pattern) == old {
 		n.SetPattern(replacement.(DartPattern))
@@ -10845,7 +13595,13 @@ func (n *HideCombinator) NodeKind() NodeKind { return KindHideCombinator }
 
 func (n *HideCombinator) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *HideCombinator) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *HideCombinator) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *HideCombinator) isCombinator() {}
 
@@ -10881,6 +13637,23 @@ func (n *HideCombinator) namedChildEntities() []Entity {
 		es = append(es, Entity{Name: "hiddenNames", Node: c})
 	}
 	return es
+}
+
+func (n *HideCombinator) childrenInOrder() bool {
+	var c offsetOrder
+	if n.keyword != nil {
+		c.token(n.keyword)
+	}
+	for _, e := range n.hiddenNames.elems {
+		c.node(e)
+	}
+	return !c.unordered
+}
+
+func (n *HideCombinator) acceptChildren(visitor any) {
+	for _, e := range n.hiddenNames.elems {
+		e.Accept(visitor)
+	}
 }
 
 func (n *HideCombinator) ReplaceChild(old, replacement Node) {
@@ -10931,7 +13704,13 @@ func (n *IfElement) NodeKind() NodeKind { return KindIfElement }
 
 func (n *IfElement) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *IfElement) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *IfElement) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *IfElement) isCollectionElement() {}
 
@@ -11032,6 +13811,50 @@ func (n *IfElement) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *IfElement) childrenInOrder() bool {
+	var c offsetOrder
+	if n.ifKeyword != nil {
+		c.token(n.ifKeyword)
+	}
+	if n.leftParenthesis != nil {
+		c.token(n.leftParenthesis)
+	}
+	if n.expression != nil {
+		c.node(n.expression)
+	}
+	if n.caseClause != nil {
+		c.node(n.caseClause)
+	}
+	if n.rightParenthesis != nil {
+		c.token(n.rightParenthesis)
+	}
+	if n.thenElement != nil {
+		c.node(n.thenElement)
+	}
+	if n.elseKeyword != nil {
+		c.token(n.elseKeyword)
+	}
+	if n.elseElement != nil {
+		c.node(n.elseElement)
+	}
+	return !c.unordered
+}
+
+func (n *IfElement) acceptChildren(visitor any) {
+	if n.expression != nil {
+		n.expression.Accept(visitor)
+	}
+	if n.caseClause != nil {
+		n.caseClause.Accept(visitor)
+	}
+	if n.thenElement != nil {
+		n.thenElement.Accept(visitor)
+	}
+	if n.elseElement != nil {
+		n.elseElement.Accept(visitor)
+	}
+}
+
 func (n *IfElement) ReplaceChild(old, replacement Node) {
 	if Node(n.expression) == old {
 		n.SetExpression(replacement.(Expression))
@@ -11093,7 +13916,13 @@ func (n *IfStatement) NodeKind() NodeKind { return KindIfStatement }
 
 func (n *IfStatement) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *IfStatement) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *IfStatement) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *IfStatement) isStatement() {}
 
@@ -11194,6 +14023,50 @@ func (n *IfStatement) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *IfStatement) childrenInOrder() bool {
+	var c offsetOrder
+	if n.ifKeyword != nil {
+		c.token(n.ifKeyword)
+	}
+	if n.leftParenthesis != nil {
+		c.token(n.leftParenthesis)
+	}
+	if n.expression != nil {
+		c.node(n.expression)
+	}
+	if n.caseClause != nil {
+		c.node(n.caseClause)
+	}
+	if n.rightParenthesis != nil {
+		c.token(n.rightParenthesis)
+	}
+	if n.thenStatement != nil {
+		c.node(n.thenStatement)
+	}
+	if n.elseKeyword != nil {
+		c.token(n.elseKeyword)
+	}
+	if n.elseStatement != nil {
+		c.node(n.elseStatement)
+	}
+	return !c.unordered
+}
+
+func (n *IfStatement) acceptChildren(visitor any) {
+	if n.expression != nil {
+		n.expression.Accept(visitor)
+	}
+	if n.caseClause != nil {
+		n.caseClause.Accept(visitor)
+	}
+	if n.thenStatement != nil {
+		n.thenStatement.Accept(visitor)
+	}
+	if n.elseStatement != nil {
+		n.elseStatement.Accept(visitor)
+	}
+}
+
 func (n *IfStatement) ReplaceChild(old, replacement Node) {
 	if Node(n.expression) == old {
 		n.SetExpression(replacement.(Expression))
@@ -11231,7 +14104,13 @@ func (n *ImplementsClause) NodeKind() NodeKind { return KindImplementsClause }
 
 func (n *ImplementsClause) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *ImplementsClause) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *ImplementsClause) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *ImplementsClause) ImplementsKeyword() *scanner.Token { return n.implementsKeyword }
 
@@ -11265,6 +14144,23 @@ func (n *ImplementsClause) namedChildEntities() []Entity {
 		es = append(es, Entity{Name: "interfaces", Node: c})
 	}
 	return es
+}
+
+func (n *ImplementsClause) childrenInOrder() bool {
+	var c offsetOrder
+	if n.implementsKeyword != nil {
+		c.token(n.implementsKeyword)
+	}
+	for _, e := range n.interfaces.elems {
+		c.node(e)
+	}
+	return !c.unordered
+}
+
+func (n *ImplementsClause) acceptChildren(visitor any) {
+	for _, e := range n.interfaces.elems {
+		e.Accept(visitor)
+	}
 }
 
 func (n *ImplementsClause) ReplaceChild(old, replacement Node) {
@@ -11312,7 +14208,13 @@ func (n *ImplicitCallReference) NodeKind() NodeKind { return KindImplicitCallRef
 
 func (n *ImplicitCallReference) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *ImplicitCallReference) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *ImplicitCallReference) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *ImplicitCallReference) isExpression() {}
 
@@ -11400,6 +14302,26 @@ func (n *ImplicitCallReference) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *ImplicitCallReference) childrenInOrder() bool {
+	var c offsetOrder
+	if n.expression != nil {
+		c.node(n.expression)
+	}
+	if n.typeArguments != nil {
+		c.node(n.typeArguments)
+	}
+	return !c.unordered
+}
+
+func (n *ImplicitCallReference) acceptChildren(visitor any) {
+	if n.expression != nil {
+		n.expression.Accept(visitor)
+	}
+	if n.typeArguments != nil {
+		n.typeArguments.Accept(visitor)
+	}
+}
+
 func (n *ImplicitCallReference) ReplaceChild(old, replacement Node) {
 	if Node(n.expression) == old {
 		n.SetExpression(replacement.(Expression))
@@ -11459,7 +14381,13 @@ func (n *ImportDirective) NodeKind() NodeKind { return KindImportDirective }
 
 func (n *ImportDirective) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *ImportDirective) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *ImportDirective) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *ImportDirective) isNamespaceDirective() {}
 
@@ -11568,6 +14496,62 @@ func (n *ImportDirective) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *ImportDirective) childrenInOrder() bool {
+	var c offsetOrder
+	if n.documentationComment != nil {
+		c.node(n.documentationComment)
+	}
+	for _, e := range n.metadata.elems {
+		c.node(e)
+	}
+	if n.importKeyword != nil {
+		c.token(n.importKeyword)
+	}
+	if n.uri != nil {
+		c.node(n.uri)
+	}
+	for _, e := range n.configurations.elems {
+		c.node(e)
+	}
+	if n.deferredKeyword != nil {
+		c.token(n.deferredKeyword)
+	}
+	if n.asKeyword != nil {
+		c.token(n.asKeyword)
+	}
+	if n.prefix != nil {
+		c.node(n.prefix)
+	}
+	for _, e := range n.combinators.elems {
+		c.node(e)
+	}
+	if n.semicolon != nil {
+		c.token(n.semicolon)
+	}
+	return !c.unordered
+}
+
+func (n *ImportDirective) acceptChildren(visitor any) {
+	if n.documentationComment != nil {
+		n.documentationComment.Accept(visitor)
+	}
+	for _, e := range n.metadata.elems {
+		e.Accept(visitor)
+	}
+	if n.uri != nil {
+		n.uri.Accept(visitor)
+	}
+	for _, e := range n.configurations.elems {
+		e.Accept(visitor)
+	}
+	if n.prefix != nil {
+		n.prefix.Accept(visitor)
+	}
+	for _, e := range n.combinators.elems {
+		e.Accept(visitor)
+	}
+}
+
 func (n *ImportDirective) ReplaceChild(old, replacement Node) {
 	if Node(n.documentationComment) == old {
 		n.SetDocumentationComment(replacement.(*Comment))
@@ -11615,7 +14599,13 @@ func (n *ImportPrefixReference) NodeKind() NodeKind { return KindImportPrefixRef
 
 func (n *ImportPrefixReference) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *ImportPrefixReference) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *ImportPrefixReference) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *ImportPrefixReference) Name() *scanner.Token { return n.name }
 
@@ -11648,6 +14638,20 @@ func (n *ImportPrefixReference) namedChildEntities() []Entity {
 		es = append(es, Entity{Name: "period", Token: n.period})
 	}
 	return es
+}
+
+func (n *ImportPrefixReference) childrenInOrder() bool {
+	var c offsetOrder
+	if n.name != nil {
+		c.token(n.name)
+	}
+	if n.period != nil {
+		c.token(n.period)
+	}
+	return !c.unordered
+}
+
+func (n *ImportPrefixReference) acceptChildren(visitor any) {
 }
 
 func (n *ImportPrefixReference) ReplaceChild(old, replacement Node) {
@@ -11696,7 +14700,13 @@ func (n *IndexExpression) NodeKind() NodeKind { return KindIndexExpression }
 
 func (n *IndexExpression) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *IndexExpression) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *IndexExpression) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *IndexExpression) isExpression() {}
 
@@ -11814,6 +14824,38 @@ func (n *IndexExpression) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *IndexExpression) childrenInOrder() bool {
+	var c offsetOrder
+	if n.target != nil {
+		c.node(n.target)
+	}
+	if n.period != nil {
+		c.token(n.period)
+	}
+	if n.question != nil {
+		c.token(n.question)
+	}
+	if n.leftBracket != nil {
+		c.token(n.leftBracket)
+	}
+	if n.index != nil {
+		c.node(n.index)
+	}
+	if n.rightBracket != nil {
+		c.token(n.rightBracket)
+	}
+	return !c.unordered
+}
+
+func (n *IndexExpression) acceptChildren(visitor any) {
+	if n.target != nil {
+		n.target.Accept(visitor)
+	}
+	if n.index != nil {
+		n.index.Accept(visitor)
+	}
+}
+
 func (n *IndexExpression) ReplaceChild(old, replacement Node) {
 	if Node(n.target) == old {
 		n.SetTarget(replacement.(Expression))
@@ -11861,7 +14903,13 @@ func (n *InstanceCreationExpression) NodeKind() NodeKind { return KindInstanceCr
 
 func (n *InstanceCreationExpression) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *InstanceCreationExpression) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *InstanceCreationExpression) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *InstanceCreationExpression) isExpression() {}
 
@@ -11968,6 +15016,35 @@ func (n *InstanceCreationExpression) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *InstanceCreationExpression) childrenInOrder() bool {
+	var c offsetOrder
+	if n.keyword != nil {
+		c.token(n.keyword)
+	}
+	if n.constructorName != nil {
+		c.node(n.constructorName)
+	}
+	if n.typeArguments != nil {
+		c.node(n.typeArguments)
+	}
+	if n.argumentList != nil {
+		c.node(n.argumentList)
+	}
+	return !c.unordered
+}
+
+func (n *InstanceCreationExpression) acceptChildren(visitor any) {
+	if n.constructorName != nil {
+		n.constructorName.Accept(visitor)
+	}
+	if n.typeArguments != nil {
+		n.typeArguments.Accept(visitor)
+	}
+	if n.argumentList != nil {
+		n.argumentList.Accept(visitor)
+	}
+}
+
 func (n *InstanceCreationExpression) ReplaceChild(old, replacement Node) {
 	if Node(n.constructorName) == old {
 		n.SetConstructorName(replacement.(*ConstructorName))
@@ -12006,7 +15083,13 @@ func (n *IntegerLiteral) NodeKind() NodeKind { return KindIntegerLiteral }
 
 func (n *IntegerLiteral) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *IntegerLiteral) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *IntegerLiteral) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *IntegerLiteral) isLiteral() {}
 
@@ -12074,6 +15157,17 @@ func (n *IntegerLiteral) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *IntegerLiteral) childrenInOrder() bool {
+	var c offsetOrder
+	if n.literal != nil {
+		c.token(n.literal)
+	}
+	return !c.unordered
+}
+
+func (n *IntegerLiteral) acceptChildren(visitor any) {
+}
+
 func (n *IntegerLiteral) ReplaceChild(old, replacement Node) {
 	rejectReplacement(old, replacement)
 }
@@ -12100,7 +15194,13 @@ func (n *InterpolationExpression) NodeKind() NodeKind { return KindInterpolation
 
 func (n *InterpolationExpression) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *InterpolationExpression) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *InterpolationExpression) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *InterpolationExpression) isInterpolationElement() {}
 
@@ -12152,6 +15252,26 @@ func (n *InterpolationExpression) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *InterpolationExpression) childrenInOrder() bool {
+	var c offsetOrder
+	if n.leftBracket != nil {
+		c.token(n.leftBracket)
+	}
+	if n.expression != nil {
+		c.node(n.expression)
+	}
+	if n.rightBracket != nil {
+		c.token(n.rightBracket)
+	}
+	return !c.unordered
+}
+
+func (n *InterpolationExpression) acceptChildren(visitor any) {
+	if n.expression != nil {
+		n.expression.Accept(visitor)
+	}
+}
+
 func (n *InterpolationExpression) ReplaceChild(old, replacement Node) {
 	if Node(n.expression) == old {
 		n.SetExpression(replacement.(Expression))
@@ -12177,7 +15297,13 @@ func (n *InterpolationString) NodeKind() NodeKind { return KindInterpolationStri
 
 func (n *InterpolationString) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *InterpolationString) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *InterpolationString) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *InterpolationString) isInterpolationElement() {}
 
@@ -12207,6 +15333,17 @@ func (n *InterpolationString) namedChildEntities() []Entity {
 		es = append(es, Entity{Name: "contents", Token: n.contents})
 	}
 	return es
+}
+
+func (n *InterpolationString) childrenInOrder() bool {
+	var c offsetOrder
+	if n.contents != nil {
+		c.token(n.contents)
+	}
+	return !c.unordered
+}
+
+func (n *InterpolationString) acceptChildren(visitor any) {
 }
 
 func (n *InterpolationString) ReplaceChild(old, replacement Node) {
@@ -12245,7 +15382,13 @@ func (n *IsExpression) NodeKind() NodeKind { return KindIsExpression }
 
 func (n *IsExpression) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *IsExpression) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *IsExpression) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *IsExpression) isExpression() {}
 
@@ -12338,6 +15481,32 @@ func (n *IsExpression) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *IsExpression) childrenInOrder() bool {
+	var c offsetOrder
+	if n.expression != nil {
+		c.node(n.expression)
+	}
+	if n.isOperator != nil {
+		c.token(n.isOperator)
+	}
+	if n.notOperator != nil {
+		c.token(n.notOperator)
+	}
+	if n.type_ != nil {
+		c.node(n.type_)
+	}
+	return !c.unordered
+}
+
+func (n *IsExpression) acceptChildren(visitor any) {
+	if n.expression != nil {
+		n.expression.Accept(visitor)
+	}
+	if n.type_ != nil {
+		n.type_.Accept(visitor)
+	}
+}
+
 func (n *IsExpression) ReplaceChild(old, replacement Node) {
 	if Node(n.expression) == old {
 		n.SetExpression(replacement.(Expression))
@@ -12370,7 +15539,13 @@ func (n *LabeledStatement) NodeKind() NodeKind { return KindLabeledStatement }
 
 func (n *LabeledStatement) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *LabeledStatement) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *LabeledStatement) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *LabeledStatement) isStatement() {}
 
@@ -12415,6 +15590,26 @@ func (n *LabeledStatement) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *LabeledStatement) childrenInOrder() bool {
+	var c offsetOrder
+	for _, e := range n.labels.elems {
+		c.node(e)
+	}
+	if n.statement != nil {
+		c.node(n.statement)
+	}
+	return !c.unordered
+}
+
+func (n *LabeledStatement) acceptChildren(visitor any) {
+	for _, e := range n.labels.elems {
+		e.Accept(visitor)
+	}
+	if n.statement != nil {
+		n.statement.Accept(visitor)
+	}
+}
+
 func (n *LabeledStatement) ReplaceChild(old, replacement Node) {
 	if n.labels.replaceChild(old, replacement) {
 		return
@@ -12448,7 +15643,13 @@ func (n *Label) NodeKind() NodeKind { return KindLabel }
 
 func (n *Label) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *Label) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *Label) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *Label) Name() *scanner.Token { return n.name }
 
@@ -12481,6 +15682,20 @@ func (n *Label) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *Label) childrenInOrder() bool {
+	var c offsetOrder
+	if n.name != nil {
+		c.token(n.name)
+	}
+	if n.colon != nil {
+		c.token(n.colon)
+	}
+	return !c.unordered
+}
+
+func (n *Label) acceptChildren(visitor any) {
+}
+
 func (n *Label) ReplaceChild(old, replacement Node) {
 	rejectReplacement(old, replacement)
 }
@@ -12505,7 +15720,13 @@ func (n *LabelReference) NodeKind() NodeKind { return KindLabelReference }
 
 func (n *LabelReference) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *LabelReference) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *LabelReference) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *LabelReference) Name() *scanner.Token { return n.name }
 
@@ -12531,6 +15752,17 @@ func (n *LabelReference) namedChildEntities() []Entity {
 		es = append(es, Entity{Name: "name", Token: n.name})
 	}
 	return es
+}
+
+func (n *LabelReference) childrenInOrder() bool {
+	var c offsetOrder
+	if n.name != nil {
+		c.token(n.name)
+	}
+	return !c.unordered
+}
+
+func (n *LabelReference) acceptChildren(visitor any) {
 }
 
 func (n *LabelReference) ReplaceChild(old, replacement Node) {
@@ -12571,7 +15803,13 @@ func (n *LibraryDirective) NodeKind() NodeKind { return KindLibraryDirective }
 
 func (n *LibraryDirective) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *LibraryDirective) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *LibraryDirective) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *LibraryDirective) isDirective() {}
 
@@ -12644,6 +15882,38 @@ func (n *LibraryDirective) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *LibraryDirective) childrenInOrder() bool {
+	var c offsetOrder
+	if n.documentationComment != nil {
+		c.node(n.documentationComment)
+	}
+	for _, e := range n.metadata.elems {
+		c.node(e)
+	}
+	if n.libraryKeyword != nil {
+		c.token(n.libraryKeyword)
+	}
+	if n.name != nil {
+		c.node(n.name)
+	}
+	if n.semicolon != nil {
+		c.token(n.semicolon)
+	}
+	return !c.unordered
+}
+
+func (n *LibraryDirective) acceptChildren(visitor any) {
+	if n.documentationComment != nil {
+		n.documentationComment.Accept(visitor)
+	}
+	for _, e := range n.metadata.elems {
+		e.Accept(visitor)
+	}
+	if n.name != nil {
+		n.name.Accept(visitor)
+	}
+}
+
 func (n *LibraryDirective) ReplaceChild(old, replacement Node) {
 	if Node(n.documentationComment) == old {
 		n.SetDocumentationComment(replacement.(*Comment))
@@ -12690,7 +15960,13 @@ func (n *ListLiteral) NodeKind() NodeKind { return KindListLiteral }
 
 func (n *ListLiteral) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *ListLiteral) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *ListLiteral) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *ListLiteral) isTypedLiteral() {}
 
@@ -12793,6 +16069,35 @@ func (n *ListLiteral) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *ListLiteral) childrenInOrder() bool {
+	var c offsetOrder
+	if n.constKeyword != nil {
+		c.token(n.constKeyword)
+	}
+	if n.typeArguments != nil {
+		c.node(n.typeArguments)
+	}
+	if n.leftBracket != nil {
+		c.token(n.leftBracket)
+	}
+	for _, e := range n.elements.elems {
+		c.node(e)
+	}
+	if n.rightBracket != nil {
+		c.token(n.rightBracket)
+	}
+	return !c.unordered
+}
+
+func (n *ListLiteral) acceptChildren(visitor any) {
+	if n.typeArguments != nil {
+		n.typeArguments.Accept(visitor)
+	}
+	for _, e := range n.elements.elems {
+		e.Accept(visitor)
+	}
+}
+
 func (n *ListLiteral) ReplaceChild(old, replacement Node) {
 	if Node(n.typeArguments) == old {
 		n.SetTypeArguments(replacement.(*TypeArgumentList))
@@ -12838,7 +16143,13 @@ func (n *ListPattern) NodeKind() NodeKind { return KindListPattern }
 
 func (n *ListPattern) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *ListPattern) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *ListPattern) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *ListPattern) isDartPattern() {}
 
@@ -12903,6 +16214,32 @@ func (n *ListPattern) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *ListPattern) childrenInOrder() bool {
+	var c offsetOrder
+	if n.typeArguments != nil {
+		c.node(n.typeArguments)
+	}
+	if n.leftBracket != nil {
+		c.token(n.leftBracket)
+	}
+	for _, e := range n.elements.elems {
+		c.node(e)
+	}
+	if n.rightBracket != nil {
+		c.token(n.rightBracket)
+	}
+	return !c.unordered
+}
+
+func (n *ListPattern) acceptChildren(visitor any) {
+	if n.typeArguments != nil {
+		n.typeArguments.Accept(visitor)
+	}
+	for _, e := range n.elements.elems {
+		e.Accept(visitor)
+	}
+}
+
 func (n *ListPattern) ReplaceChild(old, replacement Node) {
 	if Node(n.typeArguments) == old {
 		n.SetTypeArguments(replacement.(*TypeArgumentList))
@@ -12944,7 +16281,13 @@ func (n *LogicalAndPattern) NodeKind() NodeKind { return KindLogicalAndPattern }
 
 func (n *LogicalAndPattern) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *LogicalAndPattern) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *LogicalAndPattern) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *LogicalAndPattern) isDartPattern() {}
 
@@ -13008,6 +16351,29 @@ func (n *LogicalAndPattern) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *LogicalAndPattern) childrenInOrder() bool {
+	var c offsetOrder
+	if n.leftOperand != nil {
+		c.node(n.leftOperand)
+	}
+	if n.operator != nil {
+		c.token(n.operator)
+	}
+	if n.rightOperand != nil {
+		c.node(n.rightOperand)
+	}
+	return !c.unordered
+}
+
+func (n *LogicalAndPattern) acceptChildren(visitor any) {
+	if n.leftOperand != nil {
+		n.leftOperand.Accept(visitor)
+	}
+	if n.rightOperand != nil {
+		n.rightOperand.Accept(visitor)
+	}
+}
+
 func (n *LogicalAndPattern) ReplaceChild(old, replacement Node) {
 	if Node(n.leftOperand) == old {
 		n.SetLeftOperand(replacement.(DartPattern))
@@ -13050,7 +16416,13 @@ func (n *LogicalOrPattern) NodeKind() NodeKind { return KindLogicalOrPattern }
 
 func (n *LogicalOrPattern) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *LogicalOrPattern) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *LogicalOrPattern) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *LogicalOrPattern) isDartPattern() {}
 
@@ -13114,6 +16486,29 @@ func (n *LogicalOrPattern) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *LogicalOrPattern) childrenInOrder() bool {
+	var c offsetOrder
+	if n.leftOperand != nil {
+		c.node(n.leftOperand)
+	}
+	if n.operator != nil {
+		c.token(n.operator)
+	}
+	if n.rightOperand != nil {
+		c.node(n.rightOperand)
+	}
+	return !c.unordered
+}
+
+func (n *LogicalOrPattern) acceptChildren(visitor any) {
+	if n.leftOperand != nil {
+		n.leftOperand.Accept(visitor)
+	}
+	if n.rightOperand != nil {
+		n.rightOperand.Accept(visitor)
+	}
+}
+
 func (n *LogicalOrPattern) ReplaceChild(old, replacement Node) {
 	if Node(n.leftOperand) == old {
 		n.SetLeftOperand(replacement.(DartPattern))
@@ -13155,7 +16550,13 @@ func (n *MapLiteralEntry) NodeKind() NodeKind { return KindMapLiteralEntry }
 
 func (n *MapLiteralEntry) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *MapLiteralEntry) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *MapLiteralEntry) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *MapLiteralEntry) isCollectionElement() {}
 
@@ -13222,6 +16623,35 @@ func (n *MapLiteralEntry) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *MapLiteralEntry) childrenInOrder() bool {
+	var c offsetOrder
+	if n.keyQuestion != nil {
+		c.token(n.keyQuestion)
+	}
+	if n.key != nil {
+		c.node(n.key)
+	}
+	if n.separator != nil {
+		c.token(n.separator)
+	}
+	if n.valueQuestion != nil {
+		c.token(n.valueQuestion)
+	}
+	if n.value != nil {
+		c.node(n.value)
+	}
+	return !c.unordered
+}
+
+func (n *MapLiteralEntry) acceptChildren(visitor any) {
+	if n.key != nil {
+		n.key.Accept(visitor)
+	}
+	if n.value != nil {
+		n.value.Accept(visitor)
+	}
+}
+
 func (n *MapLiteralEntry) ReplaceChild(old, replacement Node) {
 	if Node(n.key) == old {
 		n.SetKey(replacement.(Expression))
@@ -13259,7 +16689,13 @@ func (n *MapPatternEntry) NodeKind() NodeKind { return KindMapPatternEntry }
 
 func (n *MapPatternEntry) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *MapPatternEntry) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *MapPatternEntry) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *MapPatternEntry) isMapPatternElement() {}
 
@@ -13313,6 +16749,29 @@ func (n *MapPatternEntry) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *MapPatternEntry) childrenInOrder() bool {
+	var c offsetOrder
+	if n.key != nil {
+		c.node(n.key)
+	}
+	if n.separator != nil {
+		c.token(n.separator)
+	}
+	if n.value != nil {
+		c.node(n.value)
+	}
+	return !c.unordered
+}
+
+func (n *MapPatternEntry) acceptChildren(visitor any) {
+	if n.key != nil {
+		n.key.Accept(visitor)
+	}
+	if n.value != nil {
+		n.value.Accept(visitor)
+	}
+}
+
 func (n *MapPatternEntry) ReplaceChild(old, replacement Node) {
 	if Node(n.key) == old {
 		n.SetKey(replacement.(Expression))
@@ -13359,7 +16818,13 @@ func (n *MapPattern) NodeKind() NodeKind { return KindMapPattern }
 
 func (n *MapPattern) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *MapPattern) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *MapPattern) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *MapPattern) isDartPattern() {}
 
@@ -13422,6 +16887,32 @@ func (n *MapPattern) namedChildEntities() []Entity {
 		es = append(es, Entity{Name: "rightBracket", Token: n.rightBracket})
 	}
 	return es
+}
+
+func (n *MapPattern) childrenInOrder() bool {
+	var c offsetOrder
+	if n.typeArguments != nil {
+		c.node(n.typeArguments)
+	}
+	if n.leftBracket != nil {
+		c.token(n.leftBracket)
+	}
+	for _, e := range n.elements.elems {
+		c.node(e)
+	}
+	if n.rightBracket != nil {
+		c.token(n.rightBracket)
+	}
+	return !c.unordered
+}
+
+func (n *MapPattern) acceptChildren(visitor any) {
+	if n.typeArguments != nil {
+		n.typeArguments.Accept(visitor)
+	}
+	for _, e := range n.elements.elems {
+		e.Accept(visitor)
+	}
 }
 
 func (n *MapPattern) ReplaceChild(old, replacement Node) {
@@ -13506,7 +16997,13 @@ func (n *MethodDeclaration) NodeKind() NodeKind { return KindMethodDeclaration }
 
 func (n *MethodDeclaration) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *MethodDeclaration) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *MethodDeclaration) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *MethodDeclaration) isClassMember() {}
 
@@ -13661,6 +17158,68 @@ func (n *MethodDeclaration) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *MethodDeclaration) childrenInOrder() bool {
+	var c offsetOrder
+	if n.documentationComment != nil {
+		c.node(n.documentationComment)
+	}
+	for _, e := range n.metadata.elems {
+		c.node(e)
+	}
+	if n.augmentKeyword != nil {
+		c.token(n.augmentKeyword)
+	}
+	if n.externalKeyword != nil {
+		c.token(n.externalKeyword)
+	}
+	if n.modifierKeyword != nil {
+		c.token(n.modifierKeyword)
+	}
+	if n.returnType != nil {
+		c.node(n.returnType)
+	}
+	if n.propertyKeyword != nil {
+		c.token(n.propertyKeyword)
+	}
+	if n.operatorKeyword != nil {
+		c.token(n.operatorKeyword)
+	}
+	if n.name != nil {
+		c.token(n.name)
+	}
+	if n.typeParameters != nil {
+		c.node(n.typeParameters)
+	}
+	if n.parameters != nil {
+		c.node(n.parameters)
+	}
+	if n.body != nil {
+		c.node(n.body)
+	}
+	return !c.unordered
+}
+
+func (n *MethodDeclaration) acceptChildren(visitor any) {
+	if n.documentationComment != nil {
+		n.documentationComment.Accept(visitor)
+	}
+	for _, e := range n.metadata.elems {
+		e.Accept(visitor)
+	}
+	if n.returnType != nil {
+		n.returnType.Accept(visitor)
+	}
+	if n.typeParameters != nil {
+		n.typeParameters.Accept(visitor)
+	}
+	if n.parameters != nil {
+		n.parameters.Accept(visitor)
+	}
+	if n.body != nil {
+		n.body.Accept(visitor)
+	}
+}
+
 func (n *MethodDeclaration) ReplaceChild(old, replacement Node) {
 	if Node(n.documentationComment) == old {
 		n.SetDocumentationComment(replacement.(*Comment))
@@ -13744,7 +17303,13 @@ func (n *MethodInvocation) NodeKind() NodeKind { return KindMethodInvocation }
 
 func (n *MethodInvocation) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *MethodInvocation) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *MethodInvocation) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *MethodInvocation) isInvocationExpression() {}
 
@@ -13872,6 +17437,41 @@ func (n *MethodInvocation) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *MethodInvocation) childrenInOrder() bool {
+	var c offsetOrder
+	if n.target != nil {
+		c.node(n.target)
+	}
+	if n.operator != nil {
+		c.token(n.operator)
+	}
+	if n.methodName != nil {
+		c.node(n.methodName)
+	}
+	if n.typeArguments != nil {
+		c.node(n.typeArguments)
+	}
+	if n.argumentList != nil {
+		c.node(n.argumentList)
+	}
+	return !c.unordered
+}
+
+func (n *MethodInvocation) acceptChildren(visitor any) {
+	if n.target != nil {
+		n.target.Accept(visitor)
+	}
+	if n.methodName != nil {
+		n.methodName.Accept(visitor)
+	}
+	if n.typeArguments != nil {
+		n.typeArguments.Accept(visitor)
+	}
+	if n.argumentList != nil {
+		n.argumentList.Accept(visitor)
+	}
+}
+
 func (n *MethodInvocation) ReplaceChild(old, replacement Node) {
 	if Node(n.argumentList) == old {
 		n.SetArgumentList(replacement.(*ArgumentList))
@@ -13955,7 +17555,13 @@ func (n *MixinDeclaration) NodeKind() NodeKind { return KindMixinDeclaration }
 
 func (n *MixinDeclaration) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *MixinDeclaration) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *MixinDeclaration) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *MixinDeclaration) isCompilationUnitMember() {}
 
@@ -14088,6 +17694,62 @@ func (n *MixinDeclaration) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *MixinDeclaration) childrenInOrder() bool {
+	var c offsetOrder
+	if n.documentationComment != nil {
+		c.node(n.documentationComment)
+	}
+	for _, e := range n.metadata.elems {
+		c.node(e)
+	}
+	if n.augmentKeyword != nil {
+		c.token(n.augmentKeyword)
+	}
+	if n.baseKeyword != nil {
+		c.token(n.baseKeyword)
+	}
+	if n.mixinKeyword != nil {
+		c.token(n.mixinKeyword)
+	}
+	if n.name != nil {
+		c.token(n.name)
+	}
+	if n.typeParameters != nil {
+		c.node(n.typeParameters)
+	}
+	if n.onClause != nil {
+		c.node(n.onClause)
+	}
+	if n.implementsClause != nil {
+		c.node(n.implementsClause)
+	}
+	if n.body != nil {
+		c.node(n.body)
+	}
+	return !c.unordered
+}
+
+func (n *MixinDeclaration) acceptChildren(visitor any) {
+	if n.documentationComment != nil {
+		n.documentationComment.Accept(visitor)
+	}
+	for _, e := range n.metadata.elems {
+		e.Accept(visitor)
+	}
+	if n.typeParameters != nil {
+		n.typeParameters.Accept(visitor)
+	}
+	if n.onClause != nil {
+		n.onClause.Accept(visitor)
+	}
+	if n.implementsClause != nil {
+		n.implementsClause.Accept(visitor)
+	}
+	if n.body != nil {
+		n.body.Accept(visitor)
+	}
+}
+
 func (n *MixinDeclaration) ReplaceChild(old, replacement Node) {
 	if Node(n.documentationComment) == old {
 		n.SetDocumentationComment(replacement.(*Comment))
@@ -14132,7 +17794,13 @@ func (n *MixinOnClause) NodeKind() NodeKind { return KindMixinOnClause }
 
 func (n *MixinOnClause) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *MixinOnClause) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *MixinOnClause) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *MixinOnClause) OnKeyword() *scanner.Token { return n.onKeyword }
 
@@ -14170,6 +17838,23 @@ func (n *MixinOnClause) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *MixinOnClause) childrenInOrder() bool {
+	var c offsetOrder
+	if n.onKeyword != nil {
+		c.token(n.onKeyword)
+	}
+	for _, e := range n.superclassConstraints.elems {
+		c.node(e)
+	}
+	return !c.unordered
+}
+
+func (n *MixinOnClause) acceptChildren(visitor any) {
+	for _, e := range n.superclassConstraints.elems {
+		e.Accept(visitor)
+	}
+}
+
 func (n *MixinOnClause) ReplaceChild(old, replacement Node) {
 	if n.superclassConstraints.replaceChild(old, replacement) {
 		return
@@ -14199,7 +17884,13 @@ func (n *NamedArgument) NodeKind() NodeKind { return KindNamedArgument }
 
 func (n *NamedArgument) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *NamedArgument) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *NamedArgument) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *NamedArgument) isArgument() {}
 
@@ -14244,6 +17935,26 @@ func (n *NamedArgument) namedChildEntities() []Entity {
 		es = append(es, Entity{Name: "argumentExpression", Node: n.argumentExpression})
 	}
 	return es
+}
+
+func (n *NamedArgument) childrenInOrder() bool {
+	var c offsetOrder
+	if n.name != nil {
+		c.token(n.name)
+	}
+	if n.colon != nil {
+		c.token(n.colon)
+	}
+	if n.argumentExpression != nil {
+		c.node(n.argumentExpression)
+	}
+	return !c.unordered
+}
+
+func (n *NamedArgument) acceptChildren(visitor any) {
+	if n.argumentExpression != nil {
+		n.argumentExpression.Accept(visitor)
+	}
 }
 
 func (n *NamedArgument) ReplaceChild(old, replacement Node) {
@@ -14291,7 +18002,13 @@ func (n *NamedType) NodeKind() NodeKind { return KindNamedType }
 
 func (n *NamedType) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *NamedType) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *NamedType) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *NamedType) isTypeAnnotation() {}
 
@@ -14359,6 +18076,32 @@ func (n *NamedType) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *NamedType) childrenInOrder() bool {
+	var c offsetOrder
+	if n.importPrefix != nil {
+		c.node(n.importPrefix)
+	}
+	if n.name != nil {
+		c.token(n.name)
+	}
+	if n.typeArguments != nil {
+		c.node(n.typeArguments)
+	}
+	if n.question != nil {
+		c.token(n.question)
+	}
+	return !c.unordered
+}
+
+func (n *NamedType) acceptChildren(visitor any) {
+	if n.importPrefix != nil {
+		n.importPrefix.Accept(visitor)
+	}
+	if n.typeArguments != nil {
+		n.typeArguments.Accept(visitor)
+	}
+}
+
 func (n *NamedType) ReplaceChild(old, replacement Node) {
 	if Node(n.importPrefix) == old {
 		n.SetImportPrefix(replacement.(*ImportPrefixReference))
@@ -14391,7 +18134,13 @@ func (n *NameWithTypeParameters) NodeKind() NodeKind { return KindNameWithTypePa
 
 func (n *NameWithTypeParameters) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *NameWithTypeParameters) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *NameWithTypeParameters) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *NameWithTypeParameters) isClassNamePart() {}
 
@@ -14438,6 +18187,23 @@ func (n *NameWithTypeParameters) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *NameWithTypeParameters) childrenInOrder() bool {
+	var c offsetOrder
+	if n.typeName != nil {
+		c.token(n.typeName)
+	}
+	if n.typeParameters != nil {
+		c.node(n.typeParameters)
+	}
+	return !c.unordered
+}
+
+func (n *NameWithTypeParameters) acceptChildren(visitor any) {
+	if n.typeParameters != nil {
+		n.typeParameters.Accept(visitor)
+	}
+}
+
 func (n *NameWithTypeParameters) ReplaceChild(old, replacement Node) {
 	if Node(n.typeParameters) == old {
 		n.SetTypeParameters(replacement.(*TypeParameterList))
@@ -14466,7 +18232,13 @@ func (n *NativeClause) NodeKind() NodeKind { return KindNativeClause }
 
 func (n *NativeClause) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *NativeClause) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *NativeClause) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *NativeClause) NativeKeyword() *scanner.Token { return n.nativeKeyword }
 
@@ -14509,6 +18281,23 @@ func (n *NativeClause) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *NativeClause) childrenInOrder() bool {
+	var c offsetOrder
+	if n.nativeKeyword != nil {
+		c.token(n.nativeKeyword)
+	}
+	if n.name != nil {
+		c.node(n.name)
+	}
+	return !c.unordered
+}
+
+func (n *NativeClause) acceptChildren(visitor any) {
+	if n.name != nil {
+		n.name.Accept(visitor)
+	}
+}
+
 func (n *NativeClause) ReplaceChild(old, replacement Node) {
 	if Node(n.name) == old {
 		n.SetName(replacement.(StringLiteral))
@@ -14549,7 +18338,13 @@ func (n *NativeFunctionBody) NodeKind() NodeKind { return KindNativeFunctionBody
 
 func (n *NativeFunctionBody) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *NativeFunctionBody) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *NativeFunctionBody) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *NativeFunctionBody) isFunctionBody() {}
 
@@ -14612,6 +18407,26 @@ func (n *NativeFunctionBody) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *NativeFunctionBody) childrenInOrder() bool {
+	var c offsetOrder
+	if n.nativeKeyword != nil {
+		c.token(n.nativeKeyword)
+	}
+	if n.stringLiteral != nil {
+		c.node(n.stringLiteral)
+	}
+	if n.semicolon != nil {
+		c.token(n.semicolon)
+	}
+	return !c.unordered
+}
+
+func (n *NativeFunctionBody) acceptChildren(visitor any) {
+	if n.stringLiteral != nil {
+		n.stringLiteral.Accept(visitor)
+	}
+}
+
 func (n *NativeFunctionBody) ReplaceChild(old, replacement Node) {
 	if Node(n.stringLiteral) == old {
 		n.SetStringLiteral(replacement.(StringLiteral))
@@ -14645,7 +18460,13 @@ func (n *NullAssertPattern) NodeKind() NodeKind { return KindNullAssertPattern }
 
 func (n *NullAssertPattern) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *NullAssertPattern) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *NullAssertPattern) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *NullAssertPattern) isDartPattern() {}
 
@@ -14697,6 +18518,23 @@ func (n *NullAssertPattern) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *NullAssertPattern) childrenInOrder() bool {
+	var c offsetOrder
+	if n.pattern != nil {
+		c.node(n.pattern)
+	}
+	if n.operator != nil {
+		c.token(n.operator)
+	}
+	return !c.unordered
+}
+
+func (n *NullAssertPattern) acceptChildren(visitor any) {
+	if n.pattern != nil {
+		n.pattern.Accept(visitor)
+	}
+}
+
 func (n *NullAssertPattern) ReplaceChild(old, replacement Node) {
 	if Node(n.pattern) == old {
 		n.SetPattern(replacement.(DartPattern))
@@ -14725,7 +18563,13 @@ func (n *NullAwareElement) NodeKind() NodeKind { return KindNullAwareElement }
 
 func (n *NullAwareElement) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *NullAwareElement) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *NullAwareElement) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *NullAwareElement) isCollectionElement() {}
 
@@ -14767,6 +18611,23 @@ func (n *NullAwareElement) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *NullAwareElement) childrenInOrder() bool {
+	var c offsetOrder
+	if n.question != nil {
+		c.token(n.question)
+	}
+	if n.value != nil {
+		c.node(n.value)
+	}
+	return !c.unordered
+}
+
+func (n *NullAwareElement) acceptChildren(visitor any) {
+	if n.value != nil {
+		n.value.Accept(visitor)
+	}
+}
+
 func (n *NullAwareElement) ReplaceChild(old, replacement Node) {
 	if Node(n.value) == old {
 		n.SetValue(replacement.(Expression))
@@ -14800,7 +18661,13 @@ func (n *NullCheckPattern) NodeKind() NodeKind { return KindNullCheckPattern }
 
 func (n *NullCheckPattern) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *NullCheckPattern) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *NullCheckPattern) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *NullCheckPattern) isDartPattern() {}
 
@@ -14852,6 +18719,23 @@ func (n *NullCheckPattern) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *NullCheckPattern) childrenInOrder() bool {
+	var c offsetOrder
+	if n.pattern != nil {
+		c.node(n.pattern)
+	}
+	if n.operator != nil {
+		c.token(n.operator)
+	}
+	return !c.unordered
+}
+
+func (n *NullCheckPattern) acceptChildren(visitor any) {
+	if n.pattern != nil {
+		n.pattern.Accept(visitor)
+	}
+}
+
 func (n *NullCheckPattern) ReplaceChild(old, replacement Node) {
 	if Node(n.pattern) == old {
 		n.SetPattern(replacement.(DartPattern))
@@ -14880,7 +18764,13 @@ func (n *NullLiteral) NodeKind() NodeKind { return KindNullLiteral }
 
 func (n *NullLiteral) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *NullLiteral) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *NullLiteral) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *NullLiteral) isLiteral() {}
 
@@ -14946,6 +18836,17 @@ func (n *NullLiteral) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *NullLiteral) childrenInOrder() bool {
+	var c offsetOrder
+	if n.literal != nil {
+		c.token(n.literal)
+	}
+	return !c.unordered
+}
+
+func (n *NullLiteral) acceptChildren(visitor any) {
+}
+
 func (n *NullLiteral) ReplaceChild(old, replacement Node) {
 	rejectReplacement(old, replacement)
 }
@@ -14979,7 +18880,13 @@ func (n *ObjectPattern) NodeKind() NodeKind { return KindObjectPattern }
 
 func (n *ObjectPattern) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *ObjectPattern) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *ObjectPattern) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *ObjectPattern) isDartPattern() {}
 
@@ -15041,6 +18948,32 @@ func (n *ObjectPattern) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *ObjectPattern) childrenInOrder() bool {
+	var c offsetOrder
+	if n.type_ != nil {
+		c.node(n.type_)
+	}
+	if n.leftParenthesis != nil {
+		c.token(n.leftParenthesis)
+	}
+	for _, e := range n.fields.elems {
+		c.node(e)
+	}
+	if n.rightParenthesis != nil {
+		c.token(n.rightParenthesis)
+	}
+	return !c.unordered
+}
+
+func (n *ObjectPattern) acceptChildren(visitor any) {
+	if n.type_ != nil {
+		n.type_.Accept(visitor)
+	}
+	for _, e := range n.fields.elems {
+		e.Accept(visitor)
+	}
+}
+
 func (n *ObjectPattern) ReplaceChild(old, replacement Node) {
 	if Node(n.type_) == old {
 		n.SetType(replacement.(*NamedType))
@@ -15079,7 +19012,13 @@ func (n *ParenthesizedExpression) NodeKind() NodeKind { return KindParenthesized
 
 func (n *ParenthesizedExpression) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *ParenthesizedExpression) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *ParenthesizedExpression) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *ParenthesizedExpression) isExpression() {}
 
@@ -15162,6 +19101,26 @@ func (n *ParenthesizedExpression) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *ParenthesizedExpression) childrenInOrder() bool {
+	var c offsetOrder
+	if n.leftParenthesis != nil {
+		c.token(n.leftParenthesis)
+	}
+	if n.expression != nil {
+		c.node(n.expression)
+	}
+	if n.rightParenthesis != nil {
+		c.token(n.rightParenthesis)
+	}
+	return !c.unordered
+}
+
+func (n *ParenthesizedExpression) acceptChildren(visitor any) {
+	if n.expression != nil {
+		n.expression.Accept(visitor)
+	}
+}
+
 func (n *ParenthesizedExpression) ReplaceChild(old, replacement Node) {
 	if Node(n.expression) == old {
 		n.SetExpression(replacement.(Expression))
@@ -15197,7 +19156,13 @@ func (n *ParenthesizedPattern) NodeKind() NodeKind { return KindParenthesizedPat
 
 func (n *ParenthesizedPattern) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *ParenthesizedPattern) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *ParenthesizedPattern) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *ParenthesizedPattern) isDartPattern() {}
 
@@ -15254,6 +19219,26 @@ func (n *ParenthesizedPattern) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *ParenthesizedPattern) childrenInOrder() bool {
+	var c offsetOrder
+	if n.leftParenthesis != nil {
+		c.token(n.leftParenthesis)
+	}
+	if n.pattern != nil {
+		c.node(n.pattern)
+	}
+	if n.rightParenthesis != nil {
+		c.token(n.rightParenthesis)
+	}
+	return !c.unordered
+}
+
+func (n *ParenthesizedPattern) acceptChildren(visitor any) {
+	if n.pattern != nil {
+		n.pattern.Accept(visitor)
+	}
+}
+
 func (n *ParenthesizedPattern) ReplaceChild(old, replacement Node) {
 	if Node(n.pattern) == old {
 		n.SetPattern(replacement.(DartPattern))
@@ -15296,7 +19281,13 @@ func (n *PartDirective) NodeKind() NodeKind { return KindPartDirective }
 
 func (n *PartDirective) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *PartDirective) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *PartDirective) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *PartDirective) isUriBasedDirective() {}
 
@@ -15371,6 +19362,38 @@ func (n *PartDirective) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *PartDirective) childrenInOrder() bool {
+	var c offsetOrder
+	if n.documentationComment != nil {
+		c.node(n.documentationComment)
+	}
+	for _, e := range n.metadata.elems {
+		c.node(e)
+	}
+	if n.partKeyword != nil {
+		c.token(n.partKeyword)
+	}
+	if n.uri != nil {
+		c.node(n.uri)
+	}
+	if n.semicolon != nil {
+		c.token(n.semicolon)
+	}
+	return !c.unordered
+}
+
+func (n *PartDirective) acceptChildren(visitor any) {
+	if n.documentationComment != nil {
+		n.documentationComment.Accept(visitor)
+	}
+	for _, e := range n.metadata.elems {
+		e.Accept(visitor)
+	}
+	if n.uri != nil {
+		n.uri.Accept(visitor)
+	}
+}
+
 func (n *PartDirective) ReplaceChild(old, replacement Node) {
 	if Node(n.documentationComment) == old {
 		n.SetDocumentationComment(replacement.(*Comment))
@@ -15422,7 +19445,13 @@ func (n *PartOfDirective) NodeKind() NodeKind { return KindPartOfDirective }
 
 func (n *PartOfDirective) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *PartOfDirective) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *PartOfDirective) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *PartOfDirective) isDirective() {}
 
@@ -15512,6 +19541,47 @@ func (n *PartOfDirective) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *PartOfDirective) childrenInOrder() bool {
+	var c offsetOrder
+	if n.documentationComment != nil {
+		c.node(n.documentationComment)
+	}
+	for _, e := range n.metadata.elems {
+		c.node(e)
+	}
+	if n.partKeyword != nil {
+		c.token(n.partKeyword)
+	}
+	if n.ofKeyword != nil {
+		c.token(n.ofKeyword)
+	}
+	if n.uri != nil {
+		c.node(n.uri)
+	}
+	if n.libraryName != nil {
+		c.node(n.libraryName)
+	}
+	if n.semicolon != nil {
+		c.token(n.semicolon)
+	}
+	return !c.unordered
+}
+
+func (n *PartOfDirective) acceptChildren(visitor any) {
+	if n.documentationComment != nil {
+		n.documentationComment.Accept(visitor)
+	}
+	for _, e := range n.metadata.elems {
+		e.Accept(visitor)
+	}
+	if n.uri != nil {
+		n.uri.Accept(visitor)
+	}
+	if n.libraryName != nil {
+		n.libraryName.Accept(visitor)
+	}
+}
+
 func (n *PartOfDirective) ReplaceChild(old, replacement Node) {
 	if Node(n.documentationComment) == old {
 		n.SetDocumentationComment(replacement.(*Comment))
@@ -15566,7 +19636,13 @@ func (n *PatternAssignment) NodeKind() NodeKind { return KindPatternAssignment }
 
 func (n *PatternAssignment) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *PatternAssignment) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *PatternAssignment) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *PatternAssignment) isExpression() {}
 
@@ -15654,6 +19730,29 @@ func (n *PatternAssignment) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *PatternAssignment) childrenInOrder() bool {
+	var c offsetOrder
+	if n.pattern != nil {
+		c.node(n.pattern)
+	}
+	if n.equals != nil {
+		c.token(n.equals)
+	}
+	if n.expression != nil {
+		c.node(n.expression)
+	}
+	return !c.unordered
+}
+
+func (n *PatternAssignment) acceptChildren(visitor any) {
+	if n.pattern != nil {
+		n.pattern.Accept(visitor)
+	}
+	if n.expression != nil {
+		n.expression.Accept(visitor)
+	}
+}
+
 func (n *PatternAssignment) ReplaceChild(old, replacement Node) {
 	if Node(n.pattern) == old {
 		n.SetPattern(replacement.(DartPattern))
@@ -15694,7 +19793,13 @@ func (n *PatternField) NodeKind() NodeKind { return KindPatternField }
 
 func (n *PatternField) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *PatternField) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *PatternField) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *PatternField) Name() *PatternFieldName { return n.name }
 
@@ -15744,6 +19849,26 @@ func (n *PatternField) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *PatternField) childrenInOrder() bool {
+	var c offsetOrder
+	if n.name != nil {
+		c.node(n.name)
+	}
+	if n.pattern != nil {
+		c.node(n.pattern)
+	}
+	return !c.unordered
+}
+
+func (n *PatternField) acceptChildren(visitor any) {
+	if n.name != nil {
+		n.name.Accept(visitor)
+	}
+	if n.pattern != nil {
+		n.pattern.Accept(visitor)
+	}
+}
+
 func (n *PatternField) ReplaceChild(old, replacement Node) {
 	if Node(n.name) == old {
 		n.SetName(replacement.(*PatternFieldName))
@@ -15773,7 +19898,13 @@ func (n *PatternFieldName) NodeKind() NodeKind { return KindPatternFieldName }
 
 func (n *PatternFieldName) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *PatternFieldName) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *PatternFieldName) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *PatternFieldName) Name() *scanner.Token { return n.name }
 
@@ -15807,6 +19938,20 @@ func (n *PatternFieldName) namedChildEntities() []Entity {
 		es = append(es, Entity{Name: "colon", Token: n.colon})
 	}
 	return es
+}
+
+func (n *PatternFieldName) childrenInOrder() bool {
+	var c offsetOrder
+	if n.name != nil {
+		c.token(n.name)
+	}
+	if n.colon != nil {
+		c.token(n.colon)
+	}
+	return !c.unordered
+}
+
+func (n *PatternFieldName) acceptChildren(visitor any) {
 }
 
 func (n *PatternFieldName) ReplaceChild(old, replacement Node) {
@@ -15861,7 +20006,13 @@ func (n *PatternVariableDeclaration) NodeKind() NodeKind { return KindPatternVar
 
 func (n *PatternVariableDeclaration) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *PatternVariableDeclaration) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *PatternVariableDeclaration) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *PatternVariableDeclaration) isAnnotatedNode() {}
 
@@ -15946,6 +20097,44 @@ func (n *PatternVariableDeclaration) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *PatternVariableDeclaration) childrenInOrder() bool {
+	var c offsetOrder
+	if n.documentationComment != nil {
+		c.node(n.documentationComment)
+	}
+	for _, e := range n.metadata.elems {
+		c.node(e)
+	}
+	if n.keyword != nil {
+		c.token(n.keyword)
+	}
+	if n.pattern != nil {
+		c.node(n.pattern)
+	}
+	if n.equals != nil {
+		c.token(n.equals)
+	}
+	if n.expression != nil {
+		c.node(n.expression)
+	}
+	return !c.unordered
+}
+
+func (n *PatternVariableDeclaration) acceptChildren(visitor any) {
+	if n.documentationComment != nil {
+		n.documentationComment.Accept(visitor)
+	}
+	for _, e := range n.metadata.elems {
+		e.Accept(visitor)
+	}
+	if n.pattern != nil {
+		n.pattern.Accept(visitor)
+	}
+	if n.expression != nil {
+		n.expression.Accept(visitor)
+	}
+}
+
 func (n *PatternVariableDeclaration) ReplaceChild(old, replacement Node) {
 	if Node(n.documentationComment) == old {
 		n.SetDocumentationComment(replacement.(*Comment))
@@ -15989,7 +20178,13 @@ func (n *PatternVariableDeclarationStatement) Accept(visitor any) any {
 	return dispatchVisit(visitor, n)
 }
 
-func (n *PatternVariableDeclarationStatement) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *PatternVariableDeclarationStatement) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *PatternVariableDeclarationStatement) isStatement() {}
 
@@ -16033,6 +20228,23 @@ func (n *PatternVariableDeclarationStatement) namedChildEntities() []Entity {
 		es = append(es, Entity{Name: "semicolon", Token: n.semicolon})
 	}
 	return es
+}
+
+func (n *PatternVariableDeclarationStatement) childrenInOrder() bool {
+	var c offsetOrder
+	if n.declaration != nil {
+		c.node(n.declaration)
+	}
+	if n.semicolon != nil {
+		c.token(n.semicolon)
+	}
+	return !c.unordered
+}
+
+func (n *PatternVariableDeclarationStatement) acceptChildren(visitor any) {
+	if n.declaration != nil {
+		n.declaration.Accept(visitor)
+	}
 }
 
 func (n *PatternVariableDeclarationStatement) ReplaceChild(old, replacement Node) {
@@ -16094,7 +20306,13 @@ func (n *PostfixExpression) NodeKind() NodeKind { return KindPostfixExpression }
 
 func (n *PostfixExpression) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *PostfixExpression) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *PostfixExpression) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *PostfixExpression) isExpression() {}
 
@@ -16176,6 +20394,23 @@ func (n *PostfixExpression) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *PostfixExpression) childrenInOrder() bool {
+	var c offsetOrder
+	if n.operand != nil {
+		c.node(n.operand)
+	}
+	if n.operator != nil {
+		c.token(n.operator)
+	}
+	return !c.unordered
+}
+
+func (n *PostfixExpression) acceptChildren(visitor any) {
+	if n.operand != nil {
+		n.operand.Accept(visitor)
+	}
+}
+
 func (n *PostfixExpression) ReplaceChild(old, replacement Node) {
 	if Node(n.operand) == old {
 		n.SetOperand(replacement.(Expression))
@@ -16214,7 +20449,13 @@ func (n *PrefixedIdentifier) NodeKind() NodeKind { return KindPrefixedIdentifier
 
 func (n *PrefixedIdentifier) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *PrefixedIdentifier) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *PrefixedIdentifier) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *PrefixedIdentifier) isIdentifier() {}
 
@@ -16310,6 +20551,29 @@ func (n *PrefixedIdentifier) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *PrefixedIdentifier) childrenInOrder() bool {
+	var c offsetOrder
+	if n.prefix != nil {
+		c.node(n.prefix)
+	}
+	if n.period != nil {
+		c.token(n.period)
+	}
+	if n.identifier != nil {
+		c.node(n.identifier)
+	}
+	return !c.unordered
+}
+
+func (n *PrefixedIdentifier) acceptChildren(visitor any) {
+	if n.prefix != nil {
+		n.prefix.Accept(visitor)
+	}
+	if n.identifier != nil {
+		n.identifier.Accept(visitor)
+	}
+}
+
 func (n *PrefixedIdentifier) ReplaceChild(old, replacement Node) {
 	if Node(n.prefix) == old {
 		n.SetPrefix(replacement.(*SimpleIdentifier))
@@ -16372,7 +20636,13 @@ func (n *PrefixExpression) NodeKind() NodeKind { return KindPrefixExpression }
 
 func (n *PrefixExpression) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *PrefixExpression) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *PrefixExpression) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *PrefixExpression) isExpression() {}
 
@@ -16448,6 +20718,23 @@ func (n *PrefixExpression) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *PrefixExpression) childrenInOrder() bool {
+	var c offsetOrder
+	if n.operator != nil {
+		c.token(n.operator)
+	}
+	if n.operand != nil {
+		c.node(n.operand)
+	}
+	return !c.unordered
+}
+
+func (n *PrefixExpression) acceptChildren(visitor any) {
+	if n.operand != nil {
+		n.operand.Accept(visitor)
+	}
+}
+
 func (n *PrefixExpression) ReplaceChild(old, replacement Node) {
 	if Node(n.operand) == old {
 		n.SetOperand(replacement.(Expression))
@@ -16496,7 +20783,13 @@ func (n *PrimaryConstructorBody) NodeKind() NodeKind { return KindPrimaryConstru
 
 func (n *PrimaryConstructorBody) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *PrimaryConstructorBody) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *PrimaryConstructorBody) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *PrimaryConstructorBody) isClassMember() {}
 
@@ -16580,6 +20873,44 @@ func (n *PrimaryConstructorBody) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *PrimaryConstructorBody) childrenInOrder() bool {
+	var c offsetOrder
+	if n.documentationComment != nil {
+		c.node(n.documentationComment)
+	}
+	for _, e := range n.metadata.elems {
+		c.node(e)
+	}
+	if n.thisKeyword != nil {
+		c.token(n.thisKeyword)
+	}
+	if n.colon != nil {
+		c.token(n.colon)
+	}
+	for _, e := range n.initializers.elems {
+		c.node(e)
+	}
+	if n.body != nil {
+		c.node(n.body)
+	}
+	return !c.unordered
+}
+
+func (n *PrimaryConstructorBody) acceptChildren(visitor any) {
+	if n.documentationComment != nil {
+		n.documentationComment.Accept(visitor)
+	}
+	for _, e := range n.metadata.elems {
+		e.Accept(visitor)
+	}
+	for _, e := range n.initializers.elems {
+		e.Accept(visitor)
+	}
+	if n.body != nil {
+		n.body.Accept(visitor)
+	}
+}
+
 func (n *PrimaryConstructorBody) ReplaceChild(old, replacement Node) {
 	if Node(n.documentationComment) == old {
 		n.SetDocumentationComment(replacement.(*Comment))
@@ -16648,7 +20979,13 @@ func (n *PrimaryConstructorDeclaration) NodeKind() NodeKind { return KindPrimary
 
 func (n *PrimaryConstructorDeclaration) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *PrimaryConstructorDeclaration) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *PrimaryConstructorDeclaration) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *PrimaryConstructorDeclaration) isClassNamePart() {}
 
@@ -16730,6 +21067,38 @@ func (n *PrimaryConstructorDeclaration) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *PrimaryConstructorDeclaration) childrenInOrder() bool {
+	var c offsetOrder
+	if n.constKeyword != nil {
+		c.token(n.constKeyword)
+	}
+	if n.typeName != nil {
+		c.token(n.typeName)
+	}
+	if n.typeParameters != nil {
+		c.node(n.typeParameters)
+	}
+	if n.constructorName != nil {
+		c.node(n.constructorName)
+	}
+	if n.formalParameters != nil {
+		c.node(n.formalParameters)
+	}
+	return !c.unordered
+}
+
+func (n *PrimaryConstructorDeclaration) acceptChildren(visitor any) {
+	if n.typeParameters != nil {
+		n.typeParameters.Accept(visitor)
+	}
+	if n.constructorName != nil {
+		n.constructorName.Accept(visitor)
+	}
+	if n.formalParameters != nil {
+		n.formalParameters.Accept(visitor)
+	}
+}
+
 func (n *PrimaryConstructorDeclaration) ReplaceChild(old, replacement Node) {
 	if Node(n.typeParameters) == old {
 		n.SetTypeParameters(replacement.(*TypeParameterList))
@@ -16763,7 +21132,13 @@ func (n *PrimaryConstructorName) NodeKind() NodeKind { return KindPrimaryConstru
 
 func (n *PrimaryConstructorName) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *PrimaryConstructorName) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *PrimaryConstructorName) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *PrimaryConstructorName) Period() *scanner.Token { return n.period }
 
@@ -16796,6 +21171,20 @@ func (n *PrimaryConstructorName) namedChildEntities() []Entity {
 		es = append(es, Entity{Name: "name", Token: n.name})
 	}
 	return es
+}
+
+func (n *PrimaryConstructorName) childrenInOrder() bool {
+	var c offsetOrder
+	if n.period != nil {
+		c.token(n.period)
+	}
+	if n.name != nil {
+		c.token(n.name)
+	}
+	return !c.unordered
+}
+
+func (n *PrimaryConstructorName) acceptChildren(visitor any) {
 }
 
 func (n *PrimaryConstructorName) ReplaceChild(old, replacement Node) {
@@ -16833,7 +21222,13 @@ func (n *PropertyAccess) NodeKind() NodeKind { return KindPropertyAccess }
 
 func (n *PropertyAccess) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *PropertyAccess) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *PropertyAccess) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *PropertyAccess) isCommentReferableExpression() {}
 
@@ -16932,6 +21327,29 @@ func (n *PropertyAccess) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *PropertyAccess) childrenInOrder() bool {
+	var c offsetOrder
+	if n.target != nil {
+		c.node(n.target)
+	}
+	if n.operator != nil {
+		c.token(n.operator)
+	}
+	if n.propertyName != nil {
+		c.node(n.propertyName)
+	}
+	return !c.unordered
+}
+
+func (n *PropertyAccess) acceptChildren(visitor any) {
+	if n.target != nil {
+		n.target.Accept(visitor)
+	}
+	if n.propertyName != nil {
+		n.propertyName.Accept(visitor)
+	}
+}
+
 func (n *PropertyAccess) ReplaceChild(old, replacement Node) {
 	if Node(n.target) == old {
 		n.SetTarget(replacement.(Expression))
@@ -16970,7 +21388,13 @@ func (n *RecordLiteral) NodeKind() NodeKind { return KindRecordLiteral }
 
 func (n *RecordLiteral) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *RecordLiteral) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *RecordLiteral) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *RecordLiteral) isLiteral() {}
 
@@ -17054,6 +21478,29 @@ func (n *RecordLiteral) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *RecordLiteral) childrenInOrder() bool {
+	var c offsetOrder
+	if n.constKeyword != nil {
+		c.token(n.constKeyword)
+	}
+	if n.leftParenthesis != nil {
+		c.token(n.leftParenthesis)
+	}
+	for _, e := range n.fields.elems {
+		c.node(e)
+	}
+	if n.rightParenthesis != nil {
+		c.token(n.rightParenthesis)
+	}
+	return !c.unordered
+}
+
+func (n *RecordLiteral) acceptChildren(visitor any) {
+	for _, e := range n.fields.elems {
+		e.Accept(visitor)
+	}
+}
+
 func (n *RecordLiteral) ReplaceChild(old, replacement Node) {
 	if n.fields.replaceChild(old, replacement) {
 		return
@@ -17083,7 +21530,13 @@ func (n *RecordLiteralNamedField) NodeKind() NodeKind { return KindRecordLiteral
 
 func (n *RecordLiteralNamedField) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *RecordLiteralNamedField) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *RecordLiteralNamedField) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *RecordLiteralNamedField) isRecordLiteralField() {}
 
@@ -17132,6 +21585,26 @@ func (n *RecordLiteralNamedField) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *RecordLiteralNamedField) childrenInOrder() bool {
+	var c offsetOrder
+	if n.name != nil {
+		c.token(n.name)
+	}
+	if n.colon != nil {
+		c.token(n.colon)
+	}
+	if n.fieldExpression != nil {
+		c.node(n.fieldExpression)
+	}
+	return !c.unordered
+}
+
+func (n *RecordLiteralNamedField) acceptChildren(visitor any) {
+	if n.fieldExpression != nil {
+		n.fieldExpression.Accept(visitor)
+	}
+}
+
 func (n *RecordLiteralNamedField) ReplaceChild(old, replacement Node) {
 	if Node(n.fieldExpression) == old {
 		n.SetFieldExpression(replacement.(Expression))
@@ -17165,7 +21638,13 @@ func (n *RecordPattern) NodeKind() NodeKind { return KindRecordPattern }
 
 func (n *RecordPattern) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *RecordPattern) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *RecordPattern) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *RecordPattern) isDartPattern() {}
 
@@ -17219,6 +21698,26 @@ func (n *RecordPattern) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *RecordPattern) childrenInOrder() bool {
+	var c offsetOrder
+	if n.leftParenthesis != nil {
+		c.token(n.leftParenthesis)
+	}
+	for _, e := range n.fields.elems {
+		c.node(e)
+	}
+	if n.rightParenthesis != nil {
+		c.token(n.rightParenthesis)
+	}
+	return !c.unordered
+}
+
+func (n *RecordPattern) acceptChildren(visitor any) {
+	for _, e := range n.fields.elems {
+		e.Accept(visitor)
+	}
+}
+
 func (n *RecordPattern) ReplaceChild(old, replacement Node) {
 	if n.fields.replaceChild(old, replacement) {
 		return
@@ -17257,7 +21756,13 @@ func (n *RecordTypeAnnotation) NodeKind() NodeKind { return KindRecordTypeAnnota
 
 func (n *RecordTypeAnnotation) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *RecordTypeAnnotation) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *RecordTypeAnnotation) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *RecordTypeAnnotation) isTypeAnnotation() {}
 
@@ -17319,6 +21824,35 @@ func (n *RecordTypeAnnotation) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *RecordTypeAnnotation) childrenInOrder() bool {
+	var c offsetOrder
+	if n.leftParenthesis != nil {
+		c.token(n.leftParenthesis)
+	}
+	for _, e := range n.positionalFields.elems {
+		c.node(e)
+	}
+	if n.namedFields != nil {
+		c.node(n.namedFields)
+	}
+	if n.rightParenthesis != nil {
+		c.token(n.rightParenthesis)
+	}
+	if n.question != nil {
+		c.token(n.question)
+	}
+	return !c.unordered
+}
+
+func (n *RecordTypeAnnotation) acceptChildren(visitor any) {
+	for _, e := range n.positionalFields.elems {
+		e.Accept(visitor)
+	}
+	if n.namedFields != nil {
+		n.namedFields.Accept(visitor)
+	}
+}
+
 func (n *RecordTypeAnnotation) ReplaceChild(old, replacement Node) {
 	if n.positionalFields.replaceChild(old, replacement) {
 		return
@@ -17354,7 +21888,13 @@ func (n *RecordTypeAnnotationNamedField) NodeKind() NodeKind {
 
 func (n *RecordTypeAnnotationNamedField) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *RecordTypeAnnotationNamedField) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *RecordTypeAnnotationNamedField) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *RecordTypeAnnotationNamedField) isRecordTypeAnnotationField() {}
 
@@ -17406,6 +21946,29 @@ func (n *RecordTypeAnnotationNamedField) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *RecordTypeAnnotationNamedField) childrenInOrder() bool {
+	var c offsetOrder
+	for _, e := range n.metadata.elems {
+		c.node(e)
+	}
+	if n.type_ != nil {
+		c.node(n.type_)
+	}
+	if n.name != nil {
+		c.token(n.name)
+	}
+	return !c.unordered
+}
+
+func (n *RecordTypeAnnotationNamedField) acceptChildren(visitor any) {
+	for _, e := range n.metadata.elems {
+		e.Accept(visitor)
+	}
+	if n.type_ != nil {
+		n.type_.Accept(visitor)
+	}
+}
+
 func (n *RecordTypeAnnotationNamedField) ReplaceChild(old, replacement Node) {
 	if n.metadata.replaceChild(old, replacement) {
 		return
@@ -17438,7 +22001,13 @@ func (n *RecordTypeAnnotationNamedFields) NodeKind() NodeKind {
 
 func (n *RecordTypeAnnotationNamedFields) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *RecordTypeAnnotationNamedFields) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *RecordTypeAnnotationNamedFields) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *RecordTypeAnnotationNamedFields) LeftBracket() *scanner.Token { return n.leftBracket }
 
@@ -17480,6 +22049,26 @@ func (n *RecordTypeAnnotationNamedFields) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *RecordTypeAnnotationNamedFields) childrenInOrder() bool {
+	var c offsetOrder
+	if n.leftBracket != nil {
+		c.token(n.leftBracket)
+	}
+	for _, e := range n.fields.elems {
+		c.node(e)
+	}
+	if n.rightBracket != nil {
+		c.token(n.rightBracket)
+	}
+	return !c.unordered
+}
+
+func (n *RecordTypeAnnotationNamedFields) acceptChildren(visitor any) {
+	for _, e := range n.fields.elems {
+		e.Accept(visitor)
+	}
+}
+
 func (n *RecordTypeAnnotationNamedFields) ReplaceChild(old, replacement Node) {
 	if n.fields.replaceChild(old, replacement) {
 		return
@@ -17513,7 +22102,13 @@ func (n *RecordTypeAnnotationPositionalField) Accept(visitor any) any {
 	return dispatchVisit(visitor, n)
 }
 
-func (n *RecordTypeAnnotationPositionalField) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *RecordTypeAnnotationPositionalField) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *RecordTypeAnnotationPositionalField) isRecordTypeAnnotationField() {}
 
@@ -17568,6 +22163,29 @@ func (n *RecordTypeAnnotationPositionalField) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *RecordTypeAnnotationPositionalField) childrenInOrder() bool {
+	var c offsetOrder
+	for _, e := range n.metadata.elems {
+		c.node(e)
+	}
+	if n.type_ != nil {
+		c.node(n.type_)
+	}
+	if n.name != nil {
+		c.token(n.name)
+	}
+	return !c.unordered
+}
+
+func (n *RecordTypeAnnotationPositionalField) acceptChildren(visitor any) {
+	for _, e := range n.metadata.elems {
+		e.Accept(visitor)
+	}
+	if n.type_ != nil {
+		n.type_.Accept(visitor)
+	}
+}
+
 func (n *RecordTypeAnnotationPositionalField) ReplaceChild(old, replacement Node) {
 	if n.metadata.replaceChild(old, replacement) {
 		return
@@ -17613,7 +22231,13 @@ func (n *RedirectingConstructorInvocation) NodeKind() NodeKind {
 
 func (n *RedirectingConstructorInvocation) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *RedirectingConstructorInvocation) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *RedirectingConstructorInvocation) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *RedirectingConstructorInvocation) isConstructorInitializer() {}
 
@@ -17674,6 +22298,32 @@ func (n *RedirectingConstructorInvocation) namedChildEntities() []Entity {
 		es = append(es, Entity{Name: "argumentList", Node: n.argumentList})
 	}
 	return es
+}
+
+func (n *RedirectingConstructorInvocation) childrenInOrder() bool {
+	var c offsetOrder
+	if n.thisKeyword != nil {
+		c.token(n.thisKeyword)
+	}
+	if n.period != nil {
+		c.token(n.period)
+	}
+	if n.constructorName != nil {
+		c.node(n.constructorName)
+	}
+	if n.argumentList != nil {
+		c.node(n.argumentList)
+	}
+	return !c.unordered
+}
+
+func (n *RedirectingConstructorInvocation) acceptChildren(visitor any) {
+	if n.constructorName != nil {
+		n.constructorName.Accept(visitor)
+	}
+	if n.argumentList != nil {
+		n.argumentList.Accept(visitor)
+	}
 }
 
 func (n *RedirectingConstructorInvocation) ReplaceChild(old, replacement Node) {
@@ -17754,7 +22404,13 @@ func (n *RegularFormalParameter) NodeKind() NodeKind { return KindRegularFormalP
 
 func (n *RegularFormalParameter) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *RegularFormalParameter) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *RegularFormalParameter) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *RegularFormalParameter) isFormalParameter() {}
 
@@ -17966,6 +22622,56 @@ func (n *RegularFormalParameter) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *RegularFormalParameter) childrenInOrder() bool {
+	var c offsetOrder
+	if n.documentationComment != nil {
+		c.node(n.documentationComment)
+	}
+	for _, e := range n.metadata.elems {
+		c.node(e)
+	}
+	if n.requiredKeyword != nil {
+		c.token(n.requiredKeyword)
+	}
+	if n.covariantKeyword != nil {
+		c.token(n.covariantKeyword)
+	}
+	if n.constFinalOrVarKeyword != nil {
+		c.token(n.constFinalOrVarKeyword)
+	}
+	if n.type_ != nil {
+		c.node(n.type_)
+	}
+	if n.name != nil {
+		c.token(n.name)
+	}
+	if n.functionTypedSuffix != nil {
+		c.node(n.functionTypedSuffix)
+	}
+	if n.defaultClause != nil {
+		c.node(n.defaultClause)
+	}
+	return !c.unordered
+}
+
+func (n *RegularFormalParameter) acceptChildren(visitor any) {
+	if n.documentationComment != nil {
+		n.documentationComment.Accept(visitor)
+	}
+	for _, e := range n.metadata.elems {
+		e.Accept(visitor)
+	}
+	if n.type_ != nil {
+		n.type_.Accept(visitor)
+	}
+	if n.functionTypedSuffix != nil {
+		n.functionTypedSuffix.Accept(visitor)
+	}
+	if n.defaultClause != nil {
+		n.defaultClause.Accept(visitor)
+	}
+}
+
 func (n *RegularFormalParameter) ReplaceChild(old, replacement Node) {
 	if Node(n.documentationComment) == old {
 		n.SetDocumentationComment(replacement.(*Comment))
@@ -18019,7 +22725,13 @@ func (n *RelationalPattern) NodeKind() NodeKind { return KindRelationalPattern }
 
 func (n *RelationalPattern) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *RelationalPattern) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *RelationalPattern) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *RelationalPattern) isDartPattern() {}
 
@@ -18071,6 +22783,23 @@ func (n *RelationalPattern) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *RelationalPattern) childrenInOrder() bool {
+	var c offsetOrder
+	if n.operator != nil {
+		c.token(n.operator)
+	}
+	if n.operand != nil {
+		c.node(n.operand)
+	}
+	return !c.unordered
+}
+
+func (n *RelationalPattern) acceptChildren(visitor any) {
+	if n.operand != nil {
+		n.operand.Accept(visitor)
+	}
+}
+
 func (n *RelationalPattern) ReplaceChild(old, replacement Node) {
 	if Node(n.operand) == old {
 		n.SetOperand(replacement.(Expression))
@@ -18099,7 +22828,13 @@ func (n *RestPatternElement) NodeKind() NodeKind { return KindRestPatternElement
 
 func (n *RestPatternElement) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *RestPatternElement) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *RestPatternElement) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *RestPatternElement) isListPatternElement() {}
 
@@ -18146,6 +22881,23 @@ func (n *RestPatternElement) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *RestPatternElement) childrenInOrder() bool {
+	var c offsetOrder
+	if n.operator != nil {
+		c.token(n.operator)
+	}
+	if n.pattern != nil {
+		c.node(n.pattern)
+	}
+	return !c.unordered
+}
+
+func (n *RestPatternElement) acceptChildren(visitor any) {
+	if n.pattern != nil {
+		n.pattern.Accept(visitor)
+	}
+}
+
 func (n *RestPatternElement) ReplaceChild(old, replacement Node) {
 	if Node(n.pattern) == old {
 		n.SetPattern(replacement.(DartPattern))
@@ -18174,7 +22926,13 @@ func (n *RethrowExpression) NodeKind() NodeKind { return KindRethrowExpression }
 
 func (n *RethrowExpression) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *RethrowExpression) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *RethrowExpression) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *RethrowExpression) isExpression() {}
 
@@ -18238,6 +22996,17 @@ func (n *RethrowExpression) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *RethrowExpression) childrenInOrder() bool {
+	var c offsetOrder
+	if n.rethrowKeyword != nil {
+		c.token(n.rethrowKeyword)
+	}
+	return !c.unordered
+}
+
+func (n *RethrowExpression) acceptChildren(visitor any) {
+}
+
 func (n *RethrowExpression) ReplaceChild(old, replacement Node) {
 	rejectReplacement(old, replacement)
 }
@@ -18264,7 +23033,13 @@ func (n *ReturnStatement) NodeKind() NodeKind { return KindReturnStatement }
 
 func (n *ReturnStatement) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *ReturnStatement) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *ReturnStatement) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *ReturnStatement) isStatement() {}
 
@@ -18311,6 +23086,26 @@ func (n *ReturnStatement) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *ReturnStatement) childrenInOrder() bool {
+	var c offsetOrder
+	if n.returnKeyword != nil {
+		c.token(n.returnKeyword)
+	}
+	if n.expression != nil {
+		c.node(n.expression)
+	}
+	if n.semicolon != nil {
+		c.token(n.semicolon)
+	}
+	return !c.unordered
+}
+
+func (n *ReturnStatement) acceptChildren(visitor any) {
+	if n.expression != nil {
+		n.expression.Accept(visitor)
+	}
+}
+
 func (n *ReturnStatement) ReplaceChild(old, replacement Node) {
 	if Node(n.expression) == old {
 		n.SetExpression(replacement.(Expression))
@@ -18334,7 +23129,13 @@ func (n *ScriptTag) NodeKind() NodeKind { return KindScriptTag }
 
 func (n *ScriptTag) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *ScriptTag) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *ScriptTag) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *ScriptTag) ScriptTag() *scanner.Token { return n.scriptTag }
 
@@ -18360,6 +23161,17 @@ func (n *ScriptTag) namedChildEntities() []Entity {
 		es = append(es, Entity{Name: "scriptTag", Token: n.scriptTag})
 	}
 	return es
+}
+
+func (n *ScriptTag) childrenInOrder() bool {
+	var c offsetOrder
+	if n.scriptTag != nil {
+		c.token(n.scriptTag)
+	}
+	return !c.unordered
+}
+
+func (n *ScriptTag) acceptChildren(visitor any) {
 }
 
 func (n *ScriptTag) ReplaceChild(old, replacement Node) {
@@ -18407,7 +23219,13 @@ func (n *SetOrMapLiteral) NodeKind() NodeKind { return KindSetOrMapLiteral }
 
 func (n *SetOrMapLiteral) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *SetOrMapLiteral) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *SetOrMapLiteral) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *SetOrMapLiteral) isTypedLiteral() {}
 
@@ -18510,6 +23328,35 @@ func (n *SetOrMapLiteral) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *SetOrMapLiteral) childrenInOrder() bool {
+	var c offsetOrder
+	if n.constKeyword != nil {
+		c.token(n.constKeyword)
+	}
+	if n.typeArguments != nil {
+		c.node(n.typeArguments)
+	}
+	if n.leftBracket != nil {
+		c.token(n.leftBracket)
+	}
+	for _, e := range n.elements.elems {
+		c.node(e)
+	}
+	if n.rightBracket != nil {
+		c.token(n.rightBracket)
+	}
+	return !c.unordered
+}
+
+func (n *SetOrMapLiteral) acceptChildren(visitor any) {
+	if n.typeArguments != nil {
+		n.typeArguments.Accept(visitor)
+	}
+	for _, e := range n.elements.elems {
+		e.Accept(visitor)
+	}
+}
+
 func (n *SetOrMapLiteral) ReplaceChild(old, replacement Node) {
 	if Node(n.typeArguments) == old {
 		n.SetTypeArguments(replacement.(*TypeArgumentList))
@@ -18538,7 +23385,13 @@ func (n *ShowCombinator) NodeKind() NodeKind { return KindShowCombinator }
 
 func (n *ShowCombinator) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *ShowCombinator) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *ShowCombinator) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *ShowCombinator) isCombinator() {}
 
@@ -18574,6 +23427,23 @@ func (n *ShowCombinator) namedChildEntities() []Entity {
 		es = append(es, Entity{Name: "shownNames", Node: c})
 	}
 	return es
+}
+
+func (n *ShowCombinator) childrenInOrder() bool {
+	var c offsetOrder
+	if n.keyword != nil {
+		c.token(n.keyword)
+	}
+	for _, e := range n.shownNames.elems {
+		c.node(e)
+	}
+	return !c.unordered
+}
+
+func (n *ShowCombinator) acceptChildren(visitor any) {
+	for _, e := range n.shownNames.elems {
+		e.Accept(visitor)
+	}
 }
 
 func (n *ShowCombinator) ReplaceChild(old, replacement Node) {
@@ -18622,7 +23492,13 @@ func (n *SimpleIdentifier) NodeKind() NodeKind { return KindSimpleIdentifier }
 
 func (n *SimpleIdentifier) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *SimpleIdentifier) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *SimpleIdentifier) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *SimpleIdentifier) isIdentifier() {}
 
@@ -18694,6 +23570,17 @@ func (n *SimpleIdentifier) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *SimpleIdentifier) childrenInOrder() bool {
+	var c offsetOrder
+	if n.token != nil {
+		c.token(n.token)
+	}
+	return !c.unordered
+}
+
+func (n *SimpleIdentifier) acceptChildren(visitor any) {
+}
+
 func (n *SimpleIdentifier) ReplaceChild(old, replacement Node) {
 	rejectReplacement(old, replacement)
 }
@@ -18720,7 +23607,13 @@ func (n *SimpleStringLiteral) NodeKind() NodeKind { return KindSimpleStringLiter
 
 func (n *SimpleStringLiteral) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *SimpleStringLiteral) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *SimpleStringLiteral) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *SimpleStringLiteral) isSingleStringLiteral() {}
 
@@ -18800,6 +23693,17 @@ func (n *SimpleStringLiteral) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *SimpleStringLiteral) childrenInOrder() bool {
+	var c offsetOrder
+	if n.literal != nil {
+		c.token(n.literal)
+	}
+	return !c.unordered
+}
+
+func (n *SimpleStringLiteral) acceptChildren(visitor any) {
+}
+
 func (n *SimpleStringLiteral) ReplaceChild(old, replacement Node) {
 	rejectReplacement(old, replacement)
 }
@@ -18824,7 +23728,13 @@ func (n *SpreadElement) NodeKind() NodeKind { return KindSpreadElement }
 
 func (n *SpreadElement) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *SpreadElement) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *SpreadElement) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *SpreadElement) isCollectionElement() {}
 
@@ -18866,6 +23776,23 @@ func (n *SpreadElement) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *SpreadElement) childrenInOrder() bool {
+	var c offsetOrder
+	if n.spreadOperator != nil {
+		c.token(n.spreadOperator)
+	}
+	if n.expression != nil {
+		c.node(n.expression)
+	}
+	return !c.unordered
+}
+
+func (n *SpreadElement) acceptChildren(visitor any) {
+	if n.expression != nil {
+		n.expression.Accept(visitor)
+	}
+}
+
 func (n *SpreadElement) ReplaceChild(old, replacement Node) {
 	if Node(n.expression) == old {
 		n.SetExpression(replacement.(Expression))
@@ -18894,7 +23821,13 @@ func (n *StringInterpolation) NodeKind() NodeKind { return KindStringInterpolati
 
 func (n *StringInterpolation) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *StringInterpolation) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *StringInterpolation) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *StringInterpolation) isSingleStringLiteral() {}
 
@@ -18978,6 +23911,20 @@ func (n *StringInterpolation) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *StringInterpolation) childrenInOrder() bool {
+	var c offsetOrder
+	for _, e := range n.elements.elems {
+		c.node(e)
+	}
+	return !c.unordered
+}
+
+func (n *StringInterpolation) acceptChildren(visitor any) {
+	for _, e := range n.elements.elems {
+		e.Accept(visitor)
+	}
+}
+
 func (n *StringInterpolation) ReplaceChild(old, replacement Node) {
 	if n.elements.replaceChild(old, replacement) {
 		return
@@ -19017,7 +23964,13 @@ func (n *SuperConstructorInvocation) NodeKind() NodeKind { return KindSuperConst
 
 func (n *SuperConstructorInvocation) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *SuperConstructorInvocation) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *SuperConstructorInvocation) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *SuperConstructorInvocation) isConstructorInitializer() {}
 
@@ -19078,6 +24031,32 @@ func (n *SuperConstructorInvocation) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *SuperConstructorInvocation) childrenInOrder() bool {
+	var c offsetOrder
+	if n.superKeyword != nil {
+		c.token(n.superKeyword)
+	}
+	if n.period != nil {
+		c.token(n.period)
+	}
+	if n.constructorName != nil {
+		c.node(n.constructorName)
+	}
+	if n.argumentList != nil {
+		c.node(n.argumentList)
+	}
+	return !c.unordered
+}
+
+func (n *SuperConstructorInvocation) acceptChildren(visitor any) {
+	if n.constructorName != nil {
+		n.constructorName.Accept(visitor)
+	}
+	if n.argumentList != nil {
+		n.argumentList.Accept(visitor)
+	}
+}
+
 func (n *SuperConstructorInvocation) ReplaceChild(old, replacement Node) {
 	if Node(n.constructorName) == old {
 		n.SetConstructorName(replacement.(*SimpleIdentifier))
@@ -19110,7 +24089,13 @@ func (n *SuperExpression) NodeKind() NodeKind { return KindSuperExpression }
 
 func (n *SuperExpression) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *SuperExpression) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *SuperExpression) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *SuperExpression) isExpression() {}
 
@@ -19172,6 +24157,17 @@ func (n *SuperExpression) namedChildEntities() []Entity {
 		es = append(es, Entity{Name: "superKeyword", Token: n.superKeyword})
 	}
 	return es
+}
+
+func (n *SuperExpression) childrenInOrder() bool {
+	var c offsetOrder
+	if n.superKeyword != nil {
+		c.token(n.superKeyword)
+	}
+	return !c.unordered
+}
+
+func (n *SuperExpression) acceptChildren(visitor any) {
 }
 
 func (n *SuperExpression) ReplaceChild(old, replacement Node) {
@@ -19246,7 +24242,13 @@ func (n *SuperFormalParameter) NodeKind() NodeKind { return KindSuperFormalParam
 
 func (n *SuperFormalParameter) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *SuperFormalParameter) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *SuperFormalParameter) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *SuperFormalParameter) isFormalParameter() {}
 
@@ -19434,6 +24436,62 @@ func (n *SuperFormalParameter) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *SuperFormalParameter) childrenInOrder() bool {
+	var c offsetOrder
+	if n.documentationComment != nil {
+		c.node(n.documentationComment)
+	}
+	for _, e := range n.metadata.elems {
+		c.node(e)
+	}
+	if n.requiredKeyword != nil {
+		c.token(n.requiredKeyword)
+	}
+	if n.covariantKeyword != nil {
+		c.token(n.covariantKeyword)
+	}
+	if n.constFinalOrVarKeyword != nil {
+		c.token(n.constFinalOrVarKeyword)
+	}
+	if n.type_ != nil {
+		c.node(n.type_)
+	}
+	if n.superKeyword != nil {
+		c.token(n.superKeyword)
+	}
+	if n.period != nil {
+		c.token(n.period)
+	}
+	if n.name != nil {
+		c.token(n.name)
+	}
+	if n.functionTypedSuffix != nil {
+		c.node(n.functionTypedSuffix)
+	}
+	if n.defaultClause != nil {
+		c.node(n.defaultClause)
+	}
+	return !c.unordered
+}
+
+func (n *SuperFormalParameter) acceptChildren(visitor any) {
+	if n.documentationComment != nil {
+		n.documentationComment.Accept(visitor)
+	}
+	for _, e := range n.metadata.elems {
+		e.Accept(visitor)
+	}
+	if n.type_ != nil {
+		n.type_.Accept(visitor)
+	}
+	if n.functionTypedSuffix != nil {
+		n.functionTypedSuffix.Accept(visitor)
+	}
+	if n.defaultClause != nil {
+		n.defaultClause.Accept(visitor)
+	}
+}
+
 func (n *SuperFormalParameter) ReplaceChild(old, replacement Node) {
 	if Node(n.documentationComment) == old {
 		n.SetDocumentationComment(replacement.(*Comment))
@@ -19488,7 +24546,13 @@ func (n *SwitchCase) NodeKind() NodeKind { return KindSwitchCase }
 
 func (n *SwitchCase) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *SwitchCase) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *SwitchCase) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *SwitchCase) isSwitchMember() {}
 
@@ -19551,6 +24615,38 @@ func (n *SwitchCase) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *SwitchCase) childrenInOrder() bool {
+	var c offsetOrder
+	for _, e := range n.labels.elems {
+		c.node(e)
+	}
+	if n.keyword != nil {
+		c.token(n.keyword)
+	}
+	if n.expression != nil {
+		c.node(n.expression)
+	}
+	if n.colon != nil {
+		c.token(n.colon)
+	}
+	for _, e := range n.statements.elems {
+		c.node(e)
+	}
+	return !c.unordered
+}
+
+func (n *SwitchCase) acceptChildren(visitor any) {
+	for _, e := range n.labels.elems {
+		e.Accept(visitor)
+	}
+	if n.expression != nil {
+		n.expression.Accept(visitor)
+	}
+	for _, e := range n.statements.elems {
+		e.Accept(visitor)
+	}
+}
+
 func (n *SwitchCase) ReplaceChild(old, replacement Node) {
 	if n.labels.replaceChild(old, replacement) {
 		return
@@ -19591,7 +24687,13 @@ func (n *SwitchDefault) NodeKind() NodeKind { return KindSwitchDefault }
 
 func (n *SwitchDefault) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *SwitchDefault) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *SwitchDefault) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *SwitchDefault) isSwitchMember() {}
 
@@ -19642,6 +24744,32 @@ func (n *SwitchDefault) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *SwitchDefault) childrenInOrder() bool {
+	var c offsetOrder
+	for _, e := range n.labels.elems {
+		c.node(e)
+	}
+	if n.keyword != nil {
+		c.token(n.keyword)
+	}
+	if n.colon != nil {
+		c.token(n.colon)
+	}
+	for _, e := range n.statements.elems {
+		c.node(e)
+	}
+	return !c.unordered
+}
+
+func (n *SwitchDefault) acceptChildren(visitor any) {
+	for _, e := range n.labels.elems {
+		e.Accept(visitor)
+	}
+	for _, e := range n.statements.elems {
+		e.Accept(visitor)
+	}
+}
+
 func (n *SwitchDefault) ReplaceChild(old, replacement Node) {
 	if n.labels.replaceChild(old, replacement) {
 		return
@@ -19682,7 +24810,13 @@ func (n *SwitchExpressionCase) NodeKind() NodeKind { return KindSwitchExpression
 
 func (n *SwitchExpressionCase) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *SwitchExpressionCase) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *SwitchExpressionCase) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *SwitchExpressionCase) GuardedPattern() *GuardedPattern { return n.guardedPattern }
 
@@ -19734,6 +24868,29 @@ func (n *SwitchExpressionCase) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *SwitchExpressionCase) childrenInOrder() bool {
+	var c offsetOrder
+	if n.guardedPattern != nil {
+		c.node(n.guardedPattern)
+	}
+	if n.arrow != nil {
+		c.token(n.arrow)
+	}
+	if n.expression != nil {
+		c.node(n.expression)
+	}
+	return !c.unordered
+}
+
+func (n *SwitchExpressionCase) acceptChildren(visitor any) {
+	if n.guardedPattern != nil {
+		n.guardedPattern.Accept(visitor)
+	}
+	if n.expression != nil {
+		n.expression.Accept(visitor)
+	}
+}
+
 func (n *SwitchExpressionCase) ReplaceChild(old, replacement Node) {
 	if Node(n.guardedPattern) == old {
 		n.SetGuardedPattern(replacement.(*GuardedPattern))
@@ -19781,7 +24938,13 @@ func (n *SwitchExpression) NodeKind() NodeKind { return KindSwitchExpression }
 
 func (n *SwitchExpression) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *SwitchExpression) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *SwitchExpression) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *SwitchExpression) isExpression() {}
 
@@ -19882,6 +25045,41 @@ func (n *SwitchExpression) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *SwitchExpression) childrenInOrder() bool {
+	var c offsetOrder
+	if n.switchKeyword != nil {
+		c.token(n.switchKeyword)
+	}
+	if n.leftParenthesis != nil {
+		c.token(n.leftParenthesis)
+	}
+	if n.expression != nil {
+		c.node(n.expression)
+	}
+	if n.rightParenthesis != nil {
+		c.token(n.rightParenthesis)
+	}
+	if n.leftBracket != nil {
+		c.token(n.leftBracket)
+	}
+	for _, e := range n.cases.elems {
+		c.node(e)
+	}
+	if n.rightBracket != nil {
+		c.token(n.rightBracket)
+	}
+	return !c.unordered
+}
+
+func (n *SwitchExpression) acceptChildren(visitor any) {
+	if n.expression != nil {
+		n.expression.Accept(visitor)
+	}
+	for _, e := range n.cases.elems {
+		e.Accept(visitor)
+	}
+}
+
 func (n *SwitchExpression) ReplaceChild(old, replacement Node) {
 	if Node(n.expression) == old {
 		n.SetExpression(replacement.(Expression))
@@ -19924,7 +25122,13 @@ func (n *SwitchPatternCase) NodeKind() NodeKind { return KindSwitchPatternCase }
 
 func (n *SwitchPatternCase) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *SwitchPatternCase) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *SwitchPatternCase) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *SwitchPatternCase) isSwitchMember() {}
 
@@ -19987,6 +25191,38 @@ func (n *SwitchPatternCase) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *SwitchPatternCase) childrenInOrder() bool {
+	var c offsetOrder
+	for _, e := range n.labels.elems {
+		c.node(e)
+	}
+	if n.keyword != nil {
+		c.token(n.keyword)
+	}
+	if n.guardedPattern != nil {
+		c.node(n.guardedPattern)
+	}
+	if n.colon != nil {
+		c.token(n.colon)
+	}
+	for _, e := range n.statements.elems {
+		c.node(e)
+	}
+	return !c.unordered
+}
+
+func (n *SwitchPatternCase) acceptChildren(visitor any) {
+	for _, e := range n.labels.elems {
+		e.Accept(visitor)
+	}
+	if n.guardedPattern != nil {
+		n.guardedPattern.Accept(visitor)
+	}
+	for _, e := range n.statements.elems {
+		e.Accept(visitor)
+	}
+}
+
 func (n *SwitchPatternCase) ReplaceChild(old, replacement Node) {
 	if n.labels.replaceChild(old, replacement) {
 		return
@@ -20032,7 +25268,13 @@ func (n *SwitchStatement) NodeKind() NodeKind { return KindSwitchStatement }
 
 func (n *SwitchStatement) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *SwitchStatement) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *SwitchStatement) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *SwitchStatement) isStatement() {}
 
@@ -20099,6 +25341,41 @@ func (n *SwitchStatement) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *SwitchStatement) childrenInOrder() bool {
+	var c offsetOrder
+	if n.switchKeyword != nil {
+		c.token(n.switchKeyword)
+	}
+	if n.leftParenthesis != nil {
+		c.token(n.leftParenthesis)
+	}
+	if n.expression != nil {
+		c.node(n.expression)
+	}
+	if n.rightParenthesis != nil {
+		c.token(n.rightParenthesis)
+	}
+	if n.leftBracket != nil {
+		c.token(n.leftBracket)
+	}
+	for _, e := range n.members.elems {
+		c.node(e)
+	}
+	if n.rightBracket != nil {
+		c.token(n.rightBracket)
+	}
+	return !c.unordered
+}
+
+func (n *SwitchStatement) acceptChildren(visitor any) {
+	if n.expression != nil {
+		n.expression.Accept(visitor)
+	}
+	for _, e := range n.members.elems {
+		e.Accept(visitor)
+	}
+}
+
 func (n *SwitchStatement) ReplaceChild(old, replacement Node) {
 	if Node(n.expression) == old {
 		n.SetExpression(replacement.(Expression))
@@ -20132,7 +25409,13 @@ func (n *SymbolLiteral) NodeKind() NodeKind { return KindSymbolLiteral }
 
 func (n *SymbolLiteral) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *SymbolLiteral) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *SymbolLiteral) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *SymbolLiteral) isLiteral() {}
 
@@ -20203,6 +25486,20 @@ func (n *SymbolLiteral) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *SymbolLiteral) childrenInOrder() bool {
+	var c offsetOrder
+	if n.poundSign != nil {
+		c.token(n.poundSign)
+	}
+	for _, t := range n.components {
+		c.token(t)
+	}
+	return !c.unordered
+}
+
+func (n *SymbolLiteral) acceptChildren(visitor any) {
+}
+
 func (n *SymbolLiteral) ReplaceChild(old, replacement Node) {
 	rejectReplacement(old, replacement)
 }
@@ -20227,7 +25524,13 @@ func (n *ThisExpression) NodeKind() NodeKind { return KindThisExpression }
 
 func (n *ThisExpression) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *ThisExpression) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *ThisExpression) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *ThisExpression) isExpression() {}
 
@@ -20291,6 +25594,17 @@ func (n *ThisExpression) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *ThisExpression) childrenInOrder() bool {
+	var c offsetOrder
+	if n.thisKeyword != nil {
+		c.token(n.thisKeyword)
+	}
+	return !c.unordered
+}
+
+func (n *ThisExpression) acceptChildren(visitor any) {
+}
+
 func (n *ThisExpression) ReplaceChild(old, replacement Node) {
 	rejectReplacement(old, replacement)
 }
@@ -20320,7 +25634,13 @@ func (n *ThrowExpression) NodeKind() NodeKind { return KindThrowExpression }
 
 func (n *ThrowExpression) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *ThrowExpression) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *ThrowExpression) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *ThrowExpression) isExpression() {}
 
@@ -20396,6 +25716,23 @@ func (n *ThrowExpression) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *ThrowExpression) childrenInOrder() bool {
+	var c offsetOrder
+	if n.throwKeyword != nil {
+		c.token(n.throwKeyword)
+	}
+	if n.expression != nil {
+		c.node(n.expression)
+	}
+	return !c.unordered
+}
+
+func (n *ThrowExpression) acceptChildren(visitor any) {
+	if n.expression != nil {
+		n.expression.Accept(visitor)
+	}
+}
+
 func (n *ThrowExpression) ReplaceChild(old, replacement Node) {
 	if Node(n.expression) == old {
 		n.SetExpression(replacement.(Expression))
@@ -20437,7 +25774,13 @@ func (n *TopLevelVariableDeclaration) NodeKind() NodeKind { return KindTopLevelV
 
 func (n *TopLevelVariableDeclaration) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *TopLevelVariableDeclaration) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *TopLevelVariableDeclaration) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *TopLevelVariableDeclaration) isCompilationUnitMember() {}
 
@@ -20542,6 +25885,44 @@ func (n *TopLevelVariableDeclaration) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *TopLevelVariableDeclaration) childrenInOrder() bool {
+	var c offsetOrder
+	if n.documentationComment != nil {
+		c.node(n.documentationComment)
+	}
+	for _, e := range n.metadata.elems {
+		c.node(e)
+	}
+	if n.augmentKeyword != nil {
+		c.token(n.augmentKeyword)
+	}
+	if n.externalKeyword != nil {
+		c.token(n.externalKeyword)
+	}
+	if n.abstractKeyword != nil {
+		c.token(n.abstractKeyword)
+	}
+	if n.variables != nil {
+		c.node(n.variables)
+	}
+	if n.semicolon != nil {
+		c.token(n.semicolon)
+	}
+	return !c.unordered
+}
+
+func (n *TopLevelVariableDeclaration) acceptChildren(visitor any) {
+	if n.documentationComment != nil {
+		n.documentationComment.Accept(visitor)
+	}
+	for _, e := range n.metadata.elems {
+		e.Accept(visitor)
+	}
+	if n.variables != nil {
+		n.variables.Accept(visitor)
+	}
+}
+
 func (n *TopLevelVariableDeclaration) ReplaceChild(old, replacement Node) {
 	if Node(n.documentationComment) == old {
 		n.SetDocumentationComment(replacement.(*Comment))
@@ -20586,7 +25967,13 @@ func (n *TryStatement) NodeKind() NodeKind { return KindTryStatement }
 
 func (n *TryStatement) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *TryStatement) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *TryStatement) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *TryStatement) isStatement() {}
 
@@ -20659,6 +26046,38 @@ func (n *TryStatement) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *TryStatement) childrenInOrder() bool {
+	var c offsetOrder
+	if n.tryKeyword != nil {
+		c.token(n.tryKeyword)
+	}
+	if n.body != nil {
+		c.node(n.body)
+	}
+	for _, e := range n.catchClauses.elems {
+		c.node(e)
+	}
+	if n.finallyKeyword != nil {
+		c.token(n.finallyKeyword)
+	}
+	if n.finallyBlock != nil {
+		c.node(n.finallyBlock)
+	}
+	return !c.unordered
+}
+
+func (n *TryStatement) acceptChildren(visitor any) {
+	if n.body != nil {
+		n.body.Accept(visitor)
+	}
+	for _, e := range n.catchClauses.elems {
+		e.Accept(visitor)
+	}
+	if n.finallyBlock != nil {
+		n.finallyBlock.Accept(visitor)
+	}
+}
+
 func (n *TryStatement) ReplaceChild(old, replacement Node) {
 	if Node(n.body) == old {
 		n.SetBody(replacement.(*Block))
@@ -20693,7 +26112,13 @@ func (n *TypeArgumentList) NodeKind() NodeKind { return KindTypeArgumentList }
 
 func (n *TypeArgumentList) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *TypeArgumentList) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *TypeArgumentList) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *TypeArgumentList) LeftBracket() *scanner.Token { return n.leftBracket }
 
@@ -20731,6 +26156,26 @@ func (n *TypeArgumentList) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *TypeArgumentList) childrenInOrder() bool {
+	var c offsetOrder
+	if n.leftBracket != nil {
+		c.token(n.leftBracket)
+	}
+	for _, e := range n.arguments.elems {
+		c.node(e)
+	}
+	if n.rightBracket != nil {
+		c.token(n.rightBracket)
+	}
+	return !c.unordered
+}
+
+func (n *TypeArgumentList) acceptChildren(visitor any) {
+	for _, e := range n.arguments.elems {
+		e.Accept(visitor)
+	}
+}
+
 func (n *TypeArgumentList) ReplaceChild(old, replacement Node) {
 	if n.arguments.replaceChild(old, replacement) {
 		return
@@ -20761,7 +26206,13 @@ func (n *TypeLiteral) NodeKind() NodeKind { return KindTypeLiteral }
 
 func (n *TypeLiteral) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *TypeLiteral) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *TypeLiteral) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *TypeLiteral) isCommentReferableExpression() {}
 
@@ -20834,6 +26285,20 @@ func (n *TypeLiteral) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *TypeLiteral) childrenInOrder() bool {
+	var c offsetOrder
+	if n.type_ != nil {
+		c.node(n.type_)
+	}
+	return !c.unordered
+}
+
+func (n *TypeLiteral) acceptChildren(visitor any) {
+	if n.type_ != nil {
+		n.type_.Accept(visitor)
+	}
+}
+
 func (n *TypeLiteral) ReplaceChild(old, replacement Node) {
 	if Node(n.type_) == old {
 		n.SetType(replacement.(*NamedType))
@@ -20880,7 +26345,13 @@ func (n *TypeParameter) NodeKind() NodeKind { return KindTypeParameter }
 
 func (n *TypeParameter) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *TypeParameter) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *TypeParameter) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *TypeParameter) isDeclaration() {}
 
@@ -20974,6 +26445,41 @@ func (n *TypeParameter) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *TypeParameter) childrenInOrder() bool {
+	var c offsetOrder
+	if n.documentationComment != nil {
+		c.node(n.documentationComment)
+	}
+	for _, e := range n.metadata.elems {
+		c.node(e)
+	}
+	if n.varianceKeyword != nil {
+		c.token(n.varianceKeyword)
+	}
+	if n.name != nil {
+		c.token(n.name)
+	}
+	if n.extendsKeyword != nil {
+		c.token(n.extendsKeyword)
+	}
+	if n.bound != nil {
+		c.node(n.bound)
+	}
+	return !c.unordered
+}
+
+func (n *TypeParameter) acceptChildren(visitor any) {
+	if n.documentationComment != nil {
+		n.documentationComment.Accept(visitor)
+	}
+	for _, e := range n.metadata.elems {
+		e.Accept(visitor)
+	}
+	if n.bound != nil {
+		n.bound.Accept(visitor)
+	}
+}
+
 func (n *TypeParameter) ReplaceChild(old, replacement Node) {
 	if Node(n.documentationComment) == old {
 		n.SetDocumentationComment(replacement.(*Comment))
@@ -21008,7 +26514,13 @@ func (n *TypeParameterList) NodeKind() NodeKind { return KindTypeParameterList }
 
 func (n *TypeParameterList) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *TypeParameterList) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *TypeParameterList) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *TypeParameterList) LeftBracket() *scanner.Token { return n.leftBracket }
 
@@ -21044,6 +26556,26 @@ func (n *TypeParameterList) namedChildEntities() []Entity {
 		es = append(es, Entity{Name: "rightBracket", Token: n.rightBracket})
 	}
 	return es
+}
+
+func (n *TypeParameterList) childrenInOrder() bool {
+	var c offsetOrder
+	if n.leftBracket != nil {
+		c.token(n.leftBracket)
+	}
+	for _, e := range n.typeParameters.elems {
+		c.node(e)
+	}
+	if n.rightBracket != nil {
+		c.token(n.rightBracket)
+	}
+	return !c.unordered
+}
+
+func (n *TypeParameterList) acceptChildren(visitor any) {
+	for _, e := range n.typeParameters.elems {
+		e.Accept(visitor)
+	}
 }
 
 func (n *TypeParameterList) ReplaceChild(old, replacement Node) {
@@ -21097,7 +26629,13 @@ func (n *VariableDeclaration) NodeKind() NodeKind { return KindVariableDeclarati
 
 func (n *VariableDeclaration) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *VariableDeclaration) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *VariableDeclaration) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *VariableDeclaration) isDeclaration() {}
 
@@ -21180,6 +26718,38 @@ func (n *VariableDeclaration) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *VariableDeclaration) childrenInOrder() bool {
+	var c offsetOrder
+	if n.documentationComment != nil {
+		c.node(n.documentationComment)
+	}
+	for _, e := range n.metadata.elems {
+		c.node(e)
+	}
+	if n.name != nil {
+		c.token(n.name)
+	}
+	if n.equals != nil {
+		c.token(n.equals)
+	}
+	if n.initializer != nil {
+		c.node(n.initializer)
+	}
+	return !c.unordered
+}
+
+func (n *VariableDeclaration) acceptChildren(visitor any) {
+	if n.documentationComment != nil {
+		n.documentationComment.Accept(visitor)
+	}
+	for _, e := range n.metadata.elems {
+		e.Accept(visitor)
+	}
+	if n.initializer != nil {
+		n.initializer.Accept(visitor)
+	}
+}
+
 func (n *VariableDeclaration) ReplaceChild(old, replacement Node) {
 	if Node(n.documentationComment) == old {
 		n.SetDocumentationComment(replacement.(*Comment))
@@ -21226,7 +26796,13 @@ func (n *VariableDeclarationList) NodeKind() NodeKind { return KindVariableDecla
 
 func (n *VariableDeclarationList) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *VariableDeclarationList) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *VariableDeclarationList) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *VariableDeclarationList) isAnnotatedNode() {}
 
@@ -21340,6 +26916,44 @@ func (n *VariableDeclarationList) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *VariableDeclarationList) childrenInOrder() bool {
+	var c offsetOrder
+	if n.documentationComment != nil {
+		c.node(n.documentationComment)
+	}
+	for _, e := range n.metadata.elems {
+		c.node(e)
+	}
+	if n.lateKeyword != nil {
+		c.token(n.lateKeyword)
+	}
+	if n.keyword != nil {
+		c.token(n.keyword)
+	}
+	if n.type_ != nil {
+		c.node(n.type_)
+	}
+	for _, e := range n.variables.elems {
+		c.node(e)
+	}
+	return !c.unordered
+}
+
+func (n *VariableDeclarationList) acceptChildren(visitor any) {
+	if n.documentationComment != nil {
+		n.documentationComment.Accept(visitor)
+	}
+	for _, e := range n.metadata.elems {
+		e.Accept(visitor)
+	}
+	if n.type_ != nil {
+		n.type_.Accept(visitor)
+	}
+	for _, e := range n.variables.elems {
+		e.Accept(visitor)
+	}
+}
+
 func (n *VariableDeclarationList) ReplaceChild(old, replacement Node) {
 	if Node(n.documentationComment) == old {
 		n.SetDocumentationComment(replacement.(*Comment))
@@ -21378,7 +26992,13 @@ func (n *VariableDeclarationStatement) NodeKind() NodeKind { return KindVariable
 
 func (n *VariableDeclarationStatement) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *VariableDeclarationStatement) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *VariableDeclarationStatement) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *VariableDeclarationStatement) isStatement() {}
 
@@ -21422,6 +27042,23 @@ func (n *VariableDeclarationStatement) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *VariableDeclarationStatement) childrenInOrder() bool {
+	var c offsetOrder
+	if n.variables != nil {
+		c.node(n.variables)
+	}
+	if n.semicolon != nil {
+		c.token(n.semicolon)
+	}
+	return !c.unordered
+}
+
+func (n *VariableDeclarationStatement) acceptChildren(visitor any) {
+	if n.variables != nil {
+		n.variables.Accept(visitor)
+	}
+}
+
 func (n *VariableDeclarationStatement) ReplaceChild(old, replacement Node) {
 	if Node(n.variables) == old {
 		n.SetVariables(replacement.(*VariableDeclarationList))
@@ -21450,7 +27087,13 @@ func (n *WhenClause) NodeKind() NodeKind { return KindWhenClause }
 
 func (n *WhenClause) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *WhenClause) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *WhenClause) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *WhenClause) WhenKeyword() *scanner.Token { return n.whenKeyword }
 
@@ -21490,6 +27133,23 @@ func (n *WhenClause) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *WhenClause) childrenInOrder() bool {
+	var c offsetOrder
+	if n.whenKeyword != nil {
+		c.token(n.whenKeyword)
+	}
+	if n.expression != nil {
+		c.node(n.expression)
+	}
+	return !c.unordered
+}
+
+func (n *WhenClause) acceptChildren(visitor any) {
+	if n.expression != nil {
+		n.expression.Accept(visitor)
+	}
+}
+
 func (n *WhenClause) ReplaceChild(old, replacement Node) {
 	if Node(n.expression) == old {
 		n.SetExpression(replacement.(Expression))
@@ -21527,7 +27187,13 @@ func (n *WhileStatement) NodeKind() NodeKind { return KindWhileStatement }
 
 func (n *WhileStatement) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *WhileStatement) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *WhileStatement) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *WhileStatement) isStatement() {}
 
@@ -21591,6 +27257,35 @@ func (n *WhileStatement) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *WhileStatement) childrenInOrder() bool {
+	var c offsetOrder
+	if n.whileKeyword != nil {
+		c.token(n.whileKeyword)
+	}
+	if n.leftParenthesis != nil {
+		c.token(n.leftParenthesis)
+	}
+	if n.condition != nil {
+		c.node(n.condition)
+	}
+	if n.rightParenthesis != nil {
+		c.token(n.rightParenthesis)
+	}
+	if n.body != nil {
+		c.node(n.body)
+	}
+	return !c.unordered
+}
+
+func (n *WhileStatement) acceptChildren(visitor any) {
+	if n.condition != nil {
+		n.condition.Accept(visitor)
+	}
+	if n.body != nil {
+		n.body.Accept(visitor)
+	}
+}
+
 func (n *WhileStatement) ReplaceChild(old, replacement Node) {
 	if Node(n.condition) == old {
 		n.SetCondition(replacement.(Expression))
@@ -21630,7 +27325,13 @@ func (n *WildcardPattern) NodeKind() NodeKind { return KindWildcardPattern }
 
 func (n *WildcardPattern) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *WildcardPattern) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *WildcardPattern) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *WildcardPattern) isDartPattern() {}
 
@@ -21693,6 +27394,26 @@ func (n *WildcardPattern) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *WildcardPattern) childrenInOrder() bool {
+	var c offsetOrder
+	if n.keyword != nil {
+		c.token(n.keyword)
+	}
+	if n.type_ != nil {
+		c.node(n.type_)
+	}
+	if n.name != nil {
+		c.token(n.name)
+	}
+	return !c.unordered
+}
+
+func (n *WildcardPattern) acceptChildren(visitor any) {
+	if n.type_ != nil {
+		n.type_.Accept(visitor)
+	}
+}
+
 func (n *WildcardPattern) ReplaceChild(old, replacement Node) {
 	if Node(n.type_) == old {
 		n.SetType(replacement.(TypeAnnotation))
@@ -21718,7 +27439,13 @@ func (n *WithClause) NodeKind() NodeKind { return KindWithClause }
 
 func (n *WithClause) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *WithClause) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *WithClause) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *WithClause) WithKeyword() *scanner.Token { return n.withKeyword }
 
@@ -21754,6 +27481,23 @@ func (n *WithClause) namedChildEntities() []Entity {
 	return es
 }
 
+func (n *WithClause) childrenInOrder() bool {
+	var c offsetOrder
+	if n.withKeyword != nil {
+		c.token(n.withKeyword)
+	}
+	for _, e := range n.mixinTypes.elems {
+		c.node(e)
+	}
+	return !c.unordered
+}
+
+func (n *WithClause) acceptChildren(visitor any) {
+	for _, e := range n.mixinTypes.elems {
+		e.Accept(visitor)
+	}
+}
+
 func (n *WithClause) ReplaceChild(old, replacement Node) {
 	if n.mixinTypes.replaceChild(old, replacement) {
 		return
@@ -21785,7 +27529,13 @@ func (n *YieldStatement) NodeKind() NodeKind { return KindYieldStatement }
 
 func (n *YieldStatement) Accept(visitor any) any { return dispatchVisit(visitor, n) }
 
-func (n *YieldStatement) VisitChildren(visitor any) { visitChildren(visitor, n) }
+func (n *YieldStatement) VisitChildren(visitor any) {
+	if n.childrenInOrder() {
+		n.acceptChildren(visitor)
+		return
+	}
+	visitChildren(visitor, n)
+}
 
 func (n *YieldStatement) isStatement() {}
 
@@ -21835,6 +27585,29 @@ func (n *YieldStatement) namedChildEntities() []Entity {
 		es = append(es, Entity{Name: "semicolon", Token: n.semicolon})
 	}
 	return es
+}
+
+func (n *YieldStatement) childrenInOrder() bool {
+	var c offsetOrder
+	if n.yieldKeyword != nil {
+		c.token(n.yieldKeyword)
+	}
+	if n.star != nil {
+		c.token(n.star)
+	}
+	if n.expression != nil {
+		c.node(n.expression)
+	}
+	if n.semicolon != nil {
+		c.token(n.semicolon)
+	}
+	return !c.unordered
+}
+
+func (n *YieldStatement) acceptChildren(visitor any) {
+	if n.expression != nil {
+		n.expression.Accept(visitor)
+	}
 }
 
 func (n *YieldStatement) ReplaceChild(old, replacement Node) {

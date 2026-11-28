@@ -172,7 +172,8 @@ func (this *referenceResolverObj) VisitEnumDeclaration(node EnumDeclarationImpl)
 	var fragment EnumFragmentImpl = rtAsNil[EnumFragmentImpl](node.DeclaredFragment())
 	this.f__scopeContext.VisitEnumDeclaration(node, this.self)
 	this.f_nodesToBuildType.AddDeclaration(node)
-	for _, field := range rtConvSlice[FieldFragmentImpl, FieldFragment](fragment.Fields()) {
+	for _, _cv1 := range fragment.Fields() {
+		field := any(_cv1).(FieldFragmentImpl)
 		if field.IsEnumConstant() || field.IsOriginEnumValues() {
 			var fieldNode ASTAstNode = this.f_linker.GetLinkingNode(field)
 			_ = fieldNode.(VariableDeclarationImpl)

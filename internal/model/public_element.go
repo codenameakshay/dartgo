@@ -1225,8 +1225,8 @@ func NewLibraryLanguageVersion(override Version, package_ Version) LibraryLangua
 
 func (this *libraryLanguageVersionObj) Effective() Version {
 	return func() Version {
-		if _v535 := this.f_override; _v535 != nil {
-			return _v535
+		if _v529 := this.f_override; _v529 != nil {
+			return _v529
 		}
 		return this.f_package
 	}()
