@@ -1,0 +1,65 @@
+package project
+
+import (
+	"os"
+	"path/filepath"
+	"reflect"
+	"testing"
+)
+
+func writeFile(t *testing.T, path, content string) {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestOptionsIncludesMergeAndCycle(t *testing.T) {
+	dir := t.TempDir()
+	writeFile(t, dir+"/a.yaml", "include: [b.yaml, missing.yaml]\nanalyzer:\n  exclude: [x/**]\n  errors:\n    unused_import: ignore\n    dead_code: info\nlinter:\n  rules:\n    avoid_print: false\n    camel_case_types: true\n")
+	writeFile(t, dir+"/b.yaml", "include: a.yaml\nanalyzer:\n  exclude: [y/**, x/**]\n  errors:\n    dead_code: error\n  language:\n    strict-casts: true\nlinter:\n  rules:\n    - avoid_print\n    - annotate_overrides\n    - no_such_lint_rule\nformatter:\n  page_width: 100\n")
+	sf := NewSourceFactory(NewBasicWorkspace(&Packages{}, dir), nil)
+	o := NewOptionsSession().Parse(sf, dir+"/a.yaml")
+	if want := []string{"annotate_overrides", "camel_case_types"}; !reflect.DeepEqual(o.LintRules, want) {
+		t.Errorf("lint rules %v, want %v", o.LintRules, want)
+	}
+	if want := []string{"x/**", "y/**"}; !reflect.DeepEqual(o.Excludes, want) {
+		t.Errorf("excludes %v, want %v", o.Excludes, want)
+	}
+	if want := []ErrorProc{{"unused_import", ""}, {"dead_code", "info"}}; !reflect.DeepEqual(o.ErrorProcessors, want) {
+		t.Errorf("error processors %v, want %v", o.ErrorProcessors, want)
+	}
+	if !o.StrictCasts || o.StrictRawTypes || o.PageWidth != 100 || !o.Lint {
+		t.Errorf("options %+v", o)
+	}
+}
+
+func TestOptionsUnreadableAndMalformed(t *testing.T) {
+	dir := t.TempDir()
+	writeFile(t, dir+"/bad.yaml", "a: [unclosed\n\tx\n")
+	sf := NewSourceFactory(NewBasicWorkspace(&Packages{}, dir), nil)
+	for _, f := range []string{dir + "/bad.yaml", dir + "/missing.yaml"} {
+		if o := NewOptionsSession().Parse(sf, f); o.Lint || len(o.Excludes) != 0 {
+			t.Errorf("%s: %+v", f, o)
+		}
+	}
+}
+
+func TestLocateWorkspaceMember(t *testing.T) {
+	dir := t.TempDir()
+	writeFile(t, dir+"/pubspec.yaml", "name: root\nworkspace:\n  - pkgs/a\n")
+	writeFile(t, dir+"/.dart_tool/package_config.json", `{"configVersion":2,"packages":[{"name":"a","rootUri":"../pkgs/a","packageUri":"lib/"}]}`)
+	writeFile(t, dir+"/pkgs/a/pubspec.yaml", "name: a\nresolution: workspace\n")
+	writeFile(t, dir+"/pkgs/a/lib/a.dart", "")
+	dir, _ = filepath.EvalSymlinks(dir)
+	roots := Locate(dir + "/pkgs/a")
+	if len(roots) != 1 || roots[0].Root != dir || !reflect.DeepEqual(roots[0].Included, []string{dir + "/pkgs/a"}) {
+		t.Fatalf("%+v", roots)
+	}
+	if got := roots[0].AnalyzedFiles(); !reflect.DeepEqual(got, []string{dir + "/pkgs/a/lib/a.dart", dir + "/pkgs/a/pubspec.yaml"}) {
+		t.Fatalf("%v", got)
+	}
+}

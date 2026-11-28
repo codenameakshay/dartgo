@@ -46,6 +46,16 @@ type Unlinked struct {
 	HasDartCoreImport bool
 }
 
+// own copies a string value out of the syntax tree: the pointer StringValue returns
+// would keep the node, and through it the whole tree, alive.
+func own(p *string) *string {
+	if p == nil {
+		return nil
+	}
+	s := strings.Clone(*p)
+	return &s
+}
+
 func joinTokens(d *ast.DottedName) string {
 	if d == nil {
 		return ""
@@ -63,11 +73,11 @@ func configs(list *ast.NodeList[*ast.Configuration]) []Config {
 		cfg := Config{Name: joinTokens(c.Name())}
 		if v := c.Value(); v != nil {
 			if s := v.StringValue(); s != nil {
-				cfg.Value = *s
+				cfg.Value = strings.Clone(*s)
 			}
 		}
 		if u := c.Uri(); u != nil {
-			cfg.URI = u.StringValue()
+			cfg.URI = own(u.StringValue())
 		}
 		out = append(out, cfg)
 	}
@@ -77,7 +87,7 @@ func configs(list *ast.NodeList[*ast.Configuration]) []Config {
 func importDirective(d *ast.ImportDirective) Directive {
 	out := Directive{Offset: d.ImportKeyword().Offset, Configs: configs(d.Configurations())}
 	if u := d.Uri(); u != nil {
-		out.URI = u.StringValue()
+		out.URI = own(u.StringValue())
 	}
 	return out
 }
@@ -101,7 +111,7 @@ func extract(unit *ast.CompilationUnit) *Unlinked {
 		case *ast.ExportDirective:
 			e := Directive{Offset: d.ExportKeyword().Offset, Configs: configs(d.Configurations())}
 			if s := d.Uri(); s != nil {
-				e.URI = s.StringValue()
+				e.URI = own(s.StringValue())
 			}
 			u.Exports = append(u.Exports, e)
 		case *ast.ImportDirective:
@@ -121,7 +131,7 @@ func extract(unit *ast.CompilationUnit) *Unlinked {
 		case *ast.PartDirective:
 			p := Directive{Offset: d.PartKeyword().Offset}
 			if s := d.Uri(); s != nil {
-				p.URI = s.StringValue()
+				p.URI = own(s.StringValue())
 			}
 			u.Parts = append(u.Parts, p)
 		case *ast.PartOfDirective:
@@ -134,7 +144,7 @@ func extract(unit *ast.CompilationUnit) *Unlinked {
 			} else if d.Uri() != nil {
 				if !u.HasPartOfURI {
 					u.HasPartOfURI = true
-					u.PartOfURI = d.Uri().StringValue()
+					u.PartOfURI = own(d.Uri().StringValue())
 					u.PartOfURIDocs = docImports(d.DocumentationComment())
 				}
 			}
