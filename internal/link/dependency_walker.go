@@ -1,5 +1,3 @@
-//go:build wip
-
 package link
 
 // walkDependencies is DependencyWalker.walk: Tarjan's algorithm over the nodes

@@ -16,7 +16,7 @@ export PATH="/opt/homebrew/bin:$PATH"
 : "${DARTGO_SDK:=$HOME/fvm/versions/stable/bin/cache/dart-sdk}"
 export DARTGO_SDK
 mkdir -p out
-go build -tags wip -o out/dartgo-elements ./cmd/dartgo
+go build -o out/dartgo-elements ./cmd/dartgo
 corpus=$repo/out/elements-damaged
 tool/damage-corpus.sh "$corpus" >&2
 roots=out/elements-linkmode-roots.txt
