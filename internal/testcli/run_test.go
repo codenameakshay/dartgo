@@ -8,6 +8,7 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+	"time"
 )
 
 func fakeFlutter(t *testing.T) (calls *[][]string) {
@@ -192,7 +193,7 @@ func TestManifestSettingsMatchFlutterRuntimeInputs(t *testing.T) {
 	if err != nil || name != "actual_package" || !reflect.DeepEqual(defs, []string{"FLUTTER_BUILD_NAME=1.2.3-rc.1", "FLUTTER_BUILD_NUMBER=42"}) {
 		t.Fatalf("manifest settings: %q, %v, %v", name, defs, err)
 	}
-	for _, define := range []string{"FLUTTER_VERSION=manual", "FLUTTER_ENABLED_FEATURE_FLAGS=windowing", "FLUTTER_BUILD_NAME=bad"} {
+	for _, define := range []string{"FLUTTER_VERSION=manual", "FLUTTER_ENABLED_FEATURE_FLAGS=windowing", "FLUTTER_BUILD_NAME=bad", "dart.vm.product=true", "dart.vm.profile=true"} {
 		if _, _, err := manifestSettings("name: x\n", []string{define}); err == nil {
 			t.Errorf("reserved define %q did not hand off", define)
 		}
@@ -202,15 +203,57 @@ func TestManifestSettingsMatchFlutterRuntimeInputs(t *testing.T) {
 	}
 }
 
+func TestExplicitTimeoutDoesNotUseDefaultWatchdog(t *testing.T) {
+	for _, tc := range []struct {
+		args []string
+		want time.Duration
+	}{
+		{nil, 2 * time.Minute},
+		{[]string{"--ignore-timeouts"}, 0},
+		{[]string{"--timeout=none"}, 0},
+		{[]string{"--timeout=5m"}, 0},
+		{[]string{"--dartgo-idle-timeout=0s"}, 0},
+		{[]string{"--ignore-timeouts", "--dartgo-idle-timeout=4s"}, 4 * time.Second},
+	} {
+		cfg, why := Parse(tc.args, t.TempDir())
+		if got := idleTimeout(cfg); why != "" || got != tc.want {
+			t.Errorf("%q: got timeout %v, hand-off %q; want %v", tc.args, got, why, tc.want)
+		}
+	}
+}
+
 func TestUnsupportedTestConfigAndHooks(t *testing.T) {
 	root := t.TempDir()
+	t.Setenv("DART_TEST_CONFIG", filepath.Join(root, "no-global-config"))
 	os.WriteFile(filepath.Join(root, "dart_test.yaml"), []byte("tags:\n  golden:\nplatforms: [vm, chrome]\n"), 0o644)
-	if got := unsupportedTestConfig(root); got != "platforms" {
+	if got := unsupportedTestConfig(root); got != "dart_test.yaml sets platforms" {
 		t.Fatalf("got %q", got)
 	}
 	os.WriteFile(filepath.Join(root, "dart_test.yaml"), []byte("tags:\n  golden:\ntimeout: 2x\n"), 0o644)
 	if got := unsupportedTestConfig(root); got != "" {
 		t.Fatalf("tags and timeout are passed through, got %q", got)
+	}
+	for _, tc := range []struct{ yaml, reason string }{
+		{"'reporter': github\n", "dart_test.yaml sets reporter"},
+		{"concurrency: 1\n", "dart_test.yaml sets concurrency"},
+		{"---\n{file_reporters: {json: report.json}}\n", "dart_test.yaml flow mapping"},
+		{"--- {reporter: silent}\n", "dart_test.yaml flow mapping"},
+		{"? reporter\n: silent\n", "dart_test.yaml uses an explicit mapping key"},
+	} {
+		if err := os.WriteFile(filepath.Join(root, "dart_test.yaml"), []byte(tc.yaml), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if got := unsupportedTestConfig(root); got != tc.reason {
+			t.Errorf("config %q: got %q, want %q", tc.yaml, got, tc.reason)
+		}
+	}
+	global := filepath.Join(root, "global_test.yaml")
+	if err := os.WriteFile(global, []byte("reporter: github\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("DART_TEST_CONFIG", global)
+	if got := unsupportedTestConfig(root); got != "global test configuration" {
+		t.Fatalf("global config was ignored: %q", got)
 	}
 	pkg := filepath.Join(root, "p")
 	os.MkdirAll(filepath.Join(pkg, "hook"), 0o755)
