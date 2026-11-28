@@ -1,0 +1,31 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/type_annotate_public_apis_test.dart",
+ "class": "TypeAnnotatePublicApisTest",
+ "test": "test_augmentationTopLevelFunction",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:type_annotate_public_apis",
+  "checkedFiles": [
+   "lib/a.dart",
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 26,
+     "length": 1,
+     "code": "lint.type_annotate_public_apis"
+    }
+   ]
+  }
+ }
+}

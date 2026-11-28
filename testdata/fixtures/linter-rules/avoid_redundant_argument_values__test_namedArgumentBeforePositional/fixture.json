@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/avoid_redundant_argument_values_test.dart",
+ "class": "AvoidRedundantArgumentValuesNamedArgsAnywhereTest",
+ "test": "test_namedArgumentBeforePositional",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:avoid_redundant_argument_values",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 67,
+     "length": 4,
+     "code": "lint.avoid_redundant_argument_values"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,22 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/avoid_futureor_void_test.dart",
+ "class": "AvoidFutureOrVoidTest",
+ "test": "test_typeAlias_body2",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:avoid_futureor_void",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ }
+}

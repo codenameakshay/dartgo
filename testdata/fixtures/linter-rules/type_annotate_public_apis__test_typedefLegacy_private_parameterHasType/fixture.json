@@ -1,0 +1,22 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/type_annotate_public_apis_test.dart",
+ "class": "TypeAnnotatePublicApisTest",
+ "test": "test_typedefLegacy_private_parameterHasType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:type_annotate_public_apis",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ }
+}

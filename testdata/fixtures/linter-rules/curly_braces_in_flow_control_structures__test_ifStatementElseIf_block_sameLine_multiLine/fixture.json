@@ -1,0 +1,22 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/curly_braces_in_flow_control_structures_test.dart",
+ "class": "CurlyBracesInFlowControlStructuresTest",
+ "test": "test_ifStatementElseIf_block_sameLine_multiLine",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:curly_braces_in_flow_control_structures",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ }
+}

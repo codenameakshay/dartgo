@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/leading_newlines_in_multiline_strings_test.dart",
+ "class": "LeadingNewlinesInMultilineStringsTest",
+ "test": "test_textBeforeNewline",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:leading_newlines_in_multiline_strings",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 8,
+     "length": 33,
+     "code": "lint.leading_newlines_in_multiline_strings"
+    }
+   ]
+  }
+ }
+}

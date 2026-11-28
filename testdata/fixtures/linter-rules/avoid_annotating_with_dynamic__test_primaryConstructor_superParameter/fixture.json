@@ -1,0 +1,35 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/avoid_annotating_with_dynamic_test.dart",
+ "class": "AvoidAnnotatingWithDynamicTest",
+ "test": "test_primaryConstructor_superParameter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:avoid_annotating_with_dynamic",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 54,
+     "length": 15,
+     "code": "lint.avoid_annotating_with_dynamic"
+    },
+    {
+     "offset": 71,
+     "length": 15,
+     "code": "lint.avoid_annotating_with_dynamic"
+    }
+   ]
+  }
+ }
+}

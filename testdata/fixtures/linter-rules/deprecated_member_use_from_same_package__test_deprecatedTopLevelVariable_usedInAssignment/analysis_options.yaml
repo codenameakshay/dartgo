@@ -1,0 +1,9 @@
+analyzer:
+  enable-experiment:
+    - augmentations
+    - enhanced-parts
+    - static-extensions
+    - variance
+linter:
+  rules:
+    - deprecated_member_use_from_same_package

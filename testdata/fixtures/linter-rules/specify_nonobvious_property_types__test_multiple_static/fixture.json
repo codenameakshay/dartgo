@@ -1,0 +1,35 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/specify_nonobvious_property_types_test.dart",
+ "class": "SpecifyNonObviousPropertyTypesTest",
+ "test": "test_multiple_static",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:specify_nonobvious_property_types",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 23,
+     "length": 13,
+     "code": "lint.specify_nonobvious_property_types"
+    },
+    {
+     "offset": 38,
+     "length": 11,
+     "code": "lint.specify_nonobvious_property_types"
+    }
+   ]
+  }
+ }
+}

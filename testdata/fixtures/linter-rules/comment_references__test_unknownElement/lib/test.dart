@@ -1,0 +1,2 @@
+/// Text [y].
+class C {}

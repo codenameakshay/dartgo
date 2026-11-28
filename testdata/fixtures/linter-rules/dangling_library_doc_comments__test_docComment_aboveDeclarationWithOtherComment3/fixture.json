@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/dangling_library_doc_comments_test.dart",
+ "class": "DanglingLibraryDocCommentsTest",
+ "test": "test_docComment_aboveDeclarationWithOtherComment3",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:dangling_library_doc_comments",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 0,
+     "length": 16,
+     "code": "lint.dangling_library_doc_comments"
+    }
+   ]
+  }
+ }
+}

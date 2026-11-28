@@ -1,0 +1,2 @@
+/** F */
+typedef bool F();

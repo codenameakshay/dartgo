@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/simple_directive_paths_test.dart",
+ "class": "SimpleDirectivePathsTest",
+ "test": "test_triple_quotes",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:simple_directive_paths",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 7,
+     "length": 14,
+     "code": "lint.simple_directive_paths"
+    }
+   ]
+  }
+ }
+}

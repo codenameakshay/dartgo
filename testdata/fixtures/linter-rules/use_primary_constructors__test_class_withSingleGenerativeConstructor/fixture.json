@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/use_primary_constructors_test.dart",
+ "class": "UsePrimaryConstructorsInClassTest",
+ "test": "test_class_withSingleGenerativeConstructor",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:use_primary_constructors",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 12,
+     "length": 1,
+     "code": "lint.use_primary_constructors"
+    }
+   ]
+  }
+ }
+}

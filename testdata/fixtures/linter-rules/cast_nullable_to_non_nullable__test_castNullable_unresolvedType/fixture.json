@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/cast_nullable_to_non_nullable_test.dart",
+ "class": "CastNullableToNonNullableTest",
+ "test": "test_castNullable_unresolvedType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:cast_nullable_to_non_nullable",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 0,
+     "length": 9,
+     "code": "diag.undefinedClass"
+    }
+   ]
+  }
+ }
+}

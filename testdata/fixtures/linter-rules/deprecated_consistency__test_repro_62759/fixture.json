@@ -1,0 +1,35 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/deprecated_consistency_test.dart",
+ "class": "DeprecatedConsistencyTest",
+ "test": "test_repro_62759",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:deprecated_consistency",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 56,
+     "length": 19,
+     "code": "lint.deprecated_consistency"
+    },
+    {
+     "offset": 83,
+     "length": 20,
+     "code": "lint.deprecated_consistency"
+    }
+   ]
+  }
+ }
+}

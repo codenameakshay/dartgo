@@ -1,0 +1,4 @@
+void f() {
+  while (true)
+    return;
+}

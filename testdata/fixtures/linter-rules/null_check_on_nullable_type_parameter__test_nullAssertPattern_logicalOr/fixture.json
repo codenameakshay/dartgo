@@ -1,0 +1,40 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/null_check_on_nullable_type_parameter_test.dart",
+ "class": "NullCheckOnNullableTypeParameterTest",
+ "test": "test_nullAssertPattern_logicalOr",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:null_check_on_nullable_type_parameter",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 40,
+     "length": 1,
+     "code": "lint.null_check_on_nullable_type_parameter"
+    },
+    {
+     "offset": 42,
+     "length": 9,
+     "code": "diag.deadCode"
+    },
+    {
+     "offset": 50,
+     "length": 1,
+     "code": "lint.null_check_on_nullable_type_parameter"
+    }
+   ]
+  }
+ }
+}

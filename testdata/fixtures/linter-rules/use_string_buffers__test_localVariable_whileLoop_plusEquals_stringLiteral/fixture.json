@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/use_string_buffers_test.dart",
+ "class": "UseStringBuffersTest",
+ "test": "test_localVariable_whileLoop_plusEquals_stringLiteral",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:use_string_buffers",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 67,
+     "length": 13,
+     "code": "lint.use_string_buffers"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/throw_in_finally_test.dart",
+ "class": "ThrowInFinallyTest",
+ "test": "test_throwInFinally",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:throw_in_finally",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 74,
+     "length": 8,
+     "code": "lint.throw_in_finally"
+    }
+   ]
+  }
+ }
+}

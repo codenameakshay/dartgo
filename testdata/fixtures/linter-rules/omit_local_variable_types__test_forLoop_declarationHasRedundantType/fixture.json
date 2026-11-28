@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/omit_local_variable_types_test.dart",
+ "class": "OmitLocalVariableTypesTest",
+ "test": "test_forLoop_declarationHasRedundantType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:omit_local_variable_types",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 51,
+     "length": 1,
+     "code": "lint.omit_local_variable_types"
+    }
+   ]
+  }
+ }
+}

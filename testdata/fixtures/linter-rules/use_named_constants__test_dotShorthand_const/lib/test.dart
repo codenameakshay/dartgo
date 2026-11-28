@@ -1,0 +1,7 @@
+void f() {
+  A a = const .new(0);
+}
+class A {
+  const A(int value);
+  static const zero = A(0);
+}

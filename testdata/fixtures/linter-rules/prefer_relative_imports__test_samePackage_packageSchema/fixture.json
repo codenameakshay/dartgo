@@ -1,0 +1,33 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/prefer_relative_imports_test.dart",
+ "class": "PreferRelativeImportsTest",
+ "test": "test_samePackage_packageSchema",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "packages": [
+  "foo"
+ ],
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:prefer_relative_imports",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 30,
+     "length": 23,
+     "code": "lint.prefer_relative_imports"
+    }
+   ]
+  }
+ }
+}

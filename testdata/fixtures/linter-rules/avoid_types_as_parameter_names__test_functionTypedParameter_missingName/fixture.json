@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/avoid_types_as_parameter_names_test.dart",
+ "class": "AvoidTypesAsParameterNamesTest",
+ "test": "test_functionTypedParameter_missingName",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:avoid_types_as_parameter_names",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 14,
+     "length": 3,
+     "code": "lint.avoid_types_as_parameter_names"
+    }
+   ]
+  }
+ }
+}

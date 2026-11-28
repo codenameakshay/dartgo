@@ -1,0 +1,1 @@
+extension _ on Null {}

@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/require_trailing_commas_test.dart",
+ "class": "RequireTrailingCommasTest",
+ "test": "test_argumentList_multiLine_containsListLiteral",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:require_trailing_commas",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 86,
+     "length": 1,
+     "code": "lint.require_trailing_commas"
+    }
+   ]
+  }
+ }
+}

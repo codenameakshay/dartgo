@@ -1,0 +1,2 @@
+/// <[CDATA[<bad>]]>
+class C {}

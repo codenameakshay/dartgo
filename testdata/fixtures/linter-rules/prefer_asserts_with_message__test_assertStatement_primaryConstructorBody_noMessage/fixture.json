@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/prefer_asserts_with_message_test.dart",
+ "class": "PreferAssertsWithMessageTest",
+ "test": "test_assertStatement_primaryConstructorBody_noMessage",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:prefer_asserts_with_message",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 30,
+     "length": 14,
+     "code": "lint.prefer_asserts_with_message"
+    }
+   ]
+  }
+ }
+}

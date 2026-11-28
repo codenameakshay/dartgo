@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/no_literal_bool_comparisons_test.dart",
+ "class": "NoLiteralBoolComparisonsTest",
+ "test": "test_barBar_true",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:no_literal_bool_comparisons",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 36,
+     "length": 4,
+     "code": "lint.no_literal_bool_comparisons"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,35 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/unnecessary_null_in_if_null_operators_test.dart",
+ "class": "UnnecessaryNullInIfNullOperatorsTest",
+ "test": "test_topLevelVariableDeclaration_noNull",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:unnecessary_null_in_if_null_operators",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 10,
+     "length": 4,
+     "code": "diag.deadCode"
+    },
+    {
+     "offset": 13,
+     "length": 1,
+     "code": "diag.deadNullAwareExpression"
+    }
+   ]
+  }
+ }
+}

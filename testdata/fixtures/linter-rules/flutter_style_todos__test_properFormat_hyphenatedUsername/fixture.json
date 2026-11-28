@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/flutter_style_todos_test.dart",
+ "class": "FlutterStyleTodosTest",
+ "test": "test_properFormat_hyphenatedUsername",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:flutter_style_todos",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 3,
+     "length": 20,
+     "code": "diag.todo"
+    }
+   ]
+  }
+ }
+}

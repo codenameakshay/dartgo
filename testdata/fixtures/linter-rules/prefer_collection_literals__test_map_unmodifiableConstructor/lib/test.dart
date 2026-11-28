@@ -1,0 +1,3 @@
+void f() {
+  Map.unmodifiable({});
+}

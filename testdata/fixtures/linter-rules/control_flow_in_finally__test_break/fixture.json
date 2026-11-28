@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/control_flow_in_finally_test.dart",
+ "class": "ControlFlowInFinallyTest",
+ "test": "test_break",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:control_flow_in_finally",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 108,
+     "length": 6,
+     "code": "lint.control_flow_in_finally"
+    }
+   ]
+  }
+ }
+}

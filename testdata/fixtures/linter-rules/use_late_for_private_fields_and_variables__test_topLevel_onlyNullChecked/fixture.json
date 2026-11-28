@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/use_late_for_private_fields_and_variables_test.dart",
+ "class": "UseLateForPrivateFieldsAndVariablesTest",
+ "test": "test_topLevel_onlyNullChecked",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:use_late_for_private_fields_and_variables",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 5,
+     "length": 2,
+     "code": "lint.use_late_for_private_fields_and_variables"
+    }
+   ]
+  }
+ }
+}

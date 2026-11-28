@@ -1,0 +1,35 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/discarded_futures_test.dart",
+ "class": "DiscardedFuturesTest",
+ "test": "test_function_unawaited",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:discarded_futures",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 48,
+     "length": 3,
+     "code": "lint.discarded_futures"
+    },
+    {
+     "offset": 211,
+     "length": 3,
+     "code": "lint.discarded_futures"
+    }
+   ]
+  }
+ }
+}
