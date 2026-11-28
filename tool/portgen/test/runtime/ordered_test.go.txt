@@ -154,6 +154,49 @@ type rtKey struct{ id int }
 func (k rtKey) Equal(o any) bool { x, ok := o.(rtKey); return ok && x.id == k.id }
 func (k rtKey) Hash() int        { return k.id }
 
+type callbackMap interface {
+	Put(int, int)
+	Clear()
+	ForEach(func(int, int))
+	RemoveWhere(func(int, int) bool)
+	Keys() []int
+}
+
+func TestMapCallbacksObserveValuesAndRejectStructuralChanges(t *testing.T) {
+	for name, newMap := range map[string]func() callbackMap{
+		"ordered": func() callbackMap { return rtNewOrderedMap[int, int]() },
+		"hashed":  func() callbackMap { return rtNewHashMap[int, int]() },
+	} {
+		t.Run(name, func(t *testing.T) {
+			m := newMap()
+			m.Put(1, 1)
+			m.Put(2, 2)
+			m.RemoveWhere(func(k, v int) bool {
+				if k == 1 {
+					m.Put(2, 20)
+				}
+				return v == 20
+			})
+			if got := m.Keys(); !reflect.DeepEqual(got, []int{1}) {
+				t.Errorf("removeWhere used a stale value: keys %v", got)
+			}
+			for _, run := range []func(){
+				func() { m.ForEach(func(_, _ int) { m.Put(3, 3) }) },
+				func() { m.RemoveWhere(func(_, _ int) bool { m.Clear(); return false }) },
+			} {
+				func() {
+					defer func() {
+						if got := recover(); got != "ConcurrentModificationError" {
+							t.Errorf("structural mutation did not raise ConcurrentModificationError: %v", got)
+						}
+					}()
+					run()
+				}()
+			}
+		})
+	}
+}
+
 func TestHashedKeysKeepInsertionOrder(t *testing.T) {
 	m := rtNewHashMap[rtKey, int]()
 	for _, id := range []int{5, 3, 9, 1} {
