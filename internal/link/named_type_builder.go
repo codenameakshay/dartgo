@@ -36,6 +36,7 @@ type NamedTypeBuilder interface {
 	is_NamedTypeBuilder()
 }
 type namedTypeBuilderObj struct {
+	LinkTypeBase
 	self                NamedTypeBuilder
 	f_linker            Linker
 	f_typeSystem        TypeSystemImpl
@@ -237,7 +238,7 @@ func (this *namedTypeBuilderObj) _formalParameters(node FormalParameterList) []F
 				return *_v168
 			}
 			return ""
-		}()), this.self._buildFormalParameterType(parameter), parameter.Kind(), nil)
+		}()), this.self._buildFormalParameterType(parameter), modelParameterKind(parameter.Kind()), nil)
 	}))
 }
 
@@ -280,7 +281,11 @@ func NamedTypeBuilder__listOfDynamic(length int) []TypeImpl {
 
 func NamedTypeBuilder__typeParameters(node TypeParameterListImpl) []TypeParameterElementImpl {
 	if node != nil {
-		return rtCopy(rtTodo[[]TypeParameterElementImpl]("core method NodeListImpl.map"))
+		var out []TypeParameterElementImpl
+		for _, p := range node.TypeParameters().Slice() {
+			out = append(out, p.DeclaredFragment().Element().(TypeParameterElementImpl))
+		}
+		return out
 	} else {
 		return []TypeParameterElementImpl{}
 	}

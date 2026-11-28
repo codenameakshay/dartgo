@@ -9,7 +9,6 @@ import . "github.com/codenameakshay/dartgo/internal/model"
 type RecordTypeBuilder interface {
 	TypeBuilder
 	Accept(visitor TypeVisitor) any
-	Build() RecordTypeImpl
 	String() string
 	_buildRecordType(recursionFound bool) RecordTypeImpl
 	TypeSystem() TypeSystemImpl
@@ -24,6 +23,7 @@ type RecordTypeBuilder interface {
 	is_RecordTypeBuilder()
 }
 type recordTypeBuilderObj struct {
+	LinkTypeBase
 	self                RecordTypeBuilder
 	f_typeSystem        TypeSystemImpl
 	f_node              RecordTypeAnnotationImpl
@@ -80,16 +80,15 @@ func (this *recordTypeBuilderObj) Accept(visitor TypeVisitor) any {
 	}
 }
 
-func (this *recordTypeBuilderObj) Build() RecordTypeImpl {
-	var type_ RecordTypeImpl = this.f__type
-	if type_ != nil {
-		return type_
+func (this *recordTypeBuilderObj) Build() TypeImpl {
+	if this.f__type != nil {
+		return this.f__type
 	}
 	if this.f__isBuilding {
-		return func() RecordTypeImpl { _v171 := this.self._buildRecordType(true); this.f__type = _v171; return _v171 }()
+		return func() TypeImpl { _v171 := this.self._buildRecordType(true); this.f__type = _v171; return _v171 }()
 	}
 	this.f__isBuilding = true
-	var _tr172 RecordTypeImpl
+	var _tr172 TypeImpl
 	var _tr172d bool
 	func() {
 		defer func() {
@@ -106,7 +105,7 @@ func (this *recordTypeBuilderObj) Build() RecordTypeImpl {
 }
 
 func (this *recordTypeBuilderObj) String() string {
-	return this.f_node.ToSource()
+	return ToSource(this.f_node)
 }
 
 func (this *recordTypeBuilderObj) _buildRecordType(recursionFound bool) RecordTypeImpl {
@@ -121,23 +120,16 @@ func (this *recordTypeBuilderObj) _buildRecordType(recursionFound bool) RecordTy
 		}
 	}
 	_ = nextFieldType
-	var positionalFields []RecordTypePositionalFieldImpl = rtCopy(rtTodo[[]RecordTypePositionalFieldImpl]("core method NodeListImpl.map"))
-	var namedFields []RecordTypeNamedFieldImpl = func() []RecordTypeNamedFieldImpl {
-		if _t174 := func() []RecordTypeNamedFieldImpl {
-			if _t175 := func() NodeListImpl[RecordTypeAnnotationNamedFieldImpl] {
-				if _t176 := rtAsNil[RecordTypeAnnotationNamedFieldsImpl](this.f_node.NamedFields()); _t176 != nil {
-					return _t176.Fields()
-				}
-				return nil
-			}(); _t175 != nil {
-				return rtTodo[[]RecordTypeNamedFieldImpl]("core method NodeListImpl.map")
-			}
-			return nil
-		}(); _t174 != nil {
-			return rtCopy(_t174)
+	var positionalFields []RecordTypePositionalFieldImpl
+	for range this.f_node.PositionalFields().Slice() {
+		positionalFields = append(positionalFields, NewRecordTypePositionalFieldImpl(nextFieldType()))
+	}
+	var namedFields []RecordTypeNamedFieldImpl
+	if nf := this.f_node.NamedFields(); nf != nil {
+		for _, field := range nf.Fields().Slice() {
+			namedFields = append(namedFields, NewRecordTypeNamedFieldImpl(field.Name().Lexeme(), nextFieldType()))
 		}
-		return nil
-	}()
+	}
 	return func() RecordTypeImpl {
 		_v177 := NewRecordTypeImpl(nil, func() []RecordTypeNamedFieldImpl {
 			if _v178 := namedFields; _v178 != nil {

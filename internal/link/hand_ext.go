@@ -59,3 +59,26 @@ func ToSource(n ast.Node) string {
 	}
 	return b.String()
 }
+
+func modelParameterKind(k ast.ParameterKind) ParameterKind {
+	switch k {
+	case ast.ParameterKindRequired:
+		return ParameterKind_REQUIRED
+	case ast.ParameterKindPositional:
+		return ParameterKind_POSITIONAL
+	case ast.ParameterKindNamed:
+		return ParameterKind_NAMED
+	default:
+		return ParameterKind_NAMED_REQUIRED
+	}
+}
+
+func (this *functionTypeBuilderObj) Equal(o any) bool { return any(this.self) == o }
+func (this *functionTypeBuilderObj) Hash() int        { return rtHash(any(this.self)) }
+func (this *namedTypeBuilderObj) Equal(o any) bool    { return any(this.self) == o }
+func (this *namedTypeBuilderObj) Hash() int           { return rtHash(any(this.self)) }
+func (this *recordTypeBuilderObj) Equal(o any) bool   { return any(this.self) == o }
+func (this *recordTypeBuilderObj) Hash() int          { return rtHash(any(this.self)) }
+func (this *recordTypeBuilderObj) WithNullability(NullabilitySuffix) TypeImpl {
+	panic("record type builder has no withNullability")
+}
