@@ -150,6 +150,13 @@ func linkProject(shared *Shared, g *libgraph.Graph, parse ParseFunc, local map[*
 	// The root maps stay read-only until every cycle stops using them.
 	contextFactory.removeFailedLibraries(failed)
 	factory.removeFailedLibraries(stableFailed)
+	if _, sdkFailed := failed["dart:core"]; shared != nil && sdkFailed {
+		// The provider may already point to the failed SDK elements. A retry
+		// must build a new factory even after the failed references are gone.
+		shared.factory = nil
+		clear(shared.cycles)
+		clear(shared.uriKey)
+	}
 	return result, errors.Join(errs...)
 }
 
