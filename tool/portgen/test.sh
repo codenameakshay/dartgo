@@ -38,6 +38,10 @@ mkdir -p "$rt"
   grep -v '^package ' runtime/portrt.go.txt
 } >"$rt/portrt.go"
 cp test/runtime/ordered_test.go.txt "$rt/ordered_test.go"
+if [ -f "$tmp/map_list_growth.go.txt" ]; then
+  sed 's/^package fixture$/package rt/' "$tmp/map_list_growth.go.txt" >"$rt/map_list_growth.go"
+  cp test/runtime/map_list_growth_test.go.txt "$rt/map_list_growth_test.go"
+fi
 printf 'module rt\n\ngo 1.24\n' >"$rt/go.mod"
 if ! (cd "$rt" && go test -race ./... >"$tmp/rt.out" 2>&1); then echo "FAIL runtime tests"; head -40 "$tmp/rt.out"; fail=1; fi
 if [ "$fail" = 0 ]; then echo "portgen: $n cases and the runtime tests passed"; fi

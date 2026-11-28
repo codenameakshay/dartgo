@@ -463,6 +463,27 @@ extension SemCore on Sem {
     final ret = e.staticType;
     String stmt(String code) => '$stmtMark$code';
     String back(String v) => targetNode == null ? '$t = $v' : assignBack(targetNode, t, v);
+    String appendTo(String value) {
+      final call = targetNode == null ? null : strip(targetNode);
+      if (call is MethodInvocation && call.methodName.name == 'putIfAbsent' &&
+          isCore(call.methodName.element) && !call.isNullAware) {
+        final table = call.realTarget;
+        final type = table?.staticType;
+        if (table != null && type is InterfaceType && kindOf(type) == 'map' && !shortCircuits(table)) {
+          final args = _argNodes(call.argumentList);
+          final m = fresh('_m'), key = fresh('_k'), list = fresh('_l');
+          final plainTable = plainOf(table, type);
+          final initializer = expr(args[1]);
+          final get = plainTable
+              ? 'rtPutIfAbsent[${mapKV(type)}]($m, $key, $initializer)'
+              : '$m.PutIfAbsent($key, $initializer)';
+          final appended = 'append($list, $value)';
+          final put = plainTable ? '$m[$key] = $appended' : '$m.Put($key, $appended)';
+          return stmt('func() { $m := ${expr(table)}; $key := ${exprAs(args[0], type.typeArguments.first)}; $list := $get; $put }()');
+        }
+      }
+      return stmt(back('append($t, $value)'));
+    }
 
     // Object methods on any receiver.
     switch (name) {
@@ -641,9 +662,9 @@ extension SemCore on Sem {
       String list(String v) => v;
       switch (name) {
         case 'add':
-          return stmt(back('append($t, ${x(0)})'));
+          return appendTo(x(0));
         case 'addAll':
-          return stmt(back('append($t, ${seqOf(raw(0), nodes[0].staticType)}...)'));
+          return appendTo('${seqOf(raw(0), nodes[0].staticType)}...');
         case 'insert':
           return stmt(back('rtInsert($t, ${raw(0)}, ${x(1)})'));
         case 'insertAll':

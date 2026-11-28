@@ -384,9 +384,11 @@ func (this *genericInferrerObj) _formatError(typeParam TypeParameterElementImpl,
 	var intro string = "Tried to infer '" + inferredStr + "' for '" + rtStr(typeParam.Name()) + "'" + " which doesn't work:"
 	var constraintsByOrigin *rtOrderedMap[TypeConstraintOrigin, []MergedTypeConstraint] = rtNewOrderedMap[TypeConstraintOrigin, []MergedTypeConstraint]()
 	for _, c := range constraints {
-		_ = append(constraintsByOrigin.PutIfAbsent(c.Origin(), func() []MergedTypeConstraint {
+		origin := c.Origin()
+		group := constraintsByOrigin.PutIfAbsent(origin, func() []MergedTypeConstraint {
 			return []MergedTypeConstraint{}
-		}), c)
+		})
+		constraintsByOrigin.Put(origin, append(group, c))
 	}
 	var isSatisfied func(expected bool) []MergedTypeConstraint
 	isSatisfied = func(expected bool) []MergedTypeConstraint {
