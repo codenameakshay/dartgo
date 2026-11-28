@@ -184,6 +184,10 @@ extension SemCore on Sem {
       case 'Map.of':
       case 'Map.from':
         return 'rtCopyMap(${expr(xs[0])})';
+      case 'Object.hash':
+        return 'rtHashAll(${xs.map(expr).join(', ')})';
+      case 'Object.hashAll':
+        return 'rtHashAllOf(${seqOf(expr(xs[0]), xs[0].staticType)})';
       case 'List.unmodifiable':
         return seqOf(expr(xs[0]), xs[0].staticType);
     }
@@ -219,8 +223,12 @@ extension SemCore on Sem {
       case 'Map':
       case 'HashMap':
       case 'LinkedHashMap':
-        if (hashKey(ty.typeArguments.first)) return 'rtNewHashMap[${goType(ty.typeArguments[0])}, ${goType(ty.typeArguments[1])}]()';
-        if (cn == 'of' || cn == 'from') return 'rtCopyMap(${expr(xs[0])})';
+        final hk = hashKey(ty.typeArguments.first);
+        final kv = '${goType(ty.typeArguments[0])}, ${goType(ty.typeArguments[1])}';
+        if (cn == 'fromIterables') return hk ? 'rtHashMapFromIterables[$kv](${seqOf(expr(xs[0]), xs[0].staticType)}, ${seqOf(expr(xs[1]), xs[1].staticType)})' : 'rtMapFromIterables(${seqOf(expr(xs[0]), xs[0].staticType)}, ${seqOf(expr(xs[1]), xs[1].staticType)})';
+        if (cn == 'of' || cn == 'from' || cn == 'unmodifiable') return hk ? todoExpr('hash map copy', ty) : 'rtCopyMap(${expr(xs[0])})';
+        if (cn != null && cn != 'new') return todoExpr('core creation $n.$cn', ty);
+        if (hk) return 'rtNewHashMap[$kv]()';
         return 'make($tn)';
       case 'Set':
       case 'HashSet':

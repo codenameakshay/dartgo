@@ -218,6 +218,7 @@ extension SemDecl on Sem {
       if (st != null && st.isOriginVariable && identical(canon(st), st)) line(setter(f.name!), '(v ${goType(f.type)})');
       if (st == null && f.isFinal && !f.isLate && isListType(f.type) && gt != null && identical(canon(gt), gt)) line(setter(f.name!), '(v ${goType(f.type)})');
     }
+    sb.write('\tis_$iface()\n');
     sb.write('}\n');
     out.add(Chunk('iface', iface, sb.toString(), true));
 
@@ -236,6 +237,9 @@ extension SemDecl on Sem {
     }
     st.write('}\n');
     out.add(Chunk('struct', obj, st.toString(), true));
+
+    final markers = <String>{iface, for (final st in el.allSupertypes) if (isOurs(st.element)) typeName(st.element.name!)};
+    out.add(Chunk('marker', iface, [for (final m in markers) 'func (this *$obj$tpu) is_$m() {}\n'].join(), true));
 
     // Accessors for fields.
     for (final f in el.fields) {
