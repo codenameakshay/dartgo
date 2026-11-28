@@ -96,7 +96,7 @@ func InstanceScope__isStatic(element Element) bool {
 
 // SyntheticSuperInvocationFactory builds the `super(...)` constructor
 // initializer of a mixin application constructor; internal/ast sets it.
-var SyntheticSuperInvocationFactory func(superConstructor ConstructorElementImpl, parameters []FormalParameterElementImpl) ConstructorInitializer
+var SyntheticSuperInvocationFactory func(superConstructor InternalConstructorElement, parameters []FormalParameterElementImpl) ConstructorInitializer
 
 func (this *classFragmentImplObj) _buildMixinAppConstructors() {}
 
@@ -110,10 +110,10 @@ func (this *classElementImplObj) _buildMixinAppConstructors() {
 		return
 	}
 	this.f__constructors = []ConstructorElementImpl{}
-	var superConstructors []ConstructorElementImpl
+	var superConstructors []InternalConstructorElement
 	for _, c := range superType.Constructors() {
 		if c.IsAccessibleIn(this.self.Library()) && c.IsGenerative() {
-			superConstructors = append(superConstructors, c.(ConstructorElementImpl))
+			superConstructors = append(superConstructors, c.(InternalConstructorElement))
 		}
 	}
 	typeHasInstanceVariables := func(t InterfaceTypeImpl) bool {
@@ -147,7 +147,7 @@ func (this *classElementImplObj) _buildMixinAppConstructors() {
 		var fragments []FormalParameterFragmentImpl
 		var elements []FormalParameterElementImpl
 		for _, sp := range superConstructor.FormalParameters() {
-			pf := NewFormalParameterFragmentImpl(nil, sp.Name(), nil, sp.(FormalParameterElementImpl).ParameterKind())
+			pf := NewFormalParameterFragmentImpl(nil, sp.Name(), nil, sp.(InternalFormalParameterElement).ParameterKind())
 			pf.SetConstantInitializer(sp.BaseElement().(FormalParameterElementImpl)._firstFragment().(FormalParameterFragmentImpl).ConstantInitializer())
 			pf.SetIsConst(sp.IsConst())
 			pf.SetIsFinal(sp.IsFinal())
