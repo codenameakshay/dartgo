@@ -2,6 +2,18 @@ package ast
 
 import "github.com/codenameakshay/dartgo/internal/scanner"
 
+// DetachFromUnit keeps a retained subtree without its enclosing AST or tokens.
+// Call only after the linker has finished reading the original compilation unit.
+func DetachFromUnit(n Node) {
+	n.setParent(nil)
+	if begin := n.BeginToken(); begin != nil {
+		begin.Previous = nil
+	}
+	if end := n.EndToken(); end != nil {
+		end.Next = nil
+	}
+}
+
 func grammarChildEntities(n Node) []Entity {
 	if x, ok := n.(interface{ namedChildEntities() []Entity }); ok {
 		return x.namedChildEntities()

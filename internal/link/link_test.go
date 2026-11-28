@@ -6,11 +6,13 @@ import (
 	"runtime"
 	"strings"
 	"testing"
+	"weak"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/astbuilder"
 	"github.com/codenameakshay/dartgo/internal/features"
 	"github.com/codenameakshay/dartgo/internal/libgraph"
+	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/project"
 )
 
@@ -161,4 +163,59 @@ func TestLinkProjectPanicDoesNotPublishCycle(t *testing.T) {
 			}
 		}
 	}
+}
+
+func TestLinkProjectRetainsConstantSyntaxWithoutUnit(t *testing.T) {
+	g := projectFromSources(t, map[string]string{
+		"constants.dart": `
+const before = 0;
+@deprecated
+class C {
+  final int value;
+  const C([int n = 3]) : value = n + 1;
+}
+const answer = 6 * 7;
+int after() => 0;
+`,
+	}, "constants.dart")
+	var unit weak.Pointer[ast.CompilationUnit]
+	var uri string
+	res, err := LinkProject(g, func(f *libgraph.File) *ast.CompilationUnit {
+		u := parseLink(f)
+		if filepath.Base(f.Path) == "constants.dart" {
+			unit, uri = weak.Make(u), f.URIString()
+		}
+		return u
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	lib := res.Libraries[uri]
+	if got := lib.TopLevelVariables()[1].Type().GetDisplayString(false, false); got != "dynamic" {
+		t.Errorf("inferred type = %s, want dynamic until expression resolution is ported", got)
+	}
+	class := lib.Classes()[0]
+	constructor := class.Constructors()[0].(model.ConstructorElementImpl)
+	nodes := []struct {
+		node ast.Node
+		want string
+	}{
+		{lib.TopLevelVariables()[1].(model.VariableElementImpl).ConstantInitializer().(ast.Node), "6 * 7"},
+		{constructor.FormalParameters()[0].(model.VariableElementImpl).ConstantInitializer().(ast.Node), "3"},
+		{constructor.ConstantInitializers()[0].(ast.Node), "value = n + 1"},
+		{class.Metadata().Annotations()[0].(model.ElementAnnotationImpl).AnnotationAst().(ast.Node), "@ deprecated"},
+	}
+	for _, n := range nodes {
+		if got := ToSource(n.node); got != n.want {
+			t.Errorf("retained syntax = %q, want %q", got, n.want)
+		}
+		if n.node.Parent() != nil || n.node.BeginToken().Previous != nil || n.node.EndToken().Next != nil {
+			t.Errorf("%q still points into the surrounding file", n.want)
+		}
+	}
+	runtime.GC()
+	if unit.Value() != nil {
+		t.Error("the linked library still retains its compilation unit")
+	}
+	runtime.KeepAlive(res)
 }

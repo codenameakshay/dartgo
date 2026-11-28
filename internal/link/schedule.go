@@ -21,7 +21,7 @@ func LinkProject(g *libgraph.Graph, parse ParseFunc) (*Result, error) {
 	}
 	type outcome struct {
 		done    chan struct{}
-		linker  Linker
+		libs    []LibraryElementImpl
 		err     error
 		skipped bool
 	}
@@ -46,7 +46,7 @@ func LinkProject(g *libgraph.Graph, parse ParseFunc) (*Result, error) {
 			}
 			sem <- struct{}{}
 			defer func() { <-sem }()
-			o.linker, o.err = linkCycle(factory, c, parse)
+			o.libs, o.err = linkCycle(factory, c, parse)
 		}()
 	}
 	result := &Result{Libraries: map[string]LibraryElementImpl{}, Factory: factory}
@@ -69,8 +69,8 @@ func LinkProject(g *libgraph.Graph, parse ParseFunc) (*Result, error) {
 		case o.skipped:
 			errs = append(errs, fmt.Errorf("link: cycle of %s not linked: a dependency failed", c.Libraries[0].URIString()))
 		default:
-			for _, b := range o.linker.BuilderList() {
-				result.Libraries[b.Uri()] = b.Element()
+			for _, library := range o.libs {
+				result.Libraries[library.Uri()] = library
 			}
 		}
 	}
@@ -85,11 +85,18 @@ func LinkProject(g *libgraph.Graph, parse ParseFunc) (*Result, error) {
 	return result, errors.Join(errs...)
 }
 
-func linkCycle(factory *Factory, c *libgraph.Cycle, parse ParseFunc) (linker Linker, err error) {
+func linkCycle(factory *Factory, c *libgraph.Cycle, parse ParseFunc) (_ []LibraryElementImpl, err error) {
 	defer func() {
 		if r := recover(); r != nil {
 			err = fmt.Errorf("link: cycle of %s: %v\n%s", c.Libraries[0].URIString(), r, debug.Stack())
 		}
 	}()
-	return Link(factory, c.Libraries, parse), nil
+	linker := Link(factory, c.Libraries, parse)
+	libs := make([]LibraryElementImpl, 0, len(c.Libraries))
+	for _, builder := range linker.BuilderList() {
+		library := builder.Element()
+		detachRetainedNodes(library)
+		libs = append(libs, library)
+	}
+	return libs, nil
 }

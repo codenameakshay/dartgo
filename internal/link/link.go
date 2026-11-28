@@ -195,18 +195,11 @@ func (this *linkerObj) buildOutlines() {
 			}
 		}
 	}
-	for _, builder := range this.f_builderList {
-		detachElementsFromNodesPending(builder.Element())
-	}
 }
 
 // resolveConstantInitializersPending stands for ConstantInitializersResolver.perform:
 // resolution of const variable initializers. Not ported yet.
 func resolveConstantInitializersPending(linker Linker) {}
-
-// detachElementsFromNodesPending stands for detachElementsFromNodes, which only
-// prepares constant ASTs for the summary writer; nothing is serialized here.
-func detachElementsFromNodesPending(library LibraryElementImpl) {}
 
 func (this *linkerObj) buildExportScopes() {
 	for _, library := range this.f_builderList {
