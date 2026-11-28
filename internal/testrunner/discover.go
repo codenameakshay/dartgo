@@ -29,6 +29,33 @@ func Discover(root string, args []string) ([]TestFile, error) {
 	if canonical, err := filepath.EvalSymlinks(root); err == nil {
 		root = canonical
 	}
+	paths, missing, err := discoverPaths(root, args)
+	if err != nil {
+		return nil, err
+	}
+	fontPackages, _ := packageImportMap(root)
+	fontCache := map[string]*fontScan{}
+	files := make([]TestFile, 0, len(paths))
+	for _, p := range paths {
+		if missing[p] {
+			files = append(files, TestFile{Path: p, Config: FindConfig(p), Missing: true})
+			continue
+		}
+		st, err := os.Stat(p)
+		if err != nil {
+			return nil, err
+		}
+		files = append(files, TestFile{
+			Path:   p,
+			Size:   st.Size(),
+			Config: FindConfig(p),
+			Fonts:  usesFonts(p, filepath.Join(root, "test"), fontPackages, fontCache),
+		})
+	}
+	return files, nil
+}
+
+func discoverPaths(root string, args []string) ([]string, map[string]bool, error) {
 	defaultSelection := len(args) == 0
 	if defaultSelection {
 		args = []string{"test"}
@@ -52,44 +79,61 @@ func Discover(root string, args []string) ([]TestFile, error) {
 		if err != nil {
 			if os.IsNotExist(err) {
 				if defaultSelection {
-					return nil, nil
+					return nil, nil, nil
 				}
 				add(p)
 				missing[p] = true
 				continue
 			}
-			return nil, err
+			return nil, nil, err
 		}
 		if !st.IsDir() {
+			if defaultSelection {
+				return nil, nil, nil
+			}
 			add(p)
 			continue
 		}
 		err = walkTestFiles(p, add)
 		if err != nil {
-			return nil, err
+			return nil, nil, err
 		}
 	}
 	sort.Strings(paths)
-	fontPackages, _ := packageImportMap(root)
-	fontCache := map[string]*fontScan{}
-	files := make([]TestFile, 0, len(paths))
-	for _, p := range paths {
-		if missing[p] {
-			files = append(files, TestFile{Path: p, Config: FindConfig(p), Missing: true})
-			continue
-		}
-		st, err := os.Stat(p)
-		if err != nil {
-			return nil, err
-		}
-		files = append(files, TestFile{
-			Path:   p,
-			Size:   st.Size(),
-			Config: FindConfig(p),
-			Fonts:  usesFonts(p, filepath.Join(root, "test"), fontPackages, fontCache),
-		})
+	return paths, missing, nil
+}
+
+// CheckSelection identifies paths that need stock Flutter before pub or assets
+// are prepared. It does not load test source or the package config.
+func CheckSelection(root string, args []string) error {
+	if canonical, err := filepath.EvalSymlinks(root); err == nil {
+		root = canonical
 	}
-	return files, nil
+	paths, missing, err := discoverPaths(root, args)
+	if err != nil {
+		return err
+	}
+	if len(paths) == 0 {
+		if len(args) == 0 {
+			return ErrNoTestFiles
+		}
+		return ErrNoTestsSelected
+	}
+	if len(missing) > 0 {
+		for _, path := range paths {
+			if missing[path] {
+				return fmt.Errorf("test path does not exist: %s", path)
+			}
+		}
+	}
+	integration := filepath.Join(root, "integration_test")
+	for _, path := range paths {
+		// Match Flutter's startsWith(), including siblings with that prefix.
+		if strings.HasPrefix(path, integration) {
+			return fmt.Errorf("integration tests need Flutter")
+		}
+	}
+	return nil
 }
 
 // walkTestFiles follows an explicit symlink root, but not symlink directories beneath it.
