@@ -808,7 +808,8 @@ func FlowModel_joinPromotionInfo(helper FlowModelHelper, first FlowModel, second
 			continue
 		}
 		var joined PromotionModel
-		_ = rtTodo[Rec_F0_PromotionModel_F1_FlowModel]("expr PatternAssignmentImpl")
+		_jr := PromotionModel_join(helper, firstModel, first.PromotionInfo(), secondModel, second.PromotionInfo(), newFlowModel, nil)
+		joined, newFlowModel = _jr.F0, _jr.F1
 		newFlowModel = newFlowModel.UpdatePromotionInfo(helper, promotionKey, joined)
 	}
 	return newFlowModel
@@ -1252,7 +1253,7 @@ func (this *promotionModelObj) _tryPromoteToTypeOfInterest(helper FlowModelHelpe
 			return
 		}
 		if !rtContains(candidates, type_) {
-			_ = append(candidates, type_)
+			candidates = append(candidates, type_)
 			return
 		}
 	}
@@ -1326,7 +1327,8 @@ func PromotionModel_join(helper FlowModelHelper, first PromotionModel, firstProm
 	}()
 	var newSsaNode SsaNode = propertySsaNode
 	if newSsaNode == nil && !newWriteCaptured {
-		_ = rtTodo[Rec_F0_SsaNode_F1_FlowModel]("expr PatternAssignmentImpl")
+		_jr := SsaNode__join(helper, first.SsaNode(), firstPromotionInfo, second.SsaNode(), secondPromotionInfo, newFlowModel)
+		newSsaNode, newFlowModel = _jr.F0, _jr.F1
 	}
 	var newPromotionModel PromotionModel = PromotionModel__identicalOrNew(first, second, newPromotedTypes, newTested, newAssigned, newUnassigned, func() SsaNode {
 		if newWriteCaptured {
@@ -1864,7 +1866,8 @@ func (this *ssaNodeObj) _joinProperties(helper FlowModelHelper, first map[string
 			}()
 			if secondPromotionModel != nil {
 				var newPromotionModel PromotionModel
-				_ = rtTodo[Rec_F0_PromotionModel_F1_FlowModel]("expr PatternAssignmentImpl")
+				_jr := PromotionModel_join(helper, firstPromotionModel, firstPromotionInfo, secondPromotionModel, secondPromotionInfo, newFlowModel, propertySsaNode)
+				newPromotionModel, newFlowModel = _jr.F0, _jr.F1
 				newFlowModel = newFlowModel.UpdatePromotionInfo(helper, newPromotionKey, newPromotionModel)
 			}
 		}
@@ -2340,7 +2343,7 @@ type _FlowAnalysisImpl[Node comparable, Statement comparable, Expression compara
 	FlowAnalysis[Node, Statement, Expression, Variable]
 	_PropertyTargetHelper[Expression]
 	_attachFinally(afterFinally FlowModel, afterTry FlowModel, beforeFinally FlowModel) FlowModel
-	_attachFinallyV(afterFinally PromotionModel, afterTry PromotionModel, beforeFinally PromotionModel, fieldPromotionsToReapply []Rec_From_SsaNode_To_SsaNode) PromotionModel
+	_attachFinallyV(afterFinally PromotionModel, afterTry PromotionModel, beforeFinally PromotionModel, fieldPromotionsToReapply *[]Rec_From_SsaNode_To_SsaNode) PromotionModel
 	_equalityCheck(lhsInfo ExpressionInfo, lhsType SharedTypeView, rhsInfo ExpressionInfo, rhsType SharedTypeView) _EqualityCheckResult
 	_functionExpression_begin(node Node)
 	_functionExpression_end()
@@ -3449,12 +3452,7 @@ func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) SwitchS
 	for _, entry := range rtEntries(variables) {
 		var variableName string = entry.Key
 		var variable Variable = entry.Value
-		_ = append((func() []Variable {
-			if patternVariableInfo.ComponentVariables()[variableName] == nil {
-				patternVariableInfo.ComponentVariables()[variableName] = []Variable{}
-			}
-			return patternVariableInfo.ComponentVariables()[variableName]
-		}()), variable)
+		patternVariableInfo.ComponentVariables()[variableName] = append(patternVariableInfo.ComponentVariables()[variableName], variable)
 		var promotionKey int = this.f_promotionKeyStore.KeyForVariable(variable)
 		var previousPromotionKey *int = rtGetPtr(patternVariableInfo.PatternVariablePromotionKeys(), variableName)
 		if previousPromotionKey == nil {
@@ -3751,7 +3749,7 @@ func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) _attach
 			}
 			return nil
 		}()
-		var newModel PromotionModel = this.self._attachFinallyV(v3, v1, v2, fieldPromotionsToReapply)
+		var newModel PromotionModel = this.self._attachFinallyV(v3, v1, v2, &fieldPromotionsToReapply)
 		result = result.UpdatePromotionInfo(this.self, promotionKey, newModel)
 	}
 	for _, _e94 := range fieldPromotionsToReapply {
@@ -3762,7 +3760,7 @@ func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) _attach
 	return result
 }
 
-func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) _attachFinallyV(afterFinally PromotionModel, afterTry PromotionModel, beforeFinally PromotionModel, fieldPromotionsToReapply []Rec_From_SsaNode_To_SsaNode) PromotionModel {
+func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) _attachFinallyV(afterFinally PromotionModel, afterTry PromotionModel, beforeFinally PromotionModel, fieldPromotionsToReapply *[]Rec_From_SsaNode_To_SsaNode) PromotionModel {
 	_d95 := afterTry
 	_ = _d95
 	var p1 []SharedTypeView = _d95.PromotedTypes()
@@ -3792,7 +3790,7 @@ func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) _attach
 		}()
 		v4 = v1
 		if v4 != v3 {
-			fieldPromotionsToReapply = append(fieldPromotionsToReapply, Rec_From_SsaNode_To_SsaNode{From: v3, To: v4})
+			*fieldPromotionsToReapply = append(*fieldPromotionsToReapply, Rec_From_SsaNode_To_SsaNode{From: v3, To: v4})
 		}
 	}
 	var t4 []SharedTypeView = t3
@@ -3900,12 +3898,7 @@ func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) _getNon
 				var previousPromotionInfo PromotionModel = this.f__current.InfoFor(this.self, ssaNode.PromotionKey(), ssaNode)
 				var promotedTypes []SharedTypeView = previousPromotionInfo.PromotedTypes()
 				if len(promotedTypes) > 0 {
-					_ = append((func() [][]SharedTypeView {
-						if allPreviouslyPromotedTypes == nil {
-							allPreviouslyPromotedTypes = [][]SharedTypeView{}
-						}
-						return allPreviouslyPromotedTypes
-					}()), promotedTypes)
+					allPreviouslyPromotedTypes = append(allPreviouslyPromotedTypes, promotedTypes)
 				}
 				ssaNode = ssaNode.PreviousSsaNode()
 			}

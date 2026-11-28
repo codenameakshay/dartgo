@@ -75,7 +75,7 @@ func (this *assignedVariablesObj[Node, Variable]) PromotionKeyStore() PromotionK
 }
 func init_AssignedVariables[Node comparable, Variable comparable](this *assignedVariablesObj[Node, Variable], self AssignedVariables[Node, Variable]) {
 	this.self = self
-	this.f__info = rtTodo[map[Node]AssignedVariablesNodeInfo]("core creation Map.identity")
+	this.f__info = map[Node]AssignedVariablesNodeInfo{}
 	this.f_anywhere = NewAssignedVariablesNodeInfo()
 	this.f__stack = []AssignedVariablesNodeInfo{NewAssignedVariablesNodeInfo()}
 	this.f__deferredInfos = make(map[AssignedVariablesNodeInfo]struct{})
