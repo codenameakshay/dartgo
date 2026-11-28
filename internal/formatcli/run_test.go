@@ -117,6 +117,28 @@ printf '// @dart=3.6\nvoid f() {}\n'
 	}
 }
 
+func TestWriteReportsStagingFailure(t *testing.T) {
+	if os.Geteuid() == 0 {
+		t.Skip("root can write in a read-only directory")
+	}
+	dir := t.TempDir()
+	path := filepath.Join(dir, "input.dart")
+	const source = "void  f() {}\n"
+	write(t, path, source)
+	if err := os.Chmod(dir, 0o555); err != nil {
+		t.Fatal(err)
+	}
+	defer os.Chmod(dir, 0o755)
+	var stdout, stderr bytes.Buffer
+	rc := Run([]string{path}, os.Stdin, &stdout, &stderr)
+	if rc != 65 || !strings.HasPrefix(stdout.String(), "Formatted no files in ") || !strings.Contains(stderr.String(), "Could not overwrite") {
+		t.Errorf("exit %d, stdout %q, stderr %q", rc, &stdout, &stderr)
+	}
+	if got, err := os.ReadFile(path); err != nil || string(got) != source {
+		t.Fatalf("target changed to %q (%v)", got, err)
+	}
+}
+
 func TestWriteAliasesInArgumentOrder(t *testing.T) {
 	dir := t.TempDir()
 	target, alias := filepath.Join(dir, "target.dart"), filepath.Join(dir, "alias.dart")
