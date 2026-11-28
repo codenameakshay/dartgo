@@ -15,29 +15,52 @@ import (
 // panics, or depends on one that failed, adds an error and leaves the others linking;
 // the result holds the libraries of the cycles that linked.
 func LinkProject(g *libgraph.Graph, parse ParseFunc) (*Result, error) {
-	return linkProject(nil, g, parse)
+	return linkProject(nil, g, parse, nil)
 }
 
 // Link is LinkProject that reuses the cycles of earlier contexts and leaves its own for
 // later ones.
 func (s *Shared) Link(g *libgraph.Graph, parse ParseFunc) (*Result, error) {
-	return linkProject(s, g, parse)
+	return linkProject(s, g, parse, nil)
 }
 
-func linkProject(shared *Shared, g *libgraph.Graph, parse ParseFunc) (*Result, error) {
+// LinkForResolution links the graph before resolving the bodies of libraries in roots.
+func (s *Shared) LinkForResolution(g *libgraph.Graph, parse ParseFunc, roots []*libgraph.File) (*Result, error) {
+	return linkProject(s, g, parse, resolutionCycles(g, roots))
+}
+
+func linkProject(shared *Shared, g *libgraph.Graph, parse ParseFunc, local map[*libgraph.Cycle]bool) (*Result, error) {
 	var factory *Factory
 	var keys map[*libgraph.Cycle]string
 	if shared != nil {
 		keys = cycleKeys(g)
 		var ok bool
-		if factory, ok = shared.factoryFor(g, keys); !ok {
+		if factory, ok = shared.factoryFor(g, keys, local); !ok {
 			shared, keys = nil, nil
 		}
 	} else {
 		factory = NewFactory(g.Ctx.Declared)
 	}
+	contextFactory := factory
+	var refs []LibraryReference
 	for _, c := range g.Cycles {
+		if shared != nil && local[c] {
+			continue
+		}
 		factory.DeclareLibraries(c.Libraries)
+		if shared != nil && len(local) != 0 {
+			for _, lib := range c.Libraries {
+				refs = append(refs, factory.root.LibraryIfExists(lib.URIString()))
+			}
+		}
+	}
+	if shared != nil && len(local) != 0 {
+		contextFactory = newFactory(factory.context, NewRootReferenceWithLibraries(refs))
+		for _, c := range g.Cycles {
+			if local[c] {
+				contextFactory.DeclareLibraries(c.Libraries)
+			}
+		}
 	}
 	type outcome struct {
 		done    chan struct{}
@@ -49,7 +72,7 @@ func linkProject(shared *Shared, g *libgraph.Graph, parse ParseFunc) (*Result, e
 	outcomes := map[*libgraph.Cycle]*outcome{}
 	for _, c := range g.Cycles {
 		o := &outcome{done: make(chan struct{})}
-		if shared != nil {
+		if shared != nil && !local[c] {
 			if libs, ok := shared.cycles[keys[c]]; ok {
 				o.libs = libs
 				close(o.done)
@@ -79,12 +102,17 @@ func linkProject(shared *Shared, g *libgraph.Graph, parse ParseFunc) (*Result, e
 			}
 			sem <- struct{}{}
 			defer func() { <-sem }()
-			o.libs, o.err = linkCycle(factory, c, parse)
+			cycleFactory := factory
+			if local[c] {
+				cycleFactory = contextFactory
+			}
+			o.libs, o.err = linkCycle(cycleFactory, c, parse)
 		}()
 	}
-	result := &Result{Libraries: map[string]LibraryElementImpl{}, Factory: factory}
+	result := &Result{Libraries: map[string]LibraryElementImpl{}, Factory: contextFactory}
 	var errs []error
 	var failed map[string]struct{}
+	var stableFailed map[string]struct{}
 	for _, c := range g.Cycles {
 		o := outcomes[c]
 		<-o.done
@@ -94,6 +122,12 @@ func linkProject(shared *Shared, g *libgraph.Graph, parse ParseFunc) (*Result, e
 			}
 			for _, lib := range c.Libraries {
 				failed[lib.URIString()] = struct{}{}
+				if contextFactory != factory && !local[c] {
+					if stableFailed == nil {
+						stableFailed = make(map[string]struct{})
+					}
+					stableFailed[lib.URIString()] = struct{}{}
+				}
 			}
 		}
 		switch {
@@ -105,7 +139,7 @@ func linkProject(shared *Shared, g *libgraph.Graph, parse ParseFunc) (*Result, e
 			for _, library := range o.libs {
 				result.Libraries[library.Uri()] = library
 			}
-			if shared != nil && !o.reused {
+			if shared != nil && !local[c] && !o.reused {
 				shared.cycles[keys[c]] = o.libs
 				for _, lib := range c.Libraries {
 					shared.uriKey[lib.URIString()] = keys[c]
@@ -113,15 +147,9 @@ func linkProject(shared *Shared, g *libgraph.Graph, parse ParseFunc) (*Result, e
 			}
 		}
 	}
-	if len(failed) != 0 {
-		// The root map stays read-only until every cycle stops using it.
-		for uri := range failed {
-			factory.RootReference().RemoveLibrary(uri)
-		}
-		failedSet := OrderedSetFromGo(failed)
-		factory.session.ClassHierarchy().RemoveOfLibraries(failedSet)
-		factory.session.InheritanceManager().RemoveOfLibraries(failedSet)
-	}
+	// The root maps stay read-only until every cycle stops using them.
+	contextFactory.removeFailedLibraries(failed)
+	factory.removeFailedLibraries(stableFailed)
 	return result, errors.Join(errs...)
 }
 

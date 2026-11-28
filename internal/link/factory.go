@@ -39,7 +39,11 @@ func (s *analysisSession) ElementFactory() LinkedElementFactory    { return s.fa
 
 // NewFactory makes an empty factory for a context with the declared variables.
 func NewFactory(declared map[string]string) *Factory {
-	f := &Factory{context: &analysisContext{declared: declared}, root: NewRootReference()}
+	return newFactory(&analysisContext{declared: declared}, NewRootReference())
+}
+
+func newFactory(context *analysisContext, root RootReference) *Factory {
+	f := &Factory{context: context, root: root}
 	f.session = &analysisSession{classHierarchy: NewLinkClassHierarchy(), inheritance: NewInheritanceManager3(), factory: f}
 	return f
 }
@@ -50,6 +54,18 @@ func (f *Factory) DeclareLibraries(libs []*libgraph.File) {
 	for _, lib := range libs {
 		f.root.GetOrCreateLibrary(lib.URIString())
 	}
+}
+
+func (f *Factory) removeFailedLibraries(failed map[string]struct{}) {
+	if len(failed) == 0 {
+		return
+	}
+	for uri := range failed {
+		f.root.RemoveLibrary(uri)
+	}
+	set := OrderedSetFromGo(failed)
+	f.session.ClassHierarchy().RemoveOfLibraries(set)
+	f.session.InheritanceManager().RemoveOfLibraries(set)
 }
 
 func (f *Factory) AnalysisContext() AnalysisContext     { return f.context }

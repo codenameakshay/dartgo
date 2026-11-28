@@ -101,8 +101,17 @@ func writeDirectiveKey(h hash.Hash, d *libgraph.DirectiveState) {
 // factoryFor is the shared factory when g can use it: its SDK and declared variables
 // match the store's and none of its library URIs is already linked from other sources.
 // Otherwise it is a private one, and nothing of g is recorded.
-func (s *Shared) factoryFor(g *libgraph.Graph, keys map[*libgraph.Cycle]string) (*Factory, bool) {
+func (s *Shared) factoryFor(g *libgraph.Graph, keys map[*libgraph.Cycle]string, local map[*libgraph.Cycle]bool) (*Factory, bool) {
 	declared, sdk := declaredKey(g.Ctx.Declared), fmt.Sprint(g.Ctx.SDK.Dir, g.Ctx.SDK.Embedder)
+	for _, c := range g.Cycles {
+		if local[c] {
+			for _, lib := range c.Libraries {
+				if uri := lib.URIString(); uri == "dart:core" || uri == "dart:async" {
+					return NewFactory(g.Ctx.Declared), false
+				}
+			}
+		}
+	}
 	if s.factory == nil {
 		s.factory, s.declared, s.sdk = NewFactory(g.Ctx.Declared), declared, sdk
 		return s.factory, true
@@ -111,6 +120,9 @@ func (s *Shared) factoryFor(g *libgraph.Graph, keys map[*libgraph.Cycle]string) 
 		return NewFactory(g.Ctx.Declared), false
 	}
 	for _, c := range g.Cycles {
+		if local[c] {
+			continue
+		}
 		for _, lib := range c.Libraries {
 			if k, ok := s.uriKey[lib.URIString()]; ok && k != keys[c] {
 				return NewFactory(g.Ctx.Declared), false
@@ -118,4 +130,24 @@ func (s *Shared) factoryFor(g *libgraph.Graph, keys map[*libgraph.Cycle]string) 
 		}
 	}
 	return s.factory, true
+}
+
+// Body resolution updates linked declarations. A cycle that can see those
+// declarations must use the same private copies and cannot be stored either.
+func resolutionCycles(g *libgraph.Graph, roots []*libgraph.File) map[*libgraph.Cycle]bool {
+	local := make(map[*libgraph.Cycle]bool, len(roots))
+	for _, f := range roots {
+		if c := f.Cycle(); c != nil {
+			local[c] = true
+		}
+	}
+	for _, c := range g.Cycles {
+		for _, dep := range c.Deps {
+			if local[dep] {
+				local[c] = true
+				break
+			}
+		}
+	}
+	return local
 }
