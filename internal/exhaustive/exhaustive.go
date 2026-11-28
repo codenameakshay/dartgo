@@ -85,14 +85,15 @@ func (c *checker) unmatched(caseRows [][]*Space, valuePatterns []*Space, witness
 
 	firstValuePatterns := valuePatterns[0]
 
-	var keysOfInterest []Key
+	keysOfInterest := NewKeyMap[struct{}]()
 	for _, caseRow := range caseRows {
 		for _, ss := range caseRow[0].SingleSpaces {
-			for _, k := range ss.AdditionalProperties.Keys() {
-				keysOfInterest = addKeyUnique(keysOfInterest, k)
+			for _, e := range ss.AdditionalProperties.Entries() {
+				keysOfInterest.Put(e.Key, struct{}{})
 			}
 		}
 	}
+	interest := keysOfInterest.Keys()
 	for _, firstValuePattern := range firstValuePatterns.SingleSpaces {
 		contextType := firstValuePattern.Type
 		stack := []StaticType{firstValuePattern.Type}
@@ -106,7 +107,7 @@ func (c *checker) unmatched(caseRows [][]*Space, valuePatterns []*Space, witness
 			if typ.IsSealed() {
 				result := c.filterByType(contextType, typ, caseRows, firstValuePattern, valuePatterns, witnessPredicates, firstValuePatterns.Path, false)
 				if result != nil {
-					stack = append(stack, typ.GetSubtypes(keysOfInterest)...)
+					stack = append(stack, typ.GetSubtypes(interest)...)
 				}
 			} else {
 				result := c.filterByType(contextType, typ, caseRows, firstValuePattern, valuePatterns, witnessPredicates, firstValuePatterns.Path, false)
@@ -148,23 +149,20 @@ func (c *checker) filterByType(
 		}
 	}
 
-	var propertyKeys, additionalPropertyKeys []Key
-	for _, k := range firstSingleSpaceValue.Properties.Keys() {
-		propertyKeys = addKeyUnique(propertyKeys, k)
-	}
-	for _, p := range remainingRowFirstSingleSpaces {
-		for _, k := range p.Properties.Keys() {
-			propertyKeys = addKeyUnique(propertyKeys, k)
+	properties, additionalProperties := NewKeyMap[struct{}](), NewKeyMap[struct{}]()
+	collectKeys := func(space *SingleSpace) {
+		for _, e := range space.Properties.Entries() {
+			properties.Put(e.Key, struct{}{})
+		}
+		for _, e := range space.AdditionalProperties.Entries() {
+			additionalProperties.Put(e.Key, struct{}{})
 		}
 	}
-	for _, k := range firstSingleSpaceValue.AdditionalProperties.Keys() {
-		additionalPropertyKeys = addKeyUnique(additionalPropertyKeys, k)
+	collectKeys(firstSingleSpaceValue)
+	for _, space := range remainingRowFirstSingleSpaces {
+		collectKeys(space)
 	}
-	for _, p := range remainingRowFirstSingleSpaces {
-		for _, k := range p.AdditionalProperties.Keys() {
-			additionalPropertyKeys = addKeyUnique(additionalPropertyKeys, k)
-		}
-	}
+	propertyKeys, additionalPropertyKeys := properties.Keys(), additionalProperties.Keys()
 
 	sortKeys(propertyKeys)
 	sortKeys(additionalPropertyKeys)

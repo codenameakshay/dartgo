@@ -52,3 +52,25 @@ func mapKeyHash(k *MapKey) uint64 {
 	}
 	return hashValue(k.Value)
 }
+
+func keyHash(key Key) uint64 {
+	if name, ok := nameKeyName(key); ok {
+		return hashValue(name)
+	}
+	switch k := key.(type) {
+	case *MapKey:
+		return mapKeyHash(k)
+	case *HeadKey:
+		return 3*uint64(k.Index) + 1
+	case *TailKey:
+		return 3*uint64(k.Index) + 2
+	case *RestKey:
+		return hashValue(*k)
+	case *ExtensionKey:
+		return 31*staticTypeHash(k.ReceiverType) + hashValue(k.name)
+	case interface{ keyHash() uint64 }:
+		return k.keyHash()
+	default:
+		return 0
+	}
+}
