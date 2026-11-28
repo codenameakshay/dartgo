@@ -137,7 +137,7 @@ type PieceBase struct {
 	hardNewline     bool
 	totalCharsDone  bool
 	totalChars      int
-	lineEpoch       uint32
+	lineEpoch       uint64
 	offspringDone   bool
 	offspring       []Piece
 }

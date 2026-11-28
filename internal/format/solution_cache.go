@@ -11,7 +11,7 @@ type SolutionCache struct {
 	Style       *FormattingStyle
 	cache       map[solutionKey]*Solution
 	writers     []*CodeWriter
-	epoch       uint32
+	epoch       uint64
 	bindVisitor bindVisitor
 }
 
@@ -34,7 +34,7 @@ func (c *SolutionCache) Find(root Piece, parent *Solution, pageWidth, indent, su
 }
 
 // nextEpoch returns a value no line of this cache's writers has used yet.
-func (c *SolutionCache) nextEpoch() uint32 {
+func (c *SolutionCache) nextEpoch() uint64 {
 	c.epoch++
 	return c.epoch
 }
