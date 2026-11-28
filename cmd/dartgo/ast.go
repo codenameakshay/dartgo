@@ -192,8 +192,10 @@ func countLines(b []byte) int {
 // printTree prints the tree; it reports false if the printer itself panics, which is
 // a tree the analyzer could not have built.
 func printTree(p *astPrinter, res astbuilder.Result) (ok bool) {
+	start := len(p.b)
 	defer func() {
 		if recover() != nil {
+			p.b = p.b[:start]
 			ok = false
 		}
 	}()
