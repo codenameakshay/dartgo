@@ -370,6 +370,7 @@ func (r *runner) resolve(file, display string) format.Options {
 			cfg := r.cache.findFormatterOptions(file)
 			if fo.PageWidth == 0 {
 				fo.PageWidth = cfg.pageWidth
+				fo.PageWidthSet = cfg.pageWidthSet
 			}
 			if r.o.commas == nil && cfg.trailingCommas != nil {
 				fo.TrailingCommas = *cfg.trailingCommas
@@ -381,7 +382,7 @@ func (r *runner) resolve(file, display string) format.Options {
 	if r.o.commas != nil {
 		fo.TrailingCommas = *r.o.commas
 	}
-	if fo.PageWidth == 0 {
+	if fo.PageWidth == 0 && !fo.PageWidthSet {
 		fo.PageWidth = 80
 	}
 	return fo

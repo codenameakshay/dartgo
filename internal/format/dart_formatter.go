@@ -35,8 +35,10 @@ type Options struct {
 	// LanguageVersion is the language version code is parsed as; a `// @dart=`
 	// comment in the code overrides it. The zero value means LatestLanguageVersion.
 	LanguageVersion Version
-	// PageWidth is the line length to fit in; zero means 80.
+	// PageWidth is the line length to fit in; zero means 80 unless PageWidthSet.
 	PageWidth int
+	// PageWidthSet distinguishes a configured zero from an omitted width.
+	PageWidthSet bool
 	// Indent is the number of spaces to indent every output line.
 	Indent int
 	// TrailingCommas is how trailing commas affect formatting.
@@ -259,7 +261,7 @@ func formatSource(source *SourceCode, opts Options) (result string, err error) {
 
 	// Look for a page width comment before the code.
 	pageWidth := opts.PageWidth
-	if pageWidth == 0 {
+	if pageWidth == 0 && !opts.PageWidthSet {
 		pageWidth = DefaultPageWidth
 	}
 	for comment := node.BeginToken().PrecedingComments(); comment != nil; comment = comment.Next {

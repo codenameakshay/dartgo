@@ -25,7 +25,8 @@ type configCache struct {
 }
 
 type fmtOptions struct {
-	pageWidth      int // 0 = not configured
+	pageWidth      int
+	pageWidthSet   bool
 	trailingCommas *format.TrailingCommas
 }
 
@@ -196,6 +197,7 @@ func (c *configCache) findFormatterOptions(file string) fmtOptions {
 	} else if f, ok := opts["formatter"].(map[string]any); ok {
 		if w, ok := f["page_width"].(int); ok {
 			out.pageWidth = w
+			out.pageWidthSet = true
 		}
 		if commas, ok := f["trailing_commas"]; ok {
 			switch commas {

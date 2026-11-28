@@ -71,21 +71,21 @@ func DartBinary() string {
 	return "/Users/codenameakshay/fvm/default/bin/dart"
 }
 
-// formatWithDart runs `dart format` on stdin with every option passed explicitly, so
-// it does no config lookup. `--output=show --show=none --summary=none` makes stdout
-// exactly the formatted text.
+// formatWithDart runs `dart format` on stdin. It passes options explicitly, except
+// for configured widths the Dart CLI only accepts from analysis_options.yaml.
 func formatWithDart(src, name string, o format.Options) (string, error) {
 	width := o.PageWidth
-	if width == 0 {
+	if width == 0 && !o.PageWidthSet {
 		width = 80
 	}
 	args := []string{
 		"format", "--output=show", "--show=none", "--summary=none",
 		fmt.Sprintf("--language-version=%d.%d", o.LanguageVersion.Major, o.LanguageVersion.Minor),
-		"--page-width=" + strconv.Itoa(width),
-		"--indent=" + strconv.Itoa(o.Indent),
 	}
-	// Pass the mode explicitly so --stdin-name never triggers a config lookup.
+	if width > 0 || name == "" {
+		args = append(args, "--page-width="+strconv.Itoa(width))
+	}
+	args = append(args, "--indent="+strconv.Itoa(o.Indent))
 	if o.TrailingCommas == format.TrailingCommasPreserve {
 		args = append(args, "--trailing-commas=preserve")
 	} else {
