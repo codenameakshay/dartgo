@@ -2,6 +2,7 @@ package project
 
 import (
 	"errors"
+	"net/netip"
 	"strconv"
 	"strings"
 )
@@ -28,24 +29,24 @@ func isSchemeChar(c byte) bool {
 const (
 	pathChars  = "!$&'()*+,;=:@/"
 	queryChars = "!$&'()*+,;=:@/?"
+	hostChars  = "!$&'()*+,;="
 )
 
-// ParseURI parses s like Uri.parse; it fails only on a malformed authority.
+// ParseURI parses s like Uri.parse.
 func ParseURI(s string) (URI, error) {
 	var u URI
 	rest := s
-	if i := strings.IndexAny(rest, "/?#:"); i > 0 && rest[i] == ':' && isSchemeStart(rest[0]) {
-		ok := true
+	if i := strings.IndexAny(rest, "/\\?#:"); i >= 0 && rest[i] == ':' {
+		if i == 0 || !isSchemeStart(rest[0]) {
+			return u, errors.New("invalid scheme")
+		}
 		for j := 1; j < i; j++ {
 			if !isSchemeChar(rest[j]) {
-				ok = false
-				break
+				return u, errors.New("invalid scheme")
 			}
 		}
-		if ok {
-			u.Scheme = strings.ToLower(rest[:i])
-			rest = rest[i+1:]
-		}
+		u.Scheme = strings.ToLower(rest[:i])
+		rest = rest[i+1:]
 	}
 	if i := strings.IndexByte(rest, '#'); i >= 0 {
 		u.HasFragment, u.Fragment = true, normalizeComponent(rest[i+1:], queryChars, false)
@@ -55,41 +56,109 @@ func ParseURI(s string) (URI, error) {
 		u.HasQuery, u.Query = true, normalizeComponent(rest[i+1:], queryChars, false)
 		rest = rest[:i]
 	}
-	if strings.HasPrefix(rest, "//") {
+	if len(rest) >= 2 && strings.ContainsRune("/\\", rune(rest[0])) && strings.ContainsRune("/\\", rune(rest[1])) {
 		rest = rest[2:]
-		end := strings.IndexByte(rest, '/')
+		end := strings.IndexAny(rest, "/\\")
 		if end < 0 {
 			end = len(rest)
 		}
 		u.HasAuthority = true
-		auth := rest[:end]
+		var err error
+		u.Authority, err = normalizeAuthority(rest[:end], u.Scheme)
+		if err != nil {
+			return u, err
+		}
 		rest = rest[end:]
-		host := auth
-		prefix := ""
-		if at := strings.LastIndexByte(host, '@'); at >= 0 {
-			prefix, host = host[:at+1], host[at+1:]
-		}
-		port := ""
-		if strings.HasPrefix(host, "[") {
-			if !strings.Contains(host, "]") {
-				return u, errors.New("invalid IPv6 host")
-			}
-		} else if c := strings.LastIndexByte(host, ':'); c >= 0 {
-			port = host[c:]
-			host = host[:c]
-			if len(port) > 1 {
-				if _, err := strconv.Atoi(port[1:]); err != nil {
-					return u, errors.New("invalid port")
-				}
-			}
-			if port == ":" {
-				port = ""
-			}
-		}
-		u.Authority = prefix + strings.ToLower(host) + port
 	}
 	u.Path = makePath(rest, u.Scheme, u.HasAuthority)
 	return u, nil
+}
+
+func normalizeAuthority(host, scheme string) (string, error) {
+	user, port := "", ""
+	if at := strings.LastIndexByte(host, '@'); at >= 0 {
+		if at > 0 {
+			user = normalizeComponent(host[:at], hostChars+":", false) + "@"
+		}
+		host = host[at+1:]
+	}
+	if strings.HasPrefix(host, "[") {
+		end := strings.IndexByte(host, ']')
+		if end < 0 || end+1 < len(host) && host[end+1] != ':' {
+			return "", errors.New("invalid IP literal")
+		}
+		address := host[1:end]
+		if end+1 < len(host) {
+			port = host[end+2:]
+		}
+		if strings.HasPrefix(address, "v") {
+			version, name, _ := strings.Cut(address[1:], ".")
+			if version == "" || name == "" || strings.Trim(version, "0123456789abcdefABCDEF") != "" ||
+				strings.IndexFunc(name, func(c rune) bool {
+					return c > 127 || !(isUnreserved(byte(c)) || strings.ContainsRune(hostChars+":", c))
+				}) >= 0 {
+				return "", errors.New("invalid IPvFuture host")
+			}
+		} else {
+			ip, zone, hasZone := strings.Cut(address, "%")
+			if parsed, err := netip.ParseAddr(ip); err != nil || !parsed.Is6() {
+				return "", errors.New("invalid IPv6 host")
+			}
+			address = strings.ToLower(ip)
+			if hasZone {
+				address += "%25" + normalizeComponent(strings.TrimPrefix(zone, "25"), "", false)
+			}
+		}
+		host = "[" + address + "]"
+	} else {
+		if c := strings.LastIndexByte(host, ':'); c >= 0 {
+			host, port = host[:c], host[c+1:]
+		}
+		if strings.ContainsAny(host, "[]:") {
+			return "", errors.New("invalid host")
+		}
+		host = normalizeComponent(host, hostChars, false)
+		var lower strings.Builder
+		for i := 0; i < len(host); i++ {
+			c := host[i]
+			if c == '%' {
+				lower.WriteString(host[i : i+3])
+				i += 2
+			} else {
+				if c >= 'A' && c <= 'Z' {
+					c += 'a' - 'A'
+				}
+				lower.WriteByte(c)
+			}
+		}
+		host = lower.String()
+	}
+	if port != "" {
+		value := strings.TrimSpace(port)
+		base := 10
+		unsigned := strings.ToLower(strings.TrimLeft(value, "+-"))
+		if strings.HasPrefix(unsigned, "0x") {
+			base = 0
+		}
+		n, err := strconv.ParseInt(value, base, 64)
+		if err != nil {
+			return "", errors.New("invalid port")
+		}
+		if n != defaultPort(scheme) {
+			return user + host + ":" + strconv.FormatInt(n, 10), nil
+		}
+	}
+	return user + host, nil
+}
+
+func defaultPort(scheme string) int64 {
+	switch scheme {
+	case "http":
+		return 80
+	case "https":
+		return 443
+	}
+	return 0
 }
 
 func isUnreserved(c byte) bool {
@@ -403,7 +472,8 @@ func (base URI) Resolve(ref URI) URI {
 	} else {
 		t.Scheme = base.Scheme
 		if ref.HasAuthority {
-			t.HasAuthority, t.Authority = true, ref.Authority
+			t.HasAuthority = true
+			t.Authority = strings.TrimSuffix(ref.Authority, ":"+strconv.FormatInt(defaultPort(t.Scheme), 10))
 			t.Path = removeDotSegments(ref.Path)
 			t.HasQuery, t.Query = ref.HasQuery, ref.Query
 		} else {

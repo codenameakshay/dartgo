@@ -16,6 +16,7 @@ func TestURIResolve(t *testing.T) {
 		{"file:///a/b/c.dart", "../d.dart", "file:///a/d.dart"},
 		{"file:///a/b/c.dart", "package:x/y.dart", "package:x/y.dart"},
 		{"file:///a/b/c.dart", "d.dart#f", "file:///a/b/d.dart#f"},
+		{"https://example.com/a.dart", "//EXAMPLE.ORG:00443/b.dart", "https://example.org/b.dart"},
 	} {
 		base, err := ParseURI(tc.base)
 		if err != nil {
