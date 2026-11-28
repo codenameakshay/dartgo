@@ -55,6 +55,7 @@ extension SemExpr on Sem {
     if (gt == 'float64' && gf == 'int') return 'float64($s)';
     if (gt == '*float64' && gf == 'int') return 'float64($s)';
     if (gt == 'any') return s;
+    if (from is RecordType && to is RecordType && !isNullable(from) && !isNullable(to)) return 'rtConvRec[$gt, $gf]($s)';
     if (gf == 'any') {
       if (to is TypeParameterType) return '$s.($gt)';
       return '$s.($gt)';
@@ -64,8 +65,25 @@ extension SemExpr on Sem {
       if ((fn == 'List' || fn == 'Iterable') && (tn == 'List' || tn == 'Iterable') && from.typeArguments.isNotEmpty && to.typeArguments.isNotEmpty) {
         return 'rtConvSlice[${goType(to.typeArguments[0])}, ${goType(from.typeArguments[0])}]($s)';
       }
+      if (fn == 'Set' && tn == 'Set' && from.typeArguments.isNotEmpty && to.typeArguments.isNotEmpty) {
+        final f = goType(from.typeArguments[0]), t = goType(to.typeArguments[0]);
+        if (f == t) return s;
+        return hashKey(to.typeArguments[0]) ? 'rtConvHashSet[$t, $f]($s)' : 'rtConvSet[$t, $f]($s)';
+      }
       if (fn == 'Map' && tn == 'Map' && from.typeArguments.length > 1 && to.typeArguments.length > 1) {
-        return 'rtConvMap[${goType(to.typeArguments[0])}, ${goType(to.typeArguments[1])}, ${goType(from.typeArguments[1])}]($s)';
+        final conv = hashKey(to.typeArguments[0]) ? 'rtConvHashMap' : 'rtConvMap';
+        return '$conv[${goType(to.typeArguments[0])}, ${goType(to.typeArguments[1])}, ${goType(from.typeArguments[1])}]($s)';
+      }
+    }
+    if (from is FunctionType && to is FunctionType && from.typeParameters.isEmpty && to.typeParameters.isEmpty) {
+      final fp = canonEl(from.formalParameters), tp = canonEl(to.formalParameters);
+      if (fp.length == tp.length && goType(from) != goType(to)) {
+        final names = [for (var i = 0; i < tp.length; i++) '_a$i'];
+        final ps = [for (var i = 0; i < tp.length; i++) '${names[i]} ${goType(tp[i].type)}'];
+        final call = '_f(${[for (var i = 0; i < tp.length; i++) adapt(names[i], tp[i].type, fp[i].type)].join(', ')})';
+        final rs = retStr(to.returnType);
+        final body = rs.isEmpty ? call : 'return ${adapt(call, from.returnType, to.returnType)}';
+        return 'func() $gt { _f := $s; return func(${ps.join(', ')}) $rs { $body } }()';
       }
     }
     if (from is InterfaceType && to is InterfaceType && !isCore(from.element) && !isCore(to.element) && from.element != to.element && !isSubclass(from, to)) {
@@ -116,6 +134,7 @@ extension SemExpr on Sem {
     if (e is PostfixExpression) return postfix(e);
     if (e is AssignmentExpression) return assignmentExpr(e);
     if (e is ConditionalExpression) return conditional(e);
+    if (e is PatternAssignment) return 'func() { ${patternAssignment(e)} }()';
     if (e is ThisExpression) return thisRef();
     if (e is IndexExpression) return index(e);
     if (e is ListLiteral) return listLiteral(e);
@@ -261,6 +280,9 @@ extension SemExpr on Sem {
         final nul = x.isNullAware ? 'if $s != nil ' : '';
         return '$nul{\nfor $k, $v := range $s {\n${addPair(k, v)}\n}\n}\n';
       }
+      if (et is InterfaceType && et.typeArguments.length == 1 && elT != null && goType(et.typeArguments.first) != goType(elT)) {
+        s = 'rtConvSlice[${goType(elT)}, ${goType(et.typeArguments.first)}]($s)';
+      }
       if (x.isNullAware) return 'if $s != nil {\n${addAll(s, true)}\n}\n';
       return '${addAll(s, false)}\n';
     }
@@ -390,6 +412,7 @@ extension SemExpr on Sem {
     if (gt == 'any') return v;
     if (from is TypeParameterType || gf.startsWith('*') && !gf.startsWith('*rt')) return 'any($v).($gt)';
     if (from is InterfaceType && !isCore(from.element) && mapped(from) != null && mapped(from)!.go.startsWith('*')) return 'any($v).($gt)';
+    if (from is InterfaceType && target is InterfaceType && !isCore(from.element) && !isCore(target.element) && !isSubclass(target, from)) return 'any($v).($gt)';
     return '$v.($gt)';
   }
 
@@ -455,12 +478,13 @@ extension SemExpr on Sem {
 
   String coreIndex(String tgt, InterfaceType tt, IndexExpression e) {
     final n = tt.element.name;
+    if (n == 'Expando') return '$tgt.Get(${expr(e.index)})';
     final idx = n == 'Map' ? exprAs(e.index, tt.typeArguments.first) : expr(e.index);
     if (n == 'String') return 'string($tgt[$idx])';
     if (n == 'Map') {
       final vt = tt.typeArguments.length > 1 ? tt.typeArguments[1] : null;
       final hashed = hashKey(tt.typeArguments.first);
-      final ptr = vt != null && isNullable(e.staticType) && (ptrRepr(e.staticType) || !nilableGo(vt));
+      final ptr = vt != null && vt is! TypeParameterType && isNullable(e.staticType) && (ptrRepr(e.staticType) || !nilableGo(vt));
       if (hashed) return ptr ? '$tgt.GetPtr($idx)' : '$tgt.Get($idx)';
       return ptr ? 'rtGetPtr($tgt, $idx)' : '$tgt[$idx]';
     }
@@ -624,6 +648,7 @@ extension SemExpr on Sem {
       return s;
     }
     final p = placeOf(e.operand, writeEl: e.writeElement, wt: e.writeType);
+    if (p.global != null && goType(p.type) == 'int') return '(rtAddInt(&${p.global}, ${op == '++' ? 1 : -1}) ${op == '++' ? '-' : '+'} 1)';
     return 'func() ${goType(e.staticType)} { _p := ${p.read}; ${incDec(p, op)}; return _p }()';
   }
 

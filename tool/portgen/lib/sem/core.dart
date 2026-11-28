@@ -37,6 +37,31 @@ extension SemCore on Sem {
     return n;
   }
 
+  String mapKV(DartType? t) {
+    final a = (t as InterfaceType).typeArguments;
+    return '${goType(a[0])}, ${goType(a[1])}';
+  }
+
+  String rtConvTo(String to, DartType? from, String s) {
+    if (from is InterfaceType && from.typeArguments.length == 1) {
+      final f = goType(from.typeArguments.first);
+      if (f != to) return 'rtConvSlice[$to, $f]($s)';
+    }
+    return s;
+  }
+
+  /// A function argument for an iterable method over elements of type [elem]: parameters declared as supertypes are wrapped.
+  String fnAs(Expression arg, DartType? elem) {
+    final s = expr(arg);
+    final ft = arg.staticType;
+    if (arg is FunctionExpression || elem == null || ft is! FunctionType || ft.formalParameters.isEmpty) return s;
+    final pt = ft.formalParameters.first.type;
+    if (goType(pt) == goType(elem) || goType(pt) == 'any') return s;
+    final fr = retStr(ft.returnType);
+    final cast = '(${goType(elem)})';
+    return 'func(_x ${goType(elem)}) $fr { ${fr.isEmpty ? '' : 'return '}$s(_x) }'.replaceAll(cast, cast);
+  }
+
   bool hashedSet(DartType? t) => t is InterfaceType && t.typeArguments.isNotEmpty && hashKey(t.typeArguments[0]);
 
   /// The elements of an iterable receiver as a Go slice.
@@ -61,6 +86,8 @@ extension SemCore on Sem {
     final owner = el.enclosingElement?.name;
     final isStr = k == 'String';
     if (k == 'StringBuffer' && name == 'length') return '$t.Len()';
+    if (k == 'StringBuffer' && name == 'isEmpty') return '($t.Len() == 0)';
+    if (k == 'StringBuffer' && name == 'isNotEmpty') return '($t.Len() > 0)';
     switch (name) {
       case 'length':
         if (k == 'map' && hashKey((tt as InterfaceType).typeArguments.first) || k == 'set' && hashedSet(tt)) return '$t.Len()';
@@ -96,9 +123,15 @@ extension SemCore on Sem {
       case 'value':
         if (k == 'MapEntry') return '$t.Value';
       case 'name':
-        if (owner == 'Enum' || k == 'Enum') return '$t.Name()';
+        if (owner == 'Enum' || owner == 'EnumName' || k == 'Enum') return '$t.Name()';
       case 'index':
         if (owner == 'Enum' || k == 'Enum') return '$t.Index()';
+      case 'containsKey':
+        if (k == 'map') {
+          final kt = (tt as InterfaceType).typeArguments.first;
+          if (hashKey(kt)) return '$t.Has';
+          return 'func(_k ${goType(kt)}) bool { return rtHasKey[${mapKV(tt)}]($t, _k) }';
+        }
       case 'hashCode':
         return 'rtHash($t)';
       case 'runtimeType':
@@ -115,8 +148,10 @@ extension SemCore on Sem {
       case 'codeUnits':
         return 'rtCodeUnits($t)';
       case 'nonNulls':
-        return 'rtNonNulls($t)';
+        final ne = elemOf(tt);
+        return ne != null && isNullable(ne) && nilableGo(ne) ? 'rtNonNil($t)' : 'rtNonNulls($t)';
       case 'flattened':
+      case 'flattenedToList':
         return 'rtFlatten($t)';
       case 'iterator':
         return 'rtIterOf($t)';
@@ -135,7 +170,7 @@ extension SemCore on Sem {
   }
 
   String nullableElem(String s, DartType? elem, DartType? actual) {
-    if (elem != null && !nilableGo(elem) && !isNullable(elem)) return s.replaceFirst('(', 'Ptr(');
+    if (elem != null && !nilableGo(elem) && !isNullable(elem) && elem is! TypeParameterType) return s.replaceFirst('(', 'Ptr(');
     return s;
   }
 
@@ -144,6 +179,8 @@ extension SemCore on Sem {
   String coreStatic(InterfaceElement owner, String name, SimpleIdentifier id) {
     final n = '${owner.name}.$name';
     switch (n) {
+      case 'StackTrace.current':
+        return 'any(nil)';
       case 'double.infinity':
         imports.add('math');
         return 'math.Inf(1)';
@@ -169,6 +206,8 @@ extension SemCore on Sem {
     final n = '${owner.name}.${e.methodName.name}';
     final xs = _argNodes(e.argumentList);
     switch (n) {
+      case 'String.fromCharCodes':
+        return 'rtFromCharCodes(${seqOf(expr(xs[0]), xs[0].staticType)})';
       case 'int.parse':
         imports.add('strconv');
         return 'rtParseInt(${expr(xs[0])})';
@@ -198,7 +237,7 @@ extension SemCore on Sem {
       case 'Object.hashAll':
         return 'rtHashAllOf(${seqOf(expr(xs[0]), xs[0].staticType)})';
       case 'List.unmodifiable':
-        return seqOf(expr(xs[0]), xs[0].staticType);
+        return rtConvTo(goType((e.staticType as InterfaceType).typeArguments.first), xs[0].staticType, seqOf(expr(xs[0]), xs[0].staticType));
     }
     todo('core-static-call', n);
     return todoExpr('core static call $n', e.staticType);
@@ -223,10 +262,17 @@ extension SemCore on Sem {
       case 'StringBuffer':
         imports.add('strings');
         return '&strings.Builder{}';
+      case 'Expando':
+        return 'rtNewExpando[${goType(ty.typeArguments.first)}]()';
+      case 'RegExp':
+        imports.add('regexp');
+        return 'regexp.MustCompile(${expr(xs[0])})';
+      case 'String':
+        if (cn == 'fromCharCodes') return 'rtFromCharCodes(${seqOf(expr(xs[0]), xs[0].staticType)})';
       case 'List':
         if (cn == 'filled') return 'rtFilled[${goType(ty.typeArguments.first)}](${expr(xs[0])}, ${exprAs(xs[1], ty.typeArguments.first)})';
         if (cn == 'generate') return 'rtGenerate[${goType(ty.typeArguments.first)}](${expr(xs[0])}, ${expr(xs[1])})';
-        if (cn == 'of' || cn == 'from') return 'rtCopy(${seqOf(expr(xs[0]), xs[0].staticType)})';
+        if (cn == 'of' || cn == 'from' || cn == 'unmodifiable') return 'rtCopy(${rtConvTo(goType(ty.typeArguments.first), xs[0].staticType, seqOf(expr(xs[0]), xs[0].staticType))})';
         if (cn == 'empty') return '[]${goType(ty.typeArguments.first)}{}';
         return '[]${goType(ty.typeArguments.first)}{}';
       case 'Map':
@@ -235,7 +281,8 @@ extension SemCore on Sem {
         final hk = hashKey(ty.typeArguments.first);
         final kv = '${goType(ty.typeArguments[0])}, ${goType(ty.typeArguments[1])}';
         if (cn == 'fromIterables') return hk ? 'rtHashMapFromIterables[$kv](${seqOf(expr(xs[0]), xs[0].staticType)}, ${seqOf(expr(xs[1]), xs[1].staticType)})' : 'rtMapFromIterables(${seqOf(expr(xs[0]), xs[0].staticType)}, ${seqOf(expr(xs[1]), xs[1].staticType)})';
-        if (cn == 'of' || cn == 'from' || cn == 'unmodifiable') return hk ? todoExpr('hash map copy', ty) : 'rtCopyMap(${expr(xs[0])})';
+        if (cn == 'of' || cn == 'from' || cn == 'unmodifiable') return hk ? 'rtHashMapCopy(${expr(xs[0])})' : 'rtCopyMap(${expr(xs[0])})';
+        if (cn == 'identity') return hk ? 'rtNewHashMap[$kv]()' : 'make($tn)';
         if (cn != null && cn != 'new') return todoExpr('core creation $n.$cn', ty);
         if (hk) return 'rtNewHashMap[$kv]()';
         return 'make($tn)';
@@ -319,6 +366,7 @@ extension SemCore on Sem {
       el = n.element;
       if (el is LocalVariableElement || el is FormalParameterElement) {
         usedLocals.add(el!);
+        if (el is FormalParameterElement) todo('list-param-mutation', '${el.name}: the caller does not see the change');
         return '${renames[el] ?? local(el.name!)} = $value';
       }
       owner = null;
@@ -331,6 +379,12 @@ extension SemCore on Sem {
       final t = n.realTarget;
       owner = t is ThisExpression ? null : expr(t);
       ownerType = t.staticType;
+    } else if (n is IndexExpression) {
+      return placeOf(n).write(value);
+    } else if (n is AssignmentExpression) {
+      return placeOf(n.leftHandSide, writeEl: n.writeElement, wt: n.writeType).write(value);
+    } else if (n is PostfixExpression && n.operator.lexeme == '!') {
+      return assignBack(n.operand, target, value);
     } else if (n.toString() == '_c') {
       return '$target = $value';
     }
@@ -468,6 +522,9 @@ extension SemCore on Sem {
     if (k == 'bool') {
       if (name == 'toString') return 'rtStr($t)';
     }
+    if (k == 'RegExp') {
+      if (name == 'hasMatch') return '$t.MatchString(${raw(0)})';
+    }
     if (k == 'StringBuffer') {
       switch (name) {
         case 'write':
@@ -492,13 +549,13 @@ extension SemCore on Sem {
       String kx(int i) => exprAs(nodes[i], kt);
       switch (name) {
         case 'containsKey':
-          return hashedMap ? '$t.Has(${kx(0)})' : 'rtHasKey($t, ${kx(0)})';
+          return hashedMap ? '$t.Has(${kx(0)})' : 'rtHasKey[${mapKV(tt)}]($t, ${kx(0)})';
         case 'containsValue':
           return 'rtContainsValue($t, ${raw(0)})';
         case 'remove':
-          return hashedMap ? '$t.Remove(${kx(0)})' : 'rtMapRemove($t, ${kx(0)})';
+          return hashedMap ? '$t.Remove(${kx(0)})' : 'rtMapRemove[${mapKV(tt)}]($t, ${kx(0)})';
         case 'putIfAbsent':
-          return hashedMap ? '$t.PutIfAbsent(${kx(0)}, ${raw(1)})' : 'rtPutIfAbsent($t, ${kx(0)}, ${raw(1)})';
+          return hashedMap ? '$t.PutIfAbsent(${kx(0)}, ${raw(1)})' : 'rtPutIfAbsent[${mapKV(tt)}]($t, ${kx(0)}, ${raw(1)})';
         case 'addAll':
           return stmt(hashedMap ? '$t.AddAll(${raw(0)})' : 'rtAddAllMap($t, ${raw(0)})');
         case 'clear':
@@ -509,6 +566,10 @@ extension SemCore on Sem {
           return stmt('rtUpdate($t, ${kx(0)}, ${raw(1)}${nodes.length > 2 || named.containsKey('ifAbsent') ? ', ${named['ifAbsent'] != null ? expr(named['ifAbsent']!) : raw(2)}' : ''})');
         case 'map':
           return 'rtMapMap($t, ${raw(0)})';
+        case 'mapValue':
+          final rv = ret is InterfaceType && ret.typeArguments.length > 1 ? goType(ret.typeArguments[1]) : 'any';
+          final vv = (tt as InterfaceType).typeArguments[1];
+          return hashedMap ? 'rtHashMapMapValue[${goType(tt.typeArguments[0])}, ${goType(vv)}, $rv]($t, ${raw(0)})' : 'rtMapMapValue[${goType(tt.typeArguments[0])}, ${goType(vv)}, $rv]($t, ${raw(0)})';
         case 'addEntries':
           return stmt('rtAddEntries($t, ${raw(0)})');
         case 'removeWhere':
@@ -520,27 +581,27 @@ extension SemCore on Sem {
       String ex(int i) => exprAs(nodes[i], xt);
       switch (name) {
         case 'add':
-          return hs ? '$t.Add(${ex(0)})' : 'rtSetAdd($t, ${ex(0)})';
+          return hs ? '$t.Add(${ex(0)})' : 'rtSetAdd[${goType(xt)}]($t, ${ex(0)})';
         case 'addAll':
-          return stmt(hs ? 'for _, _x := range ${seqOf(raw(0), nodes[0].staticType)} { $t.Add(_x) }' : 'rtSetAddAll($t, ${seqOf(raw(0), nodes[0].staticType)})');
+          return stmt(hs ? 'for _, _x := range ${seqOf(raw(0), nodes[0].staticType)} { $t.Add(_x) }' : 'rtSetAddAll[${goType(xt)}]($t, ${seqOf(raw(0), nodes[0].staticType)})');
         case 'contains':
-          return hs ? '$t.Has(${ex(0)})' : 'rtSetHas($t, ${ex(0)})';
+          return hs ? '$t.Has(${ex(0)})' : 'rtSetHas[${goType(xt)}]($t, ${ex(0)})';
         case 'remove':
-          return hs ? '$t.Remove(${ex(0)})' : 'rtSetRemove($t, ${ex(0)})';
+          return hs ? '$t.Remove(${ex(0)})' : 'rtSetRemove[${goType(xt)}]($t, ${ex(0)})';
         case 'clear':
           return stmt(hs ? '$t.Clear()' : 'clear($t)');
         case 'union':
-          return 'rtUnion($t, ${raw(0)})';
+          return hs ? 'rtHashUnion[${goType(xt)}]($t, ${raw(0)})' : 'rtUnion[${goType(xt)}]($t, ${raw(0)})';
         case 'intersection':
-          return 'rtIntersection($t, ${raw(0)})';
+          return hs ? 'rtHashIntersection[${goType(xt)}]($t, ${raw(0)})' : 'rtIntersection[${goType(xt)}]($t, ${raw(0)})';
         case 'difference':
-          return 'rtDifference($t, ${raw(0)})';
+          return hs ? 'rtHashDifference[${goType(xt)}]($t, ${raw(0)})' : 'rtDifference[${goType(xt)}]($t, ${raw(0)})';
         case 'removeAll':
-          return stmt('rtSetRemoveAll($t, ${seqOf(raw(0), nodes[0].staticType)})');
+          return stmt('rtSetRemoveAll[${goType(xt)}]($t, ${rtConvTo(goType(xt), nodes[0].staticType, seqOf(raw(0), nodes[0].staticType))})');
         case 'lookup':
-          return 'rtLookup($t, ${ex(0)})';
+          return 'rtLookup[${goType(xt)}]($t, ${ex(0)})';
         case 'toSet':
-          return 'rtCopySet($t)';
+          return hs ? 'rtHashSetOf[${goType(xt)}]($t.Items()...)' : 'rtCopySet($t)';
       }
     }
     if (k == 'seq' || k == 'set') {
@@ -555,11 +616,11 @@ extension SemCore on Sem {
         case 'insertAll':
           return stmt(back('rtInsertAll($t, ${raw(0)}, ${seqOf(raw(1), nodes[1].staticType)})'));
         case 'removeLast':
-          return 'rtRemoveLast(&${lvalueFor(targetNode, t)})';
+          return removeOp('rtRemoveLast', targetNode, t, '', ret);
         case 'removeAt':
-          return 'rtRemoveAt(&${lvalueFor(targetNode, t)}, ${raw(0)})';
+          return removeOp('rtRemoveAt', targetNode, t, ', ${raw(0)}', ret);
         case 'remove':
-          return 'rtRemove(&${lvalueFor(targetNode, t)}, ${x(0)})';
+          return removeOp('rtRemove', targetNode, t, ', ${x(0)}', ret);
         case 'removeWhere':
           return stmt(back('rtRemoveWhere($t, ${raw(0)})'));
         case 'retainWhere':
@@ -592,23 +653,23 @@ extension SemCore on Sem {
         case 'join':
           return 'rtJoin($s, ${nodes.isEmpty ? '""' : raw(0)})';
         case 'where':
-          return 'rtWhere($s, ${raw(0)})';
+          return 'rtWhere($s, ${fnAs(nodes[0], et)})';
         case 'whereType':
           return 'rtWhereType[${goType((ret as InterfaceType).typeArguments.first)}]($s)';
         case 'map':
-          return 'rtMapSeq($s, ${raw(0)})';
+          return 'rtMapSeq($s, ${fnAs(nodes[0], et)})';
         case 'expand':
-          return 'rtExpand($s, ${raw(0)})';
+          return 'rtExpand($s, ${fnAs(nodes[0], et)})';
         case 'any':
-          return 'rtAny($s, ${raw(0)})';
+          return 'rtAny($s, ${fnAs(nodes[0], et)})';
         case 'every':
-          return 'rtEvery($s, ${raw(0)})';
+          return 'rtEvery($s, ${fnAs(nodes[0], et)})';
         case 'fold':
           return 'rtFold($s, ${x(0)}, ${raw(1)})';
         case 'reduce':
           return 'rtReduce($s, ${raw(0)})';
         case 'forEach':
-          return stmt('rtForEach($s, ${raw(0)})');
+          return stmt('rtForEach($s, ${fnAs(nodes[0], et)})');
         case 'skip':
           return 'rtSkip($s, ${raw(0)})';
         case 'take':
@@ -647,9 +708,21 @@ extension SemCore on Sem {
         case 'addLast':
           return stmt(back('append($t, ${x(0)})'));
         case 'removeFirst':
-          return 'rtRemoveAt(&${lvalueFor(targetNode, t)}, 0)';
+          return removeOp('rtRemoveAt', targetNode, t, ', 0', ret);
         case 'containsAll':
           return 'rtContainsAll($s, ${seqOf(raw(0), nodes[0].staticType)})';
+        case 'firstWhereOrNull':
+          return nullableElem('rtFirstWhereOrNull($s, ${fnAs(nodes[0], et)})', et, ret);
+        case 'elementAtOrNull':
+          return nullableElem('rtElementAtOrNull($s, ${raw(0)})', et, ret);
+        case 'whereNot':
+          return 'rtWhere($s, func(_x ${goType(et)}) bool { return !${raw(0)}(_x) })';
+        case 'sorted':
+          return 'rtSorted($s, ${nodes.isEmpty ? 'nil' : raw(0)})';
+        case 'sortedBy':
+          return 'rtSortedBy($s, ${raw(0)})';
+        case 'toFixedList':
+          return 'rtCopy($s)';
       }
       list('');
     }
@@ -665,6 +738,21 @@ extension SemCore on Sem {
     }
     todo('core-method', '$k.$name');
     return todoExpr('core method ${tt?.element?.name}.$name', ret);
+  }
+
+  /// A mutating list call: on a map entry (`m[k].removeAt(0)`), which Go cannot take the address of, the list is copied out and stored back.
+  String removeOp(String fn, Expression? node, String t, String extra, DartType? ret) {
+    var n = node;
+    while (n is ParenthesizedExpression || n is PostfixExpression && n.operator.lexeme == '!') {
+      n = n is ParenthesizedExpression ? n.expression : (n as PostfixExpression).operand;
+    }
+    if (n is IndexExpression && n.target?.staticType is InterfaceType && kindOf(n.target!.staticType) == 'map') {
+      final m = expr(n.target!);
+      final k = expr(n.index);
+      final rs = retStr(ret);
+      return 'func() $rs { _k := $k; _l := $m[_k]; _r := $fn(&_l$extra); $m[_k] = _l; return _r }()';
+    }
+    return '$fn(&${lvalueFor(node, t)}$extra)';
   }
 
   String lvalueFor(Expression? node, String t) {

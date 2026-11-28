@@ -3,7 +3,7 @@
 #   tool/portgen/regen.sh parser [path to the SDK checkout]   internal/parser (and its diag and testlistener packages)
 #   tool/portgen/regen.sh builder [path to the SDK checkout]  internal/astbuilder: stack_listener.go and ast_builder.go
 #   tool/portgen/regen.sh <unit> [path to the SDK checkout]   a semantic unit described by tool/portgen/units/<unit>.json:
-#       proof    internal/portproof (compiled; the hand-written stubs_hand.go and portproof_test.go stay)
+#       model    internal/model: the element model, type system, mock SDK and the ported analyzer tests (hand files: *_hand.go, *_hand_test.go)
 #       element  all of analyzer's dart/element, a dry run into out/portgen/element/*.go.txt (not compiled in)
 #   tool/portgen/regen.sh --list                               the units
 # The parser output is generated into out/gen only (the committed parser has hand
