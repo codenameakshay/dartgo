@@ -9,6 +9,7 @@
 // printed as $ROOT, $SDK and $HOME. The Go port must print the same bytes.
 import 'dart:io';
 
+import 'package:analyzer/dart/analysis/declared_variables.dart';
 import 'package:analyzer/file_system/file_system.dart';
 import 'package:analyzer/source/error_processor.dart';
 import 'package:analyzer/src/analysis_options/analysis_options.dart';
@@ -21,6 +22,7 @@ import 'package:analyzer/src/dart/analysis/experiments.dart';
 import 'package:analyzer/src/dart/analysis/file_state.dart';
 import 'package:analyzer/src/dart/analysis/library_graph.dart';
 import 'package:analyzer/src/dart/analysis/performance_logger.dart';
+import 'package:analyzer/src/dart/analysis/unlinked_data.dart';
 import 'package:analyzer/src/dart/sdk/sdk.dart';
 import 'package:analyzer/src/lint/registry.dart';
 import 'package:analyzer/src/util/file_paths.dart' as file_paths;
@@ -392,6 +394,20 @@ String _kindLine(FileState file) {
   }
 }
 
+int _selected(
+  DirectiveUris uris,
+  UnlinkedConfigurableUriDirective directive,
+  DeclaredVariables defines,
+) {
+  if (uris.selected is DirectiveUriWithoutString) {
+    // The analyzer uses the same constant for every URI without a string.
+    return directive.configurations.indexWhere(
+      (c) => defines.get(c.name) == c.valueOrTrue,
+    );
+  }
+  return uris.configurations.indexWhere((c) => identical(c, uris.selected));
+}
+
 void _directive(
   StringBuffer out,
   FileState file,
@@ -400,12 +416,10 @@ void _directive(
   DirectiveUris uris,
   List<(String, String, String?)> configs,
   String extra,
+  int selected,
 ) {
   out.write('    $keyword ${written == null ? 'null' : q(written)}');
   if (configs.isNotEmpty) {
-    final selected = uris.configurations.indexWhere(
-      (c) => identical(c, uris.selected),
-    );
     out.write(' selected=${selected < 0 ? 'primary' : selected}');
   }
   out.write(' -> ${_res(file, uris.selected)}$extra\n');
@@ -425,7 +439,7 @@ String _importCheck(DirectiveUri uri) {
   return '';
 }
 
-void _dumpFile(StringBuffer out, FileState file) {
+void _dumpFile(StringBuffer out, FileState file, DeclaredVariables defines) {
   out.write(
     'file ${fileUri(file.uri)} exists=${file.exists} ${_kindLine(file)}\n',
   );
@@ -439,7 +453,7 @@ void _dumpFile(StringBuffer out, FileState file) {
         final b = StringBuffer();
         _directive(b, file, 'import', d.unlinked.uri, d.uris, [
           for (final c in d.unlinked.configurations) (c.name, c.value, c.uri),
-        ], _importCheck(d.selectedUri));
+        ], _importCheck(d.selectedUri), _selected(d.uris, d.unlinked, defines));
         return b.toString();
       },
     ));
@@ -451,7 +465,7 @@ void _dumpFile(StringBuffer out, FileState file) {
         final b = StringBuffer();
         _directive(b, file, 'export', d.unlinked.uri, d.uris, [
           for (final c in d.unlinked.configurations) (c.name, c.value, c.uri),
-        ], _importCheck(d.selectedUri));
+        ], _importCheck(d.selectedUri), _selected(d.uris, d.unlinked, defines));
         return b.toString();
       },
     ));
@@ -471,7 +485,7 @@ void _dumpFile(StringBuffer out, FileState file) {
           }
         }
         final b = StringBuffer();
-        _directive(b, file, 'part', d.unlinked.uri, d.uris, const [], extra);
+        _directive(b, file, 'part', d.unlinked.uri, d.uris, const [], extra, -1);
         return b.toString();
       },
     ));
@@ -492,7 +506,7 @@ void _dumpFile(StringBuffer out, FileState file) {
     final b = StringBuffer();
     _directive(b, file, 'doc-import', d.unlinked.uri, d.uris, [
       for (final c in d.unlinked.configurations) (c.name, c.value, c.uri),
-    ], '');
+    ], '', _selected(d.uris, d.unlinked, defines));
     out.write(b);
   }
 }
@@ -532,7 +546,7 @@ void _dumpGraph(
     ..sort((a, b) => fileUri(a.uri).compareTo(fileUri(b.uri)));
   out.write('\n  files ${files.length}\n');
   for (final file in files) {
-    _dumpFile(out, file);
+    _dumpFile(out, file, driver.declaredVariables);
   }
 
   final roots = <LibraryFileKind>{};
@@ -613,6 +627,7 @@ void _dumpGraph(
       ..sort((a, b) => a.id.compareTo(b.id));
   }
   _dumpSchedule(out, ordered);
+  _dumpDirectiveDetails(out, files, driver.declaredVariables);
 }
 
 void _dumpSchedule(StringBuffer out, List<LibraryCycle> cycles) {
@@ -627,6 +642,92 @@ void _dumpSchedule(StringBuffer out, List<LibraryCycle> cycles) {
       final recovered = library.recoveredFrom != null;
       final units = library.files.map((f) => q(fileUri(f.uri))).join(',');
       out.write('    link $uri recovered=$recovered units=[$units]\n');
+    }
+  }
+}
+
+String _uriDetail(FileState file, DirectiveUri uri) {
+  return switch (uri) {
+    DirectiveUriWithUri(:final relativeUri) =>
+      '${switch (uri) {
+        DirectiveUriWithFile() => 'file',
+        DirectiveUriWithInSummarySource() => 'summary',
+        _ => 'unresolved',
+      }}(${q(ppText(relativeUri.toString()))},'
+          '${q(ppText(uriCache.resolveRelative(file.uri, relativeUri).toString()))})',
+    DirectiveUriWithString() => 'not-a-uri',
+    DirectiveUriWithoutString() => 'no-string',
+  };
+}
+
+String _sdkAccess(FileState owner, DirectiveUri uri, bool isExport) {
+  if (uri is! DirectiveUriWithFile || uri.file.kind is! LibraryFileKind) {
+    return '-';
+  }
+  final target = uri.file.uriStr;
+  if (!target.startsWith('dart:_')) return '-';
+  if (owner.uri.isScheme('dart')) return 'allowed';
+  if (!isExport && (target == 'dart:_wasm' || target == 'dart:_js_interop_wasm')) {
+    final source = owner.uriStr;
+    if (source == 'package:js/js.dart' || source.startsWith('package:ui/')) {
+      return 'allowed';
+    }
+  }
+  return 'internal';
+}
+
+void _dumpDirectiveDetails(
+  StringBuffer out,
+  List<FileState> files,
+  DeclaredVariables defines,
+) {
+  out.write('\n  directive-details\n');
+  for (final file in files) {
+    final kind = file.kind;
+    final owner = kind.library?.file ?? file;
+    void detail(
+      String keyword,
+      int i,
+      DirectiveUris uris,
+      UnlinkedConfigurableUriDirective unlinked,
+    ) {
+      final prefix = unlinked is UnlinkedLibraryImportDirective
+          ? unlinked.prefix
+          : null;
+      final name = prefix?.name?.name;
+      final prefixName = prefix == null ? '-' : (name == null ? 'synthetic' : q(name));
+      final access = keyword == 'import' || keyword == 'export'
+          ? _sdkAccess(owner, uris.selected, keyword == 'export')
+          : '-';
+      final combinators = unlinked is UnlinkedNamespaceDirective
+          ? unlinked.combinators.map((c) =>
+              '${c.isShow ? 'show' : 'hide'}(${c.names.map(q).join(',')})').join(',')
+          : '';
+      final resolutions = [uris.primary, ...uris.configurations]
+          .map((u) => _uriDetail(file, u)).join(',');
+      out.write(
+        '    detail ${q(fileUri(file.uri))} $keyword $i prefix=$prefixName '
+        'deferred=${prefix?.deferredOffset != null} access=$access '
+        'combinators=[$combinators] selected=${_selected(uris, unlinked, defines)} '
+        'uris=[$resolutions]\n',
+      );
+    }
+
+    var i = 0;
+    for (final d in kind.libraryImports) {
+      if (!d.isSyntheticDartCore) detail('import', i++, d.uris, d.unlinked);
+    }
+    i = 0;
+    for (final d in kind.libraryExports) {
+      detail('export', i++, d.uris, d.unlinked);
+    }
+    i = 0;
+    for (final d in kind.partIncludes) {
+      detail('part', i++, d.uris, d.unlinked);
+    }
+    i = 0;
+    for (final d in kind.docLibraryImports) {
+      detail('doc-import', i++, d.uris, d.unlinked);
     }
   }
 }

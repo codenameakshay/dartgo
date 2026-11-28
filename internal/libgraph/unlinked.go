@@ -24,9 +24,21 @@ func (c Config) ValueOrTrue() string {
 
 // Directive is an import, export, part or doc import.
 type Directive struct {
-	Offset  int
-	URI     *string
-	Configs []Config
+	Offset      int
+	URI         *string
+	Configs     []Config
+	Combinators []Combinator
+	Prefix      *ImportPrefix
+}
+
+type Combinator struct {
+	Show  bool
+	Names []string
+}
+
+type ImportPrefix struct {
+	Name     *string // nil for a synthetic name
+	Deferred bool
 }
 
 // Unlinked is what the syntax tree of a file says about the shape of its library.
@@ -85,9 +97,37 @@ func configs(list *ast.NodeList[*ast.Configuration]) []Config {
 }
 
 func importDirective(d *ast.ImportDirective) Directive {
-	out := Directive{Offset: d.ImportKeyword().Offset, Configs: configs(d.Configurations())}
+	out := Directive{Offset: d.ImportKeyword().Offset, Configs: configs(d.Configurations()), Combinators: combinators(d.Combinators())}
 	if u := d.Uri(); u != nil {
 		out.URI = own(u.StringValue())
+	}
+	if prefix := d.Prefix(); prefix != nil {
+		out.Prefix = &ImportPrefix{Deferred: d.DeferredKeyword() != nil}
+		if !prefix.Token().IsSynthetic() {
+			name := strings.Clone(prefix.Name())
+			out.Prefix.Name = &name
+		}
+	}
+	return out
+}
+
+func combinators(list *ast.NodeList[ast.Combinator]) []Combinator {
+	var out []Combinator
+	for _, node := range list.Slice() {
+		var c Combinator
+		var names *ast.NodeList[*ast.SimpleIdentifier]
+		switch node := node.(type) {
+		case *ast.ShowCombinator:
+			c.Show, names = true, node.ShownNames()
+		case *ast.HideCombinator:
+			names = node.HiddenNames()
+		default:
+			continue
+		}
+		for _, n := range names.Slice() {
+			c.Names = append(c.Names, strings.Clone(n.Name()))
+		}
+		out = append(out, c)
 	}
 	return out
 }
@@ -109,7 +149,7 @@ func extract(unit *ast.CompilationUnit) *Unlinked {
 	for _, d := range unit.Directives().Slice() {
 		switch d := d.(type) {
 		case *ast.ExportDirective:
-			e := Directive{Offset: d.ExportKeyword().Offset, Configs: configs(d.Configurations())}
+			e := Directive{Offset: d.ExportKeyword().Offset, Configs: configs(d.Configurations()), Combinators: combinators(d.Combinators())}
 			if s := d.Uri(); s != nil {
 				e.URI = own(s.StringValue())
 			}

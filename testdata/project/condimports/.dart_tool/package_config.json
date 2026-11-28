@@ -6,6 +6,11 @@
       "rootUri": "../",
       "packageUri": "lib/",
       "languageVersion": "3.13"
+    },
+    {
+      "name": "ui",
+      "rootUri": "../ui/",
+      "packageUri": "lib/"
     }
   ]
 }

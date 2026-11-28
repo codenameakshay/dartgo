@@ -32,10 +32,11 @@ const (
 
 // DirURI is a URI written in a directive and what it resolves to.
 type DirURI struct {
-	Kind DirKind
-	Rel  *string
-	Abs  project.URI
-	File *File
+	Kind     DirKind
+	Rel      *string
+	Relative project.URI
+	Abs      project.URI
+	File     *File
 }
 
 // DirectiveState is a directive with its resolved URIs: the primary one, one per
@@ -53,6 +54,24 @@ func (d *DirectiveState) SelectedURI() DirURI {
 		return d.Configs[d.Selected]
 	}
 	return d.Primary
+}
+
+// SDKAccess reports access to a resolved internal SDK library from a library.
+// The restriction is a diagnostic; the linker still needs the dependency.
+func (d *DirectiveState) SDKAccess(from *File, export bool) string {
+	u := d.SelectedURI()
+	if u.Kind != WithFile || !u.File.IsLibrary() || !strings.HasPrefix(u.File.URIString(), "dart:_") {
+		return "-"
+	}
+	if from.URI.Scheme == "dart" {
+		return "allowed"
+	}
+	target, source := u.File.URIString(), from.URIString()
+	if !export && (target == "dart:_wasm" || target == "dart:_js_interop_wasm") &&
+		(source == "package:js/js.dart" || strings.HasPrefix(source, "package:ui/")) {
+		return "allowed"
+	}
+	return "internal"
 }
 
 // KindType is what a file is.
@@ -326,9 +345,9 @@ func (g *Graph) dirURI(f *File, s *string) DirURI {
 	}
 	abs := f.URI.Resolve(rel)
 	if file := g.fileForURI(abs); file != nil {
-		return DirURI{Kind: WithFile, Rel: s, Abs: abs, File: file}
+		return DirURI{Kind: WithFile, Rel: s, Relative: rel, Abs: abs, File: file}
 	}
-	return DirURI{Kind: WithURI, Rel: s, Abs: abs}
+	return DirURI{Kind: WithURI, Rel: s, Relative: rel, Abs: abs}
 }
 
 func (g *Graph) state(f *File, d Directive) *DirectiveState {
