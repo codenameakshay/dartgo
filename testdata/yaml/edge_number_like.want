@@ -1,0 +1,21 @@
+map 10
+  ? str "a"
+  : str "1:2"
+  ? str "b"
+  : double 100000.0
+  ? str "c"
+  : double -0.0005
+  ? str "d"
+  : double 100000.0
+  ? str "e"
+  : int -1
+  ? str "f"
+  : str "1,000"
+  ? str "g"
+  : double 1500.0
+  ? str "h"
+  : str "0.5."
+  ? str "i"
+  : str "1__0"
+  ? str "j"
+  : str "1 2"

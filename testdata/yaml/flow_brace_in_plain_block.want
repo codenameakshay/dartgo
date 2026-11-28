@@ -1,0 +1,7 @@
+map 3
+  ? str "a"
+  : str "x]y"
+  ? str "b"
+  : str "x}y"
+  ? str "c"
+  : str "x,y"

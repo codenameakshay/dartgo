@@ -1,0 +1,8 @@
+map 3
+  ? str "a"
+  : int 1
+  ? str "b"
+  : int 2
+  ? list 1
+    - str "c"
+  : int 3

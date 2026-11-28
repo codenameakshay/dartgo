@@ -1,0 +1,5 @@
+map 2
+  ? str "a"
+  : str "one two\nthree\n  indented\nfour\n"
+  ? str "b"
+  : str "x"

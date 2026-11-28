@@ -1,0 +1,6 @@
+list 1
+  - map 2
+    ? str "\ud83d\ude00"
+    : int 1
+    ? str "b"
+    : int 2

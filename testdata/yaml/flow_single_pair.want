@@ -1,0 +1,20 @@
+map 3
+  ? str "a"
+  : list 3
+    - map 1
+      ? str "x"
+      : int 1
+    - map 1
+      ? str "y"
+      : int 2
+    - str "z"
+  ? str "b"
+  : list 1
+    - map 1
+      ? str "k"
+      : str "v"
+  ? str "c"
+  : list 1
+    - map 1
+      ? null
+      : str "v"

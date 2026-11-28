@@ -1,0 +1,13 @@
+map 1
+  ? str "a"
+  : map 3
+    ? str "x"
+    : int 1
+    ? str "y"
+    : list 2
+      - int 2
+      - int 3
+    ? str "z"
+    : map 1
+      ? str "w"
+      : int 4

@@ -1,0 +1,13 @@
+list 2
+  - list 1
+    - list 1
+      - list 1
+        - list 0
+  - map 1
+    ? str "a"
+    : map 1
+      ? str "b"
+      : map 1
+        ? str "c"
+        : list 1
+          - str "d"

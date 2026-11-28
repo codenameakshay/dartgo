@@ -2,10 +2,83 @@ package project
 
 import (
 	"fmt"
+	"math"
+	"os"
+	"path/filepath"
 	"reflect"
 	"strings"
 	"testing"
 )
+
+// TestYAMLFixtures compares the reader with package:yaml's loadYamlNode through
+// the .want dumps tool/yaml-conformance.sh generates with oracle/bin/yaml.dart.
+func TestYAMLFixtures(t *testing.T) {
+	files, err := filepath.Glob("../../testdata/yaml/*.yaml")
+	if err != nil || len(files) == 0 {
+		t.Fatal("no fixtures", err)
+	}
+	for _, f := range files {
+		src, err := os.ReadFile(f)
+		if err != nil {
+			t.Fatal(err)
+		}
+		want, err := os.ReadFile(strings.TrimSuffix(f, ".yaml") + ".want")
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := DumpYAML(string(src)); got != string(want) {
+			t.Errorf("%s:\ngot:\n%s\nwant:\n%s", filepath.Base(f), got, want)
+		}
+	}
+}
+
+func TestYAMLDartString(t *testing.T) {
+	for src, want := range map[string]string{
+		"{a: 1, b: [x, y]}":         "{a: 1, b: [x, y]}",
+		"[1, 2]":                    "[1, 2]",
+		"~":                         "null",
+		"'it''s'":                   "it's",
+		"[1.0, 1e20, 1e21, 1.5e-7]": "[1.0, 100000000000000000000.0, 1e+21, 1.5e-7]",
+		"[.inf, -.inf, .nan, -0.0]": "[Infinity, -Infinity, NaN, -0.0]",
+		"[0.000001, 123.456, 9223372036854775808]": "[0.000001, 123.456, 9223372036854776000.0]",
+		"{true: [], ~: {}}":                        "{true: [], null: {}}",
+		"a:\n  - b: c\n":                           "{a: [{b: c}]}",
+	} {
+		n, err := ParseYAMLNode(src)
+		if err != nil {
+			t.Fatal(src, err)
+		}
+		if got := n.DartString(); got != want {
+			t.Errorf("%q: got %q, want %q", src, got, want)
+		}
+	}
+	if got := (*Node)(nil).DartString(); got != "null" {
+		t.Errorf("nil: got %q", got)
+	}
+	if got := dartDoubleString(math.MaxFloat64); got != "1.7976931348623157e+308" {
+		t.Errorf("max float: got %q", got)
+	}
+}
+
+func TestYAMLAliasesShareNodes(t *testing.T) {
+	n, err := ParseYAMLNode("a: &x [1]\nb: *x\n")
+	if err != nil || n.ValueAt("a") != n.ValueAt("b") {
+		t.Fatal(n, err)
+	}
+}
+
+func BenchmarkParseYAMLNode(b *testing.B) {
+	src, err := os.ReadFile("../../testdata/yaml/real_splitfast_shared.yaml")
+	if err != nil {
+		b.Fatal(err)
+	}
+	b.SetBytes(int64(len(src)))
+	for b.Loop() {
+		if _, err := ParseYAMLNode(string(src)); err != nil {
+			b.Fatal(err)
+		}
+	}
+}
 
 func TestParseYAML(t *testing.T) {
 	src := `# comment
@@ -80,5 +153,14 @@ func TestParseYAMLNonMapAndErrors(t *testing.T) {
 	}
 	if _, err := ParseYAML("a:\n    b: 1\n  c: 2\n"); err == nil {
 		t.Fatal("expected indentation error")
+	}
+	if _, err := ParseYAML("a: 1\n---\nb: 2\n"); err == nil {
+		t.Fatal("expected one-document error")
+	}
+	if _, err := ParseYAML("a: \xff\n"); err == nil {
+		t.Fatal("expected invalid UTF-8 error")
+	}
+	if v, err := ParseYAML("\ufeffa: 1\nb: 2\n"); err != nil || len(v.(map[string]any)) != 2 {
+		t.Fatal("leading BOM:", v, err)
 	}
 }
