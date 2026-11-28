@@ -1,0 +1,42 @@
+package rt
+
+import (
+	"reflect"
+	"testing"
+)
+
+func rtAssertMutable(any) {}
+
+func TestTranslatedNullAwareIndex(t *testing.T) {
+	var calls []string
+	index := func() int { calls = append(calls, "index"); return 0 }
+	value := func() int { calls = append(calls, "value"); return 7 }
+	if got := ReadChain(nil, index); got != -1 {
+		t.Fatalf("null chain = %d, want -1", got)
+	}
+	if got := ReadIndex(nil, index); got != nil {
+		t.Fatalf("null indexed read = %v, want nil", got)
+	}
+	WriteIndex(nil, index, value)
+	if got := WriteIndexResult(nil, index, value); got != nil || len(calls) != 0 {
+		t.Fatalf("null writes = %v, operand evaluations = %v", got, calls)
+	}
+
+	row := NewRow()
+	row.SetItems([]Row{NewRow()})
+	if got := ReadChain(row, index); got != 9 {
+		t.Fatalf("non-null chain = %d, want 9", got)
+	}
+	items := []int{2}
+	if got := ReadIndex(items, index); got == nil || *got != 2 {
+		t.Fatalf("indexed read = %v, want 2", got)
+	}
+	WriteIndex(items, index, value)
+	if got := WriteIndexResult(items, index, value); got == nil || *got != 7 || items[0] != 7 {
+		t.Fatalf("indexed write result = %v, items = %v", got, items)
+	}
+	want := []string{"index", "index", "index", "value", "index", "value"}
+	if !reflect.DeepEqual(calls, want) {
+		t.Fatalf("operand evaluations = %v, want %v", calls, want)
+	}
+}

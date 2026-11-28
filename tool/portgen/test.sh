@@ -11,6 +11,8 @@ fail=0
 n=0
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
+rt="$tmp/rt"
+mkdir -p "$rt"
 if [ "$#" -eq 0 ]; then set -- test/cases/*.dart; fi
 for f do
   case "$f" in test/cases/*.dart) ;; *) f="test/cases/$f.dart" ;; esac
@@ -24,10 +26,12 @@ for f do
     head -40 "$tmp/$name.diff"
     fail=1
   fi
+  if [ -f "test/runtime/${name}_test.go.txt" ]; then
+    sed 's/^package fixture$/package rt/' "$tmp/$name.go.txt" >"$rt/$name.go"
+    cp "test/runtime/${name}_test.go.txt" "$rt/${name}_test.go"
+  fi
 done
 # The runtime's ordered tables are Go code: build portrt.go.txt with the runtime tests in a scratch module.
-rt="$tmp/rt"
-mkdir -p "$rt"
 {
   echo "package rt"
   echo "import ("
@@ -38,10 +42,6 @@ mkdir -p "$rt"
   grep -v '^package ' runtime/portrt.go.txt
 } >"$rt/portrt.go"
 cp test/runtime/ordered_test.go.txt "$rt/ordered_test.go"
-if [ -f "$tmp/map_list_growth.go.txt" ]; then
-  sed 's/^package fixture$/package rt/' "$tmp/map_list_growth.go.txt" >"$rt/map_list_growth.go"
-  cp test/runtime/map_list_growth_test.go.txt "$rt/map_list_growth_test.go"
-fi
 printf 'module rt\n\ngo 1.24\n' >"$rt/go.mod"
 if ! (cd "$rt" && go test -race ./... >"$tmp/rt.out" 2>&1); then echo "FAIL runtime tests"; head -40 "$tmp/rt.out"; fail=1; fi
 if [ "$fail" = 0 ]; then echo "portgen: $n cases and the runtime tests passed"; fi
