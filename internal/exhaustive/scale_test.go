@@ -91,3 +91,23 @@ func BenchmarkSubtypeScale(b *testing.B) {
 		})
 	}
 }
+
+func BenchmarkMapRestrictionScale(b *testing.B) {
+	for _, n := range []int{500, 2000} {
+		b.Run(fmt.Sprint(n), func(b *testing.B) {
+			forward, backward := make([]*MapKey, n), make([]*MapKey, n)
+			for i := range n {
+				forward[i] = NewMapKey(i, fmt.Sprint(i))
+				backward[n-1-i] = NewMapKey(i, fmt.Sprint(i))
+			}
+			b.ResetTimer()
+			for range b.N {
+				left := NewMapTypeRestriction("int", "Object", forward, "<int,Object>")
+				right := NewMapTypeRestriction("int", "Object", backward, "<int,Object>")
+				if !left.EqualRestriction(right) {
+					b.Fatal("restriction equality depended on key order")
+				}
+			}
+		})
+	}
+}

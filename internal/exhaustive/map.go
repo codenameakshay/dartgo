@@ -58,23 +58,27 @@ func (m *MapPatternStaticType[T]) WitnessToDart(buffer DartTemplateBuffer, witne
 type MapTypeRestriction[T comparable] struct {
 	KeyType           T
 	ValueType         T
-	Keys              []*MapKey
+	Keys              []*MapKey // read-only, in insertion order
 	TypeArgumentsText string
+	keySet            *KeyMap[struct{}]
 }
 
-// NewMapTypeRestriction takes ownership of keys; duplicate keys are dropped.
+// NewMapTypeRestriction keeps the first occurrence of each key.
 func NewMapTypeRestriction[T comparable](keyType, valueType T, keys []*MapKey, typeArgumentsText string) *MapTypeRestriction[T] {
-	var unique []*MapKey
-next:
-	for _, k := range keys {
-		for _, u := range unique {
-			if u.Equal(k) {
-				continue next
-			}
-		}
-		unique = append(unique, k)
+	keySet := restrictionKeySet(keys)
+	unique := make([]*MapKey, 0, keySet.Len())
+	for _, e := range keySet.Entries() {
+		unique = append(unique, e.Key.(*MapKey))
 	}
-	return &MapTypeRestriction[T]{keyType, valueType, unique, typeArgumentsText}
+	return &MapTypeRestriction[T]{keyType, valueType, unique, typeArgumentsText, keySet}
+}
+
+func restrictionKeySet(keys []*MapKey) *KeyMap[struct{}] {
+	set := NewKeyMap[struct{}]()
+	for _, k := range keys {
+		set.Put(k, struct{}{})
+	}
+	return set
 }
 
 // IsUnrestricted: a map pattern containing only a rest pattern covers the
@@ -82,14 +86,14 @@ next:
 func (r *MapTypeRestriction[T]) IsUnrestricted() bool { return len(r.Keys) == 0 }
 
 func (r *MapTypeRestriction[T]) containsAll(other []*MapKey) bool {
-next:
+	keys := r.keySet
+	if keys == nil {
+		keys = restrictionKeySet(r.Keys)
+	}
 	for _, o := range other {
-		for _, k := range r.Keys {
-			if k.Equal(o) {
-				continue next
-			}
+		if !keys.Has(o) {
+			return false
 		}
-		return false
 	}
 	return true
 }
