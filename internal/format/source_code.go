@@ -98,6 +98,10 @@ func (it *utf16Iter) next() (uint16, bool) {
 	if it.i >= len(it.s) {
 		return 0, false
 	}
+	if c := it.s[it.i]; c < utf8.RuneSelf {
+		it.i++
+		return uint16(c), true
+	}
 	r, w := utf8.DecodeRuneInString(it.s[it.i:])
 	it.i += w
 	if r >= 0x10000 {

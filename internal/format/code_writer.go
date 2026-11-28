@@ -50,6 +50,7 @@ const (
 
 type formatState struct {
 	piece Piece
+	base  *PieceBase
 	shape Shape
 	mode  ShapeMode
 }
@@ -80,7 +81,7 @@ type CodeWriter struct {
 
 	currentUnsolvedPieces []Piece
 	currentLinePieces     []Piece
-	currentLineSet        map[Piece]struct{}
+	lineEpoch             uint32
 }
 
 func NewCodeWriter(pageWidth, leadingIndent, subsequentIndent int, cache *SolutionCache, solution *Solution) *CodeWriter {
@@ -97,18 +98,16 @@ func (c *SolutionCache) acquireWriter(pageWidth, leadingIndent, subsequentIndent
 			pieceFormats:          w.pieceFormats[:0],
 			currentUnsolvedPieces: w.currentUnsolvedPieces[:0],
 			currentLinePieces:     w.currentLinePieces[:0],
-			currentLineSet:        w.currentLineSet,
 			scratch:               GroupCode{children: w.scratch.children},
 		}
-		clear(w.currentLineSet)
 	} else {
 		w = &CodeWriter{
-			indentStack:    make([]indentLevel, 0, 16),
-			pieceFormats:   make([]formatState, 0, 16),
-			currentLineSet: map[Piece]struct{}{},
+			indentStack:  make([]indentLevel, 0, 16),
+			pieceFormats: make([]formatState, 0, 16),
 		}
 	}
 	w.pageWidth = pageWidth
+	w.lineEpoch = c.nextEpoch()
 	w.cache = c
 	w.solution = solution
 	w.code = &w.scratch
@@ -154,8 +153,9 @@ func (w *CodeWriter) Write(text string, soft bool) {
 }
 
 func (w *CodeWriter) addLinePiece(p Piece) {
-	if _, ok := w.currentLineSet[p]; !ok {
-		w.currentLineSet[p] = struct{}{}
+	b := p.base()
+	if b.lineEpoch != w.lineEpoch {
+		b.lineEpoch = w.lineEpoch
 		w.currentLinePieces = append(w.currentLinePieces, p)
 	}
 }
@@ -251,16 +251,24 @@ func (w *CodeWriter) formatSeparate(piece Piece) {
 }
 
 func (w *CodeWriter) formatInline(piece Piece) {
-	isUnsolved := !w.solution.IsBound(piece) && len(piece.AdditionalStates()) > 0
+	base := piece.base()
+	state, bound := w.solution.lookup(base)
+	isUnsolved := !bound && len(piece.AdditionalStates()) > 0
 	if isUnsolved && !w.cache.Style.PinStateByPageWidthBeforeSolving() {
-		isUnsolved = !w.solution.TryBindByPageWidth(piece, w.pageWidth-w.indentStack[0].spaces)
+		if w.solution.TryBindByPageWidth(piece, w.pageWidth-w.indentStack[0].spaces) {
+			isUnsolved = false
+			state, bound = w.solution.lookup(base)
+		}
+	}
+	if !bound {
+		state = StateUnsplit
 	}
 	if isUnsolved {
 		w.currentUnsolvedPieces = append(w.currentUnsolvedPieces, piece)
 	}
 
-	w.pieceFormats = append(w.pieceFormats, formatState{piece: piece, shape: ShapeInline, mode: ShapeModeMerge})
-	piece.Format(w, w.solution.PieceState(piece))
+	w.pieceFormats = append(w.pieceFormats, formatState{piece: piece, base: base, shape: ShapeInline, mode: ShapeModeMerge})
+	piece.Format(w, state)
 	child := w.pieceFormats[len(w.pieceFormats)-1]
 	w.pieceFormats = w.pieceFormats[:len(w.pieceFormats)-1]
 
@@ -270,7 +278,11 @@ func (w *CodeWriter) formatInline(piece Piece) {
 
 	if len(w.pieceFormats) > 0 {
 		parent := &w.pieceFormats[len(w.pieceFormats)-1]
-		allowed := parent.piece.AllowedChildShapes(w.solution.PieceState(parent.piece), child.piece)
+		parentState, ok := w.solution.lookup(parent.base)
+		if !ok {
+			parentState = StateUnsplit
+		}
+		allowed := parent.piece.AllowedChildShapes(parentState, child.piece)
 		var invalid bool
 		if w.cache.Style.Is3Dot7() {
 			invalid = child.shape != ShapeInline && allowed.Length() == 1 && allowed.Contains(ShapeInline)
@@ -326,7 +338,7 @@ func (w *CodeWriter) finishLine() {
 		w.foundExpandLine = true
 	} else {
 		w.currentLinePieces = w.currentLinePieces[:0]
-		clear(w.currentLineSet)
+		w.lineEpoch = w.cache.nextEpoch()
 	}
 }
 

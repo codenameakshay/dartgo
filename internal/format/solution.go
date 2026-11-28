@@ -2,7 +2,7 @@
 package format
 
 type stateNode struct {
-	piece  Piece
+	piece  *PieceBase
 	state  State
 	parent *stateNode
 }
@@ -55,11 +55,15 @@ func (s *Solution) PieceState(piece Piece) State {
 }
 
 func (s *Solution) PieceStateIfBound(piece Piece) (State, bool) {
-	if p := piece.PinnedState(); p != nil {
-		return *p, true
+	return s.lookup(piece.base())
+}
+
+func (s *Solution) lookup(b *PieceBase) (State, bool) {
+	if b.pinnedState != nil {
+		return *b.pinnedState, true
 	}
 	for n := s.pieceStates; n != nil; n = n.parent {
-		if n.piece == piece {
+		if n.piece == b {
 			return n.state, true
 		}
 	}
@@ -131,8 +135,8 @@ func (s *Solution) Expand(cache *SolutionCache, root Piece, pageWidth, leadingIn
 	return solutions
 }
 
-func (s *Solution) boundPieces() []Piece {
-	var pieces []Piece
+func (s *Solution) boundPieces() []*PieceBase {
+	var pieces []*PieceBase
 	for n := s.pieceStates; n != nil; n = n.parent {
 		pieces = append(pieces, n.piece)
 	}
@@ -148,7 +152,14 @@ func (s *Solution) CompareTo(other *Solution) int {
 	}
 	pieces := s.boundPieces()
 	for i := len(pieces) - 1; i >= 0; i-- {
-		a, b := s.PieceState(pieces[i]), other.PieceState(pieces[i])
+		a, ok := s.lookup(pieces[i])
+		if !ok {
+			a = StateUnsplit
+		}
+		b, ok := other.lookup(pieces[i])
+		if !ok {
+			b = StateUnsplit
+		}
 		if a != b {
 			return a.CompareTo(b)
 		}
@@ -171,7 +182,7 @@ func (s *Solution) bind(piece Piece, state State) {
 	switch {
 	case !isBound:
 		s.cost += piece.StateCost(state)
-		s.pieceStates = &stateNode{piece, state, s.pieceStates}
+		s.pieceStates = &stateNode{piece.base(), state, s.pieceStates}
 		piece.ApplyConstraints(state, s)
 		if !s.isDeadEnd {
 			v := &s.cache.bindVisitor
