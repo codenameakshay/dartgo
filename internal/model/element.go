@@ -9221,7 +9221,7 @@ func (this *libraryFragmentImplObj) ShouldIgnoreUndefined(name string, prefix *s
 }
 
 func (this *libraryFragmentImplObj) _buildLibraryImportPrefixes() []PrefixElementImpl {
-	// Dart's set keeps insertion order: the prefixes in import order.
+	// Dart's set keeps insertion order: the prefixes in import order. regen: re-apply
 	seen := map[PrefixElementImpl]struct{}{}
 	var prefixes []PrefixElementImpl
 	for _, import_ := range rtConvSlice[LibraryImportImpl, LibraryImport](this.self.LibraryImports()) {
