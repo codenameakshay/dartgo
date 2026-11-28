@@ -183,3 +183,26 @@ func TestNumericFlagsAcceptDartIntegers(t *testing.T) {
 		t.Fatalf("overflowing hex: exit %d, stderr %q", rc, &stderr)
 	}
 }
+
+func TestInvalidUTF8IsNotFormatted(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "input.dart")
+	const source = "// \xff\nvoid  f() {}\n"
+	write(t, path, source)
+	stdin, err := os.Open(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer stdin.Close()
+	var stdout, stderr bytes.Buffer
+	if rc := Run(nil, stdin, &stdout, &stderr); rc != 255 || stdout.Len() != 0 || !strings.Contains(stderr.String(), "Invalid UTF-8 byte (at offset 3)") {
+		t.Errorf("stdin: exit %d, stdout %q, stderr %q", rc, &stdout, &stderr)
+	}
+	stdout.Reset()
+	stderr.Reset()
+	if rc := Run([]string{path}, stdin, &stdout, &stderr); rc != 65 || !strings.Contains(stderr.String(), "Failed to decode data using encoding 'utf-8'") {
+		t.Errorf("file: exit %d, stdout %q, stderr %q", rc, &stdout, &stderr)
+	}
+	if got, err := os.ReadFile(path); err != nil || string(got) != source {
+		t.Fatalf("invalid file changed to %q (%v)", got, err)
+	}
+}
