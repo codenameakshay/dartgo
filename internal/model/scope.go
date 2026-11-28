@@ -579,6 +579,7 @@ type libraryFragmentScopeObj struct {
 	f__importedLibrariesContributingExtensions []LibraryElementImpl
 	f__extensions                              []ExtensionElement
 	f__importsTracking                         ImportsTracking
+	lz_LibraryFragmentScope                    rtLazyLock
 }
 
 func (this *libraryFragmentScopeObj) is_LibraryFragmentScope()      {}
@@ -695,9 +696,9 @@ func (this *libraryFragmentScopeObj) AccessibleExtensions() []ExtensionElement {
 func (this *libraryFragmentScopeObj) ImportedLibrariesContributingExtensions() []LibraryElementImpl {
 	return func() []LibraryElementImpl {
 		{
-			rtLazyMu.RLock()
+			this.lz_LibraryFragmentScope.RLock()
 			_n450 := this.f__importedLibrariesContributingExtensions == nil
-			rtLazyMu.RUnlock()
+			this.lz_LibraryFragmentScope.RUnlock()
 			if _n450 {
 				_lz := rtCopy(rtSetKeys(func() map[LibraryElementImpl]struct{} {
 					_m451 := map[LibraryElementImpl]struct{}{}
@@ -726,15 +727,15 @@ func (this *libraryFragmentScopeObj) ImportedLibrariesContributingExtensions() [
 					}
 					return _m451
 				}()))
-				rtLazyMu.Lock()
+				this.lz_LibraryFragmentScope.Lock()
 				if this.f__importedLibrariesContributingExtensions == nil {
 					this.f__importedLibrariesContributingExtensions = _lz
 				}
-				rtLazyMu.Unlock()
+				this.lz_LibraryFragmentScope.Unlock()
 			}
 		}
-		rtLazyMu.RLock()
-		defer rtLazyMu.RUnlock()
+		this.lz_LibraryFragmentScope.RLock()
+		defer this.lz_LibraryFragmentScope.RUnlock()
 		return this.f__importedLibrariesContributingExtensions
 	}()
 }
@@ -958,6 +959,7 @@ type prefixScopeObj struct {
 	f__deferredLibrary             LibraryElement
 	f__importsTracking             ImportsTrackingOfPrefix
 	f__requirementState            PrefixScopeRequirementState
+	lz_PrefixScope                 rtLazyLock
 }
 
 func (this *prefixScopeObj) is_PrefixScope()                          {}
@@ -1039,16 +1041,16 @@ func init_PrefixScope(this *prefixScopeObj, self PrefixScope, libraryFragment Li
 					var importPrefix PrefixFragmentImpl = _s463
 					if importPrefix.IsDeferred() {
 						{
-							rtLazyMu.RLock()
+							this.lz_PrefixScope.RLock()
 							_n464 := this.f__deferredLibrary == nil
-							rtLazyMu.RUnlock()
+							this.lz_PrefixScope.RUnlock()
 							if _n464 {
 								_lz := importedLibrary
-								rtLazyMu.Lock()
+								this.lz_PrefixScope.Lock()
 								if this.f__deferredLibrary == nil {
 									this.f__deferredLibrary = _lz
 								}
-								rtLazyMu.Unlock()
+								this.lz_PrefixScope.Unlock()
 							}
 						}
 					}
@@ -1173,39 +1175,39 @@ func (this *prefixScopeObj) _addTo(element Element, isFromDeprecatedExport bool,
 			if isSetter {
 				rtSetAdd[string]((func() map[string]struct{} {
 					{
-						rtLazyMu.RLock()
+						this.lz_PrefixScope.RLock()
 						_n475 := this.f__settersFromDeprecatedExport == nil
-						rtLazyMu.RUnlock()
+						this.lz_PrefixScope.RUnlock()
 						if _n475 {
 							_lz := map[string]struct{}{}
-							rtLazyMu.Lock()
+							this.lz_PrefixScope.Lock()
 							if this.f__settersFromDeprecatedExport == nil {
 								this.f__settersFromDeprecatedExport = _lz
 							}
-							rtLazyMu.Unlock()
+							this.lz_PrefixScope.Unlock()
 						}
 					}
-					rtLazyMu.RLock()
-					defer rtLazyMu.RUnlock()
+					this.lz_PrefixScope.RLock()
+					defer this.lz_PrefixScope.RUnlock()
 					return this.f__settersFromDeprecatedExport
 				}()), id)
 			} else {
 				rtSetAdd[string]((func() map[string]struct{} {
 					{
-						rtLazyMu.RLock()
+						this.lz_PrefixScope.RLock()
 						_n476 := this.f__gettersFromDeprecatedExport == nil
-						rtLazyMu.RUnlock()
+						this.lz_PrefixScope.RUnlock()
 						if _n476 {
 							_lz := map[string]struct{}{}
-							rtLazyMu.Lock()
+							this.lz_PrefixScope.Lock()
 							if this.f__gettersFromDeprecatedExport == nil {
 								this.f__gettersFromDeprecatedExport = _lz
 							}
-							rtLazyMu.Unlock()
+							this.lz_PrefixScope.Unlock()
 						}
 					}
-					rtLazyMu.RLock()
-					defer rtLazyMu.RUnlock()
+					this.lz_PrefixScope.RLock()
+					defer this.lz_PrefixScope.RUnlock()
 					return this.f__gettersFromDeprecatedExport
 				}()), id)
 			}

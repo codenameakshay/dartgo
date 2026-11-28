@@ -177,6 +177,7 @@ type typeSystemImplObj struct {
 	f__greatestLowerBoundHelper GreatestLowerBoundHelper
 	f__leastUpperBoundHelper    LeastUpperBoundHelper
 	f__subtypeHelper            SubtypeHelper
+	lz_TypeSystemImpl           rtLazyLock
 }
 
 func (this *typeSystemImplObj) is_TypeSystemImpl()                     {}
@@ -219,20 +220,20 @@ func NewTypeSystemImpl(typeProvider TypeProvider) TypeSystemImpl {
 func (this *typeSystemImplObj) NullNone() InterfaceTypeImpl {
 	return func() InterfaceTypeImpl {
 		{
-			rtLazyMu.RLock()
+			this.lz_TypeSystemImpl.RLock()
 			_n561 := this.f__nullNone == nil
-			rtLazyMu.RUnlock()
+			this.lz_TypeSystemImpl.RUnlock()
 			if _n561 {
 				_lz := this.f_typeProvider.NullType().(InterfaceTypeImpl).WithNullability(NullabilitySuffix_none).(InterfaceTypeImpl)
-				rtLazyMu.Lock()
+				this.lz_TypeSystemImpl.Lock()
 				if this.f__nullNone == nil {
 					this.f__nullNone = _lz
 				}
-				rtLazyMu.Unlock()
+				this.lz_TypeSystemImpl.Unlock()
 			}
 		}
-		rtLazyMu.RLock()
-		defer rtLazyMu.RUnlock()
+		this.lz_TypeSystemImpl.RLock()
+		defer this.lz_TypeSystemImpl.RUnlock()
 		return this.f__nullNone
 	}()
 }
@@ -240,20 +241,20 @@ func (this *typeSystemImplObj) NullNone() InterfaceTypeImpl {
 func (this *typeSystemImplObj) ObjectNone() InterfaceTypeImpl {
 	return func() InterfaceTypeImpl {
 		{
-			rtLazyMu.RLock()
+			this.lz_TypeSystemImpl.RLock()
 			_n562 := this.f__objectNone == nil
-			rtLazyMu.RUnlock()
+			this.lz_TypeSystemImpl.RUnlock()
 			if _n562 {
 				_lz := this.f_typeProvider.ObjectType().(InterfaceTypeImpl).WithNullability(NullabilitySuffix_none).(InterfaceTypeImpl)
-				rtLazyMu.Lock()
+				this.lz_TypeSystemImpl.Lock()
 				if this.f__objectNone == nil {
 					this.f__objectNone = _lz
 				}
-				rtLazyMu.Unlock()
+				this.lz_TypeSystemImpl.Unlock()
 			}
 		}
-		rtLazyMu.RLock()
-		defer rtLazyMu.RUnlock()
+		this.lz_TypeSystemImpl.RLock()
+		defer this.lz_TypeSystemImpl.RUnlock()
 		return this.f__objectNone
 	}()
 }
@@ -261,20 +262,20 @@ func (this *typeSystemImplObj) ObjectNone() InterfaceTypeImpl {
 func (this *typeSystemImplObj) ObjectQuestion() InterfaceTypeImpl {
 	return func() InterfaceTypeImpl {
 		{
-			rtLazyMu.RLock()
+			this.lz_TypeSystemImpl.RLock()
 			_n563 := this.f__objectQuestion == nil
-			rtLazyMu.RUnlock()
+			this.lz_TypeSystemImpl.RUnlock()
 			if _n563 {
 				_lz := this.f_typeProvider.ObjectType().(InterfaceTypeImpl).WithNullability(NullabilitySuffix_question).(InterfaceTypeImpl)
-				rtLazyMu.Lock()
+				this.lz_TypeSystemImpl.Lock()
 				if this.f__objectQuestion == nil {
 					this.f__objectQuestion = _lz
 				}
-				rtLazyMu.Unlock()
+				this.lz_TypeSystemImpl.Unlock()
 			}
 		}
-		rtLazyMu.RLock()
-		defer rtLazyMu.RUnlock()
+		this.lz_TypeSystemImpl.RLock()
+		defer this.lz_TypeSystemImpl.RUnlock()
 		return this.f__objectQuestion
 	}()
 }

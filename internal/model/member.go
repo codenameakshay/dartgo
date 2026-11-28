@@ -259,9 +259,10 @@ type SubstitutedExecutableElementImpl interface {
 type substitutedExecutableElementImplObj struct {
 	substitutedElementImplObj
 	internalExecutableElementObj
-	self             SubstitutedExecutableElementImpl
-	f_typeParameters []TypeParameterElementImpl
-	f__type          FunctionTypeImpl
+	self                                SubstitutedExecutableElementImpl
+	f_typeParameters                    []TypeParameterElementImpl
+	f__type                             FunctionTypeImpl
+	lz_SubstitutedExecutableElementImpl rtLazyLock
 }
 
 func (this *substitutedExecutableElementImplObj) is_SubstitutedExecutableElementImpl() {}
@@ -355,20 +356,20 @@ func (this *substitutedExecutableElementImplObj) ReturnType() DartType {
 func (this *substitutedExecutableElementImplObj) Type() FunctionType {
 	return func() FunctionTypeImpl {
 		{
-			rtLazyMu.RLock()
+			this.lz_SubstitutedExecutableElementImpl.RLock()
 			_n405 := this.f__type == nil
-			rtLazyMu.RUnlock()
+			this.lz_SubstitutedExecutableElementImpl.RUnlock()
 			if _n405 {
 				_lz := this.f_substitution.MapFunctionType(this.self.BaseElement().(ExecutableElementImpl).Type().(FunctionTypeImpl))
-				rtLazyMu.Lock()
+				this.lz_SubstitutedExecutableElementImpl.Lock()
 				if this.f__type == nil {
 					this.f__type = _lz
 				}
-				rtLazyMu.Unlock()
+				this.lz_SubstitutedExecutableElementImpl.Unlock()
 			}
 		}
-		rtLazyMu.RLock()
-		defer rtLazyMu.RUnlock()
+		this.lz_SubstitutedExecutableElementImpl.RLock()
+		defer this.lz_SubstitutedExecutableElementImpl.RUnlock()
 		return this.f__type
 	}()
 }

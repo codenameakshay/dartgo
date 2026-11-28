@@ -2394,9 +2394,10 @@ type ExecutableElementImpl interface {
 type executableElementImplObj struct {
 	functionTypedElementImplObj
 	internalExecutableElementObj
-	self          ExecutableElementImpl
-	f__returnType TypeImpl
-	f__type       FunctionTypeImpl
+	self                     ExecutableElementImpl
+	f__returnType            TypeImpl
+	f__type                  FunctionTypeImpl
+	lz_ExecutableElementImpl rtLazyLock
 }
 
 func (this *executableElementImplObj) is_ExecutableElementImpl()     {}
@@ -2575,20 +2576,20 @@ func (this *executableElementImplObj) SetReturnType(value TypeImpl) {
 func (this *executableElementImplObj) Type() FunctionType {
 	return func() FunctionTypeImpl {
 		{
-			rtLazyMu.RLock()
+			this.lz_ExecutableElementImpl.RLock()
 			_n72 := this.f__type == nil
-			rtLazyMu.RUnlock()
+			this.lz_ExecutableElementImpl.RUnlock()
 			if _n72 {
 				_lz := NewFunctionTypeImpl(nil, rtConvSlice[InternalFormalParameterElement, FormalParameterElementImpl](rtConvSlice[FormalParameterElementImpl, FormalParameterElement](this.self.FormalParameters())), NullabilitySuffix_none, this.self.ReturnType().(TypeImpl), rtConvSlice[TypeParameterElementImpl, TypeParameterElement](this.self.TypeParameters()))
-				rtLazyMu.Lock()
+				this.lz_ExecutableElementImpl.Lock()
 				if this.f__type == nil {
 					this.f__type = _lz
 				}
-				rtLazyMu.Unlock()
+				this.lz_ExecutableElementImpl.Unlock()
 			}
 		}
-		rtLazyMu.RLock()
-		defer rtLazyMu.RUnlock()
+		this.lz_ExecutableElementImpl.RLock()
+		defer this.lz_ExecutableElementImpl.RUnlock()
 		return this.f__type
 	}()
 }
@@ -4732,10 +4733,11 @@ type GenericFunctionTypeElementImpl interface {
 }
 type genericFunctionTypeElementImplObj struct {
 	functionTypedElementImplObj
-	self             GenericFunctionTypeElementImpl
-	f__firstFragment GenericFunctionTypeFragmentImpl
-	f_returnType     TypeImpl
-	f__type          FunctionTypeImpl
+	self                              GenericFunctionTypeElementImpl
+	f__firstFragment                  GenericFunctionTypeFragmentImpl
+	f_returnType                      TypeImpl
+	f__type                           FunctionTypeImpl
+	lz_GenericFunctionTypeElementImpl rtLazyLock
 }
 
 func (this *genericFunctionTypeElementImplObj) is_GenericFunctionTypeElementImpl() {}
@@ -4823,9 +4825,9 @@ func (this *genericFunctionTypeElementImplObj) Name() *string {
 func (this *genericFunctionTypeElementImplObj) Type() FunctionType {
 	return func() FunctionTypeImpl {
 		{
-			rtLazyMu.RLock()
+			this.lz_GenericFunctionTypeElementImpl.RLock()
 			_n133 := this.f__type == nil
-			rtLazyMu.RUnlock()
+			this.lz_GenericFunctionTypeElementImpl.RUnlock()
 			if _n133 {
 				_lz := NewFunctionTypeImpl(nil, rtConvSlice[InternalFormalParameterElement, FormalParameterElementImpl](rtConvSlice[FormalParameterElementImpl, FormalParameterElement](this.self.FormalParameters())), func() NullabilitySuffix {
 					if this.f__firstFragment.IsNullable() {
@@ -4833,15 +4835,15 @@ func (this *genericFunctionTypeElementImplObj) Type() FunctionType {
 					}
 					return NullabilitySuffix_none
 				}(), this.f_returnType, rtConvSlice[TypeParameterElementImpl, TypeParameterElement](this.self.TypeParameters()))
-				rtLazyMu.Lock()
+				this.lz_GenericFunctionTypeElementImpl.Lock()
 				if this.f__type == nil {
 					this.f__type = _lz
 				}
-				rtLazyMu.Unlock()
+				this.lz_GenericFunctionTypeElementImpl.Unlock()
 			}
 		}
-		rtLazyMu.RLock()
-		defer rtLazyMu.RUnlock()
+		this.lz_GenericFunctionTypeElementImpl.RLock()
+		defer this.lz_GenericFunctionTypeElementImpl.RUnlock()
 		return this.f__type
 	}()
 }
@@ -5900,6 +5902,7 @@ type interfaceElementImplObj struct {
 	f__constructors          []ConstructorElementImpl
 	f_mixinInferenceCallback func(InterfaceElementImpl) []InterfaceTypeImpl
 	f__hasNonFinalField      bool
+	lz_InterfaceElementImpl  rtLazyLock
 }
 
 func (this *interfaceElementImplObj) is_InterfaceElementImpl()     {}
@@ -5967,20 +5970,20 @@ func init_InterfaceElementImpl(this *interfaceElementImplObj, self InterfaceElem
 func (this *interfaceElementImplObj) AllSupertypes() []InterfaceType {
 	return rtConvSlice[InterfaceType, InterfaceTypeImpl](func() []InterfaceTypeImpl {
 		{
-			rtLazyMu.RLock()
+			this.lz_InterfaceElementImpl.RLock()
 			_n149 := this.f__allSupertypes == nil
-			rtLazyMu.RUnlock()
+			this.lz_InterfaceElementImpl.RUnlock()
 			if _n149 {
 				_lz := this.self.Library().(LibraryElementImpl).Internal().ClassHierarchy().ImplementedInterfaces(this.self)
-				rtLazyMu.Lock()
+				this.lz_InterfaceElementImpl.Lock()
 				if this.f__allSupertypes == nil {
 					this.f__allSupertypes = _lz
 				}
-				rtLazyMu.Unlock()
+				this.lz_InterfaceElementImpl.Unlock()
 			}
 		}
-		rtLazyMu.RLock()
-		defer rtLazyMu.RUnlock()
+		this.lz_InterfaceElementImpl.RLock()
+		defer this.lz_InterfaceElementImpl.RUnlock()
 		return this.f__allSupertypes
 	}())
 }
@@ -7126,6 +7129,7 @@ type libraryElementImplObj struct {
 	f_manifest                       LibraryManifestHandle
 	f_requirementState               LibraryElementRequirementState
 	f_internal                       LibraryElementImplInternal
+	lz_LibraryElementImpl            rtLazyLock
 }
 
 func (this *libraryElementImplObj) is_LibraryElementImpl()          {}
@@ -7360,20 +7364,20 @@ func (this *libraryElementImplObj) ExportNamespace() Namespace {
 
 	return NewRecordingExportNamespace(func() Namespace {
 		{
-			rtLazyMu.RLock()
+			this.lz_LibraryElementImpl.RLock()
 			_n167 := this.f__exportNamespace == nil
-			rtLazyMu.RUnlock()
+			this.lz_LibraryElementImpl.RUnlock()
 			if _n167 {
 				_lz := NewNamespace(map[string]Element{})
-				rtLazyMu.Lock()
+				this.lz_LibraryElementImpl.Lock()
 				if this.f__exportNamespace == nil {
 					this.f__exportNamespace = _lz
 				}
-				rtLazyMu.Unlock()
+				this.lz_LibraryElementImpl.Unlock()
 			}
 		}
-		rtLazyMu.RLock()
-		defer rtLazyMu.RUnlock()
+		this.lz_LibraryElementImpl.RLock()
+		defer this.lz_LibraryElementImpl.RUnlock()
 		return this.f__exportNamespace
 	}(), this.self)
 }
@@ -7491,20 +7495,20 @@ func (this *libraryElementImplObj) LanguageVersion() LibraryLanguageVersion {
 
 	return func() LibraryLanguageVersion {
 		{
-			rtLazyMu.RLock()
+			this.lz_LibraryElementImpl.RLock()
 			_n171 := this.f__languageVersion == nil
-			rtLazyMu.RUnlock()
+			this.lz_LibraryElementImpl.RUnlock()
 			if _n171 {
 				_lz := NewLibraryLanguageVersion(nil, ExperimentStatus_currentVersion)
-				rtLazyMu.Lock()
+				this.lz_LibraryElementImpl.Lock()
 				if this.f__languageVersion == nil {
 					this.f__languageVersion = _lz
 				}
-				rtLazyMu.Unlock()
+				this.lz_LibraryElementImpl.Unlock()
 			}
 		}
-		rtLazyMu.RLock()
-		defer rtLazyMu.RUnlock()
+		this.lz_LibraryElementImpl.RLock()
+		defer this.lz_LibraryElementImpl.RUnlock()
 		return this.f__languageVersion
 	}()
 }
@@ -7520,20 +7524,20 @@ func (this *libraryElementImplObj) Library() LibraryElement {
 func (this *libraryElementImplObj) LibraryDeclarations() LibraryDeclarations {
 	return func() LibraryDeclarations {
 		{
-			rtLazyMu.RLock()
+			this.lz_LibraryElementImpl.RLock()
 			_n172 := this.f__libraryDeclarations == nil
-			rtLazyMu.RUnlock()
+			this.lz_LibraryElementImpl.RUnlock()
 			if _n172 {
 				_lz := NewLibraryDeclarations(this.self)
-				rtLazyMu.Lock()
+				this.lz_LibraryElementImpl.Lock()
 				if this.f__libraryDeclarations == nil {
 					this.f__libraryDeclarations = _lz
 				}
-				rtLazyMu.Unlock()
+				this.lz_LibraryElementImpl.Unlock()
 			}
 		}
-		rtLazyMu.RLock()
-		defer rtLazyMu.RUnlock()
+		this.lz_LibraryElementImpl.RLock()
+		defer this.lz_LibraryElementImpl.RUnlock()
 		return this.f__libraryDeclarations
 	}()
 }
@@ -7599,20 +7603,20 @@ func (this *libraryElementImplObj) PublicNamespace() Namespace {
 
 	return func() Namespace {
 		{
-			rtLazyMu.RLock()
+			this.lz_LibraryElementImpl.RLock()
 			_n173 := this.f__publicNamespace == nil
-			rtLazyMu.RUnlock()
+			this.lz_LibraryElementImpl.RUnlock()
 			if _n173 {
 				_lz := NewNamespaceBuilder().CreatePublicNamespaceForLibrary(this.self)
-				rtLazyMu.Lock()
+				this.lz_LibraryElementImpl.Lock()
 				if this.f__publicNamespace == nil {
 					this.f__publicNamespace = _lz
 				}
-				rtLazyMu.Unlock()
+				this.lz_LibraryElementImpl.Unlock()
 			}
 		}
-		rtLazyMu.RLock()
-		defer rtLazyMu.RUnlock()
+		this.lz_LibraryElementImpl.RLock()
+		defer this.lz_LibraryElementImpl.RUnlock()
 		return this.f__publicNamespace
 	}()
 }
@@ -8128,6 +8132,7 @@ type libraryFragmentImplObj struct {
 	f__typeAliases               []TypeAliasFragmentImpl
 	f__variables                 []TopLevelVariableFragmentImpl
 	f__scope                     LibraryFragmentScope
+	lz_LibraryFragmentImpl       rtLazyLock
 }
 
 func (this *libraryFragmentImplObj) is_LibraryFragmentImpl()     {}
@@ -8459,20 +8464,20 @@ func (this *libraryFragmentImplObj) SetParts(parts []PartIncludeImpl) {
 func (this *libraryFragmentImplObj) Prefixes() []PrefixElement {
 	return rtConvSlice[PrefixElement, PrefixElementImpl](func() []PrefixElementImpl {
 		{
-			rtLazyMu.RLock()
+			this.lz_LibraryFragmentImpl.RLock()
 			_n184 := this.f__libraryImportPrefixes == nil
-			rtLazyMu.RUnlock()
+			this.lz_LibraryFragmentImpl.RUnlock()
 			if _n184 {
 				_lz := this.self._buildLibraryImportPrefixes()
-				rtLazyMu.Lock()
+				this.lz_LibraryFragmentImpl.Lock()
 				if this.f__libraryImportPrefixes == nil {
 					this.f__libraryImportPrefixes = _lz
 				}
-				rtLazyMu.Unlock()
+				this.lz_LibraryFragmentImpl.Unlock()
 			}
 		}
-		rtLazyMu.RLock()
-		defer rtLazyMu.RUnlock()
+		this.lz_LibraryFragmentImpl.RLock()
+		defer this.lz_LibraryFragmentImpl.RUnlock()
 		return this.f__libraryImportPrefixes
 	}())
 }
@@ -8489,20 +8494,20 @@ func (this *libraryFragmentImplObj) PreviousFragment() Fragment {
 func (this *libraryFragmentImplObj) Scope() Scope {
 	return func() LibraryFragmentScope {
 		{
-			rtLazyMu.RLock()
+			this.lz_LibraryFragmentImpl.RLock()
 			_n185 := this.f__scope == nil
-			rtLazyMu.RUnlock()
+			this.lz_LibraryFragmentImpl.RUnlock()
 			if _n185 {
 				_lz := NewLibraryFragmentScope(this.self)
-				rtLazyMu.Lock()
+				this.lz_LibraryFragmentImpl.Lock()
 				if this.f__scope == nil {
 					this.f__scope = _lz
 				}
-				rtLazyMu.Unlock()
+				this.lz_LibraryFragmentImpl.Unlock()
 			}
 		}
-		rtLazyMu.RLock()
-		defer rtLazyMu.RUnlock()
+		this.lz_LibraryFragmentImpl.RLock()
+		defer this.lz_LibraryFragmentImpl.RUnlock()
 		return this.f__scope
 	}()
 }
@@ -8709,6 +8714,7 @@ type libraryImportImplObj struct {
 	f_importKeywordOffset int
 	f_prefix              PrefixFragmentImpl
 	f__namespace          Namespace
+	lz_LibraryImportImpl  rtLazyLock
 }
 
 func (this *libraryImportImplObj) is_LibraryImportImpl()                  {}
@@ -8755,20 +8761,20 @@ func (this *libraryImportImplObj) Namespace() Namespace {
 	if rtIs[DirectiveUriWithLibraryImpl](uri) {
 		return func() Namespace {
 			{
-				rtLazyMu.RLock()
+				this.lz_LibraryImportImpl.RLock()
 				_n190 := this.f__namespace == nil
-				rtLazyMu.RUnlock()
+				this.lz_LibraryImportImpl.RUnlock()
 				if _n190 {
 					_lz := NewNamespaceBuilder().CreateImportNamespaceForDirective(this.f_combinators, uri.(DirectiveUriWithLibraryImpl).Library().(LibraryElementImpl), this.f_prefix)
-					rtLazyMu.Lock()
+					this.lz_LibraryImportImpl.Lock()
 					if this.f__namespace == nil {
 						this.f__namespace = _lz
 					}
-					rtLazyMu.Unlock()
+					this.lz_LibraryImportImpl.Unlock()
 				}
 			}
-			rtLazyMu.RLock()
-			defer rtLazyMu.RUnlock()
+			this.lz_LibraryImportImpl.RLock()
+			defer this.lz_LibraryImportImpl.RUnlock()
 			return this.f__namespace
 		}()
 	}
@@ -8788,9 +8794,10 @@ type LoadLibraryFunctionProvider interface {
 	is_LoadLibraryFunctionProvider()
 }
 type loadLibraryFunctionProviderObj struct {
-	self               LoadLibraryFunctionProvider
-	f_elementReference TopLevelReference
-	f__element         TopLevelFunctionElementImpl
+	self                           LoadLibraryFunctionProvider
+	f_elementReference             TopLevelReference
+	f__element                     TopLevelFunctionElementImpl
+	lz_LoadLibraryFunctionProvider rtLazyLock
 }
 
 func (this *loadLibraryFunctionProviderObj) is_LoadLibraryFunctionProvider() {}
@@ -8817,20 +8824,20 @@ func NewLoadLibraryFunctionProvider(elementReference TopLevelReference) LoadLibr
 func (this *loadLibraryFunctionProviderObj) GetElement(library LibraryElementImpl) TopLevelFunctionElementImpl {
 	return func() TopLevelFunctionElementImpl {
 		{
-			rtLazyMu.RLock()
+			this.lz_LoadLibraryFunctionProvider.RLock()
 			_n191 := this.f__element == nil
-			rtLazyMu.RUnlock()
+			this.lz_LoadLibraryFunctionProvider.RUnlock()
 			if _n191 {
 				_lz := this.self._create(library)
-				rtLazyMu.Lock()
+				this.lz_LoadLibraryFunctionProvider.Lock()
 				if this.f__element == nil {
 					this.f__element = _lz
 				}
-				rtLazyMu.Unlock()
+				this.lz_LoadLibraryFunctionProvider.Unlock()
 			}
 		}
-		rtLazyMu.RLock()
-		defer rtLazyMu.RUnlock()
+		this.lz_LoadLibraryFunctionProvider.RLock()
+		defer this.lz_LoadLibraryFunctionProvider.RUnlock()
 		return this.f__element
 	}()
 }

@@ -275,6 +275,7 @@ extension SemDecl on Sem {
       if (f.isAbstract || skipped(f.name!)) continue;
       st.write('\t${field(f.name!)} ${goType(f.type)}\n');
     }
+    if (lazyOwners.contains(keyOf(el))) st.write('\tlz_$iface rtLazyLock\n');
     for (final x in spec.extraFields[el.name] ?? const <String>[]) {
       st.write('\t$x\n');
     }

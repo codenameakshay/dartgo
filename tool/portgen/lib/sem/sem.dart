@@ -235,6 +235,9 @@ class Sem {
   /// Elements of the unit that declare `==`, and every translated supertype of one: their Go interfaces carry Equal and Hash.
   final Set<String> hashedBases = {};
 
+  /// Classes that declare a field filled lazily with `??=`: their objects carry the lock of that cache.
+  final Set<String> lazyOwners = {};
+
   void computeHashed() {
     for (final el in oursEls.values) {
       if (el is! InterfaceElement) continue;
