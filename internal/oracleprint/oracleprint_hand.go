@@ -25,10 +25,6 @@ func LibraryText(library LibraryElementImpl, cfg Config) string {
 	return GetLibraryText(cfg, "", library)
 }
 
-// WriteAstNode prints a syntax node (metadata annotations, constant initializers, constructor
-// initializers) where the Dart printer calls ResolvedAstPrinter. The caller has not written the indent.
-var WriteAstNode func(sink TreeStringSink, node any)
-
 func (this *treeStringSinkObj) Write(o any) {
 	_, _ = io.WriteString(this.f__sink.(io.Writer), rtStr(o))
 }
@@ -70,10 +66,8 @@ func itoa(n int) string { return rtStr(n) }
 func (this *_abstractElementWriterObj) _createAstPrinter() any { return nil }
 
 func (this *_abstractElementWriterObj) _writeNode(node AstNode) {
-	if WriteAstNode != nil {
-		this.f__sink.WriteIndent()
-		WriteAstNode(this.f__sink, node)
-	}
+	this.f__sink.WriteIndent()
+	writeAstNode(this.f__sink, this.f__elementPrinter, node)
 }
 
 func (this *_abstractElementWriterObj) _writeExportEntries(e LibraryElementImpl) {
