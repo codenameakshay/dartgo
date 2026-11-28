@@ -331,7 +331,7 @@ func (this *libraryBuilderObj) CollectMixinSuperInvokedNames() {
 				}
 			}
 			fragment := rtAsNil[MixinFragmentImpl](mixin.DeclaredFragment())
-			fragment.SetSuperInvokedNames(rtSorted(rtSetKeys(names), strings.Compare))
+			fragment.SetSuperInvokedNames(rtSorted(rtSetKeys(names), rtCompareStrings))
 		}
 	}
 }

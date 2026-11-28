@@ -24,3 +24,7 @@ func Describe(n *int, b bool) string {
 return "n=" + rtStr(n) + " b=" + strconv.FormatBool(b) + " " + rtStr(func() any { if _v0 := n; _v0 != nil { return *_v0 }; return "none" }())
 }
 
+func CompareStrings(a string, b string) int {
+return rtCompare(a, b)
+}
+

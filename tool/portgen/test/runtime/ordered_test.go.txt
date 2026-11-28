@@ -5,6 +5,20 @@ import (
 	"testing"
 )
 
+func TestCompareStringsInDartOrder(t *testing.T) {
+	for _, pair := range [][2]string{
+		{"a", "ab"}, {"z", "\u00e9"}, {"\ud7ff", "\U00010000"},
+		{"\U00010000", "\U00010001"}, {"prefix\U00010400", "prefix\uf900"},
+	} {
+		if got := rtCompare(pair[0], pair[1]); got != -1 {
+			t.Errorf("compare(%q, %q) = %d, want -1", pair[0], pair[1], got)
+		}
+		if got := rtCompare(pair[1], pair[0]); got != 1 {
+			t.Errorf("compare(%q, %q) = %d, want 1", pair[1], pair[0], got)
+		}
+	}
+}
+
 func TestOrderedMapKeepsInsertionOrder(t *testing.T) {
 	m := rtNewOrderedMap[string, int]()
 	m.Put("a", 1)

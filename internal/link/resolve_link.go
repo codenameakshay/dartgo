@@ -1,7 +1,7 @@
 package link
 
 import (
-	"sort"
+	"slices"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
 	. "github.com/codenameakshay/dartgo/internal/model"
@@ -132,7 +132,7 @@ func (p *propertyTypeInference) Perform() Rec_IsTypeInferredFromInitializer_bool
 				names[i] = *n
 			}
 		}
-		sort.Strings(names)
+		slices.SortFunc(names, rtCompareStrings)
 		inferenceError := NewTopLevelInferenceErrorDependencyCycle(names)
 		for _, inference := range cycle {
 			if inference.status == beingInferred {

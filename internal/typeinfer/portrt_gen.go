@@ -10,6 +10,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 )
 
 // Runtime helpers the translated code calls. This file is copied into every
@@ -193,11 +194,31 @@ func rtCompare(a, b any) int {
 	case float64:
 		return cmp.Compare(x, b.(float64))
 	case string:
-		return cmp.Compare(x, b.(string))
+		return rtCompareStrings(x, b.(string))
 	case interface{ CompareTo(any) int }:
 		return x.CompareTo(b)
 	}
 	panic("portgen: uncomparable")
+}
+
+// rtCompareStrings orders Unicode scalars by their UTF-16 encoding.
+func rtCompareStrings(a, b string) int {
+	for len(a) > 0 && len(b) > 0 {
+		x, nx := utf8.DecodeRuneInString(a)
+		y, ny := utf8.DecodeRuneInString(b)
+		if x != y {
+			// Supplementary scalars start with a high surrogate.
+			if x > 0xffff && y >= 0xe000 && y <= 0xffff {
+				return -1
+			}
+			if y > 0xffff && x >= 0xe000 && x <= 0xffff {
+				return 1
+			}
+			return cmp.Compare(x, y)
+		}
+		a, b = a[nx:], b[ny:]
+	}
+	return cmp.Compare(len(a), len(b))
 }
 
 func rtMod(a, b int) int {
