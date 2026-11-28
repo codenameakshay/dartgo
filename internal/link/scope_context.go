@@ -155,7 +155,7 @@ func (this *scopeContextObj) VisitClassDeclaration(node ClassDeclarationImpl, vi
 			}()
 			func() any {
 				if _t229 := func() FormalParameterListImpl {
-					if _t230 := rtAsNil[PrimaryConstructorDeclarationImpl](node.NamePart().(ClassNamePartImpl)); _t230 != nil {
+					if _t230 := primaryConstructorOf(node.NamePart().(ClassNamePartImpl)); _t230 != nil {
 						return _t230.FormalParameters()
 					}
 					return nil
@@ -275,7 +275,7 @@ func (this *scopeContextObj) VisitEnumDeclaration(node EnumDeclarationImpl, visi
 			}()
 			func() any {
 				if _t242 := func() FormalParameterListImpl {
-					if _t243 := rtAsNil[PrimaryConstructorDeclarationImpl](node.NamePart().(ClassNamePartImpl)); _t243 != nil {
+					if _t243 := primaryConstructorOf(node.NamePart().(ClassNamePartImpl)); _t243 != nil {
 						return _t243.FormalParameters()
 					}
 					return nil
@@ -347,7 +347,7 @@ func (this *scopeContextObj) VisitExtensionTypeDeclaration(node ExtensionTypeDec
 				}()
 				func() any {
 					if _t250 := func() FormalParameterListImpl {
-						if _t251 := rtAsNil[PrimaryConstructorDeclarationImpl](node.NamePart().(ClassNamePartImpl)); _t251 != nil {
+						if _t251 := primaryConstructorOf(node.NamePart().(ClassNamePartImpl)); _t251 != nil {
 							return _t251.FormalParameters()
 						}
 						return nil
@@ -361,7 +361,7 @@ func (this *scopeContextObj) VisitExtensionTypeDeclaration(node ExtensionTypeDec
 		} else {
 			func() any {
 				if _t252 := func() FormalParameterListImpl {
-					if _t253 := rtAsNil[PrimaryConstructorDeclarationImpl](node.NamePart().(ClassNamePartImpl)); _t253 != nil {
+					if _t253 := primaryConstructorOf(node.NamePart().(ClassNamePartImpl)); _t253 != nil {
 						return _t253.FormalParameters()
 					}
 					return nil
@@ -777,7 +777,10 @@ func (this *scopeContextObj) WithScope(scope Scope, operation func()) {
 
 func (this *scopeContextObj) WithTypeParameterList(typeParameterList TypeParameterListImpl, operation func()) {
 	if typeParameterList != nil {
-		var elements []TypeParameterElementImpl = rtCopy(rtTodo[[]TypeParameterElementImpl]("core method NodeListImpl.map"))
+		var elements []TypeParameterElementImpl
+		for _, node := range typeParameterList.TypeParameters().Slice() {
+			elements = append(elements, node.DeclaredFragment().Element().(TypeParameterElementImpl))
+		}
 		this.self.WithTypeParameterScope(elements, operation)
 	} else {
 		operation()
@@ -818,4 +821,9 @@ func LocalScopeExtension_addFormalParameterList(this LocalScope, node FormalPara
 	for _, formalParameter := range node.Parameters().Slice() {
 		this.Add(formalParameter.DeclaredFragment().Element().(FormalParameterElement))
 	}
+}
+
+func primaryConstructorOf(p ClassNamePartImpl) PrimaryConstructorDeclarationImpl {
+	c, _ := p.(PrimaryConstructorDeclarationImpl)
+	return c
 }
