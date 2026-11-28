@@ -16,6 +16,7 @@ import (
 	"sync"
 	"syscall"
 	"time"
+	"unicode"
 	"unicode/utf16"
 	"unicode/utf8"
 
@@ -169,6 +170,25 @@ type options struct {
 	experiments  []string
 }
 
+// parseDartInt accepts decimal and 0x-prefixed integers, including the
+// unsigned hexadecimal spellings of negative machine integers.
+func parseDartInt(s string) (int, error) {
+	s = strings.TrimFunc(s, func(r rune) bool { return r == '\ufeff' || unicode.IsSpace(r) })
+	digits := s
+	if strings.HasPrefix(s, "-") || strings.HasPrefix(s, "+") {
+		digits = s[1:]
+	}
+	if strings.HasPrefix(digits, "0x") || strings.HasPrefix(digits, "0X") {
+		if strings.HasPrefix(s, "-") {
+			n, err := strconv.ParseInt("-"+digits[2:], 16, strconv.IntSize)
+			return int(n), err
+		}
+		n, err := strconv.ParseUint(digits[2:], 16, strconv.IntSize)
+		return int(n), err
+	}
+	return strconv.Atoi(s)
+}
+
 type group struct{ failed bool }
 
 type job struct {
@@ -274,7 +294,7 @@ func Run(args []string, stdin *os.File, stdout, stderr io.Writer) int {
 		pw = p.opt("line-length", "")
 	}
 	if p.was("page-width") || p.was("line-length") {
-		n, err := strconv.Atoi(pw)
+		n, err := parseDartInt(pw)
 		if err != nil {
 			return usageErr(fmt.Sprintf("Page width must be an integer, was \"%s\".", pw))
 		} else if n <= 0 {
@@ -295,7 +315,7 @@ func Run(args []string, stdin *os.File, stdout, stderr io.Writer) int {
 		}
 	}
 	iv := p.opt("indent", "0")
-	n, err := strconv.Atoi(iv)
+	n, err := parseDartInt(iv)
 	if err != nil {
 		return usageErr(fmt.Sprintf("--indent must be an integer, was \"%s\".", iv))
 	} else if n < 0 {
