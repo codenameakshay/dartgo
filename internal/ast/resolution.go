@@ -35,60 +35,29 @@ func (n *SetOrMapLiteral) BecomeSet() {
 
 func (n *SetOrMapLiteral) BecomeUnresolved() { n.resolvedKind = SetOrMapKindUnresolved }
 
-// OrderedMap is a Dart Map from names: iteration follows insertion order.
-type OrderedMap[V any] struct {
-	keys []string
-	vals map[string]V
-}
-
-func NewOrderedMap[V any]() *OrderedMap[V] { return &OrderedMap[V]{vals: map[string]V{}} }
-
-func (m *OrderedMap[V]) Get(k string) (V, bool) {
-	v, ok := m.vals[k]
-	return v, ok
-}
-
-func (m *OrderedMap[V]) Set(k string, v V) {
-	if _, ok := m.vals[k]; !ok {
-		m.keys = append(m.keys, k)
-	}
-	m.vals[k] = v
-}
-
-func (m *OrderedMap[V]) Len() int       { return len(m.keys) }
-func (m *OrderedMap[V]) Keys() []string { return m.keys }
-
-func (m *OrderedMap[V]) Values() []V {
-	out := make([]V, len(m.keys))
-	for i, k := range m.keys {
-		out[i] = m.vals[k]
-	}
-	return out
-}
-
 // LocalVariableInfo is the set of local variables and parameters that are
 // potentially mutated within the scope of their declarations, in insertion order.
 type LocalVariableInfo struct {
-	mutated []model.VariableElement
-	index   map[model.VariableElement]struct{}
+	mutated *model.OrderedSet[model.VariableElement]
 }
 
 func (i *LocalVariableInfo) AddPotentiallyMutated(v model.VariableElement) {
-	if i.index == nil {
-		i.index = map[model.VariableElement]struct{}{}
+	if i.mutated == nil {
+		i.mutated = model.NewOrderedSet[model.VariableElement]()
 	}
-	if _, ok := i.index[v]; !ok {
-		i.index[v] = struct{}{}
-		i.mutated = append(i.mutated, v)
-	}
+	i.mutated.Add(v)
 }
 
 func (i *LocalVariableInfo) IsPotentiallyMutatedInScope(v model.VariableElement) bool {
-	_, ok := i.index[v]
-	return ok
+	return i.mutated != nil && i.mutated.Has(v)
 }
 
-func (i *LocalVariableInfo) PotentiallyMutatedInScope() []model.VariableElement { return i.mutated }
+func (i *LocalVariableInfo) PotentiallyMutatedInScope() []model.VariableElement {
+	if i.mutated == nil {
+		return nil
+	}
+	return i.mutated.Items()
+}
 
 // CompoundAssignmentExpression is a node that reads and writes a location.
 type CompoundAssignmentExpression interface {
@@ -114,7 +83,7 @@ type SwitchStatementCaseGroup struct {
 	Members   []SwitchMember
 	HasLabels bool
 	// Variables joined across Members, available in Statements.
-	Variables *OrderedMap[model.PromotableElementImpl]
+	Variables *model.OrderedMap[string, model.PromotableElementImpl]
 }
 
 func (g *SwitchStatementCaseGroup) Statements() *NodeList[Statement] {
