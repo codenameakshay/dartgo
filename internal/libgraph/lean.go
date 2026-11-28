@@ -329,20 +329,62 @@ func lateDirective(rest string, fs *features.FeatureSet) bool {
 			}
 			j += i
 			i = j + len(w)
-			if j > 0 && isIdentByte(rest[j-1]) || i < len(rest) && isIdentByte(rest[i]) {
+			if j > 0 && isIdentByte(rest[j-1]) || i < len(rest) && isIdentByte(rest[i]) || inCommentLine(rest, j) {
 				continue
 			}
-			sc := scanner.NewUtf8BytesScanner(rest, leanScannerConfiguration(fs), false, nil, false)
-			for t := sc.Tokenize(); !t.IsEOF(); t = t.Next {
-				switch t.Type {
-				case scanner.KeywordImport, scanner.KeywordExport, scanner.KeywordPart, scanner.KeywordLibrary:
-					return true
-				}
-			}
-			return false
+			return lateDirectiveToken(rest, fs)
 		}
 	}
 	return false
+}
+
+// lateDirectiveToken reports a directive keyword outside every bracket, unless it
+// is used as a name (after `.`, or before `=`, `:`, `,`, `(`, `.`, `?.` or `<`), or
+// any scanner error, since the full parser's recovery of malformed code is not
+// modelled here.
+func lateDirectiveToken(rest string, fs *features.FeatureSet) bool {
+	sc := scanner.NewUtf8BytesScanner(rest, leanScannerConfiguration(fs), false, nil, false)
+	first := sc.Tokenize()
+	if sc.HasErrors() {
+		return true
+	}
+	depth := 0
+	var prev *scanner.Token
+	for t := first; !t.IsEOF(); prev, t = t, t.Next {
+		switch t.Type {
+		case scanner.TokenTypeOpenCurlyBracket, scanner.TokenTypeOpenParen, scanner.TokenTypeOpenSquareBracket, scanner.TokenTypeStringInterpolationExpression:
+			depth++
+		case scanner.TokenTypeCloseCurlyBracket, scanner.TokenTypeCloseParen, scanner.TokenTypeCloseSquareBracket:
+			depth--
+			if depth < 0 {
+				return true
+			}
+		case scanner.KeywordImport, scanner.KeywordExport, scanner.KeywordPart, scanner.KeywordLibrary:
+			if depth > 0 || prev != nil && (prev.Type == scanner.TokenTypePeriod || prev.Type == scanner.TokenTypeQuestionPeriod) {
+				continue
+			}
+			switch t.Next.Type {
+			case scanner.TokenTypeEq, scanner.TokenTypeColon, scanner.TokenTypeComma, scanner.TokenTypeOpenParen,
+				scanner.TokenTypePeriod, scanner.TokenTypeQuestionPeriod, scanner.TokenTypeLt:
+				continue
+			}
+			return true
+		}
+	}
+	return depth != 0
+}
+
+// inCommentLine reports whether the line holding s[j] starts with `//` or `*`. A
+// directive keyword there is in a comment, a multi-line string, or follows a `*`
+// operator, and none of those can start a directive unless a block comment ends
+// earlier on the line.
+func inCommentLine(s string, j int) bool {
+	k := strings.LastIndexByte(s[:j], '\n') + 1
+	line := strings.TrimLeft(s[k:j], " \t\r")
+	if strings.HasPrefix(line, "//") {
+		return true
+	}
+	return strings.HasPrefix(line, "*") && !strings.Contains(line, "*/")
 }
 
 // byteIndex is the index in s of UTF-16 code unit offset off.
