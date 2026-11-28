@@ -188,26 +188,37 @@ void main() {
 }
 DART
   interrupt_case() {
-    ruby - "$work/$1" "${@:2}" <<'RUBY'
-prefix = ARGV.shift
-File.delete('ready-for-interrupt') if File.exist?('ready-for-interrupt')
-pid = Process.spawn(*ARGV, pgroup: true, out: prefix + '.out', err: prefix + '.err')
-deadline = Process.clock_gettime(Process::CLOCK_MONOTONIC) + 20
-until File.exist?('ready-for-interrupt') || Process.clock_gettime(Process::CLOCK_MONOTONIC) > deadline
-  sleep 0.05
-end
-ready = File.exist?('ready-for-interrupt')
-Process.kill('INT', -pid) if ready
-_, status = Process.wait2(pid)
-abort('test never reached the interrupt marker') unless ready
-puts status.exitstatus || 128 + status.termsig
-RUBY
+    perl - "$work/$1" "${@:2}" <<'PERL'
+use strict;
+use warnings;
+use POSIX qw(setpgid WIFEXITED WEXITSTATUS WTERMSIG);
+use Time::HiRes qw(clock_gettime CLOCK_MONOTONIC sleep);
+my $prefix = shift;
+my $marker = 'ready-for-interrupt';
+unlink $marker;
+my $pid = fork();
+die "fork: $!" unless defined $pid;
+if ($pid == 0) {
+  setpgid(0, 0) // die "setpgid: $!";
+  open STDOUT, '>', "$prefix.out" or die "stdout: $!";
+  open STDERR, '>', "$prefix.err" or die "stderr: $!";
+  exec @ARGV or die "exec: $!";
+}
+my $deadline = clock_gettime(CLOCK_MONOTONIC) + 20;
+sleep 0.05 until -e $marker || clock_gettime(CLOCK_MONOTONIC) > $deadline;
+my $ready = -e $marker;
+kill 'INT', -$pid if $ready;
+waitpid($pid, 0);
+die "test never reached the interrupt marker\n" unless $ready;
+my $code = WIFEXITED($?) ? WEXITSTATUS($?) : 128 + WTERMSIG($?);
+print "$code\n";
+PERL
   }
   flags=(test --no-pub --no-test-assets -j 1 test/interrupt_test.dart)
   stock_code=$(interrupt_case interrupt.stock flutter "${flags[@]}") || bad "stock interrupt probe did not start"
   runner_code=$(interrupt_case interrupt.runner "$dg" "${flags[@]}") || bad "runner interrupt probe did not start"
   if [[ "$stock_code" != "$runner_code" ]]; then bad "Ctrl-C: stock=$stock_code runner=$runner_code"; fi
-  if pgrep -f "flutter_tester.*$fixture" >/dev/null; then bad "interrupt left a tester running"; fi
+  if pgrep -f "(flutter_tester|frontend_server).*$fixture" >/dev/null; then bad "an exit probe left a tester or frontend server running"; fi
   echo "Ctrl-C: stock=$stock_code runner=$runner_code"
   exit "$fail"
 fi
