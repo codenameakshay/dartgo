@@ -146,8 +146,8 @@ t() {
   done
   export GOENV
   case $name in *"$filter"*) ;; *) return ;; esac
-  a=$work/$name/dart
-  b=$work/$name/go
+  a=$work/$name/dart/w
+  b=$work/$name/go/w
   mkdir -p "$work/$name"
   run_tool dart "$a" "$setup" "$cmd" || { FAIL=$((FAIL + 1)); FAILED="$FAILED $name"; return; }
   run_tool go "$b" "$setup" "$cmd" || { FAIL=$((FAIL + 1)); FAILED="$FAILED $name"; return; }
@@ -167,6 +167,12 @@ t() {
   for f in "$a" "$b"; do
     sed "$sedtime" "$f.out" >"$f.out.n"
     tree_listing "$f" >"$f.tree"
+  done
+  for f in "$a" "$b"; do
+    for k in out.n err.n; do
+      sed "s#/private$work/$name/[a-z]*/w#ROOT#g; s#$work/$name/[a-z]*/w#ROOT#g" "$f.$k" | sed '/^Waiting for another flutter command/,+1d' >"$f.$k.x"
+      mv "$f.$k.x" "$f.$k"
+    done
   done
   cmp -s "$a.rc" "$b.rc" || { ok=0; why="$why exit code dart $(cat "$a.rc") dartgo $(cat "$b.rc");"; }
   cmp -s "$a.out.n" "$b.out.n" || { ok=0; why="$why stdout differs;"; }
