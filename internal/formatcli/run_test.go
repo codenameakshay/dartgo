@@ -137,6 +137,39 @@ func TestWriteAliasesInArgumentOrder(t *testing.T) {
 	}
 }
 
+func TestWriteCaseAliasesInArgumentOrder(t *testing.T) {
+	defer runtime.GOMAXPROCS(runtime.GOMAXPROCS(2))
+	dir := t.TempDir()
+	lower, upper := filepath.Join(dir, "input.dart"), filepath.Join(dir, "INPUT.dart")
+	write(t, lower, "void  f() {}\n")
+	if _, err := os.Stat(upper); os.IsNotExist(err) {
+		t.Skip("filesystem is case-sensitive")
+	}
+	for range 8 {
+		write(t, lower, "void  f() {}\n")
+		var stdout, stderr bytes.Buffer
+		rc := Run([]string{"--show=all", upper, lower}, os.Stdin, &stdout, &stderr)
+		want := "Formatted " + upper + "\nUnchanged " + lower + "\n"
+		if rc != 0 || !strings.HasPrefix(stdout.String(), want) || stderr.Len() > 0 {
+			t.Fatalf("exit %d, stdout %q, stderr %q; want stdout prefix %q", rc, &stdout, &stderr, want)
+		}
+	}
+}
+
+func TestPathDiagnosticsFollowArgumentOrder(t *testing.T) {
+	dir := t.TempDir()
+	first, second := filepath.Join(dir, "first.dart"), filepath.Join(dir, "sub", "second.dart")
+	write(t, first, "void  f() {}\n")
+	write(t, second, "void  g() {}\n")
+	write(t, filepath.Join(dir, "sub", "analysis_options.yaml"), "include: missing.yaml\n")
+	var combined bytes.Buffer
+	rc := Run([]string{"--output=none", "--summary=none", first, second}, os.Stdin, &combined, &combined)
+	want := "Changed " + first + "\nWarning: Couldn't read file "
+	if rc != 0 || !strings.HasPrefix(combined.String(), want) || !strings.HasSuffix(combined.String(), "Changed "+second+"\n") {
+		t.Fatalf("exit %d, output %q, want prefix %q before the second result", rc, &combined, want)
+	}
+}
+
 func TestSyntaxErrorNamesInput(t *testing.T) {
 	path := filepath.Join(t.TempDir(), "syntax.dart")
 	write(t, path, "void f(\n")

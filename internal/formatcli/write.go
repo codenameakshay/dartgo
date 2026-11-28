@@ -119,4 +119,23 @@ func (s *fileSnapshot) replace(path, out string) error {
 type fileIdentity struct {
 	uid, gid int
 	links    uint64
+	dev, ino uint64
+}
+
+type fileKey struct {
+	dev, ino uint64
+	path     string
+}
+
+func writeKey(path string) fileKey {
+	if info, err := os.Stat(path); err == nil {
+		if id := identity(info); id.ino != 0 {
+			return fileKey{dev: id.dev, ino: id.ino}
+		}
+	}
+	target, err := resolvedPath(path)
+	if err != nil {
+		target, _ = filepath.Abs(path)
+	}
+	return fileKey{path: target}
 }
