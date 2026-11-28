@@ -464,7 +464,7 @@ func (this *elementPrinterObj) _stringOfSource(source Source) string {
 }
 
 func (this *elementPrinterObj) _substitutionMapStr(map_ map[TypeParameterElement]DartType) string {
-	var entriesStr string = rtJoin(rtMapSeq(rtEntries(map_), func(entry rtEntry[TypeParameterElement, DartType]) string {
+	var entriesStr string = rtJoin(rtMapSeq(substitutionEntries(map_), func(entry rtEntry[TypeParameterElement, DartType]) string {
 		return rtStr(entry.Key.Name()) + ": " + this.self._typeStr(entry.Value)
 	}), ", ")
 	return "{" + entriesStr + "}"
