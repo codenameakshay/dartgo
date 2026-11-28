@@ -4,7 +4,8 @@
 //   dart run bin/format.dart dump <file> [pageWidth]   the formatted text of one file
 //   dart run bin/format.dart idem <root> [pageWidth]   one line per .dart file: path, then
 //                                                      idem, bad (a second pass changes it)
-//                                                      or error (it does not format)
+//                                                      (also when it no longer formats) or
+//                                                      error (it does not format at all)
 //
 // The page width defaults to 80. Files are formatted at the latest language version.
 // If formatting throws (a syntax error, for instance), the output is the single
@@ -31,11 +32,16 @@ String format(String path, int width) {
 
 String idempotence(String path, int width) {
   final content = utf8.decode(File(path).readAsBytesSync(), allowMalformed: true);
+  final String once;
   try {
-    final once = formatText(content, width);
-    return formatText(once, width) == once ? 'idem' : 'bad';
+    once = formatText(content, width);
   } catch (e) {
     return 'error';
+  }
+  try {
+    return formatText(once, width) == once ? 'idem' : 'bad';
+  } catch (e) {
+    return 'bad';
   }
 }
 
