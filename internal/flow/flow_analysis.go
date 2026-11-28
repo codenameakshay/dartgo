@@ -1247,21 +1247,21 @@ func (this *promotionModelObj) _tryPromoteToTypeOfInterest(helper FlowModelHelpe
 		if !helper.IsValidPromotionStep(type_, currentlyPromotedType) {
 			return
 		}
-		if type_ == writtenType {
+		if type_.Equal(writtenType) {
 			result = PromotionModel__addToPromotedTypes[SharedTypeView]((promotedTypes), writtenType)
 		}
 		if candidates == nil {
 			candidates = []SharedTypeView{type_}
 			return
 		}
-		if !rtContains(candidates, type_) {
+		if !rtContainsEq(candidates, type_) {
 			candidates = append(candidates, type_)
 			return
 		}
 	}
 	_ = handleTypeOfInterest
 	var declaredTypeNonNull SharedTypeView = helper.TypeOperations().PromoteToNonNull(declaredType)
-	if declaredTypeNonNull != declaredType {
+	if !declaredTypeNonNull.Equal(declaredType) {
 		handleTypeOfInterest(declaredTypeNonNull)
 		if result != nil {
 			return result
@@ -1274,7 +1274,7 @@ func (this *promotionModelObj) _tryPromoteToTypeOfInterest(helper FlowModelHelpe
 			return result
 		}
 		var typeNonNull SharedTypeView = helper.TypeOperations().PromoteToNonNull(type_)
-		if typeNonNull != type_ {
+		if !typeNonNull.Equal(type_) {
 			handleTypeOfInterest(typeNonNull)
 			if result != nil {
 				return result
@@ -1356,7 +1356,7 @@ func PromotionModel_joinPromotedTypes(chain1 []SharedTypeView, chain2 []SharedTy
 	for index1 < len(chain1) && index2 < len(chain2) {
 		var type1 SharedTypeView = chain1[index1]
 		var type2 SharedTypeView = chain2[index2]
-		if type1 == type2 {
+		if type1.Equal(type2) {
 			if result == nil {
 				result = []SharedTypeView{}
 			}
@@ -3013,7 +3013,7 @@ func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) IsValid
 	if this.self.TypeAnalyzerOptions().SoundFlowAnalysisEnabled {
 		return !this.self.TypeOperations().IsSubtypeOf(previousType, newType)
 	} else {
-		return newType != previousType
+		return !newType.Equal(previousType)
 	}
 }
 
@@ -3903,12 +3903,13 @@ func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) _getNon
 					var result map[SharedTypeView]NonPromotionReason = map[SharedTypeView]NonPromotionReason{}
 					for _, previouslyPromotedTypes := range allPreviouslyPromotedTypes {
 						for _, type_ := range previouslyPromotedTypes {
-							result[type_] = func() PropertyNotPromoted {
+							reason := func() PropertyNotPromoted {
 								if whyNotPromotable == nil {
 									return NewPropertyNotPromotedForNonInherentReason(reference.(_PropertyReference).PropertyName(), propertyMember, this.f_typeAnalyzerOptions.FieldPromotionEnabled)
 								}
 								return NewPropertyNotPromotedForInherentReason(reference.(_PropertyReference).PropertyName(), propertyMember, (*whyNotPromotable), this.f_typeAnalyzerOptions.FieldPromotionEnabled)
 							}()
+							addNonPromotionReason(result, type_, reason, true)
 						}
 					}
 					return result
@@ -3924,7 +3925,7 @@ func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) _getNon
 					return func() map[SharedTypeView]NonPromotionReason {
 						var result map[SharedTypeView]NonPromotionReason = map[SharedTypeView]NonPromotionReason{}
 						for _, type_ := range promotedTypes {
-							result[type_] = NewThisNotPromoted()
+							addNonPromotionReason(result, type_, NewThisNotPromoted(), true)
 						}
 						return result
 					}
@@ -3943,9 +3944,7 @@ func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) _getNon
 				for nonPromotionHistory != nil {
 					var nonPromotedType SharedTypeView = nonPromotionHistory.Type()
 					if !this.f_operations.IsSubtypeOf(currentType, nonPromotedType) {
-						if result[nonPromotedType] == nil {
-							result[nonPromotedType] = nonPromotionHistory.NonPromotionReason()
-						}
+						addNonPromotionReason(result, nonPromotedType, nonPromotionHistory.NonPromotionReason(), false)
 					}
 					nonPromotionHistory = nonPromotionHistory.Previous()
 				}
@@ -4117,7 +4116,7 @@ func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) _nullAw
 		var promotionKey int = this.f_promotionKeyStore.KeyForVariable(guardVariable)
 		var nonNullType SharedTypeView = this.f_operations.PromoteToNonNull(targetType)
 		this.f__current = this.f__current.UpdatePromotionInfo(this.self, promotionKey, NewPromotionModel(true, nil, func() []SharedTypeView {
-			if nonNullType == targetType {
+			if nonNullType.Equal(targetType) {
 				return []SharedTypeView{}
 			}
 			return []SharedTypeView{nonNullType}

@@ -81,3 +81,54 @@ func TestFlowLinkReaderAcceptsAConcretePointerLink(t *testing.T) {
 		t.Fatal("diff did not preserve the common ancestor")
 	}
 }
+
+type valueEqualType struct {
+	SharedType
+	name string
+}
+
+func (v *valueEqualType) Equal(other any) bool {
+	o, ok := other.(*valueEqualType)
+	return ok && v.name == o.name
+}
+
+type equalityOperations struct {
+	FlowAnalysisOperations[int]
+	declared SharedTypeView
+}
+
+func (o equalityOperations) IsSubtypeOf(left, right SharedTypeView) bool {
+	return rtEquals(left.Unwrap(), right.Unwrap())
+}
+
+func (o equalityOperations) VariableType(int) SharedTypeView { return o.declared }
+
+func TestFlowJoinsEqualTypesFromDifferentInstances(t *testing.T) {
+	left := NewSharedTypeView(&valueEqualType{name: "int"})
+	right := NewSharedTypeView(&valueEqualType{name: "int"})
+	a, b := []SharedTypeView{left}, []SharedTypeView{right}
+	if joined := PromotionModel_joinPromotedTypes(a, b, equalityOperations{}); len(joined) != 1 {
+		t.Fatal("promotion to the same type on both branches was lost")
+	}
+	if joined := PromotionModel_joinTested(a, b); len(joined) != 1 {
+		t.Fatal("equal tested types were treated as separate types")
+	}
+}
+
+func TestFlowReportsLatestDemotionForEqualTypes(t *testing.T) {
+	declared := NewSharedTypeView(&valueEqualType{name: "num"})
+	first := NewSharedTypeView(&valueEqualType{name: "int"})
+	second := NewSharedTypeView(&valueEqualType{name: "int"})
+	assigned := NewAssignedVariables[int, int]()
+	f := NewFlowAnalysis[int, int, int, int](equalityOperations{declared: declared}, assigned, TypeAnalyzerOptions{}).(*_flowAnalysisImplObj[int, int, int, int])
+	key := assigned.PromotionKeyStore().KeyForVariable(1)
+	latest, older := NewDemoteViaExplicitWrite(1, 9), NewDemoteViaExplicitWrite(1, 8)
+	history := NewNonPromotionHistory(second, latest, NewNonPromotionHistory(first, older, nil))
+	node := NewSsaNode(nil)
+	model := NewPromotionModel(true, history, nil, node, nil, false)
+	f.f__current = f.f__current.UpdatePromotionInfo(f, key, model)
+	reasons := f.WhyNotPromoted(new_Reference_trivial(false, f.f__current, key, node, declared))()
+	if len(reasons) != 1 || reasons[second] != latest {
+		t.Fatalf("reasons = %v, want only the most recent write", reasons)
+	}
+}
