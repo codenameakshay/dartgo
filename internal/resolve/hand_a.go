@@ -44,7 +44,7 @@ func ifFalseOf(n ifElementOrStatement) ast.Node {
 }
 
 // orderedValues is the values of a Dart map that may be null.
-func orderedValues[V any](m *ast.OrderedMap[V]) []V {
+func orderedValues[V any](m *OrderedMap[string, V]) []V {
 	if m == nil {
 		return nil
 	}
@@ -122,19 +122,19 @@ func patternContext(pattern ast.DartPattern) ast.Node {
 }
 
 // pvMap is a Dart Map<String, PatternVariableElementImpl>: insertion ordered.
-type pvMap = *ast.OrderedMap[PatternVariableElementImpl]
+type pvMap = *OrderedMap[string, PatternVariableElementImpl]
 
 // pvRemove is Map.remove: the map without name, and the removed value.
 func pvRemove(m pvMap, name string) (pvMap, PatternVariableElementImpl) {
-	v, ok := m.Get(name)
+	v, ok := m.Get(name), m.Has(name)
 	if !ok {
 		return m, nil
 	}
-	out := ast.NewOrderedMap[PatternVariableElementImpl]()
+	out := NewOrderedMap[string, PatternVariableElementImpl]()
 	for _, k := range m.Keys() {
 		if k != name {
-			w, _ := m.Get(k)
-			out.Set(k, w)
+			w := m.Get(k)
+			out.Put(k, w)
 		}
 	}
 	return out, v
@@ -185,14 +185,14 @@ func (s *sharedCaseScope) addAll(newVariables pvMap) {
 	if s.isEmpty {
 		s.isEmpty = false
 		for _, name := range newVariables.Keys() {
-			v, _ := newVariables.Get(name)
+			v := newVariables.Get(name)
 			s.getVariable(name).variables = append(s.getVariable(name).variables, v)
 		}
 		return
 	}
 	for _, name := range s.names {
 		variable := s.variables[name]
-		if v, ok := newVariables.Get(name); ok {
+		if v, ok := newVariables.Get(name), newVariables.Has(name); ok {
 			variable.variables = append(variable.variables, v)
 		} else {
 			variable.allCases = false
@@ -200,7 +200,7 @@ func (s *sharedCaseScope) addAll(newVariables pvMap) {
 	}
 	for _, name := range newVariables.Keys() {
 		if s.variables[name] == nil {
-			v, _ := newVariables.Get(name)
+			v := newVariables.Get(name)
 			sv := s.getVariable(name)
 			sv.allCases = false
 			sv.variables = append(sv.variables, v)
@@ -217,13 +217,13 @@ type patternVariableBinderObj struct {
 
 func (b *patternVariableBinderObj) Add(name string, variable PatternVariableElementImpl) bool {
 	last := b.variables[len(b.variables)-1]
-	if existing, ok := last.Get(name); ok {
+	if existing, ok := last.Get(name), last.Has(name); ok {
 		if b.errors != nil {
 			b.errors.DuplicateVariablePattern(variable, name, existing)
 		}
 		return false
 	}
-	last.Set(name, variable)
+	last.Put(name, variable)
 	return true
 }
 
@@ -237,7 +237,7 @@ func (b *patternVariableBinderObj) CasePatternFinish(sharedCaseScopeKey any) pvM
 }
 
 func (b *patternVariableBinderObj) CasePatternStart() {
-	b.variables = append(b.variables, ast.NewOrderedMap[PatternVariableElementImpl]())
+	b.variables = append(b.variables, NewOrderedMap[string, PatternVariableElementImpl]())
 }
 
 func (b *patternVariableBinderObj) Finish() {}
@@ -247,7 +247,7 @@ func (b *patternVariableBinderObj) LogicalOrPatternFinish(node DartPatternImpl) 
 	left := b.variables[len(b.variables)-2]
 	b.variables = b.variables[:len(b.variables)-2]
 	for _, name := range left.Keys() {
-		leftVariable, _ := left.Get(name)
+		leftVariable := left.Get(name)
 		var rightVariable PatternVariableElementImpl
 		right, rightVariable = pvRemove(right, name)
 		if rightVariable != nil {
@@ -260,7 +260,7 @@ func (b *patternVariableBinderObj) LogicalOrPatternFinish(node DartPatternImpl) 
 		}
 	}
 	for _, name := range right.Keys() {
-		rightVariable, _ := right.Get(name)
+		rightVariable := right.Get(name)
 		if b.errors != nil {
 			b.errors.LogicalOrPatternBranchMissingVariable(false, name, node, rightVariable)
 		}
@@ -274,17 +274,17 @@ func (b *patternVariableBinderObj) LogicalOrPatternStart()      { b.CasePatternS
 func (b *patternVariableBinderObj) SwitchStatementSharedCaseScopeEmpty(key any) {
 	s := b.sharedCaseScopes[len(b.sharedCaseScopes)-1]
 	s.hasLabel = true
-	s.addAll(ast.NewOrderedMap[PatternVariableElementImpl]())
+	s.addAll(NewOrderedMap[string, PatternVariableElementImpl]())
 }
 
 func (b *patternVariableBinderObj) SwitchStatementSharedCaseScopeFinish(key any) pvMap {
 	s := b.sharedCaseScopes[len(b.sharedCaseScopes)-1]
 	b.sharedCaseScopes = b.sharedCaseScopes[:len(b.sharedCaseScopes)-1]
-	result := ast.NewOrderedMap[PatternVariableElementImpl]()
+	result := NewOrderedMap[string, PatternVariableElementImpl]()
 	for _, name := range s.names {
 		sv := s.variables[name]
 		if sv.allCases && len(sv.variables) == 1 {
-			result.Set(name, sv.variables[0])
+			result.Put(name, sv.variables[0])
 			continue
 		}
 		inconsistency := JoinedPatternVariableInconsistency_none
@@ -295,7 +295,7 @@ func (b *patternVariableBinderObj) SwitchStatementSharedCaseScopeFinish(key any)
 				inconsistency = JoinedPatternVariableInconsistency_sharedCaseAbsent
 			}
 		}
-		result.Set(name, b.self.JoinPatternVariables(sv.variables, inconsistency, key))
+		result.Put(name, b.self.JoinPatternVariables(sv.variables, inconsistency, key))
 	}
 	return result
 }
@@ -305,11 +305,11 @@ func (b *patternVariableBinderObj) SwitchStatementSharedCaseScopeStart(key any) 
 }
 
 // convertVariables is a Dart map of pattern variables at another value type.
-func convertVariables[W PromotableElementImpl](m pvMap) *ast.OrderedMap[W] {
-	out := ast.NewOrderedMap[W]()
+func convertVariables[W PromotableElementImpl](m pvMap) *OrderedMap[string, W] {
+	out := NewOrderedMap[string, W]()
 	for _, k := range m.Keys() {
-		v, _ := m.Get(k)
-		out.Set(k, any(v).(W))
+		v := m.Get(k)
+		out.Put(k, any(v).(W))
 	}
 	return out
 }
