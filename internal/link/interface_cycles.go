@@ -11,7 +11,7 @@ func BreakInterfaceCycles(linker Linker, declarations []ASTAstNode) {
 	var elements []InterfaceElementImpl = []InterfaceElementImpl{}
 	for _, declaration := range declarations {
 		if rtIs[DeclarationImpl](declaration) {
-			var element ElementImpl = rtAsNil[FragmentImpl](declaration.(DeclarationImpl).DeclaredFragment()).Element().(ElementImpl)
+			var element ElementImpl = declaredFragment(declaration).Element().(ElementImpl)
 			if rtIs[InterfaceElementImpl](element) {
 				elements = append(elements, element.(InterfaceElementImpl))
 			}

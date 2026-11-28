@@ -162,7 +162,7 @@ func (this *varianceBuilderObj) _functionTypeAlias(node FunctionTypeAliasImpl) {
 			rtSetRemove[TypeAlias](this.f__visit, node)
 		}()
 		for _, typeParameter := range parameterList.TypeParameters().Slice() {
-			var variance Variance = this.self._computeFunctionType(rtAsNil[TypeParameterFragmentImpl](typeParameter.DeclaredFragment()).Element().(TypeParameterElementImpl), rtConvSlice[FormalParameterElement, FormalParameterElementImpl](FunctionTypeBuilder_getParameters(node.Parameters().(FormalParameterListImpl))), func() TypeImpl {
+			var variance Variance = this.self._computeFunctionType(rtAsNil[TypeParameterFragmentImpl](typeParameter.DeclaredFragment()).Element().(TypeParameterElementImpl), rtConvSlice[FormalParameterElement, FormalParameterElementImpl](FunctionTypeBuilder_getParameters(node.Parameters())), func() TypeImpl {
 				if _t199 := rtAsNil[TypeAnnotationImpl](node.ReturnType()); _t199 != nil {
 					return rtAsNil[TypeImpl](_t199.Type())
 				}
@@ -235,5 +235,5 @@ func (this *varianceBuilderObj) _typeParameters(parameterList TypeParameterListI
 
 func VarianceBuilder__setVariance(node TypeParameter, variance Variance) {
 	var element TypeParameterElementImpl = rtAsNil[TypeParameterFragment](node.DeclaredFragment()).Element().(TypeParameterElement).(TypeParameterElementImpl)
-	element.SetVariance(variance)
+	element.SetVariance(&variance)
 }
