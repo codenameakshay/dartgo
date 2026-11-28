@@ -44,6 +44,19 @@ func TestPlanJobsCoversEveryFileOnceAndIsolatesSolo(t *testing.T) {
 	}
 }
 
+func TestPlanJobsKeepsZeroDurationFilesInNonemptyJobs(t *testing.T) {
+	files := []Item{{Path: "a"}, {Path: "b"}, {Path: "c"}}
+	maxInt := int(^uint(0) >> 1)
+	chunks := SplitChunks(files, maxInt)
+	if len(chunks) != 1 {
+		t.Fatalf("chunk size above file count: %v", chunks)
+	}
+	jobs := PlanJobs(chunks, 2, maxInt)
+	if len(jobs) != 2 || len(jobs[0].Files) == 0 || len(jobs[1].Files) == 0 {
+		t.Fatalf("scheduler created an empty tester job: %+v", jobs)
+	}
+}
+
 func TestPlanJobsBoundsJobSizeAndOrdersHeaviestFirst(t *testing.T) {
 	var items []Item
 	for i := 0; i < 45; i++ {
