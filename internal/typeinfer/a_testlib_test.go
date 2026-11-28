@@ -1,4 +1,6 @@
-package flow
+package typeinfer
+
+import . "github.com/codenameakshay/dartgo/internal/flow"
 
 import (
 	"fmt"
@@ -461,29 +463,3 @@ var typeTokenRegexp = regexp.MustCompile(`[_a-zA-Z][_a-zA-Z0-9]*|\(|\)|<|>|,|\?|
 func sublistCopy[T any](xs []T, end int) []T { return append([]T(nil), xs[:end]...) }
 
 var identRe = regexp.MustCompile("^[_a-zA-Z][_a-zA-Z0-9]*")
-
-type namedView interface{ Unwrap() SharedType }
-
-func unwrapNamedView(named []Rec_F0_string_F1_SharedTypeView) []Rec_F0_string_F1_SharedType {
-	out := make([]Rec_F0_string_F1_SharedType, len(named))
-	for i, n := range named {
-		out[i] = Rec_F0_string_F1_SharedType{F0: n.F0, F1: n.F1.Unwrap()}
-	}
-	return out
-}
-
-func unwrapNamedSchema(named []Rec_F0_string_F1_SharedTypeSchemaView) []Rec_F0_string_F1_SharedType {
-	out := make([]Rec_F0_string_F1_SharedType, len(named))
-	for i, n := range named {
-		out[i] = Rec_F0_string_F1_SharedType{F0: n.F0, F1: n.F1.Unwrap()}
-	}
-	return out
-}
-
-func unwrapPositional[V namedView](positional []V) []SharedType {
-	out := make([]SharedType, len(positional))
-	for i, p := range positional {
-		out[i] = p.Unwrap()
-	}
-	return out
-}
