@@ -283,7 +283,9 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 		}
 	}
 	if r.merger != nil {
-		r.merger.Finish(r.report.OK(), time.Since(start).Milliseconds())
+		if err := r.merger.Finish(r.report.OK(), time.Since(start).Milliseconds()); err != nil {
+			return nil, fmt.Errorf("write JSON reporter: %w", err)
+		}
 	}
 	if r.live != nil {
 		r.live.Finish(&r.report)
