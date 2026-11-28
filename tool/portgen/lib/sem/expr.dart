@@ -630,8 +630,11 @@ extension SemExpr on Sem {
     final op = e.operator.lexeme;
     final o = e.operand;
     if (op == '++' || op == '--') {
-      final p = placeOf(o, writeEl: e.writeElement, wt: e.writeType);
-      return 'func() ${goType(e.staticType)} { ${incDec(p, op)}; return ${p.read} }()';
+      final p0 = placeOf(o, writeEl: e.writeElement, wt: e.writeType);
+      final p = p0.hoisted ?? p0;
+      final pre = p0.prelude.isEmpty ? '' : '${p0.prelude}\n';
+      if (pre.isEmpty) return 'func() ${goType(e.staticType)} { ${incDec(p, op)}; return ${p.read} }()';
+      return 'func() ${goType(e.staticType)} {\n$pre${incDec(p, op)}\nreturn ${p.read} }()';
     }
     if (e.element is MethodElement && (e.element as MethodElement).enclosingElement is ExtensionElement) {
       return '${extFn((e.element as MethodElement).enclosingElement as ExtensionElement, op == '-' ? 'unary-' : op)}(${expr(o)})';
@@ -649,9 +652,12 @@ extension SemExpr on Sem {
       if (ptrRepr(ot)) return '(*$s)';
       return s;
     }
-    final p = placeOf(e.operand, writeEl: e.writeElement, wt: e.writeType);
+    final p0 = placeOf(e.operand, writeEl: e.writeElement, wt: e.writeType);
+    final p = p0.hoisted ?? p0;
+    final pre = p0.prelude.isEmpty ? '' : '${p0.prelude}\n';
     if (p.global != null && goType(p.type) == 'int') return '(rtAddInt(&${p.global}, ${op == '++' ? 1 : -1}) ${op == '++' ? '-' : '+'} 1)';
-    return 'func() ${goType(e.staticType)} { _p := ${p.read}; ${incDec(p, op)}; return _p }()';
+    if (pre.isEmpty) return 'func() ${goType(e.staticType)} { _p := ${p.read}; ${incDec(p, op)}; return _p }()';
+    return 'func() ${goType(e.staticType)} {\n${pre}_p := ${p.read}\n${incDec(p, op)}\nreturn _p }()';
   }
 
   // ------------------------------------------------------------- zero values
