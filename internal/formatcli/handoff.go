@@ -28,7 +28,6 @@ func pinned(key string) string {
 	panic("dart_style.pin has no " + key)
 }
 
-const fallbackDart = "/Users/codenameakshay/fvm/default/bin/dart"
 const dartChildEnv = "DARTGO_FORMAT_CHILD"
 
 // locateDart finds the executable a hand-off would run, or "" if none is installed.
@@ -41,13 +40,16 @@ func locateDart() string {
 			return p
 		}
 	}
-	for _, candidate := range []string{"dart", fallbackDart} {
-		if p, err := exec.LookPath(candidate); err == nil {
+	if p, err := exec.LookPath("dart"); err == nil {
+		return p
+	} else if errors.Is(err, exec.ErrDot) {
+		// Keep Go's refusal to run this PATH entry instead of skipping to
+		// a different SDK. Command must look up the bare name to report it.
+		return "dart"
+	}
+	if userHome, err := os.UserHomeDir(); err == nil {
+		if p, err := exec.LookPath(filepath.Join(userHome, "fvm", "default", "bin", "dart")); err == nil {
 			return p
-		} else if errors.Is(err, exec.ErrDot) {
-			// Keep Go's refusal to run this PATH entry instead of skipping to
-			// a different SDK. Command must look up the bare name to report it.
-			return candidate
 		}
 	}
 	return ""
