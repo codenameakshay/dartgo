@@ -21,6 +21,7 @@ func runtimeRunner(t *testing.T, tester string) *runner {
 		opts:   Options{Root: dir, IdleTimeout: 5 * time.Second, Err: &strings.Builder{}},
 		env:    Env{Tester: tester},
 		dir:    dir,
+		dills:  []string{filepath.Join(dir, "child0.dill")},
 		pc:     filepath.Join(dir, "package_config.json"),
 		assets: dir,
 		timing: map[string]float64{},
@@ -192,9 +193,13 @@ wait
 		t.Fatal("execute did not return after cancellation")
 	}
 	defer func() { _ = syscall.Kill(pid, syscall.SIGKILL) }()
-	if err := syscall.Kill(pid, 0); !errors.Is(err, syscall.ESRCH) {
-		t.Fatalf("tester descendant %d survived cancellation: %v", pid, err)
+	var killErr error
+	for end := time.Now().Add(2 * time.Second); time.Now().Before(end); time.Sleep(10 * time.Millisecond) {
+		if killErr = syscall.Kill(pid, 0); errors.Is(killErr, syscall.ESRCH) {
+			return
+		}
 	}
+	t.Fatalf("tester descendant %d survived cancellation: %v", pid, killErr)
 }
 
 func TestRunReportsNoTestsBeforeCheckingBuiltAssets(t *testing.T) {
@@ -227,6 +232,18 @@ func TestRunReportsNoTestsBeforeCheckingBuiltAssets(t *testing.T) {
 	_, err := Run(context.Background(), Options{Root: t.TempDir(), Err: &strings.Builder{}})
 	if err == nil || !strings.Contains(err.Error(), "no test files found") {
 		t.Fatalf("empty selection did not fail during preflight: %v", err)
+	}
+}
+
+func TestRunHandsOffWhenNamedPathHasNoTests(t *testing.T) {
+	root := t.TempDir()
+	if err := os.Mkdir(filepath.Join(root, "empty"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	_, err := Run(context.Background(), Options{Root: root, Paths: []string{"empty"}, Err: &strings.Builder{}})
+	var pre *PreflightError
+	if !errors.As(err, &pre) || !errors.Is(err, ErrNoTestsSelected) {
+		t.Fatalf("named empty directory = %v; want a preflight ErrNoTestsSelected", err)
 	}
 }
 
@@ -283,9 +300,11 @@ func TestRetryKeepsFailuresFromBothSameNameTests(t *testing.T) {
 		name   string
 		first  []string
 		second []string
+		failed int
 	}{
 		{
-			name: "same registration site",
+			name:   "same registration site",
+			failed: 1,
 			first: []string{
 				`{"test":{"id":3,"name":"same","suiteID":0},"type":"testStart"}`,
 				t1Aok,
@@ -297,7 +316,8 @@ func TestRetryKeepsFailuresFromBothSameNameTests(t *testing.T) {
 			},
 		},
 		{
-			name: "earlier registration did not run before crash",
+			name:   "earlier registration did not run before crash",
+			failed: 2,
 			first: []string{
 				`{"test":{"id":4,"name":"same","suiteID":0,"url":"file:///p/a_test.dart","line":20,"column":3},"type":"testStart"}`,
 			},
@@ -318,8 +338,14 @@ func TestRetryKeepsFailuresFromBothSameNameTests(t *testing.T) {
 			r := &runner{}
 			r.addResults(first.ObservedFailures(pathSet([]string{"/p/a_test.dart"})))
 			r.addResults(retry.Results(nil))
-			if len(r.report.Results) != 2 || !r.report.Results[0].Failed() || !r.report.Results[1].Failed() {
-				t.Fatalf("retry conflated two same-name failures: %+v", r.report.Results)
+			failed := 0
+			for _, res := range r.report.Results {
+				if res.Failed() {
+					failed++
+				}
+			}
+			if len(r.report.Results) != 2 || failed != tc.failed {
+				t.Fatalf("retry produced %d failed rows of %d, want %d of 2: %+v", failed, len(r.report.Results), tc.failed, r.report.Results)
 			}
 		})
 	}
@@ -382,5 +408,64 @@ func TestRunJobRerunDoesNotReplaceRecordedFailureWithPass(t *testing.T) {
 	}
 	if len(crashes) != 1 || crashes[0].Failed() {
 		t.Fatalf("unfinished test from the crashed attempt leaked as a failure: %+v", r.report.Results)
+	}
+}
+
+func TestFileFilteredOutWholeIsNotACrash(t *testing.T) {
+	events := completedEvents()
+	r := runtimeRunner(t, retryTester(t, events, events, 0))
+	r.runJob(context.Background(), Job{Files: []string{"/p/a_test.dart", "/p/excluded_test.dart"}}, true)
+	if r.report.Crashed != 0 || len(r.report.Reruns) != 0 {
+		t.Fatalf("a file removed whole by a tag filter was treated as a crash: %+v", r.report)
+	}
+	if got := strings.Join(Normalize(r.report.Results), "\n"); got != "/p/a_test.dart\tpasses\tsuccess\tfalse" {
+		t.Fatalf("unexpected results %q", got)
+	}
+}
+
+func TestFileFilteredOutWholeIsNotACrashInFailingJob(t *testing.T) {
+	events := strings.NewReplacer(`"result":"success","skipped":false,"hidden":false`, `"result":"failure","skipped":false,"hidden":false`,
+		`"success":true`, `"success":false`).Replace(completedEvents())
+	r := runtimeRunner(t, eventsTester(t, events, 1))
+	r.runJob(context.Background(), Job{Files: []string{"/p/a_test.dart", "/p/excluded_test.dart"}}, true)
+	if r.report.OK() || r.report.Crashed != 0 || r.report.Testers != 1 {
+		t.Fatalf("normal failure with an excluded file: %+v", r.report)
+	}
+}
+
+func TestUnexpectedTesterExitBeforeResultsIsNoTestsNotAnIdleFailure(t *testing.T) {
+	events := completedEvents()
+	at := strings.Index(events, `{"testID":3,"result":`)
+	if at < 0 {
+		t.Fatal("fixture has no test completion")
+	}
+	events = events[:at]
+	r := runtimeRunner(t, eventsTester(t, events, 7))
+	r.runJob(context.Background(), Job{Files: []string{"/p/a_test.dart"}}, true)
+	if r.report.OK() || !r.report.CrashedWithoutResults() {
+		t.Fatalf("expected stock's no-completed-tests crash case: %+v", r.report)
+	}
+	r.report.Results = append(r.report.Results, TestResult{Result: "success"})
+	if r.report.CrashedWithoutResults() {
+		t.Fatal("a crash after a completed test must be an ordinary failure")
+	}
+}
+
+func TestFailFastKeepsCompletedPassFromIncompleteSuite(t *testing.T) {
+	events := strings.Replace(completedEvents(), `"testCount":1`, `"testCount":3`, 1)
+	events = strings.Replace(events, `{"success":true,"type":"done","time":24}`, strings.Join([]string{
+		`{"test":{"id":4,"name":"fails","suiteID":0},"type":"testStart"}`,
+		`{"testID":4,"result":"failure","type":"testDone"}`,
+		`{"success":false,"type":"done","time":24}`,
+	}, "\n"), 1)
+	r := runtimeRunner(t, eventsTester(t, events, 1))
+	r.opts.FailFast = true
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+	r.cancel = cancel
+	r.runJob(ctx, Job{Files: []string{"/p/a_test.dart"}}, true)
+	got := strings.Join(Normalize(r.report.Results), "\n")
+	if !strings.Contains(got, "passes\tsuccess") || !strings.Contains(got, "fails\tfailure") || r.report.Crashed != 0 {
+		t.Fatalf("fail-fast lost results from an incomplete suite: %q, report=%+v", got, r.report)
 	}
 }
