@@ -10,6 +10,7 @@ type stateNode struct {
 type Solution struct {
 	pieceStates   *stateNode
 	allowedStates map[Piece][]State
+	cache         *SolutionCache
 	cost          int
 	subtreeCost   int
 	code          *GroupCode
@@ -20,13 +21,13 @@ type Solution struct {
 }
 
 func NewSolution(cache *SolutionCache, root Piece, pageWidth, leadingIndent, subsequentIndent int, rootState *State) *Solution {
-	s := newSolution(root, 0, nil, nil, rootState)
+	s := newSolution(cache, root, 0, nil, nil, rootState)
 	s.format(cache, root, pageWidth, leadingIndent, subsequentIndent)
 	return s
 }
 
-func newSolution(root Piece, cost int, pieceStates *stateNode, allowed map[Piece][]State, rootState *State) *Solution {
-	s := &Solution{cost: cost, pieceStates: pieceStates, allowedStates: allowed, isValid: true}
+func newSolution(cache *SolutionCache, root Piece, cost int, pieceStates *stateNode, allowed map[Piece][]State, rootState *State) *Solution {
+	s := &Solution{cache: cache, cost: cost, pieceStates: pieceStates, allowedStates: allowed, isValid: true}
 	if rootState != nil {
 		s.bind(root, *rootState)
 	}
@@ -104,7 +105,7 @@ func (s *Solution) Expand(cache *SolutionCache, root Piece, pageWidth, leadingIn
 					allowed[k] = v
 				}
 			}
-			expanded := newSolution(root, s.cost, s.pieceStates, allowed, nil)
+			expanded := newSolution(cache, root, s.cost, s.pieceStates, allowed, nil)
 
 			valid := true
 			for j := 0; j < i; j++ {
@@ -173,15 +174,14 @@ func (s *Solution) bind(piece Piece, state State) {
 		s.pieceStates = &stateNode{piece, state, s.pieceStates}
 		piece.ApplyConstraints(state, s)
 		if !s.isDeadEnd {
-			piece.ForEachChild(func(child Piece) {
-				if s.isDeadEnd {
-					return
-				}
-				allowed := piece.AllowedChildShapes(state, child)
-				if allowed.Length() == 1 && allowed.Contains(ShapeInline) {
-					s.constrainOffspring(child)
-				}
-			})
+			v := &s.cache.bindVisitor
+			saved := *v
+			v.s, v.piece, v.state = s, piece, state
+			if v.fn == nil {
+				v.fn = v.visit
+			}
+			piece.ForEachChild(v.fn)
+			v.s, v.piece, v.state = saved.s, saved.piece, saved.state
 		}
 	case bound != state:
 		s.isDeadEnd = true
@@ -223,5 +223,26 @@ func (s *Solution) constrainOffspring(piece Piece) {
 				s.allowedStates[offspring] = remaining
 			}
 		}
+	}
+}
+
+// bindVisitor is the reusable ForEachChild callback of Solution.bind. bind saves and
+// restores its fields around the call because bind recurses through constraints.
+type bindVisitor struct {
+	s     *Solution
+	piece Piece
+	state State
+	fn    func(Piece)
+}
+
+func (v *bindVisitor) visit(child Piece) {
+	s := v.s
+	if s.isDeadEnd {
+		return
+	}
+	piece, state := v.piece, v.state
+	allowed := piece.AllowedChildShapes(state, child)
+	if allowed.Length() == 1 && allowed.Contains(ShapeInline) {
+		s.constrainOffspring(child)
 	}
 }
