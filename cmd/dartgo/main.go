@@ -7,30 +7,37 @@ import (
 )
 
 func main() {
+	stop := startProfiles()
+	code := run()
+	stop()
+	os.Exit(code)
+}
+
+func run() int {
 	args := os.Args[1:]
 	if len(args) == 4 && args[0] == "ast" && args[1] == "props" {
 		args = append([]string{"astprops"}, args[2:]...)
 	}
 	if len(args) > 0 && args[0] == "fmtref" {
-		os.Exit(fmtrefMain(args[1:]))
+		return fmtrefMain(args[1:])
 	}
 	if len(args) > 0 && args[0] == "project" {
-		os.Exit(projectMain(args[1:]))
+		return projectMain(args[1:])
 	}
 	if len(args) > 0 && args[0] == "elements" {
-		os.Exit(elementsMain(args[1:]))
+		return elementsMain(args[1:])
 	}
 	if len(args) > 0 && args[0] == "resolved" {
-		os.Exit(resolvedMain(args[1:]))
+		return resolvedMain(args[1:])
 	}
 	if len(args) > 0 && args[0] == "test" {
-		os.Exit(testMain(args[1:]))
+		return testMain(args[1:])
 	}
 	if len(args) > 0 && args[0] == "test-normalize" {
-		os.Exit(testNormalizeMain(args[1:]))
+		return testNormalizeMain(args[1:])
 	}
 	if len(args) > 0 && args[0] == "format" {
-		os.Exit(formatMain(args[1:]))
+		return formatMain(args[1:])
 	}
 	var dump dumpFunc
 	if len(args) == 3 && (args[1] == "hash" || args[1] == "dump") {
@@ -47,7 +54,7 @@ func main() {
 	}
 	if dump == nil {
 		fmt.Fprintln(os.Stderr, "usage: dartgo tokens|parse|ast|astprops hash <root> | dump <file>\n       dartgo test [flutter test arguments]")
-		os.Exit(64)
+		return 64
 	}
 	out := bufio.NewWriterSize(os.Stdout, 1<<16)
 	var err error
@@ -61,6 +68,7 @@ func main() {
 	}
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "dartgo:", err)
-		os.Exit(1)
+		return 1
 	}
+	return 0
 }
