@@ -6,9 +6,13 @@ import (
 	"path/filepath"
 	"testing"
 
+	"github.com/codenameakshay/dartgo/internal/ast"
+	"github.com/codenameakshay/dartgo/internal/astbuilder"
+	"github.com/codenameakshay/dartgo/internal/features"
 	"github.com/codenameakshay/dartgo/internal/libgraph"
 	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/project"
+	"github.com/codenameakshay/dartgo/internal/resolve"
 )
 
 func TestSharedRespectsDirectiveTargetsOutsideCycles(t *testing.T) {
@@ -58,5 +62,52 @@ func TestSharedRespectsDirectiveTargetsOutsideCycles(t *testing.T) {
 				t.Errorf("%s source = %q, want %q", d.name, source.FullName(), want)
 			}
 		}
+	}
+}
+
+func TestSharedIsolatesResolvedDeclarations(t *testing.T) {
+	g := projectFromSources(t, map[string]string{
+		"read.dart": "import 'api.dart'; import 'dep.dart'; final callback = accept;",
+		"api.dart":  "void accept(int Function(int) f) {}",
+		"dep.dart":  "class Dependency {}",
+	}, "read.dart")
+	files := map[string]*libgraph.File{}
+	for _, c := range g.Cycles {
+		for _, f := range c.Libraries {
+			files[filepath.Base(f.Path)] = f
+		}
+	}
+	api, dep, reader := files["api.dart"], files["dep.dart"], files["read.dart"]
+	shared := NewShared()
+	before, err := shared.Link(g, parseLink)
+	if err != nil {
+		t.Fatal(err)
+	}
+	parameter := before.Libraries[api.URIString()].TopLevelFunctions()[0].FormalParameters()[0]
+	linkedType := parameter.Type()
+	after, err := shared.LinkForResolution(g, parseLink, []*libgraph.File{api})
+	if err != nil {
+		t.Fatal(err)
+	}
+	b, err := os.ReadFile(api.Path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	version := features.Version{Major: api.Lang.Major, Minor: api.Lang.Minor}
+	unit := astbuilder.ParseFile(string(b), api.Features, api.Features.RestrictToVersion(version), version).Unit
+	lib := after.Libraries[api.URIString()]
+	err = resolve.ResolveLibrary(lib, []*ast.CompilationUnit{unit}, nil, nil, lib.Internal().InheritanceManager(), resolve.NewAnalysisOptions(false, false, false))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if parameter.Type() != linkedType {
+		t.Error("body resolution changed the previously linked signature")
+	}
+	imported := after.Libraries[reader.URIString()].FirstFragment().(model.LibraryFragmentImpl).LibraryImports()
+	if imported[0].ImportedLibrary() != lib || imported[0].ImportedLibrary() == before.Libraries[api.URIString()] {
+		t.Error("the dependent library does not point to the context's private declaration")
+	}
+	if imported[1].ImportedLibrary() != before.Libraries[dep.URIString()] {
+		t.Error("the independent dependency was not reused")
 	}
 }
