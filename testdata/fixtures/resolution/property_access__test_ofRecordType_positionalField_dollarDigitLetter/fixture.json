@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/property_access_test.dart",
+ "class": "PropertyAccessResolutionTest",
+ "test": "test_ofRecordType_positionalField_dollarDigitLetter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 30,
+     "length": 3,
+     "code": "diag.undefinedGetter",
+     "message": "The getter '$0a' isn't defined for the type '(int, String)'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.propertyAccess(r'$0a;')",
+   "expected": "PropertyAccess\n  target: SimpleIdentifier\n    token: r\n    element: <testLibrary>::@function::f::@formalParameter::r\n    staticType: (int, String)\n  operator: .\n  propertyName: SimpleIdentifier\n    token: $0a\n    element: <null>\n    staticType: InvalidType\n  staticType: InvalidType\n"
+  }
+ ]
+}

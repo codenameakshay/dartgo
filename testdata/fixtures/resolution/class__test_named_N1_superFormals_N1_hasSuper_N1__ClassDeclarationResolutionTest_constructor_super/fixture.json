@@ -1,0 +1,31 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/class_test.dart",
+ "class": "ClassDeclarationResolutionTest_constructor_super",
+ "test": "test_named_N1_superFormals_N1_hasSuper_N1",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 107,
+     "length": 2,
+     "code": "diag.duplicateNamedArgument",
+     "message": "The argument for the named parameter 'n1' was already specified."
+    }
+   ]
+  }
+ }
+}

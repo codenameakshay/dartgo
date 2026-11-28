@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/metadata_test.dart",
+ "class": "MetadataResolutionTest",
+ "test": "test_value_prefix_typeAlias_generic_class_generic_all_typeArguments_unnamedConstructor",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 1,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.annotation('@prefix.B')",
+   "expected": "Annotation\n  atSign: @\n  name: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: prefix\n      element: <testLibraryFragment>::@prefix::prefix\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: B\n      element: package:test/a.dart::@typeAlias::B\n      staticType: null\n    element: package:test/a.dart::@typeAlias::B\n    staticType: null\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  arguments: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 42\n        correspondingParameter: SubstitutedFieldFormalParameterElementImpl\n          baseElement: package:test/a.dart::@class::A::@constructor::new::@formalParameter::f\n          substitution: {T: int}\n        staticType: int\n    rightParenthesis: )\n  element: SubstitutedConstructorElementImpl\n    baseElement: package:test/a.dart::@class::A::@constructor::new\n    substitution: {T: int}\n"
+  }
+ ]
+}

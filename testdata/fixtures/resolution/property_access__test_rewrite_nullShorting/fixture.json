@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/property_access_test.dart",
+ "class": "PropertyAccessResolutionTest",
+ "test": "test_rewrite_nullShorting",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.functionReference('b?.a.f')",
+   "expected": "FunctionReference\n  function: PropertyAccess\n    target: PropertyAccess\n      target: SimpleIdentifier\n        token: b\n        element: <testLibrary>::@function::f::@formalParameter::b\n        staticType: B?\n      operator: ?.\n      propertyName: SimpleIdentifier\n        token: a\n        element: <testLibrary>::@class::B::@getter::a\n        staticType: A\n      staticType: A\n    operator: .\n    propertyName: SimpleIdentifier\n      token: f\n      element: <testLibrary>::@class::A::@getter::f\n      staticType: T Function<T>(T)\n    staticType: T Function<T>(T)\n  staticType: int Function(int)?\n  typeArgumentTypes\n    int\n"
+  }
+ ]
+}

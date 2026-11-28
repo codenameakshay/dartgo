@@ -1,0 +1,31 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/class_test.dart",
+ "class": "ClassDeclarationResolutionTest_constructor_super",
+ "test": "test_unnamed_p_superFormals_n1_hasConstructor_noSuper",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 59,
+     "length": 2,
+     "code": "diag.superFormalParameterWithoutAssociatedNamed",
+     "message": "No associated named super constructor parameter."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_error_ambiguousImport_topFunction_prefixed",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 58,
+     "length": 3,
+     "code": "diag.ambiguousImport",
+     "message": "The name 'foo' is defined in the libraries 'package:test/a.dart' and 'package:test/b.dart'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodInvocation('foo(0)')",
+   "expected": "MethodInvocation\n  target: SimpleIdentifier\n    token: p\n    element: <testLibraryFragment>::@prefix::p\n    staticType: null\n  operator: .\n  methodName: SimpleIdentifier\n    token: foo\n    element: multiplyDefinedElement\n      package:test/a.dart::@function::foo\n      package:test/b.dart::@function::foo\n    staticType: void Function(int)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: package:test/a.dart::@function::foo::@formalParameter::_\n        staticType: int\n    rightParenthesis: )\n  staticInvokeType: void Function(int)\n  staticType: void\n"
+  }
+ ]
+}

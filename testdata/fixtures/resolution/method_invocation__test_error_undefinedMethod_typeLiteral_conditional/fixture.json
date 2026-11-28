@@ -1,0 +1,37 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_error_undefinedMethod_typeLiteral_conditional",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 23,
+     "length": 2,
+     "code": "diag.invalidNullAwareOperator",
+     "message": "The receiver can't be null, so the null-aware operator '?.' is unnecessary."
+    },
+    {
+     "offset": 25,
+     "length": 8,
+     "code": "diag.undefinedMethod",
+     "message": "The method 'toString' isn't defined for the type 'A'."
+    }
+   ]
+  }
+ }
+}

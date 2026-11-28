@@ -1,0 +1,3 @@
+var v = () sync* {
+  return;
+};

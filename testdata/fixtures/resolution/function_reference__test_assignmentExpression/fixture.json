@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_reference_test.dart",
+ "class": "FunctionReferenceResolutionTest_genericFunctionInstantiation",
+ "test": "test_assignmentExpression",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.functionReference('g = f;')",
+   "expected": "FunctionReference\n  function: AssignmentExpression\n    leftHandSide: SimpleIdentifier\n      token: g\n      element: <null>\n      staticType: null\n    operator: =\n    rightHandSide: SimpleIdentifier\n      token: f\n      correspondingParameter: <testLibrary>::@setter::g::@formalParameter::value\n      element: <testLibrary>::@function::foo::@formalParameter::f\n      staticType: void Function<T>(T)\n    readElement: <null>\n    readType: null\n    writeElement: <testLibrary>::@setter::g\n    writeType: void Function<T>(T)\n    element: <null>\n    staticType: void Function<T>(T)\n  staticType: void Function(int)\n  typeArgumentTypes\n    int\n"
+  }
+ ]
+}

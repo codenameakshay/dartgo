@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_reference_test.dart",
+ "class": "FunctionReferenceResolutionTest",
+ "test": "test_instanceMethod_prefixedIdentifier_fromThis",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleFunctionReference",
+   "expected": "FunctionReference\n  function: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: foo\n      element: <testLibrary>::@class::B::@getter::foo\n      staticType: A\n    period: .\n    identifier: SimpleIdentifier\n      token: bar\n      element: <testLibrary>::@class::A::@method::bar\n      staticType: void Function<T>()\n    element: <testLibrary>::@class::A::@method::bar\n    staticType: void Function<T>()\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  staticType: void Function()\n  typeArgumentTypes\n    int\n"
+  }
+ ]
+}

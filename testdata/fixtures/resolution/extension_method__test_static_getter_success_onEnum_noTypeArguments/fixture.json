@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/extension_method_test.dart",
+ "class": "ExtensionMethodsExternalReferenceTest",
+ "test": "test_static_getter_success_onEnum_noTypeArguments",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.prefixed('A.foo')",
+   "expected": "PrefixedIdentifier\n  prefix: SimpleIdentifier\n    token: A\n    element: <testLibrary>::@enum::A\n    staticType: null\n  period: .\n  identifier: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@extension::E::@getter::foo\n    staticType: int\n  element: <testLibrary>::@extension::E::@getter::foo\n  staticType: int\n"
+  }
+ ]
+}

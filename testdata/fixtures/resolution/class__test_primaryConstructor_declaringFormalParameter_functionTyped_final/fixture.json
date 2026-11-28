@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/class_test.dart",
+ "class": "ClassDeclarationResolutionTest",
+ "test": "test_primaryConstructor_declaringFormalParameter_functionTyped_final",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleClassDeclaration",
+   "expected": "ClassDeclaration\n  classKeyword: class\n  namePart: PrimaryConstructorDeclaration\n    typeName: A\n    formalParameters: FormalParameterList\n      leftParenthesis: (\n      parameter: RegularFormalParameter\n        constFinalOrVarKeyword: final\n        type: NamedType\n          name: int\n          element: dart:core::@class::int\n          type: int\n        name: a\n        functionTypedSuffix: FunctionTypedFormalParameterSuffix\n          formalParameters: FormalParameterList\n            leftParenthesis: (\n            parameter: RegularFormalParameter\n              type: NamedType\n                name: String\n                element: dart:core::@class::String\n                type: String\n              name: x\n              declaredFragment: <testLibraryFragment> x@27\n                element: isPublic\n                  type: String\n            rightParenthesis: )\n        declaredFragment: <testLibraryFragment> a@18\n          element: isFinal isPublic\n            type: int Function(String)\n            field: <testLibrary>::@class::A::@field::a\n      rightParenthesis: )\n    declaredFragment: <testLibraryFragment> new@null\n      element: <testLibrary>::@class::A::@constructor::new\n        type: A Function(int Function(String))\n  body: EmptyClassBody\n    semicolon: ;\n  declaredFragment: <testLibraryFragment> A@6\n"
+  }
+ ]
+}

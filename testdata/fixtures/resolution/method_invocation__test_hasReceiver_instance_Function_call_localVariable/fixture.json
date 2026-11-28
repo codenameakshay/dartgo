@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_hasReceiver_instance_Function_call_localVariable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodInvocation('call(0)')",
+   "expected": "MethodInvocation\n  target: SimpleIdentifier\n    token: foo\n    element: foo@44\n    staticType: Function\n  operator: .\n  methodName: SimpleIdentifier\n    token: call\n    element: <null>\n    staticType: dynamic\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: <null>\n        staticType: int\n    rightParenthesis: )\n  staticInvokeType: dynamic\n  staticType: dynamic\n"
+  }
+ ]
+}

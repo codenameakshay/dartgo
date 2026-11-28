@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/for_statement_test.dart",
+ "class": "ForStatementResolutionTest_ForPartsWithDeclarations",
+ "test": "test_scope_body_shadows_loopVariable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleForStatement",
+   "expected": "ForStatement\n  forKeyword: for\n  leftParenthesis: (\n  forLoopParts: ForPartsWithDeclarations\n    variables: VariableDeclarationList\n      keyword: var\n      variables\n        VariableDeclaration\n          name: i\n          equals: =\n          initializer: IntegerLiteral\n            literal: 0\n            staticType: int\n          declaredFragment: isPublic i@33\n            element: hasImplicitType isPublic\n              type: int\n    leftSeparator: ;\n    condition: BinaryExpression\n      leftOperand: SimpleIdentifier\n        token: i\n        element: i@33\n        staticType: int\n      operator: <\n      rightOperand: IntegerLiteral\n        literal: 10\n        correspondingParameter: dart:core::@class::num::@method::<::@formalParameter::other\n        staticType: int\n      element: dart:core::@class::num::@method::<\n      staticInvokeType: bool Function(num)\n      staticType: bool\n    rightSeparator: ;\n    updaters\n      PrefixExpression\n        operator: ++\n        operand: SimpleIdentifier\n          token: i\n          element: i@33\n          staticType: null\n        readElement: i@33\n        readType: int\n        writeElement: i@33\n        writeType: int\n        element: dart:core::@class::num::@method::+\n        staticType: int\n  rightParenthesis: )\n  body: Block\n    leftBracket: {\n    statements\n      VariableDeclarationStatement\n        variables: VariableDeclarationList\n          keyword: var\n          variables\n            VariableDeclaration\n              name: i\n              equals: =\n              initializer: SimpleStringLiteral\n                literal: 'a'\n              declaredFragment: isPublic i@63\n                element: hasImplicitType isPublic\n                  type: String\n        semicolon: ;\n      ExpressionStatement\n        expression: SimpleIdentifier\n          token: i\n          element: i@63\n          staticType: String\n        semicolon: ;\n    rightBracket: }\n"
+  }
+ ]
+}

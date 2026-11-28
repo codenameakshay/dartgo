@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/switch_statement_test.dart",
+ "class": "SwitchStatementResolutionTest",
+ "test": "test_variables_logicalOr",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 56,
+     "length": 8,
+     "code": "diag.deadCode",
+     "message": "Dead code."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.switchStatement('switch')",
+   "expected": "SwitchStatement\n  switchKeyword: switch\n  leftParenthesis: (\n  expression: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: Object?\n  rightParenthesis: )\n  leftBracket: {\n  members\n    SwitchPatternCase\n      keyword: case\n      guardedPattern: GuardedPattern\n        pattern: ListPattern\n          typeArguments: TypeArgumentList\n            leftBracket: <\n            arguments\n              NamedType\n                name: int\n                element: dart:core::@class::int\n                type: int\n            rightBracket: >\n          leftBracket: [\n          elements\n            LogicalOrPattern\n              leftOperand: DeclaredVariablePattern\n                keyword: var\n                name: a\n                declaredFragment: isPublic a@54\n                  element: hasImplicitType isPublic\n                    type: int\n                matchedValueType: int\n              operator: ||\n              rightOperand: DeclaredVariablePattern\n                keyword: var\n                name: a\n                declaredFragment: isPublic a@63\n                  element: hasImplicitType isPublic\n                    type: int\n                matchedValueType: int\n              matchedValueType: int\n          rightBracket: ]\n          matchedValueType: Object?\n          requiredType: List<int>\n      colon: :\n      statements\n        ExpressionStatement\n          expression: SimpleIdentifier\n            token: a\n            element: a@null\n            staticType: int\n          semicolon: ;\n  rightBracket: }\n"
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/record_type_annotation_test.dart",
+ "class": "RecordTypeAnnotationResolutionTest",
+ "test": "test_topFunction_returnType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.recordTypeAnnotation('(int')",
+   "expected": "RecordTypeAnnotation\n  leftParenthesis: (\n  positionalFields\n    RecordTypeAnnotationPositionalField\n      type: NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    RecordTypeAnnotationPositionalField\n      type: NamedType\n        name: String\n        element: dart:core::@class::String\n        type: String\n  rightParenthesis: )\n  type: (int, String)\n"
+  }
+ ]
+}

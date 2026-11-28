@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/for_element_test.dart",
+ "class": "ForElementResolutionTest_ForEachPartsWithPattern",
+ "test": "test_sync_iterable_object",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 38,
+     "length": 1,
+     "code": "diag.forInOfInvalidType",
+     "message": "The type 'Object' used in the 'for' loop must implement 'Iterable'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleForElement",
+   "expected": "ForElement\n  forKeyword: for\n  leftParenthesis: (\n  forLoopParts: ForEachPartsWithPattern\n    keyword: var\n    pattern: ParenthesizedPattern\n      leftParenthesis: (\n      pattern: DeclaredVariablePattern\n        name: a\n        declaredFragment: isPublic a@32\n          element: hasImplicitType isPublic\n            type: InvalidType\n        matchedValueType: InvalidType\n      rightParenthesis: )\n      matchedValueType: InvalidType\n    inKeyword: in\n    iterable: SimpleIdentifier\n      token: x\n      element: <testLibrary>::@function::f::@formalParameter::x\n      staticType: Object\n  rightParenthesis: )\n  body: SimpleIdentifier\n    token: a\n    element: a@32\n    staticType: InvalidType\n"
+  }
+ ]
+}

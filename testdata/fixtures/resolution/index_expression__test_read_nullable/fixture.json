@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/index_expression_test.dart",
+ "class": "IndexExpressionResolutionTest",
+ "test": "test_read_nullable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.index('a?[0]')",
+   "expected": "IndexExpression\n  target: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@function::f::@formalParameter::a\n    staticType: A?\n  question: ?\n  leftBracket: [\n  index: IntegerLiteral\n    literal: 0\n    correspondingParameter: <testLibrary>::@class::A::@method::[]::@formalParameter::index\n    staticType: int\n  rightBracket: ]\n  element: <testLibrary>::@class::A::@method::[]\n  staticType: bool?\n"
+  }
+ ]
+}

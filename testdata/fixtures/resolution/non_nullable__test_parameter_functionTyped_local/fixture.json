@@ -1,0 +1,60 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/non_nullable_test.dart",
+ "class": "NonNullableTest",
+ "test": "test_parameter_functionTyped_local",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 13,
+     "length": 2,
+     "code": "diag.unusedElement",
+     "message": "The declaration 'f1' isn't referenced."
+    },
+    {
+     "offset": 37,
+     "length": 2,
+     "code": "diag.unusedElement",
+     "message": "The declaration 'f2' isn't referenced."
+    },
+    {
+     "offset": 62,
+     "length": 2,
+     "code": "diag.unusedElement",
+     "message": "The declaration 'f3' isn't referenced."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.formalParameterList('p1')",
+   "expected": "FormalParameterList\n  leftParenthesis: (\n  parameter: RegularFormalParameter\n    type: NamedType\n      name: void\n      element: <null>\n      type: void\n    name: p1\n    functionTypedSuffix: FunctionTypedFormalParameterSuffix\n      formalParameters: FormalParameterList\n        leftParenthesis: (\n        rightParenthesis: )\n    declaredFragment: <testLibraryFragment> p1@21\n      element: isPublic\n        type: void Function()\n  rightParenthesis: )\n"
+  },
+  {
+   "kind": "resolved",
+   "query": "result.findNode.formalParameterList('p2')",
+   "expected": "FormalParameterList\n  leftParenthesis: (\n  parameter: RegularFormalParameter\n    type: NamedType\n      name: void\n      element: <null>\n      type: void\n    name: p2\n    functionTypedSuffix: FunctionTypedFormalParameterSuffix\n      formalParameters: FormalParameterList\n        leftParenthesis: (\n        rightParenthesis: )\n      question: ?\n    declaredFragment: <testLibraryFragment> p2@45\n      element: isPublic\n        type: void Function()?\n  rightParenthesis: )\n"
+  },
+  {
+   "kind": "resolved",
+   "query": "result.findNode.formalParameterList('p3')",
+   "expected": "FormalParameterList\n  leftParenthesis: (\n  leftDelimiter: {\n  parameter: RegularFormalParameter\n    type: NamedType\n      name: void\n      element: <null>\n      type: void\n    name: p3\n    functionTypedSuffix: FunctionTypedFormalParameterSuffix\n      formalParameters: FormalParameterList\n        leftParenthesis: (\n        rightParenthesis: )\n      question: ?\n    declaredFragment: <testLibraryFragment> p3@71\n      element: isPublic\n        type: void Function()?\n  rightDelimiter: }\n  rightParenthesis: )\n"
+  }
+ ]
+}

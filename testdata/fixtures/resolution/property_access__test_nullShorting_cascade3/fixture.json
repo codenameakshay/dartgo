@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/property_access_test.dart",
+ "class": "PropertyAccessResolutionTest",
+ "test": "test_nullShorting_cascade3",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleCascadeExpression",
+   "expected": "CascadeExpression\n  target: InstanceCreationExpression\n    constructorName: ConstructorName\n      type: NamedType\n        name: A\n        element: <testLibrary>::@class::A\n        type: A\n      element: <testLibrary>::@class::A::@constructor::new\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    staticType: A\n  cascadeSections\n    PropertyAccess\n      target: PropertyAccess\n        target: PropertyAccess\n          operator: ..\n          propertyName: SimpleIdentifier\n            token: foo\n            element: <testLibrary>::@class::A::@getter::foo\n            staticType: A?\n          staticType: A?\n        operator: ?.\n        propertyName: SimpleIdentifier\n          token: bar\n          element: <testLibrary>::@class::A::@getter::bar\n          staticType: A?\n        staticType: A?\n      operator: ?.\n      propertyName: SimpleIdentifier\n        token: baz\n        element: <testLibrary>::@class::A::@getter::baz\n        staticType: A?\n      staticType: A?\n  staticType: A\n"
+  }
+ ]
+}

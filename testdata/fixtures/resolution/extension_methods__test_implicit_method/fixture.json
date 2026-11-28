@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_inference/extension_methods_test.dart",
+ "class": "ExtensionMethodsTest",
+ "test": "test_implicit_method",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleMethodInvocation",
+   "expected": "MethodInvocation\n  target: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@function::f::@formalParameter::a\n    staticType: A<int>\n  operator: .\n  methodName: SimpleIdentifier\n    token: foo\n    element: SubstitutedMethodElementImpl\n      baseElement: <testLibrary>::@extension::E::@method::foo\n      substitution: {T: int, U: U}\n    staticType: Map<int, U> Function<U>(U)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      DoubleLiteral\n        literal: 1.0\n        correspondingParameter: SubstitutedFormalParameterElementImpl\n          baseElement: u@null\n          substitution: {U: double}\n        staticType: double\n    rightParenthesis: )\n  staticInvokeType: Map<int, double> Function(double)\n  staticType: Map<int, double>\n  typeArgumentTypes\n    double\n"
+  }
+ ]
+}

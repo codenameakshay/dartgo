@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/ast_rewrite_test.dart",
+ "class": "AstRewriteImplicitCallReferenceTest",
+ "test": "test_simpleIdentifier_typeVariable2_nullable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 75,
+     "length": 1,
+     "code": "diag.returnOfInvalidTypeFromFunction",
+     "message": "A value of type 'Y' can't be returned from the function 'f' because it has a return type of 'Function'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.expressionFunctionBody('y;').expression",
+   "expected": "SimpleIdentifier\n  token: y\n  element: <testLibrary>::@function::f::@formalParameter::y\n  staticType: Y\n"
+  }
+ ]
+}

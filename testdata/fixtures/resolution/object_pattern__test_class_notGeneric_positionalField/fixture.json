@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/object_pattern_test.dart",
+ "class": "ObjectPatternResolutionTest",
+ "test": "test_class_notGeneric_positionalField",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 40,
+     "length": 1,
+     "code": "diag.positionalFieldInObjectPattern",
+     "message": "Object patterns can only use named fields."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleGuardedPattern.pattern",
+   "expected": "ObjectPattern\n  type: NamedType\n    name: Object\n    element: dart:core::@class::Object\n    type: Object\n  leftParenthesis: (\n  fields\n    PatternField\n      pattern: ConstantPattern\n        expression: IntegerLiteral\n          literal: 0\n          staticType: int\n        matchedValueType: dynamic\n      element: <null>\n  rightParenthesis: )\n  matchedValueType: Object?\n"
+  }
+ ]
+}

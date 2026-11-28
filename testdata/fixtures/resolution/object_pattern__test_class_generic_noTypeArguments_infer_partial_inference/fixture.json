@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/object_pattern_test.dart",
+ "class": "ObjectPatternResolutionTest",
+ "test": "test_class_generic_noTypeArguments_infer_partial_inference",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleGuardedPattern.pattern",
+   "expected": "ObjectPattern\n  type: NamedType\n    name: C\n    element: <testLibrary>::@class::C\n    type: C<int, Set<int>>\n  leftParenthesis: (\n  rightParenthesis: )\n  matchedValueType: B<int>\n"
+  }
+ ]
+}

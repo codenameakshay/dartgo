@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/extension_type_test.dart",
+ "class": "ExtensionTypeResolutionTest",
+ "test": "test_constructor_typeName_factory_unnamed",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleConstructorDeclaration",
+   "expected": "ConstructorDeclaration\n  factoryKeyword: factory\n  typeName: SimpleIdentifier\n    token: A\n    element: <testLibrary>::@extensionType::A\n    staticType: null\n  parameters: FormalParameterList\n    leftParenthesis: (\n    rightParenthesis: )\n  body: ExpressionFunctionBody\n    functionDefinition: =>\n    expression: InstanceCreationExpression\n      constructorName: ConstructorName\n        type: NamedType\n          name: A\n          element: <testLibrary>::@extensionType::A\n          type: A\n        period: .\n        name: SimpleIdentifier\n          token: named\n          element: <testLibrary>::@extensionType::A::@constructor::named\n          staticType: null\n        element: <testLibrary>::@extensionType::A::@constructor::named\n      argumentList: ArgumentList\n        leftParenthesis: (\n        arguments\n          IntegerLiteral\n            literal: 0\n            correspondingParameter: <testLibrary>::@extensionType::A::@constructor::named::@formalParameter::it\n            staticType: int\n        rightParenthesis: )\n      staticType: A\n    semicolon: ;\n  declaredFragment: <testLibraryFragment> new@null\n    element: <testLibrary>::@extensionType::A::@constructor::new\n      type: A Function()\n"
+  }
+ ]
+}

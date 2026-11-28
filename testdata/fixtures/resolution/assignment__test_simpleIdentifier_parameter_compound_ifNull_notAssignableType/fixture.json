@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "AssignmentExpressionResolutionTest",
+ "test": "test_simpleIdentifier_parameter_compound_ifNull_notAssignableType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 35,
+     "length": 1,
+     "code": "diag.invalidAssignment",
+     "message": "A value of type 'int' can't be assigned to a variable of type 'double?'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.assignment('a ??=')",
+   "expected": "AssignmentExpression\n  leftHandSide: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@function::f::@formalParameter::a\n    staticType: null\n  operator: ??=\n  rightHandSide: SimpleIdentifier\n    token: b\n    correspondingParameter: <null>\n    element: <testLibrary>::@function::f::@formalParameter::b\n    staticType: int\n  readElement: <testLibrary>::@function::f::@formalParameter::a\n  readType: double?\n  writeElement: <testLibrary>::@function::f::@formalParameter::a\n  writeType: double?\n  element: <null>\n  staticType: num\n"
+  }
+ ]
+}

@@ -1,0 +1,43 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/class_test.dart",
+ "class": "ClassDeclarationResolutionTest",
+ "test": "test_element_allSupertypes_recursive",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 1,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 6,
+     "length": 1,
+     "code": "diag.recursiveInterfaceInheritance",
+     "message": "'A' can't be a superinterface of itself: C, B, A."
+    },
+    {
+     "offset": 27,
+     "length": 1,
+     "code": "diag.recursiveInterfaceInheritance",
+     "message": "'B' can't be a superinterface of itself: C, B, A."
+    },
+    {
+     "offset": 48,
+     "length": 1,
+     "code": "diag.recursiveInterfaceInheritance",
+     "message": "'C' can't be a superinterface of itself: C, B, A."
+    }
+   ]
+  }
+ }
+}

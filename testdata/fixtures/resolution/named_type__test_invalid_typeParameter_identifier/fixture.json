@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/named_type_test.dart",
+ "class": "NamedTypeResolutionTest",
+ "test": "test_invalid_typeParameter_identifier",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 10,
+     "length": 1,
+     "code": "diag.prefixShadowedByLocalDeclaration",
+     "message": "The prefix 'T' can't be used here because it's shadowed by a local declaration."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.namedType('T.name<int>')",
+   "expected": "NamedType\n  importPrefix: ImportPrefixReference\n    name: T\n    period: .\n    element: #E0 T\n  name: name\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  element: <null>\n  type: InvalidType\n"
+  }
+ ]
+}

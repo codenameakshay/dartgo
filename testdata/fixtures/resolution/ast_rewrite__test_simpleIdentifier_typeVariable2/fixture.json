@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/ast_rewrite_test.dart",
+ "class": "AstRewriteImplicitCallReferenceTest",
+ "test": "test_simpleIdentifier_typeVariable2",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.implicitCallReference('y;')",
+   "expected": "ImplicitCallReference\n  expression: SimpleIdentifier\n    token: y\n    element: <testLibrary>::@function::f::@formalParameter::y\n    staticType: Y\n  element: <testLibrary>::@class::A::@method::call\n  staticType: void Function()\n"
+  }
+ ]
+}

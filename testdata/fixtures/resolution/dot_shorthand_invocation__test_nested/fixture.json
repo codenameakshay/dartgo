@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/dot_shorthand_invocation_test.dart",
+ "class": "DotShorthandInvocationResolutionTest",
+ "test": "test_nested",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.dotShorthandInvocation('.memberType')",
+   "expected": "DotShorthandInvocation\n  period: .\n  memberName: SimpleIdentifier\n    token: memberType\n    element: <testLibrary>::@class::C::@method::memberType\n    staticType: C<U> Function<U, V>(U)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      DotShorthandConstructorInvocation\n        period: .\n        constructorName: SimpleIdentifier\n          token: new\n          element: SubstitutedConstructorElementImpl\n            baseElement: <testLibrary>::@class::C::@constructor::new\n            substitution: {T: C<dynamic>}\n          staticType: null\n        argumentList: ArgumentList\n          leftParenthesis: (\n          arguments\n            DotShorthandInvocation\n              period: .\n              memberName: SimpleIdentifier\n                token: member\n                element: <testLibrary>::@class::C::@method::member\n                staticType: C<int> Function()\n              argumentList: ArgumentList\n                leftParenthesis: (\n                rightParenthesis: )\n              isDotShorthand: true\n              correspondingParameter: SubstitutedFieldFormalParameterElementImpl\n                baseElement: <testLibrary>::@class::C::@constructor::new::@formalParameter::x\n                substitution: {T: C<dynamic>}\n              staticInvokeType: C<int> Function()\n              staticType: C<int>\n          rightParenthesis: )\n        isDotShorthand: true\n        correspondingParameter: SubstitutedFormalParameterElementImpl\n          baseElement: <testLibrary>::@class::C::@method::memberType::@formalParameter::u\n          substitution: {U: C<C<dynamic>>, V: dynamic}\n        staticType: C<C<dynamic>>\n    rightParenthesis: )\n  isDotShorthand: true\n  staticInvokeType: C<C<C<dynamic>>> Function(C<C<dynamic>>)\n  staticType: C<C<C<dynamic>>>\n  typeArgumentTypes\n    C<C<dynamic>>\n    dynamic\n"
+  }
+ ]
+}

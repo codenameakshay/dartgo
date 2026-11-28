@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/enum_test.dart",
+ "class": "EnumDeclarationResolutionTest",
+ "test": "test_primaryConstructor_declaringFormalParameter_default_namedRequired_final",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleEnumDeclaration",
+   "expected": "EnumDeclaration\n  enumKeyword: enum\n  namePart: PrimaryConstructorDeclaration\n    typeName: A\n    formalParameters: FormalParameterList\n      leftParenthesis: (\n      leftDelimiter: {\n      parameter: RegularFormalParameter\n        requiredKeyword: required\n        constFinalOrVarKeyword: final\n        type: NamedType\n          name: int\n          element: dart:core::@class::int\n          type: int\n        name: a\n        declaredFragment: <testLibraryFragment> a@27\n          element: isFinal isPublic\n            type: int\n            field: <testLibrary>::@enum::A::@field::a\n      rightDelimiter: }\n      rightParenthesis: )\n    declaredFragment: <testLibraryFragment> new@null\n      element: <testLibrary>::@enum::A::@constructor::new\n        type: A Function({required int a})\n  body: BlockEnumBody\n    leftBracket: {\n    constants\n      EnumConstantDeclaration\n        name: v\n        arguments: EnumConstantArguments\n          argumentList: ArgumentList\n            leftParenthesis: (\n            arguments\n              NamedArgument\n                name: a\n                colon: :\n                argumentExpression: IntegerLiteral\n                  literal: 0\n                  staticType: int\n                correspondingParameter: <testLibrary>::@enum::A::@constructor::new::@formalParameter::a\n            rightParenthesis: )\n        constructorElement: <testLibrary>::@enum::A::@constructor::new\n        declaredFragment: <testLibraryFragment> v@33\n    rightBracket: }\n  declaredFragment: <testLibraryFragment> A@5\n"
+  }
+ ]
+}

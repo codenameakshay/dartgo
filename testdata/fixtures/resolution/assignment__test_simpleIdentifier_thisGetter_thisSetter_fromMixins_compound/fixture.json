@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "AssignmentExpressionResolutionTest",
+ "test": "test_simpleIdentifier_thisGetter_thisSetter_fromMixins_compound",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.assignment('x += 2')",
+   "expected": "AssignmentExpression\n  leftHandSide: SimpleIdentifier\n    token: x\n    element: <null>\n    staticType: null\n  operator: +=\n  rightHandSide: IntegerLiteral\n    literal: 2\n    correspondingParameter: dart:core::@class::num::@method::+::@formalParameter::other\n    staticType: int\n  readElement: <testLibrary>::@mixin::M2::@getter::x\n  readType: int\n  writeElement: <testLibrary>::@mixin::M2::@setter::x\n  writeType: num\n  element: dart:core::@class::num::@method::+\n  staticType: int\n"
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/mixin_test.dart",
+ "class": "MixinDeclarationResolutionTest",
+ "test": "test_setter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleMethodDeclaration",
+   "expected": "MethodDeclaration\n  returnType: NamedType\n    name: void\n    element: <null>\n    type: void\n  propertyKeyword: set\n  name: foo\n  parameters: FormalParameterList\n    leftParenthesis: (\n    parameter: RegularFormalParameter\n      type: NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n      name: _\n      declaredFragment: <testLibraryFragment> _@29\n        element: isPrivate\n          type: int\n    rightParenthesis: )\n  body: BlockFunctionBody\n    block: Block\n      leftBracket: {\n      rightBracket: }\n  declaredFragment: <testLibraryFragment> foo@21\n    element: <testLibrary>::@mixin::M::@setter::foo\n      type: void Function(int)\n"
+  }
+ ]
+}

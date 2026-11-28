@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/is_expression_test.dart",
+ "class": "IsExpressionResolutionTest",
+ "test": "test_expression_super",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 30,
+     "length": 5,
+     "code": "diag.missingAssignableSelector",
+     "message": "Missing selector such as '.identifier' or '[0]'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleIsExpression",
+   "expected": "IsExpression\n  expression: SuperExpression\n    superKeyword: super\n    staticType: A<T>\n  isOperator: is\n  type: NamedType\n    name: T\n    element: #E0 T\n    type: T\n  staticType: bool\n"
+  }
+ ]
+}

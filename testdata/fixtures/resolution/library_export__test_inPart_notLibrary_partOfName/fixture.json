@@ -1,0 +1,39 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/library_export_test.dart",
+ "class": "ExportDirectiveResolutionTest",
+ "test": "test_inPart_notLibrary_partOfName",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/a.dart",
+   "lib/b.dart"
+  ],
+  "expected": {
+   "lib/b.dart": [
+    {
+     "offset": 25,
+     "length": 8,
+     "code": "diag.exportOfNonLibrary",
+     "message": "The exported library 'c.dart' can't have a part-of directive."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.export('c.dart')",
+   "expected": "ExportDirective\n  exportKeyword: export\n  uri: SimpleStringLiteral\n    literal: 'c.dart'\n  semicolon: ;\n  libraryExport: LibraryExport\n    uri: DirectiveUriWithSource\n      source: package:test/c.dart\n"
+  }
+ ]
+}

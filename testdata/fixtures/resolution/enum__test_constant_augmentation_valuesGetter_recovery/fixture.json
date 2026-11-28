@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/enum_test.dart",
+ "class": "EnumDeclarationResolutionTest",
+ "test": "test_constant_augmentation_valuesGetter_recovery",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 52,
+     "length": 6,
+     "code": "diag.valuesDeclarationInEnum",
+     "message": "A member named 'values' can't be declared in an enum."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.unit",
+   "expected": "CompilationUnit\n  declarations\n    EnumDeclaration\n      enumKeyword: enum\n      namePart: NameWithTypeParameters\n        typeName: A\n      body: BlockEnumBody\n        leftBracket: {\n        constants\n          EnumConstantDeclaration\n            name: v1\n            constructorElement: <testLibrary>::@enum::A::@constructor::new\n            declaredFragment: <testLibraryFragment> v1@11\n        rightBracket: }\n      declaredFragment: <testLibraryFragment> A@5\n    EnumDeclaration\n      augmentKeyword: augment\n      enumKeyword: enum\n      namePart: NameWithTypeParameters\n        typeName: A\n      body: BlockEnumBody\n        leftBracket: {\n        semicolon: ;\n        members\n          MethodDeclaration\n            modifierKeyword: static\n            returnType: NamedType\n              name: int\n              element: dart:core::@class::int\n              type: int\n            propertyKeyword: get\n            name: values\n            body: ExpressionFunctionBody\n              functionDefinition: =>\n              expression: IntegerLiteral\n                literal: 0\n                staticType: int\n              semicolon: ;\n            declaredFragment: <testLibraryFragment> values@52\n              element: <testLibrary>::@enum::A::@getter::values#1\n                type: int Function()\n        rightBracket: }\n      declaredFragment: <testLibraryFragment> A@30\n    EnumDeclaration\n      augmentKeyword: augment\n      enumKeyword: enum\n      namePart: NameWithTypeParameters\n        typeName: A\n      body: BlockEnumBody\n        leftBracket: {\n        constants\n          EnumConstantDeclaration\n            name: v2\n            constructorElement: <testLibrary>::@enum::A::@constructor::new\n            declaredFragment: <testLibraryFragment> v2@87\n        rightBracket: }\n      declaredFragment: <testLibraryFragment> A@81\n    FunctionDeclaration\n      returnType: NamedType\n        name: void\n        element: <null>\n        type: void\n      name: f\n      functionExpression: FunctionExpression\n        parameters: FormalParameterList\n          leftParenthesis: (\n          rightParenthesis: )\n        body: BlockFunctionBody\n          block: Block\n            leftBracket: {\n            statements\n              ExpressionStatement\n                expression: PrefixedIdentifier\n                  prefix: SimpleIdentifier\n                    token: A\n                    element: <testLibrary>::@enum::A\n                    staticType: null\n                  period: .\n                  identifier: SimpleIdentifier\n                    token: values\n                    element: <testLibrary>::@enum::A::@getter::values\n                    staticType: List<A>\n                  element: <testLibrary>::@enum::A::@getter::values\n                  staticType: List<A>\n                semicolon: ;\n            rightBracket: }\n        declaredFragment: <testLibraryFragment> f@98\n          element: <testLibrary>::@function::f\n            type: void Function()\n        staticType: void Function()\n      declaredFragment: <testLibraryFragment> f@98\n        element: <testLibrary>::@function::f\n          type: void Function()\n"
+  }
+ ]
+}

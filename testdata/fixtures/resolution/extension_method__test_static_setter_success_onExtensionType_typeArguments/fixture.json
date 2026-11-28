@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/extension_method_test.dart",
+ "class": "ExtensionMethodsExternalReferenceTest",
+ "test": "test_static_setter_success_onExtensionType_typeArguments",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.assignment('A.foo = 0')",
+   "expected": "AssignmentExpression\n  leftHandSide: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: A\n      element: <testLibrary>::@extensionType::A\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: foo\n      element: <null>\n      staticType: null\n    element: <null>\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 0\n    correspondingParameter: <testLibrary>::@extension::E::@setter::foo::@formalParameter::value\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <testLibrary>::@extension::E::@setter::foo\n  writeType: int\n  element: <null>\n  staticType: int\n"
+  }
+ ]
+}

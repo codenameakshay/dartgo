@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/instance_creation_test.dart",
+ "class": "InstanceCreationExpressionResolutionTest_WithoutConstructorTearoffs",
+ "test": "test_unnamedViaNew",
+ "language": "2.14",
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 40,
+     "length": 3,
+     "code": "diag.experimentNotEnabled",
+     "message": "This requires the 'constructor-tearoffs' language feature to be enabled."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.instanceCreation('A.new(0)')",
+   "expected": "InstanceCreationExpression\n  constructorName: ConstructorName\n    type: NamedType\n      name: A\n      element: <testLibrary>::@class::A\n      type: A\n    period: .\n    name: SimpleIdentifier\n      token: new\n      element: <testLibrary>::@class::A::@constructor::new\n      staticType: null\n    element: <testLibrary>::@class::A::@constructor::new\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: <testLibrary>::@class::A::@constructor::new::@formalParameter::a\n        staticType: int\n    rightParenthesis: )\n  staticType: A\n"
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_inference/collection_elements_test.dart",
+ "class": "SpreadElementTest",
+ "test": "test_map_downward",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleMethodInvocation",
+   "expected": "MethodInvocation\n  methodName: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@function::a\n    staticType: T Function<T>()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: Map<String, int> Function()\n  staticType: Map<String, int>\n  typeArgumentTypes\n    Map<String, int>\n"
+  }
+ ]
+}

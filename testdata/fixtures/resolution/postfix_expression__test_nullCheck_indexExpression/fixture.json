@@ -1,0 +1,34 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/postfix_expression_test.dart",
+ "class": "PostfixExpressionResolutionTest",
+ "test": "test_nullCheck_indexExpression",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.index('a[')",
+   "expected": "IndexExpression\n  target: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@function::f::@formalParameter::a\n    staticType: Map<String, int>\n  leftBracket: [\n  index: SimpleStringLiteral\n    literal: 'foo'\n  rightBracket: ]\n  element: SubstitutedMethodElementImpl\n    baseElement: dart:core::@class::Map::@method::[]\n    substitution: {K: String, V: int}\n  staticType: int?\n"
+  },
+  {
+   "kind": "resolved",
+   "query": "result.findNode.postfix(']!')",
+   "expected": "PostfixExpression\n  operand: IndexExpression\n    target: SimpleIdentifier\n      token: a\n      element: <testLibrary>::@function::f::@formalParameter::a\n      staticType: Map<String, int>\n    leftBracket: [\n    index: SimpleStringLiteral\n      literal: 'foo'\n    rightBracket: ]\n    element: SubstitutedMethodElementImpl\n      baseElement: dart:core::@class::Map::@method::[]\n      substitution: {K: String, V: int}\n    staticType: int?\n  operator: !\n  element: <null>\n  staticType: int\n"
+  }
+ ]
+}

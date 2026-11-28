@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/prefix_expression_test.dart",
+ "class": "PrefixExpressionResolutionTest",
+ "test": "test_plusPlus_prefixedIdentifier_instance",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.prefix('++')",
+   "expected": "PrefixExpression\n  operator: ++\n  operand: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: a\n      element: <testLibrary>::@function::f::@formalParameter::a\n      staticType: A\n    period: .\n    identifier: SimpleIdentifier\n      token: x\n      element: <null>\n      staticType: null\n    element: <null>\n    staticType: null\n  readElement: <testLibrary>::@class::A::@getter::x\n  readType: int\n  writeElement: <testLibrary>::@class::A::@setter::x\n  writeType: int\n  element: dart:core::@class::num::@method::+\n  staticType: int\n"
+  }
+ ]
+}

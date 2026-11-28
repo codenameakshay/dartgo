@@ -1,0 +1,22 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_typed_formal_parameter_test.dart",
+ "class": "FunctionTypedFormalParameterResolutionTest",
+ "test": "test_simple",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.firstFormalParameter",
+   "expected": "RegularFormalParameter\n  type: NamedType\n    name: void\n    element: <null>\n    type: void\n  name: p\n  functionTypedSuffix: FunctionTypedFormalParameterSuffix\n    formalParameters: FormalParameterList\n      leftParenthesis: (\n      parameter: RegularFormalParameter\n        type: NamedType\n          name: int\n          element: dart:core::@class::int\n          type: int\n        name: a\n        declaredFragment: <testLibraryFragment> a@18\n          element: isPublic\n            type: int\n      rightParenthesis: )\n  declaredFragment: <testLibraryFragment> p@12\n    element: isPublic\n      type: void Function(int)\n"
+  }
+ ]
+}

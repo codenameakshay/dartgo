@@ -1,0 +1,31 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/pattern_variable_declaration_statement_test.dart",
+ "class": "PatternVariableDeclarationStatementResolutionTest",
+ "test": "test_var_withKeyword_final",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 18,
+     "length": 5,
+     "code": "diag.variablePatternKeywordInDeclarationContext",
+     "message": "Variable patterns in declaration context can't specify 'var' or 'final' keyword."
+    }
+   ]
+  }
+ }
+}

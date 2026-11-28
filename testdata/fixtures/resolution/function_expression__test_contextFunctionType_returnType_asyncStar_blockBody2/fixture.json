@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_inference/function_expression_test.dart",
+ "class": "FunctionExpressionTest",
+ "test": "test_contextFunctionType_returnType_asyncStar_blockBody2",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.functionExpression('() async')",
+   "expected": "FunctionExpression\n  parameters: FormalParameterList\n    leftParenthesis: (\n    rightParenthesis: )\n  body: BlockFunctionBody\n    keyword: async\n    star: *\n    block: Block\n      leftBracket: {\n      statements\n        YieldStatement\n          yieldKeyword: yield\n          expression: MethodInvocation\n            methodName: SimpleIdentifier\n              token: foo\n              element: <testLibrary>::@function::foo\n              staticType: T Function<T>()\n            argumentList: ArgumentList\n              leftParenthesis: (\n              rightParenthesis: )\n            staticInvokeType: int Function()\n            staticType: int\n            typeArgumentTypes\n              int\n          semicolon: ;\n      rightBracket: }\n  declaredFragment: <testLibraryFragment> null@null\n    element: null@null\n      type: Stream<int> Function()\n  staticType: Stream<int> Function()\n"
+  }
+ ]
+}

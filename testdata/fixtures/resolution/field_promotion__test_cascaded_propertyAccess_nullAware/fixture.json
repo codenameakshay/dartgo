@@ -1,0 +1,34 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/field_promotion_test.dart",
+ "class": "FieldPromotionTest",
+ "test": "test_cascaded_propertyAccess_nullAware",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.propertyAccess('_field.toString')",
+   "expected": "PropertyAccess\n  operator: ..\n  propertyName: SimpleIdentifier\n    token: _field\n    element: <testLibrary>::@class::C::@getter::_field\n    staticType: Object\n  staticType: Object\n"
+  },
+  {
+   "kind": "resolved",
+   "query": "result.findNode.propertyAccess('c?._field')",
+   "expected": "PropertyAccess\n  target: SimpleIdentifier\n    token: c\n    element: <testLibrary>::@function::f::@formalParameter::c\n    staticType: C?\n  operator: ?.\n  propertyName: SimpleIdentifier\n    token: _field\n    element: <testLibrary>::@class::C::@getter::_field\n    staticType: Object?\n  staticType: Object?\n"
+  }
+ ]
+}

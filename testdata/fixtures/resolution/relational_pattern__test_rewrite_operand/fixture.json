@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/relational_pattern_test.dart",
+ "class": "RelationalPatternResolutionTest",
+ "test": "test_rewrite_operand",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 57,
+     "length": 3,
+     "code": "diag.nonConstantRelationalPatternExpression",
+     "message": "The relational pattern expression must be a constant."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleGuardedPattern.pattern",
+   "expected": "RelationalPattern\n  operator: ==\n  operand: FunctionExpressionInvocation\n    function: SimpleIdentifier\n      token: a\n      element: <testLibrary>::@function::f::@formalParameter::a\n      staticType: int Function()\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    element: <null>\n    staticInvokeType: int Function()\n    staticType: int\n  element: dart:core::@class::Object::@method::==\n  matchedValueType: dynamic\n"
+  }
+ ]
+}

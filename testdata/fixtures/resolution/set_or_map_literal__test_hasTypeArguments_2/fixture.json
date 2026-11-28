@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/set_or_map_literal_test.dart",
+ "class": "SetOrMapLiteralResolutionTest",
+ "test": "test_hasTypeArguments_2",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleSetOrMapLiteral",
+   "expected": "SetOrMapLiteral\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n      NamedType\n        name: String\n        element: dart:core::@class::String\n        type: String\n    rightBracket: >\n  leftBracket: {\n  rightBracket: }\n  isMap: true\n  staticType: Map<int, String>\n"
+  }
+ ]
+}

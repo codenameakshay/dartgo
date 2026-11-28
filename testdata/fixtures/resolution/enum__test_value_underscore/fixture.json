@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/enum_test.dart",
+ "class": "EnumDeclarationResolutionTest",
+ "test": "test_value_underscore",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singlePropertyAccess",
+   "expected": "PropertyAccess\n  target: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: E\n      element: <testLibrary>::@enum::E\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: _\n      element: <testLibrary>::@enum::E::@getter::_\n      staticType: E\n    element: <testLibrary>::@enum::E::@getter::_\n    staticType: E\n  operator: .\n  propertyName: SimpleIdentifier\n    token: index\n    element: dart:core::@class::Enum::@getter::index\n    staticType: int\n  staticType: int\n"
+  }
+ ]
+}

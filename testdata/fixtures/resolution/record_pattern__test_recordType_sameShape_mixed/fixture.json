@@ -1,0 +1,50 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/record_pattern_test.dart",
+ "class": "RecordPatternResolutionTest",
+ "test": "test_recordType_sameShape_mixed",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 69,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'a' isn't used."
+    },
+    {
+     "offset": 81,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'b' isn't used."
+    },
+    {
+     "offset": 88,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'c' isn't used."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleGuardedPattern.pattern",
+   "expected": "RecordPattern\n  leftParenthesis: (\n  fields\n    PatternField\n      pattern: DeclaredVariablePattern\n        keyword: var\n        name: a\n        declaredFragment: isPublic a@69\n          element: hasImplicitType isPublic\n            type: int\n        matchedValueType: int\n      element: <null>\n    PatternField\n      name: PatternFieldName\n        name: foo\n        colon: :\n      pattern: DeclaredVariablePattern\n        keyword: var\n        name: b\n        declaredFragment: isPublic b@81\n          element: hasImplicitType isPublic\n            type: String\n        matchedValueType: String\n      element: <null>\n    PatternField\n      pattern: DeclaredVariablePattern\n        keyword: var\n        name: c\n        declaredFragment: isPublic c@88\n          element: hasImplicitType isPublic\n            type: double\n        matchedValueType: double\n      element: <null>\n  rightParenthesis: )\n  matchedValueType: (int, double, {String foo})\n"
+  }
+ ]
+}

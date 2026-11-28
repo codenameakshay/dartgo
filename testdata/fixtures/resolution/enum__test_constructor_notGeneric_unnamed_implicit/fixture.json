@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/enum_test.dart",
+ "class": "EnumDeclarationResolutionTest",
+ "test": "test_constructor_notGeneric_unnamed_implicit",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.enumConstantDeclaration('v\\n')",
+   "expected": "EnumConstantDeclaration\n  name: v\n  constructorElement: <testLibrary>::@enum::E::@constructor::new\n  declaredFragment: <testLibraryFragment> v@11\n"
+  }
+ ]
+}

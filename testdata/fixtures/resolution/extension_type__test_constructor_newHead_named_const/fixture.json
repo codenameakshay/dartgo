@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/extension_type_test.dart",
+ "class": "ExtensionTypeResolutionTest",
+ "test": "test_constructor_newHead_named_const",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleConstructorDeclaration",
+   "expected": "ConstructorDeclaration\n  constKeyword: const\n  newKeyword: new\n  name: named\n  parameters: FormalParameterList\n    leftParenthesis: (\n    rightParenthesis: )\n  separator: :\n  initializers\n    ConstructorFieldInitializer\n      thisKeyword: this\n      period: .\n      fieldName: SimpleIdentifier\n        token: it\n        element: <testLibrary>::@extensionType::A::@field::it\n        staticType: null\n      equals: =\n      expression: IntegerLiteral\n        literal: 0\n        staticType: int\n  body: EmptyFunctionBody\n    semicolon: ;\n  declaredFragment: <testLibraryFragment> named@39\n    element: <testLibrary>::@extensionType::A::@constructor::named\n      type: A Function()\n"
+  }
+ ]
+}

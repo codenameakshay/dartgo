@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/for_element_test.dart",
+ "class": "ForElementResolutionTest_ForEachPartsWithPattern",
+ "test": "test_sync_iterable_contextType_patternVariable_typed",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleForElement",
+   "expected": "ForElement\n  forKeyword: for\n  leftParenthesis: (\n  forLoopParts: ForEachPartsWithPattern\n    keyword: var\n    pattern: ParenthesizedPattern\n      leftParenthesis: (\n      pattern: DeclaredVariablePattern\n        type: NamedType\n          name: int\n          element: dart:core::@class::int\n          type: int\n        name: a\n        declaredFragment: isPublic a@28\n          element: isPublic\n            type: int\n        matchedValueType: int\n      rightParenthesis: )\n      matchedValueType: int\n    inKeyword: in\n    iterable: MethodInvocation\n      methodName: SimpleIdentifier\n        token: g\n        element: <testLibrary>::@function::g\n        staticType: T Function<T>()\n      argumentList: ArgumentList\n        leftParenthesis: (\n        rightParenthesis: )\n      staticInvokeType: Iterable<int> Function()\n      staticType: Iterable<int>\n      typeArgumentTypes\n        Iterable<int>\n  rightParenthesis: )\n  body: SimpleIdentifier\n    token: a\n    element: a@28\n    staticType: int\n"
+  }
+ ]
+}

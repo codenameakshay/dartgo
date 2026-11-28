@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/class_test.dart",
+ "class": "ClassDeclarationResolutionTest",
+ "test": "test_primaryInitializerScope_fieldInitializer_instance_declaringFormal",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleFieldDeclaration",
+   "expected": "FieldDeclaration\n  fields: VariableDeclarationList\n    keyword: var\n    variables\n      VariableDeclaration\n        name: bar\n        equals: =\n        initializer: SimpleIdentifier\n          token: foo\n          element: <testLibrary>::@class::A::@constructor::new::@formalParameter::foo\n          staticType: int\n        declaredFragment: <testLibraryFragment> bar@31\n  semicolon: ;\n  declaredFragment: <null>\n"
+  }
+ ]
+}

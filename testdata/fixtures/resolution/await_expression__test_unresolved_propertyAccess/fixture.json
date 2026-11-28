@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/await_expression_test.dart",
+ "class": "AwaitExpressionResolutionTest",
+ "test": "test_unresolved_propertyAccess",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 34,
+     "length": 10,
+     "code": "diag.undefinedGetter",
+     "message": "The getter 'unresolved' isn't defined for the type 'bool'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleAwaitExpression",
+   "expected": "AwaitExpression\n  awaitKeyword: await\n  expression: PropertyAccess\n    target: PropertyAccess\n      target: IntegerLiteral\n        literal: 0\n        staticType: int\n      operator: .\n      propertyName: SimpleIdentifier\n        token: isEven\n        element: dart:core::@class::int::@getter::isEven\n        staticType: bool\n      staticType: bool\n    operator: .\n    propertyName: SimpleIdentifier\n      token: unresolved\n      element: <null>\n      staticType: InvalidType\n    staticType: InvalidType\n  staticType: InvalidType\n"
+  }
+ ]
+}

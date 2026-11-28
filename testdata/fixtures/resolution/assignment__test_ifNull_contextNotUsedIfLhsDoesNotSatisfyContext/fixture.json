@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "InferenceUpdate3Test",
+ "test": "test_ifNull_contextNotUsedIfLhsDoesNotSatisfyContext",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.assignment('o2 ??= i')",
+   "expected": "AssignmentExpression\n  leftHandSide: SimpleIdentifier\n    token: o2\n    element: <testLibrary>::@function::f::@formalParameter::o2\n    staticType: null\n  operator: ??=\n  rightHandSide: SimpleIdentifier\n    token: i\n    correspondingParameter: <null>\n    element: <testLibrary>::@function::f::@formalParameter::i\n    staticType: int?\n  readElement: <testLibrary>::@function::f::@formalParameter::o2\n  readType: double?\n  writeElement: <testLibrary>::@function::f::@formalParameter::o2\n  writeType: Object?\n  element: <null>\n  staticType: num?\n"
+  }
+ ]
+}

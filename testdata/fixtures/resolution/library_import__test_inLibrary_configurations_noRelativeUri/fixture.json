@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/library_import_test.dart",
+ "class": "ImportDirectiveResolutionTest",
+ "test": "test_inLibrary_configurations_noRelativeUri",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.configuration('if (')",
+   "expected": "Configuration\n  ifKeyword: if\n  leftParenthesis: (\n  name: DottedName\n    tokens\n      x\n  rightParenthesis: )\n  uri: SimpleStringLiteral\n    literal: ':net'\n  resolvedUri: DirectiveUriWithRelativeUriString\n    relativeUriString: :net\n"
+  }
+ ]
+}

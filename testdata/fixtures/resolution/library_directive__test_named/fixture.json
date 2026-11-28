@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/library_directive_test.dart",
+ "class": "LibraryDirectiveResolutionTest",
+ "test": "test_named",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleLibraryDirective",
+   "expected": "LibraryDirective\n  libraryKeyword: library\n  name: DottedName\n    tokens\n      foo\n      .\n      bar\n  semicolon: ;\n  element: <testLibrary>\n"
+  }
+ ]
+}

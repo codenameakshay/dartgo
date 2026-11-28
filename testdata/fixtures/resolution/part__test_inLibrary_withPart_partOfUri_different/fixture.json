@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/part_test.dart",
+ "class": "PartDirectiveResolutionTest",
+ "test": "test_inLibrary_withPart_partOfUri_different",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 5,
+     "length": 8,
+     "code": "diag.partOfDifferentLibrary",
+     "message": "Expected this library to be part of 'package:test/test.dart', not 'package:test/a.dart'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singlePartDirective",
+   "expected": "PartDirective\n  partKeyword: part\n  uri: SimpleStringLiteral\n    literal: 'a.dart'\n  semicolon: ;\n  partInclude: PartInclude\n    uri: DirectiveUriWithSource\n      source: package:test/a.dart\n"
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_topLevelFunction_notGeneric_arguments_named",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleMethodInvocation",
+   "expected": "MethodInvocation\n  methodName: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@function::foo\n    staticType: void Function(int, {required bool b})\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: <testLibrary>::@function::foo::@formalParameter::a\n        staticType: int\n      NamedArgument\n        name: b\n        colon: :\n        argumentExpression: BooleanLiteral\n          literal: true\n          staticType: bool\n        correspondingParameter: <testLibrary>::@function::foo::@formalParameter::b\n    rightParenthesis: )\n  staticInvokeType: void Function(int, {required bool b})\n  staticType: void\n"
+  }
+ ]
+}

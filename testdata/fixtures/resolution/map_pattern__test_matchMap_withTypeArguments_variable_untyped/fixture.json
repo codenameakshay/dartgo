@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/map_pattern_test.dart",
+ "class": "MapPatternResolutionTest",
+ "test": "test_matchMap_withTypeArguments_variable_untyped",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 62,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'a' isn't used."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleGuardedPattern.pattern",
+   "expected": "MapPattern\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: bool\n        element: dart:core::@class::bool\n        type: bool\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  leftBracket: {\n  elements\n    MapPatternEntry\n      key: BooleanLiteral\n        literal: true\n        staticType: bool\n      separator: :\n      value: DeclaredVariablePattern\n        keyword: var\n        name: a\n        declaredFragment: isPublic a@62\n          element: hasImplicitType isPublic\n            type: int\n        matchedValueType: int\n  rightBracket: }\n  matchedValueType: Map<bool, num>\n  requiredType: Map<bool, int>\n"
+  }
+ ]
+}

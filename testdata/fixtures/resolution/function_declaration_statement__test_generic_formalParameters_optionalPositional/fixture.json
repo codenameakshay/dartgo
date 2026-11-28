@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_declaration_statement_test.dart",
+ "class": "FunctionDeclarationStatementResolutionTest",
+ "test": "test_generic_formalParameters_optionalPositional",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 18,
+     "length": 1,
+     "code": "diag.unusedElement",
+     "message": "The declaration 'g' isn't referenced."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleFunctionDeclarationStatement",
+   "expected": "FunctionDeclarationStatement\n  functionDeclaration: FunctionDeclaration\n    returnType: NamedType\n      name: void\n      element: <null>\n      type: void\n    name: g\n    functionExpression: FunctionExpression\n      typeParameters: TypeParameterList\n        leftBracket: <\n        typeParameters\n          TypeParameter\n            name: T\n            declaredFragment: <testLibraryFragment> T@20\n              defaultType: dynamic\n        rightBracket: >\n      parameters: FormalParameterList\n        leftParenthesis: (\n        leftDelimiter: [\n        parameter: RegularFormalParameter\n          type: NamedType\n            name: T\n            question: ?\n            element: #E0 T\n            type: T?\n          name: a\n          declaredFragment: <testLibraryFragment> a@27\n            element: isPublic\n              type: T?\n        rightDelimiter: ]\n        rightParenthesis: )\n      body: BlockFunctionBody\n        block: Block\n          leftBracket: {\n          rightBracket: }\n      declaredFragment: <testLibraryFragment> g@18\n        element: g@18\n          type: void Function<T>([T?])\n      staticType: void Function<T>([T?])\n    declaredFragment: <testLibraryFragment> g@18\n      element: g@18\n        type: void Function<T>([T?])\n"
+  }
+ ]
+}

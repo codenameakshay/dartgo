@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/enum_test.dart",
+ "class": "EnumDeclarationResolutionTest",
+ "test": "test_primaryConstructor_hasTypeParameters_named",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleEnumDeclaration",
+   "expected": "EnumDeclaration\n  enumKeyword: enum\n  namePart: PrimaryConstructorDeclaration\n    typeName: A\n    typeParameters: TypeParameterList\n      leftBracket: <\n      typeParameters\n        TypeParameter\n          name: T\n          declaredFragment: <testLibraryFragment> T@7\n            defaultType: dynamic\n      rightBracket: >\n    constructorName: PrimaryConstructorName\n      period: .\n      name: named\n    formalParameters: FormalParameterList\n      leftParenthesis: (\n      parameter: RegularFormalParameter\n        type: NamedType\n          name: T\n          element: #E0 T\n          type: T\n        name: t\n        declaredFragment: <testLibraryFragment> t@18\n          element: isPublic\n            type: T\n      rightParenthesis: )\n    declaredFragment: <testLibraryFragment> named@10\n      element: <testLibrary>::@enum::A::@constructor::named\n        type: A<T> Function(T)\n  body: BlockEnumBody\n    leftBracket: {\n    constants\n      EnumConstantDeclaration\n        name: v\n        arguments: EnumConstantArguments\n          constructorSelector: ConstructorSelector\n            period: .\n            name: SimpleIdentifier\n              token: named\n              element: <null>\n              staticType: null\n          argumentList: ArgumentList\n            leftParenthesis: (\n            arguments\n              IntegerLiteral\n                literal: 0\n                correspondingParameter: SubstitutedFormalParameterElementImpl\n                  baseElement: <testLibrary>::@enum::A::@constructor::named::@formalParameter::t\n                  substitution: {T: int}\n                staticType: int\n            rightParenthesis: )\n        constructorElement: SubstitutedConstructorElementImpl\n          baseElement: <testLibrary>::@enum::A::@constructor::named\n          substitution: {T: int}\n        declaredFragment: <testLibraryFragment> v@23\n    rightBracket: }\n  declaredFragment: <testLibraryFragment> A@5\n"
+  }
+ ]
+}

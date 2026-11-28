@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/property_access_test.dart",
+ "class": "PropertyAccessResolutionTest",
+ "test": "test_implicitCall_tearOff_nullable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 85,
+     "length": 5,
+     "code": "diag.returnOfInvalidTypeFromFunction",
+     "message": "A value of type 'A?' can't be returned from the function 'foo' because it has a return type of 'int Function()'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.simple('a; // ref')",
+   "expected": "SimpleIdentifier\n  token: a\n  element: <testLibrary>::@class::B::@getter::a\n  staticType: A?\n"
+  }
+ ]
+}

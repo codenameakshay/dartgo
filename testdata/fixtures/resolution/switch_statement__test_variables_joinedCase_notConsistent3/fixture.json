@@ -1,0 +1,50 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/switch_statement_test.dart",
+ "class": "SwitchStatementResolutionTest",
+ "test": "test_variables_joinedCase_notConsistent3",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 95,
+     "length": 1,
+     "code": "diag.patternVariableSharedCaseScopeNotAllCases",
+     "message": "The variable 'a' is available in some, but not all cases that share this body."
+    },
+    {
+     "offset": 104,
+     "length": 1,
+     "code": "diag.patternVariableSharedCaseScopeNotAllCases",
+     "message": "The variable 'b' is available in some, but not all cases that share this body."
+    },
+    {
+     "offset": 113,
+     "length": 1,
+     "code": "diag.patternVariableSharedCaseScopeNotAllCases",
+     "message": "The variable 'c' is available in some, but not all cases that share this body."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.switchStatement('switch')",
+   "expected": "SwitchStatement\n  switchKeyword: switch\n  leftParenthesis: (\n  expression: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: Object?\n  rightParenthesis: )\n  leftBracket: {\n  members\n    SwitchPatternCase\n      keyword: case\n      guardedPattern: GuardedPattern\n        pattern: DeclaredVariablePattern\n          type: NamedType\n            name: int\n            element: dart:core::@class::int\n            type: int\n          name: a\n          declaredFragment: isPublic a@48\n            element: isPublic\n              type: int\n          matchedValueType: Object?\n      colon: :\n    SwitchPatternCase\n      keyword: case\n      guardedPattern: GuardedPattern\n        pattern: DeclaredVariablePattern\n          type: NamedType\n            name: double\n            element: dart:core::@class::double\n            type: double\n          name: b\n          declaredFragment: isPublic b@67\n            element: isPublic\n              type: double\n          matchedValueType: Object?\n      colon: :\n    SwitchPatternCase\n      keyword: case\n      guardedPattern: GuardedPattern\n        pattern: DeclaredVariablePattern\n          type: NamedType\n            name: String\n            element: dart:core::@class::String\n            type: String\n          name: c\n          declaredFragment: isPublic c@86\n            element: isPublic\n              type: String\n          matchedValueType: Object?\n      colon: :\n      statements\n        ExpressionStatement\n          expression: SimpleIdentifier\n            token: a\n            element: a@null\n            staticType: int\n          semicolon: ;\n        ExpressionStatement\n          expression: SimpleIdentifier\n            token: b\n            element: b@null\n            staticType: double\n          semicolon: ;\n        ExpressionStatement\n          expression: SimpleIdentifier\n            token: c\n            element: c@null\n            staticType: String\n          semicolon: ;\n  rightBracket: }\n"
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/record_literal_test.dart",
+ "class": "RecordLiteralResolutionTest",
+ "test": "test_language219_zeroFields",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 26,
+     "length": 1,
+     "code": "diag.experimentNotEnabled",
+     "message": "This requires the 'records' language feature to be enabled."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleVariableDeclaration",
+   "expected": "VariableDeclaration\n  name: x\n  equals: =\n  initializer: ParenthesizedExpression\n    leftParenthesis: (\n    expression: SimpleIdentifier\n      token: <empty> <synthetic>\n      element: <null>\n      staticType: InvalidType\n    rightParenthesis: )\n    staticType: InvalidType\n  declaredFragment: <testLibraryFragment> x@22\n"
+  }
+ ]
+}

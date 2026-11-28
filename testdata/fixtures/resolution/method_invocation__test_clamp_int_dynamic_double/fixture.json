@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_clamp_int_dynamic_double",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodInvocation('clamp')",
+   "expected": "MethodInvocation\n  target: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@function::f::@formalParameter::a\n    staticType: int\n  operator: .\n  methodName: SimpleIdentifier\n    token: clamp\n    element: dart:core::@class::num::@method::clamp\n    staticType: num Function(num, num)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      SimpleIdentifier\n        token: b\n        correspondingParameter: dart:core::@class::num::@method::clamp::@formalParameter::lowerLimit\n        element: <testLibrary>::@function::f::@formalParameter::b\n        staticType: dynamic\n      SimpleIdentifier\n        token: c\n        correspondingParameter: dart:core::@class::num::@method::clamp::@formalParameter::upperLimit\n        element: <testLibrary>::@function::f::@formalParameter::c\n        staticType: double\n    rightParenthesis: )\n  staticInvokeType: num Function(num, num)\n  staticType: num\n"
+  }
+ ]
+}

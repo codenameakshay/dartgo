@@ -1,0 +1,44 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/if_statement_test.dart",
+ "class": "IfStatementResolutionTest",
+ "test": "test_caseClause_variables_scope_logicalOr",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 56,
+     "length": 1,
+     "code": "diag.missingVariablePattern",
+     "message": "Variable pattern 'a' is missing in this branch of the logical-or pattern."
+    },
+    {
+     "offset": 56,
+     "length": 1,
+     "code": "diag.referencedBeforeDeclaration",
+     "message": "Local variable 'a' can't be referenced before it is declared."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleIfStatement",
+   "expected": "IfStatement\n  ifKeyword: if\n  leftParenthesis: (\n  expression: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: Object?\n  caseClause: CaseClause\n    caseKeyword: case\n    guardedPattern: GuardedPattern\n      pattern: LogicalOrPattern\n        leftOperand: DeclaredVariablePattern\n          type: NamedType\n            name: bool\n            element: dart:core::@class::bool\n            type: bool\n          name: a\n          declaredFragment: isPublic a@51\n            element: isPublic\n              type: bool\n          matchedValueType: Object?\n        operator: ||\n        rightOperand: ConstantPattern\n          expression: SimpleIdentifier\n            token: a\n            element: a@null\n            staticType: InvalidType\n          matchedValueType: Object?\n        matchedValueType: Object?\n      whenClause: WhenClause\n        whenKeyword: when\n        expression: SimpleIdentifier\n          token: a\n          element: a@null\n          staticType: bool\n  rightParenthesis: )\n  thenStatement: Block\n    leftBracket: {\n    statements\n      ExpressionStatement\n        expression: SimpleIdentifier\n          token: a\n          element: a@null\n          staticType: bool\n        semicolon: ;\n    rightBracket: }\n  elseKeyword: else\n  elseStatement: Block\n    leftBracket: {\n    statements\n      ExpressionStatement\n        expression: SimpleIdentifier\n          token: a\n          element: <testLibrary>::@getter::a\n          staticType: int\n        semicolon: ;\n    rightBracket: }\n"
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/is_expression_test.dart",
+ "class": "IsExpressionResolutionTest",
+ "test": "test_isNot",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleIsExpression",
+   "expected": "IsExpression\n  expression: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@function::f::@formalParameter::a\n    staticType: Object?\n  isOperator: is\n  notOperator: !\n  type: NamedType\n    name: int\n    element: dart:core::@class::int\n    type: int\n  staticType: bool\n"
+  }
+ ]
+}

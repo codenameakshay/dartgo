@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/switch_statement_test.dart",
+ "class": "SwitchStatementResolutionTest_Language219",
+ "test": "test_mergeCases",
+ "language": "2.19",
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.switchStatement('switch')",
+   "expected": "SwitchStatement\n  switchKeyword: switch\n  leftParenthesis: (\n  expression: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: Object?\n  rightParenthesis: )\n  leftBracket: {\n  members\n    SwitchCase\n      keyword: case\n      expression: IntegerLiteral\n        literal: 0\n        staticType: int\n      colon: :\n    SwitchCase\n      keyword: case\n      expression: IntegerLiteral\n        literal: 1\n        staticType: int\n      colon: :\n      statements\n        BreakStatement\n          breakKeyword: break\n          semicolon: ;\n    SwitchCase\n      keyword: case\n      expression: IntegerLiteral\n        literal: 2\n        staticType: int\n      colon: :\n      statements\n        BreakStatement\n          breakKeyword: break\n          semicolon: ;\n  rightBracket: }\n"
+  }
+ ]
+}

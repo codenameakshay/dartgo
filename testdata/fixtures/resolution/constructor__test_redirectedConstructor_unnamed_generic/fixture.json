@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/constructor_test.dart",
+ "class": "ConstructorDeclarationResolutionTest",
+ "test": "test_redirectedConstructor_unnamed_generic",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.constructorDeclaration('factory B')",
+   "expected": "ConstructorDeclaration\n  factoryKeyword: factory\n  typeName: SimpleIdentifier\n    token: B\n    element: <testLibrary>::@class::B\n    staticType: null\n  period: .\n  name: named\n  parameters: FormalParameterList\n    leftParenthesis: (\n    rightParenthesis: )\n  separator: =\n  redirectedConstructor: ConstructorName\n    type: NamedType\n      name: A\n      typeArguments: TypeArgumentList\n        leftBracket: <\n        arguments\n          NamedType\n            name: U\n            element: #E0 U\n            type: U\n        rightBracket: >\n      element: <testLibrary>::@class::A\n      type: A<U>\n    element: SubstitutedConstructorElementImpl\n      baseElement: <testLibrary>::@class::A::@constructor::new\n      substitution: {T: U}\n  body: EmptyFunctionBody\n    semicolon: ;\n  declaredFragment: <testLibraryFragment> named@64\n    element: <testLibrary>::@class::B::@constructor::named\n      type: B<U> Function()\n"
+  }
+ ]
+}

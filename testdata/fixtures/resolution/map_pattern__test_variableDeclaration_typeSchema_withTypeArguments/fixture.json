@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/map_pattern_test.dart",
+ "class": "MapPatternResolutionTest",
+ "test": "test_variableDeclaration_typeSchema_withTypeArguments",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 35,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'a' isn't used."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singlePatternVariableDeclaration",
+   "expected": "PatternVariableDeclaration\n  keyword: var\n  pattern: MapPattern\n    typeArguments: TypeArgumentList\n      leftBracket: <\n      arguments\n        NamedType\n          name: bool\n          element: dart:core::@class::bool\n          type: bool\n        NamedType\n          name: int\n          element: dart:core::@class::int\n          type: int\n      rightBracket: >\n    leftBracket: {\n    elements\n      MapPatternEntry\n        key: BooleanLiteral\n          literal: true\n          staticType: bool\n        separator: :\n        value: DeclaredVariablePattern\n          name: a\n          declaredFragment: isPublic a@35\n            element: hasImplicitType isPublic\n              type: int\n          matchedValueType: int\n    rightBracket: }\n    matchedValueType: Map<bool, int>\n    requiredType: Map<bool, int>\n  equals: =\n  expression: MethodInvocation\n    methodName: SimpleIdentifier\n      token: g\n      element: <testLibrary>::@function::g\n      staticType: T Function<T>()\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    staticInvokeType: Map<bool, int> Function()\n    staticType: Map<bool, int>\n    typeArgumentTypes\n      Map<bool, int>\n  patternTypeSchema: Map<bool, int>\n"
+  }
+ ]
+}

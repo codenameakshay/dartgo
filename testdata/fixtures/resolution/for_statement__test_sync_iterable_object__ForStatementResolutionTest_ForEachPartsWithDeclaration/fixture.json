@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/for_statement_test.dart",
+ "class": "ForStatementResolutionTest_ForEachPartsWithDeclaration",
+ "test": "test_sync_iterable_object",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 40,
+     "length": 6,
+     "code": "diag.forInOfInvalidType",
+     "message": "The type 'Object' used in the 'for' loop must implement 'Iterable'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleForStatement",
+   "expected": "ForStatement\n  forKeyword: for\n  leftParenthesis: (\n  forLoopParts: ForEachPartsWithDeclaration\n    loopVariable: DeclaredIdentifier\n      keyword: var\n      name: v\n      declaredFragment: isPublic v@35\n        element: hasImplicitType isPublic\n          type: InvalidType\n    inKeyword: in\n    iterable: SimpleIdentifier\n      token: values\n      element: <testLibrary>::@function::f::@formalParameter::values\n      staticType: Object\n  rightParenthesis: )\n  body: Block\n    leftBracket: {\n    statements\n      ExpressionStatement\n        expression: SimpleIdentifier\n          token: v\n          element: v@35\n          staticType: InvalidType\n        semicolon: ;\n    rightBracket: }\n"
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_declaration_statement_test.dart",
+ "class": "FunctionDeclarationStatementResolutionTest",
+ "test": "test_generic",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 15,
+     "length": 1,
+     "code": "diag.unusedElement",
+     "message": "The declaration 'g' isn't referenced."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleFunctionDeclarationStatement",
+   "expected": "FunctionDeclarationStatement\n  functionDeclaration: FunctionDeclaration\n    returnType: NamedType\n      name: T\n      element: #E0 T\n      type: T\n    name: g\n    functionExpression: FunctionExpression\n      typeParameters: TypeParameterList\n        leftBracket: <\n        typeParameters\n          TypeParameter\n            name: T\n            declaredFragment: <testLibraryFragment> T@17\n              defaultType: dynamic\n          TypeParameter\n            name: U\n            declaredFragment: <testLibraryFragment> U@20\n              defaultType: dynamic\n        rightBracket: >\n      parameters: FormalParameterList\n        leftParenthesis: (\n        parameter: RegularFormalParameter\n          type: NamedType\n            name: T\n            element: #E0 T\n            type: T\n          name: a\n          declaredFragment: <testLibraryFragment> a@25\n            element: isPublic\n              type: T\n        parameter: RegularFormalParameter\n          type: NamedType\n            name: U\n            element: #E1 U\n            type: U\n          name: b\n          declaredFragment: <testLibraryFragment> b@30\n            element: isPublic\n              type: U\n        rightParenthesis: )\n      body: ExpressionFunctionBody\n        functionDefinition: =>\n        expression: SimpleIdentifier\n          token: a\n          element: a@25\n          staticType: T\n        semicolon: ;\n      declaredFragment: <testLibraryFragment> g@15\n        element: g@15\n          type: T Function<T, U>(T, U)\n      staticType: T Function<T, U>(T, U)\n    declaredFragment: <testLibraryFragment> g@15\n      element: g@15\n        type: T Function<T, U>(T, U)\n"
+  }
+ ]
+}
