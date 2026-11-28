@@ -2,8 +2,6 @@ package libgraph
 
 import (
 	"crypto/md5"
-	"io"
-	"os"
 	"path/filepath"
 	"runtime"
 	"sort"
@@ -181,10 +179,11 @@ func (c *Context) OptionsFor(path string) *project.Options {
 type Graph struct {
 	Ctx *Context
 
-	mu     sync.Mutex
-	byPath map[string]*File
-	wg     sync.WaitGroup
-	sem    chan struct{}
+	mu       sync.Mutex
+	byPath   map[string]*File
+	resolved sync.Map // URI string -> resolvedURI
+	wg       sync.WaitGroup
+	sem      chan struct{}
 
 	statMu sync.Mutex
 	Stats  Stats
@@ -250,12 +249,24 @@ func (g *Graph) spawn(f *File) {
 	}()
 }
 
+type resolvedURI struct {
+	path string
+	ok   bool
+}
+
+// fileForURI resolves a URI once: most directives name the same few thousand files,
+// and each resolution stats the disk.
 func (g *Graph) fileForURI(abs project.URI) *File {
-	path, ok := g.Ctx.SF.ForURI(abs)
-	if !ok {
-		return nil
+	key := abs.String()
+	r, loaded := g.resolved.Load(key)
+	if !loaded {
+		path, ok := g.Ctx.SF.ForURI(abs)
+		r, _ = g.resolved.LoadOrStore(key, resolvedURI{path, ok})
 	}
-	return g.Add(path)
+	if res := r.(resolvedURI); res.ok {
+		return g.Add(res.path)
+	}
+	return nil
 }
 
 func (g *Graph) findPackage(f *File) *project.Package {
@@ -365,42 +376,6 @@ func fullDirectives(data []byte, fs, restricted *features.FeatureSet, lang proje
 		u = extract(res.Unit)
 	}
 	return u, res.Version.Override
-}
-
-// readSource reads the file into *buf, growing it when needed. The result is only
-// valid until the buffer is reused.
-func readSource(path string, buf *[]byte) ([]byte, error) {
-	f, err := os.OpenFile(path, sourceOpenFlags, 0)
-	if err != nil {
-		return nil, err
-	}
-	defer f.Close()
-	info, err := f.Stat()
-	if err != nil {
-		return nil, err
-	}
-	if !info.Mode().IsRegular() {
-		return nil, os.ErrInvalid
-	}
-	b := (*buf)[:0]
-	if size := int(info.Size()) + 512; cap(b) < size {
-		b = make([]byte, 0, size)
-	}
-	for {
-		if len(b) == cap(b) {
-			b = append(b, 0)[:len(b)]
-		}
-		n, err := f.Read(b[len(b):cap(b)])
-		b = b[:len(b)+n]
-		if err == io.EOF {
-			break
-		}
-		if err != nil {
-			return nil, err
-		}
-	}
-	*buf = b
-	return b, nil
 }
 
 func (g *Graph) dirURI(f *File, s *string) DirURI {
