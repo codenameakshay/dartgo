@@ -175,6 +175,7 @@ type job struct {
 	path, display string
 	fo            format.Options
 	src, out      string
+	snapshot      *fileSnapshot
 	err           error
 	grp           *group
 	prev          *job          // earlier job for the same file: wait until it has been written
@@ -373,7 +374,7 @@ func (r *runner) formatStdin(stdin io.Reader, name string) {
 	out, err := FormatNamed(src, name, r.resolve(name, name))
 	switch {
 	case err == nil:
-		r.afterFile("", display, src, out)
+		r.afterFile(nil, display, src, out)
 	case syntaxMessage(err) != "":
 		r.errf("%s\n", syntaxMessage(err))
 		r.exit = 65
@@ -430,7 +431,7 @@ func (r *runner) formatPaths(paths []string) {
 		go func() {
 			defer wg.Done()
 			for j := range next {
-				j.format()
+				j.format(r.o.output == "write")
 				close(j.done)
 			}
 		}()
@@ -465,26 +466,37 @@ func resolvedPath(path string) (string, error) {
 	return filepath.Abs(target)
 }
 
-func (j *job) format() {
+func (j *job) format(writing bool) {
 	if j.prev != nil {
 		<-j.prev.emitted // the same path was given twice: dart reads it after writing it
 	}
-	data, err := os.ReadFile(j.path)
-	if err == nil && !utf8.Valid(data) {
+	var raw string
+	var err error
+	if writing {
+		j.snapshot, err = snapshotFile(j.path)
+		if err == nil {
+			raw = j.snapshot.raw
+		}
+	} else {
+		var data []byte
+		data, err = os.ReadFile(j.path)
+		raw = string(data)
+	}
+	if err == nil && !utf8.ValidString(raw) {
 		err = fmt.Errorf("FileSystemException: Failed to decode data using encoding 'utf-8', path = '%s'", j.path)
 	}
 	if err != nil {
 		j.err = err
 		return
 	}
-	j.src = astbuilder.Decode(data)
+	j.src = strings.TrimPrefix(raw, "\ufeff")
 	j.out, j.err = FormatNamed(j.src, j.path, j.fo)
 }
 
 func (r *runner) emit(j *job) {
 	defer close(j.emitted)
 	if j.err == nil {
-		r.afterFile(j.path, j.display, j.src, j.out)
+		r.afterFile(j, j.display, j.src, j.out)
 		return
 	}
 	j.grp.failed = true
@@ -496,8 +508,8 @@ func (r *runner) emit(j *job) {
 }
 
 // afterFile is FormatterOptions.afterFile: summary counts, writing, showing, exit code.
-// path is "" for stdin.
-func (r *runner) afterFile(path, display, src, out string) {
+// j is nil for stdin.
+func (r *runner) afterFile(j *job, display, src, out string) {
 	changed := src != out
 	r.files++
 	if changed {
@@ -506,7 +518,12 @@ func (r *runner) afterFile(path, display, src, out string) {
 	overwritten := false
 	if changed && r.o.output == "write" {
 		overwritten = true
-		if err := os.WriteFile(path, []byte(out), 0o666); err != nil {
+		if err := j.snapshot.replace(j.path, out); err != nil {
+			if errors.Is(err, errSourceChanged) || errors.Is(err, errUnsafeReplacement) {
+				j.grp.failed = true
+				r.errf("Could not overwrite %s: %v\n", display, err)
+				return
+			}
 			var errno syscall.Errno
 			text := err.Error()
 			if errors.As(err, &errno) {
