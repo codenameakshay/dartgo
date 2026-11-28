@@ -320,7 +320,7 @@ func Run(args []string, stdin *os.File, stdout, stderr io.Writer) int {
 	r.cache = newConfigCache(r.errf)
 	start := time.Now()
 	if len(p.rest) == 0 {
-		r.formatStdin(stdin, p.opt("stdin-name", ""))
+		r.formatStdin(stdin, p.opt("stdin-name", ""), p.was("stdin-name"))
 		return r.exit
 	}
 	r.formatPaths(p.rest)
@@ -368,14 +368,17 @@ func (r *runner) resolve(file, display string) format.Options {
 	return fo
 }
 
-func (r *runner) formatStdin(stdin io.Reader, name string) {
+func (r *runner) formatStdin(stdin io.Reader, name string, named bool) {
 	data, _ := io.ReadAll(stdin)
 	src := astbuilder.Decode(data)
 	display := name
-	if display == "" {
+	configPath := name
+	if !named {
 		display = "stdin"
+	} else if name == "" {
+		name, configPath = ".", "stdin"
 	}
-	out, err := FormatNamed(src, name, r.resolve(name, name))
+	out, err := FormatNamed(src, name, r.resolve(configPath, display))
 	switch {
 	case err == nil:
 		r.afterFile(nil, nil, display, src, out)
