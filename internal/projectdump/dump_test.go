@@ -71,6 +71,9 @@ func TestDumpFacts(t *testing.T) {
 		"exists=false",
 		"link package:prt/orphan_uri_known.dart recovered=true units=[\"package:prt/orphan_uri_known.dart\"]",
 		"link package:prt/lib_a.dart recovered=false units=[\"package:prt/lib_a.dart\",\"package:prt/a_part1.dart\",\"package:prt/nested_part.dart\",\"package:prt/z_order.dart\",\"package:prt/a_order.dart\"",
+		`detail "package:prt/orphan_invalid_uri.dart" part-of uri=not-a-uri`,
+		`detail "package:prt/orphan_no_string.dart" part-of uri=no-string`,
+		`detail "package:prt/orphan_uri_known.dart" part-of uri=file("not_part.dart","package:prt/not_part.dart")`,
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("dump lacks %q", want)

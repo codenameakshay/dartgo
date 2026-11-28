@@ -671,16 +671,23 @@ void _dumpSchedule(StringBuffer out, List<LibraryCycle> cycles) {
 
 String _uriDetail(FileState file, DirectiveUri uri) {
   return switch (uri) {
-    DirectiveUriWithUri(:final relativeUri) =>
-      '${switch (uri) {
+    DirectiveUriWithUri(:final relativeUri) => _resolvedUriDetail(
+      file,
+      relativeUri,
+      switch (uri) {
         DirectiveUriWithFile() => 'file',
         DirectiveUriWithInSummarySource() => 'summary',
         _ => 'unresolved',
-      }}(${q(ppText(relativeUri.toString()))},'
-          '${q(ppText(uriCache.resolveRelative(file.uri, relativeUri).toString()))})',
+      },
+    ),
     DirectiveUriWithString() => 'not-a-uri',
     DirectiveUriWithoutString() => 'no-string',
   };
+}
+
+String _resolvedUriDetail(FileState file, Uri relativeUri, String status) {
+  final absolute = uriCache.resolveRelative(file.uri, relativeUri);
+  return '$status(${q(ppText(relativeUri.toString()))},${q(ppText(absolute.toString()))})';
 }
 
 String _sdkAccess(FileState owner, DirectiveUri uri, bool isExport) {
@@ -708,6 +715,15 @@ void _dumpDirectiveDetails(
   for (final file in files) {
     final kind = file.kind;
     final owner = kind.library?.file ?? file;
+    if (kind is PartOfUriFileKind) {
+      final written = kind.unlinked.uri;
+      final relative = written == null ? null : uriCache.tryParse(written);
+      final resolution = relative != null
+          ? _resolvedUriDetail(file, relative,
+              kind is PartOfUriKnownFileKind ? 'file' : 'unresolved')
+          : (written == null ? 'no-string' : 'not-a-uri');
+      out.write('    detail ${q(fileUri(file.uri))} part-of uri=$resolution\n');
+    }
     void detail(
       String keyword,
       int i,

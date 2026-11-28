@@ -620,6 +620,9 @@ func dumpDirectiveDetails(b *strings.Builder, p Paths, g *libgraph.Graph, files 
 	}
 	for _, f := range files {
 		owner := g.AnalysisLibraryOf(f)
+		if f.PartOf != nil {
+			fmt.Fprintf(b, "    detail %s part-of uri=%s\n", q(p.FileURI(f.URI)), uri(*f.PartOf))
+		}
 		for _, group := range []struct {
 			name string
 			list []*libgraph.DirectiveState
