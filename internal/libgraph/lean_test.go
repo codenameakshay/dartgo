@@ -339,3 +339,28 @@ func TestLeanDamage(t *testing.T) {
 }
 
 func validUTF8(b []byte) bool { return strings.ToValidUTF8(string(b), "") == string(b) }
+
+func TestLateDirectiveSkipsCommentLines(t *testing.T) {
+	fs := features.Latest()
+	for _, c := range []struct {
+		rest string
+		want bool
+	}{
+		{"\nclass A {}\n// import 'x.dart';\n/// part of the library\n", false},
+		{"\nclass A {}\n/*\n * import 'x.dart';\n */\n", false},
+		{"\nclass A {}\n/* note\n */ import 'x.dart';\n", true},
+		{"\nclass A {}\nimport 'x.dart';\n", true},
+		{"\nclass A {}\n@deprecated\nimport 'x.dart';\n", true},
+		{"\nclass A {}\nimport ;\n", true},
+		{"\nclass A { void f() { import 'x.dart'; } }\n", false},
+		{"\nvoid f({String? library}) => g(library: library, part: 1);\n", false},
+		{"\nclass A { // import\n", true},
+		{"\nfinal x = a.import;\nclass B {}\n", false},
+		{"\nlibrary foo;\n", true},
+		{"\npart of 'a.dart';\n", true},
+	} {
+		if got := lateDirective(c.rest, fs); got != c.want {
+			t.Errorf("lateDirective(%q) = %v, want %v", c.rest, got, c.want)
+		}
+	}
+}
