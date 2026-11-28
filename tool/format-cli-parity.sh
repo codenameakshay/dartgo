@@ -88,6 +88,8 @@ base_opts_pkg_missing() { base; w .dart_tool/package_config.json '{"configVersio
 base_opts_yaml_invalid() { base; w analysis_options.yaml 'formatter: [unclosed\n  page_width: 40\n'; cp "$IN/comma.dart" c.dart; }
 base_opts_yaml_dupkey() { base; w analysis_options.yaml 'formatter:\n  page_width: 40\nformatter:\n  page_width: 50\n'; cp "$IN/comma.dart" c.dart; }
 base_opts_yaml_multidoc() { base; w analysis_options.yaml 'formatter:\n  page_width: 40\n---\nformatter:\n  page_width: 50\n'; cp "$IN/comma.dart" c.dart; }
+base_opts_yaml_warning() { base; w analysis_options.yaml '%YAML 1.3\n---\nformatter: {page_width: 40}\n'; cp "$IN/comma.dart" c.dart; }
+base_opts_yaml_unknown_directive() { base; w analysis_options.yaml '%FOO bar\n---\nformatter: {page_width: 40}\n'; }
 base_opts_yaml_empty() { base; w analysis_options.yaml ''; cp "$IN/comma.dart" c.dart; }
 base_opts_yaml_scalar() { base; w analysis_options.yaml 'just a string\n'; cp "$IN/comma.dart" c.dart; }
 base_opts_bom() { base; w analysis_options.yaml '\357\273\277formatter:\n  page_width: 40\n'; cp "$IN/comma.dart" c.dart; }
@@ -375,6 +377,8 @@ t cfg_include_package_missing base_opts_pkg_missing 'fmt -o show c.dart'
 t cfg_yaml_invalid base_opts_yaml_invalid 'fmt -o show c.dart' handoff stack
 t cfg_yaml_duplicate_key base_opts_yaml_dupkey 'fmt -o show c.dart' handoff stack
 t cfg_yaml_two_documents base_opts_yaml_multidoc 'fmt -o show c.dart' handoff stack
+t cfg_yaml_directive_warning base_opts_yaml_warning 'fmt -o json c.dart' handoff
+t cfg_yaml_directive_warning_stdin base_opts_yaml_unknown_directive 'fmt --stdin-name=a.dart -o json < "$U"' handoff
 t cfg_yaml_empty base_opts_yaml_empty 'fmt -o show c.dart'
 t cfg_yaml_scalar base_opts_yaml_scalar 'fmt -o show c.dart'
 t cfg_yaml_bom base_opts_bom 'fmt -o show c.dart'

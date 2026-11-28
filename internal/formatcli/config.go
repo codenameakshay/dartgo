@@ -198,9 +198,17 @@ func (c *configCache) readAnalysisOptions(path string, resolve func(string) stri
 			c.failedReads[path] = true
 			c.stderr("Warning: Couldn't read file \"%s\".\n", path)
 		}
-	} else if doc, err = project.ParseYAMLNode(string(data)); err != nil {
-		c.needHandoff("invalid YAML in " + path)
-		return emptyMap(), nil
+	} else {
+		var warned bool
+		doc, warned, err = project.ParseYAMLNodeWithWarnings(string(data))
+		if err != nil {
+			c.needHandoff("invalid YAML in " + path)
+			return emptyMap(), nil
+		}
+		if warned {
+			c.needHandoff("YAML directive warning in " + path)
+			return emptyMap(), nil
+		}
 	}
 	if doc == nil || doc.Kind != project.MapNode {
 		return emptyMap(), nil

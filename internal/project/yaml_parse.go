@@ -402,6 +402,9 @@ func (p *yparser) processDirectives() {
 			if t.major != 1 || t.minor == 0 {
 				t.start.failMessage("Incompatible YAML document. This parser only supports YAML 1.1 and 1.2.")
 			}
+			if t.minor > 2 {
+				p.s.warned = true
+			}
 			sawVersion = true
 		} else {
 			if _, dup := p.tagDirectives[t.handle]; dup {
@@ -427,9 +430,9 @@ type yloader struct {
 
 // loadYAML loads the stream's only document like package:yaml's loadYamlNode.
 // It returns nil for a stream with no document.
-func loadYAML(src string) (n *Node, err error) {
+func loadYAML(s *yscanner) (n *Node, err error) {
 	l := &yloader{
-		p:       &yparser{s: newYScanner(src), tagDirectives: map[string]string{}},
+		p:       &yparser{s: s, tagDirectives: map[string]string{}},
 		aliases: map[string]*Node{},
 		active:  map[string]bool{},
 	}

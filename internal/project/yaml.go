@@ -204,11 +204,20 @@ func ParseYAML(src string) (any, error) {
 // throws. A stream with no document gives a nil node. Aliases share their node;
 // expanding more than 16384 nodes through aliases is an error.
 func ParseYAMLNode(src string) (*Node, error) {
+	node, _, err := ParseYAMLNodeWithWarnings(src)
+	return node, err
+}
+
+// ParseYAMLNodeWithWarnings also reports whether package:yaml would emit a
+// directive warning while loading the document.
+func ParseYAMLNodeWithWarnings(src string) (*Node, bool, error) {
 	if !utf8.ValidString(src) {
-		return nil, fmt.Errorf("invalid UTF-8 in YAML")
+		return nil, false, fmt.Errorf("invalid UTF-8 in YAML")
 	}
 	// Dart's UTF-8 decoder drops a leading BOM when the file is read.
-	return loadYAML(strings.TrimPrefix(src, "\ufeff"))
+	scanner := newYScanner(strings.TrimPrefix(src, "\ufeff"))
+	node, err := loadYAML(scanner)
+	return node, scanner.warned, err
 }
 
 func scalarNode(v any) *Node { return &Node{Kind: ScalarNode, Value: v} }
