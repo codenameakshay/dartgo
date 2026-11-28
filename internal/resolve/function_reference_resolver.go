@@ -5,11 +5,7 @@
 package resolve
 
 import (
-	"github.com/codenameakshay/dartgo/internal/ast"
-	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
-	"github.com/codenameakshay/dartgo/internal/scanner"
-	"github.com/codenameakshay/dartgo/internal/typeinfer"
 )
 
 type FunctionReferenceResolver interface {
@@ -120,7 +116,7 @@ func (this *functionReferenceResolverObj) _checkTypeArguments(typeArgumentList T
 		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), target.WrongNumberOfTypeArgumentsError(len(typeArgumentList.Arguments().Slice()), len(typeParameters)).At(typeArgumentList))
 		return rtFilled[TypeImpl](len(typeParameters), DynamicTypeImpl_instance)
 	} else {
-		return rtCopy(rtTodo[[]TypeImpl]("core method NodeList.map"))
+		return typesOrThrow(typeArgumentList.Arguments())
 	}
 }
 
@@ -200,7 +196,7 @@ func (this *functionReferenceResolverObj) _resolve(name *string, node FunctionRe
 func (this *functionReferenceResolverObj) _resolveAsImplicitCallReference(node FunctionReferenceImpl, callMethod MethodElement) {
 	var callMethodType FunctionType = callMethod.Type()
 	var typeArgumentTypes []TypeImpl = this.self._checkTypeArguments(rtAsNil[TypeArgumentListImpl](node.TypeArguments()), rtPtr(MethodElement_CALL_METHOD_NAME), callMethodType.TypeParameters(), NewInvocationTargetExecutableElement(callMethod))
-	var callReference ImplicitCallReferenceImpl = NewImplicitCallReferenceImpl(callMethod, node.Function().(ASTExpressionImpl), rtConvSlice[DartType, TypeImpl](typeArgumentTypes), rtAsNil[TypeArgumentListImpl](node.TypeArguments()))
+	var callReference ImplicitCallReferenceImpl = NewImplicitCallReferenceImpl(callMethod, node.Function().(ASTExpressionImpl), rtConvSlice[DartType](typeArgumentTypes), rtAsNil[TypeArgumentListImpl](node.TypeArguments()))
 	this.f__resolver.ReplaceExpression(node, callReference, nil)
 	var instantiatedType FunctionType = callMethodType.Instantiate(rtConvSlice[DartType, TypeImpl](typeArgumentTypes))
 	recordStaticType(callReference, instantiatedType, this.f__resolver)
@@ -257,7 +253,7 @@ func (this *functionReferenceResolverObj) _resolvePrefixedIdentifierFunction(nod
 	this.f__resolver.AnalyzeExpression(function, this.f__resolver.TypeOps().UnknownType(), false, false, false)
 	this.f__resolver.PopRewrite()
 	var propertyType TypeImpl = ExpressionImplExtension_typeOrThrow(function)
-	if rtIs[ExtensionElement](function.Element()) {
+	if rtIs[ExtensionElement](identifierElement(function)) {
 		recordStaticType(node, InvalidTypeImpl_instance, this.f__resolver)
 		return
 	}
@@ -287,7 +283,7 @@ func (this *functionReferenceResolverObj) _resolvePrefixedIdentifierFunction(nod
 		if rtIs[PrefixElement](_s146) {
 			var prefixElement PrefixElement = _s146.(PrefixElement)
 			{
-				_s147 := function.Element()
+				_s147 := identifierElement(function)
 				_ = _s147
 				if _s147 != nil {
 					var functionElement Element = _s147

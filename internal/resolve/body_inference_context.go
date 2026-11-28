@@ -5,11 +5,8 @@
 package resolve
 
 import (
-	"github.com/codenameakshay/dartgo/internal/ast"
 	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
-	"github.com/codenameakshay/dartgo/internal/scanner"
-	"github.com/codenameakshay/dartgo/internal/typeinfer"
 )
 
 type BodyInferenceContext interface {
@@ -44,13 +41,14 @@ type bodyInferenceContextObj struct {
 	f_mayCompleteNormally bool
 }
 
-func (this *bodyInferenceContextObj) is_BodyInferenceContext()    {}
-func (this *bodyInferenceContextObj) _typeSystem() TypeSystemImpl { return this.f__typeSystem }
-func (this *bodyInferenceContextObj) IsAsync() bool               { return this.f_isAsync }
-func (this *bodyInferenceContextObj) IsGenerator() bool           { return this.f_isGenerator }
-func (this *bodyInferenceContextObj) ImposedType() TypeImpl       { return this.f_imposedType }
-func (this *bodyInferenceContextObj) ContextType() TypeImpl       { return this.f_contextType }
-func (this *bodyInferenceContextObj) _returnTypes() []DartType    { return this.f__returnTypes }
+func (this *bodyInferenceContextObj) is_BodyInferenceContext()       {}
+func (this *bodyInferenceContextObj) Is_SharedBodyInferenceContext() {}
+func (this *bodyInferenceContextObj) _typeSystem() TypeSystemImpl    { return this.f__typeSystem }
+func (this *bodyInferenceContextObj) IsAsync() bool                  { return this.f_isAsync }
+func (this *bodyInferenceContextObj) IsGenerator() bool              { return this.f_isGenerator }
+func (this *bodyInferenceContextObj) ImposedType() TypeImpl          { return this.f_imposedType }
+func (this *bodyInferenceContextObj) ContextType() TypeImpl          { return this.f_contextType }
+func (this *bodyInferenceContextObj) _returnTypes() []DartType       { return this.f__returnTypes }
 func (this *bodyInferenceContextObj) set_returnTypes(v []DartType) {
 	rtAssertMutable(this.self)
 	this.f__returnTypes = rtClip(v)
@@ -221,7 +219,7 @@ func BodyInferenceContext__contextTypeForImposed(typeSystem TypeSystemImpl, node
 			return elementType
 		}
 	}
-	if node.IsGenerator() && node.IsSynchronous() {
+	if node.IsGenerator() && !node.IsAsynchronous() {
 		var elementType TypeImpl = BodyInferenceContext__argumentOf(unionFreeImposedType, typeSystem.TypeProvider().IterableElement().(ClassElementImpl))
 		if elementType != nil {
 			return elementType

@@ -5,11 +5,8 @@
 package resolve
 
 import (
-	"github.com/codenameakshay/dartgo/internal/ast"
 	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
-	"github.com/codenameakshay/dartgo/internal/scanner"
-	"github.com/codenameakshay/dartgo/internal/typeinfer"
 )
 
 type FunctionExpressionInvocationResolver interface {
@@ -161,7 +158,7 @@ func (this *functionExpressionInvocationResolverObj) _unresolved(node FunctionEx
 func FunctionExpressionInvocationResolver__setExplicitTypeArgumentTypes(node FunctionExpressionInvocationImpl) {
 	var typeArguments TypeArgumentListImpl = rtAsNil[TypeArgumentListImpl](node.TypeArguments())
 	if typeArguments != nil {
-		node.SetTypeArgumentTypes(rtCopy(rtTodo[[]TypeImpl]("core method NodeListImpl.map")))
+		node.SetTypeArgumentTypes(typesOrThrow(typeArguments.Arguments()))
 	} else {
 		node.SetTypeArgumentTypes([]TypeImpl{})
 	}

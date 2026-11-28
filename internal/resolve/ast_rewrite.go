@@ -5,11 +5,7 @@
 package resolve
 
 import (
-	"github.com/codenameakshay/dartgo/internal/ast"
-	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
-	"github.com/codenameakshay/dartgo/internal/scanner"
-	"github.com/codenameakshay/dartgo/internal/typeinfer"
 )
 
 type AstRewriter interface {
@@ -275,7 +271,7 @@ func (this *astRewriterObj) _instanceCreation_prefix_type_name(classElement Inte
 	}
 	var typeArguments TypeArgumentListImpl = rtAsNil[TypeArgumentListImpl](node.TypeArguments())
 	if typeArguments != nil {
-		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, WrongNumberOfTypeArgumentsConstructor.WithArguments()(typeNameIdentifier.String(), constructorIdentifier.Name()).At(typeArguments))
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, WrongNumberOfTypeArgumentsConstructor.WithArguments()(typeNameIdentifier.Name(), constructorIdentifier.Name()).At(typeArguments))
 	}
 	var typeName NamedTypeImpl = NewNamedTypeImpl(NewImportPrefixReferenceImpl(typeNameIdentifier.Prefix().Token(), typeNameIdentifier.Period()), typeNameIdentifier.Identifier().Token(), nil, typeArguments)
 	var constructorName ConstructorNameImpl = NewConstructorNameImpl(constructorIdentifier, node.Operator(), typeName)

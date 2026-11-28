@@ -5,11 +5,8 @@
 package resolve
 
 import (
-	"github.com/codenameakshay/dartgo/internal/ast"
 	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
-	"github.com/codenameakshay/dartgo/internal/scanner"
-	"github.com/codenameakshay/dartgo/internal/typeinfer"
 )
 
 type PropertyElementResolver interface {
@@ -109,10 +106,10 @@ func (this *propertyElementResolverObj) ResolveIndexExpression(hasRead bool, has
 	var target ASTExpressionImpl = node.RealTarget().(ASTExpressionImpl)
 	if rtIs[ExtensionOverrideImpl](target) {
 		var result ExtensionResolutionResult = this.self._extensionResolver().GetOverrideMember(target.(ExtensionOverrideImpl), "[]")
-		if hasRead && result.Getter2() == nil && result != ExtensionResolutionError_ambiguous {
+		if hasRead && result.Getter2() == nil && result != ExtensionResolutionResult(ExtensionResolutionError_ambiguous) {
 			this.self._reportUnresolvedIndex(node, UndefinedExtensionOperator.WithArguments()((*target.(ExtensionOverrideImpl).Element().(ExtensionElementImpl).Name()), "[]"))
 		}
-		if hasWrite && result.Setter2() == nil && result != ExtensionResolutionError_ambiguous {
+		if hasWrite && result.Setter2() == nil && result != ExtensionResolutionResult(ExtensionResolutionError_ambiguous) {
 			this.self._reportUnresolvedIndex(node, UndefinedExtensionOperator.WithArguments()((*target.(ExtensionOverrideImpl).Element().(ExtensionElementImpl).Name()), "[]="))
 		}
 		return this.self._toIndexResult(result, false, hasRead, hasWrite)
@@ -225,7 +222,7 @@ func (this *propertyElementResolverObj) ResolveSimpleIdentifier(hasRead bool, ha
 					var flow FlowAnalysis[ASTAstNodeImpl, StatementImpl, ASTExpressionImpl, PromotableElementImpl] = _s245
 					_d246 := flow.PropertyGet(ThisPropertyTarget_singleton, node.Name(), readElementRequested.(InternalPropertyAccessorElement), NewSharedTypeView(unpromotedType))
 					_ = _d246
-					var wrappedPromotedType SharedTypeView = _d246.F0
+					var wrappedPromotedType *SharedTypeView = _d246.F0
 					var expressionInfo ExpressionInfo = _d246.F1
 					this.f__resolver.FlowAnalysis().StoreExpressionInfo(node, expressionInfo)
 					getType = func() TypeImpl {
@@ -384,10 +381,10 @@ func (this *propertyElementResolverObj) _resolve(hasRead bool, hasWrite bool, is
 					if isCascaded {
 						return any(CascadePropertyTarget_singleton).(PropertyTarget[ASTExpressionImpl])
 					}
-					return NewExpressionPropertyTarget(this.f__resolver.FlowAnalysis().GetExpressionInfo(target))
+					return NewExpressionPropertyTarget[ASTExpressionImpl](this.f__resolver.FlowAnalysis().GetExpressionInfo(target))
 				}(), propertyName.Name(), result.Getter2(), NewSharedTypeView(unpromotedType))
 				_ = _d255
-				var wrappedPromotedType SharedTypeView = _d255.F0
+				var wrappedPromotedType *SharedTypeView = _d255.F0
 				var expressionInfo ExpressionInfo = _d255.F1
 				this.f__resolver.FlowAnalysis().StoreExpressionInfo(func() ASTExpressionImpl {
 					if _v256 := originalNode; _v256 != nil {
@@ -620,7 +617,7 @@ func (this *propertyElementResolverObj) _resolveTargetSuperExpression(hasRead bo
 					var flow FlowAnalysis[ASTAstNodeImpl, StatementImpl, ASTExpressionImpl, PromotableElementImpl] = _s260
 					_d261 := flow.PropertyGet(SuperPropertyTarget_singleton, propertyName.Name(), readElement, NewSharedTypeView(unpromotedType))
 					_ = _d261
-					var wrappedPromotedType SharedTypeView = _d261.F0
+					var wrappedPromotedType *SharedTypeView = _d261.F0
 					var expressionInfo ExpressionInfo = _d261.F1
 					this.f__resolver.FlowAnalysis().StoreExpressionInfo(node, expressionInfo)
 					getType = func() TypeImpl {

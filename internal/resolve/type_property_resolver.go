@@ -5,11 +5,8 @@
 package resolve
 
 import (
-	"github.com/codenameakshay/dartgo/internal/ast"
 	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
-	"github.com/codenameakshay/dartgo/internal/scanner"
-	"github.com/codenameakshay/dartgo/internal/typeinfer"
 )
 
 type TypePropertyResolver interface {
@@ -236,7 +233,7 @@ func (this *typePropertyResolverObj) Resolve(hasRead bool, hasWrite bool, name s
 			}
 			if rtIs[BinaryExpression](parentNode) || rtIs[RelationalPattern](parentNode) {
 				locatableDiagnostic = UncheckedOperatorInvocationOfNullableValue.WithArguments()(name)
-			} else if rtIs[MethodInvocation](parentNode) || rtIs[MethodReferenceExpression](parentNode) {
+			} else if rtIs[MethodInvocation](parentNode) || isMethodReferenceExpression(parentNode) {
 				locatableDiagnostic = UncheckedMethodInvocationOfNullableValue.WithArguments()(name)
 			} else if rtIs[FunctionExpressionInvocation](parentNode) {
 				locatableDiagnostic = UncheckedInvocationOfNullableValue
@@ -327,8 +324,8 @@ func (this *typePropertyResolverObj) ResolveStaticExtension(declaration Interfac
 func (this *typePropertyResolverObj) _lookupExtension(type_ TypeImpl) {
 	var getterName Name = NewName(rtPtr(this.f__definingLibrary.Uri()), this.f__name)
 	var result ExtensionResolutionResult = this.f__extensionResolver.FindExtension(type_, this.f__nameErrorEntity, getterName)
-	this.f__reportedGetterError = result == ExtensionResolutionError_ambiguous
-	this.f__reportedSetterError = result == ExtensionResolutionError_ambiguous
+	this.f__reportedGetterError = result == ExtensionResolutionResult(ExtensionResolutionError_ambiguous)
+	this.f__reportedSetterError = result == ExtensionResolutionResult(ExtensionResolutionError_ambiguous)
 	if result.Getter2() != nil {
 		this.f__needsGetterError = false
 		this.f__getterRequested = result.Getter2()

@@ -8,8 +8,6 @@ import (
 	"github.com/codenameakshay/dartgo/internal/ast"
 	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
-	"github.com/codenameakshay/dartgo/internal/scanner"
-	"github.com/codenameakshay/dartgo/internal/typeinfer"
 )
 
 func _computeExplicitlyTypedParameterSet_(functionExpression FunctionExpression) map[any]struct{} {
@@ -43,7 +41,7 @@ func _computeExplicitlyTypedParameterSet_(functionExpression FunctionExpression)
 			}
 			return func() int { _p := unnamedParameterIndex; unnamedParameterIndex++; return _p }()
 		}()
-		if formalParameter.IsExplicitlyTyped() {
+		if formalParameter.(interface{ IsExplicitlyTyped() bool }).IsExplicitlyTyped() {
 			rtSetAdd[any](result, key)
 		}
 	}
@@ -283,7 +281,7 @@ func (this *fullInvocationInferrerObj[Node]) ResolveFull() DartType {
 			this.self._reportWrongNumberOfTypeArguments(typeArgumentList, rtConvSlice[TypeParameterElement, TypeParameterElementImpl](typeParameters))
 			typeArgumentTypes = rtFilled[TypeImpl](len(typeParameters), DynamicTypeImpl_instance)
 		} else {
-			typeArgumentTypes = rtCopy(rtTodo[[]TypeImpl]("core method NodeListImpl.map"))
+			typeArgumentTypes = typesOrThrow(typeArgumentList.Arguments())
 			if rawType != nil && this.self._needsTypeArgumentBoundsCheck() {
 				var typeParameters []TypeParameterElementImpl = rtConvSlice[TypeParameterElementImpl, TypeParameterElement](rawType.TypeParameters())
 				var substitution MapSubstitution = Substitution_fromPairs2(rtConvSlice[TypeParameterElement, TypeParameterElementImpl](typeParameters), rtConvSlice[DartType, TypeImpl](typeArgumentTypes))
@@ -331,21 +329,11 @@ func (this *fullInvocationInferrerObj[Node]) ResolveFull() DartType {
 	var deferredFunctionLiterals []_DeferredParamInfo = this.self._visitArguments(&identicalArgumentInfo, inferrer, parameterMap, substitution)
 	if deferredFunctionLiterals != nil {
 		var isFirstStage bool = true
-		for _, stage := range new_FunctionLiteralDependencies(this.f_resolver.TypeSystem(), deferredFunctionLiterals, func() map[TypeParameterElement]struct{} {
-			if _v168 := func() map[TypeParameterElementImpl]struct{} {
-				if _t169 := func() []TypeParameterElementImpl {
-					if _t170 := rawType; _t170 != nil {
-						return rtConvSlice[TypeParameterElementImpl, TypeParameterElement](_t170.TypeParameters())
-					}
-					return nil
-				}(); _t169 != nil {
-					return rtSetOf[TypeParameterElementImpl](_t169...)
-				}
-				return nil
-			}(); _v168 != nil {
-				return _v168
+		for _, stage := range new_FunctionLiteralDependencies(this.f_resolver.TypeSystem(), deferredFunctionLiterals, func() []TypeParameterElement {
+			if rawType != nil {
+				return rawType.TypeParameters()
 			}
-			return map[TypeParameterElement]struct{}{}
+			return []TypeParameterElement{}
 		}(), this.self._computeUndeferredParamInfo(rawType, parameterMap, deferredFunctionLiterals)).PlanReconciliationStages() {
 			if inferrer != nil && !isFirstStage {
 				substitution = Substitution_fromPairs2(rtConvSlice[TypeParameterElement, TypeParameterElementImpl](rtConvSlice[TypeParameterElementImpl, TypeParameterElement](rawType.TypeParameters())), rtConvSlice[DartType, TypeImpl](inferrer.ChoosePreliminaryTypes()))
@@ -375,7 +363,6 @@ func (this *fullInvocationInferrerObj[Node]) ResolveFull() DartType {
 	var returnType TypeImpl = this.self._refineReturnType(InvocationInferrer_computeInvokeReturnType(invokeType))
 	this.self._recordIdenticalArgumentInfo(identicalArgumentInfo)
 	return returnType
-	return
 }
 
 func (this *fullInvocationInferrerObj[Node]) _computeUndeferredParamInfo(rawType FunctionType, parameterMap map[any]InternalFormalParameterElement, deferredFunctionLiterals []_DeferredParamInfo) []_ParamInfo {
@@ -391,9 +378,9 @@ func (this *fullInvocationInferrerObj[Node]) _computeUndeferredParamInfo(rawType
 	}()
 	return func() []_ParamInfo {
 		var _l173 []_ParamInfo
-		for _, entry := range rtEntries(parameterMap) {
-			if !rtSetHas[any](parameterKeysAlreadyCovered, entry.Key) {
-				_l173 = append(_l173, new_ParamInfo(entry.Value))
+		for _, key := range parameterMapKeys(rawType.FormalParameters()) {
+			if !rtSetHas[any](parameterKeysAlreadyCovered, key) {
+				_l173 = append(_l173, new_ParamInfo(parameterMap[key]))
 			}
 		}
 		return _l173
@@ -518,7 +505,7 @@ func init_InvocationExpressionInferrer_[Node InvocationExpressionImpl](this *inv
 }
 
 func (this *invocationExpressionInferrerObj[Node]) _errorEntity() SyntacticEntity {
-	return this.f_node.Function()
+	return invocationFunction(this.f_node)
 }
 
 func (this *invocationExpressionInferrerObj[Node]) _typeArguments() TypeArgumentListImpl {
@@ -658,7 +645,7 @@ func (this *invocationInferrerObj[Node]) _resolveDeferredFunctionLiterals(deferr
 		if rtIs[NamedArgumentImpl](argument) {
 			argument.(NamedArgumentImpl).SetArgumentExpression(expression)
 		} else {
-			arguments.OpIndexSet(deferredArgument.Index(), expression)
+			arguments.Set(deferredArgument.Index(), expression.(ast.Argument))
 		}
 		if flow != nil {
 			identicalArgumentInfo[deferredArgument.Index()] = new_IdenticalArgumentInfo(this.f_resolver.FlowAnalysis().GetExpressionInfo(expression), ExpressionImplExtension_typeOrThrow(expression))
@@ -738,7 +725,7 @@ func (this *invocationInferrerObj[Node]) _visitArguments(identicalArgumentInfo_p
 			if rtIs[NamedArgumentImpl](argument) {
 				argument.(NamedArgumentImpl).SetArgumentExpression(rewritten)
 			} else {
-				arguments.OpIndexSet(i, rewritten)
+				arguments.Set(i, rewritten.(ast.Argument))
 			}
 			if flow != nil {
 				func() {
@@ -893,14 +880,14 @@ func (this *_functionLiteralDependenciesObj) set_typeVariables(v map[TypeParamet
 	rtAssertMutable(this.self)
 	this.f__typeVariables = v
 }
-func init__FunctionLiteralDependencies(this *_functionLiteralDependenciesObj, self _FunctionLiteralDependencies, typeSystem TypeSystemImpl, deferredParamInfo []_DeferredParamInfo, typeVariables map[TypeParameterElement]struct{}, undeferredParamInfo []_ParamInfo) {
+func init__FunctionLiteralDependencies(this *_functionLiteralDependenciesObj, self _FunctionLiteralDependencies, typeSystem TypeSystemImpl, deferredParamInfo []_DeferredParamInfo, typeVariables []TypeParameterElement, undeferredParamInfo []_ParamInfo) {
 	this.self = self
 	this.f__typeSystem = typeSystem
-	this.f__typeVariables = typeVariables
+	this.f__typeVariables = rtSetOf[TypeParameterElement](typeVariables...)
 	init_FunctionLiteralDependencies(&this.functionLiteralDependenciesObj, self, deferredParamInfo, typeVariables, undeferredParamInfo)
 }
 
-func new_FunctionLiteralDependencies(typeSystem TypeSystemImpl, deferredParamInfo []_DeferredParamInfo, typeVariables map[TypeParameterElement]struct{}, undeferredParamInfo []_ParamInfo) _FunctionLiteralDependencies {
+func new_FunctionLiteralDependencies(typeSystem TypeSystemImpl, deferredParamInfo []_DeferredParamInfo, typeVariables []TypeParameterElement, undeferredParamInfo []_ParamInfo) _FunctionLiteralDependencies {
 	o := &_functionLiteralDependenciesObj{}
 	init__FunctionLiteralDependencies(o, o, typeSystem, deferredParamInfo, typeVariables, undeferredParamInfo)
 	return o
@@ -914,19 +901,32 @@ func (this *_functionLiteralDependenciesObj) TypeVarsFreeInParamParams(paramInfo
 		return nil
 	}()
 	if rtIs[FunctionTypeImpl](type_) {
-		var parameterMap map[any]InternalFormalParameterElement = _computeParameterMap_(rtConvSlice[InternalFormalParameterElement, FormalParameterElement](type_.(FunctionTypeImpl).FormalParameters()))
 		var explicitlyTypedParameters map[any]struct{} = _computeExplicitlyTypedParameterSet_(paramInfo.Value())
-		var result map[TypeParameterElement]struct{} = map[TypeParameterElement]struct{}{}
-		for _, entry := range rtEntries(parameterMap) {
-			if rtSetHas[any](explicitlyTypedParameters, entry.Key) {
+		// A Dart set: insertion order, no duplicates. The parameter map is
+		// walked in parameter order (Dart maps keep insertion order).
+		result := []TypeParameterElement{}
+		seen := map[TypeParameterElement]bool{}
+		unnamedParameterIndex := 0
+		for _, parameter := range type_.(FunctionTypeImpl).FormalParameters() {
+			var key any
+			if parameter.IsNamed() {
+				key = ""
+				if n := parameter.Name(); n != nil {
+					key = *n
+				}
+			} else {
+				key = unnamedParameterIndex
+				unnamedParameterIndex++
+			}
+			if rtSetHas[any](explicitlyTypedParameters, key) {
 				continue
 			}
-			rtSetAddAll[TypeParameterElement](result, func() []TypeParameterElement {
-				if _v190 := this.f__typeSystem.GetFreeParameters(entry.Value.Type().(TypeImpl), this.f__typeVariables); _v190 != nil {
-					return _v190
+			for _, v := range this.f__typeSystem.GetFreeParameters(parameter.Type().(TypeImpl), this.f__typeVariables) {
+				if !seen[v] {
+					seen[v] = true
+					result = append(result, v)
 				}
-				return []TypeParameterElement{}
-			}())
+			}
 		}
 		return result
 	} else {

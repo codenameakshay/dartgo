@@ -5,11 +5,7 @@
 package resolve
 
 import (
-	"github.com/codenameakshay/dartgo/internal/ast"
-	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
-	"github.com/codenameakshay/dartgo/internal/scanner"
-	"github.com/codenameakshay/dartgo/internal/typeinfer"
 )
 
 type InstantiatedExtensionWithMember interface {
@@ -227,7 +223,7 @@ func (this *_notInstantiatedExtensionWithoutMemberObj) Instantiate(extendedType_
 
 func ExtensionsExtensions_applicableTo(this []ExtensionElement, targetLibrary LibraryElement, targetType DartType) []InstantiatedExtensionWithoutMember {
 	_ = targetLibrary.(LibraryElementImpl)
-	return NotInstantiatedExtensionsExtensions_applicableTo(rtMapSeq(rtCast[ExtensionElementImpl](this), func(e ExtensionElementImpl) _NotInstantiatedExtensionWithoutMember {
+	return NotInstantiatedExtensionsExtensions_applicableTo(rtMapSeq(rtCast[ExtensionElementImpl](this), func(e ExtensionElementImpl) _NotInstantiatedExtension[InstantiatedExtensionWithoutMember] {
 		return new_NotInstantiatedExtensionWithoutMember(e)
 	}), targetLibrary.(LibraryElementImpl), targetType)
 }

@@ -5,11 +5,8 @@
 package resolve
 
 import (
-	"github.com/codenameakshay/dartgo/internal/ast"
 	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
-	"github.com/codenameakshay/dartgo/internal/scanner"
-	"github.com/codenameakshay/dartgo/internal/typeinfer"
 )
 
 type BinaryExpressionResolver interface {
@@ -133,8 +130,8 @@ func (this *binaryExpressionResolverObj) _resolveEqual(node BinaryExpressionImpl
 			}
 			return UnnecessaryNullComparisonAlwaysNullTrue
 		}()
-		var offset int = start.Offset()
-		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), diagnosticCode.AtOffset(end.End()-offset, offset))
+		var offset int = entityOffset(start)
+		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), diagnosticCode.AtOffset(entityEnd(end)-offset, offset))
 	}
 	_ = reportNullComparison
 	if rtIs[ASTSimpleIdentifierImpl](left) && rtIs[NullLiteralImpl](right) {
@@ -337,7 +334,7 @@ func (this *binaryExpressionResolverObj) _resolveUserDefinableElement(node Binar
 		node.SetElement(member)
 		node.SetStaticInvokeType(func() FunctionTypeImpl {
 			if _t31 := member; _t31 != nil {
-				return _t31.Type()
+				return _t31.Type().(FunctionTypeImpl)
 			}
 			return nil
 		}())
@@ -399,7 +396,7 @@ func (this *binaryExpressionResolverObj) _resolveUserDefinableType(node BinaryEx
 		}
 	}
 	if !(rtIs[ExtensionOverride](leftOperand)) {
-		staticType = this.self._typeSystem().RefineBinaryExpressionType(leftType, node.Operator().Type, ExpressionImplExtension_typeOrThrow(node.RightOperand().(ASTExpressionImpl)), staticType, node.Element())
+		staticType = this.self._typeSystem().RefineBinaryExpressionType(leftType, 0, ExpressionImplExtension_typeOrThrow(node.RightOperand().(ASTExpressionImpl)), staticType, node.Element())
 	}
 	recordStaticType(node, staticType, this.f__resolver)
 }

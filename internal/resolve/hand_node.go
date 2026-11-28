@@ -135,3 +135,31 @@ func isInValueExpressionSlot(parent ast.Node, child ast.Node) bool {
 	}
 	return false
 }
+
+// variablePattern is DartPatternImpl.variablePattern.
+func variablePattern(p ast.DartPattern) ast.VariablePattern {
+	switch n := p.(type) {
+	case ast.VariablePattern:
+		return n
+	case *ast.CastPattern:
+		return variablePattern(n.Pattern())
+	case *ast.NullAssertPattern:
+		return variablePattern(n.Pattern())
+	case *ast.NullCheckPattern:
+		return variablePattern(n.Pattern())
+	case *ast.ParenthesizedPattern:
+		return variablePattern(n.Pattern())
+	}
+	return nil
+}
+
+// omap is an ordered map of the syntax tree as the shared analyzer's map.
+// ponytail: Go maps lose the insertion order; the analyzer only looks names up.
+func omap[W any, V any](m *ast.OrderedMap[V]) map[string]W {
+	out := make(map[string]W, m.Len())
+	for _, k := range m.Keys() {
+		v, _ := m.Get(k)
+		out[k] = any(v).(W)
+	}
+	return out
+}

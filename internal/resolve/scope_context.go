@@ -811,7 +811,9 @@ func ext2_visitWithOverride[E ast.Node](this NodeList[E], visitor AstVisitor, vi
 	if visitOverride != nil {
 		visitOverride(this)
 	} else {
-		acceptNode(visitor, this)
+		if this != nil {
+			this.Accept(visitor)
+		}
 	}
 }
 

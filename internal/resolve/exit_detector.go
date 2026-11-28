@@ -6,10 +6,7 @@ package resolve
 
 import (
 	"github.com/codenameakshay/dartgo/internal/ast"
-	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
-	"github.com/codenameakshay/dartgo/internal/scanner"
-	"github.com/codenameakshay/dartgo/internal/typeinfer"
 )
 
 type ExitDetector interface {
@@ -58,7 +55,7 @@ type ExitDetector interface {
 	VisitNamedArgument(node NamedArgument) bool
 	VisitNamedType(node ASTNamedType) bool
 	VisitNode(node ASTAstNode) bool
-	VisitNullAwareElement(node NullAwareElement) *bool
+	VisitNullAwareElement(node NullAwareElement) bool
 	VisitParenthesizedExpression(node ParenthesizedExpression) bool
 	VisitPatternAssignment(node PatternAssignment) bool
 	VisitPatternVariableDeclaration(node PatternVariableDeclaration) bool
@@ -88,7 +85,7 @@ type ExitDetector interface {
 	VisitYieldStatement(node YieldStatement) bool
 	_knownConditionValue(conditionExpression ASTExpression) *bool
 	_nodeExits(node ASTAstNode) bool
-	_visitNodes(nodes NodeList[ASTAstNode]) bool
+	_visitNodes(nodes ast.NodeSequence) bool
 	_visitStatements(statements NodeList[Statement]) bool
 	_visitVariableDeclarations(variableDeclarations NodeList[VariableDeclaration]) bool
 	_enclosingBlockContainsBreak() bool
@@ -229,7 +226,7 @@ func (this *exitDetectorObj) VisitConditionalExpression(node ConditionalExpressi
 	if this.self._nodeExits(conditionExpression) {
 		return true
 	}
-	return (*rtAsNil[*bool](thenExpression.Accept(this.self))) && (*rtAsNil[*bool](elseExpression.Accept(this.self)))
+	return (exitBool(thenExpression.Accept(this.self))) && (exitBool(elseExpression.Accept(this.self)))
 }
 
 func (this *exitDetectorObj) VisitConstructorReference(node ConstructorReference) bool {
@@ -456,11 +453,11 @@ func (this *exitDetectorObj) VisitFunctionExpressionInvocation(node FunctionExpr
 	if this.self._nodeExits(node.Function()) {
 		return true
 	}
-	return (*rtAsNil[*bool](node.ArgumentList().Accept(this.self)))
+	return (exitBool(node.ArgumentList().Accept(this.self)))
 }
 
 func (this *exitDetectorObj) VisitFunctionReference(node FunctionReference) bool {
-	return (*rtAsNil[*bool](node.Function().Accept(this.self)))
+	return (exitBool(node.Function().Accept(this.self)))
 }
 
 func (this *exitDetectorObj) VisitGenericFunctionType(node GenericFunctionType) bool {
@@ -533,7 +530,7 @@ func (this *exitDetectorObj) VisitInstanceCreationExpression(node InstanceCreati
 }
 
 func (this *exitDetectorObj) VisitIsExpression(node IsExpression) bool {
-	return (*rtAsNil[*bool](node.Expression().Accept(this.self)))
+	return (exitBool(node.Expression().Accept(this.self)))
 }
 
 func (this *exitDetectorObj) VisitLabel(node Label) bool {
@@ -579,7 +576,7 @@ func (this *exitDetectorObj) VisitMapLiteralEntry(node MapLiteralEntry) bool {
 func (this *exitDetectorObj) VisitMethodInvocation(node MethodInvocation) bool {
 	var target ASTExpression = node.RealTarget()
 	if target != nil {
-		if *rtAsNil[*bool](target.Accept(this.self)) {
+		if exitBool(target.Accept(this.self)) {
 			return true
 		}
 		if node.IsNullAware() {
@@ -594,23 +591,25 @@ func (this *exitDetectorObj) VisitMethodInvocation(node MethodInvocation) bool {
 }
 
 func (this *exitDetectorObj) VisitNamedArgument(node NamedArgument) bool {
-	return (*rtAsNil[*bool](node.ArgumentExpression().Accept(this.self)))
+	return (exitBool(node.ArgumentExpression().Accept(this.self)))
 }
 
 func (this *exitDetectorObj) VisitNamedType(node ASTNamedType) bool {
 	return false
 }
 
+func (this *exitDetectorObj) GeneralizingAstVisitor() {}
+
 func (this *exitDetectorObj) VisitNode(node ASTAstNode) bool {
 	panic("Missing a visit method for a node of type " + rtStr(rtTypeOf(node)))
 }
 
-func (this *exitDetectorObj) VisitNullAwareElement(node NullAwareElement) *bool {
-	return rtPtr(this.self._nodeExits(node.Value()))
+func (this *exitDetectorObj) VisitNullAwareElement(node NullAwareElement) bool {
+	return this.self._nodeExits(node.Value())
 }
 
 func (this *exitDetectorObj) VisitParenthesizedExpression(node ParenthesizedExpression) bool {
-	return (*rtAsNil[*bool](node.Expression().Accept(this.self)))
+	return (exitBool(node.Expression().Accept(this.self)))
 }
 
 func (this *exitDetectorObj) VisitPatternAssignment(node PatternAssignment) bool {
@@ -635,7 +634,7 @@ func (this *exitDetectorObj) VisitPrefixExpression(node PrefixExpression) bool {
 
 func (this *exitDetectorObj) VisitPropertyAccess(node PropertyAccess) bool {
 	var target ASTExpression = node.RealTarget()
-	return (*rtAsNil[*bool](target.Accept(this.self)))
+	return (exitBool(target.Accept(this.self)))
 }
 
 func (this *exitDetectorObj) VisitRethrowExpression(node RethrowExpression) bool {
@@ -673,7 +672,7 @@ func (this *exitDetectorObj) VisitSwitchDefault(node SwitchDefault) bool {
 
 func (this *exitDetectorObj) VisitSwitchExpression(node SwitchExpression) bool {
 	for _, case_ := range node.Cases().Slice() {
-		if !(*rtAsNil[*bool](case_.Accept(this.self))) {
+		if !(exitBool(case_.Accept(this.self))) {
 			return false
 		}
 	}
@@ -714,7 +713,7 @@ func (this *exitDetectorObj) VisitSwitchStatement(node SwitchStatement) bool {
 					continue
 				}
 			}
-			if (len(switchMember.Statements().Slice()) > 0) && !(*rtAsNil[*bool](switchMember.Accept(this.self))) {
+			if (len(switchMember.Statements().Slice()) > 0) && !(exitBool(switchMember.Accept(this.self))) {
 				hasNonExitingCase = true
 			}
 		}
@@ -763,7 +762,7 @@ func (this *exitDetectorObj) VisitTypeLiteral(node TypeLiteral) bool {
 func (this *exitDetectorObj) VisitVariableDeclaration(node VariableDeclaration) bool {
 	var initializer ASTExpression = node.Initializer()
 	if initializer != nil {
-		return (*rtAsNil[*bool](initializer.Accept(this.self)))
+		return (exitBool(initializer.Accept(this.self)))
 	}
 	return false
 }
@@ -775,7 +774,7 @@ func (this *exitDetectorObj) VisitVariableDeclarationList(node VariableDeclarati
 func (this *exitDetectorObj) VisitVariableDeclarationStatement(node VariableDeclarationStatement) bool {
 	var variables NodeList[VariableDeclaration] = node.Variables().Variables()
 	for i := 0; i < len(variables.Slice()); i++ {
-		if *rtAsNil[*bool](variables.OpIndex(i).Accept(this.self)) {
+		if exitBool(variables.OpIndex(i).Accept(this.self)) {
 			return true
 		}
 	}
@@ -792,12 +791,12 @@ func (this *exitDetectorObj) VisitWhileStatement(node WhileStatement) bool {
 			this.f__enclosingBlockContainsBreak = outerBreakValue
 		}()
 		var conditionExpression ASTExpression = node.Condition()
-		if *rtAsNil[*bool](conditionExpression.Accept(this.self)) {
+		if exitBool(conditionExpression.Accept(this.self)) {
 			_tr89 = true
 			_tr89d = true
 			return
 		}
-		rtAsNil[*bool](node.Body().Accept(this.self))
+		node.Body().Accept(this.self)
 		if rtIs[BooleanLiteral](conditionExpression) {
 			if conditionExpression.(BooleanLiteral).Value() && !this.f__enclosingBlockContainsBreak {
 				_tr89 = true
@@ -830,12 +829,13 @@ func (this *exitDetectorObj) _nodeExits(node ASTAstNode) bool {
 	if node == nil {
 		return false
 	}
-	return (*rtAsNil[*bool](node.Accept(this.self)))
+	return (exitBool(node.Accept(this.self)))
 }
 
-func (this *exitDetectorObj) _visitNodes(nodes NodeList[ASTAstNode]) bool {
-	for i := len(nodes.Slice()) - 1; i >= 0; i-- {
-		if *rtAsNil[*bool](nodes.OpIndex(i).Accept(this.self)) {
+func (this *exitDetectorObj) _visitNodes(nodes ast.NodeSequence) bool {
+	list := nodes.Nodes()
+	for i := len(list) - 1; i >= 0; i-- {
+		if exitBool(list[i].Accept(this.self)) {
 			return true
 		}
 	}
@@ -844,7 +844,7 @@ func (this *exitDetectorObj) _visitNodes(nodes NodeList[ASTAstNode]) bool {
 
 func (this *exitDetectorObj) _visitStatements(statements NodeList[Statement]) bool {
 	for i := 0; i < len(statements.Slice()); i++ {
-		if *rtAsNil[*bool](statements.OpIndex(i).Accept(this.self)) {
+		if exitBool(statements.OpIndex(i).Accept(this.self)) {
 			return true
 		}
 	}
@@ -853,7 +853,7 @@ func (this *exitDetectorObj) _visitStatements(statements NodeList[Statement]) bo
 
 func (this *exitDetectorObj) _visitVariableDeclarations(variableDeclarations NodeList[VariableDeclaration]) bool {
 	for i := len(variableDeclarations.Slice()) - 1; i >= 0; i-- {
-		if *rtAsNil[*bool](variableDeclarations.OpIndex(i).Accept(this.self)) {
+		if exitBool(variableDeclarations.OpIndex(i).Accept(this.self)) {
 			return true
 		}
 	}

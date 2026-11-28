@@ -8,6 +8,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/ast"
 	. "github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/typeinfer"
 )
 
 func rtAssertMutable(any) {}
@@ -134,3 +135,7 @@ type DefaultTypesBuilder interface {
 }
 
 var NewDefaultTypesBuilder func(getTypeParameterNode func(FragmentImpl) ASTAstNode) DefaultTypesBuilder
+
+// The shared analyzer's mixins the resolver embeds, named as the translated code refers to them.
+type typeAnalyzerObj = typeinfer.TypeAnalyzerObj[ASTAstNodeImpl, StatementImpl, ASTExpressionImpl, PromotableElementImpl, DartPatternImpl, struct{}, InterfaceTypeImpl, InterfaceElementImpl]
+type nullShortingMixinObj = typeinfer.NullShortingMixinObj[any, ASTExpressionImpl, PromotableElementImpl]

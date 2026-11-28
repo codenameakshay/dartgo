@@ -8,8 +8,6 @@ import (
 	"github.com/codenameakshay/dartgo/internal/ast"
 	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
-	"github.com/codenameakshay/dartgo/internal/scanner"
-	"github.com/codenameakshay/dartgo/internal/typeinfer"
 )
 
 type ElementResolver interface {
@@ -49,7 +47,7 @@ type ElementResolver interface {
 	VisitTypeParameter(node TypeParameter)
 	VisitVariableDeclarationList(node VariableDeclarationList)
 	_resolveArgumentsToFunction(argumentList ArgumentList, executableElement ExecutableElement, enclosingConstructorFormalParameterList FormalParameterList) []InternalFormalParameterElement
-	_resolveCombinators(library LibraryElementImpl, combinators NodeList[Combinator])
+	_resolveCombinators(library LibraryElementImpl, combinators NodeList[ast.Combinator])
 	_resolver() ResolverVisitor
 	_definingLibrary() LibraryElementImpl
 	_methodInvocationResolver() MethodInvocationResolver
@@ -323,7 +321,8 @@ func (this *elementResolverObj) VisitSuperConstructorInvocation(node SuperConstr
 	if name != nil {
 		name.SetElement(element)
 	}
-	node.SetElement(element)
+	ce, _ := element.(ConstructorElementImpl) // ponytail: the ast field is ConstructorElementImpl; Dart stores a substituted member too
+	node.SetElement(ce)
 	var declaration ClassDeclaration = thisOrAncestorOfType[ClassDeclaration](node)
 	var extendedNamedType ASTNamedType = func() ASTNamedType {
 		if _t463 := func() ExtendsClause {
@@ -336,7 +335,7 @@ func (this *elementResolverObj) VisitSuperConstructorInvocation(node SuperConstr
 		}
 		return nil
 	}()
-	if extendedNamedType != nil && this.f__resolver.LibraryFragment().ShouldIgnoreUndefinedNamedType(extendedNamedType) {
+	if extendedNamedType != nil && shouldIgnoreUndefinedNamedType(this.f__resolver.LibraryFragment(), extendedNamedType) {
 		return
 	}
 	var argumentList ArgumentListImpl = node.ArgumentList()
@@ -398,7 +397,7 @@ func (this *elementResolverObj) _resolveArgumentsToFunction(argumentList Argumen
 	return ResolverVisitor_resolveArgumentsToParameters(argumentList, this.self._diagnosticReporter(), enclosingConstructorFormalParameterList, executableElement.FormalParameters())
 }
 
-func (this *elementResolverObj) _resolveCombinators(library LibraryElementImpl, combinators NodeList[Combinator]) {
+func (this *elementResolverObj) _resolveCombinators(library LibraryElementImpl, combinators NodeList[ast.Combinator]) {
 	if library == nil {
 		return
 	}

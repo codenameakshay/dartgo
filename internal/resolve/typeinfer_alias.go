@@ -57,11 +57,6 @@ func NewSwitchStatementMemberInfo[Node comparable, Statement comparable, Express
 	return typeinfer.NewSwitchStatementMemberInfo[Node, Statement, Expression, Variable](body, hasLabels, heads, variables)
 }
 
-// alias NewTypeConstraintGenerationDataForTesting
-func NewTypeConstraintGenerationDataForTesting[Variable comparable, AstNode comparable]() TypeConstraintGenerationDataForTesting[Variable, AstNode] {
-	return typeinfer.NewTypeConstraintGenerationDataForTesting[Variable, AstNode]()
-}
-
 // alias NullShortingMixin
 type NullShortingMixin[Guard comparable, Expression comparable, Variable comparable] = typeinfer.NullShortingMixin[Guard, Expression, Variable]
 
@@ -87,6 +82,12 @@ type RelationalOperatorResolution = typeinfer.RelationalOperatorResolution
 
 // alias SharedBodyInferenceContext
 type SharedBodyInferenceContext = typeinfer.SharedBodyInferenceContext
+
+// alias SharedMapPatternEntry
+type SharedMapPatternEntry[Expression comparable, Pattern comparable] = typeinfer.SharedMapPatternEntry[Expression, Pattern]
+
+// alias SharedRecordPatternField
+type SharedRecordPatternField[Node comparable, Pattern comparable] = typeinfer.SharedRecordPatternField[Node, Pattern]
 
 // alias SwitchExpressionMemberInfo
 type SwitchExpressionMemberInfo[Node comparable, Expression comparable, Variable comparable] = typeinfer.SwitchExpressionMemberInfo[Node, Expression, Variable]

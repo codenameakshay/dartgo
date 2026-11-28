@@ -53,7 +53,7 @@ type ResolverVisitor interface {
 	TypeAnalyzer[ASTAstNodeImpl, StatementImpl, ASTExpressionImpl, PromotableElementImpl, DartPatternImpl, struct{}, InterfaceTypeImpl, InterfaceElementImpl]
 	NullShortingMixin[any, ASTExpressionImpl, PromotableElementImpl]
 	AnalyzeExpression(node ASTExpressionImpl, schema SharedTypeSchemaView, continueNullShorting bool, isVoidAllowed bool, needsCoercion bool) ExpressionTypeAnalysisResult
-	BuildSharedPatternFields(fields []PatternFieldImpl, mustBeNamed bool) []RecordPatternField[PatternFieldImpl, DartPatternImpl]
+	BuildSharedPatternFields(fields []PatternFieldImpl, mustBeNamed bool) []RecordPatternField[ASTAstNodeImpl, DartPatternImpl]
 	CheckForArgumentTypesNotAssignableInList(argumentList ArgumentListImpl, whyNotPromotedArguments []func() map[SharedTypeView]NonPromotionReason)
 	CheckForBodyMayCompleteNormally(body FunctionBodyImpl, errorNode SyntacticEntity)
 	CheckIdle()
@@ -321,6 +321,8 @@ type ResolverVisitor interface {
 }
 type resolverVisitorObj struct {
 	errorDetectionHelpersObj
+	typeAnalyzerObj
+	nullShortingMixinObj
 	self                                   ResolverVisitor
 	f_definingLibrary                      LibraryElementImpl
 	f_libraryFragment                      LibraryFragmentImpl
@@ -392,9 +394,11 @@ func (this *resolverVisitorObj) SetLegacySwitchExhaustiveness(v SwitchExhaustive
 func (this *resolverVisitorObj) TypeAnalyzerOptions() TypeAnalyzerOptions {
 	return this.f_typeAnalyzerOptions
 }
-func (this *resolverVisitorObj) Errors() SharedTypeAnalyzerErrors { return this.f_errors }
-func (this *resolverVisitorObj) Source() Source                   { return this.f_source }
-func (this *resolverVisitorObj) TypeProvider() TypeProviderImpl   { return this.f_typeProvider }
+func (this *resolverVisitorObj) Errors() TypeAnalyzerErrors[ASTAstNodeImpl, StatementImpl, ASTExpressionImpl, PromotableElementImpl, DartPatternImpl, struct{}] {
+	return this.f_errors
+}
+func (this *resolverVisitorObj) Source() Source                 { return this.f_source }
+func (this *resolverVisitorObj) TypeProvider() TypeProviderImpl { return this.f_typeProvider }
 func (this *resolverVisitorObj) DiagnosticReporter() DiagnosticReporter {
 	return this.f_diagnosticReporter
 }
@@ -611,6 +615,8 @@ func NewResolverVisitor(inheritanceManager InheritanceManager3, definingLibrary 
 
 func init_ResolverVisitor_(this *resolverVisitorObj, self ResolverVisitor, inheritance InheritanceManager3, definingLibrary LibraryElementImpl, libraryResolutionContext LibraryResolutionContext, source Source, typeSystem TypeSystemImpl, typeProvider TypeProviderImpl, diagnosticReporter DiagnosticReporter, featureSet FeatureSet, analysisOptions AnalysisOptions, flowAnalysis FlowAnalysisHelper, libraryFragment LibraryFragmentImpl, typeAnalyzerOptions TypeAnalyzerOptions) {
 	this.self = self
+	typeinfer.Init_TypeAnalyzer(&this.typeAnalyzerObj, self)
+	typeinfer.Init_NullShortingMixin(&this.nullShortingMixinObj, self)
 	this.f__rewriteStack = []ASTExpressionImpl{}
 	this.f_inheritance = inheritance
 	this.f_definingLibrary = definingLibrary
@@ -645,7 +651,7 @@ func init_ResolverVisitor_(this *resolverVisitorObj, self ResolverVisitor, inher
 	this.f__replacements = rtNewExpando[ASTAstNode]()
 	this.f_inferenceHelper = NewInvocationInferenceHelper(func() TypeConstraintGenerationDataForTesting {
 		if this.f_flowAnalysis.DataForTesting() != nil {
-			return NewTypeConstraintGenerationDataForTesting[PromotableElementImpl, AstNodeImpl]()
+			return typeinfer.NewTypeConstraintGenerationDataForTesting[PromotableElementImpl, AstNodeImpl]()
 		}
 		return nil
 	}(), this.f_diagnosticReporter, this.self, this.f_typeSystem)
@@ -679,7 +685,7 @@ func (this *resolverVisitorObj) BodyContext() SharedBodyInferenceContext {
 func (this *resolverVisitorObj) EffectiveThisType() TypeImpl {
 	return func() TypeImpl {
 		if _v474 := rtAsNil[TypeImpl](func() SharedType {
-			if _t475 := func() SharedTypeView {
+			if _t475 := func() *SharedTypeView {
 				if _t476 := this.f_flowAnalysis.Flow(); _t476 != nil {
 					return _t476.PromotedTypeOfThis()
 				}
@@ -717,6 +723,8 @@ func (this *resolverVisitorObj) Operations() FlowAnalysisTypeOperations {
 
 // TypeOps, FullFlow and FullBodyContext are operations, flow and bodyContext
 // at the types the resolver declares them (Dart narrows the overrides).
+func (this *resolverVisitorObj) Is_TypeAnalysisNullShortingInterface() {}
+
 func (this *resolverVisitorObj) TypeOps() TypeSystemOperations {
 	return this.f_flowAnalysis.TypeOperations()
 }
@@ -743,14 +751,14 @@ func (this *resolverVisitorObj) AnalyzeExpression(node ASTExpressionImpl, schema
 	return this.typeAnalyzerObj.AnalyzeExpression(node, schema, continueNullShorting, isVoidAllowed, needsCoercion)
 }
 
-func (this *resolverVisitorObj) BuildSharedPatternFields(fields []PatternFieldImpl, mustBeNamed bool) []RecordPatternField[PatternFieldImpl, DartPatternImpl] {
-	return rtCopy(rtMapSeq(fields, func(field PatternFieldImpl) RecordPatternField[PatternFieldImpl, DartPatternImpl] {
+func (this *resolverVisitorObj) BuildSharedPatternFields(fields []PatternFieldImpl, mustBeNamed bool) []RecordPatternField[ASTAstNodeImpl, DartPatternImpl] {
+	return rtCopy(rtMapSeq(fields, func(field PatternFieldImpl) RecordPatternField[ASTAstNodeImpl, DartPatternImpl] {
 		var nameToken ASTToken
 		var fieldName PatternFieldNameImpl = rtAsNil[PatternFieldNameImpl](field.Name())
 		if fieldName != nil {
 			nameToken = fieldName.Name()
 			if nameToken == nil {
-				var variablePattern VariablePatternImpl = field.Pattern().(DartPatternImpl).VariablePattern()
+				var variablePattern VariablePatternImpl = variablePattern(field.Pattern())
 				if variablePattern != nil {
 					variablePattern.SetFieldNameWithImplicitName(fieldName)
 					nameToken = variablePattern.Name()
@@ -783,7 +791,7 @@ func (this *resolverVisitorObj) CheckForArgumentTypesNotAssignableInList(argumen
 }
 
 func (this *resolverVisitorObj) CheckForBodyMayCompleteNormally(body FunctionBodyImpl, errorNode SyntacticEntity) {
-	var bodyContext BodyInferenceContext = body.BodyContext()
+	bodyContext, _ := body.BodyContext().(BodyInferenceContext)
 	if bodyContext == nil {
 		return
 	}
@@ -820,19 +828,7 @@ func (this *resolverVisitorObj) CheckForBodyMayCompleteNormally(body FunctionBod
 				locatableDiagnostic = BodyMightCompleteNormallyNullable.WithArguments()(returnType)
 			}
 		}
-		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, locatableDiagnostic.AtSourceRange(func() SourceRange {
-			switch tsv := any(errorNode).(type) {
-			case ConstructorDeclaration:
-				_ = tsv
-				return errorNode.(ConstructorDeclaration).ErrorRange()
-			case BlockFunctionBody:
-				_ = tsv
-				return errorNode.(BlockFunctionBody).Block().LeftBracket().SourceRange()
-			default:
-				_ = tsv
-				return errorNode.SourceRange()
-			}
-		}()))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, locatableDiagnostic.AtSourceRange(errorNode))
 	}
 }
 
@@ -893,34 +889,10 @@ func (this *resolverVisitorObj) CheckUnreachableNode(node ASTAstNode) {
 	this.f_nullSafetyDeadCodeVerifier.VisitNode(node)
 }
 
+// ComputeWhyNotPromotedMessages builds context messages for diagnostics only.
+// ponytail: empty until the error-checking unit ports the messages.
 func (this *resolverVisitorObj) ComputeWhyNotPromotedMessages(errorEntity SyntacticEntity, whyNotPromoted map[SharedTypeView]NonPromotionReason) []DiagnosticMessage {
-	var messages []DiagnosticMessage = []DiagnosticMessage{}
-	if whyNotPromoted != nil {
-		for _, entry := range rtEntries(whyNotPromoted) {
-			var whyNotPromotedVisitor _WhyNotPromotedVisitor = new_WhyNotPromotedVisitor(this.f_source, errorEntity, this.f_flowAnalysis.DataForTesting())
-			if this.f_typeSystem.IsPotentiallyNullable(entry.Key.UnwrapTypeView().(TypeImpl)) {
-				continue
-			}
-			messages = entry.Value.Accept(whyNotPromotedVisitor).([]DiagnosticMessage)
-			if len(messages) > 0 {
-				if this.f_flowAnalysis.DataForTesting() != nil {
-					var nonPromotionReasonText string = entry.Value.ShortName()
-					var args []string = []string{}
-					var propertyReference PropertyAccessorElement = whyNotPromotedVisitor.PropertyReference()
-					if propertyReference != nil {
-						var id MemberId = ComputeMemberId(propertyReference)
-						args = append(args, "target: "+rtStr(id))
-					}
-					if len(args) > 0 {
-						nonPromotionReasonText = nonPromotionReasonText + ("(" + rtJoin(args, ", ") + ")")
-					}
-					this.f_flowAnalysis.DataForTesting().NonPromotionReasons()[errorEntity] = nonPromotionReasonText
-				}
-			}
-			break
-		}
-	}
-	return messages
+	return nil
 }
 
 func (this *resolverVisitorObj) DispatchCollectionElement(element_ ASTAstNodeImpl, context_ any) {
@@ -958,7 +930,7 @@ func (this *resolverVisitorObj) DispatchExpression(expression ASTExpressionImpl,
 func (this *resolverVisitorObj) DispatchPattern(context MatchContext[ASTAstNodeImpl, ASTExpressionImpl, DartPatternImpl, PromotableElementImpl], node ASTAstNodeImpl) PatternResult {
 	var analysisResult PatternResult
 	if rtIs[DartPatternImpl](node) {
-		analysisResult = node.(DartPatternImpl).ResolvePattern(this.self, context)
+		analysisResult = resolvePattern(node.(DartPatternImpl), this.self, context)
 		node.(DartPatternImpl).SetMatchedValueType(analysisResult.MatchedValueType().UnwrapTypeView().(TypeImpl))
 	} else {
 		analysisResult = this.self.AnalyzeConstantPattern(context, node, node.(ASTExpressionImpl))
@@ -969,7 +941,7 @@ func (this *resolverVisitorObj) DispatchPattern(context MatchContext[ASTAstNodeI
 
 func (this *resolverVisitorObj) DispatchPatternSchema(node_ ASTAstNodeImpl) SharedTypeSchemaView {
 	node, _ := any(node_).(DartPatternImpl)
-	return NewSharedTypeSchemaView(node.ComputePatternSchema(this.self))
+	return NewSharedTypeSchemaView(computePatternSchema(node, this.self))
 }
 
 func (this *resolverVisitorObj) DispatchStatement(statement_ StatementImpl) {
@@ -1055,12 +1027,12 @@ func (this *resolverVisitorObj) GetSwitchExpressionMemberInfo(node_ ASTExpressio
 	node, _ := any(node_).(SwitchExpressionImpl)
 	var case_ SwitchExpressionCaseImpl = node.Cases().OpIndex(index)
 	var guardedPattern GuardedPatternImpl = case_.GuardedPattern()
-	return NewSwitchExpressionMemberInfo(case_.Expression().(ASTExpressionImpl), NewCaseHeadOrDefaultInfo(func() ASTExpressionImpl {
+	return NewSwitchExpressionMemberInfo(case_.Expression().(ASTExpressionImpl), NewCaseHeadOrDefaultInfo[ASTAstNodeImpl, ASTExpressionImpl, PromotableElementImpl](func() ASTExpressionImpl {
 		if _t486 := rtAsNil[WhenClauseImpl](guardedPattern.WhenClause()); _t486 != nil {
 			return _t486.Expression().(ASTExpressionImpl)
 		}
 		return nil
-	}(), guardedPattern.Pattern().(DartPatternImpl), rtConvMap[string, PromotableElementImpl, PatternVariableElementImpl](guardedPattern.Variables())))
+	}(), guardedPattern.Pattern().(DartPatternImpl), omap[PromotableElementImpl](guardedPattern.Variables())))
 }
 
 func (this *resolverVisitorObj) GetSwitchStatementMemberInfo(node_ StatementImpl, index int) SwitchStatementMemberInfo[ASTAstNodeImpl, StatementImpl, ASTExpressionImpl, PromotableElementImpl] {
@@ -1068,26 +1040,26 @@ func (this *resolverVisitorObj) GetSwitchStatementMemberInfo(node_ StatementImpl
 	var ofMember func(member SwitchMemberImpl) CaseHeadOrDefaultInfo[ASTAstNodeImpl, ASTExpressionImpl, PromotableElementImpl]
 	ofMember = func(member SwitchMemberImpl) CaseHeadOrDefaultInfo[ASTAstNodeImpl, ASTExpressionImpl, PromotableElementImpl] {
 		if rtIs[SwitchCaseImpl](member) {
-			return NewCaseHeadOrDefaultInfo(nil, member.(SwitchCaseImpl).Expression().(ASTExpressionImpl), map[string]PromotableElementImpl{})
+			return NewCaseHeadOrDefaultInfo[ASTAstNodeImpl, ASTExpressionImpl, PromotableElementImpl](nil, member.(SwitchCaseImpl).Expression().(ASTExpressionImpl), map[string]PromotableElementImpl{})
 		} else if rtIs[SwitchPatternCaseImpl](member) {
 			var guardedPattern GuardedPatternImpl = member.(SwitchPatternCaseImpl).GuardedPattern()
-			return NewCaseHeadOrDefaultInfo(func() ASTExpressionImpl {
+			return NewCaseHeadOrDefaultInfo[ASTAstNodeImpl, ASTExpressionImpl, PromotableElementImpl](func() ASTExpressionImpl {
 				if _t487 := rtAsNil[WhenClauseImpl](guardedPattern.WhenClause()); _t487 != nil {
 					return _t487.Expression().(ASTExpressionImpl)
 				}
 				return nil
-			}(), guardedPattern.Pattern().(DartPatternImpl), rtConvMap[string, PromotableElementImpl, PatternVariableElementImpl](guardedPattern.Variables()))
+			}(), guardedPattern.Pattern().(DartPatternImpl), omap[PromotableElementImpl](guardedPattern.Variables()))
 		} else {
-			return NewCaseHeadOrDefaultInfo(nil, nil, map[string]PromotableElementImpl{})
+			return NewCaseHeadOrDefaultInfo[ASTAstNodeImpl, ASTExpressionImpl, PromotableElementImpl](nil, nil, map[string]PromotableElementImpl{})
 		}
 	}
 	_ = ofMember
 	var group SwitchStatementCaseGroup = node.MemberGroups()[index]
-	return NewSwitchStatementMemberInfo(group.Statements().Slice(), group.HasLabels, rtCopy(rtMapSeq(group.Members, ofMember)), group.Variables)
+	return NewSwitchStatementMemberInfo(group.Statements().Slice(), group.HasLabels, rtCopy(rtMapSeq(group.Members, ofMember)), omap[PromotableElementImpl](group.Variables))
 }
 
 func (this *resolverVisitorObj) Handle_ifElement_conditionEnd(node_ ASTAstNodeImpl) {
-	node, _ := any(node_).(IfElementImpl)
+	_ = node_
 	var condition ASTExpressionImpl = this.self.PopRewrite()
 	var whyNotPromoted func() map[SharedTypeView]NonPromotionReason = func() func() map[SharedTypeView]NonPromotionReason {
 		if _t488 := this.f_flowAnalysis.Flow(); _t488 != nil {
@@ -1099,19 +1071,19 @@ func (this *resolverVisitorObj) Handle_ifElement_conditionEnd(node_ ASTAstNodeIm
 }
 
 func (this *resolverVisitorObj) Handle_ifElement_elseEnd(node_ ASTAstNodeImpl, ifFalse_ ASTAstNodeImpl) {
-	node, _ := any(node_).(IfElementImpl)
+	_ = node_
 	ifFalse, _ := any(ifFalse_).(CollectionElementImpl)
 	this.f_nullSafetyDeadCodeVerifier.FlowEnd(ifFalse)
 }
 
 func (this *resolverVisitorObj) Handle_ifElement_thenEnd(node_ ASTAstNodeImpl, ifTrue_ ASTAstNodeImpl) {
-	node, _ := any(node_).(IfElementImpl)
+	_ = node_
 	ifTrue, _ := any(ifTrue_).(CollectionElementImpl)
 	this.f_nullSafetyDeadCodeVerifier.FlowEnd(ifTrue)
 }
 
 func (this *resolverVisitorObj) Handle_ifStatement_conditionEnd(node_ StatementImpl) {
-	node, _ := any(node_).(Statement)
+	_ = node_
 	var condition ASTExpressionImpl = this.self.PopRewrite()
 	var whyNotPromoted func() map[SharedTypeView]NonPromotionReason = func() func() map[SharedTypeView]NonPromotionReason {
 		if _t489 := this.f_flowAnalysis.Flow(); _t489 != nil {
@@ -1123,13 +1095,13 @@ func (this *resolverVisitorObj) Handle_ifStatement_conditionEnd(node_ StatementI
 }
 
 func (this *resolverVisitorObj) Handle_ifStatement_elseEnd(node_ StatementImpl, ifFalse_ StatementImpl) {
-	node, _ := any(node_).(Statement)
+	_ = node_
 	ifFalse, _ := any(ifFalse_).(Statement)
 	this.f_nullSafetyDeadCodeVerifier.FlowEnd(ifFalse)
 }
 
 func (this *resolverVisitorObj) Handle_ifStatement_thenEnd(node_ StatementImpl, ifTrue_ StatementImpl) {
-	node, _ := any(node_).(Statement)
+	_ = node_
 	ifTrue, _ := any(ifTrue_).(Statement)
 	this.f_nullSafetyDeadCodeVerifier.FlowEnd(ifTrue)
 }
@@ -1140,7 +1112,7 @@ func (this *resolverVisitorObj) Handle_logicalOrPattern_afterLhs(node_ DartPatte
 }
 
 func (this *resolverVisitorObj) HandleCase_afterCaseHeads(node_ StatementImpl, caseIndex int, variables []PromotableElementImpl) {
-	node, _ := any(node_).(ASTAstNode)
+	_ = node_
 }
 
 func (this *resolverVisitorObj) HandleCaseHead(node ASTAstNodeImpl, caseIndex int, subIndex int) {
@@ -1174,19 +1146,19 @@ func (this *resolverVisitorObj) HandleDefault(node_ ASTAstNodeImpl, caseIndex in
 }
 
 func (this *resolverVisitorObj) HandleListPatternRestElement(container_ DartPatternImpl, restElement_ ASTAstNodeImpl) {
-	container, _ := any(container_).(DartPattern)
-	restElement, _ := any(restElement_).(RestPatternElementImpl)
+	_ = container_
+	_ = restElement_
 }
 
 func (this *resolverVisitorObj) HandleMapPatternEntry(container_ DartPatternImpl, entry_ ASTAstNodeImpl, keyType SharedTypeView) {
-	container, _ := any(container_).(DartPattern)
+	_ = container_
 	entry, _ := any(entry_).(MapPatternEntryImpl)
 	entry.SetKey(this.self.PopRewrite())
 }
 
 func (this *resolverVisitorObj) HandleMapPatternRestElement(container_ DartPatternImpl, restElement_ ASTAstNodeImpl) {
-	container, _ := any(container_).(DartPattern)
-	restElement, _ := any(restElement_).(RestPatternElementImpl)
+	_ = container_
+	_ = restElement_
 }
 
 func (this *resolverVisitorObj) HandleMergedStatementCase(node_ StatementImpl, caseIndex int, isTerminating bool) {
@@ -1195,21 +1167,21 @@ func (this *resolverVisitorObj) HandleMergedStatementCase(node_ StatementImpl, c
 }
 
 func (this *resolverVisitorObj) HandleNoCollectionElement(node_ ASTAstNodeImpl) {
-	node, _ := any(node_).(ASTAstNode)
+	_ = node_
 }
 
 func (this *resolverVisitorObj) HandleNoGuard(node_ ASTAstNodeImpl, caseIndex int) {
-	node, _ := any(node_).(ASTAstNode)
+	_ = node_
 	this.self.PushRewrite(nil)
 }
 
 func (this *resolverVisitorObj) HandleNoStatement(node_ StatementImpl) {
-	node, _ := any(node_).(Statement)
+	_ = node_
 }
 
 func (this *resolverVisitorObj) HandleNullShortingFinished(inferredType SharedTypeView) {
 	var expression ASTExpressionImpl = this.self.PeekRewrite()
-	expression.RecordNullShortedType(inferredType.UnwrapTypeView().(TypeImpl))
+	recordNullShortedType(expression, inferredType.UnwrapTypeView().(TypeImpl))
 	this.f_nullSafetyDeadCodeVerifier.FlowEnd(expression)
 }
 
@@ -1265,7 +1237,7 @@ func (this *resolverVisitorObj) IsDotShorthand(node ASTExpressionImpl) bool {
 }
 
 func (this *resolverVisitorObj) IsLegacySwitchExhaustive(node_ ASTAstNodeImpl, expressionType SharedTypeView) bool {
-	node, _ := any(node_).(ASTAstNode)
+	_ = node_
 	return this.f_legacySwitchExhaustiveness.IsExhaustive()
 }
 
@@ -1332,7 +1304,7 @@ func (this *resolverVisitorObj) ReplaceExpression(oldNode ASTExpressionImpl, new
 	if (len(this.f__rewriteStack) > 0) && (this.self.PeekRewrite() == oldNode) {
 		if ResolverVisitor__debugRewriteStack {
 		}
-		this.f__rewriteStack.SetLast(newNode)
+		this.f__rewriteStack[len(this.f__rewriteStack)-1] = newNode
 	}
 	if parent == nil {
 		parent = rtAsNil[ASTAstNodeImpl](oldNode.Parent())
@@ -1439,21 +1411,21 @@ func (this *resolverVisitorObj) ResolveMapPattern(context MatchContext[ASTAstNod
 		typeArgumentsList.Accept(this.self)
 		var length int = typeArgumentsList.Arguments().Length()
 		if length == 2 {
-			typeArguments = rtPtr(Rec_KeyType_SharedTypeView_ValueType_SharedTypeView{KeyType: NewSharedTypeView(TypeAnnotationImplExtension_typeOrThrow(typeArgumentsList.Arguments().OpIndex(0))), ValueType: NewSharedTypeView(TypeAnnotationImplExtension_typeOrThrow(typeArgumentsList.Arguments().(NodeListImpl[TypeAnnotationImpl]).OpIndex(1)))})
+			typeArguments = rtPtr(Rec_KeyType_SharedTypeView_ValueType_SharedTypeView{KeyType: NewSharedTypeView(TypeAnnotationImplExtension_typeOrThrow(typeArgumentsList.Arguments().OpIndex(0))), ValueType: NewSharedTypeView(TypeAnnotationImplExtension_typeOrThrow(typeArgumentsList.Arguments().OpIndex(1)))})
 		} else {
 			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ExpectedTwoMapPatternTypeArguments.WithArguments()(length).At(typeArgumentsList))
 		}
 	}
-	var result MapPatternResult[struct{}] = this.self.AnalyzeMapPattern(context, node, node.Elements().Slice(), typeArguments)
+	var result MapPatternResult[struct{}] = this.self.AnalyzeMapPattern(context, node, patternNodes(node.Elements()), typeArguments)
 	node.SetRequiredType(result.RequiredType().UnwrapTypeView().(TypeImpl))
 	this.self.CheckPatternNeverMatchesValueType(context, result.MatchedValueType().UnwrapTypeView().(TypeImpl), node, result.RequiredType().UnwrapTypeView().(TypeImpl))
 	return result
 }
 
 func (this *resolverVisitorObj) ResolveObjectPatternPropertyGet(field_ SharedRecordPatternField[ASTAstNodeImpl, DartPatternImpl], objectPattern_ DartPatternImpl, receiverType SharedTypeView) Rec_F0_any_F1_SharedTypeView {
-	field, _ := any(field_).(RecordPatternField[PatternFieldImpl, DartPatternImpl])
+	field := field_
 	objectPattern, _ := any(objectPattern_).(ObjectPatternImpl)
-	var fieldNode PatternFieldImpl = field.Node()
+	var fieldNode PatternFieldImpl = field.Node().(PatternFieldImpl)
 	var nameToken ASTToken = func() ASTToken {
 		if _t505 := rtAsNil[PatternFieldNameImpl](fieldNode.Name()); _t505 != nil {
 			return _t505.Name()
@@ -1462,14 +1434,14 @@ func (this *resolverVisitorObj) ResolveObjectPatternPropertyGet(field_ SharedRec
 	}()
 	if nameToken == nil {
 		nameToken = func() ASTToken {
-			if _t506 := field.Pattern().VariablePattern(); _t506 != nil {
+			if _t506 := variablePattern(field.Pattern()); _t506 != nil {
 				return _t506.Name()
 			}
 			return nil
 		}()
 	}
 	if nameToken == nil {
-		return Rec_F0_ExecutableElement_F1_SharedTypeView{F0: nil, F1: NewSharedTypeView(this.f_typeProvider.DynamicType().(TypeImpl))}
+		return Rec_F0_any_F1_SharedTypeView{F0: nil, F1: NewSharedTypeView(this.f_typeProvider.DynamicType().(TypeImpl))}
 	}
 	var result ResolutionResult = this.f_typePropertyResolver.Resolve(true, false, nameToken.Lexeme(), nameToken, nil, objectPattern.Type(), nil, receiverType.UnwrapTypeView().(TypeImpl))
 	if result.NeedsGetterError() {
@@ -1479,16 +1451,16 @@ func (this *resolverVisitorObj) ResolveObjectPatternPropertyGet(field_ SharedRec
 	if getter != nil {
 		fieldNode.SetElement(getter)
 		if rtIs[InternalPropertyAccessorElement](getter) {
-			return Rec_F0_ExecutableElement_F1_SharedTypeView{F0: getter.(InternalPropertyAccessorElement), F1: NewSharedTypeView(getter.(InternalPropertyAccessorElement).ReturnType().(TypeImpl))}
+			return Rec_F0_any_F1_SharedTypeView{F0: getter.(InternalPropertyAccessorElement), F1: NewSharedTypeView(getter.(InternalPropertyAccessorElement).ReturnType().(TypeImpl))}
 		} else {
-			return Rec_F0_ExecutableElement_F1_SharedTypeView{F0: getter, F1: NewSharedTypeView(getter.Type().(FunctionTypeImpl))}
+			return Rec_F0_any_F1_SharedTypeView{F0: getter, F1: NewSharedTypeView(getter.Type().(FunctionTypeImpl))}
 		}
 	}
 	var recordField RecordTypeFieldImpl = result.RecordField()
 	if recordField != nil {
-		return Rec_F0_ExecutableElement_F1_SharedTypeView{F0: nil, F1: NewSharedTypeView(recordField.Type().(TypeImpl))}
+		return Rec_F0_any_F1_SharedTypeView{F0: nil, F1: NewSharedTypeView(recordField.Type().(TypeImpl))}
 	}
-	return Rec_F0_ExecutableElement_F1_SharedTypeView{F0: nil, F1: NewSharedTypeView(this.f_typeProvider.DynamicType().(TypeImpl))}
+	return Rec_F0_any_F1_SharedTypeView{F0: nil, F1: NewSharedTypeView(this.f_typeProvider.DynamicType().(TypeImpl))}
 }
 
 func (this *resolverVisitorObj) ResolveRelationalPatternOperator(node_ DartPatternImpl, matchedType SharedTypeView) RelationalOperatorResolution {
@@ -1753,15 +1725,15 @@ func (this *resolverVisitorObj) VisitAnonymousMethodInvocation(node AnonymousMet
 			}()
 			if element != nil {
 				if parameter == rtFirst(parameters.Parameters().Slice()) {
-					this.self.FullFlow().Declare(element, NewSharedTypeView(element.Type()), false)
-					this.self.FullFlow().Initialize(element, NewSharedTypeView(element.Type()), func() ExpressionInfo {
+					this.self.FullFlow().Declare(element, NewSharedTypeView(element.Type().(TypeImpl)), false)
+					this.self.FullFlow().Initialize(element, NewSharedTypeView(element.Type().(TypeImpl)), func() ExpressionInfo {
 						if target != nil {
 							return this.f_flowAnalysis.GetExpressionInfo(target)
 						}
 						return nil
 					}(), false, false, rtAsNil[TypeAnnotationImpl](parameter.Type()) == nil, false)
 				} else {
-					this.self.FullFlow().Declare(element, NewSharedTypeView(element.Type()), true)
+					this.self.FullFlow().Declare(element, NewSharedTypeView(element.Type().(TypeImpl)), true)
 				}
 			}
 		}
@@ -1792,13 +1764,13 @@ func (this *resolverVisitorObj) VisitAnonymousMethodInvocation(node AnonymousMet
 				}()
 				this.f__thisType = oldThisType
 			}()
-			returnedType = body.Resolve(this.self, contextType)
+			returnedType = resolveBody(body, this.self, contextType)
 		}()
 		if rtIs[AnonymousExpressionBodyImpl](body) {
 			this.f_flowAnalysis.StoreExpressionInfo(node, this.f_flowAnalysis.GetExpressionInfo(body.(AnonymousExpressionBodyImpl).Expression().(ASTExpressionImpl)))
 		}
 	} else {
-		returnedType = node.Body().(AnonymousMethodBodyImpl).Resolve(this.self, contextType)
+		returnedType = resolveBody(node.Body(), this.self, contextType)
 	}
 	if this.self.IsDotShorthand(node) {
 		this.self.PopDotShorthandContext()
@@ -2166,7 +2138,7 @@ func (this *resolverVisitorObj) VisitConstructorDeclaration(node ConstructorDecl
 				_t564.Accept(this.self)
 			}
 		}()
-		node.Body().(FunctionBodyImpl).Resolve(this.self, func() TypeImpl {
+		resolveBody(node.Body(), this.self, func() TypeImpl {
 			if rtIs[DynamicType](returnType) {
 				return nil
 			}
@@ -2372,7 +2344,7 @@ func (this *resolverVisitorObj) VisitEnumConstantDeclaration(node EnumConstantDe
 	node.Metadata().Accept(this.self)
 	this.self.CheckUnreachableNode(node)
 	var fragment FieldFragmentImpl = rtAsNil[FieldFragmentImpl](node.DeclaredFragment())
-	var initializer ASTExpressionImpl = fragment.ConstantInitializer()
+	initializer, _ := fragment.ConstantInitializer().(ASTExpressionImpl)
 	if rtIs[InstanceCreationExpressionImpl](initializer) {
 		var constructorName ConstructorNameImpl = initializer.(InstanceCreationExpressionImpl).ConstructorName()
 		var constructorElement InternalConstructorElement = rtAsNil[InternalConstructorElement](constructorName.Element())
@@ -2440,7 +2412,7 @@ func (this *resolverVisitorObj) VisitEnumConstantDeclaration(node EnumConstantDe
 			for _, argument := range argumentList.Arguments().Slice() {
 				this.self.AnalyzeExpression(argument.ArgumentExpression().(ASTExpressionImpl), NewSharedTypeSchemaView(func() TypeImpl {
 					if _v592 := func() TypeImpl {
-						if _t593 := rtAsNil[InternalFormalParameterElement](argument.CorrespondingParameter()); _t593 != nil {
+						if _t593 := rtAsNil[InternalFormalParameterElement](ast.CorrespondingParameter(argument.(ASTExpressionImpl))); _t593 != nil {
 							return _t593.Type().(TypeImpl)
 						}
 						return nil
@@ -2620,7 +2592,7 @@ func (this *resolverVisitorObj) VisitFunctionDeclaration(node FunctionDeclaratio
 	var isLocal bool = rtIs[FunctionDeclarationStatement](rtAsNil[ASTAstNodeImpl](node.Parent()))
 	var fragment ExecutableFragmentImpl = rtAsNil[ExecutableFragmentImpl](node.DeclaredFragment())
 	var element ExecutableElementImpl = fragment.Element().(ExecutableElementImpl)
-	var functionType FunctionTypeImpl = element.Type()
+	var functionType FunctionTypeImpl = element.Type().(FunctionTypeImpl)
 	var outerFunction ExecutableElementImpl = this.f_enclosingFunction
 	func() {
 		defer func() {
@@ -2738,7 +2710,7 @@ func (this *resolverVisitorObj) VisitIfElement(node IfElementImpl, context Colle
 				return _t624.Expression().(ASTExpressionImpl)
 			}
 			return nil
-		}(), rtAsNil[CollectionElementImpl](node.ElseElement()), node.ThenElement().(CollectionElementImpl), node, guardedPattern.Pattern().(DartPatternImpl), rtConvMap[string, PromotableElementImpl, PatternVariableElementImpl](guardedPattern.Variables()))
+		}(), rtAsNil[CollectionElementImpl](node.ElseElement()), node.ThenElement().(CollectionElementImpl), node, guardedPattern.Pattern().(DartPatternImpl), omap[PromotableElementImpl](guardedPattern.Variables()))
 		this.self.PopRewrite()
 		this.self.PopRewrite()
 	} else {
@@ -2756,7 +2728,7 @@ func (this *resolverVisitorObj) VisitIfStatement(node IfStatementImpl) {
 				return _t627.Expression().(ASTExpressionImpl)
 			}
 			return nil
-		}(), node.ThenStatement().(StatementImpl), rtAsNil[StatementImpl](node.ElseStatement()), rtConvMap[string, PromotableElementImpl, PatternVariableElementImpl](guardedPattern.Variables()))
+		}(), node.ThenStatement().(StatementImpl), rtAsNil[StatementImpl](node.ElseStatement()), omap[PromotableElementImpl](guardedPattern.Variables()))
 		this.self.PopRewrite()
 		this.self.PopRewrite()
 	} else {
@@ -2953,7 +2925,7 @@ func (this *resolverVisitorObj) VisitMapLiteralEntry(node MapLiteralEntryImpl, c
 func (this *resolverVisitorObj) VisitMethodDeclaration(node MethodDeclarationImpl) {
 	var fragment ExecutableFragmentImpl = rtAsNil[ExecutableFragmentImpl](node.DeclaredFragment())
 	var element ExecutableElementImpl = fragment.Element().(ExecutableElementImpl)
-	var returnType TypeImpl = element.ReturnType()
+	var returnType TypeImpl = element.ReturnType().(TypeImpl)
 	var outerFunction ExecutableElementImpl = this.f_enclosingFunction
 	func() {
 		defer func() {
@@ -2986,7 +2958,7 @@ func (this *resolverVisitorObj) VisitMethodDeclaration(node MethodDeclarationImp
 		}()
 		this.f_flowAnalysis.BodyOrInitializer_enter(node, rtConvSlice[FormalParameterElementImpl, FormalParameterElement](element.FormalParameters()), nil)
 		this.f_flowAnalysis.ExecutableDeclaration_enter(node, rtConvSlice[FormalParameterElementImpl, FormalParameterElement](element.FormalParameters()), false)
-		node.Body().(FunctionBodyImpl).Resolve(this.self, func() TypeImpl {
+		resolveBody(node.Body(), this.self, func() TypeImpl {
 			if rtIs[DynamicType](returnType) {
 				return nil
 			}
@@ -3243,7 +3215,7 @@ func (this *resolverVisitorObj) VisitPrimaryConstructorBody(node PrimaryConstruc
 	var returnType TypeImpl = func() TypeImpl {
 		if _t686 := func() FunctionTypeImpl {
 			if _t687 := element; _t687 != nil {
-				return _t687.Type()
+				return _t687.Type().(FunctionTypeImpl)
 			}
 			return nil
 		}(); _t686 != nil {
@@ -3271,7 +3243,7 @@ func (this *resolverVisitorObj) VisitPrimaryConstructorBody(node PrimaryConstruc
 			this.f_flowAnalysis.ExecutableDeclaration_enter(node, rtConvSlice[FormalParameterElementImpl, FormalParameterElement](element.FormalParameters()), false)
 		}
 		node.Initializers().Accept(this.self)
-		node.Body().(FunctionBodyImpl).Resolve(this.self, func() TypeImpl {
+		resolveBody(node.Body(), this.self, func() TypeImpl {
 			if rtIs[DynamicType](returnType) {
 				return nil
 			}
@@ -3347,7 +3319,7 @@ func (this *resolverVisitorObj) VisitRedirectingConstructorInvocation(node Redir
 		if element == nil {
 			return nil
 		}
-		return NewInvocationTargetConstructorElement(element, element.Type())
+		return NewInvocationTargetConstructorElement(element, element.Type().(FunctionTypeImpl))
 	}(), whyNotPromotedArguments).ResolveInvocation()
 	this.self.CheckForArgumentTypesNotAssignableInList(node.ArgumentList(), whyNotPromotedArguments)
 }
@@ -3881,26 +3853,23 @@ func (this *resolverVisitorObj) _shouldSkipImplicitCallReferenceDueToForm(expres
 }
 
 func (this *resolverVisitorObj) _startNullAwareAccess(target ASTExpressionImpl) {
-	var flow FlowAnalysis[ASTAstNodeImpl, StatementImpl, ASTExpressionImpl, PromotableElementImpl] = this.f_flowAnalysis.Flow()
-	if flow != nil {
-		{
-			_s751 := target
-			_ = _s751
-			switch {
-			case _s751 == nil:
-				break
-			case rtIs[ASTSimpleIdentifier](_s751) && rtIs[InterfaceElement](any(_s751).(ASTSimpleIdentifier).Element()):
-				break
-			case (rtIs[ExtensionOverride](_s751) && rtIs[ArgumentListImpl](any(_s751).(ExtensionOverride).ArgumentList()) && len(any(_s751).(ExtensionOverride).ArgumentList().Arguments().Slice()) == 1) || (true):
-				this.f_flowAnalysis.StoreExpressionInfo(expression, this.self.StartNullShorting(nil, this.f_flowAnalysis.GetExpressionInfo(expression), NewSharedTypeView(func() TypeImpl {
-					if _v752 := rtAsNil[TypeImpl](expression.StaticType()); _v752 != nil {
-						return _v752
-					}
-					return this.f_typeProvider.DynamicType().(TypeImpl)
-				}()), nil))
-			}
+	if this.f_flowAnalysis.Flow() == nil || target == nil {
+		return
+	}
+	if id, ok := target.(ASTSimpleIdentifierImpl); ok {
+		if _, ok := id.Element().(InterfaceElement); ok {
+			return
 		}
 	}
+	expression := target
+	if o, ok := target.(ExtensionOverrideImpl); ok && o.ArgumentList().Arguments().Len() == 1 {
+		expression = o.ArgumentList().Arguments().At(0).ArgumentExpression()
+	}
+	staticType := expression.StaticType()
+	if staticType == nil {
+		staticType = this.f_typeProvider.DynamicType().(TypeImpl)
+	}
+	this.f_flowAnalysis.StoreExpressionInfo(expression, this.self.StartNullShorting(nil, this.f_flowAnalysis.GetExpressionInfo(expression), NewSharedTypeView(staticType), nil))
 }
 
 func (this *resolverVisitorObj) _visitFormalParameter(node FormalParameterImpl) {
@@ -3936,7 +3905,7 @@ func (this *resolverVisitorObj) _visitFormalParameter(node FormalParameterImpl) 
 		if _s757 != nil {
 			var defaultClause FormalParameterDefaultClauseImpl = _s757
 			var defaultValue ASTExpressionImpl = defaultClause.Value().(ASTExpressionImpl)
-			this.self.AnalyzeExpression(defaultValue, NewSharedTypeSchemaView(fragment.Element().(FormalParameterElementImpl).Type()), false, false, false)
+			this.self.AnalyzeExpression(defaultValue, NewSharedTypeSchemaView(fragment.Element().(FormalParameterElementImpl).Type().(TypeImpl)), false, false, false)
 			defaultValue = this.self.PopRewrite()
 			if FormalParameterExtension_isOfLocalFunction(node) {
 				fragment.SetConstantInitializer(defaultValue)
@@ -4120,30 +4089,7 @@ func ResolverVisitor_resolveArgumentsToParameters(argumentList ArgumentList, dia
 	return resolvedParameters
 }
 
-func ResolverVisitor__isModifiableList(list []any) bool {
-	var _tr772 bool
-	var _tr772d bool
-	func() {
-		defer func() {
-			if _r773 := recover(); _r773 != nil {
-				if true {
-					var unused any = _r773
-					_ = unused
-					_tr772 = false
-					_tr772d = true
-					return
-				} else {
-					panic(_r773)
-				}
-			}
-		}()
-		list.SetLength(len(list))
-	}()
-	if _tr772d {
-		return _tr772
-	}
-	return true
-}
+func ResolverVisitor__isModifiableList(list []any) bool { return true }
 
 func ResolverVisitor__reportNotEnoughPositionalArguments(actualArgumentCount int, diagnosticReporter DiagnosticReporter, nameNode ASTAstNode, requiredParameterCount int, token ASTToken) {
 	var name *string
@@ -4170,7 +4116,7 @@ func ResolverVisitor__reportNotEnoughPositionalArguments(actualArgumentCount int
 		if name == nil {
 			var element ConstructorElement = nameNode.(RedirectingConstructorInvocation).Element()
 			if element != nil {
-				name = rtPtr(element.ReturnType().(InterfaceType).GetDisplayString(true) + ".new")
+				name = rtPtr(element.ReturnType().(InterfaceType).GetDisplayString(false, true) + ".new")
 			}
 		}
 	} else if rtIs[SuperConstructorInvocation](nameNode) {
@@ -4183,7 +4129,7 @@ func ResolverVisitor__reportNotEnoughPositionalArguments(actualArgumentCount int
 		if name == nil {
 			var element ConstructorElement = nameNode.(SuperConstructorInvocation).Element()
 			if element != nil {
-				name = rtPtr(element.ReturnType().(InterfaceType).GetDisplayString(true) + ".new")
+				name = rtPtr(element.ReturnType().(InterfaceType).GetDisplayString(false, true) + ".new")
 			}
 		}
 	} else if rtIs[MethodInvocation](nameNode) {
@@ -4197,11 +4143,11 @@ func ResolverVisitor__reportNotEnoughPositionalArguments(actualArgumentCount int
 		var parent ASTAstNode = nameNode.(EnumConstantArguments).Parent()
 		if rtIs[EnumConstantDeclaration](parent) {
 			var declaredElement FieldElement = rtAsNil[FieldFragment](parent.(EnumConstantDeclaration).DeclaredFragment()).Element().(FieldElement)
-			name = rtPtr(declaredElement.Type().GetDisplayString(true))
+			name = rtPtr(declaredElement.Type().GetDisplayString(false, true))
 		}
 	} else if rtIs[EnumConstantDeclaration](nameNode) {
 		var declaredElement FieldElement = rtAsNil[FieldFragment](nameNode.(EnumConstantDeclaration).DeclaredFragment()).Element().(FieldElement)
-		name = rtPtr(declaredElement.Type().GetDisplayString(true))
+		name = rtPtr(declaredElement.Type().GetDisplayString(false, true))
 	} else if rtIs[ASTAnnotation](nameNode) {
 		var nameNodeName Identifier = nameNode.(ASTAnnotation).Name()
 		name = rtPtr(func() string {
@@ -4229,7 +4175,7 @@ func ResolverVisitor__reportNotEnoughPositionalArguments(actualArgumentCount int
 	} else {
 		locatableDiagnostic = func() LocatableDiagnostic {
 			if isPlural {
-				return NotEnoughPositionalArgumentsNamePlural.WithArguments()(actualArgumentCount, (*name), requiredParameterCount)
+				return NotEnoughPositionalArgumentsNamePlural.WithArguments()(actualArgumentCount, requiredParameterCount, (*name))
 			}
 			return NotEnoughPositionalArgumentsNameSingular.WithArguments()((*name))
 		}()
@@ -4371,184 +4317,11 @@ func SwitchExhaustiveness__referencedElement(expression ASTExpression) Element {
 	if rtIs[ParenthesizedExpression](expression) {
 		return SwitchExhaustiveness__referencedElement(expression.(ParenthesizedExpression).Expression())
 	} else if rtIs[ASTPrefixedIdentifier](expression) {
-		return expression.(ASTPrefixedIdentifier).Element()
+		return identifierElement(expression)
 	} else if rtIs[PropertyAccess](expression) {
 		return expression.(PropertyAccess).PropertyName().Element()
 	} else if rtIs[ASTSimpleIdentifier](expression) {
 		return expression.(ASTSimpleIdentifier).Element()
 	}
 	return nil
-}
-
-type _WhyNotPromotedVisitor interface {
-	NonPromotionReasonVisitor[[]DiagnosticMessage, ASTAstNode, PromotableElementImpl]
-	VisitDemoteViaExplicitWrite(reason DemoteViaExplicitWrite[PromotableElementImpl]) []DiagnosticMessage
-	VisitDemoteViaSuspension(reason DemoteViaSuspension[PromotableElementImpl]) []DiagnosticMessage
-	VisitPropertyNotPromotedForInherentReason(reason PropertyNotPromotedForInherentReason) []DiagnosticMessage
-	VisitPropertyNotPromotedForNonInherentReason(reason PropertyNotPromotedForNonInherentReason) []DiagnosticMessage
-	VisitThisNotPromoted(reason ThisNotPromoted) []DiagnosticMessage
-	_contextMessageForSuspension(variableName *string, node ASTAstNode, reason DemoteViaSuspension[PromotableElementImpl]) DiagnosticMessageImpl
-	_contextMessageForWrite(variableName *string, node ASTAstNode, reason DemoteViaExplicitWrite[PromotableElementImpl]) DiagnosticMessageImpl
-	_fieldPromotionUnavailableMessage(property PropertyAccessorElement, propertyName string) DiagnosticMessageImpl
-	Source() Source
-	_errorEntity() SyntacticEntity
-	_dataForTesting() FlowAnalysisDataForTesting
-	PropertyReference() PropertyAccessorElement
-	SetPropertyReference(v PropertyAccessorElement)
-	is__WhyNotPromotedVisitor()
-}
-type _whyNotPromotedVisitorObj struct {
-	self                _WhyNotPromotedVisitor
-	f_source            Source
-	f__errorEntity      SyntacticEntity
-	f__dataForTesting   FlowAnalysisDataForTesting
-	f_propertyReference PropertyAccessorElement
-}
-
-func (this *_whyNotPromotedVisitorObj) is__WhyNotPromotedVisitor()    {}
-func (this *_whyNotPromotedVisitorObj) Source() Source                { return this.f_source }
-func (this *_whyNotPromotedVisitorObj) _errorEntity() SyntacticEntity { return this.f__errorEntity }
-func (this *_whyNotPromotedVisitorObj) _dataForTesting() FlowAnalysisDataForTesting {
-	return this.f__dataForTesting
-}
-func (this *_whyNotPromotedVisitorObj) PropertyReference() PropertyAccessorElement {
-	return this.f_propertyReference
-}
-func (this *_whyNotPromotedVisitorObj) SetPropertyReference(v PropertyAccessorElement) {
-	rtAssertMutable(this.self)
-	this.f_propertyReference = v
-}
-func init__WhyNotPromotedVisitor(this *_whyNotPromotedVisitorObj, self _WhyNotPromotedVisitor, source Source, errorEntity SyntacticEntity, dataForTesting FlowAnalysisDataForTesting) {
-	this.self = self
-	this.f_source = source
-	this.f__errorEntity = errorEntity
-	this.f__dataForTesting = dataForTesting
-}
-
-func new_WhyNotPromotedVisitor(source Source, errorEntity SyntacticEntity, dataForTesting FlowAnalysisDataForTesting) _WhyNotPromotedVisitor {
-	o := &_whyNotPromotedVisitorObj{}
-	init__WhyNotPromotedVisitor(o, o, source, errorEntity, dataForTesting)
-	return o
-}
-
-func (this *_whyNotPromotedVisitorObj) VisitDemoteViaExplicitWrite(reason DemoteViaExplicitWrite[PromotableElementImpl]) []DiagnosticMessage {
-	var node ASTAstNode = reason.Node().(ASTAstNode)
-	if rtIs[ForEachPartsWithIdentifier](node) {
-		node = node.(ForEachPartsWithIdentifier).Identifier()
-	}
-	if this.f__dataForTesting != nil {
-		this.f__dataForTesting.NonPromotionReasonTargets()[node] = reason.ShortName()
-	}
-	var variableName *string = reason.Variable().Name()
-	return []DiagnosticMessage{this.self._contextMessageForWrite(variableName, node, reason)}
-}
-
-func (this *_whyNotPromotedVisitorObj) VisitDemoteViaSuspension(reason DemoteViaSuspension[PromotableElementImpl]) []DiagnosticMessage {
-	var node ASTAstNode = reason.Node().(ASTAstNode)
-	if this.f__dataForTesting != nil {
-		this.f__dataForTesting.NonPromotionReasonTargets()[node] = reason.ShortName()
-	}
-	var variableName *string = reason.Variable().Name()
-	return []DiagnosticMessage{this.self._contextMessageForSuspension(variableName, node, reason)}
-}
-
-func (this *_whyNotPromotedVisitorObj) VisitPropertyNotPromotedForInherentReason(reason PropertyNotPromotedForInherentReason) []DiagnosticMessage {
-	var receiverElement any = reason.PropertyMember()
-	if rtIs[PropertyAccessorElement](receiverElement) {
-		var property PropertyAccessorElement = func() PropertyAccessorElement {
-			_v778 := receiverElement.(PropertyAccessorElement)
-			this.f_propertyReference = _v778
-			return _v778
-		}()
-		var propertyName string = reason.PropertyName()
-		var message string = func() string {
-			switch reason.WhyNotPromotable() {
-			case PropertyNonPromotabilityReason_isNotField:
-				return "'" + propertyName + "' refers to a getter so it couldn't be promoted."
-			case PropertyNonPromotabilityReason_isNotPrivate:
-				return "'" + propertyName + "' refers to a public property so it couldn't be " + "promoted."
-			case PropertyNonPromotabilityReason_isExternal:
-				return "'" + propertyName + "' refers to an external field so it couldn't be " + "promoted."
-			case PropertyNonPromotabilityReason_isNotFinal:
-				return "'" + propertyName + "' refers to a non-final field so it couldn't be " + "promoted."
-			}
-			panic("unreachable")
-		}()
-		return func() []DiagnosticMessage {
-			var _l780 []DiagnosticMessage
-			_l780 = append(_l780, NewDiagnosticMessageImpl(property.FirstFragment().(PropertyAccessorFragment).LibraryFragment().Source().FullName(), len((*property.Name())), message, (*property.NonSynthetic().FirstFragment().NameOffset()), rtPtr(reason.DocumentationLink().Url())))
-			if !reason.FieldPromotionEnabled() {
-				_l780 = append(_l780, this.self._fieldPromotionUnavailableMessage(property, propertyName))
-			}
-			return _l780
-		}()
-	} else {
-		return []DiagnosticMessage{}
-	}
-}
-
-func (this *_whyNotPromotedVisitorObj) VisitPropertyNotPromotedForNonInherentReason(reason PropertyNotPromotedForNonInherentReason) []DiagnosticMessage {
-	var receiverElement any = reason.PropertyMember()
-	if rtIs[PropertyAccessorElement](receiverElement) {
-		var property PropertyAccessorElement = func() PropertyAccessorElement {
-			_v781 := receiverElement.(PropertyAccessorElement)
-			this.f_propertyReference = _v781
-			return _v781
-		}()
-		var propertyName string = reason.PropertyName()
-		var library LibraryElementImpl = receiverElement.(PropertyAccessorElement).Library().(LibraryElementImpl)
-		var fieldNonPromotabilityInfo map[string]FieldNameNonPromotabilityInfo = library.FieldNameNonPromotabilityInfo()
-		var fieldNameInfo FieldNameNonPromotabilityInfo = fieldNonPromotabilityInfo[reason.PropertyName()]
-		var messages []DiagnosticMessage = []DiagnosticMessage{}
-		var addConflictMessage func(conflictingElement Element, enclosingElement Element, kind string, link NonPromotionDocumentationLink)
-		addConflictMessage = func(conflictingElement Element, enclosingElement Element, kind string, link NonPromotionDocumentationLink) {
-			var enclosingKindName string = enclosingElement.Kind().DisplayName()
-			var enclosingName *string = enclosingElement.Name()
-			var message string = "'" + propertyName + "' couldn't be promoted because there is a " + "conflicting " + kind + " in " + enclosingKindName + " '" + rtStr(enclosingName) + "'"
-			var nonSyntheticElement Element = conflictingElement.NonSynthetic()
-			var nonSyntheticFragment Fragment = nonSyntheticElement.FirstFragment()
-			var source Source = func() Source {
-				if _t782 := nonSyntheticFragment.LibraryFragment(); _t782 != nil {
-					return _t782.Source()
-				}
-				return nil
-			}()
-			messages = append(messages, NewDiagnosticMessageImpl(source.FullName(), len((*nonSyntheticElement.Name())), message, (*nonSyntheticFragment.NameOffset()), rtPtr(link.Url())))
-		}
-		_ = addConflictMessage
-		if fieldNameInfo != nil {
-			for _, field := range fieldNameInfo.ConflictingFields() {
-				addConflictMessage(field, field.EnclosingElement().(InstanceElement), "non-promotable field", NonPromotionDocumentationLink_conflictingNonPromotableField)
-			}
-			for _, getter := range fieldNameInfo.ConflictingGetters() {
-				addConflictMessage(getter, getter.EnclosingElement(), "getter", NonPromotionDocumentationLink_conflictingGetter)
-			}
-			for _, nsmClass := range fieldNameInfo.ConflictingNsmClasses() {
-				addConflictMessage(nsmClass, nsmClass, "noSuchMethod forwarder", NonPromotionDocumentationLink_conflictingNoSuchMethodForwarder)
-			}
-		}
-		if reason.FieldPromotionEnabled() {
-		} else {
-			messages = append(messages, this.self._fieldPromotionUnavailableMessage(property, propertyName))
-		}
-		return messages
-	} else {
-		return []DiagnosticMessage{}
-	}
-}
-
-func (this *_whyNotPromotedVisitorObj) VisitThisNotPromoted(reason ThisNotPromoted) []DiagnosticMessage {
-	return []DiagnosticMessage{NewDiagnosticMessageImpl(this.f_source.FullName(), this.f__errorEntity.Length(), "'this' can't be promoted", this.f__errorEntity.Offset(), rtPtr(reason.DocumentationLink().Url()))}
-}
-
-func (this *_whyNotPromotedVisitorObj) _contextMessageForSuspension(variableName *string, node ASTAstNode, reason DemoteViaSuspension[PromotableElementImpl]) DiagnosticMessageImpl {
-	return NewDiagnosticMessageImpl(this.f_source.FullName(), node.Length(), "Variable '"+(*variableName)+"' could not be promoted due to an "+"'await' or 'yield'", node.Offset(), rtPtr(reason.DocumentationLink().Url()))
-}
-
-func (this *_whyNotPromotedVisitorObj) _contextMessageForWrite(variableName *string, node ASTAstNode, reason DemoteViaExplicitWrite[PromotableElementImpl]) DiagnosticMessageImpl {
-	return NewDiagnosticMessageImpl(this.f_source.FullName(), node.Length(), "Variable '"+(*variableName)+"' could not be promoted due to an "+"assignment", node.Offset(), rtPtr(reason.DocumentationLink().Url()))
-}
-
-func (this *_whyNotPromotedVisitorObj) _fieldPromotionUnavailableMessage(property PropertyAccessorElement, propertyName string) DiagnosticMessageImpl {
-	return NewDiagnosticMessageImpl(property.FirstFragment().(PropertyAccessorFragment).LibraryFragment().Source().FullName(), len((*property.Name())), "'"+propertyName+"' couldn't be promoted "+"because field promotion is only available in Dart 3.2 and "+"above.", (*property.NonSynthetic().FirstFragment().NameOffset()), rtPtr(NonPromotionDocumentationLink_fieldPromotionUnavailable.Url()))
 }

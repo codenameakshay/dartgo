@@ -5,11 +5,7 @@
 package resolve
 
 import (
-	"github.com/codenameakshay/dartgo/internal/ast"
-	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
-	"github.com/codenameakshay/dartgo/internal/scanner"
-	"github.com/codenameakshay/dartgo/internal/typeinfer"
 )
 
 type ElementBindingVisitor interface {
@@ -327,7 +323,7 @@ func (this *elementBindingVisitorObj) VisitFieldFormalParameter(node FieldFormal
 	var nameToken ASTToken = node.Name()
 	this.self._visitFormalParameter(node, func() func() any {
 		_f := func() FieldFormalParameterFragmentImpl {
-			return NewFieldFormalParameterFragmentImpl(rtPtr(node.Offset()), ext0_nameIfNotEmpty(nameToken), ext0_offsetIfNotEmpty(nameToken), node.Kind(), nil)
+			return NewFieldFormalParameterFragmentImpl(rtPtr(node.Offset()), ext0_nameIfNotEmpty(nameToken), ext0_offsetIfNotEmpty(nameToken), toModelParameterKind(node.Kind()), nil)
 		}
 		return func() any { return _f() }
 	}())
@@ -653,7 +649,7 @@ func (this *elementBindingVisitorObj) VisitRegularFormalParameter(node RegularFo
 					return ext0_offsetIfNotEmpty(_t73)
 				}
 				return nil
-			}(), node.Kind())
+			}(), toModelParameterKind(node.Kind()))
 			if rtAsNil[TypeAnnotationImpl](node.Type()) == nil && rtAsNil[FunctionTypedFormalParameterSuffixImpl](node.FunctionTypedSuffix()) == nil {
 				fragment.SetHasImplicitType(true)
 			}
@@ -667,7 +663,7 @@ func (this *elementBindingVisitorObj) VisitSuperFormalParameter(node SuperFormal
 	var nameToken ASTToken = node.Name()
 	this.self._visitFormalParameter(node, func() func() any {
 		_f := func() SuperFormalParameterFragmentImpl {
-			return NewSuperFormalParameterFragmentImpl(rtPtr(node.Offset()), ext0_nameIfNotEmpty(nameToken), ext0_offsetIfNotEmpty(nameToken), node.Kind())
+			return NewSuperFormalParameterFragmentImpl(rtPtr(node.Offset()), ext0_nameIfNotEmpty(nameToken), ext0_offsetIfNotEmpty(nameToken), toModelParameterKind(node.Kind()))
 		}
 		return func() any { return _f() }
 	}())
@@ -771,16 +767,17 @@ func (this *elementBindingVisitorObj) _setOrCreateMetadataElements(fragment Frag
 }
 
 func (this *elementBindingVisitorObj) _visitFormalParameter(node FormalParameterImpl, createFragment func() any) {
-	var fragment any
+	var fragment FormalParameterFragmentImpl
 	if this.f__elementWalker != nil {
 		fragment = this.f__elementWalker.GetParameter()
 	} else {
-		fragment = createFragment()
-		this.f__elementHolder.AddParameter(fragment.(FormalParameterFragmentImpl))
+		fragment = createFragment().(FormalParameterFragmentImpl)
+		this.f__elementHolder.AddParameter(fragment)
+		isConst, isFinal := formalParameterFlags(node)
 		fragment.SetCodeRange(node.Offset(), node.Length())
-		fragment.SetIsConst(node.IsConst())
+		fragment.SetIsConst(isConst)
 		fragment.SetIsExplicitlyCovariant(node.CovariantKeyword() != nil)
-		fragment.SetIsFinal(node.IsFinal())
+		fragment.SetIsFinal(isFinal)
 	}
 	node.SetDeclaredFragment(fragment.(FormalParameterFragmentImpl))
 	this.self._setOrCreateMetadataElements(fragment.(FragmentImpl), node.Metadata().Slice())

@@ -5,11 +5,8 @@
 package resolve
 
 import (
-	"github.com/codenameakshay/dartgo/internal/ast"
 	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
-	"github.com/codenameakshay/dartgo/internal/scanner"
-	"github.com/codenameakshay/dartgo/internal/typeinfer"
 )
 
 type FunctionExpressionResolver interface {
@@ -75,7 +72,7 @@ func (this *functionExpressionResolverObj) Resolve(node FunctionExpressionImpl, 
 			_t138.Accept(this.f__resolver)
 		}
 	}()
-	imposedType = node.Body().(FunctionBodyImpl).Resolve(this.f__resolver, imposedType)
+	imposedType = resolveBody(node.Body(), this.f__resolver, imposedType)
 	if isFunctionDeclaration {
 		func() {
 			if _t139 := rtAsNil[CommentImpl](parent.(FunctionDeclarationImpl).DocumentationComment()); _t139 != nil {
@@ -126,7 +123,7 @@ func (this *functionExpressionResolverObj) _inferFormalParameters(node FormalPar
 		}
 	}
 	_ = inferType
-	var nodeParameterFragments []FormalParameterFragment = rtNonNil(node.ParameterFragments())
+	var nodeParameterFragments []FormalParameterFragment = nonNullParameterFragments(node)
 	{
 		var nodePositional rtIter[FormalParameterElement] = rtIterOf(rtWhere(rtMapSeq(nodeParameterFragments, func(fragment FormalParameterFragment) FormalParameterElement {
 			return fragment.Element().(FormalParameterElement)
@@ -137,7 +134,7 @@ func (this *functionExpressionResolverObj) _inferFormalParameters(node FormalPar
 			return element.IsPositional()
 		}))
 		for nodePositional.MoveNext() && contextPositional.MoveNext() {
-			inferType(rtTodo[FormalParameterElement]("core property Iterator.current").(FormalParameterElementImpl), rtTodo[InternalFormalParameterElement]("core property Iterator.current").Type().(TypeImpl))
+			inferType(nodePositional.Current().(FormalParameterElementImpl), contextPositional.Current().Type().(TypeImpl))
 		}
 	}
 	{
@@ -167,7 +164,9 @@ func (this *functionExpressionResolverObj) _matchTypeParameters(typeParameterLis
 	if typeParameters.Length() != len(rtConvSlice[TypeParameterElementImpl, TypeParameterElement](type_.TypeParameters())) {
 		return nil
 	}
-	return type_.Instantiate(rtConvSlice[DartType, TypeParameterTypeImpl](rtCopy(rtTodo[[]TypeParameterTypeImpl]("core method NodeListImpl.map")))).(FunctionTypeImpl)
+	return type_.Instantiate(rtMapSeq(typeParameters.Slice(), func(typeParameter TypeParameterImpl) DartType {
+		return typeParameter.DeclaredFragment().Element().(TypeParameterElementImpl).Instantiate(NullabilitySuffix_none)
+	})).(FunctionTypeImpl)
 }
 
 func (this *functionExpressionResolverObj) _resolve2(node FunctionExpressionImpl, imposedType TypeImpl) {

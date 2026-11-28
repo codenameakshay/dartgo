@@ -5,11 +5,8 @@
 package resolve
 
 import (
-	"github.com/codenameakshay/dartgo/internal/ast"
 	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
-	"github.com/codenameakshay/dartgo/internal/scanner"
-	"github.com/codenameakshay/dartgo/internal/typeinfer"
 )
 
 type MethodInvocationResolver interface {
@@ -235,7 +232,7 @@ func (this *methodInvocationResolverObj) ResolveDotShorthand(node DotShorthandIn
 }
 
 func (this *methodInvocationResolverObj) _hasMatchingObjectMethod(target MethodElement, arguments NodeListImpl[ArgumentImpl]) bool {
-	return arguments.Length() == len(target.FormalParameters()) && !rtTodo[bool]("core method NodeListImpl.any")
+	return arguments.Length() == len(target.FormalParameters()) && !rtAny(arguments.Slice(), func(e ArgumentImpl) bool { return rtIs[NamedArgumentImpl](e) })
 }
 
 func (this *methodInvocationResolverObj) _isCoreFunction(type_ DartType) bool {
@@ -332,14 +329,14 @@ func (this *methodInvocationResolverObj) _resolveExtensionMember(node MethodInvo
 	if getter != nil {
 		nameNode.SetElement(getter)
 		this.self._reportStaticAccessToInstanceMember(getter, nameNode)
-		this.self._rewriteAsFunctionExpressionInvocation(node, rtAsNil[ASTExpressionImpl](node.Target()), node.Operator(), node.MethodName(), rtAsNil[TypeArgumentListImpl](node.TypeArguments()), node.ArgumentList(), getter.ReturnType(), contextType, node.IsCascaded(), false, whyNotPromotedArguments)
+		this.self._rewriteAsFunctionExpressionInvocation(node, rtAsNil[ASTExpressionImpl](node.Target()), node.Operator(), node.MethodName(), rtAsNil[TypeArgumentListImpl](node.TypeArguments()), node.ArgumentList(), getter.ReturnType().(TypeImpl), contextType, node.IsCascaded(), false, whyNotPromotedArguments)
 		return
 	}
 	var method MethodElementImpl = rtAsNil[MethodElementImpl](extension.GetMethod(name))
 	if method != nil {
 		nameNode.SetElement(method)
 		this.self._reportStaticAccessToInstanceMember(method, nameNode)
-		this.self._setResolution(node, method.Type(), whyNotPromotedArguments, contextType, NewInvocationTargetExecutableElement(method))
+		this.self._setResolution(node, method.Type().(TypeImpl), whyNotPromotedArguments, contextType, NewInvocationTargetExecutableElement(method))
 		return
 	}
 	this.self._setInvalidTypeResolution(node, contextType, true, whyNotPromotedArguments)
@@ -382,7 +379,7 @@ func (this *methodInvocationResolverObj) _resolveReceiverDynamicBounded(node Met
 		nameNode.SetElement(targetElement)
 		target = NewInvocationTargetExecutableElement(targetElement)
 		setPseudoExpressionStaticType(nameNode, targetElement.Type())
-		node.SetStaticInvokeType(targetElement.Type())
+		node.SetStaticInvokeType(targetElement.Type().(TypeImpl))
 		recordStaticType(node, targetElement.ReturnType(), this.f__resolver)
 	} else {
 		nameNode.SetElement(nil)
@@ -413,7 +410,7 @@ func (this *methodInvocationResolverObj) _resolveReceiverNever(node MethodInvoca
 		var objectMember MethodElementImpl = rtAsNil[MethodElementImpl](objectElement.GetMethod(methodName.Name()))
 		if objectMember != nil {
 			methodName.SetElement(objectMember)
-			this.self._setResolution(node, objectMember.Type(), whyNotPromotedArguments, contextType, NewInvocationTargetExecutableElement(objectMember))
+			this.self._setResolution(node, objectMember.Type().(TypeImpl), whyNotPromotedArguments, contextType, NewInvocationTargetExecutableElement(objectMember))
 			return
 		} else if node.IsNullAware() {
 			resolveUnreachableInvocation(false, NeverTypeImpl_instanceNullable)
@@ -506,7 +503,7 @@ func (this *methodInvocationResolverObj) _resolveReceiverPrefix(node MethodInvoc
 				}()
 				if element != nil {
 					nameNode.SetElement(element)
-					this.self._setResolution(node, element.Type(), whyNotPromotedArguments, contextType, NewInvocationTargetExecutableElement(element))
+					this.self._setResolution(node, element.Type().(TypeImpl), whyNotPromotedArguments, contextType, NewInvocationTargetExecutableElement(element))
 					return
 				}
 			}
@@ -697,7 +694,7 @@ func (this *methodInvocationResolverObj) _rewriteAsFunctionExpressionInvocation(
 						return ThisPropertyTarget_singleton
 					}(), methodName.Name(), element.(ExecutableElement), NewSharedTypeView(getterReturnType))
 					_ = _d205
-					var wrappedPromotedType SharedTypeView = _d205.F0
+					var wrappedPromotedType *SharedTypeView = _d205.F0
 					var expressionInfo ExpressionInfo = _d205.F1
 					this.f__resolver.FlowAnalysis().StoreExpressionInfo(functionExpression, expressionInfo)
 					targetType = func() TypeImpl {
@@ -729,10 +726,10 @@ func (this *methodInvocationResolverObj) _rewriteAsFunctionExpressionInvocation(
 					if rtIs[SuperExpressionImpl](target) {
 						return SuperPropertyTarget_singleton
 					}
-					return NewExpressionPropertyTarget(this.f__resolver.FlowAnalysis().GetExpressionInfo(target))
+					return NewExpressionPropertyTarget[ASTExpressionImpl](this.f__resolver.FlowAnalysis().GetExpressionInfo(target))
 				}(), methodName.Name(), methodName.Element(), NewSharedTypeView(getterReturnType))
 				_ = _d209
-				var wrappedPromotedType SharedTypeView = _d209.F0
+				var wrappedPromotedType *SharedTypeView = _d209.F0
 				var expressionInfo ExpressionInfo = _d209.F1
 				this.f__resolver.FlowAnalysis().StoreExpressionInfo(functionExpression, expressionInfo)
 				targetType = func() TypeImpl {
@@ -784,7 +781,7 @@ func (this *methodInvocationResolverObj) _setExplicitTypeArgumentTypes() {
 	var typeArgumentList TypeArgumentListImpl = rtAsNil[TypeArgumentListImpl](this.f__invocation.TypeArguments())
 	if typeArgumentList != nil {
 		var arguments NodeListImpl[TypeAnnotationImpl] = typeArgumentList.Arguments()
-		this.f__invocation.SetTypeArgumentTypes(rtCopy(rtTodo[[]TypeImpl]("core method NodeListImpl.map")))
+		this.f__invocation.SetTypeArgumentTypes(typesOrThrow(arguments))
 	} else {
 		this.f__invocation.SetTypeArgumentTypes([]TypeImpl{})
 	}

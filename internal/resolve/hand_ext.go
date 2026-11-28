@@ -109,8 +109,8 @@ func NewLocalVariableInfo() LocalVariableInfo { return &ast.LocalVariableInfo{} 
 // The shared type analyzer's pattern helpers under the analyzer's names.
 type RecordPatternField[N comparable, P comparable] = typeinfer.SharedRecordPatternField[N, P]
 
-func NewRecordPatternField(name *string, node PatternFieldImpl, pattern DartPatternImpl) RecordPatternField[PatternFieldImpl, DartPatternImpl] {
-	return typeinfer.NewSharedRecordPatternField[PatternFieldImpl, DartPatternImpl](name, node, pattern)
+func NewRecordPatternField(name *string, node ASTAstNodeImpl, pattern DartPatternImpl) RecordPatternField[ASTAstNodeImpl, DartPatternImpl] {
+	return typeinfer.NewSharedRecordPatternField[ASTAstNodeImpl, DartPatternImpl](name, node, pattern)
 }
 
 func NewMapPatternEntry(key ASTExpressionImpl, value DartPatternImpl) typeinfer.SharedMapPatternEntry[ASTExpressionImpl, DartPatternImpl] {
@@ -143,14 +143,10 @@ func NewExtensionOverrideImpl(argumentList *ast.ArgumentList, element ExtensionE
 	return n
 }
 
-func NewImplicitCallReferenceImpl(element MethodElement, expression ast.Expression, typeArgumentTypes []TypeImpl, typeArguments *ast.TypeArgumentList) *ast.ImplicitCallReference {
+func NewImplicitCallReferenceImpl(element MethodElement, expression ast.Expression, typeArgumentTypes []DartType, typeArguments *ast.TypeArgumentList) *ast.ImplicitCallReference {
 	n := ast.NewImplicitCallReference(expression, typeArguments)
 	n.SetElement(element)
-	types := make([]DartType, len(typeArgumentTypes))
-	for i, t := range typeArgumentTypes {
-		types[i] = t
-	}
-	n.SetTypeArgumentTypes(types)
+	n.SetTypeArgumentTypes(typeArgumentTypes)
 	return n
 }
 

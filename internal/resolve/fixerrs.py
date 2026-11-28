@@ -7,6 +7,7 @@
 import os
 import re
 import subprocess
+import sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.join(ROOT, '..', '..')
@@ -33,7 +34,7 @@ def skip_assert(rest):
     return 0
 
 
-def fix_line(line, col, rule, x):
+def fix_line(line, col, rule, x, typ=None):
     i = col - 1
     if rule == 'novalue':
         i = line.find(x)
@@ -55,6 +56,13 @@ def fix_line(line, col, rule, x):
             return None
         indent = re.match(r'\s*', line).group(0)
         return indent + x + rest + '\n' + indent + 'return'
+    if rule == 'downcast':
+        if rest.startswith('.('):
+            return None
+        if not re.match(r'^[\w.()\[\]*]+$', x) or x.endswith(')') and not x.endswith('()'):
+            x2 = '(' + x + ')'
+            return line[:i] + x2 + '.(' + typ + ')' + rest
+        return line[:i + len(x)] + '.(' + typ + ')' + rest
     if rule == 'field':
         if not rest.startswith('()'):
             return None
@@ -63,6 +71,9 @@ def fix_line(line, col, rule, x):
 
 
 NL = r'\((?:variable|value) of (?:pointer )?type [^)]*NodeList[^)]*\)'
+DOWN = {'model.TypeImpl': 'TypeImpl', 'model.FunctionTypeImpl': 'FunctionTypeImpl', 'flow.SharedType': 'TypeImpl',
+        'model.InterfaceTypeImpl': 'InterfaceTypeImpl'}
+DOWN_RE = re.compile(r'cannot use (.+) \((?:variable|value) of interface type model\.(?:DartType|FunctionType|InterfaceType|TypeImpl)\) as (model\.\w+|flow\.SharedType) value')
 RULES = [
     (re.compile(r'(.+) \(no value\) used as value$'), 'novalue'),
     (re.compile(r'cannot range over (.+) ' + NL + '$'), 'slice'),
@@ -75,6 +86,9 @@ RULES = [
 ]
 
 
+ONLY = set(sys.argv[1:])
+
+
 def main():
     for _ in range(10):
         out = build()
@@ -84,20 +98,26 @@ def main():
             if not m:
                 continue
             f, l, c, msg = m.group(1), int(m.group(2)), int(m.group(3)), m.group(4)
+            if ONLY and f not in ONLY:
+                continue
+            md = DOWN_RE.match(msg)
+            if md and md.group(2) in DOWN:
+                edits.setdefault(f, []).append((l, c, 'downcast', md.group(1), DOWN[md.group(2)]))
+                continue
             for rx, rule in RULES:
                 mm = rx.match(msg)
                 if mm:
-                    edits.setdefault(f, []).append((l, c, rule, mm.group(1)))
+                    edits.setdefault(f, []).append((l, c, rule, mm.group(1), None))
                     break
         n = 0
         for f, es in edits.items():
             path = os.path.join(ROOT, f)
             lines = open(path).read().split('\n')
             done = set()
-            for l, c, rule, x in sorted(set(es), key=lambda e: (-e[0], -e[1])):
+            for l, c, rule, x, typ in sorted(set(es), key=lambda e: (-e[0], -e[1])):
                 if (l, c) in done:
                     continue
-                new = fix_line(lines[l - 1], c, rule, x)
+                new = fix_line(lines[l - 1], c, rule, x, typ)
                 if new is not None:
                     lines[l - 1] = new
                     n += 1

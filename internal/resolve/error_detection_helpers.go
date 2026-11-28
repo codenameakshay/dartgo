@@ -5,11 +5,8 @@
 package resolve
 
 import (
-	"github.com/codenameakshay/dartgo/internal/ast"
 	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
-	"github.com/codenameakshay/dartgo/internal/scanner"
-	"github.com/codenameakshay/dartgo/internal/typeinfer"
 	"strconv"
 )
 
@@ -47,7 +44,7 @@ func (this *errorDetectionHelpersObj) CheckForArgumentTypeNotAssignable(expressi
 }
 
 func (this *errorDetectionHelpersObj) CheckForArgumentTypeNotAssignableForArgument(argument ArgumentImpl, promoteParameterToNullable bool, whyNotPromoted func() map[SharedTypeView]NonPromotionReason) {
-	var parameter InternalFormalParameterElement = rtAsNil[InternalFormalParameterElement](argument.CorrespondingParameter())
+	var parameter InternalFormalParameterElement = rtAsNil[InternalFormalParameterElement](argumentCorrespondingParameter(argument))
 	var correspondingParameterType TypeImpl
 	if parameter != nil {
 		correspondingParameterType = parameter.Type().(TypeImpl)

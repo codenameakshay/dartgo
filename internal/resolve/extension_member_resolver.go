@@ -5,11 +5,8 @@
 package resolve
 
 import (
-	"github.com/codenameakshay/dartgo/internal/ast"
 	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
-	"github.com/codenameakshay/dartgo/internal/scanner"
-	"github.com/codenameakshay/dartgo/internal/typeinfer"
 )
 
 type AmbiguousStaticExtensionResolutionError interface {
@@ -101,7 +98,7 @@ func (this *extensionMemberResolverObj) ComputeOverrideReceiverContextType(node 
 	if typeArguments != nil {
 		var arguments NodeList[TypeAnnotation] = typeArguments.Arguments()
 		if len(arguments.Slice()) == len(typeParameters) {
-			typeArgumentTypes = rtConvSlice[DartType, TypeImpl](rtCopy(rtTodo[[]TypeImpl]("core method NodeList.map")))
+			typeArgumentTypes = rtConvSlice[DartType, TypeImpl](typesOrThrow(arguments))
 		} else {
 			typeArgumentTypes = rtConvSlice[DartType, TypeImpl](this.self._listOfDynamic(rtConvSlice[any, TypeParameterElement](typeParameters)))
 		}
@@ -112,7 +109,7 @@ func (this *extensionMemberResolverObj) ComputeOverrideReceiverContextType(node 
 }
 
 func (this *extensionMemberResolverObj) FindExtension(type_ TypeImpl, nameEntity SyntacticEntity, name Name) ExtensionResolutionResult {
-	var extensions []InstantiatedExtensionWithMember = NotInstantiatedExtensionsExtensions_applicableTo(rtCopy(ExtensionsExtensions_havingMemberWithBaseName(this.f__resolver.LibraryFragment().AccessibleExtensions(), name)), this.f__resolver.DefiningLibrary(), type_)
+	var extensions []InstantiatedExtensionWithMember = NotInstantiatedExtensionsExtensions_applicableTo(rtConvSlice[_NotInstantiatedExtension[InstantiatedExtensionWithMember]](ExtensionsExtensions_havingMemberWithBaseName(this.f__resolver.LibraryFragment().AccessibleExtensions(), name)), this.f__resolver.DefiningLibrary(), type_)
 	if len(extensions) == 0 {
 		return ExtensionResolutionError_none
 	}
@@ -144,7 +141,7 @@ func (this *extensionMemberResolverObj) FindExtension(type_ TypeImpl, nameEntity
 			var _l90 []any
 			_l90 = append(_l90, rtConvSlice[any, ExtensionElement](extensions)...)
 			return _l90
-		}(), nil)).At(nameEntity))
+		}())).At(nameEntity))
 	}
 	return ExtensionResolutionError_ambiguous
 }
@@ -317,7 +314,7 @@ func (this *extensionMemberResolverObj) _inferTypeArguments(node ExtensionOverri
 			if len(typeParameters) == 0 {
 				return []TypeImpl{}
 			}
-			return rtCopy(rtTodo[[]TypeImpl]("core method NodeListImpl.map"))
+			return typesOrThrow(arguments)
 		} else {
 			LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), WrongNumberOfTypeArgumentsExtension.WithArguments()((*element.Name()), arguments.Length(), len(typeParameters)).At(typeArguments))
 			return this.self._listOfDynamic(rtConvSlice[any, TypeParameterElementImpl](typeParameters))
@@ -400,6 +397,9 @@ func (this ExtensionResolutionError) Getter2() InternalExecutableElement {
 func (this ExtensionResolutionError) Setter2() InternalExecutableElement {
 	return nil
 }
+
+func (ExtensionResolutionError) is_SimpleResolutionResult()    {}
+func (ExtensionResolutionError) is_ExtensionResolutionResult() {}
 
 type ExtensionResolutionResult interface {
 	SimpleResolutionResult
