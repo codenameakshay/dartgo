@@ -7,6 +7,7 @@ import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
 
 import '../names.dart';
+import 'alias.dart' show AliasSite, AliasScan;
 import 'unit.dart';
 import 'package:analyzer/src/dart/element/type.dart' show TypeImpl;
 
@@ -235,6 +236,18 @@ class Sem {
   /// Elements of the unit that declare `==`, and every translated supertype of one: their Go interfaces carry Equal and Hash.
   final Set<String> hashedBases = {};
 
+  /// Classes that declare a field filled lazily with `??=`: their objects carry the lock of that cache.
+  final Set<String> lazyOwners = {};
+
+  /// `name.param` of the list parameters that their function grows or shrinks.
+  final Set<String> mutatedParams = {};
+  final List<AliasSite> aliasSites = [];
+  final Set<String> reassignedParams = {};
+  final Set<String> aliasFields = {};
+
+  /// A list stored into a field that is later grown in place: the stored slice gets no spare capacity, so growing it never writes into the storer's backing array.
+  String storeList(Element? f, String value) => f is FieldElement && aliasFields.contains(AliasScan.fieldKey(f)) ? 'rtClip($value)' : value;
+
   void computeHashed() {
     for (final el in oursEls.values) {
       if (el is! InterfaceElement) continue;
@@ -246,10 +259,15 @@ class Sem {
   }
 
   bool hasCustomEquality(DartType? t) {
+    if (t is RecordType) return [...t.positionalFields, ...t.namedFields].any((f) => hashKey(f.type));
     if (t is! InterfaceType) return false;
     if (isCore(t.element)) return false;
     return hashedBases.contains(keyOf(t.element));
   }
+
+  /// `String?`, `int?`, `bool?` and `double?` are Go pointers, which compare by address.
+  bool isNullablePrim(DartType? t) =>
+      t is InterfaceType && isNullable(t) && isCore(t.element) && const {'String', 'Symbol', 'int', 'double', 'num', 'bool'}.contains(t.element.name);
 
   bool declaresEquality(InterfaceElement el) {
     final chain = [el, ...el.allSupertypes.map((s) => s.element)].where(isOurs);
@@ -311,7 +329,7 @@ class Sem {
   }
 
   /// Set and map keys whose type defines its own equality need the hash table type.
-  bool hashKey(DartType? k) => hasCustomEquality(k);
+  bool hashKey(DartType? k) => hasCustomEquality(k) || isNullablePrim(k);
 
   String coreType(InterfaceType t) {
     final n = t.element.name!;
@@ -353,13 +371,11 @@ class Sem {
       case 'Set':
       case 'LinkedHashSet':
       case 'HashSet':
-        if (t.typeArguments.isNotEmpty && ptrRepr(t.typeArguments[0]) && isPrim(t.typeArguments[0])) todo('nullable-key', 'Set<${t.typeArguments[0]}> is keyed by pointer identity');
         if (t.typeArguments.isNotEmpty && hashKey(t.typeArguments[0])) return '*rtHashSet[${a(0)}]';
         return 'map[${a(0)}]struct{}';
       case 'Map':
       case 'LinkedHashMap':
       case 'HashMap':
-        if (t.typeArguments.isNotEmpty && ptrRepr(t.typeArguments[0]) && isPrim(t.typeArguments[0])) todo('nullable-key', 'Map<${t.typeArguments[0]}, ...> is keyed by pointer identity');
         if (t.typeArguments.isNotEmpty && hashKey(t.typeArguments[0])) return '*rtHashMap[${a(0)}, ${a(1)}]';
         return 'map[${a(0)}]${a(1)}';
       case 'MapEntry':

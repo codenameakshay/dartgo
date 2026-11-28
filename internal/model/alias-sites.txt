@@ -1,0 +1,42 @@
+field InstanceElementImpl.addField: InstanceElementImpl.addField _fields.add
+field InstanceElementImpl.addGetter: InstanceElementImpl.addGetter _getters.add
+field InstanceElementImpl.addMethod: InstanceElementImpl.addMethod _methods.add
+field InstanceElementImpl.addSetter: InstanceElementImpl.addSetter _setters.add
+field InstanceFragmentImpl.addField: InstanceFragmentImpl.addField _fields.add
+field InstanceFragmentImpl.addGetter: InstanceFragmentImpl.addGetter _getters.add
+field InstanceFragmentImpl.addMethod: InstanceFragmentImpl.addMethod _methods.add
+field InstanceFragmentImpl.addSetter: InstanceFragmentImpl.addSetter _setters.add
+field InterfaceElementImpl.addConstructor: InterfaceElementImpl.addConstructor _constructors.add
+field InterfaceFragmentImpl.addConstructor: InterfaceFragmentImpl.addConstructor _constructors.add
+field LibraryElementImpl.addClass: LibraryElementImpl.addClass _classes.add
+field LibraryElementImpl.addEnum: LibraryElementImpl.addEnum _enums.add
+field LibraryElementImpl.addExtension: LibraryElementImpl.addExtension _extensions.add
+field LibraryElementImpl.addExtensionType: LibraryElementImpl.addExtensionType _extensionTypes.add
+field LibraryElementImpl.addGetter: LibraryElementImpl.addGetter _getters.add
+field LibraryElementImpl.addMixin: LibraryElementImpl.addMixin _mixins.add
+field LibraryElementImpl.addSetter: LibraryElementImpl.addSetter _setters.add
+field LibraryElementImpl.addTopLevelFunction: LibraryElementImpl.addTopLevelFunction _topLevelFunctions.add
+field LibraryElementImpl.addTopLevelVariable: LibraryElementImpl.addTopLevelVariable _topLevelVariables.add
+field LibraryElementImpl.addTypeAlias: LibraryElementImpl.addTypeAlias _typeAliases.add
+field LibraryFragmentImpl.addClass: LibraryFragmentImpl.addClass _classes.add
+field LibraryFragmentImpl.addEnum: LibraryFragmentImpl.addEnum _enums.add
+field LibraryFragmentImpl.addExtension: LibraryFragmentImpl.addExtension _extensions.add
+field LibraryFragmentImpl.addExtensionType: LibraryFragmentImpl.addExtensionType _extensionTypes.add
+field LibraryFragmentImpl.addFunction: LibraryFragmentImpl.addFunction _functions.add
+field LibraryFragmentImpl.addGetter: LibraryFragmentImpl.addGetter _getters.add
+field LibraryFragmentImpl.addMixin: LibraryFragmentImpl.addMixin _mixins.add
+field LibraryFragmentImpl.addSetter: LibraryFragmentImpl.addSetter _setters.add
+field LibraryFragmentImpl.addTopLevelVariable: LibraryFragmentImpl.addTopLevelVariable _variables.add
+field LibraryFragmentImpl.addTypeAlias: LibraryFragmentImpl.addTypeAlias _typeAliases.add
+local InheritanceManager3._getInterfaceClass: InheritanceManager3._getInterfaceClass conflicts.addAll
+local TypeSystemImpl.gatherMixinSupertypeConstraintsForInference: TypeSystemImpl.gatherMixinSupertypeConstraintsForInference candidates.addAll
+local TypeSystemImpl.gatherMixinSupertypeConstraintsForInference: TypeSystemImpl.gatherMixinSupertypeConstraintsForInference candidates.removeLast
+other FormalParameterFragmentImpl._linkFragments: FormalParameterFragmentImpl._linkFragments namedMap[f.name] ??= <FormalParameterFragmentImpl>[].add
+other FormalParameterFragmentImpl._linkFragments: FormalParameterFragmentImpl._linkFragments namedMap[previousParameter.name].removeAt
+other ImportsTrackingOfPrefix._buildElementToImportsMap: ImportsTrackingOfPrefix._buildElementToImportsMap _elementImports[element] ??= [].add
+other InheritanceManager3._getInterfaceClass: InheritanceManager3._getInterfaceClass mixinsConflicts ??= <List<Conflict>>[].add
+other InheritanceManager3._getInterfaceExtensionType: InheritanceManager3._getInterfaceExtensionType redeclared[name] ??= [].addAll
+other InheritanceManager3._getInterfaceExtensionType: InheritanceManager3._getInterfaceExtensionType redeclared[name] ??= [].addAll
+param InheritanceManager3._combineSignatures.conflicts: forwards to InheritanceManager3._combineSignaturesImpl.conflicts
+param InheritanceManager3._combineSignaturesImpl: InheritanceManager3._combineSignaturesImpl conflicts.add
+param InheritanceManager3.combineSignatureTypes: InheritanceManager3.combineSignatureTypes conflicts.add

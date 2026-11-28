@@ -1,4 +1,5 @@
 export 'access.dart';
+export 'alias.dart';
 export 'core.dart';
 export 'decl.dart';
 export 'expr.dart';

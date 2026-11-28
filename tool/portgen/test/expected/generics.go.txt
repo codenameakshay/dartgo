@@ -105,7 +105,7 @@ type holderObj[T any] struct {
 }
 func (this *holderObj[T]) is_Holder() {}
 func (this *holderObj[T]) V() T { return this.f_v }
-func (this *holderObj[T]) SetV(v T) { this.f_v = v }
+func (this *holderObj[T]) SetV(v T) { rtAssertMutable(this.self); this.f_v = v }
 func init_Holder[T any](this *holderObj[T], self Holder[T], v T) {
 this.self = self
 this.f_v = v

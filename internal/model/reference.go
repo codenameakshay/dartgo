@@ -138,10 +138,11 @@ type LibraryReference interface {
 }
 type libraryReferenceObj struct {
 	referenceObj
-	self               LibraryReference
-	f_uriString        string
-	f__topLevelsByKind []map[string]TopLevelReference
-	f__builtInByKind   []BuiltInReference
+	self                LibraryReference
+	f_uriString         string
+	f__topLevelsByKind  []map[string]TopLevelReference
+	f__builtInByKind    []BuiltInReference
+	lz_LibraryReference rtLazyLock
 }
 
 func (this *libraryReferenceObj) is_LibraryReference() {}
@@ -151,10 +152,14 @@ func (this *libraryReferenceObj) _topLevelsByKind() []map[string]TopLevelReferen
 	return this.f__topLevelsByKind
 }
 func (this *libraryReferenceObj) set_topLevelsByKind(v []map[string]TopLevelReference) {
+	rtAssertMutable(this.self)
 	this.f__topLevelsByKind = v
 }
-func (this *libraryReferenceObj) _builtInByKind() []BuiltInReference     { return this.f__builtInByKind }
-func (this *libraryReferenceObj) set_builtInByKind(v []BuiltInReference) { this.f__builtInByKind = v }
+func (this *libraryReferenceObj) _builtInByKind() []BuiltInReference { return this.f__builtInByKind }
+func (this *libraryReferenceObj) set_builtInByKind(v []BuiltInReference) {
+	rtAssertMutable(this.self)
+	this.f__builtInByKind = v
+}
 func init_LibraryReference_(this *libraryReferenceObj, self LibraryReference, uriString string) {
 	this.self = self
 	this.f__topLevelsByKind = rtFilled[map[string]TopLevelReference](len(_TopLevelReferenceKind_values), nil)
@@ -170,34 +175,34 @@ func NewLibraryReference_(uriString string) LibraryReference {
 
 func (this *libraryReferenceObj) Children() []Reference {
 	return func() []Reference {
-		var _l577 []Reference
+		var _l573 []Reference
 		for _, byKey := range this.f__topLevelsByKind {
 			if rtConvSlice[Reference, TopLevelReference](func() []TopLevelReference {
-				if _t578 := byKey; _t578 != nil {
-					return rtValues(_t578)
+				if _t574 := byKey; _t574 != nil {
+					return rtValues(_t574)
 				}
 				return nil
 			}()) != nil {
-				_l577 = append(_l577, rtConvSlice[Reference, TopLevelReference](func() []TopLevelReference {
-					if _t578 := byKey; _t578 != nil {
-						return rtValues(_t578)
+				_l573 = append(_l573, rtConvSlice[Reference, TopLevelReference](func() []TopLevelReference {
+					if _t574 := byKey; _t574 != nil {
+						return rtValues(_t574)
 					}
 					return nil
 				}())...)
 			}
 		}
 		{
-			_s579 := this.f__builtInByKind
-			_ = _s579
-			if _s579 != nil {
-				var builtInByKind []BuiltInReference = _s579
+			_s575 := this.f__builtInByKind
+			_ = _s575
+			if _s575 != nil {
+				var builtInByKind []BuiltInReference = _s575
 				for _, builtIn := range builtInByKind {
 					_ = builtIn
 					/*NullAwareElementImpl*/
 				}
 			}
 		}
-		return _l577
+		return _l573
 	}()
 }
 
@@ -296,20 +301,20 @@ func (this *libraryReferenceObj) GetOrCreateTypeAlias(key string) TopLevelRefere
 func (this *libraryReferenceObj) _builtIn(kind _BuiltInReferenceKind) BuiltInReference {
 	var builtInByKind []BuiltInReference = func() []BuiltInReference {
 		{
-			rtLazyMu.RLock()
-			_n580 := this.f__builtInByKind == nil
-			rtLazyMu.RUnlock()
-			if _n580 {
+			this.lz_LibraryReference.RLock()
+			_n576 := this.f__builtInByKind == nil
+			this.lz_LibraryReference.RUnlock()
+			if _n576 {
 				_lz := rtFilled[BuiltInReference](len(_BuiltInReferenceKind_values), nil)
-				rtLazyMu.Lock()
+				this.lz_LibraryReference.Lock()
 				if this.f__builtInByKind == nil {
 					this.f__builtInByKind = _lz
 				}
-				rtLazyMu.Unlock()
+				this.lz_LibraryReference.Unlock()
 			}
 		}
-		rtLazyMu.RLock()
-		defer rtLazyMu.RUnlock()
+		this.lz_LibraryReference.RLock()
+		defer this.lz_LibraryReference.RUnlock()
 		return this.f__builtInByKind
 	}()
 	return func() BuiltInReference {
@@ -333,9 +338,9 @@ func (this *libraryReferenceObj) _declareMemberContainer(key string, kind _TopLe
 		panic("Duplicate reference key: " + key)
 	}
 	return func() MemberContainerReference {
-		_v581 := NewMemberContainerReference_(key, kind, this.self)
-		byKey[key] = _v581
-		return _v581
+		_v577 := NewMemberContainerReference_(key, kind, this.self)
+		byKey[key] = _v577
+		return _v577
 	}()
 }
 
@@ -348,10 +353,10 @@ func (this *libraryReferenceObj) _declareTopLevel(key string, kind _TopLevelRefe
 func (this *libraryReferenceObj) _getOrCreateMemberContainer(key string, kind _TopLevelReferenceKind) MemberContainerReference {
 	var byKey map[string]TopLevelReference = this.self._topLevelByKey(kind)
 	{
-		_s582 := byKey[key]
-		_ = _s582
-		if rtIs[MemberContainerReference](_s582) {
-			var existing MemberContainerReference = _s582.(MemberContainerReference)
+		_s578 := byKey[key]
+		_ = _s578
+		if rtIs[MemberContainerReference](_s578) {
+			var existing MemberContainerReference = _s578.(MemberContainerReference)
 			return existing
 		}
 	}
@@ -413,6 +418,7 @@ func (this *libraryReferenceBuilderObj) _keyAllocatorByReference() map[Reference
 	return this.f__keyAllocatorByReference
 }
 func (this *libraryReferenceBuilderObj) set_keyAllocatorByReference(v map[Reference]_KeyAllocator) {
+	rtAssertMutable(this.self)
 	this.f__keyAllocatorByReference = v
 }
 func init_LibraryReferenceBuilder(this *libraryReferenceBuilderObj, self LibraryReferenceBuilder, reference LibraryReference) {
@@ -539,6 +545,7 @@ func (this *memberContainerReferenceObj) _membersByKind() []map[string]MemberRef
 	return this.f__membersByKind
 }
 func (this *memberContainerReferenceObj) set_membersByKind(v []map[string]MemberReference) {
+	rtAssertMutable(this.self)
 	this.f__membersByKind = v
 }
 func init_MemberContainerReference_(this *memberContainerReferenceObj, self MemberContainerReference, key string, kind _TopLevelReferenceKind, library LibraryReference) {
@@ -555,23 +562,23 @@ func NewMemberContainerReference_(key string, kind _TopLevelReferenceKind, libra
 
 func (this *memberContainerReferenceObj) Children() []Reference {
 	return func() []Reference {
-		var _l583 []Reference
+		var _l579 []Reference
 		for _, byKey := range this.f__membersByKind {
 			if rtConvSlice[Reference, MemberReference](func() []MemberReference {
-				if _t584 := byKey; _t584 != nil {
-					return rtValues(_t584)
+				if _t580 := byKey; _t580 != nil {
+					return rtValues(_t580)
 				}
 				return nil
 			}()) != nil {
-				_l583 = append(_l583, rtConvSlice[Reference, MemberReference](func() []MemberReference {
-					if _t584 := byKey; _t584 != nil {
-						return rtValues(_t584)
+				_l579 = append(_l579, rtConvSlice[Reference, MemberReference](func() []MemberReference {
+					if _t580 := byKey; _t580 != nil {
+						return rtValues(_t580)
 					}
 					return nil
 				}())...)
 			}
 		}
-		return _l583
+		return _l579
 	}()
 }
 
@@ -686,7 +693,7 @@ type referenceObj struct {
 
 func (this *referenceObj) is_Reference()            {}
 func (this *referenceObj) Element() ElementImpl     { return this.f_element }
-func (this *referenceObj) SetElement(v ElementImpl) { this.f_element = v }
+func (this *referenceObj) SetElement(v ElementImpl) { rtAssertMutable(this.self); this.f_element = v }
 func init_Reference_(this *referenceObj, self Reference) {
 	this.self = self
 }
@@ -731,13 +738,13 @@ func (this *referenceObj) DebugString(formatLibraryUri func(string) string) stri
 		_ = tsv
 		var ref LibraryReference = tsv
 		return func() string {
-			if _v587 := func() *string {
-				if _t588 := formatLibraryUri; _t588 != nil {
-					return rtPtr(_t588(ref.UriString()))
+			if _v583 := func() *string {
+				if _t584 := formatLibraryUri; _t584 != nil {
+					return rtPtr(_t584(ref.UriString()))
 				}
 				return nil
-			}(); _v587 != nil {
-				return *_v587
+			}(); _v583 != nil {
+				return *_v583
 			}
 			return ref.UriString()
 		}()
@@ -770,7 +777,7 @@ func Reference__declare[T Reference](byKey map[string]T, create func(string) T, 
 	if any(byKey[key]) != nil {
 		panic("Duplicate reference key: " + key)
 	}
-	return func() T { _v589 := create(key); byKey[key] = _v589; return _v589 }()
+	return func() T { _v585 := create(key); byKey[key] = _v585; return _v585 }()
 }
 
 type RootReference interface {
@@ -788,10 +795,13 @@ type rootReferenceObj struct {
 	f__libraries map[string]LibraryReference
 }
 
-func (this *rootReferenceObj) is_RootReference()                           {}
-func (this *rootReferenceObj) is_Reference()                               {}
-func (this *rootReferenceObj) _libraries() map[string]LibraryReference     { return this.f__libraries }
-func (this *rootReferenceObj) set_libraries(v map[string]LibraryReference) { this.f__libraries = v }
+func (this *rootReferenceObj) is_RootReference()                       {}
+func (this *rootReferenceObj) is_Reference()                           {}
+func (this *rootReferenceObj) _libraries() map[string]LibraryReference { return this.f__libraries }
+func (this *rootReferenceObj) set_libraries(v map[string]LibraryReference) {
+	rtAssertMutable(this.self)
+	this.f__libraries = v
+}
 func init_RootReference(this *rootReferenceObj, self RootReference) {
 	this.self = self
 	this.f__libraries = map[string]LibraryReference{}
@@ -806,9 +816,9 @@ func NewRootReference() RootReference {
 
 func (this *rootReferenceObj) Children() []Reference {
 	return rtConvSlice[Reference, LibraryReference](func() []LibraryReference {
-		var _l590 []LibraryReference
-		_l590 = append(_l590, rtValues(this.f__libraries)...)
-		return _l590
+		var _l586 []LibraryReference
+		_l586 = append(_l586, rtValues(this.f__libraries)...)
+		return _l586
 	}())
 }
 
@@ -918,10 +928,14 @@ func (this *_keyAllocatorObj) _nextDuplicateIndexByKind() []map[string]int {
 	return this.f__nextDuplicateIndexByKind
 }
 func (this *_keyAllocatorObj) set_nextDuplicateIndexByKind(v []map[string]int) {
+	rtAssertMutable(this.self)
 	this.f__nextDuplicateIndexByKind = v
 }
-func (this *_keyAllocatorObj) _nextUnnamedIndex() int     { return this.f__nextUnnamedIndex }
-func (this *_keyAllocatorObj) set_nextUnnamedIndex(v int) { this.f__nextUnnamedIndex = v }
+func (this *_keyAllocatorObj) _nextUnnamedIndex() int { return this.f__nextUnnamedIndex }
+func (this *_keyAllocatorObj) set_nextUnnamedIndex(v int) {
+	rtAssertMutable(this.self)
+	this.f__nextUnnamedIndex = v
+}
 func init__KeyAllocator(this *_keyAllocatorObj, self _KeyAllocator, kindCount int) {
 	this.self = self
 	this.f__nextUnnamedIndex = 0
@@ -936,8 +950,8 @@ func new_KeyAllocator(kindCount int) _KeyAllocator {
 
 func (this *_keyAllocatorObj) Allocate(kindIndex int, name *string) string {
 	var baseName string = func() string {
-		if _v591 := name; _v591 != nil {
-			return *_v591
+		if _v587 := name; _v587 != nil {
+			return *_v587
 		}
 		return this.self._unnamedName(func() int { _p := this.f__nextUnnamedIndex; this.f__nextUnnamedIndex++; return _p }())
 	}()
@@ -948,8 +962,8 @@ func (this *_keyAllocatorObj) Allocate(kindIndex int, name *string) string {
 		return this.f__nextDuplicateIndexByKind[kindIndex]
 	}()
 	var duplicateIndex int = func() int {
-		if _v592 := rtGetPtr(byBaseName, baseName); _v592 != nil {
-			return *_v592
+		if _v588 := rtGetPtr(byBaseName, baseName); _v588 != nil {
+			return *_v588
 		}
 		return 0
 	}()

@@ -20,10 +20,13 @@ type combinatorObj struct {
 	f_names  map[string]struct{}
 }
 
-func (this *combinatorObj) is_Combinator()                 {}
-func (this *combinatorObj) IsShow() bool                   { return this.f_isShow }
-func (this *combinatorObj) Names() map[string]struct{}     { return this.f_names }
-func (this *combinatorObj) SetNames(v map[string]struct{}) { this.f_names = v }
+func (this *combinatorObj) is_Combinator()             {}
+func (this *combinatorObj) IsShow() bool               { return this.f_isShow }
+func (this *combinatorObj) Names() map[string]struct{} { return this.f_names }
+func (this *combinatorObj) SetNames(v map[string]struct{}) {
+	rtAssertMutable(this.self)
+	this.f_names = v
+}
 func init_Combinator(this *combinatorObj, self Combinator, isShow bool, names map[string]struct{}) {
 	this.self = self
 	this.f_isShow = isShow

@@ -23,12 +23,14 @@ func (this *nonCovariantTypeParameterPositionVisitorObj) _typeParameters() []Typ
 	return this.f__typeParameters
 }
 func (this *nonCovariantTypeParameterPositionVisitorObj) set_typeParameters(v []TypeParameterElement) {
+	rtAssertMutable(this.self)
 	this.f__typeParameters = v
 }
 func (this *nonCovariantTypeParameterPositionVisitorObj) _variance() Variance {
 	return this.f__variance
 }
 func (this *nonCovariantTypeParameterPositionVisitorObj) set_variance(v Variance) {
+	rtAssertMutable(this.self)
 	this.f__variance = v
 }
 func init_NonCovariantTypeParameterPositionVisitor(this *nonCovariantTypeParameterPositionVisitorObj, self NonCovariantTypeParameterPositionVisitor, typeParameters []TypeParameterElement, initialVariance Variance) {

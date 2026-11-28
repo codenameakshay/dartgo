@@ -33,7 +33,7 @@ type cacheObj struct {
 }
 func (this *cacheObj) is_Cache() {}
 func (this *cacheObj) ByKey() map[Key]int { return this.f_byKey }
-func (this *cacheObj) SetByKey(v map[Key]int) { this.f_byKey = v }
+func (this *cacheObj) SetByKey(v map[Key]int) { rtAssertMutable(this.self); this.f_byKey = v }
 func init_Cache(this *cacheObj, self Cache) {
 this.self = self
 this.f_byKey = make(map[Key]int)

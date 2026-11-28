@@ -1,12 +1,84 @@
 package model
 
-import "runtime"
+import (
+	"regexp"
+	"runtime"
+	"strconv"
+	"strings"
+)
 
 // Members of the element model that the translator cannot express: they depend
 // on the lazy summary reader, the AST or the constant evaluator, which linking
 // replaces. Each keeps the analyzer's name and result type.
 
-func (this *elementImplObj) SinceSdkVersion() Version { return nil }
+func (this *elementImplObj) SinceSdkVersion() Version {
+	this.sinceOnce.Do(func() { this.since = sinceSdkVersionCompute(this.self) })
+	return this.since
+}
+
+var sinceAsLanguageVersion = regexp.MustCompile(`^\d+\.\d+$`)
+
+func sinceSdkVersionCompute(element Element) Version {
+	lib := element.Library()
+	if lib == nil || !strings.HasPrefix(lib.Uri(), "dart:") {
+		return nil
+	}
+	if p, ok := element.(FormalParameterElement); ok && p.IsRequired() {
+		return nil
+	}
+	specified := sinceSpecifiedVersion(element)
+	if enclosing := element.EnclosingElement(); enclosing != nil {
+		return sinceMaxWith(specified, enclosing.(interface{ SinceSdkVersion() Version }).SinceSdkVersion())
+	}
+	return specified
+}
+
+func sinceParseVersion(text string) Version {
+	if sinceAsLanguageVersion.MatchString(text) {
+		text += ".0"
+	}
+	parts := strings.SplitN(strings.SplitN(text, "-", 2)[0], ".", 4)
+	if len(parts) != 3 {
+		return nil
+	}
+	var n [3]int
+	for i, p := range parts {
+		v, err := strconv.Atoi(p)
+		if err != nil || v < 0 {
+			return nil
+		}
+		n[i] = v
+	}
+	return NewVersion(n[0], n[1], n[2])
+}
+
+func sinceSpecifiedVersion(element Element) Version {
+	var result Version
+	for _, a := range element.Metadata().Annotations() {
+		annotation, ok := a.(ElementAnnotationImpl)
+		if !ok || !annotation.IsDartInternalSince() {
+			continue
+		}
+		if text, ok := annotation.AnnotationAst().SingleStringArgument(); ok {
+			if v := sinceParseVersion(text); v != nil {
+				result = sinceMaxWith(result, v)
+			}
+		}
+	}
+	return result
+}
+
+func sinceMaxWith(a, b Version) Version {
+	switch {
+	case a == nil:
+		return b
+	case b == nil:
+		return a
+	case a.OpGe(b):
+		return a
+	}
+	return b
+}
 
 func (this *elementAnnotationImplObj) ConstantEvaluationErrors() []Diagnostic { return nil }
 
@@ -141,7 +213,9 @@ func FormalParameterFragmentImpl__linkFragments[T FragmentImpl](fragments []T, g
 // Freeze computes the lazily derived state of a library so that readers on
 // other goroutines only read it. The linker calls it once per library, after
 // the library's elements are complete.
+// Built with -tags dartgo_debug, a setter called on an element of a frozen library panics.
 func Freeze(library LibraryElementImpl) {
+	defer rtMarkFrozen(library)
 	_ = library.PublicNamespace()
 	_ = library.ExportNamespace()
 	if library.LoadLibraryProvider() != nil {
@@ -215,6 +289,31 @@ func (this *classHierarchyObj) getHierarchyIn(element InterfaceElementImpl, inPr
 	}
 	this.f__map[element] = hierarchy
 	return hierarchy
+}
+
+func (this *classHierarchyObj) RemoveOfLibraries(uriSet map[string]struct{}) {
+	var removed []InterfaceElementImpl
+	this.mu.Lock()
+	for element := range this.f__map {
+		if rtSetHas[string](uriSet, element.Library().(LibraryElementImpl).Uri()) {
+			removed = append(removed, element)
+			delete(this.f__map, element)
+		}
+	}
+	this.mu.Unlock()
+	for _, element := range removed {
+		element.ResetCachedAllSupertypes()
+	}
+}
+
+func (this *inheritanceManager3Obj) RemoveOfLibraries(uriSet map[string]struct{}) {
+	this.mu.Lock()
+	defer this.mu.Unlock()
+	for element := range this.f__interfaces {
+		if rtSetHas[string](uriSet, element.Library().(LibraryElementImpl).Uri()) {
+			delete(this.f__interfaces, element)
+		}
+	}
 }
 
 func (this *inheritanceManager3Obj) _getInterface(element InterfaceElement) Interface {

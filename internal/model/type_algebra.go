@@ -68,6 +68,7 @@ func (this *freshTypeParametersObj) FreshTypeParameters() []TypeParameterElement
 	return this.f_freshTypeParameters
 }
 func (this *freshTypeParametersObj) SetFreshTypeParameters(v []TypeParameterElementImpl) {
+	rtAssertMutable(this.self)
 	this.f_freshTypeParameters = v
 }
 func (this *freshTypeParametersObj) Substitution() Substitution { return this.f_substitution }
@@ -217,8 +218,8 @@ func new_CombinedSubstitution(first Substitution, second Substitution) _Combined
 
 func (this *_combinedSubstitutionObj) GetSubstitute(parameter TypeParameterElement, upperBound bool) DartType {
 	return func() DartType {
-		if _v509 := this.f_first.GetSubstitute(parameter, upperBound); _v509 != nil {
-			return _v509
+		if _v505 := this.f_first.GetSubstitute(parameter, upperBound); _v505 != nil {
+			return _v505
 		}
 		return this.f_second.GetSubstitute(parameter, upperBound)
 	}()
@@ -244,6 +245,7 @@ func (this *_freshTypeParametersSubstitutorObj) Substitution() map[TypeParameter
 	return this.f_substitution
 }
 func (this *_freshTypeParametersSubstitutorObj) SetSubstitution(v map[TypeParameterElement]DartType) {
+	rtAssertMutable(this.self)
 	this.f_substitution = v
 }
 func init__FreshTypeParametersSubstitutor(this *_freshTypeParametersSubstitutorObj, self _FreshTypeParametersSubstitutor, outer _TypeSubstitutor) {
@@ -298,11 +300,14 @@ type _mapSubstitutionObj struct {
 	f_map map[TypeParameterElement]DartType
 }
 
-func (this *_mapSubstitutionObj) is__MapSubstitution()                       {}
-func (this *_mapSubstitutionObj) is_MapSubstitution()                        {}
-func (this *_mapSubstitutionObj) is_Substitution()                           {}
-func (this *_mapSubstitutionObj) Map() map[TypeParameterElement]DartType     { return this.f_map }
-func (this *_mapSubstitutionObj) SetMap(v map[TypeParameterElement]DartType) { this.f_map = v }
+func (this *_mapSubstitutionObj) is__MapSubstitution()                   {}
+func (this *_mapSubstitutionObj) is_MapSubstitution()                    {}
+func (this *_mapSubstitutionObj) is_Substitution()                       {}
+func (this *_mapSubstitutionObj) Map() map[TypeParameterElement]DartType { return this.f_map }
+func (this *_mapSubstitutionObj) SetMap(v map[TypeParameterElement]DartType) {
+	rtAssertMutable(this.self)
+	this.f_map = v
+}
 func init__MapSubstitution(this *_mapSubstitutionObj, self _MapSubstitution, map_ map[TypeParameterElement]DartType) {
 	this.self = self
 	this.f_map = map_
@@ -320,13 +325,13 @@ func (this *_mapSubstitutionObj) AndThen(after MapSubstitution) MapSubstitution 
 		return this.self
 	}
 	var combinedMap map[TypeParameterElement]DartType = func() map[TypeParameterElement]DartType {
-		_m510 := map[TypeParameterElement]DartType{}
-		for _, _e511 := range rtEntries(this.f_map) {
-			var key TypeParameterElement = _e511.Key
-			var value DartType = _e511.Value
-			_m510[key] = after.SubstituteType(value, false)
+		_m506 := map[TypeParameterElement]DartType{}
+		for _, _e507 := range rtEntries(this.f_map) {
+			var key TypeParameterElement = _e507.Key
+			var value DartType = _e507.Value
+			_m506[key] = after.SubstituteType(value, false)
 		}
-		return _m510
+		return _m506
 	}()
 	return Substitution_fromMap(combinedMap)
 }
@@ -449,14 +454,20 @@ type _typeSubstitutorObj struct {
 	f_useCounter       int
 }
 
-func (this *_typeSubstitutorObj) is__TypeSubstitutor()       {}
-func (this *_typeSubstitutorObj) is_TypeVisitor()            {}
-func (this *_typeSubstitutorObj) is_InferenceTypeVisitor()   {}
-func (this *_typeSubstitutorObj) Outer() _TypeSubstitutor    { return this.f_outer }
-func (this *_typeSubstitutorObj) CovariantContext() bool     { return this.f_covariantContext }
-func (this *_typeSubstitutorObj) SetCovariantContext(v bool) { this.f_covariantContext = v }
-func (this *_typeSubstitutorObj) UseCounter() int            { return this.f_useCounter }
-func (this *_typeSubstitutorObj) SetUseCounter(v int)        { this.f_useCounter = v }
+func (this *_typeSubstitutorObj) is__TypeSubstitutor()     {}
+func (this *_typeSubstitutorObj) is_TypeVisitor()          {}
+func (this *_typeSubstitutorObj) is_InferenceTypeVisitor() {}
+func (this *_typeSubstitutorObj) Outer() _TypeSubstitutor  { return this.f_outer }
+func (this *_typeSubstitutorObj) CovariantContext() bool   { return this.f_covariantContext }
+func (this *_typeSubstitutorObj) SetCovariantContext(v bool) {
+	rtAssertMutable(this.self)
+	this.f_covariantContext = v
+}
+func (this *_typeSubstitutorObj) UseCounter() int { return this.f_useCounter }
+func (this *_typeSubstitutorObj) SetUseCounter(v int) {
+	rtAssertMutable(this.self)
+	this.f_useCounter = v
+}
 func init__TypeSubstitutor(this *_typeSubstitutorObj, self _TypeSubstitutor, outer _TypeSubstitutor) {
 	this.self = self
 	this.f_covariantContext = true
