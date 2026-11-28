@@ -48,9 +48,17 @@ func (this *elementNameUnionObj) Add(name string) {
 	for i := 0; i < len(codeUnits); i++ {
 		var char int = codeUnits[i]
 		if 65 <= char && char <= 90 {
-			this.f_mask[func() int { _p := index; index++; return _p }()] = this.f_mask[func() int { _p := index; index++; return _p }()] | 1<<(char-65)
+			{
+				_ixt414 := this.f_mask
+				_ix415 := func() int { _p := index; index++; return _p }()
+				_ixt414[_ix415] = _ixt414[_ix415] | 1<<(char-65)
+			}
 		} else if 97 <= char && char <= 122 {
-			this.f_mask[func() int { _p := index; index++; return _p }()] = this.f_mask[func() int { _p := index; index++; return _p }()] | 1<<(char-97)
+			{
+				_ixt416 := this.f_mask
+				_ix417 := func() int { _p := index; index++; return _p }()
+				_ixt416[_ix417] = _ixt416[_ix417] | 1<<(char-97)
+			}
 		}
 		if index > ElementNameUnion__maxLength {
 			this.f_mask[0] = ElementNameUnion__maxLength
