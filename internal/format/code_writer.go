@@ -65,6 +65,7 @@ type CodeWriter struct {
 	cache     *SolutionCache
 	solution  *Solution
 	code      *GroupCode
+	scratch   GroupCode
 
 	pendingWhitespace Whitespace
 	pendingIndent     int
@@ -97,6 +98,7 @@ func (c *SolutionCache) acquireWriter(pageWidth, leadingIndent, subsequentIndent
 			currentUnsolvedPieces: w.currentUnsolvedPieces[:0],
 			currentLinePieces:     w.currentLinePieces[:0],
 			currentLineSet:        w.currentLineSet,
+			scratch:               GroupCode{children: w.scratch.children},
 		}
 		clear(w.currentLineSet)
 	} else {
@@ -109,7 +111,9 @@ func (c *SolutionCache) acquireWriter(pageWidth, leadingIndent, subsequentIndent
 	w.pageWidth = pageWidth
 	w.cache = c
 	w.solution = solution
-	w.code = NewGroupCode(leadingIndent)
+	w.code = &w.scratch
+	w.scratch.indent = leadingIndent
+	w.scratch.children = w.scratch.children[:0]
 	w.pendingIndent = leadingIndent
 	w.column = leadingIndent
 	w.indentStack = append(w.indentStack, indentLevel{IndentNone, leadingIndent, 0})
@@ -121,7 +125,12 @@ func (c *SolutionCache) acquireWriter(pageWidth, leadingIndent, subsequentIndent
 
 func (w *CodeWriter) Finish() (*GroupCode, []Piece) {
 	w.finishLine()
-	return w.code, w.expandPieces
+	code := &GroupCode{indent: w.scratch.indent}
+	if n := len(w.scratch.children); n > 0 {
+		code.children = make([]codeItem, n)
+		copy(code.children, w.scratch.children)
+	}
+	return code, w.expandPieces
 }
 
 func (w *CodeWriter) lastIndent() indentLevel { return w.indentStack[len(w.indentStack)-1] }

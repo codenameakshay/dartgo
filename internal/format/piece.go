@@ -18,8 +18,8 @@ func (pinConstrain) constrain(other Piece, st State) { other.Pin(st) }
 
 // State is a way a piece can be split. States with equal values are the same state.
 type State struct {
-	value int
-	Cost  int
+	value int32
+	Cost  int32
 }
 
 var (
@@ -28,9 +28,9 @@ var (
 )
 
 // NewState is Dart's `State(value, cost: cost)`.
-func NewState(value, cost int) State { return State{value, cost} }
+func NewState(value, cost int) State { return State{int32(value), int32(cost)} }
 
-func (s State) CompareTo(o State) int { return cmpInt(s.value, o.value) }
+func (s State) CompareTo(o State) int { return cmpInt(int(s.value), int(o.value)) }
 
 func (s State) String() string { return fmt.Sprintf("◦%d", s.value) }
 
@@ -191,7 +191,7 @@ func (b *PieceBase) ContainsNewline(state State) bool {
 
 func (b *PieceBase) FixedStateForPageWidth(pageWidth int) *State { return nil }
 
-func (b *PieceBase) StateCost(state State) int { return state.Cost }
+func (b *PieceBase) StateCost(state State) int { return int(state.Cost) }
 
 func (b *PieceBase) Pin(state State) {
 	if b.pinnedState != nil {

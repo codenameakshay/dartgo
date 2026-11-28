@@ -8,10 +8,11 @@ type solutionKey struct {
 }
 
 type SolutionCache struct {
-	Style   *FormattingStyle
-	cache   map[solutionKey]*Solution
-	writers []*CodeWriter
-	nodes   []stateNode
+	Style       *FormattingStyle
+	cache       map[solutionKey]*Solution
+	writers     []*CodeWriter
+	bindVisitor bindVisitor
+	nodes       []stateNode
 }
 
 func NewSolutionCache(style *FormattingStyle) *SolutionCache {

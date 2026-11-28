@@ -83,24 +83,51 @@ func isWhitespaceForCompare(c rune) bool {
 		c == 0x205f || c == 0x3000 || c == 0xfeff
 }
 
+type utf16Iter struct {
+	s       string
+	i       int
+	pending uint16
+	has     bool
+}
+
+func (it *utf16Iter) next() (uint16, bool) {
+	if it.has {
+		it.has = false
+		return it.pending, true
+	}
+	if it.i >= len(it.s) {
+		return 0, false
+	}
+	r, w := utf8.DecodeRuneInString(it.s[it.i:])
+	it.i += w
+	if r >= 0x10000 {
+		r1, r2 := utf16.EncodeRune(r)
+		it.pending, it.has = uint16(r2), true
+		return uint16(r1), true
+	}
+	return uint16(r), true
+}
+
+func (it *utf16Iter) nextSignificant() (uint16, bool) {
+	for {
+		c, ok := it.next()
+		if !ok || !isWhitespaceForCompare(rune(c)) {
+			return c, ok
+		}
+	}
+}
+
 // EqualIgnoringWhitespace compares by UTF-16 code unit like string_compare.dart.
 func EqualIgnoringWhitespace(a, b string) bool {
-	x, y := utf16.Encode([]rune(a)), utf16.Encode([]rune(b))
-	i, j := 0, 0
+	x, y := utf16Iter{s: a}, utf16Iter{s: b}
 	for {
-		for i < len(x) && isWhitespaceForCompare(rune(x[i])) {
-			i++
+		cx, okx := x.nextSignificant()
+		cy, oky := y.nextSignificant()
+		if !okx || !oky {
+			return okx == oky
 		}
-		for j < len(y) && isWhitespaceForCompare(rune(y[j])) {
-			j++
-		}
-		if i >= len(x) || j >= len(y) {
-			return (i >= len(x)) == (j >= len(y))
-		}
-		if x[i] != y[j] {
+		if cx != cy {
 			return false
 		}
-		i++
-		j++
 	}
 }
