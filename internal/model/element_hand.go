@@ -1,12 +1,84 @@
 package model
 
-import "runtime"
+import (
+	"regexp"
+	"runtime"
+	"strconv"
+	"strings"
+)
 
 // Members of the element model that the translator cannot express: they depend
 // on the lazy summary reader, the AST or the constant evaluator, which linking
 // replaces. Each keeps the analyzer's name and result type.
 
-func (this *elementImplObj) SinceSdkVersion() Version { return nil }
+func (this *elementImplObj) SinceSdkVersion() Version {
+	this.sinceOnce.Do(func() { this.since = sinceSdkVersionCompute(this.self) })
+	return this.since
+}
+
+var sinceAsLanguageVersion = regexp.MustCompile(`^\d+\.\d+$`)
+
+func sinceSdkVersionCompute(element Element) Version {
+	lib := element.Library()
+	if lib == nil || !strings.HasPrefix(lib.Uri(), "dart:") {
+		return nil
+	}
+	if p, ok := element.(FormalParameterElement); ok && p.IsRequired() {
+		return nil
+	}
+	specified := sinceSpecifiedVersion(element)
+	if enclosing := element.EnclosingElement(); enclosing != nil {
+		return sinceMaxWith(specified, enclosing.(interface{ SinceSdkVersion() Version }).SinceSdkVersion())
+	}
+	return specified
+}
+
+func sinceParseVersion(text string) Version {
+	if sinceAsLanguageVersion.MatchString(text) {
+		text += ".0"
+	}
+	parts := strings.SplitN(strings.SplitN(text, "-", 2)[0], ".", 4)
+	if len(parts) != 3 {
+		return nil
+	}
+	var n [3]int
+	for i, p := range parts {
+		v, err := strconv.Atoi(p)
+		if err != nil || v < 0 {
+			return nil
+		}
+		n[i] = v
+	}
+	return NewVersion(n[0], n[1], n[2])
+}
+
+func sinceSpecifiedVersion(element Element) Version {
+	var result Version
+	for _, a := range element.Metadata().Annotations() {
+		annotation, ok := a.(ElementAnnotationImpl)
+		if !ok || !annotation.IsDartInternalSince() {
+			continue
+		}
+		if text, ok := annotation.AnnotationAst().SingleStringArgument(); ok {
+			if v := sinceParseVersion(text); v != nil {
+				result = sinceMaxWith(result, v)
+			}
+		}
+	}
+	return result
+}
+
+func sinceMaxWith(a, b Version) Version {
+	switch {
+	case a == nil:
+		return b
+	case b == nil:
+		return a
+	case a.OpGe(b):
+		return a
+	}
+	return b
+}
 
 func (this *elementAnnotationImplObj) ConstantEvaluationErrors() []Diagnostic { return nil }
 

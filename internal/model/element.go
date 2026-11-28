@@ -4,6 +4,7 @@ package model
 
 import (
 	"strings"
+	"sync"
 )
 
 var Generated _Generated = new_Generated()
@@ -2069,6 +2070,8 @@ type elementImplObj struct {
 	f_id                              int
 	f_previousFragmentOfDifferentKind FragmentImpl
 	f__flags                          EnumSet
+	sinceOnce                         sync.Once
+	since                             Version
 }
 
 func (this *elementImplObj) is_ElementImpl() {}
