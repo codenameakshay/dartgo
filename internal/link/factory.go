@@ -115,14 +115,23 @@ type featureSet struct{ fs *features.FeatureSet }
 
 var modelFeatures = map[Feature]*features.Feature{
 	Feature_class_modifiers:          features.FeatureClass_modifiers,
-	Feature_nonfunction_type_aliases: features.FeatureNonfunction_type_aliases,
-	Feature_records:                  features.FeatureRecords,
-	Feature_wildcard_variables:       features.FeatureWildcard_variables,
+	Feature_constructor_tearoffs:     features.FeatureConstructor_tearoffs,
+	Feature_enhanced_enums:           features.FeatureEnhanced_enums,
+	Feature_generic_metadata:         features.FeatureGeneric_metadata,
+	Feature_inference_update_1:       features.FeatureInference_update_1,
 	Feature_inference_update_2:       features.FeatureInference_update_2,
+	Feature_inference_update_3:       features.FeatureInference_update_3,
+	Feature_inference_update_4:       features.FeatureInference_update_4,
+	Feature_inference_using_bounds:   features.FeatureInference_using_bounds,
+	Feature_nonfunction_type_aliases: features.FeatureNonfunction_type_aliases,
+	Feature_patterns:                 features.FeaturePatterns,
 	Feature_primary_constructors:     features.FeaturePrimary_constructors,
 	Feature_private_named_parameters: features.FeaturePrivate_named_parameters,
-	Feature_generic_metadata:         features.FeatureGeneric_metadata,
-	Feature_inference_using_bounds:   features.FeatureInference_using_bounds,
+	Feature_records:                  features.FeatureRecords,
+	Feature_sound_flow_analysis:      features.FeatureSound_flow_analysis,
+	Feature_static_extensions:        features.FeatureStatic_extensions,
+	Feature_this_promotion:           features.FeatureThis_promotion,
+	Feature_wildcard_variables:       features.FeatureWildcard_variables,
 }
 
 func (s featureSet) IsEnabled(f Feature) bool {
