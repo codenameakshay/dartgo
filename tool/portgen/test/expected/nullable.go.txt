@@ -16,6 +16,7 @@ type nObj struct {
 	f_next N
 	f_v *int
 	f_s *string
+	lz_N rtLazyLock
 }
 func (this *nObj) is_N() {}
 func (this *nObj) Next() N { return this.f_next }

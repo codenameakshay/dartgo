@@ -138,10 +138,11 @@ type LibraryReference interface {
 }
 type libraryReferenceObj struct {
 	referenceObj
-	self               LibraryReference
-	f_uriString        string
-	f__topLevelsByKind []map[string]TopLevelReference
-	f__builtInByKind   []BuiltInReference
+	self                LibraryReference
+	f_uriString         string
+	f__topLevelsByKind  []map[string]TopLevelReference
+	f__builtInByKind    []BuiltInReference
+	lz_LibraryReference rtLazyLock
 }
 
 func (this *libraryReferenceObj) is_LibraryReference() {}
@@ -296,20 +297,20 @@ func (this *libraryReferenceObj) GetOrCreateTypeAlias(key string) TopLevelRefere
 func (this *libraryReferenceObj) _builtIn(kind _BuiltInReferenceKind) BuiltInReference {
 	var builtInByKind []BuiltInReference = func() []BuiltInReference {
 		{
-			rtLazyMu.RLock()
+			this.lz_LibraryReference.RLock()
 			_n580 := this.f__builtInByKind == nil
-			rtLazyMu.RUnlock()
+			this.lz_LibraryReference.RUnlock()
 			if _n580 {
 				_lz := rtFilled[BuiltInReference](len(_BuiltInReferenceKind_values), nil)
-				rtLazyMu.Lock()
+				this.lz_LibraryReference.Lock()
 				if this.f__builtInByKind == nil {
 					this.f__builtInByKind = _lz
 				}
-				rtLazyMu.Unlock()
+				this.lz_LibraryReference.Unlock()
 			}
 		}
-		rtLazyMu.RLock()
-		defer rtLazyMu.RUnlock()
+		this.lz_LibraryReference.RLock()
+		defer this.lz_LibraryReference.RUnlock()
 		return this.f__builtInByKind
 	}()
 	return func() BuiltInReference {

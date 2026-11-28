@@ -57,6 +57,7 @@ Future<void> main(List<String> argv) async {
       }
     }
     e.value.accept(_Defaults(sem));
+    e.value.accept(_LazyOwners(sem));
   }
   for (final e in units.entries) {
     final only = e.key.only;
@@ -218,5 +219,21 @@ class _Defaults extends RecursiveAstVisitor<void> {
       if (d != null && el != null) sem.defaults[el] = d.value;
     }
     super.visitFormalParameterList(node);
+  }
+}
+
+class _LazyOwners extends RecursiveAstVisitor<void> {
+  final Sem sem;
+  _LazyOwners(this.sem);
+
+  @override
+  void visitAssignmentExpression(AssignmentExpression node) {
+    if (node.operator.lexeme == '??=') {
+      final w = node.writeElement;
+      final v = w is PropertyAccessorElement ? w.variable : w;
+      final o = v?.enclosingElement;
+      if (v is FieldElement && !v.isStatic && o is InterfaceElement) sem.lazyOwners.add(sem.keyOf(o));
+    }
+    super.visitAssignmentExpression(node);
   }
 }

@@ -1360,5 +1360,5 @@ func rtAddInt(p *int, d int) int {
 	return *p
 }
 
-// rtLazyMu guards the lazily filled caches of translated objects: readers take it shared, the first computed value wins.
-var rtLazyMu sync.RWMutex
+// rtLazyLock guards the lazily filled caches of one object: readers take it shared, the first computed value wins.
+type rtLazyLock = sync.RWMutex

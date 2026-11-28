@@ -591,15 +591,16 @@ type InterfaceTypeImpl interface {
 }
 type interfaceTypeImplObj struct {
 	typeImplObj
-	self                InterfaceTypeImpl
-	f_element           InterfaceElementImpl
-	f_typeArguments     []TypeImpl
-	f_nullabilitySuffix NullabilitySuffix
-	f__substitution     MapSubstitution
-	f__constructors     []InternalConstructorElement
-	f__getters          []InternalGetterElement
-	f__setters          []InternalSetterElement
-	f__methods          []InternalMethodElement
+	self                 InterfaceTypeImpl
+	f_element            InterfaceElementImpl
+	f_typeArguments      []TypeImpl
+	f_nullabilitySuffix  NullabilitySuffix
+	f__substitution      MapSubstitution
+	f__constructors      []InternalConstructorElement
+	f__getters           []InternalGetterElement
+	f__setters           []InternalSetterElement
+	f__methods           []InternalMethodElement
+	lz_InterfaceTypeImpl rtLazyLock
 }
 
 func (this *interfaceTypeImplObj) is_InterfaceTypeImpl() {}
@@ -700,22 +701,22 @@ func (this *interfaceTypeImplObj) Constructors() []ConstructorElement {
 	_ = rtConvSlice[ConstructorElementImpl, ConstructorElement](this.f_element.Constructors())
 	return rtConvSlice[ConstructorElement, InternalConstructorElement](func() []InternalConstructorElement {
 		{
-			rtLazyMu.RLock()
+			this.lz_InterfaceTypeImpl.RLock()
 			_n492 := this.f__constructors == nil
-			rtLazyMu.RUnlock()
+			this.lz_InterfaceTypeImpl.RUnlock()
 			if _n492 {
 				_lz := rtCopy(rtMapSeq(rtConvSlice[ConstructorElementImpl, ConstructorElement](this.f_element.Constructors()), func(constructor ConstructorElementImpl) InternalConstructorElement {
 					return SubstitutedConstructorElementImpl_from2(constructor, this.self)
 				}))
-				rtLazyMu.Lock()
+				this.lz_InterfaceTypeImpl.Lock()
 				if this.f__constructors == nil {
 					this.f__constructors = _lz
 				}
-				rtLazyMu.Unlock()
+				this.lz_InterfaceTypeImpl.Unlock()
 			}
 		}
-		rtLazyMu.RLock()
-		defer rtLazyMu.RUnlock()
+		this.lz_InterfaceTypeImpl.RLock()
+		defer this.lz_InterfaceTypeImpl.RUnlock()
 		return this.f__constructors
 	}())
 }
@@ -724,22 +725,22 @@ func (this *interfaceTypeImplObj) Getters() []GetterElement {
 	_ = rtConvSlice[GetterElementImpl, GetterElement](this.f_element.Getters())
 	return rtConvSlice[GetterElement, InternalGetterElement](func() []InternalGetterElement {
 		{
-			rtLazyMu.RLock()
+			this.lz_InterfaceTypeImpl.RLock()
 			_n493 := this.f__getters == nil
-			rtLazyMu.RUnlock()
+			this.lz_InterfaceTypeImpl.RUnlock()
 			if _n493 {
 				_lz := rtCopy(rtMapSeq(rtConvSlice[GetterElementImpl, GetterElement](this.f_element.Getters()), func(e GetterElementImpl) InternalGetterElement {
 					return e.Substitute(this.f__substitution).(InternalGetterElement)
 				}))
-				rtLazyMu.Lock()
+				this.lz_InterfaceTypeImpl.Lock()
 				if this.f__getters == nil {
 					this.f__getters = _lz
 				}
-				rtLazyMu.Unlock()
+				this.lz_InterfaceTypeImpl.Unlock()
 			}
 		}
-		rtLazyMu.RLock()
-		defer rtLazyMu.RUnlock()
+		this.lz_InterfaceTypeImpl.RLock()
+		defer this.lz_InterfaceTypeImpl.RUnlock()
 		return this.f__getters
 	}())
 }
@@ -845,22 +846,22 @@ func (this *interfaceTypeImplObj) Methods() []MethodElement {
 	_ = rtConvSlice[MethodElementImpl, MethodElement](this.f_element.Methods())
 	return rtConvSlice[MethodElement, InternalMethodElement](func() []InternalMethodElement {
 		{
-			rtLazyMu.RLock()
+			this.lz_InterfaceTypeImpl.RLock()
 			_n494 := this.f__methods == nil
-			rtLazyMu.RUnlock()
+			this.lz_InterfaceTypeImpl.RUnlock()
 			if _n494 {
 				_lz := rtCopy(rtMapSeq(rtConvSlice[MethodElementImpl, MethodElement](this.f_element.Methods()), func(e MethodElementImpl) InternalMethodElement {
 					return e.Substitute(this.f__substitution).(InternalMethodElement)
 				}))
-				rtLazyMu.Lock()
+				this.lz_InterfaceTypeImpl.Lock()
 				if this.f__methods == nil {
 					this.f__methods = _lz
 				}
-				rtLazyMu.Unlock()
+				this.lz_InterfaceTypeImpl.Unlock()
 			}
 		}
-		rtLazyMu.RLock()
-		defer rtLazyMu.RUnlock()
+		this.lz_InterfaceTypeImpl.RLock()
+		defer this.lz_InterfaceTypeImpl.RUnlock()
 		return this.f__methods
 	}())
 }
@@ -891,22 +892,22 @@ func (this *interfaceTypeImplObj) Setters() []SetterElement {
 	_ = rtConvSlice[SetterElementImpl, SetterElement](this.f_element.Setters())
 	return rtConvSlice[SetterElement, InternalSetterElement](func() []InternalSetterElement {
 		{
-			rtLazyMu.RLock()
+			this.lz_InterfaceTypeImpl.RLock()
 			_n496 := this.f__setters == nil
-			rtLazyMu.RUnlock()
+			this.lz_InterfaceTypeImpl.RUnlock()
 			if _n496 {
 				_lz := rtCopy(rtMapSeq(rtConvSlice[SetterElementImpl, SetterElement](this.f_element.Setters()), func(e SetterElementImpl) InternalSetterElement {
 					return e.Substitute(this.f__substitution).(InternalSetterElement)
 				}))
-				rtLazyMu.Lock()
+				this.lz_InterfaceTypeImpl.Lock()
 				if this.f__setters == nil {
 					this.f__setters = _lz
 				}
-				rtLazyMu.Unlock()
+				this.lz_InterfaceTypeImpl.Unlock()
 			}
 		}
-		rtLazyMu.RLock()
-		defer rtLazyMu.RUnlock()
+		this.lz_InterfaceTypeImpl.RLock()
+		defer this.lz_InterfaceTypeImpl.RUnlock()
 		return this.f__setters
 	}())
 }
