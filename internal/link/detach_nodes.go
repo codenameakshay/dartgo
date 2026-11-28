@@ -54,6 +54,9 @@ func detachRetainedNodes(library LibraryElementImpl) {
 					sanitizeArguments(i.ArgumentList())
 				case *ast.SuperConstructorInvocation:
 					sanitizeArguments(i.ArgumentList())
+					if f.IsOriginMixinApplication() {
+						refreshMixinApplicationArguments(i.ArgumentList())
+					}
 				}
 			}
 		}
@@ -106,6 +109,22 @@ func sanitizeArguments(list *ast.ArgumentList) {
 		case ast.Expression:
 			if r := replaceNotSerializableExpression(a); r != a {
 				arguments.Set(i, r)
+			}
+		}
+	}
+}
+
+// refreshMixinApplicationArguments gives each argument of a mixin application
+// constructor's `super(...)` the final type of its parameter. The constructor
+// is built before top-level inference, while a field formal's type may still be
+// dynamic; the analyzer rebuilds it from the summary, after inference.
+func refreshMixinApplicationArguments(list *ast.ArgumentList) {
+	for _, argument := range list.Arguments().Slice() {
+		if id, ok := argument.(*ast.SimpleIdentifier); ok {
+			if p, ok := id.Element().(FormalParameterElementImpl); ok {
+				if t, ok := p.Type().(TypeImpl); ok {
+					id.SetStaticType(t)
+				}
 			}
 		}
 	}
