@@ -41,7 +41,7 @@ func init_FlowLink[Link flowLinkC[Link]](this *flowLinkObj[Link], self FlowLink[
 
 func (this *flowLinkObj[Link]) _computePreviousForKey(key int) Link {
 	var link Link = this.f_previous
-	for any(link) != nil {
+	for link != rtZero[Link]() {
 		if link.Key() == key {
 			break
 		}
@@ -99,7 +99,7 @@ func (this *flowLinkDiffEntryObj[Link]) Ancestor() Link {
 
 func (this *flowLinkDiffEntryObj[Link]) Left() Link {
 	return func() Link {
-		if _v132 := this.f__firstLeft; any(_v132) != nil {
+		if _v132 := this.f__firstLeft; _v132 != rtZero[Link]() {
 			return _v132
 		}
 		return this.f__previousForKey
@@ -108,7 +108,7 @@ func (this *flowLinkDiffEntryObj[Link]) Left() Link {
 
 func (this *flowLinkDiffEntryObj[Link]) Right() Link {
 	return func() Link {
-		if _v133 := this.f__firstRight; any(_v133) != nil {
+		if _v133 := this.f__firstRight; _v133 != rtZero[Link]() {
 			return _v133
 		}
 		return this.f__previousForKey
@@ -164,7 +164,7 @@ func (this *flowLinkReaderObj[Link]) Diff(left Link, right Link) Rec_Ancestor_Li
 }
 
 func (this *flowLinkReaderObj[Link]) Get(link Link, key int) Link {
-	if any(link) == nil {
+	if link == rtZero[Link]() {
 		return rtZero[Link]()
 	}
 	this.self._setCurrent(link)
@@ -180,7 +180,7 @@ func (this *flowLinkReaderObj[Link]) _diffCore(left Link, right Link, entries *[
 			ext1_set(&this.f__diffIndices, key, rtPtr(len(*entries)))
 			*entries = append(*entries, NewFlowLinkDiffEntry_[Link](left, rtZero[Link](), key, left.PreviousForKey()))
 		} else {
-			if any((*entries)[(*index)]._firstLeft()) == nil {
+			if (*entries)[(*index)]._firstLeft() == rtZero[Link]() {
 				(*entries)[(*index)].set_firstLeft(left)
 			}
 			(*entries)[(*index)].set_previousForKey(left.PreviousForKey())
@@ -196,7 +196,7 @@ func (this *flowLinkReaderObj[Link]) _diffCore(left Link, right Link, entries *[
 			ext1_set(&this.f__diffIndices, key, rtPtr(len(*entries)))
 			*entries = append(*entries, NewFlowLinkDiffEntry_[Link](rtZero[Link](), right, key, right.PreviousForKey()))
 		} else {
-			if any((*entries)[(*index)]._firstRight()) == nil {
+			if (*entries)[(*index)]._firstRight() == rtZero[Link]() {
 				(*entries)[(*index)].set_firstRight(right)
 			}
 			(*entries)[(*index)].set_previousForKey(right.PreviousForKey())
@@ -245,7 +245,7 @@ func (this *flowLinkReaderObj[Link]) _setCurrent(value Link) {
 }
 
 func ext0_depth[Link flowLinkC[Link]](this Link) int {
-	if any(this) == nil {
+	if this == rtZero[Link]() {
 		return 0
 	}
 	return this._depth()

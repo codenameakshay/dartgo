@@ -61,17 +61,20 @@ func NewSpace(path *Path, typ StaticType, properties, additionalProperties *KeyM
 }
 
 func SpaceFromSingleSpaces(path *Path, singleSpaces []*SingleSpace) *Space {
-	var list []*SingleSpace
+	list := make([]*SingleSpace, 0, len(singleSpaces))
+	seen := make(map[uint64][]*SingleSpace, len(singleSpaces))
 next:
 	for _, s := range singleSpaces {
 		if s.Equal(SingleSpaceEmpty) {
 			continue
 		}
-		for _, have := range list {
+		h := singleSpaceHash(s)
+		for _, have := range seen[h] {
 			if have.Equal(s) {
 				continue next
 			}
 		}
+		seen[h] = append(seen[h], s)
 		list = append(list, s)
 	}
 	if len(list) == 0 {

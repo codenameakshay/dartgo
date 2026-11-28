@@ -111,3 +111,35 @@ func TestSpaceCreator(t *testing.T) {
 		check(t, 303, a, []*testPattern{{kind: "relational"}}, "A is not exhaustively matched by ?.")
 	})
 }
+
+type measuredFieldsType struct {
+	StaticType
+	fields *KeyMap[StaticType]
+	reads  *int
+}
+
+func (m measuredFieldsType) Fields() *KeyMap[StaticType] {
+	(*m.reads)++
+	return m.fields
+}
+
+func TestCastContainmentReusesUnrestrictedResult(t *testing.T) {
+	env := newTestEnv()
+	boolType := env.cache.GetStaticType(env.boolT)
+	var reads int
+	field := NewNameKey("flag")
+	fields := NewKeyMap[StaticType]()
+	fields.Put(field, boolType)
+	path := RootPath()
+	props := NewKeyMap[*Space]()
+	props.Put(field, NewSpace(path.Add(field), env.cache.GetBoolValueStaticType(true), nil, nil))
+	restricted := NewSpace(path, measuredFieldsType{boolType, fields, &reads}, props, nil)
+	space := restricted.Union(NewSpace(path, boolType, nil, nil))
+	creator := NewSpaceCreator[*testPattern, *envType](&testCreatorClient{env: env})
+	if !creator.isContainedIn(boolType, space) {
+		t.Fatal("the fallback alternative covers both boolean values")
+	}
+	if reads != 1 {
+		t.Fatalf("read the restricted alternative's fields %d times, want once", reads)
+	}
+}

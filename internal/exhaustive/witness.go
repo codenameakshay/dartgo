@@ -74,14 +74,17 @@ type witnessGroup struct {
 func (p *PropertyWitness) WitnessToDart(buffer DartTemplateBuffer, forCorrection bool) {
 	if p.Properties.Len() > 0 {
 		var groups []*witnessGroup
+		byType := map[uint64][]*witnessGroup{}
 		group := func(t StaticType) *KeyMap[*PropertyWitness] {
-			for _, g := range groups {
+			h := staticTypeHash(t)
+			for _, g := range byType[h] {
 				if g.typ.Equal(t) {
 					return g.fields
 				}
 			}
 			g := &witnessGroup{t, NewKeyMap[*PropertyWitness]()}
 			groups = append(groups, g)
+			byType[h] = append(byType[h], g)
 			return g.fields
 		}
 		for _, e := range p.Properties.Entries() {

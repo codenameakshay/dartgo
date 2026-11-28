@@ -26,30 +26,33 @@ func readSource(path string, buf *[]byte) ([]byte, error) {
 	}
 	defer syscall.Close(fd)
 	var st syscall.Stat_t
-	if err := syscall.Fstat(fd, &st); err != nil {
+	if err := retrySourceStat(func() error { return syscall.Fstat(fd, &st) }); err != nil {
 		return nil, &os.PathError{Op: "stat", Path: path, Err: err}
 	}
-	if st.Mode&syscall.S_IFMT != syscall.S_IFREG {
+	if st.Mode&syscall.S_IFMT != syscall.S_IFREG || st.Size < 0 {
 		return nil, os.ErrInvalid
 	}
-	size := int(st.Size)
-	b := (*buf)[:0]
-	if cap(b) < size+512 {
-		b = make([]byte, 0, size+512)
+	b, err := readSourceBytes(buf, st.Size, func(p []byte) (int, error) {
+		return retrySourceRead(p, func(p []byte) (int, error) { return syscall.Read(fd, p) })
+	})
+	if err != nil {
+		return nil, &os.PathError{Op: "read", Path: path, Err: err}
 	}
-	for len(b) < size {
-		n, err := syscall.Read(fd, b[len(b):size])
-		if err == syscall.EINTR {
-			continue
-		}
-		if err != nil {
-			return nil, &os.PathError{Op: "read", Path: path, Err: err}
-		}
-		if n == 0 {
-			break
-		}
-		b = b[:len(b)+n]
-	}
-	*buf = b
 	return b, nil
+}
+
+func retrySourceStat(stat func() error) error {
+	for {
+		if err := stat(); err != syscall.EINTR {
+			return err
+		}
+	}
+}
+
+func retrySourceRead(p []byte, read func([]byte) (int, error)) (int, error) {
+	for {
+		if n, err := read(p); err != syscall.EINTR {
+			return n, err
+		}
+	}
 }

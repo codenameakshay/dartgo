@@ -1,5 +1,31 @@
 package flow
 
+import "reflect"
+
+func isAbsentArgument(value any) bool {
+	v := reflect.ValueOf(value)
+	switch v.Kind() {
+	case reflect.Invalid:
+		return true
+	case reflect.Pointer, reflect.Chan, reflect.UnsafePointer:
+		return v.IsZero()
+	default:
+		return false
+	}
+}
+
+func addNonPromotionReason(reasons map[SharedTypeView]NonPromotionReason, typ SharedTypeView, reason NonPromotionReason, replace bool) {
+	for key := range reasons {
+		if key.Equal(typ) {
+			if replace {
+				reasons[key] = reason
+			}
+			return
+		}
+	}
+	reasons[typ] = reason
+}
+
 type TypeAnalyzerOptions struct {
 	PatternsEnabled                       bool
 	InferenceUpdate3Enabled               bool
