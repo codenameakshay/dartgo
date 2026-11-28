@@ -6,6 +6,7 @@ import (
 	"reflect"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
+	"github.com/codenameakshay/dartgo/internal/model"
 )
 
 func isNilNode(x any) bool {
@@ -36,3 +37,14 @@ type NodeList[T ast.Node] = *ast.NodeList[T]
 type NodeListImpl[T ast.Node] = *ast.NodeList[T]
 
 type AstVisitor interface{}
+
+// declaredFragment is the analyzer's Declaration.declaredFragment, which the Go
+// nodes declare with a type per node.
+func declaredFragment(n ast.Node) model.FragmentImpl {
+	m := reflect.ValueOf(n).MethodByName("DeclaredFragment")
+	if !m.IsValid() {
+		return nil
+	}
+	f, _ := m.Call(nil)[0].Interface().(model.FragmentImpl)
+	return f
+}
