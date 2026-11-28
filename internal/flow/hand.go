@@ -1,5 +1,19 @@
 package flow
 
+import "reflect"
+
+func isAbsentArgument(value any) bool {
+	v := reflect.ValueOf(value)
+	switch v.Kind() {
+	case reflect.Invalid:
+		return true
+	case reflect.Pointer, reflect.Chan, reflect.UnsafePointer:
+		return v.IsZero()
+	default:
+		return false
+	}
+}
+
 type TypeAnalyzerOptions struct {
 	PatternsEnabled                       bool
 	InferenceUpdate3Enabled               bool

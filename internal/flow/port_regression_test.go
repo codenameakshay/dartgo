@@ -44,3 +44,40 @@ func TestSyntheticPromotionKeysAreNotTheZeroVariable(t *testing.T) {
 		t.Fatal("synthetic keys must not inherit finality from a variable")
 	}
 }
+
+func TestCatchWithNoBindingsDoesNotAllocateVariableKeys(t *testing.T) {
+	body := new(int)
+	assigned := NewAssignedVariables[*int, *int]()
+	assigned.BeginNode()
+	assigned.EndNode(body, false)
+	flow := NewFlowAnalysis[*int, *int, *int, *int](nil, assigned, TypeAnalyzerOptions{})
+	flow.TryCatchStatement_bodyBegin()
+	flow.TryCatchStatement_bodyEnd(body)
+	keys := assigned.PromotionKeyStore()
+	before := keys.MakeTemporaryKey()
+	flow.TryCatchStatement_catchBegin(nil, nil)
+	if after := keys.MakeTemporaryKey(); after != before+1 {
+		t.Fatal("catch without parameters created a variable binding")
+	}
+	flow.TryCatchStatement_catchEnd()
+	flow.TryCatchStatement_end()
+}
+
+type pointerFlowLink struct{ flowLinkObj[*pointerFlowLink] }
+
+func TestFlowLinkReaderAcceptsAConcretePointerLink(t *testing.T) {
+	root, leaf := new(pointerFlowLink), new(pointerFlowLink)
+	init_FlowLink(&root.flowLinkObj, root, 5, nil, nil)
+	init_FlowLink(&leaf.flowLinkObj, leaf, 5, root, root)
+	reader := NewFlowLinkReader[*pointerFlowLink]()
+	if got := reader.Get(leaf, 5); got != leaf {
+		t.Fatal("reader did not return the newest link")
+	}
+	if got := reader.Get(nil, 5); got != nil {
+		t.Fatal("reader returned a cached link for a nil chain")
+	}
+	diff := reader.Diff(leaf, root)
+	if diff.Ancestor != root || len(diff.Entries) != 1 || diff.Entries[0].Right() != root {
+		t.Fatal("diff did not preserve the common ancestor")
+	}
+}
