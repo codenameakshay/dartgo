@@ -103,7 +103,8 @@ DART
     if [[ $stock_code -ne 1 || $runner_code -ne $stock_code ]]; then bad "$label compact exits: stock=$stock_code runner=$runner_code"; fi
     strip_clock "$work/$label.stock.out" >"$work/$label.stock.norm"
     strip_clock "$work/$label.runner.out" >"$work/$label.runner.norm"
-    cmp -s "$work/$label.stock.norm" "$work/$label.runner.norm" || bad "$label reporter bytes differ"
+    cmp -s "$work/$label.stock.norm" "$work/$label.runner.norm" || bad "$label reporter stdout differs"
+    cmp -s "$work/$label.stock.err" "$work/$label.runner.err" || bad "$label reporter stderr differs"
   done
   exit "$fail"
 fi
@@ -120,7 +121,7 @@ DART
   printf "import 'package:flutter_test/flutter_test.dart';\nvoid main() { test('other chunk', () {}); }\n" > test/b_test.dart
   cache_run() {
     local value=$1
-    "$dg" test --no-pub --no-test-assets -j 1 --dartgo-chunk 1 "-DANSWER=$value" test/a_test.dart test/b_test.dart
+    "$dg" test --no-pub --no-test-assets -j 1 --dartgo-verbose --dartgo-chunk 1 "-DANSWER=$value" test/a_test.dart test/b_test.dart
   }
   cache_run 1 >"$work/cold.out" 2>"$work/cold.err" || bad "cold cache fixture failed"
   sed 's/original suite name/edited suite name/' test/a_test.dart > test/a.new
