@@ -76,6 +76,7 @@ Future<void> main(List<String> argv) async {
   }
 
   sem.computeWide();
+  sem.computeHashed();
   final byFile = <SrcFile, List<Chunk>>{};
   for (final e in units.entries) {
     final f = e.key;
@@ -186,7 +187,7 @@ void writeUnit(String dir, String name, UnitSpec spec, Sem sem, String body, Str
     if (RegExp('\\b$std\\.').hasMatch(body)) imps.add(std);
   }
   if (raw) {
-    for (final std in ['cmp', 'sort', 'strings', 'fmt', 'math', 'strconv', 'hash/maphash']) {
+    for (final std in ['cmp', 'sort', 'strings', 'fmt', 'math', 'strconv', 'hash/maphash', 'reflect']) {
       if (RegExp('\\b${std.split('/').last}\\.').hasMatch(body)) imps.add(std);
     }
   }

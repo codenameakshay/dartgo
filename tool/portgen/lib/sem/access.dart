@@ -1,7 +1,9 @@
 // Identifiers, member reads, assignments and calls.
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:analyzer/dart/element/element.dart';
+import 'package:analyzer/dart/element/nullability_suffix.dart';
 import 'package:analyzer/dart/element/type.dart';
+import 'package:analyzer/src/dart/element/type.dart' show TypeImpl;
 
 import '../names.dart';
 import 'all.dart';
@@ -34,6 +36,10 @@ extension SemAccess on Sem {
         final dn = declared.element.name, an = actual.element.name;
         if ((dn == 'List' || dn == 'Iterable') && (an == 'List' || an == 'Iterable') && declared.typeArguments.isNotEmpty && actual.typeArguments.isNotEmpty) {
           return 'rtConvSlice[${goType(actual.typeArguments[0])}, ${goType(declared.typeArguments[0])}]($s)';
+        }
+        if (dn == 'Map' && an == 'Map' && declared.typeArguments.length > 1 && actual.typeArguments.length > 1) {
+          final conv = hashKey(actual.typeArguments[0]) ? 'rtConvHashMap' : 'rtConvMap';
+          return '$conv[${goType(actual.typeArguments[0])}, ${goType(actual.typeArguments[1])}, ${goType(declared.typeArguments[1])}]($s)';
         }
         return s;
       }
@@ -154,10 +160,10 @@ extension SemAccess on Sem {
         return staticMember(el, e.propertyName, e.staticType);
       }
     }
-    if (e.isNullAware) {
+    if (e.isNullAware || shortCircuits(tgt)) {
       final t = fresh('_t');
       final ty = goType(e.staticType);
-      final inner = nullSafeResult(memberRead(t, el, e.propertyName.name, _nn(tt), actual: e.staticType), e.staticType, el);
+      final inner = nullSafeResult(memberRead(ptrRepr(tt) ? '(*$t)' : t, el, e.propertyName.name, _nn(tt), actual: e.staticType), e.staticType, el);
       return 'func() $ty { if $t := ${expr(tgt)}; ${tgtNilTest(t, tt)} { return $inner }; return ${zeroOf(e.staticType)} }()';
     }
     return memberRead(expr(tgt), el, e.propertyName.name, tt, actual: e.staticType);
@@ -165,13 +171,32 @@ extension SemAccess on Sem {
 
   DartType? _nn(DartType? t) => t;
 
+  /// True when [x] is part of a `?.` chain, so that a null receiver anywhere before it skips the rest of the chain.
+  bool shortCircuits(Expression? x) {
+    while (x != null) {
+      if (x is PropertyAccess) {
+        if (x.isNullAware) return true;
+        x = x.target;
+      } else if (x is MethodInvocation) {
+        if (x.isNullAware) return true;
+        x = x.target;
+      } else if (x is IndexExpression) {
+        if (x.isNullAware) return true;
+        x = x.target;
+      } else {
+        return false;
+      }
+    }
+    return false;
+  }
+
   String tgtNilTest(String t, DartType? tt) => tt is TypeParameterType ? 'any($t) != nil' : '$t != nil';
 
   /// The result of a null-aware access, wrapped when the access type is a non-null value.
-  String nullSafeResult(String s, DartType? resultType, Element? el) {
+  String nullSafeResult(String s, DartType? resultType, Element? el, {DartType? declaredOverride}) {
     if (ptrRepr(resultType)) {
       final v = variableOf(el);
-      DartType? declared;
+      DartType? declared = declaredOverride;
       if (v is FieldElement) declared = v.type;
       if (el is MethodElement) declared = el.returnType;
       if (el is GetterElement) declared = el.returnType;
@@ -280,6 +305,11 @@ extension SemAccess on Sem {
 
   String assignmentExpr(AssignmentExpression e) {
     final p = placeOf(e.leftHandSide, writeEl: e.writeElement, wt: e.writeType);
+    if (e.operator.lexeme == '=' && e.staticType != null) {
+      final v = fresh('_v');
+      final wt = e.writeType ?? p.type;
+      return 'func() ${goType(e.staticType)} { $v := ${exprAs(e.rightHandSide, e.staticType)}; ${p.write(adapt(v, e.staticType, wt))}; return $v }()';
+    }
     final ty = goType(e.writeType);
     final stmt = assignStmt(e, p);
     return 'func() $ty { $stmt; return ${p.read} }()';
@@ -452,6 +482,8 @@ extension SemAccess on Sem {
     final tgt = e.realTarget;
     final el = e.methodName.element;
     final name = e.methodName.name;
+    if (spec.inline.contains(name) && e.argumentList.arguments.length == 1) return '(${expr(e.argumentList.arguments.first as Expression)})()';
+    if (spec.noop.contains(name) || tgt is SimpleIdentifier && spec.noop.contains(tgt.name)) return stmtMark;
     if (tgt == null) return implicitCall(e);
     if (tgt is SuperExpression) {
       final a = args(e.argumentList, paramsOf(el, e.methodName.staticType));
@@ -469,13 +501,13 @@ extension SemAccess on Sem {
     if (isTypeTarget) return staticCall(tel!, e);
     if (tgt is PrefixedIdentifier && tgt.prefix.element is PrefixElement && tel is InterfaceElement) return staticCall(tel, e);
     final tt = tgt.staticType;
-    if (e.isNullAware) {
+    if (e.isNullAware || shortCircuits(tgt)) {
       final t = fresh('_t');
-      final inner = methodCall(t, tt, e);
+      final inner = methodCall(ptrRepr(tt) ? '(*$t)' : t, tt, e);
       final ty = goType(e.staticType);
       final rs = retStr(e.staticType);
       if (rs.isEmpty || e.staticType is VoidType) return 'func() { if $t := ${expr(tgt)}; ${tgtNilTest(t, tt)} { ${stripStmt(inner)} } }()';
-      final wrapped = nullSafeResult(inner, e.staticType, el);
+      final wrapped = nullSafeResult(inner, e.staticType, el, declaredOverride: tt is FunctionType && name == 'call' ? tt.returnType : null);
       return 'func() $ty { if $t := ${expr(tgt)}; ${tgtNilTest(t, tt)} { return $wrapped }; return ${zeroOf(e.staticType)} }()';
     }
     return methodCall(expr(tgt), tt, e, targetNode: tgt);
@@ -485,7 +517,7 @@ extension SemAccess on Sem {
     final el = e.methodName.element;
     final name = e.methodName.name;
     if (owner is InterfaceElement && isCore(owner)) return coreStaticCall(owner, e, '');
-    final a = args(e.argumentList, paramsOf(el, e.methodName.staticType));
+    final a = args(e.argumentList, paramsOf(el, e.methodName.staticType), inst: instOf(e, el));
     if (owner is ExtensionElement) return '${extFn(owner, name)}($a)';
     owner as InterfaceElement;
     final m = mapped(owner.thisType);
@@ -499,7 +531,7 @@ extension SemAccess on Sem {
     final el = e.methodName.element;
     final name = e.methodName.name;
     if (el is TopLevelFunctionElement && isCore(el)) return coreFunction(name, e, '');
-    final a = args(e.argumentList, paramsOf(el, e.methodName.staticType));
+    final a = args(e.argumentList, paramsOf(el, e.methodName.staticType), inst: instOf(e, el));
     if (el is MethodElement) {
       final owner = el.enclosingElement;
       if (el.isStatic) {
@@ -507,6 +539,7 @@ extension SemAccess on Sem {
         if (owner is ExtensionElement) return '${extFn(owner, name)}($a)';
       }
       if (owner is ExtensionElement) return '${extFn(owner, name)}(${curExt != null ? thisName : thisRef()}${a.isEmpty ? '' : ', $a'})';
+      if (curExt != null && owner is InterfaceElement && isCore(owner)) return coreCall(thisName, curExt!.extendedType, e);
       final t = curExt != null ? thisName : thisRef();
       return retAdjust('${implicitTargetFor(el, t)}.${member(name)}($a)', el, e);
     }
@@ -527,6 +560,11 @@ extension SemAccess on Sem {
     return '${local(name)}($a)';
   }
 
+  bool isCoreExtension(ExtensionElement owner) {
+    final u = owner.library.uri;
+    return u.scheme == 'package' && (u.path.startsWith('collection/') || u.path == 'analyzer/src/utilities/extensions/collection.dart' || u.path == 'analyzer/src/utilities/extensions/object.dart');
+  }
+
   String implicitTargetFor(MethodElement el, String t) => t;
 
   /// A call on an already translated target of static type [tt].
@@ -535,6 +573,10 @@ extension SemAccess on Sem {
     final name = e.methodName.name;
     final params = paramsOf(el, e.methodName.staticType);
     final owner = el?.enclosingElement;
+    if (el is MethodElement && owner is ExtensionElement && isCoreExtension(owner)) {
+      if (name == 'tryCast') return 'rtAsNil[${goType(e.typeArgumentTypes!.first)}]($target)';
+      return coreCall(target, tt, e, targetNode: targetNode);
+    }
     if (el is MethodElement && owner is ExtensionElement && !isCore(owner)) {
       final a = args(e.argumentList, params);
       return '${extFn(owner, name)}($target${a.isEmpty ? '' : ', $a'})';
@@ -570,7 +612,8 @@ extension SemAccess on Sem {
   String retAdjust(String call, MethodElement el, MethodInvocation e) {
     final owner = el.enclosingElement;
     final declared = owner is InterfaceElement && !el.isStatic ? apiOf(el).returnType : el.returnType;
-    final actual = e.staticType;
+    var actual = e.staticType;
+    if (e.isNullAware && actual is TypeImpl && !isNullable(declared)) actual = actual.withNullability(NullabilitySuffix.none);
     if (actual == null || actual is VoidType) return call;
     if (!mentionsMethodTypeParam(declared) && goType(declared) == goType(actual)) return call;
     final g = goType(actual);
@@ -592,7 +635,22 @@ extension SemAccess on Sem {
   // --------------------------------------------------------------- arguments
 
   /// Arguments in the parameter order of the Go signature, with defaults filled in.
-  String args(ArgumentList list, List<FormalParameterElement> params) {
+  /// The instantiated function type of a call to a generic static or top-level function, whose parameter types replace the declared ones.
+  FunctionType? instOf(MethodInvocation e, Element? el) {
+    final t = e.staticInvokeType;
+    if (t is FunctionType && el is ExecutableElement && el.typeParameters.isNotEmpty && (el.isStatic || el is TopLevelFunctionElement)) return t;
+    return null;
+  }
+
+  DartType? instType(FormalParameterElement p, FunctionType? inst) {
+    if (inst == null) return p.type;
+    for (final q in inst.formalParameters) {
+      if (q.name == p.name && q.isNamed == p.isNamed) return q.type;
+    }
+    return p.type;
+  }
+
+  String args(ArgumentList list, List<FormalParameterElement> params, {FunctionType? inst}) {
     final positional = <Expression>[];
     final named = <String, Expression>{};
     for (final a in list.arguments) {
@@ -610,13 +668,13 @@ extension SemAccess on Sem {
     for (final p in canonEl(params)) {
       if (p.isPositional) {
         if (pi < positional.length) {
-          out.add(argExpr(positional[pi++], p));
+          out.add(exprAs(positional[pi++], instType(p, inst)));
         } else {
           out.add(defaultOf(p));
         }
       } else {
         final v = named[p.name];
-        out.add(v != null ? argExpr(v, p) : defaultOf(p));
+        out.add(v != null ? exprAs(v, instType(p, inst)) : defaultOf(p));
       }
     }
     return out.join(', ');

@@ -116,6 +116,9 @@ func rtHash(v any) int {
 	if h, ok := v.(interface{ Hash() int }); ok {
 		return h.Hash()
 	}
+	if rv := reflect.ValueOf(v); rv.Kind() == reflect.Pointer {
+		return int(rv.Pointer() >> 3)
+	}
 	var h maphash.Hash
 	h.WriteString(fmt.Sprintf("%v", v))
 	return int(h.Sum64() >> 1)
@@ -206,6 +209,15 @@ func rtConvSlice[To, From any](s []From) []To {
 	return r
 }
 
+func rtConvHashMap[K rtHashable, To, From any](m *rtHashMap[K, From]) *rtHashMap[K, To] {
+	if m == nil {
+		return nil
+	}
+	r := rtNewHashMap[K, To]()
+	m.ForEach(func(k K, v From) { r.Put(k, any(v).(To)) })
+	return r
+}
+
 func rtConvMap[K comparable, To, From any](m map[K]From) map[K]To {
 	if m == nil {
 		return nil
@@ -291,6 +303,62 @@ func rtSingleOrNullPtr[T any](s []T) *T {
 		return nil
 	}
 	return &s[0]
+}
+
+func rtFirstWhereOrNull[T any](s []T, f func(T) bool) T {
+	var z T
+	for _, x := range s {
+		if f(x) {
+			return x
+		}
+	}
+	return z
+}
+
+func rtFirstWhereOrNullPtr[T any](s []T, f func(T) bool) *T {
+	for i := range s {
+		if f(s[i]) {
+			return &s[i]
+		}
+	}
+	return nil
+}
+
+func rtElementAtOrNull[T any](s []T, i int) T {
+	var z T
+	if i < 0 || i >= len(s) {
+		return z
+	}
+	return s[i]
+}
+
+func rtElementAtOrNullPtr[T any](s []T, i int) *T {
+	if i < 0 || i >= len(s) {
+		return nil
+	}
+	return &s[i]
+}
+
+func rtSorted[T any](s []T, f func(T, T) int) []T {
+	r := rtCopy(s)
+	rtSort(r, f)
+	return r
+}
+
+func rtSortedBy[T any, K any](s []T, key func(T) K) []T {
+	r := rtCopy(s)
+	sort.SliceStable(r, func(i, j int) bool { return rtCompare(key(r[i]), key(r[j])) < 0 })
+	return r
+}
+
+func rtNonNil[T any](s []T) []T {
+	var r []T
+	for _, x := range s {
+		if any(x) != nil {
+			r = append(r, x)
+		}
+	}
+	return r
 }
 
 func rtReversed[T any](s []T) []T {
@@ -594,10 +662,12 @@ func rtAsMap[T any](s []T) map[int]T {
 	return m
 }
 
-func rtGenerate[T any](n int, f func(int) T) []T {
+func rtGenerate[T, U any](n int, f func(int) U) []T {
 	r := make([]T, n)
 	for i := range r {
-		r[i] = f(i)
+		if x := any(f(i)); x != nil {
+			r[i] = x.(T)
+		}
 	}
 	return r
 }
@@ -989,11 +1059,20 @@ type rtEntry2[K any, V any] struct {
 	Value V
 }
 
-type rtHashSet[K rtHashable] struct {
-	m *rtHashMap[K, struct{}]
+type rtHashSetStore struct {
+	buckets map[int][]int
+	keys    []rtHashable
+	live    []bool
+	n       int
 }
 
-func rtNewHashSet[K rtHashable]() *rtHashSet[K] { return &rtHashSet[K]{rtNewHashMap[K, struct{}]()} }
+type rtHashSet[K rtHashable] struct {
+	s *rtHashSetStore
+}
+
+func rtNewHashSet[K rtHashable]() *rtHashSet[K] {
+	return &rtHashSet[K]{&rtHashSetStore{buckets: map[int][]int{}}}
+}
 
 func rtHashSetOf[K rtHashable](xs ...K) *rtHashSet[K] {
 	s := rtNewHashSet[K]()
@@ -1003,19 +1082,101 @@ func rtHashSetOf[K rtHashable](xs ...K) *rtHashSet[K] {
 	return s
 }
 
+func rtConvHashSet[To, From rtHashable](s *rtHashSet[From]) *rtHashSet[To] {
+	if s == nil {
+		return nil
+	}
+	return &rtHashSet[To]{s.s}
+}
+
+func (s *rtHashSet[K]) find(k K) int {
+	for _, i := range s.s.buckets[k.Hash()] {
+		if s.s.live[i] && s.s.keys[i].Equal(k) {
+			return i
+		}
+	}
+	return -1
+}
+
 func (s *rtHashSet[K]) Add(k K) bool {
-	if s.m.Has(k) {
+	if s.find(k) >= 0 {
 		return false
 	}
-	s.m.Put(k, struct{}{})
+	h := k.Hash()
+	s.s.buckets[h] = append(s.s.buckets[h], len(s.s.keys))
+	s.s.keys = append(s.s.keys, k)
+	s.s.live = append(s.s.live, true)
+	s.s.n++
 	return true
 }
 
-func (s *rtHashSet[K]) Has(k K) bool    { return s.m.Has(k) }
-func (s *rtHashSet[K]) Remove(k K) bool { _, ok := any(s.m.Remove(k)), s.m.Has(k); return !ok }
-func (s *rtHashSet[K]) Len() int        { return s.m.Len() }
-func (s *rtHashSet[K]) Items() []K      { return s.m.Keys() }
-func (s *rtHashSet[K]) Clear()          { s.m.Clear() }
+func (s *rtHashSet[K]) Has(k K) bool { return s.find(k) >= 0 }
+
+func (s *rtHashSet[K]) Remove(k K) bool {
+	i := s.find(k)
+	if i < 0 {
+		return false
+	}
+	s.s.live[i] = false
+	s.s.n--
+	return true
+}
+
+func (s *rtHashSet[K]) Len() int { return s.s.n }
+
+func (s *rtHashSet[K]) Items() []K {
+	var r []K
+	for i, k := range s.s.keys {
+		if s.s.live[i] {
+			r = append(r, k.(K))
+		}
+	}
+	return r
+}
+
+func (s *rtHashSet[K]) Clear() {
+	s.s.buckets = map[int][]int{}
+	s.s.keys, s.s.live, s.s.n = nil, nil, 0
+}
+
+func rtHashUnion[K rtHashable](a, b *rtHashSet[K]) *rtHashSet[K] {
+	r := rtHashSetOf(a.Items()...)
+	for _, x := range b.Items() {
+		r.Add(x)
+	}
+	return r
+}
+
+func rtHashIntersection[K rtHashable](a, b *rtHashSet[K]) *rtHashSet[K] {
+	r := rtNewHashSet[K]()
+	for _, x := range a.Items() {
+		if b.Has(x) {
+			r.Add(x)
+		}
+	}
+	return r
+}
+
+func rtHashDifference[K rtHashable](a, b *rtHashSet[K]) *rtHashSet[K] {
+	r := rtNewHashSet[K]()
+	for _, x := range a.Items() {
+		if !b.Has(x) {
+			r.Add(x)
+		}
+	}
+	return r
+}
+
+func rtConvSet[To, From comparable](s map[From]struct{}) map[To]struct{} {
+	if s == nil {
+		return nil
+	}
+	r := make(map[To]struct{}, len(s))
+	for k := range s {
+		r[any(k).(To)] = struct{}{}
+	}
+	return r
+}
 
 // --------------------------------------------------------------- strings
 

@@ -107,10 +107,19 @@ extension SemPattern on Sem {
       pat(p.leftOperand, v, vt, a, skipTest);
       pat(p.rightOperand, v, vt, b, skipTest);
       if (a.binds.isNotEmpty || b.binds.isNotEmpty) {
-        if (a.binds.length == b.binds.length && a.binds.length == 1) {
+        // Both branches bind the same names: the binding reads from whichever branch matched.
+        if (a.binds.length == b.binds.length) {
+          for (var i = 0; i < a.binds.length; i++) {
+            final x = a.binds[i], y = b.binds[i];
+            if (x.expr == y.expr) {
+              r.binds.add(x);
+            } else {
+              r.binds.add(PatBind(x.el, x.name, 'func() ${goType(x.type)} { if ${a.cond} { return ${x.expr} }; return ${y.expr} }()', x.type));
+            }
+          }
+        } else {
           todo('pattern', 'or-pattern with bindings');
         }
-        todo('pattern', 'or-pattern with bindings');
       }
       r.conds.add('(${a.cond} || ${b.cond})');
       return;
@@ -166,18 +175,18 @@ extension SemPattern on Sem {
     for (final f in p.fields) {
       final eff = f.effectiveName;
       final el = f.element;
-      final access = fieldAccessPattern(cv, t, el, eff);
       final ft = el is PropertyAccessorElement ? el.returnType : el is MethodElement ? el.returnType : null;
+      final access = fieldAccessPattern(cv, t, el, eff, ft);
       pat(f.pattern, access, ft, r, false);
     }
   }
 
-  String fieldAccessPattern(String cv, DartType? t, Element? el, String? name) {
+  String fieldAccessPattern(String cv, DartType? t, Element? el, String? name, [DartType? actual]) {
     if (el == null) {
       todo('pattern', 'unresolved field $name');
       return '$cv.${member(name ?? '_')}()';
     }
-    return memberRead(cv, el, name ?? el.name!, t);
+    return memberRead(cv, el, name ?? el.name!, t, actual: actual);
   }
 
   void recordPattern(RecordPattern p, String v, DartType? vt, PatRes r) {
