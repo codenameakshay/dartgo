@@ -185,7 +185,7 @@ func (this *_finderObj) _visit(node TypeAnnotation) {
 		this.self._formalParameterList(node.(GenericFunctionType).Parameters())
 		this.self._visit(node.(GenericFunctionType).ReturnType())
 	} else if rtIs[RecordTypeAnnotation](node) {
-		for _, field := range RecordTypeAnnotationExtension_fields(node.(RecordTypeAnnotation)) {
+		for _, field := range recordFields(node.(RecordTypeAnnotation)) {
 			this.self._visit(field.Type())
 		}
 	} else {

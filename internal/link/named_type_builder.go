@@ -12,7 +12,7 @@ import (
 
 type NamedTypeBuilder interface {
 	TypeBuilder
-	Accept(visitor TypeVisitor[any]) any
+	Accept(visitor TypeVisitor) any
 	Build() TypeImpl
 	String() string
 	WithNullability(nullabilitySuffix NullabilitySuffix) TypeImpl
@@ -80,7 +80,7 @@ func NewNamedTypeBuilder_of(element Element, linker Linker, node NamedTypeImpl, 
 	if argumentList != nil {
 		var argumentsList NodeListImpl[TypeAnnotationImpl] = argumentList.Arguments()
 		arguments = rtGenerate[TypeImpl](argumentsList.Length(), func(index int) TypeImpl {
-			return TypeAnnotationImplExtension_typeOrThrow(argumentsList.OpIndex(index))
+			return typeOrThrow(argumentsList.OpIndex(index))
 		})
 	} else {
 		arguments = []TypeImpl{}
@@ -96,9 +96,9 @@ func (this *namedTypeBuilderObj) _isNonFunctionTypeAliasesEnabled() bool {
 	return this.f_element.Library().FeatureSet().IsEnabled(Feature_nonfunction_type_aliases)
 }
 
-func (this *namedTypeBuilderObj) Accept(visitor TypeVisitor[any]) any {
-	if rtIs[LinkingTypeVisitor[any]](visitor) {
-		var visitor2 LinkingTypeVisitor[any] = any(visitor).(LinkingTypeVisitor[any])
+func (this *namedTypeBuilderObj) Accept(visitor TypeVisitor) any {
+	if rtIs[LinkingTypeVisitor](visitor) {
+		var visitor2 LinkingTypeVisitor = any(visitor).(LinkingTypeVisitor)
 		return visitor2.VisitNamedTypeBuilder(this.self)
 	} else {
 		panic("Should not happen outside linking.")
@@ -154,13 +154,13 @@ func (this *namedTypeBuilderObj) WithNullability(nullabilitySuffix NullabilitySu
 func (this *namedTypeBuilderObj) _buildAliasedType(node TypeAnnotation) TypeImpl {
 	if this.self._isNonFunctionTypeAliasesEnabled() {
 		if node != nil {
-			return NamedTypeBuilder__buildType(TypeAnnotationExtension_typeOrThrow(node))
+			return NamedTypeBuilder__buildType(typeOrThrow(node))
 		} else {
 			return NamedTypeBuilder__dynamicType()
 		}
 	} else {
 		if rtIs[GenericFunctionType](node) {
-			return NamedTypeBuilder__buildType(TypeAnnotationExtension_typeOrThrow(node.(GenericFunctionType)))
+			return NamedTypeBuilder__buildType(typeOrThrow(node.(GenericFunctionType)))
 		} else {
 			return NewFunctionTypeImpl(nil, []InternalFormalParameterElement{}, NullabilitySuffix_none, NamedTypeBuilder__dynamicType(), []TypeParameterElementImpl{})
 		}
@@ -221,12 +221,12 @@ func (this *namedTypeBuilderObj) _buildNodeType(node TypeAnnotationImpl) TypeImp
 	if node == nil {
 		return NamedTypeBuilder__dynamicType()
 	} else {
-		return NamedTypeBuilder__buildType(TypeAnnotationImplExtension_typeOrThrow(node))
+		return NamedTypeBuilder__buildType(typeOrThrow(node))
 	}
 }
 
 func (this *namedTypeBuilderObj) _formalParameters(node FormalParameterList) []FormalParameterElementImpl {
-	return rtCopy(rtMapSeq(ListOfFormalParameterExtension_asImpl(node.Parameters()), func(parameter FormalParameterImpl) FormalParameterElementImpl {
+	return rtCopy(rtMapSeq(asImplParameters(node.Parameters()), func(parameter FormalParameterImpl) FormalParameterElementImpl {
 		return NewFormalParameterElementImpl_synthetic(rtPtr(func() string {
 			if _v168 := func() *string {
 				if _t169 := parameter.Name(); _t169 != nil {

@@ -117,8 +117,8 @@ func (this *varianceBuilderObj) _compute(variable TypeParameterElement, type_ Da
 		return this.self._computeFunctionType(variable, rtConvSlice[FormalParameterElement, FormalParameterElementImpl](type_.(FunctionTypeBuilder).FormalParameters()), type_.(FunctionTypeBuilder).ReturnType(), rtConvSlice[TypeParameterElement, TypeParameterElementImpl](type_.(FunctionTypeBuilder).TypeParameters()))
 	} else if rtIs[RecordTypeBuilder](type_) {
 		var result Variance = Variance_unrelated
-		for _, field := range RecordTypeAnnotationExtension_fields(type_.(RecordTypeBuilder).Node()) {
-			result = result.Meet(this.self._compute(variable, TypeAnnotationExtension_typeOrThrow(field.Type())))
+		for _, field := range recordFields(type_.(RecordTypeBuilder).Node()) {
+			result = result.Meet(this.self._compute(variable, typeOrThrow(field.Type())))
 		}
 		return result
 	}

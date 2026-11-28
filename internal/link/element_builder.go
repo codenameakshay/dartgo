@@ -1001,7 +1001,6 @@ func (this *elementBuilderObj) _topLevelVariableElement(fragment FragmentImpl) T
 }
 
 type FragmentBuilder interface {
-	ThrowingAstVisitor[struct{}]
 	BuildDeclarationFragments(unit CompilationUnit)
 	BuildDirectives(unit CompilationUnitImpl)
 	BuildLibraryMetadata(unit CompilationUnitImpl)
@@ -1304,7 +1303,7 @@ func (this *fragmentBuilderObj) VisitEnumDeclaration(node EnumDeclarationImpl) {
 	this.self._withEnclosing(holder, func() {
 		var valuesElements []ASTSimpleIdentifierImpl = []ASTSimpleIdentifierImpl{}
 		var valuesNames map[string]struct{} = map[string]struct{}{}
-		for _, constant := range node.Body().(EnumBodyImpl).Constants().(NodeListImpl[EnumConstantDeclarationImpl]) {
+		for _, constant := range node.Body().(EnumBodyImpl).Constants() {
 			var nameToken ASTToken = constant.Name()
 			var name string = nameToken.Lexeme()
 			var field FieldFragmentImpl = func() FieldFragmentImpl {
@@ -1318,7 +1317,7 @@ func (this *fragmentBuilderObj) VisitEnumDeclaration(node EnumDeclarationImpl) {
 				_c86.SetIsStatic(true)
 				return _c86
 			}()
-			field.SetMetadata(this.self._buildMetadata(constant.Metadata().(NodeListImpl[ASTAnnotationImpl])))
+			field.SetMetadata(this.self._buildMetadata(constant.Metadata()))
 			var constantArguments EnumConstantArgumentsImpl = rtAsNil[EnumConstantArgumentsImpl](constant.Arguments())
 			var constructorSelector ConstructorSelectorImpl = func() ConstructorSelectorImpl {
 				if _t87 := constantArguments; _t87 != nil {
@@ -1401,7 +1400,7 @@ func (this *fragmentBuilderObj) VisitEnumDeclaration(node EnumDeclarationImpl) {
 		this.self._addChildFragment(valuesField)
 		this.f__libraryBuilder.ImplicitEnumNodes()[fragment] = NewImplicitEnumNodes(fragment, valuesField, initializer, valuesNames, variableDeclaration, valuesTypeNode)
 		acceptNode(this.self, node.NamePart().(ClassNamePartImpl))
-		for _, member := range node.Body().(EnumBodyImpl).Members().(NodeListImpl[ClassMemberImpl]) {
+		for _, member := range node.Body().(EnumBodyImpl).Members() {
 			member.Accept(this.self)
 		}
 	})
@@ -1435,7 +1434,7 @@ func (this *fragmentBuilderObj) VisitExtensionDeclaration(node ExtensionDeclarat
 				acceptNode(this.self, _t96)
 			}
 		}()
-		for _, member := range node.Body().(ClassBodyImpl).Members().(NodeListImpl[ClassMemberImpl]) {
+		for _, member := range node.Body().(ClassBodyImpl).Members() {
 			member.Accept(this.self)
 		}
 	})

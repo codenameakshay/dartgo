@@ -58,7 +58,6 @@ func (this *_dependenciesCollectorObj) VisitInterfaceType(type_ InterfaceType) b
 }
 
 type _Node interface {
-	Node[_Node]
 	ComputeDependencies() []_Node
 	_evaluate()
 	_evaluateWithType(type_ TypeImpl)
@@ -127,7 +126,7 @@ func (this *_nodeObj) _markCircular() {
 }
 
 type _Walker interface {
-	DependencyWalker[_Node]
+	Walk(start _Node)
 	Evaluate(v _Node)
 	EvaluateScc(scc []_Node)
 	GetNode(element ExtensionTypeElementImpl) _Node

@@ -63,7 +63,7 @@ func ComputeSimplyBounded(linker Linker) {
 }
 
 type SimplyBoundedDependencyWalker interface {
-	DependencyWalker[SimplyBoundedNode]
+	Walk(start SimplyBoundedNode)
 	Evaluate(v SimplyBoundedNode)
 	EvaluateScc(scc []SimplyBoundedNode)
 	GetNode(element ElementImpl) SimplyBoundedNode
@@ -234,7 +234,6 @@ func SimplyBoundedDependencyWalker__collectTypedefRhsTypes(node ASTAstNode) []Ty
 }
 
 type SimplyBoundedNode interface {
-	Node[SimplyBoundedNode]
 	ComputeDependencies() []SimplyBoundedNode
 	_evaluate()
 	_markCircular()
@@ -309,7 +308,7 @@ func (this *simplyBoundedNodeObj) ComputeDependencies() []SimplyBoundedNode {
 }
 
 func (this *simplyBoundedNodeObj) _evaluate() {
-	for _, dependency := range Node_getDependencies[SimplyBoundedNode](this.self) {
+	for _, dependency := range this.self.ComputeDependencies() {
 		if !dependency.IsSimplyBounded() {
 			this.f_isSimplyBounded = false
 			break
@@ -361,7 +360,7 @@ func (this *simplyBoundedNodeObj) _visitType(dependencies []SimplyBoundedNode, t
 		return true
 	}
 	if rtIs[RecordTypeAnnotation](type_) {
-		for _, field := range RecordTypeAnnotationExtension_fields(type_.(RecordTypeAnnotation)) {
+		for _, field := range recordFields(type_.(RecordTypeAnnotation)) {
 			if !this.self._visitType(dependencies, field.Type(), allowTypeParameters) {
 				return false
 			}

@@ -21,6 +21,9 @@ type Node interface {
 	// ChildEntities returns the immediate children in source order.
 	ChildEntities() []Entity
 	ReplaceChild(old, replacement Node)
+	// Accept calls the visitor's Visit<Kind> method; a visitor without one panics.
+	Accept(visitor any) any
+	VisitChildren(visitor any)
 }
 
 // Entity is a token or a node child of a node. Name is the property it came from.

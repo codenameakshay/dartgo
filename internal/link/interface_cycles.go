@@ -24,7 +24,6 @@ func BreakInterfaceCycles(linker Linker, declarations []ASTAstNode) {
 }
 
 type _ImplementsNode interface {
-	Node[_ImplementsNode]
 	ComputeDependencies() []_ImplementsNode
 	_evaluate()
 	_markCircular(elements []InterfaceElementImpl)
@@ -121,7 +120,7 @@ func (this *_implementsNodeObj) _markCircular(elements []InterfaceElementImpl) {
 }
 
 type _ImplementsWalker interface {
-	DependencyWalker[_ImplementsNode]
+	Walk(start _ImplementsNode)
 	Evaluate(v _ImplementsNode)
 	EvaluateScc(scc []_ImplementsNode)
 	GetNode(element InterfaceElementImpl) _ImplementsNode

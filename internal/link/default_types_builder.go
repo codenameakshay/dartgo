@@ -50,7 +50,7 @@ func (this *defaultTypesBuilderObj) _breakRawTypeCycles(declarationElement Eleme
 		if boundNode == nil {
 			continue
 		}
-		var cycles [][]_CycleElement = this.self._findRawTypePathsToDeclaration(parameter, TypeAnnotationExtension_typeOrThrow(boundNode), declarationElement, make(map[Element]struct{}))
+		var cycles [][]_CycleElement = this.self._findRawTypePathsToDeclaration(parameter, typeOrThrow(boundNode), declarationElement, make(map[Element]struct{}))
 		allCycles = append(allCycles, cycles...)
 	}
 	for _, cycle := range allCycles {
@@ -70,19 +70,19 @@ func (this *defaultTypesBuilderObj) _breakRawTypeCycles(declarationElement Eleme
 func (this *defaultTypesBuilderObj) _breakSelfCycles(typeParameterList TypeParameterList) {
 	var typeParameters NodeList[TypeParameter] = typeParameterList.TypeParameters()
 	var typeParametersByName map[string]TypeParameter
-	for _, parameter := range typeParameters {
-		_ = parameter.(TypeParameterImpl)
-		var boundNode TypeAnnotationImpl = rtAsNil[TypeAnnotationImpl](parameter.(TypeParameterImpl).Bound())
+	for _, parameter := range typeParameters.Slice() {
+		_ = parameter
+		var boundNode TypeAnnotationImpl = rtAsNil[TypeAnnotationImpl](parameter.Bound())
 		if rtIs[NamedTypeImpl](boundNode) {
 			if typeParametersByName == nil {
 				typeParametersByName = map[string]TypeParameter{}
-				for _, parameterNode := range typeParameters {
+				for _, parameterNode := range typeParameters.Slice() {
 					var name string = parameterNode.Name().Lexeme()
 					typeParametersByName[name] = parameterNode
 				}
 			}
-			var current TypeParameter = parameter.(TypeParameterImpl)
-			for step := 0; current != nil && step < len(typeParameters); step++ {
+			var current TypeParameter = parameter
+			for step := 0; current != nil && step < typeParameters.Len(); step++ {
 				var bound TypeAnnotation = current.Bound()
 				if rtIs[ASTNamedType](bound) {
 					if bound.(ASTNamedType).ImportPrefix() == nil {
@@ -219,7 +219,7 @@ func (this *defaultTypesBuilderObj) _findRawTypePathsToDeclaration(startParamete
 						if rtIs[TypeParameter](parameterNode) {
 							var bound TypeAnnotation = parameterNode.(TypeParameter).Bound()
 							if bound != nil {
-								var tails [][]_CycleElement = this.self._findRawTypePathsToDeclaration(parameterNode.(TypeParameter), TypeAnnotationExtension_typeOrThrow(bound), end, visited)
+								var tails [][]_CycleElement = this.self._findRawTypePathsToDeclaration(parameterNode.(TypeParameter), typeOrThrow(bound), end, visited)
 								for _, tail := range tails {
 									paths = append(paths, func() []_CycleElement {
 										var _l206 []_CycleElement

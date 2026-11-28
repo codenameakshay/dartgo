@@ -7,7 +7,6 @@ package link
 import . "github.com/codenameakshay/dartgo/internal/model"
 
 type ReferenceResolver interface {
-	ThrowingAstVisitor[struct{}]
 	VisitAnnotation(node ASTAnnotationImpl)
 	VisitBlockClassBody(node BlockClassBody)
 	VisitBlockEnumBody(node BlockEnumBody)
