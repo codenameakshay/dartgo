@@ -5,7 +5,7 @@ package flow
 import (
 	"cmp"
 	"fmt"
-	"hash/maphash"
+	"reflect"
 	"sort"
 	"strconv"
 	"strings"
@@ -58,8 +58,18 @@ func rtZero[T any]() T {
 }
 
 func rtIs[T any](v any) bool {
-	_, ok := v.(T)
-	return ok
+	if _, ok := v.(T); ok {
+		return true
+	}
+	switch u := v.(type) {
+	case SharedTypeView:
+		_, ok := u.f__typeStructure.(T)
+		return ok
+	case SharedTypeSchemaView:
+		_, ok := u.f__typeStructure.(T)
+		return ok
+	}
+	return false
 }
 
 func rtAsNil[T any](v any) T {
@@ -109,6 +119,10 @@ func rtStr(v any) string {
 		return *x
 	case fmt.Stringer:
 		return x.String()
+	case interface{ String(bool) string }:
+		return x.String(false)
+	case interface{ Unwrap() SharedType }:
+		return rtStr(x.Unwrap())
 	}
 	return fmt.Sprint(v)
 }
@@ -127,9 +141,32 @@ func rtHash(v any) int {
 	if h, ok := v.(interface{ Hash() int }); ok {
 		return h.Hash()
 	}
-	var h maphash.Hash
-	h.WriteString(fmt.Sprintf("%v", v))
-	return int(h.Sum64() >> 1)
+	switch x := v.(type) {
+	case nil:
+		return 0
+	case int:
+		return x
+	case bool:
+		if x {
+			return 1231
+		}
+		return 1237
+	case string:
+		return rtHashString(x)
+	}
+	rv := reflect.ValueOf(v)
+	if rv.Kind() == reflect.Ptr || rv.Kind() == reflect.Map || rv.Kind() == reflect.Func {
+		return int(rv.Pointer() >> 3 & 0x3fffffff)
+	}
+	return rtHashString(fmt.Sprintf("%v", v))
+}
+
+func rtHashString(s string) int {
+	h := uint32(2166136261)
+	for i := 0; i < len(s); i++ {
+		h = (h ^ uint32(s[i])) * 16777619
+	}
+	return int(h & 0x3fffffff)
 }
 
 func rtHashAll(xs ...any) int {
