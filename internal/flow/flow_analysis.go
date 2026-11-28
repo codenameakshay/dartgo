@@ -97,7 +97,11 @@ func (this *demoteViaExplicitWriteObj[Variable]) ShortName() string {
 }
 
 func (this *demoteViaExplicitWriteObj[Variable]) Accept(visitor NonPromotionReasonVisitor[any, any, any]) any {
-	return visitor.VisitDemoteViaExplicitWrite(this.self.(DemoteViaExplicitWrite[any]))
+	reason, ok := this.self.(DemoteViaExplicitWrite[any])
+	if !ok {
+		reason = NewDemoteViaExplicitWrite[any](this.f_variable, this.f_node)
+	}
+	return visitor.VisitDemoteViaExplicitWrite(reason)
 }
 
 func (this *demoteViaExplicitWriteObj[Variable]) String() string {
@@ -144,7 +148,11 @@ func (this *demoteViaSuspensionObj[Variable]) ShortName() string {
 }
 
 func (this *demoteViaSuspensionObj[Variable]) Accept(visitor NonPromotionReasonVisitor[any, any, any]) any {
-	return visitor.VisitDemoteViaSuspension(this.self.(DemoteViaSuspension[any]))
+	reason, ok := this.self.(DemoteViaSuspension[any])
+	if !ok {
+		reason = NewDemoteViaSuspension[any](this.f_variable, this.f_node)
+	}
+	return visitor.VisitDemoteViaSuspension(reason)
 }
 
 func (this *demoteViaSuspensionObj[Variable]) String() string {
