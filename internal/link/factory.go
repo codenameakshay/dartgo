@@ -122,6 +122,9 @@ var modelFeatures = map[Feature]*features.Feature{
 	Feature_wildcard_variables:       features.FeatureWildcard_variables,
 	Feature_inference_update_2:       features.FeatureInference_update_2,
 	Feature_primary_constructors:     features.FeaturePrimary_constructors,
+	Feature_private_named_parameters: features.FeaturePrivate_named_parameters,
+	Feature_generic_metadata:         features.FeatureGeneric_metadata,
+	Feature_inference_using_bounds:   features.FeatureInference_using_bounds,
 }
 
 func (s featureSet) IsEnabled(f Feature) bool {
