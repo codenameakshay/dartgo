@@ -2,7 +2,6 @@ package project
 
 import (
 	"fmt"
-	"slices"
 	"strconv"
 	"strings"
 	"unicode/utf16"
@@ -53,6 +52,8 @@ type ytoken struct {
 	typ   ytokType
 	style yscalarStyle
 	start yposition
+	// Implicit mapping tokens inserted before this token once ':' is found.
+	key, mapping bool
 	// value is a scalar's text, an anchor or alias name, a tag suffix or a %TAG prefix.
 	value     string
 	handle    string
@@ -93,6 +94,7 @@ type yscanner struct {
 	indents             []yindent
 	simpleKeyAllowed    bool
 	simpleKeys          []*ysimpleKey
+	pendingKeys         map[int]struct{}
 }
 
 const (
@@ -111,6 +113,7 @@ func newYScanner(src string) *yscanner {
 		indents:          []yindent{{col: -1, typ: tStreamStart}},
 		simpleKeyAllowed: true,
 		simpleKeys:       []*ysimpleKey{nil},
+		pendingKeys:      map[int]struct{}{},
 	}
 }
 
@@ -321,11 +324,20 @@ func (s *yscanner) scan() ytoken {
 	if !s.tokenAvailable {
 		s.fetchMoreTokens()
 	}
-	t := s.tokens[s.head]
+	t := s.frontToken()
+	front := &s.tokens[s.head]
+	s.tokenAvailable = false
+	if front.mapping {
+		front.mapping = false
+		return t
+	}
+	if front.key {
+		front.key = false
+		return t
+	}
 	if s.head++; s.head == len(s.tokens) {
 		s.tokens, s.head = s.tokens[:0], 0
 	}
-	s.tokenAvailable = false
 	s.tokensParsed++
 	s.streamEndProduced = t.typ == tStreamEnd
 	return t
@@ -343,7 +355,18 @@ func (s *yscanner) peekToken() ytoken {
 	if !s.tokenAvailable {
 		s.fetchMoreTokens()
 	}
-	return s.tokens[s.head]
+	return s.frontToken()
+}
+
+func (s *yscanner) frontToken() ytoken {
+	t := s.tokens[s.head]
+	if t.mapping {
+		return ytoken{typ: tBlockMappingStart, start: t.start}
+	}
+	if t.key {
+		return ytoken{typ: tKey, start: t.start}
+	}
+	return t
 }
 
 func (s *yscanner) fetchMoreTokens() {
@@ -353,7 +376,7 @@ func (s *yscanner) fetchMoreTokens() {
 			if s.tokens[len(s.tokens)-1].typ == tStreamEnd {
 				break
 			}
-			if !slices.ContainsFunc(s.simpleKeys, func(k *ysimpleKey) bool { return k != nil && k.tokenNumber == s.tokensParsed }) {
+			if _, pending := s.pendingKeys[s.tokensParsed]; !pending {
 				break
 			}
 		}
@@ -475,19 +498,15 @@ func (s *yscanner) addToken(t ytoken) {
 	s.tokens = append(s.tokens, t)
 }
 
-func (s *yscanner) insertToken(tokenNumber int, t ytoken) {
-	s.tokens = slices.Insert(s.tokens, s.head+tokenNumber-s.tokensParsed, t)
-}
-
 func (s *yscanner) staleSimpleKeys() {
-	for i, key := range s.simpleKeys {
-		if key == nil || !s.inBlock() || key.line == s.line {
-			continue
-		}
+	if !s.inBlock() {
+		return
+	}
+	if key := s.simpleKeys[0]; key != nil && key.line != s.line {
 		if key.required {
 			s.fail("expected ':'")
 		}
-		s.simpleKeys[i] = nil
+		s.clearSimpleKey()
 	}
 }
 
@@ -497,26 +516,36 @@ func (s *yscanner) saveSimpleKey() {
 		return
 	}
 	s.removeSimpleKey()
-	s.simpleKeys[len(s.simpleKeys)-1] = &ysimpleKey{s.tokensParsed + len(s.tokens) - s.head, s.line, s.col, required}
+	number := s.tokensParsed + len(s.tokens) - s.head
+	s.simpleKeys[len(s.simpleKeys)-1] = &ysimpleKey{number, s.line, s.col, required}
+	s.pendingKeys[number] = struct{}{}
 }
 
 func (s *yscanner) removeSimpleKey() {
 	if key := s.simpleKeys[len(s.simpleKeys)-1]; key != nil && key.required {
 		s.fail("could not find expected ':' for simple key")
 	}
-	s.simpleKeys[len(s.simpleKeys)-1] = nil
+	s.clearSimpleKey()
 }
 
-func (s *yscanner) rollIndent(start yposition, typ ytokType, tokenNumber int) {
+func (s *yscanner) clearSimpleKey() {
+	i := len(s.simpleKeys) - 1
+	if key := s.simpleKeys[i]; key != nil {
+		delete(s.pendingKeys, key.tokenNumber)
+		s.simpleKeys[i] = nil
+	}
+}
+
+func (s *yscanner) rollIndent(start yposition, typ ytokType, before *ytoken) {
 	col := start.col
 	if !s.inBlock() || (s.indent() != -1 && s.indent() >= col) {
 		return
 	}
 	s.indents = append(s.indents, yindent{col, typ})
-	if tokenNumber < 0 {
+	if before == nil {
 		s.addToken(ytoken{typ: typ})
 	} else {
-		s.insertToken(tokenNumber, ytoken{typ: typ, start: start})
+		before.mapping = true
 	}
 }
 
@@ -561,7 +590,7 @@ func (s *yscanner) fetchBlockEntry() {
 		if !s.simpleKeyAllowed {
 			s.fail("block sequence entries are not allowed here")
 		}
-		s.rollIndent(s.tokenStart, tBlockSequenceStart, -1)
+		s.rollIndent(s.tokenStart, tBlockSequenceStart, nil)
 	}
 	s.removeSimpleKey()
 	s.simpleKeyAllowed = true
@@ -573,7 +602,7 @@ func (s *yscanner) fetchKey() {
 		if !s.simpleKeyAllowed {
 			s.fail("mapping keys are not allowed here")
 		}
-		s.rollIndent(s.tokenStart, tBlockMappingStart, -1)
+		s.rollIndent(s.tokenStart, tBlockMappingStart, nil)
 	}
 	s.simpleKeyAllowed = s.inBlock()
 	s.addCharToken(tKey)
@@ -582,15 +611,16 @@ func (s *yscanner) fetchKey() {
 func (s *yscanner) fetchValue() {
 	if key := s.simpleKeys[len(s.simpleKeys)-1]; key != nil {
 		start := yposition{key.line, key.col}
-		s.insertToken(key.tokenNumber, ytoken{typ: tKey, start: start})
-		s.rollIndent(start, tBlockMappingStart, key.tokenNumber)
-		s.simpleKeys[len(s.simpleKeys)-1] = nil
+		before := &s.tokens[s.head+key.tokenNumber-s.tokensParsed]
+		before.key = true
+		s.rollIndent(start, tBlockMappingStart, before)
+		s.clearSimpleKey()
 		s.simpleKeyAllowed = false
 	} else if s.inBlock() {
 		if !s.simpleKeyAllowed {
 			s.fail("mapping values are not allowed here")
 		}
-		s.rollIndent(s.tokenStart, tBlockMappingStart, -1)
+		s.rollIndent(s.tokenStart, tBlockMappingStart, nil)
 		s.simpleKeyAllowed = true
 	} else if s.simpleKeyAllowed {
 		s.simpleKeyAllowed = false

@@ -96,6 +96,38 @@ func TestYAMLScalesAcrossWideMaps(t *testing.T) {
 	})
 }
 
+func TestYAMLScalesAcrossDeepFlowLists(t *testing.T) {
+	testYAMLScaling(t, 24_000, func(n int) string {
+		return strings.Repeat("[", n) + "rule" + strings.Repeat("]", n)
+	}, func(node *Node, n int) {
+		for i := range n {
+			if node.Kind != ListNode || len(node.List) != 1 {
+				t.Fatalf("expected a single-element list at depth %d", i)
+			}
+			node = node.List[0]
+		}
+		if value, ok := node.String(); !ok || value != "rule" {
+			t.Fatalf("deepest value = %q (%t)", value, ok)
+		}
+	})
+}
+
+func TestYAMLScalesAcrossDeepFlowKeys(t *testing.T) {
+	testYAMLScaling(t, 12_000, func(n int) string {
+		return strings.Repeat("[", n) + "[rule]" + strings.Repeat(": v]", n)
+	}, func(node *Node, n int) {
+		for i := range n {
+			if node.Kind != ListNode || len(node.List) != 1 || node.List[0].Kind != MapNode || len(node.List[0].Keys) != 1 {
+				t.Fatalf("expected a mapping with a list key at depth %d", i)
+			}
+			node = node.List[0].Keys[0]
+		}
+		if value, ok := node.List[0].String(); !ok || value != "rule" {
+			t.Fatalf("deepest key = %q (%t)", value, ok)
+		}
+	})
+}
+
 func testYAMLScaling(t *testing.T, size int, input func(int) string, check func(*Node, int)) {
 	t.Helper()
 	parse := func(n int) time.Duration {
