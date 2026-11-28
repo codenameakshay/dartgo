@@ -14,8 +14,8 @@ func Element2Extension_firstParameterType(this Element) TypeImpl {
 	var self_ Element = this
 	if rtIs[InternalMethodElement](self_) {
 		return func() TypeImpl {
-			if _t293 := rtFirstOrNull(rtConvSlice[InternalFormalParameterElement, FormalParameterElement](self_.(InternalMethodElement).FormalParameters())); _t293 != nil {
-				return _t293.Type().(TypeImpl)
+			if _t304 := rtFirstOrNull(rtConvSlice[InternalFormalParameterElement, FormalParameterElement](self_.(InternalMethodElement).FormalParameters())); _t304 != nil {
+				return _t304.Type().(TypeImpl)
 			}
 			return nil
 		}()
@@ -62,19 +62,19 @@ func ExecutableElement2Extension_isObjectMember(this ExecutableElement) bool {
 
 func FormalParameterElementMixinExtension_copyWith(this InternalFormalParameterElement, isCovariant *bool, kind ParameterKind, type_ TypeImpl) FormalParameterElementImpl {
 	var element FormalParameterElementImpl = NewFormalParameterElementImpl_synthetic(this.Name(), func() TypeImpl {
-		if _v294 := type_; _v294 != nil {
-			return _v294
+		if _v305 := type_; _v305 != nil {
+			return _v305
 		}
 		return this.Type().(TypeImpl)
 	}(), func() ParameterKind {
-		if _v295 := kind; _v295 != nil {
-			return _v295
+		if _v306 := kind; _v306 != nil {
+			return _v306
 		}
 		return this.ParameterKind()
 	}(), this.BaseElement().(FormalParameterElementImpl))
 	element.SetIsCovariant(func() bool {
-		if _v296 := isCovariant; _v296 != nil {
-			return *_v296
+		if _v307 := isCovariant; _v307 != nil {
+			return *_v307
 		}
 		return this.IsCovariant()
 	}())
@@ -87,18 +87,18 @@ func InterfaceTypeExtension_isDartCoreObjectNone(this InterfaceType) bool {
 
 func LibraryExtension2_hasWildcardVariablesFeatureEnabled(this LibraryElement) bool {
 	return func() bool {
-		if _v297 := func() *bool {
-			if _t298 := func() FeatureSet {
-				if _t299 := this; _t299 != nil {
-					return _t299.FeatureSet()
+		if _v308 := func() *bool {
+			if _t309 := func() FeatureSet {
+				if _t310 := this; _t310 != nil {
+					return _t310.FeatureSet()
 				}
 				return nil
-			}(); _t298 != nil {
-				return rtPtr(_t298.IsEnabled(Feature_wildcard_variables))
+			}(); _t309 != nil {
+				return rtPtr(_t309.IsEnabled(Feature_wildcard_variables))
 			}
 			return nil
-		}(); _v297 != nil {
-			return *_v297
+		}(); _v308 != nil {
+			return *_v308
 		}
 		return false
 	}()
@@ -108,17 +108,17 @@ var RecordTypeExtension__positionalName *regexp.Regexp = regexp.MustCompile("^\\
 
 func RecordTypeExtension_fields(this RecordType) []RecordTypeField {
 	return func() []RecordTypeField {
-		var _l300 []RecordTypeField
-		_l300 = append(_l300, rtConvSlice[RecordTypeField, RecordTypePositionalField](this.PositionalFields())...)
-		_l300 = append(_l300, rtConvSlice[RecordTypeField, RecordTypeNamedField](this.NamedFields())...)
-		return _l300
+		var _l311 []RecordTypeField
+		_l311 = append(_l311, rtConvSlice[RecordTypeField, RecordTypePositionalField](this.PositionalFields())...)
+		_l311 = append(_l311, rtConvSlice[RecordTypeField, RecordTypeNamedField](this.NamedFields())...)
+		return _l311
 	}()
 }
 
 func RecordTypeExtension_fieldByName(this RecordType, name string) RecordTypeFieldImpl {
 	return func() RecordTypeFieldImpl {
-		if _v301 := RecordTypeExtension_namedField(this, name); _v301 != nil {
-			return _v301
+		if _v312 := RecordTypeExtension_namedField(this, name); _v312 != nil {
+			return _v312
 		}
 		return RecordTypeExtension_positionalField(this, name)
 	}()

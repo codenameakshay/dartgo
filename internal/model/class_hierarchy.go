@@ -2,6 +2,10 @@
 
 package model
 
+import (
+	"sync"
+)
+
 type ClassHierarchy interface {
 	Errors(element InterfaceElementImpl) []ClassHierarchyError
 	ImplementedInterfaces(element InterfaceElementImpl) []InterfaceTypeImpl
@@ -15,6 +19,7 @@ type ClassHierarchy interface {
 type classHierarchyObj struct {
 	self   ClassHierarchy
 	f__map map[InterfaceElementImpl]_Hierarchy
+	mu     sync.RWMutex
 }
 
 func (this *classHierarchyObj) is_ClassHierarchy()                            {}
@@ -52,56 +57,6 @@ func (this *classHierarchyObj) RemoveOfLibraries(uriSet map[string]struct{}) {
 		}
 		return false
 	})
-}
-
-func (this *classHierarchyObj) _getHierarchy(element InterfaceElementImpl) _Hierarchy {
-	var hierarchy _Hierarchy = this.f__map[element]
-	if hierarchy != nil {
-		return hierarchy
-	}
-	hierarchy = new_Hierarchy([]ClassHierarchyError{}, []InterfaceTypeImpl{})
-	this.f__map[element] = hierarchy
-	var typeSystem TypeSystemImpl = element.Library().(LibraryElementImpl).TypeSystem().(TypeSystemImpl)
-	var interfacesMerger InterfacesMerger = NewInterfacesMerger(typeSystem)
-	var append_ func(type_ InterfaceTypeImpl)
-	append_ = func(type_ InterfaceTypeImpl) {
-		if type_ == nil {
-			return
-		}
-		interfacesMerger.Add(type_)
-		var substitution MapSubstitution = Substitution_fromInterfaceType(type_)
-		var element InterfaceElementImpl = type_.Element().(InterfaceElementImpl)
-		var rawInterfaces []InterfaceTypeImpl = this.self.ImplementedInterfaces(element)
-		for _, rawInterface := range rawInterfaces {
-			var newInterface InterfaceTypeImpl = substitution.MapInterfaceType(rawInterface)
-			interfacesMerger.Add(newInterface)
-		}
-	}
-	_ = append_
-	append_(rtAsNil[InterfaceTypeImpl](element.Supertype()))
-	if rtIs[MixinElementImpl](element) {
-		for _, type_ := range rtConvSlice[InterfaceTypeImpl, InterfaceType](element.(MixinElementImpl).SuperclassConstraints()) {
-			append_(type_)
-		}
-	}
-	for _, type_ := range rtConvSlice[InterfaceTypeImpl, InterfaceType](element.Interfaces()) {
-		append_(type_)
-	}
-	for _, type_ := range rtConvSlice[InterfaceTypeImpl, InterfaceType](element.Mixins()) {
-		append_(type_)
-	}
-	var errors []ClassHierarchyError = []ClassHierarchyError{}
-	var interfaces []InterfaceTypeImpl = []InterfaceTypeImpl{}
-	for _, collector := range rtValues(interfacesMerger._map()) {
-		var error_ ClassHierarchyError = collector._error()
-		if error_ != nil {
-			errors = append(errors, error_)
-		}
-		interfaces = append(interfaces, collector.Type())
-	}
-	hierarchy.SetErrors(rtCopy(errors))
-	hierarchy.SetInterfaces(rtCopy(interfaces))
-	return hierarchy
 }
 
 type ClassHierarchyError interface {

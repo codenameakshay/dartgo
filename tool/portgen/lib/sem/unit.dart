@@ -36,8 +36,9 @@ class UnitSpec {
   final Set<String> inline;
   final Set<String> hand;
   final String? suiteBase;
+  final Map<String, List<String>> extraFields;
 
-  UnitSpec(this.name, this.package, this.root, this.files, this.typeMap, this.imports, this.skip, this.install, this.outDir, this.stubsFile, this.erase, this.dry, [this.noop = const {}, this.inline = const {}, this.hand = const {}, this.suiteBase]);
+  UnitSpec(this.name, this.package, this.root, this.files, this.typeMap, this.imports, this.skip, this.install, this.outDir, this.stubsFile, this.erase, this.dry, [this.noop = const {}, this.inline = const {}, this.hand = const {}, this.suiteBase, this.extraFields = const {}]);
 
   factory UnitSpec.load(String path) {
     final j = jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>;
@@ -74,6 +75,7 @@ class UnitSpec {
       {...?(j['inline'] as List?)?.cast<String>()},
       {...?(j['hand'] as List?)?.cast<String>()},
       j['suiteBase'] as String?,
+      {for (final e in (j['extraFields'] as Map<String, dynamic>? ?? {}).entries) e.key: (e.value as List).cast<String>()},
     );
   }
 }

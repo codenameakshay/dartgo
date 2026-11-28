@@ -292,7 +292,18 @@
     "InstanceScope._isStatic",
     "_TokenStream.fromString",
     "AbstractTypeSystemTest.setUp",
-    "FormalParameterFragmentImpl._linkFragments"
+    "FormalParameterFragmentImpl._linkFragments",
+    "ClassHierarchy._getHierarchy",
+    "InheritanceManager3._getInterface"
   ],
-  "suiteBase": "AbstractTypeSystemTest"
+  "suiteBase": "AbstractTypeSystemTest",
+  "extraFields": {
+    "ClassHierarchy": [
+      "mu sync.RWMutex"
+    ],
+    "InheritanceManager3": [
+      "mu sync.RWMutex",
+      "inflight map[uint64]map[InterfaceElementImpl]bool"
+    ]
+  }
 }

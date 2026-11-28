@@ -57,8 +57,8 @@ func TypeSchemaEliminationVisitor_run(bottomType TypeImpl, isLeastClosure bool, 
 	var visitor TypeSchemaEliminationVisitor = NewTypeSchemaEliminationVisitor_(topType, bottomType, isLeastClosure)
 	var result TypeImpl = rtAsNil[TypeImpl](schema.Accept(visitor))
 	return func() TypeImpl {
-		if _v494 := result; _v494 != nil {
-			return _v494
+		if _v557 := result; _v557 != nil {
+			return _v557
 		}
 		return schema
 	}()

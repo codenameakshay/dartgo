@@ -275,6 +275,9 @@ extension SemDecl on Sem {
       if (f.isAbstract || skipped(f.name!)) continue;
       st.write('\t${field(f.name!)} ${goType(f.type)}\n');
     }
+    for (final x in spec.extraFields[el.name] ?? const <String>[]) {
+      st.write('\t$x\n');
+    }
     st.write('}\n');
     out.add(Chunk('struct', obj, st.toString(), true));
 

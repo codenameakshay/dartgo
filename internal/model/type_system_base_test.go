@@ -63,8 +63,8 @@ var AbstractTypeSystemTest__testLibraryUri string = "package:test/test.dart"
 
 func (this *abstractTypeSystemTestObj) BuildLibraries(specs map[string]LibrarySpec, externalLibraries map[string]LibraryElementImpl) map[string]LibraryElementImpl {
 	var libraries map[string]LibraryElementImpl = BuildLibrariesFromSpec(this.f_analysisContext.(AnalysisContext), this.f_analysisContext.AnalysisSession(), func() map[string]LibraryElementImpl {
-		if _v586 := externalLibraries; _v586 != nil {
-			return _v586
+		if _v653 := externalLibraries; _v653 != nil {
+			return _v653
 		}
 		return map[string]LibraryElementImpl{"dart:core": this.f_analysisContext.CoreLibrary(), "dart:async": this.f_analysisContext.AsyncLibrary()}
 	}(), this.f_analysisContext.RootReference(), specs)
@@ -127,17 +127,17 @@ func (this *abstractTypeSystemTestObj) WithTypeParameterScope(spec string, opera
 
 func (this *abstractTypeSystemTestObj) _typeParsingScope(libraries []LibraryElementImpl, typeParameters []TypeParameterElementImpl) TypeParsingScope {
 	return NewTypeParsingScope(func() []LibraryElementImpl {
-		if _v587 := libraries; _v587 != nil {
-			return _v587
+		if _v654 := libraries; _v654 != nil {
+			return _v654
 		}
 		return func() []LibraryElementImpl {
-			var _l588 []LibraryElementImpl
-			_l588 = append(_l588, this.f_analysisContext.CoreLibrary())
-			_l588 = append(_l588, this.f_analysisContext.AsyncLibrary())
+			var _l655 []LibraryElementImpl
+			_l655 = append(_l655, this.f_analysisContext.CoreLibrary())
+			_l655 = append(_l655, this.f_analysisContext.AsyncLibrary())
 			if this.f__hasTestLibrary {
-				_l588 = append(_l588, this.f_testLibrary)
+				_l655 = append(_l655, this.f_testLibrary)
 			}
-			return _l588
+			return _l655
 		}()
 	}(), typeParameters)
 }
@@ -220,9 +220,9 @@ func (this *typeParsingScopeObj) TypeParameter(name string) TypeParameterElement
 func (this *typeParsingScopeObj) WithTypeParameterScope(spec string, operation func(TypeParsingScope) any) any {
 	var newTypeParameters []TypeParameterElementImpl = NewTypeSpecParser(this.f__libraries, this.f__typeParameters).ParseTypeParameters(spec)
 	return operation(NewTypeParsingScope(this.f__libraries, func() []TypeParameterElementImpl {
-		var _l589 []TypeParameterElementImpl
-		_l589 = append(_l589, this.f__typeParameters...)
-		_l589 = append(_l589, newTypeParameters...)
-		return _l589
+		var _l656 []TypeParameterElementImpl
+		_l656 = append(_l656, this.f__typeParameters...)
+		_l656 = append(_l656, newTypeParameters...)
+		return _l656
 	}()))
 }

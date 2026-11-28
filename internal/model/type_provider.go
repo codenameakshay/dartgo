@@ -5,17 +5,17 @@ package model
 var _nonSubtypableClassMap map[string]map[string]struct{} = map[string]map[string]struct{}{"dart:async": _nonSubtypableDartAsyncClassNames, "dart:core": _nonSubtypableDartCoreClassNames, "dart:typed_data": _nonSubtypableDartTypedDataClassNames}
 
 var _nonSubtypableClassNames map[string]struct{} = func() map[string]struct{} {
-	_m493 := map[string]struct{}{}
+	_m512 := map[string]struct{}{}
 	for _, _x := range rtSetKeys(_nonSubtypableDartCoreClassNames) {
-		_m493[_x] = struct{}{}
+		_m512[_x] = struct{}{}
 	}
 	for _, _x := range rtSetKeys(_nonSubtypableDartAsyncClassNames) {
-		_m493[_x] = struct{}{}
+		_m512[_x] = struct{}{}
 	}
 	for _, _x := range rtSetKeys(_nonSubtypableDartTypedDataClassNames) {
-		_m493[_x] = struct{}{}
+		_m512[_x] = struct{}{}
 	}
-	return _m493
+	return _m512
 }()
 
 var _nonSubtypableDartAsyncClassNames map[string]struct{} = map[string]struct{}{"FutureOr": {}}
@@ -380,9 +380,21 @@ func NewTypeProviderImpl(asyncLibrary LibraryElementImpl, coreLibrary LibraryEle
 func (this *typeProviderImplObj) BoolElement() ClassElement {
 	this.f__coreLibrary.RecordGetDeclaredClass("bool")
 	return func() ClassElementImpl {
-		if this.f__boolElement == nil {
-			this.f__boolElement = this.self._getClassElement(this.f__coreLibrary, "bool")
+		{
+			rtLazyMu.RLock()
+			_n513 := this.f__boolElement == nil
+			rtLazyMu.RUnlock()
+			if _n513 {
+				_lz := this.self._getClassElement(this.f__coreLibrary, "bool")
+				rtLazyMu.Lock()
+				if this.f__boolElement == nil {
+					this.f__boolElement = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__boolElement
 	}()
 }
@@ -390,9 +402,21 @@ func (this *typeProviderImplObj) BoolElement() ClassElement {
 func (this *typeProviderImplObj) BoolType() InterfaceType {
 	_ = this.self.BoolElement().(ClassElementImpl)
 	return func() InterfaceTypeImpl {
-		if this.f__boolType == nil {
-			this.f__boolType = this.self.BoolElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, []TypeImpl{})
+		{
+			rtLazyMu.RLock()
+			_n514 := this.f__boolType == nil
+			rtLazyMu.RUnlock()
+			if _n514 {
+				_lz := this.self.BoolElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, []TypeImpl{})
+				rtLazyMu.Lock()
+				if this.f__boolType == nil {
+					this.f__boolType = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__boolType
 	}()
 }
@@ -404,9 +428,21 @@ func (this *typeProviderImplObj) BottomType() DartType {
 func (this *typeProviderImplObj) DeprecatedElement() ClassElementImpl {
 	this.f__coreLibrary.RecordGetDeclaredClass("Deprecated")
 	return func() ClassElementImpl {
-		if this.f__deprecatedElement == nil {
-			this.f__deprecatedElement = this.self._getClassElement(this.f__coreLibrary, "Deprecated")
+		{
+			rtLazyMu.RLock()
+			_n515 := this.f__deprecatedElement == nil
+			rtLazyMu.RUnlock()
+			if _n515 {
+				_lz := this.self._getClassElement(this.f__coreLibrary, "Deprecated")
+				rtLazyMu.Lock()
+				if this.f__deprecatedElement == nil {
+					this.f__deprecatedElement = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__deprecatedElement
 	}()
 }
@@ -414,9 +450,21 @@ func (this *typeProviderImplObj) DeprecatedElement() ClassElementImpl {
 func (this *typeProviderImplObj) DeprecatedType() InterfaceType {
 	_ = this.self.DeprecatedElement()
 	return func() InterfaceTypeImpl {
-		if this.f__deprecatedType == nil {
-			this.f__deprecatedType = this.self.DeprecatedElement().InstantiateImpl(NullabilitySuffix_none, []TypeImpl{})
+		{
+			rtLazyMu.RLock()
+			_n516 := this.f__deprecatedType == nil
+			rtLazyMu.RUnlock()
+			if _n516 {
+				_lz := this.self.DeprecatedElement().InstantiateImpl(NullabilitySuffix_none, []TypeImpl{})
+				rtLazyMu.Lock()
+				if this.f__deprecatedType == nil {
+					this.f__deprecatedType = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__deprecatedType
 	}()
 }
@@ -424,9 +472,21 @@ func (this *typeProviderImplObj) DeprecatedType() InterfaceType {
 func (this *typeProviderImplObj) DoubleElement() ClassElement {
 	this.f__coreLibrary.RecordGetDeclaredClass("double")
 	return func() ClassElementImpl {
-		if this.f__doubleElement == nil {
-			this.f__doubleElement = this.self._getClassElement(this.f__coreLibrary, "double")
+		{
+			rtLazyMu.RLock()
+			_n517 := this.f__doubleElement == nil
+			rtLazyMu.RUnlock()
+			if _n517 {
+				_lz := this.self._getClassElement(this.f__coreLibrary, "double")
+				rtLazyMu.Lock()
+				if this.f__doubleElement == nil {
+					this.f__doubleElement = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__doubleElement
 	}()
 }
@@ -434,9 +494,21 @@ func (this *typeProviderImplObj) DoubleElement() ClassElement {
 func (this *typeProviderImplObj) DoubleType() InterfaceType {
 	_ = this.self.DoubleElement().(ClassElementImpl)
 	return func() InterfaceTypeImpl {
-		if this.f__doubleType == nil {
-			this.f__doubleType = this.self.DoubleElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, []TypeImpl{})
+		{
+			rtLazyMu.RLock()
+			_n518 := this.f__doubleType == nil
+			rtLazyMu.RUnlock()
+			if _n518 {
+				_lz := this.self.DoubleElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, []TypeImpl{})
+				rtLazyMu.Lock()
+				if this.f__doubleType == nil {
+					this.f__doubleType = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__doubleType
 	}()
 }
@@ -444,9 +516,21 @@ func (this *typeProviderImplObj) DoubleType() InterfaceType {
 func (this *typeProviderImplObj) DoubleTypeQuestion() InterfaceTypeImpl {
 	_ = this.self.DoubleElement().(ClassElementImpl)
 	return func() InterfaceTypeImpl {
-		if this.f__doubleTypeQuestion == nil {
-			this.f__doubleTypeQuestion = this.self.DoubleType().(InterfaceTypeImpl).WithNullability(NullabilitySuffix_question).(InterfaceTypeImpl)
+		{
+			rtLazyMu.RLock()
+			_n519 := this.f__doubleTypeQuestion == nil
+			rtLazyMu.RUnlock()
+			if _n519 {
+				_lz := this.self.DoubleType().(InterfaceTypeImpl).WithNullability(NullabilitySuffix_question).(InterfaceTypeImpl)
+				rtLazyMu.Lock()
+				if this.f__doubleTypeQuestion == nil {
+					this.f__doubleTypeQuestion = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__doubleTypeQuestion
 	}()
 }
@@ -479,9 +563,21 @@ func (this *typeProviderImplObj) EnumType() InterfaceType {
 func (this *typeProviderImplObj) FunctionElement() ClassElementImpl {
 	this.f__coreLibrary.RecordGetDeclaredClass("Function")
 	return func() ClassElementImpl {
-		if this.f__functionElement == nil {
-			this.f__functionElement = this.self._getClassElement(this.f__coreLibrary, "Function")
+		{
+			rtLazyMu.RLock()
+			_n520 := this.f__functionElement == nil
+			rtLazyMu.RUnlock()
+			if _n520 {
+				_lz := this.self._getClassElement(this.f__coreLibrary, "Function")
+				rtLazyMu.Lock()
+				if this.f__functionElement == nil {
+					this.f__functionElement = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__functionElement
 	}()
 }
@@ -489,9 +585,21 @@ func (this *typeProviderImplObj) FunctionElement() ClassElementImpl {
 func (this *typeProviderImplObj) FunctionType() InterfaceType {
 	_ = this.self.FunctionElement()
 	return func() InterfaceTypeImpl {
-		if this.f__functionType == nil {
-			this.f__functionType = this.self.FunctionElement().InstantiateImpl(NullabilitySuffix_none, []TypeImpl{})
+		{
+			rtLazyMu.RLock()
+			_n521 := this.f__functionType == nil
+			rtLazyMu.RUnlock()
+			if _n521 {
+				_lz := this.self.FunctionElement().InstantiateImpl(NullabilitySuffix_none, []TypeImpl{})
+				rtLazyMu.Lock()
+				if this.f__functionType == nil {
+					this.f__functionType = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__functionType
 	}()
 }
@@ -499,9 +607,21 @@ func (this *typeProviderImplObj) FunctionType() InterfaceType {
 func (this *typeProviderImplObj) FutureDynamicType() InterfaceType {
 	_ = this.self.FutureElement().(ClassElementImpl)
 	return func() InterfaceTypeImpl {
-		if this.f__futureDynamicType == nil {
-			this.f__futureDynamicType = this.self.FutureElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, FixedTypeList(this.self.DynamicType().(TypeImpl), nil))
+		{
+			rtLazyMu.RLock()
+			_n522 := this.f__futureDynamicType == nil
+			rtLazyMu.RUnlock()
+			if _n522 {
+				_lz := this.self.FutureElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, FixedTypeList(this.self.DynamicType().(TypeImpl), nil))
+				rtLazyMu.Lock()
+				if this.f__futureDynamicType == nil {
+					this.f__futureDynamicType = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__futureDynamicType
 	}()
 }
@@ -509,9 +629,21 @@ func (this *typeProviderImplObj) FutureDynamicType() InterfaceType {
 func (this *typeProviderImplObj) FutureElement() ClassElement {
 	this.f__asyncLibrary.RecordGetDeclaredClass("Future")
 	return func() ClassElementImpl {
-		if this.f__futureElement == nil {
-			this.f__futureElement = this.self._getClassElement(this.f__asyncLibrary, "Future")
+		{
+			rtLazyMu.RLock()
+			_n523 := this.f__futureElement == nil
+			rtLazyMu.RUnlock()
+			if _n523 {
+				_lz := this.self._getClassElement(this.f__asyncLibrary, "Future")
+				rtLazyMu.Lock()
+				if this.f__futureElement == nil {
+					this.f__futureElement = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__futureElement
 	}()
 }
@@ -519,9 +651,21 @@ func (this *typeProviderImplObj) FutureElement() ClassElement {
 func (this *typeProviderImplObj) FutureNullType() InterfaceType {
 	_ = this.self.FutureElement().(ClassElementImpl)
 	return func() InterfaceTypeImpl {
-		if this.f__futureNullType == nil {
-			this.f__futureNullType = this.self.FutureElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, FixedTypeList(this.self.NullType().(InterfaceTypeImpl), nil))
+		{
+			rtLazyMu.RLock()
+			_n524 := this.f__futureNullType == nil
+			rtLazyMu.RUnlock()
+			if _n524 {
+				_lz := this.self.FutureElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, FixedTypeList(this.self.NullType().(InterfaceTypeImpl), nil))
+				rtLazyMu.Lock()
+				if this.f__futureNullType == nil {
+					this.f__futureNullType = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__futureNullType
 	}()
 }
@@ -529,9 +673,21 @@ func (this *typeProviderImplObj) FutureNullType() InterfaceType {
 func (this *typeProviderImplObj) FutureOrElement() ClassElement {
 	this.f__asyncLibrary.RecordGetDeclaredClass("FutureOr")
 	return func() ClassElementImpl {
-		if this.f__futureOrElement == nil {
-			this.f__futureOrElement = this.self._getClassElement(this.f__asyncLibrary, "FutureOr")
+		{
+			rtLazyMu.RLock()
+			_n525 := this.f__futureOrElement == nil
+			rtLazyMu.RUnlock()
+			if _n525 {
+				_lz := this.self._getClassElement(this.f__asyncLibrary, "FutureOr")
+				rtLazyMu.Lock()
+				if this.f__futureOrElement == nil {
+					this.f__futureOrElement = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__futureOrElement
 	}()
 }
@@ -539,9 +695,21 @@ func (this *typeProviderImplObj) FutureOrElement() ClassElement {
 func (this *typeProviderImplObj) FutureOrNullType() InterfaceType {
 	_ = this.self.FutureOrElement().(ClassElementImpl)
 	return func() InterfaceTypeImpl {
-		if this.f__futureOrNullType == nil {
-			this.f__futureOrNullType = this.self.FutureOrElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, FixedTypeList(this.self.NullType().(InterfaceTypeImpl), nil))
+		{
+			rtLazyMu.RLock()
+			_n526 := this.f__futureOrNullType == nil
+			rtLazyMu.RUnlock()
+			if _n526 {
+				_lz := this.self.FutureOrElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, FixedTypeList(this.self.NullType().(InterfaceTypeImpl), nil))
+				rtLazyMu.Lock()
+				if this.f__futureOrNullType == nil {
+					this.f__futureOrNullType = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__futureOrNullType
 	}()
 }
@@ -549,9 +717,21 @@ func (this *typeProviderImplObj) FutureOrNullType() InterfaceType {
 func (this *typeProviderImplObj) IntElement() ClassElement {
 	this.f__coreLibrary.RecordGetDeclaredClass("int")
 	return func() ClassElementImpl {
-		if this.f__intElement == nil {
-			this.f__intElement = this.self._getClassElement(this.f__coreLibrary, "int")
+		{
+			rtLazyMu.RLock()
+			_n527 := this.f__intElement == nil
+			rtLazyMu.RUnlock()
+			if _n527 {
+				_lz := this.self._getClassElement(this.f__coreLibrary, "int")
+				rtLazyMu.Lock()
+				if this.f__intElement == nil {
+					this.f__intElement = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__intElement
 	}()
 }
@@ -559,9 +739,21 @@ func (this *typeProviderImplObj) IntElement() ClassElement {
 func (this *typeProviderImplObj) IntType() InterfaceType {
 	_ = this.self.IntElement().(ClassElementImpl)
 	return func() InterfaceTypeImpl {
-		if this.f__intType == nil {
-			this.f__intType = this.self.IntElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, []TypeImpl{})
+		{
+			rtLazyMu.RLock()
+			_n528 := this.f__intType == nil
+			rtLazyMu.RUnlock()
+			if _n528 {
+				_lz := this.self.IntElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, []TypeImpl{})
+				rtLazyMu.Lock()
+				if this.f__intType == nil {
+					this.f__intType = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__intType
 	}()
 }
@@ -569,9 +761,21 @@ func (this *typeProviderImplObj) IntType() InterfaceType {
 func (this *typeProviderImplObj) IntTypeQuestion() InterfaceTypeImpl {
 	_ = this.self.IntElement().(ClassElementImpl)
 	return func() InterfaceTypeImpl {
-		if this.f__intTypeQuestion == nil {
-			this.f__intTypeQuestion = this.self.IntType().(InterfaceTypeImpl).WithNullability(NullabilitySuffix_question).(InterfaceTypeImpl)
+		{
+			rtLazyMu.RLock()
+			_n529 := this.f__intTypeQuestion == nil
+			rtLazyMu.RUnlock()
+			if _n529 {
+				_lz := this.self.IntType().(InterfaceTypeImpl).WithNullability(NullabilitySuffix_question).(InterfaceTypeImpl)
+				rtLazyMu.Lock()
+				if this.f__intTypeQuestion == nil {
+					this.f__intTypeQuestion = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__intTypeQuestion
 	}()
 }
@@ -579,9 +783,21 @@ func (this *typeProviderImplObj) IntTypeQuestion() InterfaceTypeImpl {
 func (this *typeProviderImplObj) IterableDynamicType() InterfaceType {
 	_ = this.self.IterableElement().(ClassElementImpl)
 	return func() InterfaceTypeImpl {
-		if this.f__iterableDynamicType == nil {
-			this.f__iterableDynamicType = this.self.IterableElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, FixedTypeList(this.self.DynamicType().(TypeImpl), nil))
+		{
+			rtLazyMu.RLock()
+			_n530 := this.f__iterableDynamicType == nil
+			rtLazyMu.RUnlock()
+			if _n530 {
+				_lz := this.self.IterableElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, FixedTypeList(this.self.DynamicType().(TypeImpl), nil))
+				rtLazyMu.Lock()
+				if this.f__iterableDynamicType == nil {
+					this.f__iterableDynamicType = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__iterableDynamicType
 	}()
 }
@@ -589,9 +805,21 @@ func (this *typeProviderImplObj) IterableDynamicType() InterfaceType {
 func (this *typeProviderImplObj) IterableElement() ClassElement {
 	this.f__coreLibrary.RecordGetDeclaredClass("Iterable")
 	return func() ClassElementImpl {
-		if this.f__iterableElement == nil {
-			this.f__iterableElement = this.self._getClassElement(this.f__coreLibrary, "Iterable")
+		{
+			rtLazyMu.RLock()
+			_n531 := this.f__iterableElement == nil
+			rtLazyMu.RUnlock()
+			if _n531 {
+				_lz := this.self._getClassElement(this.f__coreLibrary, "Iterable")
+				rtLazyMu.Lock()
+				if this.f__iterableElement == nil {
+					this.f__iterableElement = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__iterableElement
 	}()
 }
@@ -600,9 +828,21 @@ func (this *typeProviderImplObj) IterableObjectType() InterfaceType {
 	_ = this.self.IterableElement().(ClassElementImpl)
 	_ = this.self.ObjectElement().(ClassElementImpl)
 	return func() InterfaceTypeImpl {
-		if this.f__iterableObjectType == nil {
-			this.f__iterableObjectType = this.self.IterableElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, FixedTypeList(this.self.ObjectType().(InterfaceTypeImpl), nil))
+		{
+			rtLazyMu.RLock()
+			_n532 := this.f__iterableObjectType == nil
+			rtLazyMu.RUnlock()
+			if _n532 {
+				_lz := this.self.IterableElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, FixedTypeList(this.self.ObjectType().(InterfaceTypeImpl), nil))
+				rtLazyMu.Lock()
+				if this.f__iterableObjectType == nil {
+					this.f__iterableObjectType = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__iterableObjectType
 	}()
 }
@@ -610,9 +850,21 @@ func (this *typeProviderImplObj) IterableObjectType() InterfaceType {
 func (this *typeProviderImplObj) ListElement() ClassElement {
 	this.f__coreLibrary.RecordGetDeclaredClass("List")
 	return func() ClassElementImpl {
-		if this.f__listElement == nil {
-			this.f__listElement = this.self._getClassElement(this.f__coreLibrary, "List")
+		{
+			rtLazyMu.RLock()
+			_n533 := this.f__listElement == nil
+			rtLazyMu.RUnlock()
+			if _n533 {
+				_lz := this.self._getClassElement(this.f__coreLibrary, "List")
+				rtLazyMu.Lock()
+				if this.f__listElement == nil {
+					this.f__listElement = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__listElement
 	}()
 }
@@ -620,9 +872,21 @@ func (this *typeProviderImplObj) ListElement() ClassElement {
 func (this *typeProviderImplObj) MapElement() ClassElement {
 	this.f__coreLibrary.RecordGetDeclaredClass("Map")
 	return func() ClassElementImpl {
-		if this.f__mapElement == nil {
-			this.f__mapElement = this.self._getClassElement(this.f__coreLibrary, "Map")
+		{
+			rtLazyMu.RLock()
+			_n534 := this.f__mapElement == nil
+			rtLazyMu.RUnlock()
+			if _n534 {
+				_lz := this.self._getClassElement(this.f__coreLibrary, "Map")
+				rtLazyMu.Lock()
+				if this.f__mapElement == nil {
+					this.f__mapElement = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__mapElement
 	}()
 }
@@ -631,9 +895,21 @@ func (this *typeProviderImplObj) MapObjectObjectType() InterfaceType {
 	_ = this.self.MapElement().(ClassElementImpl)
 	_ = this.self.ObjectElement().(ClassElementImpl)
 	return func() InterfaceTypeImpl {
-		if this.f__mapObjectObjectType == nil {
-			this.f__mapObjectObjectType = this.self.MapElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, FixedTypeList(this.self.ObjectType().(InterfaceTypeImpl), this.self.ObjectType().(InterfaceTypeImpl)))
+		{
+			rtLazyMu.RLock()
+			_n535 := this.f__mapObjectObjectType == nil
+			rtLazyMu.RUnlock()
+			if _n535 {
+				_lz := this.self.MapElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, FixedTypeList(this.self.ObjectType().(InterfaceTypeImpl), this.self.ObjectType().(InterfaceTypeImpl)))
+				rtLazyMu.Lock()
+				if this.f__mapObjectObjectType == nil {
+					this.f__mapObjectObjectType = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__mapObjectObjectType
 	}()
 }
@@ -645,9 +921,21 @@ func (this *typeProviderImplObj) NeverType() NeverType {
 func (this *typeProviderImplObj) NullElement() ClassElement {
 	this.f__coreLibrary.RecordGetDeclaredClass("Null")
 	return func() ClassElementImpl {
-		if this.f__nullElement == nil {
-			this.f__nullElement = this.self._getClassElement(this.f__coreLibrary, "Null")
+		{
+			rtLazyMu.RLock()
+			_n536 := this.f__nullElement == nil
+			rtLazyMu.RUnlock()
+			if _n536 {
+				_lz := this.self._getClassElement(this.f__coreLibrary, "Null")
+				rtLazyMu.Lock()
+				if this.f__nullElement == nil {
+					this.f__nullElement = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__nullElement
 	}()
 }
@@ -655,9 +943,21 @@ func (this *typeProviderImplObj) NullElement() ClassElement {
 func (this *typeProviderImplObj) NullType() InterfaceType {
 	_ = this.self.NullElement().(ClassElementImpl)
 	return func() InterfaceTypeImpl {
-		if this.f__nullType == nil {
-			this.f__nullType = this.self.NullElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, []TypeImpl{})
+		{
+			rtLazyMu.RLock()
+			_n537 := this.f__nullType == nil
+			rtLazyMu.RUnlock()
+			if _n537 {
+				_lz := this.self.NullElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, []TypeImpl{})
+				rtLazyMu.Lock()
+				if this.f__nullType == nil {
+					this.f__nullType = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__nullType
 	}()
 }
@@ -665,9 +965,21 @@ func (this *typeProviderImplObj) NullType() InterfaceType {
 func (this *typeProviderImplObj) NumElement() ClassElement {
 	this.f__coreLibrary.RecordGetDeclaredClass("num")
 	return func() ClassElementImpl {
-		if this.f__numElement == nil {
-			this.f__numElement = this.self._getClassElement(this.f__coreLibrary, "num")
+		{
+			rtLazyMu.RLock()
+			_n538 := this.f__numElement == nil
+			rtLazyMu.RUnlock()
+			if _n538 {
+				_lz := this.self._getClassElement(this.f__coreLibrary, "num")
+				rtLazyMu.Lock()
+				if this.f__numElement == nil {
+					this.f__numElement = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__numElement
 	}()
 }
@@ -675,9 +987,21 @@ func (this *typeProviderImplObj) NumElement() ClassElement {
 func (this *typeProviderImplObj) NumType() InterfaceType {
 	_ = this.self.NumElement().(ClassElementImpl)
 	return func() InterfaceTypeImpl {
-		if this.f__numType == nil {
-			this.f__numType = this.self.NumElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, []TypeImpl{})
+		{
+			rtLazyMu.RLock()
+			_n539 := this.f__numType == nil
+			rtLazyMu.RUnlock()
+			if _n539 {
+				_lz := this.self.NumElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, []TypeImpl{})
+				rtLazyMu.Lock()
+				if this.f__numType == nil {
+					this.f__numType = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__numType
 	}()
 }
@@ -685,9 +1009,21 @@ func (this *typeProviderImplObj) NumType() InterfaceType {
 func (this *typeProviderImplObj) NumTypeQuestion() InterfaceTypeImpl {
 	_ = this.self.NumElement().(ClassElementImpl)
 	return func() InterfaceTypeImpl {
-		if this.f__numTypeQuestion == nil {
-			this.f__numTypeQuestion = this.self.NumType().(InterfaceTypeImpl).WithNullability(NullabilitySuffix_question).(InterfaceTypeImpl)
+		{
+			rtLazyMu.RLock()
+			_n540 := this.f__numTypeQuestion == nil
+			rtLazyMu.RUnlock()
+			if _n540 {
+				_lz := this.self.NumType().(InterfaceTypeImpl).WithNullability(NullabilitySuffix_question).(InterfaceTypeImpl)
+				rtLazyMu.Lock()
+				if this.f__numTypeQuestion == nil {
+					this.f__numTypeQuestion = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__numTypeQuestion
 	}()
 }
@@ -695,9 +1031,21 @@ func (this *typeProviderImplObj) NumTypeQuestion() InterfaceTypeImpl {
 func (this *typeProviderImplObj) ObjectElement() ClassElement {
 	this.f__coreLibrary.RecordGetDeclaredClass("Object")
 	return func() ClassElementImpl {
-		if this.f__objectElement == nil {
-			this.f__objectElement = this.self._getClassElement(this.f__coreLibrary, "Object")
+		{
+			rtLazyMu.RLock()
+			_n541 := this.f__objectElement == nil
+			rtLazyMu.RUnlock()
+			if _n541 {
+				_lz := this.self._getClassElement(this.f__coreLibrary, "Object")
+				rtLazyMu.Lock()
+				if this.f__objectElement == nil {
+					this.f__objectElement = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__objectElement
 	}()
 }
@@ -705,9 +1053,21 @@ func (this *typeProviderImplObj) ObjectElement() ClassElement {
 func (this *typeProviderImplObj) ObjectQuestionType() InterfaceType {
 	_ = this.self.ObjectElement().(ClassElementImpl)
 	return func() InterfaceTypeImpl {
-		if this.f__objectQuestionType == nil {
-			this.f__objectQuestionType = this.self.ObjectElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_question, []TypeImpl{})
+		{
+			rtLazyMu.RLock()
+			_n542 := this.f__objectQuestionType == nil
+			rtLazyMu.RUnlock()
+			if _n542 {
+				_lz := this.self.ObjectElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_question, []TypeImpl{})
+				rtLazyMu.Lock()
+				if this.f__objectQuestionType == nil {
+					this.f__objectQuestionType = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__objectQuestionType
 	}()
 }
@@ -715,9 +1075,21 @@ func (this *typeProviderImplObj) ObjectQuestionType() InterfaceType {
 func (this *typeProviderImplObj) ObjectType() InterfaceType {
 	_ = this.self.ObjectElement().(ClassElementImpl)
 	return func() InterfaceTypeImpl {
-		if this.f__objectType == nil {
-			this.f__objectType = this.self.ObjectElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, []TypeImpl{})
+		{
+			rtLazyMu.RLock()
+			_n543 := this.f__objectType == nil
+			rtLazyMu.RUnlock()
+			if _n543 {
+				_lz := this.self.ObjectElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, []TypeImpl{})
+				rtLazyMu.Lock()
+				if this.f__objectType == nil {
+					this.f__objectType = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__objectType
 	}()
 }
@@ -725,9 +1097,21 @@ func (this *typeProviderImplObj) ObjectType() InterfaceType {
 func (this *typeProviderImplObj) RecordElement() ClassElement {
 	this.f__coreLibrary.RecordGetDeclaredClass("Record")
 	return func() ClassElementImpl {
-		if this.f__recordElement == nil {
-			this.f__recordElement = this.self._getClassElement(this.f__coreLibrary, "Record")
+		{
+			rtLazyMu.RLock()
+			_n544 := this.f__recordElement == nil
+			rtLazyMu.RUnlock()
+			if _n544 {
+				_lz := this.self._getClassElement(this.f__coreLibrary, "Record")
+				rtLazyMu.Lock()
+				if this.f__recordElement == nil {
+					this.f__recordElement = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__recordElement
 	}()
 }
@@ -735,9 +1119,21 @@ func (this *typeProviderImplObj) RecordElement() ClassElement {
 func (this *typeProviderImplObj) RecordType() InterfaceType {
 	_ = this.self.RecordElement().(ClassElementImpl)
 	return func() InterfaceTypeImpl {
-		if this.f__recordType == nil {
-			this.f__recordType = this.self.RecordElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, []TypeImpl{})
+		{
+			rtLazyMu.RLock()
+			_n545 := this.f__recordType == nil
+			rtLazyMu.RUnlock()
+			if _n545 {
+				_lz := this.self.RecordElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, []TypeImpl{})
+				rtLazyMu.Lock()
+				if this.f__recordType == nil {
+					this.f__recordType = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__recordType
 	}()
 }
@@ -745,9 +1141,21 @@ func (this *typeProviderImplObj) RecordType() InterfaceType {
 func (this *typeProviderImplObj) SetElement() ClassElement {
 	this.f__coreLibrary.RecordGetDeclaredClass("Set")
 	return func() ClassElementImpl {
-		if this.f__setElement == nil {
-			this.f__setElement = this.self._getClassElement(this.f__coreLibrary, "Set")
+		{
+			rtLazyMu.RLock()
+			_n546 := this.f__setElement == nil
+			rtLazyMu.RUnlock()
+			if _n546 {
+				_lz := this.self._getClassElement(this.f__coreLibrary, "Set")
+				rtLazyMu.Lock()
+				if this.f__setElement == nil {
+					this.f__setElement = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__setElement
 	}()
 }
@@ -755,9 +1163,21 @@ func (this *typeProviderImplObj) SetElement() ClassElement {
 func (this *typeProviderImplObj) StackTraceElement() ClassElementImpl {
 	this.f__coreLibrary.RecordGetDeclaredClass("StackTrace")
 	return func() ClassElementImpl {
-		if this.f__stackTraceElement == nil {
-			this.f__stackTraceElement = this.self._getClassElement(this.f__coreLibrary, "StackTrace")
+		{
+			rtLazyMu.RLock()
+			_n547 := this.f__stackTraceElement == nil
+			rtLazyMu.RUnlock()
+			if _n547 {
+				_lz := this.self._getClassElement(this.f__coreLibrary, "StackTrace")
+				rtLazyMu.Lock()
+				if this.f__stackTraceElement == nil {
+					this.f__stackTraceElement = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__stackTraceElement
 	}()
 }
@@ -765,9 +1185,21 @@ func (this *typeProviderImplObj) StackTraceElement() ClassElementImpl {
 func (this *typeProviderImplObj) StackTraceType() InterfaceType {
 	_ = this.self.StackTraceElement()
 	return func() InterfaceTypeImpl {
-		if this.f__stackTraceType == nil {
-			this.f__stackTraceType = this.self.StackTraceElement().InstantiateImpl(NullabilitySuffix_none, []TypeImpl{})
+		{
+			rtLazyMu.RLock()
+			_n548 := this.f__stackTraceType == nil
+			rtLazyMu.RUnlock()
+			if _n548 {
+				_lz := this.self.StackTraceElement().InstantiateImpl(NullabilitySuffix_none, []TypeImpl{})
+				rtLazyMu.Lock()
+				if this.f__stackTraceType == nil {
+					this.f__stackTraceType = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__stackTraceType
 	}()
 }
@@ -775,9 +1207,21 @@ func (this *typeProviderImplObj) StackTraceType() InterfaceType {
 func (this *typeProviderImplObj) StreamDynamicType() InterfaceType {
 	_ = this.self.StreamElement().(ClassElementImpl)
 	return func() InterfaceTypeImpl {
-		if this.f__streamDynamicType == nil {
-			this.f__streamDynamicType = this.self.StreamElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, FixedTypeList(this.self.DynamicType().(TypeImpl), nil))
+		{
+			rtLazyMu.RLock()
+			_n549 := this.f__streamDynamicType == nil
+			rtLazyMu.RUnlock()
+			if _n549 {
+				_lz := this.self.StreamElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, FixedTypeList(this.self.DynamicType().(TypeImpl), nil))
+				rtLazyMu.Lock()
+				if this.f__streamDynamicType == nil {
+					this.f__streamDynamicType = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__streamDynamicType
 	}()
 }
@@ -785,9 +1229,21 @@ func (this *typeProviderImplObj) StreamDynamicType() InterfaceType {
 func (this *typeProviderImplObj) StreamElement() ClassElement {
 	this.f__asyncLibrary.RecordGetDeclaredClass("Stream")
 	return func() ClassElementImpl {
-		if this.f__streamElement == nil {
-			this.f__streamElement = this.self._getClassElement(this.f__asyncLibrary, "Stream")
+		{
+			rtLazyMu.RLock()
+			_n550 := this.f__streamElement == nil
+			rtLazyMu.RUnlock()
+			if _n550 {
+				_lz := this.self._getClassElement(this.f__asyncLibrary, "Stream")
+				rtLazyMu.Lock()
+				if this.f__streamElement == nil {
+					this.f__streamElement = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__streamElement
 	}()
 }
@@ -795,9 +1251,21 @@ func (this *typeProviderImplObj) StreamElement() ClassElement {
 func (this *typeProviderImplObj) StringElement() ClassElement {
 	this.f__coreLibrary.RecordGetDeclaredClass("String")
 	return func() ClassElementImpl {
-		if this.f__stringElement == nil {
-			this.f__stringElement = this.self._getClassElement(this.f__coreLibrary, "String")
+		{
+			rtLazyMu.RLock()
+			_n551 := this.f__stringElement == nil
+			rtLazyMu.RUnlock()
+			if _n551 {
+				_lz := this.self._getClassElement(this.f__coreLibrary, "String")
+				rtLazyMu.Lock()
+				if this.f__stringElement == nil {
+					this.f__stringElement = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__stringElement
 	}()
 }
@@ -805,9 +1273,21 @@ func (this *typeProviderImplObj) StringElement() ClassElement {
 func (this *typeProviderImplObj) StringType() InterfaceType {
 	_ = this.self.StringElement().(ClassElementImpl)
 	return func() InterfaceTypeImpl {
-		if this.f__stringType == nil {
-			this.f__stringType = this.self.StringElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, []TypeImpl{})
+		{
+			rtLazyMu.RLock()
+			_n552 := this.f__stringType == nil
+			rtLazyMu.RUnlock()
+			if _n552 {
+				_lz := this.self.StringElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, []TypeImpl{})
+				rtLazyMu.Lock()
+				if this.f__stringType == nil {
+					this.f__stringType = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__stringType
 	}()
 }
@@ -815,9 +1295,21 @@ func (this *typeProviderImplObj) StringType() InterfaceType {
 func (this *typeProviderImplObj) SymbolElement() ClassElement {
 	this.f__coreLibrary.RecordGetDeclaredClass("Symbol")
 	return func() ClassElementImpl {
-		if this.f__symbolElement == nil {
-			this.f__symbolElement = this.self._getClassElement(this.f__coreLibrary, "Symbol")
+		{
+			rtLazyMu.RLock()
+			_n553 := this.f__symbolElement == nil
+			rtLazyMu.RUnlock()
+			if _n553 {
+				_lz := this.self._getClassElement(this.f__coreLibrary, "Symbol")
+				rtLazyMu.Lock()
+				if this.f__symbolElement == nil {
+					this.f__symbolElement = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__symbolElement
 	}()
 }
@@ -825,9 +1317,21 @@ func (this *typeProviderImplObj) SymbolElement() ClassElement {
 func (this *typeProviderImplObj) SymbolType() InterfaceType {
 	_ = this.self.SymbolElement().(ClassElementImpl)
 	return func() InterfaceTypeImpl {
-		if this.f__symbolType == nil {
-			this.f__symbolType = this.self.SymbolElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, []TypeImpl{})
+		{
+			rtLazyMu.RLock()
+			_n554 := this.f__symbolType == nil
+			rtLazyMu.RUnlock()
+			if _n554 {
+				_lz := this.self.SymbolElement().(ClassElementImpl).InstantiateImpl(NullabilitySuffix_none, []TypeImpl{})
+				rtLazyMu.Lock()
+				if this.f__symbolType == nil {
+					this.f__symbolType = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__symbolType
 	}()
 }
@@ -835,9 +1339,21 @@ func (this *typeProviderImplObj) SymbolType() InterfaceType {
 func (this *typeProviderImplObj) TypeElement() ClassElementImpl {
 	this.f__coreLibrary.RecordGetDeclaredClass("Type")
 	return func() ClassElementImpl {
-		if this.f__typeElement == nil {
-			this.f__typeElement = this.self._getClassElement(this.f__coreLibrary, "Type")
+		{
+			rtLazyMu.RLock()
+			_n555 := this.f__typeElement == nil
+			rtLazyMu.RUnlock()
+			if _n555 {
+				_lz := this.self._getClassElement(this.f__coreLibrary, "Type")
+				rtLazyMu.Lock()
+				if this.f__typeElement == nil {
+					this.f__typeElement = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__typeElement
 	}()
 }
@@ -845,9 +1361,21 @@ func (this *typeProviderImplObj) TypeElement() ClassElementImpl {
 func (this *typeProviderImplObj) TypeType() InterfaceType {
 	_ = this.self.TypeElement()
 	return func() InterfaceTypeImpl {
-		if this.f__typeType == nil {
-			this.f__typeType = this.self.TypeElement().InstantiateImpl(NullabilitySuffix_none, []TypeImpl{})
+		{
+			rtLazyMu.RLock()
+			_n556 := this.f__typeType == nil
+			rtLazyMu.RUnlock()
+			if _n556 {
+				_lz := this.self.TypeElement().InstantiateImpl(NullabilitySuffix_none, []TypeImpl{})
+				rtLazyMu.Lock()
+				if this.f__typeType == nil {
+					this.f__typeType = _lz
+				}
+				rtLazyMu.Unlock()
+			}
 		}
+		rtLazyMu.RLock()
+		defer rtLazyMu.RUnlock()
 		return this.f__typeType
 	}()
 }
