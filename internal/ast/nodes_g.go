@@ -226,6 +226,7 @@ type Argument interface {
 type ClassBody interface {
 	Node
 	isClassBody()
+	Members() *NodeList[ClassMember]
 }
 
 type ClassMember interface {
@@ -238,6 +239,8 @@ type ClassMember interface {
 type ClassNamePart interface {
 	Node
 	isClassNamePart()
+	TypeName() *scanner.Token
+	TypeParameters() *TypeParameterList
 }
 
 type CollectionElement interface {
@@ -306,6 +309,8 @@ type DotShorthandMixin interface {
 type EnumBody interface {
 	Node
 	isEnumBody()
+	Constants() *NodeList[*EnumConstantDeclaration]
+	Members() *NodeList[ClassMember]
 }
 
 type Expression interface {
@@ -382,6 +387,8 @@ type FunctionBody interface {
 	isFunctionBody()
 	Keyword() *scanner.Token
 	Star() *scanner.Token
+	IsAsynchronous() bool
+	IsGenerator() bool
 }
 
 type Identifier interface {
@@ -2044,6 +2051,14 @@ func NewBlockFunctionBody(block *Block, keyword *scanner.Token, star *scanner.To
 func (n *BlockFunctionBody) NodeKind() NodeKind { return KindBlockFunctionBody }
 
 func (n *BlockFunctionBody) isFunctionBody() {}
+
+func (n *BlockFunctionBody) IsAsynchronous() bool {
+	return n.propIsAsynchronous()
+}
+
+func (n *BlockFunctionBody) IsGenerator() bool {
+	return n.propIsGenerator()
+}
 
 func (n *BlockFunctionBody) Keyword() *scanner.Token { return n.keyword }
 
@@ -5754,6 +5769,14 @@ func (n *EmptyFunctionBody) Star() *scanner.Token {
 	return nil
 }
 
+func (n *EmptyFunctionBody) IsAsynchronous() bool {
+	return n.propIsAsynchronous()
+}
+
+func (n *EmptyFunctionBody) IsGenerator() bool {
+	return n.propIsGenerator()
+}
+
 func (n *EmptyFunctionBody) Semicolon() *scanner.Token { return n.semicolon }
 
 func (n *EmptyFunctionBody) BeginToken() *scanner.Token {
@@ -6422,6 +6445,14 @@ func NewExpressionFunctionBody(expression Expression, functionDefinition *scanne
 func (n *ExpressionFunctionBody) NodeKind() NodeKind { return KindExpressionFunctionBody }
 
 func (n *ExpressionFunctionBody) isFunctionBody() {}
+
+func (n *ExpressionFunctionBody) IsAsynchronous() bool {
+	return n.propIsAsynchronous()
+}
+
+func (n *ExpressionFunctionBody) IsGenerator() bool {
+	return n.propIsGenerator()
+}
 
 func (n *ExpressionFunctionBody) Keyword() *scanner.Token { return n.keyword }
 
@@ -13354,6 +13385,14 @@ func (n *NativeFunctionBody) Keyword() *scanner.Token {
 
 func (n *NativeFunctionBody) Star() *scanner.Token {
 	return nil
+}
+
+func (n *NativeFunctionBody) IsAsynchronous() bool {
+	return n.propIsAsynchronous()
+}
+
+func (n *NativeFunctionBody) IsGenerator() bool {
+	return n.propIsGenerator()
 }
 
 func (n *NativeFunctionBody) NativeKeyword() *scanner.Token { return n.nativeKeyword }
