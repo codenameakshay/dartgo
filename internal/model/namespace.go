@@ -90,15 +90,15 @@ func (this *namespaceBuilderObj) CreateImportNamespaceForDirective(combinators [
 	var exportedNames map[string]Element = this.self._getExportMapping(importedLibrary)
 	exportedNames = this.self._applyCombinators(exportedNames, combinators)
 	{
-		_s589 := func() *string {
-			if _t590 := prefix; _t590 != nil {
-				return _t590.Name()
+		_s599 := func() *string {
+			if _t600 := prefix; _t600 != nil {
+				return _t600.Name()
 			}
 			return nil
 		}()
-		_ = _s589
-		if _s589 != nil {
-			var name string = (*_s589)
+		_ = _s599
+		if _s599 != nil {
+			var name string = (*_s599)
 			return NewPrefixedNamespace(name, exportedNames)
 		}
 	}
@@ -167,13 +167,13 @@ func (this *namespaceBuilderObj) _getExportMapping(library LibraryElementImpl) m
 
 func (this *namespaceBuilderObj) _hide(definedNames map[string]Element, hiddenNames []string) map[string]Element {
 	var newNames map[string]Element = func() map[string]Element {
-		_m591 := map[string]Element{}
+		_m601 := map[string]Element{}
 		{
-			for _k592, _v593 := range definedNames {
-				_m591[_k592] = _v593
+			for _k602, _v603 := range definedNames {
+				_m601[_k602] = _v603
 			}
 		}
-		return _m591
+		return _m601
 	}()
 	for _, name := range hiddenNames {
 		rtMapRemove[string, Element](newNames, name)
