@@ -18,6 +18,7 @@ type Node interface {
 	Offset() int
 	End() int
 	Length() int
+	// ChildEntities returns the immediate children in source order.
 	ChildEntities() []Entity
 	ReplaceChild(old, replacement Node)
 }
@@ -107,10 +108,10 @@ func (l *NodeList[E]) replaceChild(old, replacement Node) bool {
 	return false
 }
 
-// SyntacticEntities is the analyzer's childEntities: the children in order,
-// sorted by offset when the declared order is not lexical.
-func SyntacticEntities(n Node) []Entity {
-	es := n.ChildEntities()
+// SyntacticEntities returns the immediate children in source order.
+func SyntacticEntities(n Node) []Entity { return n.ChildEntities() }
+
+func sourceOrdered(es []Entity) []Entity {
 	sorted := true
 	for i := 1; i < len(es); i++ {
 		if es[i-1].Offset() > es[i].Offset() {

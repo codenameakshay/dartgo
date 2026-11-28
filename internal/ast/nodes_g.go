@@ -602,7 +602,9 @@ func (n *AdjacentStrings) End() int { return n.EndToken().End() }
 
 func (n *AdjacentStrings) Length() int { return n.End() - n.Offset() }
 
-func (n *AdjacentStrings) ChildEntities() []Entity {
+func (n *AdjacentStrings) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *AdjacentStrings) namedChildEntities() []Entity {
 	var es []Entity
 	for _, c := range n.strings.elems {
 		es = append(es, Entity{Name: "strings", Node: c})
@@ -718,7 +720,9 @@ func (n *Annotation) End() int { return n.EndToken().End() }
 
 func (n *Annotation) Length() int { return n.End() - n.Offset() }
 
-func (n *Annotation) ChildEntities() []Entity {
+func (n *Annotation) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *Annotation) namedChildEntities() []Entity {
 	var es []Entity
 	if n.atSign != nil {
 		es = append(es, Entity{Name: "atSign", Token: n.atSign})
@@ -802,7 +806,9 @@ func (n *AnonymousBlockBody) End() int { return n.EndToken().End() }
 
 func (n *AnonymousBlockBody) Length() int { return n.End() - n.Offset() }
 
-func (n *AnonymousBlockBody) ChildEntities() []Entity {
+func (n *AnonymousBlockBody) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *AnonymousBlockBody) namedChildEntities() []Entity {
 	var es []Entity
 	if n.block != nil {
 		es = append(es, Entity{Name: "block", Node: n.block})
@@ -864,6 +870,10 @@ func (n *AnonymousExpressionBody) End() int { return n.EndToken().End() }
 func (n *AnonymousExpressionBody) Length() int { return n.End() - n.Offset() }
 
 func (n *AnonymousExpressionBody) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *AnonymousExpressionBody) namedChildEntities() []Entity {
 	var es []Entity
 	if n.functionDefinition != nil {
 		es = append(es, Entity{Name: "functionDefinition", Token: n.functionDefinition})
@@ -984,6 +994,10 @@ func (n *AnonymousMethodInvocation) End() int { return n.EndToken().End() }
 func (n *AnonymousMethodInvocation) Length() int { return n.End() - n.Offset() }
 
 func (n *AnonymousMethodInvocation) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *AnonymousMethodInvocation) namedChildEntities() []Entity {
 	var es []Entity
 	if n.target != nil {
 		es = append(es, Entity{Name: "target", Node: n.target})
@@ -1053,7 +1067,9 @@ func (n *ArgumentList) End() int { return n.EndToken().End() }
 
 func (n *ArgumentList) Length() int { return n.End() - n.Offset() }
 
-func (n *ArgumentList) ChildEntities() []Entity {
+func (n *ArgumentList) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *ArgumentList) namedChildEntities() []Entity {
 	var es []Entity
 	if n.leftParenthesis != nil {
 		es = append(es, Entity{Name: "leftParenthesis", Token: n.leftParenthesis})
@@ -1151,7 +1167,9 @@ func (n *AsExpression) End() int { return n.EndToken().End() }
 
 func (n *AsExpression) Length() int { return n.End() - n.Offset() }
 
-func (n *AsExpression) ChildEntities() []Entity {
+func (n *AsExpression) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *AsExpression) namedChildEntities() []Entity {
 	var es []Entity
 	if n.expression != nil {
 		es = append(es, Entity{Name: "expression", Node: n.expression})
@@ -1248,7 +1266,9 @@ func (n *AssertInitializer) End() int { return n.EndToken().End() }
 
 func (n *AssertInitializer) Length() int { return n.End() - n.Offset() }
 
-func (n *AssertInitializer) ChildEntities() []Entity {
+func (n *AssertInitializer) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *AssertInitializer) namedChildEntities() []Entity {
 	var es []Entity
 	if n.assertKeyword != nil {
 		es = append(es, Entity{Name: "assertKeyword", Token: n.assertKeyword})
@@ -1358,7 +1378,9 @@ func (n *AssertStatement) End() int { return n.EndToken().End() }
 
 func (n *AssertStatement) Length() int { return n.End() - n.Offset() }
 
-func (n *AssertStatement) ChildEntities() []Entity {
+func (n *AssertStatement) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *AssertStatement) namedChildEntities() []Entity {
 	var es []Entity
 	if n.assertKeyword != nil {
 		es = append(es, Entity{Name: "assertKeyword", Token: n.assertKeyword})
@@ -1444,6 +1466,10 @@ func (n *AssignedVariablePattern) End() int { return n.EndToken().End() }
 func (n *AssignedVariablePattern) Length() int { return n.End() - n.Offset() }
 
 func (n *AssignedVariablePattern) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *AssignedVariablePattern) namedChildEntities() []Entity {
 	var es []Entity
 	if n.name != nil {
 		es = append(es, Entity{Name: "name", Token: n.name})
@@ -1536,7 +1562,9 @@ func (n *AssignmentExpression) End() int { return n.EndToken().End() }
 
 func (n *AssignmentExpression) Length() int { return n.End() - n.Offset() }
 
-func (n *AssignmentExpression) ChildEntities() []Entity {
+func (n *AssignmentExpression) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *AssignmentExpression) namedChildEntities() []Entity {
 	var es []Entity
 	if n.leftHandSide != nil {
 		es = append(es, Entity{Name: "leftHandSide", Node: n.leftHandSide})
@@ -1625,7 +1653,9 @@ func (n *AwaitExpression) End() int { return n.EndToken().End() }
 
 func (n *AwaitExpression) Length() int { return n.End() - n.Offset() }
 
-func (n *AwaitExpression) ChildEntities() []Entity {
+func (n *AwaitExpression) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *AwaitExpression) namedChildEntities() []Entity {
 	var es []Entity
 	if n.awaitKeyword != nil {
 		es = append(es, Entity{Name: "awaitKeyword", Token: n.awaitKeyword})
@@ -1721,7 +1751,9 @@ func (n *BinaryExpression) End() int { return n.EndToken().End() }
 
 func (n *BinaryExpression) Length() int { return n.End() - n.Offset() }
 
-func (n *BinaryExpression) ChildEntities() []Entity {
+func (n *BinaryExpression) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *BinaryExpression) namedChildEntities() []Entity {
 	var es []Entity
 	if n.leftOperand != nil {
 		es = append(es, Entity{Name: "leftOperand", Node: n.leftOperand})
@@ -1786,7 +1818,9 @@ func (n *BlockClassBody) End() int { return n.EndToken().End() }
 
 func (n *BlockClassBody) Length() int { return n.End() - n.Offset() }
 
-func (n *BlockClassBody) ChildEntities() []Entity {
+func (n *BlockClassBody) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *BlockClassBody) namedChildEntities() []Entity {
 	var es []Entity
 	if n.leftBracket != nil {
 		es = append(es, Entity{Name: "leftBracket", Token: n.leftBracket})
@@ -1854,7 +1888,9 @@ func (n *BlockEnumBody) End() int { return n.EndToken().End() }
 
 func (n *BlockEnumBody) Length() int { return n.End() - n.Offset() }
 
-func (n *BlockEnumBody) ChildEntities() []Entity {
+func (n *BlockEnumBody) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *BlockEnumBody) namedChildEntities() []Entity {
 	var es []Entity
 	if n.leftBracket != nil {
 		es = append(es, Entity{Name: "leftBracket", Token: n.leftBracket})
@@ -1939,7 +1975,9 @@ func (n *BlockFunctionBody) End() int { return n.EndToken().End() }
 
 func (n *BlockFunctionBody) Length() int { return n.End() - n.Offset() }
 
-func (n *BlockFunctionBody) ChildEntities() []Entity {
+func (n *BlockFunctionBody) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *BlockFunctionBody) namedChildEntities() []Entity {
 	var es []Entity
 	if n.keyword != nil {
 		es = append(es, Entity{Name: "keyword", Token: n.keyword})
@@ -2000,7 +2038,9 @@ func (n *Block) End() int { return n.EndToken().End() }
 
 func (n *Block) Length() int { return n.End() - n.Offset() }
 
-func (n *Block) ChildEntities() []Entity {
+func (n *Block) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *Block) namedChildEntities() []Entity {
 	var es []Entity
 	if n.leftBracket != nil {
 		es = append(es, Entity{Name: "leftBracket", Token: n.leftBracket})
@@ -2076,7 +2116,9 @@ func (n *BooleanLiteral) End() int { return n.EndToken().End() }
 
 func (n *BooleanLiteral) Length() int { return n.End() - n.Offset() }
 
-func (n *BooleanLiteral) ChildEntities() []Entity {
+func (n *BooleanLiteral) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *BooleanLiteral) namedChildEntities() []Entity {
 	var es []Entity
 	if n.literal != nil {
 		es = append(es, Entity{Name: "literal", Token: n.literal})
@@ -2147,7 +2189,9 @@ func (n *BreakStatement) End() int { return n.EndToken().End() }
 
 func (n *BreakStatement) Length() int { return n.End() - n.Offset() }
 
-func (n *BreakStatement) ChildEntities() []Entity {
+func (n *BreakStatement) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *BreakStatement) namedChildEntities() []Entity {
 	var es []Entity
 	if n.breakKeyword != nil {
 		es = append(es, Entity{Name: "breakKeyword", Token: n.breakKeyword})
@@ -2239,7 +2283,9 @@ func (n *CascadeExpression) End() int { return n.EndToken().End() }
 
 func (n *CascadeExpression) Length() int { return n.End() - n.Offset() }
 
-func (n *CascadeExpression) ChildEntities() []Entity {
+func (n *CascadeExpression) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *CascadeExpression) namedChildEntities() []Entity {
 	var es []Entity
 	if n.target != nil {
 		es = append(es, Entity{Name: "target", Node: n.target})
@@ -2304,7 +2350,9 @@ func (n *CaseClause) End() int { return n.EndToken().End() }
 
 func (n *CaseClause) Length() int { return n.End() - n.Offset() }
 
-func (n *CaseClause) ChildEntities() []Entity {
+func (n *CaseClause) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *CaseClause) namedChildEntities() []Entity {
 	var es []Entity
 	if n.caseKeyword != nil {
 		es = append(es, Entity{Name: "caseKeyword", Token: n.caseKeyword})
@@ -2384,7 +2432,9 @@ func (n *CastPattern) End() int { return n.EndToken().End() }
 
 func (n *CastPattern) Length() int { return n.End() - n.Offset() }
 
-func (n *CastPattern) ChildEntities() []Entity {
+func (n *CastPattern) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *CastPattern) namedChildEntities() []Entity {
 	var es []Entity
 	if n.pattern != nil {
 		es = append(es, Entity{Name: "pattern", Node: n.pattern})
@@ -2535,7 +2585,9 @@ func (n *CatchClause) End() int { return n.EndToken().End() }
 
 func (n *CatchClause) Length() int { return n.End() - n.Offset() }
 
-func (n *CatchClause) ChildEntities() []Entity {
+func (n *CatchClause) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *CatchClause) namedChildEntities() []Entity {
 	var es []Entity
 	if n.onKeyword != nil {
 		es = append(es, Entity{Name: "onKeyword", Token: n.onKeyword})
@@ -2616,7 +2668,9 @@ func (n *CatchClauseParameter) End() int { return n.EndToken().End() }
 
 func (n *CatchClauseParameter) Length() int { return n.End() - n.Offset() }
 
-func (n *CatchClauseParameter) ChildEntities() []Entity {
+func (n *CatchClauseParameter) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *CatchClauseParameter) namedChildEntities() []Entity {
 	var es []Entity
 	if n.name != nil {
 		es = append(es, Entity{Name: "name", Token: n.name})
@@ -2817,7 +2871,9 @@ func (n *ClassDeclaration) End() int { return n.EndToken().End() }
 
 func (n *ClassDeclaration) Length() int { return n.End() - n.Offset() }
 
-func (n *ClassDeclaration) ChildEntities() []Entity {
+func (n *ClassDeclaration) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *ClassDeclaration) namedChildEntities() []Entity {
 	var es []Entity
 	if n.documentationComment != nil {
 		es = append(es, Entity{Name: "documentationComment", Node: n.documentationComment})
@@ -3082,7 +3138,9 @@ func (n *ClassTypeAlias) End() int { return n.EndToken().End() }
 
 func (n *ClassTypeAlias) Length() int { return n.End() - n.Offset() }
 
-func (n *ClassTypeAlias) ChildEntities() []Entity {
+func (n *ClassTypeAlias) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *ClassTypeAlias) namedChildEntities() []Entity {
 	var es []Entity
 	if n.documentationComment != nil {
 		es = append(es, Entity{Name: "documentationComment", Node: n.documentationComment})
@@ -3214,7 +3272,9 @@ func (n *Comment) End() int { return n.EndToken().End() }
 
 func (n *Comment) Length() int { return n.End() - n.Offset() }
 
-func (n *Comment) ChildEntities() []Entity {
+func (n *Comment) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *Comment) namedChildEntities() []Entity {
 	var es []Entity
 	for _, c := range n.references.elems {
 		es = append(es, Entity{Name: "references", Node: c})
@@ -3282,7 +3342,9 @@ func (n *CommentReference) End() int { return n.EndToken().End() }
 
 func (n *CommentReference) Length() int { return n.End() - n.Offset() }
 
-func (n *CommentReference) ChildEntities() []Entity {
+func (n *CommentReference) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *CommentReference) namedChildEntities() []Entity {
 	var es []Entity
 	if n.newKeyword != nil {
 		es = append(es, Entity{Name: "newKeyword", Token: n.newKeyword})
@@ -3364,7 +3426,9 @@ func (n *CompilationUnit) Length() int { return n.endToken.End() }
 
 func (n *CompilationUnit) End() int { return n.Length() }
 
-func (n *CompilationUnit) ChildEntities() []Entity {
+func (n *CompilationUnit) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *CompilationUnit) namedChildEntities() []Entity {
 	var es []Entity
 	if n.scriptTag != nil {
 		es = append(es, Entity{Name: "scriptTag", Node: n.scriptTag})
@@ -3488,6 +3552,10 @@ func (n *ConditionalExpression) End() int { return n.EndToken().End() }
 func (n *ConditionalExpression) Length() int { return n.End() - n.Offset() }
 
 func (n *ConditionalExpression) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *ConditionalExpression) namedChildEntities() []Entity {
 	var es []Entity
 	if n.condition != nil {
 		es = append(es, Entity{Name: "condition", Node: n.condition})
@@ -3606,7 +3674,9 @@ func (n *Configuration) End() int { return n.EndToken().End() }
 
 func (n *Configuration) Length() int { return n.End() - n.Offset() }
 
-func (n *Configuration) ChildEntities() []Entity {
+func (n *Configuration) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *Configuration) namedChildEntities() []Entity {
 	var es []Entity
 	if n.ifKeyword != nil {
 		es = append(es, Entity{Name: "ifKeyword", Token: n.ifKeyword})
@@ -3698,7 +3768,9 @@ func (n *ConstantPattern) End() int { return n.EndToken().End() }
 
 func (n *ConstantPattern) Length() int { return n.End() - n.Offset() }
 
-func (n *ConstantPattern) ChildEntities() []Entity {
+func (n *ConstantPattern) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *ConstantPattern) namedChildEntities() []Entity {
 	var es []Entity
 	if n.constKeyword != nil {
 		es = append(es, Entity{Name: "constKeyword", Token: n.constKeyword})
@@ -3882,6 +3954,10 @@ func (n *ConstructorDeclaration) End() int { return n.EndToken().End() }
 func (n *ConstructorDeclaration) Length() int { return n.End() - n.Offset() }
 
 func (n *ConstructorDeclaration) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *ConstructorDeclaration) namedChildEntities() []Entity {
 	var es []Entity
 	if n.documentationComment != nil {
 		es = append(es, Entity{Name: "documentationComment", Node: n.documentationComment})
@@ -4035,6 +4111,10 @@ func (n *ConstructorFieldInitializer) End() int { return n.EndToken().End() }
 func (n *ConstructorFieldInitializer) Length() int { return n.End() - n.Offset() }
 
 func (n *ConstructorFieldInitializer) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *ConstructorFieldInitializer) namedChildEntities() []Entity {
 	var es []Entity
 	if n.thisKeyword != nil {
 		es = append(es, Entity{Name: "thisKeyword", Token: n.thisKeyword})
@@ -4131,7 +4211,9 @@ func (n *ConstructorName) End() int { return n.EndToken().End() }
 
 func (n *ConstructorName) Length() int { return n.End() - n.Offset() }
 
-func (n *ConstructorName) ChildEntities() []Entity {
+func (n *ConstructorName) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *ConstructorName) namedChildEntities() []Entity {
 	var es []Entity
 	if n.type_ != nil {
 		es = append(es, Entity{Name: "type", Node: n.type_})
@@ -4218,7 +4300,9 @@ func (n *ConstructorReference) End() int { return n.EndToken().End() }
 
 func (n *ConstructorReference) Length() int { return n.End() - n.Offset() }
 
-func (n *ConstructorReference) ChildEntities() []Entity {
+func (n *ConstructorReference) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *ConstructorReference) namedChildEntities() []Entity {
 	var es []Entity
 	if n.constructorName != nil {
 		es = append(es, Entity{Name: "constructorName", Node: n.constructorName})
@@ -4277,7 +4361,9 @@ func (n *ConstructorSelector) End() int { return n.EndToken().End() }
 
 func (n *ConstructorSelector) Length() int { return n.End() - n.Offset() }
 
-func (n *ConstructorSelector) ChildEntities() []Entity {
+func (n *ConstructorSelector) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *ConstructorSelector) namedChildEntities() []Entity {
 	var es []Entity
 	if n.period != nil {
 		es = append(es, Entity{Name: "period", Token: n.period})
@@ -4355,7 +4441,9 @@ func (n *ContinueStatement) End() int { return n.EndToken().End() }
 
 func (n *ContinueStatement) Length() int { return n.End() - n.Offset() }
 
-func (n *ContinueStatement) ChildEntities() []Entity {
+func (n *ContinueStatement) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *ContinueStatement) namedChildEntities() []Entity {
 	var es []Entity
 	if n.continueKeyword != nil {
 		es = append(es, Entity{Name: "continueKeyword", Token: n.continueKeyword})
@@ -4459,7 +4547,9 @@ func (n *DeclaredIdentifier) End() int { return n.EndToken().End() }
 
 func (n *DeclaredIdentifier) Length() int { return n.End() - n.Offset() }
 
-func (n *DeclaredIdentifier) ChildEntities() []Entity {
+func (n *DeclaredIdentifier) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *DeclaredIdentifier) namedChildEntities() []Entity {
 	var es []Entity
 	if n.documentationComment != nil {
 		es = append(es, Entity{Name: "documentationComment", Node: n.documentationComment})
@@ -4566,6 +4656,10 @@ func (n *DeclaredVariablePattern) End() int { return n.EndToken().End() }
 func (n *DeclaredVariablePattern) Length() int { return n.End() - n.Offset() }
 
 func (n *DeclaredVariablePattern) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *DeclaredVariablePattern) namedChildEntities() []Entity {
 	var es []Entity
 	if n.keyword != nil {
 		es = append(es, Entity{Name: "keyword", Token: n.keyword})
@@ -4666,7 +4760,9 @@ func (n *DoStatement) End() int { return n.EndToken().End() }
 
 func (n *DoStatement) Length() int { return n.End() - n.Offset() }
 
-func (n *DoStatement) ChildEntities() []Entity {
+func (n *DoStatement) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *DoStatement) namedChildEntities() []Entity {
 	var es []Entity
 	if n.doKeyword != nil {
 		es = append(es, Entity{Name: "doKeyword", Token: n.doKeyword})
@@ -4820,6 +4916,10 @@ func (n *DotShorthandConstructorInvocation) End() int { return n.EndToken().End(
 func (n *DotShorthandConstructorInvocation) Length() int { return n.End() - n.Offset() }
 
 func (n *DotShorthandConstructorInvocation) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *DotShorthandConstructorInvocation) namedChildEntities() []Entity {
 	var es []Entity
 	if n.constKeyword != nil {
 		es = append(es, Entity{Name: "constKeyword", Token: n.constKeyword})
@@ -4956,6 +5056,10 @@ func (n *DotShorthandInvocation) End() int { return n.EndToken().End() }
 func (n *DotShorthandInvocation) Length() int { return n.End() - n.Offset() }
 
 func (n *DotShorthandInvocation) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *DotShorthandInvocation) namedChildEntities() []Entity {
 	var es []Entity
 	if n.period != nil {
 		es = append(es, Entity{Name: "period", Token: n.period})
@@ -5059,6 +5163,10 @@ func (n *DotShorthandPropertyAccess) End() int { return n.EndToken().End() }
 func (n *DotShorthandPropertyAccess) Length() int { return n.End() - n.Offset() }
 
 func (n *DotShorthandPropertyAccess) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *DotShorthandPropertyAccess) namedChildEntities() []Entity {
 	var es []Entity
 	if n.period != nil {
 		es = append(es, Entity{Name: "period", Token: n.period})
@@ -5106,7 +5214,9 @@ func (n *DottedName) End() int { return n.EndToken().End() }
 
 func (n *DottedName) Length() int { return n.End() - n.Offset() }
 
-func (n *DottedName) ChildEntities() []Entity {
+func (n *DottedName) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *DottedName) namedChildEntities() []Entity {
 	var es []Entity
 	for _, t := range n.tokens {
 		es = append(es, Entity{Name: "tokens", Token: t})
@@ -5173,7 +5283,9 @@ func (n *DoubleLiteral) End() int { return n.EndToken().End() }
 
 func (n *DoubleLiteral) Length() int { return n.End() - n.Offset() }
 
-func (n *DoubleLiteral) ChildEntities() []Entity {
+func (n *DoubleLiteral) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *DoubleLiteral) namedChildEntities() []Entity {
 	var es []Entity
 	if n.literal != nil {
 		es = append(es, Entity{Name: "literal", Token: n.literal})
@@ -5220,7 +5332,9 @@ func (n *EmptyClassBody) End() int { return n.EndToken().End() }
 
 func (n *EmptyClassBody) Length() int { return n.End() - n.Offset() }
 
-func (n *EmptyClassBody) ChildEntities() []Entity {
+func (n *EmptyClassBody) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *EmptyClassBody) namedChildEntities() []Entity {
 	var es []Entity
 	if n.semicolon != nil {
 		es = append(es, Entity{Name: "semicolon", Token: n.semicolon})
@@ -5274,7 +5388,9 @@ func (n *EmptyEnumBody) End() int { return n.EndToken().End() }
 
 func (n *EmptyEnumBody) Length() int { return n.End() - n.Offset() }
 
-func (n *EmptyEnumBody) ChildEntities() []Entity {
+func (n *EmptyEnumBody) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *EmptyEnumBody) namedChildEntities() []Entity {
 	var es []Entity
 	if n.semicolon != nil {
 		es = append(es, Entity{Name: "semicolon", Token: n.semicolon})
@@ -5323,7 +5439,9 @@ func (n *EmptyFunctionBody) End() int { return n.EndToken().End() }
 
 func (n *EmptyFunctionBody) Length() int { return n.End() - n.Offset() }
 
-func (n *EmptyFunctionBody) ChildEntities() []Entity {
+func (n *EmptyFunctionBody) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *EmptyFunctionBody) namedChildEntities() []Entity {
 	var es []Entity
 	if n.semicolon != nil {
 		es = append(es, Entity{Name: "semicolon", Token: n.semicolon})
@@ -5366,7 +5484,9 @@ func (n *EmptyStatement) End() int { return n.EndToken().End() }
 
 func (n *EmptyStatement) Length() int { return n.End() - n.Offset() }
 
-func (n *EmptyStatement) ChildEntities() []Entity {
+func (n *EmptyStatement) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *EmptyStatement) namedChildEntities() []Entity {
 	var es []Entity
 	if n.semicolon != nil {
 		es = append(es, Entity{Name: "semicolon", Token: n.semicolon})
@@ -5454,6 +5574,10 @@ func (n *EnumConstantArguments) End() int { return n.EndToken().End() }
 func (n *EnumConstantArguments) Length() int { return n.End() - n.Offset() }
 
 func (n *EnumConstantArguments) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *EnumConstantArguments) namedChildEntities() []Entity {
 	var es []Entity
 	if n.typeArguments != nil {
 		es = append(es, Entity{Name: "typeArguments", Node: n.typeArguments})
@@ -5562,6 +5686,10 @@ func (n *EnumConstantDeclaration) End() int { return n.EndToken().End() }
 func (n *EnumConstantDeclaration) Length() int { return n.End() - n.Offset() }
 
 func (n *EnumConstantDeclaration) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *EnumConstantDeclaration) namedChildEntities() []Entity {
 	var es []Entity
 	if n.documentationComment != nil {
 		es = append(es, Entity{Name: "documentationComment", Node: n.documentationComment})
@@ -5715,7 +5843,9 @@ func (n *EnumDeclaration) End() int { return n.EndToken().End() }
 
 func (n *EnumDeclaration) Length() int { return n.End() - n.Offset() }
 
-func (n *EnumDeclaration) ChildEntities() []Entity {
+func (n *EnumDeclaration) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *EnumDeclaration) namedChildEntities() []Entity {
 	var es []Entity
 	if n.documentationComment != nil {
 		es = append(es, Entity{Name: "documentationComment", Node: n.documentationComment})
@@ -5855,7 +5985,9 @@ func (n *ExportDirective) End() int { return n.EndToken().End() }
 
 func (n *ExportDirective) Length() int { return n.End() - n.Offset() }
 
-func (n *ExportDirective) ChildEntities() []Entity {
+func (n *ExportDirective) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *ExportDirective) namedChildEntities() []Entity {
 	var es []Entity
 	if n.documentationComment != nil {
 		es = append(es, Entity{Name: "documentationComment", Node: n.documentationComment})
@@ -5969,6 +6101,10 @@ func (n *ExpressionFunctionBody) End() int { return n.EndToken().End() }
 func (n *ExpressionFunctionBody) Length() int { return n.End() - n.Offset() }
 
 func (n *ExpressionFunctionBody) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *ExpressionFunctionBody) namedChildEntities() []Entity {
 	var es []Entity
 	if n.keyword != nil {
 		es = append(es, Entity{Name: "keyword", Token: n.keyword})
@@ -6044,7 +6180,9 @@ func (n *ExpressionStatement) End() int { return n.EndToken().End() }
 
 func (n *ExpressionStatement) Length() int { return n.End() - n.Offset() }
 
-func (n *ExpressionStatement) ChildEntities() []Entity {
+func (n *ExpressionStatement) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *ExpressionStatement) namedChildEntities() []Entity {
 	var es []Entity
 	if n.expression != nil {
 		es = append(es, Entity{Name: "expression", Node: n.expression})
@@ -6106,7 +6244,9 @@ func (n *ExtendsClause) End() int { return n.EndToken().End() }
 
 func (n *ExtendsClause) Length() int { return n.End() - n.Offset() }
 
-func (n *ExtendsClause) ChildEntities() []Entity {
+func (n *ExtendsClause) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *ExtendsClause) namedChildEntities() []Entity {
 	var es []Entity
 	if n.extendsKeyword != nil {
 		es = append(es, Entity{Name: "extendsKeyword", Token: n.extendsKeyword})
@@ -6238,7 +6378,9 @@ func (n *ExtensionDeclaration) End() int { return n.EndToken().End() }
 
 func (n *ExtensionDeclaration) Length() int { return n.End() - n.Offset() }
 
-func (n *ExtensionDeclaration) ChildEntities() []Entity {
+func (n *ExtensionDeclaration) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *ExtensionDeclaration) namedChildEntities() []Entity {
 	var es []Entity
 	if n.documentationComment != nil {
 		es = append(es, Entity{Name: "documentationComment", Node: n.documentationComment})
@@ -6336,7 +6478,9 @@ func (n *ExtensionOnClause) End() int { return n.EndToken().End() }
 
 func (n *ExtensionOnClause) Length() int { return n.End() - n.Offset() }
 
-func (n *ExtensionOnClause) ChildEntities() []Entity {
+func (n *ExtensionOnClause) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *ExtensionOnClause) namedChildEntities() []Entity {
 	var es []Entity
 	if n.onKeyword != nil {
 		es = append(es, Entity{Name: "onKeyword", Token: n.onKeyword})
@@ -6449,7 +6593,9 @@ func (n *ExtensionOverride) End() int { return n.EndToken().End() }
 
 func (n *ExtensionOverride) Length() int { return n.End() - n.Offset() }
 
-func (n *ExtensionOverride) ChildEntities() []Entity {
+func (n *ExtensionOverride) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *ExtensionOverride) namedChildEntities() []Entity {
 	var es []Entity
 	if n.importPrefix != nil {
 		es = append(es, Entity{Name: "importPrefix", Node: n.importPrefix})
@@ -6592,6 +6738,10 @@ func (n *ExtensionTypeDeclaration) End() int { return n.EndToken().End() }
 func (n *ExtensionTypeDeclaration) Length() int { return n.End() - n.Offset() }
 
 func (n *ExtensionTypeDeclaration) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *ExtensionTypeDeclaration) namedChildEntities() []Entity {
 	var es []Entity
 	if n.documentationComment != nil {
 		es = append(es, Entity{Name: "documentationComment", Node: n.documentationComment})
@@ -6736,7 +6886,9 @@ func (n *FieldDeclaration) End() int { return n.EndToken().End() }
 
 func (n *FieldDeclaration) Length() int { return n.End() - n.Offset() }
 
-func (n *FieldDeclaration) ChildEntities() []Entity {
+func (n *FieldDeclaration) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *FieldDeclaration) namedChildEntities() []Entity {
 	var es []Entity
 	if n.documentationComment != nil {
 		es = append(es, Entity{Name: "documentationComment", Node: n.documentationComment})
@@ -6960,7 +7112,9 @@ func (n *FieldFormalParameter) End() int { return n.EndToken().End() }
 
 func (n *FieldFormalParameter) Length() int { return n.End() - n.Offset() }
 
-func (n *FieldFormalParameter) ChildEntities() []Entity {
+func (n *FieldFormalParameter) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *FieldFormalParameter) namedChildEntities() []Entity {
 	var es []Entity
 	if n.documentationComment != nil {
 		es = append(es, Entity{Name: "documentationComment", Node: n.documentationComment})
@@ -7083,6 +7237,10 @@ func (n *ForEachPartsWithDeclaration) End() int { return n.EndToken().End() }
 func (n *ForEachPartsWithDeclaration) Length() int { return n.End() - n.Offset() }
 
 func (n *ForEachPartsWithDeclaration) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *ForEachPartsWithDeclaration) namedChildEntities() []Entity {
 	var es []Entity
 	if n.loopVariable != nil {
 		es = append(es, Entity{Name: "loopVariable", Node: n.loopVariable})
@@ -7170,6 +7328,10 @@ func (n *ForEachPartsWithIdentifier) End() int { return n.EndToken().End() }
 func (n *ForEachPartsWithIdentifier) Length() int { return n.End() - n.Offset() }
 
 func (n *ForEachPartsWithIdentifier) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *ForEachPartsWithIdentifier) namedChildEntities() []Entity {
 	var es []Entity
 	if n.identifier != nil {
 		es = append(es, Entity{Name: "identifier", Node: n.identifier})
@@ -7268,6 +7430,10 @@ func (n *ForEachPartsWithPattern) End() int { return n.EndToken().End() }
 func (n *ForEachPartsWithPattern) Length() int { return n.End() - n.Offset() }
 
 func (n *ForEachPartsWithPattern) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *ForEachPartsWithPattern) namedChildEntities() []Entity {
 	var es []Entity
 	for _, c := range n.metadata.elems {
 		es = append(es, Entity{Name: "metadata", Node: c})
@@ -7378,7 +7544,9 @@ func (n *ForElement) End() int { return n.EndToken().End() }
 
 func (n *ForElement) Length() int { return n.End() - n.Offset() }
 
-func (n *ForElement) ChildEntities() []Entity {
+func (n *ForElement) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *ForElement) namedChildEntities() []Entity {
 	var es []Entity
 	if n.awaitKeyword != nil {
 		es = append(es, Entity{Name: "awaitKeyword", Token: n.awaitKeyword})
@@ -7457,6 +7625,10 @@ func (n *FormalParameterDefaultClause) End() int { return n.EndToken().End() }
 func (n *FormalParameterDefaultClause) Length() int { return n.End() - n.Offset() }
 
 func (n *FormalParameterDefaultClause) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *FormalParameterDefaultClause) namedChildEntities() []Entity {
 	var es []Entity
 	if n.separator != nil {
 		es = append(es, Entity{Name: "separator", Token: n.separator})
@@ -7600,6 +7772,10 @@ func (n *ForPartsWithDeclarations) End() int { return n.EndToken().End() }
 func (n *ForPartsWithDeclarations) Length() int { return n.End() - n.Offset() }
 
 func (n *ForPartsWithDeclarations) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *ForPartsWithDeclarations) namedChildEntities() []Entity {
 	var es []Entity
 	if n.variables != nil {
 		es = append(es, Entity{Name: "variables", Node: n.variables})
@@ -7710,6 +7886,10 @@ func (n *ForPartsWithExpression) End() int { return n.EndToken().End() }
 func (n *ForPartsWithExpression) Length() int { return n.End() - n.Offset() }
 
 func (n *ForPartsWithExpression) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *ForPartsWithExpression) namedChildEntities() []Entity {
 	var es []Entity
 	if n.initialization != nil {
 		es = append(es, Entity{Name: "initialization", Node: n.initialization})
@@ -7816,7 +7996,9 @@ func (n *ForPartsWithPattern) End() int { return n.EndToken().End() }
 
 func (n *ForPartsWithPattern) Length() int { return n.End() - n.Offset() }
 
-func (n *ForPartsWithPattern) ChildEntities() []Entity {
+func (n *ForPartsWithPattern) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *ForPartsWithPattern) namedChildEntities() []Entity {
 	var es []Entity
 	if n.variables != nil {
 		es = append(es, Entity{Name: "variables", Node: n.variables})
@@ -7927,7 +8109,9 @@ func (n *ForStatement) End() int { return n.EndToken().End() }
 
 func (n *ForStatement) Length() int { return n.End() - n.Offset() }
 
-func (n *ForStatement) ChildEntities() []Entity {
+func (n *ForStatement) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *ForStatement) namedChildEntities() []Entity {
 	var es []Entity
 	if n.awaitKeyword != nil {
 		es = append(es, Entity{Name: "awaitKeyword", Token: n.awaitKeyword})
@@ -8070,7 +8254,9 @@ func (n *FunctionDeclaration) End() int { return n.EndToken().End() }
 
 func (n *FunctionDeclaration) Length() int { return n.End() - n.Offset() }
 
-func (n *FunctionDeclaration) ChildEntities() []Entity {
+func (n *FunctionDeclaration) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *FunctionDeclaration) namedChildEntities() []Entity {
 	var es []Entity
 	if n.documentationComment != nil {
 		es = append(es, Entity{Name: "documentationComment", Node: n.documentationComment})
@@ -8162,6 +8348,10 @@ func (n *FunctionDeclarationStatement) End() int { return n.EndToken().End() }
 func (n *FunctionDeclarationStatement) Length() int { return n.End() - n.Offset() }
 
 func (n *FunctionDeclarationStatement) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *FunctionDeclarationStatement) namedChildEntities() []Entity {
 	var es []Entity
 	if n.functionDeclaration != nil {
 		es = append(es, Entity{Name: "functionDeclaration", Node: n.functionDeclaration})
@@ -8275,7 +8465,9 @@ func (n *FunctionExpression) End() int { return n.EndToken().End() }
 
 func (n *FunctionExpression) Length() int { return n.End() - n.Offset() }
 
-func (n *FunctionExpression) ChildEntities() []Entity {
+func (n *FunctionExpression) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *FunctionExpression) namedChildEntities() []Entity {
 	var es []Entity
 	if n.typeParameters != nil {
 		es = append(es, Entity{Name: "typeParameters", Node: n.typeParameters})
@@ -8404,6 +8596,10 @@ func (n *FunctionExpressionInvocation) End() int { return n.EndToken().End() }
 func (n *FunctionExpressionInvocation) Length() int { return n.End() - n.Offset() }
 
 func (n *FunctionExpressionInvocation) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *FunctionExpressionInvocation) namedChildEntities() []Entity {
 	var es []Entity
 	if n.function != nil {
 		es = append(es, Entity{Name: "function", Node: n.function})
@@ -8518,7 +8714,9 @@ func (n *FunctionReference) End() int { return n.EndToken().End() }
 
 func (n *FunctionReference) Length() int { return n.End() - n.Offset() }
 
-func (n *FunctionReference) ChildEntities() []Entity {
+func (n *FunctionReference) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *FunctionReference) namedChildEntities() []Entity {
 	var es []Entity
 	if n.function != nil {
 		es = append(es, Entity{Name: "function", Node: n.function})
@@ -8658,7 +8856,9 @@ func (n *FunctionTypeAlias) End() int { return n.EndToken().End() }
 
 func (n *FunctionTypeAlias) Length() int { return n.End() - n.Offset() }
 
-func (n *FunctionTypeAlias) ChildEntities() []Entity {
+func (n *FunctionTypeAlias) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *FunctionTypeAlias) namedChildEntities() []Entity {
 	var es []Entity
 	if n.documentationComment != nil {
 		es = append(es, Entity{Name: "documentationComment", Node: n.documentationComment})
@@ -8783,6 +8983,10 @@ func (n *FunctionTypedFormalParameterSuffix) End() int { return n.EndToken().End
 func (n *FunctionTypedFormalParameterSuffix) Length() int { return n.End() - n.Offset() }
 
 func (n *FunctionTypedFormalParameterSuffix) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *FunctionTypedFormalParameterSuffix) namedChildEntities() []Entity {
 	var es []Entity
 	if n.typeParameters != nil {
 		es = append(es, Entity{Name: "typeParameters", Node: n.typeParameters})
@@ -8891,7 +9095,9 @@ func (n *GenericFunctionType) End() int { return n.EndToken().End() }
 
 func (n *GenericFunctionType) Length() int { return n.End() - n.Offset() }
 
-func (n *GenericFunctionType) ChildEntities() []Entity {
+func (n *GenericFunctionType) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *GenericFunctionType) namedChildEntities() []Entity {
 	var es []Entity
 	if n.returnType != nil {
 		es = append(es, Entity{Name: "returnType", Node: n.returnType})
@@ -9034,7 +9240,9 @@ func (n *GenericTypeAlias) End() int { return n.EndToken().End() }
 
 func (n *GenericTypeAlias) Length() int { return n.End() - n.Offset() }
 
-func (n *GenericTypeAlias) ChildEntities() []Entity {
+func (n *GenericTypeAlias) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *GenericTypeAlias) namedChildEntities() []Entity {
 	var es []Entity
 	if n.documentationComment != nil {
 		es = append(es, Entity{Name: "documentationComment", Node: n.documentationComment})
@@ -9141,7 +9349,9 @@ func (n *GuardedPattern) End() int { return n.EndToken().End() }
 
 func (n *GuardedPattern) Length() int { return n.End() - n.Offset() }
 
-func (n *GuardedPattern) ChildEntities() []Entity {
+func (n *GuardedPattern) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *GuardedPattern) namedChildEntities() []Entity {
 	var es []Entity
 	if n.pattern != nil {
 		es = append(es, Entity{Name: "pattern", Node: n.pattern})
@@ -9202,7 +9412,9 @@ func (n *HideCombinator) End() int { return n.EndToken().End() }
 
 func (n *HideCombinator) Length() int { return n.End() - n.Offset() }
 
-func (n *HideCombinator) ChildEntities() []Entity {
+func (n *HideCombinator) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *HideCombinator) namedChildEntities() []Entity {
 	var es []Entity
 	if n.keyword != nil {
 		es = append(es, Entity{Name: "keyword", Token: n.keyword})
@@ -9327,7 +9539,9 @@ func (n *IfElement) End() int { return n.EndToken().End() }
 
 func (n *IfElement) Length() int { return n.End() - n.Offset() }
 
-func (n *IfElement) ChildEntities() []Entity {
+func (n *IfElement) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *IfElement) namedChildEntities() []Entity {
 	var es []Entity
 	if n.ifKeyword != nil {
 		es = append(es, Entity{Name: "ifKeyword", Token: n.ifKeyword})
@@ -9483,7 +9697,9 @@ func (n *IfStatement) End() int { return n.EndToken().End() }
 
 func (n *IfStatement) Length() int { return n.End() - n.Offset() }
 
-func (n *IfStatement) ChildEntities() []Entity {
+func (n *IfStatement) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *IfStatement) namedChildEntities() []Entity {
 	var es []Entity
 	if n.ifKeyword != nil {
 		es = append(es, Entity{Name: "ifKeyword", Token: n.ifKeyword})
@@ -9568,7 +9784,9 @@ func (n *ImplementsClause) End() int { return n.EndToken().End() }
 
 func (n *ImplementsClause) Length() int { return n.End() - n.Offset() }
 
-func (n *ImplementsClause) ChildEntities() []Entity {
+func (n *ImplementsClause) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *ImplementsClause) namedChildEntities() []Entity {
 	var es []Entity
 	if n.implementsKeyword != nil {
 		es = append(es, Entity{Name: "implementsKeyword", Token: n.implementsKeyword})
@@ -9663,6 +9881,10 @@ func (n *ImplicitCallReference) End() int { return n.EndToken().End() }
 func (n *ImplicitCallReference) Length() int { return n.End() - n.Offset() }
 
 func (n *ImplicitCallReference) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *ImplicitCallReference) namedChildEntities() []Entity {
 	var es []Entity
 	if n.expression != nil {
 		es = append(es, Entity{Name: "expression", Node: n.expression})
@@ -9791,7 +10013,9 @@ func (n *ImportDirective) End() int { return n.EndToken().End() }
 
 func (n *ImportDirective) Length() int { return n.End() - n.Offset() }
 
-func (n *ImportDirective) ChildEntities() []Entity {
+func (n *ImportDirective) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *ImportDirective) namedChildEntities() []Entity {
 	var es []Entity
 	if n.documentationComment != nil {
 		es = append(es, Entity{Name: "documentationComment", Node: n.documentationComment})
@@ -9885,6 +10109,10 @@ func (n *ImportPrefixReference) End() int { return n.EndToken().End() }
 func (n *ImportPrefixReference) Length() int { return n.End() - n.Offset() }
 
 func (n *ImportPrefixReference) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *ImportPrefixReference) namedChildEntities() []Entity {
 	var es []Entity
 	if n.name != nil {
 		es = append(es, Entity{Name: "name", Token: n.name})
@@ -10004,7 +10232,9 @@ func (n *IndexExpression) End() int { return n.EndToken().End() }
 
 func (n *IndexExpression) Length() int { return n.End() - n.Offset() }
 
-func (n *IndexExpression) ChildEntities() []Entity {
+func (n *IndexExpression) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *IndexExpression) namedChildEntities() []Entity {
 	var es []Entity
 	if n.target != nil {
 		es = append(es, Entity{Name: "target", Node: n.target})
@@ -10136,6 +10366,10 @@ func (n *InstanceCreationExpression) End() int { return n.EndToken().End() }
 func (n *InstanceCreationExpression) Length() int { return n.End() - n.Offset() }
 
 func (n *InstanceCreationExpression) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *InstanceCreationExpression) namedChildEntities() []Entity {
 	var es []Entity
 	if n.keyword != nil {
 		es = append(es, Entity{Name: "keyword", Token: n.keyword})
@@ -10223,7 +10457,9 @@ func (n *IntegerLiteral) End() int { return n.EndToken().End() }
 
 func (n *IntegerLiteral) Length() int { return n.End() - n.Offset() }
 
-func (n *IntegerLiteral) ChildEntities() []Entity {
+func (n *IntegerLiteral) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *IntegerLiteral) namedChildEntities() []Entity {
 	var es []Entity
 	if n.literal != nil {
 		es = append(es, Entity{Name: "literal", Token: n.literal})
@@ -10288,6 +10524,10 @@ func (n *InterpolationExpression) End() int { return n.EndToken().End() }
 func (n *InterpolationExpression) Length() int { return n.End() - n.Offset() }
 
 func (n *InterpolationExpression) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *InterpolationExpression) namedChildEntities() []Entity {
 	var es []Entity
 	if n.leftBracket != nil {
 		es = append(es, Entity{Name: "leftBracket", Token: n.leftBracket})
@@ -10344,7 +10584,9 @@ func (n *InterpolationString) End() int { return n.EndToken().End() }
 
 func (n *InterpolationString) Length() int { return n.End() - n.Offset() }
 
-func (n *InterpolationString) ChildEntities() []Entity {
+func (n *InterpolationString) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *InterpolationString) namedChildEntities() []Entity {
 	var es []Entity
 	if n.contents != nil {
 		es = append(es, Entity{Name: "contents", Token: n.contents})
@@ -10437,7 +10679,9 @@ func (n *IsExpression) End() int { return n.EndToken().End() }
 
 func (n *IsExpression) Length() int { return n.End() - n.Offset() }
 
-func (n *IsExpression) ChildEntities() []Entity {
+func (n *IsExpression) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *IsExpression) namedChildEntities() []Entity {
 	var es []Entity
 	if n.expression != nil {
 		es = append(es, Entity{Name: "expression", Node: n.expression})
@@ -10514,7 +10758,9 @@ func (n *LabeledStatement) End() int { return n.EndToken().End() }
 
 func (n *LabeledStatement) Length() int { return n.End() - n.Offset() }
 
-func (n *LabeledStatement) ChildEntities() []Entity {
+func (n *LabeledStatement) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *LabeledStatement) namedChildEntities() []Entity {
 	var es []Entity
 	for _, c := range n.labels.elems {
 		es = append(es, Entity{Name: "labels", Node: c})
@@ -10569,7 +10815,9 @@ func (n *Label) End() int { return n.EndToken().End() }
 
 func (n *Label) Length() int { return n.End() - n.Offset() }
 
-func (n *Label) ChildEntities() []Entity {
+func (n *Label) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *Label) namedChildEntities() []Entity {
 	var es []Entity
 	if n.name != nil {
 		es = append(es, Entity{Name: "name", Token: n.name})
@@ -10613,7 +10861,9 @@ func (n *LabelReference) End() int { return n.EndToken().End() }
 
 func (n *LabelReference) Length() int { return n.End() - n.Offset() }
 
-func (n *LabelReference) ChildEntities() []Entity {
+func (n *LabelReference) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *LabelReference) namedChildEntities() []Entity {
 	var es []Entity
 	if n.name != nil {
 		es = append(es, Entity{Name: "name", Token: n.name})
@@ -10697,7 +10947,9 @@ func (n *LibraryDirective) End() int { return n.EndToken().End() }
 
 func (n *LibraryDirective) Length() int { return n.End() - n.Offset() }
 
-func (n *LibraryDirective) ChildEntities() []Entity {
+func (n *LibraryDirective) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *LibraryDirective) namedChildEntities() []Entity {
 	var es []Entity
 	if n.documentationComment != nil {
 		es = append(es, Entity{Name: "documentationComment", Node: n.documentationComment})
@@ -10819,7 +11071,9 @@ func (n *ListLiteral) End() int { return n.EndToken().End() }
 
 func (n *ListLiteral) Length() int { return n.End() - n.Offset() }
 
-func (n *ListLiteral) ChildEntities() []Entity {
+func (n *ListLiteral) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *ListLiteral) namedChildEntities() []Entity {
 	var es []Entity
 	if n.constKeyword != nil {
 		es = append(es, Entity{Name: "constKeyword", Token: n.constKeyword})
@@ -10908,7 +11162,9 @@ func (n *ListPattern) End() int { return n.EndToken().End() }
 
 func (n *ListPattern) Length() int { return n.End() - n.Offset() }
 
-func (n *ListPattern) ChildEntities() []Entity {
+func (n *ListPattern) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *ListPattern) namedChildEntities() []Entity {
 	var es []Entity
 	if n.typeArguments != nil {
 		es = append(es, Entity{Name: "typeArguments", Node: n.typeArguments})
@@ -10997,7 +11253,9 @@ func (n *LogicalAndPattern) End() int { return n.EndToken().End() }
 
 func (n *LogicalAndPattern) Length() int { return n.End() - n.Offset() }
 
-func (n *LogicalAndPattern) ChildEntities() []Entity {
+func (n *LogicalAndPattern) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *LogicalAndPattern) namedChildEntities() []Entity {
 	var es []Entity
 	if n.leftOperand != nil {
 		es = append(es, Entity{Name: "leftOperand", Node: n.leftOperand})
@@ -11084,7 +11342,9 @@ func (n *LogicalOrPattern) End() int { return n.EndToken().End() }
 
 func (n *LogicalOrPattern) Length() int { return n.End() - n.Offset() }
 
-func (n *LogicalOrPattern) ChildEntities() []Entity {
+func (n *LogicalOrPattern) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *LogicalOrPattern) namedChildEntities() []Entity {
 	var es []Entity
 	if n.leftOperand != nil {
 		es = append(es, Entity{Name: "leftOperand", Node: n.leftOperand})
@@ -11180,7 +11440,9 @@ func (n *MapLiteralEntry) End() int { return n.EndToken().End() }
 
 func (n *MapLiteralEntry) Length() int { return n.End() - n.Offset() }
 
-func (n *MapLiteralEntry) ChildEntities() []Entity {
+func (n *MapLiteralEntry) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *MapLiteralEntry) namedChildEntities() []Entity {
 	var es []Entity
 	if n.keyQuestion != nil {
 		es = append(es, Entity{Name: "keyQuestion", Token: n.keyQuestion})
@@ -11271,7 +11533,9 @@ func (n *MapPatternEntry) End() int { return n.EndToken().End() }
 
 func (n *MapPatternEntry) Length() int { return n.End() - n.Offset() }
 
-func (n *MapPatternEntry) ChildEntities() []Entity {
+func (n *MapPatternEntry) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *MapPatternEntry) namedChildEntities() []Entity {
 	var es []Entity
 	if n.key != nil {
 		es = append(es, Entity{Name: "key", Node: n.key})
@@ -11355,7 +11619,9 @@ func (n *MapPattern) End() int { return n.EndToken().End() }
 
 func (n *MapPattern) Length() int { return n.End() - n.Offset() }
 
-func (n *MapPattern) ChildEntities() []Entity {
+func (n *MapPattern) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *MapPattern) namedChildEntities() []Entity {
 	var es []Entity
 	if n.typeArguments != nil {
 		es = append(es, Entity{Name: "typeArguments", Node: n.typeArguments})
@@ -11527,7 +11793,9 @@ func (n *MethodDeclaration) End() int { return n.EndToken().End() }
 
 func (n *MethodDeclaration) Length() int { return n.End() - n.Offset() }
 
-func (n *MethodDeclaration) ChildEntities() []Entity {
+func (n *MethodDeclaration) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *MethodDeclaration) namedChildEntities() []Entity {
 	var es []Entity
 	if n.documentationComment != nil {
 		es = append(es, Entity{Name: "documentationComment", Node: n.documentationComment})
@@ -11717,7 +11985,9 @@ func (n *MethodInvocation) End() int { return n.EndToken().End() }
 
 func (n *MethodInvocation) Length() int { return n.End() - n.Offset() }
 
-func (n *MethodInvocation) ChildEntities() []Entity {
+func (n *MethodInvocation) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *MethodInvocation) namedChildEntities() []Entity {
 	var es []Entity
 	if n.target != nil {
 		es = append(es, Entity{Name: "target", Node: n.target})
@@ -11887,7 +12157,9 @@ func (n *MixinDeclaration) End() int { return n.EndToken().End() }
 
 func (n *MixinDeclaration) Length() int { return n.End() - n.Offset() }
 
-func (n *MixinDeclaration) ChildEntities() []Entity {
+func (n *MixinDeclaration) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *MixinDeclaration) namedChildEntities() []Entity {
 	var es []Entity
 	if n.documentationComment != nil {
 		es = append(es, Entity{Name: "documentationComment", Node: n.documentationComment})
@@ -11987,7 +12259,9 @@ func (n *MixinOnClause) End() int { return n.EndToken().End() }
 
 func (n *MixinOnClause) Length() int { return n.End() - n.Offset() }
 
-func (n *MixinOnClause) ChildEntities() []Entity {
+func (n *MixinOnClause) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *MixinOnClause) namedChildEntities() []Entity {
 	var es []Entity
 	if n.onKeyword != nil {
 		es = append(es, Entity{Name: "onKeyword", Token: n.onKeyword})
@@ -12054,7 +12328,9 @@ func (n *NamedArgument) End() int { return n.EndToken().End() }
 
 func (n *NamedArgument) Length() int { return n.End() - n.Offset() }
 
-func (n *NamedArgument) ChildEntities() []Entity {
+func (n *NamedArgument) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *NamedArgument) namedChildEntities() []Entity {
 	var es []Entity
 	if n.name != nil {
 		es = append(es, Entity{Name: "name", Token: n.name})
@@ -12148,7 +12424,9 @@ func (n *NamedType) End() int { return n.EndToken().End() }
 
 func (n *NamedType) Length() int { return n.End() - n.Offset() }
 
-func (n *NamedType) ChildEntities() []Entity {
+func (n *NamedType) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *NamedType) namedChildEntities() []Entity {
 	var es []Entity
 	if n.importPrefix != nil {
 		es = append(es, Entity{Name: "importPrefix", Node: n.importPrefix})
@@ -12226,6 +12504,10 @@ func (n *NameWithTypeParameters) End() int { return n.EndToken().End() }
 func (n *NameWithTypeParameters) Length() int { return n.End() - n.Offset() }
 
 func (n *NameWithTypeParameters) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *NameWithTypeParameters) namedChildEntities() []Entity {
 	var es []Entity
 	if n.typeName != nil {
 		es = append(es, Entity{Name: "typeName", Token: n.typeName})
@@ -12290,7 +12572,9 @@ func (n *NativeClause) End() int { return n.EndToken().End() }
 
 func (n *NativeClause) Length() int { return n.End() - n.Offset() }
 
-func (n *NativeClause) ChildEntities() []Entity {
+func (n *NativeClause) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *NativeClause) namedChildEntities() []Entity {
 	var es []Entity
 	if n.nativeKeyword != nil {
 		es = append(es, Entity{Name: "nativeKeyword", Token: n.nativeKeyword})
@@ -12358,7 +12642,9 @@ func (n *NativeFunctionBody) End() int { return n.EndToken().End() }
 
 func (n *NativeFunctionBody) Length() int { return n.End() - n.Offset() }
 
-func (n *NativeFunctionBody) ChildEntities() []Entity {
+func (n *NativeFunctionBody) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *NativeFunctionBody) namedChildEntities() []Entity {
 	var es []Entity
 	if n.nativeKeyword != nil {
 		es = append(es, Entity{Name: "nativeKeyword", Token: n.nativeKeyword})
@@ -12427,7 +12713,9 @@ func (n *NullAssertPattern) End() int { return n.EndToken().End() }
 
 func (n *NullAssertPattern) Length() int { return n.End() - n.Offset() }
 
-func (n *NullAssertPattern) ChildEntities() []Entity {
+func (n *NullAssertPattern) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *NullAssertPattern) namedChildEntities() []Entity {
 	var es []Entity
 	if n.pattern != nil {
 		es = append(es, Entity{Name: "pattern", Node: n.pattern})
@@ -12491,7 +12779,9 @@ func (n *NullAwareElement) End() int { return n.EndToken().End() }
 
 func (n *NullAwareElement) Length() int { return n.End() - n.Offset() }
 
-func (n *NullAwareElement) ChildEntities() []Entity {
+func (n *NullAwareElement) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *NullAwareElement) namedChildEntities() []Entity {
 	var es []Entity
 	if n.question != nil {
 		es = append(es, Entity{Name: "question", Token: n.question})
@@ -12557,7 +12847,9 @@ func (n *NullCheckPattern) End() int { return n.EndToken().End() }
 
 func (n *NullCheckPattern) Length() int { return n.End() - n.Offset() }
 
-func (n *NullCheckPattern) ChildEntities() []Entity {
+func (n *NullCheckPattern) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *NullCheckPattern) namedChildEntities() []Entity {
 	var es []Entity
 	if n.pattern != nil {
 		es = append(es, Entity{Name: "pattern", Node: n.pattern})
@@ -12627,7 +12919,9 @@ func (n *NullLiteral) End() int { return n.EndToken().End() }
 
 func (n *NullLiteral) Length() int { return n.End() - n.Offset() }
 
-func (n *NullLiteral) ChildEntities() []Entity {
+func (n *NullLiteral) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *NullLiteral) namedChildEntities() []Entity {
 	var es []Entity
 	if n.literal != nil {
 		es = append(es, Entity{Name: "literal", Token: n.literal})
@@ -12694,7 +12988,9 @@ func (n *ObjectPattern) End() int { return n.EndToken().End() }
 
 func (n *ObjectPattern) Length() int { return n.End() - n.Offset() }
 
-func (n *ObjectPattern) ChildEntities() []Entity {
+func (n *ObjectPattern) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *ObjectPattern) namedChildEntities() []Entity {
 	var es []Entity
 	if n.type_ != nil {
 		es = append(es, Entity{Name: "type", Node: n.type_})
@@ -12790,6 +13086,10 @@ func (n *ParenthesizedExpression) End() int { return n.EndToken().End() }
 func (n *ParenthesizedExpression) Length() int { return n.End() - n.Offset() }
 
 func (n *ParenthesizedExpression) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *ParenthesizedExpression) namedChildEntities() []Entity {
 	var es []Entity
 	if n.leftParenthesis != nil {
 		es = append(es, Entity{Name: "leftParenthesis", Token: n.leftParenthesis})
@@ -12862,7 +13162,9 @@ func (n *ParenthesizedPattern) End() int { return n.EndToken().End() }
 
 func (n *ParenthesizedPattern) Length() int { return n.End() - n.Offset() }
 
-func (n *ParenthesizedPattern) ChildEntities() []Entity {
+func (n *ParenthesizedPattern) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *ParenthesizedPattern) namedChildEntities() []Entity {
 	var es []Entity
 	if n.leftParenthesis != nil {
 		es = append(es, Entity{Name: "leftParenthesis", Token: n.leftParenthesis})
@@ -12958,7 +13260,9 @@ func (n *PartDirective) End() int { return n.EndToken().End() }
 
 func (n *PartDirective) Length() int { return n.End() - n.Offset() }
 
-func (n *PartDirective) ChildEntities() []Entity {
+func (n *PartDirective) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *PartDirective) namedChildEntities() []Entity {
 	var es []Entity
 	if n.documentationComment != nil {
 		es = append(es, Entity{Name: "documentationComment", Node: n.documentationComment})
@@ -13083,7 +13387,9 @@ func (n *PartOfDirective) End() int { return n.EndToken().End() }
 
 func (n *PartOfDirective) Length() int { return n.End() - n.Offset() }
 
-func (n *PartOfDirective) ChildEntities() []Entity {
+func (n *PartOfDirective) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *PartOfDirective) namedChildEntities() []Entity {
 	var es []Entity
 	if n.documentationComment != nil {
 		es = append(es, Entity{Name: "documentationComment", Node: n.documentationComment})
@@ -13205,7 +13511,9 @@ func (n *PatternAssignment) End() int { return n.EndToken().End() }
 
 func (n *PatternAssignment) Length() int { return n.End() - n.Offset() }
 
-func (n *PatternAssignment) ChildEntities() []Entity {
+func (n *PatternAssignment) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *PatternAssignment) namedChildEntities() []Entity {
 	var es []Entity
 	if n.pattern != nil {
 		es = append(es, Entity{Name: "pattern", Node: n.pattern})
@@ -13287,7 +13595,9 @@ func (n *PatternField) End() int { return n.EndToken().End() }
 
 func (n *PatternField) Length() int { return n.End() - n.Offset() }
 
-func (n *PatternField) ChildEntities() []Entity {
+func (n *PatternField) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *PatternField) namedChildEntities() []Entity {
 	var es []Entity
 	if n.name != nil {
 		es = append(es, Entity{Name: "name", Node: n.name})
@@ -13346,7 +13656,9 @@ func (n *PatternFieldName) End() int { return n.EndToken().End() }
 
 func (n *PatternFieldName) Length() int { return n.End() - n.Offset() }
 
-func (n *PatternFieldName) ChildEntities() []Entity {
+func (n *PatternFieldName) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *PatternFieldName) namedChildEntities() []Entity {
 	var es []Entity
 	if n.name != nil {
 		es = append(es, Entity{Name: "name", Token: n.name})
@@ -13446,6 +13758,10 @@ func (n *PatternVariableDeclaration) End() int { return n.EndToken().End() }
 func (n *PatternVariableDeclaration) Length() int { return n.End() - n.Offset() }
 
 func (n *PatternVariableDeclaration) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *PatternVariableDeclaration) namedChildEntities() []Entity {
 	var es []Entity
 	if n.documentationComment != nil {
 		es = append(es, Entity{Name: "documentationComment", Node: n.documentationComment})
@@ -13537,6 +13853,10 @@ func (n *PatternVariableDeclarationStatement) End() int { return n.EndToken().En
 func (n *PatternVariableDeclarationStatement) Length() int { return n.End() - n.Offset() }
 
 func (n *PatternVariableDeclarationStatement) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *PatternVariableDeclarationStatement) namedChildEntities() []Entity {
 	var es []Entity
 	if n.declaration != nil {
 		es = append(es, Entity{Name: "declaration", Node: n.declaration})
@@ -13625,7 +13945,9 @@ func (n *PostfixExpression) End() int { return n.EndToken().End() }
 
 func (n *PostfixExpression) Length() int { return n.End() - n.Offset() }
 
-func (n *PostfixExpression) ChildEntities() []Entity {
+func (n *PostfixExpression) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *PostfixExpression) namedChildEntities() []Entity {
 	var es []Entity
 	if n.operand != nil {
 		es = append(es, Entity{Name: "operand", Node: n.operand})
@@ -13725,7 +14047,9 @@ func (n *PrefixedIdentifier) End() int { return n.EndToken().End() }
 
 func (n *PrefixedIdentifier) Length() int { return n.End() - n.Offset() }
 
-func (n *PrefixedIdentifier) ChildEntities() []Entity {
+func (n *PrefixedIdentifier) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *PrefixedIdentifier) namedChildEntities() []Entity {
 	var es []Entity
 	if n.prefix != nil {
 		es = append(es, Entity{Name: "prefix", Node: n.prefix})
@@ -13814,7 +14138,9 @@ func (n *PrefixExpression) End() int { return n.EndToken().End() }
 
 func (n *PrefixExpression) Length() int { return n.End() - n.Offset() }
 
-func (n *PrefixExpression) ChildEntities() []Entity {
+func (n *PrefixExpression) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *PrefixExpression) namedChildEntities() []Entity {
 	var es []Entity
 	if n.operator != nil {
 		es = append(es, Entity{Name: "operator", Token: n.operator})
@@ -13914,6 +14240,10 @@ func (n *PrimaryConstructorBody) End() int { return n.EndToken().End() }
 func (n *PrimaryConstructorBody) Length() int { return n.End() - n.Offset() }
 
 func (n *PrimaryConstructorBody) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *PrimaryConstructorBody) namedChildEntities() []Entity {
 	var es []Entity
 	if n.documentationComment != nil {
 		es = append(es, Entity{Name: "documentationComment", Node: n.documentationComment})
@@ -14041,6 +14371,10 @@ func (n *PrimaryConstructorDeclaration) End() int { return n.EndToken().End() }
 func (n *PrimaryConstructorDeclaration) Length() int { return n.End() - n.Offset() }
 
 func (n *PrimaryConstructorDeclaration) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *PrimaryConstructorDeclaration) namedChildEntities() []Entity {
 	var es []Entity
 	if n.constKeyword != nil {
 		es = append(es, Entity{Name: "constKeyword", Token: n.constKeyword})
@@ -14110,6 +14444,10 @@ func (n *PrimaryConstructorName) End() int { return n.EndToken().End() }
 func (n *PrimaryConstructorName) Length() int { return n.End() - n.Offset() }
 
 func (n *PrimaryConstructorName) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *PrimaryConstructorName) namedChildEntities() []Entity {
 	var es []Entity
 	if n.period != nil {
 		es = append(es, Entity{Name: "period", Token: n.period})
@@ -14213,7 +14551,9 @@ func (n *PropertyAccess) End() int { return n.EndToken().End() }
 
 func (n *PropertyAccess) Length() int { return n.End() - n.Offset() }
 
-func (n *PropertyAccess) ChildEntities() []Entity {
+func (n *PropertyAccess) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *PropertyAccess) namedChildEntities() []Entity {
 	var es []Entity
 	if n.target != nil {
 		es = append(es, Entity{Name: "target", Node: n.target})
@@ -14305,7 +14645,9 @@ func (n *RecordLiteral) End() int { return n.EndToken().End() }
 
 func (n *RecordLiteral) Length() int { return n.End() - n.Offset() }
 
-func (n *RecordLiteral) ChildEntities() []Entity {
+func (n *RecordLiteral) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *RecordLiteral) namedChildEntities() []Entity {
 	var es []Entity
 	if n.constKeyword != nil {
 		es = append(es, Entity{Name: "constKeyword", Token: n.constKeyword})
@@ -14379,6 +14721,10 @@ func (n *RecordLiteralNamedField) End() int { return n.EndToken().End() }
 func (n *RecordLiteralNamedField) Length() int { return n.End() - n.Offset() }
 
 func (n *RecordLiteralNamedField) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *RecordLiteralNamedField) namedChildEntities() []Entity {
 	var es []Entity
 	if n.name != nil {
 		es = append(es, Entity{Name: "name", Token: n.name})
@@ -14446,7 +14792,9 @@ func (n *RecordPattern) End() int { return n.EndToken().End() }
 
 func (n *RecordPattern) Length() int { return n.End() - n.Offset() }
 
-func (n *RecordPattern) ChildEntities() []Entity {
+func (n *RecordPattern) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *RecordPattern) namedChildEntities() []Entity {
 	var es []Entity
 	if n.leftParenthesis != nil {
 		es = append(es, Entity{Name: "leftParenthesis", Token: n.leftParenthesis})
@@ -14529,7 +14877,9 @@ func (n *RecordTypeAnnotation) End() int { return n.EndToken().End() }
 
 func (n *RecordTypeAnnotation) Length() int { return n.End() - n.Offset() }
 
-func (n *RecordTypeAnnotation) ChildEntities() []Entity {
+func (n *RecordTypeAnnotation) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *RecordTypeAnnotation) namedChildEntities() []Entity {
 	var es []Entity
 	if n.leftParenthesis != nil {
 		es = append(es, Entity{Name: "leftParenthesis", Token: n.leftParenthesis})
@@ -14615,6 +14965,10 @@ func (n *RecordTypeAnnotationNamedField) End() int { return n.EndToken().End() }
 func (n *RecordTypeAnnotationNamedField) Length() int { return n.End() - n.Offset() }
 
 func (n *RecordTypeAnnotationNamedField) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *RecordTypeAnnotationNamedField) namedChildEntities() []Entity {
 	var es []Entity
 	for _, c := range n.metadata.elems {
 		es = append(es, Entity{Name: "metadata", Node: c})
@@ -14681,6 +15035,10 @@ func (n *RecordTypeAnnotationNamedFields) End() int { return n.EndToken().End() 
 func (n *RecordTypeAnnotationNamedFields) Length() int { return n.End() - n.Offset() }
 
 func (n *RecordTypeAnnotationNamedFields) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *RecordTypeAnnotationNamedFields) namedChildEntities() []Entity {
 	var es []Entity
 	if n.leftBracket != nil {
 		es = append(es, Entity{Name: "leftBracket", Token: n.leftBracket})
@@ -14759,6 +15117,10 @@ func (n *RecordTypeAnnotationPositionalField) End() int { return n.EndToken().En
 func (n *RecordTypeAnnotationPositionalField) Length() int { return n.End() - n.Offset() }
 
 func (n *RecordTypeAnnotationPositionalField) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *RecordTypeAnnotationPositionalField) namedChildEntities() []Entity {
 	var es []Entity
 	for _, c := range n.metadata.elems {
 		es = append(es, Entity{Name: "metadata", Node: c})
@@ -14851,6 +15213,10 @@ func (n *RedirectingConstructorInvocation) End() int { return n.EndToken().End()
 func (n *RedirectingConstructorInvocation) Length() int { return n.End() - n.Offset() }
 
 func (n *RedirectingConstructorInvocation) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *RedirectingConstructorInvocation) namedChildEntities() []Entity {
 	var es []Entity
 	if n.thisKeyword != nil {
 		es = append(es, Entity{Name: "thisKeyword", Token: n.thisKeyword})
@@ -15072,6 +15438,10 @@ func (n *RegularFormalParameter) End() int { return n.EndToken().End() }
 func (n *RegularFormalParameter) Length() int { return n.End() - n.Offset() }
 
 func (n *RegularFormalParameter) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *RegularFormalParameter) namedChildEntities() []Entity {
 	var es []Entity
 	if n.documentationComment != nil {
 		es = append(es, Entity{Name: "documentationComment", Node: n.documentationComment})
@@ -15173,7 +15543,9 @@ func (n *RelationalPattern) End() int { return n.EndToken().End() }
 
 func (n *RelationalPattern) Length() int { return n.End() - n.Offset() }
 
-func (n *RelationalPattern) ChildEntities() []Entity {
+func (n *RelationalPattern) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *RelationalPattern) namedChildEntities() []Entity {
 	var es []Entity
 	if n.operator != nil {
 		es = append(es, Entity{Name: "operator", Token: n.operator})
@@ -15242,7 +15614,9 @@ func (n *RestPatternElement) End() int { return n.EndToken().End() }
 
 func (n *RestPatternElement) Length() int { return n.End() - n.Offset() }
 
-func (n *RestPatternElement) ChildEntities() []Entity {
+func (n *RestPatternElement) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *RestPatternElement) namedChildEntities() []Entity {
 	var es []Entity
 	if n.operator != nil {
 		es = append(es, Entity{Name: "operator", Token: n.operator})
@@ -15310,7 +15684,9 @@ func (n *RethrowExpression) End() int { return n.EndToken().End() }
 
 func (n *RethrowExpression) Length() int { return n.End() - n.Offset() }
 
-func (n *RethrowExpression) ChildEntities() []Entity {
+func (n *RethrowExpression) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *RethrowExpression) namedChildEntities() []Entity {
 	var es []Entity
 	if n.rethrowKeyword != nil {
 		es = append(es, Entity{Name: "rethrowKeyword", Token: n.rethrowKeyword})
@@ -15371,7 +15747,9 @@ func (n *ReturnStatement) End() int { return n.EndToken().End() }
 
 func (n *ReturnStatement) Length() int { return n.End() - n.Offset() }
 
-func (n *ReturnStatement) ChildEntities() []Entity {
+func (n *ReturnStatement) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *ReturnStatement) namedChildEntities() []Entity {
 	var es []Entity
 	if n.returnKeyword != nil {
 		es = append(es, Entity{Name: "returnKeyword", Token: n.returnKeyword})
@@ -15422,7 +15800,9 @@ func (n *ScriptTag) End() int { return n.EndToken().End() }
 
 func (n *ScriptTag) Length() int { return n.End() - n.Offset() }
 
-func (n *ScriptTag) ChildEntities() []Entity {
+func (n *ScriptTag) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *ScriptTag) namedChildEntities() []Entity {
 	var es []Entity
 	if n.scriptTag != nil {
 		es = append(es, Entity{Name: "scriptTag", Token: n.scriptTag})
@@ -15521,7 +15901,9 @@ func (n *SetOrMapLiteral) End() int { return n.EndToken().End() }
 
 func (n *SetOrMapLiteral) Length() int { return n.End() - n.Offset() }
 
-func (n *SetOrMapLiteral) ChildEntities() []Entity {
+func (n *SetOrMapLiteral) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *SetOrMapLiteral) namedChildEntities() []Entity {
 	var es []Entity
 	if n.constKeyword != nil {
 		es = append(es, Entity{Name: "constKeyword", Token: n.constKeyword})
@@ -15590,7 +15972,9 @@ func (n *ShowCombinator) End() int { return n.EndToken().End() }
 
 func (n *ShowCombinator) Length() int { return n.End() - n.Offset() }
 
-func (n *ShowCombinator) ChildEntities() []Entity {
+func (n *ShowCombinator) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *ShowCombinator) namedChildEntities() []Entity {
 	var es []Entity
 	if n.keyword != nil {
 		es = append(es, Entity{Name: "keyword", Token: n.keyword})
@@ -15661,7 +16045,9 @@ func (n *SimpleIdentifier) End() int { return n.EndToken().End() }
 
 func (n *SimpleIdentifier) Length() int { return n.End() - n.Offset() }
 
-func (n *SimpleIdentifier) ChildEntities() []Entity {
+func (n *SimpleIdentifier) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *SimpleIdentifier) namedChildEntities() []Entity {
 	var es []Entity
 	if n.token != nil {
 		es = append(es, Entity{Name: "token", Token: n.token})
@@ -15732,7 +16118,9 @@ func (n *SimpleStringLiteral) End() int { return n.EndToken().End() }
 
 func (n *SimpleStringLiteral) Length() int { return n.End() - n.Offset() }
 
-func (n *SimpleStringLiteral) ChildEntities() []Entity {
+func (n *SimpleStringLiteral) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *SimpleStringLiteral) namedChildEntities() []Entity {
 	var es []Entity
 	if n.literal != nil {
 		es = append(es, Entity{Name: "literal", Token: n.literal})
@@ -15789,7 +16177,9 @@ func (n *SpreadElement) End() int { return n.EndToken().End() }
 
 func (n *SpreadElement) Length() int { return n.End() - n.Offset() }
 
-func (n *SpreadElement) ChildEntities() []Entity {
+func (n *SpreadElement) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *SpreadElement) namedChildEntities() []Entity {
 	var es []Entity
 	if n.spreadOperator != nil {
 		es = append(es, Entity{Name: "spreadOperator", Token: n.spreadOperator})
@@ -15869,7 +16259,9 @@ func (n *StringInterpolation) End() int { return n.EndToken().End() }
 
 func (n *StringInterpolation) Length() int { return n.End() - n.Offset() }
 
-func (n *StringInterpolation) ChildEntities() []Entity {
+func (n *StringInterpolation) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *StringInterpolation) namedChildEntities() []Entity {
 	var es []Entity
 	for _, c := range n.elements.elems {
 		es = append(es, Entity{Name: "elements", Node: c})
@@ -15948,6 +16340,10 @@ func (n *SuperConstructorInvocation) End() int { return n.EndToken().End() }
 func (n *SuperConstructorInvocation) Length() int { return n.End() - n.Offset() }
 
 func (n *SuperConstructorInvocation) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *SuperConstructorInvocation) namedChildEntities() []Entity {
 	var es []Entity
 	if n.superKeyword != nil {
 		es = append(es, Entity{Name: "superKeyword", Token: n.superKeyword})
@@ -16025,7 +16421,9 @@ func (n *SuperExpression) End() int { return n.EndToken().End() }
 
 func (n *SuperExpression) Length() int { return n.End() - n.Offset() }
 
-func (n *SuperExpression) ChildEntities() []Entity {
+func (n *SuperExpression) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *SuperExpression) namedChildEntities() []Entity {
 	var es []Entity
 	if n.superKeyword != nil {
 		es = append(es, Entity{Name: "superKeyword", Token: n.superKeyword})
@@ -16214,7 +16612,9 @@ func (n *SuperFormalParameter) End() int { return n.EndToken().End() }
 
 func (n *SuperFormalParameter) Length() int { return n.End() - n.Offset() }
 
-func (n *SuperFormalParameter) ChildEntities() []Entity {
+func (n *SuperFormalParameter) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *SuperFormalParameter) namedChildEntities() []Entity {
 	var es []Entity
 	if n.documentationComment != nil {
 		es = append(es, Entity{Name: "documentationComment", Node: n.documentationComment})
@@ -16338,7 +16738,9 @@ func (n *SwitchCase) End() int { return n.EndToken().End() }
 
 func (n *SwitchCase) Length() int { return n.End() - n.Offset() }
 
-func (n *SwitchCase) ChildEntities() []Entity {
+func (n *SwitchCase) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *SwitchCase) namedChildEntities() []Entity {
 	var es []Entity
 	for _, c := range n.labels.elems {
 		es = append(es, Entity{Name: "labels", Node: c})
@@ -16421,7 +16823,9 @@ func (n *SwitchDefault) End() int { return n.EndToken().End() }
 
 func (n *SwitchDefault) Length() int { return n.End() - n.Offset() }
 
-func (n *SwitchDefault) ChildEntities() []Entity {
+func (n *SwitchDefault) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *SwitchDefault) namedChildEntities() []Entity {
 	var es []Entity
 	for _, c := range n.labels.elems {
 		es = append(es, Entity{Name: "labels", Node: c})
@@ -16505,7 +16909,9 @@ func (n *SwitchExpressionCase) End() int { return n.EndToken().End() }
 
 func (n *SwitchExpressionCase) Length() int { return n.End() - n.Offset() }
 
-func (n *SwitchExpressionCase) ChildEntities() []Entity {
+func (n *SwitchExpressionCase) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *SwitchExpressionCase) namedChildEntities() []Entity {
 	var es []Entity
 	if n.guardedPattern != nil {
 		es = append(es, Entity{Name: "guardedPattern", Node: n.guardedPattern})
@@ -16614,7 +17020,9 @@ func (n *SwitchExpression) End() int { return n.EndToken().End() }
 
 func (n *SwitchExpression) Length() int { return n.End() - n.Offset() }
 
-func (n *SwitchExpression) ChildEntities() []Entity {
+func (n *SwitchExpression) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *SwitchExpression) namedChildEntities() []Entity {
 	var es []Entity
 	if n.switchKeyword != nil {
 		es = append(es, Entity{Name: "switchKeyword", Token: n.switchKeyword})
@@ -16714,7 +17122,9 @@ func (n *SwitchPatternCase) End() int { return n.EndToken().End() }
 
 func (n *SwitchPatternCase) Length() int { return n.End() - n.Offset() }
 
-func (n *SwitchPatternCase) ChildEntities() []Entity {
+func (n *SwitchPatternCase) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *SwitchPatternCase) namedChildEntities() []Entity {
 	var es []Entity
 	for _, c := range n.labels.elems {
 		es = append(es, Entity{Name: "labels", Node: c})
@@ -16813,7 +17223,9 @@ func (n *SwitchStatement) End() int { return n.EndToken().End() }
 
 func (n *SwitchStatement) Length() int { return n.End() - n.Offset() }
 
-func (n *SwitchStatement) ChildEntities() []Entity {
+func (n *SwitchStatement) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *SwitchStatement) namedChildEntities() []Entity {
 	var es []Entity
 	if n.switchKeyword != nil {
 		es = append(es, Entity{Name: "switchKeyword", Token: n.switchKeyword})
@@ -16905,7 +17317,9 @@ func (n *SymbolLiteral) End() int { return n.EndToken().End() }
 
 func (n *SymbolLiteral) Length() int { return n.End() - n.Offset() }
 
-func (n *SymbolLiteral) ChildEntities() []Entity {
+func (n *SymbolLiteral) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *SymbolLiteral) namedChildEntities() []Entity {
 	var es []Entity
 	if n.poundSign != nil {
 		es = append(es, Entity{Name: "poundSign", Token: n.poundSign})
@@ -16969,7 +17383,9 @@ func (n *ThisExpression) End() int { return n.EndToken().End() }
 
 func (n *ThisExpression) Length() int { return n.End() - n.Offset() }
 
-func (n *ThisExpression) ChildEntities() []Entity {
+func (n *ThisExpression) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *ThisExpression) namedChildEntities() []Entity {
 	var es []Entity
 	if n.thisKeyword != nil {
 		es = append(es, Entity{Name: "thisKeyword", Token: n.thisKeyword})
@@ -17044,7 +17460,9 @@ func (n *ThrowExpression) End() int { return n.EndToken().End() }
 
 func (n *ThrowExpression) Length() int { return n.End() - n.Offset() }
 
-func (n *ThrowExpression) ChildEntities() []Entity {
+func (n *ThrowExpression) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *ThrowExpression) namedChildEntities() []Entity {
 	var es []Entity
 	if n.throwKeyword != nil {
 		es = append(es, Entity{Name: "throwKeyword", Token: n.throwKeyword})
@@ -17155,6 +17573,10 @@ func (n *TopLevelVariableDeclaration) End() int { return n.EndToken().End() }
 func (n *TopLevelVariableDeclaration) Length() int { return n.End() - n.Offset() }
 
 func (n *TopLevelVariableDeclaration) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *TopLevelVariableDeclaration) namedChildEntities() []Entity {
 	var es []Entity
 	if n.documentationComment != nil {
 		es = append(es, Entity{Name: "documentationComment", Node: n.documentationComment})
@@ -17271,7 +17693,9 @@ func (n *TryStatement) End() int { return n.EndToken().End() }
 
 func (n *TryStatement) Length() int { return n.End() - n.Offset() }
 
-func (n *TryStatement) ChildEntities() []Entity {
+func (n *TryStatement) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *TryStatement) namedChildEntities() []Entity {
 	var es []Entity
 	if n.tryKeyword != nil {
 		es = append(es, Entity{Name: "tryKeyword", Token: n.tryKeyword})
@@ -17343,7 +17767,9 @@ func (n *TypeArgumentList) End() int { return n.EndToken().End() }
 
 func (n *TypeArgumentList) Length() int { return n.End() - n.Offset() }
 
-func (n *TypeArgumentList) ChildEntities() []Entity {
+func (n *TypeArgumentList) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *TypeArgumentList) namedChildEntities() []Entity {
 	var es []Entity
 	if n.leftBracket != nil {
 		es = append(es, Entity{Name: "leftBracket", Token: n.leftBracket})
@@ -17425,7 +17851,9 @@ func (n *TypeLiteral) End() int { return n.EndToken().End() }
 
 func (n *TypeLiteral) Length() int { return n.End() - n.Offset() }
 
-func (n *TypeLiteral) ChildEntities() []Entity {
+func (n *TypeLiteral) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *TypeLiteral) namedChildEntities() []Entity {
 	var es []Entity
 	if n.type_ != nil {
 		es = append(es, Entity{Name: "type", Node: n.type_})
@@ -17530,7 +17958,9 @@ func (n *TypeParameter) End() int { return n.EndToken().End() }
 
 func (n *TypeParameter) Length() int { return n.End() - n.Offset() }
 
-func (n *TypeParameter) ChildEntities() []Entity {
+func (n *TypeParameter) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *TypeParameter) namedChildEntities() []Entity {
 	var es []Entity
 	if n.documentationComment != nil {
 		es = append(es, Entity{Name: "documentationComment", Node: n.documentationComment})
@@ -17605,7 +18035,9 @@ func (n *TypeParameterList) End() int { return n.EndToken().End() }
 
 func (n *TypeParameterList) Length() int { return n.End() - n.Offset() }
 
-func (n *TypeParameterList) ChildEntities() []Entity {
+func (n *TypeParameterList) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *TypeParameterList) namedChildEntities() []Entity {
 	var es []Entity
 	if n.leftBracket != nil {
 		es = append(es, Entity{Name: "leftBracket", Token: n.leftBracket})
@@ -17709,7 +18141,9 @@ func (n *VariableDeclaration) End() int { return n.EndToken().End() }
 
 func (n *VariableDeclaration) Length() int { return n.End() - n.Offset() }
 
-func (n *VariableDeclaration) ChildEntities() []Entity {
+func (n *VariableDeclaration) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *VariableDeclaration) namedChildEntities() []Entity {
 	var es []Entity
 	if n.documentationComment != nil {
 		es = append(es, Entity{Name: "documentationComment", Node: n.documentationComment})
@@ -17843,6 +18277,10 @@ func (n *VariableDeclarationList) End() int { return n.EndToken().End() }
 func (n *VariableDeclarationList) Length() int { return n.End() - n.Offset() }
 
 func (n *VariableDeclarationList) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *VariableDeclarationList) namedChildEntities() []Entity {
 	var es []Entity
 	if n.documentationComment != nil {
 		es = append(es, Entity{Name: "documentationComment", Node: n.documentationComment})
@@ -17929,6 +18367,10 @@ func (n *VariableDeclarationStatement) End() int { return n.EndToken().End() }
 func (n *VariableDeclarationStatement) Length() int { return n.End() - n.Offset() }
 
 func (n *VariableDeclarationStatement) ChildEntities() []Entity {
+	return sourceOrdered(n.namedChildEntities())
+}
+
+func (n *VariableDeclarationStatement) namedChildEntities() []Entity {
 	var es []Entity
 	if n.variables != nil {
 		es = append(es, Entity{Name: "variables", Node: n.variables})
@@ -17990,7 +18432,9 @@ func (n *WhenClause) End() int { return n.EndToken().End() }
 
 func (n *WhenClause) Length() int { return n.End() - n.Offset() }
 
-func (n *WhenClause) ChildEntities() []Entity {
+func (n *WhenClause) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *WhenClause) namedChildEntities() []Entity {
 	var es []Entity
 	if n.whenKeyword != nil {
 		es = append(es, Entity{Name: "whenKeyword", Token: n.whenKeyword})
@@ -18076,7 +18520,9 @@ func (n *WhileStatement) End() int { return n.EndToken().End() }
 
 func (n *WhileStatement) Length() int { return n.End() - n.Offset() }
 
-func (n *WhileStatement) ChildEntities() []Entity {
+func (n *WhileStatement) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *WhileStatement) namedChildEntities() []Entity {
 	var es []Entity
 	if n.whileKeyword != nil {
 		es = append(es, Entity{Name: "whileKeyword", Token: n.whileKeyword})
@@ -18165,7 +18611,9 @@ func (n *WildcardPattern) End() int { return n.EndToken().End() }
 
 func (n *WildcardPattern) Length() int { return n.End() - n.Offset() }
 
-func (n *WildcardPattern) ChildEntities() []Entity {
+func (n *WildcardPattern) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *WildcardPattern) namedChildEntities() []Entity {
 	var es []Entity
 	if n.keyword != nil {
 		es = append(es, Entity{Name: "keyword", Token: n.keyword})
@@ -18223,7 +18671,9 @@ func (n *WithClause) End() int { return n.EndToken().End() }
 
 func (n *WithClause) Length() int { return n.End() - n.Offset() }
 
-func (n *WithClause) ChildEntities() []Entity {
+func (n *WithClause) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *WithClause) namedChildEntities() []Entity {
 	var es []Entity
 	if n.withKeyword != nil {
 		es = append(es, Entity{Name: "withKeyword", Token: n.withKeyword})
@@ -18294,7 +18744,9 @@ func (n *YieldStatement) End() int { return n.EndToken().End() }
 
 func (n *YieldStatement) Length() int { return n.End() - n.Offset() }
 
-func (n *YieldStatement) ChildEntities() []Entity {
+func (n *YieldStatement) ChildEntities() []Entity { return sourceOrdered(n.namedChildEntities()) }
+
+func (n *YieldStatement) namedChildEntities() []Entity {
 	var es []Entity
 	if n.yieldKeyword != nil {
 		es = append(es, Entity{Name: "yieldKeyword", Token: n.yieldKeyword})

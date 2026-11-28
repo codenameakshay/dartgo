@@ -32,5 +32,5 @@ func (n *FormalParameterList) ChildEntities() []Entity {
 	if n.rightDelimiter != nil {
 		es = append(es, Entity{Name: "rightDelimiter", Token: n.rightDelimiter})
 	}
-	return append(es, Entity{Name: "rightParenthesis", Token: n.rightParenthesis})
+	return sourceOrdered(append(es, Entity{Name: "rightParenthesis", Token: n.rightParenthesis}))
 }

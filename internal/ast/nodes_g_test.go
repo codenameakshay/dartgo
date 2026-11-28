@@ -1333,17 +1333,20 @@ func dummyOfKind(k NodeKind, full bool) Node {
 	panic("unknown kind")
 }
 
-// TestChildEntitiesOrder checks, for every node kind, that the children are
-// reported in the order the analyzer annotates and that each child's parent is
-// the node.
-func TestChildEntitiesOrder(t *testing.T) {
+// TestNamedChildEntities checks that the grammar order matches the analyzer and
+// that each child's parent is the node. Dummy offsets do not follow that order.
+func TestNamedChildEntities(t *testing.T) {
 	for _, k := range NodeKinds {
 		n := dummyOfKind(k, true)
 		if n.NodeKind() != k {
 			t.Fatalf("%v: dummy has kind %v", k, n.NodeKind())
 		}
+		children, ok := n.(interface{ namedChildEntities() []Entity })
+		if !ok {
+			continue
+		}
 		var got []string
-		for _, e := range n.ChildEntities() {
+		for _, e := range children.namedChildEntities() {
 			if len(got) == 0 || got[len(got)-1] != e.Name {
 				got = append(got, e.Name)
 			}
