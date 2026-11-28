@@ -128,7 +128,7 @@ func (this *assignmentExpressionResolverObj) _checkForInvalidAssignment(writeTyp
 	if this.self._typeSystem().IsAssignableTo(rightType, writeType, strictCasts) {
 		return
 	}
-	if rtIs[RecordTypeImpl](writeType) && len(rtConvSlice[RecordTypePositionalFieldImpl, RecordTypePositionalField](writeType.(RecordTypeImpl).PositionalFields())) == 1 && !(rtIs[RecordType](rightType)) && rtIs[ParenthesizedExpressionImpl](right) {
+	if rtIs[RecordTypeImpl](writeType) && len(writeType.(RecordTypeImpl).PositionalFields()) == 1 && !(rtIs[RecordType](rightType)) && rtIs[ParenthesizedExpressionImpl](right) {
 		var field RecordTypePositionalFieldImpl = rtFirst(rtConvSlice[RecordTypePositionalFieldImpl, RecordTypePositionalField](writeType.(RecordTypeImpl).PositionalFields()))
 		if this.self._typeSystem().IsAssignableTo(field.Type().(TypeImpl), rightType, strictCasts) {
 			LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), droppedDiagnostic.At(right.(ParenthesizedExpressionImpl)))

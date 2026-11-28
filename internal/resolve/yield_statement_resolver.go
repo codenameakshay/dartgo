@@ -96,7 +96,7 @@ func (this *yieldStatementResolverObj) _checkForYieldOfInvalidType(bodyContext B
 				return this.self._typeProvider().StreamElement().(ClassElementImpl)
 			}()))
 			if imposedSequenceType != nil {
-				var imposedValueType TypeImpl = rtConvSlice[TypeImpl, DartType](imposedSequenceType.TypeArguments())[0]
+				var imposedValueType TypeImpl = any(imposedSequenceType.TypeArguments()[0]).(TypeImpl)
 				if !this.self._typeSystem().IsAssignableTo(expressionType, imposedValueType, this.f__resolver.AnalysisOptions().StrictCasts()) {
 					LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), YieldOfInvalidType.WithArguments()(expressionType, imposedValueType).At(expression))
 					return

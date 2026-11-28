@@ -546,7 +546,8 @@ func (this *inheritanceManager3Obj) _getInterfaceClass(element InterfaceElementI
 		superImplemented = append(superImplemented, implemented)
 	}
 	var mixinsConflicts [][]Conflict
-	for _, mixin := range rtConvSlice[InterfaceTypeImpl, InterfaceType](element.Mixins()) {
+	for _, _cv1 := range element.Mixins() {
+		mixin := any(_cv1).(InterfaceTypeImpl)
 		var mixinElement InterfaceElementImpl = mixin.Element().(InterfaceElementImpl)
 		var substitution MapSubstitution = Substitution_fromInterfaceType(mixin)
 		var mixinInterface Interface = this.self.GetInterface(mixinElement)
@@ -598,7 +599,8 @@ func (this *inheritanceManager3Obj) _getInterfaceClass(element InterfaceElementI
 		this.self._addMixinMembers(implemented, mixinInterface, substitution)
 		superImplemented = append(superImplemented, implemented)
 	}
-	for _, interface_ := range rtConvSlice[InterfaceTypeImpl, InterfaceType](element.Interfaces()) {
+	for _, _cv2 := range element.Interfaces() {
+		interface_ := any(_cv2).(InterfaceTypeImpl)
 		this.self._addCandidates(this.self.GetInterface(interface_.Element().(InterfaceElementImpl)), namedCandidates, Substitution_fromInterfaceType(interface_))
 	}
 	implemented = rtHashMapCopy(implemented)
@@ -676,7 +678,8 @@ func (this *inheritanceManager3Obj) _getInterfaceExtensionType(element Extension
 	var implemented *rtHashMap[Name, InternalExecutableElement] = rtHashMapCopy(declared)
 	var extensionCandidates *rtHashMap[Name, _ExtensionTypeCandidates] = rtNewHashMap[Name, _ExtensionTypeCandidates]()
 	var notExtensionCandidates *rtHashMap[Name, _ExtensionTypeCandidates] = rtNewHashMap[Name, _ExtensionTypeCandidates]()
-	for _, interface_ := range rtConvSlice[InterfaceTypeImpl, InterfaceType](element.Interfaces()) {
+	for _, _cv3 := range element.Interfaces() {
+		interface_ := any(_cv3).(InterfaceTypeImpl)
 		var substitution MapSubstitution = Substitution_fromInterfaceType(interface_)
 		for _, entry := range this.self.GetInterface(interface_.Element().(InterfaceElementImpl)).Map().Entries() {
 			var name Name = entry.Key
@@ -761,9 +764,9 @@ func (this *inheritanceManager3Obj) _getInterfaceExtensionType(element Extension
 	}
 	for _, member := range func() []ExecutableElementImpl {
 		var _l314 []ExecutableElementImpl
-		_l314 = append(_l314, rtConvSlice[ExecutableElementImpl, MethodElementImpl](rtConvSlice[MethodElementImpl, MethodElement](element.Methods()))...)
-		_l314 = append(_l314, rtConvSlice[ExecutableElementImpl, GetterElementImpl](rtConvSlice[GetterElementImpl, GetterElement](element.Getters()))...)
-		_l314 = append(_l314, rtConvSlice[ExecutableElementImpl, SetterElementImpl](rtConvSlice[SetterElementImpl, SetterElement](element.Setters()))...)
+		_l314 = append(_l314, rtConvSlice[ExecutableElementImpl, MethodElement](element.Methods())...)
+		_l314 = append(_l314, rtConvSlice[ExecutableElementImpl, GetterElement](element.Getters())...)
+		_l314 = append(_l314, rtConvSlice[ExecutableElementImpl, SetterElement](element.Setters())...)
 		return _l314
 	}() {
 		if !member.IsStatic() {
@@ -853,7 +856,8 @@ func (this *inheritanceManager3Obj) _getInterfaceExtensionType(element Extension
 
 func (this *inheritanceManager3Obj) _getInterfaceMixin(element MixinElementImpl) Interface {
 	var superCandidates *rtHashMap[Name, []InternalExecutableElement] = rtNewHashMap[Name, []InternalExecutableElement]()
-	for _, constraint := range rtConvSlice[InterfaceTypeImpl, InterfaceType](element.SuperclassConstraints()) {
+	for _, _cv4 := range element.SuperclassConstraints() {
+		constraint := any(_cv4).(InterfaceTypeImpl)
 		var substitution MapSubstitution = Substitution_fromInterfaceType(constraint)
 		var interfaceObj Interface = this.self.GetInterface(constraint.Element().(InterfaceElementImpl))
 		this.self._addCandidates(interfaceObj, superCandidates, substitution)
@@ -861,7 +865,8 @@ func (this *inheritanceManager3Obj) _getInterfaceMixin(element MixinElementImpl)
 	var superInterface *rtHashMap[Name, InternalExecutableElement] = rtNewHashMap[Name, InternalExecutableElement]()
 	var superConflicts []Conflict = this.self._findMostSpecificFromNamedCandidates(element, superInterface, superCandidates)
 	var interfaceCandidates *rtHashMap[Name, []InternalExecutableElement] = rtHashMapCopy(superCandidates)
-	for _, interface_ := range rtConvSlice[InterfaceTypeImpl, InterfaceType](element.Interfaces()) {
+	for _, _cv5 := range element.Interfaces() {
+		interface_ := any(_cv5).(InterfaceTypeImpl)
 		this.self._addCandidates(this.self.GetInterface(interface_.Element().(InterfaceElementImpl)), interfaceCandidates, Substitution_fromInterfaceType(interface_))
 	}
 	var declared *rtHashMap[Name, InternalExecutableElement] = InheritanceManager3__getTypeMembers(element)

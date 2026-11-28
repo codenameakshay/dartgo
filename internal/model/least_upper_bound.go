@@ -86,17 +86,20 @@ func (this *interfaceLeastUpperBoundHelperObj) _addSuperinterfaces(set *rtHashSe
 	if rtIs[ExtensionTypeElement](type_.(InterfaceTypeImpl).Element().(InterfaceElementImpl)) {
 		set.Add(this.f_typeSystem.ObjectQuestion())
 	}
-	for _, interface_ := range rtConvSlice[InterfaceTypeImpl, InterfaceType](type_.(InterfaceTypeImpl).Interfaces()) {
+	for _, _cv1 := range type_.(InterfaceTypeImpl).Interfaces() {
+		interface_ := any(_cv1).(InterfaceTypeImpl)
 		if set.Add(interface_) {
 			this.self._addSuperinterfaces(set, interface_)
 		}
 	}
-	for _, mixin := range rtConvSlice[InterfaceTypeImpl, InterfaceType](type_.(InterfaceTypeImpl).Mixins()) {
+	for _, _cv2 := range type_.(InterfaceTypeImpl).Mixins() {
+		mixin := any(_cv2).(InterfaceTypeImpl)
 		if set.Add(mixin) {
 			this.self._addSuperinterfaces(set, mixin)
 		}
 	}
-	for _, constraint := range rtConvSlice[InterfaceTypeImpl, InterfaceType](type_.(InterfaceTypeImpl).SuperclassConstraints()) {
+	for _, _cv3 := range type_.(InterfaceTypeImpl).SuperclassConstraints() {
+		constraint := any(_cv3).(InterfaceTypeImpl)
 		if set.Add(constraint) {
 			this.self._addSuperinterfaces(set, constraint)
 		}
@@ -535,25 +538,25 @@ func (this *leastUpperBoundHelperObj) _functionType(f FunctionTypeImpl, g Functi
 func (this *leastUpperBoundHelperObj) _futureOr(T1 TypeImpl, T2 TypeImpl) TypeImpl {
 	var T1_futureOr TypeImpl = func() TypeImpl {
 		if rtIs[InterfaceTypeImpl](T1) && T1.(InterfaceTypeImpl).IsDartAsyncFutureOr() {
-			return rtConvSlice[TypeImpl, DartType](T1.(InterfaceTypeImpl).TypeArguments())[0]
+			return any(T1.(InterfaceTypeImpl).TypeArguments()[0]).(TypeImpl)
 		}
 		return nil
 	}()
 	var T1_future TypeImpl = func() TypeImpl {
 		if rtIs[InterfaceTypeImpl](T1) && T1.(InterfaceTypeImpl).IsDartAsyncFuture() {
-			return rtConvSlice[TypeImpl, DartType](T1.(InterfaceTypeImpl).TypeArguments())[0]
+			return any(T1.(InterfaceTypeImpl).TypeArguments()[0]).(TypeImpl)
 		}
 		return nil
 	}()
 	var T2_futureOr TypeImpl = func() TypeImpl {
 		if rtIs[InterfaceTypeImpl](T2) && T2.(InterfaceTypeImpl).IsDartAsyncFutureOr() {
-			return rtConvSlice[TypeImpl, DartType](T2.(InterfaceTypeImpl).TypeArguments())[0]
+			return any(T2.(InterfaceTypeImpl).TypeArguments()[0]).(TypeImpl)
 		}
 		return nil
 	}()
 	var T2_future TypeImpl = func() TypeImpl {
 		if rtIs[InterfaceTypeImpl](T2) && T2.(InterfaceTypeImpl).IsDartAsyncFuture() {
-			return rtConvSlice[TypeImpl, DartType](T2.(InterfaceTypeImpl).TypeArguments())[0]
+			return any(T2.(InterfaceTypeImpl).TypeArguments()[0]).(TypeImpl)
 		}
 		return nil
 	}()

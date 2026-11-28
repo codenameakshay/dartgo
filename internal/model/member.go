@@ -58,7 +58,7 @@ func (this *substitutedConstructorElementImplObj) FirstFragmentLocation() FirstF
 }
 
 func (this *substitutedConstructorElementImplObj) Fragments() []Fragment {
-	return rtConvSlice[Fragment, ConstructorFragmentImpl](rtConvSlice[ConstructorFragmentImpl, Fragment](this.self.BaseElement().(ConstructorElementImpl).Fragments()))
+	return rtConvSlice[Fragment, Fragment](this.self.BaseElement().(ConstructorElementImpl).Fragments())
 }
 
 func (this *substitutedConstructorElementImplObj) IsConst() bool {
@@ -301,7 +301,7 @@ func (this *substitutedExecutableElementImplObj) Children() []Element {
 	return func() []Element {
 		var _l350 []Element
 		_l350 = append(_l350, rtConvSlice[Element, TypeParameterElementImpl](this.f_typeParameters)...)
-		_l350 = append(_l350, rtConvSlice[Element, InternalFormalParameterElement](rtConvSlice[InternalFormalParameterElement, FormalParameterElement](this.self.FormalParameters()))...)
+		_l350 = append(_l350, rtConvSlice[Element, FormalParameterElement](this.self.FormalParameters())...)
 		return _l350
 	}()
 }
@@ -322,7 +322,7 @@ func (this *substitutedExecutableElementImplObj) FormalParameters() []FormalPara
 }
 
 func (this *substitutedExecutableElementImplObj) Fragments() []Fragment {
-	return rtConvSlice[Fragment, ExecutableFragmentImpl](rtConvSlice[ExecutableFragmentImpl, Fragment](this.self.BaseElement().(ExecutableElementImpl).Fragments()))
+	return rtConvSlice[Fragment, Fragment](this.self.BaseElement().(ExecutableElementImpl).Fragments())
 }
 
 func (this *substitutedExecutableElementImplObj) HasImplicitReturnType() bool {
@@ -472,7 +472,7 @@ func (this *substitutedFieldElementImplObj) FirstFragment() Fragment {
 }
 
 func (this *substitutedFieldElementImplObj) Fragments() []Fragment {
-	return rtConvSlice[Fragment, FieldFragmentImpl](rtConvSlice[FieldFragmentImpl, Fragment](this.self.BaseElement().(FieldElementImpl).Fragments()))
+	return rtConvSlice[Fragment, Fragment](this.self.BaseElement().(FieldElementImpl).Fragments())
 }
 
 func (this *substitutedFieldElementImplObj) Getter() GetterElement {
@@ -701,7 +701,7 @@ func (this *substitutedFormalParameterElementImplObj) FirstFragment() Fragment {
 }
 
 func (this *substitutedFormalParameterElementImplObj) Fragments() []Fragment {
-	return rtConvSlice[Fragment, FormalParameterFragmentImpl](rtConvSlice[FormalParameterFragmentImpl, Fragment](this.self.BaseElement().(FormalParameterElementImpl).Fragments()))
+	return rtConvSlice[Fragment, Fragment](this.self.BaseElement().(FormalParameterElementImpl).Fragments())
 }
 
 func (this *substitutedFormalParameterElementImplObj) HasDefaultValue() bool {
@@ -842,7 +842,7 @@ func (this *substitutedGetterElementImplObj) FirstFragment() Fragment {
 }
 
 func (this *substitutedGetterElementImplObj) Fragments() []Fragment {
-	return rtConvSlice[Fragment, GetterFragmentImpl](rtConvSlice[GetterFragmentImpl, Fragment](this.self.BaseElement().(GetterElementImpl).Fragments()))
+	return rtConvSlice[Fragment, Fragment](this.self.BaseElement().(GetterElementImpl).Fragments())
 }
 
 func (this *substitutedGetterElementImplObj) NonSynthetic() Element {
@@ -911,7 +911,7 @@ func (this *substitutedMethodElementImplObj) FirstFragment() Fragment {
 }
 
 func (this *substitutedMethodElementImplObj) Fragments() []Fragment {
-	return rtConvSlice[Fragment, MethodFragmentImpl](rtConvSlice[MethodFragmentImpl, Fragment](this.self.BaseElement().(MethodElementImpl).Fragments()))
+	return rtConvSlice[Fragment, Fragment](this.self.BaseElement().(MethodElementImpl).Fragments())
 }
 
 func (this *substitutedMethodElementImplObj) IsOperator() bool {
@@ -1068,7 +1068,7 @@ func (this *substitutedSetterElementImplObj) FirstFragment() Fragment {
 }
 
 func (this *substitutedSetterElementImplObj) Fragments() []Fragment {
-	return rtConvSlice[Fragment, SetterFragmentImpl](rtConvSlice[SetterFragmentImpl, Fragment](this.self.BaseElement().(SetterElementImpl).Fragments()))
+	return rtConvSlice[Fragment, Fragment](this.self.BaseElement().(SetterElementImpl).Fragments())
 }
 
 func (this *substitutedSetterElementImplObj) NonSynthetic() Element {

@@ -236,7 +236,7 @@ func (this *libraryBuilderObj) BuildClassSyntheticConstructors() {
 		if classElement.(ClassElementImpl).IsMixinApplication() {
 			continue
 		}
-		if len(rtConvSlice[ConstructorElementImpl, ConstructorElement](classElement.(ClassElementImpl).Constructors())) > 0 {
+		if len(classElement.(ClassElementImpl).Constructors()) > 0 {
 			continue
 		}
 		var fragment ConstructorFragmentImpl = NewConstructorFragmentImpl("new")
@@ -282,7 +282,8 @@ func (this *libraryBuilderObj) BuildEnumChildren() {
 func (this *libraryBuilderObj) BuildEnumSyntheticConstructors() {
 	var hasConstructor func(enumElement EnumElementImpl) bool
 	hasConstructor = func(enumElement EnumElementImpl) bool {
-		for _, constructor := range rtConvSlice[ConstructorElementImpl, ConstructorElement](enumElement.Constructors()) {
+		for _, _cv1 := range enumElement.Constructors() {
+			constructor := any(_cv1).(ConstructorElementImpl)
 			if constructor.IsGenerative() || rtPtrEq(constructor.Name(), "new") {
 				return true
 			}
@@ -290,7 +291,8 @@ func (this *libraryBuilderObj) BuildEnumSyntheticConstructors() {
 		return false
 	}
 	_ = hasConstructor
-	for _, enumElement := range rtConvSlice[EnumElementImpl, EnumElement](this.f_element.Enums()) {
+	for _, _cv2 := range this.f_element.Enums() {
+		enumElement := any(_cv2).(EnumElementImpl)
 		if hasConstructor(enumElement) {
 			continue
 		}
@@ -394,7 +396,8 @@ func (this *libraryBuilderObj) ResolveConstructorFieldFormals() {
 		if rtIs[ClassElementImpl](interfaceElement.(InterfaceElementImpl)) && interfaceElement.(ClassElementImpl).IsMixinApplication() {
 			continue
 		}
-		for _, constructor := range rtConvSlice[ConstructorElementImpl, ConstructorElement](interfaceElement.(InterfaceElementImpl).Constructors()) {
+		for _, _cv3 := range interfaceElement.(InterfaceElementImpl).Constructors() {
+			constructor := any(_cv3).(ConstructorElementImpl)
 			for _, parameter := range constructor.FormalParametersIncludingRecovery() {
 				if rtIs[FieldFormalParameterElementImpl](parameter) {
 					parameter.(FieldFormalParameterElementImpl).SetField(rtAsNil[FieldElementImpl](interfaceElement.(InterfaceElementImpl).GetField(func() string {
@@ -424,7 +427,8 @@ func (this *libraryBuilderObj) ResolveTypes(nodesToBuildType NodesToBuildType) {
 func (this *libraryBuilderObj) SetDefaultSupertypes() {
 	var shouldResetClassHierarchies bool = false
 	var objectType InterfaceTypeImpl = this.f_element.TypeProvider().(TypeProviderImpl).ObjectType().(InterfaceTypeImpl)
-	for _, classElement := range rtConvSlice[ClassElementImpl, ClassElement](this.f_element.Classes()) {
+	for _, _cv4 := range this.f_element.Classes() {
+		classElement := any(_cv4).(ClassElementImpl)
 		if !classElement.IsDartCoreObject() {
 			if rtAsNil[InterfaceTypeImpl](classElement.Supertype()) == nil {
 				shouldResetClassHierarchies = true
@@ -432,8 +436,9 @@ func (this *libraryBuilderObj) SetDefaultSupertypes() {
 			}
 		}
 	}
-	for _, mixinElement := range rtConvSlice[MixinElementImpl, MixinElement](this.f_element.Mixins()) {
-		if len(rtConvSlice[InterfaceTypeImpl, InterfaceType](mixinElement.SuperclassConstraints())) == 0 {
+	for _, _cv5 := range this.f_element.Mixins() {
+		mixinElement := any(_cv5).(MixinElementImpl)
+		if len(mixinElement.SuperclassConstraints()) == 0 {
 			shouldResetClassHierarchies = true
 			mixinElement.SetSuperclassConstraints([]InterfaceTypeImpl{objectType})
 		}

@@ -132,8 +132,8 @@ func (this *replacementVisitorObj) VisitFunctionType(node FunctionType) any {
 	_ = node.(FunctionTypeImpl)
 	var newNullability *NullabilitySuffix = this.self.VisitNullability(node.(FunctionTypeImpl))
 	var newTypeParameters []TypeParameterElementImpl
-	for i := 0; i < len(rtConvSlice[TypeParameterElementImpl, TypeParameterElement](node.(FunctionTypeImpl).TypeParameters())); i++ {
-		var typeParameter TypeParameterElementImpl = rtConvSlice[TypeParameterElementImpl, TypeParameterElement](node.(FunctionTypeImpl).TypeParameters())[i]
+	for i := 0; i < len(node.(FunctionTypeImpl).TypeParameters()); i++ {
+		var typeParameter TypeParameterElementImpl = any(node.(FunctionTypeImpl).TypeParameters()[i]).(TypeParameterElementImpl)
 		var bound TypeImpl = rtAsNil[TypeImpl](typeParameter.Bound())
 		if bound != nil {
 			var newBound DartType = this.self.VisitTypeParameterBound(bound)
@@ -153,7 +153,7 @@ func (this *replacementVisitorObj) VisitFunctionType(node FunctionType) any {
 	if newTypeParameters != nil {
 		var map_ *rtOrderedMap[TypeParameterElement, DartType] = rtNewOrderedMap[TypeParameterElement, DartType]()
 		for i := 0; i < len(newTypeParameters); i++ {
-			var typeParameter TypeParameterElementImpl = rtConvSlice[TypeParameterElementImpl, TypeParameterElement](node.(FunctionTypeImpl).TypeParameters())[i]
+			var typeParameter TypeParameterElementImpl = any(node.(FunctionTypeImpl).TypeParameters()[i]).(TypeParameterElementImpl)
 			var newTypeParameter TypeParameterElementImpl = newTypeParameters[i]
 			map_.Put(typeParameter, newTypeParameter.Instantiate(NullabilitySuffix_none).(TypeParameterTypeImpl))
 		}
@@ -205,8 +205,8 @@ func (this *replacementVisitorObj) VisitFunctionType(node FunctionType) any {
 	}
 	this.self.ChangeVariance()
 	var newParameters []InternalFormalParameterElement
-	for i := 0; i < len(rtConvSlice[InternalFormalParameterElement, FormalParameterElement](node.(FunctionTypeImpl).FormalParameters())); i++ {
-		var parameter InternalFormalParameterElement = rtConvSlice[InternalFormalParameterElement, FormalParameterElement](node.(FunctionTypeImpl).FormalParameters())[i]
+	for i := 0; i < len(node.(FunctionTypeImpl).FormalParameters()); i++ {
+		var parameter InternalFormalParameterElement = any(node.(FunctionTypeImpl).FormalParameters()[i]).(InternalFormalParameterElement)
 		var type_ TypeImpl = parameter.Type().(TypeImpl)
 		var newType TypeImpl = visitType(type_)
 		var kind ParameterKind = parameter.ParameterKind()

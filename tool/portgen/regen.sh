@@ -49,7 +49,7 @@ case "$which" in
       echo "dry run: out/portgen/$which/*.go.txt; tool/portgen/check.sh $which counts the compile errors"
     else
       out=$(sed -n 's/.*"outDir": *"\([^"]*\)".*/\1/p' "$spec")
-      cd "$repo" && gofmt -w "$out"
+      cd "$repo" && gofmt -w "$out" && go run ./tool/portgen/convelide "$out"
     fi
     ;;
 esac

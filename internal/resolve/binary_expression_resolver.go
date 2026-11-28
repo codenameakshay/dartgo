@@ -278,8 +278,8 @@ func (this *binaryExpressionResolverObj) _resolveRightOperand(node BinaryExpress
 	var left ASTExpressionImpl = node.LeftOperand().(ASTExpressionImpl)
 	var invokeType FunctionTypeImpl = rtAsNil[FunctionTypeImpl](node.StaticInvokeType())
 	var rightContextType TypeImpl
-	if invokeType != nil && (len(rtConvSlice[InternalFormalParameterElement, FormalParameterElement](invokeType.FormalParameters())) > 0) {
-		var rightParam InternalFormalParameterElement = rtConvSlice[InternalFormalParameterElement, FormalParameterElement](invokeType.FormalParameters())[0]
+	if invokeType != nil && (len(invokeType.FormalParameters()) > 0) {
+		var rightParam InternalFormalParameterElement = any(invokeType.FormalParameters()[0]).(InternalFormalParameterElement)
 		rightContextType = this.self._typeSystem().RefineNumericInvocationContext(rtAsNil[TypeImpl](left.StaticType()), node.Element(), contextType, rightParam.Type().(TypeImpl))
 	} else {
 		rightContextType = UnknownInferredType_instance
