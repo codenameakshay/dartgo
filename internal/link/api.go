@@ -17,7 +17,7 @@ type ParseFunc func(f *libgraph.File) *ast.CompilationUnit
 // access from cycles that link at once.
 type ElementFactory interface {
 	LinkedElementFactory
-	AnalysisContext() AnalysisContextImpl
+	AnalysisContext() AnalysisContext
 	AnalysisSession() AnalysisSessionImpl
 	RootReference() RootReference
 	LibraryOfUri2(uri string) LibraryElementImpl
