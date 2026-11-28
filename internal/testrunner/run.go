@@ -27,8 +27,9 @@ const (
 // ErrNoTestFiles is returned when default test discovery finds no files.
 var ErrNoTestFiles = errors.New("no test files found")
 
-// ErrNoTestsSelected is returned when every named path is a directory that
-// holds no test files.
+// ErrNoTestsSelected is returned (inside a PreflightError) when every named
+// path is a directory that holds no test files. Stock runs the package's
+// default test directory then, so the caller hands the run to flutter.
 var ErrNoTestsSelected = errors.New("no test files found in the named paths")
 
 // PreflightError wraps a failure that happened before any tester started, so
@@ -161,7 +162,7 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 		if len(opts.Paths) == 0 {
 			return nil, &PreflightError{ErrNoTestFiles}
 		}
-		return nil, ErrNoTestsSelected
+		return nil, &PreflightError{ErrNoTestsSelected}
 	}
 	integration := filepath.Join(opts.Root, "integration_test")
 	for _, f := range files {

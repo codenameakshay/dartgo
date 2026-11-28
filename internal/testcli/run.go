@@ -163,10 +163,6 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		return 130
 	}
 	if err != nil {
-		if errors.Is(err, testrunner.ErrNoTestsSelected) {
-			fmt.Fprintln(stderr, "dartgo test:", err)
-			return 79
-		}
 		var pre *testrunner.PreflightError
 		if errors.As(err, &pre) {
 			return handOff(cfg, pre.Error(), stderr)

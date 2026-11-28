@@ -96,7 +96,7 @@ It hands off for:
 - a `dart_test.yaml` that sets `platforms`, `define_platforms`, `override_platforms`, `reporter`,
   `file_reporters` or `include`;
 - a run outside a package root, or with no `.dart_tool/package_config.json`;
-- a default run in a package with no `test/` directory or no test files;
+- a default run in a package with no `test/` directory or no test files, or a run whose named paths hold no test files (stock then runs the whole `test/` directory);
 - a compile error in the combined entrypoint, so flutter reports it file by file as it always does;
 - `--no-test-assets` in a package whose dependencies build native assets;
 - a failed `flutter pub get`, an incomplete Flutter SDK, or a test asset build that did not finish.
@@ -114,8 +114,6 @@ It hands off for:
   and its unfinished files rerun one per process. A rerun that reports a
   failure keeps it. Same-name tests at one source location that swap places on
   a rerun keep one row with the diagnostics of both attempts.
-- An explicitly named directory with no tests, and no other path, exits 79
-  without running anything. Stock runs the whole `test/` directory in that case.
 - Output for humans is dartgo's own summary, not package:test's compact or
   expanded reporter. `print` output appears only for failing tests, and in the
   JSON stream.
