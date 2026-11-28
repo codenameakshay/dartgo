@@ -23,20 +23,23 @@ type AbstractTypeSystemTest interface {
 	TestLibrary() LibraryElementImpl
 	TypeProvider() TypeProviderImpl
 	TypeSystem() TypeSystemImpl
+	TypeSystemOperations() TypeSystemOperations
 	set_hasTestLibrary(v bool)
 	SetAnalysisContext(v TestAnalysisContext)
 	SetTestLibrary(v LibraryElementImpl)
 	SetTypeProvider(v TypeProviderImpl)
 	SetTypeSystem(v TypeSystemImpl)
+	SetTypeSystemOperations(v TypeSystemOperations)
 	is_AbstractTypeSystemTest()
 }
 type abstractTypeSystemTestObj struct {
-	self              AbstractTypeSystemTest
-	f__hasTestLibrary bool
-	f_analysisContext TestAnalysisContext
-	f_testLibrary     LibraryElementImpl
-	f_typeProvider    TypeProviderImpl
-	f_typeSystem      TypeSystemImpl
+	self                   AbstractTypeSystemTest
+	f__hasTestLibrary      bool
+	f_analysisContext      TestAnalysisContext
+	f_testLibrary          LibraryElementImpl
+	f_typeProvider         TypeProviderImpl
+	f_typeSystem           TypeSystemImpl
+	f_typeSystemOperations TypeSystemOperations
 }
 
 func (this *abstractTypeSystemTestObj) is_AbstractTypeSystemTest() {}
@@ -67,6 +70,13 @@ func (this *abstractTypeSystemTestObj) SetTypeSystem(v TypeSystemImpl) {
 	rtAssertMutable(this.self)
 	this.f_typeSystem = v
 }
+func (this *abstractTypeSystemTestObj) TypeSystemOperations() TypeSystemOperations {
+	return this.f_typeSystemOperations
+}
+func (this *abstractTypeSystemTestObj) SetTypeSystemOperations(v TypeSystemOperations) {
+	rtAssertMutable(this.self)
+	this.f_typeSystemOperations = v
+}
 func init_AbstractTypeSystemTest(this *abstractTypeSystemTestObj, self AbstractTypeSystemTest) {
 	this.self = self
 	this.f__hasTestLibrary = false
@@ -76,8 +86,8 @@ var AbstractTypeSystemTest__testLibraryUri string = "package:test/test.dart"
 
 func (this *abstractTypeSystemTestObj) BuildLibraries(specs map[string]LibrarySpec, externalLibraries map[string]LibraryElementImpl) map[string]LibraryElementImpl {
 	var libraries map[string]LibraryElementImpl = BuildLibrariesFromSpec(this.f_analysisContext.(AnalysisContext), this.f_analysisContext.AnalysisSession(), func() map[string]LibraryElementImpl {
-		if _v661 := externalLibraries; _v661 != nil {
-			return _v661
+		if _v680 := externalLibraries; _v680 != nil {
+			return _v680
 		}
 		return map[string]LibraryElementImpl{"dart:core": this.f_analysisContext.CoreLibrary(), "dart:async": this.f_analysisContext.AsyncLibrary()}
 	}(), this.f_analysisContext.RootReference(), specs)
@@ -140,17 +150,17 @@ func (this *abstractTypeSystemTestObj) WithTypeParameterScope(spec string, opera
 
 func (this *abstractTypeSystemTestObj) _typeParsingScope(libraries []LibraryElementImpl, typeParameters []TypeParameterElementImpl) TypeParsingScope {
 	return NewTypeParsingScope(func() []LibraryElementImpl {
-		if _v662 := libraries; _v662 != nil {
-			return _v662
+		if _v681 := libraries; _v681 != nil {
+			return _v681
 		}
 		return func() []LibraryElementImpl {
-			var _l663 []LibraryElementImpl
-			_l663 = append(_l663, this.f_analysisContext.CoreLibrary())
-			_l663 = append(_l663, this.f_analysisContext.AsyncLibrary())
+			var _l682 []LibraryElementImpl
+			_l682 = append(_l682, this.f_analysisContext.CoreLibrary())
+			_l682 = append(_l682, this.f_analysisContext.AsyncLibrary())
 			if this.f__hasTestLibrary {
-				_l663 = append(_l663, this.f_testLibrary)
+				_l682 = append(_l682, this.f_testLibrary)
 			}
-			return _l663
+			return _l682
 		}()
 	}(), typeParameters)
 }
@@ -237,9 +247,9 @@ func (this *typeParsingScopeObj) TypeParameter(name string) TypeParameterElement
 func (this *typeParsingScopeObj) WithTypeParameterScope(spec string, operation func(TypeParsingScope) any) any {
 	var newTypeParameters []TypeParameterElementImpl = NewTypeSpecParser(this.f__libraries, this.f__typeParameters).ParseTypeParameters(spec)
 	return operation(NewTypeParsingScope(this.f__libraries, func() []TypeParameterElementImpl {
-		var _l664 []TypeParameterElementImpl
-		_l664 = append(_l664, this.f__typeParameters...)
-		_l664 = append(_l664, newTypeParameters...)
-		return _l664
+		var _l683 []TypeParameterElementImpl
+		_l683 = append(_l683, this.f__typeParameters...)
+		_l683 = append(_l683, newTypeParameters...)
+		return _l683
 	}()))
 }

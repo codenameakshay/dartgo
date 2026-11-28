@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 )
 
 // Runtime helpers the translated code calls. This file is copied into every
@@ -293,6 +294,17 @@ func rtConvHashMap[K rtHashable, To, From any](m *rtHashMap[K, From]) *rtHashMap
 	}
 	r := rtNewHashMap[K, To]()
 	m.ForEach(func(k K, v From) { r.Put(k, any(v).(To)) })
+	return r
+}
+
+func rtConvMapKV[K2 comparable, V2 any, K comparable, V any](m map[K]V) map[K2]V2 {
+	if m == nil {
+		return nil
+	}
+	r := make(map[K2]V2, len(m))
+	for k, v := range m {
+		r[any(k).(K2)] = any(v).(V2)
+	}
 	return r
 }
 
@@ -1374,5 +1386,8 @@ func rtAddInt(p *int, d int) int {
 
 // rtLazyLock guards the lazily filled caches of one object: readers take it shared, the first computed value wins.
 type rtLazyLock = sync.RWMutex
+
+// rtLazyDone is set once a lazily filled field holds its value; readers that see it set need no lock.
+type rtLazyDone = atomic.Bool
 
 func rtClip[T any](s []T) []T { return s[:len(s):len(s)] }

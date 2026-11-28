@@ -200,8 +200,9 @@ void writeUnit(String dir, String name, UnitSpec spec, Sem sem, String body, Str
   for (final std in ['strconv', 'strings', 'fmt', 'math', 'regexp', 'sync']) {
     if (RegExp('\\b$std\\.').hasMatch(body)) imps.add(std);
   }
+  if (RegExp(r'\batomic\.').hasMatch(body)) imps.add('sync/atomic');
   if (raw) {
-    for (final std in ['cmp', 'sort', 'strings', 'fmt', 'math', 'strconv', 'hash/maphash', 'reflect', 'sync']) {
+    for (final std in ['cmp', 'sort', 'strings', 'fmt', 'math', 'strconv', 'hash/maphash', 'reflect', 'sync', 'sync/atomic']) {
       if (RegExp('\\b${std.split('/').last}\\.').hasMatch(body)) imps.add(std);
     }
   }
@@ -242,7 +243,10 @@ class _LazyOwners extends RecursiveAstVisitor<void> {
       final w = node.writeElement;
       final v = w is PropertyAccessorElement ? w.variable : w;
       final o = v?.enclosingElement;
-      if (v is FieldElement && !v.isStatic && o is InterfaceElement) sem.lazyOwners.add(sem.keyOf(o));
+      if (v is FieldElement && !v.isStatic && o is InterfaceElement) {
+        sem.lazyOwners.add(sem.keyOf(o));
+        sem.lazyFields.add('${sem.keyOf(o)}.${v.name}');
+      }
     }
     super.visitAssignmentExpression(node);
   }

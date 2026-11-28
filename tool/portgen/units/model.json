@@ -21,6 +21,7 @@
     "display_string_builder.dart",
     "element.dart",
     "extensions.dart",
+    "generic_inferrer.dart",
     "field_name_non_promotability_info.dart",
     "greatest_lower_bound.dart",
     "inheritance_manager3.dart",
@@ -91,24 +92,6 @@
     {
       "path": "@analyzer/lib/src/summary2/reference.dart",
       "out": "reference"
-    },
-    {
-      "path": "@_fe_analyzer_shared/lib/src/types/shared_type.dart",
-      "out": "shared_type",
-      "only": [
-        "Variance",
-        "SharedDynamicType",
-        "SharedFunctionType",
-        "SharedInvalidType",
-        "SharedNamedFunctionParameter",
-        "SharedNamedType",
-        "SharedNullType",
-        "SharedRecordType",
-        "SharedType",
-        "SharedTypeParameter",
-        "SharedUnknownType",
-        "SharedVoidType"
-      ]
     },
     {
       "path": "@analyzer/lib/src/dart/resolver/scope.dart",
@@ -227,6 +210,14 @@
       "out": "t_type_bounded_test"
     },
     {
+      "path": "@analyzer/test/src/dart/element/generic_inferrer_test.dart",
+      "out": "t_generic_inferrer_test"
+    },
+    {
+      "path": "@analyzer/test/src/dart/element/type_constraint_gatherer_test.dart",
+      "out": "t_type_constraint_gatherer_test"
+    },
+    {
       "path": "@analyzer/lib/src/test_utilities/mock_sdk_elements.dart",
       "out": "mock_sdk_elements_test"
     }
@@ -268,22 +259,94 @@
     "ReplacementVisitor.visitNamedTypeBuilder",
     "ReplacementVisitor.visitRecordTypeBuilder",
     "LinkingTypeVisitor",
-    "TypeSystemImpl.inferFunctionTypeInstantiation",
-    "TypeSystemImpl.matchSupertypeConstraints",
-    "TypeSystemImpl.setupGenericTypeInference",
-    "TypeSystemImpl.inferGenericFunctionOrType",
-    "TypeSystemImpl.inferTypeParameter",
     "LibraryFragmentImpl.shouldIgnoreUndefinedIdentifier",
     "LibraryFragmentImpl.shouldIgnoreUndefinedNamedType",
     "ResourceProviderMixin",
     "expect",
     "fail",
-    "AbstractTypeSystemTest.typeSystemOperations",
     "main",
     "ElementImpl._sinceSdkVersion"
   ],
   "typeMap": {
-    "EnumSet": "EnumSet"
+    "EnumSet": "EnumSet",
+    "SharedDynamicType": {
+      "go": "flow.SharedDynamicType",
+      "import": "github.com/codenameakshay/dartgo/internal/flow"
+    },
+    "SharedFunctionType": {
+      "go": "flow.SharedFunctionType",
+      "import": "github.com/codenameakshay/dartgo/internal/flow"
+    },
+    "SharedInvalidType": {
+      "go": "flow.SharedInvalidType",
+      "import": "github.com/codenameakshay/dartgo/internal/flow"
+    },
+    "SharedNamedFunctionParameter": {
+      "go": "flow.SharedNamedFunctionParameter",
+      "import": "github.com/codenameakshay/dartgo/internal/flow"
+    },
+    "SharedNamedType": {
+      "go": "flow.SharedNamedType",
+      "import": "github.com/codenameakshay/dartgo/internal/flow"
+    },
+    "SharedNullType": {
+      "go": "flow.SharedNullType",
+      "import": "github.com/codenameakshay/dartgo/internal/flow"
+    },
+    "SharedRecordType": {
+      "go": "flow.SharedRecordType",
+      "import": "github.com/codenameakshay/dartgo/internal/flow"
+    },
+    "SharedType": {
+      "go": "flow.SharedType",
+      "import": "github.com/codenameakshay/dartgo/internal/flow"
+    },
+    "SharedTypeParameter": {
+      "go": "flow.SharedTypeParameter",
+      "import": "github.com/codenameakshay/dartgo/internal/flow"
+    },
+    "SharedUnknownType": {
+      "go": "flow.SharedUnknownType",
+      "import": "github.com/codenameakshay/dartgo/internal/flow"
+    },
+    "SharedVoidType": {
+      "go": "flow.SharedVoidType",
+      "import": "github.com/codenameakshay/dartgo/internal/flow"
+    },
+    "Variance": {
+      "go": "flow.Variance",
+      "import": "github.com/codenameakshay/dartgo/internal/flow",
+      "value": true
+    },
+    "SharedTypeView": {
+      "go": "flow.SharedTypeView",
+      "import": "github.com/codenameakshay/dartgo/internal/flow",
+      "value": true
+    },
+    "SharedTypeSchemaView": {
+      "go": "flow.SharedTypeSchemaView",
+      "import": "github.com/codenameakshay/dartgo/internal/flow",
+      "value": true
+    },
+    "SharedTypeParameterView": {
+      "go": "flow.SharedTypeParameterView",
+      "import": "github.com/codenameakshay/dartgo/internal/flow",
+      "value": true
+    },
+    "GeneratedTypeConstraint": "GeneratedTypeConstraint",
+    "MergedTypeConstraint": "MergedTypeConstraint",
+    "TypeConstraintFromArgument": "TypeConstraintFromArgument",
+    "TypeConstraintFromExtendsClause": "TypeConstraintFromExtendsClause",
+    "TypeConstraintFromFunctionContext": "TypeConstraintFromFunctionContext",
+    "TypeConstraintFromReturnType": "TypeConstraintFromReturnType",
+    "TypeConstraintGenerationDataForTesting": "TypeConstraintGenerationDataForTesting",
+    "TypeConstraintOrigin": "TypeConstraintOrigin",
+    "UnknownTypeConstraintOrigin": "UnknownTypeConstraintOrigin",
+    "InferenceLogWriter": "inferenceLogWriterIface",
+    "ConstraintGenerationSource": {
+      "go": "ConstraintGenerationSource",
+      "value": true
+    }
   },
   "hand": [
     "ClassFragmentImpl._buildMixinAppConstructors",
@@ -296,7 +359,17 @@
     "ClassHierarchy._getHierarchy",
     "ClassHierarchy.removeOfLibraries",
     "InheritanceManager3.removeOfLibraries",
-    "InheritanceManager3._getInterface"
+    "InheritanceManager3._getInterface",
+    "GenericInferrer._reportInferenceFailure",
+    "GenericFunctionInferenceTest._inferCall",
+    "GenericInferrer._tryMatchSubtypeOf",
+    "InterfaceElementImpl.allSupertypes",
+    "InterfaceElementImpl.resetCachedAllSupertypes",
+    "Substitution.fromInterfaceType",
+    "InterfaceTypeImpl.withNullability",
+    "InterfaceTypeImpl.superclass",
+    "InterfaceTypeImpl.interfaces",
+    "InterfaceTypeImpl.mixins"
   ],
   "suiteBase": "AbstractTypeSystemTest",
   "extraFields": {
@@ -310,6 +383,20 @@
     "InheritanceManager3": [
       "mu sync.RWMutex",
       "inflight map[uint64]map[InterfaceElementImpl]bool"
+    ],
+    "InterfaceElementImpl": [
+      "allSupertypesIface atomic.Pointer[[]InterfaceType]",
+      "imCacheF atomic.Pointer[imEntry]"
+    ],
+    "InterfaceTypeImpl": [
+      "substCacheF atomic.Pointer[substBox]",
+      "nullVariantsF [3]atomic.Pointer[typeBox]",
+      "superclassF atomic.Pointer[typeBox]",
+      "interfacesF atomic.Pointer[listBox]",
+      "mixinsF atomic.Pointer[listBox]"
+    ],
+    "LibraryElementImpl": [
+      "frozenF atomic.Bool"
     ]
   }
 }

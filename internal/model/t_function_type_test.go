@@ -453,10 +453,10 @@ func (this *functionTypeTestObj) _testHashesSometimesDiffer(generate func(int) a
 
 func (this *functionTypeTestObj) _testHashesSometimesDifferPairwise(generate func(int) Rec_F0_any_F1_any) {
 	for i := 1; i < 10; i++ {
-		_d670 := generate(i)
-		_ = _d670
-		var x any = _d670.F0
-		var y any = _d670.F1
+		_d689 := generate(i)
+		_ = _d689
+		var x any = _d689.F0
+		var y any = _d689.F1
 		if rtHash(x) != rtHash(y) {
 			return
 		}

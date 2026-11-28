@@ -2,6 +2,10 @@
 
 package model
 
+import (
+	"github.com/codenameakshay/dartgo/internal/flow"
+)
+
 type SubtypeHelper interface {
 	IsSubtypeOf(T0 TypeImpl, T1 TypeImpl) bool
 	_interfaceArguments(element InterfaceElementImpl, subType InterfaceTypeImpl, superType InterfaceTypeImpl) bool
@@ -73,8 +77,8 @@ func (this *subtypeHelperObj) IsSubtypeOf(T0 TypeImpl, T1 TypeImpl) bool {
 			var S TypeImpl = T0.(TypeParameterTypeImpl).PromotedBound()
 			if S == nil {
 				var B TypeImpl = func() TypeImpl {
-					if _v479 := rtAsNil[TypeImpl](T0.(TypeParameterTypeImpl).Element().(TypeParameterElementImpl).Bound()); _v479 != nil {
-						return _v479
+					if _v498 := rtAsNil[TypeImpl](T0.(TypeParameterTypeImpl).Element().(TypeParameterElementImpl).Bound()); _v498 != nil {
+						return _v498
 					}
 					return this.f__objectQuestion
 				}()
@@ -215,7 +219,7 @@ func (this *subtypeHelperObj) _interfaceArguments(element InterfaceElementImpl, 
 		var parameter TypeParameterElementImpl = parameters[i]
 		var subArgument TypeImpl = subArguments[i]
 		var superArgument TypeImpl = superArguments[i]
-		var variance Variance = parameter.Variance()
+		var variance flow.Variance = parameter.Variance()
 		if variance.IsCovariant() {
 			if !this.self.IsSubtypeOf(subArgument, superArgument) {
 				return false
@@ -283,10 +287,10 @@ func (this *subtypeHelperObj) _isFunctionSubtypeOf(f FunctionTypeImpl, g Functio
 				}
 				var compareNames int = rtCompare((*fName), (*gName))
 				{
-					_s480 := compareNames
-					_ = _s480
+					_s499 := compareNames
+					_ = _s499
 					switch {
-					case _s480 == 0:
+					case _s499 == 0:
 						if fParameter.IsRequiredNamed() && !gParameter.IsRequiredNamed() {
 							return false
 						} else if this.self.IsSubtypeOf(gParameter.Type().(TypeImpl), fParameter.Type().(TypeImpl)) {
@@ -295,7 +299,7 @@ func (this *subtypeHelperObj) _isFunctionSubtypeOf(f FunctionTypeImpl, g Functio
 						} else {
 							return false
 						}
-					case _s480 < 0:
+					case _s499 < 0:
 						if fParameter.IsRequiredNamed() {
 							return false
 						} else {

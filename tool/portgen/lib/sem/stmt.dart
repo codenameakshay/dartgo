@@ -274,7 +274,7 @@ extension SemStmt on Sem {
     var cond = r.cond;
     if (gp.whenClause != null) {
       final g = withBinds(r, () => expr(gp.whenClause!.expression));
-      cond = r.conds.isEmpty ? g : '${r.cond} && $g';
+      cond = r.conds.isEmpty ? g : '${r.cond} && ($g)';
     }
     return '{\n$sv := ${expr(value)}\n_ = $sv\nif $cond {\n${bindDecls(r)}';
   }
@@ -543,7 +543,7 @@ extension SemStmt on Sem {
         var cond = r.cond;
         if (p.whenClause != null) {
           final g = withBinds(r, () => expr(p.whenClause!.expression));
-          cond = r.conds.isEmpty ? g : '${r.cond} && $g';
+          cond = r.conds.isEmpty ? g : '${r.cond} && ($g)';
         }
         conds.add(c.pats.length > 1 ? '($cond)' : cond);
         if (c.pats.length == 1) only = r;

@@ -2,11 +2,15 @@
 
 package model
 
+import (
+	"github.com/codenameakshay/dartgo/internal/flow"
+)
+
 type ReplaceTopBottomVisitor interface {
-	Process(type_ TypeImpl, variance Variance) TypeImpl
-	_functionType(type_ FunctionTypeImpl, variance Variance) TypeImpl
-	_instantiatedTypeAlias(type_ DartType, alias InstantiatedTypeAliasElementImpl, variance Variance) TypeImpl
-	_interfaceType(type_ InterfaceTypeImpl, variance Variance) InterfaceTypeImpl
+	Process(type_ TypeImpl, variance flow.Variance) TypeImpl
+	_functionType(type_ FunctionTypeImpl, variance flow.Variance) TypeImpl
+	_instantiatedTypeAlias(type_ DartType, alias InstantiatedTypeAliasElementImpl, variance flow.Variance) TypeImpl
+	_interfaceType(type_ InterfaceTypeImpl, variance flow.Variance) InterfaceTypeImpl
 	_typeSystem() TypeSystemImpl
 	_topType() TypeImpl
 	_bottomType() TypeImpl
@@ -36,7 +40,7 @@ func NewReplaceTopBottomVisitor_(typeSystem TypeSystemImpl, topType TypeImpl, bo
 	return o
 }
 
-func (this *replaceTopBottomVisitorObj) Process(type_ TypeImpl, variance Variance) TypeImpl {
+func (this *replaceTopBottomVisitorObj) Process(type_ TypeImpl, variance flow.Variance) TypeImpl {
 	if variance.IsContravariant() {
 		if this.f__typeSystem.IsSubtypeOf(type_, NeverTypeImpl_instance) {
 			return this.f__topType
@@ -57,15 +61,15 @@ func (this *replaceTopBottomVisitorObj) Process(type_ TypeImpl, variance Varianc
 	return type_
 }
 
-func (this *replaceTopBottomVisitorObj) _functionType(type_ FunctionTypeImpl, variance Variance) TypeImpl {
+func (this *replaceTopBottomVisitorObj) _functionType(type_ FunctionTypeImpl, variance flow.Variance) TypeImpl {
 	var newReturnType TypeImpl = this.self.Process(type_.ReturnType().(TypeImpl), variance)
 	var newParameters []FormalParameterElementImpl = rtCopy(rtMapSeq(rtConvSlice[InternalFormalParameterElement, FormalParameterElement](type_.FormalParameters()), func(parameter InternalFormalParameterElement) FormalParameterElementImpl {
-		return FormalParameterElementMixinExtension_copyWith(parameter, nil, nil, this.self.Process(parameter.Type().(TypeImpl), variance.Combine(Variance_contravariant)))
+		return FormalParameterElementMixinExtension_copyWith(parameter, nil, nil, this.self.Process(parameter.Type().(TypeImpl), variance.Combine(flow.Variance_contravariant)))
 	}))
 	return NewFunctionTypeImpl(nil, rtConvSlice[InternalFormalParameterElement, FormalParameterElementImpl](newParameters), type_.NullabilitySuffix(), newReturnType, rtConvSlice[TypeParameterElementImpl, TypeParameterElement](type_.TypeParameters()))
 }
 
-func (this *replaceTopBottomVisitorObj) _instantiatedTypeAlias(type_ DartType, alias InstantiatedTypeAliasElementImpl, variance Variance) TypeImpl {
+func (this *replaceTopBottomVisitorObj) _instantiatedTypeAlias(type_ DartType, alias InstantiatedTypeAliasElementImpl, variance flow.Variance) TypeImpl {
 	var aliasElement TypeAliasElementImpl = alias.Element().(TypeAliasElementImpl)
 	var aliasArguments []TypeImpl = rtConvSlice[TypeImpl, DartType](alias.TypeArguments())
 	var typeParameters []TypeParameterElementImpl = rtConvSlice[TypeParameterElementImpl, TypeParameterElement](aliasElement.TypeParameters())
@@ -77,7 +81,7 @@ func (this *replaceTopBottomVisitorObj) _instantiatedTypeAlias(type_ DartType, a
 	return aliasElement.InstantiateImpl(alias.NullabilitySuffix(), newTypeArguments)
 }
 
-func (this *replaceTopBottomVisitorObj) _interfaceType(type_ InterfaceTypeImpl, variance Variance) InterfaceTypeImpl {
+func (this *replaceTopBottomVisitorObj) _interfaceType(type_ InterfaceTypeImpl, variance flow.Variance) InterfaceTypeImpl {
 	var typeParameters []TypeParameterElementImpl = rtConvSlice[TypeParameterElementImpl, TypeParameterElement](type_.Element().(InterfaceElementImpl).TypeParameters())
 	if len(typeParameters) == 0 {
 		return type_
@@ -93,5 +97,5 @@ func (this *replaceTopBottomVisitorObj) _interfaceType(type_ InterfaceTypeImpl, 
 
 func ReplaceTopBottomVisitor_run(bottomType TypeImpl, topType TypeImpl, type_ TypeImpl, typeSystem TypeSystemImpl) TypeImpl {
 	var visitor ReplaceTopBottomVisitor = NewReplaceTopBottomVisitor_(typeSystem, topType, bottomType)
-	return visitor.Process(type_, Variance_covariant)
+	return visitor.Process(type_, flow.Variance_covariant)
 }

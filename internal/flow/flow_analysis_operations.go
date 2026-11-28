@@ -8,14 +8,14 @@ type FlowAnalysisOperations[Variable comparable] interface {
 	IsPropertyPromotable(property any) bool
 	VariableType(variable Variable) SharedTypeView
 	WhyPropertyIsNotPromotable(property any) *PropertyNonPromotabilityReason
-	is_FlowAnalysisOperations()
+	Is_FlowAnalysisOperations()
 }
 type flowAnalysisOperationsObj[Variable comparable] struct {
 	self FlowAnalysisOperations[Variable]
 }
 
-func (this *flowAnalysisOperationsObj[Variable]) is_FlowAnalysisOperations()     {}
-func (this *flowAnalysisOperationsObj[Variable]) is_FlowAnalysisTypeOperations() {}
+func (this *flowAnalysisOperationsObj[Variable]) Is_FlowAnalysisOperations()     {}
+func (this *flowAnalysisOperationsObj[Variable]) Is_FlowAnalysisTypeOperations() {}
 func init_FlowAnalysisOperations[Variable comparable](this *flowAnalysisOperationsObj[Variable], self FlowAnalysisOperations[Variable]) {
 	this.self = self
 }
@@ -32,13 +32,13 @@ type FlowAnalysisTypeOperations interface {
 	PromoteToNonNull(type_ SharedTypeView) SharedTypeView
 	TryPromoteToType(to SharedTypeView, from SharedTypeView) *SharedTypeView
 	BoolType() SharedTypeView
-	is_FlowAnalysisTypeOperations()
+	Is_FlowAnalysisTypeOperations()
 }
 type flowAnalysisTypeOperationsObj struct {
 	self FlowAnalysisTypeOperations
 }
 
-func (this *flowAnalysisTypeOperationsObj) is_FlowAnalysisTypeOperations() {}
+func (this *flowAnalysisTypeOperationsObj) Is_FlowAnalysisTypeOperations() {}
 func init_FlowAnalysisTypeOperations(this *flowAnalysisTypeOperationsObj, self FlowAnalysisTypeOperations) {
 	this.self = self
 }
