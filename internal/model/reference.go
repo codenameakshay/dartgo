@@ -177,34 +177,34 @@ func NewLibraryReference_(uriString string) LibraryReference {
 
 func (this *libraryReferenceObj) Children() []Reference {
 	return func() []Reference {
-		var _l536 []Reference
+		var _l530 []Reference
 		for _, byKey := range this.f__topLevelsByKind {
 			if rtConvSlice[Reference, TopLevelReference](func() []TopLevelReference {
-				if _t537 := byKey; _t537 != nil {
-					return _t537.Values()
+				if _t531 := byKey; _t531 != nil {
+					return _t531.Values()
 				}
 				return nil
 			}()) != nil {
-				_l536 = append(_l536, rtConvSlice[Reference, TopLevelReference](func() []TopLevelReference {
-					if _t537 := byKey; _t537 != nil {
-						return _t537.Values()
+				_l530 = append(_l530, rtConvSlice[Reference, TopLevelReference](func() []TopLevelReference {
+					if _t531 := byKey; _t531 != nil {
+						return _t531.Values()
 					}
 					return nil
 				}())...)
 			}
 		}
 		{
-			_s538 := this.f__builtInByKind
-			_ = _s538
-			if _s538 != nil {
-				var builtInByKind []BuiltInReference = _s538
+			_s532 := this.f__builtInByKind
+			_ = _s532
+			if _s532 != nil {
+				var builtInByKind []BuiltInReference = _s532
 				for _, builtIn := range builtInByKind {
 					_ = builtIn
 					/*NullAwareElementImpl*/
 				}
 			}
 		}
-		return _l536
+		return _l530
 	}()
 }
 
@@ -305,9 +305,9 @@ func (this *libraryReferenceObj) _builtIn(kind _BuiltInReferenceKind) BuiltInRef
 		{
 			if !this.lzd__builtInByKind.Load() {
 				this.lz_LibraryReference.RLock()
-				_n539 := this.f__builtInByKind == nil
+				_n533 := this.f__builtInByKind == nil
 				this.lz_LibraryReference.RUnlock()
-				if _n539 {
+				if _n533 {
 					_lz := rtFilled[BuiltInReference](len(_BuiltInReferenceKind_values), nil)
 					this.lz_LibraryReference.Lock()
 					if this.f__builtInByKind == nil {
@@ -351,9 +351,9 @@ func (this *libraryReferenceObj) _declareMemberContainer(key string, kind _TopLe
 		panic("Duplicate reference key: " + key)
 	}
 	return func() MemberContainerReference {
-		_v540 := NewMemberContainerReference_(key, kind, this.self)
-		byKey.Put(key, _v540)
-		return _v540
+		_v534 := NewMemberContainerReference_(key, kind, this.self)
+		byKey.Put(key, _v534)
+		return _v534
 	}()
 }
 
@@ -366,10 +366,10 @@ func (this *libraryReferenceObj) _declareTopLevel(key string, kind _TopLevelRefe
 func (this *libraryReferenceObj) _getOrCreateMemberContainer(key string, kind _TopLevelReferenceKind) MemberContainerReference {
 	var byKey *rtOrderedMap[string, TopLevelReference] = this.self._topLevelByKey(kind)
 	{
-		_s541 := byKey.Get(key)
-		_ = _s541
-		if rtIs[MemberContainerReference](_s541) {
-			var existing MemberContainerReference = _s541.(MemberContainerReference)
+		_s535 := byKey.Get(key)
+		_ = _s535
+		if rtIs[MemberContainerReference](_s535) {
+			var existing MemberContainerReference = _s535.(MemberContainerReference)
 			return existing
 		}
 	}
@@ -380,12 +380,12 @@ func (this *libraryReferenceObj) _getOrCreateMemberContainer(key string, kind _T
 
 func (this *libraryReferenceObj) _getOrCreateTopLevel(key string, kind _TopLevelReferenceKind) TopLevelReference {
 	return func() TopLevelReference {
-		_ixt542 := this.self._topLevelByKey(kind)
-		_ix543 := key
-		if _ixt542.Get(_ix543) == nil {
-			_ixt542.Put(_ix543, this.self._createTopLevelReference(kind, key))
+		_ixt536 := this.self._topLevelByKey(kind)
+		_ix537 := key
+		if _ixt536.Get(_ix537) == nil {
+			_ixt536.Put(_ix537, this.self._createTopLevelReference(kind, key))
 		}
-		return _ixt542.Get(_ix543)
+		return _ixt536.Get(_ix537)
 	}()
 }
 
@@ -577,23 +577,23 @@ func NewMemberContainerReference_(key string, kind _TopLevelReferenceKind, libra
 
 func (this *memberContainerReferenceObj) Children() []Reference {
 	return func() []Reference {
-		var _l544 []Reference
+		var _l538 []Reference
 		for _, byKey := range this.f__membersByKind {
 			if rtConvSlice[Reference, MemberReference](func() []MemberReference {
-				if _t545 := byKey; _t545 != nil {
-					return _t545.Values()
+				if _t539 := byKey; _t539 != nil {
+					return _t539.Values()
 				}
 				return nil
 			}()) != nil {
-				_l544 = append(_l544, rtConvSlice[Reference, MemberReference](func() []MemberReference {
-					if _t545 := byKey; _t545 != nil {
-						return _t545.Values()
+				_l538 = append(_l538, rtConvSlice[Reference, MemberReference](func() []MemberReference {
+					if _t539 := byKey; _t539 != nil {
+						return _t539.Values()
 					}
 					return nil
 				}())...)
 			}
 		}
-		return _l544
+		return _l538
 	}()
 }
 
@@ -645,12 +645,12 @@ func (this *memberContainerReferenceObj) _declareMember(key string, kind _Member
 
 func (this *memberContainerReferenceObj) _getOrCreateMember(key string, kind _MemberReferenceKind) MemberReference {
 	return func() MemberReference {
-		_ixt546 := this.self._memberByKey(kind)
-		_ix547 := key
-		if _ixt546.Get(_ix547) == nil {
-			_ixt546.Put(_ix547, NewMemberReference_(this.self, key, kind))
+		_ixt540 := this.self._memberByKey(kind)
+		_ix541 := key
+		if _ixt540.Get(_ix541) == nil {
+			_ixt540.Put(_ix541, NewMemberReference_(this.self, key, kind))
 		}
-		return _ixt546.Get(_ix547)
+		return _ixt540.Get(_ix541)
 	}()
 }
 
@@ -755,13 +755,13 @@ func (this *referenceObj) DebugString(formatLibraryUri func(string) string) stri
 		_ = tsv
 		var ref LibraryReference = tsv
 		return func() string {
-			if _v550 := func() *string {
-				if _t551 := formatLibraryUri; _t551 != nil {
-					return rtPtr(_t551(ref.UriString()))
+			if _v544 := func() *string {
+				if _t545 := formatLibraryUri; _t545 != nil {
+					return rtPtr(_t545(ref.UriString()))
 				}
 				return nil
-			}(); _v550 != nil {
-				return *_v550
+			}(); _v544 != nil {
+				return *_v544
 			}
 			return ref.UriString()
 		}()
@@ -794,7 +794,7 @@ func Reference__declare[T Reference](byKey *rtOrderedMap[string, T], create func
 	if any(byKey.Get(key)) != nil {
 		panic("Duplicate reference key: " + key)
 	}
-	return func() T { _v552 := create(key); byKey.Put(key, _v552); return _v552 }()
+	return func() T { _v546 := create(key); byKey.Put(key, _v546); return _v546 }()
 }
 
 type RootReference interface {
@@ -835,9 +835,9 @@ func NewRootReference() RootReference {
 
 func (this *rootReferenceObj) Children() []Reference {
 	return rtConvSlice[Reference, LibraryReference](func() []LibraryReference {
-		var _l553 []LibraryReference
-		_l553 = append(_l553, this.f__libraries.Values()...)
-		return _l553
+		var _l547 []LibraryReference
+		_l547 = append(_l547, this.f__libraries.Values()...)
+		return _l547
 	}())
 }
 
@@ -969,8 +969,8 @@ func new_KeyAllocator(kindCount int) _KeyAllocator {
 
 func (this *_keyAllocatorObj) Allocate(kindIndex int, name *string) string {
 	var baseName string = func() string {
-		if _v554 := name; _v554 != nil {
-			return *_v554
+		if _v548 := name; _v548 != nil {
+			return *_v548
 		}
 		return this.self._unnamedName(func() int { _p := this.f__nextUnnamedIndex; this.f__nextUnnamedIndex++; return _p }())
 	}()
@@ -981,8 +981,8 @@ func (this *_keyAllocatorObj) Allocate(kindIndex int, name *string) string {
 		return this.f__nextDuplicateIndexByKind[kindIndex]
 	}()
 	var duplicateIndex int = func() int {
-		if _v555 := byBaseName.GetPtr(baseName); _v555 != nil {
-			return *_v555
+		if _v549 := byBaseName.GetPtr(baseName); _v549 != nil {
+			return *_v549
 		}
 		return 0
 	}()

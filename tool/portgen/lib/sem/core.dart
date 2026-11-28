@@ -1,6 +1,7 @@
 // The Dart core library as Go: properties, methods, constructors and statics.
 // Lists, iterables and sets are Go slices and maps; helpers are in runtime/portrt.go.txt.
 import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/ast/visitor.dart';
 import 'package:analyzer/dart/element/element.dart';
 import 'package:analyzer/dart/element/type.dart';
 
@@ -473,6 +474,11 @@ extension SemCore on Sem {
           return stmt('func() {\n${place.prelude}\n${assignStmt(call, captured)}\n${captured.write('append(${captured.read}, $value)')}\n}()');
         }
       }
+      final slot = call is SimpleIdentifier ? _mapSlotInit(call) : null;
+      if (slot != null) {
+        final place = placeOf(slot.leftHandSide, writeEl: slot.writeElement, wt: slot.writeType);
+        return stmt('{\n${back('append($t, $value)')}\n${place.write(t)}\n}');
+      }
       if (call is MethodInvocation && call.methodName.name == 'putIfAbsent' &&
           isCore(call.methodName.element) && !call.isNullAware) {
         final table = call.realTarget;
@@ -857,4 +863,45 @@ extension _Also2 on String {
     f();
     return this;
   }
+}
+
+
+bool _stableOperand(Expression e) {
+  final x = strip(e);
+  if (x is SimpleIdentifier || x is ThisExpression || x is Literal) return true;
+  if (x is PrefixedIdentifier) return true;
+  if (x is PropertyAccess) return _stableOperand(x.realTarget);
+  return false;
+}
+
+class _LocalInit extends RecursiveAstVisitor<void> {
+  final Element local;
+  AssignmentExpression? found;
+  _LocalInit(this.local);
+
+  @override
+  void visitVariableDeclaration(VariableDeclaration node) {
+    final init = node.initializer == null ? null : strip(node.initializer!);
+    if (node.declaredFragment?.element == local && init is AssignmentExpression && init.operator.lexeme == '??=') found = init;
+    super.visitVariableDeclaration(node);
+  }
+}
+
+/// A local list that was taken from `table[key] ??= []`: Go slices do not share growth, so appends must be stored back.
+AssignmentExpression? _mapSlotInit(SimpleIdentifier id) {
+  final el = id.element;
+  if (el is! LocalVariableElement) return null;
+  AstNode? body = id;
+  while (body != null && body is! FunctionBody) {
+    body = body.parent;
+  }
+  if (body == null) return null;
+  final v = _LocalInit(el);
+  body.accept(v);
+  final init = v.found;
+  if (init == null) return null;
+  final lhs = strip(init.leftHandSide);
+  if (lhs is! IndexExpression || lhs.realTarget == null) return null;
+  if (!_stableOperand(lhs.realTarget!) || !_stableOperand(lhs.index)) return null;
+  return init;
 }

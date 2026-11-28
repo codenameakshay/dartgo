@@ -75,6 +75,13 @@ func rtTryCast[T any](v any) T {
 	return x
 }
 
+func rtTryBox[T any](v any) *T {
+	if x, ok := v.(T); ok {
+		return &x
+	}
+	return rtTryCast[*T](v)
+}
+
 func rtTypeName(s string) any { return s }
 
 func rtTypeOf(v any) string { return fmt.Sprintf("%T", v) }
@@ -862,12 +869,6 @@ type rtHashMap[K rtHashable, V any] struct {
 	version uint64
 }
 
-func rtCheckTableVersion(before, after uint64) {
-	if before != after {
-		panic("ConcurrentModificationError")
-	}
-}
-
 func rtNewHashMap[K rtHashable, V any]() *rtHashMap[K, V] {
 	return &rtHashMap[K, V]{buckets: map[int][]int{}}
 }
@@ -1451,6 +1452,12 @@ type rtOrderedMap[K comparable, V any] struct {
 	dead    []bool
 	n       int
 	version uint64
+}
+
+func rtCheckTableVersion(before, after uint64) {
+	if before != after {
+		panic("ConcurrentModificationError")
+	}
 }
 
 func rtNewOrderedMap[K comparable, V any]() *rtOrderedMap[K, V] { return &rtOrderedMap[K, V]{} }
