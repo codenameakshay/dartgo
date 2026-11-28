@@ -23,20 +23,20 @@ type Cache interface {
 	Lookup(k Key) int
 	Note(k Key, v int)
 	Noted(k Key) *int
-	ByKey() map[Key]int
-	SetByKey(v map[Key]int)
+	ByKey() *rtOrderedMap[Key, int]
+	SetByKey(v *rtOrderedMap[Key, int])
 	is_Cache()
 }
 type cacheObj struct {
 	self Cache
-	f_byKey map[Key]int
+	f_byKey *rtOrderedMap[Key, int]
 }
 func (this *cacheObj) is_Cache() {}
-func (this *cacheObj) ByKey() map[Key]int { return this.f_byKey }
-func (this *cacheObj) SetByKey(v map[Key]int) { rtAssertMutable(this.self); this.f_byKey = v }
+func (this *cacheObj) ByKey() *rtOrderedMap[Key, int] { return this.f_byKey }
+func (this *cacheObj) SetByKey(v *rtOrderedMap[Key, int]) { rtAssertMutable(this.self); this.f_byKey = v }
 func init_Cache(this *cacheObj, self Cache) {
 this.self = self
-this.f_byKey = make(map[Key]int)
+this.f_byKey = rtNewOrderedMap[Key, int]()
 }
 
 func NewCache() Cache {
@@ -48,7 +48,7 @@ return o
 var Cache_notes *rtExpando[int] = rtNewExpando[int]()
 
 func (this *cacheObj) Lookup(k Key) int {
-return func() int { if _v0 := rtGetPtr(this.f_byKey, k); _v0 != nil { return *_v0 }; return 0 }()
+return func() int { if _v0 := this.f_byKey.GetPtr(k); _v0 != nil { return *_v0 }; return 0 }()
 }
 
 func (this *cacheObj) Note(k Key, v int) {
