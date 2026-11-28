@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/return_of_invalid_type_test.dart",
+ "class": "ReturnOfInvalidTypeTest",
+ "test": "test_function_sync_block_int__to_void",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 20,
+     "length": 2,
+     "code": "diag.returnOfInvalidTypeFromFunction",
+     "message": "A value of type 'int' can't be returned from the function 'f' because it has a return type of 'void'."
+    }
+   ]
+  }
+ }
+}

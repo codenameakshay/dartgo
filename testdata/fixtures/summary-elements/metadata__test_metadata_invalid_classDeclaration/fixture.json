@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/metadata_test.dart",
+ "class": "MetadataElementTest",
+ "test": "test_metadata_invalid_classDeclaration",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class C (nameOffset:22) (firstTokenOffset:9) (offset:22)\n          element: <testLibrary>::@class::C\n          constructors\n            #F2 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)\n              element: <testLibrary>::@class::C::@constructor::new\n              typeName: C\n      functions\n        #F3 hasImplicitReturnType isComplete isOriginDeclaration isStatic f (nameOffset:0) (firstTokenOffset:0) (offset:0)\n          element: <testLibrary>::@function::f\n          formalParameters\n            #F4 requiredPositional hasImplicitType isOriginDeclaration _ (nameOffset:2) (firstTokenOffset:2) (offset:2)\n              element: <testLibrary>::@function::f::@formalParameter::_\n  classes\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F2\n  functions\n    isOriginDeclaration isStatic f\n      reference: <testLibrary>::@function::f\n      firstFragment: #F3\n      formalParameters\n        #E0 requiredPositional hasImplicitType _\n          firstFragment: #F4\n          type: dynamic\n      returnType: dynamic\n"
+ }
+}

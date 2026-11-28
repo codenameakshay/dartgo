@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/enum_test.dart",
+ "class": "EnumDeclarationResolutionTest",
+ "test": "test_interfaces",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.implementsClause('implements')",
+   "expected": "ImplementsClause\n  implementsKeyword: implements\n  interfaces\n    NamedType\n      name: I\n      element: <testLibrary>::@class::I\n      type: I\n"
+  }
+ ]
+}

@@ -1,0 +1,44 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/duplicate_import_test.dart",
+ "class": "DuplicateImportTest",
+ "test": "test_library_importsHaveIdenticalShowHide",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/lib1.dart",
+   "lib/lib2.dart"
+  ],
+  "expected": {
+   "lib/lib2.dart": [
+    {
+     "offset": 35,
+     "length": 13,
+     "code": "diag.multipleCombinators",
+     "message": "Using multiple 'hide' or 'show' combinators is never necessary and often produces surprising results."
+    },
+    {
+     "offset": 57,
+     "length": 11,
+     "code": "diag.duplicateImport",
+     "message": "Duplicate import."
+    },
+    {
+     "offset": 74,
+     "length": 13,
+     "code": "diag.multipleCombinators",
+     "message": "Using multiple 'hide' or 'show' combinators is never necessary and often produces surprising results."
+    }
+   ]
+  }
+ }
+}

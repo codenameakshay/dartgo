@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/use_if_null_to_convert_nulls_to_bools_test.dart",
+ "class": "UseIfNullToConvertNullsToBoolsTest",
+ "test": "test_notEqual_false",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:use_if_null_to_convert_nulls_to_bools",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 18,
+     "length": 10,
+     "code": "lint.use_if_null_to_convert_nulls_to_bools"
+    }
+   ]
+  }
+ }
+}

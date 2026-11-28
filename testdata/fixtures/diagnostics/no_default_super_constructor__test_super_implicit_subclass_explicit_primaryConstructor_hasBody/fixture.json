@@ -1,0 +1,22 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/no_default_super_constructor_test.dart",
+ "class": "NoDefaultSuperConstructorTest",
+ "test": "test_super_implicit_subclass_explicit_primaryConstructor_hasBody",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ }
+}

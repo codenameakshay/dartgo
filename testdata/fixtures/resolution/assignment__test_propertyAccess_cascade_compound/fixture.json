@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "AssignmentExpressionResolutionTest",
+ "test": "test_propertyAccess_cascade_compound",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.assignment('x += 2')",
+   "expected": "AssignmentExpression\n  leftHandSide: PropertyAccess\n    operator: ..\n    propertyName: SimpleIdentifier\n      token: x\n      element: <null>\n      staticType: null\n    staticType: null\n  operator: +=\n  rightHandSide: IntegerLiteral\n    literal: 2\n    correspondingParameter: dart:core::@class::num::@method::+::@formalParameter::other\n    staticType: int\n  readElement: <testLibrary>::@class::A::@getter::x\n  readType: int\n  writeElement: <testLibrary>::@class::A::@setter::x\n  writeType: num\n  element: dart:core::@class::num::@method::+\n  staticType: int\n"
+  }
+ ]
+}

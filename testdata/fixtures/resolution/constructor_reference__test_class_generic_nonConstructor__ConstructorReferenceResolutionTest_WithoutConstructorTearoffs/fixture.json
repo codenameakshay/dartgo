@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/constructor_reference_test.dart",
+ "class": "ConstructorReferenceResolutionTest_WithoutConstructorTearoffs",
+ "test": "test_class_generic_nonConstructor",
+ "language": "2.14",
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 52,
+     "length": 5,
+     "code": "diag.experimentNotEnabled",
+     "message": "This requires the 'constructor-tearoffs' language feature to be enabled."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.constructorReference('A<int>.i;')",
+   "expected": "ConstructorReference\n  constructorName: ConstructorName\n    type: NamedType\n      name: A\n      typeArguments: TypeArgumentList\n        leftBracket: <\n        arguments\n          NamedType\n            name: int\n            element: dart:core::@class::int\n            type: int\n        rightBracket: >\n      element: <testLibrary>::@class::A\n      type: null\n    period: .\n    name: SimpleIdentifier\n      token: i\n      element: <null>\n      staticType: null\n    element: <null>\n  staticType: InvalidType\n"
+  }
+ ]
+}

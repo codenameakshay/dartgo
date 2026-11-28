@@ -1,0 +1,39 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/equal_keys_in_map_pattern_test.dart",
+ "class": "EqualKeysInMapPatternTest",
+ "test": "test_identical_int",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 32,
+     "length": 1,
+     "code": "diag.equalKeysInMapPattern",
+     "message": "Two keys in a map pattern can't be equal.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 26,
+       "length": 1,
+       "message": "The first key with this value."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

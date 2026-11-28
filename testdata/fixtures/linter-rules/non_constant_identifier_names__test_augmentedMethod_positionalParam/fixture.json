@@ -1,0 +1,35 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/non_constant_identifier_names_test.dart",
+ "class": "NonConstantIdentifierNamesTest",
+ "test": "test_augmentedMethod_positionalParam",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:non_constant_identifier_names",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 62,
+     "length": 2,
+     "code": "lint.non_constant_identifier_names"
+    },
+    {
+     "offset": 72,
+     "length": 2,
+     "code": "lint.non_constant_identifier_names"
+    }
+   ]
+  }
+ }
+}

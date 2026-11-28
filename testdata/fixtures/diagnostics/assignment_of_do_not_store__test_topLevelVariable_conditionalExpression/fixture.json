@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/assignment_of_do_not_store_test.dart",
+ "class": "AssignmentOfDoNotStoreTest",
+ "test": "test_topLevelVariable_conditionalExpression",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 65,
+     "length": 1,
+     "code": "diag.assignmentOfDoNotStore",
+     "message": "'v' is marked 'doNotStore' and shouldn't be assigned to a field or top-level variable."
+    },
+    {
+     "offset": 69,
+     "length": 1,
+     "code": "diag.assignmentOfDoNotStore",
+     "message": "'v' is marked 'doNotStore' and shouldn't be assigned to a field or top-level variable."
+    }
+   ]
+  }
+ }
+}

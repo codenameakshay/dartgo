@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "AssignmentExpressionResolutionTest",
+ "test": "test_compound_plus_int_context_int_promoted",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.assignment('+= f()')",
+   "expected": "AssignmentExpression\n  leftHandSide: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@function::g::@formalParameter::a\n    staticType: null\n  operator: +=\n  rightHandSide: MethodInvocation\n    methodName: SimpleIdentifier\n      token: f\n      element: <testLibrary>::@function::f\n      staticType: T Function<T>()\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    correspondingParameter: dart:core::@class::num::@method::+::@formalParameter::other\n    staticInvokeType: int Function()\n    staticType: int\n    typeArgumentTypes\n      int\n  readElement: <testLibrary>::@function::g::@formalParameter::a\n  readType: int\n  writeElement: <testLibrary>::@function::g::@formalParameter::a\n  writeType: num\n  element: dart:core::@class::num::@method::+\n  staticType: int\n"
+  }
+ ]
+}

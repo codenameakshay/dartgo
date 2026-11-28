@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/prefer_iterable_whereType_test.dart",
+ "class": "PreferIterableWhereTypeTest",
+ "test": "test_closureWithIs_blockBodySingleStatement",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:prefer_iterable_wheretype",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 13,
+     "length": 5,
+     "code": "lint.prefer_iterable_wheretype"
+    }
+   ]
+  }
+ }
+}

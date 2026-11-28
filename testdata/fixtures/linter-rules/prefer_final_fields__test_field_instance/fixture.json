@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/prefer_final_fields_test.dart",
+ "class": "PreferFinalFieldsExtensionTypesTest",
+ "test": "test_field_instance",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:prefer_final_fields",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 35,
+     "length": 2,
+     "code": "diag.extensionTypeDeclaresInstanceField"
+    }
+   ]
+  }
+ }
+}

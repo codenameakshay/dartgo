@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/try_statement_test.dart",
+ "class": "TryStatementResolutionTest",
+ "test": "test_catch_parameters_0",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 27,
+     "length": 1,
+     "code": "diag.catchSyntax",
+     "message": "'catch' must be followed by '(identifier)' or '(identifier, identifier)'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleTryStatement",
+   "expected": "TryStatement\n  tryKeyword: try\n  body: Block\n    leftBracket: {\n    rightBracket: }\n  catchClauses\n    CatchClause\n      catchKeyword: catch\n      leftParenthesis: (\n      exceptionParameter: CatchClauseParameter\n        name: <empty> <synthetic>\n        declaredFragment: isFinal isPublic @null\n          element: hasImplicitType isFinal isPrivate\n            type: Object\n      rightParenthesis: )\n      body: Block\n        leftBracket: {\n        rightBracket: }\n"
+  }
+ ]
+}

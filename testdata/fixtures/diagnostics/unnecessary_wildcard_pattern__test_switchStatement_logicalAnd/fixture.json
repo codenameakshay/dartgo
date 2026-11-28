@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/unnecessary_wildcard_pattern_test.dart",
+ "class": "UnnecessaryWildcardPatternTest",
+ "test": "test_switchStatement_logicalAnd",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 49,
+     "length": 1,
+     "code": "diag.unnecessaryWildcardPattern",
+     "message": "Unnecessary wildcard pattern."
+    }
+   ]
+  }
+ }
+}

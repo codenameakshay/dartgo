@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/could_not_infer_test.dart",
+ "class": "CouldNotInferTest",
+ "test": "test_function",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 15,
+     "length": 4,
+     "code": "diag.returnOfInvalidTypeFromFunction",
+     "message": "A value of type 'Null' can't be returned from the function 'f' because it has a return type of 'T'."
+    }
+   ]
+  }
+ }
+}

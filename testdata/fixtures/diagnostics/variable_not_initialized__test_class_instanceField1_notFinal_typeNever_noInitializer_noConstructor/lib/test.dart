@@ -1,0 +1,3 @@
+class A {
+  Never v;
+}

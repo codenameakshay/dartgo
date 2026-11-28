@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/enum_without_constants_test.dart",
+ "class": "EnumWithoutConstantsTest",
+ "test": "test_noConstants",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 5,
+     "length": 1,
+     "code": "diag.enumWithoutConstants",
+     "message": "The enum must have at least one enum constant."
+    }
+   ]
+  }
+ }
+}

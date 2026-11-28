@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/null_check_always_fails_test.dart",
+ "class": "NullNeverNotNullTest",
+ "test": "test_nullType_awaited",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 19,
+     "length": 12,
+     "code": "diag.nullCheckAlwaysFails",
+     "message": "This null-check will always throw an exception because the expression will always evaluate to 'null'."
+    }
+   ]
+  }
+ }
+}

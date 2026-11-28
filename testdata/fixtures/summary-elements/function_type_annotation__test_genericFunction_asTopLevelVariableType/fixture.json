@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/function_type_annotation_test.dart",
+ "class": "FunctionTypeAnnotationElementTest",
+ "test": "test_genericFunction_asTopLevelVariableType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      topLevelVariables\n        #F1 isOriginDeclaration isStatic v (nameOffset:30) (firstTokenOffset:30) (offset:30)\n          element: <testLibrary>::@topLevelVariable::v\n          inducedGetter: #F2\n          inducedSetter: #F3\n      getters\n        #F2 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:30)\n          element: <testLibrary>::@getter::v\n          inducingVariable: #F1\n      setters\n        #F3 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:30)\n          element: <testLibrary>::@setter::v\n          inducingVariable: #F1\n          formalParameters\n            #F4 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:30)\n              element: <testLibrary>::@setter::v::@formalParameter::value\n  topLevelVariables\n    isOriginDeclaration isStatic v\n      reference: <testLibrary>::@topLevelVariable::v\n      firstFragment: #F1\n      type: int Function(int, String)\n      getter: <testLibrary>::@getter::v\n      setter: <testLibrary>::@setter::v\n  getters\n    isOriginVariable isStatic v\n      reference: <testLibrary>::@getter::v\n      firstFragment: #F2\n      returnType: int Function(int, String)\n      variable: <testLibrary>::@topLevelVariable::v\n  setters\n    isOriginVariable isStatic v\n      reference: <testLibrary>::@setter::v\n      firstFragment: #F3\n      formalParameters\n        #E0 requiredPositional value\n          firstFragment: #F4\n          type: int Function(int, String)\n      returnType: void\n      variable: <testLibrary>::@topLevelVariable::v\n"
+ }
+}

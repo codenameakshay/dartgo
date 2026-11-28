@@ -1,0 +1,40 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/conditional_uri_does_not_exist_test.dart",
+ "class": "ConditionalUriDoesNotExistTest",
+ "test": "test_missingPackages",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:conditional_uri_does_not_exist",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 7,
+     "length": 2,
+     "code": "diag.unusedImport"
+    },
+    {
+     "offset": 35,
+     "length": 29,
+     "code": "lint.conditional_uri_does_not_exist"
+    },
+    {
+     "offset": 142,
+     "length": 28,
+     "code": "lint.conditional_uri_does_not_exist"
+    }
+   ]
+  }
+ }
+}

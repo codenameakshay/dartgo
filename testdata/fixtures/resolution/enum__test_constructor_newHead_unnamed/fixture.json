@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/enum_test.dart",
+ "class": "EnumDeclarationResolutionTest",
+ "test": "test_constructor_newHead_unnamed",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleConstructorDeclaration",
+   "expected": "ConstructorDeclaration\n  newKeyword: new\n  parameters: FormalParameterList\n    leftParenthesis: (\n    rightParenthesis: )\n  body: EmptyFunctionBody\n    semicolon: ;\n  declaredFragment: <testLibraryFragment> new@null\n    element: <testLibrary>::@enum::E::@constructor::new\n      type: E Function()\n"
+  }
+ ]
+}

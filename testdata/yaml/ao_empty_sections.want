@@ -1,0 +1,7 @@
+map 2
+  ? str "analyzer"
+  : null
+  ? str "linter"
+  : map 1
+    ? str "rules"
+    : null

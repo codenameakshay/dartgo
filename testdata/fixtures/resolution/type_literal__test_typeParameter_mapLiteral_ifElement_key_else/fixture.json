@@ -1,0 +1,43 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_literal_test.dart",
+ "class": "TypeLiteralResolutionTest",
+ "test": "test_typeParameter_mapLiteral_ifElement_key_else",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 40,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'm' isn't used."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.typeLiteral('T: 1')",
+   "expected": "TypeLiteral\n  type: NamedType\n    name: T\n    element: #E0 T\n    type: T\n  staticType: Type\n"
+  },
+  {
+   "kind": "resolved",
+   "query": "result.findNode.typeLiteral('Never: 2')",
+   "expected": "TypeLiteral\n  type: NamedType\n    name: Never\n    element: Never\n    type: Never\n  staticType: Type\n"
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/avoid_equals_and_hash_code_on_mutable_classes_test.dart",
+ "class": "AvoidEqualsAndHashCodeOnMutableClassesTest",
+ "test": "test_subtypeOfImmutableClass",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:avoid_equals_and_hash_code_on_mutable_classes",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ }
+}

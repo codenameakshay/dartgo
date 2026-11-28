@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_annotation_target_test.dart",
+ "class": "InvalidAnnotationTargetTest",
+ "test": "test_type_extension",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 93,
+     "length": 1,
+     "code": "diag.invalidAnnotationTarget",
+     "message": "The annotation 'A.new' can only be used on types (classes, enums, mixins, or typedefs)."
+    }
+   ]
+  }
+ }
+}

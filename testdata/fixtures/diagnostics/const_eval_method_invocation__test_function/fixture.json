@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/const_eval_method_invocation_test.dart",
+ "class": "ConstEvalMethodInvocationTest",
+ "test": "test_function",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 34,
+     "length": 3,
+     "code": "diag.constEvalMethodInvocation",
+     "message": "Methods can't be invoked in constant expressions."
+    }
+   ]
+  }
+ }
+}

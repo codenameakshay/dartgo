@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/type_init_formals_test.dart",
+ "class": "TypeInitFormalsTest",
+ "test": "test_super",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:type_init_formals",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 66,
+     "length": 7,
+     "code": "lint.type_init_formals"
+    }
+   ]
+  }
+ }
+}

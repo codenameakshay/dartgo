@@ -1,0 +1,15 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_type_alias_test.dart",
+ "class": "FunctionTypeAliasResolutionTest",
+ "test": "test_type_missing_type_parameter_name",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0
+}

@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_typeArgumentTypes_generic_typeArguments_notBounds",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 45,
+     "length": 4,
+     "code": "diag.typeArgumentNotMatchingBounds",
+     "message": "'bool' doesn't conform to the bound 'num' of the type parameter 'T'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodInvocation('foo<bool>();')",
+   "expected": "MethodInvocation\n  methodName: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@function::foo\n    staticType: void Function<T extends num>()\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: bool\n        element: dart:core::@class::bool\n        type: bool\n    rightBracket: >\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: void Function()\n  staticType: void\n  typeArgumentTypes\n    bool\n"
+  }
+ ]
+}

@@ -1,0 +1,9 @@
+analyzer:
+  enable-experiment:
+    - augmentations
+    - enhanced-parts
+    - static-extensions
+    - variance
+linter:
+  rules:
+    - missing_whitespace_between_adjacent_strings

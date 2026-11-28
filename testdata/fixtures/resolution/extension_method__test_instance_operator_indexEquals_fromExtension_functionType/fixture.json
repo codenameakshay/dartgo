@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/extension_method_test.dart",
+ "class": "ExtensionMethodsExternalReferenceTest",
+ "test": "test_instance_operator_indexEquals_fromExtension_functionType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.assignment('f[2]')",
+   "expected": "AssignmentExpression\n  leftHandSide: IndexExpression\n    target: SimpleIdentifier\n      token: f\n      element: <testLibrary>::@function::g::@formalParameter::f\n      staticType: int Function(int)\n    leftBracket: [\n    index: IntegerLiteral\n      literal: 2\n      correspondingParameter: <testLibrary>::@extension::E::@method::[]=::@formalParameter::index\n      staticType: int\n    rightBracket: ]\n    element: <null>\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 3\n    correspondingParameter: <testLibrary>::@extension::E::@method::[]=::@formalParameter::value\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <testLibrary>::@extension::E::@method::[]=\n  writeType: int\n  element: <null>\n  staticType: int\n"
+  }
+ ]
+}

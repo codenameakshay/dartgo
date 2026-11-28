@@ -1,0 +1,44 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "AssignmentExpressionResolutionTest",
+ "test": "test_notLValue_parenthesized_compound",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 35,
+     "length": 7,
+     "code": "diag.missingAssignableSelector",
+     "message": "Missing selector such as '.identifier' or '[0]'."
+    },
+    {
+     "offset": 35,
+     "length": 7,
+     "code": "diag.illegalAssignmentToNonAssignable",
+     "message": "Illegal assignment to non-assignable expression."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.assignment('= c')",
+   "expected": "AssignmentExpression\n  leftHandSide: ParenthesizedExpression\n    leftParenthesis: (\n    expression: BinaryExpression\n      leftOperand: SimpleIdentifier\n        token: a\n        element: <testLibrary>::@function::f::@formalParameter::a\n        staticType: int\n      operator: +\n      rightOperand: SimpleIdentifier\n        token: b\n        correspondingParameter: dart:core::@class::num::@method::+::@formalParameter::other\n        element: <testLibrary>::@function::f::@formalParameter::b\n        staticType: int\n      element: dart:core::@class::num::@method::+\n      staticInvokeType: num Function(num)\n      staticType: int\n    rightParenthesis: )\n    staticType: int\n  operator: +=\n  rightHandSide: SimpleIdentifier\n    token: c\n    correspondingParameter: <null>\n    element: <testLibrary>::@function::f::@formalParameter::c\n    staticType: double\n  readElement: <null>\n  readType: InvalidType\n  writeElement: <null>\n  writeType: InvalidType\n  element: <null>\n  staticType: InvalidType\n"
+  }
+ ]
+}

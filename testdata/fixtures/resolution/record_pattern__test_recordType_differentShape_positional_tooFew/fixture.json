@@ -1,0 +1,44 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/record_pattern_test.dart",
+ "class": "RecordPatternResolutionTest",
+ "test": "test_recordType_differentShape_positional_tooFew",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 39,
+     "length": 8,
+     "code": "diag.patternNeverMatchesValueType",
+     "message": "The matched value type '()' can never match the required type '(Object?,)'."
+    },
+    {
+     "offset": 44,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'a' isn't used."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleGuardedPattern.pattern",
+   "expected": "RecordPattern\n  leftParenthesis: (\n  fields\n    PatternField\n      pattern: DeclaredVariablePattern\n        keyword: var\n        name: a\n        declaredFragment: isPublic a@44\n          element: hasImplicitType isPublic\n            type: Object?\n        matchedValueType: Object?\n      element: <null>\n  rightParenthesis: )\n  matchedValueType: ()\n"
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/mixin_test.dart",
+ "class": "MixinElementTest",
+ "test": "test_mixin_superclassConstraints_augmentation_add_generic",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class I1 (nameOffset:26) (firstTokenOffset:20) (offset:26)\n          element: <testLibrary>::@class::I1\n          constructors\n            #F2 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:26)\n              element: <testLibrary>::@class::I1::@constructor::new\n              typeName: I1\n        #F3 class I2 (nameOffset:70) (firstTokenOffset:64) (offset:70)\n          element: <testLibrary>::@class::I2\n          typeParameters\n            #F4 E (nameOffset:73) (firstTokenOffset:73) (offset:73)\n              element: #E0 E\n          constructors\n            #F5 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:70)\n              element: <testLibrary>::@class::I2::@constructor::new\n              typeName: I2\n      mixins\n        #F6 mixin A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@mixin::A\n          nextFragment: #F7\n          typeParameters\n            #F8 T (nameOffset:8) (firstTokenOffset:8) (offset:8)\n              element: #E1 T\n              nextFragment: #F9\n        #F7 isAugmentation mixin A (nameOffset:47) (firstTokenOffset:33) (offset:47)\n          element: <testLibrary>::@mixin::A\n          previousFragment: #F6\n          typeParameters\n            #F9 T (nameOffset:49) (firstTokenOffset:49) (offset:49)\n              element: #E1 T\n              previousFragment: #F8\n  classes\n    isSimplyBounded class I1\n      reference: <testLibrary>::@class::I1\n      firstFragment: #F1\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::I1::@constructor::new\n          firstFragment: #F2\n    isSimplyBounded class I2\n      reference: <testLibrary>::@class::I2\n      firstFragment: #F3\n      typeParameters\n        #E0 E\n          firstFragment: #F4\n      constructors\n        hasEnclosingTypeParameterReference isOriginImplicitDefault new\n          reference: <testLibrary>::@class::I2::@constructor::new\n          firstFragment: #F5\n  mixins\n    isSimplyBounded mixin A\n      reference: <testLibrary>::@mixin::A\n      firstFragment: #F6\n      typeParameters\n        #E1 T\n          firstFragment: #F8\n      superclassConstraints\n        I1\n        I2<T>\n"
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/metadata_test.dart",
+ "class": "MetadataElementTest",
+ "test": "test_metadata_genericTypeAlias",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      typeAliases\n        #F1 F (nameOffset:46) (firstTokenOffset:32) (offset:46)\n          element: <testLibrary>::@typeAlias::F\n          metadata\n            Annotation\n              atSign: @ @32\n              name: SimpleIdentifier\n                token: a @33\n                element: <testLibrary>::@getter::a\n                staticType: null\n              element: <testLibrary>::@getter::a\n            Annotation\n              atSign: @ @35\n              name: SimpleIdentifier\n                token: b @36\n                element: <testLibrary>::@getter::b\n                staticType: null\n              element: <testLibrary>::@getter::b\n      topLevelVariables\n        #F2 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic a (nameOffset:6) (firstTokenOffset:6) (offset:6)\n          element: <testLibrary>::@topLevelVariable::a\n          initializer: expression_0\n            NullLiteral\n              literal: null @10\n              staticType: Null\n          inducedGetter: #F3\n        #F4 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic b (nameOffset:22) (firstTokenOffset:22) (offset:22)\n          element: <testLibrary>::@topLevelVariable::b\n          initializer: expression_1\n            NullLiteral\n              literal: null @26\n              staticType: Null\n          inducedGetter: #F5\n      getters\n        #F3 isComplete isOriginVariable isStatic a (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n          element: <testLibrary>::@getter::a\n          inducingVariable: #F2\n        #F5 isComplete isOriginVariable isStatic b (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)\n          element: <testLibrary>::@getter::b\n          inducingVariable: #F4\n  typeAliases\n    isSimplyBounded F\n      reference: <testLibrary>::@typeAlias::F\n      firstFragment: #F1\n      metadata\n        Annotation\n          atSign: @ @32\n          name: SimpleIdentifier\n            token: a @33\n            element: <testLibrary>::@getter::a\n            staticType: null\n          element: <testLibrary>::@getter::a\n        Annotation\n          atSign: @ @35\n          name: SimpleIdentifier\n            token: b @36\n            element: <testLibrary>::@getter::b\n            staticType: null\n          element: <testLibrary>::@getter::b\n      aliasedType: void Function()\n  topLevelVariables\n    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer a\n      reference: <testLibrary>::@topLevelVariable::a\n      firstFragment: #F2\n      type: dynamic\n      constantInitializer\n        fragment: #F2\n        expression: expression_0\n      getter: <testLibrary>::@getter::a\n    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer b\n      reference: <testLibrary>::@topLevelVariable::b\n      firstFragment: #F4\n      type: dynamic\n      constantInitializer\n        fragment: #F4\n        expression: expression_1\n      getter: <testLibrary>::@getter::b\n  getters\n    isOriginVariable isStatic a\n      reference: <testLibrary>::@getter::a\n      firstFragment: #F3\n      returnType: dynamic\n      variable: <testLibrary>::@topLevelVariable::a\n    isOriginVariable isStatic b\n      reference: <testLibrary>::@getter::b\n      firstFragment: #F5\n      returnType: dynamic\n      variable: <testLibrary>::@topLevelVariable::b\n"
+ }
+}

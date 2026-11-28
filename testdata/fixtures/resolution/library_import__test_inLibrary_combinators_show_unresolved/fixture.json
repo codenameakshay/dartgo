@@ -1,0 +1,44 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/library_import_test.dart",
+ "class": "ImportDirectiveResolutionTest",
+ "test": "test_inLibrary_combinators_show_unresolved",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 7,
+     "length": 11,
+     "code": "diag.unusedImport",
+     "message": "Unused import: 'dart:math'."
+    },
+    {
+     "offset": 24,
+     "length": 10,
+     "code": "diag.undefinedShownName",
+     "message": "The library 'dart:math' doesn't export a member with the shown name 'Unresolved'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleImportDirective",
+   "expected": "ImportDirective\n  importKeyword: import\n  uri: SimpleStringLiteral\n    literal: 'dart:math'\n  combinators\n    ShowCombinator\n      keyword: show\n      shownNames\n        SimpleIdentifier\n          token: Unresolved\n          element: <null>\n          staticType: null\n  semicolon: ;\n  libraryImport: LibraryImport\n    uri: DirectiveUriWithLibrary\n      uri: dart:math\n"
+  }
+ ]
+}

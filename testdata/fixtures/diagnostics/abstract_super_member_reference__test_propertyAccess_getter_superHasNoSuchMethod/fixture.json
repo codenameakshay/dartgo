@@ -1,0 +1,29 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/abstract_super_member_reference_test.dart",
+ "class": "AbstractSuperMemberReferenceTest",
+ "test": "test_propertyAccess_getter_superHasNoSuchMethod",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singlePropertyAccess",
+   "expected": "PropertyAccess\n  target: SuperExpression\n    superKeyword: super\n    staticType: B\n  operator: .\n  propertyName: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@class::A::@getter::foo\n    staticType: int\n  staticType: int\n"
+  }
+ ]
+}

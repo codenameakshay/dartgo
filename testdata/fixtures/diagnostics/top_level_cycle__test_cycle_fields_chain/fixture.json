@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/top_level_cycle_test.dart",
+ "class": "TopLevelCycleTest",
+ "test": "test_cycle_fields_chain",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 25,
+     "length": 1,
+     "code": "diag.topLevelCycle",
+     "message": "The type of 'a' can't be inferred because it depends on itself through the cycle: a, c."
+    },
+    {
+     "offset": 66,
+     "length": 1,
+     "code": "diag.topLevelCycle",
+     "message": "The type of 'c' can't be inferred because it depends on itself through the cycle: a, c."
+    }
+   ]
+  }
+ }
+}

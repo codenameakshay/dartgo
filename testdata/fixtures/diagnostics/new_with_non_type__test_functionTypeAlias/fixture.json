@@ -1,0 +1,38 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/new_with_non_type_test.dart",
+ "class": "NewWithNonTypeTest",
+ "test": "test_functionTypeAlias",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 49,
+     "length": 1,
+     "code": "diag.newWithNonType",
+     "message": "The name 'F' isn't a class."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.namedType('F()')",
+   "expected": "NamedType\n  name: F\n  element: <testLibrary>::@typeAlias::F\n  type: InvalidType\n"
+  }
+ ]
+}

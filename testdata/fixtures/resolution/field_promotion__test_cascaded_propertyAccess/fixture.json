@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/field_promotion_test.dart",
+ "class": "FieldPromotionTest",
+ "test": "test_cascaded_propertyAccess",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodInvocation('_field.toString')",
+   "expected": "MethodInvocation\n  target: PropertyAccess\n    operator: ..\n    propertyName: SimpleIdentifier\n      token: _field\n      element: <testLibrary>::@class::C::@getter::_field\n      staticType: int\n    staticType: int\n  operator: .\n  methodName: SimpleIdentifier\n    token: toString\n    element: dart:core::@class::int::@method::toString\n    staticType: String Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: String Function()\n  staticType: String\n"
+  }
+ ]
+}

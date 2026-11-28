@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_reference_to_generative_enum_constructor_test.dart",
+ "class": "InvalidReferenceToGenerativeEnumConstructorTest",
+ "test": "test_generative_named_constructorReference",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 58,
+     "length": 7,
+     "code": "diag.invalidReferenceToGenerativeEnumConstructorTearoff",
+     "message": "Generative enum constructors can't be torn off."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/local_function_test.dart",
+ "class": "LocalFunctionResolutionTest",
+ "test": "test_recursiveReference_ifStatement_nonBlock",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 25,
+     "length": 1,
+     "code": "diag.unusedElement",
+     "message": "The declaration 'g' isn't referenced."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleMethodInvocation",
+   "expected": "MethodInvocation\n  methodName: SimpleIdentifier\n    token: g\n    element: g@25\n    staticType: dynamic Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: dynamic Function()\n  staticType: dynamic\n"
+  }
+ ]
+}

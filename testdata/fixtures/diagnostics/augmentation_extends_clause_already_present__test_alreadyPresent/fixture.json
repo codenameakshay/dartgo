@@ -1,0 +1,39 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/augmentation_extends_clause_already_present_test.dart",
+ "class": "AugmentationExtendsClauseAlreadyPresentTest",
+ "test": "test_alreadyPresent",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 49,
+     "length": 7,
+     "code": "diag.augmentationExtendsClauseAlreadyPresent",
+     "message": "The augmentation has an 'extends' clause, but an augmentation target already includes an 'extends' clause and it isn't allowed to be repeated or changed.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 18,
+       "length": 1,
+       "message": "The declaration being augmented."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

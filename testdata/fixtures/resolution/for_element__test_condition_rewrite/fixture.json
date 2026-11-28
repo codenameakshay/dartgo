@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/for_element_test.dart",
+ "class": "ForElementResolutionTest_ForPartsWithDeclarations",
+ "test": "test_condition_rewrite",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.functionExpressionInvocation('b()')",
+   "expected": "FunctionExpressionInvocation\n  function: SimpleIdentifier\n    token: b\n    element: <testLibrary>::@function::f::@formalParameter::b\n    staticType: bool Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: bool Function()\n  staticType: bool\n"
+  }
+ ]
+}

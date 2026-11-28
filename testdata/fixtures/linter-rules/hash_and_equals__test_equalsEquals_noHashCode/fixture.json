@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/hash_and_equals_test.dart",
+ "class": "HashAndEqualsTest",
+ "test": "test_equalsEquals_noHashCode",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:hash_and_equals",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 38,
+     "length": 2,
+     "code": "lint.hash_and_equals"
+    }
+   ]
+  }
+ }
+}

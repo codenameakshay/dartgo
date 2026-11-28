@@ -1,0 +1,32 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/variance_test.dart",
+ "class": "VarianceResolutionTest",
+ "test": "test_inference_in_parameter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "printerConfig": {
+  "nodeTextConfiguration.skipArgumentList": true
+ },
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodInvocation('inferContraContra(')",
+   "expected": "MethodInvocation\n  methodName: SimpleIdentifier\n    token: inferContraContra\n    element: <testLibrary>::@function::inferContraContra\n    staticType: Exactly<T> Function<T>(Contravariant<T>, Contravariant<T>)\n  staticInvokeType: Exactly<Middle> Function(Contravariant<Middle>, Contravariant<Middle>)\n  staticType: Exactly<Middle>\n  typeArgumentTypes\n    Middle\n"
+  }
+ ]
+}

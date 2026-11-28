@@ -1,0 +1,49 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/missing_variable_pattern_test.dart",
+ "class": "MissingVariablePatternTest",
+ "test": "test_ifCase_differentStatements_sibling",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 35,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'a' isn't used."
+    },
+    {
+     "offset": 60,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'b' isn't used."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.caseClause('case final a').guardedPattern",
+   "expected": "GuardedPattern\n  pattern: DeclaredVariablePattern\n    keyword: final\n    name: a\n    declaredFragment: isFinal isPublic a@35\n      element: hasImplicitType isFinal isPublic\n        type: int\n    matchedValueType: int\n"
+  },
+  {
+   "kind": "resolved",
+   "query": "result.findNode.caseClause('case final b').guardedPattern",
+   "expected": "GuardedPattern\n  pattern: DeclaredVariablePattern\n    keyword: final\n    name: b\n    declaredFragment: isFinal isPublic b@60\n      element: hasImplicitType isFinal isPublic\n        type: int\n    matchedValueType: int\n"
+  }
+ ]
+}

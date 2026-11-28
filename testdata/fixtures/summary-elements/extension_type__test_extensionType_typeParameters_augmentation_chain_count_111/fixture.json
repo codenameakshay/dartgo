@@ -1,0 +1,22 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/extension_type_test.dart",
+ "class": "ExtensionTypeElementTest",
+ "test": "test_extensionType_typeParameters_augmentation_chain_count_111",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {
+   "withConstructors": false
+  },
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      extensionTypes\n        #F1 extension type A (nameOffset:15) (firstTokenOffset:0) (offset:15)\n          element: <testLibrary>::@extensionType::A\n          nextFragment: #F2\n          typeParameters\n            #F3 T (nameOffset:17) (firstTokenOffset:17) (offset:17)\n              element: #E0 T\n              nextFragment: #F4\n          fields\n            #F5 isFinal isOriginDeclaringFormalParameter it (nameOffset:<null>) (firstTokenOffset:<null>) (offset:15)\n              element: <testLibrary>::@extensionType::A::@field::it\n              inducedGetter: #F6\n              nextFragment: #F7\n          getters\n            #F6 isComplete isOriginVariable it (nameOffset:<null>) (firstTokenOffset:<null>) (offset:15)\n              element: <testLibrary>::@extensionType::A::@getter::it\n              inducingVariable: #F5\n              nextFragment: #F8\n        #F2 isAugmentation extension type A (nameOffset:54) (firstTokenOffset:31) (offset:54)\n          element: <testLibrary>::@extensionType::A\n          previousFragment: #F1\n          nextFragment: #F9\n          typeParameters\n            #F4 T (nameOffset:56) (firstTokenOffset:56) (offset:56)\n              element: #E0 T\n              previousFragment: #F3\n              nextFragment: #F10\n          fields\n            #F7 isAugmentation isFinal isOriginDeclaringFormalParameter it (nameOffset:<null>) (firstTokenOffset:<null>) (offset:54)\n              element: <testLibrary>::@extensionType::A::@field::it\n              inducedGetter: #F8\n              previousFragment: #F5\n              nextFragment: #F11\n          getters\n            #F8 isAugmentation isComplete isOriginVariable it (nameOffset:<null>) (firstTokenOffset:<null>) (offset:54)\n              element: <testLibrary>::@extensionType::A::@getter::it\n              inducingVariable: #F7\n              previousFragment: #F6\n              nextFragment: #F12\n        #F9 isAugmentation extension type A (nameOffset:93) (firstTokenOffset:70) (offset:93)\n          element: <testLibrary>::@extensionType::A\n          previousFragment: #F2\n          typeParameters\n            #F10 T (nameOffset:95) (firstTokenOffset:95) (offset:95)\n              element: #E0 T\n              previousFragment: #F4\n          fields\n            #F11 isAugmentation isFinal isOriginDeclaringFormalParameter it (nameOffset:<null>) (firstTokenOffset:<null>) (offset:93)\n              element: <testLibrary>::@extensionType::A::@field::it\n              inducedGetter: #F12\n              previousFragment: #F7\n          getters\n            #F12 isAugmentation isComplete isOriginVariable it (nameOffset:<null>) (firstTokenOffset:<null>) (offset:93)\n              element: <testLibrary>::@extensionType::A::@getter::it\n              inducingVariable: #F11\n              previousFragment: #F8\n  extensionTypes\n    isSimplyBounded extension type A\n      reference: <testLibrary>::@extensionType::A\n      firstFragment: #F1\n      typeParameters\n        #E0 T\n          firstFragment: #F3\n      representation: <testLibrary>::@extensionType::A::@field::it\n      primaryConstructor: <testLibrary>::@extensionType::A::@constructor::new\n      typeErasure: int\n      fields\n        isFinal isOriginDeclaringFormalParameter it\n          reference: <testLibrary>::@extensionType::A::@field::it\n          firstFragment: #F5\n          type: int\n          getter: <testLibrary>::@extensionType::A::@getter::it\n          declaringFormalParameter: <testLibrary>::@extensionType::A::@constructor::new::@formalParameter::it\n      getters\n        isExtensionTypeMember isOriginVariable it\n          reference: <testLibrary>::@extensionType::A::@getter::it\n          firstFragment: #F6\n          returnType: int\n          variable: <testLibrary>::@extensionType::A::@field::it\n"
+ }
+}

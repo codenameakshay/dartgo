@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/return_without_value_test.dart",
+ "class": "ReturnWithoutValueTest",
+ "test": "test_method",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 26,
+     "length": 6,
+     "code": "diag.returnWithoutValue",
+     "message": "The return value is missing after 'return'."
+    }
+   ]
+  }
+ }
+}

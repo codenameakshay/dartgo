@@ -1,0 +1,22 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/tighten_type_of_initializing_formals_test.dart",
+ "class": "TightenTypeOfInitializingFormalsTest",
+ "test": "test_thisInit_noAssert_primaryConstructor_declaring",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:tighten_type_of_initializing_formals",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ }
+}

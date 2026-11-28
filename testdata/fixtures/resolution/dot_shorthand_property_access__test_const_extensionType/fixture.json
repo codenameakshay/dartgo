@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/dot_shorthand_property_access_test.dart",
+ "class": "DotShorthandPropertyAccessResolutionTest",
+ "test": "test_const_extensionType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleDotShorthandPropertyAccess",
+   "expected": "DotShorthandPropertyAccess\n  period: .\n  propertyName: SimpleIdentifier\n    token: member\n    element: <testLibrary>::@extensionType::C::@getter::member\n    staticType: C\n  isDotShorthand: true\n  staticType: C\n"
+  }
+ ]
+}

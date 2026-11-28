@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/field_formal_parameter_test.dart",
+ "class": "FieldFormalParameterResolutionTest",
+ "test": "test_class_functionTyped",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleFieldFormalParameter",
+   "expected": "FieldFormalParameter\n  type: NamedType\n    name: void\n    element: <null>\n    type: void\n  thisKeyword: this\n  period: .\n  name: f\n  functionTypedSuffix: FunctionTypedFormalParameterSuffix\n    formalParameters: FormalParameterList\n      leftParenthesis: (\n      parameter: RegularFormalParameter\n        type: NamedType\n          name: int\n          element: dart:core::@class::int\n          type: int\n        name: a\n        declaredFragment: <testLibraryFragment> a@44\n          element: isPublic\n            type: int\n      rightParenthesis: )\n  declaredFragment: <testLibraryFragment> f@38\n    element: isFinal isPublic\n      type: void Function(int)\n      field: <testLibrary>::@class::A::@field::f\n"
+  }
+ ]
+}

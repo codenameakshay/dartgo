@@ -1,0 +1,22 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/top_level_variable_test.dart",
+ "class": "TopLevelVariableElementTest",
+ "test": "test_getter_augmentation_chain_fromVariable_metadata",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {
+   "withExportScope": true
+  },
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      topLevelVariables\n        #F1 hasImplicitType hasInitializer isFinal isOriginDeclaration isStatic foo (nameOffset:6) (firstTokenOffset:6) (offset:6)\n          element: <testLibrary>::@topLevelVariable::foo\n          inducedGetter: #F2\n      getters\n        #F2 isComplete isOriginVariable isStatic foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n          element: <testLibrary>::@getter::foo\n          inducingVariable: #F1\n          nextFragment: #F3\n        #F3 isAugmentation isOriginDeclaration isStatic foo (nameOffset:43) (firstTokenOffset:15) (offset:43)\n          element: <testLibrary>::@getter::foo\n          metadata\n            Annotation\n              atSign: @ @15\n              name: SimpleIdentifier\n                token: deprecated @16\n                element: dart:core::@getter::deprecated\n                staticType: null\n              element: dart:core::@getter::deprecated\n          previousFragment: #F2\n  topLevelVariables\n    hasImplicitType hasInitializer isFinal isOriginDeclaration isStatic isTypeInferredFromInitializer foo\n      reference: <testLibrary>::@topLevelVariable::foo\n      firstFragment: #F1\n      type: int\n      getter: <testLibrary>::@getter::foo\n  getters\n    isOriginVariable isStatic foo\n      reference: <testLibrary>::@getter::foo\n      firstFragment: #F2\n      metadata\n        Annotation\n          atSign: @ @15\n          name: SimpleIdentifier\n            token: deprecated @16\n            element: dart:core::@getter::deprecated\n            staticType: null\n          element: dart:core::@getter::deprecated\n      returnType: int\n      variable: <testLibrary>::@topLevelVariable::foo\n  exportEntries\n    declared <testLibrary>::@getter::foo\n  exportNamespace\n    foo: <testLibrary>::@getter::foo\n"
+ }
+}

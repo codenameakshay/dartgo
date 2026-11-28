@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/object_pattern_test.dart",
+ "class": "ObjectPatternResolutionTest",
+ "test": "test_class_generic_withTypeArguments_hasName_variable_untyped",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 90,
+     "length": 4,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'foo2' isn't used."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleGuardedPattern.pattern",
+   "expected": "ObjectPattern\n  type: NamedType\n    name: A\n    typeArguments: TypeArgumentList\n      leftBracket: <\n      arguments\n        NamedType\n          name: int\n          element: dart:core::@class::int\n          type: int\n      rightBracket: >\n    element: <testLibrary>::@class::A\n    type: A<int>\n  leftParenthesis: (\n  fields\n    PatternField\n      name: PatternFieldName\n        name: foo\n        colon: :\n      pattern: DeclaredVariablePattern\n        keyword: var\n        name: foo2\n        declaredFragment: isPublic foo2@90\n          element: hasImplicitType isPublic\n            type: int\n        matchedValueType: int\n      element: SubstitutedGetterElementImpl\n        baseElement: <testLibrary>::@class::A::@getter::foo\n        substitution: {T: int}\n  rightParenthesis: )\n  matchedValueType: dynamic\n"
+  }
+ ]
+}

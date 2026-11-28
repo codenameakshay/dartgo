@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/type_inference_test.dart",
+ "class": "TypeInferenceElementTest",
+ "test": "test_type_inference_fieldFormal_depends_onField",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          typeParameters\n            #F2 T (nameOffset:8) (firstTokenOffset:8) (offset:8)\n              element: #E0 T\n          fields\n            #F3 hasImplicitType hasInitializer isOriginDeclaration f (nameOffset:19) (firstTokenOffset:19) (offset:19)\n              element: <testLibrary>::@class::A::@field::f\n              inducedGetter: #F4\n              inducedSetter: #F5\n          constructors\n            #F6 isComplete isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:28) (offset:28)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n              typeNameOffset: 28\n              formalParameters\n                #F7 requiredPositional hasImplicitType isFinal isOriginDeclaration this.f (nameOffset:35) (firstTokenOffset:30) (offset:35)\n                  element: <testLibrary>::@class::A::@constructor::new::@formalParameter::f\n          getters\n            #F4 isComplete isOriginVariable f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:19)\n              element: <testLibrary>::@class::A::@getter::f\n              inducingVariable: #F3\n          setters\n            #F5 isComplete isOriginVariable f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:19)\n              element: <testLibrary>::@class::A::@setter::f\n              inducingVariable: #F3\n              formalParameters\n                #F8 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:19)\n                  element: <testLibrary>::@class::A::@setter::f::@formalParameter::value\n  classes\n    hasNonFinalField isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      typeParameters\n        #E0 T\n          firstFragment: #F2\n      fields\n        hasImplicitType hasInitializer isOriginDeclaration isTypeInferredFromInitializer f\n          reference: <testLibrary>::@class::A::@field::f\n          firstFragment: #F3\n          type: int\n          getter: <testLibrary>::@class::A::@getter::f\n          setter: <testLibrary>::@class::A::@setter::f\n      constructors\n        hasEnclosingTypeParameterReference isOriginDeclaration new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F6\n          formalParameters\n            #E1 requiredPositional hasImplicitType isFinal this.f\n              firstFragment: #F7\n              type: int\n              field: <testLibrary>::@class::A::@field::f\n      getters\n        isOriginVariable f\n          reference: <testLibrary>::@class::A::@getter::f\n          firstFragment: #F4\n          returnType: int\n          variable: <testLibrary>::@class::A::@field::f\n      setters\n        isOriginVariable f\n          reference: <testLibrary>::@class::A::@setter::f\n          firstFragment: #F5\n          formalParameters\n            #E2 requiredPositional value\n              firstFragment: #F8\n              type: int\n          returnType: void\n          variable: <testLibrary>::@class::A::@field::f\n"
+ }
+}

@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/constant_pattern_never_matches_value_type_test.dart",
+ "class": "ConstantPatternNeverMatchesValueTypeTest",
+ "test": "test_Null_int",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 29,
+     "length": 4,
+     "code": "diag.constantPatternNeverMatchesValueType",
+     "message": "The matched value type 'int' can never be equal to this constant of type 'Null'."
+    },
+    {
+     "offset": 35,
+     "length": 2,
+     "code": "diag.deadCode",
+     "message": "Dead code."
+    }
+   ]
+  }
+ }
+}

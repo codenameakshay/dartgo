@@ -1,0 +1,4 @@
+summary-elements/elements: 2093/2093 OK (100.0%) {OK: 2093}
+diagnostics/diagnostics: 9106/9188 OK (99.1%) {OK: 9106, DIFF: 82}
+resolution/diagnostics: 3136/3142 OK (99.8%) {OK: 3136, DIFF: 6}
+linter-rules/diagnostics: 4726/4738 OK (99.7%) {OK: 4726, DIFF: 12}

@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/file_names_test.dart",
+ "class": "FileNamesTest",
+ "test": "test_invalidName",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:file_names",
+  "checkedFiles": [
+   "lib/a-test.dart"
+  ],
+  "expected": {
+   "lib/a-test.dart": [
+    {
+     "offset": 0,
+     "length": 0,
+     "code": "lint.file_names"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/redirect_generative_to_missing_constructor_test.dart",
+ "class": "RedirectGenerativeToMissingConstructorTest",
+ "test": "test_class_typeName_missing",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 18,
+     "length": 24,
+     "code": "diag.redirectGenerativeToMissingConstructor",
+     "message": "The constructor 'A.noSuchConstructor' couldn't be found in 'A'."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/conflicting_constructor_and_static_field_test.dart",
+ "class": "ConflictingConstructorAndStaticFieldTest",
+ "test": "test_extensionType_primaryConstructor_static_getter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 17,
+     "length": 3,
+     "code": "diag.conflictingConstructorAndStaticGetter",
+     "message": "'foo' can't be used to name both a constructor and a static getter in this class."
+    }
+   ]
+  }
+ }
+}

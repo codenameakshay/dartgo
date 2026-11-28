@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/use_of_nullable_value_test.dart",
+ "class": "UncheckedUseOfNullableValueTest",
+ "test": "test_cascade_nullable_indexed_assignment",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 23,
+     "length": 1,
+     "code": "diag.uncheckedMethodInvocationOfNullableValue",
+     "message": "The method '[]' can't be unconditionally invoked because the receiver can be 'null'."
+    }
+   ]
+  }
+ }
+}

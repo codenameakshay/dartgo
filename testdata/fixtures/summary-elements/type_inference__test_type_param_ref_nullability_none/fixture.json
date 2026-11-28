@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/type_inference_test.dart",
+ "class": "TypeInferenceElementTest",
+ "test": "test_type_param_ref_nullability_none",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class C (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::C\n          typeParameters\n            #F2 T (nameOffset:8) (firstTokenOffset:8) (offset:8)\n              element: #E0 T\n          fields\n            #F3 isOriginDeclaration t (nameOffset:17) (firstTokenOffset:17) (offset:17)\n              element: <testLibrary>::@class::C::@field::t\n              inducedGetter: #F4\n              inducedSetter: #F5\n          constructors\n            #F6 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::C::@constructor::new\n              typeName: C\n          getters\n            #F4 isComplete isOriginVariable t (nameOffset:<null>) (firstTokenOffset:<null>) (offset:17)\n              element: <testLibrary>::@class::C::@getter::t\n              inducingVariable: #F3\n          setters\n            #F5 isComplete isOriginVariable t (nameOffset:<null>) (firstTokenOffset:<null>) (offset:17)\n              element: <testLibrary>::@class::C::@setter::t\n              inducingVariable: #F3\n              formalParameters\n                #F7 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:17)\n                  element: <testLibrary>::@class::C::@setter::t::@formalParameter::value\n  classes\n    hasNonFinalField isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      typeParameters\n        #E0 T\n          firstFragment: #F2\n      fields\n        hasEnclosingTypeParameterReference isOriginDeclaration t\n          reference: <testLibrary>::@class::C::@field::t\n          firstFragment: #F3\n          type: T\n          getter: <testLibrary>::@class::C::@getter::t\n          setter: <testLibrary>::@class::C::@setter::t\n      constructors\n        hasEnclosingTypeParameterReference isOriginImplicitDefault new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F6\n      getters\n        hasEnclosingTypeParameterReference isOriginVariable t\n          reference: <testLibrary>::@class::C::@getter::t\n          firstFragment: #F4\n          returnType: T\n          variable: <testLibrary>::@class::C::@field::t\n      setters\n        hasEnclosingTypeParameterReference isOriginVariable t\n          reference: <testLibrary>::@class::C::@setter::t\n          firstFragment: #F5\n          formalParameters\n            #E1 requiredPositional value\n              firstFragment: #F7\n              type: T\n          returnType: void\n          variable: <testLibrary>::@class::C::@field::t\n"
+ }
+}

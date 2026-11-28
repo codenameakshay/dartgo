@@ -1,0 +1,43 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/missing_required_param_test.dart",
+ "class": "MissingRequiredParamTest",
+ "test": "test_constructor_fieldFormal_missingName",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 15,
+     "length": 14,
+     "code": "diag.initializingFormalForNonExistentField",
+     "message": "'' isn't a field in the enclosing class."
+    },
+    {
+     "offset": 29,
+     "length": 1,
+     "code": "diag.missingIdentifier",
+     "message": "Expected an identifier."
+    },
+    {
+     "offset": 32,
+     "length": 1,
+     "code": "diag.missingFunctionBody",
+     "message": "A function body must be provided."
+    }
+   ]
+  }
+ }
+}

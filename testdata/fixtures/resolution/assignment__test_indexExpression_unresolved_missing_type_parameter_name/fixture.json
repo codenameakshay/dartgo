@@ -1,0 +1,37 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "AssignmentExpressionResolutionTest",
+ "test": "test_indexExpression_unresolved_missing_type_parameter_name",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 30,
+     "length": 7,
+     "code": "diag.missingIdentifier",
+     "message": "Expected an identifier."
+    },
+    {
+     "offset": 67,
+     "length": 3,
+     "code": "diag.undefinedOperator",
+     "message": "The operator '[]=' isn't defined for the type 'void Function< extends int>()'."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/mixin_super_class_constraint_disallowed_class_test.dart",
+ "class": "MixinSuperClassConstraintDisallowedClassTest",
+ "test": "test_in_inAugmentation",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 30,
+     "length": 3,
+     "code": "diag.mixinSuperClassConstraintDisallowedClass",
+     "message": "'int' can't be used as a superclass constraint."
+    }
+   ]
+  }
+ }
+}

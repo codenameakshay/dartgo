@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/postfix_expression_test.dart",
+ "class": "PostfixExpressionResolutionTest",
+ "test": "test_inc_dynamicIdentifier",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singlePostfixExpression",
+   "expected": "PostfixExpression\n  operand: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: null\n  operator: ++\n  readElement: <testLibrary>::@function::f::@formalParameter::x\n  readType: dynamic\n  writeElement: <testLibrary>::@function::f::@formalParameter::x\n  writeType: dynamic\n  element: <null>\n  staticType: dynamic\n"
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_declaration_test.dart",
+ "class": "FunctionDeclarationResolutionTest",
+ "test": "test_syncGenerator_blockBody_return",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 28,
+     "length": 6,
+     "code": "diag.returnInGenerator",
+     "message": "Can't return a value from a generator function that uses the 'async*' or 'sync*' modifier."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleFunctionDeclaration",
+   "expected": "FunctionDeclaration\n  returnType: NamedType\n    name: Iterable\n    typeArguments: TypeArgumentList\n      leftBracket: <\n      arguments\n        NamedType\n          name: int\n          element: dart:core::@class::int\n          type: int\n      rightBracket: >\n    element: dart:core::@class::Iterable\n    type: Iterable<int>\n  name: f\n  functionExpression: FunctionExpression\n    parameters: FormalParameterList\n      leftParenthesis: (\n      rightParenthesis: )\n    body: BlockFunctionBody\n      keyword: sync\n      star: *\n      block: Block\n        leftBracket: {\n        statements\n          ReturnStatement\n            returnKeyword: return\n            expression: IntegerLiteral\n              literal: 0\n              staticType: int\n            semicolon: ;\n        rightBracket: }\n    declaredFragment: <testLibraryFragment> f@14\n      element: <testLibrary>::@function::f\n        type: Iterable<int> Function()\n    staticType: Iterable<int> Function()\n  declaredFragment: <testLibraryFragment> f@14\n    element: <testLibrary>::@function::f\n      type: Iterable<int> Function()\n"
+  }
+ ]
+}

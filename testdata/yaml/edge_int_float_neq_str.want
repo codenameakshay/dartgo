@@ -1,0 +1,5 @@
+map 2
+  ? int 1
+  : str "a"
+  ? str "1.0"
+  : str "b"

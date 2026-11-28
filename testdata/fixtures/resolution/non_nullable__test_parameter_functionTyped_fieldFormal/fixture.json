@@ -1,0 +1,39 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/non_nullable_test.dart",
+ "class": "NonNullableTest",
+ "test": "test_parameter_functionTyped_fieldFormal",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.formalParameterList('f1()')",
+   "expected": "FormalParameterList\n  leftParenthesis: (\n  parameter: FieldFormalParameter\n    type: NamedType\n      name: void\n      element: <null>\n      type: void\n    thisKeyword: this\n    period: .\n    name: f1\n    functionTypedSuffix: FunctionTypedFormalParameterSuffix\n      formalParameters: FormalParameterList\n        leftParenthesis: (\n        rightParenthesis: )\n    declaredFragment: <testLibraryFragment> f1@57\n      element: isFinal isPublic\n        type: void Function()\n        field: <testLibrary>::@class::A::@field::f1\n  rightParenthesis: )\n"
+  },
+  {
+   "kind": "resolved",
+   "query": "result.findNode.formalParameterList('f2()')",
+   "expected": "FormalParameterList\n  leftParenthesis: (\n  parameter: FieldFormalParameter\n    type: NamedType\n      name: void\n      element: <null>\n      type: void\n    thisKeyword: this\n    period: .\n    name: f2\n    functionTypedSuffix: FunctionTypedFormalParameterSuffix\n      formalParameters: FormalParameterList\n        leftParenthesis: (\n        rightParenthesis: )\n      question: ?\n    declaredFragment: <testLibraryFragment> f2@81\n      element: isFinal isPublic\n        type: void Function()?\n        field: <testLibrary>::@class::A::@field::f2\n  rightParenthesis: )\n"
+  },
+  {
+   "kind": "resolved",
+   "query": "result.findNode.formalParameterList('f3()')",
+   "expected": "FormalParameterList\n  leftParenthesis: (\n  leftDelimiter: {\n  parameter: FieldFormalParameter\n    type: NamedType\n      name: void\n      element: <null>\n      type: void\n    thisKeyword: this\n    period: .\n    name: f3\n    functionTypedSuffix: FunctionTypedFormalParameterSuffix\n      formalParameters: FormalParameterList\n        leftParenthesis: (\n        rightParenthesis: )\n      question: ?\n    declaredFragment: <testLibraryFragment> f3@107\n      element: isFinal isPublic\n        type: void Function()?\n        field: <testLibrary>::@class::A::@field::f3\n  rightDelimiter: }\n  rightParenthesis: )\n"
+  }
+ ]
+}

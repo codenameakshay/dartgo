@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/metadata_test.dart",
+ "class": "MetadataResolutionTest",
+ "test": "test_at_genericFunctionType_formalParameter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 1,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.annotation('@a')",
+   "expected": "Annotation\n  atSign: @\n  name: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@getter::a\n    staticType: null\n  element: <testLibrary>::@getter::a\n"
+  }
+ ]
+}

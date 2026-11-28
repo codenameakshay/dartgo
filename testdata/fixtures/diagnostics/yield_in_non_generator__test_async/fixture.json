@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/yield_in_non_generator_test.dart",
+ "class": "YieldInNonGeneratorTest",
+ "test": "test_async",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 14,
+     "length": 8,
+     "code": "diag.yieldInNonGenerator",
+     "message": "Yield statements must be in a generator function (one marked with either 'async*' or 'sync*')."
+    }
+   ]
+  }
+ }
+}

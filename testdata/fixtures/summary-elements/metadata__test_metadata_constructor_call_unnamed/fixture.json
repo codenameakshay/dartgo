@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/metadata_test.dart",
+ "class": "MetadataElementTest",
+ "test": "test_metadata_constructor_call_unnamed",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          constructors\n            #F2 isConst isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:12) (offset:18)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n              typeNameOffset: 18\n              formalParameters\n                #F3 requiredPositional isOriginDeclaration _ (nameOffset:24) (firstTokenOffset:20) (offset:24)\n                  element: <testLibrary>::@class::A::@constructor::new::@formalParameter::_\n        #F4 class C (nameOffset:43) (firstTokenOffset:31) (offset:43)\n          element: <testLibrary>::@class::C\n          constructors\n            #F5 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:43)\n              element: <testLibrary>::@class::C::@constructor::new\n              typeName: C\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      constructors\n        isConst isOriginDeclaration new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F2\n          formalParameters\n            #E0 requiredPositional _\n              firstFragment: #F3\n              type: int\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F4\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F5\n"
+ }
+}

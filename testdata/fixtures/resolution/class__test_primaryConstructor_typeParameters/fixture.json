@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/class_test.dart",
+ "class": "ClassDeclarationResolutionTest",
+ "test": "test_primaryConstructor_typeParameters",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleClassDeclaration",
+   "expected": "ClassDeclaration\n  classKeyword: class\n  namePart: PrimaryConstructorDeclaration\n    typeName: D\n    typeParameters: TypeParameterList\n      leftBracket: <\n      typeParameters\n        TypeParameter\n          name: T\n          extendsKeyword: extends\n          bound: NamedType\n            name: U\n            element: #E0 U\n            type: U\n          declaredFragment: <testLibraryFragment> T@8\n            defaultType: num\n        TypeParameter\n          name: U\n          extendsKeyword: extends\n          bound: NamedType\n            name: num\n            element: dart:core::@class::num\n            type: num\n          declaredFragment: <testLibraryFragment> U@21\n            defaultType: num\n      rightBracket: >\n    formalParameters: FormalParameterList\n      leftParenthesis: (\n      parameter: RegularFormalParameter\n        type: NamedType\n          name: T\n          element: #E1 T\n          type: T\n        name: t\n        declaredFragment: <testLibraryFragment> t@38\n          element: isPublic\n            type: T\n      parameter: RegularFormalParameter\n        type: NamedType\n          name: U\n          element: #E0 U\n          type: U\n        name: u\n        declaredFragment: <testLibraryFragment> u@43\n          element: isPublic\n            type: U\n      rightParenthesis: )\n    declaredFragment: <testLibraryFragment> new@null\n      element: <testLibrary>::@class::D::@constructor::new\n        type: D<T, U> Function(T, U)\n  body: EmptyClassBody\n    semicolon: ;\n  declaredFragment: <testLibraryFragment> D@6\n"
+  }
+ ]
+}

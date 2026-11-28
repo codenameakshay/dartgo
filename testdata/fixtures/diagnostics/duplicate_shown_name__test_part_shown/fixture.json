@@ -1,0 +1,32 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/duplicate_shown_name_test.dart",
+ "class": "DuplicateShownNameTest",
+ "test": "test_part_shown",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/a.dart",
+   "lib/b.dart"
+  ],
+  "expected": {
+   "lib/b.dart": [
+    {
+     "offset": 54,
+     "length": 2,
+     "code": "diag.duplicateShownName",
+     "message": "Duplicate shown name."
+    }
+   ]
+  }
+ }
+}

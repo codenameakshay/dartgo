@@ -1,0 +1,34 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/named_type_test.dart",
+ "class": "NamedTypeResolutionTest",
+ "test": "test_typeAlias_asParameterType_interfaceType_none",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.namedType('X<String>')",
+   "expected": "NamedType\n  name: X\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: String\n        element: dart:core::@class::String\n        type: String\n    rightBracket: >\n  element: <testLibrary>::@typeAlias::X\n  type: Map<int, String>\n    alias: <testLibrary>::@typeAlias::X\n      typeArguments\n        String\n"
+  },
+  {
+   "kind": "resolved",
+   "query": "result.findNode.namedType('X<String?>')",
+   "expected": "NamedType\n  name: X\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: String\n        question: ?\n        element: dart:core::@class::String\n        type: String?\n    rightBracket: >\n  element: <testLibrary>::@typeAlias::X\n  type: Map<int, String?>\n    alias: <testLibrary>::@typeAlias::X\n      typeArguments\n        String?\n"
+  }
+ ]
+}

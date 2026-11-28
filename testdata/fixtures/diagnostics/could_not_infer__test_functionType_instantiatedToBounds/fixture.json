@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/could_not_infer_test.dart",
+ "class": "CouldNotInferTest",
+ "test": "test_functionType_instantiatedToBounds",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 85,
+     "length": 3,
+     "code": "diag.couldNotInfer",
+     "message": "Couldn't infer type parameter 'Y'.\\n'A<Object?>' doesn't conform to the bound 'A<A<Object?>>', instantiated from 'A<X>' using type arguments [A<Object?>, A<Object?>]."
+    }
+   ]
+  }
+ }
+}

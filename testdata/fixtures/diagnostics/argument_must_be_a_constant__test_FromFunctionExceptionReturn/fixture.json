@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/argument_must_be_a_constant_test.dart",
+ "class": "ArgumentMustBeAConstantTest",
+ "test": "test_FromFunctionExceptionReturn",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 250,
+     "length": 9,
+     "code": "diag.argumentMustBeAConstant",
+     "message": "Argument 'exceptionalReturn' must be a constant."
+    }
+   ]
+  }
+ }
+}

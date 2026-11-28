@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/augmentation_modifier_missing_test.dart",
+ "class": "AugmentationModifierMissingTest",
+ "test": "test_class_abstract_abstract_nothing",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 48,
+     "length": 7,
+     "code": "diag.augmentationModifierMissing",
+     "message": "The augmentation is missing the 'abstract' modifier that the declaration has."
+    }
+   ]
+  }
+ }
+}

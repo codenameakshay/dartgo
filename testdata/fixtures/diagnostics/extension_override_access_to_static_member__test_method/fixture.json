@@ -1,0 +1,38 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/extension_override_access_to_static_member_test.dart",
+ "class": "ExtensionOverrideAccessToStaticMemberTest",
+ "test": "test_method",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 77,
+     "length": 5,
+     "code": "diag.extensionOverrideAccessToStaticMember",
+     "message": "An extension override can't be used to access a static member from an extension."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodInvocation('empty();')",
+   "expected": "MethodInvocation\n  target: ExtensionOverride\n    name: E\n    argumentList: ArgumentList\n      leftParenthesis: (\n      arguments\n        SimpleStringLiteral\n          literal: 'a'\n      rightParenthesis: )\n    element: <testLibrary>::@extension::E\n    extendedType: String\n    staticType: null\n  operator: .\n  methodName: SimpleIdentifier\n    token: empty\n    element: <testLibrary>::@extension::E::@method::empty\n    staticType: String Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: String Function()\n  staticType: String\n"
+  }
+ ]
+}

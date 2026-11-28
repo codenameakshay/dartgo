@@ -1,0 +1,32 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/constructor_test.dart",
+ "class": "ConstructorDeclarationResolutionTest",
+ "test": "test_factory_redirect_generic_instantiated",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "printerConfig": {
+  "nodeTextConfiguration.withRedirectedConstructors": true
+ },
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.constructorName('B(0)')",
+   "expected": "ConstructorName\n  type: NamedType\n    name: B\n    element: <testLibrary>::@class::B\n    type: B<int>\n  element: SubstitutedConstructorElementImpl\n    baseElement: <testLibrary>::@class::B::@constructor::new\n    substitution: {U: int}\n    redirectedConstructor: SubstitutedConstructorElementImpl\n      baseElement: <testLibrary>::@class::A::@constructor::new\n      substitution: {T: int}\n      redirectedConstructor: <null>\n"
+  }
+ ]
+}

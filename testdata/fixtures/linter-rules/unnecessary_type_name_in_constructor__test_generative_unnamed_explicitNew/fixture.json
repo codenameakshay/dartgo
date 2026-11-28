@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/unnecessary_type_name_in_constructor_test.dart",
+ "class": "UnnecessaryTypeNameInConstructorTest",
+ "test": "test_generative_unnamed_explicitNew",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:unnecessary_type_name_in_constructor",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 12,
+     "length": 1,
+     "code": "lint.unnecessary_type_name_in_constructor"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,35 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/use_null_aware_elements_test.dart",
+ "class": "UseNullAwareElementsTest",
+ "test": "test_spread_getter_map",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:use_null_aware_elements",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 55,
+     "length": 2,
+     "code": "lint.use_null_aware_elements"
+    },
+    {
+     "offset": 79,
+     "length": 2,
+     "code": "lint.use_null_aware_elements"
+    }
+   ]
+  }
+ }
+}

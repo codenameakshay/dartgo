@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/prefer_const_literals_to_create_immutables_test.dart",
+ "class": "PreferConstLiteralsToCreateImmutablesTest",
+ "test": "test_mapLiteral_intToInstantiation_const",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:prefer_const_literals_to_create_immutables",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 88,
+     "length": 18,
+     "code": "lint.prefer_const_literals_to_create_immutables"
+    }
+   ]
+  }
+ }
+}

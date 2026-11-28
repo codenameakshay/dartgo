@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/extension_as_expression_test.dart",
+ "class": "ExtensionAsExpressionTest",
+ "test": "test_simpleIdentifier",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 1,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 30,
+     "length": 1,
+     "code": "diag.extensionAsExpression",
+     "message": "Extension 'E' can't be used as an expression."
+    }
+   ]
+  }
+ }
+}

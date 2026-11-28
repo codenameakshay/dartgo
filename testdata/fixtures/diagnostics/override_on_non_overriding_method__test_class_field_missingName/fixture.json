@@ -1,0 +1,43 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/override_on_non_overriding_method_test.dart",
+ "class": "OverrideOnNonOverridingMethodTest",
+ "test": "test_class_field_missingName",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 6,
+     "length": 0,
+     "code": "diag.unusedField",
+     "message": "The value of the field '<unnamed>' isn't used."
+    },
+    {
+     "offset": 32,
+     "length": 3,
+     "code": "diag.overrideOnNonOverridingField",
+     "message": "The field doesn't override an inherited getter or setter."
+    },
+    {
+     "offset": 36,
+     "length": 1,
+     "code": "diag.missingIdentifier",
+     "message": "Expected an identifier."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,53 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/augmentation_without_declaration_test.dart",
+ "class": "AugmentationWithoutDeclarationTest",
+ "test": "test_class_instanceField_augments_instanceSetter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 65,
+     "length": 3,
+     "code": "diag.augmentationWithoutGetterDeclaration",
+     "message": "This augmentation induces a getter, but no getter declaration named 'foo' exists to augment.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 16,
+       "length": 3,
+       "message": "The corresponding setter is declared here."
+      }
+     ]
+    },
+    {
+     "offset": 65,
+     "length": 3,
+     "code": "diag.augmentationInducedSetterAlreadyComplete",
+     "message": "The setter induced by this augmentation is complete, but the setter being augmented is already complete.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 16,
+       "length": 3,
+       "message": "The complete declaration is here."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/metadata_test.dart",
+ "class": "MetadataElementTest",
+ "test": "test_metadata_offsets_onExtension",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      extensions\n        #F1 extension E (nameOffset:31) (firstTokenOffset:16) (offset:31)\n          element: <testLibrary>::@extension::E\n          typeParameters\n            #F2 T (nameOffset:38) (firstTokenOffset:33) (offset:38)\n              element: #E0 T\n              metadata\n                Annotation\n                  atSign: @ @33\n                  name: SimpleIdentifier\n                    token: foo @34\n                    element: <testLibrary>::@getter::foo\n                    staticType: null\n                  element: <testLibrary>::@getter::foo\n      topLevelVariables\n        #F3 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic foo (nameOffset:6) (firstTokenOffset:6) (offset:6)\n          element: <testLibrary>::@topLevelVariable::foo\n          initializer: expression_0\n            IntegerLiteral\n              literal: 0 @12\n              staticType: int\n          inducedGetter: #F4\n      getters\n        #F4 isComplete isOriginVariable isStatic foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n          element: <testLibrary>::@getter::foo\n          inducingVariable: #F3\n  extensions\n    extension E\n      reference: <testLibrary>::@extension::E\n      firstFragment: #F1\n      typeParameters\n        #E0 T\n          firstFragment: #F2\n          metadata\n            Annotation\n              atSign: @ @33\n              name: SimpleIdentifier\n                token: foo @34\n                element: <testLibrary>::@getter::foo\n                staticType: null\n              element: <testLibrary>::@getter::foo\n      extendedType: List<T>\n      onDeclaration: dart:core::@class::List\n  topLevelVariables\n    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer foo\n      reference: <testLibrary>::@topLevelVariable::foo\n      firstFragment: #F3\n      type: int\n      constantInitializer\n        fragment: #F3\n        expression: expression_0\n      getter: <testLibrary>::@getter::foo\n  getters\n    isOriginVariable isStatic foo\n      reference: <testLibrary>::@getter::foo\n      firstFragment: #F4\n      returnType: int\n      variable: <testLibrary>::@topLevelVariable::foo\n"
+ }
+}

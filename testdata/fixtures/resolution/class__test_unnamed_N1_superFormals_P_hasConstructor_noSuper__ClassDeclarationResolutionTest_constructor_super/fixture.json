@@ -1,0 +1,37 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/class_test.dart",
+ "class": "ClassDeclarationResolutionTest_constructor_super",
+ "test": "test_unnamed_N1_superFormals_P_hasConstructor_noSuper",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 58,
+     "length": 1,
+     "code": "diag.implicitSuperInitializerMissingArguments",
+     "message": "The implicitly invoked unnamed constructor from 'A' has required parameters."
+    },
+    {
+     "offset": 66,
+     "length": 2,
+     "code": "diag.superFormalParameterWithoutAssociatedPositional",
+     "message": "No associated positional super constructor parameter."
+    }
+   ]
+  }
+ }
+}

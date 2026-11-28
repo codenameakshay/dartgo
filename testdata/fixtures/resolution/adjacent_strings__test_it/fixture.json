@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/adjacent_strings_test.dart",
+ "class": "AdjacentStringsResolutionTest",
+ "test": "test_it",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleAdjacentStrings",
+   "expected": "AdjacentStrings\n  strings\n    SimpleStringLiteral\n      literal: 'aaa'\n    SimpleStringLiteral\n      literal: 'bbb'\n    SimpleStringLiteral\n      literal: 'ccc'\n  staticType: String\n  stringValue: aaabbbccc\n"
+  }
+ ]
+}

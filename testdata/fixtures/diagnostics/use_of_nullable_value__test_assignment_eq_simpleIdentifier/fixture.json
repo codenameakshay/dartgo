@@ -1,0 +1,34 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/use_of_nullable_value_test.dart",
+ "class": "UncheckedUseOfNullableValueTest",
+ "test": "test_assignment_eq_simpleIdentifier",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.assignment('x =')",
+   "expected": "AssignmentExpression\n  leftHandSide: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::m::@formalParameter::x\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <testLibrary>::@function::m::@formalParameter::x\n  writeType: int\n  element: <null>\n  staticType: int\n"
+  },
+  {
+   "kind": "resolved",
+   "query": "result.findNode.assignment('y =')",
+   "expected": "AssignmentExpression\n  leftHandSide: SimpleIdentifier\n    token: y\n    element: <testLibrary>::@function::m::@formalParameter::y\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <testLibrary>::@function::m::@formalParameter::y\n  writeType: int?\n  element: <null>\n  staticType: int\n"
+  }
+ ]
+}

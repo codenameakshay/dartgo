@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_constant_test.dart",
+ "class": "InvalidConstantTest",
+ "test": "test_in_initializer_from_deferred_library_field_nested",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 91,
+     "length": 3,
+     "code": "diag.invalidConstant",
+     "message": "Invalid constant value."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/number_literals_with_separators_test.dart",
+ "class": "NumberLiteralsWithSeparatorsTest",
+ "test": "test_other_erroneous_6",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 12,
+     "length": 1,
+     "code": "diag.unexpectedSeparatorInNumber",
+     "message": "Digit separators ('_') in a number literal can only be placed between two digits."
+    },
+    {
+     "offset": 15,
+     "length": 1,
+     "code": "diag.missingDigit",
+     "message": "Decimal digit expected."
+    }
+   ]
+  }
+ }
+}

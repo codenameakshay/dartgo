@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/dot_shorthand_invocation_test.dart",
+ "class": "DotShorthandInvocationResolutionTest",
+ "test": "test_functionExpression_call",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleFunctionExpressionInvocation",
+   "expected": "FunctionExpressionInvocation\n  function: DotShorthandInvocation\n    period: .\n    memberName: SimpleIdentifier\n      token: member\n      element: <testLibrary>::@class::C::@method::member\n      staticType: C Function()\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    isDotShorthand: false\n    staticInvokeType: C Function()\n    staticType: C\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  element: <testLibrary>::@class::C::@method::call\n  staticInvokeType: C Function()\n  staticType: C\n"
+  }
+ ]
+}

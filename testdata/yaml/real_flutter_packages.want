@@ -1,0 +1,9 @@
+map 2
+  ? str "include"
+  : str "../analysis_options.yaml"
+  ? str "linter"
+  : map 1
+    ? str "rules"
+    : list 2
+      - str "public_member_api_docs"
+      - str "no_runtimeType_toString"

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/redirect_to_non_const_constructor_test.dart",
+ "class": "RedirectToNonConstConstructorTest",
+ "test": "test_constRedirector_cannotResolveRedirectee",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 34,
+     "length": 3,
+     "code": "diag.redirectToMissingConstructor",
+     "message": "The constructor 'A.a' couldn't be found in 'A'."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/multiple_redirecting_constructor_invocations_test.dart",
+ "class": "MultipleRedirectingConstructorInvocationsTest",
+ "test": "test_class_primary",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 83,
+     "length": 4,
+     "code": "diag.primaryConstructorCannotRedirect",
+     "message": "A primary constructor can't be a redirecting constructor."
+    },
+    {
+     "offset": 95,
+     "length": 4,
+     "code": "diag.primaryConstructorCannotRedirect",
+     "message": "A primary constructor can't be a redirecting constructor."
+    }
+   ]
+  }
+ }
+}

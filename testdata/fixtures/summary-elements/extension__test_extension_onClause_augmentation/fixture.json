@@ -1,0 +1,22 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/extension_test.dart",
+ "class": "ExtensionElementTest",
+ "test": "test_extension_onClause_augmentation",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {
+   "withExportScope": true
+  },
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      extensions\n        #F1 extension A (nameOffset:10) (firstTokenOffset:0) (offset:10)\n          element: <testLibrary>::@extension::A\n          nextFragment: #F2\n        #F2 isAugmentation extension A (nameOffset:41) (firstTokenOffset:23) (offset:41)\n          element: <testLibrary>::@extension::A\n          previousFragment: #F1\n  extensions\n    extension A\n      reference: <testLibrary>::@extension::A\n      firstFragment: #F1\n      extendedType: int\n      onDeclaration: dart:core::@class::int\n  exportEntries\n    declared <testLibrary>::@extension::A\n  exportNamespace\n    A: <testLibrary>::@extension::A\n"
+ }
+}

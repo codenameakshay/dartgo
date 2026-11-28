@@ -1,0 +1,68 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/logical_or_pattern_test.dart",
+ "class": "LogicalOrPatternResolutionTest",
+ "test": "test_switchCase_topLevel3",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 4,
+     "length": 1,
+     "code": "diag.unusedElement",
+     "message": "The declaration '_' isn't referenced."
+    },
+    {
+     "offset": 27,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'a' isn't used."
+    },
+    {
+     "offset": 29,
+     "length": 8,
+     "code": "diag.deadCode",
+     "message": "Dead code."
+    },
+    {
+     "offset": 36,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'a' isn't used."
+    },
+    {
+     "offset": 38,
+     "length": 8,
+     "code": "diag.deadCode",
+     "message": "Dead code."
+    },
+    {
+     "offset": 45,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'a' isn't used."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleGuardedPattern.pattern",
+   "expected": "LogicalOrPattern\n  leftOperand: LogicalOrPattern\n    leftOperand: DeclaredVariablePattern\n      keyword: var\n      name: a\n      declaredFragment: isPublic a@27\n        element: hasImplicitType isPublic\n          type: int\n      matchedValueType: int\n    operator: ||\n    rightOperand: DeclaredVariablePattern\n      keyword: var\n      name: a\n      declaredFragment: isPublic a@36\n        element: hasImplicitType isPublic\n          type: int\n      matchedValueType: int\n    matchedValueType: int\n  operator: ||\n  rightOperand: DeclaredVariablePattern\n    keyword: var\n    name: a\n    declaredFragment: isPublic a@45\n      element: hasImplicitType isPublic\n        type: int\n    matchedValueType: int\n  matchedValueType: int\n"
+  }
+ ]
+}

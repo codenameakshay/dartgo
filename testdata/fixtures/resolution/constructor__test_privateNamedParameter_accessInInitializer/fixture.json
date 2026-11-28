@@ -1,0 +1,44 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/constructor_test.dart",
+ "class": "ConstructorDeclarationResolutionTest",
+ "test": "test_privateNamedParameter_accessInInitializer",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 17,
+     "length": 2,
+     "code": "diag.unusedField",
+     "message": "The value of the field '_x' isn't used."
+    },
+    {
+     "offset": 28,
+     "length": 2,
+     "code": "diag.unusedField",
+     "message": "The value of the field '_y' isn't used."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleConstructorFieldInitializer",
+   "expected": "ConstructorFieldInitializer\n  fieldName: SimpleIdentifier\n    token: _y\n    element: <testLibrary>::@class::C::@field::_y\n    staticType: null\n  equals: =\n  expression: SimpleIdentifier\n    token: _x\n    element: <testLibrary>::@class::C::@constructor::new::@formalParameter::x\n    staticType: int?\n"
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_inference/extension_methods_test.dart",
+ "class": "ExtensionMethodsTest",
+ "test": "test_implicit_method_internal",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodInvocation('other.foo()')",
+   "expected": "MethodInvocation\n  target: SimpleIdentifier\n    token: other\n    element: <testLibrary>::@extension::E::@method::bar::@formalParameter::other\n    staticType: List<T>\n  operator: .\n  methodName: SimpleIdentifier\n    token: foo\n    element: SubstitutedMethodElementImpl\n      baseElement: <testLibrary>::@extension::E::@method::foo\n      substitution: {T: T}\n    staticType: List<T> Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: List<T> Function()\n  staticType: List<T>\n"
+  }
+ ]
+}

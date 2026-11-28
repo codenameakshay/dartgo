@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/const_test.dart",
+ "class": "ConstElementTest",
+ "test": "test_const_prefixExpression_class_unaryMinus",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      topLevelVariables\n        #F1 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic a (nameOffset:6) (firstTokenOffset:6) (offset:6)\n          element: <testLibrary>::@topLevelVariable::a\n          initializer: expression_0\n            IntegerLiteral\n              literal: 0 @10\n              staticType: int\n          inducedGetter: #F2\n        #F3 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic b (nameOffset:19) (firstTokenOffset:19) (offset:19)\n          element: <testLibrary>::@topLevelVariable::b\n          initializer: expression_1\n            PrefixExpression\n              operator: - @23\n              operand: SimpleIdentifier\n                token: a @24\n                element: <testLibrary>::@getter::a\n                staticType: int\n              element: dart:core::@class::int::@method::unary-\n              staticType: int\n          inducedGetter: #F4\n      getters\n        #F2 isComplete isOriginVariable isStatic a (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n          element: <testLibrary>::@getter::a\n          inducingVariable: #F1\n        #F4 isComplete isOriginVariable isStatic b (nameOffset:<null>) (firstTokenOffset:<null>) (offset:19)\n          element: <testLibrary>::@getter::b\n          inducingVariable: #F3\n  topLevelVariables\n    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer a\n      reference: <testLibrary>::@topLevelVariable::a\n      firstFragment: #F1\n      type: int\n      constantInitializer\n        fragment: #F1\n        expression: expression_0\n      getter: <testLibrary>::@getter::a\n    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer b\n      reference: <testLibrary>::@topLevelVariable::b\n      firstFragment: #F3\n      type: int\n      constantInitializer\n        fragment: #F3\n        expression: expression_1\n      getter: <testLibrary>::@getter::b\n  getters\n    isOriginVariable isStatic a\n      reference: <testLibrary>::@getter::a\n      firstFragment: #F2\n      returnType: int\n      variable: <testLibrary>::@topLevelVariable::a\n    isOriginVariable isStatic b\n      reference: <testLibrary>::@getter::b\n      firstFragment: #F4\n      returnType: int\n      variable: <testLibrary>::@topLevelVariable::b\n"
+ }
+}

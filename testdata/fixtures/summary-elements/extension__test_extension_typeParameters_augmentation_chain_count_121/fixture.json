@@ -1,0 +1,22 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/extension_test.dart",
+ "class": "ExtensionElementTest",
+ "test": "test_extension_typeParameters_augmentation_chain_count_121",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {
+   "withConstructors": false
+  },
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      extensions\n        #F1 extension A (nameOffset:10) (firstTokenOffset:0) (offset:10)\n          element: <testLibrary>::@extension::A\n          nextFragment: #F2\n          typeParameters\n            #F3 T (nameOffset:12) (firstTokenOffset:12) (offset:12)\n              element: #E0 T\n              nextFragment: #F4\n            #F5 isOriginOtherFragmentOfEnclosing U (nameOffset:<null>) (firstTokenOffset:<null>) (offset:10)\n              element: #E1 U\n              nextFragment: #F6\n        #F2 isAugmentation extension A (nameOffset:43) (firstTokenOffset:25) (offset:43)\n          element: <testLibrary>::@extension::A\n          previousFragment: #F1\n          nextFragment: #F7\n          typeParameters\n            #F4 T (nameOffset:45) (firstTokenOffset:45) (offset:45)\n              element: #E0 T\n              previousFragment: #F3\n              nextFragment: #F8\n            #F6 U (nameOffset:48) (firstTokenOffset:48) (offset:48)\n              element: #E1 U\n              previousFragment: #F5\n              nextFragment: #F9\n        #F7 isAugmentation extension A (nameOffset:72) (firstTokenOffset:54) (offset:72)\n          element: <testLibrary>::@extension::A\n          previousFragment: #F2\n          typeParameters\n            #F8 T (nameOffset:74) (firstTokenOffset:74) (offset:74)\n              element: #E0 T\n              previousFragment: #F4\n            #F9 isOriginOtherFragmentOfEnclosing U (nameOffset:<null>) (firstTokenOffset:<null>) (offset:72)\n              element: #E1 U\n              previousFragment: #F6\n  extensions\n    extension A\n      reference: <testLibrary>::@extension::A\n      firstFragment: #F1\n      typeParameters\n        #E0 T\n          firstFragment: #F3\n      extendedType: int\n      onDeclaration: dart:core::@class::int\n"
+ }
+}

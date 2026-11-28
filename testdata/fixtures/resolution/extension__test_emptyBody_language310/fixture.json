@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/extension_test.dart",
+ "class": "ExtensionDeclarationResolutionTest",
+ "test": "test_emptyBody_language310",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 34,
+     "length": 1,
+     "code": "diag.experimentNotEnabled",
+     "message": "This requires the 'primary-constructors' language feature to be enabled."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleExtensionDeclaration",
+   "expected": "ExtensionDeclaration\n  extensionKeyword: extension\n  name: E\n  onClause: ExtensionOnClause\n    onKeyword: on\n    extendedType: NamedType\n      name: int\n      element: dart:core::@class::int\n      type: int\n  body: EmptyClassBody\n    semicolon: ;\n  declaredFragment: <testLibraryFragment> E@26\n"
+  }
+ ]
+}

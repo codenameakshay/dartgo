@@ -1,0 +1,43 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/non_const_argument_for_const_parameter_test.dart",
+ "class": "ConstAnnotationTest",
+ "test": "test_binaryOperator_fails_inAssignment",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 37,
+     "length": 11,
+     "code": "diag.experimentalMemberUse",
+     "message": "'mustBeConst' is experimental and could be removed or changed at any time."
+    },
+    {
+     "offset": 87,
+     "length": 1,
+     "code": "diag.nonConstArgumentForConstParameter",
+     "message": "Argument 'other' must be a constant."
+    },
+    {
+     "offset": 119,
+     "length": 11,
+     "code": "diag.experimentalMemberUse",
+     "message": "'mustBeConst' is experimental and could be removed or changed at any time."
+    }
+   ]
+  }
+ }
+}

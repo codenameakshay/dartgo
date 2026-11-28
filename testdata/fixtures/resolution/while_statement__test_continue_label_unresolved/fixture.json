@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/while_statement_test.dart",
+ "class": "WhileStatementResolutionTest",
+ "test": "test_continue_label_unresolved",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 41,
+     "length": 1,
+     "code": "diag.labelUndefined",
+     "message": "Can't reference an undefined label 'L'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleWhileStatement",
+   "expected": "WhileStatement\n  whileKeyword: while\n  leftParenthesis: (\n  condition: BooleanLiteral\n    literal: true\n    staticType: bool\n  rightParenthesis: )\n  body: Block\n    leftBracket: {\n    statements\n      ContinueStatement\n        continueKeyword: continue\n        label: LabelReference\n          name: L\n          element: <null>\n        semicolon: ;\n    rightBracket: }\n"
+  }
+ ]
+}

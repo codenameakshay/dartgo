@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/enum_test.dart",
+ "class": "EnumDeclarationResolutionTest",
+ "test": "test_constructor_argumentList_contextType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.listLiteral('[]')",
+   "expected": "ListLiteral\n  leftBracket: [\n  rightBracket: ]\n  correspondingParameter: <testLibrary>::@enum::E::@constructor::new::@formalParameter::a\n  staticType: List<int>\n"
+  }
+ ]
+}

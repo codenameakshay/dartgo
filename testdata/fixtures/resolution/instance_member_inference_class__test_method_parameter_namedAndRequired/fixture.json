@@ -1,0 +1,37 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/instance_member_inference_class_test.dart",
+ "class": "InstanceMemberInferenceClassTest",
+ "test": "test_method_parameter_namedAndRequired",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 1,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 26,
+     "length": 1,
+     "code": "diag.missingDefaultValueForParameter",
+     "message": "The parameter 'p' can't have a value of 'null' because of its type, but the implicit default value is 'null'."
+    },
+    {
+     "offset": 101,
+     "length": 3,
+     "code": "diag.noCombinedSuperSignature",
+     "message": "Can't infer missing types in 'C' from overridden methods: A.foo (void Function({int p})), B.foo (void Function(int))."
+    }
+   ]
+  }
+ }
+}

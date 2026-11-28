@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "AssignmentExpressionResolutionTest",
+ "test": "test_propertyAccess_recordTypeField_named_FTFT_simple",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.assignment('= 0')",
+   "expected": "AssignmentExpression\n  leftHandSide: PropertyAccess\n    target: SimpleIdentifier\n      token: r\n      element: <testLibrary>::@function::f::@formalParameter::r\n      staticType: ({int bar})\n    operator: .\n    propertyName: SimpleIdentifier\n      token: foo\n      element: <null>\n      staticType: null\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 0\n    correspondingParameter: <testLibrary>::@extension::E::@setter::foo::@formalParameter::_\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <testLibrary>::@extension::E::@setter::foo\n  writeType: int\n  element: <null>\n  staticType: int\n"
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/extends_disallowed_class_test.dart",
+ "class": "ExtendsDisallowedClassTest",
+ "test": "test_classTypeAlias_double",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 21,
+     "length": 6,
+     "code": "diag.extendsDisallowedClass",
+     "message": "Classes can't extend 'double'."
+    }
+   ]
+  }
+ }
+}

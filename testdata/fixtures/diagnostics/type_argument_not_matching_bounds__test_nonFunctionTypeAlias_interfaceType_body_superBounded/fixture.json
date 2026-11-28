@@ -1,0 +1,39 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/type_argument_not_matching_bounds_test.dart",
+ "class": "TypeArgumentNotMatchingBoundsTest",
+ "test": "test_nonFunctionTypeAlias_interfaceType_body_superBounded",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 42,
+     "length": 1,
+     "code": "diag.typeArgumentNotMatchingBounds",
+     "message": "'A<dynamic>' doesn't conform to the bound 'A<A<dynamic>>' of the type parameter 'T'.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 42,
+       "length": 1,
+       "message": "The raw type was instantiated as 'A<A<dynamic>>', and is not regular-bounded."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

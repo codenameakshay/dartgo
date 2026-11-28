@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_reference_test.dart",
+ "class": "FunctionReferenceResolutionTest",
+ "test": "test_explicitReceiver_dynamicTyped",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 29,
+     "length": 23,
+     "code": "diag.genericMethodTypeInstantiationOnDynamic",
+     "message": "A method tear-off on a receiver whose type is 'dynamic' can't have type arguments."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.functionReference('f().instanceMethod<int>;')",
+   "expected": "FunctionReference\n  function: PropertyAccess\n    target: MethodInvocation\n      methodName: SimpleIdentifier\n        token: f\n        element: <testLibrary>::@function::f\n        staticType: dynamic Function()\n      argumentList: ArgumentList\n        leftParenthesis: (\n        rightParenthesis: )\n      staticInvokeType: dynamic Function()\n      staticType: dynamic\n    operator: .\n    propertyName: SimpleIdentifier\n      token: instanceMethod\n      element: <null>\n      staticType: dynamic\n    staticType: dynamic\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  staticType: InvalidType\n"
+  }
+ ]
+}

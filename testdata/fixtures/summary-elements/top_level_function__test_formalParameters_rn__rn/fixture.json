@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/top_level_function_test.dart",
+ "class": "TopLevelFunctionElementTest",
+ "test": "test_formalParameters_rn__rn",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      libraryImports\n        dart:core as core (nameOffset:22) (firstTokenOffset:<null>) (offset:22)\n      prefixes\n        <testLibraryFragment>::@prefix::core\n          fragments: @22\n      functions\n        #F1 isComplete isOriginDeclaration isStatic foo (nameOffset:33) (firstTokenOffset:28) (offset:33)\n          element: <testLibrary>::@function::foo\n          nextFragment: #F2\n          formalParameters\n            #F3 optionalNamed isOriginDeclaration <null-name> (nameOffset:<null>) (firstTokenOffset:38) (offset:38)\n              element: <testLibrary>::@function::foo::@formalParameter::<null-name>\n              nextFragment: #F4\n        #F2 isAugmentation isComplete isOriginDeclaration isStatic foo (nameOffset:65) (firstTokenOffset:52) (offset:65)\n          element: <testLibrary>::@function::foo\n          previousFragment: #F1\n          formalParameters\n            #F4 optionalNamed isOriginDeclaration <null-name> (nameOffset:<null>) (firstTokenOffset:70) (offset:70)\n              element: <testLibrary>::@function::foo::@formalParameter::<null-name>\n              previousFragment: #F3\n  functions\n    isOriginDeclaration isStatic foo\n      reference: <testLibrary>::@function::foo\n      firstFragment: #F1\n      formalParameters\n        #E0 optionalNamed <null-name>\n          firstFragment: #F3\n          type: int\n      returnType: void\n"
+ }
+}

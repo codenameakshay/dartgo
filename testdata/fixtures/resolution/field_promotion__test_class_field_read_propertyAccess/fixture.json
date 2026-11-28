@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/field_promotion_test.dart",
+ "class": "FieldPromotionTest",
+ "test": "test_class_field_read_propertyAccess",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.propertyAccess('._foo;')",
+   "expected": "PropertyAccess\n  target: ParenthesizedExpression\n    leftParenthesis: (\n    expression: SimpleIdentifier\n      token: c\n      element: <testLibrary>::@function::f::@formalParameter::c\n      staticType: C\n    rightParenthesis: )\n    staticType: C\n  operator: .\n  propertyName: SimpleIdentifier\n    token: _foo\n    element: <testLibrary>::@class::C::@getter::_foo\n    staticType: int\n  staticType: int\n"
+  }
+ ]
+}

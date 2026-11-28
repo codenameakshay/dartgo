@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/return_of_invalid_type_from_then_test.dart",
+ "class": "ReturnOfInvalidTypeForThenTest",
+ "test": "test_referencedFunction_invalidReturnType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 109,
+     "length": 8,
+     "code": "diag.returnTypeInvalidForThen",
+     "message": "The return type 'double' isn't assignable to 'FutureOr<int>', as required by 'Future.then'."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_reference_to_generative_enum_constructor_test.dart",
+ "class": "InvalidReferenceToGenerativeEnumConstructorTest",
+ "test": "test_generative_named_redirectingFactory",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 11,
+     "length": 1,
+     "code": "diag.enumConstantInvokesFactoryConstructor",
+     "message": "An enum value can't invoke a factory constructor."
+    },
+    {
+     "offset": 37,
+     "length": 7,
+     "code": "diag.invalidReferenceToGenerativeEnumConstructor",
+     "message": "Generative enum constructors can only be used to create an enum constant."
+    }
+   ]
+  }
+ }
+}

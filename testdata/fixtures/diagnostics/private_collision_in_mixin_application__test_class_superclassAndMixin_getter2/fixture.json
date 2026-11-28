@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/private_collision_in_mixin_application_test.dart",
+ "class": "PrivateCollisionInMixinApplicationTest",
+ "test": "test_class_superclassAndMixin_getter2",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 41,
+     "length": 1,
+     "code": "diag.privateCollisionInMixinApplication",
+     "message": "The private name '_foo', defined by 'B', conflicts with the same name defined by 'A'."
+    }
+   ]
+  }
+ }
+}

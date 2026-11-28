@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/for_statement_test.dart",
+ "class": "ForStatementResolutionTest_ForPartsWithDeclarations",
+ "test": "test_scope_afterLoop_uses_outer_despite_initializerVariable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleBlockFunctionBody",
+   "expected": "BlockFunctionBody\n  block: Block\n    leftBracket: {\n    statements\n      ForStatement\n        forKeyword: for\n        leftParenthesis: (\n        forLoopParts: ForPartsWithDeclarations\n          variables: VariableDeclarationList\n            keyword: var\n            variables\n              VariableDeclaration\n                name: i\n                equals: =\n                initializer: IntegerLiteral\n                  literal: 0\n                  staticType: int\n                declaredFragment: isPublic i@27\n                  element: hasImplicitType isPublic\n                    type: int\n          leftSeparator: ;\n          condition: BinaryExpression\n            leftOperand: SimpleIdentifier\n              token: i\n              element: i@27\n              staticType: int\n            operator: <\n            rightOperand: IntegerLiteral\n              literal: 1\n              correspondingParameter: dart:core::@class::num::@method::<::@formalParameter::other\n              staticType: int\n            element: dart:core::@class::num::@method::<\n            staticInvokeType: bool Function(num)\n            staticType: bool\n          rightSeparator: ;\n          updaters\n            PostfixExpression\n              operand: SimpleIdentifier\n                token: i\n                element: i@27\n                staticType: null\n              operator: ++\n              readElement: i@27\n              readType: int\n              writeElement: i@27\n              writeType: int\n              element: dart:core::@class::num::@method::+\n              staticType: int\n        rightParenthesis: )\n        body: Block\n          leftBracket: {\n          rightBracket: }\n      ExpressionStatement\n        expression: SimpleIdentifier\n          token: i\n          element: <testLibrary>::@function::f::@formalParameter::i\n          staticType: int\n        semicolon: ;\n    rightBracket: }\n"
+  }
+ ]
+}

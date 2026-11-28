@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/mixin_with_non_class_superclass_test.dart",
+ "class": "MixinWithNonClassSuperclassTest",
+ "test": "test_class",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 38,
+     "length": 1,
+     "code": "diag.mixinWithNonClassSuperclass",
+     "message": "Mixin can only be applied to class."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_null_aware_operator_test.dart",
+ "class": "InvalidNullAwareOperatorAfterShortCircuitTest",
+ "test": "test_index_previousTarget",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 27,
+     "length": 2,
+     "code": "diag.invalidNullAwareOperatorAfterShortCircuit",
+     "message": "The receiver can't be 'null' because of short-circuiting, so the null-aware operator '?.' can't be used.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 23,
+       "length": 1,
+       "message": "The operator '?' is causing the short circuiting."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

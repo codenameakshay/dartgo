@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/enum_test.dart",
+ "class": "EnumDeclarationResolutionTest",
+ "test": "test_method",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleMethodDeclaration",
+   "expected": "MethodDeclaration\n  returnType: NamedType\n    name: int\n    element: dart:core::@class::int\n    type: int\n  name: foo\n  typeParameters: TypeParameterList\n    leftBracket: <\n    typeParameters\n      TypeParameter\n        name: U\n        declaredFragment: <testLibraryFragment> U@27\n          defaultType: dynamic\n    rightBracket: >\n  parameters: FormalParameterList\n    leftParenthesis: (\n    parameter: RegularFormalParameter\n      type: NamedType\n        name: T\n        element: #E0 T\n        type: T\n      name: t\n      declaredFragment: <testLibraryFragment> t@32\n        element: isPublic\n          type: T\n    parameter: RegularFormalParameter\n      type: NamedType\n        name: U\n        element: #E1 U\n        type: U\n      name: u\n      declaredFragment: <testLibraryFragment> u@37\n        element: isPublic\n          type: U\n    rightParenthesis: )\n  body: ExpressionFunctionBody\n    functionDefinition: =>\n    expression: IntegerLiteral\n      literal: 0\n      staticType: int\n    semicolon: ;\n  declaredFragment: <testLibraryFragment> foo@23\n    element: <testLibrary>::@enum::E::@method::foo\n      type: int Function<U>(T, U)\n"
+  }
+ ]
+}

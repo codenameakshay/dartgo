@@ -1,0 +1,49 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/variable_not_initialized_test.dart",
+ "class": "VariableNotInitializedTest",
+ "test": "test_localVariable2_const_noInitializer",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 23,
+     "length": 2,
+     "code": "diag.constNotInitialized",
+     "message": "The constant 'v1' must be initialized."
+    },
+    {
+     "offset": 23,
+     "length": 2,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'v1' isn't used."
+    },
+    {
+     "offset": 27,
+     "length": 2,
+     "code": "diag.constNotInitialized",
+     "message": "The constant 'v2' must be initialized."
+    },
+    {
+     "offset": 27,
+     "length": 2,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'v2' isn't used."
+    }
+   ]
+  }
+ }
+}

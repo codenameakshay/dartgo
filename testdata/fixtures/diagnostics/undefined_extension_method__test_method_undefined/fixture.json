@@ -1,0 +1,38 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/undefined_extension_method_test.dart",
+ "class": "UndefinedExtensionMethodTest",
+ "test": "test_method_undefined",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 40,
+     "length": 1,
+     "code": "diag.undefinedExtensionMethod",
+     "message": "The method 'm' isn't defined for the extension 'E'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodInvocation('m();')",
+   "expected": "MethodInvocation\n  target: ExtensionOverride\n    name: E\n    argumentList: ArgumentList\n      leftParenthesis: (\n      arguments\n        SimpleStringLiteral\n          literal: 'a'\n      rightParenthesis: )\n    element: <testLibrary>::@extension::E\n    extendedType: String\n    staticType: null\n  operator: .\n  methodName: SimpleIdentifier\n    token: m\n    element: <null>\n    staticType: InvalidType\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: InvalidType\n  staticType: InvalidType\n"
+  }
+ ]
+}

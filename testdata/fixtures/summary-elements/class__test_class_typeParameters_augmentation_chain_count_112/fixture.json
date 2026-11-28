@@ -1,0 +1,22 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_class_typeParameters_augmentation_chain_count_112",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {
+   "withConstructors": false
+  },
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          nextFragment: #F2\n          typeParameters\n            #F3 T (nameOffset:8) (firstTokenOffset:8) (offset:8)\n              element: #E0 T\n              nextFragment: #F4\n            #F5 isOriginOtherFragmentOfEnclosing U (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: #E1 U\n              nextFragment: #F6\n        #F2 isAugmentation class A (nameOffset:28) (firstTokenOffset:14) (offset:28)\n          element: <testLibrary>::@class::A\n          previousFragment: #F1\n          nextFragment: #F7\n          typeParameters\n            #F4 T (nameOffset:30) (firstTokenOffset:30) (offset:30)\n              element: #E0 T\n              previousFragment: #F3\n              nextFragment: #F8\n            #F6 isOriginOtherFragmentOfEnclosing U (nameOffset:<null>) (firstTokenOffset:<null>) (offset:28)\n              element: #E1 U\n              previousFragment: #F5\n              nextFragment: #F9\n        #F7 isAugmentation class A (nameOffset:50) (firstTokenOffset:36) (offset:50)\n          element: <testLibrary>::@class::A\n          previousFragment: #F2\n          typeParameters\n            #F8 T (nameOffset:52) (firstTokenOffset:52) (offset:52)\n              element: #E0 T\n              previousFragment: #F4\n            #F9 U (nameOffset:55) (firstTokenOffset:55) (offset:55)\n              element: #E1 U\n              previousFragment: #F6\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      typeParameters\n        #E0 T\n          firstFragment: #F3\n"
+ }
+}

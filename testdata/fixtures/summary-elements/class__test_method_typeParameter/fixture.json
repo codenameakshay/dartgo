@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_method_typeParameter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class C (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::C\n          constructors\n            #F2 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::C::@constructor::new\n              typeName: C\n          methods\n            #F3 isComplete isOriginDeclaration f (nameOffset:14) (firstTokenOffset:12) (offset:14)\n              element: <testLibrary>::@class::C::@method::f\n              typeParameters\n                #F4 T (nameOffset:16) (firstTokenOffset:16) (offset:16)\n                  element: #E0 T\n                #F5 U (nameOffset:19) (firstTokenOffset:19) (offset:19)\n                  element: #E1 U\n              formalParameters\n                #F6 requiredPositional isOriginDeclaration u (nameOffset:24) (firstTokenOffset:22) (offset:24)\n                  element: <testLibrary>::@class::C::@method::f::@formalParameter::u\n  classes\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F2\n      methods\n        isOriginDeclaration f\n          reference: <testLibrary>::@class::C::@method::f\n          firstFragment: #F3\n          typeParameters\n            #E0 T\n              firstFragment: #F4\n            #E1 U\n              firstFragment: #F5\n          formalParameters\n            #E2 requiredPositional u\n              firstFragment: #F6\n              type: U\n          returnType: T\n"
+ }
+}

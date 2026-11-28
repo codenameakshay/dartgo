@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/initialize_in_field_declaration_test.dart",
+ "class": "InitializeInFieldDeclarationTest",
+ "test": "test_class_multipleInitializers",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:initialize_in_field_declaration",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 33,
+     "length": 1,
+     "code": "lint.initialize_in_field_declaration"
+    }
+   ]
+  }
+ }
+}

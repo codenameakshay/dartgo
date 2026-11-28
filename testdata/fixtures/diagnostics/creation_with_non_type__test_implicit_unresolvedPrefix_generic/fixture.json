@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/creation_with_non_type_test.dart",
+ "class": "CreationWithNonTypeTest",
+ "test": "test_implicit_unresolvedPrefix_generic",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 8,
+     "length": 10,
+     "code": "diag.undefinedIdentifier",
+     "message": "Undefined name 'unresolved'."
+    }
+   ]
+  }
+ }
+}

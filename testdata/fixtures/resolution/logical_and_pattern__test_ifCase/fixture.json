@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/logical_and_pattern_test.dart",
+ "class": "LogicalAndPatternResolutionTest",
+ "test": "test_ifCase",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleGuardedPattern.pattern",
+   "expected": "LogicalAndPattern\n  leftOperand: WildcardPattern\n    type: NamedType\n      name: int\n      element: dart:core::@class::int\n      type: int\n    name: _\n    matchedValueType: dynamic\n  operator: &&\n  rightOperand: WildcardPattern\n    type: NamedType\n      name: double\n      element: dart:core::@class::double\n      type: double\n    name: _\n    matchedValueType: int\n  matchedValueType: dynamic\n"
+  }
+ ]
+}

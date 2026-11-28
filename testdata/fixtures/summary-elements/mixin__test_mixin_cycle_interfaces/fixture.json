@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/mixin_test.dart",
+ "class": "MixinElementTest",
+ "test": "test_mixin_cycle_interfaces",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      mixins\n        #F1 mixin A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@mixin::A\n        #F2 mixin B (nameOffset:31) (firstTokenOffset:25) (offset:31)\n          element: <testLibrary>::@mixin::B\n  mixins\n    isSimplyBounded mixin A\n      reference: <testLibrary>::@mixin::A\n      firstFragment: #F1\n      superclassConstraints\n        Object\n    isSimplyBounded mixin B\n      reference: <testLibrary>::@mixin::B\n      firstFragment: #F2\n      superclassConstraints\n        Object\n"
+ }
+}

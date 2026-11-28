@@ -1,0 +1,32 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/variance_test.dart",
+ "class": "VarianceResolutionTest",
+ "test": "test_inference_out_parameter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "printerConfig": {
+  "nodeTextConfiguration.skipArgumentList": true
+ },
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodInvocation('inferCovCov(')",
+   "expected": "MethodInvocation\n  methodName: SimpleIdentifier\n    token: inferCovCov\n    element: <testLibrary>::@function::inferCovCov\n    staticType: Exactly<T> Function<T>(Covariant<T>, Covariant<T>)\n  staticInvokeType: Exactly<Upper> Function(Covariant<Upper>, Covariant<Upper>)\n  staticType: Exactly<Upper>\n  typeArgumentTypes\n    Upper\n"
+  }
+ ]
+}

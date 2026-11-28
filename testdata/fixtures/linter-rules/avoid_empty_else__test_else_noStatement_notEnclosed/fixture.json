@@ -1,0 +1,35 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/avoid_empty_else_test.dart",
+ "class": "AvoidEmptyElseTest",
+ "test": "test_else_noStatement_notEnclosed",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:avoid_empty_else",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 67,
+     "length": 4,
+     "code": "diag.expectedToken"
+    },
+    {
+     "offset": 72,
+     "length": 1,
+     "code": "diag.missingIdentifier"
+    }
+   ]
+  }
+ }
+}

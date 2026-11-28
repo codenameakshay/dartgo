@@ -18,3 +18,16 @@ cp "$sdk/pkg/_fe_analyzer_shared/pubspec.yaml" "$dst/_fe_analyzer_shared/pubspec
 sed -e "s#file://$sdk/pkg/analyzer#file://$dst/analyzer#" \
     -e "s#file://$sdk/pkg/_fe_analyzer_shared#file://$dst/_fe_analyzer_shared#" \
     oracle/.dart_tool/package_config.json > "$dst/.dart_tool/package_config.json"
+
+# The analyzer's own type-system tests, with stand-ins for the test packages they import.
+mkdir -p "$dst/analyzer/test/src/dart/element" "$dst/analyzer/test/generated" "$dst/shim"
+cp "$sdk"/pkg/analyzer/test/src/dart/element/*_test.dart "$dst/analyzer/test/src/dart/element/"
+cp "$sdk/pkg/analyzer/test/generated/type_system_base.dart" "$dst/analyzer/test/generated/"
+cp -R tool/portgen/shim/* "$dst/shim/"
+mv "$dst/shim/test_analysis_context.dart" "$dst/analyzer/test/generated/test_analysis_context.dart"
+shim=""
+for p in test test_reflective_loader analyzer_testing; do
+  shim="$shim{\"name\": \"$p\", \"rootUri\": \"file://$dst/shim/$p\", \"packageUri\": \"lib/\", \"languageVersion\": \"3.3\"},"
+done
+sed -i.bak "s#\"packages\": \[#\"packages\": [$shim#" "$dst/.dart_tool/package_config.json"
+rm -f "$dst/.dart_tool/package_config.json.bak"

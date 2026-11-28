@@ -1,0 +1,22 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/mixin_test.dart",
+ "class": "MixinElementTest",
+ "test": "test_method_augmentation_chain_typeParameters_bounds_int_int",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {
+   "withConstructors": false
+  },
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      mixins\n        #F1 mixin A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@mixin::A\n          nextFragment: #F2\n          methods\n            #F3 isComplete isOriginDeclaration foo (nameOffset:17) (firstTokenOffset:12) (offset:17)\n              element: <testLibrary>::@mixin::A::@method::foo\n              nextFragment: #F4\n              typeParameters\n                #F5 T (nameOffset:21) (firstTokenOffset:21) (offset:21)\n                  element: #E0 T\n                  nextFragment: #F6\n        #F2 isAugmentation mixin A (nameOffset:57) (firstTokenOffset:43) (offset:57)\n          element: <testLibrary>::@mixin::A\n          previousFragment: #F1\n          methods\n            #F4 isAugmentation isComplete isOriginDeclaration foo (nameOffset:76) (firstTokenOffset:63) (offset:76)\n              element: <testLibrary>::@mixin::A::@method::foo\n              previousFragment: #F3\n              typeParameters\n                #F6 T (nameOffset:80) (firstTokenOffset:80) (offset:80)\n                  element: #E0 T\n                  previousFragment: #F5\n  mixins\n    isSimplyBounded mixin A\n      reference: <testLibrary>::@mixin::A\n      firstFragment: #F1\n      superclassConstraints\n        Object\n      methods\n        isOriginDeclaration foo\n          reference: <testLibrary>::@mixin::A::@method::foo\n          firstFragment: #F3\n          typeParameters\n            #E0 T\n              firstFragment: #F5\n              bound: int\n          returnType: void\n"
+ }
+}

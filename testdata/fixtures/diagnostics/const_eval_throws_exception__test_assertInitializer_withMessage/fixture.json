@@ -1,0 +1,39 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/const_eval_throws_exception_test.dart",
+ "class": "ConstEvalThrowsExceptionTest",
+ "test": "test_assertInitializer_withMessage",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 84,
+     "length": 10,
+     "code": "diag.constEvalThrowsException",
+     "message": "Evaluation of this constant expression throws an exception.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 28,
+       "length": 42,
+       "message": "The exception is 'An assertion failed with message '0 must be greater than 0'.' and occurs here."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

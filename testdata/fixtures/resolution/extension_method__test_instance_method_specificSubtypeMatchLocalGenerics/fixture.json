@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/extension_method_test.dart",
+ "class": "ExtensionMethodsExternalReferenceTest",
+ "test": "test_instance_method_specificSubtypeMatchLocalGenerics",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodInvocation('x.f(o)')",
+   "expected": "MethodInvocation\n  target: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: B<C>\n  operator: .\n  methodName: SimpleIdentifier\n    token: f\n    element: SubstitutedMethodElementImpl\n      baseElement: <testLibrary>::@extension::B_Ext::@method::f\n      substitution: {T: C}\n    staticType: void Function(C)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      SimpleIdentifier\n        token: o\n        correspondingParameter: x@null\n        element: <testLibrary>::@function::f::@formalParameter::o\n        staticType: C\n    rightParenthesis: )\n  staticInvokeType: void Function(C)\n  staticType: void\n"
+  }
+ ]
+}

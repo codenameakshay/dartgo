@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/class_test.dart",
+ "class": "ClassDeclarationResolutionTest",
+ "test": "test_primaryConstructor_hasTypeParameters_unnamed",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleClassDeclaration",
+   "expected": "ClassDeclaration\n  classKeyword: class\n  namePart: PrimaryConstructorDeclaration\n    typeName: A\n    typeParameters: TypeParameterList\n      leftBracket: <\n      typeParameters\n        TypeParameter\n          name: T\n          declaredFragment: <testLibraryFragment> T@8\n            defaultType: dynamic\n      rightBracket: >\n    formalParameters: FormalParameterList\n      leftParenthesis: (\n      parameter: RegularFormalParameter\n        type: NamedType\n          name: T\n          element: #E0 T\n          type: T\n        name: t\n        declaredFragment: <testLibraryFragment> t@13\n          element: isPublic\n            type: T\n      rightParenthesis: )\n    declaredFragment: <testLibraryFragment> new@null\n      element: <testLibrary>::@class::A::@constructor::new\n        type: A<T> Function(T)\n  body: BlockClassBody\n    leftBracket: {\n    rightBracket: }\n  declaredFragment: <testLibraryFragment> A@6\n"
+  }
+ ]
+}

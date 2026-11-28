@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_await_not_required_annotation_test.dart",
+ "class": "InvalidAwaitNotRequiredAnnotationTest",
+ "test": "test_invalid_field_inferredReturnType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 69,
+     "length": 5,
+     "code": "diag.invalidAwaitNotRequiredAnnotation",
+     "message": "The annotation 'awaitNotRequired' can only be applied to a Future-returning function, or a Future-typed field."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/const_eval_primitive_equality_test.dart",
+ "class": "ConstEvalPrimitiveEqualityTest",
+ "test": "test_notEqual_userClass_int_hasHashCode",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 76,
+     "length": 6,
+     "code": "diag.constEvalPrimitiveEquality",
+     "message": "In constant expressions, operands of the equality operator must have primitive equality."
+    }
+   ]
+  }
+ }
+}

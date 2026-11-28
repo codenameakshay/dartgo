@@ -1,0 +1,7 @@
+map 1
+  ? str "a"
+  : map 2
+    ? str "b"
+    : str "x\ny\n"
+    ? str "c"
+    : int 2

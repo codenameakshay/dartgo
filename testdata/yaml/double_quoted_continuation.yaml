@@ -1,0 +1,10 @@
+a: "one \
+  two"
+b: "x\
+	y"
+c: "a
+  b
+
+  c"
+d: "  lead
+   trail  "

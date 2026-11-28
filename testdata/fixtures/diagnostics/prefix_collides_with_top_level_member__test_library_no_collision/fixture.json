@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/prefix_collides_with_top_level_member_test.dart",
+ "class": "PrefixCollidesWithTopLevelMemberTest",
+ "test": "test_library_no_collision",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 7,
+     "length": 11,
+     "code": "diag.unusedImport",
+     "message": "Unused import: 'dart:math'."
+    }
+   ]
+  }
+ }
+}

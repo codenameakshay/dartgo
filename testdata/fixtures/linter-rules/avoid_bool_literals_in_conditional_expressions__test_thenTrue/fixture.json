@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/avoid_bool_literals_in_conditional_expressions_test.dart",
+ "class": "AvoidBoolLiteralsInConditionalExpressionsTest",
+ "test": "test_thenTrue",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:avoid_bool_literals_in_conditional_expressions",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 22,
+     "length": 12,
+     "code": "lint.avoid_bool_literals_in_conditional_expressions"
+    }
+   ]
+  }
+ }
+}

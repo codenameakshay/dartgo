@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/pattern_never_matches_value_type_test.dart",
+ "class": "PatternNeverMatchesValueTypeTest",
+ "test": "test_matchedNull_requiredObject",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 30,
+     "length": 6,
+     "code": "diag.patternNeverMatchesValueType",
+     "message": "The matched value type 'Null' can never match the required type 'Object'."
+    },
+    {
+     "offset": 40,
+     "length": 2,
+     "code": "diag.deadCode",
+     "message": "Dead code."
+    }
+   ]
+  }
+ }
+}

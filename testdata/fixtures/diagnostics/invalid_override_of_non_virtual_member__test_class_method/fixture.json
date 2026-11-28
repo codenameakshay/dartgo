@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_override_of_non_virtual_member_test.dart",
+ "class": "InvalidOverrideOfNonVirtualMemberTest",
+ "test": "test_class_method",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 115,
+     "length": 1,
+     "code": "diag.invalidOverrideOfNonVirtualMember",
+     "message": "The member 'f' is declared non-virtual in 'C' and can't be overridden in subclasses."
+    }
+   ]
+  }
+ }
+}

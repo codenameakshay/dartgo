@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/redirecting_constructor_invocation_test.dart",
+ "class": "RedirectingConstructorInvocationResolutionTest",
+ "test": "test_unnamed",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleRedirectingConstructorInvocation",
+   "expected": "RedirectingConstructorInvocation\n  thisKeyword: this\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: <testLibrary>::@class::C::@constructor::new::@formalParameter::a\n        staticType: int\n    rightParenthesis: )\n  element: <testLibrary>::@class::C::@constructor::new\n"
+  }
+ ]
+}

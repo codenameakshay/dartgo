@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_reference_test.dart",
+ "class": "FunctionReferenceResolutionTest",
+ "test": "test_implicitCallTearoff_tooManyTypeArguments",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 50,
+     "length": 5,
+     "code": "diag.wrongNumberOfTypeArgumentsElement",
+     "message": "The method 'call' is declared with 0 type parameters, but 1 type arguments are given."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.implicitCallReference('C()<int>;')",
+   "expected": "ImplicitCallReference\n  expression: InstanceCreationExpression\n    constructorName: ConstructorName\n      type: NamedType\n        name: C\n        element: <testLibrary>::@class::C\n        type: C\n      element: <testLibrary>::@class::C::@constructor::new\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    staticType: C\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  element: <testLibrary>::@class::C::@method::call\n  staticType: int Function(int)\n"
+  }
+ ]
+}

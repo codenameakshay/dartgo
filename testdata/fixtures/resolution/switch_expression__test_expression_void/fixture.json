@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/switch_expression_test.dart",
+ "class": "SwitchExpressionResolutionTest",
+ "test": "test_expression_void",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 27,
+     "length": 1,
+     "code": "diag.useOfVoidResult",
+     "message": "This expression has a type of 'void' so its value can't be used."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleSwitchExpression",
+   "expected": "SwitchExpression\n  switchKeyword: switch\n  leftParenthesis: (\n  expression: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: void\n  rightParenthesis: )\n  leftBracket: {\n  cases\n    SwitchExpressionCase\n      guardedPattern: GuardedPattern\n        pattern: WildcardPattern\n          name: _\n          matchedValueType: void\n      arrow: =>\n      expression: IntegerLiteral\n        literal: 0\n        staticType: int\n  rightBracket: }\n  staticType: int\n"
+  }
+ ]
+}

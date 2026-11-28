@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/instantiate_enum_test.dart",
+ "class": "InstantiateEnumTest",
+ "test": "test_const",
+ "language": "2.16",
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 49,
+     "length": 1,
+     "code": "diag.instantiateEnum",
+     "message": "Enums can't be instantiated."
+    }
+   ]
+  }
+ }
+}

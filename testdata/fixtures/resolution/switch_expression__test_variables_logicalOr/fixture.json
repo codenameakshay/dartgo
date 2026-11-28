@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/switch_expression_test.dart",
+ "class": "SwitchExpressionResolutionTest",
+ "test": "test_variables_logicalOr",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 52,
+     "length": 8,
+     "code": "diag.deadCode",
+     "message": "Dead code."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.switchExpression('switch')",
+   "expected": "SwitchExpression\n  switchKeyword: switch\n  leftParenthesis: (\n  expression: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: Object?\n  rightParenthesis: )\n  leftBracket: {\n  cases\n    SwitchExpressionCase\n      guardedPattern: GuardedPattern\n        pattern: ListPattern\n          typeArguments: TypeArgumentList\n            leftBracket: <\n            arguments\n              NamedType\n                name: int\n                element: dart:core::@class::int\n                type: int\n            rightBracket: >\n          leftBracket: [\n          elements\n            LogicalOrPattern\n              leftOperand: DeclaredVariablePattern\n                keyword: var\n                name: a\n                declaredFragment: isPublic a@50\n                  element: hasImplicitType isPublic\n                    type: int\n                matchedValueType: int\n              operator: ||\n              rightOperand: DeclaredVariablePattern\n                keyword: var\n                name: a\n                declaredFragment: isPublic a@59\n                  element: hasImplicitType isPublic\n                    type: int\n                matchedValueType: int\n              matchedValueType: int\n          rightBracket: ]\n          matchedValueType: Object?\n          requiredType: List<int>\n      arrow: =>\n      expression: SimpleIdentifier\n        token: a\n        element: a@null\n        staticType: int\n    SwitchExpressionCase\n      guardedPattern: GuardedPattern\n        pattern: WildcardPattern\n          name: _\n          matchedValueType: Object?\n      arrow: =>\n      expression: IntegerLiteral\n        literal: 0\n        staticType: int\n  rightBracket: }\n  staticType: int\n"
+  }
+ ]
+}

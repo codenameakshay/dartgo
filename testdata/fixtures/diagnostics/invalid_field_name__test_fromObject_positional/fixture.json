@@ -1,0 +1,49 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_field_name_test.dart",
+ "class": "InvalidFieldName_RecordTypeAnnotationTest",
+ "test": "test_fromObject_positional",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 12,
+     "length": 8,
+     "code": "diag.invalidFieldNameFromObject",
+     "message": "Record field names can't be the same as a member from 'Object'."
+    },
+    {
+     "offset": 26,
+     "length": 12,
+     "code": "diag.invalidFieldNameFromObject",
+     "message": "Record field names can't be the same as a member from 'Object'."
+    },
+    {
+     "offset": 44,
+     "length": 11,
+     "code": "diag.invalidFieldNameFromObject",
+     "message": "Record field names can't be the same as a member from 'Object'."
+    },
+    {
+     "offset": 61,
+     "length": 8,
+     "code": "diag.invalidFieldNameFromObject",
+     "message": "Record field names can't be the same as a member from 'Object'."
+    }
+   ]
+  }
+ }
+}

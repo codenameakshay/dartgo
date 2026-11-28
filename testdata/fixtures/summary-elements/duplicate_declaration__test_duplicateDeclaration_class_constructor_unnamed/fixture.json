@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/duplicate_declaration_test.dart",
+ "class": "DuplicateDeclarationElementTest",
+ "test": "test_duplicateDeclaration_class_constructor_unnamed",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          constructors\n            #F2 isOriginDeclaration named (nameOffset:14) (firstTokenOffset:12) (offset:14)\n              element: <testLibrary>::@class::A::@constructor::named\n              typeName: A\n              typeNameOffset: 12\n              periodOffset: 13\n            #F3 isOriginDeclaration named (nameOffset:27) (firstTokenOffset:25) (offset:27)\n              element: <testLibrary>::@class::A::@constructor::named#1\n              typeName: A\n              typeNameOffset: 25\n              periodOffset: 26\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      constructors\n        isOriginDeclaration named\n          reference: <testLibrary>::@class::A::@constructor::named\n          firstFragment: #F2\n        isOriginDeclaration named\n          reference: <testLibrary>::@class::A::@constructor::named#1\n          firstFragment: #F3\n"
+ }
+}

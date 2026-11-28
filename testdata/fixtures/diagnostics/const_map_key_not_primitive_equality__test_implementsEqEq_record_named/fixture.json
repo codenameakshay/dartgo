@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/const_map_key_not_primitive_equality_test.dart",
+ "class": "ConstMapKeyNotPrimitiveEqualityTest",
+ "test": "test_implementsEqEq_record_named",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 71,
+     "length": 20,
+     "code": "diag.constMapKeyNotPrimitiveEquality",
+     "message": "The type of a key in a constant map can't override the '==' operator, or 'hashCode', but the class '({int a, A b})' does."
+    }
+   ]
+  }
+ }
+}

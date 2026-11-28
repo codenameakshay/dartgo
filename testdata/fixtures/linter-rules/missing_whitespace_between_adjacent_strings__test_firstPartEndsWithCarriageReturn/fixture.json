@@ -1,0 +1,22 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/missing_whitespace_between_adjacent_strings_test.dart",
+ "class": "MissingWhitespaceBetweenAdjacentStringsTest",
+ "test": "test_firstPartEndsWithCarriageReturn",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:missing_whitespace_between_adjacent_strings",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/object_pattern_test.dart",
+ "class": "ObjectPatternResolutionTest",
+ "test": "test_class_notGeneric_noName_constant",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 75,
+     "length": 3,
+     "code": "diag.missingNamedPatternFieldName",
+     "message": "The getter name is not specified explicitly, and the pattern is not a variable."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleGuardedPattern.pattern",
+   "expected": "ObjectPattern\n  type: NamedType\n    name: A\n    element: <testLibrary>::@class::A\n    type: A\n  leftParenthesis: (\n  fields\n    PatternField\n      name: PatternFieldName\n        colon: :\n      pattern: ConstantPattern\n        expression: IntegerLiteral\n          literal: 0\n          staticType: int\n        matchedValueType: dynamic\n      element: <null>\n  rightParenthesis: )\n  matchedValueType: dynamic\n"
+  }
+ ]
+}

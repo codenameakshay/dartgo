@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/record_pattern_test.dart",
+ "class": "RecordPatternResolutionTest",
+ "test": "test_recordType_sameShape_named_noName_variable_nullCheck",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 56,
+     "length": 3,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'foo' isn't used."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleGuardedPattern.pattern",
+   "expected": "RecordPattern\n  leftParenthesis: (\n  fields\n    PatternField\n      name: PatternFieldName\n        colon: :\n      pattern: NullCheckPattern\n        pattern: DeclaredVariablePattern\n          keyword: var\n          name: foo\n          declaredFragment: isPublic foo@56\n            element: hasImplicitType isPublic\n              type: int\n          matchedValueType: int\n        operator: ?\n        matchedValueType: int?\n      element: <null>\n  rightParenthesis: )\n  matchedValueType: ({int? foo})\n"
+  }
+ ]
+}

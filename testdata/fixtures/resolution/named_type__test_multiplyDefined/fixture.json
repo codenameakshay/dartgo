@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/named_type_test.dart",
+ "class": "NamedTypeResolutionTest",
+ "test": "test_multiplyDefined",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 42,
+     "length": 1,
+     "code": "diag.ambiguousImport",
+     "message": "The name 'A' is defined in the libraries 'package:test/a.dart' and 'package:test/b.dart'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.namedType('A a')",
+   "expected": "NamedType\n  name: A\n  element: multiplyDefinedElement\n    package:test/a.dart::@class::A\n    package:test/b.dart::@class::A\n  type: InvalidType\n"
+  }
+ ]
+}

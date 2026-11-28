@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/augmentation_formal_parameter_test.dart",
+ "class": "AugmentationFormalParameterTypeTest",
+ "test": "test_class_constructor_rP1__sP1_omittedIntroductoryType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 47,
+     "length": 1,
+     "code": "diag.implicitSuperInitializerMissingArguments",
+     "message": "The implicitly invoked unnamed constructor from 'A' has required parameters."
+    },
+    {
+     "offset": 72,
+     "length": 2,
+     "code": "diag.superFormalParameterTypeIsNotSubtypeOfAssociated",
+     "message": "The type 'dynamic' of this parameter isn't a subtype of the type 'int' of the associated super constructor parameter."
+    }
+   ]
+  }
+ }
+}

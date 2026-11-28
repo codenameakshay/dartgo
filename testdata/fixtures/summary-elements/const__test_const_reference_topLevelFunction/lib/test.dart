@@ -1,0 +1,2 @@
+foo() {}
+const V = foo;

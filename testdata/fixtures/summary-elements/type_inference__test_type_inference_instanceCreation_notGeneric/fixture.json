@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/type_inference_test.dart",
+ "class": "TypeInferenceElementTest",
+ "test": "test_type_inference_instanceCreation_notGeneric",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          constructors\n            #F2 isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:12) (offset:12)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n              typeNameOffset: 12\n              formalParameters\n                #F3 requiredPositional hasImplicitType isOriginDeclaration _ (nameOffset:14) (firstTokenOffset:14) (offset:14)\n                  element: <testLibrary>::@class::A::@constructor::new::@formalParameter::_\n      topLevelVariables\n        #F4 hasImplicitType hasInitializer isFinal isOriginDeclaration isStatic a (nameOffset:27) (firstTokenOffset:27) (offset:27)\n          element: <testLibrary>::@topLevelVariable::a\n          inducedGetter: #F5\n        #F6 hasImplicitType hasInitializer isFinal isOriginDeclaration isStatic b (nameOffset:49) (firstTokenOffset:49) (offset:49)\n          element: <testLibrary>::@topLevelVariable::b\n          inducedGetter: #F7\n      getters\n        #F5 isComplete isOriginVariable isStatic a (nameOffset:<null>) (firstTokenOffset:<null>) (offset:27)\n          element: <testLibrary>::@getter::a\n          inducingVariable: #F4\n        #F7 isComplete isOriginVariable isStatic b (nameOffset:<null>) (firstTokenOffset:<null>) (offset:49)\n          element: <testLibrary>::@getter::b\n          inducingVariable: #F6\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      constructors\n        isOriginDeclaration new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F2\n          formalParameters\n            #E0 requiredPositional hasImplicitType _\n              firstFragment: #F3\n              type: dynamic\n  topLevelVariables\n    hasImplicitType hasInitializer isFinal isOriginDeclaration isStatic a\n      reference: <testLibrary>::@topLevelVariable::a\n      firstFragment: #F4\n      typeInferenceError: dependencyCycle\n        arguments: [a, b]\n      type: dynamic\n      getter: <testLibrary>::@getter::a\n    hasImplicitType hasInitializer isFinal isOriginDeclaration isStatic b\n      reference: <testLibrary>::@topLevelVariable::b\n      firstFragment: #F6\n      typeInferenceError: dependencyCycle\n        arguments: [a, b]\n      type: dynamic\n      getter: <testLibrary>::@getter::b\n  getters\n    isOriginVariable isStatic a\n      reference: <testLibrary>::@getter::a\n      firstFragment: #F5\n      returnType: dynamic\n      variable: <testLibrary>::@topLevelVariable::a\n    isOriginVariable isStatic b\n      reference: <testLibrary>::@getter::b\n      firstFragment: #F7\n      returnType: dynamic\n      variable: <testLibrary>::@topLevelVariable::b\n"
+ }
+}

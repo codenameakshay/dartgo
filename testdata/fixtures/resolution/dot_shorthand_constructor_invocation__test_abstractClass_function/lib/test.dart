@@ -1,0 +1,3 @@
+Function getFunction() {
+  return .new();
+}

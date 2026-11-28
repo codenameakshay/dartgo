@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/field_initializer_factory_constructor_test.dart",
+ "class": "FieldInitializerFactoryConstructorTest",
+ "test": "test_class_fieldFormalParameter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 35,
+     "length": 6,
+     "code": "diag.fieldInitializerFactoryConstructor",
+     "message": "Initializing formal parameters can't be used in factory constructors."
+    }
+   ]
+  }
+ }
+}

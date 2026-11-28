@@ -1,0 +1,38 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/wrong_number_of_type_arguments_extension_test.dart",
+ "class": "WrongNumberOfTypeArgumentsExtensionTest",
+ "test": "test_tooMany",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 57,
+     "length": 11,
+     "code": "diag.wrongNumberOfTypeArgumentsExtension",
+     "message": "The extension 'E' is declared with 1 type parameters, but 2 type arguments were given."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.extensionOverride('E<bool, int>')",
+   "expected": "ExtensionOverride\n  name: E\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: bool\n        element: dart:core::@class::bool\n        type: bool\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: <null>\n        staticType: int\n    rightParenthesis: )\n  element: <testLibrary>::@extension::E\n  extendedType: int\n  staticType: null\n  typeArgumentTypes\n    dynamic\n"
+  }
+ ]
+}

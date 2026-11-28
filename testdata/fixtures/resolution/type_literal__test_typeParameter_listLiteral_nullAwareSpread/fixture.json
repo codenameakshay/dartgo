@@ -1,0 +1,44 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_literal_test.dart",
+ "class": "TypeLiteralResolutionTest",
+ "test": "test_typeParameter_listLiteral_nullAwareSpread",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 24,
+     "length": 4,
+     "code": "diag.invalidNullAwareOperator",
+     "message": "The receiver can't be null, so the null-aware operator '?...' is unnecessary."
+    },
+    {
+     "offset": 28,
+     "length": 1,
+     "code": "diag.notIterableSpread",
+     "message": "Spread elements in list or set literals must implement 'Iterable'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.typeLiteral('T]')",
+   "expected": "TypeLiteral\n  type: NamedType\n    name: T\n    element: #E0 T\n    type: T\n  staticType: Type\n"
+  }
+ ]
+}

@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/annotation_syntax_test.dart",
+ "class": "AnnotationSyntaxTest",
+ "test": "test_annotation_on_type_argument",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 146,
+     "length": 11,
+     "code": "diag.annotationOnTypeArgument",
+     "message": "Type arguments can't have annotations because they aren't declarations."
+    },
+    {
+     "offset": 158,
+     "length": 19,
+     "code": "diag.annotationOnTypeArgument",
+     "message": "Type arguments can't have annotations because they aren't declarations."
+    }
+   ]
+  }
+ }
+}

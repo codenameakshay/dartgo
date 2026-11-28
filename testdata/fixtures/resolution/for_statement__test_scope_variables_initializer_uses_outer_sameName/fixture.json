@@ -1,0 +1,46 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/for_statement_test.dart",
+ "class": "ForStatementResolutionTest_ForPartsWithDeclarations",
+ "test": "test_scope_variables_initializer_uses_outer_sameName",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 31,
+     "length": 1,
+     "code": "diag.referencedBeforeDeclaration",
+     "message": "Local variable 'i' can't be referenced before it is declared.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 27,
+       "length": 1,
+       "message": "The declaration of 'i' is here."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleForStatement",
+   "expected": "ForStatement\n  forKeyword: for\n  leftParenthesis: (\n  forLoopParts: ForPartsWithDeclarations\n    variables: VariableDeclarationList\n      keyword: var\n      variables\n        VariableDeclaration\n          name: i\n          equals: =\n          initializer: SimpleIdentifier\n            token: i\n            element: i@27\n            staticType: dynamic\n          declaredFragment: isPublic i@27\n            element: hasImplicitType isPublic\n              type: dynamic\n    leftSeparator: ;\n    condition: BinaryExpression\n      leftOperand: SimpleIdentifier\n        token: i\n        element: i@27\n        staticType: dynamic\n      operator: <\n      rightOperand: IntegerLiteral\n        literal: 1\n        correspondingParameter: <null>\n        staticType: int\n      element: <null>\n      staticInvokeType: null\n      staticType: dynamic\n    rightSeparator: ;\n    updaters\n      PostfixExpression\n        operand: SimpleIdentifier\n          token: i\n          element: i@27\n          staticType: null\n        operator: ++\n        readElement: i@27\n        readType: dynamic\n        writeElement: i@27\n        writeType: dynamic\n        element: <null>\n        staticType: dynamic\n  rightParenthesis: )\n  body: Block\n    leftBracket: {\n    rightBracket: }\n"
+  }
+ ]
+}

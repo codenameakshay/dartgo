@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_class_augmentation_chain_introductoryDeclaration_afterAugmentation",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 isAugmentation class A (nameOffset:14) (firstTokenOffset:0) (offset:14)\n          element: <testLibrary>::@class::A\n          constructors\n            #F2 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:14)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n          methods\n            #F3 isComplete isOriginDeclaration foo1 (nameOffset:25) (firstTokenOffset:20) (offset:25)\n              element: <testLibrary>::@class::A::@method::foo1\n        #F4 class A (nameOffset:44) (firstTokenOffset:38) (offset:44)\n          element: <testLibrary>::@class::A#1\n          nextFragment: #F5\n          constructors\n            #F6 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:44)\n              element: <testLibrary>::@class::A#1::@constructor::new\n              typeName: A\n          methods\n            #F7 isComplete isOriginDeclaration foo2 (nameOffset:55) (firstTokenOffset:50) (offset:55)\n              element: <testLibrary>::@class::A#1::@method::foo2\n        #F5 isAugmentation class A (nameOffset:82) (firstTokenOffset:68) (offset:82)\n          element: <testLibrary>::@class::A#1\n          previousFragment: #F4\n          methods\n            #F8 isComplete isOriginDeclaration foo3 (nameOffset:93) (firstTokenOffset:88) (offset:93)\n              element: <testLibrary>::@class::A#1::@method::foo3\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F2\n      methods\n        isOriginDeclaration foo1\n          reference: <testLibrary>::@class::A::@method::foo1\n          firstFragment: #F3\n          returnType: void\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A#1\n      firstFragment: #F4\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::A#1::@constructor::new\n          firstFragment: #F6\n      methods\n        isOriginDeclaration foo2\n          reference: <testLibrary>::@class::A#1::@method::foo2\n          firstFragment: #F7\n          returnType: void\n        isOriginDeclaration foo3\n          reference: <testLibrary>::@class::A#1::@method::foo3\n          firstFragment: #F8\n          returnType: void\n"
+ }
+}

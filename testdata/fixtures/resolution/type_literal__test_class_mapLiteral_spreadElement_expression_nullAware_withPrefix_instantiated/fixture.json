@@ -1,0 +1,44 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_literal_test.dart",
+ "class": "TypeLiteralResolutionTest",
+ "test": "test_class_mapLiteral_spreadElement_expression_nullAware_withPrefix_instantiated",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 47,
+     "length": 4,
+     "code": "diag.invalidNullAwareOperator",
+     "message": "The receiver can't be null, so the null-aware operator '?...' is unnecessary."
+    },
+    {
+     "offset": 51,
+     "length": 8,
+     "code": "diag.notMapSpread",
+     "message": "Spread elements in map literals must implement 'Map'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.typeLiteral('a.C<int>}')",
+   "expected": "TypeLiteral\n  type: NamedType\n    importPrefix: ImportPrefixReference\n      name: a\n      period: .\n      element: <testLibraryFragment>::@prefix::a\n    name: C\n    typeArguments: TypeArgumentList\n      leftBracket: <\n      arguments\n        NamedType\n          name: int\n          element: dart:core::@class::int\n          type: int\n      rightBracket: >\n    element: package:test/a.dart::@class::C\n    type: C<int>\n  staticType: Type\n"
+  }
+ ]
+}

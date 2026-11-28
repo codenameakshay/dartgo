@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/wrong_type_parameter_variance_in_superinterface_test.dart",
+ "class": "WrongTypeParameterVarianceInSuperinterfaceTest",
+ "test": "test_extensionType_invariant",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 31,
+     "length": 1,
+     "code": "diag.wrongTypeParameterVarianceInSuperinterface",
+     "message": "'T' can't be used contravariantly or invariantly in 'A<T Function(T)>'."
+    }
+   ]
+  }
+ }
+}

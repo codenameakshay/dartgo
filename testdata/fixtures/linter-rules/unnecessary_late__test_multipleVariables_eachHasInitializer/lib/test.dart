@@ -1,0 +1,2 @@
+late String a = '',
+    b = '';

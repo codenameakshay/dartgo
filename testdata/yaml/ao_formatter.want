@@ -1,0 +1,7 @@
+map 1
+  ? str "formatter"
+  : map 2
+    ? str "page_width"
+    : int 100
+    ? str "trailing_commas"
+    : str "preserve"

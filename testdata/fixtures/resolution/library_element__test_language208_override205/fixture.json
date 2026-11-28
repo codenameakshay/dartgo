@@ -1,0 +1,31 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/library_element_test.dart",
+ "class": "LibraryElementTest_featureSet",
+ "test": "test_language208_override205",
+ "language": "2.8",
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 2,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 0,
+     "length": 14,
+     "code": "diag.illegalLanguageVersionOverride",
+     "message": "The language version must be >=2.12.0."
+    }
+   ]
+  }
+ }
+}

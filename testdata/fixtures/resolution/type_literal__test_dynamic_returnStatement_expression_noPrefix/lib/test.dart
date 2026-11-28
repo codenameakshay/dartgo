@@ -1,0 +1,3 @@
+Type f() {
+  return dynamic;
+}

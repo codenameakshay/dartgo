@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/receiver_of_type_never_test.dart",
+ "class": "InvalidUseOfNeverTest",
+ "test": "test_functionExpressionInvocation_never",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 20,
+     "length": 1,
+     "code": "diag.receiverOfTypeNever",
+     "message": "The receiver is of type 'Never', and will never complete with a value."
+    },
+    {
+     "offset": 21,
+     "length": 3,
+     "code": "diag.deadCode",
+     "message": "Dead code."
+    }
+   ]
+  }
+ }
+}

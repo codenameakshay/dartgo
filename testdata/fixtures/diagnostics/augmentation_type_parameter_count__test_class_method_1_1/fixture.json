@@ -1,0 +1,29 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/augmentation_type_parameter_count_test.dart",
+ "class": "AugmentationTypeParameterCountTest",
+ "test": "test_class_method_1_1",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodDeclaration('augment void foo')",
+   "expected": "MethodDeclaration\n  augmentKeyword: augment\n  returnType: NamedType\n    name: void\n    element: <null>\n    type: void\n  name: foo\n  typeParameters: TypeParameterList\n    leftBracket: <\n    typeParameters\n      TypeParameter\n        name: T\n        declaredFragment: <testLibraryFragment> T@68\n          defaultType: dynamic\n    rightBracket: >\n  parameters: FormalParameterList\n    leftParenthesis: (\n    rightParenthesis: )\n  body: EmptyFunctionBody\n    semicolon: ;\n  declaredFragment: <testLibraryFragment> foo@64\n    element: <testLibrary>::@class::A::@method::foo\n      type: void Function<T>()\n"
+  }
+ ]
+}

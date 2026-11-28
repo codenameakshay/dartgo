@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/prefer_interpolation_to_compose_strings_test.dart",
+ "class": "PreferInterpolationToComposeStringsTest",
+ "test": "test_variableString_stringLiteral_variableString",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:prefer_interpolation_to_compose_strings",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 27,
+     "length": 9,
+     "code": "lint.prefer_interpolation_to_compose_strings"
+    }
+   ]
+  }
+ }
+}

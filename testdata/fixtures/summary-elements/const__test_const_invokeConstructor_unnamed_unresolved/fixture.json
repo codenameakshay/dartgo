@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/const_test.dart",
+ "class": "ConstElementTest",
+ "test": "test_const_invokeConstructor_unnamed_unresolved",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      topLevelVariables\n        #F1 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic V (nameOffset:6) (firstTokenOffset:6) (offset:6)\n          element: <testLibrary>::@topLevelVariable::V\n          initializer: expression_0\n            InstanceCreationExpression\n              keyword: const @10\n              constructorName: ConstructorName\n                type: NamedType\n                  name: C @16\n                  element: <null>\n                  type: InvalidType\n                element: <null>\n              argumentList: ArgumentList\n                leftParenthesis: ( @17\n                rightParenthesis: ) @18\n              staticType: InvalidType\n          inducedGetter: #F2\n      getters\n        #F2 isComplete isOriginVariable isStatic V (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n          element: <testLibrary>::@getter::V\n          inducingVariable: #F1\n  topLevelVariables\n    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer V\n      reference: <testLibrary>::@topLevelVariable::V\n      firstFragment: #F1\n      type: InvalidType\n      constantInitializer\n        fragment: #F1\n        expression: expression_0\n      getter: <testLibrary>::@getter::V\n  getters\n    isOriginVariable isStatic V\n      reference: <testLibrary>::@getter::V\n      firstFragment: #F2\n      returnType: InvalidType\n      variable: <testLibrary>::@topLevelVariable::V\n"
+ }
+}

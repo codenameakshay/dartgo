@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/non_redirecting_generative_constructor_with_primary_test.dart",
+ "class": "NonRedirectingGenerativeConstructorWithPrimaryTest",
+ "test": "test_enum_generative_nonRedirecting",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 32,
+     "length": 7,
+     "code": "diag.nonRedirectingGenerativeConstructorWithPrimary",
+     "message": "Classes with primary constructors can't have non-redirecting generative constructors."
+    },
+    {
+     "offset": 34,
+     "length": 5,
+     "code": "diag.unusedElement",
+     "message": "The declaration 'E.named' isn't referenced."
+    }
+   ]
+  }
+ }
+}

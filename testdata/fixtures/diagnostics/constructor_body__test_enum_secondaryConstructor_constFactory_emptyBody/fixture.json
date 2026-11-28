@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/constructor_body_test.dart",
+ "class": "ConstructorBodyTest",
+ "test": "test_enum_secondaryConstructor_constFactory_emptyBody",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 29,
+     "length": 5,
+     "code": "diag.constFactory",
+     "message": "Only redirecting factory constructors can be declared to be 'const'."
+    },
+    {
+     "offset": 43,
+     "length": 7,
+     "code": "diag.factoryWithoutBody",
+     "message": "A non-redirecting 'factory' constructor must have a body."
+    }
+   ]
+  }
+ }
+}

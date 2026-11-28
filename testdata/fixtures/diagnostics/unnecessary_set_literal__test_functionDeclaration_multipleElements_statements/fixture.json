@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/unnecessary_set_literal_test.dart",
+ "class": "UnnecessarySetLiteralTest",
+ "test": "test_functionDeclaration_multipleElements_statements",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 18,
+     "length": 35,
+     "code": "diag.unnecessarySetLiteral",
+     "message": "Braces unnecessarily wrap this expression in a set literal."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/always_put_control_body_on_new_line_test.dart",
+ "class": "AlwaysPutControlBodyOnNewLineTest",
+ "test": "test_whileLoop_bodyAdjacent",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:always_put_control_body_on_new_line",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 26,
+     "length": 6,
+     "code": "lint.always_put_control_body_on_new_line"
+    }
+   ]
+  }
+ }
+}

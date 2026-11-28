@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_declaration_statement_test.dart",
+ "class": "FunctionDeclarationStatementResolutionTest",
+ "test": "test_generic_fBounded",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 18,
+     "length": 1,
+     "code": "diag.unusedElement",
+     "message": "The declaration 'g' isn't referenced."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleFunctionDeclarationStatement",
+   "expected": "FunctionDeclarationStatement\n  functionDeclaration: FunctionDeclaration\n    returnType: NamedType\n      name: void\n      element: <null>\n      type: void\n    name: g\n    functionExpression: FunctionExpression\n      typeParameters: TypeParameterList\n        leftBracket: <\n        typeParameters\n          TypeParameter\n            name: T\n            extendsKeyword: extends\n            bound: NamedType\n              name: U\n              element: #E0 U\n              type: U\n            declaredFragment: <testLibraryFragment> T@20\n              defaultType: dynamic\n          TypeParameter\n            name: U\n            declaredFragment: <testLibraryFragment> U@33\n              defaultType: dynamic\n          TypeParameter\n            name: V\n            extendsKeyword: extends\n            bound: NamedType\n              name: U\n              element: #E0 U\n              type: U\n            declaredFragment: <testLibraryFragment> V@36\n              defaultType: dynamic\n        rightBracket: >\n      parameters: FormalParameterList\n        leftParenthesis: (\n        parameter: RegularFormalParameter\n          type: NamedType\n            name: T\n            element: #E1 T\n            type: T\n          name: x\n          declaredFragment: <testLibraryFragment> x@51\n            element: isPublic\n              type: T\n        parameter: RegularFormalParameter\n          type: NamedType\n            name: U\n            element: #E0 U\n            type: U\n          name: y\n          declaredFragment: <testLibraryFragment> y@56\n            element: isPublic\n              type: U\n        parameter: RegularFormalParameter\n          type: NamedType\n            name: V\n            element: #E2 V\n            type: V\n          name: z\n          declaredFragment: <testLibraryFragment> z@61\n            element: isPublic\n              type: V\n        rightParenthesis: )\n      body: BlockFunctionBody\n        block: Block\n          leftBracket: {\n          rightBracket: }\n      declaredFragment: <testLibraryFragment> g@18\n        element: g@18\n          type: void Function<T extends U, U, V extends U>(T, U, V)\n      staticType: void Function<T extends U, U, V extends U>(T, U, V)\n    declaredFragment: <testLibraryFragment> g@18\n      element: g@18\n        type: void Function<T extends U, U, V extends U>(T, U, V)\n"
+  }
+ ]
+}

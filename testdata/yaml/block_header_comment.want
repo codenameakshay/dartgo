@@ -1,0 +1,5 @@
+map 2
+  ? str "a"
+  : str "text\n"
+  ? str "b"
+  : str "more"

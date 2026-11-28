@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/prefer_asserts_in_initializer_lists_test.dart",
+ "class": "PreferAssertsInInitializerListsTest",
+ "test": "test_assertContainsTopLevelProperty",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:prefer_asserts_in_initializer_lists",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 43,
+     "length": 6,
+     "code": "lint.prefer_asserts_in_initializer_lists"
+    }
+   ]
+  }
+ }
+}

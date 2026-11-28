@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_remainder_int_context_int_target_rewritten",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodInvocation('f()')",
+   "expected": "MethodInvocation\n  methodName: SimpleIdentifier\n    token: f\n    element: <testLibrary>::@function::f\n    staticType: T Function<T>()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  correspondingParameter: dart:core::@class::num::@method::remainder::@formalParameter::other\n  staticInvokeType: int Function()\n  staticType: int\n  typeArgumentTypes\n    int\n"
+  }
+ ]
+}

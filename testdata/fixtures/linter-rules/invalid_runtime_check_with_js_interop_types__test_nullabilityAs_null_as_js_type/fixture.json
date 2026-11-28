@@ -1,0 +1,38 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/invalid_runtime_check_with_js_interop_types_test.dart",
+ "class": "InvalidRuntimeCheckWithJSInteropTypesTest",
+ "test": "test_nullabilityAs_null_as_js_type",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "packages": [
+  "js"
+ ],
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:invalid_runtime_check_with_js_interop_types",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 54,
+     "length": 13,
+     "code": "diag.castFromNullAlwaysFails"
+    },
+    {
+     "offset": 75,
+     "length": 17,
+     "code": "diag.deadCode"
+    }
+   ]
+  }
+ }
+}

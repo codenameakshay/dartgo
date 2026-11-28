@@ -1,0 +1,2 @@
+/// {@canonicalFor}
+class C {}

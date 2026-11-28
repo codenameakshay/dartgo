@@ -1,0 +1,11 @@
+map 5
+  ? str "a"
+  : str "it's"
+  ? str "b"
+  : str ""
+  ? str "c"
+  : str "x # y"
+  ? str "d"
+  : str "a\\nb"
+  ? str "e"
+  : str "  pad  "

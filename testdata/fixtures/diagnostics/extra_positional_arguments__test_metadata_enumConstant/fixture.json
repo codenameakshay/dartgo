@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/extra_positional_arguments_test.dart",
+ "class": "ExtraPositionalArgumentsCouldBeNamedTest",
+ "test": "test_metadata_enumConstant",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 13,
+     "length": 1,
+     "code": "diag.extraPositionalArgumentsCouldBeNamed",
+     "message": "Too many positional arguments: 0 expected, but 1 found."
+    },
+    {
+     "offset": 33,
+     "length": 1,
+     "code": "diag.unusedElementParameter",
+     "message": "A value for optional parameter 'a' isn't ever given."
+    }
+   ]
+  }
+ }
+}

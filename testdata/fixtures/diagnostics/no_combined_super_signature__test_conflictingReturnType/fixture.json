@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/no_combined_super_signature_test.dart",
+ "class": "NoCombinedSuperSignatureTest",
+ "test": "test_conflictingReturnType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 126,
+     "length": 3,
+     "code": "diag.noCombinedSuperSignature",
+     "message": "Can't infer missing types in 'C' from overridden methods: A.foo (int Function(int)), B.foo (double Function(int))."
+    }
+   ]
+  }
+ }
+}

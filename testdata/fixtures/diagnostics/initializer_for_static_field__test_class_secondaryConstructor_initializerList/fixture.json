@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/initializer_for_static_field_test.dart",
+ "class": "InitializerForStaticFieldTest",
+ "test": "test_class_secondaryConstructor_initializerList",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 38,
+     "length": 5,
+     "code": "diag.initializerForStaticField",
+     "message": "'x' is a static field in the enclosing class. Fields initialized in a constructor can't be static."
+    }
+   ]
+  }
+ }
+}

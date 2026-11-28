@@ -1,0 +1,796 @@
+// The Dart core library as Go: properties, methods, constructors and statics.
+// Lists, iterables and sets are Go slices and maps; helpers are in runtime/portrt.go.txt.
+import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/element/element.dart';
+import 'package:analyzer/dart/element/type.dart';
+
+import '../names.dart';
+import 'all.dart';
+
+extension SemCore on Sem {
+  String kindOf(DartType? t) {
+    if (t is! InterfaceType) return '';
+    final n = t.element.name!;
+    switch (n) {
+      case 'List':
+      case 'Iterable':
+      case 'Queue':
+      case 'ListQueue':
+      case 'Uint8List':
+      case 'Uint16List':
+      case 'Uint32List':
+      case 'Int8List':
+      case 'Int16List':
+      case 'Int32List':
+      case 'Int64List':
+      case 'Uint64List':
+        return 'seq';
+      case 'Set':
+      case 'LinkedHashSet':
+      case 'HashSet':
+        return 'set';
+      case 'Map':
+      case 'LinkedHashMap':
+      case 'HashMap':
+        return 'map';
+    }
+    return n;
+  }
+
+  String mapKV(DartType? t) {
+    final a = (t as InterfaceType).typeArguments;
+    return '${goType(a[0])}, ${goType(a[1])}';
+  }
+
+  String rtConvTo(String to, DartType? from, String s) {
+    if (from is InterfaceType && from.typeArguments.length == 1) {
+      final f = goType(from.typeArguments.first);
+      if (f != to) return 'rtConvSlice[$to, $f]($s)';
+    }
+    return s;
+  }
+
+  /// A function argument for an iterable method over elements of type [elem]: parameters declared as supertypes are wrapped.
+  String fnAs(Expression arg, DartType? elem) {
+    final s = expr(arg);
+    final ft = arg.staticType;
+    if (arg is FunctionExpression || elem == null || ft is! FunctionType || ft.formalParameters.isEmpty) return s;
+    final pt = ft.formalParameters.first.type;
+    if (goType(pt) == goType(elem) || goType(pt) == 'any') return s;
+    final fr = retStr(ft.returnType);
+    final cast = '(${goType(elem)})';
+    return 'func(_x ${goType(elem)}) $fr { ${fr.isEmpty ? '' : 'return '}$s(_x) }'.replaceAll(cast, cast);
+  }
+
+  bool hashedSet(DartType? t) => t is InterfaceType && t.typeArguments.isNotEmpty && hashKey(t.typeArguments[0]);
+
+  /// The elements of an iterable receiver as a Go slice.
+  String seqOf(String t, DartType? tt) {
+    final k = kindOf(tt);
+    if (k == 'set') return hashedSet(tt) ? '$t.Items()' : 'rtSetKeys($t)';
+    if (k == 'map') return 'rtEntries($t)';
+    return t;
+  }
+
+  DartType? elemOf(DartType? tt) {
+    if (tt is! InterfaceType) return null;
+    final k = kindOf(tt);
+    if (k == 'seq' || k == 'set') return tt.typeArguments.isEmpty ? null : tt.typeArguments.first;
+    return null;
+  }
+
+  // -------------------------------------------------------------- properties
+
+  String coreProperty(String t, DartType? tt, String name, Element el, DartType? actual) {
+    final k = kindOf(tt);
+    final owner = el.enclosingElement?.name;
+    final isStr = k == 'String';
+    if (k == 'StringBuffer' && name == 'length') return '$t.Len()';
+    if (k == 'StringBuffer' && name == 'isEmpty') return '($t.Len() == 0)';
+    if (k == 'StringBuffer' && name == 'isNotEmpty') return '($t.Len() > 0)';
+    switch (name) {
+      case 'length':
+        if (k == 'map' && hashKey((tt as InterfaceType).typeArguments.first) || k == 'set' && hashedSet(tt)) return '$t.Len()';
+        return 'len($t)';
+      case 'isEmpty':
+        if (k == 'map' && hashKey((tt as InterfaceType).typeArguments.first) || k == 'set' && hashedSet(tt)) return '($t.Len() == 0)';
+        return '(len($t) == 0)';
+      case 'isNotEmpty':
+        if (k == 'map' && hashKey((tt as InterfaceType).typeArguments.first) || k == 'set' && hashedSet(tt)) return '($t.Len() > 0)';
+        return '(len($t) > 0)';
+      case 'first':
+        return 'rtFirst(${seqOf(t, tt)})';
+      case 'last':
+        return 'rtLast(${seqOf(t, tt)})';
+      case 'single':
+        return 'rtSingle(${seqOf(t, tt)})';
+      case 'firstOrNull':
+        return nullableElem('rtFirstOrNull(${seqOf(t, tt)})', elemOf(tt), actual);
+      case 'lastOrNull':
+        return nullableElem('rtLastOrNull(${seqOf(t, tt)})', elemOf(tt), actual);
+      case 'singleOrNull':
+        return nullableElem('rtSingleOrNull(${seqOf(t, tt)})', elemOf(tt), actual);
+      case 'reversed':
+        return 'rtReversed($t)';
+      case 'keys':
+        if (k == 'map') return hashKey((tt as InterfaceType).typeArguments.first) ? '$t.Keys()' : 'rtKeys($t)';
+      case 'values':
+        if (k == 'map') return hashKey((tt as InterfaceType).typeArguments.first) ? '$t.Values()' : 'rtValues($t)';
+      case 'entries':
+        if (k == 'map') return hashKey((tt as InterfaceType).typeArguments.first) ? '$t.Entries()' : 'rtEntries($t)';
+      case 'key':
+        if (k == 'MapEntry') return '$t.Key';
+      case 'value':
+        if (k == 'MapEntry') return '$t.Value';
+      case 'name':
+        if (owner == 'Enum' || owner == 'EnumName' || k == 'Enum') return '$t.Name()';
+      case 'index':
+        if (owner == 'Enum' || k == 'Enum') return '$t.Index()';
+      case 'containsKey':
+        if (k == 'map') {
+          final kt = (tt as InterfaceType).typeArguments.first;
+          if (hashKey(kt)) return '$t.Has';
+          return 'func(_k ${goType(kt)}) bool { return rtHasKey[${mapKV(tt)}]($t, _k) }';
+        }
+      case 'hashCode':
+        return 'rtHash($t)';
+      case 'runtimeType':
+        return 'rtTypeOf($t)';
+      case 'isEven':
+        return '($t%2 == 0)';
+      case 'isOdd':
+        return '($t%2 != 0)';
+      case 'isNaN':
+        imports.add('math');
+        return 'math.IsNaN($t)';
+      case 'isNegative':
+        return '($t < 0)';
+      case 'codeUnits':
+        return 'rtCodeUnits($t)';
+      case 'nonNulls':
+        final ne = elemOf(tt);
+        return ne != null && isNullable(ne) && nilableGo(ne) ? 'rtNonNil($t)' : 'rtNonNulls($t)';
+      case 'flattened':
+      case 'flattenedToList':
+        return 'rtFlatten($t)';
+      case 'iterator':
+        return 'rtIterOf($t)';
+      case 'isScheme':
+        break;
+      case 'path':
+      case 'scheme':
+      case 'pathSegments':
+        break;
+      case 'sign':
+        return 'rtSign($t)';
+    }
+    if (isStr && name == 'length') return 'len($t)';
+    todo('core-property', '${tt?.element?.name}.$name');
+    return todoExpr('core property ${tt?.element?.name}.$name', actual);
+  }
+
+  String nullableElem(String s, DartType? elem, DartType? actual) {
+    if (elem != null && !nilableGo(elem) && !isNullable(elem) && elem is! TypeParameterType) return s.replaceFirst('(', 'Ptr(');
+    return s;
+  }
+
+  // ---------------------------------------------------------------- statics
+
+  String coreStatic(InterfaceElement owner, String name, SimpleIdentifier id) {
+    final n = '${owner.name}.$name';
+    switch (n) {
+      case 'StackTrace.current':
+        return 'any(nil)';
+      case 'double.infinity':
+        imports.add('math');
+        return 'math.Inf(1)';
+      case 'double.negativeInfinity':
+        imports.add('math');
+        return 'math.Inf(-1)';
+      case 'double.nan':
+        imports.add('math');
+        return 'math.NaN()';
+      case 'double.maxFinite':
+        imports.add('math');
+        return 'math.MaxFloat64';
+      case 'double.minPositive':
+        return '5e-324';
+      case 'int.maxFinite':
+        break;
+    }
+    todo('core-static', n);
+    return todoExpr('core static $n', id.staticType);
+  }
+
+  String coreStaticCall(InterfaceElement owner, MethodInvocation e, String a) {
+    final n = '${owner.name}.${e.methodName.name}';
+    final xs = _argNodes(e.argumentList);
+    switch (n) {
+      case 'String.fromCharCodes':
+        return 'rtFromCharCodes(${seqOf(expr(xs[0]), xs[0].staticType)})';
+      case 'int.parse':
+        imports.add('strconv');
+        return 'rtParseInt(${expr(xs[0])})';
+      case 'int.tryParse':
+        return 'rtTryParseInt(${expr(xs[0])})';
+      case 'double.parse':
+        return 'rtParseDouble(${expr(xs[0])})';
+      case 'Uri.parse':
+        return expr(xs[0]);
+      case 'List.generate':
+        final et = (e.staticType as InterfaceType).typeArguments.first;
+        return 'rtGenerate[${goType(et)}](${expr(xs[0])}, ${expr(xs[1])})';
+      case 'List.filled':
+        final et = (e.staticType as InterfaceType).typeArguments.first;
+        return 'rtFilled[${goType(et)}](${expr(xs[0])}, ${exprAs(xs[1], et)})';
+      case 'List.of':
+      case 'List.from':
+        return 'rtCopy(${seqOf(expr(xs[0]), xs[0].staticType)})';
+      case 'Set.of':
+      case 'Set.from':
+        return setFromIterable(e, xs[0]);
+      case 'Map.of':
+      case 'Map.from':
+        return 'rtCopyMap(${expr(xs[0])})';
+      case 'Object.hash':
+        return 'rtHashAll(${xs.map(expr).join(', ')})';
+      case 'Object.hashAll':
+        return 'rtHashAllOf(${seqOf(expr(xs[0]), xs[0].staticType)})';
+      case 'List.unmodifiable':
+        return rtConvTo(goType((e.staticType as InterfaceType).typeArguments.first), xs[0].staticType, seqOf(expr(xs[0]), xs[0].staticType));
+    }
+    todo('core-static-call', n);
+    return todoExpr('core static call $n', e.staticType);
+  }
+
+  String setFromIterable(MethodInvocation e, Expression src) {
+    final t = e.staticType as InterfaceType;
+    final et = t.typeArguments.first;
+    if (hashKey(et)) return 'rtHashSetOf[${goType(et)}](${seqOf(expr(src), src.staticType)}...)';
+    return 'rtSetOf[${goType(et)}](${seqOf(expr(src), src.staticType)}...)';
+  }
+
+  List<Expression> _argNodes(ArgumentList l) => [for (final a in l.arguments) a is NamedArgument ? a.argumentExpression : a as Expression];
+
+  String coreCreation(InterfaceElement owner, ConstructorElement c, InstanceCreationExpression e, String a) {
+    final n = owner.name;
+    final cn = c.name;
+    final ty = e.staticType as InterfaceType;
+    final xs = _argNodes(e.argumentList);
+    final tn = goType(ty);
+    switch (n) {
+      case 'StringBuffer':
+        imports.add('strings');
+        return '&strings.Builder{}';
+      case 'Expando':
+        return 'rtNewExpando[${goType(ty.typeArguments.first)}]()';
+      case 'RegExp':
+        imports.add('regexp');
+        return 'regexp.MustCompile(${expr(xs[0])})';
+      case 'String':
+        if (cn == 'fromCharCodes') return 'rtFromCharCodes(${seqOf(expr(xs[0]), xs[0].staticType)})';
+      case 'List':
+        if (cn == 'filled') return 'rtFilled[${goType(ty.typeArguments.first)}](${expr(xs[0])}, ${exprAs(xs[1], ty.typeArguments.first)})';
+        if (cn == 'generate') return 'rtGenerate[${goType(ty.typeArguments.first)}](${expr(xs[0])}, ${expr(xs[1])})';
+        if (cn == 'of' || cn == 'from' || cn == 'unmodifiable') return 'rtCopy(${rtConvTo(goType(ty.typeArguments.first), xs[0].staticType, seqOf(expr(xs[0]), xs[0].staticType))})';
+        if (cn == 'empty') return '[]${goType(ty.typeArguments.first)}{}';
+        return '[]${goType(ty.typeArguments.first)}{}';
+      case 'Map':
+      case 'HashMap':
+      case 'LinkedHashMap':
+        final hk = hashKey(ty.typeArguments.first);
+        final kv = '${goType(ty.typeArguments[0])}, ${goType(ty.typeArguments[1])}';
+        if (cn == 'fromIterables') return hk ? 'rtHashMapFromIterables[$kv](${seqOf(expr(xs[0]), xs[0].staticType)}, ${seqOf(expr(xs[1]), xs[1].staticType)})' : 'rtMapFromIterables(${seqOf(expr(xs[0]), xs[0].staticType)}, ${seqOf(expr(xs[1]), xs[1].staticType)})';
+        if (cn == 'of' || cn == 'from' || cn == 'unmodifiable') return hk ? 'rtHashMapCopy(${expr(xs[0])})' : 'rtCopyMap(${expr(xs[0])})';
+        if (cn == 'identity') return hk ? 'rtNewHashMap[$kv]()' : 'make($tn)';
+        if (cn != null && cn != 'new') return todoExpr('core creation $n.$cn', ty);
+        if (hk) return 'rtNewHashMap[$kv]()';
+        return 'make($tn)';
+      case 'Set':
+      case 'HashSet':
+      case 'LinkedHashSet':
+        if (cn == 'of' || cn == 'from') {
+          return hashKey(ty.typeArguments.first)
+              ? 'rtHashSetOf[${goType(ty.typeArguments.first)}](${seqOf(expr(xs[0]), xs[0].staticType)}...)'
+              : 'rtSetOf[${goType(ty.typeArguments.first)}](${seqOf(expr(xs[0]), xs[0].staticType)}...)';
+        }
+        if (hashKey(ty.typeArguments.first)) return 'rtNewHashSet[${goType(ty.typeArguments.first)}]()';
+        return 'make($tn)';
+      case 'MapEntry':
+        return '$tn{Key: ${expr(xs[0])}, Value: ${expr(xs[1])}}';
+      case 'Object':
+        return 'struct{}{}';
+      case 'StateError':
+      case 'ArgumentError':
+      case 'UnsupportedError':
+      case 'UnimplementedError':
+      case 'Exception':
+      case 'FormatException':
+      case 'AssertionError':
+        return xs.isEmpty ? quote(n!) : stringOf(xs.first);
+      case 'Uri':
+        return xs.isEmpty ? '""' : expr(xs.first);
+      case 'Stopwatch':
+        return 'nil';
+      case 'Uint8List':
+      case 'Uint16List':
+      case 'Uint32List':
+      case 'Int8List':
+      case 'Int16List':
+      case 'Int32List':
+      case 'Int64List':
+      case 'Uint64List':
+        return 'make([]int, ${expr(xs[0])})';
+    }
+    todo('core-creation', '$n.$cn');
+    return todoExpr('core creation $n.$cn', ty);
+  }
+
+  String coreFunction(String name, MethodInvocation e, String a) {
+    final xs = _argNodes(e.argumentList);
+    switch (name) {
+      case 'identical':
+        if (goType(xs[0].staticType).startsWith('[]') || goType(xs[1].staticType).startsWith('[]')) return 'rtSameSlice(${expr(xs[0])}, ${expr(xs[1])})';
+        return '(${expr(xs[0])} == ${expr(xs[1])})';
+      case 'print':
+        imports.add('fmt');
+        return 'fmt.Println(${stringOf(xs[0])})';
+      case 'min':
+      case 'max':
+        return '$name(${xs.map((x) => adaptNum(x, e.staticType)).join(', ')})';
+      case 'identityHashCode':
+        return 'rtHash(${expr(xs[0])})';
+    }
+    todo('core-function', name);
+    return todoExpr('core function $name', e.staticType);
+  }
+
+  String adaptNum(Expression x, DartType? target) {
+    final s = expr(x);
+    if (goType(target) == 'float64' && goType(x.staticType) == 'int') return 'float64($s)';
+    return s;
+  }
+
+  // ------------------------------------------------------------------ calls
+
+  /// Assigns [value] back to the list or string that [node] reads.
+  String assignBack(Expression node, String target, String value) {
+    var n = node;
+    while (n is ParenthesizedExpression) {
+      n = n.expression;
+    }
+    Element? el;
+    String? owner;
+    DartType? ownerType;
+    if (n is SimpleIdentifier) {
+      el = n.element;
+      if (el is LocalVariableElement || el is FormalParameterElement) {
+        usedLocals.add(el!);
+        if (el is FormalParameterElement) todo('list-param-mutation', '${el.name}: the caller does not see the change');
+        return '${renames[el] ?? local(el.name!)} = $value';
+      }
+      owner = null;
+    } else if (n is PrefixedIdentifier) {
+      el = n.identifier.element;
+      owner = expr(n.prefix);
+      ownerType = n.prefix.staticType;
+    } else if (n is PropertyAccess) {
+      el = n.propertyName.element;
+      final t = n.realTarget;
+      owner = t is ThisExpression ? null : expr(t);
+      ownerType = t.staticType;
+    } else if (n is IndexExpression) {
+      return placeOf(n).write(value);
+    } else if (n is AssignmentExpression) {
+      return placeOf(n.leftHandSide, writeEl: n.writeElement, wt: n.writeType).write(value);
+    } else if (n is PostfixExpression && n.operator.lexeme == '!') {
+      return assignBack(n.operand, target, value);
+    } else if (n.toString() == '_c') {
+      return '$target = $value';
+    }
+    final v = el is PropertyAccessorElement ? el.variable : el;
+    if (v is TopLevelVariableElement) return '${topName(v)} = $value';
+    if (v is FieldElement && v.isStatic) return '${staticName(v.enclosingElement as InterfaceElement, v.name!)} = $value';
+    if (v is FieldElement) {
+      final c = curClass;
+      if (owner == null) {
+        if (c != null && embeds(c, v.enclosingElement!) && c is! EnumElement) return '$thisName.${field(v.name!)} = $value';
+        return '${thisRef()}.${setter(v.name!)}($value)';
+      }
+      return '$owner.${setter(v.name!)}($value)';
+    }
+    if (target.startsWith('_t') || target.startsWith('_c')) return '$target = $value';
+    todo('list-mutation', '${n.runtimeType}');
+    return '_ = $value';
+  }
+
+  String coreCall(String t, DartType? tt, MethodInvocation e, {Expression? targetNode}) {
+    final name = e.methodName.name;
+    final el = e.methodName.element;
+    var k = kindOf(tt);
+    if (k.isEmpty && el != null) {
+      final o = el.enclosingElement;
+      if (o is InterfaceElement) k = kindOf(o.thisType);
+    }
+    final params = el is ExecutableElement ? canonEl(el.formalParameters) : <FormalParameterElement>[];
+    final nodes = <Expression>[];
+    final named = <String, Expression>{};
+    for (final a in e.argumentList.arguments) {
+      if (a is NamedArgument) {
+        named[a.name.lexeme] = a.argumentExpression;
+      } else {
+        nodes.add(a as Expression);
+      }
+    }
+    String x(int i) => i < nodes.length ? (i < params.length ? exprAs(nodes[i], params[i].type) : expr(nodes[i])) : 'nil';
+    String raw(int i) => expr(nodes[i]);
+    final et = elemOf(tt);
+    final s = seqOf(t, tt);
+    final hashedMap = k == 'map' && hashKey((tt as InterfaceType).typeArguments.first);
+    final hs = hashedSet(tt);
+    final ret = e.staticType;
+    String stmt(String code) => '$stmtMark$code';
+    String back(String v) => targetNode == null ? '$t = $v' : assignBack(targetNode, t, v);
+
+    // Object methods on any receiver.
+    switch (name) {
+      case 'toString':
+        if (k == 'String') return t;
+        return 'rtStr($t)';
+      case 'hashCode':
+        return 'rtHash($t)';
+      case '==':
+        return 'rtEquals($t, ${raw(0)})';
+      case 'compareTo':
+        return 'rtCompare($t, ${raw(0)})';
+      case 'noSuchMethod':
+        break;
+    }
+
+    if (k == 'String') {
+      switch (name) {
+        case 'startsWith':
+          imports.add('strings');
+          return 'strings.HasPrefix($t, ${raw(0)})';
+        case 'endsWith':
+          imports.add('strings');
+          return 'strings.HasSuffix($t, ${raw(0)})';
+        case 'contains':
+          imports.add('strings');
+          return 'strings.Contains($t, ${raw(0)})';
+        case 'substring':
+          return nodes.length == 1 ? '$t[${raw(0)}:]' : '$t[${raw(0)}:${raw(1)}]';
+        case 'codeUnitAt':
+          return 'int($t[${raw(0)}])';
+        case 'indexOf':
+          imports.add('strings');
+          return 'strings.Index($t, ${raw(0)})';
+        case 'lastIndexOf':
+          imports.add('strings');
+          return 'strings.LastIndex($t, ${raw(0)})';
+        case 'toLowerCase':
+          imports.add('strings');
+          return 'strings.ToLower($t)';
+        case 'toUpperCase':
+          imports.add('strings');
+          return 'strings.ToUpper($t)';
+        case 'trim':
+          imports.add('strings');
+          return 'strings.TrimSpace($t)';
+        case 'split':
+          imports.add('strings');
+          return 'strings.Split($t, ${raw(0)})';
+        case 'replaceAll':
+          imports.add('strings');
+          return 'strings.ReplaceAll($t, ${raw(0)}, ${raw(1)})';
+        case 'padLeft':
+          return 'rtPadLeft($t, ${raw(0)}, ${nodes.length > 1 ? raw(1) : '" "'})';
+        case 'padRight':
+          return 'rtPadRight($t, ${raw(0)}, ${nodes.length > 1 ? raw(1) : '" "'})';
+        case 'compareTo':
+          return 'strings.Compare($t, ${raw(0)})'.also(() => imports.add('strings'));
+        case 'isEmpty':
+          return '(len($t) == 0)';
+      }
+    }
+    if (k == 'int' || k == 'double' || k == 'num') {
+      switch (name) {
+        case 'toInt':
+        case 'round':
+        case 'floor':
+        case 'truncate':
+        case 'ceil':
+          return k == 'int' ? t : 'int(${name == 'floor' ? 'math.Floor($t)' : name == 'ceil' ? 'math.Ceil($t)' : name == 'round' ? 'math.Round($t)' : t})'.also(() => imports.add('math'));
+        case 'toDouble':
+          return 'float64($t)';
+        case 'abs':
+          return k == 'int' ? 'rtAbs($t)' : 'math.Abs($t)'.also(() => imports.add('math'));
+        case 'clamp':
+          return 'rtClamp($t, ${raw(0)}, ${raw(1)})';
+        case 'remainder':
+          return '$t % ${raw(0)}';
+        case 'toStringAsFixed':
+          imports.add('strconv');
+          return 'strconv.FormatFloat(float64($t), \'f\', ${raw(0)}, 64)';
+        case 'isNaN':
+          imports.add('math');
+          return 'math.IsNaN($t)';
+        case 'compareTo':
+          return 'rtCompare($t, ${raw(0)})';
+      }
+    }
+    if (k == 'bool') {
+      if (name == 'toString') return 'rtStr($t)';
+    }
+    if (k == 'RegExp') {
+      if (name == 'hasMatch') return '$t.MatchString(${raw(0)})';
+    }
+    if (k == 'StringBuffer') {
+      switch (name) {
+        case 'write':
+          return '$t.WriteString(${stringOf(nodes[0])})';
+        case 'writeln':
+          return nodes.isEmpty ? '$t.WriteString("\\n")' : '$t.WriteString(${stringOf(nodes[0])} + "\\n")';
+        case 'writeCharCode':
+          return '$t.WriteRune(rune(${raw(0)}))';
+        case 'writeAll':
+          return 'rtWriteAll($t, ${raw(0)}, ${nodes.length > 1 ? raw(1) : '""'})';
+        case 'clear':
+          return '$t.Reset()';
+        case 'toString':
+          return '$t.String()';
+      }
+    }
+    if (k == 'MapEntry') {
+      // fields only
+    }
+    if (k == 'map') {
+      final kt = (tt as InterfaceType).typeArguments.first;
+      String kx(int i) => exprAs(nodes[i], kt);
+      switch (name) {
+        case 'containsKey':
+          return hashedMap ? '$t.Has(${kx(0)})' : 'rtHasKey[${mapKV(tt)}]($t, ${kx(0)})';
+        case 'containsValue':
+          return 'rtContainsValue($t, ${raw(0)})';
+        case 'remove':
+          return hashedMap ? '$t.Remove(${kx(0)})' : 'rtMapRemove[${mapKV(tt)}]($t, ${kx(0)})';
+        case 'putIfAbsent':
+          return hashedMap ? '$t.PutIfAbsent(${kx(0)}, ${raw(1)})' : 'rtPutIfAbsent[${mapKV(tt)}]($t, ${kx(0)}, ${raw(1)})';
+        case 'addAll':
+          return stmt(hashedMap ? '$t.AddAll(${raw(0)})' : 'rtAddAllMap($t, ${raw(0)})');
+        case 'clear':
+          return stmt(hashedMap ? '$t.Clear()' : 'clear($t)');
+        case 'forEach':
+          return stmt(hashedMap ? '$t.ForEach(${raw(0)})' : 'rtForEachMap($t, ${raw(0)})');
+        case 'update':
+          return stmt('rtUpdate($t, ${kx(0)}, ${raw(1)}${nodes.length > 2 || named.containsKey('ifAbsent') ? ', ${named['ifAbsent'] != null ? expr(named['ifAbsent']!) : raw(2)}' : ''})');
+        case 'map':
+          return 'rtMapMap($t, ${raw(0)})';
+        case 'mapValue':
+          final rv = ret is InterfaceType && ret.typeArguments.length > 1 ? goType(ret.typeArguments[1]) : 'any';
+          final vv = (tt as InterfaceType).typeArguments[1];
+          return hashedMap ? 'rtHashMapMapValue[${goType(tt.typeArguments[0])}, ${goType(vv)}, $rv]($t, ${raw(0)})' : 'rtMapMapValue[${goType(tt.typeArguments[0])}, ${goType(vv)}, $rv]($t, ${raw(0)})';
+        case 'addEntries':
+          return stmt('rtAddEntries($t, ${raw(0)})');
+        case 'removeWhere':
+          return stmt('rtRemoveWhereMap($t, ${raw(0)})');
+      }
+    }
+    if (k == 'set') {
+      final xt = et;
+      String ex(int i) => exprAs(nodes[i], xt);
+      switch (name) {
+        case 'add':
+          return hs ? '$t.Add(${ex(0)})' : 'rtSetAdd[${goType(xt)}]($t, ${ex(0)})';
+        case 'addAll':
+          return stmt(hs ? 'for _, _x := range ${seqOf(raw(0), nodes[0].staticType)} { $t.Add(_x) }' : 'rtSetAddAll[${goType(xt)}]($t, ${seqOf(raw(0), nodes[0].staticType)})');
+        case 'contains':
+          return hs ? '$t.Has(${ex(0)})' : 'rtSetHas[${goType(xt)}]($t, ${ex(0)})';
+        case 'remove':
+          return hs ? '$t.Remove(${ex(0)})' : 'rtSetRemove[${goType(xt)}]($t, ${ex(0)})';
+        case 'clear':
+          return stmt(hs ? '$t.Clear()' : 'clear($t)');
+        case 'union':
+          return hs ? 'rtHashUnion[${goType(xt)}]($t, ${raw(0)})' : 'rtUnion[${goType(xt)}]($t, ${raw(0)})';
+        case 'intersection':
+          return hs ? 'rtHashIntersection[${goType(xt)}]($t, ${raw(0)})' : 'rtIntersection[${goType(xt)}]($t, ${raw(0)})';
+        case 'difference':
+          return hs ? 'rtHashDifference[${goType(xt)}]($t, ${raw(0)})' : 'rtDifference[${goType(xt)}]($t, ${raw(0)})';
+        case 'removeAll':
+          return stmt('rtSetRemoveAll[${goType(xt)}]($t, ${rtConvTo(goType(xt), nodes[0].staticType, seqOf(raw(0), nodes[0].staticType))})');
+        case 'lookup':
+          return 'rtLookup[${goType(xt)}]($t, ${ex(0)})';
+        case 'toSet':
+          return hs ? 'rtHashSetOf[${goType(xt)}]($t.Items()...)' : 'rtCopySet($t)';
+      }
+    }
+    if (k == 'seq' || k == 'set') {
+      String list(String v) => v;
+      switch (name) {
+        case 'add':
+          return stmt(back('append($t, ${x(0)})'));
+        case 'addAll':
+          return stmt(back('append($t, ${seqOf(raw(0), nodes[0].staticType)}...)'));
+        case 'insert':
+          return stmt(back('rtInsert($t, ${raw(0)}, ${x(1)})'));
+        case 'insertAll':
+          return stmt(back('rtInsertAll($t, ${raw(0)}, ${seqOf(raw(1), nodes[1].staticType)})'));
+        case 'removeLast':
+          return removeOp('rtRemoveLast', targetNode, t, '', ret);
+        case 'removeAt':
+          return removeOp('rtRemoveAt', targetNode, t, ', ${raw(0)}', ret);
+        case 'remove':
+          return removeOp('rtRemove', targetNode, t, ', ${x(0)}', ret);
+        case 'removeWhere':
+          return stmt(back('rtRemoveWhere($t, ${raw(0)})'));
+        case 'retainWhere':
+          return stmt(back('rtRetainWhere($t, ${raw(0)})'));
+        case 'clear':
+          return stmt(back('$t[:0]'));
+        case 'sort':
+          return stmt('rtSort($t, ${nodes.isEmpty ? 'nil' : raw(0)})');
+        case 'setAll':
+        case 'setRange':
+          return stmt('rtSetRange($t, ${raw(0)}, ${nodes.length > 2 ? '${raw(1)}, ${seqOf(raw(2), nodes[2].staticType)}' : '0, ${seqOf(raw(1), nodes[1].staticType)}'})');
+        case 'fillRange':
+          return stmt('rtFillRange($t, ${raw(0)}, ${raw(1)}, ${x(2)})');
+        case 'sublist':
+          return nodes.length == 1 ? '$t[${raw(0)}:]' : '$t[${raw(0)}:${raw(1)}]';
+        case 'getRange':
+          return '$t[${raw(0)}:${raw(1)}]';
+        case 'toList':
+          return 'rtCopy($s)';
+        case 'toSet':
+          return hashKey(et) ? 'rtHashSetOf[${goType(et)}]($s...)' : 'rtSetOf[${goType(et)}]($s...)';
+        case 'contains':
+          return hashKey(et) || et is TypeParameterType || hasCustomEquality(et) ? 'rtContainsEq($s, ${x(0)})' : 'rtContains($s, ${x(0)})';
+        case 'indexOf':
+          return 'rtIndexOf($s, ${x(0)})';
+        case 'lastIndexOf':
+          return 'rtLastIndexOf($s, ${x(0)})';
+        case 'indexWhere':
+          return 'rtIndexWhere($s, ${raw(0)})';
+        case 'join':
+          return 'rtJoin($s, ${nodes.isEmpty ? '""' : raw(0)})';
+        case 'where':
+          return 'rtWhere($s, ${fnAs(nodes[0], et)})';
+        case 'whereType':
+          return 'rtWhereType[${goType((ret as InterfaceType).typeArguments.first)}]($s)';
+        case 'map':
+          return 'rtMapSeq($s, ${fnAs(nodes[0], et)})';
+        case 'expand':
+          return 'rtExpand($s, ${fnAs(nodes[0], et)})';
+        case 'any':
+          return 'rtAny($s, ${fnAs(nodes[0], et)})';
+        case 'every':
+          return 'rtEvery($s, ${fnAs(nodes[0], et)})';
+        case 'fold':
+          return 'rtFold($s, ${x(0)}, ${raw(1)})';
+        case 'reduce':
+          return 'rtReduce($s, ${raw(0)})';
+        case 'forEach':
+          return stmt('rtForEach($s, ${fnAs(nodes[0], et)})');
+        case 'skip':
+          return 'rtSkip($s, ${raw(0)})';
+        case 'take':
+          return 'rtTake($s, ${raw(0)})';
+        case 'skipWhile':
+          return 'rtSkipWhile($s, ${raw(0)})';
+        case 'takeWhile':
+          return 'rtTakeWhile($s, ${raw(0)})';
+        case 'followedBy':
+          return 'rtConcat($s, ${seqOf(raw(0), nodes[0].staticType)})';
+        case 'firstWhere':
+          return 'rtFirstWhere($s, ${raw(0)}, ${named['orElse'] != null ? expr(named['orElse']!) : 'nil'})';
+        case 'lastWhere':
+          return 'rtLastWhere($s, ${raw(0)}, ${named['orElse'] != null ? expr(named['orElse']!) : 'nil'})';
+        case 'singleWhere':
+          return 'rtSingleWhere($s, ${raw(0)}, ${named['orElse'] != null ? expr(named['orElse']!) : 'nil'})';
+        case 'elementAt':
+          return '$s[${raw(0)}]';
+        case 'cast':
+        case 'toList_':
+          return 'rtCast[${goType((ret as InterfaceType).typeArguments.first)}]($s)';
+        case 'asMap':
+          return 'rtAsMap($s)';
+        case 'reversed':
+          return 'rtReversed($s)';
+        case 'iterator':
+          return 'rtIterOf($s)';
+        case 'shuffle':
+          break;
+        case 'replaceRange':
+          return stmt(back('rtReplaceRange($t, ${raw(0)}, ${raw(1)}, ${seqOf(raw(2), nodes[2].staticType)})'));
+        case 'removeRange':
+          return stmt(back('rtRemoveRange($t, ${raw(0)}, ${raw(1)})'));
+        case 'addFirst':
+          return stmt(back('rtInsert($t, 0, ${x(0)})'));
+        case 'addLast':
+          return stmt(back('append($t, ${x(0)})'));
+        case 'removeFirst':
+          return removeOp('rtRemoveAt', targetNode, t, ', 0', ret);
+        case 'containsAll':
+          return 'rtContainsAll($s, ${seqOf(raw(0), nodes[0].staticType)})';
+        case 'firstWhereOrNull':
+          return nullableElem('rtFirstWhereOrNull($s, ${fnAs(nodes[0], et)})', et, ret);
+        case 'elementAtOrNull':
+          return nullableElem('rtElementAtOrNull($s, ${raw(0)})', et, ret);
+        case 'whereNot':
+          return 'rtWhere($s, func(_x ${goType(et)}) bool { return !${raw(0)}(_x) })';
+        case 'sorted':
+          return 'rtSorted($s, ${nodes.isEmpty ? 'nil' : raw(0)})';
+        case 'sortedBy':
+          return 'rtSortedBy($s, ${raw(0)})';
+        case 'toFixedList':
+          return 'rtCopy($s)';
+      }
+      list('');
+    }
+    if (k == 'Iterator') {
+      switch (name) {
+        case 'moveNext':
+          return '$t.MoveNext()';
+      }
+    }
+    if (k == 'Uri' && name == 'isScheme') return 'rtUriIsScheme($t, ${raw(0)})';
+    if (k == 'Enum' || k == 'Object' || k == 'Comparable') {
+      if (name == 'compareTo') return 'rtCompare($t, ${raw(0)})';
+    }
+    todo('core-method', '$k.$name');
+    return todoExpr('core method ${tt?.element?.name}.$name', ret);
+  }
+
+  /// A mutating list call: on a map entry (`m[k].removeAt(0)`), which Go cannot take the address of, the list is copied out and stored back.
+  String removeOp(String fn, Expression? node, String t, String extra, DartType? ret) {
+    var n = node;
+    while (n is ParenthesizedExpression || n is PostfixExpression && n.operator.lexeme == '!') {
+      n = n is ParenthesizedExpression ? n.expression : (n as PostfixExpression).operand;
+    }
+    if (n is IndexExpression && n.target?.staticType is InterfaceType && kindOf(n.target!.staticType) == 'map') {
+      final m = expr(n.target!);
+      final k = expr(n.index);
+      final rs = retStr(ret);
+      return 'func() $rs { _k := $k; _l := $m[_k]; _r := $fn(&_l$extra); $m[_k] = _l; return _r }()';
+    }
+    return '$fn(&${lvalueFor(node, t)}$extra)';
+  }
+
+  String lvalueFor(Expression? node, String t) {
+    if (node == null) return t;
+    final p = lvalueTextOrNull(node);
+    if (p != null) return p;
+    todo('list-mutation', 'no lvalue ${node.runtimeType}');
+    return t;
+  }
+
+  String? lvalueTextOrNull(Expression lhs) {
+    var x = lhs;
+    while (x is ParenthesizedExpression) {
+      x = x.expression;
+    }
+    if (x is SimpleIdentifier) {
+      final el = x.element;
+      if (el is LocalVariableElement || el is FormalParameterElement) {
+        usedLocals.add(el!);
+        return renames[el] ?? local(el.name!);
+      }
+      final f = el is PropertyAccessorElement ? el.variable : el;
+      if (f is FieldElement && !f.isStatic && curClass != null && embeds(curClass!, f.enclosingElement!)) return '$thisName.${field(f.name!)}';
+      if (f is TopLevelVariableElement) return topName(f);
+      if (f is FieldElement && f.isStatic) return staticName(f.enclosingElement as InterfaceElement, f.name!);
+    }
+    if (x is PropertyAccess && x.realTarget is ThisExpression) {
+      final el = x.propertyName.element;
+      final f = el is PropertyAccessorElement ? el.variable : el;
+      if (f is FieldElement) return '$thisName.${field(f.name!)}';
+    }
+    return null;
+  }
+}
+
+extension _Also2 on String {
+  String also(void Function() f) {
+    f();
+    return this;
+  }
+}

@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/specify_nonobvious_local_variable_types_test.dart",
+ "class": "SpecifyNonObviousLocalVariableTypesTest",
+ "test": "test_instanceCreation_generic",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:specify_nonobvious_local_variable_types",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 8,
+     "length": 12,
+     "code": "lint.specify_nonobvious_local_variable_types"
+    }
+   ]
+  }
+ }
+}

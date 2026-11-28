@@ -1,0 +1,38 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/extends_non_class_test.dart",
+ "class": "ExtendsNonClassTest",
+ "test": "test_class_extensionType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 44,
+     "length": 1,
+     "code": "diag.extendsNonClass",
+     "message": "Classes can only extend other classes."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleExtendsClause",
+   "expected": "ExtendsClause\n  extendsKeyword: extends\n  superclass: NamedType\n    name: A\n    element: <testLibrary>::@extensionType::A\n    type: A\n"
+  }
+ ]
+}

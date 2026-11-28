@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/list_pattern_test.dart",
+ "class": "ListPatternResolutionTest",
+ "test": "test_matchList_noTypeArguments_restElement_noPattern",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleGuardedPattern.pattern",
+   "expected": "ListPattern\n  leftBracket: [\n  elements\n    ConstantPattern\n      expression: IntegerLiteral\n        literal: 0\n        staticType: int\n      matchedValueType: int\n    RestPatternElement\n      operator: ...\n  rightBracket: ]\n  matchedValueType: List<int>\n  requiredType: List<int>\n"
+  }
+ ]
+}

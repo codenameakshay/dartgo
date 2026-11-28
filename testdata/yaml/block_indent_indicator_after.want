@@ -1,0 +1,5 @@
+map 2
+  ? str "a"
+  : str "  x\ny"
+  ? str "b"
+  : str " z\n\n"

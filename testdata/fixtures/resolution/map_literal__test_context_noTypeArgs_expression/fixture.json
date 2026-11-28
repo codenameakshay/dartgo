@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_inference/map_literal_test.dart",
+ "class": "MapLiteralTest",
+ "test": "test_context_noTypeArgs_expression",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 44,
+     "length": 3,
+     "code": "diag.expressionInMap",
+     "message": "Expressions can't be used in a map literal."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleSetOrMapLiteral",
+   "expected": "SetOrMapLiteral\n  leftBracket: {\n  elements\n    MethodInvocation\n      methodName: SimpleIdentifier\n        token: f\n        element: <testLibrary>::@function::f\n        staticType: T Function<T>()\n      argumentList: ArgumentList\n        leftParenthesis: (\n        rightParenthesis: )\n      staticInvokeType: String Function()\n      staticType: String\n      typeArgumentTypes\n        String\n  rightBracket: }\n  isMap: true\n  staticType: Map<String, int>\n"
+  }
+ ]
+}

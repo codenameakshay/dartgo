@@ -1,0 +1,44 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/named_type_test.dart",
+ "class": "NamedTypeResolutionTest",
+ "test": "test_extendsClause_typeParameter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 19,
+     "length": 6,
+     "code": "diag.wrongNumberOfTypeArguments",
+     "message": "The type 'T' is declared with 0 type parameters, but 1 type arguments were given."
+    },
+    {
+     "offset": 19,
+     "length": 1,
+     "code": "diag.extendsNonClass",
+     "message": "Classes can only extend other classes."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.namedType('T<int>')",
+   "expected": "NamedType\n  name: T\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  element: #E0 T\n  type: InvalidType\n"
+  }
+ ]
+}

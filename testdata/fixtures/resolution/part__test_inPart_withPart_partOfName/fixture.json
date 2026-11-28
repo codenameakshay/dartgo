@@ -1,0 +1,40 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/part_test.dart",
+ "class": "PartDirectiveResolutionTest",
+ "test": "test_inPart_withPart_partOfName",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/a.dart",
+   "lib/b.dart",
+   "lib/c.dart"
+  ],
+  "expected": {
+   "lib/c.dart": [
+    {
+     "offset": 8,
+     "length": 6,
+     "code": "diag.partOfName",
+     "message": "The 'part of' directive can't use a name with the enhanced-parts feature."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singlePartDirective",
+   "expected": "PartDirective\n  partKeyword: part\n  uri: SimpleStringLiteral\n    literal: 'c.dart'\n  semicolon: ;\n  partInclude: PartInclude\n    uri: DirectiveUriWithSource\n      source: package:test/c.dart\n"
+  }
+ ]
+}

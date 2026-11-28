@@ -1,0 +1,9 @@
+map 4
+  ? str "a"
+  : str "one two"
+  ? str "b"
+  : str "xy"
+  ? str "c"
+  : str "a b\nc"
+  ? str "d"
+  : str "  lead trail  "

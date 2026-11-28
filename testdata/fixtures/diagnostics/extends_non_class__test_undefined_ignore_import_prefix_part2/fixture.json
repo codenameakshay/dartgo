@@ -1,0 +1,38 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/extends_non_class_test.dart",
+ "class": "ExtendsNonClassTest",
+ "test": "test_undefined_ignore_import_prefix_part2",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 25,
+     "length": 8,
+     "code": "diag.uriDoesNotExist",
+     "message": "Target of URI doesn't exist: 'x.dart'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleExtendsClause",
+   "expected": "ExtendsClause\n  extendsKeyword: extends\n  superclass: NamedType\n    importPrefix: ImportPrefixReference\n      name: p\n      period: .\n      element: package:test/a.dart::@fragment::package:test/test.dart::@prefix::p\n    name: A\n    element: <null>\n    type: InvalidType\n"
+  }
+ ]
+}

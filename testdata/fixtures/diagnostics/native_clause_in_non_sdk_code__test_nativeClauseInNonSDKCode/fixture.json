@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/native_clause_in_non_sdk_code_test.dart",
+ "class": "NativeClauseInNonSdkCodeTest",
+ "test": "test_nativeClauseInNonSDKCode",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 8,
+     "length": 15,
+     "code": "diag.nativeClauseInNonSdkCode",
+     "message": "Native clause can only be used in the SDK and code that is loaded through native extensions."
+    }
+   ]
+  }
+ }
+}

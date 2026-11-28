@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/type_inference_test.dart",
+ "class": "TypeInferenceElementTest",
+ "test": "test_inferred_type_inference_failure_on_instance_creation",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      libraryImports\n        dart:collection\n      topLevelVariables\n        #F1 hasImplicitType hasInitializer isOriginDeclaration isStatic m (nameOffset:31) (firstTokenOffset:31) (offset:31)\n          element: <testLibrary>::@topLevelVariable::m\n          inducedGetter: #F2\n          inducedSetter: #F3\n      getters\n        #F2 isComplete isOriginVariable isStatic m (nameOffset:<null>) (firstTokenOffset:<null>) (offset:31)\n          element: <testLibrary>::@getter::m\n          inducingVariable: #F1\n      setters\n        #F3 isComplete isOriginVariable isStatic m (nameOffset:<null>) (firstTokenOffset:<null>) (offset:31)\n          element: <testLibrary>::@setter::m\n          inducingVariable: #F1\n          formalParameters\n            #F4 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:31)\n              element: <testLibrary>::@setter::m::@formalParameter::value\n  topLevelVariables\n    hasImplicitType hasInitializer isOriginDeclaration isStatic isTypeInferredFromInitializer m\n      reference: <testLibrary>::@topLevelVariable::m\n      firstFragment: #F1\n      type: HashMap<dynamic, dynamic>\n      getter: <testLibrary>::@getter::m\n      setter: <testLibrary>::@setter::m\n  getters\n    isOriginVariable isStatic m\n      reference: <testLibrary>::@getter::m\n      firstFragment: #F2\n      returnType: HashMap<dynamic, dynamic>\n      variable: <testLibrary>::@topLevelVariable::m\n  setters\n    isOriginVariable isStatic m\n      reference: <testLibrary>::@setter::m\n      firstFragment: #F3\n      formalParameters\n        #E0 requiredPositional value\n          firstFragment: #F4\n          type: HashMap<dynamic, dynamic>\n      returnType: void\n      variable: <testLibrary>::@topLevelVariable::m\n"
+ }
+}

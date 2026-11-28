@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_reference_to_this_test.dart",
+ "class": "InvalidReferenceToThisTest",
+ "test": "test_class_secondaryConstructor_generative_assertInitializer",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 25,
+     "length": 4,
+     "code": "diag.invalidReferenceToThis",
+     "message": "Invalid reference to 'this' expression."
+    }
+   ]
+  }
+ }
+}

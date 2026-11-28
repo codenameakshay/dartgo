@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/simple_identifier_test.dart",
+ "class": "SimpleIdentifierResolutionTest",
+ "test": "test_localFunction_generic",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.simple('f;')",
+   "expected": "SimpleIdentifier\n  token: f\n  element: f@50\n  staticType: void Function<U>(S, U)\n"
+  }
+ ]
+}

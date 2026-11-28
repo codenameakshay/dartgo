@@ -1,0 +1,4 @@
+list 3
+  - str "a\nb\n"
+  - str "c d\n"
+  - str "x"

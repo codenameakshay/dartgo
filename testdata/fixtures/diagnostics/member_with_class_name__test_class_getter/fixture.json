@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/member_with_class_name_test.dart",
+ "class": "MemberWithClassNameTest",
+ "test": "test_class_getter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 16,
+     "length": 1,
+     "code": "diag.memberWithClassName",
+     "message": "A class member can't have the same name as the enclosing class."
+    }
+   ]
+  }
+ }
+}

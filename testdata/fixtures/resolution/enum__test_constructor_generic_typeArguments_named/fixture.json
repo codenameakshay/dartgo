@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/enum_test.dart",
+ "class": "EnumDeclarationResolutionTest",
+ "test": "test_constructor_generic_typeArguments_named",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.enumConstantDeclaration('v<')",
+   "expected": "EnumConstantDeclaration\n  name: v\n  arguments: EnumConstantArguments\n    typeArguments: TypeArgumentList\n      leftBracket: <\n      arguments\n        NamedType\n          name: double\n          element: dart:core::@class::double\n          type: double\n      rightBracket: >\n    constructorSelector: ConstructorSelector\n      period: .\n      name: SimpleIdentifier\n        token: named\n        element: <null>\n        staticType: null\n    argumentList: ArgumentList\n      leftParenthesis: (\n      arguments\n        IntegerLiteral\n          literal: 42\n          correspondingParameter: SubstitutedFormalParameterElementImpl\n            baseElement: <testLibrary>::@enum::E::@constructor::named::@formalParameter::a\n            substitution: {T: double}\n          staticType: double\n      rightParenthesis: )\n  constructorElement: SubstitutedConstructorElementImpl\n    baseElement: <testLibrary>::@enum::E::@constructor::named\n    substitution: {T: double}\n  declaredFragment: <testLibraryFragment> v@14\n"
+  }
+ ]
+}

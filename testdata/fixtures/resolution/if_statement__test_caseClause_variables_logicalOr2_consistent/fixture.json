@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/if_statement_test.dart",
+ "class": "IfStatementResolutionTest",
+ "test": "test_caseClause_variables_logicalOr2_consistent",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.ifStatement('if (x')",
+   "expected": "IfStatement\n  ifKeyword: if\n  leftParenthesis: (\n  expression: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: Object?\n  caseClause: CaseClause\n    caseKeyword: case\n    guardedPattern: GuardedPattern\n      pattern: LogicalOrPattern\n        leftOperand: DeclaredVariablePattern\n          type: NamedType\n            name: int\n            element: dart:core::@class::int\n            type: int\n          name: a\n          declaredFragment: isPublic a@37\n            element: isPublic\n              type: int\n          matchedValueType: Object?\n        operator: ||\n        rightOperand: ListPattern\n          leftBracket: [\n          elements\n            DeclaredVariablePattern\n              type: NamedType\n                name: int\n                element: dart:core::@class::int\n                type: int\n              name: a\n              declaredFragment: isPublic a@47\n                element: isPublic\n                  type: int\n              matchedValueType: Object?\n          rightBracket: ]\n          matchedValueType: Object?\n          requiredType: List<Object?>\n        matchedValueType: Object?\n      whenClause: WhenClause\n        whenKeyword: when\n        expression: BinaryExpression\n          leftOperand: SimpleIdentifier\n            token: a\n            element: a@null\n            staticType: int\n          operator: >\n          rightOperand: IntegerLiteral\n            literal: 0\n            correspondingParameter: dart:core::@class::num::@method::>::@formalParameter::other\n            staticType: int\n          element: dart:core::@class::num::@method::>\n          staticInvokeType: bool Function(num)\n          staticType: bool\n  rightParenthesis: )\n  thenStatement: Block\n    leftBracket: {\n    statements\n      ExpressionStatement\n        expression: SimpleIdentifier\n          token: a\n          element: a@null\n          staticType: int\n        semicolon: ;\n    rightBracket: }\n"
+  }
+ ]
+}

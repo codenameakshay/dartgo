@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/null_aware_elements_const_literals_error_test.dart",
+ "class": "NullAwareElementsConstLiteralsErrorTest",
+ "test": "test_non_const_in_key_under_question_in_map",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 72,
+     "length": 6,
+     "code": "diag.nonConstantMapKey",
+     "message": "The keys in a const map literal must be constant."
+    },
+    {
+     "offset": 72,
+     "length": 6,
+     "code": "diag.constInitializedWithNonConstantValue",
+     "message": "Const variables must be initialized with a constant value."
+    }
+   ]
+  }
+ }
+}

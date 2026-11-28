@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_inference/function_expression_test.dart",
+ "class": "FunctionExpressionTest",
+ "test": "test_generic",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 19,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'v' isn't used."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.functionExpression('<T>(')",
+   "expected": "FunctionExpression\n  typeParameters: TypeParameterList\n    leftBracket: <\n    typeParameters\n      TypeParameter\n        name: T\n        declaredFragment: <testLibraryFragment> T@24\n          defaultType: dynamic\n    rightBracket: >\n  parameters: FormalParameterList\n    leftParenthesis: (\n    parameter: RegularFormalParameter\n      type: NamedType\n        name: T\n        element: #E0 T\n        type: T\n      name: a\n      declaredFragment: <testLibraryFragment> a@29\n        element: isPublic\n          type: T\n    rightParenthesis: )\n  body: ExpressionFunctionBody\n    functionDefinition: =>\n    expression: ListLiteral\n      typeArguments: TypeArgumentList\n        leftBracket: <\n        arguments\n          NamedType\n            name: T\n            element: #E0 T\n            type: T\n        rightBracket: >\n      leftBracket: [\n      elements\n        SimpleIdentifier\n          token: a\n          element: a@29\n          staticType: T\n      rightBracket: ]\n      staticType: List<T>\n  declaredFragment: <testLibraryFragment> null@null\n    element: null@null\n      type: List<T> Function<T>(T)\n  staticType: List<T> Function<T>(T)\n"
+  }
+ ]
+}

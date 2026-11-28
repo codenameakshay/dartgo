@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/redirect_to_invalid_return_type_test.dart",
+ "class": "RedirectToInvalidReturnTypeTest",
+ "test": "test_redirectToInvalidReturnType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 47,
+     "length": 1,
+     "code": "diag.redirectToInvalidReturnType",
+     "message": "The return type 'A' of the redirected constructor isn't a subtype of 'B'."
+    }
+   ]
+  }
+ }
+}

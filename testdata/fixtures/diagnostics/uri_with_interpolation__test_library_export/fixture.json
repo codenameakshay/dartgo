@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/uri_with_interpolation_test.dart",
+ "class": "UriWithInterpolationTest",
+ "test": "test_library_export",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 7,
+     "length": 15,
+     "code": "diag.uriWithInterpolation",
+     "message": "URIs can't use string interpolation."
+    }
+   ]
+  }
+ }
+}

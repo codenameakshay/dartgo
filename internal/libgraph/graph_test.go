@@ -3,7 +3,10 @@ package libgraph
 import (
 	"os"
 	"path/filepath"
+	"sync"
+	"sync/atomic"
 	"testing"
+	"time"
 
 	"github.com/codenameakshay/dartgo/internal/project"
 )
@@ -90,5 +93,45 @@ func TestDiscoverKeepsOneSnapshotPerFile(t *testing.T) {
 	g.Discover([]string{file})
 	if got := g.Add(file).LibraryNameOrEmpty(); got != "second" {
 		t.Fatalf("fresh snapshot = %q", got)
+	}
+}
+
+func TestConcurrentURIResolutionUsesOneSnapshot(t *testing.T) {
+	var g Graph
+	var lookups atomic.Int32
+	first, duplicate := make(chan struct{}), make(chan struct{})
+	release := make(chan struct{})
+	resolve := func() resolvedURI {
+		switch lookups.Add(1) {
+		case 1:
+			close(first)
+		case 2:
+			close(duplicate)
+		}
+		<-release
+		return resolvedURI{path: "b.dart", ok: true}
+	}
+	var wg sync.WaitGroup
+	read := func() {
+		defer wg.Done()
+		if got := g.resolveURI("package:a/b.dart", resolve); !got.ok || got.path != "b.dart" {
+			t.Errorf("resolved %v, want b.dart", got)
+		}
+	}
+	wg.Add(1)
+	go read()
+	<-first
+	for range 12 {
+		wg.Add(1)
+		go read()
+	}
+	select {
+	case <-duplicate:
+	case <-time.After(15 * time.Millisecond):
+	}
+	close(release)
+	wg.Wait()
+	if n := lookups.Load(); n != 1 {
+		t.Fatalf("resolved the same URI %d times, want once", n)
 	}
 }

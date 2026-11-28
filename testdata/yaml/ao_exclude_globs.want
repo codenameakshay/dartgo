@@ -1,0 +1,9 @@
+map 1
+  ? str "analyzer"
+  : map 1
+    ? str "exclude"
+    : list 4
+      - str "**/*.g.dart"
+      - str "lib/generated/**"
+      - str "**/*.freezed.dart"
+      - str "build/"

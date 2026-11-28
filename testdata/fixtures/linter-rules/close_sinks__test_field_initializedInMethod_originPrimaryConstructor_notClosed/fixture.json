@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/close_sinks_test.dart",
+ "class": "CloseSinksTest",
+ "test": "test_field_initializedInMethod_originPrimaryConstructor_notClosed",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:close_sinks",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 75,
+     "length": 16,
+     "code": "lint.close_sinks"
+    }
+   ]
+  }
+ }
+}

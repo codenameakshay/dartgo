@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/index_expression_test.dart",
+ "class": "IndexExpressionResolutionTest",
+ "test": "test_rewrite_nullShorting",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.functionReference('b?.a[0]')",
+   "expected": "FunctionReference\n  function: IndexExpression\n    target: PropertyAccess\n      target: SimpleIdentifier\n        token: b\n        element: <testLibrary>::@function::f::@formalParameter::b\n        staticType: B?\n      operator: ?.\n      propertyName: SimpleIdentifier\n        token: a\n        element: <testLibrary>::@class::B::@getter::a\n        staticType: A\n      staticType: A\n    leftBracket: [\n    index: IntegerLiteral\n      literal: 0\n      correspondingParameter: <testLibrary>::@class::A::@method::[]::@formalParameter::i\n      staticType: int\n    rightBracket: ]\n    element: <testLibrary>::@class::A::@method::[]\n    staticType: T Function<T>(T)\n  staticType: int Function(int)?\n  typeArgumentTypes\n    int\n"
+  }
+ ]
+}

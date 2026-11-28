@@ -1,0 +1,38 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/mixin_super_class_constraint_deferred_class_test.dart",
+ "class": "MixinSuperClassConstraintDeferredClassTest",
+ "test": "test_error_onClause_deferredClass",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 48,
+     "length": 11,
+     "code": "diag.mixinSuperClassConstraintDeferredClass",
+     "message": "Deferred classes can't be used as superclass constraints."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleMixinOnClause",
+   "expected": "MixinOnClause\n  onKeyword: on\n  superclassConstraints\n    NamedType\n      importPrefix: ImportPrefixReference\n        name: math\n        period: .\n        element: <testLibraryFragment>::@prefix::math\n      name: Random\n      element: dart:math::@class::Random\n      type: Random\n"
+  }
+ ]
+}

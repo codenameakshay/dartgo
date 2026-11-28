@@ -1,0 +1,44 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/try_statement_test.dart",
+ "class": "TryStatementResolutionTest",
+ "test": "test_catch_parameters_stackTrace_optionalPositional",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 30,
+     "length": 1,
+     "code": "diag.catchSyntax",
+     "message": "'catch' must be followed by '(identifier)' or '(identifier, identifier)'."
+    },
+    {
+     "offset": 31,
+     "length": 2,
+     "code": "diag.unusedCatchStack",
+     "message": "The stack trace variable 'st' isn't used and can be removed."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleTryStatement",
+   "expected": "TryStatement\n  tryKeyword: try\n  body: Block\n    leftBracket: {\n    rightBracket: }\n  catchClauses\n    CatchClause\n      catchKeyword: catch\n      leftParenthesis: (\n      exceptionParameter: CatchClauseParameter\n        name: x\n        declaredFragment: isFinal isPublic x@27\n          element: hasImplicitType isFinal isPublic\n            type: Object\n      comma: ,\n      stackTraceParameter: CatchClauseParameter\n        name: st\n        declaredFragment: isFinal isPublic st@31\n          element: hasImplicitType isFinal isPublic\n            type: StackTrace\n      rightParenthesis: )\n      body: Block\n        leftBracket: {\n        rightBracket: }\n"
+  }
+ ]
+}

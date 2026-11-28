@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/const_with_type_parameters_test.dart",
+ "class": "ConstWithTypeParametersTest",
+ "test": "test_indirect",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 56,
+     "length": 1,
+     "code": "diag.constWithTypeParameters",
+     "message": "A constant creation can't use a type parameter as a type argument."
+    }
+   ]
+  }
+ }
+}

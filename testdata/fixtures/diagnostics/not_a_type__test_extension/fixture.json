@@ -1,0 +1,46 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/not_a_type_test.dart",
+ "class": "NotATypeTest",
+ "test": "test_extension",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 22,
+     "length": 1,
+     "code": "diag.notAType",
+     "message": "E isn't a type.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 10,
+       "length": 1,
+       "message": "The declaration of 'E' is here."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.namedType('E a;')",
+   "expected": "NamedType\n  name: E\n  element: <testLibrary>::@extension::E\n  type: InvalidType\n"
+  }
+ ]
+}

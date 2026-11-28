@@ -1,0 +1,50 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_inference/map_literal_test.dart",
+ "class": "MapLiteralTest",
+ "test": "test_context_noTypeArgs_expression_dotShorthand_missingIdentifier",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 36,
+     "length": 1,
+     "code": "diag.expressionInMap",
+     "message": "Expressions can't be used in a map literal."
+    },
+    {
+     "offset": 37,
+     "length": 1,
+     "code": "diag.missingIdentifier",
+     "message": "Expected an identifier."
+    },
+    {
+     "offset": 37,
+     "length": 0,
+     "code": "diag.dotShorthandUndefinedGetter",
+     "message": "The static getter '' isn't defined for the context type 'E'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleSetOrMapLiteral",
+   "expected": "SetOrMapLiteral\n  leftBracket: {\n  elements\n    DotShorthandPropertyAccess\n      period: .\n      propertyName: SimpleIdentifier\n        token: <empty> <synthetic>\n        element: <null>\n        staticType: InvalidType\n      isDotShorthand: true\n      staticType: InvalidType\n  rightBracket: }\n  isMap: true\n  staticType: Map<E, String>\n"
+  }
+ ]
+}

@@ -1,0 +1,39 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/override_on_non_overriding_field_test.dart",
+ "class": "OverrideOnNonOverridingFieldTest",
+ "test": "test_class_extends",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 131,
+     "length": 1,
+     "code": "diag.invalidOverrideSetter",
+     "message": "The setter 'B.b' ('void Function(int)') isn't a valid override of 'A.b' ('void Function(dynamic)').",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 39,
+       "length": 1,
+       "message": "The setter being overridden."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

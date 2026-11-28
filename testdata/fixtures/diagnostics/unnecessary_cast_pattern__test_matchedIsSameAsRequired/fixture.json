@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/unnecessary_cast_pattern_test.dart",
+ "class": "UnnecessaryCastPatternTest",
+ "test": "test_matchedIsSameAsRequired",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 33,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'z' isn't used."
+    },
+    {
+     "offset": 35,
+     "length": 2,
+     "code": "diag.unnecessaryCastPattern",
+     "message": "Unnecessary cast pattern."
+    }
+   ]
+  }
+ }
+}

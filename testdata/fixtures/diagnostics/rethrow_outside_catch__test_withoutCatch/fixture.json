@@ -1,0 +1,38 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/rethrow_outside_catch_test.dart",
+ "class": "RethrowOutsideCatchTest",
+ "test": "test_withoutCatch",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 13,
+     "length": 7,
+     "code": "diag.rethrowOutsideCatch",
+     "message": "A rethrow must be inside of a catch clause."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleRethrowExpression",
+   "expected": "RethrowExpression\n  rethrowKeyword: rethrow\n  staticType: Never\n"
+  }
+ ]
+}

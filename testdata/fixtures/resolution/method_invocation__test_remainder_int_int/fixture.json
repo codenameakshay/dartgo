@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_remainder_int_int",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodInvocation('remainder')",
+   "expected": "MethodInvocation\n  target: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@function::f::@formalParameter::a\n    staticType: int\n  operator: .\n  methodName: SimpleIdentifier\n    token: remainder\n    element: dart:core::@class::num::@method::remainder\n    staticType: num Function(num)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      SimpleIdentifier\n        token: b\n        correspondingParameter: dart:core::@class::num::@method::remainder::@formalParameter::other\n        element: <testLibrary>::@function::f::@formalParameter::b\n        staticType: int\n    rightParenthesis: )\n  staticInvokeType: num Function(num)\n  staticType: int\n"
+  }
+ ]
+}

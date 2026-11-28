@@ -1,0 +1,9 @@
+map 2
+  ? str "include"
+  : str "../../analysis_options.shared.yaml"
+  ? str "analyzer"
+  : map 1
+    ? str "exclude"
+    : list 2
+      - str "**/*.g.dart"
+      - str "build/**"

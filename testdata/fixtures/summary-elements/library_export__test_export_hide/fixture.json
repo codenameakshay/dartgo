@@ -1,0 +1,22 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/library_export_test.dart",
+ "class": "LibraryExportElementTest",
+ "test": "test_export_hide",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {
+   "withExportScope": true
+  },
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      libraryExports\n        package:test/a.dart\n          combinators\n            hide: A, C\n  exportEntries\n    exported[(0, 0)] package:test/a.dart::@class::B\n    exported[(0, 0)] package:test/a.dart::@class::D\n  exportNamespace\n    B: package:test/a.dart::@class::B\n    D: package:test/a.dart::@class::D\n"
+ }
+}

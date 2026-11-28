@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/async_keyword_used_as_identifier_test.dart",
+ "class": "AsyncKeywordUsedAsIdentifierTest",
+ "test": "test_yield_asyncStar",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 19,
+     "length": 5,
+     "code": "diag.asyncKeywordUsedAsIdentifier",
+     "message": "The keywords 'await' and 'yield' can't be used as identifiers in an asynchronous or generator function."
+    },
+    {
+     "offset": 19,
+     "length": 5,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'yield' isn't used."
+    }
+   ]
+  }
+ }
+}

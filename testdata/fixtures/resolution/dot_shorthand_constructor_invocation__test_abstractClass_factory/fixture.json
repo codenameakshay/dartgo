@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/dot_shorthand_constructor_invocation_test.dart",
+ "class": "DotShorthandConstructorInvocationResolutionTest",
+ "test": "test_abstractClass_factory",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleDotShorthandConstructorInvocation",
+   "expected": "DotShorthandConstructorInvocation\n  period: .\n  constructorName: SimpleIdentifier\n    token: fromIterable\n    element: SubstitutedConstructorElementImpl\n      baseElement: dart:async::@class::Stream::@constructor::fromIterable\n      substitution: {T: int}\n    staticType: null\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      SimpleIdentifier\n        token: iter\n        correspondingParameter: SubstitutedFormalParameterElementImpl\n          baseElement: dart:async::@class::Stream::@constructor::fromIterable::@formalParameter::elements\n          substitution: {T: int}\n        element: iter@26\n        staticType: List<int>\n    rightParenthesis: )\n  isDotShorthand: true\n  staticType: Stream<int>\n"
+  }
+ ]
+}

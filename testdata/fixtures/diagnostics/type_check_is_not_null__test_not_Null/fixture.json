@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/type_check_is_not_null_test.dart",
+ "class": "TypeCheckIsNotNullTest",
+ "test": "test_not_Null",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 21,
+     "length": 10,
+     "code": "diag.typeCheckIsNotNull",
+     "message": "Tests for non-null should be done with '!= null'."
+    }
+   ]
+  }
+ }
+}

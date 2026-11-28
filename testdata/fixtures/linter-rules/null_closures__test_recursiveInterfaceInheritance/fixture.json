@@ -1,0 +1,40 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/null_closures_test.dart",
+ "class": "NullClosuresTest",
+ "test": "test_recursiveInterfaceInheritance",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:null_closures",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 6,
+     "length": 1,
+     "code": "diag.recursiveInterfaceInheritance"
+    },
+    {
+     "offset": 41,
+     "length": 1,
+     "code": "diag.recursiveInterfaceInheritance"
+    },
+    {
+     "offset": 81,
+     "length": 4,
+     "code": "diag.argumentTypeNotAssignable"
+    }
+   ]
+  }
+ }
+}

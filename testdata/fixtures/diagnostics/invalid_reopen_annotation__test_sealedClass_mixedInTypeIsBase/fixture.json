@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_reopen_annotation_test.dart",
+ "class": "InvalidReopenAnnotationTest",
+ "test": "test_sealedClass_mixedInTypeIsBase",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 52,
+     "length": 6,
+     "code": "diag.invalidReopenAnnotation",
+     "message": "The annotation '@reopen' can only be applied to a class that opens capabilities that the supertype intentionally disallows."
+    }
+   ]
+  }
+ }
+}

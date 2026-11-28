@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/conflicting_type_variable_and_container_test.dart",
+ "class": "ConflictingTypeVariableAndClassTest",
+ "test": "test_conflict_on_class",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 8,
+     "length": 1,
+     "code": "diag.conflictingTypeVariableAndClass",
+     "message": "'T' can't be used to name both a type parameter and the class in which the type parameter is defined."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_declaration_test.dart",
+ "class": "FunctionDeclarationResolutionTest",
+ "test": "test_getter_formalParameters",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 11,
+     "length": 1,
+     "code": "diag.getterWithParameters",
+     "message": "Getters must be declared without a parameter list."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleFunctionDeclaration",
+   "expected": "FunctionDeclaration\n  returnType: NamedType\n    name: int\n    element: dart:core::@class::int\n    type: int\n  propertyKeyword: get\n  name: foo\n  functionExpression: FunctionExpression\n    parameters: FormalParameterList\n      leftParenthesis: (\n      parameter: RegularFormalParameter\n        type: NamedType\n          name: double\n          element: dart:core::@class::double\n          type: double\n        name: a\n        declaredFragment: <testLibraryFragment> a@19\n          element: isPublic\n            type: double\n      rightParenthesis: )\n    body: ExpressionFunctionBody\n      functionDefinition: =>\n      expression: IntegerLiteral\n        literal: 0\n        staticType: int\n      semicolon: ;\n    declaredFragment: <testLibraryFragment> foo@8\n      element: <testLibrary>::@getter::foo\n        type: int Function(double)\n    staticType: int Function(double)\n  declaredFragment: <testLibraryFragment> foo@8\n    element: <testLibrary>::@getter::foo\n      type: int Function(double)\n"
+  }
+ ]
+}

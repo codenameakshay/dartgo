@@ -1,0 +1,10 @@
+map 3
+  ? str "a"
+  : str "bar"
+  ? str "b"
+  : list 1
+    - int 1
+  ? str "c"
+  : map 1
+    ? str "x"
+    : int 1

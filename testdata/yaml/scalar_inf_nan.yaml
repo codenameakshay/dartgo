@@ -1,0 +1,17 @@
+a: .inf
+b: .Inf
+c: .INF
+d: -.inf
+e: +.inf
+f: -.Inf
+g: +.INF
+h: .nan
+i: .NaN
+j: .NAN
+k: .iNf
+l: inf
+m: nan
+n: -.nan
+o: Infinity
+p: NaN
+q: -Infinity

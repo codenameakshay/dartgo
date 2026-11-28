@@ -1,0 +1,39 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/subtype_of_base_is_not_base_final_or_sealed_test.dart",
+ "class": "SubtypeOfBaseIsNotBaseFinalOrSealedTest",
+ "test": "test_class_sealed_implements",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 53,
+     "length": 1,
+     "code": "diag.subtypeOfBaseIsNotBaseFinalOrSealed",
+     "message": "The type 'C' must be 'base', 'final' or 'sealed' because the supertype 'A' is 'base'.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 11,
+       "length": 1,
+       "message": "The type 'B' is a subtype of 'A', and 'A' is defined here."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

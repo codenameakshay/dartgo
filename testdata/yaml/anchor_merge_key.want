@@ -1,0 +1,13 @@
+map 2
+  ? str "base"
+  : map 1
+    ? str "x"
+    : int 1
+  ? str "d"
+  : map 2
+    ? str "<<"
+    : map 1
+      ? str "x"
+      : int 1
+    ? str "y"
+    : int 2

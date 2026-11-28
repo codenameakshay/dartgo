@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_inference/function_expression_test.dart",
+ "class": "FunctionExpressionTest",
+ "test": "test_targetBoundedByFunctionType_argumentTypeMismatch",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 81,
+     "length": 2,
+     "code": "diag.argumentTypeNotAssignable",
+     "message": "The argument type 'String' can't be assigned to the parameter type 'int'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.functionExpressionInvocation(\"('')\")",
+   "expected": "FunctionExpressionInvocation\n  function: FunctionExpressionInvocation\n    function: SimpleIdentifier\n      token: createT\n      element: <testLibrary>::@function::test::@formalParameter::createT\n      staticType: T Function()\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    element: <null>\n    staticInvokeType: T Function()\n    staticType: T\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      SimpleStringLiteral\n        literal: ''\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: int Function(int)\n  staticType: int\n"
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/switch_statement_test.dart",
+ "class": "SwitchStatementResolutionTest",
+ "test": "test_joinedVariables_inLocalFunction",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.simple('value + 1')",
+   "expected": "SimpleIdentifier\n  token: value\n  element: value@201\n  staticType: int\n"
+  }
+ ]
+}

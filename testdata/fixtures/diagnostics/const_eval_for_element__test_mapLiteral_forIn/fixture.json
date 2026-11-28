@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/const_eval_for_element_test.dart",
+ "class": "ConstEvalForElementTest",
+ "test": "test_mapLiteral_forIn",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 10,
+     "length": 35,
+     "code": "diag.constInitializedWithNonConstantValue",
+     "message": "Const variables must be initialized with a constant value."
+    },
+    {
+     "offset": 11,
+     "length": 33,
+     "code": "diag.constEvalForElement",
+     "message": "Constant expressions don't support 'for' elements."
+    }
+   ]
+  }
+ }
+}

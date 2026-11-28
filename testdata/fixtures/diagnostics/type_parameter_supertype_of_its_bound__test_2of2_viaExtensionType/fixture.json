@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/type_parameter_supertype_of_its_bound_test.dart",
+ "class": "TypeParameterSupertypeOfItsBoundTest",
+ "test": "test_2of2_viaExtensionType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 38,
+     "length": 2,
+     "code": "diag.typeParameterSupertypeOfItsBound",
+     "message": "'T1' can't be a supertype of its upper bound."
+    },
+    {
+     "offset": 56,
+     "length": 2,
+     "code": "diag.typeParameterSupertypeOfItsBound",
+     "message": "'T2' can't be a supertype of its upper bound."
+    }
+   ]
+  }
+ }
+}

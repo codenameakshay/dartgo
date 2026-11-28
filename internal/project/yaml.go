@@ -1,8 +1,10 @@
 package project
 
 import (
+	"errors"
 	"fmt"
-	"reflect"
+	"hash/maphash"
+	"math"
 	"regexp"
 	"strconv"
 	"strings"
@@ -26,6 +28,8 @@ type Node struct {
 	List  []*Node
 	Keys  []*Node
 	Vals  []*Node
+	start yposition
+	hash  uint64
 }
 
 // ValueAt is the value of the entry whose key is the string key, or nil.
@@ -86,9 +90,107 @@ func (n *Node) Any() any {
 	return n.Value
 }
 
-// ParseYAML reads the YAML subset analysis_options.yaml files use. Maps are
-// map[string]any, lists []any; scalars are string, int, float64, bool or nil.
-// See ParseYAMLNode for what is supported.
+// DartString renders n like Dart's toString() of the value package:yaml hands out:
+// `{a: 1, b: [x, y]}`, `null`, unquoted strings and doubles such as `1.0` or `1e+20`.
+func (n *Node) DartString() string {
+	var b strings.Builder
+	n.writeDart(&b)
+	return b.String()
+}
+
+func (n *Node) writeDart(b *strings.Builder) {
+	switch {
+	case n == nil:
+		b.WriteString("null")
+	case n.Kind == ListNode:
+		b.WriteByte('[')
+		for i, e := range n.List {
+			if i > 0 {
+				b.WriteString(", ")
+			}
+			e.writeDart(b)
+		}
+		b.WriteByte(']')
+	case n.Kind == MapNode:
+		b.WriteByte('{')
+		for i, k := range n.Keys {
+			if i > 0 {
+				b.WriteString(", ")
+			}
+			k.writeDart(b)
+			b.WriteString(": ")
+			n.Vals[i].writeDart(b)
+		}
+		b.WriteByte('}')
+	default:
+		b.WriteString(dartScalarString(n.Value))
+	}
+}
+
+func dartScalarString(v any) string {
+	switch v := v.(type) {
+	case nil:
+		return "null"
+	case float64:
+		return dartDoubleString(v)
+	case string:
+		return v
+	}
+	return fmt.Sprint(v)
+}
+
+// dartDoubleString is Dart's double.toString().
+func dartDoubleString(f float64) string {
+	switch {
+	case math.IsNaN(f):
+		return "NaN"
+	case math.IsInf(f, 1):
+		return "Infinity"
+	case math.IsInf(f, -1):
+		return "-Infinity"
+	case f == 0:
+		if math.Signbit(f) {
+			return "-0.0"
+		}
+		return "0.0"
+	}
+	sign := ""
+	if f < 0 {
+		sign, f = "-", -f
+	}
+	e := strconv.FormatFloat(f, 'e', -1, 64)
+	mant, exp, _ := strings.Cut(e, "e")
+	digits := strings.Replace(mant, ".", "", 1)
+	x, _ := strconv.Atoi(exp)
+	k, n := len(digits), x+1
+	switch {
+	case k <= n && n <= 21:
+		return sign + digits + strings.Repeat("0", n-k) + ".0"
+	case 0 < n && n <= 21:
+		return sign + digits[:n] + "." + digits[n:]
+	case -6 < n && n <= 0:
+		return sign + "0." + strings.Repeat("0", -n) + digits
+	}
+	m := digits[:1]
+	if k > 1 {
+		m += "." + digits[1:]
+	}
+	es := "+"
+	if n-1 < 0 {
+		es = "-"
+	}
+	return sign + m + "e" + es + strconv.Itoa(abs(n-1))
+}
+
+func abs(i int) int {
+	if i < 0 {
+		return -i
+	}
+	return i
+}
+
+// ParseYAML reads YAML like package:yaml's loadYamlNode. Maps are map[string]any,
+// lists []any; scalars are string, int, float64, bool or nil.
 func ParseYAML(src string) (any, error) {
 	n, err := ParseYAMLNode(src)
 	if n == nil {
@@ -97,431 +199,354 @@ func ParseYAML(src string) (any, error) {
 	return n.Any(), err
 }
 
-// ParseYAMLNode reads block maps and block lists nested by indentation (a list may
-// sit at its key's indent), `- key: v` list items, flow lists and maps,
-// quoted and plain scalars, comments and `|`/`>` block scalars. Anchors on block
-// values and aliases are supported. Not supported: tags, multi-line plain or quoted
-// scalars, merge keys and multiple documents.
+// ParseYAMLNode reads YAML like package:yaml's loadYamlNode: the whole of YAML 1.2
+// with its core schema, one document at most, and an error wherever package:yaml
+// throws. A stream with no document gives a nil node. Aliases share their node;
+// expanding more than 16384 nodes through aliases is an error.
 func ParseYAMLNode(src string) (*Node, error) {
+	node, _, err := ParseYAMLNodeWithWarnings(src)
+	return node, err
+}
+
+// ParseYAMLNodeWithWarnings also reports whether package:yaml would emit a
+// directive warning while loading the document.
+func ParseYAMLNodeWithWarnings(src string) (*Node, bool, error) {
 	if !utf8.ValidString(src) {
-		return nil, fmt.Errorf("invalid UTF-8 in YAML")
+		return nil, false, fmt.Errorf("invalid UTF-8 in YAML")
 	}
-	src = strings.TrimPrefix(src, "\ufeff")
-	src = strings.ReplaceAll(strings.ReplaceAll(src, "\r\n", "\n"), "\r", "\n")
-	var lines []*yline
-	for n, raw := range strings.Split(src, "\n") {
-		text := strings.TrimRight(stripComment(raw), " \t")
-		trimmed := strings.TrimLeft(text, " ")
-		if trimmed == "" || text == "---" || text == "..." {
-			continue
-		}
-		if strings.HasPrefix(trimmed, "\t") {
-			return nil, fmt.Errorf("line %d: tab used for indentation", n+1)
-		}
-		lines = append(lines, &yline{len(text) - len(trimmed), trimmed, n + 1})
-	}
-	if len(lines) == 0 {
-		return nil, nil
-	}
-	p := &yparser{lines: lines}
-	v, err := p.block(lines[0].indent)
-	if err == nil && p.i < len(lines) {
-		err = fmt.Errorf("line %d: unexpected indentation", lines[p.i].no)
-	}
-	return v, err
+	// Dart's UTF-8 decoder drops a leading BOM when the file is read.
+	scanner := newYScanner(strings.TrimPrefix(src, "\ufeff"))
+	node, err := loadYAML(scanner)
+	return node, scanner.warned, err
 }
 
-type yline struct {
-	indent int
-	text   string
-	no     int
-}
-
-type yparser struct {
-	lines      []*yline
-	i          int
-	anchors    map[string]*Node
-	aliasNodes int
-}
-
-func nullNode() *Node        { return &Node{Kind: ScalarNode} }
 func scalarNode(v any) *Node { return &Node{Kind: ScalarNode, Value: v} }
-func stripComment(s string) string {
-	var quote byte
-	for i := 0; i < len(s); i++ {
-		c := s[i]
-		switch {
-		case quote == '"' && c == '\\':
-			i++
-		case quote != 0:
-			if c == quote {
-				quote = 0
-			}
-		case (c == '"' || c == '\'') && (i == 0 || strings.ContainsRune(" \t[{,:-", rune(s[i-1]))):
-			quote = c
-		case c == '#' && (i == 0 || s[i-1] == ' ' || s[i-1] == '\t'):
-			return s[:i]
-		}
-	}
-	return s
-}
 
-func isSeqItem(t string) bool { return t == "-" || strings.HasPrefix(t, "- ") }
-
-func keyColon(t string) int {
-	if t == "" || t[0] == '[' || t[0] == '{' {
-		return -1
-	}
-	var quote byte
-	for i := 0; i < len(t); i++ {
-		c := t[i]
-		switch {
-		case quote == '"' && c == '\\':
-			i++
-		case quote != 0:
-			if c == quote {
-				quote = 0
-			}
-		case (c == '"' || c == '\'') && i == 0:
-			quote = c
-		case c == ':' && (i+1 == len(t) || t[i+1] == ' '):
-			return i
+func (n *Node) addEntry(index map[uint64][]*Node, key, value *Node) error {
+	hash := key.keyHash()
+	for _, existing := range index[hash] {
+		if yamlEqual(key, existing) {
+			return fmt.Errorf("duplicate mapping key")
 		}
 	}
-	return -1
-}
-
-func (p *yparser) block(indent int) (*Node, error) {
-	l := p.lines[p.i]
-	switch {
-	case isSeqItem(l.text):
-		return p.seq(indent)
-	case keyColon(l.text) >= 0:
-		return p.mapping(indent)
-	}
-	p.i++
-	return p.value(indent, l.text, false)
-}
-
-func (p *yparser) child(indent int, allowSameIndentSeq bool) (*Node, error) {
-	if p.i >= len(p.lines) {
-		return nullNode(), nil
-	}
-	n := p.lines[p.i]
-	if n.indent > indent || (allowSameIndentSeq && n.indent == indent && isSeqItem(n.text)) {
-		return p.block(n.indent)
-	}
-	return nullNode(), nil
-}
-
-func (p *yparser) value(indent int, text string, allowSameIndentSeq bool) (*Node, error) {
-	var anchor string
-	if strings.HasPrefix(text, "&") {
-		end := strings.IndexAny(text, " \t")
-		if end < 0 {
-			end = len(text)
-		}
-		anchor, text = text[1:end], strings.TrimSpace(text[end:])
-		if anchor == "" {
-			return nil, fmt.Errorf("missing anchor name")
-		}
-	}
-	var v *Node
-	var err error
-	switch {
-	case text == "":
-		v, err = p.child(indent, allowSameIndentSeq)
-	case text[0] == '|' || text[0] == '>':
-		v = scalarNode(p.blockScalar(indent, text))
-	case text[0] == '[' || text[0] == '{':
-		v, err = p.flowValue(text)
-	default:
-		v, err = p.scalar(text)
-	}
-	if anchor != "" && err == nil {
-		if p.anchors == nil {
-			p.anchors = map[string]*Node{}
-		}
-		p.anchors[anchor] = v
-	}
-	return v, err
-}
-
-func (p *yparser) flowValue(text string) (*Node, error) {
-	var b strings.Builder
-	depth := 0
-	var quote byte
-	for {
-		for i := 0; i < len(text); i++ {
-			c := text[i]
-			switch {
-			case quote == '"' && c == '\\':
-				i++
-			case quote != 0:
-				if c == quote {
-					quote = 0
-				}
-			case (c == '"' || c == '\'') && (i == 0 || strings.ContainsRune(" \t[{,:", rune(text[i-1]))):
-				quote = c
-			case c == '[' || c == '{':
-				depth++
-			case c == ']' || c == '}':
-				depth--
-			}
-		}
-		b.WriteString(text)
-		if depth <= 0 || p.i >= len(p.lines) {
-			return p.scalar(b.String())
-		}
-		b.WriteByte(' ')
-		text = p.lines[p.i].text
-		p.i++
-	}
-}
-
-func (n *Node) addEntry(key, value *Node) error {
-	for _, existing := range n.Keys {
-		if reflect.DeepEqual(key, existing) {
-			return fmt.Errorf("duplicate YAML mapping key")
-		}
-	}
+	index[hash] = append(index[hash], key)
 	n.Keys = append(n.Keys, key)
 	n.Vals = append(n.Vals, value)
 	return nil
 }
 
-func (p *yparser) mapping(indent int) (*Node, error) {
-	m := &Node{Kind: MapNode}
-	for p.i < len(p.lines) && p.lines[p.i].indent == indent {
-		l := p.lines[p.i]
-		c := keyColon(l.text)
-		if c < 0 || isSeqItem(l.text) {
-			break
-		}
-		k, err := p.scalar(l.text[:c])
-		if err != nil {
-			return nil, err
-		}
-		rest := strings.TrimSpace(l.text[c+1:])
-		p.i++
-		v, err := p.value(indent, rest, true)
-		if err != nil {
-			return nil, fmt.Errorf("line %d: %w", l.no, err)
-		}
-		if err := m.addEntry(k, v); err != nil {
-			return nil, fmt.Errorf("line %d: %w", l.no, err)
-		}
+var yamlKeySeed = maphash.MakeSeed()
+
+func (n *Node) keyHash() uint64 {
+	if n.hash != 0 {
+		return n.hash
 	}
-	if p.i < len(p.lines) && p.lines[p.i].indent > indent {
-		return nil, fmt.Errorf("line %d: unexpected indentation", p.lines[p.i].no)
+	const mix = 0x9e3779b185ebca87
+	switch n.Kind {
+	case ListNode:
+		n.hash = uint64(ListNode)
+		for _, child := range n.List {
+			n.hash = n.hash*mix ^ child.keyHash()
+		}
+	case MapNode:
+		n.hash = uint64(MapNode)
+		for i, key := range n.Keys {
+			kh := maphash.Comparable(yamlKeySeed, yamlMapEntryKey(key))
+			// Map equality does not depend on entry order.
+			n.hash += (kh*mix ^ n.Vals[i].keyHash()) * mix
+		}
+	default:
+		n.hash = maphash.Comparable(yamlKeySeed, yamlScalarKey(n.Value))
 	}
-	return m, nil
+	return n.hash
 }
 
-func (p *yparser) blockScalar(indent int, header string) string {
-	var parts []string
-	for p.i < len(p.lines) && p.lines[p.i].indent > indent {
-		parts = append(parts, p.lines[p.i].text)
-		p.i++
+func yamlMapEntryKey(key *Node) any {
+	if key.Kind == ScalarNode {
+		return yamlScalarKey(key.Value)
 	}
-	sep := " "
-	if header[0] == '|' {
-		sep = "\n"
-	}
-	s := strings.Join(parts, sep)
-	if len(parts) > 0 && !strings.Contains(header[1:], "-") {
-		s += "\n"
-	}
-	return s
+	return key
 }
 
-func (p *yparser) seq(indent int) (*Node, error) {
-	list := &Node{Kind: ListNode, List: []*Node{}}
-	for p.i < len(p.lines) && p.lines[p.i].indent == indent && isSeqItem(p.lines[p.i].text) {
-		l := p.lines[p.i]
-		rest := strings.TrimLeft(l.text[1:], " ")
-		var v *Node
-		var err error
-		switch {
-		case rest == "":
-			p.i++
-			v, err = p.child(indent, false)
-		case keyColon(rest) >= 0:
-			l.indent += len(l.text) - len(rest)
-			l.text = rest
-			v, err = p.mapping(l.indent)
-		default:
-			p.i++
-			v, err = p.value(indent, rest, false)
-		}
-		if err != nil {
-			return nil, fmt.Errorf("line %d: %w", l.no, err)
-		}
-		list.List = append(list.List, v)
+// yamlEqual is package:yaml's deepEquals on mapping keys. Inside a map, a key
+// that is a collection only matches the identical node, as Dart's
+// Map.containsKey compares with ==.
+func yamlEqual(a, b *Node) bool {
+	if a == b {
+		return true
 	}
-	return list, nil
-}
-
-var (
-	intRe   = regexp.MustCompile(`^[-+]?[0-9]+$`)
-	floatRe = regexp.MustCompile(`^[-+]?(\.[0-9]+|[0-9]+(\.[0-9]*)?)([eE][-+]?[0-9]+)?$`)
-)
-
-func (p *yparser) scalar(s string) (*Node, error) {
-	s = strings.TrimSpace(s)
-	if s != "" && (s[0] == '[' || s[0] == '{') {
-		pos := 0
-		v, err := p.flow(s, &pos)
-		if err == nil && strings.TrimSpace(s[pos:]) != "" {
-			err = fmt.Errorf("unexpected text after flow collection")
-		}
-		return v, err
-	}
-	return p.plain(s)
-}
-
-func (p *yparser) plain(s string) (*Node, error) {
-	switch {
-	case s == "" || s == "~" || s == "null" || s == "Null" || s == "NULL":
-		return nullNode(), nil
-	case s == "true" || s == "True" || s == "TRUE":
-		return scalarNode(true), nil
-	case s == "false" || s == "False" || s == "FALSE":
-		return scalarNode(false), nil
-	case s[0] == '*':
-		value, ok := p.anchors[s[1:]]
-		if !ok {
-			return nil, fmt.Errorf("unknown alias %s", s)
-		}
-		if !p.chargeAlias(value) {
-			return nil, fmt.Errorf("excessive YAML alias expansion")
-		}
-		return value, nil
-	case s[0] == '"':
-		u, err := strconv.Unquote(s)
-		if err != nil {
-			return nil, fmt.Errorf("bad double-quoted string %s", s)
-		}
-		return scalarNode(u), nil
-	case s[0] == '\'':
-		if len(s) < 2 || s[len(s)-1] != '\'' {
-			return nil, fmt.Errorf("bad single-quoted string %s", s)
-		}
-		return scalarNode(strings.ReplaceAll(s[1:len(s)-1], "''", "'")), nil
-	case intRe.MatchString(s):
-		n, err := strconv.Atoi(strings.TrimPrefix(s, "+"))
-		if err != nil {
-			return scalarNode(s), nil
-		}
-		return scalarNode(n), nil
-	case strings.HasPrefix(s, "0x"):
-		if n, err := strconv.ParseInt(s[2:], 16, 64); err == nil {
-			return scalarNode(int(n)), nil
-		}
-	case floatRe.MatchString(s):
-		f, _ := strconv.ParseFloat(s, 64)
-		return scalarNode(f), nil
-	}
-	return scalarNode(s), nil
-}
-
-func (p *yparser) chargeAlias(v *Node) bool {
-	p.aliasNodes++
-	if p.aliasNodes > 16_384 {
+	if a.Kind != b.Kind {
 		return false
 	}
-	for _, element := range v.List {
-		if !p.chargeAlias(element) {
+	switch a.Kind {
+	case ListNode:
+		if len(a.List) != len(b.List) {
 			return false
 		}
-	}
-	for _, entry := range v.Vals {
-		if !p.chargeAlias(entry) {
+		for i := range a.List {
+			if !yamlEqual(a.List[i], b.List[i]) {
+				return false
+			}
+		}
+		return true
+	case MapNode:
+		if len(a.Keys) != len(b.Keys) {
 			return false
 		}
+		entries := make(map[any]*Node, len(b.Keys))
+		for i, key := range b.Keys {
+			entries[yamlMapEntryKey(key)] = b.Vals[i]
+		}
+		for i, key := range a.Keys {
+			if v, ok := entries[yamlMapEntryKey(key)]; !ok || !yamlEqual(a.Vals[i], v) {
+				return false
+			}
+		}
+		return true
 	}
-	return true
+	return yamlScalarKey(a.Value) == yamlScalarKey(b.Value)
 }
 
-func (p *yparser) flow(s string, pos *int) (*Node, error) {
-	skip := func() {
-		for *pos < len(s) && (s[*pos] == ' ' || s[*pos] == '\t') {
-			*pos++
+func yamlScalarKey(value any) any {
+	if f, ok := value.(float64); ok {
+		if math.IsNaN(f) {
+			return struct{}{}
 		}
-	}
-	item := func(stop string) (*Node, error) {
-		skip()
-		if *pos < len(s) && (s[*pos] == '[' || s[*pos] == '{') {
-			return p.flow(s, pos)
-		}
-		start := *pos
-		quoted := start < len(s) && (s[start] == '"' || s[start] == '\'')
-		var quote byte
-		for *pos < len(s) {
-			c := s[*pos]
-			if quote != 0 {
-				if c == '\\' && quote == '"' {
-					*pos++
-				} else if c == quote {
-					quote = 0
-				}
-			} else if (c == '"' || c == '\'') && *pos == start {
-				quote = c
-			} else if strings.IndexByte(stop, c) >= 0 && (c != ':' || quoted || *pos+1 == len(s) || strings.ContainsRune(" \t,}", rune(s[*pos+1]))) {
-				break
+		if f >= -0x1p63 && f < 0x1p63 {
+			if i := int(f); float64(i) == f {
+				return i
 			}
-			*pos++
 		}
-		if quote != 0 {
-			return nil, fmt.Errorf("unterminated quote in flow collection")
-		}
-		return p.plain(strings.TrimSpace(s[start:*pos]))
 	}
-	open := s[*pos]
-	closer, stop := byte(']'), ",]"
-	if open == '{' {
-		closer, stop = '}', ",}:"
+	return value
+}
+
+// resolvePlain is package:yaml's core-schema resolution of an untagged plain scalar.
+func resolvePlain(s string) any {
+	if s == "" {
+		return nil
 	}
-	*pos++
-	list := &Node{Kind: ListNode, List: []*Node{}}
-	m := &Node{Kind: MapNode}
-	for {
-		skip()
-		if *pos >= len(s) {
-			return nil, fmt.Errorf("unterminated flow collection")
+	var v any
+	ok := false
+	switch c := s[0]; {
+	case c == '.' || c == '+' || c == '-' || (c >= '0' && c <= '9'):
+		v, ok = parseYAMLNumber(s, true, true)
+	case (c == 'n' || c == 'N') && len(s) == 4:
+		ok = s == "null" || s == "Null" || s == "NULL"
+	case (c == 't' || c == 'T') && len(s) == 4, (c == 'f' || c == 'F') && len(s) == 5:
+		v, ok = parseYAMLBool(s)
+	case s == "~":
+		ok = true
+	}
+	if !ok {
+		return s
+	}
+	return v
+}
+
+// resolveTagged resolves a scalar with an explicit tag; ok is false where package:yaml throws.
+func resolveTagged(tag, s string) (any, bool) {
+	switch tag {
+	case "tag:yaml.org,2002:null":
+		return nil, s == "" || s == "null" || s == "Null" || s == "NULL" || s == "~"
+	case "tag:yaml.org,2002:bool":
+		return parseYAMLBool(s)
+	case "tag:yaml.org,2002:int":
+		if s == "" {
+			return nil, false
 		}
-		if s[*pos] == closer {
-			*pos++
-			break
+		return parseYAMLNumber(s, true, false)
+	case "tag:yaml.org,2002:float":
+		if len(s) < 2 {
+			return nil, false
 		}
-		v, err := item(stop)
-		if err != nil {
-			return nil, err
+		return parseYAMLNumber(s, false, true)
+	case "tag:yaml.org,2002:str":
+		return s, true
+	}
+	return nil, false
+}
+
+func parseYAMLBool(s string) (any, bool) {
+	switch s {
+	case "true", "True", "TRUE":
+		return true, true
+	case "false", "False", "FALSE":
+		return false, true
+	}
+	return nil, false
+}
+
+func isASCIIDigit(c byte) bool { return c >= '0' && c <= '9' }
+
+func parseYAMLNumber(s string, allowInt, allowFloat bool) (any, bool) {
+	first := s[0]
+	if allowInt && len(s) == 1 {
+		if isASCIIDigit(first) {
+			return int(first - '0'), true
 		}
-		if open == '{' {
-			val := nullNode()
-			skip()
-			if *pos < len(s) && s[*pos] == ':' {
-				*pos++
-				if val, err = item(",}"); err != nil {
-					return nil, err
-				}
+		return nil, false
+	}
+	second := s[1]
+	if allowInt && first == '0' {
+		if second == 'x' {
+			return dartIntTryParseHex(s)
+		}
+		if second == 'o' {
+			return dartIntTryParse(s[2:], 8)
+		}
+	}
+	if isASCIIDigit(first) || ((first == '+' || first == '-') && isASCIIDigit(second)) {
+		if allowInt {
+			if v, ok := dartIntTryParse(s, 10); ok {
+				return v, true
 			}
-			if err := m.addEntry(v, val); err != nil {
-				return nil, err
-			}
-		} else {
-			list.List = append(list.List, v)
 		}
-		skip()
-		if *pos < len(s) && s[*pos] == ',' {
-			*pos++
-		} else if *pos < len(s) && s[*pos] != closer {
-			return nil, fmt.Errorf("expected comma or end of flow collection")
+		if allowFloat {
+			return dartDoubleTryParse(s)
+		}
+		return nil, false
+	}
+	if !allowFloat {
+		return nil, false
+	}
+	if (first == '.' && isASCIIDigit(second)) || ((first == '-' || first == '+') && second == '.') {
+		switch s {
+		case "+.inf", "+.Inf", "+.INF":
+			return math.Inf(1), true
+		case "-.inf", "-.Inf", "-.INF":
+			return math.Inf(-1), true
+		}
+		return dartDoubleTryParse(s)
+	}
+	switch s {
+	case ".inf", ".Inf", ".INF":
+		return math.Inf(1), true
+	case ".nan", ".NaN", ".NAN":
+		return math.NaN(), true
+	}
+	return nil, false
+}
+
+// dartTrim is Dart's String.trim().
+func dartTrim(s string) string {
+	return strings.TrimFunc(s, func(r rune) bool {
+		switch {
+		case r >= 0x09 && r <= 0x0D, r == 0x20, r == 0x85, r == 0xA0, r == 0x1680,
+			r >= 0x2000 && r <= 0x200A, r == 0x2028, r == 0x2029, r == 0x202F,
+			r == 0x205F, r == 0x3000, r == 0xFEFF:
+			return true
+		}
+		return false
+	})
+}
+
+// dartIntTryParse is int.tryParse(s, radix: radix) for radix 8 and 10.
+func dartIntTryParse(s string, radix int) (any, bool) {
+	s = dartTrim(s)
+	v, err := strconv.ParseInt(s, radix, 64)
+	if err != nil {
+		return nil, false
+	}
+	return int(v), true
+}
+
+// dartIntTryParseHex is int.tryParse on a `0x` literal, which wraps values up to 2^64-1.
+func dartIntTryParseHex(s string) (any, bool) {
+	s = dartTrim(s)
+	v, err := strconv.ParseUint(s[2:], 16, 64)
+	if err != nil {
+		return nil, false
+	}
+	return int(int64(v)), true
+}
+
+var dartDoubleRe = regexp.MustCompile(`^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?$`)
+
+// dartDoubleTryParse is double.tryParse for the decimal forms the YAML resolver reaches.
+func dartDoubleTryParse(s string) (any, bool) {
+	s = dartTrim(s)
+	if !dartDoubleRe.MatchString(s) {
+		return nil, false
+	}
+	f, err := strconv.ParseFloat(s, 64)
+	if err != nil && !errors.Is(err, strconv.ErrRange) {
+		return nil, false
+	}
+	return f, true
+}
+
+// DumpYAML is the canonical dump of src that oracle/bin/yaml.dart prints from
+// package:yaml: one line per node, scalars tagged with their type, `error` when
+// loading fails.
+func DumpYAML(src string) string {
+	n, err := ParseYAMLNode(src)
+	if err != nil {
+		return "error\n"
+	}
+	var b strings.Builder
+	dumpNode(&b, n, 0, "")
+	return b.String()
+}
+
+func dumpNode(b *strings.Builder, n *Node, depth int, prefix string) {
+	b.WriteString(strings.Repeat("  ", depth))
+	b.WriteString(prefix)
+	switch {
+	case n == nil:
+		b.WriteString("null\n")
+	case n.Kind == MapNode:
+		fmt.Fprintf(b, "map %d\n", len(n.Keys))
+		for i, k := range n.Keys {
+			dumpNode(b, k, depth+1, "? ")
+			dumpNode(b, n.Vals[i], depth+1, ": ")
+		}
+	case n.Kind == ListNode:
+		fmt.Fprintf(b, "list %d\n", len(n.List))
+		for _, e := range n.List {
+			dumpNode(b, e, depth+1, "- ")
+		}
+	default:
+		switch v := n.Value.(type) {
+		case nil:
+			b.WriteString("null")
+		case bool:
+			fmt.Fprintf(b, "bool %t", v)
+		case int:
+			fmt.Fprintf(b, "int %d", v)
+		case float64:
+			b.WriteString("double " + dartDoubleString(v))
+		case string:
+			b.WriteString("str " + dumpQuote(v))
+		}
+		b.WriteByte('\n')
+	}
+}
+
+func dumpQuote(s string) string {
+	var b strings.Builder
+	b.WriteByte('"')
+	for _, r := range s {
+		switch {
+		case r == '"':
+			b.WriteString(`\"`)
+		case r == '\\':
+			b.WriteString(`\\`)
+		case r == '\n':
+			b.WriteString(`\n`)
+		case r == '\t':
+			b.WriteString(`\t`)
+		case r == '\r':
+			b.WriteString(`\r`)
+		case r >= 0x20 && r <= 0x7e:
+			b.WriteRune(r)
+		case r > 0xFFFF:
+			r -= 0x10000
+			fmt.Fprintf(&b, `\u%04x\u%04x`, 0xD800+(r>>10), 0xDC00+(r&0x3FF))
+		default:
+			fmt.Fprintf(&b, `\u%04x`, r)
 		}
 	}
-	if open == '{' {
-		return m, nil
-	}
-	return list, nil
+	b.WriteByte('"')
+	return b.String()
 }

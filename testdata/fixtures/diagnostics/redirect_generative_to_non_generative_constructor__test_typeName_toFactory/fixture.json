@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/redirect_generative_to_non_generative_constructor_test.dart",
+ "class": "RedirectGenerativeToNonGenerativeConstructorTest",
+ "test": "test_typeName_toFactory",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 18,
+     "length": 8,
+     "code": "diag.redirectGenerativeToNonGenerativeConstructor",
+     "message": "Generative constructors can't redirect to a factory constructor."
+    }
+   ]
+  }
+ }
+}

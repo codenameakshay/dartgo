@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_constructor_secondary_redirected_factory_unnamed_viaTypeAlias",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class B (nameOffset:22) (firstTokenOffset:16) (offset:22)\n          element: <testLibrary>::@class::B\n          constructors\n            #F2 isComplete isFactory isOriginDeclaration isRedirecting new (nameOffset:<null>) (firstTokenOffset:28) (offset:36)\n              element: <testLibrary>::@class::B::@constructor::new\n              factoryKeywordOffset: 28\n              typeName: B\n              typeNameOffset: 36\n            #F3 isOriginDeclaration _ (nameOffset:49) (firstTokenOffset:47) (offset:49)\n              element: <testLibrary>::@class::B::@constructor::_\n              typeName: B\n              typeNameOffset: 47\n              periodOffset: 48\n        #F4 hasExtendsClause class C (nameOffset:63) (firstTokenOffset:57) (offset:63)\n          element: <testLibrary>::@class::C\n          constructors\n            #F5 isComplete isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:79) (offset:79)\n              element: <testLibrary>::@class::C::@constructor::new\n              typeName: C\n              typeNameOffset: 79\n      typeAliases\n        #F6 A (nameOffset:8) (firstTokenOffset:0) (offset:8)\n          element: <testLibrary>::@typeAlias::A\n  classes\n    isSimplyBounded class B\n      reference: <testLibrary>::@class::B\n      firstFragment: #F1\n      constructors\n        isFactory isOriginDeclaration isRedirecting new\n          reference: <testLibrary>::@class::B::@constructor::new\n          firstFragment: #F2\n          redirectedConstructor: <testLibrary>::@class::C::@constructor::new\n        isOriginDeclaration _\n          reference: <testLibrary>::@class::B::@constructor::_\n          firstFragment: #F3\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F4\n      supertype: B\n      constructors\n        isOriginDeclaration new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F5\n          superConstructor: <testLibrary>::@class::B::@constructor::_\n  typeAliases\n    isSimplyBounded A\n      reference: <testLibrary>::@typeAlias::A\n      firstFragment: #F6\n      aliasedType: C\n"
+ }
+}

@@ -1,0 +1,49 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/assignment_to_method_test.dart",
+ "class": "AssignmentToMethodTest",
+ "test": "test_instance_extendedHasMethod_extensionHasSetter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 94,
+     "length": 3,
+     "code": "diag.assignmentToMethod",
+     "message": "Methods can't be assigned a value."
+    },
+    {
+     "offset": 107,
+     "length": 3,
+     "code": "diag.assignmentToMethod",
+     "message": "Methods can't be assigned a value."
+    },
+    {
+     "offset": 121,
+     "length": 3,
+     "code": "diag.assignmentToMethod",
+     "message": "Methods can't be assigned a value."
+    },
+    {
+     "offset": 134,
+     "length": 3,
+     "code": "diag.assignmentToMethod",
+     "message": "Methods can't be assigned a value."
+    }
+   ]
+  }
+ }
+}

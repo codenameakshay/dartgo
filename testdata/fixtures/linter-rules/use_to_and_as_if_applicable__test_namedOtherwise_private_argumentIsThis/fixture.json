@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/use_to_and_as_if_applicable_test.dart",
+ "class": "UseToAndAsIfApplicableTest",
+ "test": "test_namedOtherwise_private_argumentIsThis",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:use_to_and_as_if_applicable",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 42,
+     "length": 4,
+     "code": "lint.use_to_and_as_if_applicable"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/class_instantiation_access_to_member_test.dart",
+ "class": "ClassInstantiationAccessToMemberTest",
+ "test": "test_staticMember",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 44,
+     "length": 8,
+     "code": "diag.classInstantiationAccessToStaticMember",
+     "message": "The static member 'i' can't be accessed on a class instantiation."
+    }
+   ]
+  }
+ }
+}

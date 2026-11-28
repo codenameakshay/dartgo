@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/unused_element_test.dart",
+ "class": "UnusedElementTest",
+ "test": "test_setter_notUsed_referenceFromItself",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 16,
+     "length": 2,
+     "code": "diag.unusedElement",
+     "message": "The declaration '_s' isn't referenced."
+    }
+   ]
+  }
+ }
+}

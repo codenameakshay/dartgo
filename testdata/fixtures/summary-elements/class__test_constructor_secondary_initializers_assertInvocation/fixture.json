@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_constructor_secondary_initializers_assertInvocation",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class C (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::C\n          constructors\n            #F2 isComplete isConst isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:12) (offset:18)\n              element: <testLibrary>::@class::C::@constructor::new\n              typeName: C\n              typeNameOffset: 18\n              formalParameters\n                #F3 requiredPositional isOriginDeclaration x (nameOffset:24) (firstTokenOffset:20) (offset:24)\n                  element: <testLibrary>::@class::C::@constructor::new::@formalParameter::x\n  classes\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      constructors\n        isConst isOriginDeclaration new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F2\n          formalParameters\n            #E0 requiredPositional x\n              firstFragment: #F3\n              type: int\n          constantInitializers\n            AssertInitializer\n              assertKeyword: assert @29\n              leftParenthesis: ( @35\n              condition: BinaryExpression\n                leftOperand: SimpleIdentifier\n                  token: x @36\n                  element: <testLibrary>::@class::C::@constructor::new::@formalParameter::x\n                  staticType: int\n                operator: >= @38\n                rightOperand: IntegerLiteral\n                  literal: 42 @41\n                  staticType: int\n                element: dart:core::@class::num::@method::>=\n                staticInvokeType: bool Function(num)\n                staticType: bool\n              rightParenthesis: ) @43\n"
+ }
+}

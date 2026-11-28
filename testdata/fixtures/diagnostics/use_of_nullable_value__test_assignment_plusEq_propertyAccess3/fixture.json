@@ -1,0 +1,43 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/use_of_nullable_value_test.dart",
+ "class": "UncheckedUseOfNullableValueTest",
+ "test": "test_assignment_plusEq_propertyAccess3",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 115,
+     "length": 2,
+     "code": "diag.uncheckedMethodInvocationOfNullableValue",
+     "message": "The method '+' can't be unconditionally invoked because the receiver can be 'null'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.assignment('x +=')",
+   "expected": "AssignmentExpression\n  leftHandSide: PropertyAccess\n    target: PrefixedIdentifier\n      prefix: SimpleIdentifier\n        token: b\n        element: <testLibrary>::@function::m::@formalParameter::b\n        staticType: B\n      period: .\n      identifier: SimpleIdentifier\n        token: a\n        element: <testLibrary>::@class::B::@getter::a\n        staticType: A\n      element: <testLibrary>::@class::B::@getter::a\n      staticType: A\n    operator: .\n    propertyName: SimpleIdentifier\n      token: x\n      element: <null>\n      staticType: null\n    staticType: null\n  operator: +=\n  rightHandSide: IntegerLiteral\n    literal: 0\n    correspondingParameter: dart:core::@class::num::@method::+::@formalParameter::other\n    staticType: int\n  readElement: <testLibrary>::@class::A::@getter::x\n  readType: int\n  writeElement: <testLibrary>::@class::A::@setter::x\n  writeType: int\n  element: dart:core::@class::num::@method::+\n  staticType: int\n"
+  },
+  {
+   "kind": "resolved",
+   "query": "result.findNode.assignment('y +=')",
+   "expected": "AssignmentExpression\n  leftHandSide: PropertyAccess\n    target: PrefixedIdentifier\n      prefix: SimpleIdentifier\n        token: b\n        element: <testLibrary>::@function::m::@formalParameter::b\n        staticType: B\n      period: .\n      identifier: SimpleIdentifier\n        token: a\n        element: <testLibrary>::@class::B::@getter::a\n        staticType: A\n      element: <testLibrary>::@class::B::@getter::a\n      staticType: A\n    operator: .\n    propertyName: SimpleIdentifier\n      token: y\n      element: <null>\n      staticType: null\n    staticType: null\n  operator: +=\n  rightHandSide: IntegerLiteral\n    literal: 0\n    correspondingParameter: dart:core::@class::num::@method::+::@formalParameter::other\n    staticType: int\n  readElement: <testLibrary>::@class::A::@getter::y\n  readType: int?\n  writeElement: <testLibrary>::@class::A::@setter::y\n  writeType: int?\n  element: dart:core::@class::num::@method::+\n  staticType: int\n"
+  }
+ ]
+}
