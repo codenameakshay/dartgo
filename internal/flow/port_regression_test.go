@@ -132,3 +132,21 @@ func TestFlowReportsLatestDemotionForEqualTypes(t *testing.T) {
 		t.Fatalf("reasons = %v, want only the most recent write", reasons)
 	}
 }
+
+func TestReassignMissingAssignmentInfoLeavesDestinationIntact(t *testing.T) {
+	assigned := NewAssignedVariables[int, int]()
+	assigned.BeginNode()
+	assigned.EndNode(2, false)
+	want := assigned.GetInfoForNode(2)
+	panicked := func() (failed bool) {
+		defer func() { failed = recover() != nil }()
+		assigned.ReassignInfo(1, 2)
+		return false
+	}()
+	if !panicked {
+		t.Fatal("reassigning missing assignment info must fail at the call")
+	}
+	if found := assigned.GetInfoForNode(2); found != want {
+		t.Fatal("failed reassignment changed the destination")
+	}
+}
