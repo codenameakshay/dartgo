@@ -49,6 +49,17 @@ func TestEnumAliasesKeepDeclarationOrder(t *testing.T) {
 	}
 }
 
+func TestMissingEnumValueFailsAtLookup(t *testing.T) {
+	env, ops := scaleEnum(1)
+	info := NewEnumInfo(&envTypeOperations{env}, env.cache, ops, ops.typ.cls)
+	defer func() {
+		if recover() == nil {
+			t.Error("missing enum value did not fail at lookup")
+		}
+	}()
+	info.GetEnumElement("E.missing")
+}
+
 func BenchmarkSubtypeScale(b *testing.B) {
 	for _, n := range []int{250, 500} {
 		b.Run(fmt.Sprintf("sealed/%d", n), func(b *testing.B) {

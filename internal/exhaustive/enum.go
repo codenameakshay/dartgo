@@ -82,7 +82,7 @@ func (e *EnumInfo[T, EnumClass, EnumElement, EnumElementValue]) GetEnumElement(e
 	if i, ok := e.elementIndices[enumElementValue]; ok {
 		return e.elements[i]
 	}
-	return nil
+	panic("enum value is not declared by this enum")
 }
 
 // EnumStaticType is the StaticType for an instantiation of an enum. It gives
