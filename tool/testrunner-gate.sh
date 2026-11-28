@@ -1,19 +1,24 @@
 #!/usr/bin/env bash
-# Compare dartgo-test with stock `flutter test` and enforce a runtime budget.
+# Compare `dartgo test` with stock `flutter test` and enforce a runtime budget.
 #
-#   tool/testrunner-gate.sh <package dir>
+#   tool/testrunner-gate.sh <package dir> [flutter test arguments...]
+#
+# Extra arguments (a test directory, --exclude-tags golden, ...) go to both
+# tools. The compile-error check only runs without extra arguments.
 #
 # Environment:
 #   STOCK_EVENTS   reuse this `flutter test --file-reporter json:` file as the stock baseline
 #   STOCK_EXIT     stock's exit code for STOCK_EVENTS (default: 0 if its done event succeeded, else 1)
 #   RUNS           correctness runs (default 3)
 #   SPEED_RUNS     speed runs per side, alternating (default 3; 0 skips the speed gate)
-#   SPEED_TARGET   median wall seconds allowed for dartgo-test (default 35; 0 reports only)
+#   SPEED_TARGET   median wall seconds allowed for dartgo test (default 35; 0 reports only)
 #   JOBS           value for -j on both tools (default 4; range 1..4)
 #   KEEP           set to keep the work directory
 set -uo pipefail
 
-pkg=${1:?usage: testrunner-gate.sh <package dir>}
+pkg=${1:?usage: testrunner-gate.sh <package dir> [flutter test arguments...]}
+shift
+extra=("$@")
 pkg=$(cd "$pkg" && pwd)
 repo=$(cd "$(dirname "$0")/.." && pwd)
 RUNS=${RUNS:-3}
@@ -41,8 +46,8 @@ fail=0
 bad() { echo "GATE FAIL: $*"; fail=1; }
 
 echo "== build"
-(cd "$repo" && go build -o "$work/dartgo-test" ./cmd/dartgo-test) || { echo "GATE FAIL: build"; exit 1; }
-dgt="$work/dartgo-test"
+(cd "$repo" && go build -o "$work/dartgo" ./cmd/dartgo) || { echo "GATE FAIL: build"; exit 1; }
+dg="$work/dartgo"
 
 cd "$pkg" || exit 1
 echo "== package $pkg"
@@ -68,7 +73,7 @@ if [[ -n "$stock" ]]; then
 else
   echo "== stock baseline (flutter test --no-pub)"
   stock="$work/stock.jsonl"
-  flutter test --no-pub "${jobs_flag[@]}" --file-reporter "json:$stock" > "$work/stock.out" 2>&1
+  flutter test --no-pub "${jobs_flag[@]}" ${extra[@]+"${extra[@]}"} --file-reporter "json:$stock" > "$work/stock.out" 2>&1
   stock_exit=$?
   if [[ $stock_exit -eq 137 || $stock_exit -eq 9 ]]; then
     echo "GATE FAIL: stock baseline was killed (possible OOM, exit $stock_exit)"; exit 1
@@ -77,7 +82,7 @@ fi
 if ! is_uint "$stock_exit" || (( stock_exit > 255 )); then
   echo "GATE FAIL: STOCK_EXIT must be an integer in 0..255"; exit 2
 fi
-if ! "$dgt" normalize "$stock" > "$work/stock.raw"; then
+if ! "$dg" test-normalize "$stock" > "$work/stock.raw"; then
   echo "GATE FAIL: could not normalize stock events"; exit 1
 fi
 grep -v '^$' "$work/stock.raw" | sort > "$work/stock.norm"
@@ -91,7 +96,7 @@ echo "stock: $(wc -l < "$work/stock.norm" | tr -d ' ') tests, $(grep -vc $'\tsuc
 
 echo "== correctness: $RUNS runs vs stock"
 for i in $(seq "$RUNS"); do
-  "$dgt" "${jobs_flag[@]}" --results "$work/run$i.res" > "$work/run$i.out" 2> "$work/run$i.err"
+  "$dg" test --no-pub "${jobs_flag[@]}" ${extra[@]+"${extra[@]}"} --dartgo-results "$work/run$i.res" > "$work/run$i.out" 2> "$work/run$i.err"
   code=$?
   if [[ $code -eq 137 || $code -eq 9 ]]; then
     echo "GATE FAIL: correctness run $i was killed (possible OOM, exit $code)"; exit 1
@@ -123,6 +128,7 @@ for i in $(seq "$RUNS"); do
   fi
 done
 
+if [[ ${#extra[@]} -eq 0 ]]; then
 echo "== compile error exits 1"
 copy="$work/pkgcopy"
 mkdir -p "$copy"
@@ -135,7 +141,7 @@ if [[ -z "$victim" || ! -f "$victim" ]]; then echo "GATE FAIL: no test file avai
 if ! printf '\nint broken = ;\n' >> "$victim"; then
   echo "GATE FAIL: could not inject compile error"; exit 1
 fi
-(cd "$copy" && "$dgt" "${jobs_flag[@]}" > "$work/ce.out" 2> "$work/ce.err")
+(cd "$copy" && "$dg" test --no-pub "${jobs_flag[@]}" > "$work/ce.out" 2> "$work/ce.err")
 code=$?
 if [[ $code -eq 137 || $code -eq 9 ]]; then
   echo "GATE FAIL: compile-error check was killed (possible OOM, exit $code)"; exit 1
@@ -144,6 +150,7 @@ if [[ $code -ne 1 ]]; then bad "compile error: exit $code, expected 1"
 elif ! grep -q 'Error:' "$work/ce.out" "$work/ce.err"; then bad "compile error: no compiler message"
 elif grep -q 'running [0-9]* test files' "$work/ce.err"; then bad "compile error: testers started"
 else echo "ok: exit $code with compiler message"; grep -h -m1 'Error:' "$work/ce.out" "$work/ce.err"; fi
+fi
 
 if [[ "$SPEED_RUNS" -gt 0 ]]; then
   echo "== speed: $SPEED_RUNS runs each, alternating"
@@ -153,9 +160,9 @@ if [[ "$SPEED_RUNS" -gt 0 ]]; then
     for side in stock dartgo; do
       la=$(uptime | sed 's/.*load averages*: //' | awk '{print $1}')
       if [[ $side == stock ]]; then
-        /usr/bin/time -p -o "$work/t" flutter test --no-pub "${jobs_flag[@]}" > /dev/null 2>&1
+        /usr/bin/time -p -o "$work/t" flutter test --no-pub "${jobs_flag[@]}" ${extra[@]+"${extra[@]}"} > /dev/null 2>&1
       else
-        /usr/bin/time -p -o "$work/t" "$dgt" "${jobs_flag[@]}" > /dev/null 2>&1
+        /usr/bin/time -p -o "$work/t" "$dg" test --no-pub "${jobs_flag[@]}" ${extra[@]+"${extra[@]}"} > /dev/null 2>&1
       fi
       code=$?
       if [[ $code -eq 137 || $code -eq 9 ]]; then

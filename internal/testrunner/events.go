@@ -28,6 +28,9 @@ type rawEvent struct {
 		Name     string `json:"name"`
 		SuiteID  int    `json:"suiteID"`
 		GroupIDs []int  `json:"groupIDs"`
+		Metadata struct {
+			Skip bool `json:"skip"`
+		} `json:"metadata"`
 		sourceLocation
 	} `json:"test"`
 	Group *struct {
@@ -35,15 +38,16 @@ type rawEvent struct {
 		ParentID  *int `json:"parentID"`
 		TestCount int  `json:"testCount"`
 	} `json:"group"`
-	TestID     int    `json:"testID"`
-	Result     string `json:"result"`
-	Skipped    bool   `json:"skipped"`
-	Hidden     bool   `json:"hidden"`
-	Error      string `json:"error"`
-	StackTrace string `json:"stackTrace"`
-	IsFailure  bool   `json:"isFailure"`
-	Message    string `json:"message"`
-	Success    *bool  `json:"success"`
+	TestID      int    `json:"testID"`
+	Result      string `json:"result"`
+	Skipped     bool   `json:"skipped"`
+	Hidden      bool   `json:"hidden"`
+	Error       string `json:"error"`
+	StackTrace  string `json:"stackTrace"`
+	IsFailure   bool   `json:"isFailure"`
+	Message     string `json:"message"`
+	MessageType string `json:"messageType"`
+	Success     *bool  `json:"success"`
 }
 
 // TestError is one error event attached to a test.
@@ -64,8 +68,9 @@ type TestResult struct {
 	Errors  []TestError
 	Prints  []string
 
-	source  sourceLocation
-	ordinal int
+	source    sourceLocation
+	ordinal   int
+	synthetic bool
 }
 
 type resultKey struct {
@@ -262,7 +267,26 @@ func (s *ShardState) Feed(line []byte) {
 	}
 }
 
-// SuccessfulTerminal reports whether package:test emitted done:true.
+// SawSuite reports whether any event named a suite at path. A file that a tag
+// filter removes whole produces none.
+func (s *ShardState) SawSuite(path string) bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	for _, st := range s.suites {
+		if st.path == path {
+			return true
+		}
+	}
+	return false
+}
+
+func (s *ShardState) SawAnySuite() bool {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	return len(s.suites) > 0
+}
+
+// SuccessfulTerminal reports whether whether package:test emitted done:true.
 func (s *ShardState) SuccessfulTerminal() bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -361,6 +385,7 @@ func (s *ShardState) Results(files map[string]float64) []TestResult {
 		t := s.tests[id].observed()
 		if t.Result == "" {
 			t.Result = "error"
+			t.synthetic = true
 			t.Errors = append(t.Errors, TestError{Message: "test did not finish"})
 		}
 		if _, ok := files[t.File]; files != nil && !ok {
@@ -374,12 +399,16 @@ func (s *ShardState) Results(files map[string]float64) []TestResult {
 // ObservedFailures keeps reported failures, even if the tester crashed before
 // testDone. It does not count unfinished tests with no reported error.
 func (s *ShardState) ObservedFailures(files map[string]float64) []TestResult {
+	return s.observedResults(files, true)
+}
+
+func (s *ShardState) observedResults(files map[string]float64, failuresOnly bool) []TestResult {
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	var out []TestResult
 	for _, id := range s.order {
 		t := s.tests[id].observed()
-		if _, ok := files[t.File]; ok && t.Result != "" && t.Failed() {
+		if _, ok := files[t.File]; ok && t.Result != "" && (!failuresOnly || t.Failed()) {
 			out = append(out, t)
 		}
 	}

@@ -1,0 +1,296 @@
+package testcli
+
+import (
+	"os"
+	"path/filepath"
+	"reflect"
+	"strconv"
+	"testing"
+	"time"
+)
+
+func fileTime(seconds int) time.Time { return time.Now().Add(time.Duration(seconds) * time.Second) }
+
+func TestParseFlags(t *testing.T) {
+	dir := t.TempDir()
+	cfg, why := Parse([]string{
+		"test/a_test.dart", "--no-pub", "-j4", "--name", "a.b", "--name=c", "--plain-name", "x,y",
+		"-t", "a || b", "--exclude-tags=golden", "--fail-fast", "--run-skipped", "--timeout", "2x",
+		"--update-goldens", "--test-randomize-ordering-seed", "7", "-r", "json", "--file-reporter", "json:out/e.json",
+		"--no-test-assets", "--dartgo-verbose", "--dart-define=A=1", "-DB=2", "test",
+	}, dir)
+	if why != "" {
+		t.Fatalf("handed off: %s", why)
+	}
+	want := Config{
+		Paths: []string{"test/a_test.dart", "test"}, Names: []string{"a.b", "c"}, PlainNames: []string{"x,y"},
+		Tags: "a || b", ExcludeTags: "golden", Jobs: 4, UpdateGoldens: true, FailFast: true, RunSkipped: true,
+		Timeout: "2x", Seed: "7", Reporter: "json", FileReporter: "out/e.json", Defines: []string{"A=1", "B=2"},
+		Pub: false, TestAssets: false, Verbose: true,
+	}
+	cfg.Flutter = nil
+	if !reflect.DeepEqual(cfg, want) {
+		t.Fatalf("got  %+v\nwant %+v", cfg, want)
+	}
+}
+
+func TestParseDefaultsAndLongForms(t *testing.T) {
+	cfg, why := Parse([]string{"--concurrency=3", "--exclude-tags", "golden", "--no-fail-fast"}, t.TempDir())
+	if why != "" || cfg.Jobs != 3 || !cfg.Pub || !cfg.TestAssets || cfg.FailFast || cfg.ExcludeTags != "golden" {
+		t.Fatalf("got %+v, %q", cfg, why)
+	}
+}
+
+func TestParseHandsOffWhatItCannotReproduce(t *testing.T) {
+	for _, args := range [][]string{
+		{"--coverage"}, {"--start-paused", "test/a_test.dart"}, {"--platform=chrome"}, {"--machine"},
+		{"-d", "linux"}, {"--wasm"}, {"-h"}, {"--help"}, {"--flavor=x"}, {"--total-shards=2"},
+		{"-r", "github"}, {"-r", "failures-only"}, {"--reporter=nope"}, {"--file-reporter", "expanded:out.txt"}, {"--file-reporter=json:"},
+		{"-j", "0"}, {"-j", "x"}, {"--concurrency="}, {"--tags="}, {"--test-randomize-ordering-seed=x"},
+		{"test/a_test.dart?name=x"}, {"--pub=false"}, {"-v"}, {"--verbose"}, {"-vj4"}, {"--name"}, {"-N", "x"}, {"--bogus"},
+		{"--dart-define-from-file=missing.json"},
+	} {
+		if _, why := Parse(args, t.TempDir()); why == "" {
+			t.Errorf("%v was not handed off", args)
+		}
+	}
+}
+
+func TestParseKeepsOriginalArgumentsMinusDartgoFlags(t *testing.T) {
+	cfg, why := Parse([]string{"--dartgo-results", "r.tsv", "test/a_test.dart", "--dartgo-idle-timeout=5s", "-j2"}, t.TempDir())
+	if why != "" || cfg.Results != "r.tsv" || cfg.IdleTimeout.Seconds() != 5 {
+		t.Fatalf("got %+v, %q", cfg, why)
+	}
+	if want := []string{"test/a_test.dart", "-j2"}; !reflect.DeepEqual(cfg.Flutter, want) {
+		t.Fatalf("flutter args %v, want %v", cfg.Flutter, want)
+	}
+}
+
+func TestParseDoubleDashEndsOptions(t *testing.T) {
+	cfg, why := Parse([]string{"--", "-odd_test.dart"}, t.TempDir())
+	if why != "" || !reflect.DeepEqual(cfg.Paths, []string{"-odd_test.dart"}) {
+		t.Fatalf("got %+v, %q", cfg, why)
+	}
+}
+
+func TestHandOffPreservesOptionValuesAndPaths(t *testing.T) {
+	for _, tc := range []struct{ args, want []string }{
+		{[]string{"--dartgo-compile-only", "--coverage", "test/a_test.dart"}, []string{"--coverage", "test/a_test.dart"}},
+		{[]string{"--coverage", "--", "--dartgo-results", "test/a_test.dart"}, []string{"--coverage", "--", "--dartgo-results", "test/a_test.dart"}},
+		{[]string{"--name", "--dartgo-compile-only", "--coverage"}, []string{"--name", "--dartgo-compile-only", "--coverage"}},
+		{[]string{"-d", "--dartgo-batch", "--dartgo-compile-only"}, []string{"-d", "--dartgo-batch"}},
+		{[]string{"--DartDefines", "--dartgo-batch", "--dartgo-compile-only"}, []string{"--DartDefines", "--dartgo-batch"}},
+		{[]string{"--dartgo-unknown", "test/a_test.dart"}, []string{"--dartgo-unknown", "test/a_test.dart"}},
+	} {
+		cfg, why := Parse(tc.args, t.TempDir())
+		if why == "" || !reflect.DeepEqual(cfg.Flutter, tc.want) {
+			t.Errorf("%q: got argv %q and reason %q; want %q on hand-off", tc.args, cfg.Flutter, why, tc.want)
+		}
+	}
+}
+
+func TestFlutterArgumentSyntax(t *testing.T) {
+	cfg, why := Parse([]string{"--no-pub=true", "-t=slow", "-D=KEY=val"}, t.TempDir())
+	if why != "" || cfg.Pub || cfg.Tags != "=slow" || !reflect.DeepEqual(cfg.Defines, []string{"=KEY=val"}) {
+		t.Fatalf("got %+v, %q", cfg, why)
+	}
+	for _, args := range [][]string{
+		{"-j=2"}, {"--reporter=invalid", "--reporter=json"}, {"--name=two\nlines"},
+		{"test/a_test.dart:42"}, {"test/*_test.dart"}, {"test/[ab]_test.dart"},
+	} {
+		if _, why := Parse(args, t.TempDir()); why == "" {
+			t.Errorf("%q was not handed off", args)
+		}
+	}
+}
+
+func TestRandomSeedIsResolvedOnce(t *testing.T) {
+	cfg, why := Parse([]string{"--test-randomize-ordering-seed=random"}, t.TempDir())
+	if _, err := strconv.ParseUint(cfg.Seed, 10, 32); why != "" || err != nil {
+		t.Fatalf("got %+v, %q", cfg, why)
+	}
+}
+
+func TestDartDefineFromFile(t *testing.T) {
+	dir := t.TempDir()
+	write := func(name, body string) {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("a.json", `{"B": "two", "A": true, "N": 3}`)
+	write("b.json", `{"B": "override"}`)
+	cfg, why := Parse([]string{"--dart-define-from-file=a.json", "--dart-define-from-file", "b.json", "--dart-define=A=cli"}, dir)
+	if why != "" {
+		t.Fatalf("handed off: %s", why)
+	}
+	if want := []string{"B=override", "A=true", "N=3", "A=cli"}; !reflect.DeepEqual(cfg.Defines, want) {
+		t.Fatalf("defines %v, want %v", cfg.Defines, want)
+	}
+	write("env.env", "A=1\n")
+	write("frac.json", `{"F": 1.5}`)
+	write("nest.json", `{"M": {"a": 1}}`)
+	write("trailing.json", `{"A": true} junk`)
+	write("overflow.json", `{"A": 9223372036854775808}`)
+	for _, f := range []string{"env.env", "frac.json", "nest.json", "trailing.json", "overflow.json"} {
+		if _, why := Parse([]string{"--dart-define-from-file", f}, dir); why == "" {
+			t.Errorf("%s was not handed off", f)
+		}
+	}
+}
+
+func TestPubGetNeeded(t *testing.T) {
+	root := t.TempDir()
+	if !pubGetNeeded(root, "3.1.0") {
+		t.Fatal("missing package config must need pub get")
+	}
+	write := func(rel, body string, age int) {
+		p := filepath.Join(root, rel)
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		at := fileTime(age)
+		if err := os.Chtimes(p, at, at); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write("pubspec.yaml", "name: x\n", -100)
+	write("pubspec.lock", "", -50)
+	write(".dart_tool/package_config.json", `{"generator":"pub","packages":[]}`, -50)
+	write(".dart_tool/version", "3.1.0", -50)
+	if pubGetNeeded(root, "3.1.0") {
+		t.Fatal("fresh lockfile and package config must skip pub get")
+	}
+	if !pubGetNeeded(root, "3.2.0") {
+		t.Fatal("a different Flutter version must run pub get")
+	}
+	write("pubspec.yaml", "name: x\n", 0)
+	if !pubGetNeeded(root, "3.1.0") {
+		t.Fatal("a pubspec newer than the lockfile must run pub get")
+	}
+	write(".dart_tool/package_config.json", `{"generator":"melos","packages":[]}`, -200)
+	if pubGetNeeded(root, "3.1.0") {
+		t.Fatal("a package config from another generator must be left alone")
+	}
+	write(".dart_tool/package_config.json", `{"generator":"","packages":[]}`, -200)
+	if pubGetNeeded(root, "3.1.0") {
+		t.Fatal("an explicitly empty generator is still not pub")
+	}
+	write(".dart_tool/package_config.json", `{"packages":[]}`, -200)
+	if !pubGetNeeded(root, "3.1.0") {
+		t.Fatal("an absent generator must not suppress pub get")
+	}
+}
+
+func TestPubspecAssetPaths(t *testing.T) {
+	got := pubspecAssetPaths(`name: x
+dependencies:
+  flutter:
+    sdk: flutter
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/a.png
+    - assets/dir/
+    - path: assets/flavored/
+      flavors:
+        - dev
+    - "assets/quoted.png"  # note
+  fonts:
+    - family: Roboto
+      fonts:
+        - asset: fonts/R.ttf
+          weight: 700
+  shaders:
+    - shaders/x.frag
+other:
+  assets:
+    - not/here
+`)
+	want := []string{"assets/a.png", "assets/dir/", "assets/flavored/", "assets/quoted.png", "fonts/R.ttf", "shaders/x.frag"}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %v\nwant %v", got, want)
+	}
+	flow := pubspecAssetPaths("flutter:\n  assets: [a/, b.png]\n")
+	if !reflect.DeepEqual(flow, []string{"a/", "b.png"}) {
+		t.Fatalf("flow list: %v", flow)
+	}
+}
+
+func TestAssetsFresh(t *testing.T) {
+	root := t.TempDir()
+	put := func(rel, body string, age int) {
+		p := filepath.Join(root, rel)
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		at := fileTime(age)
+		if err := os.Chtimes(p, at, at); err != nil {
+			t.Fatal(err)
+		}
+		old := fileTime(-100)
+		_ = os.Chtimes(filepath.Dir(p), old, old)
+	}
+	put("pubspec.yaml", "name: x\nflutter:\n  assets:\n    - assets/\n", -100)
+	put("pubspec.lock", "", -100)
+	put(".dart_tool/package_config.json", `{"configVersion":2,"packages":[{"name":"x","rootUri":"../","packageUri":"lib/"}]}`, -100)
+	put("assets/a.txt", "a", -100)
+	put("build/unit_test_assets/AssetManifest.bin", "m", -10)
+	put("build/unit_test_assets.dartgo", "key", -10)
+	cache, sdk := filepath.Join(root, "cache"), filepath.Join(root, "sdk")
+	if !assetsFresh(root, "key", cache, sdk) {
+		t.Fatal("up to date assets were rebuilt")
+	}
+	if assetsFresh(root, "other", cache, sdk) {
+		t.Fatal("a different Flutter build must rebuild")
+	}
+	put("assets/a.txt", "changed", 0)
+	if assetsFresh(root, "key", cache, sdk) {
+		t.Fatal("a changed asset must rebuild")
+	}
+	put("assets/a.txt", "a", -100)
+	put("assets/new.txt", "n", 0)
+	if assetsFresh(root, "key", cache, sdk) {
+		t.Fatal("a new asset in a listed directory must rebuild")
+	}
+	os.Remove(filepath.Join(root, "assets", "new.txt"))
+	put("assets/.keep", "", -100)
+	_ = os.Chtimes(filepath.Join(root, "assets"), fileTime(-100), fileTime(-100))
+	if !assetsFresh(root, "key", cache, sdk) {
+		t.Fatal("assets should be fresh again")
+	}
+	put("pubspec.yaml", "name: x\nflutter:\n  assets:\n    - assets/\n", 0)
+	if assetsFresh(root, "key", cache, sdk) {
+		t.Fatal("a changed pubspec must rebuild")
+	}
+	for _, manifest := range []string{
+		"name: x\nflutter: {assets: [assets/]}\n",
+		"name: x\nflutter:\n  assets: [\n    assets/a.txt,\n  ]\n",
+	} {
+		put("pubspec.yaml", manifest, -100)
+		if assetsFresh(root, "key", cache, sdk) {
+			t.Fatalf("an asset declaration we cannot parse must be checked by Flutter: %q", manifest)
+		}
+	}
+	put("pubspec.yaml", "name: x\nflutter:\n  assets:\n    - assets/\n", -100)
+	put("build/test_cache/flavor.txt", "another_flavor", -100)
+	if assetsFresh(root, "key", cache, sdk) {
+		t.Fatal("the unflavored run reused another flavor's bundle")
+	}
+	if err := os.Remove(filepath.Join(root, "build", "test_cache", "flavor.txt")); err != nil {
+		t.Fatal(err)
+	}
+	if !assetsFresh(root, "key", cache, sdk) {
+		t.Fatal("an unflavored bundle should be reusable again")
+	}
+	put("hook/build.dart", "void main() {}", -100)
+	if assetsFresh(root, "key", cache, sdk) {
+		t.Fatal("Flutter must revalidate inputs for native hooks")
+	}
+}
