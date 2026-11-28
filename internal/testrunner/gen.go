@@ -305,6 +305,10 @@ func closure(graphFile string, roots []string) (map[string]bool, error) {
 // rootUri is made absolute against the file it came from. It returns the names
 // it replaced.
 func MergePackageConfig(projectConfig, toolsConfig, out string) (replaced []string, err error) {
+	return mergePackageConfig(projectConfig, toolsConfig, out, true)
+}
+
+func mergePackageConfig(projectConfig, toolsConfig, out string, replace bool) (replaced []string, err error) {
 	pkgs, err := readPackages(projectConfig)
 	if err != nil {
 		return nil, err
@@ -328,7 +332,7 @@ func MergePackageConfig(projectConfig, toolsConfig, out string) (replaced []stri
 		switch {
 		case !have:
 			pkgs = append(pkgs, p)
-		case needed[name] && newerThan(p["rootUri"].(string), pkgs[i]["rootUri"].(string)):
+		case replace && needed[name] && newerThan(p["rootUri"].(string), pkgs[i]["rootUri"].(string)):
 			pkgs[i] = p
 			replaced = append(replaced, name)
 		}

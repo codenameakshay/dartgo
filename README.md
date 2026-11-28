@@ -50,7 +50,7 @@ These flags have the names, abbreviations and defaults of `flutter test`.
 | `paths...` | Test files and directories, relative to the package. |
 | `--name`, `--plain-name` | Repeatable. Passed to package:test in every tester. |
 | `-t, --tags`, `-x, --exclude-tags` | Passed to package:test, so `dart_test.yaml` tag definitions and boolean selectors work as they do in stock. |
-| `-j, --concurrency` | Number of tester processes. Default: half the cores. |
+| `-j, --concurrency` | Number of tester processes, each running one test file at a time, so `-j N` runs N files at once as stock does. Default: half the cores. |
 | `--update-goldens` | |
 | `--fail-fast` | The first failure stops every tester. Which tests had run by then can differ from stock. |
 | `--run-skipped` | |

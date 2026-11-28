@@ -315,7 +315,19 @@ func (r *runner) prepare(ctx context.Context, files []TestFile) error {
 		return err
 	}
 	t := time.Now()
-	err = r.env.Compile(ctx, r.dir, filepath.Join(r.dir, cacheName), r.pc, map[string]string{childSrc: childDill, rootSrc: rootDill}, r.opts.Defines)
+	compile := func() error {
+		return r.env.Compile(ctx, r.dir, filepath.Join(r.dir, cacheName), r.pc, map[string]string{childSrc: childDill, rootSrc: rootDill}, r.opts.Defines)
+	}
+	err = compile()
+	var compileErr *CompileError
+	if errors.As(err, &compileErr) && len(replaced) > 0 && ctx.Err() == nil {
+		if _, mergeErr := mergePackageConfig(projectConfig, filepath.Join(r.env.FlutterRoot, "packages", "flutter_tools", ".dart_tool", "package_config.json"), r.pc, false); mergeErr == nil {
+			if r.opts.Verbose {
+				fmt.Fprintf(r.opts.Err, "compile failed with flutter_tools' copy of %v; retrying with the project's\n", replaced)
+			}
+			err = compile()
+		}
+	}
 	r.report.Compile = time.Since(t)
 	return err
 }
