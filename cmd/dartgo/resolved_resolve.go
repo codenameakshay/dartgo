@@ -25,6 +25,40 @@ func init() {
 				}
 			}
 		}
-		return resolve.ResolveLibrary(lib, units, docImports, inheritance, resolve.NewAnalysisOptions(false, false, false))
+		uris := make([]resolve.UnitURIs, len(files))
+		for i, f := range files {
+			for _, d := range f.Imports {
+				uris[i].Imports = append(uris[i].Imports, configurationURIs(d))
+			}
+			for _, d := range f.Exports {
+				uris[i].Exports = append(uris[i].Exports, configurationURIs(d))
+			}
+		}
+		return resolve.ResolveLibrary(lib, units, uris, docImports, inheritance, resolve.NewAnalysisOptions(false, false, false))
 	}
 }
+
+// configurationURIs is LibraryAnalyzer._resolveUriConfigurations' asDirectiveUri
+// of each configuration of a directive.
+func configurationURIs(d *libgraph.DirectiveState) []model.DirectiveUri {
+	out := make([]model.DirectiveUri, len(d.Configs))
+	for i, u := range d.Configs {
+		switch u.Kind {
+		case libgraph.WithFile:
+			out[i] = model.NewDirectiveUriWithSourceImpl(u.Relative.String(), *u.Rel, configSource{u.File.URIString(), u.File.Path})
+		case libgraph.WithURI:
+			out[i] = model.NewDirectiveUriWithRelativeUriImpl(u.Relative.String(), *u.Rel)
+		case libgraph.WithString:
+			out[i] = model.NewDirectiveUriWithRelativeUriStringImpl(*u.Rel)
+		default:
+			out[i] = model.NewDirectiveUriImpl()
+		}
+	}
+	return out
+}
+
+type configSource struct{ uri, path string }
+
+func (s configSource) Uri() string      { return s.uri }
+func (s configSource) FullName() string { return s.path }
+func (s configSource) Hash() int        { return len(s.uri) }
