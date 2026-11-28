@@ -81,17 +81,17 @@ func (this *superConstructorResolverObj) _constructor(interfaceElement Interface
 		}
 	}
 	_ = handleInitializers
-	for _, fragment := range rtConvSlice[ConstructorFragmentImpl, ConstructorFragment](element.Fragments()) {
+	for _, fragment := range rtConvSlice[ConstructorFragmentImpl, Fragment](element.Fragments()) {
 		var node ASTAstNode = this.f__linker.GetLinkingNode(fragment)
 		if rtIs[ConstructorDeclaration](node) {
-			handleInitializers(node.(ConstructorDeclaration).Initializers())
+			handleInitializers(node.(ConstructorDeclaration).Initializers().Slice())
 		} else if rtIs[PrimaryConstructorDeclaration](node) {
 			{
 				_s214 := node.(PrimaryConstructorDeclaration).Body()
 				_ = _s214
 				if _s214 != nil {
 					var body PrimaryConstructorBody = _s214
-					handleInitializers(body.Initializers())
+					handleInitializers(body.Initializers().Slice())
 				}
 			}
 		}

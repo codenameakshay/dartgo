@@ -141,19 +141,19 @@ const resolutionFields = {
   'PrimaryConstructorBody': [('formalParameterInitializerScope', 'Scope')],
   'Comment': [('nameScope', 'Scope')],
   'ClassDeclaration': [('declaredFragment', 'ClassFragmentImpl'), ('nameScope', 'Scope'), ('bodyScope', 'Scope')],
-  'ClassTypeAlias': [('declaredFragment', 'ClassFragmentImpl')],
+  'ClassTypeAlias': [('declaredFragment', 'ClassFragmentImpl'), ('typeParameterScope', 'Scope')],
   'CompilationUnit': [('declaredFragment', 'LibraryFragmentImpl'), ('nameScope', 'Scope')],
   'ConstructorDeclaration': [('declaredFragment', 'ConstructorFragmentImpl'), ('formalParameterInitializerScope', 'Scope')],
   'EnumConstantDeclaration': [('declaredFragment', 'FieldFragmentImpl')],
   'EnumDeclaration': [('declaredFragment', 'EnumFragmentImpl'), ('nameScope', 'Scope'), ('bodyScope', 'Scope')],
   'ExtensionDeclaration': [('declaredFragment', 'ExtensionFragmentImpl'), ('nameScope', 'Scope'), ('bodyScope', 'Scope')],
   'ExtensionTypeDeclaration': [('declaredFragment', 'ExtensionTypeFragmentImpl'), ('nameScope', 'Scope'), ('bodyScope', 'Scope')],
-  'FieldFormalParameter': [('declaredFragment', 'FormalParameterFragmentImpl')],
-  'RegularFormalParameter': [('declaredFragment', 'FormalParameterFragmentImpl')],
-  'SuperFormalParameter': [('declaredFragment', 'FormalParameterFragmentImpl')],
+  'FieldFormalParameter': [('declaredFragment', 'FormalParameterFragmentImpl'), ('scope', 'Scope')],
+  'RegularFormalParameter': [('declaredFragment', 'FormalParameterFragmentImpl'), ('scope', 'Scope')],
+  'SuperFormalParameter': [('declaredFragment', 'FormalParameterFragmentImpl'), ('scope', 'Scope')],
   'FunctionDeclaration': [('declaredFragment', 'ExecutableFragmentImpl'), ('nameScope', 'Scope')],
   'FunctionExpression': [('declaredFragment', 'ExecutableFragmentImpl')],
-  'MethodDeclaration': [('declaredFragment', 'ExecutableFragmentImpl'), ('nameScope', 'Scope')],
+  'MethodDeclaration': [('declaredFragment', 'ExecutableFragmentImpl'), ('nameScope', 'Scope'), ('typeParameterScope', 'Scope')],
   'FunctionTypeAlias': [('declaredFragment', 'TypeAliasFragmentImpl')],
   'GenericTypeAlias': [('declaredFragment', 'TypeAliasFragmentImpl'), ('nameScope', 'Scope')],
   'GenericFunctionType': [('declaredFragment', 'GenericFunctionTypeFragmentImpl'), ('type', 'TypeImpl'), ('nameScope', 'Scope')],
@@ -166,11 +166,14 @@ const resolutionFields = {
   'ImportPrefixReference': [('element', 'Element')],
   'SimpleIdentifier': [('element', 'Element')],
   'LibraryDirective': [('element', 'LibraryElement')],
+  'ExportDirective': [('libraryExport', 'LibraryExportImpl')],
+  'ImportDirective': [('libraryImport', 'LibraryImportImpl')],
+  'PartDirective': [('partInclude', 'PartIncludeImpl')],
 };
 
 // Accessors the category interfaces of those nodes share.
 const resolutionCategories = {
-  'FormalParameter': ['DeclaredFragment() model.FormalParameterFragmentImpl', 'SetDeclaredFragment(model.FormalParameterFragmentImpl)'],
+  'FormalParameter': ['DeclaredFragment() model.FormalParameterFragmentImpl', 'SetDeclaredFragment(model.FormalParameterFragmentImpl)', 'Scope() model.Scope', 'SetScope(model.Scope)'],
   'TypeAnnotation': ['Type() model.TypeImpl', 'SetType(model.TypeImpl)'],
 };
 
