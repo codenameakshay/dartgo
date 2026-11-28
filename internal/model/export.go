@@ -31,11 +31,11 @@ func (this *exportEntryObj) Reference() ExportableReference { return this.f_refe
 func (this *exportEntryObj) Locations() []ExportLocation    { return this.f_locations }
 func (this *exportEntryObj) SetLocations(v []ExportLocation) {
 	rtAssertMutable(this.self)
-	this.f_locations = v
+	this.f_locations = rtClip(v)
 }
 func init_ExportEntry(this *exportEntryObj, self ExportEntry, locations []ExportLocation, name string, reference ExportableReference) {
 	this.self = self
-	this.f_locations = locations
+	this.f_locations = rtClip(locations)
 	this.f_name = name
 	this.f_reference = reference
 }

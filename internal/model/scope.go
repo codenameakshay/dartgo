@@ -515,7 +515,7 @@ func (this *libraryDeclarationsObj) is__GettersAndSetters()         {}
 func (this *libraryDeclarationsObj) Extensions() []ExtensionElement { return this.f_extensions }
 func (this *libraryDeclarationsObj) SetExtensions(v []ExtensionElement) {
 	rtAssertMutable(this.self)
-	this.f_extensions = v
+	this.f_extensions = rtClip(v)
 }
 func init_LibraryDeclarations(this *libraryDeclarationsObj, self LibraryDeclarations, library LibraryElementImpl) {
 	this.self = self
@@ -534,7 +534,7 @@ func init_LibraryDeclarations(this *libraryDeclarationsObj, self LibraryDeclarat
 		this.self._addGetter(DynamicElementImpl_instance)
 		this.self._addGetter(NeverElementImpl_instance)
 	}
-	this.f_extensions = rtCopy(this.f_extensions)
+	this.f_extensions = rtClip(rtCopy(this.f_extensions))
 }
 
 func NewLibraryDeclarations(library LibraryElementImpl) LibraryDeclarations {
@@ -989,14 +989,14 @@ func (this *prefixScopeObj) Parent() PrefixScope                  { return this.
 func (this *prefixScopeObj) _importElements() []LibraryImportImpl { return this.f__importElements }
 func (this *prefixScopeObj) set_importElements(v []LibraryImportImpl) {
 	rtAssertMutable(this.self)
-	this.f__importElements = v
+	this.f__importElements = rtClip(v)
 }
 func (this *prefixScopeObj) _importedLibraries() []LibraryElementImpl {
 	return this.f__importedLibraries
 }
 func (this *prefixScopeObj) set_importedLibraries(v []LibraryElementImpl) {
 	rtAssertMutable(this.self)
-	this.f__importedLibraries = v
+	this.f__importedLibraries = rtClip(v)
 }
 func (this *prefixScopeObj) _getters() map[string]Element { return this.f__getters }
 func (this *prefixScopeObj) set_getters(v map[string]Element) {
