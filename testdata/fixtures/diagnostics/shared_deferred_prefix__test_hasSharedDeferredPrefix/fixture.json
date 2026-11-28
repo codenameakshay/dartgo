@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/shared_deferred_prefix_test.dart",
+ "class": "SharedDeferredPrefixTest",
+ "test": "test_hasSharedDeferredPrefix",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 33,
+     "length": 8,
+     "code": "diag.sharedDeferredPrefix",
+     "message": "The prefix of a deferred import can't be used in other import directives."
+    }
+   ]
+  }
+ }
+}

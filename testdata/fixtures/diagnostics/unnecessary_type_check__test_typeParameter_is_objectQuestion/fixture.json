@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/unnecessary_type_check_test.dart",
+ "class": "UnnecessaryTypeCheckTrueTest",
+ "test": "test_typeParameter_is_objectQuestion",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 19,
+     "length": 12,
+     "code": "diag.unnecessaryTypeCheckTrue",
+     "message": "Unnecessary type check; the result is always 'true'."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/mismatched_annotation_on_struct_field_test.dart",
+ "class": "MismatchedAnnotationOnStructFieldTest",
+ "test": "test_double_on_int",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 52,
+     "length": 9,
+     "code": "diag.mismatchedAnnotationOnStructField",
+     "message": "The annotation doesn't match the declared type of the field."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/expected_one_list_type_arguments_test.dart",
+ "class": "ExpectedOneListTypeArgumentsTest",
+ "test": "test_two_type_arguments",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 11,
+     "length": 10,
+     "code": "diag.expectedOneListTypeArguments",
+     "message": "List literals require one type argument or none, but 2 found."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/ambiguous_set_or_map_literal_test.dart",
+ "class": "AmbiguousSetOrMapLiteralBothTest",
+ "test": "test_setAndMap_nullable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 48,
+     "length": 16,
+     "code": "diag.ambiguousSetOrMapLiteralBoth",
+     "message": "The literal can't be either a map or a set because it contains at least one literal map entry or a spread operator spreading a 'Map', and at least one element which is neither of these."
+    }
+   ]
+  }
+ }
+}

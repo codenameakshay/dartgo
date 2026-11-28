@@ -1,0 +1,2 @@
+@Deprecated.implement()
+void f() {}

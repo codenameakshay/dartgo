@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/conflicting_constructor_and_static_method_test.dart",
+ "class": "ConflictingConstructorAndStaticMethodTest",
+ "test": "test_class_factoryHead_static",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 20,
+     "length": 3,
+     "code": "diag.conflictingConstructorAndStaticMethod",
+     "message": "'foo' can't be used to name both a constructor and a static method in this class."
+    }
+   ]
+  }
+ }
+}

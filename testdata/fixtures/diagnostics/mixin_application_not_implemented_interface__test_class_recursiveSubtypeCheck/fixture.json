@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/mixin_application_not_implemented_interface_test.dart",
+ "class": "MixinApplicationNotImplementedInterfaceTest",
+ "test": "test_class_recursiveSubtypeCheck",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 1,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 96,
+     "length": 15,
+     "code": "diag.conflictingGenericInterfaces",
+     "message": "The class '_LocalDirectory' can't implement both 'ForwardingFileSystemEntity<_LocalDirectory, ioDirectory>' and 'ForwardingFileSystemEntity<Directory, ioDirectory>' because the type arguments are different."
+    },
+    {
+     "offset": 96,
+     "length": 15,
+     "code": "diag.unusedElement",
+     "message": "The declaration '_LocalDirectory' isn't referenced."
+    }
+   ]
+  }
+ }
+}

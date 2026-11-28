@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/assignment_to_final_local_test.dart",
+ "class": "AssignmentToFinalLocalTest",
+ "test": "test_patternVariable_final",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 30,
+     "length": 1,
+     "code": "diag.assignmentToFinalLocal",
+     "message": "The final variable 'a' can only be set once."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/non_type_as_type_argument_test.dart",
+ "class": "NonTypeAsTypeArgumentTest",
+ "test": "test_issue54388",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 62,
+     "length": 1,
+     "code": "diag.nonTypeAsTypeArgument",
+     "message": "The name 'A' isn't a type, so it can't be used as a type argument."
+    }
+   ]
+  }
+ }
+}

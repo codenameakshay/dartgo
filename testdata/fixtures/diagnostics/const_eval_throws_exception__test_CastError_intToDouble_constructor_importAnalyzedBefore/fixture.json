@@ -1,0 +1,23 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/const_eval_throws_exception_test.dart",
+ "class": "ConstEvalThrowsExceptionTest",
+ "test": "test_CastError_intToDouble_constructor_importAnalyzedBefore",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/other.dart",
+   "lib/test.dart"
+  ],
+  "expected": {}
+ }
+}

@@ -1,0 +1,1 @@
+augment enum A {}

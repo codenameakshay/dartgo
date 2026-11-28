@@ -1,0 +1,57 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/const_eval_throws_exception_test.dart",
+ "class": "ConstEvalThrowsExceptionTest",
+ "test": "test_assertInitializer_withMessage_cannotCompute",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 45,
+     "length": 8,
+     "code": "diag.invalidConstant",
+     "message": "Invalid constant value."
+    },
+    {
+     "offset": 45,
+     "length": 8,
+     "code": "diag.constConstructorThrowsException",
+     "message": "Const constructors can't throw exceptions."
+    },
+    {
+     "offset": 54,
+     "length": 3,
+     "code": "diag.deadCode",
+     "message": "Dead code."
+    },
+    {
+     "offset": 70,
+     "length": 10,
+     "code": "diag.constEvalThrowsException",
+     "message": "Evaluation of this constant expression throws an exception.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 28,
+       "length": 28,
+       "message": "The exception is 'The assertion in this constant expression failed.' and occurs here."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

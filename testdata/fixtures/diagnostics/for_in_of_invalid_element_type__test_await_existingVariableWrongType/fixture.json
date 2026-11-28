@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/for_in_of_invalid_element_type_test.dart",
+ "class": "ForInOfInvalidElementTypeTest",
+ "test": "test_await_existingVariableWrongType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 60,
+     "length": 6,
+     "code": "diag.forInOfInvalidElementType",
+     "message": "The type 'Stream<String>' used in the 'for' loop must implement 'Stream' with a type argument that can be assigned to 'int'."
+    }
+   ]
+  }
+ }
+}

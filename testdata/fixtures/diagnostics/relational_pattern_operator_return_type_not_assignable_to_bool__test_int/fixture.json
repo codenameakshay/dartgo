@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/relational_pattern_operator_return_type_not_assignable_to_bool_test.dart",
+ "class": "RelationalPatternOperatorReturnTypeNotAssignableToBoolTest",
+ "test": "test_int",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 67,
+     "length": 1,
+     "code": "diag.relationalPatternOperatorReturnTypeNotAssignableToBool",
+     "message": "The return type of operators used in relational patterns must be assignable to 'bool'."
+    }
+   ]
+  }
+ }
+}

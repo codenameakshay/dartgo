@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/executable_body_test.dart",
+ "class": "ExecutableBodyTest",
+ "test": "test_mixin_method_static_noBody",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 29,
+     "length": 1,
+     "code": "diag.missingFunctionBody",
+     "message": "A function body must be provided."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/non_generative_constructor_test.dart",
+ "class": "NonGenerativeConstructorTest",
+ "test": "test_factory_explicit_primaryConstructor_hasBody",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 93,
+     "length": 13,
+     "code": "diag.nonGenerativeConstructor",
+     "message": "The generative constructor 'A.named()' is expected, but a factory was found."
+    }
+   ]
+  }
+ }
+}

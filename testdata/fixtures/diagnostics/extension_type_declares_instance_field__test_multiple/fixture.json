@@ -1,0 +1,43 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/extension_type_declares_instance_field_test.dart",
+ "class": "ExtensionTypeDeclaresInstanceFieldTest",
+ "test": "test_multiple",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 37,
+     "length": 3,
+     "code": "diag.extensionTypeDeclaresInstanceField",
+     "message": "Extension types can't declare instance fields."
+    },
+    {
+     "offset": 42,
+     "length": 3,
+     "code": "diag.extensionTypeDeclaresInstanceField",
+     "message": "Extension types can't declare instance fields."
+    },
+    {
+     "offset": 47,
+     "length": 5,
+     "code": "diag.extensionTypeDeclaresInstanceField",
+     "message": "Extension types can't declare instance fields."
+    }
+   ]
+  }
+ }
+}

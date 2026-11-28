@@ -1,0 +1,38 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/implements_deferred_class_test.dart",
+ "class": "ImplementsDeferredClassTest",
+ "test": "test_extensionType_implements_extensionType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 67,
+     "length": 3,
+     "code": "diag.implementsDeferredClass",
+     "message": "Classes and mixins can't implement deferred classes."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleImplementsClause",
+   "expected": "ImplementsClause\n  implementsKeyword: implements\n  interfaces\n    NamedType\n      importPrefix: ImportPrefixReference\n        name: a\n        period: .\n        element: <testLibraryFragment>::@prefix::a\n      name: A\n      element: package:test/a.dart::@extensionType::A\n      type: A\n"
+  }
+ ]
+}

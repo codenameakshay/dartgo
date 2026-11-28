@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/illegal_concrete_enum_member_inheritance_test.dart",
+ "class": "IllegalConcreteEnumMemberDeclarationEnumTest",
+ "test": "test_hashCode_getter_fromWith",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 43,
+     "length": 1,
+     "code": "diag.illegalConcreteEnumMemberInheritance",
+     "message": "A concrete instance member named 'hashCode' can't be inherited from 'M' in a class that implements 'Enum'."
+    }
+   ]
+  }
+ }
+}

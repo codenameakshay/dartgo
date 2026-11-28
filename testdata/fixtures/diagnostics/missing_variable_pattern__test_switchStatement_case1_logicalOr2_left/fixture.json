@@ -1,0 +1,44 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/missing_variable_pattern_test.dart",
+ "class": "MissingVariablePatternTest",
+ "test": "test_switchStatement_case1_logicalOr2_left",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 50,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'a' isn't used."
+    },
+    {
+     "offset": 55,
+     "length": 1,
+     "code": "diag.missingVariablePattern",
+     "message": "Variable pattern 'a' is missing in this branch of the logical-or pattern."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleGuardedPattern.pattern",
+   "expected": "LogicalOrPattern\n  leftOperand: DeclaredVariablePattern\n    keyword: final\n    type: NamedType\n      name: int\n      element: dart:core::@class::int\n      type: int\n    name: a\n    declaredFragment: isFinal isPublic a@50\n      element: isFinal isPublic\n        type: int\n    matchedValueType: num\n  operator: ||\n  rightOperand: ConstantPattern\n    expression: IntegerLiteral\n      literal: 2\n      staticType: int\n    matchedValueType: num\n  matchedValueType: num\n"
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/throw_of_invalid_type_test.dart",
+ "class": "ThrowOfInvalidTypeTest",
+ "test": "test_nullable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 20,
+     "length": 1,
+     "code": "diag.throwOfInvalidType",
+     "message": "The type 'int?' of the thrown expression must be assignable to 'Object'."
+    }
+   ]
+  }
+ }
+}

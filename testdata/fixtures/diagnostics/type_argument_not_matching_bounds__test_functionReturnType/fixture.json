@@ -1,0 +1,39 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/type_argument_not_matching_bounds_test.dart",
+ "class": "TypeArgumentNotMatchingBoundsTest",
+ "test": "test_functionReturnType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 48,
+     "length": 1,
+     "code": "diag.typeArgumentNotMatchingBounds",
+     "message": "'B' doesn't conform to the bound 'A' of the type parameter 'E'.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": -1,
+       "length": -1,
+       "message": "[column 1][length 4] The inverted type 'G<B>' is also not regular-bounded, so the type is not well-bounded."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

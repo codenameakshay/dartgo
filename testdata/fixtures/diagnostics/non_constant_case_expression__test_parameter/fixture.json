@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/non_constant_case_expression_test.dart",
+ "class": "NonConstantCaseExpressionTest_Language219",
+ "test": "test_parameter",
+ "language": "2.19",
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 51,
+     "length": 1,
+     "code": "diag.nonConstantCaseExpression",
+     "message": "Case expressions must be constant."
+    }
+   ]
+  }
+ }
+}

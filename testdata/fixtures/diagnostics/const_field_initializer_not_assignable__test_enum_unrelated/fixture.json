@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/const_field_initializer_not_assignable_test.dart",
+ "class": "ConstFieldInitializerNotAssignableTest",
+ "test": "test_enum_unrelated",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 11,
+     "length": 1,
+     "code": "diag.constConstructorFieldTypeMismatch",
+     "message": "In a const constructor, a value of type 'String' can't be assigned to the field 'x', which has type 'int'."
+    },
+    {
+     "offset": 47,
+     "length": 2,
+     "code": "diag.constFieldInitializerNotAssignable",
+     "message": "The initializer type 'String' can't be assigned to the field type 'int' in a const constructor."
+    }
+   ]
+  }
+ }
+}

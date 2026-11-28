@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/const_constructor_param_type_mismatch_test.dart",
+ "class": "ConstConstructorParamTypeMismatchTest",
+ "test": "test_assignable_fieldFormal_typedef",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 116,
+     "length": 3,
+     "code": "diag.argumentTypeNotAssignable",
+     "message": "The argument type 'dynamic Function(dynamic)' can't be assigned to the parameter type 'Int2String'."
+    },
+    {
+     "offset": 116,
+     "length": 3,
+     "code": "diag.constConstructorParamTypeMismatch",
+     "message": "A value of type 'dynamic Function(dynamic)' can't be assigned to a parameter of type 'String Function(int)' in a const constructor."
+    }
+   ]
+  }
+ }
+}

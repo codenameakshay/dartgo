@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/cast_from_null_always_fails_test.dart",
+ "class": "CastFromNullAlwaysFailsTest",
+ "test": "test_Null_nonNullable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 19,
+     "length": 8,
+     "code": "diag.castFromNullAlwaysFails",
+     "message": "This cast always throws an exception because the expression always evaluates to 'null'."
+    }
+   ]
+  }
+ }
+}

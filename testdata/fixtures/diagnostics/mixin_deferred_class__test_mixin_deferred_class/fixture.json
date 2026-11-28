@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/mixin_deferred_class_test.dart",
+ "class": "MixinDeferredClassTest",
+ "test": "test_mixin_deferred_class",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 76,
+     "length": 3,
+     "code": "diag.mixinDeferredClass",
+     "message": "Classes can't mixin deferred classes."
+    },
+    {
+     "offset": 76,
+     "length": 3,
+     "code": "diag.classUsedAsMixin",
+     "message": "The class 'A' can't be used as a mixin because it's neither a mixin class nor a mixin."
+    }
+   ]
+  }
+ }
+}

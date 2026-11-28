@@ -1,0 +1,38 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/mixin_instantiate_test.dart",
+ "class": "MixinInstantiateTest",
+ "test": "test_unnamedConstructor",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 29,
+     "length": 1,
+     "code": "diag.mixinInstantiate",
+     "message": "Mixins can't be instantiated."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleInstanceCreationExpression",
+   "expected": "InstanceCreationExpression\n  keyword: new\n  constructorName: ConstructorName\n    type: NamedType\n      name: M\n      element: <testLibrary>::@mixin::M\n      type: M\n    element: <null>\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticType: M\n"
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/implements_repeated_test.dart",
+ "class": "ImplementsRepeatedTest",
+ "test": "test_class_implements_2times_viaTypeAlias",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 48,
+     "length": 1,
+     "code": "diag.implementsRepeated",
+     "message": "'A' can only be implemented once."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleImplementsClause",
+   "expected": "ImplementsClause\n  implementsKeyword: implements\n  interfaces\n    NamedType\n      name: A\n      element: <testLibrary>::@class::A\n      type: A\n    NamedType\n      name: B\n      element: <testLibrary>::@typeAlias::B\n      type: A\n        alias: <testLibrary>::@typeAlias::B\n"
+  }
+ ]
+}

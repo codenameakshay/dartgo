@@ -1,0 +1,50 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/missing_variable_pattern_test.dart",
+ "class": "MissingVariablePatternTest",
+ "test": "test_ifCase_logicalOr2_both_direct",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 35,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'a' isn't used."
+    },
+    {
+     "offset": 37,
+     "length": 10,
+     "code": "diag.deadCode",
+     "message": "Dead code."
+    },
+    {
+     "offset": 46,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'a' isn't used."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleGuardedPattern.pattern",
+   "expected": "LogicalOrPattern\n  leftOperand: DeclaredVariablePattern\n    keyword: final\n    name: a\n    declaredFragment: isFinal isPublic a@35\n      element: hasImplicitType isFinal isPublic\n        type: int\n    matchedValueType: int\n  operator: ||\n  rightOperand: DeclaredVariablePattern\n    keyword: final\n    name: a\n    declaredFragment: isFinal isPublic a@46\n      element: hasImplicitType isFinal isPublic\n        type: int\n    matchedValueType: int\n  matchedValueType: int\n"
+  }
+ ]
+}

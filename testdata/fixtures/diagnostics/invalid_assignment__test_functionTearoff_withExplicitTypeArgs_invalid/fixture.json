@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_assignment_test.dart",
+ "class": "InvalidAssignmentTest",
+ "test": "test_functionTearoff_withExplicitTypeArgs_invalid",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 45,
+     "length": 6,
+     "code": "diag.invalidAssignment",
+     "message": "A value of type 'void Function(int)' can't be assigned to a variable of type 'void Function(String)'."
+    }
+   ]
+  }
+ }
+}

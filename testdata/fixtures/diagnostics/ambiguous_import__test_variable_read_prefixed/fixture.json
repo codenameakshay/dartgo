@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/ambiguous_import_test.dart",
+ "class": "AmbiguousImportTest",
+ "test": "test_variable_read_prefixed",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 60,
+     "length": 1,
+     "code": "diag.ambiguousImport",
+     "message": "The name 'x' is defined in the libraries 'package:test/a.dart' and 'package:test/b.dart'."
+    }
+   ]
+  }
+ }
+}

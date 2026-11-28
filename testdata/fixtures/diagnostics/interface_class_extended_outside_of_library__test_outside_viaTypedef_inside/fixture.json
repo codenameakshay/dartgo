@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/interface_class_extended_outside_of_library_test.dart",
+ "class": "InterfaceClassExtendedOutsideOfLibraryTest",
+ "test": "test_outside_viaTypedef_inside",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 37,
+     "length": 10,
+     "code": "diag.interfaceClassExtendedOutsideOfLibrary",
+     "message": "The class 'Foo' can't be extended outside of its library because it's an interface class."
+    }
+   ]
+  }
+ }
+}

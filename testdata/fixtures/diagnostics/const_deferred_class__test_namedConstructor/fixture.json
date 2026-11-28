@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/const_deferred_class_test.dart",
+ "class": "ConstDeferredClassTest",
+ "test": "test_namedConstructor",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 65,
+     "length": 5,
+     "code": "diag.constDeferredClass",
+     "message": "Deferred classes can't be created with 'const'."
+    }
+   ]
+  }
+ }
+}

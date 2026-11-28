@@ -1,0 +1,38 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/receiver_of_type_never_test.dart",
+ "class": "InvalidUseOfNeverTest",
+ "test": "test_prefixExpression_never_plusPlus",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 22,
+     "length": 1,
+     "code": "diag.receiverOfTypeNever",
+     "message": "The receiver is of type 'Never', and will never complete with a value."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.prefix('++x')",
+   "expected": "PrefixExpression\n  operator: ++\n  operand: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: null\n  readElement: <testLibrary>::@function::f::@formalParameter::x\n  readType: Never\n  writeElement: <testLibrary>::@function::f::@formalParameter::x\n  writeType: Never\n  element: <null>\n  staticType: Never\n"
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/duplicate_constructor_default_test.dart",
+ "class": "DuplicateConstructorDefaultTest",
+ "test": "test_class_typeName_new_typeName_new",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 23,
+     "length": 5,
+     "code": "diag.duplicateConstructorDefault",
+     "message": "The unnamed constructor is already defined."
+    }
+   ]
+  }
+ }
+}

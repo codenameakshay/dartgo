@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/super_formal_parameter_without_associated_positional_test.dart",
+ "class": "SuperFormalParameterWithoutAssociatedPositionalTest",
+ "test": "test_recovery_noSuperClass_primary",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 25,
+     "length": 1,
+     "code": "diag.extendsNonClass",
+     "message": "Classes can only extend other classes."
+    },
+    {
+     "offset": 38,
+     "length": 13,
+     "code": "diag.undefinedConstructorInInitializer",
+     "message": "The class 'Object' doesn't have a constructor named 'named'."
+    }
+   ]
+  }
+ }
+}

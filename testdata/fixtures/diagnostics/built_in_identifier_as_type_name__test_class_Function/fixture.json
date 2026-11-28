@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/built_in_identifier_as_type_name_test.dart",
+ "class": "BuiltInIdentifierAsTypeNameTest",
+ "test": "test_class_Function",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 6,
+     "length": 8,
+     "code": "diag.builtInIdentifierAsTypeName",
+     "message": "The built-in identifier 'Function' can't be used as a type name."
+    }
+   ]
+  }
+ }
+}

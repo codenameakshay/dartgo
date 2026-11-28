@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/ffi_async_callback_test.dart",
+ "class": "FfiNativeCallableListenersMustReturnVoid",
+ "test": "test_NativeCallable_listener_mustReturnVoid",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 102,
+     "length": 1,
+     "code": "diag.mustReturnVoid",
+     "message": "The return type of the function passed to 'NativeCallable.listener' must be 'void' rather than 'Int32'."
+    }
+   ]
+  }
+ }
+}

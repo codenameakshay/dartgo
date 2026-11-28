@@ -1,0 +1,39 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/executable_body_test.dart",
+ "class": "ExecutableBodyTest",
+ "test": "test_topLevel_getter_hasBody_augmentation_hasBody",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 18,
+     "length": 7,
+     "code": "diag.functionAlreadyComplete",
+     "message": "The augmentation can't provide a body because the function or member is already complete.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 8,
+       "length": 3,
+       "message": "The complete declaration is here."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

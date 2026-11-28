@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/ffi_array_test.dart",
+ "class": "InlineArrayTest",
+ "test": "test_multi_negativeDimension",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 74,
+     "length": 2,
+     "code": "diag.nonPositiveArrayDimension",
+     "message": "Array dimensions must be positive numbers."
+    }
+   ]
+  }
+ }
+}

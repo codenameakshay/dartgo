@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/return_of_invalid_type_test.dart",
+ "class": "ReturnOfInvalidTypeTest",
+ "test": "test_function_syncStar",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 24,
+     "length": 2,
+     "code": "diag.returnInGenerator",
+     "message": "Can't return a value from a generator function that uses the 'async*' or 'sync*' modifier."
+    }
+   ]
+  }
+ }
+}

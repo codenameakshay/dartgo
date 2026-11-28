@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/static_access_to_instance_member_test.dart",
+ "class": "StaticAccessToInstanceMemberTest",
+ "test": "test_propertyAccess_field",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 34,
+     "length": 1,
+     "code": "diag.staticAccessToInstanceMember",
+     "message": "Instance member 'f' can't be accessed using static access."
+    }
+   ]
+  }
+ }
+}

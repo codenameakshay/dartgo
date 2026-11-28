@@ -1,0 +1,46 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/referenced_before_declaration_test.dart",
+ "class": "ReferencedBeforeDeclarationTest",
+ "test": "test_hideInSwitchDefault_local",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 62,
+     "length": 1,
+     "code": "diag.referencedBeforeDeclaration",
+     "message": "Local variable 'v' can't be referenced before it is declared.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 75,
+       "length": 1,
+       "message": "The declaration of 'v' is here."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.simple('v;')",
+   "expected": "SimpleIdentifier\n  token: v\n  element: v@75\n  staticType: dynamic\n"
+  }
+ ]
+}

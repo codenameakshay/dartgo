@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/values_declaration_in_enum_test.dart",
+ "class": "ValuesDeclarationInEnumTest",
+ "test": "test_field_static",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 27,
+     "length": 6,
+     "code": "diag.valuesDeclarationInEnum",
+     "message": "A member named 'values' can't be declared in an enum."
+    }
+   ]
+  }
+ }
+}

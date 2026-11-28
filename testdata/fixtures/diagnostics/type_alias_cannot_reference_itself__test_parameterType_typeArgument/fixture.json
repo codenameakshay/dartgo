@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/type_alias_cannot_reference_itself_test.dart",
+ "class": "TypeAliasCannotReferenceItselfTest",
+ "test": "test_parameterType_typeArgument",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 8,
+     "length": 1,
+     "code": "diag.typeAliasCannotReferenceItself",
+     "message": "Typedefs can't reference themselves directly or recursively via another typedef."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/const_variable_augmentation_test.dart",
+ "class": "AugmentsConstantVariableTest",
+ "test": "test_class_staticField_augmentedByGetter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 63,
+     "length": 3,
+     "code": "diag.augmentsConstantVariable",
+     "message": "Const variables can't be augmented."
+    }
+   ]
+  }
+ }
+}

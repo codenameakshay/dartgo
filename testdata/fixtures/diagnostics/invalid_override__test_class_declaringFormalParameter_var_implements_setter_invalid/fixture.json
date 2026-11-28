@@ -1,0 +1,39 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_override_test.dart",
+ "class": "InvalidOverrideTest",
+ "test": "test_class_declaringFormalParameter_var_implements_setter_invalid",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 59,
+     "length": 3,
+     "code": "diag.invalidOverrideSetter",
+     "message": "The setter 'B.foo' ('void Function(int)') isn't a valid override of 'A.foo' ('void Function(num)').",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 25,
+       "length": 3,
+       "message": "The setter being overridden."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

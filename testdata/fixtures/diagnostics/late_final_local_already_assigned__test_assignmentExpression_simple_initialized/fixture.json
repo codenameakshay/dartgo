@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/late_final_local_already_assigned_test.dart",
+ "class": "LateFinalLocalAlreadyAssignedTest",
+ "test": "test_assignmentExpression_simple_initialized",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 35,
+     "length": 1,
+     "code": "diag.lateFinalLocalAlreadyAssigned",
+     "message": "The late final local variable is already assigned."
+    }
+   ]
+  }
+ }
+}

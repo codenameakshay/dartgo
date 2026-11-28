@@ -1,0 +1,51 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/duplicate_definition_test.dart",
+ "class": "DuplicateDefinitionTest",
+ "test": "test_block_patternVariable_localVariable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 18,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'a' isn't used."
+    },
+    {
+     "offset": 32,
+     "length": 1,
+     "code": "diag.duplicateDefinition",
+     "message": "The name 'a' is already defined.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 18,
+       "length": 1,
+       "message": "The first definition of this name."
+      }
+     ]
+    },
+    {
+     "offset": 32,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'a' isn't used."
+    }
+   ]
+  }
+ }
+}

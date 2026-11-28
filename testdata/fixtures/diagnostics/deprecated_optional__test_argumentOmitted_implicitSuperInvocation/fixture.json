@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/deprecated_optional_test.dart",
+ "class": "DeprecatedOptionalTest",
+ "test": "test_argumentOmitted_implicitSuperInvocation",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 73,
+     "length": 1,
+     "code": "diag.deprecatedOptional",
+     "message": "Omitting an argument for the 'p' parameter is deprecated."
+    }
+   ]
+  }
+ }
+}

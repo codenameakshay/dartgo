@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/subtype_of_struct_class_test.dart",
+ "class": "SubtypeOfStructClassInImplementsTest",
+ "test": "test_implements_abi_specific_int",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 216,
+     "length": 19,
+     "code": "diag.baseClassImplementedOutsideOfLibrary",
+     "message": "The class 'AbiSpecificInteger' can't be implemented outside of its library because it's a base class."
+    },
+    {
+     "offset": 216,
+     "length": 19,
+     "code": "diag.subtypeOfStructClassInImplements",
+     "message": "The class 'AbiSpecificInteger4' can't implement 'AbiSpecificInteger1' because 'AbiSpecificInteger1' is a subtype of 'Struct', 'Union', or 'AbiSpecificInteger'."
+    }
+   ]
+  }
+ }
+}

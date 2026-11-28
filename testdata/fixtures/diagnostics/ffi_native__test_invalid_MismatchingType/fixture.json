@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/ffi_native_test.dart",
+ "class": "AddressOfTest",
+ "test": "test_invalid_MismatchingType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 91,
+     "length": 54,
+     "code": "diag.mustBeASubtype",
+     "message": "The type 'Void Function()' must be a subtype of 'Int8 Function()' for 'Native.addressOf'."
+    }
+   ]
+  }
+ }
+}

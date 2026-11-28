@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/label_undefined_test.dart",
+ "class": "LabelUndefinedTest",
+ "test": "test_break",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 8,
+     "length": 2,
+     "code": "diag.unusedLabel",
+     "message": "The label 'x' isn't used."
+    },
+    {
+     "offset": 36,
+     "length": 1,
+     "code": "diag.labelUndefined",
+     "message": "Can't reference an undefined label 'y'."
+    }
+   ]
+  }
+ }
+}

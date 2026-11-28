@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/variable_type_mismatch_test.dart",
+ "class": "VariableTypeMismatchTest",
+ "test": "test_mapLiteral_inferredValueType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 57,
+     "length": 1,
+     "code": "diag.variableTypeMismatch",
+     "message": "A value of type 'Map<int, int>' can't be assigned to a const variable of type 'Map<dynamic, String>'."
+    }
+   ]
+  }
+ }
+}

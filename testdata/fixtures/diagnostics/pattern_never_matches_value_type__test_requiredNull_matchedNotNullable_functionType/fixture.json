@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/pattern_never_matches_value_type_test.dart",
+ "class": "PatternNeverMatchesValueTypeTest",
+ "test": "test_requiredNull_matchedNotNullable_functionType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 41,
+     "length": 4,
+     "code": "diag.patternNeverMatchesValueType",
+     "message": "The matched value type 'void Function()' can never match the required type 'Null'."
+    },
+    {
+     "offset": 49,
+     "length": 2,
+     "code": "diag.deadCode",
+     "message": "Dead code."
+    }
+   ]
+  }
+ }
+}

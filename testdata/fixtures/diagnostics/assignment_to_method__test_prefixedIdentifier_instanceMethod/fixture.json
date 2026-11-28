@@ -1,0 +1,49 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/assignment_to_method_test.dart",
+ "class": "AssignmentToMethodTest",
+ "test": "test_prefixedIdentifier_instanceMethod",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 47,
+     "length": 3,
+     "code": "diag.assignmentToMethod",
+     "message": "Methods can't be assigned a value."
+    },
+    {
+     "offset": 60,
+     "length": 3,
+     "code": "diag.assignmentToMethod",
+     "message": "Methods can't be assigned a value."
+    },
+    {
+     "offset": 74,
+     "length": 3,
+     "code": "diag.assignmentToMethod",
+     "message": "Methods can't be assigned a value."
+    },
+    {
+     "offset": 87,
+     "length": 3,
+     "code": "diag.assignmentToMethod",
+     "message": "Methods can't be assigned a value."
+    }
+   ]
+  }
+ }
+}

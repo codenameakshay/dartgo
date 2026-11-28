@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_annotation_test.dart",
+ "class": "InvalidAnnotationTest",
+ "test": "test_notClass_importWithPrefix",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 35,
+     "length": 19,
+     "code": "diag.invalidAnnotation",
+     "message": "Annotation must be either a const variable reference or const constructor invocation."
+    }
+   ]
+  }
+ }
+}

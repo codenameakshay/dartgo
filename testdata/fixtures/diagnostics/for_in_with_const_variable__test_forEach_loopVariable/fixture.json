@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/for_in_with_const_variable_test.dart",
+ "class": "ForInWithConstVariableTest",
+ "test": "test_forEach_loopVariable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 13,
+     "length": 5,
+     "code": "diag.forInWithConstVariable",
+     "message": "A for-in loop variable can't be a 'const'."
+    }
+   ]
+  }
+ }
+}

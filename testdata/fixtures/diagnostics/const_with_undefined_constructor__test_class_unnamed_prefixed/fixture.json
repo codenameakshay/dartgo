@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/const_with_undefined_constructor_test.dart",
+ "class": "ConstWithUndefinedConstructorTest",
+ "test": "test_class_unnamed_prefixed",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 49,
+     "length": 6,
+     "code": "diag.constWithUndefinedConstructorDefault",
+     "message": "The class 'lib1.A' doesn't have an unnamed constant constructor."
+    }
+   ]
+  }
+ }
+}

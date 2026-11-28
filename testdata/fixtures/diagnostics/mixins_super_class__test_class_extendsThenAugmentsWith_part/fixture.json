@@ -1,0 +1,32 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/mixins_super_class_test.dart",
+ "class": "MixinsSuperClassTest",
+ "test": "test_class_extendsThenAugmentsWith_part",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/a.dart",
+   "lib/b.dart"
+  ],
+  "expected": {
+   "lib/b.dart": [
+    {
+     "offset": 40,
+     "length": 1,
+     "code": "diag.mixinsSuperClass",
+     "message": "'mixin class A' can't be used in both the 'extends' and 'with' clauses."
+    }
+   ]
+  }
+ }
+}

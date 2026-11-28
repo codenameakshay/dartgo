@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/unused_element_test.dart",
+ "class": "UnusedElementTest",
+ "test": "test_parameter_missingName_isNamed_redirectingFactory_source",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 43,
+     "length": 1,
+     "code": "diag.missingIdentifier",
+     "message": "Expected an identifier."
+    },
+    {
+     "offset": 48,
+     "length": 6,
+     "code": "diag.redirectToInvalidFunctionType",
+     "message": "The redirected constructor 'C Function({int? x})' has incompatible parameters with 'C Function({dynamic})'."
+    }
+   ]
+  }
+ }
+}

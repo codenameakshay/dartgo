@@ -1,0 +1,45 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/extension_type_inherited_member_conflict_test.dart",
+ "class": "ExtensionTypeInheritedMemberConflictTest_extension2",
+ "test": "test_conflict",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 109,
+     "length": 1,
+     "code": "diag.extensionTypeInheritedMemberConflict",
+     "message": "The extension type 'B' has more than one distinct member named 'foo' from implemented types.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 35,
+       "length": 3,
+       "message": "Inherited from 'A1'"
+      },
+      {
+       "file": "lib/test.dart",
+       "offset": 82,
+       "length": 3,
+       "message": "Inherited from 'A2'"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

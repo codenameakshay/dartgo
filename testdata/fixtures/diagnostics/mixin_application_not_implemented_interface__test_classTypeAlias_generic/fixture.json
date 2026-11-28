@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/mixin_application_not_implemented_interface_test.dart",
+ "class": "MixinApplicationNotImplementedInterfaceTest",
+ "test": "test_classTypeAlias_generic",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 62,
+     "length": 1,
+     "code": "diag.mixinApplicationNotImplementedInterface",
+     "message": "'M' can't be mixed onto 'A<double>' because 'A<double>' doesn't implement 'A<int>'."
+    }
+   ]
+  }
+ }
+}

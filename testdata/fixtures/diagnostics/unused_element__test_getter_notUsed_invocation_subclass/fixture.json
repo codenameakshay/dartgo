@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/unused_element_test.dart",
+ "class": "UnusedElementTest",
+ "test": "test_getter_notUsed_invocation_subclass",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 35,
+     "length": 2,
+     "code": "diag.unusedElement",
+     "message": "The declaration '_a' isn't referenced."
+    },
+    {
+     "offset": 155,
+     "length": 2,
+     "code": "diag.unusedElement",
+     "message": "The declaration '_a' isn't referenced."
+    }
+   ]
+  }
+ }
+}

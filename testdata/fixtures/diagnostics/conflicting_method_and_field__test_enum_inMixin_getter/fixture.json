@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/conflicting_method_and_field_test.dart",
+ "class": "ConflictingMethodAndFieldTest",
+ "test": "test_enum_inMixin_getter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 61,
+     "length": 3,
+     "code": "diag.conflictingMethodAndField",
+     "message": "Class 'E' can't define method 'foo' and have field 'M.foo' with the same name."
+    }
+   ]
+  }
+ }
+}

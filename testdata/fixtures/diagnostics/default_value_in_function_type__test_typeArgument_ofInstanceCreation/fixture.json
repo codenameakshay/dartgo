@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/default_value_in_function_type_test.dart",
+ "class": "DefaultValueInFunctionTypeTest",
+ "test": "test_typeArgument_ofInstanceCreation",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 1,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 51,
+     "length": 1,
+     "code": "diag.defaultValueInFunctionType",
+     "message": "Parameters in a function type can't have default values."
+    }
+   ]
+  }
+ }
+}

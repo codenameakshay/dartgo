@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/use_of_void_result_test.dart",
+ "class": "UseOfVoidResultTest",
+ "test": "test_prefixExpression_minus_identifier_error",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 19,
+     "length": 1,
+     "code": "diag.uncheckedMethodInvocationOfNullableValue",
+     "message": "The method 'unary-' can't be unconditionally invoked because the receiver can be 'null'."
+    },
+    {
+     "offset": 20,
+     "length": 1,
+     "code": "diag.useOfVoidResult",
+     "message": "This expression has a type of 'void' so its value can't be used."
+    }
+   ]
+  }
+ }
+}

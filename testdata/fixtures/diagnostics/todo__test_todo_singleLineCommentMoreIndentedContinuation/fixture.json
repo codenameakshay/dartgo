@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/todo_test.dart",
+ "class": "TodoTest",
+ "test": "test_todo_singleLineCommentMoreIndentedContinuation",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 14,
+     "length": 61,
+     "code": "diag.todo",
+     "message": "TODO: Implement something that is too long for one line"
+    }
+   ]
+  }
+ }
+}

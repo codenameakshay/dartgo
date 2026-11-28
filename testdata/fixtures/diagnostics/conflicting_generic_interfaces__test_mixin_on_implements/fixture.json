@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/conflicting_generic_interfaces_test.dart",
+ "class": "ConflictingGenericInterfacesTest",
+ "test": "test_mixin_on_implements",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 81,
+     "length": 1,
+     "code": "diag.conflictingGenericInterfaces",
+     "message": "The mixin 'M' can't implement both 'I<int>' and 'I<String>' because the type arguments are different."
+    }
+   ]
+  }
+ }
+}

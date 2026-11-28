@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/augmentation_without_declaration_test.dart",
+ "class": "AugmentationWithoutDeclarationTest",
+ "test": "test_enum_instanceField_augments_staticField_noBody",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 93,
+     "length": 3,
+     "code": "diag.augmentationWithoutDeclaration",
+     "message": "The declaration being augmented doesn't exist."
+    },
+    {
+     "offset": 93,
+     "length": 3,
+     "code": "diag.nonFinalFieldInEnum",
+     "message": "Enums can only declare final fields."
+    }
+   ]
+  }
+ }
+}

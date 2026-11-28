@@ -1,0 +1,38 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/augmentation_type_parameter_count_test.dart",
+ "class": "AugmentationTypeParameterCountTest",
+ "test": "test_class_2_1",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 34,
+     "length": 1,
+     "code": "diag.augmentationTypeParameterCount",
+     "message": "The augmentation must have the same number of type parameters as the declaration."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.classDeclaration('augment class A')",
+   "expected": "ClassDeclaration\n  augmentKeyword: augment\n  classKeyword: class\n  namePart: NameWithTypeParameters\n    typeName: A\n    typeParameters: TypeParameterList\n      leftBracket: <\n      typeParameters\n        TypeParameter\n          name: T\n          declaredFragment: <testLibraryFragment> T@33\n            defaultType: dynamic\n      rightBracket: >\n  body: BlockClassBody\n    leftBracket: {\n    rightBracket: }\n  declaredFragment: <testLibraryFragment> A@31\n"
+  }
+ ]
+}

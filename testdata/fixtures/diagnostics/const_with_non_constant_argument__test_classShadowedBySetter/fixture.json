@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/const_with_non_constant_argument_test.dart",
+ "class": "ConstWithNonConstantArgumentTest",
+ "test": "test_classShadowedBySetter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 94,
+     "length": 3,
+     "code": "diag.undefinedIdentifier",
+     "message": "Undefined name 'Bar'."
+    },
+    {
+     "offset": 94,
+     "length": 3,
+     "code": "diag.constWithNonConstantArgument",
+     "message": "Arguments of a constant creation must be constant expressions."
+    }
+   ]
+  }
+ }
+}

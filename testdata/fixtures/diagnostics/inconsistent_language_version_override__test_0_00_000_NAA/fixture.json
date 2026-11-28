@@ -1,0 +1,33 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/inconsistent_language_version_override_test.dart",
+ "class": "InconsistentLanguageVersionOverrideTest",
+ "test": "test_0_00_000_NAA",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/a.dart",
+   "lib/b.dart",
+   "lib/c.dart"
+  ],
+  "expected": {
+   "lib/a.dart": [
+    {
+     "offset": 5,
+     "length": 8,
+     "code": "diag.inconsistentLanguageVersionOverride",
+     "message": "Parts must have exactly the same language version override as the library."
+    }
+   ]
+  }
+ }
+}

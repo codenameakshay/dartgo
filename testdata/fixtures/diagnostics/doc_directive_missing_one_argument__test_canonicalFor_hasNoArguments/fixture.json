@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/doc_directive_missing_one_argument_test.dart",
+ "class": "DocDirectiveMissingOneArgumentTest",
+ "test": "test_canonicalFor_hasNoArguments",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 4,
+     "length": 16,
+     "code": "diag.docDirectiveMissingOneArgument",
+     "message": "The 'canonicalFor' directive is missing a 'element' argument."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/obsolete_colon_for_default_value_test.dart",
+ "class": "ObsoleteColonForDefaultValueTest",
+ "test": "test_usesColon",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 14,
+     "length": 1,
+     "code": "diag.obsoleteColonForDefaultValue",
+     "message": "Using a colon as the separator before a default value is no longer supported."
+    }
+   ]
+  }
+ }
+}

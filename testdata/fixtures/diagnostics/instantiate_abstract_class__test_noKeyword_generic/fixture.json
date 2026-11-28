@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/instantiate_abstract_class_test.dart",
+ "class": "InstantiateAbstractClassTest",
+ "test": "test_noKeyword_generic",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 1,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 36,
+     "length": 6,
+     "code": "diag.instantiateAbstractClass",
+     "message": "Abstract classes can't be instantiated."
+    }
+   ]
+  }
+ }
+}

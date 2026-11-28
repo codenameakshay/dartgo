@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/inference_failure_on_function_return_type_test.dart",
+ "class": "InferenceFailureOnFunctionReturnTypeTest",
+ "test": "test_classInstanceMethod",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 12,
+     "length": 1,
+     "code": "diag.inferenceFailureOnFunctionReturnType",
+     "message": "The return type of 'f' can't be inferred."
+    }
+   ]
+  }
+ }
+}

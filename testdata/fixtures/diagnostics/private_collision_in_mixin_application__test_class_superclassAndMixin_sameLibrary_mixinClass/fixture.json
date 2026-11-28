@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/private_collision_in_mixin_application_test.dart",
+ "class": "PrivateCollisionInMixinApplicationTest",
+ "test": "test_class_superclassAndMixin_sameLibrary_mixinClass",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 23,
+     "length": 4,
+     "code": "diag.unusedElement",
+     "message": "The declaration '_foo' isn't referenced."
+    },
+    {
+     "offset": 59,
+     "length": 4,
+     "code": "diag.unusedElement",
+     "message": "The declaration '_foo' isn't referenced."
+    }
+   ]
+  }
+ }
+}

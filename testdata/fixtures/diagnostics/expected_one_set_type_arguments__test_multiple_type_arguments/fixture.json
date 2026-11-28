@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/expected_one_set_type_arguments_test.dart",
+ "class": "ExpectedOneSetTypeArgumentsTest",
+ "test": "test_multiple_type_arguments",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 11,
+     "length": 15,
+     "code": "diag.expectedOneSetTypeArguments",
+     "message": "Set literals require one type argument or none, but 3 were found."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/nullable_type_in_catch_clause_test.dart",
+ "class": "NullableTypeInCatchClauseTest",
+ "test": "test_on_typeParameter_nullable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 40,
+     "length": 1,
+     "code": "diag.nullableTypeInCatchClause",
+     "message": "A potentially nullable type can't be used in an 'on' clause because it isn't valid to throw a nullable expression."
+    }
+   ]
+  }
+ }
+}

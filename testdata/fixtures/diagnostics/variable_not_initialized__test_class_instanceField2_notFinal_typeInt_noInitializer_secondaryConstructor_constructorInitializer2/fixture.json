@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/variable_not_initialized_test.dart",
+ "class": "VariableNotInitializedTest",
+ "test": "test_class_instanceField2_notFinal_typeInt_noInitializer_secondaryConstructor_constructorInitializer2",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 46,
+     "length": 2,
+     "code": "diag.fieldInitializedByMultipleInitializers",
+     "message": "The field 'v1' can't be initialized twice in the same constructor."
+    },
+    {
+     "offset": 62,
+     "length": 2,
+     "code": "diag.fieldInitializedByMultipleInitializers",
+     "message": "The field 'v2' can't be initialized twice in the same constructor."
+    }
+   ]
+  }
+ }
+}

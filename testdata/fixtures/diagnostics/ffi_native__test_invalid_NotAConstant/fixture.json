@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/ffi_native_test.dart",
+ "class": "AddressOfTest",
+ "test": "test_invalid_NotAConstant",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 171,
+     "length": 21,
+     "code": "diag.argumentMustBeNative",
+     "message": "Argument to 'Native.addressOf' must be annotated with @Native"
+    }
+   ]
+  }
+ }
+}

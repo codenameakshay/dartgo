@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/non_const_argument_for_const_parameter_test.dart",
+ "class": "ConstAnnotationTest",
+ "test": "test_optionalPositional_noArgument_succeeds",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 37,
+     "length": 11,
+     "code": "diag.experimentalMemberUse",
+     "message": "'mustBeConst' is experimental and could be removed or changed at any time."
+    },
+    {
+     "offset": 78,
+     "length": 11,
+     "code": "diag.experimentalMemberUse",
+     "message": "'mustBeConst' is experimental and could be removed or changed at any time."
+    }
+   ]
+  }
+ }
+}

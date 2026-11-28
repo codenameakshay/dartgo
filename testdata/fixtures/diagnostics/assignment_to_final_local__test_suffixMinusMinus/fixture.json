@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/assignment_to_final_local_test.dart",
+ "class": "AssignmentToFinalLocalTest",
+ "test": "test_suffixMinusMinus",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 14,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'x' isn't used."
+    },
+    {
+     "offset": 23,
+     "length": 1,
+     "code": "diag.assignmentToFinalLocal",
+     "message": "The final variable 'x' can only be set once."
+    }
+   ]
+  }
+ }
+}

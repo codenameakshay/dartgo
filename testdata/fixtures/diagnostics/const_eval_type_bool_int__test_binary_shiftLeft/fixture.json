@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/const_eval_type_bool_int_test.dart",
+ "class": "ConstEvalTypeBoolIntTest",
+ "test": "test_binary_shiftLeft",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 27,
+     "length": 7,
+     "code": "diag.constEvalTypeInt",
+     "message": "In constant expressions, operands of this operator must be of type 'int'."
+    },
+    {
+     "offset": 32,
+     "length": 2,
+     "code": "diag.argumentTypeNotAssignable",
+     "message": "The argument type 'String' can't be assigned to the parameter type 'int'."
+    }
+   ]
+  }
+ }
+}

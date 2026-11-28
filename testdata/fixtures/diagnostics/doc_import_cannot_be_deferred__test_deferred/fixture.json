@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/doc_import_cannot_be_deferred_test.dart",
+ "class": "DocImportCannotBeDeferredTest",
+ "test": "test_deferred",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 27,
+     "length": 8,
+     "code": "diag.docImportCannotBeDeferred",
+     "message": "Doc imports can't be deferred."
+    },
+    {
+     "offset": 39,
+     "length": 4,
+     "code": "diag.docImportCannotHavePrefix",
+     "message": "Doc imports can't have prefixes."
+    }
+   ]
+  }
+ }
+}

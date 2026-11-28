@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/unnecessary_no_such_method_test.dart",
+ "class": "UnnecessaryNoSuchMethodTest",
+ "test": "test_blockBody",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 87,
+     "length": 12,
+     "code": "diag.unnecessaryNoSuchMethod",
+     "message": "Unnecessary 'noSuchMethod' declaration."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_extension_argument_count_test.dart",
+ "class": "InvalidExtensionArgumentCountTest",
+ "test": "test_zero",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 1,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 49,
+     "length": 2,
+     "code": "diag.invalidExtensionArgumentCount",
+     "message": "Extension overrides must have exactly one argument: the value of 'this' in the extension method."
+    }
+   ]
+  }
+ }
+}

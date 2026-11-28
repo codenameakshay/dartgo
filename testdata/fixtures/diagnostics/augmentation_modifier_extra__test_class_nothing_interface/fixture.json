@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/augmentation_modifier_extra_test.dart",
+ "class": "AugmentationModifierExtraTest",
+ "test": "test_class_nothing_interface",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 19,
+     "length": 9,
+     "code": "diag.augmentationModifierExtra",
+     "message": "The augmentation has the 'interface' modifier that the declaration doesn't have."
+    }
+   ]
+  }
+ }
+}

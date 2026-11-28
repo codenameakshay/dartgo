@@ -1,0 +1,39 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/duplicate_field_name_test.dart",
+ "class": "DuplicateFieldName_RecordLiteralTest",
+ "test": "test_duplicated",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 15,
+     "length": 1,
+     "code": "diag.duplicateFieldName",
+     "message": "The field name 'a' is already used in this record.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 9,
+       "length": 1,
+       "message": "The first"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

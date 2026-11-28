@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/subtype_of_final_is_not_base_final_or_sealed_test.dart",
+ "class": "SubtypeOfFinalIsNotBaseFinalOrSealedTest",
+ "test": "test_class_on_outside",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 28,
+     "length": 1,
+     "code": "diag.finalClassUsedAsMixinConstraintOutsideOfLibrary",
+     "message": "The class 'A' can't be used as a mixin superclass constraint outside of its library because it's a final class."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/cast_to_non_type_test.dart",
+ "class": "CastToNonTypeTest",
+ "test": "test_variable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 29,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'x' isn't used."
+    },
+    {
+     "offset": 38,
+     "length": 1,
+     "code": "diag.castToNonType",
+     "message": "The name 'A' isn't a type, so it can't be used in an 'as' expression."
+    }
+   ]
+  }
+ }
+}

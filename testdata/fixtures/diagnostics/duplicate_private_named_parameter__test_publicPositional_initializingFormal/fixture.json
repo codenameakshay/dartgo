@@ -1,0 +1,45 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/duplicate_private_named_parameter_test.dart",
+ "class": "DuplicatePrivateNamedParameterTest",
+ "test": "test_publicPositional_initializingFormal",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 26,
+     "length": 4,
+     "code": "diag.unusedField",
+     "message": "The value of the field '_foo' isn't used."
+    },
+    {
+     "offset": 64,
+     "length": 4,
+     "code": "diag.privateNamedParameterDuplicatePublicName",
+     "message": "The corresponding public name 'foo' is already the name of another parameter.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 44,
+       "length": 3,
+       "message": "The first definition of this name."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

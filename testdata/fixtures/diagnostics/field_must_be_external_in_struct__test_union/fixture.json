@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/field_must_be_external_in_struct_test.dart",
+ "class": "FieldMustBeExternalInStructTest",
+ "test": "test_union",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 67,
+     "length": 1,
+     "code": "diag.fieldMustBeExternalInStruct",
+     "message": "Fields of 'Struct' and 'Union' subclasses must be marked external."
+    }
+   ]
+  }
+ }
+}

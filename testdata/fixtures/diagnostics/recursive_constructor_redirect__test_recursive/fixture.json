@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/recursive_constructor_redirect_test.dart",
+ "class": "RecursiveConstructorRedirectTest",
+ "test": "test_recursive",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 20,
+     "length": 8,
+     "code": "diag.recursiveConstructorRedirect",
+     "message": "Constructors can't redirect to themselves either directly or indirectly."
+    },
+    {
+     "offset": 40,
+     "length": 8,
+     "code": "diag.recursiveConstructorRedirect",
+     "message": "Constructors can't redirect to themselves either directly or indirectly."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/const_constructor_with_field_initialized_by_non_const_test.dart",
+ "class": "ConstConstructorWithFieldInitializedByNonConstTest",
+ "test": "test_class_instanceField_asExpression",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 27,
+     "length": 5,
+     "code": "diag.constConstructorWithFieldInitializedByNonConst",
+     "message": "Can't define the 'const' constructor because the field 'x' is initialized with a non-constant value."
+    }
+   ]
+  }
+ }
+}

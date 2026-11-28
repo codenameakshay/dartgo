@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/type_test_with_undefined_name_test.dart",
+ "class": "TypeTestWithUndefinedNameTest",
+ "test": "test_undefined",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 18,
+     "length": 1,
+     "code": "diag.typeTestWithUndefinedName",
+     "message": "The name 'A' isn't defined, so it can't be used in an 'is' expression."
+    }
+   ]
+  }
+ }
+}

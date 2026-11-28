@@ -1,0 +1,38 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/mixin_declares_constructor_test.dart",
+ "class": "MixinDeclaresConstructorTest",
+ "test": "test_factory_unnamed",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 12,
+     "length": 7,
+     "code": "diag.mixinDeclaresConstructor",
+     "message": "Mixins can't declare constructors."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleMixinDeclaration",
+   "expected": "MixinDeclaration\n  mixinKeyword: mixin\n  name: M\n  body: BlockClassBody\n    leftBracket: {\n    rightBracket: }\n  declaredFragment: <testLibraryFragment> M@6\ninvalidNodes\n  ConstructorDeclarationImpl [12, 35)\n"
+  }
+ ]
+}

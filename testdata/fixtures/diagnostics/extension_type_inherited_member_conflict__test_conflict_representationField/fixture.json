@@ -1,0 +1,45 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/extension_type_inherited_member_conflict_test.dart",
+ "class": "ExtensionTypeInheritedMemberConflictTest_extension2",
+ "test": "test_conflict_representationField",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 81,
+     "length": 1,
+     "code": "diag.extensionTypeInheritedMemberConflict",
+     "message": "The extension type 'C' has more than one distinct member named 'bar' from implemented types.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 24,
+       "length": 3,
+       "message": "Inherited from 'A'"
+      },
+      {
+       "file": "lib/test.dart",
+       "offset": 57,
+       "length": 3,
+       "message": "Inherited from 'B'"
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

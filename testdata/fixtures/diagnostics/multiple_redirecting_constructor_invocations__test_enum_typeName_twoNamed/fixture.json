@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/multiple_redirecting_constructor_invocations_test.dart",
+ "class": "MultipleRedirectingConstructorInvocationsTest",
+ "test": "test_enum_typeName_twoNamed",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 40,
+     "length": 10,
+     "code": "diag.multipleRedirectingConstructorInvocations",
+     "message": "Constructors can have only one 'this' redirection, at most."
+    }
+   ]
+  }
+ }
+}

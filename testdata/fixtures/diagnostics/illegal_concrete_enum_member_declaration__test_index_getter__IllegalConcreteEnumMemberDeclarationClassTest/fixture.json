@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/illegal_concrete_enum_member_declaration_test.dart",
+ "class": "IllegalConcreteEnumMemberDeclarationClassTest",
+ "test": "test_index_getter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 45,
+     "length": 5,
+     "code": "diag.illegalConcreteEnumMemberDeclaration",
+     "message": "A concrete instance member named 'index' can't be declared in a class that implements 'Enum'."
+    }
+   ]
+  }
+ }
+}

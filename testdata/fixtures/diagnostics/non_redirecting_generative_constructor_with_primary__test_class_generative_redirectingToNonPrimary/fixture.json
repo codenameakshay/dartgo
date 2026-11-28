@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/non_redirecting_generative_constructor_with_primary_test.dart",
+ "class": "NonRedirectingGenerativeConstructorWithPrimaryTest",
+ "test": "test_class_generative_redirectingToNonPrimary",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 49,
+     "length": 8,
+     "code": "diag.nonRedirectingGenerativeConstructorWithPrimary",
+     "message": "Classes with primary constructors can't have non-redirecting generative constructors."
+    }
+   ]
+  }
+ }
+}

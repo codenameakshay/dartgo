@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/const_constructor_param_type_mismatch_test.dart",
+ "class": "ConstConstructorParamTypeMismatchTest",
+ "test": "test_notAssignable_fieldFormal_supertype",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 143,
+     "length": 1,
+     "code": "diag.argumentTypeNotAssignable",
+     "message": "The argument type 'A' can't be assigned to the parameter type 'B'."
+    },
+    {
+     "offset": 143,
+     "length": 1,
+     "code": "diag.constConstructorParamTypeMismatch",
+     "message": "A value of type 'A' can't be assigned to a parameter of type 'B' in a const constructor."
+    }
+   ]
+  }
+ }
+}

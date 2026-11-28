@@ -1,0 +1,38 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/subtype_of_base_is_not_base_final_or_sealed_test.dart",
+ "class": "SubtypeOfBaseIsNotBaseFinalOrSealedTest",
+ "test": "test_class_implements_outside_viaLanguage219AndCore",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/a.dart",
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 32,
+     "length": 1,
+     "code": "diag.subtypeOfBaseIsNotBaseFinalOrSealed",
+     "message": "The type 'B' must be 'base', 'final' or 'sealed' because the supertype 'LinkedListEntry' is 'base'."
+    },
+    {
+     "offset": 45,
+     "length": 1,
+     "code": "diag.baseClassImplementedOutsideOfLibrary",
+     "message": "The class 'LinkedListEntry' can't be implemented outside of its library because it's a base class."
+    }
+   ]
+  }
+ }
+}

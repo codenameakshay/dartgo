@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/non_constant_default_value_from_deferred_library_test.dart",
+ "class": "NonConstantDefaultValueFromDeferredLibraryTest",
+ "test": "test_nested",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 57,
+     "length": 1,
+     "code": "diag.nonConstantDefaultValueFromDeferredLibrary",
+     "message": "Constant values from a deferred library can't be used as a default parameter value."
+    }
+   ]
+  }
+ }
+}
