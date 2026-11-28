@@ -588,4 +588,45 @@ void _dumpGraph(
     'parts=$parts part-of-name=$partsOfName part-of-uri=$partsOfUri orphan-parts=$orphans '
     'largest-cycles=[${sizes.take(5).join(',')}]\n',
   );
+
+  final analysisRoots = <LibraryFileKind>{};
+  for (final path in analyzed) {
+    final kind = fs.getFileForPath(path).kind;
+    analysisRoots.add(kind.library ?? kind.asLibrary);
+  }
+  if (analysisRoots.length != roots.length) {
+    // Recompute from the full root set, without the legacy traversal order.
+    for (final cycle in ordered) {
+      for (final library in cycle.libraries) {
+        library.internal_setLibraryCycle(null);
+      }
+    }
+    cycles.clear();
+    final sorted = analysisRoots.toList()
+      ..sort((a, b) => a.file.path.compareTo(b.file.path));
+    for (final root in sorted) {
+      collect(root.libraryCycle);
+    }
+    ordered
+      ..clear()
+      ..addAll(cycles)
+      ..sort((a, b) => a.id.compareTo(b.id));
+  }
+  _dumpSchedule(out, ordered);
+}
+
+void _dumpSchedule(StringBuffer out, List<LibraryCycle> cycles) {
+  final index = {for (var i = 0; i < cycles.length; i++) cycles[i]: i};
+  out.write('\n  schedule ${cycles.length}\n');
+  for (var i = 0; i < cycles.length; i++) {
+    final cycle = cycles[i];
+    final deps = cycle.directDependencies.map((d) => index[d]!).join(',');
+    out.write('  step $i deps=[$deps]\n');
+    for (final library in cycle.libraries) {
+      final uri = fileUri(library.file.uri);
+      final recovered = library.recoveredFrom != null;
+      final units = library.files.map((f) => q(fileUri(f.uri))).join(',');
+      out.write('    link $uri recovered=$recovered units=[$units]\n');
+    }
+  }
 }

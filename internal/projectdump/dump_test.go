@@ -69,6 +69,8 @@ func TestDumpFacts(t *testing.T) {
 		"[not-a-library]",
 		"part-of-name name=\"disc_lib\" library=package:prt/disc/l.dart",
 		"exists=false",
+		"link package:prt/orphan_uri_known.dart recovered=true units=[\"package:prt/orphan_uri_known.dart\"]",
+		"link package:prt/lib_a.dart recovered=false units=[\"package:prt/lib_a.dart\",\"package:prt/a_part1.dart\",\"package:prt/nested_part.dart\",\"package:prt/z_order.dart\",\"package:prt/a_order.dart\"",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("dump lacks %q", want)

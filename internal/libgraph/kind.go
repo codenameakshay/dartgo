@@ -79,6 +79,15 @@ func (g *Graph) LibraryOf(f *File) *File {
 	return nil
 }
 
+// AnalysisLibraryOf is the library the driver analyzes for f. An orphan part
+// is analyzed as a library, but other files still cannot import it.
+func (g *Graph) AnalysisLibraryOf(f *File) *File {
+	if lib := g.LibraryOf(f); lib != nil {
+		return lib
+	}
+	return f
+}
+
 // IncludedPart is PartIncludeWithFile.includedPart: the file a part directive includes
 // if it is a part that confirms container.
 func IncludedPart(container *File, d *DirectiveState) *File {
