@@ -143,8 +143,8 @@ const resolutionFields = {
   'ClassDeclaration': [('declaredFragment', 'ClassFragmentImpl'), ('nameScope', 'Scope'), ('bodyScope', 'Scope')],
   'ClassTypeAlias': [('declaredFragment', 'ClassFragmentImpl'), ('typeParameterScope', 'Scope')],
   'CompilationUnit': [('declaredFragment', 'LibraryFragmentImpl'), ('nameScope', 'Scope')],
-  'ConstructorDeclaration': [('declaredFragment', 'ConstructorFragmentImpl'), ('formalParameterInitializerScope', 'Scope')],
-  'EnumConstantDeclaration': [('declaredFragment', 'FieldFragmentImpl')],
+  'ConstructorDeclaration': [('declaredFragment', 'ConstructorFragmentImpl'), ('formalParameterInitializerScope', 'Scope'), ('notInitializedFields', '[]model.FieldElement')],
+  'EnumConstantDeclaration': [('declaredFragment', 'FieldFragmentImpl'), ('constructorElement', 'InternalConstructorElement')],
   'EnumDeclaration': [('declaredFragment', 'EnumFragmentImpl'), ('nameScope', 'Scope'), ('bodyScope', 'Scope')],
   'ExtensionDeclaration': [('declaredFragment', 'ExtensionFragmentImpl'), ('nameScope', 'Scope'), ('bodyScope', 'Scope')],
   'ExtensionTypeDeclaration': [('declaredFragment', 'ExtensionTypeFragmentImpl'), ('nameScope', 'Scope'), ('bodyScope', 'Scope')],
@@ -158,24 +158,83 @@ const resolutionFields = {
   'GenericTypeAlias': [('declaredFragment', 'TypeAliasFragmentImpl'), ('nameScope', 'Scope')],
   'GenericFunctionType': [('declaredFragment', 'GenericFunctionTypeFragmentImpl'), ('type', 'TypeImpl'), ('nameScope', 'Scope')],
   'MixinDeclaration': [('declaredFragment', 'MixinFragmentImpl'), ('nameScope', 'Scope'), ('bodyScope', 'Scope')],
-  'PrimaryConstructorDeclaration': [('declaredFragment', 'ConstructorFragmentImpl')],
+  'PrimaryConstructorDeclaration': [('declaredFragment', 'ConstructorFragmentImpl'), ('notInitializedFields', '[]model.FieldElement')],
   'TypeParameter': [('declaredFragment', 'TypeParameterFragmentImpl')],
   'VariableDeclaration': [('declaredFragment', 'VariableFragmentImpl'), ('initializerScope', 'Scope')],
   'NamedType': [('element', 'Element'), ('type', 'TypeImpl')],
   'RecordTypeAnnotation': [('type', 'TypeImpl')],
   'ImportPrefixReference': [('element', 'Element')],
-  'SimpleIdentifier': [('element', 'Element'), ('staticType', 'TypeImpl')],
+  'SimpleIdentifier': [('element', 'Element'), ('staticType', 'TypeImpl'), ('tearOffTypeArgumentTypes', '[]model.TypeImpl'), ('scopeLookupResult', 'ScopeLookupResult')],
   'SuperConstructorInvocation': [('element', 'ConstructorElementImpl')],
   'LibraryDirective': [('element', 'LibraryElement')],
   'ExportDirective': [('libraryExport', 'LibraryExportImpl')],
   'ImportDirective': [('libraryImport', 'LibraryImportImpl')],
   'PartDirective': [('partInclude', 'PartIncludeImpl')],
+  'AnonymousBlockBody': [('bodyContext', 'any')],
+  'AnonymousMethodInvocation': [('declaredFragment', 'LocalFunctionFragmentImpl')],
+  'AssignedVariablePattern': [('element', 'Element')],
+  'AssignmentExpression': [('element', 'InternalMethodElement')],
+  'BinaryExpression': [('element', 'MethodElement'), ('staticInvokeType', 'FunctionTypeImpl')],
+  'BreakStatement': [('target', 'Node')],
+  'ContinueStatement': [('target', 'Node')],
+  'CatchClauseParameter': [('declaredFragment', 'LocalVariableFragmentImpl')],
+  'Configuration': [('resolvedUri', 'DirectiveUri')],
+  'ConstructorName': [('element', 'InternalConstructorElement')],
+  'DeclaredIdentifier': [('declaredFragment', 'LocalVariableFragmentImpl')],
+  'DeclaredVariablePattern': [('declaredFragment', 'BindPatternVariableFragmentImpl')],
+  'DotShorthandConstructorInvocation': [('element', 'ConstructorElementImpl')],
+  'ExtensionOverride': [('element', 'ExtensionElementImpl'), ('typeArgumentTypes', '[]model.DartType'), ('extendedType', 'TypeImpl')],
+  'ForEachPartsWithPattern': [('variables', '[]model.BindPatternVariableElementImpl')],
+  'FunctionExpressionInvocation': [('element', 'ExecutableElement')],
+  'FunctionReference': [('typeArgumentTypes', '[]model.TypeImpl')],
+  'GuardedPattern': [('variables', '*OrderedMap[model.PatternVariableElementImpl]')],
+  'ImplicitCallReference': [('element', 'MethodElement'), ('typeArgumentTypes', '[]model.DartType')],
+  'IndexExpression': [('element', 'MethodElement')],
+  'Label': [('declaredFragment', 'LabelFragmentImpl')],
+  'LabelReference': [('element', 'LabelElement')],
+  'ListPattern': [('requiredType', 'TypeImpl')],
+  'MapPattern': [('requiredType', 'TypeImpl')],
+  'MethodInvocation': [('methodNameType', 'DartType')],
+  'PatternAssignment': [('patternTypeSchema', 'TypeImpl')],
+  'PatternField': [('element', 'Element')],
+  'PatternVariableDeclaration': [('patternTypeSchema', 'TypeImpl'), ('elements', '[]model.BindPatternVariableElementImpl')],
+  'PostfixExpression': [('element', 'MethodElement')],
+  'PrefixExpression': [('element', 'MethodElement')],
+  'RedirectingConstructorInvocation': [('element', 'ConstructorElementImpl')],
+  'RelationalPattern': [('element', 'MethodElement')],
+  'SetOrMapLiteral': [('resolvedKind', 'SetOrMapKind'), ('contextType', 'InterfaceType')],
 };
+
+// Resolution state of an abstract class or mixin, given to every concrete
+// node that inherits it. A node's own entry above wins on a name clash.
+const resolutionInherited = {
+  'ExpressionImpl': [('staticType', 'TypeImpl')],
+  'InvocationExpressionImpl': [('typeArgumentTypes', '[]model.TypeImpl'), ('staticInvokeType', 'TypeImpl')],
+  'CompoundAssignmentExpressionImpl': [('readElement', 'Element'), ('writeElement', 'Element'), ('readType', 'TypeImpl'), ('writeType', 'TypeImpl')],
+  'DartPatternImpl': [('matchedValueType', 'TypeImpl')],
+  'FunctionBodyImpl': [('localVariableInfo', '*LocalVariableInfo'), ('bodyContext', 'any')],
+  'FormalParameterImpl': [('explicitFragmentType', 'TypeImpl')],
+  'AstNodeWithNameScopeMixin': [('nameScope', 'Scope')],
+};
+
+// Resolution state with hand written accessors (internal/ast/resolution.go).
+const resolutionPrivate = {
+  'ArgumentList': [('correspondingStaticParameters', '[]model.InternalFormalParameterElement')],
+  'SwitchStatement': [('memberGroups', '[]*SwitchStatementCaseGroup')],
+};
+
+// Go type of a resolution field: a bare name is a model type.
+String resType(String t) =>
+    t.contains('.') || t.startsWith('[]') || t.startsWith('*') || const {'Node', 'any', 'SetOrMapKind'}.contains(t) ? t : 'model.$t';
 
 // Accessors the category interfaces of those nodes share.
 const resolutionCategories = {
-  'FormalParameter': ['DeclaredFragment() model.FormalParameterFragmentImpl', 'SetDeclaredFragment(model.FormalParameterFragmentImpl)', 'Scope() model.Scope', 'SetScope(model.Scope)'],
+  'FormalParameter': ['DeclaredFragment() model.FormalParameterFragmentImpl', 'SetDeclaredFragment(model.FormalParameterFragmentImpl)', 'Scope() model.Scope', 'SetScope(model.Scope)', 'ExplicitFragmentType() model.TypeImpl', 'SetExplicitFragmentType(model.TypeImpl)'],
   'TypeAnnotation': ['Type() model.TypeImpl', 'SetType(model.TypeImpl)'],
+  'Expression': ['StaticType() model.TypeImpl', 'SetStaticType(model.TypeImpl)'],
+  'InvocationExpression': ['TypeArgumentTypes() []model.TypeImpl', 'SetTypeArgumentTypes([]model.TypeImpl)', 'StaticInvokeType() model.TypeImpl', 'SetStaticInvokeType(model.TypeImpl)'],
+  'DartPattern': ['MatchedValueType() model.TypeImpl', 'SetMatchedValueType(model.TypeImpl)'],
+  'FunctionBody': ['LocalVariableInfo() *LocalVariableInfo', 'SetLocalVariableInfo(*LocalVariableInfo)', 'BodyContext() any', 'SetBodyContext(any)'],
 };
 
 final problems = <String>[];
@@ -226,6 +285,7 @@ void main(List<String> args) {
 
   final g = Gen();
   g.run();
+  g.genGeneralizing(File(args[0].replaceFirst('lib/src/dart/ast/ast.dart', 'lib/dart/ast/visitor.g.dart')).readAsStringSync());
   if (problems.isNotEmpty) {
     stderr.writeln(problems.toSet().join('\n'));
     exit(1);
@@ -299,7 +359,7 @@ class Gen {
             }
           } else if (dataTypes.containsKey(tn)) {
             p = Prop(name, Kind.data, tn == 'int' && nullable ? '*int' : dataTypes[tn]!, false, settable);
-          } else if (classFor(tn) != null && tn != 'AstNodeImpl') {
+          } else if (classFor(tn) != null && tn != 'AstNodeImpl' && tn != 'AstNode') {
             p = Prop(name, Kind.node, goNodeType(tn), nullable, true);
           }
           if (p != null && !(name == 'parent')) props.add(p);
@@ -519,14 +579,19 @@ import (
     for (final p in props) {
       out.write('\t${p.field} ${p.fieldType}\n');
     }
-    final res = resolutionFields[n] ?? const [];
-    for (final (name, type) in res) {
-      out.write('\t${fieldName(name)} model.$type\n');
+    final res = [...resolutionFields[n] ?? const <(String, String)>[]];
+    for (final l in lineage(cn)) {
+      for (final f in resolutionInherited[l] ?? const <(String, String)>[]) {
+        if (!res.any((r) => r.$1 == f.$1)) res.add(f);
+      }
+    }
+    for (final (name, type) in [...res, ...resolutionPrivate[n] ?? const <(String, String)>[]]) {
+      out.write('\t${fieldName(name)} ${resType(type)}\n');
     }
     out.write('}\n\n');
     for (final (name, type) in res) {
-      out.write('func (n *$n) ${cap(name)}() model.$type { return n.${fieldName(name)} }\n\n');
-      out.write('func (n *$n) Set${cap(name)}(v model.$type) { n.${fieldName(name)} = v }\n\n');
+      out.write('func (n *$n) ${cap(name)}() ${resType(type)} { return n.${fieldName(name)} }\n\n');
+      out.write('func (n *$n) Set${cap(name)}(v ${resType(type)}) { n.${fieldName(name)} = v }\n\n');
     }
 
     // constructor
@@ -552,7 +617,7 @@ import (
     out.write('\treturn n\n}\n\n');
 
     out.write('func (n *$n) NodeKind() NodeKind { return Kind$n }\n\n');
-    out.write('func (n *$n) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }\n\n');
+    out.write('func (n *$n) Accept(visitor any) any { return dispatchVisit(visitor, n) }\n\n');
     out.write('func (n *$n) VisitChildren(visitor any) { visitChildren(visitor, n) }\n\n');
     for (final cat in cats) {
       out.write('func (n *$n) is$cat() {}\n\n');
@@ -715,6 +780,27 @@ import (
   }
 
   void genNewByKind(List<String> names) {}
+
+  // The visit method GeneralizingAstVisitor.visit<X> falls back to, by X.
+  void genGeneralizing(String visitorSrc) {
+    final start = visitorSrc.indexOf('class GeneralizingAstVisitor');
+    final body = visitorSrc.substring(start, visitorSrc.indexOf('\n}\n', start)).replaceAll(RegExp(r'\s+'), ' ');
+    final parents = <String, String>{};
+    for (final m in RegExp(r'R\? visit(\w+)\(\w+ node\) => visit(\w+)\(node\);').allMatches(body)) {
+      parents[m[1]!] = m[2]!;
+    }
+    if (!body.contains('R? visitFunctionDeclaration(FunctionDeclaration node) { if (node.parent is FunctionDeclarationStatement) { return visitNode(node); } return visitCompilationUnitMember(node); }')) {
+      throw 'GeneralizingAstVisitor.visitFunctionDeclaration changed';
+    }
+    parents['FunctionDeclaration'] = 'CompilationUnitMember';
+    final keys = parents.keys.toList()..sort();
+    out.write('// generalizingParent is the method GeneralizingAstVisitor.visit<key> calls.\n');
+    out.write('var generalizingParent = map[string]string{\n');
+    for (final k in keys) {
+      out.write('\t"$k": "${parents[k]}",\n');
+    }
+    out.write('}\n');
+  }
 
   // ---------------------------------------------------------------- test
 
