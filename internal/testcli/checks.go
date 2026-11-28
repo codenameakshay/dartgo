@@ -10,7 +10,7 @@ import (
 	"strings"
 )
 
-var testConfigKeyRE = regexp.MustCompile(`(?m)^([A-Za-z_][\w-]*)[ \t]*:`)
+var testConfigKeyRE = regexp.MustCompile(`(?m)^[ \t]*(?:-\s+)?['"]?([A-Za-z_][\w-]*)['"]?[ \t]*:`)
 var defaultFlavorRE = regexp.MustCompile(`\bdefault-flavor['"]?\s*:`)
 var appVersionRE = regexp.MustCompile(`^\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$`)
 var packageNameRE = regexp.MustCompile(`^[a-z_][a-z_0-9]*$`)
@@ -29,7 +29,7 @@ func manifestSettings(pubspec string, defines []string) (name string, implicit [
 	for _, d := range defines {
 		key, _, _ := strings.Cut(d, "=")
 		switch key {
-		case "FLUTTER_APP_FLAVOR", "FLUTTER_BUILD_NAME", "FLUTTER_BUILD_NUMBER":
+		case "FLUTTER_APP_FLAVOR", "FLUTTER_BUILD_NAME", "FLUTTER_BUILD_NUMBER", "dart.vm.profile", "dart.vm.product":
 			return "", nil, fmt.Errorf("%s is reserved by Flutter", key)
 		}
 		for _, prefix := range []string{
@@ -70,19 +70,41 @@ func manifestSettings(pubspec string, defines []string) (name string, implicit [
 
 var unsupportedConfigKeys = map[string]bool{
 	"platforms": true, "define_platforms": true, "override_platforms": true,
-	"reporter": true, "file_reporters": true, "include": true,
+	"reporter": true, "file_reporters": true, "include": true, "concurrency": true,
 }
 
 // unsupportedTestConfig names the first dart_test.yaml key whose effect the
 // runner does not reproduce.
 func unsupportedTestConfig(root string) string {
+	global, set := os.LookupEnv("DART_TEST_CONFIG")
+	if !set {
+		global = filepath.Join(os.Getenv("HOME"), ".dart_test.yaml")
+	}
+	if !filepath.IsAbs(global) {
+		global = filepath.Join(root, global)
+	}
+	if st, err := os.Stat(global); err == nil && st.Mode().IsRegular() {
+		return "global test configuration"
+	}
 	b, err := os.ReadFile(filepath.Join(root, "dart_test.yaml"))
 	if err != nil {
 		return ""
 	}
+	for _, line := range strings.Split(string(b), "\n") {
+		s := strings.TrimSpace(line)
+		if strings.HasPrefix(s, "--- ") || strings.HasPrefix(s, "---\t") {
+			s = strings.TrimSpace(s[3:])
+		}
+		if strings.HasPrefix(s, "{") {
+			return "dart_test.yaml flow mapping"
+		}
+		if strings.HasPrefix(s, "? ") || strings.HasPrefix(s, "?\t") || s == "?" {
+			return "dart_test.yaml uses an explicit mapping key"
+		}
+	}
 	for _, m := range testConfigKeyRE.FindAllStringSubmatch(string(b), -1) {
 		if unsupportedConfigKeys[m[1]] {
-			return m[1]
+			return "dart_test.yaml sets " + m[1]
 		}
 	}
 	return ""

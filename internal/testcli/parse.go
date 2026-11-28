@@ -14,6 +14,7 @@ import (
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
 )
 
 // Config is a parsed `dartgo test` command line.
@@ -38,13 +39,14 @@ type Config struct {
 	TestAssets     bool
 	Verbose        bool
 
-	Results       string
-	IdleTimeout   time.Duration
-	TesterThreads int
-	Batch         int
-	ChunkSize     int
-	CompileOnly   bool
-	BatchSet      bool
+	Results        string
+	IdleTimeout    time.Duration
+	IdleTimeoutSet bool
+	TesterThreads  int
+	Batch          int
+	ChunkSize      int
+	CompileOnly    bool
+	BatchSet       bool
 
 	// Flutter holds the original arguments without dartgo's own flags, for a hand-off.
 	Flutter []string
@@ -277,7 +279,7 @@ func Parse(args []string, cwd string) (cfg Config, handoff string) {
 		if err != nil {
 			return cfg, "unparsable --dartgo-idle-timeout"
 		}
-		cfg.IdleTimeout = d
+		cfg.IdleTimeout, cfg.IdleTimeoutSet = d, true
 	}
 	if v, ok := last("dartgo-tester-concurrency"); ok {
 		n, err := strconv.Atoi(v)
@@ -351,8 +353,9 @@ func flutterArgs(args []string) []string {
 func flutterValueOption(name string) bool {
 	switch name {
 	case "coverage-path", "coverage-package", "platform", "shard-index", "total-shards",
-		"frontend-server-starter-path", "enable-experiment", "dart-defines", "device-user",
-		"flavor", "dds-port", "device-id", "wrap-column", "packages", "local-engine-src-path",
+		"frontend-server-starter-path", "enable-experiment", "DartDefines", "device-user",
+		"flavor", "dds-port", "device-vmservice-port", "host-vmservice-port", "vm-service-port",
+		"device-id", "wrap-column", "packages", "local-engine-src-path",
 		"local-engine", "local-engine-host", "local-web-sdk", "debug-logs-dir":
 		return true
 	default:
@@ -379,7 +382,7 @@ func resolveDefines(files, defines []string, cwd string) ([]string, string) {
 		if !strings.HasPrefix(strings.TrimSpace(string(b)), "{") {
 			return nil, "--dart-define-from-file with an env file"
 		}
-		if !json.Valid(b) {
+		if !utf8.Valid(b) || !json.Valid(b) {
 			return nil, "unparsable --dart-define-from-file"
 		}
 		dec := json.NewDecoder(bytes.NewReader(b))
@@ -400,10 +403,11 @@ func resolveDefines(files, defines []string, cwd string) ([]string, string) {
 			case bool:
 				text = strconv.FormatBool(v)
 			case json.Number:
-				if strings.ContainsAny(v.String(), ".eE") {
+				n, err := v.Int64()
+				if err != nil {
 					return nil, "--dart-define-from-file with a fractional number"
 				}
-				text = v.String()
+				text = strconv.FormatInt(n, 10)
 			default:
 				return nil, "--dart-define-from-file with a non-scalar value"
 			}

@@ -78,6 +78,7 @@ func TestHandOffPreservesOptionValuesAndPaths(t *testing.T) {
 		{[]string{"--coverage", "--", "--dartgo-results", "test/a_test.dart"}, []string{"--coverage", "--", "--dartgo-results", "test/a_test.dart"}},
 		{[]string{"--name", "--dartgo-compile-only", "--coverage"}, []string{"--name", "--dartgo-compile-only", "--coverage"}},
 		{[]string{"-d", "--dartgo-batch", "--dartgo-compile-only"}, []string{"-d", "--dartgo-batch"}},
+		{[]string{"--DartDefines", "--dartgo-batch", "--dartgo-compile-only"}, []string{"--DartDefines", "--dartgo-batch"}},
 		{[]string{"--dartgo-unknown", "test/a_test.dart"}, []string{"--dartgo-unknown", "test/a_test.dart"}},
 	} {
 		cfg, why := Parse(tc.args, t.TempDir())
@@ -129,7 +130,8 @@ func TestDartDefineFromFile(t *testing.T) {
 	write("frac.json", `{"F": 1.5}`)
 	write("nest.json", `{"M": {"a": 1}}`)
 	write("trailing.json", `{"A": true} junk`)
-	for _, f := range []string{"env.env", "frac.json", "nest.json", "trailing.json"} {
+	write("overflow.json", `{"A": 9223372036854775808}`)
+	for _, f := range []string{"env.env", "frac.json", "nest.json", "trailing.json", "overflow.json"} {
 		if _, why := Parse([]string{"--dart-define-from-file", f}, dir); why == "" {
 			t.Errorf("%s was not handed off", f)
 		}

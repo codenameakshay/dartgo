@@ -100,7 +100,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	}
 	flutter := filepath.Join(env.FlutterRoot, "bin", "flutter")
 	if key := unsupportedTestConfig(root); key != "" {
-		return handOff(cfg, "dart_test.yaml sets "+key, stderr)
+		return handOff(cfg, key, stderr)
 	}
 	if cfg.Pub {
 		version, _ := env.Version["frameworkVersion"].(string)
@@ -151,7 +151,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 
 	opts := testrunner.Options{
 		Root: root, AppName: appName, Paths: cfg.Paths, Jobs: cfg.Jobs, Names: cfg.Names, PlainNames: cfg.PlainNames,
-		Concurrency: cfg.TesterThreads, UpdateGoldens: cfg.UpdateGoldens, IdleTimeout: cfg.IdleTimeout,
+		Concurrency: cfg.TesterThreads, UpdateGoldens: cfg.UpdateGoldens, IdleTimeout: idleTimeout(cfg),
 		ResultsFile: cfg.Results, Verbose: cfg.Verbose, Out: stdout, Err: stderr,
 		Tags: cfg.Tags, ExcludeTags: cfg.ExcludeTags, FailFast: cfg.FailFast, RunSkipped: cfg.RunSkipped,
 		Timeout: cfg.Timeout, IgnoreTimeouts: cfg.IgnoreTimeouts, Seed: cfg.Seed, Defines: append(cfg.Defines, implicitDefines...),
@@ -168,9 +168,6 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	}
 	if opts.Jobs == 0 {
 		opts.Jobs = testrunner.DefaultJobs()
-	}
-	if opts.IdleTimeout == 0 {
-		opts.IdleTimeout = 2 * time.Minute
 	}
 	if cfg.Reporter == "json" {
 		opts.JSON = append(opts.JSON, stdout)
@@ -217,6 +214,13 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		return 79
 	}
 	return 0
+}
+
+func idleTimeout(cfg Config) time.Duration {
+	if cfg.IdleTimeoutSet || cfg.IgnoreTimeouts || cfg.Timeout != "" {
+		return cfg.IdleTimeout
+	}
+	return 2 * time.Minute
 }
 
 func versionKey(env testrunner.Env) string {
