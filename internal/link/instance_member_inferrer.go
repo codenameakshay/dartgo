@@ -261,31 +261,25 @@ func (this *instanceMemberInferrerObj) _inferClass(element InterfaceElementImpl)
 	rtForEach(rtConvSlice[InterfaceTypeImpl, InterfaceType](element.Mixins()), this.self._inferType)
 	rtForEach(rtConvSlice[InterfaceTypeImpl, InterfaceType](element.Interfaces()), this.self._inferType)
 	this.f_currentInterfaceElement = element
-	for _, _cv1 := range element.Fields() {
-		field := any(_cv1).(FieldElementImpl)
+	for _, field := range rtConvSlice[FieldElementImpl, FieldElement](element.Fields()) {
 		this.self._inferAccessorOrField(field, nil, nil)
 	}
-	for _, _cv2 := range element.Getters() {
-		getter := any(_cv2).(GetterElementImpl)
+	for _, getter := range rtConvSlice[GetterElementImpl, GetterElement](element.Getters()) {
 		this.self._inferAccessorOrField(nil, getter, nil)
 	}
-	for _, _cv3 := range element.Setters() {
-		setter := any(_cv3).(SetterElementImpl)
+	for _, setter := range rtConvSlice[SetterElementImpl, SetterElement](element.Setters()) {
 		this.self._inferAccessorOrField(nil, nil, setter)
 	}
-	for _, _cv4 := range element.Methods() {
-		method := any(_cv4).(MethodElementImpl)
+	for _, method := range rtConvSlice[MethodElementImpl, MethodElement](element.Methods()) {
 		this.self._inferExecutable(method)
 	}
-	for _, _cv5 := range element.Constructors() {
-		constructor := any(_cv5).(ConstructorElementImpl)
+	for _, constructor := range rtConvSlice[ConstructorElementImpl, ConstructorElement](element.Constructors()) {
 		this.self._inferConstructor(constructor)
 	}
 }
 
 func (this *instanceMemberInferrerObj) _inferConstructor(constructor ConstructorElementImpl) {
-	for _, _cv6 := range constructor.FormalParameters() {
-		formalParameter := any(_cv6).(FormalParameterElementImpl)
+	for _, formalParameter := range rtConvSlice[FormalParameterElementImpl, FormalParameterElement](constructor.FormalParameters()) {
 		if formalParameter.HasImplicitType() {
 			switch tsv := any(formalParameter).(type) {
 			case FieldFormalParameterElementImpl:

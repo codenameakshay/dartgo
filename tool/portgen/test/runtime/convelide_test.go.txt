@@ -1,0 +1,59 @@
+package rt
+
+import (
+	"fmt"
+	"strings"
+	"testing"
+)
+
+func TestCovariantSlicePreservesPanics(t *testing.T) {
+	type second struct{}
+	tests := []struct {
+		name, want string
+		f          func()
+	}{
+		{"range break", "string", func() {
+			convFirst([]any{1, "bad"}, func() { t.Error("range started before conversion finished") })
+		}},
+		{"index with side effect", "string", func() {
+			convIndex([]any{1, "bad"}, func() int { t.Error("index ran before conversion finished"); return 0 })
+		}},
+		{"length", "string", func() { convLength([]any{1, "bad"}) }},
+		{"nil comparison", "is nil, not int", func() { convIsNil([]any{nil}) }},
+		{"nested", "string", func() { convNested([]any{"bad"}) }},
+		{"nested assertion order", "rt.second", func() { convNestedOrder([]any{1, second{}}) }},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			defer func() {
+				if got := fmt.Sprint(recover()); !strings.Contains(got, tt.want) {
+					t.Errorf("panic = %q, want %q", got, tt.want)
+				}
+			}()
+			tt.f()
+		})
+	}
+}
+
+func TestCovariantSlicePreservesSnapshotAndEmpty(t *testing.T) {
+	s := []any{1, 2}
+	if got := convSum(s, func() { s[1] = 9 }); got != 3 {
+		t.Errorf("range sum = %d, want 3 from the snapshot", got)
+	}
+	if got := convIndex(s, func() int { s[0] = 9; return 0 }); got != 1 {
+		t.Errorf("indexed value = %d, want 1 from the snapshot", got)
+	}
+	if !convIsNil(nil) || convIsNil([]any{}) || convNested(nil) != nil || convNested([]any{}) == nil {
+		t.Error("conversion did not distinguish nil from empty")
+	}
+	if convLiteralNil() != 0 || convShadowedLen([]any{5}) != 6 {
+		t.Error("conversion changed how a length call is evaluated")
+	}
+	s = []any{1, 2}
+	*convAddress(s) = 9
+	copy := convNested(s)
+	copy[0] = 8
+	if s[0] != 1 || copy[1] != 2 {
+		t.Errorf("conversion returned a bad copy: source %v, result %v", s, copy)
+	}
+}

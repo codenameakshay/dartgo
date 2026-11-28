@@ -2059,8 +2059,7 @@ func new_Scope_forLibraries(libraries []LibraryElementImpl, typeParameters []Typ
 	var interfaces *rtOrderedMap[string, InterfaceElementImpl] = rtNewOrderedMap[string, InterfaceElementImpl]()
 	var typeAliases *rtOrderedMap[string, TypeAliasElementImpl] = rtNewOrderedMap[string, TypeAliasElementImpl]()
 	for _, library := range libraries {
-		for _, _cv1 := range library.Classes() {
-			element := any(_cv1).(ClassElementImpl)
+		for _, element := range rtConvSlice[ClassElementImpl, ClassElement](library.Classes()) {
 			{
 				_s590 := element.Name()
 				_ = _s590
@@ -2070,8 +2069,7 @@ func new_Scope_forLibraries(libraries []LibraryElementImpl, typeParameters []Typ
 				}
 			}
 		}
-		for _, _cv2 := range library.Enums() {
-			element := any(_cv2).(EnumElementImpl)
+		for _, element := range rtConvSlice[EnumElementImpl, EnumElement](library.Enums()) {
 			{
 				_s591 := element.Name()
 				_ = _s591
@@ -2081,8 +2079,7 @@ func new_Scope_forLibraries(libraries []LibraryElementImpl, typeParameters []Typ
 				}
 			}
 		}
-		for _, _cv3 := range library.ExtensionTypes() {
-			element := any(_cv3).(ExtensionTypeElementImpl)
+		for _, element := range rtConvSlice[ExtensionTypeElementImpl, ExtensionTypeElement](library.ExtensionTypes()) {
 			{
 				_s592 := element.Name()
 				_ = _s592
@@ -2092,8 +2089,7 @@ func new_Scope_forLibraries(libraries []LibraryElementImpl, typeParameters []Typ
 				}
 			}
 		}
-		for _, _cv4 := range library.Mixins() {
-			element := any(_cv4).(MixinElementImpl)
+		for _, element := range rtConvSlice[MixinElementImpl, MixinElement](library.Mixins()) {
 			{
 				_s593 := element.Name()
 				_ = _s593
@@ -2103,8 +2099,7 @@ func new_Scope_forLibraries(libraries []LibraryElementImpl, typeParameters []Typ
 				}
 			}
 		}
-		for _, _cv5 := range library.TypeAliases() {
-			element := any(_cv5).(TypeAliasElementImpl)
+		for _, element := range rtConvSlice[TypeAliasElementImpl, TypeAliasElement](library.TypeAliases()) {
 			{
 				_s594 := element.Name()
 				_ = _s594

@@ -42,6 +42,9 @@ done
   grep -v '^package ' runtime/portrt.go.txt
 } >"$rt/portrt.go"
 cp test/runtime/ordered_test.go.txt "$rt/ordered_test.go"
+cp test/runtime/convelide_fixture.go.txt "$rt/convelide_fixture.go"
+cp test/runtime/convelide_test.go.txt "$rt/convelide_test.go"
+(cd "$repo" && go run ./tool/portgen/convelide "$rt")
 printf 'module rt\n\ngo 1.24\n' >"$rt/go.mod"
 if ! (cd "$rt" && go test -race ./... >"$tmp/rt.out" 2>&1); then echo "FAIL runtime tests"; head -40 "$tmp/rt.out"; fail=1; fi
 if [ "$fail" = 0 ]; then echo "portgen: $n cases and the runtime tests passed"; fi

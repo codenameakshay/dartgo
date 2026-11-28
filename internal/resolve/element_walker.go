@@ -279,7 +279,7 @@ func init_ElementWalker_forClass(this *elementWalkerObj, self ElementWalker, fra
 			return f.IsOriginDeclaration()
 		}))
 	}()
-	this.f__functions = rtConvSlice[ExecutableFragmentImpl, MethodFragment](fragment.Methods())
+	this.f__functions = rtConvSlice[ExecutableFragmentImpl, MethodFragmentImpl](rtConvSlice[MethodFragmentImpl, MethodFragment](fragment.Methods()))
 	this.f__getters = rtCopy(rtWhere(rtConvSlice[GetterFragmentImpl, GetterFragment](fragment.Getters()), func(f GetterFragmentImpl) bool {
 		return f.IsOriginDeclaration()
 	}))
@@ -320,7 +320,7 @@ func init_ElementWalker_forCompilationUnit(this *elementWalkerObj, self ElementW
 	this.f__enums = rtConvSlice[EnumFragmentImpl, EnumFragment](fragment.Enums())
 	this.f__extensions = rtConvSlice[ExtensionFragmentImpl, ExtensionFragment](fragment.Extensions())
 	this.f__extensionTypes = rtConvSlice[ExtensionTypeFragmentImpl, ExtensionTypeFragment](fragment.ExtensionTypes())
-	this.f__functions = rtConvSlice[ExecutableFragmentImpl, TopLevelFunctionFragment](fragment.Functions())
+	this.f__functions = rtConvSlice[ExecutableFragmentImpl, TopLevelFunctionFragmentImpl](rtConvSlice[TopLevelFunctionFragmentImpl, TopLevelFunctionFragment](fragment.Functions()))
 	this.f__getters = rtCopy(rtWhere(rtConvSlice[GetterFragmentImpl, GetterFragment](fragment.Getters()), func(f GetterFragmentImpl) bool {
 		return f.IsOriginDeclaration()
 	}))
@@ -359,7 +359,7 @@ func init_ElementWalker_forEnum(this *elementWalkerObj, self ElementWalker, frag
 	this.f__constructors = rtCopy(rtWhere(rtConvSlice[ConstructorFragmentImpl, ConstructorFragment](fragment.Constructors()), func(f ConstructorFragmentImpl) bool {
 		return f.IsOriginDeclaration()
 	}))
-	this.f__functions = rtConvSlice[ExecutableFragmentImpl, MethodFragment](fragment.Methods())
+	this.f__functions = rtConvSlice[ExecutableFragmentImpl, MethodFragmentImpl](rtConvSlice[MethodFragmentImpl, MethodFragment](fragment.Methods()))
 	this.f__getters = rtCopy(rtWhere(rtConvSlice[GetterFragmentImpl, GetterFragment](fragment.Getters()), func(f GetterFragmentImpl) bool {
 		return f.IsOriginDeclaration()
 	}))
@@ -421,7 +421,7 @@ func init_ElementWalker_forExtension(this *elementWalkerObj, self ElementWalker,
 	this.f__typeParameterIndex = 0
 	this.f__variableIndex = 0
 	this.f_fragment = fragment
-	this.f__functions = rtConvSlice[ExecutableFragmentImpl, MethodFragment](fragment.Methods())
+	this.f__functions = rtConvSlice[ExecutableFragmentImpl, MethodFragmentImpl](rtConvSlice[MethodFragmentImpl, MethodFragment](fragment.Methods()))
 	this.f__getters = rtCopy(rtWhere(rtConvSlice[GetterFragmentImpl, GetterFragment](fragment.Getters()), func(f GetterFragmentImpl) bool {
 		return f.IsOriginDeclaration()
 	}))
@@ -457,7 +457,7 @@ func init_ElementWalker_forExtensionType(this *elementWalkerObj, self ElementWal
 	this.f__variableIndex = 0
 	this.f_fragment = fragment
 	this.f__constructors = rtConvSlice[ConstructorFragmentImpl, ConstructorFragment](fragment.Constructors())
-	this.f__functions = rtConvSlice[ExecutableFragmentImpl, MethodFragment](fragment.Methods())
+	this.f__functions = rtConvSlice[ExecutableFragmentImpl, MethodFragmentImpl](rtConvSlice[MethodFragmentImpl, MethodFragment](fragment.Methods()))
 	this.f__getters = rtCopy(rtWhere(rtConvSlice[GetterFragmentImpl, GetterFragment](fragment.Getters()), func(f GetterFragmentImpl) bool {
 		return f.IsOriginDeclaration()
 	}))
@@ -520,7 +520,7 @@ func init_ElementWalker_forMixin(this *elementWalkerObj, self ElementWalker, fra
 	this.f__constructors = rtCopy(rtWhere(rtConvSlice[ConstructorFragmentImpl, ConstructorFragment](fragment.Constructors()), func(f ConstructorFragmentImpl) bool {
 		return f.IsOriginDeclaration()
 	}))
-	this.f__functions = rtConvSlice[ExecutableFragmentImpl, MethodFragment](fragment.Methods())
+	this.f__functions = rtConvSlice[ExecutableFragmentImpl, MethodFragmentImpl](rtConvSlice[MethodFragmentImpl, MethodFragment](fragment.Methods()))
 	this.f__getters = rtCopy(rtWhere(rtConvSlice[GetterFragmentImpl, GetterFragment](fragment.Getters()), func(f GetterFragmentImpl) bool {
 		return f.IsOriginDeclaration()
 	}))

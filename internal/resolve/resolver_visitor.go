@@ -1206,11 +1206,11 @@ func (this *resolverVisitorObj) InsertGenericFunctionInstantiation(expression AS
 		return expression.(ASTExpressionImpl)
 	}
 	var staticType TypeImpl = rtAsNil[TypeImpl](expression.(ASTExpressionImpl).StaticType())
-	if !(rtIs[FunctionTypeImpl](staticType)) || (len(staticType.(FunctionTypeImpl).TypeParameters()) == 0) {
+	if !(rtIs[FunctionTypeImpl](staticType)) || (len(rtConvSlice[TypeParameterElementImpl, TypeParameterElement](staticType.(FunctionTypeImpl).TypeParameters())) == 0) {
 		return expression.(ASTExpressionImpl)
 	}
 	var context TypeImpl = this.f_typeSystem.Flatten(contextType).(TypeImpl)
-	if !(rtIs[FunctionTypeImpl](context)) || (len(context.(FunctionTypeImpl).TypeParameters()) > 0) {
+	if !(rtIs[FunctionTypeImpl](context)) || (len(rtConvSlice[TypeParameterElementImpl, TypeParameterElement](context.(FunctionTypeImpl).TypeParameters())) > 0) {
 		return expression.(ASTExpressionImpl)
 	}
 	var typeArgumentTypes []TypeImpl = this.f_typeSystem.InferFunctionTypeInstantiation(context.(FunctionTypeImpl), staticType.(FunctionTypeImpl), this.f_inferenceHelper.DataForTesting(), this.f_diagnosticReporter, expression.(ASTExpressionImpl), true, this.f_inferenceUsingBoundsIsEnabled, expression.(ASTExpressionImpl), this.f_analysisOptions.StrictCasts(), this.f_analysisOptions.StrictInference(), this.f_flowAnalysis.TypeOperations())
@@ -2390,7 +2390,7 @@ func (this *resolverVisitorObj) VisitEnumConstantDeclaration(node EnumConstantDe
 			var arguments EnumConstantArgumentsImpl = rtAsNil[EnumConstantArgumentsImpl](node.Arguments())
 			if arguments != nil {
 				var argumentList ArgumentListImpl = arguments.ArgumentList()
-				argumentList.SetCorrespondingStaticParameters(ResolverVisitor_resolveArgumentsToParameters(argumentList, this.f_diagnosticReporter, nil, rtConvSlice[FormalParameterElement, FormalParameterElement](constructorElement.FormalParameters())))
+				argumentList.SetCorrespondingStaticParameters(ResolverVisitor_resolveArgumentsToParameters(argumentList, this.f_diagnosticReporter, nil, rtConvSlice[FormalParameterElement, InternalFormalParameterElement](rtConvSlice[InternalFormalParameterElement, FormalParameterElement](constructorElement.FormalParameters()))))
 			} else if this.f_definingLibrary.FeatureSet().IsEnabled(Feature_enhanced_enums) {
 				var requiredParameterCount int = len(rtWhere(rtConvSlice[InternalFormalParameterElement, FormalParameterElement](constructorElement.FormalParameters()), func(e InternalFormalParameterElement) bool {
 					return e.IsRequiredPositional()
@@ -3768,7 +3768,7 @@ func (this *resolverVisitorObj) _insertImplicitCallReference(expression ASTExpre
 	context = this.f_typeSystem.Flatten(context).(TypeImpl)
 	var callMethodType FunctionTypeImpl = callMethod.Type().(FunctionTypeImpl)
 	var typeArgumentTypes []DartType
-	if this.self.IsConstructorTearoffsEnabled() && (len(callMethodType.TypeParameters()) > 0) && rtIs[FunctionTypeImpl](context) {
+	if this.self.IsConstructorTearoffsEnabled() && (len(rtConvSlice[TypeParameterElementImpl, TypeParameterElement](callMethodType.TypeParameters())) > 0) && rtIs[FunctionTypeImpl](context) {
 		typeArgumentTypes = rtConvSlice[DartType, TypeImpl](this.f_typeSystem.InferFunctionTypeInstantiation(context.(FunctionTypeImpl), callMethodType, this.f_inferenceHelper.DataForTesting(), this.f_diagnosticReporter, expression, true, this.f_inferenceUsingBoundsIsEnabled, expression, this.f_analysisOptions.StrictCasts(), this.f_analysisOptions.StrictInference(), this.f_flowAnalysis.TypeOperations()))
 		if len(typeArgumentTypes) > 0 {
 			callMethodType = callMethodType.Instantiate(typeArgumentTypes).(FunctionTypeImpl)

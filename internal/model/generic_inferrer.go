@@ -274,7 +274,7 @@ func (this *genericInferrerObj) TryChooseFinalTypes(failAtError bool) []TypeImpl
 				return nil
 			}()
 		}
-		if rtIs[FunctionTypeImpl](inferred) && (len(inferred.(FunctionTypeImpl).TypeParameters()) > 0) && !this.f__genericMetadataIsEnabled && this.f__diagnosticReporter != nil {
+		if rtIs[FunctionTypeImpl](inferred) && (len(rtCheckSlice[TypeParameterElementImpl, TypeParameterElement](inferred.(FunctionTypeImpl).TypeParameters())) > 0) && !this.f__genericMetadataIsEnabled && this.f__diagnosticReporter != nil {
 			if failAtError {
 				func() {
 					if _t294 := InferenceLogWriter(); _t294 != nil {
