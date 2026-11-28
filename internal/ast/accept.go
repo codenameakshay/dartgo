@@ -58,7 +58,13 @@ func dispatchVisit(visitor any, n Node) any {
 		}
 		panic(fmt.Sprintf("%T does not visit %s", visitor, n.NodeKind()))
 	}
-	out := meth.Func.Call([]reflect.Value{reflect.ValueOf(visitor), reflect.ValueOf(n)})
+	in := []reflect.Value{reflect.ValueOf(visitor), reflect.ValueOf(n)}
+	// Visit methods may take more parameters (the resolver's context type), which
+	// Accept passes as their zero values, the analyzer's defaults.
+	for i := 2; i < meth.Type.NumIn(); i++ {
+		in = append(in, reflect.Zero(meth.Type.In(i)))
+	}
+	out := meth.Func.Call(in)
 	if len(out) == 0 {
 		return nil
 	}
