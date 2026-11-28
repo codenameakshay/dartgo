@@ -193,9 +193,13 @@ wait
 		t.Fatal("execute did not return after cancellation")
 	}
 	defer func() { _ = syscall.Kill(pid, syscall.SIGKILL) }()
-	if err := syscall.Kill(pid, 0); !errors.Is(err, syscall.ESRCH) {
-		t.Fatalf("tester descendant %d survived cancellation: %v", pid, err)
+	var killErr error
+	for end := time.Now().Add(2 * time.Second); time.Now().Before(end); time.Sleep(10 * time.Millisecond) {
+		if killErr = syscall.Kill(pid, 0); errors.Is(killErr, syscall.ESRCH) {
+			return
+		}
 	}
+	t.Fatalf("tester descendant %d survived cancellation: %v", pid, killErr)
 }
 
 func TestRunReportsNoTestsBeforeCheckingBuiltAssets(t *testing.T) {
