@@ -165,6 +165,28 @@ func TestPubFailureKeepsExitCodeWithoutRetry(t *testing.T) {
 	}
 }
 
+func TestMissingTestDependencyHandsOffBeforeBuildingAssets(t *testing.T) {
+	calls := fakeFlutterForSetup(t, "exit 99\n")
+	inDir(t, t.TempDir())
+	if err := os.Mkdir(".dart_tool", 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for path, body := range map[string]string{
+		"pubspec.yaml":                   "name: x\n",
+		"smoke_test.dart":                "void main() {}\n",
+		".dart_tool/package_config.json": `{"configVersion":2,"packages":[{"name":"x","rootUri":"../","packageUri":"lib/"}]}`,
+	} {
+		if err := os.WriteFile(path, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	var out, errOut bytes.Buffer
+	if code := Run([]string{"--no-pub", "smoke_test.dart"}, &out, &errOut); code != 42 || len(*calls) != 1 ||
+		!strings.Contains(errOut.String(), "test_api") || strings.Contains(errOut.String(), "building build/unit_test_assets") {
+		t.Fatalf("exit %d, hand-offs %v, stderr %q", code, *calls, errOut.String())
+	}
+}
+
 func TestManifestSettingsMatchFlutterRuntimeInputs(t *testing.T) {
 	name, defs, err := manifestSettings("name: actual_package\nversion: '1.2.3-rc.1+42' # build\n", nil)
 	if err != nil || name != "actual_package" || !reflect.DeepEqual(defs, []string{"FLUTTER_BUILD_NAME=1.2.3-rc.1", "FLUTTER_BUILD_NUMBER=42"}) {
