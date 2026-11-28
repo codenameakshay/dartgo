@@ -27,6 +27,7 @@ type Node struct {
 	List  []*Node
 	Keys  []*Node
 	Vals  []*Node
+	start yposition
 }
 
 // ValueAt is the value of the entry whose key is the string key, or nil.
