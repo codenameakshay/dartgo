@@ -31,6 +31,19 @@ TAG = '//go:build verifyport\n\n'
 HAND = set(os.environ.get('VERIFY_HAND', '').split(',')) - {''}
 
 
+def exported(pkg):
+    names = set()
+    for f in os.listdir(os.path.join(REPO, 'internal', pkg)):
+        if f.endswith('.go') and not f.endswith('_test.go'):
+            src = open(os.path.join(REPO, 'internal', pkg, f)).read()
+            names |= set(re.findall(r'^(?:type|func|var|const) ([A-Z]\w*)', src, re.M))
+            names |= set(re.findall(r'^\t([A-Z]\w*)\b.*=', src, re.M))
+    return names
+
+
+FLOW_NAMES = exported('flow')
+
+
 def convert(s):
     s = s.replace('package verify\n', 'package resolve\n', 1)
     s = rp.convert(s).replace('package resolve\n', 'package verify\n', 1)
@@ -41,7 +54,13 @@ def convert(s):
                   lambda m: {'LocatableDiagnostic': 'vLocatable', 'LocatedDiagnostic': 'vLocated', 'DiagnosticReporter': 'vReporter'}[m.group(1)], body)
     body = body.replace('this.self.droppedDiagnostic', 'droppedDiagnostic')
     body = body.replace('LiterateDiagnosticReporter_report(', 'vReport(')
-    return head + sep + body
+    head += '\n'
+    for pkg in ('ast', 'scanner'):
+        if not re.search(r'(?<![\w.])' + pkg + r'\.', body):
+            head = head.replace('\t"github.com/codenameakshay/dartgo/internal/%s"\n' % pkg, '')
+    if not FLOW_NAMES.intersection(re.findall(r'(?<![\w.])([A-Z]\w*)', body)):
+        head = head.replace('\t. "github.com/codenameakshay/dartgo/internal/flow"\n', '')
+    return head[:-1] + sep + body
 
 
 def main():

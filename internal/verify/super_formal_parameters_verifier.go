@@ -5,10 +5,7 @@
 package verify
 
 import (
-	"github.com/codenameakshay/dartgo/internal/ast"
-	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
-	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
 func VerifySuperFormalParameters(diagnosticReporter vReporter, formalParameterList FormalParameterList, hasExplicitPositionalArguments bool) VerifySuperFormalParametersResult {
@@ -25,8 +22,8 @@ func VerifySuperFormalParameters(diagnosticReporter vReporter, formalParameterLi
 				result.SetPositionalArgumentCount(result.PositionalArgumentCount() + 1)
 				if hasExplicitPositionalArguments {
 					func() Diagnostic {
-						if _t319 := diagnosticReporter; _t319 != nil {
-							vReport(_t319, PositionalSuperFormalParameterWithPositionalArgument.At(parameter.(SuperFormalParameterImpl).Name()))
+						if _t318 := diagnosticReporter; _t318 != nil {
+							vReport(_t318, PositionalSuperFormalParameterWithPositionalArgument.At(parameter.(SuperFormalParameterImpl).Name()))
 							return
 						}
 						return nil

@@ -5,10 +5,8 @@
 package verify
 
 import (
-	"github.com/codenameakshay/dartgo/internal/ast"
 	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
-	"github.com/codenameakshay/dartgo/internal/scanner"
 	"strconv"
 )
 
@@ -52,10 +50,10 @@ func (this *errorDetectionHelpersObj) CheckForArgumentTypeNotAssignableForArgume
 		correspondingParameterType = parameter.Type().(TypeImpl)
 	} else {
 		{
-			_s578 := rtAsNil[ASTAstNodeImpl](argument.Parent())
-			_ = _s578
-			if rtIs[ArgumentListImpl](_s578) && rtIs[FunctionExpressionInvocationImpl](rtAsNil[ASTAstNodeImpl](_s578.(ArgumentListImpl).Parent())) && rtIs[ASTExpression](rtAsNil[ASTAstNodeImpl](_s578.(ArgumentListImpl).Parent()).(FunctionExpressionInvocationImpl).Function().(ASTExpressionImpl)) && ((any(rtAsNil[ASTAstNodeImpl](_s578.(ArgumentListImpl).Parent()).(FunctionExpressionInvocationImpl).Function().(ASTExpressionImpl)).(ASTExpression).StaticType() == DynamicTypeImpl_instance) || (any(rtAsNil[ASTAstNodeImpl](_s578.(ArgumentListImpl).Parent()).(FunctionExpressionInvocationImpl).Function().(ASTExpressionImpl)).(ASTExpression).StaticType() == NeverTypeImpl_instance) || rtIs[InterfaceTypeImpl](any(rtAsNil[ASTAstNodeImpl](_s578.(ArgumentListImpl).Parent()).(FunctionExpressionInvocationImpl).Function().(ASTExpressionImpl)).(ASTExpression).StaticType()) && any(rtAsNil[ASTAstNodeImpl](_s578.(ArgumentListImpl).Parent()).(FunctionExpressionInvocationImpl).Function().(ASTExpressionImpl)).(ASTExpression).StaticType().(InterfaceTypeImpl).IsDartCoreFunction()) {
-				var staticType DartType = any(rtAsNil[ASTAstNodeImpl](_s578.(ArgumentListImpl).Parent()).(FunctionExpressionInvocationImpl).Function().(ASTExpressionImpl)).(ASTExpression).StaticType()
+			_s597 := rtAsNil[ASTAstNodeImpl](argument.Parent())
+			_ = _s597
+			if rtIs[ArgumentListImpl](_s597) && rtIs[FunctionExpressionInvocationImpl](rtAsNil[ASTAstNodeImpl](_s597.(ArgumentListImpl).Parent())) && rtIs[ASTExpression](rtAsNil[ASTAstNodeImpl](_s597.(ArgumentListImpl).Parent()).(FunctionExpressionInvocationImpl).Function().(ASTExpressionImpl)) && ((any(rtAsNil[ASTAstNodeImpl](_s597.(ArgumentListImpl).Parent()).(FunctionExpressionInvocationImpl).Function().(ASTExpressionImpl)).(ASTExpression).StaticType() == DynamicTypeImpl_instance) || (any(rtAsNil[ASTAstNodeImpl](_s597.(ArgumentListImpl).Parent()).(FunctionExpressionInvocationImpl).Function().(ASTExpressionImpl)).(ASTExpression).StaticType() == NeverTypeImpl_instance) || rtIs[InterfaceTypeImpl](any(rtAsNil[ASTAstNodeImpl](_s597.(ArgumentListImpl).Parent()).(FunctionExpressionInvocationImpl).Function().(ASTExpressionImpl)).(ASTExpression).StaticType()) && any(rtAsNil[ASTAstNodeImpl](_s597.(ArgumentListImpl).Parent()).(FunctionExpressionInvocationImpl).Function().(ASTExpressionImpl)).(ASTExpression).StaticType().(InterfaceTypeImpl).IsDartCoreFunction()) {
+				var staticType DartType = any(rtAsNil[ASTAstNodeImpl](_s597.(ArgumentListImpl).Parent()).(FunctionExpressionInvocationImpl).Function().(ASTExpressionImpl)).(ASTExpression).StaticType()
 				_ = staticType
 				correspondingParameterType = DynamicTypeImpl_instance
 			}
@@ -90,8 +88,8 @@ func (this *errorDetectionHelpersObj) CheckForAssignableExpressionAtType(express
 			}
 		}
 		var whyNotPromotedMessages []DiagnosticMessage = this.self.ComputeWhyNotPromotedMessages(expression, func() *rtOrderedMap[SharedTypeView, NonPromotionReason] {
-			if _t579 := whyNotPromoted; _t579 != nil {
-				return _t579()
+			if _t598 := whyNotPromoted; _t598 != nil {
+				return _t598()
 			}
 			return nil
 		}())
@@ -110,8 +108,8 @@ func (this *errorDetectionHelpersObj) CheckForFieldInitializerNotAssignable(init
 		return
 	}
 	var messages []DiagnosticMessage = this.self.ComputeWhyNotPromotedMessages(expression, func() *rtOrderedMap[SharedTypeView, NonPromotionReason] {
-		if _t580 := whyNotPromoted; _t580 != nil {
-			return _t580()
+		if _t599 := whyNotPromoted; _t599 != nil {
+			return _t599()
 		}
 		return nil
 	}())

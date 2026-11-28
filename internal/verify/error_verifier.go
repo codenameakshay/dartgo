@@ -5,10 +5,8 @@
 package verify
 
 import (
-	"github.com/codenameakshay/dartgo/internal/ast"
 	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
-	"github.com/codenameakshay/dartgo/internal/scanner"
 	"strings"
 )
 
@@ -172,8 +170,8 @@ func NewEnclosingExecutableContext_empty() EnclosingExecutableContext {
 
 func (this *enclosingExecutableContextObj) DisplayName() *string {
 	return func() *string {
-		if _t400 := this.f_element; _t400 != nil {
-			return rtPtr(_t400.DisplayName())
+		if _t419 := this.f_element; _t419 != nil {
+			return rtPtr(_t419.DisplayName())
 		}
 		return nil
 	}()
@@ -228,13 +226,13 @@ func (this *enclosingExecutableContextObj) IsSynchronous() bool {
 
 func (this *enclosingExecutableContextObj) ReturnType() TypeImpl {
 	return func() TypeImpl {
-		if _v403 := func() InterfaceTypeImpl {
-			if _v404 := this.f_catchErrorOnErrorReturnType; _v404 != nil {
-				return _v404
+		if _v422 := func() InterfaceTypeImpl {
+			if _v423 := this.f_catchErrorOnErrorReturnType; _v423 != nil {
+				return _v423
 			}
 			return this.f_thenOnErrorReturnType
-		}(); _v403 != nil {
-			return _v403
+		}(); _v422 != nil {
+			return _v422
 		}
 		return this.f_element.ReturnType().(TypeImpl)
 	}()
@@ -242,13 +240,13 @@ func (this *enclosingExecutableContextObj) ReturnType() TypeImpl {
 
 func EnclosingExecutableContext__inFactoryConstructor(element Element) bool {
 	var enclosing Fragment = func() Fragment {
-		if _t405 := func() Fragment {
-			if _t406 := element; _t406 != nil {
-				return _t406.FirstFragment()
+		if _t424 := func() Fragment {
+			if _t425 := element; _t425 != nil {
+				return _t425.FirstFragment()
 			}
 			return nil
-		}(); _t405 != nil {
-			return _t405.EnclosingFragment()
+		}(); _t424 != nil {
+			return _t424.EnclosingFragment()
 		}
 		return nil
 	}()
@@ -263,13 +261,13 @@ func EnclosingExecutableContext__inFactoryConstructor(element Element) bool {
 
 func EnclosingExecutableContext__inStaticMethod(element Element) bool {
 	var enclosing Fragment = func() Fragment {
-		if _t407 := func() Fragment {
-			if _t408 := element; _t408 != nil {
-				return _t408.FirstFragment()
+		if _t426 := func() Fragment {
+			if _t427 := element; _t427 != nil {
+				return _t427.FirstFragment()
 			}
 			return nil
-		}(); _t407 != nil {
-			return _t407.EnclosingFragment()
+		}(); _t426 != nil {
+			return _t426.EnclosingFragment()
 		}
 		return nil
 	}()
@@ -777,13 +775,13 @@ func (this *errorVerifierObj) StrictCasts() bool {
 
 func (this *errorVerifierObj) _isEnclosingClassFfiStruct() bool {
 	var superClass InterfaceElementImpl = func() InterfaceElementImpl {
-		if _t409 := func() InterfaceTypeImpl {
-			if _t410 := this.f__enclosingClass; _t410 != nil {
-				return rtAsNil[InterfaceTypeImpl](_t410.Supertype())
+		if _t428 := func() InterfaceTypeImpl {
+			if _t429 := this.f__enclosingClass; _t429 != nil {
+				return rtAsNil[InterfaceTypeImpl](_t429.Supertype())
 			}
 			return nil
-		}(); _t409 != nil {
-			return _t409.Element().(InterfaceElementImpl)
+		}(); _t428 != nil {
+			return _t428.Element().(InterfaceElementImpl)
 		}
 		return nil
 	}()
@@ -792,13 +790,13 @@ func (this *errorVerifierObj) _isEnclosingClassFfiStruct() bool {
 
 func (this *errorVerifierObj) _isEnclosingClassFfiUnion() bool {
 	var superClass InterfaceElementImpl = func() InterfaceElementImpl {
-		if _t411 := func() InterfaceTypeImpl {
-			if _t412 := this.f__enclosingClass; _t412 != nil {
-				return rtAsNil[InterfaceTypeImpl](_t412.Supertype())
+		if _t430 := func() InterfaceTypeImpl {
+			if _t431 := this.f__enclosingClass; _t431 != nil {
+				return rtAsNil[InterfaceTypeImpl](_t431.Supertype())
 			}
 			return nil
-		}(); _t411 != nil {
-			return _t411.Element().(InterfaceElementImpl)
+		}(); _t430 != nil {
+			return _t430.Element().(InterfaceElementImpl)
 		}
 		return nil
 	}()
@@ -829,8 +827,8 @@ func (this *errorVerifierObj) VisitAnonymousMethodInvocation(node AnonymousMetho
 	var visitRest func()
 	visitRest = func() {
 		func() {
-			if _t413 := rtAsNil[FormalParameterListImpl](node.Parameters()); _t413 != nil {
-				_t413.Accept(this.self)
+			if _t432 := rtAsNil[FormalParameterListImpl](node.Parameters()); _t432 != nil {
+				_t432.Accept(this.self)
 			}
 		}()
 		node.Body().(AnonymousMethodBodyImpl).Accept(this.self)
@@ -846,14 +844,14 @@ func (this *errorVerifierObj) VisitAnonymousMethodInvocation(node AnonymousMetho
 	}
 	_ = visitWithThisContext
 	{
-		_s414 := node.Body().(AnonymousMethodBodyImpl)
-		_ = _s414
-		if rtIs[AnonymousBlockBodyImpl](_s414) {
-			var body AnonymousBlockBodyImpl = _s414.(AnonymousBlockBodyImpl)
+		_s433 := node.Body().(AnonymousMethodBodyImpl)
+		_ = _s433
+		if rtIs[AnonymousBlockBodyImpl](_s433) {
+			var body AnonymousBlockBodyImpl = _s433.(AnonymousBlockBodyImpl)
 			var parent AnonymousMethodInvocationImpl = rtAsNil[ASTAstNodeImpl](body.Parent()).(AnonymousMethodInvocationImpl)
 			var returnType TypeImpl = func() TypeImpl {
-				if _v415 := rtAsNil[TypeImpl](parent.StaticType()); _v415 != nil {
-					return _v415
+				if _v434 := rtAsNil[TypeImpl](parent.StaticType()); _v434 != nil {
+					return _v434
 				}
 				return this.f__typeProvider.DynamicType().(TypeImpl)
 			}()
@@ -967,8 +965,8 @@ func (this *errorVerifierObj) VisitClassDeclaration(node ClassDeclarationImpl) {
 		}
 		this.self._checkForConflictingClassTypeVariableErrorCodes()
 		var superclass NamedTypeImpl = func() NamedTypeImpl {
-			if _t419 := rtAsNil[ExtendsClauseImpl](node.ExtendsClause()); _t419 != nil {
-				return _t419.Superclass()
+			if _t438 := rtAsNil[ExtendsClauseImpl](node.ExtendsClause()); _t438 != nil {
+				return _t438.Superclass()
 			}
 			return nil
 		}()
@@ -986,8 +984,8 @@ func (this *errorVerifierObj) VisitClassDeclaration(node ClassDeclarationImpl) {
 		this.self._checkForConflictingClassMembers(declaredFragment)
 		this.self._checkForNotInitializedFieldDeclarations(declaredFragment, members)
 		this.self._checkForBadFunctionUse(rtAsNil[ImplementsClauseImpl](node.ImplementsClause()), func() NamedTypeImpl {
-			if _t420 := rtAsNil[ExtendsClauseImpl](node.ExtendsClause()); _t420 != nil {
-				return _t420.Superclass()
+			if _t439 := rtAsNil[ExtendsClauseImpl](node.ExtendsClause()); _t439 != nil {
+				return _t439.Superclass()
 			}
 			return nil
 		}(), rtAsNil[WithClauseImpl](node.WithClause()))
@@ -1048,9 +1046,9 @@ func (this *errorVerifierObj) VisitConstructorDeclaration(node ConstructorDeclar
 		var precedingComplete FragmentImpl = fragment.NearestPrecedingCompleteFragment()
 		if precedingComplete != nil {
 			vReport(this.f_diagnosticReporter, ConstructorAlreadyComplete.WithContextMessages(func() []DiagnosticMessage {
-				var _l423 []DiagnosticMessage
+				var _l442 []DiagnosticMessage
 				/*NullAwareElementImpl*/
-				return _l423
+				return _l442
 			}()).At(node.AugmentKeyword()))
 		}
 	}
@@ -1191,8 +1189,8 @@ func (this *errorVerifierObj) VisitExtensionDeclaration(node ExtensionDeclaratio
 	var declaredElement ExtensionElementImpl = declaredFragment.Element().(ExtensionElementImpl)
 	var firstFragment ExtensionFragmentImpl = declaredElement.FirstFragment().(ExtensionFragmentImpl)
 	this.self._checkForAugmentationTypeParameters(rtConvSlice[TypeParameterFragmentImpl, TypeParameterFragment](firstFragment.TypeParameters()), declaredFragment, func() ASTToken {
-		if _v425 := node.Name(); _v425 != nil {
-			return _v425
+		if _v444 := node.Name(); _v444 != nil {
+			return _v444
 		}
 		return node.ExtensionKeyword()
 	}(), rtAsNil[TypeParameterListImpl](node.TypeParameters()))
@@ -1224,8 +1222,8 @@ func (this *errorVerifierObj) VisitExtensionTypeDeclaration(node ExtensionTypeDe
 		this.self._checkForNotInitializedFieldDeclarations(declaredFragment, node.Body().(ClassBodyImpl).Members().Slice())
 		var members NodeListImpl[ClassMemberImpl] = node.Body().(ClassBodyImpl).Members()
 		this.self._checkForRepeatedType(this.f_libraryContext.SetOfImplements(InterfaceElementImplExtension_asElement2(firstFragment)), func() NodeListImpl[NamedTypeImpl] {
-			if _t427 := rtAsNil[ImplementsClauseImpl](node.ImplementsClause()); _t427 != nil {
-				return _t427.Interfaces()
+			if _t446 := rtAsNil[ImplementsClauseImpl](node.ImplementsClause()); _t446 != nil {
+				return _t446.Interfaces()
 			}
 			return nil
 		}(), ImplementsRepeated)
@@ -1258,10 +1256,10 @@ func (this *errorVerifierObj) VisitFieldDeclaration(node FieldDeclarationImpl) {
 				this.self._checkAugmentationWithoutDeclarationForInducedAccessors(variable.Name(), declaredFragment)
 				this.self._checkForAugmentationInducedAccessorsAlreadyComplete(variable.Name(), declaredFragment)
 				{
-					_s428 := rtAsNil[GetterFragmentImpl](declaredFragment.InducedGetter())
-					_ = _s428
-					if _s428 != nil {
-						var inducedGetter GetterFragmentImpl = _s428
+					_s447 := rtAsNil[GetterFragmentImpl](declaredFragment.InducedGetter())
+					_ = _s447
+					if _s447 != nil {
+						var inducedGetter GetterFragmentImpl = _s447
 						this.self._checkForAugmentationReturnTypeMismatch(variable.Name(), inducedGetter, rtAsNil[TypeAnnotationImpl](node.Fields().Type()))
 					}
 				}
@@ -1306,17 +1304,17 @@ func (this *errorVerifierObj) VisitFieldFormalParameter(node FieldFormalParamete
 	this.self._checkForFieldInitializingFormalRedirectingConstructor(node)
 	this.self._checkForTypeAnnotationDeferredClass(node.Type())
 	var element FormalParameterElement = func() FormalParameterElement {
-		if _t429 := rtAsNil[FieldFormalParameterFragment](node.DeclaredFragment()); _t429 != nil {
-			return _t429.Element().(FormalParameterElement)
+		if _t448 := rtAsNil[FieldFormalParameterFragment](node.DeclaredFragment()); _t448 != nil {
+			return _t448.Element().(FormalParameterElement)
 		}
 		return nil
 	}()
 	if rtIs[FieldFormalParameterElement](element) {
 		{
-			_s430 := element.(FieldFormalParameterElement).Field()
-			_ = _s430
-			if _s430 != nil {
-				var field FieldElement = _s430
+			_s449 := element.(FieldFormalParameterElement).Field()
+			_ = _s449
+			if _s449 != nil {
+				var field FieldElement = _s449
 				this.self._checkForAbstractOrExternalFieldConstructorInitializer(node.Name(), field)
 			}
 		}
@@ -1327,8 +1325,8 @@ func (this *errorVerifierObj) VisitFieldFormalParameter(node FieldFormalParamete
 func (this *errorVerifierObj) VisitForEachPartsWithDeclaration(node ForEachPartsWithDeclaration) {
 	var loopVariable DeclaredIdentifier = node.LoopVariable()
 	if this.self._checkForEachParts(node, func() LocalVariableElement {
-		if _t431 := rtAsNil[LocalVariableFragment](loopVariable.DeclaredFragment()); _t431 != nil {
-			return _t431.Element().(LocalVariableElement)
+		if _t450 := rtAsNil[LocalVariableFragment](loopVariable.DeclaredFragment()); _t450 != nil {
+			return _t450.Element().(LocalVariableElement)
 		}
 		return nil
 	}()) {
@@ -1382,16 +1380,16 @@ func (this *errorVerifierObj) VisitFunctionDeclaration(node FunctionDeclarationI
 	this.self._checkForFunctionBodyCompleteness(fragment, node.Name(), node)
 	this.self._checkForAugmentationTypeParameters(rtConvSlice[TypeParameterFragmentImpl, TypeParameterFragment](element.FirstFragment().(ExecutableFragmentImpl).TypeParameters()), fragment, node.Name(), rtAsNil[TypeParameterListImpl](node.FunctionExpression().TypeParameters()))
 	this.self._checkForAugmentationReturnTypeMismatch(func() SyntacticEntity {
-		if _v432 := rtAsNil[TypeAnnotationImpl](node.ReturnType()); _v432 != nil {
-			return _v432
+		if _v451 := rtAsNil[TypeAnnotationImpl](node.ReturnType()); _v451 != nil {
+			return _v451
 		}
 		return node.Name()
 	}(), fragment, rtAsNil[TypeAnnotationImpl](node.ReturnType()))
 	{
-		_s433 := rtAsNil[FormalParameterListImpl](node.FunctionExpression().Parameters())
-		_ = _s433
-		if _s433 != nil {
-			var parameters FormalParameterListImpl = _s433
+		_s452 := rtAsNil[FormalParameterListImpl](node.FunctionExpression().Parameters())
+		_ = _s452
+		if _s452 != nil {
+			var parameters FormalParameterListImpl = _s452
 			this.self._checkForAugmentationFormalParameters(fragment, parameters)
 		}
 	}
@@ -1464,8 +1462,8 @@ func (this *errorVerifierObj) VisitGuardedPattern(node GuardedPatternImpl) {
 		node.Pattern().(DartPatternImpl).Accept(this.self)
 	})
 	func() {
-		if _t434 := rtAsNil[WhenClauseImpl](node.WhenClause()); _t434 != nil {
-			_t434.Accept(this.self)
+		if _t453 := rtAsNil[WhenClauseImpl](node.WhenClause()); _t453 != nil {
+			_t453.Accept(this.self)
 		}
 	}()
 }
@@ -1478,13 +1476,13 @@ func (this *errorVerifierObj) VisitImportDirective(node ImportDirective) {
 	if importElement != nil {
 		this.self._checkForImportInternalLibrary(node, importElement)
 		if func() bool {
-			if _v435 := func() *bool {
-				if _t436 := importElement.Prefix(); _t436 != nil {
-					return rtPtr(_t436.IsDeferred())
+			if _v454 := func() *bool {
+				if _t455 := importElement.Prefix(); _t455 != nil {
+					return rtPtr(_t455.IsDeferred())
 				}
 				return nil
-			}(); _v435 != nil {
-				return *_v435
+			}(); _v454 != nil {
+				return *_v454
 			}
 			return false
 		}() {
@@ -1501,20 +1499,20 @@ func (this *errorVerifierObj) VisitImportPrefixReference(node ASTImportPrefixRef
 
 func (this *errorVerifierObj) VisitIndexExpression(node IndexExpression) {
 	var isNullAware bool = node.Question() != nil || func() ASTTokenType {
-		if _t437 := node.Period(); _t437 != nil {
-			return _t437.Type
+		if _t456 := node.Period(); _t456 != nil {
+			return _t456.Type
 		}
 		return nil
 	}() == TokenType_QUESTION_PERIOD_PERIOD
 	if isNullAware {
 		this.self._checkForUnnecessaryNullAware(node.RealTarget(), func() ASTToken {
-			if _v438 := func() ASTToken {
-				if _v439 := node.Question(); _v439 != nil {
-					return _v439
+			if _v457 := func() ASTToken {
+				if _v458 := node.Question(); _v458 != nil {
+					return _v458
 				}
 				return node.Period()
-			}(); _v438 != nil {
-				return _v438
+			}(); _v457 != nil {
+				return _v457
 			}
 			return node.LeftBracket()
 		}(), func() _NullAwareKind {
@@ -1593,16 +1591,16 @@ func (this *errorVerifierObj) VisitMethodDeclaration(node MethodDeclarationImpl)
 	this.self._checkForExtensionDeclaresAbstractMember(node)
 	this.self._checkForAugmentationTypeParameters(rtConvSlice[TypeParameterFragmentImpl, TypeParameterFragment](element.FirstFragment().(ExecutableFragmentImpl).TypeParameters()), fragment, node.Name(), rtAsNil[TypeParameterListImpl](node.TypeParameters()))
 	this.self._checkForAugmentationReturnTypeMismatch(func() SyntacticEntity {
-		if _v440 := rtAsNil[TypeAnnotationImpl](node.ReturnType()); _v440 != nil {
-			return _v440
+		if _v459 := rtAsNil[TypeAnnotationImpl](node.ReturnType()); _v459 != nil {
+			return _v459
 		}
 		return node.Name()
 	}(), fragment, rtAsNil[TypeAnnotationImpl](node.ReturnType()))
 	{
-		_s441 := rtAsNil[FormalParameterListImpl](node.Parameters())
-		_ = _s441
-		if _s441 != nil {
-			var parameters FormalParameterListImpl = _s441
+		_s460 := rtAsNil[FormalParameterListImpl](node.Parameters())
+		_ = _s460
+		if _s460 != nil {
+			var parameters FormalParameterListImpl = _s460
 			this.self._checkForAugmentationFormalParameters(fragment, parameters)
 		}
 	}
@@ -1643,13 +1641,13 @@ func (this *errorVerifierObj) VisitMethodInvocation(node MethodInvocation) {
 		this.self._checkForStaticAccessToInstanceMember(typeReference, methodName)
 		this.self._checkForInstanceAccessToStaticMember(typeReference, node.Target(), methodName)
 		var isNullAware bool = func() ASTTokenType {
-			if _t442 := node.Operator(); _t442 != nil {
-				return _t442.Type
+			if _t461 := node.Operator(); _t461 != nil {
+				return _t461.Type
 			}
 			return nil
 		}() == TokenType_QUESTION_PERIOD || func() ASTTokenType {
-			if _t443 := node.Operator(); _t443 != nil {
-				return _t443.Type
+			if _t462 := node.Operator(); _t462 != nil {
+				return _t462.Type
 			}
 			return nil
 		}() == TokenType_QUESTION_PERIOD_PERIOD
@@ -1726,8 +1724,8 @@ func (this *errorVerifierObj) VisitPatternVariableDeclarationStatement(node Patt
 	node.VisitChildren(this.self)
 	for _, variable := range node.Declaration().Elements() {
 		func() {
-			if _t445 := this.f__hiddenElements; _t445 != nil {
-				_t445.Declare(variable)
+			if _t464 := this.f__hiddenElements; _t464 != nil {
+				_t464.Declare(variable)
 			}
 		}()
 	}
@@ -1773,8 +1771,8 @@ func (this *errorVerifierObj) VisitPrefixExpression(node PrefixExpressionImpl) {
 
 func (this *errorVerifierObj) VisitPrimaryConstructorBody(node PrimaryConstructorBodyImpl) {
 	var fragment ConstructorFragmentImpl = func() ConstructorFragmentImpl {
-		if _t446 := rtAsNil[PrimaryConstructorDeclarationImpl](node.Declaration()); _t446 != nil {
-			return rtAsNil[ConstructorFragmentImpl](_t446.DeclaredFragment())
+		if _t465 := rtAsNil[PrimaryConstructorDeclarationImpl](node.Declaration()); _t465 != nil {
+			return rtAsNil[ConstructorFragmentImpl](_t465.DeclaredFragment())
 		}
 		return nil
 	}()
@@ -1803,8 +1801,8 @@ func (this *errorVerifierObj) VisitPrimaryConstructorDeclaration(node PrimaryCon
 		node.VisitChildren(this.self)
 		var body PrimaryConstructorBodyImpl = rtAsNil[PrimaryConstructorBodyImpl](node.Body())
 		if !this.self._checkForConstConstructorWithNonConstSuper(element, nil, node.ErrorRange(), func() NodeListImpl[ConstructorInitializerImpl] {
-			if _t447 := rtAsNil[PrimaryConstructorBodyImpl](node.Body()); _t447 != nil {
-				return _t447.Initializers()
+			if _t466 := rtAsNil[PrimaryConstructorBodyImpl](node.Body()); _t466 != nil {
+				return _t466.Initializers()
 			}
 			return nil
 		}()) {
@@ -1814,23 +1812,23 @@ func (this *errorVerifierObj) VisitPrimaryConstructorDeclaration(node PrimaryCon
 			}
 		}
 		this.self._checkForUndefinedConstructorInInitializerImplicit(func() SourceRange {
-			if _v448 := func() SourceRange {
-				if _t449 := func() ASTToken {
-					if _t450 := body; _t450 != nil {
-						return _t450.ThisKeyword()
+			if _v467 := func() SourceRange {
+				if _t468 := func() ASTToken {
+					if _t469 := body; _t469 != nil {
+						return _t469.ThisKeyword()
 					}
 					return nil
-				}(); _t449 != nil {
-					return _t449.SourceRange()
+				}(); _t468 != nil {
+					return _t468.SourceRange()
 				}
 				return nil
-			}(); _v448 != nil {
-				return _v448
+			}(); _v467 != nil {
+				return _v467
 			}
 			return node.ErrorRange()
 		}(), node.FormalParameters(), func() NodeListImpl[ConstructorInitializerImpl] {
-			if _t451 := body; _t451 != nil {
-				return _t451.Initializers()
+			if _t470 := body; _t470 != nil {
+				return _t470.Initializers()
 			}
 			return nil
 		}())
@@ -2026,10 +2024,10 @@ func (this *errorVerifierObj) VisitTopLevelVariableDeclaration(node TopLevelVari
 				this.self._checkAugmentationWithoutDeclarationForInducedAccessors(variable.Name(), declaredFragment)
 				this.self._checkForAugmentationInducedAccessorsAlreadyComplete(variable.Name(), declaredFragment)
 				{
-					_s452 := rtAsNil[GetterFragmentImpl](declaredFragment.InducedGetter())
-					_ = _s452
-					if _s452 != nil {
-						var inducedGetter GetterFragmentImpl = _s452
+					_s471 := rtAsNil[GetterFragmentImpl](declaredFragment.InducedGetter())
+					_ = _s471
+					if _s471 != nil {
+						var inducedGetter GetterFragmentImpl = _s471
 						this.self._checkForAugmentationReturnTypeMismatch(variable.Name(), inducedGetter, rtAsNil[TypeAnnotationImpl](variableList.Type()))
 					}
 				}
@@ -2080,8 +2078,8 @@ func (this *errorVerifierObj) VisitTypeParameter(node TypeParameter) {
 	this.self._checkForTypeAnnotationDeferredClass(node.Bound())
 	this.self._checkForGenericFunctionType(node.Bound())
 	func() {
-		if _t453 := node.Bound(); _t453 != nil {
-			_t453.Accept(this.f__uninstantiatedBoundChecker)
+		if _t472 := node.Bound(); _t472 != nil {
+			_t472.Accept(this.f__uninstantiatedBoundChecker)
 		}
 	}()
 	node.VisitChildren(this.self)
@@ -2111,8 +2109,8 @@ func (this *errorVerifierObj) VisitVariableDeclaration(node VariableDeclaration)
 	if !(rtIs[TopLevelVariableDeclaration](grandparent)) && !(rtIs[FieldDeclaration](grandparent)) {
 		var element VariableElement = rtAsNil[VariableFragment](node.DeclaredFragment()).Element().(VariableElement)
 		func() {
-			if _t455 := this.f__hiddenElements; _t455 != nil {
-				_t455.Declare(element)
+			if _t474 := this.f__hiddenElements; _t474 != nil {
+				_t474.Declare(element)
 			}
 		}()
 	}
@@ -2142,24 +2140,24 @@ func (this *errorVerifierObj) _checkAugmentationWithoutDeclaration(errorToken AS
 			var element ElementImpl = fragment.Element().(ElementImpl)
 			var previousFragmentOfDifferentKind FragmentImpl = element.PreviousFragmentOfDifferentKind()
 			{
-				_s456 := previousFragmentOfDifferentKind
-				_ = _s456
+				_s475 := previousFragmentOfDifferentKind
+				_ = _s475
 				switch {
-				case rtIs[ClassFragmentImpl](_s456) && _s456.(ClassFragmentImpl).IsMixinApplication() == true:
+				case rtIs[ClassFragmentImpl](_s475) && _s475.(ClassFragmentImpl).IsMixinApplication() == true:
 					vReport(this.f_diagnosticReporter, AugmentationOfMixinApplicationClass.WithContextMessages(func() []DiagnosticMessage {
-						var _l457 []DiagnosticMessage
+						var _l476 []DiagnosticMessage
 						/*NullAwareElementImpl*/
-						return _l457
+						return _l476
 					}()).At(errorToken))
-				case rtIs[FragmentImpl](_s456):
-					var previousFragment FragmentImpl = _s456
+				case rtIs[FragmentImpl](_s475):
+					var previousFragment FragmentImpl = _s475
 					var previousElement ElementImpl = previousFragment.Element().(ElementImpl)
 					vReport(this.f_diagnosticReporter, AugmentationOfDifferentDeclarationKind.WithArguments()(element.Kind().DisplayName(), previousElement.Kind().DisplayName()).WithContextMessages(func() []DiagnosticMessage {
-						var _l458 []DiagnosticMessage
+						var _l477 []DiagnosticMessage
 						/*NullAwareElementImpl*/
-						return _l458
+						return _l477
 					}()).At(errorToken))
-				case _s456 == nil:
+				case _s475 == nil:
 					vReport(this.f_diagnosticReporter, AugmentationWithoutDeclaration.At(errorToken))
 				}
 			}
@@ -2173,85 +2171,85 @@ func (this *errorVerifierObj) _checkAugmentationWithoutDeclarationForInducedAcce
 		return
 	}
 	{
-		_s459 := rtAsNil[GetterFragmentImpl](fragment.InducedGetter())
-		_ = _s459
-		if _s459 != nil {
-			var inducedGetter GetterFragmentImpl = _s459
+		_s478 := rtAsNil[GetterFragmentImpl](fragment.InducedGetter())
+		_ = _s478
+		if _s478 != nil {
+			var inducedGetter GetterFragmentImpl = _s478
 			if rtAsNil[GetterFragmentImpl](inducedGetter.PreviousFragment()) == nil {
 				var setterFragment SetterFragmentImpl = func() SetterFragmentImpl {
-					if _v460 := func() SetterFragmentImpl {
-						if _t461 := rtAsNil[SetterFragmentImpl](fragment.InducedSetter()); _t461 != nil {
-							return rtAsNil[SetterFragmentImpl](_t461.PreviousFragment())
+					if _v479 := func() SetterFragmentImpl {
+						if _t480 := rtAsNil[SetterFragmentImpl](fragment.InducedSetter()); _t480 != nil {
+							return rtAsNil[SetterFragmentImpl](_t480.PreviousFragment())
 						}
 						return nil
-					}(); _v460 != nil {
-						return _v460
+					}(); _v479 != nil {
+						return _v479
 					}
 					return func() SetterFragmentImpl {
-						if _t462 := rtAsNil[SetterElementImpl](fragment.Element().(PropertyInducingElementImpl).Setter()); _t462 != nil {
-							return _t462.LastFragment().(SetterFragmentImpl)
+						if _t481 := rtAsNil[SetterElementImpl](fragment.Element().(PropertyInducingElementImpl).Setter()); _t481 != nil {
+							return _t481.LastFragment().(SetterFragmentImpl)
 						}
 						return nil
 					}()
 				}()
 				var contextMessage DiagnosticMessageImpl = func() DiagnosticMessageImpl {
-					if _v463 := func() DiagnosticMessageImpl {
-						if _t464 := setterFragment; _t464 != nil {
-							return FragmentImplExtension_contextMessageAt(_t464, "The corresponding setter is declared here.")
+					if _v482 := func() DiagnosticMessageImpl {
+						if _t483 := setterFragment; _t483 != nil {
+							return FragmentImplExtension_contextMessageAt(_t483, "The corresponding setter is declared here.")
 						}
 						return nil
-					}(); _v463 != nil {
-						return _v463
+					}(); _v482 != nil {
+						return _v482
 					}
 					return FragmentImplExtension_contextMessageAt(previousFragment, "The corresponding setter is induced by this declaration.")
 				}()
 				_ = contextMessage
 				vReport(this.f_diagnosticReporter, AugmentationWithoutGetterDeclaration.WithArguments()(variableName.Lexeme()).WithContextMessages(func() []DiagnosticMessage {
-					var _l465 []DiagnosticMessage
+					var _l484 []DiagnosticMessage
 					/*NullAwareElementImpl*/
-					return _l465
+					return _l484
 				}()).At(variableName))
 			}
 		}
 	}
 	{
-		_s466 := rtAsNil[SetterFragmentImpl](fragment.InducedSetter())
-		_ = _s466
-		if _s466 != nil {
-			var inducedSetter SetterFragmentImpl = _s466
+		_s485 := rtAsNil[SetterFragmentImpl](fragment.InducedSetter())
+		_ = _s485
+		if _s485 != nil {
+			var inducedSetter SetterFragmentImpl = _s485
 			if rtAsNil[SetterFragmentImpl](inducedSetter.PreviousFragment()) == nil {
 				var getterFragment GetterFragmentImpl = func() GetterFragmentImpl {
-					if _v467 := func() GetterFragmentImpl {
-						if _t468 := rtAsNil[GetterFragmentImpl](fragment.InducedGetter()); _t468 != nil {
-							return rtAsNil[GetterFragmentImpl](_t468.PreviousFragment())
+					if _v486 := func() GetterFragmentImpl {
+						if _t487 := rtAsNil[GetterFragmentImpl](fragment.InducedGetter()); _t487 != nil {
+							return rtAsNil[GetterFragmentImpl](_t487.PreviousFragment())
 						}
 						return nil
-					}(); _v467 != nil {
-						return _v467
+					}(); _v486 != nil {
+						return _v486
 					}
 					return func() GetterFragmentImpl {
-						if _t469 := rtAsNil[GetterElementImpl](fragment.Element().(PropertyInducingElementImpl).Getter()); _t469 != nil {
-							return _t469.LastFragment().(GetterFragmentImpl)
+						if _t488 := rtAsNil[GetterElementImpl](fragment.Element().(PropertyInducingElementImpl).Getter()); _t488 != nil {
+							return _t488.LastFragment().(GetterFragmentImpl)
 						}
 						return nil
 					}()
 				}()
 				var contextMessage DiagnosticMessageImpl = func() DiagnosticMessageImpl {
-					if _v470 := func() DiagnosticMessageImpl {
-						if _t471 := getterFragment; _t471 != nil {
-							return FragmentImplExtension_contextMessageAt(_t471, "The corresponding getter is declared here.")
+					if _v489 := func() DiagnosticMessageImpl {
+						if _t490 := getterFragment; _t490 != nil {
+							return FragmentImplExtension_contextMessageAt(_t490, "The corresponding getter is declared here.")
 						}
 						return nil
-					}(); _v470 != nil {
-						return _v470
+					}(); _v489 != nil {
+						return _v489
 					}
 					return FragmentImplExtension_contextMessageAt(previousFragment, "The corresponding getter is induced by this declaration.")
 				}()
 				_ = contextMessage
 				vReport(this.f_diagnosticReporter, AugmentationWithoutSetterDeclaration.WithArguments()(variableName.Lexeme()).WithContextMessages(func() []DiagnosticMessage {
-					var _l472 []DiagnosticMessage
+					var _l491 []DiagnosticMessage
 					/*NullAwareElementImpl*/
-					return _l472
+					return _l491
 				}()).At(variableName))
 			}
 		}
@@ -2262,8 +2260,8 @@ func (this *errorVerifierObj) _checkClassInheritance(declarationFragment Interfa
 	if !this.self._checkForExtendsDisallowedClass(superclass) && !this.self._checkForImplementsClauseErrorCodes(implementsClause) && !this.self._checkForAllMixinErrorCodes(withClause) && !this.self._checkForNoGenerativeConstructorsInSuperclass(superclass) {
 		this.self._checkForExtendsDeferredClass(superclass)
 		this.self._checkForRepeatedType(this.f_libraryContext.SetOfImplements(InterfaceElementImplExtension_asElement2(declarationFragment)), func() NodeList[ASTNamedType] {
-			if _t473 := implementsClause; _t473 != nil {
-				return _t473.Interfaces()
+			if _t492 := implementsClause; _t492 != nil {
+				return _t492.Interfaces()
 			}
 			return nil
 		}(), ImplementsRepeated)
@@ -2275,35 +2273,35 @@ func (this *errorVerifierObj) _checkClassInheritance(declarationFragment Interfa
 		this.self._checkForInterfaceClassOrMixinSuperclassOutsideOfLibrary(superclass, withClause)
 		this.self._checkForFinalSupertypeOutsideOfLibrary(superclass, withClause, implementsClause, nil)
 		this.self._checkForSealedSupertypeOutsideOfLibrary(func() []ASTNamedType {
-			var _l474 []ASTNamedType
+			var _l493 []ASTNamedType
 			/*NullAwareElementImpl*/
 			if func() NodeListImpl[NamedTypeImpl] {
-				if _t475 := withClause; _t475 != nil {
-					return _t475.MixinTypes()
+				if _t494 := withClause; _t494 != nil {
+					return _t494.MixinTypes()
 				}
 				return nil
 			}() != nil {
-				_l474 = append(_l474, rtConvSlice[ASTNamedType, NamedTypeImpl](func() NodeListImpl[NamedTypeImpl] {
-					if _t475 := withClause; _t475 != nil {
-						return _t475.MixinTypes()
+				_l493 = append(_l493, rtConvSlice[ASTNamedType, NamedTypeImpl](func() NodeListImpl[NamedTypeImpl] {
+					if _t494 := withClause; _t494 != nil {
+						return _t494.MixinTypes()
 					}
 					return nil
 				}())...)
 			}
 			if func() NodeList[ASTNamedType] {
-				if _t476 := implementsClause; _t476 != nil {
-					return _t476.Interfaces()
+				if _t495 := implementsClause; _t495 != nil {
+					return _t495.Interfaces()
 				}
 				return nil
 			}() != nil {
-				_l474 = append(_l474, func() NodeList[ASTNamedType] {
-					if _t476 := implementsClause; _t476 != nil {
-						return _t476.Interfaces()
+				_l493 = append(_l493, func() NodeList[ASTNamedType] {
+					if _t495 := implementsClause; _t495 != nil {
+						return _t495.Interfaces()
 					}
 					return nil
 				}()...)
 			}
-			return _l474
+			return _l493
 		}())
 		return true
 	}
@@ -2324,8 +2322,8 @@ func (this *errorVerifierObj) _checkDeferredPrefixCollision(directives []ImportD
 
 func (this *errorVerifierObj) _checkEnumConstantSameAsEnclosing(node EnumConstantDeclarationImpl) {
 	if rtPtrEq(func() *string {
-		if _t477 := this.f__enclosingClass; _t477 != nil {
-			return _t477.Name()
+		if _t496 := this.f__enclosingClass; _t496 != nil {
+			return _t496.Name()
 		}
 		return nil
 	}(), node.Name().Lexeme()) {
@@ -2344,8 +2342,8 @@ func (this *errorVerifierObj) _checkForAbstractOrExternalFieldConstructorInitial
 
 func (this *errorVerifierObj) _checkForAbstractOrExternalVariableInitializer(node VariableDeclaration) {
 	var declaredElement VariableElement = func() VariableElement {
-		if _t478 := rtAsNil[VariableFragment](node.DeclaredFragment()); _t478 != nil {
-			return _t478.Element().(VariableElement)
+		if _t497 := rtAsNil[VariableFragment](node.DeclaredFragment()); _t497 != nil {
+			return _t497.Element().(VariableElement)
 		}
 		return nil
 	}()
@@ -2536,9 +2534,9 @@ func (this *errorVerifierObj) _checkForAugmentationExtendsClauseAlreadyPresent(n
 		precedingFragment := any(_cv1).(ClassFragmentImpl)
 		if precedingFragment.HasExtendsClause() {
 			vReport(this.f_diagnosticReporter, AugmentationExtendsClauseAlreadyPresent.WithContextMessages(func() []DiagnosticMessage {
-				var _l480 []DiagnosticMessage
+				var _l499 []DiagnosticMessage
 				/*NullAwareElementImpl*/
-				return _l480
+				return _l499
 			}()).At(extendsClause.ExtendsKeyword()))
 			break
 		}
@@ -2560,9 +2558,9 @@ func (this *errorVerifierObj) _checkForAugmentationFormalParameters(executableFr
 		return !parameter.IsOriginOtherFragmentOfEnclosing()
 	}))
 	var firstExecutableContextMessages []DiagnosticMessageImpl = func() []DiagnosticMessageImpl {
-		var _l481 []DiagnosticMessageImpl
+		var _l500 []DiagnosticMessageImpl
 		/*NullAwareElementImpl*/
-		return _l481
+		return _l500
 	}()
 	var firstRequiredPositionalCount int = len(rtWhere(firstParameters, func(parameter FormalParameterFragmentImpl) bool {
 		return parameter.IsRequiredPositional()
@@ -2587,8 +2585,8 @@ func (this *errorVerifierObj) _checkForAugmentationFormalParameters(executableFr
 			return formalParameterList.RightParenthesis()
 		}
 		return func() SyntacticEntity {
-			if _v482 := parameter.Name(); _v482 != nil {
-				return _v482
+			if _v501 := parameter.Name(); _v501 != nil {
+				return _v501
 			}
 			return parameter
 		}()
@@ -2598,15 +2596,15 @@ func (this *errorVerifierObj) _checkForAugmentationFormalParameters(executableFr
 	checkModifier = func(actualKeyword ASTToken, expected bool, firstParameter FormalParameterFragmentImpl, formalParameter FormalParameter, modifier string) {
 		if !expected && actualKeyword != nil {
 			vReport(this.f_diagnosticReporter, AugmentationFormalParameterModifierExtra.WithArguments()(modifier).WithContextMessages(func() []DiagnosticMessage {
-				var _l483 []DiagnosticMessage
+				var _l502 []DiagnosticMessage
 				/*NullAwareElementImpl*/
-				return _l483
+				return _l502
 			}()).At(actualKeyword))
 		} else if expected && actualKeyword == nil {
 			vReport(this.f_diagnosticReporter, AugmentationFormalParameterModifierMissing.WithArguments()(modifier).WithContextMessages(func() []DiagnosticMessage {
-				var _l484 []DiagnosticMessage
+				var _l503 []DiagnosticMessage
 				/*NullAwareElementImpl*/
-				return _l484
+				return _l503
 			}()).At(formalParameterErrorEntity(formalParameter)))
 		}
 	}
@@ -2627,12 +2625,12 @@ func (this *errorVerifierObj) _checkForAugmentationFormalParameters(executableFr
 			}
 			if actualType != expectedType {
 				vReport(this.f_diagnosticReporter, AugmentationFormalParameterTypeMismatch.WithArguments()(actualType, expectedType).WithContextMessages(func() []DiagnosticMessage {
-					var _l485 []DiagnosticMessage
+					var _l504 []DiagnosticMessage
 					/*NullAwareElementImpl*/
-					return _l485
+					return _l504
 				}()).At(func() SyntacticEntity {
-					if _v486 := rtAsNil[TypeAnnotationImpl](formalParameter.Type()); _v486 != nil {
-						return _v486
+					if _v505 := rtAsNil[TypeAnnotationImpl](formalParameter.Type()); _v505 != nil {
+						return _v505
 					}
 					return formalParameterErrorEntity(formalParameter)
 				}()))
@@ -2642,8 +2640,8 @@ func (this *errorVerifierObj) _checkForAugmentationFormalParameters(executableFr
 	_ = checkFormalParameterPair
 	if currentRequiredPositionalCount < firstRequiredPositionalCount {
 		vReport(this.f_diagnosticReporter, AugmentationRequiredPositionalFormalParameterCount.WithArguments()(currentRequiredPositionalCount, firstRequiredPositionalCount).WithContextMessages(rtConvSlice[DiagnosticMessage, DiagnosticMessageImpl](firstExecutableContextMessages)).At(func() SyntacticEntity {
-			if _v487 := formalParameterList.LeftDelimiter(); _v487 != nil {
-				return _v487
+			if _v506 := formalParameterList.LeftDelimiter(); _v506 != nil {
+				return _v506
 			}
 			return formalParameterErrorEntity(formalParameterAtPositionalIndex(currentRequiredPositionalCount))
 		}()))
@@ -2656,8 +2654,8 @@ func (this *errorVerifierObj) _checkForAugmentationFormalParameters(executableFr
 			vReport(this.f_diagnosticReporter, AugmentationOptionalPositionalFormalParameterCount.WithArguments()(currentOptionalPositionalCount, firstOptionalPositionalCount).WithContextMessages(rtConvSlice[DiagnosticMessage, DiagnosticMessageImpl](firstExecutableContextMessages)).At(func() SyntacticEntity {
 				if firstOptionalPositionalCount == 0 {
 					return func() SyntacticEntity {
-						if _v488 := formalParameterList.LeftDelimiter(); _v488 != nil {
-							return _v488
+						if _v507 := formalParameterList.LeftDelimiter(); _v507 != nil {
+							return _v507
 						}
 						return formalParameterErrorEntity(formalParameterAtPositionalIndex(firstRequiredPositionalCount))
 					}()
@@ -2690,9 +2688,9 @@ func (this *errorVerifierObj) _checkForAugmentationFormalParameters(executableFr
 					continue
 				}
 				vReport(this.f_diagnosticReporter, AugmentationPositionalFormalParameterName.WithArguments()((*currentName), (*precedingName)).WithContextMessages(func() []DiagnosticMessage {
-					var _l489 []DiagnosticMessage
+					var _l508 []DiagnosticMessage
 					/*NullAwareElementImpl*/
-					return _l489
+					return _l508
 				}()).At(formalParameterErrorEntity(formalParameter)))
 				break
 			}
@@ -2737,9 +2735,9 @@ func (this *errorVerifierObj) _checkForAugmentationFormalParameters(executableFr
 		var name string = entry.Key
 		if !currentNamedParametersByName.Has(name) {
 			vReport(this.f_diagnosticReporter, AugmentationNamedFormalParameterMissing.WithArguments()(name).WithContextMessages(func() []DiagnosticMessage {
-				var _l490 []DiagnosticMessage
+				var _l509 []DiagnosticMessage
 				/*NullAwareElementImpl*/
-				return _l490
+				return _l509
 			}()).At(formalParameterList.RightParenthesis()))
 		}
 	}
@@ -2747,34 +2745,34 @@ func (this *errorVerifierObj) _checkForAugmentationFormalParameters(executableFr
 
 func (this *errorVerifierObj) _checkForAugmentationInducedAccessorsAlreadyComplete(errorToken ASTToken, fragment PropertyInducingFragmentImpl) {
 	{
-		_s491 := rtAsNil[GetterFragmentImpl](fragment.InducedGetter())
-		_ = _s491
-		if _s491 != nil {
-			var inducedGetter GetterFragmentImpl = _s491
+		_s510 := rtAsNil[GetterFragmentImpl](fragment.InducedGetter())
+		_ = _s510
+		if _s510 != nil {
+			var inducedGetter GetterFragmentImpl = _s510
 			if inducedGetter.IsComplete() {
 				var precedingComplete FragmentImpl = inducedGetter.NearestPrecedingCompleteFragment()
 				if precedingComplete != nil {
 					vReport(this.f_diagnosticReporter, AugmentationInducedGetterAlreadyComplete.WithContextMessages(func() []DiagnosticMessage {
-						var _l492 []DiagnosticMessage
+						var _l511 []DiagnosticMessage
 						/*NullAwareElementImpl*/
-						return _l492
+						return _l511
 					}()).At(errorToken))
 				}
 			}
 		}
 	}
 	{
-		_s493 := rtAsNil[SetterFragmentImpl](fragment.InducedSetter())
-		_ = _s493
-		if _s493 != nil {
-			var inducedSetter SetterFragmentImpl = _s493
+		_s512 := rtAsNil[SetterFragmentImpl](fragment.InducedSetter())
+		_ = _s512
+		if _s512 != nil {
+			var inducedSetter SetterFragmentImpl = _s512
 			if inducedSetter.IsComplete() {
 				var precedingComplete FragmentImpl = inducedSetter.NearestPrecedingCompleteFragment()
 				if precedingComplete != nil {
 					vReport(this.f_diagnosticReporter, AugmentationInducedSetterAlreadyComplete.WithContextMessages(func() []DiagnosticMessage {
-						var _l494 []DiagnosticMessage
+						var _l513 []DiagnosticMessage
 						/*NullAwareElementImpl*/
-						return _l494
+						return _l513
 					}()).At(errorToken))
 				}
 			}
@@ -2845,10 +2843,10 @@ func (this *errorVerifierObj) _checkForAugmentationTypeParameters(firstTypeParam
 			vReport(this.f_diagnosticReporter, AugmentationTypeParameterName.At(typeParameterNode.Name()))
 		}
 		{
-			_s495 := typeParameterNode.Bound()
-			_ = _s495
-			if _s495 != nil {
-				var boundNode TypeAnnotation = _s495
+			_s514 := typeParameterNode.Bound()
+			_ = _s514
+			if _s514 != nil {
+				var boundNode TypeAnnotation = _s514
 				var firstBound TypeImpl = rtAsNil[TypeImpl](firstTypeParameter.Element().(TypeParameterElementImpl).Bound())
 				if firstBound == nil || TypeAnnotationExtension_typeOrThrow(boundNode) != firstBound {
 					vReport(this.f_diagnosticReporter, AugmentationTypeParameterBound.At(boundNode))
@@ -2909,10 +2907,10 @@ func (this *errorVerifierObj) _checkForBaseClassOrMixinImplementedOutsideOfLibra
 		var interfaceType DartType = interface_.Type()
 		if rtIs[InterfaceType](interfaceType) {
 			var implementedInterfaces []InterfaceElement = rtCopy(rtMapSeq(func() []InterfaceType {
-				var _l496 []InterfaceType
-				_l496 = append(_l496, interfaceType.(InterfaceType))
-				_l496 = append(_l496, interfaceType.(InterfaceType).Element().(InterfaceElement).AllSupertypes()...)
-				return _l496
+				var _l515 []InterfaceType
+				_l515 = append(_l515, interfaceType.(InterfaceType))
+				_l515 = append(_l515, interfaceType.(InterfaceType).Element().(InterfaceElement).AllSupertypes()...)
+				return _l515
 			}(), func(e InterfaceType) InterfaceElement {
 				return e.Element().(InterfaceElement)
 			}))
@@ -2932,8 +2930,8 @@ func (this *errorVerifierObj) _checkForBaseClassOrMixinImplementedOutsideOfLibra
 
 func (this *errorVerifierObj) _checkForBuiltInIdentifierAsName(token ASTToken, code DiagnosticWithArguments[func(string) vLocatable]) {
 	if token.Type.IsKeyword() && !rtPtrEq(func() *bool {
-		if _t497 := token.Keyword(); _t497 != nil {
-			return rtPtr(_t497.IsPseudo())
+		if _t516 := token.Keyword(); _t516 != nil {
+			return rtPtr(_t516.IsPseudo())
 		}
 		return nil
 	}(), true) {
@@ -3010,8 +3008,8 @@ func (this *errorVerifierObj) _checkForConflictingClassMembers(fragment Interfac
 			continue
 		}
 		var name string = func() string {
-			if _v499 := method.Name(); _v499 != nil {
-				return *_v499
+			if _v518 := method.Name(); _v518 != nil {
+				return *_v518
 			}
 			return ""
 		}()
@@ -3113,8 +3111,8 @@ func (this *errorVerifierObj) _checkForConflictingEnumTypeVariableErrorCodes(fra
 	for _, _cv5 := range fragment.TypeParameters() {
 		typeParameter := any(_cv5).(TypeParameterFragmentImpl)
 		var name string = func() string {
-			if _v500 := typeParameter.Name(); _v500 != nil {
-				return *_v500
+			if _v519 := typeParameter.Name(); _v519 != nil {
+				return *_v519
 			}
 			return ""
 		}()
@@ -3135,8 +3133,8 @@ func (this *errorVerifierObj) _checkForConflictingExtensionTypeTypeVariableError
 			continue
 		}
 		var name string = func() string {
-			if _v501 := typeParameter.Name(); _v501 != nil {
-				return *_v501
+			if _v520 := typeParameter.Name(); _v520 != nil {
+				return *_v520
 			}
 			return ""
 		}()
@@ -3191,10 +3189,10 @@ func (this *errorVerifierObj) _checkForConflictingInitializerErrorCodes(declarat
 	var superInitializer SuperConstructorInvocation
 	for _, initializer := range declaration.Initializers().Slice() {
 		{
-			_s502 := initializer
-			_ = _s502
-			if rtIs[RedirectingConstructorInvocation](_s502) {
-				var invocation RedirectingConstructorInvocation = _s502.(RedirectingConstructorInvocation)
+			_s521 := initializer
+			_ = _s521
+			if rtIs[RedirectingConstructorInvocation](_s521) {
+				var invocation RedirectingConstructorInvocation = _s521.(RedirectingConstructorInvocation)
 				if redirectingInitializerCount > 0 {
 					vReport(this.f_diagnosticReporter, MultipleRedirectingConstructorInvocations.At(invocation))
 				}
@@ -3214,8 +3212,8 @@ func (this *errorVerifierObj) _checkForConflictingInitializerErrorCodes(declarat
 					}
 				}
 				this.self._checkForRedirectToNonConstConstructor(rtAsNil[ConstructorFragment](declaration.DeclaredFragment()).Element().(ConstructorElement), invocation.Element(), func() SyntacticEntity {
-					if _v503 := invocation.ConstructorName(); _v503 != nil {
-						return _v503
+					if _v522 := invocation.ConstructorName(); _v522 != nil {
+						return _v522
 					}
 					return invocation.ThisKeyword()
 				}())
@@ -3267,20 +3265,20 @@ func (this *errorVerifierObj) _checkForConflictingPrimaryConstructorInitializers
 	var superConstructorInvocations []SuperConstructorInvocationImpl = rtCopy(rtTodo[[]SuperConstructorInvocationImpl]("core method NodeListImpl.whereType"))
 	if rtIs[ClassElementImpl](this.f__enclosingClass) {
 		{
-			_s504 := superConstructorInvocations
-			_ = _s504
-			if len(_s504) >= 2 {
-				var second SuperConstructorInvocationImpl = _s504[1]
+			_s523 := superConstructorInvocations
+			_ = _s523
+			if len(_s523) >= 2 {
+				var second SuperConstructorInvocationImpl = _s523[1]
 				vReport(this.f_diagnosticReporter, MultipleSuperInitializers.At(second.SuperKeyword()))
 				return
 			}
 		}
 	} else if rtIs[EnumElementImpl](this.f__enclosingClass) {
 		{
-			_s505 := superConstructorInvocations
-			_ = _s505
-			if len(_s505) >= 1 {
-				var first SuperConstructorInvocationImpl = _s505[0]
+			_s524 := superConstructorInvocations
+			_ = _s524
+			if len(_s524) >= 1 {
+				var first SuperConstructorInvocationImpl = _s524[0]
 				vReport(this.f_diagnosticReporter, SuperInEnumConstructor.At(first.SuperKeyword()))
 				return
 			}
@@ -3340,24 +3338,24 @@ func (this *errorVerifierObj) _checkForConstConstructorWithNonConstSuper(element
 		return false
 	}
 	var superInvocation SuperConstructorInvocation = func() SuperConstructorInvocation {
-		if _t506 := func() []SuperConstructorInvocation {
-			if _t507 := initializers; _t507 != nil {
-				return rtWhereType[SuperConstructorInvocation](_t507)
+		if _t525 := func() []SuperConstructorInvocation {
+			if _t526 := initializers; _t526 != nil {
+				return rtWhereType[SuperConstructorInvocation](_t526)
 			}
 			return nil
-		}(); _t506 != nil {
-			return rtFirstOrNull(_t506)
+		}(); _t525 != nil {
+			return rtFirstOrNull(_t525)
 		}
 		return nil
 	}()
 	var errorRange SourceRange = func() SourceRange {
-		if _v508 := func() SourceRange {
-			if _t509 := superInvocation; _t509 != nil {
-				return _t509.SourceRange()
+		if _v527 := func() SourceRange {
+			if _t528 := superInvocation; _t528 != nil {
+				return _t528.SourceRange()
 			}
 			return nil
-		}(); _v508 != nil {
-			return _v508
+		}(); _v527 != nil {
+			return _v527
 		}
 		return implicitErrorRange
 	}()
@@ -3490,9 +3488,9 @@ func (this *errorVerifierObj) _checkForDefaultValueAlreadySpecifiedInAugmentatio
 		previousFragment := any(_cv7).(FormalParameterFragmentImpl)
 		if previousFragment.ConstantInitializer() != nil {
 			vReport(this.f_diagnosticReporter, DefaultValueAlreadySpecifiedInAugmentationChain.WithContextMessages(func() []DiagnosticMessage {
-				var _l510 []DiagnosticMessage
+				var _l529 []DiagnosticMessage
 				/*NullAwareElementImpl*/
-				return _l510
+				return _l529
 			}()).At(defaultClause.Separator()))
 			return
 		}
@@ -3501,10 +3499,10 @@ func (this *errorVerifierObj) _checkForDefaultValueAlreadySpecifiedInAugmentatio
 
 func (this *errorVerifierObj) _checkForDefaultValueAssignableAtType(node FormalParameter) {
 	{
-		_s511 := node.DefaultClause()
-		_ = _s511
-		if _s511 != nil {
-			var defaultClause FormalParameterDefaultClause = _s511
+		_s530 := node.DefaultClause()
+		_ = _s530
+		if _s530 != nil {
+			var defaultClause FormalParameterDefaultClause = _s530
 			var defaultValue ASTExpression = defaultClause.Value()
 			this.self.CheckForAssignableExpressionAtType(defaultValue, ExpressionExtension_typeOrThrow(defaultValue), node.DeclaredFragment().Element().(FormalParameterElement).Type().(TypeImpl), NewNonAssignabilityReporterForAssignment(), nil)
 		}
@@ -3641,8 +3639,8 @@ func (this *errorVerifierObj) _checkForEachParts(node ForEachParts, variableElem
 
 func (this *errorVerifierObj) _checkForEnumInstantiatedToBoundsIsNotWellBounded(node EnumDeclaration, element EnumElementImpl) {
 	var valuesFieldType TypeImpl = func() TypeImpl {
-		if _t512 := element.ValuesField(); _t512 != nil {
-			return _t512.Type().(TypeImpl)
+		if _t531 := element.ValuesField(); _t531 != nil {
+			return _t531.Type().(TypeImpl)
 		}
 		return nil
 	}()
@@ -3727,8 +3725,8 @@ func (this *errorVerifierObj) _checkForExtensionDeclaresAbstractMember(node Meth
 
 func (this *errorVerifierObj) _checkForExtensionDeclaresInstanceField(node FieldDeclaration) {
 	if !(rtIs[ExtensionDeclaration](func() ASTAstNode {
-		if _t513 := node.Parent(); _t513 != nil {
-			return _t513.Parent()
+		if _t532 := node.Parent(); _t532 != nil {
+			return _t532.Parent()
 		}
 		return nil
 	}())) {
@@ -3809,10 +3807,10 @@ func (this *errorVerifierObj) _checkForExtensionTypeMemberConflicts(element Exte
 		case HasNonExtensionAndExtensionMemberConflict:
 			_ = tsv
 			report(conflict.(HasNonExtensionAndExtensionMemberConflict).Name().Name(), func() []ExecutableElement {
-				var _l515 []ExecutableElement
-				_l515 = append(_l515, rtConvSlice[ExecutableElement, InternalExecutableElement](conflict.(HasNonExtensionAndExtensionMemberConflict).NonExtension())...)
-				_l515 = append(_l515, rtConvSlice[ExecutableElement, InternalExecutableElement](conflict.(HasNonExtensionAndExtensionMemberConflict).Extension())...)
-				return _l515
+				var _l534 []ExecutableElement
+				_l534 = append(_l534, rtConvSlice[ExecutableElement, InternalExecutableElement](conflict.(HasNonExtensionAndExtensionMemberConflict).NonExtension())...)
+				_l534 = append(_l534, rtConvSlice[ExecutableElement, InternalExecutableElement](conflict.(HasNonExtensionAndExtensionMemberConflict).Extension())...)
+				return _l534
 			}())
 		case NotUniqueExtensionMemberConflict:
 			_ = tsv
@@ -3874,10 +3872,10 @@ func (this *errorVerifierObj) _checkForExtensionTypeRepresentationErrorCodes(nod
 		}
 	} else {
 		{
-			_s516 := formalParameterList.LeftDelimiter()
-			_ = _s516
-			if _s516 != nil {
-				var leftDelimiter ASTToken = _s516
+			_s535 := formalParameterList.LeftDelimiter()
+			_ = _s535
+			if _s535 != nil {
+				var leftDelimiter ASTToken = _s535
 				vReport(this.f_diagnosticReporter, ExpectedRepresentationField.At(leftDelimiter))
 				return
 			}
@@ -3898,10 +3896,10 @@ func (this *errorVerifierObj) _checkForExtensionTypeRepresentationErrorCodes(nod
 			}
 		}
 		{
-			_s517 := first.EndToken().Next
-			_ = _s517
-			if _s517 != nil {
-				var maybeComma ASTToken = _s517
+			_s536 := first.EndToken().Next
+			_ = _s536
+			if _s536 != nil {
+				var maybeComma ASTToken = _s536
 				if maybeComma.Type == TokenType_COMMA {
 					vReport(this.f_diagnosticReporter, RepresentationFieldTrailingComma.At(maybeComma))
 				}
@@ -3916,8 +3914,8 @@ func (this *errorVerifierObj) _checkForExtensionTypeRepresentationTypeBottom(nod
 	if representationType.IsBottom() {
 		var representationFormal RegularFormalParameterImpl = node.RepresentationFormalParameter()
 		var representationTypeNode TypeAnnotationImpl = func() TypeAnnotationImpl {
-			if _t518 := representationFormal; _t518 != nil {
-				return rtAsNil[TypeAnnotationImpl](_t518.Type())
+			if _t537 := representationFormal; _t537 != nil {
+				return rtAsNil[TypeAnnotationImpl](_t537.Type())
 			}
 			return nil
 		}()
@@ -3980,15 +3978,15 @@ func (this *errorVerifierObj) _checkForFieldInitializingFormalRedirectingConstru
 	var formalParameterList ASTAstNode = parameter.Parent()
 	if !(rtIs[FormalParameterList](formalParameterList)) {
 		formalParameterList = func() ASTAstNode {
-			if _t519 := formalParameterList; _t519 != nil {
-				return _t519.Parent()
+			if _t538 := formalParameterList; _t538 != nil {
+				return _t538.Parent()
 			}
 			return nil
 		}()
 	}
 	var constructor ASTAstNode = func() ASTAstNode {
-		if _t520 := formalParameterList; _t520 != nil {
-			return _t520.Parent()
+		if _t539 := formalParameterList; _t539 != nil {
+			return _t539.Parent()
 		}
 		return nil
 	}()
@@ -4024,10 +4022,10 @@ func (this *errorVerifierObj) _checkForFinalSupertypeOutsideOfLibrary(superclass
 			var type_ DartType = namedType.Type()
 			if rtIs[InterfaceType](type_) {
 				var implementedInterfaces []InterfaceElement = rtCopy(rtMapSeq(func() []InterfaceType {
-					var _l521 []InterfaceType
-					_l521 = append(_l521, type_.(InterfaceType))
-					_l521 = append(_l521, type_.(InterfaceType).Element().(InterfaceElement).AllSupertypes()...)
-					return _l521
+					var _l540 []InterfaceType
+					_l540 = append(_l540, type_.(InterfaceType))
+					_l540 = append(_l540, type_.(InterfaceType).Element().(InterfaceElement).AllSupertypes()...)
+					return _l540
 				}(), func(e InterfaceType) InterfaceElement {
 					return e.Element().(InterfaceElement)
 				}))
@@ -4061,9 +4059,9 @@ func (this *errorVerifierObj) _checkForFunctionAlreadyComplete(augmentKeyword AS
 		var precedingComplete FragmentImpl = fragment.NearestPrecedingCompleteFragment()
 		if precedingComplete != nil {
 			vReport(this.f_diagnosticReporter, FunctionAlreadyComplete.WithContextMessages(func() []DiagnosticMessage {
-				var _l522 []DiagnosticMessage
+				var _l541 []DiagnosticMessage
 				/*NullAwareElementImpl*/
-				return _l522
+				return _l541
 			}()).At(augmentKeyword))
 		}
 	}
@@ -4094,12 +4092,12 @@ func (this *errorVerifierObj) _checkForFunctionBodyCompleteness(fragment Executa
 	}
 	if len(element.Fragments()) == 1 {
 		{
-			_s523 := enclosingElement
-			_ = _s523
+			_s542 := enclosingElement
+			_ = _s542
 			switch {
-			case rtIs[ExtensionElement](_s523) && (!element.IsStatic()):
+			case rtIs[ExtensionElement](_s542) && (!element.IsStatic()):
 				vReport(this.f_diagnosticReporter, ExtensionDeclaresAbstractMember.At(nameToken))
-			case rtIs[ExtensionTypeElement](_s523) && (!element.IsStatic()):
+			case rtIs[ExtensionTypeElement](_s542) && (!element.IsStatic()):
 				vReport(this.f_diagnosticReporter, ExtensionTypeWithAbstractMember.WithArguments()((*enclosingElement.(ExtensionTypeElement).Name()), (*name)).At(node))
 			case true:
 				var body FunctionBody = func() FunctionBody {
@@ -4193,43 +4191,43 @@ func (this *errorVerifierObj) _checkForIncompleteInducedAccessors(fragment Prope
 	var getter GetterFragmentImpl = rtAsNil[GetterFragmentImpl](fragment.InducedGetter())
 	var setter SetterFragmentImpl = rtAsNil[SetterFragmentImpl](fragment.InducedSetter())
 	var hasAugmentations bool = (func() int {
-		if _v525 := func() *int {
-			if _t526 := func() []GetterFragmentImpl {
-				if _t527 := func() GetterElementImpl {
-					if _t528 := getter; _t528 != nil {
-						return _t528.Element().(GetterElementImpl)
+		if _v544 := func() *int {
+			if _t545 := func() []GetterFragmentImpl {
+				if _t546 := func() GetterElementImpl {
+					if _t547 := getter; _t547 != nil {
+						return _t547.Element().(GetterElementImpl)
 					}
 					return nil
-				}(); _t527 != nil {
-					return rtConvSlice[GetterFragmentImpl, GetterFragment](_t527.Fragments())
+				}(); _t546 != nil {
+					return rtConvSlice[GetterFragmentImpl, GetterFragment](_t546.Fragments())
 				}
 				return nil
-			}(); _t526 != nil {
-				return rtPtr(len(_t526))
+			}(); _t545 != nil {
+				return rtPtr(len(_t545))
 			}
 			return nil
-		}(); _v525 != nil {
-			return *_v525
+		}(); _v544 != nil {
+			return *_v544
 		}
 		return 0
 	}()) > 1 || (func() int {
-		if _v529 := func() *int {
-			if _t530 := func() []SetterFragmentImpl {
-				if _t531 := func() SetterElementImpl {
-					if _t532 := setter; _t532 != nil {
-						return _t532.Element().(SetterElementImpl)
+		if _v548 := func() *int {
+			if _t549 := func() []SetterFragmentImpl {
+				if _t550 := func() SetterElementImpl {
+					if _t551 := setter; _t551 != nil {
+						return _t551.Element().(SetterElementImpl)
 					}
 					return nil
-				}(); _t531 != nil {
-					return rtConvSlice[SetterFragmentImpl, SetterFragment](_t531.Fragments())
+				}(); _t550 != nil {
+					return rtConvSlice[SetterFragmentImpl, SetterFragment](_t550.Fragments())
 				}
 				return nil
-			}(); _t530 != nil {
-				return rtPtr(len(_t530))
+			}(); _t549 != nil {
+				return rtPtr(len(_t549))
 			}
 			return nil
-		}(); _v529 != nil {
-			return *_v529
+		}(); _v548 != nil {
+			return *_v548
 		}
 		return 0
 	}()) > 1
@@ -4301,8 +4299,8 @@ func (this *errorVerifierObj) _checkForInterfaceClassOrMixinSuperclassOutsideOfL
 func (this *errorVerifierObj) _checkForIntNotAssignable(argument ASTExpressionImpl) {
 	var parameterElement InternalFormalParameterElement = argument.CorrespondingParameter()
 	var parameterType TypeImpl = func() TypeImpl {
-		if _t533 := parameterElement; _t533 != nil {
-			return _t533.Type().(TypeImpl)
+		if _t552 := parameterElement; _t552 != nil {
+			return _t552.Type().(TypeImpl)
 		}
 		return nil
 	}()
@@ -4335,10 +4333,10 @@ func (this *errorVerifierObj) _checkForInvalidGenerativeConstructorReference(nod
 	if constructorElement != nil && constructorElement.IsGenerative() && rtIs[EnumElement](constructorElement.EnclosingElement().(InterfaceElement)) {
 		if this.f__currentLibrary.FeatureSet().IsEnabled(Feature_enhanced_enums) {
 			{
-				_s534 := node.Parent()
-				_ = _s534
-				if rtIs[ConstructorReference](_s534) && (!(rtIs[InstanceCreationExpression](_s534.(ConstructorReference).Parent()))) {
-					var parent ASTAstNode = _s534.(ConstructorReference).Parent()
+				_s553 := node.Parent()
+				_ = _s553
+				if rtIs[ConstructorReference](_s553) && (!(rtIs[InstanceCreationExpression](_s553.(ConstructorReference).Parent()))) {
+					var parent ASTAstNode = _s553.(ConstructorReference).Parent()
 					_ = parent
 					vReport(this.f_diagnosticReporter, InvalidReferenceToGenerativeEnumConstructorTearoff.At(node))
 				} else {
@@ -4569,8 +4567,8 @@ func (this *errorVerifierObj) _checkForMixinAugmentationModifierMismatch(node Mi
 
 func (this *errorVerifierObj) _checkForMixinClassErrorCodes(node CompilationUnitMember, members []ClassMember, superclass ASTNamedType, withClause WithClause) {
 	var element Element = func() Element {
-		if _t536 := node.DeclaredFragment(); _t536 != nil {
-			return _t536.Element()
+		if _t555 := node.DeclaredFragment(); _t555 != nil {
+			return _t555.Element()
 		}
 		return nil
 	}()
@@ -4581,10 +4579,10 @@ func (this *errorVerifierObj) _checkForMixinClassErrorCodes(node CompilationUnit
 		}
 		for _, member := range members {
 			{
-				_s537 := member
-				_ = _s537
-				if rtIs[ConstructorDeclarationImpl](_s537) {
-					var constructor ConstructorDeclarationImpl = _s537.(ConstructorDeclarationImpl)
+				_s556 := member
+				_ = _s556
+				if rtIs[ConstructorDeclarationImpl](_s556) {
+					var constructor ConstructorDeclarationImpl = _s556.(ConstructorDeclarationImpl)
 					if !constructor.IsSynthetic() && constructor.IsGenerative() {
 						if !constructor.IsTrivial() {
 							vReport(this.f_diagnosticReporter, MixinClassDeclaresNonTrivialGenerativeConstructor.WithArguments()((*className)).AtSourceRange(constructor.ErrorRange()))
@@ -4595,26 +4593,26 @@ func (this *errorVerifierObj) _checkForMixinClassErrorCodes(node CompilationUnit
 		}
 		if rtIs[ClassDeclarationImpl](node) {
 			{
-				_s538 := node.(ClassDeclarationImpl).NamePart().(ClassNamePartImpl)
-				_ = _s538
-				if rtIs[PrimaryConstructorDeclarationImpl](_s538) {
-					var primaryConstructor PrimaryConstructorDeclarationImpl = _s538.(PrimaryConstructorDeclarationImpl)
+				_s557 := node.(ClassDeclarationImpl).NamePart().(ClassNamePartImpl)
+				_ = _s557
+				if rtIs[PrimaryConstructorDeclarationImpl](_s557) {
+					var primaryConstructor PrimaryConstructorDeclarationImpl = _s557.(PrimaryConstructorDeclarationImpl)
 					if len(primaryConstructor.FormalParameters().Parameters().Slice()) > 0 {
 						vReport(this.f_diagnosticReporter, MixinClassDeclaresNonTrivialGenerativeConstructor.WithArguments()((*className)).AtSourceRange(primaryConstructor.ErrorRange()))
 					} else {
 						{
-							_s539 := rtAsNil[PrimaryConstructorBodyImpl](primaryConstructor.Body())
-							_ = _s539
-							if _s539 != nil {
-								var body PrimaryConstructorBodyImpl = _s539
+							_s558 := rtAsNil[PrimaryConstructorBodyImpl](primaryConstructor.Body())
+							_ = _s558
+							if _s558 != nil {
+								var body PrimaryConstructorBodyImpl = _s558
 								if len(body.Initializers().Slice()) > 0 {
 									vReport(this.f_diagnosticReporter, MixinClassDeclaresNonTrivialGenerativeConstructor.WithArguments()((*className)).At(body.Colon()))
 								} else {
 									{
-										_s540 := body.Body().(FunctionBodyImpl)
-										_ = _s540
-										if rtIs[BlockFunctionBody](_s540) {
-											var blockBody BlockFunctionBody = any(_s540).(BlockFunctionBody)
+										_s559 := body.Body().(FunctionBodyImpl)
+										_ = _s559
+										if rtIs[BlockFunctionBody](_s559) {
+											var blockBody BlockFunctionBody = any(_s559).(BlockFunctionBody)
 											vReport(this.f_diagnosticReporter, MixinClassDeclaresNonTrivialGenerativeConstructor.WithArguments()((*className)).At(blockBody.Block().LeftBracket()))
 										}
 									}
@@ -4712,13 +4710,13 @@ func (this *errorVerifierObj) _checkForMixinWithConflictingPrivateMember(withCla
 		return
 	}
 	var declaredSupertype DartType = func() DartType {
-		if _v541 := func() DartType {
-			if _t542 := superclassName; _t542 != nil {
-				return _t542.Type()
+		if _v560 := func() DartType {
+			if _t561 := superclassName; _t561 != nil {
+				return _t561.Type()
 			}
 			return nil
-		}(); _v541 != nil {
-			return _v541
+		}(); _v560 != nil {
+			return _v560
 		}
 		return this.f__typeProvider.ObjectType().(InterfaceTypeImpl)
 	}()
@@ -4833,13 +4831,13 @@ func (this *errorVerifierObj) _checkForNoDefaultSuperConstructorImplicit(fragmen
 	if superUnnamedConstructor != nil {
 		if superUnnamedConstructor.IsFactory() {
 			vReport(this.f_diagnosticReporter, NonGenerativeImplicitConstructor.WithArguments()(func() string {
-				if _v543 := fragment.Name(); _v543 != nil {
-					return *_v543
+				if _v562 := fragment.Name(); _v562 != nil {
+					return *_v562
 				}
 				return ""
 			}(), superUnnamedConstructor, func() string {
-				if _v544 := superElement.Name(); _v544 != nil {
-					return *_v544
+				if _v563 := superElement.Name(); _v563 != nil {
+					return *_v563
 				}
 				return ""
 			}()).AtSourceRange(Element2Extension_diagnosticRange(ClassElementImplExtension_asElement2(fragment), this.f__currentUnit.Source())))
@@ -4903,8 +4901,8 @@ func (this *errorVerifierObj) _checkForNonConstMapAsExpressionStatement3(literal
 
 func (this *errorVerifierObj) _checkForNonCovariantTypeParameterPositionInRepresentationType(node ExtensionTypeDeclaration, fragment ExtensionTypeFragmentImpl) {
 	var typeParameters NodeList[TypeParameter] = func() NodeList[TypeParameter] {
-		if _t545 := node.NamePart().TypeParameters(); _t545 != nil {
-			return _t545.TypeParameters()
+		if _t564 := node.NamePart().TypeParameters(); _t564 != nil {
+			return _t564.TypeParameters()
 		}
 		return nil
 	}()
@@ -4939,8 +4937,8 @@ func (this *errorVerifierObj) _checkForNonFinalFieldInEnum(fieldDeclaration Fiel
 		for _, parameter := range primaryConstructor.FormalParameters().Parameters().Slice() {
 			var formalParameter FormalParameterImpl = parameter
 			var element FormalParameterElementImpl = func() FormalParameterElementImpl {
-				if _t546 := rtAsNil[FormalParameterFragmentImpl](formalParameter.DeclaredFragment()); _t546 != nil {
-					return _t546.Element().(FormalParameterElementImpl)
+				if _t565 := rtAsNil[FormalParameterFragmentImpl](formalParameter.DeclaredFragment()); _t565 != nil {
+					return _t565.Element().(FormalParameterElementImpl)
 				}
 				return nil
 			}()
@@ -5155,8 +5153,8 @@ func (this *errorVerifierObj) _checkForRedirectingConstructorErrorCodes(declarat
 	var redirectedElement ConstructorElement = redirectedConstructor.Element()
 	this.self._checkForRedirectToNonConstConstructor(rtAsNil[ConstructorFragment](declaration.DeclaredFragment()).Element().(ConstructorElement), redirectedElement, redirectedConstructor)
 	var redirectedClass InterfaceElement = func() InterfaceElement {
-		if _t547 := redirectedElement; _t547 != nil {
-			return rtAsNil[InterfaceElement](_t547.EnclosingElement())
+		if _t566 := redirectedElement; _t566 != nil {
+			return rtAsNil[InterfaceElement](_t566.EnclosingElement())
 		}
 		return nil
 	}()
@@ -5220,10 +5218,10 @@ func (this *errorVerifierObj) _checkForReturnInGenerativeConstructor(declaration
 func (this *errorVerifierObj) _checkForSealedSupertypeOutsideOfLibrary(supertypes []ASTNamedType) {
 	for _, namedType := range supertypes {
 		{
-			_s548 := namedType.Type()
-			_ = _s548
-			if rtIs[InterfaceType](_s548) && rtIs[ClassElement](_s548.(InterfaceType).Element().(InterfaceElement)) {
-				var element ClassElement = _s548.(InterfaceType).Element().(InterfaceElement).(ClassElement)
+			_s567 := namedType.Type()
+			_ = _s567
+			if rtIs[InterfaceType](_s567) && rtIs[ClassElement](_s567.(InterfaceType).Element().(InterfaceElement)) {
+				var element ClassElement = _s567.(InterfaceType).Element().(InterfaceElement).(ClassElement)
 				if element.IsSealed() && element.Library() != this.f__currentLibrary {
 					vReport(this.f_diagnosticReporter, SealedClassSubtypeOutsideOfLibrary.WithArguments()((*element.Name())).At(namedType))
 				}
@@ -5365,8 +5363,8 @@ func (this *errorVerifierObj) _checkForUnnecessaryNullAware(target ASTExpression
 			if type_ == TokenType_QUESTION_PERIOD {
 				var realTarget ASTExpression = target.(PropertyAccess).RealTarget()
 				return func() ASTToken {
-					if _v549 := previousShortCircuitingOperator(realTarget); _v549 != nil {
-						return _v549
+					if _v568 := previousShortCircuitingOperator(realTarget); _v568 != nil {
+						return _v568
 					}
 					return operator
 				}()
@@ -5375,8 +5373,8 @@ func (this *errorVerifierObj) _checkForUnnecessaryNullAware(target ASTExpression
 			if target.(IndexExpression).Question() != nil {
 				var realTarget ASTExpression = target.(IndexExpression).RealTarget()
 				return func() ASTToken {
-					if _v550 := previousShortCircuitingOperator(realTarget); _v550 != nil {
-						return _v550
+					if _v569 := previousShortCircuitingOperator(realTarget); _v569 != nil {
+						return _v569
 					}
 					return target.(IndexExpression).Question()
 				}()
@@ -5384,16 +5382,16 @@ func (this *errorVerifierObj) _checkForUnnecessaryNullAware(target ASTExpression
 		} else if rtIs[MethodInvocation](target) {
 			var operator ASTToken = target.(MethodInvocation).Operator()
 			var type_ ASTTokenType = func() ASTTokenType {
-				if _t551 := operator; _t551 != nil {
-					return _t551.Type
+				if _t570 := operator; _t570 != nil {
+					return _t570.Type
 				}
 				return nil
 			}()
 			if type_ == TokenType_QUESTION_PERIOD {
 				var realTarget ASTExpression = target.(MethodInvocation).RealTarget()
 				return func() ASTToken {
-					if _v552 := previousShortCircuitingOperator(realTarget); _v552 != nil {
-						return _v552
+					if _v571 := previousShortCircuitingOperator(realTarget); _v571 != nil {
+						return _v571
 					}
 					return operator
 				}()
@@ -5461,10 +5459,10 @@ func (this *errorVerifierObj) _checkForUnqualifiedReferenceToNonLocalStaticMembe
 		return
 	}
 	{
-		_s553 := name.Parent()
-		_ = _s553
-		if rtIs[MethodInvocation](_s553) && (name == _s553.(MethodInvocation).MethodName()) {
-			var methodName ASTSimpleIdentifier = _s553.(MethodInvocation).MethodName()
+		_s572 := name.Parent()
+		_ = _s572
+		if rtIs[MethodInvocation](_s572) && (name == _s572.(MethodInvocation).MethodName()) {
+			var methodName ASTSimpleIdentifier = _s572.(MethodInvocation).MethodName()
 			_ = methodName
 			return
 		}
@@ -5485,8 +5483,8 @@ func (this *errorVerifierObj) _checkForValidField(parameter FieldFormalParameter
 		return
 	}
 	var element FormalParameterElement = func() FormalParameterElement {
-		if _t554 := rtAsNil[FieldFormalParameterFragment](parameter.DeclaredFragment()); _t554 != nil {
-			return _t554.Element().(FormalParameterElement)
+		if _t573 := rtAsNil[FieldFormalParameterFragment](parameter.DeclaredFragment()); _t573 != nil {
+			return _t573.Element().(FormalParameterElement)
 		}
 		return nil
 	}()
@@ -5564,8 +5562,8 @@ func (this *errorVerifierObj) _checkForWrongTypeParameterVarianceInMethod(method
 			continue
 		}
 		var methodTypeParameters NodeListImpl[TypeParameterImpl] = func() NodeListImpl[TypeParameterImpl] {
-			if _t555 := rtAsNil[TypeParameterListImpl](method.TypeParameters()); _t555 != nil {
-				return _t555.TypeParameters()
+			if _t574 := rtAsNil[TypeParameterListImpl](method.TypeParameters()); _t574 != nil {
+				return _t574.TypeParameters()
 			}
 			return nil
 		}()
@@ -5579,8 +5577,8 @@ func (this *errorVerifierObj) _checkForWrongTypeParameterVarianceInMethod(method
 			}
 		}
 		var methodParameters NodeListImpl[FormalParameterImpl] = func() NodeListImpl[FormalParameterImpl] {
-			if _t556 := rtAsNil[FormalParameterListImpl](method.Parameters()); _t556 != nil {
-				return _t556.Parameters()
+			if _t575 := rtAsNil[FormalParameterListImpl](method.Parameters()); _t575 != nil {
+				return _t575.Parameters()
 			}
 			return nil
 		}()
@@ -5613,15 +5611,15 @@ func (this *errorVerifierObj) _checkForWrongTypeParameterVarianceInSuperinterfac
 				if !superVariance.GreaterThanOrEqual(typeParameter.Variance()) {
 					if !typeParameter.IsLegacyCovariant() {
 						vReport(this.f_diagnosticReporter, WrongExplicitTypeParameterVarianceInSuperinterface.WithArguments()(superInterface, func() string {
-							if _v557 := typeParameter.Name(); _v557 != nil {
-								return *_v557
+							if _v576 := typeParameter.Name(); _v576 != nil {
+								return *_v576
 							}
 							return ""
 						}(), typeParameter.Variance().Keyword(), superVariance.Keyword()).AtSourceRange(Element2Extension_diagnosticRange(typeParameter, this.f__currentUnit.Source())))
 					} else {
 						vReport(this.f_diagnosticReporter, WrongTypeParameterVarianceInSuperinterface.WithArguments()(superInterface, func() string {
-							if _v558 := typeParameter.Name(); _v558 != nil {
-								return *_v558
+							if _v577 := typeParameter.Name(); _v577 != nil {
+								return *_v577
 							}
 							return ""
 						}()).AtSourceRange(Element2Extension_diagnosticRange(typeParameter, this.f__currentUnit.Source())))
@@ -5643,8 +5641,8 @@ func (this *errorVerifierObj) _checkForWrongTypeParameterVarianceInSuperinterfac
 func (this *errorVerifierObj) _checkForWrongVariancePosition(variance Variance, typeParameter TypeParameterElementImpl, errorTarget SyntacticEntity) {
 	if !variance.GreaterThanOrEqual(typeParameter.Variance()) {
 		vReport(this.f_diagnosticReporter, WrongTypeParameterVariancePosition.WithArguments()(typeParameter.Variance().Keyword(), func() string {
-			if _v559 := typeParameter.Name(); _v559 != nil {
-				return *_v559
+			if _v578 := typeParameter.Name(); _v578 != nil {
+				return *_v578
 			}
 			return ""
 		}(), variance.Keyword()).At(errorTarget))
@@ -5656,8 +5654,8 @@ func (this *errorVerifierObj) _checkImplementsSuperClass(implementsClause Implem
 		return
 	}
 	var superElement InterfaceElementImpl = func() InterfaceElementImpl {
-		if _t560 := rtAsNil[InterfaceTypeImpl](this.f__enclosingClass.Supertype()); _t560 != nil {
-			return _t560.Element().(InterfaceElementImpl)
+		if _t579 := rtAsNil[InterfaceTypeImpl](this.f__enclosingClass.Supertype()); _t579 != nil {
+			return _t579.Element().(InterfaceElementImpl)
 		}
 		return nil
 	}()
@@ -5697,14 +5695,14 @@ func (this *errorVerifierObj) _checkImplementsSuperClassConstraint(onClause Mixi
 func (this *errorVerifierObj) _checkMixinInheritance(declarationFragment MixinFragmentImpl, node MixinDeclaration, onClause MixinOnClause, implementsClause ImplementsClause) {
 	if !this.self._checkForOnClauseErrorCodes(onClause) && !this.self._checkForImplementsClauseErrorCodes(implementsClause) {
 		this.self._checkForRepeatedType(rtConvOrderedSet[InstanceElement, InterfaceElement](this.f_libraryContext.SetOfOn(MixinElementImplExtension_asElement2(declarationFragment))), func() NodeList[ASTNamedType] {
-			if _t561 := onClause; _t561 != nil {
-				return _t561.SuperclassConstraints()
+			if _t580 := onClause; _t580 != nil {
+				return _t580.SuperclassConstraints()
 			}
 			return nil
 		}(), OnRepeated)
 		this.self._checkForRepeatedType(this.f_libraryContext.SetOfImplements(MixinElementImplExtension_asElement2(declarationFragment)), func() NodeList[ASTNamedType] {
-			if _t562 := implementsClause; _t562 != nil {
-				return _t562.Interfaces()
+			if _t581 := implementsClause; _t581 != nil {
+				return _t581.Interfaces()
 			}
 			return nil
 		}(), ImplementsRepeated)
@@ -5713,34 +5711,34 @@ func (this *errorVerifierObj) _checkMixinInheritance(declarationFragment MixinFr
 		this.self._checkForBaseClassOrMixinImplementedOutsideOfLibrary(implementsClause)
 		this.self._checkForFinalSupertypeOutsideOfLibrary(nil, nil, implementsClause, onClause)
 		this.self._checkForSealedSupertypeOutsideOfLibrary(func() []ASTNamedType {
-			var _l563 []ASTNamedType
+			var _l582 []ASTNamedType
 			if func() NodeList[ASTNamedType] {
-				if _t564 := implementsClause; _t564 != nil {
-					return _t564.Interfaces()
+				if _t583 := implementsClause; _t583 != nil {
+					return _t583.Interfaces()
 				}
 				return nil
 			}() != nil {
-				_l563 = append(_l563, func() NodeList[ASTNamedType] {
-					if _t564 := implementsClause; _t564 != nil {
-						return _t564.Interfaces()
+				_l582 = append(_l582, func() NodeList[ASTNamedType] {
+					if _t583 := implementsClause; _t583 != nil {
+						return _t583.Interfaces()
 					}
 					return nil
 				}()...)
 			}
 			if func() NodeList[ASTNamedType] {
-				if _t565 := onClause; _t565 != nil {
-					return _t565.SuperclassConstraints()
+				if _t584 := onClause; _t584 != nil {
+					return _t584.SuperclassConstraints()
 				}
 				return nil
 			}() != nil {
-				_l563 = append(_l563, func() NodeList[ASTNamedType] {
-					if _t565 := onClause; _t565 != nil {
-						return _t565.SuperclassConstraints()
+				_l582 = append(_l582, func() NodeList[ASTNamedType] {
+					if _t584 := onClause; _t584 != nil {
+						return _t584.SuperclassConstraints()
 					}
 					return nil
 				}()...)
 			}
-			return _l563
+			return _l582
 		}())
 	}
 }
@@ -5750,8 +5748,8 @@ func (this *errorVerifierObj) _checkMixinsSuperClass(withClause WithClause) {
 		return
 	}
 	var superElement InterfaceElementImpl = func() InterfaceElementImpl {
-		if _t566 := rtAsNil[InterfaceTypeImpl](this.f__enclosingClass.Supertype()); _t566 != nil {
-			return _t566.Element().(InterfaceElementImpl)
+		if _t585 := rtAsNil[InterfaceTypeImpl](this.f__enclosingClass.Supertype()); _t585 != nil {
+			return _t585.Element().(InterfaceElementImpl)
 		}
 		return nil
 	}()
@@ -5862,8 +5860,8 @@ func (this *errorVerifierObj) _checkUseOfDefaultValuesInParameters(node FormalPa
 		if parameter.IsRequiredNamed() {
 			if parameter.DefaultClause() != nil {
 				var errorTarget SyntacticEntity = func() SyntacticEntity {
-					if _v567 := parameter.Name(); _v567 != nil {
-						return _v567
+					if _v586 := parameter.Name(); _v586 != nil {
+						return _v586
 					}
 					return parameter
 				}()
@@ -5876,8 +5874,8 @@ func (this *errorVerifierObj) _checkUseOfDefaultValuesInParameters(node FormalPa
 				if this.f_typeSystem.IsPotentiallyNonNullable(type_) {
 					var parameterName ASTToken = parameter.Name()
 					var errorTarget SyntacticEntity = func() SyntacticEntity {
-						if _v568 := parameterName; _v568 != nil {
-							return _v568
+						if _v587 := parameterName; _v587 != nil {
+							return _v587
 						}
 						return parameter
 					}()
@@ -5891,13 +5889,13 @@ func (this *errorVerifierObj) _checkUseOfDefaultValuesInParameters(node FormalPa
 								}
 								return MissingDefaultValueForParameter
 							}()).WithArguments()(func() string {
-								if _v569 := func() *string {
-									if _t570 := parameterName; _t570 != nil {
-										return rtPtr(_t570.Lexeme())
+								if _v588 := func() *string {
+									if _t589 := parameterName; _t589 != nil {
+										return rtPtr(_t589.Lexeme())
 									}
 									return nil
-								}(); _v569 != nil {
-									return *_v569
+								}(); _v588 != nil {
+									return *_v588
 								}
 								return "?"
 							}()).At(errorTarget))
@@ -5975,8 +5973,8 @@ func (this *errorVerifierObj) _hasRedirectingFactoryConstructorCycle(constructor
 		}
 		rtSetAdd[ConstructorElement](constructors, current)
 		current = func() ConstructorElement {
-			if _t571 := current.RedirectedConstructor(); _t571 != nil {
-				return _t571.BaseElement().(ConstructorElement)
+			if _t590 := current.RedirectedConstructor(); _t590 != nil {
+				return _t590.BaseElement().(ConstructorElement)
 			}
 			return nil
 		}()
@@ -6019,13 +6017,13 @@ func (this *errorVerifierObj) _isUnqualifiedReferenceToNonLocalStaticMemberAllow
 
 func (this *errorVerifierObj) _isWasm(importElement LibraryImport) bool {
 	var importedUri *string = func() *string {
-		if _t572 := func() string {
-			if _t573 := importElement.ImportedLibrary(); _t573 != nil {
-				return _t573.Uri()
+		if _t591 := func() string {
+			if _t592 := importElement.ImportedLibrary(); _t592 != nil {
+				return _t592.Uri()
 			}
 			return ""
-		}(); _t572 != nil {
-			return rtPtr(rtStr(_t572))
+		}(); _t591 != nil {
+			return rtPtr(rtStr(_t591))
 		}
 		return nil
 	}()

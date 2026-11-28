@@ -5,10 +5,7 @@
 package verify
 
 import (
-	"github.com/codenameakshay/dartgo/internal/ast"
-	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
-	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
 type UseResultVerifier interface {
@@ -138,8 +135,8 @@ func (this *useResultVerifierObj) _passesUsingParam(node ASTAstNode, annotation 
 	}
 	for _, param := range parameters {
 		var name *string = func() *string {
-			if _t377 := param; _t377 != nil {
-				return _t377.Name()
+			if _t376 := param; _t376 != nil {
+				return _t376.Name()
 			}
 			return nil
 		}()
@@ -196,13 +193,13 @@ func ext9_useResultMessage(this ElementAnnotation) *string {
 		return nil
 	}
 	return func() *string {
-		if _t378 := func() DartObject {
-			if _t379 := this.ComputeConstantValue(); _t379 != nil {
-				return _t379.GetField("message")
+		if _t377 := func() DartObject {
+			if _t378 := this.ComputeConstantValue(); _t378 != nil {
+				return _t378.GetField("message")
 			}
 			return nil
-		}(); _t378 != nil {
-			return _t378.ToStringValue()
+		}(); _t377 != nil {
+			return _t377.ToStringValue()
 		}
 		return nil
 	}()
@@ -210,13 +207,13 @@ func ext9_useResultMessage(this ElementAnnotation) *string {
 
 func ext9_useResultUnlessParameter(this ElementAnnotation) *string {
 	return func() *string {
-		if _t380 := func() DartObject {
-			if _t381 := this.ComputeConstantValue(); _t381 != nil {
-				return _t381.GetField("parameterDefined")
+		if _t379 := func() DartObject {
+			if _t380 := this.ComputeConstantValue(); _t380 != nil {
+				return _t380.GetField("parameterDefined")
 			}
 			return nil
-		}(); _t380 != nil {
-			return _t380.ToStringValue()
+		}(); _t379 != nil {
+			return _t379.ToStringValue()
 		}
 		return nil
 	}()

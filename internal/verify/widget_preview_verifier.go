@@ -5,10 +5,7 @@
 package verify
 
 import (
-	"github.com/codenameakshay/dartgo/internal/ast"
-	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
-	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
 type WidgetPreviewVerifier interface {
@@ -45,13 +42,13 @@ func NewWidgetPreviewVerifier(diagnosticReporter vReporter) WidgetPreviewVerifie
 
 func (this *widgetPreviewVerifierObj) CheckAnnotation(node ASTAnnotation) {
 	if func() bool {
-		if _v383 := func() *bool {
-			if _t384 := node.ElementAnnotation(); _t384 != nil {
-				return rtPtr(ElementAnnotationExtension_isWidgetPreview(_t384))
+		if _v382 := func() *bool {
+			if _t383 := node.ElementAnnotation(); _t383 != nil {
+				return rtPtr(ElementAnnotationExtension_isWidgetPreview(_t383))
 			}
 			return nil
-		}(); _v383 != nil {
-			return *_v383
+		}(); _v382 != nil {
+			return *_v382
 		}
 		return false
 	}() {
@@ -65,47 +62,47 @@ func (this *widgetPreviewVerifierObj) _checkWidgetPreview(node ASTAnnotation) {
 	}
 	var parent ASTAstNode = node.Parent()
 	var isValidApplication bool = func() bool {
-		_s385 := parent
-		_ = _s385
+		_s384 := parent
+		_ = _s384
 		switch {
 		case !this.self._isSupportedParent(parent):
 			return false
-		case rtIs[ConstructorDeclaration](_s385):
+		case rtIs[ConstructorDeclaration](_s384):
 			return this.self._isValidConstructorPreviewApplication(parent.(ConstructorDeclaration), parent.(ConstructorDeclaration).ExternalKeyword() != nil, parent.(ConstructorDeclaration).FactoryKeyword() != nil, func() *string {
-				if _t386 := parent.(ConstructorDeclaration).Name(); _t386 != nil {
-					return rtPtr(_t386.Lexeme())
+				if _t385 := parent.(ConstructorDeclaration).Name(); _t385 != nil {
+					return rtPtr(_t385.Lexeme())
 				}
 				return nil
 			}(), parent.(ConstructorDeclaration).Parameters(), func() ASTAstNode {
-				if _t387 := parent.(ConstructorDeclaration).Parent(); _t387 != nil {
-					return _t387.Parent()
+				if _t386 := parent.(ConstructorDeclaration).Parent(); _t386 != nil {
+					return _t386.Parent()
 				}
 				return nil
 			}())
-		case rtIs[FunctionDeclaration](_s385):
+		case rtIs[FunctionDeclaration](_s384):
 			return this.self._isValidFunctionPreviewApplication(parent.(FunctionDeclaration))
-		case rtIs[MethodDeclaration](_s385):
+		case rtIs[MethodDeclaration](_s384):
 			return this.self._isValidMethodPreviewApplication(parent.(MethodDeclaration))
-		case rtIs[PrimaryConstructorBody](_s385) && _s385.(PrimaryConstructorBody).Declaration() != nil:
-			var declaration PrimaryConstructorDeclaration = _s385.(PrimaryConstructorBody).Declaration()
+		case rtIs[PrimaryConstructorBody](_s384) && _s384.(PrimaryConstructorBody).Declaration() != nil:
+			var declaration PrimaryConstructorDeclaration = _s384.(PrimaryConstructorBody).Declaration()
 			return this.self._isValidConstructorPreviewApplication(parent.(PrimaryConstructorBody), false, false, func() *string {
-				if _t388 := func() ASTToken {
-					if _t389 := func() PrimaryConstructorName {
-						if _t390 := parent.(PrimaryConstructorBody).Declaration(); _t390 != nil {
-							return _t390.ConstructorName()
+				if _t387 := func() ASTToken {
+					if _t388 := func() PrimaryConstructorName {
+						if _t389 := parent.(PrimaryConstructorBody).Declaration(); _t389 != nil {
+							return _t389.ConstructorName()
 						}
 						return nil
-					}(); _t389 != nil {
-						return _t389.Name()
+					}(); _t388 != nil {
+						return _t388.Name()
 					}
 					return nil
-				}(); _t388 != nil {
-					return rtPtr(_t388.Lexeme())
+				}(); _t387 != nil {
+					return rtPtr(_t387.Lexeme())
 				}
 				return nil
 			}(), declaration.FormalParameters(), func() ASTAstNode {
-				if _t391 := parent.(PrimaryConstructorBody).Parent(); _t391 != nil {
-					return _t391.Parent()
+				if _t390 := parent.(PrimaryConstructorBody).Parent(); _t390 != nil {
+					return _t390.Parent()
 				}
 				return nil
 			}())
@@ -129,8 +126,8 @@ func (this *widgetPreviewVerifierObj) _isPrivateContext(name *string, node ASTAs
 		return true
 	}
 	var parent ASTAstNode = func() ASTAstNode {
-		if _t392 := node.Parent(); _t392 != nil {
-			return _t392.Parent()
+		if _t391 := node.Parent(); _t391 != nil {
+			return _t391.Parent()
 		}
 		return nil
 	}()
@@ -175,10 +172,10 @@ func (this *widgetPreviewVerifierObj) _isSupportedParent(node ASTAstNode) bool {
 		return true
 	}
 	{
-		_s394 := node.Parent()
-		_ = _s394
-		if rtIs[BlockClassBody](_s394) {
-			var body BlockClassBody = _s394.(BlockClassBody)
+		_s393 := node.Parent()
+		_ = _s393
+		if rtIs[BlockClassBody](_s393) {
+			var body BlockClassBody = _s393.(BlockClassBody)
 			if rtIs[ClassDeclaration](body.Parent()) {
 				return true
 			}
@@ -195,8 +192,8 @@ func (this *widgetPreviewVerifierObj) _isValidConstructorPreviewApplication(decl
 		return false
 	}
 	var element ClassElement = func() ClassElement {
-		if _t395 := rtAsNil[ClassFragment](parentDeclaration.(ClassDeclaration).DeclaredFragment()); _t395 != nil {
-			return _t395.Element().(ClassElement)
+		if _t394 := rtAsNil[ClassFragment](parentDeclaration.(ClassDeclaration).DeclaredFragment()); _t394 != nil {
+			return _t394.Element().(ClassElement)
 		}
 		return nil
 	}()
@@ -208,13 +205,13 @@ func (this *widgetPreviewVerifierObj) _isValidConstructorPreviewApplication(decl
 
 func (this *widgetPreviewVerifierObj) _isValidFunctionPreviewApplication(declaration FunctionDeclaration) bool {
 	{
-		_s396 := declaration
-		_ = _s396
-		if rtIs[ASTNamedType](_s396.ReturnType()) && rtIs[FormalParameterList](_s396.FunctionExpression().Parameters()) {
-			var name ASTToken = _s396.Name()
-			var externalKeyword ASTToken = _s396.ExternalKeyword()
-			var returnType ASTNamedType = _s396.ReturnType().(ASTNamedType)
-			var parameters NodeList[FormalParameter] = _s396.FunctionExpression().Parameters().Parameters()
+		_s395 := declaration
+		_ = _s395
+		if rtIs[ASTNamedType](_s395.ReturnType()) && rtIs[FormalParameterList](_s395.FunctionExpression().Parameters()) {
+			var name ASTToken = _s395.Name()
+			var externalKeyword ASTToken = _s395.ExternalKeyword()
+			var returnType ASTNamedType = _s395.ReturnType().(ASTNamedType)
+			var parameters NodeList[FormalParameter] = _s395.FunctionExpression().Parameters().Parameters()
 			return !this.self._isPrivateContext(rtPtr(name.Lexeme()), declaration) && !(rtIs[FunctionDeclarationStatement](declaration.Parent())) && externalKeyword == nil && NamedTypeExtension_isValidWidgetPreviewReturnType(returnType) && !this.self._hasRequiredParameters(parameters)
 		}
 	}
@@ -223,14 +220,14 @@ func (this *widgetPreviewVerifierObj) _isValidFunctionPreviewApplication(declara
 
 func (this *widgetPreviewVerifierObj) _isValidMethodPreviewApplication(declaration MethodDeclaration) bool {
 	{
-		_s397 := declaration
-		_ = _s397
-		if rtIs[ASTNamedType](_s397.ReturnType()) && rtIs[FormalParameterList](_s397.Parameters()) {
-			var isStatic bool = _s397.IsStatic()
-			var externalKeyword ASTToken = _s397.ExternalKeyword()
-			var name ASTToken = _s397.Name()
-			var returnType ASTNamedType = _s397.ReturnType().(ASTNamedType)
-			var parameters NodeList[FormalParameter] = _s397.Parameters().Parameters()
+		_s396 := declaration
+		_ = _s396
+		if rtIs[ASTNamedType](_s396.ReturnType()) && rtIs[FormalParameterList](_s396.Parameters()) {
+			var isStatic bool = _s396.IsStatic()
+			var externalKeyword ASTToken = _s396.ExternalKeyword()
+			var name ASTToken = _s396.Name()
+			var returnType ASTNamedType = _s396.ReturnType().(ASTNamedType)
+			var parameters NodeList[FormalParameter] = _s396.Parameters().Parameters()
 			return !this.self._isPrivateContext(rtPtr(name.Lexeme()), declaration) && isStatic && !(rtIs[FunctionDeclarationStatement](declaration.Parent())) && externalKeyword == nil && NamedTypeExtension_isValidWidgetPreviewReturnType(returnType) && !this.self._hasRequiredParameters(parameters)
 		}
 	}

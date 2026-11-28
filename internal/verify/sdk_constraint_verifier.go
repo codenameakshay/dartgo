@@ -5,10 +5,7 @@
 package verify
 
 import (
-	"github.com/codenameakshay/dartgo/internal/ast"
-	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
-	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
 type SdkConstraintVerifier interface {
@@ -103,9 +100,9 @@ func (this *sdkConstraintVerifierObj) CheckTripleShift() bool {
 		{
 			if !this.lzd__checkTripleShift.Load() {
 				this.lz_SdkConstraintVerifier.RLock()
-				_n709 := this.f__checkTripleShift == nil
+				_n728 := this.f__checkTripleShift == nil
 				this.lz_SdkConstraintVerifier.RUnlock()
-				if _n709 {
+				if _n728 {
 					_lz := rtPtr(!this.self.Before_2_14_0().Intersect(this.f__versionConstraint).IsEmpty())
 					this.lz_SdkConstraintVerifier.Lock()
 					if this.f__checkTripleShift == nil {
@@ -218,21 +215,21 @@ func (this *sdkConstraintVerifierObj) VisitSimpleIdentifier(node ASTSimpleIdenti
 
 func (this *sdkConstraintVerifierObj) _checkSinceSdkVersion(element Element, target ASTAstNode, errorEntity SyntacticEntity) {
 	element = func() Element {
-		if _t710 := element; _t710 != nil {
-			return _t710.NonSynthetic()
+		if _t729 := element; _t729 != nil {
+			return _t729.NonSynthetic()
 		}
 		return nil
 	}()
 	{
-		_s711 := func() Version {
-			if _t712 := element; _t712 != nil {
-				return _t712.SinceSdkVersion()
+		_s730 := func() Version {
+			if _t731 := element; _t731 != nil {
+				return _t731.SinceSdkVersion()
 			}
 			return nil
 		}()
-		_ = _s711
-		if _s711 != nil {
-			var sinceSdkVersion Version = _s711
+		_ = _s730
+		if _s730 != nil {
+			var sinceSdkVersion Version = _s730
 			if !VersionConstraintExtension_requiresAtLeast(this.f__versionConstraint, sinceSdkVersion) {
 				if errorEntity == nil {
 					if !SdkConstraintVerifier__shouldReportEnumIndex(target, element) {
@@ -243,13 +240,13 @@ func (this *sdkConstraintVerifierObj) _checkSinceSdkVersion(element Element, tar
 					}
 					if rtIs[ConstructorName](target) {
 						errorEntity = func() ASTToken {
-							if _v713 := func() ASTToken {
-								if _t714 := target.(ConstructorName).Name(); _t714 != nil {
-									return _t714.Token()
+							if _v732 := func() ASTToken {
+								if _t733 := target.(ConstructorName).Name(); _t733 != nil {
+									return _t733.Token()
 								}
 								return nil
-							}(); _v713 != nil {
-								return _v713
+							}(); _v732 != nil {
+								return _v732
 							}
 							return target.(ConstructorName).Type().Name()
 						}()

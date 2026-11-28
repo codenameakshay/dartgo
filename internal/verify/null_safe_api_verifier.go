@@ -5,10 +5,7 @@
 package verify
 
 import (
-	"github.com/codenameakshay/dartgo/internal/ast"
-	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
-	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
 type NullSafeApiVerifier interface {
@@ -56,8 +53,8 @@ func (this *nullSafeApiVerifierObj) InstanceCreation(expression InstanceCreation
 
 func (this *nullSafeApiVerifierObj) MethodInvocation(node MethodInvocationImpl) {
 	var targetType TypeImpl = func() TypeImpl {
-		if _t291 := rtAsNil[ASTExpressionImpl](node.RealTarget()); _t291 != nil {
-			return rtAsNil[TypeImpl](_t291.StaticType())
+		if _t290 := rtAsNil[ASTExpressionImpl](node.RealTarget()); _t290 != nil {
+			return rtAsNil[TypeImpl](_t290.StaticType())
 		}
 		return nil
 	}()
@@ -81,13 +78,13 @@ func (this *nullSafeApiVerifierObj) _checkTypes(node ASTExpressionImpl, memberNa
 		return rtSingle(args.Arguments().Slice())
 	}()
 	var argumentType TypeImpl = func() TypeImpl {
-		if _t292 := func() ASTExpressionImpl {
-			if _t293 := argument; _t293 != nil {
-				return _t293.ArgumentExpression().(ASTExpressionImpl)
+		if _t291 := func() ASTExpressionImpl {
+			if _t292 := argument; _t292 != nil {
+				return _t292.ArgumentExpression().(ASTExpressionImpl)
 			}
 			return nil
-		}(); _t292 != nil {
-			return rtAsNil[TypeImpl](_t292.StaticType())
+		}(); _t291 != nil {
+			return rtAsNil[TypeImpl](_t291.StaticType())
 		}
 		return nil
 	}()
@@ -97,8 +94,8 @@ func (this *nullSafeApiVerifierObj) _checkTypes(node ASTExpressionImpl, memberNa
 	var argumentIsNull bool = argument == nil || this.f__typeSystem.IsNull(argumentType)
 	if argumentIsNull {
 		vReport(this.f__diagnosticReporter, NullArgumentToNonNullType.WithArguments()(memberName, type_.GetDisplayString(true)).At(func() ArgumentImpl {
-			if _v294 := argument; _v294 != nil {
-				return _v294
+			if _v293 := argument; _v293 != nil {
+				return _v293
 			}
 			return node
 		}()))
