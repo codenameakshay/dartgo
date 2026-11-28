@@ -1,0 +1,203 @@
+// Translates a unit of the analyzer's semantic code to Go.
+//
+//   dart run bin/trsem.dart <repo root> <unit spec.json> [--dry]
+//
+// The unit spec lists the source files (relative to the SDK mirror made by
+// mirror.sh), the Go package and the Dart-to-Go type map. See units/*.json.
+import 'dart:io';
+
+import 'package:path/path.dart' as p;
+import 'package:analyzer/dart/analysis/analysis_context_collection.dart';
+import 'package:analyzer/dart/analysis/results.dart';
+import 'package:analyzer/dart/ast/ast.dart';
+import 'package:analyzer/dart/ast/visitor.dart';
+import 'package:analyzer/dart/element/element.dart';
+
+import '../lib/sem/decl.dart';
+import '../lib/sem/sem.dart';
+import '../lib/sem/unit.dart';
+
+Future<void> main(List<String> argv) async {
+  final repo = argv[0];
+  final spec = UnitSpec.load(argv[1]);
+  final dry = argv.contains('--dry');
+  final mirror = '$repo/out/portsrc';
+  final coll = AnalysisContextCollection(includedPaths: [mirror]);
+  final units = <SrcFile, CompilationUnit>{};
+  for (final f in spec.files) {
+    final path = p.normalize(f.path.startsWith('@') ? '$mirror/${f.path.substring(1)}' : '$mirror/${spec.root}${f.path}');
+    final r = await coll.contextFor(path).currentSession.getResolvedUnit(path);
+    if (r is! ResolvedUnitResult) throw 'cannot resolve $path';
+    units[f] = r.unit;
+  }
+  final sem = Sem(spec);
+
+  // Everything declared in the unit's files is ours (a file's `only` list narrows what is emitted, not what is known).
+  for (final e in units.entries) {
+    final only = e.key.only;
+    for (final d in e.value.declarations) {
+      final el = d.declaredFragment?.element;
+      if (d is TopLevelVariableDeclaration) {
+        for (final v in d.variables.variables) {
+          if (only != null && !only.contains(v.name.lexeme)) continue;
+          final ve = v.declaredFragment!.element;
+          sem.oursKeys.add(sem.keyOf(ve));
+        }
+      } else if (el != null) {
+        if (only != null && !only.contains(el.name ?? '')) continue;
+        if (spec.skip.contains(el.name)) continue;
+        sem.oursKeys.add(sem.keyOf(el));
+        sem.oursEls[sem.keyOf(el)] = el;
+        sem.usedTop.add(sem.typeName(el.name ?? ''));
+      }
+    }
+    e.value.accept(_Defaults(sem));
+  }
+  for (final e in units.entries) {
+    final only = e.key.only;
+    for (final d in e.value.declarations) {
+      if (d is TopLevelVariableDeclaration) {
+        for (final v in d.variables.variables) {
+          if (only != null && !only.contains(v.name.lexeme)) continue;
+          final ve = v.declaredFragment!.element;
+          sem.topNames.putIfAbsent(sem.keyOf(ve), () => sem.topNameFor(ve));
+        }
+      } else if (d is FunctionDeclaration) {
+        if (only != null && !only.contains(d.name.lexeme)) continue;
+        final el = d.declaredFragment!.element;
+        sem.topNames.putIfAbsent(sem.keyOf(el), () => sem.topNameFor(el));
+      }
+    }
+  }
+
+  sem.computeWide();
+  final byFile = <SrcFile, List<Chunk>>{};
+  for (final e in units.entries) {
+    final f = e.key;
+    final chunks = byFile.putIfAbsent(f, () => []);
+    bool want(String n) => f.only == null || f.only!.contains(n);
+    for (final d in e.value.declarations) {
+      try {
+        if (d is ClassDeclaration) {
+          final el = d.declaredFragment!.element;
+          if (!want(el.name!) || spec.skip.contains(el.name)) continue;
+          chunks.addAll(sem.emitClass(d, el));
+        } else if (d is MixinDeclaration) {
+          final el = d.declaredFragment!.element;
+          if (!want(el.name!) || spec.skip.contains(el.name)) continue;
+          chunks.addAll(sem.emitClass(d, el));
+        } else if (d is EnumDeclaration) {
+          final el = d.declaredFragment!.element;
+          if (!want(el.name!) || spec.skip.contains(el.name)) continue;
+          chunks.addAll(sem.emitEnum(d, el));
+        } else if (d is ExtensionDeclaration) {
+          final el = d.declaredFragment!.element;
+          if (!want(el.name ?? '') || spec.skip.contains(el.name)) continue;
+          chunks.addAll(sem.emitExtension(d, el));
+        } else if (d is ExtensionTypeDeclaration) {
+          final el = d.declaredFragment!.element;
+          if (!want(el.name!) || spec.skip.contains(el.name)) continue;
+          chunks.addAll(sem.emitExtensionType(d, el));
+        } else if (d is FunctionDeclaration) {
+          if (!want(d.name.lexeme)) continue;
+          final c = sem.emitFunction(d);
+          if (c != null) chunks.add(c);
+        } else if (d is TopLevelVariableDeclaration) {
+          if (!d.variables.variables.any((v) => want(v.name.lexeme))) continue;
+          chunks.addAll(sem.emitTopVar(d));
+        } else if (d is GenericTypeAlias || d is FunctionTypeAlias) {
+          final el = d.declaredFragment!.element as TypeAliasElement;
+          if (!want(el.name!) || spec.skip.contains(el.name)) continue;
+          chunks.add(Chunk('alias', el.name!, 'type ${sem.typeName(el.name!)}${sem.tpDecl(el.typeParameters)} = ${sem.goType(el.aliasedType)}\n\n', true));
+        } else {
+          sem.todo('decl', d.runtimeType.toString());
+        }
+      } catch (err, st) {
+        stderr.writeln('error emitting ${d.runtimeType} ${(d as dynamic).declaredFragment?.element?.name}: $err\n$st');
+        sem.todo('crash', '$err');
+      }
+    }
+  }
+
+  final outDir = dry ? '$repo/out/portgen/${spec.name}' : '$repo/${spec.outDir}';
+  final ext = dry ? '.go.txt' : '.go';
+  Directory(outDir).createSync(recursive: true);
+  for (final f in Directory(outDir).listSync().whereType<File>()) {
+    if (f.path.endsWith('.go') || f.path.endsWith('.go.txt')) {
+      if (!f.path.endsWith('stubs_hand.go')) f.deleteSync();
+    }
+  }
+  var total = 0, clean = 0;
+  final stats = StringBuffer();
+  for (final e in byFile.entries) {
+    final chunks = e.value;
+    if (chunks.isEmpty) continue;
+    final base = e.key.out ?? e.key.path.split('/').last.replaceAll('.dart', '');
+    final text = StringBuffer();
+    for (final c in chunks) {
+      text.write(c.text);
+      total++;
+      if (c.clean) clean++;
+      if (!c.clean) stats.writeln('unclean ${e.key.path}: ${c.kind} ${c.name}');
+    }
+    writeUnit(outDir, '$base$ext', spec, sem, text.toString(), e.key.path);
+  }
+  final rec = StringBuffer();
+  for (final r in sem.recordDecls.values) {
+    rec.write('$r\n');
+  }
+  if (rec.isNotEmpty) writeUnit(outDir, 'records_gen$ext', spec, sem, rec.toString(), 'record shapes');
+  final rt = File('${Directory.fromUri(Platform.script).parent.parent.path}/runtime/portrt.go.txt');
+  writeUnit(outDir, 'portrt$ext', spec, sem, rt.readAsStringSync().replaceFirst(RegExp(r'^package .*\n', multiLine: true), ''), 'runtime helpers', raw: true);
+
+  final seen = <String>{};
+  final notes = StringBuffer();
+  for (final n in sem.notes) {
+    if (seen.add(n)) notes.writeln(n);
+  }
+  File('$outDir/translation-notes.txt').writeAsStringSync(notes.toString() + stats.toString());
+  final miss = sem.missing.entries.map((e) => '${e.key}\t${e.value}').toList()..sort();
+  File('$outDir/missing-types.txt').writeAsStringSync('${miss.join('\n')}\n');
+  stderr.writeln('${spec.name}: $total declarations, $clean without translation notes, ${sem.missing.length} untranslated types');
+  final cats = sem.stats.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
+  for (final c in cats) {
+    stderr.writeln('  note ${c.key}: ${c.value}');
+  }
+}
+
+void writeUnit(String dir, String name, UnitSpec spec, Sem sem, String body, String from, {bool raw = false}) {
+  final imps = <String>{...sem.imports};
+  for (final std in ['strconv', 'strings', 'fmt', 'math']) {
+    if (RegExp('\\b$std\\.').hasMatch(body)) imps.add(std);
+  }
+  if (raw) {
+    for (final std in ['cmp', 'sort', 'strings', 'fmt', 'math', 'strconv', 'hash/maphash']) {
+      if (RegExp('\\b${std.split('/').last}\\.').hasMatch(body)) imps.add(std);
+    }
+  }
+  final b = StringBuffer('// Code generated by tool/portgen from $from; DO NOT EDIT.\n\npackage ${spec.package}\n\n');
+  final lines = <String>[];
+  for (final i in imps.toList()..sort()) {
+    final path = spec.imports[i] ?? i;
+    final used = RegExp('\\b${i.split('/').last}\\.').hasMatch(body) || spec.imports.containsKey(i) && RegExp('\\b$i\\.').hasMatch(body);
+    if (used) lines.add('\t"$path"');
+  }
+  if (lines.isNotEmpty) b.write('import (\n${lines.join('\n')}\n)\n\n');
+  b.write(body);
+  File('$dir/$name').writeAsStringSync(b.toString());
+}
+
+class _Defaults extends RecursiveAstVisitor<void> {
+  final Sem sem;
+  _Defaults(this.sem);
+
+  @override
+  void visitFormalParameterList(FormalParameterList node) {
+    for (final p in node.parameters) {
+      final d = p.defaultClause;
+      final el = p.declaredFragment?.element;
+      if (d != null && el != null) sem.defaults[el] = d.value;
+    }
+    super.visitFormalParameterList(node);
+  }
+}
