@@ -343,8 +343,8 @@ func (this *libraryBuilderObj) ComputeFieldPromotability() {
 		builder:       this,
 		enabled:       this.f_element.FeatureSet().IsEnabled(Feature_inference_update_2),
 		info:          map[string]*nonPromotabilityInfo{},
-		interfaceSets: map[InterfaceElementImpl]map[string]struct{}{},
-		implSets:      map[InterfaceElementImpl]map[string]struct{}{},
+		interfaceSets: map[InterfaceElementImpl]*nameSet{},
+		implSets:      map[InterfaceElementImpl]*nameSet{},
 	}
 	p.perform()
 }
