@@ -624,8 +624,9 @@ extension SemCore on Sem {
         case 'forEach':
           return stmt(plain ? 'rtForEachMap($t, ${raw(0)})' : '$t.ForEach(${raw(0)})');
         case 'update':
-          if (plain) return stmt('rtUpdate($t, ${kx(0)}, ${raw(1)}${nodes.length > 2 || named.containsKey('ifAbsent') ? ', ${named['ifAbsent'] != null ? expr(named['ifAbsent']!) : raw(2)}' : ''})');
-          return stmt('$t.Update(${kx(0)}, ${raw(1)}${nodes.length > 2 || named.containsKey('ifAbsent') ? ', ${named['ifAbsent'] != null ? expr(named['ifAbsent']!) : raw(2)}' : ''})');
+          final absent = named['ifAbsent'];
+          final args = '${kx(0)}, ${raw(1)}${absent == null ? '' : ', ${expr(absent)}'}';
+          return plain ? 'rtUpdate($t, $args)' : '$t.Update($args)';
         case 'map':
           return 'rtOrderedMapMap(${plain ? 'rtMapFromGo($t)' : t}, ${raw(0)})';
         case 'mapValue':
