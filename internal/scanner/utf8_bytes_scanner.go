@@ -51,8 +51,9 @@ func NewUtf8BytesScanner(bytes string, configuration *ScannerConfiguration, incl
 		lastUnicodeOffset:       -1,
 		stringOffsetSlackOffset: -1,
 	}
-	// Skip a leading BOM.
-	if s.containsBomAt(0) {
+	// The byte scanner skips the file BOM. String scanner input, such as
+	// a doc reference, is already decoded; a BOM there is source text.
+	if !s.splitSurrogates && s.containsBomAt(0) {
 		s.byteOffset += 3
 		s.utf8Slack += 3
 	}

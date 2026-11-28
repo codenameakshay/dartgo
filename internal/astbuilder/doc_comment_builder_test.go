@@ -50,9 +50,9 @@ func TestNestedDocDirectiveRecovery(t *testing.T) {
 }
 
 func TestMalformedDocImportAndReferenceChain(t *testing.T) {
-	r := ParseString([]byte("/// 😀 [List<int>] [p.C.new]\r\n// ordinary\r\n/// @docImport 'dart:math' as ;\r\nvoid f() {}"))
+	r := ParseString([]byte("/// 😀 [List<int>], [p.C.new]\r\n// ordinary\r\n/// @docImport 'dart:math' as ;\r\nvoid f() {}"))
 	doc := functionDoc(t, r)
-	if len(r.Diagnostics) != 1 || r.Diagnostics[0].Code.Name != "missing_identifier" || r.Diagnostics[0].Offset != 73 {
+	if len(r.Diagnostics) != 1 || r.Diagnostics[0].Code.Name != "missing_identifier" || r.Diagnostics[0].Offset != 74 {
 		t.Fatalf("unexpected doc import diagnostics: %+v", r.Diagnostics)
 	}
 	imports := doc.DocImports()
@@ -64,7 +64,7 @@ func TestMalformedDocImportAndReferenceChain(t *testing.T) {
 	}
 	ref := doc.References().First()
 	target := ref.Expression().(*ast.PropertyAccess)
-	if ref.Offset() != 20 || target.PropertyName().Token().Lexeme() != "new" {
+	if ref.Offset() != 21 || target.PropertyName().Token().Lexeme() != "new" {
 		t.Fatalf("unexpected reference: offset=%d, name=%s", ref.Offset(), target.PropertyName().Token().Lexeme())
 	}
 	f := r.Unit.Declarations().First().(*ast.FunctionDeclaration)
@@ -86,5 +86,12 @@ func TestMultilineDocCommentAllocations(t *testing.T) {
 	})
 	if allocs > 100 {
 		t.Fatalf("one 128-line comment took %.0f allocations; want at most 100", allocs)
+	}
+}
+
+func TestDocReferenceWithLeadingBOM(t *testing.T) {
+	doc := functionDoc(t, ParseString([]byte("/// [\uFEFFhidden], [visible]\nvoid f() {}")))
+	if refs := doc.References(); refs.Len() != 1 || refs.First().BeginToken().Lexeme() != "visible" {
+		t.Fatalf("only [visible] should be a reference, got %d references", refs.Len())
 	}
 }

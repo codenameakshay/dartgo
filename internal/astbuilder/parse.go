@@ -17,7 +17,7 @@ type Result struct {
 	Diagnostics []*diagnostic.Diagnostic
 	Version     features.LibraryLanguageVersion
 	// Source is the text that was parsed: valid UTF-8 without a byte order mark.
-	// Offsets in Unit and Diagnostics are byte offsets into it.
+	// Offsets in Unit and Diagnostics count UTF-16 code units, not bytes.
 	Source string
 	// Threw is set when the parser panicked, as the analyzer's parseString would throw.
 	Threw bool
