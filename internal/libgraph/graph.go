@@ -414,9 +414,9 @@ func (g *Graph) Discover(paths []string) {
 			if f.Kind != PartOfName || len(g.libsByName[f.Unlinked.PartOfName]) > 0 {
 				continue
 			}
-			before := len(g.byPath)
+			before := g.count()
 			g.discoverSiblings(f)
-			if len(g.byPath) != before {
+			if g.count() != before {
 				grew = true
 				break
 			}
