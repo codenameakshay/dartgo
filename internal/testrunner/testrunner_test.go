@@ -2,6 +2,7 @@ package testrunner
 
 import (
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -10,53 +11,86 @@ import (
 	"testing"
 )
 
-func TestPlanBalancesAndIsolatesSolo(t *testing.T) {
+func TestPlanJobsCoversEveryFileOnceAndIsolatesSolo(t *testing.T) {
 	items := []Item{
 		{Path: "a", Weight: 10}, {Path: "b", Weight: 9}, {Path: "c", Weight: 5},
 		{Path: "d", Weight: 4}, {Path: "e", Weight: 3}, {Path: "f", Weight: 1, Solo: true},
 	}
-	slots := Plan(items, 2, 1, 0)
-	load := make([]float64, len(slots))
+	jobs := PlanJobs([][]Item{items[:3], items[3:]}, 2, 0)
 	seen := map[string]int{}
-	w := map[string]float64{}
-	for _, it := range items {
-		w[it.Path] = it.Weight
-	}
-	for i, jobs := range slots {
-		for _, j := range jobs {
-			for _, f := range j.Files {
-				load[i] += w[f]
-				seen[f]++
+	for _, j := range jobs {
+		for _, f := range j.Files {
+			seen[f]++
+			if f == "f" && len(j.Files) != 1 {
+				t.Fatalf("solo file shares a job: %v", j.Files)
 			}
-			if len(j.Files) > 1 {
-				for _, f := range j.Files {
-					if f == "f" {
-						t.Fatalf("solo file shares a job: %v", j.Files)
-					}
-				}
+			if (f == "a" || f == "b" || f == "c") != (j.Chunk == 0) {
+				t.Fatalf("%s in chunk %d", f, j.Chunk)
 			}
 		}
 	}
 	if len(seen) != len(items) {
-		t.Fatalf("files lost or duplicated: %v", seen)
+		t.Fatalf("files lost: %v", seen)
 	}
 	for f, n := range seen {
 		if n != 1 {
 			t.Fatalf("%s scheduled %d times", f, n)
 		}
 	}
-	if d := load[0] - load[1]; d > 2 || d < -2 {
-		t.Fatalf("unbalanced loads %v", load)
+	for i := 1; i < len(jobs); i++ {
+		if jobs[i].Chunk < jobs[i-1].Chunk {
+			t.Fatalf("queue is not in chunk order: %v", jobs)
+		}
 	}
 }
 
-func TestPlanLongestFirstWithinJobAndDropsEmptySlots(t *testing.T) {
-	slots := Plan([]Item{{Path: "s", Weight: 1}, {Path: "l", Weight: 9}, {Path: "m", Weight: 5}}, 1, 0, 0)
-	if len(slots) != 1 || !reflect.DeepEqual(slots[0][0].Files, []string{"l", "m", "s"}) {
-		t.Fatalf("got %v", slots)
+func TestPlanJobsBoundsJobSizeAndOrdersHeaviestFirst(t *testing.T) {
+	var items []Item
+	for i := 0; i < 45; i++ {
+		items = append(items, Item{Path: fmt.Sprintf("f%02d", i), Weight: float64(i + 1)})
 	}
-	if got := Plan([]Item{{Path: "x", Weight: 1}}, 8, 0, 0); len(got) != 1 {
-		t.Fatalf("empty slots kept: %v", got)
+	jobs := PlanJobs([][]Item{items}, 1, 20)
+	if len(jobs) != 3 {
+		t.Fatalf("got %d jobs, want 3 for 45 files at 20 per job", len(jobs))
+	}
+	total := 0
+	for _, j := range jobs {
+		if len(j.Files) > 20 {
+			t.Fatalf("job holds %d files", len(j.Files))
+		}
+		total += len(j.Files)
+	}
+	if total != 45 {
+		t.Fatalf("%d files planned", total)
+	}
+	if jobs[0].Files[0] != "f44" {
+		t.Fatalf("heaviest file is not first: %v", jobs[0].Files[:3])
+	}
+	one := PlanJobs([][]Item{{{Path: "s", Weight: 1}, {Path: "l", Weight: 9}, {Path: "m", Weight: 5}}}, 1, 0)
+	if len(one) != 1 || !reflect.DeepEqual(one[0].Files, []string{"l", "m", "s"}) {
+		t.Fatalf("got %v", one)
+	}
+}
+
+func TestSplitChunksKeepsPathOrderAndBalancesSizes(t *testing.T) {
+	var items []Item
+	for _, p := range []string{"e", "a", "d", "b", "c"} {
+		items = append(items, Item{Path: p})
+	}
+	got := SplitChunks(items, 2)
+	var paths [][]string
+	for _, c := range got {
+		var ps []string
+		for _, it := range c {
+			ps = append(ps, it.Path)
+		}
+		paths = append(paths, ps)
+	}
+	if !reflect.DeepEqual(paths, [][]string{{"a"}, {"b", "c"}, {"d", "e"}}) {
+		t.Fatalf("got %v", paths)
+	}
+	if len(SplitChunks(items, 0)) != 1 || SplitChunks(nil, 5) != nil {
+		t.Fatal("size 0 must keep one chunk and no items none")
 	}
 }
 

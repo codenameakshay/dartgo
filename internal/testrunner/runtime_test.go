@@ -21,6 +21,7 @@ func runtimeRunner(t *testing.T, tester string) *runner {
 		opts:   Options{Root: dir, IdleTimeout: 5 * time.Second, Err: &strings.Builder{}},
 		env:    Env{Tester: tester},
 		dir:    dir,
+		dills:  []string{filepath.Join(dir, "child0.dill")},
 		pc:     filepath.Join(dir, "package_config.json"),
 		assets: dir,
 		timing: map[string]float64{},

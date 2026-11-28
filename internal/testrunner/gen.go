@@ -106,9 +106,10 @@ void main([dynamic sendPort]) {
 
 // GenerateRoot returns the Dart entrypoint that runs package:test inside one
 // flutter_tester. The spec file named by DARTGO_TEST_SPEC holds the package:test
-// arguments and the test paths to run.
-func GenerateRoot(childSource, childDill string) string {
-	childURI := (&url.URL{Scheme: "file", Path: childSource}).String()
+// arguments and the test paths to run. DARTGO_CHILD_DILL and DARTGO_CHILD_URI
+// name the compiled child library the tester loads, so one root program serves
+// every chunk of test files.
+func GenerateRoot() string {
 	return `import 'dart:async';
 import 'dart:convert';
 import 'dart:ffi';
@@ -164,7 +165,7 @@ void main() async {
       readyToRunSignal.complete();
     });
     rootTestIsolate = await Isolate.spawn(
-      _loadLibraryFromKernel(` + dartString(childDill) + `.toNativeUtf8()) as void Function(SendPort),
+      _loadLibraryFromKernel(Platform.environment['DARTGO_CHILD_DILL']!.toNativeUtf8()) as void Function(SendPort),
       port.sendPort,
     );
     await readyToRunSignal.future;
@@ -172,7 +173,7 @@ void main() async {
     await registerPluginAndRun();
     exit(exitCode);
   } else {
-    (_lookupEntryPoint(` + dartString(childURI) + `.toNativeUtf8(), 'testMain'.toNativeUtf8()) as void Function())();
+    (_lookupEntryPoint(Platform.environment['DARTGO_CHILD_URI']!.toNativeUtf8(), 'testMain'.toNativeUtf8()) as void Function())();
   }
 }
 

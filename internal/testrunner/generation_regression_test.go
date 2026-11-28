@@ -78,7 +78,7 @@ func TestGenerateChildDoesNotRejectSanitizedRouteCollisions(t *testing.T) {
 }
 
 func TestGenerateRootEncodesTestPathsBeforePackageTestParsing(t *testing.T) {
-	src := GenerateRoot("/tmp/child source.dart", "/tmp/child.dill")
+	src := GenerateRoot()
 	for _, want := range []string{
 		"testPaths.map((String path) => Uri.file(path).toString())",
 		"final String name = path;",

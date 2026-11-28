@@ -3,10 +3,12 @@ package testrunner
 import (
 	"bytes"
 	"context"
+	"crypto/sha256"
 	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
+	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -64,6 +66,8 @@ type Options struct {
 	Defines        []string
 	NoAssets       bool
 	Batch          int
+	ChunkSize      int
+	Reporter       string
 
 	// JSON receives the merged package:test JSON event stream, one event per line.
 	JSON []io.Writer
@@ -119,6 +123,7 @@ type runner struct {
 	dir    string
 	assets string
 	pc     string
+	dills  []string
 
 	start       time.Time
 	mu          sync.Mutex
@@ -132,6 +137,7 @@ type runner struct {
 	cancel    context.CancelFunc
 	stopped   atomic.Bool
 	merger    *JSONMerger
+	live      *liveReporter
 	startedAt time.Time
 }
 
@@ -206,7 +212,9 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 			return nil, &PreflightError{fmt.Errorf("%s does not exist", r.assets)}
 		}
 	}
-	if err := r.prepare(ctx, runnable); err != nil {
+	timingsPath := filepath.Join(r.dir, timingsName)
+	chunks := SplitChunks(Weights(runnable, LoadTimings(timingsPath)), opts.ChunkSize)
+	if err := r.prepare(ctx, runnable, chunks); err != nil {
 		if ctx.Err() == nil {
 			err = &PreflightError{err}
 		}
@@ -219,20 +227,30 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 		r.merger = NewJSONMerger(opts.JSON...)
 	}
 
-	timingsPath := filepath.Join(r.dir, timingsName)
-	slots := Plan(Weights(runnable, LoadTimings(timingsPath)), r.opts.Jobs, 1, r.opts.Batch)
-	fmt.Fprintf(opts.Err, "running %d test files on %d testers\n", len(runnable), len(slots))
+	jobs := PlanJobs(chunks, r.opts.Jobs, r.opts.Batch)
+	workers := max(1, min(r.opts.Jobs, len(jobs)))
+	fmt.Fprintf(opts.Err, "running %d test files on %d testers\n", len(runnable), workers)
 
 	start := time.Now()
 	r.start = start
 	r.startedAt = start
-	stop := r.progress(len(runnable), start)
+	stop := func() {}
+	if opts.Reporter == "" || opts.Reporter == "compact" || opts.Reporter == "expanded" || opts.Reporter == "failures-only" {
+		r.live = newLiveReporter(opts.Out)
+	} else if opts.Reporter != "silent" {
+		stop = r.progress(len(runnable), start)
+	}
 	var wg sync.WaitGroup
-	for _, jobs := range slots {
+	queue := make(chan Job, len(jobs))
+	for _, j := range jobs {
+		queue <- j
+	}
+	close(queue)
+	for range workers {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
-			for _, j := range jobs {
+			for j := range queue {
 				if ctx.Err() != nil {
 					return
 				}
@@ -258,10 +276,13 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 	if r.merger != nil {
 		r.merger.Finish(r.report.OK(), time.Since(start).Milliseconds())
 	}
+	if r.live != nil {
+		r.live.Finish(&r.report)
+	}
 	return &r.report, nil
 }
 
-func (r *runner) prepare(ctx context.Context, files []TestFile) error {
+func (r *runner) prepare(ctx context.Context, files []TestFile, chunks [][]Item) error {
 	if err := os.MkdirAll(r.dir, 0o755); err != nil {
 		return err
 	}
@@ -284,29 +305,47 @@ func (r *runner) prepare(ctx context.Context, files []TestFile) error {
 	if projectConfig == "" {
 		return fmt.Errorf("no .dart_tool/package_config.json found from package root %s", r.opts.Root)
 	}
-	replaced, err := MergePackageConfig(
-		projectConfig,
-		filepath.Join(r.env.FlutterRoot, "packages", "flutter_tools", ".dart_tool", "package_config.json"),
-		r.pc)
+	toolsConfig := filepath.Join(r.env.FlutterRoot, "packages", "flutter_tools", ".dart_tool", "package_config.json")
+	sum := fileSum(projectConfig) + fileSum(toolsConfig)
+	marker := filepath.Join(r.dir, cacheName, "project-packages")
+	known, _ := os.ReadFile(marker)
+	preferProject := sum != "" && string(known) == sum
+	replaced, err := mergePackageConfig(projectConfig, toolsConfig, r.pc, !preferProject)
 	if err != nil {
 		return err
 	}
 	if r.opts.Verbose && len(replaced) > 0 {
 		fmt.Fprintf(r.opts.Err, "using flutter_tools' newer copy of %v for test_core\n", replaced)
 	}
-	childSrc := filepath.Join(r.dir, "child.dart")
-	childDill := filepath.Join(r.dir, "child.dill")
 	rootSrc := filepath.Join(r.dir, "root.dart")
 	rootDill := filepath.Join(r.dir, "root.dill")
-	child, err := GenerateChild(files, r.opts.UpdateGoldens)
-	if err != nil {
+	if err := os.WriteFile(rootSrc, []byte(GenerateRoot()), 0o644); err != nil {
 		return err
 	}
-	if err := os.WriteFile(childSrc, []byte(child), 0o644); err != nil {
-		return err
-	}
-	if err := os.WriteFile(rootSrc, []byte(GenerateRoot(childSrc, childDill)), 0o644); err != nil {
-		return err
+	scripts := []CompileScript{{Script: rootSrc, Dill: rootDill}}
+	r.dills = r.dills[:0]
+	for i, chunk := range chunks {
+		paths := make(map[string]bool, len(chunk))
+		for _, it := range chunk {
+			paths[it.Path] = true
+		}
+		var members []TestFile
+		for _, f := range files {
+			if paths[f.Path] {
+				members = append(members, f)
+			}
+		}
+		child, err := GenerateChild(members, r.opts.UpdateGoldens)
+		if err != nil {
+			return err
+		}
+		src := filepath.Join(r.dir, fmt.Sprintf("child%d.dart", i))
+		dill := filepath.Join(r.dir, fmt.Sprintf("child%d.dill", i))
+		if err := os.WriteFile(src, []byte(child), 0o644); err != nil {
+			return err
+		}
+		scripts = append(scripts, CompileScript{Script: src, Dill: dill})
+		r.dills = append(r.dills, dill)
 	}
 	fontsDir := filepath.Join(r.dir, "fonts")
 	if err := os.MkdirAll(fontsDir, 0o755); err != nil {
@@ -318,20 +357,30 @@ func (r *runner) prepare(ctx context.Context, files []TestFile) error {
 	}
 	t := time.Now()
 	compile := func() error {
-		return r.env.Compile(ctx, r.dir, filepath.Join(r.dir, cacheName), r.pc, map[string]string{childSrc: childDill, rootSrc: rootDill}, r.opts.Defines)
+		return r.env.Compile(ctx, r.dir, r.pc, scripts, r.opts.Defines)
 	}
 	err = compile()
 	var compileErr *CompileError
 	if errors.As(err, &compileErr) && len(replaced) > 0 && ctx.Err() == nil {
-		if _, mergeErr := mergePackageConfig(projectConfig, filepath.Join(r.env.FlutterRoot, "packages", "flutter_tools", ".dart_tool", "package_config.json"), r.pc, false); mergeErr == nil {
+		if _, mergeErr := mergePackageConfig(projectConfig, toolsConfig, r.pc, false); mergeErr == nil {
 			if r.opts.Verbose {
 				fmt.Fprintf(r.opts.Err, "compile failed with flutter_tools' copy of %v; retrying with the project's\n", replaced)
 			}
-			err = compile()
+			if err = compile(); err == nil && sum != "" && os.MkdirAll(filepath.Dir(marker), 0o755) == nil {
+				_ = os.WriteFile(marker, []byte(sum), 0o644)
+			}
 		}
 	}
 	r.report.Compile = time.Since(t)
 	return err
+}
+
+func fileSum(path string) string {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return ""
+	}
+	return fmt.Sprintf("%x\n", sha256.Sum256(b))
 }
 
 func (r *runner) writeErr(format string, args ...any) {
@@ -469,7 +518,7 @@ func (r *runner) runJob(ctx context.Context, j Job, allowRerun bool) {
 	r.addResults(st.ObservedFailures(pathSet(missing)))
 	r.note(Rerun{Reason: reason, Files: missing})
 	for _, f := range missing {
-		r.runJob(ctx, Job{Files: []string{f}}, false)
+		r.runJob(ctx, Job{Files: []string{f}, Chunk: j.Chunk}, false)
 	}
 }
 
@@ -659,6 +708,7 @@ func (r *runner) execute(ctx context.Context, id int, j Job, st *ShardState) job
 		cmdArgs = append([]string{"--icu-data-file-path=" + r.env.ICUData}, cmdArgs...)
 	}
 	cmdArgs = append(cmdArgs, filepath.Join(r.dir, "root.dill"))
+	childSrc := filepath.Join(r.dir, fmt.Sprintf("child%d.dart", j.Chunk))
 	cmd := exec.Command(r.env.Tester, cmdArgs...)
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 	cmd.Dir = r.opts.Root
@@ -672,6 +722,8 @@ func (r *runner) execute(ctx context.Context, id int, j Job, st *ShardState) job
 		"FONTCONFIG_FILE="+filepath.Join(r.dir, "fonts", "fonts.conf"),
 		"APP_NAME="+filepath.Base(r.opts.Root),
 		"DARTGO_TEST_SPEC="+spec,
+		"DARTGO_CHILD_DILL="+r.dills[j.Chunk],
+		"DARTGO_CHILD_URI="+(&url.URL{Scheme: "file", Path: childSrc}).String(),
 	)
 	if r.assets != "" {
 		cmd.Env = append(cmd.Env, "UNIT_TEST_ASSETS="+r.assets)
@@ -683,7 +735,7 @@ func (r *runner) execute(ctx context.Context, id int, j Job, st *ShardState) job
 
 	waitCh := make(chan error, 1)
 	go func() { waitCh <- cmd.Wait() }()
-	tail := &tailer{path: events, state: st}
+	tail := &tailer{path: events, state: st, live: r.live, id: id}
 	if r.merger != nil {
 		tail.stream = r.merger.Stream(time.Since(r.startedAt).Milliseconds())
 	}
@@ -746,6 +798,8 @@ type tailer struct {
 	path   string
 	state  *ShardState
 	stream *JSONStream
+	live   *liveReporter
+	id     int
 	offset int64
 	buf    []byte
 }
@@ -774,6 +828,9 @@ func (t *tailer) poll() bool {
 		t.state.Feed(t.buf[:i])
 		if t.stream != nil {
 			t.stream.Feed(t.buf[:i])
+		}
+		if t.live != nil {
+			t.live.Feed(t.id, t.buf[:i])
 		}
 		t.buf = t.buf[i+1:]
 	}
