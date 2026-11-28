@@ -2,6 +2,7 @@ package testcli
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -10,6 +11,62 @@ import (
 )
 
 var testConfigKeyRE = regexp.MustCompile(`(?m)^([A-Za-z_][\w-]*)[ \t]*:`)
+var defaultFlavorRE = regexp.MustCompile(`\bdefault-flavor['"]?\s*:`)
+var appVersionRE = regexp.MustCompile(`^\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$`)
+var packageNameRE = regexp.MustCompile(`^[a-z_][a-z_0-9]*$`)
+
+func manifestSettings(pubspec string, defines []string) (name string, implicit []string, err error) {
+	if defaultFlavorRE.MatchString(pubspec) {
+		return "", nil, fmt.Errorf("pubspec.yaml sets a default flavor")
+	}
+	// Flutter adds these defines and rejects user overrides, even when the
+	// manifest does not set a version or a flavor.
+	for _, key := range []string{"FLUTTER_APP_FLAVOR", "FLUTTER_BUILD_NAME", "FLUTTER_BUILD_NUMBER"} {
+		if _, present := os.LookupEnv(key); present {
+			return "", nil, fmt.Errorf("%s is reserved by Flutter", key)
+		}
+	}
+	for _, d := range defines {
+		key, _, _ := strings.Cut(d, "=")
+		switch key {
+		case "FLUTTER_APP_FLAVOR", "FLUTTER_BUILD_NAME", "FLUTTER_BUILD_NUMBER":
+			return "", nil, fmt.Errorf("%s is reserved by Flutter", key)
+		}
+		for _, prefix := range []string{
+			"FLUTTER_VERSION", "FLUTTER_CHANNEL", "FLUTTER_GIT_URL", "FLUTTER_FRAMEWORK_REVISION",
+			"FLUTTER_ENGINE_REVISION", "FLUTTER_DART_VERSION", "FLUTTER_ENABLED_FEATURE_FLAGS",
+			"FLUTTER_WEB_USE_SKIA", "FLUTTER_WEB_USE_SKWASM",
+		} {
+			if strings.HasPrefix(d, prefix) {
+				return "", nil, fmt.Errorf("Flutter handles the %s define", key)
+			}
+		}
+	}
+	for _, line := range strings.Split(pubspec, "\n") {
+		if line != strings.TrimLeft(line, " \t") {
+			continue
+		}
+		key, raw, _ := strings.Cut(line, ":")
+		value := yamlScalar(raw)
+		switch yamlScalar(key) {
+		case "name":
+			name = value
+		case "version":
+			if !appVersionRE.MatchString(value) {
+				return "", nil, fmt.Errorf("unsupported pubspec.yaml version")
+			}
+			version, build, hasBuild := strings.Cut(value, "+")
+			implicit = append(implicit, "FLUTTER_BUILD_NAME="+version)
+			if hasBuild {
+				implicit = append(implicit, "FLUTTER_BUILD_NUMBER="+build)
+			}
+		}
+	}
+	if !packageNameRE.MatchString(name) {
+		return "", nil, fmt.Errorf("unsupported pubspec.yaml name")
+	}
+	return name, implicit, nil
+}
 
 var unsupportedConfigKeys = map[string]bool{
 	"platforms": true, "define_platforms": true, "override_platforms": true,

@@ -165,6 +165,21 @@ func TestPubFailureKeepsExitCodeWithoutRetry(t *testing.T) {
 	}
 }
 
+func TestManifestSettingsMatchFlutterRuntimeInputs(t *testing.T) {
+	name, defs, err := manifestSettings("name: actual_package\nversion: '1.2.3-rc.1+42' # build\n", nil)
+	if err != nil || name != "actual_package" || !reflect.DeepEqual(defs, []string{"FLUTTER_BUILD_NAME=1.2.3-rc.1", "FLUTTER_BUILD_NUMBER=42"}) {
+		t.Fatalf("manifest settings: %q, %v, %v", name, defs, err)
+	}
+	for _, define := range []string{"FLUTTER_VERSION=manual", "FLUTTER_ENABLED_FEATURE_FLAGS=windowing", "FLUTTER_BUILD_NAME=bad"} {
+		if _, _, err := manifestSettings("name: x\n", []string{define}); err == nil {
+			t.Errorf("reserved define %q did not hand off", define)
+		}
+	}
+	if _, _, err := manifestSettings("name: x\nflutter: {default-flavor: dev}\n", nil); err == nil {
+		t.Fatal("default flavor did not hand off")
+	}
+}
+
 func TestUnsupportedTestConfigAndHooks(t *testing.T) {
 	root := t.TempDir()
 	os.WriteFile(filepath.Join(root, "dart_test.yaml"), []byte("tags:\n  golden:\nplatforms: [vm, chrome]\n"), 0o644)
