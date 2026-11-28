@@ -17,8 +17,8 @@ type fieldPromotability struct {
 
 	infoNames     []string
 	info          map[string]*nonPromotabilityInfo
-	interfaceSets map[InterfaceElementImpl]map[string]struct{}
-	implSets      map[InterfaceElementImpl]map[string]struct{}
+	interfaceSets map[InterfaceElementImpl]*nameSet
+	implSets      map[InterfaceElementImpl]*nameSet
 	concrete      []InterfaceElementImpl
 
 	potentiallyPromotable []FieldElementImpl
@@ -40,11 +40,24 @@ func (p *fieldPromotability) fieldInfo(name string) *nonPromotabilityInfo {
 	return i
 }
 
-func names(m map[InterfaceElementImpl]map[string]struct{}, c InterfaceElementImpl) map[string]struct{} {
+// nameSet is an insertion-ordered set of names, like a Dart Set.
+type nameSet struct {
+	order []string
+	has   map[string]bool
+}
+
+func (n *nameSet) add(name string) {
+	if !n.has[name] {
+		n.has[name] = true
+		n.order = append(n.order, name)
+	}
+}
+
+func names(m map[InterfaceElementImpl]*nameSet, c InterfaceElementImpl) *nameSet {
 	if s, ok := m[c]; ok {
 		return s
 	}
-	s := map[string]struct{}{}
+	s := &nameSet{has: map[string]bool{}}
 	m[c] = s
 	return s
 }
@@ -63,9 +76,9 @@ func (p *fieldPromotability) addField(c InterfaceElementImpl, field FieldElement
 	if !strings.HasPrefix(name, "_") {
 		return false
 	}
-	names(p.interfaceSets, c)[name] = struct{}{}
+	names(p.interfaceSets, c).add(name)
 	if !isAbstract {
-		names(p.implSets, c)[name] = struct{}{}
+		names(p.implSets, c).add(name)
 	}
 	if isExternal || !isFinal {
 		i := p.fieldInfo(name)
@@ -79,11 +92,11 @@ func (p *fieldPromotability) addGetter(c InterfaceElementImpl, getter GetterElem
 	if !strings.HasPrefix(name, "_") {
 		return false
 	}
-	names(p.interfaceSets, c)[name] = struct{}{}
+	names(p.interfaceSets, c).add(name)
 	if isAbstract {
 		return true
 	}
-	names(p.implSets, c)[name] = struct{}{}
+	names(p.implSets, c).add(name)
 	i := p.fieldInfo(name)
 	i.getters = append(i.getters, getter)
 	return false
@@ -110,24 +123,22 @@ func superclasses(c InterfaceElementImpl, ignoreImplements bool) []InterfaceElem
 	return result
 }
 
-// transitiveNames is the union of the direct names of every class reachable from c,
-// which is what the SCC walk of _ClassHierarchyWalker computes.
-// ponytail: one traversal per concrete class, quadratic in deep hierarchies; memoize by SCC if it shows up.
-func (p *fieldPromotability) transitiveNames(c InterfaceElementImpl, sets map[InterfaceElementImpl]map[string]struct{}, ignoreImplements bool) map[string]struct{} {
-	out := map[string]struct{}{}
-	seen := map[InterfaceElementImpl]bool{c: true}
-	stack := []InterfaceElementImpl{c}
-	for len(stack) > 0 {
-		n := stack[len(stack)-1]
-		stack = stack[:len(stack)-1]
-		for name := range sets[n] {
-			out[name] = struct{}{}
-		}
-		for _, s := range superclasses(n, ignoreImplements) {
-			if !seen[s] {
-				seen[s] = true
-				stack = append(stack, s)
-			}
+// transitiveNames is _Node._transitiveNames as _ClassHierarchyWalker computes it:
+// a class's direct names, then the transitive names of its superclasses in order.
+// Inside a cycle of classes the order can differ from the SCC walk; such
+// hierarchies are compile errors.
+func transitiveNames(c InterfaceElementImpl, sets map[InterfaceElementImpl]*nameSet, memo map[InterfaceElementImpl]*nameSet, ignoreImplements bool) *nameSet {
+	if s, ok := memo[c]; ok {
+		return s
+	}
+	out := &nameSet{has: map[string]bool{}}
+	memo[c] = out
+	for _, name := range names(sets, c).order {
+		out.add(name)
+	}
+	for _, s := range superclasses(c, ignoreImplements) {
+		for _, name := range transitiveNames(s, sets, memo, ignoreImplements).order {
+			out.add(name)
 		}
 	}
 	return out
@@ -175,10 +186,12 @@ func (p *fieldPromotability) perform() {
 			representation.FirstFragment().(FieldFragmentImpl).SetIsPromotable(true)
 		}
 	}
+	interfaceMemo := map[InterfaceElementImpl]*nameSet{}
+	implMemo := map[InterfaceElementImpl]*nameSet{}
 	for _, c := range p.concrete {
-		implemented := p.transitiveNames(c, p.implSets, true)
-		for name := range p.transitiveNames(c, p.interfaceSets, false) {
-			if _, ok := implemented[name]; !ok {
+		implemented := transitiveNames(c, p.implSets, implMemo, true)
+		for _, name := range transitiveNames(c, p.interfaceSets, interfaceMemo, false).order {
+			if !implemented.has[name] {
 				i := p.fieldInfo(name)
 				i.nsmClasses = append(i.nsmClasses, c)
 			}
@@ -194,5 +207,6 @@ func (p *fieldPromotability) perform() {
 		i := p.info[name]
 		result[name] = NewFieldNameNonPromotabilityInfo(i.fields, i.getters, i.nsmClasses)
 	}
+	SetFieldNameNonPromotabilityOrder(result, p.infoNames)
 	element.SetFieldNameNonPromotabilityInfo(result)
 }
