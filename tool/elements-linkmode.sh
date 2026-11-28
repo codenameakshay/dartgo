@@ -17,7 +17,8 @@ export PATH="/opt/homebrew/bin:$PATH"
 export DARTGO_SDK
 mkdir -p out
 go build -o out/dartgo-elements ./cmd/dartgo
-corpus=$repo/out/elements-damaged
+work=$(mktemp -d "$repo/out/elements-linkmode.XXXXXX")
+corpus=$work/damaged
 tool/damage-corpus.sh "$corpus" >&2
 roots=out/elements-linkmode-roots.txt
 {
