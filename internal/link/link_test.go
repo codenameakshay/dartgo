@@ -219,3 +219,32 @@ int after() => 0;
 	}
 	runtime.KeepAlive(res)
 }
+
+func TestLinkProjectRedirectThroughRawGenericAlias(t *testing.T) {
+	g := projectFromSources(t, map[string]string{
+		"redirect.dart": `
+abstract class A { factory A() = Alias.named; }
+class B<T> implements A { B.named(); }
+typedef Alias<T extends num> = B<T>;
+`,
+	}, "redirect.dart")
+	res, err := LinkProject(g, parseLink)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for uri, lib := range res.Libraries {
+		if strings.HasSuffix(uri, "/redirect.dart") {
+			constructor := lib.Classes()[0].Constructors()[0].(model.ConstructorElementImpl)
+			target, ok := constructor.RedirectedConstructor().(model.SubstitutedConstructorElementImpl)
+			if !ok || *target.Name() != "named" || *target.EnclosingElement().Name() != "B" {
+				t.Fatalf("expected redirect to B<num>.named, got %v", constructor.RedirectedConstructor())
+			}
+			parameter := lib.Classes()[1].TypeParameters()[0]
+			if got := target.Substitution().Map()[parameter]; got == nil || !got.IsDartCoreNum() {
+				t.Errorf("substitution for %s = %v, want num", *parameter.Name(), got)
+			}
+			return
+		}
+	}
+	t.Fatal("redirect.dart did not link")
+}

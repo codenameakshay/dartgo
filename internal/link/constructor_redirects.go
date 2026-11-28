@@ -93,17 +93,14 @@ func (this *libraryBuilderObj) redirectedFactoryTarget(enclosing InterfaceElemen
 
 // rawRedirectTarget is the redirect `= C.name` the parser read as the type `name`
 // with the import prefix `C`: NamedTypeResolver rewrites it to the type C and the
-// constructor name. Only a class (or an alias of one) without type parameters is
-// handled; a generic alias needs the type arguments the analyzer infers.
+// constructor name. An alias is instantiated to its bounds.
 func rawRedirectTarget(scope Scope, typeName, constructorName string, library LibraryElementImpl, enclosing InterfaceElementImpl) InternalConstructorElement {
 	var t InterfaceTypeImpl
 	switch e := scope.Lookup(typeName).Getter().(type) {
 	case InterfaceElementImpl:
 		t = inferRedirectedConstructorType(e, enclosing, library)
 	case TypeAliasElementImpl:
-		if len(e.TypeParameters()) == 0 {
-			t, _ = e.AliasedType().(InterfaceTypeImpl)
-		}
+		t, _ = library.TypeSystem().(TypeSystemImpl).InstantiateTypeAliasToBounds(e, NullabilitySuffix_none).(InterfaceTypeImpl)
 	}
 	if t == nil {
 		return nil
