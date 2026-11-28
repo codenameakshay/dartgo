@@ -47,10 +47,10 @@ func (p *ClausePiece) Format(writer *CodeWriter, state State) {
 
 	for _, clause := range p.Clauses {
 		if p.AllowLeadingClause && clause == p.Clauses[0] {
-			writer.SplitIf(state == StateSplit, false, false)
+			writer.SplitIf(state == StateSplit, true, false)
 			writer.Format(clause, false)
 		} else {
-			writer.SplitIf(state != StateUnsplit, false, false)
+			writer.SplitIf(state != StateUnsplit, true, false)
 			writer.Format(clause, false)
 		}
 	}

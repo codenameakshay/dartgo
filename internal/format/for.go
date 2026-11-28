@@ -63,7 +63,7 @@ func (p *ForInPiece) Format(writer *CodeWriter, state State) {
 	}
 
 	writer.Format(p.Variable, false)
-	writer.SplitIf(state == StateSplit, false, false)
+	writer.SplitIf(state == StateSplit, true, false)
 	writer.Format(p.Sequence, false)
 
 	if state == StateSplit {

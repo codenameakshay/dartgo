@@ -86,7 +86,7 @@ func (p *CaseExpressionPiece) Format(writer *CodeWriter, state State) {
 
 	if p.Guard != nil {
 		writer.PushIndent(IndentExpression)
-		writer.SplitIf(state == caseExpressionPieceBeforeWhenAndBody, false, false)
+		writer.SplitIf(state == caseExpressionPieceBeforeWhenAndBody, true, false)
 		writer.Format(p.Guard, false)
 		writer.PopIndent()
 	}
@@ -99,7 +99,7 @@ func (p *CaseExpressionPiece) Format(writer *CodeWriter, state State) {
 		writer.PushIndent(IndentBlock)
 	}
 
-	writer.SplitIf(state == caseExpressionPieceBeforeBody || state == caseExpressionPieceBeforeWhenAndBody, false, false)
+	writer.SplitIf(state == caseExpressionPieceBeforeBody || state == caseExpressionPieceBeforeWhenAndBody, true, false)
 	writer.Format(p.Body, false)
 
 	if indentBody {

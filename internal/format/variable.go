@@ -54,11 +54,11 @@ func (p *VariablePiece) Format(writer *CodeWriter, state State) {
 		writer.PushIndent(IndentExpression)
 	}
 
-	writer.SplitIf(state == variablePieceAfterType, false, false)
+	writer.SplitIf(state == variablePieceAfterType, true, false)
 
 	for i, variable := range p.Variables {
 		if i > 0 {
-			writer.SplitIf(state != StateUnsplit, false, false)
+			writer.SplitIf(state != StateUnsplit, true, false)
 		}
 
 		writer.Format(variable, false)

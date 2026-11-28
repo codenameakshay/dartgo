@@ -787,7 +787,7 @@ func (v *AstNodeVisitor) VisitConstructorDeclaration(node *ast.ConstructorDeclar
 					false,
 				)
 			} else {
-				redirect = NewAssignPiece(separator, v.NodePiece(constructor, false, NodeContextNone), false)
+				redirect = NewAssignPiece(separator, v.NodePiece(constructor, false, NodeContextNone), true)
 			}
 		} else if !node.Initializers().IsEmpty() {
 			initializerSeparator = v.TokenPiece(node.Separator(), false, false)
@@ -1280,7 +1280,7 @@ func (v *AstNodeVisitor) VisitGenericTypeAlias(node *ast.GenericTypeAlias) {
 			v.Pieces.Add(NewAssignPiece(
 				v.TokenPiece(node.Equals(), false, false),
 				v.NodePiece(node.Type(), false, NodeContextNone),
-				false,
+				true,
 			))
 		}
 		v.Pieces.Token(node.Semicolon(), false, false, false)

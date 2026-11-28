@@ -107,7 +107,7 @@ func (v *AstNodeVisitor) VisitMapLiteralEntry(node *ast.MapLiteralEntry) {
 			v.Pieces.Visit(pfNode(node.Value()), false, false, NodeContextNone)
 		}, nil, false)
 
-		v.Pieces.Add(NewAssignPiece(leftPiece, rightPiece, false))
+		v.Pieces.Add(NewAssignPiece(leftPiece, rightPiece, true))
 	}
 }
 
@@ -843,7 +843,7 @@ func (v *AstNodeVisitor) VisitVariableDeclarationList(node *ast.VariableDeclarat
 
 						initializerPiece := v.NodePiece(initializer, true, NodeContextNone)
 
-						variables = append(variables, NewAssignPiece(variablePiece, initializerPiece, false))
+						variables = append(variables, NewAssignPiece(variablePiece, initializerPiece, true))
 					}
 				} else {
 					variables = append(variables, v.TokenPiece(variable.Name(), true, false))

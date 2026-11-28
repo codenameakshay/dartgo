@@ -53,7 +53,7 @@ func (p *ControlFlowPiece) Format(writer *CodeWriter, state State) {
 
 		if !section.IsBlock {
 			writer.PushIndent(IndentBlock)
-			writer.SplitIf(state == StateSplit, false, false)
+			writer.SplitIf(state == StateSplit, true, false)
 		}
 
 		writer.Format(section.Statement, false)
@@ -63,7 +63,7 @@ func (p *ControlFlowPiece) Format(writer *CodeWriter, state State) {
 		}
 
 		if i < len(p.Sections)-1 {
-			writer.SplitIf(state == StateSplit && !section.IsBlock, false, false)
+			writer.SplitIf(state == StateSplit && !section.IsBlock, true, false)
 		}
 	}
 }

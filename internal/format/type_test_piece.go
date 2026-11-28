@@ -34,7 +34,7 @@ func (p *TypeTestPiece) Format(writer *CodeWriter, state State) {
 	}
 
 	writer.Format(p.Expression, false)
-	writer.SplitIf(state == StateSplit, false, false)
+	writer.SplitIf(state == StateSplit, true, false)
 	writer.Format(p.Operator, false)
 	writer.Space()
 	writer.Format(p.Type, false)

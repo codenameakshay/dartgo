@@ -87,7 +87,7 @@ func (p *infixPieceCurrent) Format(writer *CodeWriter, state State) {
 	}
 
 	for i := 1; i < len(p.Operands); i++ {
-		writer.SplitIf(state == StateSplit, false, false)
+		writer.SplitIf(state == StateSplit, true, false)
 
 		if p.isConditional {
 			writer.PushIndent(IndentBlock)
@@ -116,7 +116,7 @@ func (p *infixPiece3Dot7) Format(writer *CodeWriter, state State) {
 
 		writer.Format(p.Operands[i], separate)
 		if i < len(p.Operands)-1 {
-			writer.SplitIf(state == StateSplit, false, false)
+			writer.SplitIf(state == StateSplit, true, false)
 		}
 	}
 

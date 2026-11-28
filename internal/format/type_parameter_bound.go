@@ -43,7 +43,7 @@ func (p *TypeParameterBoundPiece) Format(writer *CodeWriter, state State) {
 		writer.PushIndent(IndentExpression)
 	}
 	writer.Format(p.TypeParameter, false)
-	writer.SplitIf(state == typeParameterBoundPieceBeforeExtends, false, false)
+	writer.SplitIf(state == typeParameterBoundPieceBeforeExtends, true, false)
 	writer.Format(p.Bound, false)
 	if state == typeParameterBoundPieceBeforeExtends {
 		writer.PopIndent()
