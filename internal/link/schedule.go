@@ -51,9 +51,18 @@ func LinkProject(g *libgraph.Graph, parse ParseFunc) (*Result, error) {
 	}
 	result := &Result{Libraries: map[string]LibraryElementImpl{}, Factory: factory}
 	var errs []error
+	var failed map[string]struct{}
 	for _, c := range g.Cycles {
 		o := outcomes[c]
 		<-o.done
+		if o.err != nil || o.skipped {
+			if failed == nil {
+				failed = make(map[string]struct{})
+			}
+			for _, lib := range c.Libraries {
+				failed[lib.URIString()] = struct{}{}
+			}
+		}
 		switch {
 		case o.err != nil:
 			errs = append(errs, o.err)
@@ -64,6 +73,14 @@ func LinkProject(g *libgraph.Graph, parse ParseFunc) (*Result, error) {
 				result.Libraries[b.Uri()] = b.Element()
 			}
 		}
+	}
+	if len(failed) != 0 {
+		// The root map stays read-only until every cycle stops using it.
+		for uri := range failed {
+			factory.RootReference().RemoveLibrary(uri)
+		}
+		factory.session.ClassHierarchy().RemoveOfLibraries(failed)
+		factory.session.InheritanceManager().RemoveOfLibraries(failed)
 	}
 	return result, errors.Join(errs...)
 }
