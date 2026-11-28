@@ -7,7 +7,6 @@ import (
 	"os"
 	"path/filepath"
 	"slices"
-	"strconv"
 	"strings"
 	"syscall"
 	"unicode/utf8"
@@ -134,7 +133,7 @@ func (c *configCache) findFormatterOptions(file string) fmtOptions {
 				v := format.TrailingCommasPreserve
 				out.trailingCommas = &v
 			default:
-				c.stderr("Warning: \"trailing_commas\" option should be \"automate\" or \"preserve\", but was \"%s\".\n", dartString(commas))
+				c.stderr("Warning: \"trailing_commas\" option should be \"automate\" or \"preserve\", but was \"%s\".\n", commas.DartString())
 			}
 		}
 	}
@@ -241,7 +240,7 @@ func (c *configCache) readAnalysisOptions(path string, resolve func(string) stri
 		for _, e := range inc.List {
 			s, ok := e.String()
 			if !ok {
-				return nil, fmt.Errorf("Unsupported \"include\" value in analysis options include list: \"%s\".", dartString(e))
+				return nil, fmt.Errorf("Unsupported \"include\" value in analysis options include list: \"%s\".", e.DartString())
 			}
 			defaults, err := fromInclude(s)
 			if err != nil {
@@ -251,7 +250,7 @@ func (c *configCache) readAnalysisOptions(path string, resolve func(string) stri
 		}
 		return merge(merged, options), nil
 	}
-	return nil, fmt.Errorf("Unsupported \"include\" value in analysis options: \"%s\".", dartString(inc))
+	return nil, fmt.Errorf("Unsupported \"include\" value in analysis options: \"%s\".", inc.DartString())
 }
 
 // abs is Dart's p.absolute: relative to the physical working directory (getcwd, which
@@ -352,74 +351,4 @@ func sameValue(a, b *project.Node) bool {
 		y = int(f)
 	}
 	return x == y
-}
-
-// dartString renders a value like Dart's string interpolation of what package:yaml
-// returns.
-func dartString(n *project.Node) string {
-	if n == nil {
-		return "null"
-	}
-	switch n.Kind {
-	case project.MapNode:
-		parts := make([]string, len(n.Keys))
-		for i, k := range n.Keys {
-			parts[i] = dartString(k) + ": " + dartString(n.Vals[i])
-		}
-		return "{" + strings.Join(parts, ", ") + "}"
-	case project.ListNode:
-		parts := make([]string, len(n.List))
-		for i, e := range n.List {
-			parts[i] = dartString(e)
-		}
-		return "[" + strings.Join(parts, ", ") + "]"
-	}
-	switch v := n.Value.(type) {
-	case nil:
-		return "null"
-	case float64:
-		return dartDouble(v)
-	}
-	return fmt.Sprint(n.Value)
-}
-
-// dartDouble is double.toString: positional for exponents in [-6, 21), else scientific.
-func dartDouble(f float64) string {
-	switch {
-	case math.IsNaN(f):
-		return "NaN"
-	case math.IsInf(f, 1):
-		return "Infinity"
-	case math.IsInf(f, -1):
-		return "-Infinity"
-	case f == 0:
-		if math.Signbit(f) {
-			return "-0.0"
-		}
-		return "0.0"
-	}
-	s := strconv.FormatFloat(f, 'e', -1, 64)
-	mant, expStr, _ := strings.Cut(s, "e")
-	exp, _ := strconv.Atoi(expStr)
-	sign := ""
-	if mant[0] == '-' {
-		sign, mant = "-", mant[1:]
-	}
-	digits := strings.Replace(mant, ".", "", 1)
-	switch {
-	case exp >= 21 || exp < -6:
-		out := digits[:1]
-		if len(digits) > 1 {
-			out += "." + digits[1:]
-		}
-		if exp > 0 {
-			return fmt.Sprintf("%s%se+%d", sign, out, exp)
-		}
-		return fmt.Sprintf("%s%se%d", sign, out, exp)
-	case exp < 0:
-		return sign + "0." + strings.Repeat("0", -exp-1) + digits
-	case len(digits) <= exp+1:
-		return sign + digits + strings.Repeat("0", exp+1-len(digits)) + ".0"
-	}
-	return sign + digits[:exp+1] + "." + digits[exp+1:]
 }

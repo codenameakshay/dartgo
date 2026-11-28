@@ -92,29 +92,10 @@ func parseNode(t *testing.T, src string) *project.Node {
 func TestMerge(t *testing.T) {
 	d := parseNode(t, "f: {page_width: 100, trailing_commas: preserve}\nl: [a, b]\nr: [x]\n")
 	o := parseNode(t, "f: {page_width: 120, trailing_commas: ~}\nl: [b, c]\nr: {y: true}\n")
-	got := dartString(merge(d, o))
+	got := merge(d, o).DartString()
 	want := "{f: {page_width: 120, trailing_commas: preserve}, l: [a, b, c], r: {x: true, y: true}}"
 	if got != want {
 		t.Fatalf("got %s\nwant %s", got, want)
-	}
-}
-
-func TestDartString(t *testing.T) {
-	for src, want := range map[string]string{
-		"[1, 2.5, x, ~, true]":  "[1, 2.5, x, null, true]",
-		"{a: [b, {c: 1.0}]}":    "{a: [b, {c: 1.0}]}",
-		"1e21":                  "1e+21",
-		"1.5e-7":                "1.5e-7",
-		"0.000001":              "0.000001",
-		"123456789012345680000": "123456789012345680000.0",
-		".inf":                  "Infinity",
-		"-.inf":                 "-Infinity",
-		".nan":                  "NaN",
-		"100.0":                 "100.0",
-	} {
-		if got := dartString(parseNode(t, src)); got != want {
-			t.Errorf("%s: got %q want %q", src, got, want)
-		}
 	}
 }
 
