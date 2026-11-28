@@ -34,6 +34,7 @@ func fmtrefFormat(data []byte, width int) string {
 }
 
 func fmtrefMain(args []string) int {
+	formatcli.TuneRuntime()
 	width := 80
 	if len(args) == 3 {
 		w, err := strconv.Atoi(args[2])

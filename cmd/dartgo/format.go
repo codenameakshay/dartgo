@@ -7,5 +7,6 @@ import (
 )
 
 func formatMain(args []string) int {
+	formatcli.TuneRuntime()
 	return formatcli.Run(args, os.Stdin, os.Stdout, os.Stderr)
 }
