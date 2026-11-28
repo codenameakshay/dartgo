@@ -2,12 +2,14 @@
 //
 //   dart run bin/project.dart dump <dir> [--sdk=<dart sdk>] [--define=name=value]...
 //   dart run bin/project.dart rules      the registered lint rule names
+//   go generate ./internal/project      update the Go lint rule list
 //
 // The dump is a deterministic text: context roots, analysis options, analyzed
 // files, every file reachable from them with its directives and the library cycles.
 // Absolute paths under the package directory, the SDK or the home directory are
 // printed as $ROOT, $SDK and $HOME. The Go port must print the same bytes.
-import 'dart:io';
+import 'dart:io' hide File;
+import 'dart:io' as io show File;
 
 import 'package:analyzer/dart/analysis/declared_variables.dart';
 import 'package:analyzer/file_system/file_system.dart';
@@ -72,11 +74,29 @@ String ver(Object? v) =>
     v == null ? '-' : '${(v as dynamic).major}.${(v as dynamic).minor}';
 
 void runProject(List<String> args) {
-  if (args.isNotEmpty && args[0] == 'rules') {
+  if (args.isNotEmpty && (args[0] == 'rules' || args[0] == 'rules-go')) {
     registerLintRules();
     final names = Registry.ruleRegistry.rules.map((r) => r.name).toList()
       ..sort();
-    stdout.write('${names.join('\n')}\n');
+    if (args[0] == 'rules') {
+      stdout.write('${names.join('\n')}\n');
+    } else if (args.length == 2) {
+      final out = StringBuffer(
+        "// Code generated from the analyzer's lint rule registry "
+        '(oracle/bin/project.dart rules); DO NOT EDIT.\n\n'
+        'package project\n\n'
+        '// LintRuleNames is the sorted list of registered lint rule names.\n'
+        'var LintRuleNames = []string{\n',
+      );
+      for (final name in names) {
+        out.writeln('\t${q(name)},');
+      }
+      out.writeln('}');
+      io.File(args[1]).writeAsStringSync(out.toString());
+    } else {
+      stderr.writeln('usage: project.dart rules-go <output>');
+      exit(64);
+    }
     return;
   }
   if (args.length < 2 || args[0] != 'dump') {
