@@ -425,6 +425,139 @@ if [[ $code -ne 0 ]] || ! grep -q '2 tester processes started' "$work/fonts.out"
   bad "font registration reached through an encoded URI did not get a separate tester"
 fi
 
+echo "== flags: tags, run-skipped, timeout, seed, dart defines, reporters, hand-off, empty directory"
+mkdir -p "$fixture/test/flags"
+printf 'tags:\n  slow:\n  fast:\n' > "$fixture/dart_test.yaml"
+cat > "$fixture/test/flags/slow_test.dart" <<'DART'
+@Tags(<String>['slow'])
+library;
+import 'package:flutter_test/flutter_test.dart';
+void main() { test('slow one', () {}); test('slow two', () {}); }
+DART
+cat > "$fixture/test/flags/fast_test.dart" <<'DART'
+@Tags(<String>['fast'])
+library;
+import 'package:flutter_test/flutter_test.dart';
+void main() { test('fast one', () {}); }
+DART
+cat > "$fixture/test/flags/plain_test.dart" <<'DART'
+import 'package:flutter_test/flutter_test.dart';
+void main() {
+  test('plain one', () {});
+  test('tagged inside', () {}, tags: 'slow');
+  test('skipped but passing', () {}, skip: 'not yet');
+}
+DART
+cat > "$fixture/test/flags/define_test.dart" <<'DART'
+import 'package:flutter_test/flutter_test.dart';
+void main() {
+  test('define is visible', () {
+    expect(const String.fromEnvironment('DG_X', defaultValue: 'unset'), 'hello');
+  });
+  test('file define is visible', () {
+    expect(const bool.fromEnvironment('DG_FLAG'), isTrue);
+    expect(const int.fromEnvironment('DG_N'), 3);
+  });
+}
+DART
+cat > "$fixture/test/flags/slow_timeout_test.dart" <<'DART'
+import 'package:flutter_test/flutter_test.dart';
+void main() {
+  test('takes three seconds', () async { await Future<void>.delayed(const Duration(seconds: 3)); });
+  test('instant', () {});
+}
+DART
+cat > "$fixture/test/flags/order_test.dart" <<'DART'
+import 'package:flutter_test/flutter_test.dart';
+void main() { for (var i = 0; i < 12; i++) { test('order $i', () {}); } }
+DART
+flagdir=test/flags
+compare_case tag-include --tags slow $flagdir
+compare_case tag-exclude --exclude-tags slow $flagdir
+compare_case tag-selector -t 'slow || fast' $flagdir
+compare_case tag-selector-not -x 'slow && !fast' $flagdir
+compare_case run-skipped --run-skipped test/flags/plain_test.dart
+compare_case timeout --timeout 1s test/flags/slow_timeout_test.dart
+compare_case no-test-assets --no-test-assets test/alpha_test.dart
+printf '{"DG_FLAG": true, "DG_N": 3}\n' > "$work/defines.json"
+compare_case dart-define-short -D DG_X=hello -D DG_FLAG=true -D DG_N=3 test/flags/define_test.dart
+compare_case concurrency-long --concurrency=2 test/alpha_test.dart test/beta_test.dart
+compare_case dart-define-file --dart-define=DG_X=hello --dart-define-from-file="$work/defines.json" test/flags/define_test.dart
+
+order_of() { jq -r 'select(.type=="testStart" and (.test.name|startswith("order "))) | .test.name' "$1" | paste -sd, -; }
+flutter test --no-pub -j "$JOBS" --test-randomize-ordering-seed 4242 --file-reporter "json:$work/seed.stock.jsonl" test/flags/order_test.dart >/dev/null 2>&1
+"$dg" test --no-pub -j "$JOBS" --test-randomize-ordering-seed 4242 --file-reporter "json:$work/seed.runner.jsonl" test/flags/order_test.dart >"$work/seed.runner.out" 2>"$work/seed.runner.err"
+if [[ -z "$(order_of "$work/seed.stock.jsonl")" || "$(order_of "$work/seed.stock.jsonl")" != "$(order_of "$work/seed.runner.jsonl")" ]]; then
+  bad "seeded test order differs from stock"
+fi
+"$dg" test --no-pub -j "$JOBS" --test-randomize-ordering-seed random test/flags/order_test.dart >"$work/seed-random.out" 2>"$work/seed-random.err"
+if [[ $? -ne 0 ]] || ! grep -q 'Shuffling test order with --test-randomize-ordering-seed=[0-9]' "$work/seed-random.err"; then
+  bad "--test-randomize-ordering-seed random did not pick and print one seed"
+fi
+
+echo "== file reporter and json reporter write one merged stream"
+flutter test --no-pub -j "$JOBS" --file-reporter "json:$work/rep.stock.jsonl" test/alpha_test.dart test/beta_test.dart test/failures_test.dart >/dev/null 2>&1
+"$dg" test --no-pub -j "$JOBS" --file-reporter "json:$work/out dir/rep.runner.jsonl" --reporter json test/alpha_test.dart test/beta_test.dart test/failures_test.dart >"$work/rep.stdout.jsonl" 2>"$work/rep.runner.err"
+"$dg" test-normalize "$work/rep.stock.jsonl" | sort >"$work/rep.stock.norm"
+"$dg" test-normalize "$work/out dir/rep.runner.jsonl" | sort >"$work/rep.file.norm"
+"$dg" test-normalize "$work/rep.stdout.jsonl" | sort >"$work/rep.stdout.norm"
+if ! diff -u "$work/rep.stock.norm" "$work/rep.file.norm" >"$work/rep.diff"; then bad "file reporter results differ from stock"; sed -n '1,20p' "$work/rep.diff"; fi
+if ! diff -u "$work/rep.stock.norm" "$work/rep.stdout.norm" >"$work/rep.diff"; then bad "json reporter results differ from stock"; sed -n '1,20p' "$work/rep.diff"; fi
+if [[ $(jq -s '[.[] | select(.type=="start")] | length' "$work/rep.stdout.jsonl") -ne 1 ||
+      $(jq -s '[.[] | select(.type=="done")] | length' "$work/rep.stdout.jsonl") -ne 1 ||
+      $(jq -s '[.[] | select(.type=="suite")] | length' "$work/rep.stdout.jsonl") -ne 3 ]]; then
+  bad "merged json stream does not have one start, one done and three suites"
+fi
+if [[ $(jq -s '[.[] | select(.type=="suite") | .suite.id] | unique | length' "$work/rep.stdout.jsonl") -ne 3 ]]; then
+  bad "merged json stream reuses suite ids"
+fi
+"$dg" test --no-pub -j "$JOBS" --reporter silent test/alpha_test.dart >"$work/silent.out" 2>"$work/silent.err"
+if [[ $? -ne 0 || -s "$work/silent.out" ]]; then bad "--reporter silent printed on stdout or failed"; fi
+"$dg" test --no-pub -j "$JOBS" --reporter expanded test/alpha_test.dart >"$work/expanded.out" 2>/dev/null
+if [[ $? -ne 0 ]] || ! grep -q 'passed' "$work/expanded.out"; then bad "--reporter expanded failed"; fi
+
+echo "== fail-fast stops the run on the first failure"
+mkdir -p "$fixture/test/ff"
+for n in 1 2 3 4; do
+  cat > "$fixture/test/ff/ff${n}_test.dart" <<DART
+import 'package:flutter_test/flutter_test.dart';
+void main() {
+  test('ff${n} fails', () => fail('ff${n}'));
+  test('ff${n} later', () async { await Future<void>.delayed(const Duration(seconds: 2)); });
+}
+DART
+done
+"$dg" test --no-pub -j 2 --fail-fast --dartgo-results "$work/ff.tsv" test/ff >"$work/ff.out" 2>"$work/ff.err"
+code=$?
+oom_guard "$code" "fail-fast"
+if [[ $code -ne 1 ]] || ! grep -q 'failure' "$work/ff.tsv" || grep -q 'crashed or hung' "$work/ff.out"; then
+  bad "fail-fast exit $code, expected 1 with a failure and no crash note"
+fi
+if [[ $(grep -c 'later' "$work/ff.tsv") -gt 2 ]]; then bad "fail-fast ran later tests after the first failure"; fi
+if tester_alive; then bad "fail-fast left a tester running"; pkill -9 -f "flutter_tester.*$fixture"; fi
+
+echo "== hand-off to the real flutter test"
+rm -rf "$fixture/coverage"
+"$dg" test --no-pub --coverage test/alpha_test.dart >"$work/handoff.out" 2>"$work/handoff.err"
+code=$?
+if [[ $code -ne 0 ]] || ! grep -q 'handing the run to flutter test' "$work/handoff.err" || [[ $(grep -c 'handing the run' "$work/handoff.err") -ne 1 ]] ||
+    [[ ! -s "$fixture/coverage/lcov.info" ]]; then
+  bad "--coverage was not handed to flutter test (exit $code)"
+fi
+"$dg" test --no-pub --bogus-flag test/alpha_test.dart >"$work/handoff-bad.out" 2>"$work/handoff-bad.err"
+code=$?
+if [[ $code -ne 64 ]] || ! grep -q 'handing the run to flutter test' "$work/handoff-bad.err"; then
+  bad "an unknown flag did not get flutter's own usage error (exit $code, expected 64)"
+fi
+
+echo "== explicitly named empty directory exits 79"
+mkdir -p "$fixture/test/emptydir"
+"$dg" test --no-pub -j "$JOBS" test/emptydir >"$work/emptydir.out" 2>"$work/emptydir.err"
+code=$?
+if [[ $code -ne 79 ]] || grep -q 'running [0-9]* test files' "$work/emptydir.err"; then
+  bad "empty named directory exit $code, expected 79 without running tests"
+fi
+
 echo "== compile error for a missing import"
 printf "import 'nonexistent.dart';\nvoid main() {}\n" > "$fixture/test/compile_error_test.dart"
 flutter test --no-pub -j "$JOBS" test/compile_error_test.dart >"$work/compile.stock.out" 2>&1
