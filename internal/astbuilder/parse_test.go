@@ -2,12 +2,25 @@ package astbuilder
 
 import (
 	"fmt"
+	"math"
 	"strings"
 	"sync"
 	"testing"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
 )
+
+func TestOverflowingDoubleLiteral(t *testing.T) {
+	res := ParseString([]byte("var n = 1e999;"))
+	if res.Threw || res.Unit == nil || len(res.Diagnostics) != 0 {
+		t.Fatalf("overflow is a valid double literal: %+v", res)
+	}
+	decl := res.Unit.Declarations().First().(*ast.TopLevelVariableDeclaration)
+	n := decl.Variables().Variables().First().Initializer().(*ast.DoubleLiteral)
+	if !math.IsInf(n.Value(), 1) {
+		t.Fatalf("got %v, want positive infinity", n.Value())
+	}
+}
 
 func kinds(res Result) string {
 	var b strings.Builder

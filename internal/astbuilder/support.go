@@ -1,14 +1,15 @@
 package astbuilder
 
 import (
-	"github.com/codenameakshay/dartgo/internal/parser"
-	"github.com/codenameakshay/dartgo/internal/scanner"
-	"strings"
-
+	"errors"
 	"fmt"
-	"github.com/codenameakshay/dartgo/internal/parser/diag"
 	"reflect"
 	"strconv"
+	"strings"
+
+	"github.com/codenameakshay/dartgo/internal/parser"
+	"github.com/codenameakshay/dartgo/internal/parser/diag"
+	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
 // NullValue is the typed null the parser stack holds in place of nil.
@@ -236,7 +237,7 @@ func uriIsScheme(uri, scheme string) bool { return strings.HasPrefix(uri, scheme
 
 func dartDoubleParse(s string) float64 {
 	f, err := strconv.ParseFloat(s, 64)
-	if err != nil {
+	if err != nil && !errors.Is(err, strconv.ErrRange) {
 		panic("FormatException: " + s)
 	}
 	return f
