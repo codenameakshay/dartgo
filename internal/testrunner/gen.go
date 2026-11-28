@@ -220,7 +220,11 @@ func readPackages(file string) ([]map[string]any, error) {
 	}
 	base := &url.URL{Scheme: "file", Path: file}
 	for _, p := range c.Packages {
-		root, _ := p["rootUri"].(string)
+		name, nameOK := p["name"].(string)
+		root, rootOK := p["rootUri"].(string)
+		if !nameOK || name == "" || !rootOK {
+			return nil, fmt.Errorf("%s: package without a name or rootUri", file)
+		}
 		ref, err := url.Parse(root)
 		if err != nil {
 			return nil, fmt.Errorf("%s: bad rootUri %q: %w", file, root, err)
