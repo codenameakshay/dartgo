@@ -17,6 +17,14 @@ func init() {
 			return nil
 		}
 		// ponytail: analysis_options strict modes are not read yet.
-		return resolve.ResolveLibrary(lib, units, inheritance, resolve.NewAnalysisOptions(false, false, false))
+		var docImports []model.LibraryElement
+		for _, d := range files[0].DocImports {
+			if f := d.SelectedURI().File; f != nil {
+				if l, ok := res.Libraries[f.URI.String()]; ok {
+					docImports = append(docImports, l)
+				}
+			}
+		}
+		return resolve.ResolveLibrary(lib, units, docImports, inheritance, resolve.NewAnalysisOptions(false, false, false))
 	}
 }
