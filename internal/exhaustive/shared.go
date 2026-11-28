@@ -449,9 +449,21 @@ func (s *SpaceCreator[Pattern, T]) isUnrestricted(singleSpace *SingleSpace) bool
 // isContainedIn reports whether the space implied by typ, all values of typ
 // regardless of properties, is contained in space.
 func (s *SpaceCreator[Pattern, T]) isContainedIn(typ StaticType, space *Space) bool {
+	var unrestrictedCache map[*SingleSpace]bool
+	unrestricted := func(single *SingleSpace) bool {
+		if result, ok := unrestrictedCache[single]; ok {
+			return result
+		}
+		result := s.isUnrestricted(single)
+		if unrestrictedCache == nil {
+			unrestrictedCache = make(map[*SingleSpace]bool)
+		}
+		unrestrictedCache[single] = result
+		return result
+	}
 	if len(space.SingleSpaces) == 1 {
 		single := space.SingleSpaces[0]
-		if s.isUnrestricted(single) && typ.IsSubtypeOf(single.Type) {
+		if unrestricted(single) && typ.IsSubtypeOf(single.Type) {
 			return true
 		}
 	}
@@ -460,7 +472,7 @@ func (s *SpaceCreator[Pattern, T]) isContainedIn(typ StaticType, space *Space) b
 	for _, subtype := range ExpandSealedSubtypes(typ, nil) {
 		found := false
 		for _, single := range space.SingleSpaces {
-			if s.isUnrestricted(single) && subtype.IsSubtypeOf(single.Type) {
+			if unrestricted(single) && subtype.IsSubtypeOf(single.Type) {
 				found = true
 				break
 			}
