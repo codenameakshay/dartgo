@@ -11,8 +11,13 @@ import '../lib/names.dart';
 import '../lib/scanner_api.dart';
 
 const skipTop = {'stripSeparators', 'intFromToken', 'doubleFromToken', 'boolFromToken', '_separatorStripBuffer'};
-const root = '/tmp/fe104/lib/src';
-const out = '/tmp/gen';
+// Paths come from the environment so the translator runs from any checkout:
+// DARTGO_REPO is the repository, the sources are read from the mirror
+// tool/portgen/mirror.sh makes, and the output goes to out/gen.
+final repo = Platform.environment['DARTGO_REPO'] ?? Directory.current.parent.parent.path;
+final mirror = '$repo/out/portsrc';
+final root = '$mirror/_fe_analyzer_shared/lib/src';
+final out = '$repo/out/gen';
 
 const parserFiles = [
   'assert', 'async_modifier', 'block_kind', 'constructor_reference_context', 'declaration_kind',
@@ -36,8 +41,8 @@ String areaOf(String name) {
 
 Future<void> main(List<String> argv) async {
   final only = argv.isEmpty ? null : argv.toSet();
-  final api = ScannerApi('/Users/codenameakshay/Development/codenameakshay/dartgo/internal/scanner');
-  final coll = AnalysisContextCollection(includedPaths: ['/tmp/fe104']);
+  final api = ScannerApi('$repo/internal/scanner');
+  final coll = AnalysisContextCollection(includedPaths: [mirror]);
   final units = <String, CompilationUnit>{};
   final paths = {
     for (final f in parserFiles) 'parser/$f': '$root/parser/$f.dart',

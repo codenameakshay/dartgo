@@ -1,6 +1,6 @@
 // Translates the analyzer's AST builder sources to Go (internal/astbuilder).
 //
-//   dart run bin/trbuilder.dart <repo root> <out dir> [filter...]
+//   dart run bin/trbuilder.dart <repo root> <out dir> [stack_listener|ast_builder|doc_comment_builder...]
 //
 // The sources are read from the mirror tool/portgen/mirror.sh made under
 // <repo root>/out/portsrc.
@@ -22,6 +22,11 @@ const sources = {
   'ast_builder': 'analyzer/lib/src/fasta/ast_builder.dart',
   'doc_comment_builder': 'analyzer/lib/src/fasta/doc_comment_builder.dart',
 };
+
+// doc_comment_builder.go is a hand-written stand-in (tokens only, no references,
+// code blocks, imports or directives) until the translation of the real one builds;
+// translate it only when named.
+const optIn = {'doc_comment_builder'};
 
 // Hand-written in internal/astbuilder.
 const skipClasses = {'Stack', 'StackImpl', 'DebugStack', 'FixedNullableList', 'GrowableList', 'ParserRecovery'};
@@ -65,7 +70,7 @@ Future<void> main(List<String> argv) async {
   em.currentPkg = 'astbuilder';
   em.skipMembers.addAll(skipMembers);
   for (final e in units.entries) {
-    if (only.isNotEmpty && !only.contains(e.key)) continue;
+    if (only.isEmpty ? optIn.contains(e.key) : !only.contains(e.key)) continue;
     final unit = e.value;
     em.imports.clear();
     em.templateInits.clear();
