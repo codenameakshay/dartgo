@@ -440,16 +440,16 @@ func syntaxMessage(err error) string {
 func (r *runner) formatPaths(paths []string) {
 	var steps []step
 	var jobs []*job
-	last := map[string]*job{}
+	last := map[fileKey]*job{}
+	r.cache.stderr = func(f string, args ...any) {
+		steps = append(steps, step{msg: fmt.Sprintf(f, args...)})
+	}
 	for _, path := range paths {
 		g := &group{}
 		add := func(file, display string) {
 			j := &job{path: file, display: display, fo: r.resolve(file, display), grp: g, result: make(chan jobResult), emitted: make(chan struct{})}
 			if r.o.output == "write" {
-				key, err := resolvedPath(file)
-				if err != nil {
-					key, _ = filepath.Abs(file)
-				}
+				key := writeKey(file)
 				j.prev, last[key] = last[key], j
 			}
 			jobs = append(jobs, j)
