@@ -16,7 +16,7 @@ type writerFunc func([]byte) (int, error)
 
 func (f writerFunc) Write(p []byte) (int, error) { return f(p) }
 
-func TestBatchStopsReadingWhenResultsCannotBeEmitted(t *testing.T) {
+func TestBatchBoundsLookaheadWhenResultsCannotBeEmitted(t *testing.T) {
 	defer runtime.GOMAXPROCS(runtime.GOMAXPROCS(1))
 	dir := t.TempDir()
 	dart := filepath.Join(dir, "dart")
@@ -30,9 +30,12 @@ cat
 		t.Fatal(err)
 	}
 	t.Setenv("DARTGO_DART", dart)
-	first, second := filepath.Join(dir, "first.dart"), filepath.Join(dir, "second.dart")
-	write(t, first, "void f() {}\n")
-	write(t, second, "void g() {}\n")
+	const window = 8
+	paths := make([]string, window+1)
+	for i := range paths {
+		paths[i] = filepath.Join(dir, fmt.Sprintf("%d.dart", i))
+		write(t, paths[i], "void f() {}\n")
+	}
 
 	release := make(chan struct{})
 	done := make(chan int, 1)
@@ -47,20 +50,21 @@ cat
 		return len(p), nil
 	})
 	go func() {
-		done <- Run([]string{"--language-version=3.6", "--output=none", filepath.Join(dir, "missing"), first, second}, os.Stdin, io.Discard, blocked)
+		args := append([]string{"--language-version=3.6", "--output=none", filepath.Join(dir, "missing")}, paths...)
+		done <- Run(args, os.Stdin, io.Discard, blocked)
 	}()
 	for deadline := time.Now().Add(5 * time.Second); ; {
-		if _, err := os.Stat(first + ".seen"); err == nil {
+		if _, err := os.Stat(paths[window-1] + ".seen"); err == nil {
 			break
 		}
 		if time.Now().After(deadline) {
-			t.Fatal("first worker did not start")
+			t.Fatal("worker stalled before filling the look-ahead window")
 		}
 		time.Sleep(time.Millisecond)
 	}
 	for deadline := time.Now().Add(200 * time.Millisecond); time.Now().Before(deadline); {
-		if _, err := os.Stat(second + ".seen"); err == nil {
-			t.Fatal("worker started a second file without emitting its first result")
+		if _, err := os.Stat(paths[window] + ".seen"); err == nil {
+			t.Fatal("worker started another file after filling the look-ahead window")
 		}
 		time.Sleep(time.Millisecond)
 	}

@@ -200,7 +200,8 @@ type job struct {
 }
 
 type jobResult struct {
-	src, out string
+	out      string
+	changed  bool
 	snapshot *fileSnapshot
 	err      error
 }
@@ -418,7 +419,7 @@ func (r *runner) formatStdin(stdin io.Reader, name string, named bool) {
 	out, err := FormatNamed(src, name, r.resolve(configPath, display))
 	switch {
 	case err == nil:
-		r.afterFile(nil, nil, display, src, out)
+		r.afterFile(nil, nil, display, out, src != out)
 	case syntaxMessage(err) != "":
 		r.errf("%s\n", syntaxMessage(err))
 		r.exit = 65
@@ -448,7 +449,7 @@ func (r *runner) formatPaths(paths []string) {
 	for _, path := range paths {
 		g := &group{}
 		add := func(file, display string) {
-			j := &job{path: file, display: display, fo: r.resolve(file, display), grp: g, result: make(chan jobResult), emitted: make(chan struct{})}
+			j := &job{path: file, display: display, fo: r.resolve(file, display), grp: g, result: make(chan jobResult, 1), emitted: make(chan struct{})}
 			if r.o.output == "write" {
 				key := writeKey(file)
 				j.prev, last[key] = last[key], j
@@ -469,18 +470,22 @@ func (r *runner) formatPaths(paths []string) {
 		}
 	}
 	next := make(chan *job)
+	workers := runtime.GOMAXPROCS(0)
+	// Let workers run ahead of slow files without retaining every result.
+	pending := make(chan struct{}, workers*8)
 	var wg sync.WaitGroup
-	for range runtime.GOMAXPROCS(0) {
+	for range workers {
 		wg.Add(1)
 		go func() {
 			defer wg.Done()
 			for j := range next {
-				j.result <- j.format(r.o.output == "write")
+				j.result <- j.format(r.o.output)
 			}
 		}()
 	}
 	go func() {
 		for _, j := range jobs {
+			pending <- struct{}{}
 			next <- j
 		}
 		close(next)
@@ -489,6 +494,7 @@ func (r *runner) formatPaths(paths []string) {
 		switch {
 		case s.j != nil:
 			r.emit(s.j, <-s.j.result)
+			<-pending
 		case s.grp != nil:
 			if s.grp.failed {
 				r.exit = 65
@@ -508,14 +514,14 @@ func resolvedPath(path string) (string, error) {
 	return filepath.Abs(target)
 }
 
-func (j *job) format(writing bool) jobResult {
+func (j *job) format(output string) jobResult {
 	if j.prev != nil {
 		<-j.prev.emitted // the same path was given twice: dart reads it after writing it
 	}
 	var raw string
 	var err error
 	var result jobResult
-	if writing {
+	if output == "write" {
 		result.snapshot, err = snapshotFile(j.path)
 		if err == nil {
 			raw = result.snapshot.raw
@@ -531,15 +537,19 @@ func (j *job) format(writing bool) jobResult {
 	if err != nil {
 		return jobResult{err: err}
 	}
-	result.src = strings.TrimPrefix(raw, "\ufeff")
-	result.out, result.err = FormatNamed(result.src, j.path, j.fo)
+	src := strings.TrimPrefix(raw, "\ufeff")
+	result.out, result.err = FormatNamed(src, j.path, j.fo)
+	result.changed = src != result.out
+	if output == "none" {
+		result.out = ""
+	}
 	return result
 }
 
 func (r *runner) emit(j *job, result jobResult) {
 	defer close(j.emitted)
 	if result.err == nil {
-		r.afterFile(j, result.snapshot, j.display, result.src, result.out)
+		r.afterFile(j, result.snapshot, j.display, result.out, result.changed)
 		return
 	}
 	j.grp.failed = true
@@ -552,8 +562,7 @@ func (r *runner) emit(j *job, result jobResult) {
 
 // afterFile is FormatterOptions.afterFile: summary counts, writing, showing, exit code.
 // j is nil for stdin.
-func (r *runner) afterFile(j *job, snapshot *fileSnapshot, display, src, out string) {
-	changed := src != out
+func (r *runner) afterFile(j *job, snapshot *fileSnapshot, display, out string, changed bool) {
 	overwritten := false
 	if changed && r.o.output == "write" {
 		overwritten = true
