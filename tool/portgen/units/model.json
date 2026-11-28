@@ -1,0 +1,200 @@
+{
+  "name": "model",
+  "package": "model",
+  "root": "analyzer/lib/src/dart/element/",
+  "outDir": "internal/model",
+  "erase": [
+    "TypeVisitor",
+    "TypeVisitorWithArgument",
+    "InferenceTypeVisitor",
+    "InferenceTypeVisitor1",
+    "LinkingTypeVisitor",
+    "ElementVisitor2",
+    "GeneralizingElementVisitor2",
+    "RecursiveElementVisitor2",
+    "SimpleElementVisitor2",
+    "ThrowingElementVisitor2"
+  ],
+  "files": [
+    "annotation_target.dart",
+    "class_hierarchy.dart",
+    "display_string_builder.dart",
+    "element.dart",
+    "extensions.dart",
+    "field_name_non_promotability_info.dart",
+    "greatest_lower_bound.dart",
+    "inheritance_manager3.dart",
+    "least_greatest_closure.dart",
+    "least_upper_bound.dart",
+    "member.dart",
+    "name_union.dart",
+    "non_covariant_type_parameter_position.dart",
+    "normalize.dart",
+    "replace_top_bottom_visitor.dart",
+    "replacement_visitor.dart",
+    "runtime_type_equality.dart",
+    "scope.dart",
+    "subtype.dart",
+    "top_merge.dart",
+    "type.dart",
+    "type_algebra.dart",
+    "type_demotion.dart",
+    "type_provider.dart",
+    "type_schema.dart",
+    "type_schema_elimination.dart",
+    "type_system.dart",
+    "well_bounded.dart",
+    {
+      "path": "type_visitor.dart",
+      "out": "type_visitor_src",
+      "only": [
+        "InferenceTypeVisitor",
+        "InferenceTypeVisitor1"
+      ]
+    },
+    {
+      "path": "@analyzer/lib/dart/element/element.dart",
+      "out": "public_element"
+    },
+    {
+      "path": "@analyzer/lib/dart/element/type.dart",
+      "out": "public_type"
+    },
+    {
+      "path": "@analyzer/lib/dart/element/type_provider.dart",
+      "out": "public_type_provider"
+    },
+    {
+      "path": "@analyzer/lib/dart/element/type_system.dart",
+      "out": "public_type_system"
+    },
+    {
+      "path": "@analyzer/lib/dart/element/scope.dart",
+      "out": "public_scope"
+    },
+    {
+      "path": "@analyzer/lib/dart/element/visitor2.dart",
+      "out": "public_visitor2"
+    },
+    {
+      "path": "@analyzer/lib/dart/element/type_visitor.dart",
+      "out": "type_visitor_public",
+      "only": [
+        "TypeVisitor",
+        "TypeVisitorWithArgument"
+      ]
+    },
+    {
+      "path": "@_fe_analyzer_shared/lib/src/type_inference/nullability_suffix.dart",
+      "out": "nullability_suffix"
+    },
+    {
+      "path": "@analyzer/lib/src/summary2/reference.dart",
+      "out": "reference"
+    },
+    {
+      "path": "@_fe_analyzer_shared/lib/src/types/shared_type.dart",
+      "out": "shared_type",
+      "only": [
+        "Variance",
+        "SharedDynamicType",
+        "SharedFunctionType",
+        "SharedInvalidType",
+        "SharedNamedFunctionParameter",
+        "SharedNamedType",
+        "SharedNullType",
+        "SharedRecordType",
+        "SharedType",
+        "SharedTypeParameter",
+        "SharedUnknownType",
+        "SharedVoidType"
+      ]
+    },
+    {
+      "path": "@analyzer/lib/src/dart/resolver/scope.dart",
+      "out": "namespace",
+      "only": [
+        "Namespace",
+        "NamespaceBuilder",
+        "PrefixedNamespace"
+      ]
+    },
+    {
+      "path": "@analyzer/lib/src/summary2/combinator.dart",
+      "out": "combinator"
+    },
+    {
+      "path": "@analyzer/lib/src/generated/utilities_dart.dart",
+      "out": "utilities_dart",
+      "only": [
+        "ParameterKind"
+      ]
+    },
+    {
+      "path": "@analyzer/lib/src/utilities/extensions/element.dart",
+      "out": "ext_element"
+    },
+    {
+      "path": "@analyzer/lib/src/summary2/export.dart",
+      "out": "export",
+      "only": [
+        "ExportEntry",
+        "ExportLocation"
+      ]
+    }
+  ],
+  "noop": [
+    "globalResultRequirements",
+    "_ensureReadResolution",
+    "_lockResolutionLoading",
+    "ensureReadMembers"
+  ],
+  "inline": [
+    "alreadyRecorded",
+    "withoutLoadingResolution"
+  ],
+  "skip": [
+    "SinceSdkVersionComputer",
+    "DeferredResolutionReadingMixin",
+    "DeferredResolutionReadingHelper",
+    "MockLibraryImportElement",
+    "DeferredMembersReadingMixin",
+    "IterableOfMapEntryExtension",
+    "ReferenceTableReader",
+    "ReferenceTableWriter",
+    "ElementImpl.readFlags",
+    "ElementImpl.writeFlags",
+    "FragmentImpl.readFlags",
+    "FragmentImpl.writeFlags",
+    "ElementAnnotationImpl.constantEvaluationErrors",
+    "ElementAnnotationImpl.additionalErrors",
+    "Element2Extension.diagnosticRange",
+    "InternalExecutableElementExtension.diagnosticMessage",
+    "FragmentImplExtension.contextMessageAt",
+    "_TypeSubstitutor.visitFunctionTypeBuilder",
+    "_TypeSubstitutor.visitNamedTypeBuilder",
+    "_TypeSubstitutor.visitRecordTypeBuilder",
+    "ReplacementVisitor.createFunctionTypeBuilder",
+    "ReplacementVisitor.createNamedTypeBuilder",
+    "ReplacementVisitor.visitFunctionTypeBuilder",
+    "ReplacementVisitor.visitNamedTypeBuilder",
+    "ReplacementVisitor.visitRecordTypeBuilder",
+    "LinkingTypeVisitor",
+    "TypeSystemImpl.inferFunctionTypeInstantiation",
+    "TypeSystemImpl.matchSupertypeConstraints",
+    "TypeSystemImpl.setupGenericTypeInference",
+    "TypeSystemImpl.inferGenericFunctionOrType",
+    "TypeSystemImpl.inferTypeParameter",
+    "LibraryFragmentImpl.shouldIgnoreUndefinedIdentifier",
+    "LibraryFragmentImpl.shouldIgnoreUndefinedNamedType"
+  ],
+  "typeMap": {
+    "EnumSet": "EnumSet"
+  },
+  "hand": [
+    "ClassFragmentImpl._buildMixinAppConstructors",
+    "ClassElementImpl._buildMixinAppConstructors",
+    "ElementImpl.sinceSdkVersion",
+    "InstanceScope._isStatic"
+  ]
+}

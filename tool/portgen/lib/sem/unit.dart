@@ -32,8 +32,11 @@ class UnitSpec {
   final String? stubsFile;
   final Set<String> erase;
   final bool dry;
+  final Set<String> noop;
+  final Set<String> inline;
+  final Set<String> hand;
 
-  UnitSpec(this.name, this.package, this.root, this.files, this.typeMap, this.imports, this.skip, this.install, this.outDir, this.stubsFile, this.erase, this.dry);
+  UnitSpec(this.name, this.package, this.root, this.files, this.typeMap, this.imports, this.skip, this.install, this.outDir, this.stubsFile, this.erase, this.dry, [this.noop = const {}, this.inline = const {}, this.hand = const {}]);
 
   factory UnitSpec.load(String path) {
     final j = jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>;
@@ -66,6 +69,9 @@ class UnitSpec {
       j['stubs'] as String?,
       {...?(j['erase'] as List?)?.cast<String>()},
       j['dry'] == true,
+      {...?(j['noop'] as List?)?.cast<String>()},
+      {...?(j['inline'] as List?)?.cast<String>()},
+      {...?(j['hand'] as List?)?.cast<String>()},
     );
   }
 }

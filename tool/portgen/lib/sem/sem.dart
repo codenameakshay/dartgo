@@ -24,6 +24,13 @@ const opNames = {
   'unary-': 'OpNeg', '&': 'OpAnd', '|': 'OpOr', '^': 'OpXor', '<<': 'OpShl', '>>': 'OpShr', '>>>': 'OpUshr',
 };
 
+class TryCtx {
+  final String name;
+  final String? type;
+  bool used = false;
+  TryCtx(this.name, this.type);
+}
+
 class Sem {
   final UnitSpec spec;
   Sem(this.spec);
@@ -41,6 +48,7 @@ class Sem {
   final Map<String, String> topNames = {};
   final Set<String> usedTop = {};
   final Map<String, ExecutableElement> wideSigs = {};
+  final Map<String, String> wideParent = {};
 
   // Context of the declaration being emitted.
   InterfaceElement? curClass;
@@ -54,6 +62,7 @@ class Sem {
   bool inMixin = false;
   bool curTodo = false;
   bool generator = false;
+  List<TryCtx> tryStack = [];
   String generatorVar = '_r';
 
   String fresh(String p) => '$p${tmp++}';
@@ -176,7 +185,10 @@ class Sem {
 
   bool isNullable(DartType? t) => t != null && t.nullabilitySuffix == NullabilitySuffix.question;
 
-  bool isCore(Element? e) => (e?.library?.uri.toString() ?? '').startsWith('dart:');
+  bool isCore(Element? e) {
+    final u = e?.library?.uri.toString() ?? '';
+    return u.startsWith('dart:') || u.startsWith('package:collection/');
+  }
 
   bool isCoreNamed(DartType? t, String name) => t is InterfaceType && isCore(t.element) && t.element.name == name;
 
@@ -201,7 +213,7 @@ class Sem {
     if (t == null || !isNullable(t)) return false;
     if (t is InterfaceType) {
       final el = t.element;
-      if (isPrim(t)) return true;
+      if (isPrim(t) || isCoreNamed(t, 'Uri')) return true;
       if (el is EnumElement && isOurs(el)) return true;
       if (el is ExtensionTypeElement && isOurs(el)) return true;
       final m = mapped(t);
@@ -217,11 +229,28 @@ class Sem {
     return spec.typeMap['${el.library?.uri}#${el.name}'] ?? spec.typeMap[el.name!];
   }
 
+  /// Elements of the unit that declare `==`, and every translated supertype of one: their Go interfaces carry Equal and Hash.
+  final Set<String> hashedBases = {};
+
+  void computeHashed() {
+    for (final el in oursEls.values) {
+      if (el is! InterfaceElement) continue;
+      if (el.getMethod('==') == null || el.getGetter('hashCode') == null) continue;
+      for (final e in [el, ...el.allSupertypes.map((s) => s.element)]) {
+        if (isOurs(e)) hashedBases.add(keyOf(e));
+      }
+    }
+  }
+
   bool hasCustomEquality(DartType? t) {
     if (t is! InterfaceType) return false;
     if (isCore(t.element)) return false;
-    final chain = [t.element, ...t.element.allSupertypes.map((s) => s.element)].where(isOurs);
-    return chain.any((e) => e.getMethod('==') != null) && chain.any((e) => e.getGetter('hashCode') != null);
+    return hashedBases.contains(keyOf(t.element));
+  }
+
+  bool declaresEquality(InterfaceElement el) {
+    final chain = [el, ...el.allSupertypes.map((s) => s.element)].where(isOurs);
+    return chain.any((e) => e.getMethod('==') != null && e is! MixinElement || e is MixinElement && e.getMethod('==') != null);
   }
 
   String typeArgs(List<DartType> args) => args.isEmpty ? '' : '[${args.map((a) => a is VoidType ? 'struct{}' : goType(a)).join(', ')}]';
