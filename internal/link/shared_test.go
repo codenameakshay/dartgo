@@ -111,3 +111,32 @@ func TestSharedIsolatesResolvedDeclarations(t *testing.T) {
 		t.Error("the independent dependency was not reused")
 	}
 }
+
+func TestSharedRetainsDeclaredVariablesForMatchingContexts(t *testing.T) {
+	g := projectFromSources(t, map[string]string{"a.dart": "class A {}"}, "a.dart")
+	var uri string
+	for _, c := range g.Cycles {
+		for _, f := range c.Libraries {
+			if filepath.Base(f.Path) == "a.dart" {
+				uri = f.URIString()
+			}
+		}
+	}
+	shared := NewShared()
+	first := map[string]string{"flag": "on"}
+	g.Ctx.Declared = first
+	if _, err := shared.Link(g, parseLink); err != nil {
+		t.Fatal(err)
+	}
+	first["flag"] = "off"
+	for _, want := range []string{"off", "on"} {
+		g.Ctx.Declared = map[string]string{"flag": want}
+		res, err := shared.Link(g, parseLink)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got := res.Libraries[uri].DeclaredVariables().(map[string]string)["flag"]; got != want {
+			t.Errorf("library declared flag = %q, want %q", got, want)
+		}
+	}
+}

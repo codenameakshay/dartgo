@@ -2,6 +2,7 @@ package link
 
 import (
 	"hash/fnv"
+	"maps"
 
 	"github.com/codenameakshay/dartgo/internal/features"
 	"github.com/codenameakshay/dartgo/internal/libgraph"
@@ -39,7 +40,7 @@ func (s *analysisSession) ElementFactory() LinkedElementFactory    { return s.fa
 
 // NewFactory makes an empty factory for a context with the declared variables.
 func NewFactory(declared map[string]string) *Factory {
-	return newFactory(&analysisContext{declared: declared}, NewRootReference())
+	return newFactory(&analysisContext{declared: maps.Clone(declared)}, NewRootReference())
 }
 
 func newFactory(context *analysisContext, root RootReference) *Factory {
