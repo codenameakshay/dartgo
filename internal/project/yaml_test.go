@@ -155,6 +155,17 @@ func TestYAMLDoesNotRoundLargeIntegerKeys(t *testing.T) {
 	}
 }
 
+func TestYAMLRejectsExcessiveAliasingThroughKeys(t *testing.T) {
+	var src strings.Builder
+	src.WriteString("a0: &a0 [rule, rule]\n")
+	for i := 1; i < 20; i++ {
+		fmt.Fprintf(&src, "a%d: &a%d {? [*a%d, *a%d] : true}\n", i, i, i-1, i-1)
+	}
+	if _, err := ParseYAMLNode(src.String()); err == nil || !strings.Contains(err.Error(), "alias expansion") {
+		t.Fatalf("expected bounded alias expansion through mapping keys, got %v", err)
+	}
+}
+
 func BenchmarkParseYAMLNode(b *testing.B) {
 	src, err := os.ReadFile("../../testdata/yaml/real_splitfast_shared.yaml")
 	if err != nil {

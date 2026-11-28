@@ -554,6 +554,11 @@ func (l *yloader) chargeAlias(v *Node) bool {
 			return false
 		}
 	}
+	for _, key := range v.Keys {
+		if !l.chargeAlias(key) {
+			return false
+		}
+	}
 	for _, entry := range v.Vals {
 		if !l.chargeAlias(entry) {
 			return false
