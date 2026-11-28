@@ -11,13 +11,15 @@ import (
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
-// astPrinter is oracle/lib/vendor/resolved_ast_printer.dart as element_text.dart
-// configures it: offsets on, resolution on, no parameter elements, no token ids.
-// Resolution properties (staticType, element, ...) are read by their analyzer
-// getter names; a node without the getter prints them as null.
+// astPrinter is oracle/lib/vendor/resolved_ast_printer.dart with resolution on and no
+// token ids. element_text.dart prints with offsets and without parameter elements;
+// resolved_dump.dart with both. Resolution properties (staticType, element, ...) are
+// read by their analyzer getter names; a node without the getter prints them as null.
 type astPrinter struct {
-	sink TreeStringSink
-	ep   ElementPrinter
+	sink      TreeStringSink
+	ep        ElementPrinter
+	params    bool
+	noOffsets bool
 }
 
 func writeAstNode(sink TreeStringSink, ep ElementPrinter, node any) {
@@ -26,108 +28,115 @@ func writeAstNode(sink TreeStringSink, ep ElementPrinter, node any) {
 		sink.Writeln("<null>")
 		return
 	}
-	(&astPrinter{sink, ep}).node(n)
+	(&astPrinter{sink: sink, ep: ep}).node(n)
 }
 
 // Each entry is the resolution lines a node kind writes after its children:
 // T type, E element, L type list, R raw value, D declared fragment,
-// M matched value type, I read/write of an increment operator, G generic function type fragment.
+// M matched value type, I read/write of an increment operator, G generic function type fragment,
+// P corresponding parameter, C doc comment details, U configuration resolvedUri,
+// X directive element (libraryImport, libraryExport, partInclude).
 var astExtras = map[string][]string{
-	"AdjacentStrings":                   {"T staticType", "R stringValue"},
+	"AdjacentStrings":                   {"P", "T staticType", "R stringValue"},
 	"Annotation":                        {"E element"},
-	"AsExpression":                      {"T staticType"},
+	"AsExpression":                      {"P", "T staticType"},
 	"AssignedVariablePattern":           {"E element", "M"},
-	"AssignmentExpression":              {"E readElement", "T readType", "E writeElement", "T writeType", "E element", "T staticType"},
-	"AwaitExpression":                   {"T staticType"},
-	"BinaryExpression":                  {"E element", "T staticInvokeType", "T staticType"},
-	"BooleanLiteral":                    {"T staticType"},
-	"CascadeExpression":                 {"T staticType"},
+	"AssignmentExpression":              {"P", "E readElement", "T readType", "E writeElement", "T writeType", "E element", "T staticType"},
+	"AwaitExpression":                   {"P", "T staticType"},
+	"BinaryExpression":                  {"P", "E element", "T staticInvokeType", "T staticType"},
+	"BooleanLiteral":                    {"P", "T staticType"},
+	"CascadeExpression":                 {"P", "T staticType"},
 	"CastPattern":                       {"M"},
 	"CatchClauseParameter":              {"D"},
 	"ClassDeclaration":                  {"D"},
 	"ClassTypeAlias":                    {"D"},
-	"ConditionalExpression":             {"T staticType"},
+	"Comment":                           {"C"},
+	"ConditionalExpression":             {"P", "T staticType"},
+	"Configuration":                     {"U"},
 	"ConstantPattern":                   {"M"},
 	"ConstructorDeclaration":            {"D"},
 	"ConstructorName":                   {"E element"},
-	"ConstructorReference":              {"T staticType"},
+	"ConstructorReference":              {"P", "T staticType"},
 	"DeclaredIdentifier":                {"D"},
 	"DeclaredVariablePattern":           {"D", "M"},
-	"DotShorthandConstructorInvocation": {"R isDotShorthand", "T staticType"},
-	"DotShorthandInvocation":            {"R isDotShorthand", "T staticInvokeType", "T staticType", "L typeArgumentTypes"},
-	"DotShorthandPropertyAccess":        {"R isDotShorthand", "T staticType"},
-	"DoubleLiteral":                     {"T staticType"},
+	"DotShorthandConstructorInvocation": {"R isDotShorthand", "P", "T staticType"},
+	"DotShorthandInvocation":            {"R isDotShorthand", "P", "T staticInvokeType", "T staticType", "L typeArgumentTypes"},
+	"DotShorthandPropertyAccess":        {"R isDotShorthand", "P", "T staticType"},
+	"DoubleLiteral":                     {"P", "T staticType"},
 	"EnumConstantDeclaration":           {"E constructorElement", "D"},
 	"EnumDeclaration":                   {"D"},
+	"ExportDirective":                   {"X libraryExport"},
 	"ExtensionDeclaration":              {"D"},
 	"ExtensionOverride":                 {"E element", "T extendedType", "T staticType", "L typeArgumentTypes"},
 	"ExtensionTypeDeclaration":          {"D"},
 	"FieldDeclaration":                  {"D"},
 	"FieldFormalParameter":              {"D"},
 	"FunctionDeclaration":               {"D"},
-	"FunctionExpression":                {"D", "T staticType"},
+	"FunctionExpression":                {"D", "P", "T staticType"},
 	"FunctionExpressionInvocation":      {"E element", "T staticInvokeType", "T staticType", "L typeArgumentTypes"},
-	"FunctionReference":                 {"T staticType", "L typeArgumentTypes"},
+	"FunctionReference":                 {"P", "T staticType", "L typeArgumentTypes"},
 	"FunctionTypeAlias":                 {"D"},
 	"GenericFunctionType":               {"G", "T type"},
 	"GenericTypeAlias":                  {"D"},
-	"ImplicitCallReference":             {"E element", "T staticType", "L typeArgumentTypes"},
+	"ImplicitCallReference":             {"P", "E element", "T staticType", "L typeArgumentTypes"},
+	"ImportDirective":                   {"X libraryImport"},
 	"ImportPrefixReference":             {"E element"},
-	"IndexExpression":                   {"E element", "T staticType"},
-	"InstanceCreationExpression":        {"T staticType"},
-	"IntegerLiteral":                    {"T staticType"},
-	"IsExpression":                      {"T staticType"},
+	"IndexExpression":                   {"P", "E element", "T staticType"},
+	"InstanceCreationExpression":        {"P", "T staticType"},
+	"IntegerLiteral":                    {"P", "T staticType"},
+	"IsExpression":                      {"P", "T staticType"},
 	"Label":                             {"D"},
 	"LabelReference":                    {"E element"},
 	"LibraryDirective":                  {"E element"},
-	"ListLiteral":                       {"T staticType"},
+	"ListLiteral":                       {"P", "T staticType"},
 	"ListPattern":                       {"M", "T requiredType"},
 	"LogicalAndPattern":                 {"M"},
 	"LogicalOrPattern":                  {"M"},
 	"MapPattern":                        {"M", "T requiredType"},
 	"MethodDeclaration":                 {"D"},
-	"MethodInvocation":                  {"T staticInvokeType", "T staticType", "L typeArgumentTypes"},
+	"MethodInvocation":                  {"P", "T staticInvokeType", "T staticType", "L typeArgumentTypes"},
 	"MixinDeclaration":                  {"D"},
+	"NamedArgument":                     {"P"},
 	"NamedType":                         {"E element", "T type"},
 	"NullAssertPattern":                 {"M"},
 	"NullCheckPattern":                  {"M"},
-	"NullLiteral":                       {"T staticType"},
+	"NullLiteral":                       {"P", "T staticType"},
 	"ObjectPattern":                     {"M"},
-	"ParenthesizedExpression":           {"T staticType"},
+	"ParenthesizedExpression":           {"P", "T staticType"},
 	"ParenthesizedPattern":              {"M"},
+	"PartDirective":                     {"X partInclude"},
 	"PatternAssignment":                 {"T patternTypeSchema", "T staticType"},
 	"PatternField":                      {"E element"},
 	"PatternVariableDeclaration":        {"T patternTypeSchema"},
-	"PostfixExpression":                 {"I", "E element", "T staticType"},
-	"PrefixedIdentifier":                {"E element", "T staticType"},
-	"PrefixExpression":                  {"I", "E element", "T staticType"},
+	"PostfixExpression":                 {"P", "I", "E element", "T staticType"},
+	"PrefixExpression":                  {"P", "I", "E element", "T staticType"},
+	"PrefixedIdentifier":                {"P", "E element", "T staticType"},
 	"PrimaryConstructorDeclaration":     {"D"},
-	"PropertyAccess":                    {"T staticType"},
+	"PropertyAccess":                    {"P", "T staticType"},
 	"RecordLiteral":                     {"T staticType"},
 	"RecordPattern":                     {"M"},
 	"RecordTypeAnnotation":              {"T type"},
 	"RedirectingConstructorInvocation":  {"E element"},
 	"RegularFormalParameter":            {"D"},
 	"RelationalPattern":                 {"E element", "M"},
-	"RethrowExpression":                 {"T staticType"},
-	"SetOrMapLiteral":                   {"R isMap", "T staticType"},
-	"SimpleIdentifier":                  {"E element", "T staticType", "L tearOffTypeArgumentTypes"},
-	"StringInterpolation":               {"T staticType", "R stringValue"},
+	"RethrowExpression":                 {"P", "T staticType"},
+	"SetOrMapLiteral":                   {"R isMap", "P", "T staticType"},
+	"SimpleIdentifier":                  {"P", "E element", "T staticType", "L tearOffTypeArgumentTypes"},
+	"StringInterpolation":               {"P", "T staticType", "R stringValue"},
 	"SuperConstructorInvocation":        {"E element"},
 	"SuperExpression":                   {"T staticType"},
 	"SuperFormalParameter":              {"D"},
-	"SwitchExpression":                  {"T staticType"},
-	"ThisExpression":                    {"T staticType"},
-	"ThrowExpression":                   {"T staticType"},
+	"SwitchExpression":                  {"P", "T staticType"},
+	"SymbolLiteral":                     {"P"},
+	"ThisExpression":                    {"P", "T staticType"},
+	"ThrowExpression":                   {"P", "T staticType"},
 	"TopLevelVariableDeclaration":       {"D"},
-	"TypeLiteral":                       {"T staticType"},
+	"TypeLiteral":                       {"P", "T staticType"},
 	"TypeParameter":                     {"D"},
 	"VariableDeclaration":               {"D"},
 	"WildcardPattern":                   {"M"},
 }
 
-// ponytail: Comment doc blocks and directive resolution (resolvedUri, libraryImport,
-// libraryExport, partInclude) are not printed; no element-text node holds them.
 func (p *astPrinter) node(n ast.Node) {
 	kind := n.NodeKind().String()
 	p.sink.Writeln(kind)
@@ -165,6 +174,26 @@ func (p *astPrinter) node(n ast.Node) {
 				}
 			case "G":
 				p.genericFunctionTypeFragment(prop(n, "declaredFragment"))
+			case "P":
+				p.parameterElement(n)
+			case "C":
+				p.comment(n.(*ast.Comment))
+			case "U":
+				p.sink.WriteWithIndent("resolvedUri: ")
+				uri, _ := prop(n, "resolvedUri").(DirectiveUri)
+				p.ep.WriteDirectiveUri(uri)
+			case "X":
+				switch v := prop(n, name); name {
+				case "libraryImport":
+					e, _ := v.(LibraryImport)
+					p.ep.WriteLibraryImport(name, e)
+				case "libraryExport":
+					e, _ := v.(LibraryExport)
+					p.ep.WriteLibraryExport(name, e)
+				default:
+					e, _ := v.(PartInclude)
+					p.ep.WritePartInclude(name, e)
+				}
 			}
 		}
 	})
@@ -208,10 +237,151 @@ func (p *astPrinter) token(t *scanner.Token) {
 	if lx == "" {
 		lx = "<empty>"
 	}
-	p.sink.Write(lx + " @" + strconv.Itoa(t.Offset))
+	p.sink.Write(lx)
+	if !p.noOffsets {
+		p.sink.Write(" @" + strconv.Itoa(t.Offset))
+	}
 	if t.IsSynthetic() {
 		p.sink.Write(" <synthetic>")
 	}
+}
+
+// parameterElement writes the parameter an argument, a right operand or an index binds to.
+func (p *astPrinter) parameterElement(n ast.Node) {
+	if !p.params {
+		return
+	}
+	parent := n.Parent()
+	write := false
+	if _, ok := n.(ast.Argument); ok {
+		_, write = parent.(*ast.ArgumentList)
+	}
+	if e, ok := n.(ast.Expression); ok && !write {
+		switch x := parent.(type) {
+		case *ast.AssignmentExpression:
+			write = ast.Node(x.RightHandSide()) == ast.Node(e)
+		case *ast.BinaryExpression:
+			write = ast.Node(x.RightOperand()) == ast.Node(e)
+		case *ast.IndexExpression:
+			write = ast.Node(x.Index()) == ast.Node(e)
+		}
+	}
+	if write {
+		p.ep.WriteNamedElement2("correspondingParameter", asElement(prop(n, "correspondingParameter")))
+	}
+}
+
+// docDirectiveNames are the Dart enum names of the doc directive types whose directive
+// name is not one.
+var docDirectiveNames = map[string]string{
+	"end-inject-html": "endInjectHtml",
+	"end-tool":        "endTool",
+	"endtemplate":     "endTemplate",
+	"inject-html":     "injectHtml",
+}
+
+func (p *astPrinter) comment(c *ast.Comment) {
+	if blocks := c.CodeBlocks(); len(blocks) > 0 {
+		p.sink.WritelnWithIndent("codeBlocks")
+		p.sink.WithIndent(func() {
+			for _, b := range blocks {
+				p.sink.WritelnWithIndent("MdCodeBlock")
+				p.sink.WithIndent(func() {
+					info := "<empty>"
+					if b.InfoString != nil {
+						info = *b.InfoString
+					}
+					p.sink.WritelnWithIndent("infoString: " + info)
+					typ := "CodeBlockType.fenced"
+					if b.Type == ast.CodeBlockIndented {
+						typ = "CodeBlockType.indented"
+					}
+					p.sink.WritelnWithIndent("type: " + typ)
+					p.sink.WritelnWithIndent("lines")
+					p.sink.WithIndent(func() {
+						for _, l := range b.Lines {
+							p.sink.WritelnWithIndent("MdCodeBlockLine")
+							p.sink.WithIndent(func() {
+								p.sink.WritelnWithIndent("offset: " + strconv.Itoa(l.Offset))
+								p.sink.WritelnWithIndent("length: " + strconv.Itoa(l.Length))
+							})
+						}
+					})
+				})
+			}
+		})
+	}
+	if imports := c.DocImports(); len(imports) > 0 {
+		p.sink.WritelnWithIndent("docImports")
+		p.sink.WithIndent(func() {
+			for _, d := range imports {
+				p.sink.WritelnWithIndent("DocImport")
+				p.sink.WithIndent(func() {
+					p.sink.WritelnWithIndent("offset: " + strconv.Itoa(d.Offset))
+					if d.Import != nil {
+						p.sink.WriteWithIndent("import: ")
+						p.node(d.Import)
+					}
+				})
+			}
+		})
+	}
+	if directives := c.DocDirectives(); len(directives) > 0 {
+		p.sink.WritelnWithIndent("docDirectives")
+		p.sink.WithIndent(func() {
+			for _, d := range directives {
+				switch d := d.(type) {
+				case *ast.SimpleDocDirective:
+					p.sink.WritelnWithIndent("SimpleDocDirective")
+					p.sink.WithIndent(func() {
+						p.sink.WritelnWithIndent("tag")
+						p.docDirectiveTag(d.Tag)
+					})
+				case *ast.BlockDocDirective:
+					p.sink.WritelnWithIndent("BlockDocDirective")
+					p.sink.WithIndent(func() {
+						p.sink.WritelnWithIndent("openingTag")
+						p.docDirectiveTag(d.OpeningTag)
+						if d.ClosingTag != nil {
+							p.sink.WritelnWithIndent("closingTag")
+							p.docDirectiveTag(d.ClosingTag)
+						}
+					})
+				}
+			}
+		})
+	}
+	if c.HasNodoc() {
+		p.sink.WritelnWithIndent("hasNodoc: true")
+	}
+}
+
+func (p *astPrinter) docDirectiveTag(t *ast.DocDirectiveTag) {
+	p.sink.WithIndent(func() {
+		p.sink.WritelnWithIndent("offset: [" + strconv.Itoa(t.Offset) + ", " + strconv.Itoa(t.End) + "]")
+		name := t.Type.Name
+		if n, ok := docDirectiveNames[name]; ok {
+			name = n
+		}
+		p.sink.WritelnWithIndent("type: [DocDirectiveType." + name + "]")
+		if positional := t.PositionalArguments; len(positional) > 0 {
+			p.sink.WritelnWithIndent("positionalArguments")
+			p.sink.WithIndent(func() {
+				for _, a := range positional {
+					p.sink.WritelnWithIndent(a.Value)
+				}
+			})
+		}
+		if named := t.NamedArguments; len(named) > 0 {
+			p.sink.WritelnWithIndent("namedArguments")
+			p.sink.WithIndent(func() {
+				for _, a := range named {
+					p.sink.WriteWithIndent(rawString(a.Name))
+					p.sink.Writeln("=" + a.Value)
+				}
+			})
+		}
+	})
 }
 
 func (p *astPrinter) declaredFragment(f any) {
