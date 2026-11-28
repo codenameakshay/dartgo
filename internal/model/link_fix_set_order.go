@@ -16,3 +16,21 @@ func orderedDistinct[T comparable](xs []T) []T {
 	}
 	return out
 }
+
+// orderedPrefixElements is the values of _prefixElements in Dart's insertion order:
+// the named prefixes of the fragment, in import order.
+func (this *libraryFragmentScopeObj) orderedPrefixElements() []PrefixElementImpl {
+	var out []PrefixElementImpl
+	seen := map[string]bool{}
+	for _, p := range this.f_fragment.Prefixes() {
+		name := p.Name()
+		if name == nil || seen[*name] {
+			continue
+		}
+		seen[*name] = true
+		if v, ok := this.f__prefixElements[*name]; ok {
+			out = append(out, v)
+		}
+	}
+	return out
+}
