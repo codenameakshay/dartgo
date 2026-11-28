@@ -529,3 +529,15 @@ func (this *_upperLowerReplacementVisitorObj) VisitTypeParameterType(type_ TypeP
 	}
 	return t
 }
+
+func (this *_upperLowerReplacementVisitorObj) VisitFunctionTypeBuilder(type_ FunctionTypeBuilder) any {
+	return nilIfNilType(replacementVisitFunctionTypeBuilder(this.self, type_))
+}
+
+func (this *_upperLowerReplacementVisitorObj) VisitNamedTypeBuilder(type_ NamedTypeBuilder) any {
+	return nilIfNilType(replacementVisitNamedTypeBuilder(this.self, &this.LinkReplacementVisitor, type_))
+}
+
+func (this *_upperLowerReplacementVisitorObj) VisitRecordTypeBuilder(type_ RecordTypeBuilder) any {
+	return nilIfNilType(replacementVisitRecordTypeBuilder(this.self, type_))
+}

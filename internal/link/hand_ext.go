@@ -243,3 +243,140 @@ func Tokens_const_() *scanner.Token { return scanner.NewKeywordToken(scanner.Key
 func newStringToken(typ *scanner.TokenType, value string, offset int, precedingComment *scanner.Token) *scanner.Token {
 	return scanner.NewStringTokenImplFromString(typ, value, offset, precedingComment)
 }
+
+// replacementTypeArguments is ReplacementVisitor._typeArguments.
+type replacementTypeArguments interface {
+	TypeArguments(parameters []TypeParameterElementImpl, arguments []TypeImpl) []TypeImpl
+}
+
+// The analyzer's ReplacementVisitor implements LinkingTypeVisitor; the element
+// model cannot see the builders, so a linker ReplacementVisitor calls these.
+
+func replacementVisitFunctionTypeBuilder(v ReplacementVisitor, node FunctionTypeBuilder) TypeImpl {
+	newNullability := v.VisitNullability(node)
+	var newTypeParameters []TypeParameterElementImpl
+	for i, typeParameter := range node.TypeParameters() {
+		if bound := rtAsNil[TypeImpl](typeParameter.Bound()); bound != nil {
+			if newBound := v.VisitTypeParameterBound(bound); !isNilNode(newBound) {
+				if newTypeParameters == nil {
+					newTypeParameters = rtCopy(node.TypeParameters())
+				}
+				fresh := TypeParameterElement2Extension_freshCopy(typeParameter)
+				fresh.SetBound(newBound.(TypeImpl))
+				newTypeParameters[i] = fresh
+			}
+		}
+	}
+	var substitution Substitution
+	if newTypeParameters != nil {
+		map_ := map[TypeParameterElement]DartType{}
+		for i, newTypeParameter := range newTypeParameters {
+			map_[node.TypeParameters()[i]] = newTypeParameter.Instantiate(NullabilitySuffix_none)
+		}
+		substitution = Substitution_fromMap(map_)
+		for _, newTypeParameter := range newTypeParameters {
+			if bound := rtAsNil[TypeImpl](newTypeParameter.Bound()); bound != nil {
+				newTypeParameter.SetBound(substitution.SubstituteType(bound, false))
+			}
+		}
+	}
+	visitType := func(type_ TypeImpl) TypeImpl {
+		if type_ == nil {
+			return nil
+		}
+		result := rtAsNil[TypeImpl](type_.Accept(v))
+		if substitution != nil {
+			if result == nil {
+				result = type_
+			}
+			result = substitution.SubstituteType(result, false)
+		}
+		return result
+	}
+	newReturnType := visitType(node.ReturnType())
+	v.ChangeVariance()
+	var newFormalParameters []FormalParameterElementImpl
+	for i, parameter := range node.FormalParameters() {
+		newType := visitType(parameter.Type().(TypeImpl))
+		newKind := v.VisitParameterKind(parameter.ParameterKind())
+		if newType != nil || newKind != nil {
+			if newFormalParameters == nil {
+				newFormalParameters = rtCopy(node.FormalParameters())
+			}
+			newFormalParameters[i] = FormalParameterElementMixinExtension_copyWith(parameter, nil, newKind, newType)
+		}
+	}
+	v.ChangeVariance()
+	if newNullability == nil && newReturnType == nil && newFormalParameters == nil {
+		return nil
+	}
+	typeParameters, formalParameters, returnType, nullability := node.TypeParameters(), node.FormalParameters(), node.ReturnType(), node.NullabilitySuffix()
+	if newTypeParameters != nil {
+		typeParameters = newTypeParameters
+	}
+	if newFormalParameters != nil {
+		formalParameters = newFormalParameters
+	}
+	if newReturnType != nil {
+		returnType = newReturnType
+	}
+	if newNullability != nil {
+		nullability = *newNullability
+	}
+	return NewFunctionTypeBuilder(formalParameters, nil, nullability, returnType, typeParameters)
+}
+
+func replacementVisitNamedTypeBuilder(v ReplacementVisitor, ta replacementTypeArguments, type_ NamedTypeBuilder) TypeImpl {
+	newNullability := v.VisitNullability(type_)
+	var parameters []TypeParameterElementImpl
+	switch e := type_.Element().(type) {
+	case InterfaceElementImpl:
+		parameters = rtConvSlice[TypeParameterElementImpl, TypeParameterElement](e.TypeParameters())
+	case TypeAliasElementImpl:
+		parameters = rtConvSlice[TypeParameterElementImpl, TypeParameterElement](e.TypeParameters())
+	}
+	newArguments := ta.TypeArguments(parameters, type_.Arguments())
+	if newArguments == nil && newNullability == nil {
+		return nil
+	}
+	arguments, nullability := type_.Arguments(), type_.NullabilitySuffix()
+	if newArguments != nil {
+		arguments = newArguments
+	}
+	if newNullability != nil {
+		nullability = *newNullability
+	}
+	return NewNamedTypeBuilder(arguments, type_.Element(), type_.Linker(), nil, nullability, type_.TypeSystem())
+}
+
+func replacementVisitRecordTypeBuilder(v ReplacementVisitor, type_ RecordTypeBuilder) TypeImpl {
+	var newFieldTypes []DartType
+	for i, fieldType := range type_.FieldTypes() {
+		if newFieldType := rtAsNil[TypeImpl](fieldType.Accept(v)); newFieldType != nil {
+			if newFieldTypes == nil {
+				newFieldTypes = rtCopy(type_.FieldTypes())
+			}
+			newFieldTypes[i] = newFieldType
+		}
+	}
+	newNullability := v.VisitNullability(type_)
+	if newFieldTypes == nil && newNullability == nil {
+		return nil
+	}
+	fieldTypes, nullability := type_.FieldTypes(), type_.NullabilitySuffix()
+	if newFieldTypes != nil {
+		fieldTypes = newFieldTypes
+	}
+	if newNullability != nil {
+		nullability = *newNullability
+	}
+	return NewRecordTypeBuilder(fieldTypes, type_.Node(), nullability, type_.TypeSystem())
+}
+
+// nilIfNilType keeps a nil TypeImpl a nil any, as a Dart null visit result.
+func nilIfNilType(t TypeImpl) any {
+	if t == nil {
+		return nil
+	}
+	return t
+}
