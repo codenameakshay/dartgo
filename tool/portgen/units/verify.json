@@ -23,7 +23,6 @@
     "getter_setter_types_verifier.dart",
     "immutable_verifier.dart",
     "imports_verifier.dart",
-    "inference_error.dart",
     "inheritance_override.dart",
     "language_version_override_verifier.dart",
     "literal_element_verifier.dart",
@@ -44,8 +43,6 @@
     {"path": "@analyzer/lib/src/generated/error_verifier.dart", "out": "error_verifier"},
     {"path": "@analyzer/lib/src/generated/error_detection_helpers.dart", "out": "error_detection_helpers"},
     {"path": "@analyzer/lib/src/generated/ffi_verifier.dart", "out": "ffi_verifier"},
-    {"path": "@analyzer/lib/src/dart/element/well_bounded.dart", "out": "well_bounded"},
-    {"path": "@analyzer/lib/src/dart/element/non_covariant_type_parameter_position.dart", "out": "non_covariant_type_parameter_position"},
     {"path": "@analyzer/lib/src/diagnostic/diagnostic_factory.dart", "out": "diagnostic_factory"},
     {"path": "@analyzer/lib/src/hint/sdk_constraint_verifier.dart", "out": "sdk_constraint_verifier"}
   ]
