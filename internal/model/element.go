@@ -7734,12 +7734,13 @@ func (this *libraryElementImplObj) SetEnums(value []EnumElementImpl) {
 }
 
 func (this *libraryElementImplObj) ExportedLibraries() []LibraryElement {
+	// regen: re-apply (toSet() keeps insertion order)
 
-	return rtConvSlice[LibraryElement, LibraryElementImpl](rtCopy(rtSetKeys(rtSetOf[LibraryElementImpl](rtNonNil(rtMapSeq(rtExpand(this.self._fragments(), func(fragment LibraryFragmentImpl) []LibraryExportImpl {
+	return rtConvSlice[LibraryElement, LibraryElementImpl](orderedDistinct(rtNonNil(rtMapSeq(rtExpand(this.self._fragments(), func(fragment LibraryFragmentImpl) []LibraryExportImpl {
 		return rtConvSlice[LibraryExportImpl, LibraryExport](fragment.LibraryExports())
 	}), func(export LibraryExportImpl) LibraryElementImpl {
 		return rtAsNil[LibraryElementImpl](export.ExportedLibrary())
-	}))...))))
+	}))))
 }
 
 func (this *libraryElementImplObj) ExportNamespace() Namespace {
@@ -8861,9 +8862,10 @@ func (this *libraryFragmentImplObj) Hash() int {
 }
 
 func (this *libraryFragmentImplObj) ImportedLibraries() []LibraryElement {
-	return rtConvSlice[LibraryElement, LibraryElementImpl](rtCopy(rtSetKeys(rtSetOf[LibraryElementImpl](rtNonNil(rtMapSeq(rtConvSlice[LibraryImportImpl, LibraryImport](this.self.LibraryImports()), func(import_ LibraryImportImpl) LibraryElementImpl {
+	// regen: re-apply (toSet() keeps insertion order)
+	return rtConvSlice[LibraryElement, LibraryElementImpl](orderedDistinct(rtNonNil(rtMapSeq(rtConvSlice[LibraryImportImpl, LibraryImport](this.self.LibraryImports()), func(import_ LibraryImportImpl) LibraryElementImpl {
 		return rtAsNil[LibraryElementImpl](import_.ImportedLibrary())
-	}))...))))
+	}))))
 }
 
 func (this *libraryFragmentImplObj) IsOriginNotExistingFile() bool {
