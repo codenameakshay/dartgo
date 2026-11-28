@@ -4,12 +4,15 @@
 
 package link
 
-import . "github.com/codenameakshay/dartgo/internal/model"
+import (
+	"github.com/codenameakshay/dartgo/internal/flow"
+	. "github.com/codenameakshay/dartgo/internal/model"
+)
 
 type VarianceBuilder interface {
 	Perform()
-	_compute(variable TypeParameterElement, type_ DartType) Variance
-	_computeFunctionType(variable TypeParameterElement, formalParameters []FormalParameterElement, returnType DartType, typeParameters []TypeParameterElement) Variance
+	_compute(variable TypeParameterElement, type_ DartType) flow.Variance
+	_computeFunctionType(variable TypeParameterElement, formalParameters []FormalParameterElement, returnType DartType, typeParameters []TypeParameterElement) flow.Variance
 	_functionTypeAlias(node FunctionTypeAliasImpl)
 	_genericTypeAlias(node GenericTypeAlias)
 	_typeAliasElement(element TypeAliasElementImpl)
@@ -80,18 +83,18 @@ func (this *varianceBuilderObj) Perform() {
 	}
 }
 
-func (this *varianceBuilderObj) _compute(variable TypeParameterElement, type_ DartType) Variance {
+func (this *varianceBuilderObj) _compute(variable TypeParameterElement, type_ DartType) flow.Variance {
 	if rtIs[TypeParameterType](type_) {
 		if type_.(TypeParameterType).Element().(TypeParameterElement) == variable {
-			return Variance_covariant
+			return flow.Variance_covariant
 		} else {
-			return Variance_unrelated
+			return flow.Variance_unrelated
 		}
 	} else if rtIs[NamedTypeBuilder](type_) {
 		var element Element = type_.(NamedTypeBuilder).Element()
 		var arguments []TypeImpl = type_.(NamedTypeBuilder).Arguments()
 		if rtIs[InterfaceElementImpl](element) {
-			var result Variance = Variance_unrelated
+			var result flow.Variance = flow.Variance_unrelated
 			if len(arguments) > 0 {
 				var typeParameters []TypeParameterElementImpl = rtConvSlice[TypeParameterElementImpl, TypeParameterElement](element.(InterfaceElementImpl).TypeParameters())
 				for i := 0; i < len(arguments) && i < len(typeParameters); i++ {
@@ -102,12 +105,12 @@ func (this *varianceBuilderObj) _compute(variable TypeParameterElement, type_ Da
 			return result
 		} else if rtIs[TypeAliasElementImpl](element) {
 			this.self._typeAliasElement(element.(TypeAliasElementImpl))
-			var result Variance = Variance_unrelated
+			var result flow.Variance = flow.Variance_unrelated
 			if len(arguments) > 0 {
 				var typeParameters []TypeParameterElementImpl = rtConvSlice[TypeParameterElementImpl, TypeParameterElement](element.(TypeAliasElementImpl).TypeParameters())
 				for i := 0; i < len(arguments) && i < len(typeParameters); i++ {
 					var typeParameter TypeParameterElementImpl = typeParameters[i]
-					var typeParameterVariance Variance = typeParameter.Variance()
+					var typeParameterVariance flow.Variance = typeParameter.Variance()
 					result = result.Meet(typeParameterVariance.Combine(this.self._compute(variable, arguments[i])))
 				}
 			}
@@ -116,28 +119,28 @@ func (this *varianceBuilderObj) _compute(variable TypeParameterElement, type_ Da
 	} else if rtIs[FunctionTypeBuilder](type_) {
 		return this.self._computeFunctionType(variable, rtConvSlice[FormalParameterElement, FormalParameterElementImpl](type_.(FunctionTypeBuilder).FormalParameters()), type_.(FunctionTypeBuilder).ReturnType(), rtConvSlice[TypeParameterElement, TypeParameterElementImpl](type_.(FunctionTypeBuilder).TypeParameters()))
 	} else if rtIs[RecordTypeBuilder](type_) {
-		var result Variance = Variance_unrelated
+		var result flow.Variance = flow.Variance_unrelated
 		for _, field := range recordFields(type_.(RecordTypeBuilder).Node()) {
 			result = result.Meet(this.self._compute(variable, typeOrThrow(field.Type())))
 		}
 		return result
 	}
-	return Variance_unrelated
+	return flow.Variance_unrelated
 }
 
-func (this *varianceBuilderObj) _computeFunctionType(variable TypeParameterElement, formalParameters []FormalParameterElement, returnType DartType, typeParameters []TypeParameterElement) Variance {
-	var result Variance = Variance_unrelated
+func (this *varianceBuilderObj) _computeFunctionType(variable TypeParameterElement, formalParameters []FormalParameterElement, returnType DartType, typeParameters []TypeParameterElement) flow.Variance {
+	var result flow.Variance = flow.Variance_unrelated
 	result = result.Meet(this.self._compute(variable, returnType))
 	if typeParameters != nil {
 		for _, typeParameter := range typeParameters {
 			var bound DartType = typeParameter.Bound()
-			if bound != nil && this.self._compute(variable, bound) != Variance_unrelated {
-				result = Variance_invariant
+			if bound != nil && this.self._compute(variable, bound) != flow.Variance_unrelated {
+				result = flow.Variance_invariant
 			}
 		}
 	}
 	for _, formalParameter := range formalParameters {
-		result = result.Meet(Variance_contravariant.Combine(this.self._compute(variable, formalParameter.Type())))
+		result = result.Meet(flow.Variance_contravariant.Combine(this.self._compute(variable, formalParameter.Type())))
 	}
 	return result
 }
@@ -149,7 +152,7 @@ func (this *varianceBuilderObj) _functionTypeAlias(node FunctionTypeAliasImpl) {
 	}
 	if rtSetHas[TypeAlias](this.f__visit, node) {
 		for _, typeParameter := range parameterList.TypeParameters().Slice() {
-			VarianceBuilder__setVariance(typeParameter, Variance_covariant)
+			VarianceBuilder__setVariance(typeParameter, flow.Variance_covariant)
 		}
 		return
 	}
@@ -162,7 +165,7 @@ func (this *varianceBuilderObj) _functionTypeAlias(node FunctionTypeAliasImpl) {
 			rtSetRemove[TypeAlias](this.f__visit, node)
 		}()
 		for _, typeParameter := range parameterList.TypeParameters().Slice() {
-			var variance Variance = this.self._computeFunctionType(rtAsNil[TypeParameterFragmentImpl](typeParameter.DeclaredFragment()).Element().(TypeParameterElementImpl), rtConvSlice[FormalParameterElement, FormalParameterElementImpl](FunctionTypeBuilder_getParameters(node.Parameters())), func() TypeImpl {
+			var variance flow.Variance = this.self._computeFunctionType(rtAsNil[TypeParameterFragmentImpl](typeParameter.DeclaredFragment()).Element().(TypeParameterElementImpl), rtConvSlice[FormalParameterElement, FormalParameterElementImpl](FunctionTypeBuilder_getParameters(node.Parameters())), func() TypeImpl {
 				if _t199 := rtAsNil[TypeAnnotationImpl](node.ReturnType()); _t199 != nil {
 					return rtAsNil[TypeImpl](_t199.Type())
 				}
@@ -180,7 +183,7 @@ func (this *varianceBuilderObj) _genericTypeAlias(node GenericTypeAlias) {
 	}
 	if rtSetHas[TypeAlias](this.f__visit, node) {
 		for _, typeParameter := range parameterList.TypeParameters().Slice() {
-			VarianceBuilder__setVariance(typeParameter, Variance_covariant)
+			VarianceBuilder__setVariance(typeParameter, flow.Variance_covariant)
 		}
 		return
 	}
@@ -190,7 +193,7 @@ func (this *varianceBuilderObj) _genericTypeAlias(node GenericTypeAlias) {
 	var type_ DartType = node.Type().Type()
 	if type_ == nil {
 		for _, typeParameter := range parameterList.TypeParameters().Slice() {
-			VarianceBuilder__setVariance(typeParameter, Variance_covariant)
+			VarianceBuilder__setVariance(typeParameter, flow.Variance_covariant)
 		}
 	}
 	rtSetAdd[TypeAlias](this.f__visit, node)
@@ -199,7 +202,7 @@ func (this *varianceBuilderObj) _genericTypeAlias(node GenericTypeAlias) {
 			rtSetRemove[TypeAlias](this.f__visit, node)
 		}()
 		for _, typeParameter := range parameterList.TypeParameters().Slice() {
-			var variance Variance = this.self._compute(rtAsNil[TypeParameterFragment](typeParameter.DeclaredFragment()).Element().(TypeParameterElement), type_)
+			var variance flow.Variance = this.self._compute(rtAsNil[TypeParameterFragment](typeParameter.DeclaredFragment()).Element().(TypeParameterElement), type_)
 			VarianceBuilder__setVariance(typeParameter, variance)
 		}
 	}()
@@ -227,13 +230,13 @@ func (this *varianceBuilderObj) _typeParameters(parameterList TypeParameterListI
 	for _, typeParameter := range parameterList.TypeParameters().Slice() {
 		var varianceKeyword ASTToken = typeParameter.VarianceKeyword()
 		if varianceKeyword != nil {
-			var variance Variance = NewVariance_fromKeywordString(varianceKeyword.Lexeme())
+			var variance flow.Variance = varianceFromKeywordString(varianceKeyword.Lexeme())
 			VarianceBuilder__setVariance(typeParameter, variance)
 		}
 	}
 }
 
-func VarianceBuilder__setVariance(node TypeParameter, variance Variance) {
+func VarianceBuilder__setVariance(node TypeParameter, variance flow.Variance) {
 	var element TypeParameterElementImpl = rtAsNil[TypeParameterFragment](node.DeclaredFragment()).Element().(TypeParameterElement).(TypeParameterElementImpl)
 	element.SetVariance(&variance)
 }
