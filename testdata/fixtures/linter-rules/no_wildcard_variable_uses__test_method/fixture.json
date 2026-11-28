@@ -1,0 +1,22 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/no_wildcard_variable_uses_test.dart",
+ "class": "NoWildcardVariableUsesTest",
+ "test": "test_method",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:no_wildcard_variable_uses",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ }
+}

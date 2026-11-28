@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_method_static_augmentation_sameName_instanceGetter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          nextFragment: #F2\n          fields\n            #F3 isOriginGetterSetter foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::A::@field::foo\n          constructors\n            #F4 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n          getters\n            #F5 isComplete isOriginDeclaration foo (nameOffset:20) (firstTokenOffset:12) (offset:20)\n              element: <testLibrary>::@class::A::@getter::foo\n        #F2 isAugmentation class A (nameOffset:46) (firstTokenOffset:32) (offset:46)\n          element: <testLibrary>::@class::A\n          previousFragment: #F1\n          methods\n            #F6 isAugmentation isComplete isOriginDeclaration isStatic foo (nameOffset:72) (firstTokenOffset:52) (offset:72)\n              element: <testLibrary>::@class::A::@method::foo\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      fields\n        isOriginGetterSetter foo\n          reference: <testLibrary>::@class::A::@field::foo\n          firstFragment: #F3\n          type: int\n          getter: <testLibrary>::@class::A::@getter::foo\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F4\n      getters\n        isOriginDeclaration foo\n          reference: <testLibrary>::@class::A::@getter::foo\n          firstFragment: #F5\n          returnType: int\n          variable: <testLibrary>::@class::A::@field::foo\n      methods\n        isOriginDeclaration isStatic foo\n          reference: <testLibrary>::@class::A::@method::foo\n          firstFragment: #F6\n          returnType: void\n"
+ }
+}

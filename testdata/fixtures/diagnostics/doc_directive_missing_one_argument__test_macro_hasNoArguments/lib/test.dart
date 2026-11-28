@@ -1,0 +1,2 @@
+/// {@macro}
+class C {}

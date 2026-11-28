@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_reference_test.dart",
+ "class": "FunctionReferenceResolutionTest_genericFunctionInstantiation",
+ "test": "test_propertyAccess",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.functionReference('(c).f;')",
+   "expected": "FunctionReference\n  function: PropertyAccess\n    target: ParenthesizedExpression\n      leftParenthesis: (\n      expression: SimpleIdentifier\n        token: c\n        element: <testLibrary>::@function::foo::@formalParameter::c\n        staticType: C\n      rightParenthesis: )\n      staticType: C\n    operator: .\n    propertyName: SimpleIdentifier\n      token: f\n      element: <testLibrary>::@class::C::@getter::f\n      staticType: void Function<T>(T)\n    staticType: void Function<T>(T)\n  staticType: void Function(int)\n  typeArgumentTypes\n    int\n"
+  }
+ ]
+}

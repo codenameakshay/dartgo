@@ -1,0 +1,37 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/instance_member_inference_mixin_test.dart",
+ "class": "InstanceMemberInferenceClassTest",
+ "test": "test_method_return_multiple_different_generic",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 1,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 80,
+     "length": 1,
+     "code": "diag.inconsistentInheritance",
+     "message": "Superinterfaces don't have a valid override for 'foo': A.foo (int Function()), B.foo (double Function())."
+    },
+    {
+     "offset": 107,
+     "length": 3,
+     "code": "diag.noCombinedSuperSignature",
+     "message": "Can't infer missing types in 'M' from overridden methods: A.foo (int Function()), B.foo (double Function())."
+    }
+   ]
+  }
+ }
+}

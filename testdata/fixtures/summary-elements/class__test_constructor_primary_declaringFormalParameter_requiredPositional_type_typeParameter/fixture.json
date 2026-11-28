@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_constructor_primary_declaringFormalParameter_requiredPositional_type_typeParameter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          typeParameters\n            #F2 T (nameOffset:8) (firstTokenOffset:8) (offset:8)\n              element: #E0 T\n          fields\n            #F3 isFinal isOriginDeclaringFormalParameter foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::A::@field::foo\n              inducedGetter: #F4\n          constructors\n            #F5 isComplete isOriginDeclaration isPrimary new (nameOffset:<null>) (firstTokenOffset:6) (offset:6)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n              typeNameOffset: 6\n              formalParameters\n                #F6 requiredPositional isDeclaring isFinal isOriginDeclaration this.foo (nameOffset:19) (firstTokenOffset:11) (offset:19)\n                  element: <testLibrary>::@class::A::@constructor::new::@formalParameter::foo\n          getters\n            #F4 isComplete isOriginVariable foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::A::@getter::foo\n              inducingVariable: #F3\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      typeParameters\n        #E0 T\n          firstFragment: #F2\n      fields\n        hasEnclosingTypeParameterReference isFinal isOriginDeclaringFormalParameter foo\n          reference: <testLibrary>::@class::A::@field::foo\n          firstFragment: #F3\n          type: T\n          getter: <testLibrary>::@class::A::@getter::foo\n          declaringFormalParameter: <testLibrary>::@class::A::@constructor::new::@formalParameter::foo\n      constructors\n        hasEnclosingTypeParameterReference isOriginDeclaration isPrimary new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F5\n          formalParameters\n            #E1 requiredPositional isDeclaring isFinal this.foo\n              firstFragment: #F6\n              type: T\n              field: <testLibrary>::@class::A::@field::foo\n      getters\n        hasEnclosingTypeParameterReference isOriginVariable foo\n          reference: <testLibrary>::@class::A::@getter::foo\n          firstFragment: #F4\n          returnType: T\n          variable: <testLibrary>::@class::A::@field::foo\n"
+ }
+}

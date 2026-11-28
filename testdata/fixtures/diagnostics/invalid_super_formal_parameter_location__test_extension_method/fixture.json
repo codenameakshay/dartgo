@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_super_formal_parameter_location_test.dart",
+ "class": "InvalidSuperFormalParameterLocationTest",
+ "test": "test_extension_method",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 32,
+     "length": 5,
+     "code": "diag.invalidSuperFormalParameterLocation",
+     "message": "Super parameters can only be used in non-redirecting generative constructors."
+    }
+   ]
+  }
+ }
+}

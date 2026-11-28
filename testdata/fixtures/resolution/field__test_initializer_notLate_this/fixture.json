@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/field_test.dart",
+ "class": "FieldDeclarationResolutionTest",
+ "test": "test_initializer_notLate_this",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 22,
+     "length": 4,
+     "code": "diag.invalidReferenceToThis",
+     "message": "Invalid reference to 'this' expression."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleFieldDeclaration",
+   "expected": "FieldDeclaration\n  fields: VariableDeclarationList\n    keyword: final\n    variables\n      VariableDeclaration\n        name: a\n        equals: =\n        initializer: ThisExpression\n          thisKeyword: this\n          staticType: A\n        declaredFragment: <testLibraryFragment> a@18\n  semicolon: ;\n  declaredFragment: <null>\n"
+  }
+ ]
+}

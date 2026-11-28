@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/comment_test.dart",
+ "class": "CommentResolutionTest_PropertyAccess",
+ "test": "test_class_instanceGetter_onTypedef",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.commentReference('B.foo]')",
+   "expected": "CommentReference\n  expression: PropertyAccess\n    target: PrefixedIdentifier\n      prefix: SimpleIdentifier\n        token: self\n        element: <testLibraryFragment>::@prefix::self\n        staticType: null\n      period: .\n      identifier: SimpleIdentifier\n        token: B\n        element: <testLibrary>::@typeAlias::B\n        staticType: null\n      element: <testLibrary>::@typeAlias::B\n      staticType: null\n    operator: .\n    propertyName: SimpleIdentifier\n      token: foo\n      element: <testLibrary>::@class::A::@getter::foo\n      staticType: null\n    staticType: null\n"
+  }
+ ]
+}

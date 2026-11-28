@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/prefer_void_to_null_test.dart",
+ "class": "PreferVoidToNullTest",
+ "test": "test_localVariable_futureOfNull",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:prefer_void_to_null",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 20,
+     "length": 4,
+     "code": "lint.prefer_void_to_null"
+    }
+   ]
+  }
+ }
+}

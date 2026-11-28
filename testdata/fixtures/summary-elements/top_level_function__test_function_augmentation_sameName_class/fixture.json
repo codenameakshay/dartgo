@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/top_level_function_test.dart",
+ "class": "TopLevelFunctionElementTest",
+ "test": "test_function_augmentation_sameName_class",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class foo (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::foo\n          constructors\n            #F2 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::foo::@constructor::new\n              typeName: foo\n      functions\n        #F3 isAugmentation isComplete isOriginDeclaration isStatic foo (nameOffset:26) (firstTokenOffset:13) (offset:26)\n          element: <testLibrary>::@function::foo\n  classes\n    isSimplyBounded class foo\n      reference: <testLibrary>::@class::foo\n      firstFragment: #F1\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::foo::@constructor::new\n          firstFragment: #F2\n  functions\n    isOriginDeclaration isStatic foo\n      reference: <testLibrary>::@function::foo\n      firstFragment: #F3\n      previousFragmentOfDifferentKind: #F1\n      returnType: void\n"
+ }
+}

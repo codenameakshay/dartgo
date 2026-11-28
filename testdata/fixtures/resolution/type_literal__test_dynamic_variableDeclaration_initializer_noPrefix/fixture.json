@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_literal_test.dart",
+ "class": "TypeLiteralResolutionTest",
+ "test": "test_dynamic_variableDeclaration_initializer_noPrefix",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.typeLiteral('dynamic;')",
+   "expected": "TypeLiteral\n  type: NamedType\n    name: dynamic\n    element: dynamic\n    type: dynamic\n  staticType: Type\n"
+  }
+ ]
+}

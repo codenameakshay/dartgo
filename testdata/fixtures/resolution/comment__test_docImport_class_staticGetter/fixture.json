@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/comment_test.dart",
+ "class": "CommentResolutionTest_PrefixedIdentifier",
+ "test": "test_docImport_class_staticGetter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.commentReference('A.foo]')",
+   "expected": "CommentReference\n  expression: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: A\n      element: package:test/foo.dart::@class::A\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: foo\n      element: package:test/foo.dart::@class::A::@getter::foo\n      staticType: null\n    element: package:test/foo.dart::@class::A::@getter::foo\n    staticType: null\n"
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/const_set_element_not_primitive_equality_test.dart",
+ "class": "ConstSetElementNotPrimitiveEqualityTest",
+ "test": "test_implementsEqEq_dynamic",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 116,
+     "length": 3,
+     "code": "diag.constSetElementNotPrimitiveEquality",
+     "message": "An element in a constant set can't override the '==' operator, or 'hashCode', but the type 'A' does."
+    }
+   ]
+  }
+ }
+}

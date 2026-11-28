@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/label_undefined_test.dart",
+ "class": "LabelUndefinedTest",
+ "test": "test_continue_notLabel",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 41,
+     "length": 1,
+     "code": "diag.labelUndefined",
+     "message": "Can't reference an undefined label 'x'."
+    }
+   ]
+  }
+ }
+}

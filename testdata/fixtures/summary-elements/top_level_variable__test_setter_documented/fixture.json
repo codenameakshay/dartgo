@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/top_level_variable_test.dart",
+ "class": "TopLevelVariableElementTest",
+ "test": "test_setter_documented",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      topLevelVariables\n        #F1 isOriginGetterSetter isStatic x (nameOffset:<null>) (firstTokenOffset:<null>) (offset:69)\n          element: <testLibrary>::@topLevelVariable::x\n      setters\n        #F2 isComplete isOriginDeclaration isStatic x (nameOffset:69) (firstTokenOffset:44) (offset:69)\n          element: <testLibrary>::@setter::x\n          documentationComment: /**\\n * Docs\\n */\n          formalParameters\n            #F3 requiredPositional hasImplicitType isOriginDeclaration value (nameOffset:71) (firstTokenOffset:71) (offset:71)\n              element: <testLibrary>::@setter::x::@formalParameter::value\n  topLevelVariables\n    isOriginGetterSetter isStatic x\n      reference: <testLibrary>::@topLevelVariable::x\n      firstFragment: #F1\n      type: dynamic\n      setter: <testLibrary>::@setter::x\n  setters\n    isOriginDeclaration isStatic x\n      reference: <testLibrary>::@setter::x\n      firstFragment: #F2\n      documentationComment: /**\\n * Docs\\n */\n      formalParameters\n        #E0 requiredPositional hasImplicitType value\n          firstFragment: #F3\n          type: dynamic\n      returnType: void\n      variable: <testLibrary>::@topLevelVariable::x\n"
+ }
+}

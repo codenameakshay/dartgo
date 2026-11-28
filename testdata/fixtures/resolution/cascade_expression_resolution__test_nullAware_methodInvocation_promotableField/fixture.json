@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/cascade_expression_resolution_test.dart",
+ "class": "CascadeExpressionResolutionTest",
+ "test": "test_nullAware_methodInvocation_promotableField",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.simple('_d?.g()')",
+   "expected": "SimpleIdentifier\n  token: _d\n  element: <testLibrary>::@class::C::@getter::_d\n  staticType: D?\n"
+  }
+ ]
+}

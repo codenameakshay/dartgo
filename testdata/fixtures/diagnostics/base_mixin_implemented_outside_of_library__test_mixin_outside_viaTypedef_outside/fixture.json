@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/base_mixin_implemented_outside_of_library_test.dart",
+ "class": "BaseMixinImplementedOutsideOfLibraryTest",
+ "test": "test_mixin_outside_viaTypedef_outside",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 71,
+     "length": 10,
+     "code": "diag.baseMixinImplementedOutsideOfLibrary",
+     "message": "The mixin 'Foo' can't be implemented outside of its library because it's a base mixin."
+    }
+   ]
+  }
+ }
+}

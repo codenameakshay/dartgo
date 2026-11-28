@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/mixin_test.dart",
+ "class": "MixinDeclarationResolutionTest",
+ "test": "test_metadata",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.annotation('@a')",
+   "expected": "Annotation\n  atSign: @\n  name: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@getter::a\n    staticType: null\n  element: <testLibrary>::@getter::a\n"
+  }
+ ]
+}

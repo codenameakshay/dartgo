@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/named_type_test.dart",
+ "class": "NamedTypeResolutionTest",
+ "test": "test_functionTypeAlias_generic_toBounds",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.namedType('F a')",
+   "expected": "NamedType\n  name: F\n  element: <testLibrary>::@typeAlias::F\n  type: num Function()\n    alias: <testLibrary>::@typeAlias::F\n      typeArguments\n        num\n"
+  }
+ ]
+}

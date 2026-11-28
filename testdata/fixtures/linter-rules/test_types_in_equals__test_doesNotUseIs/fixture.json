@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/test_types_in_equals_test.dart",
+ "class": "TestTypesInEqualsTest",
+ "test": "test_doesNotUseIs",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:test_types_in_equals",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 83,
+     "length": 10,
+     "code": "lint.test_types_in_equals"
+    }
+   ]
+  }
+ }
+}

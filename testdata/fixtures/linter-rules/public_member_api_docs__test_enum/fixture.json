@@ -1,0 +1,55 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/public_member_api_docs_test.dart",
+ "class": "PublicMemberApiDocsTest",
+ "test": "test_enum",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:public_member_api_docs",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 5,
+     "length": 1,
+     "code": "lint.public_member_api_docs"
+    },
+    {
+     "offset": 11,
+     "length": 1,
+     "code": "lint.public_member_api_docs"
+    },
+    {
+     "offset": 13,
+     "length": 1,
+     "code": "lint.public_member_api_docs"
+    },
+    {
+     "offset": 15,
+     "length": 1,
+     "code": "lint.public_member_api_docs"
+    },
+    {
+     "offset": 24,
+     "length": 1,
+     "code": "lint.public_member_api_docs"
+    },
+    {
+     "offset": 44,
+     "length": 1,
+     "code": "lint.public_member_api_docs"
+    }
+   ]
+  }
+ }
+}

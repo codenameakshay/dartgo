@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/enum_test.dart",
+ "class": "EnumDeclarationResolutionTest",
+ "test": "test_constructor_argumentList_namedType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.genericFunctionType('Function')",
+   "expected": "GenericFunctionType\n  returnType: NamedType\n    name: void\n    element: <null>\n    type: void\n  functionKeyword: Function\n  parameters: FormalParameterList\n    leftParenthesis: (\n    parameter: RegularFormalParameter\n      type: NamedType\n        name: double\n        element: dart:core::@class::double\n        type: double\n      declaredFragment: <testLibraryFragment> null@null\n        element: isPrivate\n          type: double\n    rightParenthesis: )\n  declaredFragment: GenericFunctionTypeElement\n    parameters\n      <empty>\n        kind: required positional\n        element:\n          type: double\n    returnType: void\n    type: void Function(double)\n  type: void Function(double)\n"
+  }
+ ]
+}

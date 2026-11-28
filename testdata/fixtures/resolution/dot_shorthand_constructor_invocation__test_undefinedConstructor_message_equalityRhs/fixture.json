@@ -1,0 +1,31 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/dot_shorthand_constructor_invocation_test.dart",
+ "class": "DotShorthandConstructorInvocationResolutionTest",
+ "test": "test_undefinedConstructor_message_equalityRhs",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 29,
+     "length": 3,
+     "code": "diag.constWithUndefinedConstructor",
+     "message": "The class 'int' doesn't have a constant constructor 'foo'."
+    }
+   ]
+  }
+ }
+}

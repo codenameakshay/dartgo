@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/record_type_annotation_test.dart",
+ "class": "RecordTypeAnnotationResolutionTest",
+ "test": "test_language219_positional",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 23,
+     "length": 1,
+     "code": "diag.experimentNotEnabled",
+     "message": "This requires the 'records' language feature to be enabled."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleFormalParameterList",
+   "expected": "FormalParameterList\n  leftParenthesis: (\n  parameter: RegularFormalParameter\n    type: NamedType\n      name: <empty> <synthetic>\n      element: <null>\n      type: InvalidType\n    name: x\n    declaredFragment: <testLibraryFragment> x@37\n      element: isPublic\n        type: InvalidType\n  rightParenthesis: )\n"
+  }
+ ]
+}

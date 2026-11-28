@@ -1,0 +1,39 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_override_test.dart",
+ "class": "InvalidOverrideTest",
+ "test": "test_enum_declaringFormalParameter_final_implements_getter_invalid",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 53,
+     "length": 3,
+     "code": "diag.invalidOverride",
+     "message": "'E.foo' ('num Function()') isn't a valid override of 'A.foo' ('int Function()').",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 29,
+       "length": 3,
+       "message": "The member being overridden."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

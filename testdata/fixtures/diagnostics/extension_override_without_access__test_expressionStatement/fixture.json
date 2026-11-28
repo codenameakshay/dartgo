@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/extension_override_without_access_test.dart",
+ "class": "ExtensionOverrideWithoutAccessTest",
+ "test": "test_expressionStatement",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 1,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 57,
+     "length": 4,
+     "code": "diag.extensionOverrideWithoutAccess",
+     "message": "An extension override can only be used to access instance members."
+    }
+   ]
+  }
+ }
+}

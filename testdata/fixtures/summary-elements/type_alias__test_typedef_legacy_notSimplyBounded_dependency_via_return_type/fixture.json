@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/type_alias_test.dart",
+ "class": "TypeAliasElementTest",
+ "test": "test_typedef_legacy_notSimplyBounded_dependency_via_return_type",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class C (nameOffset:22) (firstTokenOffset:16) (offset:22)\n          element: <testLibrary>::@class::C\n          typeParameters\n            #F2 T (nameOffset:24) (firstTokenOffset:24) (offset:24)\n              element: #E0 T\n          constructors\n            #F3 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)\n              element: <testLibrary>::@class::C::@constructor::new\n              typeName: C\n      typeAliases\n        #F4 F (nameOffset:10) (firstTokenOffset:0) (offset:10)\n          element: <testLibrary>::@typeAlias::F\n  classes\n    class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      typeParameters\n        #E0 T\n          firstFragment: #F2\n          bound: C<T>\n      constructors\n        hasEnclosingTypeParameterReference isOriginImplicitDefault new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F3\n  typeAliases\n    F\n      reference: <testLibrary>::@typeAlias::F\n      firstFragment: #F4\n      aliasedType: C<C<dynamic>> Function()\n"
+ }
+}

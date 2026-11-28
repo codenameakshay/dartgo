@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/prefer_null_aware_method_calls_test.dart",
+ "class": "PreferNullAwareMethodCallsTest",
+ "test": "test_ifNotNull_sameTarget_blockStatement",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:prefer_null_aware_method_calls",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 55,
+     "length": 7,
+     "code": "lint.prefer_null_aware_method_calls"
+    }
+   ]
+  }
+ }
+}

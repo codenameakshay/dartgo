@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/named_type_test.dart",
+ "class": "NamedTypeResolutionTest",
+ "test": "test_instanceCreation_explicitNew_prefix_unresolvedClass",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 49,
+     "length": 1,
+     "code": "diag.newWithNonType",
+     "message": "The name 'A' isn't a class."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.namedType('A();')",
+   "expected": "NamedType\n  importPrefix: ImportPrefixReference\n    name: math\n    period: .\n    element: <testLibraryFragment>::@prefix::math\n  name: A\n  element: <null>\n  type: InvalidType\n"
+  }
+ ]
+}

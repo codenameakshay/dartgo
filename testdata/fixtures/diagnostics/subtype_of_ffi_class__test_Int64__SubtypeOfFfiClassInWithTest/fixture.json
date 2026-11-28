@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/subtype_of_ffi_class_test.dart",
+ "class": "SubtypeOfFfiClassInWithTest",
+ "test": "test_Int64",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 32,
+     "length": 5,
+     "code": "diag.classUsedAsMixin",
+     "message": "The class 'Int64' can't be used as a mixin because it's neither a mixin class nor a mixin."
+    }
+   ]
+  }
+ }
+}

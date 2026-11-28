@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/illegal_async_return_type_test.dart",
+ "class": "IllegalAsyncReturnTypeTest",
+ "test": "test_function_nonFuture_withReturn",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 0,
+     "length": 3,
+     "code": "diag.illegalAsyncReturnType",
+     "message": "Functions marked 'async' must have a return type which is a supertype of 'Future'."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/for_element_test.dart",
+ "class": "ForElementResolutionTest_ForEachPartsWithIdentifier",
+ "test": "test_sync_iterable_contextType_fromInstanceSetter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleForElement",
+   "expected": "ForElement\n  forKeyword: for\n  leftParenthesis: (\n  forLoopParts: ForEachPartsWithIdentifier\n    identifier: SimpleIdentifier\n      token: x\n      element: <testLibrary>::@class::C::@setter::x\n      staticType: int\n    inKeyword: in\n    iterable: MethodInvocation\n      methodName: SimpleIdentifier\n        token: g\n        element: <testLibrary>::@function::g\n        staticType: T Function<T>()\n      argumentList: ArgumentList\n        leftParenthesis: (\n        rightParenthesis: )\n      staticInvokeType: Iterable<int> Function()\n      staticType: Iterable<int>\n      typeArgumentTypes\n        Iterable<int>\n  rightParenthesis: )\n  body: IntegerLiteral\n    literal: 0\n    staticType: int\n"
+  }
+ ]
+}

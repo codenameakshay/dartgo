@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/library_import_prefix_test.dart",
+ "class": "ImportPrefixResolutionTest",
+ "test": "test_asExpression_expressionStatement",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 38,
+     "length": 1,
+     "code": "diag.prefixIdentifierNotFollowedByDot",
+     "message": "The name 'p' refers to an import prefix, so it must be followed by '.'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.simple('p; // use')",
+   "expected": "SimpleIdentifier\n  token: p\n  element: <testLibraryFragment>::@prefix::p\n  staticType: InvalidType\n"
+  }
+ ]
+}

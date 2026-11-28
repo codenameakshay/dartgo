@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/enum_test.dart",
+ "class": "EnumDeclarationResolutionTest",
+ "test": "test_nameWithTypeParameters_noTypeParameters",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleEnumDeclaration",
+   "expected": "EnumDeclaration\n  enumKeyword: enum\n  namePart: NameWithTypeParameters\n    typeName: A\n  body: BlockEnumBody\n    leftBracket: {\n    constants\n      EnumConstantDeclaration\n        name: v\n        constructorElement: <testLibrary>::@enum::A::@constructor::new\n        declaredFragment: <testLibraryFragment> v@8\n    rightBracket: }\n  declaredFragment: <testLibraryFragment> A@5\n"
+  }
+ ]
+}

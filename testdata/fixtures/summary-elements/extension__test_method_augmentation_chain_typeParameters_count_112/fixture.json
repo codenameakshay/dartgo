@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/extension_test.dart",
+ "class": "ExtensionElementTest",
+ "test": "test_method_augmentation_chain_typeParameters_count_112",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      extensions\n        #F1 extension A (nameOffset:10) (firstTokenOffset:0) (offset:10)\n          element: <testLibrary>::@extension::A\n          nextFragment: #F2\n          methods\n            #F3 isComplete isOriginDeclaration foo (nameOffset:28) (firstTokenOffset:23) (offset:28)\n              element: <testLibrary>::@extension::A::@method::foo\n              nextFragment: #F4\n              typeParameters\n                #F5 T (nameOffset:32) (firstTokenOffset:32) (offset:32)\n                  element: #E0 T\n                  nextFragment: #F6\n                #F7 isOriginOtherFragmentOfEnclosing U (nameOffset:<null>) (firstTokenOffset:<null>) (offset:28)\n                  element: #E1 U\n                  nextFragment: #F8\n        #F2 isAugmentation extension A (nameOffset:60) (firstTokenOffset:42) (offset:60)\n          element: <testLibrary>::@extension::A\n          previousFragment: #F1\n          nextFragment: #F9\n          methods\n            #F4 isAugmentation isComplete isOriginDeclaration foo (nameOffset:79) (firstTokenOffset:66) (offset:79)\n              element: <testLibrary>::@extension::A::@method::foo\n              previousFragment: #F3\n              nextFragment: #F10\n              typeParameters\n                #F6 T (nameOffset:83) (firstTokenOffset:83) (offset:83)\n                  element: #E0 T\n                  previousFragment: #F5\n                  nextFragment: #F11\n                #F8 isOriginOtherFragmentOfEnclosing U (nameOffset:<null>) (firstTokenOffset:<null>) (offset:79)\n                  element: #E1 U\n                  previousFragment: #F7\n                  nextFragment: #F12\n        #F9 isAugmentation extension A (nameOffset:111) (firstTokenOffset:93) (offset:111)\n          element: <testLibrary>::@extension::A\n          previousFragment: #F2\n          methods\n            #F10 isAugmentation isComplete isOriginDeclaration foo (nameOffset:130) (firstTokenOffset:117) (offset:130)\n              element: <testLibrary>::@extension::A::@method::foo\n              previousFragment: #F4\n              typeParameters\n                #F11 T (nameOffset:134) (firstTokenOffset:134) (offset:134)\n                  element: #E0 T\n                  previousFragment: #F6\n                #F12 U (nameOffset:137) (firstTokenOffset:137) (offset:137)\n                  element: #E1 U\n                  previousFragment: #F8\n  extensions\n    extension A\n      reference: <testLibrary>::@extension::A\n      firstFragment: #F1\n      extendedType: int\n      onDeclaration: dart:core::@class::int\n      methods\n        isOriginDeclaration foo\n          reference: <testLibrary>::@extension::A::@method::foo\n          firstFragment: #F3\n          typeParameters\n            #E0 T\n              firstFragment: #F5\n          returnType: void\n"
+ }
+}

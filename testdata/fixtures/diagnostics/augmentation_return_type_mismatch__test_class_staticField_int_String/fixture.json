@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/augmentation_return_type_mismatch_test.dart",
+ "class": "AugmentationReturnTypeMismatchTest",
+ "test": "test_class_staticField_int_String",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 84,
+     "length": 3,
+     "code": "diag.augmentationInducedGetterReturnTypeMismatch",
+     "message": "The getter induced by this augmentation has return type 'String?', but the getter being augmented has return type 'int?'."
+    }
+   ]
+  }
+ }
+}

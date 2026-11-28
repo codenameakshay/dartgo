@@ -1,0 +1,45 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/duplicate_definition_test.dart",
+ "class": "DuplicateDefinitionEnumTest",
+ "test": "test_instance_primaryConstructor_requiredPositional_var_setter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 15,
+     "length": 3,
+     "code": "diag.nonFinalFieldInEnum",
+     "message": "Enums can only declare final fields."
+    },
+    {
+     "offset": 36,
+     "length": 3,
+     "code": "diag.duplicateDefinition",
+     "message": "The name 'foo' is already defined.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 15,
+       "length": 3,
+       "message": "The first definition of this name."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

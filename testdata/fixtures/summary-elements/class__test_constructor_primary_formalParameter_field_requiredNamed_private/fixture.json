@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_constructor_primary_formalParameter_field_requiredNamed_private",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          fields\n            #F2 isFinal isOriginDeclaration isPromotable _foo (nameOffset:45) (firstTokenOffset:45) (offset:45)\n              element: <testLibrary>::@class::A::@field::_foo\n              inducedGetter: #F3\n          constructors\n            #F4 isComplete isOriginDeclaration isPrimary new (nameOffset:<null>) (firstTokenOffset:6) (offset:6)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n              typeNameOffset: 6\n              formalParameters\n                #F5 requiredNamed hasImplicitType isFinal isOriginDeclaration this.foo (nameOffset:23) (firstTokenOffset:9) (offset:23)\n                  element: <testLibrary>::@class::A::@constructor::new::@formalParameter::foo\n          getters\n            #F3 isComplete isOriginVariable _foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:45)\n              element: <testLibrary>::@class::A::@getter::_foo\n              inducingVariable: #F2\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      fields\n        isFinal isOriginDeclaration isPromotable _foo\n          reference: <testLibrary>::@class::A::@field::_foo\n          firstFragment: #F2\n          type: int?\n          getter: <testLibrary>::@class::A::@getter::_foo\n      constructors\n        isOriginDeclaration isPrimary new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F4\n          formalParameters\n            #E0 requiredNamed hasImplicitType isFinal this.foo\n              firstFragment: #F5\n              type: int?\n              privateName: _foo\n              field: <testLibrary>::@class::A::@field::_foo\n      getters\n        isOriginVariable _foo\n          reference: <testLibrary>::@class::A::@getter::_foo\n          firstFragment: #F3\n          returnType: int?\n          variable: <testLibrary>::@class::A::@field::_foo\n"
+ }
+}

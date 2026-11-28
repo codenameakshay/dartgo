@@ -1,0 +1,1 @@
+final x = (f1: 0, f2: true);

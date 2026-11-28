@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/simple_directive_paths_test.dart",
+ "class": "SimpleDirectivePathsTest",
+ "test": "test_import_inTest_package_nonMinimal",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:simple_directive_paths",
+  "checkedFiles": [
+   "test/test.dart"
+  ],
+  "expected": {
+   "test/test.dart": [
+    {
+     "offset": 7,
+     "length": 23,
+     "code": "lint.simple_directive_paths"
+    }
+   ]
+  }
+ }
+}

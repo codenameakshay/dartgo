@@ -1,0 +1,38 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/augmentation_type_parameter_count_test.dart",
+ "class": "AugmentationTypeParameterCountTest",
+ "test": "test_extensionType_1_0",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 54,
+     "length": 1,
+     "code": "diag.augmentationTypeParameterCount",
+     "message": "The augmentation must have the same number of type parameters as the declaration."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.extensionTypeDeclaration('augment extension type A')",
+   "expected": "ExtensionTypeDeclaration\n  augmentKeyword: augment\n  extensionKeyword: extension\n  typeKeyword: type\n  namePart: NameWithTypeParameters\n    typeName: A\n  body: BlockClassBody\n    leftBracket: {\n    rightBracket: }\n  declaredFragment: <testLibraryFragment> A@54\n"
+  }
+ ]
+}

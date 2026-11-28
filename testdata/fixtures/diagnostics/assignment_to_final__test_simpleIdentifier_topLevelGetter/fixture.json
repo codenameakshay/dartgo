@@ -1,0 +1,49 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/assignment_to_final_test.dart",
+ "class": "AssignmentToFinalTest",
+ "test": "test_simpleIdentifier_topLevelGetter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 30,
+     "length": 1,
+     "code": "diag.assignmentToFinal",
+     "message": "'x' can't be used as a setter because it's final."
+    },
+    {
+     "offset": 39,
+     "length": 1,
+     "code": "diag.assignmentToFinal",
+     "message": "'x' can't be used as a setter because it's final."
+    },
+    {
+     "offset": 51,
+     "length": 1,
+     "code": "diag.assignmentToFinal",
+     "message": "'x' can't be used as a setter because it's final."
+    },
+    {
+     "offset": 56,
+     "length": 1,
+     "code": "diag.assignmentToFinal",
+     "message": "'x' can't be used as a setter because it's final."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/mixin_application_not_implemented_interface_test.dart",
+ "class": "MixinApplicationNotImplementedInterfaceTest",
+ "test": "test_class_hasRecursion",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 26,
+     "length": 1,
+     "code": "diag.recursiveInterfaceInheritance",
+     "message": "'X' can't be a superinterface of itself: CycleWithX, X."
+    },
+    {
+     "offset": 33,
+     "length": 10,
+     "code": "diag.mixinOfNonClass",
+     "message": "Classes can only mix in mixins and classes."
+    },
+    {
+     "offset": 84,
+     "length": 10,
+     "code": "diag.recursiveInterfaceInheritance",
+     "message": "'CycleWithX' can't be a superinterface of itself: CycleWithX, X."
+    }
+   ]
+  }
+ }
+}

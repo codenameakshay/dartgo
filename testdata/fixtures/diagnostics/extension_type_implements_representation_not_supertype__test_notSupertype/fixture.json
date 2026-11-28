@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/extension_type_implements_representation_not_supertype_test.dart",
+ "class": "ExtensionTypeImplementsRepresentationNotSupertypeTest",
+ "test": "test_notSupertype",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 67,
+     "length": 1,
+     "code": "diag.extensionTypeImplementsRepresentationNotSupertype",
+     "message": "'String', the representation type of 'A', is not a supertype of 'int', the representation type of 'B'."
+    }
+   ]
+  }
+ }
+}

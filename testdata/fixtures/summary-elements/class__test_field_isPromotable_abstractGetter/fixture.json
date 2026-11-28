@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_field_isPromotable_abstractGetter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 isAbstract class A (nameOffset:15) (firstTokenOffset:0) (offset:15)\n          element: <testLibrary>::@class::A\n          fields\n            #F2 isOriginGetterSetter isPromotable _foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:15)\n              element: <testLibrary>::@class::A::@field::_foo\n          constructors\n            #F3 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:15)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n          getters\n            #F4 isAbstract isOriginDeclaration _foo (nameOffset:30) (firstTokenOffset:21) (offset:30)\n              element: <testLibrary>::@class::A::@getter::_foo\n  classes\n    isAbstract isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      fields\n        isOriginGetterSetter isPromotable _foo\n          reference: <testLibrary>::@class::A::@field::_foo\n          firstFragment: #F2\n          type: int?\n          getter: <testLibrary>::@class::A::@getter::_foo\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F3\n      getters\n        isOriginDeclaration _foo\n          reference: <testLibrary>::@class::A::@getter::_foo\n          firstFragment: #F4\n          returnType: int?\n          variable: <testLibrary>::@class::A::@field::_foo\n"
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/instance_member_access_from_static_test.dart",
+ "class": "InstanceMemberAccessFromStaticTest",
+ "test": "test_extension_internal_method_fromMethod",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 64,
+     "length": 3,
+     "code": "diag.instanceMemberAccessFromStatic",
+     "message": "Instance members can't be accessed from a static method."
+    }
+   ]
+  }
+ }
+}

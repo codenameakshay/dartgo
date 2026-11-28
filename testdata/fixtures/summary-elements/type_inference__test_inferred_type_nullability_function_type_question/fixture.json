@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/type_inference_test.dart",
+ "class": "TypeInferenceElementTest",
+ "test": "test_inferred_type_nullability_function_type_question",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      libraryImports\n        package:test/a.dart\n      topLevelVariables\n        #F1 hasImplicitType hasInitializer isOriginDeclaration isStatic x (nameOffset:22) (firstTokenOffset:22) (offset:22)\n          element: <testLibrary>::@topLevelVariable::x\n          inducedGetter: #F2\n          inducedSetter: #F3\n      getters\n        #F2 isComplete isOriginVariable isStatic x (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)\n          element: <testLibrary>::@getter::x\n          inducingVariable: #F1\n      setters\n        #F3 isComplete isOriginVariable isStatic x (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)\n          element: <testLibrary>::@setter::x\n          inducingVariable: #F1\n          formalParameters\n            #F4 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)\n              element: <testLibrary>::@setter::x::@formalParameter::value\n  topLevelVariables\n    hasImplicitType hasInitializer isOriginDeclaration isStatic isTypeInferredFromInitializer x\n      reference: <testLibrary>::@topLevelVariable::x\n      firstFragment: #F1\n      type: void Function()?\n      getter: <testLibrary>::@getter::x\n      setter: <testLibrary>::@setter::x\n  getters\n    isOriginVariable isStatic x\n      reference: <testLibrary>::@getter::x\n      firstFragment: #F2\n      returnType: void Function()?\n      variable: <testLibrary>::@topLevelVariable::x\n  setters\n    isOriginVariable isStatic x\n      reference: <testLibrary>::@setter::x\n      firstFragment: #F3\n      formalParameters\n        #E0 requiredPositional value\n          firstFragment: #F4\n          type: void Function()?\n      returnType: void\n      variable: <testLibrary>::@topLevelVariable::x\n"
+ }
+}

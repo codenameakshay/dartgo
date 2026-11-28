@@ -1,0 +1,45 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/const_eval_throws_exception_test.dart",
+ "class": "ConstConstructorFieldTypeMismatchContextTest",
+ "test": "test_generic_string_int",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 27,
+     "length": 1,
+     "code": "diag.invalidAssignment",
+     "message": "A value of type 'int' can't be assigned to a variable of type 'T'."
+    },
+    {
+     "offset": 70,
+     "length": 17,
+     "code": "diag.constEvalThrowsException",
+     "message": "Evaluation of this constant expression throws an exception.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 27,
+       "length": 1,
+       "message": "The exception is 'In a const constructor, a value of type 'int' can't be assigned to the field 'x', which has type 'String'.' and occurs here."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

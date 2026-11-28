@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_hasReceiver_instance_method_generic",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodInvocation('foo(0);')",
+   "expected": "MethodInvocation\n  target: SimpleIdentifier\n    token: c\n    element: <testLibrary>::@function::f::@formalParameter::c\n    staticType: C\n  operator: .\n  methodName: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@class::C::@method::foo\n    staticType: T Function<T>(T)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: SubstitutedFormalParameterElementImpl\n          baseElement: <testLibrary>::@class::C::@method::foo::@formalParameter::a\n          substitution: {T: int}\n        staticType: int\n    rightParenthesis: )\n  staticInvokeType: int Function(int)\n  staticType: int\n  typeArgumentTypes\n    int\n"
+  }
+ ]
+}

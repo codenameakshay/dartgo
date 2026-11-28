@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/const_eval_type_bool_test.dart",
+ "class": "ConstEvalTypeBoolTest",
+ "test": "test_binary_and",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 10,
+     "length": 10,
+     "code": "diag.constEvalTypeBool",
+     "message": "In constant expressions, operands of this operator must be of type 'bool'."
+    },
+    {
+     "offset": 18,
+     "length": 2,
+     "code": "diag.nonBoolOperand",
+     "message": "The operands of the operator '&&' must be assignable to 'bool'."
+    }
+   ]
+  }
+ }
+}

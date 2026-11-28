@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/unnecessary_type_check_test.dart",
+ "class": "UnnecessaryTypeCheckFalseTest",
+ "test": "test_typeNonNullable_isNot_supertype",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 18,
+     "length": 9,
+     "code": "diag.unnecessaryTypeCheckFalse",
+     "message": "Unnecessary type check; the result is always 'false'."
+    }
+   ]
+  }
+ }
+}

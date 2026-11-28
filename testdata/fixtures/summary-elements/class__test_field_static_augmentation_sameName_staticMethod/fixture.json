@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_field_static_augmentation_sameName_staticMethod",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          nextFragment: #F2\n          constructors\n            #F3 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n          methods\n            #F4 isComplete isOriginDeclaration isStatic foo (nameOffset:24) (firstTokenOffset:12) (offset:24)\n              element: <testLibrary>::@class::A::@method::foo\n        #F2 isAugmentation class A (nameOffset:49) (firstTokenOffset:35) (offset:49)\n          element: <testLibrary>::@class::A\n          previousFragment: #F1\n          fields\n            #F5 hasInitializer isAugmentation isOriginDeclaration isStatic foo (nameOffset:74) (firstTokenOffset:74) (offset:74)\n              element: <testLibrary>::@class::A::@field::foo\n              inducedGetter: #F6\n              inducedSetter: #F7\n          getters\n            #F6 isAugmentation isComplete isOriginVariable isStatic foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:74)\n              element: <testLibrary>::@class::A::@getter::foo\n              inducingVariable: #F5\n          setters\n            #F7 isAugmentation isComplete isOriginVariable isStatic foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:74)\n              element: <testLibrary>::@class::A::@setter::foo\n              inducingVariable: #F5\n              formalParameters\n                #F8 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:74)\n                  element: <testLibrary>::@class::A::@setter::foo::@formalParameter::value\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      fields\n        hasInitializer isOriginDeclaration isStatic foo\n          reference: <testLibrary>::@class::A::@field::foo\n          firstFragment: #F5\n          previousFragmentOfDifferentKind: #F4\n          type: int\n          getter: <testLibrary>::@class::A::@getter::foo\n          setter: <testLibrary>::@class::A::@setter::foo\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F3\n      getters\n        isOriginVariable isStatic foo\n          reference: <testLibrary>::@class::A::@getter::foo\n          firstFragment: #F6\n          returnType: int\n          variable: <testLibrary>::@class::A::@field::foo\n      setters\n        isOriginVariable isStatic foo\n          reference: <testLibrary>::@class::A::@setter::foo\n          firstFragment: #F7\n          formalParameters\n            #E0 requiredPositional value\n              firstFragment: #F8\n              type: int\n          returnType: void\n          variable: <testLibrary>::@class::A::@field::foo\n      methods\n        isOriginDeclaration isStatic foo\n          reference: <testLibrary>::@class::A::@method::foo\n          firstFragment: #F4\n          returnType: void\n"
+ }
+}

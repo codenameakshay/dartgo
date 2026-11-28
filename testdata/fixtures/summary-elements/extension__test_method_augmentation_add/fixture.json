@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/extension_test.dart",
+ "class": "ExtensionElementTest",
+ "test": "test_method_augmentation_add",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      extensions\n        #F1 extension A (nameOffset:10) (firstTokenOffset:0) (offset:10)\n          element: <testLibrary>::@extension::A\n          nextFragment: #F2\n          methods\n            #F3 isComplete isOriginDeclaration foo (nameOffset:28) (firstTokenOffset:23) (offset:28)\n              element: <testLibrary>::@extension::A::@method::foo\n        #F2 isAugmentation extension A (nameOffset:58) (firstTokenOffset:40) (offset:58)\n          element: <testLibrary>::@extension::A\n          previousFragment: #F1\n          methods\n            #F4 isComplete isOriginDeclaration bar (nameOffset:69) (firstTokenOffset:64) (offset:69)\n              element: <testLibrary>::@extension::A::@method::bar\n  extensions\n    extension A\n      reference: <testLibrary>::@extension::A\n      firstFragment: #F1\n      extendedType: int\n      onDeclaration: dart:core::@class::int\n      methods\n        isOriginDeclaration foo\n          reference: <testLibrary>::@extension::A::@method::foo\n          firstFragment: #F3\n          returnType: void\n        isOriginDeclaration bar\n          reference: <testLibrary>::@extension::A::@method::bar\n          firstFragment: #F4\n          returnType: void\n"
+ }
+}

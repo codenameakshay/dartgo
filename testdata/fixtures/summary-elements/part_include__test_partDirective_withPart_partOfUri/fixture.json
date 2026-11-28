@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/part_include_test.dart",
+ "class": "PartIncludeElementTest",
+ "test": "test_partDirective_withPart_partOfUri",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      nextFragment: #F1\n      parts\n        part_0\n          uri: package:test/a.dart\n          partKeywordOffset: 0\n          unit: #F1\n      classes\n        #F2 class A (nameOffset:22) (firstTokenOffset:16) (offset:22)\n          element: <testLibrary>::@class::A\n          constructors\n            #F3 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n    #F1 package:test/a.dart\n      element: <testLibrary>\n      enclosingFragment: #F0\n      previousFragment: #F0\n      classes\n        #F4 class B (nameOffset:27) (firstTokenOffset:21) (offset:27)\n          element: <testLibrary>::@class::B\n          constructors\n            #F5 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:27)\n              element: <testLibrary>::@class::B::@constructor::new\n              typeName: B\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F2\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F3\n    isSimplyBounded class B\n      reference: <testLibrary>::@class::B\n      firstFragment: #F4\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::B::@constructor::new\n          firstFragment: #F5\n"
+ }
+}

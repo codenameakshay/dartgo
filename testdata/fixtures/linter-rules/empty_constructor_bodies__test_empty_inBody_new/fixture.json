@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/empty_constructor_bodies_test.dart",
+ "class": "EmptyConstructorBodiesTest",
+ "test": "test_empty_inBody_new",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:empty_constructor_bodies",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 18,
+     "length": 2,
+     "code": "lint.empty_constructor_bodies"
+    }
+   ]
+  }
+ }
+}

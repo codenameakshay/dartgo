@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_hasReceiver_interfaceQ_nullShorting",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodInvocation('bar();')",
+   "expected": "MethodInvocation\n  target: MethodInvocation\n    target: SimpleIdentifier\n      token: c\n      element: <testLibrary>::@function::testShort::@formalParameter::c\n      staticType: C?\n    operator: ?.\n    methodName: SimpleIdentifier\n      token: foo\n      element: <testLibrary>::@class::C::@method::foo\n      staticType: C Function()\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    staticInvokeType: C Function()\n    staticType: C\n  operator: .\n  methodName: SimpleIdentifier\n    token: bar\n    element: <testLibrary>::@class::C::@method::bar\n    staticType: C Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: C Function()\n  staticType: C?\n"
+  }
+ ]
+}

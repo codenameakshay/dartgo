@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/inference_failure_on_collection_literal_test.dart",
+ "class": "InferenceFailureOnCollectionLiteralTest",
+ "test": "test_defaultParameter_list",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 8,
+     "length": 4,
+     "code": "diag.inferenceFailureOnUntypedParameter",
+     "message": "The type of 'list' can't be inferred; a type must be explicitly provided."
+    },
+    {
+     "offset": 15,
+     "length": 8,
+     "code": "diag.inferenceFailureOnCollectionLiteral",
+     "message": "The type argument(s) of 'List' can't be inferred."
+    }
+   ]
+  }
+ }
+}

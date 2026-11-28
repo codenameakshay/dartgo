@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/extension_method_test.dart",
+ "class": "ExtensionMethodsExternalReferenceTest",
+ "test": "test_instance_method_fromInstance_privateName_inPart",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodInvocation('_foo();')",
+   "expected": "MethodInvocation\n  target: IntegerLiteral\n    literal: 0\n    staticType: int\n  operator: .\n  methodName: SimpleIdentifier\n    token: _foo\n    element: <testLibrary>::@extension::E::@method::_foo\n    staticType: void Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: void Function()\n  staticType: void\n"
+  }
+ ]
+}

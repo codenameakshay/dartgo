@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/prefer_if_null_operators_test.dart",
+ "class": "PreferIfNullOperatorsTest",
+ "test": "test_nullable_eqEq_null",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:prefer_if_null_operators",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 19,
+     "length": 17,
+     "code": "lint.prefer_if_null_operators"
+    }
+   ]
+  }
+ }
+}

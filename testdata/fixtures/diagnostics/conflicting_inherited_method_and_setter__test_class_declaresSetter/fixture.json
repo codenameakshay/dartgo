@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/conflicting_inherited_method_and_setter_test.dart",
+ "class": "ConflictingInheritedMethodAndSetterTest",
+ "test": "test_class_declaresSetter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 103,
+     "length": 3,
+     "code": "diag.conflictingFieldAndMethod",
+     "message": "Class 'C' can't define field 'foo' and have method 'A.foo' with the same name."
+    }
+   ]
+  }
+ }
+}

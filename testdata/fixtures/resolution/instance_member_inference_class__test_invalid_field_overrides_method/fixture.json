@@ -1,0 +1,37 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/instance_member_inference_class_test.dart",
+ "class": "InstanceMemberInferenceClassTest",
+ "test": "test_invalid_field_overrides_method",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 1,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 29,
+     "length": 3,
+     "code": "diag.bodyMightCompleteNormally",
+     "message": "The body might complete normally, causing 'null' to be returned, but the return type, 'List<T>', is a potentially non-nullable type."
+    },
+    {
+     "offset": 73,
+     "length": 3,
+     "code": "diag.conflictingFieldAndMethod",
+     "message": "Class 'B' can't define field 'foo' and have method 'A.foo' with the same name."
+    }
+   ]
+  }
+ }
+}

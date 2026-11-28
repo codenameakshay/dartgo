@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_noReceiver_method_superClass",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodInvocation('foo(0)')",
+   "expected": "MethodInvocation\n  methodName: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@class::A::@method::foo\n    staticType: void Function(int)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: <testLibrary>::@class::A::@method::foo::@formalParameter::_\n        staticType: int\n    rightParenthesis: )\n  staticInvokeType: void Function(int)\n  staticType: void\n"
+  }
+ ]
+}

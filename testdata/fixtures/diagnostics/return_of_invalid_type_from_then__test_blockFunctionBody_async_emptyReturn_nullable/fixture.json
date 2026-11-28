@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/return_of_invalid_type_from_then_test.dart",
+ "class": "ReturnOfInvalidTypeForThenTest",
+ "test": "test_blockFunctionBody_async_emptyReturn_nullable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 88,
+     "length": 6,
+     "code": "diag.returnWithoutValue",
+     "message": "The return value is missing after 'return'."
+    }
+   ]
+  }
+ }
+}

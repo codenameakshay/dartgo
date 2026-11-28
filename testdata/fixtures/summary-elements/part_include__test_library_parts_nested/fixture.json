@@ -1,0 +1,22 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/part_include_test.dart",
+ "class": "PartIncludeElementTest",
+ "test": "test_library_parts_nested",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {
+   "withConstructors": false
+  },
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      nextFragment: #F1\n      parts\n        part_0\n          uri: package:test/a.dart\n          partKeywordOffset: 0\n          unit: #F1\n        part_1\n          uri: package:test/b.dart\n          partKeywordOffset: 15\n          unit: #F2\n      classes\n        #F3 class Z (nameOffset:37) (firstTokenOffset:31) (offset:37)\n          element: <testLibrary>::@class::Z\n    #F1 package:test/a.dart\n      element: <testLibrary>\n      enclosingFragment: #F0\n      previousFragment: #F0\n      nextFragment: #F4\n      parts\n        part_2\n          uri: package:test/a11.dart\n          partKeywordOffset: 21\n          unit: #F4\n        part_3\n          uri: package:test/a12.dart\n          partKeywordOffset: 38\n          unit: #F5\n      classes\n        #F6 class A (nameOffset:61) (firstTokenOffset:55) (offset:61)\n          element: <testLibrary>::@class::A\n    #F4 package:test/a11.dart\n      element: <testLibrary>\n      enclosingFragment: #F1\n      previousFragment: #F1\n      nextFragment: #F5\n      classes\n        #F7 class A11 (nameOffset:24) (firstTokenOffset:18) (offset:24)\n          element: <testLibrary>::@class::A11\n    #F5 package:test/a12.dart\n      element: <testLibrary>\n      enclosingFragment: #F1\n      previousFragment: #F4\n      nextFragment: #F2\n      classes\n        #F8 class A12 (nameOffset:24) (firstTokenOffset:18) (offset:24)\n          element: <testLibrary>::@class::A12\n    #F2 package:test/b.dart\n      element: <testLibrary>\n      enclosingFragment: #F0\n      previousFragment: #F5\n      nextFragment: #F9\n      parts\n        part_4\n          uri: package:test/b11.dart\n          partKeywordOffset: 21\n          unit: #F9\n        part_5\n          uri: package:test/b12.dart\n          partKeywordOffset: 38\n          unit: #F10\n    #F9 package:test/b11.dart\n      element: <testLibrary>\n      enclosingFragment: #F2\n      previousFragment: #F2\n      nextFragment: #F10\n      classes\n        #F11 class B11 (nameOffset:24) (firstTokenOffset:18) (offset:24)\n          element: <testLibrary>::@class::B11\n    #F10 package:test/b12.dart\n      element: <testLibrary>\n      enclosingFragment: #F2\n      previousFragment: #F9\n      classes\n        #F12 class B12 (nameOffset:24) (firstTokenOffset:18) (offset:24)\n          element: <testLibrary>::@class::B12\n  classes\n    isSimplyBounded class Z\n      reference: <testLibrary>::@class::Z\n      firstFragment: #F3\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F6\n    isSimplyBounded class A11\n      reference: <testLibrary>::@class::A11\n      firstFragment: #F7\n    isSimplyBounded class A12\n      reference: <testLibrary>::@class::A12\n      firstFragment: #F8\n    isSimplyBounded class B11\n      reference: <testLibrary>::@class::B11\n      firstFragment: #F11\n    isSimplyBounded class B12\n      reference: <testLibrary>::@class::B12\n      firstFragment: #F12\n"
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/prefer_is_not_empty_test.dart",
+ "class": "PreferIsNotEmptyTest",
+ "test": "test_list_isEmpty_doubleParens_not",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:prefer_is_not_empty",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 8,
+     "length": 16,
+     "code": "lint.prefer_is_not_empty"
+    }
+   ]
+  }
+ }
+}

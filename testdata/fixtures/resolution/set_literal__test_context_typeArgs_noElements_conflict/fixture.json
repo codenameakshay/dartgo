@@ -1,0 +1,31 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_inference/set_literal_test.dart",
+ "class": "SetLiteralTest",
+ "test": "test_context_typeArgs_noElements_conflict",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 1,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 16,
+     "length": 7,
+     "code": "diag.invalidAssignment",
+     "message": "A value of type 'Set<int>' can't be assigned to a variable of type 'Set<String>'."
+    }
+   ]
+  }
+ }
+}

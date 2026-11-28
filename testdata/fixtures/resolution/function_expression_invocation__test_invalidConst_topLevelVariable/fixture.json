@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_expression_invocation_test.dart",
+ "class": "FunctionExpressionInvocationTest",
+ "test": "test_invalidConst_topLevelVariable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 58,
+     "length": 8,
+     "code": "diag.constInitializedWithNonConstantValue",
+     "message": "Const variables must be initialized with a constant value."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleFunctionExpressionInvocation",
+   "expected": "FunctionExpressionInvocation\n  function: SimpleIdentifier\n    token: id\n    element: <testLibrary>::@getter::id\n    staticType: bool Function(Object?, Object?)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      SimpleIdentifier\n        token: a\n        correspondingParameter: dart:core::@function::identical::@formalParameter::a\n        element: <testLibrary>::@getter::a\n        staticType: int\n      SimpleIdentifier\n        token: b\n        correspondingParameter: dart:core::@function::identical::@formalParameter::b\n        element: <testLibrary>::@getter::b\n        staticType: int\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: bool Function(Object?, Object?)\n  staticType: bool\n"
+  }
+ ]
+}

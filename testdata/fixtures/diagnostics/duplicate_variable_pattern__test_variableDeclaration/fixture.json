@@ -1,0 +1,46 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/duplicate_variable_pattern_test.dart",
+ "class": "DuplicateVariablePatternTest",
+ "test": "test_variableDeclaration",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 21,
+     "length": 1,
+     "code": "diag.duplicateVariablePattern",
+     "message": "The variable 'a' is already defined in this pattern.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 18,
+       "length": 1,
+       "message": "The first definition of this name."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleBlock",
+   "expected": "Block\n  leftBracket: {\n  statements\n    PatternVariableDeclarationStatement\n      declaration: PatternVariableDeclaration\n        keyword: var\n        pattern: ListPattern\n          leftBracket: [\n          elements\n            DeclaredVariablePattern\n              name: a\n              declaredFragment: isPublic a@18\n                element: hasImplicitType isPublic\n                  type: int\n              matchedValueType: int\n            DeclaredVariablePattern\n              name: a\n              declaredFragment: isPublic a@21\n                element: hasImplicitType isPublic\n                  type: int\n              matchedValueType: int\n          rightBracket: ]\n          matchedValueType: List<int>\n          requiredType: List<int>\n        equals: =\n        expression: ListLiteral\n          leftBracket: [\n          elements\n            IntegerLiteral\n              literal: 0\n              staticType: int\n            IntegerLiteral\n              literal: 1\n              staticType: int\n          rightBracket: ]\n          staticType: List<int>\n        patternTypeSchema: List<_>\n      semicolon: ;\n    ExpressionStatement\n      expression: SimpleIdentifier\n        token: a\n        element: a@18\n        staticType: int\n      semicolon: ;\n  rightBracket: }\n"
+  }
+ ]
+}

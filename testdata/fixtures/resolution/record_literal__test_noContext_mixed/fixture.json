@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/record_literal_test.dart",
+ "class": "RecordLiteralResolutionTest",
+ "test": "test_noContext_mixed",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.recordLiteral('(0,')",
+   "expected": "RecordLiteral\n  leftParenthesis: (\n  fields\n    IntegerLiteral\n      literal: 0\n      staticType: int\n    RecordLiteralNamedField\n      name: f1\n      colon: :\n      fieldExpression: IntegerLiteral\n        literal: 1\n        staticType: int\n    IntegerLiteral\n      literal: 2\n      staticType: int\n    RecordLiteralNamedField\n      name: f2\n      colon: :\n      fieldExpression: IntegerLiteral\n        literal: 3\n        staticType: int\n    IntegerLiteral\n      literal: 4\n      staticType: int\n  rightParenthesis: )\n  staticType: (int, int, int, {int f1, int f2})\n"
+  }
+ ]
+}

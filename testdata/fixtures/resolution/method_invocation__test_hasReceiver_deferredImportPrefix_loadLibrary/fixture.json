@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_hasReceiver_deferredImportPrefix_loadLibrary",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 7,
+     "length": 11,
+     "code": "diag.unusedImport",
+     "message": "Unused import: 'dart:math'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodInvocation('loadLibrary()')",
+   "expected": "MethodInvocation\n  target: SimpleIdentifier\n    token: math\n    element: <testLibraryFragment>::@prefix::math\n    staticType: null\n  operator: .\n  methodName: SimpleIdentifier\n    token: loadLibrary\n    element: dart:math::@function::loadLibrary\n    staticType: Future<dynamic> Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: Future<dynamic> Function()\n  staticType: Future<dynamic>\n"
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/missing_required_param_test.dart",
+ "class": "MissingRequiredParamTest",
+ "test": "test_function_call",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 46,
+     "length": 2,
+     "code": "diag.missingRequiredArgument",
+     "message": "The named parameter 'a' is required, but there's no corresponding argument."
+    }
+   ]
+  }
+ }
+}

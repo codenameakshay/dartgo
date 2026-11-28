@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/type_alias_test.dart",
+ "class": "TypeAliasElementTest",
+ "test": "test_typedef_nonFunction_aliasElement_interfaceType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      typeAliases\n        #F1 A1 (nameOffset:8) (firstTokenOffset:0) (offset:8)\n          element: <testLibrary>::@typeAlias::A1\n        #F2 A2 (nameOffset:32) (firstTokenOffset:24) (offset:32)\n          element: <testLibrary>::@typeAlias::A2\n          typeParameters\n            #F3 T (nameOffset:35) (firstTokenOffset:35) (offset:35)\n              element: #E0 T\n            #F4 U (nameOffset:38) (firstTokenOffset:38) (offset:38)\n              element: #E1 U\n      functions\n        #F5 isComplete isOriginDeclaration isStatic f1 (nameOffset:59) (firstTokenOffset:54) (offset:59)\n          element: <testLibrary>::@function::f1\n          formalParameters\n            #F6 requiredPositional isOriginDeclaration a (nameOffset:65) (firstTokenOffset:62) (offset:65)\n              element: <testLibrary>::@function::f1::@formalParameter::a\n        #F7 isComplete isOriginDeclaration isStatic f2 (nameOffset:76) (firstTokenOffset:71) (offset:76)\n          element: <testLibrary>::@function::f2\n          formalParameters\n            #F8 requiredPositional isOriginDeclaration a (nameOffset:95) (firstTokenOffset:79) (offset:95)\n              element: <testLibrary>::@function::f2::@formalParameter::a\n  typeAliases\n    isSimplyBounded A1\n      reference: <testLibrary>::@typeAlias::A1\n      firstFragment: #F1\n      aliasedType: List<int>\n    isSimplyBounded A2\n      reference: <testLibrary>::@typeAlias::A2\n      firstFragment: #F2\n      typeParameters\n        #E0 T\n          firstFragment: #F3\n        #E1 U\n          firstFragment: #F4\n      aliasedType: Map<T, U>\n  functions\n    isOriginDeclaration isStatic f1\n      reference: <testLibrary>::@function::f1\n      firstFragment: #F5\n      formalParameters\n        #E2 requiredPositional a\n          firstFragment: #F6\n          type: List<int>\n            alias: <testLibrary>::@typeAlias::A1\n      returnType: void\n    isOriginDeclaration isStatic f2\n      reference: <testLibrary>::@function::f2\n      firstFragment: #F7\n      formalParameters\n        #E3 requiredPositional a\n          firstFragment: #F8\n          type: Map<int, String>\n            alias: <testLibrary>::@typeAlias::A2\n              typeArguments\n                int\n                String\n      returnType: void\n"
+ }
+}

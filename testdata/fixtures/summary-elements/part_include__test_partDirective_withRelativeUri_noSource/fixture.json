@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/part_include_test.dart",
+ "class": "PartIncludeElementTest",
+ "test": "test_partDirective_withRelativeUri_noSource",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      parts\n        part_0\n          uri: relativeUri 'foo:bar'\n          partKeywordOffset: 0\n"
+ }
+}

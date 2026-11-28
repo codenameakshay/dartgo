@@ -1,0 +1,22 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_method_ofGeneric_refEnclosingTypeParameter_true_formalParameter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {
+   "withConstructors": false
+  },
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class C (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::C\n          typeParameters\n            #F2 T (nameOffset:8) (firstTokenOffset:8) (offset:8)\n              element: #E0 T\n          methods\n            #F3 isComplete isOriginDeclaration foo (nameOffset:20) (firstTokenOffset:15) (offset:20)\n              element: <testLibrary>::@class::C::@method::foo\n              formalParameters\n                #F4 requiredPositional isOriginDeclaration _ (nameOffset:26) (firstTokenOffset:24) (offset:26)\n                  element: <testLibrary>::@class::C::@method::foo::@formalParameter::_\n  classes\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      typeParameters\n        #E0 T\n          firstFragment: #F2\n      methods\n        hasEnclosingTypeParameterReference isOriginDeclaration foo\n          reference: <testLibrary>::@class::C::@method::foo\n          firstFragment: #F3\n          formalParameters\n            #E1 requiredPositional _\n              firstFragment: #F4\n              type: T\n          returnType: void\n"
+ }
+}

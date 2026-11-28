@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "AssignmentExpressionResolutionTest",
+ "test": "test_simpleIdentifier_unresolved_compound",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 13,
+     "length": 1,
+     "code": "diag.undefinedIdentifier",
+     "message": "Undefined name 'x'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.assignment('x += 1')",
+   "expected": "AssignmentExpression\n  leftHandSide: SimpleIdentifier\n    token: x\n    element: <null>\n    staticType: null\n  operator: +=\n  rightHandSide: IntegerLiteral\n    literal: 1\n    correspondingParameter: <null>\n    staticType: int\n  readElement: <null>\n  readType: InvalidType\n  writeElement: <null>\n  writeType: InvalidType\n  element: <null>\n  staticType: InvalidType\n"
+  }
+ ]
+}

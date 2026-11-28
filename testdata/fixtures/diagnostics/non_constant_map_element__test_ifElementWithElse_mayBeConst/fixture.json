@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/non_constant_map_element_test.dart",
+ "class": "NonConstantMapElementTest",
+ "test": "test_ifElementWithElse_mayBeConst",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 83,
+     "length": 10,
+     "code": "diag.deadCode",
+     "message": "Dead code."
+    }
+   ]
+  }
+ }
+}

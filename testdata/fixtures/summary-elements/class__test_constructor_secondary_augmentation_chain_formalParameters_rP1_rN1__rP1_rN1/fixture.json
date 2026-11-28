@@ -1,0 +1,22 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_constructor_secondary_augmentation_chain_formalParameters_rP1_rN1__rP1_rN1",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {
+   "withExportScope": true
+  },
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          nextFragment: #F2\n          constructors\n            #F3 isOriginDeclaration named (nameOffset:14) (firstTokenOffset:12) (offset:14)\n              element: <testLibrary>::@class::A::@constructor::named\n              typeName: A\n              typeNameOffset: 12\n              periodOffset: 13\n              formalParameters\n                #F4 requiredPositional isOriginDeclaration p1 (nameOffset:24) (firstTokenOffset:20) (offset:24)\n                  element: <testLibrary>::@class::A::@constructor::named::@formalParameter::p1\n                  nextFragment: #F5\n                #F6 requiredNamed isOriginDeclaration n1 (nameOffset:42) (firstTokenOffset:29) (offset:42)\n                  element: <testLibrary>::@class::A::@constructor::named::@formalParameter::n1\n                  nextFragment: #F7\n              nextFragment: #F8\n        #F2 isAugmentation class A (nameOffset:64) (firstTokenOffset:50) (offset:64)\n          element: <testLibrary>::@class::A\n          previousFragment: #F1\n          constructors\n            #F8 isAugmentation isOriginDeclaration named (nameOffset:80) (firstTokenOffset:70) (offset:80)\n              element: <testLibrary>::@class::A::@constructor::named\n              typeName: A\n              typeNameOffset: 78\n              periodOffset: 79\n              formalParameters\n                #F5 requiredPositional isOriginDeclaration p1 (nameOffset:90) (firstTokenOffset:86) (offset:90)\n                  element: <testLibrary>::@class::A::@constructor::named::@formalParameter::p1\n                  previousFragment: #F4\n                #F7 requiredNamed isOriginDeclaration n1 (nameOffset:108) (firstTokenOffset:95) (offset:108)\n                  element: <testLibrary>::@class::A::@constructor::named::@formalParameter::n1\n                  previousFragment: #F6\n              previousFragment: #F3\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      constructors\n        isOriginDeclaration named\n          reference: <testLibrary>::@class::A::@constructor::named\n          firstFragment: #F3\n          formalParameters\n            #E0 requiredPositional p1\n              firstFragment: #F4\n              type: int\n            #E1 requiredNamed n1\n              firstFragment: #F6\n              type: int\n  exportEntries\n    declared <testLibrary>::@class::A\n  exportNamespace\n    A: <testLibrary>::@class::A\n"
+ }
+}

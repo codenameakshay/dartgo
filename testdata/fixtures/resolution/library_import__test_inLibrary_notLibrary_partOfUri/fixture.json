@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/library_import_test.dart",
+ "class": "ImportDirectiveResolutionTest",
+ "test": "test_inLibrary_notLibrary_partOfUri",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 7,
+     "length": 8,
+     "code": "diag.importOfNonLibrary",
+     "message": "The imported library 'a.dart' can't have a part-of directive."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleImportDirective",
+   "expected": "ImportDirective\n  importKeyword: import\n  uri: SimpleStringLiteral\n    literal: 'a.dart'\n  semicolon: ;\n  libraryImport: LibraryImport\n    uri: DirectiveUriWithSource\n      source: package:test/a.dart\n"
+  }
+ ]
+}

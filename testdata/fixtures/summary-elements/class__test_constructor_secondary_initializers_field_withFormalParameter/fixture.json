@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_constructor_secondary_initializers_field_withFormalParameter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class C (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::C\n          fields\n            #F2 hasImplicitType isFinal isOriginDeclaration x (nameOffset:18) (firstTokenOffset:18) (offset:18)\n              element: <testLibrary>::@class::C::@field::x\n              inducedGetter: #F3\n          constructors\n            #F4 isComplete isConst isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:23) (offset:29)\n              element: <testLibrary>::@class::C::@constructor::new\n              typeName: C\n              typeNameOffset: 29\n              formalParameters\n                #F5 requiredPositional isOriginDeclaration p (nameOffset:35) (firstTokenOffset:31) (offset:35)\n                  element: <testLibrary>::@class::C::@constructor::new::@formalParameter::p\n          getters\n            #F3 isComplete isOriginVariable x (nameOffset:<null>) (firstTokenOffset:<null>) (offset:18)\n              element: <testLibrary>::@class::C::@getter::x\n              inducingVariable: #F2\n  classes\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      fields\n        hasImplicitType isFinal isOriginDeclaration x\n          reference: <testLibrary>::@class::C::@field::x\n          firstFragment: #F2\n          type: dynamic\n          getter: <testLibrary>::@class::C::@getter::x\n      constructors\n        isConst isOriginDeclaration new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F4\n          formalParameters\n            #E0 requiredPositional p\n              firstFragment: #F5\n              type: int\n          constantInitializers\n            ConstructorFieldInitializer\n              fieldName: SimpleIdentifier\n                token: x @40\n                element: <testLibrary>::@class::C::@field::x\n                staticType: null\n              equals: = @42\n              expression: BinaryExpression\n                leftOperand: IntegerLiteral\n                  literal: 1 @44\n                  staticType: int\n                operator: + @46\n                rightOperand: SimpleIdentifier\n                  token: p @48\n                  element: <testLibrary>::@class::C::@constructor::new::@formalParameter::p\n                  staticType: int\n                element: dart:core::@class::num::@method::+\n                staticInvokeType: num Function(num)\n                staticType: int\n      getters\n        isOriginVariable x\n          reference: <testLibrary>::@class::C::@getter::x\n          firstFragment: #F3\n          returnType: dynamic\n          variable: <testLibrary>::@class::C::@field::x\n"
+ }
+}

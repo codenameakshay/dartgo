@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/prefer_conditional_assignment_test.dart",
+ "class": "PreferConditionalAssignmentTest",
+ "test": "test_field_ifEqNull_conditionWrappedInParens",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:prefer_conditional_assignment",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 48,
+     "length": 37,
+     "code": "lint.prefer_conditional_assignment"
+    }
+   ]
+  }
+ }
+}

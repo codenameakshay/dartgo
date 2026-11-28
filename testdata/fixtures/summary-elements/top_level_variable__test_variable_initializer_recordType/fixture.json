@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/top_level_variable_test.dart",
+ "class": "TopLevelVariableElementTest",
+ "test": "test_variable_initializer_recordType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      topLevelVariables\n        #F1 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic x (nameOffset:6) (firstTokenOffset:6) (offset:6)\n          element: <testLibrary>::@topLevelVariable::x\n          initializer: expression_0\n            RecordLiteral\n              leftParenthesis: ( @10\n              fields\n                IntegerLiteral\n                  literal: 1 @11\n                  staticType: int\n                BooleanLiteral\n                  literal: true @14\n                  staticType: bool\n              rightParenthesis: ) @18\n              staticType: (int, bool)\n          inducedGetter: #F2\n      getters\n        #F2 isComplete isOriginVariable isStatic x (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n          element: <testLibrary>::@getter::x\n          inducingVariable: #F1\n  topLevelVariables\n    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer x\n      reference: <testLibrary>::@topLevelVariable::x\n      firstFragment: #F1\n      type: (int, bool)\n      constantInitializer\n        fragment: #F1\n        expression: expression_0\n      getter: <testLibrary>::@getter::x\n  getters\n    isOriginVariable isStatic x\n      reference: <testLibrary>::@getter::x\n      firstFragment: #F2\n      returnType: (int, bool)\n      variable: <testLibrary>::@topLevelVariable::x\n"
+ }
+}

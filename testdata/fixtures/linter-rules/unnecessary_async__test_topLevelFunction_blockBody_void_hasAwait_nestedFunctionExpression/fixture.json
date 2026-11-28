@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/unnecessary_async_test.dart",
+ "class": "UnnecessaryAsyncTest",
+ "test": "test_topLevelFunction_blockBody_void_hasAwait_nestedFunctionExpression",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:unnecessary_async",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 9,
+     "length": 5,
+     "code": "lint.unnecessary_async"
+    }
+   ]
+  }
+ }
+}

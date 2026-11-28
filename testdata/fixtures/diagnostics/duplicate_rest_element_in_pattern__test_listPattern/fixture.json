@@ -1,0 +1,46 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/duplicate_rest_element_in_pattern_test.dart",
+ "class": "DuplicateRestElementInPatternTest",
+ "test": "test_listPattern",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 41,
+     "length": 3,
+     "code": "diag.duplicateRestElementInPattern",
+     "message": "At most one rest element is allowed in a list or map pattern.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 36,
+       "length": 3,
+       "message": "The first rest element."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleGuardedPattern.pattern",
+   "expected": "ListPattern\n  leftBracket: [\n  elements\n    RestPatternElement\n      operator: ...\n    RestPatternElement\n      operator: ...\n  rightBracket: ]\n  matchedValueType: List<int>\n  requiredType: List<int>\n"
+  }
+ ]
+}

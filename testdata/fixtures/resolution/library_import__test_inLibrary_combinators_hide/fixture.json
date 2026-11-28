@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/library_import_test.dart",
+ "class": "ImportDirectiveResolutionTest",
+ "test": "test_inLibrary_combinators_hide",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 7,
+     "length": 11,
+     "code": "diag.unusedImport",
+     "message": "Unused import: 'dart:math'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleImportDirective",
+   "expected": "ImportDirective\n  importKeyword: import\n  uri: SimpleStringLiteral\n    literal: 'dart:math'\n  combinators\n    HideCombinator\n      keyword: hide\n      hiddenNames\n        SimpleIdentifier\n          token: Random\n          element: dart:math::@class::Random\n          staticType: null\n  semicolon: ;\n  libraryImport: LibraryImport\n    uri: DirectiveUriWithLibrary\n      uri: dart:math\n"
+  }
+ ]
+}

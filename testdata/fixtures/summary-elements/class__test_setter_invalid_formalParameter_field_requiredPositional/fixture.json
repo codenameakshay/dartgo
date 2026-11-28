@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_setter_invalid_formalParameter_field_requiredPositional",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class C (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::C\n          fields\n            #F2 isOriginDeclaration foo (nameOffset:16) (firstTokenOffset:16) (offset:16)\n              element: <testLibrary>::@class::C::@field::foo\n              inducedGetter: #F3\n              inducedSetter: #F4\n            #F5 isOriginGetterSetter bar (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::C::@field::bar\n          constructors\n            #F6 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::C::@constructor::new\n              typeName: C\n          getters\n            #F3 isComplete isOriginVariable foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:16)\n              element: <testLibrary>::@class::C::@getter::foo\n              inducingVariable: #F2\n          setters\n            #F4 isComplete isOriginVariable foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:16)\n              element: <testLibrary>::@class::C::@setter::foo\n              inducingVariable: #F2\n              formalParameters\n                #F7 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:16)\n                  element: <testLibrary>::@class::C::@setter::foo::@formalParameter::value\n            #F8 isComplete isOriginDeclaration bar (nameOffset:32) (firstTokenOffset:23) (offset:32)\n              element: <testLibrary>::@class::C::@setter::bar\n              formalParameters\n                #F9 requiredPositional hasImplicitType isFinal isOriginDeclaration this.foo (nameOffset:41) (firstTokenOffset:36) (offset:41)\n                  element: <testLibrary>::@class::C::@setter::bar::@formalParameter::foo\n  classes\n    hasNonFinalField isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      fields\n        isOriginDeclaration foo\n          reference: <testLibrary>::@class::C::@field::foo\n          firstFragment: #F2\n          type: int\n          getter: <testLibrary>::@class::C::@getter::foo\n          setter: <testLibrary>::@class::C::@setter::foo\n        isOriginGetterSetter bar\n          reference: <testLibrary>::@class::C::@field::bar\n          firstFragment: #F5\n          type: dynamic\n          setter: <testLibrary>::@class::C::@setter::bar\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F6\n      getters\n        isOriginVariable foo\n          reference: <testLibrary>::@class::C::@getter::foo\n          firstFragment: #F3\n          returnType: int\n          variable: <testLibrary>::@class::C::@field::foo\n      setters\n        isOriginVariable foo\n          reference: <testLibrary>::@class::C::@setter::foo\n          firstFragment: #F4\n          formalParameters\n            #E0 requiredPositional value\n              firstFragment: #F7\n              type: int\n          returnType: void\n          variable: <testLibrary>::@class::C::@field::foo\n        isOriginDeclaration bar\n          reference: <testLibrary>::@class::C::@setter::bar\n          firstFragment: #F8\n          formalParameters\n            #E1 requiredPositional hasImplicitType isFinal this.foo\n              firstFragment: #F9\n              type: dynamic\n              field: <null>\n          returnType: void\n          variable: <testLibrary>::@class::C::@field::bar\n"
+ }
+}

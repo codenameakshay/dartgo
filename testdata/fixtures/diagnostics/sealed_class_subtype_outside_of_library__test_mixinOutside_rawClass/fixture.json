@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/sealed_class_subtype_outside_of_library_test.dart",
+ "class": "SealedClassSubtypeOutsideOfLibraryTest",
+ "test": "test_mixinOutside_rawClass",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 34,
+     "length": 3,
+     "code": "diag.classUsedAsMixin",
+     "message": "The class 'Foo' can't be used as a mixin because it's neither a mixin class nor a mixin."
+    },
+    {
+     "offset": 34,
+     "length": 3,
+     "code": "diag.sealedClassSubtypeOutsideOfLibrary",
+     "message": "The class 'Foo' can't be extended, implemented, or mixed in outside of its library because it's a sealed class."
+    }
+   ]
+  }
+ }
+}

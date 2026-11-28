@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/mixin_test.dart",
+ "class": "MixinDeclarationResolutionTest",
+ "test": "test_superInvocation_method",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodInvocation('foo(42)')",
+   "expected": "MethodInvocation\n  target: SuperExpression\n    superKeyword: super\n    staticType: M\n  operator: .\n  methodName: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@class::A::@method::foo\n    staticType: void Function(int)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 42\n        correspondingParameter: <testLibrary>::@class::A::@method::foo::@formalParameter::x\n        staticType: int\n    rightParenthesis: )\n  staticInvokeType: void Function(int)\n  staticType: void\n"
+  }
+ ]
+}

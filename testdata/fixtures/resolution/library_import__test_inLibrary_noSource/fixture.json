@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/library_import_test.dart",
+ "class": "ImportDirectiveResolutionTest",
+ "test": "test_inLibrary_noSource",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 7,
+     "length": 9,
+     "code": "diag.uriDoesNotExist",
+     "message": "Target of URI doesn't exist: 'foo:bar'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleImportDirective",
+   "expected": "ImportDirective\n  importKeyword: import\n  uri: SimpleStringLiteral\n    literal: 'foo:bar'\n  semicolon: ;\n  libraryImport: LibraryImport\n    uri: DirectiveUriWithRelativeUri\n      relativeUri: foo:bar\n"
+  }
+ ]
+}

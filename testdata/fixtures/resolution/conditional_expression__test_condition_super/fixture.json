@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/conditional_expression_test.dart",
+ "class": "ConditionalExpressionResolutionTest",
+ "test": "test_condition_super",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 27,
+     "length": 5,
+     "code": "diag.nonBoolCondition",
+     "message": "Conditions must have a static type of 'bool'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleConditionalExpression",
+   "expected": "ConditionalExpression\n  condition: SuperExpression\n    superKeyword: super\n    staticType: A\n  question: ?\n  thenExpression: IntegerLiteral\n    literal: 0\n    staticType: int\n  colon: :\n  elseExpression: IntegerLiteral\n    literal: 1\n    staticType: int\n  staticType: int\n"
+  }
+ ]
+}

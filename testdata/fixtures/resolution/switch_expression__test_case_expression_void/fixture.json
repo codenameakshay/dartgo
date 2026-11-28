@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/switch_expression_test.dart",
+ "class": "SwitchExpressionResolutionTest",
+ "test": "test_case_expression_void",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleSwitchExpression",
+   "expected": "SwitchExpression\n  switchKeyword: switch\n  leftParenthesis: (\n  expression: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: Object?\n  rightParenthesis: )\n  leftBracket: {\n  cases\n    SwitchExpressionCase\n      guardedPattern: GuardedPattern\n        pattern: ConstantPattern\n          expression: IntegerLiteral\n            literal: 0\n            staticType: int\n          matchedValueType: Object?\n      arrow: =>\n      expression: IntegerLiteral\n        literal: 0\n        staticType: int\n    SwitchExpressionCase\n      guardedPattern: GuardedPattern\n        pattern: WildcardPattern\n          name: _\n          matchedValueType: Object?\n      arrow: =>\n      expression: MethodInvocation\n        methodName: SimpleIdentifier\n          token: g\n          element: <testLibrary>::@function::g\n          staticType: void Function()\n        argumentList: ArgumentList\n          leftParenthesis: (\n          rightParenthesis: )\n        staticInvokeType: void Function()\n        staticType: void\n  rightBracket: }\n  staticType: void\n"
+  }
+ ]
+}

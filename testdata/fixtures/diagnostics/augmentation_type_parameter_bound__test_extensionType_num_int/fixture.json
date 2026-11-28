@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/augmentation_type_parameter_bound_test.dart",
+ "class": "AugmentationTypeParameterBoundTest",
+ "test": "test_extensionType_num_int",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 78,
+     "length": 3,
+     "code": "diag.augmentationTypeParameterBound",
+     "message": "The augmentation type parameter must have the same bound as the corresponding type parameter of the declaration."
+    }
+   ]
+  }
+ }
+}

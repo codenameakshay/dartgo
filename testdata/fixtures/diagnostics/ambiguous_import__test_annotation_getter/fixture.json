@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/ambiguous_import_test.dart",
+ "class": "AmbiguousImportTest",
+ "test": "test_annotation_getter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 35,
+     "length": 4,
+     "code": "diag.invalidAnnotation",
+     "message": "Annotation must be either a const variable reference or const constructor invocation."
+    },
+    {
+     "offset": 36,
+     "length": 3,
+     "code": "diag.ambiguousImport",
+     "message": "The name 'foo' is defined in the libraries 'package:test/a.dart' and 'package:test/b.dart'."
+    }
+   ]
+  }
+ }
+}

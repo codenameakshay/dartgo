@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/implicit_call_tearoffs_test.dart",
+ "class": "ImplicitCallTearoffsTest",
+ "test": "test_instanceCreation_functionTypeContext",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:implicit_call_tearoffs",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 20,
+     "length": 3,
+     "code": "lint.implicit_call_tearoffs"
+    }
+   ]
+  }
+ }
+}

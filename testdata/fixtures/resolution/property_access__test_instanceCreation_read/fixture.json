@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/property_access_test.dart",
+ "class": "PropertyAccessResolutionTest",
+ "test": "test_instanceCreation_read",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singlePropertyAccess",
+   "expected": "PropertyAccess\n  target: InstanceCreationExpression\n    constructorName: ConstructorName\n      type: NamedType\n        name: A\n        element: <testLibrary>::@class::A\n        type: A\n      element: <testLibrary>::@class::A::@constructor::new\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    staticType: A\n  operator: .\n  propertyName: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@class::A::@getter::foo\n    staticType: int\n  staticType: int\n"
+  }
+ ]
+}

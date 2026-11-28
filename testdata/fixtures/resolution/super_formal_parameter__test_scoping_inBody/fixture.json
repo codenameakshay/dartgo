@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/super_formal_parameter_test.dart",
+ "class": "SuperFormalParameterResolutionTest",
+ "test": "test_scoping_inBody",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.simple('a; // ref')",
+   "expected": "SimpleIdentifier\n  token: a\n  element: <testLibrary>::@class::A::@getter::a\n  staticType: int\n"
+  }
+ ]
+}

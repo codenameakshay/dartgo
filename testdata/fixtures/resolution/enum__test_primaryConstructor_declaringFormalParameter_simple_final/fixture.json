@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/enum_test.dart",
+ "class": "EnumDeclarationResolutionTest",
+ "test": "test_primaryConstructor_declaringFormalParameter_simple_final",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleEnumDeclaration",
+   "expected": "EnumDeclaration\n  enumKeyword: enum\n  namePart: PrimaryConstructorDeclaration\n    typeName: A\n    formalParameters: FormalParameterList\n      leftParenthesis: (\n      parameter: RegularFormalParameter\n        constFinalOrVarKeyword: final\n        type: NamedType\n          name: int\n          element: dart:core::@class::int\n          type: int\n        name: a\n        declaredFragment: <testLibraryFragment> a@17\n          element: isFinal isPublic\n            type: int\n            field: <testLibrary>::@enum::A::@field::a\n      rightParenthesis: )\n    declaredFragment: <testLibraryFragment> new@null\n      element: <testLibrary>::@enum::A::@constructor::new\n        type: A Function(int)\n  body: BlockEnumBody\n    leftBracket: {\n    constants\n      EnumConstantDeclaration\n        name: v\n        arguments: EnumConstantArguments\n          argumentList: ArgumentList\n            leftParenthesis: (\n            arguments\n              IntegerLiteral\n                literal: 0\n                correspondingParameter: <testLibrary>::@enum::A::@constructor::new::@formalParameter::a\n                staticType: int\n            rightParenthesis: )\n        constructorElement: <testLibrary>::@enum::A::@constructor::new\n        declaredFragment: <testLibraryFragment> v@22\n    rightBracket: }\n  declaredFragment: <testLibraryFragment> A@5\n"
+  }
+ ]
+}

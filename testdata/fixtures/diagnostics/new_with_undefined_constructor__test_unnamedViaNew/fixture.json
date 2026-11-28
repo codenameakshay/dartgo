@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/new_with_undefined_constructor_test.dart",
+ "class": "NewWithUndefinedConstructorWithoutConstructorTearoffsTest",
+ "test": "test_unnamedViaNew",
+ "language": "2.14",
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 37,
+     "length": 3,
+     "code": "diag.experimentNotEnabled",
+     "message": "This requires the 'constructor-tearoffs' language feature to be enabled."
+    }
+   ]
+  }
+ }
+}

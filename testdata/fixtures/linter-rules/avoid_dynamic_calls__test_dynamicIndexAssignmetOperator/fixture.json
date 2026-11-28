@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/avoid_dynamic_calls_test.dart",
+ "class": "AvoidDynamicCallsTest",
+ "test": "test_dynamicIndexAssignmetOperator",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:avoid_dynamic_calls",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 22,
+     "length": 1,
+     "code": "lint.avoid_dynamic_calls"
+    }
+   ]
+  }
+ }
+}

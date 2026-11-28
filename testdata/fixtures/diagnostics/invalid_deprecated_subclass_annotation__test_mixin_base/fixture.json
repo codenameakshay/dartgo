@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_deprecated_subclass_annotation_test.dart",
+ "class": "InvalidDeprecatedSubclassAnnotationTest",
+ "test": "test_mixin_base",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 1,
+     "length": 19,
+     "code": "diag.invalidDeprecatedSubclassAnnotation",
+     "message": "The annotation '@Deprecated.subclass' can only be applied to subclassable classes and mixins."
+    }
+   ]
+  }
+ }
+}

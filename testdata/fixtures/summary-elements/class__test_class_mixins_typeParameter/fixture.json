@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_class_mixins_typeParameter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 hasExtendsClause class A (nameOffset:32) (firstTokenOffset:26) (offset:32)\n          element: <testLibrary>::@class::A\n          typeParameters\n            #F2 T (nameOffset:34) (firstTokenOffset:34) (offset:34)\n              element: #E0 T\n          constructors\n            #F3 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:32)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n      mixins\n        #F4 mixin M1 (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@mixin::M1\n        #F5 mixin M2 (nameOffset:19) (firstTokenOffset:13) (offset:19)\n          element: <testLibrary>::@mixin::M2\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      typeParameters\n        #E0 T\n          firstFragment: #F2\n      supertype: Object\n      mixins\n        M1\n        M2\n      constructors\n        hasEnclosingTypeParameterReference isOriginImplicitDefault new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F3\n  mixins\n    isSimplyBounded mixin M1\n      reference: <testLibrary>::@mixin::M1\n      firstFragment: #F4\n      superclassConstraints\n        Object\n    isSimplyBounded mixin M2\n      reference: <testLibrary>::@mixin::M2\n      firstFragment: #F5\n      superclassConstraints\n        Object\n"
+ }
+}

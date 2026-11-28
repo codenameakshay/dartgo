@@ -1,0 +1,2 @@
+/// <[CDATA[aaa]]>
+class C {}

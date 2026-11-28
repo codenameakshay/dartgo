@@ -1,0 +1,31 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/dot_shorthand_constructor_invocation_test.dart",
+ "class": "DotShorthandConstructorInvocationResolutionTest",
+ "test": "test_wrongNumberOfTypeArguments_message_equalityRhs",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 36,
+     "length": 5,
+     "code": "diag.wrongNumberOfTypeArgumentsDotShorthandConstructor",
+     "message": "The dot shorthand resolves to the constructor 'C.new', and type parameters can't be applied to dot shorthand constructor invocations."
+    }
+   ]
+  }
+ }
+}

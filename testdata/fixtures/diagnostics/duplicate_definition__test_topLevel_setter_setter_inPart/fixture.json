@@ -1,0 +1,32 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/duplicate_definition_test.dart",
+ "class": "DuplicateDefinitionTest",
+ "test": "test_topLevel_setter_setter_inPart",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/a.dart",
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/a.dart": [
+    {
+     "offset": 25,
+     "length": 1,
+     "code": "diag.duplicateDefinition",
+     "message": "The name 'f=' is already defined."
+    }
+   ]
+  }
+ }
+}

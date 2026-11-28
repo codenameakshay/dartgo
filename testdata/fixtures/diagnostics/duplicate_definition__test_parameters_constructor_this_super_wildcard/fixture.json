@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/duplicate_definition_test.dart",
+ "class": "DuplicateDefinitionTest",
+ "test": "test_parameters_constructor_this_super_wildcard",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 90,
+     "length": 1,
+     "code": "diag.unusedField",
+     "message": "The value of the field '_' isn't used."
+    }
+   ]
+  }
+ }
+}

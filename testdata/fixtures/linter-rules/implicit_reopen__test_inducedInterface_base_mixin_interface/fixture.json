@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/implicit_reopen_test.dart",
+ "class": "ImplicitReopenInducedModifierTest",
+ "test": "test_inducedInterface_base_mixin_interface",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:implicit_reopen",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 78,
+     "length": 1,
+     "code": "lint.implicit_reopen"
+    }
+   ]
+  }
+ }
+}

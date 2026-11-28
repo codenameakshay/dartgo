@@ -1,0 +1,44 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_declaration_test.dart",
+ "class": "FunctionDeclarationResolutionTest",
+ "test": "test_wildcardFunctionTypeParameter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 34,
+     "length": 1,
+     "code": "diag.undefinedClass",
+     "message": "Undefined class '_'."
+    },
+    {
+     "offset": 37,
+     "length": 1,
+     "code": "diag.undefinedClass",
+     "message": "Undefined class '_'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.typeParameter('<_>')",
+   "expected": "TypeParameter\n  name: _\n  extendsKeyword: extends\n  bound: GenericFunctionType\n    returnType: NamedType\n      name: void\n      element: <null>\n      type: void\n    functionKeyword: Function\n    typeParameters: TypeParameterList\n      leftBracket: <\n      typeParameters\n        TypeParameter\n          name: _\n          declaredFragment: <testLibraryFragment> _@31\n            defaultType: null\n      rightBracket: >\n    parameters: FormalParameterList\n      leftParenthesis: (\n      parameter: RegularFormalParameter\n        type: NamedType\n          name: _\n          element: <null>\n          type: InvalidType\n        declaredFragment: <testLibraryFragment> null@null\n          element: isPrivate\n            type: InvalidType\n      parameter: RegularFormalParameter\n        type: NamedType\n          name: _\n          element: <null>\n          type: InvalidType\n        declaredFragment: <testLibraryFragment> null@null\n          element: isPrivate\n            type: InvalidType\n      rightParenthesis: )\n    declaredFragment: GenericFunctionTypeElement\n      parameters\n        <empty>\n          kind: required positional\n          element:\n            type: InvalidType\n        <empty>\n          kind: required positional\n          element:\n            type: InvalidType\n      returnType: void\n      type: void Function<_>(InvalidType, InvalidType)\n    type: void Function<_>(InvalidType, InvalidType)\n  declaredFragment: <testLibraryFragment> _@7\n    defaultType: void Function<_>(InvalidType, InvalidType)\n"
+  }
+ ]
+}

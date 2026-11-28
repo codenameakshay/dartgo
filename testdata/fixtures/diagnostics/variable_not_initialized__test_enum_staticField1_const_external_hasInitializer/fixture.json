@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/variable_not_initialized_test.dart",
+ "class": "VariableNotInitializedTest",
+ "test": "test_enum_staticField1_const_external_hasInitializer",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 42,
+     "length": 1,
+     "code": "diag.externalFieldInitializer",
+     "message": "External fields can't have initializers."
+    }
+   ]
+  }
+ }
+}

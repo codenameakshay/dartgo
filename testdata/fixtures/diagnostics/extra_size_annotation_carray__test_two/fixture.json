@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/extra_size_annotation_carray_test.dart",
+ "class": "ExtraSizeAnnotationArray",
+ "test": "test_two",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 65,
+     "length": 9,
+     "code": "diag.extraSizeAnnotationCarray",
+     "message": "'Array's must have exactly one 'Array' annotation."
+    }
+   ]
+  }
+ }
+}

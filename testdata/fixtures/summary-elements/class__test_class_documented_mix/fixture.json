@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_class_documented_mix",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:36) (firstTokenOffset:15) (offset:36)\n          element: <testLibrary>::@class::A\n          constructors\n            #F2 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:36)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n        #F3 class B (nameOffset:79) (firstTokenOffset:57) (offset:79)\n          element: <testLibrary>::@class::B\n          constructors\n            #F4 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:79)\n              element: <testLibrary>::@class::B::@constructor::new\n              typeName: B\n        #F5 class C (nameOffset:122) (firstTokenOffset:101) (offset:122)\n          element: <testLibrary>::@class::C\n          constructors\n            #F6 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:122)\n              element: <testLibrary>::@class::C::@constructor::new\n              typeName: C\n        #F7 class D (nameOffset:173) (firstTokenOffset:159) (offset:173)\n          element: <testLibrary>::@class::D\n          constructors\n            #F8 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:173)\n              element: <testLibrary>::@class::D::@constructor::new\n              typeName: D\n        #F9 class E (nameOffset:207) (firstTokenOffset:179) (offset:207)\n          element: <testLibrary>::@class::E\n          constructors\n            #F10 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:207)\n              element: <testLibrary>::@class::E::@constructor::new\n              typeName: E\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      documentationComment: /**\\n * bbb\\n */\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F2\n    isSimplyBounded class B\n      reference: <testLibrary>::@class::B\n      firstFragment: #F3\n      documentationComment: /// bbb\\n/// ccc\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::B::@constructor::new\n          firstFragment: #F4\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F5\n      documentationComment: /**\\n * ccc\\n */\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F6\n    isSimplyBounded class D\n      reference: <testLibrary>::@class::D\n      firstFragment: #F7\n      documentationComment: /// ddd\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::D::@constructor::new\n          firstFragment: #F8\n    isSimplyBounded class E\n      reference: <testLibrary>::@class::E\n      firstFragment: #F9\n      documentationComment: /**\\n * aaa\\n */\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::E::@constructor::new\n          firstFragment: #F10\n"
+ }
+}

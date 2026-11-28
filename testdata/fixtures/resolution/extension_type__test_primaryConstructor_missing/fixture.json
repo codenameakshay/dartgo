@@ -1,0 +1,44 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/extension_type_test.dart",
+ "class": "ExtensionTypeResolutionTest",
+ "test": "test_primaryConstructor_missing",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 15,
+     "length": 1,
+     "code": "diag.missingPrimaryConstructor",
+     "message": "An extension type declaration must have a primary constructor declaration."
+    },
+    {
+     "offset": 17,
+     "length": 0,
+     "code": "diag.expectedRepresentationField",
+     "message": "Expected a representation field."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.extensionTypeDeclaration('extension type E')",
+   "expected": "ExtensionTypeDeclaration\n  extensionKeyword: extension\n  typeKeyword: type\n  namePart: PrimaryConstructorDeclaration\n    typeName: E\n    formalParameters: FormalParameterList\n      leftParenthesis: ( <synthetic>\n      rightParenthesis: ) <synthetic>\n    declaredFragment: <testLibraryFragment> new@null\n      element: <testLibrary>::@extensionType::E::@constructor::new\n        type: E Function()\n  body: BlockClassBody\n    leftBracket: {\n    rightBracket: }\n  declaredFragment: <testLibraryFragment> E@15\n"
+  }
+ ]
+}

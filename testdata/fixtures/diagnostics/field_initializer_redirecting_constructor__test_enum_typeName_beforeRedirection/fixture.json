@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/field_initializer_redirecting_constructor_test.dart",
+ "class": "FieldInitializerRedirectingConstructorTest",
+ "test": "test_enum_typeName_beforeRedirection",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 70,
+     "length": 6,
+     "code": "diag.fieldInitializerRedirectingConstructor",
+     "message": "The redirecting constructor can't have a field initializer."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/external_field_constructor_initializer_test.dart",
+ "class": "ExternalFieldConstructorInitializerTest",
+ "test": "test_external_field_final_initializing_formal",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 43,
+     "length": 1,
+     "code": "diag.externalFieldConstructorInitializer",
+     "message": "External fields can't have initializers."
+    }
+   ]
+  }
+ }
+}

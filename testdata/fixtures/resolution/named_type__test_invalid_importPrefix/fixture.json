@@ -1,0 +1,46 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/named_type_test.dart",
+ "class": "NamedTypeResolutionTest",
+ "test": "test_invalid_importPrefix",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 38,
+     "length": 6,
+     "code": "diag.notAType",
+     "message": "prefix isn't a type.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 22,
+       "length": 6,
+       "message": "The declaration of 'prefix' is here."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.namedType('prefix a')",
+   "expected": "NamedType\n  name: prefix\n  element: <testLibraryFragment>::@prefix::prefix\n  type: InvalidType\n"
+  }
+ ]
+}

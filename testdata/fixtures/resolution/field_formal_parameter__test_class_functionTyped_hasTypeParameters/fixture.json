@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/field_formal_parameter_test.dart",
+ "class": "FieldFormalParameterResolutionTest",
+ "test": "test_class_functionTyped_hasTypeParameters",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleFieldFormalParameter",
+   "expected": "FieldFormalParameter\n  type: NamedType\n    name: U\n    element: #E0 U\n    type: U\n  thisKeyword: this\n  period: .\n  name: f\n  functionTypedSuffix: FunctionTypedFormalParameterSuffix\n    typeParameters: TypeParameterList\n      leftBracket: <\n      typeParameters\n        TypeParameter\n          name: U\n          declaredFragment: <testLibraryFragment> U@45\n            defaultType: null\n      rightBracket: >\n    formalParameters: FormalParameterList\n      leftParenthesis: (\n      parameter: RegularFormalParameter\n        type: NamedType\n          name: U\n          element: #E0 U\n          type: U\n        name: a\n        declaredFragment: <testLibraryFragment> a@50\n          element: isPublic\n            type: U\n      rightParenthesis: )\n  declaredFragment: <testLibraryFragment> f@43\n    element: isFinal isPublic\n      type: U Function<U>(U)\n      field: <testLibrary>::@class::A::@field::f\n"
+  }
+ ]
+}

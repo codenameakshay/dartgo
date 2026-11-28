@@ -1,0 +1,22 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_typed_formal_parameter_test.dart",
+ "class": "FunctionTypedFormalParameterResolutionTest",
+ "test": "test_hasTypeParameters",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.firstFormalParameter",
+   "expected": "RegularFormalParameter\n  type: NamedType\n    name: T\n    element: #E0 T\n    type: T\n  name: p\n  functionTypedSuffix: FunctionTypedFormalParameterSuffix\n    typeParameters: TypeParameterList\n      leftBracket: <\n      typeParameters\n        TypeParameter\n          name: T\n          declaredFragment: <testLibraryFragment> T@14\n            defaultType: null\n        TypeParameter\n          name: U\n          declaredFragment: <testLibraryFragment> U@17\n            defaultType: null\n      rightBracket: >\n    formalParameters: FormalParameterList\n      leftParenthesis: (\n      parameter: RegularFormalParameter\n        type: NamedType\n          name: U\n          element: #E1 U\n          type: U\n        name: a\n        declaredFragment: <testLibraryFragment> a@22\n          element: isPublic\n            type: U\n      parameter: RegularFormalParameter\n        type: NamedType\n          name: V\n          element: #E2 V\n          type: V\n        name: b\n        declaredFragment: <testLibraryFragment> b@27\n          element: isPublic\n            type: V\n      rightParenthesis: )\n  declaredFragment: <testLibraryFragment> p@12\n    element: isPublic\n      type: T Function<T, U>(U, V)\n"
+  }
+ ]
+}

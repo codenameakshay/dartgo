@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/generic_function_type_test.dart",
+ "class": "GenericFunctionTypeResolutionTest",
+ "test": "test_metadata_typeParameter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.typeParameter('T')",
+   "expected": "TypeParameter\n  metadata\n    Annotation\n      atSign: @\n      name: SimpleIdentifier\n        token: a\n        element: <testLibrary>::@getter::a\n        staticType: null\n      element: <testLibrary>::@getter::a\n  name: T\n  declaredFragment: <testLibraryFragment> T@27\n    defaultType: null\n"
+  }
+ ]
+}

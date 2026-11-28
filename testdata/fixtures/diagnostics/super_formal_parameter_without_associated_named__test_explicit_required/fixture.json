@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/super_formal_parameter_without_associated_named_test.dart",
+ "class": "SuperFormalParameterWithoutAssociatedNamedTest",
+ "test": "test_explicit_required",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 52,
+     "length": 1,
+     "code": "diag.superFormalParameterWithoutAssociatedNamed",
+     "message": "No associated named super constructor parameter."
+    }
+   ]
+  }
+ }
+}

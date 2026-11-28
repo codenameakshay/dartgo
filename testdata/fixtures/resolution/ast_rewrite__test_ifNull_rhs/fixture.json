@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/ast_rewrite_test.dart",
+ "class": "AstRewriteImplicitCallReferenceTest",
+ "test": "test_ifNull_rhs",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.implicitCallReference('c1 ?? c2')",
+   "expected": "ImplicitCallReference\n  expression: BinaryExpression\n    leftOperand: SimpleIdentifier\n      token: c1\n      element: <testLibrary>::@function::foo::@formalParameter::c1\n      staticType: C?\n    operator: ??\n    rightOperand: SimpleIdentifier\n      token: c2\n      correspondingParameter: <null>\n      element: <testLibrary>::@function::foo::@formalParameter::c2\n      staticType: C\n    element: <null>\n    staticInvokeType: null\n    staticType: C\n  element: <testLibrary>::@class::C::@method::call\n  staticType: void Function(int)\n"
+  }
+ ]
+}

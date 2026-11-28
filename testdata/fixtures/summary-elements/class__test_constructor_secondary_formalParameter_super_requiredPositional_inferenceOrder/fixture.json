@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_constructor_secondary_formalParameter_super_requiredPositional_inferenceOrder",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 isAbstract class A (nameOffset:15) (firstTokenOffset:0) (offset:15)\n          element: <testLibrary>::@class::A\n          constructors\n            #F2 isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:21) (offset:21)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n              typeNameOffset: 21\n              formalParameters\n                #F3 requiredPositional isOriginDeclaration a (nameOffset:27) (firstTokenOffset:23) (offset:27)\n                  element: <testLibrary>::@class::A::@constructor::new::@formalParameter::a\n        #F4 hasExtendsClause class C (nameOffset:40) (firstTokenOffset:34) (offset:40)\n          element: <testLibrary>::@class::C\n          constructors\n            #F5 isComplete isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:56) (offset:56)\n              element: <testLibrary>::@class::C::@constructor::new\n              typeName: C\n              typeNameOffset: 56\n              formalParameters\n                #F6 requiredPositional hasImplicitType isFinal isOriginDeclaration super.a (nameOffset:64) (firstTokenOffset:58) (offset:64)\n                  element: <testLibrary>::@class::C::@constructor::new::@formalParameter::a\n        #F7 hasExtendsClause class B (nameOffset:77) (firstTokenOffset:71) (offset:77)\n          element: <testLibrary>::@class::B\n          constructors\n            #F8 isComplete isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:93) (offset:93)\n              element: <testLibrary>::@class::B::@constructor::new\n              typeName: B\n              typeNameOffset: 93\n              formalParameters\n                #F9 requiredPositional hasImplicitType isFinal isOriginDeclaration super.a (nameOffset:101) (firstTokenOffset:95) (offset:101)\n                  element: <testLibrary>::@class::B::@constructor::new::@formalParameter::a\n  classes\n    isAbstract isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      constructors\n        isOriginDeclaration new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F2\n          formalParameters\n            #E0 requiredPositional a\n              firstFragment: #F3\n              type: int\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F4\n      supertype: B\n      constructors\n        isOriginDeclaration new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F5\n          formalParameters\n            #E1 requiredPositional hasImplicitType isFinal super.a\n              firstFragment: #F6\n              type: int\n              superConstructorParameter: <testLibrary>::@class::B::@constructor::new::@formalParameter::a\n          superConstructor: <testLibrary>::@class::B::@constructor::new\n    isSimplyBounded class B\n      reference: <testLibrary>::@class::B\n      firstFragment: #F7\n      supertype: A\n      constructors\n        isOriginDeclaration new\n          reference: <testLibrary>::@class::B::@constructor::new\n          firstFragment: #F8\n          formalParameters\n            #E2 requiredPositional hasImplicitType isFinal super.a\n              firstFragment: #F9\n              type: int\n              superConstructorParameter: <testLibrary>::@class::A::@constructor::new::@formalParameter::a\n          superConstructor: <testLibrary>::@class::A::@constructor::new\n"
+ }
+}

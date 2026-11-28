@@ -1,0 +1,33 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/erase_dart_type_extension_types_test.dart",
+ "class": "EraseDartTypeExtensionTypesTest",
+ "test": "test_isDartType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "packages": [
+  "kernel"
+ ],
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:erase_dart_type_extension_types",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 56,
+     "length": 13,
+     "code": "lint.erase_dart_type_extension_types"
+    }
+   ]
+  }
+ }
+}

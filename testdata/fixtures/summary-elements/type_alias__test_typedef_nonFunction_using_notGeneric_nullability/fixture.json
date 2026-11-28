@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/type_alias_test.dart",
+ "class": "TypeAliasElementTest",
+ "test": "test_typedef_nonFunction_using_notGeneric_nullability",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      typeAliases\n        #F1 A1 (nameOffset:8) (firstTokenOffset:0) (offset:8)\n          element: <testLibrary>::@typeAlias::A1\n        #F2 A2 (nameOffset:29) (firstTokenOffset:21) (offset:29)\n          element: <testLibrary>::@typeAlias::A2\n      functions\n        #F3 isComplete isOriginDeclaration isStatic f1 (nameOffset:48) (firstTokenOffset:43) (offset:48)\n          element: <testLibrary>::@function::f1\n          formalParameters\n            #F4 requiredPositional isOriginDeclaration a (nameOffset:54) (firstTokenOffset:51) (offset:54)\n              element: <testLibrary>::@function::f1::@formalParameter::a\n        #F5 isComplete isOriginDeclaration isStatic f2 (nameOffset:65) (firstTokenOffset:60) (offset:65)\n          element: <testLibrary>::@function::f2\n          formalParameters\n            #F6 requiredPositional isOriginDeclaration a (nameOffset:72) (firstTokenOffset:68) (offset:72)\n              element: <testLibrary>::@function::f2::@formalParameter::a\n        #F7 isComplete isOriginDeclaration isStatic f3 (nameOffset:83) (firstTokenOffset:78) (offset:83)\n          element: <testLibrary>::@function::f3\n          formalParameters\n            #F8 requiredPositional isOriginDeclaration a (nameOffset:89) (firstTokenOffset:86) (offset:89)\n              element: <testLibrary>::@function::f3::@formalParameter::a\n        #F9 isComplete isOriginDeclaration isStatic f4 (nameOffset:100) (firstTokenOffset:95) (offset:100)\n          element: <testLibrary>::@function::f4\n          formalParameters\n            #F10 requiredPositional isOriginDeclaration a (nameOffset:107) (firstTokenOffset:103) (offset:107)\n              element: <testLibrary>::@function::f4::@formalParameter::a\n  typeAliases\n    isSimplyBounded A1\n      reference: <testLibrary>::@typeAlias::A1\n      firstFragment: #F1\n      aliasedType: String\n    isSimplyBounded A2\n      reference: <testLibrary>::@typeAlias::A2\n      firstFragment: #F2\n      aliasedType: String?\n  functions\n    isOriginDeclaration isStatic f1\n      reference: <testLibrary>::@function::f1\n      firstFragment: #F3\n      formalParameters\n        #E0 requiredPositional a\n          firstFragment: #F4\n          type: String\n            alias: <testLibrary>::@typeAlias::A1\n      returnType: void\n    isOriginDeclaration isStatic f2\n      reference: <testLibrary>::@function::f2\n      firstFragment: #F5\n      formalParameters\n        #E1 requiredPositional a\n          firstFragment: #F6\n          type: String?\n            alias: <testLibrary>::@typeAlias::A1\n              nullabilitySuffix: NullabilitySuffix.question\n      returnType: void\n    isOriginDeclaration isStatic f3\n      reference: <testLibrary>::@function::f3\n      firstFragment: #F7\n      formalParameters\n        #E2 requiredPositional a\n          firstFragment: #F8\n          type: String?\n            alias: <testLibrary>::@typeAlias::A2\n      returnType: void\n    isOriginDeclaration isStatic f4\n      reference: <testLibrary>::@function::f4\n      firstFragment: #F9\n      formalParameters\n        #E3 requiredPositional a\n          firstFragment: #F10\n          type: String?\n            alias: <testLibrary>::@typeAlias::A2\n              nullabilitySuffix: NullabilitySuffix.question\n      returnType: void\n"
+ }
+}

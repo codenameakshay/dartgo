@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/recursive_compile_time_constant_test.dart",
+ "class": "RecursiveCompileTimeConstantTest",
+ "test": "test_enum_constants",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 11,
+     "length": 2,
+     "code": "diag.recursiveCompileTimeConstant",
+     "message": "The compile-time constant expression depends on itself."
+    },
+    {
+     "offset": 19,
+     "length": 2,
+     "code": "diag.recursiveCompileTimeConstant",
+     "message": "The compile-time constant expression depends on itself."
+    }
+   ]
+  }
+ }
+}

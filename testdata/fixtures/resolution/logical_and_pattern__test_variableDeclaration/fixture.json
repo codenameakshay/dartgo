@@ -1,0 +1,44 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/logical_and_pattern_test.dart",
+ "class": "LogicalAndPatternResolutionTest",
+ "test": "test_variableDeclaration",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 18,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'a' isn't used."
+    },
+    {
+     "offset": 23,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'b' isn't used."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singlePatternVariableDeclarationStatement",
+   "expected": "PatternVariableDeclarationStatement\n  declaration: PatternVariableDeclaration\n    keyword: var\n    pattern: ParenthesizedPattern\n      leftParenthesis: (\n      pattern: LogicalAndPattern\n        leftOperand: DeclaredVariablePattern\n          name: a\n          declaredFragment: isPublic a@18\n            element: hasImplicitType isPublic\n              type: int\n          matchedValueType: int\n        operator: &&\n        rightOperand: DeclaredVariablePattern\n          name: b\n          declaredFragment: isPublic b@23\n            element: hasImplicitType isPublic\n              type: int\n          matchedValueType: int\n        matchedValueType: int\n      rightParenthesis: )\n      matchedValueType: int\n    equals: =\n    expression: IntegerLiteral\n      literal: 0\n      staticType: int\n    patternTypeSchema: _\n  semicolon: ;\n"
+  }
+ ]
+}

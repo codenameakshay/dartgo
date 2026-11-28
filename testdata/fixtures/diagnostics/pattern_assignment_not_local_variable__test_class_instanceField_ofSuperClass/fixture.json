@@ -1,0 +1,38 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/pattern_assignment_not_local_variable_test.dart",
+ "class": "PatternAssignmentNotLocalVariableTest",
+ "test": "test_class_instanceField_ofSuperClass",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 64,
+     "length": 1,
+     "code": "diag.patternAssignmentNotLocalVariable",
+     "message": "Only local variables can be assigned in pattern assignments."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singlePatternAssignment",
+   "expected": "PatternAssignment\n  pattern: ParenthesizedPattern\n    leftParenthesis: (\n    pattern: AssignedVariablePattern\n      name: x\n      element: <testLibrary>::@class::A::@setter::x\n      matchedValueType: InvalidType\n    rightParenthesis: )\n    matchedValueType: InvalidType\n  equals: =\n  expression: IntegerLiteral\n    literal: 0\n    staticType: int\n  patternTypeSchema: _\n  staticType: int\n"
+  }
+ ]
+}

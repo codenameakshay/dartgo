@@ -1,0 +1,49 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/assignment_to_final_no_setter_test.dart",
+ "class": "AssignmentToFinalNoSetterTest",
+ "test": "test_propertyAccess_extension_instanceGetter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 57,
+     "length": 1,
+     "code": "diag.assignmentToFinalNoSetter",
+     "message": "There isn't a setter named 'x' in class 'E'."
+    },
+    {
+     "offset": 68,
+     "length": 1,
+     "code": "diag.assignmentToFinalNoSetter",
+     "message": "There isn't a setter named 'x' in class 'E'."
+    },
+    {
+     "offset": 82,
+     "length": 1,
+     "code": "diag.assignmentToFinalNoSetter",
+     "message": "There isn't a setter named 'x' in class 'E'."
+    },
+    {
+     "offset": 89,
+     "length": 1,
+     "code": "diag.assignmentToFinalNoSetter",
+     "message": "There isn't a setter named 'x' in class 'E'."
+    }
+   ]
+  }
+ }
+}

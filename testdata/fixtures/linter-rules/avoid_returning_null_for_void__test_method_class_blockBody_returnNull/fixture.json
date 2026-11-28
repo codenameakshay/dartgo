@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/avoid_returning_null_for_void_test.dart",
+ "class": "AvoidReturningNullForVoidTest",
+ "test": "test_method_class_blockBody_returnNull",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:avoid_returning_null_for_void",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 27,
+     "length": 12,
+     "code": "lint.avoid_returning_null_for_void"
+    }
+   ]
+  }
+ }
+}

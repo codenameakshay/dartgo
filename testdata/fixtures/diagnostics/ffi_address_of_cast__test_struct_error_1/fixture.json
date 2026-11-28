@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/ffi_address_of_cast_test.dart",
+ "class": "FfiAddressOfCast",
+ "test": "test_struct_error_1",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 200,
+     "length": 7,
+     "code": "diag.addressPosition",
+     "message": "The '.address' expression can only be used as argument to a leaf native external call."
+    }
+   ]
+  }
+ }
+}

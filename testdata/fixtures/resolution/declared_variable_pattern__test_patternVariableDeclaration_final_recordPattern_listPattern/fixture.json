@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/declared_variable_pattern_test.dart",
+ "class": "DeclaredVariablePatternResolutionTest",
+ "test": "test_patternVariableDeclaration_final_recordPattern_listPattern",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singlePatternVariableDeclaration.pattern",
+   "expected": "ListPattern\n  leftBracket: [\n  elements\n    DeclaredVariablePattern\n      name: a\n      declaredFragment: isFinal isPublic a@54\n        element: hasImplicitType isFinal isPublic\n          type: int\n      matchedValueType: int\n  rightBracket: ]\n  matchedValueType: List<int>\n  requiredType: List<int>\n"
+  }
+ ]
+}

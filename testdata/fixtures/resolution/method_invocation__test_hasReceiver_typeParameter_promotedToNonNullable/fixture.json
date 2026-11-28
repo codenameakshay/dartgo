@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_hasReceiver_typeParameter_promotedToNonNullable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodInvocation('t.abs()')",
+   "expected": "MethodInvocation\n  target: SimpleIdentifier\n    token: t\n    element: <testLibrary>::@function::f::@formalParameter::t\n    staticType: T & int\n  operator: .\n  methodName: SimpleIdentifier\n    token: abs\n    element: dart:core::@class::int::@method::abs\n    staticType: int Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: int Function()\n  staticType: int\n"
+  }
+ ]
+}

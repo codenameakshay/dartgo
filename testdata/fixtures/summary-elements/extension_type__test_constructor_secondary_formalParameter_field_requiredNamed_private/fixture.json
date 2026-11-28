@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/extension_type_test.dart",
+ "class": "ExtensionTypeElementTest",
+ "test": "test_constructor_secondary_formalParameter_field_requiredNamed_private",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      extensionTypes\n        #F1 extension type A (nameOffset:15) (firstTokenOffset:0) (offset:15)\n          element: <testLibrary>::@extensionType::A\n          fields\n            #F2 isFinal isOriginDeclaringFormalParameter isPromotable _it (nameOffset:<null>) (firstTokenOffset:<null>) (offset:15)\n              element: <testLibrary>::@extensionType::A::@field::_it\n              inducedGetter: #F3\n          constructors\n            #F4 isComplete isOriginDeclaration isPrimary new (nameOffset:<null>) (firstTokenOffset:15) (offset:15)\n              element: <testLibrary>::@extensionType::A::@constructor::new\n              typeName: A\n              typeNameOffset: 15\n              formalParameters\n                #F5 requiredPositional isDeclaring isFinal isOriginDeclaration this._it (nameOffset:22) (firstTokenOffset:17) (offset:22)\n                  element: <testLibrary>::@extensionType::A::@constructor::new::@formalParameter::_it\n            #F6 isComplete isOriginDeclaration named (nameOffset:33) (firstTokenOffset:31) (offset:33)\n              element: <testLibrary>::@extensionType::A::@constructor::named\n              typeName: A\n              typeNameOffset: 31\n              periodOffset: 32\n              formalParameters\n                #F7 requiredNamed hasImplicitType isFinal isOriginDeclaration this.it (nameOffset:54) (firstTokenOffset:40) (offset:54)\n                  element: <testLibrary>::@extensionType::A::@constructor::named::@formalParameter::it\n          getters\n            #F3 isComplete isOriginVariable _it (nameOffset:<null>) (firstTokenOffset:<null>) (offset:15)\n              element: <testLibrary>::@extensionType::A::@getter::_it\n              inducingVariable: #F2\n  extensionTypes\n    isSimplyBounded extension type A\n      reference: <testLibrary>::@extensionType::A\n      firstFragment: #F1\n      representation: <testLibrary>::@extensionType::A::@field::_it\n      primaryConstructor: <testLibrary>::@extensionType::A::@constructor::new\n      typeErasure: int?\n      fields\n        isFinal isOriginDeclaringFormalParameter isPromotable _it\n          reference: <testLibrary>::@extensionType::A::@field::_it\n          firstFragment: #F2\n          type: int?\n          getter: <testLibrary>::@extensionType::A::@getter::_it\n          declaringFormalParameter: <testLibrary>::@extensionType::A::@constructor::new::@formalParameter::_it\n      constructors\n        isExtensionTypeMember isOriginDeclaration isPrimary new\n          reference: <testLibrary>::@extensionType::A::@constructor::new\n          firstFragment: #F4\n          formalParameters\n            #E0 requiredPositional isDeclaring isFinal this._it\n              firstFragment: #F5\n              type: int?\n              field: <testLibrary>::@extensionType::A::@field::_it\n        isExtensionTypeMember isOriginDeclaration named\n          reference: <testLibrary>::@extensionType::A::@constructor::named\n          firstFragment: #F6\n          formalParameters\n            #E1 requiredNamed hasImplicitType isFinal this.it\n              firstFragment: #F7\n              type: int?\n              privateName: _it\n              field: <testLibrary>::@extensionType::A::@field::_it\n      getters\n        isExtensionTypeMember isOriginVariable _it\n          reference: <testLibrary>::@extensionType::A::@getter::_it\n          firstFragment: #F3\n          returnType: int?\n          variable: <testLibrary>::@extensionType::A::@field::_it\n"
+ }
+}

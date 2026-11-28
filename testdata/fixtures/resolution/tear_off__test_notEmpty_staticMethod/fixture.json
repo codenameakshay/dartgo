@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_inference/tear_off_test.dart",
+ "class": "TearOffTest",
+ "test": "test_notEmpty_staticMethod",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.functionReference('f;')",
+   "expected": "FunctionReference\n  function: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: C\n      element: <testLibrary>::@class::C\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: f\n      element: <testLibrary>::@class::C::@method::f\n      staticType: T Function<T>(T)\n    element: <testLibrary>::@class::C::@method::f\n    staticType: T Function<T>(T)\n  staticType: int Function(int)\n  typeArgumentTypes\n    int\n"
+  }
+ ]
+}

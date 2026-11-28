@@ -1,0 +1,29 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/ambiguous_extension_member_access_test.dart",
+ "class": "AmbiguousExtensionMemberAccessTest",
+ "test": "test_getter_getterStatic",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.propertyAccess('0.a')",
+   "expected": "PropertyAccess\n  target: IntegerLiteral\n    literal: 0\n    staticType: int\n  operator: .\n  propertyName: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@extension::E1::@getter::a\n    staticType: void\n  staticType: void\n"
+  }
+ ]
+}

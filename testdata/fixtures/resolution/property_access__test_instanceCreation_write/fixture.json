@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/property_access_test.dart",
+ "class": "PropertyAccessResolutionTest",
+ "test": "test_instanceCreation_write",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.assignment('foo = 1')",
+   "expected": "AssignmentExpression\n  leftHandSide: PropertyAccess\n    target: InstanceCreationExpression\n      constructorName: ConstructorName\n        type: NamedType\n          name: A\n          element: <testLibrary>::@class::A\n          type: A\n        element: <testLibrary>::@class::A::@constructor::new\n      argumentList: ArgumentList\n        leftParenthesis: (\n        rightParenthesis: )\n      staticType: A\n    operator: .\n    propertyName: SimpleIdentifier\n      token: foo\n      element: <null>\n      staticType: null\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 1\n    correspondingParameter: <testLibrary>::@class::A::@setter::foo::@formalParameter::value\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <testLibrary>::@class::A::@setter::foo\n  writeType: int\n  element: <null>\n  staticType: int\n"
+  }
+ ]
+}

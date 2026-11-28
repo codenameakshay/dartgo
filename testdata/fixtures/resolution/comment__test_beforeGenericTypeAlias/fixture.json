@@ -1,0 +1,39 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/comment_test.dart",
+ "class": "CommentResolutionTest_SimpleIdentifier",
+ "test": "test_beforeGenericTypeAlias",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.commentReference('T]')",
+   "expected": "CommentReference\n  expression: SimpleIdentifier\n    token: T\n    element: #E0 T\n    staticType: null\n"
+  },
+  {
+   "kind": "resolved",
+   "query": "result.findNode.commentReference('S]')",
+   "expected": "CommentReference\n  expression: SimpleIdentifier\n    token: S\n    element: #E0 S\n    staticType: null\n"
+  },
+  {
+   "kind": "resolved",
+   "query": "result.findNode.commentReference('p]')",
+   "expected": "CommentReference\n  expression: SimpleIdentifier\n    token: p\n    element: p@68\n    staticType: null\n"
+  }
+ ]
+}

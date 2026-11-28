@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/async_return_with_no_await_test.dart",
+ "class": "AsyncReturnWithNoAwait",
+ "test": "test_invalidType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:async_return_with_no_await",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 23,
+     "length": 7,
+     "code": "diag.undefinedIdentifier"
+    }
+   ]
+  }
+ }
+}

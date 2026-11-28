@@ -1,0 +1,40 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/parameter_assignments_test.dart",
+ "class": "ParameterAssignmentsTest",
+ "test": "test_function_positional_optional_assignedTwice",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:parameter_assignments",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 59,
+     "length": 2,
+     "code": "diag.deadNullAwareExpression"
+    },
+    {
+     "offset": 46,
+     "length": 15,
+     "code": "lint.parameter_assignments"
+    },
+    {
+     "offset": 59,
+     "length": 3,
+     "code": "diag.deadCode"
+    }
+   ]
+  }
+ }
+}

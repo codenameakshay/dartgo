@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_constructor_secondary_redirected_factory_named_imported",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      libraryImports\n        package:test/foo.dart\n      classes\n        #F1 class C (nameOffset:26) (firstTokenOffset:20) (offset:26)\n          element: <testLibrary>::@class::C\n          constructors\n            #F2 isComplete isFactory isOriginDeclaration isRedirecting new (nameOffset:<null>) (firstTokenOffset:32) (offset:40)\n              element: <testLibrary>::@class::C::@constructor::new\n              factoryKeywordOffset: 32\n              typeName: C\n              typeNameOffset: 40\n            #F3 isOriginDeclaration _ (nameOffset:59) (firstTokenOffset:57) (offset:59)\n              element: <testLibrary>::@class::C::@constructor::_\n              typeName: C\n              typeNameOffset: 57\n              periodOffset: 58\n  classes\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      constructors\n        isFactory isOriginDeclaration isRedirecting new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F2\n          redirectedConstructor: package:test/foo.dart::@class::D::@constructor::named\n        isOriginDeclaration _\n          reference: <testLibrary>::@class::C::@constructor::_\n          firstFragment: #F3\n"
+ }
+}

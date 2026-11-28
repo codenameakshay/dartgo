@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/dot_shorthand_property_access_test.dart",
+ "class": "DotShorthandPropertyAccessResolutionTest",
+ "test": "test_tearOff_constructor_generic",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleDotShorthandPropertyAccess",
+   "expected": "DotShorthandPropertyAccess\n  period: .\n  propertyName: SimpleIdentifier\n    token: new\n    element: <testLibrary>::@class::C::@constructor::new\n    staticType: C<T> Function(T)\n  isDotShorthand: true\n  correspondingParameter: <null>\n  staticType: C<T> Function(T)\n"
+  }
+ ]
+}

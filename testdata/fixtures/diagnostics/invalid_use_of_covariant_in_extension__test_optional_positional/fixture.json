@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_use_of_covariant_in_extension_test.dart",
+ "class": "InvalidUseOfCovariantInExtensionTest",
+ "test": "test_optional_positional",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 36,
+     "length": 9,
+     "code": "diag.invalidUseOfCovariantInExtension",
+     "message": "Can't have modifier 'covariant' in an extension."
+    }
+   ]
+  }
+ }
+}

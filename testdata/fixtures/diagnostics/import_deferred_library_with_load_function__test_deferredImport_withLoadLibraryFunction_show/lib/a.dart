@@ -1,0 +1,2 @@
+void loadLibrary() {}
+void f() {}

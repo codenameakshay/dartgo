@@ -1,0 +1,38 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invocation_of_non_function_expression_test.dart",
+ "class": "InvocationOfNonFunctionExpressionTest",
+ "test": "test_literal_int",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 13,
+     "length": 1,
+     "code": "diag.invocationOfNonFunctionExpression",
+     "message": "The expression doesn't evaluate to a function, so it can't be invoked."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleFunctionExpressionInvocation",
+   "expected": "FunctionExpressionInvocation\n  function: IntegerLiteral\n    literal: 3\n    staticType: int\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 5\n        correspondingParameter: <null>\n        staticType: int\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: InvalidType\n  staticType: InvalidType\n"
+  }
+ ]
+}

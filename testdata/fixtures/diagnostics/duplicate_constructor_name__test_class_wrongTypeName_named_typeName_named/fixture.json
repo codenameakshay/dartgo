@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/duplicate_constructor_name_test.dart",
+ "class": "DuplicateConstructorNameTest",
+ "test": "test_class_wrongTypeName_named_typeName_named",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 20,
+     "length": 1,
+     "code": "diag.invalidFactoryNameNotAClass",
+     "message": "The name of a factory constructor must be the same as the name of the immediately enclosing class."
+    }
+   ]
+  }
+ }
+}

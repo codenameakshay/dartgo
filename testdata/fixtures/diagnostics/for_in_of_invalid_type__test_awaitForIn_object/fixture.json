@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/for_in_of_invalid_type_test.dart",
+ "class": "ForInOfInvalidTypeTest",
+ "test": "test_awaitForIn_object",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 43,
+     "length": 1,
+     "code": "diag.forInOfInvalidType",
+     "message": "The type 'Object' used in the 'for' loop must implement 'Stream'."
+    }
+   ]
+  }
+ }
+}

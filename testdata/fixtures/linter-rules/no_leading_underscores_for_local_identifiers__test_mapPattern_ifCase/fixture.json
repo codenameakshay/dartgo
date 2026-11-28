@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/no_leading_underscores_for_local_identifiers_test.dart",
+ "class": "NoLeadingUnderscoresForLocalIdentifiersTest",
+ "test": "test_mapPattern_ifCase",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:no_leading_underscores_for_local_identifiers",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 37,
+     "length": 2,
+     "code": "lint.no_leading_underscores_for_local_identifiers"
+    }
+   ]
+  }
+ }
+}

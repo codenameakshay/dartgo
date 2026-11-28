@@ -1,0 +1,39 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_override_test.dart",
+ "class": "InvalidOverrideTest",
+ "test": "test_getter_overrides_external_field_final_invalid",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 78,
+     "length": 1,
+     "code": "diag.invalidOverride",
+     "message": "'B.x' ('num Function()') isn't a valid override of 'A.x' ('int Function()').",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 31,
+       "length": 1,
+       "message": "The member being overridden."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,44 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/constructor_field_initializer_test.dart",
+ "class": "ConstructorFieldInitializerResolutionTest",
+ "test": "test_invalid_notField_importPrefix",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 7,
+     "length": 12,
+     "code": "diag.unusedImport",
+     "message": "Unused import: 'dart:async'."
+    },
+    {
+     "offset": 44,
+     "length": 5,
+     "code": "diag.initializerForNonExistentField",
+     "message": "'x' isn't a field in the enclosing class."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleConstructorFieldInitializer",
+   "expected": "ConstructorFieldInitializer\n  fieldName: SimpleIdentifier\n    token: x\n    element: <null>\n    staticType: null\n  equals: =\n  expression: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@getter::a\n    staticType: int\n"
+  }
+ ]
+}

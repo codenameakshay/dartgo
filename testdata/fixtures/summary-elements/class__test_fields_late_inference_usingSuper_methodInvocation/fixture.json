@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_fields_late_inference_usingSuper_methodInvocation",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          constructors\n            #F2 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n          methods\n            #F3 isComplete isOriginDeclaration foo (nameOffset:16) (firstTokenOffset:12) (offset:16)\n              element: <testLibrary>::@class::A::@method::foo\n        #F4 hasExtendsClause class B (nameOffset:37) (firstTokenOffset:31) (offset:37)\n          element: <testLibrary>::@class::B\n          fields\n            #F5 hasImplicitType hasInitializer isLate isOriginDeclaration f (nameOffset:62) (firstTokenOffset:62) (offset:62)\n              element: <testLibrary>::@class::B::@field::f\n              inducedGetter: #F6\n              inducedSetter: #F7\n          constructors\n            #F8 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:37)\n              element: <testLibrary>::@class::B::@constructor::new\n              typeName: B\n          getters\n            #F6 isComplete isOriginVariable f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:62)\n              element: <testLibrary>::@class::B::@getter::f\n              inducingVariable: #F5\n          setters\n            #F7 isComplete isOriginVariable f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:62)\n              element: <testLibrary>::@class::B::@setter::f\n              inducingVariable: #F5\n              formalParameters\n                #F9 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:62)\n                  element: <testLibrary>::@class::B::@setter::f::@formalParameter::value\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F2\n      methods\n        isOriginDeclaration foo\n          reference: <testLibrary>::@class::A::@method::foo\n          firstFragment: #F3\n          returnType: int\n    hasNonFinalField isSimplyBounded class B\n      reference: <testLibrary>::@class::B\n      firstFragment: #F4\n      supertype: A\n      fields\n        hasImplicitType hasInitializer isLate isOriginDeclaration isTypeInferredFromInitializer f\n          reference: <testLibrary>::@class::B::@field::f\n          firstFragment: #F5\n          type: int\n          getter: <testLibrary>::@class::B::@getter::f\n          setter: <testLibrary>::@class::B::@setter::f\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::B::@constructor::new\n          firstFragment: #F8\n          superConstructor: <testLibrary>::@class::A::@constructor::new\n      getters\n        isOriginVariable f\n          reference: <testLibrary>::@class::B::@getter::f\n          firstFragment: #F6\n          returnType: int\n          variable: <testLibrary>::@class::B::@field::f\n      setters\n        isOriginVariable f\n          reference: <testLibrary>::@class::B::@setter::f\n          firstFragment: #F7\n          formalParameters\n            #E0 requiredPositional value\n              firstFragment: #F9\n              type: int\n          returnType: void\n          variable: <testLibrary>::@class::B::@field::f\n"
+ }
+}

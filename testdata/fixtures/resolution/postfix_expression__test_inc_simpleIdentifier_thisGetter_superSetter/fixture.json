@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/postfix_expression_test.dart",
+ "class": "PostfixExpressionResolutionTest",
+ "test": "test_inc_simpleIdentifier_thisGetter_superSetter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.postfix('x++')",
+   "expected": "PostfixExpression\n  operand: SimpleIdentifier\n    token: x\n    element: <null>\n    staticType: null\n  operator: ++\n  readElement: <testLibrary>::@class::B::@getter::x\n  readType: int\n  writeElement: <testLibrary>::@class::A::@setter::x\n  writeType: num\n  element: dart:core::@class::num::@method::+\n  staticType: int\n"
+  }
+ ]
+}

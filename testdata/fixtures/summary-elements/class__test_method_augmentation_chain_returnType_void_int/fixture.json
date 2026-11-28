@@ -1,0 +1,22 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_method_augmentation_chain_returnType_void_int",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {
+   "withConstructors": false
+  },
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          nextFragment: #F2\n          methods\n            #F3 isComplete isOriginDeclaration foo (nameOffset:17) (firstTokenOffset:12) (offset:17)\n              element: <testLibrary>::@class::A::@method::foo\n              nextFragment: #F4\n        #F2 isAugmentation class A (nameOffset:43) (firstTokenOffset:29) (offset:43)\n          element: <testLibrary>::@class::A\n          previousFragment: #F1\n          methods\n            #F4 isAugmentation isComplete isOriginDeclaration foo (nameOffset:61) (firstTokenOffset:49) (offset:61)\n              element: <testLibrary>::@class::A::@method::foo\n              previousFragment: #F3\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      methods\n        isOriginDeclaration foo\n          reference: <testLibrary>::@class::A::@method::foo\n          firstFragment: #F3\n          returnType: void\n"
+ }
+}

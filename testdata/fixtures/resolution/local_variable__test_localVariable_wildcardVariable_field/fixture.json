@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/local_variable_test.dart",
+ "class": "LocalVariableResolutionTest",
+ "test": "test_localVariable_wildcardVariable_field",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.simple('_;')",
+   "expected": "SimpleIdentifier\n  token: _\n  element: <testLibrary>::@class::C::@getter::_\n  staticType: int\n"
+  }
+ ]
+}

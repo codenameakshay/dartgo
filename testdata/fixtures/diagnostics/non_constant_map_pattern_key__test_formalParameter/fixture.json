@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/non_constant_map_pattern_key_test.dart",
+ "class": "NonConstantMapPatternKeyTest",
+ "test": "test_formalParameter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 33,
+     "length": 1,
+     "code": "diag.nonConstantMapPatternKey",
+     "message": "Key expressions in map patterns must be constants."
+    }
+   ]
+  }
+ }
+}

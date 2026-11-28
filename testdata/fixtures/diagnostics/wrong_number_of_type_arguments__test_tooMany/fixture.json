@@ -1,0 +1,38 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/wrong_number_of_type_arguments_test.dart",
+ "class": "WrongNumberOfTypeArgumentsTest_ExtensionType",
+ "test": "test_tooMany",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 39,
+     "length": 14,
+     "code": "diag.wrongNumberOfTypeArguments",
+     "message": "The type 'A' is declared with 1 type parameters, but 2 type arguments were given."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.namedType('A<int, String>')",
+   "expected": "NamedType\n  name: A\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n      NamedType\n        name: String\n        element: dart:core::@class::String\n        type: String\n    rightBracket: >\n  element: <testLibrary>::@extensionType::A\n  type: A<InvalidType>\n"
+  }
+ ]
+}

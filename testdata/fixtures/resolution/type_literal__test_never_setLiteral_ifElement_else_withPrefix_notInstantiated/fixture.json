@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_literal_test.dart",
+ "class": "TypeLiteralResolutionTest",
+ "test": "test_never_setLiteral_ifElement_else_withPrefix_notInstantiated",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.typeLiteral('Never}')",
+   "expected": "TypeLiteral\n  type: NamedType\n    importPrefix: ImportPrefixReference\n      name: core\n      period: .\n      element: <testLibraryFragment>::@prefix::core\n    name: Never\n    element: Never\n    type: Never\n  staticType: Type\n"
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_field_propagatedType_final_noDep_static",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class C (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::C\n          fields\n            #F2 hasImplicitType hasInitializer isFinal isOriginDeclaration isStatic x (nameOffset:25) (firstTokenOffset:25) (offset:25)\n              element: <testLibrary>::@class::C::@field::x\n              inducedGetter: #F3\n          constructors\n            #F4 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::C::@constructor::new\n              typeName: C\n          getters\n            #F3 isComplete isOriginVariable isStatic x (nameOffset:<null>) (firstTokenOffset:<null>) (offset:25)\n              element: <testLibrary>::@class::C::@getter::x\n              inducingVariable: #F2\n  classes\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      fields\n        hasImplicitType hasInitializer isFinal isOriginDeclaration isStatic isTypeInferredFromInitializer x\n          reference: <testLibrary>::@class::C::@field::x\n          firstFragment: #F2\n          type: int\n          getter: <testLibrary>::@class::C::@getter::x\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F4\n      getters\n        isOriginVariable isStatic x\n          reference: <testLibrary>::@class::C::@getter::x\n          firstFragment: #F3\n          returnType: int\n          variable: <testLibrary>::@class::C::@field::x\n"
+ }
+}

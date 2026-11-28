@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/property_access_test.dart",
+ "class": "PropertyAccessResolutionTest",
+ "test": "test_nullShorting_cascade",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleCascadeExpression",
+   "expected": "CascadeExpression\n  target: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@function::f::@formalParameter::a\n    staticType: A?\n  cascadeSections\n    PropertyAccess\n      operator: ?..\n      propertyName: SimpleIdentifier\n        token: foo\n        element: <testLibrary>::@class::A::@getter::foo\n        staticType: int\n      staticType: int\n    PropertyAccess\n      operator: ..\n      propertyName: SimpleIdentifier\n        token: bar\n        element: <testLibrary>::@class::A::@getter::bar\n        staticType: int\n      staticType: int\n  staticType: A?\n"
+  }
+ ]
+}

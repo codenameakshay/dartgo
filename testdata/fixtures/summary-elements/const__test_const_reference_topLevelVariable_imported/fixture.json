@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/const_test.dart",
+ "class": "ConstElementTest",
+ "test": "test_const_reference_topLevelVariable_imported",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      libraryImports\n        package:test/a.dart\n      topLevelVariables\n        #F1 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic B (nameOffset:24) (firstTokenOffset:24) (offset:24)\n          element: <testLibrary>::@topLevelVariable::B\n          initializer: expression_0\n            BinaryExpression\n              leftOperand: SimpleIdentifier\n                token: A @28\n                element: package:test/a.dart::@getter::A\n                staticType: int\n              operator: + @30\n              rightOperand: IntegerLiteral\n                literal: 2 @32\n                staticType: int\n              element: dart:core::@class::num::@method::+\n              staticInvokeType: num Function(num)\n              staticType: int\n          inducedGetter: #F2\n      getters\n        #F2 isComplete isOriginVariable isStatic B (nameOffset:<null>) (firstTokenOffset:<null>) (offset:24)\n          element: <testLibrary>::@getter::B\n          inducingVariable: #F1\n  topLevelVariables\n    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer B\n      reference: <testLibrary>::@topLevelVariable::B\n      firstFragment: #F1\n      type: int\n      constantInitializer\n        fragment: #F1\n        expression: expression_0\n      getter: <testLibrary>::@getter::B\n  getters\n    isOriginVariable isStatic B\n      reference: <testLibrary>::@getter::B\n      firstFragment: #F2\n      returnType: int\n      variable: <testLibrary>::@topLevelVariable::B\n"
+ }
+}

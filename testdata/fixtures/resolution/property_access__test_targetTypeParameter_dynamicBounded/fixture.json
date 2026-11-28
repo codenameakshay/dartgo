@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/property_access_test.dart",
+ "class": "PropertyAccessResolutionTest",
+ "test": "test_targetTypeParameter_dynamicBounded",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singlePropertyAccess",
+   "expected": "PropertyAccess\n  target: ParenthesizedExpression\n    leftParenthesis: (\n    expression: SimpleIdentifier\n      token: t\n      element: <testLibrary>::@class::A::@method::f::@formalParameter::t\n      staticType: T\n    rightParenthesis: )\n    staticType: T\n  operator: .\n  propertyName: SimpleIdentifier\n    token: foo\n    element: <null>\n    staticType: dynamic\n  staticType: dynamic\n"
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/library_export_test.dart",
+ "class": "ExportDirectiveResolutionTest",
+ "test": "test_inLibrary_combinators_show",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleExportDirective",
+   "expected": "ExportDirective\n  exportKeyword: export\n  uri: SimpleStringLiteral\n    literal: 'dart:math'\n  combinators\n    ShowCombinator\n      keyword: show\n      shownNames\n        SimpleIdentifier\n          token: Random\n          element: dart:math::@class::Random\n          staticType: null\n  semicolon: ;\n  libraryExport: LibraryExport\n    uri: DirectiveUriWithLibrary\n      uri: dart:math\n"
+  }
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/extension_type_test.dart",
+ "class": "ExtensionTypeElementTest",
+ "test": "test_extensionType_interfaces_implicitObjectQuestion",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {
+   "withConstructors": false
+  },
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      extensionTypes\n        #F1 extension type X (nameOffset:15) (firstTokenOffset:0) (offset:15)\n          element: <testLibrary>::@extensionType::X\n          fields\n            #F2 isFinal isOriginDeclaringFormalParameter it (nameOffset:<null>) (firstTokenOffset:<null>) (offset:15)\n              element: <testLibrary>::@extensionType::X::@field::it\n              inducedGetter: #F3\n          getters\n            #F3 isComplete isOriginVariable it (nameOffset:<null>) (firstTokenOffset:<null>) (offset:15)\n              element: <testLibrary>::@extensionType::X::@getter::it\n              inducingVariable: #F2\n  extensionTypes\n    isSimplyBounded extension type X\n      reference: <testLibrary>::@extensionType::X\n      firstFragment: #F1\n      representation: <testLibrary>::@extensionType::X::@field::it\n      primaryConstructor: <testLibrary>::@extensionType::X::@constructor::new\n      typeErasure: int?\n      fields\n        isFinal isOriginDeclaringFormalParameter it\n          reference: <testLibrary>::@extensionType::X::@field::it\n          firstFragment: #F2\n          type: int?\n          getter: <testLibrary>::@extensionType::X::@getter::it\n          declaringFormalParameter: <testLibrary>::@extensionType::X::@constructor::new::@formalParameter::it\n      getters\n        isExtensionTypeMember isOriginVariable it\n          reference: <testLibrary>::@extensionType::X::@getter::it\n          firstFragment: #F3\n          returnType: int?\n          variable: <testLibrary>::@extensionType::X::@field::it\n"
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/unnecessary_final_test.dart",
+ "class": "UnnecessaryFinalTest",
+ "test": "test_parameter_declaring_prePrimaryConstructors",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:unnecessary_final",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 23,
+     "length": 1,
+     "code": "diag.experimentNotEnabled"
+    },
+    {
+     "offset": 24,
+     "length": 5,
+     "code": "lint.unnecessary_final"
+    },
+    {
+     "offset": 36,
+     "length": 1,
+     "code": "diag.experimentNotEnabled"
+    }
+   ]
+  }
+ }
+}

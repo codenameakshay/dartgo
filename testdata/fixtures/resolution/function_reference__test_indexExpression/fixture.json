@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_reference_test.dart",
+ "class": "FunctionReferenceResolutionTest_genericFunctionInstantiation",
+ "test": "test_indexExpression",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.functionReference('f[0];')",
+   "expected": "FunctionReference\n  function: IndexExpression\n    target: SimpleIdentifier\n      token: f\n      element: <testLibrary>::@function::foo::@formalParameter::f\n      staticType: List<void Function<T>(T)>\n    leftBracket: [\n    index: IntegerLiteral\n      literal: 0\n      correspondingParameter: SubstitutedFormalParameterElementImpl\n        baseElement: dart:core::@class::List::@method::[]::@formalParameter::index\n        substitution: {E: void Function<T>(T)}\n      staticType: int\n    rightBracket: ]\n    element: SubstitutedMethodElementImpl\n      baseElement: dart:core::@class::List::@method::[]\n      substitution: {E: void Function<T>(T)}\n    staticType: void Function<T>(T)\n  staticType: void Function(int)\n  typeArgumentTypes\n    int\n"
+  }
+ ]
+}

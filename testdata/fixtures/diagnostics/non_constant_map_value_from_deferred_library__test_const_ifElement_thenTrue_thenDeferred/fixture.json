@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/non_constant_map_value_from_deferred_library_test.dart",
+ "class": "NonConstantMapValueFromDeferredLibraryTest",
+ "test": "test_const_ifElement_thenTrue_thenDeferred",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 87,
+     "length": 1,
+     "code": "diag.nonConstantMapValueFromDeferredLibrary",
+     "message": "Constant values from a deferred library can't be used as values in a 'const' map literal."
+    }
+   ]
+  }
+ }
+}

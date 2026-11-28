@@ -1,0 +1,53 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_override_test.dart",
+ "class": "InvalidOverrideTest",
+ "test": "test_setter_normalParamType_twoInterfaces_conflicting",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 125,
+     "length": 1,
+     "code": "diag.invalidOverrideSetter",
+     "message": "The setter 'B.s' ('void Function(double)') isn't a valid override of 'I.s' ('void Function(int)').",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 28,
+       "length": 1,
+       "message": "The setter being overridden."
+      }
+     ]
+    },
+    {
+     "offset": 125,
+     "length": 1,
+     "code": "diag.invalidOverrideSetter",
+     "message": "The setter 'B.s' ('void Function(double)') isn't a valid override of 'J.s' ('void Function(String)').",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 68,
+       "length": 1,
+       "message": "The setter being overridden."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

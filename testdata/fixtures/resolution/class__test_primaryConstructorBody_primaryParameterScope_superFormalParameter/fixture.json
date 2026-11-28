@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/class_test.dart",
+ "class": "ClassDeclarationResolutionTest",
+ "test": "test_primaryConstructorBody_primaryParameterScope_superFormalParameter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singlePrimaryConstructorBody",
+   "expected": "PrimaryConstructorBody\n  thisKeyword: this\n  body: BlockFunctionBody\n    block: Block\n      leftBracket: {\n      statements\n        ExpressionStatement\n          expression: SimpleIdentifier\n            token: a\n            element: <testLibrary>::@class::A::@getter::a\n            staticType: int\n          semicolon: ;\n        ExpressionStatement\n          expression: SimpleIdentifier\n            token: foo\n            element: <testLibrary>::@class::B::@method::foo\n            staticType: void Function()\n          semicolon: ;\n      rightBracket: }\n"
+  }
+ ]
+}

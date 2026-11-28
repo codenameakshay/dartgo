@@ -1,0 +1,3 @@
+void f() {
+  List.empty();
+}

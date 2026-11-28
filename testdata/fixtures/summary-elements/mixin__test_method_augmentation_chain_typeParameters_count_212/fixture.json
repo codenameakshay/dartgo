@@ -1,0 +1,22 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/mixin_test.dart",
+ "class": "MixinElementTest",
+ "test": "test_method_augmentation_chain_typeParameters_count_212",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {
+   "withConstructors": false
+  },
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      mixins\n        #F1 mixin A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@mixin::A\n          nextFragment: #F2\n          methods\n            #F3 isComplete isOriginDeclaration foo (nameOffset:17) (firstTokenOffset:12) (offset:17)\n              element: <testLibrary>::@mixin::A::@method::foo\n              nextFragment: #F4\n              typeParameters\n                #F5 T (nameOffset:21) (firstTokenOffset:21) (offset:21)\n                  element: #E0 T\n                  nextFragment: #F6\n                #F7 U (nameOffset:24) (firstTokenOffset:24) (offset:24)\n                  element: #E1 U\n                  nextFragment: #F8\n        #F2 isAugmentation mixin A (nameOffset:47) (firstTokenOffset:33) (offset:47)\n          element: <testLibrary>::@mixin::A\n          previousFragment: #F1\n          nextFragment: #F9\n          methods\n            #F4 isAugmentation isComplete isOriginDeclaration foo (nameOffset:66) (firstTokenOffset:53) (offset:66)\n              element: <testLibrary>::@mixin::A::@method::foo\n              previousFragment: #F3\n              nextFragment: #F10\n              typeParameters\n                #F6 T (nameOffset:70) (firstTokenOffset:70) (offset:70)\n                  element: #E0 T\n                  previousFragment: #F5\n                  nextFragment: #F11\n                #F8 isOriginOtherFragmentOfEnclosing U (nameOffset:<null>) (firstTokenOffset:<null>) (offset:66)\n                  element: #E1 U\n                  previousFragment: #F7\n                  nextFragment: #F12\n        #F9 isAugmentation mixin A (nameOffset:93) (firstTokenOffset:79) (offset:93)\n          element: <testLibrary>::@mixin::A\n          previousFragment: #F2\n          methods\n            #F10 isAugmentation isComplete isOriginDeclaration foo (nameOffset:112) (firstTokenOffset:99) (offset:112)\n              element: <testLibrary>::@mixin::A::@method::foo\n              previousFragment: #F4\n              typeParameters\n                #F11 T (nameOffset:116) (firstTokenOffset:116) (offset:116)\n                  element: #E0 T\n                  previousFragment: #F6\n                #F12 U (nameOffset:119) (firstTokenOffset:119) (offset:119)\n                  element: #E1 U\n                  previousFragment: #F8\n  mixins\n    isSimplyBounded mixin A\n      reference: <testLibrary>::@mixin::A\n      firstFragment: #F1\n      superclassConstraints\n        Object\n      methods\n        isOriginDeclaration foo\n          reference: <testLibrary>::@mixin::A::@method::foo\n          firstFragment: #F3\n          typeParameters\n            #E0 T\n              firstFragment: #F5\n            #E1 U\n              firstFragment: #F7\n          returnType: void\n"
+ }
+}

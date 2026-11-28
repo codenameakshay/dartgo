@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_classAlias_invalid_extendsMixin",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 isMixinApplication class A (nameOffset:32) (firstTokenOffset:26) (offset:32)\n          element: <testLibrary>::@class::A\n          constructors\n            #F2 isConst isOriginMixinApplication new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:32)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n      mixins\n        #F3 mixin M1 (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@mixin::M1\n        #F4 mixin M2 (nameOffset:19) (firstTokenOffset:13) (offset:19)\n          element: <testLibrary>::@mixin::M2\n  classes\n    isMixinApplication isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      supertype: Object\n      mixins\n        M2\n      constructors\n        isConst isOriginMixinApplication new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F2\n          constantInitializers\n            SuperConstructorInvocation\n              superKeyword: super @0\n              argumentList: ArgumentList\n                leftParenthesis: ( @0\n                rightParenthesis: ) @0\n              element: dart:core::@class::Object::@constructor::new\n  mixins\n    isSimplyBounded mixin M1\n      reference: <testLibrary>::@mixin::M1\n      firstFragment: #F3\n      superclassConstraints\n        Object\n    isSimplyBounded mixin M2\n      reference: <testLibrary>::@mixin::M2\n      firstFragment: #F4\n      superclassConstraints\n        Object\n"
+ }
+}

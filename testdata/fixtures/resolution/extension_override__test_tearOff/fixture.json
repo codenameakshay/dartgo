@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/extension_override_test.dart",
+ "class": "ExtensionOverrideResolutionTest",
+ "test": "test_tearOff",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.propertyAccess('E(c)')",
+   "expected": "PropertyAccess\n  target: ExtensionOverride\n    name: E\n    argumentList: ArgumentList\n      leftParenthesis: (\n      arguments\n        SimpleIdentifier\n          token: c\n          correspondingParameter: <null>\n          element: <testLibrary>::@function::f::@formalParameter::c\n          staticType: C\n      rightParenthesis: )\n    element: <testLibrary>::@extension::E\n    extendedType: C\n    staticType: null\n  operator: .\n  propertyName: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@extension::E::@method::a\n    staticType: void Function(int)\n  staticType: void Function(int)\n"
+  }
+ ]
+}

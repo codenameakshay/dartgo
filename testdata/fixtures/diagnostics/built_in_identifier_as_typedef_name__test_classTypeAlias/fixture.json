@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/built_in_identifier_as_typedef_name_test.dart",
+ "class": "BuiltInIdentifierAsTypedefNameTest",
+ "test": "test_classTypeAlias",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 28,
+     "length": 2,
+     "code": "diag.builtInIdentifierAsTypedefName",
+     "message": "The built-in identifier 'as' can't be used as a typedef name."
+    }
+   ]
+  }
+ }
+}

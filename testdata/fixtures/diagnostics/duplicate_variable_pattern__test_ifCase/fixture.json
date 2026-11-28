@@ -1,0 +1,46 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/duplicate_variable_pattern_test.dart",
+ "class": "DuplicateVariablePatternTest",
+ "test": "test_ifCase",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 42,
+     "length": 1,
+     "code": "diag.duplicateVariablePattern",
+     "message": "The variable 'a' is already defined in this pattern.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 33,
+       "length": 1,
+       "message": "The first definition of this name."
+      }
+     ]
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleIfStatement",
+   "expected": "IfStatement\n  ifKeyword: if\n  leftParenthesis: (\n  expression: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: int\n  caseClause: CaseClause\n    caseKeyword: case\n    guardedPattern: GuardedPattern\n      pattern: LogicalAndPattern\n        leftOperand: DeclaredVariablePattern\n          keyword: var\n          name: a\n          declaredFragment: isPublic a@33\n            element: hasImplicitType isPublic\n              type: int\n          matchedValueType: int\n        operator: &&\n        rightOperand: DeclaredVariablePattern\n          keyword: var\n          name: a\n          declaredFragment: isPublic a@42\n            element: hasImplicitType isPublic\n              type: int\n          matchedValueType: int\n        matchedValueType: int\n  rightParenthesis: )\n  thenStatement: Block\n    leftBracket: {\n    statements\n      ExpressionStatement\n        expression: SimpleIdentifier\n          token: a\n          element: a@33\n          staticType: int\n        semicolon: ;\n    rightBracket: }\n"
+  }
+ ]
+}

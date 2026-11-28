@@ -1,0 +1,1 @@
+var x = <num>{}.lookup('1');

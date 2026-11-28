@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/await_in_late_local_variable_initializer_test.dart",
+ "class": "AwaitInLateLocalVariableInitializerTest",
+ "test": "test_late_await",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 30,
+     "length": 5,
+     "code": "diag.awaitInLateLocalVariableInitializer",
+     "message": "The 'await' expression can't be used in a 'late' local variable's initializer."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_class_modifiers_sealed_induced_base_extends_base",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 isBase class A (nameOffset:11) (firstTokenOffset:0) (offset:11)\n          element: <testLibrary>::@class::A\n          constructors\n            #F2 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:11)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n        #F3 hasExtendsClause isSealed class B (nameOffset:30) (firstTokenOffset:17) (offset:30)\n          element: <testLibrary>::@class::B\n          constructors\n            #F4 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:30)\n              element: <testLibrary>::@class::B::@constructor::new\n              typeName: B\n  classes\n    isBase isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F2\n    isAbstract isBase isSealed isSimplyBounded class B\n      reference: <testLibrary>::@class::B\n      firstFragment: #F3\n      supertype: A\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::B::@constructor::new\n          firstFragment: #F4\n          superConstructor: <testLibrary>::@class::A::@constructor::new\n"
+ }
+}

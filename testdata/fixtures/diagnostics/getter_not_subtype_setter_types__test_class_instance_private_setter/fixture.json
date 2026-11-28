@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/getter_not_subtype_setter_types_test.dart",
+ "class": "_GetterNotSubtypeSetterTypesTest",
+ "test": "test_class_instance_private_setter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 48,
+     "length": 4,
+     "code": "diag.unusedElement",
+     "message": "The declaration '_foo' isn't referenced."
+    }
+   ]
+  }
+ }
+}

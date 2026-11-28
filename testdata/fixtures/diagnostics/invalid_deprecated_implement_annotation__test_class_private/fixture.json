@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_deprecated_implement_annotation_test.dart",
+ "class": "InvalidDeprecatedImplementAnnotationTest",
+ "test": "test_class_private",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 1,
+     "length": 20,
+     "code": "diag.invalidDeprecatedImplementAnnotation",
+     "message": "The annotation '@Deprecated.implement' can only be applied to implementable classes."
+    },
+    {
+     "offset": 30,
+     "length": 2,
+     "code": "diag.unusedElement",
+     "message": "The declaration '_C' isn't referenced."
+    }
+   ]
+  }
+ }
+}

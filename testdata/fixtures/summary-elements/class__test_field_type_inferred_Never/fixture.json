@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_field_type_inferred_Never",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class C (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::C\n          fields\n            #F2 hasImplicitType hasInitializer isOriginDeclaration a (nameOffset:16) (firstTokenOffset:16) (offset:16)\n              element: <testLibrary>::@class::C::@field::a\n              inducedGetter: #F3\n              inducedSetter: #F4\n          constructors\n            #F5 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::C::@constructor::new\n              typeName: C\n          getters\n            #F3 isComplete isOriginVariable a (nameOffset:<null>) (firstTokenOffset:<null>) (offset:16)\n              element: <testLibrary>::@class::C::@getter::a\n              inducingVariable: #F2\n          setters\n            #F4 isComplete isOriginVariable a (nameOffset:<null>) (firstTokenOffset:<null>) (offset:16)\n              element: <testLibrary>::@class::C::@setter::a\n              inducingVariable: #F2\n              formalParameters\n                #F6 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:16)\n                  element: <testLibrary>::@class::C::@setter::a::@formalParameter::value\n  classes\n    hasNonFinalField isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      fields\n        hasImplicitType hasInitializer isOriginDeclaration isTypeInferredFromInitializer a\n          reference: <testLibrary>::@class::C::@field::a\n          firstFragment: #F2\n          type: Never\n          getter: <testLibrary>::@class::C::@getter::a\n          setter: <testLibrary>::@class::C::@setter::a\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F5\n      getters\n        isOriginVariable a\n          reference: <testLibrary>::@class::C::@getter::a\n          firstFragment: #F3\n          returnType: Never\n          variable: <testLibrary>::@class::C::@field::a\n      setters\n        isOriginVariable a\n          reference: <testLibrary>::@class::C::@setter::a\n          firstFragment: #F4\n          formalParameters\n            #E0 requiredPositional value\n              firstFragment: #F6\n              type: Never\n          returnType: void\n          variable: <testLibrary>::@class::C::@field::a\n"
+ }
+}

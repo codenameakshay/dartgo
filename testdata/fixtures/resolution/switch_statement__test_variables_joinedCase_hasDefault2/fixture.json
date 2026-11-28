@@ -1,0 +1,56 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/switch_statement_test.dart",
+ "class": "SwitchStatementResolutionTest",
+ "test": "test_variables_joinedCase_hasDefault2",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 55,
+     "length": 4,
+     "code": "diag.deadCode",
+     "message": "Dead code."
+    },
+    {
+     "offset": 55,
+     "length": 4,
+     "code": "diag.unreachableSwitchCase",
+     "message": "This case is covered by the previous cases."
+    },
+    {
+     "offset": 71,
+     "length": 7,
+     "code": "diag.deadCode",
+     "message": "Dead code."
+    },
+    {
+     "offset": 86,
+     "length": 1,
+     "code": "diag.patternVariableSharedCaseScopeHasLabel",
+     "message": "The variable 'a' is not available because there is a label or 'default' case."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.switchStatement('switch')",
+   "expected": "SwitchStatement\n  switchKeyword: switch\n  leftParenthesis: (\n  expression: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: Object?\n  rightParenthesis: )\n  leftBracket: {\n  members\n    SwitchPatternCase\n      keyword: case\n      guardedPattern: GuardedPattern\n        pattern: DeclaredVariablePattern\n          keyword: var\n          name: a\n          declaredFragment: isPublic a@48\n            element: hasImplicitType isPublic\n              type: Object?\n          matchedValueType: Object?\n      colon: :\n    SwitchPatternCase\n      keyword: case\n      guardedPattern: GuardedPattern\n        pattern: DeclaredVariablePattern\n          keyword: var\n          name: a\n          declaredFragment: isPublic a@64\n            element: hasImplicitType isPublic\n              type: Object?\n          matchedValueType: Object?\n      colon: :\n    SwitchDefault\n      keyword: default\n      colon: :\n      statements\n        ExpressionStatement\n          expression: SimpleIdentifier\n            token: a\n            element: a@null\n            staticType: Object?\n          semicolon: ;\n  rightBracket: }\n"
+  }
+ ]
+}

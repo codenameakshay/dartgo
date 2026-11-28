@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/const_test.dart",
+ "class": "ConstElementTest",
+ "test": "test_const_invokeConstructor_generic_unnamed",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class C (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::C\n          typeParameters\n            #F2 K (nameOffset:8) (firstTokenOffset:8) (offset:8)\n              element: #E0 K\n            #F3 V (nameOffset:11) (firstTokenOffset:11) (offset:11)\n              element: #E1 V\n          constructors\n            #F4 isConst isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:18) (offset:24)\n              element: <testLibrary>::@class::C::@constructor::new\n              typeName: C\n              typeNameOffset: 24\n      topLevelVariables\n        #F5 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic V (nameOffset:38) (firstTokenOffset:38) (offset:38)\n          element: <testLibrary>::@topLevelVariable::V\n          initializer: expression_0\n            InstanceCreationExpression\n              keyword: const @42\n              constructorName: ConstructorName\n                type: NamedType\n                  name: C @48\n                  typeArguments: TypeArgumentList\n                    leftBracket: < @49\n                    arguments\n                      NamedType\n                        name: int @50\n                        element: dart:core::@class::int\n                        type: int\n                      NamedType\n                        name: String @55\n                        element: dart:core::@class::String\n                        type: String\n                    rightBracket: > @61\n                  element: <testLibrary>::@class::C\n                  type: C<int, String>\n                element: SubstitutedConstructorElementImpl\n                  baseElement: <testLibrary>::@class::C::@constructor::new\n                  substitution: {K: int, V: String}\n              argumentList: ArgumentList\n                leftParenthesis: ( @62\n                rightParenthesis: ) @63\n              staticType: C<int, String>\n          inducedGetter: #F6\n      getters\n        #F6 isComplete isOriginVariable isStatic V (nameOffset:<null>) (firstTokenOffset:<null>) (offset:38)\n          element: <testLibrary>::@getter::V\n          inducingVariable: #F5\n  classes\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      typeParameters\n        #E0 K\n          firstFragment: #F2\n        #E1 V\n          firstFragment: #F3\n      constructors\n        hasEnclosingTypeParameterReference isConst isOriginDeclaration new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F4\n  topLevelVariables\n    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer V\n      reference: <testLibrary>::@topLevelVariable::V\n      firstFragment: #F5\n      type: C<int, String>\n      constantInitializer\n        fragment: #F5\n        expression: expression_0\n      getter: <testLibrary>::@getter::V\n  getters\n    isOriginVariable isStatic V\n      reference: <testLibrary>::@getter::V\n      firstFragment: #F6\n      returnType: C<int, String>\n      variable: <testLibrary>::@topLevelVariable::V\n"
+ }
+}

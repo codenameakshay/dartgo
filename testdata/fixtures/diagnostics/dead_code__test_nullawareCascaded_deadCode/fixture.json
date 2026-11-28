@@ -1,0 +1,28 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/dead_code_test.dart",
+ "class": "DeadCodeTest_AnonymousMethodsExperiment",
+ "test": "test_nullawareCascaded_deadCode",
+ "language": null,
+ "experiments": [
+  "anonymous-methods"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 17,
+     "length": 8,
+     "code": "diag.deadCode",
+     "message": "Dead code."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/unnecessary_nan_comparison_test.dart",
+ "class": "UnnecessaryNanComparisonTest",
+ "test": "test_notEqual_nanFirst",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 21,
+     "length": 13,
+     "code": "diag.unnecessaryNanComparisonTrue",
+     "message": "A double can't equal 'double.nan', so the condition is always 'true'."
+    }
+   ]
+  }
+ }
+}

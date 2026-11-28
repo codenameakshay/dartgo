@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/simple_identifier_test.dart",
+ "class": "SimpleIdentifierResolutionTest",
+ "test": "test_inExtension_onRecordType_positional_2_unresolved",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 48,
+     "length": 2,
+     "code": "diag.undefinedIdentifier",
+     "message": "Undefined name '$3'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.simple(r'$3;')",
+   "expected": "SimpleIdentifier\n  token: $3\n  element: <null>\n  staticType: InvalidType\n"
+  }
+ ]
+}

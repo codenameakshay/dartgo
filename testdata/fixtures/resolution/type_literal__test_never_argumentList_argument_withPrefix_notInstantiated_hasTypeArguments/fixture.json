@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_literal_test.dart",
+ "class": "TypeLiteralResolutionTest",
+ "test": "test_never_argumentList_argument_withPrefix_notInstantiated_hasTypeArguments",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.functionReference('Never<core.int>)')",
+   "expected": "FunctionReference\n  function: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: core\n      element: <testLibraryFragment>::@prefix::core\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: Never\n      element: Never\n      staticType: InvalidType\n    element: Never\n    staticType: InvalidType\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        importPrefix: ImportPrefixReference\n          name: core\n          period: .\n          element: <testLibraryFragment>::@prefix::core\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  correspondingParameter: <testLibrary>::@function::f::@formalParameter::x\n  staticType: InvalidType\n"
+  }
+ ]
+}

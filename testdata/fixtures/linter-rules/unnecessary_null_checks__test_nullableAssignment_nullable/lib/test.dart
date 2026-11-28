@@ -1,0 +1,3 @@
+void f(int? v, int? p) {
+  v ??= p!;
+}

@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/constant_pattern_test.dart",
+ "class": "ConstantPatternResolutionTest",
+ "test": "test_expression_setLiteral",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleGuardedPattern.pattern",
+   "expected": "ConstantPattern\n  constKeyword: const\n  expression: SetOrMapLiteral\n    leftBracket: {\n    elements\n      IntegerLiteral\n        literal: 0\n        staticType: int\n      IntegerLiteral\n        literal: 1\n        staticType: int\n    rightBracket: }\n    isMap: false\n    staticType: Set<int>\n  matchedValueType: dynamic\n"
+  }
+ ]
+}

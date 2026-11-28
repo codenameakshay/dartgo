@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/argument_type_not_assignable_test.dart",
+ "class": "ArgumentTypeNotAssignableTest",
+ "test": "test_binary_eqEq_covariantParameterType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 88,
+     "length": 1,
+     "code": "diag.argumentTypeNotAssignable",
+     "message": "The argument type 'int' can't be assigned to the parameter type 'A?'."
+    },
+    {
+     "offset": 99,
+     "length": 1,
+     "code": "diag.argumentTypeNotAssignable",
+     "message": "The argument type 'int' can't be assigned to the parameter type 'A?'."
+    }
+   ]
+  }
+ }
+}

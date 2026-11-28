@@ -1,0 +1,44 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "AssignmentExpressionResolutionTest",
+ "test": "test_notLValue_prefixIncrement_simple",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 25,
+     "length": 3,
+     "code": "diag.missingAssignableSelector",
+     "message": "Missing selector such as '.identifier' or '[0]'."
+    },
+    {
+     "offset": 25,
+     "length": 3,
+     "code": "diag.illegalAssignmentToNonAssignable",
+     "message": "Illegal assignment to non-assignable expression."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.assignment('= y')",
+   "expected": "AssignmentExpression\n  leftHandSide: PrefixExpression\n    operator: ++\n    operand: SimpleIdentifier\n      token: x\n      element: <testLibrary>::@function::f::@formalParameter::x\n      staticType: null\n    readElement: <testLibrary>::@function::f::@formalParameter::x\n    readType: num\n    writeElement: <testLibrary>::@function::f::@formalParameter::x\n    writeType: num\n    element: dart:core::@class::num::@method::+\n    staticType: num\n  operator: =\n  rightHandSide: SimpleIdentifier\n    token: y\n    correspondingParameter: <null>\n    element: <testLibrary>::@function::f::@formalParameter::y\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <null>\n  writeType: InvalidType\n  element: <null>\n  staticType: int\n"
+  }
+ ]
+}

@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/switch_expression_test.dart",
+ "class": "SwitchExpressionResolutionTest",
+ "test": "test_location_topLevel",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleSwitchExpression",
+   "expected": "SwitchExpression\n  switchKeyword: switch\n  leftParenthesis: (\n  expression: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@getter::a\n    staticType: num\n  rightParenthesis: )\n  leftBracket: {\n  cases\n    SwitchExpressionCase\n      guardedPattern: GuardedPattern\n        pattern: ObjectPattern\n          type: NamedType\n            name: int\n            element: dart:core::@class::int\n            type: int\n          leftParenthesis: (\n          fields\n            PatternField\n              name: PatternFieldName\n                colon: :\n              pattern: DeclaredVariablePattern\n                keyword: var\n                name: isEven\n                declaredFragment: isPublic isEven@46\n                  element: hasImplicitType isPublic\n                    type: bool\n                matchedValueType: bool\n              element: dart:core::@class::int::@getter::isEven\n          rightParenthesis: )\n          matchedValueType: num\n        whenClause: WhenClause\n          whenKeyword: when\n          expression: SimpleIdentifier\n            token: isEven\n            element: isEven@46\n            staticType: bool\n      arrow: =>\n      expression: IntegerLiteral\n        literal: 1\n        staticType: int\n    SwitchExpressionCase\n      guardedPattern: GuardedPattern\n        pattern: WildcardPattern\n          name: _\n          matchedValueType: num\n      arrow: =>\n      expression: IntegerLiteral\n        literal: 0\n        staticType: int\n  rightBracket: }\n  staticType: int\n"
+  }
+ ]
+}

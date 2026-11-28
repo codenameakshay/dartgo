@@ -1,0 +1,44 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/record_pattern_test.dart",
+ "class": "RecordPatternResolutionTest",
+ "test": "test_recordType_sameShape_named_noName_constant",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 48,
+     "length": 5,
+     "code": "diag.patternNeverMatchesValueType",
+     "message": "The matched value type '({int foo})' can never match the required type '(Object?,)'."
+    },
+    {
+     "offset": 49,
+     "length": 3,
+     "code": "diag.missingNamedPatternFieldName",
+     "message": "The getter name is not specified explicitly, and the pattern is not a variable."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleGuardedPattern.pattern",
+   "expected": "RecordPattern\n  leftParenthesis: (\n  fields\n    PatternField\n      name: PatternFieldName\n        colon: :\n      pattern: ConstantPattern\n        expression: IntegerLiteral\n          literal: 0\n          staticType: int\n        matchedValueType: Object?\n      element: <null>\n  rightParenthesis: )\n  matchedValueType: ({int foo})\n"
+  }
+ ]
+}

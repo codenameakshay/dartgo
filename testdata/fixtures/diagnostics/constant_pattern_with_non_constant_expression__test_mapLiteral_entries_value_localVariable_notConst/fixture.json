@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/constant_pattern_with_non_constant_expression_test.dart",
+ "class": "ConstantPatternWithNonConstantExpressionTest",
+ "test": "test_mapLiteral_entries_value_localVariable_notConst",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 50,
+     "length": 1,
+     "code": "diag.constantPatternWithNonConstantExpression",
+     "message": "The expression of a constant pattern must be a valid constant."
+    }
+   ]
+  }
+ }
+}

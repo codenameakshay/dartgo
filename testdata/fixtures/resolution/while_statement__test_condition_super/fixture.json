@@ -1,0 +1,44 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/while_statement_test.dart",
+ "class": "WhileStatementResolutionTest",
+ "test": "test_condition_super",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 34,
+     "length": 5,
+     "code": "diag.missingAssignableSelector",
+     "message": "Missing selector such as '.identifier' or '[0]'."
+    },
+    {
+     "offset": 34,
+     "length": 5,
+     "code": "diag.nonBoolCondition",
+     "message": "Conditions must have a static type of 'bool'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleWhileStatement",
+   "expected": "WhileStatement\n  whileKeyword: while\n  leftParenthesis: (\n  condition: SuperExpression\n    superKeyword: super\n    staticType: A\n  rightParenthesis: )\n  body: Block\n    leftBracket: {\n    rightBracket: }\n"
+  }
+ ]
+}

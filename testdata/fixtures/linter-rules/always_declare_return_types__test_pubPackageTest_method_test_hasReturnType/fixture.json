@@ -1,0 +1,22 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/always_declare_return_types_test.dart",
+ "class": "AlwaysDeclareReturnTypesTest",
+ "test": "test_pubPackageTest_method_test_hasReturnType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:always_declare_return_types",
+  "checkedFiles": [
+   "test/test.dart"
+  ],
+  "expected": {}
+ }
+}

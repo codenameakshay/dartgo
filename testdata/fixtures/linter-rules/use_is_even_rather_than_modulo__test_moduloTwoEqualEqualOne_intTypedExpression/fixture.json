@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/use_is_even_rather_than_modulo_test.dart",
+ "class": "UseIsEvenRatherThanModuloTest",
+ "test": "test_moduloTwoEqualEqualOne_intTypedExpression",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:use_is_even_rather_than_modulo",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 19,
+     "length": 10,
+     "code": "lint.use_is_even_rather_than_modulo"
+    }
+   ]
+  }
+ }
+}

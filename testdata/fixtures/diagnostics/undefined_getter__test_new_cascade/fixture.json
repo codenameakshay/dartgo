@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/undefined_getter_test.dart",
+ "class": "UndefinedGetterTest",
+ "test": "test_new_cascade",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 27,
+     "length": 3,
+     "code": "diag.undefinedGetter",
+     "message": "The getter 'new' isn't defined for the type 'C?'."
+    }
+   ]
+  }
+ }
+}

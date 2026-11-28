@@ -1,0 +1,22 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_type_alias_test.dart",
+ "class": "FunctionTypeAliasResolutionTest",
+ "test": "test_type_element",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.namedType('G<int>')",
+   "expected": "NamedType\n  name: G\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  element: <testLibrary>::@typeAlias::G\n  type: int Function()\n    alias: <testLibrary>::@typeAlias::G\n      typeArguments\n        int\n"
+  }
+ ]
+}

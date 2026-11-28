@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/library_import_test.dart",
+ "class": "LibraryImportElementTest",
+ "test": "test_import_invalidUri_metadata",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  metadata\n    Annotation\n      atSign: @ @0\n      name: SimpleIdentifier\n        token: foo @1\n        element: <null>\n        staticType: null\n      element: <null>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      libraryImports\n        relativeUri 'ht:'\n          metadata\n            Annotation\n              atSign: @ @0\n              name: SimpleIdentifier\n                token: foo @1\n                element: <null>\n                staticType: null\n              element: <null>\n"
+ }
+}

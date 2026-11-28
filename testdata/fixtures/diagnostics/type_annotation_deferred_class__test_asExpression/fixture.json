@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/type_annotation_deferred_class_test.dart",
+ "class": "TypeAnnotationDeferredClassTest",
+ "test": "test_asExpression",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 62,
+     "length": 3,
+     "code": "diag.typeAnnotationDeferredClass",
+     "message": "The deferred type 'a.A' can't be used in a declaration, cast, or type test."
+    }
+   ]
+  }
+ }
+}

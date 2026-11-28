@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_noReceiver_parameter_call_nullAware",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodInvocation('call(1)')",
+   "expected": "MethodInvocation\n  target: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@getter::foo\n    staticType: double Function(int)?\n  operator: ?.\n  methodName: SimpleIdentifier\n    token: call\n    element: <null>\n    staticType: dynamic\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 1\n        correspondingParameter: <null-name>@null\n        staticType: int\n    rightParenthesis: )\n  staticInvokeType: double Function(int)\n  staticType: double?\n"
+  }
+ ]
+}

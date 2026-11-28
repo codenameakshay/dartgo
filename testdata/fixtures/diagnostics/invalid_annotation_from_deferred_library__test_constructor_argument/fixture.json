@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_annotation_from_deferred_library_test.dart",
+ "class": "InvalidAnnotationFromDeferredLibraryTest",
+ "test": "test_constructor_argument",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 81,
+     "length": 1,
+     "code": "diag.invalidAnnotationConstantValueFromDeferredLibrary",
+     "message": "Constant values from a deferred library can't be used in annotations."
+    }
+   ]
+  }
+ }
+}

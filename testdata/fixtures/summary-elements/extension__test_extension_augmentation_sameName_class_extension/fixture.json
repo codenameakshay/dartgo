@@ -1,0 +1,22 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/extension_test.dart",
+ "class": "ExtensionElementTest",
+ "test": "test_extension_augmentation_sameName_class_extension",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {
+   "withConstructors": false
+  },
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 isAugmentation class A (nameOffset:37) (firstTokenOffset:23) (offset:37)\n          element: <testLibrary>::@class::A\n      extensions\n        #F2 extension A (nameOffset:10) (firstTokenOffset:0) (offset:10)\n          element: <testLibrary>::@extension::A\n        #F3 isAugmentation extension A (nameOffset:61) (firstTokenOffset:43) (offset:61)\n          element: <testLibrary>::@extension::A#1\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      previousFragmentOfDifferentKind: #F2\n  extensions\n    extension A\n      reference: <testLibrary>::@extension::A\n      firstFragment: #F2\n      extendedType: int\n      onDeclaration: dart:core::@class::int\n    extension A\n      reference: <testLibrary>::@extension::A#1\n      firstFragment: #F3\n      previousFragmentOfDifferentKind: #F1\n      extendedType: InvalidType\n      onDeclaration: <null>\n"
+ }
+}

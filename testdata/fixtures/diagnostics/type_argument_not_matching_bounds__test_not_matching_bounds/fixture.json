@@ -1,0 +1,39 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/type_argument_not_matching_bounds_test.dart",
+ "class": "TypeArgumentNotMatchingBoundsTest",
+ "test": "test_not_matching_bounds",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 1,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 65,
+     "length": 3,
+     "code": "diag.typeArgumentNotMatchingBounds",
+     "message": "'Foo<dynamic>' doesn't conform to the bound 'Foo<Foo<dynamic>>' of the type parameter 'T'.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 65,
+       "length": 3,
+       "message": "The raw type was instantiated as 'Bar<Foo<dynamic>>', and is not regular-bounded."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

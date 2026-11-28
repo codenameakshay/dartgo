@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/const_test.dart",
+ "class": "ConstElementTest",
+ "test": "test_const_length_ofTopLevelVariable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      topLevelVariables\n        #F1 hasInitializer isConst isOriginDeclaration isStatic S (nameOffset:13) (firstTokenOffset:13) (offset:13)\n          element: <testLibrary>::@topLevelVariable::S\n          initializer: expression_0\n            SimpleStringLiteral\n              literal: 'abc' @17\n          inducedGetter: #F2\n        #F3 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic v (nameOffset:30) (firstTokenOffset:30) (offset:30)\n          element: <testLibrary>::@topLevelVariable::v\n          initializer: expression_1\n            PrefixedIdentifier\n              prefix: SimpleIdentifier\n                token: S @34\n                element: <testLibrary>::@getter::S\n                staticType: String\n              period: . @35\n              identifier: SimpleIdentifier\n                token: length @36\n                element: dart:core::@class::String::@getter::length\n                staticType: int\n              element: dart:core::@class::String::@getter::length\n              staticType: int\n          inducedGetter: #F4\n      getters\n        #F2 isComplete isOriginVariable isStatic S (nameOffset:<null>) (firstTokenOffset:<null>) (offset:13)\n          element: <testLibrary>::@getter::S\n          inducingVariable: #F1\n        #F4 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:30)\n          element: <testLibrary>::@getter::v\n          inducingVariable: #F3\n  topLevelVariables\n    hasInitializer isConst isOriginDeclaration isStatic S\n      reference: <testLibrary>::@topLevelVariable::S\n      firstFragment: #F1\n      type: String\n      constantInitializer\n        fragment: #F1\n        expression: expression_0\n      getter: <testLibrary>::@getter::S\n    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer v\n      reference: <testLibrary>::@topLevelVariable::v\n      firstFragment: #F3\n      type: int\n      constantInitializer\n        fragment: #F3\n        expression: expression_1\n      getter: <testLibrary>::@getter::v\n  getters\n    isOriginVariable isStatic S\n      reference: <testLibrary>::@getter::S\n      firstFragment: #F2\n      returnType: String\n      variable: <testLibrary>::@topLevelVariable::S\n    isOriginVariable isStatic v\n      reference: <testLibrary>::@getter::v\n      firstFragment: #F4\n      returnType: int\n      variable: <testLibrary>::@topLevelVariable::v\n"
+ }
+}

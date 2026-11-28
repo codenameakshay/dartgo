@@ -1,0 +1,49 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/comment_test.dart",
+ "class": "CommentResolutionTest_SimpleIdentifier",
+ "test": "test_docImport_newKeyword",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 42,
+     "length": 3,
+     "code": "diag.deprecatedNewInCommentReference",
+     "message": "Using the 'new' keyword in a comment reference is deprecated."
+    },
+    {
+     "offset": 53,
+     "length": 3,
+     "code": "diag.deprecatedNewInCommentReference",
+     "message": "Using the 'new' keyword in a comment reference is deprecated."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.commentReference('A]')",
+   "expected": "CommentReference\n  newKeyword: new\n  expression: SimpleIdentifier\n    token: A\n    element: package:test/foo.dart::@class::A::@constructor::new\n    staticType: null\n"
+  },
+  {
+   "kind": "resolved",
+   "query": "result.findNode.commentReference('A.named]')",
+   "expected": "CommentReference\n  newKeyword: new\n  expression: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: A\n      element: package:test/foo.dart::@class::A\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: named\n      element: package:test/foo.dart::@class::A::@constructor::named\n      staticType: null\n    element: package:test/foo.dart::@class::A::@constructor::named\n    staticType: null\n"
+  }
+ ]
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/undefined_annotation_test.dart",
+ "class": "UndefinedAnnotationTest",
+ "test": "test_unresolved_invocation",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 0,
+     "length": 13,
+     "code": "diag.undefinedAnnotation",
+     "message": "Undefined name 'Unresolved' used as an annotation."
+    }
+   ]
+  }
+ }
+}

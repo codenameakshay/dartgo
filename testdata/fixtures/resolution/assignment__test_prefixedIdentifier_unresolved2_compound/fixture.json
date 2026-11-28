@@ -1,0 +1,44 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "AssignmentExpressionResolutionTest",
+ "test": "test_prefixedIdentifier_unresolved2_compound",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 27,
+     "length": 1,
+     "code": "diag.undefinedGetter",
+     "message": "The getter 'b' isn't defined for the type 'int'."
+    },
+    {
+     "offset": 27,
+     "length": 1,
+     "code": "diag.undefinedSetter",
+     "message": "The setter 'b' isn't defined for the type 'int'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.assignment('a.b += c')",
+   "expected": "AssignmentExpression\n  leftHandSide: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: a\n      element: <testLibrary>::@function::f::@formalParameter::a\n      staticType: int\n    period: .\n    identifier: SimpleIdentifier\n      token: b\n      element: <null>\n      staticType: null\n    element: <null>\n    staticType: null\n  operator: +=\n  rightHandSide: SimpleIdentifier\n    token: c\n    correspondingParameter: <null>\n    element: <testLibrary>::@function::f::@formalParameter::c\n    staticType: int\n  readElement: <null>\n  readType: InvalidType\n  writeElement: <null>\n  writeType: InvalidType\n  element: <null>\n  staticType: InvalidType\n"
+  }
+ ]
+}

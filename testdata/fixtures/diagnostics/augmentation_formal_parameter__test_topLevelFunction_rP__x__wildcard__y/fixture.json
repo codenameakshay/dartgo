@@ -1,0 +1,39 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/augmentation_formal_parameter_test.dart",
+ "class": "AugmentationFormalParameterNameTest",
+ "test": "test_topLevelFunction_rP__x__wildcard__y",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 57,
+     "length": 1,
+     "code": "diag.augmentationPositionalFormalParameterName",
+     "message": "The parameter name 'y' must either match the name 'x' from a preceding declaration or be '_'.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 11,
+       "length": 1,
+       "message": "The preceding declaration is here."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

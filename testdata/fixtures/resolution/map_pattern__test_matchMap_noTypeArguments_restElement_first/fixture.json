@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/map_pattern_test.dart",
+ "class": "MapPatternResolutionTest",
+ "test": "test_matchMap_noTypeArguments_restElement_first",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 43,
+     "length": 3,
+     "code": "diag.restElementInMapPattern",
+     "message": "A map pattern can't contain a rest pattern."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleGuardedPattern.pattern",
+   "expected": "MapPattern\n  leftBracket: {\n  elements\n    RestPatternElement\n      operator: ...\n    MapPatternEntry\n      key: IntegerLiteral\n        literal: 0\n        staticType: int\n      separator: :\n      value: ConstantPattern\n        expression: SimpleStringLiteral\n          literal: ''\n        matchedValueType: String\n  rightBracket: }\n  matchedValueType: Map<int, String>\n  requiredType: Map<int, String>\n"
+  }
+ ]
+}

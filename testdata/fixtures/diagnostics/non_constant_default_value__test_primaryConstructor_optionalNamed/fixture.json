@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/non_constant_default_value_test.dart",
+ "class": "NonConstantDefaultValueTest",
+ "test": "test_primaryConstructor_optionalNamed",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 28,
+     "length": 1,
+     "code": "diag.nonConstantDefaultValue",
+     "message": "The default value of an optional parameter must be constant."
+    }
+   ]
+  }
+ }
+}

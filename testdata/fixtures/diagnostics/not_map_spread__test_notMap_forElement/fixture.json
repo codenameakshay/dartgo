@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/not_map_spread_test.dart",
+ "class": "NotMapSpreadTest",
+ "test": "test_notMap_forElement",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 39,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'i' isn't used."
+    },
+    {
+     "offset": 51,
+     "length": 1,
+     "code": "diag.notMapSpread",
+     "message": "Spread elements in map literals must implement 'Map'."
+    }
+   ]
+  }
+ }
+}

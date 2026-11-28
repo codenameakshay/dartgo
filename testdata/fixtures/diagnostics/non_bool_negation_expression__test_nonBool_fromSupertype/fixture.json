@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/non_bool_negation_expression_test.dart",
+ "class": "NonBoolNegationExpressionTest",
+ "test": "test_nonBool_fromSupertype",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 17,
+     "length": 1,
+     "code": "diag.nonBoolNegationExpression",
+     "message": "A negation operand must have a static type of 'bool'."
+    }
+   ]
+  }
+ }
+}

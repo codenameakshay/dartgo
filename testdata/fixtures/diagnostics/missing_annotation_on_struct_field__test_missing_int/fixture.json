@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/missing_annotation_on_struct_field_test.dart",
+ "class": "MissingAnnotationOnStructFieldTest",
+ "test": "test_missing_int",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 61,
+     "length": 3,
+     "code": "diag.missingAnnotationOnStructField",
+     "message": "Fields of type 'int' in a subclass of 'Struct' must have an annotation indicating the native type."
+    }
+   ]
+  }
+ }
+}

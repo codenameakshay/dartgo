@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/deferred_import_of_extension_test.dart",
+ "class": "DeferredImportOfExtensionTest",
+ "test": "test_deferredImport_withExtensions",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 7,
+     "length": 10,
+     "code": "diag.deferredImportOfExtension",
+     "message": "Deferred library imports must hide all extension declarations."
+    }
+   ]
+  }
+ }
+}

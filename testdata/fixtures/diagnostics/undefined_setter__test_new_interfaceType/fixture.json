@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/undefined_setter_test.dart",
+ "class": "UndefinedSetterTest",
+ "test": "test_new_interfaceType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 22,
+     "length": 3,
+     "code": "diag.undefinedSetter",
+     "message": "The setter 'new' isn't defined for the type 'C'."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/unused_element_test.dart",
+ "class": "UnusedElementTest",
+ "test": "test_publicEnum_privateStaticGetter_notUsed",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 31,
+     "length": 4,
+     "code": "diag.unusedElement",
+     "message": "The declaration '_foo' isn't referenced."
+    }
+   ]
+  }
+ }
+}

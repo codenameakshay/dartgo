@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_inference/logical_boolean_expressions_test.dart",
+ "class": "LogicalAndTest",
+ "test": "test_downward",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleBinaryExpression",
+   "expected": "BinaryExpression\n  leftOperand: MethodInvocation\n    methodName: SimpleIdentifier\n      token: a\n      element: <testLibrary>::@function::a\n      staticType: T Function<T>()\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    staticInvokeType: bool Function()\n    staticType: bool\n    typeArgumentTypes\n      bool\n  operator: &&\n  rightOperand: FunctionExpressionInvocation\n    function: SimpleIdentifier\n      token: b\n      element: <testLibrary>::@function::f::@formalParameter::b\n      staticType: dynamic\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    element: <null>\n    staticInvokeType: dynamic\n    staticType: dynamic\n  element: <null>\n  staticInvokeType: null\n  staticType: bool\n"
+  }
+ ]
+}

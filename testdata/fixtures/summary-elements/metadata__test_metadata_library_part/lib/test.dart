@@ -1,0 +1,2 @@
+@deprecated
+part 'a.dart';

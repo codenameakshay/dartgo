@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/ffi_async_callback_test.dart",
+ "class": "FfiNativeCallableListenersMustReturnVoid",
+ "test": "test_NativeCallable_listener_mustBeASubtype",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 103,
+     "length": 1,
+     "code": "diag.mustBeASubtype",
+     "message": "The type 'void Function(int)' must be a subtype of 'Void Function(Double)' for 'NativeCallable'."
+    }
+   ]
+  }
+ }
+}

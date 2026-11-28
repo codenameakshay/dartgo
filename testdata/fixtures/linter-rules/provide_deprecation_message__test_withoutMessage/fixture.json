@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/provide_deprecation_message_test.dart",
+ "class": "ProvideDeprecationMessageTest",
+ "test": "test_withoutMessage",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:provide_deprecation_message",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 0,
+     "length": 11,
+     "code": "lint.provide_deprecation_message"
+    }
+   ]
+  }
+ }
+}

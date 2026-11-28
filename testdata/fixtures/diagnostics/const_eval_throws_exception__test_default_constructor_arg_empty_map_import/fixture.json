@@ -1,0 +1,40 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/const_eval_throws_exception_test.dart",
+ "class": "ConstEvalThrowsExceptionTest",
+ "test": "test_default_constructor_arg_empty_map_import",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/other.dart",
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/other.dart": [
+    {
+     "offset": 97,
+     "length": 7,
+     "code": "diag.unnecessaryNullComparisonNeverNullTrue",
+     "message": "The operand can't be 'null', so the condition is always 'true'."
+    }
+   ],
+   "lib/test.dart": [
+    {
+     "offset": 37,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'c' isn't used."
+    }
+   ]
+  }
+ }
+}

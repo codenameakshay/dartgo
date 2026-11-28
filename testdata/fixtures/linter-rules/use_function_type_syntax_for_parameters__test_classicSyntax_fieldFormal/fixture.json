@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/use_function_type_syntax_for_parameters_test.dart",
+ "class": "UseFunctionTypeSyntaxForParametersTest",
+ "test": "test_classicSyntax_fieldFormal",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:use_function_type_syntax_for_parameters",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 14,
+     "length": 18,
+     "code": "lint.use_function_type_syntax_for_parameters"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/non_constant_map_key_from_deferred_library_test.dart",
+ "class": "NonConstantMapKeyFromDeferredLibraryTest",
+ "test": "test_const_topLevel_deferred_nested",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 51,
+     "length": 1,
+     "code": "diag.nonConstantMapKeyFromDeferredLibrary",
+     "message": "Constant values from a deferred library can't be used as keys in a 'const' map literal."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/super_formal_parameter_test.dart",
+ "class": "SuperFormalParameterResolutionTest",
+ "test": "test_functionTyped",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.superFormalParameter('super.')",
+   "expected": "SuperFormalParameter\n  type: NamedType\n    name: T\n    element: #E0 T\n    type: T\n  superKeyword: super\n  period: .\n  name: a\n  functionTypedSuffix: FunctionTypedFormalParameterSuffix\n    typeParameters: TypeParameterList\n      leftBracket: <\n      typeParameters\n        TypeParameter\n          name: T\n          declaredFragment: <testLibraryFragment> T@62\n            defaultType: null\n      rightBracket: >\n    formalParameters: FormalParameterList\n      leftParenthesis: (\n      parameter: RegularFormalParameter\n        type: NamedType\n          name: int\n          element: dart:core::@class::int\n          type: int\n        name: b\n        declaredFragment: <testLibraryFragment> b@69\n          element: isPublic\n            type: int\n      rightParenthesis: )\n  declaredFragment: <testLibraryFragment> a@60\n    element: isFinal isPublic\n      type: T Function<T>(int)\n"
+  }
+ ]
+}

@@ -1,0 +1,3 @@
+bar() {
+  prefix.foo<int>;
+}

@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/top_level_variable_test.dart",
+ "class": "TopLevelVariableElementTest",
+ "test": "test_variable_propagatedType_final_dep_inPart",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  name: lib\n  fragments\n    #F0 <testLibraryFragment> (nameOffset:<null>) (firstTokenOffset:0) (offset:8)\n      element: <testLibrary>\n      nextFragment: #F1\n      parts\n        part_0\n          uri: package:test/a.dart\n          partKeywordOffset: 14\n          unit: #F1\n      topLevelVariables\n        #F2 hasImplicitType hasInitializer isFinal isOriginDeclaration isStatic b (nameOffset:36) (firstTokenOffset:36) (offset:36)\n          element: <testLibrary>::@topLevelVariable::b\n          inducedGetter: #F3\n      getters\n        #F3 isComplete isOriginVariable isStatic b (nameOffset:<null>) (firstTokenOffset:<null>) (offset:36)\n          element: <testLibrary>::@getter::b\n          inducingVariable: #F2\n    #F1 package:test/a.dart\n      element: <testLibrary>\n      enclosingFragment: #F0\n      previousFragment: #F0\n      topLevelVariables\n        #F4 hasImplicitType hasInitializer isFinal isOriginDeclaration isStatic a (nameOffset:19) (firstTokenOffset:19) (offset:19)\n          element: <testLibrary>::@topLevelVariable::a\n          inducedGetter: #F5\n      getters\n        #F5 isComplete isOriginVariable isStatic a (nameOffset:<null>) (firstTokenOffset:<null>) (offset:19)\n          element: <testLibrary>::@getter::a\n          inducingVariable: #F4\n  topLevelVariables\n    hasImplicitType hasInitializer isFinal isOriginDeclaration isStatic isTypeInferredFromInitializer b\n      reference: <testLibrary>::@topLevelVariable::b\n      firstFragment: #F2\n      type: double\n      getter: <testLibrary>::@getter::b\n    hasImplicitType hasInitializer isFinal isOriginDeclaration isStatic isTypeInferredFromInitializer a\n      reference: <testLibrary>::@topLevelVariable::a\n      firstFragment: #F4\n      type: int\n      getter: <testLibrary>::@getter::a\n  getters\n    isOriginVariable isStatic b\n      reference: <testLibrary>::@getter::b\n      firstFragment: #F3\n      returnType: double\n      variable: <testLibrary>::@topLevelVariable::b\n    isOriginVariable isStatic a\n      reference: <testLibrary>::@getter::a\n      firstFragment: #F5\n      returnType: int\n      variable: <testLibrary>::@topLevelVariable::a\n"
+ }
+}

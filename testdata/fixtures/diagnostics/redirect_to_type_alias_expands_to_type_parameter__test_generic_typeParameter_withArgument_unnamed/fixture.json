@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/redirect_to_type_alias_expands_to_type_parameter_test.dart",
+ "class": "RedirectTypeAliasExpandsToTypeParameterTest",
+ "test": "test_generic_typeParameter_withArgument_unnamed",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 70,
+     "length": 1,
+     "code": "diag.redirectToTypeAliasExpandsToTypeParameter",
+     "message": "A redirecting constructor can't redirect to a type alias that expands to a type parameter."
+    }
+   ]
+  }
+ }
+}

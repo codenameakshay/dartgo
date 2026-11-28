@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/types_test.dart",
+ "class": "TypesElementTest",
+ "test": "test_instantiateToBounds_genericTypeAlias_simple",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      typeAliases\n        #F1 F (nameOffset:8) (firstTokenOffset:0) (offset:8)\n          element: <testLibrary>::@typeAlias::F\n          typeParameters\n            #F2 T (nameOffset:10) (firstTokenOffset:10) (offset:10)\n              element: #E0 T\n      topLevelVariables\n        #F3 isOriginDeclaration isStatic f (nameOffset:49) (firstTokenOffset:49) (offset:49)\n          element: <testLibrary>::@topLevelVariable::f\n          inducedGetter: #F4\n          inducedSetter: #F5\n      getters\n        #F4 isComplete isOriginVariable isStatic f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:49)\n          element: <testLibrary>::@getter::f\n          inducingVariable: #F3\n      setters\n        #F5 isComplete isOriginVariable isStatic f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:49)\n          element: <testLibrary>::@setter::f\n          inducingVariable: #F3\n          formalParameters\n            #F6 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:49)\n              element: <testLibrary>::@setter::f::@formalParameter::value\n  typeAliases\n    isSimplyBounded F\n      reference: <testLibrary>::@typeAlias::F\n      firstFragment: #F1\n      typeParameters\n        #E0 T\n          firstFragment: #F2\n          bound: num\n      aliasedType: S Function<S>(T)\n  topLevelVariables\n    isOriginDeclaration isStatic f\n      reference: <testLibrary>::@topLevelVariable::f\n      firstFragment: #F3\n      type: S Function<S>(num)\n        alias: <testLibrary>::@typeAlias::F\n          typeArguments\n            num\n      getter: <testLibrary>::@getter::f\n      setter: <testLibrary>::@setter::f\n  getters\n    isOriginVariable isStatic f\n      reference: <testLibrary>::@getter::f\n      firstFragment: #F4\n      returnType: S Function<S>(num)\n        alias: <testLibrary>::@typeAlias::F\n          typeArguments\n            num\n      variable: <testLibrary>::@topLevelVariable::f\n  setters\n    isOriginVariable isStatic f\n      reference: <testLibrary>::@setter::f\n      firstFragment: #F5\n      formalParameters\n        #E1 requiredPositional value\n          firstFragment: #F6\n          type: S Function<S>(num)\n            alias: <testLibrary>::@typeAlias::F\n              typeArguments\n                num\n      returnType: void\n      variable: <testLibrary>::@topLevelVariable::f\n"
+ }
+}

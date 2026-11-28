@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/constructor_field_initializer_test.dart",
+ "class": "ConstructorFieldInitializerResolutionTest",
+ "test": "test_functionExpressionInvocation_expressionBody",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleConstructorFieldInitializer",
+   "expected": "ConstructorFieldInitializer\n  fieldName: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@class::A::@field::x\n    staticType: null\n  equals: =\n  expression: FunctionExpressionInvocation\n    function: ParenthesizedExpression\n      leftParenthesis: (\n      expression: FunctionExpression\n        parameters: FormalParameterList\n          leftParenthesis: (\n          rightParenthesis: )\n        body: ExpressionFunctionBody\n          functionDefinition: =>\n          expression: BinaryExpression\n            leftOperand: SimpleIdentifier\n              token: a\n              element: <testLibrary>::@class::A::@constructor::new::@formalParameter::a\n              staticType: int\n            operator: +\n            rightOperand: IntegerLiteral\n              literal: 1\n              correspondingParameter: dart:core::@class::num::@method::+::@formalParameter::other\n              staticType: int\n            element: dart:core::@class::num::@method::+\n            staticInvokeType: num Function(num)\n            staticType: int\n        declaredFragment: <testLibraryFragment> null@null\n          element: null@null\n            type: int Function()\n        staticType: int Function()\n      rightParenthesis: )\n      staticType: int Function()\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    element: <null>\n    staticInvokeType: int Function()\n    staticType: int\n"
+  }
+ ]
+}

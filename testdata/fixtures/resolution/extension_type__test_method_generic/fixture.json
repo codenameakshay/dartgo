@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/extension_type_test.dart",
+ "class": "ExtensionTypeResolutionTest",
+ "test": "test_method_generic",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleMethodDeclaration",
+   "expected": "MethodDeclaration\n  returnType: NamedType\n    name: void\n    element: <null>\n    type: void\n  name: foo\n  typeParameters: TypeParameterList\n    leftBracket: <\n    typeParameters\n      TypeParameter\n        name: U\n        declaredFragment: <testLibraryFragment> U@41\n          defaultType: dynamic\n    rightBracket: >\n  parameters: FormalParameterList\n    leftParenthesis: (\n    parameter: RegularFormalParameter\n      type: NamedType\n        name: T\n        element: #E0 T\n        type: T\n      name: t\n      declaredFragment: <testLibraryFragment> t@46\n        element: isPublic\n          type: T\n    parameter: RegularFormalParameter\n      type: NamedType\n        name: U\n        element: #E1 U\n        type: U\n      name: u\n      declaredFragment: <testLibraryFragment> u@51\n        element: isPublic\n          type: U\n    rightParenthesis: )\n  body: BlockFunctionBody\n    block: Block\n      leftBracket: {\n      statements\n        ExpressionStatement\n          expression: TypeLiteral\n            type: NamedType\n              name: T\n              element: #E0 T\n              type: T\n            staticType: Type\n          semicolon: ;\n        ExpressionStatement\n          expression: TypeLiteral\n            type: NamedType\n              name: U\n              element: #E1 U\n              type: U\n            staticType: Type\n          semicolon: ;\n      rightBracket: }\n  declaredFragment: <testLibraryFragment> foo@37\n    element: <testLibrary>::@extensionType::A::@method::foo\n      type: void Function<U>(T, U)\n"
+  }
+ ]
+}

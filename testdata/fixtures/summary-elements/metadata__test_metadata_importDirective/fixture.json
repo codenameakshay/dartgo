@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/metadata_test.dart",
+ "class": "MetadataElementTest",
+ "test": "test_metadata_importDirective",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  metadata\n    Annotation\n      atSign: @ @0\n      name: SimpleIdentifier\n        token: a @1\n        element: <testLibrary>::@getter::a\n        staticType: null\n      element: <testLibrary>::@getter::a\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      libraryImports\n        package:test/foo.dart\n          metadata\n            Annotation\n              atSign: @ @0\n              name: SimpleIdentifier\n                token: a @1\n                element: <testLibrary>::@getter::a\n                staticType: null\n              element: <testLibrary>::@getter::a\n      topLevelVariables\n        #F1 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic a (nameOffset:29) (firstTokenOffset:29) (offset:29)\n          element: <testLibrary>::@topLevelVariable::a\n          initializer: expression_0\n            IntegerLiteral\n              literal: 0 @33\n              staticType: int\n          inducedGetter: #F2\n      getters\n        #F2 isComplete isOriginVariable isStatic a (nameOffset:<null>) (firstTokenOffset:<null>) (offset:29)\n          element: <testLibrary>::@getter::a\n          inducingVariable: #F1\n  topLevelVariables\n    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer a\n      reference: <testLibrary>::@topLevelVariable::a\n      firstFragment: #F1\n      type: int\n      constantInitializer\n        fragment: #F1\n        expression: expression_0\n      getter: <testLibrary>::@getter::a\n  getters\n    isOriginVariable isStatic a\n      reference: <testLibrary>::@getter::a\n      firstFragment: #F2\n      returnType: int\n      variable: <testLibrary>::@topLevelVariable::a\n"
+ }
+}

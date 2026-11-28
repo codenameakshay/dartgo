@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/no_default_super_constructor_test.dart",
+ "class": "NoDefaultSuperConstructorTest",
+ "test": "test_super_requiredPositional_subclass_implicit",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 30,
+     "length": 1,
+     "code": "diag.noDefaultSuperConstructorImplicit",
+     "message": "The superclass 'A' doesn't have a zero argument constructor."
+    }
+   ]
+  }
+ }
+}

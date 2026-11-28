@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_inference/logical_boolean_expressions_test.dart",
+ "class": "LogicalOrTest",
+ "test": "test_upward",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleBinaryExpression",
+   "expected": "BinaryExpression\n  leftOperand: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@function::f::@formalParameter::a\n    staticType: bool\n  operator: ||\n  rightOperand: SimpleIdentifier\n    token: b\n    correspondingParameter: <null>\n    element: <testLibrary>::@function::f::@formalParameter::b\n    staticType: bool\n  element: <null>\n  staticInvokeType: null\n  staticType: bool\n"
+  }
+ ]
+}

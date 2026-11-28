@@ -1,0 +1,43 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/use_of_nullable_value_test.dart",
+ "class": "UncheckedUseOfNullableValueTest",
+ "test": "test_assignment_eq_propertyAccess3_short1",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 104,
+     "length": 1,
+     "code": "diag.uncheckedPropertyAccessOfNullableValue",
+     "message": "The property 'x' can't be unconditionally accessed because the receiver can be 'null'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.assignment('x = 1')",
+   "expected": "AssignmentExpression\n  leftHandSide: PropertyAccess\n    target: PrefixedIdentifier\n      prefix: SimpleIdentifier\n        token: b\n        element: <testLibrary>::@function::m::@formalParameter::b\n        staticType: B\n      period: .\n      identifier: SimpleIdentifier\n        token: a\n        element: <testLibrary>::@class::B::@getter::a\n        staticType: A?\n      element: <testLibrary>::@class::B::@getter::a\n      staticType: A?\n    operator: ?.\n    propertyName: SimpleIdentifier\n      token: x\n      element: <null>\n      staticType: null\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 1\n    correspondingParameter: <testLibrary>::@class::A::@setter::x::@formalParameter::value\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <testLibrary>::@class::A::@setter::x\n  writeType: int\n  element: <null>\n  staticType: int?\n"
+  },
+  {
+   "kind": "resolved",
+   "query": "result.findNode.assignment('x = 2')",
+   "expected": "AssignmentExpression\n  leftHandSide: PropertyAccess\n    target: PrefixedIdentifier\n      prefix: SimpleIdentifier\n        token: b\n        element: <testLibrary>::@function::m::@formalParameter::b\n        staticType: B\n      period: .\n      identifier: SimpleIdentifier\n        token: a\n        element: <testLibrary>::@class::B::@getter::a\n        staticType: A?\n      element: <testLibrary>::@class::B::@getter::a\n      staticType: A?\n    operator: .\n    propertyName: SimpleIdentifier\n      token: x\n      element: <null>\n      staticType: null\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 2\n    correspondingParameter: <testLibrary>::@class::A::@setter::x::@formalParameter::value\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <testLibrary>::@class::A::@setter::x\n  writeType: int\n  element: <null>\n  staticType: int\n"
+  }
+ ]
+}

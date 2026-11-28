@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/types_test.dart",
+ "class": "TypesElementTest",
+ "test": "test_type_dynamic",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      topLevelVariables\n        #F1 isOriginDeclaration isStatic d (nameOffset:8) (firstTokenOffset:8) (offset:8)\n          element: <testLibrary>::@topLevelVariable::d\n          inducedGetter: #F2\n          inducedSetter: #F3\n      getters\n        #F2 isComplete isOriginVariable isStatic d (nameOffset:<null>) (firstTokenOffset:<null>) (offset:8)\n          element: <testLibrary>::@getter::d\n          inducingVariable: #F1\n      setters\n        #F3 isComplete isOriginVariable isStatic d (nameOffset:<null>) (firstTokenOffset:<null>) (offset:8)\n          element: <testLibrary>::@setter::d\n          inducingVariable: #F1\n          formalParameters\n            #F4 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:8)\n              element: <testLibrary>::@setter::d::@formalParameter::value\n  topLevelVariables\n    isOriginDeclaration isStatic d\n      reference: <testLibrary>::@topLevelVariable::d\n      firstFragment: #F1\n      type: dynamic\n      getter: <testLibrary>::@getter::d\n      setter: <testLibrary>::@setter::d\n  getters\n    isOriginVariable isStatic d\n      reference: <testLibrary>::@getter::d\n      firstFragment: #F2\n      returnType: dynamic\n      variable: <testLibrary>::@topLevelVariable::d\n  setters\n    isOriginVariable isStatic d\n      reference: <testLibrary>::@setter::d\n      firstFragment: #F3\n      formalParameters\n        #E0 requiredPositional value\n          firstFragment: #F4\n          type: dynamic\n      returnType: void\n      variable: <testLibrary>::@topLevelVariable::d\n"
+ }
+}

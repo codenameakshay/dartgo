@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/if_statement_test.dart",
+ "class": "IfStatementResolutionTest",
+ "test": "test_rewrite_caseClause_pattern",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.ifStatement('if (x')",
+   "expected": "IfStatement\n  ifKeyword: if\n  leftParenthesis: (\n  expression: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: dynamic\n  caseClause: CaseClause\n    caseKeyword: case\n    guardedPattern: GuardedPattern\n      pattern: ConstantPattern\n        constKeyword: const\n        expression: InstanceCreationExpression\n          constructorName: ConstructorName\n            type: NamedType\n              name: A\n              element: <testLibrary>::@class::A\n              type: A\n            element: <testLibrary>::@class::A::@constructor::new\n          argumentList: ArgumentList\n            leftParenthesis: (\n            rightParenthesis: )\n          staticType: A\n        matchedValueType: dynamic\n  rightParenthesis: )\n  thenStatement: Block\n    leftBracket: {\n    rightBracket: }\n"
+  }
+ ]
+}

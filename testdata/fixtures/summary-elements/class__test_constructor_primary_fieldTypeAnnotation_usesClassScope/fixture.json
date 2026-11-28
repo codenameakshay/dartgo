@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_constructor_primary_fieldTypeAnnotation_usesClassScope",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          fields\n            #F2 isOriginDeclaration field (nameOffset:22) (firstTokenOffset:22) (offset:22)\n              element: <testLibrary>::@class::A::@field::field\n              inducedGetter: #F3\n              inducedSetter: #F4\n          constructors\n            #F5 isComplete isOriginDeclaration isPrimary new (nameOffset:<null>) (firstTokenOffset:6) (offset:6)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n              typeNameOffset: 6\n              formalParameters\n                #F6 requiredPositional isOriginDeclaration A (nameOffset:12) (firstTokenOffset:8) (offset:12)\n                  element: <testLibrary>::@class::A::@constructor::new::@formalParameter::A\n          getters\n            #F3 isComplete isOriginVariable field (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)\n              element: <testLibrary>::@class::A::@getter::field\n              inducingVariable: #F2\n          setters\n            #F4 isComplete isOriginVariable field (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)\n              element: <testLibrary>::@class::A::@setter::field\n              inducingVariable: #F2\n              formalParameters\n                #F7 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)\n                  element: <testLibrary>::@class::A::@setter::field::@formalParameter::value\n  classes\n    hasNonFinalField isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      fields\n        isOriginDeclaration field\n          reference: <testLibrary>::@class::A::@field::field\n          firstFragment: #F2\n          type: A?\n          getter: <testLibrary>::@class::A::@getter::field\n          setter: <testLibrary>::@class::A::@setter::field\n      constructors\n        isOriginDeclaration isPrimary new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F5\n          formalParameters\n            #E0 requiredPositional A\n              firstFragment: #F6\n              type: int\n      getters\n        isOriginVariable field\n          reference: <testLibrary>::@class::A::@getter::field\n          firstFragment: #F3\n          returnType: A?\n          variable: <testLibrary>::@class::A::@field::field\n      setters\n        isOriginVariable field\n          reference: <testLibrary>::@class::A::@setter::field\n          firstFragment: #F4\n          formalParameters\n            #E1 requiredPositional value\n              firstFragment: #F7\n              type: A?\n          returnType: void\n          variable: <testLibrary>::@class::A::@field::field\n"
+ }
+}

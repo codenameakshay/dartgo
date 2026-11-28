@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/top_level_variable_test.dart",
+ "class": "TopLevelVariableResolutionTest",
+ "test": "test_initializer_contextType_dontUseInferredType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 108,
+     "length": 6,
+     "code": "diag.uncheckedPropertyAccessOfNullableValue",
+     "message": "The property 'length' can't be unconditionally accessed because the receiver can be 'null'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.variableDeclaration('x =')",
+   "expected": "VariableDeclaration\n  name: x\n  equals: =\n  initializer: MethodInvocation\n    methodName: SimpleIdentifier\n      token: f\n      element: <testLibrary>::@function::f\n      staticType: T? Function<T>(T Function(), int Function(T))\n    argumentList: ArgumentList\n      leftParenthesis: (\n      arguments\n        SimpleIdentifier\n          token: g\n          correspondingParameter: SubstitutedFormalParameterElementImpl\n            baseElement: <testLibrary>::@function::f::@formalParameter::a\n            substitution: {T: String}\n          element: <testLibrary>::@function::g\n          staticType: String Function()\n        FunctionExpression\n          parameters: FormalParameterList\n            leftParenthesis: (\n            parameter: RegularFormalParameter\n              name: z\n              declaredFragment: <testLibraryFragment> z@100\n                element: hasImplicitType isPublic\n                  type: Object?\n            rightParenthesis: )\n          body: ExpressionFunctionBody\n            functionDefinition: =>\n            expression: PrefixedIdentifier\n              prefix: SimpleIdentifier\n                token: z\n                element: z@100\n                staticType: Object?\n              period: .\n              identifier: SimpleIdentifier\n                token: length\n                element: <null>\n                staticType: InvalidType\n              element: <null>\n              staticType: InvalidType\n          declaredFragment: <testLibraryFragment> null@null\n            element: null@null\n              type: InvalidType Function(Object?)\n          correspondingParameter: SubstitutedFormalParameterElementImpl\n            baseElement: <testLibrary>::@function::f::@formalParameter::b\n            substitution: {T: String}\n          staticType: InvalidType Function(Object?)\n      rightParenthesis: )\n    staticInvokeType: String? Function(String Function(), int Function(String))\n    staticType: String?\n    typeArgumentTypes\n      String\n  declaredFragment: <testLibraryFragment> x@90\n"
+  }
+ ]
+}

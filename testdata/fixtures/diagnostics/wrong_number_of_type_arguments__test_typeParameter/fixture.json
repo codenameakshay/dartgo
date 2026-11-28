@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/wrong_number_of_type_arguments_test.dart",
+ "class": "WrongNumberOfTypeArgumentsTest",
+ "test": "test_typeParameter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 20,
+     "length": 6,
+     "code": "diag.wrongNumberOfTypeArguments",
+     "message": "The type 'T' is declared with 0 type parameters, but 1 type arguments were given."
+    }
+   ]
+  }
+ }
+}

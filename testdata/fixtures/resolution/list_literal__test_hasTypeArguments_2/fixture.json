@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/list_literal_test.dart",
+ "class": "ListLiteralResolutionTest",
+ "test": "test_hasTypeArguments_2",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 13,
+     "length": 13,
+     "code": "diag.expectedOneListTypeArguments",
+     "message": "List literals require one type argument or none, but 2 found."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleListLiteral",
+   "expected": "ListLiteral\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n      NamedType\n        name: double\n        element: dart:core::@class::double\n        type: double\n    rightBracket: >\n  leftBracket: [\n  rightBracket: ]\n  staticType: List<dynamic>\n"
+  }
+ ]
+}

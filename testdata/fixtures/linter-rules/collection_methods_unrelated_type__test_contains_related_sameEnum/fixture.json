@@ -1,0 +1,25 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/collection_methods_unrelated_type_test.dart",
+ "class": "CollectionMethodsUnrelatedTypeIterableTest",
+ "test": "test_contains_related_sameEnum",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "packages": [
+  "protobuf"
+ ],
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:collection_methods_unrelated_type",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/simplify_variable_pattern_test.dart",
+ "class": "SimplifyVariablePatternTest",
+ "test": "test_typeParameter_typeParameterBounded",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:simplify_variable_pattern",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 60,
+     "length": 8,
+     "code": "lint.simplify_variable_pattern"
+    }
+   ]
+  }
+ }
+}

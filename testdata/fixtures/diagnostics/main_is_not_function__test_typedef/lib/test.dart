@@ -1,0 +1,1 @@
+typedef main = void Function();

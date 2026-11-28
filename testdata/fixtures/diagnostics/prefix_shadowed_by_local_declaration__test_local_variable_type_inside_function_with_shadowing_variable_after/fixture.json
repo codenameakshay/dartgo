@@ -1,0 +1,51 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/prefix_shadowed_by_local_declaration_test.dart",
+ "class": "PrefixShadowedByLocalDeclarationTest",
+ "test": "test_local_variable_type_inside_function_with_shadowing_variable_after",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 7,
+     "length": 12,
+     "code": "diag.unusedImport",
+     "message": "Unused import: 'dart:async'."
+    },
+    {
+     "offset": 34,
+     "length": 1,
+     "code": "diag.prefixShadowedByLocalDeclaration",
+     "message": "The prefix 'a' can't be used here because it's shadowed by a local declaration."
+    },
+    {
+     "offset": 34,
+     "length": 1,
+     "code": "diag.referencedBeforeDeclaration",
+     "message": "Local variable 'a' can't be referenced before it is declared.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 60,
+       "length": 1,
+       "message": "The declaration of 'a' is here."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

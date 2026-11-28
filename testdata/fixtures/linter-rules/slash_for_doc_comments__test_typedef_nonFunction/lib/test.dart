@@ -1,0 +1,2 @@
+/** T */
+typedef T = Object;

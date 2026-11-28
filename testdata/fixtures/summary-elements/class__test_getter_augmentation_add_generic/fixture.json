@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_getter_augmentation_add_generic",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          nextFragment: #F2\n          typeParameters\n            #F3 T (nameOffset:8) (firstTokenOffset:8) (offset:8)\n              element: #E0 T\n              nextFragment: #F4\n          fields\n            #F5 isOriginGetterSetter foo1 (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::A::@field::foo1\n          constructors\n            #F6 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n          getters\n            #F7 isAbstract isOriginDeclaration foo1 (nameOffset:21) (firstTokenOffset:15) (offset:21)\n              element: <testLibrary>::@class::A::@getter::foo1\n        #F2 isAugmentation class A (nameOffset:44) (firstTokenOffset:30) (offset:44)\n          element: <testLibrary>::@class::A\n          previousFragment: #F1\n          typeParameters\n            #F4 T (nameOffset:46) (firstTokenOffset:46) (offset:46)\n              element: #E0 T\n              previousFragment: #F3\n          fields\n            #F8 isOriginGetterSetter foo2 (nameOffset:<null>) (firstTokenOffset:<null>) (offset:44)\n              element: <testLibrary>::@class::A::@field::foo2\n          getters\n            #F9 isAbstract isOriginDeclaration foo2 (nameOffset:59) (firstTokenOffset:53) (offset:59)\n              element: <testLibrary>::@class::A::@getter::foo2\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      typeParameters\n        #E0 T\n          firstFragment: #F3\n      fields\n        hasEnclosingTypeParameterReference isOriginGetterSetter foo1\n          reference: <testLibrary>::@class::A::@field::foo1\n          firstFragment: #F5\n          type: T\n          getter: <testLibrary>::@class::A::@getter::foo1\n        hasEnclosingTypeParameterReference isOriginGetterSetter foo2\n          reference: <testLibrary>::@class::A::@field::foo2\n          firstFragment: #F8\n          type: T\n          getter: <testLibrary>::@class::A::@getter::foo2\n      constructors\n        hasEnclosingTypeParameterReference isOriginImplicitDefault new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F6\n      getters\n        hasEnclosingTypeParameterReference isOriginDeclaration foo1\n          reference: <testLibrary>::@class::A::@getter::foo1\n          firstFragment: #F7\n          returnType: T\n          variable: <testLibrary>::@class::A::@field::foo1\n        hasEnclosingTypeParameterReference isOriginDeclaration foo2\n          reference: <testLibrary>::@class::A::@getter::foo2\n          firstFragment: #F9\n          returnType: T\n          variable: <testLibrary>::@class::A::@field::foo2\n"
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/class_alias_test.dart",
+ "class": "ClassTypeAliasResolutionTest",
+ "test": "test_element_typeFunction_with",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 1,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 59,
+     "length": 8,
+     "code": "diag.classUsedAsMixin",
+     "message": "The class 'Function' can't be used as a mixin because it's neither a mixin class nor a mixin."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/missing_override_of_must_be_overridden_test.dart",
+ "class": "MissingOverrideOfMustBeOverriddenTest",
+ "test": "test_field_method",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 121,
+     "length": 1,
+     "code": "diag.missingOverrideOfMustBeOverriddenTwo",
+     "message": "Missing a required override of 'm' and 'f'."
+    }
+   ]
+  }
+ }
+}

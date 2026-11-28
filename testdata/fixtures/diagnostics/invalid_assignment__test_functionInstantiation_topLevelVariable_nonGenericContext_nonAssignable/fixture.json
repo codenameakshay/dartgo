@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_assignment_test.dart",
+ "class": "InvalidAssignmentTest",
+ "test": "test_functionInstantiation_topLevelVariable_nonGenericContext_nonAssignable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 47,
+     "length": 1,
+     "code": "diag.invalidAssignment",
+     "message": "A value of type 'dynamic Function(dynamic)' can't be assigned to a variable of type 'int Function(int, int)'."
+    }
+   ]
+  }
+ }
+}

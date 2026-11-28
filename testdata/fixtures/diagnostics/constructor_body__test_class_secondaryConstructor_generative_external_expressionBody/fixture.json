@@ -1,0 +1,43 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/constructor_body_test.dart",
+ "class": "ConstructorBodyTest",
+ "test": "test_class_secondaryConstructor_generative_external_expressionBody",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 25,
+     "length": 2,
+     "code": "diag.externalMethodWithBody",
+     "message": "An external or native method can't have a body."
+    },
+    {
+     "offset": 25,
+     "length": 8,
+     "code": "diag.returnInGenerativeConstructor",
+     "message": "Constructors can't return values."
+    },
+    {
+     "offset": 28,
+     "length": 4,
+     "code": "diag.returnOfInvalidTypeFromConstructor",
+     "message": "A value of type 'Null' can't be returned from the constructor 'C' because it has a return type of 'C'."
+    }
+   ]
+  }
+ }
+}

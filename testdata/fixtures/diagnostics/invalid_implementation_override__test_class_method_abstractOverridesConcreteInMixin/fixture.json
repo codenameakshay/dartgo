@@ -1,0 +1,45 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_implementation_override_test.dart",
+ "class": "InvalidImplementationOverrideTest",
+ "test": "test_class_method_abstractOverridesConcreteInMixin",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 52,
+     "length": 1,
+     "code": "diag.invalidImplementationOverride",
+     "message": "'M.add' ('int Function(int, int)') isn't a valid concrete implementation of 'A.add' ('int Function()')."
+    },
+    {
+     "offset": 69,
+     "length": 3,
+     "code": "diag.invalidOverride",
+     "message": "'A.add' ('int Function()') isn't a valid override of 'M.add' ('int Function(int, int)').",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 16,
+       "length": 3,
+       "message": "The member being overridden."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

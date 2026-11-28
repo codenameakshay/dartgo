@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/packed_annotation_alignment_test.dart",
+ "class": "PackedAnnotationAlignment",
+ "test": "test_error",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 28,
+     "length": 1,
+     "code": "diag.packedAnnotationAlignment",
+     "message": "Only packing to 1, 2, 4, 8, and 16 bytes is supported."
+    }
+   ]
+  }
+ }
+}

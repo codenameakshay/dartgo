@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/for_statement_test.dart",
+ "class": "ForStatementResolutionTest_ForEachPartsWithIdentifier",
+ "test": "test_async_iterable_stream",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleForStatement",
+   "expected": "ForStatement\n  awaitKeyword: await\n  forKeyword: for\n  leftParenthesis: (\n  forLoopParts: ForEachPartsWithIdentifier\n    identifier: SimpleIdentifier\n      token: v\n      element: <testLibrary>::@function::f::@formalParameter::v\n      staticType: dynamic\n    inKeyword: in\n    iterable: SimpleIdentifier\n      token: values\n      element: <testLibrary>::@function::f::@formalParameter::values\n      staticType: Stream<int>\n  rightParenthesis: )\n  body: Block\n    leftBracket: {\n    statements\n      ExpressionStatement\n        expression: SimpleIdentifier\n          token: v\n          element: <testLibrary>::@function::f::@formalParameter::v\n          staticType: dynamic\n        semicolon: ;\n    rightBracket: }\n"
+  }
+ ]
+}

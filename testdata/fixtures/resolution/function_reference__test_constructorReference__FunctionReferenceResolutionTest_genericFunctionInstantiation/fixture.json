@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_reference_test.dart",
+ "class": "FunctionReferenceResolutionTest_genericFunctionInstantiation",
+ "test": "test_constructorReference",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.constructorReference('C.new')",
+   "expected": "ConstructorReference\n  constructorName: ConstructorName\n    type: NamedType\n      name: C\n      element: <testLibrary>::@class::C\n      type: null\n    period: .\n    name: SimpleIdentifier\n      token: new\n      element: <testLibrary>::@class::C::@constructor::new\n      staticType: null\n      tearOffTypeArgumentTypes\n        int\n    element: <testLibrary>::@class::C::@constructor::new\n  staticType: C<int> Function(int)\n"
+  }
+ ]
+}

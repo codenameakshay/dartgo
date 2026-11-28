@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/definitely_unassigned_late_local_variable_test.dart",
+ "class": "DefinitelyUnassignedLateLocalVariableTest",
+ "test": "test_definitelyAssigned_after_postfixExpression_increment",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 27,
+     "length": 1,
+     "code": "diag.definitelyUnassignedLateLocalVariable",
+     "message": "The late local variable 'v' is definitely unassigned at this point."
+    }
+   ]
+  }
+ }
+}

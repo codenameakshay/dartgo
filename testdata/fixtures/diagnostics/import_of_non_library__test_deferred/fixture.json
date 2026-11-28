@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/import_of_non_library_test.dart",
+ "class": "ImportOfNonLibraryTest",
+ "test": "test_deferred",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 20,
+     "length": 11,
+     "code": "diag.importOfNonLibrary",
+     "message": "The imported library 'lib1.dart' can't have a part-of directive."
+    }
+   ]
+  }
+ }
+}

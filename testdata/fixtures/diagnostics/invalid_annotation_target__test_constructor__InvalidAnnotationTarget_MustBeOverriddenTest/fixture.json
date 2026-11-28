@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_annotation_target_test.dart",
+ "class": "InvalidAnnotationTarget_MustBeOverriddenTest",
+ "test": "test_constructor",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 47,
+     "length": 16,
+     "code": "diag.invalidAnnotationTarget",
+     "message": "The annotation 'mustBeOverridden' can only be used on overridable members."
+    }
+   ]
+  }
+ }
+}

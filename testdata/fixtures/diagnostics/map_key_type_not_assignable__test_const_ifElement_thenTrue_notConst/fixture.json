@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/map_key_type_not_assignable_test.dart",
+ "class": "MapKeyTypeNotAssignableTest",
+ "test": "test_const_ifElement_thenTrue_notConst",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 50,
+     "length": 1,
+     "code": "diag.nonConstantMapKey",
+     "message": "The keys in a const map literal must be constant."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,1 @@
+typedef as = void Function();
