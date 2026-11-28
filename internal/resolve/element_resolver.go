@@ -319,8 +319,7 @@ func (this *elementResolverObj) VisitSuperConstructorInvocation(node SuperConstr
 	if name != nil {
 		name.SetElement(element)
 	}
-	ce, _ := element.(ConstructorElementImpl) // ponytail: the ast field is ConstructorElementImpl; Dart stores a substituted member too
-	node.SetElement(ce)
+	node.SetElement(element)
 	var declaration ClassDeclaration = thisOrAncestorOfType[ClassDeclaration](node)
 	var extendedNamedType ASTNamedType = func() ASTNamedType {
 		if _t463 := func() ExtendsClause {
