@@ -16,7 +16,7 @@ func TestParseFlags(t *testing.T) {
 		"test/a_test.dart", "--no-pub", "-j4", "--name", "a.b", "--name=c", "--plain-name", "x,y",
 		"-t", "a || b", "--exclude-tags=golden", "--fail-fast", "--run-skipped", "--timeout", "2x",
 		"--update-goldens", "--test-randomize-ordering-seed", "7", "-r", "json", "--file-reporter", "json:out/e.json",
-		"--no-test-assets", "-v", "--dart-define=A=1", "-DB=2", "test",
+		"--no-test-assets", "--dartgo-verbose", "--dart-define=A=1", "-DB=2", "test",
 	}, dir)
 	if why != "" {
 		t.Fatalf("handed off: %s", why)
@@ -46,7 +46,7 @@ func TestParseHandsOffWhatItCannotReproduce(t *testing.T) {
 		{"-d", "linux"}, {"--wasm"}, {"-h"}, {"--help"}, {"--flavor=x"}, {"--total-shards=2"},
 		{"-r", "github"}, {"-r", "failures-only"}, {"--reporter=nope"}, {"--file-reporter", "expanded:out.txt"}, {"--file-reporter=json:"},
 		{"-j", "0"}, {"-j", "x"}, {"--concurrency="}, {"--tags="}, {"--test-randomize-ordering-seed=x"},
-		{"test/a_test.dart?name=x"}, {"--pub=false"}, {"-vj4"}, {"--name"}, {"-N", "x"}, {"--bogus"},
+		{"test/a_test.dart?name=x"}, {"--pub=false"}, {"-v"}, {"--verbose"}, {"-vj4"}, {"--name"}, {"-N", "x"}, {"--bogus"},
 		{"--dart-define-from-file=missing.json"},
 	} {
 		if _, why := Parse(args, t.TempDir()); why == "" {
@@ -128,7 +128,8 @@ func TestDartDefineFromFile(t *testing.T) {
 	write("env.env", "A=1\n")
 	write("frac.json", `{"F": 1.5}`)
 	write("nest.json", `{"M": {"a": 1}}`)
-	for _, f := range []string{"env.env", "frac.json", "nest.json"} {
+	write("trailing.json", `{"A": true} junk`)
+	for _, f := range []string{"env.env", "frac.json", "nest.json", "trailing.json"} {
 		if _, why := Parse([]string{"--dart-define-from-file", f}, dir); why == "" {
 			t.Errorf("%s was not handed off", f)
 		}

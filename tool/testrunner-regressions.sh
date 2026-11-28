@@ -465,7 +465,7 @@ Future<void> registerFont() async {
   await loader.load();
 }
 DART
-"$dg" test --no-pub -v -j 1 --dartgo-results "$work/fonts.tsv" test/alpha_test.dart test/fonts/consumer_test.dart >"$work/fonts.out" 2>"$work/fonts.err"
+"$dg" test --no-pub --dartgo-verbose -j 1 --dartgo-results "$work/fonts.tsv" test/alpha_test.dart test/fonts/consumer_test.dart >"$work/fonts.out" 2>"$work/fonts.err"
 code=$?
 if [[ $code -ne 0 ]] || ! grep -q '2 tester processes started' "$work/fonts.err"; then
   bad "font registration reached through an encoded URI did not get a separate tester"
