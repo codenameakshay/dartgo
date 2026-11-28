@@ -1,0 +1,222 @@
+// Port of back_end/solution.dart.
+package format
+
+type stateNode struct {
+	piece  Piece
+	state  State
+	parent *stateNode
+}
+
+type Solution struct {
+	pieceStates   *stateNode
+	allowedStates map[Piece][]State
+	cost          int
+	subtreeCost   int
+	code          *GroupCode
+	isValid       bool
+	isDeadEnd     bool
+	overflow      int
+	expandPieces  []Piece
+}
+
+func NewSolution(cache *SolutionCache, root Piece, pageWidth, leadingIndent, subsequentIndent int, rootState *State) *Solution {
+	s := newSolution(root, 0, nil, nil, rootState)
+	s.format(cache, root, pageWidth, leadingIndent, subsequentIndent)
+	return s
+}
+
+func newSolution(root Piece, cost int, pieceStates *stateNode, allowed map[Piece][]State, rootState *State) *Solution {
+	s := &Solution{cost: cost, pieceStates: pieceStates, allowedStates: allowed, isValid: true}
+	if rootState != nil {
+		s.bind(root, *rootState)
+	}
+	return s
+}
+
+func (s *Solution) Cost() int        { return s.cost + s.subtreeCost }
+func (s *Solution) Code() *GroupCode { return s.code }
+func (s *Solution) IsValid() bool    { return s.isValid }
+func (s *Solution) Overflow() int    { return s.overflow }
+
+func (s *Solution) TryBindByPageWidth(piece Piece, pageWidth int) bool {
+	if state := piece.FixedStateForPageWidth(pageWidth); state != nil {
+		s.bind(piece, *state)
+		return true
+	}
+	return false
+}
+
+func (s *Solution) PieceState(piece Piece) State {
+	if st := s.PieceStateIfBound(piece); st != nil {
+		return *st
+	}
+	return StateUnsplit
+}
+
+func (s *Solution) PieceStateIfBound(piece Piece) *State {
+	if p := piece.PinnedState(); p != nil {
+		return p
+	}
+	for n := s.pieceStates; n != nil; n = n.parent {
+		if n.piece == piece {
+			st := n.state
+			return &st
+		}
+	}
+	return nil
+}
+
+func (s *Solution) IsBound(piece Piece) bool { return s.PieceStateIfBound(piece) != nil }
+
+func (s *Solution) AddOverflow(overflow int) { s.overflow += overflow }
+
+func (s *Solution) MergeSubtree(sub *Solution) {
+	s.overflow += sub.overflow
+	s.subtreeCost += sub.Cost()
+}
+
+func (s *Solution) Invalidate(piece Piece) {
+	if piece.PinnedState() != nil {
+		return
+	}
+	s.isValid = false
+}
+
+func (s *Solution) Expand(cache *SolutionCache, root Piece, pageWidth, leadingIndent, subsequentIndent int) []*Solution {
+	if len(s.expandPieces) == 0 {
+		return nil
+	}
+	var solutions []*Solution
+	for i, expandPiece := range s.expandPieces {
+		states, ok := s.allowedStates[expandPiece]
+		if !ok {
+			states = expandPiece.AdditionalStates()
+		}
+		for _, state := range states {
+			var allowed map[Piece][]State
+			if s.allowedStates != nil {
+				allowed = make(map[Piece][]State, len(s.allowedStates))
+				for k, v := range s.allowedStates {
+					allowed[k] = v
+				}
+			}
+			expanded := newSolution(root, s.cost, s.pieceStates, allowed, nil)
+
+			valid := true
+			for j := 0; j < i; j++ {
+				expanded.bind(s.expandPieces[j], StateUnsplit)
+				if expanded.isDeadEnd {
+					valid = false
+					break
+				}
+			}
+			if !valid {
+				continue
+			}
+
+			expanded.bind(expandPiece, state)
+			if !expanded.isDeadEnd {
+				expanded.format(cache, root, pageWidth, leadingIndent, subsequentIndent)
+				if !expanded.isDeadEnd {
+					solutions = append(solutions, expanded)
+				}
+			}
+		}
+	}
+	return solutions
+}
+
+func (s *Solution) boundPieces() []Piece {
+	var pieces []Piece
+	for n := s.pieceStates; n != nil; n = n.parent {
+		pieces = append(pieces, n.piece)
+	}
+	return pieces
+}
+
+func (s *Solution) CompareTo(other *Solution) int {
+	if s.Cost() != other.Cost() {
+		return cmpInt(s.Cost(), other.Cost())
+	}
+	if s.overflow != other.overflow {
+		return cmpInt(s.overflow, other.overflow)
+	}
+	pieces := s.boundPieces()
+	for i := len(pieces) - 1; i >= 0; i-- {
+		a, b := s.PieceState(pieces[i]), other.PieceState(pieces[i])
+		if a != b {
+			return a.CompareTo(b)
+		}
+	}
+	return 0
+}
+
+func (s *Solution) format(cache *SolutionCache, root Piece, pageWidth, leadingIndent, subsequentIndent int) {
+	writer := NewCodeWriter(pageWidth, leadingIndent, subsequentIndent, cache, s)
+	writer.Format(root, false)
+	s.code, s.expandPieces = writer.Finish()
+}
+
+func (s *Solution) bind(piece Piece, state State) {
+	if s.isDeadEnd {
+		return
+	}
+	bound := s.PieceStateIfBound(piece)
+	switch {
+	case bound == nil:
+		s.cost += piece.StateCost(state)
+		s.pieceStates = &stateNode{piece, state, s.pieceStates}
+		piece.ApplyConstraints(state, func(other Piece, st State) { s.bind(other, st) })
+		if !s.isDeadEnd {
+			piece.ForEachChild(func(child Piece) {
+				if s.isDeadEnd {
+					return
+				}
+				allowed := piece.AllowedChildShapes(state, child)
+				if allowed.Length() == 1 && allowed.Contains(ShapeInline) {
+					s.constrainOffspring(child)
+				}
+			})
+		}
+	case *bound != state:
+		s.isDeadEnd = true
+		s.isValid = false
+	}
+}
+
+func (s *Solution) constrainOffspring(piece Piece) {
+	for _, offspring := range piece.StatefulOffspring() {
+		if s.isDeadEnd {
+			break
+		}
+		if bound := s.PieceStateIfBound(offspring); bound != nil {
+			if offspring.ContainsNewline(*bound) {
+				s.isDeadEnd = true
+				s.isValid = false
+			}
+		} else if _, has := s.allowedStates[offspring]; s.allowedStates == nil || !has {
+			allowedUnsplit := !offspring.ContainsNewline(StateUnsplit)
+			states := offspring.AdditionalStates()
+			var remaining []State
+			for _, st := range states {
+				if !offspring.ContainsNewline(st) {
+					remaining = append(remaining, st)
+				}
+			}
+			switch {
+			case !allowedUnsplit && len(remaining) == 0:
+				s.isDeadEnd = true
+				s.isValid = false
+			case len(remaining) == 0:
+				s.bind(offspring, StateUnsplit)
+			case !allowedUnsplit && len(remaining) == 1:
+				s.bind(offspring, remaining[0])
+			case len(remaining) < len(states):
+				if s.allowedStates == nil {
+					s.allowedStates = map[Piece][]State{}
+				}
+				s.allowedStates[offspring] = remaining
+			}
+		}
+	}
+}
