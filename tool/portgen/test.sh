@@ -47,5 +47,16 @@ cp test/runtime/convelide_test.go.txt "$rt/convelide_test.go"
 (cd "$repo" && go run ./tool/portgen/convelide "$rt")
 printf 'module rt\n\ngo 1.24\n' >"$rt/go.mod"
 if ! (cd "$rt" && go test -race ./... >"$tmp/rt.out" 2>&1); then echo "FAIL runtime tests"; head -40 "$tmp/rt.out"; fail=1; fi
+hashmap_body() {
+  awk '/^type rtHashEntry\[/{body=1} body{print} /^func .*rtHashMap.* Clear\(/ {end=1} end && /^}/ {exit}' "$1"
+}
+hashmap_body runtime/portrt.go.txt >"$tmp/hashmap.want"
+for file in model/portrt link/portrt resolve/portrt_gen flow/portrt_gen typeinfer/portrt_gen oracleprint/portrt_gen; do
+  hashmap_body "$repo/internal/$file.go" >"$tmp/hashmap.got"
+  if ! diff -u "$tmp/hashmap.want" "$tmp/hashmap.got"; then
+    echo "FAIL $file: rtHashMap differs from the runtime template"
+    fail=1
+  fi
+done
 if [ "$fail" = 0 ]; then echo "portgen: $n cases and the runtime tests passed"; fi
 exit $fail
