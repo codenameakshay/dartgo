@@ -8,7 +8,7 @@ import . "github.com/codenameakshay/dartgo/internal/model"
 
 type RecordTypeBuilder interface {
 	TypeBuilder
-	Accept(visitor TypeVisitor[any]) any
+	Accept(visitor TypeVisitor) any
 	Build() RecordTypeImpl
 	String() string
 	_buildRecordType(recursionFound bool) RecordTypeImpl
@@ -61,8 +61,8 @@ func NewRecordTypeBuilder(fieldTypes []DartType, node RecordTypeAnnotationImpl, 
 }
 
 func NewRecordTypeBuilder_of(typeSystem TypeSystemImpl, node RecordTypeAnnotationImpl) RecordTypeBuilder {
-	return NewRecordTypeBuilder(rtConvSlice[DartType, TypeImpl](rtCopy(rtMapSeq(RecordTypeAnnotationExtension_fields(node), func(field RecordTypeAnnotationField) TypeImpl {
-		return TypeAnnotationExtension_typeOrThrow(field.Type())
+	return NewRecordTypeBuilder(rtConvSlice[DartType, TypeImpl](rtCopy(rtMapSeq(recordFields(node), func(field RecordTypeAnnotationField) TypeImpl {
+		return typeOrThrow(field.Type())
 	}))), node, func() NullabilitySuffix {
 		if node.Question() != nil {
 			return NullabilitySuffix_question
@@ -71,9 +71,9 @@ func NewRecordTypeBuilder_of(typeSystem TypeSystemImpl, node RecordTypeAnnotatio
 	}(), typeSystem)
 }
 
-func (this *recordTypeBuilderObj) Accept(visitor TypeVisitor[any]) any {
-	if rtIs[LinkingTypeVisitor[any]](visitor) {
-		var visitor2 LinkingTypeVisitor[any] = any(visitor).(LinkingTypeVisitor[any])
+func (this *recordTypeBuilderObj) Accept(visitor TypeVisitor) any {
+	if rtIs[LinkingTypeVisitor](visitor) {
+		var visitor2 LinkingTypeVisitor = any(visitor).(LinkingTypeVisitor)
 		return visitor2.VisitRecordTypeBuilder(this.self)
 	} else {
 		panic("Should not happen outside linking.")
@@ -126,7 +126,7 @@ func (this *recordTypeBuilderObj) _buildRecordType(recursionFound bool) RecordTy
 		if _t174 := func() []RecordTypeNamedFieldImpl {
 			if _t175 := func() NodeListImpl[RecordTypeAnnotationNamedFieldImpl] {
 				if _t176 := rtAsNil[RecordTypeAnnotationNamedFieldsImpl](this.f_node.NamedFields()); _t176 != nil {
-					return _t176.Fields().(NodeListImpl[RecordTypeAnnotationNamedFieldImpl])
+					return _t176.Fields()
 				}
 				return nil
 			}(); _t175 != nil {

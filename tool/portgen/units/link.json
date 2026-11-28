@@ -28,6 +28,26 @@
         "Export",
         "ExportScope"
       ]
+    },
+    {
+      "path": "@analyzer/lib/src/dart/resolver/scope_context.dart",
+      "out": "scope_context"
+    },
+    {
+      "path": "@_fe_analyzer_shared/lib/src/util/dependency_walker.dart",
+      "out": "dependency_walker"
+    },
+    {
+      "path": "@analyzer/lib/src/util/graph.dart",
+      "out": "graph"
+    },
+    {
+      "path": "@analyzer/lib/src/dart/ast/mixin_super_invoked_names.dart",
+      "out": "mixin_super_invoked_names"
+    },
+    {
+      "path": "@_fe_analyzer_shared/lib/src/field_promotability.dart",
+      "out": "field_promotability"
     }
   ]
 }

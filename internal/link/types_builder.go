@@ -305,7 +305,7 @@ func (this *typesBuilderObj) _extensionDeclaration(node ExtensionDeclarationImpl
 			var onClause ExtensionOnClauseImpl = _s140
 			var fragment ExtensionFragmentImpl = rtAsNil[ExtensionFragmentImpl](node.DeclaredFragment())
 			if rtAsNil[ExtensionFragmentImpl](fragment.PreviousFragment()) == nil {
-				var extendedType TypeImpl = TypeAnnotationImplExtension_typeOrThrow(onClause.ExtendedType().(TypeAnnotationImpl))
+				var extendedType TypeImpl = typeOrThrow(onClause.ExtendedType().(TypeAnnotationImpl))
 				fragment.Element().(ExtensionElementImpl).SetExtendedType(extendedType)
 			}
 		}
@@ -322,7 +322,7 @@ func (this *typesBuilderObj) _extensionTypeDeclaration(node ExtensionTypeDeclara
 				if _t143 := func() []TypeImpl {
 					if _t144 := func() NodeListImpl[NamedTypeImpl] {
 						if _t145 := rtAsNil[ImplementsClauseImpl](node.ImplementsClause()); _t145 != nil {
-							return _t145.Interfaces().(NodeListImpl[NamedTypeImpl])
+							return _t145.Interfaces()
 						}
 						return nil
 					}(); _t144 != nil {
@@ -387,7 +387,7 @@ func (this *typesBuilderObj) _fieldFormalParameter(node FieldFormalParameterImpl
 }
 
 func (this *typesBuilderObj) _formalParameters(node FormalParameterList) []InternalFormalParameterElement {
-	return rtConvSlice[InternalFormalParameterElement, FormalParameterElementImpl](rtCopy(rtMapSeq(ListOfFormalParameterExtension_asImpl(node.Parameters()), func(parameter FormalParameterImpl) FormalParameterElementImpl {
+	return rtConvSlice[InternalFormalParameterElement, FormalParameterElementImpl](rtCopy(rtMapSeq(asImplParameters(node.Parameters()), func(parameter FormalParameterImpl) FormalParameterElementImpl {
 		return rtAsNil[FormalParameterFragmentImpl](parameter.DeclaredFragment()).Element().(FormalParameterElementImpl)
 	})))
 }
@@ -440,9 +440,9 @@ func (this *typesBuilderObj) _genericTypeAlias(node GenericTypeAliasImpl) {
 	var featureSet FeatureSet = element.Library().(LibraryElementImpl).FeatureSet()
 	var typeNode TypeAnnotationImpl = node.Type().(TypeAnnotationImpl)
 	if featureSet.IsEnabled(Feature_nonfunction_type_aliases) {
-		element.SetAliasedType(TypeAnnotationImplExtension_typeOrThrow(typeNode))
+		element.SetAliasedType(typeOrThrow(typeNode))
 	} else if rtIs[GenericFunctionType](typeNode) {
-		element.SetAliasedType(TypeAnnotationImplExtension_typeOrThrow(typeNode))
+		element.SetAliasedType(typeOrThrow(typeNode))
 	} else {
 		element.SetAliasedType(TypesBuilder__errorFunctionType())
 	}
@@ -534,7 +534,7 @@ func (this *typesBuilderObj) _regularFormalParameter(node RegularFormalParameter
 		}
 		element.SetType(this.self._dynamicType())
 	} else {
-		element.SetType(TypeAnnotationImplExtension_typeOrThrow(typeAnnotation))
+		element.SetType(typeOrThrow(typeAnnotation))
 	}
 }
 
@@ -723,7 +723,7 @@ func (this *_mixinInferenceObj) _findInterfaceTypesForConstraints(constraints []
 }
 
 func (this *_mixinInferenceObj) _inferSingle(mixinNode NamedTypeImpl) InterfaceTypeImpl {
-	var mixinType InterfaceTypeImpl = this.self._interfaceType(TypeAnnotationImplExtension_typeOrThrow(mixinNode))
+	var mixinType InterfaceTypeImpl = this.self._interfaceType(typeOrThrow(mixinNode))
 	if mixinType == nil {
 		return nil
 	}

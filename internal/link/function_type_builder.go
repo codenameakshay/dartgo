@@ -12,7 +12,7 @@ import (
 
 type FunctionTypeBuilder interface {
 	TypeBuilder
-	Accept(visitor TypeVisitor[any]) any
+	Accept(visitor TypeVisitor) any
 	Build() TypeImpl
 	String() string
 	WithNullability(nullabilitySuffix NullabilitySuffix) TypeImpl
@@ -80,9 +80,9 @@ func FunctionTypeBuilder__dynamicType() DynamicTypeImpl {
 	return DynamicTypeImpl_instance
 }
 
-func (this *functionTypeBuilderObj) Accept(visitor TypeVisitor[any]) any {
-	if rtIs[LinkingTypeVisitor[any]](visitor) {
-		var visitor2 LinkingTypeVisitor[any] = any(visitor).(LinkingTypeVisitor[any])
+func (this *functionTypeBuilderObj) Accept(visitor TypeVisitor) any {
+	if rtIs[LinkingTypeVisitor](visitor) {
+		var visitor2 LinkingTypeVisitor = any(visitor).(LinkingTypeVisitor)
 		return visitor2.VisitFunctionTypeBuilder(this.self)
 	} else {
 		panic("Should not happen outside linking.")
@@ -150,7 +150,7 @@ func FunctionTypeBuilder__getNodeType(node TypeAnnotation) TypeImpl {
 	if node == nil {
 		return FunctionTypeBuilder__dynamicType()
 	} else {
-		return TypeAnnotationExtension_typeOrThrow(node)
+		return typeOrThrow(node)
 	}
 }
 

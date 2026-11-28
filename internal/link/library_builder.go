@@ -368,7 +368,7 @@ func (this *libraryBuilderObj) CollectMixinSuperInvokedNames() {
 			if rtIs[MixinDeclarationImpl](declaration) {
 				var names map[string]struct{} = map[string]struct{}{}
 				var collector MixinSuperInvokedNamesCollector = NewMixinSuperInvokedNamesCollector(names)
-				for _, executable := range declaration.(MixinDeclarationImpl).Body().(ClassBodyImpl).Members().(NodeListImpl[ClassMemberImpl]) {
+				for _, executable := range declaration.(MixinDeclarationImpl).Body().(ClassBodyImpl).Members() {
 					if rtIs[MethodDeclarationImpl](executable) {
 						executable.(MethodDeclarationImpl).Body().(FunctionBodyImpl).Accept(collector)
 					}

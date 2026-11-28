@@ -127,6 +127,7 @@ final extras = [
         'AdjacentStrings': 'return adjacentStringsValue(n)',
       }[n] ?? 'return nil'),
   Extra('SingleStringLiteral', 'IsMultiline() bool', (n) => 'return hand${n}_isMultiline(n)'),
+  Extra('Expression', 'ToSource() string', (n) => 'return nodeToSource(n)'),
   Extra('Expression', 'InConstantContext() bool', (n) => 'return n.propInConstantContext()'),
   Extra('Expression', 'UnParenthesized() Expression', (n) => n == 'ParenthesizedExpression' ? 'return unParenthesizedExpression(n)' : 'return n'),
   Extra('Expression', 'Precedence() Precedence', (n) => 'return expressionPrecedence(n)'),
@@ -136,27 +137,30 @@ final extras = [
 
 // State the linker writes on nodes, by Go node name: field name and its model type.
 const resolutionFields = {
-  'ClassDeclaration': [('declaredFragment', 'ClassFragmentImpl')],
+  'Annotation': [('elementAnnotation', 'ElementAnnotationImpl'), ('element', 'Element')],
+  'PrimaryConstructorBody': [('formalParameterInitializerScope', 'Scope')],
+  'Comment': [('nameScope', 'Scope')],
+  'ClassDeclaration': [('declaredFragment', 'ClassFragmentImpl'), ('nameScope', 'Scope'), ('bodyScope', 'Scope')],
   'ClassTypeAlias': [('declaredFragment', 'ClassFragmentImpl')],
-  'CompilationUnit': [('declaredFragment', 'LibraryFragmentImpl')],
-  'ConstructorDeclaration': [('declaredFragment', 'ConstructorFragmentImpl')],
+  'CompilationUnit': [('declaredFragment', 'LibraryFragmentImpl'), ('nameScope', 'Scope')],
+  'ConstructorDeclaration': [('declaredFragment', 'ConstructorFragmentImpl'), ('formalParameterInitializerScope', 'Scope')],
   'EnumConstantDeclaration': [('declaredFragment', 'FieldFragmentImpl')],
-  'EnumDeclaration': [('declaredFragment', 'EnumFragmentImpl')],
-  'ExtensionDeclaration': [('declaredFragment', 'ExtensionFragmentImpl')],
-  'ExtensionTypeDeclaration': [('declaredFragment', 'ExtensionTypeFragmentImpl')],
+  'EnumDeclaration': [('declaredFragment', 'EnumFragmentImpl'), ('nameScope', 'Scope'), ('bodyScope', 'Scope')],
+  'ExtensionDeclaration': [('declaredFragment', 'ExtensionFragmentImpl'), ('nameScope', 'Scope'), ('bodyScope', 'Scope')],
+  'ExtensionTypeDeclaration': [('declaredFragment', 'ExtensionTypeFragmentImpl'), ('nameScope', 'Scope'), ('bodyScope', 'Scope')],
   'FieldFormalParameter': [('declaredFragment', 'FormalParameterFragmentImpl')],
   'RegularFormalParameter': [('declaredFragment', 'FormalParameterFragmentImpl')],
   'SuperFormalParameter': [('declaredFragment', 'FormalParameterFragmentImpl')],
-  'FunctionDeclaration': [('declaredFragment', 'ExecutableFragmentImpl')],
+  'FunctionDeclaration': [('declaredFragment', 'ExecutableFragmentImpl'), ('nameScope', 'Scope')],
   'FunctionExpression': [('declaredFragment', 'ExecutableFragmentImpl')],
-  'MethodDeclaration': [('declaredFragment', 'ExecutableFragmentImpl')],
+  'MethodDeclaration': [('declaredFragment', 'ExecutableFragmentImpl'), ('nameScope', 'Scope')],
   'FunctionTypeAlias': [('declaredFragment', 'TypeAliasFragmentImpl')],
-  'GenericTypeAlias': [('declaredFragment', 'TypeAliasFragmentImpl')],
-  'GenericFunctionType': [('declaredFragment', 'GenericFunctionTypeFragmentImpl'), ('type', 'TypeImpl')],
-  'MixinDeclaration': [('declaredFragment', 'MixinFragmentImpl')],
+  'GenericTypeAlias': [('declaredFragment', 'TypeAliasFragmentImpl'), ('nameScope', 'Scope')],
+  'GenericFunctionType': [('declaredFragment', 'GenericFunctionTypeFragmentImpl'), ('type', 'TypeImpl'), ('nameScope', 'Scope')],
+  'MixinDeclaration': [('declaredFragment', 'MixinFragmentImpl'), ('nameScope', 'Scope'), ('bodyScope', 'Scope')],
   'PrimaryConstructorDeclaration': [('declaredFragment', 'ConstructorFragmentImpl')],
   'TypeParameter': [('declaredFragment', 'TypeParameterFragmentImpl')],
-  'VariableDeclaration': [('declaredFragment', 'VariableFragmentImpl')],
+  'VariableDeclaration': [('declaredFragment', 'VariableFragmentImpl'), ('initializerScope', 'Scope')],
   'NamedType': [('element', 'Element'), ('type', 'TypeImpl')],
   'RecordTypeAnnotation': [('type', 'TypeImpl')],
   'ImportPrefixReference': [('element', 'Element')],
@@ -544,6 +548,8 @@ import (
     out.write('\treturn n\n}\n\n');
 
     out.write('func (n *$n) NodeKind() NodeKind { return Kind$n }\n\n');
+    out.write('func (n *$n) Accept(visitor any) any { dispatchVisit(visitor, n); return nil }\n\n');
+    out.write('func (n *$n) VisitChildren(visitor any) { visitChildren(visitor, n) }\n\n');
     for (final cat in cats) {
       out.write('func (n *$n) is$cat() {}\n\n');
     }
