@@ -24,6 +24,10 @@ type AbstractScanner struct {
 	// tokenStart is the string offset for the next token that will be created.
 	tokenStart int
 
+	// TokenStartShift is added to the start of every token, as DocImportStringScanner
+	// maps the offsets of a doc import into the unit.
+	TokenStartShift int
+
 	tokens    *Token
 	tail      *Token
 	errorTail *Token
@@ -98,7 +102,7 @@ func (s *AbstractScanner) LineStarts() *LineStarts { return s.lineStarts }
 func (s *AbstractScanner) FirstToken() *Token { return s.tokens.Next }
 
 func (s *Utf8BytesScanner) BeginToken() {
-	s.tokenStart = s.StringOffset()
+	s.tokenStart = s.StringOffset() + s.TokenStartShift
 }
 
 func (s *Utf8BytesScanner) AppendSubstringToken(typ *TokenType, start int, asciiOnly bool, extraOffset int) {

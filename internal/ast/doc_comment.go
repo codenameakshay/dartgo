@@ -67,4 +67,26 @@ func (d *BlockDocDirective) DirectiveType() *DocDirectiveType { return d.Opening
 // DocDirectiveType is the kind of a doc directive.
 type DocDirectiveType struct {
 	Name string
+	// OpposingName is the name of the opening tag of an end tag and the name of the
+	// closing tag of a block tag.
+	OpposingName *string
+	IsBlock      bool
 }
+
+func opposing(s string) *string { return &s }
+
+var (
+	DocDirectiveTypeAnimation     = &DocDirectiveType{Name: "animation"}
+	DocDirectiveTypeCanonicalFor  = &DocDirectiveType{Name: "canonicalFor"}
+	DocDirectiveTypeCategory      = &DocDirectiveType{Name: "category"}
+	DocDirectiveTypeEndInjectHtml = &DocDirectiveType{Name: "end-inject-html", OpposingName: opposing("inject-html")}
+	DocDirectiveTypeEndTool       = &DocDirectiveType{Name: "end-tool", OpposingName: opposing("tool")}
+	DocDirectiveTypeEndTemplate   = &DocDirectiveType{Name: "endtemplate", OpposingName: opposing("template")}
+	DocDirectiveTypeInjectHtml    = &DocDirectiveType{Name: "inject-html", OpposingName: opposing("end-inject-html"), IsBlock: true}
+	DocDirectiveTypeMacro         = &DocDirectiveType{Name: "macro"}
+	DocDirectiveTypeSubCategory   = &DocDirectiveType{Name: "subCategory"}
+	DocDirectiveTypeTemplate      = &DocDirectiveType{Name: "template", OpposingName: opposing("endtemplate"), IsBlock: true}
+	DocDirectiveTypeTool          = &DocDirectiveType{Name: "tool", OpposingName: opposing("end-tool"), IsBlock: true}
+	DocDirectiveTypeExample       = &DocDirectiveType{Name: "example"}
+	DocDirectiveTypeYoutube       = &DocDirectiveType{Name: "youtube"}
+)
