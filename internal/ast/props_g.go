@@ -676,6 +676,7 @@ func Props(node Node) []Prop {
 	case *PrimaryConstructorDeclaration:
 		return []Prop{
 			propBool("isSynthetic", n.propIsSynthetic()),
+			propBool("isTrivial", n.propIsTrivial()),
 		}
 	case *PrimaryConstructorName:
 		return []Prop{
@@ -1530,6 +1531,10 @@ func (n *PrefixedIdentifier) propIsAssignable() bool { return true }
 func (n *PrefixedIdentifier) propInConstantContext() bool { return handExpression_inConstantContext(n) }
 
 func (n *PrimaryConstructorBody) propIsSynthetic() bool { return false }
+
+func (n *PrimaryConstructorDeclaration) propIsTrivial() bool {
+	return handPrimaryConstructorDeclaration_isTrivial(n)
+}
 
 func (n *PrimaryConstructorDeclaration) propIsSynthetic() bool { return false }
 

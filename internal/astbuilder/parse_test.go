@@ -110,3 +110,32 @@ func TestProps(t *testing.T) {
 		}
 	}
 }
+
+func TestPrimaryConstructorTriviality(t *testing.T) {
+	for _, tc := range []struct {
+		source string
+		want   bool
+	}{
+		{"class A() {}", true},
+		{"class A() { this {} }", false},
+		{"class A(int x) {}", false},
+	} {
+		t.Run(tc.source, func(t *testing.T) {
+			r := ParseString([]byte(tc.source))
+			if r.Threw || r.Unit == nil || len(r.Diagnostics) != 0 {
+				t.Fatalf("failed to parse primary constructor: %+v", r)
+			}
+			class := r.Unit.Declarations().First().(*ast.ClassDeclaration)
+			constructor := class.NamePart().(*ast.PrimaryConstructorDeclaration)
+			for _, p := range ast.Props(constructor) {
+				if p.Name == "isTrivial" {
+					if p.Kind != ast.PropBool || p.Bool != tc.want {
+						t.Fatalf("got %+v, want isTrivial=%v", p, tc.want)
+					}
+					return
+				}
+			}
+			t.Fatal("isTrivial is absent from the checked properties")
+		})
+	}
+}

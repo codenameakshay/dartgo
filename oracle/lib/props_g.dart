@@ -677,6 +677,7 @@ void writeProps(StringBuffer out, AstNode n) {
   }
   if (n is PrimaryConstructorDeclarationImpl) {
     _p(out, 'isSynthetic', '${n.isSynthetic}');
+    _p(out, 'isTrivial', '${n.isTrivial}');
     return;
   }
   if (n is PrimaryConstructorNameImpl) {

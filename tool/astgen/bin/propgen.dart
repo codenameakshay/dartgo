@@ -31,10 +31,6 @@ const specials = {
   'FormalParameterImpl': [('kind', 'enum', 'n.kind')],
 };
 
-// Properties the builder alone does not determine: the body of a primary constructor
-// is attached by the class declaration.
-const skipPairs = {'PrimaryConstructorDeclarationImpl.isTrivial'};
-
 List<(String, String, String)> specialsFor(String c) => [
   for (final l in lookupOrder(c)) ...?specials[l],
 ];
@@ -337,7 +333,7 @@ void main(List<String> args) {
             if (g != null && isBoolGetter(g) && !v.name.lexeme.startsWith('_') && !resolverProps.contains(v.name.lexeme)) seen.add(v.name.lexeme);
           }
         }
-        if (n == null || n.startsWith('_') || resolverProps.contains(n) || skipPairs.contains('$c.$n')) continue;
+        if (n == null || n.startsWith('_') || resolverProps.contains(n)) continue;
         final g = getterOf(c, n);
         if (g != null && isBoolGetter(g)) seen.add(n);
       }

@@ -151,6 +151,29 @@ func handConstructorDeclaration_isTrivial(n *ConstructorDeclaration) bool {
 		n.externalKeyword == nil
 }
 
+func handPrimaryConstructorDeclaration_isTrivial(n *PrimaryConstructorDeclaration) bool {
+	if !n.formalParameters.parameters.IsEmpty() {
+		return false
+	}
+	var body Node
+	switch p := n.Parent().(type) {
+	case *ClassDeclaration:
+		body = p.body
+	case *EnumDeclaration:
+		body = p.body
+	case *ExtensionTypeDeclaration:
+		body = p.body
+	}
+	if members, ok := body.(interface{ Members() *NodeList[ClassMember] }); ok {
+		for _, member := range members.Members().Slice() {
+			if constructor, ok := member.(*PrimaryConstructorBody); ok {
+				return constructor.initializers.IsEmpty() && isType[*EmptyFunctionBody](constructor.body)
+			}
+		}
+	}
+	return true
+}
+
 func handFunctionDeclaration_isComplete(n *FunctionDeclaration) bool {
 	return n.externalKeyword != nil || !isType[*EmptyFunctionBody](n.functionExpression.body)
 }
