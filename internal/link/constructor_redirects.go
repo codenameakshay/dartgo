@@ -11,8 +11,7 @@ import (
 // element model keeps: each constructor's redirectedConstructor. The analyzer
 // resolves the whole declaration with AstResolver; here the redirect's type goes
 // through the reference resolver and types builder, and the constructor is looked
-// up as ElementResolver does. Type arguments the analyzer would infer for a
-// redirect without them are not inferred.
+// up as ElementResolver does.
 func (this *libraryBuilderObj) ResolveConstructors() {
 	library := this.f_element
 	var interfaces []InterfaceElementImpl
@@ -41,7 +40,7 @@ func (this *libraryBuilderObj) ResolveConstructors() {
 				}
 				if node.FactoryKeyword() != nil {
 					if redirect := node.RedirectedConstructor(); redirect != nil {
-						element.SetRedirectedConstructor(this.redirectedFactoryTarget(fragment.(FragmentImpl), node, redirect))
+						element.SetRedirectedConstructor(this.redirectedFactoryTarget(interfaceElement, fragment.(FragmentImpl), node, redirect))
 					}
 					continue
 				}
@@ -65,7 +64,7 @@ func (this *libraryBuilderObj) ResolveConstructors() {
 
 // redirectedFactoryTarget is ElementResolver.visitConstructorName for the
 // redirect of a factory: InterfaceTypeImpl.lookUpConstructor on its type.
-func (this *libraryBuilderObj) redirectedFactoryTarget(fragment FragmentImpl, node *ast.ConstructorDeclaration, redirect *ast.ConstructorName) InternalConstructorElement {
+func (this *libraryBuilderObj) redirectedFactoryTarget(enclosing InterfaceElementImpl, fragment FragmentImpl, node *ast.ConstructorDeclaration, redirect *ast.ConstructorName) InternalConstructorElement {
 	scope := node.FormalParameterInitializerScope()
 	if scope == nil {
 		return nil
@@ -73,7 +72,7 @@ func (this *libraryBuilderObj) redirectedFactoryTarget(fragment FragmentImpl, no
 	typeNode := redirect.Type()
 	if redirect.Name() == nil && typeNode.ImportPrefix() != nil && typeNode.TypeArguments() == nil {
 		if _, isPrefix := scope.Lookup(typeNode.ImportPrefix().Name().Lexeme()).Getter().(PrefixElement); !isPrefix {
-			return rawRedirectTarget(scope, typeNode.ImportPrefix().Name().Lexeme(), typeNode.Name().Lexeme(), this.f_element)
+			return rawRedirectTarget(scope, typeNode.ImportPrefix().Name().Lexeme(), typeNode.Name().Lexeme(), this.f_element, enclosing)
 		}
 	}
 	nodes := NewNodesToBuildType()
@@ -83,6 +82,9 @@ func (this *libraryBuilderObj) redirectedFactoryTarget(fragment FragmentImpl, no
 	t, ok := redirect.Type().Type().(InterfaceTypeImpl)
 	if !ok || t == nil {
 		return nil
+	}
+	if e, isInterface := typeNode.Element().(InterfaceElementImpl); isInterface && typeNode.TypeArguments() == nil {
+		t = inferRedirectedConstructorType(e, enclosing, this.f_element)
 	}
 	var name *string
 	if n := redirect.Name(); n != nil {
@@ -94,14 +96,12 @@ func (this *libraryBuilderObj) redirectedFactoryTarget(fragment FragmentImpl, no
 // rawRedirectTarget is the redirect `= C.name` the parser read as the type `name`
 // with the import prefix `C`: NamedTypeResolver rewrites it to the type C and the
 // constructor name. Only a class (or an alias of one) without type parameters is
-// handled; a generic one needs the type arguments the analyzer infers.
-func rawRedirectTarget(scope Scope, typeName, constructorName string, library LibraryElementImpl) InternalConstructorElement {
+// handled; a generic alias needs the type arguments the analyzer infers.
+func rawRedirectTarget(scope Scope, typeName, constructorName string, library LibraryElementImpl, enclosing InterfaceElementImpl) InternalConstructorElement {
 	var t InterfaceTypeImpl
 	switch e := scope.Lookup(typeName).Getter().(type) {
 	case InterfaceElementImpl:
-		if len(e.TypeParameters()) == 0 {
-			t, _ = e.ThisType().(InterfaceTypeImpl)
-		}
+		t = inferRedirectedConstructorType(e, enclosing, library)
 	case TypeAliasElementImpl:
 		if len(e.TypeParameters()) == 0 {
 			t, _ = e.AliasedType().(InterfaceTypeImpl)
@@ -111,4 +111,20 @@ func rawRedirectTarget(scope Scope, typeName, constructorName string, library Li
 		return nil
 	}
 	return rtAsNil[InternalConstructorElement](t.LookUpConstructor(&constructorName, library))
+}
+
+// inferRedirectedConstructorType is NamedTypeResolver._inferRedirectedConstructor:
+// the type of a redirect to element written without type arguments, inferred
+// from the enclosing class's type.
+func inferRedirectedConstructorType(element, enclosing InterfaceElementImpl, library LibraryElementImpl) InterfaceTypeImpl {
+	if element == enclosing || len(element.TypeParameters()) == 0 {
+		t, _ := element.ThisType().(InterfaceTypeImpl)
+		return t
+	}
+	typeSystem := library.TypeSystem().(TypeSystemImpl)
+	features := library.FeatureSet()
+	inferrer := typeSystem.SetupGenericTypeInference(enclosing.ThisType().(TypeImpl), nil, element.ThisType().(TypeImpl), nil, nil,
+		features.IsEnabled(Feature_generic_metadata), features.IsEnabled(Feature_inference_using_bounds), false, nil, false, false,
+		rtConvSlice[TypeParameterElementImpl, TypeParameterElement](element.TypeParameters()), NewTypeSystemOperations(typeSystem, false))
+	return element.InstantiateImpl(NullabilitySuffix_none, inferrer.ChooseFinalTypes())
 }
