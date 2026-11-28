@@ -14,7 +14,7 @@ func translateErrorToken(token *scanner.Token, reportError func(*diagnostic.Loca
 	if !ok {
 		endOffset = charOffset
 	}
-	makeError := func(l *diagnostic.Located) {
+	makeError := func(l diagnostic.Locatable) {
 		if isAtEnd(token, charOffset) {
 			charOffset--
 		}
@@ -43,13 +43,13 @@ func translateErrorToken(token *scanner.Token, reportError func(*diagnostic.Loca
 			return
 		case diag.PseudoSharedCodeIllegalCharacter:
 			c, _ := token.Character()
-			makeError(diagnostic.IllegalCharacter.WithArguments(c))
+			makeError(diagnostic.IllegalCharacter.WithArguments()(c))
 			return
 		case diag.PseudoSharedCodeUnexpectedSeparatorInNumber:
 			makeError(diagnostic.UnexpectedSeparatorInNumber.AtOffset(0, 0))
 			return
 		case diag.PseudoSharedCodeUnsupportedOperator:
-			makeError(diagnostic.UnsupportedOperator.WithArguments(token.OperatorToken().Lexeme()))
+			makeError(diagnostic.UnsupportedOperator.WithArguments()(token.OperatorToken().Lexeme()))
 			return
 		}
 	}
@@ -60,16 +60,16 @@ func translateErrorToken(token *scanner.Token, reportError func(*diagnostic.Loca
 		typ := begin.Type
 		switch {
 		case typ == scanner.TokenTypeOpenCurlyBracket || typ == scanner.TokenTypeStringInterpolationExpression:
-			makeError(diagnostic.ExpectedToken.WithArguments("}"))
+			makeError(diagnostic.ExpectedToken.WithArguments()("}"))
 			return
 		case typ == scanner.TokenTypeOpenSquareBracket:
-			makeError(diagnostic.ExpectedToken.WithArguments("]"))
+			makeError(diagnostic.ExpectedToken.WithArguments()("]"))
 			return
 		case typ == scanner.TokenTypeOpenParen:
-			makeError(diagnostic.ExpectedToken.WithArguments(")"))
+			makeError(diagnostic.ExpectedToken.WithArguments()(")"))
 			return
 		case typ == scanner.TokenTypeLt:
-			makeError(diagnostic.ExpectedToken.WithArguments(">"))
+			makeError(diagnostic.ExpectedToken.WithArguments()(">"))
 			return
 		}
 	case "UnexpectedDollarInString":

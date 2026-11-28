@@ -2,434 +2,150 @@
 
 package resolve
 
-import . "github.com/codenameakshay/dartgo/internal/model"
-
-var AbstractSuperMemberReference = DiagnosticWithArguments[func(string, string) LocatableDiagnostic]{Code: "abstract_super_member_reference", F: func(_ string, _ string) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "abstract_super_member_reference"}
-}}
-
-var AmbiguousExtensionMemberAccessThreeOrMore = DiagnosticWithArguments[func(string, string) LocatableDiagnostic]{Code: "ambiguous_extension_member_access", F: func(_ string, _ string) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "ambiguous_extension_member_access"}
-}}
-
-var AmbiguousExtensionMemberAccessTwo = DiagnosticWithArguments[func(Element, string, Element) LocatableDiagnostic]{Code: "ambiguous_extension_member_access", F: func(_ Element, _ string, _ Element) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "ambiguous_extension_member_access"}
-}}
-
-var AnonymousMethodWrongParameterType = DiagnosticWithArguments[func(DartType, DartType) LocatableDiagnostic]{Code: "anonymous_method_wrong_parameter_type", F: func(_ DartType, _ DartType) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "anonymous_method_wrong_parameter_type"}
-}}
-
-var ArgumentTypeNotAssignable = DiagnosticWithArguments[func(DartType, string, DartType) LocatableDiagnostic]{Code: "argument_type_not_assignable", F: func(_ DartType, _ string, _ DartType) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "argument_type_not_assignable"}
-}}
-
-var AssignmentToFinalLocal = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "assignment_to_final_local", F: func(_ string) LocatableDiagnostic { return LocatableDiagnostic{Code: "assignment_to_final_local"} }}
-
-var BodyMightCompleteNormally = DiagnosticWithArguments[func(DartType) LocatableDiagnostic]{Code: "body_might_complete_normally", F: func(_ DartType) LocatableDiagnostic { return LocatableDiagnostic{Code: "body_might_complete_normally"} }}
-
-var BodyMightCompleteNormallyCatchError = DiagnosticWithArguments[func(DartType) LocatableDiagnostic]{Code: "body_might_complete_normally_catch_error", F: func(_ DartType) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "body_might_complete_normally_catch_error"}
-}}
-
-var BodyMightCompleteNormallyNullable = DiagnosticWithArguments[func(DartType) LocatableDiagnostic]{Code: "body_might_complete_normally_nullable", F: func(_ DartType) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "body_might_complete_normally_nullable"}
-}}
-
-var CaseExpressionTypeIsNotSwitchExpressionSubtype = DiagnosticWithArguments[func(DartType, DartType) LocatableDiagnostic]{Code: "case_expression_type_is_not_switch_expression_subtype", F: func(_ DartType, _ DartType) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "case_expression_type_is_not_switch_expression_subtype"}
-}}
-
-var CastFromNullableAlwaysFails = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "cast_from_nullable_always_fails", F: func(_ string) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "cast_from_nullable_always_fails"}
-}}
-
-var CastToNonType = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "cast_to_non_type", F: func(_ string) LocatableDiagnostic { return LocatableDiagnostic{Code: "cast_to_non_type"} }}
-
-var ClassInstantiationAccessToInstanceMember = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "class_instantiation_access_to_member", F: func(_ string) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "class_instantiation_access_to_member"}
-}}
-
-var ClassInstantiationAccessToStaticMember = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "class_instantiation_access_to_member", F: func(_ string) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "class_instantiation_access_to_member"}
-}}
-
-var ClassInstantiationAccessToUnknownMember = DiagnosticWithArguments[func(string, string) LocatableDiagnostic]{Code: "class_instantiation_access_to_member", F: func(_ string, _ string) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "class_instantiation_access_to_member"}
-}}
-
-var ConstFieldInitializerNotAssignable = DiagnosticWithArguments[func(DartType, DartType) LocatableDiagnostic]{Code: "field_initializer_not_assignable", F: func(_ DartType, _ DartType) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "field_initializer_not_assignable"}
-}}
-
-var ConstWithNonType = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "creation_with_non_type", F: func(_ string) LocatableDiagnostic { return LocatableDiagnostic{Code: "creation_with_non_type"} }}
-
-var ConstWithUndefinedConstructor = DiagnosticWithArguments[func(string, string) LocatableDiagnostic]{Code: "const_with_undefined_constructor", F: func(_ string, _ string) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "const_with_undefined_constructor"}
-}}
-
-var DefinitelyUnassignedLateLocalVariable = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "definitely_unassigned_late_local_variable", F: func(_ string) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "definitely_unassigned_late_local_variable"}
-}}
-
-var DeprecatedExportUse = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "deprecated_export_use", F: func(_ string) LocatableDiagnostic { return LocatableDiagnostic{Code: "deprecated_export_use"} }}
-
-var DotShorthandUndefinedGetter = DiagnosticWithArguments[func(string, string) LocatableDiagnostic]{Code: "dot_shorthand_undefined_member", F: func(_ string, _ string) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "dot_shorthand_undefined_member"}
-}}
-
-var DotShorthandUndefinedInvocation = DiagnosticWithArguments[func(string, string) LocatableDiagnostic]{Code: "dot_shorthand_undefined_member", F: func(_ string, _ string) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "dot_shorthand_undefined_member"}
-}}
-
-var DuplicateNamedArgument = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "duplicate_named_argument", F: func(_ string) LocatableDiagnostic { return LocatableDiagnostic{Code: "duplicate_named_argument"} }}
-
-var DuplicatePatternField = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "duplicate_pattern_field", F: func(_ string) LocatableDiagnostic { return LocatableDiagnostic{Code: "duplicate_pattern_field"} }}
-
-var DuplicateRestElementInPattern = DiagnosticWithoutArguments{Code: "duplicate_rest_element_in_pattern"}
-
-var DuplicateVariablePattern = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "duplicate_variable_pattern", F: func(_ string) LocatableDiagnostic { return LocatableDiagnostic{Code: "duplicate_variable_pattern"} }}
-
-var EmptyMapPattern = DiagnosticWithoutArguments{Code: "empty_map_pattern"}
-
-var ExpectedOneListPatternTypeArguments = DiagnosticWithArguments[func(int) LocatableDiagnostic]{Code: "expected_one_list_pattern_type_arguments", F: func(_ int) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "expected_one_list_pattern_type_arguments"}
-}}
-
-var ExpectedTwoMapPatternTypeArguments = DiagnosticWithArguments[func(int) LocatableDiagnostic]{Code: "expected_two_map_pattern_type_arguments", F: func(_ int) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "expected_two_map_pattern_type_arguments"}
-}}
-
-var ExtendsNonClass = DiagnosticWithoutArguments{Code: "extends_non_class"}
-
-var ExtendsTypeAliasExpandsToTypeParameter = DiagnosticWithoutArguments{Code: "supertype_expands_to_type_parameter"}
-
-var ExtensionAsExpression = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "extension_as_expression", F: func(_ string) LocatableDiagnostic { return LocatableDiagnostic{Code: "extension_as_expression"} }}
-
-var ExtensionOverrideArgumentNotAssignable = DiagnosticWithArguments[func(DartType, DartType) LocatableDiagnostic]{Code: "extension_override_argument_not_assignable", F: func(_ DartType, _ DartType) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "extension_override_argument_not_assignable"}
-}}
-
-var ExtensionTypeImplementsDisallowedType = DiagnosticWithArguments[func(DartType) LocatableDiagnostic]{Code: "extension_type_implements_disallowed_type", F: func(_ DartType) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "extension_type_implements_disallowed_type"}
-}}
-
-var ExtensionTypeImplementsNotSupertype = DiagnosticWithArguments[func(DartType, DartType) LocatableDiagnostic]{Code: "extension_type_implements_not_supertype", F: func(_ DartType, _ DartType) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "extension_type_implements_not_supertype"}
-}}
-
-var ExtensionTypeImplementsRepresentationNotSupertype = DiagnosticWithArguments[func(string, string, DartType, DartType) LocatableDiagnostic]{Code: "extension_type_implements_representation_not_supertype", F: func(_ string, _ string, _ DartType, _ DartType) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "extension_type_implements_representation_not_supertype"}
-}}
-
-var ExtraPositionalArguments = DiagnosticWithArguments[func(int, int) LocatableDiagnostic]{Code: "extra_positional_arguments", F: func(_ int, _ int) LocatableDiagnostic { return LocatableDiagnostic{Code: "extra_positional_arguments"} }}
-
-var ExtraPositionalArgumentsCouldBeNamed = DiagnosticWithArguments[func(int, int) LocatableDiagnostic]{Code: "extra_positional_arguments_could_be_named", F: func(_ int, _ int) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "extra_positional_arguments_could_be_named"}
-}}
-
-var FieldInitializerNotAssignable = DiagnosticWithArguments[func(DartType, DartType) LocatableDiagnostic]{Code: "field_initializer_not_assignable", F: func(_ DartType, _ DartType) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "field_initializer_not_assignable"}
-}}
-
-var ForInOfInvalidType = DiagnosticWithArguments[func(string, DartType) LocatableDiagnostic]{Code: "for_in_of_invalid_type", F: func(_ string, _ DartType) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "for_in_of_invalid_type"}
-}}
-
-var ImplementsNonClass = DiagnosticWithoutArguments{Code: "implements_non_class"}
-
-var ImplementsTypeAliasExpandsToTypeParameter = DiagnosticWithoutArguments{Code: "supertype_expands_to_type_parameter"}
-
-var InconsistentPatternVariableLogicalOr = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "inconsistent_pattern_variable_logical_or", F: func(_ string) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "inconsistent_pattern_variable_logical_or"}
-}}
-
-var InferenceFailureOnCollectionLiteral = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "inference_failure_on_collection_literal", F: func(_ string) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "inference_failure_on_collection_literal"}
-}}
-
-var InferenceFailureOnUninitializedVariable = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "inference_failure_on_uninitialized_variable", F: func(_ string) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "inference_failure_on_uninitialized_variable"}
-}}
-
-var InstanceAccessToStaticMember = DiagnosticWithArguments[func(string, string, string, string) LocatableDiagnostic]{Code: "instance_access_to_static_member", F: func(_ string, _ string, _ string, _ string) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "instance_access_to_static_member"}
-}}
-
-var InstanceAccessToStaticMemberOfUnnamedExtension = DiagnosticWithArguments[func(string, string) LocatableDiagnostic]{Code: "instance_access_to_static_member", F: func(_ string, _ string) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "instance_access_to_static_member"}
-}}
-
-var InvalidAssignment = DiagnosticWithArguments[func(DartType, DartType) LocatableDiagnostic]{Code: "invalid_assignment", F: func(_ DartType, _ DartType) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "invalid_assignment"}
-}}
-
-var InvocationOfExtensionWithoutCall = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "invocation_of_extension_without_call", F: func(_ string) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "invocation_of_extension_without_call"}
-}}
-
-var InvocationOfNonFunction = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "invocation_of_non_function", F: func(_ string) LocatableDiagnostic { return LocatableDiagnostic{Code: "invocation_of_non_function"} }}
-
-var LabelInOuterScope = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "label_in_outer_scope", F: func(_ string) LocatableDiagnostic { return LocatableDiagnostic{Code: "label_in_outer_scope"} }}
-
-var LabelUndefined = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "label_undefined", F: func(_ string) LocatableDiagnostic { return LocatableDiagnostic{Code: "label_undefined"} }}
-
-var MissingVariablePattern = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "missing_variable_pattern", F: func(_ string) LocatableDiagnostic { return LocatableDiagnostic{Code: "missing_variable_pattern"} }}
-
-var MixinOfNonClass = DiagnosticWithoutArguments{Code: "mixin_of_non_class"}
-
-var MixinOfTypeAliasExpandsToTypeParameter = DiagnosticWithoutArguments{Code: "supertype_expands_to_type_parameter"}
-
-var MixinOnTypeAliasExpandsToTypeParameter = DiagnosticWithoutArguments{Code: "supertype_expands_to_type_parameter"}
-
-var MixinSuperClassConstraintNonInterface = DiagnosticWithoutArguments{Code: "mixin_super_class_constraint_non_interface"}
-
-var MixinWithNonClassSuperclass = DiagnosticWithoutArguments{Code: "mixin_with_non_class_superclass"}
-
-var NewWithNonType = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "creation_with_non_type", F: func(_ string) LocatableDiagnostic { return LocatableDiagnostic{Code: "creation_with_non_type"} }}
-
-var NewWithUndefinedConstructorDefault = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "new_with_undefined_constructor_default", F: func(_ string) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "new_with_undefined_constructor_default"}
-}}
-
-var NonBoolExpression = DiagnosticWithoutArguments{Code: "non_bool_expression"}
-
-var NonBoolOperand = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "non_bool_operand", F: func(_ string) LocatableDiagnostic { return LocatableDiagnostic{Code: "non_bool_operand"} }}
-
-var NonGenerativeConstructor = DiagnosticWithArguments[func(Element) LocatableDiagnostic]{Code: "non_generative_constructor", F: func(_ Element) LocatableDiagnostic { return LocatableDiagnostic{Code: "non_generative_constructor"} }}
-
-var NonTypeAsTypeArgument = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "non_type_as_type_argument", F: func(_ string) LocatableDiagnostic { return LocatableDiagnostic{Code: "non_type_as_type_argument"} }}
-
-var NonTypeInCatchClause = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "non_type_in_catch_clause", F: func(_ string) LocatableDiagnostic { return LocatableDiagnostic{Code: "non_type_in_catch_clause"} }}
-
-var NotAssignedPotentiallyNonNullableLocalVariable = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "not_assigned_potentially_non_nullable_local_variable", F: func(_ string) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "not_assigned_potentially_non_nullable_local_variable"}
-}}
-
-var NotAType = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "not_a_type", F: func(_ string) LocatableDiagnostic { return LocatableDiagnostic{Code: "not_a_type"} }}
-
-var NotBinaryOperator = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "not_binary_operator", F: func(_ string) LocatableDiagnostic { return LocatableDiagnostic{Code: "not_binary_operator"} }}
-
-var NotEnoughPositionalArgumentsNamePlural = DiagnosticWithArguments[func(int, int, string) LocatableDiagnostic]{Code: "not_enough_positional_arguments", F: func(_ int, _ int, _ string) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "not_enough_positional_arguments"}
-}}
-
-var NotEnoughPositionalArgumentsNameSingular = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "not_enough_positional_arguments", F: func(_ string) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "not_enough_positional_arguments"}
-}}
-
-var NotEnoughPositionalArgumentsPlural = DiagnosticWithArguments[func(int, int) LocatableDiagnostic]{Code: "not_enough_positional_arguments", F: func(_ int, _ int) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "not_enough_positional_arguments"}
-}}
-
-var NotEnoughPositionalArgumentsSingular = DiagnosticWithoutArguments{Code: "not_enough_positional_arguments"}
-
-var PatternNeverMatchesValueType = DiagnosticWithArguments[func(DartType, DartType) LocatableDiagnostic]{Code: "pattern_never_matches_value_type", F: func(_ DartType, _ DartType) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "pattern_never_matches_value_type"}
-}}
-
-var PatternTypeMismatchInIrrefutableContext = DiagnosticWithArguments[func(DartType, DartType) LocatableDiagnostic]{Code: "pattern_type_mismatch_in_irrefutable_context", F: func(_ DartType, _ DartType) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "pattern_type_mismatch_in_irrefutable_context"}
-}}
-
-var PatternVariableSharedCaseScopeDifferentFinalityOrType = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "invalid_pattern_variable_in_shared_case_scope", F: func(_ string) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "invalid_pattern_variable_in_shared_case_scope"}
-}}
-
-var PatternVariableSharedCaseScopeHasLabel = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "invalid_pattern_variable_in_shared_case_scope", F: func(_ string) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "invalid_pattern_variable_in_shared_case_scope"}
-}}
-
-var PatternVariableSharedCaseScopeNotAllCases = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "invalid_pattern_variable_in_shared_case_scope", F: func(_ string) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "invalid_pattern_variable_in_shared_case_scope"}
-}}
-
-var PrefixIdentifierNotFollowedByDot = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "prefix_identifier_not_followed_by_dot", F: func(_ string) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "prefix_identifier_not_followed_by_dot"}
-}}
-
-var PrefixShadowedByLocalDeclaration = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "prefix_shadowed_by_local_declaration", F: func(_ string) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "prefix_shadowed_by_local_declaration"}
-}}
-
-var PrivateSetter = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "private_setter", F: func(_ string) LocatableDiagnostic { return LocatableDiagnostic{Code: "private_setter"} }}
-
-var ReadPotentiallyUnassignedFinal = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "read_potentially_unassigned_final", F: func(_ string) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "read_potentially_unassigned_final"}
-}}
-
-var RedirectToNonClass = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "redirect_to_non_class", F: func(_ string) LocatableDiagnostic { return LocatableDiagnostic{Code: "redirect_to_non_class"} }}
-
-var ReferencedBeforeDeclaration = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "referenced_before_declaration", F: func(_ string) LocatableDiagnostic { return LocatableDiagnostic{Code: "referenced_before_declaration"} }}
-
-var RefutablePatternInIrrefutableContext = DiagnosticWithoutArguments{Code: "refutable_pattern_in_irrefutable_context"}
-
-var RelationalPatternOperandTypeNotAssignable = DiagnosticWithArguments[func(DartType, string, DartType) LocatableDiagnostic]{Code: "relational_pattern_operand_type_not_assignable", F: func(_ DartType, _ string, _ DartType) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "relational_pattern_operand_type_not_assignable"}
-}}
-
-var RelationalPatternOperatorReturnTypeNotAssignableToBool = DiagnosticWithoutArguments{Code: "relational_pattern_operator_return_type_not_assignable_to_bool"}
-
-var StaticAccessToInstanceMember = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "static_access_to_instance_member", F: func(_ string) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "static_access_to_instance_member"}
-}}
-
-var SwitchCaseCompletesNormally = DiagnosticWithoutArguments{Code: "switch_case_completes_normally"}
-
-var TopLevelCycle = DiagnosticWithArguments[func(string, string) LocatableDiagnostic]{Code: "top_level_cycle", F: func(_ string, _ string) LocatableDiagnostic { return LocatableDiagnostic{Code: "top_level_cycle"} }}
-
-var TypeArgumentNotMatchingBounds = DiagnosticWithArguments[func(DartType, DartType, string) LocatableDiagnostic]{Code: "type_argument_not_matching_bounds", F: func(_ DartType, _ DartType, _ string) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "type_argument_not_matching_bounds"}
-}}
-
-var TypeTestWithNonType = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "type_test_with_non_type", F: func(_ string) LocatableDiagnostic { return LocatableDiagnostic{Code: "type_test_with_non_type"} }}
-
-var TypeTestWithUndefinedName = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "type_test_with_undefined_name", F: func(_ string) LocatableDiagnostic { return LocatableDiagnostic{Code: "type_test_with_undefined_name"} }}
-
-var UncheckedInvocationOfNullableValue = DiagnosticWithoutArguments{Code: "unchecked_use_of_nullable_value"}
-
-var UncheckedMethodInvocationOfNullableValue = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "unchecked_use_of_nullable_value", F: func(_ string) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "unchecked_use_of_nullable_value"}
-}}
-
-var UncheckedOperatorInvocationOfNullableValue = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "unchecked_use_of_nullable_value", F: func(_ string) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "unchecked_use_of_nullable_value"}
-}}
-
-var UncheckedPropertyAccessOfNullableValue = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "unchecked_use_of_nullable_value", F: func(_ string) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "unchecked_use_of_nullable_value"}
-}}
-
-var UncheckedUseOfNullableValueAsIterator = DiagnosticWithoutArguments{Code: "unchecked_use_of_nullable_value"}
-
-var UncheckedUseOfNullableValueInSpread = DiagnosticWithoutArguments{Code: "unchecked_use_of_nullable_value"}
-
-var UncheckedUseOfNullableValueInYieldEach = DiagnosticWithoutArguments{Code: "unchecked_use_of_nullable_value"}
-
-var UndefinedAnnotation = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "undefined_annotation", F: func(_ string) LocatableDiagnostic { return LocatableDiagnostic{Code: "undefined_annotation"} }}
-
-var UndefinedClass = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "undefined_class", F: func(_ string) LocatableDiagnostic { return LocatableDiagnostic{Code: "undefined_class"} }}
-
-var UndefinedClassBoolean = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "undefined_class", F: func(_ string) LocatableDiagnostic { return LocatableDiagnostic{Code: "undefined_class"} }}
-
-var UndefinedConstructorInInitializer = DiagnosticWithArguments[func(string, DartType) LocatableDiagnostic]{Code: "undefined_constructor_in_initializer", F: func(_ string, _ DartType) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "undefined_constructor_in_initializer"}
-}}
-
-var UndefinedConstructorInInitializerDefault = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "undefined_constructor_in_initializer", F: func(_ string) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "undefined_constructor_in_initializer"}
-}}
-
-var UndefinedEnumConstant = DiagnosticWithArguments[func(string, DartType) LocatableDiagnostic]{Code: "undefined_enum_constant", F: func(_ string, _ DartType) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "undefined_enum_constant"}
-}}
-
-var UndefinedEnumConstructorNamed = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "undefined_enum_constructor", F: func(_ string) LocatableDiagnostic { return LocatableDiagnostic{Code: "undefined_enum_constructor"} }}
-
-var UndefinedExtensionGetter = DiagnosticWithArguments[func(string, string) LocatableDiagnostic]{Code: "undefined_extension_getter", F: func(_ string, _ string) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "undefined_extension_getter"}
-}}
-
-var UndefinedExtensionMethod = DiagnosticWithArguments[func(string, string) LocatableDiagnostic]{Code: "undefined_extension_method", F: func(_ string, _ string) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "undefined_extension_method"}
-}}
-
-var UndefinedExtensionOperator = DiagnosticWithArguments[func(string, string) LocatableDiagnostic]{Code: "undefined_extension_operator", F: func(_ string, _ string) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "undefined_extension_operator"}
-}}
-
-var UndefinedExtensionSetter = DiagnosticWithArguments[func(string, string) LocatableDiagnostic]{Code: "undefined_extension_setter", F: func(_ string, _ string) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "undefined_extension_setter"}
-}}
-
-var UndefinedFunction = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "undefined_function", F: func(_ string) LocatableDiagnostic { return LocatableDiagnostic{Code: "undefined_function"} }}
-
-var UndefinedGetter = DiagnosticWithArguments[func(string, DartType) LocatableDiagnostic]{Code: "undefined_getter", F: func(_ string, _ DartType) LocatableDiagnostic { return LocatableDiagnostic{Code: "undefined_getter"} }}
-
-var UndefinedGetterOnFunctionType = DiagnosticWithArguments[func(string, string) LocatableDiagnostic]{Code: "undefined_getter", F: func(_ string, _ string) LocatableDiagnostic { return LocatableDiagnostic{Code: "undefined_getter"} }}
-
-var UndefinedIdentifier = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "undefined_identifier", F: func(_ string) LocatableDiagnostic { return LocatableDiagnostic{Code: "undefined_identifier"} }}
-
-var UndefinedMethod = DiagnosticWithArguments[func(string, string) LocatableDiagnostic]{Code: "undefined_method", F: func(_ string, _ string) LocatableDiagnostic { return LocatableDiagnostic{Code: "undefined_method"} }}
-
-var UndefinedMethodOnFunctionType = DiagnosticWithArguments[func(string, string) LocatableDiagnostic]{Code: "undefined_method", F: func(_ string, _ string) LocatableDiagnostic { return LocatableDiagnostic{Code: "undefined_method"} }}
-
-var UndefinedNamedParameter = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "undefined_named_parameter", F: func(_ string) LocatableDiagnostic { return LocatableDiagnostic{Code: "undefined_named_parameter"} }}
-
-var UndefinedOperator = DiagnosticWithArguments[func(string, DartType) LocatableDiagnostic]{Code: "undefined_operator", F: func(_ string, _ DartType) LocatableDiagnostic { return LocatableDiagnostic{Code: "undefined_operator"} }}
-
-var UndefinedPrefixedName = DiagnosticWithArguments[func(string, string) LocatableDiagnostic]{Code: "undefined_prefixed_name", F: func(_ string, _ string) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "undefined_prefixed_name"}
-}}
-
-var UndefinedSetterOnFunctionType = DiagnosticWithArguments[func(string, string) LocatableDiagnostic]{Code: "undefined_setter", F: func(_ string, _ string) LocatableDiagnostic { return LocatableDiagnostic{Code: "undefined_setter"} }}
-
-var UndefinedSuperGetter = DiagnosticWithArguments[func(string, DartType) LocatableDiagnostic]{Code: "undefined_super_member", F: func(_ string, _ DartType) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "undefined_super_member"}
-}}
-
-var UndefinedSuperMethod = DiagnosticWithArguments[func(string, string) LocatableDiagnostic]{Code: "undefined_super_member", F: func(_ string, _ string) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "undefined_super_member"}
-}}
-
-var UndefinedSuperOperator = DiagnosticWithArguments[func(string, DartType) LocatableDiagnostic]{Code: "undefined_super_member", F: func(_ string, _ DartType) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "undefined_super_member"}
-}}
-
-var UndefinedSuperSetter = DiagnosticWithArguments[func(string, DartType) LocatableDiagnostic]{Code: "undefined_super_member", F: func(_ string, _ DartType) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "undefined_super_member"}
-}}
-
-var UnnecessaryNullComparisonAlwaysNullFalse = DiagnosticWithoutArguments{Code: "unnecessary_null_comparison"}
-
-var UnnecessaryNullComparisonAlwaysNullTrue = DiagnosticWithoutArguments{Code: "unnecessary_null_comparison"}
-
-var UnnecessaryWildcardPattern = DiagnosticWithoutArguments{Code: "unnecessary_wildcard_pattern"}
-
-var UnqualifiedReferenceToNonLocalStaticMember = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "unqualified_reference_to_non_local_static_member", F: func(_ string) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "unqualified_reference_to_non_local_static_member"}
-}}
-
-var UnqualifiedReferenceToStaticMemberOfExtendedType = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "unqualified_reference_to_static_member_of_extended_type", F: func(_ string) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "unqualified_reference_to_static_member_of_extended_type"}
-}}
-
-var UseOfPrivateParameterName = DiagnosticWithArguments[func(string) LocatableDiagnostic]{Code: "undefined_named_parameter", F: func(_ string) LocatableDiagnostic { return LocatableDiagnostic{Code: "undefined_named_parameter"} }}
-
-var UseOfVoidResult = DiagnosticWithoutArguments{Code: "use_of_void_result"}
-
-var WrongNumberOfTypeArguments = DiagnosticWithArguments[func(string, int, int) LocatableDiagnostic]{Code: "wrong_number_of_type_arguments", F: func(_ string, _ int, _ int) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "wrong_number_of_type_arguments"}
-}}
-
-var WrongNumberOfTypeArgumentsConstructor = DiagnosticWithArguments[func(string, string) LocatableDiagnostic]{Code: "wrong_number_of_type_arguments_constructor", F: func(_ string, _ string) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "wrong_number_of_type_arguments_constructor"}
-}}
-
-var WrongNumberOfTypeArgumentsDotShorthandConstructor = DiagnosticWithArguments[func(string, string) LocatableDiagnostic]{Code: "wrong_number_of_type_arguments_constructor", F: func(_ string, _ string) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "wrong_number_of_type_arguments_constructor"}
-}}
-
-var WrongNumberOfTypeArgumentsElement = DiagnosticWithArguments[func(string, string, int, int) LocatableDiagnostic]{Code: "wrong_number_of_type_arguments_element", F: func(_ string, _ string, _ int, _ int) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "wrong_number_of_type_arguments_element"}
-}}
-
-var WrongNumberOfTypeArgumentsExtension = DiagnosticWithArguments[func(string, int, int) LocatableDiagnostic]{Code: "wrong_number_of_type_arguments_extension", F: func(_ string, _ int, _ int) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "wrong_number_of_type_arguments_extension"}
-}}
-
-var WrongNumberOfTypeArgumentsFunction = DiagnosticWithArguments[func(DartType, int, int) LocatableDiagnostic]{Code: "wrong_number_of_type_arguments_function", F: func(_ DartType, _ int, _ int) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "wrong_number_of_type_arguments_function"}
-}}
-
-var YieldEachInNonGenerator = DiagnosticWithoutArguments{Code: "yield_in_non_generator"}
-
-var YieldEachOfInvalidType = DiagnosticWithArguments[func(DartType, DartType) LocatableDiagnostic]{Code: "yield_of_invalid_type", F: func(_ DartType, _ DartType) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "yield_of_invalid_type"}
-}}
-
-var YieldInNonGenerator = DiagnosticWithoutArguments{Code: "yield_in_non_generator"}
-
-var YieldOfInvalidType = DiagnosticWithArguments[func(DartType, DartType) LocatableDiagnostic]{Code: "yield_of_invalid_type", F: func(_ DartType, _ DartType) LocatableDiagnostic {
-	return LocatableDiagnostic{Code: "yield_of_invalid_type"}
-}}
+import "github.com/codenameakshay/dartgo/internal/diagnostic"
+
+var (
+	AbstractSuperMemberReference                           = diagnostic.AbstractSuperMemberReference
+	AmbiguousExtensionMemberAccessThreeOrMore              = diagnostic.AmbiguousExtensionMemberAccessThreeOrMore
+	AmbiguousExtensionMemberAccessTwo                      = diagnostic.AmbiguousExtensionMemberAccessTwo
+	AnonymousMethodWrongParameterType                      = diagnostic.AnonymousMethodWrongParameterType
+	ArgumentTypeNotAssignable                              = diagnostic.ArgumentTypeNotAssignable
+	AssignmentToFinalLocal                                 = diagnostic.AssignmentToFinalLocal
+	BodyMightCompleteNormally                              = diagnostic.BodyMightCompleteNormally
+	BodyMightCompleteNormallyCatchError                    = diagnostic.BodyMightCompleteNormallyCatchError
+	BodyMightCompleteNormallyNullable                      = diagnostic.BodyMightCompleteNormallyNullable
+	CaseExpressionTypeIsNotSwitchExpressionSubtype         = diagnostic.CaseExpressionTypeIsNotSwitchExpressionSubtype
+	CastFromNullableAlwaysFails                            = diagnostic.CastFromNullableAlwaysFails
+	CastToNonType                                          = diagnostic.CastToNonType
+	ClassInstantiationAccessToInstanceMember               = diagnostic.ClassInstantiationAccessToInstanceMember
+	ClassInstantiationAccessToStaticMember                 = diagnostic.ClassInstantiationAccessToStaticMember
+	ClassInstantiationAccessToUnknownMember                = diagnostic.ClassInstantiationAccessToUnknownMember
+	ConstFieldInitializerNotAssignable                     = diagnostic.ConstFieldInitializerNotAssignable
+	ConstWithNonType                                       = diagnostic.ConstWithNonType
+	ConstWithUndefinedConstructor                          = diagnostic.ConstWithUndefinedConstructor
+	DefinitelyUnassignedLateLocalVariable                  = diagnostic.DefinitelyUnassignedLateLocalVariable
+	DeprecatedExportUse                                    = diagnostic.DeprecatedExportUse
+	DotShorthandUndefinedGetter                            = diagnostic.DotShorthandUndefinedGetter
+	DotShorthandUndefinedInvocation                        = diagnostic.DotShorthandUndefinedInvocation
+	DuplicateFieldName                                     = diagnostic.DuplicateFieldName
+	DuplicateNamedArgument                                 = diagnostic.DuplicateNamedArgument
+	DuplicatePatternAssignmentVariable                     = diagnostic.DuplicatePatternAssignmentVariable
+	DuplicatePatternField                                  = diagnostic.DuplicatePatternField
+	DuplicateRestElementInPattern                          = diagnostic.DuplicateRestElementInPattern
+	DuplicateVariablePattern                               = diagnostic.DuplicateVariablePattern
+	EmptyMapPattern                                        = diagnostic.EmptyMapPattern
+	ExpectedOneListPatternTypeArguments                    = diagnostic.ExpectedOneListPatternTypeArguments
+	ExpectedTwoMapPatternTypeArguments                     = diagnostic.ExpectedTwoMapPatternTypeArguments
+	ExtendsNonClass                                        = diagnostic.ExtendsNonClass
+	ExtendsTypeAliasExpandsToTypeParameter                 = diagnostic.ExtendsTypeAliasExpandsToTypeParameter
+	ExtensionAsExpression                                  = diagnostic.ExtensionAsExpression
+	ExtensionOverrideArgumentNotAssignable                 = diagnostic.ExtensionOverrideArgumentNotAssignable
+	ExtensionTypeImplementsDisallowedType                  = diagnostic.ExtensionTypeImplementsDisallowedType
+	ExtensionTypeImplementsNotSupertype                    = diagnostic.ExtensionTypeImplementsNotSupertype
+	ExtensionTypeImplementsRepresentationNotSupertype      = diagnostic.ExtensionTypeImplementsRepresentationNotSupertype
+	ExtraPositionalArguments                               = diagnostic.ExtraPositionalArguments
+	ExtraPositionalArgumentsCouldBeNamed                   = diagnostic.ExtraPositionalArgumentsCouldBeNamed
+	FieldInitializerNotAssignable                          = diagnostic.FieldInitializerNotAssignable
+	ForInOfInvalidType                                     = diagnostic.ForInOfInvalidType
+	ImplementsNonClass                                     = diagnostic.ImplementsNonClass
+	ImplementsTypeAliasExpandsToTypeParameter              = diagnostic.ImplementsTypeAliasExpandsToTypeParameter
+	InconsistentPatternVariableLogicalOr                   = diagnostic.InconsistentPatternVariableLogicalOr
+	InferenceFailureOnCollectionLiteral                    = diagnostic.InferenceFailureOnCollectionLiteral
+	InferenceFailureOnUninitializedVariable                = diagnostic.InferenceFailureOnUninitializedVariable
+	InstanceAccessToStaticMember                           = diagnostic.InstanceAccessToStaticMember
+	InstanceAccessToStaticMemberOfUnnamedExtension         = diagnostic.InstanceAccessToStaticMemberOfUnnamedExtension
+	InvalidAssignment                                      = diagnostic.InvalidAssignment
+	InvocationOfExtensionWithoutCall                       = diagnostic.InvocationOfExtensionWithoutCall
+	InvocationOfNonFunction                                = diagnostic.InvocationOfNonFunction
+	LabelInOuterScope                                      = diagnostic.LabelInOuterScope
+	LabelUndefined                                         = diagnostic.LabelUndefined
+	MissingVariablePattern                                 = diagnostic.MissingVariablePattern
+	MixinOfNonClass                                        = diagnostic.MixinOfNonClass
+	MixinOfTypeAliasExpandsToTypeParameter                 = diagnostic.MixinOfTypeAliasExpandsToTypeParameter
+	MixinOnTypeAliasExpandsToTypeParameter                 = diagnostic.MixinOnTypeAliasExpandsToTypeParameter
+	MixinSuperClassConstraintNonInterface                  = diagnostic.MixinSuperClassConstraintNonInterface
+	MixinWithNonClassSuperclass                            = diagnostic.MixinWithNonClassSuperclass
+	NewWithNonType                                         = diagnostic.NewWithNonType
+	NewWithUndefinedConstructorDefault                     = diagnostic.NewWithUndefinedConstructorDefault
+	NonBoolExpression                                      = diagnostic.NonBoolExpression
+	NonBoolOperand                                         = diagnostic.NonBoolOperand
+	NonGenerativeConstructor                               = diagnostic.NonGenerativeConstructor
+	NonTypeAsTypeArgument                                  = diagnostic.NonTypeAsTypeArgument
+	NonTypeInCatchClause                                   = diagnostic.NonTypeInCatchClause
+	NotAType                                               = diagnostic.NotAType
+	NotAssignedPotentiallyNonNullableLocalVariable         = diagnostic.NotAssignedPotentiallyNonNullableLocalVariable
+	NotBinaryOperator                                      = diagnostic.NotBinaryOperator
+	NotEnoughPositionalArgumentsNamePlural                 = diagnostic.NotEnoughPositionalArgumentsNamePlural
+	NotEnoughPositionalArgumentsNameSingular               = diagnostic.NotEnoughPositionalArgumentsNameSingular
+	NotEnoughPositionalArgumentsPlural                     = diagnostic.NotEnoughPositionalArgumentsPlural
+	NotEnoughPositionalArgumentsSingular                   = diagnostic.NotEnoughPositionalArgumentsSingular
+	PatternNeverMatchesValueType                           = diagnostic.PatternNeverMatchesValueType
+	PatternTypeMismatchInIrrefutableContext                = diagnostic.PatternTypeMismatchInIrrefutableContext
+	PatternVariableSharedCaseScopeDifferentFinalityOrType  = diagnostic.PatternVariableSharedCaseScopeDifferentFinalityOrType
+	PatternVariableSharedCaseScopeHasLabel                 = diagnostic.PatternVariableSharedCaseScopeHasLabel
+	PatternVariableSharedCaseScopeNotAllCases              = diagnostic.PatternVariableSharedCaseScopeNotAllCases
+	PrefixIdentifierNotFollowedByDot                       = diagnostic.PrefixIdentifierNotFollowedByDot
+	PrefixShadowedByLocalDeclaration                       = diagnostic.PrefixShadowedByLocalDeclaration
+	PrivateSetter                                          = diagnostic.PrivateSetter
+	ReadPotentiallyUnassignedFinal                         = diagnostic.ReadPotentiallyUnassignedFinal
+	RedirectToNonClass                                     = diagnostic.RedirectToNonClass
+	ReferencedBeforeDeclaration                            = diagnostic.ReferencedBeforeDeclaration
+	RefutablePatternInIrrefutableContext                   = diagnostic.RefutablePatternInIrrefutableContext
+	RelationalPatternOperandTypeNotAssignable              = diagnostic.RelationalPatternOperandTypeNotAssignable
+	RelationalPatternOperatorReturnTypeNotAssignableToBool = diagnostic.RelationalPatternOperatorReturnTypeNotAssignableToBool
+	StaticAccessToInstanceMember                           = diagnostic.StaticAccessToInstanceMember
+	SwitchCaseCompletesNormally                            = diagnostic.SwitchCaseCompletesNormally
+	TopLevelCycle                                          = diagnostic.TopLevelCycle
+	TypeArgumentNotMatchingBounds                          = diagnostic.TypeArgumentNotMatchingBounds
+	TypeTestWithNonType                                    = diagnostic.TypeTestWithNonType
+	TypeTestWithUndefinedName                              = diagnostic.TypeTestWithUndefinedName
+	UncheckedInvocationOfNullableValue                     = diagnostic.UncheckedInvocationOfNullableValue
+	UncheckedMethodInvocationOfNullableValue               = diagnostic.UncheckedMethodInvocationOfNullableValue
+	UncheckedOperatorInvocationOfNullableValue             = diagnostic.UncheckedOperatorInvocationOfNullableValue
+	UncheckedPropertyAccessOfNullableValue                 = diagnostic.UncheckedPropertyAccessOfNullableValue
+	UncheckedUseOfNullableValueAsIterator                  = diagnostic.UncheckedUseOfNullableValueAsIterator
+	UncheckedUseOfNullableValueInSpread                    = diagnostic.UncheckedUseOfNullableValueInSpread
+	UncheckedUseOfNullableValueInYieldEach                 = diagnostic.UncheckedUseOfNullableValueInYieldEach
+	UndefinedAnnotation                                    = diagnostic.UndefinedAnnotation
+	UndefinedClass                                         = diagnostic.UndefinedClass
+	UndefinedClassBoolean                                  = diagnostic.UndefinedClassBoolean
+	UndefinedConstructorInInitializer                      = diagnostic.UndefinedConstructorInInitializer
+	UndefinedConstructorInInitializerDefault               = diagnostic.UndefinedConstructorInInitializerDefault
+	UndefinedEnumConstant                                  = diagnostic.UndefinedEnumConstant
+	UndefinedEnumConstructorNamed                          = diagnostic.UndefinedEnumConstructorNamed
+	UndefinedExtensionGetter                               = diagnostic.UndefinedExtensionGetter
+	UndefinedExtensionMethod                               = diagnostic.UndefinedExtensionMethod
+	UndefinedExtensionOperator                             = diagnostic.UndefinedExtensionOperator
+	UndefinedExtensionSetter                               = diagnostic.UndefinedExtensionSetter
+	UndefinedFunction                                      = diagnostic.UndefinedFunction
+	UndefinedGetter                                        = diagnostic.UndefinedGetter
+	UndefinedGetterOnFunctionType                          = diagnostic.UndefinedGetterOnFunctionType
+	UndefinedIdentifier                                    = diagnostic.UndefinedIdentifier
+	UndefinedMethod                                        = diagnostic.UndefinedMethod
+	UndefinedMethodOnFunctionType                          = diagnostic.UndefinedMethodOnFunctionType
+	UndefinedNamedParameter                                = diagnostic.UndefinedNamedParameter
+	UndefinedOperator                                      = diagnostic.UndefinedOperator
+	UndefinedPrefixedName                                  = diagnostic.UndefinedPrefixedName
+	UndefinedSetterOnFunctionType                          = diagnostic.UndefinedSetterOnFunctionType
+	UndefinedSuperGetter                                   = diagnostic.UndefinedSuperGetter
+	UndefinedSuperMethod                                   = diagnostic.UndefinedSuperMethod
+	UndefinedSuperOperator                                 = diagnostic.UndefinedSuperOperator
+	UndefinedSuperSetter                                   = diagnostic.UndefinedSuperSetter
+	UnnecessaryNullComparisonAlwaysNullFalse               = diagnostic.UnnecessaryNullComparisonAlwaysNullFalse
+	UnnecessaryNullComparisonAlwaysNullTrue                = diagnostic.UnnecessaryNullComparisonAlwaysNullTrue
+	UnnecessaryWildcardPattern                             = diagnostic.UnnecessaryWildcardPattern
+	UnqualifiedReferenceToNonLocalStaticMember             = diagnostic.UnqualifiedReferenceToNonLocalStaticMember
+	UnqualifiedReferenceToStaticMemberOfExtendedType       = diagnostic.UnqualifiedReferenceToStaticMemberOfExtendedType
+	UseOfPrivateParameterName                              = diagnostic.UseOfPrivateParameterName
+	UseOfVoidResult                                        = diagnostic.UseOfVoidResult
+	WrongNumberOfTypeArguments                             = diagnostic.WrongNumberOfTypeArguments
+	WrongNumberOfTypeArgumentsConstructor                  = diagnostic.WrongNumberOfTypeArgumentsConstructor
+	WrongNumberOfTypeArgumentsDotShorthandConstructor      = diagnostic.WrongNumberOfTypeArgumentsDotShorthandConstructor
+	WrongNumberOfTypeArgumentsElement                      = diagnostic.WrongNumberOfTypeArgumentsElement
+	WrongNumberOfTypeArgumentsExtension                    = diagnostic.WrongNumberOfTypeArgumentsExtension
+	WrongNumberOfTypeArgumentsFunction                     = diagnostic.WrongNumberOfTypeArgumentsFunction
+	YieldEachInNonGenerator                                = diagnostic.YieldEachInNonGenerator
+	YieldEachOfInvalidType                                 = diagnostic.YieldEachOfInvalidType
+	YieldInNonGenerator                                    = diagnostic.YieldInNonGenerator
+	YieldOfInvalidType                                     = diagnostic.YieldOfInvalidType
+)

@@ -1,7 +1,5 @@
 package resolve
 
-import . "github.com/codenameakshay/dartgo/internal/model"
-
 // The error verifiers the resolver drives as it walks. They only report
 // diagnostics, so here they do nothing; the error-checking unit ports them.
 
@@ -43,16 +41,3 @@ func (*noopVerifier) CheckForNonBoolNegationExpression(...any) {}
 func (*noopVerifier) Verify(...any)                            {}
 
 func CheckForTypeParameterBoundRecursion(...any) {}
-
-// DiagnosticFactory builds the diagnostics with context messages.
-type DiagnosticFactory struct{}
-
-func NewDiagnosticFactory() DiagnosticFactory { return DiagnosticFactory{} }
-
-func (DiagnosticFactory) DuplicateAssignmentPatternVariable(...any) Diagnostic { return nil }
-func (DiagnosticFactory) DuplicateDefinitionForNodes(...any) Diagnostic        { return nil }
-func (DiagnosticFactory) DuplicateFieldDefinitionInLiteral(...any) Diagnostic  { return nil }
-func (DiagnosticFactory) DuplicateFieldDefinitionInType(...any) Diagnostic     { return nil }
-func (DiagnosticFactory) DuplicatePatternField(...any) Diagnostic              { return nil }
-func (DiagnosticFactory) DuplicateRestElementInPattern(...any) Diagnostic      { return nil }
-func (DiagnosticFactory) ReferencedBeforeDeclaration(...any) Diagnostic        { return nil }

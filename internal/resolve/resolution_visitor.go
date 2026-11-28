@@ -1152,28 +1152,28 @@ func (this *resolutionVisitorObj) _resolveType(clause ASTAstNode, declaration De
 	}
 	// ponytail: LibraryFragmentImpl.shouldIgnoreUndefinedNamedType is not in the
 	// model yet; it only suppresses the report below.
-	var diagnosticCode *LocatableDiagnostic
+	var diagnosticCode LocatableDiagnostic
 	{
 		_s309 := clause
 		_ = _s309
 		switch {
 		case _s309 == nil:
 			if rtIs[ClassTypeAlias](declaration) {
-				diagnosticCode = &MixinWithNonClassSuperclass
+				diagnosticCode = MixinWithNonClassSuperclass
 			}
 		case rtIs[ExtendsClause](_s309):
 			if rtIs[ClassDeclaration](declaration) {
-				diagnosticCode = &MixinWithNonClassSuperclass
+				diagnosticCode = MixinWithNonClassSuperclass
 				if declaration.(ClassDeclaration).WithClause() == nil {
-					diagnosticCode = &ExtendsNonClass
+					diagnosticCode = ExtendsNonClass
 				}
 			}
 		case rtIs[ImplementsClause](_s309):
-			diagnosticCode = &ImplementsNonClass
+			diagnosticCode = ImplementsNonClass
 		case rtIs[MixinOnClause](_s309):
-			diagnosticCode = &MixinSuperClassConstraintNonInterface
+			diagnosticCode = MixinSuperClassConstraintNonInterface
 		case rtIs[WithClause](_s309):
-			diagnosticCode = &MixinOfNonClass
+			diagnosticCode = MixinOfNonClass
 		}
 	}
 	if diagnosticCode == nil {

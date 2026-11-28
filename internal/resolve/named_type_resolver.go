@@ -434,15 +434,15 @@ func (this *namedTypeResolverObj) _verifyTypeAliasForContext(node ASTNamedType, 
 			}
 			return InvalidTypeImpl_instance
 		}
-		var diagnosticCode *LocatableDiagnostic
+		var diagnosticCode LocatableDiagnostic
 		if rtIs[ExtendsClause](parent) {
-			diagnosticCode = &ExtendsTypeAliasExpandsToTypeParameter
+			diagnosticCode = ExtendsTypeAliasExpandsToTypeParameter
 		} else if rtIs[ImplementsClause](parent) {
-			diagnosticCode = &ImplementsTypeAliasExpandsToTypeParameter
+			diagnosticCode = ImplementsTypeAliasExpandsToTypeParameter
 		} else if rtIs[MixinOnClause](parent) {
-			diagnosticCode = &MixinOnTypeAliasExpandsToTypeParameter
+			diagnosticCode = MixinOnTypeAliasExpandsToTypeParameter
 		} else if rtIs[WithClause](parent) {
-			diagnosticCode = &MixinOfTypeAliasExpandsToTypeParameter
+			diagnosticCode = MixinOfTypeAliasExpandsToTypeParameter
 		}
 		if diagnosticCode != nil {
 			var errorRange SourceRange = _ErrorHelper__getErrorRange(node, false)

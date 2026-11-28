@@ -4,6 +4,7 @@ import (
 	"reflect"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
+	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	. "github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
 	"github.com/codenameakshay/dartgo/internal/typeinfer"
@@ -54,41 +55,25 @@ func isNilNode(x any) bool {
 	return v.Kind() == reflect.Pointer && v.IsNil()
 }
 
-// Diagnostics: the resolved tree does not depend on them, so codes and reports are
-// stand-ins (diag_g.go) that keep the call sites for the error-checking unit.
+// Diagnostics: the analyzer's types as the translated code names them.
 
-type DiagnosticWithoutArguments = LocatableDiagnostic
+type DiagnosticWithoutArguments = *diagnostic.Code
 
-type DiagnosticWithArguments[F any] struct {
-	Code string
-	F    F
-}
-
-func (d DiagnosticWithArguments[F]) WithArguments() F { return d.F }
+type DiagnosticWithArguments[F any] = *diagnostic.CodeWithArguments[F]
 
 type DiagnosticListener interface{}
 
 var DiagnosticListener_nullListener DiagnosticListener
 
-type diagnosticReporter struct {
-	DiagnosticReporterBase
-	source Source
-}
-
-func (r *diagnosticReporter) Source() Source { return r.source }
-
 func NewDiagnosticReporter(listener DiagnosticListener, source Source) DiagnosticReporter {
-	return &diagnosticReporter{source: source}
+	return diagnostic.NewSourceReporter(source)
 }
 
-type DiagnosticMessage interface{}
 type DiagnosticMessageImpl = DiagnosticMessage
 
 func NewDiagnosticMessageImpl(filePath string, length int, message string, offset int, url *string) DiagnosticMessageImpl {
-	return nil
+	return DiagnosticMessage{FilePath: filePath, Length: length, Message: message, Offset: offset, URL: url}
 }
-
-func ConvertTypeNames(messageArguments []any) []DiagnosticMessage { return nil }
 
 // Linker is what AstResolver needs of the summary2 linker.
 type Linker interface {

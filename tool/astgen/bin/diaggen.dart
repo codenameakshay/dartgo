@@ -87,9 +87,12 @@ func (c *Code) PseudoSharedCode() (PseudoSharedCode, bool) {
 }
 
 class Entry {
-  final String dartName, name, problem, type;
-  final bool hasArgs;
-  Entry(this.dartName, this.name, this.problem, this.hasArgs, this.type);
+  final String dartName, name, uniqueName, problem, type;
+  final String? correction;
+  final bool hasArgs, hasPublishedDocs, isUnresolvedIdentifier;
+  final int numParameters;
+  Entry(this.dartName, this.name, this.uniqueName, this.problem, this.correction, this.hasArgs, this.type, this.hasPublishedDocs,
+      this.isUnresolvedIdentifier, this.numParameters);
 }
 
 // DiagnosticType.SYNTACTIC_ERROR as the Go constant TypeSyntacticError.
@@ -97,6 +100,26 @@ String goType(Expression? e) {
   if (e is! PrefixedIdentifier) return 'TypeUnknown';
   return 'Type' + e.identifier.name.split('_').map((w) => cap(w.toLowerCase())).join();
 }
+
+String goString(String s) => '"${s.replaceAll('\\', '\\\\').replaceAll('"', '\\"').replaceAll('\n', '\\n')}"';
+
+bool boolArg(ArgumentList args, String name) {
+  final e = namedArg(args, name);
+  return e is BooleanLiteral && e.value;
+}
+
+// The Go type of a withArguments parameter. Types and elements stay values: the
+// reporter converts them to display strings as convertTypeNames does.
+String goParam(String dart) => switch (dart) {
+      'String' => 'string',
+      'int' => 'int',
+      'Uri' => 'string',
+      _ => 'any',
+    };
+
+const goKeywords = {'break', 'case', 'chan', 'const', 'continue', 'default', 'defer', 'else', 'fallthrough', 'for', 'func', 'go', 'goto', 'if', 'import', 'interface', 'map', 'package', 'range', 'return', 'select', 'struct', 'switch', 'type', 'var'};
+
+String goName(String n) => goKeywords.contains(n) ? '${n}_' : n;
 
 void genAnalyzer(String sdk, String out) {
   final lib = '$sdk/pkg/analyzer/lib/src';
@@ -115,64 +138,67 @@ void genAnalyzer(String sdk, String out) {
         final problem = stringArg(args, 'problemMessage');
         if (name == null || problem == null) continue;
         final hasArgs = namedArg(args, 'withArguments') != null;
-        entries[v.name.lexeme] = Entry(v.name.lexeme, name, problem, hasArgs, goType(namedArg(args, 'type')));
+        final expected = namedArg(args, 'expectedTypes');
+        entries[v.name.lexeme] = Entry(
+          v.name.lexeme,
+          name,
+          stringArg(args, 'uniqueName') ?? name,
+          problem,
+          stringArg(args, 'correctionMessage'),
+          hasArgs,
+          goType(namedArg(args, 'type')),
+          boolArg(args, 'hasPublishedDocs'),
+          boolArg(args, 'isUnresolvedIdentifier'),
+          expected is ListLiteral ? expected.elements.length : 0,
+        );
       }
     } else if (d is FunctionDeclaration && d.name.lexeme.startsWith('_withArguments')) {
       final params = <(String, String)>[];
       for (final p in d.functionExpression.parameters!.parameters) {
         String t = 'any';
         final ty = p is RegularFormalParameter ? p.type : null;
-        if (ty is NamedType) {
-          t = switch (ty.name.lexeme) { 'String' => 'string', 'int' => 'int', _ => 'any' };
-        }
+        if (ty is NamedType) t = goParam(ty.name.lexeme);
         params.add((p.name!.lexeme, t));
       }
       final body = d.functionExpression.body as BlockFunctionBody;
       final ret = body.block.statements.single as ReturnStatement;
       final call = ret.expression as MethodInvocation;
       final list = call.argumentList.arguments[1] as ListLiteral;
-      funcs[d.name.lexeme] = (params, [for (final e in list.elements) (e as SimpleIdentifier).name]);
-    }
-  }
-  // Which codes are used: referenced by the builder sources or shared with the front end.
-  final used = <String>{};
-  for (final f in [
-    '$lib/fasta/ast_builder.dart',
-    '$lib/fasta/doc_comment_builder.dart',
-    '$lib/fasta/error_converter.dart',
-    '$lib/dart/scanner/translate_error_token.dart',
-    '$lib/dart/scanner/scanner.dart',
-  ]) {
-    for (final m in RegExp(r'\bdiag\.(\w+)').allMatches(File(f).readAsStringSync())) {
-      used.add(m[1]!);
+      funcs[d.name.lexeme] = (params, [for (final e in list.elements) goName((e as SimpleIdentifier).name)]);
     }
   }
   final values = parse('$lib/diagnostic/diagnostic_code_values.g.dart');
   final shared = <String>[];
+  final order = <String>[];
   for (final d in values.declarations) {
-    if (d is TopLevelVariableDeclaration && d.variables.variables.first.name.lexeme == 'sharedAnalyzerCodes') {
-      for (final e in (d.variables.variables.first.initializer as ListLiteral).elements) {
-        shared.add((e as PrefixedIdentifier).identifier.name);
-      }
-    }
+    if (d is! TopLevelVariableDeclaration) continue;
+    final v = d.variables.variables.first;
+    final list = v.initializer is ListLiteral ? v.initializer as ListLiteral : null;
+    if (list == null) continue;
+    final names = [for (final e in list.elements) (e as PrefixedIdentifier).identifier.name];
+    if (v.name.lexeme == 'sharedAnalyzerCodes') shared.addAll(names);
+    if (v.name.lexeme == 'diagnosticCodeValues') order.addAll(names);
   }
-  used.addAll(shared);
-  final b = StringBuffer('''// Code generated by tool/astgen from the analyzer's diagnostic.g.dart; DO NOT EDIT.
+  String ref(String n) => entries[n]!.hasArgs ? '&${cap(n)}.Code' : cap(n);
+  final b = StringBuffer('''// Code generated by tool/astgen/bin/diaggen.dart from the analyzer's diagnostic.g.dart; DO NOT EDIT.
 
 package diagnostic
 
 ''');
   final inits = StringBuffer();
-  for (final name in (used.toList()..sort())) {
-    final e = entries[name];
-    if (e == null) {
-      stderr.writeln('note: no diagnostic $name');
-      continue;
-    }
+  for (final name in (entries.keys.toList()..sort())) {
+    final e = entries[name]!;
     final go = cap(name);
-    final problem = e.problem.replaceAll('\\', '\\\\').replaceAll('"', '\\"').replaceAll('\n', '\\n');
+    final fields = StringBuffer('Name: ${goString(e.name)}');
+    if (e.uniqueName != e.name) fields.write(', UniqueName: ${goString(e.uniqueName)}');
+    fields.write(', Problem: ${goString(e.problem)}');
+    if (e.correction != null) fields.write(', Correction: ${goString(e.correction!)}');
+    fields.write(', Type: ${e.type}');
+    if (e.numParameters != 0) fields.write(', NumParameters: ${e.numParameters}');
+    if (e.hasPublishedDocs) fields.write(', HasPublishedDocs: true');
+    if (e.isUnresolvedIdentifier) fields.write(', IsUnresolvedIdentifier: true');
     if (!e.hasArgs) {
-      b.write('var $go = &Code{Name: "${e.name}", Problem: "$problem", Type: ${e.type}}\n\n');
+      b.write('var $go = &Code{$fields}\n\n');
       continue;
     }
     final fn = funcs['_withArguments$go'];
@@ -180,18 +206,22 @@ package diagnostic
       stderr.writeln('note: no arguments of $name');
       continue;
     }
+    // Named parameters in name order, as tool/portgen passes named arguments.
     final params = [...fn.$1]..sort((a, b) => a.$1.compareTo(b.$1));
-    final sig = params.map((p) => '${p.$1} ${p.$2}').join(', ');
-    b.write('var $go = &CodeWithArguments[func($sig) *Located]{Code: Code{Name: "${e.name}", Problem: "$problem", Type: ${e.type}}}\n\n');
-    inits.write('\t$go.WithArguments = func($sig) *Located { return newLocated(&$go.Code, []any{${fn.$2.join(', ')}}) }\n');
+    final sig = params.map((p) => '${goName(p.$1)} ${p.$2}').join(', ');
+    b.write('var $go = &CodeWithArguments[func($sig) LocatableDiagnostic]{Code: Code{$fields}}\n\n');
+    inits.write('\t$go.withArguments = func($sig) LocatableDiagnostic { return newLocatable(&$go.Code, []any{${fn.$2.join(', ')}}) }\n');
   }
   b.write('func init() {\n$inits}\n\n');
+  b.write('// Codes lists every analyzer diagnostic code in the order of diagnosticCodeValues.\nvar Codes = []*Code{\n');
+  for (final n in order) {
+    if (entries[n] != null) b.write('\t${ref(n)},\n');
+  }
+  b.write('}\n\n');
   b.write('// SharedAnalyzerCodes is indexed by the front end\'s SharedCode.\nvar SharedAnalyzerCodes = []*Code{\n');
   for (final n in shared) {
-    if (entries[n] != null && !entries[n]!.hasArgs) {
-      b.write('\t${cap(n)},\n');
-    } else if (entries[n] != null && funcs['_withArguments${cap(n)}'] != null) {
-      b.write('\t&${cap(n)}.Code,\n');
+    if (entries[n] != null) {
+      b.write('\t${ref(n)},\n');
     } else {
       b.write('\tnil, // $n\n');
     }

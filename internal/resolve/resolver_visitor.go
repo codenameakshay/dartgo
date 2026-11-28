@@ -4171,7 +4171,7 @@ func ResolverVisitor__reportNotEnoughPositionalArguments(actualArgumentCount int
 	} else {
 		locatableDiagnostic = func() LocatableDiagnostic {
 			if isPlural {
-				return NotEnoughPositionalArgumentsNamePlural.WithArguments()(actualArgumentCount, requiredParameterCount, (*name))
+				return NotEnoughPositionalArgumentsNamePlural.WithArguments()(actualArgumentCount, (*name), requiredParameterCount)
 			}
 			return NotEnoughPositionalArgumentsNameSingular.WithArguments()((*name))
 		}()
