@@ -423,31 +423,31 @@ type TypeAnalyzer[Node comparable, Statement comparable, Expression comparable, 
 	set_dotShorthands(v []Rec_F0_Node_F1_SharedTypeSchemaView[Node])
 	Is_TypeAnalyzer()
 }
-type typeAnalyzerObj[Node comparable, Statement comparable, Expression comparable, Variable comparable, Pattern comparable, Error comparable, TypeDeclarationType comparable, TypeDeclaration comparable] struct {
+type TypeAnalyzerObj[Node comparable, Statement comparable, Expression comparable, Variable comparable, Pattern comparable, Error comparable, TypeDeclarationType comparable, TypeDeclaration comparable] struct {
 	self             TypeAnalyzer[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]
 	f__dotShorthands []Rec_F0_Node_F1_SharedTypeSchemaView[Node]
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) Is_TypeAnalyzer() {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) Is_TypeAnalyzer() {
 }
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) Is_TypeAnalysisNullShortingInterface() {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) Is_TypeAnalysisNullShortingInterface() {
 }
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) _dotShorthands() []Rec_F0_Node_F1_SharedTypeSchemaView[Node] {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) _dotShorthands() []Rec_F0_Node_F1_SharedTypeSchemaView[Node] {
 	return this.f__dotShorthands
 }
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) set_dotShorthands(v []Rec_F0_Node_F1_SharedTypeSchemaView[Node]) {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) set_dotShorthands(v []Rec_F0_Node_F1_SharedTypeSchemaView[Node]) {
 	this.f__dotShorthands = v
 }
-func init_TypeAnalyzer[Node comparable, Statement comparable, Expression comparable, Variable comparable, Pattern comparable, Error comparable, TypeDeclarationType comparable, TypeDeclaration comparable](this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration], self TypeAnalyzer[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) {
+func Init_TypeAnalyzer[Node comparable, Statement comparable, Expression comparable, Variable comparable, Pattern comparable, Error comparable, TypeDeclarationType comparable, TypeDeclaration comparable](this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration], self TypeAnalyzer[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) {
 	this.self = self
 	this.f__dotShorthands = []Rec_F0_Node_F1_SharedTypeSchemaView[Node]{}
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) IsDotShorthandContextEmpty() bool {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) IsDotShorthandContextEmpty() bool {
 	return (len(this.f__dotShorthands) == 0)
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeAssignedVariablePattern(context MatchContext[Node, Expression, Pattern, Variable], node Pattern, variable Variable) AssignedVariablePatternResult[Error] {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeAssignedVariablePattern(context MatchContext[Node, Expression, Pattern, Variable], node Pattern, variable Variable) AssignedVariablePatternResult[Error] {
 	var matchedValueType SharedTypeView = this.self.Flow().(FlowAnalysis[Node, Statement, Expression, Variable]).GetMatchedValueType()
 	var duplicateAssignmentPatternVariableError Error
 	var assignedVariables map[Variable]Pattern = context.AssignedVariables()
@@ -470,7 +470,7 @@ func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Erro
 	return NewAssignedVariablePatternResult[Error](duplicateAssignmentPatternVariableError, matchedValueType, patternTypeMismatchInIrrefutableContextError)
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeAssignedVariablePatternSchema(variable Variable) SharedTypeSchemaView {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeAssignedVariablePatternSchema(variable Variable) SharedTypeSchemaView {
 	return this.self.Operations().(TypeAnalyzerOperations[Variable, TypeDeclarationType, TypeDeclaration, Node]).TypeToSchema(func() SharedTypeView {
 		if _v135 := this.self.Flow().(FlowAnalysis[Node, Statement, Expression, Variable]).PromotedType(variable); _v135 != nil {
 			return *_v135
@@ -479,7 +479,7 @@ func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Erro
 	}())
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeAwaitExpression(node Expression, operand Expression, schema SharedTypeSchemaView) AwaitExpressionResult {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeAwaitExpression(node Expression, operand Expression, schema SharedTypeSchemaView) AwaitExpressionResult {
 	var k SharedTypeSchemaView = schema
 	var k1 SharedTypeSchemaView = func() SharedTypeSchemaView {
 		if this.self.Operations().(TypeAnalyzerOperations[Variable, TypeDeclarationType, TypeDeclaration, Node]).MatchTypeSchemaFutureOr(k) != nil {
@@ -494,7 +494,7 @@ func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Erro
 	return NewAwaitExpressionResult(nil, t1, t2)
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeCastPattern(context MatchContext[Node, Expression, Pattern, Variable], innerPattern Pattern, pattern Pattern, requiredType SharedTypeView) PatternResult {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeCastPattern(context MatchContext[Node, Expression, Pattern, Variable], innerPattern Pattern, pattern Pattern, requiredType SharedTypeView) PatternResult {
 	var matchedValueType SharedTypeView = this.self.Flow().(FlowAnalysis[Node, Statement, Expression, Variable]).GetMatchedValueType()
 	this.self.Flow().(FlowAnalysis[Node, Statement, Expression, Variable]).PromoteForPattern(requiredType, false, false, matchedValueType)
 	if this.self.Operations().(TypeAnalyzerOperations[Variable, TypeDeclarationType, TypeDeclaration, Node]).IsSubtypeOf(matchedValueType, requiredType) && !(rtIs[SharedInvalidType](requiredType)) {
@@ -506,11 +506,11 @@ func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Erro
 	return NewPatternResult(matchedValueType)
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeCastPatternSchema() SharedTypeSchemaView {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeCastPatternSchema() SharedTypeSchemaView {
 	return this.self.Operations().(TypeAnalyzerOperations[Variable, TypeDeclarationType, TypeDeclaration, Node]).UnknownType()
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeConstantPattern(context MatchContext[Node, Expression, Pattern, Variable], node Node, expression Expression) ConstantPatternResult[Error] {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeConstantPattern(context MatchContext[Node, Expression, Pattern, Variable], node Node, expression Expression) ConstantPatternResult[Error] {
 	var matchedValueType SharedTypeView = this.self.Flow().(FlowAnalysis[Node, Statement, Expression, Variable]).GetMatchedValueType()
 	var irrefutableContext Node = context.IrrefutableContext()
 	var refutablePatternInIrrefutableContextError Error
@@ -533,12 +533,12 @@ func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Erro
 	return NewConstantPatternResult[Error](caseExpressionTypeMismatchError, expressionType, matchedValueType, refutablePatternInIrrefutableContextError)
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeConstantPatternSchema() SharedTypeSchemaView {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeConstantPatternSchema() SharedTypeSchemaView {
 	this.self.Errors().AssertInErrorRecovery()
 	return this.self.Operations().(TypeAnalyzerOperations[Variable, TypeDeclarationType, TypeDeclaration, Node]).UnknownType()
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeDeclaredVariablePattern(context MatchContext[Node, Expression, Pattern, Variable], node Pattern, variable Variable, variableName string, declaredType *SharedTypeView) DeclaredVariablePatternResult[Error] {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeDeclaredVariablePattern(context MatchContext[Node, Expression, Pattern, Variable], node Pattern, variable Variable, variableName string, declaredType *SharedTypeView) DeclaredVariablePatternResult[Error] {
 	var matchedValueType SharedTypeView = this.self.Flow().(FlowAnalysis[Node, Statement, Expression, Variable]).GetMatchedValueType()
 	var staticType SharedTypeView = func() SharedTypeView {
 		if _v136 := declaredType; _v136 != nil {
@@ -564,7 +564,7 @@ func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Erro
 	return NewDeclaredVariablePatternResult[Error](matchedValueType, patternTypeMismatchInIrrefutableContextError, staticType)
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeDeclaredVariablePatternSchema(declaredType *SharedTypeView) SharedTypeSchemaView {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeDeclaredVariablePatternSchema(declaredType *SharedTypeView) SharedTypeSchemaView {
 	return func() SharedTypeSchemaView {
 		if declaredType == nil {
 			return this.self.Operations().(TypeAnalyzerOperations[Variable, TypeDeclarationType, TypeDeclaration, Node]).UnknownType()
@@ -573,14 +573,14 @@ func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Erro
 	}()
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeDotShorthand(node Expression, context SharedTypeSchemaView) SharedTypeView {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeDotShorthand(node Expression, context SharedTypeSchemaView) SharedTypeView {
 	this.self.PushDotShorthandContext(asNode[Node](node), context)
 	var analysisResult ExpressionTypeAnalysisResult = this.self.DispatchExpression(node, context, true, false)
 	this.self.PopDotShorthandContext()
 	return analysisResult.Type()
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeExpression(node Expression, schema SharedTypeSchemaView, continueNullShorting bool, isVoidAllowed bool, needsCoercion bool) ExpressionTypeAnalysisResult {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeExpression(node Expression, schema SharedTypeSchemaView, continueNullShorting bool, isVoidAllowed bool, needsCoercion bool) ExpressionTypeAnalysisResult {
 	var nullShortingTargetDepth *int
 	if !continueNullShorting {
 		nullShortingTargetDepth = rtPtr(this.self.NullShortingDepth())
@@ -598,7 +598,7 @@ func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Erro
 	return result
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeIfCaseElement(context any, expression Expression, guard Expression, ifFalse Node, ifTrue Node, node Node, pattern Pattern, variables map[string]Variable) IfCaseStatementResult[Error] {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeIfCaseElement(context any, expression Expression, guard Expression, ifFalse Node, ifTrue Node, node Node, pattern Pattern, variables map[string]Variable) IfCaseStatementResult[Error] {
 	this.self.Flow().(FlowAnalysis[Node, Statement, Expression, Variable]).IfCaseStatement_begin()
 	var expressionAnalysisResult ExpressionTypeAnalysisResult = this.self.AnalyzeExpression(expression, this.self.Operations().(TypeAnalyzerOperations[Variable, TypeDeclarationType, TypeDeclaration, Node]).UnknownType(), false, true, false)
 	var expressionType SharedTypeView = expressionAnalysisResult.Type()
@@ -624,7 +624,7 @@ func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Erro
 	return NewIfCaseStatementResult[Error](guardType, expressionType, nonBooleanGuardError)
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeIfCaseStatement(node Statement, expression Expression, pattern Pattern, guard Expression, ifTrue Statement, ifFalse Statement, variables map[string]Variable) IfCaseStatementResult[Error] {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeIfCaseStatement(node Statement, expression Expression, pattern Pattern, guard Expression, ifTrue Statement, ifFalse Statement, variables map[string]Variable) IfCaseStatementResult[Error] {
 	this.self.Flow().(FlowAnalysis[Node, Statement, Expression, Variable]).IfCaseStatement_begin()
 	var expressionAnalysisResult ExpressionTypeAnalysisResult = this.self.AnalyzeExpression(expression, this.self.Operations().(TypeAnalyzerOperations[Variable, TypeDeclarationType, TypeDeclaration, Node]).UnknownType(), false, true, false)
 	var expressionType SharedTypeView = expressionAnalysisResult.Type()
@@ -651,7 +651,7 @@ func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Erro
 	return NewIfCaseStatementResult[Error](guardType, expressionType, nonBooleanGuardError)
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeIfElement(condition Expression, context any, ifFalse Node, ifTrue Node, node Node) {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeIfElement(condition Expression, context any, ifFalse Node, ifTrue Node, node Node) {
 	this.self.Flow().(FlowAnalysis[Node, Statement, Expression, Variable]).IfStatement_conditionBegin()
 	var conditionAnalysisResult ExpressionTypeAnalysisResult = this.self.AnalyzeExpression(condition, this.self.Operations().(TypeAnalyzerOperations[Variable, TypeDeclarationType, TypeDeclaration, Node]).TypeToSchema(this.self.Operations().(TypeAnalyzerOperations[Variable, TypeDeclarationType, TypeDeclaration, Node]).BoolType()), false, true, false)
 	this.self.Handle_ifElement_conditionEnd(node)
@@ -659,7 +659,7 @@ func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Erro
 	this.self._analyzeIfElementCommon(node, ifTrue, ifFalse, context)
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeIfStatement(node Statement, condition Expression, ifTrue Statement, ifFalse Statement) {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeIfStatement(node Statement, condition Expression, ifTrue Statement, ifFalse Statement) {
 	this.self.Flow().(FlowAnalysis[Node, Statement, Expression, Variable]).IfStatement_conditionBegin()
 	var conditionAnalysisResult ExpressionTypeAnalysisResult = this.self.AnalyzeExpression(condition, this.self.Operations().(TypeAnalyzerOperations[Variable, TypeDeclarationType, TypeDeclaration, Node]).TypeToSchema(this.self.Operations().(TypeAnalyzerOperations[Variable, TypeDeclarationType, TypeDeclaration, Node]).BoolType()), false, true, false)
 	this.self.Handle_ifStatement_conditionEnd(node)
@@ -667,7 +667,7 @@ func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Erro
 	this.self._analyzeIfCommon(node, ifTrue, ifFalse)
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeIntLiteral(schema SharedTypeSchemaView) IntTypeAnalysisResult {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeIntLiteral(schema SharedTypeSchemaView) IntTypeAnalysisResult {
 	var convertToDouble bool = !this.self.Operations().(TypeAnalyzerOperations[Variable, TypeDeclarationType, TypeDeclaration, Node]).IsTypeSchemaSatisfied(this.self.Operations().(TypeAnalyzerOperations[Variable, TypeDeclarationType, TypeDeclaration, Node]).IntType(), schema) && this.self.Operations().(TypeAnalyzerOperations[Variable, TypeDeclarationType, TypeDeclaration, Node]).IsTypeSchemaSatisfied(this.self.Operations().(TypeAnalyzerOperations[Variable, TypeDeclarationType, TypeDeclaration, Node]).DoubleType(), schema)
 	var type_ SharedTypeView = func() SharedTypeView {
 		if convertToDouble {
@@ -678,7 +678,7 @@ func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Erro
 	return NewIntTypeAnalysisResult(convertToDouble, type_)
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeListPattern(context MatchContext[Node, Expression, Pattern, Variable], node Pattern, elementType *SharedTypeView, elements []Node) ListPatternResult[Error] {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeListPattern(context MatchContext[Node, Expression, Pattern, Variable], node Pattern, elementType *SharedTypeView, elements []Node) ListPatternResult[Error] {
 	var matchedValueType SharedTypeView = this.self.Flow().(FlowAnalysis[Node, Statement, Expression, Variable]).GetMatchedValueType()
 	var valueType SharedTypeView
 	if elementType != nil {
@@ -733,7 +733,7 @@ func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Erro
 	return NewListPatternResult[Error](duplicateRestPatternErrors, matchedValueType, patternTypeMismatchInIrrefutableContextError, requiredType)
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeListPatternSchema(elementType *SharedTypeView, elements []Node) SharedTypeSchemaView {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeListPatternSchema(elementType *SharedTypeView, elements []Node) SharedTypeSchemaView {
 	if elementType != nil {
 		return this.self.Operations().(TypeAnalyzerOperations[Variable, TypeDeclarationType, TypeDeclaration, Node]).ListTypeSchema(this.self.Operations().(TypeAnalyzerOperations[Variable, TypeDeclarationType, TypeDeclaration, Node]).TypeToSchema((*elementType)))
 	}
@@ -766,18 +766,18 @@ func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Erro
 	return this.self.Operations().(TypeAnalyzerOperations[Variable, TypeDeclarationType, TypeDeclaration, Node]).ListTypeSchema((*currentGLB))
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeLogicalAndPattern(context MatchContext[Node, Expression, Pattern, Variable], node Pattern, lhs Node, rhs Node) PatternResult {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeLogicalAndPattern(context MatchContext[Node, Expression, Pattern, Variable], node Pattern, lhs Node, rhs Node) PatternResult {
 	var matchedValueType SharedTypeView = this.self.Flow().(FlowAnalysis[Node, Statement, Expression, Variable]).GetMatchedValueType()
 	this.self.DispatchPattern(context.WithUnnecessaryWildcardKind(rtPtr(UnnecessaryWildcardKind_logicalAndPatternOperand)), lhs)
 	this.self.DispatchPattern(context.WithUnnecessaryWildcardKind(rtPtr(UnnecessaryWildcardKind_logicalAndPatternOperand)), rhs)
 	return NewPatternResult(matchedValueType)
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeLogicalAndPatternSchema(lhs Node, rhs Node) SharedTypeSchemaView {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeLogicalAndPatternSchema(lhs Node, rhs Node) SharedTypeSchemaView {
 	return this.self.Operations().(TypeAnalyzerOperations[Variable, TypeDeclarationType, TypeDeclaration, Node]).TypeSchemaGlb(this.self.DispatchPatternSchema(lhs), this.self.DispatchPatternSchema(rhs))
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeLogicalOrPattern(context MatchContext[Node, Expression, Pattern, Variable], node Pattern, lhs Node, rhs Node) LogicalOrPatternResult[Error] {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeLogicalOrPattern(context MatchContext[Node, Expression, Pattern, Variable], node Pattern, lhs Node, rhs Node) LogicalOrPatternResult[Error] {
 	var matchedValueType SharedTypeView = this.self.Flow().(FlowAnalysis[Node, Statement, Expression, Variable]).GetMatchedValueType()
 	var irrefutableContext Node = context.IrrefutableContext()
 	var refutablePatternInIrrefutableContextError Error
@@ -812,12 +812,12 @@ func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Erro
 	return NewLogicalOrPatternResult[Error](matchedValueType, refutablePatternInIrrefutableContextError)
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeLogicalOrPatternSchema(lhs Node, rhs Node) SharedTypeSchemaView {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeLogicalOrPatternSchema(lhs Node, rhs Node) SharedTypeSchemaView {
 	this.self.Errors().AssertInErrorRecovery()
 	return this.self.Operations().(TypeAnalyzerOperations[Variable, TypeDeclarationType, TypeDeclaration, Node]).UnknownType()
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeMapPattern(context MatchContext[Node, Expression, Pattern, Variable], node Pattern, elements []Node, typeArguments *Rec_KeyType_SharedTypeView_ValueType_SharedTypeView) MapPatternResult[Error] {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeMapPattern(context MatchContext[Node, Expression, Pattern, Variable], node Pattern, elements []Node, typeArguments *Rec_KeyType_SharedTypeView_ValueType_SharedTypeView) MapPatternResult[Error] {
 	var matchedValueType SharedTypeView = this.self.Flow().(FlowAnalysis[Node, Statement, Expression, Variable]).GetMatchedValueType()
 	var keyType SharedTypeView
 	var valueType SharedTypeView
@@ -895,7 +895,7 @@ func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Erro
 	return NewMapPatternResult[Error](emptyMapPatternError, matchedValueType, patternTypeMismatchInIrrefutableContextError, requiredType, restPatternErrors)
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeMapPatternSchema(elements []Node, typeArguments *Rec_KeyType_SharedTypeView_ValueType_SharedTypeView) SharedTypeSchemaView {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeMapPatternSchema(elements []Node, typeArguments *Rec_KeyType_SharedTypeView_ValueType_SharedTypeView) SharedTypeSchemaView {
 	if typeArguments != nil {
 		return this.self.Operations().(TypeAnalyzerOperations[Variable, TypeDeclarationType, TypeDeclaration, Node]).TypeToSchema(this.self.Operations().(TypeAnalyzerOperations[Variable, TypeDeclarationType, TypeDeclaration, Node]).MapType((*typeArguments).KeyType, (*typeArguments).ValueType))
 	}
@@ -919,7 +919,7 @@ func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Erro
 	}())
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeNullCheckOrAssertPattern(context MatchContext[Node, Expression, Pattern, Variable], node Pattern, innerPattern Pattern, isAssert bool) NullCheckOrAssertPatternResult[Error] {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeNullCheckOrAssertPattern(context MatchContext[Node, Expression, Pattern, Variable], node Pattern, innerPattern Pattern, isAssert bool) NullCheckOrAssertPatternResult[Error] {
 	var matchedValueType SharedTypeView = this.self.Flow().(FlowAnalysis[Node, Statement, Expression, Variable]).GetMatchedValueType()
 	var refutablePatternInIrrefutableContextError Error
 	var matchedTypeIsStrictlyNonNullableError Error
@@ -936,7 +936,7 @@ func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Erro
 	return NewNullCheckOrAssertPatternResult[Error](matchedTypeIsStrictlyNonNullableError, matchedValueType, refutablePatternInIrrefutableContextError)
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeNullCheckOrAssertPatternSchema(innerPattern Pattern, isAssert bool) SharedTypeSchemaView {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeNullCheckOrAssertPatternSchema(innerPattern Pattern, isAssert bool) SharedTypeSchemaView {
 	if isAssert {
 		return this.self.Operations().(TypeAnalyzerOperations[Variable, TypeDeclarationType, TypeDeclaration, Node]).MakeTypeSchemaNullable(this.self.DispatchPatternSchema(asNode[Node](innerPattern)))
 	} else {
@@ -945,7 +945,7 @@ func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Erro
 	}
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeObjectPattern(context MatchContext[Node, Expression, Pattern, Variable], node Pattern, fields []SharedRecordPatternField[Node, Pattern]) ObjectPatternResult[Error] {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeObjectPattern(context MatchContext[Node, Expression, Pattern, Variable], node Pattern, fields []SharedRecordPatternField[Node, Pattern]) ObjectPatternResult[Error] {
 	var matchedValueType SharedTypeView = this.self.Flow().(FlowAnalysis[Node, Statement, Expression, Variable]).GetMatchedValueType()
 	var duplicateRecordPatternFieldErrors map[int]Error = this.self._reportDuplicateRecordPatternFields(node, fields)
 	var requiredType SharedTypeView = this.self.DownwardInferObjectPatternRequiredType(matchedValueType, node)
@@ -990,11 +990,11 @@ func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Erro
 	return NewObjectPatternResult[Error](duplicateRecordPatternFieldErrors, matchedValueType, patternTypeMismatchInIrrefutableContextError, requiredType)
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeObjectPatternSchema(type_ SharedTypeView) SharedTypeSchemaView {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeObjectPatternSchema(type_ SharedTypeView) SharedTypeSchemaView {
 	return this.self.Operations().(TypeAnalyzerOperations[Variable, TypeDeclarationType, TypeDeclaration, Node]).TypeToSchema(type_)
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzePatternAssignment(node Expression, pattern Pattern, rhs Expression) PatternAssignmentAnalysisResult {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzePatternAssignment(node Expression, pattern Pattern, rhs Expression) PatternAssignmentAnalysisResult {
 	var patternSchema SharedTypeSchemaView = this.self.DispatchPatternSchema(asNode[Node](pattern))
 	var rhsAnalysisResult ExpressionTypeAnalysisResult = this.self.AnalyzeExpression(rhs, patternSchema, false, true, true)
 	var rhsType SharedTypeView = rhsAnalysisResult.Type()
@@ -1009,7 +1009,7 @@ func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Erro
 	return NewPatternAssignmentAnalysisResult(patternSchema, rhsType)
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzePatternForIn(dispatchBody func(), expression Expression, hasAwait bool, node Node, pattern Pattern) PatternForInResult[Error] {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzePatternForIn(dispatchBody func(), expression Expression, hasAwait bool, node Node, pattern Pattern) PatternForInResult[Error] {
 	var patternTypeSchema SharedTypeSchemaView = this.self.DispatchPatternSchema(asNode[Node](pattern))
 	var expressionTypeSchema SharedTypeSchemaView = func() SharedTypeSchemaView {
 		if hasAwait {
@@ -1046,7 +1046,7 @@ func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Erro
 	return NewPatternForInResult[Error]((*elementType), expressionType, patternForInExpressionIsNotIterableError)
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzePatternVariableDeclaration(node Node, pattern Pattern, initializer Expression, isFinal bool) PatternVariableDeclarationAnalysisResult {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzePatternVariableDeclaration(node Node, pattern Pattern, initializer Expression, isFinal bool) PatternVariableDeclarationAnalysisResult {
 	var patternSchema SharedTypeSchemaView = this.self.DispatchPatternSchema(asNode[Node](pattern))
 	var initializerAnalysisResult ExpressionTypeAnalysisResult = this.self.AnalyzeExpression(initializer, patternSchema, false, true, true)
 	var initializerType SharedTypeView = initializerAnalysisResult.Type()
@@ -1059,7 +1059,7 @@ func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Erro
 	return NewPatternVariableDeclarationAnalysisResult(initializerType, patternSchema)
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeRecordPattern(context MatchContext[Node, Expression, Pattern, Variable], node Pattern, fields []SharedRecordPatternField[Node, Pattern]) RecordPatternResult[Error] {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeRecordPattern(context MatchContext[Node, Expression, Pattern, Variable], node Pattern, fields []SharedRecordPatternField[Node, Pattern]) RecordPatternResult[Error] {
 	var matchedValueType SharedTypeView = this.self.Flow().(FlowAnalysis[Node, Statement, Expression, Variable]).GetMatchedValueType()
 	var demonstratedPositionalTypes []SharedTypeView = []SharedTypeView{}
 	var demonstratedNamedTypes []Rec_F0_string_F1_SharedTypeView = []Rec_F0_string_F1_SharedTypeView{}
@@ -1125,7 +1125,7 @@ func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Erro
 	return NewRecordPatternResult[Error](duplicateRecordPatternFieldErrors, matchedValueType, patternTypeMismatchInIrrefutableContextError, requiredType)
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeRecordPatternSchema(fields []SharedRecordPatternField[Node, Pattern]) SharedTypeSchemaView {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeRecordPatternSchema(fields []SharedRecordPatternField[Node, Pattern]) SharedTypeSchemaView {
 	var positional []SharedTypeSchemaView = []SharedTypeSchemaView{}
 	var named []Rec_F0_string_F1_SharedTypeSchemaView = []Rec_F0_string_F1_SharedTypeSchemaView{}
 	for _, field := range fields {
@@ -1140,7 +1140,7 @@ func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Erro
 	return this.self.Operations().(TypeAnalyzerOperations[Variable, TypeDeclarationType, TypeDeclaration, Node]).RecordTypeSchema(named, positional)
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeRelationalPattern(context MatchContext[Node, Expression, Pattern, Variable], node Pattern, operand Expression) RelationalPatternResult[Error] {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeRelationalPattern(context MatchContext[Node, Expression, Pattern, Variable], node Pattern, operand Expression) RelationalPatternResult[Error] {
 	var matchedValueType SharedTypeView = this.self.Flow().(FlowAnalysis[Node, Statement, Expression, Variable]).GetMatchedValueType()
 	var refutablePatternInIrrefutableContextError Error
 	var irrefutableContext Node = context.IrrefutableContext()
@@ -1207,12 +1207,12 @@ func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Erro
 	return NewRelationalPatternResult[Error](argumentTypeNotAssignableError, matchedValueType, operandType, operatorReturnTypeNotAssignableToBoolError, refutablePatternInIrrefutableContextError)
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeRelationalPatternSchema() SharedTypeSchemaView {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeRelationalPatternSchema() SharedTypeSchemaView {
 	this.self.Errors().AssertInErrorRecovery()
 	return this.self.Operations().(TypeAnalyzerOperations[Variable, TypeDeclarationType, TypeDeclaration, Node]).UnknownType()
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeSwitchExpression(node Expression, scrutinee Expression, numCases int, schema SharedTypeSchemaView) SwitchExpressionResult[Error] {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeSwitchExpression(node Expression, scrutinee Expression, numCases int, schema SharedTypeSchemaView) SwitchExpressionResult[Error] {
 	var scrutineeAnalysisResult ExpressionTypeAnalysisResult = this.self.AnalyzeExpression(scrutinee, this.self.Operations().(TypeAnalyzerOperations[Variable, TypeDeclarationType, TypeDeclaration, Node]).UnknownType(), false, true, false)
 	var expressionType SharedTypeView = scrutineeAnalysisResult.Type()
 	this.self.HandleSwitchScrutinee(expressionType)
@@ -1295,7 +1295,7 @@ func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Erro
 	return NewSwitchExpressionResult[Error](guardTypes, nonBooleanGuardErrors, staticType)
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeSwitchStatement(node Statement, scrutinee Expression, numCases int) SwitchStatementTypeAnalysisResult[Error] {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeSwitchStatement(node Statement, scrutinee Expression, numCases int) SwitchStatementTypeAnalysisResult[Error] {
 	var scrutineeAnalysisResult ExpressionTypeAnalysisResult = this.self.AnalyzeExpression(scrutinee, this.self.Operations().(TypeAnalyzerOperations[Variable, TypeDeclarationType, TypeDeclaration, Node]).UnknownType(), false, true, false)
 	var scrutineeType SharedTypeView = scrutineeAnalysisResult.Type()
 	this.self.HandleSwitchScrutinee(scrutineeType)
@@ -1420,7 +1420,7 @@ func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Erro
 	return NewSwitchStatementTypeAnalysisResult[Error](guardTypes, hasDefault, isExhaustive, lastCaseTerminates, nonBooleanGuardErrors, requiresExhaustivenessValidation, scrutineeType, switchCaseCompletesNormallyErrors)
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeUninitializedVariableDeclaration(node Node, variable Variable, declaredType *SharedTypeView, isFinal bool) SharedTypeView {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeUninitializedVariableDeclaration(node Node, variable Variable, declaredType *SharedTypeView, isFinal bool) SharedTypeView {
 	var inferredType SharedTypeView = func() SharedTypeView {
 		if _v149 := declaredType; _v149 != nil {
 			return *_v149
@@ -1432,7 +1432,7 @@ func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Erro
 	return inferredType
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeWildcardPattern(context MatchContext[Node, Expression, Pattern, Variable], declaredType *SharedTypeView, node Pattern) WildcardPatternResult[Error] {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeWildcardPattern(context MatchContext[Node, Expression, Pattern, Variable], declaredType *SharedTypeView, node Pattern) WildcardPatternResult[Error] {
 	var matchedValueType SharedTypeView = this.self.Flow().(FlowAnalysis[Node, Statement, Expression, Variable]).GetMatchedValueType()
 	var irrefutableContext Node = context.IrrefutableContext()
 	var patternTypeMismatchInIrrefutableContextError Error
@@ -1454,7 +1454,7 @@ func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Erro
 	return NewWildcardPatternResult[Error](matchedValueType, patternTypeMismatchInIrrefutableContextError)
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeWildcardPatternSchema(declaredType *SharedTypeView) SharedTypeSchemaView {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeWildcardPatternSchema(declaredType *SharedTypeView) SharedTypeSchemaView {
 	return func() SharedTypeSchemaView {
 		if declaredType == nil {
 			return this.self.Operations().(TypeAnalyzerOperations[Variable, TypeDeclarationType, TypeDeclaration, Node]).UnknownType()
@@ -1463,7 +1463,7 @@ func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Erro
 	}()
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeYieldStatement(node Statement, operand Expression, isYieldStar bool) YieldStatementResult {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) AnalyzeYieldStatement(node Statement, operand Expression, isYieldStar bool) YieldStatementResult {
 	var bodyContext SharedBodyInferenceContext = this.self.BodyContext()
 	var operandContext SharedTypeSchemaView
 	{
@@ -1488,45 +1488,45 @@ func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Erro
 	return NewYieldStatementResult(operandResult.Type())
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) GetDotShorthandContext() SharedTypeSchemaView {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) GetDotShorthandContext() SharedTypeSchemaView {
 	return rtLast(this.f__dotShorthands).F1
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) Handle_ifCaseStatement_afterPattern(node Statement) {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) Handle_ifCaseStatement_afterPattern(node Statement) {
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) Handle_ifElement_conditionEnd(node Node) {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) Handle_ifElement_conditionEnd(node Node) {
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) Handle_ifElement_elseEnd(node Node, ifFalse Node) {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) Handle_ifElement_elseEnd(node Node, ifFalse Node) {
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) Handle_ifElement_thenEnd(node Node, ifTrue Node) {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) Handle_ifElement_thenEnd(node Node, ifTrue Node) {
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) Handle_ifStatement_conditionEnd(node Statement) {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) Handle_ifStatement_conditionEnd(node Statement) {
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) Handle_ifStatement_elseEnd(node Statement, ifFalse Statement) {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) Handle_ifStatement_elseEnd(node Statement, ifFalse Statement) {
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) Handle_ifStatement_thenEnd(node Statement, ifTrue Statement) {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) Handle_ifStatement_thenEnd(node Statement, ifTrue Statement) {
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) Handle_logicalOrPattern_afterLhs(node Pattern) {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) Handle_logicalOrPattern_afterLhs(node Pattern) {
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) PopDotShorthandContext() {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) PopDotShorthandContext() {
 	rtRemoveLast(&this.f__dotShorthands)
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) PushDotShorthandContext(node Node, context SharedTypeSchemaView) {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) PushDotShorthandContext(node Node, context SharedTypeSchemaView) {
 	if (len(this.f__dotShorthands) == 0) || !rtEquals(rtLast(this.f__dotShorthands).F0, node) {
 		this.f__dotShorthands = append(this.f__dotShorthands, Rec_F0_Node_F1_SharedTypeSchemaView[Node]{F0: node, F1: context})
 	}
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) _analyzeIfCommon(node Statement, ifTrue Statement, ifFalse Statement) {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) _analyzeIfCommon(node Statement, ifTrue Statement, ifFalse Statement) {
 	this.self.DispatchStatement(ifTrue)
 	this.self.Handle_ifStatement_thenEnd(node, ifTrue)
 	if any(ifFalse) == nil {
@@ -1540,7 +1540,7 @@ func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Erro
 	}
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) _analyzeIfElementCommon(node Node, ifTrue Node, ifFalse Node, context any) {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) _analyzeIfElementCommon(node Node, ifTrue Node, ifFalse Node, context any) {
 	this.self.DispatchCollectionElement(ifTrue, context)
 	this.self.Handle_ifElement_thenEnd(node, ifTrue)
 	if any(ifFalse) == nil {
@@ -1554,14 +1554,14 @@ func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Erro
 	}
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) _checkGuardType(expression Expression, type_ SharedTypeView) Error {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) _checkGuardType(expression Expression, type_ SharedTypeView) Error {
 	if !this.self.Operations().(TypeAnalyzerOperations[Variable, TypeDeclarationType, TypeDeclaration, Node]).IsAssignableTo(type_, this.self.Operations().(TypeAnalyzerOperations[Variable, TypeDeclarationType, TypeDeclaration, Node]).BoolType()) {
 		return this.self.Errors().NonBooleanCondition(expression)
 	}
 	return rtZero[Error]()
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) _finishJoinedPatternVariables(variables map[string]Variable, componentVariables map[string][]Variable, patternVariablePromotionKeys map[string]int, location JoinedPatternVariableLocation) {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) _finishJoinedPatternVariables(variables map[string]Variable, componentVariables map[string][]Variable, patternVariablePromotionKeys map[string]int, location JoinedPatternVariableLocation) {
 	for _, entry := range rtEntries(patternVariablePromotionKeys) {
 		var variableName string = entry.Key
 		var promotionKey int = entry.Value
@@ -1625,7 +1625,7 @@ func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Erro
 	}
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) _matchRecordTypeShape(fields []SharedRecordPatternField[Node, Pattern], matchedType SharedRecordTypeView) []SharedTypeView {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) _matchRecordTypeShape(fields []SharedRecordPatternField[Node, Pattern], matchedType SharedRecordTypeView) []SharedTypeView {
 	var matchedTypeNamed map[string]SharedTypeView = map[string]SharedTypeView{}
 	for _, _e154 := range matchedType.NamedTypes() {
 		var name string = _e154.Name()
@@ -1661,7 +1661,7 @@ func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Erro
 	return result
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) _reportDuplicateRecordPatternFields(pattern Pattern, fields []SharedRecordPatternField[Node, Pattern]) map[int]Error {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) _reportDuplicateRecordPatternFields(pattern Pattern, fields []SharedRecordPatternField[Node, Pattern]) map[int]Error {
 	var errorResults map[int]Error
 	var nameToField map[string]SharedRecordPatternField[Node, Pattern] = map[string]SharedRecordPatternField[Node, Pattern]{}
 	for i := 0; i < len(fields); i++ {
@@ -1684,7 +1684,7 @@ func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Erro
 	return errorResults
 }
 
-func (this *typeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) _structurallyEqualAfterNormTypes(type1 SharedTypeView, type2 SharedTypeView) bool {
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) _structurallyEqualAfterNormTypes(type1 SharedTypeView, type2 SharedTypeView) bool {
 	var norm1 SharedTypeView = this.self.Operations().(TypeAnalyzerOperations[Variable, TypeDeclarationType, TypeDeclaration, Node]).Normalize(type1)
 	var norm2 SharedTypeView = this.self.Operations().(TypeAnalyzerOperations[Variable, TypeDeclarationType, TypeDeclaration, Node]).Normalize(type2)
 	return norm1.UnwrapTypeView().(SharedType).IsStructurallyEqualTo(norm2.UnwrapTypeView().(SharedType))
