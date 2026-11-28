@@ -37,3 +37,25 @@ func TestWitnessText(t *testing.T) {
 		})
 	}
 }
+
+func TestWitnessOrdersFieldsByDartCodeUnits(t *testing.T) {
+	env := newTestEnv()
+	a := env.createClass("A", sealed())
+	b := env.createClass("B", inherits(a))
+	env.createClass("C", inherits(a))
+	const bmp, supplementary = "Ａ", "𐐀"
+	k := env.createClass("K", withFields(F(bmp, a), F(supplementary, a)))
+	cases := parseSpaces([]any{ty(k, F(bmp, b), F(supplementary, b))})
+	n := ComputeExhaustiveness(env, k, []bool{false}, cases, nil)
+	if n == nil || len(n.Witnesses) == 0 {
+		t.Fatal("missing witness")
+	}
+	const want = "K(𐐀: B(), Ａ: C())"
+	if got := n.Witnesses[0].AsWitness(); got != want {
+		t.Fatalf("witness = %q, want %q", got, want)
+	}
+	if NewMapKey(1, supplementary).CompareTo(NewMapKey(2, bmp)) >= 0 ||
+		NewExtensionKey(k, supplementary, a).CompareTo(NewExtensionKey(k, bmp, a)) >= 0 {
+		t.Fatal("map and extension keys must also sort by UTF-16 code units")
+	}
+}

@@ -3,7 +3,8 @@ package exhaustive
 
 import (
 	"fmt"
-	"strings"
+
+	"github.com/codenameakshay/dartgo/internal/project"
 )
 
 // Key identifies a property or additional property (list element, map entry)
@@ -55,7 +56,7 @@ func (k *MapKey) String() string { return k.ValueAsText }
 func (k *MapKey) CompareTo(other Key) int {
 	switch o := other.(type) {
 	case *MapKey:
-		return strings.Compare(k.ValueAsText, o.ValueAsText)
+		return project.CompareDartStrings(k.ValueAsText, o.ValueAsText)
 	case *HeadKey, *RestKey, *TailKey:
 		return 1
 	}
@@ -159,9 +160,9 @@ func (k *NameKey) CompareTo(other Key) int {
 	case *RecordIndexKey:
 		return 1
 	case *NameKey:
-		return strings.Compare(k.name, o.name)
+		return project.CompareDartStrings(k.name, o.name)
 	case *RecordNameKey:
-		return strings.Compare(k.name, o.name)
+		return project.CompareDartStrings(k.name, o.name)
 	case *ExtensionKey:
 		return -1
 	}
@@ -217,9 +218,9 @@ func (k *ExtensionKey) String() string {
 }
 func (k *ExtensionKey) CompareTo(other Key) int {
 	if o, ok := other.(*ExtensionKey); ok {
-		r := strings.Compare(k.ReceiverType.Name(), o.ReceiverType.Name())
+		r := project.CompareDartStrings(k.ReceiverType.Name(), o.ReceiverType.Name())
 		if r == 0 {
-			r = strings.Compare(k.name, o.name)
+			r = project.CompareDartStrings(k.name, o.name)
 		}
 		return r
 	}
