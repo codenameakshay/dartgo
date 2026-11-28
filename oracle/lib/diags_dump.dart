@@ -51,7 +51,7 @@ String diagnosticLine(Scrub scrub, Diagnostic d) {
     ..write('\t${d.offset}\t${d.length}')
     ..write('\t${d.diagnosticCode.uniqueName}')
     ..write('\t${d.diagnosticCode.severity.name}')
-    ..write('\t${quote(scrub.text(d.message))}')
+    ..write('\t${quote(scrub.text(d.problemMessage.messageText(includeUrl: false)))}')
     ..write(
       '\t${d.correctionMessage == null ? '-' : quote(scrub.text(d.correctionMessage!))}',
     );
@@ -161,7 +161,7 @@ Future<void> runFinal(List<String> args) async {
             loc.lineNumber,
             loc.columnNumber,
             severity,
-            d.message,
+            d.problemMessage.messageText(includeUrl: false),
             d.diagnosticCode.lowerCaseName,
           ),
         );

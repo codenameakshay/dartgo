@@ -308,7 +308,7 @@ class ElementPrinter {
     var libraryFragmentUri = fragment.libraryFragment?.source.uri;
     if (libraryFragmentUri != null) {
       var uriStr = _toPosixUriStr('$libraryFragmentUri');
-      if (uriStr == 'package:dartgo_oracle/vendor/expect.dart') {
+      if (uriStr == 'package:test/test.dart') {
         uriStr = '<testLibraryFragment>';
       }
       return '$uriStr ${fragment.name}@${fragment.nameOffset}';
@@ -347,7 +347,7 @@ class ElementPrinter {
 
     String fragmentStr;
     if (fragmentUriStr == libraryUriStr) {
-      if (fragmentUriStr == 'package:dartgo_oracle/vendor/expect.dart') {
+      if (fragmentUriStr == 'package:test/test.dart') {
         fragmentStr = '<testLibraryFragment>';
       } else {
         fragmentStr = '$libraryStr::<fragment>';
@@ -362,7 +362,7 @@ class ElementPrinter {
   String _referenceToString(Reference reference) {
     return reference.debugString(
       formatLibraryUri: (uriString) {
-        if (uriString == 'package:dartgo_oracle/vendor/expect.dart') {
+        if (uriString == 'package:test/test.dart') {
           return '<testLibrary>';
         }
         return _toPosixUriStr(uriString);
