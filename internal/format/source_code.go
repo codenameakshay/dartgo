@@ -6,11 +6,15 @@ import (
 	"unicode/utf8"
 )
 
-// SourceCode is the text being formatted. Selections are not supported.
+// SourceCode is the text being formatted or the result of formatting it. The
+// selection, when HasSelection is set, is a range of UTF-16 offsets into Text.
 type SourceCode struct {
 	URI               string
 	Text              string
 	IsCompilationUnit bool
+	HasSelection      bool
+	SelectionStart    int
+	SelectionLength   int
 
 	byteOffsets []int32 // UTF-16 index -> byte index; nil for ASCII text
 	ready       bool
@@ -18,6 +22,21 @@ type SourceCode struct {
 
 func NewSourceCode(text string, isCompilationUnit bool) *SourceCode {
 	return &SourceCode{Text: text, IsCompilationUnit: isCompilationUnit}
+}
+
+// WithSelection returns s with the selection set to start and length, which must lie
+// within Text.
+func (s *SourceCode) WithSelection(start, length int) *SourceCode {
+	s.HasSelection, s.SelectionStart, s.SelectionLength = true, start, length
+	return s
+}
+
+// TextWithSelectionMarkers is Text with ‹ and › at the selection ends.
+func (s *SourceCode) TextWithSelectionMarkers() string {
+	if !s.HasSelection {
+		return s.Text
+	}
+	return s.Substring(0, s.SelectionStart) + "‹" + s.Substring(s.SelectionStart, s.SelectionStart+s.SelectionLength) + "›" + s.Substring(s.SelectionStart+s.SelectionLength, Length16(s.Text))
 }
 
 func (s *SourceCode) init() {

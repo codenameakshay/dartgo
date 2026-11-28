@@ -1,0 +1,11 @@
+map 1
+  ? str "analyzer"
+  : map 1
+    ? str "language"
+    : map 3
+      ? str "strict-casts"
+      : bool true
+      ? str "strict-inference"
+      : bool true
+      ? str "strict-raw-types"
+      : bool true

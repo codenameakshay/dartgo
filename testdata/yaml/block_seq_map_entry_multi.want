@@ -1,0 +1,11 @@
+list 2
+  - map 2
+    ? str "name"
+    : str "a"
+    ? str "value"
+    : int 1
+  - map 2
+    ? str "name"
+    : str "b"
+    ? str "value"
+    : int 2

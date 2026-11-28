@@ -1,0 +1,8 @@
+map 3
+  ? str "a"
+  : str "123"
+  ? str "b"
+  : list 1
+    - int 1
+  ? str "c"
+  : str "true"

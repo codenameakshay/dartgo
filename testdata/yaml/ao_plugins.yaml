@@ -1,0 +1,8 @@
+analyzer:
+  plugins:
+    - custom_lint
+plugins:
+  my_plugin:
+    path: ../my_plugin
+    diagnostics:
+      rule_a: true

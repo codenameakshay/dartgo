@@ -1,0 +1,9 @@
+map 4
+  ? str "a"
+  : list 0
+  ? str "b"
+  : map 0
+  ? str "c"
+  : list 0
+  ? str "d"
+  : map 0

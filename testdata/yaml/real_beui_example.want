@@ -1,0 +1,12 @@
+map 2
+  ? str "analyzer"
+  : map 1
+    ? str "exclude"
+    : list 5
+      - str "build/**"
+      - str "android/**"
+      - str "ios/**"
+      - str "web/**"
+      - str "macos/**"
+  ? str "include"
+  : str "package:flutter_lints/flutter.yaml"

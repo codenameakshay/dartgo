@@ -1,0 +1,5 @@
+map 1
+  ? str "a"
+  : map 1
+    ? str "u"
+    : str "http://x.y/z"

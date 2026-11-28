@@ -1,0 +1,17 @@
+map 8
+  ? str "a"
+  : null
+  ? str "b"
+  : null
+  ? str "c"
+  : null
+  ? str "d"
+  : null
+  ? str "e"
+  : null
+  ? str "f"
+  : str "nULL"
+  ? str "g"
+  : str "null"
+  ? str "h"
+  : str "nul"

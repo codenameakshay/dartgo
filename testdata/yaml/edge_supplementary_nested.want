@@ -1,0 +1,7 @@
+map 1
+  ? str "a"
+  : map 2
+    ? str "\ud83d\ude00b"
+    : int 1
+    ? str "c"
+    : int 2

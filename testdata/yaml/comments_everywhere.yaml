@@ -1,0 +1,10 @@
+# head
+a: 1 # one
+# mid
+b: # empty
+  - x # item
+  # inner
+  - y
+c: [1, # in flow
+  2]
+# tail

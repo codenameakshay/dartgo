@@ -1,0 +1,5 @@
+map 2
+  ? str "a"
+  : str "line1\nline2"
+  ? str "b"
+  : str "x"
