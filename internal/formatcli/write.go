@@ -14,6 +14,7 @@ var (
 	errUnsafeReplacement = errors.New("cannot safely replace this file")
 	errTargetNotWritable = errors.New("target is not writable")
 	errCannotStage       = errors.New("cannot create a replacement next to the file")
+	errRestoreOriginal   = errors.New("could not restore original file after write failed")
 )
 
 type fileSnapshot struct {
@@ -82,10 +83,35 @@ func (s *fileSnapshot) writeInPlace(f *os.File, path, out string) error {
 	if err := s.stillCurrent(f, path); err != nil {
 		return err
 	}
-	if err := f.Truncate(0); err != nil {
-		return err
+	written, err := f.WriteAt([]byte(out), 0)
+	if err == nil && written < len(s.raw) {
+		err = f.Truncate(int64(written))
 	}
-	_, err := f.WriteAt([]byte(out), 0)
+	if err == nil {
+		return nil
+	}
+	// Overwriting first leaves the original tail in place if the write fails.
+	// A failed pwrite can modify bytes without reporting a count on macOS.
+	// Read back the overlap to restore only the prefix that actually changed.
+	prefix := s.raw[:min(len(out), len(s.raw))]
+	current := make([]byte, len(prefix))
+	var restoreErr error
+	if _, readErr := f.ReadAt(current, 0); readErr == nil {
+		for len(prefix) > 0 && prefix[len(prefix)-1] == current[len(prefix)-1] {
+			prefix = prefix[:len(prefix)-1]
+		}
+	}
+	if len(prefix) > 0 {
+		_, restoreErr = f.WriteAt([]byte(prefix), 0)
+	}
+	if info, statErr := f.Stat(); statErr != nil {
+		restoreErr = errors.Join(restoreErr, statErr)
+	} else if info.Size() != int64(len(s.raw)) {
+		restoreErr = errors.Join(restoreErr, f.Truncate(int64(len(s.raw))))
+	}
+	if restoreErr != nil {
+		return errors.Join(errRestoreOriginal, err, restoreErr)
+	}
 	return err
 }
 

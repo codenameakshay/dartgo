@@ -658,7 +658,7 @@ func (r *runner) afterFile(j *job, snapshot *fileSnapshot, display, out string, 
 		overwritten = true
 		if err := snapshot.replace(j.path, out); err != nil {
 			var errno syscall.Errno
-			if !errors.As(err, &errno) {
+			if errors.Is(err, errRestoreOriginal) || !errors.As(err, &errno) {
 				j.grp.failed = true
 				r.errf("Could not overwrite %s: %v\n", display, err)
 				return
