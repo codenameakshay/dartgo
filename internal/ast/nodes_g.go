@@ -707,7 +707,7 @@ func (n *Annotation) ElementAnnotation() model.ElementAnnotationImpl { return n.
 
 func (n *Annotation) SetElementAnnotation(v model.ElementAnnotationImpl) { n.elementAnnotation = v }
 
-func (n *Annotation) Element() model.Element { return n.element }
+func (n *Annotation) Element() model.Element { return handAnnotation_element(n) }
 
 func (n *Annotation) SetElement(v model.Element) { n.element = v }
 

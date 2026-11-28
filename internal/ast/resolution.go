@@ -229,3 +229,23 @@ func ReplaceWith(n, replacement Node) {
 	}
 	parent.ReplaceChild(n, replacement)
 }
+
+// Element is PrefixedIdentifierImpl.element: the element of the identifier after the period.
+func (n *PrefixedIdentifier) Element() model.Element { return n.identifier.Element() }
+
+// handAnnotation_element is AnnotationImpl.element: the element set by
+// resolution, else the name's element when there is no constructor name.
+func handAnnotation_element(n *Annotation) model.Element {
+	if n.element != nil {
+		return n.element
+	}
+	if n.constructorName == nil {
+		switch name := n.name.(type) {
+		case *SimpleIdentifier:
+			return name.Element()
+		case *PrefixedIdentifier:
+			return name.Element()
+		}
+	}
+	return nil
+}
