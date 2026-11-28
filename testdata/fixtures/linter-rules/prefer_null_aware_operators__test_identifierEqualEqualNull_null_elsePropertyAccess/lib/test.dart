@@ -1,0 +1,8 @@
+void f(A? a) {
+  a == null ? null : a.b.c;
+}
+
+abstract class A {
+  A get b;
+  int get c;
+}

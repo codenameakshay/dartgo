@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_invalidConst_expression_instanceMethod",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 23,
+     "length": 19,
+     "code": "diag.constEvalMethodInvocation",
+     "message": "Methods can't be invoked in constant expressions."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleMethodInvocation",
+   "expected": "MethodInvocation\n  target: SimpleStringLiteral\n    literal: 'abc'\n  operator: .\n  methodName: SimpleIdentifier\n    token: codeUnitAt\n    element: dart:core::@class::String::@method::codeUnitAt\n    staticType: int Function(int)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      SimpleIdentifier\n        token: a\n        correspondingParameter: dart:core::@class::String::@method::codeUnitAt::@formalParameter::index\n        element: <testLibrary>::@getter::a\n        staticType: int\n    rightParenthesis: )\n  staticInvokeType: int Function(int)\n  staticType: int\n"
+  }
+ ]
+}

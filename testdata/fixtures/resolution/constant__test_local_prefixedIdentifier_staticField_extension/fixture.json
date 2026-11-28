@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/constant_test.dart",
+ "class": "ConstantResolutionTest",
+ "test": "test_local_prefixedIdentifier_staticField_extension",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "dartObject",
+   "query": "a.computeConstantValue()",
+   "expected": "int 42\n  variable: <testLibrary>::@topLevelVariable::a\n"
+  }
+ ]
+}

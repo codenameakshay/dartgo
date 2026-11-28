@@ -1,0 +1,22 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/top_type_inference_test.dart",
+ "class": "TopTypeInferenceResolutionTest",
+ "test": "test_referenceInstanceVariable_withDeclaredType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 2,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ }
+}

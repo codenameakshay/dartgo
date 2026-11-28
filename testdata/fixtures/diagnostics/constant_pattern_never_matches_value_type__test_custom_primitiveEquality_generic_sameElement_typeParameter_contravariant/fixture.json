@@ -1,0 +1,22 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/constant_pattern_never_matches_value_type_test.dart",
+ "class": "ConstantPatternNeverMatchesValueTypeTest",
+ "test": "test_custom_primitiveEquality_generic_sameElement_typeParameter_contravariant",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ }
+}

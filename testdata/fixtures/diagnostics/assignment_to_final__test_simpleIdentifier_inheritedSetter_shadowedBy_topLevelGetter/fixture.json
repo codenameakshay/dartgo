@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/assignment_to_final_test.dart",
+ "class": "AssignmentToFinalTest",
+ "test": "test_simpleIdentifier_inheritedSetter_shadowedBy_topLevelGetter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 96,
+     "length": 3,
+     "code": "diag.assignmentToFinal",
+     "message": "'foo' can't be used as a setter because it's final."
+    }
+   ]
+  }
+ }
+}

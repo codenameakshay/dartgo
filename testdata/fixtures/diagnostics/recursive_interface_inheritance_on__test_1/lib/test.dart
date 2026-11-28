@@ -1,0 +1,1 @@
+mixin A on A {}

@@ -1,0 +1,44 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/if_element_test.dart",
+ "class": "IfElementResolutionTest",
+ "test": "test_expression_super",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 32,
+     "length": 5,
+     "code": "diag.missingAssignableSelector",
+     "message": "Missing selector such as '.identifier' or '[0]'."
+    },
+    {
+     "offset": 32,
+     "length": 5,
+     "code": "diag.nonBoolCondition",
+     "message": "Conditions must have a static type of 'bool'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleIfElement",
+   "expected": "IfElement\n  ifKeyword: if\n  leftParenthesis: (\n  expression: SuperExpression\n    superKeyword: super\n    staticType: A\n  rightParenthesis: )\n  thenElement: IntegerLiteral\n    literal: 0\n    staticType: int\n  elseKeyword: else\n  elseElement: IntegerLiteral\n    literal: 1\n    staticType: int\n"
+  }
+ ]
+}

@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/not_assigned_potentially_non_nullable_local_variable_test.dart",
+ "class": "NotInitializedPotentiallyNonNullableLocalVariableTest",
+ "test": "test_assignment_leftLocal_compound_assignInRight",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 22,
+     "length": 1,
+     "code": "diag.notAssignedPotentiallyNonNullableLocalVariable",
+     "message": "The non-nullable local variable 'v' must be assigned before it can be used."
+    },
+    {
+     "offset": 32,
+     "length": 1,
+     "code": "diag.notAssignedPotentiallyNonNullableLocalVariable",
+     "message": "The non-nullable local variable 'v' must be assigned before it can be used."
+    }
+   ]
+  }
+ }
+}

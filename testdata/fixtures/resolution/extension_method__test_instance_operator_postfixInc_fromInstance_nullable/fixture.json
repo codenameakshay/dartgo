@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/extension_method_test.dart",
+ "class": "ExtensionMethodsExternalReferenceTest",
+ "test": "test_instance_operator_postfixInc_fromInstance_nullable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.postfix('a++')",
+   "expected": "PostfixExpression\n  operand: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@function::f::@formalParameter::a\n    staticType: null\n  operator: ++\n  readElement: <testLibrary>::@function::f::@formalParameter::a\n  readType: A?\n  writeElement: <testLibrary>::@function::f::@formalParameter::a\n  writeType: A?\n  element: <testLibrary>::@extension::E::@method::+\n  staticType: A?\n"
+  }
+ ]
+}

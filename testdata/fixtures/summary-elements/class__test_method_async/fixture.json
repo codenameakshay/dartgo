@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_method_async",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      libraryImports\n        dart:async\n      classes\n        #F1 class C (nameOffset:28) (firstTokenOffset:22) (offset:28)\n          element: <testLibrary>::@class::C\n          constructors\n            #F2 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:28)\n              element: <testLibrary>::@class::C::@constructor::new\n              typeName: C\n          methods\n            #F3 isAsynchronous isComplete isOriginDeclaration f (nameOffset:41) (firstTokenOffset:34) (offset:41) async\n              element: <testLibrary>::@class::C::@method::f\n  classes\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F2\n      methods\n        isOriginDeclaration f\n          reference: <testLibrary>::@class::C::@method::f\n          firstFragment: #F3\n          returnType: Future<dynamic>\n"
+ }
+}

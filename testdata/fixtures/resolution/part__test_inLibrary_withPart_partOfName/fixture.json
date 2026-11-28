@@ -1,0 +1,30 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/part_test.dart",
+ "class": "PartDirectiveResolutionTest",
+ "test": "test_inLibrary_withPart_partOfName",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/a.dart",
+   "lib/b.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singlePartDirective",
+   "expected": "PartDirective\n  partKeyword: part\n  uri: SimpleStringLiteral\n    literal: 'b.dart'\n  semicolon: ;\n  partInclude: PartInclude\n    uri: DirectiveUriWithUnit\n      uri: package:test/b.dart\n"
+  }
+ ]
+}

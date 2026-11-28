@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/extension_method_test.dart",
+ "class": "ExtensionMethodsInternalReferenceTest",
+ "test": "test_instance_setter_asGetter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 104,
+     "length": 3,
+     "code": "diag.undefinedIdentifier",
+     "message": "Undefined name 'foo'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.simple('foo;')",
+   "expected": "SimpleIdentifier\n  token: foo\n  element: <null>\n  staticType: InvalidType\n"
+  }
+ ]
+}

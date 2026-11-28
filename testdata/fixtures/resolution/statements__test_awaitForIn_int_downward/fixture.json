@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_inference/statements_test.dart",
+ "class": "ForTest",
+ "test": "test_awaitForIn_int_downward",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 34,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'e' isn't used."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleMethodInvocation",
+   "expected": "MethodInvocation\n  methodName: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@function::a\n    staticType: T Function<T>()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: Stream<int> Function()\n  staticType: Stream<int>\n  typeArgumentTypes\n    Stream<int>\n"
+  }
+ ]
+}

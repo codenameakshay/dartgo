@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_literal_test.dart",
+ "class": "TypeLiteralResolutionTest",
+ "test": "test_class_yieldStatement_expression_star_noPrefix",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 67,
+     "length": 1,
+     "code": "diag.yieldEachOfInvalidType",
+     "message": "The type 'Type' implied by the 'yield*' expression must be assignable to 'Stream<Type>'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.typeLiteral('C;')",
+   "expected": "TypeLiteral\n  type: NamedType\n    name: C\n    element: <testLibrary>::@class::C\n    type: C\n  staticType: Type\n"
+  }
+ ]
+}

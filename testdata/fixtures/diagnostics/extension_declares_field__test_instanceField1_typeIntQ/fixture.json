@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/extension_declares_field_test.dart",
+ "class": "ExtensionDeclaresFieldTest",
+ "test": "test_instanceField1_typeIntQ",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 28,
+     "length": 1,
+     "code": "diag.extensionDeclaresInstanceField",
+     "message": "Extensions can't declare instance fields."
+    }
+   ]
+  }
+ }
+}

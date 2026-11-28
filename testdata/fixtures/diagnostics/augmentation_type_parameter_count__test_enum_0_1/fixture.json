@@ -1,0 +1,38 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/augmentation_type_parameter_count_test.dart",
+ "class": "AugmentationTypeParameterCountTest",
+ "test": "test_enum_0_1",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 26,
+     "length": 1,
+     "code": "diag.augmentationTypeParameterCount",
+     "message": "The augmentation must have the same number of type parameters as the declaration."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.enumDeclaration('augment enum A')",
+   "expected": "EnumDeclaration\n  augmentKeyword: augment\n  enumKeyword: enum\n  namePart: NameWithTypeParameters\n    typeName: A\n    typeParameters: TypeParameterList\n      leftBracket: <\n      typeParameters\n        TypeParameter\n          name: T\n          declaredFragment: <testLibraryFragment> T@26\n            defaultType: null\n      rightBracket: >\n  body: BlockEnumBody\n    leftBracket: {\n    rightBracket: }\n  declaredFragment: <testLibraryFragment> A@24\n"
+  }
+ ]
+}

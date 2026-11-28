@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/dot_shorthand_constructor_invocation_test.dart",
+ "class": "DotShorthandConstructorInvocationResolutionTest",
+ "test": "test_nested_property",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleDotShorthandConstructorInvocation",
+   "expected": "DotShorthandConstructorInvocation\n  period: .\n  constructorName: SimpleIdentifier\n    token: new\n    element: SubstitutedConstructorElementImpl\n      baseElement: <testLibrary>::@class::C::@constructor::new\n      substitution: {T: C<dynamic>}\n    staticType: null\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      DotShorthandPropertyAccess\n        period: .\n        propertyName: SimpleIdentifier\n          token: member\n          element: <testLibrary>::@class::C::@getter::member\n          staticType: C<dynamic>\n        isDotShorthand: true\n        correspondingParameter: SubstitutedFieldFormalParameterElementImpl\n          baseElement: <testLibrary>::@class::C::@constructor::new::@formalParameter::x\n          substitution: {T: C<dynamic>}\n        staticType: C<dynamic>\n    rightParenthesis: )\n  isDotShorthand: true\n  staticType: C<C<dynamic>>\n"
+  }
+ ]
+}

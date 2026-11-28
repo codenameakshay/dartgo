@@ -1,0 +1,3 @@
+void f(Object o) {
+  if (o case int i) {}
+}

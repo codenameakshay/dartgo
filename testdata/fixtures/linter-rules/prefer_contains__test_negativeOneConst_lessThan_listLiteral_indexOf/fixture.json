@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/prefer_contains_test.dart",
+ "class": "PreferContainsTest",
+ "test": "test_negativeOneConst_lessThan_listLiteral_indexOf",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:prefer_contains",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 39,
+     "length": 25,
+     "code": "lint.prefer_contains"
+    }
+   ]
+  }
+ }
+}

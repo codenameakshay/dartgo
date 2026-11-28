@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/ffi_native_test.dart",
+ "class": "NativeFieldTest",
+ "test": "test_Unsupported_Handle",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 54,
+     "length": 5,
+     "code": "diag.nativeFieldInvalidType",
+     "message": "'Handle' is an unsupported type for native fields. Native fields only support pointers, arrays or numeric and compound types."
+    }
+   ]
+  }
+ }
+}

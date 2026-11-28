@@ -1,0 +1,11 @@
+map 1
+  ? str "linter"
+  : map 1
+    ? str "rules"
+    : map 3
+      ? str "avoid_print"
+      : bool false
+      ? str "prefer_const_constructors"
+      : bool true
+      ? str "always_use_package_imports"
+      : bool true

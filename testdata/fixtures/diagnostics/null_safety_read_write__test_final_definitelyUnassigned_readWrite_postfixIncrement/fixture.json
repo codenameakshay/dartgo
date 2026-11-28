@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/null_safety_read_write_test.dart",
+ "class": "ReadWriteTest",
+ "test": "test_final_definitelyUnassigned_readWrite_postfixIncrement",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 1,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 58,
+     "length": 1,
+     "code": "diag.readPotentiallyUnassignedFinal",
+     "message": "The final variable 'x' can't be read because it's potentially unassigned at this point."
+    }
+   ]
+  }
+ }
+}

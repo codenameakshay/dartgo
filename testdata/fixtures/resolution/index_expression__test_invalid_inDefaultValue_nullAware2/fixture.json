@@ -1,0 +1,44 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/index_expression_test.dart",
+ "class": "IndexExpressionResolutionTest",
+ "test": "test_invalid_inDefaultValue_nullAware2",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 18,
+     "length": 1,
+     "code": "diag.defaultValueInFunctionType",
+     "message": "Parameters in a function type can't have default values."
+    },
+    {
+     "offset": 20,
+     "length": 1,
+     "code": "diag.undefinedIdentifier",
+     "message": "Undefined name 'b'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.index('[0]')",
+   "expected": "IndexExpression\n  target: SimpleIdentifier\n    token: b\n    element: <null>\n    staticType: InvalidType\n  question: ?\n  leftBracket: [\n  index: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  rightBracket: ]\n  element: <null>\n  staticType: InvalidType\n"
+  }
+ ]
+}

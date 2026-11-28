@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/dot_shorthand_constructor_invocation_test.dart",
+ "class": "DotShorthandConstructorInvocationResolutionTest",
+ "test": "test_chain_property_const",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singlePropertyAccess",
+   "expected": "PropertyAccess\n  target: DotShorthandConstructorInvocation\n    constKeyword: const\n    period: .\n    constructorName: SimpleIdentifier\n      token: new\n      element: <testLibrary>::@class::C::@constructor::new\n      staticType: null\n    argumentList: ArgumentList\n      leftParenthesis: (\n      arguments\n        IntegerLiteral\n          literal: 1\n          correspondingParameter: <testLibrary>::@class::C::@constructor::new::@formalParameter::x\n          staticType: int\n      rightParenthesis: )\n    isDotShorthand: false\n    staticType: C\n  operator: .\n  propertyName: SimpleIdentifier\n    token: property\n    element: <testLibrary>::@class::C::@getter::property\n    staticType: C\n  staticType: C\n"
+  }
+ ]
+}

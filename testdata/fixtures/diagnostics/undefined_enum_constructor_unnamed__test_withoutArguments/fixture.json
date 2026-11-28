@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/undefined_enum_constructor_unnamed_test.dart",
+ "class": "UndefinedEnumConstructorUnnamedTest",
+ "test": "test_withoutArguments",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 11,
+     "length": 1,
+     "code": "diag.undefinedEnumConstructorUnnamed",
+     "message": "The enum doesn't have an unnamed constructor."
+    }
+   ]
+  }
+ }
+}

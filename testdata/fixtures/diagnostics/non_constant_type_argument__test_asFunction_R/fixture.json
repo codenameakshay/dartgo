@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/non_constant_type_argument_test.dart",
+ "class": "NonConstantTypeArgumentTest",
+ "test": "test_asFunction_R",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 147,
+     "length": 1,
+     "code": "diag.nonConstantTypeArgument",
+     "message": "The type arguments to 'asFunction' must be known at compile time, so they can't be type parameters."
+    }
+   ]
+  }
+ }
+}

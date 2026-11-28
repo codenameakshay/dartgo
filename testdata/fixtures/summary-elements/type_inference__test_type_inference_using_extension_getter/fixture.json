@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/type_inference_test.dart",
+ "class": "TypeInferenceElementTest",
+ "test": "test_type_inference_using_extension_getter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      extensions\n        #F1 extension <null-name> (nameOffset:<null>) (firstTokenOffset:0) (offset:0)\n          element: <testLibrary>::@extension::#0\n          fields\n            #F2 isOriginGetterSetter foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:0)\n              element: <testLibrary>::@extension::#0::@field::foo\n          getters\n            #F3 isComplete isOriginDeclaration foo (nameOffset:32) (firstTokenOffset:24) (offset:32)\n              element: <testLibrary>::@extension::#0::@getter::foo\n      topLevelVariables\n        #F4 hasImplicitType hasInitializer isOriginDeclaration isStatic v (nameOffset:49) (firstTokenOffset:49) (offset:49)\n          element: <testLibrary>::@topLevelVariable::v\n          inducedGetter: #F5\n          inducedSetter: #F6\n      getters\n        #F5 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:49)\n          element: <testLibrary>::@getter::v\n          inducingVariable: #F4\n      setters\n        #F6 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:49)\n          element: <testLibrary>::@setter::v\n          inducingVariable: #F4\n          formalParameters\n            #F7 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:49)\n              element: <testLibrary>::@setter::v::@formalParameter::value\n  extensions\n    extension <null-name>\n      reference: <testLibrary>::@extension::#0\n      firstFragment: #F1\n      extendedType: String\n      onDeclaration: dart:core::@class::String\n      fields\n        isOriginGetterSetter foo\n          reference: <testLibrary>::@extension::#0::@field::foo\n          firstFragment: #F2\n          type: int\n          getter: <testLibrary>::@extension::#0::@getter::foo\n      getters\n        isOriginDeclaration foo\n          reference: <testLibrary>::@extension::#0::@getter::foo\n          firstFragment: #F3\n          returnType: int\n          variable: <testLibrary>::@extension::#0::@field::foo\n  topLevelVariables\n    hasImplicitType hasInitializer isOriginDeclaration isStatic isTypeInferredFromInitializer v\n      reference: <testLibrary>::@topLevelVariable::v\n      firstFragment: #F4\n      type: int\n      getter: <testLibrary>::@getter::v\n      setter: <testLibrary>::@setter::v\n  getters\n    isOriginVariable isStatic v\n      reference: <testLibrary>::@getter::v\n      firstFragment: #F5\n      returnType: int\n      variable: <testLibrary>::@topLevelVariable::v\n  setters\n    isOriginVariable isStatic v\n      reference: <testLibrary>::@setter::v\n      firstFragment: #F6\n      formalParameters\n        #E0 requiredPositional value\n          firstFragment: #F7\n          type: int\n      returnType: void\n      variable: <testLibrary>::@topLevelVariable::v\n"
+ }
+}

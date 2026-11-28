@@ -1,0 +1,44 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/named_type_test.dart",
+ "class": "NamedTypeResolutionTest",
+ "test": "test_invalid_deferredImportPrefix_identifier",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 53,
+     "length": 17,
+     "code": "diag.typeAnnotationDeferredClass",
+     "message": "The deferred type 'async.Future' can't be used in a declaration, cast, or type test."
+    },
+    {
+     "offset": 71,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'v' isn't used."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.namedType('async.Future<int>')",
+   "expected": "NamedType\n  importPrefix: ImportPrefixReference\n    name: async\n    period: .\n    element: <testLibraryFragment>::@prefix::async\n  name: Future\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  element: dart:async::@class::Future\n  type: Future<int>\n"
+  }
+ ]
+}

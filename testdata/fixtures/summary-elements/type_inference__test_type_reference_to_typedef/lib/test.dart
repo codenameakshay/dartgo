@@ -1,0 +1,2 @@
+typedef F();
+F f;

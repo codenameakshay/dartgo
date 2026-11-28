@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/property_access_test.dart",
+ "class": "PropertyAccessResolutionTest",
+ "test": "test_ofSwitchExpression",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.propertyAccess('.isEven')",
+   "expected": "PropertyAccess\n  target: SwitchExpression\n    switchKeyword: switch\n    leftParenthesis: (\n    expression: SimpleIdentifier\n      token: x\n      element: <testLibrary>::@function::f::@formalParameter::x\n      staticType: Object?\n    rightParenthesis: )\n    leftBracket: {\n    cases\n      SwitchExpressionCase\n        guardedPattern: GuardedPattern\n          pattern: WildcardPattern\n            name: _\n            matchedValueType: Object?\n        arrow: =>\n        expression: IntegerLiteral\n          literal: 0\n          staticType: int\n    rightBracket: }\n    staticType: int\n  operator: .\n  propertyName: SimpleIdentifier\n    token: isEven\n    element: dart:core::@class::int::@getter::isEven\n    staticType: bool\n  staticType: bool\n"
+  }
+ ]
+}

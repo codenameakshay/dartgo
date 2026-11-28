@@ -1,0 +1,3 @@
+f() {
+  Null nil = null;
+}

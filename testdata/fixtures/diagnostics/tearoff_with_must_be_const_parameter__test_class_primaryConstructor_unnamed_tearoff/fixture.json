@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/tearoff_with_must_be_const_parameter_test.dart",
+ "class": "TearoffWithMustBeConstParameterTest",
+ "test": "test_class_primaryConstructor_unnamed_tearoff",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 41,
+     "length": 5,
+     "code": "diag.tearoffWithMustBeConstParameter",
+     "message": "The function 'new' has a parameter marked as '@mustBeConst' and can't be torn off."
+    }
+   ]
+  }
+ }
+}

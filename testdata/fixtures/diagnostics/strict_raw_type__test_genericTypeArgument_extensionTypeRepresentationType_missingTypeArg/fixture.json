@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/strict_raw_type_test.dart",
+ "class": "StrictRawTypeTest",
+ "test": "test_genericTypeArgument_extensionTypeRepresentationType_missingTypeArg",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 17,
+     "length": 4,
+     "code": "diag.strictRawType",
+     "message": "The generic type 'List<dynamic>' should have explicit type arguments but doesn't."
+    }
+   ]
+  }
+ }
+}

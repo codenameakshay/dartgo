@@ -1,0 +1,1 @@
+Set<Set<String>> a = {{}};

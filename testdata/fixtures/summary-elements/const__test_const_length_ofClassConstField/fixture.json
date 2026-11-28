@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/const_test.dart",
+ "class": "ConstElementTest",
+ "test": "test_const_length_ofClassConstField",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class C (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::C\n          fields\n            #F2 hasInitializer isConst isOriginDeclaration isStatic F (nameOffset:32) (firstTokenOffset:32) (offset:32)\n              element: <testLibrary>::@class::C::@field::F\n              initializer: expression_0\n                SimpleStringLiteral\n                  literal: '' @36\n              inducedGetter: #F3\n          constructors\n            #F4 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::C::@constructor::new\n              typeName: C\n          getters\n            #F3 isComplete isOriginVariable isStatic F (nameOffset:<null>) (firstTokenOffset:<null>) (offset:32)\n              element: <testLibrary>::@class::C::@getter::F\n              inducingVariable: #F2\n      topLevelVariables\n        #F5 hasInitializer isConst isOriginDeclaration isStatic v (nameOffset:53) (firstTokenOffset:53) (offset:53)\n          element: <testLibrary>::@topLevelVariable::v\n          initializer: expression_1\n            PropertyAccess\n              target: PrefixedIdentifier\n                prefix: SimpleIdentifier\n                  token: C @57\n                  element: <testLibrary>::@class::C\n                  staticType: null\n                period: . @58\n                identifier: SimpleIdentifier\n                  token: F @59\n                  element: <testLibrary>::@class::C::@getter::F\n                  staticType: String\n                element: <testLibrary>::@class::C::@getter::F\n                staticType: String\n              operator: . @60\n              propertyName: SimpleIdentifier\n                token: length @61\n                element: dart:core::@class::String::@getter::length\n                staticType: int\n              staticType: int\n          inducedGetter: #F6\n      getters\n        #F6 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:53)\n          element: <testLibrary>::@getter::v\n          inducingVariable: #F5\n  classes\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      fields\n        hasInitializer isConst isOriginDeclaration isStatic F\n          reference: <testLibrary>::@class::C::@field::F\n          firstFragment: #F2\n          type: String\n          constantInitializer\n            fragment: #F2\n            expression: expression_0\n          getter: <testLibrary>::@class::C::@getter::F\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F4\n      getters\n        isOriginVariable isStatic F\n          reference: <testLibrary>::@class::C::@getter::F\n          firstFragment: #F3\n          returnType: String\n          variable: <testLibrary>::@class::C::@field::F\n  topLevelVariables\n    hasInitializer isConst isOriginDeclaration isStatic v\n      reference: <testLibrary>::@topLevelVariable::v\n      firstFragment: #F5\n      type: int\n      constantInitializer\n        fragment: #F5\n        expression: expression_1\n      getter: <testLibrary>::@getter::v\n  getters\n    isOriginVariable isStatic v\n      reference: <testLibrary>::@getter::v\n      firstFragment: #F6\n      returnType: int\n      variable: <testLibrary>::@topLevelVariable::v\n"
+ }
+}

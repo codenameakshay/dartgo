@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/record_type_annotation_test.dart",
+ "class": "RecordTypeAnnotationResolutionTest",
+ "test": "test_localVariable_named",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.recordTypeAnnotation('({int')",
+   "expected": "RecordTypeAnnotation\n  leftParenthesis: (\n  namedFields: RecordTypeAnnotationNamedFields\n    leftBracket: {\n    fields\n      RecordTypeAnnotationNamedField\n        type: NamedType\n          name: int\n          element: dart:core::@class::int\n          type: int\n        name: f1\n      RecordTypeAnnotationNamedField\n        type: NamedType\n          name: String\n          element: dart:core::@class::String\n          type: String\n        name: f2\n    rightBracket: }\n  rightParenthesis: )\n  type: ({int f1, String f2})\n"
+  }
+ ]
+}

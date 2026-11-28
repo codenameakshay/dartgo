@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/import_internal_library_test.dart",
+ "class": "ImportInternalLibraryTest",
+ "test": "test_wasm_fromTest",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 7,
+     "length": 12,
+     "code": "diag.importInternalLibrary",
+     "message": "The library 'dart:_wasm' is internal and can't be imported."
+    },
+    {
+     "offset": 7,
+     "length": 12,
+     "code": "diag.unusedImport",
+     "message": "Unused import: 'dart:_wasm'."
+    }
+   ]
+  }
+ }
+}

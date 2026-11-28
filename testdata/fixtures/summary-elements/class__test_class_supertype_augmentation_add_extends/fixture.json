@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_class_supertype_augmentation_add_extends",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          typeParameters\n            #F2 T (nameOffset:8) (firstTokenOffset:8) (offset:8)\n              element: #E0 T\n          constructors\n            #F3 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n        #F4 class B (nameOffset:20) (firstTokenOffset:14) (offset:20)\n          element: <testLibrary>::@class::B\n          nextFragment: #F5\n          typeParameters\n            #F6 T (nameOffset:22) (firstTokenOffset:22) (offset:22)\n              element: #E1 T\n              nextFragment: #F7\n          constructors\n            #F8 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:20)\n              element: <testLibrary>::@class::B::@constructor::new\n              typeName: B\n        #F5 hasExtendsClause isAugmentation class B (nameOffset:43) (firstTokenOffset:29) (offset:43)\n          element: <testLibrary>::@class::B\n          previousFragment: #F4\n          typeParameters\n            #F7 T (nameOffset:45) (firstTokenOffset:45) (offset:45)\n              element: #E1 T\n              previousFragment: #F6\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      typeParameters\n        #E0 T\n          firstFragment: #F2\n      constructors\n        hasEnclosingTypeParameterReference isOriginImplicitDefault new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F3\n    isSimplyBounded class B\n      reference: <testLibrary>::@class::B\n      firstFragment: #F4\n      typeParameters\n        #E1 T\n          firstFragment: #F6\n      supertype: A<T>\n      constructors\n        hasEnclosingTypeParameterReference isOriginImplicitDefault new\n          reference: <testLibrary>::@class::B::@constructor::new\n          firstFragment: #F8\n          superConstructor: SubstitutedConstructorElementImpl\n            baseElement: <testLibrary>::@class::A::@constructor::new\n            substitution: {T: T}\n"
+ }
+}

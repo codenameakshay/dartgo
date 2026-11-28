@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_field_augmentation_chain_finalThenNonFinal",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          nextFragment: #F2\n          fields\n            #F3 hasInitializer isFinal isOriginDeclaration foo (nameOffset:22) (firstTokenOffset:22) (offset:22)\n              element: <testLibrary>::@class::A::@field::foo\n              inducedGetter: #F4\n              nextFragment: #F5\n          constructors\n            #F6 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n          getters\n            #F4 isComplete isOriginVariable foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)\n              element: <testLibrary>::@class::A::@getter::foo\n              inducingVariable: #F3\n              nextFragment: #F7\n        #F2 isAugmentation class A (nameOffset:48) (firstTokenOffset:34) (offset:48)\n          element: <testLibrary>::@class::A\n          previousFragment: #F1\n          fields\n            #F5 hasInitializer isAugmentation isOriginDeclaration foo (nameOffset:66) (firstTokenOffset:66) (offset:66)\n              element: <testLibrary>::@class::A::@field::foo\n              inducedGetter: #F7\n              inducedSetter: #F8\n              previousFragment: #F3\n          getters\n            #F7 isAugmentation isComplete isOriginVariable foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:66)\n              element: <testLibrary>::@class::A::@getter::foo\n              inducingVariable: #F5\n              previousFragment: #F4\n          setters\n            #F8 isAugmentation isComplete isOriginVariable foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:66)\n              element: <testLibrary>::@class::A::@setter::foo\n              inducingVariable: #F5\n              formalParameters\n                #F9 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:66)\n                  element: <testLibrary>::@class::A::@setter::foo::@formalParameter::value\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      fields\n        hasInitializer isFinal isOriginDeclaration foo\n          reference: <testLibrary>::@class::A::@field::foo\n          firstFragment: #F3\n          type: int\n          getter: <testLibrary>::@class::A::@getter::foo\n          setter: <testLibrary>::@class::A::@setter::foo\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F6\n      getters\n        isOriginVariable foo\n          reference: <testLibrary>::@class::A::@getter::foo\n          firstFragment: #F4\n          returnType: int\n          variable: <testLibrary>::@class::A::@field::foo\n      setters\n        isOriginVariable foo\n          reference: <testLibrary>::@class::A::@setter::foo\n          firstFragment: #F8\n          formalParameters\n            #E0 requiredPositional value\n              firstFragment: #F9\n              type: int\n          returnType: void\n          variable: <testLibrary>::@class::A::@field::foo\n"
+ }
+}

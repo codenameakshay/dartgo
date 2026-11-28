@@ -1,0 +1,38 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/abstract_super_member_reference_test.dart",
+ "class": "AbstractSuperMemberReferenceTest",
+ "test": "test_methodInvocation_mixinHasNoSuchMethod",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 107,
+     "length": 3,
+     "code": "diag.abstractSuperMemberReference",
+     "message": "The method 'foo' is always abstract in the supertype."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodInvocation('super.foo()')",
+   "expected": "MethodInvocation\n  target: SuperExpression\n    superKeyword: super\n    staticType: B\n  operator: .\n  methodName: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@mixin::A::@method::foo\n    staticType: void Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: void Function()\n  staticType: void\n"
+  }
+ ]
+}

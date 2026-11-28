@@ -1,0 +1,1 @@
+typedef Td = int Function();

@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/dot_shorthand_invocation_test.dart",
+ "class": "DotShorthandInvocationResolutionTest",
+ "test": "test_privateEnum_sameLibrary_constructor",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleDotShorthandConstructorInvocation",
+   "expected": "DotShorthandConstructorInvocation\n  period: .\n  constructorName: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@enum::_Private::@constructor::a\n    staticType: null\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  isDotShorthand: true\n  correspondingParameter: <null>\n  staticType: _Private\n"
+  }
+ ]
+}

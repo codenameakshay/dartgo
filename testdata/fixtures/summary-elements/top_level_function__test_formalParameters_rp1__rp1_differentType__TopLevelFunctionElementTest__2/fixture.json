@@ -1,0 +1,22 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/top_level_function_test.dart",
+ "class": "TopLevelFunctionElementTest",
+ "test": "test_formalParameters_rp1__rp1_differentType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {
+   "withExportScope": true
+  },
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      functions\n        #F1 isComplete isOriginDeclaration isStatic foo (nameOffset:5) (firstTokenOffset:0) (offset:5)\n          element: <testLibrary>::@function::foo\n          nextFragment: #F2\n          formalParameters\n            #F3 optionalPositional isOriginDeclaration p1 (nameOffset:14) (firstTokenOffset:10) (offset:14)\n              element: <testLibrary>::@function::foo::@formalParameter::p1\n              nextFragment: #F4\n        #F2 isAugmentation isComplete isOriginDeclaration isStatic foo (nameOffset:35) (firstTokenOffset:22) (offset:35)\n          element: <testLibrary>::@function::foo\n          previousFragment: #F1\n          formalParameters\n            #F4 optionalPositional isOriginDeclaration p1 (nameOffset:47) (firstTokenOffset:40) (offset:47)\n              element: <testLibrary>::@function::foo::@formalParameter::p1\n              previousFragment: #F3\n  functions\n    isOriginDeclaration isStatic foo\n      reference: <testLibrary>::@function::foo\n      firstFragment: #F1\n      formalParameters\n        #E0 optionalPositional p1\n          firstFragment: #F3\n          type: int\n      returnType: void\n  exportEntries\n    declared <testLibrary>::@function::foo\n  exportNamespace\n    foo: <testLibrary>::@function::foo\n"
+ }
+}

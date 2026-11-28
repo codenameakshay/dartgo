@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/for_statement_test.dart",
+ "class": "ForStatementResolutionTest_ForPartsWithPattern",
+ "test": "test_scope_patternVariables_shadows_outer_in_expression",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleForStatement",
+   "expected": "ForStatement\n  forKeyword: for\n  leftParenthesis: (\n  forLoopParts: ForPartsWithPattern\n    variables: PatternVariableDeclaration\n      keyword: var\n      pattern: RecordPattern\n        leftParenthesis: (\n        fields\n          PatternField\n            pattern: DeclaredVariablePattern\n              name: a\n              declaredFragment: isPublic a@36\n                element: hasImplicitType isPublic\n                  type: InvalidType\n              matchedValueType: InvalidType\n            element: <null>\n          PatternField\n            pattern: DeclaredVariablePattern\n              name: b\n              declaredFragment: isPublic b@39\n                element: hasImplicitType isPublic\n                  type: InvalidType\n              matchedValueType: InvalidType\n            element: <null>\n        rightParenthesis: )\n        matchedValueType: InvalidType\n      equals: =\n      expression: SimpleIdentifier\n        token: a\n        element: a@36\n        staticType: InvalidType\n      patternTypeSchema: (_, _)\n    leftSeparator: ;\n    condition: SimpleIdentifier\n      token: b\n      element: b@39\n      staticType: InvalidType\n    rightSeparator: ;\n    updaters\n      PostfixExpression\n        operand: SimpleIdentifier\n          token: a\n          element: a@36\n          staticType: null\n        operator: --\n        readElement: a@36\n        readType: InvalidType\n        writeElement: a@36\n        writeType: InvalidType\n        element: <null>\n        staticType: InvalidType\n  rightParenthesis: )\n  body: Block\n    leftBracket: {\n    rightBracket: }\n"
+  }
+ ]
+}

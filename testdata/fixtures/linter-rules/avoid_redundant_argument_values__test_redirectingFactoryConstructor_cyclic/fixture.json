@@ -1,0 +1,35 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/avoid_redundant_argument_values_test.dart",
+ "class": "AvoidRedundantArgumentValuesTest",
+ "test": "test_redirectingFactoryConstructor_cyclic",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:avoid_redundant_argument_values",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 30,
+     "length": 5,
+     "code": "diag.recursiveFactoryRedirect"
+    },
+    {
+     "offset": 57,
+     "length": 5,
+     "code": "diag.recursiveFactoryRedirect"
+    }
+   ]
+  }
+ }
+}

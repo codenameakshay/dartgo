@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_hasReceiver_importPrefix_topFunction",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodInvocation('foo(1, 2)')",
+   "expected": "MethodInvocation\n  target: SimpleIdentifier\n    token: prefix\n    element: <testLibraryFragment>::@prefix::prefix\n    staticType: null\n  operator: .\n  methodName: SimpleIdentifier\n    token: foo\n    element: package:test/a.dart::@function::foo\n    staticType: T Function<T extends num>(T, T)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 1\n        correspondingParameter: SubstitutedFormalParameterElementImpl\n          baseElement: package:test/a.dart::@function::foo::@formalParameter::a\n          substitution: {T: int}\n        staticType: int\n      IntegerLiteral\n        literal: 2\n        correspondingParameter: SubstitutedFormalParameterElementImpl\n          baseElement: package:test/a.dart::@function::foo::@formalParameter::b\n          substitution: {T: int}\n        staticType: int\n    rightParenthesis: )\n  staticInvokeType: int Function(int, int)\n  staticType: int\n  typeArgumentTypes\n    int\n"
+  }
+ ]
+}

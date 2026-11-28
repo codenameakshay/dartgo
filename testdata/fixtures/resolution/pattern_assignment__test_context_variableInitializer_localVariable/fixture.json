@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/pattern_assignment_test.dart",
+ "class": "PatternAssignmentResolutionTest",
+ "test": "test_context_variableInitializer_localVariable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singlePatternAssignment",
+   "expected": "PatternAssignment\n  pattern: ParenthesizedPattern\n    leftParenthesis: (\n    pattern: AssignedVariablePattern\n      name: x\n      element: x@17\n      matchedValueType: int\n    rightParenthesis: )\n    matchedValueType: int\n  equals: =\n  expression: IntegerLiteral\n    literal: 0\n    staticType: int\n  patternTypeSchema: int\n  staticType: int\n"
+  }
+ ]
+}

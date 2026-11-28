@@ -1,0 +1,5 @@
+map 2
+  ? str "a"
+  : str "x\ty"
+  ? str "b"
+  : str "\tz\t"

@@ -43,8 +43,8 @@ func fmtrefMain(args []string) int {
 		}
 		width = w
 	}
-	if len(args) < 2 || len(args) > 3 || (args[0] != "hash" && args[0] != "dump" && args[0] != "idem") {
-		fmt.Fprintln(os.Stderr, "usage: dartgo fmtref hash <root> [pageWidth] | dump <file> [pageWidth] | idem <root> [pageWidth]")
+	if len(args) < 2 || len(args) > 3 || (args[0] != "hash" && args[0] != "dump" && args[0] != "idem" && args[0] != "idemlist") {
+		fmt.Fprintln(os.Stderr, "usage: dartgo fmtref hash <root> [pageWidth] | dump <file> [pageWidth] | idem <root> [pageWidth] | idemlist <root> [pageWidth]")
 		return 64
 	}
 	out := bufio.NewWriterSize(os.Stdout, 1<<16)
@@ -58,8 +58,10 @@ func fmtrefMain(args []string) int {
 		}
 	case "hash":
 		err = fmtrefHash(out, args[1], width)
+	case "idemlist":
+		rc, err = fmtrefIdem(out, args[1], width, true)
 	default:
-		rc, err = fmtrefIdem(out, args[1], width)
+		rc, err = fmtrefIdem(out, args[1], width, false)
 	}
 	if err == nil {
 		err = out.Flush()
@@ -129,8 +131,9 @@ func fmtrefHash(w io.Writer, rootArg string, width int) error {
 
 // fmtrefIdem formats every file, formats the result again and reports files whose second
 // pass differs. Files that fail or use the short style are skipped. It returns 1 if any
-// file is not idempotent.
-func fmtrefIdem(w io.Writer, rootArg string, width int) (int, error) {
+// file is not idempotent. With list it prints `path<TAB>idem|bad` for every file it
+// counts instead, the shape of `oracle/bin/format.dart idem`.
+func fmtrefIdem(w io.Writer, rootArg string, width int, list bool) (int, error) {
 	root, files, err := sortedDartFiles(rootArg)
 	if err != nil {
 		return 0, err
@@ -162,6 +165,14 @@ func fmtrefIdem(w io.Writer, rootArg string, width int) (int, error) {
 		if !counted[i] {
 			continue
 		}
+		if list {
+			status := "idem"
+			if bad[i] {
+				status = "bad"
+			}
+			fmt.Fprintf(w, "%s\t%s\n", f[len(root)+1:], status)
+			continue
+		}
 		n++
 		if bad[i] {
 			k++
@@ -169,6 +180,9 @@ func fmtrefIdem(w io.Writer, rootArg string, width int) (int, error) {
 				shown = append(shown, f[len(root)+1:])
 			}
 		}
+	}
+	if list {
+		return 0, nil
 	}
 	fmt.Fprintf(w, "%s: %d files, %d not idempotent\n", rootArg, n, k)
 	for _, s := range shown {

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/extension_type_implements_not_supertype_of_erasure_test.dart",
+ "class": "ExtensionTypeImplementsNotSupertypeTest",
+ "test": "test_notSupertype_extensionType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 62,
+     "length": 3,
+     "code": "diag.extensionTypeImplementsNotSupertype",
+     "message": "'num' is not a supertype of 'A', the representation type."
+    }
+   ]
+  }
+ }
+}

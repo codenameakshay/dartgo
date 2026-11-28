@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/undefined_identifier_test.dart",
+ "class": "UndefinedIdentifierTest",
+ "test": "test_annotation_references_static_method_in_class_from_type_parameter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 20,
+     "length": 3,
+     "code": "diag.undefinedIdentifier",
+     "message": "Undefined name 'foo'."
+    },
+    {
+     "offset": 20,
+     "length": 3,
+     "code": "diag.constWithNonConstantArgument",
+     "message": "Arguments of a constant creation must be constant expressions."
+    }
+   ]
+  }
+ }
+}

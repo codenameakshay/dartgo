@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/use_of_native_extension_test.dart",
+ "class": "UseOfNativeExtensionTest",
+ "test": "test_docImport",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 15,
+     "length": 12,
+     "code": "diag.useOfNativeExtension",
+     "message": "Dart native extensions are deprecated and aren't available in Dart 2.15."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/enum_test.dart",
+ "class": "EnumDeclarationResolutionTest",
+ "test": "test_emptyBody",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 5,
+     "length": 1,
+     "code": "diag.enumWithoutConstants",
+     "message": "The enum must have at least one enum constant."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleEnumDeclaration",
+   "expected": "EnumDeclaration\n  enumKeyword: enum\n  namePart: NameWithTypeParameters\n    typeName: E\n  body: EmptyEnumBody\n    semicolon: ;\n  declaredFragment: <testLibraryFragment> E@5\n"
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/type_inference_test.dart",
+ "class": "TypeInferenceElementTest",
+ "test": "test_type_inference_field_cycle_chain",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          fields\n            #F2 hasImplicitType hasInitializer isFinal isOriginDeclaration isStatic a (nameOffset:25) (firstTokenOffset:25) (offset:25)\n              element: <testLibrary>::@class::A::@field::a\n              inducedGetter: #F3\n            #F4 hasImplicitType hasInitializer isFinal isOriginDeclaration isStatic b (nameOffset:49) (firstTokenOffset:49) (offset:49)\n              element: <testLibrary>::@class::A::@field::b\n              inducedGetter: #F5\n            #F6 hasImplicitType hasInitializer isFinal isOriginDeclaration c (nameOffset:66) (firstTokenOffset:66) (offset:66)\n              element: <testLibrary>::@class::A::@field::c\n              inducedGetter: #F7\n          constructors\n            #F8 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n          getters\n            #F3 isComplete isOriginVariable isStatic a (nameOffset:<null>) (firstTokenOffset:<null>) (offset:25)\n              element: <testLibrary>::@class::A::@getter::a\n              inducingVariable: #F2\n            #F5 isComplete isOriginVariable isStatic b (nameOffset:<null>) (firstTokenOffset:<null>) (offset:49)\n              element: <testLibrary>::@class::A::@getter::b\n              inducingVariable: #F4\n            #F7 isComplete isOriginVariable c (nameOffset:<null>) (firstTokenOffset:<null>) (offset:66)\n              element: <testLibrary>::@class::A::@getter::c\n              inducingVariable: #F6\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      fields\n        hasImplicitType hasInitializer isFinal isOriginDeclaration isStatic a\n          reference: <testLibrary>::@class::A::@field::a\n          firstFragment: #F2\n          typeInferenceError: dependencyCycle\n            arguments: [a, c]\n          type: dynamic\n          getter: <testLibrary>::@class::A::@getter::a\n        hasImplicitType hasInitializer isFinal isOriginDeclaration isStatic isTypeInferredFromInitializer b\n          reference: <testLibrary>::@class::A::@field::b\n          firstFragment: #F4\n          type: A\n          getter: <testLibrary>::@class::A::@getter::b\n        hasImplicitType hasInitializer isFinal isOriginDeclaration c\n          reference: <testLibrary>::@class::A::@field::c\n          firstFragment: #F6\n          typeInferenceError: dependencyCycle\n            arguments: [a, c]\n          type: dynamic\n          getter: <testLibrary>::@class::A::@getter::c\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F8\n      getters\n        isOriginVariable isStatic a\n          reference: <testLibrary>::@class::A::@getter::a\n          firstFragment: #F3\n          returnType: dynamic\n          variable: <testLibrary>::@class::A::@field::a\n        isOriginVariable isStatic b\n          reference: <testLibrary>::@class::A::@getter::b\n          firstFragment: #F5\n          returnType: A\n          variable: <testLibrary>::@class::A::@field::b\n        isOriginVariable c\n          reference: <testLibrary>::@class::A::@getter::c\n          firstFragment: #F7\n          returnType: dynamic\n          variable: <testLibrary>::@class::A::@field::c\n"
+ }
+}

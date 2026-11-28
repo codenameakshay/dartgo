@@ -1,0 +1,6 @@
+list 3
+  - int 1
+  - int 1
+  - map 1
+    ? str "x"
+    : int 1

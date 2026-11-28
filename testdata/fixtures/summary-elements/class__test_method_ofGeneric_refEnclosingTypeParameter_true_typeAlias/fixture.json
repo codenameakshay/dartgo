@@ -1,0 +1,22 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_method_ofGeneric_refEnclosingTypeParameter_true_typeAlias",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {
+   "withConstructors": false
+  },
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class C (nameOffset:31) (firstTokenOffset:25) (offset:31)\n          element: <testLibrary>::@class::C\n          typeParameters\n            #F2 T (nameOffset:33) (firstTokenOffset:33) (offset:33)\n              element: #E0 T\n          methods\n            #F3 isComplete isOriginDeclaration foo (nameOffset:49) (firstTokenOffset:40) (offset:49)\n              element: <testLibrary>::@class::C::@method::foo\n      typeAliases\n        #F4 MyInt (nameOffset:8) (firstTokenOffset:0) (offset:8)\n          element: <testLibrary>::@typeAlias::MyInt\n          typeParameters\n            #F5 U (nameOffset:14) (firstTokenOffset:14) (offset:14)\n              element: #E1 U\n  classes\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      typeParameters\n        #E0 T\n          firstFragment: #F2\n      methods\n        hasEnclosingTypeParameterReference isOriginDeclaration foo\n          reference: <testLibrary>::@class::C::@method::foo\n          firstFragment: #F3\n          returnType: int\n            alias: <testLibrary>::@typeAlias::MyInt\n              typeArguments\n                T\n  typeAliases\n    isSimplyBounded MyInt\n      reference: <testLibrary>::@typeAlias::MyInt\n      firstFragment: #F4\n      typeParameters\n        #E1 U\n          firstFragment: #F5\n      aliasedType: int\n"
+ }
+}

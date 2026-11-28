@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/avoid_returning_this_test.dart",
+ "class": "AvoidReturningThisTest",
+ "test": "test_methodReturnsThis_subclass_notDefinedInInterface",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:avoid_returning_this",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 51,
+     "length": 4,
+     "code": "lint.avoid_returning_this"
+    }
+   ]
+  }
+ }
+}

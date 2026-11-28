@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/missing_override_of_must_be_overridden_test.dart",
+ "class": "MissingOverrideOfMustBeOverriddenTest",
+ "test": "test_method_directMixin",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 87,
+     "length": 1,
+     "code": "diag.missingOverrideOfMustBeOverriddenOne",
+     "message": "Missing a required override of 'm'."
+    }
+   ]
+  }
+ }
+}

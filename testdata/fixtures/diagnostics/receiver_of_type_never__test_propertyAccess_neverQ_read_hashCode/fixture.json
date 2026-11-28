@@ -1,0 +1,29 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/receiver_of_type_never_test.dart",
+ "class": "InvalidUseOfNeverTest",
+ "test": "test_propertyAccess_neverQ_read_hashCode",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singlePrefixedIdentifier",
+   "expected": "PrefixedIdentifier\n  prefix: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: Never?\n  period: .\n  identifier: SimpleIdentifier\n    token: hashCode\n    element: dart:core::@class::Object::@getter::hashCode\n    staticType: int\n  element: dart:core::@class::Object::@getter::hashCode\n  staticType: int\n"
+  }
+ ]
+}

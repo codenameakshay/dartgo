@@ -1,0 +1,5 @@
+map 1
+  ? str "a"
+  : map 1
+    ? null
+    : str "v"

@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/const_eval_type_bool_test.dart",
+ "class": "ConstEvalTypeBoolTest",
+ "test": "test_binary_leftTrue",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 16,
+     "length": 4,
+     "code": "diag.deadCode",
+     "message": "Dead code."
+    },
+    {
+     "offset": 19,
+     "length": 1,
+     "code": "diag.nonBoolOperand",
+     "message": "The operands of the operator '||' must be assignable to 'bool'."
+    }
+   ]
+  }
+ }
+}

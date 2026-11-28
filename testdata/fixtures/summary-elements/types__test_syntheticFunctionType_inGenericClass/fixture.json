@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/types_test.dart",
+ "class": "TypesElementTest",
+ "test": "test_syntheticFunctionType_inGenericClass",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class C (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::C\n          typeParameters\n            #F2 T (nameOffset:8) (firstTokenOffset:8) (offset:8)\n              element: #E0 T\n            #F3 U (nameOffset:11) (firstTokenOffset:11) (offset:11)\n              element: #E1 U\n          fields\n            #F4 hasImplicitType hasInitializer isOriginDeclaration v (nameOffset:22) (firstTokenOffset:22) (offset:22)\n              element: <testLibrary>::@class::C::@field::v\n              inducedGetter: #F5\n              inducedSetter: #F6\n          constructors\n            #F7 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::C::@constructor::new\n              typeName: C\n          getters\n            #F5 isComplete isOriginVariable v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)\n              element: <testLibrary>::@class::C::@getter::v\n              inducingVariable: #F4\n          setters\n            #F6 isComplete isOriginVariable v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)\n              element: <testLibrary>::@class::C::@setter::v\n              inducingVariable: #F4\n              formalParameters\n                #F8 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)\n                  element: <testLibrary>::@class::C::@setter::v::@formalParameter::value\n      functions\n        #F9 isComplete isOriginDeclaration isStatic f (nameOffset:75) (firstTokenOffset:70) (offset:75)\n          element: <testLibrary>::@function::f\n  classes\n    hasNonFinalField isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      typeParameters\n        #E0 T\n          firstFragment: #F2\n        #E1 U\n          firstFragment: #F3\n      fields\n        hasEnclosingTypeParameterReference hasImplicitType hasInitializer isOriginDeclaration isTypeInferredFromInitializer v\n          reference: <testLibrary>::@class::C::@field::v\n          firstFragment: #F4\n          type: int Function(T, U)\n          getter: <testLibrary>::@class::C::@getter::v\n          setter: <testLibrary>::@class::C::@setter::v\n      constructors\n        hasEnclosingTypeParameterReference isOriginImplicitDefault new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F7\n      getters\n        hasEnclosingTypeParameterReference isOriginVariable v\n          reference: <testLibrary>::@class::C::@getter::v\n          firstFragment: #F5\n          returnType: int Function(T, U)\n          variable: <testLibrary>::@class::C::@field::v\n      setters\n        hasEnclosingTypeParameterReference isOriginVariable v\n          reference: <testLibrary>::@class::C::@setter::v\n          firstFragment: #F6\n          formalParameters\n            #E2 requiredPositional value\n              firstFragment: #F8\n              type: int Function(T, U)\n          returnType: void\n          variable: <testLibrary>::@class::C::@field::v\n  functions\n    isOriginDeclaration isStatic f\n      reference: <testLibrary>::@function::f\n      firstFragment: #F9\n      returnType: bool\n"
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/duplicate_part_test.dart",
+ "class": "DuplicatePartTest",
+ "test": "test_part_includesSelf",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/a.dart",
+   "lib/b.dart"
+  ],
+  "expected": {
+   "lib/b.dart": [
+    {
+     "offset": 23,
+     "length": 8,
+     "code": "diag.duplicatePart",
+     "message": "The library already contains a part with the URI 'package:test/b.dart'."
+    }
+   ]
+  }
+ }
+}

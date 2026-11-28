@@ -1,0 +1,3 @@
+enum const A() {
+  v
+}

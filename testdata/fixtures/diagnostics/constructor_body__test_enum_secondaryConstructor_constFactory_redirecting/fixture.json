@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/constructor_body_test.dart",
+ "class": "ConstructorBodyTest",
+ "test": "test_enum_secondaryConstructor_constFactory_redirecting",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 55,
+     "length": 1,
+     "code": "diag.invalidReferenceToGenerativeEnumConstructor",
+     "message": "Generative enum constructors can only be used to create an enum constant."
+    }
+   ]
+  }
+ }
+}

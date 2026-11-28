@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/try_statement_test.dart",
+ "class": "TryStatementResolutionTest",
+ "test": "test_catch_withType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 37,
+     "length": 2,
+     "code": "diag.unusedCatchStack",
+     "message": "The stack trace variable 'st' isn't used and can be removed."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleTryStatement",
+   "expected": "TryStatement\n  tryKeyword: try\n  body: Block\n    leftBracket: {\n    rightBracket: }\n  catchClauses\n    CatchClause\n      onKeyword: on\n      exceptionType: NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n      catchKeyword: catch\n      leftParenthesis: (\n      exceptionParameter: CatchClauseParameter\n        name: e\n        declaredFragment: isFinal isPublic e@34\n          element: isFinal isPublic\n            type: int\n      comma: ,\n      stackTraceParameter: CatchClauseParameter\n        name: st\n        declaredFragment: isFinal isPublic st@37\n          element: hasImplicitType isFinal isPublic\n            type: StackTrace\n      rightParenthesis: )\n      body: Block\n        leftBracket: {\n        rightBracket: }\n"
+  }
+ ]
+}

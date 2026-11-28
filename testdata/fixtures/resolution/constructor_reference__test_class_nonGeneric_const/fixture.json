@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/constructor_reference_test.dart",
+ "class": "ConstructorReferenceResolutionTest",
+ "test": "test_class_nonGeneric_const",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.constructorReference('A.new;')",
+   "expected": "ConstructorReference\n  constructorName: ConstructorName\n    type: NamedType\n      name: A\n      element: <testLibrary>::@class::A\n      type: null\n    period: .\n    name: SimpleIdentifier\n      token: new\n      element: <testLibrary>::@class::A::@constructor::new\n      staticType: null\n    element: <testLibrary>::@class::A::@constructor::new\n  staticType: A Function()\n"
+  }
+ ]
+}

@@ -1,0 +1,2 @@
+@String.foo()
+class C {}

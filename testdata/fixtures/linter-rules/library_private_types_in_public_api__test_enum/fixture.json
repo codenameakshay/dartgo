@@ -1,0 +1,40 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/library_private_types_in_public_api_test.dart",
+ "class": "LibraryPrivateTypesInPublicApiEnumTest",
+ "test": "test_enum",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:library_private_types_in_public_api",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 40,
+     "length": 2,
+     "code": "lint.library_private_types_in_public_api"
+    },
+    {
+     "offset": 63,
+     "length": 2,
+     "code": "lint.library_private_types_in_public_api"
+    },
+    {
+     "offset": 75,
+     "length": 2,
+     "code": "lint.library_private_types_in_public_api"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/conflicting_generic_interfaces_test.dart",
+ "class": "ConflictingGenericInterfacesTest",
+ "test": "test_class_extends_implements_object_objectQuestion",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 85,
+     "length": 1,
+     "code": "diag.conflictingGenericInterfaces",
+     "message": "The class 'D' can't implement both 'A<Object>' and 'A<Object?>' because the type arguments are different."
+    }
+   ]
+  }
+ }
+}

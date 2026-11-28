@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/class_test.dart",
+ "class": "ClassDeclarationResolutionTest",
+ "test": "test_primaryConstructor_field_staticConst",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleClassDeclaration",
+   "expected": "ClassDeclaration\n  classKeyword: class\n  namePart: PrimaryConstructorDeclaration\n    typeName: A\n    formalParameters: FormalParameterList\n      leftParenthesis: (\n      parameter: RegularFormalParameter\n        constFinalOrVarKeyword: final\n        type: NamedType\n          name: String\n          element: dart:core::@class::String\n          type: String\n        name: a\n        declaredFragment: <testLibraryFragment> a@21\n          element: isFinal isPublic\n            type: String\n            field: <testLibrary>::@class::A::@field::a\n      parameter: RegularFormalParameter\n        constFinalOrVarKeyword: final\n        type: NamedType\n          name: bool\n          element: dart:core::@class::bool\n          type: bool\n        name: b\n        declaredFragment: <testLibraryFragment> b@35\n          element: isFinal isPublic\n            type: bool\n            field: <testLibrary>::@class::A::@field::b\n      rightParenthesis: )\n    declaredFragment: <testLibraryFragment> new@null\n      element: <testLibrary>::@class::A::@constructor::new\n        type: A Function(String, bool)\n  body: BlockClassBody\n    leftBracket: {\n    members\n      FieldDeclaration\n        staticKeyword: static\n        fields: VariableDeclarationList\n          keyword: const\n          type: NamedType\n            name: int\n            element: dart:core::@class::int\n            type: int\n          variables\n            VariableDeclaration\n              name: foo\n              equals: =\n              initializer: IntegerLiteral\n                literal: 0\n                staticType: int\n              declaredFragment: <testLibraryFragment> foo@59\n        semicolon: ;\n        declaredFragment: <null>\n      FieldDeclaration\n        staticKeyword: static\n        fields: VariableDeclarationList\n          keyword: const\n          type: NamedType\n            name: int\n            element: dart:core::@class::int\n            type: int\n          variables\n            VariableDeclaration\n              name: bar\n              equals: =\n              initializer: IntegerLiteral\n                literal: 1\n                staticType: int\n              declaredFragment: <testLibraryFragment> bar@87\n        semicolon: ;\n        declaredFragment: <null>\n    rightBracket: }\n  declaredFragment: <testLibraryFragment> A@6\n"
+  }
+ ]
+}

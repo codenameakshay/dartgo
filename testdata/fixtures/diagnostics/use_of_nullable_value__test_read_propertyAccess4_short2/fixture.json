@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/use_of_nullable_value_test.dart",
+ "class": "UncheckedUseOfNullableValueTest",
+ "test": "test_read_propertyAccess4_short2",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 8,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 152,
+     "length": 1,
+     "code": "diag.uncheckedPropertyAccessOfNullableValue",
+     "message": "The property 'a' can't be unconditionally accessed because the receiver can be 'null'."
+    }
+   ]
+  }
+ }
+}

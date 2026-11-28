@@ -1,0 +1,22 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_method_ofGeneric_refEnclosingTypeParameter_true_inferred",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {
+   "withConstructors": false
+  },
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          typeParameters\n            #F2 U (nameOffset:8) (firstTokenOffset:8) (offset:8)\n              element: #E0 U\n          methods\n            #F3 isComplete isOriginDeclaration foo (nameOffset:17) (firstTokenOffset:15) (offset:17)\n              element: <testLibrary>::@class::A::@method::foo\n        #F4 hasExtendsClause class B (nameOffset:35) (firstTokenOffset:29) (offset:35)\n          element: <testLibrary>::@class::B\n          typeParameters\n            #F5 T (nameOffset:37) (firstTokenOffset:37) (offset:37)\n              element: #E1 T\n          methods\n            #F6 hasImplicitReturnType isComplete isOriginDeclaration foo (nameOffset:57) (firstTokenOffset:57) (offset:57)\n              element: <testLibrary>::@class::B::@method::foo\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      typeParameters\n        #E0 U\n          firstFragment: #F2\n      methods\n        hasEnclosingTypeParameterReference isOriginDeclaration foo\n          reference: <testLibrary>::@class::A::@method::foo\n          firstFragment: #F3\n          returnType: U\n    isSimplyBounded class B\n      reference: <testLibrary>::@class::B\n      firstFragment: #F4\n      typeParameters\n        #E1 T\n          firstFragment: #F5\n      supertype: A<T>\n      methods\n        hasEnclosingTypeParameterReference isOriginDeclaration foo\n          reference: <testLibrary>::@class::B::@method::foo\n          firstFragment: #F6\n          returnType: T\n"
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_typeArgumentTypes_generic_typeArguments_wrongNumber",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 32,
+     "length": 13,
+     "code": "diag.wrongNumberOfTypeArgumentsElement",
+     "message": "The function 'foo' is declared with 1 type parameters, but 2 type arguments are given."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodInvocation('foo<int, double>();')",
+   "expected": "MethodInvocation\n  methodName: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@function::foo\n    staticType: void Function<T>()\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n      NamedType\n        name: double\n        element: dart:core::@class::double\n        type: double\n    rightBracket: >\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: void Function()\n  staticType: void\n  typeArgumentTypes\n    dynamic\n"
+  }
+ ]
+}

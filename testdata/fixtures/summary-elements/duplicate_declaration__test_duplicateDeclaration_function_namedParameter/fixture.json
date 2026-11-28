@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/duplicate_declaration_test.dart",
+ "class": "DuplicateDeclarationElementTest",
+ "test": "test_duplicateDeclaration_function_namedParameter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      functions\n        #F1 isComplete isOriginDeclaration isStatic f (nameOffset:5) (firstTokenOffset:0) (offset:5)\n          element: <testLibrary>::@function::f\n          formalParameters\n            #F2 optionalNamed isOriginDeclaration a (nameOffset:12) (firstTokenOffset:8) (offset:12)\n              element: <testLibrary>::@function::f::@formalParameter::a\n            #F3 optionalNamed isOriginDeclaration a (nameOffset:22) (firstTokenOffset:15) (offset:22)\n              element: <testLibrary>::@function::f::@formalParameter::a\n  functions\n    isOriginDeclaration isStatic f\n      reference: <testLibrary>::@function::f\n      firstFragment: #F1\n      formalParameters\n        #E0 optionalNamed a\n          firstFragment: #F2\n          type: int\n        #E1 optionalNamed a\n          firstFragment: #F3\n          type: double\n      returnType: void\n"
+ }
+}

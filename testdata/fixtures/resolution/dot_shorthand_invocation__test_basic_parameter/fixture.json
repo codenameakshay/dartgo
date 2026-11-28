@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/dot_shorthand_invocation_test.dart",
+ "class": "DotShorthandInvocationResolutionTest",
+ "test": "test_basic_parameter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleDotShorthandInvocation",
+   "expected": "DotShorthandInvocation\n  period: .\n  memberName: SimpleIdentifier\n    token: member\n    element: <testLibrary>::@class::C::@method::member\n    staticType: C Function(int)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 1\n        correspondingParameter: <testLibrary>::@class::C::@method::member::@formalParameter::x\n        staticType: int\n    rightParenthesis: )\n  isDotShorthand: true\n  staticInvokeType: C Function(int)\n  staticType: C\n"
+  }
+ ]
+}

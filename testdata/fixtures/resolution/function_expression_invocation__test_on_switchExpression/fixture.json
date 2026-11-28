@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_expression_invocation_test.dart",
+ "class": "FunctionExpressionInvocationTest",
+ "test": "test_on_switchExpression",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.functionExpressionInvocation('}()')",
+   "expected": "FunctionExpressionInvocation\n  function: SwitchExpression\n    switchKeyword: switch\n    leftParenthesis: (\n    expression: SimpleIdentifier\n      token: x\n      element: <testLibrary>::@function::f::@formalParameter::x\n      staticType: Object?\n    rightParenthesis: )\n    leftBracket: {\n    cases\n      SwitchExpressionCase\n        guardedPattern: GuardedPattern\n          pattern: WildcardPattern\n            name: _\n            matchedValueType: Object?\n        arrow: =>\n        expression: SimpleIdentifier\n          token: foo\n          element: <testLibrary>::@function::foo\n          staticType: void Function()\n    rightBracket: }\n    staticType: void Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: void Function()\n  staticType: void\n"
+  }
+ ]
+}

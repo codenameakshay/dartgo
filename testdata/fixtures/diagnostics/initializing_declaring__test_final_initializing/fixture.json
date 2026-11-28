@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/initializing_declaring_test.dart",
+ "class": "InitializingDeclaringTest",
+ "test": "test_final_initializing",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 14,
+     "length": 4,
+     "code": "diag.initializingDeclaringParameter",
+     "message": "Declaring parameters can't be initializing."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/enum_constant_invokes_factory_constructor_test.dart",
+ "class": "EnumConstantInvokesFactoryConstructorTest",
+ "test": "test_factory_named",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 20,
+     "length": 5,
+     "code": "diag.enumConstantInvokesFactoryConstructor",
+     "message": "An enum value can't invoke a factory constructor."
+    }
+   ]
+  }
+ }
+}

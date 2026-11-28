@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_nullShorting_cascade_nullAwareInside",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.cascade('A()..')",
+   "expected": "CascadeExpression\n  target: InstanceCreationExpression\n    constructorName: ConstructorName\n      type: NamedType\n        name: A\n        element: <testLibrary>::@class::A\n        type: A\n      element: <testLibrary>::@class::A::@constructor::new\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    staticType: A\n  cascadeSections\n    MethodInvocation\n      target: MethodInvocation\n        operator: ..\n        methodName: SimpleIdentifier\n          token: foo\n          element: <testLibrary>::@class::A::@method::foo\n          staticType: int? Function()\n        argumentList: ArgumentList\n          leftParenthesis: (\n          rightParenthesis: )\n        staticInvokeType: int? Function()\n        staticType: int?\n      operator: ?.\n      methodName: SimpleIdentifier\n        token: abs\n        element: dart:core::@class::int::@method::abs\n        staticType: int Function()\n      argumentList: ArgumentList\n        leftParenthesis: (\n        rightParenthesis: )\n      staticInvokeType: int Function()\n      staticType: int?\n  staticType: A\n"
+  }
+ ]
+}

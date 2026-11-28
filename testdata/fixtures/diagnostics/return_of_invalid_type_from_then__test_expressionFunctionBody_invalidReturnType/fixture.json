@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/return_of_invalid_type_from_then_test.dart",
+ "class": "ReturnOfInvalidTypeForThenTest",
+ "test": "test_expressionFunctionBody_invalidReturnType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 73,
+     "length": 3,
+     "code": "diag.returnOfInvalidTypeFromThen",
+     "message": "A value of type 'String' can't be returned by the 'onError' handler because it must be assignable to 'FutureOr<int>', as required by 'Future.then'."
+    }
+   ]
+  }
+ }
+}

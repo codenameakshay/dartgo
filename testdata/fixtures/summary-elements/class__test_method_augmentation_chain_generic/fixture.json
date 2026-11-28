@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_method_augmentation_chain_generic",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          nextFragment: #F2\n          typeParameters\n            #F3 T (nameOffset:8) (firstTokenOffset:8) (offset:8)\n              element: #E0 T\n              nextFragment: #F4\n          constructors\n            #F5 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n          methods\n            #F6 isComplete isOriginDeclaration foo (nameOffset:17) (firstTokenOffset:15) (offset:17)\n              element: <testLibrary>::@class::A::@method::foo\n              nextFragment: #F7\n        #F2 isAugmentation class A (nameOffset:52) (firstTokenOffset:38) (offset:52)\n          element: <testLibrary>::@class::A\n          previousFragment: #F1\n          typeParameters\n            #F4 T (nameOffset:54) (firstTokenOffset:54) (offset:54)\n              element: #E0 T\n              previousFragment: #F3\n          methods\n            #F7 isAugmentation isComplete isOriginDeclaration foo (nameOffset:71) (firstTokenOffset:61) (offset:71)\n              element: <testLibrary>::@class::A::@method::foo\n              previousFragment: #F6\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      typeParameters\n        #E0 T\n          firstFragment: #F3\n      constructors\n        hasEnclosingTypeParameterReference isOriginImplicitDefault new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F5\n      methods\n        hasEnclosingTypeParameterReference isOriginDeclaration foo\n          reference: <testLibrary>::@class::A::@method::foo\n          firstFragment: #F6\n          returnType: T\n"
+ }
+}

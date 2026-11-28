@@ -1,0 +1,31 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_inference/list_literal_test.dart",
+ "class": "ListLiteralTest",
+ "test": "test_noContext_noTypeArgs_expressions_unresolved_multiple",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 1,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 12,
+     "length": 1,
+     "code": "diag.undefinedIdentifier",
+     "message": "Undefined name 'x'."
+    }
+   ]
+  }
+ }
+}

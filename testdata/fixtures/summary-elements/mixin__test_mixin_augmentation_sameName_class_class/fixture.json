@@ -1,0 +1,22 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/mixin_test.dart",
+ "class": "MixinElementTest",
+ "test": "test_mixin_augmentation_sameName_class_class",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {
+   "withConstructors": false
+  },
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 isAugmentation class A (nameOffset:25) (firstTokenOffset:11) (offset:25)\n          element: <testLibrary>::@class::A\n          nextFragment: #F2\n        #F2 isAugmentation class A (nameOffset:44) (firstTokenOffset:30) (offset:44)\n          element: <testLibrary>::@class::A\n          previousFragment: #F1\n      mixins\n        #F3 mixin A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@mixin::A\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      previousFragmentOfDifferentKind: #F3\n  mixins\n    isSimplyBounded mixin A\n      reference: <testLibrary>::@mixin::A\n      firstFragment: #F3\n      superclassConstraints\n        Object\n"
+ }
+}

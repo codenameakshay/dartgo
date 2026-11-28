@@ -1,0 +1,2 @@
+/// {@animation}
+class C {}

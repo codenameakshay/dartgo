@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_internal_annotation_test.dart",
+ "class": "InvalidInternalAnnotationTest",
+ "test": "test_annotationInLib_onLibrary",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/foo.dart"
+  ],
+  "expected": {
+   "lib/foo.dart": [
+    {
+     "offset": 1,
+     "length": 8,
+     "code": "diag.invalidInternalAnnotation",
+     "message": "Only public elements in a package's private API can be annotated as being internal."
+    }
+   ]
+  }
+ }
+}

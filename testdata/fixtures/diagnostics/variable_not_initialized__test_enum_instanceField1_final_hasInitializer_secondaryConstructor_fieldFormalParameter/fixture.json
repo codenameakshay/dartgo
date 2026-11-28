@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/variable_not_initialized_test.dart",
+ "class": "VariableNotInitializedTest",
+ "test": "test_enum_instanceField1_final_hasInitializer_secondaryConstructor_fieldFormalParameter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 51,
+     "length": 1,
+     "code": "diag.finalInitializedInDeclarationAndConstructor",
+     "message": "'v' is final and was given a value when it was declared, so it can't be set to a new value."
+    }
+   ]
+  }
+ }
+}

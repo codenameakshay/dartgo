@@ -1,0 +1,37 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_inference/map_literal_test.dart",
+ "class": "MapLiteralTest",
+ "test": "test_noContext_noTypeArgs_spread_nullAware_never",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 1,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 77,
+     "length": 4,
+     "code": "diag.invalidNullAwareOperator",
+     "message": "The receiver can't be null, so the null-aware operator '?...' is unnecessary."
+    },
+    {
+     "offset": 88,
+     "length": 21,
+     "code": "diag.deadCode",
+     "message": "Dead code."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/continue_label_invalid_test.dart",
+ "class": "ContinueLabelInvalidTest",
+ "test": "test_onSwitchStatement",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 52,
+     "length": 11,
+     "code": "diag.continueLabelInvalid",
+     "message": "The label used in a 'continue' statement must be defined on either a loop or a switch member."
+    }
+   ]
+  }
+ }
+}

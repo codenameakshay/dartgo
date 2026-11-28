@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/dot_shorthand_invocation_test.dart",
+ "class": "DotShorthandInvocationResolutionTest",
+ "test": "test_privateExtensionType_sameLibrary_invocation",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleDotShorthandInvocation",
+   "expected": "DotShorthandInvocation\n  period: .\n  memberName: SimpleIdentifier\n    token: instance\n    element: <testLibrary>::@extensionType::_Private::@method::instance\n    staticType: _Private Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  isDotShorthand: true\n  correspondingParameter: <null>\n  staticInvokeType: _Private Function()\n  staticType: _Private\n"
+  }
+ ]
+}

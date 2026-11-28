@@ -1,0 +1,32 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/mixin_application_not_implemented_interface_test.dart",
+ "class": "MixinApplicationNotImplementedInterfaceTest",
+ "test": "test_class_noMatchingInterface_fromAugmentation_part",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/a.dart",
+   "lib/b.dart"
+  ],
+  "expected": {
+   "lib/a.dart": [
+    {
+     "offset": 29,
+     "length": 1,
+     "code": "diag.mixinApplicationNotImplementedInterface",
+     "message": "'M' can't be mixed onto 'Object' because 'Object' doesn't implement 'A'."
+    }
+   ]
+  }
+ }
+}

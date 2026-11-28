@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/constructor_body_test.dart",
+ "class": "ConstructorBodyTest",
+ "test": "test_class_secondaryConstructor_factory_factoryHead_unnamed_noBody",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 12,
+     "length": 7,
+     "code": "diag.factoryWithoutBody",
+     "message": "A non-redirecting 'factory' constructor must have a body."
+    }
+   ]
+  }
+ }
+}

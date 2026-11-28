@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/no_duplicate_case_values_test.dart",
+ "class": "NoDuplicateCaseValuesTest",
+ "test": "test_duplicateConstClassValue_ok",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:no_duplicate_case_values",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 237,
+     "length": 4,
+     "code": "diag.unreachableSwitchCase"
+    }
+   ]
+  }
+ }
+}

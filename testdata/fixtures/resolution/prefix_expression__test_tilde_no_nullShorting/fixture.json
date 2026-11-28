@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/prefix_expression_test.dart",
+ "class": "PrefixExpressionResolutionTest",
+ "test": "test_tilde_no_nullShorting",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 50,
+     "length": 1,
+     "code": "diag.uncheckedMethodInvocationOfNullableValue",
+     "message": "The method '~' can't be unconditionally invoked because the receiver can be 'null'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.prefix('~a')",
+   "expected": "PrefixExpression\n  operator: ~\n  operand: PropertyAccess\n    target: SimpleIdentifier\n      token: a\n      element: <testLibrary>::@function::f::@formalParameter::a\n      staticType: A?\n    operator: ?.\n    propertyName: SimpleIdentifier\n      token: foo\n      element: <testLibrary>::@class::A::@getter::foo\n      staticType: int\n    staticType: int?\n  element: dart:core::@class::int::@method::~\n  staticType: int\n"
+  }
+ ]
+}

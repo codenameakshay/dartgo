@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/type_alias_test.dart",
+ "class": "TypeAliasElementTest",
+ "test": "test_typedef_nonFunction_missingName",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      typeAliases\n        #F1 <null-name> (nameOffset:<null>) (firstTokenOffset:0) (offset:0)\n          element: <testLibrary>::@typeAlias::#0\n  typeAliases\n    isSimplyBounded <null-name>\n      reference: <testLibrary>::@typeAlias::#0\n      firstFragment: #F1\n      aliasedType: int\n"
+ }
+}

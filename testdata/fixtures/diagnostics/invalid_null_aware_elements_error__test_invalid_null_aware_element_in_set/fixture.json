@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_null_aware_elements_error_test.dart",
+ "class": "InvalidNullAwareElementsErrorTest",
+ "test": "test_invalid_null_aware_element_in_set",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 40,
+     "length": 1,
+     "code": "diag.invalidNullAwareElement",
+     "message": "The element can't be null, so the null-aware operator '?' is unnecessary."
+    }
+   ]
+  }
+ }
+}

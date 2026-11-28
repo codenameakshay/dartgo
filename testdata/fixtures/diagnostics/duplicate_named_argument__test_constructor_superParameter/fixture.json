@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/duplicate_named_argument_test.dart",
+ "class": "DuplicateNamedArgumentTest",
+ "test": "test_constructor_superParameter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 88,
+     "length": 1,
+     "code": "diag.duplicateNamedArgument",
+     "message": "The argument for the named parameter 'a' was already specified."
+    }
+   ]
+  }
+ }
+}

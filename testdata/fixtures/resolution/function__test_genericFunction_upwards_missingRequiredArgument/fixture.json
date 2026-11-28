@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_inference/function_test.dart",
+ "class": "FunctionTest",
+ "test": "test_genericFunction_upwards_missingRequiredArgument",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 54,
+     "length": 3,
+     "code": "diag.missingRequiredArgument",
+     "message": "The named parameter 'y' is required, but there's no corresponding argument."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodInvocation('foo(')",
+   "expected": "MethodInvocation\n  methodName: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@function::foo\n    staticType: void Function<T>({required T x, required T y})\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      NamedArgument\n        name: x\n        colon: :\n        argumentExpression: IntegerLiteral\n          literal: 1\n          staticType: int\n        correspondingParameter: SubstitutedFormalParameterElementImpl\n          baseElement: <testLibrary>::@function::foo::@formalParameter::x\n          substitution: {T: int}\n    rightParenthesis: )\n  staticInvokeType: void Function({required int x, required int y})\n  staticType: void\n  typeArgumentTypes\n    int\n"
+  }
+ ]
+}

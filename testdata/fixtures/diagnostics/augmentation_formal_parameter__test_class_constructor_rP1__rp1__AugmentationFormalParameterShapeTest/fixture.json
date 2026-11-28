@@ -1,0 +1,39 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/augmentation_formal_parameter_test.dart",
+ "class": "AugmentationFormalParameterShapeTest",
+ "test": "test_class_constructor_rP1__rp1",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 36,
+     "length": 1,
+     "code": "diag.augmentationRequiredPositionalFormalParameterCount",
+     "message": "The augmentation has 0 required positional formal parameters, but the declaration has 1.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 12,
+       "length": 1,
+       "message": "The declaration being augmented."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

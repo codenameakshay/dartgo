@@ -1,0 +1,31 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/instance_member_inference_class_test.dart",
+ "class": "InstanceMemberInferenceClassTest",
+ "test": "test_setter_single_setter_withoutParameter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 1,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 16,
+     "length": 3,
+     "code": "diag.wrongNumberOfParametersForSetter",
+     "message": "Setters must declare exactly one required positional parameter."
+    }
+   ]
+  }
+ }
+}

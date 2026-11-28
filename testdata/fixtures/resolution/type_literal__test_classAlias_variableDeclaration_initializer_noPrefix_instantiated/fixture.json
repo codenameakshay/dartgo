@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_literal_test.dart",
+ "class": "TypeLiteralResolutionTest",
+ "test": "test_classAlias_variableDeclaration_initializer_noPrefix_instantiated",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.typeLiteral('CA<int>;')",
+   "expected": "TypeLiteral\n  type: NamedType\n    name: CA\n    typeArguments: TypeArgumentList\n      leftBracket: <\n      arguments\n        NamedType\n          name: int\n          element: dart:core::@class::int\n          type: int\n      rightBracket: >\n    element: <testLibrary>::@typeAlias::CA\n    type: C<int>\n      alias: <testLibrary>::@typeAlias::CA\n        typeArguments\n          int\n  staticType: Type\n"
+  }
+ ]
+}

@@ -1,0 +1,53 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/instance_member_inference_class_test.dart",
+ "class": "InstanceMemberInferenceClassTest",
+ "test": "test_field_multiple_gettersSetters_notFinal_combined_notSame",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 1,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 146,
+     "length": 3,
+     "code": "diag.invalidOverride",
+     "message": "'X.foo' ('dynamic Function()') isn't a valid override of 'A.foo' ('num Function()').",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 20,
+       "length": 3,
+       "message": "The member being overridden."
+      }
+     ]
+    },
+    {
+     "offset": 146,
+     "length": 3,
+     "code": "diag.invalidOverride",
+     "message": "'X.foo' ('dynamic Function()') isn't a valid override of 'B.foo' ('int Function()').",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 58,
+       "length": 3,
+       "message": "The member being overridden."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

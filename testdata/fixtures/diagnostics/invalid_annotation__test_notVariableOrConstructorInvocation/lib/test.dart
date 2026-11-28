@@ -1,0 +1,4 @@
+typedef V();
+@V
+main() {
+}

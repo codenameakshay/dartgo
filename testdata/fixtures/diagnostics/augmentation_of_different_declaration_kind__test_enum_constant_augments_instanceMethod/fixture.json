@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/augmentation_of_different_declaration_kind_test.dart",
+ "class": "AugmentationOfDifferentDeclarationKindTest",
+ "test": "test_enum_constant_augments_instanceMethod",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 59,
+     "length": 3,
+     "code": "diag.constantVariableAugmentation",
+     "message": "Variable augmentations can't be const."
+    },
+    {
+     "offset": 59,
+     "length": 3,
+     "code": "diag.conflictingStaticAndInstance",
+     "message": "Class 'A' can't define static member 'foo' and have instance member 'A.foo' with the same name."
+    }
+   ]
+  }
+ }
+}

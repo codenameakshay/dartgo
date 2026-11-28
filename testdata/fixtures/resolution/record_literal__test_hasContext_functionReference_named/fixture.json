@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/record_literal_test.dart",
+ "class": "RecordLiteralResolutionTest",
+ "test": "test_hasContext_functionReference_named",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleRecordLiteral",
+   "expected": "RecordLiteral\n  leftParenthesis: (\n  fields\n    RecordLiteralNamedField\n      name: f1\n      colon: :\n      fieldExpression: FunctionReference\n        function: SimpleIdentifier\n          token: f\n          element: <testLibrary>::@function::f\n          staticType: void Function<T>()\n        staticType: void Function()\n        typeArgumentTypes\n          dynamic\n  rightParenthesis: )\n  staticType: ({void Function() f1})\n"
+  }
+ ]
+}

@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/formal_parameter_test.dart",
+ "class": "FormalParameterElementTest",
+ "test": "test_parameterTypeNotInferred_topLevelFunction",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      functions\n        #F1 isComplete isOriginDeclaration isStatic positional (nameOffset:5) (firstTokenOffset:0) (offset:5)\n          element: <testLibrary>::@function::positional\n          formalParameters\n            #F2 optionalPositional hasImplicitType isOriginDeclaration x (nameOffset:17) (firstTokenOffset:17) (offset:17)\n              element: <testLibrary>::@function::positional::@formalParameter::x\n              initializer: expression_0\n                IntegerLiteral\n                  literal: 1 @21\n                  staticType: int\n        #F3 isComplete isOriginDeclaration isStatic named (nameOffset:33) (firstTokenOffset:28) (offset:33)\n          element: <testLibrary>::@function::named\n          formalParameters\n            #F4 optionalNamed hasImplicitType isOriginDeclaration x (nameOffset:40) (firstTokenOffset:40) (offset:40)\n              element: <testLibrary>::@function::named::@formalParameter::x\n              initializer: expression_1\n                IntegerLiteral\n                  literal: 1 @43\n                  staticType: int\n  functions\n    isOriginDeclaration isStatic positional\n      reference: <testLibrary>::@function::positional\n      firstFragment: #F1\n      formalParameters\n        #E0 optionalPositional hasDefaultValue hasImplicitType x\n          firstFragment: #F2\n          type: dynamic\n          constantInitializer\n            fragment: #F2\n            expression: expression_0\n      returnType: void\n    isOriginDeclaration isStatic named\n      reference: <testLibrary>::@function::named\n      firstFragment: #F3\n      formalParameters\n        #E1 optionalNamed hasDefaultValue hasImplicitType x\n          firstFragment: #F4\n          type: dynamic\n          constantInitializer\n            fragment: #F4\n            expression: expression_1\n      returnType: void\n"
+ }
+}

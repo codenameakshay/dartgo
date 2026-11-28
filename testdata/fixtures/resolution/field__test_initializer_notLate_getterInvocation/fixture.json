@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/field_test.dart",
+ "class": "FieldDeclarationResolutionTest",
+ "test": "test_initializer_notLate_getterInvocation",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 44,
+     "length": 1,
+     "code": "diag.implicitThisReferenceInInitializer",
+     "message": "The instance member 'a' can't be accessed in an initializer."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.fieldDeclaration('b =')",
+   "expected": "FieldDeclaration\n  fields: VariableDeclarationList\n    keyword: final\n    type: NamedType\n      name: int\n      element: dart:core::@class::int\n      type: int\n    variables\n      VariableDeclaration\n        name: b\n        equals: =\n        initializer: SimpleIdentifier\n          token: a\n          element: <testLibrary>::@class::A::@getter::a\n          staticType: int\n        declaredFragment: <testLibraryFragment> b@40\n  semicolon: ;\n  declaredFragment: <null>\n"
+  }
+ ]
+}

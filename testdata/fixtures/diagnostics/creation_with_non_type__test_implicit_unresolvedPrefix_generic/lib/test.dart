@@ -1,0 +1,3 @@
+f() {
+  unresolved.Class<int>();
+}

@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/const_test.dart",
+ "class": "ConstElementTest",
+ "test": "test_const_invokeConstructor_named_unresolved6",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class C (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::C\n          typeParameters\n            #F2 T (nameOffset:8) (firstTokenOffset:8) (offset:8)\n              element: #E0 T\n          constructors\n            #F3 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::C::@constructor::new\n              typeName: C\n      topLevelVariables\n        #F4 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic V (nameOffset:21) (firstTokenOffset:21) (offset:21)\n          element: <testLibrary>::@topLevelVariable::V\n          initializer: expression_0\n            InstanceCreationExpression\n              keyword: const @25\n              constructorName: ConstructorName\n                type: NamedType\n                  name: C @31\n                  element: <testLibrary>::@class::C\n                  type: C<dynamic>\n                period: . @32\n                name: SimpleIdentifier\n                  token: named @33\n                  element: <null>\n                  staticType: null\n                element: <null>\n              argumentList: ArgumentList\n                leftParenthesis: ( @38\n                rightParenthesis: ) @39\n              staticType: C<dynamic>\n          inducedGetter: #F5\n      getters\n        #F5 isComplete isOriginVariable isStatic V (nameOffset:<null>) (firstTokenOffset:<null>) (offset:21)\n          element: <testLibrary>::@getter::V\n          inducingVariable: #F4\n  classes\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      typeParameters\n        #E0 T\n          firstFragment: #F2\n      constructors\n        hasEnclosingTypeParameterReference isOriginImplicitDefault new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F3\n  topLevelVariables\n    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer V\n      reference: <testLibrary>::@topLevelVariable::V\n      firstFragment: #F4\n      type: C<dynamic>\n      constantInitializer\n        fragment: #F4\n        expression: expression_0\n      getter: <testLibrary>::@getter::V\n  getters\n    isOriginVariable isStatic V\n      reference: <testLibrary>::@getter::V\n      firstFragment: #F5\n      returnType: C<dynamic>\n      variable: <testLibrary>::@topLevelVariable::V\n"
+ }
+}

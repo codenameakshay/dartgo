@@ -1,0 +1,35 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/avoid_null_checks_in_equality_operators_test.dart",
+ "class": "AvoidNullChecksInEqualityOperatorsTest",
+ "test": "test_nullableParameter_neNull",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:avoid_null_checks_in_equality_operators",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 52,
+     "length": 2,
+     "code": "diag.nonNullableEqualsParameter"
+    },
+    {
+     "offset": 83,
+     "length": 13,
+     "code": "lint.avoid_null_checks_in_equality_operators"
+    }
+   ]
+  }
+ }
+}

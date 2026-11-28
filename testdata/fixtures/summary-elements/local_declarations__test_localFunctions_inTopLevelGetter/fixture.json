@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/local_declarations_test.dart",
+ "class": "LocalDeclarationElementTest",
+ "test": "test_localFunctions_inTopLevelGetter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      topLevelVariables\n        #F1 isOriginGetterSetter isStatic g (nameOffset:<null>) (firstTokenOffset:<null>) (offset:4)\n          element: <testLibrary>::@topLevelVariable::g\n      getters\n        #F2 hasImplicitReturnType isComplete isOriginDeclaration isStatic g (nameOffset:4) (firstTokenOffset:0) (offset:4)\n          element: <testLibrary>::@getter::g\n  topLevelVariables\n    isOriginGetterSetter isStatic g\n      reference: <testLibrary>::@topLevelVariable::g\n      firstFragment: #F1\n      type: dynamic\n      getter: <testLibrary>::@getter::g\n  getters\n    isOriginDeclaration isStatic g\n      reference: <testLibrary>::@getter::g\n      firstFragment: #F2\n      returnType: dynamic\n      variable: <testLibrary>::@topLevelVariable::g\n"
+ }
+}

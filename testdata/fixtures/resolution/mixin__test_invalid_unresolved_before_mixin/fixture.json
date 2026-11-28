@@ -1,0 +1,43 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/mixin_test.dart",
+ "class": "MixinDeclarationResolutionTest",
+ "test": "test_invalid_unresolved_before_mixin",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 121,
+     "length": 2,
+     "code": "diag.mixinOfNonClass",
+     "message": "Classes can only mix in mixins and classes."
+    },
+    {
+     "offset": 125,
+     "length": 2,
+     "code": "diag.mixinOfNonClass",
+     "message": "Classes can only mix in mixins and classes."
+    },
+    {
+     "offset": 129,
+     "length": 1,
+     "code": "diag.mixinApplicationNoConcreteSuperInvokedMember",
+     "message": "The class doesn't have a concrete implementation of the super-invoked member 'foo'."
+    }
+   ]
+  }
+ }
+}

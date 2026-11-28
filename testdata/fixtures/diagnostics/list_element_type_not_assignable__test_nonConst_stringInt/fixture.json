@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/list_element_type_not_assignable_test.dart",
+ "class": "ListElementTypeNotAssignableTest",
+ "test": "test_nonConst_stringInt",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 17,
+     "length": 2,
+     "code": "diag.listElementTypeNotAssignable",
+     "message": "The element type 'int' can't be assigned to the list type 'String'."
+    }
+   ]
+  }
+ }
+}

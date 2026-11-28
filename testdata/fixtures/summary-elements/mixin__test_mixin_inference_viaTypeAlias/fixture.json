@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/mixin_test.dart",
+ "class": "MixinElementTest",
+ "test": "test_mixin_inference_viaTypeAlias",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class S (nameOffset:62) (firstTokenOffset:56) (offset:62)\n          element: <testLibrary>::@class::S\n          typeParameters\n            #F2 T3 (nameOffset:64) (firstTokenOffset:64) (offset:64)\n              element: #E0 T3\n          constructors\n            #F3 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:62)\n              element: <testLibrary>::@class::S::@constructor::new\n              typeName: S\n        #F4 hasExtendsClause class X (nameOffset:78) (firstTokenOffset:72) (offset:78)\n          element: <testLibrary>::@class::X\n          constructors\n            #F5 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:78)\n              element: <testLibrary>::@class::X::@constructor::new\n              typeName: X\n      mixins\n        #F6 mixin M (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@mixin::M\n          typeParameters\n            #F7 T (nameOffset:8) (firstTokenOffset:8) (offset:8)\n              element: #E1 T\n            #F8 U (nameOffset:11) (firstTokenOffset:11) (offset:11)\n              element: #E2 U\n      typeAliases\n        #F9 M2 (nameOffset:34) (firstTokenOffset:26) (offset:34)\n          element: <testLibrary>::@typeAlias::M2\n          typeParameters\n            #F10 T2 (nameOffset:37) (firstTokenOffset:37) (offset:37)\n              element: #E3 T2\n  classes\n    isSimplyBounded class S\n      reference: <testLibrary>::@class::S\n      firstFragment: #F1\n      typeParameters\n        #E0 T3\n          firstFragment: #F2\n      constructors\n        hasEnclosingTypeParameterReference isOriginImplicitDefault new\n          reference: <testLibrary>::@class::S::@constructor::new\n          firstFragment: #F3\n    isSimplyBounded class X\n      reference: <testLibrary>::@class::X\n      firstFragment: #F4\n      supertype: S<String>\n      mixins\n        M<String, int>\n          alias: <testLibrary>::@typeAlias::M2\n            typeArguments\n              String\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::X::@constructor::new\n          firstFragment: #F5\n          superConstructor: SubstitutedConstructorElementImpl\n            baseElement: <testLibrary>::@class::S::@constructor::new\n            substitution: {T3: String}\n  mixins\n    isSimplyBounded mixin M\n      reference: <testLibrary>::@mixin::M\n      firstFragment: #F6\n      typeParameters\n        #E1 T\n          firstFragment: #F7\n        #E2 U\n          firstFragment: #F8\n      superclassConstraints\n        S<T>\n  typeAliases\n    isSimplyBounded M2\n      reference: <testLibrary>::@typeAlias::M2\n      firstFragment: #F9\n      typeParameters\n        #E3 T2\n          firstFragment: #F10\n      aliasedType: M<T2, int>\n"
+ }
+}

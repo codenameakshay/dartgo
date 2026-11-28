@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/prefer_if_elements_to_conditional_expressions_test.dart",
+ "class": "PreferIfElementsToConditionalExpressionsTest",
+ "test": "test_conditionalInSet",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:prefer_if_elements_to_conditional_expressions",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 39,
+     "length": 13,
+     "code": "lint.prefer_if_elements_to_conditional_expressions"
+    }
+   ]
+  }
+ }
+}

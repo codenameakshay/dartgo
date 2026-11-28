@@ -1,0 +1,9 @@
+map 2
+  ? str "include"
+  : str "../analysis_options.yaml"
+  ? str "linter"
+  : map 1
+    ? str "rules"
+    : map 1
+      ? str "prefer_relative_imports"
+      : bool false

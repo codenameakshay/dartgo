@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/const_eval_property_access_test.dart",
+ "class": "ConstEvalPropertyAccessTest",
+ "test": "test_nullAware_length_list_notNull",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 35,
+     "length": 9,
+     "code": "diag.constEvalPropertyAccess",
+     "message": "The property 'length' can't be accessed on the type 'List<dynamic>' in a constant expression."
+    }
+   ]
+  }
+ }
+}

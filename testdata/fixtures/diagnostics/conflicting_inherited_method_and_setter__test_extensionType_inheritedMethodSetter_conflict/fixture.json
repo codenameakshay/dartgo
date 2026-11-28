@@ -1,0 +1,45 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/conflicting_inherited_method_and_setter_test.dart",
+ "class": "ConflictingInheritedMethodAndSetterTest",
+ "test": "test_extensionType_inheritedMethodSetter_conflict",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 119,
+     "length": 1,
+     "code": "diag.conflictingInheritedMethodAndSetter",
+     "message": "The extension type 'C' can't inherit both a method and a setter named 'foo'.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 38,
+       "length": 3,
+       "message": "The method is inherited from the extension type 'A'."
+      },
+      {
+       "file": "lib/test.dart",
+       "offset": 87,
+       "length": 3,
+       "message": "The setter is inherited from the extension type 'B'."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

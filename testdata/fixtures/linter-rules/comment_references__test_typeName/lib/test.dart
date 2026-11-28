@@ -1,0 +1,2 @@
+/// Text [Future].
+class C {}

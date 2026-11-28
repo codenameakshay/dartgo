@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/types_test.dart",
+ "class": "TypesElementTest",
+ "test": "test_invalid_importPrefix_asTypeArgument",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      libraryImports\n        dart:async as ppp (nameOffset:23) (firstTokenOffset:<null>) (offset:23)\n      prefixes\n        <testLibraryFragment>::@prefix::ppp\n          fragments: @23\n      classes\n        #F1 class C (nameOffset:35) (firstTokenOffset:29) (offset:35)\n          element: <testLibrary>::@class::C\n          fields\n            #F2 isOriginDeclaration v (nameOffset:51) (firstTokenOffset:51) (offset:51)\n              element: <testLibrary>::@class::C::@field::v\n              inducedGetter: #F3\n              inducedSetter: #F4\n          constructors\n            #F5 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:35)\n              element: <testLibrary>::@class::C::@constructor::new\n              typeName: C\n          getters\n            #F3 isComplete isOriginVariable v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:51)\n              element: <testLibrary>::@class::C::@getter::v\n              inducingVariable: #F2\n          setters\n            #F4 isComplete isOriginVariable v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:51)\n              element: <testLibrary>::@class::C::@setter::v\n              inducingVariable: #F2\n              formalParameters\n                #F6 requiredPositional value (nameOffset:<null>) (firstTokenOffset:<null>) (offset:51)\n                  element: <testLibrary>::@class::C::@setter::v::@formalParameter::value\n  classes\n    hasNonFinalField isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      fields\n        isOriginDeclaration v\n          reference: <testLibrary>::@class::C::@field::v\n          firstFragment: #F2\n          type: List<InvalidType>\n          getter: <testLibrary>::@class::C::@getter::v\n          setter: <testLibrary>::@class::C::@setter::v\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F5\n      getters\n        isOriginVariable v\n          reference: <testLibrary>::@class::C::@getter::v\n          firstFragment: #F3\n          returnType: List<InvalidType>\n          variable: <testLibrary>::@class::C::@field::v\n      setters\n        isOriginVariable v\n          reference: <testLibrary>::@class::C::@setter::v\n          firstFragment: #F4\n          formalParameters\n            #E0 requiredPositional value\n              firstFragment: #F6\n              type: List<InvalidType>\n          returnType: void\n          variable: <testLibrary>::@class::C::@field::v\n"
+ }
+}

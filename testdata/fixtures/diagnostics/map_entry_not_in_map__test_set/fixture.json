@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/map_entry_not_in_map_test.dart",
+ "class": "MapEntryNotInMapTest",
+ "test": "test_set",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 14,
+     "length": 3,
+     "code": "diag.mapEntryNotInMap",
+     "message": "Map entries can only be used in a map literal."
+    }
+   ]
+  }
+ }
+}

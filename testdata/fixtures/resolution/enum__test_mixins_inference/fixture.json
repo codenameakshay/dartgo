@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/enum_test.dart",
+ "class": "EnumDeclarationResolutionTest",
+ "test": "test_mixins_inference",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.withClause('with')",
+   "expected": "WithClause\n  withKeyword: with\n  mixinTypes\n    NamedType\n      name: M1\n      typeArguments: TypeArgumentList\n        leftBracket: <\n        arguments\n          NamedType\n            name: int\n            element: dart:core::@class::int\n            type: int\n        rightBracket: >\n      element: <testLibrary>::@mixin::M1\n      type: M1<int>\n    NamedType\n      name: M2\n      element: <testLibrary>::@mixin::M2\n      type: M2<int>\n"
+  }
+ ]
+}

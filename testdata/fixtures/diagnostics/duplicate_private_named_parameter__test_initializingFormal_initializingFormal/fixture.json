@@ -1,0 +1,45 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/duplicate_private_named_parameter_test.dart",
+ "class": "DuplicatePrivateNamedParameterTest",
+ "test": "test_initializingFormal_initializingFormal",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 26,
+     "length": 4,
+     "code": "diag.unusedField",
+     "message": "The value of the field '_foo' isn't used."
+    },
+    {
+     "offset": 71,
+     "length": 4,
+     "code": "diag.duplicateFieldFormalParameter",
+     "message": "The field '_foo' can't be initialized by multiple parameters in the same constructor.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 51,
+       "length": 4,
+       "message": "The first definition of this name."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

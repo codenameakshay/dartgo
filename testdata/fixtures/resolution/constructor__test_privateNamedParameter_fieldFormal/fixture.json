@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/constructor_test.dart",
+ "class": "ConstructorDeclarationResolutionTest",
+ "test": "test_privateNamedParameter_fieldFormal",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 17,
+     "length": 2,
+     "code": "diag.unusedField",
+     "message": "The value of the field '_x' isn't used."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleConstructorDeclaration",
+   "expected": "ConstructorDeclaration\n  typeName: SimpleIdentifier\n    token: C\n    element: <testLibrary>::@class::C\n    staticType: null\n  parameters: FormalParameterList\n    leftParenthesis: (\n    leftDelimiter: {\n    parameter: FieldFormalParameter\n      thisKeyword: this\n      period: .\n      name: _x\n      declaredFragment: <testLibraryFragment> x@31\n        element: hasImplicitType isFinal isPublic\n          type: int?\n          field: <testLibrary>::@class::C::@field::_x\n    rightDelimiter: }\n    rightParenthesis: )\n  body: EmptyFunctionBody\n    semicolon: ;\n  declaredFragment: <testLibraryFragment> new@null\n    element: <testLibrary>::@class::C::@constructor::new\n      type: C Function({int? x})\n"
+  }
+ ]
+}

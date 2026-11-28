@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "AssignmentExpressionResolutionTest",
+ "test": "test_simpleIdentifier_typeLiteral_compound",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 13,
+     "length": 3,
+     "code": "diag.assignmentToType",
+     "message": "Types can't be assigned a value."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.assignment('int += 3')",
+   "expected": "AssignmentExpression\n  leftHandSide: SimpleIdentifier\n    token: int\n    element: <null>\n    staticType: null\n  operator: +=\n  rightHandSide: IntegerLiteral\n    literal: 3\n    correspondingParameter: <null>\n    staticType: int\n  readElement: dart:core::@class::int\n  readType: InvalidType\n  writeElement: dart:core::@class::int\n  writeType: InvalidType\n  element: <null>\n  staticType: InvalidType\n"
+  }
+ ]
+}

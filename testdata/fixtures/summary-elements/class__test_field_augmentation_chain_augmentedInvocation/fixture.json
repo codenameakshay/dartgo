@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_field_augmentation_chain_augmentedInvocation",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          nextFragment: #F2\n          fields\n            #F3 hasInitializer isConst isOriginDeclaration isStatic foo (nameOffset:29) (firstTokenOffset:29) (offset:29)\n              element: <testLibrary>::@class::A::@field::foo\n              initializer: expression_0\n                IntegerLiteral\n                  literal: 0 @35\n                  staticType: null\n              inducedGetter: #F4\n              nextFragment: #F5\n          constructors\n            #F6 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n          getters\n            #F4 isComplete isOriginVariable isStatic foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:29)\n              element: <testLibrary>::@class::A::@getter::foo\n              inducingVariable: #F3\n              nextFragment: #F7\n        #F2 isAugmentation class A (nameOffset:55) (firstTokenOffset:41) (offset:55)\n          element: <testLibrary>::@class::A\n          previousFragment: #F1\n          fields\n            #F5 hasInitializer isAugmentation isConst isOriginDeclaration isStatic foo (nameOffset:87) (firstTokenOffset:87) (offset:87)\n              element: <testLibrary>::@class::A::@field::foo\n              initializer: expression_1\n                MethodInvocation\n                  methodName: SimpleIdentifier\n                    token: augmented @93\n                    element: <null>\n                    staticType: InvalidType\n                  argumentList: ArgumentList\n                    leftParenthesis: ( @102\n                    rightParenthesis: ) @103\n                  staticInvokeType: InvalidType\n                  staticType: InvalidType\n              inducedGetter: #F7\n              previousFragment: #F3\n          getters\n            #F7 isAugmentation isComplete isOriginVariable isStatic foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:87)\n              element: <testLibrary>::@class::A::@getter::foo\n              inducingVariable: #F5\n              previousFragment: #F4\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      fields\n        hasInitializer isConst isOriginDeclaration isStatic foo\n          reference: <testLibrary>::@class::A::@field::foo\n          firstFragment: #F3\n          type: int\n          constantInitializer\n            fragment: #F5\n            expression: expression_1\n          getter: <testLibrary>::@class::A::@getter::foo\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F6\n      getters\n        isOriginVariable isStatic foo\n          reference: <testLibrary>::@class::A::@getter::foo\n          firstFragment: #F4\n          returnType: int\n          variable: <testLibrary>::@class::A::@field::foo\n"
+ }
+}

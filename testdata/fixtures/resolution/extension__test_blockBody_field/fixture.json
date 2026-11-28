@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/extension_test.dart",
+ "class": "ExtensionDeclarationResolutionTest",
+ "test": "test_blockBody_field",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleExtensionDeclaration",
+   "expected": "ExtensionDeclaration\n  extensionKeyword: extension\n  name: E\n  onClause: ExtensionOnClause\n    onKeyword: on\n    extendedType: NamedType\n      name: int\n      element: dart:core::@class::int\n      type: int\n  body: BlockClassBody\n    leftBracket: {\n    members\n      FieldDeclaration\n        staticKeyword: static\n        fields: VariableDeclarationList\n          type: NamedType\n            name: int\n            element: dart:core::@class::int\n            type: int\n          variables\n            VariableDeclaration\n              name: f\n              equals: =\n              initializer: IntegerLiteral\n                literal: 0\n                staticType: int\n              declaredFragment: <testLibraryFragment> f@34\n        semicolon: ;\n        declaredFragment: <null>\n    rightBracket: }\n  declaredFragment: <testLibraryFragment> E@10\n"
+  }
+ ]
+}

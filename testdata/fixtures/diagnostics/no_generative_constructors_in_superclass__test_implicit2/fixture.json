@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/no_generative_constructors_in_superclass_test.dart",
+ "class": "NoGenerativeConstructorsInSuperclassTest",
+ "test": "test_implicit2",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 55,
+     "length": 1,
+     "code": "diag.noGenerativeConstructorsInSuperclass",
+     "message": "The class 'B' can't extend 'A' because 'A' only has factory constructors (no generative constructors), and 'B' has at least one generative constructor."
+    }
+   ]
+  }
+ }
+}

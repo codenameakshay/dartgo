@@ -1,0 +1,43 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/not_instantiated_bound_test.dart",
+ "class": "NotInstantiatedBoundTest",
+ "test": "test_class_recursion_notInstantiated",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 18,
+     "length": 1,
+     "code": "diag.notInstantiatedBound",
+     "message": "Type parameter bound types must be instantiated."
+    },
+    {
+     "offset": 57,
+     "length": 1,
+     "code": "diag.notInstantiatedBound",
+     "message": "Type parameter bound types must be instantiated."
+    },
+    {
+     "offset": 96,
+     "length": 1,
+     "code": "diag.notInstantiatedBound",
+     "message": "Type parameter bound types must be instantiated."
+    }
+   ]
+  }
+ }
+}

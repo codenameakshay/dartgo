@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/must_call_super_test.dart",
+ "class": "MustCallSuperTest",
+ "test": "test_fromExtendingClass",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 115,
+     "length": 1,
+     "code": "diag.mustCallSuper",
+     "message": "This method overrides a method annotated as '@mustCallSuper' in 'A', but doesn't invoke the overridden method."
+    }
+   ]
+  }
+ }
+}

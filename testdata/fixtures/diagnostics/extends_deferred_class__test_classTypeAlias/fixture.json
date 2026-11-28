@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/extends_deferred_class_test.dart",
+ "class": "ExtendsDeferredClassTest",
+ "test": "test_classTypeAlias",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 69,
+     "length": 3,
+     "code": "diag.extendsDeferredClass",
+     "message": "Classes can't extend deferred classes."
+    }
+   ]
+  }
+ }
+}

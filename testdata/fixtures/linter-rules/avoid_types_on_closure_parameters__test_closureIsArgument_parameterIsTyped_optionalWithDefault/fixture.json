@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/avoid_types_on_closure_parameters_test.dart",
+ "class": "AvoidTypesOnClosureParametersTest",
+ "test": "test_closureIsArgument_parameterIsTyped_optionalWithDefault",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:avoid_types_on_closure_parameters",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 24,
+     "length": 3,
+     "code": "lint.avoid_types_on_closure_parameters"
+    }
+   ]
+  }
+ }
+}

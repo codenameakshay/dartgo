@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/null_assert_pattern_test.dart",
+ "class": "NullAssertPatternResolutionTest",
+ "test": "test_switchCase",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 45,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'y' isn't used."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleGuardedPattern.pattern",
+   "expected": "NullAssertPattern\n  pattern: DeclaredVariablePattern\n    keyword: var\n    name: y\n    declaredFragment: isPublic y@45\n      element: hasImplicitType isPublic\n        type: int\n    matchedValueType: int\n  operator: !\n  matchedValueType: int?\n"
+  }
+ ]
+}

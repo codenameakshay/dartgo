@@ -1,0 +1,35 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/unnecessary_string_escapes_test.dart",
+ "class": "UnnecessaryStringEscapesTest",
+ "test": "test_unterminatedStringLiteral",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:unnecessary_string_escapes",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 27,
+     "length": 1,
+     "code": "diag.invalidUnicodeEscapeStarted"
+    },
+    {
+     "offset": 27,
+     "length": 1,
+     "code": "diag.unterminatedStringLiteral"
+    }
+   ]
+  }
+ }
+}

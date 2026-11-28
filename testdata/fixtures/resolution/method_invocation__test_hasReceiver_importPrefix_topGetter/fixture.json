@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_hasReceiver_importPrefix_topGetter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.functionExpressionInvocation('foo(1, 2);')",
+   "expected": "FunctionExpressionInvocation\n  function: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: prefix\n      element: <testLibraryFragment>::@prefix::prefix\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: foo\n      element: package:test/a.dart::@getter::foo\n      staticType: T Function<T>(T, T)\n    element: package:test/a.dart::@getter::foo\n    staticType: T Function<T>(T, T)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 1\n        correspondingParameter: SubstitutedFormalParameterElementImpl\n          baseElement: a@null\n          substitution: {T: int}\n        staticType: int\n      IntegerLiteral\n        literal: 2\n        correspondingParameter: SubstitutedFormalParameterElementImpl\n          baseElement: b@null\n          substitution: {T: int}\n        staticType: int\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: int Function(int, int)\n  staticType: int\n  typeArgumentTypes\n    int\n"
+  }
+ ]
+}

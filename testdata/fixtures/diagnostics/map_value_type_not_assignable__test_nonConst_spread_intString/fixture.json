@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/map_value_type_not_assignable_test.dart",
+ "class": "MapValueTypeNotAssignableTest",
+ "test": "test_nonConst_spread_intString",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 30,
+     "length": 3,
+     "code": "diag.mapValueTypeNotAssignable",
+     "message": "The element type 'String' can't be assigned to the map value type 'int'."
+    }
+   ]
+  }
+ }
+}

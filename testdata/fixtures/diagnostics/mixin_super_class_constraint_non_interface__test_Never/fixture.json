@@ -1,0 +1,38 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/mixin_super_class_constraint_non_interface_test.dart",
+ "class": "MixinSuperClassConstraintNonInterfaceTest",
+ "test": "test_Never",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 11,
+     "length": 5,
+     "code": "diag.mixinSuperClassConstraintNonInterface",
+     "message": "Only classes and mixins can be used as superclass constraints."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleMixinOnClause",
+   "expected": "MixinOnClause\n  onKeyword: on\n  superclassConstraints\n    NamedType\n      name: Never\n      element: Never\n      type: Never\n"
+  }
+ ]
+}

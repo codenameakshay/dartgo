@@ -1,0 +1,38 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/extension_type_constructor_with_super_formal_parameter_test.dart",
+ "class": "ExtensionTypeConstructorWithSuperFormalParameterTest",
+ "test": "test_positional",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 46,
+     "length": 5,
+     "code": "diag.extensionTypeConstructorWithSuperFormalParameter",
+     "message": "Extension type constructors can't declare super formal parameters."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.formalParameterList('super.foo')",
+   "expected": "FormalParameterList\n  leftParenthesis: (\n  parameter: FieldFormalParameter\n    thisKeyword: this\n    period: .\n    name: it\n    declaredFragment: <testLibraryFragment> it@42\n      element: hasImplicitType isFinal isPublic\n        type: int\n        field: <testLibrary>::@extensionType::E::@field::it\n  parameter: SuperFormalParameter\n    superKeyword: super\n    period: .\n    name: foo\n    declaredFragment: <testLibraryFragment> foo@52\n      element: hasImplicitType isFinal isPublic\n        type: dynamic\n  rightParenthesis: )\n"
+  }
+ ]
+}

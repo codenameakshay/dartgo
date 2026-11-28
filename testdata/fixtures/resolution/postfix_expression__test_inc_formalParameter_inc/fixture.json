@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/postfix_expression_test.dart",
+ "class": "PostfixExpressionResolutionTest",
+ "test": "test_inc_formalParameter_inc",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 21,
+     "length": 2,
+     "code": "diag.missingAssignableSelector",
+     "message": "Missing selector such as '.identifier' or '[0]'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.prefix('++x')",
+   "expected": "PrefixExpression\n  operator: ++\n  operand: PostfixExpression\n    operand: SimpleIdentifier\n      token: x\n      element: <testLibrary>::@function::f::@formalParameter::x\n      staticType: null\n    operator: ++\n    readElement: <testLibrary>::@function::f::@formalParameter::x\n    readType: int\n    writeElement: <testLibrary>::@function::f::@formalParameter::x\n    writeType: int\n    element: dart:core::@class::num::@method::+\n    staticType: int\n  readElement: <null>\n  readType: InvalidType\n  writeElement: <null>\n  writeType: InvalidType\n  element: <null>\n  staticType: InvalidType\n"
+  }
+ ]
+}

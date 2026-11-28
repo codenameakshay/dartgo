@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/type_alias_test.dart",
+ "class": "TypeAliasElementTest",
+ "test": "test_typedef_nonFunction_using_typeParameter_none",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      typeAliases\n        #F1 A (nameOffset:8) (firstTokenOffset:0) (offset:8)\n          element: <testLibrary>::@typeAlias::A\n          typeParameters\n            #F2 T (nameOffset:10) (firstTokenOffset:10) (offset:10)\n              element: #E0 T\n      functions\n        #F3 isComplete isOriginDeclaration isStatic f1 (nameOffset:23) (firstTokenOffset:18) (offset:23)\n          element: <testLibrary>::@function::f1\n          formalParameters\n            #F4 requiredPositional isOriginDeclaration a (nameOffset:28) (firstTokenOffset:26) (offset:28)\n              element: <testLibrary>::@function::f1::@formalParameter::a\n        #F5 isComplete isOriginDeclaration isStatic f2 (nameOffset:39) (firstTokenOffset:34) (offset:39)\n          element: <testLibrary>::@function::f2\n          formalParameters\n            #F6 requiredPositional isOriginDeclaration a (nameOffset:49) (firstTokenOffset:42) (offset:49)\n              element: <testLibrary>::@function::f2::@formalParameter::a\n  typeAliases\n    isSimplyBounded A\n      reference: <testLibrary>::@typeAlias::A\n      firstFragment: #F1\n      typeParameters\n        #E0 T\n          firstFragment: #F2\n      aliasedType: T\n  functions\n    isOriginDeclaration isStatic f1\n      reference: <testLibrary>::@function::f1\n      firstFragment: #F3\n      formalParameters\n        #E1 requiredPositional a\n          firstFragment: #F4\n          type: dynamic\n            alias: <testLibrary>::@typeAlias::A\n              typeArguments\n                dynamic\n      returnType: void\n    isOriginDeclaration isStatic f2\n      reference: <testLibrary>::@function::f2\n      firstFragment: #F5\n      formalParameters\n        #E2 requiredPositional a\n          firstFragment: #F6\n          type: int\n            alias: <testLibrary>::@typeAlias::A\n              typeArguments\n                int\n      returnType: void\n"
+ }
+}

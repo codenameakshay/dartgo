@@ -1,0 +1,31 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_inference/set_literal_test.dart",
+ "class": "SetLiteralTest",
+ "test": "test_context_noTypeArgs_noElements_typeParameter_dynamic",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 1,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 42,
+     "length": 2,
+     "code": "diag.invalidAssignment",
+     "message": "A value of type 'Set<dynamic>' can't be assigned to a variable of type 'E'."
+    }
+   ]
+  }
+ }
+}

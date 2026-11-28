@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_expression_invocation_test.dart",
+ "class": "FunctionExpressionInvocationTest",
+ "test": "test_call_infer_fromArguments_listLiteral",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 68,
+     "length": 1,
+     "code": "diag.mainFirstPositionalParameterType",
+     "message": "The type of the first positional parameter of the 'main' function must be a supertype of 'List<String>'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.functionExpressionInvocation('a([')",
+   "expected": "FunctionExpressionInvocation\n  function: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@function::main::@formalParameter::a\n    staticType: A\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      ListLiteral\n        leftBracket: [\n        elements\n          IntegerLiteral\n            literal: 0\n            staticType: int\n        rightBracket: ]\n        correspondingParameter: SubstitutedFormalParameterElementImpl\n          baseElement: <testLibrary>::@class::A::@method::call::@formalParameter::_\n          substitution: {T: int}\n        staticType: List<int>\n    rightParenthesis: )\n  element: <testLibrary>::@class::A::@method::call\n  staticInvokeType: List<int> Function(List<int>)\n  staticType: List<int>\n  typeArgumentTypes\n    int\n"
+  }
+ ]
+}

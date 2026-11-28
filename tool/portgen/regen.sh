@@ -2,6 +2,10 @@
 # Regenerate the translated Go from the SDK sources.
 #   tool/portgen/regen.sh parser [path to the SDK checkout]   internal/parser (and its diag and testlistener packages)
 #   tool/portgen/regen.sh builder [path to the SDK checkout]  internal/astbuilder: stack_listener.go and ast_builder.go
+#   tool/portgen/regen.sh <unit> [path to the SDK checkout]   a semantic unit described by tool/portgen/units/<unit>.json:
+#       model    internal/model: the element model, type system, mock SDK and the ported analyzer tests (hand files: *_hand.go, *_hand_test.go)
+#       element  all of analyzer's dart/element, a dry run into out/portgen/element/*.go.txt (not compiled in)
+#   tool/portgen/regen.sh --list                               the units
 # The parser output is generated into out/gen only (the committed parser has hand
 # fixes); the builder output replaces internal/astbuilder's two generated files.
 # doc_comment_builder.go is a hand-maintained port of doc_comment_builder.dart
@@ -11,6 +15,11 @@ set -eu
 export PATH=/opt/homebrew/bin:$PATH
 repo=$(cd "$(dirname "$0")/../.." && pwd)
 which=${1:-builder}
+if [ "$which" = --list ]; then
+  echo parser builder
+  (cd "$repo/tool/portgen/units" && ls *.json | sed 's/\.json$//')
+  exit 0
+fi
 sdk=${2:-}
 "$repo/tool/portgen/mirror.sh" $sdk
 cd "$repo/tool/portgen"
@@ -31,5 +40,16 @@ case "$which" in
     cp "$repo/out/genb/stack_listener.go" "$repo/out/genb/ast_builder.go" "$repo/internal/astbuilder/"
     rm -rf "$repo/out/genb"
     cd "$repo" && gofmt -w internal/astbuilder
+    ;;
+  *)
+    spec="$repo/tool/portgen/units/$which.json"
+    [ -f "$spec" ] || { echo "regen.sh: no unit $which (see --list)" >&2; exit 2; }
+    dart run bin/trsem.dart "$repo" "$spec"
+    if grep -q '"dry": *true' "$spec"; then
+      echo "dry run: out/portgen/$which/*.go.txt; tool/portgen/check.sh $which counts the compile errors"
+    else
+      out=$(sed -n 's/.*"outDir": *"\([^"]*\)".*/\1/p' "$spec")
+      cd "$repo" && gofmt -w "$out"
+    fi
     ;;
 esac

@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/null_assert_pattern_test.dart",
+ "class": "NullAssertPatternResolutionTest",
+ "test": "test_variableDeclaration",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 24,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'a' isn't used."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singlePatternVariableDeclaration",
+   "expected": "PatternVariableDeclaration\n  keyword: var\n  pattern: ParenthesizedPattern\n    leftParenthesis: (\n    pattern: NullAssertPattern\n      pattern: DeclaredVariablePattern\n        name: a\n        declaredFragment: isPublic a@24\n          element: hasImplicitType isPublic\n            type: int\n        matchedValueType: int\n      operator: !\n      matchedValueType: int?\n    rightParenthesis: )\n    matchedValueType: int?\n  equals: =\n  expression: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: int?\n  patternTypeSchema: _\n"
+  }
+ ]
+}

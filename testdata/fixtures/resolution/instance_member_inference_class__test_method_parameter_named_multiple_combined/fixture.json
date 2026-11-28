@@ -1,0 +1,43 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/instance_member_inference_class_test.dart",
+ "class": "InstanceMemberInferenceClassTest",
+ "test": "test_method_parameter_named_multiple_combined",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 1,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 26,
+     "length": 1,
+     "code": "diag.missingDefaultValueForParameter",
+     "message": "The parameter 'p' can't have a value of 'null' because of its type, but the implicit default value is 'null'."
+    },
+    {
+     "offset": 61,
+     "length": 1,
+     "code": "diag.missingDefaultValueForParameter",
+     "message": "The parameter 'p' can't have a value of 'null' because of its type, but the implicit default value is 'null'."
+    },
+    {
+     "offset": 108,
+     "length": 1,
+     "code": "diag.missingDefaultValueForParameter",
+     "message": "The parameter 'p' can't have a value of 'null' because of its type, but the implicit default value is 'null'."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/prefer_const_declarations_test.dart",
+ "class": "PreferConstDeclarationsTest",
+ "test": "test_topLevelVariable_final_mapOrSetLiteral_const",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:prefer_const_declarations",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 0,
+     "length": 18,
+     "code": "lint.prefer_const_declarations"
+    }
+   ]
+  }
+ }
+}

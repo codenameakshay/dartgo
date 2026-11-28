@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/relational_pattern_test.dart",
+ "class": "RelationalPatternResolutionTest",
+ "test": "test_lessThan_unresolved",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 50,
+     "length": 1,
+     "code": "diag.undefinedOperator",
+     "message": "The operator '<' isn't defined for the type 'A'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleGuardedPattern.pattern",
+   "expected": "RelationalPattern\n  operator: <\n  operand: IntegerLiteral\n    literal: 0\n    staticType: int\n  element: <null>\n  matchedValueType: A\n"
+  }
+ ]
+}

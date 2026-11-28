@@ -1,0 +1,50 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/class_test.dart",
+ "class": "ClassDeclarationResolutionTest",
+ "test": "test_primaryConstructorBody_noDeclaration",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 12,
+     "length": 4,
+     "code": "diag.primaryConstructorBodyWithoutDeclaration",
+     "message": "A primary constructor body requires a primary constructor declaration."
+    },
+    {
+     "offset": 26,
+     "length": 1,
+     "code": "diag.undefinedIdentifier",
+     "message": "Undefined name 'x'."
+    },
+    {
+     "offset": 35,
+     "length": 1,
+     "code": "diag.undefinedIdentifier",
+     "message": "Undefined name 'y'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singlePrimaryConstructorBody",
+   "expected": "PrimaryConstructorBody\n  thisKeyword: this\n  colon: :\n  initializers\n    AssertInitializer\n      assertKeyword: assert\n      leftParenthesis: (\n      condition: SimpleIdentifier\n        token: x\n        element: <null>\n        staticType: InvalidType\n      rightParenthesis: )\n  body: BlockFunctionBody\n    block: Block\n      leftBracket: {\n      statements\n        ExpressionStatement\n          expression: SimpleIdentifier\n            token: y\n            element: <null>\n            staticType: InvalidType\n          semicolon: ;\n      rightBracket: }\n"
+  }
+ ]
+}

@@ -1,0 +1,45 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/duplicate_pattern_field_test.dart",
+ "class": "DuplicatePatternFieldTest",
+ "test": "test_recordPattern_dynamicType_implicitName_duplicate",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 45,
+     "length": 1,
+     "code": "diag.duplicatePatternField",
+     "message": "The field 'foo' is already matched in this pattern.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 37,
+       "length": 3,
+       "message": "The first field."
+      }
+     ]
+    },
+    {
+     "offset": 50,
+     "length": 3,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'foo' isn't used."
+    }
+   ]
+  }
+ }
+}

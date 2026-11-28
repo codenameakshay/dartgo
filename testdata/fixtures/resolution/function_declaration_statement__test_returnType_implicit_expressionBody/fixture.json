@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_declaration_statement_test.dart",
+ "class": "FunctionDeclarationStatementResolutionTest",
+ "test": "test_returnType_implicit_expressionBody",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 13,
+     "length": 1,
+     "code": "diag.unusedElement",
+     "message": "The declaration 'g' isn't referenced."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleFunctionDeclarationStatement",
+   "expected": "FunctionDeclarationStatement\n  functionDeclaration: FunctionDeclaration\n    name: g\n    functionExpression: FunctionExpression\n      parameters: FormalParameterList\n        leftParenthesis: (\n        rightParenthesis: )\n      body: ExpressionFunctionBody\n        functionDefinition: =>\n        expression: IntegerLiteral\n          literal: 0\n          staticType: int\n        semicolon: ;\n      declaredFragment: <testLibraryFragment> g@13\n        element: g@13\n          type: int Function()\n      staticType: int Function()\n    declaredFragment: <testLibraryFragment> g@13\n      element: g@13\n        type: int Function()\n"
+  }
+ ]
+}

@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/private_optional_parameter_test.dart",
+ "class": "PrivateOptionalParameterTest",
+ "test": "test_class_primaryConstructor_formalParameter_optionalNamed_fieldFormal_noPublicName_stillPrivate",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 14,
+     "length": 14,
+     "code": "diag.privateNamedParameterWithoutPublicName",
+     "message": "A private named parameter must be a public identifier after removing the leading underscore."
+    },
+    {
+     "offset": 40,
+     "length": 14,
+     "code": "diag.unusedField",
+     "message": "The value of the field '__extraPrivate' isn't used."
+    }
+   ]
+  }
+ }
+}

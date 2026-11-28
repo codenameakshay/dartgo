@@ -1,0 +1,15 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_inference/set_literal_test.dart",
+ "class": "SetLiteralTest",
+ "test": "test_context_noTypeArgs_noElements_futureOr",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 1
+}

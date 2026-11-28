@@ -1,0 +1,1 @@
+base mixin class A {}

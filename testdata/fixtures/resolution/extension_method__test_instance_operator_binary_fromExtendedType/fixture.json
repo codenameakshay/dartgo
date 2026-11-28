@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/extension_method_test.dart",
+ "class": "ExtensionMethodsExternalReferenceTest",
+ "test": "test_instance_operator_binary_fromExtendedType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.binary('+ ')",
+   "expected": "BinaryExpression\n  leftOperand: SimpleIdentifier\n    token: c\n    element: <testLibrary>::@function::f::@formalParameter::c\n    staticType: C\n  operator: +\n  rightOperand: IntegerLiteral\n    literal: 2\n    correspondingParameter: <testLibrary>::@class::C::@method::+::@formalParameter::i\n    staticType: int\n  element: <testLibrary>::@class::C::@method::+\n  staticInvokeType: void Function(int)\n  staticType: void\n"
+  }
+ ]
+}

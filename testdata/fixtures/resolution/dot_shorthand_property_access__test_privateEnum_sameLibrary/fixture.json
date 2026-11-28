@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/dot_shorthand_property_access_test.dart",
+ "class": "DotShorthandPropertyAccessResolutionTest",
+ "test": "test_privateEnum_sameLibrary",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleDotShorthandPropertyAccess",
+   "expected": "DotShorthandPropertyAccess\n  period: .\n  propertyName: SimpleIdentifier\n    token: two\n    element: <testLibrary>::@enum::_Private::@getter::two\n    staticType: _Private\n  isDotShorthand: true\n  correspondingParameter: <null>\n  staticType: _Private\n"
+  }
+ ]
+}

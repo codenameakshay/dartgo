@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/wrong_number_of_parameters_for_operator_test.dart",
+ "class": "WrongNumberOfParametersForOperatorTest",
+ "test": "test_caret_none",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 21,
+     "length": 1,
+     "code": "diag.wrongNumberOfParametersForOperator",
+     "message": "Operator '^' should declare exactly 1 parameters, but 0 found."
+    }
+   ]
+  }
+ }
+}

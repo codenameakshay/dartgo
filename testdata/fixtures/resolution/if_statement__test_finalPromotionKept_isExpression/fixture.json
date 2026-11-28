@@ -1,0 +1,26 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/if_statement_test.dart",
+ "class": "InferenceUpdate4Test",
+ "test": "test_finalPromotionKept_isExpression",
+ "language": null,
+ "experiments": [
+  "inference-update-4"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.ifStatement('if (x is int) {')",
+   "expected": "IfStatement\n  ifKeyword: if\n  leftParenthesis: (\n  expression: IsExpression\n    expression: SimpleIdentifier\n      token: x\n      element: x@24\n      staticType: num\n    isOperator: is\n    type: NamedType\n      name: int\n      element: dart:core::@class::int\n      type: int\n    staticType: bool\n  rightParenthesis: )\n  thenStatement: Block\n    leftBracket: {\n    statements\n      ExpressionStatement\n        expression: FunctionExpression\n          parameters: FormalParameterList\n            leftParenthesis: (\n            rightParenthesis: )\n          body: ExpressionFunctionBody\n            functionDefinition: =>\n            expression: PrefixedIdentifier\n              prefix: SimpleIdentifier\n                token: x\n                element: x@24\n                staticType: int\n              period: .\n              identifier: SimpleIdentifier\n                token: isEven\n                element: dart:core::@class::int::@getter::isEven\n                staticType: bool\n              element: dart:core::@class::int::@getter::isEven\n              staticType: bool\n          declaredFragment: <testLibraryFragment> null@null\n            element: null@null\n              type: bool Function()\n          staticType: bool Function()\n        semicolon: ;\n    rightBracket: }\n"
+  }
+ ]
+}

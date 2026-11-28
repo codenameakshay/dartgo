@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/pattern_variable_declaration_statement_test.dart",
+ "class": "PatternVariableDeclarationStatementResolutionTest",
+ "test": "test_rewrite_expression",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 18,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'a' isn't used."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singlePatternVariableDeclarationStatement",
+   "expected": "PatternVariableDeclarationStatement\n  declaration: PatternVariableDeclaration\n    keyword: var\n    pattern: ParenthesizedPattern\n      leftParenthesis: (\n      pattern: DeclaredVariablePattern\n        name: a\n        declaredFragment: isPublic a@18\n          element: hasImplicitType isPublic\n            type: A\n        matchedValueType: A\n      rightParenthesis: )\n      matchedValueType: A\n    equals: =\n    expression: InstanceCreationExpression\n      constructorName: ConstructorName\n        type: NamedType\n          name: A\n          element: <testLibrary>::@class::A\n          type: A\n        element: <testLibrary>::@class::A::@constructor::new\n      argumentList: ArgumentList\n        leftParenthesis: (\n        rightParenthesis: )\n      staticType: A\n    patternTypeSchema: _\n  semicolon: ;\n"
+  }
+ ]
+}

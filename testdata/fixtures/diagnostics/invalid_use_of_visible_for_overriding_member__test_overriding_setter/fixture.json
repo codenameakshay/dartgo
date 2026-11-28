@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_use_of_visible_for_overriding_member_test.dart",
+ "class": "InvalidUseOfVisibleForOverridingMemberTest",
+ "test": "test_overriding_setter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 106,
+     "length": 1,
+     "code": "diag.invalidUseOfVisibleForOverridingMember",
+     "message": "The member 's' can only be used for overriding."
+    }
+   ]
+  }
+ }
+}

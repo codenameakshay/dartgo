@@ -1,0 +1,43 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/use_of_nullable_value_test.dart",
+ "class": "UncheckedUseOfNullableValueTest",
+ "test": "test_assignment_plusEq_simpleIdentifier",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 33,
+     "length": 2,
+     "code": "diag.uncheckedMethodInvocationOfNullableValue",
+     "message": "The method '+' can't be unconditionally invoked because the receiver can be 'null'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.assignment('x +=')",
+   "expected": "AssignmentExpression\n  leftHandSide: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::m::@formalParameter::x\n    staticType: null\n  operator: +=\n  rightHandSide: IntegerLiteral\n    literal: 0\n    correspondingParameter: dart:core::@class::num::@method::+::@formalParameter::other\n    staticType: int\n  readElement: <testLibrary>::@function::m::@formalParameter::x\n  readType: int\n  writeElement: <testLibrary>::@function::m::@formalParameter::x\n  writeType: int\n  element: dart:core::@class::num::@method::+\n  staticType: int\n"
+  },
+  {
+   "kind": "resolved",
+   "query": "result.findNode.assignment('y +=')",
+   "expected": "AssignmentExpression\n  leftHandSide: SimpleIdentifier\n    token: y\n    element: <testLibrary>::@function::m::@formalParameter::y\n    staticType: null\n  operator: +=\n  rightHandSide: IntegerLiteral\n    literal: 0\n    correspondingParameter: dart:core::@class::num::@method::+::@formalParameter::other\n    staticType: int\n  readElement: <testLibrary>::@function::m::@formalParameter::y\n  readType: int?\n  writeElement: <testLibrary>::@function::m::@formalParameter::y\n  writeType: int?\n  element: dart:core::@class::num::@method::+\n  staticType: int\n"
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/mixin_super_class_constraint_disallowed_class_test.dart",
+ "class": "MixinSuperClassConstraintDisallowedClassTest",
+ "test": "test_dartCoreEnum_language216",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 27,
+     "length": 4,
+     "code": "diag.mixinSuperClassConstraintDisallowedClass",
+     "message": "'Enum' can't be used as a superclass constraint."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleMixinOnClause",
+   "expected": "MixinOnClause\n  onKeyword: on\n  superclassConstraints\n    NamedType\n      name: Enum\n      element: dart:core::@class::Enum\n      type: Enum\n"
+  }
+ ]
+}

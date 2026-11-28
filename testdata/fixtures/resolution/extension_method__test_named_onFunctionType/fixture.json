@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/extension_method_test.dart",
+ "class": "ExtensionMethodsExtendedTypeTest",
+ "test": "test_named_onFunctionType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.typeAnnotation('Function')",
+   "expected": "GenericFunctionType\n  returnType: NamedType\n    name: int\n    element: dart:core::@class::int\n    type: int\n  functionKeyword: Function\n  parameters: FormalParameterList\n    leftParenthesis: (\n    parameter: RegularFormalParameter\n      type: NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n      declaredFragment: <testLibraryFragment> null@null\n        element: isPrivate\n          type: int\n    rightParenthesis: )\n  declaredFragment: GenericFunctionTypeElement\n    parameters\n      <empty>\n        kind: required positional\n        element:\n          type: int\n    returnType: int\n    type: int Function(int)\n  type: int Function(int)\n"
+  }
+ ]
+}

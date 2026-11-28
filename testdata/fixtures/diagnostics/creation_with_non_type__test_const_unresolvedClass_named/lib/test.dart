@@ -1,0 +1,3 @@
+f() {
+  const UnresolvedClass.named();
+}

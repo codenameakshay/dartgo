@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/extension_type_test.dart",
+ "class": "ExtensionTypeResolutionTest",
+ "test": "test_constructor_factoryHead_unnamed_const",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleConstructorDeclaration",
+   "expected": "ConstructorDeclaration\n  constKeyword: const\n  factoryKeyword: factory\n  typeName: SimpleIdentifier\n    token: A\n    element: <testLibrary>::@extensionType::A\n    staticType: null\n  parameters: FormalParameterList\n    leftParenthesis: (\n    parameter: RegularFormalParameter\n      type: NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n      name: it\n      declaredFragment: <testLibraryFragment> it@61\n        element: isPublic\n          type: int\n    rightParenthesis: )\n  separator: =\n  redirectedConstructor: ConstructorName\n    type: NamedType\n      name: A\n      element: <testLibrary>::@extensionType::A\n      type: A\n    period: .\n    name: SimpleIdentifier\n      token: named\n      element: <testLibrary>::@extensionType::A::@constructor::named\n      staticType: null\n    element: <testLibrary>::@extensionType::A::@constructor::named\n  body: EmptyFunctionBody\n    semicolon: ;\n  declaredFragment: <testLibraryFragment> new@null\n    element: <testLibrary>::@extensionType::A::@constructor::new\n      type: A Function(int)\n"
+  }
+ ]
+}

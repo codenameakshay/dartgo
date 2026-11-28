@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/non_exhaustive_switch_test.dart",
+ "class": "NonExhaustiveSwitchExpressionTest",
+ "test": "test_private_enumConstant_sameLibrary",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 15,
+     "length": 2,
+     "code": "diag.unusedField",
+     "message": "The value of the field '_c' isn't used."
+    },
+    {
+     "offset": 45,
+     "length": 6,
+     "code": "diag.nonExhaustiveSwitchExpression",
+     "message": "The type 'E' isn't exhaustively matched by the switch cases since it doesn't match the pattern 'E._c'."
+    }
+   ]
+  }
+ }
+}

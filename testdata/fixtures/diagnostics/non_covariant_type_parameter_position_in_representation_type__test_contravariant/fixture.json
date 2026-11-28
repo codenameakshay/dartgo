@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/non_covariant_type_parameter_position_in_representation_type_test.dart",
+ "class": "NonCovariantTypeParameterPositionInRepresentationTypeTest",
+ "test": "test_contravariant",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 17,
+     "length": 1,
+     "code": "diag.nonCovariantTypeParameterPositionInRepresentationType",
+     "message": "An extension type parameter can't be used in a non-covariant position of its representation type."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/literal_only_boolean_expressions_test.dart",
+ "class": "LiteralOnlyBooleanExpressionsTest",
+ "test": "test_nullAware",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:literal_only_boolean_expressions",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 19,
+     "length": 17,
+     "code": "lint.literal_only_boolean_expressions"
+    }
+   ]
+  }
+ }
+}

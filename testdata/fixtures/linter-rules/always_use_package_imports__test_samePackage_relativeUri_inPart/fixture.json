@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/always_use_package_imports_test.dart",
+ "class": "AlwaysUsePackageImportsTest",
+ "test": "test_samePackage_relativeUri_inPart",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:always_use_package_imports",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 49,
+     "length": 10,
+     "code": "lint.always_use_package_imports"
+    }
+   ]
+  }
+ }
+}

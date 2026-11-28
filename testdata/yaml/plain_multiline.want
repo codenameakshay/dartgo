@@ -1,0 +1,7 @@
+map 3
+  ? str "a"
+  : str "one two three"
+  ? str "b"
+  : str "x\ny\nz"
+  ? str "c"
+  : str "k"

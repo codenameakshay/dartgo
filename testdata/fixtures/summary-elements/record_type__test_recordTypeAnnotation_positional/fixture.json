@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/record_type_test.dart",
+ "class": "RecordTypeElementTest",
+ "test": "test_recordTypeAnnotation_positional",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      topLevelVariables\n        #F1 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic x (nameOffset:6) (firstTokenOffset:6) (offset:6)\n          element: <testLibrary>::@topLevelVariable::x\n          initializer: expression_0\n            TypeLiteral\n              type: NamedType\n                name: List @10\n                typeArguments: TypeArgumentList\n                  leftBracket: < @14\n                  arguments\n                    RecordTypeAnnotation\n                      leftParenthesis: ( @15\n                      positionalFields\n                        RecordTypeAnnotationPositionalField\n                          type: NamedType\n                            name: int @16\n                            element: dart:core::@class::int\n                            type: int\n                        RecordTypeAnnotationPositionalField\n                          type: NamedType\n                            name: String @21\n                            element: dart:core::@class::String\n                            type: String\n                          name: f2 @28\n                      rightParenthesis: ) @30\n                      type: (int, String)\n                  rightBracket: > @31\n                element: dart:core::@class::List\n                type: List<(int, String)>\n              staticType: Type\n          inducedGetter: #F2\n      getters\n        #F2 isComplete isOriginVariable isStatic x (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n          element: <testLibrary>::@getter::x\n          inducingVariable: #F1\n  topLevelVariables\n    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer x\n      reference: <testLibrary>::@topLevelVariable::x\n      firstFragment: #F1\n      type: Type\n      constantInitializer\n        fragment: #F1\n        expression: expression_0\n      getter: <testLibrary>::@getter::x\n  getters\n    isOriginVariable isStatic x\n      reference: <testLibrary>::@getter::x\n      firstFragment: #F2\n      returnType: Type\n      variable: <testLibrary>::@topLevelVariable::x\n"
+ }
+}

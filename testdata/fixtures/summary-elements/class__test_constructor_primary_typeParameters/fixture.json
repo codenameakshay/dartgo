@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_constructor_primary_typeParameters",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::A\n          typeParameters\n            #F2 T (nameOffset:8) (firstTokenOffset:8) (offset:8)\n              element: #E0 T\n            #F3 U (nameOffset:21) (firstTokenOffset:21) (offset:21)\n              element: #E1 U\n          constructors\n            #F4 isComplete isOriginDeclaration isPrimary new (nameOffset:<null>) (firstTokenOffset:6) (offset:6)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n              typeNameOffset: 6\n              formalParameters\n                #F5 requiredPositional isOriginDeclaration t (nameOffset:38) (firstTokenOffset:36) (offset:38)\n                  element: <testLibrary>::@class::A::@constructor::new::@formalParameter::t\n                #F6 requiredPositional isOriginDeclaration u (nameOffset:43) (firstTokenOffset:41) (offset:43)\n                  element: <testLibrary>::@class::A::@constructor::new::@formalParameter::u\n  classes\n    class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      typeParameters\n        #E0 T\n          firstFragment: #F2\n          bound: U\n        #E1 U\n          firstFragment: #F3\n          bound: num\n      constructors\n        hasEnclosingTypeParameterReference isOriginDeclaration isPrimary new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F4\n          formalParameters\n            #E2 requiredPositional t\n              firstFragment: #F5\n              type: T\n            #E3 requiredPositional u\n              firstFragment: #F6\n              type: U\n"
+ }
+}

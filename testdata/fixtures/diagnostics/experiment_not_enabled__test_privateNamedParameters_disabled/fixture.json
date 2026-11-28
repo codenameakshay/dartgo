@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/experiment_not_enabled_test.dart",
+ "class": "ExperimentNotEnabledTest",
+ "test": "test_privateNamedParameters_disabled",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 32,
+     "length": 2,
+     "code": "diag.unusedField",
+     "message": "The value of the field '_x' isn't used."
+    },
+    {
+     "offset": 46,
+     "length": 2,
+     "code": "diag.experimentNotEnabled",
+     "message": "This requires the 'private-named-parameters' language feature to be enabled."
+    }
+   ]
+  }
+ }
+}

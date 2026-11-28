@@ -1,0 +1,38 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/implements_disallowed_class_test.dart",
+ "class": "ImplementsDisallowedClassTest",
+ "test": "test_mixin_int",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 19,
+     "length": 3,
+     "code": "diag.implementsDisallowedClass",
+     "message": "Classes and mixins can't implement 'int'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleImplementsClause",
+   "expected": "ImplementsClause\n  implementsKeyword: implements\n  interfaces\n    NamedType\n      name: int\n      element: dart:core::@class::int\n      type: int\n"
+  }
+ ]
+}

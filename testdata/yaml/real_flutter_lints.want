@@ -1,0 +1,17 @@
+map 2
+  ? str "include"
+  : str "package:lints/recommended.yaml"
+  ? str "linter"
+  : map 1
+    ? str "rules"
+    : list 10
+      - str "avoid_print"
+      - str "avoid_unnecessary_containers"
+      - str "avoid_web_libraries_in_flutter"
+      - str "no_logic_in_create_state"
+      - str "prefer_const_constructors_in_immutables"
+      - str "sized_box_for_whitespace"
+      - str "sort_child_properties_last"
+      - str "use_build_context_synchronously"
+      - str "use_full_hex_values_for_flutter_colors"
+      - str "use_key_in_widget_constructors"

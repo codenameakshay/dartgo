@@ -1,0 +1,5 @@
+map 2
+  ? str "a"
+  : null
+  ? str "\u00a0 b"
+  : int 1

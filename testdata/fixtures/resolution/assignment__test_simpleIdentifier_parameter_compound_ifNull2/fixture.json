@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "AssignmentExpressionResolutionTest",
+ "test": "test_simpleIdentifier_parameter_compound_ifNull2",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 77,
+     "length": 3,
+     "code": "diag.invalidAssignment",
+     "message": "A value of type 'C' can't be assigned to a variable of type 'B?'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.assignment('x ??=')",
+   "expected": "AssignmentExpression\n  leftHandSide: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: null\n  operator: ??=\n  rightHandSide: InstanceCreationExpression\n    constructorName: ConstructorName\n      type: NamedType\n        name: C\n        element: <testLibrary>::@class::C\n        type: C\n      element: <testLibrary>::@class::C::@constructor::new\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    correspondingParameter: <null>\n    staticType: C\n  readElement: <testLibrary>::@function::f::@formalParameter::x\n  readType: B?\n  writeElement: <testLibrary>::@function::f::@formalParameter::x\n  writeType: B?\n  element: <null>\n  staticType: A\n"
+  }
+ ]
+}

@@ -1,0 +1,35 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/prefer_initializing_formals_test.dart",
+ "class": "PreferInitializingFormalsTest",
+ "test": "test_assignedInBody_andHasSuperInitializer",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:prefer_initializing_formals",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 116,
+     "length": 10,
+     "code": "lint.prefer_initializing_formals"
+    },
+    {
+     "offset": 132,
+     "length": 10,
+     "code": "lint.prefer_initializing_formals"
+    }
+   ]
+  }
+ }
+}

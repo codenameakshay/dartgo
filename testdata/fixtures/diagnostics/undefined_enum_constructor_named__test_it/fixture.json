@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/undefined_enum_constructor_named_test.dart",
+ "class": "UndefinedEnumConstructorNamedTest",
+ "test": "test_it",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 13,
+     "length": 5,
+     "code": "diag.undefinedEnumConstructorNamed",
+     "message": "The enum doesn't have a constructor named 'named'."
+    }
+   ]
+  }
+ }
+}

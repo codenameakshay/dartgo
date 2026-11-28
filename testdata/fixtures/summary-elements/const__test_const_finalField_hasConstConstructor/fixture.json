@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/const_test.dart",
+ "class": "ConstElementTest",
+ "test": "test_const_finalField_hasConstConstructor",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class C (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::C\n          fields\n            #F2 hasInitializer isFinal isOriginDeclaration f (nameOffset:22) (firstTokenOffset:22) (offset:22)\n              element: <testLibrary>::@class::C::@field::f\n              initializer: expression_0\n                IntegerLiteral\n                  literal: 42 @26\n                  staticType: int\n              inducedGetter: #F3\n          constructors\n            #F4 isConst isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:32) (offset:38)\n              element: <testLibrary>::@class::C::@constructor::new\n              typeName: C\n              typeNameOffset: 38\n          getters\n            #F3 isComplete isOriginVariable f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:22)\n              element: <testLibrary>::@class::C::@getter::f\n              inducingVariable: #F2\n  classes\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      fields\n        hasInitializer isFinal isOriginDeclaration f\n          reference: <testLibrary>::@class::C::@field::f\n          firstFragment: #F2\n          type: int\n          constantInitializer\n            fragment: #F2\n            expression: expression_0\n          getter: <testLibrary>::@class::C::@getter::f\n      constructors\n        isConst isOriginDeclaration new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F4\n      getters\n        isOriginVariable f\n          reference: <testLibrary>::@class::C::@getter::f\n          firstFragment: #F3\n          returnType: int\n          variable: <testLibrary>::@class::C::@field::f\n"
+ }
+}

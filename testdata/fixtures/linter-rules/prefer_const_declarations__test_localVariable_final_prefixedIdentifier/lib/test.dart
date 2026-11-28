@@ -1,0 +1,3 @@
+void f() {
+  final x = 7.hashCode;
+}

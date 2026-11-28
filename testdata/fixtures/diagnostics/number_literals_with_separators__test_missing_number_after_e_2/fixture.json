@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/number_literals_with_separators_test.dart",
+ "class": "NumberLiteralsWithSeparatorsTest",
+ "test": "test_missing_number_after_e_2",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 21,
+     "length": 1,
+     "code": "diag.missingDigit",
+     "message": "Decimal digit expected."
+    }
+   ]
+  }
+ }
+}

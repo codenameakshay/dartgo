@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/null_aware_elements_const_literals_error_test.dart",
+ "class": "NullAwareElementsConstLiteralsErrorTest",
+ "test": "test_non_const_null_under_question_in_set",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 91,
+     "length": 7,
+     "code": "diag.nonConstantSetElement",
+     "message": "The values in a const set literal must be constants."
+    },
+    {
+     "offset": 91,
+     "length": 7,
+     "code": "diag.constInitializedWithNonConstantValue",
+     "message": "Const variables must be initialized with a constant value."
+    }
+   ]
+  }
+ }
+}

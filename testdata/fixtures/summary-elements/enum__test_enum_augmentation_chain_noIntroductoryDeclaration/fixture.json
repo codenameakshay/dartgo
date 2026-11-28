@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/enum_test.dart",
+ "class": "EnumElementTest",
+ "test": "test_enum_augmentation_chain_noIntroductoryDeclaration",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      enums\n        #F1 isAugmentation enum A (nameOffset:13) (firstTokenOffset:0) (offset:13)\n          element: <testLibrary>::@enum::A\n          nextFragment: #F2\n          fields\n            #F3 isConst isOriginEnumValues isStatic values (nameOffset:<null>) (firstTokenOffset:<null>) (offset:13)\n              element: <testLibrary>::@enum::A::@field::values\n              initializer: expression_0\n                ListLiteral\n                  leftBracket: [ @0\n                  rightBracket: ] @0\n                  staticType: List<A>\n              inducedGetter: #F4\n          constructors\n            #F5 isConst isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:13)\n              element: <testLibrary>::@enum::A::@constructor::new\n              typeName: A\n          getters\n            #F4 isComplete isOriginVariable isStatic values (nameOffset:<null>) (firstTokenOffset:<null>) (offset:13)\n              element: <testLibrary>::@enum::A::@getter::values\n              inducingVariable: #F3\n          methods\n            #F6 isComplete isOriginDeclaration foo1 (nameOffset:25) (firstTokenOffset:20) (offset:25)\n              element: <testLibrary>::@enum::A::@method::foo1\n        #F2 isAugmentation enum A (nameOffset:51) (firstTokenOffset:38) (offset:51)\n          element: <testLibrary>::@enum::A\n          previousFragment: #F1\n          methods\n            #F7 isComplete isOriginDeclaration foo2 (nameOffset:63) (firstTokenOffset:58) (offset:63)\n              element: <testLibrary>::@enum::A::@method::foo2\n  enums\n    isSimplyBounded enum A\n      reference: <testLibrary>::@enum::A\n      firstFragment: #F1\n      supertype: Enum\n      fields\n        isConst isOriginEnumValues isStatic values\n          reference: <testLibrary>::@enum::A::@field::values\n          firstFragment: #F3\n          type: List<A>\n          constantInitializer\n            fragment: #F3\n            expression: expression_0\n          getter: <testLibrary>::@enum::A::@getter::values\n      constructors\n        isConst isOriginImplicitDefault new\n          reference: <testLibrary>::@enum::A::@constructor::new\n          firstFragment: #F5\n          superConstructor: dart:core::@class::Enum::@constructor::new\n      getters\n        isOriginVariable isStatic values\n          reference: <testLibrary>::@enum::A::@getter::values\n          firstFragment: #F4\n          returnType: List<A>\n          variable: <testLibrary>::@enum::A::@field::values\n      methods\n        isOriginDeclaration foo1\n          reference: <testLibrary>::@enum::A::@method::foo1\n          firstFragment: #F6\n          returnType: void\n        isOriginDeclaration foo2\n          reference: <testLibrary>::@enum::A::@method::foo2\n          firstFragment: #F7\n          returnType: void\n"
+ }
+}

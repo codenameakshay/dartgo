@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/initializing_formal_for_non_existent_field_test.dart",
+ "class": "InitializingFormalForNonExistentFieldTest",
+ "test": "test_extensionType_primary_fieldMissing_notReportedHere",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 17,
+     "length": 4,
+     "code": "diag.expectedRepresentationField",
+     "message": "Expected a representation field."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_expression_invocation_test.dart",
+ "class": "FunctionExpressionInvocationTest",
+ "test": "test_formalParameter_tooManyArguments",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 38,
+     "length": 1,
+     "code": "diag.extraPositionalArguments",
+     "message": "Too many positional arguments: 0 expected, but 1 found."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleFunctionExpressionInvocation",
+   "expected": "FunctionExpressionInvocation\n  function: SimpleIdentifier\n    token: g\n    element: <testLibrary>::@function::f::@formalParameter::g\n    staticType: int Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      SimpleIdentifier\n        token: a\n        correspondingParameter: <null>\n        element: <testLibrary>::@function::f::@formalParameter::a\n        staticType: int\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: int Function()\n  staticType: int\n"
+  }
+ ]
+}

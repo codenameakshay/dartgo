@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/object_pattern_test.dart",
+ "class": "ObjectPatternResolutionTest",
+ "test": "test_typedef_functionType_notGeneric_hasName_extensionGetter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 141,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'y' isn't used."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleGuardedPattern.pattern",
+   "expected": "ObjectPattern\n  type: NamedType\n    name: A\n    element: <testLibrary>::@typeAlias::A\n    type: void Function()\n      alias: <testLibrary>::@typeAlias::A\n  leftParenthesis: (\n  fields\n    PatternField\n      name: PatternFieldName\n        name: foo\n        colon: :\n      pattern: DeclaredVariablePattern\n        keyword: var\n        name: y\n        declaredFragment: isPublic y@141\n          element: hasImplicitType isPublic\n            type: int\n        matchedValueType: int\n      element: <testLibrary>::@extension::E::@getter::foo\n  rightParenthesis: )\n  matchedValueType: Object?\n"
+  }
+ ]
+}

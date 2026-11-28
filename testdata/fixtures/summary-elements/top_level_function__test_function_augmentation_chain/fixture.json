@@ -1,0 +1,22 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/top_level_function_test.dart",
+ "class": "TopLevelFunctionElementTest",
+ "test": "test_function_augmentation_chain",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {
+   "withExportScope": true
+  },
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      functions\n        #F1 isComplete isOriginDeclaration isStatic foo (nameOffset:5) (firstTokenOffset:0) (offset:5)\n          element: <testLibrary>::@function::foo\n          nextFragment: #F2\n        #F2 isAugmentation isComplete isOriginDeclaration isStatic foo (nameOffset:27) (firstTokenOffset:14) (offset:27)\n          element: <testLibrary>::@function::foo\n          previousFragment: #F1\n  functions\n    isOriginDeclaration isStatic foo\n      reference: <testLibrary>::@function::foo\n      firstFragment: #F1\n      returnType: void\n  exportEntries\n    declared <testLibrary>::@function::foo\n  exportNamespace\n    foo: <testLibrary>::@function::foo\n"
+ }
+}

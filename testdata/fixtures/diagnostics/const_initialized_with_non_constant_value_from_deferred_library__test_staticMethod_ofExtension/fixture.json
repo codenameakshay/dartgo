@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/const_initialized_with_non_constant_value_from_deferred_library_test.dart",
+ "class": "ConstInitializedWithNonConstantValueFromDeferredLibraryTest",
+ "test": "test_staticMethod_ofExtension",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 7,
+     "length": 2,
+     "code": "diag.deferredImportOfExtension",
+     "message": "Deferred library imports must hide all extension declarations."
+    },
+    {
+     "offset": 97,
+     "length": 1,
+     "code": "diag.constInitializedWithNonConstantValueFromDeferredLibrary",
+     "message": "Constant values from a deferred library can't be used to initialize a 'const' variable."
+    }
+   ]
+  }
+ }
+}

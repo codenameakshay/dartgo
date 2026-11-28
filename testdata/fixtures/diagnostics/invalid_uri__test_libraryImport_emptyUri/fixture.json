@@ -1,0 +1,29 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_uri_test.dart",
+ "class": "InvalidUriTest",
+ "test": "test_libraryImport_emptyUri",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.simple('x; // ref')",
+   "expected": "SimpleIdentifier\n  token: x\n  element: <testLibrary>::@getter::x\n  staticType: int\n"
+  }
+ ]
+}

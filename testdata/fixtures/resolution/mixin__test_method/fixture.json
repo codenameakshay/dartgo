@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/mixin_test.dart",
+ "class": "MixinDeclarationResolutionTest",
+ "test": "test_method",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleMethodDeclaration",
+   "expected": "MethodDeclaration\n  returnType: NamedType\n    name: void\n    element: <null>\n    type: void\n  name: foo\n  parameters: FormalParameterList\n    leftParenthesis: (\n    rightParenthesis: )\n  body: BlockFunctionBody\n    block: Block\n      leftBracket: {\n      rightBracket: }\n  declaredFragment: <testLibraryFragment> foo@17\n    element: <testLibrary>::@mixin::M::@method::foo\n      type: void Function()\n"
+  }
+ ]
+}

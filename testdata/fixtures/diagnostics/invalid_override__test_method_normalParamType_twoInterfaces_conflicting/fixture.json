@@ -1,0 +1,53 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_override_test.dart",
+ "class": "InvalidOverrideTest",
+ "test": "test_method_normalParamType_twoInterfaces_conflicting",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 140,
+     "length": 1,
+     "code": "diag.invalidOverride",
+     "message": "'B.m' ('void Function(double)') isn't a valid override of 'I.m' ('void Function(int)').",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 29,
+       "length": 1,
+       "message": "The member being overridden."
+      }
+     ]
+    },
+    {
+     "offset": 140,
+     "length": 1,
+     "code": "diag.invalidOverride",
+     "message": "'B.m' ('void Function(double)') isn't a valid override of 'J.m' ('void Function(String)').",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 76,
+       "length": 1,
+       "message": "The member being overridden."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

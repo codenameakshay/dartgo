@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/non_constant_map_value_test.dart",
+ "class": "NonConstantMapValueTest",
+ "test": "test_const_topLevel",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 42,
+     "length": 1,
+     "code": "diag.nonConstantMapValue",
+     "message": "The values in a const map literal must be constant."
+    }
+   ]
+  }
+ }
+}

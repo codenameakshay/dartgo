@@ -1,0 +1,10 @@
+list 3
+  - map 1
+    ? str "a"
+    : str "b"
+  - map 1
+    ? str "c"
+    : null
+  - map 1
+    ? null
+    : str "d"

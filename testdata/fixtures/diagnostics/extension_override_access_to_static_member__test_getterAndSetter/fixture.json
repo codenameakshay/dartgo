@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/extension_override_access_to_static_member_test.dart",
+ "class": "ExtensionOverrideAccessToStaticMemberTest",
+ "test": "test_getterAndSetter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 116,
+     "length": 5,
+     "code": "diag.extensionOverrideAccessToStaticMember",
+     "message": "An extension override can't be used to access a static member from an extension."
+    }
+   ]
+  }
+ }
+}

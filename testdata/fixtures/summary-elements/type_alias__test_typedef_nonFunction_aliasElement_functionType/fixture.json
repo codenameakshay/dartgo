@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/type_alias_test.dart",
+ "class": "TypeAliasElementTest",
+ "test": "test_typedef_nonFunction_aliasElement_functionType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      typeAliases\n        #F1 A1 (nameOffset:8) (firstTokenOffset:0) (offset:8)\n          element: <testLibrary>::@typeAlias::A1\n        #F2 A2 (nameOffset:38) (firstTokenOffset:30) (offset:38)\n          element: <testLibrary>::@typeAlias::A2\n          typeParameters\n            #F3 R (nameOffset:41) (firstTokenOffset:41) (offset:41)\n              element: #E0 R\n      functions\n        #F4 isComplete isOriginDeclaration isStatic f1 (nameOffset:65) (firstTokenOffset:60) (offset:65)\n          element: <testLibrary>::@function::f1\n          formalParameters\n            #F5 requiredPositional isOriginDeclaration a (nameOffset:71) (firstTokenOffset:68) (offset:71)\n              element: <testLibrary>::@function::f1::@formalParameter::a\n        #F6 isComplete isOriginDeclaration isStatic f2 (nameOffset:82) (firstTokenOffset:77) (offset:82)\n          element: <testLibrary>::@function::f2\n          formalParameters\n            #F7 requiredPositional isOriginDeclaration a (nameOffset:93) (firstTokenOffset:85) (offset:93)\n              element: <testLibrary>::@function::f2::@formalParameter::a\n  typeAliases\n    isSimplyBounded A1\n      reference: <testLibrary>::@typeAlias::A1\n      firstFragment: #F1\n      aliasedType: void Function()\n    isSimplyBounded A2\n      reference: <testLibrary>::@typeAlias::A2\n      firstFragment: #F2\n      typeParameters\n        #E0 R\n          firstFragment: #F3\n      aliasedType: R Function()\n  functions\n    isOriginDeclaration isStatic f1\n      reference: <testLibrary>::@function::f1\n      firstFragment: #F4\n      formalParameters\n        #E1 requiredPositional a\n          firstFragment: #F5\n          type: void Function()\n            alias: <testLibrary>::@typeAlias::A1\n      returnType: void\n    isOriginDeclaration isStatic f2\n      reference: <testLibrary>::@function::f2\n      firstFragment: #F6\n      formalParameters\n        #E2 requiredPositional a\n          firstFragment: #F7\n          type: int Function()\n            alias: <testLibrary>::@typeAlias::A2\n              typeArguments\n                int\n      returnType: void\n"
+ }
+}

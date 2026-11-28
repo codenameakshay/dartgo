@@ -1,0 +1,7 @@
+class B implements A {
+  var x = 'Hello, ' + 'world!';
+}
+
+abstract class A {
+  String get x;
+}

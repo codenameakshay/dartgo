@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/constant_test.dart",
+ "class": "ConstantResolutionTest",
+ "test": "test_imported_prefixedIdentifier_staticField_mixin",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 7,
+     "length": 8,
+     "code": "diag.unusedImport",
+     "message": "Unused import: 'a.dart'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "dartObject",
+   "query": "a.computeConstantValue()",
+   "expected": "int 42\n  variable: package:test/a.dart::@topLevelVariable::a\n"
+  }
+ ]
+}

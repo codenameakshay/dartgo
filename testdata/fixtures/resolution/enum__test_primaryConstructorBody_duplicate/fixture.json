@@ -1,0 +1,44 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/enum_test.dart",
+ "class": "EnumDeclarationResolutionTest",
+ "test": "test_primaryConstructorBody_duplicate",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 61,
+     "length": 1,
+     "code": "diag.constPrimaryConstructorWithBlockBody",
+     "message": "The body part of a constant primary constructor can't have a block body."
+    },
+    {
+     "offset": 76,
+     "length": 4,
+     "code": "diag.multiplePrimaryConstructorBodyDeclarations",
+     "message": "Only one primary constructor body declaration is allowed."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleEnumDeclaration",
+   "expected": "EnumDeclaration\n  enumKeyword: enum\n  namePart: PrimaryConstructorDeclaration\n    typeName: A\n    formalParameters: FormalParameterList\n      leftParenthesis: (\n      parameter: RegularFormalParameter\n        type: NamedType\n          name: bool\n          element: dart:core::@class::bool\n          type: bool\n        name: x\n        declaredFragment: <testLibraryFragment> x@12\n          element: isPublic\n            type: bool\n      parameter: RegularFormalParameter\n        type: NamedType\n          name: bool\n          element: dart:core::@class::bool\n          type: bool\n        name: y\n        declaredFragment: <testLibraryFragment> y@20\n          element: isPublic\n            type: bool\n      rightParenthesis: )\n    declaredFragment: <testLibraryFragment> new@null\n      element: <testLibrary>::@enum::A::@constructor::new\n        type: A Function(bool, bool)\n  body: BlockEnumBody\n    leftBracket: {\n    constants\n      EnumConstantDeclaration\n        name: v\n        arguments: EnumConstantArguments\n          argumentList: ArgumentList\n            leftParenthesis: (\n            arguments\n              BooleanLiteral\n                literal: true\n                correspondingParameter: <testLibrary>::@enum::A::@constructor::new::@formalParameter::x\n                staticType: bool\n              BooleanLiteral\n                literal: true\n                correspondingParameter: <testLibrary>::@enum::A::@constructor::new::@formalParameter::y\n                staticType: bool\n            rightParenthesis: )\n        constructorElement: <testLibrary>::@enum::A::@constructor::new\n        declaredFragment: <testLibraryFragment> v@27\n    semicolon: ;\n    members\n      PrimaryConstructorBody\n        thisKeyword: this\n        colon: :\n        initializers\n          AssertInitializer\n            assertKeyword: assert\n            leftParenthesis: (\n            condition: SimpleIdentifier\n              token: x\n              element: <testLibrary>::@enum::A::@constructor::new::@formalParameter::x\n              staticType: bool\n            rightParenthesis: )\n        body: BlockFunctionBody\n          block: Block\n            leftBracket: {\n            statements\n              ExpressionStatement\n                expression: SimpleIdentifier\n                  token: y\n                  element: <testLibrary>::@enum::A::@constructor::new::@formalParameter::y\n                  staticType: bool\n                semicolon: ;\n            rightBracket: }\n      PrimaryConstructorBody\n        thisKeyword: this\n        colon: :\n        initializers\n          AssertInitializer\n            assertKeyword: assert\n            leftParenthesis: (\n            condition: PrefixExpression\n              operator: !\n              operand: SimpleIdentifier\n                token: x\n                element: <testLibrary>::@enum::A::@constructor::new::@formalParameter::x\n                staticType: bool\n              element: <null>\n              staticType: bool\n            rightParenthesis: )\n        body: BlockFunctionBody\n          block: Block\n            leftBracket: {\n            statements\n              ExpressionStatement\n                expression: PrefixExpression\n                  operator: !\n                  operand: SimpleIdentifier\n                    token: y\n                    element: <testLibrary>::@enum::A::@constructor::new::@formalParameter::y\n                    staticType: bool\n                  element: <null>\n                  staticType: bool\n                semicolon: ;\n            rightBracket: }\n    rightBracket: }\n  declaredFragment: <testLibraryFragment> A@5\n"
+  }
+ ]
+}

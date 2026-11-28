@@ -1,0 +1,61 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/recursive_factory_redirect_test.dart",
+ "class": "RecursiveFactoryRedirectTest",
+ "test": "test_named",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 6,
+     "length": 1,
+     "code": "diag.recursiveInterfaceInheritance",
+     "message": "'A' can't be a superinterface of itself: C, B, A."
+    },
+    {
+     "offset": 45,
+     "length": 7,
+     "code": "diag.recursiveFactoryRedirect",
+     "message": "Constructors can't redirect to themselves either directly or indirectly."
+    },
+    {
+     "offset": 62,
+     "length": 1,
+     "code": "diag.recursiveInterfaceInheritance",
+     "message": "'B' can't be a superinterface of itself: C, B, A."
+    },
+    {
+     "offset": 101,
+     "length": 7,
+     "code": "diag.recursiveFactoryRedirect",
+     "message": "Constructors can't redirect to themselves either directly or indirectly."
+    },
+    {
+     "offset": 118,
+     "length": 1,
+     "code": "diag.recursiveInterfaceInheritance",
+     "message": "'C' can't be a superinterface of itself: C, B, A."
+    },
+    {
+     "offset": 157,
+     "length": 7,
+     "code": "diag.recursiveFactoryRedirect",
+     "message": "Constructors can't redirect to themselves either directly or indirectly."
+    }
+   ]
+  }
+ }
+}

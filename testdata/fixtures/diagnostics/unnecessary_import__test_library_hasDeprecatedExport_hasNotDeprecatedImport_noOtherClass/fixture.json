@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/unnecessary_import_test.dart",
+ "class": "UnnecessaryImportTest",
+ "test": "test_library_hasDeprecatedExport_hasNotDeprecatedImport_noOtherClass",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 41,
+     "length": 8,
+     "code": "diag.unnecessaryImport",
+     "message": "The import of 'c.dart' is unnecessary because all of the used elements are also provided by the import of 'a.dart'."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/mixin_test.dart",
+ "class": "MixinElementTest",
+ "test": "test_mixin_augmentation_sameName_class_mixin",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 isAugmentation class A (nameOffset:26) (firstTokenOffset:12) (offset:26)\n          element: <testLibrary>::@class::A\n          constructors\n            #F2 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:26)\n              element: <testLibrary>::@class::A::@constructor::new\n              typeName: A\n      mixins\n        #F3 mixin A (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@mixin::A\n        #F4 isAugmentation mixin A (nameOffset:45) (firstTokenOffset:31) (offset:45)\n          element: <testLibrary>::@mixin::A#1\n  classes\n    isSimplyBounded class A\n      reference: <testLibrary>::@class::A\n      firstFragment: #F1\n      previousFragmentOfDifferentKind: #F3\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::A::@constructor::new\n          firstFragment: #F2\n  mixins\n    isSimplyBounded mixin A\n      reference: <testLibrary>::@mixin::A\n      firstFragment: #F3\n      superclassConstraints\n        Object\n    isSimplyBounded mixin A\n      reference: <testLibrary>::@mixin::A#1\n      firstFragment: #F4\n      previousFragmentOfDifferentKind: #F1\n      superclassConstraints\n        Object\n"
+ }
+}

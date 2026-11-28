@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/prefer_null_aware_operators_test.dart",
+ "class": "PreferNullAwareOperatorsTest",
+ "test": "test_nullNotEqualIdentifier_prefixedIdentifier_elseNull",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:prefer_null_aware_operators",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 17,
+     "length": 22,
+     "code": "lint.prefer_null_aware_operators"
+    }
+   ]
+  }
+ }
+}

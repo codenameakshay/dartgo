@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/const_test.dart",
+ "class": "ConstElementTest",
+ "test": "test_const_topLevel_untypedMap",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      topLevelVariables\n        #F1 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic v (nameOffset:6) (firstTokenOffset:6) (offset:6)\n          element: <testLibrary>::@topLevelVariable::v\n          initializer: expression_0\n            SetOrMapLiteral\n              constKeyword: const @10\n              leftBracket: { @16\n              elements\n                MapLiteralEntry\n                  key: IntegerLiteral\n                    literal: 0 @17\n                    staticType: int\n                  separator: : @18\n                  value: SimpleStringLiteral\n                    literal: 'aaa' @20\n                MapLiteralEntry\n                  key: IntegerLiteral\n                    literal: 1 @27\n                    staticType: int\n                  separator: : @28\n                  value: SimpleStringLiteral\n                    literal: 'bbb' @30\n                MapLiteralEntry\n                  key: IntegerLiteral\n                    literal: 2 @37\n                    staticType: int\n                  separator: : @38\n                  value: SimpleStringLiteral\n                    literal: 'ccc' @40\n              rightBracket: } @45\n              isMap: true\n              staticType: Map<int, String>\n          inducedGetter: #F2\n      getters\n        #F2 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n          element: <testLibrary>::@getter::v\n          inducingVariable: #F1\n  topLevelVariables\n    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer v\n      reference: <testLibrary>::@topLevelVariable::v\n      firstFragment: #F1\n      type: Map<int, String>\n      constantInitializer\n        fragment: #F1\n        expression: expression_0\n      getter: <testLibrary>::@getter::v\n  getters\n    isOriginVariable isStatic v\n      reference: <testLibrary>::@getter::v\n      firstFragment: #F2\n      returnType: Map<int, String>\n      variable: <testLibrary>::@topLevelVariable::v\n"
+ }
+}

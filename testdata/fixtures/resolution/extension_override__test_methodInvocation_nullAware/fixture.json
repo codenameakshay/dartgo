@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/extension_override_test.dart",
+ "class": "ExtensionOverrideResolutionTest",
+ "test": "test_methodInvocation_nullAware",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodInvocation('foo();')",
+   "expected": "MethodInvocation\n  target: ExtensionOverride\n    name: E\n    argumentList: ArgumentList\n      leftParenthesis: (\n      arguments\n        SimpleIdentifier\n          token: a\n          correspondingParameter: <null>\n          element: <testLibrary>::@function::f::@formalParameter::a\n          staticType: int?\n      rightParenthesis: )\n    element: <testLibrary>::@extension::E\n    extendedType: int\n    staticType: null\n  operator: ?.\n  methodName: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@extension::E::@method::foo\n    staticType: int Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: int Function()\n  staticType: int?\n"
+  }
+ ]
+}

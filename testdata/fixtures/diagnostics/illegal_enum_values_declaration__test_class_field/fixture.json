@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/illegal_enum_values_declaration_test.dart",
+ "class": "IllegalEnumValuesDeclarationTest",
+ "test": "test_class_field",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 41,
+     "length": 6,
+     "code": "diag.illegalEnumValuesDeclaration",
+     "message": "An instance member named 'values' can't be declared in a class that implements 'Enum'."
+    }
+   ]
+  }
+ }
+}

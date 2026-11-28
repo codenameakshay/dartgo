@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/variable_declaration_statement_test.dart",
+ "class": "VariableDeclarationStatementResolutionTest",
+ "test": "test_initializer_this",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 33,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'a' isn't used."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleVariableDeclarationStatement",
+   "expected": "VariableDeclarationStatement\n  variables: VariableDeclarationList\n    keyword: final\n    variables\n      VariableDeclaration\n        name: a\n        equals: =\n        initializer: ThisExpression\n          thisKeyword: this\n          staticType: A\n        declaredFragment: isFinal isPublic a@33\n          element: hasImplicitType isFinal isPublic\n            type: A\n  semicolon: ;\n"
+  }
+ ]
+}

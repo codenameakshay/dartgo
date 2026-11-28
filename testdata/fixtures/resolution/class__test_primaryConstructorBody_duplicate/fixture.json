@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/class_test.dart",
+ "class": "ClassDeclarationResolutionTest",
+ "test": "test_primaryConstructorBody_duplicate",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 60,
+     "length": 4,
+     "code": "diag.multiplePrimaryConstructorBodyDeclarations",
+     "message": "Only one primary constructor body declaration is allowed."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleClassDeclaration",
+   "expected": "ClassDeclaration\n  classKeyword: class\n  namePart: PrimaryConstructorDeclaration\n    typeName: A\n    formalParameters: FormalParameterList\n      leftParenthesis: (\n      parameter: RegularFormalParameter\n        type: NamedType\n          name: bool\n          element: dart:core::@class::bool\n          type: bool\n        name: x\n        declaredFragment: <testLibraryFragment> x@13\n          element: isPublic\n            type: bool\n      parameter: RegularFormalParameter\n        type: NamedType\n          name: bool\n          element: dart:core::@class::bool\n          type: bool\n        name: y\n        declaredFragment: <testLibraryFragment> y@21\n          element: isPublic\n            type: bool\n      rightParenthesis: )\n    declaredFragment: <testLibraryFragment> new@null\n      element: <testLibrary>::@class::A::@constructor::new\n        type: A Function(bool, bool)\n  body: BlockClassBody\n    leftBracket: {\n    members\n      PrimaryConstructorBody\n        thisKeyword: this\n        colon: :\n        initializers\n          AssertInitializer\n            assertKeyword: assert\n            leftParenthesis: (\n            condition: SimpleIdentifier\n              token: x\n              element: <testLibrary>::@class::A::@constructor::new::@formalParameter::x\n              staticType: bool\n            rightParenthesis: )\n        body: BlockFunctionBody\n          block: Block\n            leftBracket: {\n            statements\n              ExpressionStatement\n                expression: SimpleIdentifier\n                  token: y\n                  element: <testLibrary>::@class::A::@constructor::new::@formalParameter::y\n                  staticType: bool\n                semicolon: ;\n            rightBracket: }\n      PrimaryConstructorBody\n        thisKeyword: this\n        colon: :\n        initializers\n          AssertInitializer\n            assertKeyword: assert\n            leftParenthesis: (\n            condition: PrefixExpression\n              operator: !\n              operand: SimpleIdentifier\n                token: x\n                element: <testLibrary>::@class::A::@constructor::new::@formalParameter::x\n                staticType: bool\n              element: <null>\n              staticType: bool\n            rightParenthesis: )\n        body: BlockFunctionBody\n          block: Block\n            leftBracket: {\n            statements\n              ExpressionStatement\n                expression: PrefixExpression\n                  operator: !\n                  operand: SimpleIdentifier\n                    token: y\n                    element: <testLibrary>::@class::A::@constructor::new::@formalParameter::y\n                    staticType: bool\n                  element: <null>\n                  staticType: bool\n                semicolon: ;\n            rightBracket: }\n    rightBracket: }\n  declaredFragment: <testLibraryFragment> A@6\n"
+  }
+ ]
+}

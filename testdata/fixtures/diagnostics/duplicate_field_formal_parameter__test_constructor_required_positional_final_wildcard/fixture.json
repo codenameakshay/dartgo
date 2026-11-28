@@ -1,0 +1,45 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/duplicate_field_formal_parameter_test.dart",
+ "class": "DuplicateFieldFormalParameterTest",
+ "test": "test_constructor_required_positional_final_wildcard",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 18,
+     "length": 1,
+     "code": "diag.unusedField",
+     "message": "The value of the field '_' isn't used."
+    },
+    {
+     "offset": 38,
+     "length": 1,
+     "code": "diag.duplicateFieldFormalParameter",
+     "message": "The field '_' can't be initialized by multiple parameters in the same constructor.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 30,
+       "length": 1,
+       "message": "The first definition of this name."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

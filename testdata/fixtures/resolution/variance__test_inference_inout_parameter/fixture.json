@@ -1,0 +1,53 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/variance_test.dart",
+ "class": "VarianceResolutionTest",
+ "test": "test_inference_inout_parameter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "printerConfig": {
+  "nodeTextConfiguration.skipArgumentList": true
+ },
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 147,
+     "length": 11,
+     "code": "diag.couldNotInfer",
+     "message": "Couldn't infer type parameter 'T'.\\n\\nTried to infer 'Object' for 'T' which doesn't work:\\n  Parameter 'x' declared as     'Invariant<T>'\\n                but argument is 'Invariant<String>'.\\n  Parameter 'y' declared as     'Invariant<T>'\\n                but argument is 'Invariant<int>'.\\n\\nConsider passing explicit type argument(s) to the generic."
+    },
+    {
+     "offset": 159,
+     "length": 19,
+     "code": "diag.argumentTypeNotAssignable",
+     "message": "The argument type 'Invariant<String>' can't be assigned to the parameter type 'Invariant<Object>'."
+    },
+    {
+     "offset": 180,
+     "length": 16,
+     "code": "diag.argumentTypeNotAssignable",
+     "message": "The argument type 'Invariant<int>' can't be assigned to the parameter type 'Invariant<Object>'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodInvocation('inferInvInv(')",
+   "expected": "MethodInvocation\n  methodName: SimpleIdentifier\n    token: inferInvInv\n    element: <testLibrary>::@function::inferInvInv\n    staticType: Exactly<T> Function<T>(Invariant<T>, Invariant<T>)\n  staticInvokeType: Exactly<Object> Function(Invariant<Object>, Invariant<Object>)\n  staticType: Exactly<Object>\n  typeArgumentTypes\n    Object\n"
+  }
+ ]
+}

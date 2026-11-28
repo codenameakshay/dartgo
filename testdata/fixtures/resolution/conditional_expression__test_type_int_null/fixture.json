@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/conditional_expression_test.dart",
+ "class": "ConditionalExpressionResolutionTest",
+ "test": "test_type_int_null",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleConditionalExpression",
+   "expected": "ConditionalExpression\n  condition: SimpleIdentifier\n    token: b\n    element: <testLibrary>::@function::f::@formalParameter::b\n    staticType: bool\n  question: ?\n  thenExpression: IntegerLiteral\n    literal: 42\n    staticType: int\n  colon: :\n  elseExpression: NullLiteral\n    literal: null\n    staticType: Null\n  staticType: int?\n"
+  }
+ ]
+}

@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
-	"os"
 	"os/exec"
 	"path/filepath"
 	"strconv"
@@ -37,6 +36,69 @@ func FormatNative(src string, o format.Options) (out string, err error) {
 	return format.Format(src, o)
 }
 
+// FormatSourceNative is FormatNative for a source with a selection; the result has
+// the selection mapped into the formatted text.
+func FormatSourceNative(src *format.SourceCode, o format.Options) (out *format.SourceCode, err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			out, err = nil, &InternalError{r}
+		}
+	}()
+	return format.FormatSource(src, o)
+}
+
+// FormatSourceNamed is FormatNamed for a source with a selection. It returns
+// format.ErrShortStyle for short style code, which the caller hands to dart.
+func FormatSourceNamed(src *format.SourceCode, name string, o format.Options) (*format.SourceCode, error) {
+	out, err := FormatSourceNative(src, o)
+	nameSyntaxError(err, name)
+	return out, err
+}
+
+// nameSyntaxError sets the path a syntax error reports.
+func nameSyntaxError(err error, name string) {
+	if syntax, ok := err.(*format.FormatterException); ok && name != "" {
+		if uri, err := url.Parse(name); err == nil && uri.Scheme == "" {
+			name = uri.Path
+		}
+		if !strings.Contains(name, "://") {
+			name = filepath.Clean(name)
+		}
+		syntax.URI = name
+	}
+}
+
+// jsonString is dart:convert's jsonEncode of a string: only quotes, backslashes and
+// control characters are escaped.
+func jsonString(s string) string {
+	var b strings.Builder
+	b.WriteByte('"')
+	for _, c := range s {
+		switch {
+		case c == '"':
+			b.WriteString(`\"`)
+		case c == '\\':
+			b.WriteString(`\\`)
+		case c == '\b':
+			b.WriteString(`\b`)
+		case c == '\f':
+			b.WriteString(`\f`)
+		case c == '\n':
+			b.WriteString(`\n`)
+		case c == '\r':
+			b.WriteString(`\r`)
+		case c == '\t':
+			b.WriteString(`\t`)
+		case c < 0x20:
+			fmt.Fprintf(&b, `\u%04x`, c)
+		default:
+			b.WriteRune(c)
+		}
+	}
+	b.WriteByte('"')
+	return b.String()
+}
+
 // Format formats src, handing short-style (language version below 3.7) code to the
 // real dart because the short style is not ported.
 func Format(src string, o format.Options) (string, error) { return FormatNamed(src, "", o) }
@@ -48,27 +110,8 @@ func FormatNamed(src, name string, o format.Options) (string, error) {
 	if errors.Is(err, format.ErrShortStyle) {
 		return formatWithDart(src, name, o)
 	}
-	if syntax, ok := err.(*format.FormatterException); ok && name != "" {
-		if uri, err := url.Parse(name); err == nil && uri.Scheme == "" {
-			name = uri.Path
-		}
-		if !strings.Contains(name, "://") {
-			name = filepath.Clean(name)
-		}
-		syntax.URI = name
-	}
+	nameSyntaxError(err, name)
 	return out, err
-}
-
-// DartBinary is $DARTGO_DART, else dart from PATH, else the fvm default.
-func DartBinary() string {
-	if p := os.Getenv("DARTGO_DART"); p != "" {
-		return p
-	}
-	if p, err := exec.LookPath("dart"); err == nil {
-		return p
-	}
-	return "/Users/codenameakshay/fvm/default/bin/dart"
 }
 
 // formatWithDart runs `dart format` on stdin. It passes options explicitly, except
@@ -97,9 +140,11 @@ func formatWithDart(src, name string, o format.Options) (string, error) {
 	for _, f := range o.ExperimentFlags {
 		args = append(args, "--enable-experiment="+f)
 	}
-	cmd := exec.Command(DartBinary(), args...)
+	cmd, err := dartCommand(locateDart(), args...)
+	if err != nil {
+		return "", err
+	}
 	cmd.Stdin = strings.NewReader(src)
-	cmd.Env = append(os.Environ(), "DART_SUPPRESS_ANALYTICS=true")
 	var stdout, stderr bytes.Buffer
 	cmd.Stdout, cmd.Stderr = &stdout, &stderr
 	if err := cmd.Run(); err != nil {

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/if_element_condition_from_deferred_library_test.dart",
+ "class": "IfElementConditionFromDeferredLibraryTest",
+ "test": "test_inMap_deferred",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 61,
+     "length": 1,
+     "code": "diag.ifElementConditionFromDeferredLibrary",
+     "message": "Constant values from a deferred library can't be used as values in an if condition inside a const collection literal."
+    }
+   ]
+  }
+ }
+}

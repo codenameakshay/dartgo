@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/list_literal_test.dart",
+ "class": "ListLiteralResolutionTest",
+ "test": "test_noTypeArguments_hasElements",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleListLiteral",
+   "expected": "ListLiteral\n  leftBracket: [\n  elements\n    IntegerLiteral\n      literal: 0\n      staticType: int\n  rightBracket: ]\n  staticType: List<int>\n"
+  }
+ ]
+}

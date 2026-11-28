@@ -1,0 +1,31 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_inference/map_literal_test.dart",
+ "class": "MapLiteralTest",
+ "test": "test_noContext_noTypeArgs_spread_typeParameter_notImplementsMap2",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 1,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 73,
+     "length": 12,
+     "code": "diag.ambiguousSetOrMapLiteralEither",
+     "message": "This literal must be either a map or a set, but the elements don't have enough information for type inference to work."
+    }
+   ]
+  }
+ }
+}

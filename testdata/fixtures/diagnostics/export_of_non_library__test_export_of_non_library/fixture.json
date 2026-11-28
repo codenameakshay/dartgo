@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/export_of_non_library_test.dart",
+ "class": "ExportOfNonLibraryTest",
+ "test": "test_export_of_non_library",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 18,
+     "length": 11,
+     "code": "diag.exportOfNonLibrary",
+     "message": "The exported library 'lib1.dart' can't have a part-of directive."
+    }
+   ]
+  }
+ }
+}

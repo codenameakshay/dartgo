@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/undefined_setter_test.dart",
+ "class": "UndefinedSetterTest",
+ "test": "test_functionAlias_typeInstantiated",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 58,
+     "length": 3,
+     "code": "diag.undefinedSetterOnFunctionType",
+     "message": "The setter 'foo' isn't defined for the 'Fn' function type."
+    }
+   ]
+  }
+ }
+}

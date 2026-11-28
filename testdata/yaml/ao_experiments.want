@@ -1,0 +1,7 @@
+map 1
+  ? str "analyzer"
+  : map 1
+    ? str "enable-experiment"
+    : list 2
+      - str "macros"
+      - str "non-nullable"

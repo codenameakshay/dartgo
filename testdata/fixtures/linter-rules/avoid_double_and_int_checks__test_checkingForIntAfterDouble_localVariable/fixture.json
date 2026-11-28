@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/avoid_double_and_int_checks_test.dart",
+ "class": "AvoidDoubleAndIntChecksTest",
+ "test": "test_checkingForIntAfterDouble_localVariable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:avoid_double_and_int_checks",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 53,
+     "length": 8,
+     "code": "lint.avoid_double_and_int_checks"
+    }
+   ]
+  }
+ }
+}

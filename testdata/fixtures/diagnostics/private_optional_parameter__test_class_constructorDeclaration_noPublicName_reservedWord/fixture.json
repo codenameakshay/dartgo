@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/private_optional_parameter_test.dart",
+ "class": "PrivateOptionalParameterTest",
+ "test": "test_class_constructorDeclaration_noPublicName_reservedWord",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 17,
+     "length": 4,
+     "code": "diag.unusedField",
+     "message": "The value of the field '_for' isn't used."
+    },
+    {
+     "offset": 33,
+     "length": 4,
+     "code": "diag.privateNamedParameterWithoutPublicName",
+     "message": "A private named parameter must be a public identifier after removing the leading underscore."
+    }
+   ]
+  }
+ }
+}

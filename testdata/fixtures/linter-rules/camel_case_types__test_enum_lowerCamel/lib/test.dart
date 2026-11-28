@@ -1,0 +1,1 @@
+enum foooBar { a }

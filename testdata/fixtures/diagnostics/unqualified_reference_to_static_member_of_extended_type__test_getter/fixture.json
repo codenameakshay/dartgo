@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/unqualified_reference_to_static_member_of_extended_type_test.dart",
+ "class": "UnqualifiedReferenceToStaticMemberOfExtendedTypeTest",
+ "test": "test_getter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 98,
+     "length": 4,
+     "code": "diag.unqualifiedReferenceToStaticMemberOfExtendedType",
+     "message": "Static members from the extended type or one of its superclasses must be qualified by the name of the defining type."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,3 @@
+T foo<T>() => throw 0;
+
+Object? Function() v = () async => foo();

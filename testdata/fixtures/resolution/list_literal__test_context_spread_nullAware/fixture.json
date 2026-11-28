@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_inference/list_literal_test.dart",
+ "class": "ListLiteralTest",
+ "test": "test_context_spread_nullAware",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodInvocation('f(null)')",
+   "expected": "MethodInvocation\n  methodName: SimpleIdentifier\n    token: f\n    element: <testLibrary>::@function::f\n    staticType: T Function<T>(T)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      NullLiteral\n        literal: null\n        correspondingParameter: SubstitutedFormalParameterElementImpl\n          baseElement: <testLibrary>::@function::f::@formalParameter::t\n          substitution: {T: Iterable<int>?}\n        staticType: Null\n    rightParenthesis: )\n  staticInvokeType: Iterable<int>? Function(Iterable<int>?)\n  staticType: Iterable<int>?\n  typeArgumentTypes\n    Iterable<int>?\n"
+  }
+ ]
+}

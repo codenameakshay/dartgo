@@ -1,0 +1,5 @@
+map 2
+  ? str "\ud83d\ude00"
+  : int 1
+  ? str "\ud83d\ude00x"
+  : int 2

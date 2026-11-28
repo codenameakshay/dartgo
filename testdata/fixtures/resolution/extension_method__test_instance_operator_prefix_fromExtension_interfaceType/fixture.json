@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/extension_method_test.dart",
+ "class": "ExtensionMethodsExternalReferenceTest",
+ "test": "test_instance_operator_prefix_fromExtension_interfaceType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.prefix('++')",
+   "expected": "PrefixExpression\n  operator: ++\n  operand: SimpleIdentifier\n    token: c\n    element: <testLibrary>::@function::f::@formalParameter::c\n    staticType: null\n  readElement: <testLibrary>::@function::f::@formalParameter::c\n  readType: C\n  writeElement: <testLibrary>::@function::f::@formalParameter::c\n  writeType: C\n  element: <testLibrary>::@extension::E::@method::+\n  staticType: C\n"
+  }
+ ]
+}

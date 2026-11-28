@@ -1,0 +1,44 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/receiver_of_type_never_test.dart",
+ "class": "InvalidUseOfNeverTest",
+ "test": "test_indexExpression_never_write",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 20,
+     "length": 1,
+     "code": "diag.receiverOfTypeNever",
+     "message": "The receiver is of type 'Never', and will never complete with a value."
+    },
+    {
+     "offset": 22,
+     "length": 11,
+     "code": "diag.deadCode",
+     "message": "Dead code."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.assignment('x[0]')",
+   "expected": "AssignmentExpression\n  leftHandSide: IndexExpression\n    target: SimpleIdentifier\n      token: x\n      element: <testLibrary>::@function::f::@formalParameter::x\n      staticType: Never\n    leftBracket: [\n    index: IntegerLiteral\n      literal: 0\n      correspondingParameter: <null>\n      staticType: int\n    rightBracket: ]\n    element: <null>\n    staticType: null\n  operator: =\n  rightHandSide: BinaryExpression\n    leftOperand: IntegerLiteral\n      literal: 1\n      staticType: int\n    operator: +\n    rightOperand: IntegerLiteral\n      literal: 2\n      correspondingParameter: dart:core::@class::num::@method::+::@formalParameter::other\n      staticType: int\n    correspondingParameter: <null>\n    element: dart:core::@class::num::@method::+\n    staticInvokeType: num Function(num)\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <null>\n  writeType: InvalidType\n  element: <null>\n  staticType: int\n"
+  }
+ ]
+}

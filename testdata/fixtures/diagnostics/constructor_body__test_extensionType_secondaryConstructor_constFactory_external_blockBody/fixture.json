@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/constructor_body_test.dart",
+ "class": "ConstructorBodyTest",
+ "test": "test_extensionType_secondaryConstructor_constFactory_external_blockBody",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 58,
+     "length": 7,
+     "code": "diag.bodyMightCompleteNormally",
+     "message": "The body might complete normally, causing 'null' to be returned, but the return type, 'E', is a potentially non-nullable type."
+    },
+    {
+     "offset": 68,
+     "length": 1,
+     "code": "diag.externalFactoryWithBody",
+     "message": "External factories can't have a body."
+    }
+   ]
+  }
+ }
+}

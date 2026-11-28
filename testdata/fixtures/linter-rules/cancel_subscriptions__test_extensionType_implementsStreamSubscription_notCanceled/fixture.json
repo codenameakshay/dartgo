@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/cancel_subscriptions_test.dart",
+ "class": "CancelSubscriptionsTest",
+ "test": "test_extensionType_implementsStreamSubscription_notCanceled",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:cancel_subscriptions",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 49,
+     "length": 28,
+     "code": "lint.cancel_subscriptions"
+    }
+   ]
+  }
+ }
+}

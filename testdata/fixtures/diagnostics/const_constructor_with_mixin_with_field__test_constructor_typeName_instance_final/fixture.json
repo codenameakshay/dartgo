@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/const_constructor_with_mixin_with_field_test.dart",
+ "class": "ConstConstructorWithMixinWithFieldTest",
+ "test": "test_constructor_typeName_instance_final",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 68,
+     "length": 1,
+     "code": "diag.constConstructorWithMixinWithField",
+     "message": "This constructor can't be declared 'const' because a mixin adds the instance field: 'A.a'."
+    }
+   ]
+  }
+ }
+}

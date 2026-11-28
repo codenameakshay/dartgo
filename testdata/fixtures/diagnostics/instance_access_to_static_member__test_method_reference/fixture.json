@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/instance_access_to_static_member_test.dart",
+ "class": "InstanceAccessToStaticMemberTest",
+ "test": "test_method_reference",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 41,
+     "length": 1,
+     "code": "diag.instanceAccessToStaticMember",
+     "message": "The static method 'm' can't be accessed through an instance."
+    }
+   ]
+  }
+ }
+}

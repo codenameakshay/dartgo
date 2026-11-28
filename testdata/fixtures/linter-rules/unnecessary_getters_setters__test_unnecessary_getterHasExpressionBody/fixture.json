@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/unnecessary_getters_setters_test.dart",
+ "class": "UnnecessaryGettersSettersTest",
+ "test": "test_unnecessary_getterHasExpressionBody",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:unnecessary_getters_setters",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 39,
+     "length": 1,
+     "code": "lint.unnecessary_getters_setters"
+    }
+   ]
+  }
+ }
+}

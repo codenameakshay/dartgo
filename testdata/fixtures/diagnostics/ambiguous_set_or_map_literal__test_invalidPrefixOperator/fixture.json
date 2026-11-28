@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/ambiguous_set_or_map_literal_test.dart",
+ "class": "AmbiguousSetOrMapLiteralEitherTest",
+ "test": "test_invalidPrefixOperator",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 16,
+     "length": 12,
+     "code": "diag.ambiguousSetOrMapLiteralEither",
+     "message": "This literal must be either a map or a set, but the elements don't have enough information for type inference to work."
+    }
+   ]
+  }
+ }
+}

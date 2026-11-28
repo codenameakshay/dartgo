@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/prefixed_identifier_test.dart",
+ "class": "PrefixedIdentifierResolutionTest",
+ "test": "test_ofExtensionType_read_nullableType_nullAware",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singlePropertyAccess",
+   "expected": "PropertyAccess\n  target: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@function::f::@formalParameter::a\n    staticType: A?\n  operator: ?.\n  propertyName: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@extensionType::A::@getter::foo\n    staticType: int\n  staticType: int?\n"
+  }
+ ]
+}

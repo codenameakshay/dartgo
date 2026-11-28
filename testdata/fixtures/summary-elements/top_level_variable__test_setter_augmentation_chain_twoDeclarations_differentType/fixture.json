@@ -1,0 +1,22 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/top_level_variable_test.dart",
+ "class": "TopLevelVariableElementTest",
+ "test": "test_setter_augmentation_chain_twoDeclarations_differentType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {
+   "withExportScope": true
+  },
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      topLevelVariables\n        #F1 isOriginGetterSetter isStatic foo (nameOffset:<null>) (firstTokenOffset:<null>) (offset:8)\n          element: <testLibrary>::@topLevelVariable::foo\n      setters\n        #F2 isComplete isOriginDeclaration isStatic foo (nameOffset:8) (firstTokenOffset:0) (offset:8)\n          element: <testLibrary>::@setter::foo\n          formalParameters\n            #F3 requiredPositional isOriginDeclaration _ (nameOffset:16) (firstTokenOffset:12) (offset:16)\n              element: <testLibrary>::@setter::foo::@formalParameter::_\n              nextFragment: #F4\n          nextFragment: #F5\n        #F5 hasImplicitReturnType isAugmentation isComplete isOriginDeclaration isStatic foo (nameOffset:34) (firstTokenOffset:22) (offset:34)\n          element: <testLibrary>::@setter::foo\n          formalParameters\n            #F4 requiredPositional isOriginDeclaration _ (nameOffset:42) (firstTokenOffset:38) (offset:42)\n              element: <testLibrary>::@setter::foo::@formalParameter::_\n              previousFragment: #F3\n              nextFragment: #F6\n          previousFragment: #F2\n          nextFragment: #F7\n        #F7 hasImplicitReturnType isAugmentation isComplete isOriginDeclaration isStatic foo (nameOffset:60) (firstTokenOffset:48) (offset:60)\n          element: <testLibrary>::@setter::foo\n          formalParameters\n            #F6 requiredPositional isOriginDeclaration _ (nameOffset:71) (firstTokenOffset:64) (offset:71)\n              element: <testLibrary>::@setter::foo::@formalParameter::_\n              previousFragment: #F4\n          previousFragment: #F5\n  topLevelVariables\n    isOriginGetterSetter isStatic foo\n      reference: <testLibrary>::@topLevelVariable::foo\n      firstFragment: #F1\n      type: int\n      setter: <testLibrary>::@setter::foo\n  setters\n    isOriginDeclaration isStatic foo\n      reference: <testLibrary>::@setter::foo\n      firstFragment: #F2\n      formalParameters\n        #E0 requiredPositional _\n          firstFragment: #F3\n          type: int\n      returnType: int\n      variable: <testLibrary>::@topLevelVariable::foo\n  exportEntries\n    declared <testLibrary>::@setter::foo\n  exportNamespace\n    foo=: <testLibrary>::@setter::foo\n"
+ }
+}

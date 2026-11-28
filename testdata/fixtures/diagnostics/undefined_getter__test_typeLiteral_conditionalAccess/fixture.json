@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/undefined_getter_test.dart",
+ "class": "UndefinedGetterTest",
+ "test": "test_typeLiteral_conditionalAccess",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 19,
+     "length": 2,
+     "code": "diag.invalidNullAwareOperator",
+     "message": "The receiver can't be null, so the null-aware operator '?.' is unnecessary."
+    },
+    {
+     "offset": 21,
+     "length": 8,
+     "code": "diag.undefinedGetter",
+     "message": "The getter 'hashCode' isn't defined for the type 'A'."
+    }
+   ]
+  }
+ }
+}

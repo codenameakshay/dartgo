@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_inference/extension_methods_test.dart",
+ "class": "ExtensionMethodsTest",
+ "test": "test_implicit_getter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.prefixed('.foo')",
+   "expected": "PrefixedIdentifier\n  prefix: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@function::f::@formalParameter::a\n    staticType: A<int>\n  period: .\n  identifier: SimpleIdentifier\n    token: foo\n    element: SubstitutedGetterElementImpl\n      baseElement: <testLibrary>::@extension::E::@getter::foo\n      substitution: {T: int}\n    staticType: List<int>\n  element: SubstitutedGetterElementImpl\n    baseElement: <testLibrary>::@extension::E::@getter::foo\n    substitution: {T: int}\n  staticType: List<int>\n"
+  }
+ ]
+}

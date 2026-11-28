@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_inference/function_expression_test.dart",
+ "class": "FunctionExpressionTest",
+ "test": "test_contextFunctionType_returnType_async_expressionBody_object",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.functionExpression('() async')",
+   "expected": "FunctionExpression\n  parameters: FormalParameterList\n    leftParenthesis: (\n    rightParenthesis: )\n  body: ExpressionFunctionBody\n    keyword: async\n    functionDefinition: =>\n    expression: MethodInvocation\n      methodName: SimpleIdentifier\n        token: foo\n        element: <testLibrary>::@function::foo\n        staticType: T Function<T>()\n      argumentList: ArgumentList\n        leftParenthesis: (\n        rightParenthesis: )\n      staticInvokeType: FutureOr<Object?> Function()\n      staticType: FutureOr<Object?>\n      typeArgumentTypes\n        FutureOr<Object?>\n  declaredFragment: <testLibraryFragment> null@null\n    element: null@null\n      type: Future<Object?> Function()\n  staticType: Future<Object?> Function()\n"
+  }
+ ]
+}

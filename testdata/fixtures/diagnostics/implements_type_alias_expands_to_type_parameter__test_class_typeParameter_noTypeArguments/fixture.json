@@ -1,0 +1,38 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/implements_type_alias_expands_to_type_parameter_test.dart",
+ "class": "ImplementsTypeAliasExpandsToTypeParameterTest",
+ "test": "test_class_typeParameter_noTypeArguments",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 58,
+     "length": 1,
+     "code": "diag.implementsTypeAliasExpandsToTypeParameter",
+     "message": "A type alias that expands to a type parameter can't be implemented."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.namedType('T {}')",
+   "expected": "NamedType\n  name: T\n  element: <testLibrary>::@typeAlias::T\n  type: InvalidType\n"
+  }
+ ]
+}

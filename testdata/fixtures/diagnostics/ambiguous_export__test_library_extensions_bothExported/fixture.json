@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/ambiguous_export_test.dart",
+ "class": "AmbiguousExportTest",
+ "test": "test_library_extensions_bothExported",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 27,
+     "length": 11,
+     "code": "diag.ambiguousExport",
+     "message": "The name 'E' is defined in the libraries 'package:test/lib1.dart' and 'package:test/lib2.dart'."
+    }
+   ]
+  }
+ }
+}

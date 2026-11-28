@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/constant_pattern_test.dart",
+ "class": "ConstantPatternResolutionTest",
+ "test": "test_expression_typeLiteral_prefixed_neverElement",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleGuardedPattern.pattern",
+   "expected": "ConstantPattern\n  expression: TypeLiteral\n    type: NamedType\n      importPrefix: ImportPrefixReference\n        name: core\n        period: .\n        element: <testLibraryFragment>::@prefix::core\n      name: Never\n      element: Never\n      type: Never\n    staticType: Type\n  matchedValueType: Object?\n"
+  }
+ ]
+}

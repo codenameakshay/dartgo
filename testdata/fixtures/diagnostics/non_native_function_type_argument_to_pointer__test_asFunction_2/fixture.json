@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/non_native_function_type_argument_to_pointer_test.dart",
+ "class": "NonNativeFunctionTypeArgumentToPointerTest",
+ "test": "test_asFunction_2",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 165,
+     "length": 1,
+     "code": "diag.nonNativeFunctionTypeArgumentToPointer",
+     "message": "Can't invoke 'asFunction' because the function signature 'NativeFunction<TPrime>' for the pointer isn't a valid C function signature."
+    }
+   ]
+  }
+ }
+}

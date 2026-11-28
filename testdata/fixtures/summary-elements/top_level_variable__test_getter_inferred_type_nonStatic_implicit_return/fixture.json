@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/top_level_variable_test.dart",
+ "class": "TopLevelVariableElementTest",
+ "test": "test_getter_inferred_type_nonStatic_implicit_return",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 hasExtendsClause class C (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::C\n          fields\n            #F2 isOriginGetterSetter f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::C::@field::f\n          constructors\n            #F3 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::C::@constructor::new\n              typeName: C\n          getters\n            #F4 hasImplicitReturnType isComplete isOriginDeclaration f (nameOffset:26) (firstTokenOffset:22) (offset:26)\n              element: <testLibrary>::@class::C::@getter::f\n        #F5 isAbstract class D (nameOffset:55) (firstTokenOffset:40) (offset:55)\n          element: <testLibrary>::@class::D\n          fields\n            #F6 isOriginGetterSetter f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:55)\n              element: <testLibrary>::@class::D::@field::f\n          constructors\n            #F7 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:55)\n              element: <testLibrary>::@class::D::@constructor::new\n              typeName: D\n          getters\n            #F8 isAbstract isOriginDeclaration f (nameOffset:69) (firstTokenOffset:61) (offset:69)\n              element: <testLibrary>::@class::D::@getter::f\n  classes\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      supertype: D\n      fields\n        isOriginGetterSetter f\n          reference: <testLibrary>::@class::C::@field::f\n          firstFragment: #F2\n          type: int\n          getter: <testLibrary>::@class::C::@getter::f\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F3\n          superConstructor: <testLibrary>::@class::D::@constructor::new\n      getters\n        isOriginDeclaration f\n          reference: <testLibrary>::@class::C::@getter::f\n          firstFragment: #F4\n          returnType: int\n          variable: <testLibrary>::@class::C::@field::f\n    isAbstract isSimplyBounded class D\n      reference: <testLibrary>::@class::D\n      firstFragment: #F5\n      fields\n        isOriginGetterSetter f\n          reference: <testLibrary>::@class::D::@field::f\n          firstFragment: #F6\n          type: int\n          getter: <testLibrary>::@class::D::@getter::f\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::D::@constructor::new\n          firstFragment: #F7\n      getters\n        isOriginDeclaration f\n          reference: <testLibrary>::@class::D::@getter::f\n          firstFragment: #F8\n          returnType: int\n          variable: <testLibrary>::@class::D::@field::f\n"
+ }
+}

@@ -1,0 +1,105 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/overridden_fields_test.dart",
+ "class": "OverriddenFieldsTest",
+ "test": "test_mixinInheritsFromNotObject",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:overridden_fields",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 120,
+     "length": 1,
+     "code": "diag.overrideOnNonOverridingField"
+    },
+    {
+     "offset": 127,
+     "length": 5,
+     "code": "lint.overridden_fields"
+    },
+    {
+     "offset": 194,
+     "length": 9,
+     "code": "lint.overridden_fields"
+    },
+    {
+     "offset": 273,
+     "length": 4,
+     "code": "diag.classUsedAsMixin"
+    },
+    {
+     "offset": 301,
+     "length": 9,
+     "code": "lint.overridden_fields"
+    },
+    {
+     "offset": 343,
+     "length": 5,
+     "code": "lint.overridden_fields"
+    },
+    {
+     "offset": 418,
+     "length": 9,
+     "code": "lint.overridden_fields"
+    },
+    {
+     "offset": 472,
+     "length": 4,
+     "code": "diag.classUsedAsMixin"
+    },
+    {
+     "offset": 500,
+     "length": 9,
+     "code": "lint.overridden_fields"
+    },
+    {
+     "offset": 542,
+     "length": 5,
+     "code": "lint.overridden_fields"
+    },
+    {
+     "offset": 617,
+     "length": 9,
+     "code": "lint.overridden_fields"
+    },
+    {
+     "offset": 751,
+     "length": 4,
+     "code": "diag.classUsedAsMixin"
+    },
+    {
+     "offset": 779,
+     "length": 9,
+     "code": "lint.overridden_fields"
+    },
+    {
+     "offset": 821,
+     "length": 4,
+     "code": "lint.overridden_fields"
+    },
+    {
+     "offset": 883,
+     "length": 1,
+     "code": "lint.overridden_fields"
+    },
+    {
+     "offset": 912,
+     "length": 4,
+     "code": "lint.overridden_fields"
+    }
+   ]
+  }
+ }
+}

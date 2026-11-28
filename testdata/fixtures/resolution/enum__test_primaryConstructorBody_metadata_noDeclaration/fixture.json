@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/enum_test.dart",
+ "class": "EnumDeclarationResolutionTest",
+ "test": "test_primaryConstructorBody_metadata_noDeclaration",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 30,
+     "length": 4,
+     "code": "diag.primaryConstructorBodyWithoutDeclaration",
+     "message": "A primary constructor body requires a primary constructor declaration."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singlePrimaryConstructorBody",
+   "expected": "PrimaryConstructorBody\n  metadata\n    Annotation\n      atSign: @\n      name: SimpleIdentifier\n        token: deprecated\n        element: dart:core::@getter::deprecated\n        staticType: null\n      element: dart:core::@getter::deprecated\n  thisKeyword: this\n  body: EmptyFunctionBody\n    semicolon: ;\n"
+  }
+ ]
+}

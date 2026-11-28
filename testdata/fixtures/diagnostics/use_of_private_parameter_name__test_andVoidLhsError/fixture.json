@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/use_of_private_parameter_name_test.dart",
+ "class": "UseOfPrivateParameterNameTest",
+ "test": "test_andVoidLhsError",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 17,
+     "length": 2,
+     "code": "diag.unusedField",
+     "message": "The value of the field '_x' isn't used."
+    },
+    {
+     "offset": 54,
+     "length": 2,
+     "code": "diag.useOfPrivateParameterName",
+     "message": "The named parameter '_x' should use the corresponding public name 'x' at the callsite."
+    }
+   ]
+  }
+ }
+}

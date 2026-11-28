@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/unused_catch_clause_test.dart",
+ "class": "UnusedCatchClauseTest",
+ "test": "test_on_unusedException",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 35,
+     "length": 9,
+     "code": "diag.unusedCatchClause",
+     "message": "The exception variable 'exception' isn't used, so the 'catch' clause can be removed."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/part_of_non_part_test.dart",
+ "class": "PartOfNonPartTest",
+ "test": "test_self",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 18,
+     "length": 11,
+     "code": "diag.partOfNonPart",
+     "message": "The included part 'package:test/test.dart' must have a part-of directive."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/extension_type_test.dart",
+ "class": "ExtensionTypeResolutionTest",
+ "test": "test_typeParameters",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleExtensionTypeDeclaration",
+   "expected": "ExtensionTypeDeclaration\n  extensionKeyword: extension\n  typeKeyword: type\n  namePart: PrimaryConstructorDeclaration\n    typeName: A\n    typeParameters: TypeParameterList\n      leftBracket: <\n      typeParameters\n        TypeParameter\n          name: T\n          declaredFragment: <testLibraryFragment> T@17\n            defaultType: dynamic\n        TypeParameter\n          name: U\n          declaredFragment: <testLibraryFragment> U@20\n            defaultType: dynamic\n      rightBracket: >\n    formalParameters: FormalParameterList\n      leftParenthesis: (\n      parameter: RegularFormalParameter\n        type: NamedType\n          name: Map\n          typeArguments: TypeArgumentList\n            leftBracket: <\n            arguments\n              NamedType\n                name: T\n                element: #E0 T\n                type: T\n              NamedType\n                name: U\n                element: #E1 U\n                type: U\n            rightBracket: >\n          element: dart:core::@class::Map\n          type: Map<T, U>\n        name: it\n        declaredFragment: <testLibraryFragment> it@33\n          element: isFinal isPublic\n            type: Map<T, U>\n            field: <testLibrary>::@extensionType::A::@field::it\n      rightParenthesis: )\n    declaredFragment: <testLibraryFragment> new@null\n      element: <testLibrary>::@extensionType::A::@constructor::new\n        type: A<T, U> Function(Map<T, U>)\n  body: BlockClassBody\n    leftBracket: {\n    rightBracket: }\n  declaredFragment: <testLibraryFragment> A@15\n"
+  }
+ ]
+}

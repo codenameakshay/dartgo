@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/const_test.dart",
+ "class": "ConstElementTest",
+ "test": "test_const_reference_topLevelFunction_generic",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      topLevelVariables\n        #F1 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic V (nameOffset:26) (firstTokenOffset:26) (offset:26)\n          element: <testLibrary>::@topLevelVariable::V\n          initializer: expression_0\n            SimpleIdentifier\n              token: foo @30\n              element: <testLibrary>::@function::foo\n              staticType: R Function<P, R>(P)\n          inducedGetter: #F2\n      getters\n        #F2 isComplete isOriginVariable isStatic V (nameOffset:<null>) (firstTokenOffset:<null>) (offset:26)\n          element: <testLibrary>::@getter::V\n          inducingVariable: #F1\n      functions\n        #F3 isComplete isOriginDeclaration isStatic foo (nameOffset:2) (firstTokenOffset:0) (offset:2)\n          element: <testLibrary>::@function::foo\n          typeParameters\n            #F4 P (nameOffset:6) (firstTokenOffset:6) (offset:6)\n              element: #E0 P\n            #F5 R (nameOffset:9) (firstTokenOffset:9) (offset:9)\n              element: #E1 R\n          formalParameters\n            #F6 requiredPositional isOriginDeclaration p (nameOffset:14) (firstTokenOffset:12) (offset:14)\n              element: <testLibrary>::@function::foo::@formalParameter::p\n  topLevelVariables\n    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer V\n      reference: <testLibrary>::@topLevelVariable::V\n      firstFragment: #F1\n      type: R Function<P, R>(P)\n      constantInitializer\n        fragment: #F1\n        expression: expression_0\n      getter: <testLibrary>::@getter::V\n  getters\n    isOriginVariable isStatic V\n      reference: <testLibrary>::@getter::V\n      firstFragment: #F2\n      returnType: R Function<P, R>(P)\n      variable: <testLibrary>::@topLevelVariable::V\n  functions\n    isOriginDeclaration isStatic foo\n      reference: <testLibrary>::@function::foo\n      firstFragment: #F3\n      typeParameters\n        #E0 P\n          firstFragment: #F4\n        #E1 R\n          firstFragment: #F5\n      formalParameters\n        #E2 requiredPositional p\n          firstFragment: #F6\n          type: P\n      returnType: R\n"
+ }
+}

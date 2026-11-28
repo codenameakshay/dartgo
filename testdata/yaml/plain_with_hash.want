@@ -1,0 +1,7 @@
+map 3
+  ? str "a"
+  : str "value"
+  ? str "b"
+  : str "value#nocomment"
+  ? str "c"
+  : str "#quoted"

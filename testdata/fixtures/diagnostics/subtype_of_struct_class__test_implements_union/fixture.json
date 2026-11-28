@@ -1,0 +1,43 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/subtype_of_struct_class_test.dart",
+ "class": "SubtypeOfStructClassInImplementsTest",
+ "test": "test_implements_union",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 31,
+     "length": 1,
+     "code": "diag.emptyStruct",
+     "message": "The class 'S' can't be empty because it's a subclass of 'Union'."
+    },
+    {
+     "offset": 75,
+     "length": 1,
+     "code": "diag.baseClassImplementedOutsideOfLibrary",
+     "message": "The class 'Union' can't be implemented outside of its library because it's a base class."
+    },
+    {
+     "offset": 75,
+     "length": 1,
+     "code": "diag.subtypeOfStructClassInImplements",
+     "message": "The class 'C' can't implement 'S' because 'S' is a subtype of 'Struct', 'Union', or 'AbiSpecificInteger'."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/expected_two_map_pattern_type_arguments_test.dart",
+ "class": "ExpectedTwoMapPatternTypeArgumentsTest",
+ "test": "test_3",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 25,
+     "length": 19,
+     "code": "diag.expectedTwoMapPatternTypeArguments",
+     "message": "Map patterns require two type arguments or none, but 3 found."
+    }
+   ]
+  }
+ }
+}

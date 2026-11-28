@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/switch_statement_test.dart",
+ "class": "SwitchStatementResolutionTest",
+ "test": "test_whenClause",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.switchStatement('switch')",
+   "expected": "SwitchStatement\n  switchKeyword: switch\n  leftParenthesis: (\n  expression: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: Object?\n  rightParenthesis: )\n  leftBracket: {\n  members\n    SwitchPatternCase\n      keyword: case\n      guardedPattern: GuardedPattern\n        pattern: ConstantPattern\n          expression: IntegerLiteral\n            literal: 0\n            staticType: int\n          matchedValueType: Object?\n        whenClause: WhenClause\n          whenKeyword: when\n          expression: BooleanLiteral\n            literal: true\n            staticType: bool\n      colon: :\n      statements\n        BreakStatement\n          breakKeyword: break\n          semicolon: ;\n  rightBracket: }\n"
+  }
+ ]
+}

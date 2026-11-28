@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/pattern_assignment_test.dart",
+ "class": "PatternAssignmentResolutionTest",
+ "test": "test_container_recordPattern_positional",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singlePatternAssignment",
+   "expected": "PatternAssignment\n  pattern: RecordPattern\n    leftParenthesis: (\n    fields\n      PatternField\n        pattern: AssignedVariablePattern\n          name: a\n          element: <testLibrary>::@function::f::@formalParameter::a\n          matchedValueType: int\n        element: <null>\n    rightParenthesis: )\n    matchedValueType: (int,)\n  equals: =\n  expression: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: (int,)\n  patternTypeSchema: (num,)\n  staticType: (int,)\n"
+  }
+ ]
+}

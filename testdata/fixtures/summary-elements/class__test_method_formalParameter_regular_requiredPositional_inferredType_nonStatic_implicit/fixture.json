@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/class_test.dart",
+ "class": "ClassElementTest",
+ "test": "test_method_formalParameter_regular_requiredPositional_inferredType_nonStatic_implicit",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 hasExtendsClause class C (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::C\n          constructors\n            #F2 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n              element: <testLibrary>::@class::C::@constructor::new\n              typeName: C\n          methods\n            #F3 isComplete isOriginDeclaration f (nameOffset:27) (firstTokenOffset:22) (offset:27)\n              element: <testLibrary>::@class::C::@method::f\n              formalParameters\n                #F4 requiredPositional hasImplicitType isOriginDeclaration value (nameOffset:29) (firstTokenOffset:29) (offset:29)\n                  element: <testLibrary>::@class::C::@method::f::@formalParameter::value\n        #F5 isAbstract class D (nameOffset:57) (firstTokenOffset:42) (offset:57)\n          element: <testLibrary>::@class::D\n          constructors\n            #F6 isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:57)\n              element: <testLibrary>::@class::D::@constructor::new\n              typeName: D\n          methods\n            #F7 isAbstract isOriginDeclaration f (nameOffset:68) (firstTokenOffset:63) (offset:68)\n              element: <testLibrary>::@class::D::@method::f\n              formalParameters\n                #F8 requiredPositional isOriginDeclaration value (nameOffset:74) (firstTokenOffset:70) (offset:74)\n                  element: <testLibrary>::@class::D::@method::f::@formalParameter::value\n  classes\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      supertype: D\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F2\n          superConstructor: <testLibrary>::@class::D::@constructor::new\n      methods\n        isOriginDeclaration f\n          reference: <testLibrary>::@class::C::@method::f\n          firstFragment: #F3\n          formalParameters\n            #E0 requiredPositional hasImplicitType value\n              firstFragment: #F4\n              type: int\n          returnType: void\n    isAbstract isSimplyBounded class D\n      reference: <testLibrary>::@class::D\n      firstFragment: #F5\n      constructors\n        isOriginImplicitDefault new\n          reference: <testLibrary>::@class::D::@constructor::new\n          firstFragment: #F6\n      methods\n        isOriginDeclaration f\n          reference: <testLibrary>::@class::D::@method::f\n          firstFragment: #F7\n          formalParameters\n            #E1 requiredPositional value\n              firstFragment: #F8\n              type: int\n          returnType: void\n"
+ }
+}

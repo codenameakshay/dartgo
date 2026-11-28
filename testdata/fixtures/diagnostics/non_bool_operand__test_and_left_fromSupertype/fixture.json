@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/non_bool_operand_test.dart",
+ "class": "NonBoolOperandTest",
+ "test": "test_and_left_fromSupertype",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 43,
+     "length": 4,
+     "code": "diag.nonBoolOperand",
+     "message": "The operands of the operator '&&' must be assignable to 'bool'."
+    }
+   ]
+  }
+ }
+}

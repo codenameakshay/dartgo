@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/unnecessary_parenthesis_test.dart",
+ "class": "UnnecessaryParenthesisTest",
+ "test": "test_simpleIdentifierInside_conditionalExpressionElseExpression",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:unnecessary_parenthesis",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 34,
+     "length": 3,
+     "code": "lint.unnecessary_parenthesis"
+    }
+   ]
+  }
+ }
+}

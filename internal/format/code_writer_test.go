@@ -27,7 +27,7 @@ func TestCodeGroupKeepsWideOffsets(t *testing.T) {
 	group.Write("text")
 	group.Newline(false, int(wide))
 	group.SetFormattingEnabled(false, int(wide))
-	builder := &stringBuilder{lineEnding: "\n", disableStart: -1}
+	builder := &stringBuilder{source: &SourceCode{}, lineEnding: "\n", disableStart: -1}
 	builder.traverse(group)
 	if int64(builder.indent) != wide || int64(builder.disableStart) != wide {
 		t.Fatalf("indent %d, source offset %d, want %d", builder.indent, builder.disableStart, wide)
