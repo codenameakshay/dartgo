@@ -113,7 +113,10 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		ResultsFile: cfg.Results, Verbose: cfg.Verbose, Out: stdout, Err: stderr,
 		Tags: cfg.Tags, ExcludeTags: cfg.ExcludeTags, FailFast: cfg.FailFast, RunSkipped: cfg.RunSkipped,
 		Timeout: cfg.Timeout, IgnoreTimeouts: cfg.IgnoreTimeouts, Seed: cfg.Seed, Defines: cfg.Defines,
-		NoAssets: !cfg.TestAssets,
+		NoAssets: !cfg.TestAssets, Batch: cfg.Batch,
+	}
+	if !cfg.BatchSet {
+		opts.Batch = 20
 	}
 	if opts.Concurrency == 0 {
 		opts.Concurrency = 1

@@ -45,9 +45,10 @@ func Weights(files []TestFile, timings map[string]float64) []Item {
 
 // Plan spreads items over k slots, longest first onto the least loaded slot.
 // A solo item gets its own job and pays soloCost for the extra process start.
-// Each slot runs its jobs one after another: one shared job for its ordinary
-// files, then its solo jobs. Empty slots are dropped.
-func Plan(items []Item, k int, soloCost float64) [][]Job {
+// Each slot runs its jobs one after another: its ordinary files in jobs of at
+// most batch files (0 for one job), then its solo jobs. A fresh tester per batch
+// bounds what a long-lived tester accumulates. Empty slots are dropped.
+func Plan(items []Item, k int, soloCost float64, batch int) [][]Job {
 	if k < 1 {
 		k = 1
 	}
@@ -79,8 +80,13 @@ func Plan(items []Item, k int, soloCost float64) [][]Job {
 	var slots [][]Job
 	for i := 0; i < k; i++ {
 		var jobs []Job
-		if len(normal[i]) > 0 {
-			jobs = append(jobs, Job{Files: normal[i]})
+		for rest := normal[i]; len(rest) > 0; {
+			n := len(rest)
+			if batch > 0 && n > batch {
+				n = batch
+			}
+			jobs = append(jobs, Job{Files: rest[:n]})
+			rest = rest[n:]
 		}
 		for _, p := range solo[i] {
 			jobs = append(jobs, Job{Files: []string{p}})

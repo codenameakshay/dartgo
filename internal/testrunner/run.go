@@ -62,6 +62,7 @@ type Options struct {
 	Seed           string
 	Defines        []string
 	NoAssets       bool
+	Batch          int
 
 	// JSON receives the merged package:test JSON event stream, one event per line.
 	JSON []io.Writer
@@ -218,7 +219,7 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 	}
 
 	timingsPath := filepath.Join(r.dir, timingsName)
-	slots := Plan(Weights(runnable, LoadTimings(timingsPath)), r.opts.Jobs, 1)
+	slots := Plan(Weights(runnable, LoadTimings(timingsPath)), r.opts.Jobs, 1, r.opts.Batch)
 	fmt.Fprintf(opts.Err, "running %d test files on %d testers\n", len(runnable), len(slots))
 
 	start := time.Now()

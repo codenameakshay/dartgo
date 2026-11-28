@@ -40,6 +40,8 @@ type Config struct {
 	Results       string
 	IdleTimeout   time.Duration
 	TesterThreads int
+	Batch         int
+	BatchSet      bool
 
 	// Flutter holds the original arguments without dartgo's own flags, for a hand-off.
 	Flutter []string
@@ -82,6 +84,7 @@ var options = []option{
 	{"dartgo-results", 0, valueOpt},
 	{"dartgo-idle-timeout", 0, valueOpt},
 	{"dartgo-tester-concurrency", 0, valueOpt},
+	{"dartgo-batch", 0, valueOpt},
 }
 
 func lookup(name string) (option, bool) {
@@ -267,6 +270,13 @@ func Parse(args []string, cwd string) (cfg Config, handoff string) {
 			return cfg, "unparsable --dartgo-tester-concurrency"
 		}
 		cfg.TesterThreads = n
+	}
+	if v, ok := last("dartgo-batch"); ok {
+		n, err := strconv.Atoi(v)
+		if err != nil || n < 0 {
+			return cfg, "unparsable --dartgo-batch"
+		}
+		cfg.Batch, cfg.BatchSet = n, true
 	}
 	for _, p := range cfg.Paths {
 		if strings.Contains(p, "?") {
