@@ -177,13 +177,20 @@ func offsetIfNotEmpty(t *scanner.Token) *int {
 	return rtPtr(t.Offset)
 }
 
-// docOf is getCommentNodeRawText of the node's documentation comment.
+// docOf is getCommentNodeRawText of the node's documentation comment. A variable
+// without its own comment has the one of its field or top-level declaration, as
+// VariableDeclarationImpl.documentationComment does.
 func docOf(node ast.Node) *string {
 	annotated, ok := node.(ast.AnnotatedNode)
 	if !ok || isNilNode(annotated) {
 		return nil
 	}
 	comment := annotated.DocumentationComment()
+	if v, ok := node.(*ast.VariableDeclaration); ok && comment == nil {
+		if declaration, ok := v.Parent().Parent().(ast.AnnotatedNode); ok {
+			comment = declaration.DocumentationComment()
+		}
+	}
 	if comment == nil {
 		return nil
 	}
