@@ -78,7 +78,7 @@ func (this *errorDetectionHelpersObj) CheckForAssignableExpressionAtType(express
 			return node
 		}
 		_ = getErrorNode
-		if rtIs[RecordTypeImpl](expectedStaticType) && len(expectedStaticType.(RecordTypeImpl).PositionalFields()) == 1 && !(rtIs[RecordType](actualStaticType)) && rtIs[ParenthesizedExpression](expression) {
+		if rtIs[RecordTypeImpl](expectedStaticType) && len(rtConvSlice[RecordTypePositionalFieldImpl, RecordTypePositionalField](expectedStaticType.(RecordTypeImpl).PositionalFields())) == 1 && !(rtIs[RecordType](actualStaticType)) && rtIs[ParenthesizedExpression](expression) {
 			var field RecordTypePositionalFieldImpl = rtFirst(rtConvSlice[RecordTypePositionalFieldImpl, RecordTypePositionalField](expectedStaticType.(RecordTypeImpl).PositionalFields()))
 			if this.self.TypeSystem().IsAssignableTo(field.Type().(TypeImpl), actualStaticType, this.self.StrictCasts()) {
 				LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), droppedDiagnostic.At(expression.(ParenthesizedExpression)))
@@ -219,20 +219,19 @@ func NewNonAssignabilityReporterForArgument() NonAssignabilityReporterForArgumen
 func (this *nonAssignabilityReporterForArgumentObj) CreateDiagnostic(actualStaticType TypeImpl, expectedStaticType TypeImpl) LocatableDiagnostic {
 	var additionalInfo []string = []string{}
 	if rtIs[RecordTypeImpl](expectedStaticType) && rtIs[RecordTypeImpl](actualStaticType) {
-		var actualPositionalFields int = len(actualStaticType.(RecordTypeImpl).PositionalFields())
-		var expectedPositionalFields int = len(expectedStaticType.(RecordTypeImpl).PositionalFields())
+		var actualPositionalFields int = len(rtConvSlice[RecordTypePositionalFieldImpl, RecordTypePositionalField](actualStaticType.(RecordTypeImpl).PositionalFields()))
+		var expectedPositionalFields int = len(rtConvSlice[RecordTypePositionalFieldImpl, RecordTypePositionalField](expectedStaticType.(RecordTypeImpl).PositionalFields()))
 		if expectedPositionalFields != 0 && actualPositionalFields != expectedPositionalFields {
 			additionalInfo = append(additionalInfo, "Expected "+strconv.Itoa(expectedPositionalFields)+" positional arguments, but got "+strconv.Itoa(actualPositionalFields)+" instead.")
 		}
-		var actualNamedFieldsLength int = len(actualStaticType.(RecordTypeImpl).NamedFields())
-		var expectedNamedFieldsLength int = len(expectedStaticType.(RecordTypeImpl).NamedFields())
+		var actualNamedFieldsLength int = len(rtConvSlice[RecordTypeNamedFieldImpl, RecordTypeNamedField](actualStaticType.(RecordTypeImpl).NamedFields()))
+		var expectedNamedFieldsLength int = len(rtConvSlice[RecordTypeNamedFieldImpl, RecordTypeNamedField](expectedStaticType.(RecordTypeImpl).NamedFields()))
 		if expectedNamedFieldsLength != 0 && actualNamedFieldsLength != expectedNamedFieldsLength {
 			additionalInfo = append(additionalInfo, "Expected "+strconv.Itoa(expectedNamedFieldsLength)+" named arguments, but got "+strconv.Itoa(actualNamedFieldsLength)+" instead.")
 		}
 		var namedFields []RecordTypeNamedFieldImpl = rtConvSlice[RecordTypeNamedFieldImpl, RecordTypeNamedField](expectedStaticType.(RecordTypeImpl).NamedFields())
 		if len(namedFields) > 0 {
-			for _, _cv1 := range actualStaticType.(RecordTypeImpl).NamedFields() {
-				field := any(_cv1).(RecordTypeNamedFieldImpl)
+			for _, field := range rtConvSlice[RecordTypeNamedFieldImpl, RecordTypeNamedField](actualStaticType.(RecordTypeImpl).NamedFields()) {
 				if !rtAny(namedFields, func(element RecordTypeNamedFieldImpl) bool {
 					return element.Name() == field.Name() && field.Type().(TypeImpl) == element.Type().(TypeImpl)
 				}) {

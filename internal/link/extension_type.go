@@ -8,8 +8,7 @@ func BuildExtensionTypes(linker Linker) {
 	var walker _Walker = new_Walker(linker)
 	var nodes []_Node = []_Node{}
 	for _, builder := range linker.BuilderList() {
-		for _, _cv1 := range builder.Element().ExtensionTypes() {
-			element := any(_cv1).(ExtensionTypeElementImpl)
+		for _, element := range rtConvSlice[ExtensionTypeElementImpl, ExtensionTypeElement](builder.Element().ExtensionTypes()) {
 			nodes = append(nodes, walker.GetNode(element))
 		}
 	}

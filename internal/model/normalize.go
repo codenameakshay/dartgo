@@ -61,7 +61,7 @@ func (this *normalizeHelperObj) NormalizeInterfaceType(T InterfaceTypeImpl) Inte
 }
 
 func (this *normalizeHelperObj) _functionType(functionType FunctionTypeImpl) FunctionTypeImpl {
-	var fresh FreshTypeParameters = GetFreshTypeParameters(rtConvSlice[TypeParameterElement, TypeParameterElement](functionType.TypeParameters()))
+	var fresh FreshTypeParameters = GetFreshTypeParameters(rtConvSliceVia[TypeParameterElement, TypeParameterElementImpl, TypeParameterElement](functionType.TypeParameters()))
 	for _, typeParameter := range fresh.FreshTypeParameters() {
 		var bound TypeImpl = rtAsNil[TypeImpl](typeParameter.Bound())
 		if bound != nil {
@@ -75,7 +75,7 @@ func (this *normalizeHelperObj) _functionType(functionType FunctionTypeImpl) Fun
 }
 
 func (this *normalizeHelperObj) _futureOr(T InterfaceTypeImpl) TypeImpl {
-	var S TypeImpl = this.self._normalize(any(T.TypeArguments()[0]).(TypeImpl))
+	var S TypeImpl = this.self._normalize(rtConvSlice[TypeImpl, DartType](T.TypeArguments())[0])
 	var S_nullability NullabilitySuffix = S.NullabilitySuffix()
 	if this.f_typeSystem.IsTop(S) {
 		return S
@@ -96,7 +96,7 @@ func (this *normalizeHelperObj) _futureOr(T InterfaceTypeImpl) TypeImpl {
 
 func (this *normalizeHelperObj) _normalize(T TypeImpl) TypeImpl {
 	var T_nullability NullabilitySuffix = T.NullabilitySuffix()
-	if rtIs[DynamicTypeImpl](T) || rtIs[InvalidTypeImpl](T) || (rtIs[NeverTypeImpl](T) && T.(NeverTypeImpl).NullabilitySuffix() == NullabilitySuffix_none) || rtIs[VoidTypeImpl](T) || T_nullability == NullabilitySuffix_none && rtIs[InterfaceTypeImpl](T) && (len(T.(InterfaceTypeImpl).TypeArguments()) == 0) {
+	if rtIs[DynamicTypeImpl](T) || rtIs[InvalidTypeImpl](T) || (rtIs[NeverTypeImpl](T) && T.(NeverTypeImpl).NullabilitySuffix() == NullabilitySuffix_none) || rtIs[VoidTypeImpl](T) || T_nullability == NullabilitySuffix_none && rtIs[InterfaceTypeImpl](T) && (len(rtCheckSlice[TypeImpl, DartType](T.(InterfaceTypeImpl).TypeArguments())) == 0) {
 		return T
 	}
 	if T_nullability == NullabilitySuffix_none && rtIs[InterfaceTypeImpl](T) && T.(InterfaceTypeImpl).IsDartAsyncFutureOr() {
@@ -135,7 +135,7 @@ func (this *normalizeHelperObj) _nullabilityQuestion(T TypeImpl) TypeImpl {
 		return this.f_typeSystem.NullNone()
 	}
 	if S_nullability == NullabilitySuffix_none && rtIs[InterfaceTypeImpl](S) && S.(InterfaceTypeImpl).IsDartAsyncFutureOr() {
-		var R TypeImpl = any(S.(InterfaceTypeImpl).TypeArguments()[0]).(TypeImpl)
+		var R TypeImpl = rtConvSlice[TypeImpl, DartType](S.(InterfaceTypeImpl).TypeArguments())[0]
 		if this.f_typeSystem.IsNullable(R) {
 			return S.(InterfaceTypeImpl)
 		}

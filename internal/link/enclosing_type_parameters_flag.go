@@ -42,19 +42,18 @@ func (this *enclosingTypeParameterReferenceFlagObj) Perform() {
 					return visitor.Result()
 				}
 				_ = hasTypeParameterReference
-				for _, _cv1 := range instanceElement.Fields() {
-					field := any(_cv1).(FieldElementImpl)
+				for _, field := range rtConvSlice[FieldElementImpl, FieldElement](instanceElement.Fields()) {
 					var result bool = hasTypeParameterReference(field.Type().(TypeImpl))
 					field.SetHasEnclosingTypeParameterReference(result)
 				}
 				var executables []ExecutableElementImpl = func() []ExecutableElementImpl {
 					var _l217 []ExecutableElementImpl
 					if rtIs[InterfaceElementImpl](instanceElement) {
-						_l217 = append(_l217, rtConvSlice[ExecutableElementImpl, ConstructorElement](instanceElement.(InterfaceElementImpl).Constructors())...)
+						_l217 = append(_l217, rtConvSlice[ExecutableElementImpl, ConstructorElementImpl](rtConvSlice[ConstructorElementImpl, ConstructorElement](instanceElement.(InterfaceElementImpl).Constructors()))...)
 					}
-					_l217 = append(_l217, rtConvSlice[ExecutableElementImpl, GetterElement](instanceElement.Getters())...)
-					_l217 = append(_l217, rtConvSlice[ExecutableElementImpl, SetterElement](instanceElement.Setters())...)
-					_l217 = append(_l217, rtConvSlice[ExecutableElementImpl, MethodElement](instanceElement.Methods())...)
+					_l217 = append(_l217, rtConvSlice[ExecutableElementImpl, GetterElementImpl](rtConvSlice[GetterElementImpl, GetterElement](instanceElement.Getters()))...)
+					_l217 = append(_l217, rtConvSlice[ExecutableElementImpl, SetterElementImpl](rtConvSlice[SetterElementImpl, SetterElement](instanceElement.Setters()))...)
+					_l217 = append(_l217, rtConvSlice[ExecutableElementImpl, MethodElementImpl](rtConvSlice[MethodElementImpl, MethodElement](instanceElement.Methods()))...)
 					return _l217
 				}()
 				for _, executable := range executables {

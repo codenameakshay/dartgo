@@ -233,10 +233,10 @@ func (this *namedTypeResolverObj) _instantiateElement(node NamedTypeImpl, elemen
 	var argumentList TypeArgumentListImpl = rtAsNil[TypeArgumentListImpl](node.TypeArguments())
 	if argumentList != nil {
 		if rtIs[InterfaceElementImpl](element) {
-			var typeArguments []TypeImpl = this.self._buildTypeArguments(node, argumentList, len(element.(InterfaceElementImpl).TypeParameters()), NewTypeInstantiationTargetInterfaceElement(element.(InterfaceElementImpl)))
+			var typeArguments []TypeImpl = this.self._buildTypeArguments(node, argumentList, len(rtConvSlice[TypeParameterElementImpl, TypeParameterElement](element.(InterfaceElementImpl).TypeParameters())), NewTypeInstantiationTargetInterfaceElement(element.(InterfaceElementImpl)))
 			return element.(InterfaceElementImpl).InstantiateImpl(nullability, typeArguments)
 		} else if rtIs[TypeAliasElementImpl](element) {
-			var typeArguments []TypeImpl = this.self._buildTypeArguments(node, argumentList, len(element.(TypeAliasElementImpl).TypeParameters()), NewTypeInstantiationTargetTypeAliasElement(element.(TypeAliasElementImpl)))
+			var typeArguments []TypeImpl = this.self._buildTypeArguments(node, argumentList, len(rtConvSlice[TypeParameterElementImpl, TypeParameterElement](element.(TypeAliasElementImpl).TypeParameters())), NewTypeInstantiationTargetTypeAliasElement(element.(TypeAliasElementImpl)))
 			var type_ TypeImpl = element.(TypeAliasElementImpl).InstantiateImpl(nullability, typeArguments)
 			return this.self._verifyTypeAliasForContext(node, element.(TypeAliasElementImpl), type_)
 		} else if NamedTypeResolver__isInstanceCreation(node) {
@@ -258,8 +258,7 @@ func (this *namedTypeResolverObj) _instantiateElement(node NamedTypeImpl, elemen
 	}
 	if rtIs[InterfaceElementImpl](element) {
 		if node == this.f_withClause_namedType {
-			for _, _cv1 := range this.f_enclosingClass.Mixins() {
-				mixin := any(_cv1).(InterfaceTypeImpl)
+			for _, mixin := range rtConvSlice[InterfaceTypeImpl, InterfaceType](this.f_enclosingClass.Mixins()) {
 				if mixin.Element().(InterfaceElementImpl) == element.(InterfaceElementImpl) {
 					return mixin
 				}
