@@ -1,0 +1,107 @@
+package model
+
+import "sync/atomic"
+
+// substBox and typeBox publish values computed once per immutable interface type, so warm lookups take no lock and allocate nothing.
+type substBox struct{ s MapSubstitution }
+
+type typeBox struct{ t TypeImpl }
+
+type substCached interface {
+	substCache() *atomic.Pointer[substBox]
+}
+
+func (this *interfaceTypeImplObj) substCache() *atomic.Pointer[substBox] { return &this.substCacheF }
+
+func Substitution_fromInterfaceType(type_ InterfaceType) MapSubstitution {
+	if len(type_.TypeArguments()) == 0 {
+		return _NullSubstitution_instance
+	}
+	c, ok := type_.(substCached)
+	if ok {
+		if b := c.substCache().Load(); b != nil {
+			return b.s
+		}
+	}
+	s := Substitution_fromPairs2(type_.Element().(InterfaceElement).TypeParameters(), type_.TypeArguments())
+	if ok {
+		c.substCache().CompareAndSwap(nil, &substBox{s})
+	}
+	return s
+}
+
+func (this *interfaceTypeImplObj) WithNullability(nullabilitySuffix NullabilitySuffix) TypeImpl {
+	if this.self.NullabilitySuffix() == nullabilitySuffix {
+		return this.self
+	}
+	slot := &this.nullVariantsF[nullabilitySuffix]
+	if b := slot.Load(); b != nil {
+		return b.t
+	}
+	t := NewInterfaceTypeImpl(func() InstantiatedTypeAliasElementImpl {
+		if a := this.f_alias; a != nil {
+			return a.WithNullability(nullabilitySuffix)
+		}
+		return nil
+	}(), this.f_element, nullabilitySuffix, this.f_typeArguments)
+	slot.CompareAndSwap(nil, &typeBox{t})
+	return slot.Load().t
+}
+
+type listBox struct{ l []InterfaceType }
+
+type frozenFlagged interface {
+	frozenFlag() *atomic.Bool
+}
+
+func (this *libraryElementImplObj) frozenFlag() *atomic.Bool { return &this.frozenF }
+
+// Results derived from an element are cached on the type only once the element's library is frozen: before that the element may still change.
+func (this *interfaceTypeImplObj) elementFrozen() bool {
+	lib, ok := this.f_element.Library().(frozenFlagged)
+	return ok && lib.frozenFlag().Load()
+}
+
+func (this *interfaceTypeImplObj) Superclass() InterfaceType {
+	if b := this.superclassF.Load(); b != nil {
+		if b.t == nil {
+			return nil
+		}
+		return b.t.(InterfaceType)
+	}
+	supertype := rtAsNil[InterfaceTypeImpl](this.f_element.Supertype())
+	var result TypeImpl
+	if supertype != nil {
+		result = Substitution_fromInterfaceType(this.self).MapInterfaceType(supertype).WithNullability(this.f_nullabilitySuffix)
+	}
+	if this.elementFrozen() {
+		this.superclassF.CompareAndSwap(nil, &typeBox{result})
+	}
+	if result == nil {
+		return nil
+	}
+	return result.(InterfaceTypeImpl)
+}
+
+func (this *interfaceTypeImplObj) cachedSuperTypes(slot *atomic.Pointer[listBox], defined func() []InterfaceTypeImpl) []InterfaceType {
+	if b := slot.Load(); b != nil {
+		return b.l
+	}
+	l := rtClip(rtConvSlice[InterfaceType, InterfaceTypeImpl](this.self._instantiateSuperTypes(defined())))
+	if this.elementFrozen() {
+		slot.CompareAndSwap(nil, &listBox{l})
+	}
+	return l
+}
+
+func (this *interfaceTypeImplObj) Interfaces() []InterfaceType {
+	return this.cachedSuperTypes(&this.interfacesF, func() []InterfaceTypeImpl {
+		return rtConvSlice[InterfaceTypeImpl, InterfaceType](this.f_element.Interfaces())
+	})
+}
+
+func (this *interfaceTypeImplObj) Mixins() []InterfaceType {
+	return this.cachedSuperTypes(&this.mixinsF, func() []InterfaceTypeImpl {
+		return rtConvSlice[InterfaceTypeImpl, InterfaceType](this.f_element.Mixins())
+	})
+}

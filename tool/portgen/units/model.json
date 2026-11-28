@@ -362,7 +362,14 @@
     "InheritanceManager3._getInterface",
     "GenericInferrer._reportInferenceFailure",
     "GenericFunctionInferenceTest._inferCall",
-    "GenericInferrer._tryMatchSubtypeOf"
+    "GenericInferrer._tryMatchSubtypeOf",
+    "InterfaceElementImpl.allSupertypes",
+    "InterfaceElementImpl.resetCachedAllSupertypes",
+    "Substitution.fromInterfaceType",
+    "InterfaceTypeImpl.withNullability",
+    "InterfaceTypeImpl.superclass",
+    "InterfaceTypeImpl.interfaces",
+    "InterfaceTypeImpl.mixins"
   ],
   "suiteBase": "AbstractTypeSystemTest",
   "extraFields": {
@@ -376,6 +383,20 @@
     "InheritanceManager3": [
       "mu sync.RWMutex",
       "inflight map[uint64]map[InterfaceElementImpl]bool"
+    ],
+    "InterfaceElementImpl": [
+      "allSupertypesIface atomic.Pointer[[]InterfaceType]",
+      "imCacheF atomic.Pointer[imEntry]"
+    ],
+    "InterfaceTypeImpl": [
+      "substCacheF atomic.Pointer[substBox]",
+      "nullVariantsF [3]atomic.Pointer[typeBox]",
+      "superclassF atomic.Pointer[typeBox]",
+      "interfacesF atomic.Pointer[listBox]",
+      "mixinsF atomic.Pointer[listBox]"
+    ],
+    "LibraryElementImpl": [
+      "frozenF atomic.Bool"
     ]
   }
 }

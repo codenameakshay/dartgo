@@ -10,6 +10,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 )
 
 // Runtime helpers the translated code calls. This file is copied into every
@@ -1385,5 +1386,8 @@ func rtAddInt(p *int, d int) int {
 
 // rtLazyLock guards the lazily filled caches of one object: readers take it shared, the first computed value wins.
 type rtLazyLock = sync.RWMutex
+
+// rtLazyDone is set once a lazily filled field holds its value; readers that see it set need no lock.
+type rtLazyDone = atomic.Bool
 
 func rtClip[T any](s []T) []T { return s[:len(s):len(s)] }

@@ -49,15 +49,15 @@ func (this *elementNameUnionObj) Add(name string) {
 		var char int = codeUnits[i]
 		if 65 <= char && char <= 90 {
 			{
-				_ixt434 := this.f_mask
-				_ix435 := func() int { _p := index; index++; return _p }()
-				_ixt434[_ix435] = _ixt434[_ix435] | 1<<(char-65)
+				_ixt433 := this.f_mask
+				_ix434 := func() int { _p := index; index++; return _p }()
+				_ixt433[_ix434] = _ixt433[_ix434] | 1<<(char-65)
 			}
 		} else if 97 <= char && char <= 122 {
 			{
-				_ixt436 := this.f_mask
-				_ix437 := func() int { _p := index; index++; return _p }()
-				_ixt436[_ix437] = _ixt436[_ix437] | 1<<(char-97)
+				_ixt435 := this.f_mask
+				_ix436 := func() int { _p := index; index++; return _p }()
+				_ixt435[_ix436] = _ixt435[_ix436] | 1<<(char-97)
 			}
 		}
 		if index > ElementNameUnion__maxLength {
