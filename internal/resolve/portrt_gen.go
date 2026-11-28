@@ -888,14 +888,16 @@ func rtForEachMap[K comparable, V any](m map[K]V, f func(K, V)) {
 	}
 }
 
-func rtUpdate[K comparable, V any](m map[K]V, k K, f func(V) V, ifAbsent ...func() V) {
+func rtUpdate[K comparable, V any](m map[K]V, k K, f func(V) V, ifAbsent ...func() V) V {
 	if v, ok := m[k]; ok {
-		m[k] = f(v)
-		return
+		next := f(v)
+		m[k] = next
+		return next
 	}
-	if len(ifAbsent) > 0 {
-		m[k] = ifAbsent[0]()
+	if len(ifAbsent) > 0 && ifAbsent[0] != nil {
+		return rtPutIfAbsent(m, k, ifAbsent[0])
 	}
+	panic("ArgumentError: Key not in map")
 }
 
 func rtMapMap[K comparable, V any, K2 comparable, V2 any](m map[K]V, f func(K, V) rtEntry[K2, V2]) map[K2]V2 {
