@@ -41,6 +41,7 @@ extension SemPattern on Sem {
 
   /// Runs [f] with the bound variables replaced by the expressions that read them.
   String withBinds(PatRes r, String Function() f) {
+    final before = {...usedLocals};
     for (final b in r.binds) {
       renames[b.el] = b.expr;
     }
@@ -48,6 +49,7 @@ extension SemPattern on Sem {
     for (final b in r.binds) {
       renames.remove(b.el);
     }
+    usedLocals = before;
     return s;
   }
 

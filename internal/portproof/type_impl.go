@@ -35,7 +35,7 @@ func (this *dynamicTypeImplObj) is_DartType()        {}
 func (this *dynamicTypeImplObj) is_DynamicType()     {}
 func NewDynamicTypeImpl(alias InstantiatedTypeAliasElementImpl) DynamicTypeImpl {
 	if alias == nil {
-		return DynamicTypeImpl_instance.(DynamicTypeImpl)
+		return DynamicTypeImpl_instance
 	}
 	return NewDynamicTypeImpl_(alias)
 }
@@ -314,7 +314,7 @@ func (this *functionTypeImplObj) Equal(other any) bool {
 			}
 			return rtEquals(this.self.Instantiate(rtConvSlice[DartType, TypeParameterType](freshVariables)).(FunctionTypeImpl), other.(FunctionTypeImpl).Instantiate(rtConvSlice[DartType, TypeParameterType](freshVariables)).(FunctionTypeImpl))
 		}
-		return other.(FunctionTypeImpl).ReturnType().(TypeImpl) == this.f_returnType && FunctionTypeImpl_equalParameters(rtConvSlice[FormalParameterElement, InternalFormalParameterElement](rtConvSlice[InternalFormalParameterElement, FormalParameterElement](other.(FunctionTypeImpl).FormalParameters())), rtConvSlice[FormalParameterElement, InternalFormalParameterElement](rtConvSlice[InternalFormalParameterElement, FormalParameterElement](this.self.FormalParameters())))
+		return other.(FunctionTypeImpl).ReturnType().(TypeImpl) == this.f_returnType && FunctionTypeImpl__equalParameters(rtConvSlice[FormalParameterElement, InternalFormalParameterElement](rtConvSlice[InternalFormalParameterElement, FormalParameterElement](other.(FunctionTypeImpl).FormalParameters())), rtConvSlice[FormalParameterElement, InternalFormalParameterElement](rtConvSlice[InternalFormalParameterElement, FormalParameterElement](this.self.FormalParameters())))
 	}
 	return false
 }
@@ -455,7 +455,7 @@ func FunctionTypeImpl_relateTypeFormals(f1 FunctionType, f2 FunctionType, relati
 	return variablesFresh
 }
 
-func FunctionTypeImpl_equalParameters(firstParameters []FormalParameterElement, secondParameters []FormalParameterElement) bool {
+func FunctionTypeImpl__equalParameters(firstParameters []FormalParameterElement, secondParameters []FormalParameterElement) bool {
 	if len(firstParameters) != len(secondParameters) {
 		return false
 	}
@@ -1256,11 +1256,11 @@ func (this *neverTypeImplObj) WithAlias(alias InstantiatedTypeAliasElementImpl) 
 func (this *neverTypeImplObj) WithNullability(nullabilitySuffix NullabilitySuffix) TypeImpl {
 	switch nullabilitySuffix {
 	case NullabilitySuffix_question:
-		return NeverTypeImpl_instanceNullable.(NeverTypeImpl)
+		return NeverTypeImpl_instanceNullable
 	case NullabilitySuffix_star:
-		return NeverTypeImpl_instanceNullable.(NeverTypeImpl)
+		return NeverTypeImpl_instanceNullable
 	case NullabilitySuffix_none:
-		return NeverTypeImpl_instance.(NeverTypeImpl)
+		return NeverTypeImpl_instance
 	}
 	panic("unreachable")
 }
@@ -1359,7 +1359,7 @@ func init_RecordTypeImpl(this *recordTypeImplObj, self RecordTypeImpl, alias Ins
 	this.self = self
 	this.f_nullabilitySuffix = nullabilitySuffix
 	this.f_positionalFields = positionalFields
-	this.f_namedFields = RecordTypeImpl_sortNamedFields(namedFields)
+	this.f_namedFields = RecordTypeImpl__sortNamedFields(namedFields)
 	init_TypeImpl(&this.typeImplObj, self, alias)
 	this.f_positionalTypesShared = func() []TypeImpl {
 		var _l22 []TypeImpl
@@ -1477,7 +1477,7 @@ func (this *recordTypeImplObj) WithNullability(nullabilitySuffix NullabilitySuff
 	}(), this.f_namedFields, nullabilitySuffix, this.f_positionalFields)
 }
 
-func RecordTypeImpl_sortNamedFields(fields []RecordTypeNamedFieldImpl) []RecordTypeNamedFieldImpl {
+func RecordTypeImpl__sortNamedFields(fields []RecordTypeNamedFieldImpl) []RecordTypeNamedFieldImpl {
 	var isSorted bool = true
 	var lastName *string
 	for _, field := range fields {
@@ -1868,7 +1868,7 @@ func (this *voidTypeImplObj) is_DartType()     {}
 func (this *voidTypeImplObj) is_VoidType()     {}
 func NewVoidTypeImpl(alias InstantiatedTypeAliasElementImpl) VoidTypeImpl {
 	if alias == nil {
-		return VoidTypeImpl_instance.(VoidTypeImpl)
+		return VoidTypeImpl_instance
 	}
 	return NewVoidTypeImpl_(alias)
 }

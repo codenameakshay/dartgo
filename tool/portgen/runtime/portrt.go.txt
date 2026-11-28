@@ -6,6 +6,8 @@ package portrt
 
 var rtErr any
 
+type rtNum interface{ ~int | ~float64 }
+
 type rtEnum interface {
 	Name() string
 	Index() int

@@ -17,6 +17,8 @@ import (
 
 var rtErr any
 
+type rtNum interface{ ~int | ~float64 }
+
 type rtEnum interface {
 	Name() string
 	Index() int
@@ -239,6 +241,13 @@ func rtWhereType[R, T any](s []T) []R {
 }
 
 // ---------------------------------------------------------------- slices
+
+func rtSameSlice[T any](a, b []T) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	return len(a) == 0 && (a == nil) == (b == nil) || len(a) > 0 && &a[0] == &b[0]
+}
 
 func rtFirst[T any](s []T) T { return s[0] }
 func rtLast[T any](s []T) T  { return s[len(s)-1] }
