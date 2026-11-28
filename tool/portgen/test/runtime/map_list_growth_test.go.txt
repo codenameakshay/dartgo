@@ -1,0 +1,29 @@
+package rt
+
+import (
+	"reflect"
+	"testing"
+)
+
+func TestTranslatedMapListGrowth(t *testing.T) {
+	m := rtNewOrderedMap[string, []int]()
+	var calls []string
+	buckets := func() *rtOrderedMap[string, []int] {
+		calls = append(calls, "receiver")
+		return m
+	}
+	key := func() string {
+		calls = append(calls, "key")
+		return "bucket"
+	}
+	got := AppendToBucket(buckets, key, 3)
+	if !reflect.DeepEqual(got, []int{3}) || !reflect.DeepEqual(calls, []string{"receiver", "key", "receiver"}) {
+		t.Fatalf("list = %v, evaluations = %v", got, calls)
+	}
+	if got := AppendToBucket(buckets, key, 5); !reflect.DeepEqual(got, []int{3, 5}) {
+		t.Fatalf("existing list = %v, want [3 5]", got)
+	}
+	if got := AppendToLocalBucket("bucket", 7); got != 7 {
+		t.Fatalf("plain map bucket = %d, want 7", got)
+	}
+}
