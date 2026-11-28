@@ -779,7 +779,7 @@ func (this *resolverVisitorObj) CheckForArgumentTypesNotAssignableInList(argumen
 	var arguments NodeListImpl[ArgumentImpl] = argumentList.Arguments()
 	for i := 0; i < arguments.Length(); i++ {
 		this.self.CheckForArgumentTypeNotAssignableForArgument(arguments.OpIndex(i), false, func() func() map[SharedTypeView]NonPromotionReason {
-			if this.f_flowAnalysis.IsActive() {
+			if this.f_flowAnalysis.IsActive() && i < len(whyNotPromotedArguments) {
 				return whyNotPromotedArguments[i]
 			}
 			return nil

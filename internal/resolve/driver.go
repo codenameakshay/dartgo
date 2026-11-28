@@ -2,6 +2,7 @@ package resolve
 
 import (
 	"fmt"
+	"runtime/debug"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
 	. "github.com/codenameakshay/dartgo/internal/model"
@@ -18,7 +19,7 @@ func ResolveLibrary(library LibraryElementImpl, units []*ast.CompilationUnit, in
 	}
 	defer func() {
 		if r := recover(); r != nil {
-			err = fmt.Errorf("resolve: %v", r)
+			err = fmt.Errorf("resolve: %v\n%s", r, debug.Stack())
 		}
 	}()
 	operations := NewTypeSystemOperations(library.TypeSystem().(TypeSystemImpl), options.StrictCasts())

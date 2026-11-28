@@ -161,3 +161,9 @@ func omap[W any, V any](m *OrderedMap[string, V]) map[string]W {
 	}
 	return out
 }
+
+// tryCast is the analyzer's Object.tryCast<T>(): v as a T, or the zero value.
+func tryCast[T any](v any) T {
+	t, _ := v.(T)
+	return t
+}

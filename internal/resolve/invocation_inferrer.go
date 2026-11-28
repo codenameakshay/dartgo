@@ -645,7 +645,7 @@ func (this *invocationInferrerObj[Node]) _resolveDeferredFunctionLiterals(deferr
 		} else {
 			arguments.Set(deferredArgument.Index(), expression.(ast.Argument))
 		}
-		if flow != nil {
+		if flow != nil && identicalArgumentInfo != nil {
 			identicalArgumentInfo[deferredArgument.Index()] = new_IdenticalArgumentInfo(this.f_resolver.FlowAnalysis().GetExpressionInfo(expression), ExpressionImplExtension_typeOrThrow(expression))
 		}
 		if parameter != nil {

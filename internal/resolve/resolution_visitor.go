@@ -548,7 +548,7 @@ func (this *resolutionVisitorObj) VisitForStatement(node ForStatementImpl) {
 
 func (this *resolutionVisitorObj) VisitFunctionDeclaration(node FunctionDeclarationImpl) {
 	var element ExecutableElementImpl = rtAsNil[ExecutableFragmentImpl](node.DeclaredFragment()).Element().(ExecutableElementImpl)
-	var closure LocalFunctionElementImpl = rtAsNil[LocalFunctionElementImpl](element)
+	var closure LocalFunctionElementImpl = tryCast[LocalFunctionElementImpl](element)
 	this.self._withEnclosingClosure(closure, func() {
 		this.f__scopeContext.VisitFunctionDeclaration(node, this.self)
 	})
@@ -569,7 +569,7 @@ func (this *resolutionVisitorObj) VisitFunctionDeclaration(node FunctionDeclarat
 
 func (this *resolutionVisitorObj) VisitFunctionExpression(node FunctionExpressionImpl) {
 	var element ExecutableElementImpl = rtAsNil[ExecutableFragmentImpl](node.DeclaredFragment()).Element().(ExecutableElementImpl)
-	var closure LocalFunctionElementImpl = rtAsNil[LocalFunctionElementImpl](element)
+	var closure LocalFunctionElementImpl = tryCast[LocalFunctionElementImpl](element)
 	this.self._withEnclosingClosure(closure, func() {
 		this.f__scopeContext.VisitFunctionExpression(node, this.self)
 	})
@@ -605,7 +605,7 @@ func (this *resolutionVisitorObj) VisitGenericTypeAlias(node GenericTypeAliasImp
 }
 
 func (this *resolutionVisitorObj) VisitHideCombinator(node HideCombinator) {
-	var scope LibraryFragmentScope = rtAsNil[LibraryFragmentScope](this.self.NameScope())
+	var scope LibraryFragmentScope = tryCast[LibraryFragmentScope](this.self.NameScope())
 	func() {
 		if _t290 := scope; _t290 != nil {
 			_t290.ImportsTrackingActive(false)
@@ -825,7 +825,7 @@ func (this *resolutionVisitorObj) VisitRegularFormalParameter(node RegularFormal
 }
 
 func (this *resolutionVisitorObj) VisitShowCombinator(node ShowCombinator) {
-	var scope LibraryFragmentScope = rtAsNil[LibraryFragmentScope](this.self.NameScope())
+	var scope LibraryFragmentScope = tryCast[LibraryFragmentScope](this.self.NameScope())
 	func() {
 		if _t297 := scope; _t297 != nil {
 			_t297.ImportsTrackingActive(false)
