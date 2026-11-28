@@ -235,6 +235,34 @@ func TestCompileInvalidatesWarmCacheForSDKAndPackageConfigChanges(t *testing.T) 
 	assertColdInvocation(t, log, "package configuration changed")
 }
 
+func TestCompileInvalidatesWarmCacheForLockfileAndDefines(t *testing.T) {
+	env, root, script, dill := compileFixture(t, "success")
+	log := filepath.Join(root, "argv.log")
+	lock := filepath.Join(root, "pubspec.lock")
+	t.Setenv("DARTGO_TEST_FRONTEND_LOG", log)
+	compile := func(lockContents, value string) {
+		t.Helper()
+		for path, body := range map[string]string{lock: lockContents, log: ""} {
+			if err := os.WriteFile(path, []byte(body), 0o600); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := env.Compile(context.Background(), root, filepath.Join(root, "cache"),
+			filepath.Join(root, "package_config.json"), []CompileScript{{script, dill}}, []string{"VALUE=" + value}, lock); err != nil {
+			t.Fatal(err)
+		}
+	}
+	compile("lock 1", "old")
+	compile("lock 1", "old")
+	if b, _ := os.ReadFile(log); !strings.Contains(string(b), "init=1") {
+		t.Fatalf("unchanged inputs did not use a seed: %s", b)
+	}
+	compile("lock 2", "old")
+	assertColdInvocation(t, log, "lockfile changed")
+	compile("lock 2", "new")
+	assertColdInvocation(t, log, "dart define changed")
+}
+
 func TestCompileRetriesColdAfterWarmIncrementalFailure(t *testing.T) {
 	if runtime.GOOS == "windows" {
 		t.Skip("fake frontend uses a POSIX shell")

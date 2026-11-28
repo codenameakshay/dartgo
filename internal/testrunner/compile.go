@@ -175,12 +175,16 @@ type CompileScript struct{ Script, Dill string }
 // that earlier dill, or else from the dill the script before it just produced,
 // so only changed or new libraries are compiled again: an unchanged package
 // recompiles in a fraction of the time.
-func (e Env) Compile(ctx context.Context, dir, cacheDir, packages string, scripts []CompileScript, defines []string) error {
+func (e Env) Compile(ctx context.Context, dir, cacheDir, packages string, scripts []CompileScript, defines []string, inputs ...string) error {
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Minute)
 	defer cancel()
+	fingerprint, err := compileFingerprint(e, packages, defines, inputs...)
+	if err != nil {
+		return err
+	}
 	prev := ""
 	for _, s := range scripts {
-		if err := e.compileOne(ctx, dir, cacheDir, packages, s.Script, s.Dill, prev, defines); err != nil {
+		if err := e.compileOne(ctx, dir, cacheDir, packages, s.Script, s.Dill, prev, defines, fingerprint); err != nil {
 			return err
 		}
 		prev = s.Dill
@@ -188,20 +192,16 @@ func (e Env) Compile(ctx context.Context, dir, cacheDir, packages string, script
 	return nil
 }
 
-func (e Env) compileOne(ctx context.Context, dir, cacheDir, packages, script, dill, prev string, defines []string) error {
+func (e Env) compileOne(ctx context.Context, dir, cacheDir, packages, script, dill, prev string, defines []string, fingerprint [32]byte) error {
 	if err := os.Remove(dill); err != nil && !errors.Is(err, os.ErrNotExist) {
 		return fmt.Errorf("remove stale compile output %s: %w", dill, err)
-	}
-	fingerprint, err := compileFingerprint(e, packages, defines)
-	if err != nil {
-		return err
 	}
 	cached := filepath.Join(cacheDir, fmt.Sprintf("%s-%x", filepath.Base(dill), fingerprint[:8]))
 	initFrom := cached
 	if _, err := os.Stat(cached); err != nil {
 		initFrom = prev
 	}
-	err = e.compileAttempt(ctx, dir, packages, script, dill, initFrom, defines)
+	err := e.compileAttempt(ctx, dir, packages, script, dill, initFrom, defines)
 	if err != nil && initFrom != "" && ctx.Err() == nil {
 		if removeErr := os.Remove(dill); removeErr != nil && !errors.Is(removeErr, os.ErrNotExist) {
 			return fmt.Errorf("remove failed warm compile output %s: %w", dill, removeErr)
@@ -260,7 +260,7 @@ func (e Env) compileAttempt(ctx context.Context, dir, packages, script, dill, in
 	return nil
 }
 
-func compileFingerprint(e Env, packages string, defines []string) ([32]byte, error) {
+func compileFingerprint(e Env, packages string, defines []string, inputs ...string) ([32]byte, error) {
 	var zero [32]byte
 	f, err := os.Open(packages)
 	if err != nil {
@@ -281,6 +281,9 @@ func compileFingerprint(e Env, packages string, defines []string) ([32]byte, err
 	_, _ = io.WriteString(h, e.FlutterRoot+"\x00"+e.DartAOT+"\x00"+e.Frontend+"\x00"+e.PlatformDir+"\x00")
 	for _, d := range defines {
 		_, _ = io.WriteString(h, d+"\x00")
+	}
+	for _, path := range inputs {
+		_, _ = io.WriteString(h, "\x00"+path+"\x00"+fileSum(path))
 	}
 	_, _ = h.Write(version)
 	copy(zero[:], h.Sum(nil))
