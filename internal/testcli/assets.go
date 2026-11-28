@@ -180,6 +180,9 @@ func assetsFresh(root, versionKey, pubCache, flutterRoot string) bool {
 	if err != nil || string(stamp) != versionKey {
 		return false
 	}
+	if _, err := os.Stat(filepath.Join(root, "build", "test_cache", "flavor.txt")); !errors.Is(err, os.ErrNotExist) {
+		return false // An intervening stock run can replace the bundle with a flavored one.
+	}
 	t := manifest.ModTime()
 	config, err := testrunner.FindPackageConfig(root)
 	if err != nil || config == "" {
@@ -238,8 +241,13 @@ func complexFlutterAssets(pubspec string) bool {
 			if inFlutter && (key != "flutter" || strings.TrimSpace(strings.SplitN(value, "#", 2)[0]) != "") {
 				return true
 			}
-		} else if inFlutter && (strings.ContainsAny(s, "{}&*\\") || key != yamlScalar(key) && (strings.HasPrefix(key, "'") || strings.HasPrefix(key, `"`))) {
-			return true
+		} else if inFlutter {
+			if strings.ContainsAny(s, "{}&*\\") || key != yamlScalar(key) && (strings.HasPrefix(key, "'") || strings.HasPrefix(key, `"`)) {
+				return true
+			}
+			if seq := yamlScalar(value); strings.HasPrefix(seq, "[") && !strings.HasSuffix(seq, "]") {
+				return true
+			}
 		}
 	}
 	return false

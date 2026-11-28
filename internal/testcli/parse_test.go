@@ -266,11 +266,26 @@ func TestAssetsFresh(t *testing.T) {
 	if assetsFresh(root, "key", cache, sdk) {
 		t.Fatal("a changed pubspec must rebuild")
 	}
-	put("pubspec.yaml", "name: x\nflutter: {assets: [assets/]}\n", -100)
-	if assetsFresh(root, "key", cache, sdk) {
-		t.Fatal("an asset declaration we cannot parse must be checked by Flutter")
+	for _, manifest := range []string{
+		"name: x\nflutter: {assets: [assets/]}\n",
+		"name: x\nflutter:\n  assets: [\n    assets/a.txt,\n  ]\n",
+	} {
+		put("pubspec.yaml", manifest, -100)
+		if assetsFresh(root, "key", cache, sdk) {
+			t.Fatalf("an asset declaration we cannot parse must be checked by Flutter: %q", manifest)
+		}
 	}
 	put("pubspec.yaml", "name: x\nflutter:\n  assets:\n    - assets/\n", -100)
+	put("build/test_cache/flavor.txt", "another_flavor", -100)
+	if assetsFresh(root, "key", cache, sdk) {
+		t.Fatal("the unflavored run reused another flavor's bundle")
+	}
+	if err := os.Remove(filepath.Join(root, "build", "test_cache", "flavor.txt")); err != nil {
+		t.Fatal(err)
+	}
+	if !assetsFresh(root, "key", cache, sdk) {
+		t.Fatal("an unflavored bundle should be reusable again")
+	}
 	put("hook/build.dart", "void main() {}", -100)
 	if assetsFresh(root, "key", cache, sdk) {
 		t.Fatal("Flutter must revalidate inputs for native hooks")
