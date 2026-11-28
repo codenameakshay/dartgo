@@ -145,3 +145,31 @@ func benchWarmLookups(b *testing.B, workers int) {
 
 func BenchmarkWarmLookups1(b *testing.B)  { benchWarmLookups(b, 1) }
 func BenchmarkWarmLookups32(b *testing.B) { benchWarmLookups(b, 32) }
+
+func TestRemoveOfLibrariesWithConcurrentLookups(t *testing.T) {
+	x, _ := concurrencyWorld(t)
+	session := x.TestLibrary().Session().(AnalysisSessionImpl)
+	im, ch := session.InheritanceManager(), session.ClassHierarchy()
+	uris := map[string]struct{}{x.TestLibrary().Uri(): {}}
+	classes := []InterfaceElementImpl{}
+	for _, n := range []string{"A", "B", "C", "D"} {
+		classes = append(classes, x.ClassElement(n).(InterfaceElementImpl))
+	}
+	var wg sync.WaitGroup
+	for w := 0; w < 8; w++ {
+		wg.Add(1)
+		go func(w int) {
+			defer wg.Done()
+			for i := 0; i < 200; i++ {
+				c := classes[(i+w)%len(classes)]
+				_ = im.GetInterface(c)
+				_ = ch._getHierarchy(c)
+				if w == 0 && i%10 == 0 {
+					im.RemoveOfLibraries(uris)
+					ch.RemoveOfLibraries(uris)
+				}
+			}
+		}(w)
+	}
+	wg.Wait()
+}

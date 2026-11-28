@@ -52,16 +52,6 @@ func (this *classHierarchyObj) Remove(element InterfaceElementImpl) {
 	rtMapRemove[InterfaceElementImpl, _Hierarchy](this.f__map, element)
 }
 
-func (this *classHierarchyObj) RemoveOfLibraries(uriSet map[string]struct{}) {
-	rtRemoveWhereMap(this.f__map, func(element InterfaceElementImpl, _ _Hierarchy) bool {
-		if rtSetHas[string](uriSet, element.Library().(LibraryElementImpl).Uri()) {
-			element.ResetCachedAllSupertypes()
-			return true
-		}
-		return false
-	})
-}
-
 type ClassHierarchyError interface {
 	is_ClassHierarchyError()
 }

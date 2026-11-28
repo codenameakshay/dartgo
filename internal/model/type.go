@@ -184,8 +184,8 @@ func NewFunctionTypeImpl(alias InstantiatedTypeAliasElementImpl, formalParameter
 				firstNamedParameterIndex = rtPtr(i)
 			}
 			var name string = func() string {
-				if _v476 := parameter.Name(); _v476 != nil {
-					return *_v476
+				if _v477 := parameter.Name(); _v477 != nil {
+					return *_v477
 				}
 				return ""
 			}()
@@ -210,13 +210,13 @@ func NewFunctionTypeImpl(alias InstantiatedTypeAliasElementImpl, formalParameter
 	if !namedParametersAlreadySorted {
 		rtSort(sortedNamedParameters, func(a InternalFormalParameterElement, b InternalFormalParameterElement) int {
 			return rtCompare((func() string {
-				if _v477 := a.Name(); _v477 != nil {
-					return *_v477
+				if _v478 := a.Name(); _v478 != nil {
+					return *_v478
 				}
 				return ""
 			}()), func() string {
-				if _v478 := b.Name(); _v478 != nil {
-					return *_v478
+				if _v479 := b.Name(); _v479 != nil {
+					return *_v479
 				}
 				return ""
 			}())
@@ -260,16 +260,16 @@ func (this *functionTypeImplObj) Name() *string {
 
 func (this *functionTypeImplObj) NamedParameterTypes() map[string]DartType {
 	return rtConvMap[string, DartType, TypeImpl](func() map[string]TypeImpl {
-		_m479 := map[string]TypeImpl{}
+		_m480 := map[string]TypeImpl{}
 		for _, parameter := range this.f_sortedNamedParameters {
-			_m479[func() string {
-				if _v480 := parameter.Name(); _v480 != nil {
-					return *_v480
+			_m480[func() string {
+				if _v481 := parameter.Name(); _v481 != nil {
+					return *_v481
 				}
 				return ""
 			}()] = parameter.Type().(TypeImpl)
 		}
-		return _m479
+		return _m480
 	}())
 }
 
@@ -383,8 +383,8 @@ func (this *functionTypeImplObj) WithNullability(nullabilitySuffix NullabilitySu
 		return this.self
 	}
 	return NewFunctionTypeImpl_(func() InstantiatedTypeAliasElementImpl {
-		if _t481 := this.f_alias; _t481 != nil {
-			return _t481.WithNullability(nullabilitySuffix)
+		if _t482 := this.f_alias; _t482 != nil {
+			return _t482.WithNullability(nullabilitySuffix)
 		}
 		return nil
 	}(), nullabilitySuffix, this.f_parameters, this.f_positionalParameterTypes, this.f_requiredPositionalParameterCount, this.f_returnType, this.f_sortedNamedParameters, this.f_typeParameters)
@@ -393,11 +393,11 @@ func (this *functionTypeImplObj) WithNullability(nullabilitySuffix NullabilitySu
 func (this *functionTypeImplObj) _computeHashCode() int {
 	if len(this.f_typeParameters) > 0 {
 		return this.self.Instantiate(func() []DartType {
-			var _l482 []DartType
+			var _l483 []DartType
 			for i := 0; i < len(this.f_typeParameters); i++ {
-				_l482 = append(_l482, NewTypeParameterTypeImpl(nil, NewTypeParameterElementImpl_synthetic("T"+strconv.Itoa(i)), NullabilitySuffix_none, nil))
+				_l483 = append(_l483, NewTypeParameterTypeImpl(nil, NewTypeParameterElementImpl_synthetic("T"+strconv.Itoa(i)), NullabilitySuffix_none, nil))
 			}
-			return _l482
+			return _l483
 		}()).(FunctionTypeImpl).Hash()
 	}
 	var namedParameterInfo []any
@@ -406,8 +406,8 @@ func (this *functionTypeImplObj) _computeHashCode() int {
 		for _, namedParameter := range this.f_sortedNamedParameters {
 			namedParameterInfo = append(namedParameterInfo, namedParameter.IsRequired())
 			namedParameterInfo = append(namedParameterInfo, func() string {
-				if _v483 := namedParameter.Name(); _v483 != nil {
-					return *_v483
+				if _v484 := namedParameter.Name(); _v484 != nil {
+					return *_v484
 				}
 				return ""
 			}())
@@ -435,14 +435,14 @@ func FunctionTypeImpl_relateTypeFormals(f1 FunctionType, f2 FunctionType, relati
 		variables2 = append(variables2, p2)
 		variablesFresh = append(variablesFresh, variableFresh)
 		var bound1 DartType = func() DartType {
-			if _v484 := p1.Bound(); _v484 != nil {
-				return _v484
+			if _v485 := p1.Bound(); _v485 != nil {
+				return _v485
 			}
 			return DynamicTypeImpl_instance
 		}()
 		var bound2 DartType = func() DartType {
-			if _v485 := p2.Bound(); _v485 != nil {
-				return _v485
+			if _v486 := p2.Bound(); _v486 != nil {
+				return _v486
 			}
 			return DynamicTypeImpl_instance
 		}()
@@ -522,8 +522,8 @@ func (this *futureOrTypeImplObj) WithNullability(nullabilitySuffix NullabilitySu
 		return this.self
 	}
 	return NewFutureOrTypeImpl(func() InstantiatedTypeAliasElementImpl {
-		if _t486 := this.f_alias; _t486 != nil {
-			return _t486.WithNullability(nullabilitySuffix)
+		if _t487 := this.f_alias; _t487 != nil {
+			return _t487.WithNullability(nullabilitySuffix)
 		}
 		return nil
 	}(), this.f_element, nullabilitySuffix, this.self.TypeArgument())
@@ -720,9 +720,9 @@ func (this *interfaceTypeImplObj) Constructors() []ConstructorElement {
 	return rtConvSlice[ConstructorElement, InternalConstructorElement](func() []InternalConstructorElement {
 		{
 			this.lz_InterfaceTypeImpl.RLock()
-			_n487 := this.f__constructors == nil
+			_n488 := this.f__constructors == nil
 			this.lz_InterfaceTypeImpl.RUnlock()
-			if _n487 {
+			if _n488 {
 				_lz := rtCopy(rtMapSeq(rtConvSlice[ConstructorElementImpl, ConstructorElement](this.f_element.Constructors()), func(constructor ConstructorElementImpl) InternalConstructorElement {
 					return SubstitutedConstructorElementImpl_from2(constructor, this.self)
 				}))
@@ -744,9 +744,9 @@ func (this *interfaceTypeImplObj) Getters() []GetterElement {
 	return rtConvSlice[GetterElement, InternalGetterElement](func() []InternalGetterElement {
 		{
 			this.lz_InterfaceTypeImpl.RLock()
-			_n488 := this.f__getters == nil
+			_n489 := this.f__getters == nil
 			this.lz_InterfaceTypeImpl.RUnlock()
-			if _n488 {
+			if _n489 {
 				_lz := rtCopy(rtMapSeq(rtConvSlice[GetterElementImpl, GetterElement](this.f_element.Getters()), func(e GetterElementImpl) InternalGetterElement {
 					return e.Substitute(this.f__substitution).(InternalGetterElement)
 				}))
@@ -865,9 +865,9 @@ func (this *interfaceTypeImplObj) Methods() []MethodElement {
 	return rtConvSlice[MethodElement, InternalMethodElement](func() []InternalMethodElement {
 		{
 			this.lz_InterfaceTypeImpl.RLock()
-			_n489 := this.f__methods == nil
+			_n490 := this.f__methods == nil
 			this.lz_InterfaceTypeImpl.RUnlock()
-			if _n489 {
+			if _n490 {
 				_lz := rtCopy(rtMapSeq(rtConvSlice[MethodElementImpl, MethodElement](this.f_element.Methods()), func(e MethodElementImpl) InternalMethodElement {
 					return e.Substitute(this.f__substitution).(InternalMethodElement)
 				}))
@@ -894,10 +894,10 @@ func (this *interfaceTypeImplObj) Name() *string {
 
 func (this *interfaceTypeImplObj) RepresentationType() TypeImpl {
 	{
-		_s490 := this.f_element
-		_ = _s490
-		if rtIs[ExtensionTypeElement](_s490) {
-			var element ExtensionTypeElement = any(_s490).(ExtensionTypeElement)
+		_s491 := this.f_element
+		_ = _s491
+		if rtIs[ExtensionTypeElement](_s491) {
+			var element ExtensionTypeElement = any(_s491).(ExtensionTypeElement)
 			var substitution MapSubstitution = Substitution_fromInterfaceType(this.self)
 			var representationType DartType = element.Representation().Type()
 			return substitution.SubstituteType(representationType, false)
@@ -911,9 +911,9 @@ func (this *interfaceTypeImplObj) Setters() []SetterElement {
 	return rtConvSlice[SetterElement, InternalSetterElement](func() []InternalSetterElement {
 		{
 			this.lz_InterfaceTypeImpl.RLock()
-			_n491 := this.f__setters == nil
+			_n492 := this.f__setters == nil
 			this.lz_InterfaceTypeImpl.RUnlock()
-			if _n491 {
+			if _n492 {
 				_lz := rtCopy(rtMapSeq(rtConvSlice[SetterElementImpl, SetterElement](this.f_element.Setters()), func(e SetterElementImpl) InternalSetterElement {
 					return e.Substitute(this.f__substitution).(InternalSetterElement)
 				}))
@@ -996,8 +996,8 @@ func (this *interfaceTypeImplObj) AsInstanceOf(targetElement InterfaceElement) I
 func (this *interfaceTypeImplObj) GetGetter(getterName string) GetterElement {
 	var element GetterElementImpl = rtAsNil[GetterElementImpl](this.self.Element().(InterfaceElementImpl).GetGetter(getterName))
 	return func() InternalGetterElement {
-		if _t492 := element; _t492 != nil {
-			return _t492.Substitute(this.f__substitution).(InternalGetterElement)
+		if _t493 := element; _t493 != nil {
+			return _t493.Substitute(this.f__substitution).(InternalGetterElement)
 		}
 		return nil
 	}()
@@ -1006,8 +1006,8 @@ func (this *interfaceTypeImplObj) GetGetter(getterName string) GetterElement {
 func (this *interfaceTypeImplObj) GetMethod(methodName string) MethodElement {
 	var element MethodElementImpl = rtAsNil[MethodElementImpl](this.self.Element().(InterfaceElementImpl).GetMethod(methodName))
 	return func() InternalMethodElement {
-		if _t493 := element; _t493 != nil {
-			return _t493.Substitute(this.f__substitution).(InternalMethodElement)
+		if _t494 := element; _t494 != nil {
+			return _t494.Substitute(this.f__substitution).(InternalMethodElement)
 		}
 		return nil
 	}()
@@ -1026,8 +1026,8 @@ func (this *interfaceTypeImplObj) GetNamedConstructor(name string) InternalConst
 func (this *interfaceTypeImplObj) GetSetter(setterName string) SetterElement {
 	var element SetterElementImpl = rtAsNil[SetterElementImpl](this.self.Element().(InterfaceElementImpl).GetSetter(setterName))
 	return func() InternalSetterElement {
-		if _t494 := element; _t494 != nil {
-			return _t494.Substitute(this.f__substitution).(InternalSetterElement)
+		if _t495 := element; _t495 != nil {
+			return _t495.Substitute(this.f__substitution).(InternalSetterElement)
 		}
 		return nil
 	}()
@@ -1142,8 +1142,8 @@ func (this *interfaceTypeImplObj) WithNullability(nullabilitySuffix NullabilityS
 		return this.self
 	}
 	return NewInterfaceTypeImpl(func() InstantiatedTypeAliasElementImpl {
-		if _t495 := this.f_alias; _t495 != nil {
-			return _t495.WithNullability(nullabilitySuffix)
+		if _t496 := this.f_alias; _t496 != nil {
+			return _t496.WithNullability(nullabilitySuffix)
 		}
 		return nil
 	}(), this.f_element, nullabilitySuffix, this.f_typeArguments)
@@ -1439,11 +1439,11 @@ func init_RecordTypeImpl(this *recordTypeImplObj, self RecordTypeImpl, alias Ins
 	this.f_namedFields = RecordTypeImpl__sortNamedFields(namedFields)
 	init_TypeImpl(&this.typeImplObj, self, alias)
 	this.f_positionalTypesShared = func() []TypeImpl {
-		var _l497 []TypeImpl
+		var _l498 []TypeImpl
 		for _, field := range this.f_positionalFields {
-			_l497 = append(_l497, field.Type().(TypeImpl))
+			_l498 = append(_l498, field.Type().(TypeImpl))
 		}
-		return _l497
+		return _l498
 	}()
 }
 
@@ -1455,17 +1455,17 @@ func NewRecordTypeImpl(alias InstantiatedTypeAliasElementImpl, namedFields []Rec
 
 func NewRecordTypeImpl_fromApi(named map[string]DartType, nullabilitySuffix NullabilitySuffix, positional []DartType) RecordTypeImpl {
 	return NewRecordTypeImpl(nil, func() []RecordTypeNamedFieldImpl {
-		var _l498 []RecordTypeNamedFieldImpl
+		var _l499 []RecordTypeNamedFieldImpl
 		for _, entry := range rtEntries(named) {
-			_l498 = append(_l498, NewRecordTypeNamedFieldImpl(entry.Key, entry.Value))
-		}
-		return _l498
-	}(), nullabilitySuffix, func() []RecordTypePositionalFieldImpl {
-		var _l499 []RecordTypePositionalFieldImpl
-		for _, type_ := range positional {
-			_l499 = append(_l499, NewRecordTypePositionalFieldImpl(type_))
+			_l499 = append(_l499, NewRecordTypeNamedFieldImpl(entry.Key, entry.Value))
 		}
 		return _l499
+	}(), nullabilitySuffix, func() []RecordTypePositionalFieldImpl {
+		var _l500 []RecordTypePositionalFieldImpl
+		for _, type_ := range positional {
+			_l500 = append(_l500, NewRecordTypePositionalFieldImpl(type_))
+		}
+		return _l500
 	}())
 }
 
@@ -1547,8 +1547,8 @@ func (this *recordTypeImplObj) WithNullability(nullabilitySuffix NullabilitySuff
 		return this.self
 	}
 	return NewRecordTypeImpl(func() InstantiatedTypeAliasElementImpl {
-		if _t500 := this.f_alias; _t500 != nil {
-			return _t500.WithNullability(nullabilitySuffix)
+		if _t501 := this.f_alias; _t501 != nil {
+			return _t501.WithNullability(nullabilitySuffix)
 		}
 		return nil
 	}(), this.f_namedFields, nullabilitySuffix, this.f_positionalFields)
@@ -1842,13 +1842,13 @@ func NewTypeParameterTypeImpl(alias InstantiatedTypeAliasElementImpl, element Ty
 
 func (this *typeParameterTypeImplObj) Bound() DartType {
 	return func() TypeImpl {
-		if _v501 := func() TypeImpl {
-			if _v502 := this.f_promotedBound; _v502 != nil {
-				return _v502
+		if _v502 := func() TypeImpl {
+			if _v503 := this.f_promotedBound; _v503 != nil {
+				return _v503
 			}
 			return rtAsNil[TypeImpl](this.f_element.Bound())
-		}(); _v501 != nil {
-			return _v501
+		}(); _v502 != nil {
+			return _v502
 		}
 		return DynamicTypeImpl_instance
 	}()
@@ -1925,8 +1925,8 @@ func (this *typeParameterTypeImplObj) WithNullability(nullabilitySuffix Nullabil
 		return this.self
 	}
 	return NewTypeParameterTypeImpl(func() InstantiatedTypeAliasElementImpl {
-		if _t503 := this.f_alias; _t503 != nil {
-			return _t503.WithNullability(nullabilitySuffix)
+		if _t504 := this.f_alias; _t504 != nil {
+			return _t504.WithNullability(nullabilitySuffix)
 		}
 		return nil
 	}(), this.f_element, nullabilitySuffix, this.f_promotedBound)

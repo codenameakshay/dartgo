@@ -291,6 +291,31 @@ func (this *classHierarchyObj) getHierarchyIn(element InterfaceElementImpl, inPr
 	return hierarchy
 }
 
+func (this *classHierarchyObj) RemoveOfLibraries(uriSet map[string]struct{}) {
+	var removed []InterfaceElementImpl
+	this.mu.Lock()
+	for element := range this.f__map {
+		if rtSetHas[string](uriSet, element.Library().(LibraryElementImpl).Uri()) {
+			removed = append(removed, element)
+			delete(this.f__map, element)
+		}
+	}
+	this.mu.Unlock()
+	for _, element := range removed {
+		element.ResetCachedAllSupertypes()
+	}
+}
+
+func (this *inheritanceManager3Obj) RemoveOfLibraries(uriSet map[string]struct{}) {
+	this.mu.Lock()
+	defer this.mu.Unlock()
+	for element := range this.f__interfaces {
+		if rtSetHas[string](uriSet, element.Library().(LibraryElementImpl).Uri()) {
+			delete(this.f__interfaces, element)
+		}
+	}
+}
+
 func (this *inheritanceManager3Obj) _getInterface(element InterfaceElement) Interface {
 	el := element.(InterfaceElementImpl)
 	this.mu.RLock()

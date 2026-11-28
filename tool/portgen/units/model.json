@@ -294,6 +294,8 @@
     "AbstractTypeSystemTest.setUp",
     "FormalParameterFragmentImpl._linkFragments",
     "ClassHierarchy._getHierarchy",
+    "ClassHierarchy.removeOfLibraries",
+    "InheritanceManager3.removeOfLibraries",
     "InheritanceManager3._getInterface"
   ],
   "suiteBase": "AbstractTypeSystemTest",
