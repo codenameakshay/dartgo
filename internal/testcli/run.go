@@ -115,6 +115,9 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		Timeout: cfg.Timeout, IgnoreTimeouts: cfg.IgnoreTimeouts, Seed: cfg.Seed, Defines: cfg.Defines,
 		NoAssets: !cfg.TestAssets,
 	}
+	if opts.Concurrency == 0 {
+		opts.Concurrency = 1
+	}
 	if opts.Jobs == 0 {
 		opts.Jobs = testrunner.DefaultJobs()
 	}
