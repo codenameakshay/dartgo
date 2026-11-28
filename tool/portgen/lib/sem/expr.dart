@@ -72,6 +72,9 @@ extension SemExpr on Sem {
       }
       if (fn == 'Map' && tn == 'Map' && from.typeArguments.length > 1 && to.typeArguments.length > 1) {
         final conv = hashKey(to.typeArguments[0]) ? 'rtConvHashMap' : 'rtConvMap';
+        if (!hashKey(to.typeArguments[0]) && goType(to.typeArguments[0]) != goType(from.typeArguments[0])) {
+          return 'rtConvMapKV[${goType(to.typeArguments[0])}, ${goType(to.typeArguments[1])}, ${goType(from.typeArguments[0])}, ${goType(from.typeArguments[1])}]($s)';
+        }
         return '$conv[${goType(to.typeArguments[0])}, ${goType(to.typeArguments[1])}, ${goType(from.typeArguments[1])}]($s)';
       }
     }

@@ -31,7 +31,7 @@ func Unwrap(b Box) int {
 {
 _s0 := b.Value()
 _ = _s0
-if rtIs[int](_s0) && _s0.(int) > 3 {
+if rtIs[int](_s0) && (_s0.(int) > 3) {
 var n int = _s0.(int)
 return n
 } else {

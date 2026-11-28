@@ -57,6 +57,9 @@ extension SemAccess on Sem {
         }
         if (dn == 'Map' && an == 'Map' && declared.typeArguments.length > 1 && actual.typeArguments.length > 1) {
           final conv = hashKey(actual.typeArguments[0]) ? 'rtConvHashMap' : 'rtConvMap';
+          if (!hashKey(actual.typeArguments[0]) && goType(actual.typeArguments[0]) != goType(declared.typeArguments[0])) {
+            return 'rtConvMapKV[${goType(actual.typeArguments[0])}, ${goType(actual.typeArguments[1])}, ${goType(declared.typeArguments[0])}, ${goType(declared.typeArguments[1])}]($s)';
+          }
           return '$conv[${goType(actual.typeArguments[0])}, ${goType(actual.typeArguments[1])}, ${goType(declared.typeArguments[1])}]($s)';
         }
         return s;
@@ -350,7 +353,8 @@ extension SemAccess on Sem {
     final stmt = assignStmt(e, p);
     if (e.operator.lexeme == '??=' && isFieldPlace(p)) {
       final lk = lazyLock(p);
-      return 'func() $ty { $stmt\n$lk.RLock()\ndefer $lk.RUnlock()\nreturn ${p.read} }()';
+      final done = lazyDone(p);
+      return 'func() $ty { $stmt\nif $done.Load() {\nreturn ${p.read}\n}\n$lk.RLock()\ndefer $lk.RUnlock()\nreturn ${p.read} }()';
     }
     return 'func() $ty { $stmt; return ${p.read} }()';
   }
@@ -387,7 +391,8 @@ extension SemAccess on Sem {
       if (isFieldPlace(p)) {
         final v = fresh('_n');
         final lk = lazyLock(p);
-        return '{\n$lk.RLock()\n$v := $nilTest\n$lk.RUnlock()\nif $v {\n_lz := ${exprAs(e.rightHandSide, wt)}\n$lk.Lock()\nif $nilTest {\n${p.write('_lz')}\n}\n$lk.Unlock()\n}\n}';
+        final done = lazyDone(p);
+        return '{\nif !$done.Load() {\n$lk.RLock()\n$v := $nilTest\n$lk.RUnlock()\nif $v {\n_lz := ${exprAs(e.rightHandSide, wt)}\n$lk.Lock()\nif $nilTest {\n${p.write('_lz')}\n}\nif !($nilTest) {\n$done.Store(true)\n}\n$lk.Unlock()\n} else {\n$done.Store(true)\n}\n}\n}';
       }
       return 'if $nilTest { ${p.write(exprAs(e.rightHandSide, wt))} }';
     }
@@ -422,6 +427,12 @@ extension SemAccess on Sem {
     final o = p.lockOwner;
     if (o == null) throw 'lazy field without an owning class: ${p.read}';
     return '${p.read.substring(0, p.read.lastIndexOf('.f_'))}.lz_$o';
+  }
+
+  /// The flag that says the lazily filled field of [p] is published.
+  String lazyDone(Place p) {
+    final i = p.read.lastIndexOf('.f_');
+    return '${p.read.substring(0, i)}.lzd_${p.read.substring(i + 3)}';
   }
 
   bool isFieldPlace(Place p) => p.lockOwner != null && p.simple && RegExp(r'^[\w.]+\.f_\w+$').hasMatch(p.read);
@@ -523,7 +534,9 @@ extension SemAccess on Sem {
       final c = curClass;
       if (c != null && isField && owner is InterfaceElement && embeds(c, owner) && !v.isAbstract && c is! EnumElement) {
         final n = '$thisName.${field(name)}';
-        return Place(n, (x) => '$n = ${storeList(v, x)}', wt, simple: true, lockOwner: typeName(owner.name!));
+        final lazy = lazyFields.contains('${keyOf(owner)}.$name');
+        final done = '$thisName.lzd_${field(name).substring(2)}';
+        return Place(n, (x) => lazy ? '$done.Store(false)\n$n = ${storeList(v, x)}' : '$n = ${storeList(v, x)}', wt, simple: true, lockOwner: typeName(owner.name!));
       }
       final t = curExt != null ? thisName : thisRef();
       return Place('$t.${member(name)}()', (x) => '$t.${setter(name)}($x)', wt);

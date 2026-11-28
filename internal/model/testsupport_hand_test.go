@@ -374,6 +374,7 @@ func (this *abstractTypeSystemTestObj) SetUp() {
 	this.f__hasTestLibrary = false
 	this.f_typeProvider = c.TypeProvider()
 	this.f_typeSystem = c.TypeSystem()
+	this.f_typeSystemOperations = NewTypeSystemOperations(this.f_typeSystem, false)
 }
 
 func TestAnalyzerTypeSystemPort(t *testing.T) {

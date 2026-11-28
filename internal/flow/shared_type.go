@@ -99,14 +99,14 @@ func (this Variance) Meet(other Variance) Variance {
 
 type SharedDynamicType interface {
 	SharedType
-	is_SharedDynamicType()
+	Is_SharedDynamicType()
 }
 type sharedDynamicTypeObj struct {
 	self SharedDynamicType
 }
 
-func (this *sharedDynamicTypeObj) is_SharedDynamicType() {}
-func (this *sharedDynamicTypeObj) is_SharedType()        {}
+func (this *sharedDynamicTypeObj) Is_SharedDynamicType() {}
+func (this *sharedDynamicTypeObj) Is_SharedType()        {}
 func init_SharedDynamicType(this *sharedDynamicTypeObj, self SharedDynamicType) {
 	this.self = self
 }
@@ -118,28 +118,28 @@ type SharedFunctionType interface {
 	ReturnTypeShared() SharedType
 	SortedNamedParametersShared() []SharedNamedFunctionParameter
 	TypeParametersShared() []SharedTypeParameter
-	is_SharedFunctionType()
+	Is_SharedFunctionType()
 }
 type sharedFunctionTypeObj struct {
 	self SharedFunctionType
 }
 
-func (this *sharedFunctionTypeObj) is_SharedFunctionType() {}
-func (this *sharedFunctionTypeObj) is_SharedType()         {}
+func (this *sharedFunctionTypeObj) Is_SharedFunctionType() {}
+func (this *sharedFunctionTypeObj) Is_SharedType()         {}
 func init_SharedFunctionType(this *sharedFunctionTypeObj, self SharedFunctionType) {
 	this.self = self
 }
 
 type SharedInvalidType interface {
 	SharedType
-	is_SharedInvalidType()
+	Is_SharedInvalidType()
 }
 type sharedInvalidTypeObj struct {
 	self SharedInvalidType
 }
 
-func (this *sharedInvalidTypeObj) is_SharedInvalidType() {}
-func (this *sharedInvalidTypeObj) is_SharedType()        {}
+func (this *sharedInvalidTypeObj) Is_SharedInvalidType() {}
+func (this *sharedInvalidTypeObj) Is_SharedType()        {}
 func init_SharedInvalidType(this *sharedInvalidTypeObj, self SharedInvalidType) {
 	this.self = self
 }
@@ -148,13 +148,13 @@ type SharedNamedFunctionParameter interface {
 	IsRequired() bool
 	NameShared() string
 	TypeShared() SharedType
-	is_SharedNamedFunctionParameter()
+	Is_SharedNamedFunctionParameter()
 }
 type sharedNamedFunctionParameterObj struct {
 	self SharedNamedFunctionParameter
 }
 
-func (this *sharedNamedFunctionParameterObj) is_SharedNamedFunctionParameter() {}
+func (this *sharedNamedFunctionParameterObj) Is_SharedNamedFunctionParameter() {}
 func init_SharedNamedFunctionParameter(this *sharedNamedFunctionParameterObj, self SharedNamedFunctionParameter) {
 	this.self = self
 }
@@ -162,27 +162,27 @@ func init_SharedNamedFunctionParameter(this *sharedNamedFunctionParameterObj, se
 type SharedNamedType interface {
 	NameShared() string
 	TypeShared() SharedType
-	is_SharedNamedType()
+	Is_SharedNamedType()
 }
 type sharedNamedTypeObj struct {
 	self SharedNamedType
 }
 
-func (this *sharedNamedTypeObj) is_SharedNamedType() {}
+func (this *sharedNamedTypeObj) Is_SharedNamedType() {}
 func init_SharedNamedType(this *sharedNamedTypeObj, self SharedNamedType) {
 	this.self = self
 }
 
 type SharedNullType interface {
 	SharedType
-	is_SharedNullType()
+	Is_SharedNullType()
 }
 type sharedNullTypeObj struct {
 	self SharedNullType
 }
 
-func (this *sharedNullTypeObj) is_SharedNullType() {}
-func (this *sharedNullTypeObj) is_SharedType()     {}
+func (this *sharedNullTypeObj) Is_SharedNullType() {}
+func (this *sharedNullTypeObj) Is_SharedType()     {}
 func init_SharedNullType(this *sharedNullTypeObj, self SharedNullType) {
 	this.self = self
 }
@@ -191,30 +191,30 @@ type SharedRecordType interface {
 	SharedType
 	PositionalTypesShared() []SharedType
 	SortedNamedTypesShared() []SharedNamedType
-	is_SharedRecordType()
+	Is_SharedRecordType()
 }
 type sharedRecordTypeObj struct {
 	self SharedRecordType
 }
 
-func (this *sharedRecordTypeObj) is_SharedRecordType() {}
-func (this *sharedRecordTypeObj) is_SharedType()       {}
+func (this *sharedRecordTypeObj) Is_SharedRecordType() {}
+func (this *sharedRecordTypeObj) Is_SharedType()       {}
 func init_SharedRecordType(this *sharedRecordTypeObj, self SharedRecordType) {
 	this.self = self
 }
 
 type SharedType interface {
 	AsQuestionType(isQuestionType bool) SharedType
-	GetDisplayString() string
+	DisplayStringShared() string
 	IsStructurallyEqualTo(other SharedType) bool
 	IsQuestionType() bool
-	is_SharedType()
+	Is_SharedType()
 }
 type sharedTypeObj struct {
 	self SharedType
 }
 
-func (this *sharedTypeObj) is_SharedType() {}
+func (this *sharedTypeObj) Is_SharedType() {}
 func init_SharedType(this *sharedTypeObj, self SharedType) {
 	this.self = self
 }
@@ -224,41 +224,41 @@ type SharedTypeParameter interface {
 	DisplayName() string
 	Variance() Variance
 	IsLegacyCovariant() bool
-	is_SharedTypeParameter()
+	Is_SharedTypeParameter()
 }
 type sharedTypeParameterObj struct {
 	self SharedTypeParameter
 }
 
-func (this *sharedTypeParameterObj) is_SharedTypeParameter() {}
+func (this *sharedTypeParameterObj) Is_SharedTypeParameter() {}
 func init_SharedTypeParameter(this *sharedTypeParameterObj, self SharedTypeParameter) {
 	this.self = self
 }
 
 type SharedUnknownType interface {
 	SharedType
-	is_SharedUnknownType()
+	Is_SharedUnknownType()
 }
 type sharedUnknownTypeObj struct {
 	self SharedUnknownType
 }
 
-func (this *sharedUnknownTypeObj) is_SharedUnknownType() {}
-func (this *sharedUnknownTypeObj) is_SharedType()        {}
+func (this *sharedUnknownTypeObj) Is_SharedUnknownType() {}
+func (this *sharedUnknownTypeObj) Is_SharedType()        {}
 func init_SharedUnknownType(this *sharedUnknownTypeObj, self SharedUnknownType) {
 	this.self = self
 }
 
 type SharedStructuralContextSchema interface {
 	SharedType
-	is_SharedStructuralContextSchema()
+	Is_SharedStructuralContextSchema()
 }
 type sharedStructuralContextSchemaObj struct {
 	self SharedStructuralContextSchema
 }
 
-func (this *sharedStructuralContextSchemaObj) is_SharedStructuralContextSchema() {}
-func (this *sharedStructuralContextSchemaObj) is_SharedType()                    {}
+func (this *sharedStructuralContextSchemaObj) Is_SharedStructuralContextSchema() {}
+func (this *sharedStructuralContextSchemaObj) Is_SharedType()                    {}
 func init_SharedStructuralContextSchema(this *sharedStructuralContextSchemaObj, self SharedStructuralContextSchema) {
 	this.self = self
 }
@@ -266,16 +266,16 @@ func init_SharedStructuralContextSchema(this *sharedStructuralContextSchemaObj, 
 type SharedInvocationStructuralContextSchema interface {
 	SharedStructuralContextSchema
 	ReturnType() SharedType
-	is_SharedInvocationStructuralContextSchema()
+	Is_SharedInvocationStructuralContextSchema()
 }
 type sharedInvocationStructuralContextSchemaObj struct {
 	self SharedInvocationStructuralContextSchema
 }
 
-func (this *sharedInvocationStructuralContextSchemaObj) is_SharedInvocationStructuralContextSchema() {
+func (this *sharedInvocationStructuralContextSchemaObj) Is_SharedInvocationStructuralContextSchema() {
 }
-func (this *sharedInvocationStructuralContextSchemaObj) is_SharedStructuralContextSchema() {}
-func (this *sharedInvocationStructuralContextSchemaObj) is_SharedType()                    {}
+func (this *sharedInvocationStructuralContextSchemaObj) Is_SharedStructuralContextSchema() {}
+func (this *sharedInvocationStructuralContextSchemaObj) Is_SharedType()                    {}
 func init_SharedInvocationStructuralContextSchema(this *sharedInvocationStructuralContextSchemaObj, self SharedInvocationStructuralContextSchema) {
 	this.self = self
 }
@@ -284,29 +284,29 @@ type SharedLookupStructuralContextSchema interface {
 	SharedStructuralContextSchema
 	LookupName() string
 	LookupType() SharedType
-	is_SharedLookupStructuralContextSchema()
+	Is_SharedLookupStructuralContextSchema()
 }
 type sharedLookupStructuralContextSchemaObj struct {
 	self SharedLookupStructuralContextSchema
 }
 
-func (this *sharedLookupStructuralContextSchemaObj) is_SharedLookupStructuralContextSchema() {}
-func (this *sharedLookupStructuralContextSchemaObj) is_SharedStructuralContextSchema()       {}
-func (this *sharedLookupStructuralContextSchemaObj) is_SharedType()                          {}
+func (this *sharedLookupStructuralContextSchemaObj) Is_SharedLookupStructuralContextSchema() {}
+func (this *sharedLookupStructuralContextSchemaObj) Is_SharedStructuralContextSchema()       {}
+func (this *sharedLookupStructuralContextSchemaObj) Is_SharedType()                          {}
 func init_SharedLookupStructuralContextSchema(this *sharedLookupStructuralContextSchemaObj, self SharedLookupStructuralContextSchema) {
 	this.self = self
 }
 
 type SharedVoidType interface {
 	SharedType
-	is_SharedVoidType()
+	Is_SharedVoidType()
 }
 type sharedVoidTypeObj struct {
 	self SharedVoidType
 }
 
-func (this *sharedVoidTypeObj) is_SharedVoidType() {}
-func (this *sharedVoidTypeObj) is_SharedType()     {}
+func (this *sharedVoidTypeObj) Is_SharedVoidType() {}
+func (this *sharedVoidTypeObj) Is_SharedType()     {}
 func init_SharedVoidType(this *sharedVoidTypeObj, self SharedVoidType) {
 	this.self = self
 }
@@ -404,7 +404,7 @@ func (this SharedTypeSchemaView) IsQuestionType() bool {
 }
 
 func (this SharedTypeSchemaView) GetDisplayString() string {
-	return this.f__typeStructure.GetDisplayString()
+	return this.f__typeStructure.DisplayStringShared()
 }
 
 func (this SharedTypeSchemaView) IsStructurallyEqualTo(other SharedTypeSchemaView) bool {
@@ -429,7 +429,7 @@ func (this SharedTypeView) IsQuestionType() bool {
 }
 
 func (this SharedTypeView) GetDisplayString() string {
-	return this.f__typeStructure.GetDisplayString()
+	return this.f__typeStructure.DisplayStringShared()
 }
 
 func (this SharedTypeView) IsStructurallyEqualTo(other SharedTypeView) bool {
@@ -477,3 +477,11 @@ func NewSharedTypeSchemaView(t SharedType) SharedTypeSchemaView {
 func (this SharedTypeView) Unwrap() SharedType { return this.f__typeStructure }
 
 func (this SharedTypeSchemaView) Unwrap() SharedType { return this.f__typeStructure }
+
+func NewSharedRecordTypeView(t SharedRecordType) SharedRecordTypeView {
+	return SharedRecordTypeView{f__typeStructure: t}
+}
+
+func NewSharedTypeParameterView(p SharedTypeParameter) SharedTypeParameterView {
+	return SharedTypeParameterView{f__typeParameter: p}
+}
