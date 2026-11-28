@@ -21,6 +21,9 @@ type Node interface {
 	// ChildEntities returns the immediate children in source order.
 	ChildEntities() []Entity
 	ReplaceChild(old, replacement Node)
+	// Accept calls the visitor's Visit<Kind> method, else its VisitNode; a visitor with neither panics.
+	Accept(visitor any) any
+	VisitChildren(visitor any)
 }
 
 // Entity is a token or a node child of a node. Name is the property it came from.
@@ -201,6 +204,20 @@ func EntitiesOf(n Node) []any {
 		} else {
 			out = append(out, e.Node)
 		}
+	}
+	return out
+}
+
+// NodeSequence is a NodeList of any element type.
+type NodeSequence interface {
+	Nodes() []Node
+}
+
+// Nodes returns the elements as nodes.
+func (l *NodeList[E]) Nodes() []Node {
+	out := make([]Node, len(l.elems))
+	for i, e := range l.elems {
+		out[i] = e
 	}
 	return out
 }

@@ -68,7 +68,7 @@ func (this *genericInferrerObj) _tryMatchSubtypeOf(t1 TypeImpl, t2 TypeImpl, ori
 	success := gatherer.PerformSubtypeConstraintGenerationInternal(t1, t2, nodeForTesting, !covariant)
 	if success {
 		constraints := map[TypeParameterElementImpl]MergedTypeConstraint{}
-		for k, v := range gatherer.ComputeConstraints() {
+		for k, v := range gatherer.ComputeConstraints().ToMap() {
 			constraints[any(k).(TypeParameterElementImpl)] = v
 		}
 		for i, typeParameter := range this.f__typeParameters {

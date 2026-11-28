@@ -8,6 +8,8 @@ import (
 
 type Parser struct {
 	mode                                   parseMode
+	skipDeclarationBodies                  bool
+	inMixin                                bool
 	skipParser                             *Parser
 	Listener                               Listener
 	MayParseFunctionExpressions            bool

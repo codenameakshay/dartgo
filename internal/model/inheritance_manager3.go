@@ -393,25 +393,13 @@ func (this *inheritanceManager3Obj) _addCandidates(interface_ Interface, namedCa
 	var map_ *rtHashMap[Name, InternalExecutableElement] = interface_.Map()
 	if substitution == Substitution_empty {
 		for _, entry := range map_.Entries() {
-			var candidates []InternalExecutableElement = func() []InternalExecutableElement {
-				if namedCandidates.Get(entry.Key) == nil {
-					namedCandidates.Put(entry.Key, []InternalExecutableElement{})
-				}
-				return namedCandidates.Get(entry.Key)
-			}()
-			candidates = append(candidates, entry.Value)
+			namedCandidates.Put(entry.Key, append(namedCandidates.Get(entry.Key), entry.Value)) // regen: re-apply (a list taken from `m[k] ??= []` and appended to is stored back)
 		}
 	} else {
 		for _, entry := range map_.Entries() {
 			var candidate InternalExecutableElement = entry.Value
 			candidate = candidate.Substitute(substitution)
-			var candidates []InternalExecutableElement = func() []InternalExecutableElement {
-				if namedCandidates.Get(entry.Key) == nil {
-					namedCandidates.Put(entry.Key, []InternalExecutableElement{})
-				}
-				return namedCandidates.Get(entry.Key)
-			}()
-			candidates = append(candidates, candidate)
+			namedCandidates.Put(entry.Key, append(namedCandidates.Get(entry.Key), candidate)) // regen: re-apply (a list taken from `m[k] ??= []` and appended to is stored back)
 		}
 	}
 }
