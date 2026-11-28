@@ -230,6 +230,18 @@ func TestRunReportsNoTestsBeforeCheckingBuiltAssets(t *testing.T) {
 	}
 }
 
+func TestRunHandsOffWhenNamedPathHasNoTests(t *testing.T) {
+	root := t.TempDir()
+	if err := os.Mkdir(filepath.Join(root, "empty"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	_, err := Run(context.Background(), Options{Root: root, Paths: []string{"empty"}, Err: &strings.Builder{}})
+	var pre *PreflightError
+	if !errors.As(err, &pre) || !errors.Is(err, ErrNoTestsSelected) {
+		t.Fatalf("named empty directory = %v; want a preflight ErrNoTestsSelected", err)
+	}
+}
+
 func TestRunJobKeepsCompletedFileFailuresWhenRetryingMissingFiles(t *testing.T) {
 	first := strings.Join([]string{
 		suiteA, loadA, loadAok, groupA, t1A, t1Aok, t2A, errA, t2Afail,

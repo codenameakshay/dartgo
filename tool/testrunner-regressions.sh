@@ -550,12 +550,17 @@ if [[ $code -ne 64 ]] || ! grep -q 'handing the run to flutter test' "$work/hand
   bad "an unknown flag did not get flutter's own usage error (exit $code, expected 64)"
 fi
 
-echo "== explicitly named empty directory exits 79"
+echo "== explicitly named empty directory runs the default suite as stock does"
 mkdir -p "$fixture/test/emptydir"
-"$dg" test --no-pub -j "$JOBS" test/emptydir >"$work/emptydir.out" 2>"$work/emptydir.err"
+emptydir_files=$(ls "$fixture"/test/*_test.dart | wc -l | tr -d ' ')
+flutter test --no-pub -j "$JOBS" --file-reporter "json:$work/emptydir.stock.jsonl" test/emptydir >"$work/emptydir.stock.out" 2>&1
+stock_code=$?
+oom_guard "$stock_code" "empty named directory stock"
+"$dg" test --no-pub -j "$JOBS" --dartgo-results "$work/emptydir.tsv" test/emptydir >"$work/emptydir.out" 2>"$work/emptydir.err"
 code=$?
-if [[ $code -ne 79 ]] || grep -q 'running [0-9]* test files' "$work/emptydir.err"; then
-  bad "empty named directory exit $code, expected 79 without running tests"
+oom_guard "$code" "empty named directory runner"
+if [[ $code -ne $stock_code ]] || ! grep -q 'handing the run to flutter test' "$work/emptydir.err" || grep -q 'running [0-9]* test files' "$work/emptydir.err"; then
+  bad "empty named directory: runner exit $code, stock exit $stock_code; expected a hand-off with the same exit"
 fi
 
 echo "== compile error for a missing import"
