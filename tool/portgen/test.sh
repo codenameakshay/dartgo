@@ -29,12 +29,12 @@ mkdir -p "$rt"
   echo "package rt"
   echo "import ("
   for std in cmp fmt math reflect sort strconv strings sync hash/maphash sync/atomic regexp; do
-    if grep -q "\b${std##*/}\." test/runtime/ordered_test.go "runtime/portrt.go.txt"; then echo "	\"$std\""; fi
+    if grep -q "\b${std##*/}\." test/runtime/ordered_test.go.txt "runtime/portrt.go.txt"; then echo "	\"$std\""; fi
   done
   echo ")"
   grep -v '^package ' runtime/portrt.go.txt
 } >"$rt/portrt.go"
-cp test/runtime/ordered_test.go "$rt/ordered_test.go"
+cp test/runtime/ordered_test.go.txt "$rt/ordered_test.go"
 printf 'module rt\n\ngo 1.24\n' >"$rt/go.mod"
 if ! (cd "$rt" && go test -race ./... >"$tmp/rt.out" 2>&1); then echo "FAIL runtime tests"; head -40 "$tmp/rt.out"; fail=1; fi
 if [ "$fail" = 0 ]; then echo "portgen: $n cases and the runtime tests passed"; fi
