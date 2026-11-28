@@ -3,6 +3,8 @@ package link
 import (
 	"os"
 	"path/filepath"
+	"runtime"
+	"strings"
 	"testing"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
@@ -63,5 +65,60 @@ func TestLinkProjectOneClass(t *testing.T) {
 	}
 	if res.Libraries["dart:core"] == nil || res.Libraries["dart:async"] == nil {
 		t.Fatal("dart:core and dart:async not linked")
+	}
+}
+
+func projectFromSources(t *testing.T, sources map[string]string, roots ...string) *libgraph.Graph {
+	t.Helper()
+	sdk := testSDK(t)
+	dir := t.TempDir()
+	for name, source := range sources {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(source), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for i, root := range roots {
+		roots[i] = filepath.Join(dir, root)
+	}
+	g := libgraph.New(libgraph.NewContext(project.Locate(dir)[0], sdk, nil))
+	g.Discover(roots)
+	var libs []*libgraph.File
+	for _, root := range roots {
+		libs = append(libs, g.Add(root))
+	}
+	g.ComputeCycles(libs)
+	return g
+}
+
+func TestLinkProjectParallelImportedTypes(t *testing.T) {
+	previous := runtime.GOMAXPROCS(4)
+	t.Cleanup(func() { runtime.GOMAXPROCS(previous) })
+	g := projectFromSources(t, map[string]string{
+		"shared.dart": "class Base<T> {} typedef Alias = int; mixin M<T> on Base<T> {}",
+		"export.dart": "export 'shared.dart';",
+		"a.dart":      "import 'export.dart' as p; class A extends p.Base<int> with p.M { p.Alias get item => 1; }",
+		"b.dart":      "import 'export.dart' as p; class B extends p.Base<String> with p.M { p.Alias get item => 1; }",
+	}, "a.dart", "b.dart")
+	res, err := LinkProject(g, parseLink)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for uri, lib := range res.Libraries {
+		var want string
+		switch {
+		case strings.HasSuffix(uri, "/a.dart"):
+			want = "M<int>"
+		case strings.HasSuffix(uri, "/b.dart"):
+			want = "M<String>"
+		default:
+			continue
+		}
+		c := lib.Classes()[0]
+		if ms := c.Mixins(); len(ms) != 1 || ms[0].GetDisplayString(false, false) != want {
+			t.Fatalf("%s: mixins = %v, want %s", uri, ms, want)
+		}
+		if got := c.Getters()[0].ReturnType().GetDisplayString(false, false); got != "int" {
+			t.Fatalf("%s: getter type = %s, want int", uri, got)
+		}
 	}
 }

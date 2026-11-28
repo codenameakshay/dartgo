@@ -117,7 +117,9 @@ func (this *namedTypeBuilderObj) Build() TypeImpl {
 		var aliasedType TypeImpl = this.self._getAliasedType(element.(TypeAliasElementImpl))
 		var parameters []TypeParameterElementImpl = rtConvSlice[TypeParameterElementImpl, TypeParameterElement](element.(TypeAliasElementImpl).TypeParameters())
 		var arguments []TypeImpl = this.self._buildArguments(rtConvSlice[TypeParameterElement, TypeParameterElementImpl](parameters))
-		element.(TypeAliasElementImpl).SetAliasedType(aliasedType)
+		if this.f_linker.IsLinkingElement(element) {
+			element.(TypeAliasElementImpl).SetAliasedType(aliasedType)
+		}
 		this.f__type = element.(TypeAliasElementImpl).InstantiateImpl(this.f_nullabilitySuffix, arguments)
 	} else if rtIs[NeverElementImpl](element) {
 		this.f__type = NeverTypeImpl_instance.WithNullability(this.f_nullabilitySuffix).(NeverTypeImpl)
