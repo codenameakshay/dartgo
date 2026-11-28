@@ -2,9 +2,11 @@ package project
 
 import (
 	"fmt"
+	"reflect"
 	"regexp"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 )
 
 // NodeKind is the kind of a YAML node.
@@ -96,11 +98,14 @@ func ParseYAML(src string) (any, error) {
 }
 
 // ParseYAMLNode reads block maps and block lists nested by indentation (a list may
-// sit at its key's indent), `- key: v` list items, flow lists and maps of scalars,
+// sit at its key's indent), `- key: v` list items, flow lists and maps,
 // quoted and plain scalars, comments and `|`/`>` block scalars. Anchors on block
 // values and aliases are supported. Not supported: tags, multi-line plain or quoted
 // scalars, merge keys and multiple documents.
 func ParseYAMLNode(src string) (*Node, error) {
+	if !utf8.ValidString(src) {
+		return nil, fmt.Errorf("invalid UTF-8 in YAML")
+	}
 	src = strings.TrimPrefix(src, "\ufeff")
 	src = strings.ReplaceAll(strings.ReplaceAll(src, "\r\n", "\n"), "\r", "\n")
 	var lines []*yline
@@ -227,7 +232,9 @@ func (p *yparser) value(indent int, text string, allowSameIndentSeq bool) (*Node
 	case text == "":
 		v, err = p.child(indent, allowSameIndentSeq)
 	case text[0] == '|' || text[0] == '>':
-		v = scalarNode(p.blockScalar(indent, text[0] == '|'))
+		v = scalarNode(p.blockScalar(indent, text))
+	case text[0] == '[' || text[0] == '{':
+		v, err = p.flowValue(text)
 	default:
 		v, err = p.scalar(text)
 	}
@@ -238,6 +245,49 @@ func (p *yparser) value(indent int, text string, allowSameIndentSeq bool) (*Node
 		p.anchors[anchor] = v
 	}
 	return v, err
+}
+
+func (p *yparser) flowValue(text string) (*Node, error) {
+	var b strings.Builder
+	depth := 0
+	var quote byte
+	for {
+		for i := 0; i < len(text); i++ {
+			c := text[i]
+			switch {
+			case quote == '"' && c == '\\':
+				i++
+			case quote != 0:
+				if c == quote {
+					quote = 0
+				}
+			case (c == '"' || c == '\'') && (i == 0 || strings.ContainsRune(" \t[{,:", rune(text[i-1]))):
+				quote = c
+			case c == '[' || c == '{':
+				depth++
+			case c == ']' || c == '}':
+				depth--
+			}
+		}
+		b.WriteString(text)
+		if depth <= 0 || p.i >= len(p.lines) {
+			return p.scalar(b.String())
+		}
+		b.WriteByte(' ')
+		text = p.lines[p.i].text
+		p.i++
+	}
+}
+
+func (n *Node) addEntry(key, value *Node) error {
+	for _, existing := range n.Keys {
+		if reflect.DeepEqual(key, existing) {
+			return fmt.Errorf("duplicate YAML mapping key")
+		}
+	}
+	n.Keys = append(n.Keys, key)
+	n.Vals = append(n.Vals, value)
+	return nil
 }
 
 func (p *yparser) mapping(indent int) (*Node, error) {
@@ -258,17 +308,8 @@ func (p *yparser) mapping(indent int) (*Node, error) {
 		if err != nil {
 			return nil, fmt.Errorf("line %d: %w", l.no, err)
 		}
-		replaced := false
-		for j, existing := range m.Keys {
-			if fmt.Sprint(existing.Value) == fmt.Sprint(k.Value) {
-				m.Vals[j] = v
-				replaced = true
-				break
-			}
-		}
-		if !replaced {
-			m.Keys = append(m.Keys, k)
-			m.Vals = append(m.Vals, v)
+		if err := m.addEntry(k, v); err != nil {
+			return nil, fmt.Errorf("line %d: %w", l.no, err)
 		}
 	}
 	if p.i < len(p.lines) && p.lines[p.i].indent > indent {
@@ -277,16 +318,21 @@ func (p *yparser) mapping(indent int) (*Node, error) {
 	return m, nil
 }
 
-func (p *yparser) blockScalar(indent int, literal bool) string {
+func (p *yparser) blockScalar(indent int, header string) string {
 	var parts []string
 	for p.i < len(p.lines) && p.lines[p.i].indent > indent {
 		parts = append(parts, p.lines[p.i].text)
 		p.i++
 	}
-	if literal {
-		return strings.Join(parts, "\n") + "\n"
+	sep := " "
+	if header[0] == '|' {
+		sep = "\n"
 	}
-	return strings.Join(parts, " ") + "\n"
+	s := strings.Join(parts, sep)
+	if len(parts) > 0 && !strings.Contains(header[1:], "-") {
+		s += "\n"
+	}
+	return s
 }
 
 func (p *yparser) seq(indent int) (*Node, error) {
@@ -409,6 +455,7 @@ func (p *yparser) flow(s string, pos *int) (*Node, error) {
 			return p.flow(s, pos)
 		}
 		start := *pos
+		quoted := start < len(s) && (s[start] == '"' || s[start] == '\'')
 		var quote byte
 		for *pos < len(s) {
 			c := s[*pos]
@@ -420,7 +467,7 @@ func (p *yparser) flow(s string, pos *int) (*Node, error) {
 				}
 			} else if (c == '"' || c == '\'') && *pos == start {
 				quote = c
-			} else if strings.IndexByte(stop, c) >= 0 && (c != ':' || *pos+1 == len(s) || s[*pos+1] == ' ') {
+			} else if strings.IndexByte(stop, c) >= 0 && (c != ':' || quoted || *pos+1 == len(s) || strings.ContainsRune(" \t,}", rune(s[*pos+1]))) {
 				break
 			}
 			*pos++
@@ -460,17 +507,8 @@ func (p *yparser) flow(s string, pos *int) (*Node, error) {
 					return nil, err
 				}
 			}
-			replaced := false
-			for j, existing := range m.Keys {
-				if fmt.Sprint(existing.Value) == fmt.Sprint(v.Value) {
-					m.Vals[j] = val
-					replaced = true
-					break
-				}
-			}
-			if !replaced {
-				m.Keys = append(m.Keys, v)
-				m.Vals = append(m.Vals, val)
+			if err := m.addEntry(v, val); err != nil {
+				return nil, err
 			}
 		} else {
 			list.List = append(list.List, v)
@@ -478,6 +516,8 @@ func (p *yparser) flow(s string, pos *int) (*Node, error) {
 		skip()
 		if *pos < len(s) && s[*pos] == ',' {
 			*pos++
+		} else if *pos < len(s) && s[*pos] != closer {
+			return nil, fmt.Errorf("expected comma or end of flow collection")
 		}
 	}
 	if open == '{' {
