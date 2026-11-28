@@ -865,7 +865,7 @@ func (m *rtHashMap[K, V]) Get(k K) V {
 
 func (m *rtHashMap[K, V]) GetPtr(k K) *V {
 	if i := m.find(k); i >= 0 {
-		return &m.vals[i]
+		return rtPtr(m.vals[i])
 	}
 	return nil
 }
@@ -1358,7 +1358,7 @@ func (m *rtOrderedMap[K, V]) Get(k K) V {
 func (m *rtOrderedMap[K, V]) GetPtr(k K) *V {
 	if m != nil {
 		if i, ok := m.idx[k]; ok {
-			return &m.vals[i]
+			return rtPtr(m.vals[i])
 		}
 	}
 	return nil
