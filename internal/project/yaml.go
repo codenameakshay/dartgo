@@ -3,6 +3,7 @@ package project
 import (
 	"errors"
 	"fmt"
+	"hash/maphash"
 	"math"
 	"regexp"
 	"strconv"
@@ -28,6 +29,7 @@ type Node struct {
 	Keys  []*Node
 	Vals  []*Node
 	start yposition
+	hash  uint64
 }
 
 // ValueAt is the value of the entry whose key is the string key, or nil.
@@ -211,21 +213,59 @@ func ParseYAMLNode(src string) (*Node, error) {
 
 func scalarNode(v any) *Node { return &Node{Kind: ScalarNode, Value: v} }
 
-func (n *Node) addEntry(key, value *Node) error {
-	for _, existing := range n.Keys {
+func (n *Node) addEntry(index map[uint64][]*Node, key, value *Node) error {
+	hash := key.keyHash()
+	for _, existing := range index[hash] {
 		if yamlEqual(key, existing) {
 			return fmt.Errorf("duplicate mapping key")
 		}
 	}
+	index[hash] = append(index[hash], key)
 	n.Keys = append(n.Keys, key)
 	n.Vals = append(n.Vals, value)
 	return nil
+}
+
+var yamlKeySeed = maphash.MakeSeed()
+
+func (n *Node) keyHash() uint64 {
+	if n.hash != 0 {
+		return n.hash
+	}
+	const mix = 0x9e3779b185ebca87
+	switch n.Kind {
+	case ListNode:
+		n.hash = uint64(ListNode)
+		for _, child := range n.List {
+			n.hash = n.hash*mix ^ child.keyHash()
+		}
+	case MapNode:
+		n.hash = uint64(MapNode)
+		for i, key := range n.Keys {
+			kh := maphash.Comparable(yamlKeySeed, yamlMapEntryKey(key))
+			// Map equality does not depend on entry order.
+			n.hash += (kh*mix ^ n.Vals[i].keyHash()) * mix
+		}
+	default:
+		n.hash = maphash.Comparable(yamlKeySeed, yamlScalarKey(n.Value))
+	}
+	return n.hash
+}
+
+func yamlMapEntryKey(key *Node) any {
+	if key.Kind == ScalarNode {
+		return yamlScalarKey(key.Value)
+	}
+	return key
 }
 
 // yamlEqual is package:yaml's deepEquals on mapping keys. Inside a map, a key
 // that is a collection only matches the identical node, as Dart's
 // Map.containsKey compares with ==.
 func yamlEqual(a, b *Node) bool {
+	if a == b {
+		return true
+	}
 	if a.Kind != b.Kind {
 		return false
 	}
@@ -244,43 +284,32 @@ func yamlEqual(a, b *Node) bool {
 		if len(a.Keys) != len(b.Keys) {
 			return false
 		}
-	outer:
-		for i, ka := range a.Keys {
-			for j, kb := range b.Keys {
-				if ka == kb || (ka.Kind == ScalarNode && kb.Kind == ScalarNode && dartScalarEqual(ka.Value, kb.Value)) {
-					if !yamlEqual(a.Vals[i], b.Vals[j]) {
-						return false
-					}
-					continue outer
-				}
+		entries := make(map[any]*Node, len(b.Keys))
+		for i, key := range b.Keys {
+			entries[yamlMapEntryKey(key)] = b.Vals[i]
+		}
+		for i, key := range a.Keys {
+			if v, ok := entries[yamlMapEntryKey(key)]; !ok || !yamlEqual(a.Vals[i], v) {
+				return false
 			}
-			return false
 		}
 		return true
 	}
-	return dartScalarEqual(a.Value, b.Value)
+	return yamlScalarKey(a.Value) == yamlScalarKey(b.Value)
 }
 
-func dartScalarEqual(a, b any) bool {
-	switch x := a.(type) {
-	case int:
-		switch y := b.(type) {
-		case int:
-			return x == y
-		case float64:
-			return float64(x) == y
+func yamlScalarKey(value any) any {
+	if f, ok := value.(float64); ok {
+		if math.IsNaN(f) {
+			return struct{}{}
 		}
-		return false
-	case float64:
-		switch y := b.(type) {
-		case int:
-			return x == float64(y)
-		case float64:
-			return x == y || (math.IsNaN(x) && math.IsNaN(y))
+		if f >= -0x1p63 && f < 0x1p63 {
+			if i := int(f); float64(i) == f {
+				return i
+			}
 		}
-		return false
 	}
-	return a == b
+	return value
 }
 
 // resolvePlain is package:yaml's core-schema resolution of an untagged plain scalar.

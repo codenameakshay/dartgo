@@ -8,6 +8,7 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+	"time"
 )
 
 // TestYAMLFixtures compares the reader with package:yaml's loadYamlNode through
@@ -78,6 +79,47 @@ func TestYAMLDiagnosticLocations(t *testing.T) {
 		if _, err := ParseYAMLNode(tc.src); err == nil || err.Error() != tc.want {
 			t.Errorf("ParseYAMLNode(%q) error = %v, want %q", tc.src, err, tc.want)
 		}
+	}
+}
+
+func TestYAMLScalesAcrossWideMaps(t *testing.T) {
+	testYAMLScaling(t, 20_000, func(n int) string {
+		var src strings.Builder
+		for i := range n {
+			fmt.Fprintf(&src, "rule_%d: true\n", i)
+		}
+		return src.String()
+	}, func(node *Node, n int) {
+		if len(node.Keys) != n || node.ValueAt(fmt.Sprintf("rule_%d", n-1)).Value != true {
+			t.Fatalf("wide map did not retain %d rules", n)
+		}
+	})
+}
+
+func testYAMLScaling(t *testing.T, size int, input func(int) string, check func(*Node, int)) {
+	t.Helper()
+	parse := func(n int) time.Duration {
+		src := input(n)
+		start := time.Now()
+		node, err := ParseYAMLNode(src)
+		took := time.Since(start)
+		if err != nil {
+			t.Fatal(err)
+		}
+		check(node, n)
+		return took
+	}
+	small, large := parse(size/8), parse(size)
+	// Allow for noisy CI, but reject quadratic growth for eight times the input.
+	if large > max(750*time.Millisecond, 24*small) {
+		t.Fatalf("parse grew from %s to %s for 8x the input", small, large)
+	}
+}
+
+func TestYAMLDoesNotRoundLargeIntegerKeys(t *testing.T) {
+	n, err := ParseYAMLNode("9007199254740993: int\n9007199254740992.0: double\n")
+	if err != nil || len(n.Keys) != 2 {
+		t.Fatalf("distinct numeric keys were rejected: %v", err)
 	}
 }
 
