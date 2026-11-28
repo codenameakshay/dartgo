@@ -1,0 +1,39 @@
+package exhaustive
+
+import "testing"
+
+// The expected texts were produced by running the Dart implementation on the
+// same environment (test_helper.dart nonExhaustivenessToText).
+func TestWitnessText(t *testing.T) {
+	env := newTestEnv()
+	a := env.createClass("A", sealed())
+	b := env.createClass("B", inherits(a))
+	c := env.createClass("C", inherits(a))
+	r := env.createRecordType(F("x", a), F("y", a))
+	k := env.createClass("K", withFields(F("f", a)))
+
+	for _, tc := range []struct {
+		name  string
+		typ   StaticType
+		cases []any
+		want  string
+	}{
+		{"sealed missing subtype", a, []any{b}, "non-exhaustive:C()"},
+		{"empty switch lists every subtype", a, []any{}, "non-exhaustive:B();C()"},
+		{"nullable missing null", a.Nullable(), []any{b, c}, "non-exhaustive:null"},
+		{"record field", r, []any{ty(r, F("x", b))}, "non-exhaustive:(x: C(), y: _)"},
+		{"record nested", r, []any{ty(r, F("x", b), F("y", b)), ty(r, F("x", c))}, "non-exhaustive:(x: B(), y: C())"},
+		{"object field", k, []any{ty(k, F("f", b))}, "non-exhaustive:K(f: C())"},
+		{"nullable object", k.Nullable(), []any{ty(k, F("f", a))}, "non-exhaustive:null"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			n := ComputeExhaustiveness(env, tc.typ, make([]bool, len(tc.cases)), parseSpaces(tc.cases), nil)
+			if n == nil {
+				t.Fatalf("exhaustive, want %q", tc.want)
+			}
+			if got := NonExhaustivenessToText(n); got != tc.want {
+				t.Errorf("got %q, want %q", got, tc.want)
+			}
+		})
+	}
+}
