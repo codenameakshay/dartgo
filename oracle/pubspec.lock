@@ -15,6 +15,14 @@ packages:
       relative: false
     source: path
     version: "14.1.0-dev"
+  args:
+    dependency: transitive
+    description:
+      name: args
+      sha256: d0481093c50b1da8910eb0bb301626d4d8eb7284aa739614d2b394ee09e3ea04
+      url: "https://pub.dev"
+    source: hosted
+    version: "2.7.0"
   async:
     dependency: transitive
     description:
@@ -47,6 +55,13 @@ packages:
       url: "https://pub.dev"
     source: hosted
     version: "3.0.8"
+  dart_style:
+    dependency: "direct main"
+    description:
+      path: "/Users/codenameakshay/.cache/dartgo/dart_style"
+      relative: false
+    source: path
+    version: "3.1.13-wip"
   file:
     dependency: transitive
     description:

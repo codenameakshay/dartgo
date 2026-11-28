@@ -1,6 +1,8 @@
 #!/bin/sh
 # Compare the Go port with the official Dart code on every .dart file under each root.
-# usage: tool/conformance.sh [tokens|parse|ast|astprops] <root>...
+# usage: tool/conformance.sh [tokens|parse|ast|astprops|format|format120] <root>...
+# format and format120 compare dart_style output at page width 80 and 120 with
+# `dartgo fmtref`.
 # tokens (the default) compares scanner output, parse compares parser events,
 # ast compares the syntax tree, its comments and the diagnostics, astprops also the
 # bool and literal properties of every node.
@@ -11,10 +13,16 @@ set -eu
 cd "$(dirname "$0")/.."
 mode=tokens
 case "${1:-}" in
-  tokens|parse|ast|astprops) mode=$1; shift ;;
+  tokens|parse|ast|astprops|format|format120) mode=$1; shift ;;
 esac
 mkdir -p out
-if [ "$mode" = ast ] || [ "$mode" = astprops ]; then
+width=
+if [ "$mode" = format ] || [ "$mode" = format120 ]; then
+  width=80
+  [ "$mode" = format120 ] && width=120
+  oracle=out/oracle-format
+  [ "$oracle" -nt oracle/bin/format.dart ] || (cd oracle && dart pub get --offline >/dev/null && dart compile exe bin/format.dart -o "../$oracle" >/dev/null)
+elif [ "$mode" = ast ] || [ "$mode" = astprops ]; then
   oracle=out/oracle-$mode
   [ "$oracle" -nt oracle/bin/$mode.dart ] && [ "$oracle" -nt oracle/lib/ast_dump.dart ] && [ "$oracle" -nt oracle/lib/props_g.dart ] || (cd oracle && dart pub get --offline >/dev/null && dart compile exe "bin/$mode.dart" -o "../$oracle" >/dev/null)
 elif [ "$mode" = parse ]; then
@@ -28,8 +36,13 @@ go build -o out/dartgo ./cmd/dartgo
 rc=0
 check() {
   root=$1
-  "$oracle" hash "$root" > out/want.txt
-  out/dartgo "$mode" hash "$root" > out/got.txt
+  if [ -n "$width" ]; then
+    "$oracle" hash "$root" "$width" > out/want.txt
+    out/dartgo fmtref hash "$root" "$width" > out/got.txt
+  else
+    "$oracle" hash "$root" > out/want.txt
+    out/dartgo "$mode" hash "$root" > out/got.txt
+  fi
   files=$(wc -l < out/want.txt | tr -d ' ')
   if cmp -s out/want.txt out/got.txt; then
     echo "$root: $files files, 0 differ"

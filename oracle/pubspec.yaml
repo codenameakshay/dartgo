@@ -7,7 +7,10 @@ dependencies:
   _fe_analyzer_shared: 104.0.0
   analyzer: 14.1.0-dev
   crypto: ^3.0.0
+  dart_style: 3.1.13
 dependency_overrides:
+  dart_style:
+    path: /Users/codenameakshay/.cache/dartgo/dart_style
   _fe_analyzer_shared:
     path: /Users/codenameakshay/.cache/dartgo/sdk/pkg/_fe_analyzer_shared
   analyzer:
