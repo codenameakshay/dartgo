@@ -36,8 +36,11 @@ func (m *ConstraintMap[V]) Get(k SharedTypeParameter) V {
 }
 
 func (m *ConstraintMap[V]) Has(k SharedTypeParameter) bool {
+	if m == nil {
+		return false
+	}
 	_, ok := m.index[k]
-	return m != nil && ok
+	return ok
 }
 
 func (m *ConstraintMap[V]) Len() int {

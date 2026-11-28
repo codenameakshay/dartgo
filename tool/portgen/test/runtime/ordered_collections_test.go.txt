@@ -1,0 +1,14 @@
+package rt
+
+import (
+	"reflect"
+	"testing"
+)
+
+func TestTranslatedOrderEscapes(t *testing.T) {
+	for _, got := range [][]int{OrderThroughAlias(), OrderThroughArgument()} {
+		if !reflect.DeepEqual(got, []int{3, 1, 2}) {
+			t.Fatalf("escaped table order = %v, want [3 1 2]", got)
+		}
+	}
+}

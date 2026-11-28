@@ -158,7 +158,7 @@ func (this *errorDetectionHelpersObj) GetImplicitCallMethod(type_ DartType, cont
 		}
 	}
 	if this.self.TypeSystem().AcceptsFunctionType(context) && rtIs[InterfaceType](type_) && type_.(InterfaceType).NullabilitySuffix() != NullabilitySuffix_question {
-		return rtAsNil[InternalMethodElement](this.self.Inheritance().GetMember3(type_.(InterfaceType), NewName_forLibrary(type_.(InterfaceType).Element().(InterfaceElement).Library(), MethodElement_CALL_METHOD_NAME), false, -1, false))
+		return rtTryCast[InternalMethodElement](this.self.Inheritance().GetMember3(type_.(InterfaceType), NewName_forLibrary(type_.(InterfaceType).Element().(InterfaceElement).Library(), MethodElement_CALL_METHOD_NAME), false, -1, false))
 	} else {
 		return nil
 	}

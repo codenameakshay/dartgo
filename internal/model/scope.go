@@ -4,6 +4,7 @@ package model
 
 import (
 	"strings"
+	"sync/atomic"
 )
 
 type ConstructorInitializerScope interface {
@@ -574,12 +575,10 @@ type LibraryFragmentScope interface {
 	NoPrefixScope() PrefixScope
 	_prefixElements() *rtOrderedMap[string, PrefixElementImpl]
 	_importedLibrariesContributingExtensions() []LibraryElementImpl
-	_extensions() []ExtensionElement
 	_importsTracking() ImportsTracking
 	AccessibleExtensions() []ExtensionElement
 	ImportedLibrariesContributingExtensions() []LibraryElementImpl
 	set_importedLibrariesContributingExtensions(v []LibraryElementImpl)
-	set_extensions(v []ExtensionElement)
 	set_importsTracking(v ImportsTracking)
 	set_prefixElements(v *rtOrderedMap[string, PrefixElementImpl])
 	is_LibraryFragmentScope()
@@ -591,10 +590,10 @@ type libraryFragmentScopeObj struct {
 	f_noPrefixScope                              PrefixScope
 	f__prefixElements                            *rtOrderedMap[string, PrefixElementImpl]
 	f__importedLibrariesContributingExtensions   []LibraryElementImpl
-	f__extensions                                []ExtensionElement
 	f__importsTracking                           ImportsTracking
 	lz_LibraryFragmentScope                      rtLazyLock
 	lzd__importedLibrariesContributingExtensions rtLazyDone
+	extensionsF                                  atomic.Pointer[[]ExtensionElement]
 }
 
 func (this *libraryFragmentScopeObj) is_LibraryFragmentScope()      {}
@@ -616,11 +615,6 @@ func (this *libraryFragmentScopeObj) set_importedLibrariesContributingExtensions
 	rtAssertMutable(this.self)
 	this.lzd__importedLibrariesContributingExtensions.Store(false)
 	this.f__importedLibrariesContributingExtensions = v
-}
-func (this *libraryFragmentScopeObj) _extensions() []ExtensionElement { return this.f__extensions }
-func (this *libraryFragmentScopeObj) set_extensions(v []ExtensionElement) {
-	rtAssertMutable(this.self)
-	this.f__extensions = v
 }
 func (this *libraryFragmentScopeObj) _importsTracking() ImportsTracking {
 	return this.f__importsTracking
@@ -667,52 +661,6 @@ func NewLibraryFragmentScope_(fragment LibraryFragmentImpl, noPrefixScope Prefix
 	o := &libraryFragmentScopeObj{}
 	init_LibraryFragmentScope_(o, o, fragment, noPrefixScope, parent)
 	return o
-}
-
-func (this *libraryFragmentScopeObj) AccessibleExtensions() []ExtensionElement {
-	{
-		_s397 := this.f__extensions
-		_ = _s397
-		if _s397 != nil {
-			var extensions []ExtensionElement = _s397
-			return extensions
-		}
-	}
-
-	return func() []ExtensionElement {
-		_v398 := rtCopy(func() *rtOrderedSet[ExtensionElement] {
-			_m399 := rtNewOrderedSet[ExtensionElement]()
-			for _, _x := range this.f_fragment.Library().LibraryDeclarations().Extensions() {
-				_m399.Add(_x)
-			}
-			for _, _x := range this.f_noPrefixScope._extensions().Items() {
-				_m399.Add(_x)
-			}
-			for _, prefix := range this.f__prefixElements.Values() {
-				for _, _x := range prefix.Scope().(PrefixScope)._extensions().Items() {
-					_m399.Add(_x)
-				}
-			}
-			if func() []ExtensionElement {
-				if _t400 := this.f_parent; _t400 != nil {
-					return _t400.AccessibleExtensions()
-				}
-				return nil
-			}() != nil {
-				for _, _x := range func() []ExtensionElement {
-					if _t400 := this.f_parent; _t400 != nil {
-						return _t400.AccessibleExtensions()
-					}
-					return nil
-				}() {
-					_m399.Add(_x)
-				}
-			}
-			return _m399
-		}().Items())
-		this.f__extensions = _v398
-		return _v398
-	}()
 }
 
 func (this *libraryFragmentScopeObj) ImportedLibrariesContributingExtensions() []LibraryElementImpl {

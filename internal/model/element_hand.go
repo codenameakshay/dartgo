@@ -319,6 +319,21 @@ func (this *inheritanceManager3Obj) RemoveOfLibraries(uriSet *rtOrderedSet[strin
 	}
 }
 
+func (this *inheritanceManager3Obj) GetInheritedMap(element InterfaceElement) *rtHashMap[Name, InternalExecutableElement] {
+	el := element.(InterfaceElementImpl)
+	iface := this.self.GetInterface(el).(*interfaceObj)
+	iface.inheritedOnce.Do(func() {
+		m := rtNewHashMap[Name, InternalExecutableElement]()
+		candidates := iface.Overridden()
+		if _, ok := el.(ExtensionTypeElementImpl); ok {
+			candidates = iface.Redeclared()
+		}
+		this.self._findMostSpecificFromNamedCandidates(el, m, candidates)
+		iface.SetInheritedMap(m)
+	})
+	return iface.InheritedMap()
+}
+
 func (this *inheritanceManager3Obj) _getInterface(element InterfaceElement) Interface {
 	el := element.(InterfaceElementImpl)
 	cache := el.(imCached).imCache()

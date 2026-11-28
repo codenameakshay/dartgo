@@ -471,21 +471,23 @@ extension SemExpr on Sem {
   String index(IndexExpression e) {
     final t = e.realTarget;
     final tt = t.staticType;
-    final tgt = expr(t);
-    final idx = expr(e.index);
+    final guarded = e.isNullAware || shortCircuits(t);
+    final target = expr(t);
+    final tgt = guarded ? fresh('_t') : target;
     final el = e.element;
     String r;
     if (el is MethodElement && el.enclosingElement is ExtensionElement) {
-      r = '${extFn(el.enclosingElement as ExtensionElement, '[]')}($tgt, $idx)';
+      r = '${extFn(el.enclosingElement as ExtensionElement, '[]')}($tgt, ${expr(e.index)})';
     } else if (tt is InterfaceType && isCore(tt.element)) {
       r = coreIndex(tgt, tt, e);
     } else if (tt is InterfaceType || tt is RecordType) {
-      r = '$tgt.OpIndex($idx)';
+      r = '$tgt.OpIndex(${expr(e.index)})';
     } else {
-      r = '$tgt[$idx]';
+      r = '$tgt[${expr(e.index)}]';
     }
-    if (e.isNullAware) {
-      return 'func() ${goType(e.staticType)} { if _t := $tgt; _t != nil { return ${r.replaceFirst(tgt, '_t')} }; return ${zeroOf(e.staticType)} }()';
+    if (guarded) {
+      if (!isCoreNamed(tt, 'Map')) r = nullSafeResult(r, e.staticType, el);
+      return 'func() ${goType(e.staticType)} { if $tgt := $target; ${tgtNilTest(tgt, tt)} { return $r }; return ${zeroOf(e.staticType)} }()';
     }
     return r;
   }

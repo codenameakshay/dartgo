@@ -7,6 +7,51 @@ type substBox struct{ s MapSubstitution }
 
 type typeBox struct{ t TypeImpl }
 
+func (this *libraryFragmentScopeObj) AccessibleExtensions() []ExtensionElement {
+	if cached := this.extensionsF.Load(); cached != nil {
+		return *cached
+	}
+	extensions := rtNewOrderedSet[ExtensionElement]()
+	extensions.AddAll(this.f_fragment.Library().LibraryDeclarations().Extensions())
+	extensions.AddAll(this.f_noPrefixScope._extensions().Items())
+	for _, prefix := range this.f__prefixElements.Values() {
+		extensions.AddAll(prefix.Scope().(PrefixScope)._extensions().Items())
+	}
+	if this.f_parent != nil {
+		extensions.AddAll(this.f_parent.AccessibleExtensions())
+	}
+	result := extensions.Items()
+	this.extensionsF.CompareAndSwap(nil, &result)
+	return *this.extensionsF.Load()
+}
+
+func (this *interfaceElementImplObj) ThisType() DartType {
+	if b := this.thisTypeF.Load(); b != nil {
+		return b.t
+	}
+	params := this.self.TypeParameters()
+	args := make([]TypeImpl, len(params))
+	for i, param := range params {
+		args[i] = param.Instantiate(NullabilitySuffix_none).(TypeImpl)
+	}
+	t := this.self.InstantiateImpl(NullabilitySuffix_none, args)
+	this.thisTypeF.CompareAndSwap(nil, &typeBox{t})
+	return this.thisTypeF.Load().t
+}
+
+func (this *interfaceElementImplObj) InstantiateImpl(suffix NullabilitySuffix, args []TypeImpl) InterfaceTypeImpl {
+	if len(args) != 0 || suffix == NullabilitySuffix_star {
+		return NewInterfaceTypeImpl(nil, this.self, suffix, args)
+	}
+	slot := &this.instancesF[suffix]
+	if b := slot.Load(); b != nil {
+		return b.t.(InterfaceTypeImpl)
+	}
+	t := NewInterfaceTypeImpl(nil, this.self, suffix, args)
+	slot.CompareAndSwap(nil, &typeBox{t})
+	return slot.Load().t.(InterfaceTypeImpl)
+}
+
 type substCached interface {
 	substCache() *atomic.Pointer[substBox]
 }

@@ -1,6 +1,7 @@
 #!/bin/sh
 # Regression test for the semantic translator: each tool/portgen/test/cases/<feature>.dart is translated and
-# compared with tool/portgen/test/expected/<feature>.go.txt. UPDATE=1 rewrites the expected files.
+# compared with tool/portgen/test/expected/<feature>.go.txt. Pass case names to
+# limit the translation checks. UPDATE=1 rewrites the expected files.
 set -eu
 export PATH=/opt/homebrew/bin:$PATH
 repo=$(cd "$(dirname "$0")/../.." && pwd)
@@ -10,7 +11,11 @@ fail=0
 n=0
 tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
-for f in test/cases/*.dart; do
+rt="$tmp/rt"
+mkdir -p "$rt"
+if [ "$#" -eq 0 ]; then set -- test/cases/*.dart; fi
+for f do
+  case "$f" in test/cases/*.dart) ;; *) f="test/cases/$f.dart" ;; esac
   name=$(basename "$f" .dart)
   n=$((n + 1))
   dart run bin/trsem.dart "$repo" --file "$f" "$tmp/$name.go.txt" 2>"$tmp/$name.err" || { echo "FAIL $name: translator crashed"; cat "$tmp/$name.err"; fail=1; continue; }
@@ -21,14 +26,16 @@ for f in test/cases/*.dart; do
     head -40 "$tmp/$name.diff"
     fail=1
   fi
+  if [ -f "test/runtime/${name}_test.go.txt" ]; then
+    sed 's/^package fixture$/package rt/' "$tmp/$name.go.txt" >"$rt/$name.go"
+    cp "test/runtime/${name}_test.go.txt" "$rt/${name}_test.go"
+  fi
 done
 # The runtime's ordered tables are Go code: build portrt.go.txt with the runtime tests in a scratch module.
-rt="$tmp/rt"
-mkdir -p "$rt"
 {
   echo "package rt"
   echo "import ("
-  for std in cmp fmt math reflect sort strconv strings sync hash/maphash sync/atomic regexp; do
+  for std in cmp fmt math reflect sort strconv strings sync hash/maphash sync/atomic regexp unicode/utf8; do
     if grep -q "\b${std##*/}\." test/runtime/ordered_test.go.txt "runtime/portrt.go.txt"; then echo "	\"$std\""; fi
   done
   echo ")"
