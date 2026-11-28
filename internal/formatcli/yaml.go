@@ -14,8 +14,10 @@ import (
 // int, float64, bool or nil. Not supported: anchors, tags, multi-line plain or quoted
 // scalars, merge keys and multiple documents.
 func parseYAML(src string) (any, error) {
+	src = strings.TrimPrefix(src, "\ufeff")
+	src = strings.ReplaceAll(strings.ReplaceAll(src, "\r\n", "\n"), "\r", "\n")
 	var lines []*yline
-	for n, raw := range strings.Split(strings.ReplaceAll(src, "\r\n", "\n"), "\n") {
+	for n, raw := range strings.Split(src, "\n") {
 		text := strings.TrimRight(stripComment(raw), " \t")
 		trimmed := strings.TrimLeft(text, " ")
 		if trimmed == "" || text == "---" || text == "..." {
