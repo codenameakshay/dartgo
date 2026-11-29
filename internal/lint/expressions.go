@@ -59,7 +59,7 @@ func init() {
 	})
 	defineNode(codeUnnecessaryToListInSpreads, func(c *context, n *ast.SpreadElement) {
 		if e, ok := n.Expression().(*ast.MethodInvocation); ok && e.MethodName().Name() == "toList" {
-			if t := e.Target(); t != nil && implements(t.StaticType(), "Iterable", "dart:core") {
+			if t := e.Target(); t != nil && implementsInterface(t.StaticType(), "Iterable", "dart.core") {
 				c.report(codeUnnecessaryToListInSpreads, e.MethodName())
 			}
 		}

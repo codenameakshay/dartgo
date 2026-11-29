@@ -51,21 +51,42 @@ func elementIs(e model.Element, name, uri string) bool {
 }
 
 func implements(t model.DartType, name, uri string) bool {
+	return hasInterface(t, func(e model.Element) bool { return elementIs(e, name, uri) })
+}
+
+func elementInNamedLibrary(e model.Element, name, library string) bool {
+	return e != nil && e.Name() != nil && *e.Name() == name && e.Library() != nil && e.Library().Name() != nil && *e.Library().Name() == library
+}
+
+// implementsInterface mirrors the linter's typeForInterfaceCheck and isSameAs.
+func implementsInterface(t model.DartType, name, library string) bool {
+	for {
+		p, ok := t.(model.TypeParameterType)
+		if !ok {
+			break
+		}
+		t = p.Bound()
+	}
 	if t == nil {
 		return false
 	}
-	switch t := t.(type) {
-	case model.InterfaceType:
-		if elementIs(t.Element(), name, uri) {
+	return hasInterface(t.ExtensionTypeErasure(), func(e model.Element) bool {
+		return elementInNamedLibrary(e, name, library)
+	})
+}
+
+func hasInterface(t model.DartType, match func(model.Element) bool) bool {
+	it, ok := t.(model.InterfaceType)
+	if !ok {
+		return false
+	}
+	if match(it.Element()) {
+		return true
+	}
+	for _, super := range it.Element().(model.InterfaceElement).AllSupertypes() {
+		if match(super.Element()) {
 			return true
 		}
-		for _, super := range t.AllSupertypes() {
-			if elementIs(super.Element(), name, uri) {
-				return true
-			}
-		}
-	case model.TypeParameterType:
-		return implements(t.Bound(), name, uri)
 	}
 	return false
 }

@@ -77,6 +77,9 @@ func (m *mountedTracker) visit(n ast.Node) mountState {
 	case *ast.ForElement:
 		return m.loop(n.ForLoopParts(), n.Body())
 	case *ast.DoStatement:
+		if m.ref == n.Condition() {
+			return m.anyAsync(n.Body())
+		}
 		return m.anyAsync(n.Condition(), n.Body())
 	case *ast.WhileStatement:
 		if m.visit(n.Condition()) == asyncGap || m.visit(n.Body()) == asyncGap {

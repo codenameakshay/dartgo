@@ -1,12 +1,12 @@
 package lint
 
 import (
-	"path/filepath"
 	"slices"
 	"strings"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/model"
+	"github.com/codenameakshay/dartgo/internal/project"
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
@@ -71,10 +71,9 @@ func buildContextGetter(e ast.Expression) model.Element {
 }
 
 func checkBuildContextUse(c *context, n ast.Expression) {
-	if f := c.library.Files[0].State; f != nil && f.Package != nil {
-		if rel, err := filepath.Rel(f.Package.Root, f.Path); err == nil && strings.HasPrefix(filepath.ToSlash(rel), "test/") {
-			return
-		}
+	if f := c.library.Files[0].State; f != nil && f.Package != nil &&
+		project.InTestDirectory(f.Package.Root, f.Package.Name, f.Path) {
+		return
 	}
 	mounted := buildContextGetter(n)
 	if mounted == nil {
@@ -154,7 +153,7 @@ func protectedContextCallback(fn *ast.FunctionExpression) bool {
 	case *ast.InstanceCreationExpression:
 		if t := n.StaticType(); t != nil && t.Element() != nil {
 			e := t.Element()
-			if name := e.Name(); name != nil && e.Library().Uri() == "dart:async" {
+			if name := e.Name(); name != nil && e.Library() != nil && e.Library().Name() != nil && *e.Library().Name() == "dart.async" {
 				ctor := "new"
 				if id := n.ConstructorName().Name(); id != nil {
 					ctor = id.Name()

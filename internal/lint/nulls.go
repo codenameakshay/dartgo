@@ -164,11 +164,12 @@ func nullCheckExpectedType(n *ast.PostfixExpression, allowPromotable bool) model
 		}
 		node = wrapper
 	}
-	_, awaited := node.Parent().(*ast.AwaitExpression)
+	parent := node.Parent()
+	_, awaited := parent.(*ast.AwaitExpression)
 	if awaited {
-		node = node.Parent()
+		parent = parent.Parent()
 	}
-	switch p := node.Parent().(type) {
+	switch p := parent.(type) {
 	case *ast.ReturnStatement, *ast.ExpressionFunctionBody, *ast.YieldStatement:
 		f := ancestor[*ast.FunctionExpression](p)
 		if f == nil {
@@ -240,10 +241,10 @@ func nullCheckExpectedType(n *ast.PostfixExpression, allowPromotable bool) model
 			break
 		}
 	}
-	if named, ok := node.Parent().(*ast.NamedArgument); ok {
-		node = named
+	if named, ok := parent.(*ast.NamedArgument); ok {
+		node, parent = named, named.Parent()
 	}
-	if args, ok := node.Parent().(*ast.ArgumentList); ok {
+	if args, ok := parent.(*ast.ArgumentList); ok {
 		switch call := args.Parent().(type) {
 		case *ast.InstanceCreationExpression:
 			if ctor := call.ConstructorName().Element(); ctor != nil && ctor.ReturnType().IsDartAsyncFuture() &&
