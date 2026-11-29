@@ -77,6 +77,37 @@ func TestAnalyzeHandsOffBeforeRequiredPubGet(t *testing.T) {
 	}
 }
 
+func TestAnalyzeHandsOffFlutterManifestValidation(t *testing.T) {
+	for _, tc := range []struct{ path, content string }{
+		{"pubspec.yaml", "name: one\nname: two\n"},
+		{"pubspec.yaml", "name: 12\n"},
+		{"pubspec.yaml", "flutter: {unexpected-key: true}\n"},
+		{"pubspec.yaml", "flutter: {assets: [null]}\n"},
+		{"pubspec.yaml", "flutter: {fonts: [{fonts: [{weight: 123}]}]}\n"},
+		{"pubspec.yaml", "workspace: [packages/*]\n"},
+		{"example/pubspec.yaml", "flutter: 1\n"},
+		{"../pubspec.yaml", "not a map\n"},
+	} {
+		t.Run(tc.content, func(t *testing.T) {
+			args := []string{"--no-pub", "--no-current-package", "."}
+			mockAnalyzeFlutter(t, append([]string{"analyze"}, args...))
+			root := filepath.Join(t.TempDir(), "project")
+			if err := os.MkdirAll(filepath.Join(root, "example"), 0755); err != nil {
+				t.Fatal(err)
+			}
+			t.Chdir(root)
+			if err := os.WriteFile(tc.path, []byte(tc.content), 0644); err != nil {
+				t.Fatal(err)
+			}
+			var stdout, stderr bytes.Buffer
+			if code := runAnalyze(args, &stdout, &stderr); code != 77 || stdout.Len() != 0 ||
+				!strings.Contains(stderr.String(), "Flutter manifest") {
+				t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+			}
+		})
+	}
+}
+
 func TestAnalyzeFailureDoesNotPrintPartialOutput(t *testing.T) {
 	for _, kind := range []string{"discovery panic", "graph error", "missing result"} {
 		t.Run(kind, func(t *testing.T) {
