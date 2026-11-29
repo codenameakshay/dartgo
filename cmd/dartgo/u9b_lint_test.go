@@ -152,6 +152,15 @@ func TestLintUnnecessaryAsyncDoesNotTreatFutureBoundAsAFutureReturn(t *testing.T
 	})
 }
 
+func TestLintCommentReferencesUsesDartRegexpWhitespace(t *testing.T) {
+	t.Run("BOM is whitespace", func(t *testing.T) {
+		checkU9bLintSpans(t, "comment_references", "///\ufeff[ref]: https://example.com\nvoid f() {}\n")
+	})
+	t.Run("NEL is not whitespace", func(t *testing.T) {
+		checkU9bLintSpans(t, "comment_references", "///\u0085[ref]: https://example.com\nvoid f() {}\n", "ref")
+	})
+}
+
 func TestAnalyzeAllU9bOptionsSupported(t *testing.T) {
 	names := lintUnitRuleNames(t, "lint_u9b")
 	if len(names) != 131 {
