@@ -1854,7 +1854,7 @@ func (this *_usedParameterVisitorObj) VisitSimpleIdentifier(node ASTSimpleIdenti
 	if rtIs[SubstitutedExecutableElementImpl](element) {
 		element = element.(SubstitutedExecutableElementImpl).BaseElement().(ExecutableElementImpl)
 	}
-	if this.f__parameters.Has(element.(FormalParameterElement)) {
+	if setHasAs[FormalParameterElement](this.f__parameters, element) {
 		this.f__usedParameters.Add(element.(FormalParameterElement))
 	}
 }

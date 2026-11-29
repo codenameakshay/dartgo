@@ -4,6 +4,7 @@ import (
 	"reflect"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
+	. "github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
@@ -98,4 +99,26 @@ func rtMapSeqAs[R, T, U any](s []T, f func(T) U) []R {
 		out[i] = any(f(x)).(R)
 	}
 	return out
+}
+
+// A Dart map lookup takes any key: a key of another type is absent.
+
+func mapGetAs[K comparable, V any](m *OrderedMap[K, V], key any) V {
+	if k, ok := key.(K); ok {
+		return m.Get(k)
+	}
+	var zero V
+	return zero
+}
+
+func mapGetPtrAs[K comparable, V any](m *OrderedMap[K, V], key any) *V {
+	if k, ok := key.(K); ok {
+		return m.GetPtr(k)
+	}
+	return nil
+}
+
+func setHasAs[K comparable](s *OrderedSet[K], key any) bool {
+	k, ok := key.(K)
+	return ok && s.Has(k)
 }

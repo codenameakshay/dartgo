@@ -26,7 +26,7 @@ func CheckForTypeParameterBoundRecursion(diagnosticReporter DiagnosticReporter, 
 				if rtIs[ASTNamedType](boundNode) {
 					var boundType TypeImpl = TypeAnnotationExtension_typeOrThrow(boundNode.(ASTNamedType))
 					boundType = boundType.ExtensionTypeErasure().(TypeImpl)
-					current = elementToNode.Get(boundType.Element().(TypeParameterElement))
+					current = mapGetAs[TypeParameterElement](elementToNode, boundType.Element())
 				} else {
 					current = nil
 				}
@@ -3558,12 +3558,13 @@ func (this *errorVerifierObj) _checkForDeferredPrefixCollisions(unit Compilation
 				if prefix != nil {
 					var element Element = prefix.Element()
 					if rtIs[PrefixElement](element) {
-						var elements []ImportDirective = prefixToDirectivesMap.Get(element.(PrefixElement))
+						var elements []ImportDirective = mapGetAs[PrefixElement](prefixToDirectivesMap, element)
 						if elements == nil {
 							elements = []ImportDirective{}
 							prefixToDirectivesMap.Put(element.(PrefixElement), elements)
 						}
 						elements = append(elements, directive.(ImportDirective))
+						prefixToDirectivesMap.Put(element.(PrefixElement), elements)
 					}
 				}
 			}
@@ -5373,7 +5374,9 @@ func (this *errorVerifierObj) _checkForUndefinedConstructorInInitializerImplicit
 		return
 	}
 	var superParametersResult VerifySuperFormalParametersResult = VerifySuperFormalParameters(this.f_diagnosticReporter, formalParameterList, false)
-	requiredNamedParameters.RemoveAll(rtConvSlice[*string, string](superParametersResult.NamedArgumentNames()))
+	for _, n := range superParametersResult.NamedArgumentNames() {
+		requiredNamedParameters.Remove(rtPtr(n))
+	}
 	if requiredPositionalParameterCount > superParametersResult.PositionalArgumentCount() || (requiredNamedParameters.Len() > 0) {
 		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ImplicitSuperInitializerMissingArguments.WithArguments()(superType).AtSourceRange(errorRange))
 	}

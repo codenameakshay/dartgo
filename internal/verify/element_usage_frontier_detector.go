@@ -81,11 +81,11 @@ func (this *elementUsageFrontierDetectorObj[TagInfo]) CheckUsage(element Element
 }
 
 func (this *elementUsageFrontierDetectorObj[TagInfo]) PopElement() {
-	for _, inElementStack := range this.f__inElementStacksArbitrary {
-		rtRemoveLast(&inElementStack)
+	for i := range this.f__inElementStacksArbitrary {
+		rtRemoveLast(&this.f__inElementStacksArbitrary[i])
 	}
-	for _, inElementStack := range this.f__inElementStacksMetadataOnly {
-		rtRemoveLast(&inElementStack)
+	for i := range this.f__inElementStacksMetadataOnly {
+		rtRemoveLast(&this.f__inElementStacksMetadataOnly[i])
 	}
 }
 
@@ -103,7 +103,7 @@ func (this *elementUsageFrontierDetectorObj[TagInfo]) PushElement(element Elemen
 			var elementUsageSet ElementUsageSet[any] = this.f_usagesArbitrary[i].ElementUsageSet()
 			newValue = elementUsageSet.GetTagInfo(element, elementMetadata) != nil
 		}
-		inElementStack = append(inElementStack, newValue)
+		this.f__inElementStacksArbitrary[i] = append(inElementStack, newValue)
 	}
 	for i := 0; i < len(this.f__inElementStacksMetadataOnly); i++ {
 		var inElementStack []bool = this.f__inElementStacksMetadataOnly[i]
@@ -112,7 +112,7 @@ func (this *elementUsageFrontierDetectorObj[TagInfo]) PushElement(element Elemen
 			var elementUsageSet ElementUsageSet[any] = this.f_usagesMetadataOnly[i].ElementUsageSet()
 			newValue = elementUsageSet.GetTagInfo(element, elementMetadata) != nil
 		}
-		inElementStack = append(inElementStack, newValue)
+		this.f__inElementStacksMetadataOnly[i] = append(inElementStack, newValue)
 	}
 }
 

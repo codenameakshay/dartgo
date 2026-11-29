@@ -709,7 +709,7 @@ func (this *unusedLocalElementsVerifierObj) VisitDeclaredVariablePattern(node AS
 	if !declaredElement.IsDuplicate() {
 		var patternVariableElements []BindPatternVariableElement = this.f__patternVariableElements
 		if patternVariableElements != nil {
-			patternVariableElements = append(patternVariableElements, declaredElement)
+			this.f__patternVariableElements = append(this.f__patternVariableElements, declaredElement)
 		} else {
 			this.self._visitLocalVariableElement(declaredElement)
 		}
@@ -827,6 +827,7 @@ func (this *unusedLocalElementsVerifierObj) VisitPatternVariableDeclaration(node
 			this.f__patternVariableElements = outerPatternVariableElements
 		}()
 		node.VisitChildren(this.self)
+		patternVariableElements = this.f__patternVariableElements
 		var elementsToReport []BindPatternVariableElement = []BindPatternVariableElement{}
 		for _, element := range patternVariableElements {
 			var isUsed bool = rtSetHas[Element](this.f__usedElements.Elements(), element)
@@ -994,7 +995,7 @@ func (this *unusedLocalElementsVerifierObj) _isReadMember(element Element) bool 
 		}
 		element = getter
 	}
-	if rtSetHas[Element](this.f__usedElements.ReadMembers(), element) || rtSetHas[string](this.f__usedElements.UnresolvedReadMembers(), (*element.Name())) {
+	if rtSetHas[Element](this.f__usedElements.ReadMembers(), element) || element.Name() != nil && rtSetHas[string](this.f__usedElements.UnresolvedReadMembers(), *element.Name()) {
 		return true
 	}
 	if elementIsStaticVariable {

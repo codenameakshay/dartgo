@@ -319,6 +319,7 @@ func (this *importsVerifierObj) _addDuplicateShownHiddenNames(directive Namespac
 							return []ASTSimpleIdentifier{}
 						})
 						duplicateNames = append(duplicateNames, name)
+						this.f__duplicateHiddenNamesMap.Put(directive, duplicateNames)
 					}
 				}
 			}
@@ -331,6 +332,7 @@ func (this *importsVerifierObj) _addDuplicateShownHiddenNames(directive Namespac
 							return []ASTSimpleIdentifier{}
 						})
 						duplicateNames = append(duplicateNames, name)
+						this.f__duplicateShownNamesMap.Put(directive, duplicateNames)
 					}
 				}
 			}
