@@ -1,11 +1,14 @@
 package lint
 
 import (
+	"regexp"
 	"strings"
 	"unicode/utf16"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
 )
+
+var docCommentStart = regexp.MustCompile(`^///+` + dartRegexpSpace + `*$`)
 
 func init() {
 	defineNode(codeCommentReferences, func(c *context, n *ast.Comment) {
@@ -28,7 +31,7 @@ func init() {
 				right += left
 				ref := s[left+1 : right]
 				if pos == 0 && right+1 < len(s) && s[right+1] == ':' &&
-					strings.HasPrefix(s, "///") && strings.TrimSpace(strings.TrimLeft(s[:left], "/")) == "" {
+					docCommentStart.MatchString(s[:left]) {
 					links[ref] = true
 				}
 				switch ref {
