@@ -6,6 +6,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"time"
 )
 
 // pubGetNeeded mirrors flutter's pub.get(checkUpToDate: true): pub get is
@@ -42,9 +43,11 @@ func pubGetNeeded(root, frameworkVersion string) bool {
 	version, verr := os.ReadFile(filepath.Join(workspaceRoot, ".dart_tool", "version"))
 	lock, lerr := os.Stat(filepath.Join(workspaceRoot, "pubspec.lock"))
 	pubspec, perr := os.Stat(filepath.Join(root, "pubspec.yaml"))
+	// dart:io reports modification times in whole milliseconds.
+	ms := func(fi os.FileInfo) time.Time { return fi.ModTime().Truncate(time.Millisecond) }
 	if lerr == nil && perr == nil && verr == nil &&
-		pubspec.ModTime().Before(lock.ModTime()) &&
-		pubspec.ModTime().Before(cst.ModTime()) &&
+		ms(pubspec).Before(ms(lock)) &&
+		ms(pubspec).Before(ms(cst)) &&
 		string(version) == frameworkVersion {
 		return false
 	}

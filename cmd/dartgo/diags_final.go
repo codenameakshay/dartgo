@@ -54,7 +54,12 @@ func finalItems(r *diagsFile, rel string) []finalItem {
 			}
 		}
 		line, column := lineColumn(r.lineStarts, d.Offset)
-		out = append(out, finalItem{rel, line, column, severity, d.Message, name})
+		// The analysis server's LSP message: the message, then the correction on its own line.
+		message := d.Message
+		if d.Correction != "" {
+			message += "\n" + d.Correction
+		}
+		out = append(out, finalItem{rel, line, column, severity, message, name})
 	}
 	return out
 }
@@ -71,19 +76,29 @@ func lineColumn(starts []int, offset int) (int, int) {
 	return i + 1, offset - starts[i] + 1
 }
 
-func writeFinal(w io.Writer, items []finalItem) error {
+// sortFinal is flutter_tools' AnalysisError.compareTo.
+func sortFinal(items []finalItem) {
 	slices.SortStableFunc(items, func(a, b finalItem) int {
 		return cmp.Or(strings.Compare(a.file, b.file), cmp.Compare(a.line, b.line), cmp.Compare(a.column, b.column),
 			cmp.Compare(severityLevel(b.severity), severityLevel(a.severity)), strings.Compare(a.message, b.message))
 	})
+}
+
+// finalLine is flutter_tools' AnalysisError.toString without colors or wrapping.
+func finalLine(e finalItem) string {
+	name := map[diagnostic.Severity]string{diagnostic.SeverityError: "error", diagnostic.SeverityWarning: "warning"}[e.severity]
+	if name == "" {
+		name = "info"
+	}
+	fragment := strings.TrimSuffix(strings.ReplaceAll(e.message, "\n", " "), ".")
+	return strings.Repeat(" ", 7-len(name)) + name + " • " + fragment + " • " + e.file + ":" + strconv.Itoa(e.line) + ":" + strconv.Itoa(e.column) + " • " + e.code + "\n"
+}
+
+func writeFinal(w io.Writer, items []finalItem) error {
+	sortFinal(items)
 	var b strings.Builder
 	for _, e := range items {
-		name := map[diagnostic.Severity]string{diagnostic.SeverityError: "error", diagnostic.SeverityWarning: "warning"}[e.severity]
-		if name == "" {
-			name = "info"
-		}
-		fragment := strings.TrimSuffix(strings.ReplaceAll(e.message, "\n", " "), ".")
-		b.WriteString(strings.Repeat(" ", 7-len(name)) + name + " • " + fragment + " • " + e.file + ":" + strconv.Itoa(e.line) + ":" + strconv.Itoa(e.column) + " • " + e.code + "\n")
+		b.WriteString(finalLine(e))
 	}
 	switch len(items) {
 	case 0:

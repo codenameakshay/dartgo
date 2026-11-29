@@ -161,7 +161,8 @@ Future<void> runFinal(List<String> args) async {
             loc.lineNumber,
             loc.columnNumber,
             severity,
-            d.problemMessage.messageText(includeUrl: false),
+            // The analysis server's LSP message: the message, then the correction on its own line.
+            d.correctionMessage == null ? d.message : '${d.message}\n${d.correctionMessage}',
             d.diagnosticCode.lowerCaseName,
           ),
         );
