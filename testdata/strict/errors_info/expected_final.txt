@@ -1,4 +1,4 @@
-warning • The value of the local variable 'x' isn't used • lib/test.dart:2:7 • unused_local_variable
-   info • Dead code • lib/test.dart:4:3 • dead_code
+warning • The value of the local variable 'x' isn't used. Try removing the variable or using it • lib/test.dart:2:7 • unused_local_variable
+   info • Dead code. Try removing the code, or fixing the code before it so that it can be reached • lib/test.dart:4:3 • dead_code
 
 2 issues found.
