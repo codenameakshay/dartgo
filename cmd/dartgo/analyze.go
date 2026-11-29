@@ -112,13 +112,7 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 	if reason != "" {
 		return analyzeHandOff(args, reason, stderr)
 	}
-	// Flutter wraps output and can color diagnostics or animate progress.
-	// Treat any character device as a possible terminal.
-	if f, ok := stdout.(*os.File); ok {
-		if st, err := f.Stat(); err == nil && st.Mode()&os.ModeCharDevice != 0 {
-			return analyzeHandOff(args, "stdout is a terminal", stderr)
-		}
-	}
+	term := analyzeTerm(stdout)
 	cwd, err := os.Getwd()
 	if err != nil {
 		return analyzeHandOff(args, err.Error(), stderr)
@@ -155,12 +149,18 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 		// what analyze prints, so dartgo leaves it to the next flutter build or pub get.
 	}
 	start := time.Now()
+	message := "Analyzing " + filepath.Base(item) + "..."
+	cancelProgress := func() {}
+	if term != nil && cfg.preamble {
+		// A hand-off after this leaves a stray progress line, which is fine on a terminal.
+		cancelProgress = term.startProgress(stdout, message)
+	}
 	items, err := collectAnalyze(item, sdk)
+	cancelProgress()
 	if err != nil {
 		return analyzeHandOff(args, err.Error(), stderr)
 	}
-	if cfg.preamble {
-		message := "Analyzing " + filepath.Base(item) + "..."
+	if cfg.preamble && term == nil {
 		width := 0
 		for _, r := range message {
 			width += utf16.RuneLen(r)
@@ -175,12 +175,12 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 	var b strings.Builder
 	for _, e := range items {
 		e.file = project.Relative(cwd, e.file)
-		b.WriteString(finalLine(e))
+		b.WriteString(term.diagnostic(e))
 	}
 	io.WriteString(stdout, b.String())
 	if len(items) == 0 {
 		if cfg.congratulate {
-			fmt.Fprintf(stdout, "No issues found! (ran in %ss)\n", seconds)
+			io.WriteString(stdout, term.status("No issues found! (ran in "+seconds+"s)"))
 		}
 		return 0
 	}
@@ -189,7 +189,7 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 		noun = "issue"
 	}
 	fmt.Fprintln(stdout)
-	fmt.Fprintf(stderr, "%d %s found. (ran in %ss)\n", len(items), noun, seconds)
+	io.WriteString(stderr, term.errorLine(fmt.Sprintf("%d %s found. (ran in %ss)", len(items), noun, seconds)))
 	for _, e := range items {
 		if severityLevel(e.severity) == 0 || (severityLevel(e.severity) == 1 && cfg.fatalWarnings) || (severityLevel(e.severity) == 2 && cfg.fatalInfos) {
 			return 1
