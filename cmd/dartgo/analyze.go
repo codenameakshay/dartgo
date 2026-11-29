@@ -16,8 +16,6 @@ import (
 	"time"
 
 	"github.com/codenameakshay/dartgo/internal/formatcli"
-	"github.com/codenameakshay/dartgo/internal/libgraph"
-	"github.com/codenameakshay/dartgo/internal/link"
 	"github.com/codenameakshay/dartgo/internal/project"
 	"github.com/codenameakshay/dartgo/internal/testcli"
 	"github.com/codenameakshay/dartgo/internal/testrunner"
@@ -274,7 +272,7 @@ func analyzeRoots(roots []diagsRoot, cwd string, timing io.Writer) (items []fina
 			err = fmt.Errorf("panic: %v", r)
 		}
 	}()
-	shared := link.NewShared()
+	session := newDiagsSession()
 	for _, dr := range roots {
 		relative := func(path string) string {
 			if rel, err := filepath.Rel(cwd, path); err == nil {
@@ -286,7 +284,7 @@ func analyzeRoots(roots []diagsRoot, cwd string, timing io.Writer) (items []fina
 		if len(dr.analyzed) == 0 {
 			continue
 		}
-		results, err := diagsGraph(shared, libgraph.New(dr.ctx), dr.analyzed, timing)
+		results, err := session.analyze(dr, timing)
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", dr.cr.Root, err)
 		}
