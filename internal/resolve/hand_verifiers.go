@@ -157,3 +157,34 @@ func namedTypeQualifiedName(t *ast.NamedType) string {
 	}
 	return t.Name().Lexeme()
 }
+
+// bodyMayCompleteNormallyRange is the range checkForBodyMayCompleteNormally reports at.
+func bodyMayCompleteNormallyRange(errorNode SyntacticEntity) SourceRange {
+	switch n := errorNode.(type) {
+	case *ast.ConstructorDeclaration:
+		return constructorErrorRange(n)
+	case *ast.BlockFunctionBody:
+		b := n.Block().LeftBracket()
+		return NewSourceRange(b.Offset, b.Length())
+	}
+	offset, length := diagnostic.Span(errorNode)
+	return NewSourceRange(offset, length)
+}
+
+// constructorErrorRange is ConstructorDeclarationImpl.errorRange.
+func constructorErrorRange(n *ast.ConstructorDeclaration) SourceRange {
+	var startOffset, startEnd int
+	switch {
+	case n.TypeName() != nil:
+		startOffset, startEnd = n.TypeName().Offset(), n.TypeName().End()
+	case n.NewKeyword() != nil:
+		startOffset, startEnd = n.NewKeyword().Offset, n.NewKeyword().End()
+	default:
+		startOffset, startEnd = n.FactoryKeyword().Offset, n.FactoryKeyword().End()
+	}
+	end := startEnd
+	if n.Name() != nil {
+		end = n.Name().End()
+	}
+	return NewSourceRange(startOffset, end-startOffset)
+}

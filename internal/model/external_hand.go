@@ -112,8 +112,14 @@ func (latestFeatureSet) IsEnabled(Feature) bool { return true }
 
 func NewFeatureSet_latestLanguageVersion(flags []string) FeatureSet { return latestFeatureSet{} }
 
-func IsGenerated(relativeUri string) bool {
-	return strings.HasSuffix(relativeUri, ".g.dart") || strings.HasSuffix(relativeUri, ".freezed.dart")
+// IsGenerated is file_paths.isGenerated.
+func IsGenerated(path string) bool {
+	for _, suffix := range []string{".g.dart", ".pb.dart", ".pbenum.dart", ".pbserver.dart", ".pbjson.dart", ".template.dart"} {
+		if strings.HasSuffix(path, suffix) {
+			return true
+		}
+	}
+	return false
 }
 
 func DartUriResolver_isDartUri(uri string) bool { return strings.HasPrefix(uri, "dart:") }

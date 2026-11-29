@@ -1150,8 +1150,9 @@ func (this *resolutionVisitorObj) _resolveType(clause ASTAstNode, declaration De
 			return
 		}
 	}
-	// ponytail: LibraryFragmentImpl.shouldIgnoreUndefinedNamedType is not in the
-	// model yet; it only suppresses the report below.
+	if shouldIgnoreUndefinedNamedType(this.f__libraryFragment, namedType) {
+		return
+	}
 	var diagnosticCode LocatableDiagnostic
 	{
 		_s309 := clause
