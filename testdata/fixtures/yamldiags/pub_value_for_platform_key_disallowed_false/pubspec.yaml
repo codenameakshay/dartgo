@@ -1,0 +1,6 @@
+name: foo
+version: 1.0.0
+platforms:
+  android:
+  ios:
+  web: False  # <-- this is not allowed

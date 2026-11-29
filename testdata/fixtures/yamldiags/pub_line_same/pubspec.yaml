@@ -1,0 +1,7 @@
+name: sample
+version: 0.1.0
+dependencies:
+  foo:
+    git: git@github.com:foo/foo.git
+  bar:
+    git: git@github.com:foo/bar.git # ignore: invalid_dependency

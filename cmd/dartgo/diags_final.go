@@ -3,12 +3,15 @@ package main
 import (
 	"cmp"
 	"io"
+	"os"
+	"path/filepath"
 	"slices"
 	"strconv"
 	"strings"
 
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	"github.com/codenameakshay/dartgo/internal/project"
+	"github.com/codenameakshay/dartgo/internal/pubspec"
 )
 
 // finalItem is flutter_tools' AnalysisError: one line of `flutter analyze`.
@@ -64,6 +67,31 @@ func finalItems(r *diagsFile, rel string) []finalItem {
 	return out
 }
 
+func yamlFinalItems(dr diagsRoot, rel func(string) string) []finalItem {
+	var out []finalItem
+	session := project.NewOptionsSession()
+	for _, path := range dr.yaml {
+		r := &diagsFile{path: path}
+		switch filepath.Base(path) {
+		case "analysis_options.yaml":
+			r.options, r.lineStarts, r.diagnostics = session.Diagnose(dr.ctx.SF, dr.cr.Root, path)
+		case "pubspec.yaml":
+			data, err := os.ReadFile(path)
+			if err != nil {
+				continue
+			}
+			content := strings.TrimPrefix(string(data), "\ufeff")
+			r.options = dr.ctx.OptionsFor(path)
+			r.diagnostics = pubspec.Validate(path, content)
+			if len(r.diagnostics) != 0 {
+				r.lineStarts = project.YAMLLineStarts(content)
+			}
+		}
+		out = append(out, finalItems(r, rel(path))...)
+	}
+	return out
+}
+
 // lineColumn is LineInfo.getLocation.
 func lineColumn(starts []int, offset int) (int, int) {
 	i, found := slices.BinarySearch(starts, offset)
@@ -79,8 +107,8 @@ func lineColumn(starts []int, offset int) (int, int) {
 // sortFinal is flutter_tools' AnalysisError.compareTo.
 func sortFinal(items []finalItem) {
 	slices.SortStableFunc(items, func(a, b finalItem) int {
-		return cmp.Or(strings.Compare(a.file, b.file), cmp.Compare(a.line, b.line), cmp.Compare(a.column, b.column),
-			cmp.Compare(severityLevel(b.severity), severityLevel(a.severity)), strings.Compare(a.message, b.message))
+		return cmp.Or(project.CompareDartStrings(a.file, b.file), cmp.Compare(a.line, b.line), cmp.Compare(a.column, b.column),
+			cmp.Compare(severityLevel(b.severity), severityLevel(a.severity)), project.CompareDartStrings(a.message, b.message))
 	})
 }
 

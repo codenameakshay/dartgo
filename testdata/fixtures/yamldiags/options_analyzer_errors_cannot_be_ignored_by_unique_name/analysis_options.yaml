@@ -1,0 +1,3 @@
+analyzer:
+  errors:
+    return_type_invalid_for_catch_error: ignore

@@ -1,0 +1,3 @@
+formatter:
+  trailing_commas:
+    a: b

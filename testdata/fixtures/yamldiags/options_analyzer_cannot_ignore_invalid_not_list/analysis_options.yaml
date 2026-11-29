@@ -1,0 +1,3 @@
+analyzer:
+  cannot-ignore:
+    one_error_code: true

@@ -1,0 +1,6 @@
+name: foo
+screenshots:
+  - description: '...'
+    path: example/screenshots/no.webp
+  - description: '...'
+    path: example/screenshots/no.webp

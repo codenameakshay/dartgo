@@ -1,0 +1,5 @@
+plugins:
+  one:
+    git:
+      url: https://github.com/dart-lang/linter.git
+      ref: 7
