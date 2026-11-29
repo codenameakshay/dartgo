@@ -286,7 +286,7 @@ func NotInstantiatedExtensionsExtensions_applicableTo[R any](this []_NotInstanti
 	var instantiated []R = []R{}
 	for _, notInstantiated := range this {
 		var extension ExtensionElementImpl = notInstantiated.Extension()
-		var freshTypes FreshTypeParameters = GetFreshTypeParameters(rtConvSlice[TypeParameterElement, TypeParameterElement](extension.TypeParameters()))
+		var freshTypes FreshTypeParameters = GetFreshTypeParameters(rtConvSlice[TypeParameterElement, TypeParameterElementImpl](rtConvSlice[TypeParameterElementImpl, TypeParameterElement](extension.TypeParameters())))
 		var freshTypeParameters []TypeParameterElementImpl = freshTypes.FreshTypeParameters()
 		var rawExtendedType TypeImpl = freshTypes.Substitute(extension.ExtendedType().(TypeImpl))
 		var typeSystemOperations TypeSystemOperations = NewTypeSystemOperations(typeSystem, false)
@@ -296,7 +296,7 @@ func NotInstantiatedExtensionsExtensions_applicableTo[R any](this []_NotInstanti
 		if inferredTypes == nil {
 			continue
 		}
-		var substitution MapSubstitution = Substitution_fromPairs2(rtConvSlice[TypeParameterElement, TypeParameterElement](extension.TypeParameters()), rtConvSlice[DartType, TypeImpl](inferredTypes))
+		var substitution MapSubstitution = Substitution_fromPairs2(rtConvSlice[TypeParameterElement, TypeParameterElementImpl](rtConvSlice[TypeParameterElementImpl, TypeParameterElement](extension.TypeParameters())), rtConvSlice[DartType, TypeImpl](inferredTypes))
 		var extendedType TypeImpl = substitution.SubstituteType(extension.ExtendedType().(TypeImpl), false)
 		if !typeSystem.IsSubtypeOf(targetType.(TypeImpl), extendedType) {
 			continue

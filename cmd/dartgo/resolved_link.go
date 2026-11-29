@@ -46,7 +46,13 @@ func init() {
 		}
 		slices.SortFunc(roots, func(a, b *libgraph.File) int { return project.CompareDartStrings(a.Path, b.Path) })
 		g.ComputeCycles(roots)
-		res, err := linkContext(shared, g, link.ParseFunc(elementsParse(true)))
+		var res *link.Result
+		var err error
+		if shareLinks {
+			res, err = shared.LinkForResolution(g, elementsParse(true), roots)
+		} else {
+			res, err = link.LinkProject(g, elementsParse(true))
+		}
 		if err != nil {
 			return nil, err
 		}

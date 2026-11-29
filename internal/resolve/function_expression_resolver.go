@@ -153,13 +153,13 @@ func (this *functionExpressionResolverObj) _inferFormalParameters(node FormalPar
 
 func (this *functionExpressionResolverObj) _matchTypeParameters(typeParameterList TypeParameterListImpl, type_ FunctionTypeImpl) FunctionTypeImpl {
 	if typeParameterList == nil {
-		if len(type_.TypeParameters()) == 0 {
+		if len(rtConvSlice[TypeParameterElementImpl, TypeParameterElement](type_.TypeParameters())) == 0 {
 			return type_
 		}
 		return nil
 	}
 	var typeParameters NodeListImpl[TypeParameterImpl] = typeParameterList.TypeParameters()
-	if typeParameters.Length() != len(type_.TypeParameters()) {
+	if typeParameters.Length() != len(rtConvSlice[TypeParameterElementImpl, TypeParameterElement](type_.TypeParameters())) {
 		return nil
 	}
 	return type_.Instantiate(rtMapSeq(typeParameters.Slice(), func(typeParameter TypeParameterImpl) DartType {

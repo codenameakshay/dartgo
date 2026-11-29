@@ -206,7 +206,7 @@ func (this *functionReferenceResolverObj) _resolveConstructorReference(node Func
 }
 
 func (this *functionReferenceResolverObj) _resolveDirectTypeLiteral(node FunctionReferenceImpl, name IdentifierImpl, element InterfaceElementImpl) {
-	var typeArguments []TypeImpl = this.self._checkTypeArguments(rtAsNil[TypeArgumentListImpl](node.TypeArguments()), rtPtr(name.Name()), rtConvSlice[TypeParameterElement, TypeParameterElement](element.TypeParameters()), NewTypeInstantiationTargetInterfaceElement(element))
+	var typeArguments []TypeImpl = this.self._checkTypeArguments(rtAsNil[TypeArgumentListImpl](node.TypeArguments()), rtPtr(name.Name()), rtConvSlice[TypeParameterElement, TypeParameterElementImpl](rtConvSlice[TypeParameterElementImpl, TypeParameterElement](element.TypeParameters())), NewTypeInstantiationTargetInterfaceElement(element))
 	var type_ InterfaceTypeImpl = element.InstantiateImpl(NullabilitySuffix_none, typeArguments)
 	this.self._resolveTypeLiteral(type_, name, node)
 }
@@ -500,7 +500,7 @@ func (this *functionReferenceResolverObj) _resolveStaticElement(classElement Int
 }
 
 func (this *functionReferenceResolverObj) _resolveTypeAlias(element TypeAliasElementImpl, node FunctionReferenceImpl, typeAlias IdentifierImpl) {
-	var typeArguments []TypeImpl = this.self._checkTypeArguments(rtAsNil[TypeArgumentListImpl](node.TypeArguments()), element.Name(), rtConvSlice[TypeParameterElement, TypeParameterElement](element.TypeParameters()), NewTypeInstantiationTargetTypeAliasElement(element))
+	var typeArguments []TypeImpl = this.self._checkTypeArguments(rtAsNil[TypeArgumentListImpl](node.TypeArguments()), element.Name(), rtConvSlice[TypeParameterElement, TypeParameterElementImpl](rtConvSlice[TypeParameterElementImpl, TypeParameterElement](element.TypeParameters())), NewTypeInstantiationTargetTypeAliasElement(element))
 	var type_ TypeImpl = element.InstantiateImpl(NullabilitySuffix_none, typeArguments)
 	this.self._resolveTypeLiteral(type_, typeAlias, node)
 }

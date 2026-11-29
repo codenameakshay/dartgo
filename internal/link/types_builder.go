@@ -205,7 +205,7 @@ func (this *typesBuilderObj) _classDeclaration(node ClassDeclarationImpl) {
 	}
 	element.SetInterfaces(func() []InterfaceType {
 		var _l135 []InterfaceType
-		_l135 = append(_l135, rtConvSlice[InterfaceType, InterfaceType](element.Interfaces())...)
+		_l135 = append(_l135, rtConvSlice[InterfaceType, InterfaceTypeImpl](rtConvSlice[InterfaceTypeImpl, InterfaceType](element.Interfaces()))...)
 		_l135 = append(_l135, rtConvSlice[InterfaceType, InterfaceTypeImpl](_toInterfaceTypeList_(func() NodeListImpl[NamedTypeImpl] {
 			if _t136 := rtAsNil[ImplementsClauseImpl](node.ImplementsClause()); _t136 != nil {
 				return _t136.Interfaces()
@@ -286,7 +286,7 @@ func (this *typesBuilderObj) _enumDeclaration(node EnumDeclarationImpl) {
 	var element EnumElementImpl = fragment.Element().(EnumElementImpl)
 	element.SetInterfaces(func() []InterfaceType {
 		var _l138 []InterfaceType
-		_l138 = append(_l138, rtConvSlice[InterfaceType, InterfaceType](element.Interfaces())...)
+		_l138 = append(_l138, rtConvSlice[InterfaceType, InterfaceTypeImpl](rtConvSlice[InterfaceTypeImpl, InterfaceType](element.Interfaces()))...)
 		_l138 = append(_l138, rtConvSlice[InterfaceType, InterfaceTypeImpl](_toInterfaceTypeList_(func() NodeListImpl[NamedTypeImpl] {
 			if _t139 := rtAsNil[ImplementsClauseImpl](node.ImplementsClause()); _t139 != nil {
 				return _t139.Interfaces()
@@ -346,7 +346,7 @@ func (this *typesBuilderObj) _extensionTypeDeclaration(node ExtensionTypeDeclara
 	if interfaces != nil {
 		element.SetInterfaces(func() []InterfaceType {
 			var _l146 []InterfaceType
-			_l146 = append(_l146, rtConvSlice[InterfaceType, InterfaceType](element.Interfaces())...)
+			_l146 = append(_l146, rtConvSlice[InterfaceType, InterfaceTypeImpl](rtConvSlice[InterfaceTypeImpl, InterfaceType](element.Interfaces()))...)
 			_l146 = append(_l146, interfaces...)
 			return _l146
 		}())
@@ -496,7 +496,7 @@ func (this *typesBuilderObj) _mixinDeclaration(node MixinDeclarationImpl) {
 	}())
 	element.SetInterfaces(func() []InterfaceType {
 		var _l156 []InterfaceType
-		_l156 = append(_l156, rtConvSlice[InterfaceType, InterfaceType](element.Interfaces())...)
+		_l156 = append(_l156, rtConvSlice[InterfaceType, InterfaceTypeImpl](rtConvSlice[InterfaceTypeImpl, InterfaceType](element.Interfaces()))...)
 		_l156 = append(_l156, rtConvSlice[InterfaceType, InterfaceTypeImpl](_toInterfaceTypeList_(func() NodeListImpl[NamedTypeImpl] {
 			if _t157 := rtAsNil[ImplementsClauseImpl](node.ImplementsClause()); _t157 != nil {
 				return _t157.Interfaces()

@@ -51,7 +51,7 @@ func (this *recordLiteralResolverObj) _matchContextType(node RecordLiteralImpl, 
 	if !(rtIs[RecordTypeImpl](contextType)) {
 		return nil
 	}
-	if len(contextType.(RecordTypeImpl).NamedFields())+len(contextType.(RecordTypeImpl).PositionalFields()) != node.Fields().Length() {
+	if len(rtConvSlice[RecordTypeNamedFieldImpl, RecordTypeNamedField](contextType.(RecordTypeImpl).NamedFields()))+len(rtConvSlice[RecordTypePositionalFieldImpl, RecordTypePositionalField](contextType.(RecordTypeImpl).PositionalFields())) != node.Fields().Length() {
 		return nil
 	}
 	var numPositionalFields int = 0
@@ -64,7 +64,7 @@ func (this *recordLiteralResolverObj) _matchContextType(node RecordLiteralImpl, 
 			numPositionalFields++
 		}
 	}
-	if len(contextType.(RecordTypeImpl).PositionalFields()) != numPositionalFields {
+	if len(rtConvSlice[RecordTypePositionalFieldImpl, RecordTypePositionalField](contextType.(RecordTypeImpl).PositionalFields())) != numPositionalFields {
 		return nil
 	}
 	return contextType.(RecordTypeImpl)
