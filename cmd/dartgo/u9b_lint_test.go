@@ -161,6 +161,25 @@ func TestLintCommentReferencesUsesDartRegexpWhitespace(t *testing.T) {
 	})
 }
 
+func TestLintEolAtEndOfFileTrimsBOMForDiagnosticOffset(t *testing.T) {
+	const rule = "eol_at_end_of_file"
+	sdk := dartSDK("")
+	if sdk == "" {
+		t.Skip("no Dart SDK")
+	}
+	root := writeDiagsFixture(t, map[string]string{
+		"analysis_options.yaml": "linter: {rules: [" + rule + "]}\n",
+		"lib/main.dart":         "void f() {}\ufeff",
+	})
+	var out bytes.Buffer
+	if err := runDiags(&out, "dump", root, sdk, nil, rule); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out.String(), "$ROOT/lib/main.dart\t11\t1\teol_at_end_of_file_missing\t") {
+		t.Fatalf("want missing EOL at the BOM, not after it:\n%s", &out)
+	}
+}
+
 func TestLintUnnecessaryUnawaitedUsesDeclaredLibraryName(t *testing.T) {
 	const source = `import 'meta.dart';
 void unawaited(Future<void> future) {}

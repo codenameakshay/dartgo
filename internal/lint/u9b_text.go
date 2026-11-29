@@ -31,7 +31,10 @@ func init() {
 		if text == "" {
 			return
 		}
-		offset := func() int { return len(utf16.Encode([]rune(strings.TrimRightFunc(text, unicode.IsSpace)))) }
+		offset := func() int {
+			trimmed := strings.TrimRightFunc(text, func(r rune) bool { return r == '\ufeff' || unicode.IsSpace(r) })
+			return len(utf16.Encode([]rune(trimmed)))
+		}
 		switch {
 		case strings.HasSuffix(text, "\n\n"), strings.HasSuffix(text, "\r\r"), strings.HasSuffix(text, "\r\n\r\n"):
 			start := offset()
