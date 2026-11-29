@@ -11,8 +11,18 @@ import (
 
 var todoComment = regexp.MustCompile(`(?i)^//+\s*TODO\b`)
 var flutterTodoComment = regexp.MustCompile(`^//\s*TODO\([a-zA-Z0-9][-a-zA-Z0-9.]*\): `)
+var lineBreak = regexp.MustCompile(`\r\n|\r|\n`)
 
 func init() {
+	defineNode(codeMissingCodeBlockLanguageInDocComment, func(c *context, n *ast.Comment) {
+		for _, b := range n.CodeBlocks() {
+			if b.Type == ast.CodeBlockFenced && b.InfoString == nil && len(b.Lines) > 0 {
+				line := b.Lines[0]
+				c.reportSpan(codeMissingCodeBlockLanguageInDocComment, line.Offset, line.Offset+line.Length)
+			}
+		}
+	})
+	defineNode(codeLinesLongerThan80Chars, checkLongLines)
 	defineNode(codeEolAtEndOfFileMissing, func(c *context, n *ast.CompilationUnit) {
 		text := c.file.Content
 		if text == "" {
@@ -210,6 +220,80 @@ func init() {
 		}
 		c.report(codeNoAdjacentStringsInList, n)
 	})
+}
+
+func checkLongLines(c *context, n *ast.CompilationUnit) {
+	starts := n.LineInfo().LineStarts
+	var long []int
+	text := utf16.Encode([]rune(c.file.Content))
+	endOf := func(i int) int {
+		if i+1 == len(starts) {
+			return n.End()
+		}
+		end := starts[i+1] - 1
+		if end > starts[i] && end < len(text) && text[end] == '\n' && text[end-1] == '\r' {
+			end--
+		}
+		return end
+	}
+	for i, start := range starts {
+		if endOf(i)-start > 80 {
+			long = append(long, i)
+		}
+	}
+	if len(long) == 0 {
+		return
+	}
+	allowed := map[int]bool{}
+	pathLike := func(s string) bool { return strings.ContainsAny(s, "/\\") }
+	for t := n.BeginToken(); t != nil; t = t.Next {
+		for p := t.PrecedingComments(); p != nil && p.IsCommentToken(); p = p.Next {
+			line, s := c.line(p.Offset), p.Lexeme()
+			switch {
+			case strings.HasPrefix(s, "///"):
+				allowed[line] = allowed[line] || pathLike(s[3:])
+			case strings.HasPrefix(s, "//"):
+				allowed[line] = allowed[line] || pathLike(s[2:]) || strings.HasPrefix(strings.TrimSpace(s[2:]), "ignore:")
+			case strings.HasPrefix(s, "/*") && strings.HasSuffix(s, "*/"):
+				for i, part := range lineBreak.Split(s[2:len(s)-2], -1) {
+					allowed[line+i] = allowed[line+i] || pathLike(part)
+				}
+			}
+		}
+		if t.Next == t {
+			break
+		}
+	}
+	ast.Walk(n, func(node ast.Node) bool {
+		var multiline, path bool
+		switch s := node.(type) {
+		case *ast.SimpleStringLiteral:
+			multiline, path = s.IsMultiline(), pathLike(s.Value())
+		case *ast.StringInterpolation:
+			multiline = s.IsMultiline()
+			for _, part := range s.Elements().Slice() {
+				if literal, ok := part.(*ast.InterpolationString); ok && pathLike(literal.Value()) {
+					path = true
+					break
+				}
+			}
+		default:
+			return true
+		}
+		if line := c.line(node.Offset()); multiline {
+			for end := c.line(node.End()); line <= end; line++ {
+				allowed[line] = true
+			}
+		} else if path {
+			allowed[line] = true
+		}
+		return false
+	})
+	for _, i := range long {
+		if !allowed[i+1] {
+			c.reportSpan(codeLinesLongerThan80Chars, starts[i]+80, endOf(i))
+		}
+	}
 }
 
 func stringParts(s ast.StringLiteral) []string {

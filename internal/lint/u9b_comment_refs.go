@@ -1,0 +1,56 @@
+package lint
+
+import (
+	"strings"
+	"unicode/utf16"
+
+	"github.com/codenameakshay/dartgo/internal/ast"
+)
+
+func init() {
+	defineNode(codeCommentReferences, func(c *context, n *ast.Comment) {
+		links := map[string]bool{}
+		for _, t := range n.Tokens() {
+			if t.IsSynthetic() {
+				continue
+			}
+			s := t.Lexeme()
+			for pos := 0; pos < len(s); {
+				left := strings.IndexByte(s[pos:], '[')
+				if left < 0 {
+					break
+				}
+				left += pos
+				right := strings.IndexByte(s[left:], ']')
+				if right < 0 {
+					break
+				}
+				right += left
+				ref := s[left+1 : right]
+				if pos == 0 && right+1 < len(s) && s[right+1] == ':' &&
+					strings.HasPrefix(s, "///") && strings.TrimSpace(strings.TrimLeft(s[:left], "/")) == "" {
+					links[ref] = true
+				}
+				switch ref {
+				case "this", "null", "true", "false":
+					start := t.Offset + len(utf16.Encode([]rune(s[:left+1])))
+					c.reportSpan(codeCommentReferences, start, start+len(ref))
+				}
+				pos = right + 1
+			}
+		}
+		for _, ref := range n.References().Slice() {
+			switch e := ref.Expression().(type) {
+			case ast.Identifier:
+				if elementOf(e) == nil && !links[e.Name()] {
+					c.report(codeCommentReferences, e)
+				}
+			case *ast.PropertyAccess:
+				if p, ok := e.Target().(*ast.PrefixedIdentifier); ok && e.PropertyName().Element() == nil &&
+					!links[p.Name()+"."+e.PropertyName().Name()] {
+					c.report(codeCommentReferences, e)
+				}
+			}
+		}
+	})
+}
