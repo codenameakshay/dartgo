@@ -228,3 +228,33 @@ func TestLintEnumConstRequiresPrimaryConstructors(t *testing.T) {
 		t.Fatalf("want only the enum const in Dart 3.13:\n%s", result)
 	}
 }
+
+func TestLintVersionGates(t *testing.T) {
+	sdk := dartSDK("")
+	if sdk == "" {
+		t.Skip("no Dart SDK")
+	}
+	for _, tc := range []struct {
+		rule, version, otherVersion, source, span string
+	}{
+		{"avoid_final_parameters", "3.12", "3.13", "void f(final int p) {}\n", "23\t5"},
+		{"var_with_no_type_annotation", "3.12", "3.13", "void f(var p) {}\n", "23\t3"},
+		{"unnecessary_breaks", "3.0", "2.19", "void f(int i) { switch (i) { default: f(i); break; } }\n", "59\t6"},
+	} {
+		t.Run(tc.rule, func(t *testing.T) {
+			root := writeDiagsFixture(t, map[string]string{
+				"analysis_options.yaml": "linter:\n  rules: [" + tc.rule + "]\n",
+				"enabled.dart":          "// @dart = " + tc.version + "\n" + tc.source,
+				"disabled.dart":         "// @dart = " + tc.otherVersion + "\n" + tc.source,
+			})
+			var out bytes.Buffer
+			if err := runDiags(&out, "dump", root, sdk, nil, tc.rule); err != nil {
+				t.Fatal(err)
+			}
+			if result := out.String(); strings.Count(result, "\t"+tc.rule+"\t") != 1 ||
+				!strings.Contains(result, "$ROOT/enabled.dart\t"+tc.span+"\t"+tc.rule+"\t") {
+				t.Fatalf("want only the lint in Dart %s:\n%s", tc.version, result)
+			}
+		})
+	}
+}

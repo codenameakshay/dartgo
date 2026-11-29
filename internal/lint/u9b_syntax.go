@@ -96,6 +96,9 @@ func init() {
 		})
 	})
 	defineNode(codeAvoidFinalParameters, func(c *context, n *ast.RegularFormalParameter) {
+		if c.feature(features.FeaturePrimary_constructors) {
+			return
+		}
 		if list, ok := n.Parent().(*ast.FormalParameterList); ok {
 			if _, generic := list.Parent().(*ast.GenericFunctionType); generic {
 				return
@@ -141,7 +144,7 @@ func init() {
 		})
 	})
 	defineNode(codeUnnecessaryBreaks, func(c *context, n *ast.BreakStatement) {
-		if member, ok := n.Parent().(ast.SwitchMember); ok && n.Label() == nil &&
+		if member, ok := n.Parent().(ast.SwitchMember); ok && n.Label() == nil && c.feature(features.FeaturePatterns) &&
 			member.Statements().Len() > 1 && member.Statements().Last() == n {
 			c.report(codeUnnecessaryBreaks, n)
 		}
