@@ -94,6 +94,10 @@ FILE_REGEX = [
     # the reporter's source is internal/diagnostic's
     ('diagnostic_factory.go', r'\bsource Source\b', 'source diagnostic.Source'),
     ('inheritance_override.go', r'\bunit\.FeatureSet\(\)', 'library.FeatureSet()'),
+    # setOfOn is passed on as a Set<InstanceElement> and added to: one set, not a copy
+    ('error_verifier.go', r'rtOrderedSet\[InterfaceElement\]', 'rtOrderedSet[InstanceElement]'),
+    ('error_verifier.go', r'f__setOfOnMaps\.Put\(declaration, rtNewOrderedSet\[InterfaceElement\]\(\)\)', 'f__setOfOnMaps.Put(declaration, rtNewOrderedSet[InstanceElement]())'),
+    ('error_verifier.go', r'rtConvOrderedSet\[InstanceElement, InterfaceElement\]\((this\.f_libraryContext\.SetOfOn\(MixinElementImplExtension_asElement2\(declarationFragment\)\))\)', r'\1'),
     # ffi_verifier: model stand-ins and AST shapes
     ('ffi_verifier.go', r'rtMapFromGo\((_t\d+)\.ToMapValue\(\)\)', r'dartObjectToMapValue(\1)'),
     ('ffi_verifier.go', r'\.AnnotationAst\(\)\.Name\(\)', '.AnnotationAst().(*ast.Annotation).Name()'),

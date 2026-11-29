@@ -5735,7 +5735,7 @@ func (this *errorVerifierObj) _checkImplementsSuperClassConstraint(onClause Mixi
 
 func (this *errorVerifierObj) _checkMixinInheritance(declarationFragment MixinFragmentImpl, node MixinDeclaration, onClause MixinOnClause, implementsClause ImplementsClause) {
 	if !this.self._checkForOnClauseErrorCodes(onClause) && !this.self._checkForImplementsClauseErrorCodes(implementsClause) {
-		this.self._checkForRepeatedType(rtConvOrderedSet[InstanceElement, InterfaceElement](this.f_libraryContext.SetOfOn(MixinElementImplExtension_asElement2(declarationFragment))), nodeSlice(func() NodeList[ASTNamedType] {
+		this.self._checkForRepeatedType(this.f_libraryContext.SetOfOn(MixinElementImplExtension_asElement2(declarationFragment)), nodeSlice(func() NodeList[ASTNamedType] {
 			if _t608 := onClause; _t608 != nil {
 				return _t608.SuperclassConstraints()
 			}
@@ -6268,16 +6268,16 @@ func (this *hiddenElementsObj) Declare(element Element) {
 type LibraryVerificationContext interface {
 	LibraryCycleContains(uri string) bool
 	SetOfImplements(declaration InstanceElement) *rtOrderedSet[InstanceElement]
-	SetOfOn(declaration MixinElement) *rtOrderedSet[InterfaceElement]
+	SetOfOn(declaration MixinElement) *rtOrderedSet[InstanceElement]
 	DuplicationDefinitionContext() DuplicationDefinitionContext
 	LibraryKind() LibraryFileKind
 	ConstructorFieldsVerifier() ConstructorFieldsVerifier
 	_exportedElements() *rtOrderedMap[string, Element]
 	_setOfImplementsMap() *rtOrderedMap[InstanceElement, *rtOrderedSet[InstanceElement]]
-	_setOfOnMaps() *rtOrderedMap[MixinElement, *rtOrderedSet[InterfaceElement]]
+	_setOfOnMaps() *rtOrderedMap[MixinElement, *rtOrderedSet[InstanceElement]]
 	set_exportedElements(v *rtOrderedMap[string, Element])
 	set_setOfImplementsMap(v *rtOrderedMap[InstanceElement, *rtOrderedSet[InstanceElement]])
-	set_setOfOnMaps(v *rtOrderedMap[MixinElement, *rtOrderedSet[InterfaceElement]])
+	set_setOfOnMaps(v *rtOrderedMap[MixinElement, *rtOrderedSet[InstanceElement]])
 	is_LibraryVerificationContext()
 }
 type libraryVerificationContextObj struct {
@@ -6287,7 +6287,7 @@ type libraryVerificationContextObj struct {
 	f_constructorFieldsVerifier    ConstructorFieldsVerifier
 	f__exportedElements            *rtOrderedMap[string, Element]
 	f__setOfImplementsMap          *rtOrderedMap[InstanceElement, *rtOrderedSet[InstanceElement]]
-	f__setOfOnMaps                 *rtOrderedMap[MixinElement, *rtOrderedSet[InterfaceElement]]
+	f__setOfOnMaps                 *rtOrderedMap[MixinElement, *rtOrderedSet[InstanceElement]]
 }
 
 func (this *libraryVerificationContextObj) is_LibraryVerificationContext() {}
@@ -6312,10 +6312,10 @@ func (this *libraryVerificationContextObj) set_setOfImplementsMap(v *rtOrderedMa
 	rtAssertMutable(this.self)
 	this.f__setOfImplementsMap = v
 }
-func (this *libraryVerificationContextObj) _setOfOnMaps() *rtOrderedMap[MixinElement, *rtOrderedSet[InterfaceElement]] {
+func (this *libraryVerificationContextObj) _setOfOnMaps() *rtOrderedMap[MixinElement, *rtOrderedSet[InstanceElement]] {
 	return this.f__setOfOnMaps
 }
-func (this *libraryVerificationContextObj) set_setOfOnMaps(v *rtOrderedMap[MixinElement, *rtOrderedSet[InterfaceElement]]) {
+func (this *libraryVerificationContextObj) set_setOfOnMaps(v *rtOrderedMap[MixinElement, *rtOrderedSet[InstanceElement]]) {
 	rtAssertMutable(this.self)
 	this.f__setOfOnMaps = v
 }
@@ -6324,7 +6324,7 @@ func init_LibraryVerificationContext(this *libraryVerificationContextObj, self L
 	this.f_duplicationDefinitionContext = NewDuplicationDefinitionContext()
 	this.f__exportedElements = rtNewOrderedMap[string, Element]()
 	this.f__setOfImplementsMap = rtNewOrderedMap[InstanceElement, *rtOrderedSet[InstanceElement]]()
-	this.f__setOfOnMaps = rtNewOrderedMap[MixinElement, *rtOrderedSet[InterfaceElement]]()
+	this.f__setOfOnMaps = rtNewOrderedMap[MixinElement, *rtOrderedSet[InstanceElement]]()
 	this.f_constructorFieldsVerifier = constructorFieldsVerifier
 	this.f_libraryKind = libraryKind
 }
@@ -6348,10 +6348,10 @@ func (this *libraryVerificationContextObj) SetOfImplements(declaration InstanceE
 	}()
 }
 
-func (this *libraryVerificationContextObj) SetOfOn(declaration MixinElement) *rtOrderedSet[InterfaceElement] {
-	return func() *rtOrderedSet[InterfaceElement] {
+func (this *libraryVerificationContextObj) SetOfOn(declaration MixinElement) *rtOrderedSet[InstanceElement] {
+	return func() *rtOrderedSet[InstanceElement] {
 		if this.f__setOfOnMaps.Get(declaration) == nil {
-			this.f__setOfOnMaps.Put(declaration, rtNewOrderedSet[InterfaceElement]())
+			this.f__setOfOnMaps.Put(declaration, rtNewOrderedSet[InstanceElement]())
 		}
 		return this.f__setOfOnMaps.Get(declaration)
 	}()
