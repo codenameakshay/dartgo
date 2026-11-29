@@ -697,8 +697,8 @@ type constructorElementImplObj struct {
 	f__firstFragment         ConstructorFragmentImpl
 	f__redirectedConstructor InternalConstructorElement
 	f__superConstructor      InternalConstructorElement
-	f_isCycleFree            bool
-	f_isConstantEvaluated    bool
+	f_isCycleFree            atomicSlot[bool]
+	f_isConstantEvaluated    atomicSlot[bool]
 }
 
 func (this *constructorElementImplObj) is_ConstructorElementImpl()     {}
@@ -729,20 +729,22 @@ func (this *constructorElementImplObj) set_superConstructor(v InternalConstructo
 	rtAssertMutable(this.self)
 	this.f__superConstructor = v
 }
-func (this *constructorElementImplObj) IsCycleFree() bool { return this.f_isCycleFree }
+func (this *constructorElementImplObj) IsCycleFree() bool { return this.f_isCycleFree.Load() }
 func (this *constructorElementImplObj) SetIsCycleFree(v bool) {
 	rtAssertMutable(this.self)
-	this.f_isCycleFree = v
+	this.f_isCycleFree.Store(v)
 }
-func (this *constructorElementImplObj) IsConstantEvaluated() bool { return this.f_isConstantEvaluated }
+func (this *constructorElementImplObj) IsConstantEvaluated() bool {
+	return this.f_isConstantEvaluated.Load()
+}
 func (this *constructorElementImplObj) SetIsConstantEvaluated(v bool) {
 	rtAssertMutable(this.self)
-	this.f_isConstantEvaluated = v
+	this.f_isConstantEvaluated.Store(v)
 }
 func init_ConstructorElementImpl(this *constructorElementImplObj, self ConstructorElementImpl, firstFragment ConstructorFragmentImpl, name *string, reference MemberReference) {
 	this.self = self
-	this.f_isCycleFree = true
-	this.f_isConstantEvaluated = false
+	this.f_isCycleFree.Store(true)
+	this.f_isConstantEvaluated.Store(false)
 	this.f_name = name
 	this.f_reference = reference
 	this.f__firstFragment = firstFragment
@@ -899,13 +901,13 @@ func (this *constructorElementImplObj) SetRedirectedConstructor(value InternalCo
 }
 
 func (this *constructorElementImplObj) ReturnType() DartType {
-	var result TypeImpl = this.f__returnType
+	var result TypeImpl = this.f__returnType.Load()
 	if result != nil {
 		return result.(InterfaceTypeImpl)
 	}
 	return func() InterfaceTypeImpl {
 		_v41 := this.self.EnclosingElement().(InterfaceElementImpl).ThisType().(InterfaceTypeImpl)
-		this.f__returnType = _v41
+		this.f__returnType.Store(_v41)
 		return _v41
 	}()
 }
@@ -940,7 +942,7 @@ func (this *constructorElementImplObj) AppendTo(builder ElementDisplayStringBuil
 }
 
 func (this *constructorElementImplObj) ComputeConstantDependencies() {
-	if !this.f_isConstantEvaluated {
+	if !this.f_isConstantEvaluated.Load() {
 		ComputeConstants(NewConstantEvaluationConfiguration(), []ConstantEvaluationTarget{this.self}, this.self.Library().(LibraryElementImpl).DeclaredVariables(), this.self.Library().(LibraryElementImpl).FeatureSet())
 	}
 }
@@ -1637,7 +1639,7 @@ type elementAnnotationImplObj struct {
 	self               ElementAnnotationImpl
 	f_libraryFragment  LibraryFragmentImpl
 	f_annotationAst    AnnotationImpl
-	f_evaluationResult Constant
+	f_evaluationResult atomicSlot[Constant]
 }
 
 func (this *elementAnnotationImplObj) is_ElementAnnotationImpl() {}
@@ -1654,10 +1656,12 @@ func (this *elementAnnotationImplObj) SetAnnotationAst(v AnnotationImpl) {
 	rtAssertMutable(this.self)
 	this.f_annotationAst = v
 }
-func (this *elementAnnotationImplObj) EvaluationResult() Constant { return this.f_evaluationResult }
+func (this *elementAnnotationImplObj) EvaluationResult() Constant {
+	return this.f_evaluationResult.Load()
+}
 func (this *elementAnnotationImplObj) SetEvaluationResult(v Constant) {
 	rtAssertMutable(this.self)
-	this.f_evaluationResult = v
+	this.f_evaluationResult.Store(v)
 }
 func init_ElementAnnotationImpl(this *elementAnnotationImplObj, self ElementAnnotationImpl, libraryFragment LibraryFragmentImpl, annotationAst AnnotationImpl) {
 	this.self = self
@@ -1794,7 +1798,7 @@ func (this *elementAnnotationImplObj) IsAwaitNotRequired() bool {
 }
 
 func (this *elementAnnotationImplObj) IsConstantEvaluated() bool {
-	return this.f_evaluationResult != nil
+	return this.f_evaluationResult.Load() != nil
 }
 
 func (this *elementAnnotationImplObj) IsDartInternalSince() bool {
@@ -1951,12 +1955,12 @@ func (this *elementAnnotationImplObj) IsWidgetFactory() bool {
 }
 
 func (this *elementAnnotationImplObj) ComputeConstantValue() DartObject {
-	if this.f_evaluationResult == nil {
+	if this.f_evaluationResult.Load() == nil {
 		var library LibraryElementImpl = this.f_libraryFragment.Element().(LibraryElementImpl)
 		ComputeConstants(NewConstantEvaluationConfiguration(), []ConstantEvaluationTarget{this.self}, library.DeclaredVariables(), library.FeatureSet())
 	}
 	{
-		_s56 := this.f_evaluationResult
+		_s56 := this.f_evaluationResult.Load()
 		_ = _s56
 		if rtIs[DartObjectImpl](_s56) {
 			var result DartObjectImpl = _s56.(DartObjectImpl)
@@ -2491,7 +2495,7 @@ type executableElementImplObj struct {
 	functionTypedElementImplObj
 	internalExecutableElementObj
 	self                     ExecutableElementImpl
-	f__returnType            TypeImpl
+	f__returnType            atomicSlot[TypeImpl]
 	f__type                  FunctionTypeImpl
 	lz_ExecutableElementImpl rtLazyLock
 	lzd__type                rtLazyDone
@@ -2505,10 +2509,10 @@ func (this *executableElementImplObj) is_FunctionTypedElement()      {}
 func (this *executableElementImplObj) is_TypeParameterizedElement()  {}
 func (this *executableElementImplObj) is_InternalExecutableElement() {}
 func (this *executableElementImplObj) is_ExecutableElement()         {}
-func (this *executableElementImplObj) _returnType() TypeImpl         { return this.f__returnType }
+func (this *executableElementImplObj) _returnType() TypeImpl         { return this.f__returnType.Load() }
 func (this *executableElementImplObj) set_returnType(v TypeImpl) {
 	rtAssertMutable(this.self)
-	this.f__returnType = v
+	this.f__returnType.Store(v)
 }
 func (this *executableElementImplObj) _type() FunctionTypeImpl { return this.f__type }
 func (this *executableElementImplObj) set_type(v FunctionTypeImpl) {
@@ -2659,7 +2663,7 @@ func (this *executableElementImplObj) Metadata() Metadata {
 
 func (this *executableElementImplObj) ReturnType() DartType {
 
-	if this.f__returnType == nil {
+	if this.f__returnType.Load() == nil {
 		{
 			_s68 := this.self
 			_ = _s68
@@ -2671,12 +2675,12 @@ func (this *executableElementImplObj) ReturnType() DartType {
 			}
 		}
 	}
-	return this.f__returnType
+	return this.f__returnType.Load()
 }
 
 func (this *executableElementImplObj) SetReturnType(value TypeImpl) {
 	rtAssertMutable(this.self)
-	this.f__returnType = value
+	this.f__returnType.Store(value)
 	this.lzd__type.Store(false)
 	this.f__type = nil
 }
@@ -9658,16 +9662,16 @@ type MetadataImpl interface {
 }
 type metadataImplObj struct {
 	self              MetadataImpl
-	f__metadataFlags2 int
+	f__metadataFlags2 atomicSlot[int]
 	f_annotations     []ElementAnnotationImpl
 }
 
 func (this *metadataImplObj) is_MetadataImpl()     {}
 func (this *metadataImplObj) is_Metadata()         {}
-func (this *metadataImplObj) _metadataFlags2() int { return this.f__metadataFlags2 }
+func (this *metadataImplObj) _metadataFlags2() int { return this.f__metadataFlags2.Load() }
 func (this *metadataImplObj) set_metadataFlags2(v int) {
 	rtAssertMutable(this.self)
-	this.f__metadataFlags2 = v
+	this.f__metadataFlags2.Store(v)
 }
 func (this *metadataImplObj) Annotations() []ElementAnnotation {
 	return rtConvSlice[ElementAnnotation, ElementAnnotationImpl](this.f_annotations)
@@ -9678,7 +9682,7 @@ func (this *metadataImplObj) SetAnnotations(v []ElementAnnotationImpl) {
 }
 func init_MetadataImpl(this *metadataImplObj, self MetadataImpl, annotations []ElementAnnotationImpl) {
 	this.self = self
-	this.f__metadataFlags2 = 0
+	this.f__metadataFlags2.Store(0)
 	this.f_annotations = annotations
 }
 
@@ -10024,11 +10028,11 @@ func (this *metadataImplObj) HasWidgetFactory() bool {
 }
 
 func (this *metadataImplObj) ResetCache() {
-	this.f__metadataFlags2 = 0
+	this.f__metadataFlags2.Store(0)
 }
 
 func (this *metadataImplObj) _getMetadataFlags() int {
-	var result int = this.f__metadataFlags2
+	var result int = this.f__metadataFlags2.Load()
 	if result != 0 {
 		return result
 	}
@@ -10041,7 +10045,7 @@ func (this *metadataImplObj) _getMetadataFlags() int {
 		}
 	}
 	result = result | MetadataImpl__isReady
-	return func() int { _v177 := result; this.f__metadataFlags2 = _v177; return _v177 }()
+	return func() int { _v177 := result; this.f__metadataFlags2.Store(_v177); return _v177 }()
 }
 
 type MethodElementImpl interface {
@@ -12427,7 +12431,7 @@ func (this *superFormalParameterElementImplObj) DefaultValueCode() *string {
 
 func (this *superFormalParameterElementImplObj) EvaluationResult() Constant {
 	if this.self.ConstantInitializer2() != nil {
-		return this.formalParameterElementImplObj.f_evaluationResult
+		return this.formalParameterElementImplObj.f_evaluationResult.Load()
 	}
 	var superConstructorParameter FormalParameterElementImpl = func() FormalParameterElementImpl {
 		if _t226 := rtAsNil[InternalFormalParameterElement](this.self.SuperConstructorParameter()); _t226 != nil {
@@ -13660,8 +13664,8 @@ type variableElementImplObj struct {
 	elementImplObj
 	internalVariableElementObj
 	self                   VariableElementImpl
-	f__constantInitializer ConstantInitializerImpl
-	f_evaluationResult     Constant
+	f__constantInitializer atomicSlot[ConstantInitializerImpl]
+	f_evaluationResult     atomicSlot[Constant]
 }
 
 func (this *variableElementImplObj) is_VariableElementImpl()     {}
@@ -13670,16 +13674,18 @@ func (this *variableElementImplObj) is_Element()                 {}
 func (this *variableElementImplObj) is_InternalVariableElement() {}
 func (this *variableElementImplObj) is_VariableElement()         {}
 func (this *variableElementImplObj) _constantInitializer() ConstantInitializerImpl {
-	return this.f__constantInitializer
+	return this.f__constantInitializer.Load()
 }
 func (this *variableElementImplObj) set_constantInitializer(v ConstantInitializerImpl) {
 	rtAssertMutable(this.self)
-	this.f__constantInitializer = v
+	this.f__constantInitializer.Store(v)
 }
-func (this *variableElementImplObj) EvaluationResult() Constant { return this.f_evaluationResult }
+func (this *variableElementImplObj) EvaluationResult() Constant {
+	return this.f_evaluationResult.Load()
+}
 func (this *variableElementImplObj) SetEvaluationResult(v Constant) {
 	rtAssertMutable(this.self)
-	this.f_evaluationResult = v
+	this.f_evaluationResult.Store(v)
 }
 func init_VariableElementImpl(this *variableElementImplObj, self VariableElementImpl) {
 	this.self = self
@@ -13698,7 +13704,7 @@ func (this *variableElementImplObj) ConstantInitializer() Expression {
 
 func (this *variableElementImplObj) ConstantInitializer2() ConstantInitializerImpl {
 	{
-		_s254 := this.f__constantInitializer
+		_s254 := this.f__constantInitializer.Load()
 		_ = _s254
 		if _s254 != nil {
 			var result ConstantInitializerImpl = _s254
@@ -13713,7 +13719,7 @@ func (this *variableElementImplObj) ConstantInitializer2() ConstantInitializerIm
 				var expression ExpressionImpl = _s255
 				return func() ConstantInitializerImpl {
 					_v256 := NewConstantInitializerImpl(expression, fragment)
-					this.f__constantInitializer = _v256
+					this.f__constantInitializer.Store(_v256)
 					return _v256
 				}()
 			}
@@ -13754,7 +13760,7 @@ func (this *variableElementImplObj) IsConst() bool {
 }
 
 func (this *variableElementImplObj) IsConstantEvaluated() bool {
-	return this.f_evaluationResult != nil
+	return this.f_evaluationResult.Load() != nil
 }
 
 func (this *variableElementImplObj) IsExternal() bool {
@@ -13786,7 +13792,7 @@ func (this *variableElementImplObj) AppendTo(builder ElementDisplayStringBuilder
 }
 
 func (this *variableElementImplObj) ComputeConstantValue() DartObject {
-	if this.f_evaluationResult == nil {
+	if this.f_evaluationResult.Load() == nil {
 		var library LibraryElementImpl = func() LibraryElementImpl {
 			if _t259 := this.self.LibraryFragment(); _t259 != nil {
 				return _t259.Element().(LibraryElementImpl)
@@ -13799,7 +13805,7 @@ func (this *variableElementImplObj) ComputeConstantValue() DartObject {
 		ComputeConstants(NewConstantEvaluationConfiguration(), []ConstantEvaluationTarget{this.self}, library.DeclaredVariables(), library.FeatureSet())
 	}
 	{
-		_s260 := this.f_evaluationResult
+		_s260 := this.f_evaluationResult.Load()
 		_ = _s260
 		if rtIs[DartObjectImpl](_s260) {
 			var result DartObjectImpl = _s260.(DartObjectImpl)
@@ -13810,7 +13816,7 @@ func (this *variableElementImplObj) ComputeConstantValue() DartObject {
 }
 
 func (this *variableElementImplObj) ResetConstantInitializer() {
-	this.f__constantInitializer = nil
+	this.f__constantInitializer.Store(nil)
 }
 
 func (this *variableElementImplObj) VisitChildren(visitor ElementVisitor2) {

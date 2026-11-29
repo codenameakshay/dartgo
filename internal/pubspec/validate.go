@@ -8,12 +8,18 @@ import (
 	"strings"
 
 	diag "github.com/codenameakshay/dartgo/internal/diagnostic"
+	"github.com/codenameakshay/dartgo/internal/lint"
 	"github.com/codenameakshay/dartgo/internal/project"
 )
 
 // Validate runs the built-in pubspec validators. The caller applies analysis
-// options' severity processors separately. Lint visitors are not run.
+// options' severity processors separately.
 func Validate(path, content string) []*diag.Diagnostic {
+	return ValidateWithLints(path, content, nil)
+}
+
+// ValidateWithLints also runs the enabled pubspec lint visitors.
+func ValidateWithLints(path, content string, enabled []string) []*diag.Diagnostic {
 	root, err := project.ParseYAMLNode(content)
 	if err != nil {
 		return nil // The server does not report pubspec YAML parse errors.
@@ -37,6 +43,7 @@ func Validate(path, content string) []*diag.Diagnostic {
 	v.screenshots(root.ValueAt("screenshots"))
 	v.platforms(root.ValueAt("platforms"))
 	v.workspace(root.ValueAt("workspace"))
+	lint.Pubspec(root, enabled, v.report)
 	return filterIgnores(strings.TrimPrefix(content, "\ufeff"), v.report.Listener.Diagnostics)
 }
 

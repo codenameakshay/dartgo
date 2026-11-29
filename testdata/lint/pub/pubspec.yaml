@@ -1,0 +1,13 @@
+name: BadName
+homepage: https://example.com
+dependencies:
+  short:
+    git: git://example.com/short
+  nested:
+    hosted:
+      name: nested
+      url: HTTP://example.com
+dev_dependencies:
+  ignored:
+    # ignore: secure_pubspec_urls
+    git: http://example.com/ignored

@@ -143,6 +143,10 @@ retrying it.
 
 ## Gates
 
+For analyzer lints, `tool/lint-sweep.sh <rule-list-file>` compares the named
+rules against the SDK oracle one fixture at a time. `tool/diags-sweep.sh`
+continues to track the non-lint diagnostics separately.
+
 ```sh
 tool/testrunner-gate.sh <package> [flutter test arguments...]   # compare with stock, 3 runs
 tool/testrunner-regressions.sh <prepared package>               # small real-tester cases

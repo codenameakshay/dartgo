@@ -1,8 +1,14 @@
 package constant
 
 import (
+	"sync"
+
 	. "github.com/codenameakshay/dartgo/internal/model"
 )
+
+// Different libraries can be the first users of the same imported constant.
+// Keep the dependency walk and publication of all members of a cycle together.
+var evaluationMu sync.Mutex
 
 // Hand port of compute.dart: computeConstants evaluates the targets in dependency
 // order, reporting cycles.
@@ -14,6 +20,17 @@ func init() {
 }
 
 func CComputeConstants(configuration CConstantEvaluationConfiguration, constants []ConstantEvaluationTarget, declaredVariables DeclaredVariables, featureSet FeatureSet) {
+	for _, constant := range constants {
+		if !targetIsEvaluated(constant) {
+			evaluationMu.Lock()
+			defer evaluationMu.Unlock()
+			computeConstants(configuration, constants, declaredVariables)
+			return
+		}
+	}
+}
+
+func computeConstants(configuration CConstantEvaluationConfiguration, constants []ConstantEvaluationTarget, declaredVariables DeclaredVariables) {
 	engine := NewConstantEvaluationEngine(configuration, declaredVariables)
 	deps := func(t ConstantEvaluationTarget) []ConstantEvaluationTarget {
 		var out []ConstantEvaluationTarget

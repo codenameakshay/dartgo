@@ -17,7 +17,11 @@ cp -R "$sdk/pkg/_fe_analyzer_shared/lib" "$dst/_fe_analyzer_shared/lib"
 cp "$sdk/pkg/_fe_analyzer_shared/pubspec.yaml" "$dst/_fe_analyzer_shared/pubspec.yaml"
 sed -e "s#file://$sdk/pkg/analyzer#file://$dst/analyzer#" \
     -e "s#file://$sdk/pkg/_fe_analyzer_shared#file://$dst/_fe_analyzer_shared#" \
+    -e "s#file://$sdk/pkg/linter#file://$dst/linter#" \
     oracle/.dart_tool/package_config.json > "$dst/.dart_tool/package_config.json"
+mkdir -p "$dst/linter"
+cp -R "$sdk/pkg/linter/lib" "$dst/linter/lib"
+cp "$sdk/pkg/linter/pubspec.yaml" "$dst/linter/pubspec.yaml"
 
 # The analyzer's own type-system tests, with stand-ins for the test packages they import.
 mkdir -p "$dst/analyzer/test/src/dart/element" "$dst/analyzer/test/generated" "$dst/shim"

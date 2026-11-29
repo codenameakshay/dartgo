@@ -17,7 +17,7 @@ func TestFinalYAMLSeverityProcessors(t *testing.T) {
 		t.Fatal(err)
 	}
 	var got bytes.Buffer
-	if err := runDiags(&got, "final", root, sdk, nil, false); err != nil {
+	if err := runDiags(&got, "final", root, sdk, nil, ""); err != nil {
 		t.Fatal(err)
 	}
 	for _, line := range []string{
@@ -40,7 +40,7 @@ func TestFinalPubspecKeepsSecondBOMInColumns(t *testing.T) {
 		t.Skip("no Dart SDK")
 	}
 	var out bytes.Buffer
-	if err := runDiags(&out, "final", "../../testdata/fixtures/yamldiags/pub_review_bom", sdk, nil, false); err != nil {
+	if err := runDiags(&out, "final", "../../testdata/fixtures/yamldiags/pub_review_bom", sdk, nil, ""); err != nil {
 		t.Fatal(err)
 	}
 	if !strings.Contains(out.String(), " • pubspec.yaml:1:9 • name_not_string\n") {

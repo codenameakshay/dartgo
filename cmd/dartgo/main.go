@@ -28,6 +28,7 @@ func run() int {
 		return elementsMain(args[1:])
 	}
 	if len(args) > 0 && args[0] == "diags" {
+		setAnalysisMemoryLimit()
 		return diagsMain(args[1:])
 	}
 	if len(args) > 0 && args[0] == "consts" {
@@ -43,6 +44,7 @@ func run() int {
 		return testNormalizeMain(args[1:])
 	}
 	if len(args) > 0 && args[0] == "analyze" {
+		setAnalysisMemoryLimit()
 		return analyzeMain(args[1:])
 	}
 	if len(args) > 0 && args[0] == "format" {

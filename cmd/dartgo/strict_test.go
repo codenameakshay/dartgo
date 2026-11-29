@@ -87,7 +87,7 @@ func TestStrictFinal(t *testing.T) {
 			}
 			abs, _ := filepath.Abs(dir)
 			var got bytes.Buffer
-			if err := runDiags(&got, "final", abs, sdk, map[string]string{}, false); err != nil {
+			if err := runDiags(&got, "final", abs, sdk, map[string]string{}, ""); err != nil {
 				t.Fatal(err)
 			}
 			if got.String() != string(want) {
