@@ -86,6 +86,15 @@ func init() {
 			if owner, ok := e.EnclosingElement().(model.ClassElement); ok {
 				add(owner)
 			}
+			requiresInstance := func(element model.Element) bool {
+				switch e := element.(type) {
+				case model.MethodElement:
+					return !e.IsStatic() && owners[e.EnclosingElement()]
+				case model.PropertyAccessorElement:
+					return !e.IsStatic() && owners[e.EnclosingElement()] && !allowed[e.BaseElement()]
+				}
+				return false
+			}
 			for _, s := range b.Block().Statements().Slice() {
 				a, ok := s.(*ast.AssertStatement)
 				if !ok {
@@ -97,12 +106,9 @@ func init() {
 					case *ast.ThisExpression:
 						needsInstance = true
 					case *ast.SimpleIdentifier:
-						switch e := n.Element().(type) {
-						case model.MethodElement:
-							needsInstance = needsInstance || !e.IsStatic() && owners[e.EnclosingElement()]
-						case model.PropertyAccessorElement:
-							needsInstance = needsInstance || !e.IsStatic() && owners[e.EnclosingElement()] && !allowed[e.BaseElement()]
-						}
+						needsInstance = needsInstance || requiresInstance(n.Element())
+					case interface{ WriteElement() model.Element }:
+						needsInstance = needsInstance || requiresInstance(n.WriteElement())
 					}
 					return !needsInstance
 				})
