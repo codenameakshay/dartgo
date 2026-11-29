@@ -44,6 +44,50 @@ func TestLintUnreachableFromMainAcrossParts(t *testing.T) {
 	}
 }
 
+func TestLintUnreachableFromMainDistinguishesMembers(t *testing.T) {
+	sdk := dartSDK("")
+	if sdk == "" {
+		t.Skip("no Dart SDK")
+	}
+	for _, test := range []struct{ name, source, want string }{
+		{
+			name: "explicit super initializer",
+			source: `class Base {
+  Base();
+  Base.named();
+}
+class Child extends Base {
+  Child() : super.named();
+}
+void main() { Child(); }
+`,
+			want: "\t15\t4\tunreachable_from_main\tINFO\t\"Unreachable member 'Base.new'",
+		},
+		{
+			name: "read does not reach the setter",
+			source: `int get value => 0;
+set value(int v) {}
+void main() { print(value); }
+`,
+			want: "\t24\t5\tunreachable_from_main\tINFO\t\"Unreachable member 'value'",
+		},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			root := writeDiagsFixture(t, map[string]string{
+				"analysis_options.yaml": "linter:\n  rules: [unreachable_from_main]\n",
+				"main.dart":             test.source,
+			})
+			var out bytes.Buffer
+			if err := runDiags(&out, "dump", root, sdk, nil, "unreachable_from_main"); err != nil {
+				t.Fatal(err)
+			}
+			if result := out.String(); strings.Count(result, "\tunreachable_from_main\t") != 1 || !strings.Contains(result, test.want) {
+				t.Fatalf("want only %s:\n%s", test.want, result)
+			}
+		})
+	}
+}
+
 func TestLintImplementationImportInOrphanPart(t *testing.T) {
 	sdk := dartSDK("")
 	if sdk == "" {
