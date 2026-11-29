@@ -1,0 +1,37 @@
+package lint
+
+import "testing"
+
+func TestECMARegexp(t *testing.T) {
+	for _, test := range []struct {
+		pattern string
+		unicode bool
+		valid   bool
+	}{
+		{`(?<=prefix)(?<word>\p{Letter}+)\k<word>`, true, true},
+		{`(a)\1`, true, true},
+		{`\1(a)`, true, true},
+		{`\2(a)`, true, false},
+		{`(?<x>a)\k<missing>`, false, false},
+		{`(?<x>a)\k`, false, false},
+		{`\k`, false, true},
+		{`\k`, true, false},
+		{`x{2,}`, true, true},
+		{`x{2,0}`, true, false},
+		{`[z-a]`, false, false},
+		{`[\w-a]`, false, true},
+		{`[\w-a]`, true, false},
+		{`(?=a)?`, false, true},
+		{`(?=a)?`, true, false},
+		{`[(]`, false, true},
+		{`(`, false, false},
+		{`\u{1f600}`, true, true},
+		{`\u{110000}`, true, false},
+		{`\p{Script=Grek}`, true, true},
+		{`\p{Letterz}`, true, false},
+	} {
+		if got := validECMARegexp(test.pattern, test.unicode); got != test.valid {
+			t.Errorf("%q (unicode=%t): got %t, want %t", test.pattern, test.unicode, got, test.valid)
+		}
+	}
+}
