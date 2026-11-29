@@ -15,37 +15,63 @@ void vendorMockFlutter(String sdk, String destination) {
   }
 
   const root = 'pkg/analyzer_testing/lib/src/mock_packages';
+  const packagePrefix = 'package:analyzer_testing/src/mock_packages/';
+  final parsed = <String, CompilationUnit>{};
+  CompilationUnit readUnit(String path) => parsed.putIfAbsent(path, () {
+    final local = File(p.join(sdk, root, path));
+    final source = local.existsSync()
+        ? local.readAsStringSync()
+        : git(['show', 'HEAD:$root/$path']);
+    return parseString(content: source).unit;
+  });
+
+  // These are the component lists in MockPackagesMixin.addFlutter and
+  // addSkyEngine. Some mock source files are intentionally not in those lists.
+  const components = [
+    'flutter/animation.dart',
+    'flutter/cupertino.dart',
+    'flutter/foundation.dart',
+    'flutter_localizations/flutter_localizations.dart',
+    'flutter/material.dart',
+    'flutter/painting.dart',
+    'flutter/rendering.dart',
+    'flutter/widget_previews.dart',
+    'flutter/widgets.dart',
+    'ui/ui.dart',
+  ];
   final units = <String, String>{};
-  final paths = git([
-    'ls-tree', '-r', '--name-only', 'HEAD', '--',
-    '$root/flutter', '$root/flutter_localizations', '$root/ui',
-  ]).trim().split('\n');
-  for (final path in paths) {
-    final local = File(p.join(sdk, path));
-    final source = local.existsSync() ? local.readAsStringSync() : git(['show', 'HEAD:$path']);
-    for (final decl in parseString(content: source).unit.declarations
-        .whereType<TopLevelVariableDeclaration>()) {
-      for (final variable in decl.variables.variables) {
-        final init = variable.initializer;
-        final args = switch (init) {
-          MethodInvocation(methodName: SimpleIdentifier(name: 'MockLibraryUnit')) =>
-            init.argumentList.arguments,
-          InstanceCreationExpression(constructorName: ConstructorName(type: NamedType(name: var name)))
-              when name.lexeme == 'MockLibraryUnit' => init.argumentList.arguments,
-          _ => null,
-        };
-        if (args == null) continue;
-        final name = (args[0] as StringLiteral).stringValue!;
-        final content = (args[1] as StringLiteral).stringValue!;
-        // The SDK's mock embedder contains absolute SDK paths. Keep the same
-        // UI declarations in the shared fixture package so it is relocatable.
-        if (path.startsWith('$root/ui/')) {
-          units['lib/src/mock_dart_ui.dart'] = content;
-        } else {
-          units[name] = content.replaceAll(
-            "'dart:ui'", "'package:flutter/src/mock_dart_ui.dart'",
-          );
-        }
+  for (final path in components) {
+    final unit = readUnit(path);
+    final declarations = {
+      for (final d in _mockVariables(unit)) d.name.lexeme: d.initializer,
+    };
+    final selected = declarations.remove('units') as ListLiteral;
+    for (final directive in unit.directives.whereType<ImportDirective>()) {
+      final uri = directive.uri.stringValue!;
+      final source = uri.startsWith(packagePrefix)
+          ? uri.substring(packagePrefix.length)
+          : p.posix.normalize(p.posix.join(p.posix.dirname(path), uri));
+      for (final d in _mockVariables(readUnit(source))) {
+        declarations[d.name.lexeme] = d.initializer;
+      }
+    }
+    for (final ref in selected.elements.cast<SimpleIdentifier>()) {
+      final args = switch (declarations[ref.name]) {
+        MethodInvocation(:var argumentList) => argumentList.arguments,
+        InstanceCreationExpression(:var argumentList) => argumentList.arguments,
+        _ => throw StateError('Missing SDK mock unit ${ref.name} in $path'),
+      };
+      final name = (args[0] as StringLiteral).stringValue!;
+      final content = (args[1] as StringLiteral).stringValue!;
+      // The SDK's mock embedder contains absolute SDK paths. Keep the same
+      // UI declarations in the shared fixture package so it is relocatable.
+      if (path == 'ui/ui.dart') {
+        units['lib/src/mock_dart_ui.dart'] = content;
+      } else {
+        units[name] = content.replaceAll(
+          "'dart:ui'",
+          "'package:flutter/src/mock_dart_ui.dart'",
+        );
       }
     }
   }
@@ -64,3 +90,8 @@ void vendorMockFlutter(String sdk, String destination) {
     file.writeAsStringSync(entry.value);
   }
 }
+
+Iterable<VariableDeclaration> _mockVariables(CompilationUnit unit) => unit
+    .declarations
+    .whereType<TopLevelVariableDeclaration>()
+    .expand((d) => d.variables.variables);
