@@ -27,18 +27,23 @@ runs:
         set -euo pipefail
         case "$RUNNER_OS" in Linux) os=linux ;; macOS) os=darwin ;; *) echo "::error::dartgo supports Linux and macOS runners"; exit 1 ;; esac
         case "$RUNNER_ARCH" in X64) arch=amd64 ;; ARM64) arch=arm64 ;; *) echo "::error::unsupported runner architecture $RUNNER_ARCH"; exit 1 ;; esac
+        if [ "$VERSION" = latest ]; then
+          VERSION=$(gh release view -R "$REPO" --json tagName --jq .tagName)
+          [ -n "$VERSION" ] || { echo "::error::latest release has no tag"; exit 1; }
+        fi
         dir="$RUNNER_TOOL_CACHE/dartgo/$VERSION-$os-$arch"
         if [ ! -x "$dir/dartgo" ]; then
           tmp=$(mktemp -d)
-          if [ "$VERSION" = latest ]; then
-            gh release download -R "$REPO" -p "dartgo-$os-$arch.tar.gz" -p checksums.txt -D "$tmp"
-          else
-            gh release download "$VERSION" -R "$REPO" -p "dartgo-$os-$arch.tar.gz" -p checksums.txt -D "$tmp"
-          fi
+          trap 'rm -rf "$tmp"' EXIT
+          gh release download "$VERSION" -R "$REPO" -p "dartgo-$os-$arch.tar.gz" -p checksums.txt -D "$tmp"
           (cd "$tmp" && grep " dartgo-$os-$arch.tar.gz\$" checksums.txt | shasum -a 256 -c -)
-          mkdir -p "$dir"
-          tar -xzf "$tmp/dartgo-$os-$arch.tar.gz" -C "$dir" --strip-components 1
+          mkdir "$tmp/install"
+          tar -xzf "$tmp/dartgo-$os-$arch.tar.gz" -C "$tmp/install" --strip-components 1
+          mkdir -p "$(dirname "$dir")"
+          rm -rf "$dir"
+          mv "$tmp/install" "$dir"
         fi
+        version=$("$dir/dartgo" --version)
         echo "$dir" >> "$GITHUB_PATH"
-        echo "version=$("$dir/dartgo" --version)" >> "$GITHUB_OUTPUT"
+        echo "version=$version" >> "$GITHUB_OUTPUT"
         "$dir/dartgo" --version

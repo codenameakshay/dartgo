@@ -387,3 +387,29 @@ func TestShortStylePackageHandsOffOnce(t *testing.T) {
 		t.Fatal("a file was written before the hand-off")
 	}
 }
+
+func TestShortStyleOverrideHandsOffBeforeAnyOutput(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("DARTGO_DART", sdkAt(t, filepath.Join(dir, "sdk"), DartSDKVersion, "echo delegated"))
+	a, b := filepath.Join(dir, "a.dart"), filepath.Join(dir, "b.dart")
+	write(t, a, "void  f( ) {}\n")
+	write(t, b, "// @dart=3.6\nvoid  g( ) {}\n")
+	var out, err bytes.Buffer
+	if code := Run([]string{filepath.Join(dir, "missing"), a, b}, nil, &out, &err); code != 0 ||
+		out.String() != "delegated\n" || strings.Contains(err.String(), "No file or directory") {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, &out, &err)
+	}
+	if got, _ := os.ReadFile(a); string(got) != "void  f( ) {}\n" {
+		t.Fatalf("wrote before hand-off: %q", got)
+	}
+}
+
+func TestTallStyleOverrideInShortPackageStaysNative(t *testing.T) {
+	path := filepath.Join(t.TempDir(), "input.dart")
+	write(t, path, "// @dart=3.9\nvoid  f( ) {}\n")
+	var out, err bytes.Buffer
+	code := Run([]string{"--language-version=3.6", "--output=show", "--summary=none", path}, nil, &out, &err)
+	if code != 0 || err.Len() != 0 || out.String() != "// @dart=3.9\nvoid f() {}\n" {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, &out, &err)
+	}
+}

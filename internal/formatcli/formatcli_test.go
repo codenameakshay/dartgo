@@ -41,11 +41,19 @@ func TestShortStyleHandoff(t *testing.T) {
 			}
 			t.Setenv("DARTGO_DART", dart)
 			t.Setenv("INPUT", file)
-			var stdout, stderr bytes.Buffer
-			got := Run([]string{"--language-version=3.9", "--page-width=40", "--indent=2", "--trailing-commas=preserve", "--enable-experiment=records,patterns", file}, os.Stdin, &stdout, &stderr)
-			data, err := os.ReadFile(file)
-			if got != tc.code || err != nil || string(data) != tc.want {
-				t.Fatalf("exit %d, file %q (%v), stderr %q; want exit %d, file %q", got, data, err, stderr.String(), tc.code, tc.want)
+			// Test the per-source adapter still used by stdin, not the whole-run delegate.
+			out, formatErr := FormatNamed(source, file, format.Options{
+				LanguageVersion: format.Version{Major: 3, Minor: 9}, PageWidth: 40, Indent: 2,
+				TrailingCommas: format.TrailingCommasPreserve, ExperimentFlags: []string{"records", "patterns"},
+			})
+			if (formatErr != nil) != (tc.code != 0) {
+				t.Fatalf("error %v, want error %v", formatErr, tc.code != 0)
+			}
+			if formatErr == nil && out != tc.want {
+				t.Fatalf("output %q, want %q", out, tc.want)
+			}
+			if data, err := os.ReadFile(file); err != nil || string(data) != source {
+				t.Fatalf("adapter modified source: %q (%v)", data, err)
 			}
 		})
 	}

@@ -12,11 +12,11 @@ jobs:
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      - run: test -z "$(gofmt -l cmd internal)" || { gofmt -l cmd internal; exit 1; }
-      - run: go vet ./cmd/... ./internal/...
+      - run: test -z "$(gofmt -l cmd internal tool)" || { gofmt -l cmd internal tool; exit 1; }
+      - run: go vet ./cmd/... ./internal/... ./tool
       - run: make dist
       # Packages whose tests need the reference checkouts (tool/dev-setup.sh) skip them.
-      - run: go test ./cmd/... ./internal/...
+      - run: go test ./cmd/... ./internal/... ./tool
 
   dropin:
     strategy:
@@ -31,6 +31,7 @@ jobs:
             cmd
             internal
             tool
+            .github
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
@@ -38,4 +39,5 @@ jobs:
         with:
           flutter-version: 3.47.8
       - run: make install BINDIR="$HOME/.local/bin" && echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+      - run: go test ./tool
       - run: tool/ci-dropin.sh

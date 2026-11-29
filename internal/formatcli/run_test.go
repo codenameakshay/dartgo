@@ -1,6 +1,7 @@
 package formatcli
 
 import (
+	"bufio"
 	"bytes"
 	"fmt"
 	"io"
@@ -10,6 +11,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/codenameakshay/dartgo/internal/format"
 )
 
 type writerFunc func([]byte) (int, error)
@@ -29,7 +32,7 @@ cat
 	paths := make([]string, window+1)
 	for i := range paths {
 		paths[i] = filepath.Join(dir, fmt.Sprintf("%d.dart", i))
-		// A `// @dart=` comment below 3.7 sends one file at a time to dart format.
+		// Exercise the bounded worker stage directly; path preflight delegates short style.
 		write(t, paths[i], "// @dart=3.6\nvoid f() {}\n")
 	}
 
@@ -46,8 +49,16 @@ cat
 		return len(p), nil
 	})
 	go func() {
-		args := append([]string{"--output=none", filepath.Join(dir, "missing")}, paths...)
-		done <- Run(args, os.Stdin, io.Discard, blocked)
+		r := &runner{o: options{output: "none"}, out: bufio.NewWriter(io.Discard), stdout: io.Discard, errw: blocked}
+		steps := []step{{msg: "blocked"}}
+		var jobs []*job
+		for _, path := range paths {
+			j := &job{path: path, display: path, grp: &group{}, result: make(chan jobResult, 1), emitted: make(chan struct{})}
+			jobs = append(jobs, j)
+			steps = append(steps, step{j: j})
+		}
+		r.formatJobs(steps, jobs)
+		done <- r.exit
 	}()
 	for deadline := time.Now().Add(5 * time.Second); ; {
 		if _, err := os.Stat(paths[window-1] + ".seen"); err == nil {
@@ -103,7 +114,10 @@ printf '// @dart=3.6\nvoid f() {}\n'
 	t.Setenv("DARTGO_DART", dart)
 	t.Setenv("INPUT", path)
 	var stdout, stderr bytes.Buffer
-	if rc := Run([]string{path}, os.Stdin, &stdout, &stderr); rc != 65 || !strings.Contains(stderr.String(), "file changed while formatting") {
+	r := &runner{o: options{output: "write"}, out: bufio.NewWriter(&stdout), stdout: &stdout, errw: &stderr}
+	j := &job{path: path, display: path, fo: format.Options{}, grp: &group{}, emitted: make(chan struct{}), result: make(chan jobResult, 1)}
+	r.formatJobs([]step{{j: j}, {grp: j.grp}}, []*job{j})
+	if rc := r.exit; rc != 65 || !strings.Contains(stderr.String(), "file changed while formatting") {
 		t.Errorf("exit %d, stdout %q, stderr %q", rc, &stdout, &stderr)
 	}
 	if got, err := os.ReadFile(path); err != nil || string(got) != "// @dart=3.6\nvoid  g() {}\n" {
@@ -291,7 +305,12 @@ func TestConfiguredNonpositiveWidths(t *testing.T) {
 			t.Setenv("DARTGO_DART", dart)
 			stdout.Reset()
 			stderr.Reset()
-			if rc := Run(args, os.Stdin, &stdout, &stderr); rc != 0 || stdout.String() != "// @dart=3.6\n"+source {
+			stdin, err := os.Open(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer stdin.Close()
+			if rc := Run([]string{"--output=show", "--summary=none", "--stdin-name=" + path}, stdin, &stdout, &stderr); rc != 0 || stdout.String() != "// @dart=3.6\n"+source {
 				t.Errorf("short: exit %d, stdout %q, stderr %q", rc, &stdout, &stderr)
 			}
 		})
