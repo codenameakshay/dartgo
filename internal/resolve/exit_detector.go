@@ -824,7 +824,7 @@ func (this *exitDetectorObj) _knownConditionValue(conditionExpression ASTExpress
 }
 
 func (this *exitDetectorObj) _nodeExits(node ASTAstNode) bool {
-	if node == nil {
+	if isNilNode(node) { // an absent child, such as a try statement's finally block
 		return false
 	}
 	return (exitBool(node.Accept(this.self)))

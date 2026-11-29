@@ -10,6 +10,8 @@ package libanalyzer
 import (
 	"cmp"
 	"fmt"
+	"os"
+	"runtime/debug"
 	"slices"
 	"sync"
 
@@ -265,6 +267,9 @@ func runStep(s Step, lib *Library, f *File) (err error) {
 				path = file.Path
 			}
 			err = fmt.Errorf("%s: %s: %v", path, s.Name, failure)
+			if os.Getenv("DARTGO_DEBUG") != "" {
+				fmt.Fprintf(os.Stderr, "%v\n%s", err, debug.Stack())
+			}
 		}
 	}()
 	if s.Library != nil {
