@@ -164,7 +164,7 @@ func init() {
 		if n.Operator().Lexeme() != "/" || !coreInt(n.LeftOperand().StaticType()) || !coreInt(n.RightOperand().StaticType()) {
 			return
 		}
-		if e := n.Element(); e == nil || e.Library() == nil || e.Library().Uri() != "dart:core" {
+		if e := n.Element(); e == nil || e.Library() == nil || !e.Library().IsDartCore() {
 			return
 		}
 		p, ok := n.Parent().(*ast.ParenthesizedExpression)
