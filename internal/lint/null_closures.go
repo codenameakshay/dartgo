@@ -13,30 +13,30 @@ type closurePositions struct {
 }
 
 type closureMethod struct {
-	uri, owner string
+	library, owner string
 	closurePositions
 }
 
 var instanceClosures = map[string][]closureMethod{}
 
 func init() {
-	add := func(uri, owner string, pos int, methods []string, names ...string) {
+	add := func(library, owner string, pos int, methods []string, names ...string) {
 		for _, name := range methods {
-			instanceClosures[name] = append(instanceClosures[name], closureMethod{uri, owner, closurePositions{pos, names}})
+			instanceClosures[name] = append(instanceClosures[name], closureMethod{library, owner, closurePositions{pos, names}})
 		}
 	}
-	add("dart:core", "Iterable", 0, []string{"any", "every", "expand", "forEach", "map", "reduce", "skipWhile", "takeWhile", "where"})
-	add("dart:core", "Iterable", 0, []string{"firstWhere", "lastWhere", "singleWhere"}, "orElse")
-	add("dart:core", "Iterable", 1, []string{"fold"})
-	add("dart:core", "Map", 0, []string{"forEach"})
-	add("dart:core", "Map", 1, []string{"putIfAbsent"})
-	add("dart:core", "String", 1, []string{"replaceAllMapped", "replaceFirstMapped"})
-	add("dart:core", "String", -1, []string{"splitMapJoin"}, "onMatch", "onNonMatch")
-	add("dart:async", "Future", 0, []string{"complete"})
-	add("dart:async", "Future", 0, []string{"then"}, "onError")
-	add("dart:core", "Set", 0, []string{"removeWhere", "retainWhere"})
-	add("dart:core", "List", 0, []string{"removeWhere", "retainWhere"})
-	add("dart:collection", "Queue", 0, []string{"removeWhere", "retainWhere"})
+	add("dart.core", "Iterable", 0, []string{"any", "every", "expand", "forEach", "map", "reduce", "skipWhile", "takeWhile", "where"})
+	add("dart.core", "Iterable", 0, []string{"firstWhere", "lastWhere", "singleWhere"}, "orElse")
+	add("dart.core", "Iterable", 1, []string{"fold"})
+	add("dart.core", "Map", 0, []string{"forEach"})
+	add("dart.core", "Map", 1, []string{"putIfAbsent"})
+	add("dart.core", "String", 1, []string{"replaceAllMapped", "replaceFirstMapped"})
+	add("dart.core", "String", -1, []string{"splitMapJoin"}, "onMatch", "onNonMatch")
+	add("dart.async", "Future", 0, []string{"complete"})
+	add("dart.async", "Future", 0, []string{"then"}, "onError")
+	add("dart.core", "Set", 0, []string{"removeWhere", "retainWhere"})
+	add("dart.core", "List", 0, []string{"removeWhere", "retainWhere"})
+	add("dart.collection", "Queue", 0, []string{"removeWhere", "retainWhere"})
 
 	define(codeNullClosures.Name, func(r *registry) {
 		on(r, func(c *context, n *ast.InstanceCreationExpression) {
@@ -61,7 +61,7 @@ func init() {
 				for ; t != nil && !seen[t.Element()]; t = t.Superclass() {
 					e := t.Element()
 					seen[e] = true
-					if e.Name() != nil && *e.Name() == ctor.owner && e.Library().Name() != nil && *e.Library().Name() == ctor.library {
+					if elementInNamedLibrary(e, ctor.owner, ctor.library) {
 						checkNullClosure(c, n.ArgumentList(), closurePositions{pos: ctor.pos})
 						return
 					}
@@ -88,7 +88,7 @@ func init() {
 			if t, ok := target.StaticType().(model.InterfaceType); ok {
 				for _, i := range append([]model.InterfaceType{t}, t.AllSupertypes()...) {
 					for _, method := range instanceClosures[name] {
-						if elementIs(i.Element(), method.owner, method.uri) {
+						if elementInNamedLibrary(i.Element(), method.owner, method.library) {
 							checkNullClosure(c, n.ArgumentList(), method.closurePositions)
 							return
 						}

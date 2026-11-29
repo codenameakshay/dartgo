@@ -54,6 +54,10 @@ func implements(t model.DartType, name, uri string) bool {
 	return hasInterface(t, func(e model.Element) bool { return elementIs(e, name, uri) })
 }
 
+func elementInNamedLibrary(e model.Element, name, library string) bool {
+	return e != nil && e.Name() != nil && *e.Name() == name && e.Library() != nil && e.Library().Name() != nil && *e.Library().Name() == library
+}
+
 // implementsInterface mirrors the linter's typeForInterfaceCheck and isSameAs.
 func implementsInterface(t model.DartType, name, library string) bool {
 	for {
@@ -67,7 +71,7 @@ func implementsInterface(t model.DartType, name, library string) bool {
 		return false
 	}
 	return hasInterface(t.ExtensionTypeErasure(), func(e model.Element) bool {
-		return e.Name() != nil && *e.Name() == name && e.Library().Name() != nil && *e.Library().Name() == library
+		return elementInNamedLibrary(e, name, library)
 	})
 }
 
