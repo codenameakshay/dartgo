@@ -284,3 +284,24 @@ func TestFirstRequestedUnitSelectsLibraryRules(t *testing.T) {
 		t.Fatalf("got %v, want %v", codes, want)
 	}
 }
+
+func TestOrphanPartResolvesLintTargets(t *testing.T) {
+	sdk := dartSDK("")
+	if sdk == "" {
+		t.Skip("no Dart SDK")
+	}
+	dir := writeDiagsFixture(t, map[string]string{
+		"analysis_options.yaml": "linter:\n  rules: [avoid_print]\n",
+		"orphan.dart":           "part of orphan;\nvoid f() { print('x'); }",
+		"user.dart":             "import 'orphan.dart';",
+	})
+	var got bytes.Buffer
+	if err := runDiags(&got, "dump", dir, sdk, nil, ""); err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"$ROOT/orphan.dart\t27\t5\tavoid_print", "$ROOT/user.dart\t7\t13\timport_of_non_library"} {
+		if !strings.Contains(got.String(), want) {
+			t.Fatalf("missing %s:\n%s", want, got.String())
+		}
+	}
+}
