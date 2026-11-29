@@ -1576,7 +1576,8 @@ func (this *constantVisitorObj) _getDeferredLibraryError(node ASTAstNode, errorT
 			previous = current
 			current = current.Parent()
 		}
-		panic("unreachable")
+		// A detached linked initializer: the analyzer's ConstantContextForExpressionImpl.
+		return ConstInitializedWithNonConstantValueFromDeferredLibrary
 	})()
 	if errorCode != nil {
 		return NewInvalidConstant_forEntity(false, errorTarget, false, false, errorCode)

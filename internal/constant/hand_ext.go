@@ -235,6 +235,9 @@ func isConstNode(n interface {
 	if n.IsConst() {
 		return true
 	}
+	if c, ok := n.(*ast.InstanceCreationExpression); ok && c.Keyword() != nil {
+		return false
+	}
 	for cur := n.Parent(); ; cur = cur.Parent() {
 		if isNilNode(cur) {
 			return true
