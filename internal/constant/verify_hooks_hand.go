@@ -72,6 +72,35 @@ func init() {
 	}
 }
 
+// CanDeclareConst probes the constant verifier without changing the resolved declaration.
+func CanDeclareConst(n ast.Node) bool {
+	var fragment ConstructorFragmentImpl
+	var keyword *scanner.Token
+	var setKeyword func(*scanner.Token)
+	switch n := n.(type) {
+	case *ast.ConstructorDeclaration:
+		fragment, keyword, setKeyword = n.DeclaredFragment(), n.ConstKeyword(), n.SetConstKeyword
+	case *ast.PrimaryConstructorDeclaration:
+		fragment, keyword, setKeyword = n.DeclaredFragment(), n.ConstKeyword(), n.SetConstKeyword
+	default:
+		return false
+	}
+	if fragment == nil {
+		return false
+	}
+	e := fragment.Element()
+	if cls, ok := e.EnclosingElement().(ClassElement); ok && cls.HasNonFinalField() {
+		return false
+	}
+	TemporaryConstConstructorElements.Set(e, true)
+	setKeyword(scanner.NewKeywordToken(scanner.KeywordConst, n.Offset(), nil))
+	defer func() {
+		TemporaryConstConstructorElements.m.Delete(e)
+		setKeyword(keyword)
+	}()
+	return !hasConstantVerifierError(n)
+}
+
 type attemptedResult struct {
 	value       DartObject
 	diagnostics []Diagnostic
