@@ -5,7 +5,6 @@ import (
 	"fmt"
 	"io"
 	"io/fs"
-	"net/url"
 	"os"
 	"path/filepath"
 	"slices"
@@ -14,7 +13,6 @@ import (
 	"syscall"
 	"time"
 	"unicode/utf16"
-	"unicode/utf8"
 
 	"github.com/codenameakshay/dartgo/internal/formatcli"
 	"github.com/codenameakshay/dartgo/internal/lint"
@@ -210,142 +208,16 @@ func unsupportedFlutterManifest(cwd string) string {
 		if !project.IsFile(path) {
 			continue
 		}
-		if !simpleFlutterManifest(path) {
+		if !quietFlutterManifest(path) {
 			return path
 		}
 		break
 	}
 	example := filepath.Join(cwd, "example", "pubspec.yaml")
-	if project.IsFile(example) && !simpleFlutterManifest(example) {
+	if project.IsFile(example) && !quietFlutterManifest(example) {
 		return example
 	}
 	return ""
-}
-
-// Leave complex Flutter metadata and workspace expansion to Flutter. Invalid
-// manifests fail before the analysis server can report YAML diagnostics.
-func simpleFlutterManifest(path string) bool {
-	b, err := os.ReadFile(path)
-	if err != nil || !utf8.Valid(b) {
-		return false
-	}
-	n, warned, err := project.ParseYAMLNodeWithWarnings(string(b))
-	if err != nil || warned {
-		return false
-	}
-	if n == nil || n.IsNullScalar() {
-		return true
-	}
-	if n.Kind != project.MapNode {
-		return false
-	}
-	for _, k := range n.Keys {
-		if _, ok := k.String(); !ok {
-			return false
-		}
-	}
-	if name := n.ValueAt("name"); name != nil {
-		if _, ok := name.String(); !ok {
-			return false
-		}
-	}
-	if workspace := n.ValueAt("workspace"); workspace != nil && !workspace.IsNullScalar() {
-		return false
-	}
-	f := n.ValueAt("flutter")
-	if f == nil || f.IsNullScalar() {
-		return true
-	}
-	if f.Kind != project.MapNode {
-		return false
-	}
-	for i, k := range f.Keys {
-		name, _ := k.String()
-		v := f.Vals[i]
-		switch name {
-		case "generate":
-		case "uses-material-design":
-			if _, ok := v.Bool(); !ok {
-				return false
-			}
-		case "assets", "shaders":
-			if v.IsNullScalar() {
-				continue
-			}
-			if v.Kind != project.ListNode {
-				return false
-			}
-			for _, entry := range v.List {
-				path, _ := entry.String()
-				if _, err := url.Parse(path); path == "" || err != nil {
-					return false
-				}
-			}
-		case "fonts":
-			if !simpleFlutterFonts(v) {
-				return false
-			}
-		default:
-			return false
-		}
-	}
-	return true
-}
-
-func simpleFlutterFonts(n *project.Node) bool {
-	if n.Kind != project.ListNode {
-		return false
-	}
-	for _, family := range n.List {
-		if family.Kind != project.MapNode {
-			return false
-		}
-		for i, key := range family.Keys {
-			name, _ := key.String()
-			v := family.Vals[i]
-			switch name {
-			case "family":
-				if _, ok := v.String(); !ok && !v.IsNullScalar() {
-					return false
-				}
-			case "fonts":
-				if v.IsNullScalar() {
-					continue
-				}
-				if v.Kind != project.ListNode {
-					return false
-				}
-				for _, font := range v.List {
-					if font.Kind != project.MapNode {
-						return false
-					}
-					for i, key := range font.Keys {
-						name, _ := key.String()
-						v := font.Vals[i]
-						switch name {
-						case "asset":
-							if _, ok := v.String(); !ok {
-								return false
-							}
-						case "weight":
-							if w, ok := v.Value.(int); !ok || w < 100 || w > 900 || w%100 != 0 {
-								return false
-							}
-						case "style":
-							if s, _ := v.String(); s != "normal" && s != "italic" {
-								return false
-							}
-						default:
-							return false
-						}
-					}
-				}
-			default:
-				return false
-			}
-		}
-	}
-	return true
 }
 
 func collectAnalyze(item, sdk string) (items []finalItem, err error) {
