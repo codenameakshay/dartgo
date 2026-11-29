@@ -1,0 +1,77 @@
+package lint
+
+import (
+	"sort"
+	"strings"
+
+	"github.com/codenameakshay/dartgo/internal/ast"
+	"github.com/codenameakshay/dartgo/internal/features"
+	"github.com/codenameakshay/dartgo/internal/model"
+)
+
+func ancestor[N ast.Node](node ast.Node) N {
+	for p := node.Parent(); p != nil; p = p.Parent() {
+		if result, ok := p.(N); ok {
+			return result
+		}
+	}
+	var zero N
+	return zero
+}
+
+func nullLiteral(e ast.Expression) bool {
+	if e == nil {
+		return false
+	}
+	_, ok := e.UnParenthesized().(*ast.NullLiteral)
+	return ok
+}
+
+func underscores(s string) bool { return s != "" && strings.Trim(s, "_") == "" }
+
+func (c *context) feature(f *features.Feature) bool {
+	set := c.library.Files[0].Unit.FeatureSet()
+	return set != nil && set.IsEnabled(f)
+}
+
+func (c *context) line(offset int) int {
+	starts := c.file.Unit.LineInfo().LineStarts
+	return sort.Search(len(starts), func(i int) bool { return starts[i] > offset })
+}
+
+func elementOf(e ast.Expression) model.Element {
+	if n, ok := e.(interface{ Element() model.Element }); ok {
+		return n.Element()
+	}
+	return nil
+}
+
+func elementIs(e model.Element, name, uri string) bool {
+	return e != nil && e.Name() != nil && *e.Name() == name && e.Library() != nil && e.Library().Uri() == uri
+}
+
+func implements(t model.DartType, name, uri string) bool {
+	if t == nil {
+		return false
+	}
+	switch t := t.(type) {
+	case model.InterfaceType:
+		if elementIs(t.Element(), name, uri) {
+			return true
+		}
+		for _, super := range t.AllSupertypes() {
+			if elementIs(super.Element(), name, uri) {
+				return true
+			}
+		}
+	case model.TypeParameterType:
+		return implements(t.Bound(), name, uri)
+	}
+	return false
+}
+
+func onParameters(r *registry, check func(*context, ast.FormalParameter)) {
+	on(r, func(c *context, n *ast.RegularFormalParameter) { check(c, n) })
+	on(r, func(c *context, n *ast.FieldFormalParameter) { check(c, n) })
+	on(r, func(c *context, n *ast.SuperFormalParameter) { check(c, n) })
+}
