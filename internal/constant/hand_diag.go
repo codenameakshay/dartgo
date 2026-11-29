@@ -1,6 +1,7 @@
 package constant
 
 import (
+	"github.com/codenameakshay/dartgo/internal/ast"
 	"sync"
 
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
@@ -76,3 +77,32 @@ type sourceRange struct{ offset, length int }
 
 func (r sourceRange) Offset() int { return r.offset }
 func (r sourceRange) Length() int { return r.length }
+
+type DiagnosticCode = diagnostic.DiagnosticCode
+
+// isCode is identical(code, other) for the codes of the generated table.
+func isCode(code *diagnostic.Code, other DiagnosticCode) bool {
+	return code == other.DiagnosticCode()
+}
+
+// DiagnosticFactory is the part of diagnostic_factory.dart the constant
+// verifier uses.
+type DiagnosticFactory struct{}
+
+func NewDiagnosticFactory() DiagnosticFactory { return DiagnosticFactory{} }
+
+func firstAt(code *diagnostic.Code, source diagnostic.Source, message string, duplicate, original ast.Node) LocatedDiagnostic {
+	return code.WithContextMessages([]DiagnosticMessage{{FilePath: source.FullName(), Message: message, Offset: original.Offset(), Length: original.Length()}}).At(duplicate)
+}
+
+func (DiagnosticFactory) EqualElementsInConstSet(source diagnostic.Source, duplicate, original ast.Expression) LocatedDiagnostic {
+	return firstAt(EqualElementsInConstSet, source, "The first element with this value.", duplicate, original)
+}
+
+func (DiagnosticFactory) EqualKeysInConstMap(source diagnostic.Source, duplicate, original ast.Expression) LocatedDiagnostic {
+	return firstAt(EqualKeysInConstMap, source, "The first key with this value.", duplicate, original)
+}
+
+func (DiagnosticFactory) EqualKeysInMapPattern(source diagnostic.Source, duplicate, original ast.Expression) LocatedDiagnostic {
+	return firstAt(EqualKeysInMapPattern, source, "The first key with this value.", duplicate, original)
+}
