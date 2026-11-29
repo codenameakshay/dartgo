@@ -101,8 +101,6 @@ func unsupportedOptions(o *project.Options) string {
 		return "lint rules are enabled and lints are not ported yet"
 	case len(o.Plugins) > 0:
 		return "analyzer plugins are configured"
-	case len(o.LegacyPlugins) > 0:
-		return "legacy analyzer plugins are configured"
 	case len(o.ExperimentFlags) > 0:
 		return "language experiments are enabled"
 	}
@@ -153,9 +151,8 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 		if testcli.PubGetNeeded(cwd, version) {
 			return analyzeHandOff(args, "Flutter needs to run pub get", stderr)
 		}
-		if needsFlutterProjectPrep(cwd) {
-			return analyzeHandOff(args, "Flutter project preparation is needed", stderr)
-		}
+		// Flutter also regenerates platform plugin files here. That never changes
+		// what analyze prints, so dartgo leaves it to the next flutter build or pub get.
 	}
 	start := time.Now()
 	items, err := collectAnalyze(item, sdk)
@@ -199,27 +196,6 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 		}
 	}
 	return 0
-}
-
-// Flutter can migrate analysis options or regenerate plugin files even when
-// pub get is skipped because the cache is current.
-func needsFlutterProjectPrep(cwd string) bool {
-	for _, platform := range []string{"android", "ios", "linux", "macos", "windows", "web"} {
-		if project.IsDir(filepath.Join(cwd, platform)) {
-			return true
-		}
-	}
-	if !project.IsFile(filepath.Join(cwd, "analysis_options.yaml")) {
-		return false
-	}
-	b, err := os.ReadFile(filepath.Join(cwd, "pubspec.yaml"))
-	if err != nil {
-		return true
-	}
-	n, err := project.ParseYAMLNode(string(b))
-	deps := n.ValueAt("dependencies")
-	return err != nil || deps != nil && !deps.IsNullScalar() &&
-		(deps.Kind != project.MapNode || deps.KeyAt("flutter") != nil)
 }
 
 // Flutter reads the nearest pubspec for feature flags, and the current and
