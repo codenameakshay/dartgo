@@ -470,6 +470,14 @@ class Interpreter {
       }
       final src = target.toSource();
       if (src == 'configuration' || src == 'super') return null;
+      // Each extracted web-lint test has a separate package root. The
+      // SDK test's setup only prevents cache sharing across reused roots.
+      if (fx.lintRule == 'avoid_web_libraries_in_flutter' &&
+          src == 'AvoidWebLibrariesInFlutter' &&
+          name == 'clearCache' &&
+          args.isEmpty) {
+        return null;
+      }
       throw Skip('call on $src.$name');
     }
     if (target is SimpleIdentifier && target.name == 'configuration') {
