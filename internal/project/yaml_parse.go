@@ -24,6 +24,7 @@ const (
 type yevent struct {
 	typ    yevType
 	start  yposition
+	end    int
 	anchor string
 	tag    string
 	hasTag bool
@@ -74,7 +75,9 @@ func (p *yparser) pop() ystate {
 
 func (p *yparser) push(st ystate) { p.states = append(p.states, st) }
 
-func emptyScalar() yevent { return yevent{typ: eScalar} }
+func emptyScalar(at yposition) yevent {
+	return yevent{typ: eScalar, start: at, end: at.offset}
+}
 
 func (p *yparser) parse() yevent {
 	if p.state == psEnd {
@@ -88,10 +91,11 @@ func (p *yparser) parse() yevent {
 	case psDocumentStart:
 		return p.parseDocumentStart()
 	case psDocumentContent:
-		switch p.s.peekToken().typ {
+		t := p.s.peekToken()
+		switch t.typ {
 		case tVersionDirective, tTagDirective, tDocumentStart, tDocumentEnd, tStreamEnd:
 			p.state = p.pop()
-			return emptyScalar()
+			return emptyScalar(t.start)
 		}
 		return p.parseNode(true, false)
 	case psDocumentEnd:
@@ -124,43 +128,44 @@ func (p *yparser) parse() yevent {
 	case psFlowSequenceEntry:
 		return p.parseFlowSequenceEntry(false)
 	case psFlowSequenceEntryMappingKey:
-		switch p.s.peekToken().typ {
+		t := p.s.peekToken()
+		switch t.typ {
 		case tValue, tFlowEntry, tFlowSequenceEnd:
 			p.state = psFlowSequenceEntryMappingValue
-			return emptyScalar()
+			return emptyScalar(t.start)
 		}
 		p.push(psFlowSequenceEntryMappingValue)
 		return p.parseNode(false, false)
 	case psFlowSequenceEntryMappingValue:
-		if p.s.peekToken().typ == tValue {
-			if t := p.s.advance(); t.typ != tFlowEntry && t.typ != tFlowSequenceEnd {
+		t := p.s.peekToken()
+		if t.typ == tValue {
+			if t = p.s.advance(); t.typ != tFlowEntry && t.typ != tFlowSequenceEnd {
 				p.push(psFlowSequenceEntryMappingEnd)
 				return p.parseNode(false, false)
 			}
 		}
 		p.state = psFlowSequenceEntryMappingEnd
-		return emptyScalar()
+		return emptyScalar(t.start)
 	case psFlowSequenceEntryMappingEnd:
 		p.state = psFlowSequenceEntry
-		p.s.peekToken()
-		return yevent{typ: eMapEnd}
+		return yevent{typ: eMapEnd, end: p.s.peekToken().start.offset}
 	case psFlowMappingFirstKey:
 		return p.parseFlowMappingKey(true)
 	case psFlowMappingKey:
 		return p.parseFlowMappingKey(false)
 	case psFlowMappingValue:
-		if p.s.peekToken().typ == tValue {
-			if t := p.s.advance(); t.typ != tFlowEntry && t.typ != tFlowMappingEnd {
+		t := p.s.peekToken()
+		if t.typ == tValue {
+			if t = p.s.advance(); t.typ != tFlowEntry && t.typ != tFlowMappingEnd {
 				p.push(psFlowMappingKey)
 				return p.parseNode(false, false)
 			}
 		}
 		p.state = psFlowMappingKey
-		return emptyScalar()
+		return emptyScalar(t.start)
 	case psFlowMappingEmptyValue:
-		p.s.peekToken()
 		p.state = psFlowMappingKey
-		return emptyScalar()
+		return emptyScalar(p.s.peekToken().start)
 	}
 	panic("unreachable")
 }
@@ -196,6 +201,7 @@ func (p *yparser) parseDocumentStart() yevent {
 func (p *yparser) parseNode(block, indentlessSequence bool) yevent {
 	t := p.s.peekToken()
 	start := t.start
+	end := t.end
 	if t.typ == tAlias {
 		p.s.scan()
 		p.state = p.pop()
@@ -206,6 +212,7 @@ func (p *yparser) parseNode(block, indentlessSequence bool) yevent {
 	if t.typ == tAnchor {
 		anchor = t.value
 		if t = p.s.advance(); t.typ == tTag {
+			end = t.end
 			tt := t
 			tagTok = &tt
 			t = p.s.advance()
@@ -214,6 +221,7 @@ func (p *yparser) parseNode(block, indentlessSequence bool) yevent {
 		tt := t
 		tagTok = &tt
 		if t = p.s.advance(); t.typ == tAnchor {
+			end = t.end
 			anchor = t.value
 			t = p.s.advance()
 		}
@@ -242,7 +250,7 @@ func (p *yparser) parseNode(block, indentlessSequence bool) yevent {
 		}
 		p.state = p.pop()
 		p.s.scan()
-		return yevent{typ: eScalar, start: start, value: t.value, style: t.style, anchor: anchor, tag: tag, hasTag: hasTag}
+		return yevent{typ: eScalar, start: start, end: t.end, value: t.value, style: t.style, anchor: anchor, tag: tag, hasTag: hasTag}
 	case t.typ == tFlowSequenceStart:
 		p.state = psFlowSequenceFirstEntry
 		return yevent{typ: eSeqStart, start: start, anchor: anchor, tag: tag, hasTag: hasTag}
@@ -257,7 +265,7 @@ func (p *yparser) parseNode(block, indentlessSequence bool) yevent {
 		return yevent{typ: eMapStart, start: start, anchor: anchor, tag: tag, hasTag: hasTag}
 	case anchor != "" || hasTag:
 		p.state = p.pop()
-		return yevent{typ: eScalar, start: start, anchor: anchor, tag: tag, hasTag: hasTag}
+		return yevent{typ: eScalar, start: start, end: end, anchor: anchor, tag: tag, hasTag: hasTag}
 	}
 	start.fail("expected node content")
 	panic("unreachable")
@@ -267,16 +275,17 @@ func (p *yparser) parseBlockSequenceEntry() yevent {
 	t := p.s.peekToken()
 	switch t.typ {
 	case tBlockEntry:
+		at := t.start
 		if t = p.s.advance(); t.typ == tBlockEntry || t.typ == tBlockEnd {
 			p.state = psBlockSequenceEntry
-			return emptyScalar()
+			return emptyScalar(at)
 		}
 		p.push(psBlockSequenceEntry)
 		return p.parseNode(true, false)
 	case tBlockEnd:
 		p.s.scan()
 		p.state = p.pop()
-		return yevent{typ: eSeqEnd}
+		return yevent{typ: eSeqEnd, end: t.end}
 	case tKey:
 		p.s.scan()
 		p.push(psBlockSequenceEntry)
@@ -287,14 +296,15 @@ func (p *yparser) parseBlockSequenceEntry() yevent {
 }
 
 func (p *yparser) parseIndentlessSequenceEntry() yevent {
-	if p.s.peekToken().typ != tBlockEntry {
+	t := p.s.peekToken()
+	if t.typ != tBlockEntry {
 		p.state = p.pop()
-		return yevent{typ: eSeqEnd}
+		return yevent{typ: eSeqEnd, end: t.start.offset}
 	}
 	switch p.s.advance().typ {
 	case tBlockEntry, tKey, tValue, tBlockEnd:
 		p.state = psIndentlessSequenceEntry
-		return emptyScalar()
+		return emptyScalar(t.start)
 	}
 	p.push(psIndentlessSequenceEntry)
 	return p.parseNode(true, false)
@@ -307,31 +317,32 @@ func (p *yparser) parseBlockMappingKey() yevent {
 		switch p.s.advance().typ {
 		case tKey, tValue, tBlockEnd:
 			p.state = psBlockMappingValue
-			return emptyScalar()
+			return emptyScalar(t.start)
 		}
 		p.push(psBlockMappingValue)
 		return p.parseNode(true, true)
 	case tValue:
 		p.state = psBlockMappingValue
-		return emptyScalar()
+		return emptyScalar(t.start)
 	case tBlockEnd:
 		p.s.scan()
 		p.state = p.pop()
-		return yevent{typ: eMapEnd}
+		return yevent{typ: eMapEnd, end: t.end}
 	}
 	t.start.fail("expected a key while parsing a block mapping")
 	panic("unreachable")
 }
 
 func (p *yparser) parseBlockMappingValue() yevent {
-	if p.s.peekToken().typ != tValue {
+	t := p.s.peekToken()
+	if t.typ != tValue {
 		p.state = psBlockMappingKey
-		return emptyScalar()
+		return emptyScalar(t.start)
 	}
 	switch p.s.advance().typ {
 	case tKey, tValue, tBlockEnd:
 		p.state = psBlockMappingKey
-		return emptyScalar()
+		return emptyScalar(t.start)
 	}
 	p.push(psBlockMappingKey)
 	return p.parseNode(true, true)
@@ -360,7 +371,7 @@ func (p *yparser) parseFlowSequenceEntry(first bool) yevent {
 	}
 	p.s.scan()
 	p.state = p.pop()
-	return yevent{typ: eSeqEnd}
+	return yevent{typ: eSeqEnd, end: t.end}
 }
 
 func (p *yparser) parseFlowMappingKey(first bool) yevent {
@@ -381,7 +392,7 @@ func (p *yparser) parseFlowMappingKey(first bool) yevent {
 				return p.parseNode(false, false)
 			}
 			p.state = psFlowMappingValue
-			return emptyScalar()
+			return emptyScalar(t.start)
 		} else if t.typ != tFlowMappingEnd {
 			p.push(psFlowMappingEmptyValue)
 			return p.parseNode(false, false)
@@ -389,7 +400,7 @@ func (p *yparser) parseFlowMappingKey(first bool) yevent {
 	}
 	p.s.scan()
 	p.state = p.pop()
-	return yevent{typ: eMapEnd}
+	return yevent{typ: eMapEnd, end: t.end}
 }
 
 func (p *yparser) processDirectives() {
@@ -515,6 +526,7 @@ func (l *yloader) loadNode(ev yevent) *Node {
 			n = scalarNode(resolvePlain(ev.value))
 		}
 		n.start = ev.start
+		n.end = ev.end
 		l.register(ev.anchor, n)
 		return n
 	case eSeqStart:
@@ -524,9 +536,11 @@ func (l *yloader) loadNode(ev yevent) *Node {
 		n := &Node{Kind: ListNode, List: []*Node{}, start: ev.start}
 		l.register(ev.anchor, n)
 		l.activate(ev.anchor)
-		for e := l.p.parse(); e.typ != eSeqEnd; e = l.p.parse() {
+		e := l.p.parse()
+		for ; e.typ != eSeqEnd; e = l.p.parse() {
 			n.List = append(n.List, l.loadNode(e))
 		}
+		n.end = e.end
 		delete(l.active, ev.anchor)
 		return n
 	case eMapStart:
@@ -537,13 +551,15 @@ func (l *yloader) loadNode(ev yevent) *Node {
 		l.register(ev.anchor, n)
 		l.activate(ev.anchor)
 		index := map[uint64][]*Node{}
-		for e := l.p.parse(); e.typ != eMapEnd; e = l.p.parse() {
+		e := l.p.parse()
+		for ; e.typ != eMapEnd; e = l.p.parse() {
 			k := l.loadNode(e)
 			v := l.loadNode(l.p.parse())
 			if err := n.addEntry(index, k, v); err != nil {
-				k.start.fail(err.Error())
+				panic(yamlError{&yamlSyntaxError{k.start, k.end, "Duplicate mapping key."}})
 			}
 		}
+		n.end = e.end
 		delete(l.active, ev.anchor)
 		return n
 	}

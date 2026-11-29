@@ -29,7 +29,24 @@ type Node struct {
 	Keys  []*Node
 	Vals  []*Node
 	start yposition
+	end   int
 	hash  uint64
+}
+
+// Offset and Length give the node's source span in UTF-16 code units.
+func (n *Node) Offset() int { return n.start.offset }
+func (n *Node) Length() int { return n.end - n.start.offset }
+
+// YAMLLineStarts returns Dart LineInfo offsets for decoded YAML file content.
+func YAMLLineStarts(src string) []int {
+	text := encodeUTF16(src)
+	starts := []int{0}
+	for i, c := range text {
+		if c == cLF || c == cCR && (i+1 == len(text) || text[i+1] != cLF) {
+			starts = append(starts, i+1)
+		}
+	}
+	return starts
 }
 
 // ValueAt is the value of the entry whose key is the string key, or nil.
@@ -45,6 +62,30 @@ func (n *Node) ValueAt(key string) *Node {
 		}
 	}
 	return nil
+}
+
+// KeyAt returns the source node of a string key, or nil.
+func (n *Node) KeyAt(key string) *Node {
+	if n != nil && n.Kind == MapNode {
+		for _, k := range n.Keys {
+			if s, ok := k.String(); ok && s == key {
+				return k
+			}
+		}
+	}
+	return nil
+}
+
+// HasKey compares YAML keys (which need not be strings).
+func (n *Node) HasKey(key *Node) bool {
+	if n != nil && n.Kind == MapNode {
+		for _, k := range n.Keys {
+			if yamlEqual(k, key) {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // IsNullScalar reports whether n is a scalar null.
