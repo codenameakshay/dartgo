@@ -51,8 +51,8 @@ def share_runtime(s):
         out.append(d)
     s = ''.join(out).replace('rtEntry[K, V]{k, v}', 'rtEntry[K, V]{Key: k, Value: v}')
     # an AST node's toString is its source
-    s = s.replace('func rtStr(v any) string {\n\tswitch x := v.(type) {\n', 'func rtStr(v any) string {\n\tswitch x := v.(type) {\n\tcase ast.Node:\n\t\tif isNilNode(x) {\n\t\t\treturn "null"\n\t\t}\n\t\treturn ast.ToSource(x)\n', 1)
-    return s.replace('import (\n', 'import (\n\t"github.com/codenameakshay/dartgo/internal/ast"\n\t. "github.com/codenameakshay/dartgo/internal/model"\n', 1)
+    s = s.replace('func rtStr(v any) string {\n\tswitch x := v.(type) {\n', 'func rtStr(v any) string {\n\tswitch x := v.(type) {\n\tcase ast.Node:\n\t\tif isNilNode(x) {\n\t\t\treturn "null"\n\t\t}\n\t\treturn tosource.ToSource(x)\n', 1)
+    return s.replace('import (\n', 'import (\n\t"github.com/codenameakshay/dartgo/internal/ast"\n\t. "github.com/codenameakshay/dartgo/internal/model"\n\t"github.com/codenameakshay/dartgo/internal/tosource"\n', 1)
 
 
 def exported(pkg):

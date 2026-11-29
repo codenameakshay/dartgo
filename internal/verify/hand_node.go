@@ -6,6 +6,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/ast"
 	. "github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/tosource"
 )
 
 // Members of the analyzer's AST classes that internal/ast does not have; fixerrs.py
@@ -221,7 +222,7 @@ func nodeParameterFragments(n *ast.FormalParameterList) []FormalParameterFragmen
 	return out
 }
 
-func nodeToSource(n ast.Node) string { return ast.ToSource(n) }
+func nodeToSource(n ast.Node) string { return tosource.ToSource(n) }
 
 func nodeFinalKeyword(n ast.Node) *scanner.Token {
 	if f, ok := n.(interface{ FinalKeyword() *scanner.Token }); ok {
