@@ -255,8 +255,14 @@ func rtHashAllOf[T any](xs []T) int {
 func rtCompare(a, b any) int {
 	switch x := a.(type) {
 	case int:
+		if y, ok := b.(float64); ok {
+			return rtCompareIntDouble(x, y)
+		}
 		return cmp.Compare(x, b.(int))
 	case float64:
+		if y, ok := b.(int); ok {
+			return -rtCompareIntDouble(y, x)
+		}
 		y := b.(float64)
 		if x == 0 && y == 0 {
 			return cmp.Compare(math.Float64bits(y), math.Float64bits(x))
@@ -277,6 +283,20 @@ func rtCompare(a, b any) int {
 		return x.CompareTo(b)
 	}
 	panic("portgen: uncomparable")
+}
+
+func rtCompareIntDouble(x int, y float64) int {
+	switch {
+	case y < -0x1p63:
+		return 1
+	case y >= 0x1p63 || math.IsNaN(y):
+		return -1
+	case -1<<53 <= x && x <= 1<<53:
+		return rtCompare(float64(x), y)
+	default:
+		// At x's magnitude a double cannot have fractional bits.
+		return cmp.Compare(x, int(y))
+	}
 }
 
 // rtCompareStrings orders Unicode scalars by their UTF-16 encoding.
