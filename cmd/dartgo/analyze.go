@@ -222,9 +222,19 @@ func unsupportedFlutterManifest(cwd string) string {
 	return ""
 }
 
-// Leave complex Flutter metadata and workspace expansion to Flutter. Invalid
-// manifests fail before the analysis server can report YAML diagnostics.
+// Invalid Flutter manifests fail before the analysis server starts. Validate
+// literal workspace members as well, and leave glob expansion to Flutter.
 func simpleFlutterManifest(path string) bool {
+	return checkFlutterManifest(path, map[string]bool{})
+}
+
+func checkFlutterManifest(path string, active map[string]bool) bool {
+	path, err := filepath.EvalSymlinks(path)
+	if err != nil || active[path] {
+		return false
+	}
+	active[path] = true
+	defer delete(active, path)
 	b, err := os.ReadFile(path)
 	if err != nil || !utf8.Valid(b) {
 		return false
@@ -250,7 +260,29 @@ func simpleFlutterManifest(path string) bool {
 		}
 	}
 	if workspace := n.ValueAt("workspace"); workspace != nil && !workspace.IsNullScalar() {
-		return false
+		if workspace.Kind != project.ListNode {
+			return false
+		}
+		root := filepath.Dir(path)
+		for _, entry := range workspace.List {
+			name, ok := entry.String()
+			if !ok || !filepath.IsLocal(name) || strings.ContainsAny(name, `*?[]{}\`) {
+				return false
+			}
+			member := filepath.Join(root, name)
+			if !project.Within(root, member) {
+				return false
+			}
+			manifest := filepath.Join(member, "pubspec.yaml")
+			if !project.IsFile(manifest) {
+				continue
+			}
+			example := filepath.Join(member, "example", "pubspec.yaml")
+			if !checkFlutterManifest(manifest, active) ||
+				project.IsFile(example) && !checkFlutterManifest(example, active) {
+				return false
+			}
+		}
 	}
 	f := n.ValueAt("flutter")
 	if f == nil || f.IsNullScalar() {
@@ -285,7 +317,30 @@ func simpleFlutterManifest(path string) bool {
 			if !simpleFlutterFonts(v) {
 				return false
 			}
+		case "plugin":
+			if !simpleApplePlugin(v) {
+				return false
+			}
 		default:
+			return false
+		}
+	}
+	return true
+}
+
+func simpleApplePlugin(n *project.Node) bool {
+	platforms := n.ValueAt("platforms")
+	if n.Kind != project.MapNode || len(n.Keys) != 1 ||
+		platforms == nil || platforms.Kind != project.MapNode || len(platforms.Keys) == 0 {
+		return false
+	}
+	for i, key := range platforms.Keys {
+		name, _ := key.String()
+		config := platforms.Vals[i]
+		if name != "ios" && name != "macos" || config.Kind != project.MapNode || len(config.Keys) != 1 {
+			return false
+		}
+		if _, ok := config.ValueAt("pluginClass").String(); !ok {
 			return false
 		}
 	}
