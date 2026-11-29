@@ -1,0 +1,39 @@
+// file: lib/a_library.dart
+$ROOT/lib/a_library.dart	56	5	avoid_print	INFO	"Don't invoke 'print' in production code."	"Try using a logging framework."
+// file: lib/a_old.dart
+// file: lib/file_ignore.dart
+$ROOT/lib/file_ignore.dart	47	7	undefined_identifier	ERROR	"Undefined name 'missing'."	"Try correcting the name to one that is defined, or defining the name."
+// file: lib/ignores.dart
+$ROOT/lib/ignores.dart	83	5	avoid_print	INFO	"Don't invoke 'print' in production code."	"Try using a logging framework."
+$ROOT/lib/ignores.dart	113	1	dead_code	WARNING	"Dead code."	"Try removing the code, or fixing the code before it so that it can be reached."
+// file: lib/imports.dart
+$ROOT/lib/imports.dart	0	19	avoid_web_libraries_in_flutter	INFO	"Don't use web-only libraries outside Flutter web plugins."	"Try finding a different library for your needs."
+$ROOT/lib/imports.dart	0	19	deprecated_member_use_with_message	INFO	"'dart:html' is deprecated and shouldn't be used. Use package:web and dart:js_interop instead."	"Try replacing the use of the deprecated member with the replacement."
+$ROOT/lib/imports.dart	7	11	unused_import	WARNING	"Unused import: 'dart:html'."	"Try removing the import directive."
+$ROOT/lib/imports.dart	27	32	depend_on_referenced_packages	INFO	"The imported package 'other' isn't a dependency of the importing package."	"Try adding a dependency for 'other' in the 'pubspec.yaml' file."
+// file: lib/inference.dart
+$ROOT/lib/inference.dart	4	7	strict_top_level_inference_replace_keyword	INFO	"Missing type annotation."	"Try replacing 'var' with a type annotation."
+$ROOT/lib/inference.dart	66	2	unrelated_type_equality_checks_in_expression	INFO	"The type of the right operand ('String') isn't a subtype or a supertype of the left operand ('int')."	"Try changing one or both of the operands."
+// file: lib/iterable.dart
+$ROOT/lib/iterable.dart	37	5	prefer_iterable_wheretype	INFO	"Use 'whereType' to select elements of a given type."	"Try rewriting the expression to use 'whereType'."
+$ROOT/lib/iterable.dart	102	55	prefer_for_elements_to_map_fromiterable	INFO	"Use 'for' elements when building maps from iterables."	"Try using a collection literal with a 'for' element."
+// file: lib/named_part.dart
+$ROOT/lib/named_part.dart	15	14	use_string_in_part_of_directives	INFO	"The part-of directive uses a library name."	"Try converting the directive to use the URI of the library."
+// file: lib/nested/part.dart
+$ROOT/lib/nested/part.dart	60	1	avoid_empty_else	INFO	"Empty statements are not allowed in an 'else' clause."	"Try removing the empty statement or removing the else clause."
+// file: lib/nested/z.dart
+$ROOT/lib/nested/z.dart	63	5	avoid_print	INFO	"Don't invoke 'print' in production code."	"Try using a logging framework."
+// file: lib/parts.dart
+$ROOT/lib/parts.dart	87	5	avoid_print	INFO	"Don't invoke 'print' in production code."	"Try using a logging framework."
+// file: lib/print.dart
+$ROOT/lib/print.dart	7	47	implementation_imports	INFO	"Import of a library in the 'lib/src' directory of another package."	"Try importing a public library that exports this library, or removing the import."
+$ROOT/lib/print.dart	69	5	avoid_print	INFO	"Don't invoke 'print' in production code."	"Try using a logging framework."
+$ROOT/lib/print.dart	135	5	avoid_print	INFO	"Don't invoke 'print' in production code."	"Try using a logging framework."
+// file: lib/widgets.dart
+$ROOT/lib/widgets.dart	173	7	use_key_in_widget_constructors	INFO	"Constructors for public widgets should have a named 'key' parameter."	"Try adding a named parameter to the constructor."
+$ROOT/lib/widgets.dart	209	8	no_logic_in_create_state	INFO	"Don't put any logic in 'createState'."	"Try moving the logic out of 'createState'."
+$ROOT/lib/widgets.dart	241	9	avoid_unnecessary_containers	INFO	"Unnecessary instance of 'Container'."	"Try removing the 'Container' (but not its children) from the widget tree."
+$ROOT/lib/widgets.dart	271	9	sized_box_for_whitespace	INFO	"Use a 'SizedBox' to add whitespace to a layout."	"Try using a 'SizedBox' rather than a 'Container'."
+$ROOT/lib/widgets.dart	281	15	sort_child_properties_last	INFO	"The 'child' argument should be last in widget constructor invocations."	"Try moving the argument to the end of the argument list."
+$ROOT/lib/widgets.dart	322	15	sort_child_properties_last	INFO	"The 'child' argument should be last in widget constructor invocations."	"Try moving the argument to the end of the argument list."
+$ROOT/lib/widgets.dart	470	1	use_build_context_synchronously_async_use	INFO	"Don't use 'BuildContext's across async gaps."	"Try rewriting the code to not use the 'BuildContext', or guard the use with a 'mounted' check."
