@@ -40,6 +40,9 @@ func init() {
 			}
 		}
 		for _, ref := range n.References().Slice() {
+			if ref.IsSynthetic() {
+				continue
+			}
 			switch e := ref.Expression().(type) {
 			case ast.Identifier:
 				if elementOf(e) == nil && !links[e.Name()] {
