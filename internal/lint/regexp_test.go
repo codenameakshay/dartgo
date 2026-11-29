@@ -36,6 +36,8 @@ func TestECMARegexp(t *testing.T) {
 		{`\u{110000}`, true, false},
 		{`\p{Script=Grek}`, true, true},
 		{`\p{Script=Unknown}`, true, true},
+		{`\p{sc=Todr}`, true, true},
+		{`\p{Script=Tai_Yo}`, true, false},
 		{`\p{sc=Hrkt}`, true, false},
 		{`\p{Letterz}`, true, false},
 	} {
