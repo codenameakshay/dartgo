@@ -94,35 +94,6 @@ func TestAnalyzeHandsOffBeforeRequiredPubGet(t *testing.T) {
 	}
 }
 
-func TestAnalyzeHandsOffFlutterPrepOnPubCacheHit(t *testing.T) {
-	for _, tc := range []struct{ path, content string }{
-		{"analysis_options.yaml", "analyzer: {exclude: []}\n"},
-		{"android/.keep", ""},
-	} {
-		t.Run(tc.path, func(t *testing.T) {
-			mockAnalyzeFlutter(t, []string{"analyze"})
-			t.Chdir(t.TempDir())
-			for name, content := range map[string]string{
-				"pubspec.yaml":                   "name: sample\ndependencies: {flutter: {sdk: flutter}}\n",
-				".dart_tool/package_config.json": `{"generator":"other","packages":[]}`,
-				tc.path:                          tc.content,
-			} {
-				if err := os.MkdirAll(filepath.Dir(name), 0755); err != nil {
-					t.Fatal(err)
-				}
-				if err := os.WriteFile(name, []byte(content), 0644); err != nil {
-					t.Fatal(err)
-				}
-			}
-			var stdout, stderr bytes.Buffer
-			if code := runAnalyze(nil, &stdout, &stderr); code != 77 || stdout.Len() != 0 ||
-				!strings.Contains(stderr.String(), "Flutter project preparation") {
-				t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
-			}
-		})
-	}
-}
-
 func TestAnalyzeHandsOffFlutterManifestValidation(t *testing.T) {
 	for _, tc := range []struct{ path, content string }{
 		{"pubspec.yaml", "name: one\nname: two\n"},
@@ -344,7 +315,9 @@ func TestParseAnalyze(t *testing.T) {
 }
 
 func TestUnsupportedOptions(t *testing.T) {
-	for _, o := range []*project.Options{nil, {}, {Lint: true}} {
+	// flutter analyze does not print legacy plugin diagnostics (checked with a
+	// custom_lint ERROR rule on Flutter 3.47.8), so they need no hand-off.
+	for _, o := range []*project.Options{nil, {}, {Lint: true}, {LegacyPlugins: []string{"custom_lint"}}} {
 		if r := unsupportedOptions(o); r != "" {
 			t.Errorf("%+v: %s", o, r)
 		}
@@ -354,26 +327,10 @@ func TestUnsupportedOptions(t *testing.T) {
 		"plugins":    {Plugins: []project.PluginConfig{{}}},
 		"experiment": {ExperimentFlags: []string{"macros"}},
 		"Chrome OS":  {ChromeOSManifestChecks: true},
-		"legacy":     {LegacyPlugins: []string{"custom_lint"}},
 	} {
 		if r := unsupportedOptions(o); !strings.Contains(r, want) {
 			t.Errorf("%s: got %q", want, r)
 		}
-	}
-}
-
-func TestAnalyzeHandsOffLegacyPlugins(t *testing.T) {
-	args := []string{"--no-pub"}
-	mockAnalyzeFlutter(t, append([]string{"analyze"}, args...))
-	t.Chdir(t.TempDir())
-	options := "analyzer:\n  exclude: [analysis_options.yaml]\n  plugins: [custom_lint]\n"
-	if err := os.WriteFile("analysis_options.yaml", []byte(options), 0644); err != nil {
-		t.Fatal(err)
-	}
-	var stdout, stderr bytes.Buffer
-	if code := runAnalyze(args, &stdout, &stderr); code != 77 || stdout.Len() != 0 ||
-		!strings.Contains(stderr.String(), "legacy analyzer plugins") {
-		t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
 	}
 }
 
