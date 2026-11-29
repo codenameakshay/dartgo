@@ -267,6 +267,30 @@ func TestLintImplementationImportInOrphanPart(t *testing.T) {
 	}
 }
 
+func TestLintConditionalUriDoesNotExistRejectsDirectories(t *testing.T) {
+	sdk := dartSDK("")
+	if sdk == "" {
+		t.Skip("no Dart SDK")
+	}
+	const rule = "conditional_uri_does_not_exist"
+	const source = "import 'ok.dart' if (dart.library.io) 'directory.dart' if (dart.library.html) 'present.dart';\n"
+	root := writeDiagsFixture(t, map[string]string{
+		"analysis_options.yaml":          "linter: {rules: [" + rule + "]}\n",
+		"lib/main.dart":                  source,
+		"lib/ok.dart":                    "",
+		"lib/present.dart":               "",
+		"lib/directory.dart/nested.dart": "",
+	})
+	var out bytes.Buffer
+	if err := runDiags(&out, "dump", root, sdk, nil, rule); err != nil {
+		t.Fatal(err)
+	}
+	row := fmt.Sprintf("$ROOT/lib/main.dart\t%d\t%d\t%s\t", strings.Index(source, "'directory.dart'"), len("'directory.dart'"), rule)
+	if result := out.String(); strings.Count(result, "\t"+rule+"\t") != 1 || !strings.Contains(result, row) {
+		t.Fatalf("want only the directory diagnostic:\n%s", result)
+	}
+}
+
 func TestLintDependencyNamesUseYamlScalarText(t *testing.T) {
 	sdk := dartSDK("")
 	if sdk == "" {

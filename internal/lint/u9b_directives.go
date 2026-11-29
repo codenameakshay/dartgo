@@ -1,7 +1,6 @@
 package lint
 
 import (
-	"os"
 	"path/filepath"
 	"regexp"
 	"strings"
@@ -36,10 +35,8 @@ func init() {
 			checkOrphanPartConfiguration(c, n)
 			return
 		}
-		if s, ok := u.(model.DirectiveUriWithSource); ok && s.Source() != nil {
-			if _, err := os.Stat(s.Source().FullName()); err == nil {
-				return
-			}
+		if s, ok := u.(model.DirectiveUriWithSource); ok && s.Source() != nil && project.IsFile(s.Source().FullName()) {
+			return
 		}
 		c.report(codeConditionalUriDoesNotExist, n.Uri(), u.RelativeUriString())
 	})
