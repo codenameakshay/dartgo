@@ -77,6 +77,35 @@ func TestAnalyzeHandsOffBeforeRequiredPubGet(t *testing.T) {
 	}
 }
 
+func TestAnalyzeHandsOffFlutterPrepOnPubCacheHit(t *testing.T) {
+	for _, tc := range []struct{ path, content string }{
+		{"analysis_options.yaml", "analyzer: {exclude: []}\n"},
+		{"android/.keep", ""},
+	} {
+		t.Run(tc.path, func(t *testing.T) {
+			mockAnalyzeFlutter(t, []string{"analyze"})
+			t.Chdir(t.TempDir())
+			for name, content := range map[string]string{
+				"pubspec.yaml":                   "name: sample\ndependencies: {flutter: {sdk: flutter}}\n",
+				".dart_tool/package_config.json": `{"generator":"other","packages":[]}`,
+				tc.path:                          tc.content,
+			} {
+				if err := os.MkdirAll(filepath.Dir(name), 0755); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(name, []byte(content), 0644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			var stdout, stderr bytes.Buffer
+			if code := runAnalyze(nil, &stdout, &stderr); code != 77 || stdout.Len() != 0 ||
+				!strings.Contains(stderr.String(), "Flutter project preparation") {
+				t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+			}
+		})
+	}
+}
+
 func TestAnalyzeHandsOffFlutterManifestValidation(t *testing.T) {
 	for _, tc := range []struct{ path, content string }{
 		{"pubspec.yaml", "name: one\nname: two\n"},
