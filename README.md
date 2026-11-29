@@ -90,11 +90,12 @@ dartgo analyze
 - `dartgo format` formats files on all cores.
 
 **When it hands off.** Each command hands a run to the stock command when it cannot
-promise the same result. For example, an unported lint rule, `flutter test --coverage`,
-or a Flutter version other than 3.47.8. You see one line on stderr, such as:
+promise the same result. For example `flutter test --coverage`, a package that ships
+`fix_data` YAML, code in the pre-3.7 formatting style, or a Flutter version other than
+3.47.8. You see one line on stderr, such as:
 
 ```
-dartgo analyze: handing off to flutter analyze: lint rule prefer_final_parameters is not ported
+dartgo analyze: handing off to flutter analyze: fix_data YAML is not ported yet
 ```
 
 The run then behaves exactly as the stock command, with its output and exit code. The

@@ -32,8 +32,10 @@ Redirected output is byte for byte the same apart from the time in the last line
 - Every compile-time error and warning the analyzer reports, with `analysis_options.yaml`
   error processors (`errors:`), `exclude:`, `include:` chains, strict modes
   (`strict-casts`, `strict-inference`, `strict-raw-types`) and `// ignore:` comments.
-- 235 of the SDK's lint rules, including every rule in `package:lints` (core and
-  recommended) and `package:flutter_lints`.
+- 244 of the SDK linter's 248 rules: all except four that only the Dart SDK's
+  own packages use (`analyzer_element_model_tracking`, `analyzer_public_api`,
+  `erase_dart_type_extension_types`, `remove_deprecations_in_breaking_version`). Removed
+  rules get the analyzer's `removed_lint` warning.
 - `pubspec.yaml` and `analysis_options.yaml` diagnostics, and Flutter's manifest checks.
 
 Each part is compared with the SDK's own analyzer on the analyzer's and linter's test
@@ -46,15 +48,16 @@ When dartgo cannot promise the same result, it runs the real `flutter analyze` w
 original arguments, prints one line on stderr, and exits with Flutter's exit code:
 
 ```
-dartgo analyze: handing off to flutter analyze: lint rule prefer_final_parameters is not ported
+dartgo analyze: handing off to flutter analyze: fix_data YAML is not ported yet
 ```
 
 It hands off when:
 
 - the Dart SDK is not 3.13.7;
-- `analysis_options.yaml` enables a lint rule that is not ported yet (the line names the
-  first one), new-style analyzer `plugins:`, language experiments, Chrome OS manifest
-  checks, or the package has `fix_data` YAML;
+- `analysis_options.yaml` enables one of the four unported lint rules (the line names it),
+  new-style analyzer `plugins:`, language experiments, or Chrome OS manifest checks;
+- the package has data-driven fixes (`lib/fix_data.yaml` or `lib/fix_data/`), which
+  libraries such as go_router ship and apps rarely do;
 - an option other than the ones above is used (`--watch`, `--write`, `--machine`, `-v`,
   `--suggestions` and others), or more than one path is given;
 - Flutter would run `pub get` and `--pub` is on, or the manifest needs a check Flutter
