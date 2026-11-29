@@ -3,10 +3,11 @@
 set -eu
 script_dir=$(cd "$(dirname "$0")" && pwd)
 cd "$script_dir/.."
-if [ "${1:-}" != --heavy ]; then
-  exec "$HOME/.cache/dartgo/heavy.sh" "$script_dir/yamldiags-gate.sh" --heavy "$@"
+heavy=${DARTGO_HEAVY:-$HOME/.cache/dartgo/heavy.sh}
+if [ "${1:-}" != --heavy ] && [ -x "$heavy" ]; then
+  exec "$heavy" "$script_dir/yamldiags-gate.sh" --heavy "$@"
 fi
-shift
+[ "${1:-}" != --heavy ] || shift
 export PATH="/opt/homebrew/bin:$PATH"
 dart="${DART:-$HOME/fvm/default/bin/dart}"
 sdk="${DARTGO_SDK:-$HOME/fvm/default/bin/cache/dart-sdk}"

@@ -4,7 +4,12 @@ import (
 	"bufio"
 	"fmt"
 	"os"
+
+	"github.com/codenameakshay/dartgo/internal/formatcli"
 )
+
+// version is set at release time with -ldflags "-X main.version=v0.1.0".
+var version = "dev"
 
 func main() {
 	stop := startProfiles()
@@ -15,6 +20,10 @@ func main() {
 
 func run() int {
 	args := os.Args[1:]
+	if len(args) == 1 && (args[0] == "version" || args[0] == "--version") {
+		fmt.Printf("dartgo %s (fast path for Dart SDK %s, dart_style %s)\n", version, formatcli.DartSDKVersion, formatcli.DartStyleVersion)
+		return 0
+	}
 	if len(args) == 4 && args[0] == "ast" && args[1] == "props" {
 		args = append([]string{"astprops"}, args[2:]...)
 	}
@@ -64,7 +73,7 @@ func run() int {
 		}
 	}
 	if dump == nil {
-		fmt.Fprintln(os.Stderr, "usage: dartgo tokens|parse|ast|astprops hash <root> | dump <file>\n       dartgo test [flutter test arguments]\n       dartgo analyze [flutter analyze arguments]\n       dartgo format [dart format arguments]")
+		fmt.Fprintln(os.Stderr, "usage: dartgo test [flutter test arguments]\n       dartgo analyze [flutter analyze arguments]\n       dartgo format [dart format arguments]\n       dartgo version")
 		return 64
 	}
 	out := bufio.NewWriterSize(os.Stdout, 1<<16)

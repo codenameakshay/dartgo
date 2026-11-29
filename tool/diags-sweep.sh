@@ -9,8 +9,9 @@
 # `name pass`, `name lint` or `name fail <missing|extra>:<unique name>...` line per
 # fixture; the summary counts each unique name once per fixture it differs in.
 set -eu
-if [ -z "${DARTGO_IN_HEAVY:-}" ]; then
-  DARTGO_IN_HEAVY=1 exec "${DARTGO_HEAVY:-$HOME/.cache/dartgo/heavy.sh}" "$0" "$@"
+heavy=${DARTGO_HEAVY:-$HOME/.cache/dartgo/heavy.sh}
+if [ -z "${DARTGO_IN_HEAVY:-}" ] && [ -x "$heavy" ]; then
+  DARTGO_IN_HEAVY=1 exec "$heavy" "$0" "$@"
 fi
 cd "$(dirname "$0")/.."
 filter=${1:-}

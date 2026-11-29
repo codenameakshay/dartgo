@@ -6,8 +6,9 @@ if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then
   echo "usage: tool/lint-sweep.sh <rule-list-file>" >&2
   exit 2
 fi
-if [ -z "${DARTGO_IN_HEAVY:-}" ]; then
-  DARTGO_IN_HEAVY=1 exec "${DARTGO_HEAVY:-$HOME/.cache/dartgo/heavy.sh}" "$0" "$@"
+heavy=${DARTGO_HEAVY:-$HOME/.cache/dartgo/heavy.sh}
+if [ -z "${DARTGO_IN_HEAVY:-}" ] && [ -x "$heavy" ]; then
+  DARTGO_IN_HEAVY=1 exec "$heavy" "$0" "$@"
 fi
 rule_list=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
 cd "$(dirname "$0")/.."

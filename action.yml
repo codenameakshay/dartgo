@@ -1,0 +1,44 @@
+name: Set up dartgo
+description: Install dartgo, a faster drop-in for flutter test, flutter analyze and dart format.
+branding:
+  icon: zap
+  color: blue
+inputs:
+  version:
+    description: Release tag to install, such as v0.1.0, or latest.
+    default: latest
+  token:
+    description: Token used to download the release.
+    default: ${{ github.token }}
+outputs:
+  version:
+    description: The installed dartgo version line.
+    value: ${{ steps.install.outputs.version }}
+runs:
+  using: composite
+  steps:
+    - id: install
+      shell: bash
+      env:
+        GH_TOKEN: ${{ inputs.token }}
+        VERSION: ${{ inputs.version }}
+        REPO: ${{ github.action_repository || 'codenameakshay/dartgo' }}
+      run: |
+        set -euo pipefail
+        case "$RUNNER_OS" in Linux) os=linux ;; macOS) os=darwin ;; *) echo "::error::dartgo supports Linux and macOS runners"; exit 1 ;; esac
+        case "$RUNNER_ARCH" in X64) arch=amd64 ;; ARM64) arch=arm64 ;; *) echo "::error::unsupported runner architecture $RUNNER_ARCH"; exit 1 ;; esac
+        dir="$RUNNER_TOOL_CACHE/dartgo/$VERSION-$os-$arch"
+        if [ ! -x "$dir/dartgo" ]; then
+          tmp=$(mktemp -d)
+          if [ "$VERSION" = latest ]; then
+            gh release download -R "$REPO" -p "dartgo-$os-$arch.tar.gz" -p checksums.txt -D "$tmp"
+          else
+            gh release download "$VERSION" -R "$REPO" -p "dartgo-$os-$arch.tar.gz" -p checksums.txt -D "$tmp"
+          fi
+          (cd "$tmp" && grep " dartgo-$os-$arch.tar.gz\$" checksums.txt | shasum -a 256 -c -)
+          mkdir -p "$dir"
+          tar -xzf "$tmp/dartgo-$os-$arch.tar.gz" -C "$dir" --strip-components 1
+        fi
+        echo "$dir" >> "$GITHUB_PATH"
+        echo "version=$("$dir/dartgo" --version)" >> "$GITHUB_OUTPUT"
+        "$dir/dartgo" --version

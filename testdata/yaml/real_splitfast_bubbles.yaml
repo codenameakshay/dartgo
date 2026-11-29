@@ -1,7 +1,0 @@
-include: ../../analysis_options.shared.yaml
-
-
-analyzer:
-  exclude:
-    - "**/*.g.dart"
-    - build/**

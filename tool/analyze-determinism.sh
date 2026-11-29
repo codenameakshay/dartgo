@@ -8,6 +8,7 @@ mkdir -p "$2"
 out=$(cd "$2" && pwd -P)
 shift 2
 heavy=${DARTGO_HEAVY:-$HOME/.cache/dartgo/heavy.sh}
+[ -x "$heavy" ] || heavy=command
 status=0
 for package do
   package=$(cd "$package" && pwd -P)

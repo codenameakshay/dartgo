@@ -9,7 +9,7 @@
 # `dartgo: handing off to dart format:` line, which is removed before comparing. A case
 # marked `stack` ends in a Dart stack trace on stderr: stderr is compared up to the first
 # stack frame. Env: DARTGO_DART (default dart in PATH), FORMAT_PARITY_DIR,
-# FORMAT_PARITY_REAL_ROOT (optional cupertino_sheet checkout for JSON cases).
+# FORMAT_PARITY_REAL_ROOT (optional Flutter SDK checkout for JSON cases on real files).
 # Needs the pinned dart_style (internal/formatcli/dart_style.pin). Exit 0 only when every
 # case matches.
 set -u
@@ -267,7 +267,7 @@ base_json_escaping() {
 }
 t output_json_escaping base_json_escaping 'fmt -o json .'
 if [ -n "${FORMAT_PARITY_REAL_ROOT:-}" ]; then
-  t output_json_real_files none 'fmt -o json "$FORMAT_PARITY_REAL_ROOT/lib/cupertino_sheet.dart" "$FORMAT_PARITY_REAL_ROOT/lib/src/cupertino_sheet_route.dart" "$FORMAT_PARITY_REAL_ROOT/test/src/motion_test.dart"'
+  t output_json_real_files none 'fmt -o json "$FORMAT_PARITY_REAL_ROOT/packages/flutter/lib/src/cupertino/sheet.dart" "$FORMAT_PARITY_REAL_ROOT/packages/flutter/lib/src/cupertino/route.dart" "$FORMAT_PARITY_REAL_ROOT/packages/flutter/test/cupertino/sheet_test.dart"'
 fi
 t output_none base 'fmt -o none a.dart sub'
 t output_none_show_all base 'fmt -o none --show=all a.dart ok.dart'
