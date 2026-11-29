@@ -157,7 +157,7 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 		}
 	}
 	start := time.Now()
-	items, err := collectAnalyze(item, sdk, cwd)
+	items, err := collectAnalyze(item, sdk)
 	if err != nil {
 		return analyzeHandOff(args, err.Error(), stderr)
 	}
@@ -171,6 +171,7 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 	}
 	var b strings.Builder
 	for _, e := range items {
+		e.file = project.Relative(cwd, e.file)
 		b.WriteString(finalLine(e))
 	}
 	io.WriteString(stdout, b.String())
@@ -361,7 +362,7 @@ func simpleFlutterFonts(n *project.Node) bool {
 	return true
 }
 
-func collectAnalyze(item, sdk, cwd string) (items []finalItem, err error) {
+func collectAnalyze(item, sdk string) (items []finalItem, err error) {
 	// Discovery can also reject an unsupported workspace by panicking.
 	defer func() {
 		if r := recover(); r != nil {
@@ -389,7 +390,7 @@ func collectAnalyze(item, sdk, cwd string) (items []finalItem, err error) {
 	if reason := analyzeSupport(roots); reason != "" {
 		return nil, errors.New(reason)
 	}
-	items, err = analyzeRoots(roots, cwd)
+	items, err = analyzeRoots(roots)
 	if err != nil {
 		err = fmt.Errorf("dartgo failed: %w", err)
 	}
@@ -445,19 +446,12 @@ func hasFixData(root string) bool {
 	return containsYAML(filepath.Join(lib, "fix_data"))
 }
 
-// analyzeRoots analyzes each context and returns its diagnostics as `flutter analyze`
-// lists them, with paths relative to cwd.
-func analyzeRoots(roots []diagsRoot, cwd string) ([]finalItem, error) {
+// analyzeRoots keeps absolute paths so callers can sort before relativizing.
+func analyzeRoots(roots []diagsRoot) ([]finalItem, error) {
 	var items []finalItem
 	shared := link.NewShared()
 	for _, dr := range roots {
-		relative := func(path string) string {
-			if rel, err := filepath.Rel(cwd, path); err == nil {
-				return rel
-			}
-			return path
-		}
-		items = append(items, yamlFinalItems(dr, relative)...)
+		items = append(items, yamlFinalItems(dr, func(path string) string { return path })...)
 		if len(dr.analyzed) == 0 {
 			continue
 		}
@@ -470,7 +464,7 @@ func analyzeRoots(roots []diagsRoot, cwd string) ([]finalItem, error) {
 			if r == nil {
 				return nil, fmt.Errorf("no analysis result for %s", path)
 			}
-			items = append(items, finalItems(r, relative(path))...)
+			items = append(items, finalItems(r, path)...)
 		}
 	}
 	return items, nil
