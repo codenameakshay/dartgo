@@ -8,6 +8,7 @@ import (
 
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
+	"github.com/codenameakshay/dartgo/internal/libgraph"
 	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/project"
 	"github.com/codenameakshay/dartgo/internal/tosource"
@@ -32,6 +33,7 @@ func init() {
 	defineNode(codeConditionalUriDoesNotExist, func(c *context, n *ast.Configuration) {
 		u, ok := n.ResolvedUri().(model.DirectiveUriWithRelativeUriString)
 		if !ok {
+			checkOrphanPartConfiguration(c, n)
 			return
 		}
 		if s, ok := u.(model.DirectiveUriWithSource); ok && s.Source() != nil {
@@ -94,6 +96,26 @@ func init() {
 		on(r, func(c *context, n *ast.PartDirective) { check(c, n.Uri()) })
 		on(r, func(c *context, n *ast.PartOfDirective) { check(c, n.Uri()) })
 	})
+}
+
+func checkOrphanPartConfiguration(c *context, n *ast.Configuration) {
+	file, value := c.file.State, n.Uri().StringValue()
+	if c.library.Element != nil || file == nil || !file.IsPart() || value == nil {
+		return
+	}
+	for _, list := range [][]*libgraph.DirectiveState{file.Imports, file.Exports, file.Parts} {
+		for _, directive := range list {
+			for _, uri := range directive.Configs {
+				if uri.Rel == nil || *uri.Rel != *value {
+					continue
+				}
+				if uri.File == nil || !uri.File.Exists {
+					c.report(codeConditionalUriDoesNotExist, n.Uri(), *value)
+				}
+				return
+			}
+		}
+	}
 }
 
 func checkDirectivesOrdering(c *context, n *ast.CompilationUnit) {

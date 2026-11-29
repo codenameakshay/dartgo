@@ -157,7 +157,18 @@ func init() {
 
 func hasOverride(n *ast.MethodDeclaration) bool {
 	f := n.DeclaredFragment()
-	return f != nil && f.Element().Metadata().HasOverride()
+	if f == nil {
+		return false
+	}
+	switch overriddenMember(f.Element()).(type) {
+	case model.GetterElement:
+		return n.IsGetter()
+	case model.SetterElement:
+		return n.IsSetter()
+	case model.MethodElement:
+		return !n.IsGetter() && !n.IsSetter()
+	}
+	return false
 }
 
 func oneStatementExpression(body ast.FunctionBody) ast.Expression {
