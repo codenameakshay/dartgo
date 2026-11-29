@@ -7,6 +7,11 @@ import (
 )
 
 func init() {
+	define(codeControlFlowInFinally.Name, func(r *registry) {
+		on(r, func(c *context, n *ast.BreakStatement) { controlInFinally(c, n, n.Target(), "break") })
+		on(r, func(c *context, n *ast.ContinueStatement) { controlInFinally(c, n, n.Target(), "continue") })
+		on(r, func(c *context, n *ast.ReturnStatement) { controlInFinally(c, n, nil, "return") })
+	})
 	defineNode(codeEmptyCatches, func(c *context, n *ast.CatchClause) {
 		p := n.ExceptionParameter()
 		if p != nil && underscores(p.Name().Lexeme()) {
@@ -83,6 +88,29 @@ func init() {
 			c.report(codeUnnecessaryNullAwareAssignments, n)
 		}
 	})
+}
+
+func controlInFinally(c *context, n, target ast.Node, kind string) {
+	t := ancestor[*ast.TryStatement](n)
+	if t == nil || t.FinallyBlock() == nil {
+		return
+	}
+	for p := n.Parent(); p != nil && p != t; p = p.Parent() {
+		if p == t.FinallyBlock() {
+			for q := target; q != nil; q = q.Parent() {
+				if q == t {
+					return
+				}
+			}
+			c.report(codeControlFlowInFinally, n, kind)
+			return
+		}
+		if target == nil {
+			if _, fn := p.(ast.FunctionBody); fn {
+				return
+			}
+		}
+	}
 }
 
 func requireBlock(c *context, s ast.Statement, where string) {
