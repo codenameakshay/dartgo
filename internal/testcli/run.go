@@ -108,7 +108,9 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	if cfg.Pub {
 		version, _ := env.Version["frameworkVersion"].(string)
 		if pubGetNeeded(root, version) {
-			fmt.Fprintln(stderr, "dartgo test: running flutter pub get")
+			if cfg.Verbose { // stock flutter test prints no such line
+				fmt.Fprintln(stderr, "dartgo test: running flutter pub get")
+			}
 			err := pubGet(ctx, flutter, root, stdout, stderr)
 			if ctx.Err() != nil {
 				return interrupted()
@@ -141,7 +143,9 @@ func Run(args []string, stdout, stderr io.Writer) int {
 			pubCache = filepath.Join(home, ".pub-cache")
 		}
 		if !assetsFresh(root, key, pubCache, env.FlutterRoot) {
-			fmt.Fprintln(stderr, "dartgo test: building build/unit_test_assets")
+			if cfg.Verbose { // stock flutter test prints no such line
+				fmt.Fprintln(stderr, "dartgo test: building build/unit_test_assets")
+			}
 			err := buildAssets(ctx, flutter, root, key, stderr)
 			if ctx.Err() != nil {
 				return interrupted()

@@ -413,7 +413,13 @@ func (r *runner) compileWithPackages(ctx context.Context, project, tools, lock s
 			modes = append([]mergeMode{remembered}, slices.Delete(modes, i, i+1)...)
 		}
 	}
-	var err error
+	// The packages whose copy differs between the modes. A compile error that names none
+	// of them (an error in the project's own code, or in an unrelated dependency) fails the
+	// same way in every mode, so it is handed off at once.
+	differing, err := mergePackageConfig(project, tools, r.pc, mergeAll)
+	if err != nil {
+		return err
+	}
 	var tried []string
 	for i, mode := range modes {
 		replaced, mergeErr := mergePackageConfig(project, tools, r.pc, mode)
@@ -444,11 +450,22 @@ func (r *runner) compileWithPackages(ctx context.Context, project, tools, lock s
 			}
 			return nil
 		}
-		if !errors.As(err, &failed) || ctx.Err() != nil {
+		if !errors.As(err, &failed) || ctx.Err() != nil || !mentionsPackage(failed.Diagnostics, differing) {
 			return err
 		}
 	}
 	return err
+}
+
+// mentionsPackage reports whether compiler output refers to one of the named packages, by
+// package: URI or by its pub cache directory (name-version).
+func mentionsPackage(diagnostics string, names []string) bool {
+	for _, name := range names {
+		if strings.Contains(diagnostics, "package:"+name+"/") || strings.Contains(diagnostics, "/"+name+"-") {
+			return true
+		}
+	}
+	return false
 }
 
 // GeneratedDir is where a run writes its generated sources, dills and caches.
