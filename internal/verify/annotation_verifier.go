@@ -649,7 +649,7 @@ func (this *annotationVerifierObj) _checkReopen(node ASTAnnotation) {
 		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidReopenAnnotation.At(node.Name()))
 		return
 	}
-	if classElement.Library() != superElement.(ClassElement).Library() {
+	if !rtEquals(classElement.Library(), superElement.(ClassElement).Library()) {
 		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidReopenAnnotation.At(node.Name()))
 		return
 	}
@@ -906,7 +906,7 @@ func (this *annotationVerifierObj) _isValidTarget(target ASTAstNode, kinds *rtOr
 		return true
 	}
 	if kinds.Has(TargetKind_library) {
-		if rtIs[Directive](target) && rtFirst((target.(Directive).Parent().(CompilationUnit)).Directives().Slice()) == target.(Directive) {
+		if rtIs[Directive](target) && rtEquals(rtFirst((target.(Directive).Parent().(CompilationUnit)).Directives().Slice()), target.(Directive)) {
 			return true
 		}
 	}

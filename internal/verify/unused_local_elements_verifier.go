@@ -519,9 +519,9 @@ func GatherUsedLocalElementsVisitor__isReadIdentifier(node ASTSimpleIdentifier) 
 		if rtIs[PrefixExpression](parent) || rtIs[PostfixExpression](parent) {
 			return false
 		}
-		if rtIs[AssignmentExpression](parent) && parent.(AssignmentExpression).LeftHandSide() == node {
+		if rtIs[AssignmentExpression](parent) && rtEquals(parent.(AssignmentExpression).LeftHandSide(), node) {
 			var operatorType ASTTokenType = parent.(AssignmentExpression).Operator().Type
-			return operatorType == TokenType_QUESTION_QUESTION_EQ
+			return rtEquals(operatorType, TokenType_QUESTION_QUESTION_EQ)
 		}
 	}
 	return true
@@ -926,7 +926,7 @@ func (this *unusedLocalElementsVerifierObj) _getCorrespondingParameter(parameter
 		var parameterIndex int = 0
 		var parameterCount int = len(enclosingElement.FormalParameters())
 		for parameterIndex < parameterCount {
-			if enclosingElement.FormalParameters()[parameterIndex] == parameter {
+			if rtEquals(enclosingElement.FormalParameters()[parameterIndex], parameter) {
 				break
 			}
 			parameterIndex++

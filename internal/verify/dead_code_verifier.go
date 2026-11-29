@@ -223,7 +223,7 @@ func new_BreakDoStatementVisitor(doStatement DoStatement) _BreakDoStatementVisit
 }
 
 func (this *_breakDoStatementVisitorObj) VisitBreakStatement(node BreakStatement) {
-	if node.Target() == this.f_doStatement {
+	if rtEquals(node.Target(), this.f_doStatement) {
 		this.f_hasBreakStatement = true
 	}
 }
@@ -289,7 +289,7 @@ func (this *_catchClausesVerifierObj) NextCatchClause(catchClause CatchClauseImp
 		return nil
 	}()
 	if currentType == nil || currentType.IsDartCoreObject() {
-		if catchClause != rtLast(this.f_catchClauses) {
+		if !rtEquals(catchClause, rtLast(this.f_catchClauses)) {
 			var index int = rtIndexOf(this.f_catchClauses, catchClause)
 			this.f__reportDiagnostic(this.f_catchClauses[index+1], rtLast(this.f_catchClauses), DeadCodeCatchFollowingCatch)
 			this.f__done = true

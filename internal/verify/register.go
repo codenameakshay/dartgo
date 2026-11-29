@@ -1,6 +1,11 @@
 package verify
 
 import (
+	"os"
+	"path/filepath"
+	"strings"
+	"sync"
+
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	"github.com/codenameakshay/dartgo/internal/libanalyzer"
 	. "github.com/codenameakshay/dartgo/internal/model"
@@ -140,8 +145,8 @@ func init() {
 	})
 	fileStep("BestPracticesVerifier", libanalyzer.OrderBestPracticesVerifier, true, func(lib *libanalyzer.Library, f *libanalyzer.File) {
 		s := state(lib)
-		// ponytail: no workspace package, so no test-directory or package-boundary checks; pass it once libanalyzer has one.
-		f.Unit.Accept(NewBestPracticesVerifier(f.Reporter, lib.Element.TypeProvider().(TypeProviderImpl), lib.Element, s.options, false, lib.Element.TypeSystem().(TypeSystemImpl), nil))
+		pkg, inTest := workspacePackage(f.Path)
+		f.Unit.Accept(NewBestPracticesVerifier(f.Reporter, lib.Element.TypeProvider().(TypeProviderImpl), lib.Element, s.options, inTest, lib.Element.TypeSystem().(TypeSystemImpl), pkg))
 	})
 	fileStep("OverrideVerifier", libanalyzer.OrderOverrideVerifier, true, func(lib *libanalyzer.Library, f *libanalyzer.File) {
 		f.Unit.Accept(NewOverrideVerifier(f.Reporter))
@@ -172,4 +177,68 @@ func init() {
 	fileStep("UnusedLocalElementsVerifier", libanalyzer.OrderUnusedLocalElementsVerifier, true, func(lib *libanalyzer.Library, f *libanalyzer.File) {
 		f.Unit.Accept(NewUnusedLocalElementsVerifier(f.Reporter, state(lib).used, lib.Element))
 	})
+}
+
+// pubPackage is the analyzer's PubPackage of a file: the nearest directory above
+// it with a pubspec.yaml, named by the pubspec's name.
+type pubPackage struct{ root, name string }
+
+var pubPackages sync.Map // directory -> *pubPackage (nil when there is none)
+
+func pubPackageOf(path string) *pubPackage {
+	for dir := filepath.Dir(path); ; dir = filepath.Dir(dir) {
+		if p, ok := pubPackages.Load(dir); ok {
+			return p.(*pubPackage)
+		}
+		if data, err := os.ReadFile(filepath.Join(dir, "pubspec.yaml")); err == nil {
+			p := &pubPackage{root: dir}
+			for _, line := range strings.Split(string(data), "\n") {
+				if v, ok := strings.CutPrefix(line, "name:"); ok {
+					p.name = strings.Trim(strings.TrimSpace(v), `"'`)
+					break
+				}
+			}
+			pubPackages.Store(dir, p)
+			return p
+		}
+		if parent := filepath.Dir(dir); parent == dir {
+			return nil
+		}
+	}
+}
+
+func under(dir, path string) bool { return strings.HasPrefix(path, dir+string(filepath.Separator)) }
+
+func (p *pubPackage) Contains(source Source) bool {
+	if rest, ok := strings.CutPrefix(source.Uri(), "package:"); ok {
+		name, _, _ := strings.Cut(rest, "/")
+		return name == p.name
+	}
+	if strings.HasPrefix(source.Uri(), "file:") {
+		return pubPackageOf(source.FullName()) != nil
+	}
+	return false
+}
+
+func (p *pubPackage) SourceIsInPublicApi(source Source) bool {
+	lib := filepath.Join(p.root, "lib")
+	return under(lib, source.FullName()) && !under(filepath.Join(lib, "src"), source.FullName())
+}
+
+func (p *pubPackage) isInTestDirectory(path string) bool {
+	for _, d := range []string{"test", "integration_test", "test_driver", "testing"} {
+		if under(filepath.Join(p.root, d), path) {
+			return true
+		}
+	}
+	return false
+}
+
+// workspacePackage is the file's package, nil (an untyped nil interface) without one.
+func workspacePackage(path string) (WorkspacePackage, bool) {
+	p := pubPackageOf(path)
+	if p == nil {
+		return nil, false
+	}
+	return p, p.isInTestDirectory(path)
 }

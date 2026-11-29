@@ -403,7 +403,7 @@ func (this *memberDuplicateDefinitionVerifierObj) _checkEnum(node EnumDeclaratio
 		if accessor.IsStatic() {
 			continue
 		}
-		if accessor.LibraryFragment().(LibraryFragmentImpl).Source() != this.f__currentUnit.Source() {
+		if !rtEquals(accessor.LibraryFragment().(LibraryFragmentImpl).Source(), this.f__currentUnit.Source()) {
 			continue
 		}
 		var baseName string = accessor.DisplayName()
@@ -416,7 +416,7 @@ func (this *memberDuplicateDefinitionVerifierObj) _checkEnum(node EnumDeclaratio
 		if method.IsStatic() {
 			continue
 		}
-		if method.LibraryFragment().(LibraryFragmentImpl).Source() != this.f__currentUnit.Source() {
+		if !rtEquals(method.LibraryFragment().(LibraryFragmentImpl).Source(), this.f__currentUnit.Source()) {
 			continue
 		}
 		var baseName string = method.DisplayName()
@@ -435,7 +435,7 @@ func (this *memberDuplicateDefinitionVerifierObj) _checkEnumStatic(node EnumDecl
 		return
 	}
 	for _, accessor := range fragment.Accessors() {
-		if accessor.LibraryFragment().(LibraryFragmentImpl).Source() != this.f__currentUnit.Source() {
+		if !rtEquals(accessor.LibraryFragment().(LibraryFragmentImpl).Source(), this.f__currentUnit.Source()) {
 			continue
 		}
 		var baseName string = accessor.DisplayName()
@@ -447,7 +447,7 @@ func (this *memberDuplicateDefinitionVerifierObj) _checkEnumStatic(node EnumDecl
 		}
 	}
 	for _, method := range rtConvSlice[MethodFragmentImpl, MethodFragment](fragment.Methods()) {
-		if method.LibraryFragment().(LibraryFragmentImpl).Source() != this.f__currentUnit.Source() {
+		if !rtEquals(method.LibraryFragment().(LibraryFragmentImpl).Source(), this.f__currentUnit.Source()) {
 			continue
 		}
 		var baseName string = method.DisplayName()

@@ -116,7 +116,7 @@ func (this *diagnosticFactoryObj) InvalidOverride(source diagnostic.Source, code
 		return "<unknown>"
 	}(), member.Type(), superMember.Type()).WithContextMessages(func() []DiagnosticMessage {
 		var _l639 []DiagnosticMessage
-		if code == InvalidOverride {
+		if rtEquals(code, InvalidOverride) {
 			_l639 = append(_l639, NewDiagnosticMessageImpl(superLocation.LibraryFragment().Source().FullName(), len((*superLocation.Name())), "The member being overridden.", func() int {
 				if _v640 := superLocation.NameOffset(); _v640 != nil {
 					return *_v640
@@ -124,7 +124,7 @@ func (this *diagnosticFactoryObj) InvalidOverride(source diagnostic.Source, code
 				return -1
 			}(), nil))
 		}
-		if code == InvalidOverrideSetter {
+		if rtEquals(code, InvalidOverrideSetter) {
 			_l639 = append(_l639, NewDiagnosticMessageImpl(superLocation.LibraryFragment().Source().FullName(), len((*superLocation.Name())), "The setter being overridden.", func() int {
 				if _v641 := superLocation.NameOffset(); _v641 != nil {
 					return *_v641

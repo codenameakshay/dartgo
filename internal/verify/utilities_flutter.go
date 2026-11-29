@@ -54,7 +54,7 @@ var _uriWidgetsText string = "package:flutter/src/widgets/text.dart"
 
 func DartTypeExtension_isBuildContext(this DartType) bool {
 	var self_ DartType = this
-	return rtIs[InterfaceType](self_) && self_.(InterfaceType).NullabilitySuffix() == NullabilitySuffix_none && InterfaceElementExtension2__isExactly(self_.(InterfaceType).Element().(InterfaceElement), _nameBuildContext, _uriFramework)
+	return rtIs[InterfaceType](self_) && rtEquals(self_.(InterfaceType).NullabilitySuffix(), NullabilitySuffix_none) && InterfaceElementExtension2__isExactly(self_.(InterfaceType).Element().(InterfaceElement), _nameBuildContext, _uriFramework)
 }
 
 func DartTypeExtension_isColor(this DartType) bool {

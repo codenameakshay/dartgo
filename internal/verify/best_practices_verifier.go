@@ -630,15 +630,15 @@ func (this *bestPracticesVerifierObj) VisitMethodDeclaration(node MethodDeclarat
 				return false
 			}
 			var firstToken ASTToken = node.FirstTokenAfterCommentAndMetadata()
-			if firstToken == nameToken {
+			if rtEquals(firstToken, nameToken) {
 				return true
 			}
 			var secondToken ASTToken = firstToken.Next
 			if firstToken.Lexeme() == Keyword_EXTERNAL.Lexeme {
-				return secondToken == nameToken
+				return rtEquals(secondToken, nameToken)
 			}
 			if this.f__currentLibrary.FeatureSet().IsEnabled(Feature_augmentations) && firstToken.Lexeme() == Keyword_AUGMENT.Lexeme {
-				return secondToken == nameToken || (secondToken.Lexeme() == Keyword_EXTERNAL.Lexeme && secondToken.Next == nameToken)
+				return rtEquals(secondToken, nameToken) || (secondToken.Lexeme() == Keyword_EXTERNAL.Lexeme && rtEquals(secondToken.Next, nameToken))
 			}
 			return false
 		}
@@ -690,7 +690,7 @@ func (this *bestPracticesVerifierObj) VisitNamedType(node ASTNamedType) {
 	var question ASTToken = node.Question()
 	if question != nil {
 		var type_ TypeImpl = TypeAnnotationExtension_typeOrThrow(node)
-		if (rtIs[InterfaceType](type_) && type_.Element() == this.f__nullType.Element().(InterfaceElement) || (rtIs[DynamicType](type_) && node.Name().Lexeme() == "dynamic")) && rtAsNil[InstantiatedTypeAliasElementImpl](type_.Alias()) == nil {
+		if (rtIs[InterfaceType](type_) && rtEquals(type_.Element(), this.f__nullType.Element().(InterfaceElement)) || (rtIs[DynamicType](type_) && node.Name().Lexeme() == "dynamic")) && rtAsNil[InstantiatedTypeAliasElementImpl](type_.Alias()) == nil {
 			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, UnnecessaryQuestionMark.WithArguments()(NamedTypeExtension_qualifiedName(node)).At(question))
 		}
 	}
@@ -705,7 +705,7 @@ func (this *bestPracticesVerifierObj) VisitPatternField(node PatternField) {
 
 func (this *bestPracticesVerifierObj) VisitPostfixExpression(node PostfixExpression) {
 	this.f__elementUsageFrontierDetector.PostfixExpression(node)
-	if node.Operator().Type == TokenType_BANG && ExpressionExtension_typeOrThrow(node.Operand()).IsDartCoreNull() {
+	if rtEquals(node.Operator().Type, TokenType_BANG) && ExpressionExtension_typeOrThrow(node.Operand()).IsDartCoreNull() {
 		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, NullCheckAlwaysFails.At(node))
 	}
 	node.VisitChildren(this.self)
@@ -717,12 +717,10 @@ func (this *bestPracticesVerifierObj) VisitPrefixExpression(node PrefixExpressio
 }
 
 func (this *bestPracticesVerifierObj) VisitPrimaryConstructorBody(node PrimaryConstructorBody) {
-	var element ConstructorElement = rtAsNil[ConstructorElement](func() ConstructorFragment {
-		if _t101 := node.Declaration(); _t101 != nil {
-			return _t101.DeclaredFragment()
-		}
-		return nil
-	}().Element())
+	var element ConstructorElement
+	if d := node.Declaration(); d != nil {
+		element = rtAsNil[ConstructorElement](d.DeclaredFragment().Element())
+	}
 	this.f__elementUsageFrontierDetector.PushElement(element)
 	node.VisitChildren(this.self)
 	this.f__elementUsageFrontierDetector.PopElement()
@@ -896,7 +894,7 @@ func (this *bestPracticesVerifierObj) _checkForColonDefaultValue(node FormalPara
 		if _s109 != nil {
 			var defaultClause FormalParameterDefaultClause = _s109
 			var separator ASTToken = defaultClause.Separator()
-			if node.IsNamed() && separator.Type == TokenType_COLON {
+			if node.IsNamed() && rtEquals(separator.Type, TokenType_COLON) {
 				if this.f__currentLibrary.LanguageVersion().Effective().Major() < 3 {
 					LiterateDiagnosticReporter_report(this.f__diagnosticReporter, DeprecatedColonForDefaultValue.At(separator))
 				} else {
@@ -919,12 +917,12 @@ func (this *bestPracticesVerifierObj) _checkForDuplications(node SetOrMapLiteral
 			return entry.Key()
 		})
 	}()
-	var alreadySeen map[DartObject]struct{} = map[DartObject]struct{}{}
+	var alreadySeen = rtHashSetOf[DartObject]()
 	for _, expression := range expressions {
 		var constEvaluation AttemptedConstantEvaluationResult = computeConstantValue(expression)
 		if constEvaluation != nil && (len(constEvaluation.Diagnostics()) == 0) {
 			var value DartObject = constEvaluation.Value()
-			if value != nil && !rtSetAdd[DartObject](alreadySeen, value) {
+			if value != nil && !alreadySeen.Add(value) {
 				var diagnosticCode DiagnosticWithoutArguments = func() DiagnosticWithoutArguments {
 					if node.IsSet() {
 						return EqualElementsInSet
@@ -1027,18 +1025,18 @@ func (this *bestPracticesVerifierObj) _checkForInvariantNanComparison(node Binar
 		}
 	}
 	_ = checkLeftRight
-	if node.Operator().Type == TokenType_BANG_EQ {
+	if rtEquals(node.Operator().Type, TokenType_BANG_EQ) {
 		checkLeftRight(UnnecessaryNanComparisonTrue)
-	} else if node.Operator().Type == TokenType_EQ_EQ {
+	} else if rtEquals(node.Operator().Type, TokenType_EQ_EQ) {
 		checkLeftRight(UnnecessaryNanComparisonFalse)
 	}
 }
 
 func (this *bestPracticesVerifierObj) _checkForInvariantNullComparison(node BinaryExpression) {
 	var locatableDiagnostic LocatableDiagnostic
-	if node.Operator().Type == TokenType_BANG_EQ {
+	if rtEquals(node.Operator().Type, TokenType_BANG_EQ) {
 		locatableDiagnostic = UnnecessaryNullComparisonNeverNullTrue
-	} else if node.Operator().Type == TokenType_EQ_EQ {
+	} else if rtEquals(node.Operator().Type, TokenType_EQ_EQ) {
 		locatableDiagnostic = UnnecessaryNullComparisonNeverNullFalse
 	} else {
 		return
@@ -1068,15 +1066,15 @@ func (this *bestPracticesVerifierObj) _checkForLiteralConstructorUse(node Instan
 	if !node.IsConst() && constructor.Metadata().HasLiteral() && nodeCanBeConst(node) {
 		var fullConstructorName string = NamedTypeExtension_qualifiedName(constructorName.Type())
 		if constructorName.Name() != nil {
-			fullConstructorName = fullConstructorName + "." + rtStr(constructorName.Name())
+			fullConstructorName = fullConstructorName + "." + constructorName.Name().Name()
 		}
 		var warning DiagnosticWithArguments[func(string) LocatableDiagnostic] = func() DiagnosticWithArguments[func(string) LocatableDiagnostic] {
-			if func() ASTKeyword {
+			if rtEquals(func() ASTKeyword {
 				if _t113 := node.Keyword(); _t113 != nil {
 					return _t113.Keyword()
 				}
 				return nil
-			}() == Keyword_NEW {
+			}(), Keyword_NEW) {
 				return NonConstCallToLiteralConstructorUsingNew
 			}
 			return NonConstCallToLiteralConstructor
@@ -1120,7 +1118,7 @@ func (this *bestPracticesVerifierObj) _checkForLoadLibraryFunction(node ImportDi
 }
 
 func (this *bestPracticesVerifierObj) _checkForNullableEqualsParameterType(node MethodDeclaration) {
-	if node.Name().Type != TokenType_EQ_EQ {
+	if !rtEquals(node.Name().Type, TokenType_EQ_EQ) {
 		return
 	}
 	var parameters FormalParameterList = node.Parameters()
@@ -1387,7 +1385,7 @@ func BestPracticesVerifier__isUnnecessaryCast(node AsExpression, typeSystem Type
 	if rtIs[InvalidType](rightType) {
 		return false
 	}
-	if leftType != rightType {
+	if !rtEquals(leftType, rightType) {
 		return false
 	}
 	if rtIs[DynamicType](rightType) {
@@ -1743,7 +1741,7 @@ func (this *_invalidAccessVerifierObj) _hasVisibleOutsideTemplate(element Elemen
 }
 
 func (this *_invalidAccessVerifierObj) _inCurrentLibrary(element Element) bool {
-	return element.Library() == this.f__library
+	return rtEquals(element.Library(), this.f__library)
 }
 
 func (this *_invalidAccessVerifierObj) _inExportDirective(node ASTAstNode) bool {

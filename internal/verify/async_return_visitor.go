@@ -83,7 +83,7 @@ func (this *asyncReturnVisitorObj) _report(body FunctionBody, expressionType Dar
 	if body == nil {
 		return
 	}
-	if expressionType == DynamicTypeImpl_instance || expressionType == InvalidTypeImpl_instance {
+	if rtEquals(expressionType, DynamicTypeImpl_instance) || rtEquals(expressionType, InvalidTypeImpl_instance) {
 		return
 	}
 	if expressionType.AsInstanceOf(this.f__typeProvider.FutureElement()) == nil && expressionType.AsInstanceOf(this.f__typeProvider.FutureOrElement()) == nil {
@@ -116,7 +116,7 @@ func ext1_isWithinTryBlock(this ReturnStatement) bool {
 				{
 					_s81 := parent
 					_ = _s81
-					if rtIs[TryStatement](_s81) && (_s81.(TryStatement).Body() == ancestor.(Block)) {
+					if rtIs[TryStatement](_s81) && (rtEquals(_s81.(TryStatement).Body(), ancestor.(Block))) {
 						var body Block = _s81.(TryStatement).Body()
 						_ = body
 						return true

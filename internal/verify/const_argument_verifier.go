@@ -128,19 +128,19 @@ func (this *constArgumentsVerifierObj) VisitRedirectingConstructorInvocation(nod
 
 func (this *constArgumentsVerifierObj) VisitSimpleIdentifier(node ASTSimpleIdentifier) {
 	var parent ASTAstNode = node.Parent()
-	if rtIs[PropertyAccess](parent) && parent.(PropertyAccess).PropertyName() == node {
+	if rtIs[PropertyAccess](parent) && rtEquals(parent.(PropertyAccess).PropertyName(), node) {
 		return
 	}
-	if rtIs[ASTPrefixedIdentifier](parent) && parent.(ASTPrefixedIdentifier).Identifier() == node {
+	if rtIs[ASTPrefixedIdentifier](parent) && rtEquals(parent.(ASTPrefixedIdentifier).Identifier(), node) {
 		return
 	}
-	if rtIs[DotShorthandPropertyAccess](parent) && parent.(DotShorthandPropertyAccess).PropertyName() == node {
+	if rtIs[DotShorthandPropertyAccess](parent) && rtEquals(parent.(DotShorthandPropertyAccess).PropertyName(), node) {
 		return
 	}
-	if rtIs[DotShorthandInvocation](parent) && parent.(DotShorthandInvocation).MemberName() == node {
+	if rtIs[DotShorthandInvocation](parent) && rtEquals(parent.(DotShorthandInvocation).MemberName(), node) {
 		return
 	}
-	if rtIs[MethodInvocation](parent) && parent.(MethodInvocation).MethodName() == node {
+	if rtIs[MethodInvocation](parent) && rtEquals(parent.(MethodInvocation).MethodName(), node) {
 		return
 	}
 	this.self._checkTearoff(node, node.Element())

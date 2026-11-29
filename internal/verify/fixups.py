@@ -71,6 +71,10 @@ FIXES = [
 		var elementsToReport []BindPatternVariableElement'''),
     ('error_verifier.go', 'elements = append(elements, directive.(ImportDirective))',
      'elements = append(elements, directive.(ImportDirective))\n\t\t\t\t\t\tprefixToDirectivesMap.Put(element.(PrefixElement), elements)'),
+    # DartObjects are equal by value (HashSet in Dart)
+    ('best_practices_verifier.go', 'var alreadySeen map[DartObject]struct{} = map[DartObject]struct{}{}', 'var alreadySeen = rtHashSetOf[DartObject]()'),
+    ('best_practices_verifier.go', '!rtSetAdd[DartObject](alreadySeen, value)', '!alreadySeen.Add(value)'),
+    ('best_practices_verifier.go', 'fullConstructorName + "." + rtStr(constructorName.Name())', 'fullConstructorName + "." + constructorName.Name().Name()'),
 ]
 
 # (file, method): methods dropped with their interface lines; analysis-options
@@ -86,6 +90,9 @@ FILE_REGEX = [
     # the reporter's source is internal/diagnostic's
     ('diagnostic_factory.go', r'\bsource Source\b', 'source diagnostic.Source'),
     ('inheritance_override.go', r'\bunit\.FeatureSet\(\)', 'library.FeatureSet()'),
+    # node.declaration?.declaredFragment!.element: the whole chain short-circuits
+    ('best_practices_verifier.go', r'var element ConstructorElement = rtAsNil\[ConstructorElement\]\(func\(\) ConstructorFragment \{\n\t\tif (_t\d+) := node\.Declaration\(\); \1 != nil \{\n\t\t\treturn \1\.DeclaredFragment\(\)\n\t\t\}\n\t\treturn nil\n\t\}\(\)\.Element\(\)\)',
+     'var element ConstructorElement\n\tif d := node.Declaration(); d != nil {\n\t\telement = rtAsNil[ConstructorElement](d.DeclaredFragment().Element())\n\t}'),
     ('element_usage_frontier_detector.go', r'(?s)(var inElementStack \[\]bool = this\.(f__inElementStacks\w+)\[i\]\n.*?)inElementStack = append\(inElementStack, newValue\)',
      r'\1this.\2[i] = append(inElementStack, newValue)'),
     ('imports_verifier.go', r'(this\.(f__duplicate\w+NamesMap)\.PutIfAbsent\(directive, (?s:.*?))duplicateNames = append\(duplicateNames, name\)',

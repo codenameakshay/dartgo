@@ -9,19 +9,19 @@ import (
 
 func _readElement_(node ASTAstNode) Element {
 	var parent ASTAstNode = node.Parent()
-	if rtIs[AssignmentExpression](parent) && parent.(AssignmentExpression).LeftHandSide() == node {
+	if rtIs[AssignmentExpression](parent) && rtEquals(parent.(AssignmentExpression).LeftHandSide(), node) {
 		return parent.(AssignmentExpression).ReadElement()
 	}
-	if rtIs[PostfixExpression](parent) && parent.(PostfixExpression).Operand() == node {
+	if rtIs[PostfixExpression](parent) && rtEquals(parent.(PostfixExpression).Operand(), node) {
 		return parent.(PostfixExpression).ReadElement()
 	}
-	if rtIs[PrefixExpression](parent) && parent.(PrefixExpression).Operand() == node {
+	if rtIs[PrefixExpression](parent) && rtEquals(parent.(PrefixExpression).Operand(), node) {
 		return parent.(PrefixExpression).ReadElement()
 	}
-	if rtIs[ASTPrefixedIdentifier](parent) && parent.(ASTPrefixedIdentifier).Identifier() == node {
+	if rtIs[ASTPrefixedIdentifier](parent) && rtEquals(parent.(ASTPrefixedIdentifier).Identifier(), node) {
 		return _readElement_(parent.(ASTPrefixedIdentifier))
 	}
-	if rtIs[PropertyAccess](parent) && parent.(PropertyAccess).PropertyName() == node {
+	if rtIs[PropertyAccess](parent) && rtEquals(parent.(PropertyAccess).PropertyName(), node) {
 		return _readElement_(parent.(PropertyAccess))
 	}
 	return nil
@@ -29,19 +29,19 @@ func _readElement_(node ASTAstNode) Element {
 
 func _writeElement_(node ASTAstNode) Element {
 	var parent ASTAstNode = node.Parent()
-	if rtIs[AssignmentExpression](parent) && parent.(AssignmentExpression).LeftHandSide() == node {
+	if rtIs[AssignmentExpression](parent) && rtEquals(parent.(AssignmentExpression).LeftHandSide(), node) {
 		return parent.(AssignmentExpression).WriteElement()
 	}
-	if rtIs[PostfixExpression](parent) && parent.(PostfixExpression).Operand() == node {
+	if rtIs[PostfixExpression](parent) && rtEquals(parent.(PostfixExpression).Operand(), node) {
 		return parent.(PostfixExpression).WriteElement()
 	}
-	if rtIs[PrefixExpression](parent) && parent.(PrefixExpression).Operand() == node {
+	if rtIs[PrefixExpression](parent) && rtEquals(parent.(PrefixExpression).Operand(), node) {
 		return parent.(PrefixExpression).WriteElement()
 	}
-	if rtIs[ASTPrefixedIdentifier](parent) && parent.(ASTPrefixedIdentifier).Identifier() == node {
+	if rtIs[ASTPrefixedIdentifier](parent) && rtEquals(parent.(ASTPrefixedIdentifier).Identifier(), node) {
 		return _writeElement_(parent.(ASTPrefixedIdentifier))
 	}
-	if rtIs[PropertyAccess](parent) && parent.(PropertyAccess).PropertyName() == node {
+	if rtIs[PropertyAccess](parent) && rtEquals(parent.(PropertyAccess).PropertyName(), node) {
 		return _writeElement_(parent.(PropertyAccess))
 	}
 	return nil
@@ -49,19 +49,19 @@ func _writeElement_(node ASTAstNode) Element {
 
 func _writeType_(node ASTAstNode) DartType {
 	var parent ASTAstNode = node.Parent()
-	if rtIs[AssignmentExpression](parent) && parent.(AssignmentExpression).LeftHandSide() == node {
+	if rtIs[AssignmentExpression](parent) && rtEquals(parent.(AssignmentExpression).LeftHandSide(), node) {
 		return parent.(AssignmentExpression).WriteType()
 	}
-	if rtIs[PostfixExpression](parent) && parent.(PostfixExpression).Operand() == node {
+	if rtIs[PostfixExpression](parent) && rtEquals(parent.(PostfixExpression).Operand(), node) {
 		return parent.(PostfixExpression).WriteType()
 	}
-	if rtIs[PrefixExpression](parent) && parent.(PrefixExpression).Operand() == node {
+	if rtIs[PrefixExpression](parent) && rtEquals(parent.(PrefixExpression).Operand(), node) {
 		return parent.(PrefixExpression).WriteType()
 	}
-	if rtIs[ASTPrefixedIdentifier](parent) && parent.(ASTPrefixedIdentifier).Identifier() == node {
+	if rtIs[ASTPrefixedIdentifier](parent) && rtEquals(parent.(ASTPrefixedIdentifier).Identifier(), node) {
 		return _writeType_(parent.(ASTPrefixedIdentifier))
 	}
-	if rtIs[PropertyAccess](parent) && parent.(PropertyAccess).PropertyName() == node {
+	if rtIs[PropertyAccess](parent) && rtEquals(parent.(PropertyAccess).PropertyName(), node) {
 		return _writeType_(parent.(PropertyAccess))
 	}
 	return nil

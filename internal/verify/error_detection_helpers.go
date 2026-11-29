@@ -149,7 +149,7 @@ func (this *errorDetectionHelpersObj) CheckIndexExpressionIndex(index ASTExpress
 func (this *errorDetectionHelpersObj) GetImplicitCallMethod(type_ DartType, context DartType, errorNode SyntacticEntity) InternalMethodElement {
 	var visitedTypes map[DartType]struct{} = map[DartType]struct{}{type_: {}}
 	for rtIs[TypeParameterType](type_) {
-		if type_.(TypeParameterType).NullabilitySuffix() != NullabilitySuffix_none {
+		if !rtEquals(type_.(TypeParameterType).NullabilitySuffix(), NullabilitySuffix_none) {
 			return nil
 		}
 		type_ = type_.(TypeParameterType).Bound()
@@ -157,7 +157,7 @@ func (this *errorDetectionHelpersObj) GetImplicitCallMethod(type_ DartType, cont
 			return nil
 		}
 	}
-	if this.self.TypeSystem().AcceptsFunctionType(context) && rtIs[InterfaceType](type_) && type_.(InterfaceType).NullabilitySuffix() != NullabilitySuffix_question {
+	if this.self.TypeSystem().AcceptsFunctionType(context) && rtIs[InterfaceType](type_) && !rtEquals(type_.(InterfaceType).NullabilitySuffix(), NullabilitySuffix_question) {
 		return rtTryCast[InternalMethodElement](this.self.Inheritance().GetMember3(type_.(InterfaceType), NewName_forLibrary(type_.(InterfaceType).Element().(InterfaceElement).Library(), MethodElement_CALL_METHOD_NAME), false, -1, false))
 	} else {
 		return nil
@@ -233,7 +233,7 @@ func (this *nonAssignabilityReporterForArgumentObj) CreateDiagnostic(actualStati
 		if len(namedFields) > 0 {
 			for _, field := range rtConvSlice[RecordTypeNamedFieldImpl, RecordTypeNamedField](actualStaticType.(RecordTypeImpl).NamedFields()) {
 				if !rtAny(namedFields, func(element RecordTypeNamedFieldImpl) bool {
-					return element.Name() == field.Name() && field.Type().(TypeImpl) == element.Type().(TypeImpl)
+					return element.Name() == field.Name() && rtEquals(field.Type().(TypeImpl), element.Type().(TypeImpl))
 				}) {
 					additionalInfo = append(additionalInfo, "Unexpected named argument `"+field.Name()+"` with type `"+field.Type().(TypeImpl).GetDisplayString(false, true)+"`.")
 				}

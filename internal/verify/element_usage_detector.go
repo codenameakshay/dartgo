@@ -166,7 +166,7 @@ func (this *elementUsageDetectorObj[TagInfo]) CheckUsage(element Element, node A
 	}
 	var errorEntity SyntacticEntity = node
 	var parent ASTAstNode = node.Parent()
-	if rtIs[AssignmentExpression](parent) && parent.(AssignmentExpression).LeftHandSide() == node {
+	if rtIs[AssignmentExpression](parent) && rtEquals(parent.(AssignmentExpression).LeftHandSide(), node) {
 		if rtIs[ASTSimpleIdentifier](node) {
 			errorEntity = node.(ASTSimpleIdentifier)
 		} else if rtIs[ASTPrefixedIdentifier](node) {
@@ -504,34 +504,34 @@ func ElementUsageDetector__isLocalParameter(element Element, node ASTAstNode) bo
 		var definingFunction Element = element.(FormalParameterElement).EnclosingElement()
 		for ; node != nil; node = node.Parent() {
 			if rtIs[ConstructorDeclaration](node) {
-				if func() ConstructorElement {
+				if rtEquals(func() ConstructorElement {
 					if _t235 := rtAsNil[ConstructorFragment](node.(ConstructorDeclaration).DeclaredFragment()); _t235 != nil {
 						return _t235.Element().(ConstructorElement)
 					}
 					return nil
-				}() == definingFunction {
+				}(), definingFunction) {
 					return true
 				}
 			} else if rtIs[FunctionExpression](node) {
-				if func() ExecutableElement {
+				if rtEquals(func() ExecutableElement {
 					if _t236 := node.(FunctionExpression).DeclaredFragment(); _t236 != nil {
 						return _t236.Element().(ExecutableElement)
 					}
 					return nil
-				}() == definingFunction {
+				}(), definingFunction) {
 					return true
 				}
 			} else if rtIs[MethodDeclaration](node) {
-				if func() ExecutableElement {
+				if rtEquals(func() ExecutableElement {
 					if _t237 := rtAsNil[ExecutableFragment](node.(MethodDeclaration).DeclaredFragment()); _t237 != nil {
 						return _t237.Element().(ExecutableElement)
 					}
 					return nil
-				}() == definingFunction {
+				}(), definingFunction) {
 					return true
 				}
 			} else if rtIs[PrimaryConstructorBody](node) {
-				if func() ConstructorElement {
+				if rtEquals(func() ConstructorElement {
 					if _t238 := func() ConstructorFragment {
 						if _t239 := node.(PrimaryConstructorBody).Declaration(); _t239 != nil {
 							return _t239.DeclaredFragment()
@@ -541,7 +541,7 @@ func ElementUsageDetector__isLocalParameter(element Element, node ASTAstNode) bo
 						return _t238.Element().(ConstructorElement)
 					}
 					return nil
-				}() == definingFunction {
+				}(), definingFunction) {
 					return true
 				}
 			}
