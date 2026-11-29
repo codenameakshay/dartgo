@@ -266,6 +266,14 @@ class C {
 `, "classOnly")
 }
 
+func TestLintNoDynamicCastsChecksFactoryReturnType(t *testing.T) {
+	checkU9bLintSpans(t, "no_dynamic_casts", `class C {
+  factory C.fromDynamic(dynamic untyped) { return (untyped); }
+  factory C.fromTyped(C typed) { return typed; }
+}
+`, "(untyped)")
+}
+
 func TestAnalyzeAllU9bOptionsSupported(t *testing.T) {
 	names := lintUnitRuleNames(t, "lint_u9b")
 	if len(names) != 131 {

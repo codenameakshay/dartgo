@@ -78,6 +78,9 @@ func init() {
 			if b == nil {
 				return nil
 			}
+			if ctor, ok := b.Parent().(*ast.ConstructorDeclaration); ok {
+				return executableReturnType(ctor.DeclaredFragment())
+			}
 			t := lintBodyReturnType(b)
 			if t != nil && b.IsAsynchronous() && c.library.Element != nil {
 				return c.library.Element.TypeSystem().Flatten(t)
