@@ -83,6 +83,14 @@ func reportUnnecessaryIgnores(c *context) {
 			count[c.line(e.Offset)]++
 		}
 		for _, e := range entries {
+			if since, replacement, removed := project.RemovedLintDetails(e.Name); removed {
+				if replacement == "" {
+					c.reportSpan(&diagnostic.RemovedLintUse.Code, e.Offset, e.Offset+len(e.Name), e.Name, since)
+				} else {
+					c.reportSpan(&diagnostic.ReplacedLintUse.Code, e.Offset, e.Offset+len(e.Name), e.Name, since, replacement)
+				}
+				continue
+			}
 			if !knownIgnoreNames[e.Name] {
 				continue
 			}

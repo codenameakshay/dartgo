@@ -56,6 +56,19 @@ func knownLint(name string) bool {
 	return ok
 }
 
+// RemovedLintDetails returns the SDK lifecycle data for a removed rule.
+func RemovedLintDetails(name string) (since, replacement string, removed bool) {
+	meta := lintDiagnostics[name]
+	if meta.state != "removed" {
+		return "", "", false
+	}
+	since = meta.since
+	if since == "" {
+		since = "null"
+	}
+	return since, meta.replacement, true
+}
+
 func (v optionsValidator) linter(n *Node, path, sdkMin string, initial bool) []lintDeclaration {
 	var local []lintDeclaration
 	var active effectiveRules
