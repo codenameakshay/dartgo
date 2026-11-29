@@ -110,6 +110,7 @@ func TestAnalyzeHandsOffFlutterPrepOnPubCacheHit(t *testing.T) {
 func TestAnalyzeHandsOffFlutterManifestValidation(t *testing.T) {
 	for _, tc := range []struct{ path, content string }{
 		{"pubspec.yaml", "name: one\nname: two\n"},
+		{"pubspec.yaml", "%IGNORED\n---\nname: sample\n"},
 		{"pubspec.yaml", "name: 12\n"},
 		{"pubspec.yaml", "flutter: {unexpected-key: true}\n"},
 		{"pubspec.yaml", "flutter: {assets: [null]}\n"},

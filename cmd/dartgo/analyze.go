@@ -243,8 +243,8 @@ func simpleFlutterManifest(path string) bool {
 	if err != nil || !utf8.Valid(b) {
 		return false
 	}
-	n, err := project.ParseYAMLNode(string(b))
-	if err != nil {
+	n, warned, err := project.ParseYAMLNodeWithWarnings(string(b))
+	if err != nil || warned {
 		return false
 	}
 	if n == nil || n.IsNullScalar() {
