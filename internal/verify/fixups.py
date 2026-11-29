@@ -61,6 +61,10 @@ FILE_REGEX = [
 # (regex, replacement) over every file
 REGEX_FIXES = [
     (r'rtAsNil\[(\w+)\]\(([\w.]+)\.ThisOrAncestorOfType\(\)\)', r'ast.ThisOrAncestorOfType[\1](\2)'),
+    # rtPtrEq(p *T, v T) with the operands swapped (a switch on a String?)
+    (r'rtPtrEq\(("[^"]*"), (\w+)\)', r'rtPtrEq(\2, \1)'),
+    # super.visitX(node as XImpl) of a RecursiveAstVisitor
+    (r'(?m)^(\t+)nil\((\w+)\.\(\w+\)\)$', r'\1\2.VisitChildren(this.self)'),
 ]
 
 

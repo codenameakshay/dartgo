@@ -509,7 +509,7 @@ func (this *bestPracticesVerifierObj) VisitFunctionExpression(node FunctionExpre
 		this.self._checkStrictInferenceInParameters(rtAsNil[FormalParameterListImpl](node.Parameters()), node.Body().(FunctionBodyImpl), nil)
 	}
 	this.self._checkForUnnecessarySetLiteral(body, node)
-	nil(node.(FunctionExpressionImpl))
+	node.VisitChildren(this.self)
 }
 
 func (this *bestPracticesVerifierObj) VisitFunctionExpressionInvocation(node FunctionExpressionInvocation) {
@@ -702,7 +702,7 @@ func (this *bestPracticesVerifierObj) VisitNamedType(node ASTNamedType) {
 func (this *bestPracticesVerifierObj) VisitPatternField(node PatternField) {
 	this.f__elementUsageFrontierDetector.PatternField(node)
 	this.f__invalidAccessVerifier.VerifyPatternField(node)
-	nil(node.(PatternFieldImpl))
+	node.VisitChildren(this.self)
 }
 
 func (this *bestPracticesVerifierObj) VisitPostfixExpression(node PostfixExpression) {
@@ -1004,9 +1004,9 @@ func (this *bestPracticesVerifierObj) _checkForInvalidSealedSuperclass(node Comp
 		if superclass.Metadata().HasSealed() {
 			if !currentPackageContains(superclass) {
 				if rtIs[MixinElement](element) && rtContains(element.(MixinElement).SuperclassConstraints(), supertype) {
-					LiterateDiagnosticReporter_report(this.f__diagnosticReporter, MixinOnSealedClass.WithArguments()(superclass.Name()).At(node))
+					LiterateDiagnosticReporter_report(this.f__diagnosticReporter, MixinOnSealedClass.WithArguments()((*superclass.Name())).At(node))
 				} else {
-					LiterateDiagnosticReporter_report(this.f__diagnosticReporter, SubtypeOfSealedClass.WithArguments()(superclass.Name()).At(node))
+					LiterateDiagnosticReporter_report(this.f__diagnosticReporter, SubtypeOfSealedClass.WithArguments()((*superclass.Name())).At(node))
 				}
 			}
 		}

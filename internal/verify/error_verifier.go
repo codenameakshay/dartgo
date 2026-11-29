@@ -3962,15 +3962,15 @@ func (this *errorVerifierObj) _checkForFactoryBodyCompleteness(node ConstructorD
 		return
 	}
 	var element ConstructorElementImpl = rtAsNil[ConstructorFragmentImpl](node.DeclaredFragment()).Element().(ConstructorElementImpl)
-	if rtAny(rtConvSlice[ConstructorFragmentImpl, ConstructorFragment](element.Fragments()), func(f ConstructorFragmentImpl) bool {
+	if rtAny(rtConvSlice[ConstructorFragmentImpl, Fragment](element.Fragments()), func(f ConstructorFragmentImpl) bool {
 		return f.IsComplete()
 	}) {
 		return
 	}
-	if len(rtCheckSlice[ConstructorFragmentImpl, ConstructorFragment](element.Fragments())) == 1 {
+	if len(rtCheckSlice[ConstructorFragmentImpl, Fragment](element.Fragments())) == 1 {
 		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, FactoryWithoutBody.AtSourceRange(nodeErrorRange(node)))
 	} else {
-		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, FactoryNotCompleteAfterAugmentations.WithArguments()(rtAsNil[ConstructorFragmentImpl](node.DeclaredFragment()).Name()).AtSourceRange(nodeErrorRange(node)))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, FactoryNotCompleteAfterAugmentations.WithArguments()((*rtAsNil[ConstructorFragmentImpl](node.DeclaredFragment()).Name())).AtSourceRange(nodeErrorRange(node)))
 	}
 }
 
@@ -4085,12 +4085,12 @@ func (this *errorVerifierObj) _checkForFunctionBodyCompleteness(fragment Executa
 	if name == nil {
 		return
 	}
-	if rtAny(rtConvSlice[ExecutableFragmentImpl, ExecutableFragment](element.Fragments()), func(f ExecutableFragmentImpl) bool {
+	if rtAny(rtConvSlice[ExecutableFragmentImpl, Fragment](element.Fragments()), func(f ExecutableFragmentImpl) bool {
 		return f.IsComplete()
 	}) {
 		return
 	}
-	if len(rtCheckSlice[ExecutableFragmentImpl, ExecutableFragment](element.Fragments())) == 1 {
+	if len(rtCheckSlice[ExecutableFragmentImpl, Fragment](element.Fragments())) == 1 {
 		{
 			_s542 := enclosingElement
 			_ = _s542
@@ -4199,7 +4199,7 @@ func (this *errorVerifierObj) _checkForIncompleteInducedAccessors(fragment Prope
 					}
 					return nil
 				}(); _t546 != nil {
-					return rtConvSlice[GetterFragmentImpl, GetterFragment](_t546.Fragments())
+					return rtConvSlice[GetterFragmentImpl, Fragment](_t546.Fragments())
 				}
 				return nil
 			}(); _t545 != nil {
@@ -4219,7 +4219,7 @@ func (this *errorVerifierObj) _checkForIncompleteInducedAccessors(fragment Prope
 					}
 					return nil
 				}(); _t550 != nil {
-					return rtConvSlice[SetterFragmentImpl, SetterFragment](_t550.Fragments())
+					return rtConvSlice[SetterFragmentImpl, Fragment](_t550.Fragments())
 				}
 				return nil
 			}(); _t549 != nil {
@@ -4232,7 +4232,7 @@ func (this *errorVerifierObj) _checkForIncompleteInducedAccessors(fragment Prope
 		return 0
 	}()) > 1
 	if getter != nil {
-		if !rtAny(rtConvSlice[GetterFragmentImpl, GetterFragment](getter.Element().(GetterElementImpl).Fragments()), func(f GetterFragmentImpl) bool {
+		if !rtAny(rtConvSlice[GetterFragmentImpl, Fragment](getter.Element().(GetterElementImpl).Fragments()), func(f GetterFragmentImpl) bool {
 			return f.IsComplete()
 		}) {
 			var diagnostic DiagnosticWithArguments[func(string) LocatableDiagnostic] = func() DiagnosticWithArguments[func(string) LocatableDiagnostic] {
@@ -4245,7 +4245,7 @@ func (this *errorVerifierObj) _checkForIncompleteInducedAccessors(fragment Prope
 		}
 	}
 	if setter != nil {
-		if !rtAny(rtConvSlice[SetterFragmentImpl, SetterFragment](setter.Element().(SetterElementImpl).Fragments()), func(f SetterFragmentImpl) bool {
+		if !rtAny(rtConvSlice[SetterFragmentImpl, Fragment](setter.Element().(SetterElementImpl).Fragments()), func(f SetterFragmentImpl) bool {
 			return f.IsComplete()
 		}) {
 			var diagnostic DiagnosticWithArguments[func(string) LocatableDiagnostic] = func() DiagnosticWithArguments[func(string) LocatableDiagnostic] {
@@ -5328,10 +5328,10 @@ func (this *errorVerifierObj) _checkForUndefinedConstructorInInitializerImplicit
 		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, NonGenerativeConstructor.WithArguments()(superUnnamedConstructor).AtSourceRange(errorRange))
 		return
 	}
-	var requiredPositionalParameterCount int = len(rtWhere(rtConvSlice[FormalParameterElementImpl, InternalFormalParameterElement](superUnnamedConstructor.FormalParameters()), func(parameter FormalParameterElementImpl) bool {
+	var requiredPositionalParameterCount int = len(rtWhere(rtConvSlice[FormalParameterElementImpl, FormalParameterElement](superUnnamedConstructor.FormalParameters()), func(parameter FormalParameterElementImpl) bool {
 		return parameter.IsRequiredPositional()
 	}))
-	var requiredNamedParameters *rtHashSet[*string] = rtHashSetOf[*string](rtMapSeq(rtWhere(rtConvSlice[FormalParameterElementImpl, InternalFormalParameterElement](superUnnamedConstructor.FormalParameters()), func(parameter FormalParameterElementImpl) bool {
+	var requiredNamedParameters *rtHashSet[*string] = rtHashSetOf[*string](rtMapSeq(rtWhere(rtConvSlice[FormalParameterElementImpl, FormalParameterElement](superUnnamedConstructor.FormalParameters()), func(parameter FormalParameterElementImpl) bool {
 		return parameter.IsRequiredNamed()
 	}), func(parameter FormalParameterElementImpl) *string {
 		return parameter.Name()

@@ -36,6 +36,13 @@ def skip_assert(rest):
 
 def fix_line(line, col, rule, x, typ=None):
     i = col - 1
+    if rule == 'convfrom':
+        j = line.rfind(x, 0, i + 1)
+        if j < 0:
+            j = line.find(x)
+        if j < 0:
+            return None
+        return line[:j] + typ + line[j + len(x):]
     if rule == 'nodefunc':
         # x.M(args) -> nodeM(x, args): a member of the analyzer's AST that hand_node.go supplies
         recv, m = x.rsplit('.', 1)
@@ -46,7 +53,9 @@ def fix_line(line, col, rule, x, typ=None):
         return line[:j] + 'node' + m + '(' + recv + ('' if rest.startswith(')') else ', ') + rest
     if rule == 'display':
         # getDisplayString({withNullability = true}) is (preferTypeAlias, withNullability) in the model
-        j = line.find('GetDisplayString(', i)
+        j = line.rfind('GetDisplayString(', 0, i + 1)
+        if j < 0:
+            j = line.find('GetDisplayString(', i)
         if j < 0:
             return None
         k = j + len('GetDisplayString(')
@@ -69,6 +78,8 @@ def fix_line(line, col, rule, x, typ=None):
         return line[:i + len(x)] + rest[n:]
     if rule == 'slice':
         return line[:i + len(x)] + '.Slice()' + rest
+    if rule == 'deref':
+        return line[:i] + '(*' + x + ')' + rest
     if rule == 'novalue':
         # `return f()` of a void f in a void function
         if not line[:i].strip() == 'return':
@@ -102,6 +113,8 @@ RULES = [
     (re.compile(r'in call to \w+, type \*ast\.NodeList\[[^ ]*\] of (.+) does not match \[\]'), 'slice'),
     (re.compile(r'in call to \w+, type NodeList(?:Impl)?\[[^ ]*\] of (.+) does not match \[\]'), 'slice'),
     (re.compile(r'not enough arguments in call to (.+)\.GetDisplayString$'), 'display'),
+    (re.compile(r'cannot use (.+) \((?:variable|value) of type \*string\) as string value'), 'deref'),
+    (re.compile(r'in call to \w+, type \*string of (.+) does not match inferred type string for T'), 'deref'),
     (re.compile(r'invalid operation: (.+) \((?:variable|value)(?: of)?(?: pointer| struct)? type [^)]*\) is not an interface'), 'assert'),
     (re.compile(r'invalid operation: cannot call (.+) \((?:variable|value) (?:of )?(?:type|pointer type|struct type) [^)]*\): .* is not a function'), 'field'),
 ]
@@ -116,6 +129,16 @@ def main():
         out = build()
         edits = {}
         for ln in out.splitlines():
+            # rtConvSlice[To, From](x) with From not x's element type: take x's
+            mc = re.match(r'(?:internal/verify/)?([A-Za-z_]+\.go):(\d+):(\d+): cannot use .* \(value of type \[\](?:model\.)?(\w+)\) as \[\](?:model\.)?(\w+) value in argument to (rtConvSlice|rtCheckSlice)\[(\w+), (\w+)\]$', ln)
+            if mc:
+                edits.setdefault(mc.group(1), []).append((int(mc.group(2)), int(mc.group(3)), 'convfrom', '%s[%s, %s](' % (mc.group(6), mc.group(7), mc.group(8)), '%s[%s, %s](' % (mc.group(6), mc.group(7), mc.group(4))))
+                continue
+            # rtConvSlice[A, B](x) used as []B: the arguments are swapped
+            mc = re.match(r'(?:internal/verify/)?([A-Za-z_]+\.go):(\d+):(\d+): cannot use (rtConvSlice)\[(\w+), (\w+)\]\(.* \(value of type \[\](?:model\.)?\w+\) as \[\](?:model\.)?(\w+) value', ln)
+            if mc and mc.group(6) == mc.group(7):
+                edits.setdefault(mc.group(1), []).append((int(mc.group(2)), int(mc.group(3)), 'convfrom', 'rtConvSlice[%s, %s](' % (mc.group(5), mc.group(6)), 'rtConvSlice[%s, %s](' % (mc.group(6), mc.group(5))))
+                continue
             mn = re.match(r'(?:internal/verify/)?([A-Za-z_]+\.go):(\d+):(\d+): (\S+) undefined \(type .* has no field or method (\w+)\)$', ln)
             if mn and mn.group(5) in NODE_FUNCS and mn.group(4).endswith('.' + mn.group(5)):
                 edits.setdefault(mn.group(1), []).append((int(mn.group(2)), int(mn.group(3)), 'nodefunc', mn.group(4), None))

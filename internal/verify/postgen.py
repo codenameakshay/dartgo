@@ -28,7 +28,7 @@ IMPORTS = '''\t"github.com/codenameakshay/dartgo/internal/ast"
 TAG = '//go:build verifyport\n\n'
 
 # Files kept by hand instead of the translation.
-HAND = {'doc_comment_verifier'}
+HAND = {'doc_comment_verifier', 'todo_finder'}
 
 
 # The runtime's tables are the model's (model/ordered_hand.go, verify_hash_hand.go), so

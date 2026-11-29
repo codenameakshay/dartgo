@@ -371,7 +371,7 @@ func (this *_classVerifierObj) Verify() bool {
 		this.f_directSuperInterfaces = append(this.f_directSuperInterfaces, rtAsNil[InterfaceTypeImpl](element.Supertype()))
 	}
 	if rtIs[MixinElementImpl](element) {
-		this.f_directSuperInterfaces = append(this.f_directSuperInterfaces, rtConvSlice[InterfaceTypeImpl, InterfaceType](element.(MixinElementImpl).SuperclassConstraints())...)
+		this.f_directSuperInterfaces = append(this.f_directSuperInterfaces, rtConvSlice[InterfaceType, InterfaceType](element.(MixinElementImpl).SuperclassConstraints())...)
 	}
 	var mixinNodes []ASTNamedType = func() []ASTNamedType {
 		if _v246 := func() NodeList[ASTNamedType] {
@@ -396,7 +396,7 @@ func (this *_classVerifierObj) Verify() bool {
 			this.f_directSuperInterfaces = append(this.f_directSuperInterfaces, mixinType.(InterfaceTypeImpl))
 		}
 	}
-	this.f_directSuperInterfaces = append(this.f_directSuperInterfaces, rtConvSlice[InterfaceTypeImpl, InterfaceType](element.Interfaces())...)
+	this.f_directSuperInterfaces = append(this.f_directSuperInterfaces, rtConvSlice[InterfaceType, InterfaceType](element.Interfaces())...)
 	this.self._checkDeclaringFormalParameterFields()
 	for _, member := range this.f_members {
 		if rtIs[FieldDeclarationImpl](member) {
