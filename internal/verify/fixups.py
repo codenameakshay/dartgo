@@ -75,6 +75,8 @@ FIXES = [
     ('best_practices_verifier.go', 'var alreadySeen map[DartObject]struct{} = map[DartObject]struct{}{}', 'var alreadySeen = rtHashSetOf[DartObject]()'),
     ('best_practices_verifier.go', '!rtSetAdd[DartObject](alreadySeen, value)', '!alreadySeen.Add(value)'),
     ('best_practices_verifier.go', 'fullConstructorName + "." + rtStr(constructorName.Name())', 'fullConstructorName + "." + constructorName.Name().Name()'),
+    ('best_practices_verifier.go', 'this.self._checkStrictInferenceInParameters(node.Parameters(), node.Body(), node.Initializers())',
+     'this.self._checkStrictInferenceInParameters(node.Parameters(), node.Body(), rtNonNullList(node.Initializers().Slice()))'),
 ]
 
 # (file, method): methods dropped with their interface lines; analysis-options
@@ -158,6 +160,8 @@ FILE_REGEX = [
 
 # (regex, replacement) over every file
 REGEX_FIXES = [
+    # whereType<int>() of a List<int?> (Go *int)
+    (r'rtWhereType\[(int|string|bool)\]\((_t\d+)\)', r'rtDerefNonNil(\2)'),
     # if (_scope[name] case (var a, var b)): the record is nullable
     (r'(_s\d+) := (this\.f__scope\.GetPtr\([^\n]*\))\n(\t+)_ = \1\n(\t+)if true \{', r'\1 := \2\n\3_ = \1\n\4if \1 != nil {'),
     # getDisplayString({withNullability = true}) is (preferTypeAlias, withNullability) in the model

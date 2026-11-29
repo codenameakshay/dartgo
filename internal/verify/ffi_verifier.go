@@ -2087,7 +2087,7 @@ func ext18_arraySizeDimensions(this ElementAnnotation) Rec_F0_int_F1_bool {
 					}
 					return nil
 				}(); _t725 != nil {
-					return rtWhereType[int](_t725)
+					return rtDerefNonNil(_t725)
 				}
 				return nil
 			}(); _t724 != nil {
