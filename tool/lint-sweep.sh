@@ -27,15 +27,28 @@ go build -o out/lint-sweep/dartgo ./cmd/dartgo
 scratch=$(mktemp -d out/lint-sweep/run.XXXXXX)
 failures=$scratch/failures.txt
 : > "$failures"
+# The SDK test filename and its configured rule can differ. Keep fixtures
+# under both names when the filename also names a rule (disabled-rule tests).
+index=$scratch/fixtures.tsv
+find testdata/fixtures/linter-rules -name fixture.json -exec grep -H '"scope": "rule:' {} + |
+  awk -F ': *"scope": "rule:' 'NF == 2 {
+    sub(/\/fixture.json$/, "", $1)
+    sub(/".*$/, "", $2)
+    n = split($1, path, "/")
+    split(path[n], name, "__")
+    print $2 "\t" $1
+    if (name[1] != $2) print name[1] "\t" $1
+  }' | LC_ALL=C sort -u > "$index"
+fixture_dirs() {
+  awk -F '\t' -v rule="$1" '$1 == rule { print $2 }' "$index"
+}
 while read -r rule || [ -n "$rule" ]; do
   case "$rule" in
     ''|'#'*) continue ;;
     *[!a-z_0-9]*) echo "invalid rule: $rule" >&2; exit 2 ;;
   esac
-  for dir in testdata/fixtures/linter-rules/"$rule"__*/; do
-    [ -d "$dir" ] || continue
-    dir=${dir%/}
-    want=out/lint-sweep/oracle/${dir##*/}.txt
+  for dir in $(fixture_dirs "$rule"); do
+    want=out/lint-sweep/oracle/${dir##*/}.$rule.txt
     if [ ! -f "$want" ] || [ "$dir/fixture.json" -nt "$want" ]; then
       printf '%s\t%s\t%s\n' "$dir" "$rule" "$want"
     fi
@@ -50,30 +63,29 @@ while read -r rule || [ -n "$rule" ]; do
   esac
   pass=0
   total=0
-  for dir in testdata/fixtures/linter-rules/"$rule"__*/; do
-    [ -d "$dir" ] || continue
+  for dir in $(fixture_dirs "$rule"); do
     total=$((total + 1))
-    dir=${dir%/}
     name=${dir##*/}
-    want=out/lint-sweep/oracle/$name.txt
+    key=$name.$rule
+    want=out/lint-sweep/oracle/$key.txt
     if [ ! -f "$want" ] || [ "$dir/fixture.json" -nt "$want" ]; then
-      if ! "$oracle" dump "$dir" --sdk="$DARTGO_SDK" --only="$rule" > "$scratch/oracle.txt" 2>"$scratch/$name.oracle.err"; then
-        echo "$name oracle failed: $scratch/$name.oracle.err" >> "$failures"
+      if ! "$oracle" dump "$dir" --sdk="$DARTGO_SDK" --only="$rule" > "$scratch/oracle.txt" 2>"$scratch/$key.oracle.err"; then
+        echo "$name oracle failed: $scratch/$key.oracle.err" >> "$failures"
         continue
       fi
       mv "$scratch/oracle.txt" "$want"
-      rm -f "$scratch/$name.oracle.err"
+      rm -f "$scratch/$key.oracle.err"
     fi
-    if ! out/lint-sweep/dartgo diags dump "$dir" --only="$rule" > "$scratch/got.txt" 2>"$scratch/$name.err"; then
-      echo "$name dartgo failed: $scratch/$name.err" >> "$failures"
+    if ! out/lint-sweep/dartgo diags dump "$dir" --only="$rule" > "$scratch/got.txt" 2>"$scratch/$key.err"; then
+      echo "$name dartgo failed: $scratch/$key.err" >> "$failures"
       continue
     fi
-    rm -f "$scratch/$name.err"
+    rm -f "$scratch/$key.err"
     if cmp -s "$want" "$scratch/got.txt"; then
       pass=$((pass + 1))
     else
-      diff -u "$want" "$scratch/got.txt" > "$scratch/$name.diff" || [ "$?" -eq 1 ]
-      echo "$name diagnostic mismatch: $scratch/$name.diff" >> "$failures"
+      diff -u "$want" "$scratch/got.txt" > "$scratch/$key.diff" || [ "$?" -eq 1 ]
+      echo "$name diagnostic mismatch: $scratch/$key.diff" >> "$failures"
     fi
   done
   echo "$rule $pass $total"
