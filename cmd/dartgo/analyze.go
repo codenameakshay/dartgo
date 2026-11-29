@@ -99,6 +99,8 @@ func unsupportedOptions(o *project.Options) string {
 		return "lint rules are enabled and lints are not ported yet"
 	case len(o.Plugins) > 0:
 		return "analyzer plugins are configured"
+	case len(o.LegacyPlugins) > 0:
+		return "legacy analyzer plugins are configured"
 	case len(o.ExperimentFlags) > 0:
 		return "language experiments are enabled"
 	}
@@ -148,12 +150,9 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 		}
 	}
 	start := time.Now()
-	items, legacy, err := collectAnalyze(item, sdk, cwd)
+	items, err := collectAnalyze(item, sdk, cwd)
 	if err != nil {
 		return analyzeHandOff(args, err.Error(), stderr)
-	}
-	if legacy {
-		fmt.Fprintln(stderr, "dartgo analyze: legacy analyzer plugins are not run; flutter analyze does not report them either")
 	}
 	if cfg.preamble {
 		fmt.Fprintf(stdout, "%-59s     \n", "Analyzing "+filepath.Base(item)+"...")
@@ -334,7 +333,7 @@ func simpleFlutterFonts(n *project.Node) bool {
 	return true
 }
 
-func collectAnalyze(item, sdk, cwd string) (items []finalItem, legacy bool, err error) {
+func collectAnalyze(item, sdk, cwd string) (items []finalItem, err error) {
 	// Discovery can also reject an unsupported workspace by panicking.
 	defer func() {
 		if r := recover(); r != nil {
@@ -343,50 +342,37 @@ func collectAnalyze(item, sdk, cwd string) (items []finalItem, legacy bool, err 
 	}()
 	root, isFile, err := elementsRoot(item)
 	if err != nil {
-		return nil, false, err
+		return nil, err
 	}
 	onlyPath := ""
 	if isFile {
 		onlyPath = item
 	}
 	roots := locateDiags(root, onlyPath, sdk, nil, true)
-	legacy, reason := analyzeSupport(roots)
-	if reason != "" {
-		return nil, false, errors.New(reason)
+	if reason := analyzeSupport(roots); reason != "" {
+		return nil, errors.New(reason)
 	}
 	items, err = analyzeRoots(roots, cwd)
 	if err != nil {
 		err = fmt.Errorf("dartgo failed: %w", err)
 	}
-	return items, legacy, err
+	return items, err
 }
 
-func analyzeSupport(roots []diagsRoot) (legacy bool, reason string) {
-	seen := map[*project.Options]bool{}
+func analyzeSupport(roots []diagsRoot) string {
 	for _, dr := range roots {
 		if hasFixData(dr.cr.Root) {
-			return false, "fix_data YAML is not ported yet"
+			return "fix_data YAML is not ported yet"
 		}
-		// These checks can apply to manifests even when the context has
-		// no analyzed Dart or YAML files.
-		for _, o := range dr.ctx.OptionsByFile {
-			if o.ChromeOSManifestChecks {
-				return false, unsupportedOptions(o)
+		// Plugins can start even without Dart files, and an analyzed part
+		// can use the options of its library rather than its own options.
+		for _, file := range dr.cr.OptionsOrder {
+			if reason := unsupportedOptions(dr.ctx.OptionsByFile[file]); reason != "" {
+				return reason
 			}
-		}
-		for _, path := range append(append([]string(nil), dr.analyzed...), dr.yaml...) {
-			o := dr.ctx.OptionsFor(path)
-			if seen[o] {
-				continue
-			}
-			seen[o] = true
-			if reason := unsupportedOptions(o); reason != "" {
-				return false, reason
-			}
-			legacy = legacy || (o != nil && len(o.LegacyPlugins) > 0)
 		}
 	}
-	return legacy, ""
+	return ""
 }
 
 func hasFixData(root string) bool {
