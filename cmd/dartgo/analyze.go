@@ -13,6 +13,7 @@ import (
 	"strings"
 	"syscall"
 	"time"
+	"unicode/utf16"
 	"unicode/utf8"
 
 	"github.com/codenameakshay/dartgo/internal/formatcli"
@@ -162,7 +163,12 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 		return analyzeHandOff(args, err.Error(), stderr)
 	}
 	if cfg.preamble {
-		fmt.Fprintf(stdout, "%-59s     \n", "Analyzing "+filepath.Base(item)+"...")
+		message := "Analyzing " + filepath.Base(item) + "..."
+		width := 0
+		for _, r := range message {
+			width += utf16.RuneLen(r)
+		}
+		fmt.Fprintln(stdout, message+strings.Repeat(" ", max(0, 59-width)+5))
 	}
 	seconds := strconv.FormatFloat(time.Since(start).Seconds(), 'f', 1, 64)
 	sortFinal(items)

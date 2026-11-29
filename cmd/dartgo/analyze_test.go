@@ -66,6 +66,21 @@ func TestAnalyzeHandsOffTerminalOutput(t *testing.T) {
 	}
 }
 
+func TestAnalyzePreambleUsesUTF16Width(t *testing.T) {
+	args := []string{"--no-pub", "--no-congratulate"}
+	mockAnalyzeFlutter(t, append([]string{"analyze"}, args...))
+	root := filepath.Join(t.TempDir(), "🚀")
+	if err := os.Mkdir(root, 0755); err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(root)
+	var stdout, stderr bytes.Buffer
+	if code := runAnalyze(args, &stdout, &stderr); code != 0 || stderr.Len() != 0 ||
+		stdout.String() != "Analyzing 🚀..."+strings.Repeat(" ", 49)+"\n" {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+	}
+}
+
 func TestAnalyzeHandsOffBeforeRequiredPubGet(t *testing.T) {
 	mockAnalyzeFlutter(t, []string{"analyze"})
 	t.Chdir(t.TempDir())
