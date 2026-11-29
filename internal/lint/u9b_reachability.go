@@ -1,0 +1,299 @@
+package lint
+
+import (
+	"strings"
+
+	"github.com/codenameakshay/dartgo/internal/ast"
+	"github.com/codenameakshay/dartgo/internal/model"
+	"github.com/codenameakshay/dartgo/internal/scanner"
+)
+
+func init() {
+	define(codeUnreachableFromMain.Name, func(r *registry) {
+		r.after = append(r.after, checkReachabilityFromMain)
+	})
+}
+
+type reachabilityDecl struct {
+	node    ast.Declaration
+	element model.Element
+	token   *scanner.Token
+	file    int
+}
+
+func checkReachabilityFromMain(c *context) {
+	var declarations []reachabilityDecl
+	var pending []int
+	for file, f := range c.library.Files {
+		for _, node := range f.Unit.Declarations().Slice() {
+			if fn, ok := node.(*ast.FunctionDeclaration); ok && fn.DeclaredFragment() != nil && (fn.Name().Lexeme() == "main" ||
+				reachabilityAnnotation(fn, true)) {
+				pending = append(pending, len(declarations))
+			}
+			declarations = appendReachabilityDeclarations(declarations, node, file, nil)
+		}
+	}
+	if len(pending) == 0 {
+		return
+	}
+	indices := make(map[model.Element]int, len(declarations))
+	nodeIndices := make(map[ast.Declaration]int, len(declarations))
+	for i, d := range declarations {
+		indices[canonical(d.element)] = i
+		nodeIndices[d.node] = i
+	}
+	used := make([]bool, len(declarations))
+	add := func(e model.Element) {
+		for e != nil {
+			if i, ok := indices[canonical(e)]; ok && !used[i] {
+				used[i] = true
+				pending = append(pending, i)
+			}
+			e = e.EnclosingElement()
+			if _, library := e.(model.LibraryElement); library {
+				break
+			}
+		}
+	}
+	for len(pending) > 0 {
+		i := pending[len(pending)-1]
+		pending = pending[:len(pending)-1]
+		used[i] = true
+		reachabilityReferences(declarations[i].node, add)
+	}
+	for i, d := range declarations {
+		if used[i] || d.element.IsPrivate() || d.element.Metadata().HasVisibleForTesting() ||
+			reachabilityAnnotation(d.node, false) {
+			continue
+		}
+		if parent := ancestor[ast.Declaration](d.node); parent != nil {
+			if i, ok := nodeIndices[parent]; ok && !used[i] {
+				continue
+			}
+		}
+		file := *c
+		file.file = c.library.Files[d.file]
+		name := d.element.DisplayName()
+		if e, ok := d.element.(model.ConstructorElement); ok {
+			name = e.EnclosingElement().DisplayName() + "." + name
+			if strings.HasSuffix(name, ".") {
+				name += "new"
+			}
+		}
+		if d.token == nil {
+			file.report(codeUnreachableFromMain, d.node, name)
+		} else {
+			file.report(codeUnreachableFromMain, d.token, name)
+		}
+	}
+}
+
+func appendReachabilityDeclarations(out []reachabilityDecl, d ast.Declaration, file int, owner model.InterfaceElement) []reachabilityDecl {
+	var fragment model.Fragment
+	var token *scanner.Token
+	var members []ast.ClassMember
+	switch n := d.(type) {
+	case *ast.TopLevelVariableDeclaration:
+		for _, n := range n.Variables().Variables().Slice() {
+			out = appendReachabilityDeclarations(out, n, file, nil)
+		}
+		return out
+	case *ast.FieldDeclaration:
+		for _, n := range n.Fields().Variables().Slice() {
+			out = appendReachabilityDeclarations(out, n, file, owner)
+		}
+		return out
+	case *ast.VariableDeclaration:
+		fragment, token = n.DeclaredFragment(), n.Name()
+		if fragment != nil && owner != nil {
+			if f, ok := fragment.Element().(model.FieldElement); ok && reachabilityOverride(owner, f.Getter()) {
+				return out
+			}
+		}
+	case *ast.FunctionDeclaration:
+		fragment, token = n.DeclaredFragment(), n.Name()
+	case *ast.ClassTypeAlias:
+		fragment, token = n.DeclaredFragment(), n.Name()
+	case *ast.GenericTypeAlias:
+		fragment, token = n.DeclaredFragment(), n.Name()
+	case *ast.FunctionTypeAlias:
+		fragment, token = n.DeclaredFragment(), n.Name()
+	case *ast.ClassDeclaration:
+		fragment, token = n.DeclaredFragment(), n.NamePart().TypeName()
+		if body, ok := n.Body().(*ast.BlockClassBody); ok {
+			members = body.Members().Slice()
+		}
+	case *ast.EnumDeclaration:
+		fragment, token = n.DeclaredFragment(), n.NamePart().TypeName()
+		members = n.Body().Members().Slice()
+	case *ast.MixinDeclaration:
+		fragment, token = n.DeclaredFragment(), n.Name()
+		members = n.Body().Members().Slice()
+	case *ast.ExtensionDeclaration:
+		fragment, token = n.DeclaredFragment(), n.Name()
+		members = n.Body().Members().Slice()
+	case *ast.ExtensionTypeDeclaration:
+		fragment, token = n.DeclaredFragment(), n.NamePart().TypeName()
+		if body, ok := n.Body().(*ast.BlockClassBody); ok {
+			members = body.Members().Slice()
+		}
+	case *ast.ConstructorDeclaration:
+		if _, enum := owner.(model.EnumElement); enum {
+			return out
+		}
+		fragment, token = n.DeclaredFragment(), n.Name()
+		if token == nil {
+			if name := n.TypeName(); name != nil {
+				token = name.Token()
+			} else {
+				token = n.FirstTokenAfterCommentAndMetadata()
+			}
+		}
+	case *ast.MethodDeclaration:
+		fragment, token = n.DeclaredFragment(), n.Name()
+		switch name := token.Lexeme(); name {
+		case "setUp", "tearDown", "setUpClass", "tearDownClass":
+			return out
+		default:
+			if strings.HasPrefix(name, "test_") || strings.HasPrefix(name, "solo_test_") {
+				return out
+			}
+		}
+		if fragment != nil && reachabilityOverride(owner, fragment.Element()) {
+			return out
+		}
+	}
+	if fragment == nil || fragment.Element() == nil {
+		return out
+	}
+	e := fragment.Element()
+	out = append(out, reachabilityDecl{d, e, token, file})
+	if !e.IsPrivate() {
+		class, _ := e.(model.InterfaceElement)
+		if _, ext := d.(*ast.ExtensionTypeDeclaration); ext {
+			class = nil
+		}
+		for _, member := range members {
+			out = appendReachabilityDeclarations(out, member, file, class)
+		}
+	}
+	return out
+}
+
+func reachabilityOverride(owner model.InterfaceElement, e model.Element) bool {
+	if owner == nil || e == nil {
+		return false
+	}
+	name := model.Name_forElement(e)
+	return name != nil && len(owner.GetOverridden(name)) != 0
+}
+
+func reachabilityAnnotation(n ast.Declaration, entryPoint bool) bool {
+	for _, a := range n.Metadata().Slice() {
+		e := a.Element()
+		if e == nil {
+			continue
+		}
+		if elementIs(e.EnclosingElement(), "Preview", "package:flutter/src/widget_previews/widget_previews.dart") {
+			return true
+		}
+		if entryPoint && elementIs(e.EnclosingElement(), "pragma", "dart:core") && a.Arguments() != nil {
+			args := a.Arguments().Arguments().Slice()
+			if len(args) > 0 {
+				if value, ok := args[0].(ast.StringLiteral); ok && value.StringValue() != nil && *value.StringValue() == "vm:entry-point" {
+					return true
+				}
+			}
+		}
+	}
+	return false
+}
+
+func reachabilityReferences(root ast.Declaration, add func(model.Element)) {
+	addType := func(t *ast.NamedType) {
+		if t != nil {
+			add(t.Element())
+		}
+	}
+	implicitSuper := func(class *ast.ClassDeclaration) {
+		if class != nil && class.DeclaredFragment() != nil {
+			e := class.DeclaredFragment().Element().(model.ClassElement)
+			if t := e.Supertype(); t != nil {
+				for _, e := range t.Constructors() {
+					if e.DisplayName() == "" || e.DisplayName() == "new" {
+						add(e)
+						break
+					}
+				}
+			}
+		}
+	}
+	visit := func(n ast.Node) bool {
+		switch n := n.(type) {
+		case *ast.ClassDeclaration:
+			if e := n.ExtendsClause(); e != nil {
+				addType(e.Superclass())
+			}
+			if w := n.WithClause(); w != nil {
+				for _, t := range w.MixinTypes().Slice() {
+					addType(t)
+				}
+			}
+			if i := n.ImplementsClause(); i != nil {
+				for _, t := range i.Interfaces().Slice() {
+					addType(t)
+				}
+			}
+			implicitSuper(n)
+		case *ast.ConstructorName:
+			if ancestor[*ast.ConstantPattern](n) == nil {
+				add(n.Element())
+			}
+		case *ast.SuperConstructorInvocation:
+			add(n.Element())
+		case *ast.RedirectingConstructorInvocation:
+			add(n.Element())
+		case *ast.SimpleIdentifier:
+			add(n.Element())
+		case *ast.Annotation:
+			add(n.Element())
+		case *ast.MethodDeclaration:
+			if !n.IsStatic() && n.Name().Lexeme() == "toJson" && n.DeclaredFragment() != nil {
+				add(n.DeclaredFragment().Element())
+			}
+		case *ast.NamedType:
+			switch n.Element().(type) {
+			case model.TypeAliasElement, model.ExtensionTypeElement:
+				addType(n)
+			default:
+				if _, literal := n.Parent().(*ast.TypeLiteral); literal || ancestor[*ast.TypeArgumentList](n) != nil {
+					addType(n)
+				}
+			}
+		case *ast.PatternField:
+			add(n.Element())
+		case *ast.BinaryExpression:
+			add(n.Element())
+		case *ast.IndexExpression:
+			add(n.Element())
+		case *ast.AssignmentExpression:
+			add(n.ReadElement())
+			add(n.WriteElement())
+		case *ast.PrefixExpression:
+			add(n.Element())
+			add(n.ReadElement())
+			add(n.WriteElement())
+		case *ast.PostfixExpression:
+			add(n.Element())
+			add(n.ReadElement())
+			add(n.WriteElement())
+		}
+		return true
+	}
+	if v, ok := root.(*ast.VariableDeclaration); ok {
+		if list, ok := v.Parent().(*ast.VariableDeclarationList); ok && list.Type() != nil {
+			ast.Walk(list.Type(), visit)
+		}
+	}
+	ast.Walk(root, visit)
+}

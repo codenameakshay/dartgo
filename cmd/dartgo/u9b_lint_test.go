@@ -5,7 +5,44 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/codenameakshay/dartgo/internal/lint"
 )
+
+func TestAnalyzeAllU9bOptionsSupported(t *testing.T) {
+	names := lintUnitRuleNames(t, "lint_u9b")
+	if len(names) != 131 {
+		t.Fatalf("got %d rules, want the 131-rule U9b batch", len(names))
+	}
+	for _, name := range names {
+		if name == "remove_deprecations_in_breaking_version" {
+			name = "remove_deprecations_in_breaking_versions"
+		}
+		if !lint.Ported(name) {
+			t.Errorf("%s would still trigger handoff", name)
+		}
+	}
+}
+
+func TestLintUnreachableFromMainAcrossParts(t *testing.T) {
+	sdk := dartSDK("")
+	if sdk == "" {
+		t.Skip("no Dart SDK")
+	}
+	root := writeDiagsFixture(t, map[string]string{
+		"analysis_options.yaml": "linter:\n  rules: [unreachable_from_main]\n",
+		"main.dart":             "part 'helpers.dart';\nvoid main() { _start(); }\n",
+		"helpers.dart":          "part of 'main.dart';\nvoid _start() => used();\nvoid used() {}\nvoid unused() {}\n",
+	})
+	var out bytes.Buffer
+	if err := runDiags(&out, "dump", root, sdk, nil, "unreachable_from_main"); err != nil {
+		t.Fatal(err)
+	}
+	if text := out.String(); strings.Count(text, "\tunreachable_from_main\t") != 1 ||
+		!strings.Contains(text, "Unreachable member 'unused'") {
+		t.Fatalf("want only the unused public declaration:\n%s", text)
+	}
+}
 
 func TestLintImplementationImportInOrphanPart(t *testing.T) {
 	sdk := dartSDK("")

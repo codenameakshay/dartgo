@@ -4,10 +4,121 @@ import (
 	"strings"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
+	"github.com/codenameakshay/dartgo/internal/features"
 	"github.com/codenameakshay/dartgo/internal/model"
 )
 
 func init() {
+	define(codeUsePrimaryConstructors.Name, func(r *registry) {
+		check := func(c *context, name ast.ClassNamePart, members []ast.ClassMember) {
+			if !c.feature(features.FeaturePrimary_constructors) {
+				return
+			}
+			if _, primary := name.(*ast.PrimaryConstructorDeclaration); primary {
+				return
+			}
+			var hasConstructor bool
+			var root *ast.ConstructorDeclaration
+			for _, m := range members {
+				if n, ok := m.(*ast.ConstructorDeclaration); ok {
+					if n.ExternalKeyword() != nil {
+						return
+					}
+					hasConstructor = true
+					if n.FactoryKeyword() != nil {
+						continue
+					}
+					if init := n.Initializers(); !init.IsEmpty() {
+						if redirect, ok := init.Last().(*ast.RedirectingConstructorInvocation); ok && redirect.Element() != nil {
+							continue
+						}
+					}
+					if root != nil {
+						return
+					}
+					root = n
+				}
+			}
+			if !hasConstructor {
+				c.report(codeUsePrimaryConstructors, name.TypeName())
+			} else if root != nil {
+				if name := root.Name(); name != nil {
+					c.report(codeUsePrimaryConstructors, name)
+				} else if id := root.TypeName(); id != nil {
+					c.report(codeUsePrimaryConstructors, id)
+				} else if k := root.NewKeyword(); k != nil {
+					c.report(codeUsePrimaryConstructors, k)
+				}
+			}
+		}
+		on(r, func(c *context, n *ast.ClassDeclaration) { check(c, n.NamePart(), n.Body().Members().Slice()) })
+		on(r, func(c *context, n *ast.EnumDeclaration) { check(c, n.NamePart(), n.Body().Members().Slice()) })
+	})
+	define(codePreferAssertsInInitializerLists.Name, func(r *registry) {
+		check := func(c *context, e model.ConstructorElement, body ast.FunctionBody) {
+			b, ok := body.(*ast.BlockFunctionBody)
+			if !ok || e == nil || e.IsFactory() {
+				return
+			}
+			allowed := map[model.Element]bool{}
+			for _, p := range e.FormalParameters() {
+				if s, ok := p.(model.SuperFormalParameterElement); ok {
+					p = s.SuperConstructorParameter()
+				}
+				if p, ok := p.(model.FieldFormalParameterElement); ok && p.Field() != nil && p.Field().Getter() != nil {
+					allowed[p.Field().Getter().BaseElement()] = true
+				}
+			}
+			owners := map[model.Element]bool{}
+			var add func(model.InterfaceElement)
+			add = func(owner model.InterfaceElement) {
+				if owners[owner] {
+					return
+				}
+				owners[owner] = true
+				for _, t := range owner.Mixins() {
+					add(t.Element().(model.InterfaceElement))
+				}
+				if super := owner.Supertype(); super != nil {
+					add(super.Element().(model.InterfaceElement))
+				}
+			}
+			if owner, ok := e.EnclosingElement().(model.ClassElement); ok {
+				add(owner)
+			}
+			for _, s := range b.Block().Statements().Slice() {
+				a, ok := s.(*ast.AssertStatement)
+				if !ok {
+					break
+				}
+				needsInstance := false
+				ast.Walk(a, func(n ast.Node) bool {
+					switch n := n.(type) {
+					case *ast.ThisExpression:
+						needsInstance = true
+					case *ast.SimpleIdentifier:
+						switch e := n.Element().(type) {
+						case model.MethodElement:
+							needsInstance = needsInstance || !e.IsStatic() && owners[e.EnclosingElement()]
+						case model.PropertyAccessorElement:
+							needsInstance = needsInstance || !e.IsStatic() && owners[e.EnclosingElement()] && !allowed[e.BaseElement()]
+						}
+					}
+					return !needsInstance
+				})
+				if !needsInstance {
+					c.report(codePreferAssertsInInitializerLists, a.BeginToken())
+				}
+			}
+		}
+		on(r, func(c *context, n *ast.ConstructorDeclaration) {
+			if f := n.DeclaredFragment(); f != nil {
+				e, _ := f.Element().(model.ConstructorElement)
+				check(c, e, n.Body())
+			}
+		})
+		on(r, func(c *context, n *ast.PrimaryConstructorBody) { check(c, primaryBodyElement(n), n.Body()) })
+	})
 	define(codeTightenTypeOfInitializingFormals.Name, func(r *registry) {
 		onConstructors(r, func(c *context, _ ast.Node, _ model.ConstructorFragmentImpl, list *ast.FormalParameterList, init []ast.ConstructorInitializer) {
 			for _, initializer := range init {
