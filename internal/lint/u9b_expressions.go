@@ -36,9 +36,11 @@ func init() {
 	defineNode(codeAvoidCatchingErrorsClass, func(c *context, n *ast.CatchClause) {
 		if a := n.ExceptionType(); a != nil {
 			t := a.Type()
-			if isType(t, "Error", "dart:core") {
-				c.report(codeAvoidCatchingErrorsClass, n)
-			} else if implements(interfaceCheckType(t), "Error", "dart:core") {
+			if hasInterface(interfaceCheckType(t), dartError) {
+				if it, ok := t.(model.InterfaceType); ok && dartError(it.Element()) {
+					c.report(codeAvoidCatchingErrorsClass, n)
+					return
+				}
 				c.report(codeAvoidCatchingErrorsSubclass, n, t.GetDisplayString(true, true))
 			}
 		}
@@ -104,7 +106,9 @@ func init() {
 		_, literal := e.(ast.Literal)
 		_, never := e.StaticType().(model.NeverType)
 		if literal || t != nil && !never && !dynamicType(t) &&
-			!implements(t, "Error", "dart:core") && !implements(t, "Exception", "dart:core") {
+			!hasInterface(t, func(e model.Element) bool {
+				return dartError(e) || elementInNamedLibrary(e, "Exception", "dart.core")
+			}) {
 			c.report(codeOnlyThrowErrors, e)
 		}
 	})
@@ -330,6 +334,10 @@ func init() {
 		on(r, func(c *context, n *ast.PrefixedIdentifier) { property(c, n.Prefix(), n.Identifier().Name()) })
 		on(r, func(c *context, n *ast.PropertyAccess) { property(c, n.RealTarget(), n.PropertyName().Name()) })
 	})
+}
+
+func dartError(e model.Element) bool {
+	return elementInNamedLibrary(e, "Error", "dart.core")
 }
 
 func nonNullableBool(c *context, t model.DartType) bool {

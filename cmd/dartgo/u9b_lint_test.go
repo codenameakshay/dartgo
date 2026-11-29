@@ -191,6 +191,51 @@ void f() { unawaited(work()); }
 	}
 }
 
+func TestLintThrownTypesUseDeclaredLibraryName(t *testing.T) {
+	const classes = `library dart.core;
+class Error {}
+class Exception {}
+class MyError extends Error {}
+class Other {}
+`
+	t.Run("only_throw_errors", func(t *testing.T) {
+		checkU9bLintSpans(t, "only_throw_errors", classes+`void f(int which) {
+  switch (which) {
+    case 0: throw Error();
+    case 1: throw MyError();
+    case 2: throw Exception();
+    default: throw Other();
+  }
+}
+`, "Other()")
+	})
+	t.Run("avoid_catching_errors", func(t *testing.T) {
+		const rule = "avoid_catching_errors"
+		sdk := dartSDK("")
+		if sdk == "" {
+			t.Skip("no Dart SDK")
+		}
+		root := writeDiagsFixture(t, map[string]string{
+			"analysis_options.yaml": "linter: {rules: [" + rule + "]}\n",
+			"lib/main.dart": classes + `void f() {
+  try {} on Error {}
+  try {} on MyError {}
+  try {} on Other {}
+}
+`,
+		})
+		var out bytes.Buffer
+		if err := runDiags(&out, "dump", root, sdk, nil, rule); err != nil {
+			t.Fatal(err)
+		}
+		got := out.String()
+		if strings.Count(got, "\tavoid_catching_errors_class\t") != 1 ||
+			strings.Count(got, "\tavoid_catching_errors_subclass\t") != 1 {
+			t.Fatalf("want a lint for Error and MyError, but not Other:\n%s", got)
+		}
+	})
+}
+
 func TestAnalyzeAllU9bOptionsSupported(t *testing.T) {
 	names := lintUnitRuleNames(t, "lint_u9b")
 	if len(names) != 131 {
