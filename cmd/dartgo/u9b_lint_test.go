@@ -69,6 +69,15 @@ void f<T extends Socket>() {
 	})
 }
 
+func TestLintPreferForeachDoesNotRewriteNamedArguments(t *testing.T) {
+	checkU9bLintSpans(t, "prefer_foreach", `void use({required int value}) {}
+void f(List<int> items) {
+  for (final i in items) use(value: i);
+  for (final j in items) print(j);
+}
+`, "for (final j in items) print(j);")
+}
+
 func TestAnalyzeAllU9bOptionsSupported(t *testing.T) {
 	names := lintUnitRuleNames(t, "lint_u9b")
 	if len(names) != 131 {

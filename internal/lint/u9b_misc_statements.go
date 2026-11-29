@@ -44,11 +44,16 @@ func init() {
 		default:
 			return
 		}
-		if a := args.Arguments(); a.Len() == 1 && canonical(expressionReference(a.First().ArgumentExpression())) == e {
+		a := args.Arguments()
+		if a.Len() != 1 {
+			return
+		}
+		arg, positional := a.First().(ast.Expression)
+		if positional && expressionReference(arg) == e {
 			var found bool
 			if target != nil {
 				ast.Walk(target, func(n ast.Node) bool {
-					if expr, ok := n.(ast.Expression); ok && canonical(expressionReference(expr)) == e {
+					if expr, ok := n.(ast.Expression); ok && expressionReference(expr) == e {
 						found = true
 					}
 					return !found
