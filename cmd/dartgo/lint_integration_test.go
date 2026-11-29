@@ -416,3 +416,8 @@ func TestNullClosuresUsesDeclaredLibraryName(t *testing.T) {
 	})
 	checkFixtureLintOffsets(t, "null_closures", dir, strings.Index(source, "null"))
 }
+
+func TestCollectionLiteralChecksDeclaredLibraryName(t *testing.T) {
+	const src = "library dart.collection;\nclass LinkedHashMap {}\nObject f() => LinkedHashMap();\nLinkedHashMap g() => LinkedHashMap();"
+	checkLintOffsets(t, "prefer_collection_literals", src, strings.Index(src, "LinkedHashMap();"))
+}
