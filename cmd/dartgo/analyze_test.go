@@ -5,6 +5,7 @@ import (
 	"errors"
 	"os"
 	"path/filepath"
+	"regexp"
 	"runtime"
 	"strings"
 	"testing"
@@ -265,6 +266,49 @@ func TestAnalyzeUsesExplicitOptionsFileContext(t *testing.T) {
 	if code := runAnalyze(args, &stdout, &stderr); code != 1 || !strings.Contains(stdout.String(), want) ||
 		!strings.HasPrefix(stderr.String(), "1 issue found.") {
 		t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+	}
+}
+
+func TestAnalyzeYAMLOnlyOutputAndFatalFlags(t *testing.T) {
+	for _, tc := range []struct {
+		name, manifest, options string
+		args                    []string
+		code                    int
+		stdout                  string
+		stderr                  string
+	}{
+		{"empty", "", "", nil, 0, "No issues found! (ran in Xs)\n", ""},
+		{"quiet", "", "", []string{"--no-congratulate"}, 0, "", ""},
+		{"warning", "name: sample\nauthor: a\n", "", nil, 1, "warning", "1 issue found. (ran in Xs)\n"},
+		{"nonfatal warning", "name: sample\nauthor: a\n", "", []string{"--no-fatal-warnings"}, 0, "warning", "1 issue found. (ran in Xs)\n"},
+		{"info", "name: sample\nauthor: a\n", "info", []string{"--no-fatal-warnings"}, 1, "   info", "1 issue found. (ran in Xs)\n"},
+		{"nonfatal info", "name: sample\nauthor: a\n", "info", []string{"--no-fatal-infos"}, 0, "   info", "1 issue found. (ran in Xs)\n"},
+		{"error", "name: sample\nauthor: a\n", "error", []string{"--no-fatal-infos", "--no-fatal-warnings"}, 1, "  error", "1 issue found. (ran in Xs)\n"},
+		{"ignored", "name: sample\nauthor: a\n", "ignore", []string{"--no-congratulate"}, 0, "", ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			args := append([]string{"--no-pub", "--no-preamble"}, tc.args...)
+			mockAnalyzeFlutter(t, append([]string{"analyze"}, args...))
+			files := map[string]string{}
+			if tc.manifest != "" {
+				files["pubspec.yaml"] = tc.manifest
+			}
+			if tc.options != "" {
+				files["analysis_options.yaml"] = "analyzer: {errors: {deprecated_field: " + tc.options + "}}\n"
+			}
+			t.Chdir(writeDiagsFixture(t, files))
+			var stdout, stderr bytes.Buffer
+			code := runAnalyze(args, &stdout, &stderr)
+			normalize := regexp.MustCompile(`ran in [0-9.]+s`)
+			want := tc.stdout
+			if tc.stderr != "" {
+				want += " • The 'author' field is no longer used and can be removed. Try removing the field • pubspec.yaml:2:1 • deprecated_field\n\n"
+			}
+			if code != tc.code || normalize.ReplaceAllString(stdout.String(), "ran in Xs") != want ||
+				normalize.ReplaceAllString(stderr.String(), "ran in Xs") != tc.stderr {
+				t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+			}
+		})
 	}
 }
 
