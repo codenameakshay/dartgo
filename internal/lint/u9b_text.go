@@ -7,6 +7,7 @@ import (
 	"unicode/utf16"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
+	"github.com/codenameakshay/dartgo/internal/diagnostic"
 )
 
 // Dart RegExp uses ECMAScript whitespace, not Go's ASCII-only \s.
@@ -137,39 +138,8 @@ func init() {
 			c.report(codeUseRawStrings, n)
 		}
 	})
-	define(codePreferSingleQuotes.Name, func(r *registry) {
-		on(r, func(c *context, n *ast.SimpleStringLiteral) {
-			if !n.IsSingleQuoted() && !strings.Contains(n.Value(), "'") && ancestor[*ast.StringInterpolation](n) == nil {
-				c.report(codePreferSingleQuotes, n.Literal())
-			}
-		})
-		on(r, func(c *context, n *ast.StringInterpolation) {
-			if n.IsSingleQuoted() || ancestor[*ast.StringInterpolation](n) != nil {
-				return
-			}
-			for _, part := range n.Elements().Slice() {
-				switch e := part.(type) {
-				case *ast.InterpolationString:
-					if strings.Contains(e.Value(), "'") {
-						return
-					}
-				case *ast.InterpolationExpression:
-					found := false
-					ast.Walk(e, func(x ast.Node) bool {
-						switch x.(type) {
-						case *ast.SimpleStringLiteral, *ast.StringInterpolation:
-							found = true
-						}
-						return !found
-					})
-					if found {
-						return
-					}
-				}
-			}
-			c.report(codePreferSingleQuotes, n)
-		})
-	})
+	defineQuotes(codePreferSingleQuotes, true)
+	defineQuotes(codePreferDoubleQuotes, false)
 	defineNode(codeMissingWhitespaceBetweenAdjacentStrings, func(c *context, n *ast.AdjacentStrings) {
 		if args, ok := n.Parent().(*ast.ArgumentList); ok {
 			switch p := args.Parent().(type) {
@@ -317,6 +287,46 @@ func checkLongLines(c *context, n *ast.CompilationUnit) {
 			c.reportSpan(codeLinesLongerThan80Chars, starts[i]+80, endOf(i))
 		}
 	}
+}
+
+func defineQuotes(code *diagnostic.Code, single bool) {
+	quote := `"`
+	if single {
+		quote = "'"
+	}
+	define(code.Name, func(r *registry) {
+		on(r, func(c *context, n *ast.SimpleStringLiteral) {
+			if n.IsSingleQuoted() != single && !strings.Contains(n.Value(), quote) && ancestor[*ast.StringInterpolation](n) == nil {
+				c.report(code, n.Literal())
+			}
+		})
+		on(r, func(c *context, n *ast.StringInterpolation) {
+			if n.IsSingleQuoted() == single || ancestor[*ast.StringInterpolation](n) != nil {
+				return
+			}
+			for _, part := range n.Elements().Slice() {
+				switch e := part.(type) {
+				case *ast.InterpolationString:
+					if strings.Contains(e.Value(), quote) {
+						return
+					}
+				case *ast.InterpolationExpression:
+					found := false
+					ast.Walk(e, func(x ast.Node) bool {
+						switch x.(type) {
+						case *ast.SimpleStringLiteral, *ast.StringInterpolation:
+							found = true
+						}
+						return !found
+					})
+					if found {
+						return
+					}
+				}
+			}
+			c.report(code, n)
+		})
+	})
 }
 
 func stringParts(s ast.StringLiteral) []string {
