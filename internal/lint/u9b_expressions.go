@@ -100,16 +100,9 @@ func init() {
 	})
 	defineNode(codeOnlyThrowErrors, func(c *context, n *ast.ThrowExpression) {
 		e := n.Expression()
-		var t model.DartType = e.StaticType()
+		t := interfaceCheckType(e.StaticType())
 		_, literal := e.(ast.Literal)
-		_, never := t.(model.NeverType)
-		for {
-			p, ok := t.(model.TypeParameterType)
-			if !ok {
-				break
-			}
-			t = p.Bound()
-		}
+		_, never := e.StaticType().(model.NeverType)
 		if literal || t != nil && !never && !dynamicType(t) &&
 			!implements(t, "Error", "dart:core") && !implements(t, "Exception", "dart:core") {
 			c.report(codeOnlyThrowErrors, e)

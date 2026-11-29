@@ -177,7 +177,7 @@ func anyMutatedPattern(body ast.FunctionBody, p ast.DartPattern) bool {
 	found := false
 	ast.Walk(p, func(n ast.Node) bool {
 		if v, ok := n.(*ast.DeclaredVariablePattern); ok && v.DeclaredFragment() != nil {
-			found = isMutated(body, v.DeclaredFragment().Element().(model.VariableElement))
+			found = found || isMutated(body, v.DeclaredFragment().Element().(model.VariableElement))
 		}
 		return !found
 	})
