@@ -286,7 +286,7 @@ func NewReferenceFinder(callback func(ConstantEvaluationTarget)) ReferenceFinder
 }
 
 func (this *referenceFinderObj) VisitDotShorthandConstructorInvocation(node DotShorthandConstructorInvocationImpl) {
-	if node.IsConst() {
+	if isConstNode(node) {
 		var constructor Element = func() Element {
 			if _t164 := node.ConstructorName().Element(); _t164 != nil {
 				return _t164.BaseElement()
@@ -301,7 +301,7 @@ func (this *referenceFinderObj) VisitDotShorthandConstructorInvocation(node DotS
 }
 
 func (this *referenceFinderObj) VisitInstanceCreationExpression(node InstanceCreationExpressionImpl) {
-	if node.IsConst() {
+	if isConstNode(node) {
 		var constructor ConstructorElementImpl = func() ConstructorElementImpl {
 			if _t165 := rtAsNil[InternalConstructorElement](node.ConstructorName().Element()); _t165 != nil {
 				return _t165.BaseElement().(ConstructorElementImpl)

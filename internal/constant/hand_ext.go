@@ -8,6 +8,7 @@ import (
 
 	"github.com/codenameakshay/dartgo/internal/ast"
 	. "github.com/codenameakshay/dartgo/internal/model"
+	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
 // Extensions of the analyzer's AST and elements the evaluator uses.
@@ -123,10 +124,18 @@ func typedLiteralIsConst(node ast.TypedLiteral) bool {
 	return node.(interface{ IsConst() bool }).IsConst()
 }
 
-// span is a syntactic entity: a node or a token.
-type span interface {
-	Offset() int
-	Length() int
+func entityOffset(e SyntacticEntity) int {
+	if t, ok := e.(*scanner.Token); ok {
+		return t.Offset
+	}
+	return e.(ast.Node).Offset()
+}
+
+func entityLength(e SyntacticEntity) int {
+	if t, ok := e.(*scanner.Token); ok {
+		return t.Length()
+	}
+	return e.(ast.Node).Length()
 }
 
 // InvocationTarget is the part of type_instantiation_target.dart the evaluator uses.
@@ -214,4 +223,28 @@ func utf16Len(s string) int {
 		}
 	}
 	return n
+}
+
+// isConstNode is the node's isConst, where a detached constant initializer of
+// the linker counts as a constant context: the analyzer wraps those in a
+// ConstantContextForExpressionImpl, the Go linker leaves them without a parent.
+func isConstNode(n interface {
+	ast.Node
+	IsConst() bool
+}) bool {
+	if n.IsConst() {
+		return true
+	}
+	for cur := n.Parent(); ; cur = cur.Parent() {
+		if isNilNode(cur) {
+			return true
+		}
+		switch cur.(type) {
+		case *ast.ArgumentList, ast.Expression, *ast.ForElement, *ast.IfElement, *ast.InterpolationExpression,
+			*ast.MapLiteralEntry, *ast.NamedArgument, *ast.RecordLiteralNamedField, *ast.NullAwareElement,
+			*ast.SpreadElement:
+		default:
+			return false
+		}
+	}
 }
