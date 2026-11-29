@@ -18,13 +18,16 @@ func pubGetNeeded(root, frameworkVersion string) bool {
 	refDir := filepath.Join(dartTool, "pub")
 	if b, err := os.ReadFile(filepath.Join(refDir, "workspace_ref.json")); err == nil {
 		var ref struct {
-			WorkspaceRoot string `json:"workspaceRoot"`
+			WorkspaceRoot *string `json:"workspaceRoot"`
 		}
 		if !json.Valid(b) {
 			return true
 		}
-		if json.Unmarshal(b, &ref) == nil && ref.WorkspaceRoot != "" {
-			config = filepath.Join(refDir, ref.WorkspaceRoot)
+		if json.Unmarshal(b, &ref) == nil && ref.WorkspaceRoot != nil {
+			config = *ref.WorkspaceRoot
+			if !filepath.IsAbs(config) {
+				config = filepath.Join(refDir, config)
+			}
 		}
 	} else if !os.IsNotExist(err) {
 		return true

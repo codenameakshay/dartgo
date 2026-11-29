@@ -200,6 +200,7 @@ func TestPubGetNeededOnInvalidCacheMetadata(t *testing.T) {
 	for _, tc := range []struct{ config, ref string }{
 		{`null`, ""},
 		{`{"generator":"melos","packages":[]}`, "{"},
+		{`{"generator":"melos","packages":[]}`, `{"workspaceRoot":""}`},
 	} {
 		root := t.TempDir()
 		for path, content := range map[string]string{
@@ -229,6 +230,24 @@ func TestPubGetNeededOnInvalidCacheMetadata(t *testing.T) {
 		if !PubGetNeeded(root, "3.47.8") {
 			t.Fatalf("cannot skip Flutter prep with config %q, ref %q", tc.config, tc.ref)
 		}
+	}
+}
+
+func TestPubGetNeededWithAbsoluteWorkspaceReference(t *testing.T) {
+	root := t.TempDir()
+	config := filepath.Join(t.TempDir(), "package_config.json")
+	if err := os.WriteFile(config, []byte(`{"generator":"melos","packages":[]}`), 0644); err != nil {
+		t.Fatal(err)
+	}
+	ref := filepath.Join(root, ".dart_tool", "pub", "workspace_ref.json")
+	if err := os.MkdirAll(filepath.Dir(ref), 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(ref, []byte(`{"workspaceRoot":`+strconv.Quote(config)+`}`), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if PubGetNeeded(root, "3.47.8") {
+		t.Fatal("Flutter skips pub for the third-party workspace package config")
 	}
 }
 
