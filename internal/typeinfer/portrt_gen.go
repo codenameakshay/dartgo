@@ -126,6 +126,14 @@ func rtStr(v any) string {
 	case interface{ Unwrap() SharedType }:
 		return rtStr(x.Unwrap())
 	}
+	if rv := reflect.ValueOf(v); rv.Kind() == reflect.Slice {
+		// List.toString
+		parts := make([]string, rv.Len())
+		for i := range parts {
+			parts[i] = rtStr(rv.Index(i).Interface())
+		}
+		return "[" + strings.Join(parts, ", ") + "]"
+	}
 	return fmt.Sprint(v)
 }
 
