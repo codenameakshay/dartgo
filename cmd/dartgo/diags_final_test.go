@@ -34,6 +34,20 @@ func TestFinalYAMLSeverityProcessors(t *testing.T) {
 	}
 }
 
+func TestFinalPubspecKeepsSecondBOMInColumns(t *testing.T) {
+	sdk := dartSDK("")
+	if sdk == "" {
+		t.Skip("no Dart SDK")
+	}
+	var out bytes.Buffer
+	if err := runDiags(&out, "final", "../../testdata/fixtures/yamldiags/pub_review_bom", sdk, nil, ""); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(out.String(), " • pubspec.yaml:1:9 • name_not_string\n") {
+		t.Fatalf("the second BOM occupies a column:\n%s", &out)
+	}
+}
+
 func TestFinalOrderUsesUTF16(t *testing.T) {
 	// U+1F600 starts with a high surrogate below U+E000 in UTF-16.
 	items := []finalItem{
