@@ -124,7 +124,7 @@ func (this *annotationInferrerObj) _storeResult(typeArgumentTypes_in []TypeImpl,
 			_na163.SetElement(constructorElement)
 		}
 		this.f_node.SetElement(constructorElement)
-		return rtConvSlice[FormalParameterElement, FormalParameterElement](constructorElement.FormalParameters())
+		return rtConvSlice[FormalParameterElement, InternalFormalParameterElement](rtConvSlice[InternalFormalParameterElement, FormalParameterElement](constructorElement.FormalParameters()))
 	}
 	return nil
 }
@@ -179,7 +179,7 @@ func (this *dotShorthandConstructorInvocationInferrerObj) _storeResult(typeArgum
 		var constructedType TypeImpl = invokeType.ReturnType().(TypeImpl)
 		var constructorElement InternalConstructorElement = SubstitutedConstructorElementImpl_from2(rtAsNil[ConstructorElementImpl](this.f_node.Element()).BaseElement().(ConstructorElementImpl), any(constructedType).(InterfaceType))
 		this.f_node.ConstructorName().SetElement(constructorElement)
-		return rtConvSlice[FormalParameterElement, FormalParameterElement](constructorElement.FormalParameters())
+		return rtConvSlice[FormalParameterElement, InternalFormalParameterElement](rtConvSlice[InternalFormalParameterElement, FormalParameterElement](constructorElement.FormalParameters()))
 	}
 	return nil
 }
@@ -267,14 +267,14 @@ func (this *fullInvocationInferrerObj[Node]) ResolveFull() DartType {
 	var inferrer GenericInferrer
 	var substitution Substitution
 	if this.self._isGenericInferenceDisabled() {
-		if rawType != nil && (len(rawType.TypeParameters()) > 0) {
-			typeArgumentTypes = rtFilled[TypeImpl](len(rawType.TypeParameters()), DynamicTypeImpl_instance)
-			substitution = Substitution_fromPairs2(rtConvSlice[TypeParameterElement, TypeParameterElement](rawType.TypeParameters()), rtConvSlice[DartType, TypeImpl](typeArgumentTypes))
+		if rawType != nil && (len(rtConvSlice[TypeParameterElementImpl, TypeParameterElement](rawType.TypeParameters())) > 0) {
+			typeArgumentTypes = rtFilled[TypeImpl](len(rtConvSlice[TypeParameterElementImpl, TypeParameterElement](rawType.TypeParameters())), DynamicTypeImpl_instance)
+			substitution = Substitution_fromPairs2(rtConvSlice[TypeParameterElement, TypeParameterElementImpl](rtConvSlice[TypeParameterElementImpl, TypeParameterElement](rawType.TypeParameters())), rtConvSlice[DartType, TypeImpl](typeArgumentTypes))
 		} else {
 			typeArgumentTypes = []TypeImpl{}
 		}
 	} else if typeArgumentList != nil {
-		if rawType != nil && typeArgumentList.Arguments().Length() != len(rawType.TypeParameters()) {
+		if rawType != nil && typeArgumentList.Arguments().Length() != len(rtConvSlice[TypeParameterElementImpl, TypeParameterElement](rawType.TypeParameters())) {
 			var typeParameters []TypeParameterElementImpl = rtConvSlice[TypeParameterElementImpl, TypeParameterElement](rawType.TypeParameters())
 			this.self._reportWrongNumberOfTypeArguments(typeArgumentList, rtConvSlice[TypeParameterElement, TypeParameterElementImpl](typeParameters))
 			typeArgumentTypes = rtFilled[TypeImpl](len(typeParameters), DynamicTypeImpl_instance)
@@ -297,15 +297,15 @@ func (this *fullInvocationInferrerObj[Node]) ResolveFull() DartType {
 			}
 		}
 		if rawType != nil {
-			substitution = Substitution_fromPairs2(rtConvSlice[TypeParameterElement, TypeParameterElement](rawType.TypeParameters()), rtConvSlice[DartType, TypeImpl](typeArgumentTypes))
+			substitution = Substitution_fromPairs2(rtConvSlice[TypeParameterElement, TypeParameterElementImpl](rtConvSlice[TypeParameterElementImpl, TypeParameterElement](rawType.TypeParameters())), rtConvSlice[DartType, TypeImpl](typeArgumentTypes))
 		}
-	} else if rawType == nil || (len(rawType.TypeParameters()) == 0) {
+	} else if rawType == nil || (len(rtConvSlice[TypeParameterElementImpl, TypeParameterElement](rawType.TypeParameters())) == 0) {
 		typeArgumentTypes = []TypeImpl{}
 	} else {
 		var typeParameters []TypeParameterElementImpl = rtConvSlice[TypeParameterElementImpl, TypeParameterElement](rawType.TypeParameters())
 		rawType = GetFreshTypeParameters(rtConvSlice[TypeParameterElement, TypeParameterElementImpl](typeParameters)).ApplyToFunctionType(rawType)
 		inferrer = this.f_resolver.TypeSystem().SetupGenericTypeInference(this.f_contextType, this.f_resolver.InferenceHelper().DataForTesting(), rawType.ReturnType().(TypeImpl), this.f_resolver.DiagnosticReporter(), this.self._errorEntity(), this.f_resolver.GenericMetadataIsEnabled(), this.f_resolver.InferenceUsingBoundsIsEnabled(), this.self._isConst(), this.f_node, this.f_resolver.AnalysisOptions().StrictCasts(), this.f_resolver.AnalysisOptions().StrictInference(), rtConvSlice[TypeParameterElementImpl, TypeParameterElement](rawType.TypeParameters()), this.f_resolver.FlowAnalysis().TypeOperations())
-		substitution = Substitution_fromPairs2(rtConvSlice[TypeParameterElement, TypeParameterElement](rawType.TypeParameters()), rtConvSlice[DartType, TypeImpl](inferrer.ChoosePreliminaryTypes()))
+		substitution = Substitution_fromPairs2(rtConvSlice[TypeParameterElement, TypeParameterElementImpl](rtConvSlice[TypeParameterElementImpl, TypeParameterElement](rawType.TypeParameters())), rtConvSlice[DartType, TypeImpl](inferrer.ChoosePreliminaryTypes()))
 	}
 	var identicalArgumentInfo []_IdenticalArgumentInfo = func() []_IdenticalArgumentInfo {
 		if this.self._isIdentical() {
@@ -334,7 +334,7 @@ func (this *fullInvocationInferrerObj[Node]) ResolveFull() DartType {
 			return []TypeParameterElement{}
 		}(), this.self._computeUndeferredParamInfo(rawType, parameterMap, deferredFunctionLiterals)).PlanReconciliationStages() {
 			if inferrer != nil && !isFirstStage {
-				substitution = Substitution_fromPairs2(rtConvSlice[TypeParameterElement, TypeParameterElement](rawType.TypeParameters()), rtConvSlice[DartType, TypeImpl](inferrer.ChoosePreliminaryTypes()))
+				substitution = Substitution_fromPairs2(rtConvSlice[TypeParameterElement, TypeParameterElementImpl](rtConvSlice[TypeParameterElementImpl, TypeParameterElement](rawType.TypeParameters())), rtConvSlice[DartType, TypeImpl](inferrer.ChoosePreliminaryTypes()))
 			}
 			this.self._resolveDeferredFunctionLiterals(stage, identicalArgumentInfo, inferrer, substitution)
 			isFirstStage = false
@@ -480,7 +480,7 @@ func (this *instanceCreationInferrerObj) _storeResult(typeArgumentTypes_in []Typ
 		this.f_node.ConstructorName().Type().SetType(constructedType)
 		var constructorElement InternalConstructorElement = SubstitutedConstructorElementImpl_from2(rtAsNil[InternalConstructorElement](this.f_node.ConstructorName().Element()).BaseElement().(ConstructorElementImpl), any(constructedType).(InterfaceType))
 		this.f_node.ConstructorName().SetElement(constructorElement)
-		return rtConvSlice[FormalParameterElement, FormalParameterElement](constructorElement.FormalParameters())
+		return rtConvSlice[FormalParameterElement, InternalFormalParameterElement](rtConvSlice[InternalFormalParameterElement, FormalParameterElement](constructorElement.FormalParameters()))
 	}
 	return nil
 }

@@ -196,7 +196,7 @@ func (this *typedLiteralResolverObj) ResolveSetOrMapLiteral(node SetOrMapLiteral
 	if rtIs[InterfaceTypeImpl](literalType) {
 		var typeArguments []TypeImpl = rtConvSlice[TypeImpl, DartType](literalType.(InterfaceTypeImpl).TypeArguments())
 		if len(typeArguments) == 1 {
-			var elementType TypeImpl = any(literalType.(InterfaceTypeImpl).TypeArguments()[0]).(TypeImpl)
+			var elementType TypeImpl = rtConvSlice[TypeImpl, DartType](literalType.(InterfaceTypeImpl).TypeArguments())[0]
 			var iterableType InterfaceTypeImpl = this.f__typeProvider.IterableType(elementType).(InterfaceTypeImpl)
 			context = NewCollectionLiteralContext(elementType, iterableType, nil, nil)
 		} else if len(typeArguments) == 2 {
@@ -243,7 +243,7 @@ func (this *typedLiteralResolverObj) _computeElementType(element CollectionEleme
 		var expressionType TypeImpl = ExpressionImplExtension_typeOrThrow(element.(SpreadElementImpl).Expression().(ASTExpressionImpl))
 		var iterableType InterfaceTypeImpl = rtAsNil[InterfaceTypeImpl](expressionType.AsInstanceOf(this.f__typeProvider.IterableElement().(ClassElementImpl)))
 		if iterableType != nil {
-			return any(iterableType.TypeArguments()[0]).(TypeImpl)
+			return rtConvSlice[TypeImpl, DartType](iterableType.TypeArguments())[0]
 		}
 		if rtIs[DynamicType](expressionType) {
 			return this.f__typeProvider.DynamicType().(TypeImpl)
@@ -374,11 +374,11 @@ func (this *typedLiteralResolverObj) _inferCollectionElementType(element Collect
 		var expressionType TypeImpl = ExpressionImplExtension_typeOrThrow(element.(SpreadElementImpl).Expression().(ASTExpressionImpl))
 		var iterableType InterfaceTypeImpl = rtAsNil[InterfaceTypeImpl](expressionType.AsInstanceOf(this.f__typeProvider.IterableElement().(ClassElementImpl)))
 		if iterableType != nil {
-			return new_InferredCollectionElementTypeInformation(any(iterableType.TypeArguments()[0]).(TypeImpl), nil, nil)
+			return new_InferredCollectionElementTypeInformation(rtConvSlice[TypeImpl, DartType](iterableType.TypeArguments())[0], nil, nil)
 		}
 		var mapType InterfaceTypeImpl = rtAsNil[InterfaceTypeImpl](expressionType.AsInstanceOf(this.f__typeProvider.MapElement().(ClassElementImpl)))
 		if mapType != nil {
-			return new_InferredCollectionElementTypeInformation(nil, any(mapType.TypeArguments()[0]).(TypeImpl), any(mapType.TypeArguments()[1]).(TypeImpl))
+			return new_InferredCollectionElementTypeInformation(nil, rtConvSlice[TypeImpl, DartType](mapType.TypeArguments())[0], rtConvSlice[TypeImpl, DartType](mapType.TypeArguments())[1])
 		}
 		if rtIs[DynamicType](expressionType) {
 			return new_InferredCollectionElementTypeInformation(expressionType, expressionType, expressionType)

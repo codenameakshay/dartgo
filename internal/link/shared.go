@@ -4,6 +4,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"fmt"
+	"hash"
 	"maps"
 	"slices"
 	"strings"
@@ -49,8 +50,9 @@ func cycleKeys(g *libgraph.Graph) map[*libgraph.Cycle]string {
 	for _, c := range g.Cycles {
 		h := sha256.New()
 		for _, lib := range c.Libraries {
+			h.Write([]byte("library\x00"))
 			for _, f := range libgraph.FileKinds(lib) {
-				fmt.Fprintf(h, "%s\x00%s\x00%x\x00%v\x00%v\x00", f.URIString(), f.Path, f.Hash, f.Exists, f.Lang)
+				fmt.Fprintf(h, "%q\x00%q\x00%x\x00%v\x00%v\x00", f.URIString(), f.Path, f.Hash, f.Exists, f.Lang)
 				if f.Override != nil {
 					fmt.Fprintf(h, "%v", *f.Override)
 				}
@@ -58,6 +60,19 @@ func cycleKeys(g *libgraph.Graph) map[*libgraph.Cycle]string {
 					h.Write([]byte(f.Features.Key()))
 				}
 				h.Write([]byte{1})
+				for _, d := range f.Imports {
+					writeDirectiveKey(h, d)
+				}
+				if f == lib && f.CoreImport != nil {
+					writeDirectiveKey(h, f.CoreImport)
+				}
+				for _, d := range f.Exports {
+					writeDirectiveKey(h, d)
+				}
+				for _, d := range f.Parts {
+					writeDirectiveKey(h, d)
+					fmt.Fprintf(h, "%t\x00", libgraph.IncludedPart(f, d) != nil)
+				}
 			}
 		}
 		deps := make([]string, 0, len(c.Deps))
@@ -73,10 +88,23 @@ func cycleKeys(g *libgraph.Graph) map[*libgraph.Cycle]string {
 	return keys
 }
 
+// Dependency keys cover imported and exported libraries, but not invalid targets
+// (such as an import of a part). These still affect the linked directive's URI.
+func writeDirectiveKey(h hash.Hash, d *libgraph.DirectiveState) {
+	u := d.SelectedURI()
+	fmt.Fprintf(h, "%d\x00%d\x00", d.Selected, u.Kind)
+	if u.Kind == libgraph.WithFile {
+		fmt.Fprintf(h, "%q\x00%q\x00%t\x00", u.File.URIString(), u.File.Path, u.File.IsLibrary())
+	}
+}
+
 // factoryFor is the shared factory when g can use it: its SDK and declared variables
 // match the store's and none of its library URIs is already linked from other sources.
 // Otherwise it is a private one, and nothing of g is recorded.
-func (s *Shared) factoryFor(g *libgraph.Graph, keys map[*libgraph.Cycle]string) (*Factory, bool) {
+func (s *Shared) factoryFor(g *libgraph.Graph, keys map[*libgraph.Cycle]string, local map[*libgraph.Cycle]bool) (*Factory, bool) {
+	if !canShareSDK(g.Cycles, local) {
+		return NewFactory(g.Ctx.Declared), false
+	}
 	declared, sdk := declaredKey(g.Ctx.Declared), fmt.Sprint(g.Ctx.SDK.Dir, g.Ctx.SDK.Embedder)
 	if s.factory == nil {
 		s.factory, s.declared, s.sdk = NewFactory(g.Ctx.Declared), declared, sdk
@@ -86,6 +114,9 @@ func (s *Shared) factoryFor(g *libgraph.Graph, keys map[*libgraph.Cycle]string) 
 		return NewFactory(g.Ctx.Declared), false
 	}
 	for _, c := range g.Cycles {
+		if local[c] {
+			continue
+		}
 		for _, lib := range c.Libraries {
 			if k, ok := s.uriKey[lib.URIString()]; ok && k != keys[c] {
 				return NewFactory(g.Ctx.Declared), false
@@ -93,4 +124,58 @@ func (s *Shared) factoryFor(g *libgraph.Graph, keys map[*libgraph.Cycle]string) 
 		}
 	}
 	return s.factory, true
+}
+
+// The factory initializes types from dart:core and dart:async. Reuse must
+// not supply them to a cycle that cannot reach both in its own graph.
+func canShareSDK(cycles []*libgraph.Cycle, local map[*libgraph.Cycle]bool) bool {
+	ready := make(map[*libgraph.Cycle]bool, len(cycles))
+	for _, c := range cycles {
+		var core, async bool
+		for _, lib := range c.Libraries {
+			switch lib.URIString() {
+			case "dart:core":
+				core = true
+			case "dart:async":
+				async = true
+			}
+		}
+		if core || async {
+			if !core || !async || local[c] {
+				return false
+			}
+			ready[c] = true
+			continue
+		}
+		for _, dep := range c.Deps {
+			if ready[dep] {
+				ready[c] = true
+				break
+			}
+		}
+		if !ready[c] {
+			return false
+		}
+	}
+	return len(cycles) != 0
+}
+
+// Body resolution updates linked declarations. A cycle that can see those
+// declarations must use the same private copies and cannot be stored either.
+func resolutionCycles(g *libgraph.Graph, roots []*libgraph.File) map[*libgraph.Cycle]bool {
+	local := make(map[*libgraph.Cycle]bool, len(roots))
+	for _, f := range roots {
+		if c := f.Cycle(); c != nil {
+			local[c] = true
+		}
+	}
+	for _, c := range g.Cycles {
+		for _, dep := range c.Deps {
+			if local[dep] {
+				local[c] = true
+				break
+			}
+		}
+	}
+	return local
 }

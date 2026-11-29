@@ -32,3 +32,21 @@ func TestMapUpdateMissingKeyIsAnError(t *testing.T) {
 	}()
 	rtNewOrderedMap[int, int]().Update(1, func(int) int { return 0 })
 }
+
+type rtMutKey struct{ id int }
+
+func (k *rtMutKey) Equal(o any) bool { x, ok := o.(*rtMutKey); return ok && x.id == k.id }
+func (k *rtMutKey) Hash() int        { return k.id }
+
+func TestHashedPutIfAbsentRehashesAfterCallback(t *testing.T) {
+	m := rtNewHashMap[*rtMutKey, int]()
+	k := &rtMutKey{id: 1}
+	got := m.PutIfAbsent(k, func() int {
+		k.id = 2
+		m.Put(&rtMutKey{id: 2}, 7)
+		return 9
+	})
+	if got != 9 || m.Get(&rtMutKey{id: 2}) != 9 || m.Len() != 1 {
+		t.Fatalf("putIfAbsent after a callback that re-keyed: got %d, lookup %d, len %d", got, m.Get(&rtMutKey{id: 2}), m.Len())
+	}
+}
