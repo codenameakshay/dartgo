@@ -89,6 +89,30 @@ void main() { print(value); }
 	}
 }
 
+func TestLintPartOfNameOnlyBeforeEnhancedParts(t *testing.T) {
+	sdk := dartSDK("")
+	if sdk == "" {
+		t.Skip("no Dart SDK")
+	}
+	const rule = "use_string_in_part_of_directives"
+	root := writeDiagsFixture(t, map[string]string{
+		"analysis_options.yaml": "analyzer:\n  enable-experiment: [enhanced-parts]\nlinter:\n  rules: [" + rule + "]\n",
+		"legacy.dart":           "// @dart = 3.4\nlibrary legacy;\npart 'named.dart';\npart 'uri.dart';\n",
+		"named.dart":            "// @dart = 3.4\npart of legacy;\n",
+		"uri.dart":              "// @dart = 3.4\npart of 'legacy.dart';\n",
+		"current.dart":          "library current;\npart 'current_part.dart';\n",
+		"current_part.dart":     "part of current;\n",
+	})
+	var out bytes.Buffer
+	if err := runDiags(&out, "dump", root, sdk, nil, rule); err != nil {
+		t.Fatal(err)
+	}
+	if result := out.String(); strings.Count(result, "\t"+rule+"\t") != 1 ||
+		!strings.Contains(result, "$ROOT/named.dart\t15\t15\t"+rule+"\t") {
+		t.Fatalf("want only the named part-of directive before enhanced parts:\n%s", result)
+	}
+}
+
 func TestLintImplementationImportInOrphanPart(t *testing.T) {
 	sdk := dartSDK("")
 	if sdk == "" {
