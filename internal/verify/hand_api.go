@@ -1,12 +1,13 @@
 package verify
 
 import (
-	"github.com/codenameakshay/dartgo/internal/features"
 	"math/big"
+	"regexp"
 	"strconv"
 	"strings"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
+	"github.com/codenameakshay/dartgo/internal/features"
 	"github.com/codenameakshay/dartgo/internal/libanalyzer"
 	. "github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
@@ -166,25 +167,19 @@ func FragmentImplExtension_contextMessageAt(f FragmentImpl, message string) *Dia
 	return &DiagnosticMessage{FilePath: lf.Source().FullName(), Message: message, Offset: *offset, Length: *length}
 }
 
+var formatListPlaceholder = regexp.MustCompile(`\{[0-9]+\}`)
+
 // FormatList is format_list from _fe_analyzer_shared: {0} placeholders filled from the list.
 func FormatList(pattern string, arguments []any) string {
 	if len(arguments) == 0 {
 		return pattern
 	}
-	var b strings.Builder
-	for i := 0; i < len(pattern); i++ {
-		if pattern[i] == '{' {
-			if j := strings.IndexByte(pattern[i:], '}'); j > 0 {
-				if n, err := strconv.Atoi(pattern[i+1 : i+j]); err == nil && n < len(arguments) {
-					b.WriteString(rtStr(arguments[n]))
-					i += j
-					continue
-				}
-			}
+	return formatListPlaceholder.ReplaceAllStringFunc(pattern, func(placeholder string) string {
+		if n, err := strconv.Atoi(placeholder[1 : len(placeholder)-1]); err == nil && n < len(arguments) {
+			return rtStr(arguments[n])
 		}
-		b.WriteByte(pattern[i])
-	}
-	return b.String()
+		return placeholder
+	})
 }
 
 // StripSeparators removes the digit separators of a numeric literal.
