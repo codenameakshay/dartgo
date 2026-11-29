@@ -1,0 +1,5 @@
+   info • The package name 'BadName' isn't a lower_case_with_underscores identifier. Try changing the name to follow the lower_case_with_underscores style • pubspec.yaml:1:7 • package_names
+   info • The 'git' protocol shouldn't be used because it isn't secure. Try using a secure protocol, such as 'https' • pubspec.yaml:5:10 • secure_pubspec_urls
+   info • The 'http' protocol shouldn't be used because it isn't secure. Try using a secure protocol, such as 'https' • pubspec.yaml:9:12 • secure_pubspec_urls
+
+3 issues found.

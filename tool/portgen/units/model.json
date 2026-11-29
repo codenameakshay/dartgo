@@ -380,7 +380,19 @@
     "InterfaceTypeImpl.withNullability",
     "InterfaceTypeImpl.superclass",
     "InterfaceTypeImpl.interfaces",
-    "InterfaceTypeImpl.mixins"
+    "InterfaceTypeImpl.mixins",
+    "TypeProviderImpl.enumElement",
+    "TypeProviderImpl.enumType"
+  ],
+  "atomicFields": [
+    "ConstructorElementImpl.isConstantEvaluated",
+    "ConstructorElementImpl.isCycleFree",
+    "ElementAnnotationImpl.evaluationResult",
+    "ExecutableElementImpl._returnType",
+    "MetadataImpl._metadataFlags2",
+    "SubstitutedVariableElementImpl._type",
+    "VariableElementImpl._constantInitializer",
+    "VariableElementImpl.evaluationResult"
   ],
   "suiteBase": "AbstractTypeSystemTest",
   "extraFields": {
@@ -416,6 +428,10 @@
     ],
     "LibraryElementImpl": [
       "frozenF atomic.Bool"
+    ],
+    "TypeProviderImpl": [
+      "enumElementOnce sync.Once",
+      "enumTypeOnce sync.Once"
     ]
   }
 }

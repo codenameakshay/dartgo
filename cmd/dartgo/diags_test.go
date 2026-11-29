@@ -48,7 +48,7 @@ func TestVerifierPanicDoesNotFailOtherLibraries(t *testing.T) {
 	})
 
 	var got bytes.Buffer
-	err := runDiags(&got, "dump", dir, sdk, nil, false)
+	err := runDiags(&got, "dump", dir, sdk, nil, "")
 	if err == nil || !strings.Contains(err.Error(), part) || !strings.Contains(err.Error(), "TestPanic: verifier failed") {
 		t.Fatalf("error = %v, want part path and verifier failure", err)
 	}
@@ -73,7 +73,7 @@ func TestCannotIgnoreDiagnostics(t *testing.T) {
 			"  print(missing); // ignore: UNDEFINED_IDENTIFIER\n}\n",
 	})
 	var got bytes.Buffer
-	if err := runDiags(&got, "dump", dir, sdk, nil, false); err != nil {
+	if err := runDiags(&got, "dump", dir, sdk, nil, ""); err != nil {
 		t.Fatal(err)
 	}
 	output := got.String()
@@ -96,7 +96,7 @@ func TestDuplicatePartAfterNestedInclude(t *testing.T) {
 		"c.dart":                "part of 'b.dart';\n",
 	})
 	var got bytes.Buffer
-	if err := runDiags(&got, "dump", dir, sdk, nil, false); err != nil {
+	if err := runDiags(&got, "dump", dir, sdk, nil, ""); err != nil {
 		t.Fatal(err)
 	}
 	output := got.String()
@@ -118,7 +118,7 @@ func TestDuplicatePartDoesNotShiftFollowingScopes(t *testing.T) {
 		"c.dart":                "part of 'a.dart';\nimport 'dart:math';\nfinal x = pi;\n",
 	})
 	var got bytes.Buffer
-	if err := runDiags(&got, "dump", dir, sdk, nil, false); err != nil {
+	if err := runDiags(&got, "dump", dir, sdk, nil, ""); err != nil {
 		t.Fatal(err)
 	}
 	if strings.Contains(got.String(), "\tunused_import\t") ||
@@ -137,7 +137,7 @@ func TestDoWhileWithNestedBreak(t *testing.T) {
 			"    return;\n  } while (b);\n  print('after');\n}\n",
 	})
 	var got bytes.Buffer
-	if err := runDiags(&got, "dump", dir, sdk, nil, false); err != nil {
+	if err := runDiags(&got, "dump", dir, sdk, nil, ""); err != nil {
 		t.Fatal(err)
 	}
 	if output := got.String(); strings.Count(output, "\tdead_code\t") != 1 ||
@@ -178,7 +178,7 @@ func TestIllegalLanguageVersionAfterScriptTag(t *testing.T) {
 		"test.dart": "#!/usr/bin/env dart\n// @dart = 2.9\nvoid main() {}\n",
 	})
 	var got bytes.Buffer
-	if err := runDiags(&got, "dump", dir, sdk, nil, false); err != nil {
+	if err := runDiags(&got, "dump", dir, sdk, nil, ""); err != nil {
 		t.Fatal(err)
 	}
 	if !strings.Contains(got.String(), "$ROOT/test.dart\t20\t14\tillegal_language_version_override\tERROR\t") {
@@ -193,7 +193,7 @@ func TestDuplicateRecordFieldContextLength(t *testing.T) {
 	}
 	dir := writeDiagsFixture(t, map[string]string{"test.dart": "final x = (é: 1, é: 2);\n"})
 	var got bytes.Buffer
-	if err := runDiags(&got, "dump", dir, sdk, nil, false); err != nil {
+	if err := runDiags(&got, "dump", dir, sdk, nil, ""); err != nil {
 		t.Fatal(err)
 	}
 	if !strings.Contains(got.String(), "$ROOT/test.dart:11:1:\"The first \"") {

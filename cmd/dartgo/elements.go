@@ -116,8 +116,8 @@ func elementsRoot(target string) (root string, isFile bool, err error) {
 
 func elementsParse(linkMode bool) func(f *libgraph.File) *ast.CompilationUnit {
 	return func(f *libgraph.File) *ast.CompilationUnit {
-		var source string
-		if f.Exists {
+		source, cached := f.SourceText()
+		if !cached && f.Exists {
 			if data, err := os.ReadFile(f.Path); err == nil {
 				source = astbuilder.Decode(data)
 			}

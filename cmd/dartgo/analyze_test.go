@@ -13,8 +13,6 @@ import (
 
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	"github.com/codenameakshay/dartgo/internal/formatcli"
-	"github.com/codenameakshay/dartgo/internal/libgraph"
-	"github.com/codenameakshay/dartgo/internal/link"
 	"github.com/codenameakshay/dartgo/internal/project"
 )
 
@@ -126,9 +124,9 @@ func TestAnalyzeTerminalHandOffFinishesProgressLine(t *testing.T) {
 	mockAnalyzeFlutter(t, append([]string{"analyze"}, args...))
 	fakeTerminal(t, &termInfo{columns: 100})
 	t.Chdir(writeDiagsFixture(t, map[string]string{"main.dart": "void main() {}\n"}))
-	orig := diagsGraph
-	t.Cleanup(func() { diagsGraph = orig })
-	diagsGraph = func(*link.Shared, *libgraph.Graph, []string) (map[string]*diagsFile, error) {
+	orig := analyzeContext
+	t.Cleanup(func() { analyzeContext = orig })
+	analyzeContext = func(*diagsSession, diagsRoot) (map[string]*diagsFile, error) {
 		return nil, errors.New("pipeline failed")
 	}
 	var stdout, stderr bytes.Buffer
@@ -221,9 +219,9 @@ func TestAnalyzeFailureDoesNotPrintPartialOutput(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			orig := diagsGraph
-			t.Cleanup(func() { diagsGraph = orig })
-			diagsGraph = func(*link.Shared, *libgraph.Graph, []string) (map[string]*diagsFile, error) {
+			orig := analyzeContext
+			t.Cleanup(func() { analyzeContext = orig })
+			analyzeContext = func(*diagsSession, diagsRoot) (map[string]*diagsFile, error) {
 				if kind == "graph error" {
 					return nil, errors.New("pipeline failed\nsecond line")
 				}
@@ -252,9 +250,10 @@ func TestAnalyzeRelativePathFromSymlinkedCWD(t *testing.T) {
 	}
 	t.Chdir(alias)
 	t.Setenv("PWD", alias)
-	orig := diagsGraph
-	t.Cleanup(func() { diagsGraph = orig })
-	diagsGraph = func(_ *link.Shared, _ *libgraph.Graph, paths []string) (map[string]*diagsFile, error) {
+	orig := analyzeContext
+	t.Cleanup(func() { analyzeContext = orig })
+	analyzeContext = func(_ *diagsSession, dr diagsRoot) (map[string]*diagsFile, error) {
+		paths := dr.analyzed
 		files := map[string]*diagsFile{}
 		for _, path := range paths {
 			files[path] = &diagsFile{diagnostics: []*diagnostic.Diagnostic{{Code: diagnostic.DeadCode, Message: "Dead code."}}}
@@ -389,13 +388,13 @@ func TestParseAnalyze(t *testing.T) {
 func TestUnsupportedOptions(t *testing.T) {
 	// flutter analyze does not print legacy plugin diagnostics (checked with a
 	// custom_lint ERROR rule on Flutter 3.47.8), so they need no hand-off.
-	for _, o := range []*project.Options{nil, {}, {Lint: true}, {LegacyPlugins: []string{"custom_lint"}}} {
+	for _, o := range []*project.Options{nil, {}, {Lint: true}, {Lint: true, LintRules: []string{"avoid_empty_else"}}, {LegacyPlugins: []string{"custom_lint"}}} {
 		if r := unsupportedOptions(o); r != "" {
 			t.Errorf("%+v: %s", o, r)
 		}
 	}
 	for want, o := range map[string]*project.Options{
-		"lint":       {Lint: true, LintRules: []string{"avoid_print"}},
+		"lint rule always_specify_types is not ported": {Lint: true, LintRules: []string{"avoid_empty_else", "always_specify_types", "avoid_as"}},
 		"plugins":    {Plugins: []project.PluginConfig{{}}},
 		"experiment": {ExperimentFlags: []string{"macros"}},
 		"Chrome OS":  {ChromeOSManifestChecks: true},
@@ -450,5 +449,20 @@ func TestAnalyzeManifestChecksWithoutDartOrYAMLTargets(t *testing.T) {
 	reason := analyzeSupport(locateDiags(root, "", sdk, nil, true))
 	if !strings.Contains(reason, "Chrome OS manifest checks") {
 		t.Fatalf("expected manifest handoff, got %q", reason)
+	}
+}
+
+func TestAnalyzeNamesFirstEnabledUnportedLint(t *testing.T) {
+	args := []string{"--no-pub"}
+	mockAnalyzeFlutter(t, append([]string{"analyze"}, args...))
+	t.Chdir(writeDiagsFixture(t, map[string]string{
+		"base.yaml":             "linter:\n  rules: {always_declare_return_types: true, always_specify_types: true, avoid_as: true}\n",
+		"analysis_options.yaml": "include: base.yaml\nlinter:\n  rules: {always_declare_return_types: false, annotate_overrides: true}\n",
+		"main.dart":             "void main() {}",
+	}))
+	var stdout, stderr bytes.Buffer
+	want := "dartgo analyze: handing off to flutter analyze: lint rule always_specify_types is not ported\n"
+	if code := runAnalyze(args, &stdout, &stderr); code != 77 || stdout.Len() != 0 || stderr.String() != want {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
 	}
 }

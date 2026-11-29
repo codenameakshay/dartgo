@@ -96,6 +96,7 @@ type File struct {
 	Options  *project.Options
 	Hash     [16]byte
 	Unlinked *Unlinked
+	source   *sourceSnapshot
 
 	Kind       KindType
 	PartTarget *File
@@ -112,6 +113,14 @@ type File struct {
 
 // URIString is the canonical URI as a string.
 func (f *File) URIString() string { return f.URI.String() }
+
+// SourceText returns the graph's source snapshot when the caller enabled it.
+func (f *File) SourceText() (string, bool) {
+	if f.source == nil {
+		return "", false
+	}
+	return strings.TrimPrefix(f.source.text, "\ufeff"), true
+}
 
 // IsLibrary says whether the file is a library, not a part.
 func (f *File) IsLibrary() bool { return f.Kind == Library }
@@ -179,7 +188,8 @@ func (c *Context) OptionsFor(path string) *project.Options {
 
 // Graph is the set of files known to a context.
 type Graph struct {
-	Ctx *Context
+	Ctx     *Context
+	sources *SourceCache
 
 	mu       sync.Mutex
 	byPath   map[string]*File
@@ -198,6 +208,13 @@ type Graph struct {
 // New creates an empty graph for the context.
 func New(ctx *Context) *Graph {
 	return &Graph{Ctx: ctx, byPath: map[string]*File{}, sem: make(chan struct{}, runtime.GOMAXPROCS(0)), reads: make(chan struct{}, min(runtime.GOMAXPROCS(0), maxReaders))}
+}
+
+// NewWithSources reuses one read per path across graphs in the same analysis.
+func NewWithSources(ctx *Context, sources *SourceCache) *Graph {
+	g := New(ctx)
+	g.sources = sources
+	return g
 }
 
 // Files lists every known file, sorted by canonical URI.
@@ -331,18 +348,33 @@ const maxPooledBuffer = 4 << 20
 // fullOnly makes load always parse fully; tests use it to compare both paths.
 var fullOnly bool
 
-func (g *Graph) load(f *File) {
-	t0 := time.Now()
+func (g *Graph) withSource(path string, use func([]byte, bool)) {
 	buf := readBuffers.Get().(*[]byte)
 	g.reads <- struct{}{}
-	data, err := readSource(f.Path, buf)
+	data, err := readSource(path, buf)
 	<-g.reads
 	defer func() {
 		if cap(*buf) <= maxPooledBuffer {
 			readBuffers.Put(buf)
 		}
 	}()
-	f.Exists = err == nil && utf8.Valid(data)
+	use(data, err == nil && utf8.Valid(data))
+}
+
+func (g *Graph) load(f *File) {
+	t0 := time.Now()
+	if g.sources == nil {
+		g.withSource(f.Path, func(data []byte, exists bool) {
+			g.loadData(f, data, exists, t0)
+		})
+		return
+	}
+	f.source = g.sources.load(g, f.Path)
+	g.loadData(f, []byte(f.source.text), f.source.exists, t0)
+}
+
+func (g *Graph) loadData(f *File, data []byte, exists bool, t0 time.Time) {
+	f.Exists = exists
 	if f.Exists {
 		f.Hash = md5.Sum(data)
 	} else {

@@ -120,6 +120,7 @@ const (
 	OrderUnusedLocalElementsVerifier   Order = 1700
 	OrderSdkConstraintVerifier         Order = 1800
 	// once per library:
+	OrderComputeLints                        Order = 1850
 	OrderInconsistentLanguageVersionOverride Order = 1900
 	// IgnoreValidator, for each file that is not generated:
 	OrderIgnoreValidator Order = 2000
