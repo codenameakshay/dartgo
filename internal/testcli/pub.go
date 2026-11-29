@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"time"
+	"unicode/utf8"
 )
 
 // pubGetNeeded mirrors flutter's pub.get(checkUpToDate: true): pub get is
@@ -19,7 +20,7 @@ func pubGetNeeded(root, frameworkVersion string) bool {
 	if b, err := os.ReadFile(filepath.Join(refDir, "workspace_ref.json")); err == nil {
 		var ref map[string]json.RawMessage
 		var workspaceRoot *string
-		if !json.Valid(b) {
+		if !utf8.Valid(b) || !json.Valid(b) {
 			return true
 		}
 		if json.Unmarshal(b, &ref) == nil &&
@@ -37,7 +38,7 @@ func pubGetNeeded(root, frameworkVersion string) bool {
 		return true
 	}
 	b, err := os.ReadFile(config)
-	if err != nil {
+	if err != nil || !utf8.Valid(b) {
 		return true
 	}
 	var c map[string]json.RawMessage
