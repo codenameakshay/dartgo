@@ -222,7 +222,7 @@ func IntegerLiteralImpl_isValidAsDouble(source string) bool {
 	if len(source) < 16 {
 		return true
 	}
-	full, ok := new(big.Int).SetString(source, 0)
+	full, ok := parseBigIntegerLiteral(source)
 	if !ok {
 		return false
 	}
@@ -270,7 +270,7 @@ func ForCorrespondingPairs[T1, T2 any](list1 []T1, list2 []T2, f func(T1, T2)) {
 
 // nearestValidDoubleString is BigInt.from(IntegerLiteralImpl.nearestValidDouble(source)).toString().
 func nearestValidDoubleString(source string) string {
-	n, ok := new(big.Int).SetString(source, 0)
+	n, ok := parseBigIntegerLiteral(source)
 	if !ok {
 		return source
 	}
@@ -278,6 +278,14 @@ func nearestValidDoubleString(source string) string {
 	d = min(d, 1.7976931348623157e308)
 	i, _ := big.NewFloat(d).Int(nil)
 	return i.String()
+}
+
+func parseBigIntegerLiteral(source string) (*big.Int, bool) {
+	if strings.HasPrefix(source, "0x") || strings.HasPrefix(source, "0X") {
+		return new(big.Int).SetString(source[2:], 16)
+	}
+	// Dart's unprefixed integer literals are decimal even with leading zeros.
+	return new(big.Int).SetString(source, 10)
 }
 
 // experimentalFeature is the analyzer's ExperimentalFeature for one model feature.
