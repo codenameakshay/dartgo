@@ -52,10 +52,25 @@ type File struct {
 	Ignore   *IgnoreInfo
 	// Generated is isGeneratedSource: no ignore validation.
 	Generated bool
+
+	importsTracking model.ImportsTracking
 }
 
 func (f *File) FullName() string { return f.Path }
 func (f *File) Uri() string      { return f.URI }
+
+// Hash makes a File a model.Source.
+func (f *File) Hash() int {
+	h := 0
+	for i := 0; i < len(f.Path); i++ {
+		h = 31*h + int(f.Path[i])
+	}
+	return h
+}
+
+// ImportsTracking is the file's imports usage, recorded while resolving
+// (FileAnalysis.importsTracking); nil for a file without a fragment.
+func (f *File) ImportsTracking() model.ImportsTracking { return f.importsTracking }
 
 // NewFile records the parse diagnostics as the file's first diagnostics.
 func NewFile(state *libgraph.File, content string, unit *ast.CompilationUnit, parseDiagnostics []*diagnostic.Diagnostic) *File {
@@ -170,9 +185,19 @@ func Analyze(lib *Library, resolve Resolve) (map[*File][]*diagnostic.Diagnostic,
 	for i, f := range lib.Files {
 		listeners[i] = f.Reporter.Listener
 	}
+	for _, f := range lib.Files {
+		if f.Fragment != nil {
+			f.importsTracking = f.Fragment.Scope().(model.LibraryFragmentScope).ImportsTrackingInit()
+		}
+	}
 	if resolve != nil {
 		if err := resolve(listeners); err != nil {
 			return nil, err
+		}
+	}
+	for _, f := range lib.Files {
+		if f.Fragment != nil {
+			f.Fragment.Scope().(model.LibraryFragmentScope).ImportsTrackingDestroy()
 		}
 	}
 	for _, f := range lib.Files {
