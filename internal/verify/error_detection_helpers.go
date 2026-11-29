@@ -17,7 +17,7 @@ type ErrorDetectionHelpers interface {
 	CheckForFieldInitializerNotAssignable(initializer ConstructorFieldInitializerImpl, fieldElement InternalFieldElement, isConstConstructor bool, whyNotPromoted func() *rtOrderedMap[SharedTypeView, NonPromotionReason])
 	CheckForUseOfVoidResult(expression ASTExpression) bool
 	CheckIndexExpressionIndex(index ASTExpression, readElement InternalExecutableElement, whyNotPromoted func() *rtOrderedMap[SharedTypeView, NonPromotionReason], writeElement InternalExecutableElement)
-	ComputeWhyNotPromotedMessages(errorEntity SyntacticEntity, whyNotPromoted *rtOrderedMap[SharedTypeView, NonPromotionReason]) []DiagnosticMessage
+	ComputeWhyNotPromotedMessages(errorEntity SyntacticEntity, whyNotPromoted *rtOrderedMap[SharedTypeView, NonPromotionReason]) []vMessage
 	GetImplicitCallMethod(type_ DartType, context DartType, errorNode SyntacticEntity) InternalMethodElement
 	GetVariableElement(expression ASTExpression) VariableElement
 	_checkForArgumentTypeNotAssignableForArgument(argument ASTExpression, promoteParameterToNullable bool, staticParameterType TypeImpl, whyNotPromoted func() *rtOrderedMap[SharedTypeView, NonPromotionReason])
@@ -87,7 +87,7 @@ func (this *errorDetectionHelpersObj) CheckForAssignableExpressionAtType(express
 				return
 			}
 		}
-		var whyNotPromotedMessages []DiagnosticMessage = this.self.ComputeWhyNotPromotedMessages(expression, func() *rtOrderedMap[SharedTypeView, NonPromotionReason] {
+		var whyNotPromotedMessages []vMessage = this.self.ComputeWhyNotPromotedMessages(expression, func() *rtOrderedMap[SharedTypeView, NonPromotionReason] {
 			if _t598 := whyNotPromoted; _t598 != nil {
 				return _t598()
 			}
@@ -107,7 +107,7 @@ func (this *errorDetectionHelpersObj) CheckForFieldInitializerNotAssignable(init
 		}
 		return
 	}
-	var messages []DiagnosticMessage = this.self.ComputeWhyNotPromotedMessages(expression, func() *rtOrderedMap[SharedTypeView, NonPromotionReason] {
+	var messages []vMessage = this.self.ComputeWhyNotPromotedMessages(expression, func() *rtOrderedMap[SharedTypeView, NonPromotionReason] {
 		if _t599 := whyNotPromoted; _t599 != nil {
 			return _t599()
 		}

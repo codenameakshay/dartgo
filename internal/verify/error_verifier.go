@@ -807,8 +807,8 @@ func (this *errorVerifierObj) _thisContext() ThisContext {
 	return rtLast(this.f__thisContextStack)
 }
 
-func (this *errorVerifierObj) ComputeWhyNotPromotedMessages(errorEntity SyntacticEntity, whyNotPromoted *rtOrderedMap[SharedTypeView, NonPromotionReason]) []DiagnosticMessage {
-	return []DiagnosticMessage{}
+func (this *errorVerifierObj) ComputeWhyNotPromotedMessages(errorEntity SyntacticEntity, whyNotPromoted *rtOrderedMap[SharedTypeView, NonPromotionReason]) []vMessage {
+	return []vMessage{}
 }
 
 func (this *errorVerifierObj) VisitAnnotation(node ASTAnnotation) {
@@ -1045,8 +1045,8 @@ func (this *errorVerifierObj) VisitConstructorDeclaration(node ConstructorDeclar
 	if fragment.IsAugmentation() && fragment.IsComplete() {
 		var precedingComplete FragmentImpl = fragment.NearestPrecedingCompleteFragment()
 		if precedingComplete != nil {
-			vReport(this.f_diagnosticReporter, ConstructorAlreadyComplete.WithContextMessages(func() []DiagnosticMessage {
-				var _l442 []DiagnosticMessage
+			vReport(this.f_diagnosticReporter, ConstructorAlreadyComplete.WithContextMessages(func() []vMessage {
+				var _l442 []vMessage
 				/*NullAwareElementImpl*/
 				return _l442
 			}()).At(node.AugmentKeyword()))
@@ -2144,16 +2144,16 @@ func (this *errorVerifierObj) _checkAugmentationWithoutDeclaration(errorToken AS
 				_ = _s475
 				switch {
 				case rtIs[ClassFragmentImpl](_s475) && _s475.(ClassFragmentImpl).IsMixinApplication() == true:
-					vReport(this.f_diagnosticReporter, AugmentationOfMixinApplicationClass.WithContextMessages(func() []DiagnosticMessage {
-						var _l476 []DiagnosticMessage
+					vReport(this.f_diagnosticReporter, AugmentationOfMixinApplicationClass.WithContextMessages(func() []vMessage {
+						var _l476 []vMessage
 						/*NullAwareElementImpl*/
 						return _l476
 					}()).At(errorToken))
 				case rtIs[FragmentImpl](_s475):
 					var previousFragment FragmentImpl = _s475
 					var previousElement ElementImpl = previousFragment.Element().(ElementImpl)
-					vReport(this.f_diagnosticReporter, AugmentationOfDifferentDeclarationKind.WithArguments()(element.Kind().DisplayName(), previousElement.Kind().DisplayName()).WithContextMessages(func() []DiagnosticMessage {
-						var _l477 []DiagnosticMessage
+					vReport(this.f_diagnosticReporter, AugmentationOfDifferentDeclarationKind.WithArguments()(element.Kind().DisplayName(), previousElement.Kind().DisplayName()).WithContextMessages(func() []vMessage {
+						var _l477 []vMessage
 						/*NullAwareElementImpl*/
 						return _l477
 					}()).At(errorToken))
@@ -2192,8 +2192,8 @@ func (this *errorVerifierObj) _checkAugmentationWithoutDeclarationForInducedAcce
 						return nil
 					}()
 				}()
-				var contextMessage DiagnosticMessageImpl = func() DiagnosticMessageImpl {
-					if _v482 := func() DiagnosticMessageImpl {
+				var contextMessage vMessage = func() vMessage {
+					if _v482 := func() vMessage {
 						if _t483 := setterFragment; _t483 != nil {
 							return FragmentImplExtension_contextMessageAt(_t483, "The corresponding setter is declared here.")
 						}
@@ -2204,8 +2204,8 @@ func (this *errorVerifierObj) _checkAugmentationWithoutDeclarationForInducedAcce
 					return FragmentImplExtension_contextMessageAt(previousFragment, "The corresponding setter is induced by this declaration.")
 				}()
 				_ = contextMessage
-				vReport(this.f_diagnosticReporter, AugmentationWithoutGetterDeclaration.WithArguments()(variableName.Lexeme()).WithContextMessages(func() []DiagnosticMessage {
-					var _l484 []DiagnosticMessage
+				vReport(this.f_diagnosticReporter, AugmentationWithoutGetterDeclaration.WithArguments()(variableName.Lexeme()).WithContextMessages(func() []vMessage {
+					var _l484 []vMessage
 					/*NullAwareElementImpl*/
 					return _l484
 				}()).At(variableName))
@@ -2234,8 +2234,8 @@ func (this *errorVerifierObj) _checkAugmentationWithoutDeclarationForInducedAcce
 						return nil
 					}()
 				}()
-				var contextMessage DiagnosticMessageImpl = func() DiagnosticMessageImpl {
-					if _v489 := func() DiagnosticMessageImpl {
+				var contextMessage vMessage = func() vMessage {
+					if _v489 := func() vMessage {
 						if _t490 := getterFragment; _t490 != nil {
 							return FragmentImplExtension_contextMessageAt(_t490, "The corresponding getter is declared here.")
 						}
@@ -2246,8 +2246,8 @@ func (this *errorVerifierObj) _checkAugmentationWithoutDeclarationForInducedAcce
 					return FragmentImplExtension_contextMessageAt(previousFragment, "The corresponding getter is induced by this declaration.")
 				}()
 				_ = contextMessage
-				vReport(this.f_diagnosticReporter, AugmentationWithoutSetterDeclaration.WithArguments()(variableName.Lexeme()).WithContextMessages(func() []DiagnosticMessage {
-					var _l491 []DiagnosticMessage
+				vReport(this.f_diagnosticReporter, AugmentationWithoutSetterDeclaration.WithArguments()(variableName.Lexeme()).WithContextMessages(func() []vMessage {
+					var _l491 []vMessage
 					/*NullAwareElementImpl*/
 					return _l491
 				}()).At(variableName))
@@ -2533,8 +2533,8 @@ func (this *errorVerifierObj) _checkForAugmentationExtendsClauseAlreadyPresent(n
 	for _, _cv1 := range declaredFragment.PrecedingFragments() {
 		precedingFragment := any(_cv1).(ClassFragmentImpl)
 		if precedingFragment.HasExtendsClause() {
-			vReport(this.f_diagnosticReporter, AugmentationExtendsClauseAlreadyPresent.WithContextMessages(func() []DiagnosticMessage {
-				var _l499 []DiagnosticMessage
+			vReport(this.f_diagnosticReporter, AugmentationExtendsClauseAlreadyPresent.WithContextMessages(func() []vMessage {
+				var _l499 []vMessage
 				/*NullAwareElementImpl*/
 				return _l499
 			}()).At(extendsClause.ExtendsKeyword()))
@@ -2557,8 +2557,8 @@ func (this *errorVerifierObj) _checkForAugmentationFormalParameters(executableFr
 	var currentParameters []FormalParameterFragmentImpl = rtCopy(rtWhere(rtConvSlice[FormalParameterFragmentImpl, FormalParameterFragment](executableFragment.FormalParameters()), func(parameter FormalParameterFragmentImpl) bool {
 		return !parameter.IsOriginOtherFragmentOfEnclosing()
 	}))
-	var firstExecutableContextMessages []DiagnosticMessageImpl = func() []DiagnosticMessageImpl {
-		var _l500 []DiagnosticMessageImpl
+	var firstExecutableContextMessages []vMessage = func() []vMessage {
+		var _l500 []vMessage
 		/*NullAwareElementImpl*/
 		return _l500
 	}()
@@ -2595,14 +2595,14 @@ func (this *errorVerifierObj) _checkForAugmentationFormalParameters(executableFr
 	var checkModifier func(actualKeyword ASTToken, expected bool, firstParameter FormalParameterFragmentImpl, formalParameter FormalParameter, modifier string)
 	checkModifier = func(actualKeyword ASTToken, expected bool, firstParameter FormalParameterFragmentImpl, formalParameter FormalParameter, modifier string) {
 		if !expected && actualKeyword != nil {
-			vReport(this.f_diagnosticReporter, AugmentationFormalParameterModifierExtra.WithArguments()(modifier).WithContextMessages(func() []DiagnosticMessage {
-				var _l502 []DiagnosticMessage
+			vReport(this.f_diagnosticReporter, AugmentationFormalParameterModifierExtra.WithArguments()(modifier).WithContextMessages(func() []vMessage {
+				var _l502 []vMessage
 				/*NullAwareElementImpl*/
 				return _l502
 			}()).At(actualKeyword))
 		} else if expected && actualKeyword == nil {
-			vReport(this.f_diagnosticReporter, AugmentationFormalParameterModifierMissing.WithArguments()(modifier).WithContextMessages(func() []DiagnosticMessage {
-				var _l503 []DiagnosticMessage
+			vReport(this.f_diagnosticReporter, AugmentationFormalParameterModifierMissing.WithArguments()(modifier).WithContextMessages(func() []vMessage {
+				var _l503 []vMessage
 				/*NullAwareElementImpl*/
 				return _l503
 			}()).At(formalParameterErrorEntity(formalParameter)))
@@ -2624,8 +2624,8 @@ func (this *errorVerifierObj) _checkForAugmentationFormalParameters(executableFr
 				return
 			}
 			if actualType != expectedType {
-				vReport(this.f_diagnosticReporter, AugmentationFormalParameterTypeMismatch.WithArguments()(actualType, expectedType).WithContextMessages(func() []DiagnosticMessage {
-					var _l504 []DiagnosticMessage
+				vReport(this.f_diagnosticReporter, AugmentationFormalParameterTypeMismatch.WithArguments()(actualType, expectedType).WithContextMessages(func() []vMessage {
+					var _l504 []vMessage
 					/*NullAwareElementImpl*/
 					return _l504
 				}()).At(func() SyntacticEntity {
@@ -2639,19 +2639,19 @@ func (this *errorVerifierObj) _checkForAugmentationFormalParameters(executableFr
 	}
 	_ = checkFormalParameterPair
 	if currentRequiredPositionalCount < firstRequiredPositionalCount {
-		vReport(this.f_diagnosticReporter, AugmentationRequiredPositionalFormalParameterCount.WithArguments()(currentRequiredPositionalCount, firstRequiredPositionalCount).WithContextMessages(rtConvSlice[DiagnosticMessage, DiagnosticMessageImpl](firstExecutableContextMessages)).At(func() SyntacticEntity {
+		vReport(this.f_diagnosticReporter, AugmentationRequiredPositionalFormalParameterCount.WithArguments()(currentRequiredPositionalCount, firstRequiredPositionalCount).WithContextMessages(rtConvSlice[vMessage, vMessage](firstExecutableContextMessages)).At(func() SyntacticEntity {
 			if _v506 := formalParameterList.LeftDelimiter(); _v506 != nil {
 				return _v506
 			}
 			return formalParameterErrorEntity(formalParameterAtPositionalIndex(currentRequiredPositionalCount))
 		}()))
 	} else if currentRequiredPositionalCount > firstRequiredPositionalCount {
-		vReport(this.f_diagnosticReporter, AugmentationRequiredPositionalFormalParameterCount.WithArguments()(currentRequiredPositionalCount, firstRequiredPositionalCount).WithContextMessages(rtConvSlice[DiagnosticMessage, DiagnosticMessageImpl](firstExecutableContextMessages)).At(formalParameterErrorEntity(formalParameterAtPositionalIndex(firstRequiredPositionalCount))))
+		vReport(this.f_diagnosticReporter, AugmentationRequiredPositionalFormalParameterCount.WithArguments()(currentRequiredPositionalCount, firstRequiredPositionalCount).WithContextMessages(rtConvSlice[vMessage, vMessage](firstExecutableContextMessages)).At(formalParameterErrorEntity(formalParameterAtPositionalIndex(firstRequiredPositionalCount))))
 	} else {
 		if currentOptionalPositionalCount < firstOptionalPositionalCount {
-			vReport(this.f_diagnosticReporter, AugmentationOptionalPositionalFormalParameterCount.WithArguments()(currentOptionalPositionalCount, firstOptionalPositionalCount).WithContextMessages(rtConvSlice[DiagnosticMessage, DiagnosticMessageImpl](firstExecutableContextMessages)).At(formalParameterList.RightParenthesis()))
+			vReport(this.f_diagnosticReporter, AugmentationOptionalPositionalFormalParameterCount.WithArguments()(currentOptionalPositionalCount, firstOptionalPositionalCount).WithContextMessages(rtConvSlice[vMessage, vMessage](firstExecutableContextMessages)).At(formalParameterList.RightParenthesis()))
 		} else if currentOptionalPositionalCount > firstOptionalPositionalCount {
-			vReport(this.f_diagnosticReporter, AugmentationOptionalPositionalFormalParameterCount.WithArguments()(currentOptionalPositionalCount, firstOptionalPositionalCount).WithContextMessages(rtConvSlice[DiagnosticMessage, DiagnosticMessageImpl](firstExecutableContextMessages)).At(func() SyntacticEntity {
+			vReport(this.f_diagnosticReporter, AugmentationOptionalPositionalFormalParameterCount.WithArguments()(currentOptionalPositionalCount, firstOptionalPositionalCount).WithContextMessages(rtConvSlice[vMessage, vMessage](firstExecutableContextMessages)).At(func() SyntacticEntity {
 				if firstOptionalPositionalCount == 0 {
 					return func() SyntacticEntity {
 						if _v507 := formalParameterList.LeftDelimiter(); _v507 != nil {
@@ -2687,8 +2687,8 @@ func (this *errorVerifierObj) _checkForAugmentationFormalParameters(executableFr
 				if precedingName == nil || (*precedingName) == "_" || (*precedingName) == (*currentName) {
 					continue
 				}
-				vReport(this.f_diagnosticReporter, AugmentationPositionalFormalParameterName.WithArguments()((*currentName), (*precedingName)).WithContextMessages(func() []DiagnosticMessage {
-					var _l508 []DiagnosticMessage
+				vReport(this.f_diagnosticReporter, AugmentationPositionalFormalParameterName.WithArguments()((*currentName), (*precedingName)).WithContextMessages(func() []vMessage {
+					var _l508 []vMessage
 					/*NullAwareElementImpl*/
 					return _l508
 				}()).At(formalParameterErrorEntity(formalParameter)))
@@ -2728,14 +2728,14 @@ func (this *errorVerifierObj) _checkForAugmentationFormalParameters(executableFr
 		if firstParameter != nil {
 			checkFormalParameterPair(firstParameter, entry.Value)
 		} else {
-			vReport(this.f_diagnosticReporter, AugmentationNamedFormalParameterExtra.WithArguments()(name).WithContextMessages(rtConvSlice[DiagnosticMessage, DiagnosticMessageImpl](firstExecutableContextMessages)).At(formalParameterErrorEntity(entry.Value)))
+			vReport(this.f_diagnosticReporter, AugmentationNamedFormalParameterExtra.WithArguments()(name).WithContextMessages(rtConvSlice[vMessage, vMessage](firstExecutableContextMessages)).At(formalParameterErrorEntity(entry.Value)))
 		}
 	}
 	for _, entry := range firstNamedParametersByName.Entries() {
 		var name string = entry.Key
 		if !currentNamedParametersByName.Has(name) {
-			vReport(this.f_diagnosticReporter, AugmentationNamedFormalParameterMissing.WithArguments()(name).WithContextMessages(func() []DiagnosticMessage {
-				var _l509 []DiagnosticMessage
+			vReport(this.f_diagnosticReporter, AugmentationNamedFormalParameterMissing.WithArguments()(name).WithContextMessages(func() []vMessage {
+				var _l509 []vMessage
 				/*NullAwareElementImpl*/
 				return _l509
 			}()).At(formalParameterList.RightParenthesis()))
@@ -2752,8 +2752,8 @@ func (this *errorVerifierObj) _checkForAugmentationInducedAccessorsAlreadyComple
 			if inducedGetter.IsComplete() {
 				var precedingComplete FragmentImpl = inducedGetter.NearestPrecedingCompleteFragment()
 				if precedingComplete != nil {
-					vReport(this.f_diagnosticReporter, AugmentationInducedGetterAlreadyComplete.WithContextMessages(func() []DiagnosticMessage {
-						var _l511 []DiagnosticMessage
+					vReport(this.f_diagnosticReporter, AugmentationInducedGetterAlreadyComplete.WithContextMessages(func() []vMessage {
+						var _l511 []vMessage
 						/*NullAwareElementImpl*/
 						return _l511
 					}()).At(errorToken))
@@ -2769,8 +2769,8 @@ func (this *errorVerifierObj) _checkForAugmentationInducedAccessorsAlreadyComple
 			if inducedSetter.IsComplete() {
 				var precedingComplete FragmentImpl = inducedSetter.NearestPrecedingCompleteFragment()
 				if precedingComplete != nil {
-					vReport(this.f_diagnosticReporter, AugmentationInducedSetterAlreadyComplete.WithContextMessages(func() []DiagnosticMessage {
-						var _l513 []DiagnosticMessage
+					vReport(this.f_diagnosticReporter, AugmentationInducedSetterAlreadyComplete.WithContextMessages(func() []vMessage {
+						var _l513 []vMessage
 						/*NullAwareElementImpl*/
 						return _l513
 					}()).At(errorToken))
@@ -2996,7 +2996,7 @@ func (this *errorVerifierObj) _checkForConflictingClassMembers(fragment Interfac
 				}
 				var method InternalMethodElement = conflict.(ExtensionTypeConflictingInheritedMethodAndSetterConflict).Method()
 				var setter InternalSetterElement = conflict.(ExtensionTypeConflictingInheritedMethodAndSetterConflict).Setter()
-				vReport(this.f_diagnosticReporter, ConflictingInheritedMethodAndSetter.WithArguments()(enclosingClass.(ExtensionTypeElementImpl).Kind().DisplayName(), enclosingClass.(ExtensionTypeElementImpl).DisplayName(), conflict.(ExtensionTypeConflictingInheritedMethodAndSetterConflict).Name().Name()).WithContextMessages([]DiagnosticMessage{InternalExecutableElementExtension_diagnosticMessage(method, FormatList("The method is inherited from the {0} '{1}'.", []any{method.EnclosingElement().Kind().DisplayName(), method.EnclosingElement().Name()}), nil), InternalExecutableElementExtension_diagnosticMessage(setter, FormatList("The setter is inherited from the {0} '{1}'.", []any{setter.EnclosingElement().Kind().DisplayName(), setter.EnclosingElement().Name()}), nil)}).AtSourceRange(Element2Extension_diagnosticRange(enclosingClass.(ExtensionTypeElementImpl), this.f__currentUnit.Source())))
+				vReport(this.f_diagnosticReporter, ConflictingInheritedMethodAndSetter.WithArguments()(enclosingClass.(ExtensionTypeElementImpl).Kind().DisplayName(), enclosingClass.(ExtensionTypeElementImpl).DisplayName(), conflict.(ExtensionTypeConflictingInheritedMethodAndSetterConflict).Name().Name()).WithContextMessages([]vMessage{InternalExecutableElementExtension_diagnosticMessage(method, FormatList("The method is inherited from the {0} '{1}'.", []any{method.EnclosingElement().Kind().DisplayName(), method.EnclosingElement().Name()}), nil), InternalExecutableElementExtension_diagnosticMessage(setter, FormatList("The setter is inherited from the {0} '{1}'.", []any{setter.EnclosingElement().Kind().DisplayName(), setter.EnclosingElement().Name()}), nil)}).AtSourceRange(Element2Extension_diagnosticRange(enclosingClass.(ExtensionTypeElementImpl), this.f__currentUnit.Source())))
 			}
 		}
 		return
@@ -3069,7 +3069,7 @@ func (this *errorVerifierObj) _checkForConflictingClassMembers(fragment Interfac
 			var setterName Name = methodName.ForSetter()
 			var setter InternalExecutableElement = inherited.Get(setterName)
 			if rtIs[InternalSetterElement](setter) {
-				vReport(this.f_diagnosticReporter, ConflictingInheritedMethodAndSetter.WithArguments()(enclosingClass.Kind().DisplayName(), enclosingClass.DisplayName(), methodName.Name()).WithContextMessages([]DiagnosticMessage{InternalExecutableElementExtension_diagnosticMessage(method.(InternalMethodElement), FormatList("The method is inherited from the {0} '{1}'.", []any{method.(InternalMethodElement).EnclosingElement().Kind().DisplayName(), method.(InternalMethodElement).EnclosingElement().Name()}), nil), InternalExecutableElementExtension_diagnosticMessage(setter.(InternalSetterElement), FormatList("The setter is inherited from the {0} '{1}'.", []any{setter.(InternalSetterElement).EnclosingElement().Kind().DisplayName(), setter.(InternalSetterElement).EnclosingElement().Name()}), nil)}).AtSourceRange(Element2Extension_diagnosticRange(enclosingClass, this.f__currentUnit.Source())))
+				vReport(this.f_diagnosticReporter, ConflictingInheritedMethodAndSetter.WithArguments()(enclosingClass.Kind().DisplayName(), enclosingClass.DisplayName(), methodName.Name()).WithContextMessages([]vMessage{InternalExecutableElementExtension_diagnosticMessage(method.(InternalMethodElement), FormatList("The method is inherited from the {0} '{1}'.", []any{method.(InternalMethodElement).EnclosingElement().Kind().DisplayName(), method.(InternalMethodElement).EnclosingElement().Name()}), nil), InternalExecutableElementExtension_diagnosticMessage(setter.(InternalSetterElement), FormatList("The setter is inherited from the {0} '{1}'.", []any{setter.(InternalSetterElement).EnclosingElement().Kind().DisplayName(), setter.(InternalSetterElement).EnclosingElement().Name()}), nil)}).AtSourceRange(Element2Extension_diagnosticRange(enclosingClass, this.f__currentUnit.Source())))
 			}
 		}
 	}
@@ -3487,8 +3487,8 @@ func (this *errorVerifierObj) _checkForDefaultValueAlreadySpecifiedInAugmentatio
 	for _, _cv7 := range fragment.(FormalParameterFragmentImpl).PrecedingFragments() {
 		previousFragment := any(_cv7).(FormalParameterFragmentImpl)
 		if previousFragment.ConstantInitializer() != nil {
-			vReport(this.f_diagnosticReporter, DefaultValueAlreadySpecifiedInAugmentationChain.WithContextMessages(func() []DiagnosticMessage {
-				var _l529 []DiagnosticMessage
+			vReport(this.f_diagnosticReporter, DefaultValueAlreadySpecifiedInAugmentationChain.WithContextMessages(func() []vMessage {
+				var _l529 []vMessage
 				/*NullAwareElementImpl*/
 				return _l529
 			}()).At(defaultClause.Separator()))
@@ -3790,7 +3790,7 @@ func (this *errorVerifierObj) _checkForExtensionTypeImplementsItself(node Extens
 func (this *errorVerifierObj) _checkForExtensionTypeMemberConflicts(element ExtensionTypeElementImpl, node ExtensionTypeDeclaration) {
 	var report func(memberName string, candidates []ExecutableElement)
 	report = func(memberName string, candidates []ExecutableElement) {
-		var contextMessages []DiagnosticMessage = rtCopy(rtMapSeq(candidates, func(executable ExecutableElement) DiagnosticMessageImpl {
+		var contextMessages []vMessage = rtCopy(rtMapSeq(candidates, func(executable ExecutableElement) vMessage {
 			var nonSynthetic Element = executable.NonSynthetic()
 			var container InterfaceElement = executable.EnclosingElement().(InterfaceElement)
 			return NewDiagnosticMessageImpl(executable.FirstFragment().(ExecutableFragment).LibraryFragment().Source().FullName(), len((*nonSynthetic.FirstFragment().Name())), "Inherited from '"+rtStr(container.Name())+"'", nonSynthetic.FirstFragment().Offset(), nil)
@@ -4058,8 +4058,8 @@ func (this *errorVerifierObj) _checkForFunctionAlreadyComplete(augmentKeyword AS
 	if augmentKeyword != nil && fragment.IsComplete() {
 		var precedingComplete FragmentImpl = fragment.NearestPrecedingCompleteFragment()
 		if precedingComplete != nil {
-			vReport(this.f_diagnosticReporter, FunctionAlreadyComplete.WithContextMessages(func() []DiagnosticMessage {
-				var _l541 []DiagnosticMessage
+			vReport(this.f_diagnosticReporter, FunctionAlreadyComplete.WithContextMessages(func() []vMessage {
+				var _l541 []vMessage
 				/*NullAwareElementImpl*/
 				return _l541
 			}()).At(augmentKeyword))
@@ -4146,7 +4146,7 @@ func (this *errorVerifierObj) _checkForIllegalLanguageOverride(node CompilationU
 	if sourceLanguageConstraint.Allows(languageVersion) {
 		return
 	}
-	var languageVersionToken LanguageVersionToken = node.LanguageVersionToken()
+	var languageVersionToken LanguageVersionToken = languageVersionToken(node)
 	if languageVersionToken != nil {
 		vReport(this.f_diagnosticReporter, IllegalLanguageVersionOverride.WithArguments()(rtStr(sourceLanguageConstraint)).At(languageVersionToken))
 	}
@@ -5428,7 +5428,7 @@ func (this *errorVerifierObj) _checkForUnnecessaryNullAware(target ASTExpression
 	var locatableDiagnostic vLocatable = kind.LocatableDiagnostic(becauseOfShortCircuiting)
 	if becauseOfShortCircuiting {
 		var lexeme string = previousOperator.Lexeme()
-		locatableDiagnostic = locatableDiagnostic.WithContextMessages([]DiagnosticMessage{NewDiagnosticMessageImpl(this.f_diagnosticReporter.Source().FullName(), previousOperator.Length(), "The operator '"+lexeme+"' is causing the short circuiting.", previousOperator.Offset, nil)})
+		locatableDiagnostic = locatableDiagnostic.WithContextMessages([]vMessage{NewDiagnosticMessageImpl(this.f_diagnosticReporter.Source().FullName(), previousOperator.Length(), "The operator '"+lexeme+"' is causing the short circuiting.", previousOperator.Offset, nil)})
 	}
 	if kind == _NullAwareKind_indexExpression {
 		vReport(this.f_diagnosticReporter, locatableDiagnostic.AtOffset(operator.Next.End()-operator.Offset, operator.Offset))

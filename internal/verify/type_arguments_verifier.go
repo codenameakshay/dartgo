@@ -348,9 +348,9 @@ func (this *typeArgumentsVerifierObj) _checkForTypeArgumentNotMatchingBounds(nam
 	if issues == nil {
 		return
 	}
-	var buildContextMessages func(invertedTypeArguments []DartType) []DiagnosticMessage
-	buildContextMessages = func(invertedTypeArguments []DartType) []DiagnosticMessage {
-		var messages []DiagnosticMessage = []DiagnosticMessage{}
+	var buildContextMessages func(invertedTypeArguments []DartType) []vMessage
+	buildContextMessages = func(invertedTypeArguments []DartType) []vMessage {
+		var messages []vMessage = []vMessage{}
 		var addMessage func(message string)
 		addMessage = func(message string) {
 			messages = append(messages, NewDiagnosticMessageImpl(this.f__diagnosticReporter.Source().FullName(), namedType.Length(), message, namedType.Offset(), nil))
