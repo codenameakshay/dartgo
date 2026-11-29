@@ -207,10 +207,10 @@ func (this *languageVersionOverrideVerifierObj) _verifyMisplaced(unit Compilatio
 				if offset >= end {
 					continue
 				}
-				var match any = rtTodo[any]("core method RegExp.firstMatch")
+				var match []int = LanguageVersionOverrideVerifier__overrideCommentLine.FindStringIndex(lexeme)
 				if match != nil {
 					var atDartStart int = strings.Index(lexeme, "@dart")
-					LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidLanguageVersionOverrideLocation.AtOffset(rtTodo[int]("core property RegExpMatch.end")-atDartStart, commentToken.Offset+atDartStart))
+					LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidLanguageVersionOverrideLocation.AtOffset(match[1]-atDartStart, commentToken.Offset+atDartStart))
 				}
 			}
 		}

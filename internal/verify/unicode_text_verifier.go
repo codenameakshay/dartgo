@@ -6,6 +6,7 @@ package verify
 
 import (
 	. "github.com/codenameakshay/dartgo/internal/model"
+	"strconv"
 	"strings"
 )
 
@@ -50,7 +51,7 @@ func (this *unicodeTextVerifierObj) Verify(unit CompilationUnit, source string) 
 				}
 				return TextDirectionCodePointInComment
 			}()
-			var code string = strings.ToUpper(rtTodo[string]("core method int.toRadixString"))
+			var code string = strings.ToUpper(strconv.FormatInt(int64(codeUnit), 16))
 			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, diagnosticCode.WithArguments()(code).AtOffset(1, offset))
 		}
 	}

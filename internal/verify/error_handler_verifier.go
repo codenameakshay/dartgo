@@ -78,7 +78,7 @@ func (this *errorHandlerVerifierObj) VerifyMethodInvocation(node MethodInvocatio
 		return
 	}
 	if methodName == "then" && targetType.IsDartAsyncFuture() {
-		var callback NamedArgument = rtFirstWhereOrNull(rtTodo[[]NamedArgument]("core method NodeList.whereType"), func(argument NamedArgument) bool {
+		var callback NamedArgument = rtFirstWhereOrNull(rtWhereType[NamedArgument](node.ArgumentList().Arguments().Slice()), func(argument NamedArgument) bool {
 			return argument.Name().Lexeme() == "onError"
 		})
 		if callback == nil {
@@ -102,7 +102,7 @@ func (this *errorHandlerVerifierObj) VerifyMethodInvocation(node MethodInvocatio
 		}
 	}
 	if methodName == "listen" && this.self._isDartCoreAsyncType(targetType, "Stream") {
-		var callback NamedArgument = rtFirstWhereOrNull(rtTodo[[]NamedArgument]("core method NodeList.whereType"), func(argument NamedArgument) bool {
+		var callback NamedArgument = rtFirstWhereOrNull(rtWhereType[NamedArgument](node.ArgumentList().Arguments().Slice()), func(argument NamedArgument) bool {
 			return argument.Name().Lexeme() == "onError"
 		})
 		if callback == nil {

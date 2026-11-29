@@ -35,18 +35,3 @@ type Rec_F0_FormalParameterElement_F1_PrtOrde_d76629c5 struct {
 	F0 []FormalParameterElement
 	F1 *rtOrderedMap[string, FormalParameterElement]
 }
-
-type Rec_F0_int_F1_bool struct {
-	F0 []int
-	F1 bool
-}
-
-type Rec_F0_NodeList_AstNode_F1_Expression struct {
-	F0 NodeList[ASTAstNode]
-	F1 ASTExpression
-}
-
-type Rec_F0_AstNode_F1_AstNode struct {
-	F0 []ASTAstNode
-	F1 ASTAstNode
-}

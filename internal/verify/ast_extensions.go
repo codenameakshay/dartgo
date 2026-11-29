@@ -190,12 +190,12 @@ func RecordTypeAnnotationExtension_fields(this RecordTypeAnnotation) []RecordTyp
 	return func() []RecordTypeAnnotationField {
 		var _l402 []RecordTypeAnnotationField
 		_l402 = append(_l402, rtConvSlice[RecordTypeAnnotationField, RecordTypeAnnotationPositionalField](this.PositionalFields().Slice())...)
-		if func() NodeList[RecordTypeAnnotationNamedField] {
+		if nodeSlice(func() NodeList[RecordTypeAnnotationNamedField] {
 			if _t403 := this.NamedFields(); _t403 != nil {
 				return _t403.Fields()
 			}
 			return nil
-		}() != nil {
+		}()) != nil {
 			_l402 = append(_l402, rtConvSlice[RecordTypeAnnotationField, RecordTypeAnnotationNamedField](nodeSlice(func() NodeList[RecordTypeAnnotationNamedField] {
 				if _t403 := this.NamedFields(); _t403 != nil {
 					return _t403.Fields()

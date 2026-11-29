@@ -9,7 +9,7 @@ import (
 )
 
 type DoNotSubmitElementUsageReporter interface {
-	ElementUsageReporter[Rec_]
+	ElementUsageReporter[any]
 	_diagnosticReporter() DiagnosticReporter
 	is_DoNotSubmitElementUsageReporter()
 }
@@ -34,12 +34,12 @@ func NewDoNotSubmitElementUsageReporter(diagnosticReporter DiagnosticReporter) D
 	return o
 }
 
-func (this *doNotSubmitElementUsageReporterObj) Report(errorEntity SyntacticEntity, displayName string, tagInfo Rec_, isInSamePackage bool) {
+func (this *doNotSubmitElementUsageReporterObj) Report(errorEntity SyntacticEntity, displayName string, tagInfo any, isInSamePackage bool) {
 	LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidUseOfDoNotSubmitMember.WithArguments()(displayName).At(errorEntity))
 }
 
 type DoNotSubmitElementUsageSet interface {
-	ElementUsageSet[Rec_]
+	ElementUsageSet[any]
 	is_DoNotSubmitElementUsageSet()
 }
 type doNotSubmitElementUsageSetObj struct {
@@ -62,8 +62,8 @@ func (this *doNotSubmitElementUsageSetObj) ReliesOnlyOnElementMetadata() bool {
 	return true
 }
 
-func (this *doNotSubmitElementUsageSetObj) GetTagInfo(_ Element, elementMetadata Metadata) *Rec_ {
-	return func() *Rec_ {
+func (this *doNotSubmitElementUsageSetObj) GetTagInfo(_ Element, elementMetadata Metadata) any {
+	return func() any {
 		if elementMetadata.HasDoNotSubmit() {
 			return rtPtr(Rec_{})
 		}

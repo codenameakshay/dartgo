@@ -915,9 +915,9 @@ func (this *bestPracticesVerifierObj) _checkForDuplications(node SetOrMapLiteral
 	}
 	var expressions []ASTExpression = func() []ASTExpression {
 		if node.IsSet() {
-			return rtTodo[[]ASTExpression]("core method NodeList.whereType")
+			return rtWhereType[ASTExpression](node.Elements().Slice())
 		}
-		return rtMapSeq(rtTodo[[]MapLiteralEntry]("core method NodeList.whereType"), func(entry MapLiteralEntry) ASTExpression {
+		return rtMapSeq(rtWhereType[MapLiteralEntry](node.Elements().Slice()), func(entry MapLiteralEntry) ASTExpression {
 			return entry.Key()
 		})
 	}()
@@ -1264,7 +1264,7 @@ func (this *bestPracticesVerifierObj) _checkStrictInferenceInParameters(paramete
 	if !this.f__strictInference || parameterList == nil {
 		return
 	}
-	var implicitlyTypedParameters []RegularFormalParameter = rtCopy(rtWhere(rtTodo[[]RegularFormalParameter]("core method NodeList.whereType"), func(p RegularFormalParameter) bool {
+	var implicitlyTypedParameters []RegularFormalParameter = rtCopy(rtWhere(rtWhereType[RegularFormalParameter](parameterList.Parameters().Slice()), func(p RegularFormalParameter) bool {
 		return p.FunctionTypedSuffix() == nil && p.Type() == nil
 	}))
 	if len(implicitlyTypedParameters) == 0 {

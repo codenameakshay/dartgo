@@ -6,6 +6,7 @@ package verify
 
 import (
 	. "github.com/codenameakshay/dartgo/internal/model"
+	"strings"
 )
 
 type WidgetPreviewVerifier interface {
@@ -118,7 +119,9 @@ func (this *widgetPreviewVerifierObj) _checkWidgetPreview(node ASTAnnotation) {
 }
 
 func (this *widgetPreviewVerifierObj) _hasRequiredParameters(parameters NodeList[FormalParameter]) bool {
-	return rtTodo[bool]("core method NodeList.any")
+	return rtAny(parameters.Slice(), func(e FormalParameter) bool {
+		return e.IsRequired()
+	})
 }
 
 func (this *widgetPreviewVerifierObj) _isPrivateContext(name *string, node ASTAstNode) bool {
@@ -284,7 +287,7 @@ func (this *_invalidWidgetPreviewArgumentDetectorVisitorObj) VisitArgumentList(n
 
 func (this *_invalidWidgetPreviewArgumentDetectorVisitorObj) VisitSimpleIdentifier(node ASTSimpleIdentifier) {
 	if Identifier_isPrivateName(node.Name()) {
-		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, InvalidWidgetPreviewPrivateArgument.WithArguments()(node.Name(), rtTodo[string]("core method String.replaceFirst")).At(this.f_rootArgument))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, InvalidWidgetPreviewPrivateArgument.WithArguments()(node.Name(), strings.TrimLeft(node.Name(), "_")).At(this.f_rootArgument))
 	}
 	node.VisitChildren(this.self)
 }

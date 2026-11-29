@@ -17,6 +17,15 @@ FIXES = [
     ('best_practices_verifier.go',
      'rtAsNil[Declaration](rtAsNil[ASTAstNode](expression.ThisOrAncestorMatching(func(e ASTAstNode) bool {\n\t\t\treturn rtIs[FunctionDeclaration](e) || rtIs[MethodDeclaration](e)\n\t\t})))',
      'ast.ThisOrAncestorMatching[Declaration](expression, func(e ast.Node) bool {\n\t\t\treturn rtIs[FunctionDeclaration](e) || rtIs[MethodDeclaration](e)\n\t\t})'),
+    ('must_call_super_verifier.go', 'rtTodo[[]InterfaceElement]("core creation Queue.new")', 'nil'),
+    ('error_verifier.go', 'rtStr(rtTodo[any]("core creation BigInt.from"))', 'nearestValidDoubleString(source)'),
+    ('deprecated_functionality_verifier.go', 'len(rtTodo[[]Argument]("core method List.whereNotType"))',
+     'len(rtWhere(superConstructorArguments, func(a Argument) bool { return !rtIs[NamedArgument](a) }))'),
+    ('unicode_text_verifier.go', 'rtTodo[string]("core method int.toRadixString")', 'strconv.FormatInt(int64(codeUnit), 16)'),
+    ('widget_preview_verifier.go', 'rtTodo[string]("core method String.replaceFirst")', 'strings.TrimLeft(node.Name(), "_")'),
+    ('language_version_override_verifier.go', 'var match any = rtTodo[any]("core method RegExp.firstMatch")',
+     'var match []int = LanguageVersionOverrideVerifier__overrideCommentLine.FindStringIndex(lexeme)'),
+    ('language_version_override_verifier.go', 'rtTodo[int]("core property RegExpMatch.end")', 'match[1]'),
 ]
 
 # (file, method): methods dropped with their interface lines; analysis-options
@@ -31,6 +40,22 @@ DROP = [
 FILE_REGEX = [
     # the reporter's source is internal/diagnostic's
     ('diagnostic_factory.go', r'\bsource Source\b', 'source diagnostic.Source'),
+    # one UsageSetAndReporter list holds all three: their tag info is any (Dart's Object)
+    ('deprecated_member_use_verifier.go', r'Element(UsageReporter|UsageSet)\[(?:string|Rec_)\]', r'Element\1[any]'),
+    ('deprecated_member_use_verifier.go', r'tagInfo (?:string|Rec_), isInSamePackage', 'tagInfo any, isInSamePackage'),
+    ('deprecated_member_use_verifier.go', r'\) GetTagInfo\(_ Element, elementMetadata Metadata\) \*(?:string|Rec_) \{', ') GetTagInfo(_ Element, elementMetadata Metadata) any {'),
+    ('deprecated_member_use_verifier.go', r'return func\(\) \*Rec_ \{', 'return func() any {'),
+    # one UsageSetAndReporter list holds all three: their tag info is any (Dart's Object)
+    ('experimental_member_use_verifier.go', r'Element(UsageReporter|UsageSet)\[(?:string|Rec_)\]', r'Element\1[any]'),
+    ('experimental_member_use_verifier.go', r'tagInfo (?:string|Rec_), isInSamePackage', 'tagInfo any, isInSamePackage'),
+    ('experimental_member_use_verifier.go', r'\) GetTagInfo\(_ Element, elementMetadata Metadata\) \*(?:string|Rec_) \{', ') GetTagInfo(_ Element, elementMetadata Metadata) any {'),
+    ('experimental_member_use_verifier.go', r'return func\(\) \*Rec_ \{', 'return func() any {'),
+    # one UsageSetAndReporter list holds all three: their tag info is any (Dart's Object)
+    ('do_not_submit_member_use_verifier.go', r'Element(UsageReporter|UsageSet)\[(?:string|Rec_)\]', r'Element\1[any]'),
+    ('do_not_submit_member_use_verifier.go', r'tagInfo (?:string|Rec_), isInSamePackage', 'tagInfo any, isInSamePackage'),
+    ('do_not_submit_member_use_verifier.go', r'\) GetTagInfo\(_ Element, elementMetadata Metadata\) \*(?:string|Rec_) \{', ') GetTagInfo(_ Element, elementMetadata Metadata) any {'),
+    ('do_not_submit_member_use_verifier.go', r'return func\(\) \*Rec_ \{', 'return func() any {'),
+    ('deprecated_member_use_verifier.go', r'NormalizeDeprecationMessage\(tagInfo\)', 'NormalizeDeprecationMessage(*tagInfo.(*string))'),
 ]
 
 # (regex, replacement) over every file
@@ -56,8 +81,9 @@ def main():
             bad += 1
             continue
         s = s.replace(old, new)
-        if 'ast.' in new:
-            s = ensure_import(s, 'github.com/codenameakshay/dartgo/internal/ast')
+        for pkg, path in (('ast.', 'github.com/codenameakshay/dartgo/internal/ast'), ('strconv.', 'strconv'), ('strings.', 'strings')):
+            if pkg in new:
+                s = ensure_import(s, path)
         open(p, 'w').write(s)
     for f, m in DROP:
         p = os.path.join(ROOT, f)

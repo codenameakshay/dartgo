@@ -101,7 +101,7 @@ func (this *mustCallSuperVerifierObj) _findOverriddenMemberWithMustCallSuper(ele
 	if name == nil {
 		return nil
 	}
-	var superclasses []InterfaceElement = rtTodo[[]InterfaceElement]("core creation Queue.new")
+	var superclasses []InterfaceElement = nil
 	var addToQueue func(element InterfaceElement)
 	addToQueue = func(element InterfaceElement) {
 		var mixins []InterfaceType = element.Mixins()

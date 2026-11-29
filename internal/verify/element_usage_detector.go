@@ -220,7 +220,9 @@ func (this *elementUsageDetectorObj[TagInfo]) ConstructorDeclaration(node Constr
 	if node.FactoryKeyword() != nil {
 		return
 	}
-	var hasConstructorInvocation bool = rtTodo[bool]("core method NodeList.any")
+	var hasConstructorInvocation bool = rtAny(node.Initializers().Slice(), func(i ASTConstructorInitializer) bool {
+		return rtIs[SuperConstructorInvocation](i) || rtIs[RedirectingConstructorInvocation](i)
+	})
 	if hasConstructorInvocation {
 		return
 	}
@@ -325,7 +327,7 @@ func (this *elementUsageDetectorObj[TagInfo]) FormalParameter(node FormalParamet
 						})
 						this.self.CheckUsage(redirectedParameter, node)
 					} else {
-						var position int = rtTodo[int]("core method NodeList.indexOf")
+						var position int = rtIndexOf(parent.(FormalParameterList).Parameters().Slice(), node)
 						if position < 0 {
 							return
 						}
