@@ -31,6 +31,29 @@ TAG = '//go:build verifyport\n\n'
 HAND = {'doc_comment_verifier'}
 
 
+# The runtime's tables are the model's (model/ordered_hand.go, verify_hash_hand.go), so
+# values cross between the model and the verifiers; their methods come with them.
+SHARED = {'rtOrderedMap': 'type rtOrderedMap[K comparable, V any] = OrderedMap[K, V]',
+          'rtOrderedSet': 'type rtOrderedSet[K comparable] = OrderedSet[K]',
+          'rtEntry': 'type rtEntry[K comparable, V any] = OrderedEntry[K, V]',
+          'rtHashMap': 'type rtHashMap[K rtHashable, V any] = HashMap[K, V]'}
+
+
+def share_runtime(s):
+    out, decls = [], re.split(r'(?m)^(?=func |type |var |const |// )', s)
+    for d in decls:
+        m = re.match(r'type (\w+)\[', d)
+        if m and m.group(1) in SHARED:
+            out.append(SHARED[m.group(1)] + '\n\n')
+            continue
+        m = re.match(r'func \(\w+ \*(\w+)\[', d)
+        if m and m.group(1) in SHARED:
+            continue
+        out.append(d)
+    s = ''.join(out)
+    return s.replace('import (\n', 'import (\n\t. "github.com/codenameakshay/dartgo/internal/model"\n', 1)
+
+
 def exported(pkg):
     names = set()
     for f in os.listdir(os.path.join(REPO, 'internal', pkg)):
@@ -74,6 +97,7 @@ def main():
             s = f.read()
         if base == 'portrt':
             base = 'portrt_gen'
+            s = share_runtime(s)
         elif base == 'records_gen':
             have = set()
             for dep in ('model',):
