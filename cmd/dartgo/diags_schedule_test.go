@@ -50,13 +50,13 @@ func TestParallelDiagsMatchSerial(t *testing.T) {
 		t.Skip("no Dart SDK")
 	}
 	dir := writeDiagsFixture(t, map[string]string{
-		"analysis_options.yaml": "analyzer:\n  exclude: [dep.dart]\n",
+		"analysis_options.yaml": "analyzer:\n  exclude: [dep.dart]\nlinter:\n  rules: [valid_regexps, unrelated_type_equality_checks]\n",
 		// These independent libraries both read cold types, metadata and
 		// constants from a library with no analysis job of its own.
 		"dep.dart": "enum E { first }\nconst value = E.first;\n" +
 			"@Deprecated('old') class Base<T> { const Base([this.value]); final T? value; }\n",
-		"a.dart": "import 'dep.dart';\nconst a = Base<E>(value);\n",
-		"b.dart": "import 'dep.dart';\nconst b = Base<E>(value);\n",
+		"a.dart": "import 'dep.dart';\nconst a = Base<E>(value);\nbool check(String s) => a == s && RegExp('[').hasMatch(s);\n",
+		"b.dart": "import 'dep.dart';\nconst b = Base<E>(value);\nbool check(String s) => b == s && RegExp('[').hasMatch(s);\n",
 		"c.dart": "import 'a.dart';\nvoid f() { print(a); print(missing); }\n",
 		"z.dart": "import 'b.dart';\nvoid f() { print(b); print(missing); }\n",
 	})
@@ -72,6 +72,11 @@ func TestParallelDiagsMatchSerial(t *testing.T) {
 	want := dump()
 	if strings.Count(want, "\tdeprecated_member_use_with_message\t") != 2 || strings.Count(want, "\tundefined_identifier\t") != 2 {
 		t.Fatalf("fixture did not exercise imports and body analysis:\n%s", want)
+	}
+	for _, code := range []string{"valid_regexps", "unrelated_type_equality_checks_in_expression"} {
+		if strings.Count(want, "\t"+code+"\t") != 2 {
+			t.Fatalf("expected both independent libraries to report %s:\n%s", code, want)
+		}
 	}
 	runtime.GOMAXPROCS(4)
 	if got := dump(); got != want {
