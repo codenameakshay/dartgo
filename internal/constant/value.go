@@ -2226,7 +2226,7 @@ func NewInvalidConstant_forElement(avoidReporting bool, element Element, isRunti
 
 func init_InvalidConstant_forEntity(this *invalidConstantObj, self CInvalidConstant, avoidReporting bool, entity SyntacticEntity, isRuntimeException bool, isUnresolved bool, locatableDiagnostic LocatableDiagnostic) {
 	this.self = self
-	init_InvalidConstant_(this, self, avoidReporting, isRuntimeException, isUnresolved, entity.(span).Length(), locatableDiagnostic, entity.(span).Offset())
+	init_InvalidConstant_(this, self, avoidReporting, isRuntimeException, isUnresolved, entityLength(entity), locatableDiagnostic, entityOffset(entity))
 }
 
 func NewInvalidConstant_forEntity(avoidReporting bool, entity SyntacticEntity, isRuntimeException bool, isUnresolved bool, locatableDiagnostic LocatableDiagnostic) CInvalidConstant {

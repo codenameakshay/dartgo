@@ -701,7 +701,7 @@ func (this *constantVisitorObj) VisitConstructorReference(node ConstructorRefere
 }
 
 func (this *constantVisitorObj) VisitDotShorthandConstructorInvocation(node DotShorthandConstructorInvocationImpl) Constant {
-	if !node.IsConst() {
+	if !isConstNode(node) {
 		return NewInvalidConstant_genericError(false, node)
 	}
 	var constructor Element = node.ConstructorName().Element()
@@ -785,7 +785,7 @@ func (this *constantVisitorObj) VisitGenericFunctionType(node GenericFunctionTyp
 }
 
 func (this *constantVisitorObj) VisitInstanceCreationExpression(node InstanceCreationExpressionImpl) Constant {
-	if !node.IsConst() {
+	if !isConstNode(node) {
 		return NewInvalidConstant_genericError(false, node)
 	}
 	var constructor InternalConstructorElement = rtAsNil[InternalConstructorElement](node.ConstructorName().Element())
@@ -835,7 +835,7 @@ func (this *constantVisitorObj) VisitIsExpression(node IsExpression) Constant {
 }
 
 func (this *constantVisitorObj) VisitListLiteral(node ListLiteral) Constant {
-	if !node.IsConst() {
+	if !isConstNode(node) {
 		return NewInvalidConstant_forEntity(false, node, false, false, MissingConstInListLiteral)
 	}
 	var nodeType DartType = node.StaticType()
@@ -1003,7 +1003,7 @@ func (this *constantVisitorObj) VisitRecordTypeAnnotation(node RecordTypeAnnotat
 func (this *constantVisitorObj) VisitSetOrMapLiteral(node SetOrMapLiteral) Constant {
 	var isMap bool = !node.IsSet()
 	if isMap {
-		if !node.IsConst() {
+		if !isConstNode(node) {
 			return NewInvalidConstant_forEntity(false, node, false, false, MissingConstInMapLiteral)
 		}
 		var keyType TypeImpl = this.self._typeProvider().DynamicType().(TypeImpl)
@@ -1024,7 +1024,7 @@ func (this *constantVisitorObj) VisitSetOrMapLiteral(node SetOrMapLiteral) Const
 		}
 		return result
 	} else {
-		if !node.IsConst() {
+		if !isConstNode(node) {
 			return NewInvalidConstant_forEntity(false, node, false, false, MissingConstInSetLiteral)
 		}
 		var nodeType DartType = node.StaticType()
