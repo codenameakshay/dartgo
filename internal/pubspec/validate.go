@@ -37,7 +37,7 @@ func Validate(path, content string) []*diag.Diagnostic {
 	v.screenshots(root.ValueAt("screenshots"))
 	v.platforms(root.ValueAt("platforms"))
 	v.workspace(root.ValueAt("workspace"))
-	return filterIgnores(content, v.report.Listener.Diagnostics)
+	return filterIgnores(strings.TrimPrefix(content, "\ufeff"), v.report.Listener.Diagnostics)
 }
 
 type validator struct {
