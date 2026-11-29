@@ -125,3 +125,22 @@ func TestDuplicatePartDoesNotShiftFollowingScopes(t *testing.T) {
 		t.Fatalf("only the duplicate should be diagnosed, got:\n%s", &got)
 	}
 }
+
+func TestDoWhileWithNestedBreak(t *testing.T) {
+	sdk := dartSDK("")
+	if sdk == "" {
+		t.Skip("no Dart SDK")
+	}
+	dir := writeDiagsFixture(t, map[string]string{
+		"test.dart": "void f(bool b) {\n  do {\n    if (b) { break; }\n" +
+			"    return;\n  } while (b);\n  print('after');\n}\n",
+	})
+	var got bytes.Buffer
+	if err := runDiags(&got, "dump", dir, sdk, nil, false); err != nil {
+		t.Fatal(err)
+	}
+	if output := got.String(); strings.Count(output, "\tdead_code\t") != 1 ||
+		!strings.Contains(output, "\t60\t12\tdead_code\t") {
+		t.Fatalf("only the while condition should be dead, got:\n%s", output)
+	}
+}
