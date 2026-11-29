@@ -98,15 +98,15 @@ func (this *recordLiteralResolverObj) _reportInvalidFieldNames(node RecordLitera
 			var nameNode ASTToken = field.(RecordLiteralNamedFieldImpl).Name()
 			var name string = nameNode.Lexeme()
 			if strings.HasPrefix(name, "_") {
-				LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), droppedDiagnostic.AtOffset(nameNode.Length(), nameNode.Offset))
+				LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), InvalidFieldNamePrivate.AtOffset(nameNode.Length(), nameNode.Offset))
 			} else {
 				var index *int = RecordTypeExtension_positionalFieldIndex(name)
 				if index != nil {
 					if (*index) < positionalCount {
-						LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), droppedDiagnostic.At(nameNode))
+						LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), InvalidFieldNamePositional.At(nameNode))
 					}
 				} else if RecordLiteralResolver_isForbiddenNameForRecordField(name) {
-					LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), droppedDiagnostic.At(nameNode))
+					LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), InvalidFieldNameFromObject.At(nameNode))
 				}
 			}
 		}
@@ -124,7 +124,7 @@ func (this *recordLiteralResolverObj) _resolveField(field RecordLiteralFieldImpl
 		}
 	}
 	if rtIs[VoidType](staticType) {
-		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), droppedDiagnostic.At(field))
+		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), UseOfVoidResult.At(field))
 	}
 	return staticType
 }

@@ -178,7 +178,7 @@ func (this *simpleIdentifierResolverObj) _resolve1(node ASTSimpleIdentifierImpl,
 	}()
 	var enclosingClass InterfaceElementImpl = this.f__resolver.EnclosingClass()
 	if SimpleIdentifierResolver__isFactoryConstructorReturnType(node) && !(element == enclosingClass) {
-		LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), droppedDiagnostic.At(node))
+		LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), InvalidFactoryNameNotAClass.At(node))
 	} else if SimpleIdentifierResolver__isConstructorReturnType(node) && !(element == enclosingClass) {
 		element = nil
 	} else if rtIs[PrefixElement](element) && !this.self._isValidAsPrefix(node) {
@@ -192,7 +192,7 @@ func (this *simpleIdentifierResolverObj) _resolve1(node ASTSimpleIdentifierImpl,
 		}
 	} else if element == nil {
 		if node.Name() == "await" && this.f__resolver.EnclosingFunction() != nil {
-			LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), droppedDiagnostic.At(node))
+			LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), UndefinedIdentifierAwait.At(node))
 		} else if !shouldIgnoreUndefinedIdentifier(this.f__resolver.LibraryFragment(), node) {
 			LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), UndefinedIdentifier.WithArguments()(node.Name()).At(node))
 		}

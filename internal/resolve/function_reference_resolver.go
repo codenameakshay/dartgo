@@ -181,7 +181,7 @@ func (this *functionReferenceResolverObj) _resolve(name *string, node FunctionRe
 		}
 	} else {
 		if this.f__resolver.IsConstructorTearoffsEnabled() {
-			LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), droppedDiagnostic.At(node.Function().(ASTExpressionImpl)))
+			LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), DisallowedTypeInstantiationExpression.At(node.Function().(ASTExpressionImpl)))
 			recordStaticType(node, InvalidTypeImpl_instance, this.f__resolver)
 		} else if rtIs[DynamicType](rawType) {
 			recordStaticType(node, DynamicTypeImpl_instance, this.f__resolver)
@@ -213,7 +213,7 @@ func (this *functionReferenceResolverObj) _resolveDirectTypeLiteral(node Functio
 
 func (this *functionReferenceResolverObj) _resolveDisallowedExpression(node FunctionReferenceImpl, rawType DartType) {
 	if this.f__resolver.IsConstructorTearoffsEnabled() {
-		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), droppedDiagnostic.At(node.Function().(ASTExpressionImpl)))
+		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), DisallowedTypeInstantiationExpression.At(node.Function().(ASTExpressionImpl)))
 	}
 	this.self._resolve(nil, node, rawType, InvocationTargetFunctionTypedExpression_orNull(rawType))
 }
@@ -227,10 +227,10 @@ func (this *functionReferenceResolverObj) _resolveExtensionOverride(node Functio
 		return
 	}
 	if member.IsStatic() {
-		LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), droppedDiagnostic.At(function.PropertyName()))
+		LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), ExtensionOverrideAccessToStaticMember.At(function.PropertyName()))
 	}
 	if function.IsCascaded() {
-		LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), droppedDiagnostic.At(override.Name()))
+		LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), ExtensionOverrideWithCascade.At(override.Name()))
 	}
 	if rtIs[PropertyAccessorElement](member) {
 		this.self._resolve(nil, node, member.ReturnType().(TypeImpl), NewInvocationTargetExecutableElement(member))
@@ -260,7 +260,7 @@ func (this *functionReferenceResolverObj) _resolvePrefixedIdentifierFunction(nod
 		return
 	}
 	if rtIs[DynamicTypeImpl](propertyType) {
-		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), droppedDiagnostic.At(function))
+		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), GenericMethodTypeInstantiationOnDynamic.At(function))
 		recordStaticType(node, InvalidTypeImpl_instance, this.f__resolver)
 		return
 	}
@@ -291,7 +291,7 @@ func (this *functionReferenceResolverObj) _resolvePrefixedIdentifierFunction(nod
 			}
 		}
 	}
-	LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), droppedDiagnostic.At(function.Identifier()))
+	LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), DisallowedTypeInstantiationExpression.At(function.Identifier()))
 	recordStaticType(node, InvalidTypeImpl_instance, this.f__resolver)
 }
 
@@ -325,7 +325,7 @@ func (this *functionReferenceResolverObj) _resolvePropertyAccessFunction(node Fu
 	} else {
 		var targetType TypeImpl = rtAsNil[TypeImpl](target.StaticType())
 		if rtIs[DynamicType](targetType) {
-			LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), droppedDiagnostic.At(node))
+			LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), GenericMethodTypeInstantiationOnDynamic.At(node))
 			recordStaticType(node, InvalidTypeImpl_instance, this.f__resolver)
 			return
 		} else if rtIs[InvalidType](targetType) {
@@ -338,7 +338,7 @@ func (this *functionReferenceResolverObj) _resolvePropertyAccessFunction(node Fu
 			this.self._resolve(rtPtr(function.PropertyName().Name()), node, functionType.(FunctionTypeImpl), NewInvocationTargetFunctionTypedExpression(functionType.(FunctionTypeImpl)))
 			return
 		} else if functionType != nil {
-			LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), droppedDiagnostic.At(function.PropertyName()))
+			LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), DisallowedTypeInstantiationExpression.At(function.PropertyName()))
 		}
 		recordStaticType(node, InvalidTypeImpl_instance, this.f__resolver)
 		return

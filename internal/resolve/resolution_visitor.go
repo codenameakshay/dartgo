@@ -293,14 +293,14 @@ func (this *resolutionVisitorObj) VisitAssignedVariablePattern(node AssignedVari
 				var element InternalExecutableElement = enclosingInterfaceElement.InheritanceManager().GetMember(enclosingInterfaceElement, NewName_forLibrary(this.f__libraryElement, name).ForSetter(), false, -1, false)
 				if element != nil {
 					node.SetElement(element)
-					LiterateDiagnosticReporter_report(this.f__diagnosticReporter, droppedDiagnostic.At(node.Name()))
+					LiterateDiagnosticReporter_report(this.f__diagnosticReporter, PatternAssignmentNotLocalVariable.At(node.Name()))
 					return
 				}
 			}
 		}
 		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, UndefinedIdentifier.WithArguments()(name).At(node.Name()))
 	} else if !(rtIs[LocalVariableElement](element) || rtIs[FormalParameterElement](element)) {
-		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, droppedDiagnostic.At(node.Name()))
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, PatternAssignmentNotLocalVariable.At(node.Name()))
 	}
 }
 
@@ -681,7 +681,7 @@ func (this *resolutionVisitorObj) VisitInstanceCreationExpression(node InstanceC
 	var newNode ASTAstNode = this.f__astRewriter.InstanceCreationExpression(this.self.NameScope(), node, this.f__scopeContext.EnclosingInstanceElement(), this.f__libraryElement)
 	if newNode != node {
 		if rtAsNil[TypeArgumentListImpl](node.ConstructorName().Type().TypeArguments()) != nil && rtIs[MethodInvocation](newNode) && rtIs[FunctionReference](newNode.(MethodInvocation).Target()) && !this.f__libraryElement.FeatureSet().IsEnabled(Feature_constructor_tearoffs) {
-			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, droppedDiagnostic.At(node))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, SdkVersionConstructorTearoffs.At(node))
 		}
 		newNode.Accept(this.self)
 		return
@@ -861,7 +861,7 @@ func (this *resolutionVisitorObj) VisitSimpleIdentifier(node ASTSimpleIdentifier
 		if node.InSetterContext() {
 			this.f__localVariableInfo.AddPotentiallyMutated(element.(PromotableElementImpl))
 			if rtIs[PatternVariableElementImpl](element.(PromotableElementImpl)) && element.(PatternVariableElementImpl).IsVisitingWhenClause() {
-				LiterateDiagnosticReporter_report(this.f__diagnosticReporter, droppedDiagnostic.At(node))
+				LiterateDiagnosticReporter_report(this.f__diagnosticReporter, PatternVariableAssignmentInsideGuard.At(node))
 			}
 		}
 	}
@@ -1070,7 +1070,7 @@ func (this *resolutionVisitorObj) _lookupBreakOrContinueTarget(parentNode ASTAst
 		}
 		var node ASTAstNode = definingScope.Node()
 		if isContinue && !(rtIs[DoStatement](node)) && !(rtIs[ForStatement](node)) && !(rtIs[SwitchMember](node)) && !(rtIs[WhileStatement](node)) {
-			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, droppedDiagnostic.At(parentNode))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, ContinueLabelInvalid.At(parentNode))
 		}
 		return node
 	}

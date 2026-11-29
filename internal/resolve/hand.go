@@ -61,12 +61,12 @@ type DiagnosticWithoutArguments = *diagnostic.Code
 
 type DiagnosticWithArguments[F any] = *diagnostic.CodeWithArguments[F]
 
-type DiagnosticListener interface{}
+type DiagnosticListener = *diagnostic.Listener
 
 var DiagnosticListener_nullListener DiagnosticListener
 
 func NewDiagnosticReporter(listener DiagnosticListener, source Source) DiagnosticReporter {
-	return diagnostic.NewSourceReporter(source)
+	return diagnostic.NewListenerReporter(listener, source)
 }
 
 type DiagnosticMessageImpl = DiagnosticMessage

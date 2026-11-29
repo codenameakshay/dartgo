@@ -260,13 +260,11 @@ type Source interface {
 	Uri() string
 }
 
-// Reporter records diagnostics in report order (DiagnosticReporter with a
-// recording listener). A nil reporter drops everything.
-type Reporter struct {
+// Listener records diagnostics once each in report order (RecordingDiagnosticListener:
+// the analyzer keeps them in a set, so an equal one is not recorded twice).
+type Listener struct {
 	Diagnostics []*Diagnostic
-	source      Source
 	seen        map[diagnosticKey]bool
-	lockLevel   int
 }
 
 type diagnosticKey struct {
@@ -275,10 +273,38 @@ type diagnosticKey struct {
 	message        string
 }
 
-func NewReporter() *Reporter { return &Reporter{} }
+func (l *Listener) OnDiagnostic(d *Diagnostic) {
+	if l.seen == nil {
+		l.seen = map[diagnosticKey]bool{}
+	}
+	k := diagnosticKey{d.Code, d.Offset, d.Length, d.Message}
+	if l.seen[k] {
+		return
+	}
+	l.seen[k] = true
+	l.Diagnostics = append(l.Diagnostics, d)
+}
 
-// NewSourceReporter reports against source.
-func NewSourceReporter(source Source) *Reporter { return &Reporter{source: source} }
+// Reporter is the analyzer's DiagnosticReporter: it creates diagnostics and
+// passes them to its listener. A nil reporter or listener drops everything.
+type Reporter struct {
+	*Listener
+	source    Source
+	lockLevel int
+}
+
+// NewReporter records into a listener of its own.
+func NewReporter() *Reporter { return &Reporter{Listener: &Listener{}} }
+
+// NewSourceReporter reports against source into a listener of its own.
+func NewSourceReporter(source Source) *Reporter {
+	return &Reporter{Listener: &Listener{}, source: source}
+}
+
+// NewListenerReporter reports against source into listener, which reporters may share.
+func NewListenerReporter(listener *Listener, source Source) *Reporter {
+	return &Reporter{Listener: listener, source: source}
+}
 
 func (r *Reporter) Source() Source {
 	if r == nil {
@@ -337,7 +363,7 @@ func (r *Reporter) ReportCode(code *Code, offset, length int, args []any) {
 func (r *Reporter) create(code *Code, offset, length int, args []any, messages []DiagnosticMessage) *Diagnostic {
 	args = append([]any(nil), args...)
 	messages = append([]DiagnosticMessage(nil), messages...)
-	if ConvertTypeNames != nil {
+	if ConvertTypeNames != nil && r.records() {
 		messages = append(messages, ConvertTypeNames(args)...)
 	}
 	d := &Diagnostic{Code: code, Offset: offset, Length: length, Message: Format(code.Problem, args), ContextMessages: messages}
@@ -348,19 +374,11 @@ func (r *Reporter) create(code *Code, offset, length int, args []any, messages [
 	return d
 }
 
-// ReportError records d unless the reporter is locked or d was recorded already.
+func (r *Reporter) records() bool { return r != nil && r.Listener != nil && r.lockLevel == 0 }
+
+// ReportError passes d to the listener unless the reporter is locked.
 func (r *Reporter) ReportError(d *Diagnostic) {
-	if r == nil || r.lockLevel != 0 {
-		return
+	if r.records() {
+		r.OnDiagnostic(d)
 	}
-	// The analyzer records diagnostics in a set: an equal one is not recorded twice.
-	if r.seen == nil {
-		r.seen = map[diagnosticKey]bool{}
-	}
-	k := diagnosticKey{d.Code, d.Offset, d.Length, d.Message}
-	if r.seen[k] {
-		return
-	}
-	r.seen[k] = true
-	r.Diagnostics = append(r.Diagnostics, d)
 }

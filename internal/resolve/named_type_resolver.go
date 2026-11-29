@@ -405,13 +405,13 @@ func (this *namedTypeResolverObj) _verifyNullability(node ASTNamedType, type_ Ty
 		if type_.NullabilitySuffix() == NullabilitySuffix_question {
 			var parent ASTAstNode = node.Parent()
 			if rtIs[ExtendsClause](parent) || rtIs[ClassTypeAlias](parent) {
-				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, droppedDiagnostic.At(node))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, NullableTypeInExtendsClause.At(node))
 			} else if rtIs[ImplementsClause](parent) {
-				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, droppedDiagnostic.At(node))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, NullableTypeInImplementsClause.At(node))
 			} else if rtIs[MixinOnClause](parent) {
-				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, droppedDiagnostic.At(node))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, NullableTypeInOnClause.At(node))
 			} else if rtIs[WithClause](parent) {
-				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, droppedDiagnostic.At(node))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, NullableTypeInWithClause.At(node))
 			}
 			return type_.WithNullability(NullabilitySuffix_none)
 		}
@@ -426,9 +426,9 @@ func (this *namedTypeResolverObj) _verifyTypeAliasForContext(node ASTNamedType, 
 			var errorRange SourceRange = _ErrorHelper__getErrorRange(node, false)
 			var constructorUsage ASTAstNode = parent.(ConstructorName).Parent()
 			if rtIs[InstanceCreationExpression](constructorUsage) {
-				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, droppedDiagnostic.AtOffset(errorRange.Length(), errorRange.Offset()))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, InstantiateTypeAliasExpandsToTypeParameter.AtOffset(errorRange.Length(), errorRange.Offset()))
 			} else if rtIs[ConstructorDeclaration](constructorUsage) && constructorUsage.(ConstructorDeclaration).RedirectedConstructor() == parent.(ConstructorName) {
-				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, droppedDiagnostic.AtOffset(errorRange.Length(), errorRange.Offset()))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, RedirectToTypeAliasExpandsToTypeParameter.AtOffset(errorRange.Length(), errorRange.Offset()))
 			} else {
 				panic(rtStr(rtTypeOf(constructorUsage)))
 			}
@@ -584,7 +584,7 @@ func (this *_errorHelperObj) ReportNullOrNonTypeElement(node ASTNamedType, eleme
 		return
 	}
 	if node.ImportPrefix() == nil && node.Name().Lexeme() == "await" {
-		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, droppedDiagnostic.At(node))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, UndefinedIdentifierAwait.At(node))
 		return
 	}
 	var errorRange SourceRange = _ErrorHelper__getErrorRange(node, false)

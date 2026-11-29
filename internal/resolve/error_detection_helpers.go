@@ -81,7 +81,7 @@ func (this *errorDetectionHelpersObj) CheckForAssignableExpressionAtType(express
 		if rtIs[RecordTypeImpl](expectedStaticType) && len(expectedStaticType.(RecordTypeImpl).PositionalFields()) == 1 && !(rtIs[RecordType](actualStaticType)) && rtIs[ParenthesizedExpression](expression) {
 			var field RecordTypePositionalFieldImpl = rtFirst(rtConvSlice[RecordTypePositionalFieldImpl, RecordTypePositionalField](expectedStaticType.(RecordTypeImpl).PositionalFields()))
 			if this.self.TypeSystem().IsAssignableTo(field.Type().(TypeImpl), actualStaticType, this.self.StrictCasts()) {
-				LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), droppedDiagnostic.At(expression.(ParenthesizedExpression)))
+				LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), RecordLiteralOnePositionalNoTrailingCommaByType.At(expression.(ParenthesizedExpression)))
 				return
 			}
 		}
@@ -124,9 +124,9 @@ func (this *errorDetectionHelpersObj) CheckForUseOfVoidResult(expression ASTExpr
 	}
 	if rtIs[MethodInvocation](expression) {
 		var methodName ASTSimpleIdentifier = expression.(MethodInvocation).MethodName()
-		LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), droppedDiagnostic.At(methodName))
+		LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), UseOfVoidResult.At(methodName))
 	} else {
-		LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), droppedDiagnostic.At(expression))
+		LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), UseOfVoidResult.At(expression))
 	}
 	return true
 }

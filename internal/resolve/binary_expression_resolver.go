@@ -340,7 +340,7 @@ func (this *binaryExpressionResolverObj) _resolveUserDefinableElement(node Binar
 	}
 	var leftType TypeImpl = ExpressionImplExtension_typeOrThrow(leftOperand)
 	if leftType == NeverTypeImpl_instance {
-		LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), droppedDiagnostic.At(leftOperand))
+		LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), ReceiverOfTypeNever.At(leftOperand))
 		return
 	}
 	if promoteLeftTypeToNonNull {
