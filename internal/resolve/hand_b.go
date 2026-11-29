@@ -77,21 +77,89 @@ func invocationFunction(n ast.Node) ast.Expression {
 
 // argumentCorrespondingParameter is ArgumentImpl.correspondingParameter.
 func argumentCorrespondingParameter(argument ast.Argument) InternalFormalParameterElement {
-	list, ok := argument.Parent().(*ast.ArgumentList)
-	if !ok {
-		return nil
-	}
-	ps := list.CorrespondingStaticParameters()
-	args := list.Arguments().Slice()
-	if ps == nil || len(ps) != len(args) {
-		return nil
-	}
-	for i, a := range args {
-		if a == argument {
-			return ps[i]
+	switch parent := argument.Parent().(type) {
+	case *ast.ArgumentList:
+		ps := parent.CorrespondingStaticParameters()
+		args := parent.Arguments().Slice()
+		if ps == nil || len(ps) != len(args) {
+			return nil
+		}
+		for i, a := range args {
+			if a == argument {
+				return ps[i]
+			}
+		}
+	case *ast.IndexExpression:
+		if ast.Node(parent.Index()) != ast.Node(argument) {
+			return nil
+		}
+		var element Element
+		if parent.Element() != nil {
+			element = parent.Element()
+		}
+		if c, ok := parent.Parent().(interface {
+			WriteElement() Element
+			ReadElement() Element
+		}); ok {
+			element = c.WriteElement()
+			if element == nil {
+				element = c.ReadElement()
+			}
+		}
+		return firstParameter(element, 0)
+	case *ast.BinaryExpression:
+		if ast.Node(parent.RightOperand()) != ast.Node(argument) || parent.StaticInvokeType() == nil {
+			return nil
+		}
+		if ps := parent.StaticInvokeType().FormalParameters(); len(ps) > 0 {
+			p, _ := ps[0].(InternalFormalParameterElement)
+			return p
+		}
+	case *ast.AssignmentExpression:
+		if ast.Node(parent.RightHandSide()) != ast.Node(argument) {
+			return nil
+		}
+		var element Element
+		if parent.Operator().Type != scanner.TokenTypeEq {
+			if parent.Element() != nil {
+				element = parent.Element()
+			}
+		} else {
+			element = parent.WriteElement()
+		}
+		if parent.Operator().Type == scanner.TokenTypeEq {
+			if _, ok := parent.LeftHandSide().(*ast.IndexExpression); ok {
+				if e, ok := element.(ExecutableElement); ok && e != nil && len(e.FormalParameters()) != 2 {
+					return nil
+				}
+				return firstParameter(element, 1)
+			}
+		}
+		return firstParameter(element, 0)
+	case *ast.PrefixExpression:
+		if parent.Element() != nil {
+			return firstParameter(parent.Element(), 0)
+		}
+	case *ast.PostfixExpression:
+		if parent.Element() != nil {
+			return firstParameter(parent.Element(), 0)
 		}
 	}
 	return nil
+}
+
+// firstParameter is element.formalParameters[i] when element is executable and has one.
+func firstParameter(element Element, i int) InternalFormalParameterElement {
+	e, ok := element.(ExecutableElement)
+	if !ok || e == nil {
+		return nil
+	}
+	ps := e.FormalParameters()
+	if len(ps) <= i {
+		return nil
+	}
+	p, _ := ps[i].(InternalFormalParameterElement)
+	return p
 }
 
 // typesOrThrow is typeArguments.map((a) => a.typeOrThrow).toList().

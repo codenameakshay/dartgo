@@ -471,9 +471,9 @@ func (this *typedLiteralResolverObj) _inferSetOrMapLiteralType(inferrer GenericI
 	if inferrer != nil {
 	}
 	if mustBeAMap && mustBeASet {
-		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, droppedDiagnostic.At(literal))
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, AmbiguousSetOrMapLiteralBoth.At(literal))
 	} else {
-		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, droppedDiagnostic.At(literal))
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, AmbiguousSetOrMapLiteralEither.At(literal))
 	}
 	return this.f__typeProvider.DynamicType().(TypeImpl)
 }

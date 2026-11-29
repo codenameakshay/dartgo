@@ -12,8 +12,6 @@ import (
 // Methods of the analyzer's AST classes that call back into the resolver
 // (ast.dart); postgen.py turns node.m(args) into m(node, args).
 
-var droppedDiagnostic = DiagnosticWithoutArguments{Code: "unknown"}
-
 func recordStaticType(node ast.Expression, t DartType, resolver ResolverVisitor) {
 	ty, _ := t.(TypeImpl)
 	node.SetStaticType(ty)

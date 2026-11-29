@@ -5,14 +5,22 @@ import (
 
 	"github.com/codenameakshay/dartgo/internal/ast"
 	. "github.com/codenameakshay/dartgo/internal/model"
+	"github.com/codenameakshay/dartgo/internal/project"
 	"github.com/codenameakshay/dartgo/internal/resolve"
 )
 
 // analysisOptionsOf is LibraryBuilder.kind.file.analysisOptions.
-// ponytail: the linker does not read analysis_options.yaml yet, so the strict
-// modes are off; pass the file's options once libgraph carries them.
-func analysisOptionsOf(LibBuilder) resolve.AnalysisOptions {
-	return resolve.NewAnalysisOptions(false, false, false)
+func analysisOptionsOf(b LibBuilder) resolve.AnalysisOptions {
+	return AnalysisOptions(b.File().Options)
+}
+
+// AnalysisOptions is the part of a file's analysis options the resolver reads: the
+// strict modes of analysis_options.yaml (all off without one).
+func AnalysisOptions(o *project.Options) resolve.AnalysisOptions {
+	if o == nil {
+		return resolve.NewAnalysisOptions(false, false, false)
+	}
+	return resolve.NewAnalysisOptions(o.StrictCasts, o.StrictInference, o.StrictRawTypes)
 }
 
 func instanceElementsOf(library LibraryElementImpl) []InstanceElementImpl {

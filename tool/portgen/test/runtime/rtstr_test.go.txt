@@ -1,0 +1,79 @@
+package rt
+
+import (
+	"slices"
+	"testing"
+)
+
+func TestRtStrCollections(t *testing.T) {
+	om := rtNewOrderedMap[string, int]()
+	om.Put("b", 2)
+	om.Put("a", 1)
+	os := rtNewOrderedSet[int]()
+	os.Add(3)
+	os.Add(1)
+	hm := rtNewHashMap[int, string]()
+	hm.Put(2, "x")
+	hs := rtNewHashSet[string]()
+	hs.Add("q")
+	var nilMap *rtOrderedMap[string, int]
+	for _, c := range []struct {
+		v    any
+		want string
+	}{
+		{[]int{1, 2}, "[1, 2]"},
+		{[]string{}, "[]"},
+		{[][]int{{1}, {2, 3}}, "[[1], [2, 3]]"},
+		{map[string]struct{}{"b": {}, "a": {}}, "{a, b}"},
+		{map[int]string{2: "y", 1: "x"}, "{1: x, 2: y}"},
+		{om, "{b: 2, a: 1}"},
+		{os, "{3, 1}"},
+		{hm, "{2: x}"},
+		{hs, "{q}"},
+		{nilMap, "null"},
+	} {
+		if got := rtStr(c.v); got != c.want {
+			t.Errorf("rtStr(%#v) = %q, want %q", c.v, got, c.want)
+		}
+	}
+}
+
+func TestRtStrCycles(t *testing.T) {
+	list := make([]any, 2)
+	m := rtNewOrderedMap[string, any]()
+	m.Put("list", list)
+	list[0], list[1] = m, m
+	if got := rtStr(list); got != "[{list: [...]}, {list: [...]}]" {
+		t.Errorf("Dart string for list cycle = %q", got)
+	}
+	if got := rtStr(m); got != "{list: [{...}, {...}]}" {
+		t.Errorf("Dart string for map cycle = %q", got)
+	}
+	raw := map[string]any{}
+	raw["self"] = raw
+	if got := rtStr(raw); got != "{self: {...}}" {
+		t.Errorf("Dart string for native map cycle = %q", got)
+	}
+}
+
+func TestDartStringCodeUnitsAndPadding(t *testing.T) {
+	units := []int{0xe9, 0xd83d, 0xde00}
+	if got := rtCodeUnits("é😀"); !slices.Equal(got, units) {
+		t.Errorf("code units = %x, want %x", got, units)
+	}
+	if got := rtFromCharCodes(units); got != "é😀" {
+		t.Errorf("surrogate pair = %q, want é😀", got)
+	}
+	if got := rtFromCharCodes([]int{0x1f600}); got != "😀" {
+		t.Errorf("code point = %q, want 😀", got)
+	}
+	if got := rtPadLeft("😀", 3, "ab"); got != "ab😀" {
+		t.Fatalf("padLeft = %q, want ab😀", got)
+	}
+	if got := rtPadRight("é", 3, "xy"); got != "éxyxy" {
+		t.Errorf("padRight = %q, want éxyxy", got)
+	}
+	if got := rtPadRight("é", 3, ""); got != "é" {
+		t.Errorf("empty padding = %q, want é", got)
+	}
+}

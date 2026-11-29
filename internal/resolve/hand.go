@@ -4,6 +4,7 @@ import (
 	"reflect"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
+	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	. "github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
 	"github.com/codenameakshay/dartgo/internal/typeinfer"
@@ -32,6 +33,9 @@ var (
 	TokenType_PERIOD                 = scanner.TokenTypePeriod
 	TokenType_PLUS                   = scanner.TokenTypePlus
 	TokenType_PLUS_PLUS              = scanner.TokenTypePlusPlus
+	TokenType_QUESTION               = scanner.TokenTypeQuestion
+	TokenType_QUESTION_PERIOD        = scanner.TokenTypeQuestionPeriod
+	TokenType_QUESTION_PERIOD_PERIOD = scanner.TokenTypeQuestionPeriodPeriod
 	TokenType_QUESTION_QUESTION      = scanner.TokenTypeQuestionQuestion
 	TokenType_QUESTION_QUESTION_EQ   = scanner.TokenTypeQuestionQuestionEq
 	Keyword_FINAL                    = scanner.KeywordFinal
@@ -54,41 +58,25 @@ func isNilNode(x any) bool {
 	return v.Kind() == reflect.Pointer && v.IsNil()
 }
 
-// Diagnostics: the resolved tree does not depend on them, so codes and reports are
-// stand-ins (diag_g.go) that keep the call sites for the error-checking unit.
+// Diagnostics: the analyzer's types as the translated code names them.
 
-type DiagnosticWithoutArguments = LocatableDiagnostic
+type DiagnosticWithoutArguments = *diagnostic.Code
 
-type DiagnosticWithArguments[F any] struct {
-	Code string
-	F    F
-}
+type DiagnosticWithArguments[F any] = *diagnostic.CodeWithArguments[F]
 
-func (d DiagnosticWithArguments[F]) WithArguments() F { return d.F }
-
-type DiagnosticListener interface{}
+type DiagnosticListener = *diagnostic.Listener
 
 var DiagnosticListener_nullListener DiagnosticListener
 
-type diagnosticReporter struct {
-	DiagnosticReporterBase
-	source Source
-}
-
-func (r *diagnosticReporter) Source() Source { return r.source }
-
 func NewDiagnosticReporter(listener DiagnosticListener, source Source) DiagnosticReporter {
-	return &diagnosticReporter{source: source}
+	return diagnostic.NewListenerReporter(listener, source)
 }
 
-type DiagnosticMessage interface{}
 type DiagnosticMessageImpl = DiagnosticMessage
 
 func NewDiagnosticMessageImpl(filePath string, length int, message string, offset int, url *string) DiagnosticMessageImpl {
-	return nil
+	return DiagnosticMessage{FilePath: filePath, Length: length, Message: message, Offset: offset, URL: url}
 }
-
-func ConvertTypeNames(messageArguments []any) []DiagnosticMessage { return nil }
 
 // Linker is what AstResolver needs of the summary2 linker.
 type Linker interface {
@@ -118,6 +106,7 @@ func NewSourceRange(offset, length int) SourceRange { return SourceRange{offset,
 func (r SourceRange) Offset() int                   { return r.offset }
 func (r SourceRange) Length() int                   { return r.length }
 func (r SourceRange) End() int                      { return r.offset + r.length }
+func (r SourceRange) Contains(x int) bool           { return r.offset <= x && x < r.offset+r.length }
 
 func ConditionallyStartInferenceLogging(enabled bool) {}
 func StopInferenceLogging()                           {}

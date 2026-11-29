@@ -70,12 +70,12 @@ func (this *instanceCreationExpressionResolverObj) ResolveDotShorthand(node DotS
 			var typeArguments TypeArgumentListImpl = rtAsNil[TypeArgumentListImpl](node.TypeArguments())
 			var constructorElement ConstructorElementImpl = rtAsNil[ConstructorElementImpl](node.Element())
 			if rtIs[ClassElementImpl](contextElement) && contextElement.(ClassElementImpl).IsAbstract() && constructorElement != nil && !constructorElement.IsFactory() {
-				LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), droppedDiagnostic.At(node))
+				LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), InstantiateAbstractClass.At(node))
 			} else if typeArguments != nil {
 				LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), WrongNumberOfTypeArgumentsDotShorthandConstructor.WithArguments()(dotShorthandContextType.(InterfaceTypeImpl).Element().(InterfaceElementImpl).DisplayName(), node.ConstructorName().Name()).At(typeArguments))
 			}
 		} else {
-			LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), droppedDiagnostic.At(node))
+			LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), DotShorthandMissingContext.At(node))
 			dotShorthandContextType = InvalidTypeImpl_instance
 		}
 	}

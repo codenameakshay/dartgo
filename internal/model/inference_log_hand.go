@@ -21,38 +21,14 @@ type inferenceLogWriterIface interface {
 
 func InferenceLogWriter() inferenceLogWriterIface { return nil }
 
-// _reportInferenceFailure needs the syntax tree (parents of the error entity); the diagnostic is not reported yet.
+// ReportInferenceFailure is GenericInferrer._reportInferenceFailure, which needs
+// the syntax tree; internal/resolve sets it.
+var ReportInferenceFailure func(reporter DiagnosticReporter, errorEntity SyntacticEntity, genericMetadataIsEnabled bool)
+
 func (this *genericInferrerObj) _reportInferenceFailure(diagnosticReporter DiagnosticReporter, errorEntity SyntacticEntity, genericMetadataIsEnabled bool) {
-}
-
-type LocatableDiagnostic struct{ Code, Message string }
-
-func (d LocatableDiagnostic) At(entity SyntacticEntity) Diagnostic {
-	return reportedDiagnostic{LocatableDiagnostic: d, Entity: entity}
-}
-
-type reportedDiagnostic struct {
-	LocatableDiagnostic
-	Entity SyntacticEntity
-}
-
-type couldNotInferCode struct{}
-
-var CouldNotInfer couldNotInferCode
-
-func (couldNotInferCode) WithArguments() func(string, string) LocatableDiagnostic {
-	return func(message string, name string) LocatableDiagnostic {
-		return LocatableDiagnostic{Code: "could_not_infer", Message: "Couldn't infer type parameter '" + name + "'." + message}
+	if ReportInferenceFailure != nil && diagnosticReporter != nil && errorEntity != nil {
+		ReportInferenceFailure(diagnosticReporter, errorEntity, genericMetadataIsEnabled)
 	}
-}
-
-func LiterateDiagnosticReporter_report(reporter DiagnosticReporter, d Diagnostic) Diagnostic {
-	if r, ok := reporter.(interface {
-		ReportDiagnostic(d Diagnostic)
-	}); ok {
-		r.ReportDiagnostic(d)
-	}
-	return d
 }
 
 func Max[T int | float64](a, b T) T {

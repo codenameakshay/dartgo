@@ -1,0 +1,20 @@
+#!/bin/sh
+# Regenerate internal/verify from out/portgen/verify and list the compile errors.
+#   internal/verify/build.sh        build only (out/verify-build.txt)
+#   internal/verify/build.sh gen    postgen.py, gendiag.py, fixups.py, fixerrs.py, then build
+set -eu
+export PATH=/opt/homebrew/bin:$PATH
+cd "$(dirname "$0")/../.."
+if [ "${1:-}" = gen ]; then
+  python3 internal/verify/postgen.py
+  python3 internal/verify/gendiag.py
+  python3 internal/verify/genvisit.py
+  gofmt -w internal/verify
+  python3 internal/verify/fixups.py
+  gofmt -w internal/verify
+  python3 internal/verify/fixerrs.py
+  go run ./tool/portgen/convelide internal/verify
+fi
+gofmt -w internal/verify
+go build -gcflags=-e ./internal/verify >out/verify-build.txt 2>&1 || true
+grep -c '^internal/verify' out/verify-build.txt || true

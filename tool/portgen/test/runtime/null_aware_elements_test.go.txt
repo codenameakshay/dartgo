@@ -1,0 +1,18 @@
+package rt
+
+import (
+	"slices"
+	"testing"
+)
+
+func TestNullAwareElements(t *testing.T) {
+	if got := NonnullElements(7); !slices.Equal(got, []int{7}) {
+		t.Errorf("nonnull elements = %v, want [7]", got)
+	}
+	if got := NullableElements(nil); len(got) != 0 {
+		t.Errorf("nullable elements with null = %v, want []", got)
+	}
+	if got := NullableElements(rtPtr(9)); !slices.Equal(got, []int{9}) {
+		t.Errorf("nullable elements with value = %v, want [9]", got)
+	}
+}

@@ -80,7 +80,7 @@ func (this *propertyElementResolverObj) ResolveDotShorthand(node DotShorthandPro
 			if !element.IsFactory() {
 				var enclosingElement InterfaceElementImpl = element.EnclosingElement().(InterfaceElementImpl)
 				if rtIs[ClassElementImpl](enclosingElement) && enclosingElement.(ClassElementImpl).IsAbstract() {
-					LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), droppedDiagnostic.At(node))
+					LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), TearoffOfGenerativeConstructorOfAbstractClass.At(node))
 				}
 			}
 			var elementToInfer ConstructorElementToInfer = this.f__resolver.InferenceHelper().ConstructorElementToInfer(identifier, this.f__resolver.DefiningLibrary(), context.(InterfaceTypeImpl).Element().(InterfaceElementImpl))
@@ -96,7 +96,7 @@ func (this *propertyElementResolverObj) ResolveDotShorthand(node DotShorthandPro
 		var contextElement InterfaceElementImpl = context.(InterfaceTypeImpl).Element().(InterfaceElementImpl)
 		return this.self._resolveTargetInterfaceElement(true, false, false, identifier, true, contextElement)
 	}
-	LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), droppedDiagnostic.At(node))
+	LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), DotShorthandMissingContext.At(node))
 	return NewPropertyElementResolverResult(false, nil, nil, UnknownInferredType_instance, nil, nil, nil, nil, nil)
 }
 
@@ -119,7 +119,7 @@ func (this *propertyElementResolverObj) ResolveIndexExpression(hasRead bool, has
 		return NewPropertyElementResolverResult(false, nil, nil, UnknownInferredType_instance, nil, nil, nil, nil, nil)
 	}
 	if targetType == NeverTypeImpl_instance {
-		LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), droppedDiagnostic.At(target))
+		LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), ReceiverOfTypeNever.At(target))
 		return NewPropertyElementResolverResult(false, nil, nil, UnknownInferredType_instance, nil, nil, nil, nil, nil)
 	}
 	if node.IsNullAware() {
@@ -130,7 +130,7 @@ func (this *propertyElementResolverObj) ResolveIndexExpression(hasRead bool, has
 	}
 	var result ResolutionResult = this.f__resolver.TypePropertyResolver().Resolve(hasRead, hasWrite, "[]", target, nil, node.LeftBracket(), target, targetType)
 	if hasRead && result.NeedsGetterError() {
-		this.self._reportUnresolvedIndex(node, (func() DiagnosticWithArguments[func(string, DartType) LocatableDiagnostic] {
+		this.self._reportUnresolvedIndex(node, (func() DiagnosticWithArguments[func(string, any) LocatableDiagnostic] {
 			if rtIs[SuperExpression](target) {
 				return UndefinedSuperOperator
 			}
@@ -138,7 +138,7 @@ func (this *propertyElementResolverObj) ResolveIndexExpression(hasRead bool, has
 		}()).WithArguments()("[]", targetType))
 	}
 	if hasWrite && result.NeedsSetterError() {
-		this.self._reportUnresolvedIndex(node, (func() DiagnosticWithArguments[func(string, DartType) LocatableDiagnostic] {
+		this.self._reportUnresolvedIndex(node, (func() DiagnosticWithArguments[func(string, any) LocatableDiagnostic] {
 			if rtIs[SuperExpression](target) {
 				return UndefinedSuperOperator
 			}
@@ -274,7 +274,7 @@ func (this *propertyElementResolverObj) _checkForStaticAccessToInstanceMember(id
 func (this *propertyElementResolverObj) _checkForStaticMember(target ASTExpression, propertyName ASTSimpleIdentifier, element ExecutableElement) {
 	if element != nil && element.IsStatic() {
 		if rtIs[ExtensionOverride](target) {
-			LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), droppedDiagnostic.At(propertyName))
+			LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), ExtensionOverrideAccessToStaticMember.At(propertyName))
 		} else {
 			var enclosingElement Element = element.EnclosingElement()
 			if rtIs[ExtensionElement](enclosingElement) && enclosingElement.(ExtensionElement).Name() == nil {
@@ -328,7 +328,7 @@ func (this *propertyElementResolverObj) _resolve(hasRead bool, hasWrite bool, is
 		}
 	}
 	if rtIs[VoidType](targetType) {
-		LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), droppedDiagnostic.At(propertyName))
+		LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), UseOfVoidResult.At(propertyName))
 		return NewPropertyElementResolverResult(false, nil, nil, UnknownInferredType_instance, nil, nil, nil, nil, nil)
 	}
 	if isNullAware {
@@ -456,7 +456,7 @@ func (this *propertyElementResolverObj) _resolveTargetExtensionElement(extension
 
 func (this *propertyElementResolverObj) _resolveTargetExtensionOverride(hasRead bool, hasWrite bool, propertyName ASTSimpleIdentifier, target ExtensionOverrideImpl) PropertyElementResolverResult {
 	if rtIs[CascadeExpression](rtAsNil[ASTAstNodeImpl](target.Parent())) {
-		LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), droppedDiagnostic.At(target.Name()))
+		LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), ExtensionOverrideWithCascade.At(target.Name()))
 	}
 	var element ExtensionElementImpl = target.Element().(ExtensionElementImpl)
 	var memberName string = propertyName.Name()
@@ -519,7 +519,7 @@ func (this *propertyElementResolverObj) _resolveTargetInterfaceElement(hasRead b
 			if resolvingDotShorthand {
 				LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), DotShorthandUndefinedGetter.WithArguments()(propertyName.Name(), (*typeReference.Name())).At(propertyName))
 			} else {
-				var code DiagnosticWithArguments[func(string, DartType) LocatableDiagnostic] = func() DiagnosticWithArguments[func(string, DartType) LocatableDiagnostic] {
+				var code DiagnosticWithArguments[func(string, any) LocatableDiagnostic] = func() DiagnosticWithArguments[func(string, any) LocatableDiagnostic] {
 					if rtIs[EnumElement](typeReference) {
 						return UndefinedEnumConstant
 					}

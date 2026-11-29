@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Copy tool/portgen output (out/portgen/resolve/*.go.txt) into internal/resolve.
 
-Usage: python3 internal/resolve/postgen.py   (from the repo root, after tool/portgen/regen.sh resolve)
+Usage: python3 internal/resolve/postgen.py [unit]   (from the repo root, after tool/portgen/regen.sh resolve)
+With unit resolveverify (the error verifiers the resolver drives), only that unit's
+files are copied.
 The rules here are the systematic part of the port: imports, names that clash with
 the model's syntax stand-ins, super calls of the recursive visitors and the default
 context type of the resolver's visit methods. The committed files carry hand fixes
@@ -102,13 +104,18 @@ def convert(s):
 
 
 def main():
-    for name in sorted(os.listdir(OUT)):
+    out = OUT
+    if len(sys.argv) > 1:
+        out = os.path.join(ROOT, '..', '..', 'out', 'portgen', sys.argv[1])
+    for name in sorted(os.listdir(out)):
+        if out != OUT and name == 'portrt.go.txt':
+            continue
         if not name.endswith('.go.txt'):
             continue
         base = name[:-len('.go.txt')]
         if base == 'portrt':
             base = 'portrt_gen'
-        with open(os.path.join(OUT, name)) as f:
+        with open(os.path.join(out, name)) as f:
             s = f.read()
         if base == 'scope_context':
             # internal/link carries the hand-fixed port of scope_context.dart

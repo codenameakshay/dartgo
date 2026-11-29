@@ -204,13 +204,13 @@ func (this *extensionMemberResolverObj) ResolveOverride(node ExtensionOverride, 
 	var typeParameters []TypeParameterElementImpl = rtCast[TypeParameterElementImpl](rtConvSlice[TypeParameterElementImpl, TypeParameterElement](element.TypeParameters()))
 	if !ExtensionMemberResolver__isValidContext(node) {
 		if !ExtensionMemberResolver__isCascadeTarget(node) {
-			LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), droppedDiagnostic.At(node))
+			LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), ExtensionOverrideWithoutAccess.At(node))
 		}
 		setPseudoExpressionStaticType(nodeImpl, DynamicTypeImpl_instance)
 	}
 	var arguments NodeListImpl[ArgumentImpl] = node.ArgumentList().Arguments()
 	if arguments.Length() != 1 {
-		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), droppedDiagnostic.At(node.ArgumentList()))
+		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), InvalidExtensionArgumentCount.At(node.ArgumentList()))
 		nodeImpl.SetTypeArgumentTypes(rtConvSlice[DartType, TypeImpl](this.self._listOfDynamic(rtConvSlice[any, TypeParameterElementImpl](typeParameters))))
 		nodeImpl.SetExtendedType(DynamicTypeImpl_instance)
 		return
@@ -230,7 +230,7 @@ func (this *extensionMemberResolverObj) ResolveOverride(node ExtensionOverride, 
 	}()
 	this.self._checkTypeArgumentsMatchingBounds(typeParameters, rtAsNil[TypeArgumentListImpl](node.TypeArguments()), typeArgumentTypes, substitution)
 	if rtIs[VoidType](receiverType) {
-		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), droppedDiagnostic.At(receiverExpression))
+		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), UseOfVoidResult.At(receiverExpression))
 	} else if !this.self._typeSystem().IsAssignableTo(receiverType, extendedType, this.f__resolver.AnalysisOptions().StrictCasts()) {
 		var whyNotPromoted func() map[SharedTypeView]NonPromotionReason = func() func() map[SharedTypeView]NonPromotionReason {
 			if len(whyNotPromotedArguments) == 0 {

@@ -39,8 +39,15 @@ class UnitSpec {
   final Map<String, List<String>> extraFields;
   /// Getters (`Class.name`) that also get a twin returning their own list type, so callers that hold the subclass skip the covariant copy.
   final Set<String> typed;
+  /// Translate null-aware collection elements (`[?x]`); off for units whose committed output predates them.
+  final bool nullAwareElements;
+  /// Compare values of other units' classes with rtEquals (their operator == may be overridden in a subclass).
+  final bool foreignEquality;
 
-  UnitSpec(this.name, this.package, this.root, this.files, this.typeMap, this.imports, this.skip, this.install, this.outDir, this.stubsFile, this.erase, this.dry, [this.noop = const {}, this.inline = const {}, this.hand = const {}, this.suiteBase, this.extraFields = const {}, this.typed = const {}]);
+  UnitSpec(this.name, this.package, this.root, this.files, this.typeMap, this.imports, this.skip, this.install, this.outDir, this.stubsFile, this.erase, this.dry, [this.noop = const {}, this.inline = const {}, this.hand = const {}, this.suiteBase, this.extraFields = const {}, this.typed = const {}, this.nullAwareElements = false, this.foreignEquality = false]);
+
+  UnitSpec.fixture(String path)
+      : this('fixture', 'fixture', '', [SrcFile(path, null, null)], {}, {}, {}, null, '', null, {}, false, {}, {}, {}, null, {}, {}, true);
 
   factory UnitSpec.load(String path) {
     final j = jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>;
@@ -79,6 +86,8 @@ class UnitSpec {
       j['suiteBase'] as String?,
       {for (final e in (j['extraFields'] as Map<String, dynamic>? ?? {}).entries) e.key: (e.value as List).cast<String>()},
       {...?(j['typed'] as List?)?.cast<String>()},
+      j['nullAwareElements'] == true,
+      j['foreignEquality'] == true,
     );
   }
 }

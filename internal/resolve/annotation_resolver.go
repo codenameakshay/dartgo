@@ -93,7 +93,7 @@ func (this *annotationResolverObj) _classGetter(node ASTAnnotationImpl, classEle
 		this.self._propertyAccessorElement(node, getterName, getter.(PropertyAccessorElement), whyNotPromotedArguments)
 		this.self._resolveAnnotationElementGetter(node, getter.(PropertyAccessorElement))
 	} else if !(rtIs[ConstructorElement](getter)) {
-		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), droppedDiagnostic.At(node))
+		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), InvalidAnnotation.At(node))
 	}
 	this.self._visitArguments(node, whyNotPromotedArguments, this.f__resolver.InferenceHelper().DataForTesting())
 }
@@ -104,7 +104,7 @@ func (this *annotationResolverObj) _constructorInvocation(node ASTAnnotationImpl
 	}
 	node.SetElement(constructorElement)
 	if constructorElement == nil {
-		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), droppedDiagnostic.At(node))
+		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), InvalidAnnotation.At(node))
 		NewAnnotationInferrer(argumentList, constructorName, UnknownInferredType_instance, node, this.f__resolver, nil, whyNotPromotedArguments).ResolveFull()
 		return
 	}
@@ -126,14 +126,14 @@ func (this *annotationResolverObj) _extensionGetter(node ASTAnnotationImpl, exte
 		this.self._propertyAccessorElement(node, getterName, getter.(PropertyAccessorElement), whyNotPromotedArguments)
 		this.self._resolveAnnotationElementGetter(node, getter.(PropertyAccessorElement))
 	} else {
-		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), droppedDiagnostic.At(node))
+		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), InvalidAnnotation.At(node))
 	}
 	this.self._visitArguments(node, whyNotPromotedArguments, this.f__resolver.InferenceHelper().DataForTesting())
 }
 
 func (this *annotationResolverObj) _localVariable(node ASTAnnotationImpl, element VariableElement, whyNotPromotedArguments []func() map[SharedTypeView]NonPromotionReason) {
 	if !element.IsConst() || rtAsNil[ArgumentListImpl](node.Arguments()) != nil {
-		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), droppedDiagnostic.At(node))
+		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), InvalidAnnotation.At(node))
 	}
 	this.self._visitArguments(node, whyNotPromotedArguments, this.f__resolver.InferenceHelper().DataForTesting())
 }
@@ -233,13 +233,13 @@ func (this *annotationResolverObj) _resolve(node ASTAnnotationImpl, whyNotPromot
 		this.self._localVariable(node, element1.(VariableElement), whyNotPromotedArguments)
 		return
 	}
-	LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), droppedDiagnostic.At(node))
+	LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), InvalidAnnotation.At(node))
 	this.self._visitArguments(node, whyNotPromotedArguments, this.f__resolver.InferenceHelper().DataForTesting())
 }
 
 func (this *annotationResolverObj) _resolveAnnotationElementGetter(annotation ASTAnnotation, accessorElement PropertyAccessorElement) {
 	if accessorElement.IsOriginDeclaration() || !accessorElement.Variable().IsConst() || annotation.Arguments() != nil {
-		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), droppedDiagnostic.At(annotation))
+		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), InvalidAnnotation.At(annotation))
 	}
 }
 
@@ -272,7 +272,7 @@ func (this *annotationResolverObj) _typeAliasGetter(node ASTAnnotationImpl, type
 		this.self._propertyAccessorElement(node, getterName, getter.(PropertyAccessorElement), whyNotPromotedArguments)
 		this.self._resolveAnnotationElementGetter(node, getter.(PropertyAccessorElement))
 	} else if !(rtIs[ConstructorElement](getter)) {
-		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), droppedDiagnostic.At(node))
+		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), InvalidAnnotation.At(node))
 	}
 	this.self._visitArguments(node, whyNotPromotedArguments, this.f__resolver.InferenceHelper().DataForTesting())
 }
