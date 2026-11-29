@@ -1034,7 +1034,7 @@ func (m *rtHashMap[K, V]) PutIfAbsent(k K, f func() V) V {
 		return m.ents[i].v
 	}
 	v := f()
-	m.putH(k, h, v)
+	m.Put(k, v)
 	return v
 }
 
