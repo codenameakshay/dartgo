@@ -255,3 +255,32 @@ void f(E e) {
 		t.Fatalf("want SDK-formatted case expressions:\n%s", got.String())
 	}
 }
+
+func TestFirstRequestedUnitSelectsLibraryRules(t *testing.T) {
+	sdk := dartSDK("")
+	if sdk == "" {
+		t.Skip("no Dart SDK")
+	}
+	dir := writeDiagsFixture(t, map[string]string{
+		"analysis_options.yaml":        "linter:\n  rules: [avoid_print]\n",
+		"nested/analysis_options.yaml": "linter:\n  rules: [avoid_empty_else]\n",
+		"a.dart":                       "part 'nested/b.dart';\nvoid a(bool x) { if (x) {} else ; print(0); }",
+		"nested/b.dart":                "part of '../a.dart';\nvoid b(bool x) { if (x) {} else ; print(0); }",
+		"nested/c.dart":                "part of '../z.dart';\nvoid c(bool x) { if (x) {} else ; print(0); }",
+		"z.dart":                       "part 'nested/c.dart';\nvoid z(bool x) { if (x) {} else ; print(0); }",
+	})
+	var got bytes.Buffer
+	if err := runDiags(&got, "dump", dir, sdk, nil, ""); err != nil {
+		t.Fatal(err)
+	}
+	var codes []string
+	for line := range strings.SplitSeq(got.String(), "\n") {
+		if columns := strings.Split(line, "\t"); len(columns) >= 4 {
+			codes = append(codes, columns[0]+":"+columns[3])
+		}
+	}
+	want := []string{"$ROOT/a.dart:avoid_print", "$ROOT/nested/b.dart:avoid_print", "$ROOT/nested/c.dart:avoid_empty_else", "$ROOT/z.dart:avoid_empty_else"}
+	if !slices.Equal(codes, want) {
+		t.Fatalf("got %v, want %v", codes, want)
+	}
+}

@@ -62,11 +62,12 @@ func (s *diagsSession) analyze(dr diagsRoot, timing io.Writer) (map[string]*diag
 	loaded := diagsPhase(timing, "load", root)
 	g.Discover(analyzed)
 	var libs []*libgraph.File
-	seen := map[*libgraph.File]bool{}
+	// The SDK analyzes a whole library with the first requested file's options.
+	options := map[*libgraph.File]*project.Options{}
 	for _, path := range analyzed {
 		lib := g.AnalysisLibraryOf(g.Add(path))
-		if !seen[lib] {
-			seen[lib] = true
+		if _, seen := options[lib]; !seen {
+			options[lib] = g.Ctx.OptionsFor(path)
 			libs = append(libs, lib)
 		}
 	}
@@ -92,7 +93,7 @@ func (s *diagsSession) analyze(dr diagsRoot, timing io.Writer) (map[string]*diag
 	}
 	results := make([]result, len(libs))
 	analyzeIndependentLibraries(libs, func(i int) {
-		results[i].files, results[i].err = s.analyzeLibrary(g, res, libs[i])
+		results[i].files, results[i].err = s.analyzeLibrary(g, res, libs[i], options[libs[i]])
 	})
 	out := map[string]*diagsFile{}
 	var failures []error
@@ -108,9 +109,9 @@ func (s *diagsSession) analyze(dr diagsRoot, timing io.Writer) (map[string]*diag
 	return out, errors.Join(failures...)
 }
 
-func (s *diagsSession) analyzeLibrary(g *libgraph.Graph, res *link.Result, lib *libgraph.File) ([]*diagsFile, error) {
+func (s *diagsSession) analyzeLibrary(g *libgraph.Graph, res *link.Result, lib *libgraph.File, options *project.Options) ([]*diagsFile, error) {
 	files := libgraph.FileKinds(lib)
-	analysis := &libanalyzer.Library{Options: diagsOptions{g.Ctx.OptionsFor(lib.Path)}}
+	analysis := &libanalyzer.Library{Options: diagsOptions{options}}
 	s.packages.Attach(analysis)
 	for _, f := range files {
 		p := diagsParse(f)
