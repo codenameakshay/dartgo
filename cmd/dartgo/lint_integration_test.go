@@ -455,3 +455,8 @@ void f(E e) { switch (e) {} }
 		t.Fatal(got.String())
 	}
 }
+
+func TestDocHTMLUsesDartASCIICaseFolding(t *testing.T) {
+	const src = "/// <K> <aſide> <Custom> <ſunknown> <ASIDE> </STRONG>\nvoid f() {}"
+	checkLintOffsets(t, "unintended_html_in_doc_comment", src, 8, 16)
+}
