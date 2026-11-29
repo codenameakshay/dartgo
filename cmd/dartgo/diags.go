@@ -5,6 +5,7 @@ import (
 	"cmp"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -69,10 +70,7 @@ func diagsMain(args []string) int {
 		return 64
 	}
 	out := bufio.NewWriterSize(os.Stdout, 1<<16)
-	err := runDiags(out, positional[0], positional[1], sdk, declared, only)
-	if err == nil {
-		err = out.Flush()
-	}
+	err := errors.Join(runDiags(out, positional[0], positional[1], sdk, declared, only), out.Flush())
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "dartgo diags:", err)
 		return 1
@@ -106,6 +104,7 @@ func runDiags(w io.Writer, mode, target, sdk string, declared map[string]string,
 		return scrub(path)
 	}
 	var final []finalItem
+	var failures []error
 	for _, dr := range locateDiags(root, onlyPath, sdk, declared, mode == "final") {
 		if mode == "final" {
 			final = append(final, yamlFinalItems(dr, rel)...)
@@ -113,13 +112,16 @@ func runDiags(w io.Writer, mode, target, sdk string, declared map[string]string,
 		if len(dr.analyzed) == 0 {
 			continue
 		}
-		results, err := diagsGraph(shared, libgraph.New(dr.ctx), dr.analyzed)
-		if err != nil {
-			return fmt.Errorf("%s: %w", dr.cr.Root, err)
+		results, graphErr := diagsGraph(shared, libgraph.New(dr.ctx), dr.analyzed)
+		if graphErr != nil {
+			failures = append(failures, fmt.Errorf("%s: %w", dr.cr.Root, graphErr))
 		}
 		for _, path := range dr.analyzed {
 			r := results[path]
 			if r == nil {
+				if graphErr != nil {
+					continue
+				}
 				r = &diagsFile{path: path}
 			}
 			if mode == "final" {
@@ -147,9 +149,9 @@ func runDiags(w io.Writer, mode, target, sdk string, declared map[string]string,
 		}
 	}
 	if mode == "final" {
-		return writeFinal(w, final)
+		failures = append(failures, writeFinal(w, final))
 	}
-	return nil
+	return errors.Join(failures...)
 }
 
 // diagsRoot is one analysis context and its analyzed Dart and YAML files.
@@ -204,7 +206,7 @@ func diagsDump(path string, ds []*diagnostic.Diagnostic, scrub func(string) stri
 	ds = slices.Clone(ds)
 	slices.SortStableFunc(ds, func(a, b *diagnostic.Diagnostic) int {
 		return cmp.Or(cmp.Compare(a.Offset, b.Offset), cmp.Compare(a.Length, b.Length),
-			strings.Compare(a.Code.Unique(), b.Code.Unique()), strings.Compare(a.Message, b.Message))
+			project.CompareDartStrings(a.Code.Unique(), b.Code.Unique()), project.CompareDartStrings(a.Message, b.Message))
 	})
 	var b strings.Builder
 	for _, d := range ds {

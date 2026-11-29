@@ -1,7 +1,7 @@
 package main
 
 import (
-	"sort"
+	"slices"
 	"strconv"
 	"strings"
 
@@ -9,6 +9,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/constant"
 	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/oracleprint"
+	"github.com/codenameakshay/dartgo/internal/project"
 	"github.com/codenameakshay/dartgo/internal/tosource"
 )
 
@@ -158,7 +159,7 @@ func (p *dartObjectPrinter) writeState(t model.TypeImpl, state constant.Instance
 		p.sink.WithIndent(func() {
 			fields := state.Fields()
 			keys := fields.Keys()
-			sort.Strings(keys)
+			slices.SortFunc(keys, project.CompareDartStrings)
 			for _, k := range keys {
 				p.sink.WriteIndent()
 				p.sink.Write(k + ": ")
@@ -209,7 +210,7 @@ func (p *dartObjectPrinter) writeState(t model.TypeImpl, state constant.Instance
 				p.sink.WritelnWithIndent("namedFields")
 				p.sink.WithIndent(func() {
 					keys := named.Keys()
-					sort.Strings(keys)
+					slices.SortFunc(keys, project.CompareDartStrings)
 					for _, k := range keys {
 						p.sink.WriteIndent()
 						p.sink.Write(k + ": ")

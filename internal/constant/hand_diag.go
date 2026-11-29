@@ -68,7 +68,7 @@ func elementDiagnosticRange(e Element) diagnostic.Range {
 		offset = *o
 	}
 	if n := location.Name(); n != nil {
-		length = len(*n)
+		length = rtUTF16Length(*n)
 	}
 	return sourceRange{offset, length}
 }

@@ -317,10 +317,16 @@ extension SemExpr on Sem {
       return forHead(x.forLoopParts, collectionElement(x.body, add, addAll, elT, valT, addPair: addPair));
     }
     if (x is NullAwareElement && spec.nullAwareElements) {
+      if (strip(x.value) is NullLiteral) return '';
+      final valueType = x.value.staticType;
+      if (valueType != null && !isNullable(valueType) && !isNullType(valueType) &&
+          valueType is! DynamicType && valueType is! TypeParameterType && valueType is! InvalidType) {
+        return '${add(exprAs(x.value, elT))}\n';
+      }
       final t = fresh('_n');
-      final gv = goType(x.value.staticType);
+      final gv = goType(valueType);
       final ge = goType(elT);
-      return 'if $t := ${expr(x.value)}; $t != nil {\n${add(gv == '*$ge' ? '*$t' : t)}\n}\n';
+      return 'if $t := ${expr(x.value)}; ${nilCheckable(t, valueType)} != nil {\n${add(gv == '*$ge' ? '*$t' : t)}\n}\n';
     }
     todo('collection', '${x.runtimeType}');
     return '/*${x.runtimeType}*/\n';

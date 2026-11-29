@@ -1,12 +1,14 @@
 package verify
 
 import (
-	"github.com/codenameakshay/dartgo/internal/features"
 	"math/big"
+	"regexp"
 	"strconv"
 	"strings"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
+	"github.com/codenameakshay/dartgo/internal/features"
+	"github.com/codenameakshay/dartgo/internal/libanalyzer"
 	. "github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
@@ -80,12 +82,7 @@ type LanguageVersionToken = *scanner.Token
 
 // languageVersionToken is the `// @dart = x.y` comment of a unit, nil without one.
 func languageVersionToken(unit *ast.CompilationUnit) *scanner.Token {
-	for c := unit.BeginToken().PrecedingComments(); c != nil; c = c.Next {
-		if c.IsLanguageVersionToken() {
-			return c
-		}
-	}
-	return nil
+	return libanalyzer.LanguageVersionToken(unit)
 }
 
 // CorrespondingPublicName is the public name of a private identifier, nil when it has none.
@@ -120,7 +117,7 @@ func Element2Extension_diagnosticRange(e Element, source Source) SourceRange {
 		offset = *o
 	}
 	if n := loc.Name(); n != nil {
-		length = len(*n)
+		length = rtUTF16Length(*n)
 	}
 	return NewSourceRange(offset, length)
 }
@@ -133,7 +130,7 @@ func InternalExecutableElementExtension_diagnosticMessage(e InternalExecutableEl
 		offset = *o
 	}
 	if n := loc.Name(); n != nil {
-		length = len(*n)
+		length = rtUTF16Length(*n)
 	}
 	return DiagnosticMessage{FilePath: loc.LibraryFragment().Source().FullName(), Message: message, Offset: offset, Length: length, URL: url}
 }
@@ -151,16 +148,16 @@ func FragmentImplExtension_contextMessageAt(f FragmentImpl, message string) *Dia
 			offset = c.TypeNameOffset()
 		}
 		if c.NameOffset() != nil {
-			l := len(*c.Name())
+			l := rtUTF16Length(*c.Name())
 			length = &l
 		} else if tn := c.TypeName(); tn != nil {
-			l := len(*tn)
+			l := rtUTF16Length(*tn)
 			length = &l
 		}
 	} else {
 		offset = f.NameOffset()
 		if n := f.Name(); n != nil {
-			l := len(*n)
+			l := rtUTF16Length(*n)
 			length = &l
 		}
 	}
@@ -170,25 +167,19 @@ func FragmentImplExtension_contextMessageAt(f FragmentImpl, message string) *Dia
 	return &DiagnosticMessage{FilePath: lf.Source().FullName(), Message: message, Offset: *offset, Length: *length}
 }
 
+var formatListPlaceholder = regexp.MustCompile(`\{[0-9]+\}`)
+
 // FormatList is format_list from _fe_analyzer_shared: {0} placeholders filled from the list.
 func FormatList(pattern string, arguments []any) string {
 	if len(arguments) == 0 {
 		return pattern
 	}
-	var b strings.Builder
-	for i := 0; i < len(pattern); i++ {
-		if pattern[i] == '{' {
-			if j := strings.IndexByte(pattern[i:], '}'); j > 0 {
-				if n, err := strconv.Atoi(pattern[i+1 : i+j]); err == nil && n < len(arguments) {
-					b.WriteString(rtStr(arguments[n]))
-					i += j
-					continue
-				}
-			}
+	return formatListPlaceholder.ReplaceAllStringFunc(pattern, func(placeholder string) string {
+		if n, err := strconv.Atoi(placeholder[1 : len(placeholder)-1]); err == nil && n < len(arguments) {
+			return rtStr(arguments[n])
 		}
-		b.WriteByte(pattern[i])
-	}
-	return b.String()
+		return placeholder
+	})
 }
 
 // StripSeparators removes the digit separators of a numeric literal.
@@ -222,7 +213,7 @@ func IntegerLiteralImpl_isValidAsDouble(source string) bool {
 	if len(source) < 16 {
 		return true
 	}
-	full, ok := new(big.Int).SetString(source, 0)
+	full, ok := parseBigIntegerLiteral(source)
 	if !ok {
 		return false
 	}
@@ -270,7 +261,7 @@ func ForCorrespondingPairs[T1, T2 any](list1 []T1, list2 []T2, f func(T1, T2)) {
 
 // nearestValidDoubleString is BigInt.from(IntegerLiteralImpl.nearestValidDouble(source)).toString().
 func nearestValidDoubleString(source string) string {
-	n, ok := new(big.Int).SetString(source, 0)
+	n, ok := parseBigIntegerLiteral(source)
 	if !ok {
 		return source
 	}
@@ -278,6 +269,14 @@ func nearestValidDoubleString(source string) string {
 	d = min(d, 1.7976931348623157e308)
 	i, _ := big.NewFloat(d).Int(nil)
 	return i.String()
+}
+
+func parseBigIntegerLiteral(source string) (*big.Int, bool) {
+	if strings.HasPrefix(source, "0x") || strings.HasPrefix(source, "0X") {
+		return new(big.Int).SetString(source[2:], 16)
+	}
+	// Dart's unprefixed integer literals are decimal even with leading zeros.
+	return new(big.Int).SetString(source, 10)
 }
 
 // experimentalFeature is the analyzer's ExperimentalFeature for one model feature.
