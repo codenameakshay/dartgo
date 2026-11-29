@@ -292,6 +292,12 @@ func TestPubGetNeededWithAbsoluteWorkspaceReference(t *testing.T) {
 	if PubGetNeeded(root, "3.47.8") {
 		t.Fatal("Flutter skips pub for the third-party workspace package config")
 	}
+	if err := os.WriteFile(ref, []byte(`{"WorkspaceRoot":`+strconv.Quote(config)+`}`), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if !PubGetNeeded(root, "3.47.8") {
+		t.Fatal("Flutter ignores a workspace reference with the wrong key case")
+	}
 }
 
 func TestPubspecAssetPaths(t *testing.T) {
