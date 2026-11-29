@@ -149,6 +149,14 @@ void f(Map map) `+tc.body+` {
 	}
 }
 
+func TestLintNoopOperationsRecognizesPrintByDeclaringLibraryName(t *testing.T) {
+	const source = `void print(Object? value) {}
+void f(Object value) { print(value.toString()); }
+`
+	checkU9bLintSpans(t, "noop_primitive_operations", "library dart.core;\n"+source, "toString")
+	checkU9bLintSpans(t, "noop_primitive_operations", source)
+}
+
 func TestLintAvoidCatchesWithoutOnClausesDistinguishesCompleterImplementers(t *testing.T) {
 	for _, tc := range []struct {
 		name, typ string

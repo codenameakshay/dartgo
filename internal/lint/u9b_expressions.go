@@ -257,7 +257,8 @@ func init() {
 			target := n.RealTarget()
 			name := n.MethodName().Name()
 			if target == nil || target.StaticType() == nil {
-				if elementIs(n.MethodName().Element(), "print", "dart:core") && n.ArgumentList().Arguments().Len() == 1 {
+				if fn, ok := n.MethodName().Element().(model.TopLevelFunctionElement); ok &&
+					elementInNamedLibrary(fn, "print", "dart.core") && n.ArgumentList().Arguments().Len() == 1 {
 					stringCall(c, n.ArgumentList().Arguments().First().ArgumentExpression())
 				}
 				return
