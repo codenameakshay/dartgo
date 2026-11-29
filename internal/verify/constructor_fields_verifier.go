@@ -338,7 +338,7 @@ func (this *_constructorObj) UpdateWithInitializers(diagnosticReporter Diagnosti
 			var fieldName ASTSimpleIdentifier = initializer.(ConstructorFieldInitializer).FieldName()
 			var fieldElement Element = fieldName.Element()
 			if rtIs[FieldElement](fieldElement) {
-				var state *_InitState = this.f_fields.GetPtr(fieldElement.(FieldElement))
+				var state *_InitState = mapGetPtrAs[FieldElement](this.f_fields, fieldElement)
 				if rtPtrEq(state, _InitState_notInit) {
 					this.f_fields.Put(fieldElement.(FieldElement), _InitState_initInInitializer)
 				} else if rtPtrEq(state, _InitState_initInDeclaration) {

@@ -40,6 +40,37 @@ FIXES = [
     ('error_verifier.go', 'var parent ForLoop[ASTAstNode] = node.Parent().(ForLoop[ASTAstNode])', 'var parent ast.Node = node.Parent()'),
     ('unused_local_elements_verifier.go', 'element.(JoinPatternVariableElementImpl).TransitiveVariables())',
      'rtConvSlice[Element](element.(JoinPatternVariableElementImpl).TransitiveVariables()))'),
+    # a map lookup with a key of another static type
+    ('error_verifier.go', 'elementToNode.Get(boundType.Element().(TypeParameterElement))', 'mapGetAs[TypeParameterElement](elementToNode, boundType.Element())'),
+    ('error_verifier.go', 'prefixToDirectivesMap.Get(element.(PrefixElement))', 'mapGetAs[PrefixElement](prefixToDirectivesMap, element)'),
+    ('best_practices_verifier.go', 'this.f__parameters.Has(element.(FormalParameterElement))', 'setHasAs[FormalParameterElement](this.f__parameters, element)'),
+    ('constructor_fields_verifier.go', 'this.f_fields.GetPtr(fieldElement.(FieldElement))', 'mapGetPtrAs[FieldElement](this.f_fields, fieldElement)'),
+    # names in a set of String? (hashed by value)
+    ('error_verifier.go', 'requiredNamedParameters.RemoveAll(rtConvSlice[*string, string](superParametersResult.NamedArgumentNames()))',
+     'for _, n := range superParametersResult.NamedArgumentNames() {\n\t\trequiredNamedParameters.Remove(rtPtr(n))\n\t}'),
+    # contains(element.name) with a null name is false
+    ('unused_local_elements_verifier.go', 'rtSetHas[string](this.f__usedElements.UnresolvedReadMembers(), (*element.Name()))',
+     'element.Name() != nil && rtSetHas[string](this.f__usedElements.UnresolvedReadMembers(), *element.Name())'),
+    # lists the Dart code mutates through a second reference
+    ('element_usage_frontier_detector.go', '''	for _, inElementStack := range this.f__inElementStacksArbitrary {
+		rtRemoveLast(&inElementStack)
+	}
+	for _, inElementStack := range this.f__inElementStacksMetadataOnly {
+		rtRemoveLast(&inElementStack)
+	}''', '''	for i := range this.f__inElementStacksArbitrary {
+		rtRemoveLast(&this.f__inElementStacksArbitrary[i])
+	}
+	for i := range this.f__inElementStacksMetadataOnly {
+		rtRemoveLast(&this.f__inElementStacksMetadataOnly[i])
+	}'''),
+    ('unused_local_elements_verifier.go', 'patternVariableElements = append(patternVariableElements, declaredElement)',
+     'this.f__patternVariableElements = append(this.f__patternVariableElements, declaredElement)'),
+    ('unused_local_elements_verifier.go', '''		node.VisitChildren(this.self)
+		var elementsToReport []BindPatternVariableElement''', '''		node.VisitChildren(this.self)
+		patternVariableElements = this.f__patternVariableElements
+		var elementsToReport []BindPatternVariableElement'''),
+    ('error_verifier.go', 'elements = append(elements, directive.(ImportDirective))',
+     'elements = append(elements, directive.(ImportDirective))\n\t\t\t\t\t\tprefixToDirectivesMap.Put(element.(PrefixElement), elements)'),
 ]
 
 # (file, method): methods dropped with their interface lines; analysis-options
@@ -55,6 +86,10 @@ FILE_REGEX = [
     # the reporter's source is internal/diagnostic's
     ('diagnostic_factory.go', r'\bsource Source\b', 'source diagnostic.Source'),
     ('inheritance_override.go', r'\bunit\.FeatureSet\(\)', 'library.FeatureSet()'),
+    ('element_usage_frontier_detector.go', r'(?s)(var inElementStack \[\]bool = this\.(f__inElementStacks\w+)\[i\]\n.*?)inElementStack = append\(inElementStack, newValue\)',
+     r'\1this.\2[i] = append(inElementStack, newValue)'),
+    ('imports_verifier.go', r'(this\.(f__duplicate\w+NamesMap)\.PutIfAbsent\(directive, (?s:.*?))duplicateNames = append\(duplicateNames, name\)',
+     r'\1duplicateNames = append(duplicateNames, name)\n\t\t\t\t\t\tthis.\2.Put(directive, duplicateNames)'),
     ('inheritance_override.go', r'if (_v\d+) := _missingOverrides\.Get\(node\); \1 != nil \{\n(\t+)return \1\n',
      r'if \1 := _missingOverrides.Get(node); \1 != nil {\n\2return rtConvSlice[ExecutableElement](\1)\n'),
     ('type_arguments_verifier.go', r'node\.Function\(\)\.StaticType\(\), node\.StaticInvokeType\(\)', 'node.MethodName().StaticType(), node.StaticInvokeType()'),
