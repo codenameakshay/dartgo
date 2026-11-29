@@ -1,6 +1,7 @@
 package lint
 
 import (
+	"strings"
 	"testing"
 
 	"github.com/codenameakshay/dartgo/internal/astbuilder"
@@ -12,6 +13,37 @@ import (
 type testOptions struct {
 	libanalyzer.DefaultOptions
 	rules []string
+}
+
+func TestLintOnRecoveryAndNullShortingCascade(t *testing.T) {
+	const source = `augment extension E on int {}
+void bad_name(Object? o) { o?..toString(); }`
+	set := features.Latest()
+	res := astbuilder.ParseFile(source, set, set, features.Version{Major: 3, Minor: 13})
+	f := &libanalyzer.File{Path: "test.dart", Content: source, Unit: res.Unit, Reporter: diagnostic.NewReporter()}
+	o := testOptions{rules: []string{"non_constant_identifier_names", "avoid_single_cascade_in_expression_statements"}}
+	out, err := libanalyzer.Analyze(&libanalyzer.Library{Files: []*libanalyzer.File{f}, Options: o}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	got := out[f]
+	if len(got) != 2 {
+		t.Fatalf("want two lints, got %+v", got)
+	}
+	for _, d := range got {
+		switch d.Code {
+		case codeNonConstantIdentifierNames:
+			if d.Offset != strings.Index(source, "bad_name") {
+				t.Fatalf("lint should name bad_name, not a recovery token: %+v", d)
+			}
+		case codeAvoidSingleCascadeInExpressionStatements:
+			if d.Correction != "Try using the operator '.'." {
+				t.Fatalf("wrong cascade advice: %+v", d)
+			}
+		default:
+			t.Fatalf("unexpected lint: %+v", d)
+		}
+	}
 }
 
 func (o testOptions) EnabledLints() []string { return o.rules }

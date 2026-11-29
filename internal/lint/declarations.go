@@ -211,7 +211,7 @@ func checkLate(c *context, vs *ast.VariableDeclarationList) {
 }
 
 func checkName(c *context, code *diagnostic.Code, name *scanner.Token, valid func(string) bool) {
-	if name != nil && !valid(name.Lexeme()) {
+	if name != nil && !name.IsSynthetic() && !valid(name.Lexeme()) {
 		c.report(code, name, name.Lexeme())
 	}
 }
