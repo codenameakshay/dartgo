@@ -23,6 +23,10 @@ func define(name string, register rule) {
 // Ported reports whether the Go analyzer implements name.
 func Ported(name string) bool { return rules[name] != nil }
 
+func defineNode[N ast.Node](code *diagnostic.Code, visit func(*context, N)) {
+	define(code.Name, func(r *registry) { on(r, visit) })
+}
+
 type context struct {
 	library *libanalyzer.Library
 	file    *libanalyzer.File
