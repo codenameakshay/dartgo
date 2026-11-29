@@ -8,6 +8,7 @@ cd "$(dirname "$0")/../.."
 if [ "${1:-}" = gen ]; then
   python3 internal/verify/postgen.py
   python3 internal/verify/gendiag.py
+  python3 internal/verify/genvisit.py
   gofmt -w internal/verify
   python3 internal/verify/fixups.py
   gofmt -w internal/verify

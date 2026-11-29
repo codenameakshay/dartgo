@@ -442,7 +442,7 @@ func (this *_duplicateIdentifierScopeObj[T]) Add(identifier ASTToken, node T) {
 	{
 		_s217 := this.f__scope.GetPtr(identifier.Lexeme())
 		_ = _s217
-		if true {
+		if _s217 != nil {
 			var previousNode T = _s217.F0
 			var previousToken ASTToken = _s217.F1
 			this.f__verifier._reportedTokens().Add(identifier)
@@ -489,7 +489,7 @@ func (this *_formalParameterDuplicateIdentifierScopeObj) CheckPublicName(private
 	{
 		_s218 := this.f__scope.GetPtr(publicName)
 		_ = _s218
-		if true {
+		if _s218 != nil {
 			var previousToken ASTToken = _s218.F1
 			LiterateDiagnosticReporter_report(this.f__verifier._diagnosticReporter(), this.f__verifier._diagnosticFactory().DuplicateDefinitionForNodes(this.f__verifier._diagnosticReporter().Source(), PrivateNamedParameterDuplicatePublicName.WithArguments()(publicName), privateName, previousToken))
 		}

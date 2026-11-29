@@ -107,6 +107,8 @@ FILE_REGEX = [
 
 # (regex, replacement) over every file
 REGEX_FIXES = [
+    # if (_scope[name] case (var a, var b)): the record is nullable
+    (r'(_s\d+) := (this\.f__scope\.GetPtr\([^\n]*\))\n(\t+)_ = \1\n(\t+)if true \{', r'\1 := \2\n\3_ = \1\n\4if \1 != nil {'),
     # getDisplayString({withNullability = true}) is (preferTypeAlias, withNullability) in the model
     (r'\.GetDisplayString\(\)', '.GetDisplayString(false, true)'),
     (r'\.GetDisplayString\((true|false)\)', r'.GetDisplayString(false, \1)'),
