@@ -224,6 +224,26 @@ func TestAnalyzeHandsOffAnExplicitlyExcludedFile(t *testing.T) {
 	}
 }
 
+func TestAnalyzeSortsAbsolutePathsBeforeRelativizing(t *testing.T) {
+	args := []string{"--no-pub", "--no-preamble", ".."}
+	mockAnalyzeFlutter(t, append([]string{"analyze"}, args...))
+	root := writeDiagsFixture(t, map[string]string{
+		"a/analysis_options.yaml":   "formatter: {page_width: 0}\n",
+		"cwd/analysis_options.yaml": "formatter: {page_width: 0}\n",
+		"z/analysis_options.yaml":   "formatter: {page_width: 0}\n",
+	})
+	t.Chdir(filepath.Join(root, "cwd"))
+	var stdout, stderr bytes.Buffer
+	code := runAnalyze(args, &stdout, &stderr)
+	got := stdout.String()
+	a := strings.Index(got, " • ../a/analysis_options.yaml:")
+	cwd := strings.Index(got, " • analysis_options.yaml:")
+	z := strings.Index(got, " • ../z/analysis_options.yaml:")
+	if code != 1 || a < 0 || !(a < cwd && cwd < z) {
+		t.Fatalf("exit %d, want absolute path order:\n%s\n%s", code, got, stderr.String())
+	}
+}
+
 func TestParseAnalyze(t *testing.T) {
 	c, reason := parseAnalyze([]string{"--no-pub", "--no-fatal-infos", "--fatal-warnings", "--no-preamble", "lib"})
 	if reason != "" || c.pub || c.fatalInfos || !c.fatalWarnings || c.preamble || !c.congratulate || len(c.paths) != 1 {
