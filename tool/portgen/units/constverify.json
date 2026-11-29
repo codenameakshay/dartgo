@@ -1,0 +1,13 @@
+{
+  "name": "constverify",
+  "package": "constant",
+  "root": "analyzer/lib/src/dart/constant/",
+  "dry": true,
+  "files": [
+    "constant_verifier.dart",
+    {
+      "path": "@analyzer/lib/src/generated/exhaustiveness.dart",
+      "out": "exhaustiveness"
+    }
+  ]
+}

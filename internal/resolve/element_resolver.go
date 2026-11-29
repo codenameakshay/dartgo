@@ -369,11 +369,11 @@ func (this *elementResolverObj) VisitSuperExpression(node SuperExpression) {
 		_ = _s469
 		switch {
 		case (_s469 == SuperContext_annotation) || (_s469 == SuperContext_static) || (_s469 == SuperContext_anonymousMethod):
-			LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), droppedDiagnostic.At(node))
+			LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), SuperInInvalidContext.At(node))
 		case _s469 == SuperContext_extension:
-			LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), droppedDiagnostic.At(node))
+			LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), SuperInExtension.At(node))
 		case _s469 == SuperContext_extensionType:
-			LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), droppedDiagnostic.At(node))
+			LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), SuperInExtensionType.At(node))
 		}
 	}
 }

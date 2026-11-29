@@ -445,6 +445,12 @@ extension SemCore on Sem {
       final o = el.enclosingElement;
       if (o is InterfaceElement) k = kindOf(o.thisType);
     }
+    // An AST NodeList read through Iterable methods is the slice of its nodes.
+    final isNodeList = tt is InterfaceType && (tt.element.name == 'NodeList' || tt.element.name == 'NodeListImpl') && !isOurs(tt.element);
+    if (isNodeList) {
+      k = 'seq';
+      t = '$t.Slice()';
+    }
     final params = el is ExecutableElement ? canonEl(el.formalParameters) : <FormalParameterElement>[];
     final nodes = <Expression>[];
     final named = <String, Expression>{};
@@ -457,7 +463,7 @@ extension SemCore on Sem {
     }
     String x(int i) => i < nodes.length ? (i < params.length ? exprAs(nodes[i], params[i].type) : expr(nodes[i])) : 'nil';
     String raw(int i) => expr(nodes[i]);
-    final et = elemOf(tt);
+    final et = isNodeList ? (tt as InterfaceType).typeArguments.first : elemOf(tt);
     final s = seqOf(t, tt);
     final plain = (k == 'map' || k == 'set') && plainOf(targetNode, tt);
     String ordSet(String s, DartType? st) => unorderedType(st) ? 'rtSetFromGo($s)' : s;
@@ -733,6 +739,8 @@ extension SemCore on Sem {
           return 'rtAny($s, ${fnAs(nodes[0], et)})';
         case 'every':
           return 'rtEvery($s, ${fnAs(nodes[0], et)})';
+        case 'none':
+          return '!rtAny($s, ${fnAs(nodes[0], et)})';
         case 'fold':
           return 'rtFold($s, ${x(0)}, ${raw(1)})';
         case 'reduce':

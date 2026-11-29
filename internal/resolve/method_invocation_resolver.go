@@ -291,7 +291,7 @@ func (this *methodInvocationResolverObj) _reportUndefinedMethodOrNew(receiver In
 }
 
 func (this *methodInvocationResolverObj) _reportUseOfVoidType(errorNode ASTAstNode) {
-	LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), droppedDiagnostic.At(errorNode))
+	LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), UseOfVoidResult.At(errorNode))
 }
 
 func (this *methodInvocationResolverObj) _resolveArguments_finishDotShorthandInference(node DotShorthandInvocationImpl, whyNotPromotedArguments []func() map[SharedTypeView]NonPromotionReason, contextType TypeImpl) {
@@ -350,10 +350,10 @@ func (this *methodInvocationResolverObj) _resolveExtensionOverride(node MethodIn
 		return
 	}
 	if member.IsStatic() {
-		LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), droppedDiagnostic.At(nameNode))
+		LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), ExtensionOverrideAccessToStaticMember.At(nameNode))
 	}
 	if node.IsCascaded() {
-		LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), droppedDiagnostic.At(override.Name()))
+		LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), ExtensionOverrideWithCascade.At(override.Name()))
 	}
 	nameNode.SetElement(member)
 	if rtIs[InternalPropertyAccessorElement](member) {
@@ -395,7 +395,7 @@ func (this *methodInvocationResolverObj) _resolveReceiverNever(node MethodInvoca
 	resolveUnreachableInvocation = func(reportReceiverOfTypeNever bool, resultType TypeImpl) {
 		NewMethodInvocationInferrer(node.ArgumentList(), contextType, node, this.f__resolver, nil, whyNotPromotedArguments).ResolveFull()
 		if reportReceiverOfTypeNever {
-			LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), droppedDiagnostic.At(receiver))
+			LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), ReceiverOfTypeNever.At(receiver))
 		}
 		setPseudoExpressionStaticType(node.MethodName(), this.f__dynamicType)
 		node.SetStaticInvokeType(this.f__dynamicType)

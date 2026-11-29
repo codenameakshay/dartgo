@@ -5,6 +5,7 @@ package link
 import (
 	"cmp"
 	"fmt"
+	"math"
 	"reflect"
 	"sort"
 	"strconv"
@@ -79,6 +80,17 @@ func rtTypeOf(v any) string { return fmt.Sprintf("%T", v) }
 func rtObjectString(v any) string { return fmt.Sprintf("Instance of '%T'", v) }
 
 func rtStr(v any) string {
+	return (*rtStringVisit)(nil).format(v)
+}
+
+type rtStringVisit struct {
+	parent   *rtStringVisit
+	typ      reflect.Type
+	ptr      uintptr
+	len, cap int
+}
+
+func (path *rtStringVisit) format(v any) string {
 	switch x := v.(type) {
 	case nil:
 		return "null"
@@ -89,11 +101,12 @@ func rtStr(v any) string {
 	case bool:
 		return strconv.FormatBool(x)
 	case float64:
-		s := strconv.FormatFloat(x, 'f', -1, 64)
-		if !strings.ContainsAny(s, ".") {
-			s += ".0"
+		return rtDoubleString(x)
+	case *float64:
+		if x == nil {
+			return "null"
 		}
-		return s
+		return rtDoubleString(*x)
 	case *int:
 		if x == nil {
 			return "null"
@@ -112,7 +125,73 @@ func rtStr(v any) string {
 	case fmt.Stringer:
 		return x.String()
 	}
+	c, collection := v.(interface{ DartCollectionString(func(any) string) string })
+	rv := reflect.ValueOf(v)
+	kind := rv.Kind()
+	if collection || kind == reflect.Slice || kind == reflect.Map {
+		if collection && rv.IsNil() {
+			return "null"
+		}
+		next := rtStringVisit{parent: path, typ: rv.Type(), ptr: rv.Pointer()}
+		if kind == reflect.Slice {
+			next.len, next.cap = rv.Len(), rv.Cap()
+		}
+		for p := path; p != nil; p = p.parent {
+			if p.typ == next.typ && p.ptr == next.ptr && p.len == next.len && p.cap == next.cap {
+				if kind == reflect.Slice {
+					return "[...]"
+				}
+				return "{...}"
+			}
+		}
+		path = &next
+	}
+	if collection {
+		return c.DartCollectionString(path.format)
+	}
+	switch kind {
+	case reflect.Slice:
+		// List.toString
+		parts := make([]string, rv.Len())
+		for i := range parts {
+			parts[i] = path.format(rv.Index(i).Interface())
+		}
+		return "[" + strings.Join(parts, ", ") + "]"
+	case reflect.Map:
+		// Set.toString and Map.toString; Go maps have no order, so entries sort by text.
+		var parts []string
+		set := rv.Type().Elem() == reflect.TypeOf(struct{}{})
+		for it := rv.MapRange(); it.Next(); {
+			if set {
+				parts = append(parts, path.format(it.Key().Interface()))
+			} else {
+				parts = append(parts, path.format(it.Key().Interface())+": "+path.format(it.Value().Interface()))
+			}
+		}
+		sort.Strings(parts)
+		return "{" + strings.Join(parts, ", ") + "}"
+	}
 	return fmt.Sprint(v)
+}
+
+func rtJoinStr[T any](open string, xs []T, close string, format func(any) string) string {
+	parts := make([]string, len(xs))
+	for i, x := range xs {
+		parts[i] = format(x)
+	}
+	return open + strings.Join(parts, ", ") + close
+}
+
+func (m *rtHashMap[K, V]) DartCollectionString(format func(any) string) string {
+	var parts []string
+	for _, e := range m.Entries() {
+		parts = append(parts, format(e.Key)+": "+format(e.Value))
+	}
+	return "{" + strings.Join(parts, ", ") + "}"
+}
+
+func (s *rtHashSet[K]) DartCollectionString(format func(any) string) string {
+	return rtJoinStr("{", s.Items(), "}", format)
 }
 
 func rtEquals(a, b any) bool {
@@ -128,6 +207,10 @@ func rtEquals(a, b any) bool {
 func rtHash(v any) int {
 	if h, ok := v.(interface{ Hash() int }); ok {
 		return h.Hash()
+	}
+	if x, ok := v.(float64); ok && x == 0 {
+		// Equal keys must hash alike, even when one is negative zero.
+		v = float64(0)
 	}
 	switch x := v.(type) {
 	case *string:
@@ -172,15 +255,48 @@ func rtHashAllOf[T any](xs []T) int {
 func rtCompare(a, b any) int {
 	switch x := a.(type) {
 	case int:
+		if y, ok := b.(float64); ok {
+			return rtCompareIntDouble(x, y)
+		}
 		return cmp.Compare(x, b.(int))
 	case float64:
-		return cmp.Compare(x, b.(float64))
+		if y, ok := b.(int); ok {
+			return -rtCompareIntDouble(y, x)
+		}
+		y := b.(float64)
+		if x == 0 && y == 0 {
+			return cmp.Compare(math.Float64bits(y), math.Float64bits(x))
+		}
+		if math.IsNaN(x) {
+			if math.IsNaN(y) {
+				return 0
+			}
+			return 1
+		}
+		if math.IsNaN(y) {
+			return -1
+		}
+		return cmp.Compare(x, y)
 	case string:
 		return rtCompareStrings(x, b.(string))
 	case interface{ CompareTo(any) int }:
 		return x.CompareTo(b)
 	}
 	panic("portgen: uncomparable")
+}
+
+func rtCompareIntDouble(x int, y float64) int {
+	switch {
+	case y < -0x1p63:
+		return 1
+	case y >= 0x1p63 || math.IsNaN(y):
+		return -1
+	case -1<<53 <= x && x <= 1<<53:
+		return rtCompare(float64(x), y)
+	default:
+		// At x's magnitude a double cannot have fractional bits.
+		return cmp.Compare(x, int(y))
+	}
 }
 
 // rtCompareStrings orders Unicode scalars by their UTF-16 encoding.
@@ -759,9 +875,14 @@ func rtNonNulls[T any](s []*T) []T {
 }
 
 func rtCodeUnits(s string) []int {
-	r := make([]int, len(s))
-	for i := 0; i < len(s); i++ {
-		r[i] = int(s[i])
+	r := make([]int, 0, len(s))
+	for _, c := range s {
+		if c <= 0xffff {
+			r = append(r, int(c))
+		} else {
+			c -= 0x10000
+			r = append(r, int(0xd800+(c>>10)), int(0xdc00+(c&0x3ff)))
+		}
 	}
 	return r
 }
@@ -1397,42 +1518,117 @@ func rtConvSet[To, From comparable](s map[From]struct{}) map[To]struct{} {
 
 // --------------------------------------------------------------- strings
 
+func rtUTF16Length(s string) int {
+	n := 0
+	for _, c := range s {
+		n++
+		if c >= 0x10000 {
+			n++
+		}
+	}
+	return n
+}
+
 func rtPadLeft(s string, n int, pad string) string {
-	for len(s) < n {
-		s = pad + s
+	if length := rtUTF16Length(s); n > length {
+		return strings.Repeat(pad, n-length) + s
 	}
 	return s
 }
 
 func rtPadRight(s string, n int, pad string) string {
-	for len(s) < n {
-		s += pad
+	if length := rtUTF16Length(s); n > length {
+		return s + strings.Repeat(pad, n-length)
 	}
 	return s
 }
 
 func rtParseInt(s string) int {
-	v, err := strconv.Atoi(s)
-	if err != nil {
+	v := rtTryParseInt(s)
+	if v == nil {
 		panic("FormatException: " + s)
 	}
-	return v
+	return *v
 }
 
+// rtTrimNumber uses the Dart VM's String.trim whitespace, including BOM.
+func rtTrimNumber(s string) string {
+	return strings.Trim(s, " \t\n\v\f\r\u0085\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000\ufeff")
+}
+
+// rtTryParseInt matches the VM's signed decimal and hexadecimal parsing.
 func rtTryParseInt(s string) *int {
-	v, err := strconv.Atoi(s)
+	t := rtTrimNumber(s)
+	neg := false
+	if t != "" && (t[0] == '+' || t[0] == '-') {
+		neg = t[0] == '-'
+		t = t[1:]
+	}
+	if len(t) > 2 && t[0] == '0' && (t[1] == 'x' || t[1] == 'X') {
+		u, err := strconv.ParseUint(t[2:], 16, 64)
+		if err != nil || t[2] == '+' || t[2] == '-' || neg && u > 1<<63 {
+			return nil
+		}
+		v := int(int64(u))
+		if neg {
+			v = -v
+		}
+		return &v
+	}
+	if t == "" || t[0] == '+' || t[0] == '-' {
+		return nil
+	}
+	if neg {
+		t = "-" + t
+	}
+	v, err := strconv.ParseInt(t, 10, 64)
 	if err != nil {
 		return nil
 	}
-	return &v
+	r := int(v)
+	return &r
 }
 
 func rtParseDouble(s string) float64 {
-	v, err := strconv.ParseFloat(s, 64)
-	if err != nil {
+	t := rtTrimNumber(s)
+	switch t {
+	case "NaN", "+NaN", "-NaN":
+		return math.NaN()
+	case "Infinity", "+Infinity":
+		return math.Inf(1)
+	case "-Infinity":
+		return math.Inf(-1)
+	}
+	for _, r := range t {
+		if !strings.ContainsRune("0123456789+-.eE", r) {
+			panic("FormatException: " + s)
+		}
+	}
+	v, err := strconv.ParseFloat(t, 64)
+	if err != nil && err.(*strconv.NumError).Err != strconv.ErrRange {
 		panic("FormatException: " + s)
 	}
 	return v
+}
+
+func rtDoubleString(f float64) string {
+	switch {
+	case math.IsNaN(f):
+		return "NaN"
+	case math.IsInf(f, 1):
+		return "Infinity"
+	case math.IsInf(f, -1):
+		return "-Infinity"
+	}
+	if a := math.Abs(f); a == 0 || a >= 1e-6 && a < 1e21 {
+		s := strconv.FormatFloat(f, 'f', -1, 64)
+		if !strings.Contains(s, ".") {
+			s += ".0"
+		}
+		return s
+	}
+	mantissa, exp, _ := strings.Cut(strconv.FormatFloat(f, 'e', -1, 64), "e")
+	return mantissa + "e" + exp[:1] + strings.TrimLeft(exp[1:], "0")
 }
 
 func rtUriIsScheme(u, scheme string) bool { return strings.HasPrefix(u, scheme+":") }
@@ -1463,11 +1659,18 @@ func (e *rtExpando[T]) Get(k any) T {
 func (e *rtExpando[T]) Set(k any, v T) { e.m.Store(k, v) }
 
 func rtFromCharCodes(cs []int) string {
-	r := make([]rune, len(cs))
-	for i, c := range cs {
-		r[i] = rune(c)
+	var b strings.Builder
+	for i := 0; i < len(cs); i++ {
+		c := cs[i]
+		if c >= 0xd800 && c <= 0xdbff && i+1 < len(cs) {
+			if low := cs[i+1]; low >= 0xdc00 && low <= 0xdfff {
+				c = 0x10000 + ((c - 0xd800) << 10) + (low - 0xdc00)
+				i++
+			}
+		}
+		b.WriteRune(rune(c))
 	}
-	return string(r)
+	return b.String()
 }
 
 func rtHashMapCopy[K rtHashable, V any](m *rtHashMap[K, V]) *rtHashMap[K, V] {

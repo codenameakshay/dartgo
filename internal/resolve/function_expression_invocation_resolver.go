@@ -80,20 +80,20 @@ func (this *functionExpressionInvocationResolverObj) Resolve(node FunctionExpres
 		return
 	}
 	if receiverType == NeverTypeImpl_instance {
-		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), droppedDiagnostic.At(function))
+		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), ReceiverOfTypeNever.At(function))
 		this.self._unresolved(node, NeverTypeImpl_instance, whyNotPromotedArguments, contextType)
 		return
 	}
 	var result ResolutionResult = this.f__typePropertyResolver.Resolve(true, false, MethodElement_CALL_METHOD_NAME, function, nil, function, function, receiverType)
 	var callElement InternalExecutableElement = result.Getter2()
 	if result.RecordField() != nil {
-		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), droppedDiagnostic.At(function))
+		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), InvocationOfNonFunctionExpression.At(function))
 		this.self._unresolved(node, InvalidTypeImpl_instance, whyNotPromotedArguments, contextType)
 		return
 	}
 	if callElement == nil {
 		if result.NeedsGetterError() {
-			LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), droppedDiagnostic.At(function))
+			LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), InvocationOfNonFunctionExpression.At(function))
 		}
 		var type_ TypeImpl = func() TypeImpl {
 			if result.IsGetterInvalid() {
@@ -105,7 +105,7 @@ func (this *functionExpressionInvocationResolverObj) Resolve(node FunctionExpres
 		return
 	}
 	if callElement.Kind() != ElementKind_METHOD {
-		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), droppedDiagnostic.At(function))
+		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), InvocationOfNonFunctionExpression.At(function))
 		this.self._unresolved(node, InvalidTypeImpl_instance, whyNotPromotedArguments, contextType)
 		return
 	}
@@ -119,9 +119,9 @@ func (this *functionExpressionInvocationResolverObj) _checkForUseOfVoidResult(ex
 	}
 	if rtIs[MethodInvocation](expression) {
 		var methodName ASTSimpleIdentifier = expression.(MethodInvocation).MethodName()
-		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), droppedDiagnostic.At(methodName))
+		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), UseOfVoidResult.At(methodName))
 	} else {
-		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), droppedDiagnostic.At(expression))
+		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), UseOfVoidResult.At(expression))
 	}
 	return true
 }
@@ -141,7 +141,7 @@ func (this *functionExpressionInvocationResolverObj) _resolveReceiverExtensionOv
 		return
 	}
 	if callElement.IsStatic() {
-		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), droppedDiagnostic.At(node.ArgumentList()))
+		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), ExtensionOverrideAccessToStaticMember.At(node.ArgumentList()))
 	}
 	this.self._resolve(node, whyNotPromotedArguments, contextType, NewInvocationTargetExecutableElement(callElement))
 }

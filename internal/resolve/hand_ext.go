@@ -157,7 +157,7 @@ func NewImplicitCallReferenceImpl(element MethodElement, expression ast.Expressi
 }
 
 // VerifySuperFormalParameters is verifySuperFormalParameters
-// (error/super_formal_parameters_verifier.dart) without its diagnostic.
+// (error/super_formal_parameters_verifier.dart).
 type VerifySuperFormalParametersResult = *verifySuperFormalParametersResult
 
 type verifySuperFormalParametersResult struct {
@@ -183,6 +183,9 @@ func VerifySuperFormalParameters(diagnosticReporter DiagnosticReporter, formalPa
 				}
 			} else {
 				result.positionalArgumentCount++
+				if hasExplicitPositionalArguments {
+					diagnosticReporter.Report(PositionalSuperFormalParameterWithPositionalArgument.At(p.Name()))
+				}
 			}
 		}
 	}

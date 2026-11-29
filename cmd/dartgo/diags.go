@@ -1,0 +1,194 @@
+package main
+
+import (
+	"bufio"
+	"cmp"
+	"crypto/sha256"
+	"encoding/hex"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"path/filepath"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/codenameakshay/dartgo/internal/diagnostic"
+	"github.com/codenameakshay/dartgo/internal/libgraph"
+	"github.com/codenameakshay/dartgo/internal/link"
+	"github.com/codenameakshay/dartgo/internal/project"
+)
+
+// diagsFile is one analyzed file's diagnostics, as getErrors returns them.
+type diagsFile struct {
+	path        string
+	diagnostics []*diagnostic.Diagnostic
+	lineStarts  []int
+	options     *project.Options
+}
+
+// diagsGraph analyzes the libraries of the analyzed files of g. diags_analyze.go sets it.
+var diagsGraph func(shared *link.Shared, g *libgraph.Graph, analyzed []string) (map[string]*diagsFile, error)
+
+// diagsMain is oracle/bin/diags.dart: `hash <root>` prints one line per analyzed file
+// (path, line count, sha256 of its dump), `dump <file-or-dir>` prints the dumps, and
+// `final <root>` prints what `flutter analyze` prints. Lints are not computed: with
+// --only=<lint rule> the dumps are empty.
+func diagsMain(args []string) int {
+	usage := func() int {
+		fmt.Fprintln(os.Stderr, "usage: dartgo diags hash <root> | dump <file-or-dir> | final <root> [--sdk=<dart sdk>] [--define=name=value]... [--only=<lint rule>]")
+		return 64
+	}
+	var positional []string
+	var sdk string
+	only := false
+	declared := map[string]string{}
+	for _, a := range args {
+		switch {
+		case strings.HasPrefix(a, "--sdk="):
+			sdk = a[len("--sdk="):]
+		case strings.HasPrefix(a, "--only="):
+			only = true
+		case strings.HasPrefix(a, "--define="):
+			name, value, ok := strings.Cut(a[len("--define="):], "=")
+			if !ok || name == "" {
+				return usage()
+			}
+			declared[name] = value
+		case strings.HasPrefix(a, "--"):
+			return usage()
+		default:
+			positional = append(positional, a)
+		}
+	}
+	if len(positional) != 2 || (positional[0] != "hash" && positional[0] != "dump" && positional[0] != "final") {
+		return usage()
+	}
+	if sdk = dartSDK(sdk); sdk == "" {
+		fmt.Fprintln(os.Stderr, "dartgo: no Dart SDK: pass --sdk or set DARTGO_SDK")
+		return 64
+	}
+	out := bufio.NewWriterSize(os.Stdout, 1<<16)
+	err := errors.Join(runDiags(out, positional[0], positional[1], sdk, declared, only), out.Flush())
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "dartgo diags:", err)
+		return 1
+	}
+	return 0
+}
+
+func runDiags(w io.Writer, mode, target, sdk string, declared map[string]string, only bool) error {
+	shared := link.NewShared()
+	root, isFile, err := elementsRoot(target)
+	if err != nil {
+		return err
+	}
+	var onlyPath string
+	if isFile {
+		onlyPath, _ = filepath.Abs(target)
+	}
+	home := os.Getenv("HOME")
+	if home == "" {
+		home = "/nonexistent"
+	}
+	scrub := func(s string) string {
+		s = strings.ReplaceAll(s, root, "$ROOT")
+		s = strings.ReplaceAll(s, sdk, "$SDK")
+		return strings.ReplaceAll(s, home, "$HOME")
+	}
+	rel := func(path string) string {
+		if strings.HasPrefix(path, root+"/") {
+			return path[len(root)+1:]
+		}
+		return scrub(path)
+	}
+	var final []finalItem
+	var failures []error
+	roots := project.Locate(root)
+	slices.SortFunc(roots, func(a, b *project.ContextRoot) int { return project.CompareDartStrings(a.Root, b.Root) })
+	for _, cr := range roots {
+		ctx := libgraph.NewContext(cr, sdk, declared)
+		var analyzed []string
+		for _, path := range cr.AnalyzedFiles() {
+			if !strings.HasSuffix(path, ".dart") || (onlyPath != "" && path != onlyPath) {
+				continue
+			}
+			if got, ok := ctx.SF.ForURI(ctx.SF.PathToURI(path)); ok && got == path {
+				analyzed = append(analyzed, path)
+			}
+		}
+		if len(analyzed) == 0 {
+			continue
+		}
+		slices.SortFunc(analyzed, project.CompareDartStrings)
+		results, graphErr := diagsGraph(shared, libgraph.New(ctx), analyzed)
+		if graphErr != nil {
+			failures = append(failures, fmt.Errorf("%s: %w", cr.Root, graphErr))
+		}
+		for _, path := range analyzed {
+			r := results[path]
+			if r == nil {
+				if graphErr != nil {
+					continue
+				}
+				r = &diagsFile{path: path}
+			}
+			if mode == "final" {
+				final = append(final, finalItems(r, rel(path))...)
+				continue
+			}
+			var text string
+			if !only {
+				text = diagsDump(path, r.diagnostics, scrub)
+			}
+			if mode == "hash" {
+				sum := sha256.Sum256([]byte(text))
+				_, err = io.WriteString(w, rel(path)+"\t"+strconv.Itoa(strings.Count(text, "\n"))+"\t"+hex.EncodeToString(sum[:])+"\n")
+			} else {
+				if !isFile {
+					_, err = io.WriteString(w, "// file: "+rel(path)+"\n")
+				}
+				if err == nil {
+					_, err = io.WriteString(w, text)
+				}
+			}
+			if err != nil {
+				return err
+			}
+		}
+	}
+	if mode == "final" {
+		failures = append(failures, writeFinal(w, final))
+	}
+	return errors.Join(failures...)
+}
+
+func diagsQuote(s string) string {
+	return `"` + strings.NewReplacer(`\`, `\\`, `"`, `\"`, "\n", `\n`, "\r", `\r`, "\t", `\t`).Replace(s) + `"`
+}
+
+// diagsDump is the oracle's dumpDiags: one line per diagnostic, sorted by offset,
+// length, unique name and message.
+func diagsDump(path string, ds []*diagnostic.Diagnostic, scrub func(string) string) string {
+	ds = slices.Clone(ds)
+	slices.SortStableFunc(ds, func(a, b *diagnostic.Diagnostic) int {
+		return cmp.Or(cmp.Compare(a.Offset, b.Offset), cmp.Compare(a.Length, b.Length),
+			project.CompareDartStrings(a.Code.Unique(), b.Code.Unique()), project.CompareDartStrings(a.Message, b.Message))
+	})
+	var b strings.Builder
+	for _, d := range ds {
+		b.WriteString(scrub(path))
+		fmt.Fprintf(&b, "\t%d\t%d\t%s\t%s\t%s", d.Offset, d.Length, d.Code.Unique(), d.Code.Severity().Name(), diagsQuote(scrub(d.Message)))
+		if d.Correction == "" {
+			b.WriteString("\t-")
+		} else {
+			b.WriteString("\t" + diagsQuote(scrub(d.Correction)))
+		}
+		for _, m := range d.ContextMessages {
+			fmt.Fprintf(&b, "\t%s:%d:%d:%s", scrub(m.FilePath), m.Offset, m.Length, diagsQuote(scrub(m.Message)))
+		}
+		b.WriteByte('\n')
+	}
+	return b.String()
+}

@@ -1,0 +1,3 @@
+  error • The generic type 'List<dynamic>' should have explicit type arguments but doesn't • lib/test.dart:1:1 • strict_raw_type
+
+1 issue found.

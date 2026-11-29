@@ -45,7 +45,7 @@ func (r *FastaErrorReporter) ReportByCode(pseudo *diag.PseudoSharedCode, offset,
 	case diag.PseudoSharedCodeAwaitInWrongContext:
 		plain(diagnostic.AwaitInWrongContext)
 	case diag.PseudoSharedCodeBuiltInIdentifierAsType:
-		r.report(diagnostic.BuiltInIdentifierAsType.WithArguments(lexeme()).AtOffset(length, offset))
+		r.report(diagnostic.BuiltInIdentifierAsType.WithArguments()(lexeme()).AtOffset(length, offset))
 	case diag.PseudoSharedCodeDefaultValueInFunctionType:
 		plain(diagnostic.DefaultValueInFunctionType)
 	case diag.PseudoSharedCodeExpectedClassMember:
@@ -55,7 +55,7 @@ func (r *FastaErrorReporter) ReportByCode(pseudo *diag.PseudoSharedCode, offset,
 	case diag.PseudoSharedCodeExpectedStringLiteral:
 		plain(diagnostic.ExpectedStringLiteral)
 	case diag.PseudoSharedCodeExpectedToken:
-		r.report(diagnostic.ExpectedToken.WithArguments(messageArg(message, "expected").(string)).AtOffset(length, offset))
+		r.report(diagnostic.ExpectedToken.WithArguments()(messageArg(message, "expected").(string)).AtOffset(length, offset))
 	case diag.PseudoSharedCodeExpectedTypeName:
 		plain(diagnostic.ExpectedTypeName)
 	case diag.PseudoSharedCodeGetterWithParameters:
@@ -65,13 +65,13 @@ func (r *FastaErrorReporter) ReportByCode(pseudo *diag.PseudoSharedCode, offset,
 		if codePoint == nil {
 			codePoint = messageArg(message, "character")
 		}
-		r.report(diagnostic.IllegalCharacter.WithArguments(codePoint.(int)).AtOffset(length, offset))
+		r.report(diagnostic.IllegalCharacter.WithArguments()(codePoint.(int)).AtOffset(length, offset))
 	case diag.PseudoSharedCodeInvalidInlineFunctionType:
 		plain(diagnostic.InvalidInlineFunctionType)
 	case diag.PseudoSharedCodeInvalidLiteralInConfiguration:
 		plain(diagnostic.InvalidLiteralInConfiguration)
 	case diag.PseudoSharedCodeInvalidCodePoint:
-		r.report(diagnostic.InvalidCodePoint.WithArguments(`\u{...}`).AtOffset(length, offset))
+		r.report(diagnostic.InvalidCodePoint.WithArguments()(`\u{...}`).AtOffset(length, offset))
 	case diag.PseudoSharedCodeInvalidModifierOnSetter:
 		r.reportByCode(offset, length, diagnostic.InvalidModifierOnSetter, message)
 	case diag.PseudoSharedCodeMissingDigit:
@@ -109,7 +109,7 @@ func (r *FastaErrorReporter) ReportByCode(pseudo *diag.PseudoSharedCode, offset,
 	case diag.PseudoSharedCodeUnexpectedDollarInString:
 		plain(diagnostic.UnexpectedDollarInString)
 	case diag.PseudoSharedCodeUnexpectedToken:
-		r.report(diagnostic.UnexpectedToken.WithArguments(lexeme()).AtOffset(length, offset))
+		r.report(diagnostic.UnexpectedToken.WithArguments()(lexeme()).AtOffset(length, offset))
 	case diag.PseudoSharedCodeUnterminatedMultiLineComment:
 		plain(diagnostic.UnterminatedMultiLineComment)
 	case diag.PseudoSharedCodeUnterminatedStringLiteral:

@@ -131,7 +131,7 @@ func (this *assignmentExpressionResolverObj) _checkForInvalidAssignment(writeTyp
 	if rtIs[RecordTypeImpl](writeType) && len(rtConvSlice[RecordTypePositionalFieldImpl, RecordTypePositionalField](writeType.(RecordTypeImpl).PositionalFields())) == 1 && !(rtIs[RecordType](rightType)) && rtIs[ParenthesizedExpressionImpl](right) {
 		var field RecordTypePositionalFieldImpl = rtFirst(rtConvSlice[RecordTypePositionalFieldImpl, RecordTypePositionalField](writeType.(RecordTypeImpl).PositionalFields()))
 		if this.self._typeSystem().IsAssignableTo(field.Type().(TypeImpl), rightType, strictCasts) {
-			LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), droppedDiagnostic.At(right.(ParenthesizedExpressionImpl)))
+			LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), RecordLiteralOnePositionalNoTrailingCommaByType.At(right.(ParenthesizedExpressionImpl)))
 			return
 		}
 	}
@@ -149,9 +149,9 @@ func (this *assignmentExpressionResolverObj) _checkForUseOfVoidResult(expression
 	}
 	if rtIs[MethodInvocation](expression) {
 		var methodName ASTSimpleIdentifier = expression.(MethodInvocation).MethodName()
-		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), droppedDiagnostic.At(methodName))
+		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), UseOfVoidResult.At(methodName))
 	} else {
-		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), droppedDiagnostic.At(expression))
+		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), UseOfVoidResult.At(expression))
 	}
 	return true
 }
@@ -188,7 +188,7 @@ func (this *assignmentExpressionResolverObj) _resolveOperator(node AssignmentExp
 	}
 	if operatorType != TokenType_EQ {
 		if rtIs[VoidType](leftType) {
-			LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), droppedDiagnostic.At(operator))
+			LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), UseOfVoidResult.At(operator))
 			return
 		}
 	}
@@ -302,7 +302,7 @@ func (this *assignmentExpressionSharedObj) CheckFinalAlreadyAssigned(left ASTExp
 			if element.(PromotableElementImpl).IsFinal() {
 				if element.(PromotableElementImpl).IsLate() {
 					if isForEachIdentifier || assigned {
-						LiterateDiagnosticReporter_report(this.self._errorReporter(), droppedDiagnostic.At(left.(ASTSimpleIdentifier)))
+						LiterateDiagnosticReporter_report(this.self._errorReporter(), LateFinalLocalAlreadyAssigned.At(left.(ASTSimpleIdentifier)))
 					}
 				} else {
 					if isForEachIdentifier || !unassigned {

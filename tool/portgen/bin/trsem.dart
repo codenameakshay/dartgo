@@ -25,7 +25,7 @@ Future<void> main(List<String> argv) async {
   final repo = argv[0];
   final single = argv[1] == '--file';
   final spec = single
-      ? UnitSpec('fixture', 'fixture', '', [SrcFile(p.absolute(argv[2]), null, null)], {}, {}, {}, null, '', null, {}, false)
+      ? UnitSpec.fixture(p.absolute(argv[2]))
       : UnitSpec.load(argv[1]);
   final dry = argv.contains('--dry') || spec.dry;
   final mirror = '$repo/out/portsrc';

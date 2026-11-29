@@ -1,58 +1,194 @@
 package resolve
 
-import . "github.com/codenameakshay/dartgo/internal/model"
-
-// The error verifiers the resolver drives as it walks. They only report
-// diagnostics, so here they do nothing; the error-checking unit ports them.
-
-type noopVerifier struct{}
-
-type (
-	NullSafetyDeadCodeVerifier  = *noopVerifier
-	NullableDereferenceVerifier = *noopVerifier
-	BaseOrFinalTypeVerifier     = *noopVerifier
-	BoolExpressionVerifier      = *noopVerifier
-	AssignmentVerifier          = *noopVerifier
-	DeadCodeForPartsState       = any
+import (
+	"github.com/codenameakshay/dartgo/internal/ast"
+	"github.com/codenameakshay/dartgo/internal/diagnostic"
+	. "github.com/codenameakshay/dartgo/internal/model"
 )
 
-func NewNullSafetyDeadCodeVerifier(...any) NullSafetyDeadCodeVerifier   { return &noopVerifier{} }
-func NewNullableDereferenceVerifier(...any) NullableDereferenceVerifier { return &noopVerifier{} }
-func NewBaseOrFinalTypeVerifier(...any) BaseOrFinalTypeVerifier         { return &noopVerifier{} }
-func NewBoolExpressionVerifier(...any) BoolExpressionVerifier           { return &noopVerifier{} }
-func NewAssignmentVerifier(...any) AssignmentVerifier                   { return &noopVerifier{} }
+// What the translated verifiers (assignment_verifier.go, base_or_final_type_verifier.go,
+// bool_expression_verifier.go, dead_code_verifier.go, nullable_dereference_verifier.go;
+// unit tool/portgen/units/resolveverify.json, postgen.py resolveverify) need by hand.
 
-func (*noopVerifier) FlowEnd(...any)                           {}
-func (*noopVerifier) For_conditionEnd() DeadCodeForPartsState  { return nil }
-func (*noopVerifier) For_updaterBegin(...any)                  {}
-func (*noopVerifier) MaybeRewriteFirstDeadNode(...any)         {}
-func (*noopVerifier) TryStatementEnter(...any)                 {}
-func (*noopVerifier) TryStatementExit(...any)                  {}
-func (*noopVerifier) VerifyCascadeExpression(...any)           {}
-func (*noopVerifier) VerifyCatchClause(...any)                 {}
-func (*noopVerifier) VerifyIndexExpression(...any)             {}
-func (*noopVerifier) VerifyMethodInvocation(...any)            {}
-func (*noopVerifier) VerifyPropertyAccess(...any)              {}
-func (*noopVerifier) VisitNode(...any)                         {}
-func (*noopVerifier) Expression(...any) bool                   { return false }
-func (*noopVerifier) Report(...any) bool                       { return false }
-func (*noopVerifier) CheckElement(...any)                      {}
-func (*noopVerifier) CheckForNonBoolCondition(...any)          {}
-func (*noopVerifier) CheckForNonBoolExpression(...any)         {}
-func (*noopVerifier) CheckForNonBoolNegationExpression(...any) {}
-func (*noopVerifier) Verify(...any)                            {}
+// Element2Extension_diagnosticRange is Element2Extension.diagnosticRange.
+func Element2Extension_diagnosticRange(element Element, source diagnostic.Source) SourceRange {
+	impl, ok := element.NonSynthetic().BaseElement().(ElementImpl)
+	if !ok {
+		return NewSourceRange(-1, 0)
+	}
+	location := impl.FirstFragmentLocation()
+	offset, length := -1, 0
+	if o := location.NameOffset(); o != nil {
+		offset = *o
+	}
+	if n := location.Name(); n != nil {
+		length = rtUTF16Length(*n)
+	}
+	return NewSourceRange(offset, length)
+}
 
-func CheckForTypeParameterBoundRecursion(...any) {}
+// assertionMessage is the message of an Assertion (AssertInitializer or AssertStatement).
+func assertionMessage(node ast.Node) ast.Node {
+	switch n := node.(type) {
+	case *ast.AssertStatement:
+		if n.Message() != nil {
+			return n.Message()
+		}
+	case *ast.AssertInitializer:
+		if n.Message() != nil {
+			return n.Message()
+		}
+	}
+	return nil
+}
 
-// DiagnosticFactory builds the diagnostics with context messages.
-type DiagnosticFactory struct{}
+type breakDoStatementVisitor struct {
+	doStatement       *ast.DoStatement
+	hasBreakStatement bool
+}
 
-func NewDiagnosticFactory() DiagnosticFactory { return DiagnosticFactory{} }
+func (v *breakDoStatementVisitor) VisitBreakStatement(node *ast.BreakStatement) {
+	if node.Target() == ast.Node(v.doStatement) {
+		v.hasBreakStatement = true
+	}
+}
 
-func (DiagnosticFactory) DuplicateAssignmentPatternVariable(...any) Diagnostic { return nil }
-func (DiagnosticFactory) DuplicateDefinitionForNodes(...any) Diagnostic        { return nil }
-func (DiagnosticFactory) DuplicateFieldDefinitionInLiteral(...any) Diagnostic  { return nil }
-func (DiagnosticFactory) DuplicateFieldDefinitionInType(...any) Diagnostic     { return nil }
-func (DiagnosticFactory) DuplicatePatternField(...any) Diagnostic              { return nil }
-func (DiagnosticFactory) DuplicateRestElementInPattern(...any) Diagnostic      { return nil }
-func (DiagnosticFactory) ReferencedBeforeDeclaration(...any) Diagnostic        { return nil }
+func (v *breakDoStatementVisitor) VisitNode(node ast.Node) {
+	node.VisitChildren(v)
+}
+
+// DoStatementExtension_hasBreakStatement is DoStatementExtension.hasBreakStatement.
+func DoStatementExtension_hasBreakStatement(node *ast.DoStatement) bool {
+	v := &breakDoStatementVisitor{doStatement: node}
+	node.Body().VisitChildren(v)
+	return v.hasBreakStatement
+}
+
+// CheckForTypeParameterBoundRecursion is error_verifier.dart's checkForTypeParameterBoundRecursion.
+func CheckForTypeParameterBoundRecursion(reporter DiagnosticReporter, list *ast.NodeList[*ast.TypeParameter]) {
+	parameters := list.Slice()
+	var elementToNode map[Element]*ast.TypeParameter
+	for _, parameter := range parameters {
+		if parameter.Bound() == nil {
+			continue
+		}
+		if elementToNode == nil {
+			elementToNode = map[Element]*ast.TypeParameter{}
+			for _, p := range parameters {
+				elementToNode[p.DeclaredFragment().Element()] = p
+			}
+		}
+		current := parameter
+		for step := 0; current != nil; step++ {
+			if boundNode, ok := current.Bound().(*ast.NamedType); ok {
+				boundType := boundNode.Type().(TypeImpl).ExtensionTypeErasure()
+				current = elementToNode[boundType.Element()]
+			} else {
+				current = nil
+			}
+			if step == len(parameters) {
+				element := parameter.DeclaredFragment().Element().(TypeParameterElementImpl)
+				reporter.Report(TypeParameterSupertypeOfItsBound.WithArguments()(element.Bound(), element.DisplayName()).At(parameter.Name()))
+				break
+			}
+		}
+	}
+}
+
+func init() { ReportInferenceFailure = reportInferenceFailure }
+
+// reportInferenceFailure is GenericInferrer._reportInferenceFailure (strict-inference).
+func reportInferenceFailure(reporter DiagnosticReporter, errorEntity SyntacticEntity, genericMetadataIsEnabled bool) {
+	if n, ok := errorEntity.(ast.Node); ok && n.Parent() != nil {
+		if _, ok := n.Parent().(ast.InvocationExpression); ok {
+			if _, ok := n.Parent().Parent().(*ast.AsExpression); ok {
+				return
+			}
+		}
+	}
+	switch e := errorEntity.(type) {
+	case *ast.ConstructorName:
+		if it, ok := e.Type().Type().(InterfaceType); ok && it.Element().Metadata().HasOptionalTypeArgs() {
+			return
+		}
+		name := namedTypeQualifiedName(e.Type())
+		if e.Name() != nil {
+			name = namedTypeQualifiedName(e.Type()) + "." + e.Name().Name()
+		}
+		reporter.Report(InferenceFailureOnInstanceCreation.WithArguments()(name).At(e))
+	case *ast.Annotation:
+		if !genericMetadataIsEnabled {
+			return
+		}
+		named, _ := e.Name().(interface{ Element() Element })
+		if named == nil {
+			return
+		}
+		if el := named.Element(); el != nil && !el.Metadata().HasOptionalTypeArgs() {
+			name := e.Name().Name()
+			if e.ConstructorName() != nil {
+				name += "." + e.ConstructorName().Name()
+			}
+			reporter.Report(InferenceFailureOnInstanceCreation.WithArguments()(name).At(e))
+		}
+	case *ast.SimpleIdentifier:
+		el := e.Element()
+		if el == nil {
+			return
+		}
+		if v, ok := el.(VariableElement); ok {
+			t := v.Type()
+			if it, ok := t.(InterfaceType); ok && it.Element().Metadata().HasOptionalTypeArgs() {
+				return
+			}
+			if a := t.Alias(); a != nil && a.Element().Metadata().HasOptionalTypeArgs() {
+				return
+			}
+		}
+		if !el.Metadata().HasOptionalTypeArgs() {
+			reporter.Report(InferenceFailureOnFunctionInvocation.WithArguments()(e.Name()).At(e))
+		}
+	case ast.Expression:
+		if t := e.StaticType(); t != nil {
+			reporter.Report(InferenceFailureOnGenericInvocation.WithArguments()(t.GetDisplayString(false, true)).At(e))
+		}
+	}
+}
+
+func namedTypeQualifiedName(t *ast.NamedType) string {
+	if p := t.ImportPrefix(); p != nil {
+		return p.Name().Lexeme() + "." + t.Name().Lexeme()
+	}
+	return t.Name().Lexeme()
+}
+
+// bodyMayCompleteNormallyRange is the range checkForBodyMayCompleteNormally reports at.
+func bodyMayCompleteNormallyRange(errorNode SyntacticEntity) SourceRange {
+	switch n := errorNode.(type) {
+	case *ast.ConstructorDeclaration:
+		return constructorErrorRange(n)
+	case *ast.BlockFunctionBody:
+		b := n.Block().LeftBracket()
+		return NewSourceRange(b.Offset, b.Length())
+	}
+	offset, length := diagnostic.Span(errorNode)
+	return NewSourceRange(offset, length)
+}
+
+// constructorErrorRange is ConstructorDeclarationImpl.errorRange.
+func constructorErrorRange(n *ast.ConstructorDeclaration) SourceRange {
+	var startOffset, startEnd int
+	switch {
+	case n.TypeName() != nil:
+		startOffset, startEnd = n.TypeName().Offset(), n.TypeName().End()
+	case n.NewKeyword() != nil:
+		startOffset, startEnd = n.NewKeyword().Offset, n.NewKeyword().End()
+	default:
+		startOffset, startEnd = n.FactoryKeyword().Offset, n.FactoryKeyword().End()
+	}
+	end := startEnd
+	if n.Name() != nil {
+		end = n.Name().End()
+	}
+	return NewSourceRange(startOffset, end-startOffset)
+}

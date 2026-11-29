@@ -143,7 +143,7 @@ func (this *functionExpressionResolverObj) _inferFormalParameters(node FormalPar
 			return element.IsNamed()
 		})
 		for _, element := range nodeNamed {
-			if !rtHasKey[string, TypeImpl](contextNamedTypes, (*element.Name())) {
+			if element.Name() == nil || !rtHasKey[string, TypeImpl](contextNamedTypes, (*element.Name())) {
 				continue
 			}
 			inferType(element.(FormalParameterElementImpl), contextNamedTypes[(*element.(FormalParameterElementImpl).Name())])
