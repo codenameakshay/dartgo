@@ -123,3 +123,22 @@ func TestLintDependencyNamesUseYamlScalarText(t *testing.T) {
 		t.Fatalf("expected only the undeclared dependency:\n%s", text)
 	}
 }
+
+func TestLintUnnecessaryIgnoreCountsOnlyUnusedNames(t *testing.T) {
+	sdk := dartSDK("")
+	if sdk == "" {
+		t.Skip("no Dart SDK")
+	}
+	root := writeDiagsFixture(t, map[string]string{
+		"analysis_options.yaml": "linter:\n  rules: [unnecessary_ignore]\n",
+		"lib/main.dart":         "void f() {\n  // ignore: unused_local_variable, dead_code\n  var unused = 0;\n}\n",
+	})
+	var out bytes.Buffer
+	if err := runDiags(&out, "dump", root, sdk, nil, "unnecessary_ignore"); err != nil {
+		t.Fatal(err)
+	}
+	if text := out.String(); !strings.Contains(text, "\tunnecessary_ignore\tINFO\t\"The diagnostic 'dead_code'") ||
+		strings.Contains(text, "unused_local_variable") {
+		t.Fatalf("want the single-name diagnostic for the unused ignore:\n%s", text)
+	}
+}

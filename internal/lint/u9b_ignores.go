@@ -68,39 +68,40 @@ func reportUnnecessaryIgnores(c *context) {
 		}
 		usedOnLine[line][name] = true
 	}
-	report := func(entries []*libanalyzer.IgnoredElement, used map[string]bool, file bool) {
+	remaining := func(entries []*libanalyzer.IgnoredElement, used map[string]bool) []*libanalyzer.IgnoredElement {
+		var names []*libanalyzer.IgnoredElement
 		for _, e := range entries {
-			if e.Kind != libanalyzer.IgnoredName || bad[e.Offset] || !knownIgnoreNames[e.Name] || used[e.Name] {
-				continue
+			if e.Kind == libanalyzer.IgnoredName && !bad[e.Offset] && !used[e.Name] {
+				names = append(names, e)
 			}
-			line := c.line(e.Offset)
-			count := 0
-			countNames := func(entries []*libanalyzer.IgnoredElement) {
-				for _, e := range entries {
-					if e.Kind == libanalyzer.IgnoredName && c.line(e.Offset) == line {
-						count++
-					}
-				}
+		}
+		return names
+	}
+	report := func(entries []*libanalyzer.IgnoredElement, file bool) {
+		count := map[int]int{}
+		for _, e := range entries {
+			count[c.line(e.Offset)]++
+		}
+		for _, e := range entries {
+			if !knownIgnoreNames[e.Name] {
+				continue
 			}
 			code := codeUnnecessaryIgnore
 			if file {
-				countNames(f.Ignore.ForFile)
 				code = codeUnnecessaryIgnoreFile
-				if count > 1 {
+				if count[c.line(e.Offset)] > 1 {
 					code = codeUnnecessaryIgnoreNameFile
 				}
-			} else {
-				countNames(f.Ignore.OnLine[line])
-				countNames(f.Ignore.OnLine[line+1])
-				if count > 1 {
-					code = codeUnnecessaryIgnoreName
-				}
+			} else if count[c.line(e.Offset)] > 1 {
+				code = codeUnnecessaryIgnoreName
 			}
 			c.reportSpan(code, e.Offset, e.Offset+len(e.Name), e.Name)
 		}
 	}
-	report(f.Ignore.ForFile, used, true)
+	report(remaining(f.Ignore.ForFile, used), true)
+	var onLines []*libanalyzer.IgnoredElement
 	for line, entries := range f.Ignore.OnLine {
-		report(entries, usedOnLine[line], false)
+		onLines = append(onLines, remaining(entries, usedOnLine[line])...)
 	}
+	report(onLines, false)
 }
