@@ -268,3 +268,15 @@ func ForCorrespondingPairs[T1, T2 any](list1 []T1, list2 []T2, f func(T1, T2)) {
 		f(list1[i], list2[i])
 	}
 }
+
+// nearestValidDoubleString is BigInt.from(IntegerLiteralImpl.nearestValidDouble(source)).toString().
+func nearestValidDoubleString(source string) string {
+	n, ok := new(big.Int).SetString(source, 0)
+	if !ok {
+		return source
+	}
+	d, _ := new(big.Float).SetInt(n).Float64()
+	d = min(d, 1.7976931348623157e308)
+	i, _ := big.NewFloat(d).Int(nil)
+	return i.String()
+}

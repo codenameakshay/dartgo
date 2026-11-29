@@ -1061,7 +1061,7 @@ func (this *errorVerifierObj) VisitConstructorDeclaration(node ConstructorDeclar
 		this.self._checkForInvalidModifierOnBody(node.Body().(FunctionBodyImpl))
 		if !this.self._checkForConstConstructorWithNonConstSuper(element, node.FactoryKeyword(), nodeErrorRange(node), node.Initializers().Slice()) {
 			this.self._checkForConstConstructorWithNonFinalField(element, nodeErrorRange(node))
-			this.self._validateConstructorBodyAllowed(node.Body().(FunctionBodyImpl), node.ConstKeyword(), element, node.ExternalKeyword(), false, rtAsNil[ConstructorNameImpl](node.RedirectedConstructor()) != nil || (len(rtTodo[[]RedirectingConstructorInvocation]("core method NodeListImpl.whereType")) > 0))
+			this.self._validateConstructorBodyAllowed(node.Body().(FunctionBodyImpl), node.ConstKeyword(), element, node.ExternalKeyword(), false, rtAsNil[ConstructorNameImpl](node.RedirectedConstructor()) != nil || (len(rtWhereType[RedirectingConstructorInvocation](node.Initializers().(NodeListImpl[ConstructorInitializerImpl]).Slice())) > 0))
 		}
 		this.self._checkForRedirectingConstructorErrorCodes(node)
 		this.self._checkForConflictingInitializerErrorCodes(node)
@@ -2278,12 +2278,12 @@ func (this *errorVerifierObj) _checkClassInheritance(declarationFragment Interfa
 		this.self._checkForSealedSupertypeOutsideOfLibrary(func() []ASTNamedType {
 			var _l493 []ASTNamedType
 			/*NullAwareElementImpl*/
-			if func() NodeListImpl[NamedTypeImpl] {
+			if nodeSlice(func() NodeListImpl[NamedTypeImpl] {
 				if _t494 := withClause; _t494 != nil {
 					return _t494.MixinTypes()
 				}
 				return nil
-			}() != nil {
+			}()) != nil {
 				_l493 = append(_l493, rtConvSlice[ASTNamedType, NamedTypeImpl](nodeSlice(func() NodeListImpl[NamedTypeImpl] {
 					if _t494 := withClause; _t494 != nil {
 						return _t494.MixinTypes()
@@ -2579,7 +2579,9 @@ func (this *errorVerifierObj) _checkForAugmentationFormalParameters(executableFr
 	}))
 	var formalParameterAtPositionalIndex func(index int) FormalParameter
 	formalParameterAtPositionalIndex = func(index int) FormalParameter {
-		return rtElementAtOrNull(rtTodo[[]FormalParameterImpl]("core method NodeListImpl.where"), index)
+		return rtElementAtOrNull(rtWhere(formalParameterList.Parameters().Slice(), func(parameter FormalParameterImpl) bool {
+			return parameter.IsPositional()
+		}), index)
 	}
 	_ = formalParameterAtPositionalIndex
 	var formalParameterErrorEntity func(parameter FormalParameter) SyntacticEntity
@@ -2700,7 +2702,9 @@ func (this *errorVerifierObj) _checkForAugmentationFormalParameters(executableFr
 		}
 	}
 	if positionalShapeMatches {
-		ForCorrespondingPairs[FormalParameterImpl, FormalParameterFragmentImpl](rtTodo[[]FormalParameterImpl]("core method NodeListImpl.where"), rtWhere(firstParameters, func(f FormalParameterFragmentImpl) bool {
+		ForCorrespondingPairs[FormalParameterImpl, FormalParameterFragmentImpl](rtWhere(formalParameterList.Parameters().Slice(), func(f FormalParameterImpl) bool {
+			return f.IsPositional()
+		}), rtWhere(firstParameters, func(f FormalParameterFragmentImpl) bool {
 			return f.IsPositional()
 		}), func(formalParameter FormalParameterImpl, firstParameter FormalParameterFragmentImpl) {
 			checkFormalParameterPair(firstParameter, formalParameter)
@@ -3258,14 +3262,14 @@ func (this *errorVerifierObj) _checkForConflictingInitializerErrorCodes(declarat
 }
 
 func (this *errorVerifierObj) _checkForConflictingPrimaryConstructorInitializers(body PrimaryConstructorBodyImpl) {
-	var redirectingConstructorInvocations []RedirectingConstructorInvocationImpl = rtCopy(rtTodo[[]RedirectingConstructorInvocationImpl]("core method NodeListImpl.whereType"))
+	var redirectingConstructorInvocations []RedirectingConstructorInvocationImpl = rtCopy(rtWhereType[RedirectingConstructorInvocationImpl](body.Initializers().Slice()))
 	if len(redirectingConstructorInvocations) > 0 {
 		for _, invocation := range redirectingConstructorInvocations {
 			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, PrimaryConstructorCannotRedirect.At(invocation.ThisKeyword()))
 		}
 		return
 	}
-	var superConstructorInvocations []SuperConstructorInvocationImpl = rtCopy(rtTodo[[]SuperConstructorInvocationImpl]("core method NodeListImpl.whereType"))
+	var superConstructorInvocations []SuperConstructorInvocationImpl = rtCopy(rtWhereType[SuperConstructorInvocationImpl](body.Initializers().Slice()))
 	if rtIs[ClassElementImpl](this.f__enclosingClass) {
 		{
 			_s523 := superConstructorInvocations
@@ -4235,7 +4239,9 @@ func (this *errorVerifierObj) _checkForIncompleteInducedAccessors(fragment Prope
 		return 0
 	}()) > 1
 	if getter != nil {
-		if rtTodo[bool]("core method List.none") {
+		if !rtAny(rtConvSlice[GetterFragmentImpl, GetterFragment](getter.Element().(GetterElementImpl).Fragments()), func(f GetterFragmentImpl) bool {
+			return f.IsComplete()
+		}) {
 			var diagnostic DiagnosticWithArguments[func(string) LocatableDiagnostic] = func() DiagnosticWithArguments[func(string) LocatableDiagnostic] {
 				if hasAugmentations {
 					return InducedGetterNotCompleteAfterAugmentations
@@ -4246,7 +4252,9 @@ func (this *errorVerifierObj) _checkForIncompleteInducedAccessors(fragment Prope
 		}
 	}
 	if setter != nil {
-		if rtTodo[bool]("core method List.none") {
+		if !rtAny(rtConvSlice[SetterFragmentImpl, SetterFragment](setter.Element().(SetterElementImpl).Fragments()), func(f SetterFragmentImpl) bool {
+			return f.IsComplete()
+		}) {
 			var diagnostic DiagnosticWithArguments[func(string) LocatableDiagnostic] = func() DiagnosticWithArguments[func(string) LocatableDiagnostic] {
 				if hasAugmentations {
 					return InducedSetterNotCompleteAfterAugmentations
@@ -4471,12 +4479,18 @@ func (this *errorVerifierObj) _checkForMainFunction2(functionDeclaration Functio
 		return
 	}
 	var parameters NodeListImpl[FormalParameterImpl] = parameterList.Parameters()
-	var positional []FormalParameterImpl = rtCopy(rtTodo[[]FormalParameterImpl]("core method NodeListImpl.where"))
-	var requiredPositional []FormalParameterImpl = rtCopy(rtTodo[[]FormalParameterImpl]("core method NodeListImpl.where"))
+	var positional []FormalParameterImpl = rtCopy(rtWhere(parameters.Slice(), func(e FormalParameterImpl) bool {
+		return e.IsPositional()
+	}))
+	var requiredPositional []FormalParameterImpl = rtCopy(rtWhere(parameters.Slice(), func(e FormalParameterImpl) bool {
+		return e.IsRequiredPositional()
+	}))
 	if len(requiredPositional) > 2 {
 		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, MainHasTooManyRequiredPositionalParameters.At(functionDeclaration.Name()))
 	}
-	if rtTodo[bool]("core method NodeListImpl.any") {
+	if rtAny(parameters.Slice(), func(e FormalParameterImpl) bool {
+		return e.IsRequiredNamed()
+	}) {
 		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, MainHasRequiredNamedParameters.At(functionDeclaration.Name()))
 	}
 	if len(positional) > 0 {
@@ -4964,7 +4978,9 @@ func (this *errorVerifierObj) _checkForNonRedirectingGenerativeConstructorWithPr
 		return
 	}
 	var enclosingClass InterfaceElementImpl = this.f__enclosingClass
-	if enclosingClass == nil || rtIs[ExtensionTypeElement](enclosingClass) || rtTodo[bool]("core method List.none") {
+	if enclosingClass == nil || rtIs[ExtensionTypeElement](enclosingClass) || !rtAny(rtConvSlice[ConstructorElementImpl, ConstructorElement](enclosingClass.Constructors()), func(c ConstructorElementImpl) bool {
+		return c.IsPrimary()
+	}) {
 		return
 	}
 	var element ConstructorElementImpl = fragment.Element().(ConstructorElementImpl)
@@ -5110,7 +5126,7 @@ func (this *errorVerifierObj) _checkForOutOfRange(node IntegerLiteralImpl) {
 		}()
 		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, (func() LocatableDiagnostic {
 			if treatedAsDouble {
-				return IntegerLiteralImpreciseAsDouble.WithArguments()(rtStr(rtTodo[any]("core creation BigInt.from")), literal)
+				return IntegerLiteralImpreciseAsDouble.WithArguments()(nearestValidDoubleString(source), literal)
 			}
 			return IntegerLiteralOutOfRange.WithArguments()(literal)
 		}()).At(node))
@@ -6146,7 +6162,9 @@ func (this *errorVerifierObj) _withHiddenElements(hiddenElements HiddenElements,
 
 func (this *errorVerifierObj) _withHiddenElementsForForParts(forLoopParts ForLoopParts, f func()) {
 	if rtIs[ForPartsWithDeclarations](forLoopParts) {
-		this.self._withHiddenElements(NewHiddenElements_forElements(this.f__hiddenElements, rtTodo[[]Element]("core method NodeList.map")), f)
+		this.self._withHiddenElements(NewHiddenElements_forElements(this.f__hiddenElements, rtMapSeq(forLoopParts.(ForPartsWithDeclarations).Variables().Variables().Slice(), func(variable VariableDeclaration) VariableElement {
+			return rtAsNil[VariableFragment](variable.DeclaredFragment()).Element().(VariableElement)
+		})), f)
 	} else {
 		f()
 	}

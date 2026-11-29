@@ -9,7 +9,7 @@ import (
 )
 
 type ExperimentalElementUsageReporter interface {
-	ElementUsageReporter[Rec_]
+	ElementUsageReporter[any]
 	_diagnosticReporter() DiagnosticReporter
 	is_ExperimentalElementUsageReporter()
 }
@@ -34,7 +34,7 @@ func NewExperimentalElementUsageReporter(diagnosticReporter DiagnosticReporter) 
 	return o
 }
 
-func (this *experimentalElementUsageReporterObj) Report(errorEntity SyntacticEntity, displayName string, tagInfo Rec_, isInSamePackage bool) {
+func (this *experimentalElementUsageReporterObj) Report(errorEntity SyntacticEntity, displayName string, tagInfo any, isInSamePackage bool) {
 	if isInSamePackage {
 		return
 	}
@@ -42,7 +42,7 @@ func (this *experimentalElementUsageReporterObj) Report(errorEntity SyntacticEnt
 }
 
 type ExperimentalElementUsageSet interface {
-	ElementUsageSet[Rec_]
+	ElementUsageSet[any]
 	is_ExperimentalElementUsageSet()
 }
 type experimentalElementUsageSetObj struct {
@@ -65,8 +65,8 @@ func (this *experimentalElementUsageSetObj) ReliesOnlyOnElementMetadata() bool {
 	return true
 }
 
-func (this *experimentalElementUsageSetObj) GetTagInfo(_ Element, elementMetadata Metadata) *Rec_ {
-	return func() *Rec_ {
+func (this *experimentalElementUsageSetObj) GetTagInfo(_ Element, elementMetadata Metadata) any {
+	return func() any {
 		if rtAny(elementMetadata.Annotations(), func(e ElementAnnotation) bool {
 			return e.IsExperimental()
 		}) {

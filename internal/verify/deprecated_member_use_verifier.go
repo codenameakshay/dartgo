@@ -21,7 +21,7 @@ func NormalizeDeprecationMessage(message string) *string {
 }
 
 type DeprecatedElementUsageReporter interface {
-	ElementUsageReporter[string]
+	ElementUsageReporter[any]
 	_diagnosticReporter() DiagnosticReporter
 	is_DeprecatedElementUsageReporter()
 }
@@ -46,12 +46,12 @@ func NewDeprecatedElementUsageReporter(diagnosticReporter DiagnosticReporter) De
 	return o
 }
 
-func (this *deprecatedElementUsageReporterObj) Report(usageSite SyntacticEntity, displayName string, tagInfo string, isInSamePackage bool) {
+func (this *deprecatedElementUsageReporterObj) Report(usageSite SyntacticEntity, displayName string, tagInfo any, isInSamePackage bool) {
 	if isInSamePackage {
 		return
 	}
 	{
-		_s179 := NormalizeDeprecationMessage(tagInfo)
+		_s179 := NormalizeDeprecationMessage(*tagInfo.(*string))
 		_ = _s179
 		if _s179 != nil {
 			var message string = (*_s179)
@@ -63,7 +63,7 @@ func (this *deprecatedElementUsageReporterObj) Report(usageSite SyntacticEntity,
 }
 
 type DeprecatedElementUsageSet interface {
-	ElementUsageSet[string]
+	ElementUsageSet[any]
 	is_DeprecatedElementUsageSet()
 }
 type deprecatedElementUsageSetObj struct {
@@ -86,7 +86,7 @@ func (this *deprecatedElementUsageSetObj) ReliesOnlyOnElementMetadata() bool {
 	return true
 }
 
-func (this *deprecatedElementUsageSetObj) GetTagInfo(_ Element, elementMetadata Metadata) *string {
+func (this *deprecatedElementUsageSetObj) GetTagInfo(_ Element, elementMetadata Metadata) any {
 	for _, annotation := range elementMetadata.Annotations() {
 		if !annotation.IsDeprecated() {
 			continue

@@ -103,7 +103,7 @@ func (this *deprecatedFunctionalityVerifierObj) ConstructorDeclaration(node Cons
 		return nil
 	}())
 	this.self._checkForDeprecatedOptionalRedirectedParameters(node)
-	for _, redirectingConstructorInvocation := range rtTodo[[]RedirectingConstructorInvocation]("core method NodeList.whereType") {
+	for _, redirectingConstructorInvocation := range rtWhereType[RedirectingConstructorInvocation](node.Initializers().Slice()) {
 		var element ConstructorElement = redirectingConstructorInvocation.Element()
 		if !(rtIs[ConstructorElement](element)) {
 			return
@@ -332,8 +332,12 @@ func (this *deprecatedFunctionalityVerifierObj) _checkForDeprecatedOptionalRedir
 			_ = _d172
 			var errorOffset int = _d172.Offset()
 			var errorLength int = _d172.Length()
-			var positionalArgumentCount int = len(rtTodo[[]FormalParameter]("core method NodeList.where"))
-			var namedArgumentNames []string = rtCopy(rtNonNulls(rtMapSeq(rtTodo[[]FormalParameter]("core method NodeList.where"), func(p FormalParameter) *string {
+			var positionalArgumentCount int = len(rtWhere(node.Parameters().Parameters().Slice(), func(p FormalParameter) bool {
+				return p.IsPositional()
+			}))
+			var namedArgumentNames []string = rtCopy(rtNonNulls(rtMapSeq(rtWhere(node.Parameters().Parameters().Slice(), func(p FormalParameter) bool {
+				return p.IsNamed()
+			}), func(p FormalParameter) *string {
 				return func() *string {
 					if _t173 := p.Name(); _t173 != nil {
 						return rtPtr(_t173.Lexeme())
@@ -401,7 +405,7 @@ func (this *deprecatedFunctionalityVerifierObj) _checkForDeprecatedOptionalSuper
 	var namedSuperConstructorArgumentNames []string = rtCopy(rtMapSeq(rtWhereType[NamedArgument](superConstructorArguments), func(a NamedArgument) string {
 		return a.Name().Lexeme()
 	}))
-	var positionalSuperConstructorArgumentCount int = len(rtTodo[[]Argument]("core method List.whereNotType"))
+	var positionalSuperConstructorArgumentCount int = len(rtWhere(superConstructorArguments, func(a Argument) bool { return !rtIs[NamedArgument](a) }))
 	var superConstructorPositionalParameterCount int = 0
 	for _, parameter := range superConstructor.FormalParameters() {
 		if parameter.IsPositional() {
