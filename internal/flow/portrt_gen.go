@@ -730,9 +730,14 @@ func rtNonNulls[T any](s []*T) []T {
 }
 
 func rtCodeUnits(s string) []int {
-	r := make([]int, len(s))
-	for i := 0; i < len(s); i++ {
-		r[i] = int(s[i])
+	r := make([]int, 0, len(s))
+	for _, c := range s {
+		if c <= 0xffff {
+			r = append(r, int(c))
+		} else {
+			c -= 0x10000
+			r = append(r, int(0xd800+(c>>10)), int(0xdc00+(c&0x3ff)))
+		}
 	}
 	return r
 }
@@ -1277,16 +1282,27 @@ func (s *rtHashSet[K]) Clear()          { s.m.Clear() }
 
 // --------------------------------------------------------------- strings
 
+func rtUTF16Length(s string) int {
+	n := 0
+	for _, c := range s {
+		n++
+		if c >= 0x10000 {
+			n++
+		}
+	}
+	return n
+}
+
 func rtPadLeft(s string, n int, pad string) string {
-	for len(s) < n {
-		s = pad + s
+	if length := rtUTF16Length(s); n > length {
+		return strings.Repeat(pad, n-length) + s
 	}
 	return s
 }
 
 func rtPadRight(s string, n int, pad string) string {
-	for len(s) < n {
-		s += pad
+	if length := rtUTF16Length(s); n > length {
+		return s + strings.Repeat(pad, n-length)
 	}
 	return s
 }
