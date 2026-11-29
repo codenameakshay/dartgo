@@ -358,6 +358,7 @@ func (m *mountedTracker) branch(cond ast.Expression, pattern *ast.CaseClause, ye
 
 func (m *mountedTracker) switchStatement(n *ast.SwitchStatement) mountState {
 	members := n.Members().Slice()
+	asyncBefore := m.anyAsync(append([]ast.Node{n.Expression()}, asNodes(members)...)...)
 	if ref, ok := m.ref.(ast.SwitchMember); ok {
 		index := slices.Index(members, ref)
 		fallThrough, allMounted := true, true
@@ -384,5 +385,5 @@ func (m *mountedTracker) switchStatement(n *ast.SwitchStatement) mountState {
 		}
 		return noMountEffect
 	}
-	return m.anyAsync(append([]ast.Node{n.Expression()}, asNodes(members)...)...)
+	return asyncBefore
 }

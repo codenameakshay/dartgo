@@ -3,8 +3,8 @@
 # testdata/fixtures/diagnostics and print pass counts and failure categories.
 # usage: tool/diags-sweep.sh [name-filter] [max-fixtures]
 # DIAGS_STRIDE=n checks every nth fixture only (a sample of the corpus).
-# Lints are not computed by dartgo, so fixtures whose oracle dump has a lint are
-# counted apart (no-lint pass rate is the gate). The oracle's dumps are cached in
+# Fixtures whose oracle dump has a lint are counted apart (no-lint pass rate is
+# the gate). Use tool/lint-sweep.sh for the ported-rule gate. Dumps are cached in
 # out/diags-oracle/ until out/oracle-diags is rebuilt. out/diags-sweep.log has one
 # `name pass`, `name lint` or `name fail <missing|extra>:<unique name>...` line per
 # fixture; the summary counts each unique name once per fixture it differs in.

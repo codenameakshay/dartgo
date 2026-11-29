@@ -46,7 +46,9 @@ func checkInitializingFormals(c *context, ctor model.ConstructorFragment, params
 	for _, i := range initializers {
 		ast.Walk(i, count)
 	}
-	ast.Walk(body, count)
+	if body != nil {
+		ast.Walk(body, count)
+	}
 	type candidate struct {
 		field model.FieldElement
 		node  ast.Node

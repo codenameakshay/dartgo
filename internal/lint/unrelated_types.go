@@ -121,6 +121,10 @@ func checkCollectionArgument(c *context, target model.DartType, arg ast.Expressi
 }
 
 func unrelatedTypes(sys model.TypeSystem, a, b model.DartType) bool {
+	return compareUnrelatedTypes(sys, a, b, map[[2]model.Element]bool{})
+}
+
+func compareUnrelatedTypes(sys model.TypeSystem, a, b model.DartType, bounds map[[2]model.Element]bool) bool {
 	a, b = a.ExtensionTypeErasure(), b.ExtensionTypeErasure()
 	_, ad := a.(model.DynamicType)
 	_, bd := b.(model.DynamicType)
@@ -141,7 +145,7 @@ func unrelatedTypes(sys model.TypeSystem, a, b model.DartType) bool {
 				xt, yt := x.TypeArguments(), y.TypeArguments()
 				if len(xt) == len(yt) {
 					for i := range xt {
-						if unrelatedTypes(sys, xt[i], yt[i]) {
+						if compareUnrelatedTypes(sys, xt[i], yt[i], bounds) {
 							return true
 						}
 					}
@@ -158,8 +162,14 @@ func unrelatedTypes(sys model.TypeSystem, a, b model.DartType) bool {
 	}
 	if x, ok := a.(model.TypeParameterType); ok {
 		if y, ok := b.(model.TypeParameterType); ok {
+			key := [2]model.Element{x.Element(), y.Element()}
+			if bounds[key] {
+				return false
+			}
+			bounds[key] = true
+			defer delete(bounds, key)
 			xb, yb := x.Element().(model.TypeParameterElement).Bound(), y.Element().(model.TypeParameterElement).Bound()
-			return xb != nil && yb != nil && unrelatedTypes(sys, xb, yb)
+			return xb != nil && yb != nil && compareUnrelatedTypes(sys, xb, yb, bounds)
 		}
 	}
 	if _, ok := a.(model.FunctionType); ok {

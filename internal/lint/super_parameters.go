@@ -53,12 +53,14 @@ func checkSuperParameters(c *context, list *ast.FormalParameterList, initializer
 		return
 	}
 	referenced := map[model.Element]bool{}
-	ast.Walk(body, func(n ast.Node) bool {
-		if id, ok := n.(*ast.SimpleIdentifier); ok {
-			referenced[id.Element()] = true
-		}
-		return true
-	})
+	if body != nil {
+		ast.Walk(body, func(n ast.Node) bool {
+			if id, ok := n.(*ast.SimpleIdentifier); ok {
+				referenced[id.Element()] = true
+			}
+			return true
+		})
+	}
 	params := list.Parameters().Slice()
 	args := invocation.ArgumentList().Arguments().Slice()
 	names, valid := convertibleSuperPositionals(params, args, referenced)

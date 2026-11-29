@@ -14,6 +14,13 @@ func TestECMARegexp(t *testing.T) {
 		{`\2(a)`, true, false},
 		{`(?<x>a)\k<missing>`, false, false},
 		{`(?<x>a)\k`, false, false},
+		{`(?:(?<x>a)|(?<x>b))\k<x>`, false, true},
+		{`(?<x>a)(?<x>b)`, false, false},
+		{`(?<𐐀>a)\k<𐐀>`, false, true},
+		{`(?<\u{10400}>a)\k<\u{10400}>`, false, true},
+		{`(?im-s:foo)`, false, true},
+		{`(?-i:foo)`, false, true},
+		{`(?i-i:foo)`, false, false},
 		{`\k`, false, true},
 		{`\k`, true, false},
 		{`x{2,}`, true, true},
@@ -28,6 +35,8 @@ func TestECMARegexp(t *testing.T) {
 		{`\u{1f600}`, true, true},
 		{`\u{110000}`, true, false},
 		{`\p{Script=Grek}`, true, true},
+		{`\p{Script=Unknown}`, true, true},
+		{`\p{sc=Hrkt}`, true, false},
 		{`\p{Letterz}`, true, false},
 	} {
 		if got := validECMARegexp(test.pattern, test.unicode); got != test.valid {
