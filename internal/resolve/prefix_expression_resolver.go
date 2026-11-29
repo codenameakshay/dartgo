@@ -147,7 +147,7 @@ func (this *prefixExpressionResolverObj) _resolve1(node PrefixExpressionImpl) {
 			return
 		}
 		if readType == NeverTypeImpl_instance {
-			LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), droppedDiagnostic.At(operand))
+			LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), ReceiverOfTypeNever.At(operand))
 			return
 		}
 		var result ResolutionResult = this.f__typePropertyResolver.Resolve(true, false, methodName, operand, nil, node.Operator(), operand, readType)

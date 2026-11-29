@@ -32,14 +32,14 @@ func NewConstructorReferenceResolver(resolver ResolverVisitor) ConstructorRefere
 
 func (this *constructorReferenceResolverObj) Resolve(node ConstructorReferenceImpl, contextType DartType) {
 	if !this.f__resolver.IsConstructorTearoffsEnabled() && rtAsNil[TypeArgumentListImpl](node.ConstructorName().Type().TypeArguments()) == nil {
-		LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), droppedDiagnostic.At(node))
+		LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), SdkVersionConstructorTearoffs.At(node))
 	}
 	node.ConstructorName().Accept(this.f__resolver)
 	var element InternalConstructorElement = rtAsNil[InternalConstructorElement](node.ConstructorName().Element())
 	if element != nil && !element.IsFactory() {
 		var enclosingElement InterfaceElementImpl = element.EnclosingElement().(InterfaceElementImpl)
 		if rtIs[ClassElementImpl](enclosingElement) && enclosingElement.(ClassElementImpl).IsAbstract() {
-			LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), droppedDiagnostic.At(node))
+			LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), TearoffOfGenerativeConstructorOfAbstractClass.At(node))
 		}
 	}
 	var name ASTSimpleIdentifierImpl = rtAsNil[ASTSimpleIdentifierImpl](node.ConstructorName().Name())

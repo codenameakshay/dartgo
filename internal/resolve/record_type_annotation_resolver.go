@@ -89,16 +89,16 @@ func (this *recordTypeAnnotationResolverObj) ReportInvalidFieldNames(node Record
 			var name string = nameToken.Lexeme()
 			if strings.HasPrefix(name, "_") {
 				if !this.self.IsPositionalWildCard(field, name) {
-					LiterateDiagnosticReporter_report(this.f__diagnosticReporter, droppedDiagnostic.At(nameToken))
+					LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidFieldNamePrivate.At(nameToken))
 				}
 			} else {
 				var index *int = RecordTypeExtension_positionalFieldIndex(name)
 				if index != nil {
 					if (*index) < positionalCount && positionalFields.IndexOf(field) != (*index) {
-						LiterateDiagnosticReporter_report(this.f__diagnosticReporter, droppedDiagnostic.At(nameToken))
+						LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidFieldNamePositional.At(nameToken))
 					}
 				} else if RecordLiteralResolver_isForbiddenNameForRecordField(name) {
-					LiterateDiagnosticReporter_report(this.f__diagnosticReporter, droppedDiagnostic.At(nameToken))
+					LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidFieldNameFromObject.At(nameToken))
 				}
 			}
 		}

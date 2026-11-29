@@ -73,7 +73,7 @@ func (this *sharedTypeAnalyzerErrorsObj) DuplicateRestPattern(duplicate_ ASTAstN
 
 func (this *sharedTypeAnalyzerErrorsObj) EmptyMapPattern(pattern_ DartPatternImpl) struct{} {
 	pattern, _ := any(pattern_).(DartPattern)
-	LiterateDiagnosticReporter_report(this.f__diagnosticReporter, droppedDiagnostic.At(pattern))
+	LiterateDiagnosticReporter_report(this.f__diagnosticReporter, EmptyMapPattern.At(pattern))
 	return struct{}{}
 }
 
@@ -101,9 +101,9 @@ func (this *sharedTypeAnalyzerErrorsObj) InconsistentJoinedPatternVariable(compo
 func (this *sharedTypeAnalyzerErrorsObj) MatchedTypeIsStrictlyNonNullable(matchedType SharedTypeView, pattern_ DartPatternImpl) struct{} {
 	pattern, _ := any(pattern_).(DartPattern)
 	if rtIs[NullAssertPattern](pattern) {
-		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, droppedDiagnostic.At(pattern.(NullAssertPattern).Operator()))
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, UnnecessaryNullAssertPattern.At(pattern.(NullAssertPattern).Operator()))
 	} else if rtIs[NullCheckPattern](pattern) {
-		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, droppedDiagnostic.At(pattern.(NullCheckPattern).Operator()))
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, UnnecessaryNullCheckPattern.At(pattern.(NullCheckPattern).Operator()))
 	} else {
 		panic("(" + rtStr(rtTypeOf(pattern)) + ") " + rtStr(pattern))
 	}
@@ -112,12 +112,12 @@ func (this *sharedTypeAnalyzerErrorsObj) MatchedTypeIsStrictlyNonNullable(matche
 
 func (this *sharedTypeAnalyzerErrorsObj) MatchedTypeIsSubtypeOfRequired(matchedType SharedTypeView, pattern_ DartPatternImpl, requiredType SharedTypeView) {
 	pattern, _ := any(pattern_).(CastPatternImpl)
-	LiterateDiagnosticReporter_report(this.f__diagnosticReporter, droppedDiagnostic.At(pattern.AsToken()))
+	LiterateDiagnosticReporter_report(this.f__diagnosticReporter, UnnecessaryCastPattern.At(pattern.AsToken()))
 }
 
 func (this *sharedTypeAnalyzerErrorsObj) NonBooleanCondition(node_ ASTExpressionImpl) struct{} {
 	node, _ := any(node_).(ASTExpression)
-	LiterateDiagnosticReporter_report(this.f__diagnosticReporter, droppedDiagnostic.At(node))
+	LiterateDiagnosticReporter_report(this.f__diagnosticReporter, NonBoolCondition.At(node))
 	return struct{}{}
 }
 
@@ -140,7 +140,7 @@ func (this *sharedTypeAnalyzerErrorsObj) RefutablePatternInIrrefutableContext(co
 	context, _ := any(context_).(ASTAstNode)
 	_ = context
 	pattern, _ := any(pattern_).(ASTAstNode)
-	LiterateDiagnosticReporter_report(this.f__diagnosticReporter, droppedDiagnostic.At(pattern))
+	LiterateDiagnosticReporter_report(this.f__diagnosticReporter, RefutablePatternInIrrefutableContext.At(pattern))
 	return struct{}{}
 }
 
@@ -152,7 +152,7 @@ func (this *sharedTypeAnalyzerErrorsObj) RelationalPatternOperandTypeNotAssignab
 
 func (this *sharedTypeAnalyzerErrorsObj) RelationalPatternOperatorReturnTypeNotAssignableToBool(pattern_ DartPatternImpl, returnType SharedTypeView) struct{} {
 	pattern, _ := any(pattern_).(RelationalPatternImpl)
-	LiterateDiagnosticReporter_report(this.f__diagnosticReporter, droppedDiagnostic.At(pattern.Operator()))
+	LiterateDiagnosticReporter_report(this.f__diagnosticReporter, RelationalPatternOperatorReturnTypeNotAssignableToBool.At(pattern.Operator()))
 	return struct{}{}
 }
 
@@ -160,13 +160,13 @@ func (this *sharedTypeAnalyzerErrorsObj) RestPatternInMap(element_ ASTAstNodeImp
 	element, _ := any(element_).(RestPatternElementImpl)
 	node, _ := any(node_).(MapPatternImpl)
 	_ = node
-	LiterateDiagnosticReporter_report(this.f__diagnosticReporter, droppedDiagnostic.At(element))
+	LiterateDiagnosticReporter_report(this.f__diagnosticReporter, RestElementInMapPattern.At(element))
 	return struct{}{}
 }
 
 func (this *sharedTypeAnalyzerErrorsObj) SwitchCaseCompletesNormally(caseIndex int, node_ StatementImpl) struct{} {
 	node, _ := any(node_).(SwitchStatementImpl)
-	LiterateDiagnosticReporter_report(this.f__diagnosticReporter, droppedDiagnostic.At(node.Members().OpIndex(caseIndex).Keyword()))
+	LiterateDiagnosticReporter_report(this.f__diagnosticReporter, SwitchCaseCompletesNormally.At(node.Members().OpIndex(caseIndex).Keyword()))
 	return struct{}{}
 }
 
@@ -174,6 +174,6 @@ func (this *sharedTypeAnalyzerErrorsObj) UnnecessaryWildcardPattern(kind Unneces
 	pattern, _ := any(pattern_).(WildcardPatternImpl)
 	switch kind {
 	case UnnecessaryWildcardKind_logicalAndPatternOperand:
-		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, droppedDiagnostic.At(pattern))
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, UnnecessaryWildcardPattern.At(pattern))
 	}
 }

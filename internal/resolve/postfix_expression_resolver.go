@@ -105,7 +105,7 @@ func (this *postfixExpressionResolverObj) _getPostfixOperator(expression Postfix
 func (this *postfixExpressionResolverObj) _resolve1(node PostfixExpressionImpl, receiverType TypeImpl) {
 	var operand ASTExpressionImpl = node.Operand().(ASTExpressionImpl)
 	if receiverType == NeverTypeImpl_instance {
-		LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), droppedDiagnostic.At(operand))
+		LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), ReceiverOfTypeNever.At(operand))
 		return
 	}
 	var methodName string = this.self._getPostfixOperator(node)
@@ -150,7 +150,7 @@ func (this *postfixExpressionResolverObj) _resolve2(node PostfixExpressionImpl, 
 func (this *postfixExpressionResolverObj) _resolveNullCheck(node PostfixExpressionImpl, contextType TypeImpl) {
 	var operand ASTExpressionImpl = node.Operand().(ASTExpressionImpl)
 	if rtIs[SuperExpression](operand) {
-		LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), droppedDiagnostic.At(node))
+		LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), MissingAssignableSelector.At(node))
 		setPseudoExpressionStaticType(operand, DynamicTypeImpl_instance)
 		recordStaticType(node, DynamicTypeImpl_instance, this.f__resolver)
 		return

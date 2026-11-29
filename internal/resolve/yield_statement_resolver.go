@@ -62,9 +62,9 @@ func (this *yieldStatementResolverObj) _checkForUseOfVoidResult(expression ASTEx
 		return false
 	}
 	if rtIs[MethodInvocation](expression) {
-		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), droppedDiagnostic.At(expression.(MethodInvocation).MethodName()))
+		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), UseOfVoidResult.At(expression.(MethodInvocation).MethodName()))
 	} else {
-		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), droppedDiagnostic.At(expression))
+		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), UseOfVoidResult.At(expression))
 	}
 	return true
 }

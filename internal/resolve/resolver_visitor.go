@@ -759,11 +759,11 @@ func (this *resolverVisitorObj) BuildSharedPatternFields(fields []PatternFieldIm
 					variablePattern.SetFieldNameWithImplicitName(fieldName)
 					nameToken = variablePattern.Name()
 				} else {
-					LiterateDiagnosticReporter_report(this.f_diagnosticReporter, droppedDiagnostic.At(field))
+					LiterateDiagnosticReporter_report(this.f_diagnosticReporter, MissingNamedPatternFieldName.At(field))
 				}
 			}
 		} else if mustBeNamed {
-			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, droppedDiagnostic.At(field))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, PositionalFieldInObjectPattern.At(field))
 		}
 		return NewRecordPatternField(func() *string {
 			if _t478 := nameToken; _t478 != nil {
@@ -1318,7 +1318,7 @@ func (this *resolverVisitorObj) ResolveAssignedVariablePattern(context MatchCont
 		var flow FlowAnalysis[ASTAstNodeImpl, StatementImpl, ASTExpressionImpl, PromotableElementImpl] = this.self.FullFlow()
 		if element.(PromotableElementImpl).IsLate() {
 			if flow.IsAssigned(element.(PromotableElementImpl)) {
-				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, droppedDiagnostic.At(node.Name()))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, LateFinalLocalAlreadyAssigned.At(node.Name()))
 			}
 		} else {
 			if !flow.IsUnassigned(element.(PromotableElementImpl)) {
@@ -2364,7 +2364,7 @@ func (this *resolverVisitorObj) VisitEnumConstantDeclaration(node EnumConstantDe
 					}
 					return node.Name()
 				}()
-				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, droppedDiagnostic.At(errorTarget))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, EnumConstantInvokesFactoryConstructor.At(errorTarget))
 			}
 		} else {
 			if rtIs[EnumElementImpl](constructorName.Type().Element()) {
@@ -2382,7 +2382,7 @@ func (this *resolverVisitorObj) VisitEnumConstantDeclaration(node EnumConstantDe
 				if nameNode != nil {
 					LiterateDiagnosticReporter_report(this.f_diagnosticReporter, UndefinedEnumConstructorNamed.WithArguments()(nameNode.Name()).At(nameNode))
 				} else {
-					LiterateDiagnosticReporter_report(this.f_diagnosticReporter, droppedDiagnostic.At(node.Name()))
+					LiterateDiagnosticReporter_report(this.f_diagnosticReporter, UndefinedEnumConstructorUnnamed.At(node.Name()))
 				}
 			}
 		}
@@ -3194,7 +3194,7 @@ func (this *resolverVisitorObj) VisitPrefixExpression(node PrefixExpression, con
 func (this *resolverVisitorObj) VisitPrimaryConstructorBody(node PrimaryConstructorBodyImpl) {
 	var primaryConstructorDeclaration PrimaryConstructorDeclarationImpl = rtAsNil[PrimaryConstructorDeclarationImpl](node.Declaration())
 	if primaryConstructorDeclaration == nil {
-		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, droppedDiagnostic.At(node.ThisKeyword()))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, PrimaryConstructorBodyWithoutDeclaration.At(node.ThisKeyword()))
 	}
 	var fragment ConstructorFragmentImpl = func() ConstructorFragmentImpl {
 		if _t684 := primaryConstructorDeclaration; _t684 != nil {
