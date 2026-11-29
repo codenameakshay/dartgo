@@ -149,9 +149,8 @@ func checkWidgetConstructor(c *context, elem model.Element, params *ast.FormalPa
 		}
 		key := false
 		for _, p := range target.FormalParameters() {
-			if it, ok := p.Type().(model.InterfaceType); ok && p.Name() != nil && *p.Name() == "key" {
-				t := it.Element()
-				key = t.Name() != nil && *t.Name() == "Key" && t.Library().Name() != nil && *t.Library().Name() == ""
+			if p.Name() != nil && *p.Name() == "key" && implementsInterface(p.Type(), "Key", "") {
+				key = true
 				break
 			}
 		}

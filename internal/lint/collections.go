@@ -70,7 +70,7 @@ func init() {
 			return
 		}
 		target := realTarget(n)
-		if target == nil || !implements(target.StaticType(), "Iterable", "dart:core") {
+		if target == nil || !implementsInterface(target.StaticType(), "Iterable", "dart.core") {
 			return
 		}
 		f, ok := n.ArgumentList().Arguments().First().(*ast.FunctionExpression)
@@ -87,7 +87,7 @@ func init() {
 		}
 	})
 	defineNode(codeAvoidFunctionLiteralsInForeachCalls, func(c *context, n *ast.MethodInvocation) {
-		if n.Target() == nil || n.MethodName().Name() != "forEach" || !implements(n.Target().StaticType(), "Iterable", "dart:core") {
+		if n.Target() == nil || n.MethodName().Name() != "forEach" || !implementsInterface(n.Target().StaticType(), "Iterable", "dart.core") {
 			return
 		}
 		if _, ok := n.ArgumentList().Arguments().FirstOrNull().(*ast.FunctionExpression); !ok || nullAwareInvocationInChain(n) {

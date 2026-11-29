@@ -168,7 +168,7 @@ func isIndexOf(e ast.Expression) bool {
 		return false
 	}
 	t := n.Target().StaticType()
-	if !implements(t, "Iterable", "dart:core") && !implements(t, "String", "dart:core") {
+	if !implementsInterface(t, "Iterable", "dart.core") && !implementsInterface(t, "String", "dart.core") {
 		return false
 	}
 	args := n.ArgumentList().Arguments()
@@ -193,5 +193,5 @@ func isLengthAccess(e ast.Expression) bool {
 		return false
 	}
 	t, ok := target.StaticType().(model.InterfaceType)
-	return ok && (t.IsDartCoreString() || implements(t, "Iterable", "dart:core") || implements(t, "Map", "dart:core"))
+	return ok && (t.IsDartCoreString() || implementsInterface(t, "Iterable", "dart.core") || implementsInterface(t, "Map", "dart.core"))
 }
