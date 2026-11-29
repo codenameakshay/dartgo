@@ -1,0 +1,4 @@
+warning • The type argument(s) of 'List' can't be inferred • lib/test.dart:3:11 • inference_failure_on_collection_literal
+warning • The return type of 'g' can't be inferred • lib/test.dart:5:1 • inference_failure_on_function_return_type
+
+2 issues found.
