@@ -148,3 +148,33 @@ bool i(int a) => switch (a) { == 'a' => true, _ => false };
 		t.Fatalf("want unrelated expression and pattern diagnostics only:\n%s", out)
 	}
 }
+
+func TestSortChildPropertiesLastRecognizesWidgetCollections(t *testing.T) {
+	sdk := dartSDK("")
+	if sdk == "" {
+		t.Skip("no Dart SDK")
+	}
+	dir := writeDiagsFixture(t, map[string]string{
+		".dart_tool/package_config.json":         `{"configVersion":2,"packages":[{"name":"flutter","rootUri":"../flutter","packageUri":"lib/","languageVersion":"3.13"}]}`,
+		"analysis_options.yaml":                  "linter:\n  rules: [sort_child_properties_last]\n",
+		"flutter/lib/src/widgets/framework.dart": "class Widget {}",
+		"test.dart": `import 'package:flutter/src/widgets/framework.dart';
+class Panel extends Widget {
+  Panel({required Set<List<Widget>> children, int selected = 0, void Function()? onChange});
+}
+void main() {
+  Panel(children: { [Widget()] }, selected: 1);
+  Panel(children: { [Widget()] }, onChange: () {});
+  Panel(selected: 1, children: { [Widget()] });
+}
+`,
+	})
+	var got bytes.Buffer
+	if err := runDiags(&got, "dump", dir, sdk, nil, "sort_child_properties_last"); err != nil {
+		t.Fatal(err)
+	}
+	out := got.String()
+	if strings.Count(out, "\tsort_child_properties_last\t") != 1 {
+		t.Fatalf("want the collection before the ordinary named argument only:\n%s", out)
+	}
+}
