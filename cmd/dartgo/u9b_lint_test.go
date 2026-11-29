@@ -143,6 +143,15 @@ class Widget extends Diagnosticable {
 	})
 }
 
+func TestLintUnnecessaryAsyncDoesNotTreatFutureBoundAsAFutureReturn(t *testing.T) {
+	t.Run("bounded parameter", func(t *testing.T) {
+		checkU9bLintSpans(t, "unnecessary_async", `Future<void> f<T extends Future<void>>(T value) async => value;`)
+	})
+	t.Run("interface type", func(t *testing.T) {
+		checkU9bLintSpans(t, "unnecessary_async", `Future<void> f(Future<void> value) async => value;`, "async")
+	})
+}
+
 func TestAnalyzeAllU9bOptionsSupported(t *testing.T) {
 	names := lintUnitRuleNames(t, "lint_u9b")
 	if len(names) != 131 {

@@ -188,8 +188,13 @@ func checkUnnecessaryAsync(c *context, body ast.FunctionBody, t model.DartType) 
 	}
 	hasAwait, onlyFutures := false, true
 	check := func(e ast.Expression) {
-		if e == nil || e.StaticType() == nil || e.StaticType().NullabilitySuffix() != model.NullabilitySuffix_none ||
-			!futureLike(e.StaticType(), c.library.Element.TypeProvider(), false) {
+		if e == nil {
+			onlyFutures = false
+			return
+		}
+		t, ok := e.StaticType().(model.InterfaceType)
+		if !ok || t.NullabilitySuffix() != model.NullabilitySuffix_none ||
+			!futureLike(t, c.library.Element.TypeProvider(), false) {
 			onlyFutures = false
 		}
 	}
