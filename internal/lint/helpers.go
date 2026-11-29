@@ -7,6 +7,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/features"
 	"github.com/codenameakshay/dartgo/internal/model"
+	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
 func ancestor[N ast.Node](node ast.Node) N {
@@ -19,6 +20,14 @@ func ancestor[N ast.Node](node ast.Node) N {
 	return zero
 }
 
+type lintWalk func(ast.Node) bool
+
+func (v lintWalk) VisitNode(n ast.Node) {
+	if v(n) {
+		n.VisitChildren(v)
+	}
+}
+
 func nullLiteral(e ast.Expression) bool {
 	if e == nil {
 		return false
@@ -28,6 +37,10 @@ func nullLiteral(e ast.Expression) bool {
 }
 
 func underscores(s string) bool { return s != "" && strings.Trim(s, "_") == "" }
+
+func privateToken(t *scanner.Token) bool {
+	return t != nil && strings.HasPrefix(t.Lexeme(), "_")
+}
 
 func (c *context) feature(f *features.Feature) bool {
 	set := c.library.Files[0].Unit.FeatureSet()
