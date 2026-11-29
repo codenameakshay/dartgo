@@ -121,6 +121,15 @@ abstract class Derived implements Value<int> {}
 	})
 }
 
+func TestLintAvoidDoubleAndIntChecksRequiresExactNonNullableTypes(t *testing.T) {
+	checkU9bLintSpans(t, "avoid_double_and_int_checks", `void f(Object? first, Object? second, Object? third) {
+  if (first is double?) {} else if (first is int) {}
+  if (second is double) {} else if (second is int?) {}
+  if (third is double) {} else if (third is int) {}
+}
+`, "third is int")
+}
+
 func TestLintAvoidCatchesWithoutOnClausesDistinguishesCompleterImplementers(t *testing.T) {
 	for _, tc := range []struct {
 		name, typ string
