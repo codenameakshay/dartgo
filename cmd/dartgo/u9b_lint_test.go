@@ -185,6 +185,17 @@ void f(Object value) {
 	checkU9bLintSpans(t, "invalid_case_patterns", "// @dart = 2.19\n"+source)
 }
 
+func TestLintNoDynamicCastsExemptsOnlyTheSdkObjectQuestionType(t *testing.T) {
+	checkU9bLintSpans(t, "no_dynamic_casts", `library dart.core;
+import 'dart:core' as core;
+class Object {}
+void f(local, sdk) {
+  Object? typed = (local);
+  core.Object? safe = sdk;
+}
+`, "(local)")
+}
+
 func TestLintAvoidCatchesWithoutOnClausesDistinguishesCompleterImplementers(t *testing.T) {
 	for _, tc := range []struct {
 		name, typ string
