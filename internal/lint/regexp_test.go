@@ -25,6 +25,8 @@ func TestECMARegexp(t *testing.T) {
 		{`\k`, true, false},
 		{`x{2,}`, true, true},
 		{`x{2,0}`, true, false},
+		{`a{2147483648,2147483647}`, true, true},
+		{`a{2147483648,2147483646}`, true, false},
 		{`[z-a]`, false, false},
 		{`[\w-a]`, false, true},
 		{`[\w-a]`, true, false},
