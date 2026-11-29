@@ -19,3 +19,10 @@ void run(BuildContext c) async {
   use(c);
   if (c.mounted) use(c);
 }
+class LocalKey extends Key {}
+class Base extends Widget {
+  Base({LocalKey? key}) : super(key: key);
+}
+class Sub extends Base {
+  Sub() : super();
+}

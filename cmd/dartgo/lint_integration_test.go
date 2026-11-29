@@ -356,3 +356,8 @@ func TestForEachAfterNullAwareIndexTarget(t *testing.T) {
 	const src = "class Holder { final rows = <List<int>>[]; }\nvoid visit(Holder? h) {\n  h?.rows[0].forEach((n) {});\n  h!.rows[0].forEach((n) {});\n}"
 	checkLintOffsets(t, "avoid_function_literals_in_foreach_calls", src, strings.LastIndex(src, "forEach"))
 }
+
+func TestIterableRuleUsesExtensionRepresentation(t *testing.T) {
+	const src = "extension type Values(List<Object> values) {\n  Iterable<Object> where(bool Function(Object) p) => values.where(p);\n}\nvoid f(Values v) { v.where((e) => e is String); }"
+	checkLintOffsets(t, "prefer_iterable_wheretype", src, strings.LastIndex(src, "where"))
+}

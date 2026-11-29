@@ -153,12 +153,12 @@ func widgetProperty(t model.DartType) bool {
 		return false
 	}
 	for _, name := range []string{"List", "Set", "Map"} {
-		if implements(it, name, "dart:core") {
+		if implementsInterface(it, name, "dart.core") {
 			return widgetProperty(it.TypeArguments()[0])
 		}
 	}
 	for _, name := range []string{"LinkedHashMap", "LinkedHashSet"} {
-		if implements(it, name, "dart:collection") {
+		if implementsInterface(it, name, "dart.collection") {
 			return widgetProperty(it.TypeArguments()[0])
 		}
 	}
