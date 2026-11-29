@@ -9,8 +9,11 @@ import (
 	"github.com/codenameakshay/dartgo/internal/ast"
 )
 
-var todoComment = regexp.MustCompile(`(?i)^//+\s*TODO\b`)
-var flutterTodoComment = regexp.MustCompile(`^//\s*TODO\([a-zA-Z0-9][-a-zA-Z0-9.]*\): `)
+// Dart RegExp uses ECMAScript whitespace, not Go's ASCII-only \s.
+const dartRegexpSpace = `[\p{Zs}\t\n\v\f\r\x{2028}\x{2029}\x{FEFF}]`
+
+var todoComment = regexp.MustCompile(`(?i)^//+` + dartRegexpSpace + `*TODO\b`)
+var flutterTodoComment = regexp.MustCompile(`^//` + dartRegexpSpace + `*TODO\([a-zA-Z0-9][-a-zA-Z0-9.]*\): `)
 var lineBreak = regexp.MustCompile(`\r\n|\r|\n`)
 
 func init() {
