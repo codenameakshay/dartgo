@@ -374,15 +374,22 @@ func collectAnalyze(item, sdk string) (items []finalItem, err error) {
 		return nil, err
 	}
 	onlyPath := ""
+	optionsFile := isFile && filepath.Base(item) == "analysis_options.yaml"
 	if isFile {
 		onlyPath = item
+		if optionsFile {
+			// For an explicit options file its own folder is the nearest
+			// context root. It can differ from the enclosing package.
+			root = filepath.Dir(item)
+		}
 	}
 	roots := locateDiags(root, onlyPath, sdk, nil, true)
-	if isFile && (filepath.Ext(item) == ".dart" || filepath.Base(item) == "pubspec.yaml" || filepath.Base(item) == "analysis_options.yaml") {
+	if isFile && (filepath.Ext(item) == ".dart" || filepath.Base(item) == "pubspec.yaml" || optionsFile) {
 		// The server analyzes explicit files even when their containing
 		// folder would exclude them. The directory walk cannot do that.
 		if !slices.ContainsFunc(roots, func(dr diagsRoot) bool {
-			return slices.Contains(dr.analyzed, item) || slices.Contains(dr.yaml, item)
+			return (!optionsFile || dr.cr.Root == root) &&
+				(slices.Contains(dr.analyzed, item) || slices.Contains(dr.yaml, item))
 		}) {
 			return nil, errors.New("explicit file is outside the native analysis scope")
 		}
