@@ -101,10 +101,13 @@ func (p *yparser) parse() yevent {
 	case psDocumentEnd:
 		clear(p.tagDirectives)
 		p.state = psDocumentStart
-		if p.s.peekToken().typ == tDocumentEnd {
+		t := p.s.peekToken()
+		end := t.start.offset
+		if t.typ == tDocumentEnd {
 			p.s.scan()
+			end = t.end
 		}
-		return yevent{typ: eDocEnd}
+		return yevent{typ: eDocEnd, end: end}
 	case psBlockNode:
 		return p.parseNode(true, false)
 	case psFlowNode:
@@ -187,15 +190,16 @@ func (p *yparser) parseDocumentStart() yevent {
 		p.state = psBlockNode
 		return yevent{typ: eDocStart, start: t.start}
 	}
+	start := t.start
 	p.processDirectives()
 	t = p.s.peekToken()
 	if t.typ != tDocumentStart {
-		t.start.fail("expected document start")
+		t.start.failThrough(t.end, "expected document start")
 	}
 	p.push(psDocumentEnd)
 	p.state = psDocumentContent
 	p.s.scan()
-	return yevent{typ: eDocStart, start: t.start}
+	return yevent{typ: eDocStart, start: start, end: t.end}
 }
 
 func (p *yparser) parseNode(block, indentlessSequence bool) yevent {
@@ -205,7 +209,7 @@ func (p *yparser) parseNode(block, indentlessSequence bool) yevent {
 	if t.typ == tAlias {
 		p.s.scan()
 		p.state = p.pop()
-		return yevent{typ: eAlias, start: start, value: t.value}
+		return yevent{typ: eAlias, start: start, end: t.end, value: t.value}
 	}
 	var anchor string
 	var tagTok *ytoken
@@ -234,14 +238,14 @@ func (p *yparser) parseNode(block, indentlessSequence bool) yevent {
 		} else {
 			prefix, ok := p.tagDirectives[tagTok.handle]
 			if !ok {
-				tagTok.start.fail("undefined tag handle")
+				tagTok.start.failThrough(tagTok.end, "undefined tag handle")
 			}
 			tag = prefix + tagTok.value
 		}
 	}
 	if indentlessSequence && t.typ == tBlockEntry {
 		p.state = psIndentlessSequenceEntry
-		return yevent{typ: eSeqStart, start: start, anchor: anchor, tag: tag, hasTag: hasTag}
+		return yevent{typ: eSeqStart, start: start, end: max(end, t.end), anchor: anchor, tag: tag, hasTag: hasTag}
 	}
 	switch {
 	case t.typ == tScalar:
@@ -253,16 +257,16 @@ func (p *yparser) parseNode(block, indentlessSequence bool) yevent {
 		return yevent{typ: eScalar, start: start, end: t.end, value: t.value, style: t.style, anchor: anchor, tag: tag, hasTag: hasTag}
 	case t.typ == tFlowSequenceStart:
 		p.state = psFlowSequenceFirstEntry
-		return yevent{typ: eSeqStart, start: start, anchor: anchor, tag: tag, hasTag: hasTag}
+		return yevent{typ: eSeqStart, start: start, end: max(end, t.end), anchor: anchor, tag: tag, hasTag: hasTag}
 	case t.typ == tFlowMappingStart:
 		p.state = psFlowMappingFirstKey
-		return yevent{typ: eMapStart, start: start, anchor: anchor, tag: tag, hasTag: hasTag}
+		return yevent{typ: eMapStart, start: start, end: max(end, t.end), anchor: anchor, tag: tag, hasTag: hasTag}
 	case block && t.typ == tBlockSequenceStart:
 		p.state = psBlockSequenceFirstEntry
-		return yevent{typ: eSeqStart, start: start, anchor: anchor, tag: tag, hasTag: hasTag}
+		return yevent{typ: eSeqStart, start: start, end: max(end, t.end), anchor: anchor, tag: tag, hasTag: hasTag}
 	case block && t.typ == tBlockMappingStart:
 		p.state = psBlockMappingFirstKey
-		return yevent{typ: eMapStart, start: start, anchor: anchor, tag: tag, hasTag: hasTag}
+		return yevent{typ: eMapStart, start: start, end: max(end, t.end), anchor: anchor, tag: tag, hasTag: hasTag}
 	case anchor != "" || hasTag:
 		p.state = p.pop()
 		return yevent{typ: eScalar, start: start, end: end, anchor: anchor, tag: tag, hasTag: hasTag}
@@ -408,10 +412,10 @@ func (p *yparser) processDirectives() {
 	for t := p.s.peekToken(); t.typ == tVersionDirective || t.typ == tTagDirective; t = p.s.advance() {
 		if t.typ == tVersionDirective {
 			if sawVersion {
-				t.start.fail("duplicate %YAML directive")
+				t.start.failThrough(t.end, "duplicate %YAML directive")
 			}
 			if t.major != 1 || t.minor == 0 {
-				t.start.failMessage("Incompatible YAML document. This parser only supports YAML 1.1 and 1.2.")
+				t.start.failThrough(t.end, "incompatible YAML document. This parser only supports YAML 1.1 and 1.2")
 			}
 			if t.minor > 2 {
 				p.s.warned = true
@@ -419,7 +423,7 @@ func (p *yparser) processDirectives() {
 			sawVersion = true
 		} else {
 			if _, dup := p.tagDirectives[t.handle]; dup {
-				t.start.fail("duplicate %TAG directive")
+				t.start.failThrough(t.end, "duplicate %TAG directive")
 			}
 			p.tagDirectives[t.handle] = t.value
 		}
@@ -437,6 +441,7 @@ type yloader struct {
 	active     map[string]bool
 	aliasNodes int
 	docStart   yposition
+	docEnd     int
 }
 
 // loadYAML loads the stream's only document like package:yaml's loadYamlNode.
@@ -461,7 +466,7 @@ func loadYAML(s *yscanner) (n *Node, err error) {
 		return nil, nil
 	}
 	if _, more := l.loadDocument(); more {
-		l.docStart.fail("only expected one document")
+		l.docStart.failThrough(l.docEnd, "only expected one document")
 	}
 	return doc, nil
 }
@@ -476,7 +481,7 @@ func (l *yloader) loadDocument() (*Node, bool) {
 	}
 	l.docStart = ev.start
 	n := l.loadNode(l.p.parse())
-	l.p.parse()
+	l.docEnd = max(ev.end, l.p.parse().end)
 	clear(l.aliases)
 	return n, true
 }
@@ -486,10 +491,10 @@ func (l *yloader) loadNode(ev yevent) *Node {
 	case eAlias:
 		n, ok := l.aliases[ev.value]
 		if !ok {
-			ev.start.fail("undefined alias")
+			ev.start.failThrough(ev.end, "undefined alias")
 		}
 		if l.active[ev.value] {
-			ev.start.fail("self-referential collections are not supported")
+			ev.start.failThrough(ev.end, "self-referential collections are not supported")
 		}
 		if !l.chargeAlias(n) {
 			ev.start.fail("excessive YAML alias expansion")
@@ -516,9 +521,9 @@ func (l *yloader) loadNode(ev yevent) *Node {
 				}
 				switch ev.tag {
 				case "tag:yaml.org,2002:null", "tag:yaml.org,2002:bool", "tag:yaml.org,2002:int", "tag:yaml.org,2002:float":
-					ev.start.fail("invalid " + ev.tag[len("tag:yaml.org,2002:"):] + " scalar")
+					ev.start.failThrough(ev.end, "invalid "+ev.tag[len("tag:yaml.org,2002:"):]+" scalar")
 				default:
-					ev.start.fail("undefined tag: " + ev.tag)
+					ev.start.failThrough(ev.end, "undefined tag: "+ev.tag)
 				}
 			}
 			n = scalarNode(v)
@@ -531,7 +536,7 @@ func (l *yloader) loadNode(ev yevent) *Node {
 		return n
 	case eSeqStart:
 		if ev.hasTag && ev.tag != "!" && ev.tag != "tag:yaml.org,2002:seq" {
-			ev.start.fail("invalid tag for sequence")
+			ev.start.failThrough(ev.end, "invalid tag for sequence")
 		}
 		n := &Node{Kind: ListNode, List: []*Node{}, start: ev.start}
 		l.register(ev.anchor, n)
@@ -545,7 +550,7 @@ func (l *yloader) loadNode(ev yevent) *Node {
 		return n
 	case eMapStart:
 		if ev.hasTag && ev.tag != "!" && ev.tag != "tag:yaml.org,2002:map" {
-			ev.start.fail("invalid tag for mapping")
+			ev.start.failThrough(ev.end, "invalid tag for mapping")
 		}
 		n := &Node{Kind: MapNode, start: ev.start}
 		l.register(ev.anchor, n)
