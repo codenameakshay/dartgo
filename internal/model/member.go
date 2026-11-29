@@ -1166,7 +1166,7 @@ type substitutedVariableElementImplObj struct {
 	substitutedElementImplObj
 	internalVariableElementObj
 	self    SubstitutedVariableElementImpl
-	f__type TypeImpl
+	f__type atomicSlot[TypeImpl]
 }
 
 func (this *substitutedVariableElementImplObj) is_SubstitutedVariableElementImpl() {}
@@ -1174,10 +1174,10 @@ func (this *substitutedVariableElementImplObj) is_SubstitutedElementImpl()      
 func (this *substitutedVariableElementImplObj) is_Element()                        {}
 func (this *substitutedVariableElementImplObj) is_InternalVariableElement()        {}
 func (this *substitutedVariableElementImplObj) is_VariableElement()                {}
-func (this *substitutedVariableElementImplObj) _type() TypeImpl                    { return this.f__type }
+func (this *substitutedVariableElementImplObj) _type() TypeImpl                    { return this.f__type.Load() }
 func (this *substitutedVariableElementImplObj) set_type(v TypeImpl) {
 	rtAssertMutable(this.self)
-	this.f__type = v
+	this.f__type.Store(v)
 }
 func init_SubstitutedVariableElementImpl(this *substitutedVariableElementImplObj, self SubstitutedVariableElementImpl, baseElement VariableElementImpl, substitution MapSubstitution) {
 	this.self = self
@@ -1214,12 +1214,12 @@ func (this *substitutedVariableElementImplObj) IsStatic() bool {
 }
 
 func (this *substitutedVariableElementImplObj) Type() DartType {
-	if this.f__type != nil {
-		return this.f__type
+	if this.f__type.Load() != nil {
+		return this.f__type.Load()
 	}
 	var result TypeImpl = this.self.BaseElement().(VariableElementImpl).Type().(TypeImpl)
 	result = this.f_substitution.SubstituteType(result, false)
-	return func() TypeImpl { _v358 := result; this.f__type = _v358; return _v358 }()
+	return func() TypeImpl { _v358 := result; this.f__type.Store(_v358); return _v358 }()
 }
 
 func (this *substitutedVariableElementImplObj) AppendTo(builder ElementDisplayStringBuilder) {

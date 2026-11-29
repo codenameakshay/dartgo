@@ -2,10 +2,41 @@ package model
 
 import "sync/atomic"
 
+// atomicSlot publishes a value with the field's ordinary zero value until its
+// first store. A pointer keeps interface values of different dynamic types safe.
+type atomicSlot[T any] struct{ value atomic.Pointer[T] }
+
+func (s *atomicSlot[T]) Load() T {
+	if p := s.value.Load(); p != nil {
+		return *p
+	}
+	var zero T
+	return zero
+}
+
+func (s *atomicSlot[T]) Store(v T) { s.value.Store(&v) }
+
 // substBox and typeBox publish values computed once per immutable interface type, so warm lookups take no lock and allocate nothing.
 type substBox struct{ s MapSubstitution }
 
 type typeBox struct{ t TypeImpl }
+
+func (this *typeProviderImplObj) EnumElement() ClassElement {
+	this.enumElementOnce.Do(func() {
+		this.f__coreLibrary.RecordGetDeclaredClass("Enum")
+		this.f__enumElement = this.self._getClassElement(this.f__coreLibrary, "Enum")
+	})
+	return this.f__enumElement
+}
+
+func (this *typeProviderImplObj) EnumType() InterfaceType {
+	this.enumTypeOnce.Do(func() {
+		if elem := rtAsNil[ClassElementImpl](this.self.EnumElement()); elem != nil {
+			this.f__enumType = elem.InstantiateImpl(NullabilitySuffix_none, nil)
+		}
+	})
+	return this.f__enumType
+}
 
 func (this *libraryFragmentScopeObj) AccessibleExtensions() []ExtensionElement {
 	if cached := this.extensionsF.Load(); cached != nil {

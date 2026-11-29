@@ -296,7 +296,8 @@ extension SemDecl on Sem {
     for (final f in el.fields) {
       if (f.isStatic || !declaredField(f)) continue;
       if (f.isAbstract || skipped(f.name!)) continue;
-      st.write('\t${field(f.name!)} ${goType(f.type)}\n');
+      final type = goType(f.type);
+      st.write('\t${field(f.name!)} ${atomicField(f) ? 'atomicSlot[$type]' : type}\n');
     }
     if (lazyOwners.contains(keyOf(el))) {
       st.write('\tlz_$iface rtLazyLock\n');
@@ -320,12 +321,12 @@ extension SemDecl on Sem {
       final gt = f.getter;
       if (gt != null && gt.isOriginVariable) {
         final cg = sigOf(gt);
-        out.add(Chunk('accessor', f.name!, 'func (this *$obj$tpu) ${member(f.name!)}() ${retStr(cg.returnType)} { return ${adapt('this.${field(f.name!)}', f.type, cg.returnType)} }\n', true));
+        out.add(Chunk('accessor', f.name!, 'func (this *$obj$tpu) ${member(f.name!)}() ${retStr(cg.returnType)} { return ${adapt(fieldRead(f, 'this.${field(f.name!)}'), f.type, cg.returnType)} }\n', true));
       }
       final s = f.setter;
       final listSetter = f.setter == null && f.isFinal && !f.isLate && isListType(f.type);
       if (s != null && s.isOriginVariable || listSetter) {
-        out.add(Chunk('accessor', 'set_${f.name}', 'func (this *$obj$tpu) ${setter(f.name!)}(v ${goType(f.type)}) { rtAssertMutable(this.self); ${lazyFields.contains('${keyOf(el)}.${f.name}') ? 'this.lzd_${field(f.name!).substring(2)}.Store(false); ' : ''}this.${field(f.name!)} = ${storeList(f, 'v')} }\n', true));
+        out.add(Chunk('accessor', 'set_${f.name}', 'func (this *$obj$tpu) ${setter(f.name!)}(v ${goType(f.type)}) { rtAssertMutable(this.self); ${lazyFields.contains('${keyOf(el)}.${f.name}') ? 'this.lzd_${field(f.name!).substring(2)}.Store(false); ' : ''}${fieldWrite(f, 'this.${field(f.name!)}', storeList(f, 'v'))} }\n', true));
       }
     }
 
@@ -565,7 +566,7 @@ extension SemDecl on Sem {
         final isLate = f.fields.isLate;
         if (isLate != late) continue;
         final fe = v.declaredFragment!.element;
-        sb.write('this.${field(v.name.lexeme)} = ${exprAs(init, fe.type)}\n');
+        sb.write('${fieldWrite(fe, 'this.${field(v.name.lexeme)}', exprAs(init, fe.type))}\n');
       }
     }
     return sb.toString();
@@ -627,7 +628,8 @@ extension SemDecl on Sem {
           final n = paramName(pe);
           ps.add('$n ${goType(pe.type)}');
           if (p is FieldFormalParameter) {
-            assigns.write('this.${field(p.name.lexeme)} = ${storeList((pe as FieldFormalParameterElement).field, n)}\n');
+            final f = (pe as FieldFormalParameterElement).field;
+            assigns.write('${fieldWrite(f, 'this.${field(p.name.lexeme)}', storeList(f, n))}\n');
           } else if (p is SuperFormalParameter) {
             if (pe.isNamed) {
               superNamed[pe.name!] = n;
@@ -650,7 +652,7 @@ extension SemDecl on Sem {
           if (i is ConstructorFieldInitializer) {
             final fe = i.fieldName.element;
             final ft = fe is FieldElement ? fe.type : null;
-            b.write('this.${field(i.fieldName.name)} = ${storeList(fe, exprAs(i.expression, ft))}\n');
+            b.write('${fieldWrite(fe, 'this.${field(i.fieldName.name)}', storeList(fe, exprAs(i.expression, ft)))}\n');
           } else if (i is SuperConstructorInvocation) {
             superCalled = true;
             final sup = el.supertype!;

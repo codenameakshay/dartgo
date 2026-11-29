@@ -2,6 +2,10 @@
 
 package model
 
+import (
+	"sync"
+)
+
 var _nonSubtypableClassMap *rtOrderedMap[string, *rtOrderedSet[string]] = func() *rtOrderedMap[string, *rtOrderedSet[string]] {
 	_m458 := rtNewOrderedMap[string, *rtOrderedSet[string]]()
 	_m458.Put("dart:async", _nonSubtypableDartAsyncClassNames)
@@ -321,6 +325,8 @@ type typeProviderImplObj struct {
 	lzd__stringType          rtLazyDone
 	lzd__symbolType          rtLazyDone
 	lzd__typeType            rtLazyDone
+	enumElementOnce          sync.Once
+	enumTypeOnce             sync.Once
 }
 
 func (this *typeProviderImplObj) is_TypeProviderImpl()              {}
@@ -884,27 +890,6 @@ func (this *typeProviderImplObj) DoubleTypeQuestion() InterfaceTypeImpl {
 
 func (this *typeProviderImplObj) DynamicType() DartType {
 	return DynamicTypeImpl_instance
-}
-
-func (this *typeProviderImplObj) EnumElement() ClassElement {
-	if !this.f__hasEnumElement {
-		this.f__hasEnumElement = true
-		this.f__coreLibrary.RecordGetDeclaredClass("Enum")
-		this.f__enumElement = this.self._getClassElement(this.f__coreLibrary, "Enum")
-	}
-	return this.f__enumElement
-}
-
-func (this *typeProviderImplObj) EnumType() InterfaceType {
-	_ = rtAsNil[ClassElementImpl](this.self.EnumElement())
-	if !this.f__hasEnumType {
-		this.f__hasEnumType = true
-		var element ClassElementImpl = rtAsNil[ClassElementImpl](this.self.EnumElement())
-		if element != nil {
-			this.f__enumType = element.InstantiateImpl(NullabilitySuffix_none, []TypeImpl{})
-		}
-	}
-	return this.f__enumType
 }
 
 func (this *typeProviderImplObj) FunctionElement() ClassElementImpl {

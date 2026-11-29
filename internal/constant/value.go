@@ -6,6 +6,7 @@ import (
 	. "github.com/codenameakshay/dartgo/internal/model"
 	"math"
 	"strings"
+	"sync/atomic"
 )
 
 type BoolState interface {
@@ -2180,8 +2181,8 @@ type invalidConstantObj struct {
 	self                  CInvalidConstant
 	f_offset              int
 	f_length              int
-	f_locatableDiagnostic LocatableDiagnostic
-	f_avoidReporting      bool
+	f_locatableDiagnostic atomic.Pointer[LocatableDiagnostic]
+	f_avoidReporting      atomic.Bool
 	f_isRuntimeException  bool
 	f_isUnresolved        bool
 }
@@ -2191,16 +2192,16 @@ func (this *invalidConstantObj) is_Constant()        {}
 func (this *invalidConstantObj) Offset() int         { return this.f_offset }
 func (this *invalidConstantObj) Length() int         { return this.f_length }
 func (this *invalidConstantObj) LocatableDiagnostic() LocatableDiagnostic {
-	return this.f_locatableDiagnostic
+	return *this.f_locatableDiagnostic.Load()
 }
 func (this *invalidConstantObj) SetLocatableDiagnostic(v LocatableDiagnostic) {
 	rtAssertMutable(this.self)
-	this.f_locatableDiagnostic = v
+	this.f_locatableDiagnostic.Store(&v)
 }
-func (this *invalidConstantObj) AvoidReporting() bool { return this.f_avoidReporting }
+func (this *invalidConstantObj) AvoidReporting() bool { return this.f_avoidReporting.Load() }
 func (this *invalidConstantObj) SetAvoidReporting(v bool) {
 	rtAssertMutable(this.self)
-	this.f_avoidReporting = v
+	this.f_avoidReporting.Store(v)
 }
 func (this *invalidConstantObj) IsRuntimeException() bool { return this.f_isRuntimeException }
 func (this *invalidConstantObj) IsUnresolved() bool       { return this.f_isUnresolved }
@@ -2251,11 +2252,11 @@ func NewInvalidConstant_genericError(isUnresolved bool, node ASTAstNode) CInvali
 
 func init_InvalidConstant_(this *invalidConstantObj, self CInvalidConstant, avoidReporting bool, isRuntimeException bool, isUnresolved bool, length int, locatableDiagnostic LocatableDiagnostic, offset int) {
 	this.self = self
-	this.f_avoidReporting = avoidReporting
+	this.f_avoidReporting.Store(avoidReporting)
 	this.f_isRuntimeException = isRuntimeException
 	this.f_isUnresolved = isUnresolved
 	this.f_length = length
-	this.f_locatableDiagnostic = locatableDiagnostic
+	this.f_locatableDiagnostic.Store(&locatableDiagnostic)
 	this.f_offset = offset
 }
 
