@@ -1,0 +1,4 @@
+plugins:
+  dependency_overrides:
+    one:
+      ppath: foo/bar

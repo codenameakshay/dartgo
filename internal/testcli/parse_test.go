@@ -171,6 +171,17 @@ func TestPubGetNeeded(t *testing.T) {
 	if !pubGetNeeded(root, "3.1.0") {
 		t.Fatal("a pubspec newer than the lockfile must run pub get")
 	}
+	// Times within one millisecond are equal to dart:io, so flutter runs pub get.
+	write("pubspec.yaml", "name: x\n", -100)
+	base := fileTime(-50).Truncate(time.Millisecond)
+	for rel, at := range map[string]time.Time{"pubspec.yaml": base.Add(100 * time.Microsecond), "pubspec.lock": base.Add(900 * time.Microsecond), ".dart_tool/package_config.json": base.Add(900 * time.Microsecond)} {
+		if err := os.Chtimes(filepath.Join(root, rel), at, at); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if !pubGetNeeded(root, "3.1.0") {
+		t.Fatal("a lockfile in the same millisecond as the pubspec must run pub get")
+	}
 	write(".dart_tool/package_config.json", `{"generator":"melos","packages":[]}`, -200)
 	if pubGetNeeded(root, "3.1.0") {
 		t.Fatal("a package config from another generator must be left alone")
@@ -182,6 +193,112 @@ func TestPubGetNeeded(t *testing.T) {
 	write(".dart_tool/package_config.json", `{"packages":[]}`, -200)
 	if !pubGetNeeded(root, "3.1.0") {
 		t.Fatal("an absent generator must not suppress pub get")
+	}
+}
+
+func TestPubGetNeededOnInvalidCacheMetadata(t *testing.T) {
+	for _, tc := range []struct{ config, ref string }{
+		{`null`, ""},
+		{"{\"generator\":\"\xff\"}", ""},
+		{`{"generator":"melos","packages":[]}`, "{"},
+		{`{"generator":"melos","packages":[]}`, "{\"bad\":\"\xff\"}"},
+		{`{"generator":"melos","packages":[]}`, `{"workspaceRoot":""}`},
+	} {
+		root := t.TempDir()
+		for path, content := range map[string]string{
+			".dart_tool/package_config.json":    tc.config,
+			".dart_tool/pub/workspace_ref.json": tc.ref,
+			".dart_tool/version":                "3.47.8",
+			"pubspec.lock":                      "",
+			"pubspec.yaml":                      "name: x\n",
+		} {
+			if path == ".dart_tool/pub/workspace_ref.json" && content == "" {
+				continue
+			}
+			file := filepath.Join(root, path)
+			if err := os.MkdirAll(filepath.Dir(file), 0755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(file, []byte(content), 0644); err != nil {
+				t.Fatal(err)
+			}
+			if path == "pubspec.yaml" {
+				old := time.Now().Add(-time.Hour)
+				if err := os.Chtimes(file, old, old); err != nil {
+					t.Fatal(err)
+				}
+			}
+		}
+		if !PubGetNeeded(root, "3.47.8") {
+			t.Errorf("cannot skip Flutter prep with config %q, ref %q", tc.config, tc.ref)
+		}
+	}
+}
+
+func TestPubGetNeededRequiresLockFileAndKnownFlutterVersion(t *testing.T) {
+	for _, tc := range []struct {
+		name, version string
+		lockDir       bool
+	}{
+		{"lock directory", "3.47.8", true},
+		{"unknown Flutter version", "", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := t.TempDir()
+			if err := os.Mkdir(filepath.Join(root, ".dart_tool"), 0755); err != nil {
+				t.Fatal(err)
+			}
+			for path, content := range map[string]string{
+				"pubspec.yaml":                   "name: x\n",
+				".dart_tool/package_config.json": `{"generator":"pub","packages":[]}`,
+				".dart_tool/version":             tc.version,
+			} {
+				if err := os.WriteFile(filepath.Join(root, path), []byte(content), 0644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			lock := filepath.Join(root, "pubspec.lock")
+			var err error
+			if tc.lockDir {
+				err = os.Mkdir(lock, 0755)
+			} else {
+				err = os.WriteFile(lock, nil, 0644)
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			old := time.Now().Add(-time.Hour)
+			if err := os.Chtimes(filepath.Join(root, "pubspec.yaml"), old, old); err != nil {
+				t.Fatal(err)
+			}
+			if !PubGetNeeded(root, tc.version) {
+				t.Fatal("incomplete cache metadata must not skip Flutter pub get")
+			}
+		})
+	}
+}
+
+func TestPubGetNeededWithAbsoluteWorkspaceReference(t *testing.T) {
+	root := t.TempDir()
+	config := filepath.Join(t.TempDir(), "package_config.json")
+	if err := os.WriteFile(config, []byte(`{"generator":"melos","packages":[]}`), 0644); err != nil {
+		t.Fatal(err)
+	}
+	ref := filepath.Join(root, ".dart_tool", "pub", "workspace_ref.json")
+	if err := os.MkdirAll(filepath.Dir(ref), 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(ref, []byte(`{"workspaceRoot":`+strconv.Quote(config)+`}`), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if PubGetNeeded(root, "3.47.8") {
+		t.Fatal("Flutter skips pub for the third-party workspace package config")
+	}
+	if err := os.WriteFile(ref, []byte(`{"WorkspaceRoot":`+strconv.Quote(config)+`}`), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if !PubGetNeeded(root, "3.47.8") {
+		t.Fatal("Flutter ignores a workspace reference with the wrong key case")
 	}
 }
 

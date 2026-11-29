@@ -1,0 +1,4 @@
+linter:
+  rules:
+    avoid_as: false
+    avoid_null_checks_in_equality_operators: false

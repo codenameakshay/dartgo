@@ -1,0 +1,26 @@
+analyzer:
+  errors:
+    UNUSED_IMPORT: warning
+    unused_import: false
+    camel_case_types: info
+    dead_code: [error]
+  language:
+    strict-casts: 'TrUe'
+    strict-inference: TRUE
+    strict-raw-types: false
+  optional-checks:
+    chrome-os-manifest-checks: null
+code-style:
+  ? [format]
+  : true
+formatter:
+  ? {a: b}
+  : 80
+  page_width: [80]
+  trailing_commas: {preserve: true}
+linter:
+  rules:
+    avoid_print: false
+    AVOID_PRINT: true
+    grouped:
+      avoid_print: false

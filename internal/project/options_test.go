@@ -49,6 +49,17 @@ func TestOptionsUnreadableAndMalformed(t *testing.T) {
 	}
 }
 
+func TestOptionsGroupedLintOverridesRespectOriginalCaseOrder(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "analysis_options.yaml")
+	writeFile(t, path, "linter:\n  rules:\n    avoid_print: false\n    AVOID_PRINT: true\n    grouped:\n      avoid_print: false\n")
+	sf := NewSourceFactory(NewBasicWorkspace(&Packages{}, dir), nil)
+	o := NewOptionsSession().Parse(sf, path)
+	if !reflect.DeepEqual(o.LintRules, []string{"avoid_print"}) {
+		t.Fatalf("enabled lint rules = %v, want [avoid_print]", o.LintRules)
+	}
+}
+
 func TestOptionsDeepIncludeChain(t *testing.T) {
 	dir := t.TempDir()
 	const length = 4096

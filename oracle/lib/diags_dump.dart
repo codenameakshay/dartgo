@@ -20,6 +20,8 @@ import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/diagnostic/diagnostic.dart';
 import 'package:analyzer/error/error.dart';
 import 'package:analyzer/source/error_processor.dart';
+import 'package:analyzer/source/line_info.dart';
+import 'package:analyzer/dart/analysis/analysis_options.dart';
 import 'package:analyzer/src/dart/analysis/driver_based_analysis_context.dart';
 import 'package:dartgo_oracle/analysis_common.dart';
 import 'package:path/path.dart' as p;
@@ -51,7 +53,9 @@ String diagnosticLine(Scrub scrub, Diagnostic d) {
     ..write('\t${d.offset}\t${d.length}')
     ..write('\t${d.diagnosticCode.uniqueName}')
     ..write('\t${d.diagnosticCode.severity.name}')
-    ..write('\t${quote(scrub.text(d.problemMessage.messageText(includeUrl: false)))}')
+    ..write(
+      '\t${quote(scrub.text(d.problemMessage.messageText(includeUrl: false)))}',
+    )
     ..write(
       '\t${d.correctionMessage == null ? '-' : quote(scrub.text(d.correctionMessage!))}',
     );
@@ -90,7 +94,14 @@ class _Final {
   final DiagnosticSeverity severity;
   final String message;
   final String code;
-  _Final(this.file, this.line, this.column, this.severity, this.message, this.code);
+  _Final(
+    this.file,
+    this.line,
+    this.column,
+    this.severity,
+    this.message,
+    this.code,
+  );
 
   static int _level(DiagnosticSeverity s) => switch (s) {
     DiagnosticSeverity.ERROR => 0,
@@ -123,10 +134,35 @@ class _Final {
   }
 }
 
-Future<void> runFinal(List<String> args) async {
+typedef FinalDiagnostics =
+    Stream<(String, LineInfo, AnalysisOptions, List<Diagnostic>)> Function(
+      Project,
+    );
+
+Stream<(String, LineInfo, AnalysisOptions, List<Diagnostic>)> _dartDiagnostics(
+  Project project,
+) async* {
+  for (final (c, path) in project.analyzedFiles()) {
+    final result = await c.currentSession.getErrors(path);
+    if (result is ErrorsResult) {
+      yield (
+        path,
+        result.lineInfo,
+        c.getAnalysisOptionsForFile(result.file),
+        result.diagnostics,
+      );
+    }
+  }
+}
+
+Future<void> runFinal(
+  List<String> args, {
+  FinalDiagnostics diagnostics = _dartDiagnostics,
+  String usage = 'diags.dart final <root>',
+}) async {
   final positional = args.where((a) => !a.startsWith('--')).toList();
   if (positional.length != 2) {
-    stderr.writeln('usage: diags.dart final <root> [--sdk=<dart sdk>]');
+    stderr.writeln('usage: $usage [--sdk=<dart sdk>]');
     exit(64);
   }
   var sdk = Platform.environment['DARTGO_SDK'];
@@ -141,11 +177,10 @@ Future<void> runFinal(List<String> args) async {
   final project = Project.open(root, p.normalize(sdk));
   try {
     final items = <_Final>[];
-    for (final (c, path) in project.analyzedFiles()) {
-      final result = await c.currentSession.getErrors(path);
-      if (result is! ErrorsResult) continue;
-      final options = c.getAnalysisOptionsForFile(result.file);
-      for (final d in result.diagnostics) {
+    await for (final (path, lineInfo, options, errors) in diagnostics(
+      project,
+    )) {
+      for (final d in errors) {
         if (d.diagnosticCode.type == DiagnosticType.TODO) continue;
         var severity = d.diagnosticCode.severity;
         final processor = ErrorProcessor.getProcessor(options, d);
@@ -154,14 +189,17 @@ Future<void> runFinal(List<String> args) async {
           if (s == null) continue;
           severity = s;
         }
-        final loc = result.lineInfo.getLocation(d.offset);
+        final loc = lineInfo.getLocation(d.offset);
         items.add(
           _Final(
             project.rel(path),
             loc.lineNumber,
             loc.columnNumber,
             severity,
-            d.problemMessage.messageText(includeUrl: false),
+            // The analysis server's LSP message: the message, then the correction on its own line.
+            d.correctionMessage == null
+                ? d.message
+                : '${d.message}\n${d.correctionMessage}',
             d.diagnosticCode.lowerCaseName,
           ),
         );
@@ -194,7 +232,9 @@ Future<void> runDiags(List<String> args) {
     dumpDiags,
     extra: (a) async {
       if (a.first == 'final') return runFinal(a);
-      stderr.writeln('usage: diags.dart hash <root> | dump <file-or-dir> | final <root>');
+      stderr.writeln(
+        'usage: diags.dart hash <root> | dump <file-or-dir> | final <root>',
+      );
       exit(64);
     },
   );

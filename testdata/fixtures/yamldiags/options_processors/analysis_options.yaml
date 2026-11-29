@@ -1,0 +1,10 @@
+include: absent.yaml
+analyzer:
+  has_typo: true
+  errors:
+    include_file_not_found: info
+    undefined_lint: ignore
+    asset_does_not_exist: error
+linter:
+  rules:
+    not_a_lint: false

@@ -1,0 +1,4 @@
+name: sample
+workspace:
+  - 'apps(name)/something'
+  - 'missing/apps-name'

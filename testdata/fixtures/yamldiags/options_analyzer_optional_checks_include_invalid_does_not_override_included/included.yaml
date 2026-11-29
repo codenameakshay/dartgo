@@ -1,0 +1,3 @@
+analyzer:
+  optional-checks:
+    propagate-linter-exceptions: true

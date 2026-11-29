@@ -1,0 +1,2 @@
+analyzer:
+  exclude: test/_data/p4/lib/lib1.dart

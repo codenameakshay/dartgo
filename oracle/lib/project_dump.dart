@@ -76,8 +76,9 @@ String ver(Object? v) =>
 void runProject(List<String> args) {
   if (args.isNotEmpty && (args[0] == 'rules' || args[0] == 'rules-go')) {
     registerLintRules();
-    final names = Registry.ruleRegistry.rules.map((r) => r.name).toList()
-      ..sort();
+    final rules = Registry.ruleRegistry.rules.toList()
+      ..sort((a, b) => a.name.compareTo(b.name));
+    final names = rules.map((r) => r.name);
     if (args[0] == 'rules') {
       stdout.write('${names.join('\n')}\n');
     } else if (args.length == 2) {
@@ -90,6 +91,35 @@ void runProject(List<String> args) {
       );
       for (final name in names) {
         out.writeln('\t${q(name)},');
+      }
+      out.writeln('}');
+      out.writeln('\nvar lintDiagnostics = map[string]lintDiagnostic{');
+      for (final rule in rules) {
+        final state = rule.state;
+        final incompatible = rule.incompatibleRules;
+        if (!state.isRemoved && !state.isDeprecated && incompatible.isEmpty) {
+          continue;
+        }
+        out.write('\t${q(rule.name)}: {');
+        if (state.isRemoved || state.isDeprecated) {
+          out.write(
+            'state: ${q(state.label)}, since: ${q(state.since?.toString() ?? '')}, '
+            'replacement: ${q(state.replacedBy ?? '')},',
+          );
+        }
+        if (incompatible.isNotEmpty) {
+          out.write(
+            'incompatible: []string{${incompatible.map(q).join(', ')}},',
+          );
+        }
+        out.writeln('},');
+      }
+      out.writeln('}');
+      out.writeln('\nvar expiredExperiments = map[string]bool{');
+      for (final f in ExperimentStatus.knownFeatures.values) {
+        if (f.isExpired) {
+          out.writeln('\t${q(f.enableString)}: ${f.isEnabledByDefault},');
+        }
       }
       out.writeln('}');
       io.File(args[1]).writeAsStringSync(out.toString());

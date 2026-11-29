@@ -1,0 +1,4 @@
+name: foo
+version: 1.0.0
+platforms:
+  win32: # the correct platform is "windows"

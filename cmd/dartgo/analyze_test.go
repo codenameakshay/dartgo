@@ -1,0 +1,454 @@
+package main
+
+import (
+	"bytes"
+	"errors"
+	"io"
+	"os"
+	"path/filepath"
+	"regexp"
+	"runtime"
+	"strings"
+	"testing"
+
+	"github.com/codenameakshay/dartgo/internal/diagnostic"
+	"github.com/codenameakshay/dartgo/internal/formatcli"
+	"github.com/codenameakshay/dartgo/internal/libgraph"
+	"github.com/codenameakshay/dartgo/internal/link"
+	"github.com/codenameakshay/dartgo/internal/project"
+)
+
+func mockAnalyzeFlutter(t *testing.T, want []string) {
+	t.Helper()
+	root := t.TempDir()
+	t.Setenv("FLUTTER_ROOT", root)
+	engine := "linux-x64"
+	if runtime.GOOS == "darwin" {
+		engine = "darwin-x64"
+	}
+	for path, content := range map[string]string{
+		"bin/flutter":                           "#!/bin/sh\nprintf 'standalone pub ran\\n'\nexit 42\n",
+		"bin/cache/dart-sdk/version":            formatcli.DartSDKVersion,
+		"bin/cache/dart-sdk/bin/dartaotruntime": "",
+		"bin/cache/dart-sdk/bin/snapshots/frontend_server_aot.dart.snapshot": "",
+		"bin/cache/artifacts/engine/common/flutter_patched_sdk/.keep":        "",
+		"bin/cache/artifacts/engine/" + engine + "/flutter_tester":           "",
+	} {
+		p := filepath.Join(root, path)
+		if err := os.MkdirAll(filepath.Dir(p), 0755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(content), 0755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	bin := filepath.Join(root, "bin", "flutter")
+	orig := execFlutter
+	t.Cleanup(func() { execFlutter = orig })
+	execFlutter = func(path string, argv []string) int {
+		if path != bin || strings.Join(argv[1:], " ") != strings.Join(want, " ") {
+			t.Fatalf("handoff: %q %q", path, argv)
+		}
+		return 77
+	}
+}
+
+func fakeTerminal(t *testing.T, term *termInfo) {
+	t.Helper()
+	orig := analyzeTerm
+	t.Cleanup(func() { analyzeTerm = orig })
+	analyzeTerm = func(io.Writer) *termInfo { return term }
+}
+
+var ansiCodes = regexp.MustCompile("\x1b\\[[0-9;]*m")
+
+func TestAnalyzeTerminalColorsAndWraps(t *testing.T) {
+	args := []string{"--no-pub", "--no-preamble"}
+	mockAnalyzeFlutter(t, append([]string{"analyze"}, args...))
+	fakeTerminal(t, &termInfo{color: true, columns: 40})
+	t.Chdir(writeDiagsFixture(t, map[string]string{"pubspec.yaml": "name: sample\nauthor: a\n"}))
+	var stdout, stderr bytes.Buffer
+	code := runAnalyze(args, &stdout, &stderr)
+	const plain = "warning • The 'author' field is no longer used and can be removed. Try removing the field • pubspec.yaml:2:1 • deprecated_field"
+	lines := strings.Split(strings.TrimSuffix(stdout.String(), "\n\n"), "\n")
+	if code != 1 || !strings.HasPrefix(stdout.String(), "\x1b[33mwarning\x1b[39m • The 'author'") ||
+		!strings.HasSuffix(stdout.String(), "\n\n") || len(lines) < 3 ||
+		strings.Join(strings.Fields(ansiCodes.ReplaceAllString(stdout.String(), "")), " ") != plain ||
+		!regexp.MustCompile("^\x1b\\[31m1 issue found\\. \\(ran in [0-9.]+s\\)\x1b\\[39m\n$").MatchString(stderr.String()) {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+	}
+	for i, l := range lines {
+		if n := len([]rune(ansiCodes.ReplaceAllString(l, ""))); n > 40 || i > 0 && !strings.HasPrefix(l, "       ") {
+			t.Errorf("line %d is not wrapped at 40 with a hanging indent of 7: %q", i, l)
+		}
+	}
+}
+
+func TestAnalyzeTerminalWithoutColor(t *testing.T) {
+	args := []string{"--no-pub"}
+	mockAnalyzeFlutter(t, append([]string{"analyze"}, args...))
+	fakeTerminal(t, &termInfo{columns: 100})
+	t.Chdir(writeDiagsFixture(t, nil))
+	var stdout, stderr bytes.Buffer
+	code := runAnalyze(args, &stdout, &stderr)
+	want := "Analyzing " + filepath.Base(mustGetwd(t)) + "..."
+	if code != 0 || !strings.HasPrefix(stdout.String(), want+strings.Repeat(" ", 59-len(want)+5)+"\n") ||
+		!strings.Contains(stdout.String(), "No issues found! (ran in ") || strings.Contains(stdout.String(), "\x1b") {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+	}
+}
+
+func mustGetwd(t *testing.T) string {
+	t.Helper()
+	d, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	return d
+}
+
+func TestAnalyzeTerminalShowsSpinnerAndClearsIt(t *testing.T) {
+	args := []string{"--no-pub"}
+	mockAnalyzeFlutter(t, append([]string{"analyze"}, args...))
+	fakeTerminal(t, &termInfo{color: true, columns: 100})
+	t.Chdir(writeDiagsFixture(t, nil))
+	var stdout, stderr bytes.Buffer
+	code := runAnalyze(args, &stdout, &stderr)
+	name := "Analyzing " + filepath.Base(mustGetwd(t)) + "..."
+	if code != 0 || !strings.HasPrefix(stdout.String(), name+strings.Repeat(" ", 59-len(name)+12)+"\\") ||
+		!strings.Contains(stdout.String(), "\b \b\nNo issues found!") {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+	}
+}
+
+func TestAnalyzeTerminalHandOffFinishesProgressLine(t *testing.T) {
+	args := []string{"--no-pub"}
+	mockAnalyzeFlutter(t, append([]string{"analyze"}, args...))
+	fakeTerminal(t, &termInfo{columns: 100})
+	t.Chdir(writeDiagsFixture(t, map[string]string{"main.dart": "void main() {}\n"}))
+	orig := diagsGraph
+	t.Cleanup(func() { diagsGraph = orig })
+	diagsGraph = func(*link.Shared, *libgraph.Graph, []string) (map[string]*diagsFile, error) {
+		return nil, errors.New("pipeline failed")
+	}
+	var stdout, stderr bytes.Buffer
+	if code := runAnalyze(args, &stdout, &stderr); code != 77 || !strings.HasPrefix(stdout.String(), "Analyzing ") ||
+		!strings.HasSuffix(stdout.String(), "     \n") || !strings.Contains(stderr.String(), "pipeline failed") {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+	}
+}
+
+func TestAnalyzePreambleUsesUTF16Width(t *testing.T) {
+	args := []string{"--no-pub", "--no-congratulate"}
+	mockAnalyzeFlutter(t, append([]string{"analyze"}, args...))
+	root := filepath.Join(t.TempDir(), "🚀")
+	if err := os.Mkdir(root, 0755); err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(root)
+	var stdout, stderr bytes.Buffer
+	if code := runAnalyze(args, &stdout, &stderr); code != 0 || stderr.Len() != 0 ||
+		stdout.String() != "Analyzing 🚀..."+strings.Repeat(" ", 49)+"\n" {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+	}
+}
+
+func TestAnalyzeHandsOffBeforeRequiredPubGet(t *testing.T) {
+	mockAnalyzeFlutter(t, []string{"analyze"})
+	t.Chdir(t.TempDir())
+	if err := os.WriteFile("pubspec.yaml", []byte("name: sample\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	var stdout, stderr bytes.Buffer
+	if code := runAnalyze(nil, &stdout, &stderr); code != 77 || stdout.Len() != 0 ||
+		stderr.String() != "dartgo analyze: handing off to flutter analyze: Flutter needs to run pub get\n" {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+	}
+}
+
+func TestAnalyzeHandsOffFlutterManifestValidation(t *testing.T) {
+	for _, tc := range []struct{ path, content string }{
+		{"pubspec.yaml", "name: one\nname: two\n"},
+		{"pubspec.yaml", "%IGNORED\n---\nname: sample\n"},
+		{"pubspec.yaml", "name: 12\n"},
+		{"pubspec.yaml", "flutter: {unexpected-key: true}\n"},
+		{"pubspec.yaml", "flutter: {assets: [null]}\n"},
+		{"pubspec.yaml", "flutter: {fonts: [{fonts: [{weight: 123}]}]}\n"},
+		{"pubspec.yaml", "workspace: [packages/*]\n"},
+		{"example/pubspec.yaml", "flutter: 1\n"},
+		{"../pubspec.yaml", "not a map\n"},
+	} {
+		t.Run(tc.content, func(t *testing.T) {
+			args := []string{"--no-pub", "--no-current-package", "."}
+			mockAnalyzeFlutter(t, append([]string{"analyze"}, args...))
+			root := filepath.Join(t.TempDir(), "project")
+			if err := os.MkdirAll(filepath.Join(root, "example"), 0755); err != nil {
+				t.Fatal(err)
+			}
+			t.Chdir(root)
+			if err := os.WriteFile(tc.path, []byte(tc.content), 0644); err != nil {
+				t.Fatal(err)
+			}
+			var stdout, stderr bytes.Buffer
+			if code := runAnalyze(args, &stdout, &stderr); code != 77 || stdout.Len() != 0 ||
+				!strings.Contains(stderr.String(), "Flutter manifest") {
+				t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+			}
+		})
+	}
+}
+
+func TestAnalyzeFailureDoesNotPrintPartialOutput(t *testing.T) {
+	for _, kind := range []string{"discovery panic", "graph error", "missing result"} {
+		t.Run(kind, func(t *testing.T) {
+			args := []string{"--no-pub"}
+			mockAnalyzeFlutter(t, append([]string{"analyze"}, args...))
+			t.Chdir(t.TempDir())
+			for name, content := range map[string]string{
+				"analysis_options.yaml": "analyzer: {unknown-option: true}\n",
+				"main.dart":             "void main() {}\n",
+			} {
+				if err := os.WriteFile(name, []byte(content), 0644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if kind == "discovery panic" {
+				path := "dart/config/ide/flutter.json"
+				if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(path, nil, 0644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			orig := diagsGraph
+			t.Cleanup(func() { diagsGraph = orig })
+			diagsGraph = func(*link.Shared, *libgraph.Graph, []string) (map[string]*diagsFile, error) {
+				if kind == "graph error" {
+					return nil, errors.New("pipeline failed\nsecond line")
+				}
+				return nil, nil
+			}
+			var stdout, stderr bytes.Buffer
+			if code := runAnalyze(args, &stdout, &stderr); code != 77 || stdout.Len() != 0 ||
+				!strings.HasPrefix(stderr.String(), "dartgo analyze: handing off to flutter analyze: ") ||
+				strings.Count(stderr.String(), "\n") != 1 {
+				t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+			}
+		})
+	}
+}
+
+func TestAnalyzeRelativePathFromSymlinkedCWD(t *testing.T) {
+	args := []string{"--no-current-package", "../outside folder/main file.dart", "--no-preamble"}
+	mockAnalyzeFlutter(t, append([]string{"analyze"}, args...))
+	root := writeDiagsFixture(t, map[string]string{
+		"real/project/.keep":                 "",
+		"real/outside folder/main file.dart": "void main() {}\n",
+	})
+	alias := filepath.Join(root, "logical")
+	if err := os.Symlink(filepath.Join(root, "real/project"), alias); err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(alias)
+	t.Setenv("PWD", alias)
+	orig := diagsGraph
+	t.Cleanup(func() { diagsGraph = orig })
+	diagsGraph = func(_ *link.Shared, _ *libgraph.Graph, paths []string) (map[string]*diagsFile, error) {
+		files := map[string]*diagsFile{}
+		for _, path := range paths {
+			files[path] = &diagsFile{diagnostics: []*diagnostic.Diagnostic{{Code: diagnostic.DeadCode, Message: "Dead code."}}}
+		}
+		return files, nil
+	}
+	var stdout, stderr bytes.Buffer
+	want := "warning • Dead code • ../outside folder/main file.dart:1:1 • dead_code\n\n"
+	if code := runAnalyze(args, &stdout, &stderr); code != 1 || stdout.String() != want ||
+		!strings.HasPrefix(stderr.String(), "1 issue found.") {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+	}
+}
+
+func TestAnalyzeHandsOffAnExplicitlyExcludedFile(t *testing.T) {
+	args := []string{"--no-pub", "excluded/main.dart"}
+	mockAnalyzeFlutter(t, append([]string{"analyze"}, args...))
+	t.Chdir(writeDiagsFixture(t, map[string]string{
+		"pubspec.yaml":          "name: project\n",
+		"analysis_options.yaml": "analyzer: {exclude: [excluded/**]}\n",
+		"excluded/main.dart":    "void main() => missing();\n",
+	}))
+	var stdout, stderr bytes.Buffer
+	if code := runAnalyze(args, &stdout, &stderr); code != 77 || stdout.Len() != 0 ||
+		!strings.Contains(stderr.String(), "explicit file") {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+	}
+}
+
+func TestAnalyzeSortsAbsolutePathsBeforeRelativizing(t *testing.T) {
+	args := []string{"--no-pub", "--no-preamble", ".."}
+	mockAnalyzeFlutter(t, append([]string{"analyze"}, args...))
+	root := writeDiagsFixture(t, map[string]string{
+		"a/analysis_options.yaml":   "formatter: {page_width: 0}\n",
+		"cwd/analysis_options.yaml": "formatter: {page_width: 0}\n",
+		"z/analysis_options.yaml":   "formatter: {page_width: 0}\n",
+	})
+	t.Chdir(filepath.Join(root, "cwd"))
+	var stdout, stderr bytes.Buffer
+	code := runAnalyze(args, &stdout, &stderr)
+	got := stdout.String()
+	a := strings.Index(got, " • ../a/analysis_options.yaml:")
+	cwd := strings.Index(got, " • analysis_options.yaml:")
+	z := strings.Index(got, " • ../z/analysis_options.yaml:")
+	if code != 1 || a < 0 || !(a < cwd && cwd < z) {
+		t.Fatalf("exit %d, want absolute path order:\n%s\n%s", code, got, stderr.String())
+	}
+}
+
+func TestAnalyzeUsesExplicitOptionsFileContext(t *testing.T) {
+	args := []string{"--no-pub", "nested/analysis_options.yaml"}
+	mockAnalyzeFlutter(t, append([]string{"analyze"}, args...))
+	t.Chdir(writeDiagsFixture(t, map[string]string{
+		"pubspec.yaml":                 "name: sample\n",
+		"nested/analysis_options.yaml": "include: missing.yaml\n",
+	}))
+	var stdout, stderr bytes.Buffer
+	cwd, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cwd, err = filepath.EvalSymlinks(cwd)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "when analyzing '" + filepath.Join(cwd, "nested") + "' • nested/analysis_options.yaml:1:10"
+	if code := runAnalyze(args, &stdout, &stderr); code != 1 || !strings.Contains(stdout.String(), want) ||
+		!strings.HasPrefix(stderr.String(), "1 issue found.") {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+	}
+}
+
+func TestAnalyzeYAMLOnlyOutputAndFatalFlags(t *testing.T) {
+	for _, tc := range []struct {
+		name, manifest, options string
+		args                    []string
+		code                    int
+		stdout                  string
+		stderr                  string
+	}{
+		{"empty", "", "", nil, 0, "No issues found! (ran in Xs)\n", ""},
+		{"quiet", "", "", []string{"--no-congratulate"}, 0, "", ""},
+		{"warning", "name: sample\nauthor: a\n", "", nil, 1, "warning", "1 issue found. (ran in Xs)\n"},
+		{"nonfatal warning", "name: sample\nauthor: a\n", "", []string{"--no-fatal-warnings"}, 0, "warning", "1 issue found. (ran in Xs)\n"},
+		{"info", "name: sample\nauthor: a\n", "info", []string{"--no-fatal-warnings"}, 1, "   info", "1 issue found. (ran in Xs)\n"},
+		{"nonfatal info", "name: sample\nauthor: a\n", "info", []string{"--no-fatal-infos"}, 0, "   info", "1 issue found. (ran in Xs)\n"},
+		{"error", "name: sample\nauthor: a\n", "error", []string{"--no-fatal-infos", "--no-fatal-warnings"}, 1, "  error", "1 issue found. (ran in Xs)\n"},
+		{"ignored", "name: sample\nauthor: a\n", "ignore", []string{"--no-congratulate"}, 0, "", ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			args := append([]string{"--no-pub", "--no-preamble"}, tc.args...)
+			mockAnalyzeFlutter(t, append([]string{"analyze"}, args...))
+			files := map[string]string{}
+			if tc.manifest != "" {
+				files["pubspec.yaml"] = tc.manifest
+			}
+			if tc.options != "" {
+				files["analysis_options.yaml"] = "analyzer: {errors: {deprecated_field: " + tc.options + "}}\n"
+			}
+			t.Chdir(writeDiagsFixture(t, files))
+			var stdout, stderr bytes.Buffer
+			code := runAnalyze(args, &stdout, &stderr)
+			normalize := regexp.MustCompile(`ran in [0-9.]+s`)
+			want := tc.stdout
+			if tc.stderr != "" {
+				want += " • The 'author' field is no longer used and can be removed. Try removing the field • pubspec.yaml:2:1 • deprecated_field\n\n"
+			}
+			if code != tc.code || normalize.ReplaceAllString(stdout.String(), "ran in Xs") != want ||
+				normalize.ReplaceAllString(stderr.String(), "ran in Xs") != tc.stderr {
+				t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+			}
+		})
+	}
+}
+
+func TestParseAnalyze(t *testing.T) {
+	c, reason := parseAnalyze([]string{"--no-pub", "--no-fatal-infos", "--fatal-warnings", "--no-preamble", "lib"})
+	if reason != "" || c.pub || c.fatalInfos || !c.fatalWarnings || c.preamble || !c.congratulate || len(c.paths) != 1 {
+		t.Fatalf("got %+v %q", c, reason)
+	}
+	if c, _ := parseAnalyze([]string{"--", "--watch"}); len(c.paths) != 1 || c.paths[0] != "--watch" {
+		t.Fatalf("a path after -- is not an option: %+v", c)
+	}
+	for _, args := range [][]string{{"--watch"}, {"--write=x"}, {"--machine"}, {"-v"}, {"--no-watch"}, {"--pub=false"},
+		{"--no-preamble=true"}, {"--no-pream"}, {"-h"}, {"--help"}, {"a", "b"}, {"--no-current-package"}} {
+		if _, reason := parseAnalyze(args); reason == "" {
+			t.Errorf("%v must hand off", args)
+		}
+	}
+}
+
+func TestUnsupportedOptions(t *testing.T) {
+	// flutter analyze does not print legacy plugin diagnostics (checked with a
+	// custom_lint ERROR rule on Flutter 3.47.8), so they need no hand-off.
+	for _, o := range []*project.Options{nil, {}, {Lint: true}, {LegacyPlugins: []string{"custom_lint"}}} {
+		if r := unsupportedOptions(o); r != "" {
+			t.Errorf("%+v: %s", o, r)
+		}
+	}
+	for want, o := range map[string]*project.Options{
+		"lint":       {Lint: true, LintRules: []string{"avoid_print"}},
+		"plugins":    {Plugins: []project.PluginConfig{{}}},
+		"experiment": {ExperimentFlags: []string{"macros"}},
+		"Chrome OS":  {ChromeOSManifestChecks: true},
+	} {
+		if r := unsupportedOptions(o); !strings.Contains(r, want) {
+			t.Errorf("%s: got %q", want, r)
+		}
+	}
+}
+
+func TestAnalyzeFixDataHandoff(t *testing.T) {
+	for _, tc := range []struct {
+		file string
+		want bool
+	}{
+		{"lib/fix_data.yaml", true},
+		{"lib/fix_data/nested/fix.yaml", true},
+		{"lib/fix_data/nested/notes.txt", false},
+		{"test/fix_data.yaml", false},
+	} {
+		t.Run(tc.file, func(t *testing.T) {
+			root := t.TempDir()
+			file := filepath.Join(root, tc.file)
+			if err := os.MkdirAll(filepath.Dir(file), 0755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(file, nil, 0644); err != nil {
+				t.Fatal(err)
+			}
+			if got := hasFixData(root); got != tc.want {
+				t.Errorf("hasFixData = %v, want %v", got, tc.want)
+			}
+		})
+	}
+}
+
+func TestAnalyzeManifestChecksWithoutDartOrYAMLTargets(t *testing.T) {
+	sdk := dartSDK("")
+	if sdk == "" {
+		t.Skip("no Dart SDK")
+	}
+	root := t.TempDir()
+	options := "analyzer:\n  exclude: [analysis_options.yaml]\n  optional-checks: chrome-os-manifest-checks\n"
+	for name, content := range map[string]string{
+		"analysis_options.yaml": options,
+		"AndroidManifest.xml":   "<manifest />",
+	} {
+		if err := os.WriteFile(filepath.Join(root, name), []byte(content), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	reason := analyzeSupport(locateDiags(root, "", sdk, nil, true))
+	if !strings.Contains(reason, "Chrome OS manifest checks") {
+		t.Fatalf("expected manifest handoff, got %q", reason)
+	}
+}
