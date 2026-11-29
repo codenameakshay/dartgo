@@ -255,6 +255,9 @@ func obviousType(c *context, e ast.Expression) bool {
 	case ast.Literal, *ast.AsExpression, *ast.IsExpression, *ast.ThrowExpression, *ast.ThisExpression, *ast.TypeLiteral:
 		return true
 	case *ast.SimpleIdentifier:
+		if e.IsQualified() {
+			return false
+		}
 		if v, ok := e.Element().(model.VariableElement); ok {
 			switch v.(type) {
 			case model.LocalVariableElement, model.FormalParameterElement:
@@ -280,7 +283,11 @@ func obviousType(c *context, e ast.Expression) bool {
 		return obviousType(c, e.Target())
 	case *ast.ConditionalExpression:
 		a, b := e.ThenExpression(), e.ElseExpression()
-		return obviousType(c, a) && obviousType(c, b) && a.StaticType() != nil && a.StaticType().Equal(b.StaticType())
+		if !obviousType(c, a) || !obviousType(c, b) {
+			return false
+		}
+		x, y := a.StaticType(), b.StaticType()
+		return x == nil && y == nil || x != nil && x.Equal(y)
 	case *ast.ParenthesizedExpression:
 		return obviousType(c, e.Expression())
 	case *ast.PropertyAccess:
