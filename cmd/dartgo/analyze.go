@@ -1,14 +1,11 @@
 package main
 
 import (
-	"context"
 	"errors"
 	"fmt"
 	"io"
 	"io/fs"
 	"os"
-	"os/exec"
-	"os/signal"
 	"path/filepath"
 	"strconv"
 	"strings"
@@ -141,16 +138,7 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 	if cfg.pub && cfg.currentPackage && project.IsFile(filepath.Join(cwd, "pubspec.yaml")) {
 		version, _ := env.Version["frameworkVersion"].(string)
 		if testcli.PubGetNeeded(cwd, version) {
-			ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
-			err := testcli.PubGet(ctx, filepath.Join(env.FlutterRoot, "bin", "flutter"), cwd, stdout, stderr)
-			stop()
-			if err != nil {
-				var exit *exec.ExitError
-				if errors.As(err, &exit) && exit.ExitCode() > 0 {
-					return exit.ExitCode()
-				}
-				return analyzeHandOff(args, "flutter pub get failed", stderr)
-			}
+			return analyzeHandOff(args, "Flutter needs to run pub get", stderr)
 		}
 	}
 	root, isFile, err := elementsRoot(item)

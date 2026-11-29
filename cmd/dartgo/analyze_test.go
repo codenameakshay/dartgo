@@ -4,11 +4,48 @@ import (
 	"bytes"
 	"os"
 	"path/filepath"
+	"runtime"
 	"strings"
 	"testing"
 
+	"github.com/codenameakshay/dartgo/internal/formatcli"
 	"github.com/codenameakshay/dartgo/internal/project"
 )
+
+func mockAnalyzeFlutter(t *testing.T, want []string) {
+	t.Helper()
+	root := t.TempDir()
+	t.Setenv("FLUTTER_ROOT", root)
+	engine := "linux-x64"
+	if runtime.GOOS == "darwin" {
+		engine = "darwin-x64"
+	}
+	for path, content := range map[string]string{
+		"bin/flutter":                           "#!/bin/sh\nprintf 'standalone pub ran\\n'\nexit 42\n",
+		"bin/cache/dart-sdk/version":            formatcli.DartSDKVersion,
+		"bin/cache/dart-sdk/bin/dartaotruntime": "",
+		"bin/cache/dart-sdk/bin/snapshots/frontend_server_aot.dart.snapshot": "",
+		"bin/cache/artifacts/engine/common/flutter_patched_sdk/.keep":        "",
+		"bin/cache/artifacts/engine/" + engine + "/flutter_tester":           "",
+	} {
+		p := filepath.Join(root, path)
+		if err := os.MkdirAll(filepath.Dir(p), 0755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(content), 0755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	bin := filepath.Join(root, "bin", "flutter")
+	orig := execFlutter
+	t.Cleanup(func() { execFlutter = orig })
+	execFlutter = func(path string, argv []string) int {
+		if path != bin || strings.Join(argv[1:], " ") != strings.Join(want, " ") {
+			t.Fatalf("handoff: %q %q", path, argv)
+		}
+		return 77
+	}
+}
 
 func TestAnalyzeHandsOffTerminalOutput(t *testing.T) {
 	stdout, err := os.OpenFile(os.DevNull, os.O_WRONLY, 0)
@@ -16,26 +53,24 @@ func TestAnalyzeHandsOffTerminalOutput(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer stdout.Close()
-	t.Setenv("FLUTTER_ROOT", t.TempDir())
-	bin := filepath.Join(os.Getenv("FLUTTER_ROOT"), "bin", "flutter")
-	if err := os.MkdirAll(filepath.Dir(bin), 0755); err != nil {
-		t.Fatal(err)
-	}
-	if err := os.WriteFile(bin, nil, 0755); err != nil {
-		t.Fatal(err)
-	}
-	orig := execFlutter
-	t.Cleanup(func() { execFlutter = orig })
-	execFlutter = func(path string, argv []string) int {
-		if path != bin || strings.Join(argv[1:], " ") != "analyze --no-pub" {
-			t.Fatalf("handoff: %q %q", path, argv)
-		}
-		return 77
-	}
+	mockAnalyzeFlutter(t, []string{"analyze", "--no-pub"})
 	var stderr bytes.Buffer
 	if code := runAnalyze([]string{"--no-pub"}, stdout, &stderr); code != 77 ||
 		stderr.String() != "dartgo analyze: handing off to flutter analyze: stdout is a terminal\n" {
 		t.Fatalf("exit %d, stderr %q", code, stderr.String())
+	}
+}
+
+func TestAnalyzeHandsOffBeforeRequiredPubGet(t *testing.T) {
+	mockAnalyzeFlutter(t, []string{"analyze"})
+	t.Chdir(t.TempDir())
+	if err := os.WriteFile("pubspec.yaml", []byte("name: sample\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	var stdout, stderr bytes.Buffer
+	if code := runAnalyze(nil, &stdout, &stderr); code != 77 || stdout.Len() != 0 ||
+		stderr.String() != "dartgo analyze: handing off to flutter analyze: Flutter needs to run pub get\n" {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
 	}
 }
 

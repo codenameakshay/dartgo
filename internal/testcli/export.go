@@ -1,16 +1,7 @@
 package testcli
 
-import (
-	"context"
-	"io"
-)
-
-// FlutterBinary, PubGetNeeded and PubGet let `dartgo analyze` find flutter and run
-// pub get the way `flutter test` and `flutter analyze` both do.
+// FlutterBinary finds the Flutter command for `dartgo analyze` to hand off to.
 func FlutterBinary() string { return flutterBinary() }
 
+// PubGetNeeded reports whether Flutter would run pub get before analysis.
 func PubGetNeeded(root, frameworkVersion string) bool { return pubGetNeeded(root, frameworkVersion) }
-
-func PubGet(ctx context.Context, flutter, root string, stdout, stderr io.Writer) error {
-	return pubGet(ctx, flutter, root, stdout, stderr)
-}
