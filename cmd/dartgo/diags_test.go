@@ -169,6 +169,23 @@ func TestDiagnosticOrderingUsesUTF16(t *testing.T) {
 	}
 }
 
+func TestIllegalLanguageVersionAfterScriptTag(t *testing.T) {
+	sdk := dartSDK("")
+	if sdk == "" {
+		t.Skip("no Dart SDK")
+	}
+	dir := writeDiagsFixture(t, map[string]string{
+		"test.dart": "#!/usr/bin/env dart\n// @dart = 2.9\nvoid main() {}\n",
+	})
+	var got bytes.Buffer
+	if err := runDiags(&got, "dump", dir, sdk, nil, false); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(got.String(), "$ROOT/test.dart\t20\t14\tillegal_language_version_override\tERROR\t") {
+		t.Fatalf("expected the invalid version comment after the script tag to be diagnosed:\n%s", &got)
+	}
+}
+
 func TestDuplicateRecordFieldContextLength(t *testing.T) {
 	sdk := dartSDK("")
 	if sdk == "" {

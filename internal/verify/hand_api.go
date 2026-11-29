@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
+	"github.com/codenameakshay/dartgo/internal/libanalyzer"
 	. "github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
@@ -80,12 +81,7 @@ type LanguageVersionToken = *scanner.Token
 
 // languageVersionToken is the `// @dart = x.y` comment of a unit, nil without one.
 func languageVersionToken(unit *ast.CompilationUnit) *scanner.Token {
-	for c := unit.BeginToken().PrecedingComments(); c != nil; c = c.Next {
-		if c.IsLanguageVersionToken() {
-			return c
-		}
-	}
-	return nil
+	return libanalyzer.LanguageVersionToken(unit)
 }
 
 // CorrespondingPublicName is the public name of a private identifier, nil when it has none.
