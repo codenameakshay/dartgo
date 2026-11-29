@@ -1,0 +1,5 @@
+analyzer:
+  language:
+    strict-raw-types: true
+  errors:
+    strict_raw_type: error

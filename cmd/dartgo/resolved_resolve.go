@@ -15,7 +15,6 @@ func init() {
 			// ponytail: an orphan part is not linked as a library; it prints unresolved.
 			return nil
 		}
-		// ponytail: analysis_options strict modes are not read yet.
 		var docImports []model.LibraryElement
 		for _, d := range files[0].DocImports {
 			if f := d.SelectedURI().File; f != nil {
@@ -33,7 +32,7 @@ func init() {
 				uris[i].Exports = append(uris[i].Exports, configurationURIs(d))
 			}
 		}
-		return resolve.ResolveLibrary(lib, units, uris, docImports, lib.Internal().InheritanceManager(), resolve.NewAnalysisOptions(false, false, false))
+		return resolve.ResolveLibrary(lib, units, uris, docImports, lib.Internal().InheritanceManager(), link.AnalysisOptions(files[0].Options))
 	}
 }
 

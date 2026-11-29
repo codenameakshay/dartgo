@@ -1,0 +1,4 @@
+analyzer:
+  errors:
+    dead_code: info
+    unused_local_variable: warning
