@@ -12,9 +12,11 @@ func init() {
 			return
 		}
 		if s, ok := n.Body().Statements().Last().(*ast.ExpressionStatement); ok {
-			if call, ok := s.Expression().(*ast.MethodInvocation); ok &&
-				elementIs(call.MethodName().Element(), "fail", "package:test_api/src/frontend/expect.dart") {
-				c.report(codeUseTestThrowsMatchers, s)
+			if call, ok := s.Expression().(*ast.MethodInvocation); ok {
+				if e, ok := call.MethodName().Element().(model.TopLevelFunctionElement); ok &&
+					elementIs(e, "fail", "package:test_api/src/frontend/expect.dart") {
+					c.report(codeUseTestThrowsMatchers, s)
+				}
 			}
 		}
 	})
