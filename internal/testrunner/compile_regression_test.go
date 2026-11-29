@@ -293,7 +293,7 @@ func TestRememberedPackageConfigDoesNotPreventRetry(t *testing.T) {
 			}
 			attempts = append(attempts, actual)
 			if actual != wanted {
-				return &CompileError{Diagnostics: "fixture requires " + wanted}
+				return &CompileError{Diagnostics: "package:analyzer/x.dart: fixture requires " + wanted}
 			}
 			return nil
 		})
@@ -476,7 +476,7 @@ func TestCompileFallsBackToFlutterToolsClosure(t *testing.T) {
 			if strings.Contains(got, "analyzer-9.0.0") && strings.Contains(got, "shared-111.0.0") {
 				return nil
 			}
-			return &CompileError{Diagnostics: "mixed analyzer"}
+			return &CompileError{Diagnostics: "/cache/hosted/pub.dev/analyzer-10.0.0/lib/a.dart: mixed analyzer"}
 		})
 		if err != nil {
 			t.Fatal(err)
@@ -488,5 +488,33 @@ func TestCompileFallsBackToFlutterToolsClosure(t *testing.T) {
 	}
 	if got := run(); got != "true true" {
 		t.Fatalf("the working mode was not remembered: %q", got)
+	}
+}
+
+// An error that names none of the packages the modes swap fails the same way in every
+// mode: the run hands off after one compile instead of three.
+func TestCompileErrorInProjectCodeDoesNotRetry(t *testing.T) {
+	root := t.TempDir()
+	project := filepath.Join(root, "project.json")
+	tools := filepath.Join(root, "tools.json")
+	lock := filepath.Join(root, "pubspec.lock")
+	for path, content := range map[string]string{
+		project: `{"packages":[{"name":"analyzer","rootUri":"file:///cache/hosted/pub.dev/analyzer-1.0.0/"}]}`,
+		tools:   `{"packages":[{"name":"analyzer","rootUri":"file:///cache/hosted/pub.dev/analyzer-2.0.0/"},{"name":"test_core","rootUri":"file:///cache/hosted/pub.dev/test_core-0.6.0/"}]}`,
+		filepath.Join(root, "package_graph.json"): `{"packages":[{"name":"test_core","dependencies":["analyzer"]}]}`,
+		lock: "lock",
+	} {
+		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	r := &runner{dir: root, pc: filepath.Join(root, "merged.json")}
+	compiles := 0
+	err := r.compileWithPackages(context.Background(), project, tools, lock, func() error {
+		compiles++
+		return &CompileError{Diagnostics: "/app/test/widget_test.dart:3:8: Error: Not found: 'package:flutter_gen/gen_l10n/app_localizations.dart'"}
+	})
+	if err == nil || compiles != 1 {
+		t.Fatalf("compiles %d, err %v; want one failed compile", compiles, err)
 	}
 }
