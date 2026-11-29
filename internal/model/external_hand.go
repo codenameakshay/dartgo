@@ -235,7 +235,7 @@ type DartObject interface {
 
 type DartObjectImpl interface {
 	DartObject
-	Type() DartType
+	Type() TypeImpl
 }
 
 type Constant interface{}
