@@ -1,21 +1,69 @@
 package rt
 
-import "testing"
+import (
+	"math"
+	"testing"
+)
 
 func TestTryParseIntMatchesDart(t *testing.T) {
 	ok := map[string]int{
 		"0": 0, "42": 42, "-7": -7, "+5": 5, " 12 ": 12, "0xD0": 208, "0XFF": 255, "-0x10": -16,
 		"9223372036854775807": 9223372036854775807, "-9223372036854775808": -9223372036854775808,
 		"0x7FFFFFFFFFFFFFFF": 9223372036854775807, "0xFFFFFFFFFFFFFFFF": -1, "0x8000000000000000": -9223372036854775808,
+		"+0xFFFFFFFFFFFFFFFF": -1, "-0x8000000000000000": -9223372036854775808, "\ufeff42\u0085": 42,
 	}
 	for s, want := range ok {
 		if got := rtTryParseInt(s); got == nil || *got != want {
 			t.Errorf("rtTryParseInt(%q) = %v, want %d", s, got, want)
 		}
+		t.Run(s, func(t *testing.T) {
+			if got := rtParseInt(s); got != want {
+				t.Errorf("rtParseInt(%q) = %d, want %d", s, got, want)
+			}
+		})
 	}
-	for _, s := range []string{"", "-", "0x", "9223372036854775808", "-9223372036854775809", "0x10000000000000000", "1.0", "1_000", "0x-1", "--1", "0b1"} {
+	for _, s := range []string{"", "-", "0x", "9223372036854775808", "-9223372036854775809", "0x10000000000000000", "-0x8000000000000001", "-0xffffffffffffffff", "1.0", "1_000", "0x-1", "--1", "0b1"} {
 		if got := rtTryParseInt(s); got != nil {
 			t.Errorf("rtTryParseInt(%q) = %d, want nil", s, *got)
+		}
+	}
+}
+
+func TestParseDoubleMatchesDart(t *testing.T) {
+	for s, want := range map[string]string{
+		"\ufeff.25\u0085": "0.25", "1.": "1.0", " 1e999 ": "Infinity",
+		"-1e-999": "-0.0", "+NaN": "NaN", "-NaN": "NaN", "-Infinity": "-Infinity",
+	} {
+		t.Run(s, func(t *testing.T) {
+			got := rtParseDouble(s)
+			if text := rtStr(got); text != want {
+				t.Errorf("rtParseDouble(%q) prints %q, want %q", s, text, want)
+			}
+		})
+	}
+	for _, s := range []string{"", "0x1p2", "1_000", "Inf", "nan", "1e"} {
+		t.Run(s, func(t *testing.T) {
+			defer func() {
+				if recover() == nil {
+					t.Errorf("rtParseDouble(%q) did not reject malformed input", s)
+				}
+			}()
+			rtParseDouble(s)
+		})
+	}
+}
+
+func TestDoubleStringMatchesDart(t *testing.T) {
+	for _, c := range []struct {
+		value any
+		want string
+	}{
+		{math.Inf(1), "Infinity"}, {math.Inf(-1), "-Infinity"}, {math.NaN(), "NaN"},
+		{1e21, "1e+21"}, {1e-7, "1e-7"}, {1e20, "100000000000000000000.0"},
+		{math.Copysign(0, -1), "-0.0"}, {rtPtr(1.25), "1.25"}, {(*float64)(nil), "null"},
+	} {
+		if got := rtStr(c.value); got != c.want {
+			t.Errorf("rtStr(%v) = %q, want %q", c.value, got, c.want)
 		}
 	}
 }

@@ -5,6 +5,7 @@ package model
 import (
 	"cmp"
 	"fmt"
+	"math"
 	"reflect"
 	"sort"
 	"strconv"
@@ -99,11 +100,12 @@ func rtStr(v any) string {
 	case bool:
 		return strconv.FormatBool(x)
 	case float64:
-		s := strconv.FormatFloat(x, 'f', -1, 64)
-		if !strings.ContainsAny(s, ".") {
-			s += ".0"
+		return rtDoubleString(x)
+	case *float64:
+		if x == nil {
+			return "null"
 		}
-		return s
+		return rtDoubleString(*x)
 	case *int:
 		if x == nil {
 			return "null"
@@ -2132,18 +2134,21 @@ func rtPadRight(s string, n int, pad string) string {
 }
 
 func rtParseInt(s string) int {
-	v, err := strconv.Atoi(s)
-	if err != nil {
+	v := rtTryParseInt(s)
+	if v == nil {
 		panic("FormatException: " + s)
 	}
-	return v
+	return *v
 }
 
-// rtTryParseInt is Dart's int.tryParse: optional sign, decimal digits in the signed
-// 64-bit range, or a 0x/0X hexadecimal literal in the unsigned 64-bit range read as
-// two's complement; surrounding whitespace is ignored.
+// rtTrimNumber uses the Dart VM's String.trim whitespace, including BOM.
+func rtTrimNumber(s string) string {
+	return strings.Trim(s, " \t\n\v\f\r\u0085\u00a0\u1680\u2000\u2001\u2002\u2003\u2004\u2005\u2006\u2007\u2008\u2009\u200a\u2028\u2029\u202f\u205f\u3000\ufeff")
+}
+
+// rtTryParseInt matches the VM's signed decimal and hexadecimal parsing.
 func rtTryParseInt(s string) *int {
-	t := strings.TrimSpace(s)
+	t := rtTrimNumber(s)
 	neg := false
 	if t != "" && (t[0] == '+' || t[0] == '-') {
 		neg = t[0] == '-'
@@ -2151,7 +2156,7 @@ func rtTryParseInt(s string) *int {
 	}
 	if len(t) > 2 && t[0] == '0' && (t[1] == 'x' || t[1] == 'X') {
 		u, err := strconv.ParseUint(t[2:], 16, 64)
-		if err != nil || t[2] == '+' || t[2] == '-' {
+		if err != nil || t[2] == '+' || t[2] == '-' || neg && u > 1<<63 {
 			return nil
 		}
 		v := int(int64(u))
@@ -2175,11 +2180,45 @@ func rtTryParseInt(s string) *int {
 }
 
 func rtParseDouble(s string) float64 {
-	v, err := strconv.ParseFloat(s, 64)
-	if err != nil {
+	t := rtTrimNumber(s)
+	switch t {
+	case "NaN", "+NaN", "-NaN":
+		return math.NaN()
+	case "Infinity", "+Infinity":
+		return math.Inf(1)
+	case "-Infinity":
+		return math.Inf(-1)
+	}
+	for _, r := range t {
+		if !strings.ContainsRune("0123456789+-.eE", r) {
+			panic("FormatException: " + s)
+		}
+	}
+	v, err := strconv.ParseFloat(t, 64)
+	if err != nil && err.(*strconv.NumError).Err != strconv.ErrRange {
 		panic("FormatException: " + s)
 	}
 	return v
+}
+
+func rtDoubleString(f float64) string {
+	switch {
+	case math.IsNaN(f):
+		return "NaN"
+	case math.IsInf(f, 1):
+		return "Infinity"
+	case math.IsInf(f, -1):
+		return "-Infinity"
+	}
+	if a := math.Abs(f); a == 0 || a >= 1e-6 && a < 1e21 {
+		s := strconv.FormatFloat(f, 'f', -1, 64)
+		if !strings.Contains(s, ".") {
+			s += ".0"
+		}
+		return s
+	}
+	mantissa, exp, _ := strings.Cut(strconv.FormatFloat(f, 'e', -1, 64), "e")
+	return mantissa + "e" + exp[:1] + strings.TrimLeft(exp[1:], "0")
 }
 
 func rtUriIsScheme(u, scheme string) bool { return strings.HasPrefix(u, scheme+":") }
