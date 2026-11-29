@@ -124,6 +124,11 @@ func init() {
 		if !ok || e.Name() == nil {
 			return
 		}
+		switch owner.(type) {
+		case model.ClassElement, model.EnumElement, model.ExtensionTypeElement:
+		default:
+			return
+		}
 		name := model.Name_forElement(e)
 		if name != nil && len(owner.GetOverridden(name)) == 0 &&
 			owner.GetGetter(*e.Name()) == nil && owner.GetInheritedConcreteMember(name.ForGetter()) == nil {

@@ -255,6 +255,17 @@ class Other {}
 	})
 }
 
+func TestLintAvoidSettersWithoutGettersDoesNotVisitMixins(t *testing.T) {
+	const rule = "avoid_setters_without_getters"
+	checkU9bLintSpans(t, rule, `mixin M {
+  set mixinOnly(int value) {}
+}
+class C {
+  set classOnly(int value) {}
+}
+`, "classOnly")
+}
+
 func TestAnalyzeAllU9bOptionsSupported(t *testing.T) {
 	names := lintUnitRuleNames(t, "lint_u9b")
 	if len(names) != 131 {
