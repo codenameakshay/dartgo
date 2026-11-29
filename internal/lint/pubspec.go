@@ -4,10 +4,12 @@ import (
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
+	"github.com/codenameakshay/dartgo/internal/libgraph"
 	"github.com/codenameakshay/dartgo/internal/project"
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
@@ -85,6 +87,44 @@ func (c *context) manifest() *project.Node {
 	return c.pubspec
 }
 
+// WebImportPolicy mirrors the SDK's last-package cache. Select it in library
+// request order before dispatching workers: basic workspaces can contain more
+// than one pubspec under the same package root.
+type WebImportPolicy struct {
+	root  string
+	avoid bool
+}
+
+func (p *WebImportPolicy) ForLibrary(f *libgraph.File, rules []string) bool {
+	if f == nil || f.Package == nil || !slices.Contains(rules, codeAvoidWebLibrariesInFlutter.Name) {
+		return false
+	}
+	if root := f.Package.Root; root != p.root {
+		p.root, p.avoid = root, flutterAvoidsWeb(f)
+	}
+	return p.avoid
+}
+
+func flutterAvoidsWeb(f *libgraph.File) bool {
+	if f == nil || f.Package == nil {
+		return false
+	}
+	for _, dir := range project.Ancestors(filepath.Dir(f.Path)) {
+		data, err := os.ReadFile(filepath.Join(dir, "pubspec.yaml"))
+		if os.IsNotExist(err) {
+			continue
+		}
+		if err != nil {
+			return false
+		}
+		root, _ := project.ParseYAMLNode(string(data))
+		dep := root.ValueAt("dependencies").ValueAt("flutter")
+		web := root.ValueAt("flutter").ValueAt("plugin").ValueAt("platforms").ValueAt("web")
+		return dep != nil && !dep.IsNullScalar() && (web == nil || web.IsNullScalar())
+	}
+	return false
+}
+
 func init() {
 	define(codeDependOnReferencedPackages.Name, func(r *registry) {
 		check := func(c *context, node ast.StringLiteral) {
@@ -121,10 +161,13 @@ func init() {
 		if value := n.Uri().StringValue(); value != nil {
 			switch *value {
 			case "dart:html", "dart:js", "dart:js_util":
-				root := c.manifest()
-				dep := root.ValueAt("dependencies").ValueAt("flutter")
-				web := root.ValueAt("flutter").ValueAt("plugin").ValueAt("platforms").ValueAt("web")
-				if dep != nil && !dep.IsNullScalar() && (web == nil || web.IsNullScalar()) {
+				avoid := false
+				if o, ok := c.library.Options.(interface{ AvoidWebImports() bool }); ok {
+					avoid = o.AvoidWebImports()
+				} else {
+					avoid = flutterAvoidsWeb(c.library.Files[0].State)
+				}
+				if avoid {
 					c.report(codeAvoidWebLibrariesInFlutter, n)
 				}
 			}

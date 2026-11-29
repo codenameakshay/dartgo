@@ -470,3 +470,25 @@ func TestCollectionMethodUsesDeclaredQueueLibraryName(t *testing.T) {
 	const src = "library dart.collection;\nclass Queue<T> { bool remove(Object? o) => false; }\nclass IntQueue extends Queue<int> {}\nvoid f(IntQueue q) { q.remove(1); q.remove('bad'); }"
 	checkLintOffsets(t, "collection_methods_unrelated_type", src, strings.Index(src, "'bad'"))
 }
+
+func TestWebImportUsesEnclosingPubspec(t *testing.T) {
+	const rule = "avoid_web_libraries_in_flutter"
+	for _, flutter := range []bool{true, false} {
+		outer, inner := "name: outer\n", "name: inner\n"
+		const dependency = "dependencies: {flutter: any}\n"
+		var want []int
+		if flutter {
+			inner += dependency
+			want = []int{0, 0}
+		} else {
+			outer += dependency
+		}
+		dir := writeDiagsFixture(t, map[string]string{
+			"analysis_options.yaml": "linter: {rules: [" + rule + "]}\n",
+			"pubspec.yaml":          outer, "a/pubspec.yaml": inner,
+			"a/lib.dart": "import 'dart:html';\n",
+			"z/lib.dart": "import 'dart:html';\n",
+		})
+		checkFixtureLintOffsets(t, rule, dir, want...)
+	}
+}
