@@ -24,7 +24,7 @@ func init() {
 			}
 			ts := c.library.Element.TypeSystem()
 			if t, ok := n.Operand().StaticType().(model.TypeParameterType); ok && ts.IsNullable(t) {
-				if expected := contextType(n); expected != nil && ts.IsPotentiallyNullable(expected) &&
+				if expected := nullCheckExpectedType(n); expected != nil && ts.IsPotentiallyNullable(expected) &&
 					ts.PromoteToNonNull(t).Equal(ts.PromoteToNonNull(expected)) {
 					c.report(codeNullCheckOnNullableTypeParameter, n.Operator())
 				}
@@ -151,6 +151,118 @@ func init() {
 			}
 		}
 	})
+}
+
+// Unlike the inference context, this is the SDK lint's set of contexts where a
+// null assertion can be removed. In particular, cascade targets do not qualify.
+func nullCheckExpectedType(n *ast.PostfixExpression) model.DartType {
+	var node ast.Node = n
+	for {
+		wrapper, ok := node.Parent().(*ast.ParenthesizedExpression)
+		if !ok {
+			break
+		}
+		node = wrapper
+	}
+	_, awaited := node.Parent().(*ast.AwaitExpression)
+	if awaited {
+		node = node.Parent()
+	}
+	switch p := node.Parent().(type) {
+	case *ast.ReturnStatement, *ast.ExpressionFunctionBody, *ast.YieldStatement:
+		f := ancestor[*ast.FunctionExpression](p)
+		if f == nil {
+			return nil
+		}
+		ft, ok := f.StaticType().(model.FunctionType)
+		if !ok {
+			return nil
+		}
+		t := ft.ReturnType()
+		if _, yield := p.(*ast.YieldStatement); yield {
+			if t.IsDartCoreIterable() || t.IsDartAsyncStream() {
+				return typeArgument(t, 0)
+			}
+			return nil
+		}
+		if k := f.Body().Keyword(); awaited || k != nil && k.Lexeme() == "async" {
+			if t.IsDartAsyncFuture() || t.IsDartAsyncFutureOr() {
+				return typeArgument(t, 0)
+			}
+			return nil
+		}
+		return t
+	case *ast.AssignmentExpression:
+		if p.Operator().Type == scanner.TokenTypeEq {
+			lhs, leftID := p.LeftHandSide().(ast.Identifier)
+			rhs, rightID := n.Operand().(ast.Identifier)
+			if !leftID || !rightID || lhs.Name() != rhs.Name() {
+				return p.WriteType()
+			}
+		}
+	case *ast.VariableDeclaration:
+		if f := p.DeclaredFragment(); f != nil {
+			return f.Element().(model.VariableElement).Type()
+		}
+	case *ast.BinaryExpression:
+		if p.RightOperand() == node && p.Element() != nil {
+			if params := p.Element().FormalParameters(); len(params) != 0 {
+				return params[0].Type()
+			}
+		}
+	case *ast.ListLiteral:
+		return typeArgument(p.StaticType(), 0)
+	case *ast.SetOrMapLiteral:
+		if p.IsSet() {
+			return typeArgument(p.StaticType(), 0)
+		}
+	case *ast.MapLiteralEntry:
+		for parent := p.Parent(); parent != nil; parent = parent.Parent() {
+			switch m := parent.(type) {
+			case *ast.ForElement, *ast.IfElement:
+				continue
+			case *ast.SetOrMapLiteral:
+				if p.Key() == n {
+					return typeArgument(m.StaticType(), 0)
+				}
+				return typeArgument(m.StaticType(), 1)
+			}
+			break
+		}
+	}
+	if named, ok := node.Parent().(*ast.NamedArgument); ok {
+		node = named
+	}
+	if args, ok := node.Parent().(*ast.ArgumentList); ok {
+		switch call := args.Parent().(type) {
+		case *ast.InstanceCreationExpression:
+			if ctor := call.ConstructorName().Element(); ctor != nil && ctor.ReturnType().IsDartAsyncFuture() &&
+				ctor.Name() != nil && *ctor.Name() == "value" {
+				return nil
+			}
+		case *ast.MethodInvocation:
+			if target := call.RealTarget(); target != nil && call.MethodName().Name() == "complete" {
+				if t, ok := target.StaticType().(model.InterfaceType); ok && elementIs(t.Element(), "Completer", "dart:async") {
+					return nil
+				}
+			}
+		}
+		if arg, ok := node.(ast.Argument); ok {
+			if param := ast.ArgumentCorrespondingParameter(arg); param != nil {
+				return param.Type()
+			}
+		}
+	}
+	return nil
+}
+
+func typeArgument(t model.DartType, index int) model.DartType {
+	if p, ok := t.(model.ParameterizedType); ok {
+		if args := p.TypeArguments(); index < len(args) {
+			return args[index]
+		}
+	}
+	return nil
 }
 
 func accessElement(expr ast.Expression) model.Element {

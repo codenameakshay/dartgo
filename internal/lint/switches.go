@@ -3,6 +3,7 @@ package lint
 import (
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/model"
+	"github.com/codenameakshay/dartgo/internal/tosource"
 	"github.com/codenameakshay/dartgo/internal/verify"
 )
 
@@ -39,7 +40,7 @@ func init() {
 			duplicate := false
 			for _, earlier := range values {
 				if v.Equal(earlier.value) {
-					c.report(codeNoDuplicateCaseValues, e, e.ToSource(), earlier.expr.ToSource())
+					c.report(codeNoDuplicateCaseValues, e, tosource.ToSource(e), tosource.ToSource(earlier.expr))
 					duplicate = true
 					break
 				}

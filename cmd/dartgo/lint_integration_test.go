@@ -5,6 +5,8 @@ import (
 	"encoding/json"
 	"os"
 	"path/filepath"
+	"slices"
+	"strconv"
 	"strings"
 	"testing"
 
@@ -176,5 +178,80 @@ void main() {
 	out := got.String()
 	if strings.Count(out, "\tsort_child_properties_last\t") != 1 {
 		t.Fatalf("want the collection before the ordinary named argument only:\n%s", out)
+	}
+}
+
+func TestNullableTypeParameterAssertionsUseExpectedType(t *testing.T) {
+	sdk := dartSDK("")
+	if sdk == "" {
+		t.Skip("no Dart SDK")
+	}
+	const source = `void assign<T>(T? p) {
+  T t;
+  t = p!; // lint
+  p = p!;
+  var result = p!..toString();
+}
+Future<T> awaited<T>(T? p) async => await p!; // lint
+Future<List<T>> list<T>(T? p) async => await [p!]; // lint
+Map<T, T> map<T>(T? p, T? q) => {p!: q!}; // lint
+`
+	const rule = "null_check_on_nullable_type_parameter"
+	dir := writeDiagsFixture(t, map[string]string{
+		"analysis_options.yaml": "linter:\n  rules: [" + rule + "]\n",
+		"test.dart":             source,
+	})
+	var got bytes.Buffer
+	if err := runDiags(&got, "dump", dir, sdk, nil, rule); err != nil {
+		t.Fatal(err)
+	}
+	var want []string
+	offset := 0
+	for _, line := range strings.SplitAfter(source, "\n") {
+		if strings.Contains(line, "// lint") {
+			for i, ch := range line {
+				if ch == '!' {
+					want = append(want, strconv.Itoa(offset+i))
+				}
+			}
+		}
+		offset += len(line)
+	}
+	var offsets []string
+	for _, line := range strings.Split(got.String(), "\n") {
+		if columns := strings.Split(line, "\t"); len(columns) >= 4 && columns[3] == rule {
+			offsets = append(offsets, columns[1])
+		}
+	}
+	if !slices.Equal(offsets, want) {
+		t.Fatalf("want null assertions at %v, got %v:\n%s", want, offsets, got.String())
+	}
+}
+
+func TestDuplicateCaseValuesPrintDartSource(t *testing.T) {
+	sdk := dartSDK("")
+	if sdk == "" {
+		t.Skip("no Dart SDK")
+	}
+	const rule = "no_duplicate_case_values"
+	dir := writeDiagsFixture(t, map[string]string{
+		"analysis_options.yaml": "linter:\n  rules: [" + rule + "]\n",
+		"test.dart": `// @dart=2.19
+enum E { one }
+void f(E e) {
+  switch (e) {
+    case E.one:
+    case E.one:
+  }
+}
+`,
+	})
+	var got bytes.Buffer
+	if err := runDiags(&got, "dump", dir, sdk, nil, rule); err != nil {
+		t.Fatal(err)
+	}
+	const message = "The value of the case clause ('E.one') is equal to the value of an earlier case clause ('E.one')."
+	if !strings.Contains(got.String(), message) {
+		t.Fatalf("want SDK-formatted case expressions:\n%s", got.String())
 	}
 }
