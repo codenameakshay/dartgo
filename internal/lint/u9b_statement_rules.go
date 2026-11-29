@@ -21,10 +21,10 @@ func init() {
 			return
 		}
 		assignment := assignmentTarget(statements[i-1])
-		if assignment == nil || assignment != identifierVariable(ret.Expression()) {
+		if !sameAssignmentTarget(assignment, assignmentPlace{expr: ret.Expression()}) {
 			return
 		}
-		if i == 1 || assignment != assignmentTarget(statements[i-2]) {
+		if i == 1 || !sameAssignmentTarget(assignment, assignmentTarget(statements[i-2])) {
 			c.report(codeJoinReturnWithAssignment, statements[i-1])
 		}
 	})
@@ -175,25 +175,52 @@ func init() {
 
 func isIncrement(operator string) bool { return operator == "++" || operator == "--" }
 
-func identifierVariable(e ast.Expression) model.Element {
-	if _, ok := e.(ast.Identifier); ok {
-		return canonical(elementOf(e))
-	}
-	return nil
+type assignmentPlace struct {
+	expr  ast.Expression
+	write model.Element
 }
 
-func assignmentTarget(statement ast.Statement) model.Element {
+func sameAssignmentTarget(a, b assignmentPlace) bool {
+	if a.expr == nil || b.expr == nil {
+		return false
+	}
+	equal := func(left, right model.Element) bool {
+		if a.write != nil {
+			left = a.write
+		}
+		if b.write != nil {
+			right = b.write
+		}
+		return canonical(left) == canonical(right)
+	}
+	switch left := a.expr.UnParenthesized().(type) {
+	case *ast.SimpleIdentifier:
+		right, ok := b.expr.UnParenthesized().(*ast.SimpleIdentifier)
+		return ok && equal(left.Element(), right.Element())
+	case *ast.PrefixedIdentifier:
+		right, ok := b.expr.UnParenthesized().(*ast.PrefixedIdentifier)
+		return ok && sameIdentifiers(left.Prefix(), right.Prefix(), nil) &&
+			equal(left.Identifier().Element(), right.Identifier().Element())
+	case *ast.PropertyAccess:
+		right, ok := b.expr.UnParenthesized().(*ast.PropertyAccess)
+		return ok && sameIdentifiers(left.Target(), right.Target(), nil) &&
+			equal(left.PropertyName().Element(), right.PropertyName().Element())
+	}
+	return false
+}
+
+func assignmentTarget(statement ast.Statement) assignmentPlace {
 	if stmt, ok := statement.(*ast.ExpressionStatement); ok {
 		switch n := stmt.Expression().UnParenthesized().(type) {
 		case *ast.AssignmentExpression:
-			return identifierVariable(n.LeftHandSide())
+			return assignmentPlace{n.LeftHandSide(), n.WriteElement()}
 		case *ast.PrefixExpression:
-			return identifierVariable(n.Operand())
+			return assignmentPlace{n.Operand(), n.WriteElement()}
 		case *ast.PostfixExpression:
-			return identifierVariable(n.Operand())
+			return assignmentPlace{n.Operand(), n.WriteElement()}
 		}
 	}
-	return nil
+	return assignmentPlace{}
 }
 
 func startsWithWord(name, word string) bool {
