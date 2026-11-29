@@ -206,3 +206,25 @@ void f() {
 		t.Fatalf("want only the socket that has no cleanup call:\n%s", text)
 	}
 }
+
+func TestLintEnumConstRequiresPrimaryConstructors(t *testing.T) {
+	sdk := dartSDK("")
+	if sdk == "" {
+		t.Skip("no Dart SDK")
+	}
+	const rule = "unnecessary_const_in_enum_constructor"
+	const source = "enum E { a; const E(); }\n"
+	root := writeDiagsFixture(t, map[string]string{
+		"analysis_options.yaml": "linter:\n  rules: [" + rule + "]\n",
+		"legacy.dart":           "// @dart = 3.12\n" + source,
+		"current.dart":          "// @dart = 3.13\n" + source,
+	})
+	var out bytes.Buffer
+	if err := runDiags(&out, "dump", root, sdk, nil, rule); err != nil {
+		t.Fatal(err)
+	}
+	if result := out.String(); strings.Count(result, "\t"+rule+"\t") != 1 ||
+		!strings.Contains(result, "$ROOT/current.dart\t28\t5\t"+rule+"\t") {
+		t.Fatalf("want only the enum const in Dart 3.13:\n%s", result)
+	}
+}

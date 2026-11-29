@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
+	"github.com/codenameakshay/dartgo/internal/features"
 	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
@@ -147,12 +148,14 @@ func init() {
 	})
 	define(codeUnnecessaryConstInEnumConstructor.Name, func(r *registry) {
 		on(r, func(c *context, n *ast.ConstructorDeclaration) {
-			if _, ok := n.Parent().(*ast.BlockEnumBody); ok && n.ConstKeyword() != nil {
+			if _, ok := n.Parent().(*ast.BlockEnumBody); ok && n.ConstKeyword() != nil &&
+				c.feature(features.FeaturePrimary_constructors) {
 				c.report(codeUnnecessaryConstInEnumConstructor, n.ConstKeyword())
 			}
 		})
 		on(r, func(c *context, n *ast.PrimaryConstructorDeclaration) {
-			if _, ok := n.Parent().(*ast.EnumDeclaration); ok && n.ConstKeyword() != nil {
+			if _, ok := n.Parent().(*ast.EnumDeclaration); ok && n.ConstKeyword() != nil &&
+				c.feature(features.FeaturePrimary_constructors) {
 				c.report(codeUnnecessaryConstInEnumConstructor, n.ConstKeyword())
 			}
 		})
