@@ -37,6 +37,12 @@ func init() {
 		return r
 	}
 	verify.CanBeConst = func(e ast.Expression) bool {
+		if n, ok := e.(ast.TypedLiteral); ok {
+			old := n.ConstKeyword()
+			n.SetConstKeyword(scanner.NewKeywordToken(scanner.KeywordConst, n.Offset(), nil))
+			defer n.SetConstKeyword(old)
+			return !hasConstantVerifierError(n)
+		}
 		var element Element
 		switch n := e.(type) {
 		case *ast.InstanceCreationExpression:

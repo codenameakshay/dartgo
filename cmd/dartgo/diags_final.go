@@ -82,7 +82,7 @@ func yamlFinalItems(dr diagsRoot, rel func(string) string) []finalItem {
 			}
 			content := strings.TrimPrefix(string(data), "\ufeff")
 			r.options = dr.ctx.OptionsFor(path)
-			r.diagnostics = pubspec.Validate(path, content)
+			r.diagnostics = pubspec.ValidateWithLints(path, content, r.options.LintRules)
 			if len(r.diagnostics) != 0 {
 				r.lineStarts = project.YAMLLineStarts(content)
 			}
