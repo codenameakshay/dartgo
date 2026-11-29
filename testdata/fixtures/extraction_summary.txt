@@ -50,7 +50,7 @@ resolution: 3250 tests, 3150 extracted, 100 skipped
   2	class mixin HorizontalInferenceTestCases
   1	statement FunctionDeclarationStatementImpl
   1	statement AsExpressionImpl
-linter-rules: 5774 tests, 4975 extracted, 799 skipped
+linter-rules: 5774 tests, 4980 extracted, 794 skipped
   256	needs the mock TestReflectiveLoader package
   196	class overrides testPackageRootPath
   125	no lint assertion
@@ -60,7 +60,6 @@ linter-rules: 5774 tests, 4975 extracted, 799 skipped
   36	call on analyzerLibSource.copyTo
   26	marked failingTest
   7	call on packageConfigBuilder.add
-  5	call on AvoidWebLibrariesInFlutter.clearCache
   3	statement ForStatementImpl
   3	unknown identifier testFileName
   2	unknown identifier actualEnumSource
