@@ -1,6 +1,7 @@
 package lint
 
 import (
+	"slices"
 	"strings"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
@@ -39,13 +40,21 @@ func checkReachabilityFromMain(c *context) {
 	indices := make(map[model.Element]int, len(declarations))
 	nodeIndices := make(map[ast.Declaration]int, len(declarations))
 	for i, d := range declarations {
-		indices[canonical(d.element)] = i
+		indices[d.element.BaseElement()] = i
+		if variable, ok := d.element.(model.PropertyInducingElement); ok {
+			if getter := variable.Getter(); getter != nil {
+				indices[getter.BaseElement()] = i
+			}
+			if setter := variable.Setter(); setter != nil {
+				indices[setter.BaseElement()] = i
+			}
+		}
 		nodeIndices[d.node] = i
 	}
 	used := make([]bool, len(declarations))
 	add := func(e model.Element) {
 		for e != nil {
-			if i, ok := indices[canonical(e)]; ok && !used[i] {
+			if i, ok := indices[e.BaseElement()]; ok && !used[i] {
 				used[i] = true
 				pending = append(pending, i)
 			}
@@ -74,10 +83,10 @@ func checkReachabilityFromMain(c *context) {
 		file := *c
 		file.file = c.library.Files[d.file]
 		name := d.element.DisplayName()
-		if e, ok := d.element.(model.ConstructorElement); ok {
-			name = e.EnclosingElement().DisplayName() + "." + name
-			if strings.HasSuffix(name, ".") {
-				name += "new"
+		if n, ok := d.node.(*ast.ConstructorDeclaration); ok {
+			name = d.element.EnclosingElement().DisplayName() + ".new"
+			if token := n.Name(); token != nil {
+				name = d.element.EnclosingElement().DisplayName() + "." + token.Lexeme()
 			}
 		}
 		if d.token == nil {
@@ -197,11 +206,14 @@ func reachabilityAnnotation(n ast.Declaration, entryPoint bool) bool {
 		if elementIs(e.EnclosingElement(), "Preview", "package:flutter/src/widget_previews/widget_previews.dart") {
 			return true
 		}
-		if entryPoint && elementIs(e.EnclosingElement(), "pragma", "dart:core") && a.Arguments() != nil {
-			args := a.Arguments().Arguments().Slice()
-			if len(args) > 0 {
-				if value, ok := args[0].(ast.StringLiteral); ok && value.StringValue() != nil && *value.StringValue() == "vm:entry-point" {
-					return true
+		if entryPoint && elementIs(e.EnclosingElement(), "pragma", "dart:core") {
+			if annotation := a.ElementAnnotation(); annotation != nil {
+				if value := annotation.ComputeConstantValue(); value != nil {
+					if field := value.GetField("name"); field != nil {
+						if name := field.ToStringValue(); name != nil && *name == "vm:entry-point" {
+							return true
+						}
+					}
 				}
 			}
 		}
@@ -219,11 +231,8 @@ func reachabilityReferences(root ast.Declaration, add func(model.Element)) {
 		if class != nil && class.DeclaredFragment() != nil {
 			e := class.DeclaredFragment().Element().(model.ClassElement)
 			if t := e.Supertype(); t != nil {
-				for _, e := range t.Constructors() {
-					if e.DisplayName() == "" || e.DisplayName() == "new" {
-						add(e)
-						break
-					}
+				if super, ok := t.Element().(model.InterfaceElement); ok {
+					add(super.UnnamedConstructor())
 				}
 			}
 		}
@@ -244,7 +253,33 @@ func reachabilityReferences(root ast.Declaration, add func(model.Element)) {
 					addType(t)
 				}
 			}
-			implicitSuper(n)
+			body, block := n.Body().(*ast.BlockClassBody)
+			if !block || !slices.ContainsFunc(body.Members().Slice(), func(member ast.ClassMember) bool {
+				_, constructor := member.(*ast.ConstructorDeclaration)
+				return constructor
+			}) {
+				implicitSuper(n)
+			}
+			if n.DeclaredFragment() != nil {
+				for _, a := range n.Metadata().Slice() {
+					if elementIs(a.Element(), "reflectiveTest", "package:test_reflective_loader/test_reflective_loader.dart") {
+						add(n.DeclaredFragment().Element().(model.ClassElement).UnnamedConstructor())
+					}
+				}
+			}
+		case *ast.ConstructorDeclaration:
+			if !slices.ContainsFunc(n.Initializers().Slice(), func(i ast.ConstructorInitializer) bool {
+				_, super := i.(*ast.SuperConstructorInvocation)
+				return super
+			}) {
+				implicitSuper(ancestor[*ast.ClassDeclaration](n))
+			}
+		case *ast.ExtensionTypeDeclaration:
+			if i := n.ImplementsClause(); i != nil {
+				for _, t := range i.Interfaces().Slice() {
+					addType(t)
+				}
+			}
 		case *ast.ConstructorName:
 			if ancestor[*ast.ConstantPattern](n) == nil {
 				add(n.Element())
