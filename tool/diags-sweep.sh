@@ -39,7 +39,15 @@ for dir in testdata/fixtures/diagnostics/*/; do
   n=$((n + 1))
   if [ "$max" -gt 0 ] && [ "$n" -gt "$max" ]; then break; fi
   want=out/diags-oracle/$name.txt
-  [ -f "$want" ] || "$oracle" dump "${dir%/}" --sdk="$DARTGO_SDK" > "$want" 2>/dev/null || true
+  if [ ! -f "$want" ]; then
+    tmp=$(mktemp "$want.XXXXXX")
+    if ! "$oracle" dump "${dir%/}" --sdk="$DARTGO_SDK" > "$tmp"; then
+      rm -f "$tmp"
+      echo "$name: oracle dump failed; cache not updated" >&2
+      exit 1
+    fi
+    mv "$tmp" "$want"
+  fi
   if cut -f4 "$want" | grep -qxFf "$lints"; then
     echo "$name lint" >> "$log"
     continue
