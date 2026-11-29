@@ -3,6 +3,7 @@ package lint
 import (
 	"maps"
 	"slices"
+	"sort"
 	"strconv"
 	"strings"
 	"unicode"
@@ -270,13 +271,18 @@ func (p *ecmaRegexp) groupName() (string, bool) {
 		} else if 0xd800 <= r && r <= 0xdbff && 0xdc00 <= p.peek() && p.peek() <= 0xdfff {
 			r = utf16.DecodeRune(r, p.next())
 		}
-		if r != '$' && r != '_' && !unicode.In(r, unicode.L, unicode.Nl, unicode.Other_ID_Start) &&
-			(len(name) == 0 || !unicode.IsDigit(r) && !unicode.In(r, unicode.Mn, unicode.Mc, unicode.Pc, unicode.Other_ID_Continue) && r != '\u200c' && r != '\u200d') {
+		if r != '$' && r != '_' && !inRegexpRanges(r, regexpIDStart) &&
+			(len(name) == 0 || !inRegexpRanges(r, regexpIDContinueOnly) && r != '\u200c' && r != '\u200d') {
 			return "", false
 		}
 		name = append(name, r)
 	}
 	return string(name), len(name) != 0
+}
+
+// Each pair of boundaries is a half-open range from the SDK's Unicode tables.
+func inRegexpRanges(r rune, boundaries []rune) bool {
+	return sort.Search(len(boundaries), func(i int) bool { return boundaries[i] > r })%2 != 0
 }
 
 func (p *ecmaRegexp) interval() (exists, ordered bool) {
