@@ -3,6 +3,7 @@ package main
 import (
 	"bytes"
 	"errors"
+	"io"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -52,17 +53,88 @@ func mockAnalyzeFlutter(t *testing.T, want []string) {
 	}
 }
 
-func TestAnalyzeHandsOffTerminalOutput(t *testing.T) {
-	stdout, err := os.OpenFile(os.DevNull, os.O_WRONLY, 0)
+func fakeTerminal(t *testing.T, term *termInfo) {
+	t.Helper()
+	orig := analyzeTerm
+	t.Cleanup(func() { analyzeTerm = orig })
+	analyzeTerm = func(io.Writer) *termInfo { return term }
+}
+
+var ansiCodes = regexp.MustCompile("\x1b\\[[0-9;]*m")
+
+func TestAnalyzeTerminalColorsAndWraps(t *testing.T) {
+	args := []string{"--no-pub", "--no-preamble"}
+	mockAnalyzeFlutter(t, append([]string{"analyze"}, args...))
+	fakeTerminal(t, &termInfo{color: true, columns: 40})
+	t.Chdir(writeDiagsFixture(t, map[string]string{"pubspec.yaml": "name: sample\nauthor: a\n"}))
+	var stdout, stderr bytes.Buffer
+	code := runAnalyze(args, &stdout, &stderr)
+	const plain = "warning • The 'author' field is no longer used and can be removed. Try removing the field • pubspec.yaml:2:1 • deprecated_field"
+	lines := strings.Split(strings.TrimSuffix(stdout.String(), "\n\n"), "\n")
+	if code != 1 || !strings.HasPrefix(stdout.String(), "\x1b[33mwarning\x1b[39m • The 'author'") ||
+		!strings.HasSuffix(stdout.String(), "\n\n") || len(lines) < 3 ||
+		strings.Join(strings.Fields(ansiCodes.ReplaceAllString(stdout.String(), "")), " ") != plain ||
+		!regexp.MustCompile("^\x1b\\[31m1 issue found\\. \\(ran in [0-9.]+s\\)\x1b\\[39m\n$").MatchString(stderr.String()) {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+	}
+	for i, l := range lines {
+		if n := len([]rune(ansiCodes.ReplaceAllString(l, ""))); n > 40 || i > 0 && !strings.HasPrefix(l, "       ") {
+			t.Errorf("line %d is not wrapped at 40 with a hanging indent of 7: %q", i, l)
+		}
+	}
+}
+
+func TestAnalyzeTerminalWithoutColor(t *testing.T) {
+	args := []string{"--no-pub"}
+	mockAnalyzeFlutter(t, append([]string{"analyze"}, args...))
+	fakeTerminal(t, &termInfo{columns: 100})
+	t.Chdir(writeDiagsFixture(t, nil))
+	var stdout, stderr bytes.Buffer
+	code := runAnalyze(args, &stdout, &stderr)
+	want := "Analyzing " + filepath.Base(mustGetwd(t)) + "..."
+	if code != 0 || !strings.HasPrefix(stdout.String(), want+strings.Repeat(" ", 59-len(want)+5)+"\n") ||
+		!strings.Contains(stdout.String(), "No issues found! (ran in ") || strings.Contains(stdout.String(), "\x1b") {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+	}
+}
+
+func mustGetwd(t *testing.T) string {
+	t.Helper()
+	d, err := os.Getwd()
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer stdout.Close()
-	mockAnalyzeFlutter(t, []string{"analyze", "--no-pub"})
-	var stderr bytes.Buffer
-	if code := runAnalyze([]string{"--no-pub"}, stdout, &stderr); code != 77 ||
-		stderr.String() != "dartgo analyze: handing off to flutter analyze: stdout is a terminal\n" {
-		t.Fatalf("exit %d, stderr %q", code, stderr.String())
+	return d
+}
+
+func TestAnalyzeTerminalShowsSpinnerAndClearsIt(t *testing.T) {
+	args := []string{"--no-pub"}
+	mockAnalyzeFlutter(t, append([]string{"analyze"}, args...))
+	fakeTerminal(t, &termInfo{color: true, columns: 100})
+	t.Chdir(writeDiagsFixture(t, nil))
+	var stdout, stderr bytes.Buffer
+	code := runAnalyze(args, &stdout, &stderr)
+	name := "Analyzing " + filepath.Base(mustGetwd(t)) + "..."
+	if code != 0 || !strings.HasPrefix(stdout.String(), name+strings.Repeat(" ", 59-len(name)+12)+"\\") ||
+		!strings.Contains(stdout.String(), "\b \b\nNo issues found!") {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+	}
+}
+
+func TestAnalyzeTerminalHandOffFinishesProgressLine(t *testing.T) {
+	args := []string{"--no-pub"}
+	mockAnalyzeFlutter(t, append([]string{"analyze"}, args...))
+	fakeTerminal(t, &termInfo{columns: 100})
+	t.Chdir(writeDiagsFixture(t, map[string]string{"main.dart": "void main() {}\n"}))
+	orig := diagsGraph
+	t.Cleanup(func() { diagsGraph = orig })
+	diagsGraph = func(*link.Shared, *libgraph.Graph, []string) (map[string]*diagsFile, error) {
+		return nil, errors.New("pipeline failed")
+	}
+	var stdout, stderr bytes.Buffer
+	if code := runAnalyze(args, &stdout, &stderr); code != 77 || !strings.HasPrefix(stdout.String(), "Analyzing ") ||
+		!strings.HasSuffix(stdout.String(), "     \n") || !strings.Contains(stderr.String(), "pipeline failed") {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
 	}
 }
 
