@@ -47,7 +47,7 @@ func init() {
 				case never:
 					check(node.ArgumentList())
 				case target != nil && node.MethodName().Name() == "completeError" &&
-					implements(target.StaticType(), "Completer", "dart:async"):
+					extendsCompleter(target.StaticType()):
 					check(node.ArgumentList())
 				case target != nil && node.MethodName().Name() == "reportError":
 					if e, ok := expressionReference(target).(model.ClassElement); ok && e.DisplayName() == "FlutterError" {
@@ -152,6 +152,19 @@ func init() {
 			}
 		})
 	})
+}
+
+func extendsCompleter(t model.DartType) bool {
+	it, _ := interfaceCheckType(t).(model.InterfaceType)
+	seen := map[model.Element]bool{}
+	for it != nil && !seen[it.Element()] {
+		if e, ok := it.Element().(model.ClassElement); ok && elementInNamedLibrary(e, "Completer", "dart.async") {
+			return true
+		}
+		seen[it.Element()] = true
+		it = it.Superclass()
+	}
+	return false
 }
 
 func literalOnly(e ast.Expression) bool {
