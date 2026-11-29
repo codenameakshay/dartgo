@@ -612,7 +612,8 @@ extension SemExpr on Sem {
       final s = expr(x);
       return '${xt is TypeParameterType ? 'any($s)' : s} $op nil';
     }
-    if (hasCustomEquality(lt) || hasCustomEquality(rt)) {
+    bool foreign(DartType? t) => spec.foreignEquality && t is InterfaceType && !isCore(t.element) && !isOurs(t.element);
+    if (hasCustomEquality(lt) || hasCustomEquality(rt) || foreign(lt) && foreign(rt)) {
       return '${neg ? '!' : ''}rtEquals(${expr(l)}, ${expr(r)})';
     }
     if (ptrRepr(lt) != ptrRepr(rt) && (ptrRepr(lt) || ptrRepr(rt))) {

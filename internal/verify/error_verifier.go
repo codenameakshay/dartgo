@@ -888,7 +888,7 @@ func (this *errorVerifierObj) VisitAssignedVariablePattern(node AssignedVariable
 func (this *errorVerifierObj) VisitAssignmentExpression(node AssignmentExpressionImpl) {
 	var operatorType ASTTokenType = node.Operator().Type
 	var lhs ASTExpression = node.LeftHandSide().(ASTExpressionImpl)
-	if operatorType == TokenType_QUESTION_QUESTION_EQ {
+	if rtEquals(operatorType, TokenType_QUESTION_QUESTION_EQ) {
 		this.self._checkForDeadNullCoalesce(rtAsNil[TypeImpl](node.ReadType()), node.RightHandSide().(ASTExpressionImpl))
 	}
 	this.self._checkForAssignmentToFinal(lhs)
@@ -907,11 +907,11 @@ func (this *errorVerifierObj) VisitAwaitExpression(node AwaitExpression) {
 func (this *errorVerifierObj) VisitBinaryExpression(node BinaryExpressionImpl) {
 	var operator ASTToken = node.Operator()
 	var type_ ASTTokenType = operator.Type
-	if type_ == TokenType_AMPERSAND_AMPERSAND || type_ == TokenType_BAR_BAR {
+	if rtEquals(type_, TokenType_AMPERSAND_AMPERSAND) || rtEquals(type_, TokenType_BAR_BAR) {
 		this.self.CheckForUseOfVoidResult(node.RightOperand().(ASTExpressionImpl))
 	} else {
 	}
-	if type_ == TokenType_QUESTION_QUESTION {
+	if rtEquals(type_, TokenType_QUESTION_QUESTION) {
 		this.self._checkForDeadNullCoalesce(rtAsNil[TypeImpl](node.LeftOperand().(ASTExpressionImpl).StaticType()), node.RightOperand().(ASTExpressionImpl))
 	}
 	this.self.CheckForUseOfVoidResult(node.LeftOperand().(ASTExpressionImpl))
@@ -1501,12 +1501,12 @@ func (this *errorVerifierObj) VisitImportPrefixReference(node ASTImportPrefixRef
 }
 
 func (this *errorVerifierObj) VisitIndexExpression(node IndexExpression) {
-	var isNullAware bool = node.Question() != nil || func() ASTTokenType {
+	var isNullAware bool = node.Question() != nil || rtEquals(func() ASTTokenType {
 		if _t468 := node.Period(); _t468 != nil {
 			return _t468.Type
 		}
 		return nil
-	}() == TokenType_QUESTION_PERIOD_PERIOD
+	}(), TokenType_QUESTION_PERIOD_PERIOD)
 	if isNullAware {
 		this.self._checkForUnnecessaryNullAware(node.RealTarget(), func() ASTToken {
 			if _v469 := func() ASTToken {
@@ -1643,17 +1643,17 @@ func (this *errorVerifierObj) VisitMethodInvocation(node MethodInvocation) {
 		var typeReference InterfaceElement = ErrorVerifier_getTypeReference(target)
 		this.self._checkForStaticAccessToInstanceMember(typeReference, methodName)
 		this.self._checkForInstanceAccessToStaticMember(typeReference, node.Target(), methodName)
-		var isNullAware bool = func() ASTTokenType {
+		var isNullAware bool = rtEquals(func() ASTTokenType {
 			if _t473 := node.Operator(); _t473 != nil {
 				return _t473.Type
 			}
 			return nil
-		}() == TokenType_QUESTION_PERIOD || func() ASTTokenType {
+		}(), TokenType_QUESTION_PERIOD) || rtEquals(func() ASTTokenType {
 			if _t474 := node.Operator(); _t474 != nil {
 				return _t474.Type
 			}
 			return nil
-		}() == TokenType_QUESTION_PERIOD_PERIOD
+		}(), TokenType_QUESTION_PERIOD_PERIOD)
 		if isNullAware {
 			this.self._checkForUnnecessaryNullAware(target, node.Operator(), func() _NullAwareKind {
 				if node.IsCascaded() {
@@ -1736,7 +1736,7 @@ func (this *errorVerifierObj) VisitPatternVariableDeclarationStatement(node Patt
 
 func (this *errorVerifierObj) VisitPostfixExpression(node PostfixExpressionImpl) {
 	var operand ASTExpressionImpl = node.Operand().(ASTExpressionImpl)
-	if node.Operator().Type == TokenType_BANG {
+	if rtEquals(node.Operator().Type, TokenType_BANG) {
 		this.self.CheckForUseOfVoidResult(node)
 		this.self._checkForUnnecessaryNullAware(operand, node.Operator(), _NullAwareKind_nullCheck)
 	} else {
@@ -1761,7 +1761,7 @@ func (this *errorVerifierObj) VisitPrefixedIdentifier(node ASTPrefixedIdentifier
 func (this *errorVerifierObj) VisitPrefixExpression(node PrefixExpressionImpl) {
 	var operatorType ASTTokenType = node.Operator().Type
 	var operand ASTExpressionImpl = node.Operand().(ASTExpressionImpl)
-	if operatorType != TokenType_BANG {
+	if !rtEquals(operatorType, TokenType_BANG) {
 		if operatorType.IsIncrementOperator() {
 			this.self._checkForAssignmentToFinal(operand)
 			this.self._checkForAssignmentToPrimaryConstructorParameter(operand)
@@ -1846,7 +1846,7 @@ func (this *errorVerifierObj) VisitPropertyAccess(node PropertyAccess) {
 	var propertyName ASTSimpleIdentifier = node.PropertyName()
 	this.self._checkForStaticAccessToInstanceMember(typeReference, propertyName)
 	this.self._checkForInstanceAccessToStaticMember(typeReference, node.Target(), propertyName)
-	var isNullAware bool = node.Operator().Type == TokenType_QUESTION_PERIOD || node.Operator().Type == TokenType_QUESTION_PERIOD_PERIOD
+	var isNullAware bool = rtEquals(node.Operator().Type, TokenType_QUESTION_PERIOD) || rtEquals(node.Operator().Type, TokenType_QUESTION_PERIOD_PERIOD)
 	if isNullAware {
 		this.self._checkForUnnecessaryNullAware(target, node.Operator(), func() _NullAwareKind {
 			if node.IsCascaded() {
@@ -2456,7 +2456,7 @@ func (this *errorVerifierObj) _checkForAmbiguousExport(directive ExportDirective
 	for _, name := range definedNames.Keys() {
 		var element Element = definedNames.Get(name)
 		var prevElement Element = this.f_libraryContext._exportedElements().Get(name)
-		if prevElement != nil && prevElement != element {
+		if prevElement != nil && !rtEquals(prevElement, element) {
 			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AmbiguousExport.WithArguments()(prevElement.Library().Uri(), name, element.Library().Uri()).At(directive.Uri().(StringLiteralImpl)))
 			return
 		} else {
@@ -2643,7 +2643,7 @@ func (this *errorVerifierObj) _checkForAugmentationFormalParameters(executableFr
 			if rtIs[InvalidType](actualType) || rtIs[InvalidType](expectedType) {
 				return
 			}
-			if actualType != expectedType {
+			if !rtEquals(actualType, expectedType) {
 				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AugmentationFormalParameterTypeMismatch.WithArguments()(actualType, expectedType).WithContextMessages(func() []DiagnosticMessage {
 					var _l525 []DiagnosticMessage
 					if _n526 := FragmentImplExtension_contextMessageAt(firstParameter, "The formal parameter is here."); _n526 != nil {
@@ -2835,7 +2835,7 @@ func (this *errorVerifierObj) _checkForAugmentationReturnTypeMismatch(errorEntit
 	if rtIs[InvalidType](actualType) || rtIs[InvalidType](expectedType) {
 		return
 	}
-	if actualType == expectedType {
+	if rtEquals(actualType, expectedType) {
 		return
 	}
 	var diagnosticCode DiagnosticWithArguments[func(any, any) LocatableDiagnostic] = func() DiagnosticWithArguments[func(any, any) LocatableDiagnostic] {
@@ -2879,7 +2879,7 @@ func (this *errorVerifierObj) _checkForAugmentationTypeParameters(firstTypeParam
 			if _s540 != nil {
 				var boundNode TypeAnnotation = _s540
 				var firstBound TypeImpl = rtAsNil[TypeImpl](firstTypeParameter.Element().(TypeParameterElementImpl).Bound())
-				if firstBound == nil || TypeAnnotationExtension_typeOrThrow(boundNode) != firstBound {
+				if firstBound == nil || !rtEquals(TypeAnnotationExtension_typeOrThrow(boundNode), firstBound) {
 					LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AugmentationTypeParameterBound.At(boundNode))
 				}
 			}
@@ -2946,7 +2946,7 @@ func (this *errorVerifierObj) _checkForBaseClassOrMixinImplementedOutsideOfLibra
 				return e.Element().(InterfaceElement)
 			}))
 			for _, interfaceElement := range implementedInterfaces {
-				if (rtIs[ClassElementImpl](interfaceElement) && interfaceElement.(ClassElementImpl).IsBase() || rtIs[MixinElementImpl](interfaceElement) && interfaceElement.(MixinElementImpl).IsBase()) && interfaceElement.Library() != this.f__currentLibrary && !this.self._mayIgnoreClassModifiers(interfaceElement.Library()) {
+				if (rtIs[ClassElementImpl](interfaceElement) && interfaceElement.(ClassElementImpl).IsBase() || rtIs[MixinElementImpl](interfaceElement) && interfaceElement.(MixinElementImpl).IsBase()) && !rtEquals(interfaceElement.Library(), this.f__currentLibrary) && !this.self._mayIgnoreClassModifiers(interfaceElement.Library()) {
 					if rtIs[ClassElementImpl](interfaceElement) && !interfaceElement.(ClassElementImpl).IsSealed() {
 						LiterateDiagnosticReporter_report(this.f_diagnosticReporter, BaseClassImplementedOutsideOfLibrary.WithArguments()((*interfaceElement.(ClassElementImpl).Name())).At(interface_))
 					} else if rtIs[MixinElement](interfaceElement) {
@@ -2970,7 +2970,7 @@ func (this *errorVerifierObj) _checkForBuiltInIdentifierAsName(token ASTToken, c
 		return
 	}
 	if this.f__featureSet.IsEnabled(Feature_variance) {
-		if token.Keyword() == Keyword_INOUT || token.Keyword() == Keyword_OUT {
+		if rtEquals(token.Keyword(), Keyword_INOUT) || rtEquals(token.Keyword(), Keyword_OUT) {
 			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, code.WithArguments()(token.Lexeme()).At(token))
 		}
 	}
@@ -3016,7 +3016,7 @@ func (this *errorVerifierObj) _checkForConflictingClassMembers(fragment Interfac
 			case ExtensionTypeConflictingStaticAndInstanceConflict:
 				_ = tsv
 				var declared InternalExecutableElement = conflict.(ExtensionTypeConflictingStaticAndInstanceConflict).Declared()
-				if declared.FirstFragment().(ExecutableFragmentImpl).LibraryFragment().(LibraryFragmentImpl) != this.f__currentUnit {
+				if !rtEquals(declared.FirstFragment().(ExecutableFragmentImpl).LibraryFragment().(LibraryFragmentImpl), this.f__currentUnit) {
 					continue
 				}
 				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ConflictingStaticAndInstance.WithArguments()(enclosingClass.(ExtensionTypeElementImpl).DisplayName(), conflict.(ExtensionTypeConflictingStaticAndInstanceConflict).Inherited().EnclosingElement().DisplayName(), declared.DisplayName()).AtSourceRange(Element2Extension_diagnosticRange(declared, this.f__currentUnit.Source())))
@@ -3034,7 +3034,7 @@ func (this *errorVerifierObj) _checkForConflictingClassMembers(fragment Interfac
 	}
 	var conflictingDeclaredNames map[string]struct{} = map[string]struct{}{}
 	for _, method := range rtConvSlice[MethodFragmentImpl, MethodFragment](fragment.Methods()) {
-		if method.LibraryFragment().(LibraryFragmentImpl).Source() != this.f__currentUnit.Source() {
+		if !rtEquals(method.LibraryFragment().(LibraryFragmentImpl).Source(), this.f__currentUnit.Source()) {
 			continue
 		}
 		var name string = func() string {
@@ -3273,7 +3273,7 @@ func (this *errorVerifierObj) _checkForConflictingInitializerErrorCodes(declarat
 			}
 		}
 	}
-	if !(rtIs[EnumElement](enclosingClass)) && redirectingInitializerCount == 0 && superInitializerCount == 1 && superInitializer != rtLast(declaration.Initializers().Slice()) {
+	if !(rtIs[EnumElement](enclosingClass)) && redirectingInitializerCount == 0 && superInitializerCount == 1 && !rtEquals(superInitializer, rtLast(declaration.Initializers().Slice())) {
 		var superType InterfaceTypeImpl = rtAsNil[InterfaceTypeImpl](enclosingClass.Supertype())
 		if superType != nil {
 			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, SuperInvocationNotLast.At(superInitializer.SuperKeyword()))
@@ -3312,7 +3312,7 @@ func (this *errorVerifierObj) _checkForConflictingPrimaryConstructorInitializers
 		}
 	}
 	var superConstructorInvocation SuperConstructorInvocationImpl = rtLastOrNull(superConstructorInvocations)
-	if superConstructorInvocation != nil && rtLast(body.Initializers().Slice()) != superConstructorInvocation {
+	if superConstructorInvocation != nil && !rtEquals(rtLast(body.Initializers().Slice()), superConstructorInvocation) {
 		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, SuperInvocationNotLast.At(superConstructorInvocation.SuperKeyword()))
 	}
 }
@@ -3894,7 +3894,7 @@ func (this *errorVerifierObj) _checkForExtensionTypeRepresentationErrorCodes(nod
 		if rtIs[RegularFormalParameterImpl](inner) {
 			var keyword ASTToken = inner.(RegularFormalParameterImpl).ConstFinalOrVarKeyword()
 			if keyword != nil {
-				if keyword.Keyword() == Keyword_VAR {
+				if rtEquals(keyword.Keyword(), Keyword_VAR) {
 					LiterateDiagnosticReporter_report(this.f_diagnosticReporter, RepresentationFieldModifier.At(keyword))
 				}
 			}
@@ -3916,7 +3916,7 @@ func (this *errorVerifierObj) _checkForExtensionTypeRepresentationErrorCodes(nod
 		if rtIs[RegularFormalParameterImpl](inner) {
 			var keyword ASTToken = inner.(RegularFormalParameterImpl).ConstFinalOrVarKeyword()
 			if keyword != nil {
-				if keyword.Keyword() == Keyword_FINAL || keyword.Keyword() == Keyword_VAR {
+				if rtEquals(keyword.Keyword(), Keyword_FINAL) || rtEquals(keyword.Keyword(), Keyword_VAR) {
 					LiterateDiagnosticReporter_report(this.f_diagnosticReporter, RepresentationFieldModifier.At(keyword))
 				}
 			}
@@ -3929,7 +3929,7 @@ func (this *errorVerifierObj) _checkForExtensionTypeRepresentationErrorCodes(nod
 			_ = _s563
 			if _s563 != nil {
 				var maybeComma ASTToken = _s563
-				if maybeComma.Type == TokenType_COMMA {
+				if rtEquals(maybeComma.Type, TokenType_COMMA) {
 					LiterateDiagnosticReporter_report(this.f_diagnosticReporter, RepresentationFieldTrailingComma.At(maybeComma))
 				}
 			}
@@ -4041,7 +4041,7 @@ func (this *errorVerifierObj) _checkForFinalSupertypeOutsideOfLibrary(superclass
 		var type_ DartType = superclass.Type()
 		if rtIs[InterfaceType](type_) {
 			var element InterfaceElement = type_.(InterfaceType).Element().(InterfaceElement)
-			if rtIs[ClassElementImpl](element) && element.(ClassElementImpl).IsFinal() && !element.(ClassElementImpl).IsSealed() && element.(ClassElementImpl).Library().(LibraryElementImpl) != this.f__currentLibrary && !this.self._mayIgnoreClassModifiers(element.(ClassElementImpl).Library().(LibraryElementImpl)) {
+			if rtIs[ClassElementImpl](element) && element.(ClassElementImpl).IsFinal() && !element.(ClassElementImpl).IsSealed() && !rtEquals(element.(ClassElementImpl).Library().(LibraryElementImpl), this.f__currentLibrary) && !this.self._mayIgnoreClassModifiers(element.(ClassElementImpl).Library().(LibraryElementImpl)) {
 				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, FinalClassExtendedOutsideOfLibrary.WithArguments()((*element.(ClassElementImpl).Name())).At(superclass))
 			}
 		}
@@ -4059,8 +4059,8 @@ func (this *errorVerifierObj) _checkForFinalSupertypeOutsideOfLibrary(superclass
 					return e.Element().(InterfaceElement)
 				}))
 				for _, element := range implementedInterfaces {
-					if rtIs[ClassElement](element) && element.(ClassElement).IsFinal() && !element.(ClassElement).IsSealed() && element.(ClassElement).Library() != this.f__currentLibrary && !this.self._mayIgnoreClassModifiers(element.(ClassElement).Library()) {
-						if element.(ClassElement) != type_.(InterfaceType).Element().(InterfaceElement) && type_.(InterfaceType).Element().(InterfaceElement).Library().FeatureSet().IsEnabled(Feature_class_modifiers) {
+					if rtIs[ClassElement](element) && element.(ClassElement).IsFinal() && !element.(ClassElement).IsSealed() && !rtEquals(element.(ClassElement).Library(), this.f__currentLibrary) && !this.self._mayIgnoreClassModifiers(element.(ClassElement).Library()) {
+						if !rtEquals(element.(ClassElement), type_.(InterfaceType).Element().(InterfaceElement)) && type_.(InterfaceType).Element().(InterfaceElement).Library().FeatureSet().IsEnabled(Feature_class_modifiers) {
 							continue
 						}
 						LiterateDiagnosticReporter_report(this.f_diagnosticReporter, FinalClassImplementedOutsideOfLibrary.WithArguments()((*element.(ClassElement).Name())).At(namedType))
@@ -4075,7 +4075,7 @@ func (this *errorVerifierObj) _checkForFinalSupertypeOutsideOfLibrary(superclass
 			var type_ DartType = namedType.Type()
 			if rtIs[InterfaceType](type_) {
 				var element InterfaceElement = type_.(InterfaceType).Element().(InterfaceElement)
-				if rtIs[ClassElement](element) && element.(ClassElement).IsFinal() && !element.(ClassElement).IsSealed() && element.(ClassElement).Library() != this.f__currentLibrary && !this.self._mayIgnoreClassModifiers(element.(ClassElement).Library()) {
+				if rtIs[ClassElement](element) && element.(ClassElement).IsFinal() && !element.(ClassElement).IsSealed() && !rtEquals(element.(ClassElement).Library(), this.f__currentLibrary) && !this.self._mayIgnoreClassModifiers(element.(ClassElement).Library()) {
 					LiterateDiagnosticReporter_report(this.f_diagnosticReporter, FinalClassUsedAsMixinConstraintOutsideOfLibrary.WithArguments()((*element.(ClassElement).Name())).At(namedType))
 				}
 			}
@@ -4324,7 +4324,7 @@ func (this *errorVerifierObj) _checkForInterfaceClassOrMixinSuperclassOutsideOfL
 		var superclassType DartType = superclass.Type()
 		if rtIs[InterfaceType](superclassType) {
 			var superclassElement InterfaceElement = superclassType.(InterfaceType).Element().(InterfaceElement)
-			if rtIs[ClassElementImpl](superclassElement) && superclassElement.(ClassElementImpl).IsInterface() && !superclassElement.(ClassElementImpl).IsSealed() && superclassElement.(ClassElementImpl).Library().(LibraryElementImpl) != this.f__currentLibrary && !this.self._mayIgnoreClassModifiers(superclassElement.(ClassElementImpl).Library().(LibraryElementImpl)) {
+			if rtIs[ClassElementImpl](superclassElement) && superclassElement.(ClassElementImpl).IsInterface() && !superclassElement.(ClassElementImpl).IsSealed() && !rtEquals(superclassElement.(ClassElementImpl).Library().(LibraryElementImpl), this.f__currentLibrary) && !this.self._mayIgnoreClassModifiers(superclassElement.(ClassElementImpl).Library().(LibraryElementImpl)) {
 				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, InterfaceClassExtendedOutsideOfLibrary.WithArguments()((*superclassElement.(ClassElementImpl).Name())).At(superclass))
 			}
 		}
@@ -4795,7 +4795,7 @@ func (this *errorVerifierObj) _checkForMixinWithConflictingPrivateMember(withCla
 		var type_ DartType = TypeAnnotationExtension_typeOrThrow(mixinType)
 		if rtIs[InterfaceType](type_) {
 			var library LibraryElement = type_.(InterfaceType).Element().(InterfaceElement).Library()
-			if library != this.f__currentLibrary {
+			if !rtEquals(library, this.f__currentLibrary) {
 				for _, getter := range type_.(InterfaceType).Getters() {
 					if getter.IsStatic() {
 						continue
@@ -5128,11 +5128,11 @@ func (this *errorVerifierObj) _checkForOptionalParameterInOperator(declaration M
 
 func (this *errorVerifierObj) _checkForOutOfRange(node IntegerLiteralImpl) {
 	var source string = node.Literal().Lexeme()
-	if node.BeginToken().Type == TokenType_INT_WITH_SEPARATORS || node.BeginToken().Type == TokenType_HEXADECIMAL_WITH_SEPARATORS {
+	if rtEquals(node.BeginToken().Type, TokenType_INT_WITH_SEPARATORS) || rtEquals(node.BeginToken().Type, TokenType_HEXADECIMAL_WITH_SEPARATORS) {
 		source = StripSeparators(source)
 	}
 	var isNegated bool = nodeImmediatelyNegated(node)
-	var treatedAsDouble bool = rtAsNil[TypeImpl](node.StaticType()) == this.f__typeProvider.DoubleType().(InterfaceTypeImpl)
+	var treatedAsDouble bool = rtEquals(rtAsNil[TypeImpl](node.StaticType()), this.f__typeProvider.DoubleType().(InterfaceTypeImpl))
 	var valid bool = func() bool {
 		if treatedAsDouble {
 			return IntegerLiteralImpl_isValidAsDouble(source)
@@ -5264,7 +5264,7 @@ func (this *errorVerifierObj) _checkForSealedSupertypeOutsideOfLibrary(supertype
 			_ = _s595
 			if rtIs[InterfaceType](_s595) && rtIs[ClassElement](_s595.(InterfaceType).Element().(InterfaceElement)) {
 				var element ClassElement = _s595.(InterfaceType).Element().(InterfaceElement).(ClassElement)
-				if element.IsSealed() && element.Library() != this.f__currentLibrary {
+				if element.IsSealed() && !rtEquals(element.Library(), this.f__currentLibrary) {
 					LiterateDiagnosticReporter_report(this.f_diagnosticReporter, SealedClassSubtypeOutsideOfLibrary.WithArguments()((*element.Name())).At(namedType))
 				}
 			}
@@ -5404,7 +5404,7 @@ func (this *errorVerifierObj) _checkForUnnecessaryNullAware(target ASTExpression
 		if rtIs[PropertyAccess](target) {
 			var operator ASTToken = target.(PropertyAccess).Operator()
 			var type_ ASTTokenType = operator.Type
-			if type_ == TokenType_QUESTION_PERIOD {
+			if rtEquals(type_, TokenType_QUESTION_PERIOD) {
 				var realTarget ASTExpression = target.(PropertyAccess).RealTarget()
 				return func() ASTToken {
 					if _v596 := previousShortCircuitingOperator(realTarget); _v596 != nil {
@@ -5431,7 +5431,7 @@ func (this *errorVerifierObj) _checkForUnnecessaryNullAware(target ASTExpression
 				}
 				return nil
 			}()
-			if type_ == TokenType_QUESTION_PERIOD {
+			if rtEquals(type_, TokenType_QUESTION_PERIOD) {
 				var realTarget ASTExpression = target.(MethodInvocation).RealTarget()
 				return func() ASTToken {
 					if _v599 := previousShortCircuitingOperator(realTarget); _v599 != nil {
@@ -5505,7 +5505,7 @@ func (this *errorVerifierObj) _checkForUnqualifiedReferenceToNonLocalStaticMembe
 	{
 		_s600 := name.Parent()
 		_ = _s600
-		if rtIs[MethodInvocation](_s600) && (name == _s600.(MethodInvocation).MethodName()) {
+		if rtIs[MethodInvocation](_s600) && (rtEquals(name, _s600.(MethodInvocation).MethodName())) {
 			var methodName ASTSimpleIdentifier = _s600.(MethodInvocation).MethodName()
 			_ = methodName
 			return
@@ -5705,7 +5705,7 @@ func (this *errorVerifierObj) _checkImplementsSuperClass(implementsClause Implem
 	}
 	for _, interfaceNode := range implementsClause.Interfaces().Slice() {
 		var type_ DartType = interfaceNode.Type()
-		if rtIs[InterfaceType](type_) && type_.(InterfaceType).Element().(InterfaceElement) == superElement {
+		if rtIs[InterfaceType](type_) && rtEquals(type_.(InterfaceType).Element().(InterfaceElement), superElement) {
 			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ImplementsSuperClass.WithArguments()(superElement).At(interfaceNode))
 		}
 	}
@@ -5799,7 +5799,7 @@ func (this *errorVerifierObj) _checkMixinsSuperClass(withClause WithClause) {
 	}
 	for _, mixinNode := range withClause.MixinTypes().Slice() {
 		var type_ DartType = mixinNode.Type()
-		if rtIs[InterfaceType](type_) && type_.(InterfaceType).Element().(InterfaceElement) == superElement {
+		if rtIs[InterfaceType](type_) && rtEquals(type_.(InterfaceType).Element().(InterfaceElement), superElement) {
 			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, MixinsSuperClass.WithArguments()(superElement).At(mixinNode))
 		}
 	}
@@ -5984,7 +5984,7 @@ func (this *errorVerifierObj) _getLibraryName(element Element) string {
 	for _, import_ := range imports {
 		var importedLibrary LibraryElementImpl = rtAsNil[LibraryElementImpl](import_.ImportedLibrary())
 		if importedLibrary != nil {
-			if import_.Namespace().Get2((*name)) == element {
+			if rtEquals(import_.Namespace().Get2((*name)), element) {
 				indirectSources = append(indirectSources, rtStr(importedLibrary.Uri()))
 			}
 		}

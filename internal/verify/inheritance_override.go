@@ -446,7 +446,7 @@ func (this *_classVerifierObj) Verify() bool {
 				if this.self._reportConcreteClassWithAbstractMember(name.Name()) {
 					continue
 				}
-				if interfaceElement.EnclosingElement() == this.f_classElement {
+				if rtEquals(interfaceElement.EnclosingElement(), this.f_classElement) {
 					continue
 				}
 				if this.self._isNotImplementedInConcreteSuperClass(name) {
@@ -466,7 +466,7 @@ func (this *_classVerifierObj) Verify() bool {
 				inheritedAbstract = append(inheritedAbstract, interfaceElement)
 				continue
 			}
-			if concreteElement.Kind() != interfaceElement.Kind() {
+			if !rtEquals(concreteElement.Kind(), interfaceElement.Kind()) {
 				continue
 			}
 			NewCorrectOverrideHelper(concreteElement, this.f_typeSystem).Verify(func() DiagnosticWithArguments[func(string, string, string, any, any) LocatableDiagnostic] {
@@ -505,7 +505,7 @@ func (this *_classVerifierObj) _checkDeclaredMember(node SyntacticEntity, librar
 		if superMember == nil {
 			continue
 		}
-		if member.Kind() != superMember.Kind() {
+		if !rtEquals(member.Kind(), superMember.Kind()) {
 			continue
 		}
 		correctOverrideHelper.Verify(func() DiagnosticWithArguments[func(string, string, string, any, any) LocatableDiagnostic] {
@@ -645,7 +645,7 @@ func (this *_classVerifierObj) _checkForRecursiveInterfaceInheritance(element In
 		_ = _s264
 		if _s264 != nil {
 			var superclass ASTNamedType = _s264
-			if superclass.Element() == element {
+			if rtEquals(superclass.Element(), element) {
 				LiterateDiagnosticReporter_report(this.f_reporter, RecursiveInterfaceInheritanceExtends.WithArguments()(element.DisplayName()).At(superclass))
 				this.f_interfaceElementState.SetHasReportedRecursiveInterfaceInheritance(true)
 				return true
@@ -658,7 +658,7 @@ func (this *_classVerifierObj) _checkForRecursiveInterfaceInheritance(element In
 		if _s265 != nil {
 			var onClause MixinOnClause = _s265
 			for _, typeAnnotation := range onClause.SuperclassConstraints().Slice() {
-				if typeAnnotation.Element() == element {
+				if rtEquals(typeAnnotation.Element(), element) {
 					LiterateDiagnosticReporter_report(this.f_reporter, RecursiveInterfaceInheritanceOn.WithArguments()(element.DisplayName()).At(typeAnnotation))
 					this.f_interfaceElementState.SetHasReportedRecursiveInterfaceInheritance(true)
 					return true
@@ -672,7 +672,7 @@ func (this *_classVerifierObj) _checkForRecursiveInterfaceInheritance(element In
 		if _s266 != nil {
 			var withClause WithClause = _s266
 			for _, typeAnnotation := range withClause.MixinTypes().Slice() {
-				if typeAnnotation.Element() == element {
+				if rtEquals(typeAnnotation.Element(), element) {
 					LiterateDiagnosticReporter_report(this.f_reporter, RecursiveInterfaceInheritanceWith.WithArguments()(element.DisplayName()).At(typeAnnotation))
 					this.f_interfaceElementState.SetHasReportedRecursiveInterfaceInheritance(true)
 					return true
@@ -686,7 +686,7 @@ func (this *_classVerifierObj) _checkForRecursiveInterfaceInheritance(element In
 		if _s267 != nil {
 			var implementsClause ImplementsClause = _s267
 			for _, typeAnnotation := range implementsClause.Interfaces().Slice() {
-				if typeAnnotation.Element() == element {
+				if rtEquals(typeAnnotation.Element(), element) {
 					LiterateDiagnosticReporter_report(this.f_reporter, RecursiveInterfaceInheritanceImplements.WithArguments()(element.DisplayName()).At(typeAnnotation))
 					this.f_interfaceElementState.SetHasReportedRecursiveInterfaceInheritance(true)
 					return true
@@ -926,7 +926,7 @@ func (this *_classVerifierObj) _verifyMustBeOverridden() {
 	var notOverridden []ExecutableElement = []ExecutableElement{}
 	for _, supertype := range rtConvSlice[InterfaceTypeImpl, InterfaceType](classElement.(ClassElementImpl).AllSupertypes()) {
 		for _, method := range rtConvSlice[InternalMethodElement, MethodElement](supertype.Methods()) {
-			if method.IsPrivate() && method.Library() != classElement.(ClassElementImpl).Library().(LibraryElementImpl) {
+			if method.IsPrivate() && !rtEquals(method.Library(), classElement.(ClassElementImpl).Library().(LibraryElementImpl)) {
 				continue
 			}
 			if method.IsStatic() {
@@ -940,7 +940,7 @@ func (this *_classVerifierObj) _verifyMustBeOverridden() {
 			}
 		}
 		for _, getter := range rtConvSlice[InternalGetterElement, GetterElement](supertype.Getters()) {
-			if getter.IsPrivate() && getter.Library() != classElement.(ClassElementImpl).Library().(LibraryElementImpl) {
+			if getter.IsPrivate() && !rtEquals(getter.Library(), classElement.(ClassElementImpl).Library().(LibraryElementImpl)) {
 				continue
 			}
 			if getter.IsStatic() {
@@ -954,7 +954,7 @@ func (this *_classVerifierObj) _verifyMustBeOverridden() {
 			}
 		}
 		for _, setter := range rtConvSlice[InternalSetterElement, SetterElement](supertype.Setters()) {
-			if setter.IsPrivate() && setter.Library() != classElement.(ClassElementImpl).Library().(LibraryElementImpl) {
+			if setter.IsPrivate() && !rtEquals(setter.Library(), classElement.(ClassElementImpl).Library().(LibraryElementImpl)) {
 				continue
 			}
 			if setter.IsStatic() {

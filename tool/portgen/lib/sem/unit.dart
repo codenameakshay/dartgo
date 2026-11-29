@@ -41,8 +41,10 @@ class UnitSpec {
   final Set<String> typed;
   /// Translate null-aware collection elements (`[?x]`); off for units whose committed output predates them.
   final bool nullAwareElements;
+  /// Compare values of other units' classes with rtEquals (their operator == may be overridden in a subclass).
+  final bool foreignEquality;
 
-  UnitSpec(this.name, this.package, this.root, this.files, this.typeMap, this.imports, this.skip, this.install, this.outDir, this.stubsFile, this.erase, this.dry, [this.noop = const {}, this.inline = const {}, this.hand = const {}, this.suiteBase, this.extraFields = const {}, this.typed = const {}, this.nullAwareElements = false]);
+  UnitSpec(this.name, this.package, this.root, this.files, this.typeMap, this.imports, this.skip, this.install, this.outDir, this.stubsFile, this.erase, this.dry, [this.noop = const {}, this.inline = const {}, this.hand = const {}, this.suiteBase, this.extraFields = const {}, this.typed = const {}, this.nullAwareElements = false, this.foreignEquality = false]);
 
   factory UnitSpec.load(String path) {
     final j = jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>;
@@ -82,6 +84,7 @@ class UnitSpec {
       {for (final e in (j['extraFields'] as Map<String, dynamic>? ?? {}).entries) e.key: (e.value as List).cast<String>()},
       {...?(j['typed'] as List?)?.cast<String>()},
       j['nullAwareElements'] == true,
+      j['foreignEquality'] == true,
     );
   }
 }

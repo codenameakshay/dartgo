@@ -11,7 +11,7 @@ func AstNodeExtension_allTokens(this ASTAstNode) []ASTToken {
 	var token ASTToken = this.BeginToken()
 	for {
 		result = append(result, token)
-		if token == this.EndToken() {
+		if rtEquals(token, this.EndToken()) {
 			break
 		}
 		{

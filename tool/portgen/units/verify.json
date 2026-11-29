@@ -4,6 +4,7 @@
   "root": "analyzer/lib/src/error/",
   "dry": true,
   "nullAwareElements": true,
+  "foreignEquality": true,
   "files": [
     "annotation_verifier.dart",
     "async_return_visitor.dart",

@@ -40,7 +40,7 @@ var LanguageVersionOverrideVerifier__overrideCommentLine *regexp.Regexp = regexp
 func (this *languageVersionOverrideVerifierObj) Verify(unit CompilationUnit) {
 	this.self._verifyMisplaced(unit)
 	var beginToken ASTToken = unit.BeginToken()
-	if beginToken.Type == TokenType_SCRIPT_TAG {
+	if rtEquals(beginToken.Type, TokenType_SCRIPT_TAG) {
 		beginToken = beginToken.Next
 	}
 	var commentToken ASTToken = beginToken.PrecedingComments()
@@ -212,7 +212,7 @@ func (this *languageVersionOverrideVerifierObj) _verifyMisplaced(unit Compilatio
 				}
 			}
 		}
-		if token.Next == token {
+		if rtEquals(token.Next, token) {
 			break
 		} else {
 			token = token.Next

@@ -167,23 +167,23 @@ func UseResultVerifier__isUsed(node ASTAstNode) bool {
 		return false
 	}
 	if rtIs[CascadeExpression](parent) {
-		return parent.(CascadeExpression).Target() == node
+		return rtEquals(parent.(CascadeExpression).Target(), node)
 	}
 	if rtIs[ASTPrefixedIdentifier](parent) {
-		if parent.(ASTPrefixedIdentifier).Prefix() == node {
+		if rtEquals(parent.(ASTPrefixedIdentifier).Prefix(), node) {
 			return true
 		} else {
 			return UseResultVerifier__isUsed(parent.(ASTPrefixedIdentifier))
 		}
 	}
 	if rtIs[PostfixExpression](parent) {
-		return parent.(PostfixExpression).Operator().Type == TokenType_BANG && UseResultVerifier__isUsed(parent.(PostfixExpression))
+		return rtEquals(parent.(PostfixExpression).Operator().Type, TokenType_BANG) && UseResultVerifier__isUsed(parent.(PostfixExpression))
 	}
 	if rtIs[AsExpression](parent) || rtIs[AwaitExpression](parent) || rtIs[ConditionalExpression](parent) || rtIs[ForElement](parent) || rtIs[IfElement](parent) || rtIs[ParenthesizedExpression](parent) || rtIs[PrefixExpression](parent) || rtIs[SpreadElement](parent) {
 		return UseResultVerifier__isUsed(parent)
 	}
 	if rtIs[ForParts](parent) {
-		return parent.(ForParts).Condition() == node
+		return rtEquals(parent.(ForParts).Condition(), node)
 	}
 	return rtIs[ArgumentList](parent) || rtIs[AssertInitializer](parent) || rtIs[AssertStatement](parent) || rtIs[AssignmentExpression](parent) || rtIs[BinaryExpression](parent) || rtIs[ConstructorFieldInitializer](parent) || rtIs[DoStatement](parent) || rtIs[ExpressionFunctionBody](parent) || rtIs[ForEachParts](parent) || rtIs[ForLoopParts](parent) || rtIs[FunctionExpressionInvocation](parent) || rtIs[IfStatement](parent) || rtIs[IndexExpression](parent) || rtIs[InterpolationExpression](parent) || rtIs[ListLiteral](parent) || rtIs[MapLiteralEntry](parent) || rtIs[MethodInvocation](parent) || rtIs[NamedArgument](parent) || rtIs[PatternAssignment](parent) || rtIs[PatternVariableDeclaration](parent) || rtIs[PropertyAccess](parent) || rtIs[RecordLiteral](parent) || rtIs[RecordLiteralNamedField](parent) || rtIs[ReturnStatement](parent) || rtIs[SetOrMapLiteral](parent) || rtIs[SwitchExpression](parent) || rtIs[SwitchExpressionCase](parent) || rtIs[SwitchStatement](parent) || rtIs[ThrowExpression](parent) || rtIs[VariableDeclaration](parent) || rtIs[WhenClause](parent) || rtIs[WhileStatement](parent) || rtIs[YieldStatement](parent)
 }

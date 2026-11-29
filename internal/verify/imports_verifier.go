@@ -204,12 +204,12 @@ func (this *importsVerifierObj) GenerateUnnecessaryImportHints(diagnosticReporte
 			continue
 		}
 		for _, secondDirective := range usedImports.Items() {
-			if secondDirective == firstDirective {
+			if rtEquals(secondDirective, firstDirective) {
 				continue
 			}
 			var secondElement LibraryImportImpl = rtAsNil[LibraryImportImpl](secondDirective.LibraryImport())
 			var secondTracker ImportsTrackingOfPrefix = importsTracking.TrackerOf(secondElement)
-			if secondTracker != tracker {
+			if !rtEquals(secondTracker, tracker) {
 				continue
 			}
 			var firstSet *rtOrderedSet[Element] = tracker.ElementsOf2(firstElement)

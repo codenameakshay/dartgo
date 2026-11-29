@@ -81,31 +81,31 @@ func (this *getterSetterTypesVerifierObj) CheckInterface(element InterfaceElemen
 			continue
 		}
 		var getter InternalExecutableElement = entry.Value
-		if getter.Kind() == ElementKind_GETTER {
+		if rtEquals(getter.Kind(), ElementKind_GETTER) {
 			var setter InternalExecutableElement = interfaceMap.Get(getterName.ForSetter())
 			if setter != nil && len(rtCheckSlice[InternalFormalParameterElement, FormalParameterElement](setter.FormalParameters())) == 1 {
 				var getterType TypeImpl = getter.ReturnType().(TypeImpl)
 				var setterType TypeImpl = rtConvSlice[InternalFormalParameterElement, FormalParameterElement](setter.FormalParameters())[0].Type().(TypeImpl)
 				if !this.f__typeSystem.IsSubtypeOf(getterType, setterType) {
 					var errorElement Element
-					if getter.EnclosingElement() == element {
-						if rtIs[ExtensionTypeElementImpl](element) && rtAsNil[GetterElementImpl](element.(ExtensionTypeElementImpl).Representation().(FieldElementImpl).Getter()) == getter {
+					if rtEquals(getter.EnclosingElement(), element) {
+						if rtIs[ExtensionTypeElementImpl](element) && rtEquals(rtAsNil[GetterElementImpl](element.(ExtensionTypeElementImpl).Representation().(FieldElementImpl).Getter()), getter) {
 							errorElement = setter
 						} else {
 							errorElement = getter
 						}
-					} else if setter.EnclosingElement() == element {
+					} else if rtEquals(setter.EnclosingElement(), element) {
 						errorElement = setter
 					} else {
 						errorElement = element
 					}
 					var getterName string = getter.DisplayName()
-					if getter.EnclosingElement() != element {
+					if !rtEquals(getter.EnclosingElement(), element) {
 						var getterClassName string = getter.EnclosingElement().DisplayName()
 						getterName = getterClassName + "." + getterName
 					}
 					var setterName string = setter.DisplayName()
-					if setter.EnclosingElement() != element {
+					if !rtEquals(setter.EnclosingElement(), element) {
 						var setterClassName string = setter.EnclosingElement().DisplayName()
 						setterName = setterClassName + "." + setterName
 					}

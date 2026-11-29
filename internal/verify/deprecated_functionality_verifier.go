@@ -227,7 +227,7 @@ func (this *deprecatedFunctionalityVerifierObj) _checkForDeprecatedExtend(node A
 		}
 		return nil
 	}()) {
-		if element.Library() == this.f__currentLibrary {
+		if rtEquals(element.Library(), this.f__currentLibrary) {
 			return
 		}
 		if element.IsDeprecatedWithKind("extend") {
@@ -247,7 +247,7 @@ func (this *deprecatedFunctionalityVerifierObj) _checkForDeprecatedImplement(nam
 		if element == nil {
 			continue
 		}
-		if element.Library() == this.f__currentLibrary {
+		if rtEquals(element.Library(), this.f__currentLibrary) {
 			continue
 		}
 		if rtIs[InterfaceElement](func() Element {
@@ -285,7 +285,7 @@ func (this *deprecatedFunctionalityVerifierObj) _checkForDeprecatedMixin(node Wi
 		if !(rtIs[InterfaceElement](element)) {
 			continue
 		}
-		if element.(InterfaceElement).Library() == this.f__currentLibrary {
+		if rtEquals(element.(InterfaceElement).Library(), this.f__currentLibrary) {
 			continue
 		}
 		if element.(InterfaceElement).IsDeprecatedWithKind("mixin") {
@@ -445,7 +445,7 @@ func (this *deprecatedFunctionalityVerifierObj) _checkForDeprecatedSubclass(name
 		if element == nil {
 			continue
 		}
-		if element.Library() == this.f__currentLibrary {
+		if rtEquals(element.Library(), this.f__currentLibrary) {
 			continue
 		}
 		if rtIs[InterfaceElement](func() Element {
