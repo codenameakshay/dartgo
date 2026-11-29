@@ -42,18 +42,22 @@ func init() {
 			async := code == codeUnawaitedFutures
 			check := func(c *context, e ast.Expression, stmt bool) {
 				body := ancestor[ast.FunctionBody](e)
-				t := e.StaticType()
-				if _, ok := t.(model.InterfaceType); async && !ok {
+				if body == nil || body.IsAsynchronous() != async || c.library.Element == nil {
 					return
 				}
-				if body == nil || body.IsAsynchronous() != async || c.library.Element == nil ||
-					!futureLike(t, c.library.Element.TypeProvider(), !async) || awaitNotRequired(e) {
+				t := e.StaticType()
+				if (!stmt || !async) && !futureLike(t, c.library.Element.TypeProvider(), true) ||
+					async && !hasInterface(t, isNamedFuture) || awaitNotRequired(e) {
 					return
 				}
 				var at ast.Node = e
 				switch e := e.(type) {
-				case *ast.AssignmentExpression, *ast.AwaitExpression:
+				case *ast.AssignmentExpression:
 					return
+				case *ast.AwaitExpression:
+					if stmt {
+						return
+					}
 				case *ast.MethodInvocation:
 					if method := e.MethodName().Element(); stmt && e.MethodName().Name() == "putIfAbsent" && method != nil {
 						if owner, ok := method.EnclosingElement().(model.ClassElement); ok && elementInNamedLibrary(owner, "Map", "dart.core") {
@@ -113,6 +117,10 @@ func init() {
 
 func futureLike(t model.DartType, p model.TypeProvider, futureOr bool) bool {
 	return t != nil && (t.AsInstanceOf(p.FutureElement()) != nil || futureOr && t.AsInstanceOf(p.FutureOrElement()) != nil)
+}
+
+func isNamedFuture(e model.Element) bool {
+	return elementInNamedLibrary(e, "Future", "dart.async")
 }
 
 func lintBodyReturnType(body ast.FunctionBody) model.DartType {

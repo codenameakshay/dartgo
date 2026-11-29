@@ -149,6 +149,26 @@ void f(Map map) `+tc.body+` {
 	}
 }
 
+func TestLintUnawaitedFuturesDistinguishesStatementsAndInterpolation(t *testing.T) {
+	t.Run("Future from named library", func(t *testing.T) {
+		checkU9bLintSpans(t, "unawaited_futures", `library dart.async;
+class Future<T> {}
+void f() async {
+  Future<int>();
+  print('${Future<String>()}');
+}
+`, "Future<int>")
+	})
+	t.Run("await nested Future", func(t *testing.T) {
+		checkU9bLintSpans(t, "unawaited_futures", `Future<Future<void>> nested(int id) => throw UnimplementedError();
+Future<void> f() async {
+  await nested(0);
+  print('${await nested(1)}');
+}
+`, "await nested(1)")
+	})
+}
+
 func TestLintNoopOperationsRecognizesPrintByDeclaringLibraryName(t *testing.T) {
 	const source = `void print(Object? value) {}
 void f(Object value) { print(value.toString()); }
