@@ -61,10 +61,15 @@ func init() {
 			return
 		}
 		operator := "."
-		if access, ok := n.CascadeSections().First().(interface{ Operator() *scanner.Token }); ok {
-			if token := access.Operator(); token != nil && token.Type == scanner.TokenTypeQuestionPeriodPeriod {
-				operator = "?."
-			}
+		var token *scanner.Token
+		switch section := n.CascadeSections().First().(type) {
+		case *ast.PropertyAccess:
+			token = section.Operator()
+		case *ast.MethodInvocation:
+			token = section.Operator()
+		}
+		if token != nil && token.Type == scanner.TokenTypePeriodPeriodPeriodQuestion {
+			operator = "?."
 		}
 		c.report(codeAvoidSingleCascadeInExpressionStatements, n, operator)
 	})
