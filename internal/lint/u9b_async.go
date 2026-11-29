@@ -42,8 +42,12 @@ func init() {
 			async := code == codeUnawaitedFutures
 			check := func(c *context, e ast.Expression, stmt bool) {
 				body := ancestor[ast.FunctionBody](e)
+				t := e.StaticType()
+				if _, ok := t.(model.InterfaceType); async && !ok {
+					return
+				}
 				if body == nil || body.IsAsynchronous() != async || c.library.Element == nil ||
-					!futureLike(e.StaticType(), c.library.Element.TypeProvider(), !async) || awaitNotRequired(e) {
+					!futureLike(t, c.library.Element.TypeProvider(), !async) || awaitNotRequired(e) {
 					return
 				}
 				var at ast.Node = e
@@ -85,7 +89,7 @@ func init() {
 		args := n.ArgumentList().Arguments()
 		if n.Target() == nil && args.Len() == 1 && elementIs(n.MethodName().Element(), "unawaited", "dart:async") {
 			e := futureExpressionElement(args.First().ArgumentExpression().UnParenthesized())
-			if e != nil && e.Metadata().HasAwaitNotRequired() {
+			if hasAwaitNotRequired(e) {
 				c.report(codeUnnecessaryUnawaited, n.MethodName())
 			}
 		}
@@ -148,18 +152,31 @@ func awaitNotRequired(e ast.Expression) bool {
 	if element == nil {
 		return false
 	}
-	if element.Metadata().HasAwaitNotRequired() {
+	if hasAwaitNotRequired(element) {
 		return true
 	}
 	if owner, ok := element.EnclosingElement().(model.InterfaceElement); ok && element.Name() != nil {
 		name := model.Name_forElement(element)
 		if name != nil {
 			for _, member := range owner.GetOverridden(name) {
-				if member.Metadata().HasAwaitNotRequired() {
+				if hasAwaitNotRequired(member) {
 					return true
 				}
 			}
 		}
+	}
+	return false
+}
+
+func hasAwaitNotRequired(element model.Element) bool {
+	if element == nil {
+		return false
+	}
+	if element.Metadata().HasAwaitNotRequired() {
+		return true
+	}
+	if getter, ok := element.(model.PropertyAccessorElement); ok && getter.Variable() != nil {
+		return getter.Variable().Metadata().HasAwaitNotRequired()
 	}
 	return false
 }
