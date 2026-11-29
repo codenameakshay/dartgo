@@ -4,7 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"os"
 	"slices"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
@@ -17,18 +16,13 @@ import (
 	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/project"
 	"github.com/codenameakshay/dartgo/internal/resolve"
-	_ "github.com/codenameakshay/dartgo/internal/verify"
+	"github.com/codenameakshay/dartgo/internal/verify"
 )
 
 // diagsParse parses a file in full as the analyzer's FileState.parse does,
 // keeping the parse diagnostics and the parsed text.
 func diagsParse(f *libgraph.File) astbuilder.Result {
-	var source string
-	if f.Exists {
-		if data, err := os.ReadFile(f.Path); err == nil {
-			source = astbuilder.Decode(data)
-		}
-	}
+	source, _ := f.SourceText()
 	fs := f.Features
 	if fs == nil {
 		fs = feat.Latest()
@@ -50,65 +44,84 @@ func (d diagsOptions) StrictRawTypes() bool              { return d.o.StrictRawT
 func (d diagsOptions) Warning() bool                     { return true }
 func (d diagsOptions) UnignorableNames() map[string]bool { return d.o.UnignorableNames }
 
-func init() {
-	diagsGraph = func(shared *link.Shared, g *libgraph.Graph, analyzed []string, timing io.Writer) (map[string]*diagsFile, error) {
-		root := g.Ctx.Root.Root
-		loaded := diagsPhase(timing, "load", root)
-		g.Discover(analyzed)
-		var libs []*libgraph.File
-		seen := map[*libgraph.File]bool{}
-		for _, path := range analyzed {
-			lib := g.AnalysisLibraryOf(g.Add(path))
-			if !seen[lib] {
-				seen[lib] = true
-				libs = append(libs, lib)
-			}
+type diagsSession struct {
+	links    *link.Shared
+	sources  libgraph.SourceCache
+	packages verify.PubPackages
+}
+
+func newDiagsSession() *diagsSession { return &diagsSession{links: link.NewShared()} }
+
+func (s *diagsSession) analyze(dr diagsRoot, timing io.Writer) (map[string]*diagsFile, error) {
+	g := libgraph.NewWithSources(dr.ctx, &s.sources)
+	analyzed := dr.analyzed
+	root := g.Ctx.Root.Root
+	loaded := diagsPhase(timing, "load", root)
+	g.Discover(analyzed)
+	var libs []*libgraph.File
+	seen := map[*libgraph.File]bool{}
+	for _, path := range analyzed {
+		lib := g.AnalysisLibraryOf(g.Add(path))
+		if !seen[lib] {
+			seen[lib] = true
+			libs = append(libs, lib)
 		}
-		var roots []*libgraph.File
-		for _, lib := range libs {
-			if !lib.IsPart() {
-				roots = append(roots, lib)
-			}
-		}
-		slices.SortFunc(roots, func(a, b *libgraph.File) int { return project.CompareDartStrings(a.Path, b.Path) })
-		g.ComputeCycles(roots)
-		loaded()
-		linked := diagsPhase(timing, "link", root)
-		res, err := linkContext(shared, g, link.ParseFunc(elementsParse(true)))
-		linked()
-		if err != nil {
-			return nil, err
-		}
-		defer diagsPhase(timing, "analysis", root)()
-		out := map[string]*diagsFile{}
-		var failures []error
-		for _, lib := range libs {
-			files := libgraph.FileKinds(lib)
-			options := g.Ctx.OptionsFor(lib.Path)
-			analysis := &libanalyzer.Library{Options: diagsOptions{options}}
-			for _, f := range files {
-				p := diagsParse(f)
-				analysis.Files = append(analysis.Files, libanalyzer.NewFile(f, p.Source, p.Unit, p.Diagnostics))
-			}
-			element, linked := res.Libraries[files[0].URI.String()]
-			var resolveFn libanalyzer.Resolve
-			if linked {
-				analysis.Element = element
-				resolveFn = func(listeners []*diagnostic.Listener) error {
-					return diagsResolve(res, files, analysis, listeners)
-				}
-			}
-			byFile, err := libanalyzer.Analyze(analysis, resolveFn)
-			if err != nil {
-				failures = append(failures, fmt.Errorf("library %s: %w", lib.Path, err))
-				continue
-			}
-			for _, f := range analysis.Files {
-				out[f.Path] = &diagsFile{path: f.Path, diagnostics: byFile[f], lineStarts: f.Unit.LineInfo().LineStarts, options: g.Ctx.OptionsFor(f.Path)}
-			}
-		}
-		return out, errors.Join(failures...)
 	}
+	var roots []*libgraph.File
+	for _, lib := range libs {
+		if !lib.IsPart() {
+			roots = append(roots, lib)
+		}
+	}
+	slices.SortFunc(roots, func(a, b *libgraph.File) int { return project.CompareDartStrings(a.Path, b.Path) })
+	g.ComputeCycles(roots)
+	loaded()
+	linked := diagsPhase(timing, "link", root)
+	res, err := linkContext(s.links, g, link.ParseFunc(elementsParse(true)))
+	linked()
+	if err != nil {
+		return nil, err
+	}
+	defer diagsPhase(timing, "analysis", root)()
+	out := map[string]*diagsFile{}
+	var failures []error
+	for _, lib := range libs {
+		files, err := s.analyzeLibrary(g, res, lib)
+		if err != nil {
+			failures = append(failures, fmt.Errorf("library %s: %w", lib.Path, err))
+			continue
+		}
+		for _, f := range files {
+			out[f.path] = f
+		}
+	}
+	return out, errors.Join(failures...)
+}
+
+func (s *diagsSession) analyzeLibrary(g *libgraph.Graph, res *link.Result, lib *libgraph.File) ([]*diagsFile, error) {
+	files := libgraph.FileKinds(lib)
+	analysis := &libanalyzer.Library{Options: diagsOptions{g.Ctx.OptionsFor(lib.Path)}}
+	s.packages.Attach(analysis)
+	for _, f := range files {
+		p := diagsParse(f)
+		analysis.Files = append(analysis.Files, libanalyzer.NewFile(f, p.Source, p.Unit, p.Diagnostics))
+	}
+	var resolveFn libanalyzer.Resolve
+	if element, linked := res.Libraries[files[0].URIString()]; linked {
+		analysis.Element = element
+		resolveFn = func(listeners []*diagnostic.Listener) error {
+			return diagsResolve(res, files, analysis, listeners)
+		}
+	}
+	byFile, err := libanalyzer.Analyze(analysis, resolveFn)
+	if err != nil {
+		return nil, err
+	}
+	out := make([]*diagsFile, 0, len(files))
+	for _, f := range analysis.Files {
+		out = append(out, &diagsFile{path: f.Path, diagnostics: byFile[f], lineStarts: f.Unit.LineInfo().LineStarts, options: g.Ctx.OptionsFor(f.Path)})
+	}
+	return out, nil
 }
 
 // diagsResolve is resolved_resolve.go's resolveLibrary with each unit's
