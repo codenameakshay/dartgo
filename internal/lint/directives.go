@@ -36,15 +36,9 @@ func init() {
 			if imp, ok := n.LibraryImport().Uri().(model.DirectiveUriWithSource); ok {
 				to = imp.Source().Uri()
 			}
-		} else if file := c.file.State; c.library.Element == nil && file != nil && file.IsPart() {
-			// Orphan parts have import URIs in the graph but no linked fragment.
-			from = file.URIString()
-			for _, imp := range file.Imports {
-				if imp.Offset == n.Offset() && imp.Primary.Kind == libgraph.WithFile {
-					to = imp.Primary.File.URIString()
-					break
-				}
-			}
+		} else if imp := orphanPartImport(c, n); imp != nil && imp.Kind == libgraph.WithFile {
+			from = c.file.State.URIString()
+			to = imp.File.URIString()
 		}
 		from, fromPackage := strings.CutPrefix(from, "package:")
 		to, toPackage := strings.CutPrefix(to, "package:")
