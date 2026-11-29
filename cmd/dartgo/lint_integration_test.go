@@ -91,3 +91,60 @@ func lintUnitRuleNames(t *testing.T) []string {
 	}
 	return names
 }
+
+func TestAnalyzeStrictTopLevelInference(t *testing.T) {
+	sdk := dartSDK("")
+	if sdk == "" {
+		t.Skip("no Dart SDK")
+	}
+	const code = `var missing;
+var inferred = 1;
+var x, y = 1;
+f(a, int b) => b;
+void g(int a) { var local; }
+class Parent { int f(int a) => a; }
+class Child extends Parent { f(a) => a; }
+`
+	dir := writeDiagsFixture(t, map[string]string{
+		"analysis_options.yaml": "linter:\n  rules: [strict_top_level_inference]\n",
+		"test.dart":             code,
+	})
+	var got bytes.Buffer
+	if err := runDiags(&got, "dump", dir, sdk, nil, "strict_top_level_inference"); err != nil {
+		t.Fatal(err)
+	}
+	out := got.String()
+	for name, count := range map[string]int{
+		"strict_top_level_inference_replace_keyword": 1,
+		"strict_top_level_inference_split_to_types":  1,
+		"strict_top_level_inference_add_type":        2,
+	} {
+		if got := strings.Count(out, "\t"+name+"\t"); got != count {
+			t.Fatalf("want %d %s diagnostics, got %d:\n%s", count, name, got, out)
+		}
+	}
+}
+
+func TestAnalyzeUnrelatedEquality(t *testing.T) {
+	sdk := dartSDK("")
+	if sdk == "" {
+		t.Skip("no Dart SDK")
+	}
+	dir := writeDiagsFixture(t, map[string]string{
+		"analysis_options.yaml": "linter:\n  rules: [unrelated_type_equality_checks]\n",
+		"test.dart": `bool f(int a, String b) => a == b;
+bool g(int a, num b) => a != b;
+bool h(String? a) => a == null;
+bool i(int a) => switch (a) { == 'a' => true, _ => false };
+`,
+	})
+	var got bytes.Buffer
+	if err := runDiags(&got, "dump", dir, sdk, nil, "unrelated_type_equality_checks"); err != nil {
+		t.Fatal(err)
+	}
+	out := got.String()
+	if strings.Count(out, "\tunrelated_type_equality_checks_in_expression\t") != 1 ||
+		strings.Count(out, "\tunrelated_type_equality_checks_in_pattern\t") != 1 {
+		t.Fatalf("want unrelated expression and pattern diagnostics only:\n%s", out)
+	}
+}
