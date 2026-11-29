@@ -219,7 +219,11 @@ func init() {
 					return
 				}
 			case *ast.IfElement:
-				if p.ElseElement() != nil && p.ElseElement() != n {
+				value := p.ElseElement()
+				if value == nil {
+					value = p.ThenElement()
+				}
+				if value != n {
 					return
 				}
 			default:
