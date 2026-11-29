@@ -220,6 +220,9 @@ func init() {
 	})
 	define(codeVarWithNoTypeAnnotation.Name, func(r *registry) {
 		onParameters(r, func(c *context, p ast.FormalParameter) {
+			if c.feature(features.FeaturePrimary_constructors) {
+				return
+			}
 			switch n := p.(type) {
 			case *ast.RegularFormalParameter:
 				if n.FunctionTypedSuffix() != nil {
