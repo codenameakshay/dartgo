@@ -8,8 +8,10 @@ import (
 func init() {
 	define(codeNoDynamicCasts.Name, func(r *registry) {
 		check := func(c *context, e ast.Expression, t model.DartType) {
-			if e == nil || t == nil || !dynamicType(e.StaticType()) || dynamicType(t) ||
-				t.IsDartCoreObject() && t.NullabilitySuffix() == model.NullabilitySuffix_question {
+			if e == nil || t == nil || !dynamicType(e.StaticType()) || dynamicType(t) {
+				return
+			}
+			if c.library.Element != nil && t.Equal(c.library.Element.TypeProvider().ObjectQuestionType()) {
 				return
 			}
 			if _, explicit := e.UnParenthesized().(*ast.AsExpression); !explicit {
