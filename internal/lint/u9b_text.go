@@ -204,21 +204,34 @@ func init() {
 			}
 		}
 	})
-	defineNode(codeNoAdjacentStringsInList, func(c *context, n *ast.AdjacentStrings) {
-		switch p := n.Parent().(type) {
-		case *ast.ListLiteral, *ast.ForElement:
-		case *ast.SetOrMapLiteral:
-			if p.IsMap() {
+	define(codeNoAdjacentStringsInList.Name, func(r *registry) {
+		on(r, func(c *context, n *ast.AdjacentStrings) {
+			switch p := n.Parent().(type) {
+			case *ast.ListLiteral, *ast.ForElement:
+			case *ast.SetOrMapLiteral:
+				if p.IsMap() {
+					return
+				}
+			case *ast.IfElement:
+				if p.ElseElement() != nil && p.ElseElement() != n {
+					return
+				}
+			default:
 				return
 			}
-		case *ast.IfElement:
-			if p.ElseElement() != nil && p.ElseElement() != n {
-				return
+			c.report(codeNoAdjacentStringsInList, n)
+		})
+		on(r, func(c *context, n *ast.SwitchPatternCase) {
+			if list, ok := n.GuardedPattern().Pattern().UnParenthesized().(*ast.ListPattern); ok {
+				for _, element := range list.Elements().Slice() {
+					if p, ok := element.(*ast.ConstantPattern); ok {
+						if strings, ok := p.Expression().UnParenthesized().(*ast.AdjacentStrings); ok {
+							c.report(codeNoAdjacentStringsInList, strings)
+						}
+					}
+				}
 			}
-		default:
-			return
-		}
-		c.report(codeNoAdjacentStringsInList, n)
+		})
 	})
 }
 
