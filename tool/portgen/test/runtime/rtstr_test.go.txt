@@ -38,6 +38,24 @@ func TestRtStrCollections(t *testing.T) {
 	}
 }
 
+func TestRtStrCycles(t *testing.T) {
+	list := make([]any, 2)
+	m := rtNewOrderedMap[string, any]()
+	m.Put("list", list)
+	list[0], list[1] = m, m
+	if got := rtStr(list); got != "[{list: [...]}, {list: [...]}]" {
+		t.Errorf("Dart string for list cycle = %q", got)
+	}
+	if got := rtStr(m); got != "{list: [{...}, {...}]}" {
+		t.Errorf("Dart string for map cycle = %q", got)
+	}
+	raw := map[string]any{}
+	raw["self"] = raw
+	if got := rtStr(raw); got != "{self: {...}}" {
+		t.Errorf("Dart string for native map cycle = %q", got)
+	}
+}
+
 func TestDartStringCodeUnitsAndPadding(t *testing.T) {
 	units := []int{0xe9, 0xd83d, 0xde00}
 	if got := rtCodeUnits("é😀"); !slices.Equal(got, units) {

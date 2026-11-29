@@ -83,6 +83,17 @@ func rtTypeOf(v any) string { return fmt.Sprintf("%T", v) }
 func rtObjectString(v any) string { return fmt.Sprintf("Instance of '%T'", v) }
 
 func rtStr(v any) string {
+	return (*rtStringVisit)(nil).format(v)
+}
+
+type rtStringVisit struct {
+	parent   *rtStringVisit
+	typ      reflect.Type
+	ptr      uintptr
+	len, cap int
+}
+
+func (path *rtStringVisit) format(v any) string {
 	switch x := v.(type) {
 	case nil:
 		return "null"
@@ -117,15 +128,36 @@ func rtStr(v any) string {
 	case fmt.Stringer:
 		return x.String()
 	}
-	if c, ok := v.(interface{ rtString() string }); ok {
-		return c.rtString()
+	c, collection := v.(interface{ DartCollectionString(func(any) string) string })
+	rv := reflect.ValueOf(v)
+	kind := rv.Kind()
+	if collection || kind == reflect.Slice || kind == reflect.Map {
+		if collection && rv.IsNil() {
+			return "null"
+		}
+		next := rtStringVisit{parent: path, typ: rv.Type(), ptr: rv.Pointer()}
+		if kind == reflect.Slice {
+			next.len, next.cap = rv.Len(), rv.Cap()
+		}
+		for p := path; p != nil; p = p.parent {
+			if p.typ == next.typ && p.ptr == next.ptr && p.len == next.len && p.cap == next.cap {
+				if kind == reflect.Slice {
+					return "[...]"
+				}
+				return "{...}"
+			}
+		}
+		path = &next
 	}
-	switch rv := reflect.ValueOf(v); rv.Kind() {
+	if collection {
+		return c.DartCollectionString(path.format)
+	}
+	switch kind {
 	case reflect.Slice:
 		// List.toString
 		parts := make([]string, rv.Len())
 		for i := range parts {
-			parts[i] = rtStr(rv.Index(i).Interface())
+			parts[i] = path.format(rv.Index(i).Interface())
 		}
 		return "[" + strings.Join(parts, ", ") + "]"
 	case reflect.Map:
@@ -134,9 +166,9 @@ func rtStr(v any) string {
 		set := rv.Type().Elem() == reflect.TypeOf(struct{}{})
 		for it := rv.MapRange(); it.Next(); {
 			if set {
-				parts = append(parts, rtStr(it.Key().Interface()))
+				parts = append(parts, path.format(it.Key().Interface()))
 			} else {
-				parts = append(parts, rtStr(it.Key().Interface())+": "+rtStr(it.Value().Interface()))
+				parts = append(parts, path.format(it.Key().Interface())+": "+path.format(it.Value().Interface()))
 			}
 		}
 		sort.Strings(parts)
@@ -145,30 +177,24 @@ func rtStr(v any) string {
 	return fmt.Sprint(v)
 }
 
-func rtJoinStr[T any](open string, xs []T, close string) string {
+func rtJoinStr[T any](open string, xs []T, close string, format func(any) string) string {
 	parts := make([]string, len(xs))
 	for i, x := range xs {
-		parts[i] = rtStr(x)
+		parts[i] = format(x)
 	}
 	return open + strings.Join(parts, ", ") + close
 }
 
-func (m *rtHashMap[K, V]) rtString() string {
-	if m == nil {
-		return "null"
-	}
+func (m *rtHashMap[K, V]) DartCollectionString(format func(any) string) string {
 	var parts []string
 	for _, e := range m.Entries() {
-		parts = append(parts, rtStr(e.Key)+": "+rtStr(e.Value))
+		parts = append(parts, format(e.Key)+": "+format(e.Value))
 	}
 	return "{" + strings.Join(parts, ", ") + "}"
 }
 
-func (s *rtHashSet[K]) rtString() string {
-	if s == nil {
-		return "null"
-	}
-	return rtJoinStr("{", s.Items(), "}")
+func (s *rtHashSet[K]) DartCollectionString(format func(any) string) string {
+	return rtJoinStr("{", s.Items(), "}", format)
 }
 
 func rtEquals(a, b any) bool {

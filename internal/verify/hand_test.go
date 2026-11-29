@@ -7,6 +7,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/astbuilder"
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	"github.com/codenameakshay/dartgo/internal/features"
+	"github.com/codenameakshay/dartgo/internal/model"
 )
 
 func TestTodoMatcher(t *testing.T) {
@@ -100,5 +101,17 @@ func TestTodoUTF16RangesAndMultilineSpace(t *testing.T) {
 		if got.Offset != want.offset || got.Length != want.length || got.Message != want.message {
 			t.Errorf("TODO %d = (%d, %d) %q, want (%d, %d) %q", i, got.Offset, got.Length, got.Message, want.offset, want.length, want.message)
 		}
+	}
+}
+
+func TestDartStringForSharedOrderedCollections(t *testing.T) {
+	set := model.NewOrderedSet[int]()
+	set.Add(3)
+	set.Add(1)
+	m := model.NewOrderedMap[string, *model.OrderedSet[int]]()
+	m.Put("b", set)
+	m.Put("a", nil)
+	if got := rtStr(m); got != "{b: {3, 1}, a: null}" {
+		t.Errorf("Dart string for shared ordered map = %q", got)
 	}
 }
