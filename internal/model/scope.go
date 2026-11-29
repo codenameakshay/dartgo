@@ -649,8 +649,7 @@ func init_LibraryFragmentScope_(this *libraryFragmentScopeObj, self LibraryFragm
 	this.f_fragment = fragment
 	this.f_noPrefixScope = noPrefixScope
 	this.f_parent = parent
-	for _, _cv1 := range this.f_fragment.Prefixes() {
-		prefix := any(_cv1).(PrefixElementImpl)
+	for _, prefix := range rtConvSlice[PrefixElementImpl, PrefixElement](this.f_fragment.Prefixes()) {
 		{
 			_s394 := prefix.Name()
 			_ = _s394

@@ -152,8 +152,7 @@ func (this *elementBindingVisitorObj) VisitAnonymousMethodInvocation(node Anonym
 		node.VisitChildren(this.self)
 		fragment.SetTypeParameters([]TypeParameterFragmentImpl{})
 		fragment.SetFormalParameters(holder.FormalParameters())
-		for _, _cv1 := range fragment.FormalParameters() {
-			formalParameter := any(_cv1).(FormalParameterFragmentImpl)
+		for _, formalParameter := range rtConvSlice[FormalParameterFragmentImpl, FormalParameterFragment](fragment.FormalParameters()) {
 			formalParameter.InitElement()
 		}
 	})
@@ -388,8 +387,7 @@ func (this *elementBindingVisitorObj) VisitFunctionDeclaration(node FunctionDecl
 				}
 			}()
 			fragment.SetTypeParameters(holder.TypeParameters())
-			for _, _cv2 := range fragment.TypeParameters() {
-				typeParameter := any(_cv2).(TypeParameterFragmentImpl)
+			for _, typeParameter := range rtConvSlice[TypeParameterFragmentImpl, TypeParameterFragment](fragment.TypeParameters()) {
 				_ = NewTypeParameterElementImpl(typeParameter)
 			}
 			func() {
@@ -398,8 +396,7 @@ func (this *elementBindingVisitorObj) VisitFunctionDeclaration(node FunctionDecl
 				}
 			}()
 			fragment.SetFormalParameters(holder.FormalParameters())
-			for _, _cv3 := range fragment.FormalParameters() {
-				formalParameter := any(_cv3).(FormalParameterFragmentImpl)
+			for _, formalParameter := range rtConvSlice[FormalParameterFragmentImpl, FormalParameterFragment](fragment.FormalParameters()) {
 				formalParameter.InitElement()
 			}
 			node.FunctionExpression().Body().(FunctionBodyImpl).Accept(this.self)
@@ -438,8 +435,7 @@ func (this *elementBindingVisitorObj) VisitFunctionExpression(node FunctionExpre
 			}
 		}()
 		fragment.SetTypeParameters(holder.TypeParameters())
-		for _, _cv4 := range fragment.TypeParameters() {
-			typeParameter := any(_cv4).(TypeParameterFragmentImpl)
+		for _, typeParameter := range rtConvSlice[TypeParameterFragmentImpl, TypeParameterFragment](fragment.TypeParameters()) {
 			_ = NewTypeParameterElementImpl(typeParameter)
 		}
 		func() {
@@ -448,8 +444,7 @@ func (this *elementBindingVisitorObj) VisitFunctionExpression(node FunctionExpre
 			}
 		}()
 		fragment.SetFormalParameters(holder.FormalParameters())
-		for _, _cv5 := range fragment.FormalParameters() {
-			formalParameter := any(_cv5).(FormalParameterFragmentImpl)
+		for _, formalParameter := range rtConvSlice[FormalParameterFragmentImpl, FormalParameterFragment](fragment.FormalParameters()) {
 			formalParameter.InitElement()
 		}
 		node.Body().(FunctionBodyImpl).Accept(this.self)
@@ -754,7 +749,7 @@ func (this *elementBindingVisitorObj) _setOrCreateMetadataElements(fragment Frag
 		return
 	}
 	var metadata MetadataImpl = fragment.Metadata().(MetadataImpl)
-	if (len(metadata.Annotations()) > 0) && len(metadata.Annotations()) == len(annotations) {
+	if (len(rtConvSlice[ElementAnnotationImpl, ElementAnnotation](metadata.Annotations())) > 0) && len(rtConvSlice[ElementAnnotationImpl, ElementAnnotation](metadata.Annotations())) == len(annotations) {
 		ElementBindingVisitor__setElementAnnotations(annotations, rtConvSlice[ElementAnnotationImpl, ElementAnnotation](metadata.Annotations()))
 	}
 	this.self._withElementWalker(nil, func() {

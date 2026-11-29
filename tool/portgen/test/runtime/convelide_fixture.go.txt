@@ -1,0 +1,43 @@
+package rt
+
+func convFirst(s []any, beforeRead func()) int {
+	for _, v := range rtConvSlice[int, any](s) {
+		beforeRead()
+		return v
+	}
+	return 0
+}
+
+func convSum(s []any, duringRead func()) int {
+	sum := 0
+	for _, v := range rtConvSlice[int, any](s) {
+		duringRead()
+		sum += v
+	}
+	return sum
+}
+
+func convIndex(s []any, index func() int) int {
+	return rtConvSlice[int, any](s)[index()]
+}
+
+func convAddress(s []any) *int { return &rtConvSlice[int, any](s)[0] }
+
+func convLength(s []any) int { return len(rtConvSlice[int, any](s)) }
+
+func convIsNil(s []any) bool { return rtConvSlice[int, any](s) == nil }
+
+func convLiteralNil() int { return len(rtConvSlice[int, any](nil)) }
+
+func convShadowedLen(s []any) int {
+	len := func(s []int) int { return s[0] + 1 }
+	return len(rtConvSlice[int, any](s))
+}
+
+func convNested(s []any) []any {
+	return rtConvSlice[any, int](rtConvSlice[int, any](s))
+}
+
+func convNestedOrder(s []any) []string {
+	return rtConvSlice[string, int](rtConvSlice[int, any](s))
+}

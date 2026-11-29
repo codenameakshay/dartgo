@@ -184,7 +184,7 @@ func (this *extensionMemberResolverObj) GetOverrideMember(node ExtensionOverride
 	if getter == nil && setter == nil {
 		return ExtensionResolutionError_none
 	}
-	var substitution MapSubstitution = Substitution_fromPairs2(rtConvSlice[TypeParameterElement, TypeParameterElement](element.TypeParameters()), node.TypeArgumentTypes())
+	var substitution MapSubstitution = Substitution_fromPairs2(rtConvSlice[TypeParameterElement, TypeParameterElementImpl](rtConvSlice[TypeParameterElementImpl, TypeParameterElement](element.TypeParameters())), node.TypeArgumentTypes())
 	return NewSingleExtensionResolutionResult(func() InternalExecutableElement {
 		if _t93 := getter; _t93 != nil {
 			return _t93.Substitute(substitution)
