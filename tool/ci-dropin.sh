@@ -10,10 +10,12 @@ if [ $# -gt 0 ]; then
   pkg=$(cd "$1" && pwd)
 else
   pkg=$work/dropin_app
-  flutter create --no-pub -t app "$pkg" >/dev/null
+  flutter create --no-pub -t app "$pkg" >"$work/create.log" 2>&1 ||
+    { cat "$work/create.log" >&2; exit 1; }
 fi
 cd "$pkg"
-flutter pub get >/dev/null
+flutter pub get >"$work/pub-get.log" 2>&1 ||
+  { cat "$work/pub-get.log" >&2; exit 1; }
 fail=0
 
 norm() { sed -E 's/\(ran in [0-9.]+s\)/(ran in Xs)/; s/ in [0-9.]+ seconds/ in X seconds/; s/[0-9]{2}:[0-9]{2} \+/XX:XX +/g' "$1"; }

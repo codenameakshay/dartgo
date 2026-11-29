@@ -1,158 +1,130 @@
 # dartgo
 
-dartgo is a Go rewrite of the Dart toolchain, built one command at a time.
-Today it ships these commands:
+dartgo is a faster drop-in replacement for `flutter test`, `flutter analyze` and
+`dart format`, written in Go.
 
-- `dartgo test`: a fast path for `flutter test` unit and widget tests. It
-  reuses compilation and tester processes, and hands unsupported runs to Flutter.
-- `dartgo format`, `dartgo project`, and the parser, token and AST dump
-  commands that test them.
+```sh
+dartgo test       # instead of flutter test
+dartgo analyze    # instead of flutter analyze
+dartgo format .   # instead of dart format .
+```
 
-This file covers `dartgo test`.
+Each command takes the same arguments as the command it replaces, and prints the same
+output with the same exit code. When it meets something it does not support yet, it prints
+one line on stderr and runs the stock command instead. The aim is that switching CI to
+dartgo changes how long it takes, not what it reports. Each command's page lists the
+known differences.
+
+## Numbers
+
+<!-- numbers -->
 
 ## Install
 
-From a checkout, with Go installed:
+dartgo runs on macOS and Linux (arm64 and x86-64). Windows is not supported yet.
 
 ```sh
-go install ./cmd/dartgo
+curl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | sh
 ```
 
-or build a release binary and put it in `$GOBIN`, or in `~/bin` when `GOBIN` is not set:
+The script installs the latest release into `~/.local/bin`. Set `DARTGO_VERSION=v0.1.0`
+to pin a release, or `DARTGO_BIN` to choose the directory. You can also download an
+archive from [Releases](https://github.com/codenameakshay/dartgo/releases), or build it
+from source with Go 1.27 or newer:
 
 ```sh
-make install
+go install github.com/codenameakshay/dartgo/cmd/dartgo@latest
 ```
 
-`dartgo test` needs a Flutter SDK. It uses `FLUTTER_ROOT`, or the `flutter` on `PATH`.
+**Flutter version.** dartgo is a port of one SDK release and is checked against it:
+**Flutter 3.47.8 (Dart 3.13.7)**. With another Flutter version, `dartgo analyze` and
+`dartgo format` hand every run to the stock commands, so they stay correct but are no
+faster. `dartgo version` prints the SDK version it supports.
 
-## Use
+## Use it in CI
 
-Run it where you would run `flutter test`, from a package root:
+### GitHub Actions
+
+```yaml
+steps:
+  - uses: actions/checkout@v4
+  - uses: subosito/flutter-action@v2
+    with:
+      flutter-version: 3.47.8
+  - uses: codenameakshay/dartgo@v0.1.0
+  - run: flutter pub get
+  - run: dartgo format --output=none --set-exit-if-changed .
+  - run: dartgo analyze
+  - run: dartgo test
+```
+
+The action downloads the release for the runner's OS and architecture, checks its
+checksum, and puts `dartgo` on `PATH`. Its `version` input picks a release (default
+`latest`).
+
+### Other CI systems
+
+Install it with the script, then replace the commands:
 
 ```sh
-dartgo test                                  # every *_test.dart under test/
-dartgo test test/models test/app_test.dart   # files and directories
-dartgo test --no-pub -j 8 --exclude-tags golden
-dartgo test --name 'cart' --file-reporter json:build/results.json
+curl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | DARTGO_VERSION=v0.1.0 sh
+export PATH="$HOME/.local/bin:$PATH"
+dartgo analyze
 ```
 
-Why it is fast: it compiles the test files together, in a few programs, then
-runs disjoint subsets of the files in `-j` `flutter_tester` processes. Stock
-`flutter test` compiles and starts one engine per file.
+## The commands
 
-### Flags
+| Command | Replaces | Details |
+| --- | --- | --- |
+| `dartgo test [args]` | `flutter test` | [docs/test.md](docs/test.md) |
+| `dartgo analyze [args]` | `flutter analyze` | [docs/analyze.md](docs/analyze.md) |
+| `dartgo format [args]` | `dart format` | [docs/format.md](docs/format.md) |
 
-Flutter options use the names, abbreviations, and defaults of `flutter test`.
-Dartgo options start with `--dartgo-`.
+**Why it is faster.**
 
-| Flag | Notes |
-| --- | --- |
-| `paths...` | Test files and directories. Paths can be absolute or relative to the package. |
-| `--name`, `--plain-name` | Repeatable. Passed to package:test in every tester. |
-| `-t, --tags`, `-x, --exclude-tags` | Passed to package:test, so `dart_test.yaml` tag definitions and boolean selectors work as they do in stock. |
-| `-j, --concurrency` | Number of tester processes, each running one test file at a time, so `-j N` runs N files at once as stock does. Default: half the cores, as stock. |
-| `--update-goldens` | |
-| `--fail-fast` | The first failure stops every tester. Which tests had run by then can differ from stock. |
-| `--run-skipped` | |
-| `--timeout`, `--ignore-timeouts` | Pass through to package:test and turn off dartgo's default idle watchdog. |
-| `--test-randomize-ordering-seed` | A number, or `random`. dartgo picks one seed for all workers and prints it unless the reporter is `json`. |
-| `-r, --reporter` | Supports `compact`, `expanded`, `json`, and `silent`. The default follows package:test: normally compact in a terminal and expanded when redirected. Dartgo hands off the GitHub Actions reporter. |
-| `--file-reporter json:<path>` | Writes the same merged JSON event stream to a file. |
-| `-D, --dart-define`, `--dart-define-from-file` | Repeatable key=value pairs or JSON files with string, boolean, and integer values. |
-| `--pub`, `--no-pub` | Pub is on by default. `flutter pub get` runs if the lockfile or package configuration is missing or older than the pubspec, or if the Flutter version changed. It skips configurations generated by tools other than pub. |
-| `--test-assets`, `--no-test-assets` | |
-| `--dartgo-verbose` | Prints dartgo setup and timing details. Flutter's `-v` and `--verbose` hand off. |
-| `--dartgo-idle-timeout` | Override the tester idle watchdog, for example `4m`. Use `0s` to turn it off. |
+- `dartgo test` compiles your test files together into a few programs, and runs them in
+  `-j` long-lived `flutter_tester` processes. `flutter test` compiles each test file and
+  starts a new engine for it.
+- `dartgo analyze` analyzes the libraries of your package in parallel, in a single native
+  process, with no analysis server to start.
+- `dartgo format` formats files on all cores.
 
-`dartgo test-normalize EVENTS.jsonl` prints the sorted `file`, `name`, `result`, `skipped` lines of a package:test JSON
-events file, which is how the gate scripts compare two runs.
-
-### Test assets and native assets
-
-With `--test-assets` (the default), dartgo uses `build/unit_test_assets`.
-It checks the Flutter build, package configuration, lockfile, pubspecs,
-and declared files, directories, and resolution variants in local packages.
-A bundle from a flavored Flutter run is not reused.
-When the bundle is stale, dartgo runs `flutter test --no-pub` on an empty
-test file to rebuild it. If the project uses native asset hooks or an asset
-declaration dartgo cannot track, it lets Flutter check the inputs on every
-run. The probe also builds native assets that hooks produce.
-
-## The hand-off rule
-
-When dartgo hands off, it runs the real `flutter test` with your Flutter
-arguments in their original order, prints the reason to stderr, and returns
-Flutter's exit code. It removes only dartgo options, not arguments after `--`.
+**When it hands off.** Each command hands a run to the stock command when it cannot
+promise the same result. For example, an unported lint rule, `flutter test --coverage`,
+or a Flutter version other than 3.47.8. You see one line on stderr, such as:
 
 ```
-dartgo test: handing the run to flutter test: unsupported option --coverage
+dartgo analyze: handing off to flutter analyze: lint rule prefer_final_parameters is not ported
 ```
 
-It hands off for:
+The run then behaves exactly as the stock command, with its output and exit code. The
+command pages list every hand-off case and every known difference.
 
-- any option it does not reproduce: `--coverage`, `--start-paused`, `--platform`, `--machine`,
-  devices, flavors, sharding, `-h`, and anything unknown;
-- `--reporter github` or `failures-only`, `--file-reporter` with a reporter
-  other than `json`, and define files other than JSON with supported scalar values;
-- integration tests, missing explicit files, or an argument with a query
-  string, a line suffix, or unexpanded glob characters;
-- a global package:test configuration or a local `dart_test.yaml` that
-  sets platform, reporter, concurrency, or inclusion options;
-- a run outside a package root, or with no `.dart_tool/package_config.json`;
-- a default run in a package with no `test/` directory or no test files, or a run whose named paths hold no test files (stock then runs the whole `test/` directory);
-- a compile error in the combined entrypoint, so flutter reports it file by file as it always does;
-- `--no-test-assets` in a package whose dependencies build native assets;
-- an incomplete Flutter SDK or a test asset build that did not finish.
+## How it is checked
 
-If `flutter pub get` runs and fails, dartgo returns its exit code without
-retrying it.
+dartgo is a port, not a reimplementation. The scanner, parser, analyzer, linter and
+formatter follow the Dart SDK and dart_style sources, and every part is compared with the
+original:
 
-## Known differences from stock
+- the formatter, on the 3,177 dart_style test fixtures and on real projects, byte for byte;
+- the analyzer, on more than 9,000 diagnostic fixtures and the resolution and element
+  tests extracted from the SDK, plus every ported lint rule's tests;
+- the commands, by running them next to the stock commands on real Flutter projects:
+  stdout, stderr and exit code (`tool/ci-dropin.sh`).
 
-- Files in one tester process share native process state, including the
-  working directory. Each file still has a separate Dart isolate and engine.
-  Files that register fonts (`FontLoader` or `loadFontFromList`, directly or
-  through a same-package import) run alone because the font registry is
-  process-wide.
-- dartgo compiles chunks of up to 30 files before starting testers. A
-  tester loads only its chunk's program and runs at most 20 files by default.
-  Warm compilations use earlier kernel files as seeds. The cache key includes
-  the SDK version, package configuration, lockfile, and Dart defines.
-- dartgo detects a tester exit or 2 minutes without events, then reruns the
-  unfinished files one per process. It keeps observed failures across attempts,
-  and a crashed tester makes the overall run nonzero even if a retry passes.
-  An unexpected tester exit before any result returns 79, as stock does.
-- dartgo rebuilds compact and expanded output from package:test events.
-  Explicit compact output uses carriage returns and rerun commands. Expanded
-  output uses separate lines and, on the supported SDK, a `Failing tests:`
-  list. Progress lines can arrive in a different order, and a retry can repeat
-  a test in the live counts. The closing counts combine the attempts. A tester
-  crash can add failure rows that stock Flutter does not print.
-- The JSON reporter emits whole files. A tester stopped by `--fail-fast` or a
-  crash can leave partial results that appear in text but not in JSON.
-- `flutter test` generates a Dart plugin registrant. Dartgo does not generate
-  one on its fast path.
-- `--name` and the other filters are applied by package:test inside each tester, so a regular expression
-  is a Dart regular expression, as in stock.
-- The runner can use newer copies of shared packages from `flutter_tools`
-  to compile `test_core`. If the compile fails, it retries with the other
-  configuration when available. The chosen versions can differ from stock.
-- Run one dartgo invocation at a time in a checkout. Invocations share the
-  generated files in `build/dartgo_test`.
-
-## Gates
-
-For analyzer lints, `tool/lint-sweep.sh <rule-list-file>` compares the named
-rules against the SDK oracle one fixture at a time. `tool/diags-sweep.sh`
-continues to track the non-lint diagnostics separately.
+## Development
 
 ```sh
-tool/testrunner-gate.sh <package> [flutter test arguments...]   # compare with stock, 3 runs
-tool/testrunner-regressions.sh <prepared package>               # small real-tester cases
-CASE=compact tool/testrunner-regressions.sh <prepared package>  # compare reporter bytes
-CASE=cache tool/testrunner-regressions.sh <prepared package>    # warm compiler edits
-CASE=exits tool/testrunner-regressions.sh <prepared package>    # compare exit codes
-tool/measure.sh <file> -- <command>                             # wall, CPU and peak memory
-go vet ./... && go test -race ./... && test -z "$(gofmt -l .)"
+go build ./cmd/dartgo     # or: make build, make install
+go test ./cmd/... ./internal/...
+tool/dev-setup.sh         # the reference Dart SDK and dart_style checkouts for the
+                          # oracle, the generators and the gate scripts
+make dist VERSION=v0.1.0  # release archives in dist/
 ```
+
+Pushing a `v*` tag builds the archives and publishes a GitHub release.
+
+## License
+
+BSD-3-Clause; see [LICENSE](LICENSE). dartgo contains code ported from the Dart SDK,
+dart_style and Flutter. Their licenses are in [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).

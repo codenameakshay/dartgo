@@ -373,9 +373,31 @@ wait
 		t.Fatal(err)
 	}
 	defer func() { _ = syscall.Kill(pid, syscall.SIGKILL) }()
-	if err := syscall.Kill(pid, 0); !errors.Is(err, syscall.ESRCH) {
-		t.Fatalf("tester descendant %d survived idle timeout: %v", pid, err)
+	// The killed process can take a moment to go, and in a container whose init does not
+	// reap orphans it stays a zombie, which is dead but still answers signal 0.
+	deadline := time.Now().Add(3 * time.Second)
+	for {
+		err := syscall.Kill(pid, 0)
+		if errors.Is(err, syscall.ESRCH) || isZombie(pid) {
+			return
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("tester descendant %d survived idle timeout: %v", pid, err)
+		}
+		time.Sleep(50 * time.Millisecond)
 	}
+}
+
+// isZombie reports whether pid has exited but not been reaped. Only Linux exposes the
+// state in /proc; elsewhere it reports false.
+func isZombie(pid int) bool {
+	stat, err := os.ReadFile(fmt.Sprintf("/proc/%d/stat", pid))
+	if err != nil {
+		return false
+	}
+	// The state follows the parenthesized command name: "pid (comm) S ...".
+	i := strings.LastIndexByte(string(stat), ')')
+	return i >= 0 && i+2 < len(stat) && stat[i+2] == 'Z'
 }
 
 func TestRunJobRerunDoesNotReplaceRecordedFailureWithPass(t *testing.T) {
