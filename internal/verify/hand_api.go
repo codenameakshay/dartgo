@@ -8,7 +8,6 @@ import (
 	"strings"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
-	"github.com/codenameakshay/dartgo/internal/link"
 	. "github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
@@ -90,10 +89,29 @@ func languageVersionToken(unit *ast.CompilationUnit) *scanner.Token {
 	return nil
 }
 
-var (
-	CorrespondingPublicName  = link.CorrespondingPublicName
-	IsInterfaceTypeInterface = link.IsInterfaceTypeInterface
-)
+// CorrespondingPublicName is the public name of a private identifier, nil when it has none.
+func CorrespondingPublicName(identifier string) *string {
+	if len(identifier) < 2 || identifier[0] != '_' {
+		return nil
+	}
+	if c := identifier[1]; c == '_' || ('0' <= c && c <= '9') {
+		return nil
+	}
+	publicName := identifier[1:]
+	if k, ok := scanner.Keywords[publicName]; ok && k.KeywordStyle == scanner.KeywordStyleReserved {
+		return nil
+	}
+	return &publicName
+}
+
+// IsInterfaceTypeInterface is summary2's InterfaceTypeExtension.isInterface.
+func IsInterfaceTypeInterface(t InterfaceType) bool {
+	switch t.Element().(type) {
+	case EnumElement, ExtensionTypeElement:
+		return false
+	}
+	return !t.IsDartCoreFunction() && !t.IsDartCoreNull() && t.NullabilitySuffix() != NullabilitySuffix_question
+}
 
 // Element2Extension_diagnosticRange is ElementExtension.diagnosticRange.
 func Element2Extension_diagnosticRange(e Element, source Source) SourceRange {
