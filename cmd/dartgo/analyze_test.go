@@ -245,6 +245,29 @@ func TestAnalyzeSortsAbsolutePathsBeforeRelativizing(t *testing.T) {
 	}
 }
 
+func TestAnalyzeUsesExplicitOptionsFileContext(t *testing.T) {
+	args := []string{"--no-pub", "nested/analysis_options.yaml"}
+	mockAnalyzeFlutter(t, append([]string{"analyze"}, args...))
+	t.Chdir(writeDiagsFixture(t, map[string]string{
+		"pubspec.yaml":                 "name: sample\n",
+		"nested/analysis_options.yaml": "include: missing.yaml\n",
+	}))
+	var stdout, stderr bytes.Buffer
+	cwd, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	cwd, err = filepath.EvalSymlinks(cwd)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "when analyzing '" + filepath.Join(cwd, "nested") + "' • nested/analysis_options.yaml:1:10"
+	if code := runAnalyze(args, &stdout, &stderr); code != 1 || !strings.Contains(stdout.String(), want) ||
+		!strings.HasPrefix(stderr.String(), "1 issue found.") {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+	}
+}
+
 func TestParseAnalyze(t *testing.T) {
 	c, reason := parseAnalyze([]string{"--no-pub", "--no-fatal-infos", "--fatal-warnings", "--no-preamble", "lib"})
 	if reason != "" || c.pub || c.fatalInfos || !c.fatalWarnings || c.preamble || !c.congratulate || len(c.paths) != 1 {
@@ -253,7 +276,8 @@ func TestParseAnalyze(t *testing.T) {
 	if c, _ := parseAnalyze([]string{"--", "--watch"}); len(c.paths) != 1 || c.paths[0] != "--watch" {
 		t.Fatalf("a path after -- is not an option: %+v", c)
 	}
-	for _, args := range [][]string{{"--watch"}, {"--write=x"}, {"--machine"}, {"-v"}, {"--no-watch"}, {"--pub=false"}, {"a", "b"}, {"--no-current-package"}} {
+	for _, args := range [][]string{{"--watch"}, {"--write=x"}, {"--machine"}, {"-v"}, {"--no-watch"}, {"--pub=false"},
+		{"--no-preamble=true"}, {"--no-pream"}, {"-h"}, {"--help"}, {"a", "b"}, {"--no-current-package"}} {
 		if _, reason := parseAnalyze(args); reason == "" {
 			t.Errorf("%v must hand off", args)
 		}
