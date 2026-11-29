@@ -248,3 +248,44 @@ func isConstNode(n interface {
 		}
 	}
 }
+
+// constructorErrorRange is ConstructorDeclarationImpl.errorRange.
+func constructorErrorRange(node *ast.ConstructorDeclaration) sourceRange {
+	var start, end span2
+	if t := node.TypeName(); t != nil {
+		start = span2{t.Offset(), t.End()}
+	} else if k := node.NewKeyword(); k != nil {
+		start = span2{k.Offset, k.End()}
+	} else {
+		k := node.FactoryKeyword()
+		start = span2{k.Offset, k.End()}
+	}
+	end = start
+	if n := node.Name(); n != nil {
+		end = span2{n.Offset, n.End()}
+	}
+	return sourceRange{start.offset, end.end - start.offset}
+}
+
+type span2 struct{ offset, end int }
+
+// classMembers is AstNodeNullableExtension.classMembers.
+func classMembers(n ast.Node) []ast.ClassMember {
+	switch n := n.(type) {
+	case *ast.BlockClassBody:
+		return n.Members().Slice()
+	case *ast.BlockEnumBody:
+		return n.Members().Slice()
+	case *ast.ClassDeclaration:
+		return classMembers(n.Body())
+	case *ast.EnumDeclaration:
+		return classMembers(n.Body())
+	case *ast.ExtensionDeclaration:
+		return classMembers(n.Body())
+	case *ast.ExtensionTypeDeclaration:
+		return classMembers(n.Body())
+	case *ast.MixinDeclaration:
+		return classMembers(n.Body())
+	}
+	return nil
+}
