@@ -3,6 +3,7 @@ package verify
 import (
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 	"sync"
 
@@ -51,7 +52,16 @@ func inheritanceOf(lib *libanalyzer.Library) InheritanceManager3 {
 // options adds what the verifiers read and libanalyzer.Options does not have.
 type options struct{ libanalyzer.Options }
 
-func (options) SourceLanguageConstraint() VersionConstraint { return nil }
+// SourceLanguageConstraint is AnalysisOptionsImpl.sourceLanguageConstraint: always >= 2.12.0.
+func (options) SourceLanguageConstraint() VersionConstraint { return atLeast{NewVersion(2, 12, 0)} }
+
+// atLeast is pub_semver's VersionConstraint.parse('>= x.y.z').
+type atLeast struct{ min Version }
+
+func (c atLeast) Allows(v Version) bool { return v.CompareTo(c.min) >= 0 }
+func (c atLeast) String() string {
+	return ">=" + strconv.Itoa(c.min.Major()) + "." + strconv.Itoa(c.min.Minor()) + "." + strconv.Itoa(c.min.Patch())
+}
 
 // libraryKind is the library's cycle: the library alone.
 // ponytail: a library in an import cycle with others sees only itself; add the
