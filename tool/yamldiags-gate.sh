@@ -28,10 +28,10 @@ for fixture in testdata/fixtures/yamldiags/*/; do
   "$dart" "$scratch/oracle.dill" "$fixture" --sdk="$sdk" >"$scratch/reference"
   "$scratch/dartgo" diags final "$fixture" --sdk="$sdk" >"$scratch/got"
   for side in reference got; do
-    awk -F ' • ' '$3 ~ /(^|\/)(analysis_options|pubspec)\.yaml:[0-9]+:[0-9]+$/ { print }' \
+    awk -F ' • ' 'NF >= 4 && $(NF-1) ~ /(^|\/)(analysis_options|pubspec)\.yaml:[0-9]+:[0-9]+$/ { print }' \
       "$scratch/$side" >"$scratch/$side.yaml"
   done
-  awk -F ' • ' '{print $4}' "$scratch/reference.yaml" >>"$scratch/codes"
+  awk -F ' • ' '{print $NF}' "$scratch/reference.yaml" >>"$scratch/codes"
   if diff -u "$scratch/reference.yaml" "$scratch/got.yaml"; then
     passed=$((passed + 1))
   else

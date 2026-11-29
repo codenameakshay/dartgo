@@ -7,6 +7,7 @@ import (
 	"os"
 	"path/filepath"
 	"time"
+	"unicode/utf8"
 )
 
 // pubGetNeeded mirrors flutter's pub.get(checkUpToDate: true): pub get is
@@ -17,26 +18,37 @@ func pubGetNeeded(root, frameworkVersion string) bool {
 	config := filepath.Join(dartTool, "package_config.json")
 	refDir := filepath.Join(dartTool, "pub")
 	if b, err := os.ReadFile(filepath.Join(refDir, "workspace_ref.json")); err == nil {
-		var ref struct {
-			WorkspaceRoot string `json:"workspaceRoot"`
+		var ref map[string]json.RawMessage
+		var workspaceRoot *string
+		if !utf8.Valid(b) || !json.Valid(b) {
+			return true
 		}
-		if json.Unmarshal(b, &ref) == nil && ref.WorkspaceRoot != "" {
-			config = filepath.Join(refDir, ref.WorkspaceRoot)
+		if json.Unmarshal(b, &ref) == nil &&
+			json.Unmarshal(ref["workspaceRoot"], &workspaceRoot) == nil && workspaceRoot != nil {
+			config = *workspaceRoot
+			if !filepath.IsAbs(config) {
+				config = filepath.Join(refDir, config)
+			}
 		}
+	} else if !os.IsNotExist(err) {
+		return true
 	}
 	cst, err := os.Stat(config)
 	if err != nil || !cst.Mode().IsRegular() {
 		return true
 	}
-	if b, err := os.ReadFile(config); err == nil {
-		var c map[string]json.RawMessage
-		if json.Unmarshal(b, &c) == nil {
-			if value, ok := c["generator"]; ok && string(value) != `"pub"` {
-				var generator string
-				if json.Unmarshal(value, &generator) != nil || generator != "pub" {
-					return false
-				}
-			}
+	b, err := os.ReadFile(config)
+	if err != nil || !utf8.Valid(b) {
+		return true
+	}
+	var c map[string]json.RawMessage
+	if json.Unmarshal(b, &c) != nil || c == nil {
+		return true
+	}
+	if value, ok := c["generator"]; ok {
+		var generator string
+		if json.Unmarshal(value, &generator) != nil || generator != "pub" {
+			return false
 		}
 	}
 	workspaceRoot := filepath.Dir(filepath.Dir(config))
@@ -45,7 +57,7 @@ func pubGetNeeded(root, frameworkVersion string) bool {
 	pubspec, perr := os.Stat(filepath.Join(root, "pubspec.yaml"))
 	// dart:io reports modification times in whole milliseconds.
 	ms := func(fi os.FileInfo) time.Time { return fi.ModTime().Truncate(time.Millisecond) }
-	if lerr == nil && perr == nil && verr == nil &&
+	if frameworkVersion != "" && lerr == nil && lock.Mode().IsRegular() && perr == nil && verr == nil &&
 		ms(pubspec).Before(ms(lock)) &&
 		ms(pubspec).Before(ms(cst)) &&
 		string(version) == frameworkVersion {

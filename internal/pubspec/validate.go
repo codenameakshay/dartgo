@@ -44,7 +44,7 @@ func ValidateWithLints(path, content string, enabled []string) []*diag.Diagnosti
 	v.platforms(root.ValueAt("platforms"))
 	v.workspace(root.ValueAt("workspace"))
 	lint.Pubspec(root, enabled, v.report)
-	return filterIgnores(content, v.report.Listener.Diagnostics)
+	return filterIgnores(strings.TrimPrefix(content, "\ufeff"), v.report.Listener.Diagnostics)
 }
 
 type validator struct {
