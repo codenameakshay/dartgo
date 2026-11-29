@@ -22,7 +22,7 @@ func Element2Extension_diagnosticRange(element Element, source diagnostic.Source
 		offset = *o
 	}
 	if n := location.Name(); n != nil {
-		length = len(*n)
+		length = rtUTF16Length(*n)
 	}
 	return NewSourceRange(offset, length)
 }

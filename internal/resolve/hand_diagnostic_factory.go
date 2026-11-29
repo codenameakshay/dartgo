@@ -40,7 +40,7 @@ func (DiagnosticFactory) DuplicateFieldDefinitionInLiteral(source diagnostic.Sou
 	duplicateNode := duplicateField.Name()
 	name := duplicateNode.Lexeme()
 	return DuplicateFieldName.WithArguments()(name).
-		WithContextMessages(contextAt(source, originalField.Name().Offset, len(name), "The first ", sourceURL(source))).
+		WithContextMessages(contextAt(source, originalField.Name().Offset, originalField.Name().Length(), "The first ", sourceURL(source))).
 		At(duplicateNode)
 }
 
@@ -48,7 +48,7 @@ func (DiagnosticFactory) DuplicateFieldDefinitionInType(source diagnostic.Source
 	duplicateNode := duplicateField.Name()
 	name := duplicateNode.Lexeme()
 	return DuplicateFieldName.WithArguments()(name).
-		WithContextMessages(contextAt(source, originalField.Name().Offset, len(name), "The first ", sourceURL(source))).
+		WithContextMessages(contextAt(source, originalField.Name().Offset, originalField.Name().Length(), "The first ", sourceURL(source))).
 		At(duplicateNode)
 }
 
@@ -76,7 +76,7 @@ func (DiagnosticFactory) ReferencedBeforeDeclaration(source diagnostic.Source, e
 	name := nameToken.Lexeme()
 	locatable := ReferencedBeforeDeclaration.WithArguments()(name)
 	if o := element.FirstFragment().NameOffset(); o != nil && *o >= 0 {
-		locatable = locatable.WithContextMessages(contextAt(source, *o, len(name), "The declaration of '"+name+"' is here.", nil))
+		locatable = locatable.WithContextMessages(contextAt(source, *o, nameToken.Length(), "The declaration of '"+name+"' is here.", nil))
 	}
 	return locatable.At(nameToken)
 }

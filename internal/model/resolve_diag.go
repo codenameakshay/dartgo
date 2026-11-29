@@ -156,7 +156,7 @@ func elementLocation(e Element) (path string, offset, length int) {
 	case location.NameOffset() != nil:
 		offset = *location.NameOffset()
 		if n := location.Name(); n != nil {
-			length = len(*n)
+			length = rtUTF16Length(*n)
 		}
 	case location.FirstTokenOffset() != nil:
 		offset = *location.FirstTokenOffset()
