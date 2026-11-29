@@ -133,10 +133,14 @@ func buildVisit(t reflect.Type, visitor any, kind NodeKind, inStmt bool) visitFn
 	for i := 2; i < meth.Type.NumIn(); i++ {
 		extra = append(extra, reflect.Zero(meth.Type.In(i)))
 	}
+	call := meth.Func.Call
+	if meth.Type.IsVariadic() {
+		call = meth.Func.CallSlice
+	}
 	return func(visitor any, n Node) any {
 		in := make([]reflect.Value, 2, 2+len(extra))
 		in[0], in[1] = reflect.ValueOf(visitor), reflect.ValueOf(n)
-		out := meth.Func.Call(append(in, extra...))
+		out := call(append(in, extra...))
 		if len(out) == 0 {
 			return nil
 		}

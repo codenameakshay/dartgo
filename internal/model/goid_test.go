@@ -1,6 +1,7 @@
 package model
 
 import (
+	"runtime"
 	"sync"
 	"testing"
 )
@@ -22,8 +23,12 @@ func TestGoroutineIDIsStablePerGoroutineAndDistinctAcrossLiveOnes(t *testing.T) 
 			ids[i] = goroutineID()
 			started.Done()
 			release.Wait()
-			if goroutineID() != ids[i] {
-				t.Errorf("goroutine %d changed id", i)
+			for range 64 {
+				runtime.Gosched()
+				if got := goroutineID(); got != ids[i] {
+					t.Errorf("goroutine %d changed id from %d to %d after yielding", i, ids[i], got)
+					break
+				}
 			}
 		}()
 	}

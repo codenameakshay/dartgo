@@ -196,8 +196,8 @@ func init() {
 func (this *substituteFromPairsTestObj) Test_methodReturnType() any {
 	this.self.BuildTestLibrary([]ClassSpec{NewClassSpec("class A<T, U>", []ConstructorSpec{}, []MethodSpec{NewMethodSpec("Map<T, U> foo()")})}, []EnumSpec{}, []ExtensionTypeSpec{}, nil, []TopLevelFunctionSpec{}, []string{"dart:core"}, []MixinSpec{}, []TypeAliasSpec{})
 	var A ClassElementImpl = this.self.ClassElement("A")
-	var T TypeParameterElementImpl = any(A.TypeParameters()[0]).(TypeParameterElementImpl)
-	var U TypeParameterElementImpl = any(A.TypeParameters()[1]).(TypeParameterElementImpl)
+	var T TypeParameterElementImpl = rtConvSlice[TypeParameterElementImpl, TypeParameterElement](A.TypeParameters())[0]
+	var U TypeParameterElementImpl = rtConvSlice[TypeParameterElementImpl, TypeParameterElement](A.TypeParameters())[1]
 	var type_ TypeImpl = rtAsNil[MethodElementImpl](A.GetMethod("foo")).ReturnType().(TypeImpl)
 	this.self.AssertType(type_, "Map<T, U>")
 	var result TypeImpl = Substitution_fromPairs2([]TypeParameterElement{T, U}, []DartType{this.self.ParseType("int", nil), this.self.ParseType("double", nil)}).SubstituteType(type_, false)

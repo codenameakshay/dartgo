@@ -121,10 +121,10 @@ func (this *elementDisplayStringBuilderObj) WriteClassElement(element ClassEleme
 	}
 	this.self._write("class ")
 	this.self._write(element.DisplayName())
-	this.self._writeTypeParameters(rtConvSlice[TypeParameterElement, TypeParameterElement](element.TypeParameters()))
+	this.self._writeTypeParameters(rtConvSliceVia[TypeParameterElement, TypeParameterElementImpl, TypeParameterElement](element.TypeParameters()))
 	this.self._writeTypeIfNotObject(" extends ", rtAsNil[InterfaceTypeImpl](element.Supertype()))
-	this.self._writeTypesIfNotEmpty(" with ", rtConvSlice[TypeImpl, InterfaceType](element.Mixins()))
-	this.self._writeTypesIfNotEmpty(" implements ", rtConvSlice[TypeImpl, InterfaceType](element.Interfaces()))
+	this.self._writeTypesIfNotEmpty(" with ", rtConvSliceVia[TypeImpl, InterfaceTypeImpl, InterfaceType](element.Mixins()))
+	this.self._writeTypesIfNotEmpty(" implements ", rtConvSliceVia[TypeImpl, InterfaceTypeImpl, InterfaceType](element.Interfaces()))
 }
 
 func (this *elementDisplayStringBuilderObj) WriteConstructorElement(element InternalConstructorElement) {
@@ -152,9 +152,9 @@ func (this *elementDisplayStringBuilderObj) WriteDynamicType() {
 func (this *elementDisplayStringBuilderObj) WriteEnumElement(element EnumElementImpl) {
 	this.self._write("enum ")
 	this.self._write(element.DisplayName())
-	this.self._writeTypeParameters(rtConvSlice[TypeParameterElement, TypeParameterElement](element.TypeParameters()))
-	this.self._writeTypesIfNotEmpty(" with ", rtConvSlice[TypeImpl, InterfaceType](element.Mixins()))
-	this.self._writeTypesIfNotEmpty(" implements ", rtConvSlice[TypeImpl, InterfaceType](element.Interfaces()))
+	this.self._writeTypeParameters(rtConvSliceVia[TypeParameterElement, TypeParameterElementImpl, TypeParameterElement](element.TypeParameters()))
+	this.self._writeTypesIfNotEmpty(" with ", rtConvSliceVia[TypeImpl, InterfaceTypeImpl, InterfaceType](element.Mixins()))
+	this.self._writeTypesIfNotEmpty(" implements ", rtConvSliceVia[TypeImpl, InterfaceTypeImpl, InterfaceType](element.Interfaces()))
 }
 
 func (this *elementDisplayStringBuilderObj) WriteExecutableElement(element InternalExecutableElement, name string) {
@@ -164,7 +164,7 @@ func (this *elementDisplayStringBuilderObj) WriteExecutableElement(element Inter
 	}
 	this.self._write(name)
 	if element.Kind() != ElementKind_GETTER {
-		this.self._writeTypeParameters(rtConvSlice[TypeParameterElement, TypeParameterElement](element.TypeParameters()))
+		this.self._writeTypeParameters(rtConvSliceVia[TypeParameterElement, TypeParameterElementImpl, TypeParameterElement](element.TypeParameters()))
 		this.self._writeFormalParameters(rtConvSlice[InternalFormalParameterElement, FormalParameterElement](element.FormalParameters()), true, true)
 	}
 }
@@ -179,7 +179,7 @@ func (this *elementDisplayStringBuilderObj) WriteExtensionElement(element Extens
 			this.self._write(" " + name)
 		}
 	}
-	this.self._writeTypeParameters(rtConvSlice[TypeParameterElement, TypeParameterElement](element.TypeParameters()))
+	this.self._writeTypeParameters(rtConvSliceVia[TypeParameterElement, TypeParameterElementImpl, TypeParameterElement](element.TypeParameters()))
 	this.self._write(" on ")
 	this.self._writeType(element.ExtendedType().(TypeImpl))
 }
@@ -187,7 +187,7 @@ func (this *elementDisplayStringBuilderObj) WriteExtensionElement(element Extens
 func (this *elementDisplayStringBuilderObj) WriteExtensionTypeElement(element ExtensionTypeElementImpl) {
 	this.self._write("extension type ")
 	this.self._write(element.DisplayName())
-	this.self._writeTypeParameters(rtConvSlice[TypeParameterElement, TypeParameterElement](element.TypeParameters()))
+	this.self._writeTypeParameters(rtConvSliceVia[TypeParameterElement, TypeParameterElementImpl, TypeParameterElement](element.TypeParameters()))
 	this.self._write("(")
 	this.self._writeType(element.Representation().(FieldElementImpl).Type().(TypeImpl))
 	this.self._write(" " + func() string {
@@ -197,7 +197,7 @@ func (this *elementDisplayStringBuilderObj) WriteExtensionTypeElement(element Ex
 		return "<null-name>"
 	}())
 	this.self._write(")")
-	this.self._writeTypesIfNotEmpty(" implements ", rtConvSlice[TypeImpl, InterfaceType](element.Interfaces()))
+	this.self._writeTypesIfNotEmpty(" implements ", rtConvSliceVia[TypeImpl, InterfaceTypeImpl, InterfaceType](element.Interfaces()))
 }
 
 func (this *elementDisplayStringBuilderObj) WriteFormalParameterElement(element InternalFormalParameterElement) {
@@ -221,7 +221,7 @@ func (this *elementDisplayStringBuilderObj) WriteFunctionType(type_ FunctionType
 	type_ = ElementDisplayStringBuilder__uniqueTypeParameters(type_)
 	this.self._writeType(type_.ReturnType().(TypeImpl))
 	this.self._write(" Function")
-	this.self._writeTypeParameters(rtConvSlice[TypeParameterElement, TypeParameterElement](type_.TypeParameters()))
+	this.self._writeTypeParameters(rtConvSliceVia[TypeParameterElement, TypeParameterElementImpl, TypeParameterElement](type_.TypeParameters()))
 	this.self._writeFormalParameters(type_.Parameters(), false, false)
 	this.self._writeNullability(type_.NullabilitySuffix())
 }
@@ -229,8 +229,8 @@ func (this *elementDisplayStringBuilderObj) WriteFunctionType(type_ FunctionType
 func (this *elementDisplayStringBuilderObj) WriteGenericFunctionTypeElement(element GenericFunctionTypeElementImpl) {
 	this.self._writeType(element.ReturnType().(TypeImpl))
 	this.self._write(" Function")
-	this.self._writeTypeParameters(rtConvSlice[TypeParameterElement, TypeParameterElement](element.TypeParameters()))
-	this.self._writeFormalParameters(rtConvSlice[InternalFormalParameterElement, FormalParameterElement](element.FormalParameters()), false, true)
+	this.self._writeTypeParameters(rtConvSliceVia[TypeParameterElement, TypeParameterElementImpl, TypeParameterElement](element.TypeParameters()))
+	this.self._writeFormalParameters(rtConvSliceVia[InternalFormalParameterElement, FormalParameterElementImpl, FormalParameterElement](element.FormalParameters()), false, true)
 }
 
 func (this *elementDisplayStringBuilderObj) WriteGetterElement(element GetterElementImpl) {
@@ -286,8 +286,8 @@ func (this *elementDisplayStringBuilderObj) WriteLocalFunctionElement(element Lo
 		}
 		return "<null-name>"
 	}())
-	this.self._writeTypeParameters(rtConvSlice[TypeParameterElement, TypeParameterElement](element.TypeParameters()))
-	this.self._writeFormalParameters(rtConvSlice[InternalFormalParameterElement, FormalParameterElement](element.FormalParameters()), false, true)
+	this.self._writeTypeParameters(rtConvSliceVia[TypeParameterElement, TypeParameterElementImpl, TypeParameterElement](element.TypeParameters()))
+	this.self._writeFormalParameters(rtConvSliceVia[InternalFormalParameterElement, FormalParameterElementImpl, FormalParameterElement](element.FormalParameters()), false, true)
 }
 
 func (this *elementDisplayStringBuilderObj) WriteMethodElement(element MethodElementImpl) {
@@ -298,8 +298,8 @@ func (this *elementDisplayStringBuilderObj) WriteMethodElement(element MethodEle
 		}
 		return "<null-name>"
 	}())
-	this.self._writeTypeParameters(rtConvSlice[TypeParameterElement, TypeParameterElement](element.TypeParameters()))
-	this.self._writeFormalParameters(rtConvSlice[InternalFormalParameterElement, FormalParameterElement](element.FormalParameters()), true, true)
+	this.self._writeTypeParameters(rtConvSliceVia[TypeParameterElement, TypeParameterElementImpl, TypeParameterElement](element.TypeParameters()))
+	this.self._writeFormalParameters(rtConvSliceVia[InternalFormalParameterElement, FormalParameterElementImpl, FormalParameterElement](element.FormalParameters()), true, true)
 }
 
 func (this *elementDisplayStringBuilderObj) WriteMixinElement(element MixinElementImpl) {
@@ -308,9 +308,9 @@ func (this *elementDisplayStringBuilderObj) WriteMixinElement(element MixinEleme
 	}
 	this.self._write("mixin ")
 	this.self._write(element.DisplayName())
-	this.self._writeTypeParameters(rtConvSlice[TypeParameterElement, TypeParameterElement](element.TypeParameters()))
-	this.self._writeTypesIfNotEmpty(" on ", rtConvSlice[TypeImpl, InterfaceType](element.SuperclassConstraints()))
-	this.self._writeTypesIfNotEmpty(" implements ", rtConvSlice[TypeImpl, InterfaceType](element.Interfaces()))
+	this.self._writeTypeParameters(rtConvSliceVia[TypeParameterElement, TypeParameterElementImpl, TypeParameterElement](element.TypeParameters()))
+	this.self._writeTypesIfNotEmpty(" on ", rtConvSliceVia[TypeImpl, InterfaceTypeImpl, InterfaceType](element.SuperclassConstraints()))
+	this.self._writeTypesIfNotEmpty(" implements ", rtConvSliceVia[TypeImpl, InterfaceTypeImpl, InterfaceType](element.Interfaces()))
 }
 
 func (this *elementDisplayStringBuilderObj) WriteNeverElement(element NeverElementImpl) {
@@ -385,14 +385,14 @@ func (this *elementDisplayStringBuilderObj) WriteTopLevelFunctionElement(element
 		}
 		return "<null-name>"
 	}())
-	this.self._writeTypeParameters(rtConvSlice[TypeParameterElement, TypeParameterElement](element.TypeParameters()))
-	this.self._writeFormalParameters(rtConvSlice[InternalFormalParameterElement, FormalParameterElement](element.FormalParameters()), true, true)
+	this.self._writeTypeParameters(rtConvSliceVia[TypeParameterElement, TypeParameterElementImpl, TypeParameterElement](element.TypeParameters()))
+	this.self._writeFormalParameters(rtConvSliceVia[InternalFormalParameterElement, FormalParameterElementImpl, FormalParameterElement](element.FormalParameters()), true, true)
 }
 
 func (this *elementDisplayStringBuilderObj) WriteTypeAliasElement(element TypeAliasElementImpl) {
 	this.self._write("typedef ")
 	this.self._write(element.DisplayName())
-	this.self._writeTypeParameters(rtConvSlice[TypeParameterElement, TypeParameterElement](element.TypeParameters()))
+	this.self._writeTypeParameters(rtConvSliceVia[TypeParameterElement, TypeParameterElementImpl, TypeParameterElement](element.TypeParameters()))
 	this.self._write(" = ")
 	this.self._writeType(element.AliasedType().(TypeImpl))
 }
@@ -630,7 +630,7 @@ func (this *elementDisplayStringBuilderObj) _writeWithoutDelimiters(element Inte
 }
 
 func ElementDisplayStringBuilder__uniqueTypeParameters(type_ FunctionTypeImpl) FunctionTypeImpl {
-	if len(type_.TypeParameters()) == 0 {
+	if len(rtCheckSlice[TypeParameterElementImpl, TypeParameterElement](type_.TypeParameters())) == 0 {
 		return type_
 	}
 	var referencedTypeParameters *rtOrderedSet[TypeParameterElement] = rtNewOrderedSet[TypeParameterElement]()
@@ -654,14 +654,13 @@ func ElementDisplayStringBuilder__uniqueTypeParameters(type_ FunctionTypeImpl) F
 	}
 	_ = collectTypeParameters
 	collectTypeParameters(type_)
-	referencedTypeParameters.RemoveAll(rtConvSlice[TypeParameterElement, TypeParameterElement](type_.TypeParameters()))
+	referencedTypeParameters.RemoveAll(rtConvSliceVia[TypeParameterElement, TypeParameterElementImpl, TypeParameterElement](type_.TypeParameters()))
 	var namesToAvoid map[string]struct{} = map[string]struct{}{}
 	for _, typeParameter := range referencedTypeParameters.Items() {
 		rtSetAdd[string](namesToAvoid, typeParameter.DisplayName())
 	}
 	var newTypeParameters []TypeParameterElementImpl = []TypeParameterElementImpl{}
-	for _, _cv1 := range type_.TypeParameters() {
-		typeParameter := any(_cv1).(TypeParameterElementImpl)
+	for _, typeParameter := range rtConvSlice[TypeParameterElementImpl, TypeParameterElement](type_.TypeParameters()) {
 		var name string = func() string {
 			if _v26 := typeParameter.Name(); _v26 != nil {
 				return *_v26
