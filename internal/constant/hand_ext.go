@@ -3,8 +3,6 @@ package constant
 import (
 	"math"
 	"math/bits"
-	"strconv"
-	"strings"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
 	. "github.com/codenameakshay/dartgo/internal/model"
@@ -188,28 +186,7 @@ func intBitLength(n int) int {
 
 // DoubleToString is Dart's double.toString.
 func DoubleToString(f float64) string {
-	switch {
-	case math.IsNaN(f):
-		return "NaN"
-	case math.IsInf(f, 1):
-		return "Infinity"
-	case math.IsInf(f, -1):
-		return "-Infinity"
-	case f == 0 && math.Signbit(f):
-		return "-0.0"
-	}
-	if a := math.Abs(f); a == 0 || (a >= 1e-6 && a < 1e21) {
-		s := strconv.FormatFloat(f, 'f', -1, 64)
-		if !strings.Contains(s, ".") {
-			s += ".0"
-		}
-		return s
-	}
-	s := strconv.FormatFloat(f, 'e', -1, 64)
-	mantissa, exp, _ := strings.Cut(s, "e")
-	sign := exp[0]
-	exp = strings.TrimLeft(exp[1:], "0")
-	return mantissa + "e" + string(sign) + exp
+	return rtDoubleString(f)
 }
 
 // utf16Len is String.length.
