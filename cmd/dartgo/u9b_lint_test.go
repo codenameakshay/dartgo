@@ -130,6 +130,25 @@ func TestLintAvoidDoubleAndIntChecksRequiresExactNonNullableTypes(t *testing.T) 
 `, "third is int")
 }
 
+func TestLintUnusedFuturesRecognizeMapByDeclaringLibraryName(t *testing.T) {
+	for _, tc := range []struct{ rule, body string }{
+		{"unawaited_futures", "async"},
+		{"discarded_futures", ""},
+	} {
+		t.Run(tc.rule, func(t *testing.T) {
+			checkU9bLintSpans(t, tc.rule, `library dart.core;
+class Map {
+  Future<void> putIfAbsent() => Future.value();
+}
+void f(Map map) `+tc.body+` {
+  map.putIfAbsent();
+  Future<void>.value();
+}
+`, "Future<void>.value")
+		})
+	}
+}
+
 func TestLintAvoidCatchesWithoutOnClausesDistinguishesCompleterImplementers(t *testing.T) {
 	for _, tc := range []struct {
 		name, typ string

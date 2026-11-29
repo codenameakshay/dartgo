@@ -55,9 +55,10 @@ func init() {
 				case *ast.AssignmentExpression, *ast.AwaitExpression:
 					return
 				case *ast.MethodInvocation:
-					if stmt && e.MethodName().Name() == "putIfAbsent" && e.MethodName().Element() != nil &&
-						elementIs(e.MethodName().Element().EnclosingElement(), "Map", "dart:core") {
-						return
+					if method := e.MethodName().Element(); stmt && e.MethodName().Name() == "putIfAbsent" && method != nil {
+						if owner, ok := method.EnclosingElement().(model.ClassElement); ok && elementInNamedLibrary(owner, "Map", "dart.core") {
+							return
+						}
 					}
 					at = e.MethodName()
 				case *ast.InstanceCreationExpression:
