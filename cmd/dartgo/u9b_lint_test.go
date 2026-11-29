@@ -104,6 +104,26 @@ func TestLintUnreachableFromMainAcrossParts(t *testing.T) {
 	}
 }
 
+func TestLintUnreachableFromMainRecognizesExternalTypesAndEntryPointConstants(t *testing.T) {
+	checkU9bLintSpans(t, "unreachable_from_main", `void main() {
+  Api().externalField;
+  Api().externalMethod;
+}
+class FieldType {}
+class ReturnType {}
+class Api {
+  external FieldType? externalField;
+  external ReturnType Function() externalMethod();
+}
+const entryPoint = pragma('vm:entry-point');
+@entryPoint
+void callback() => callbackDependency();
+void callbackDependency() {}
+@pragma('other')
+void unused() {}
+`, "unused")
+}
+
 func TestLintUnreachableFromMainDistinguishesMembers(t *testing.T) {
 	sdk := dartSDK("")
 	if sdk == "" {
