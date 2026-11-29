@@ -84,6 +84,21 @@ func TestLintFlutterTodoUsesDartRegexpWhitespace(t *testing.T) {
 	checkU9bLintSpans(t, "flutter_style_todos", bad+"\n"+good+"\nvoid main() {}\n", bad)
 }
 
+func TestLintAvoidSlowAsyncIoUsesDeclaredLibraryName(t *testing.T) {
+	checkU9bLintSpans(t, "avoid_slow_async_io", `library dart.io;
+class File {
+  Future<void> lastModified() async {}
+}
+class Other {
+  Future<void> lastModified() async {}
+}
+void f(File file, Other other) {
+  file.lastModified();
+  other.lastModified();
+}
+`, "file.lastModified()")
+}
+
 func TestAnalyzeAllU9bOptionsSupported(t *testing.T) {
 	names := lintUnitRuleNames(t, "lint_u9b")
 	if len(names) != 131 {

@@ -135,9 +135,13 @@ func init() {
 		if !ok {
 			return
 		}
-		owner, name := e.EnclosingElement(), n.MethodName().Name()
-		if elementIs(owner, "File", "dart:io") && name == "lastModified" ||
-			elementIs(owner, "FileSystemEntity", "dart:io") && slices.Contains(
+		owner, ok := e.EnclosingElement().(model.ClassElement)
+		if !ok {
+			return
+		}
+		name := n.MethodName().Name()
+		if elementInNamedLibrary(owner, "File", "dart.io") && name == "lastModified" ||
+			elementInNamedLibrary(owner, "FileSystemEntity", "dart.io") && slices.Contains(
 				[]string{"exists", "isDirectory", "isFile", "isLink", "stat", "type"}, name) {
 			c.report(codeAvoidSlowAsyncIo, n)
 		}
