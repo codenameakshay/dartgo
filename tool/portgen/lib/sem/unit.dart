@@ -46,6 +46,9 @@ class UnitSpec {
 
   UnitSpec(this.name, this.package, this.root, this.files, this.typeMap, this.imports, this.skip, this.install, this.outDir, this.stubsFile, this.erase, this.dry, [this.noop = const {}, this.inline = const {}, this.hand = const {}, this.suiteBase, this.extraFields = const {}, this.typed = const {}, this.nullAwareElements = false, this.foreignEquality = false]);
 
+  UnitSpec.fixture(String path)
+      : this('fixture', 'fixture', '', [SrcFile(path, null, null)], {}, {}, {}, null, '', null, {}, false, {}, {}, {}, null, {}, {}, true);
+
   factory UnitSpec.load(String path) {
     final j = jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>;
     final name = j['name'] as String;
