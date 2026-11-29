@@ -50,18 +50,15 @@ resolution: 3250 tests, 3150 extracted, 100 skipped
   2	class mixin HorizontalInferenceTestCases
   1	statement FunctionDeclarationStatementImpl
   1	statement AsExpressionImpl
-linter-rules: 5774 tests, 4738 extracted, 1036 skipped
-  277	needs the mock flutter package
+linter-rules: 5774 tests, 4980 extracted, 794 skipped
   256	needs the mock TestReflectiveLoader package
-  243	class overrides testPackageRootPath
+  196	class overrides testPackageRootPath
+  125	no lint assertion
   46	unsupported call _testCasts
   46	unsupported call _testChecks
   46	needs the mock Fixnum package
   36	call on analyzerLibSource.copyTo
   26	marked failingTest
-  20	no code written
-  12	unsupported call testVersion
-  11	unknown identifier testPackagePubspecPath
   7	call on packageConfigBuilder.add
   3	statement ForStatementImpl
   3	unknown identifier testFileName

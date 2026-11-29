@@ -1,0 +1,31 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/avoid_print_test.dart",
+ "class": "AvoidPrintTest",
+ "test": "test_tearoff",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "flutter": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:avoid_print",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 29,
+     "length": 5,
+     "code": "lint.avoid_print"
+    }
+   ]
+  }
+ }
+}

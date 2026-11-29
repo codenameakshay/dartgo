@@ -16,6 +16,7 @@ import (
 
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	"github.com/codenameakshay/dartgo/internal/libgraph"
+	"github.com/codenameakshay/dartgo/internal/lint"
 	"github.com/codenameakshay/dartgo/internal/project"
 )
 
@@ -104,9 +105,16 @@ func runDiags(w io.Writer, mode, target, sdk string, declared map[string]string,
 	var final []finalItem
 	var failures []error
 	loaded := diagsPhase(os.Stderr, "contexts", root)
-	roots := locateDiags(root, onlyPath, sdk, declared, mode == "final")
+	pubOnly := mode == "dump" && lint.IsPubspecRule(only)
+	roots := locateDiags(root, onlyPath, sdk, declared, mode == "final" || pubOnly)
 	loaded()
 	for _, dr := range roots {
+		if pubOnly {
+			if err := dumpPubspecLint(w, dr, isFile, only, rel, scrub); err != nil {
+				return err
+			}
+			continue
+		}
 		if mode == "final" {
 			final = append(final, yamlFinalItems(dr, rel)...)
 		}

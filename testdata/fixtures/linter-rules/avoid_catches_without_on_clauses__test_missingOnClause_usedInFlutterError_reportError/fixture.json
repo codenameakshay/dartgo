@@ -1,0 +1,23 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/avoid_catches_without_on_clauses_test.dart",
+ "class": "AvoidCatchesWithoutOnClausesTest",
+ "test": "test_missingOnClause_usedInFlutterError_reportError",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "flutter": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:avoid_catches_without_on_clauses",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ }
+}

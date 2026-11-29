@@ -1,0 +1,36 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/implementation_imports_test.dart",
+ "class": "ImplementationImportsTest",
+ "test": "test_inPartFile",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "flutter": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:implementation_imports",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 26,
+     "length": 42,
+     "code": "diag.unusedImport"
+    },
+    {
+     "offset": 26,
+     "length": 42,
+     "code": "lint.implementation_imports"
+    }
+   ]
+  }
+ }
+}

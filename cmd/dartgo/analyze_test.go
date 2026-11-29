@@ -172,6 +172,7 @@ func TestAnalyzeHandsOffFlutterManifestValidation(t *testing.T) {
 		{"pubspec.yaml", "flutter: {unexpected-key: true}\n"},
 		{"pubspec.yaml", "flutter: {assets: [null]}\n"},
 		{"pubspec.yaml", "flutter: {fonts: [{fonts: [{weight: 123}]}]}\n"},
+		{"pubspec.yaml", "flutter: {plugin: {platforms: {ios: {pluginClass: false}}}}\n"},
 		{"pubspec.yaml", "workspace: [packages/*]\n"},
 		{"example/pubspec.yaml", "flutter: 1\n"},
 		{"../pubspec.yaml", "not a map\n"},
@@ -193,6 +194,36 @@ func TestAnalyzeHandsOffFlutterManifestValidation(t *testing.T) {
 				t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
 			}
 		})
+	}
+}
+
+func TestAnalyzeLiteralPubWorkspace(t *testing.T) {
+	args := []string{"--no-pub"}
+	mockAnalyzeFlutter(t, append([]string{"analyze"}, args...))
+	t.Chdir(writeDiagsFixture(t, map[string]string{
+		".dart_tool/package_config.json":        `{"configVersion":2,"packages":[{"name":"sample","rootUri":"../","packageUri":"lib/","languageVersion":"3.13"},{"name":"member","rootUri":"../packages/member","packageUri":"lib/","languageVersion":"3.13"}]}`,
+		"pubspec.yaml":                          "name: sample\nworkspace: [packages/member]\n",
+		"packages/member/pubspec.yaml":          "name: member\nresolution: workspace\n",
+		"packages/member/analysis_options.yaml": "include: missing.yaml\n",
+	}))
+	var stdout, stderr bytes.Buffer
+	if code := runAnalyze(args, &stdout, &stderr); code != 1 ||
+		!strings.Contains(stdout.String(), " • packages/member/analysis_options.yaml:1:10 • include_file_not_found") ||
+		!strings.HasPrefix(stderr.String(), "1 issue found.") {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+	}
+}
+
+func TestAnalyzeNativeApplePluginManifest(t *testing.T) {
+	args := []string{"--no-pub"}
+	mockAnalyzeFlutter(t, append([]string{"analyze"}, args...))
+	t.Chdir(writeDiagsFixture(t, map[string]string{
+		"pubspec.yaml": "name: sheet\nflutter:\n  plugin:\n    platforms:\n      ios:\n        pluginClass: SheetPlugin\n",
+	}))
+	var stdout, stderr bytes.Buffer
+	if code := runAnalyze(args, &stdout, &stderr); code != 0 || stderr.Len() != 0 ||
+		!strings.Contains(stdout.String(), "No issues found!") {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
 	}
 }
 
@@ -394,10 +425,10 @@ func TestUnsupportedOptions(t *testing.T) {
 		}
 	}
 	for want, o := range map[string]*project.Options{
-		"lint rule always_specify_types is not ported": {Lint: true, LintRules: []string{"avoid_empty_else", "always_specify_types", "avoid_as"}},
-		"plugins":    {Plugins: []project.PluginConfig{{}}},
-		"experiment": {ExperimentFlags: []string{"macros"}},
-		"Chrome OS":  {ChromeOSManifestChecks: true},
+		"lint rule avoid_as is not ported": {Lint: true, LintRules: []string{"avoid_empty_else", "always_specify_types", "avoid_as"}},
+		"plugins":                          {Plugins: []project.PluginConfig{{}}},
+		"experiment":                       {ExperimentFlags: []string{"macros"}},
+		"Chrome OS":                        {ChromeOSManifestChecks: true},
 	} {
 		if r := unsupportedOptions(o); !strings.Contains(r, want) {
 			t.Errorf("%s: got %q", want, r)
@@ -461,7 +492,7 @@ func TestAnalyzeNamesFirstEnabledUnportedLint(t *testing.T) {
 		"main.dart":             "void main() {}",
 	}))
 	var stdout, stderr bytes.Buffer
-	want := "dartgo analyze: handing off to flutter analyze: lint rule always_specify_types is not ported\n"
+	want := "dartgo analyze: handing off to flutter analyze: lint rule avoid_as is not ported\n"
 	if code := runAnalyze(args, &stdout, &stderr); code != 77 || stdout.Len() != 0 || stderr.String() != want {
 		t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
 	}

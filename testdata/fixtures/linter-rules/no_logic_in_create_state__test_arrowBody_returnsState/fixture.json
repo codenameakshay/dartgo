@@ -1,0 +1,23 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/no_logic_in_create_state_test.dart",
+ "class": "NoLogicInCreateStateTest",
+ "test": "test_arrowBody_returnsState",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "flutter": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:no_logic_in_create_state",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ }
+}

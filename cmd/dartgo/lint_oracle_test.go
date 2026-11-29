@@ -45,7 +45,7 @@ func TestPortedLintDiagnostics(t *testing.T) {
 	appOracle := lintTestFile(t, review+"/app.oracle")
 	pub := dump("final", review+"/pub", "")
 	pubOracle := lintTestFile(t, review+"/pub.final")
-	for _, rule := range lintUnitRuleNames(t) {
+	for _, rule := range lintUnitRuleNames(t, "lint") {
 		t.Run(rule, func(t *testing.T) {
 			if dir := selected[rule]; dir != "" {
 				var fixture struct {

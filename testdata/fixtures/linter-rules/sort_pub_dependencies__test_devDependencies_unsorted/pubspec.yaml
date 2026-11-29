@@ -1,0 +1,8 @@
+name: fancy
+version: 1.1.1
+
+dev_dependencies:
+  aaa: ^0.1.1
+  flutter:
+    sdk: flutter
+  bbb: ^0.15.8

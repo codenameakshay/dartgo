@@ -46,7 +46,9 @@ func TestQuietFlutterManifest(t *testing.T) {
 		{"not a map", "- a\n", false},
 		{"non-string key", "1: a\n", false},
 		{"name not string", "name: 1\n", false},
-		{"workspace", "workspace: [a]\n", false},
+		{"workspace member without pubspec", "workspace: [a]\n", true},
+		{"workspace glob", "workspace: [packages/*]\n", false},
+		{"workspace not a list", "workspace: a\n", false},
 		{"flutter not map", "flutter: 1\n", false},
 		{"unknown key", "flutter: {foo: 1}\n", false},
 		{"disable-spm moved", "flutter: {disable-swift-package-manager: true}\n", false},
@@ -125,5 +127,72 @@ func TestQuietFlutterManifestNonUTF8(t *testing.T) {
 	}
 	if quietFlutterManifest(path) {
 		t.Fatal("non-UTF-8 pubspec must hand off")
+	}
+}
+
+func TestFlutterWorkspaceManifestPaths(t *testing.T) {
+	for _, tc := range []struct {
+		name  string
+		files map[string]string
+		link  string
+		quiet bool
+	}{
+		{
+			name: "member example manifest is parsed but its workspace is not expanded",
+			files: map[string]string{
+				"pubspec.yaml":                       "workspace: [member]\n",
+				"member/pubspec.yaml":                "name: member\n",
+				"member/example/pubspec.yaml":        "workspace: [nested]\n",
+				"member/example/nested/pubspec.yaml": "flutter: {unknown: true}\n",
+			},
+			quiet: true,
+		},
+		{
+			name: "invalid member example is rejected",
+			files: map[string]string{
+				"pubspec.yaml":                "workspace: [member]\n",
+				"member/pubspec.yaml":         "name: member\n",
+				"member/example/pubspec.yaml": "flutter: {unknown: true}\n",
+			},
+		},
+		{
+			name: "workspace is relative to project directory even with a symlinked manifest",
+			files: map[string]string{
+				"config/root.yaml":    "workspace: [member]\n",
+				"member/pubspec.yaml": "flutter: {unknown: true}\n",
+			},
+			link: "config/root.yaml",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := writeDiagsFixture(t, tc.files)
+			path := filepath.Join(root, "pubspec.yaml")
+			if tc.link != "" {
+				if err := os.Symlink(tc.link, path); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if got := quietFlutterManifest(path); got != tc.quiet {
+				t.Fatalf("quiet = %v, want %v", got, tc.quiet)
+			}
+		})
+	}
+}
+
+func TestAnalyzeValidatesExampleWithoutExpandingItsWorkspace(t *testing.T) {
+	root := writeDiagsFixture(t, map[string]string{
+		"pubspec.yaml":                "name: app\n",
+		"example/pubspec.yaml":        "workspace: [nested]\n",
+		"example/nested/pubspec.yaml": "flutter: {unknown: true}\n",
+	})
+	if got := unsupportedFlutterManifest(root); got != "" {
+		t.Fatalf("workspace in the example is not read for analyze: %s", got)
+	}
+	example := filepath.Join(root, "example", "pubspec.yaml")
+	if err := os.WriteFile(example, []byte("flutter: {unknown: true}\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if got := unsupportedFlutterManifest(root); got != example {
+		t.Fatalf("expected invalid example manifest %s, got %q", example, got)
 	}
 }

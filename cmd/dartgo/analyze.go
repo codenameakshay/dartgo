@@ -214,8 +214,10 @@ func unsupportedFlutterManifest(cwd string) string {
 		break
 	}
 	example := filepath.Join(cwd, "example", "pubspec.yaml")
-	if project.IsFile(example) && !quietFlutterManifest(example) {
-		return example
+	if project.IsFile(example) {
+		if _, ok := readQuietManifest(example); !ok {
+			return example
+		}
 	}
 	return ""
 }
