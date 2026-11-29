@@ -23,6 +23,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/codenameakshay/dartgo/internal/format"
+	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
 var (
@@ -562,11 +563,24 @@ func (r *runner) formatPaths(paths []string) {
 	// dart format would run once per short-style file; one dart format for the whole run
 	// is faster, and nothing has been written yet.
 	for _, j := range jobs {
-		if format.ShortStyle(j.fo.LanguageVersion) {
-			r.handoff = fmt.Sprintf("%s uses the short style (language version %d.%d, below 3.7), which is not ported", j.display, j.fo.LanguageVersion.Major, j.fo.LanguageVersion.Minor)
+		version := j.fo.LanguageVersion
+		if data, err := os.ReadFile(j.path); err == nil && utf8.Valid(data) {
+			scanner.ScanDirectives(data, &scanner.ScannerConfiguration{}, func(_ *scanner.Utf8BytesScanner, token *scanner.Token) {
+				v := format.Version{Major: token.Major(), Minor: token.Minor()}
+				if v.Major >= 0 && v.Minor >= 0 && v.Compare(latestVersion) <= 0 {
+					version = v
+				}
+			})
+		}
+		if format.ShortStyle(version) {
+			r.handoff = fmt.Sprintf("%s uses the short style (language version %d.%d, below 3.7), which is not ported", j.display, version.Major, version.Minor)
 			return
 		}
 	}
+	r.formatJobs(steps, jobs)
+}
+
+func (r *runner) formatJobs(steps []step, jobs []*job) {
 	next := make(chan *job)
 	workers := runtime.GOMAXPROCS(0)
 	// Let workers run ahead of slow files without retaining every result.

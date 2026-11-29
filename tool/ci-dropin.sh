@@ -7,13 +7,13 @@
 set -uo pipefail
 work=$(mktemp -d)
 if [ $# -gt 0 ]; then
-  pkg=$(cd "$1" && pwd)
+  pkg=$(cd "$1" && pwd) || exit 1
 else
   pkg=$work/dropin_app
   flutter create --no-pub -t app "$pkg" >"$work/create.log" 2>&1 ||
     { cat "$work/create.log" >&2; exit 1; }
 fi
-cd "$pkg"
+cd "$pkg" || exit 1
 flutter pub get >"$work/pub-get.log" 2>&1 ||
   { cat "$work/pub-get.log" >&2; exit 1; }
 fail=0
@@ -49,10 +49,13 @@ check() {
     dartgo test --no-pub -r expanded --file-reporter "json:$work/dg.json" >"$work/test.out" 2>"$work/test.err"; local dc=$?
     if grep -q 'dartgo.*handing' "$work/test.err"; then
       echo "FAIL $1-test: dartgo handed off: $(grep -m1 handing "$work/test.err")"; fail=1
-    elif [ "$sc" != "$dc" ] || ! diff <(dartgo test-normalize "$work/stock.json") <(dartgo test-normalize "$work/dg.json"); then
+    elif ! dartgo test-normalize "$work/stock.json" >"$work/stock.results" ||
+         ! dartgo test-normalize "$work/dg.json" >"$work/dg.results"; then
+      echo "FAIL $1-test: could not normalize test results"; fail=1
+    elif [ "$sc" != "$dc" ] || ! diff "$work/stock.results" "$work/dg.results"; then
       echo "FAIL $1-test: exit $dc, stock $sc, or results differ"; fail=1
     else
-      echo "ok   $1-test (exit $dc, $(dartgo test-normalize "$work/dg.json" | wc -l | tr -d ' ') results)"
+      echo "ok   $1-test (exit $dc, $(wc -l <"$work/dg.results" | tr -d ' ') results)"
     fi
   fi
 }

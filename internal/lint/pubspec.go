@@ -21,12 +21,12 @@ var pubspecRules = map[string]func(*project.Node, *diagnostic.Reporter){
 }
 
 // IsPubspecRule reports whether a rule visits the manifest rather than Dart code.
-func IsPubspecRule(name string) bool { return pubspecRules[name] != nil }
+func IsPubspecRule(name string) bool { return pubspecRules[strings.ToLower(name)] != nil }
 
 // Pubspec runs the enabled rules with pubspec visitors on a parsed manifest.
 func Pubspec(root *project.Node, enabled []string, report *diagnostic.Reporter) {
 	for _, name := range enabled {
-		if lint := pubspecRules[name]; lint != nil {
+		if lint := pubspecRules[strings.ToLower(name)]; lint != nil {
 			lint(root, report)
 		}
 	}
