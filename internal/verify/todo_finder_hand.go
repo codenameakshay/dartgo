@@ -5,6 +5,7 @@ import (
 	"sort"
 	"strings"
 	"unicode"
+	"unicode/utf16"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
 	. "github.com/codenameakshay/dartgo/internal/model"
@@ -22,9 +23,10 @@ func NewTodoFinder(diagnosticReporter DiagnosticReporter) TodoFinder {
 	return &todoFinder{diagnosticReporter}
 }
 
-var (
-	todoCommentNewlineAndMarker = regexp.MustCompile(`\s*\n\s*\*\s*`)
-)
+// Dart RegExp uses ECMAScript's whitespace, not Go's ASCII-only \s.
+const todoREWhitespace = `[\t-\r \x{00a0}\x{1680}\x{2000}-\x{200a}\x{2028}\x{2029}\x{202f}\x{205f}\x{3000}\x{feff}]`
+
+var todoCommentNewlineAndMarker = regexp.MustCompile(todoREWhitespace + `*\n` + todoREWhitespace + `*\*` + todoREWhitespace + "*")
 
 type lineCol struct{ line, column int }
 
@@ -53,7 +55,11 @@ func (f *todoFinder) FindIn(unit *ast.CompilationUnit) {
 	}
 }
 
-func trimRight(s string) string { return strings.TrimRightFunc(s, unicode.IsSpace) }
+func trimRight(s string) string {
+	return strings.TrimRightFunc(s, func(r rune) bool { return r == '\ufeff' || unicode.IsSpace(r) })
+}
+
+func todoStringLength(s string) int { return len(utf16.Encode([]rune(s))) }
 
 func (f *todoFinder) scrape(comment *scanner.Token, li *ast.LineInfo) *scanner.Token {
 	next := comment.Next
@@ -65,13 +71,14 @@ func (f *todoFinder) scrape(comment *scanner.Token, li *ast.LineInfo) *scanner.T
 			l := todoLocation(li, comment.Offset)
 			loc = &l
 		}
-		offset := comment.Offset + m.offset
-		column := loc.column + m.offset
-		end := offset + len(todoText)
+		matchOffset := todoStringLength(m.s[:m.offset])
+		offset := comment.Offset + matchOffset
+		column := loc.column + matchOffset
+		end := offset + todoStringLength(todoText)
 		if comment.Type == scanner.TokenTypeMultiLineComment {
 			if strings.HasSuffix(todoText, "*/") {
 				todoText = trimRight(todoText[:len(todoText)-2])
-				end = offset + len(todoText)
+				end = offset + todoStringLength(todoText)
 			}
 			todoText = todoCommentNewlineAndMarker.ReplaceAllString(todoText, " ")
 		} else {
