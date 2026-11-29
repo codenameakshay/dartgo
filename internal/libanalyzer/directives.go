@@ -15,12 +15,31 @@ func toLower(s string) string { return strings.ToLower(s) }
 
 var isGenerated = model.IsGenerated
 
+// reportLibraryDirectives follows the analyzer's depth-first directive traversal.
+func reportLibraryDirectives(lib *Library) {
+	byState := make(map[*libgraph.File]*File, len(lib.Files))
+	for _, f := range lib.Files {
+		byState[f.State] = f
+	}
+	seen := make(map[*libgraph.File]bool, len(lib.Files))
+	var visit func(*File)
+	visit = func(f *File) {
+		if f == nil || f.State == nil || seen[f.State] {
+			return
+		}
+		seen[f.State] = true
+		reportDirectiveDiagnostics(lib, f, seen, func(part *libgraph.File) {
+			visit(byState[part])
+		})
+	}
+	for _, f := range lib.Files {
+		visit(f)
+	}
+}
+
 // reportDirectiveDiagnostics is the reporting of LibraryAnalyzer._resolveDirectives:
 // the URI errors of the file's imports, exports, parts and the library's doc imports.
-func reportDirectiveDiagnostics(lib *Library, f *File) {
-	if f.State == nil {
-		return
-	}
+func reportDirectiveDiagnostics(lib *Library, f *File, seen map[*libgraph.File]bool, visit func(*libgraph.File)) {
 	r := f.Reporter
 	var imports, exports, parts int
 	for _, directive := range f.Unit.Directives().Slice() {
@@ -37,7 +56,7 @@ func reportDirectiveDiagnostics(lib *Library, f *File) {
 			imports++
 		case *ast.PartDirective:
 			if parts < len(f.State.Parts) {
-				reportPart(lib, f, d, f.State.Parts[parts], parts)
+				reportPart(lib, f, d, f.State.Parts[parts], parts, seen, visit)
 			}
 			parts++
 		}
@@ -131,7 +150,7 @@ func reportExport(r *diagnostic.Reporter, d *ast.ExportDirective, state *libgrap
 }
 
 // reportPart is the reporting of _resolvePartDirective.
-func reportPart(lib *Library, f *File, d *ast.PartDirective, state *libgraph.DirectiveState, index int) {
+func reportPart(lib *Library, f *File, d *ast.PartDirective, state *libgraph.DirectiveState, index int, seen map[*libgraph.File]bool, visit func(*libgraph.File)) {
 	r := f.Reporter
 	u := state.SelectedURI()
 	at := d.Uri()
@@ -158,12 +177,6 @@ func reportPart(lib *Library, f *File, d *ast.PartDirective, state *libgraph.Dir
 		r.Report(code.WithArguments()(included.URIString()).At(at))
 		return
 	}
-	// _libraryFiles: the files parsed so far, in the analyzer's depth-first order.
-	seen, _ := lib.Data["libanalyzer.parsed"].(map[*libgraph.File]bool)
-	if seen == nil {
-		seen = map[*libgraph.File]bool{lib.Files[0].State: true}
-		lib.Data["libanalyzer.parsed"] = seen
-	}
 	if seen[included] {
 		r.Report(diagnostic.DuplicatePart.WithArguments()(included.URIString()).At(at))
 		return
@@ -173,7 +186,7 @@ func reportPart(lib *Library, f *File, d *ast.PartDirective, state *libgraph.Dir
 		return
 	}
 	if _, ok := f.Fragment.Parts()[index].Uri().(model.DirectiveUriWithUnitImpl); ok {
-		seen[included] = true
+		visit(included)
 		return
 	}
 	switch included.Kind {

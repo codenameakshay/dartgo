@@ -179,9 +179,7 @@ func Analyze(lib *Library, resolve Resolve) (map[*File][]*diagnostic.Diagnostic,
 			}
 		}
 	}
-	for _, f := range lib.Files {
-		reportDirectiveDiagnostics(lib, f)
-	}
+	reportLibraryDirectives(lib)
 	listeners := make([]*diagnostic.Listener, len(lib.Files))
 	for i, f := range lib.Files {
 		listeners[i] = f.Reporter.Listener
