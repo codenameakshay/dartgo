@@ -176,7 +176,7 @@ func lambdaCompatibleTypes(ts model.TypeSystem, invocation model.DartType, wrapp
 			if p.IsRequired() {
 				return false
 			}
-		} else if !ts.IsAssignableTo(p.Type(), match.Type(), false) {
+		} else if p.IsRequired() != match.IsRequired() || !ts.IsAssignableTo(p.Type(), match.Type(), false) {
 			return false
 		}
 	}

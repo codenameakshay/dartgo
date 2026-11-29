@@ -51,7 +51,7 @@ func init() {
 	define(codeUnnecessaryNullChecks.Name, func(r *registry) {
 		on(r, func(c *context, n *ast.PostfixExpression) {
 			if n.Operator().Lexeme() == "!" && c.library.Element != nil {
-				if t := nullCheckExpectedType(n); t != nil && c.library.Element.TypeSystem().IsNullable(t) {
+				if t := nullCheckExpectedType(n, false); t != nil && c.library.Element.TypeSystem().IsNullable(t) {
 					c.report(codeUnnecessaryNullChecks, n.Operator())
 				}
 			}
