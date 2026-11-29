@@ -1,0 +1,98 @@
+package main
+
+import (
+	"cmp"
+	"io"
+	"slices"
+	"strconv"
+	"strings"
+
+	"github.com/codenameakshay/dartgo/internal/diagnostic"
+	"github.com/codenameakshay/dartgo/internal/project"
+)
+
+// finalItem is flutter_tools' AnalysisError: one line of `flutter analyze`.
+type finalItem struct {
+	file          string
+	line, column  int
+	severity      diagnostic.Severity
+	message, code string
+}
+
+func severityLevel(s diagnostic.Severity) int {
+	switch s {
+	case diagnostic.SeverityError:
+		return 0
+	case diagnostic.SeverityWarning:
+		return 1
+	}
+	return 2
+}
+
+// finalItems applies the analysis options' `errors:` processors to a file's
+// diagnostics and drops TODOs and ignored codes, as the oracle's runFinal does.
+func finalItems(r *diagsFile, rel string) []finalItem {
+	var out []finalItem
+	for _, d := range r.diagnostics {
+		if d.Code.Type == diagnostic.TypeTodo {
+			continue
+		}
+		severity := d.Code.Severity()
+		name := strings.ToLower(d.Code.Name)
+		if r.options != nil {
+			if i := slices.IndexFunc(r.options.ErrorProcessors, func(p project.ErrorProc) bool { return p.Code == name }); i >= 0 {
+				switch r.options.ErrorProcessors[i].Severity {
+				case "":
+					continue
+				case "error":
+					severity = diagnostic.SeverityError
+				case "warning":
+					severity = diagnostic.SeverityWarning
+				case "info":
+					severity = diagnostic.SeverityInfo
+				}
+			}
+		}
+		line, column := lineColumn(r.lineStarts, d.Offset)
+		out = append(out, finalItem{rel, line, column, severity, d.Message, name})
+	}
+	return out
+}
+
+// lineColumn is LineInfo.getLocation.
+func lineColumn(starts []int, offset int) (int, int) {
+	i, found := slices.BinarySearch(starts, offset)
+	if !found {
+		i--
+	}
+	if i < 0 {
+		return 1, offset + 1
+	}
+	return i + 1, offset - starts[i] + 1
+}
+
+func writeFinal(w io.Writer, items []finalItem) error {
+	slices.SortStableFunc(items, func(a, b finalItem) int {
+		return cmp.Or(strings.Compare(a.file, b.file), cmp.Compare(a.line, b.line), cmp.Compare(a.column, b.column),
+			cmp.Compare(severityLevel(b.severity), severityLevel(a.severity)), strings.Compare(a.message, b.message))
+	})
+	var b strings.Builder
+	for _, e := range items {
+		name := map[diagnostic.Severity]string{diagnostic.SeverityError: "error", diagnostic.SeverityWarning: "warning"}[e.severity]
+		if name == "" {
+			name = "info"
+		}
+		fragment := strings.TrimSuffix(strings.ReplaceAll(e.message, "\n", " "), ".")
+		b.WriteString(strings.Repeat(" ", 7-len(name)) + name + " • " + fragment + " • " + e.file + ":" + strconv.Itoa(e.line) + ":" + strconv.Itoa(e.column) + " • " + e.code + "\n")
+	}
+	switch len(items) {
+	case 0:
+		b.WriteString("No issues found!\n")
+	case 1:
+		b.WriteString("\n1 issue found.\n")
+	default:
+		b.WriteString("\n" + strconv.Itoa(len(items)) + " issues found.\n")
+	}
+	_, err := io.WriteString(w, b.String())
+	return err
+}

@@ -27,6 +27,12 @@ func run() int {
 	if len(args) > 0 && args[0] == "elements" {
 		return elementsMain(args[1:])
 	}
+	if len(args) > 0 && args[0] == "diags" {
+		return diagsMain(args[1:])
+	}
+	if len(args) > 0 && args[0] == "consts" {
+		return constsMain(args[1:])
+	}
 	if len(args) > 0 && args[0] == "resolved" {
 		return resolvedMain(args[1:])
 	}
