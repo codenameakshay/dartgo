@@ -17,8 +17,6 @@ import (
 	"unicode/utf8"
 
 	"github.com/codenameakshay/dartgo/internal/formatcli"
-	"github.com/codenameakshay/dartgo/internal/libgraph"
-	"github.com/codenameakshay/dartgo/internal/link"
 	"github.com/codenameakshay/dartgo/internal/lint"
 	"github.com/codenameakshay/dartgo/internal/project"
 	"github.com/codenameakshay/dartgo/internal/testcli"
@@ -441,16 +439,21 @@ func hasFixData(root string) bool {
 	return containsYAML(filepath.Join(lib, "fix_data"))
 }
 
+// analyzeContext analyzes one context root. Tests replace it to simulate failures.
+var analyzeContext = func(s *diagsSession, dr diagsRoot) (map[string]*diagsFile, error) {
+	return s.analyze(dr, os.Stderr)
+}
+
 // analyzeRoots keeps absolute paths so callers can sort before relativizing.
 func analyzeRoots(roots []diagsRoot) ([]finalItem, error) {
 	var items []finalItem
-	shared := link.NewShared()
+	session := newDiagsSession()
 	for _, dr := range roots {
 		items = append(items, yamlFinalItems(dr, func(path string) string { return path })...)
 		if len(dr.analyzed) == 0 {
 			continue
 		}
-		results, err := diagsGraph(shared, libgraph.New(dr.ctx), dr.analyzed)
+		results, err := analyzeContext(session, dr)
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", dr.cr.Root, err)
 		}

@@ -43,8 +43,9 @@ class UnitSpec {
   final bool nullAwareElements;
   /// Compare values of other units' classes with rtEquals (their operator == may be overridden in a subclass).
   final bool foreignEquality;
+  final Set<String> atomicFields;
 
-  UnitSpec(this.name, this.package, this.root, this.files, this.typeMap, this.imports, this.skip, this.install, this.outDir, this.stubsFile, this.erase, this.dry, [this.noop = const {}, this.inline = const {}, this.hand = const {}, this.suiteBase, this.extraFields = const {}, this.typed = const {}, this.nullAwareElements = false, this.foreignEquality = false]);
+  UnitSpec(this.name, this.package, this.root, this.files, this.typeMap, this.imports, this.skip, this.install, this.outDir, this.stubsFile, this.erase, this.dry, [this.noop = const {}, this.inline = const {}, this.hand = const {}, this.suiteBase, this.extraFields = const {}, this.typed = const {}, this.nullAwareElements = false, this.foreignEquality = false, this.atomicFields = const {}]);
 
   UnitSpec.fixture(String path)
       : this('fixture', 'fixture', '', [SrcFile(path, null, null)], {}, {}, {}, null, '', null, {}, false, {}, {}, {}, null, {}, {}, true);
@@ -88,6 +89,7 @@ class UnitSpec {
       {...?(j['typed'] as List?)?.cast<String>()},
       j['nullAwareElements'] == true,
       j['foreignEquality'] == true,
+      {...?(j['atomicFields'] as List?)?.cast<String>()},
     );
   }
 }

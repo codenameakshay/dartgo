@@ -67,6 +67,40 @@ func TestDiscoverMissingContent(t *testing.T) {
 	}
 }
 
+func TestSourceCacheSharesSnapshotAcrossGraphs(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "a.dart")
+	missing := filepath.Join(dir, "missing.dart")
+	write := func(path, text string) {
+		t.Helper()
+		if err := os.WriteFile(path, []byte(text), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write(path, "\ufefflibrary first;")
+	ctx := NewContext(project.Locate(dir)[0], "", nil)
+	cache := new(SourceCache)
+	g := NewWithSources(ctx, cache)
+	g.Discover([]string{path, missing})
+	first := g.Add(path)
+	write(path, "library second;")
+	write(missing, "library restored;")
+	g = NewWithSources(ctx, cache)
+	g.Discover([]string{path, missing})
+	second := g.Add(path)
+	if text, cached := second.SourceText(); !cached || text != "library first;" || first.Hash != second.Hash || second.LibraryNameOrEmpty() != "first" {
+		t.Fatalf("second graph did not reuse the first snapshot: %q, %v", text, cached)
+	}
+	if g.Add(missing).Exists {
+		t.Fatal("second graph did not reuse the failed read")
+	}
+	g = NewWithSources(ctx, new(SourceCache))
+	g.Discover([]string{path, missing})
+	if text, _ := g.Add(path).SourceText(); text != "library second;" || !g.Add(missing).Exists {
+		t.Fatalf("fresh run did not read the new files: %q", text)
+	}
+}
+
 func TestDiscoverKeepsOneSnapshotPerFile(t *testing.T) {
 	dir := t.TempDir()
 	file := filepath.Join(dir, "changing.dart")

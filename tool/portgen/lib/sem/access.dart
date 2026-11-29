@@ -246,7 +246,7 @@ extension SemAccess on Sem {
     }
     if (el is MethodElement) return '$embedded.${member(name)}';
     final v = variableOf(el);
-    if (v is FieldElement && !isExplicitAccessor(el)) return '$embedded.${field(name)}';
+    if (v is FieldElement && !isExplicitAccessor(el)) return fieldRead(v, '$embedded.${field(name)}');
     return '$embedded.${member(name)}()';
   }
 
@@ -261,6 +261,10 @@ extension SemAccess on Sem {
   }
 
   bool isExplicitAccessor(Element el) => el is PropertyAccessorElement && !el.isOriginVariable;
+
+  bool atomicField(Element? f) => f is FieldElement && spec.atomicFields.contains('${f.enclosingElement.name}.${f.name}');
+  String fieldRead(Element? f, String place) => atomicField(f) ? '$place.Load()' : place;
+  String fieldWrite(Element? f, String place, String value) => atomicField(f) ? '$place.Store($value)' : '$place = $value';
 
   /// A read of an instance member: field, getter or method tear-off.
   String memberRead(String target, Element? el, String idName, DartType? targetType, {DartType? actual, bool implicitThis = false, Expression? node}) {
@@ -311,7 +315,7 @@ extension SemAccess on Sem {
       if (isMethod) return '$target.${member(name)}';
       final sg = el is PropertyAccessorElement ? apiOf(el).returnType : null;
       final direct = implicitThis && curClass != null && target == thisRef() && v is FieldElement && !isExplicitAccessor(el) && !(v.isAbstract) && embeds(curClass!, owner);
-      if (direct) return promote('$thisName.${field(name)}', v.type, actual);
+      if (direct) return promote(fieldRead(v, '$thisName.${field(name)}'), v.type, actual);
       if (el is GetterElement && isTyped(el)) return promote('$target.${member(name)}Typed()', el.returnType, actual);
       var s = '$target.${member(name)}()';
       if (el is PropertyAccessorElement) return promote(s, sg, actual);
@@ -544,6 +548,7 @@ extension SemAccess on Sem {
       final c = curClass;
       if (c != null && isField && owner is InterfaceElement && embeds(c, owner) && !v.isAbstract && c is! EnumElement) {
         final n = '$thisName.${field(name)}';
+        if (atomicField(v)) return Place(fieldRead(v, n), (x) => fieldWrite(v, n, x), wt, simple: true);
         final lazy = lazyFields.contains('${keyOf(owner)}.$name');
         final done = '$thisName.lzd_${field(name).substring(2)}';
         return Place(n, (x) => lazy ? '$done.Store(false)\n$n = ${storeList(v, x)}' : '$n = ${storeList(v, x)}', wt, simple: true, lockOwner: typeName(owner.name!));

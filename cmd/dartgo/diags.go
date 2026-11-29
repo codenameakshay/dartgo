@@ -16,7 +16,6 @@ import (
 
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	"github.com/codenameakshay/dartgo/internal/libgraph"
-	"github.com/codenameakshay/dartgo/internal/link"
 	"github.com/codenameakshay/dartgo/internal/project"
 )
 
@@ -27,9 +26,6 @@ type diagsFile struct {
 	lineStarts  []int
 	options     *project.Options
 }
-
-// diagsGraph analyzes the libraries of the analyzed files of g. diags_analyze.go sets it.
-var diagsGraph func(shared *link.Shared, g *libgraph.Graph, analyzed []string) (map[string]*diagsFile, error)
 
 // diagsMain is oracle/bin/diags.dart: `hash <root>` prints one line per analyzed file
 // (path, line count, sha256 of its dump), `dump <file-or-dir>` prints the dumps, and
@@ -81,7 +77,7 @@ func diagsMain(args []string) int {
 }
 
 func runDiags(w io.Writer, mode, target, sdk string, declared map[string]string, only string) error {
-	shared := link.NewShared()
+	session := newDiagsSession()
 	root, isFile, err := elementsRoot(target)
 	if err != nil {
 		return err
@@ -107,14 +103,17 @@ func runDiags(w io.Writer, mode, target, sdk string, declared map[string]string,
 	}
 	var final []finalItem
 	var failures []error
-	for _, dr := range locateDiags(root, onlyPath, sdk, declared, mode == "final") {
+	loaded := diagsPhase(os.Stderr, "contexts", root)
+	roots := locateDiags(root, onlyPath, sdk, declared, mode == "final")
+	loaded()
+	for _, dr := range roots {
 		if mode == "final" {
 			final = append(final, yamlFinalItems(dr, rel)...)
 		}
 		if len(dr.analyzed) == 0 {
 			continue
 		}
-		results, graphErr := diagsGraph(shared, libgraph.New(dr.ctx), dr.analyzed)
+		results, graphErr := session.analyze(dr, os.Stderr)
 		if graphErr != nil {
 			failures = append(failures, fmt.Errorf("%s: %w", dr.cr.Root, graphErr))
 		}
