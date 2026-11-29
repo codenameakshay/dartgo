@@ -171,6 +171,17 @@ func TestPubGetNeeded(t *testing.T) {
 	if !pubGetNeeded(root, "3.1.0") {
 		t.Fatal("a pubspec newer than the lockfile must run pub get")
 	}
+	// Times within one millisecond are equal to dart:io, so flutter runs pub get.
+	write("pubspec.yaml", "name: x\n", -100)
+	base := fileTime(-50).Truncate(time.Millisecond)
+	for rel, at := range map[string]time.Time{"pubspec.yaml": base.Add(100 * time.Microsecond), "pubspec.lock": base.Add(900 * time.Microsecond), ".dart_tool/package_config.json": base.Add(900 * time.Microsecond)} {
+		if err := os.Chtimes(filepath.Join(root, rel), at, at); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if !pubGetNeeded(root, "3.1.0") {
+		t.Fatal("a lockfile in the same millisecond as the pubspec must run pub get")
+	}
 	write(".dart_tool/package_config.json", `{"generator":"melos","packages":[]}`, -200)
 	if pubGetNeeded(root, "3.1.0") {
 		t.Fatal("a package config from another generator must be left alone")

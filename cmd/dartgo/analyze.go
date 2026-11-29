@@ -1,0 +1,243 @@
+package main
+
+import (
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"os"
+	"os/exec"
+	"os/signal"
+	"path/filepath"
+	"strconv"
+	"strings"
+	"syscall"
+	"time"
+
+	"github.com/codenameakshay/dartgo/internal/formatcli"
+	"github.com/codenameakshay/dartgo/internal/libgraph"
+	"github.com/codenameakshay/dartgo/internal/link"
+	"github.com/codenameakshay/dartgo/internal/project"
+	"github.com/codenameakshay/dartgo/internal/testcli"
+	"github.com/codenameakshay/dartgo/internal/testrunner"
+)
+
+// analyzeMain is `flutter analyze` on one directory or file: the same stdout, stderr
+// and exit code. What it does not reproduce goes to the real `flutter analyze`, after
+// one line on stderr that says why.
+func analyzeMain(args []string) int { return runAnalyze(args, os.Stdout, os.Stderr) }
+
+// execFlutter replaces this process with flutter. Tests swap it out.
+var execFlutter = func(path string, argv []string) int {
+	err := syscall.Exec(path, argv, os.Environ())
+	fmt.Fprintln(os.Stderr, "dartgo analyze:", err)
+	return 2
+}
+
+func analyzeHandOff(args []string, reason string, stderr io.Writer) int {
+	fmt.Fprintf(stderr, "dartgo analyze: handing off to flutter analyze: %s\n", reason)
+	bin := testcli.FlutterBinary()
+	if bin == "" {
+		fmt.Fprintln(stderr, "dartgo analyze: flutter not found: set FLUTTER_ROOT or put flutter on PATH")
+		return 2
+	}
+	return execFlutter(bin, append([]string{bin, "analyze"}, args...))
+}
+
+type analyzeConfig struct {
+	pub, currentPackage, congratulate, preamble, fatalInfos, fatalWarnings bool
+	paths                                                                  []string
+}
+
+// parseAnalyze reads the flags of `flutter analyze` that dartgo reproduces. Any other
+// option gives a hand-off reason.
+func parseAnalyze(args []string) (analyzeConfig, string) {
+	c := analyzeConfig{pub: true, currentPackage: true, congratulate: true, preamble: true, fatalInfos: true, fatalWarnings: true}
+	flags := map[string]*bool{
+		"pub": &c.pub, "current-package": &c.currentPackage, "congratulate": &c.congratulate,
+		"preamble": &c.preamble, "fatal-infos": &c.fatalInfos, "fatal-warnings": &c.fatalWarnings,
+	}
+	rest := false
+	for _, a := range args {
+		if rest || a == "-" || !strings.HasPrefix(a, "-") {
+			c.paths = append(c.paths, a)
+			continue
+		}
+		if a == "--" {
+			rest = true
+			continue
+		}
+		name, long := strings.CutPrefix(a, "--")
+		if p := flags[name]; long && p != nil {
+			*p = true
+			continue
+		}
+		if n, neg := strings.CutPrefix(name, "no-"); long && neg && flags[n] != nil {
+			*flags[n] = false
+			continue
+		}
+		return c, "option " + a + " is not reproduced"
+	}
+	switch {
+	case len(c.paths) > 1:
+		return c, "more than one path"
+	case len(c.paths) == 0 && !c.currentPackage:
+		return c, "nothing to analyze"
+	}
+	return c, ""
+}
+
+// unsupportedOptions says why the analysis options o need the real analyzer.
+func unsupportedOptions(o *project.Options) string {
+	switch {
+	case o == nil:
+		return ""
+	case len(o.LintRules) > 0:
+		return "lint rules are enabled and lints are not ported yet"
+	case len(o.Plugins) > 0:
+		return "analyzer plugins are configured"
+	case len(o.ExperimentFlags) > 0:
+		return "language experiments are enabled"
+	}
+	return ""
+}
+
+func runAnalyze(args []string, stdout, stderr io.Writer) int {
+	cfg, reason := parseAnalyze(args)
+	if reason != "" {
+		return analyzeHandOff(args, reason, stderr)
+	}
+	cwd, err := os.Getwd()
+	if err != nil {
+		return analyzeHandOff(args, err.Error(), stderr)
+	}
+	item := cwd
+	if len(cfg.paths) == 1 {
+		if item, err = filepath.Abs(cfg.paths[0]); err != nil {
+			return analyzeHandOff(args, err.Error(), stderr)
+		}
+		if _, err := os.Stat(item); err != nil {
+			return analyzeHandOff(args, "path does not exist", stderr)
+		}
+	}
+	env, err := testrunner.FindEnv()
+	if err != nil {
+		return analyzeHandOff(args, err.Error(), stderr)
+	}
+	sdk := filepath.Join(env.FlutterRoot, "bin", "cache", "dart-sdk")
+	if v, _ := os.ReadFile(filepath.Join(sdk, "version")); strings.TrimSpace(string(v)) != formatcli.DartSDKVersion {
+		return analyzeHandOff(args, "the Dart SDK is not "+formatcli.DartSDKVersion, stderr)
+	}
+	if cfg.pub && cfg.currentPackage && project.IsFile(filepath.Join(cwd, "pubspec.yaml")) {
+		version, _ := env.Version["frameworkVersion"].(string)
+		if testcli.PubGetNeeded(cwd, version) {
+			ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+			err := testcli.PubGet(ctx, filepath.Join(env.FlutterRoot, "bin", "flutter"), cwd, stdout, stderr)
+			stop()
+			if err != nil {
+				var exit *exec.ExitError
+				if errors.As(err, &exit) && exit.ExitCode() > 0 {
+					return exit.ExitCode()
+				}
+				return analyzeHandOff(args, "flutter pub get failed", stderr)
+			}
+		}
+	}
+	root, isFile, err := elementsRoot(item)
+	if err != nil {
+		return analyzeHandOff(args, err.Error(), stderr)
+	}
+	onlyPath := ""
+	if isFile {
+		onlyPath = item
+	}
+	roots := locateDiags(root, onlyPath, sdk, nil)
+	legacy := false
+	seen := map[*project.Options]bool{}
+	for _, dr := range roots {
+		for _, path := range dr.analyzed {
+			o := dr.ctx.OptionsFor(path)
+			if seen[o] {
+				continue
+			}
+			seen[o] = true
+			if reason := unsupportedOptions(o); reason != "" {
+				return analyzeHandOff(args, reason, stderr)
+			}
+			legacy = legacy || (o != nil && len(o.LegacyPlugins) > 0)
+		}
+	}
+	if legacy {
+		fmt.Fprintln(stderr, "dartgo analyze: legacy analyzer plugins are not run; flutter analyze does not report them either")
+	}
+	// ponytail: pubspec.yaml and analysis_options.yaml diagnostics are not computed yet.
+
+	start := time.Now()
+	if cfg.preamble {
+		fmt.Fprintf(stdout, "%-59s     ", "Analyzing "+filepath.Base(item)+"...")
+	}
+	items, err := analyzeRoots(roots, cwd)
+	if cfg.preamble {
+		fmt.Fprintln(stdout)
+	}
+	if err != nil {
+		return analyzeHandOff(args, "dartgo failed: "+err.Error(), stderr)
+	}
+	seconds := strconv.FormatFloat(time.Since(start).Seconds(), 'f', 1, 64)
+	sortFinal(items)
+	if len(items) > 0 && cfg.preamble {
+		fmt.Fprintln(stdout)
+	}
+	var b strings.Builder
+	for _, e := range items {
+		b.WriteString(finalLine(e))
+	}
+	io.WriteString(stdout, b.String())
+	if len(items) == 0 {
+		if cfg.congratulate {
+			fmt.Fprintf(stdout, "No issues found! (ran in %ss)\n", seconds)
+		}
+		return 0
+	}
+	noun := "issues"
+	if len(items) == 1 {
+		noun = "issue"
+	}
+	fmt.Fprintln(stdout)
+	fmt.Fprintf(stderr, "%d %s found. (ran in %ss)\n", len(items), noun, seconds)
+	for _, e := range items {
+		if severityLevel(e.severity) == 0 || (severityLevel(e.severity) == 1 && cfg.fatalWarnings) || (severityLevel(e.severity) == 2 && cfg.fatalInfos) {
+			return 1
+		}
+	}
+	return 0
+}
+
+// analyzeRoots analyzes each context and returns its diagnostics as `flutter analyze`
+// lists them, with paths relative to cwd.
+func analyzeRoots(roots []diagsRoot, cwd string) (items []finalItem, err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			err = fmt.Errorf("panic: %v", r)
+		}
+	}()
+	shared := link.NewShared()
+	for _, dr := range roots {
+		results, err := diagsGraph(shared, libgraph.New(dr.ctx), dr.analyzed)
+		if err != nil {
+			return nil, fmt.Errorf("%s: %w", dr.cr.Root, err)
+		}
+		for _, path := range dr.analyzed {
+			r := results[path]
+			if r == nil {
+				continue
+			}
+			rel, err := filepath.Rel(cwd, path)
+			if err != nil {
+				rel = path
+			}
+			items = append(items, finalItems(r, rel)...)
+		}
+	}
+	return items, nil
+}
