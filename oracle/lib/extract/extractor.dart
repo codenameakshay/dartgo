@@ -89,6 +89,8 @@ class ClassInfo {
   bool addMeta = false;
   bool addFlutter = false;
   List<Statement> setUp = [];
+  final Map<String, Object?> constants = {};
+  MethodDeclaration? testVersion;
   bool strictCasts = false;
   ClassInfo(this.name);
 }
@@ -133,7 +135,9 @@ class Interpreter {
   final Map<String, Object?> env = {};
   final Map<int, ExpectedContext> contexts = {};
 
-  Interpreter(this.fx, this.cls, this.mode);
+  Interpreter(this.fx, this.cls, this.mode) {
+    env.addAll(cls.constants);
+  }
 
   static String normalize(String path) => p.posix.normalize(path);
 
@@ -220,6 +224,8 @@ class Interpreter {
           return packageRoot;
         case 'testPackageLibPath':
           return '$packageRoot/lib';
+        case 'testPackagePubspecPath':
+          if (mode == 'lint') return '$packageRoot/pubspec.yaml';
         case 'workspaceRootPath':
           return '/home';
         case 'testFile':
@@ -479,6 +485,19 @@ class Interpreter {
       return null;
     }
     switch (name) {
+      case 'testVersion':
+        final helper = cls.testVersion;
+        if (helper == null || helper.body is! BlockFunctionBody) {
+          throw Skip('unsupported call testVersion');
+        }
+        final version = eval(args.first);
+        final problem = eval(args.last);
+        env['version'] = version;
+        env['isProblem'] = problem;
+        for (final statement in (helper.body as BlockFunctionBody).block.statements) {
+          exec(statement);
+        }
+        return null;
       case 'newFile':
         return _newFile(args);
       case 'addTestFile':
@@ -588,6 +607,12 @@ class Interpreter {
       case 'assertDiagnostics':
         _lint('lib/test.dart', _code(eval(args[0])), _expectedList(args[1], 'lib/test.dart'));
         return null;
+      case 'assertNoPubspecDiagnostics':
+      case 'assertPubspecDiagnostics':
+        const manifest = 'pubspec.yaml';
+        _lint(manifest, _code(eval(args[0])), name == 'assertNoPubspecDiagnostics'
+            ? const [] : _expectedList(args[1], manifest));
+        return null;
       case 'assertDiagnosticsInBinFromMarkup':
         _lintMarkup('bin/bin.dart', _code(eval(args[0])));
         return null;
@@ -683,7 +708,12 @@ class Interpreter {
     final e = node is Argument ? node.argumentExpression : node as Expression;
     if (e is! ListLiteral) throw Skip('expected diagnostics are not a list literal');
     final out = <Expected>[];
-    for (final el in e.elements) {
+    for (var el in e.elements) {
+      if (el is IfElement) {
+        final selected = eval(el.expression) == true ? el.thenElement : el.elseElement;
+        if (selected == null) continue;
+        el = selected;
+      }
       if (el is! MethodInvocation) throw Skip('expected diagnostic element');
       final n = el.methodName.name;
       final args = el.argumentList.arguments;

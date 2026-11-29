@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/secure_pubspec_urls_test.dart",
+ "class": "SecurePubspecUrlsTest",
+ "test": "test_issueTracker_insecure",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:secure_pubspec_urls",
+  "checkedFiles": [
+   "pubspec.yaml"
+  ],
+  "expected": {
+   "pubspec.yaml": [
+    {
+     "offset": 61,
+     "length": 41,
+     "code": "lint.secure_pubspec_urls"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,1 @@
+@Deprecated('Please stop using this before it explodes!') foo() {}

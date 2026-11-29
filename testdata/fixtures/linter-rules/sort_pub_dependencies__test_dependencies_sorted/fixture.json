@@ -1,0 +1,22 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/sort_pub_dependencies_test.dart",
+ "class": "SortPubDependenciesTest",
+ "test": "test_dependencies_sorted",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:sort_pub_dependencies",
+  "checkedFiles": [
+   "pubspec.yaml"
+  ],
+  "expected": {}
+ }
+}
