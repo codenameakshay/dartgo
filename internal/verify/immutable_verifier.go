@@ -33,7 +33,7 @@ func NewImmutableVerifier(diagnosticReporter vReporter) ImmutableVerifier {
 }
 
 func (this *immutableVerifierObj) CheckDeclaration(node CompilationUnitMember, nameToken ASTToken) {
-	var element InterfaceElement = node.DeclaredFragment().Element().(InterfaceElement)
+	var element InterfaceElement = nodeDeclaredFragment(node).Element().(InterfaceElement)
 	if !ImmutableVerifier__isOrInheritsImmutable(element, rtSetFromGo(make(map[InterfaceElement]struct{}))) {
 		return
 	}

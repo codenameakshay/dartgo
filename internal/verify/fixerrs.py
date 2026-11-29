@@ -36,6 +36,14 @@ def skip_assert(rest):
 
 def fix_line(line, col, rule, x, typ=None):
     i = col - 1
+    if rule == 'nodefunc':
+        # x.M(args) -> nodeM(x, args): a member of the analyzer's AST that hand_node.go supplies
+        recv, m = x.rsplit('.', 1)
+        j = line.find(x + '(')
+        if j < 0:
+            return None
+        rest = line[j + len(x) + 1:]
+        return line[:j] + 'node' + m + '(' + recv + ('' if rest.startswith(')') else ', ') + rest
     if rule == 'novalue':
         i = line.find(x)
         if i < 0:
@@ -87,6 +95,7 @@ RULES = [
 
 
 ONLY = set(sys.argv[1:])
+NODE_FUNCS = set(re.findall(r'^func node(\w+)\(', open(os.path.join(ROOT, 'hand_node.go')).read(), re.M))
 
 
 def main():
@@ -94,6 +103,10 @@ def main():
         out = build()
         edits = {}
         for ln in out.splitlines():
+            mn = re.match(r'(?:internal/verify/)?([A-Za-z_]+\.go):(\d+):(\d+): (\S+) undefined \(type .* has no field or method (\w+)\)$', ln)
+            if mn and mn.group(5) in NODE_FUNCS and mn.group(4).endswith('.' + mn.group(5)):
+                edits.setdefault(mn.group(1), []).append((int(mn.group(2)), int(mn.group(3)), 'nodefunc', mn.group(4), None))
+                continue
             m = re.match(r'(?:internal/verify/)?([A-Za-z_]+\.go):(\d+):(\d+): (.*)', ln)
             if not m:
                 continue

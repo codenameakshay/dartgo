@@ -167,8 +167,8 @@ func (this *annotationVerifierObj) _checkAwaitNotRequired(node ASTAnnotation) {
 							{
 								_s6 := parent
 								_ = _s6
-								if rtIs[GenericTypeAlias](_s6) && _s6.(GenericTypeAlias).FunctionType() != nil {
-									var type_ GenericFunctionType = _s6.(GenericTypeAlias).FunctionType()
+								if rtIs[GenericTypeAlias](_s6) && nodeFunctionType(_s6.(GenericTypeAlias)) != nil {
+									var type_ GenericFunctionType = nodeFunctionType(_s6.(GenericTypeAlias))
 									checkType(func() DartType {
 										if _t7 := type_.ReturnType(); _t7 != nil {
 											return _t7.Type()
@@ -460,7 +460,7 @@ func (this *annotationVerifierObj) _checkInternal(node ASTAnnotation) {
 	var parentElement Element = func() Element {
 		if _t27 := func() Fragment {
 			if _t28 := rtTryCast[Declaration](parent); _t28 != nil {
-				return _t28.DeclaredFragment()
+				return nodeDeclaredFragment(_t28)
 			}
 			return nil
 		}(); _t27 != nil {
@@ -682,7 +682,7 @@ func (this *annotationVerifierObj) _checkUseResult(node ASTAnnotation, element E
 					return rtPtr(undefinedParameter.(SimpleStringLiteral).Value())
 				}
 				return func() *string {
-					if _t43 := undefinedParameter.CorrespondingParameter(); _t43 != nil {
+					if _t43 := nodeCorrespondingParameter(undefinedParameter); _t43 != nil {
 						return _t43.Name()
 					}
 					return nil
@@ -743,7 +743,7 @@ func (this *annotationVerifierObj) _checkVisibility(node ASTAnnotation, element 
 			}()
 		} else {
 			declaredElement = func() Element {
-				if _t47 := parent.(Declaration).DeclaredFragment(); _t47 != nil {
+				if _t47 := nodeDeclaredFragment(parent.(Declaration)); _t47 != nil {
 					return _t47.Element()
 				}
 				return nil
@@ -989,7 +989,7 @@ func (this *annotationVerifierObj) _targetElements(target ASTAstNode) []Element 
 		}()
 	case Declaration:
 		_ = tsv
-		var declaredFragment Fragment = tsv.DeclaredFragment()
+		var declaredFragment Fragment = nodeDeclaredFragment(tsv)
 		_ = declaredFragment
 		return func() []Element {
 			var _l66 []Element

@@ -91,7 +91,7 @@ func (this *deprecatedFunctionalityVerifierObj) ClassTypeAlias(node ClassTypeAli
 }
 
 func (this *deprecatedFunctionalityVerifierObj) ConstructorDeclaration(node ConstructorDeclaration) {
-	this.self._checkForDeprecatedOptionalSuperParameters(node.ErrorRange(), node.Initializers().Slice(), node.Parameters(), func() ConstructorElement {
+	this.self._checkForDeprecatedOptionalSuperParameters(nodeErrorRange(node), node.Initializers().Slice(), node.Parameters(), func() ConstructorElement {
 		if _t156 := func() ConstructorElement {
 			if _t157 := rtAsNil[ConstructorFragment](node.DeclaredFragment()); _t157 != nil {
 				return _t157.Element().(ConstructorElement)
@@ -192,7 +192,7 @@ func (this *deprecatedFunctionalityVerifierObj) MixinDeclaration(node MixinDecla
 }
 
 func (this *deprecatedFunctionalityVerifierObj) PrimaryConstructorDeclaration(node PrimaryConstructorDeclaration) {
-	this.self._checkForDeprecatedOptionalSuperParameters(node.ErrorRange(), func() []ASTConstructorInitializer {
+	this.self._checkForDeprecatedOptionalSuperParameters(nodeErrorRange(node), func() []ASTConstructorInitializer {
 		if _v162 := func() NodeList[ASTConstructorInitializer] {
 			if _t163 := node.Body(); _t163 != nil {
 				return _t163.Initializers()
@@ -299,7 +299,7 @@ func (this *deprecatedFunctionalityVerifierObj) _checkForDeprecatedMixin(node Wi
 func (this *deprecatedFunctionalityVerifierObj) _checkForDeprecatedOptional(argumentList ArgumentList, element ExecutableElement, errorEntity SyntacticEntity) {
 	var omittedParameters []FormalParameterElement = rtCopy(element.FormalParameters())
 	for _, argument := range argumentList.Arguments().Slice() {
-		var parameter FormalParameterElement = argument.CorrespondingParameter()
+		var parameter FormalParameterElement = nodeCorrespondingParameter(argument)
 		if parameter == nil {
 			continue
 		}
@@ -328,7 +328,7 @@ func (this *deprecatedFunctionalityVerifierObj) _checkForDeprecatedOptionalRedir
 		_ = _s170
 		if _s170 != nil {
 			var redirectedConstructor ConstructorElement = _s170
-			_d172 := node.ErrorRange()
+			_d172 := nodeErrorRange(node)
 			_ = _d172
 			var errorOffset int = _d172.Offset()
 			var errorLength int = _d172.Length()
@@ -396,7 +396,7 @@ func (this *deprecatedFunctionalityVerifierObj) _checkForDeprecatedOptionalSuper
 			}
 			return superConstructorInvocation.SuperKeyword()
 		}()
-		errorRange = errorEntity.SourceRange()
+		errorRange = nodeSourceRange(errorEntity)
 	}
 	var namedSuperConstructorArgumentNames []string = rtCopy(rtMapSeq(rtWhereType[NamedArgument](superConstructorArguments), func(a NamedArgument) string {
 		return a.Name().Lexeme()

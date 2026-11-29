@@ -5,6 +5,7 @@
 package verify
 
 import (
+	"github.com/codenameakshay/dartgo/internal/ast"
 	. "github.com/codenameakshay/dartgo/internal/model"
 )
 
@@ -93,7 +94,7 @@ func ExpressionImplExtension_typeOrThrow(this ASTExpressionImpl) TypeImpl {
 }
 
 func FormalParameterExtension_isOfLocalFunction(this FormalParameter) bool {
-	return rtAsNil[FunctionBody](this.ThisOrAncestorOfType()) != nil
+	return ast.ThisOrAncestorOfType[FunctionBody](this) != nil
 }
 
 func FormalParameterExtension_parentFormalParameterList(this FormalParameter) FormalParameterList {
@@ -130,7 +131,7 @@ func IdentifierExtension_writeOrReadElement(this Identifier) Element {
 		if _v397 := _writeElement_(this); _v397 != nil {
 			return _v397
 		}
-		return this.Element()
+		return nodeElement(this)
 	}()
 }
 
@@ -168,7 +169,7 @@ func PatternFieldImplExtension_errorEntity(this PatternFieldImpl) SyntacticEntit
 	}
 	var fieldNameName ASTToken = fieldName.Name()
 	if fieldNameName == nil {
-		var variablePattern VariablePatternImpl = this.Pattern().(DartPatternImpl).VariablePattern()
+		var variablePattern VariablePatternImpl = nodeVariablePattern(this.Pattern().(DartPatternImpl))
 		return func() SyntacticEntity {
 			if _v400 := func() ASTToken {
 				if _t401 := variablePattern; _t401 != nil {

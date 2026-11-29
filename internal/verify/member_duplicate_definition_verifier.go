@@ -183,9 +183,9 @@ func (this *memberDuplicateDefinitionVerifierObj) _checkClassMembers(fragment In
 			}()
 			if !constructorNames.Add(name) {
 				if name == "new" {
-					vReport(this.f__diagnosticReporter, DuplicateConstructorDefault.AtSourceRange(member.(ConstructorDeclarationImpl).ErrorRange()))
+					vReport(this.f__diagnosticReporter, DuplicateConstructorDefault.AtSourceRange(nodeErrorRange(member.(ConstructorDeclarationImpl))))
 				} else {
-					vReport(this.f__diagnosticReporter, DuplicateConstructorName.WithArguments()(name).AtSourceRange(member.(ConstructorDeclarationImpl).ErrorRange()))
+					vReport(this.f__diagnosticReporter, DuplicateConstructorName.WithArguments()(name).AtSourceRange(nodeErrorRange(member.(ConstructorDeclarationImpl))))
 				}
 			}
 		case FieldDeclarationImpl:

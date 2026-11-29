@@ -56,7 +56,7 @@ func (this *diagnosticFactoryObj) DuplicateDefinition(locatableDiagnostic vLocat
 }
 
 func (this *diagnosticFactoryObj) DuplicateDefinitionForNodes(source Source, locatableDiagnostic vLocatable, duplicateNode SyntacticEntity, originalNode SyntacticEntity) vLocated {
-	return locatableDiagnostic.WithContextMessages([]vMessage{NewDiagnosticMessageImpl(source.FullName(), originalNode.Length(), "The first definition of this name.", originalNode.Offset(), nil)}).At(duplicateNode)
+	return locatableDiagnostic.WithContextMessages([]vMessage{NewDiagnosticMessageImpl(source.FullName(), nodeLength(originalNode), "The first definition of this name.", nodeOffset(originalNode), nil)}).At(duplicateNode)
 }
 
 func (this *diagnosticFactoryObj) DuplicateFieldDefinitionInLiteral(source Source, duplicateField RecordLiteralNamedField, originalField RecordLiteralNamedField) vLocated {
