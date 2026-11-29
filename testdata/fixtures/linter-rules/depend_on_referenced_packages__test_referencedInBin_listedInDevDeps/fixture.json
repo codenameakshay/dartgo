@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/depend_on_referenced_packages_test.dart",
+ "class": "DependOnReferencedPackagesTest",
+ "test": "test_referencedInBin_listedInDevDeps",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:depend_on_referenced_packages",
+  "checkedFiles": [
+   "bin/bin.dart"
+  ],
+  "expected": {
+   "bin/bin.dart": [
+    {
+     "offset": 7,
+     "length": 24,
+     "code": "lint.depend_on_referenced_packages"
+    }
+   ]
+  }
+ }
+}

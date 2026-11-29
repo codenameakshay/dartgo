@@ -6,6 +6,7 @@ import (
 
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/features"
+	"github.com/codenameakshay/dartgo/internal/libgraph"
 	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/project"
 )
@@ -29,19 +30,22 @@ func init() {
 		}
 	})
 	defineNode(codeImplementationImports, func(c *context, n *ast.ImportDirective) {
-		if c.library.Element == nil || n.LibraryImport() == nil {
-			return
-		}
-		from, ok := strings.CutPrefix(c.library.Element.Uri(), "package:")
-		if !ok {
-			return
-		}
-		if imp, ok := n.LibraryImport().Uri().(model.DirectiveUriWithSource); ok {
-			to, isPackage := strings.CutPrefix(imp.Source().Uri(), "package:")
-			segments := strings.Split(to, "/")
-			if isPackage && len(segments) > 2 && segments[1] == "src" && segments[0] != strings.SplitN(from, "/", 2)[0] {
-				c.report(codeImplementationImports, n.Uri())
+		var from, to string
+		if c.library.Element != nil && n.LibraryImport() != nil {
+			from = c.library.Element.Uri()
+			if imp, ok := n.LibraryImport().Uri().(model.DirectiveUriWithSource); ok {
+				to = imp.Source().Uri()
 			}
+		} else if imp := orphanPartImport(c, n); imp != nil && imp.Kind == libgraph.WithFile {
+			from = c.file.State.URIString()
+			to = imp.File.URIString()
+		}
+		from, fromPackage := strings.CutPrefix(from, "package:")
+		to, toPackage := strings.CutPrefix(to, "package:")
+		segments := strings.Split(to, "/")
+		if fromPackage && toPackage && len(segments) > 2 && segments[1] == "src" &&
+			segments[0] != strings.SplitN(from, "/", 2)[0] {
+			c.report(codeImplementationImports, n.Uri())
 		}
 	})
 	defineNode(codeFileNames, func(c *context, n *ast.CompilationUnit) {

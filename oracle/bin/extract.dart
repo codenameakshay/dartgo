@@ -1,6 +1,7 @@
 // Pulls test snippets out of the analyzer and linter test suites into fixture packages.
 //
 //   dart run bin/extract.dart <sdk checkout> <fixtures dir> [--suite=<name>] [--limit=<n>]
+//   Use --suite=linter-rules with --add-flutter or --add-pubspec to add missing fixtures.
 //
 // Suites: summary-elements, diagnostics, resolution, linter-rules. Each extracted test becomes
 // <fixtures>/<suite>/<file>__<test>/ with pubspec.yaml, analysis_options.yaml,
@@ -13,6 +14,7 @@ import 'package:analyzer/dart/analysis/features.dart';
 import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/ast.dart';
 import 'package:dartgo_oracle/extract/extractor.dart';
+import 'package:dartgo_oracle/extract/mock_flutter.dart';
 import 'package:path/path.dart' as p;
 
 class Suite {
@@ -42,6 +44,14 @@ const semanticGetters = {
   'additionalMockSdkLibraries',
 };
 
+const pubspecLintRules = {
+  'depend_on_referenced_packages',
+  'package_names',
+  'remove_deprecations_in_breaking_versions',
+  'secure_pubspec_urls',
+  'sort_pub_dependencies',
+};
+
 Future<void> main(List<String> args) async {
   final pos = args.where((a) => !a.startsWith('--')).toList();
   if (pos.length != 2) {
@@ -56,13 +66,28 @@ Future<void> main(List<String> args) async {
     if (a.startsWith('--suite=')) only = a.substring(8);
     if (a.startsWith('--limit=')) limit = int.parse(a.substring(8));
   }
+  final addFlutter = args.contains('--add-flutter');
+  final addPubspec = args.contains('--add-pubspec');
+  final append = addFlutter || addPubspec;
+  if (append && (only != 'linter-rules' || limit != null)) {
+    stderr.writeln('incremental extraction requires --suite=linter-rules without --limit');
+    exit(64);
+  }
+  final summaryFile = File(p.join(out.path, 'extraction_summary.txt'));
+  final skippedFile = File(p.join(out.path, 'skipped.tsv'));
+  final skippedLines = append
+      ? skippedFile.readAsLinesSync()
+          .where((line) => !line.startsWith('linter-rules\t')).toList()
+      : <String>[];
   _vendorMeta(out.path);
-  final skippedLines = <String>[];
+  if (only == null || only == 'linter-rules') {
+    vendorMockFlutter(sdk, p.join(out.path, '_packages', 'flutter'));
+  }
   final summary = StringBuffer();
   for (final suite in suites) {
     if (only != null && suite.name != only) continue;
     final suiteDir = Directory(p.join(out.path, suite.name));
-    if (suiteDir.existsSync()) suiteDir.deleteSync(recursive: true);
+    if (!append && suiteDir.existsSync()) suiteDir.deleteSync(recursive: true);
     final files = Directory(p.join(sdk, suite.dir))
         .listSync(recursive: suite.recursive)
         .whereType<File>()
@@ -140,9 +165,12 @@ Future<void> main(List<String> args) async {
             ..language = info!.language
             ..experiments = [...?info.experiments ?? defaultExperiments]
             ..lintRule = suite.mode == 'lint' ? info.lintRule : null
-            ..meta = info.addMeta;
+            ..meta = info.addMeta
+            ..flutter = suite.mode == 'lint' && info.addFlutter;
           try {
-            if (info.addFlutter) throw Skip('needs the mock flutter package');
+            if (info.addFlutter && suite.mode != 'lint') {
+              throw Skip('needs the mock flutter package');
+            }
             Interpreter(fx, info, suite.mode == 'elements' ? 'elements' : suite.mode).run(t.body);
             if (fx.files.isEmpty) throw Skip('no code written');
             if (suite.mode == 'elements' && fx.expectedElements == null) {
@@ -171,9 +199,22 @@ Future<void> main(List<String> args) async {
       byKey[f.key.toLowerCase()] = (byKey[f.key.toLowerCase()] ?? 0) + 1;
     }
     final used = <String>{};
+    final existing = <(String, String, String)>{};
+    if (append) {
+      for (final dir in suiteDir.listSync().whereType<Directory>()) {
+        used.add(p.basename(dir.path).toLowerCase());
+        final info = jsonDecode(File(p.join(dir.path, 'fixture.json')).readAsStringSync()) as Map;
+        existing.add((info['source'] as String, info['class'] as String, info['test'] as String));
+      }
+    }
     var written = 0;
     for (final fx in fixtures) {
       if (limit != null && written >= limit) break;
+      if (append &&
+          (!(addFlutter && fx.flutter || addPubspec && pubspecLintRules.contains(fx.lintRule)) ||
+          existing.contains((fx.sourceFile, fx.className, fx.testName)))) {
+        continue;
+      }
       var name = fx.key;
       if (byKey[name.toLowerCase()]! > 1) name = '${fx.key}__${fx.className}';
       for (var n = 2; !used.add(name.toLowerCase()); n++) {
@@ -183,15 +224,20 @@ Future<void> main(List<String> args) async {
       writeFixture(dir, fx, _meta(fx, suite));
       written++;
     }
+    if (append) stdout.writeln('Added $written fixtures');
     summary.writeln('${suite.name}: $total tests, ${fixtures.length} extracted, ${total - fixtures.length} skipped');
     final sorted = reasons.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
     for (final e in sorted) {
       summary.writeln('  ${e.value}\t${e.key}');
     }
   }
-  File(p.join(out.path, 'extraction_summary.txt')).writeAsStringSync(summary.toString());
+  final previous = append ? summaryFile.readAsStringSync() : '';
+  final start = previous.indexOf('linter-rules:');
+  summaryFile.writeAsStringSync(
+    '${start < 0 ? previous : previous.substring(0, start)}$summary',
+  );
   skippedLines.sort();
-  File(p.join(out.path, 'skipped.tsv')).writeAsStringSync('${skippedLines.join('\n')}\n');
+  skippedFile.writeAsStringSync('${skippedLines.join('\n')}\n');
   stdout.write(summary);
 }
 
@@ -208,6 +254,12 @@ void _readMembers(ClassDeclaration decl, ClassInfo info, Suite suite) {
           body.block.statements.length == 1 &&
           body.block.statements.first is ReturnStatement) {
         expr = (body.block.statements.first as ReturnStatement).expression;
+      }
+      // The fixture package already keeps lib/test.dart outside the test
+      // directory. This SDK override has no additional effect on the lint.
+      if (suite.mode == 'lint' && n == 'testPackageRootPath' &&
+          expr?.toSource() == r"'$workspaceRootPath/lib'") {
+        continue;
       }
       if (semanticGetters.contains(n)) throw Skip('class overrides $n');
       if (expr == null) continue;
@@ -230,6 +282,10 @@ void _readMembers(ClassDeclaration decl, ClassInfo info, Suite suite) {
           if (it.eval(expr) == true) throw Skip('needs the mock ${n.substring(3, n.length - 10)} package');
         case 'addFlutterPackageDep':
           info.addFlutter = it.eval(expr) == true;
+        case 'sourceReferencingMeta':
+          if (info.lintRule == 'depend_on_referenced_packages') {
+            info.constants[n] = it.eval(expr);
+          }
       }
     } else if (m is MethodDeclaration && m.name.lexeme == 'setUp') {
       final body = m.body;
@@ -238,6 +294,9 @@ void _readMembers(ClassDeclaration decl, ClassInfo info, Suite suite) {
         if (s.toSource().startsWith('super.setUp')) continue;
         info.setUp.add(s);
       }
+    } else if (m is MethodDeclaration && m.name.lexeme == 'testVersion' &&
+        info.lintRule == 'remove_deprecations_in_breaking_versions') {
+      info.testVersion = m;
     }
   }
 }
@@ -255,6 +314,7 @@ Map<String, Object?> _meta(Fixture fx, Suite suite) {
     'language': fx.language,
     'experiments': fx.experiments,
     'meta': fx.meta,
+    if (fx.flutter) 'flutter': true,
     if (fx.packages.isNotEmpty) 'packages': fx.packages.keys.toList()..sort(),
     'ignoredAsserts': fx.ignoredAsserts,
     if (fx.printerConfig.isNotEmpty) 'printerConfig': fx.printerConfig,

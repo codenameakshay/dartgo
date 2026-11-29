@@ -3,7 +3,9 @@ package main
 import (
 	"net/url"
 	"os"
+	"path/filepath"
 	"regexp"
+	"strings"
 	"unicode/utf8"
 
 	"github.com/codenameakshay/dartgo/internal/project"
@@ -15,21 +17,68 @@ import (
 // where any validation error prints "Error detected in pubspec.yaml:" and aborts.
 // Anything the YAML layer cannot represent faithfully, and anything Flutter
 // would only reject lazily or through Uri.parse, counts as not quiet.
-func quietFlutterManifest(path string) bool {
+func quietFlutterManifest(path string) bool { return quietManifest(path, map[string]bool{}) }
+
+func quietManifest(path string, active map[string]bool) bool {
+	root := filepath.Dir(path)
+	key, err := filepath.EvalSymlinks(root)
+	if err != nil || active[key] {
+		return false
+	}
+	active[key] = true
+	defer delete(active, key)
+	n, ok := readQuietManifest(path)
+	if !ok || n == nil || n.IsNullScalar() {
+		return ok
+	}
+	ws := n.ValueAt("workspace")
+	return ws == nil || ws.IsNullScalar() || quietWorkspace(root, ws, active)
+}
+
+func readQuietManifest(path string) (*project.Node, bool) {
 	b, err := os.ReadFile(path)
 	if err != nil || !utf8.Valid(b) {
-		return false
+		return nil, false
 	}
 	n, warned, err := project.ParseYAMLNodeWithWarnings(string(b))
 	if err != nil || warned {
-		return false
+		return nil, false
 	}
 	// _createFromYaml skips _validate for a null document.
-	return n == nil || n.IsNullScalar() || validManifest(n)
+	return n, n == nil || n.IsNullScalar() || validManifest(n)
 }
 
-// Mirrors _validate. A workspace is expanded by FlutterProject._setManifest, so
-// it is left to Flutter.
+// quietWorkspace checks the members FlutterProject._setManifest reads for a
+// workspace: each literal member's pubspec and its example's. Globs are left to
+// Flutter's expansion.
+func quietWorkspace(root string, ws *project.Node, active map[string]bool) bool {
+	if ws.Kind != project.ListNode {
+		return false
+	}
+	for _, entry := range ws.List {
+		name, ok := entry.String()
+		if !ok || !filepath.IsLocal(name) || strings.ContainsAny(name, `*?[]{}\`) {
+			return false
+		}
+		member := filepath.Join(root, name)
+		manifest := filepath.Join(member, "pubspec.yaml")
+		if !project.IsFile(manifest) {
+			continue
+		}
+		example := filepath.Join(member, "example", "pubspec.yaml")
+		if !quietManifest(manifest, active) {
+			return false
+		}
+		if project.IsFile(example) {
+			if _, ok := readQuietManifest(example); !ok {
+				return false
+			}
+		}
+	}
+	return true
+}
+
+// Mirrors _validate. A workspace's members are checked by quietWorkspace.
 func validManifest(n *project.Node) bool {
 	if n.Kind != project.MapNode {
 		return false
@@ -43,10 +92,6 @@ func validManifest(n *project.Node) bool {
 		switch key {
 		case "name":
 			if _, ok := v.String(); !ok {
-				return false
-			}
-		case "workspace":
-			if !v.IsNullScalar() {
 				return false
 			}
 		case "flutter":

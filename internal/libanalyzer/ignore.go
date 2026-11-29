@@ -105,7 +105,7 @@ func location(lines *ast.LineInfo, offset int) (line, column int) {
 func NewIgnoreInfo(unit *ast.CompilationUnit, content string) *IgnoreInfo {
 	info := &IgnoreInfo{OnLine: map[int][]*IgnoredElement{}, lines: unit.LineInfo()}
 	var text []uint16
-	for _, comment := range ignoreComments(unit) {
+	for _, comment := range IgnoreComments(unit) {
 		lexeme := comment.Lexeme()
 		if strings.Contains(lexeme, "ignore:") {
 			if text == nil {
@@ -117,16 +117,16 @@ func NewIgnoreInfo(unit *ast.CompilationUnit, content string) *IgnoreInfo {
 			if strings.TrimFunc(before, func(r rune) bool { return r == '\ufeff' || unicode.IsSpace(r) }) == "" {
 				line++
 			}
-			info.OnLine[line] = append(info.OnLine[line], ignoredElements(comment)...)
+			info.OnLine[line] = append(info.OnLine[line], IgnoredElements(comment)...)
 		} else if strings.Contains(lexeme, "ignore_for_file:") {
-			info.ForFile = append(info.ForFile, ignoredElements(comment)...)
+			info.ForFile = append(info.ForFile, IgnoredElements(comment)...)
 		}
 	}
 	return info
 }
 
-// ignoreComments is CompilationUnitExtension.ignoreComments.
-func ignoreComments(unit *ast.CompilationUnit) []*scanner.Token {
+// IgnoreComments returns the ignore comments attached to tokens in unit.
+func IgnoreComments(unit *ast.CompilationUnit) []*scanner.Token {
 	var result []*scanner.Token
 	preceding := func(t *scanner.Token) {
 		for c := t.PrecedingComments(); c != nil; c = c.Next {
@@ -176,8 +176,8 @@ func isWordChar(c uint16) bool {
 func isSpace(c uint16) bool      { return c == ' ' || c == '\t' }
 func isWhitespace(c uint16) bool { return isSpace(c) || c == '\n' || c == '\r' }
 
-// ignoredElements is CommentTokenExtension.ignoredElements.
-func ignoredElements(comment *scanner.Token) []*IgnoredElement {
+// IgnoredElements parses the diagnostic names, types and explanation in comment.
+func IgnoredElements(comment *scanner.Token) []*IgnoredElement {
 	lexeme := utf16.Encode([]rune(comment.Lexeme()))
 	str := func(from, to int) string { return string(utf16.Decode(lexeme[from:to])) }
 	var result []*IgnoredElement

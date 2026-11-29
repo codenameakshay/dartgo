@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/package_names_test.dart",
+ "class": "PackageNamesTest",
+ "test": "test_lowerCamelCase",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:package_names",
+  "checkedFiles": [
+   "pubspec.yaml"
+  ],
+  "expected": {
+   "pubspec.yaml": [
+    {
+     "offset": 6,
+     "length": 6,
+     "code": "lint.package_names"
+    }
+   ]
+  }
+ }
+}

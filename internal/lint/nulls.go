@@ -24,7 +24,7 @@ func init() {
 			}
 			ts := c.library.Element.TypeSystem()
 			if t, ok := n.Operand().StaticType().(model.TypeParameterType); ok && ts.IsNullable(t) {
-				if expected := nullCheckExpectedType(n); expected != nil && ts.IsPotentiallyNullable(expected) &&
+				if expected := nullCheckExpectedType(n, true); expected != nil && ts.IsPotentiallyNullable(expected) &&
 					ts.PromoteToNonNull(t).Equal(ts.PromoteToNonNull(expected)) {
 					c.report(codeNullCheckOnNullableTypeParameter, n.Operator())
 				}
@@ -155,7 +155,7 @@ func init() {
 
 // Unlike the inference context, this is the SDK lint's set of contexts where a
 // null assertion can be removed. In particular, cascade targets do not qualify.
-func nullCheckExpectedType(n *ast.PostfixExpression) model.DartType {
+func nullCheckExpectedType(n *ast.PostfixExpression, allowPromotable bool) model.DartType {
 	var node ast.Node = n
 	for {
 		wrapper, ok := node.Parent().(*ast.ParenthesizedExpression)
@@ -198,6 +198,16 @@ func nullCheckExpectedType(n *ast.PostfixExpression) model.DartType {
 			lhs, leftID := p.LeftHandSide().(ast.Identifier)
 			rhs, rightID := n.Operand().(ast.Identifier)
 			if !leftID || !rightID || lhs.Name() != rhs.Name() {
+				if !allowPromotable && leftID {
+					switch e := canonical(p.WriteElement()).(type) {
+					case model.LocalVariableElement, model.FormalParameterElement:
+						return nil
+					case model.FieldElement:
+						if e.IsPromotable() {
+							return nil
+						}
+					}
+				}
 				return p.WriteType()
 			}
 		}
