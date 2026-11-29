@@ -115,3 +115,11 @@ func TestDartStringForSharedOrderedCollections(t *testing.T) {
 		t.Errorf("Dart string for shared ordered map = %q", got)
 	}
 }
+
+func TestFormatListRecognizesOnlyUnsignedPlaceholders(t *testing.T) {
+	const template = "é {+0} {-1} {{01}} {0}"
+	const want = "é {+0} {-1} {second} first"
+	if got := FormatList(template, []any{"first", "second"}); got != want {
+		t.Errorf("FormatList = %q, want %q", got, want)
+	}
+}
