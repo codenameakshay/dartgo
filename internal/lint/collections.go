@@ -90,7 +90,7 @@ func init() {
 		if n.Target() == nil || n.MethodName().Name() != "forEach" || !implements(n.Target().StaticType(), "Iterable", "dart:core") {
 			return
 		}
-		if _, ok := n.ArgumentList().Arguments().FirstOrNull().(*ast.FunctionExpression); !ok || n.IsNullAware() {
+		if _, ok := n.ArgumentList().Arguments().FirstOrNull().(*ast.FunctionExpression); !ok || nullAwareInvocationInChain(n) {
 			return
 		}
 		for n := n.Target(); n != nil; {
@@ -100,15 +100,7 @@ func init() {
 			case *ast.PrefixedIdentifier:
 				n = p.Prefix()
 			case *ast.PropertyAccess:
-				if p.IsNullAware() {
-					return
-				}
 				n = p.Target()
-			case *ast.IndexExpression:
-				if p.IsNullAware() {
-					return
-				}
-				n = nil
 			default:
 				n = nil
 			}
@@ -161,6 +153,31 @@ func init() {
 			}
 		})
 	})
+}
+
+func nullAwareInvocationInChain(e ast.Expression) bool {
+	for e != nil {
+		switch n := e.(type) {
+		case *ast.PropertyAccess:
+			if n.IsNullAware() {
+				return true
+			}
+			e = n.Target()
+		case *ast.MethodInvocation:
+			if n.IsNullAware() {
+				return true
+			}
+			e = n.Target()
+		case *ast.IndexExpression:
+			if n.IsNullAware() {
+				return true
+			}
+			e = n.Target()
+		default:
+			return false
+		}
+	}
+	return false
 }
 
 func listCascade(n *ast.MethodInvocation) *ast.ListLiteral {

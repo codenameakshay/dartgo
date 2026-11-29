@@ -325,3 +325,34 @@ func TestNamedPartBeforeDistantOwner(t *testing.T) {
 		t.Fatal(got.String())
 	}
 }
+
+func checkLintOffsets(t *testing.T, rule, source string, want ...int) {
+	t.Helper()
+	sdk := dartSDK("")
+	if sdk == "" {
+		t.Skip("no Dart SDK")
+	}
+	dir := writeDiagsFixture(t, map[string]string{"analysis_options.yaml": "linter:\n  rules: [" + rule + "]\n", "test.dart": source})
+	var got bytes.Buffer
+	if err := runDiags(&got, "dump", dir, sdk, nil, rule); err != nil {
+		t.Fatal(err)
+	}
+	var offsets []int
+	for line := range strings.SplitSeq(got.String(), "\n") {
+		if cols := strings.Split(line, "\t"); len(cols) >= 4 {
+			at, err := strconv.Atoi(cols[1])
+			if err != nil {
+				t.Fatal(err)
+			}
+			offsets = append(offsets, at)
+		}
+	}
+	if !slices.Equal(want, offsets) {
+		t.Fatalf("got offsets %v, want %v:\n%s", offsets, want, got.String())
+	}
+}
+
+func TestForEachAfterNullAwareIndexTarget(t *testing.T) {
+	const src = "class Holder { final rows = <List<int>>[]; }\nvoid visit(Holder? h) {\n  h?.rows[0].forEach((n) {});\n  h!.rows[0].forEach((n) {});\n}"
+	checkLintOffsets(t, "avoid_function_literals_in_foreach_calls", src, strings.LastIndex(src, "forEach"))
+}
