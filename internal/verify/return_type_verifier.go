@@ -171,7 +171,7 @@ func (this *returnTypeVerifierObj) _checkReturnExpression(expression ASTExpressi
 			}
 		}
 		if !(rtIs[VoidType](S)) {
-			if rtIs[RecordTypeImpl](T) && len(T.(RecordTypeImpl).PositionalFields()) == 1 && !(rtIs[RecordType](S)) && rtIs[ParenthesizedExpression](expression) {
+			if rtIs[RecordTypeImpl](T) && len(rtCheckSlice[RecordTypePositionalFieldImpl, RecordTypePositionalField](T.(RecordTypeImpl).PositionalFields())) == 1 && !(rtIs[RecordType](S)) && rtIs[ParenthesizedExpression](expression) {
 				var field RecordTypePositionalFieldImpl = rtFirst(rtConvSlice[RecordTypePositionalFieldImpl, RecordTypePositionalField](T.(RecordTypeImpl).PositionalFields()))
 				if this.f__typeSystem.IsAssignableTo(field.Type().(TypeImpl), S, this.f__strictCasts) {
 					LiterateDiagnosticReporter_report(this.f__diagnosticReporter, RecordLiteralOnePositionalNoTrailingCommaByType.At(expression.(ParenthesizedExpression)))

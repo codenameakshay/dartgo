@@ -287,8 +287,7 @@ func (this *gatherUsedLocalElementsVisitorObj) VisitGenericTypeAlias(node Generi
 	if !Identifier_isPrivateName(node.Name().Lexeme()) {
 		var type_ DartType = node.Type().Type()
 		if rtIs[InterfaceTypeImpl](type_) {
-			for _, _cv1 := range type_.(InterfaceTypeImpl).Constructors() {
-				constructor := any(_cv1).(InternalConstructorElement)
+			for _, constructor := range rtConvSlice[InternalConstructorElement, ConstructorElement](type_.(InterfaceTypeImpl).Constructors()) {
 				if !Identifier_isPrivateName((*constructor.Name())) {
 					this.f_usedElements.AddElement(constructor)
 				}

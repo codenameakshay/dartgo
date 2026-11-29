@@ -145,8 +145,7 @@ func (this *duplicateDefinitionVerifierObj) CheckUnit(node CompilationUnitImpl) 
 	var definedSetters *rtOrderedMap[string, ElementImpl] = rtNewOrderedMap[string, ElementImpl]()
 	var addWithoutChecking func(libraryFragment LibraryFragmentImpl)
 	addWithoutChecking = func(libraryFragment LibraryFragmentImpl) {
-		for _, _cv1 := range libraryFragment.Getters() {
-			fragment := any(_cv1).(GetterFragmentImpl)
+		for _, fragment := range rtConvSlice[GetterFragmentImpl, GetterFragment](libraryFragment.Getters()) {
 			var element GetterElementImpl = fragment.Element().(GetterElementImpl)
 			{
 				_s189 := element.LookupName()
@@ -157,8 +156,7 @@ func (this *duplicateDefinitionVerifierObj) CheckUnit(node CompilationUnitImpl) 
 				}
 			}
 		}
-		for _, _cv2 := range libraryFragment.Setters() {
-			fragment := any(_cv2).(SetterFragmentImpl)
+		for _, fragment := range rtConvSlice[SetterFragmentImpl, SetterFragment](libraryFragment.Setters()) {
 			var element SetterElementImpl = fragment.Element().(SetterElementImpl)
 			{
 				_s190 := element.LookupName()
@@ -169,8 +167,7 @@ func (this *duplicateDefinitionVerifierObj) CheckUnit(node CompilationUnitImpl) 
 				}
 			}
 		}
-		for _, _cv3 := range libraryFragment.Classes() {
-			fragment := any(_cv3).(ClassFragmentImpl)
+		for _, fragment := range rtConvSlice[ClassFragmentImpl, ClassFragment](libraryFragment.Classes()) {
 			var element ClassElementImpl = fragment.Element().(ClassElementImpl)
 			{
 				_s191 := element.LookupName()
@@ -181,8 +178,7 @@ func (this *duplicateDefinitionVerifierObj) CheckUnit(node CompilationUnitImpl) 
 				}
 			}
 		}
-		for _, _cv4 := range libraryFragment.Enums() {
-			fragment := any(_cv4).(EnumFragmentImpl)
+		for _, fragment := range rtConvSlice[EnumFragmentImpl, EnumFragment](libraryFragment.Enums()) {
 			var element EnumElementImpl = fragment.Element().(EnumElementImpl)
 			{
 				_s192 := element.LookupName()
@@ -193,8 +189,7 @@ func (this *duplicateDefinitionVerifierObj) CheckUnit(node CompilationUnitImpl) 
 				}
 			}
 		}
-		for _, _cv5 := range libraryFragment.Extensions() {
-			fragment := any(_cv5).(ExtensionFragmentImpl)
+		for _, fragment := range rtConvSlice[ExtensionFragmentImpl, ExtensionFragment](libraryFragment.Extensions()) {
 			var element ExtensionElementImpl = fragment.Element().(ExtensionElementImpl)
 			{
 				_s193 := element.LookupName()
@@ -205,8 +200,7 @@ func (this *duplicateDefinitionVerifierObj) CheckUnit(node CompilationUnitImpl) 
 				}
 			}
 		}
-		for _, _cv6 := range libraryFragment.ExtensionTypes() {
-			fragment := any(_cv6).(ExtensionTypeFragmentImpl)
+		for _, fragment := range rtConvSlice[ExtensionTypeFragmentImpl, ExtensionTypeFragment](libraryFragment.ExtensionTypes()) {
 			var element ExtensionTypeElementImpl = fragment.Element().(ExtensionTypeElementImpl)
 			{
 				_s194 := element.LookupName()
@@ -217,8 +211,7 @@ func (this *duplicateDefinitionVerifierObj) CheckUnit(node CompilationUnitImpl) 
 				}
 			}
 		}
-		for _, _cv7 := range libraryFragment.Functions() {
-			fragment := any(_cv7).(TopLevelFunctionFragmentImpl)
+		for _, fragment := range rtConvSlice[TopLevelFunctionFragmentImpl, TopLevelFunctionFragment](libraryFragment.Functions()) {
 			var element TopLevelFunctionElementImpl = fragment.Element().(TopLevelFunctionElementImpl)
 			{
 				_s195 := element.LookupName()
@@ -229,8 +222,7 @@ func (this *duplicateDefinitionVerifierObj) CheckUnit(node CompilationUnitImpl) 
 				}
 			}
 		}
-		for _, _cv8 := range libraryFragment.Mixins() {
-			fragment := any(_cv8).(MixinFragmentImpl)
+		for _, fragment := range rtConvSlice[MixinFragmentImpl, MixinFragment](libraryFragment.Mixins()) {
 			var element MixinElementImpl = fragment.Element().(MixinElementImpl)
 			{
 				_s196 := element.LookupName()
@@ -241,8 +233,7 @@ func (this *duplicateDefinitionVerifierObj) CheckUnit(node CompilationUnitImpl) 
 				}
 			}
 		}
-		for _, _cv9 := range libraryFragment.TypeAliases() {
-			fragment := any(_cv9).(TypeAliasFragmentImpl)
+		for _, fragment := range rtConvSlice[TypeAliasFragmentImpl, TypeAliasFragment](libraryFragment.TypeAliases()) {
 			var element TypeAliasElementImpl = fragment.Element().(TypeAliasElementImpl)
 			{
 				_s197 := element.LookupName()
@@ -256,8 +247,7 @@ func (this *duplicateDefinitionVerifierObj) CheckUnit(node CompilationUnitImpl) 
 	}
 	_ = addWithoutChecking
 	var libraryDeclarations LibraryDeclarations = this.f__currentLibrary.LibraryDeclarations()
-	for _, _cv10 := range fragment.Prefixes() {
-		importPrefix := any(_cv10).(PrefixElementImpl)
+	for _, importPrefix := range rtConvSlice[PrefixElementImpl, PrefixElement](fragment.Prefixes()) {
 		var name *string = importPrefix.Name()
 		if name != nil {
 			{
@@ -271,8 +261,7 @@ func (this *duplicateDefinitionVerifierObj) CheckUnit(node CompilationUnitImpl) 
 		}
 	}
 	var currentLibraryFragment LibraryFragmentImpl = rtAsNil[LibraryFragmentImpl](node.DeclaredFragment())
-	for _, _cv11 := range this.f__currentLibrary.Fragments() {
-		libraryFragment := any(_cv11).(LibraryFragmentImpl)
+	for _, libraryFragment := range rtConvSlice[LibraryFragmentImpl, LibraryFragment](this.f__currentLibrary.Fragments()) {
 		if libraryFragment == currentLibraryFragment {
 			break
 		}

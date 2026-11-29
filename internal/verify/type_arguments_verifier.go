@@ -327,7 +327,7 @@ func (this *typeArgumentsVerifierObj) _checkForTypeArgumentNotMatchingBounds(nam
 			return
 		}
 		var typeArgument TypeImpl = typeArguments[i]
-		if rtIs[FunctionTypeImpl](typeArgument) && (len(typeArgument.(FunctionTypeImpl).TypeParameters()) > 0) {
+		if rtIs[FunctionTypeImpl](typeArgument) && (len(rtCheckSlice[TypeParameterElementImpl, TypeParameterElement](typeArgument.(FunctionTypeImpl).TypeParameters())) > 0) {
 			if !this.f__libraryElement.FeatureSet().IsEnabled(Feature_generic_metadata) {
 				LiterateDiagnosticReporter_report(this.f__diagnosticReporter, GenericFunctionTypeCannotBeTypeArgument.At(TypeArgumentsVerifier__typeArgumentErrorNode(namedType, i)))
 				continue
@@ -425,7 +425,7 @@ func (this *typeArgumentsVerifierObj) _checkInvocationTypeArguments(typeArgument
 	typeArgs = typeArgs[0:providedLength]
 	for i := 0; i < providedLength; i++ {
 		var argType TypeImpl = typeArgs[i]
-		if rtIs[FunctionTypeImpl](argType) && (len(argType.(FunctionTypeImpl).TypeParameters()) > 0) {
+		if rtIs[FunctionTypeImpl](argType) && (len(rtCheckSlice[TypeParameterElementImpl, TypeParameterElement](argType.(FunctionTypeImpl).TypeParameters())) > 0) {
 			if !this.f__libraryElement.FeatureSet().IsEnabled(Feature_generic_metadata) {
 				LiterateDiagnosticReporter_report(this.f__diagnosticReporter, GenericFunctionTypeCannotBeTypeArgument.At(typeArgumentList[i]))
 				continue

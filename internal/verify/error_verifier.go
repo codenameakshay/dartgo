@@ -996,7 +996,7 @@ func (this *errorVerifierObj) VisitClassDeclaration(node ClassDeclarationImpl) {
 		this.self._checkForMainFunction1(node.NamePart().(ClassNamePartImpl).TypeName(), rtAsNil[ClassFragmentImpl](node.DeclaredFragment()))
 		this.self._checkForMixinClassErrorCodes(node, members, superclass, withClause)
 		this.self._checkForMultiplePrimaryConstructorBodyDeclarations(members)
-		NewGetterSetterTypesVerifier(this.f_diagnosticReporter, this.f__currentUnit.Source(), this.f__currentLibrary).CheckStaticGetters(rtConvSlice[InternalGetterElement, GetterElement](augmented.Getters()))
+		NewGetterSetterTypesVerifier(this.f_diagnosticReporter, this.f__currentUnit.Source(), this.f__currentLibrary).CheckStaticGetters(rtConvSliceVia[InternalGetterElement, GetterElementImpl, GetterElement](augmented.Getters()))
 		node.VisitChildren(this.self)
 	}()
 }
@@ -1035,7 +1035,7 @@ func (this *errorVerifierObj) VisitCompilationUnit(node CompilationUnitImpl) {
 	this.f__duplicateDefinitionVerifier.CheckUnit(node)
 	this.self._checkForDeferredPrefixCollisions(node)
 	this.self._checkForIllegalLanguageOverride(node)
-	NewGetterSetterTypesVerifier(this.f_diagnosticReporter, this.f__currentUnit.Source(), this.f__currentLibrary).CheckStaticGetters(rtConvSlice[InternalGetterElement, GetterElement](fragment.Element().(LibraryElementImpl).Getters()))
+	NewGetterSetterTypesVerifier(this.f_diagnosticReporter, this.f__currentUnit.Source(), this.f__currentLibrary).CheckStaticGetters(rtConvSliceVia[InternalGetterElement, GetterElementImpl, GetterElement](fragment.Element().(LibraryElementImpl).Getters()))
 	node.VisitChildren(this.self)
 }
 
@@ -1152,7 +1152,7 @@ func (this *errorVerifierObj) VisitEnumDeclaration(node EnumDeclarationImpl) {
 			this.self._checkClassInheritance(firstFragment, node, node.NamePart().(ClassNamePartImpl).TypeName(), nil, withClause, implementsClause)
 		}
 		if !declaredFragment.IsAugmentation() {
-			if len(element.Constants()) == 0 {
+			if len(rtCheckSlice[FieldElementImpl, FieldElement](element.Constants())) == 0 {
 				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, EnumWithoutConstants.At(node.NamePart().(ClassNamePartImpl).TypeName()))
 			}
 		}
@@ -1163,7 +1163,7 @@ func (this *errorVerifierObj) VisitEnumDeclaration(node EnumDeclarationImpl) {
 		this.self._checkForMainFunction1(node.NamePart().(ClassNamePartImpl).TypeName(), rtAsNil[EnumFragmentImpl](node.DeclaredFragment()))
 		this.self._checkForEnumInstantiatedToBoundsIsNotWellBounded(node, declaredElement)
 		this.self._checkForMultiplePrimaryConstructorBodyDeclarations(members.Slice())
-		NewGetterSetterTypesVerifier(this.f_diagnosticReporter, this.f__currentUnit.Source(), this.f__currentLibrary).CheckStaticGetters(rtConvSlice[InternalGetterElement, GetterElement](declaredElement.Getters()))
+		NewGetterSetterTypesVerifier(this.f_diagnosticReporter, this.f__currentUnit.Source(), this.f__currentLibrary).CheckStaticGetters(rtConvSliceVia[InternalGetterElement, GetterElementImpl, GetterElement](declaredElement.Getters()))
 		node.VisitChildren(this.self)
 	}()
 }
@@ -2278,12 +2278,12 @@ func (this *errorVerifierObj) _checkClassInheritance(declarationFragment Interfa
 		this.self._checkForSealedSupertypeOutsideOfLibrary(func() []ASTNamedType {
 			var _l493 []ASTNamedType
 			/*NullAwareElementImpl*/
-			if nodeSlice(func() NodeListImpl[NamedTypeImpl] {
+			if rtCheckSlice[ASTNamedType, NamedTypeImpl](nodeSlice(func() NodeListImpl[NamedTypeImpl] {
 				if _t494 := withClause; _t494 != nil {
 					return _t494.MixinTypes()
 				}
 				return nil
-			}()) != nil {
+			}())) != nil {
 				_l493 = append(_l493, rtConvSlice[ASTNamedType, NamedTypeImpl](nodeSlice(func() NodeListImpl[NamedTypeImpl] {
 					if _t494 := withClause; _t494 != nil {
 						return _t494.MixinTypes()
@@ -2533,8 +2533,7 @@ func (this *errorVerifierObj) _checkForAugmentationExtendsClauseAlreadyPresent(n
 	if extendsClause == nil {
 		return
 	}
-	for _, _cv1 := range declaredFragment.PrecedingFragments() {
-		precedingFragment := any(_cv1).(ClassFragmentImpl)
+	for _, precedingFragment := range rtConvSlice[ClassFragmentImpl, FragmentImpl](declaredFragment.PrecedingFragments()) {
 		if precedingFragment.HasExtendsClause() {
 			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AugmentationExtendsClauseAlreadyPresent.WithContextMessages(func() []DiagnosticMessage {
 				var _l499 []DiagnosticMessage
@@ -2683,8 +2682,7 @@ func (this *errorVerifierObj) _checkForAugmentationFormalParameters(executableFr
 			if currentName == nil || (*currentName) == "_" {
 				continue
 			}
-			for _, _cv2 := range currentParameter.PrecedingFragments() {
-				precedingParameter := any(_cv2).(FormalParameterFragmentImpl)
+			for _, precedingParameter := range rtConvSlice[FormalParameterFragmentImpl, FragmentImpl](currentParameter.PrecedingFragments()) {
 				if precedingParameter.IsOriginOtherFragmentOfEnclosing() || precedingParameter.NameOffset() == nil {
 					continue
 				}
@@ -3009,8 +3007,7 @@ func (this *errorVerifierObj) _checkForConflictingClassMembers(fragment Interfac
 		return
 	}
 	var conflictingDeclaredNames map[string]struct{} = map[string]struct{}{}
-	for _, _cv3 := range fragment.Methods() {
-		method := any(_cv3).(MethodFragmentImpl)
+	for _, method := range rtConvSlice[MethodFragmentImpl, MethodFragment](fragment.Methods()) {
 		if method.LibraryFragment().(LibraryFragmentImpl).Source() != this.f__currentUnit.Source() {
 			continue
 		}
@@ -3084,8 +3081,7 @@ func (this *errorVerifierObj) _checkForConflictingClassMembers(fragment Interfac
 
 func (this *errorVerifierObj) _checkForConflictingClassTypeVariableErrorCodes() {
 	var enclosingClass InterfaceElementImpl = this.f__enclosingClass
-	for _, _cv4 := range enclosingClass.TypeParameters() {
-		typeParameter := any(_cv4).(TypeParameterElementImpl)
+	for _, typeParameter := range rtConvSlice[TypeParameterElementImpl, TypeParameterElement](enclosingClass.TypeParameters()) {
 		if Element2Extension_isWildcardVariable(typeParameter) {
 			continue
 		}
@@ -3115,8 +3111,7 @@ func (this *errorVerifierObj) _checkForConflictingClassTypeVariableErrorCodes() 
 }
 
 func (this *errorVerifierObj) _checkForConflictingEnumTypeVariableErrorCodes(fragment EnumFragmentImpl) {
-	for _, _cv5 := range fragment.TypeParameters() {
-		typeParameter := any(_cv5).(TypeParameterFragmentImpl)
+	for _, typeParameter := range rtConvSlice[TypeParameterFragmentImpl, TypeParameterFragment](fragment.TypeParameters()) {
 		var name string = func() string {
 			if _v519 := typeParameter.Name(); _v519 != nil {
 				return *_v519
@@ -3134,8 +3129,7 @@ func (this *errorVerifierObj) _checkForConflictingEnumTypeVariableErrorCodes(fra
 }
 
 func (this *errorVerifierObj) _checkForConflictingExtensionTypeTypeVariableErrorCodes(fragment ExtensionTypeFragmentImpl) {
-	for _, _cv6 := range fragment.TypeParameters() {
-		typeParameter := any(_cv6).(TypeParameterFragmentImpl)
+	for _, typeParameter := range rtConvSlice[TypeParameterFragmentImpl, TypeParameterFragment](fragment.TypeParameters()) {
 		if TypeParameterElementImplExtension_isWildcardVariable(typeParameter.Element().(TypeParameterElementImpl)) {
 			continue
 		}
@@ -3491,8 +3485,7 @@ func (this *errorVerifierObj) _checkForDefaultValueAlreadySpecifiedInAugmentatio
 	if !(rtIs[FormalParameterFragmentImpl](fragment)) {
 		return
 	}
-	for _, _cv7 := range fragment.(FormalParameterFragmentImpl).PrecedingFragments() {
-		previousFragment := any(_cv7).(FormalParameterFragmentImpl)
+	for _, previousFragment := range rtConvSlice[FormalParameterFragmentImpl, FragmentImpl](fragment.(FormalParameterFragmentImpl).PrecedingFragments()) {
 		if previousFragment.ConstantInitializer() != nil {
 			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, DefaultValueAlreadySpecifiedInAugmentationChain.WithContextMessages(func() []DiagnosticMessage {
 				var _l529 []DiagnosticMessage
@@ -3608,7 +3601,7 @@ func (this *errorVerifierObj) _checkForEachParts(node ForEachParts, variableElem
 		}()
 		var sequenceType InterfaceTypeImpl = rtAsNil[InterfaceTypeImpl](iterableType.AsInstanceOf(sequenceElement))
 		if sequenceType != nil {
-			sequenceElementType = any(sequenceType.TypeArguments()[0]).(TypeImpl)
+			sequenceElementType = rtConvSlice[TypeImpl, DartType](sequenceType.TypeArguments())[0]
 		}
 	}
 	if sequenceElementType == nil {
@@ -3974,7 +3967,7 @@ func (this *errorVerifierObj) _checkForFactoryBodyCompleteness(node ConstructorD
 	}) {
 		return
 	}
-	if len(element.Fragments()) == 1 {
+	if len(rtCheckSlice[ConstructorFragmentImpl, ConstructorFragment](element.Fragments())) == 1 {
 		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, FactoryWithoutBody.AtSourceRange(nodeErrorRange(node)))
 	} else {
 		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, FactoryNotCompleteAfterAugmentations.WithArguments()(rtAsNil[ConstructorFragmentImpl](node.DeclaredFragment()).Name()).AtSourceRange(nodeErrorRange(node)))
@@ -4097,7 +4090,7 @@ func (this *errorVerifierObj) _checkForFunctionBodyCompleteness(fragment Executa
 	}) {
 		return
 	}
-	if len(element.Fragments()) == 1 {
+	if len(rtCheckSlice[ExecutableFragmentImpl, ExecutableFragment](element.Fragments())) == 1 {
 		{
 			_s542 := enclosingElement
 			_ = _s542
@@ -4670,17 +4663,16 @@ func (this *errorVerifierObj) _checkForMixinInheritsNotFromObject(mixinName ASTN
 func (this *errorVerifierObj) _checkForMixinSuperclassConstraints(mixinIndex int, mixinName NamedTypeImpl) bool {
 	var enclosingClass InterfaceElementImpl = this.f__enclosingClass
 	var mixinType InterfaceTypeImpl = rtAsNil[TypeImpl](mixinName.Type()).(InterfaceTypeImpl)
-	for _, _cv8 := range mixinType.SuperclassConstraints() {
-		constraint := any(_cv8).(InterfaceTypeImpl)
+	for _, constraint := range rtConvSlice[InterfaceTypeImpl, InterfaceType](mixinType.SuperclassConstraints()) {
 		var superType InterfaceTypeImpl = rtAsNil[InterfaceTypeImpl](enclosingClass.Supertype())
 		superType = superType.WithNullability(NullabilitySuffix_none).(InterfaceTypeImpl)
 		var isSatisfied bool = this.f_typeSystem.IsSubtypeOf(superType, constraint)
 		if !isSatisfied {
 			for i := 0; i < mixinIndex && !isSatisfied; i++ {
-				if i >= len(enclosingClass.Mixins()) {
+				if i >= len(rtCheckSlice[InterfaceTypeImpl, InterfaceType](enclosingClass.Mixins())) {
 					return false
 				}
-				isSatisfied = this.f_typeSystem.IsSubtypeOf(any(enclosingClass.Mixins()[i]).(InterfaceTypeImpl), constraint)
+				isSatisfied = this.f_typeSystem.IsSubtypeOf(rtConvSlice[InterfaceTypeImpl, InterfaceType](enclosingClass.Mixins())[i], constraint)
 			}
 		}
 		if !isSatisfied {
@@ -4880,7 +4872,7 @@ func (this *errorVerifierObj) _checkForNoGenerativeConstructorsInSuperclass(supe
 		return false
 	}
 	var superElement InterfaceElementImpl = superType.Element().(InterfaceElementImpl)
-	if len(superElement.Constructors()) == 0 {
+	if len(rtCheckSlice[ConstructorElementImpl, ConstructorElement](superElement.Constructors())) == 0 {
 		return false
 	}
 	if rtEvery(rtConvSlice[ConstructorElementImpl, ConstructorElement](superElement.Constructors()), func(constructor ConstructorElementImpl) bool {
@@ -5554,8 +5546,7 @@ func (this *errorVerifierObj) _checkForWrongNumberOfParametersForOperator(declar
 
 func (this *errorVerifierObj) _checkForWrongTypeParameterVarianceInField(node FieldDeclarationImpl) {
 	if this.f__enclosingClass != nil {
-		for _, _cv9 := range this.f__enclosingClass.TypeParameters() {
-			typeParameter := any(_cv9).(TypeParameterElementImpl)
+		for _, typeParameter := range rtConvSlice[TypeParameterElementImpl, TypeParameterElement](this.f__enclosingClass.TypeParameters()) {
 			if !typeParameter.IsLegacyCovariant() {
 				var fields VariableDeclarationListImpl = node.Fields()
 				var fieldFragment VariableFragmentImpl = rtAsNil[VariableFragmentImpl](rtFirst(fields.Variables().Slice()).DeclaredFragment())
@@ -5575,8 +5566,7 @@ func (this *errorVerifierObj) _checkForWrongTypeParameterVarianceInMethod(method
 	if this.f__enclosingClass == nil {
 		return
 	}
-	for _, _cv10 := range this.f__enclosingClass.TypeParameters() {
-		typeParameter := any(_cv10).(TypeParameterElementImpl)
+	for _, typeParameter := range rtConvSlice[TypeParameterElementImpl, TypeParameterElement](this.f__enclosingClass.TypeParameters()) {
 		if typeParameter.IsLegacyCovariant() {
 			continue
 		}
@@ -5624,8 +5614,7 @@ func (this *errorVerifierObj) _checkForWrongTypeParameterVarianceInSuperinterfac
 	var checkOne func(superInterface DartType)
 	checkOne = func(superInterface DartType) {
 		if superInterface != nil {
-			for _, _cv11 := range this.f__enclosingClass.TypeParameters() {
-				typeParameter := any(_cv11).(TypeParameterElementImpl)
+			for _, typeParameter := range rtConvSlice[TypeParameterElementImpl, TypeParameterElement](this.f__enclosingClass.TypeParameters()) {
 				var superVariance Variance = typeParameter.ComputeVarianceInType(superInterface)
 				if !superVariance.GreaterThanOrEqual(typeParameter.Variance()) {
 					if !typeParameter.IsLegacyCovariant() {
