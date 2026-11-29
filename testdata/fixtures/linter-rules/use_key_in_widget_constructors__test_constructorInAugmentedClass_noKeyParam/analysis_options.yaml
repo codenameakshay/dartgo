@@ -1,0 +1,9 @@
+analyzer:
+  enable-experiment:
+    - augmentations
+    - enhanced-parts
+    - static-extensions
+    - variance
+linter:
+  rules:
+    - use_key_in_widget_constructors

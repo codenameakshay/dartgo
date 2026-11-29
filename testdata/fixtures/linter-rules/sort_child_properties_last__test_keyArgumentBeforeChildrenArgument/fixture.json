@@ -1,0 +1,23 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/sort_child_properties_last_test.dart",
+ "class": "SortChildPropertiesLastTest",
+ "test": "test_keyArgumentBeforeChildrenArgument",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "flutter": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:sort_child_properties_last",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ }
+}

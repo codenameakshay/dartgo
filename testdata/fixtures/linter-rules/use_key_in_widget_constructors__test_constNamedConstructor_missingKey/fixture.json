@@ -1,0 +1,31 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/use_key_in_widget_constructors_test.dart",
+ "class": "UseKeyInWidgetConstructorsTest",
+ "test": "test_constNamedConstructor_missingKey",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": true,
+ "flutter": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:use_key_in_widget_constructors",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 107,
+     "length": 5,
+     "code": "lint.use_key_in_widget_constructors"
+    }
+   ]
+  }
+ }
+}

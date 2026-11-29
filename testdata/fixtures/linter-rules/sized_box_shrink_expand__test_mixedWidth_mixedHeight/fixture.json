@@ -1,0 +1,23 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/sized_box_shrink_expand_test.dart",
+ "class": "SizedBoxShrinkExpandTest",
+ "test": "test_mixedWidth_mixedHeight",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "flutter": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:sized_box_shrink_expand",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ }
+}

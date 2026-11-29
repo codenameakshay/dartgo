@@ -105,6 +105,7 @@ class Fixture {
   String? analysisOptions;
   String? pubspec;
   bool meta = false;
+  bool flutter = false;
   final Map<String, Map<String, String>> packages = {};
   bool resolved = false;
   String? lintRule;
@@ -503,6 +504,9 @@ class Interpreter {
               fx.language = v as String?;
             } else if (n == 'meta' && v == true) {
               fx.meta = true;
+            } else if (n == 'flutter' && v == true && mode == 'lint') {
+              fx.flutter = true;
+              fx.meta = true;
             } else if (v == false) {
               continue;
             } else {
@@ -745,6 +749,13 @@ String packageConfigJson(Fixture fx) {
         'rootUri': '../../../_packages/meta',
         'packageUri': 'lib/',
         'languageVersion': '2.12',
+      },
+    if (fx.flutter)
+      {
+        'name': 'flutter',
+        'rootUri': '../../../_packages/flutter',
+        'packageUri': 'lib/',
+        'languageVersion': latestLanguageVersion,
       },
   ];
   return '${jsonEncode({'configVersion': 2, 'packages': packages})}\n';
