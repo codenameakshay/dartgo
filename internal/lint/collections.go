@@ -124,13 +124,13 @@ func init() {
 			if t == nil {
 				return
 			}
-			hashMap := isType(t, "LinkedHashMap", "dart:collection")
-			hashSet := isType(t, "LinkedHashSet", "dart:collection")
+			hashMap := hashCollection(t, "LinkedHashMap")
+			hashSet := hashCollection(t, "LinkedHashSet")
 			if hashMap || hashSet {
 				context := contextType(n)
 				if _, bad := context.(model.InvalidType); bad ||
-					hashMap && isType(context, "LinkedHashMap", "dart:collection") ||
-					hashSet && isType(context, "LinkedHashSet", "dart:collection") {
+					hashMap && hashCollection(context, "LinkedHashMap") ||
+					hashSet && hashCollection(context, "LinkedHashSet") {
 					return
 				}
 			}
@@ -153,6 +153,11 @@ func init() {
 			}
 		})
 	})
+}
+
+func hashCollection(t model.DartType, name string) bool {
+	it, ok := t.(model.InterfaceType)
+	return ok && elementInNamedLibrary(it.Element(), name, "dart.collection")
 }
 
 func nullAwareInvocationInChain(e ast.Expression) bool {
