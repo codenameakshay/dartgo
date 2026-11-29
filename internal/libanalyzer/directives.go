@@ -158,19 +158,23 @@ func reportPart(lib *Library, f *File, d *ast.PartDirective, state *libgraph.Dir
 		r.Report(code.WithArguments()(included.URIString()).At(at))
 		return
 	}
+	// _libraryFiles: the files parsed so far, in the analyzer's depth-first order.
+	seen, _ := lib.Data["libanalyzer.parsed"].(map[*libgraph.File]bool)
+	if seen == nil {
+		seen = map[*libgraph.File]bool{lib.Files[0].State: true}
+		lib.Data["libanalyzer.parsed"] = seen
+	}
+	if seen[included] {
+		r.Report(diagnostic.DuplicatePart.WithArguments()(included.URIString()).At(at))
+		return
+	}
 	// The directives are reported before resolution binds d.PartInclude().
 	if f.Fragment == nil || index >= len(f.Fragment.Parts()) {
 		return
 	}
 	if _, ok := f.Fragment.Parts()[index].Uri().(model.DirectiveUriWithUnitImpl); ok {
+		seen[included] = true
 		return
-	}
-	// The part is included already, or belongs to another library.
-	for _, other := range lib.Files {
-		if other.State == included {
-			r.Report(diagnostic.DuplicatePart.WithArguments()(included.URIString()).At(at))
-			return
-		}
 	}
 	switch included.Kind {
 	case libgraph.PartOfName:
