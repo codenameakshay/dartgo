@@ -178,6 +178,7 @@ Future<void> runOracle(
   FileDump dump, {
   bool cycleOrder = false,
   Future<void> Function(List<String> args)? extra,
+  StringSink? output,
 }) async {
   final positional = args.where((a) => !a.startsWith('--')).toList();
   if (extra != null && positional.isNotEmpty && await _tryExtra(extra, args)) {
@@ -224,7 +225,7 @@ Future<void> runOracle(
         out.write(text);
       }
     }
-    stdout.write(out);
+    (output ?? stdout).write(out);
   } finally {
     await project.dispose();
   }

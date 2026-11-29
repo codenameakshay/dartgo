@@ -17,13 +17,31 @@ export DARTGO_SDK
 mkdir -p out/lint-sweep/oracle
 oracle=out/lint-sweep/oracle-diags
 if [ ! -x "$oracle" ] || [ -n "$(find oracle/bin oracle/lib -name '*.dart' -newer "$oracle" | head -1)" ]; then
-  (cd oracle && dart pub get --offline >/dev/null && dart compile exe bin/diags.dart -o "../$oracle" >/dev/null)
+  if [ ! -f oracle/.dart_tool/package_config.json ]; then
+    (cd oracle && dart pub get --offline >/dev/null)
+  fi
+  (cd oracle && dart compile exe bin/diags.dart -o "../$oracle" >/dev/null)
   find out/lint-sweep/oracle -type f -name '*.txt' -delete
 fi
 go build -o out/lint-sweep/dartgo ./cmd/dartgo
 scratch=$(mktemp -d out/lint-sweep/run.XXXXXX)
 failures=$scratch/failures.txt
 : > "$failures"
+while read -r rule || [ -n "$rule" ]; do
+  case "$rule" in
+    ''|'#'*) continue ;;
+    *[!a-z_0-9]*) echo "invalid rule: $rule" >&2; exit 2 ;;
+  esac
+  for dir in testdata/fixtures/linter-rules/"$rule"__*/; do
+    [ -d "$dir" ] || continue
+    dir=${dir%/}
+    want=out/lint-sweep/oracle/${dir##*/}.txt
+    if [ ! -f "$want" ] || [ "$dir/fixture.json" -nt "$want" ]; then
+      printf '%s\t%s\t%s\n' "$dir" "$rule" "$want"
+    fi
+  done
+done < "$rule_list" > "$scratch/oracle-jobs.tsv"
+"$oracle" cache-lint-fixtures < "$scratch/oracle-jobs.tsv" 2>"$scratch/oracle-batch.err"
 echo "rule pass total"
 while read -r rule || [ -n "$rule" ]; do
   case "$rule" in

@@ -74,15 +74,14 @@ String diagnosticLine(Scrub scrub, Diagnostic d) {
 bool _isOnlyRule(Diagnostic d, String only) =>
     d.diagnosticCode is LintCode && d.diagnosticCode.lowerCaseName == only;
 
-String? _only;
-
-Future<String> dumpDiags(
+Future<String> _dumpDiags(
   Project project,
   DriverBasedAnalysisContext context,
   String path,
+  String? only,
 ) async {
   var list = await diagnosticsOf(context, path);
-  if (_only != null) list = list.where((d) => _isOnlyRule(d, _only!)).toList();
+  if (only != null) list = list.where((d) => _isOnlyRule(d, only)).toList();
   list = [...list]..sort(compareDiagnostics);
   final b = StringBuffer();
   for (final d in list) {
@@ -226,18 +225,20 @@ Future<void> runFinal(
   }
 }
 
-Future<void> runDiags(List<String> args) {
+Future<void> runDiags(List<String> args, {StringSink? output}) {
+  String? only;
   for (final a in args) {
-    if (a.startsWith('--only=')) _only = a.substring(7);
+    if (a.startsWith('--only=')) only = a.substring(7);
   }
   const pubspecRules = {'package_names', 'secure_pubspec_urls', 'sort_pub_dependencies'};
-  if (args.firstOrNull == 'dump' && pubspecRules.contains(_only)) {
-    return _dumpPubspecLint(args, _only!);
+  if (args.firstOrNull == 'dump' && pubspecRules.contains(only)) {
+    return _dumpPubspecLint(args, only!, output ?? stdout);
   }
   return runOracle(
     'diags',
     args,
-    dumpDiags,
+    (project, context, path) => _dumpDiags(project, context, path, only),
+    output: output,
     extra: (a) async {
       if (a.first == 'final') return runFinal(a);
       stderr.writeln(
@@ -248,7 +249,11 @@ Future<void> runDiags(List<String> args) {
   );
 }
 
-Future<void> _dumpPubspecLint(List<String> args, String rule) async {
+Future<void> _dumpPubspecLint(
+  List<String> args,
+  String rule,
+  StringSink output,
+) async {
   final positional = args.where((a) => !a.startsWith('--')).toList();
   if (positional.length != 2) exit(64);
   final path = p.normalize(p.absolute(positional[1]));
@@ -267,7 +272,7 @@ Future<void> _dumpPubspecLint(List<String> args, String rule) async {
           .where((f) => p.basename(f) == 'pubspec.yaml' && (!isFile || f == path))
           .toList()..sort();
       for (final manifest in manifests) {
-        if (!isFile) stdout.writeln('// file: ${project.rel(manifest)}');
+        if (!isFile) output.writeln('// file: ${project.rel(manifest)}');
         final file = provider.getFile(manifest);
         YamlNode node;
         try {
@@ -282,7 +287,7 @@ Future<void> _dumpPubspecLint(List<String> args, String rule) async {
           analysisOptions: context.driver.getAnalysisOptionsForFile(file),
         ).where((d) => _isOnlyRule(d, rule)).toList()..sort(compareDiagnostics);
         for (final d in diagnostics) {
-          stdout.writeln(diagnosticLine(project.scrub, d));
+          output.writeln(diagnosticLine(project.scrub, d));
         }
       }
     }
