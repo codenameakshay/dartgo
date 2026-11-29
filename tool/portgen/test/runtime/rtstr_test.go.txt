@@ -1,0 +1,36 @@
+package rt
+
+import "testing"
+
+func TestRtStrCollections(t *testing.T) {
+	om := rtNewOrderedMap[string, int]()
+	om.Put("b", 2)
+	om.Put("a", 1)
+	os := rtNewOrderedSet[int]()
+	os.Add(3)
+	os.Add(1)
+	hm := rtNewHashMap[int, string]()
+	hm.Put(2, "x")
+	hs := rtNewHashSet[string]()
+	hs.Add("q")
+	var nilMap *rtOrderedMap[string, int]
+	for _, c := range []struct {
+		v    any
+		want string
+	}{
+		{[]int{1, 2}, "[1, 2]"},
+		{[]string{}, "[]"},
+		{[][]int{{1}, {2, 3}}, "[[1], [2, 3]]"},
+		{map[string]struct{}{"b": {}, "a": {}}, "{a, b}"},
+		{map[int]string{2: "y", 1: "x"}, "{1: x, 2: y}"},
+		{om, "{b: 2, a: 1}"},
+		{os, "{3, 1}"},
+		{hm, "{2: x}"},
+		{hs, "{q}"},
+		{nilMap, "null"},
+	} {
+		if got := rtStr(c.v); got != c.want {
+			t.Errorf("rtStr(%#v) = %q, want %q", c.v, got, c.want)
+		}
+	}
+}

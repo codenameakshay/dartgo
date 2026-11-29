@@ -124,15 +124,58 @@ func rtStr(v any) string {
 	case interface{ Unwrap() SharedType }:
 		return rtStr(x.Unwrap())
 	}
-	if rv := reflect.ValueOf(v); rv.Kind() == reflect.Slice {
+	if c, ok := v.(interface{ rtString() string }); ok {
+		return c.rtString()
+	}
+	switch rv := reflect.ValueOf(v); rv.Kind() {
+	case reflect.Slice:
 		// List.toString
 		parts := make([]string, rv.Len())
 		for i := range parts {
 			parts[i] = rtStr(rv.Index(i).Interface())
 		}
 		return "[" + strings.Join(parts, ", ") + "]"
+	case reflect.Map:
+		// Set.toString and Map.toString; Go maps have no order, so entries sort by text.
+		var parts []string
+		set := rv.Type().Elem() == reflect.TypeOf(struct{}{})
+		for it := rv.MapRange(); it.Next(); {
+			if set {
+				parts = append(parts, rtStr(it.Key().Interface()))
+			} else {
+				parts = append(parts, rtStr(it.Key().Interface())+": "+rtStr(it.Value().Interface()))
+			}
+		}
+		sort.Strings(parts)
+		return "{" + strings.Join(parts, ", ") + "}"
 	}
 	return fmt.Sprint(v)
+}
+
+func rtJoinStr[T any](open string, xs []T, close string) string {
+	parts := make([]string, len(xs))
+	for i, x := range xs {
+		parts[i] = rtStr(x)
+	}
+	return open + strings.Join(parts, ", ") + close
+}
+
+func (m *rtHashMap[K, V]) rtString() string {
+	if m == nil {
+		return "null"
+	}
+	var parts []string
+	for _, e := range m.Entries() {
+		parts = append(parts, rtStr(e.Key)+": "+rtStr(e.Value))
+	}
+	return "{" + strings.Join(parts, ", ") + "}"
+}
+
+func (s *rtHashSet[K]) rtString() string {
+	if s == nil {
+		return "null"
+	}
+	return rtJoinStr("{", s.Items(), "}")
 }
 
 func rtEquals(a, b any) bool {
