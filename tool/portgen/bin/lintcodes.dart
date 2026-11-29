@@ -15,7 +15,11 @@ void main(List<String> args) {
   var ruleNames = {
     for (var f in spec.files)
       if (f.path.startsWith('rules/'))
-        f.path.split('/').last.replaceFirst('.dart', ''),
+        switch (f.path.split('/').last) {
+          'remove_deprecations_in_breaking_version.dart' =>
+            'remove_deprecations_in_breaking_versions',
+          var file => file.replaceFirst('.dart', ''),
+        },
   };
   var unit = parseString(
     content: File('${args[0]}/${spec.root}diagnostic.g.dart')

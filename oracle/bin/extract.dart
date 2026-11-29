@@ -1,7 +1,7 @@
 // Pulls test snippets out of the analyzer and linter test suites into fixture packages.
 //
 //   dart run bin/extract.dart <sdk checkout> <fixtures dir> [--suite=<name>] [--limit=<n>]
-//   Use --suite=linter-rules --add-flutter to add only missing Flutter fixtures.
+//   Use --suite=linter-rules with --add-flutter or --add-pubspec to add missing fixtures.
 //
 // Suites: summary-elements, diagnostics, resolution, linter-rules. Each extracted test becomes
 // <fixtures>/<suite>/<file>__<test>/ with pubspec.yaml, analysis_options.yaml,
@@ -44,6 +44,14 @@ const semanticGetters = {
   'additionalMockSdkLibraries',
 };
 
+const pubspecLintRules = {
+  'depend_on_referenced_packages',
+  'package_names',
+  'remove_deprecations_in_breaking_versions',
+  'secure_pubspec_urls',
+  'sort_pub_dependencies',
+};
+
 Future<void> main(List<String> args) async {
   final pos = args.where((a) => !a.startsWith('--')).toList();
   if (pos.length != 2) {
@@ -59,13 +67,15 @@ Future<void> main(List<String> args) async {
     if (a.startsWith('--limit=')) limit = int.parse(a.substring(8));
   }
   final addFlutter = args.contains('--add-flutter');
-  if (addFlutter && (only != 'linter-rules' || limit != null)) {
-    stderr.writeln('--add-flutter requires --suite=linter-rules without --limit');
+  final addPubspec = args.contains('--add-pubspec');
+  final append = addFlutter || addPubspec;
+  if (append && (only != 'linter-rules' || limit != null)) {
+    stderr.writeln('incremental extraction requires --suite=linter-rules without --limit');
     exit(64);
   }
   final summaryFile = File(p.join(out.path, 'extraction_summary.txt'));
   final skippedFile = File(p.join(out.path, 'skipped.tsv'));
-  final skippedLines = addFlutter
+  final skippedLines = append
       ? skippedFile.readAsLinesSync()
           .where((line) => !line.startsWith('linter-rules\t')).toList()
       : <String>[];
@@ -77,7 +87,7 @@ Future<void> main(List<String> args) async {
   for (final suite in suites) {
     if (only != null && suite.name != only) continue;
     final suiteDir = Directory(p.join(out.path, suite.name));
-    if (!addFlutter && suiteDir.existsSync()) suiteDir.deleteSync(recursive: true);
+    if (!append && suiteDir.existsSync()) suiteDir.deleteSync(recursive: true);
     final files = Directory(p.join(sdk, suite.dir))
         .listSync(recursive: suite.recursive)
         .whereType<File>()
@@ -190,7 +200,7 @@ Future<void> main(List<String> args) async {
     }
     final used = <String>{};
     final existing = <(String, String, String)>{};
-    if (addFlutter) {
+    if (append) {
       for (final dir in suiteDir.listSync().whereType<Directory>()) {
         used.add(p.basename(dir.path).toLowerCase());
         final info = jsonDecode(File(p.join(dir.path, 'fixture.json')).readAsStringSync()) as Map;
@@ -200,8 +210,9 @@ Future<void> main(List<String> args) async {
     var written = 0;
     for (final fx in fixtures) {
       if (limit != null && written >= limit) break;
-      if (addFlutter &&
-          (!fx.flutter || existing.contains((fx.sourceFile, fx.className, fx.testName)))) {
+      if (append &&
+          (!(addFlutter && fx.flutter || addPubspec && pubspecLintRules.contains(fx.lintRule)) ||
+          existing.contains((fx.sourceFile, fx.className, fx.testName)))) {
         continue;
       }
       var name = fx.key;
@@ -213,14 +224,14 @@ Future<void> main(List<String> args) async {
       writeFixture(dir, fx, _meta(fx, suite));
       written++;
     }
-    if (addFlutter) stdout.writeln('Added $written Flutter fixtures');
+    if (append) stdout.writeln('Added $written fixtures');
     summary.writeln('${suite.name}: $total tests, ${fixtures.length} extracted, ${total - fixtures.length} skipped');
     final sorted = reasons.entries.toList()..sort((a, b) => b.value.compareTo(a.value));
     for (final e in sorted) {
       summary.writeln('  ${e.value}\t${e.key}');
     }
   }
-  final previous = addFlutter ? summaryFile.readAsStringSync() : '';
+  final previous = append ? summaryFile.readAsStringSync() : '';
   final start = previous.indexOf('linter-rules:');
   summaryFile.writeAsStringSync(
     '${start < 0 ? previous : previous.substring(0, start)}$summary',
@@ -271,6 +282,10 @@ void _readMembers(ClassDeclaration decl, ClassInfo info, Suite suite) {
           if (it.eval(expr) == true) throw Skip('needs the mock ${n.substring(3, n.length - 10)} package');
         case 'addFlutterPackageDep':
           info.addFlutter = it.eval(expr) == true;
+        case 'sourceReferencingMeta':
+          if (info.lintRule == 'depend_on_referenced_packages') {
+            info.constants[n] = it.eval(expr);
+          }
       }
     } else if (m is MethodDeclaration && m.name.lexeme == 'setUp') {
       final body = m.body;
@@ -279,6 +294,9 @@ void _readMembers(ClassDeclaration decl, ClassInfo info, Suite suite) {
         if (s.toSource().startsWith('super.setUp')) continue;
         info.setUp.add(s);
       }
+    } else if (m is MethodDeclaration && m.name.lexeme == 'testVersion' &&
+        info.lintRule == 'remove_deprecations_in_breaking_versions') {
+      info.testVersion = m;
     }
   }
 }

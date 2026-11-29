@@ -13,9 +13,13 @@ import (
 )
 
 var pubspecRules = map[string]func(*project.Node, *diagnostic.Reporter){
-	codePackageNames.Name:      checkPackageName,
-	codeSecurePubspecUrls.Name: checkSecureURLs,
+	codePackageNames.Name:        checkPackageName,
+	codeSecurePubspecUrls.Name:   checkSecureURLs,
+	codeSortPubDependencies.Name: checkPubDependencyOrder,
 }
+
+// IsPubspecRule reports whether a rule visits the manifest rather than Dart code.
+func IsPubspecRule(name string) bool { return pubspecRules[name] != nil }
 
 // Pubspec runs the enabled rules with pubspec visitors on a parsed manifest.
 func Pubspec(root *project.Node, enabled []string, report *diagnostic.Reporter) {
@@ -58,7 +62,10 @@ func checkSecureURLs(root *project.Node, report *diagnostic.Reporter) {
 	}
 	for _, field := range []string{"dependencies", "dev_dependencies", "dependency_overrides"} {
 		if deps := root.ValueAt(field); deps != nil && deps.Kind == project.MapNode {
-			for _, dependency := range deps.Vals {
+			for i, dependency := range deps.Vals {
+				if deps.Keys[i].Kind != project.ScalarNode {
+					continue
+				}
 				for _, field := range []string{"git", "hosted"} {
 					if source := dependency.ValueAt(field); source != nil {
 						if source.Kind == project.ScalarNode {
@@ -71,6 +78,17 @@ func checkSecureURLs(root *project.Node, report *diagnostic.Reporter) {
 			}
 		}
 	}
+}
+
+func hasPubDependency(deps *project.Node, name string) bool {
+	if deps != nil && deps.Kind == project.MapNode {
+		for _, key := range deps.Keys {
+			if text, ok := pubText(key); ok && text == name {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 func (c *context) manifest() *project.Node {
@@ -103,14 +121,14 @@ func init() {
 			}
 			root := c.manifest()
 			packageName, ok := pubText(root.ValueAt("name"))
-			if !ok || name == packageName || root.ValueAt("dependencies").ValueAt(name) != nil {
+			if !ok || name == packageName || hasPubDependency(root.ValueAt("dependencies"), name) {
 				return
 			}
 			rel, _ := filepath.Rel(state.Package.Root, state.Path)
 			rel = filepath.ToSlash(rel)
 			public := strings.HasPrefix(rel, "lib/") || strings.HasPrefix(rel, "bin/") ||
 				rel == "hook/build.dart" || rel == "hook/link.dart"
-			if public || root.ValueAt("dev_dependencies").ValueAt(name) == nil {
+			if public || !hasPubDependency(root.ValueAt("dev_dependencies"), name) {
 				c.report(codeDependOnReferencedPackages, node, name)
 			}
 		}

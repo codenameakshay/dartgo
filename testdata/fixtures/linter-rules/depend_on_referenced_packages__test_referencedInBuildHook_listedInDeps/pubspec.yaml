@@ -1,0 +1,5 @@
+name: fancy
+version: 1.1.1
+
+dependencies:
+  meta: any

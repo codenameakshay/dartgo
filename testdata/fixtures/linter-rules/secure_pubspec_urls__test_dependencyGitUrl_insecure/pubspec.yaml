@@ -1,0 +1,9 @@
+name: fancy
+description: Text.
+version: 1.1.1
+
+dependencies:
+  kittens2:
+    git:
+      url: http://github.com/munificent/kittens2.git
+      ref: main

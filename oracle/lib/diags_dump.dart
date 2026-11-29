@@ -19,12 +19,16 @@ import 'dart:io';
 import 'package:analyzer/dart/analysis/results.dart';
 import 'package:analyzer/diagnostic/diagnostic.dart';
 import 'package:analyzer/error/error.dart';
+import 'package:analyzer/file_system/physical_file_system.dart';
 import 'package:analyzer/source/error_processor.dart';
+import 'package:analyzer/source/file_source.dart';
 import 'package:analyzer/source/line_info.dart';
 import 'package:analyzer/dart/analysis/analysis_options.dart';
 import 'package:analyzer/src/dart/analysis/driver_based_analysis_context.dart';
+import 'package:analyzer/src/pubspec/pubspec_validator.dart';
 import 'package:dartgo_oracle/analysis_common.dart';
 import 'package:path/path.dart' as p;
+import 'package:yaml/yaml.dart';
 
 String quote(String s) =>
     '"${s.replaceAll(r'\', r'\\').replaceAll('"', r'\"').replaceAll('\n', r'\n').replaceAll('\r', r'\r').replaceAll('\t', r'\t')}"';
@@ -226,6 +230,10 @@ Future<void> runDiags(List<String> args) {
   for (final a in args) {
     if (a.startsWith('--only=')) _only = a.substring(7);
   }
+  const pubspecRules = {'package_names', 'secure_pubspec_urls', 'sort_pub_dependencies'};
+  if (args.firstOrNull == 'dump' && pubspecRules.contains(_only)) {
+    return _dumpPubspecLint(args, _only!);
+  }
   return runOracle(
     'diags',
     args,
@@ -238,4 +246,47 @@ Future<void> runDiags(List<String> args) {
       exit(64);
     },
   );
+}
+
+Future<void> _dumpPubspecLint(List<String> args, String rule) async {
+  final positional = args.where((a) => !a.startsWith('--')).toList();
+  if (positional.length != 2) exit(64);
+  final path = p.normalize(p.absolute(positional[1]));
+  final isFile = FileSystemEntity.isFileSync(path);
+  final root = isFile ? p.dirname(path) : path;
+  var sdk = Platform.environment['DARTGO_SDK'];
+  for (final arg in args) {
+    if (arg.startsWith('--sdk=')) sdk = arg.substring(6);
+  }
+  if (sdk == null) exit(64);
+  final project = Project.open(root, p.normalize(sdk));
+  final provider = PhysicalResourceProvider.INSTANCE;
+  try {
+    for (final context in project.contexts) {
+      final manifests = context.contextRoot.analyzedFiles()
+          .where((f) => p.basename(f) == 'pubspec.yaml' && (!isFile || f == path))
+          .toList()..sort();
+      for (final manifest in manifests) {
+        if (!isFile) stdout.writeln('// file: ${project.rel(manifest)}');
+        final file = provider.getFile(manifest);
+        YamlNode node;
+        try {
+          node = loadYamlNode(file.readAsStringSync(), sourceUrl: file.toUri());
+        } on YamlException {
+          continue;
+        }
+        final diagnostics = validatePubspec(
+          contents: node is YamlMap ? node : YamlMap(),
+          source: FileSource(file),
+          provider: provider,
+          analysisOptions: context.driver.getAnalysisOptionsForFile(file),
+        ).where((d) => _isOnlyRule(d, rule)).toList()..sort(compareDiagnostics);
+        for (final d in diagnostics) {
+          stdout.writeln(diagnosticLine(project.scrub, d));
+        }
+      }
+    }
+  } finally {
+    await project.dispose();
+  }
 }
