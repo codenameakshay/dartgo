@@ -92,6 +92,8 @@ type File struct {
 	Lang     project.Version
 	Override *features.Version
 	Features *features.FeatureSet
+	// Options are the analysis options that apply to the file.
+	Options  *project.Options
 	Hash     [16]byte
 	Unlinked *Unlinked
 
@@ -351,6 +353,7 @@ func (g *Graph) load(f *File) {
 	f.Package = g.Ctx.Root.WS.FindPackageFor(f.Path)
 	fs, lang := g.fileFeatures(f)
 	f.Features, f.Lang = fs, lang
+	f.Options = g.Ctx.OptionsFor(f.Path)
 	f.Unlinked = &Unlinked{}
 	if f.Exists {
 		restricted := fs.RestrictToVersion(features.Version{Major: lang.Major, Minor: lang.Minor})
