@@ -118,7 +118,7 @@ retrying it.
   to compile `test_core`. If the compile fails, it retries with the other
   configuration when available. The chosen versions can differ from stock.
 - Run one dartgo invocation at a time in a checkout. Invocations share the
-  generated files in `build/dartgo_test`.
+  generated files in `.dart_tool/dartgo_test`.
 
 ## Gates
 

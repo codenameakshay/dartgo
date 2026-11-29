@@ -206,7 +206,10 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 			runnable = append(runnable, f)
 		}
 	}
-	r := &runner{opts: opts, dir: filepath.Join(opts.Root, "build", "dartgo_test"), timing: map[string]float64{}}
+	// The generated sources go in a hidden directory, which dart format and the analyzer
+	// skip: in build/ they failed `dart format --set-exit-if-changed .` after a test run.
+	r := &runner{opts: opts, dir: GeneratedDir(opts.Root), timing: map[string]float64{}}
+	_ = os.RemoveAll(filepath.Join(opts.Root, "build", "dartgo_test")) // the old location
 	r.report.Files = len(files)
 	missingResults := make([]TestResult, 0, len(missing))
 	for _, f := range missing {
@@ -447,6 +450,9 @@ func (r *runner) compileWithPackages(ctx context.Context, project, tools, lock s
 	}
 	return err
 }
+
+// GeneratedDir is where a run writes its generated sources, dills and caches.
+func GeneratedDir(root string) string { return filepath.Join(root, ".dart_tool", "dartgo_test") }
 
 func fileSum(path string) string {
 	b, err := os.ReadFile(path)

@@ -59,6 +59,13 @@ check() {
 
 check clean
 if [ $# -eq 0 ]; then
+  # CI often checks formatting after the tests: dartgo test must leave nothing behind
+  # that dart format or flutter analyze would see.
+  if dart format --output=none --set-exit-if-changed . >"$work/after-test.out" 2>&1; then
+    echo "ok   test leaves the package format-clean"
+  else
+    echo "FAIL test left files dart format sees:"; cat "$work/after-test.out"; fail=1
+  fi
   # An unused import (a warning), a print call (a flutter_lints info) and a badly
   # formatted line, so the non-zero exit paths are compared too.
   printf "import 'dart:async';\nvoid  f( ){print( 'x' );}\n" >lib/extra.dart

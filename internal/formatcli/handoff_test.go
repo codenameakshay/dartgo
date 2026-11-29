@@ -359,3 +359,31 @@ func TestSelectionFlagErrors(t *testing.T) {
 		}
 	}
 }
+
+// A short-style package hands the whole run to one dart format, before anything is written,
+// instead of starting dart format once per file.
+func TestShortStylePackageHandsOffOnce(t *testing.T) {
+	dir := t.TempDir()
+	log := filepath.Join(dir, "calls.log")
+	t.Setenv("DARTGO_DART", sdkAt(t, filepath.Join(dir, "sdk"), DartSDKVersion, `echo "$*" >> `+log+"\nexit 0"))
+	pkg := filepath.Join(dir, "pkg")
+	write(t, filepath.Join(pkg, ".dart_tool", "package_config.json"),
+		`{"configVersion":2,"packages":[{"name":"p","rootUri":"../","packageUri":"lib/","languageVersion":"3.6"}]}`)
+	for _, f := range []string{"a.dart", "b.dart", "c.dart"} {
+		write(t, filepath.Join(pkg, "lib", f), "void  main( ) {}\n")
+	}
+	var stdout, stderr bytes.Buffer
+	if code := Run([]string{"--output=none", filepath.Join(pkg, "lib")}, nil, &stdout, &stderr); code != 0 {
+		t.Fatalf("exit %d: %s", code, stderr.String())
+	}
+	if !strings.Contains(stderr.String(), "short style") {
+		t.Fatalf("no short-style hand-off: %q", stderr.String())
+	}
+	b, _ := os.ReadFile(log)
+	if calls := strings.Count(string(b), "format"); calls != 1 {
+		t.Fatalf("dart format ran %d times, want 1:\n%s", calls, b)
+	}
+	if src, _ := os.ReadFile(filepath.Join(pkg, "lib", "a.dart")); string(src) != "void  main( ) {}\n" {
+		t.Fatal("a file was written before the hand-off")
+	}
+}
