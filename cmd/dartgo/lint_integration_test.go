@@ -424,3 +424,27 @@ func TestCollectionLiteralChecksDeclaredLibraryName(t *testing.T) {
 	const src = "library dart.collection;\nclass LinkedHashMap {}\nObject f() => LinkedHashMap();\nLinkedHashMap g() => LinkedHashMap();"
 	checkLintOffsets(t, "prefer_collection_literals", src, strings.Index(src, "LinkedHashMap();"))
 }
+
+func TestExhaustiveCasesNamesFirstDeprecatedAlias(t *testing.T) {
+	sdk := dartSDK("")
+	if sdk == "" {
+		t.Skip("no Dart SDK")
+	}
+	dir := writeDiagsFixture(t, map[string]string{
+		"analysis_options.yaml": "linter: {rules: [exhaustive_cases]}",
+		"test.dart": `class E {
+  const E._();
+  @deprecated static const first = E._();
+  @deprecated static const second = first;
+}
+void f(E e) { switch (e) {} }
+`,
+	})
+	var got bytes.Buffer
+	if err := runDiags(&got, "dump", dir, sdk, nil, "exhaustive_cases"); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Count(got.String(), "\texhaustive_cases\t") != 1 || !strings.Contains(got.String(), "Missing case clauses for some constants in 'first'.") {
+		t.Fatal(got.String())
+	}
+}
