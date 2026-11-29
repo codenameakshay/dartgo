@@ -296,8 +296,22 @@ func (this *constantVerifierObj) VisitMapPattern(node MapPattern) {
 		}
 	}()
 	var featureSet FeatureSet = this.f__currentLibrary.FeatureSet()
-	_ = featureSet
-	uniqueKeys := rtNewHashMap[CDartObjectImpl, ASTExpression]()
+	type uniqueKey struct {
+		value CDartObjectImpl
+		key   ASTExpression
+	}
+	var uniqueKeys []uniqueKey
+	lookup := func(v CDartObjectImpl) ASTExpression {
+		for _, u := range uniqueKeys {
+			if b := u.value.IsIdentical2(this.f__typeSystem, v).ToBoolValue(); b != nil && *b {
+				return u.key
+			}
+			if u.value.HasPrimitiveEquality(featureSet) && v.HasPrimitiveEquality(featureSet) && u.value.Equal(v) {
+				return u.key
+			}
+		}
+		return nil
+	}
 	var duplicateKeys *rtOrderedMap[ASTExpression, ASTExpression] = rtNewOrderedMap[ASTExpression, ASTExpression]()
 	for _, element := range node.Elements().Slice() {
 		element.Accept(this.self)
@@ -308,11 +322,11 @@ func (this *constantVerifierObj) VisitMapPattern(node MapPattern) {
 				if _na4 := this.f__mapPatternKeyValues; _na4 != nil {
 					_na4.Put(key, keyValue.(CDartObjectImpl))
 				}
-				var existingKey ASTExpression = uniqueKeys.Get(keyValue.(CDartObjectImpl))
+				var existingKey ASTExpression = lookup(keyValue.(CDartObjectImpl))
 				if existingKey != nil {
 					duplicateKeys.Put(key, existingKey)
 				} else {
-					uniqueKeys.Put(keyValue.(CDartObjectImpl), key)
+					uniqueKeys = append(uniqueKeys, uniqueKey{keyValue.(CDartObjectImpl), key})
 				}
 			}
 		}
