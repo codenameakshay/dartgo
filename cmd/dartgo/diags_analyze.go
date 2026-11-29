@@ -71,12 +71,8 @@ func (s *diagsSession) analyze(dr diagsRoot, timing io.Writer) (map[string]*diag
 			libs = append(libs, lib)
 		}
 	}
-	var roots []*libgraph.File
-	for _, lib := range libs {
-		if !lib.IsPart() {
-			roots = append(roots, lib)
-		}
-	}
+	// An orphan part is a link root for its own analysis, but remains a part to importers.
+	roots := slices.Clone(libs)
 	slices.SortFunc(roots, func(a, b *libgraph.File) int { return project.CompareDartStrings(a.Path, b.Path) })
 	g.ComputeCycles(roots)
 	loaded()
