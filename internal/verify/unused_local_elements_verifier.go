@@ -623,7 +623,7 @@ type UnusedLocalElementsVerifier interface {
 	_overriddenElements(element Element) []ExecutableElement
 	_overridesUsedElement(element Element) bool
 	_overridesUsedParameter(element FormalParameterElement, enclosingElement ExecutableElement) bool
-	_reportDiagnosticForElement(locatableDiagnostic vLocatable, element Element)
+	_reportDiagnosticForElement(locatableDiagnostic LocatableDiagnostic, element Element)
 	_visitClassElement(element InterfaceElement)
 	_visitConstructorElement(element ConstructorElement)
 	_visitFieldElement(element FieldElement)
@@ -634,7 +634,7 @@ type UnusedLocalElementsVerifier interface {
 	_visitTopLevelFunctionElement(element TopLevelFunctionElement)
 	_visitTopLevelVariableElement(element TopLevelVariableElement)
 	_visitTypeAliasElement(element TypeAliasElement)
-	_diagnosticReporter() vReporter
+	_diagnosticReporter() DiagnosticReporter
 	_usedElements() UsedLocalElements
 	_libraryUri() string
 	_wildCardVariablesEnabled() bool
@@ -644,7 +644,7 @@ type UnusedLocalElementsVerifier interface {
 }
 type unusedLocalElementsVerifierObj struct {
 	self                        UnusedLocalElementsVerifier
-	f__diagnosticReporter       vReporter
+	f__diagnosticReporter       DiagnosticReporter
 	f__usedElements             UsedLocalElements
 	f__libraryUri               string
 	f__wildCardVariablesEnabled bool
@@ -652,7 +652,7 @@ type unusedLocalElementsVerifierObj struct {
 }
 
 func (this *unusedLocalElementsVerifierObj) is_UnusedLocalElementsVerifier() {}
-func (this *unusedLocalElementsVerifierObj) _diagnosticReporter() vReporter {
+func (this *unusedLocalElementsVerifierObj) _diagnosticReporter() DiagnosticReporter {
 	return this.f__diagnosticReporter
 }
 func (this *unusedLocalElementsVerifierObj) _usedElements() UsedLocalElements {
@@ -669,7 +669,7 @@ func (this *unusedLocalElementsVerifierObj) set_patternVariableElements(v []Bind
 	rtAssertMutable(this.self)
 	this.f__patternVariableElements = v
 }
-func init_UnusedLocalElementsVerifier(this *unusedLocalElementsVerifierObj, self UnusedLocalElementsVerifier, diagnosticReporter vReporter, usedElements UsedLocalElements, library LibraryElement) {
+func init_UnusedLocalElementsVerifier(this *unusedLocalElementsVerifierObj, self UnusedLocalElementsVerifier, diagnosticReporter DiagnosticReporter, usedElements UsedLocalElements, library LibraryElement) {
 	this.self = self
 	this.f__diagnosticReporter = diagnosticReporter
 	this.f__usedElements = usedElements
@@ -677,7 +677,7 @@ func init_UnusedLocalElementsVerifier(this *unusedLocalElementsVerifierObj, self
 	this.f__wildCardVariablesEnabled = library.FeatureSet().IsEnabled(Feature_wildcard_variables)
 }
 
-func NewUnusedLocalElementsVerifier(diagnosticReporter vReporter, usedElements UsedLocalElements, library LibraryElement) UnusedLocalElementsVerifier {
+func NewUnusedLocalElementsVerifier(diagnosticReporter DiagnosticReporter, usedElements UsedLocalElements, library LibraryElement) UnusedLocalElementsVerifier {
 	o := &unusedLocalElementsVerifierObj{}
 	init_UnusedLocalElementsVerifier(o, o, diagnosticReporter, usedElements, library)
 	return o
@@ -860,7 +860,7 @@ func (this *unusedLocalElementsVerifierObj) VisitPrimaryConstructorDeclaration(n
 				var field FieldElementImpl = rtAsNil[FieldElementImpl](element.(FieldFormalParameterElementImpl).Field())
 				if field != nil && !this.self._isReadMember(field) {
 					var keyword string = nodeFinalOrVarKeyword(parameter).Lexeme()
-					vReport(this.f__diagnosticReporter, UnusedFieldFromPrimaryConstructor.WithArguments()(field.DisplayName(), keyword).At(parameter.Name()))
+					LiterateDiagnosticReporter_report(this.f__diagnosticReporter, UnusedFieldFromPrimaryConstructor.WithArguments()(field.DisplayName(), keyword).At(parameter.Name()))
 				}
 			}
 		}
@@ -1117,10 +1117,10 @@ func (this *unusedLocalElementsVerifierObj) _overridesUsedParameter(element Form
 	return false
 }
 
-func (this *unusedLocalElementsVerifierObj) _reportDiagnosticForElement(locatableDiagnostic vLocatable, element Element) {
+func (this *unusedLocalElementsVerifierObj) _reportDiagnosticForElement(locatableDiagnostic LocatableDiagnostic, element Element) {
 	if element != nil {
 		var fragment Fragment = element.FirstFragment()
-		vReport(this.f__diagnosticReporter, locatableDiagnostic.AtOffset(func() int {
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, locatableDiagnostic.AtOffset(func() int {
 			if _v371 := func() *int {
 				if _t372 := fragment.Name(); _t372 != nil {
 					return rtPtr(len((*_t372)))

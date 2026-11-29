@@ -9,10 +9,10 @@ import (
 )
 
 type ConstructorFieldsVerifier interface {
-	AddConstructors(diagnosticReporter vReporter, element InterfaceElement, members []ClassMember, primaryConstructor ClassNamePartImpl)
+	AddConstructors(diagnosticReporter DiagnosticReporter, element InterfaceElement, members []ClassMember, primaryConstructor ClassNamePartImpl)
 	Report()
-	_addConstructor(diagnosticReporter vReporter, interfaceFields _Interface, node ConstructorDeclarationImpl)
-	_addPrimaryConstructor(diagnosticReporter vReporter, interfaceFields _Interface, primaryConstructor PrimaryConstructorDeclarationImpl)
+	_addConstructor(diagnosticReporter DiagnosticReporter, interfaceFields _Interface, node ConstructorDeclarationImpl)
+	_addPrimaryConstructor(diagnosticReporter DiagnosticReporter, interfaceFields _Interface, primaryConstructor PrimaryConstructorDeclarationImpl)
 	_forInterface(element InterfaceElement) _Interface
 	TypeSystem() TypeSystemImpl
 	_interfaces() *rtOrderedMap[InstanceElement, _Interface]
@@ -46,7 +46,7 @@ func NewConstructorFieldsVerifier(typeSystem TypeSystemImpl) ConstructorFieldsVe
 	return o
 }
 
-func (this *constructorFieldsVerifierObj) AddConstructors(diagnosticReporter vReporter, element InterfaceElement, members []ClassMember, primaryConstructor ClassNamePartImpl) {
+func (this *constructorFieldsVerifierObj) AddConstructors(diagnosticReporter DiagnosticReporter, element InterfaceElement, members []ClassMember, primaryConstructor ClassNamePartImpl) {
 	var interfaceFields _Interface = this.self._forInterface(element)
 	if rtIs[PrimaryConstructorDeclarationImpl](primaryConstructor) {
 		this.self._addPrimaryConstructor(diagnosticReporter, interfaceFields, primaryConstructor.(PrimaryConstructorDeclarationImpl))
@@ -65,7 +65,7 @@ func (this *constructorFieldsVerifierObj) Report() {
 	}
 }
 
-func (this *constructorFieldsVerifierObj) _addConstructor(diagnosticReporter vReporter, interfaceFields _Interface, node ConstructorDeclarationImpl) {
+func (this *constructorFieldsVerifierObj) _addConstructor(diagnosticReporter DiagnosticReporter, interfaceFields _Interface, node ConstructorDeclarationImpl) {
 	if node.FactoryKeyword() != nil || rtAsNil[ConstructorNameImpl](node.RedirectedConstructor()) != nil || node.ExternalKeyword() != nil {
 		return
 	}
@@ -78,7 +78,7 @@ func (this *constructorFieldsVerifierObj) _addConstructor(diagnosticReporter vRe
 	constructorState.UpdateWithInitializers(diagnosticReporter, node.Initializers())
 }
 
-func (this *constructorFieldsVerifierObj) _addPrimaryConstructor(diagnosticReporter vReporter, interfaceFields _Interface, primaryConstructor PrimaryConstructorDeclarationImpl) {
+func (this *constructorFieldsVerifierObj) _addPrimaryConstructor(diagnosticReporter DiagnosticReporter, interfaceFields _Interface, primaryConstructor PrimaryConstructorDeclarationImpl) {
 	var fragment ConstructorFragmentImpl = rtAsNil[ConstructorFragmentImpl](primaryConstructor.DeclaredFragment())
 	var constructorState _Constructor = interfaceFields.ForConstructor(diagnosticReporter, fragment.Element().(ConstructorElementImpl), nodeErrorRange(primaryConstructor), true)
 	constructorState.SetPrimaryConstructors(append(constructorState.PrimaryConstructors(), primaryConstructor))
@@ -145,10 +145,10 @@ type _Constructor interface {
 	Report()
 	ReportNotInitializedFinal(notInitFinalFields []_Field)
 	ReportNotInitializedNonNullable(notInitNonNullableFields []_Field)
-	UpdateWithInitializers(diagnosticReporter vReporter, initializers NodeList[ASTConstructorInitializer])
+	UpdateWithInitializers(diagnosticReporter DiagnosticReporter, initializers NodeList[ASTConstructorInitializer])
 	UpdateWithParameters(formalParameters NodeList[FormalParameter])
 	TypeSystem() TypeSystemImpl
-	vReporter() vReporter
+	DiagnosticReporter() DiagnosticReporter
 	ErrorRange() SourceRange
 	Fields() *rtOrderedMap[FieldElement, _InitState]
 	DuplicateFieldNames() *rtOrderedSet[string]
@@ -166,7 +166,7 @@ type _Constructor interface {
 type _constructorObj struct {
 	self                                  _Constructor
 	f_typeSystem                          TypeSystemImpl
-	f_diagnosticReporter                  vReporter
+	f_diagnosticReporter                  DiagnosticReporter
 	f_errorRange                          SourceRange
 	f_fields                              *rtOrderedMap[FieldElement, _InitState]
 	f_duplicateFieldNames                 *rtOrderedSet[string]
@@ -176,9 +176,11 @@ type _constructorObj struct {
 	f_hasRedirectingConstructorInvocation bool
 }
 
-func (this *_constructorObj) is__Constructor()                                {}
-func (this *_constructorObj) TypeSystem() TypeSystemImpl                      { return this.f_typeSystem }
-func (this *_constructorObj) vReporter() vReporter                            { return this.f_diagnosticReporter }
+func (this *_constructorObj) is__Constructor()           {}
+func (this *_constructorObj) TypeSystem() TypeSystemImpl { return this.f_typeSystem }
+func (this *_constructorObj) DiagnosticReporter() DiagnosticReporter {
+	return this.f_diagnosticReporter
+}
 func (this *_constructorObj) ErrorRange() SourceRange                         { return this.f_errorRange }
 func (this *_constructorObj) Fields() *rtOrderedMap[FieldElement, _InitState] { return this.f_fields }
 func (this *_constructorObj) SetFields(v *rtOrderedMap[FieldElement, _InitState]) {
@@ -214,7 +216,7 @@ func (this *_constructorObj) SetHasRedirectingConstructorInvocation(v bool) {
 	rtAssertMutable(this.self)
 	this.f_hasRedirectingConstructorInvocation = v
 }
-func init__Constructor(this *_constructorObj, self _Constructor, diagnosticReporter vReporter, duplicateFieldNames *rtOrderedSet[string], errorRange SourceRange, fields *rtOrderedMap[FieldElement, _InitState], isPrimary bool, typeSystem TypeSystemImpl) {
+func init__Constructor(this *_constructorObj, self _Constructor, diagnosticReporter DiagnosticReporter, duplicateFieldNames *rtOrderedSet[string], errorRange SourceRange, fields *rtOrderedMap[FieldElement, _InitState], isPrimary bool, typeSystem TypeSystemImpl) {
 	this.self = self
 	this.f_primaryConstructors = []PrimaryConstructorDeclarationImpl{}
 	this.f_secondaryConstructors = []ConstructorDeclarationImpl{}
@@ -227,7 +229,7 @@ func init__Constructor(this *_constructorObj, self _Constructor, diagnosticRepor
 	this.f_typeSystem = typeSystem
 }
 
-func new_Constructor(diagnosticReporter vReporter, duplicateFieldNames *rtOrderedSet[string], errorRange SourceRange, fields *rtOrderedMap[FieldElement, _InitState], isPrimary bool, typeSystem TypeSystemImpl) _Constructor {
+func new_Constructor(diagnosticReporter DiagnosticReporter, duplicateFieldNames *rtOrderedSet[string], errorRange SourceRange, fields *rtOrderedMap[FieldElement, _InitState], isPrimary bool, typeSystem TypeSystemImpl) _Constructor {
 	o := &_constructorObj{}
 	init__Constructor(o, o, diagnosticReporter, duplicateFieldNames, errorRange, fields, isPrimary, typeSystem)
 	return o
@@ -293,12 +295,12 @@ func (this *_constructorObj) ReportNotInitializedFinal(notInitFinalFields []_Fie
 		return f.Name()
 	}))
 	rtSort(names, nil)
-	vReport(this.f_diagnosticReporter, func() vLocatable {
+	LiterateDiagnosticReporter_report(this.f_diagnosticReporter, func() LocatableDiagnostic {
 		_s135 := names
 		_ = _s135
 		switch {
 		case len(_s135) == 0:
-			return func() any { panic("unexpectedly empty name list") }().(vLocatable)
+			return func() any { panic("unexpectedly empty name list") }().(LocatableDiagnostic)
 		case len(_s135) == 1:
 			var name string = _s135[0]
 			return FinalNotInitializedConstructor1.WithArguments()(name)
@@ -325,11 +327,11 @@ func (this *_constructorObj) ReportNotInitializedNonNullable(notInitNonNullableF
 	}))
 	rtSort(names, nil)
 	for _, name := range names {
-		vReport(this.f_diagnosticReporter, NotInitializedNonNullableInstanceFieldConstructor.WithArguments()(name).AtSourceRange(this.f_errorRange))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, NotInitializedNonNullableInstanceFieldConstructor.WithArguments()(name).AtSourceRange(this.f_errorRange))
 	}
 }
 
-func (this *_constructorObj) UpdateWithInitializers(diagnosticReporter vReporter, initializers NodeList[ASTConstructorInitializer]) {
+func (this *_constructorObj) UpdateWithInitializers(diagnosticReporter DiagnosticReporter, initializers NodeList[ASTConstructorInitializer]) {
 	for _, initializer := range initializers.Slice() {
 		if rtIs[RedirectingConstructorInvocation](initializer) {
 			this.f_hasRedirectingConstructorInvocation = true
@@ -343,15 +345,15 @@ func (this *_constructorObj) UpdateWithInitializers(diagnosticReporter vReporter
 					this.f_fields.Put(fieldElement.(FieldElement), _InitState_initInInitializer)
 				} else if rtPtrEq(state, _InitState_initInDeclaration) {
 					if this.f_isPrimary {
-						vReport(diagnosticReporter, FieldInitializedInDeclarationAndInitializerOfPrimaryConstructor.At(fieldName))
+						LiterateDiagnosticReporter_report(diagnosticReporter, FieldInitializedInDeclarationAndInitializerOfPrimaryConstructor.At(fieldName))
 					} else if fieldElement.(FieldElement).IsFinal() || fieldElement.(FieldElement).IsConst() {
-						vReport(diagnosticReporter, FieldInitializedInInitializerAndDeclaration.At(fieldName))
+						LiterateDiagnosticReporter_report(diagnosticReporter, FieldInitializedInInitializerAndDeclaration.At(fieldName))
 					}
 					this.f_fields.Put(fieldElement.(FieldElement), _InitState_initInInitializer)
 				} else if rtPtrEq(state, _InitState_initInFieldFormal) {
-					vReport(diagnosticReporter, FieldInitializedInParameterAndInitializer.At(fieldName))
+					LiterateDiagnosticReporter_report(diagnosticReporter, FieldInitializedInParameterAndInitializer.At(fieldName))
 				} else if rtPtrEq(state, _InitState_initInInitializer) {
-					vReport(diagnosticReporter, FieldInitializedByMultipleInitializers.WithArguments()(fieldElement.(FieldElement).DisplayName()).At(fieldName))
+					LiterateDiagnosticReporter_report(diagnosticReporter, FieldInitializedByMultipleInitializers.WithArguments()(fieldElement.(FieldElement).DisplayName()).At(fieldName))
 				}
 			}
 		}
@@ -377,7 +379,7 @@ func (this *_constructorObj) UpdateWithParameters(formalParameters NodeList[Form
 						_ = _s136
 						if _s136 != nil {
 							var name ASTToken = _s136
-							vReport(this.f_diagnosticReporter, FieldInitializedInDeclarationAndParameterOfPrimaryConstructor.At(name))
+							LiterateDiagnosticReporter_report(this.f_diagnosticReporter, FieldInitializedInDeclarationAndParameterOfPrimaryConstructor.At(name))
 						}
 					}
 				} else if fieldElement.IsFinal() || fieldElement.IsConst() {
@@ -386,7 +388,7 @@ func (this *_constructorObj) UpdateWithParameters(formalParameters NodeList[Form
 						_ = _s137
 						if _s137 != nil {
 							var name ASTToken = _s137
-							vReport(this.f_diagnosticReporter, FinalInitializedInDeclarationAndConstructor.WithArguments()(fieldElement.DisplayName()).At(name))
+							LiterateDiagnosticReporter_report(this.f_diagnosticReporter, FinalInitializedInDeclarationAndConstructor.WithArguments()(fieldElement.DisplayName()).At(name))
 						}
 					}
 				}
@@ -443,7 +445,7 @@ func (this _InitState) Index() int { return int(this) }
 func (this _InitState) String() string { return "_InitState." + initStateNames[this] }
 
 type _Interface interface {
-	ForConstructor(diagnosticReporter vReporter, element ConstructorElement, errorRange SourceRange, isPrimary bool) _Constructor
+	ForConstructor(diagnosticReporter DiagnosticReporter, element ConstructorElement, errorRange SourceRange, isPrimary bool) _Constructor
 	TypeSystem() TypeSystemImpl
 	Element() InterfaceElement
 	DuplicateFieldNames() *rtOrderedSet[string]
@@ -500,7 +502,7 @@ func new_Interface(duplicateFieldNames *rtOrderedSet[string], element InterfaceE
 	return o
 }
 
-func (this *_interfaceObj) ForConstructor(diagnosticReporter vReporter, element ConstructorElement, errorRange SourceRange, isPrimary bool) _Constructor {
+func (this *_interfaceObj) ForConstructor(diagnosticReporter DiagnosticReporter, element ConstructorElement, errorRange SourceRange, isPrimary bool) _Constructor {
 	return func() _Constructor {
 		if this.f_constructors.Get(element) == nil {
 			this.f_constructors.Put(element, new_Constructor(diagnosticReporter, this.f_duplicateFieldNames, errorRange, func() *rtOrderedMap[FieldElement, _InitState] {

@@ -10,12 +10,12 @@ import (
 
 type ImportsVerifier interface {
 	AddImports(node CompilationUnit)
-	GenerateDuplicateExportWarnings(diagnosticReporter vReporter)
-	GenerateDuplicateImportWarnings(diagnosticReporter vReporter)
-	GenerateDuplicateShownHiddenNameWarnings(reporter vReporter)
-	GenerateUnnecessaryImportHints(diagnosticReporter vReporter)
-	GenerateUnusedImportWarnings(diagnosticReporter vReporter)
-	GenerateUnusedShownNameHints(reporter vReporter)
+	GenerateDuplicateExportWarnings(diagnosticReporter DiagnosticReporter)
+	GenerateDuplicateImportWarnings(diagnosticReporter DiagnosticReporter)
+	GenerateDuplicateShownHiddenNameWarnings(reporter DiagnosticReporter)
+	GenerateUnnecessaryImportHints(diagnosticReporter DiagnosticReporter)
+	GenerateUnusedImportWarnings(diagnosticReporter DiagnosticReporter)
+	GenerateUnusedShownNameHints(reporter DiagnosticReporter)
 	_addDuplicateShownHiddenNames(directive NamespaceDirective)
 	_duplicates(directives []_NamespaceDirective) []NamespaceDirective
 	FileAnalysis() FileAnalysis
@@ -148,38 +148,38 @@ func (this *importsVerifierObj) AddImports(node CompilationUnit) {
 	}
 }
 
-func (this *importsVerifierObj) GenerateDuplicateExportWarnings(diagnosticReporter vReporter) {
+func (this *importsVerifierObj) GenerateDuplicateExportWarnings(diagnosticReporter DiagnosticReporter) {
 	var length int = len(this.f__duplicateExports)
 	for i := 0; i < length; i++ {
-		vReport(diagnosticReporter, DuplicateExport.At(this.f__duplicateExports[i].Uri()))
+		LiterateDiagnosticReporter_report(diagnosticReporter, DuplicateExport.At(this.f__duplicateExports[i].Uri()))
 	}
 }
 
-func (this *importsVerifierObj) GenerateDuplicateImportWarnings(diagnosticReporter vReporter) {
+func (this *importsVerifierObj) GenerateDuplicateImportWarnings(diagnosticReporter DiagnosticReporter) {
 	var length int = len(this.f__duplicateImports)
 	for i := 0; i < length; i++ {
-		vReport(diagnosticReporter, DuplicateImport.At(this.f__duplicateImports[i].Uri()))
+		LiterateDiagnosticReporter_report(diagnosticReporter, DuplicateImport.At(this.f__duplicateImports[i].Uri()))
 	}
 }
 
-func (this *importsVerifierObj) GenerateDuplicateShownHiddenNameWarnings(reporter vReporter) {
+func (this *importsVerifierObj) GenerateDuplicateShownHiddenNameWarnings(reporter DiagnosticReporter) {
 	this.f__duplicateHiddenNamesMap.ForEach(func(directive NamespaceDirective, identifiers []ASTSimpleIdentifier) {
 		var length int = len(identifiers)
 		for i := 0; i < length; i++ {
 			var identifier Identifier = identifiers[i]
-			vReport(reporter, DuplicateHiddenName.At(identifier))
+			LiterateDiagnosticReporter_report(reporter, DuplicateHiddenName.At(identifier))
 		}
 	})
 	this.f__duplicateShownNamesMap.ForEach(func(directive NamespaceDirective, identifiers []ASTSimpleIdentifier) {
 		var length int = len(identifiers)
 		for i := 0; i < length; i++ {
 			var identifier Identifier = identifiers[i]
-			vReport(reporter, DuplicateShownName.At(identifier))
+			LiterateDiagnosticReporter_report(reporter, DuplicateShownName.At(identifier))
 		}
 	})
 }
 
-func (this *importsVerifierObj) GenerateUnnecessaryImportHints(diagnosticReporter vReporter) {
+func (this *importsVerifierObj) GenerateUnnecessaryImportHints(diagnosticReporter DiagnosticReporter) {
 	var importsTracking ImportsTracking = this.f_fileAnalysis.ImportsTracking()
 	var usedImports *rtOrderedSet[ImportDirectiveImpl] = func() *rtOrderedSet[ImportDirectiveImpl] {
 		_c235 := func() *rtOrderedSet[ImportDirectiveImpl] {
@@ -225,14 +225,14 @@ func (this *importsVerifierObj) GenerateUnnecessaryImportHints(diagnosticReporte
 			var firstElementUri DirectiveUri = firstElement.Uri()
 			var secondElementUri DirectiveUri = secondElement.Uri()
 			if rtIs[DirectiveUriWithLibraryImpl](firstElementUri) && rtIs[DirectiveUriWithLibraryImpl](secondElementUri) {
-				vReport(diagnosticReporter, UnnecessaryImport.WithArguments()(secondElementUri.(DirectiveUriWithLibraryImpl).RelativeUriString(), firstElementUri.(DirectiveUriWithLibraryImpl).RelativeUriString()).At(firstDirective.Uri().(StringLiteralImpl)))
+				LiterateDiagnosticReporter_report(diagnosticReporter, UnnecessaryImport.WithArguments()(secondElementUri.(DirectiveUriWithLibraryImpl).RelativeUriString(), firstElementUri.(DirectiveUriWithLibraryImpl).RelativeUriString()).At(firstDirective.Uri().(StringLiteralImpl)))
 				break
 			}
 		}
 	}
 }
 
-func (this *importsVerifierObj) GenerateUnusedImportWarnings(diagnosticReporter vReporter) {
+func (this *importsVerifierObj) GenerateUnusedImportWarnings(diagnosticReporter DiagnosticReporter) {
 	var importsTracking ImportsTracking = this.f_fileAnalysis.ImportsTracking()
 	for _, importDirective := range this.f_fileAnalysis.Unit().Directives().Slice() {
 		if rtIs[ImportDirectiveImpl](importDirective) {
@@ -264,7 +264,7 @@ func (this *importsVerifierObj) GenerateUnusedImportWarnings(diagnosticReporter 
 					var isUsed bool = tracking.ImportToUsedElements().Has(importElement)
 					if !isUsed {
 						this.f__unusedImports.Add(importDirective.(ImportDirectiveImpl))
-						vReport(diagnosticReporter, UnusedImport.WithArguments()(uri.RelativeUriString()).At(importDirective.(ImportDirectiveImpl).Uri().(StringLiteralImpl)))
+						LiterateDiagnosticReporter_report(diagnosticReporter, UnusedImport.WithArguments()(uri.RelativeUriString()).At(importDirective.(ImportDirectiveImpl).Uri().(StringLiteralImpl)))
 					}
 				}
 			}
@@ -272,7 +272,7 @@ func (this *importsVerifierObj) GenerateUnusedImportWarnings(diagnosticReporter 
 	}
 }
 
-func (this *importsVerifierObj) GenerateUnusedShownNameHints(reporter vReporter) {
+func (this *importsVerifierObj) GenerateUnusedShownNameHints(reporter DiagnosticReporter) {
 	var importsTracking ImportsTracking = this.f_fileAnalysis.ImportsTracking()
 	for _, importDirective := range this.f_fileAnalysis.Unit().Directives().Slice() {
 		if !(rtIs[ImportDirectiveImpl](importDirective)) {
@@ -300,7 +300,7 @@ func (this *importsVerifierObj) GenerateUnusedShownNameHints(reporter vReporter)
 							isUsed = importElements.Has(element.(PropertyInducingElement).Getter()) || importElements.Has(element.(PropertyInducingElement).Setter())
 						}
 						if !isUsed {
-							vReport(reporter, UnusedShownName.WithArguments()(identifier.Name()).At(identifier))
+							LiterateDiagnosticReporter_report(reporter, UnusedShownName.WithArguments()(identifier.Name()).At(identifier))
 						}
 					}
 				}

@@ -20,22 +20,24 @@ type RequiredParametersVerifier interface {
 	VisitRedirectingConstructorInvocation(node RedirectingConstructorInvocation)
 	VisitSuperConstructorInvocation(node SuperConstructorInvocation, enclosingConstructor ConstructorElement)
 	_check(arguments []Argument, enclosingConstructor ConstructorElement, errorEntity SyntacticEntity, parameters []FormalParameterElement)
-	_errorReporter() vReporter
+	_errorReporter() DiagnosticReporter
 	is_RequiredParametersVerifier()
 }
 type requiredParametersVerifierObj struct {
 	self             RequiredParametersVerifier
-	f__errorReporter vReporter
+	f__errorReporter DiagnosticReporter
 }
 
 func (this *requiredParametersVerifierObj) is_RequiredParametersVerifier() {}
-func (this *requiredParametersVerifierObj) _errorReporter() vReporter      { return this.f__errorReporter }
-func init_RequiredParametersVerifier(this *requiredParametersVerifierObj, self RequiredParametersVerifier, errorReporter vReporter) {
+func (this *requiredParametersVerifierObj) _errorReporter() DiagnosticReporter {
+	return this.f__errorReporter
+}
+func init_RequiredParametersVerifier(this *requiredParametersVerifierObj, self RequiredParametersVerifier, errorReporter DiagnosticReporter) {
 	this.self = self
 	this.f__errorReporter = errorReporter
 }
 
-func NewRequiredParametersVerifier(errorReporter vReporter) RequiredParametersVerifier {
+func NewRequiredParametersVerifier(errorReporter DiagnosticReporter) RequiredParametersVerifier {
 	o := &requiredParametersVerifierObj{}
 	init_RequiredParametersVerifier(o, o, errorReporter)
 	return o
@@ -164,7 +166,7 @@ func (this *requiredParametersVerifierObj) _check(arguments []Argument, enclosin
 			}
 			if !RequiredParametersVerifier__containsNamedExpression(enclosingConstructor, arguments, (*parameterName)) {
 				RequiredParametersVerifier__containsNamedExpression(enclosingConstructor, arguments, (*parameterName))
-				vReport(this.f__errorReporter, MissingRequiredArgument.WithArguments()((*parameterName)).At(errorEntity))
+				LiterateDiagnosticReporter_report(this.f__errorReporter, MissingRequiredArgument.WithArguments()((*parameterName)).At(errorEntity))
 			}
 		}
 		if parameter.IsOptionalNamed() {
@@ -174,9 +176,9 @@ func (this *requiredParametersVerifierObj) _check(arguments []Argument, enclosin
 				if !RequiredParametersVerifier__containsNamedExpression(enclosingConstructor, arguments, parameterName) {
 					var reason *string = annotation.GetReason(true)
 					if reason != nil {
-						vReport(this.f__errorReporter, MissingRequiredParamWithDetails.WithArguments()((*reason), parameterName).At(errorEntity))
+						LiterateDiagnosticReporter_report(this.f__errorReporter, MissingRequiredParamWithDetails.WithArguments()((*reason), parameterName).At(errorEntity))
 					} else {
-						vReport(this.f__errorReporter, MissingRequiredParam.WithArguments()(parameterName).At(errorEntity))
+						LiterateDiagnosticReporter_report(this.f__errorReporter, MissingRequiredParam.WithArguments()(parameterName).At(errorEntity))
 					}
 				}
 			}

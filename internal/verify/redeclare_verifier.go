@@ -13,19 +13,19 @@ type RedeclareVerifier interface {
 	VisitExtensionTypeDeclaration(node ExtensionTypeDeclarationImpl)
 	VisitMethodDeclaration(node MethodDeclaration)
 	_redeclaresMember(member ExecutableElement) bool
-	_errorReporter() vReporter
+	_errorReporter() DiagnosticReporter
 	_currentExtensionType() ExtensionTypeElementImpl
 	set_currentExtensionType(v ExtensionTypeElementImpl)
 	is_RedeclareVerifier()
 }
 type redeclareVerifierObj struct {
 	self                    RedeclareVerifier
-	f__errorReporter        vReporter
+	f__errorReporter        DiagnosticReporter
 	f__currentExtensionType ExtensionTypeElementImpl
 }
 
-func (this *redeclareVerifierObj) is_RedeclareVerifier()     {}
-func (this *redeclareVerifierObj) _errorReporter() vReporter { return this.f__errorReporter }
+func (this *redeclareVerifierObj) is_RedeclareVerifier()              {}
+func (this *redeclareVerifierObj) _errorReporter() DiagnosticReporter { return this.f__errorReporter }
 func (this *redeclareVerifierObj) _currentExtensionType() ExtensionTypeElementImpl {
 	return this.f__currentExtensionType
 }
@@ -33,12 +33,12 @@ func (this *redeclareVerifierObj) set_currentExtensionType(v ExtensionTypeElemen
 	rtAssertMutable(this.self)
 	this.f__currentExtensionType = v
 }
-func init_RedeclareVerifier(this *redeclareVerifierObj, self RedeclareVerifier, errorReporter vReporter) {
+func init_RedeclareVerifier(this *redeclareVerifierObj, self RedeclareVerifier, errorReporter DiagnosticReporter) {
 	this.self = self
 	this.f__errorReporter = errorReporter
 }
 
-func NewRedeclareVerifier(errorReporter vReporter) RedeclareVerifier {
+func NewRedeclareVerifier(errorReporter DiagnosticReporter) RedeclareVerifier {
 	o := &redeclareVerifierObj{}
 	init_RedeclareVerifier(o, o, errorReporter)
 	return o
@@ -62,13 +62,13 @@ func (this *redeclareVerifierObj) VisitMethodDeclaration(node MethodDeclaration)
 		switch tsv := any(element).(type) {
 		case MethodElement:
 			_ = tsv
-			vReport(this.f__errorReporter, RedeclareOnNonRedeclaringMember.WithArguments()("method").At(node.Name()))
+			LiterateDiagnosticReporter_report(this.f__errorReporter, RedeclareOnNonRedeclaringMember.WithArguments()("method").At(node.Name()))
 		case GetterElement:
 			_ = tsv
-			vReport(this.f__errorReporter, RedeclareOnNonRedeclaringMember.WithArguments()("getter").At(node.Name()))
+			LiterateDiagnosticReporter_report(this.f__errorReporter, RedeclareOnNonRedeclaringMember.WithArguments()("getter").At(node.Name()))
 		case SetterElement:
 			_ = tsv
-			vReport(this.f__errorReporter, RedeclareOnNonRedeclaringMember.WithArguments()("setter").At(node.Name()))
+			LiterateDiagnosticReporter_report(this.f__errorReporter, RedeclareOnNonRedeclaringMember.WithArguments()("setter").At(node.Name()))
 		}
 	}
 }

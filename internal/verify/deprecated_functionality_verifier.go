@@ -28,30 +28,30 @@ type DeprecatedFunctionalityVerifier interface {
 	_checkForDeprecatedOptionalRedirectedParameters(node ConstructorDeclaration)
 	_checkForDeprecatedOptionalSuperParameters(errorRange SourceRange, initializers []ASTConstructorInitializer, parameters FormalParameterList, superConstructor ConstructorElement)
 	_checkForDeprecatedSubclass(namedTypes []ASTNamedType)
-	_diagnosticReporter() vReporter
+	_diagnosticReporter() DiagnosticReporter
 	_currentLibrary() LibraryElement
 	is_DeprecatedFunctionalityVerifier()
 }
 type deprecatedFunctionalityVerifierObj struct {
 	self                  DeprecatedFunctionalityVerifier
-	f__diagnosticReporter vReporter
+	f__diagnosticReporter DiagnosticReporter
 	f__currentLibrary     LibraryElement
 }
 
 func (this *deprecatedFunctionalityVerifierObj) is_DeprecatedFunctionalityVerifier() {}
-func (this *deprecatedFunctionalityVerifierObj) _diagnosticReporter() vReporter {
+func (this *deprecatedFunctionalityVerifierObj) _diagnosticReporter() DiagnosticReporter {
 	return this.f__diagnosticReporter
 }
 func (this *deprecatedFunctionalityVerifierObj) _currentLibrary() LibraryElement {
 	return this.f__currentLibrary
 }
-func init_DeprecatedFunctionalityVerifier(this *deprecatedFunctionalityVerifierObj, self DeprecatedFunctionalityVerifier, diagnosticReporter vReporter, currentLibrary LibraryElement) {
+func init_DeprecatedFunctionalityVerifier(this *deprecatedFunctionalityVerifierObj, self DeprecatedFunctionalityVerifier, diagnosticReporter DiagnosticReporter, currentLibrary LibraryElement) {
 	this.self = self
 	this.f__diagnosticReporter = diagnosticReporter
 	this.f__currentLibrary = currentLibrary
 }
 
-func NewDeprecatedFunctionalityVerifier(diagnosticReporter vReporter, currentLibrary LibraryElement) DeprecatedFunctionalityVerifier {
+func NewDeprecatedFunctionalityVerifier(diagnosticReporter DiagnosticReporter, currentLibrary LibraryElement) DeprecatedFunctionalityVerifier {
 	o := &deprecatedFunctionalityVerifierObj{}
 	init_DeprecatedFunctionalityVerifier(o, o, diagnosticReporter, currentLibrary)
 	return o
@@ -233,9 +233,9 @@ func (this *deprecatedFunctionalityVerifierObj) _checkForDeprecatedExtend(node A
 			return
 		}
 		if element.IsDeprecatedWithKind("extend") {
-			vReport(this.f__diagnosticReporter, DeprecatedExtend.WithArguments()((*element.Name())).At(node))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, DeprecatedExtend.WithArguments()((*element.Name())).At(node))
 		} else if element.IsDeprecatedWithKind("subclass") {
-			vReport(this.f__diagnosticReporter, DeprecatedSubclass.WithArguments()((*element.Name())).At(node))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, DeprecatedSubclass.WithArguments()((*element.Name())).At(node))
 		}
 	}
 }
@@ -259,9 +259,9 @@ func (this *deprecatedFunctionalityVerifierObj) _checkForDeprecatedImplement(nam
 			return nil
 		}()) {
 			if element.IsDeprecatedWithKind("implement") {
-				vReport(this.f__diagnosticReporter, DeprecatedImplement.WithArguments()((*element.Name())).At(namedType))
+				LiterateDiagnosticReporter_report(this.f__diagnosticReporter, DeprecatedImplement.WithArguments()((*element.Name())).At(namedType))
 			} else if element.IsDeprecatedWithKind("subclass") {
-				vReport(this.f__diagnosticReporter, DeprecatedSubclass.WithArguments()((*element.Name())).At(namedType))
+				LiterateDiagnosticReporter_report(this.f__diagnosticReporter, DeprecatedSubclass.WithArguments()((*element.Name())).At(namedType))
 			}
 		}
 	}
@@ -269,7 +269,7 @@ func (this *deprecatedFunctionalityVerifierObj) _checkForDeprecatedImplement(nam
 
 func (this *deprecatedFunctionalityVerifierObj) _checkForDeprecatedInstantiate(element InterfaceElement, errorNode ASTAstNode) {
 	if element.IsDeprecatedWithKind("instantiate") {
-		vReport(this.f__diagnosticReporter, DeprecatedInstantiate.WithArguments()((*element.Name())).At(errorNode))
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, DeprecatedInstantiate.WithArguments()((*element.Name())).At(errorNode))
 	}
 }
 
@@ -291,7 +291,7 @@ func (this *deprecatedFunctionalityVerifierObj) _checkForDeprecatedMixin(node Wi
 			continue
 		}
 		if element.(InterfaceElement).IsDeprecatedWithKind("mixin") {
-			vReport(this.f__diagnosticReporter, DeprecatedMixin.WithArguments()((*element.(InterfaceElement).Name())).At(mixin))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, DeprecatedMixin.WithArguments()((*element.(InterfaceElement).Name())).At(mixin))
 		}
 	}
 }
@@ -307,7 +307,7 @@ func (this *deprecatedFunctionalityVerifierObj) _checkForDeprecatedOptional(argu
 	}
 	for _, parameter := range omittedParameters {
 		if parameter.IsDeprecatedWithKind("optional") {
-			vReport(this.f__diagnosticReporter, DeprecatedOptional.WithArguments()(func() string {
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, DeprecatedOptional.WithArguments()(func() string {
 				if _v169 := parameter.Name(); _v169 != nil {
 					return *_v169
 				}
@@ -361,7 +361,7 @@ func (this *deprecatedFunctionalityVerifierObj) _checkForDeprecatedOptionalRedir
 						continue
 					}
 				}
-				vReport(this.f__diagnosticReporter, DeprecatedOptional.WithArguments()(func() string {
+				LiterateDiagnosticReporter_report(this.f__diagnosticReporter, DeprecatedOptional.WithArguments()(func() string {
 					if _v174 := parameter.Name(); _v174 != nil {
 						return *_v174
 					}
@@ -425,7 +425,7 @@ func (this *deprecatedFunctionalityVerifierObj) _checkForDeprecatedOptionalSuper
 				continue
 			}
 		}
-		vReport(this.f__diagnosticReporter, DeprecatedOptional.WithArguments()(func() string {
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, DeprecatedOptional.WithArguments()(func() string {
 			if _v177 := parameter.Name(); _v177 != nil {
 				return *_v177
 			}
@@ -453,7 +453,7 @@ func (this *deprecatedFunctionalityVerifierObj) _checkForDeprecatedSubclass(name
 			return nil
 		}()) {
 			if element.IsDeprecatedWithKind("subclass") {
-				vReport(this.f__diagnosticReporter, DeprecatedSubclass.WithArguments()((*element.Name())).At(namedType))
+				LiterateDiagnosticReporter_report(this.f__diagnosticReporter, DeprecatedSubclass.WithArguments()((*element.Name())).At(namedType))
 			}
 		}
 	}

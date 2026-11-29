@@ -49,11 +49,11 @@ def convert(s):
     s = rp.convert(s).replace('package resolve\n', 'package verify\n', 1)
     s = s.replace(rp.IMPORTS, IMPORTS)
     head, sep, body = s.partition('\n)\n')
-    # the model's diagnostic stand-ins; verify reports through diag_hand.go
-    body = re.sub(r'(?<![.\w])(LocatableDiagnostic|LocatedDiagnostic|DiagnosticReporter|DiagnosticMessageImpl|DiagnosticMessage)(?!\w)',
-                  lambda m: {'LocatableDiagnostic': 'vLocatable', 'LocatedDiagnostic': 'vLocated', 'DiagnosticReporter': 'vReporter', 'DiagnosticMessage': 'vMessage', 'DiagnosticMessageImpl': 'vMessage'}[m.group(1)], body)
     body = body.replace('this.self.droppedDiagnostic', 'droppedDiagnostic')
-    body = body.replace('LiterateDiagnosticReporter_report(', 'vReport(')
+    # internal/diagnostic types withArguments parameters string, int or any
+    body = re.sub(r'DiagnosticWithArguments\[func\(([^()]*)\) LocatableDiagnostic\]',
+                  lambda m: 'DiagnosticWithArguments[func(%s) LocatableDiagnostic]' % ', '.join(
+                      t if t in ('string', 'int') else 'any' for t in [x.strip() for x in m.group(1).split(',') if x.strip()]), body)
     head += '\n'
     for pkg in ('ast', 'scanner'):
         if not re.search(r'(?<![\w.])' + pkg + r'\.', body):

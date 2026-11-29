@@ -31,7 +31,7 @@ type AnnotationVerifier interface {
 	_findUndefinedUseResultParameter(element ElementAnnotation, node ASTAnnotation, parent ASTAstNode) ASTExpression
 	_isValidTarget(target ASTAstNode, kinds *rtOrderedSet[TargetKind]) bool
 	_targetElements(target ASTAstNode) []Element
-	_diagnosticReporter() vReporter
+	_diagnosticReporter() DiagnosticReporter
 	_currentLibrary() LibraryElement
 	_workspacePackage() WorkspacePackageImpl
 	_inPackagePublicApi() bool
@@ -39,20 +39,22 @@ type AnnotationVerifier interface {
 }
 type annotationVerifierObj struct {
 	self                  AnnotationVerifier
-	f__diagnosticReporter vReporter
+	f__diagnosticReporter DiagnosticReporter
 	f__currentLibrary     LibraryElement
 	f__workspacePackage   WorkspacePackageImpl
 	f__inPackagePublicApi bool
 }
 
-func (this *annotationVerifierObj) is_AnnotationVerifier()          {}
-func (this *annotationVerifierObj) _diagnosticReporter() vReporter  { return this.f__diagnosticReporter }
+func (this *annotationVerifierObj) is_AnnotationVerifier() {}
+func (this *annotationVerifierObj) _diagnosticReporter() DiagnosticReporter {
+	return this.f__diagnosticReporter
+}
 func (this *annotationVerifierObj) _currentLibrary() LibraryElement { return this.f__currentLibrary }
 func (this *annotationVerifierObj) _workspacePackage() WorkspacePackageImpl {
 	return this.f__workspacePackage
 }
 func (this *annotationVerifierObj) _inPackagePublicApi() bool { return this.f__inPackagePublicApi }
-func init_AnnotationVerifier(this *annotationVerifierObj, self AnnotationVerifier, diagnosticReporter vReporter, currentLibrary LibraryElement, workspacePackage WorkspacePackageImpl) {
+func init_AnnotationVerifier(this *annotationVerifierObj, self AnnotationVerifier, diagnosticReporter DiagnosticReporter, currentLibrary LibraryElement, workspacePackage WorkspacePackageImpl) {
 	this.self = self
 	this.f__diagnosticReporter = diagnosticReporter
 	this.f__currentLibrary = currentLibrary
@@ -60,7 +62,7 @@ func init_AnnotationVerifier(this *annotationVerifierObj, self AnnotationVerifie
 	this.f__inPackagePublicApi = this.f__workspacePackage != nil && this.f__workspacePackage.SourceIsInPublicApi(this.f__currentLibrary.FirstFragment().(LibraryFragment).Source())
 }
 
-func NewAnnotationVerifier(diagnosticReporter vReporter, currentLibrary LibraryElement, workspacePackage WorkspacePackageImpl) AnnotationVerifier {
+func NewAnnotationVerifier(diagnosticReporter DiagnosticReporter, currentLibrary LibraryElement, workspacePackage WorkspacePackageImpl) AnnotationVerifier {
 	o := &annotationVerifierObj{}
 	init_AnnotationVerifier(o, o, diagnosticReporter, currentLibrary, workspacePackage)
 	return o
@@ -111,7 +113,7 @@ func (this *annotationVerifierObj) _checkAwaitNotRequired(node ASTAnnotation) {
 		}) {
 			return
 		}
-		vReport(this.f__diagnosticReporter, InvalidAwaitNotRequiredAnnotation.At(func() ASTAstNode {
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidAwaitNotRequiredAnnotation.At(func() ASTAstNode {
 			if _v0 := errorNode; _v0 != nil {
 				return _v0
 			}
@@ -246,7 +248,7 @@ func (this *annotationVerifierObj) _checkDeprecatedExtend(node ASTAnnotation) {
 			return
 		}
 	}
-	vReport(this.f__diagnosticReporter, InvalidDeprecatedExtendAnnotation.At(node.Name()))
+	LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidDeprecatedExtendAnnotation.At(node.Name()))
 }
 
 func (this *annotationVerifierObj) _checkDeprecatedImplement(node ASTAnnotation) {
@@ -293,7 +295,7 @@ func (this *annotationVerifierObj) _checkDeprecatedImplement(node ASTAnnotation)
 	} else if rtIs[MixinElement](declaredElement) && declaredElement.(MixinElement).IsPublic() && declaredElement.(MixinElement).IsImplementableOutside() {
 		return
 	}
-	vReport(this.f__diagnosticReporter, InvalidDeprecatedImplementAnnotation.At(node.Name()))
+	LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidDeprecatedImplementAnnotation.At(node.Name()))
 }
 
 func (this *annotationVerifierObj) _checkDeprecatedInstantiate(node ASTAnnotation) {
@@ -329,7 +331,7 @@ func (this *annotationVerifierObj) _checkDeprecatedInstantiate(node ASTAnnotatio
 	if rtIs[ClassElement](declaredElement) && declaredElement.(ClassElement).IsPublic() && !declaredElement.(ClassElement).IsAbstract() && ext0_hasGenerativeConstructor(declaredElement.(ClassElement)) {
 		return
 	}
-	vReport(this.f__diagnosticReporter, InvalidDeprecatedInstantiateAnnotation.At(node.Name()))
+	LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidDeprecatedInstantiateAnnotation.At(node.Name()))
 }
 
 func (this *annotationVerifierObj) _checkDeprecatedMixin(node ASTAnnotation) {
@@ -337,7 +339,7 @@ func (this *annotationVerifierObj) _checkDeprecatedMixin(node ASTAnnotation) {
 	if rtIs[ClassDeclaration](parent) && rtAsNil[ClassFragment](parent.(ClassDeclaration).DeclaredFragment()).Element().(ClassElement).IsPublic() && parent.(ClassDeclaration).MixinKeyword() != nil {
 		return
 	}
-	vReport(this.f__diagnosticReporter, InvalidDeprecatedMixinAnnotation.At(node.Name()))
+	LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidDeprecatedMixinAnnotation.At(node.Name()))
 }
 
 func (this *annotationVerifierObj) _checkDeprecatedOptional(node ASTAnnotation) {
@@ -367,7 +369,7 @@ func (this *annotationVerifierObj) _checkDeprecatedOptional(node ASTAnnotation) 
 			return
 		}
 	}
-	vReport(this.f__diagnosticReporter, InvalidDeprecatedOptionalAnnotation.At(node.Name()))
+	LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidDeprecatedOptionalAnnotation.At(node.Name()))
 }
 
 func (this *annotationVerifierObj) _checkDeprecatedSubclass(node ASTAnnotation) {
@@ -414,7 +416,7 @@ func (this *annotationVerifierObj) _checkDeprecatedSubclass(node ASTAnnotation) 
 	} else if rtIs[MixinElement](declaredElement) && declaredElement.(MixinElement).IsPublic() && declaredElement.(MixinElement).IsImplementableOutside() {
 		return
 	}
-	vReport(this.f__diagnosticReporter, InvalidDeprecatedSubclassAnnotation.At(node.Name()))
+	LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidDeprecatedSubclassAnnotation.At(node.Name()))
 }
 
 func (this *annotationVerifierObj) _checkFactory(node ASTAnnotation) {
@@ -429,7 +431,7 @@ func (this *annotationVerifierObj) _checkFactory(node ASTAnnotation) {
 		return nil
 	}()
 	if rtIs[VoidType](returnType) {
-		vReport(this.f__diagnosticReporter, InvalidFactoryMethodDecl.WithArguments()(parent.(MethodDeclaration).Name().Lexeme()).At(parent.(MethodDeclaration).Name()))
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidFactoryMethodDecl.WithArguments()(parent.(MethodDeclaration).Name().Lexeme()).At(parent.(MethodDeclaration).Name()))
 		return
 	}
 	var body FunctionBody = parent.(MethodDeclaration).Body()
@@ -452,7 +454,7 @@ func (this *annotationVerifierObj) _checkFactory(node ASTAnnotation) {
 			}
 		}
 	}
-	vReport(this.f__diagnosticReporter, InvalidFactoryMethodImpl.WithArguments()(parent.(MethodDeclaration).Name().Lexeme()).At(parent.(MethodDeclaration).Name()))
+	LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidFactoryMethodImpl.WithArguments()(parent.(MethodDeclaration).Name().Lexeme()).At(parent.(MethodDeclaration).Name()))
 }
 
 func (this *annotationVerifierObj) _checkInternal(node ASTAnnotation) {
@@ -483,20 +485,20 @@ func (this *annotationVerifierObj) _checkInternal(node ASTAnnotation) {
 		for _, variable := range parent.(TopLevelVariableDeclaration).Variables().Variables().Slice() {
 			var element TopLevelVariableElementImpl = VariableDeclarationExtension_declaredTopLevelVariableElement(variable)
 			if element.IsPrivate() {
-				vReport(this.f__diagnosticReporter, InvalidInternalAnnotation.At(variable))
+				LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidInternalAnnotation.At(variable))
 			}
 		}
 	} else if rtIs[FieldDeclaration](parent) {
 		for _, variable := range parent.(FieldDeclaration).Fields().Variables().Slice() {
 			var element FieldElementImpl = VariableDeclarationExtension_declaredFieldElement(variable)
 			if element.IsPrivate() {
-				vReport(this.f__diagnosticReporter, InvalidInternalAnnotation.At(variable))
+				LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidInternalAnnotation.At(variable))
 			}
 		}
 	} else if rtIs[ConstructorDeclaration](parent) {
 		var element ConstructorElement = rtAsNil[ConstructorFragment](parent.(ConstructorDeclaration).DeclaredFragment()).Element().(ConstructorElement)
 		if element.IsPrivate() || element.EnclosingElement().(InterfaceElement).IsPrivate() {
-			vReport(this.f__diagnosticReporter, InvalidInternalAnnotation.At(node.Name()))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidInternalAnnotation.At(node.Name()))
 		}
 	} else if rtIs[PrimaryConstructorBody](parent) {
 		var element ConstructorElement = func() ConstructorElement {
@@ -512,13 +514,13 @@ func (this *annotationVerifierObj) _checkInternal(node ASTAnnotation) {
 		}()
 		if element != nil {
 			if element.IsPrivate() || element.EnclosingElement().(InterfaceElement).IsPrivate() {
-				vReport(this.f__diagnosticReporter, InvalidInternalAnnotation.At(node.Name()))
+				LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidInternalAnnotation.At(node.Name()))
 			}
 		}
 	} else if parentElementIsPrivate {
-		vReport(this.f__diagnosticReporter, InvalidInternalAnnotation.At(node.Name()))
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidInternalAnnotation.At(node.Name()))
 	} else if this.f__inPackagePublicApi {
-		vReport(this.f__diagnosticReporter, InvalidInternalAnnotation.At(node.Name()))
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidInternalAnnotation.At(node.Name()))
 	}
 }
 
@@ -544,7 +546,7 @@ func (this *annotationVerifierObj) _checkKinds(node ASTAnnotation, parent ASTAst
 				return _c33
 			}()
 			var validKinds string = IterableOfStringExtension_commaSeparatedWithOr(kindNames)
-			vReport(this.f__diagnosticReporter, InvalidAnnotationTarget.WithArguments()((*name), validKinds).At(node.Name()))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidAnnotationTarget.WithArguments()((*name), validKinds).At(node.Name()))
 			return
 		}
 	}
@@ -554,7 +556,7 @@ func (this *annotationVerifierObj) _checkLiteral(node ASTAnnotation) {
 	var parent ASTAstNode = node.Parent()
 	if rtIs[ConstructorDeclaration](parent) {
 		if parent.(ConstructorDeclaration).ConstKeyword() == nil {
-			vReport(this.f__diagnosticReporter, InvalidLiteralAnnotation.At(node.Name()))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidLiteralAnnotation.At(node.Name()))
 		}
 	} else if rtIs[PrimaryConstructorBody](parent) {
 		if func() ASTToken {
@@ -563,7 +565,7 @@ func (this *annotationVerifierObj) _checkLiteral(node ASTAnnotation) {
 			}
 			return nil
 		}() == nil {
-			vReport(this.f__diagnosticReporter, InvalidLiteralAnnotation.At(node.Name()))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidLiteralAnnotation.At(node.Name()))
 		}
 	}
 }
@@ -577,7 +579,7 @@ func (this *annotationVerifierObj) _checkNonVirtual(node ASTAnnotation) {
 			}
 			return nil
 		}()) || !parent.(MethodDeclaration).IsComplete() {
-			vReport(this.f__diagnosticReporter, InvalidNonVirtualAnnotation.At(node.Name()))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidNonVirtualAnnotation.At(node.Name()))
 		}
 	}
 }
@@ -592,7 +594,7 @@ func (this *annotationVerifierObj) _checkRedeclare(node ASTAnnotation) {
 		return nil
 	}()
 	if !(rtIs[BlockClassBody](parent2)) || !(rtIs[ExtensionTypeDeclaration](parent3)) || rtIs[MethodDeclaration](parent) && parent.(MethodDeclaration).IsStatic() {
-		vReport(this.f__diagnosticReporter, InvalidAnnotationTarget.WithArguments()(node.Name().Name(), "instance members of extension types").At(node.Name()))
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidAnnotationTarget.WithArguments()(node.Name().Name(), "instance members of extension types").At(node.Name()))
 	}
 }
 
@@ -646,21 +648,21 @@ func (this *annotationVerifierObj) _checkReopen(node ASTAnnotation) {
 		return
 	}
 	if classElement.IsFinal() || classElement.IsMixinClass() || classElement.IsSealed() {
-		vReport(this.f__diagnosticReporter, InvalidReopenAnnotation.At(node.Name()))
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidReopenAnnotation.At(node.Name()))
 		return
 	}
 	if classElement.Library() != superElement.(ClassElement).Library() {
-		vReport(this.f__diagnosticReporter, InvalidReopenAnnotation.At(node.Name()))
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidReopenAnnotation.At(node.Name()))
 		return
 	}
 	if classElement.IsBase() {
 		if !superElement.(ClassElement).IsFinal() && !superElement.(ClassElement).IsInterface() {
-			vReport(this.f__diagnosticReporter, InvalidReopenAnnotation.At(node.Name()))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidReopenAnnotation.At(node.Name()))
 			return
 		}
 	} else if !classElement.IsBase() && !classElement.IsFinal() && !classElement.IsInterface() && !classElement.IsSealed() {
 		if !superElement.(ClassElement).IsInterface() {
-			vReport(this.f__diagnosticReporter, InvalidReopenAnnotation.At(node.Name()))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidReopenAnnotation.At(node.Name()))
 			return
 		}
 	}
@@ -688,7 +690,7 @@ func (this *annotationVerifierObj) _checkUseResult(node ASTAnnotation, element E
 					return nil
 				}()
 			}()
-			vReport(this.f__diagnosticReporter, UndefinedReferencedParameter.WithArguments()((*name), func() string {
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, UndefinedReferencedParameter.WithArguments()((*name), func() string {
 				if _v44 := parameterName; _v44 != nil {
 					return *_v44
 				}
@@ -705,7 +707,7 @@ func (this *annotationVerifierObj) _checkVisibility(node ASTAnnotation, element 
 	}
 	var reportInvalidAnnotation func(name string)
 	reportInvalidAnnotation = func(name string) {
-		vReport(this.f__diagnosticReporter, InvalidVisibilityAnnotation.WithArguments()(node.Name().Name(), name).At(node.Name()))
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidVisibilityAnnotation.WithArguments()(node.Name().Name(), name).At(node.Name()))
 	}
 	_ = reportInvalidAnnotation
 	if rtIs[TopLevelVariableDeclaration](parent.(Declaration)) {
@@ -764,7 +766,7 @@ func (this *annotationVerifierObj) _checkVisibility(node ASTAnnotation, element 
 func (this *annotationVerifierObj) _checkVisibleOutsideTemplate(node ASTAnnotation) {
 	var reportError func()
 	reportError = func() {
-		vReport(this.f__diagnosticReporter, InvalidVisibleOutsideTemplateAnnotation.At(node.Name()))
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidVisibleOutsideTemplateAnnotation.At(node.Name()))
 	}
 	_ = reportError
 	var containedDeclaration ASTAstNode

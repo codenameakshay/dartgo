@@ -27,24 +27,24 @@ type ConstArgumentsVerifier interface {
 	_checkTearoff(node ASTExpression, element Element)
 	_isConst(expression ASTExpression) bool
 	_isTearOff(node ASTExpression) bool
-	_diagnosticReporter() vReporter
+	_diagnosticReporter() DiagnosticReporter
 	is_ConstArgumentsVerifier()
 }
 type constArgumentsVerifierObj struct {
 	self                  ConstArgumentsVerifier
-	f__diagnosticReporter vReporter
+	f__diagnosticReporter DiagnosticReporter
 }
 
 func (this *constArgumentsVerifierObj) is_ConstArgumentsVerifier() {}
-func (this *constArgumentsVerifierObj) _diagnosticReporter() vReporter {
+func (this *constArgumentsVerifierObj) _diagnosticReporter() DiagnosticReporter {
 	return this.f__diagnosticReporter
 }
-func init_ConstArgumentsVerifier(this *constArgumentsVerifierObj, self ConstArgumentsVerifier, diagnosticReporter vReporter) {
+func init_ConstArgumentsVerifier(this *constArgumentsVerifierObj, self ConstArgumentsVerifier, diagnosticReporter DiagnosticReporter) {
 	this.self = self
 	this.f__diagnosticReporter = diagnosticReporter
 }
 
-func NewConstArgumentsVerifier(diagnosticReporter vReporter) ConstArgumentsVerifier {
+func NewConstArgumentsVerifier(diagnosticReporter DiagnosticReporter) ConstArgumentsVerifier {
 	o := &constArgumentsVerifierObj{}
 	init_ConstArgumentsVerifier(o, o, diagnosticReporter)
 	return o
@@ -73,7 +73,7 @@ func (this *constArgumentsVerifierObj) VisitAnonymousMethodInvocation(node Anony
 	if element.Metadata().HasMustBeConst() {
 		var target ASTExpression = node.RealTarget()
 		if !this.self._isConst(target) {
-			vReport(this.f__diagnosticReporter, NonConstArgumentForConstParameter.WithArguments()((*element.Name())).At(target))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, NonConstArgumentForConstParameter.WithArguments()((*element.Name())).At(target))
 		}
 	}
 }
@@ -170,7 +170,7 @@ func (this *constArgumentsVerifierObj) _check(arguments []Argument, errorNode Sy
 		if parameter.Metadata().HasMustBeConst() {
 			var resolvedArgument ASTExpression = argument.ArgumentExpression()
 			if !this.self._isConst(resolvedArgument) {
-				vReport(this.f__diagnosticReporter, NonConstArgumentForConstParameter.WithArguments()((*parameterName)).At(argument))
+				LiterateDiagnosticReporter_report(this.f__diagnosticReporter, NonConstArgumentForConstParameter.WithArguments()((*parameterName)).At(argument))
 			}
 		}
 	}
@@ -188,7 +188,7 @@ func (this *constArgumentsVerifierObj) _checkTearoff(node ASTExpression, element
 	if this.self._isTearOff(node) {
 		var name *string = element.(ExecutableElement).Name()
 		if name != nil && (len((*name)) > 0) {
-			vReport(this.f__diagnosticReporter, TearoffWithMustBeConstParameter.WithArguments()((*name)).At(node))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, TearoffWithMustBeConstParameter.WithArguments()((*name)).At(node))
 		}
 	}
 }

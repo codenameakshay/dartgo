@@ -22,25 +22,25 @@ func NormalizeDeprecationMessage(message string) *string {
 
 type DeprecatedElementUsageReporter interface {
 	ElementUsageReporter[string]
-	_diagnosticReporter() vReporter
+	_diagnosticReporter() DiagnosticReporter
 	is_DeprecatedElementUsageReporter()
 }
 type deprecatedElementUsageReporterObj struct {
 	self                  DeprecatedElementUsageReporter
-	f__diagnosticReporter vReporter
+	f__diagnosticReporter DiagnosticReporter
 }
 
 func (this *deprecatedElementUsageReporterObj) is_DeprecatedElementUsageReporter() {}
 func (this *deprecatedElementUsageReporterObj) is_ElementUsageReporter()           {}
-func (this *deprecatedElementUsageReporterObj) _diagnosticReporter() vReporter {
+func (this *deprecatedElementUsageReporterObj) _diagnosticReporter() DiagnosticReporter {
 	return this.f__diagnosticReporter
 }
-func init_DeprecatedElementUsageReporter(this *deprecatedElementUsageReporterObj, self DeprecatedElementUsageReporter, diagnosticReporter vReporter) {
+func init_DeprecatedElementUsageReporter(this *deprecatedElementUsageReporterObj, self DeprecatedElementUsageReporter, diagnosticReporter DiagnosticReporter) {
 	this.self = self
 	this.f__diagnosticReporter = diagnosticReporter
 }
 
-func NewDeprecatedElementUsageReporter(diagnosticReporter vReporter) DeprecatedElementUsageReporter {
+func NewDeprecatedElementUsageReporter(diagnosticReporter DiagnosticReporter) DeprecatedElementUsageReporter {
 	o := &deprecatedElementUsageReporterObj{}
 	init_DeprecatedElementUsageReporter(o, o, diagnosticReporter)
 	return o
@@ -55,9 +55,9 @@ func (this *deprecatedElementUsageReporterObj) Report(usageSite SyntacticEntity,
 		_ = _s179
 		if _s179 != nil {
 			var message string = (*_s179)
-			vReport(this.f__diagnosticReporter, DeprecatedMemberUseWithMessage.WithArguments()(message, displayName).At(usageSite))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, DeprecatedMemberUseWithMessage.WithArguments()(message, displayName).At(usageSite))
 		} else {
-			vReport(this.f__diagnosticReporter, DeprecatedMemberUse.WithArguments()(displayName).At(usageSite))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, DeprecatedMemberUse.WithArguments()(displayName).At(usageSite))
 		}
 	}
 }

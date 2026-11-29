@@ -8,7 +8,7 @@ import (
 	. "github.com/codenameakshay/dartgo/internal/model"
 )
 
-func VerifySuperFormalParameters(diagnosticReporter vReporter, formalParameterList FormalParameterList, hasExplicitPositionalArguments bool) VerifySuperFormalParametersResult {
+func VerifySuperFormalParameters(diagnosticReporter DiagnosticReporter, formalParameterList FormalParameterList, hasExplicitPositionalArguments bool) VerifySuperFormalParametersResult {
 	var result VerifySuperFormalParametersResult = NewVerifySuperFormalParametersResult()
 	for _, parameter := range formalParameterList.Parameters().Slice() {
 		if rtIs[SuperFormalParameterImpl](parameter) {
@@ -23,8 +23,7 @@ func VerifySuperFormalParameters(diagnosticReporter vReporter, formalParameterLi
 				if hasExplicitPositionalArguments {
 					func() Diagnostic {
 						if _t318 := diagnosticReporter; _t318 != nil {
-							vReport(_t318, PositionalSuperFormalParameterWithPositionalArgument.At(parameter.(SuperFormalParameterImpl).Name()))
-							return
+							return LiterateDiagnosticReporter_report(_t318, PositionalSuperFormalParameterWithPositionalArgument.At(parameter.(SuperFormalParameterImpl).Name()))
 						}
 						return nil
 					}()

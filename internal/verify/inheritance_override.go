@@ -14,7 +14,7 @@ var _missingMustBeOverridden *rtExpando[[]ExecutableElement] = rtNewExpando[[]Ex
 var _missingOverrides *rtExpando[[]InternalExecutableElement] = rtNewExpando[[]InternalExecutableElement]()
 
 type InheritanceOverrideVerifier interface {
-	VerifyUnit(unit CompilationUnitImpl, reporter vReporter)
+	VerifyUnit(unit CompilationUnitImpl, reporter DiagnosticReporter)
 	_reportInterfaceConflicts(element InterfaceElementImpl, interface_ Interface)
 	_targetForElement(element Element) _DiagnosticTarget
 	_targetForFragment(fragment FragmentImpl) _DiagnosticTarget
@@ -22,9 +22,9 @@ type InheritanceOverrideVerifier interface {
 	_typeProvider() TypeProvider
 	_inheritance() InheritanceManager3
 	_interfaceElementStates() *rtOrderedMap[InterfaceElementImpl, _InterfaceElementState]
-	_diagnosticReportersByFragment() *rtOrderedMap[LibraryFragmentImpl, vReporter]
+	_diagnosticReportersByFragment() *rtOrderedMap[LibraryFragmentImpl, DiagnosticReporter]
 	set_interfaceElementStates(v *rtOrderedMap[InterfaceElementImpl, _InterfaceElementState])
-	set_diagnosticReportersByFragment(v *rtOrderedMap[LibraryFragmentImpl, vReporter])
+	set_diagnosticReportersByFragment(v *rtOrderedMap[LibraryFragmentImpl, DiagnosticReporter])
 	is_InheritanceOverrideVerifier()
 }
 type inheritanceOverrideVerifierObj struct {
@@ -33,7 +33,7 @@ type inheritanceOverrideVerifierObj struct {
 	f__typeProvider                  TypeProvider
 	f__inheritance                   InheritanceManager3
 	f__interfaceElementStates        *rtOrderedMap[InterfaceElementImpl, _InterfaceElementState]
-	f__diagnosticReportersByFragment *rtOrderedMap[LibraryFragmentImpl, vReporter]
+	f__diagnosticReportersByFragment *rtOrderedMap[LibraryFragmentImpl, DiagnosticReporter]
 }
 
 func (this *inheritanceOverrideVerifierObj) is_InheritanceOverrideVerifier() {}
@@ -49,14 +49,14 @@ func (this *inheritanceOverrideVerifierObj) set_interfaceElementStates(v *rtOrde
 	rtAssertMutable(this.self)
 	this.f__interfaceElementStates = v
 }
-func (this *inheritanceOverrideVerifierObj) _diagnosticReportersByFragment() *rtOrderedMap[LibraryFragmentImpl, vReporter] {
+func (this *inheritanceOverrideVerifierObj) _diagnosticReportersByFragment() *rtOrderedMap[LibraryFragmentImpl, DiagnosticReporter] {
 	return this.f__diagnosticReportersByFragment
 }
-func (this *inheritanceOverrideVerifierObj) set_diagnosticReportersByFragment(v *rtOrderedMap[LibraryFragmentImpl, vReporter]) {
+func (this *inheritanceOverrideVerifierObj) set_diagnosticReportersByFragment(v *rtOrderedMap[LibraryFragmentImpl, DiagnosticReporter]) {
 	rtAssertMutable(this.self)
 	this.f__diagnosticReportersByFragment = v
 }
-func init_InheritanceOverrideVerifier(this *inheritanceOverrideVerifierObj, self InheritanceOverrideVerifier, typeSystem TypeSystemImpl, inheritance InheritanceManager3, diagnosticReportersByFragment *rtOrderedMap[LibraryFragmentImpl, vReporter]) {
+func init_InheritanceOverrideVerifier(this *inheritanceOverrideVerifierObj, self InheritanceOverrideVerifier, typeSystem TypeSystemImpl, inheritance InheritanceManager3, diagnosticReportersByFragment *rtOrderedMap[LibraryFragmentImpl, DiagnosticReporter]) {
 	this.self = self
 	this.f__interfaceElementStates = rtNewOrderedMap[InterfaceElementImpl, _InterfaceElementState]()
 	this.f__typeSystem = typeSystem
@@ -65,13 +65,13 @@ func init_InheritanceOverrideVerifier(this *inheritanceOverrideVerifierObj, self
 	this.f__diagnosticReportersByFragment = diagnosticReportersByFragment
 }
 
-func NewInheritanceOverrideVerifier(typeSystem TypeSystemImpl, inheritance InheritanceManager3, diagnosticReportersByFragment *rtOrderedMap[LibraryFragmentImpl, vReporter]) InheritanceOverrideVerifier {
+func NewInheritanceOverrideVerifier(typeSystem TypeSystemImpl, inheritance InheritanceManager3, diagnosticReportersByFragment *rtOrderedMap[LibraryFragmentImpl, DiagnosticReporter]) InheritanceOverrideVerifier {
 	o := &inheritanceOverrideVerifierObj{}
 	init_InheritanceOverrideVerifier(o, o, typeSystem, inheritance, diagnosticReportersByFragment)
 	return o
 }
 
-func (this *inheritanceOverrideVerifierObj) VerifyUnit(unit CompilationUnitImpl, reporter vReporter) {
+func (this *inheritanceOverrideVerifierObj) VerifyUnit(unit CompilationUnitImpl, reporter DiagnosticReporter) {
 	var library LibraryElementImpl = rtAsNil[LibraryFragmentImpl](unit.DeclaredFragment()).Element().(LibraryElementImpl)
 	var interfaceElementState func(element InterfaceElementImpl) _InterfaceElementState
 	interfaceElementState = func(element InterfaceElementImpl) _InterfaceElementState {
@@ -165,7 +165,7 @@ func (this *inheritanceOverrideVerifierObj) _targetForFragment(fragment Fragment
 	if libraryFragment == nil {
 		return nil
 	}
-	var reporter vReporter = this.f__diagnosticReportersByFragment.Get(libraryFragment)
+	var reporter DiagnosticReporter = this.f__diagnosticReportersByFragment.Get(libraryFragment)
 	if reporter == nil {
 		return nil
 	}
@@ -207,7 +207,7 @@ type _ClassVerifier interface {
 	_checkDeclaredMembers(node ASTAstNode, type_ InterfaceTypeImpl, mixinIndex int)
 	_checkDeclaringFormalParameterFields()
 	_checkDirectSuperType(hasEnum func(), notSubtypable func(), type_ DartType) bool
-	_checkDirectSuperTypeNode(namedType ASTNamedType, diagnosticCode DiagnosticWithArguments[func(DartType) vLocatable]) bool
+	_checkDirectSuperTypeNode(namedType ASTNamedType, diagnosticCode DiagnosticWithArguments[func(any) LocatableDiagnostic]) bool
 	_checkDirectSuperTypes() bool
 	_checkForRecursiveInterfaceInheritance(element InterfaceElementImpl) bool
 	_checkIllegalConcreteEnumMemberDeclaration(name ASTToken)
@@ -223,7 +223,7 @@ type _ClassVerifier interface {
 	TypeSystem() TypeSystemImpl
 	TypeProvider() TypeProvider
 	Inheritance() InheritanceManager3
-	Reporter() vReporter
+	Reporter() DiagnosticReporter
 	FeatureSet() FeatureSet
 	Library() LibraryElementImpl
 	LibraryUri() string
@@ -252,7 +252,7 @@ type _classVerifierObj struct {
 	f_typeSystem               TypeSystemImpl
 	f_typeProvider             TypeProvider
 	f_inheritance              InheritanceManager3
-	f_reporter                 vReporter
+	f_reporter                 DiagnosticReporter
 	f_featureSet               FeatureSet
 	f_library                  LibraryElementImpl
 	f_libraryUri               string
@@ -278,7 +278,7 @@ func (this *_classVerifierObj) is__ClassVerifier()                   {}
 func (this *_classVerifierObj) TypeSystem() TypeSystemImpl           { return this.f_typeSystem }
 func (this *_classVerifierObj) TypeProvider() TypeProvider           { return this.f_typeProvider }
 func (this *_classVerifierObj) Inheritance() InheritanceManager3     { return this.f_inheritance }
-func (this *_classVerifierObj) Reporter() vReporter                  { return this.f_reporter }
+func (this *_classVerifierObj) Reporter() DiagnosticReporter         { return this.f_reporter }
 func (this *_classVerifierObj) FeatureSet() FeatureSet               { return this.f_featureSet }
 func (this *_classVerifierObj) Library() LibraryElementImpl          { return this.f_library }
 func (this *_classVerifierObj) LibraryUri() string                   { return this.f_libraryUri }
@@ -316,7 +316,7 @@ func (this *_classVerifierObj) SetDirectSuperInterfaces(v []InterfaceType) {
 }
 func (this *_classVerifierObj) DiagnosticSource() Source     { return this.f_diagnosticSource }
 func (this *_classVerifierObj) ImplementsDartCoreEnum() bool { return this.f_implementsDartCoreEnum }
-func init__ClassVerifier(this *_classVerifierObj, self _ClassVerifier, classElement InterfaceElementImpl, classFragment InterfaceFragmentImpl, classNameToken ASTToken, diagnosticSource Source, featureSet FeatureSet, implementsClause ImplementsClause, inheritance InheritanceManager3, interfaceElementState _InterfaceElementState, library LibraryElementImpl, members []ClassMember, node CompilationUnitMember, onClause MixinOnClause, primaryConstructor PrimaryConstructorDeclarationImpl, reportInterfaceConflicts func(InterfaceElementImpl, Interface), reporter vReporter, superclass ASTNamedType, targetForElement func(Element) _DiagnosticTarget, typeProvider TypeProvider, typeSystem TypeSystemImpl, withClause WithClause) {
+func init__ClassVerifier(this *_classVerifierObj, self _ClassVerifier, classElement InterfaceElementImpl, classFragment InterfaceFragmentImpl, classNameToken ASTToken, diagnosticSource Source, featureSet FeatureSet, implementsClause ImplementsClause, inheritance InheritanceManager3, interfaceElementState _InterfaceElementState, library LibraryElementImpl, members []ClassMember, node CompilationUnitMember, onClause MixinOnClause, primaryConstructor PrimaryConstructorDeclarationImpl, reportInterfaceConflicts func(InterfaceElementImpl, Interface), reporter DiagnosticReporter, superclass ASTNamedType, targetForElement func(Element) _DiagnosticTarget, typeProvider TypeProvider, typeSystem TypeSystemImpl, withClause WithClause) {
 	this.self = self
 	this.f_directSuperInterfaces = []InterfaceType{}
 	this.f_classElement = classElement
@@ -345,7 +345,7 @@ func init__ClassVerifier(this *_classVerifierObj, self _ClassVerifier, classElem
 	})
 }
 
-func new_ClassVerifier(classElement InterfaceElementImpl, classFragment InterfaceFragmentImpl, classNameToken ASTToken, diagnosticSource Source, featureSet FeatureSet, implementsClause ImplementsClause, inheritance InheritanceManager3, interfaceElementState _InterfaceElementState, library LibraryElementImpl, members []ClassMember, node CompilationUnitMember, onClause MixinOnClause, primaryConstructor PrimaryConstructorDeclarationImpl, reportInterfaceConflicts func(InterfaceElementImpl, Interface), reporter vReporter, superclass ASTNamedType, targetForElement func(Element) _DiagnosticTarget, typeProvider TypeProvider, typeSystem TypeSystemImpl, withClause WithClause) _ClassVerifier {
+func new_ClassVerifier(classElement InterfaceElementImpl, classFragment InterfaceFragmentImpl, classNameToken ASTToken, diagnosticSource Source, featureSet FeatureSet, implementsClause ImplementsClause, inheritance InheritanceManager3, interfaceElementState _InterfaceElementState, library LibraryElementImpl, members []ClassMember, node CompilationUnitMember, onClause MixinOnClause, primaryConstructor PrimaryConstructorDeclarationImpl, reportInterfaceConflicts func(InterfaceElementImpl, Interface), reporter DiagnosticReporter, superclass ASTNamedType, targetForElement func(Element) _DiagnosticTarget, typeProvider TypeProvider, typeSystem TypeSystemImpl, withClause WithClause) _ClassVerifier {
 	o := &_classVerifierObj{}
 	init__ClassVerifier(o, o, classElement, classFragment, classNameToken, diagnosticSource, featureSet, implementsClause, inheritance, interfaceElementState, library, members, node, onClause, primaryConstructor, reportInterfaceConflicts, reporter, superclass, targetForElement, typeProvider, typeSystem, withClause)
 	return o
@@ -357,7 +357,7 @@ func (this *_classVerifierObj) Verify() bool {
 	}
 	var element InterfaceElementImpl = this.f_classElement
 	if !(rtIs[EnumElementImpl](element)) && rtIs[ClassElementImpl](element) && !element.(ClassElementImpl).IsAbstract() && this.f_implementsDartCoreEnum {
-		vReport(this.f_reporter, ConcreteClassHasEnumSuperinterface.At(this.f_classNameToken))
+		LiterateDiagnosticReporter_report(this.f_reporter, ConcreteClassHasEnumSuperinterface.At(this.f_classNameToken))
 		return true
 	}
 	if this.self._checkForRecursiveInterfaceInheritance(element) {
@@ -471,7 +471,7 @@ func (this *_classVerifierObj) Verify() bool {
 			if concreteElement.Kind() != interfaceElement.Kind() {
 				continue
 			}
-			NewCorrectOverrideHelper(concreteElement, this.f_typeSystem).Verify(func() DiagnosticWithArguments[func(string, string, string, DartType, DartType) vLocatable] {
+			NewCorrectOverrideHelper(concreteElement, this.f_typeSystem).Verify(func() DiagnosticWithArguments[func(string, string, string, any, any) LocatableDiagnostic] {
 				if rtIs[InternalSetterElement](concreteElement) {
 					return InvalidImplementationOverrideSetter
 				}
@@ -510,7 +510,7 @@ func (this *_classVerifierObj) _checkDeclaredMember(node SyntacticEntity, librar
 		if member.Kind() != superMember.Kind() {
 			continue
 		}
-		correctOverrideHelper.Verify(func() DiagnosticWithArguments[func(string, string, string, DartType, DartType) vLocatable] {
+		correctOverrideHelper.Verify(func() DiagnosticWithArguments[func(string, string, string, any, any) LocatableDiagnostic] {
 			if rtIs[SetterElement](member) {
 				return InvalidOverrideSetter
 			}
@@ -591,15 +591,15 @@ func (this *_classVerifierObj) _checkDirectSuperType(hasEnum func(), notSubtypab
 	return false
 }
 
-func (this *_classVerifierObj) _checkDirectSuperTypeNode(namedType ASTNamedType, diagnosticCode DiagnosticWithArguments[func(DartType) vLocatable]) bool {
+func (this *_classVerifierObj) _checkDirectSuperTypeNode(namedType ASTNamedType, diagnosticCode DiagnosticWithArguments[func(any) LocatableDiagnostic]) bool {
 	if namedType.IsSynthetic() {
 		return false
 	}
 	var type_ TypeImpl = TypeAnnotationExtension_typeOrThrow(namedType)
 	return this.self._checkDirectSuperType(func() {
-		vReport(this.f_reporter, ConcreteClassHasEnumSuperinterface.At(namedType))
+		LiterateDiagnosticReporter_report(this.f_reporter, ConcreteClassHasEnumSuperinterface.At(namedType))
 	}, func() {
-		vReport(this.f_reporter, diagnosticCode.WithArguments()(type_).At(namedType))
+		LiterateDiagnosticReporter_report(this.f_reporter, diagnosticCode.WithArguments()(type_).At(namedType))
 	}, type_)
 }
 
@@ -651,7 +651,7 @@ func (this *_classVerifierObj) _checkForRecursiveInterfaceInheritance(element In
 		if _s253 != nil {
 			var superclass ASTNamedType = _s253
 			if superclass.Element() == element {
-				vReport(this.f_reporter, RecursiveInterfaceInheritanceExtends.WithArguments()(element.DisplayName()).At(superclass))
+				LiterateDiagnosticReporter_report(this.f_reporter, RecursiveInterfaceInheritanceExtends.WithArguments()(element.DisplayName()).At(superclass))
 				this.f_interfaceElementState.SetHasReportedRecursiveInterfaceInheritance(true)
 				return true
 			}
@@ -664,7 +664,7 @@ func (this *_classVerifierObj) _checkForRecursiveInterfaceInheritance(element In
 			var onClause MixinOnClause = _s254
 			for _, typeAnnotation := range onClause.SuperclassConstraints().Slice() {
 				if typeAnnotation.Element() == element {
-					vReport(this.f_reporter, RecursiveInterfaceInheritanceOn.WithArguments()(element.DisplayName()).At(typeAnnotation))
+					LiterateDiagnosticReporter_report(this.f_reporter, RecursiveInterfaceInheritanceOn.WithArguments()(element.DisplayName()).At(typeAnnotation))
 					this.f_interfaceElementState.SetHasReportedRecursiveInterfaceInheritance(true)
 					return true
 				}
@@ -678,7 +678,7 @@ func (this *_classVerifierObj) _checkForRecursiveInterfaceInheritance(element In
 			var withClause WithClause = _s255
 			for _, typeAnnotation := range withClause.MixinTypes().Slice() {
 				if typeAnnotation.Element() == element {
-					vReport(this.f_reporter, RecursiveInterfaceInheritanceWith.WithArguments()(element.DisplayName()).At(typeAnnotation))
+					LiterateDiagnosticReporter_report(this.f_reporter, RecursiveInterfaceInheritanceWith.WithArguments()(element.DisplayName()).At(typeAnnotation))
 					this.f_interfaceElementState.SetHasReportedRecursiveInterfaceInheritance(true)
 					return true
 				}
@@ -692,7 +692,7 @@ func (this *_classVerifierObj) _checkForRecursiveInterfaceInheritance(element In
 			var implementsClause ImplementsClause = _s256
 			for _, typeAnnotation := range implementsClause.Interfaces().Slice() {
 				if typeAnnotation.Element() == element {
-					vReport(this.f_reporter, RecursiveInterfaceInheritanceImplements.WithArguments()(element.DisplayName()).At(typeAnnotation))
+					LiterateDiagnosticReporter_report(this.f_reporter, RecursiveInterfaceInheritanceImplements.WithArguments()(element.DisplayName()).At(typeAnnotation))
 					this.f_interfaceElementState.SetHasReportedRecursiveInterfaceInheritance(true)
 					return true
 				}
@@ -724,7 +724,7 @@ func (this *_classVerifierObj) _checkIllegalConcreteEnumMemberDeclaration(name A
 				_m258.Add("==")
 				return _m258
 			}().Has(name.Lexeme()) {
-				vReport(this.f_reporter, IllegalConcreteEnumMemberDeclaration.WithArguments()(name.Lexeme()).At(name))
+				LiterateDiagnosticReporter_report(this.f_reporter, IllegalConcreteEnumMemberDeclaration.WithArguments()(name.Lexeme()).At(name))
 			}
 		}
 	}
@@ -742,7 +742,7 @@ func (this *_classVerifierObj) _checkIllegalConcreteEnumMemberInheritance() {
 				var enclosingClass Element = member.EnclosingElement()
 				if enclosingClass != nil {
 					if !(rtIs[ClassElement](enclosingClass)) || filter(enclosingClass.(ClassElement)) {
-						vReport(this.f_reporter, IllegalConcreteEnumMemberInheritance.WithArguments()((*enclosingClass.Name()), memberName).At(this.f_classNameToken))
+						LiterateDiagnosticReporter_report(this.f_reporter, IllegalConcreteEnumMemberInheritance.WithArguments()((*enclosingClass.Name()), memberName).At(this.f_classNameToken))
 					}
 				}
 			}
@@ -762,7 +762,7 @@ func (this *_classVerifierObj) _checkIllegalConcreteEnumMemberInheritance() {
 
 func (this *_classVerifierObj) _checkIllegalEnumValuesDeclaration(name ASTToken) {
 	if this.f_implementsDartCoreEnum && name.Lexeme() == "values" {
-		vReport(this.f_reporter, IllegalEnumValuesDeclaration.At(name))
+		LiterateDiagnosticReporter_report(this.f_reporter, IllegalEnumValuesDeclaration.At(name))
 	}
 }
 
@@ -777,7 +777,7 @@ func (this *_classVerifierObj) _checkIllegalEnumValuesInheritance() {
 			return setter
 		}()
 		if inherited != nil {
-			vReport(this.f_reporter, IllegalEnumValuesInheritance.WithArguments()((*inherited.EnclosingElement().Name())).At(this.f_classNameToken))
+			LiterateDiagnosticReporter_report(this.f_reporter, IllegalEnumValuesInheritance.WithArguments()((*inherited.EnclosingElement().Name())).At(this.f_classNameToken))
 		}
 	}
 }
@@ -796,7 +796,7 @@ func (this *_classVerifierObj) _checkMixinOfEnum(namedType ASTNamedType) bool {
 	}) {
 		return false
 	}
-	vReport(this.f_reporter, EnumMixinWithInstanceVariable.At(namedType))
+	LiterateDiagnosticReporter_report(this.f_reporter, EnumMixinWithInstanceVariable.At(namedType))
 	return true
 }
 
@@ -818,7 +818,7 @@ func (this *_classVerifierObj) _reportConcreteClassWithAbstractMember(name strin
 	var checkMemberNameCombo func(member ClassMember, memberName string, displayName string) bool
 	checkMemberNameCombo = func(member ClassMember, memberName string, displayName string) bool {
 		if memberName == name {
-			vReport(this.f_reporter, (func() DiagnosticWithArguments[func(string, string) vLocatable] {
+			LiterateDiagnosticReporter_report(this.f_reporter, (func() DiagnosticWithArguments[func(string, string) LocatableDiagnostic] {
 				if rtIs[EnumElement](this.f_classElement) {
 					return EnumWithAbstractMember
 				}
@@ -890,15 +890,15 @@ func (this *_classVerifierObj) _reportInheritedAbstractMembers(elements []Intern
 	}
 	rtSort(descriptions, nil)
 	if len(descriptions) == 1 {
-		vReport(this.f_reporter, NonAbstractClassInheritsAbstractMemberOne.WithArguments()(descriptions[0]).At(this.f_classNameToken))
+		LiterateDiagnosticReporter_report(this.f_reporter, NonAbstractClassInheritsAbstractMemberOne.WithArguments()(descriptions[0]).At(this.f_classNameToken))
 	} else if len(descriptions) == 2 {
-		vReport(this.f_reporter, NonAbstractClassInheritsAbstractMemberTwo.WithArguments()(descriptions[0], descriptions[1]).At(this.f_classNameToken))
+		LiterateDiagnosticReporter_report(this.f_reporter, NonAbstractClassInheritsAbstractMemberTwo.WithArguments()(descriptions[0], descriptions[1]).At(this.f_classNameToken))
 	} else if len(descriptions) == 3 {
-		vReport(this.f_reporter, NonAbstractClassInheritsAbstractMemberThree.WithArguments()(descriptions[0], descriptions[1], descriptions[2]).At(this.f_classNameToken))
+		LiterateDiagnosticReporter_report(this.f_reporter, NonAbstractClassInheritsAbstractMemberThree.WithArguments()(descriptions[0], descriptions[1], descriptions[2]).At(this.f_classNameToken))
 	} else if len(descriptions) == 4 {
-		vReport(this.f_reporter, NonAbstractClassInheritsAbstractMemberFour.WithArguments()(descriptions[0], descriptions[1], descriptions[2], descriptions[3]).At(this.f_classNameToken))
+		LiterateDiagnosticReporter_report(this.f_reporter, NonAbstractClassInheritsAbstractMemberFour.WithArguments()(descriptions[0], descriptions[1], descriptions[2], descriptions[3]).At(this.f_classNameToken))
 	} else {
-		vReport(this.f_reporter, NonAbstractClassInheritsAbstractMemberFivePlus.WithArguments()(descriptions[0], descriptions[1], descriptions[2], descriptions[3], len(descriptions)-4).At(this.f_classNameToken))
+		LiterateDiagnosticReporter_report(this.f_reporter, NonAbstractClassInheritsAbstractMemberFivePlus.WithArguments()(descriptions[0], descriptions[1], descriptions[2], descriptions[3], len(descriptions)-4).At(this.f_classNameToken))
 	}
 }
 
@@ -907,7 +907,7 @@ func (this *_classVerifierObj) _reportNoCombinedSuperSignature(node MethodDeclar
 	if rtIs[MethodFragmentImpl](fragment) {
 		var inferenceError TopLevelInferenceError = fragment.(MethodFragmentImpl).Element().(MethodElementImpl).TypeInferenceError()
 		if rtIs[TopLevelInferenceErrorNoCombinedSuperSignature](inferenceError) {
-			vReport(this.f_reporter, NoCombinedSuperSignature.WithArguments()(inferenceError.(TopLevelInferenceErrorNoCombinedSuperSignature).CandidateSignatures(), func() string {
+			LiterateDiagnosticReporter_report(this.f_reporter, NoCombinedSuperSignature.WithArguments()(inferenceError.(TopLevelInferenceErrorNoCombinedSuperSignature).CandidateSignatures(), func() string {
 				if _v263 := this.f_classElement.Name(); _v263 != nil {
 					return *_v263
 				}
@@ -988,7 +988,7 @@ func (this *_classVerifierObj) _verifyMustBeOverridden() {
 		}
 		return name
 	})...).Items())
-	var locatableDiagnostic vLocatable
+	var locatableDiagnostic LocatableDiagnostic
 	{
 		_s264 := namesForError
 		_ = _s264
@@ -1009,42 +1009,42 @@ func (this *_classVerifierObj) _verifyMustBeOverridden() {
 			return
 		}
 	}
-	vReport(this.f_reporter, locatableDiagnostic.At(this.f_classNameToken))
+	LiterateDiagnosticReporter_report(this.f_reporter, locatableDiagnostic.At(this.f_classNameToken))
 }
 
 type _DiagnosticTarget interface {
-	Report(diagnostic vLocatable)
-	Reporter() vReporter
+	Report(diagnostic LocatableDiagnostic)
+	Reporter() DiagnosticReporter
 	Offset() int
 	Length() int
 	is__DiagnosticTarget()
 }
 type _diagnosticTargetObj struct {
 	self       _DiagnosticTarget
-	f_reporter vReporter
+	f_reporter DiagnosticReporter
 	f_offset   int
 	f_length   int
 }
 
-func (this *_diagnosticTargetObj) is__DiagnosticTarget() {}
-func (this *_diagnosticTargetObj) Reporter() vReporter   { return this.f_reporter }
-func (this *_diagnosticTargetObj) Offset() int           { return this.f_offset }
-func (this *_diagnosticTargetObj) Length() int           { return this.f_length }
-func init__DiagnosticTarget(this *_diagnosticTargetObj, self _DiagnosticTarget, length int, offset int, reporter vReporter) {
+func (this *_diagnosticTargetObj) is__DiagnosticTarget()        {}
+func (this *_diagnosticTargetObj) Reporter() DiagnosticReporter { return this.f_reporter }
+func (this *_diagnosticTargetObj) Offset() int                  { return this.f_offset }
+func (this *_diagnosticTargetObj) Length() int                  { return this.f_length }
+func init__DiagnosticTarget(this *_diagnosticTargetObj, self _DiagnosticTarget, length int, offset int, reporter DiagnosticReporter) {
 	this.self = self
 	this.f_length = length
 	this.f_offset = offset
 	this.f_reporter = reporter
 }
 
-func new_DiagnosticTarget(length int, offset int, reporter vReporter) _DiagnosticTarget {
+func new_DiagnosticTarget(length int, offset int, reporter DiagnosticReporter) _DiagnosticTarget {
 	o := &_diagnosticTargetObj{}
 	init__DiagnosticTarget(o, o, length, offset, reporter)
 	return o
 }
 
-func (this *_diagnosticTargetObj) Report(diagnostic vLocatable) {
-	vReport(this.f_reporter, diagnostic.AtOffset(this.f_length, this.f_offset))
+func (this *_diagnosticTargetObj) Report(diagnostic LocatableDiagnostic) {
+	LiterateDiagnosticReporter_report(this.f_reporter, diagnostic.AtOffset(this.f_length, this.f_offset))
 }
 
 type _InterfaceElementState interface {

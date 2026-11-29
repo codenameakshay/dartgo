@@ -14,24 +14,24 @@ type LanguageVersionOverrideVerifier interface {
 	Verify(unit CompilationUnit)
 	_findLanguageVersionOverrideComment(commentToken ASTToken) bool
 	_verifyMisplaced(unit CompilationUnit)
-	_diagnosticReporter() vReporter
+	_diagnosticReporter() DiagnosticReporter
 	is_LanguageVersionOverrideVerifier()
 }
 type languageVersionOverrideVerifierObj struct {
 	self                  LanguageVersionOverrideVerifier
-	f__diagnosticReporter vReporter
+	f__diagnosticReporter DiagnosticReporter
 }
 
 func (this *languageVersionOverrideVerifierObj) is_LanguageVersionOverrideVerifier() {}
-func (this *languageVersionOverrideVerifierObj) _diagnosticReporter() vReporter {
+func (this *languageVersionOverrideVerifierObj) _diagnosticReporter() DiagnosticReporter {
 	return this.f__diagnosticReporter
 }
-func init_LanguageVersionOverrideVerifier(this *languageVersionOverrideVerifierObj, self LanguageVersionOverrideVerifier, diagnosticReporter vReporter) {
+func init_LanguageVersionOverrideVerifier(this *languageVersionOverrideVerifierObj, self LanguageVersionOverrideVerifier, diagnosticReporter DiagnosticReporter) {
 	this.self = self
 	this.f__diagnosticReporter = diagnosticReporter
 }
 
-func NewLanguageVersionOverrideVerifier(diagnosticReporter vReporter) LanguageVersionOverrideVerifier {
+func NewLanguageVersionOverrideVerifier(diagnosticReporter DiagnosticReporter) LanguageVersionOverrideVerifier {
 	o := &languageVersionOverrideVerifierObj{}
 	init_LanguageVersionOverrideVerifier(o, o, diagnosticReporter)
 	return o
@@ -139,28 +139,28 @@ func (this *languageVersionOverrideVerifierObj) _findLanguageVersionOverrideComm
 		return false
 	}
 	if slashCount > 2 {
-		vReport(this.f__diagnosticReporter, InvalidLanguageVersionOverrideTwoSlashes.AtOffset(length, offset))
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidLanguageVersionOverrideTwoSlashes.AtOffset(length, offset))
 		return false
 	}
 	if !atSignPresent {
-		vReport(this.f__diagnosticReporter, InvalidLanguageVersionOverrideAtSign.AtOffset(length, offset))
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidLanguageVersionOverrideAtSign.AtOffset(length, offset))
 		return false
 	}
 	if possibleDart != "dart" {
-		vReport(this.f__diagnosticReporter, InvalidLanguageVersionOverrideLowerCase.AtOffset(length, offset))
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidLanguageVersionOverrideLowerCase.AtOffset(length, offset))
 		return false
 	}
 	if dartVersionSeparatorLength != 1 || int(comment[dartVersionSeparatorStartIndex]) != 61 {
-		vReport(this.f__diagnosticReporter, InvalidLanguageVersionOverrideEquals.AtOffset(length, offset))
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidLanguageVersionOverrideEquals.AtOffset(length, offset))
 		return false
 	}
 	if containsInvalidVersionNumberPrefix {
-		vReport(this.f__diagnosticReporter, InvalidLanguageVersionOverridePrefix.AtOffset(length, offset))
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidLanguageVersionOverridePrefix.AtOffset(length, offset))
 		return false
 	}
 	var reportInvalidNumber func()
 	reportInvalidNumber = func() {
-		vReport(this.f__diagnosticReporter, InvalidLanguageVersionOverrideNumber.AtOffset(length, offset))
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidLanguageVersionOverrideNumber.AtOffset(length, offset))
 	}
 	_ = reportInvalidNumber
 	for index < length && isNumeric(int(comment[index])) {
@@ -178,7 +178,7 @@ func (this *languageVersionOverrideVerifierObj) _findLanguageVersionOverrideComm
 	if index == length {
 		return true
 	}
-	vReport(this.f__diagnosticReporter, InvalidLanguageVersionOverrideTrailingCharacters.AtOffset(length, offset))
+	LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidLanguageVersionOverrideTrailingCharacters.AtOffset(length, offset))
 	return false
 }
 
@@ -210,7 +210,7 @@ func (this *languageVersionOverrideVerifierObj) _verifyMisplaced(unit Compilatio
 				var match any = rtTodo[any]("core method RegExp.firstMatch")
 				if match != nil {
 					var atDartStart int = strings.Index(lexeme, "@dart")
-					vReport(this.f__diagnosticReporter, InvalidLanguageVersionOverrideLocation.AtOffset(rtTodo[int]("core property RegExpMatch.end")-atDartStart, commentToken.Offset+atDartStart))
+					LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidLanguageVersionOverrideLocation.AtOffset(rtTodo[int]("core property RegExpMatch.end")-atDartStart, commentToken.Offset+atDartStart))
 				}
 			}
 		}

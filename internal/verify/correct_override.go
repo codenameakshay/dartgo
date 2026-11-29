@@ -10,7 +10,7 @@ import (
 
 type CorrectOverrideHelper interface {
 	IsCorrectOverrideOf(superMember ExecutableElement) bool
-	Verify(diagnosticCode DiagnosticWithArguments[func(string, string, string, DartType, DartType) vLocatable], diagnosticReporter vReporter, errorNode SyntacticEntity, superMember ExecutableElement)
+	Verify(diagnosticCode DiagnosticWithArguments[func(string, string, string, any, any) LocatableDiagnostic], diagnosticReporter DiagnosticReporter, errorNode SyntacticEntity, superMember ExecutableElement)
 	_computeThisTypeForSubtype()
 	_typeSystem() TypeSystemImpl
 	_thisMember() InternalExecutableElement
@@ -61,13 +61,13 @@ func (this *correctOverrideHelperObj) IsCorrectOverrideOf(superMember Executable
 	return this.f__typeSystem.IsSubtypeOf(this.f__thisTypeForSubtype, superType)
 }
 
-func (this *correctOverrideHelperObj) Verify(diagnosticCode DiagnosticWithArguments[func(string, string, string, DartType, DartType) vLocatable], diagnosticReporter vReporter, errorNode SyntacticEntity, superMember ExecutableElement) {
+func (this *correctOverrideHelperObj) Verify(diagnosticCode DiagnosticWithArguments[func(string, string, string, any, any) LocatableDiagnostic], diagnosticReporter DiagnosticReporter, errorNode SyntacticEntity, superMember ExecutableElement) {
 	var isCorrect bool = this.self.IsCorrectOverrideOf(superMember)
 	if !isCorrect {
 		var member InternalExecutableElement = this.f__thisMember
 		var memberName *string = member.Name()
 		if memberName != nil {
-			vReport(diagnosticReporter, this.f__diagnosticFactory.InvalidOverride(diagnosticReporter.Source(), diagnosticCode, errorNode, this.f__thisMember, superMember, (*memberName)))
+			LiterateDiagnosticReporter_report(diagnosticReporter, this.f__diagnosticFactory.InvalidOverride(diagnosticReporter.Source(), diagnosticCode, errorNode, this.f__thisMember, superMember, (*memberName)))
 		}
 	}
 }
@@ -93,7 +93,7 @@ func (this *correctOverrideHelperObj) _computeThisTypeForSubtype() {
 }
 
 type CovariantParametersVerifier interface {
-	Verify(diagnosticReporter vReporter, errorEntity SyntacticEntity)
+	Verify(diagnosticReporter DiagnosticReporter, errorEntity SyntacticEntity)
 	_superMembers() []_SuperMember
 	_superParameters() *rtOrderedMap[InternalFormalParameterElement, []_SuperParameter]
 	_superSubstitution(superMember _SuperMember) Substitution
@@ -128,7 +128,7 @@ func NewCovariantParametersVerifier(thisMember InternalExecutableElement) Covari
 	return o
 }
 
-func (this *covariantParametersVerifierObj) Verify(diagnosticReporter vReporter, errorEntity SyntacticEntity) {
+func (this *covariantParametersVerifierObj) Verify(diagnosticReporter DiagnosticReporter, errorEntity SyntacticEntity) {
 	var superParameters *rtOrderedMap[InternalFormalParameterElement, []_SuperParameter] = this.self._superParameters()
 	for _, entry := range superParameters.Entries() {
 		var parameter InternalFormalParameterElement = entry.Key
@@ -137,7 +137,7 @@ func (this *covariantParametersVerifierObj) Verify(diagnosticReporter vReporter,
 			var superType TypeImpl = superParameter.Type()
 			if !this.f__typeSystem.IsSubtypeOf(superType, thisType) && !this.f__typeSystem.IsSubtypeOf(thisType, superType) {
 				var superMember ExecutableElement = superParameter.Member()
-				vReport(diagnosticReporter, InvalidOverride.WithArguments()((*this.f__thisMember.EnclosingElement().Name()), (*this.f__thisMember.Name()), (*superMember.EnclosingElement().Name()), this.f__thisMember.Type().(FunctionTypeImpl), superMember.Type()).At(errorEntity))
+				LiterateDiagnosticReporter_report(diagnosticReporter, InvalidOverride.WithArguments()((*this.f__thisMember.EnclosingElement().Name()), (*this.f__thisMember.Name()), (*superMember.EnclosingElement().Name()), this.f__thisMember.Type().(FunctionTypeImpl), superMember.Type()).At(errorEntity))
 			}
 		}
 	}

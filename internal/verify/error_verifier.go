@@ -11,7 +11,7 @@ import (
 	"strings"
 )
 
-func CheckForTypeParameterBoundRecursion(diagnosticReporter vReporter, parameters []TypeParameter) {
+func CheckForTypeParameterBoundRecursion(diagnosticReporter DiagnosticReporter, parameters []TypeParameter) {
 	var elementToNode *rtOrderedMap[TypeParameterElement, TypeParameter]
 	for _, parameter := range parameters {
 		if parameter.Bound() != nil {
@@ -33,7 +33,7 @@ func CheckForTypeParameterBoundRecursion(diagnosticReporter vReporter, parameter
 				}
 				if step == len(parameters) {
 					var element TypeParameterElement = rtAsNil[TypeParameterFragment](parameter.DeclaredFragment()).Element().(TypeParameterElement)
-					vReport(diagnosticReporter, TypeParameterSupertypeOfItsBound.WithArguments()(element.Bound(), element.DisplayName()).At(parameter.Name()))
+					LiterateDiagnosticReporter_report(diagnosticReporter, TypeParameterSupertypeOfItsBound.WithArguments()(element.Bound(), element.DisplayName()).At(parameter.Name()))
 					break
 				}
 			}
@@ -395,7 +395,7 @@ type ErrorVerifier interface {
 	_checkForAwaitOfIncompatibleType(node AwaitExpression)
 	_checkForBadFunctionUse(implementsClause ImplementsClause, superclass ASTNamedType, withClause WithClause)
 	_checkForBaseClassOrMixinImplementedOutsideOfLibrary(implementsClause ImplementsClause)
-	_checkForBuiltInIdentifierAsName(token ASTToken, code DiagnosticWithArguments[func(string) vLocatable])
+	_checkForBuiltInIdentifierAsName(token ASTToken, code DiagnosticWithArguments[func(string) LocatableDiagnostic])
 	_checkForClassAugmentationModifierMismatch(node ClassDeclarationImpl, declaredFragment ClassFragmentImpl)
 	_checkForClassUsedAsMixinDeclaresGenerativeConstructor(mixinName ASTNamedType, mixinElement InterfaceElement) bool
 	_checkForConflictingClassMembers(fragment InterfaceFragmentImpl)
@@ -428,7 +428,7 @@ type ErrorVerifier interface {
 	_checkForExportInternalLibrary(directive ExportDirective, libraryExport LibraryExport)
 	_checkForExtendsDeferredClass(superclass ASTNamedType)
 	_checkForExtendsDisallowedClass(superclass ASTNamedType) bool
-	_checkForExtendsOrImplementsDeferredClass(namedType ASTNamedType, locatableDiagnostic vLocatable) bool
+	_checkForExtendsOrImplementsDeferredClass(namedType ASTNamedType, locatableDiagnostic LocatableDiagnostic) bool
 	_checkForExtendsOrImplementsDisallowedClass(namedType ASTNamedType) bool
 	_checkForExtensionDeclaresAbstractMember(node MethodDeclarationImpl)
 	_checkForExtensionDeclaresInstanceField(node FieldDeclaration)
@@ -496,7 +496,7 @@ type ErrorVerifier interface {
 	_checkForRedirectingConstructorErrorCodes(declaration ConstructorDeclaration)
 	_checkForRedirectToNonConstConstructor(element ConstructorElement, redirectedElement ConstructorElement, errorEntity SyntacticEntity)
 	_checkForReferenceBeforeDeclaration(element Element, nameToken ASTToken)
-	_checkForRepeatedType(accumulatedElements *rtOrderedSet[InstanceElement], namedTypes []ASTNamedType, code DiagnosticWithArguments[func(string) vLocatable])
+	_checkForRepeatedType(accumulatedElements *rtOrderedSet[InstanceElement], namedTypes []ASTNamedType, code DiagnosticWithArguments[func(string) LocatableDiagnostic])
 	_checkForRethrowOutsideCatch(expression RethrowExpression)
 	_checkForReturnInGenerativeConstructor(declaration ConstructorDeclaration)
 	_checkForSealedSupertypeOutsideOfLibrary(supertypes []ASTNamedType)
@@ -589,7 +589,7 @@ type ErrorVerifier interface {
 type errorVerifierObj struct {
 	errorDetectionHelpersObj
 	self                                                ErrorVerifier
-	f_diagnosticReporter                                vReporter
+	f_diagnosticReporter                                DiagnosticReporter
 	f__asyncReturnVisitor                               AsyncReturnVisitor
 	f__currentLibrary                                   LibraryElementImpl
 	f__currentUnit                                      LibraryFragmentImpl
@@ -621,7 +621,9 @@ type errorVerifierObj struct {
 
 func (this *errorVerifierObj) is_ErrorVerifier()         {}
 func (this *errorVerifierObj) is_ErrorDetectionHelpers() {}
-func (this *errorVerifierObj) vReporter() vReporter      { return this.f_diagnosticReporter }
+func (this *errorVerifierObj) DiagnosticReporter() DiagnosticReporter {
+	return this.f_diagnosticReporter
+}
 func (this *errorVerifierObj) _asyncReturnVisitor() AsyncReturnVisitor {
 	return this.f__asyncReturnVisitor
 }
@@ -727,7 +729,7 @@ func (this *errorVerifierObj) set_returnTypeVerifier(v ReturnTypeVerifier) {
 func (this *errorVerifierObj) TypeSystemOperations() TypeSystemOperations {
 	return this.f_typeSystemOperations
 }
-func init_ErrorVerifier(this *errorVerifierObj, self ErrorVerifier, diagnosticReporter vReporter, currentLibrary LibraryElementImpl, currentUnit LibraryFragmentImpl, typeProvider TypeProviderImpl, inheritanceManager InheritanceManager3, libraryContext LibraryVerificationContext, options AnalysisOptions, typeSystemOperations TypeSystemOperations) {
+func init_ErrorVerifier(this *errorVerifierObj, self ErrorVerifier, diagnosticReporter DiagnosticReporter, currentLibrary LibraryElementImpl, currentUnit LibraryFragmentImpl, typeProvider TypeProviderImpl, inheritanceManager InheritanceManager3, libraryContext LibraryVerificationContext, options AnalysisOptions, typeSystemOperations TypeSystemOperations) {
 	this.self = self
 	this.f__isInComment = false
 	this.f__isInLateLocalVariable = []bool{false}
@@ -758,7 +760,7 @@ func init_ErrorVerifier(this *errorVerifierObj, self ErrorVerifier, diagnosticRe
 	this.f__asyncReturnVisitor = NewAsyncReturnVisitor(this.self._reportUnawaitedReturnInTryBlock, this.f__typeProvider, this.f_typeSystem, true)
 }
 
-func NewErrorVerifier(diagnosticReporter vReporter, currentLibrary LibraryElementImpl, currentUnit LibraryFragmentImpl, typeProvider TypeProviderImpl, inheritanceManager InheritanceManager3, libraryContext LibraryVerificationContext, options AnalysisOptions, typeSystemOperations TypeSystemOperations) ErrorVerifier {
+func NewErrorVerifier(diagnosticReporter DiagnosticReporter, currentLibrary LibraryElementImpl, currentUnit LibraryFragmentImpl, typeProvider TypeProviderImpl, inheritanceManager InheritanceManager3, libraryContext LibraryVerificationContext, options AnalysisOptions, typeSystemOperations TypeSystemOperations) ErrorVerifier {
 	o := &errorVerifierObj{}
 	init_ErrorVerifier(o, o, diagnosticReporter, currentLibrary, currentUnit, typeProvider, inheritanceManager, libraryContext, options, typeSystemOperations)
 	return o
@@ -808,8 +810,8 @@ func (this *errorVerifierObj) _thisContext() ThisContext {
 	return rtLast(this.f__thisContextStack)
 }
 
-func (this *errorVerifierObj) ComputeWhyNotPromotedMessages(errorEntity SyntacticEntity, whyNotPromoted *rtOrderedMap[SharedTypeView, NonPromotionReason]) []vMessage {
-	return []vMessage{}
+func (this *errorVerifierObj) ComputeWhyNotPromotedMessages(errorEntity SyntacticEntity, whyNotPromoted *rtOrderedMap[SharedTypeView, NonPromotionReason]) []DiagnosticMessage {
+	return []DiagnosticMessage{}
 }
 
 func (this *errorVerifierObj) VisitAnnotation(node ASTAnnotation) {
@@ -930,7 +932,7 @@ func (this *errorVerifierObj) VisitBreakStatement(node BreakStatement) {
 	if labelNode != nil {
 		var labelElement LabelElement = labelNode.Element()
 		if rtIs[LabelElementImpl](labelElement) && labelElement.(LabelElementImpl).IsOnSwitchMember() {
-			vReport(this.f_diagnosticReporter, BreakLabelOnSwitchMember.At(labelNode))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, BreakLabelOnSwitchMember.At(labelNode))
 		}
 	}
 }
@@ -1046,8 +1048,8 @@ func (this *errorVerifierObj) VisitConstructorDeclaration(node ConstructorDeclar
 	if fragment.IsAugmentation() && fragment.IsComplete() {
 		var precedingComplete FragmentImpl = fragment.NearestPrecedingCompleteFragment()
 		if precedingComplete != nil {
-			vReport(this.f_diagnosticReporter, ConstructorAlreadyComplete.WithContextMessages(func() []vMessage {
-				var _l442 []vMessage
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ConstructorAlreadyComplete.WithContextMessages(func() []DiagnosticMessage {
+				var _l442 []DiagnosticMessage
 				/*NullAwareElementImpl*/
 				return _l442
 			}()).At(node.AugmentKeyword()))
@@ -1151,7 +1153,7 @@ func (this *errorVerifierObj) VisitEnumDeclaration(node EnumDeclarationImpl) {
 		}
 		if !declaredFragment.IsAugmentation() {
 			if len(element.Constants()) == 0 {
-				vReport(this.f_diagnosticReporter, EnumWithoutConstants.At(node.NamePart().(ClassNamePartImpl).TypeName()))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, EnumWithoutConstants.At(node.NamePart().(ClassNamePartImpl).TypeName()))
 			}
 		}
 		var members NodeListImpl[ClassMemberImpl] = node.Body().(EnumBodyImpl).Members()
@@ -1275,7 +1277,7 @@ func (this *errorVerifierObj) VisitFieldDeclaration(node FieldDeclarationImpl) {
 	}
 	if !node.IsStatic() {
 		if node.Fields().IsConst() {
-			vReport(this.f_diagnosticReporter, ConstInstanceField.At(node.Fields().Keyword()))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ConstInstanceField.At(node.Fields().Keyword()))
 		}
 	}
 	this.self._checkForExtensionDeclaresInstanceField(node)
@@ -1332,7 +1334,7 @@ func (this *errorVerifierObj) VisitForEachPartsWithDeclaration(node ForEachParts
 		return nil
 	}()) {
 		if loopVariable.IsConst() {
-			vReport(this.f_diagnosticReporter, ForInWithConstVariable.At(loopVariable.Keyword()))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ForInWithConstVariable.At(loopVariable.Keyword()))
 		}
 	}
 	node.VisitChildren(this.self)
@@ -1706,7 +1708,7 @@ func (this *errorVerifierObj) VisitNamedType(node NamedTypeImpl) {
 
 func (this *errorVerifierObj) VisitNativeClause(node NativeClause) {
 	if !this.f__isInSystemLibrary {
-		vReport(this.f_diagnosticReporter, NativeClauseInNonSdkCode.At(node))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, NativeClauseInNonSdkCode.At(node))
 	}
 	node.VisitChildren(this.self)
 }
@@ -1933,7 +1935,7 @@ func (this *errorVerifierObj) VisitSuperFormalParameter(node SuperFormalParamete
 		if rtIs[PrimaryConstructorDeclaration](FormalParameterExtension_parentFormalParameterList(node).Parent()) {
 			return
 		}
-		vReport(this.f_diagnosticReporter, ExtensionTypeConstructorWithSuperFormalParameter.At(node.SuperKeyword()))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ExtensionTypeConstructorWithSuperFormalParameter.At(node.SuperKeyword()))
 		return
 	}
 	var constructor ASTAstNode = FormalParameterExtension_parentFormalParameterList(node).Parent()
@@ -1948,7 +1950,7 @@ func (this *errorVerifierObj) VisitSuperFormalParameter(node SuperFormalParamete
 			return
 		}
 	} else {
-		vReport(this.f_diagnosticReporter, InvalidSuperFormalParameterLocation.At(node.SuperKeyword()))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, InvalidSuperFormalParameterLocation.At(node.SuperKeyword()))
 		return
 	}
 	var element FormalParameterElementImpl = rtAsNil[SuperFormalParameterFragmentImpl](node.DeclaredFragment()).Element().(FormalParameterElementImpl)
@@ -1957,7 +1959,7 @@ func (this *errorVerifierObj) VisitSuperFormalParameter(node SuperFormalParamete
 	}
 	var superParameter InternalFormalParameterElement = rtAsNil[InternalFormalParameterElement](element.(SuperFormalParameterElementImpl).SuperConstructorParameter())
 	if superParameter == nil {
-		vReport(this.f_diagnosticReporter, (func() DiagnosticWithoutArguments {
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, (func() DiagnosticWithoutArguments {
 			if node.IsNamed() {
 				return SuperFormalParameterWithoutAssociatedNamed
 			}
@@ -1966,7 +1968,7 @@ func (this *errorVerifierObj) VisitSuperFormalParameter(node SuperFormalParamete
 		return
 	}
 	if !this.f__currentLibrary.TypeSystem().(TypeSystemImpl).IsSubtypeOf(element.(SuperFormalParameterElementImpl).Type(), superParameter.Type().(TypeImpl)) {
-		vReport(this.f_diagnosticReporter, SuperFormalParameterTypeIsNotSubtypeOfAssociated.WithArguments()(element.(SuperFormalParameterElementImpl).Type(), superParameter.Type().(TypeImpl)).At(node.Name()))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, SuperFormalParameterTypeIsNotSubtypeOfAssociated.WithArguments()(element.(SuperFormalParameterElementImpl).Type(), superParameter.Type().(TypeImpl)).At(node.Name()))
 	}
 }
 
@@ -2038,18 +2040,18 @@ func (this *errorVerifierObj) VisitTopLevelVariableDeclaration(node TopLevelVari
 	if variableList.IsConst() {
 		for _, variable := range variableList.Variables().Slice() {
 			if rtAsNil[ASTExpressionImpl](variable.Initializer()) == nil {
-				vReport(this.f_diagnosticReporter, ConstNotInitialized.WithArguments()(variable.Name().Lexeme()).At(variable.Name()))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ConstNotInitialized.WithArguments()(variable.Name().Lexeme()).At(variable.Name()))
 			}
 		}
 	} else if node.AbstractKeyword() == nil && node.ExternalKeyword() == nil && !variableList.IsLate() {
 		for _, variable := range variableList.Variables().Slice() {
 			if rtAsNil[ASTExpressionImpl](variable.Initializer()) == nil {
 				if variableList.IsFinal() {
-					vReport(this.f_diagnosticReporter, FinalNotInitialized.WithArguments()(variable.Name().Lexeme()).At(variable.Name()))
+					LiterateDiagnosticReporter_report(this.f_diagnosticReporter, FinalNotInitialized.WithArguments()(variable.Name().Lexeme()).At(variable.Name()))
 				} else {
 					var element VariableElementImpl = rtAsNil[VariableFragmentImpl](variable.DeclaredFragment()).Element().(VariableElementImpl)
 					if this.f_typeSystem.IsPotentiallyNonNullable(element.Type().(TypeImpl)) {
-						vReport(this.f_diagnosticReporter, NotInitializedNonNullableVariable.WithArguments()(variable.Name().Lexeme()).At(variable.Name()))
+						LiterateDiagnosticReporter_report(this.f_diagnosticReporter, NotInitializedNonNullableVariable.WithArguments()(variable.Name().Lexeme()).At(variable.Name()))
 					}
 				}
 			}
@@ -2127,7 +2129,7 @@ func (this *errorVerifierObj) VisitVariableDeclarationStatement(node VariableDec
 	if node.Variables().IsConst() {
 		for _, variable := range node.Variables().Variables().Slice() {
 			if variable.Initializer() == nil {
-				vReport(this.f_diagnosticReporter, ConstNotInitialized.WithArguments()(variable.Name().Lexeme()).At(variable.Name()))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ConstNotInitialized.WithArguments()(variable.Name().Lexeme()).At(variable.Name()))
 			}
 		}
 	}
@@ -2145,21 +2147,21 @@ func (this *errorVerifierObj) _checkAugmentationWithoutDeclaration(errorToken AS
 				_ = _s475
 				switch {
 				case rtIs[ClassFragmentImpl](_s475) && _s475.(ClassFragmentImpl).IsMixinApplication() == true:
-					vReport(this.f_diagnosticReporter, AugmentationOfMixinApplicationClass.WithContextMessages(func() []vMessage {
-						var _l476 []vMessage
+					LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AugmentationOfMixinApplicationClass.WithContextMessages(func() []DiagnosticMessage {
+						var _l476 []DiagnosticMessage
 						/*NullAwareElementImpl*/
 						return _l476
 					}()).At(errorToken))
 				case rtIs[FragmentImpl](_s475):
 					var previousFragment FragmentImpl = _s475
 					var previousElement ElementImpl = previousFragment.Element().(ElementImpl)
-					vReport(this.f_diagnosticReporter, AugmentationOfDifferentDeclarationKind.WithArguments()(element.Kind().DisplayName(), previousElement.Kind().DisplayName()).WithContextMessages(func() []vMessage {
-						var _l477 []vMessage
+					LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AugmentationOfDifferentDeclarationKind.WithArguments()(element.Kind().DisplayName(), previousElement.Kind().DisplayName()).WithContextMessages(func() []DiagnosticMessage {
+						var _l477 []DiagnosticMessage
 						/*NullAwareElementImpl*/
 						return _l477
 					}()).At(errorToken))
 				case _s475 == nil:
-					vReport(this.f_diagnosticReporter, AugmentationWithoutDeclaration.At(errorToken))
+					LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AugmentationWithoutDeclaration.At(errorToken))
 				}
 			}
 		}
@@ -2193,8 +2195,8 @@ func (this *errorVerifierObj) _checkAugmentationWithoutDeclarationForInducedAcce
 						return nil
 					}()
 				}()
-				var contextMessage vMessage = func() vMessage {
-					if _v482 := func() vMessage {
+				var contextMessage DiagnosticMessageImpl = func() DiagnosticMessageImpl {
+					if _v482 := func() DiagnosticMessageImpl {
 						if _t483 := setterFragment; _t483 != nil {
 							return FragmentImplExtension_contextMessageAt(_t483, "The corresponding setter is declared here.")
 						}
@@ -2205,8 +2207,8 @@ func (this *errorVerifierObj) _checkAugmentationWithoutDeclarationForInducedAcce
 					return FragmentImplExtension_contextMessageAt(previousFragment, "The corresponding setter is induced by this declaration.")
 				}()
 				_ = contextMessage
-				vReport(this.f_diagnosticReporter, AugmentationWithoutGetterDeclaration.WithArguments()(variableName.Lexeme()).WithContextMessages(func() []vMessage {
-					var _l484 []vMessage
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AugmentationWithoutGetterDeclaration.WithArguments()(variableName.Lexeme()).WithContextMessages(func() []DiagnosticMessage {
+					var _l484 []DiagnosticMessage
 					/*NullAwareElementImpl*/
 					return _l484
 				}()).At(variableName))
@@ -2235,8 +2237,8 @@ func (this *errorVerifierObj) _checkAugmentationWithoutDeclarationForInducedAcce
 						return nil
 					}()
 				}()
-				var contextMessage vMessage = func() vMessage {
-					if _v489 := func() vMessage {
+				var contextMessage DiagnosticMessageImpl = func() DiagnosticMessageImpl {
+					if _v489 := func() DiagnosticMessageImpl {
 						if _t490 := getterFragment; _t490 != nil {
 							return FragmentImplExtension_contextMessageAt(_t490, "The corresponding getter is declared here.")
 						}
@@ -2247,8 +2249,8 @@ func (this *errorVerifierObj) _checkAugmentationWithoutDeclarationForInducedAcce
 					return FragmentImplExtension_contextMessageAt(previousFragment, "The corresponding getter is induced by this declaration.")
 				}()
 				_ = contextMessage
-				vReport(this.f_diagnosticReporter, AugmentationWithoutSetterDeclaration.WithArguments()(variableName.Lexeme()).WithContextMessages(func() []vMessage {
-					var _l491 []vMessage
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AugmentationWithoutSetterDeclaration.WithArguments()(variableName.Lexeme()).WithContextMessages(func() []DiagnosticMessage {
+					var _l491 []DiagnosticMessage
 					/*NullAwareElementImpl*/
 					return _l491
 				}()).At(variableName))
@@ -2315,7 +2317,7 @@ func (this *errorVerifierObj) _checkDeferredPrefixCollision(directives []ImportD
 		for i := 0; i < count; i++ {
 			var deferredToken ASTToken = directives[i].DeferredKeyword()
 			if deferredToken != nil {
-				vReport(this.f_diagnosticReporter, SharedDeferredPrefix.At(deferredToken))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, SharedDeferredPrefix.At(deferredToken))
 			}
 		}
 	}
@@ -2328,16 +2330,16 @@ func (this *errorVerifierObj) _checkEnumConstantSameAsEnclosing(node EnumConstan
 		}
 		return nil
 	}(), node.Name().Lexeme()) {
-		vReport(this.f_diagnosticReporter, EnumConstantSameNameAsEnclosing.At(node.Name()))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, EnumConstantSameNameAsEnclosing.At(node.Name()))
 	}
 }
 
 func (this *errorVerifierObj) _checkForAbstractOrExternalFieldConstructorInitializer(identifier ASTToken, fieldElement FieldElement) {
 	if fieldElement.IsAbstract() {
-		vReport(this.f_diagnosticReporter, AbstractFieldConstructorInitializer.At(identifier))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AbstractFieldConstructorInitializer.At(identifier))
 	}
 	if fieldElement.IsExternal() {
-		vReport(this.f_diagnosticReporter, ExternalFieldConstructorInitializer.At(identifier))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ExternalFieldConstructorInitializer.At(identifier))
 	}
 }
 
@@ -2351,14 +2353,14 @@ func (this *errorVerifierObj) _checkForAbstractOrExternalVariableInitializer(nod
 	if node.Initializer() != nil {
 		if rtIs[FieldElement](declaredElement) {
 			if declaredElement.(FieldElement).IsAbstract() {
-				vReport(this.f_diagnosticReporter, AbstractFieldInitializer.At(node.Name()))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AbstractFieldInitializer.At(node.Name()))
 			}
 			if declaredElement.(FieldElement).IsExternal() {
-				vReport(this.f_diagnosticReporter, ExternalFieldInitializer.At(node.Name()))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ExternalFieldInitializer.At(node.Name()))
 			}
 		} else if rtIs[TopLevelVariableElement](declaredElement) {
 			if declaredElement.(TopLevelVariableElement).IsExternal() {
-				vReport(this.f_diagnosticReporter, ExternalVariableInitializer.At(node.Name()))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ExternalVariableInitializer.At(node.Name()))
 			}
 		}
 	}
@@ -2390,7 +2392,7 @@ func (this *errorVerifierObj) _checkForAllMixinErrorCodes(withClause WithClauseI
 						problemReported = true
 					}
 				} else if rtIs[ClassElementImpl](mixinElement) && !mixinElement.(ClassElementImpl).IsMixinClass() && mixinElement.(ClassElementImpl).Library().(LibraryElementImpl).FeatureSet().IsEnabled(Feature_class_modifiers) && !this.self._mayIgnoreClassModifiers(mixinElement.(ClassElementImpl).Library().(LibraryElementImpl)) {
-					vReport(this.f_diagnosticReporter, ClassUsedAsMixin.WithArguments()((*mixinElement.(ClassElementImpl).Name())).At(mixinName))
+					LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ClassUsedAsMixin.WithArguments()((*mixinElement.(ClassElementImpl).Name())).At(mixinName))
 				} else {
 					if rtIs[ClassElementImpl](mixinElement) && !mixinElement.(ClassElementImpl).IsMixinClass() {
 						if this.self._checkForClassUsedAsMixinDeclaresGenerativeConstructor(mixinName, mixinElement.(ClassElementImpl)) {
@@ -2421,7 +2423,7 @@ func (this *errorVerifierObj) _checkForAllRedirectConstructorErrorCodes(declarat
 			if rtAsNil[ASTSimpleIdentifierImpl](redirectedConstructor.Name()) != nil {
 				constructorStrName = constructorStrName + ("." + rtAsNil[ASTSimpleIdentifierImpl](redirectedConstructor.Name()).Name())
 			}
-			vReport(this.f_diagnosticReporter, RedirectToMissingConstructor.WithArguments()(constructorStrName, redirectedType).At(redirectedConstructor))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, RedirectToMissingConstructor.WithArguments()(constructorStrName, redirectedType).At(redirectedConstructor))
 		}
 		return
 	}
@@ -2430,10 +2432,10 @@ func (this *errorVerifierObj) _checkForAllRedirectConstructorErrorCodes(declarat
 	var constructorType FunctionTypeImpl = rtAsNil[ConstructorFragmentImpl](declaration.DeclaredFragment()).Element().(ConstructorElementImpl).Type().(FunctionTypeImpl)
 	var constructorReturnType TypeImpl = constructorType.ReturnType().(TypeImpl)
 	if !this.f_typeSystem.IsAssignableTo(redirectedReturnType, constructorReturnType, this.self.StrictCasts()) {
-		vReport(this.f_diagnosticReporter, RedirectToInvalidReturnType.WithArguments()(redirectedReturnType, constructorReturnType).At(redirectedConstructor))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, RedirectToInvalidReturnType.WithArguments()(redirectedReturnType, constructorReturnType).At(redirectedConstructor))
 		return
 	} else if !this.f_typeSystem.IsSubtypeOf(redirectedType, constructorType) {
-		vReport(this.f_diagnosticReporter, RedirectToInvalidFunctionType.WithArguments()(redirectedType, constructorType).At(redirectedConstructor))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, RedirectToInvalidFunctionType.WithArguments()(redirectedType, constructorType).At(redirectedConstructor))
 	}
 }
 
@@ -2447,7 +2449,7 @@ func (this *errorVerifierObj) _checkForAmbiguousExport(directive ExportDirective
 		var element Element = definedNames.Get(name)
 		var prevElement Element = this.f_libraryContext._exportedElements().Get(name)
 		if prevElement != nil && prevElement != element {
-			vReport(this.f_diagnosticReporter, AmbiguousExport.WithArguments()(prevElement.Library().Uri(), name, element.Library().Uri()).At(directive.Uri().(StringLiteralImpl)))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AmbiguousExport.WithArguments()(prevElement.Library().Uri(), name, element.Library().Uri()).At(directive.Uri().(StringLiteralImpl)))
 			return
 		} else {
 			this.f_libraryContext._exportedElements().Put(name, element)
@@ -2462,7 +2464,7 @@ func (this *errorVerifierObj) _checkForAmbiguousImport(element Element, name AST
 			return this.self._getLibraryName(conflictingMembers[index])
 		})
 		rtSort(libraryNames, nil)
-		vReport(this.f_diagnosticReporter, AmbiguousImport.WithArguments()(IterableOfStringExtension_quotedAndCommaSeparatedWithAnd(libraryNames), name.Lexeme()).At(name))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AmbiguousImport.WithArguments()(IterableOfStringExtension_quotedAndCommaSeparatedWithAnd(libraryNames), name.Lexeme()).At(name))
 	}
 }
 
@@ -2481,23 +2483,23 @@ func (this *errorVerifierObj) _checkForAssignmentToFinal(expression ASTExpressio
 	}
 	if rtIs[VariableElement](element) {
 		if element.(VariableElement).IsConst() {
-			vReport(this.f_diagnosticReporter, AssignmentToConst.At(expression.(ASTSimpleIdentifier)))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AssignmentToConst.At(expression.(ASTSimpleIdentifier)))
 		}
 	} else if rtIs[GetterElement](element) {
 		var variable PropertyInducingElement = element.(GetterElement).Variable()
 		if variable.IsConst() {
-			vReport(this.f_diagnosticReporter, AssignmentToConst.At(expression.(ASTSimpleIdentifier)))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AssignmentToConst.At(expression.(ASTSimpleIdentifier)))
 		} else if rtIs[FieldElement](variable) && variable.(FieldElement).IsOriginGetterSetter() {
-			vReport(this.f_diagnosticReporter, AssignmentToFinalNoSetter.WithArguments()(variable.(FieldElement).EnclosingElement().(InstanceElement).DisplayName(), (*variable.(FieldElement).Name())).At(highlightedNode))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AssignmentToFinalNoSetter.WithArguments()(variable.(FieldElement).EnclosingElement().(InstanceElement).DisplayName(), (*variable.(FieldElement).Name())).At(highlightedNode))
 		} else {
-			vReport(this.f_diagnosticReporter, AssignmentToFinal.WithArguments()((*variable.Name())).At(highlightedNode))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AssignmentToFinal.WithArguments()((*variable.Name())).At(highlightedNode))
 		}
 	} else if rtIs[LocalFunctionElement](element) || rtIs[TopLevelFunctionElement](element) {
-		vReport(this.f_diagnosticReporter, AssignmentToFunction.At(expression.(ASTSimpleIdentifier)))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AssignmentToFunction.At(expression.(ASTSimpleIdentifier)))
 	} else if rtIs[MethodElement](element) {
-		vReport(this.f_diagnosticReporter, AssignmentToMethod.At(expression.(ASTSimpleIdentifier)))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AssignmentToMethod.At(expression.(ASTSimpleIdentifier)))
 	} else if rtIs[InterfaceElement](element) || rtIs[DynamicElementImpl](element) || rtIs[TypeParameterElement](element) {
-		vReport(this.f_diagnosticReporter, AssignmentToType.At(expression.(ASTSimpleIdentifier)))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AssignmentToType.At(expression.(ASTSimpleIdentifier)))
 	}
 }
 
@@ -2517,7 +2519,7 @@ func (this *errorVerifierObj) _checkForAssignmentToPrimaryConstructorParameter(n
 	if rtIs[ConstructorElement](enclosing) && enclosing.(ConstructorElement).IsPrimary() {
 		switch this.self._thisContext() {
 		case ThisContext_constructorInitializers, ThisContext_instanceFieldDeclaration:
-			vReport(this.f_diagnosticReporter, AssignmentToPrimaryConstructorParameter.At(node))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AssignmentToPrimaryConstructorParameter.At(node))
 		default:
 		}
 	}
@@ -2534,8 +2536,8 @@ func (this *errorVerifierObj) _checkForAugmentationExtendsClauseAlreadyPresent(n
 	for _, _cv1 := range declaredFragment.PrecedingFragments() {
 		precedingFragment := any(_cv1).(ClassFragmentImpl)
 		if precedingFragment.HasExtendsClause() {
-			vReport(this.f_diagnosticReporter, AugmentationExtendsClauseAlreadyPresent.WithContextMessages(func() []vMessage {
-				var _l499 []vMessage
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AugmentationExtendsClauseAlreadyPresent.WithContextMessages(func() []DiagnosticMessage {
+				var _l499 []DiagnosticMessage
 				/*NullAwareElementImpl*/
 				return _l499
 			}()).At(extendsClause.ExtendsKeyword()))
@@ -2558,8 +2560,8 @@ func (this *errorVerifierObj) _checkForAugmentationFormalParameters(executableFr
 	var currentParameters []FormalParameterFragmentImpl = rtCopy(rtWhere(rtConvSlice[FormalParameterFragmentImpl, FormalParameterFragment](executableFragment.FormalParameters()), func(parameter FormalParameterFragmentImpl) bool {
 		return !parameter.IsOriginOtherFragmentOfEnclosing()
 	}))
-	var firstExecutableContextMessages []vMessage = func() []vMessage {
-		var _l500 []vMessage
+	var firstExecutableContextMessages []DiagnosticMessageImpl = func() []DiagnosticMessageImpl {
+		var _l500 []DiagnosticMessageImpl
 		/*NullAwareElementImpl*/
 		return _l500
 	}()
@@ -2596,14 +2598,14 @@ func (this *errorVerifierObj) _checkForAugmentationFormalParameters(executableFr
 	var checkModifier func(actualKeyword ASTToken, expected bool, firstParameter FormalParameterFragmentImpl, formalParameter FormalParameter, modifier string)
 	checkModifier = func(actualKeyword ASTToken, expected bool, firstParameter FormalParameterFragmentImpl, formalParameter FormalParameter, modifier string) {
 		if !expected && actualKeyword != nil {
-			vReport(this.f_diagnosticReporter, AugmentationFormalParameterModifierExtra.WithArguments()(modifier).WithContextMessages(func() []vMessage {
-				var _l502 []vMessage
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AugmentationFormalParameterModifierExtra.WithArguments()(modifier).WithContextMessages(func() []DiagnosticMessage {
+				var _l502 []DiagnosticMessage
 				/*NullAwareElementImpl*/
 				return _l502
 			}()).At(actualKeyword))
 		} else if expected && actualKeyword == nil {
-			vReport(this.f_diagnosticReporter, AugmentationFormalParameterModifierMissing.WithArguments()(modifier).WithContextMessages(func() []vMessage {
-				var _l503 []vMessage
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AugmentationFormalParameterModifierMissing.WithArguments()(modifier).WithContextMessages(func() []DiagnosticMessage {
+				var _l503 []DiagnosticMessage
 				/*NullAwareElementImpl*/
 				return _l503
 			}()).At(formalParameterErrorEntity(formalParameter)))
@@ -2625,8 +2627,8 @@ func (this *errorVerifierObj) _checkForAugmentationFormalParameters(executableFr
 				return
 			}
 			if actualType != expectedType {
-				vReport(this.f_diagnosticReporter, AugmentationFormalParameterTypeMismatch.WithArguments()(actualType, expectedType).WithContextMessages(func() []vMessage {
-					var _l504 []vMessage
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AugmentationFormalParameterTypeMismatch.WithArguments()(actualType, expectedType).WithContextMessages(func() []DiagnosticMessage {
+					var _l504 []DiagnosticMessage
 					/*NullAwareElementImpl*/
 					return _l504
 				}()).At(func() SyntacticEntity {
@@ -2640,19 +2642,19 @@ func (this *errorVerifierObj) _checkForAugmentationFormalParameters(executableFr
 	}
 	_ = checkFormalParameterPair
 	if currentRequiredPositionalCount < firstRequiredPositionalCount {
-		vReport(this.f_diagnosticReporter, AugmentationRequiredPositionalFormalParameterCount.WithArguments()(currentRequiredPositionalCount, firstRequiredPositionalCount).WithContextMessages(rtConvSlice[vMessage, vMessage](firstExecutableContextMessages)).At(func() SyntacticEntity {
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AugmentationRequiredPositionalFormalParameterCount.WithArguments()(currentRequiredPositionalCount, firstRequiredPositionalCount).WithContextMessages(rtConvSlice[DiagnosticMessage, DiagnosticMessageImpl](firstExecutableContextMessages)).At(func() SyntacticEntity {
 			if _v506 := formalParameterList.LeftDelimiter(); _v506 != nil {
 				return _v506
 			}
 			return formalParameterErrorEntity(formalParameterAtPositionalIndex(currentRequiredPositionalCount))
 		}()))
 	} else if currentRequiredPositionalCount > firstRequiredPositionalCount {
-		vReport(this.f_diagnosticReporter, AugmentationRequiredPositionalFormalParameterCount.WithArguments()(currentRequiredPositionalCount, firstRequiredPositionalCount).WithContextMessages(rtConvSlice[vMessage, vMessage](firstExecutableContextMessages)).At(formalParameterErrorEntity(formalParameterAtPositionalIndex(firstRequiredPositionalCount))))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AugmentationRequiredPositionalFormalParameterCount.WithArguments()(currentRequiredPositionalCount, firstRequiredPositionalCount).WithContextMessages(rtConvSlice[DiagnosticMessage, DiagnosticMessageImpl](firstExecutableContextMessages)).At(formalParameterErrorEntity(formalParameterAtPositionalIndex(firstRequiredPositionalCount))))
 	} else {
 		if currentOptionalPositionalCount < firstOptionalPositionalCount {
-			vReport(this.f_diagnosticReporter, AugmentationOptionalPositionalFormalParameterCount.WithArguments()(currentOptionalPositionalCount, firstOptionalPositionalCount).WithContextMessages(rtConvSlice[vMessage, vMessage](firstExecutableContextMessages)).At(formalParameterList.RightParenthesis()))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AugmentationOptionalPositionalFormalParameterCount.WithArguments()(currentOptionalPositionalCount, firstOptionalPositionalCount).WithContextMessages(rtConvSlice[DiagnosticMessage, DiagnosticMessageImpl](firstExecutableContextMessages)).At(formalParameterList.RightParenthesis()))
 		} else if currentOptionalPositionalCount > firstOptionalPositionalCount {
-			vReport(this.f_diagnosticReporter, AugmentationOptionalPositionalFormalParameterCount.WithArguments()(currentOptionalPositionalCount, firstOptionalPositionalCount).WithContextMessages(rtConvSlice[vMessage, vMessage](firstExecutableContextMessages)).At(func() SyntacticEntity {
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AugmentationOptionalPositionalFormalParameterCount.WithArguments()(currentOptionalPositionalCount, firstOptionalPositionalCount).WithContextMessages(rtConvSlice[DiagnosticMessage, DiagnosticMessageImpl](firstExecutableContextMessages)).At(func() SyntacticEntity {
 				if firstOptionalPositionalCount == 0 {
 					return func() SyntacticEntity {
 						if _v507 := formalParameterList.LeftDelimiter(); _v507 != nil {
@@ -2688,8 +2690,8 @@ func (this *errorVerifierObj) _checkForAugmentationFormalParameters(executableFr
 				if precedingName == nil || (*precedingName) == "_" || (*precedingName) == (*currentName) {
 					continue
 				}
-				vReport(this.f_diagnosticReporter, AugmentationPositionalFormalParameterName.WithArguments()((*currentName), (*precedingName)).WithContextMessages(func() []vMessage {
-					var _l508 []vMessage
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AugmentationPositionalFormalParameterName.WithArguments()((*currentName), (*precedingName)).WithContextMessages(func() []DiagnosticMessage {
+					var _l508 []DiagnosticMessage
 					/*NullAwareElementImpl*/
 					return _l508
 				}()).At(formalParameterErrorEntity(formalParameter)))
@@ -2729,14 +2731,14 @@ func (this *errorVerifierObj) _checkForAugmentationFormalParameters(executableFr
 		if firstParameter != nil {
 			checkFormalParameterPair(firstParameter, entry.Value)
 		} else {
-			vReport(this.f_diagnosticReporter, AugmentationNamedFormalParameterExtra.WithArguments()(name).WithContextMessages(rtConvSlice[vMessage, vMessage](firstExecutableContextMessages)).At(formalParameterErrorEntity(entry.Value)))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AugmentationNamedFormalParameterExtra.WithArguments()(name).WithContextMessages(rtConvSlice[DiagnosticMessage, DiagnosticMessageImpl](firstExecutableContextMessages)).At(formalParameterErrorEntity(entry.Value)))
 		}
 	}
 	for _, entry := range firstNamedParametersByName.Entries() {
 		var name string = entry.Key
 		if !currentNamedParametersByName.Has(name) {
-			vReport(this.f_diagnosticReporter, AugmentationNamedFormalParameterMissing.WithArguments()(name).WithContextMessages(func() []vMessage {
-				var _l509 []vMessage
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AugmentationNamedFormalParameterMissing.WithArguments()(name).WithContextMessages(func() []DiagnosticMessage {
+				var _l509 []DiagnosticMessage
 				/*NullAwareElementImpl*/
 				return _l509
 			}()).At(formalParameterList.RightParenthesis()))
@@ -2753,8 +2755,8 @@ func (this *errorVerifierObj) _checkForAugmentationInducedAccessorsAlreadyComple
 			if inducedGetter.IsComplete() {
 				var precedingComplete FragmentImpl = inducedGetter.NearestPrecedingCompleteFragment()
 				if precedingComplete != nil {
-					vReport(this.f_diagnosticReporter, AugmentationInducedGetterAlreadyComplete.WithContextMessages(func() []vMessage {
-						var _l511 []vMessage
+					LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AugmentationInducedGetterAlreadyComplete.WithContextMessages(func() []DiagnosticMessage {
+						var _l511 []DiagnosticMessage
 						/*NullAwareElementImpl*/
 						return _l511
 					}()).At(errorToken))
@@ -2770,8 +2772,8 @@ func (this *errorVerifierObj) _checkForAugmentationInducedAccessorsAlreadyComple
 			if inducedSetter.IsComplete() {
 				var precedingComplete FragmentImpl = inducedSetter.NearestPrecedingCompleteFragment()
 				if precedingComplete != nil {
-					vReport(this.f_diagnosticReporter, AugmentationInducedSetterAlreadyComplete.WithContextMessages(func() []vMessage {
-						var _l513 []vMessage
+					LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AugmentationInducedSetterAlreadyComplete.WithContextMessages(func() []DiagnosticMessage {
+						var _l513 []DiagnosticMessage
 						/*NullAwareElementImpl*/
 						return _l513
 					}()).At(errorToken))
@@ -2785,10 +2787,10 @@ func (this *errorVerifierObj) _checkForAugmentationModifierMismatch(augmentKeywo
 	if inAugmentation != inIntroductory {
 		if inAugmentation {
 			if modifierToken != nil {
-				vReport(this.f_diagnosticReporter, AugmentationModifierExtra.WithArguments()(modifierName).At(modifierToken))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AugmentationModifierExtra.WithArguments()(modifierName).At(modifierToken))
 			}
 		} else {
-			vReport(this.f_diagnosticReporter, AugmentationModifierMissing.WithArguments()(modifierName).At(augmentKeyword))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AugmentationModifierMissing.WithArguments()(modifierName).At(augmentKeyword))
 		}
 	}
 }
@@ -2808,13 +2810,13 @@ func (this *errorVerifierObj) _checkForAugmentationReturnTypeMismatch(errorEntit
 	if actualType == expectedType {
 		return
 	}
-	var diagnosticCode DiagnosticWithArguments[func(DartType, DartType) vLocatable] = func() DiagnosticWithArguments[func(DartType, DartType) vLocatable] {
+	var diagnosticCode DiagnosticWithArguments[func(any, any) LocatableDiagnostic] = func() DiagnosticWithArguments[func(any, any) LocatableDiagnostic] {
 		if rtIs[GetterFragmentImpl](fragment) && rtAsNil[PropertyInducingFragmentImpl](fragment.(GetterFragmentImpl).InducingVariable()) != nil {
 			return AugmentationInducedGetterReturnTypeMismatch
 		}
 		return AugmentationReturnTypeMismatch
 	}()
-	vReport(this.f_diagnosticReporter, diagnosticCode.WithArguments()(actualType, expectedType).At(errorEntity))
+	LiterateDiagnosticReporter_report(this.f_diagnosticReporter, diagnosticCode.WithArguments()(actualType, expectedType).At(errorEntity))
 }
 
 func (this *errorVerifierObj) _checkForAugmentationTypeParameters(firstTypeParameters []TypeParameterFragmentImpl, fragment FragmentImpl, nameOrKeywordToken ASTToken, typeParameterList TypeParameterList) {
@@ -2826,22 +2828,22 @@ func (this *errorVerifierObj) _checkForAugmentationTypeParameters(firstTypeParam
 	}))
 	if typeParameterList == nil {
 		if introductoryCount != 0 {
-			vReport(this.f_diagnosticReporter, AugmentationTypeParameterCount.At(nameOrKeywordToken))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AugmentationTypeParameterCount.At(nameOrKeywordToken))
 		}
 		return
 	}
 	if len(typeParameterList.TypeParameters().Slice()) > introductoryCount {
-		vReport(this.f_diagnosticReporter, AugmentationTypeParameterCount.At(typeParameterList.TypeParameters().OpIndex(introductoryCount).Name()))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AugmentationTypeParameterCount.At(typeParameterList.TypeParameters().OpIndex(introductoryCount).Name()))
 		return
 	} else if len(typeParameterList.TypeParameters().Slice()) < introductoryCount {
-		vReport(this.f_diagnosticReporter, AugmentationTypeParameterCount.At(typeParameterList.RightBracket()))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AugmentationTypeParameterCount.At(typeParameterList.RightBracket()))
 		return
 	}
 	for i := 0; i < introductoryCount; i++ {
 		var firstTypeParameter TypeParameterFragmentImpl = firstTypeParameters[i]
 		var typeParameterNode TypeParameter = typeParameterList.TypeParameters().OpIndex(i)
 		if !rtPtrEq(firstTypeParameter.Name(), typeParameterNode.Name().Lexeme()) {
-			vReport(this.f_diagnosticReporter, AugmentationTypeParameterName.At(typeParameterNode.Name()))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AugmentationTypeParameterName.At(typeParameterNode.Name()))
 		}
 		{
 			_s514 := typeParameterNode.Bound()
@@ -2850,7 +2852,7 @@ func (this *errorVerifierObj) _checkForAugmentationTypeParameters(firstTypeParam
 				var boundNode TypeAnnotation = _s514
 				var firstBound TypeImpl = rtAsNil[TypeImpl](firstTypeParameter.Element().(TypeParameterElementImpl).Bound())
 				if firstBound == nil || TypeAnnotationExtension_typeOrThrow(boundNode) != firstBound {
-					vReport(this.f_diagnosticReporter, AugmentationTypeParameterBound.At(boundNode))
+					LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AugmentationTypeParameterBound.At(boundNode))
 				}
 			}
 		}
@@ -2859,7 +2861,7 @@ func (this *errorVerifierObj) _checkForAugmentationTypeParameters(firstTypeParam
 
 func (this *errorVerifierObj) _checkForAwaitInLateLocalVariableInitializer(node AwaitExpression) {
 	if rtLast(this.f__isInLateLocalVariable) {
-		vReport(this.f_diagnosticReporter, AwaitInLateLocalVariableInitializer.At(node.AwaitKeyword()))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AwaitInLateLocalVariableInitializer.At(node.AwaitKeyword()))
 	}
 }
 
@@ -2867,7 +2869,7 @@ func (this *errorVerifierObj) _checkForAwaitOfIncompatibleType(node AwaitExpress
 	var expression ASTExpression = node.Expression()
 	var expressionType TypeImpl = ExpressionExtension_typeOrThrow(expression)
 	if this.f_typeSystem.IsIncompatibleWithAwait(expressionType) {
-		vReport(this.f_diagnosticReporter, AwaitOfIncompatibleType.At(node.AwaitKeyword()))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AwaitOfIncompatibleType.At(node.AwaitKeyword()))
 	}
 }
 
@@ -2878,14 +2880,14 @@ func (this *errorVerifierObj) _checkForBadFunctionUse(implementsClause Implement
 	if superclass != nil {
 		var type_ DartType = superclass.Type()
 		if type_ != nil && type_.IsDartCoreFunction() {
-			vReport(this.f_diagnosticReporter, DeprecatedExtendsFunction.At(superclass))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, DeprecatedExtendsFunction.At(superclass))
 		}
 	}
 	if implementsClause != nil {
 		for _, interface_ := range implementsClause.Interfaces().Slice() {
 			var type_ DartType = interface_.Type()
 			if type_ != nil && type_.IsDartCoreFunction() {
-				vReport(this.f_diagnosticReporter, DeprecatedImplementsFunction.At(interface_))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, DeprecatedImplementsFunction.At(interface_))
 				break
 			}
 		}
@@ -2894,7 +2896,7 @@ func (this *errorVerifierObj) _checkForBadFunctionUse(implementsClause Implement
 		for _, mixin := range withClause.MixinTypes().Slice() {
 			var type_ DartType = mixin.Type()
 			if type_ != nil && type_.IsDartCoreFunction() {
-				vReport(this.f_diagnosticReporter, DeprecatedMixinFunction.At(mixin))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, DeprecatedMixinFunction.At(mixin))
 			}
 		}
 	}
@@ -2918,9 +2920,9 @@ func (this *errorVerifierObj) _checkForBaseClassOrMixinImplementedOutsideOfLibra
 			for _, interfaceElement := range implementedInterfaces {
 				if (rtIs[ClassElementImpl](interfaceElement) && interfaceElement.(ClassElementImpl).IsBase() || rtIs[MixinElementImpl](interfaceElement) && interfaceElement.(MixinElementImpl).IsBase()) && interfaceElement.Library() != this.f__currentLibrary && !this.self._mayIgnoreClassModifiers(interfaceElement.Library()) {
 					if rtIs[ClassElementImpl](interfaceElement) && !interfaceElement.(ClassElementImpl).IsSealed() {
-						vReport(this.f_diagnosticReporter, BaseClassImplementedOutsideOfLibrary.WithArguments()((*interfaceElement.(ClassElementImpl).Name())).At(interface_))
+						LiterateDiagnosticReporter_report(this.f_diagnosticReporter, BaseClassImplementedOutsideOfLibrary.WithArguments()((*interfaceElement.(ClassElementImpl).Name())).At(interface_))
 					} else if rtIs[MixinElement](interfaceElement) {
-						vReport(this.f_diagnosticReporter, BaseMixinImplementedOutsideOfLibrary.WithArguments()((*interfaceElement.(MixinElement).Name())).At(interface_))
+						LiterateDiagnosticReporter_report(this.f_diagnosticReporter, BaseMixinImplementedOutsideOfLibrary.WithArguments()((*interfaceElement.(MixinElement).Name())).At(interface_))
 					}
 					break
 				}
@@ -2929,19 +2931,19 @@ func (this *errorVerifierObj) _checkForBaseClassOrMixinImplementedOutsideOfLibra
 	}
 }
 
-func (this *errorVerifierObj) _checkForBuiltInIdentifierAsName(token ASTToken, code DiagnosticWithArguments[func(string) vLocatable]) {
+func (this *errorVerifierObj) _checkForBuiltInIdentifierAsName(token ASTToken, code DiagnosticWithArguments[func(string) LocatableDiagnostic]) {
 	if token.Type.IsKeyword() && !rtPtrEq(func() *bool {
 		if _t516 := token.Keyword(); _t516 != nil {
 			return rtPtr(_t516.IsPseudo())
 		}
 		return nil
 	}(), true) {
-		vReport(this.f_diagnosticReporter, code.WithArguments()(token.Lexeme()).At(token))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, code.WithArguments()(token.Lexeme()).At(token))
 		return
 	}
 	if this.f__featureSet.IsEnabled(Feature_variance) {
 		if token.Keyword() == Keyword_INOUT || token.Keyword() == Keyword_OUT {
-			vReport(this.f_diagnosticReporter, code.WithArguments()(token.Lexeme()).At(token))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, code.WithArguments()(token.Lexeme()).At(token))
 		}
 	}
 }
@@ -2966,7 +2968,7 @@ func (this *errorVerifierObj) _checkForClassAugmentationModifierMismatch(node Cl
 func (this *errorVerifierObj) _checkForClassUsedAsMixinDeclaresGenerativeConstructor(mixinName ASTNamedType, mixinElement InterfaceElement) bool {
 	for _, constructor := range mixinElement.Constructors() {
 		if constructor.IsOriginDeclaration() && !constructor.IsFactory() {
-			vReport(this.f_diagnosticReporter, ClassUsedAsMixinDeclaresGenerativeConstructor.WithArguments()((*mixinElement.Name())).At(mixinName))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ClassUsedAsMixinDeclaresGenerativeConstructor.WithArguments()((*mixinElement.Name())).At(mixinName))
 			return true
 		}
 	}
@@ -2989,7 +2991,7 @@ func (this *errorVerifierObj) _checkForConflictingClassMembers(fragment Interfac
 				if declared.FirstFragment().(ExecutableFragmentImpl).LibraryFragment().(LibraryFragmentImpl) != this.f__currentUnit {
 					continue
 				}
-				vReport(this.f_diagnosticReporter, ConflictingStaticAndInstance.WithArguments()(enclosingClass.(ExtensionTypeElementImpl).DisplayName(), conflict.(ExtensionTypeConflictingStaticAndInstanceConflict).Inherited().EnclosingElement().DisplayName(), declared.DisplayName()).AtSourceRange(Element2Extension_diagnosticRange(declared, this.f__currentUnit.Source())))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ConflictingStaticAndInstance.WithArguments()(enclosingClass.(ExtensionTypeElementImpl).DisplayName(), conflict.(ExtensionTypeConflictingStaticAndInstanceConflict).Inherited().EnclosingElement().DisplayName(), declared.DisplayName()).AtSourceRange(Element2Extension_diagnosticRange(declared, this.f__currentUnit.Source())))
 			case ExtensionTypeConflictingInheritedMethodAndSetterConflict:
 				_ = tsv
 				if fragment.IsAugmentation() {
@@ -2997,7 +2999,7 @@ func (this *errorVerifierObj) _checkForConflictingClassMembers(fragment Interfac
 				}
 				var method InternalMethodElement = conflict.(ExtensionTypeConflictingInheritedMethodAndSetterConflict).Method()
 				var setter InternalSetterElement = conflict.(ExtensionTypeConflictingInheritedMethodAndSetterConflict).Setter()
-				vReport(this.f_diagnosticReporter, ConflictingInheritedMethodAndSetter.WithArguments()(enclosingClass.(ExtensionTypeElementImpl).Kind().DisplayName(), enclosingClass.(ExtensionTypeElementImpl).DisplayName(), conflict.(ExtensionTypeConflictingInheritedMethodAndSetterConflict).Name().Name()).WithContextMessages([]vMessage{InternalExecutableElementExtension_diagnosticMessage(method, FormatList("The method is inherited from the {0} '{1}'.", []any{method.EnclosingElement().Kind().DisplayName(), method.EnclosingElement().Name()}), nil), InternalExecutableElementExtension_diagnosticMessage(setter, FormatList("The setter is inherited from the {0} '{1}'.", []any{setter.EnclosingElement().Kind().DisplayName(), setter.EnclosingElement().Name()}), nil)}).AtSourceRange(Element2Extension_diagnosticRange(enclosingClass.(ExtensionTypeElementImpl), this.f__currentUnit.Source())))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ConflictingInheritedMethodAndSetter.WithArguments()(enclosingClass.(ExtensionTypeElementImpl).Kind().DisplayName(), enclosingClass.(ExtensionTypeElementImpl).DisplayName(), conflict.(ExtensionTypeConflictingInheritedMethodAndSetterConflict).Name().Name()).WithContextMessages([]DiagnosticMessage{InternalExecutableElementExtension_diagnosticMessage(method, FormatList("The method is inherited from the {0} '{1}'.", []any{method.EnclosingElement().Kind().DisplayName(), method.EnclosingElement().Name()}), nil), InternalExecutableElementExtension_diagnosticMessage(setter, FormatList("The setter is inherited from the {0} '{1}'.", []any{setter.EnclosingElement().Kind().DisplayName(), setter.EnclosingElement().Name()}), nil)}).AtSourceRange(Element2Extension_diagnosticRange(enclosingClass.(ExtensionTypeElementImpl), this.f__currentUnit.Source())))
 			}
 		}
 		return
@@ -3019,7 +3021,7 @@ func (this *errorVerifierObj) _checkForConflictingClassMembers(fragment Interfac
 		if method.IsStatic() {
 			var reportStaticConflict func(inherited InternalExecutableElement)
 			reportStaticConflict = func(inherited InternalExecutableElement) {
-				vReport(this.f_diagnosticReporter, ConflictingStaticAndInstance.WithArguments()(enclosingClass.DisplayName(), inherited.EnclosingElement().DisplayName(), name).AtSourceRange(Element2Extension_diagnosticRange(MethodElementImplExtension_asElement2(method), this.f__currentUnit.Source())))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ConflictingStaticAndInstance.WithArguments()(enclosingClass.DisplayName(), inherited.EnclosingElement().DisplayName(), name).AtSourceRange(Element2Extension_diagnosticRange(MethodElementImplExtension_asElement2(method), this.f__currentUnit.Source())))
 			}
 			_ = reportStaticConflict
 			if getter != nil {
@@ -3033,7 +3035,7 @@ func (this *errorVerifierObj) _checkForConflictingClassMembers(fragment Interfac
 		}
 		var reportFieldConflict func(inherited InternalPropertyAccessorElement)
 		reportFieldConflict = func(inherited InternalPropertyAccessorElement) {
-			vReport(this.f_diagnosticReporter, ConflictingMethodAndField.WithArguments()(enclosingClass.DisplayName(), inherited.EnclosingElement().DisplayName(), name).AtSourceRange(Element2Extension_diagnosticRange(MethodElementImplExtension_asElement2(method), this.f__currentUnit.Source())))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ConflictingMethodAndField.WithArguments()(enclosingClass.DisplayName(), inherited.EnclosingElement().DisplayName(), name).AtSourceRange(Element2Extension_diagnosticRange(MethodElementImplExtension_asElement2(method), this.f__currentUnit.Source())))
 		}
 		_ = reportFieldConflict
 		if rtIs[InternalGetterElement](getter) {
@@ -3052,10 +3054,10 @@ func (this *errorVerifierObj) _checkForConflictingClassMembers(fragment Interfac
 			inherited = this.f__inheritanceManager.GetInherited(enclosingClass, NewName(rtPtr(libraryUri), name+"="))
 		}
 		if accessor.IsStatic() && inherited != nil {
-			vReport(this.f_diagnosticReporter, ConflictingStaticAndInstance.WithArguments()(enclosingClass.DisplayName(), inherited.EnclosingElement().DisplayName(), name).AtSourceRange(Element2Extension_diagnosticRange(PropertyAccessorElementImplExtension_asElement2(accessor), this.f__currentUnit.Source())))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ConflictingStaticAndInstance.WithArguments()(enclosingClass.DisplayName(), inherited.EnclosingElement().DisplayName(), name).AtSourceRange(Element2Extension_diagnosticRange(PropertyAccessorElementImplExtension_asElement2(accessor), this.f__currentUnit.Source())))
 			rtSetAdd[string](conflictingDeclaredNames, name)
 		} else if rtIs[InternalMethodElement](inherited) {
-			vReport(this.f_diagnosticReporter, ConflictingFieldAndMethod.WithArguments()(enclosingClass.DisplayName(), inherited.(InternalMethodElement).EnclosingElement().DisplayName(), name).AtSourceRange(Element2Extension_diagnosticRange(PropertyAccessorElementImplExtension_asElement2(accessor), this.f__currentUnit.Source())))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ConflictingFieldAndMethod.WithArguments()(enclosingClass.DisplayName(), inherited.(InternalMethodElement).EnclosingElement().DisplayName(), name).AtSourceRange(Element2Extension_diagnosticRange(PropertyAccessorElementImplExtension_asElement2(accessor), this.f__currentUnit.Source())))
 			rtSetAdd[string](conflictingDeclaredNames, name)
 		}
 	}
@@ -3070,7 +3072,7 @@ func (this *errorVerifierObj) _checkForConflictingClassMembers(fragment Interfac
 			var setterName Name = methodName.ForSetter()
 			var setter InternalExecutableElement = inherited.Get(setterName)
 			if rtIs[InternalSetterElement](setter) {
-				vReport(this.f_diagnosticReporter, ConflictingInheritedMethodAndSetter.WithArguments()(enclosingClass.Kind().DisplayName(), enclosingClass.DisplayName(), methodName.Name()).WithContextMessages([]vMessage{InternalExecutableElementExtension_diagnosticMessage(method.(InternalMethodElement), FormatList("The method is inherited from the {0} '{1}'.", []any{method.(InternalMethodElement).EnclosingElement().Kind().DisplayName(), method.(InternalMethodElement).EnclosingElement().Name()}), nil), InternalExecutableElementExtension_diagnosticMessage(setter.(InternalSetterElement), FormatList("The setter is inherited from the {0} '{1}'.", []any{setter.(InternalSetterElement).EnclosingElement().Kind().DisplayName(), setter.(InternalSetterElement).EnclosingElement().Name()}), nil)}).AtSourceRange(Element2Extension_diagnosticRange(enclosingClass, this.f__currentUnit.Source())))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ConflictingInheritedMethodAndSetter.WithArguments()(enclosingClass.Kind().DisplayName(), enclosingClass.DisplayName(), methodName.Name()).WithContextMessages([]DiagnosticMessage{InternalExecutableElementExtension_diagnosticMessage(method.(InternalMethodElement), FormatList("The method is inherited from the {0} '{1}'.", []any{method.(InternalMethodElement).EnclosingElement().Kind().DisplayName(), method.(InternalMethodElement).EnclosingElement().Name()}), nil), InternalExecutableElementExtension_diagnosticMessage(setter.(InternalSetterElement), FormatList("The setter is inherited from the {0} '{1}'.", []any{setter.(InternalSetterElement).EnclosingElement().Kind().DisplayName(), setter.(InternalSetterElement).EnclosingElement().Name()}), nil)}).AtSourceRange(Element2Extension_diagnosticRange(enclosingClass, this.f__currentUnit.Source())))
 			}
 		}
 	}
@@ -3088,22 +3090,22 @@ func (this *errorVerifierObj) _checkForConflictingClassTypeVariableErrorCodes() 
 			continue
 		}
 		if rtPtrEq(enclosingClass.Name(), (*name)) {
-			var code DiagnosticWithArguments[func(string) vLocatable] = func() DiagnosticWithArguments[func(string) vLocatable] {
+			var code DiagnosticWithArguments[func(string) LocatableDiagnostic] = func() DiagnosticWithArguments[func(string) LocatableDiagnostic] {
 				if rtIs[MixinElement](enclosingClass) {
 					return ConflictingTypeVariableAndMixin
 				}
 				return ConflictingTypeVariableAndClass
 			}()
-			vReport(this.f_diagnosticReporter, code.WithArguments()((*name)).AtSourceRange(Element2Extension_diagnosticRange(typeParameter, this.f__currentUnit.Source())))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, code.WithArguments()((*name)).AtSourceRange(Element2Extension_diagnosticRange(typeParameter, this.f__currentUnit.Source())))
 		}
 		if rtAsNil[ConstructorElementImpl](enclosingClass.GetNamedConstructor((*name))) != nil || rtAsNil[MethodElementImpl](enclosingClass.GetMethod((*name))) != nil || rtAsNil[GetterElementImpl](enclosingClass.GetGetter((*name))) != nil || rtAsNil[SetterElementImpl](enclosingClass.GetSetter((*name))) != nil {
-			var code DiagnosticWithArguments[func(string) vLocatable] = func() DiagnosticWithArguments[func(string) vLocatable] {
+			var code DiagnosticWithArguments[func(string) LocatableDiagnostic] = func() DiagnosticWithArguments[func(string) LocatableDiagnostic] {
 				if rtIs[MixinElement](enclosingClass) {
 					return ConflictingTypeVariableAndMemberMixin
 				}
 				return ConflictingTypeVariableAndMemberClass
 			}()
-			vReport(this.f_diagnosticReporter, code.WithArguments()((*name)).AtSourceRange(Element2Extension_diagnosticRange(typeParameter, this.f__currentUnit.Source())))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, code.WithArguments()((*name)).AtSourceRange(Element2Extension_diagnosticRange(typeParameter, this.f__currentUnit.Source())))
 		}
 	}
 }
@@ -3118,11 +3120,11 @@ func (this *errorVerifierObj) _checkForConflictingEnumTypeVariableErrorCodes(fra
 			return ""
 		}()
 		if rtPtrEq(fragment.Name(), name) {
-			vReport(this.f_diagnosticReporter, ConflictingTypeVariableAndEnum.WithArguments()(name).AtSourceRange(Element2Extension_diagnosticRange(TypeParameterElementImplExtension_asElement2(typeParameter), this.f__currentUnit.Source())))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ConflictingTypeVariableAndEnum.WithArguments()(name).AtSourceRange(Element2Extension_diagnosticRange(TypeParameterElementImplExtension_asElement2(typeParameter), this.f__currentUnit.Source())))
 		}
 		var element EnumElementImpl = fragment.Element().(EnumElementImpl)
 		if rtAsNil[MethodElementImpl](element.GetMethod(name)) != nil || rtAsNil[GetterElementImpl](element.GetGetter(name)) != nil || rtAsNil[SetterElementImpl](element.GetSetter(name)) != nil {
-			vReport(this.f_diagnosticReporter, ConflictingTypeVariableAndMemberEnum.WithArguments()(name).AtSourceRange(Element2Extension_diagnosticRange(TypeParameterElementImplExtension_asElement2(typeParameter), this.f__currentUnit.Source())))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ConflictingTypeVariableAndMemberEnum.WithArguments()(name).AtSourceRange(Element2Extension_diagnosticRange(TypeParameterElementImplExtension_asElement2(typeParameter), this.f__currentUnit.Source())))
 		}
 	}
 }
@@ -3140,11 +3142,11 @@ func (this *errorVerifierObj) _checkForConflictingExtensionTypeTypeVariableError
 			return ""
 		}()
 		if rtPtrEq(fragment.Name(), name) {
-			vReport(this.f_diagnosticReporter, ConflictingTypeVariableAndExtensionType.WithArguments()(name).AtSourceRange(Element2Extension_diagnosticRange(TypeParameterElementImplExtension_asElement2(typeParameter), this.f__currentUnit.Source())))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ConflictingTypeVariableAndExtensionType.WithArguments()(name).AtSourceRange(Element2Extension_diagnosticRange(TypeParameterElementImplExtension_asElement2(typeParameter), this.f__currentUnit.Source())))
 		}
 		var element ExtensionTypeElementImpl = fragment.Element().(ExtensionTypeElementImpl)
 		if rtAsNil[ConstructorElementImpl](element.GetNamedConstructor(name)) != nil || rtAsNil[MethodElementImpl](element.GetMethod(name)) != nil || rtAsNil[GetterElementImpl](element.GetGetter(name)) != nil || rtAsNil[SetterElementImpl](element.GetSetter(name)) != nil {
-			vReport(this.f_diagnosticReporter, ConflictingTypeVariableAndMemberExtensionType.WithArguments()(name).AtSourceRange(Element2Extension_diagnosticRange(TypeParameterElementImplExtension_asElement2(typeParameter), this.f__currentUnit.Source())))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ConflictingTypeVariableAndMemberExtensionType.WithArguments()(name).AtSourceRange(Element2Extension_diagnosticRange(TypeParameterElementImplExtension_asElement2(typeParameter), this.f__currentUnit.Source())))
 		}
 	}
 }
@@ -3156,10 +3158,10 @@ func (this *errorVerifierObj) _checkForConflictingExtensionTypeVariableErrorCode
 			continue
 		}
 		if rtPtrEq(this.f__enclosingExtension.Name(), (*name)) {
-			vReport(this.f_diagnosticReporter, ConflictingTypeVariableAndExtension.WithArguments()((*name)).AtSourceRange(Element2Extension_diagnosticRange(typeParameter, this.f__currentUnit.Source())))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ConflictingTypeVariableAndExtension.WithArguments()((*name)).AtSourceRange(Element2Extension_diagnosticRange(typeParameter, this.f__currentUnit.Source())))
 		}
 		if this.f__enclosingExtension.GetMethod((*name)) != nil || this.f__enclosingExtension.GetGetter((*name)) != nil || this.f__enclosingExtension.GetSetter((*name)) != nil {
-			vReport(this.f_diagnosticReporter, ConflictingTypeVariableAndMemberExtension.WithArguments()((*name)).AtSourceRange(Element2Extension_diagnosticRange(typeParameter, this.f__currentUnit.Source())))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ConflictingTypeVariableAndMemberExtension.WithArguments()((*name)).AtSourceRange(Element2Extension_diagnosticRange(typeParameter, this.f__currentUnit.Source())))
 		}
 	}
 }
@@ -3173,7 +3175,7 @@ func (this *errorVerifierObj) _checkForConflictingGenerics(nameToken ASTToken, n
 	var errors []ClassHierarchyError = analysisSession.ClassHierarchy().Errors(InterfaceElementImplExtension_asElement2(fragment))
 	for _, error_ := range errors {
 		if rtIs[IncompatibleInterfacesClassHierarchyError](error_) {
-			vReport(this.f_diagnosticReporter, ConflictingGenericInterfaces.WithArguments()((*this.f__enclosingClass.Name()), this.f__enclosingClass.Kind().DisplayName(), error_.(IncompatibleInterfacesClassHierarchyError).First().GetDisplayString(), error_.(IncompatibleInterfacesClassHierarchyError).Second().GetDisplayString()).At(nameToken))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ConflictingGenericInterfaces.WithArguments()((*this.f__enclosingClass.Name()), this.f__enclosingClass.Kind().DisplayName(), error_.(IncompatibleInterfacesClassHierarchyError).First().GetDisplayString(), error_.(IncompatibleInterfacesClassHierarchyError).Second().GetDisplayString()).At(nameToken))
 		} else {
 			panic(rtStr(rtTypeOf(error_)))
 		}
@@ -3195,7 +3197,7 @@ func (this *errorVerifierObj) _checkForConflictingInitializerErrorCodes(declarat
 			if rtIs[RedirectingConstructorInvocation](_s521) {
 				var invocation RedirectingConstructorInvocation = _s521.(RedirectingConstructorInvocation)
 				if redirectingInitializerCount > 0 {
-					vReport(this.f_diagnosticReporter, MultipleRedirectingConstructorInvocations.At(invocation))
+					LiterateDiagnosticReporter_report(this.f_diagnosticReporter, MultipleRedirectingConstructorInvocations.At(invocation))
 				}
 				if declaration.FactoryKeyword() == nil {
 					var redirectingElement ConstructorElement = invocation.Element()
@@ -3205,10 +3207,10 @@ func (this *errorVerifierObj) _checkForConflictingInitializerErrorCodes(declarat
 						if invocation.ConstructorName() != nil {
 							constructorStrName = constructorStrName + ("." + invocation.ConstructorName().Name())
 						}
-						vReport(this.f_diagnosticReporter, RedirectGenerativeToMissingConstructor.WithArguments()(enclosingNamedType, constructorStrName).At(invocation))
+						LiterateDiagnosticReporter_report(this.f_diagnosticReporter, RedirectGenerativeToMissingConstructor.WithArguments()(enclosingNamedType, constructorStrName).At(invocation))
 					} else {
 						if redirectingElement.IsFactory() {
-							vReport(this.f_diagnosticReporter, RedirectGenerativeToNonGenerativeConstructor.At(invocation))
+							LiterateDiagnosticReporter_report(this.f_diagnosticReporter, RedirectGenerativeToNonGenerativeConstructor.At(invocation))
 						}
 					}
 				}
@@ -3222,9 +3224,9 @@ func (this *errorVerifierObj) _checkForConflictingInitializerErrorCodes(declarat
 			} else {
 				if rtIs[SuperConstructorInvocation](initializer) {
 					if rtIs[EnumElement](enclosingClass) {
-						vReport(this.f_diagnosticReporter, SuperInEnumConstructor.At(initializer.(SuperConstructorInvocation).SuperKeyword()))
+						LiterateDiagnosticReporter_report(this.f_diagnosticReporter, SuperInEnumConstructor.At(initializer.(SuperConstructorInvocation).SuperKeyword()))
 					} else if superInitializerCount == 1 {
-						vReport(this.f_diagnosticReporter, MultipleSuperInitializers.At(initializer.(SuperConstructorInvocation)))
+						LiterateDiagnosticReporter_report(this.f_diagnosticReporter, MultipleSuperInitializers.At(initializer.(SuperConstructorInvocation)))
 					}
 					superInitializer = initializer.(SuperConstructorInvocation)
 					superInitializerCount++
@@ -3236,21 +3238,21 @@ func (this *errorVerifierObj) _checkForConflictingInitializerErrorCodes(declarat
 		for _, initializer := range declaration.Initializers().Slice() {
 			if rtIs[SuperConstructorInvocation](initializer) {
 				if !(rtIs[EnumElement](enclosingClass)) {
-					vReport(this.f_diagnosticReporter, SuperInRedirectingConstructor.At(initializer.(SuperConstructorInvocation)))
+					LiterateDiagnosticReporter_report(this.f_diagnosticReporter, SuperInRedirectingConstructor.At(initializer.(SuperConstructorInvocation)))
 				}
 			}
 			if rtIs[ConstructorFieldInitializer](initializer) {
-				vReport(this.f_diagnosticReporter, FieldInitializerRedirectingConstructor.At(initializer.(ConstructorFieldInitializer)))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, FieldInitializerRedirectingConstructor.At(initializer.(ConstructorFieldInitializer)))
 			}
 			if rtIs[AssertInitializer](initializer) {
-				vReport(this.f_diagnosticReporter, AssertInRedirectingConstructor.At(initializer.(AssertInitializer)))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AssertInRedirectingConstructor.At(initializer.(AssertInitializer)))
 			}
 		}
 	}
 	if !(rtIs[EnumElement](enclosingClass)) && redirectingInitializerCount == 0 && superInitializerCount == 1 && superInitializer != rtLast(declaration.Initializers().Slice()) {
 		var superType InterfaceTypeImpl = rtAsNil[InterfaceTypeImpl](enclosingClass.Supertype())
 		if superType != nil {
-			vReport(this.f_diagnosticReporter, SuperInvocationNotLast.At(superInitializer.SuperKeyword()))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, SuperInvocationNotLast.At(superInitializer.SuperKeyword()))
 		}
 	}
 }
@@ -3259,7 +3261,7 @@ func (this *errorVerifierObj) _checkForConflictingPrimaryConstructorInitializers
 	var redirectingConstructorInvocations []RedirectingConstructorInvocationImpl = rtCopy(rtTodo[[]RedirectingConstructorInvocationImpl]("core method NodeListImpl.whereType"))
 	if len(redirectingConstructorInvocations) > 0 {
 		for _, invocation := range redirectingConstructorInvocations {
-			vReport(this.f_diagnosticReporter, PrimaryConstructorCannotRedirect.At(invocation.ThisKeyword()))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, PrimaryConstructorCannotRedirect.At(invocation.ThisKeyword()))
 		}
 		return
 	}
@@ -3270,7 +3272,7 @@ func (this *errorVerifierObj) _checkForConflictingPrimaryConstructorInitializers
 			_ = _s523
 			if len(_s523) >= 2 {
 				var second SuperConstructorInvocationImpl = _s523[1]
-				vReport(this.f_diagnosticReporter, MultipleSuperInitializers.At(second.SuperKeyword()))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, MultipleSuperInitializers.At(second.SuperKeyword()))
 				return
 			}
 		}
@@ -3280,14 +3282,14 @@ func (this *errorVerifierObj) _checkForConflictingPrimaryConstructorInitializers
 			_ = _s524
 			if len(_s524) >= 1 {
 				var first SuperConstructorInvocationImpl = _s524[0]
-				vReport(this.f_diagnosticReporter, SuperInEnumConstructor.At(first.SuperKeyword()))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, SuperInEnumConstructor.At(first.SuperKeyword()))
 				return
 			}
 		}
 	}
 	var superConstructorInvocation SuperConstructorInvocationImpl = rtLastOrNull(superConstructorInvocations)
 	if superConstructorInvocation != nil && rtLast(body.Initializers().Slice()) != superConstructorInvocation {
-		vReport(this.f_diagnosticReporter, SuperInvocationNotLast.At(superConstructorInvocation.SuperKeyword()))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, SuperInvocationNotLast.At(superConstructorInvocation.SuperKeyword()))
 	}
 }
 
@@ -3321,11 +3323,11 @@ func (this *errorVerifierObj) _checkForConstConstructorWithNonConstSuper(element
 	_ = fieldName
 	if len(instanceFields) == 1 {
 		var field FieldElement = rtSingle(instanceFields)
-		vReport(this.f_diagnosticReporter, ConstConstructorWithMixinWithField.WithArguments()(fieldName(field)).AtSourceRange(implicitErrorRange))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ConstConstructorWithMixinWithField.WithArguments()(fieldName(field)).AtSourceRange(implicitErrorRange))
 		return true
 	} else if len(instanceFields) > 1 {
 		var fieldNames string = rtJoin(rtMapSeq(instanceFields, fieldName), ", ")
-		vReport(this.f_diagnosticReporter, ConstConstructorWithMixinWithFields.WithArguments()(fieldNames).AtSourceRange(implicitErrorRange))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ConstConstructorWithMixinWithFields.WithArguments()(fieldNames).AtSourceRange(implicitErrorRange))
 		return true
 	}
 	if rtIs[EnumElement](enclosingClass) {
@@ -3360,7 +3362,7 @@ func (this *errorVerifierObj) _checkForConstConstructorWithNonConstSuper(element
 		}
 		return implicitErrorRange
 	}()
-	vReport(this.f_diagnosticReporter, ConstConstructorWithNonConstSuper.WithArguments()(invokedSuper.EnclosingElement().(InterfaceElement).DisplayName()).AtSourceRange(errorRange))
+	LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ConstConstructorWithNonConstSuper.WithArguments()(invokedSuper.EnclosingElement().(InterfaceElement).DisplayName()).AtSourceRange(errorRange))
 	return true
 }
 
@@ -3375,18 +3377,18 @@ func (this *errorVerifierObj) _checkForConstConstructorWithNonFinalField(constru
 	if !(rtIs[ClassElement](classElement)) || !classElement.(ClassElement).HasNonFinalField() {
 		return
 	}
-	vReport(this.f_diagnosticReporter, ConstConstructorWithNonFinalField.AtSourceRange(errorRange))
+	LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ConstConstructorWithNonFinalField.AtSourceRange(errorRange))
 }
 
 func (this *errorVerifierObj) _checkForConstDeferredClass(expression InstanceCreationExpression, constructorName ConstructorName, namedType ASTNamedType) {
 	if nodeIsDeferred(namedType) {
-		vReport(this.f_diagnosticReporter, ConstDeferredClass.At(constructorName))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ConstDeferredClass.At(constructorName))
 	}
 }
 
 func (this *errorVerifierObj) _checkForConstEvalThrowsException(expression ThrowExpression) {
 	if this.f__enclosingExecutable.IsConstConstructor() {
-		vReport(this.f_diagnosticReporter, ConstConstructorThrowsException.At(expression))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ConstConstructorThrowsException.At(expression))
 	}
 }
 
@@ -3395,14 +3397,14 @@ func (this *errorVerifierObj) _checkForConstOrNewWithAbstractClass(expression In
 	if rtIs[ClassElement](element) && element.(ClassElement).IsAbstract() {
 		var constructorElement ConstructorElement = expression.ConstructorName().Element()
 		if constructorElement != nil && !constructorElement.IsFactory() {
-			vReport(this.f_diagnosticReporter, InstantiateAbstractClass.At(namedType))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, InstantiateAbstractClass.At(namedType))
 		}
 	}
 }
 
 func (this *errorVerifierObj) _checkForConstOrNewWithMixin(expression InstanceCreationExpression, namedType ASTNamedType, type_ InterfaceType) {
 	if rtIs[MixinElement](type_.Element().(InterfaceElement)) {
-		vReport(this.f_diagnosticReporter, MixinInstantiate.At(namedType))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, MixinInstantiate.At(namedType))
 	}
 }
 
@@ -3424,11 +3426,11 @@ func (this *errorVerifierObj) _checkForConstVariableAugmentation(errorToken ASTT
 		return false
 	}
 	if fragment.IsConst() {
-		vReport(this.f_diagnosticReporter, ConstantVariableAugmentation.At(errorToken))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ConstantVariableAugmentation.At(errorToken))
 		return true
 	}
 	if fragment.Element().(PropertyInducingElementImpl).FirstFragment().(PropertyInducingFragmentImpl).IsConst() {
-		vReport(this.f_diagnosticReporter, AugmentsConstantVariable.At(errorToken))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AugmentsConstantVariable.At(errorToken))
 		return true
 	}
 	return false
@@ -3441,16 +3443,16 @@ func (this *errorVerifierObj) _checkForConstVariableAugmentationByAccessor(error
 	if !fragment.(PropertyAccessorFragmentImpl).Element().(PropertyAccessorElementImpl).Variable().(PropertyInducingElementImpl).FirstFragment().(PropertyInducingFragmentImpl).IsConst() {
 		return false
 	}
-	vReport(this.f_diagnosticReporter, AugmentsConstantVariable.At(errorToken))
+	LiterateDiagnosticReporter_report(this.f_diagnosticReporter, AugmentsConstantVariable.At(errorToken))
 	return true
 }
 
 func (this *errorVerifierObj) _checkForConstWithNonConst(expression ASTExpression, constructorElement ConstructorElement, keyword ASTToken) {
 	if constructorElement != nil && !constructorElement.IsConst() {
 		if keyword != nil {
-			vReport(this.f_diagnosticReporter, ConstWithNonConst.At(keyword))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ConstWithNonConst.At(keyword))
 		} else {
-			vReport(this.f_diagnosticReporter, ConstWithNonConst.At(expression))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ConstWithNonConst.At(expression))
 		}
 	}
 }
@@ -3461,15 +3463,15 @@ func (this *errorVerifierObj) _checkForConstWithUndefinedConstructor(expression 
 	}
 	var name ASTSimpleIdentifier = constructorName.Name()
 	if name != nil {
-		vReport(this.f_diagnosticReporter, ConstWithUndefinedConstructor.WithArguments()(NamedTypeExtension_qualifiedName(namedType), name.Name()).At(name))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ConstWithUndefinedConstructor.WithArguments()(NamedTypeExtension_qualifiedName(namedType), name.Name()).At(name))
 	} else {
-		vReport(this.f_diagnosticReporter, ConstWithUndefinedConstructorDefault.WithArguments()(NamedTypeExtension_qualifiedName(namedType)).At(constructorName))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ConstWithUndefinedConstructorDefault.WithArguments()(NamedTypeExtension_qualifiedName(namedType)).At(constructorName))
 	}
 }
 
 func (this *errorVerifierObj) _checkForDeadNullCoalesce(lhsType TypeImpl, rhs ASTExpression) {
 	if this.f_typeSystem.IsStrictlyNonNullable(lhsType) {
-		vReport(this.f_diagnosticReporter, DeadNullAwareExpression.At(rhs))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, DeadNullAwareExpression.At(rhs))
 	}
 }
 
@@ -3488,8 +3490,8 @@ func (this *errorVerifierObj) _checkForDefaultValueAlreadySpecifiedInAugmentatio
 	for _, _cv7 := range fragment.(FormalParameterFragmentImpl).PrecedingFragments() {
 		previousFragment := any(_cv7).(FormalParameterFragmentImpl)
 		if previousFragment.ConstantInitializer() != nil {
-			vReport(this.f_diagnosticReporter, DefaultValueAlreadySpecifiedInAugmentationChain.WithContextMessages(func() []vMessage {
-				var _l529 []vMessage
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, DefaultValueAlreadySpecifiedInAugmentationChain.WithContextMessages(func() []DiagnosticMessage {
+				var _l529 []DiagnosticMessage
 				/*NullAwareElementImpl*/
 				return _l529
 			}()).At(defaultClause.Separator()))
@@ -3513,7 +3515,7 @@ func (this *errorVerifierObj) _checkForDefaultValueAssignableAtType(node FormalP
 func (this *errorVerifierObj) _checkForDeferredImportOfExtensions(directive ImportDirective, importElement LibraryImport) {
 	for _, element := range importElement.Namespace().DefinedNames2().Values() {
 		if rtIs[ExtensionElement](element) {
-			vReport(this.f_diagnosticReporter, DeferredImportOfExtension.At(directive.Uri()))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, DeferredImportOfExtension.At(directive.Uri()))
 			return
 		}
 	}
@@ -3566,7 +3568,7 @@ func (this *errorVerifierObj) _checkForEachParts(node ForEachParts, variableElem
 		return "Iterable"
 	}()
 	if rtIs[DynamicType](iterableType) && this.self.StrictCasts() {
-		vReport(this.f_diagnosticReporter, ForInOfInvalidType.WithArguments()(loopNamedType, iterableType).At(node.Iterable()))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ForInOfInvalidType.WithArguments()(loopNamedType, iterableType).At(node.Iterable()))
 		return false
 	}
 	if this.f_typeSystem.IsNullable(iterableType) {
@@ -3589,7 +3591,7 @@ func (this *errorVerifierObj) _checkForEachParts(node ForEachParts, variableElem
 		iterableType = requiredSequenceType
 	}
 	if !this.f_typeSystem.IsAssignableTo(iterableType, requiredSequenceType, this.self.StrictCasts()) {
-		vReport(this.f_diagnosticReporter, ForInOfInvalidType.WithArguments()(loopNamedType, iterableType).At(node.Iterable()))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ForInOfInvalidType.WithArguments()(loopNamedType, iterableType).At(node.Iterable()))
 		return false
 	}
 	var sequenceElementType TypeImpl
@@ -3609,7 +3611,7 @@ func (this *errorVerifierObj) _checkForEachParts(node ForEachParts, variableElem
 		return true
 	}
 	if rtIs[VoidType](sequenceElementType) && !(rtIs[VoidType](variableType)) {
-		vReport(this.f_diagnosticReporter, UseOfVoidResult.At(node.Iterable()))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, UseOfVoidResult.At(node.Iterable()))
 		return false
 	}
 	if !this.f_typeSystem.IsAssignableTo(sequenceElementType, variableType, this.self.StrictCasts()) {
@@ -3621,7 +3623,7 @@ func (this *errorVerifierObj) _checkForEachParts(node ForEachParts, variableElem
 		}()
 		var implicitCallMethod InternalMethodElement = this.self.GetImplicitCallMethod(sequenceElementType, variableType, node.Iterable())
 		if implicitCallMethod == nil {
-			vReport(this.f_diagnosticReporter, ForInOfInvalidElementType.WithArguments()(loopNamedType, iterableType, variableType).At(node.Iterable()))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ForInOfInvalidElementType.WithArguments()(loopNamedType, iterableType, variableType).At(node.Iterable()))
 		} else {
 			var tearoffType FunctionTypeImpl = implicitCallMethod.Type().(FunctionTypeImpl)
 			if this.f__featureSet.IsEnabled(Feature_constructor_tearoffs) {
@@ -3631,7 +3633,7 @@ func (this *errorVerifierObj) _checkForEachParts(node ForEachParts, variableElem
 				}
 			}
 			if !this.f_typeSystem.IsAssignableTo(tearoffType, variableType, this.self.StrictCasts()) {
-				vReport(this.f_diagnosticReporter, ForInOfInvalidElementType.WithArguments()(loopNamedType, iterableType, variableType).At(node.Iterable()))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ForInOfInvalidElementType.WithArguments()(loopNamedType, iterableType, variableType).At(node.Iterable()))
 			}
 		}
 	}
@@ -3648,14 +3650,14 @@ func (this *errorVerifierObj) _checkForEnumInstantiatedToBoundsIsNotWellBounded(
 	if rtIs[InterfaceTypeImpl](valuesFieldType) {
 		var isWellBounded TypeBoundedResult = this.f_typeSystem.IsWellBounded(rtSingle(rtConvSlice[TypeImpl, DartType](valuesFieldType.(InterfaceTypeImpl).TypeArguments())), true)
 		if rtIs[NotWellBoundedTypeResult](isWellBounded) {
-			vReport(this.f_diagnosticReporter, EnumInstantiatedToBoundsIsNotWellBounded.At(node.NamePart().TypeName()))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, EnumInstantiatedToBoundsIsNotWellBounded.At(node.NamePart().TypeName()))
 		}
 	}
 }
 
 func (this *errorVerifierObj) _checkForEnumWithNameValues(node EnumDeclarationImpl) {
 	if node.NamePart().(ClassNamePartImpl).TypeName().Lexeme() == "values" {
-		vReport(this.f_diagnosticReporter, EnumWithNameValues.At(node.NamePart().(ClassNamePartImpl).TypeName()))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, EnumWithNameValues.At(node.NamePart().(ClassNamePartImpl).TypeName()))
 	}
 }
 
@@ -3670,7 +3672,7 @@ func (this *errorVerifierObj) _checkForExportInternalLibrary(directive ExportDir
 	if !(exportedLibrary.(LibraryElementImpl)).IsInternalSdkLibrary() {
 		return
 	}
-	vReport(this.f_diagnosticReporter, ExportInternalLibrary.WithArguments()((*directive.Uri().StringValue())).At(directive))
+	LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ExportInternalLibrary.WithArguments()((*directive.Uri().StringValue())).At(directive))
 }
 
 func (this *errorVerifierObj) _checkForExtendsDeferredClass(superclass ASTNamedType) {
@@ -3687,12 +3689,12 @@ func (this *errorVerifierObj) _checkForExtendsDisallowedClass(superclass ASTName
 	return this.self._checkForExtendsOrImplementsDisallowedClass(superclass)
 }
 
-func (this *errorVerifierObj) _checkForExtendsOrImplementsDeferredClass(namedType ASTNamedType, locatableDiagnostic vLocatable) bool {
+func (this *errorVerifierObj) _checkForExtendsOrImplementsDeferredClass(namedType ASTNamedType, locatableDiagnostic LocatableDiagnostic) bool {
 	if namedType.IsSynthetic() {
 		return false
 	}
 	if nodeIsDeferred(namedType) {
-		vReport(this.f_diagnosticReporter, locatableDiagnostic.At(namedType))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, locatableDiagnostic.At(namedType))
 		return true
 	}
 	return false
@@ -3720,7 +3722,7 @@ func (this *errorVerifierObj) _checkForExtensionDeclaresAbstractMember(node Meth
 		return
 	}
 	if !node.IsComplete() {
-		vReport(this.f_diagnosticReporter, ExtensionDeclaresAbstractMember.At(node.Name()))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ExtensionDeclaresAbstractMember.At(node.Name()))
 	}
 }
 
@@ -3737,26 +3739,26 @@ func (this *errorVerifierObj) _checkForExtensionDeclaresInstanceField(node Field
 		return
 	}
 	for _, field := range node.Fields().Variables().Slice() {
-		vReport(this.f_diagnosticReporter, ExtensionDeclaresInstanceField.At(field.Name()))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ExtensionDeclaresInstanceField.At(field.Name()))
 	}
 }
 
 func (this *errorVerifierObj) _checkForExtensionDeclaresMemberOfObject(node MethodDeclaration) {
 	if this.f__enclosingExtension != nil {
 		if this.f__typeProvider.IsObjectMember(node.Name().Lexeme()) {
-			vReport(this.f_diagnosticReporter, ExtensionDeclaresMemberOfObject.At(node.Name()))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ExtensionDeclaresMemberOfObject.At(node.Name()))
 		}
 	}
 	if rtIs[ExtensionTypeElement](this.f__enclosingClass) {
 		if this.f__typeProvider.IsObjectMember(node.Name().Lexeme()) {
-			vReport(this.f_diagnosticReporter, ExtensionTypeDeclaresMemberOfObject.At(node.Name()))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ExtensionTypeDeclaresMemberOfObject.At(node.Name()))
 		}
 	}
 }
 
 func (this *errorVerifierObj) _checkForExtensionTypeConstructorWithSuperInvocation(node SuperConstructorInvocation) {
 	if rtIs[ExtensionTypeElement](this.f__enclosingClass) {
-		vReport(this.f_diagnosticReporter, ExtensionTypeConstructorWithSuperInvocation.At(node.SuperKeyword()))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ExtensionTypeConstructorWithSuperInvocation.At(node.SuperKeyword()))
 	}
 }
 
@@ -3768,7 +3770,7 @@ func (this *errorVerifierObj) _checkForExtensionTypeDeclaresInstanceField(node F
 		return
 	}
 	for _, field := range node.Fields().Variables().Slice() {
-		vReport(this.f_diagnosticReporter, ExtensionTypeDeclaresInstanceField.At(field.Name()))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ExtensionTypeDeclaresInstanceField.At(field.Name()))
 	}
 }
 
@@ -3784,19 +3786,19 @@ func (this *errorVerifierObj) _checkForExtensionTypeImplementsDeferred(node Exte
 
 func (this *errorVerifierObj) _checkForExtensionTypeImplementsItself(node ExtensionTypeDeclarationImpl, fragment ExtensionTypeFragmentImpl) {
 	if fragment.Element().(ExtensionTypeElementImpl).HasImplementsSelfReference() {
-		vReport(this.f_diagnosticReporter, ExtensionTypeImplementsItself.At(node.NamePart().(ClassNamePartImpl).TypeName()))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ExtensionTypeImplementsItself.At(node.NamePart().(ClassNamePartImpl).TypeName()))
 	}
 }
 
 func (this *errorVerifierObj) _checkForExtensionTypeMemberConflicts(element ExtensionTypeElementImpl, node ExtensionTypeDeclaration) {
 	var report func(memberName string, candidates []ExecutableElement)
 	report = func(memberName string, candidates []ExecutableElement) {
-		var contextMessages []vMessage = rtCopy(rtMapSeq(candidates, func(executable ExecutableElement) vMessage {
+		var contextMessages []DiagnosticMessage = rtCopy(rtMapSeq(candidates, func(executable ExecutableElement) DiagnosticMessageImpl {
 			var nonSynthetic Element = executable.NonSynthetic()
 			var container InterfaceElement = executable.EnclosingElement().(InterfaceElement)
 			return NewDiagnosticMessageImpl(executable.FirstFragment().(ExecutableFragment).LibraryFragment().Source().FullName(), len((*nonSynthetic.FirstFragment().Name())), "Inherited from '"+rtStr(container.Name())+"'", nonSynthetic.FirstFragment().Offset(), nil)
 		}))
-		vReport(this.f_diagnosticReporter, ExtensionTypeInheritedMemberConflict.WithArguments()(node.NamePart().TypeName().Lexeme(), memberName).WithContextMessages(contextMessages).At(node.NamePart().TypeName()))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ExtensionTypeInheritedMemberConflict.WithArguments()(node.NamePart().TypeName().Lexeme(), memberName).WithContextMessages(contextMessages).At(node.NamePart().TypeName()))
 	}
 	_ = report
 	var interface_ Interface = this.f__inheritanceManager.GetInterface(element)
@@ -3822,7 +3824,7 @@ func (this *errorVerifierObj) _checkForExtensionTypeMemberConflicts(element Exte
 
 func (this *errorVerifierObj) _checkForExtensionTypeRepresentationDependsOnItself(node ExtensionTypeDeclarationImpl, fragment ExtensionTypeFragmentImpl) {
 	if fragment.Element().(ExtensionTypeElementImpl).HasRepresentationSelfReference() {
-		vReport(this.f_diagnosticReporter, ExtensionTypeRepresentationDependsOnItself.At(node.NamePart().(ClassNamePartImpl).TypeName()))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ExtensionTypeRepresentationDependsOnItself.At(node.NamePart().(ClassNamePartImpl).TypeName()))
 	}
 }
 
@@ -3834,40 +3836,40 @@ func (this *errorVerifierObj) _checkForExtensionTypeRepresentationErrorCodes(nod
 	var formalParameterList FormalParameterListImpl = primaryConstructor.(PrimaryConstructorDeclarationImpl).FormalParameters()
 	var formalParameters NodeListImpl[FormalParameterImpl] = formalParameterList.Parameters()
 	if len(formalParameters.Slice()) == 0 {
-		vReport(this.f_diagnosticReporter, ExpectedRepresentationField.At(formalParameterList.LeftParenthesis().Next))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ExpectedRepresentationField.At(formalParameterList.LeftParenthesis().Next))
 		return
 	}
 	var first FormalParameterImpl = rtFirst(formalParameters)
 	var inner FormalParameterImpl = first
 	if formalParameters.Length() > 1 {
-		vReport(this.f_diagnosticReporter, MultipleRepresentationFields.At(first.EndToken().Next))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, MultipleRepresentationFields.At(first.EndToken().Next))
 		return
 	}
 	if rtIs[FieldFormalParameterImpl](inner) {
-		vReport(this.f_diagnosticReporter, ExpectedRepresentationField.At(inner.(FieldFormalParameterImpl).ThisKeyword()))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ExpectedRepresentationField.At(inner.(FieldFormalParameterImpl).ThisKeyword()))
 		return
 	}
 	if rtIs[SuperFormalParameterImpl](inner) {
-		vReport(this.f_diagnosticReporter, ExpectedRepresentationField.At(inner.(SuperFormalParameterImpl).SuperKeyword()))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ExpectedRepresentationField.At(inner.(SuperFormalParameterImpl).SuperKeyword()))
 		return
 	}
 	var nameToken ASTToken = inner.Name()
 	if nameToken == nil {
-		vReport(this.f_diagnosticReporter, ExpectedRepresentationField.At(inner))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ExpectedRepresentationField.At(inner))
 		return
 	}
 	if nameToken.Lexeme() == primaryConstructor.(PrimaryConstructorDeclarationImpl).TypeName().Lexeme() {
-		vReport(this.f_diagnosticReporter, MemberWithClassName.At(nameToken))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, MemberWithClassName.At(nameToken))
 	}
 	if this.f__typeProvider.IsObjectMember(nameToken.Lexeme()) {
-		vReport(this.f_diagnosticReporter, ExtensionTypeDeclaresMemberOfObject.At(nameToken))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ExtensionTypeDeclaresMemberOfObject.At(nameToken))
 	}
 	if this.f__featureSet.IsEnabled(Feature_primary_constructors) {
 		if rtIs[RegularFormalParameterImpl](inner) {
 			var keyword ASTToken = inner.(RegularFormalParameterImpl).ConstFinalOrVarKeyword()
 			if keyword != nil {
 				if keyword.Keyword() == Keyword_VAR {
-					vReport(this.f_diagnosticReporter, RepresentationFieldModifier.At(keyword))
+					LiterateDiagnosticReporter_report(this.f_diagnosticReporter, RepresentationFieldModifier.At(keyword))
 				}
 			}
 		}
@@ -3877,23 +3879,23 @@ func (this *errorVerifierObj) _checkForExtensionTypeRepresentationErrorCodes(nod
 			_ = _s535
 			if _s535 != nil {
 				var leftDelimiter ASTToken = _s535
-				vReport(this.f_diagnosticReporter, ExpectedRepresentationField.At(leftDelimiter))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ExpectedRepresentationField.At(leftDelimiter))
 				return
 			}
 		}
 		if rtAsNil[FunctionTypedFormalParameterSuffixImpl](inner.FunctionTypedSuffix()) != nil {
-			vReport(this.f_diagnosticReporter, ExpectedRepresentationField.At(inner.BeginToken()))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ExpectedRepresentationField.At(inner.BeginToken()))
 			return
 		}
 		if rtIs[RegularFormalParameterImpl](inner) {
 			var keyword ASTToken = inner.(RegularFormalParameterImpl).ConstFinalOrVarKeyword()
 			if keyword != nil {
 				if keyword.Keyword() == Keyword_FINAL || keyword.Keyword() == Keyword_VAR {
-					vReport(this.f_diagnosticReporter, RepresentationFieldModifier.At(keyword))
+					LiterateDiagnosticReporter_report(this.f_diagnosticReporter, RepresentationFieldModifier.At(keyword))
 				}
 			}
 			if rtAsNil[TypeAnnotationImpl](inner.(RegularFormalParameterImpl).Type()) == nil {
-				vReport(this.f_diagnosticReporter, ExpectedRepresentationType.At(nameToken))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ExpectedRepresentationType.At(nameToken))
 			}
 		}
 		{
@@ -3902,7 +3904,7 @@ func (this *errorVerifierObj) _checkForExtensionTypeRepresentationErrorCodes(nod
 			if _s536 != nil {
 				var maybeComma ASTToken = _s536
 				if maybeComma.Type == TokenType_COMMA {
-					vReport(this.f_diagnosticReporter, RepresentationFieldTrailingComma.At(maybeComma))
+					LiterateDiagnosticReporter_report(this.f_diagnosticReporter, RepresentationFieldTrailingComma.At(maybeComma))
 				}
 			}
 		}
@@ -3921,7 +3923,7 @@ func (this *errorVerifierObj) _checkForExtensionTypeRepresentationTypeBottom(nod
 			return nil
 		}()
 		if representationTypeNode != nil {
-			vReport(this.f_diagnosticReporter, ExtensionTypeRepresentationTypeBottom.At(representationTypeNode))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ExtensionTypeRepresentationTypeBottom.At(representationTypeNode))
 		}
 	}
 }
@@ -3933,7 +3935,7 @@ func (this *errorVerifierObj) _checkForExtensionTypeWithAbstractMember(node Exte
 	for _, member := range node.Body().(ClassBodyImpl).Members().Slice() {
 		if rtIs[MethodDeclarationImpl](member) && !member.(MethodDeclarationImpl).IsStatic() {
 			if !member.(MethodDeclarationImpl).IsComplete() {
-				vReport(this.f_diagnosticReporter, ExtensionTypeWithAbstractMember.WithArguments()(node.NamePart().(ClassNamePartImpl).TypeName().Lexeme(), member.(MethodDeclarationImpl).Name().Lexeme()).At(member.(MethodDeclarationImpl)))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ExtensionTypeWithAbstractMember.WithArguments()(node.NamePart().(ClassNamePartImpl).TypeName().Lexeme(), member.(MethodDeclarationImpl).Name().Lexeme()).At(member.(MethodDeclarationImpl)))
 			}
 		}
 	}
@@ -3942,10 +3944,10 @@ func (this *errorVerifierObj) _checkForExtensionTypeWithAbstractMember(node Exte
 func (this *errorVerifierObj) _checkForExternalMethodWithBody(body FunctionBody, externalKeyword ASTToken) bool {
 	if externalKeyword != nil {
 		if rtIs[BlockFunctionBody](body) {
-			vReport(this.f_diagnosticReporter, ExternalMethodWithBody.At(body.(BlockFunctionBody).Block().LeftBracket()))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ExternalMethodWithBody.At(body.(BlockFunctionBody).Block().LeftBracket()))
 			return true
 		} else if rtIs[ExpressionFunctionBody](body) {
-			vReport(this.f_diagnosticReporter, ExternalMethodWithBody.At(body.(ExpressionFunctionBody).FunctionDefinition()))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ExternalMethodWithBody.At(body.(ExpressionFunctionBody).FunctionDefinition()))
 			return true
 		}
 	}
@@ -3969,9 +3971,9 @@ func (this *errorVerifierObj) _checkForFactoryBodyCompleteness(node ConstructorD
 		return
 	}
 	if len(element.Fragments()) == 1 {
-		vReport(this.f_diagnosticReporter, FactoryWithoutBody.AtSourceRange(nodeErrorRange(node)))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, FactoryWithoutBody.AtSourceRange(nodeErrorRange(node)))
 	} else {
-		vReport(this.f_diagnosticReporter, FactoryNotCompleteAfterAugmentations.WithArguments()(rtAsNil[ConstructorFragmentImpl](node.DeclaredFragment()).Name()).AtSourceRange(nodeErrorRange(node)))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, FactoryNotCompleteAfterAugmentations.WithArguments()(rtAsNil[ConstructorFragmentImpl](node.DeclaredFragment()).Name()).AtSourceRange(nodeErrorRange(node)))
 	}
 }
 
@@ -3993,18 +3995,18 @@ func (this *errorVerifierObj) _checkForFieldInitializingFormalRedirectingConstru
 	}()
 	if rtIs[ConstructorDeclaration](constructor) {
 		if constructor.(ConstructorDeclaration).FactoryKeyword() != nil {
-			vReport(this.f_diagnosticReporter, FieldInitializerFactoryConstructor.At(parameter))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, FieldInitializerFactoryConstructor.At(parameter))
 			return
 		}
 		for _, initializer := range constructor.(ConstructorDeclaration).Initializers().Slice() {
 			if rtIs[RedirectingConstructorInvocation](initializer) {
-				vReport(this.f_diagnosticReporter, FieldInitializerRedirectingConstructor.At(parameter))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, FieldInitializerRedirectingConstructor.At(parameter))
 				return
 			}
 		}
 	} else if rtIs[PrimaryConstructorDeclaration](constructor) {
 	} else {
-		vReport(this.f_diagnosticReporter, FieldInitializerOutsideConstructor.At(parameter.ThisKeyword()))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, FieldInitializerOutsideConstructor.At(parameter.ThisKeyword()))
 	}
 }
 
@@ -4014,7 +4016,7 @@ func (this *errorVerifierObj) _checkForFinalSupertypeOutsideOfLibrary(superclass
 		if rtIs[InterfaceType](type_) {
 			var element InterfaceElement = type_.(InterfaceType).Element().(InterfaceElement)
 			if rtIs[ClassElementImpl](element) && element.(ClassElementImpl).IsFinal() && !element.(ClassElementImpl).IsSealed() && element.(ClassElementImpl).Library().(LibraryElementImpl) != this.f__currentLibrary && !this.self._mayIgnoreClassModifiers(element.(ClassElementImpl).Library().(LibraryElementImpl)) {
-				vReport(this.f_diagnosticReporter, FinalClassExtendedOutsideOfLibrary.WithArguments()((*element.(ClassElementImpl).Name())).At(superclass))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, FinalClassExtendedOutsideOfLibrary.WithArguments()((*element.(ClassElementImpl).Name())).At(superclass))
 			}
 		}
 	}
@@ -4035,7 +4037,7 @@ func (this *errorVerifierObj) _checkForFinalSupertypeOutsideOfLibrary(superclass
 						if element.(ClassElement) != type_.(InterfaceType).Element().(InterfaceElement) && type_.(InterfaceType).Element().(InterfaceElement).Library().FeatureSet().IsEnabled(Feature_class_modifiers) {
 							continue
 						}
-						vReport(this.f_diagnosticReporter, FinalClassImplementedOutsideOfLibrary.WithArguments()((*element.(ClassElement).Name())).At(namedType))
+						LiterateDiagnosticReporter_report(this.f_diagnosticReporter, FinalClassImplementedOutsideOfLibrary.WithArguments()((*element.(ClassElement).Name())).At(namedType))
 						break
 					}
 				}
@@ -4048,7 +4050,7 @@ func (this *errorVerifierObj) _checkForFinalSupertypeOutsideOfLibrary(superclass
 			if rtIs[InterfaceType](type_) {
 				var element InterfaceElement = type_.(InterfaceType).Element().(InterfaceElement)
 				if rtIs[ClassElement](element) && element.(ClassElement).IsFinal() && !element.(ClassElement).IsSealed() && element.(ClassElement).Library() != this.f__currentLibrary && !this.self._mayIgnoreClassModifiers(element.(ClassElement).Library()) {
-					vReport(this.f_diagnosticReporter, FinalClassUsedAsMixinConstraintOutsideOfLibrary.WithArguments()((*element.(ClassElement).Name())).At(namedType))
+					LiterateDiagnosticReporter_report(this.f_diagnosticReporter, FinalClassUsedAsMixinConstraintOutsideOfLibrary.WithArguments()((*element.(ClassElement).Name())).At(namedType))
 				}
 			}
 		}
@@ -4059,8 +4061,8 @@ func (this *errorVerifierObj) _checkForFunctionAlreadyComplete(augmentKeyword AS
 	if augmentKeyword != nil && fragment.IsComplete() {
 		var precedingComplete FragmentImpl = fragment.NearestPrecedingCompleteFragment()
 		if precedingComplete != nil {
-			vReport(this.f_diagnosticReporter, FunctionAlreadyComplete.WithContextMessages(func() []vMessage {
-				var _l541 []vMessage
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, FunctionAlreadyComplete.WithContextMessages(func() []DiagnosticMessage {
+				var _l541 []DiagnosticMessage
 				/*NullAwareElementImpl*/
 				return _l541
 			}()).At(augmentKeyword))
@@ -4097,9 +4099,9 @@ func (this *errorVerifierObj) _checkForFunctionBodyCompleteness(fragment Executa
 			_ = _s542
 			switch {
 			case rtIs[ExtensionElement](_s542) && (!element.IsStatic()):
-				vReport(this.f_diagnosticReporter, ExtensionDeclaresAbstractMember.At(nameToken))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ExtensionDeclaresAbstractMember.At(nameToken))
 			case rtIs[ExtensionTypeElement](_s542) && (!element.IsStatic()):
-				vReport(this.f_diagnosticReporter, ExtensionTypeWithAbstractMember.WithArguments()((*enclosingElement.(ExtensionTypeElement).Name()), (*name)).At(node))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ExtensionTypeWithAbstractMember.WithArguments()((*enclosingElement.(ExtensionTypeElement).Name()), (*name)).At(node))
 			case true:
 				var body FunctionBody = func() FunctionBody {
 					switch tsv := any(node).(type) {
@@ -4117,11 +4119,11 @@ func (this *errorVerifierObj) _checkForFunctionBodyCompleteness(fragment Executa
 					}
 				}()
 				var errorToken ASTToken = (body.(EmptyFunctionBody)).Semicolon()
-				vReport(this.f_diagnosticReporter, MissingFunctionBody.At(errorToken))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, MissingFunctionBody.At(errorToken))
 			}
 		}
 	} else {
-		vReport(this.f_diagnosticReporter, FunctionNotCompleteAfterAugmentations.WithArguments()((*name)).At(nameToken))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, FunctionNotCompleteAfterAugmentations.WithArguments()((*name)).At(nameToken))
 	}
 }
 
@@ -4134,7 +4136,7 @@ func (this *errorVerifierObj) _checkForGenericFunctionType(node TypeAnnotation) 
 	}
 	var type_ DartType = TypeAnnotationExtension_typeOrThrow(node)
 	if rtIs[FunctionType](type_) && (len(type_.(FunctionType).TypeParameters()) > 0) {
-		vReport(this.f_diagnosticReporter, GenericFunctionTypeCannotBeBound.At(node))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, GenericFunctionTypeCannotBeBound.At(node))
 	}
 }
 
@@ -4149,7 +4151,7 @@ func (this *errorVerifierObj) _checkForIllegalLanguageOverride(node CompilationU
 	}
 	var languageVersionToken LanguageVersionToken = languageVersionToken(node)
 	if languageVersionToken != nil {
-		vReport(this.f_diagnosticReporter, IllegalLanguageVersionOverride.WithArguments()(rtStr(sourceLanguageConstraint)).At(languageVersionToken))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, IllegalLanguageVersionOverride.WithArguments()(rtStr(sourceLanguageConstraint)).At(languageVersionToken))
 	}
 }
 
@@ -4179,7 +4181,7 @@ func (this *errorVerifierObj) _checkForImportInternalLibrary(directive ImportDir
 	if !(importedLibrary.(LibraryElementImpl)).IsInternalSdkLibrary() {
 		return
 	}
-	vReport(this.f_diagnosticReporter, ImportInternalLibrary.WithArguments()((*directive.Uri().StringValue())).At(directive.Uri()))
+	LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ImportInternalLibrary.WithArguments()((*directive.Uri().StringValue())).At(directive.Uri()))
 }
 
 func (this *errorVerifierObj) _checkForIncompleteInducedAccessors(fragment PropertyInducingFragmentImpl, nameToken ASTToken) {
@@ -4234,24 +4236,24 @@ func (this *errorVerifierObj) _checkForIncompleteInducedAccessors(fragment Prope
 	}()) > 1
 	if getter != nil {
 		if rtTodo[bool]("core method List.none") {
-			var diagnostic DiagnosticWithArguments[func(string) vLocatable] = func() DiagnosticWithArguments[func(string) vLocatable] {
+			var diagnostic DiagnosticWithArguments[func(string) LocatableDiagnostic] = func() DiagnosticWithArguments[func(string) LocatableDiagnostic] {
 				if hasAugmentations {
 					return InducedGetterNotCompleteAfterAugmentations
 				}
 				return InducedGetterWithoutBody
 			}()
-			vReport(this.f_diagnosticReporter, diagnostic.WithArguments()(nameToken.Lexeme()).At(nameToken))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, diagnostic.WithArguments()(nameToken.Lexeme()).At(nameToken))
 		}
 	}
 	if setter != nil {
 		if rtTodo[bool]("core method List.none") {
-			var diagnostic DiagnosticWithArguments[func(string) vLocatable] = func() DiagnosticWithArguments[func(string) vLocatable] {
+			var diagnostic DiagnosticWithArguments[func(string) LocatableDiagnostic] = func() DiagnosticWithArguments[func(string) LocatableDiagnostic] {
 				if hasAugmentations {
 					return InducedSetterNotCompleteAfterAugmentations
 				}
 				return InducedSetterWithoutBody
 			}()
-			vReport(this.f_diagnosticReporter, diagnostic.WithArguments()(nameToken.Lexeme()).At(nameToken))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, diagnostic.WithArguments()(nameToken.Lexeme()).At(nameToken))
 		}
 	}
 }
@@ -4291,7 +4293,7 @@ func (this *errorVerifierObj) _checkForInterfaceClassOrMixinSuperclassOutsideOfL
 		if rtIs[InterfaceType](superclassType) {
 			var superclassElement InterfaceElement = superclassType.(InterfaceType).Element().(InterfaceElement)
 			if rtIs[ClassElementImpl](superclassElement) && superclassElement.(ClassElementImpl).IsInterface() && !superclassElement.(ClassElementImpl).IsSealed() && superclassElement.(ClassElementImpl).Library().(LibraryElementImpl) != this.f__currentLibrary && !this.self._mayIgnoreClassModifiers(superclassElement.(ClassElementImpl).Library().(LibraryElementImpl)) {
-				vReport(this.f_diagnosticReporter, InterfaceClassExtendedOutsideOfLibrary.WithArguments()((*superclassElement.(ClassElementImpl).Name())).At(superclass))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, InterfaceClassExtendedOutsideOfLibrary.WithArguments()((*superclassElement.(ClassElementImpl).Name())).At(superclass))
 			}
 		}
 	}
@@ -4313,19 +4315,19 @@ func (this *errorVerifierObj) _checkForIntNotAssignable(argument ASTExpressionIm
 func (this *errorVerifierObj) _checkForInvalidAnnotationFromDeferredLibrary(annotation ASTAnnotation) {
 	var nameIdentifier Identifier = annotation.Name()
 	if rtIs[ASTPrefixedIdentifier](nameIdentifier) && nodeIsDeferred(nameIdentifier.(ASTPrefixedIdentifier)) {
-		vReport(this.f_diagnosticReporter, InvalidAnnotationFromDeferredLibrary.At(annotation.Name()))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, InvalidAnnotationFromDeferredLibrary.At(annotation.Name()))
 	}
 }
 
 func (this *errorVerifierObj) _checkForInvalidField(initializer ConstructorFieldInitializer, fieldName ASTSimpleIdentifier, staticElement Element) {
 	if rtIs[FieldElement](staticElement) {
 		if staticElement.(FieldElement).IsOriginGetterSetter() {
-			vReport(this.f_diagnosticReporter, InitializerForNonExistentField.WithArguments()(fieldName.Name()).At(initializer))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, InitializerForNonExistentField.WithArguments()(fieldName.Name()).At(initializer))
 		} else if staticElement.(FieldElement).IsStatic() {
-			vReport(this.f_diagnosticReporter, InitializerForStaticField.WithArguments()(fieldName.Name()).At(initializer))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, InitializerForStaticField.WithArguments()(fieldName.Name()).At(initializer))
 		}
 	} else {
-		vReport(this.f_diagnosticReporter, InitializerForNonExistentField.WithArguments()(fieldName.Name()).At(initializer))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, InitializerForNonExistentField.WithArguments()(fieldName.Name()).At(initializer))
 		return
 	}
 }
@@ -4339,13 +4341,13 @@ func (this *errorVerifierObj) _checkForInvalidGenerativeConstructorReference(nod
 				if rtIs[ConstructorReference](_s553) && (!(rtIs[InstanceCreationExpression](_s553.(ConstructorReference).Parent()))) {
 					var parent ASTAstNode = _s553.(ConstructorReference).Parent()
 					_ = parent
-					vReport(this.f_diagnosticReporter, InvalidReferenceToGenerativeEnumConstructorTearoff.At(node))
+					LiterateDiagnosticReporter_report(this.f_diagnosticReporter, InvalidReferenceToGenerativeEnumConstructorTearoff.At(node))
 				} else {
-					vReport(this.f_diagnosticReporter, InvalidReferenceToGenerativeEnumConstructor.At(node))
+					LiterateDiagnosticReporter_report(this.f_diagnosticReporter, InvalidReferenceToGenerativeEnumConstructor.At(node))
 				}
 			}
 		} else {
-			vReport(this.f_diagnosticReporter, InstantiateEnum.At(node))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, InstantiateEnum.At(node))
 		}
 	}
 }
@@ -4387,11 +4389,11 @@ func (this *errorVerifierObj) _checkForInvalidInstanceMemberAccess(identifier AS
 	}
 	switch this.self._thisContext() {
 	case ThisContext_constructorInitializers, ThisContext_instanceFieldDeclaration, ThisContext_staticFieldDeclaration, ThisContext_topLevel:
-		vReport(this.f_diagnosticReporter, ImplicitThisReferenceInInitializer.WithArguments()(identifier.Name()).At(identifier))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ImplicitThisReferenceInInitializer.WithArguments()(identifier.Name()).At(identifier))
 	case ThisContext_factoryConstructorBody:
-		vReport(this.f_diagnosticReporter, InstanceMemberAccessFromFactory.At(identifier))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, InstanceMemberAccessFromFactory.At(identifier))
 	case ThisContext_staticMemberBody:
-		vReport(this.f_diagnosticReporter, InstanceMemberAccessFromStatic.At(identifier))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, InstanceMemberAccessFromStatic.At(identifier))
 	case ThisContext_generativeConstructorBody, ThisContext_instanceMemberBody, ThisContext_lateInstanceFieldDeclaration:
 		panic("Should not be reached")
 	}
@@ -4400,13 +4402,13 @@ func (this *errorVerifierObj) _checkForInvalidInstanceMemberAccess(identifier AS
 func (this *errorVerifierObj) _checkForInvalidModifierOnBody(body FunctionBody) {
 	var keyword ASTToken = body.Keyword()
 	if keyword != nil {
-		vReport(this.f_diagnosticReporter, InvalidModifierOnConstructor.WithArguments()(keyword.Lexeme()).At(keyword))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, InvalidModifierOnConstructor.WithArguments()(keyword.Lexeme()).At(keyword))
 	}
 }
 
 func (this *errorVerifierObj) _checkForInvalidReferenceToThis(expression ThisExpression) {
 	if !this.self._thisContext().AllowsThis() {
-		vReport(this.f_diagnosticReporter, InvalidReferenceToThis.At(expression))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, InvalidReferenceToThis.At(expression))
 	}
 }
 
@@ -4432,7 +4434,7 @@ func (this *errorVerifierObj) _checkForLateFinalFieldWithConstConstructor(node F
 	if !hasGenerativeConstConstructor {
 		return
 	}
-	vReport(this.f_diagnosticReporter, LateFinalFieldWithConstConstructor.At(lateKeyword))
+	LiterateDiagnosticReporter_report(this.f_diagnosticReporter, LateFinalFieldWithConstConstructor.At(lateKeyword))
 }
 
 func (this *errorVerifierObj) _checkForListElementTypeNotAssignable(literal ListLiteral) {
@@ -4453,7 +4455,7 @@ func (this *errorVerifierObj) _checkForMainFunction1(nameToken ASTToken, declare
 		return
 	}
 	if !(rtIs[TopLevelFunctionFragment](declaredFragment)) {
-		vReport(this.f_diagnosticReporter, MainIsNotFunction.At(nameToken))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, MainIsNotFunction.At(nameToken))
 	}
 }
 
@@ -4472,17 +4474,17 @@ func (this *errorVerifierObj) _checkForMainFunction2(functionDeclaration Functio
 	var positional []FormalParameterImpl = rtCopy(rtTodo[[]FormalParameterImpl]("core method NodeListImpl.where"))
 	var requiredPositional []FormalParameterImpl = rtCopy(rtTodo[[]FormalParameterImpl]("core method NodeListImpl.where"))
 	if len(requiredPositional) > 2 {
-		vReport(this.f_diagnosticReporter, MainHasTooManyRequiredPositionalParameters.At(functionDeclaration.Name()))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, MainHasTooManyRequiredPositionalParameters.At(functionDeclaration.Name()))
 	}
 	if rtTodo[bool]("core method NodeListImpl.any") {
-		vReport(this.f_diagnosticReporter, MainHasRequiredNamedParameters.At(functionDeclaration.Name()))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, MainHasRequiredNamedParameters.At(functionDeclaration.Name()))
 	}
 	if len(positional) > 0 {
 		var first FormalParameterImpl = rtFirst(positional)
 		var type_ TypeImpl = rtAsNil[FormalParameterFragmentImpl](first.DeclaredFragment()).Element().(FormalParameterElementImpl).Type().(TypeImpl)
 		var listOfString InterfaceTypeImpl = this.f__typeProvider.ListType(this.f__typeProvider.StringType().(InterfaceTypeImpl)).(InterfaceTypeImpl)
 		if !this.f_typeSystem.IsSubtypeOf(listOfString, type_) {
-			vReport(this.f_diagnosticReporter, MainFirstPositionalParameterType.At(FormalParameterExtension_typeOrSelf(first)))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, MainFirstPositionalParameterType.At(FormalParameterExtension_typeOrSelf(first)))
 		}
 	}
 }
@@ -4543,12 +4545,12 @@ func (this *errorVerifierObj) _checkForMissingEnumConstantInSwitch(statement Swi
 			for _, constantName := range constantNames.Items() {
 				var offset int = statement.Offset()
 				var end int = statement.RightParenthesis().End()
-				vReport(this.f_diagnosticReporter, MissingEnumConstantInSwitch.WithArguments()((*constantName)).AtOffset(end-offset, offset))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, MissingEnumConstantInSwitch.WithArguments()((*constantName)).AtOffset(end-offset, offset))
 			}
 			if this.f_typeSystem.IsNullable(expressionType.(InterfaceType)) && !hasCaseNull {
 				var offset int = statement.Offset()
 				var end int = statement.RightParenthesis().End()
-				vReport(this.f_diagnosticReporter, MissingEnumConstantInSwitch.WithArguments()("null").AtOffset(end-offset, offset))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, MissingEnumConstantInSwitch.WithArguments()("null").AtOffset(end-offset, offset))
 			}
 		}
 	}
@@ -4586,7 +4588,7 @@ func (this *errorVerifierObj) _checkForMixinClassErrorCodes(node CompilationUnit
 					var constructor ConstructorDeclarationImpl = _s556.(ConstructorDeclarationImpl)
 					if !constructor.IsSynthetic() && constructor.IsGenerative() {
 						if !constructor.IsTrivial() {
-							vReport(this.f_diagnosticReporter, MixinClassDeclaresNonTrivialGenerativeConstructor.WithArguments()((*className)).AtSourceRange(nodeErrorRange(constructor)))
+							LiterateDiagnosticReporter_report(this.f_diagnosticReporter, MixinClassDeclaresNonTrivialGenerativeConstructor.WithArguments()((*className)).AtSourceRange(nodeErrorRange(constructor)))
 						}
 					}
 				}
@@ -4599,7 +4601,7 @@ func (this *errorVerifierObj) _checkForMixinClassErrorCodes(node CompilationUnit
 				if rtIs[PrimaryConstructorDeclarationImpl](_s557) {
 					var primaryConstructor PrimaryConstructorDeclarationImpl = _s557.(PrimaryConstructorDeclarationImpl)
 					if len(primaryConstructor.FormalParameters().Parameters().Slice()) > 0 {
-						vReport(this.f_diagnosticReporter, MixinClassDeclaresNonTrivialGenerativeConstructor.WithArguments()((*className)).AtSourceRange(nodeErrorRange(primaryConstructor)))
+						LiterateDiagnosticReporter_report(this.f_diagnosticReporter, MixinClassDeclaresNonTrivialGenerativeConstructor.WithArguments()((*className)).AtSourceRange(nodeErrorRange(primaryConstructor)))
 					} else {
 						{
 							_s558 := rtAsNil[PrimaryConstructorBodyImpl](primaryConstructor.Body())
@@ -4607,14 +4609,14 @@ func (this *errorVerifierObj) _checkForMixinClassErrorCodes(node CompilationUnit
 							if _s558 != nil {
 								var body PrimaryConstructorBodyImpl = _s558
 								if len(body.Initializers().Slice()) > 0 {
-									vReport(this.f_diagnosticReporter, MixinClassDeclaresNonTrivialGenerativeConstructor.WithArguments()((*className)).At(body.Colon()))
+									LiterateDiagnosticReporter_report(this.f_diagnosticReporter, MixinClassDeclaresNonTrivialGenerativeConstructor.WithArguments()((*className)).At(body.Colon()))
 								} else {
 									{
 										_s559 := body.Body().(FunctionBodyImpl)
 										_ = _s559
 										if rtIs[BlockFunctionBody](_s559) {
 											var blockBody BlockFunctionBody = any(_s559).(BlockFunctionBody)
-											vReport(this.f_diagnosticReporter, MixinClassDeclaresNonTrivialGenerativeConstructor.WithArguments()((*className)).At(blockBody.Block().LeftBracket()))
+											LiterateDiagnosticReporter_report(this.f_diagnosticReporter, MixinClassDeclaresNonTrivialGenerativeConstructor.WithArguments()((*className)).At(blockBody.Block().LeftBracket()))
 										}
 									}
 								}
@@ -4625,12 +4627,12 @@ func (this *errorVerifierObj) _checkForMixinClassErrorCodes(node CompilationUnit
 			}
 		}
 		if superclass != nil && !TypeAnnotationExtension_typeOrThrow(superclass).IsDartCoreObject() {
-			vReport(this.f_diagnosticReporter, MixinClassDeclarationExtendsNotObject.WithArguments()((*className)).At(superclass))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, MixinClassDeclarationExtendsNotObject.WithArguments()((*className)).At(superclass))
 		} else if withClause != nil {
 			if !element.(ClassElementImpl).IsMixinApplication() {
-				vReport(this.f_diagnosticReporter, MixinClassDeclarationWithClause.WithArguments()((*className)).At(withClause))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, MixinClassDeclarationWithClause.WithArguments()((*className)).At(withClause))
 			} else if len(withClause.MixinTypes().Slice()) >= 2 {
-				vReport(this.f_diagnosticReporter, MixinModifierMixinApplicationClassWithMultipleMixins.WithArguments()((*className)).At(withClause))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, MixinModifierMixinApplicationClassWithMultipleMixins.WithArguments()((*className)).At(withClause))
 			}
 		}
 	}
@@ -4647,7 +4649,7 @@ func (this *errorVerifierObj) _checkForMixinInheritsNotFromObject(mixinName ASTN
 			return false
 		}
 	}
-	vReport(this.f_diagnosticReporter, MixinInheritsFromNotObject.WithArguments()((*mixinElement.(ClassElement).Name())).At(mixinName))
+	LiterateDiagnosticReporter_report(this.f_diagnosticReporter, MixinInheritsFromNotObject.WithArguments()((*mixinElement.(ClassElement).Name())).At(mixinName))
 	return true
 }
 
@@ -4668,7 +4670,7 @@ func (this *errorVerifierObj) _checkForMixinSuperclassConstraints(mixinIndex int
 			}
 		}
 		if !isSatisfied {
-			vReport(this.f_diagnosticReporter, MixinApplicationNotImplementedInterface.WithArguments()(rtAsNil[TypeImpl](mixinName.Type()), constraint, superType).At(mixinName.Name()))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, MixinApplicationNotImplementedInterface.WithArguments()(rtAsNil[TypeImpl](mixinName.Type()), constraint, superType).At(mixinName.Name()))
 			return true
 		}
 	}
@@ -4686,7 +4688,7 @@ func (this *errorVerifierObj) _checkForMixinSuperInvokedMembers(mixinIndex int, 
 		var superMember InternalExecutableElement = this.f__inheritanceManager.GetMember(this.f__enclosingClass, nameObject, true, mixinIndex, true)
 		if superMember == nil {
 			var isSetter bool = strings.HasSuffix(name, "=")
-			vReport(this.f_diagnosticReporter, (func() vLocatable {
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, (func() LocatableDiagnostic {
 				if isSetter {
 					return MixinApplicationNoConcreteSuperInvokedSetter.WithArguments()(name[0 : len(name)-1])
 				}
@@ -4698,7 +4700,7 @@ func (this *errorVerifierObj) _checkForMixinSuperInvokedMembers(mixinIndex int, 
 		if mixinMember != nil {
 			var isCorrect bool = NewCorrectOverrideHelper(superMember, this.f_typeSystem).IsCorrectOverrideOf(mixinMember)
 			if !isCorrect {
-				vReport(this.f_diagnosticReporter, MixinApplicationConcreteSuperInvokedMemberType.WithArguments()(superMember.Type().(FunctionTypeImpl), name, mixinMember.Type().(FunctionTypeImpl)).At(mixinName))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, MixinApplicationConcreteSuperInvokedMemberType.WithArguments()(superMember.Type().(FunctionTypeImpl), name, mixinMember.Type().(FunctionTypeImpl)).At(mixinName))
 				return true
 			}
 		}
@@ -4736,7 +4738,7 @@ func (this *errorVerifierObj) _checkForMixinWithConflictingPrivateMember(withCla
 				if strings.HasSuffix(name, "=") {
 					name = name[0 : len(name)-1]
 				}
-				vReport(this.f_diagnosticReporter, PrivateCollisionInMixinApplication.WithArguments()(name, namedType.Name().Lexeme(), (*conflictingName)).At(namedType))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, PrivateCollisionInMixinApplication.WithArguments()(name, namedType.Name().Lexeme(), (*conflictingName)).At(namedType))
 				return true
 			}
 			names.Put(name, namedType.Name().Lexeme())
@@ -4745,7 +4747,7 @@ func (this *errorVerifierObj) _checkForMixinWithConflictingPrivateMember(withCla
 				if strings.HasSuffix(name, "=") {
 					name = name[0 : len(name)-1]
 				}
-				vReport(this.f_diagnosticReporter, PrivateCollisionInMixinApplication.WithArguments()(name, namedType.Name().Lexeme(), (*inheritedMember.EnclosingElement().Name())).At(namedType))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, PrivateCollisionInMixinApplication.WithArguments()(name, namedType.Name().Lexeme(), (*inheritedMember.EnclosingElement().Name())).At(namedType))
 				return true
 			}
 		}
@@ -4789,13 +4791,13 @@ func (this *errorVerifierObj) _checkForMixinWithConflictingPrivateMember(withCla
 func (this *errorVerifierObj) _checkForMultiplePrimaryConstructorBodyDeclarations(members []ClassMember) {
 	var primaryConstructorBodies []PrimaryConstructorBody = rtCopy(rtWhereType[PrimaryConstructorBody](members))
 	for i := 1; i < len(primaryConstructorBodies); i++ {
-		vReport(this.f_diagnosticReporter, MultiplePrimaryConstructorBodyDeclarations.At(primaryConstructorBodies[i].ThisKeyword()))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, MultiplePrimaryConstructorBodyDeclarations.At(primaryConstructorBodies[i].ThisKeyword()))
 	}
 }
 
 func (this *errorVerifierObj) _checkForNativeFunctionBodyInNonSdkCode(body NativeFunctionBody) {
 	if !this.f__isInSystemLibrary {
-		vReport(this.f_diagnosticReporter, NativeFunctionBodyInNonSdkCode.At(body))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, NativeFunctionBodyInNonSdkCode.At(body))
 	}
 }
 
@@ -4812,9 +4814,9 @@ func (this *errorVerifierObj) _checkForNewWithUndefinedConstructor(expression In
 	}
 	var name ASTSimpleIdentifier = constructorName.Name()
 	if name != nil {
-		vReport(this.f_diagnosticReporter, NewWithUndefinedConstructor.WithArguments()(name.Name(), NamedTypeExtension_qualifiedName(namedType)).At(name))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, NewWithUndefinedConstructor.WithArguments()(name.Name(), NamedTypeExtension_qualifiedName(namedType)).At(name))
 	} else {
-		vReport(this.f_diagnosticReporter, NewWithUndefinedConstructorDefault.WithArguments()(NamedTypeExtension_qualifiedName(namedType)).At(constructorName))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, NewWithUndefinedConstructorDefault.WithArguments()(NamedTypeExtension_qualifiedName(namedType)).At(constructorName))
 	}
 }
 
@@ -4831,7 +4833,7 @@ func (this *errorVerifierObj) _checkForNoDefaultSuperConstructorImplicit(fragmen
 	var superUnnamedConstructor ConstructorElementImpl = rtAsNil[ConstructorElementImpl](superElement.UnnamedConstructor())
 	if superUnnamedConstructor != nil {
 		if superUnnamedConstructor.IsFactory() {
-			vReport(this.f_diagnosticReporter, NonGenerativeImplicitConstructor.WithArguments()(func() string {
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, NonGenerativeImplicitConstructor.WithArguments()(func() string {
 				if _v562 := fragment.Name(); _v562 != nil {
 					return *_v562
 				}
@@ -4849,7 +4851,7 @@ func (this *errorVerifierObj) _checkForNoDefaultSuperConstructorImplicit(fragmen
 		}
 	}
 	if !this.f__typeProvider.IsNonSubtypableClass(superType.Element().(InterfaceElementImpl)) {
-		vReport(this.f_diagnosticReporter, NoDefaultSuperConstructorImplicit.WithArguments()(fragment.DisplayName(), superType).AtSourceRange(Element2Extension_diagnosticRange(ClassElementImplExtension_asElement2(fragment), this.f__currentUnit.Source())))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, NoDefaultSuperConstructorImplicit.WithArguments()(fragment.DisplayName(), superType).AtSourceRange(Element2Extension_diagnosticRange(ClassElementImplExtension_asElement2(fragment), this.f__currentUnit.Source())))
 	}
 }
 
@@ -4870,7 +4872,7 @@ func (this *errorVerifierObj) _checkForNoGenerativeConstructorsInSuperclass(supe
 	if rtEvery(rtConvSlice[ConstructorElementImpl, ConstructorElement](superElement.Constructors()), func(constructor ConstructorElementImpl) bool {
 		return constructor.IsFactory()
 	}) {
-		vReport(this.f_diagnosticReporter, NoGenerativeConstructorsInSuperclass.WithArguments()((*this.f__enclosingClass.Name()), (*superElement.Name())).At(superclass))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, NoGenerativeConstructorsInSuperclass.WithArguments()((*this.f__enclosingClass.Name()), (*superElement.Name())).At(superclass))
 		return true
 	}
 	return false
@@ -4879,7 +4881,7 @@ func (this *errorVerifierObj) _checkForNoGenerativeConstructorsInSuperclass(supe
 func (this *errorVerifierObj) _checkForNonConstGenerativeEnumConstructor(node ConstructorDeclaration) {
 	var element ConstructorElement = rtAsNil[ConstructorFragment](node.DeclaredFragment()).Element().(ConstructorElement)
 	if rtIs[EnumElement](element.EnclosingElement().(InterfaceElement)) && element.IsGenerative() && !element.IsConst() {
-		vReport(this.f_diagnosticReporter, NonConstGenerativeEnumConstructor.AtSourceRange(nodeErrorRange(node)))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, NonConstGenerativeEnumConstructor.AtSourceRange(nodeErrorRange(node)))
 	}
 }
 
@@ -4897,7 +4899,7 @@ func (this *errorVerifierObj) _checkForNonConstMapAsExpressionStatement3(literal
 	if !(statement.BeginToken() == literal.BeginToken()) {
 		return
 	}
-	vReport(this.f_diagnosticReporter, NonConstMapAsExpressionStatement.At(literal))
+	LiterateDiagnosticReporter_report(this.f_diagnosticReporter, NonConstMapAsExpressionStatement.At(literal))
 }
 
 func (this *errorVerifierObj) _checkForNonCovariantTypeParameterPositionInRepresentationType(node ExtensionTypeDeclaration, fragment ExtensionTypeFragmentImpl) {
@@ -4916,7 +4918,7 @@ func (this *errorVerifierObj) _checkForNonCovariantTypeParameterPositionInRepres
 		var typeParameterElement TypeParameterElement = rtAsNil[TypeParameterFragment](typeParameterNode.DeclaredFragment()).Element().(TypeParameterElement)
 		var nonCovariant bool = representationType.Accept(NewNonCovariantTypeParameterPositionVisitor([]TypeParameterElement{typeParameterElement}, Variance_covariant)).(bool)
 		if nonCovariant {
-			vReport(this.f_diagnosticReporter, NonCovariantTypeParameterPositionInRepresentationType.At(typeParameterNode))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, NonCovariantTypeParameterPositionInRepresentationType.At(typeParameterNode))
 		}
 	}
 }
@@ -4930,7 +4932,7 @@ func (this *errorVerifierObj) _checkForNonFinalFieldInEnum(fieldDeclaration Fiel
 			if fieldDeclaration.ExternalKeyword() == nil {
 				var variableList VariableDeclarationList = fieldDeclaration.Fields()
 				if !variableList.IsFinal() {
-					vReport(this.f_diagnosticReporter, NonFinalFieldInEnum.At(rtFirst(variableList.Variables().Slice()).Name()))
+					LiterateDiagnosticReporter_report(this.f_diagnosticReporter, NonFinalFieldInEnum.At(rtFirst(variableList.Variables().Slice()).Name()))
 				}
 			}
 		}
@@ -4947,7 +4949,7 @@ func (this *errorVerifierObj) _checkForNonFinalFieldInEnum(fieldDeclaration Fiel
 				var nameToken ASTToken = formalParameter.Name()
 				var field FieldElementImpl = rtAsNil[FieldElementImpl](element.(FieldFormalParameterElementImpl).Field())
 				if nameToken != nil && field != nil && !field.IsFinal() {
-					vReport(this.f_diagnosticReporter, NonFinalFieldInEnum.At(nameToken))
+					LiterateDiagnosticReporter_report(this.f_diagnosticReporter, NonFinalFieldInEnum.At(nameToken))
 				}
 			}
 		}
@@ -4972,7 +4974,7 @@ func (this *errorVerifierObj) _checkForNonRedirectingGenerativeConstructorWithPr
 	if element.IsRedirecting() {
 		return
 	}
-	vReport(this.f_diagnosticReporter, NonRedirectingGenerativeConstructorWithPrimary.AtSourceRange(nodeErrorRange(node)))
+	LiterateDiagnosticReporter_report(this.f_diagnosticReporter, NonRedirectingGenerativeConstructorWithPrimary.AtSourceRange(nodeErrorRange(node)))
 }
 
 func (this *errorVerifierObj) _checkForNonVoidReturnTypeForOperator(declaration MethodDeclaration) {
@@ -4983,7 +4985,7 @@ func (this *errorVerifierObj) _checkForNonVoidReturnTypeForOperator(declaration 
 	if annotation != nil {
 		var type_ DartType = TypeAnnotationExtension_typeOrThrow(annotation)
 		if !(rtIs[VoidType](type_)) {
-			vReport(this.f_diagnosticReporter, NonVoidReturnForOperator.At(annotation))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, NonVoidReturnForOperator.At(annotation))
 		}
 	}
 }
@@ -4992,7 +4994,7 @@ func (this *errorVerifierObj) _checkForNonVoidReturnTypeForSetter(namedType Type
 	if namedType != nil {
 		var type_ DartType = TypeAnnotationExtension_typeOrThrow(namedType)
 		if !(rtIs[VoidType](type_)) {
-			vReport(this.f_diagnosticReporter, NonVoidReturnForSetter.At(namedType))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, NonVoidReturnForSetter.At(namedType))
 		}
 	}
 }
@@ -5002,7 +5004,7 @@ func (this *errorVerifierObj) _checkForNotInitializedFieldDeclaration(fieldDecla
 	if variableList.IsConst() {
 		for _, variable := range variableList.Variables().Slice() {
 			if variable.Initializer() == nil {
-				vReport(this.f_diagnosticReporter, ConstNotInitialized.WithArguments()(variable.Name().Lexeme()).At(variable.Name()))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ConstNotInitialized.WithArguments()(variable.Name().Lexeme()).At(variable.Name()))
 			}
 		}
 		return
@@ -5024,15 +5026,15 @@ func (this *errorVerifierObj) _checkForNotInitializedFieldDeclaration(fieldDecla
 			continue
 		}
 		if variableList.IsFinal() {
-			vReport(this.f_diagnosticReporter, FinalNotInitialized.WithArguments()(variable.Name().Lexeme()).At(variable.Name()))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, FinalNotInitialized.WithArguments()(variable.Name().Lexeme()).At(variable.Name()))
 			continue
 		}
 		var element VariableElement = rtAsNil[VariableFragment](variable.DeclaredFragment()).Element().(VariableElement)
 		if this.f_typeSystem.IsPotentiallyNonNullable(element.Type()) {
 			if isInstanceField {
-				vReport(this.f_diagnosticReporter, NotInitializedNonNullableInstanceField.WithArguments()(variable.Name().Lexeme()).At(variable.Name()))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, NotInitializedNonNullableInstanceField.WithArguments()(variable.Name().Lexeme()).At(variable.Name()))
 			} else {
-				vReport(this.f_diagnosticReporter, NotInitializedNonNullableVariable.WithArguments()(variable.Name().Lexeme()).At(variable.Name()))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, NotInitializedNonNullableVariable.WithArguments()(variable.Name().Lexeme()).At(variable.Name()))
 			}
 		}
 	}
@@ -5080,7 +5082,7 @@ func (this *errorVerifierObj) _checkForOptionalParameterInOperator(declaration M
 	var formalParameters NodeList[FormalParameter] = parameterList.Parameters()
 	for _, formalParameter := range formalParameters.Slice() {
 		if !formalParameter.IsRequiredPositional() {
-			vReport(this.f_diagnosticReporter, OptionalParameterInOperator.At(formalParameter))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, OptionalParameterInOperator.At(formalParameter))
 		}
 	}
 }
@@ -5106,7 +5108,7 @@ func (this *errorVerifierObj) _checkForOutOfRange(node IntegerLiteralImpl) {
 			}
 			return lexeme
 		}()
-		vReport(this.f_diagnosticReporter, (func() vLocatable {
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, (func() LocatableDiagnostic {
 			if treatedAsDouble {
 				return IntegerLiteralImpreciseAsDouble.WithArguments()(rtStr(rtTodo[any]("core creation BigInt.from")), literal)
 			}
@@ -5122,7 +5124,7 @@ func (this *errorVerifierObj) _checkForRecursiveConstructorRedirect(declaration 
 	for _, initializer := range declaration.Initializers().Slice() {
 		if rtIs[RedirectingConstructorInvocation](initializer) {
 			if this.self._hasRedirectingFactoryConstructorCycle(constructorElement) {
-				vReport(this.f_diagnosticReporter, RecursiveConstructorRedirect.At(initializer.(RedirectingConstructorInvocation)))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, RecursiveConstructorRedirect.At(initializer.(RedirectingConstructorInvocation)))
 			}
 			return
 		}
@@ -5137,7 +5139,7 @@ func (this *errorVerifierObj) _checkForRecursiveFactoryRedirect(declaration Cons
 	if !this.self._hasRedirectingFactoryConstructorCycle(element) {
 		return false
 	}
-	vReport(this.f_diagnosticReporter, RecursiveFactoryRedirect.At(redirectedConstructorNode))
+	LiterateDiagnosticReporter_report(this.f_diagnosticReporter, RecursiveFactoryRedirect.At(redirectedConstructorNode))
 	return true
 }
 
@@ -5148,7 +5150,7 @@ func (this *errorVerifierObj) _checkForRedirectingConstructorErrorCodes(declarat
 	}
 	for _, parameter := range declaration.Parameters().Parameters().Slice() {
 		if parameter.DefaultClause() != nil {
-			vReport(this.f_diagnosticReporter, DefaultValueInRedirectingFactoryConstructor.At(parameter.Name()))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, DefaultValueInRedirectingFactoryConstructor.At(parameter.Name()))
 		}
 	}
 	var redirectedElement ConstructorElement = redirectedConstructor.Element()
@@ -5165,25 +5167,25 @@ func (this *errorVerifierObj) _checkForRedirectingConstructorErrorCodes(declarat
 		if declaration.Name() != nil {
 			constructorStrName = constructorStrName + ("." + declaration.Name().Lexeme())
 		}
-		vReport(this.f_diagnosticReporter, RedirectToAbstractClassConstructor.WithArguments()((*redirectedClass.(ClassElement).Name()), constructorStrName).At(redirectedConstructor))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, RedirectToAbstractClassConstructor.WithArguments()((*redirectedClass.(ClassElement).Name()), constructorStrName).At(redirectedConstructor))
 	}
 	this.self._checkForInvalidGenerativeConstructorReference(redirectedConstructor, redirectedElement)
 }
 
 func (this *errorVerifierObj) _checkForRedirectToNonConstConstructor(element ConstructorElement, redirectedElement ConstructorElement, errorEntity SyntacticEntity) {
 	if redirectedElement != nil && element.IsConst() && !redirectedElement.IsConst() {
-		vReport(this.f_diagnosticReporter, RedirectToNonConstConstructor.At(errorEntity))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, RedirectToNonConstConstructor.At(errorEntity))
 	}
 }
 
 func (this *errorVerifierObj) _checkForReferenceBeforeDeclaration(element Element, nameToken ASTToken) {
 	if element != nil && this.f__hiddenElements != nil && this.f__hiddenElements.Contains(element) {
 		this.f__hiddenElements.Contains(element)
-		vReport(this.f_diagnosticReporter, ErrorVerifier__diagnosticFactory.ReferencedBeforeDeclaration(this.f_diagnosticReporter.Source(), element, nameToken))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ErrorVerifier__diagnosticFactory.ReferencedBeforeDeclaration(this.f_diagnosticReporter.Source(), element, nameToken))
 	}
 }
 
-func (this *errorVerifierObj) _checkForRepeatedType(accumulatedElements *rtOrderedSet[InstanceElement], namedTypes []ASTNamedType, code DiagnosticWithArguments[func(string) vLocatable]) {
+func (this *errorVerifierObj) _checkForRepeatedType(accumulatedElements *rtOrderedSet[InstanceElement], namedTypes []ASTNamedType, code DiagnosticWithArguments[func(string) LocatableDiagnostic]) {
 	if namedTypes == nil {
 		return
 	}
@@ -5193,7 +5195,7 @@ func (this *errorVerifierObj) _checkForRepeatedType(accumulatedElements *rtOrder
 			var element InterfaceElement = type_.(InterfaceType).Element().(InterfaceElement)
 			var added bool = accumulatedElements.Add(element)
 			if !added {
-				vReport(this.f_diagnosticReporter, code.WithArguments()((*element.Name())).At(namedType))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, code.WithArguments()((*element.Name())).At(namedType))
 			}
 		}
 	}
@@ -5201,7 +5203,7 @@ func (this *errorVerifierObj) _checkForRepeatedType(accumulatedElements *rtOrder
 
 func (this *errorVerifierObj) _checkForRethrowOutsideCatch(expression RethrowExpression) {
 	if this.f__enclosingExecutable.CatchClauseLevel() == 0 {
-		vReport(this.f_diagnosticReporter, RethrowOutsideCatch.At(expression))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, RethrowOutsideCatch.At(expression))
 	}
 }
 
@@ -5213,7 +5215,7 @@ func (this *errorVerifierObj) _checkForReturnInGenerativeConstructor(declaration
 	if !(rtIs[ExpressionFunctionBody](body)) {
 		return
 	}
-	vReport(this.f_diagnosticReporter, ReturnInGenerativeConstructor.At(body.(ExpressionFunctionBody)))
+	LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ReturnInGenerativeConstructor.At(body.(ExpressionFunctionBody)))
 }
 
 func (this *errorVerifierObj) _checkForSealedSupertypeOutsideOfLibrary(supertypes []ASTNamedType) {
@@ -5224,7 +5226,7 @@ func (this *errorVerifierObj) _checkForSealedSupertypeOutsideOfLibrary(supertype
 			if rtIs[InterfaceType](_s567) && rtIs[ClassElement](_s567.(InterfaceType).Element().(InterfaceElement)) {
 				var element ClassElement = _s567.(InterfaceType).Element().(InterfaceElement).(ClassElement)
 				if element.IsSealed() && element.Library() != this.f__currentLibrary {
-					vReport(this.f_diagnosticReporter, SealedClassSubtypeOutsideOfLibrary.WithArguments()((*element.Name())).At(namedType))
+					LiterateDiagnosticReporter_report(this.f_diagnosticReporter, SealedClassSubtypeOutsideOfLibrary.WithArguments()((*element.Name())).At(namedType))
 				}
 			}
 		}
@@ -5255,7 +5257,7 @@ func (this *errorVerifierObj) _checkForStaticAccessToInstanceMember(typeReferenc
 		if element.(ExecutableElement).IsStatic() || rtIs[ConstructorElement](element.(ExecutableElement)) {
 			return
 		}
-		vReport(this.f_diagnosticReporter, StaticAccessToInstanceMember.WithArguments()(name.Name()).At(name))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, StaticAccessToInstanceMember.WithArguments()(name.Name()).At(name))
 	}
 }
 
@@ -5263,19 +5265,19 @@ func (this *errorVerifierObj) _checkForThrowOfInvalidType(node ThrowExpression) 
 	var expression ASTExpression = node.Expression()
 	var type_ TypeImpl = ExpressionExtension_typeOrThrow(node.Expression())
 	if !this.f_typeSystem.IsAssignableTo(type_, this.f_typeSystem.ObjectNone(), this.self.StrictCasts()) {
-		vReport(this.f_diagnosticReporter, ThrowOfInvalidType.WithArguments()(type_).At(expression))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ThrowOfInvalidType.WithArguments()(type_).At(expression))
 	}
 }
 
 func (this *errorVerifierObj) _checkForTypeAliasCannotReferenceItself(nameToken ASTToken, fragment TypeAliasFragmentImpl) {
 	if fragment.HasSelfReference() {
-		vReport(this.f_diagnosticReporter, TypeAliasCannotReferenceItself.At(nameToken))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, TypeAliasCannotReferenceItself.At(nameToken))
 	}
 }
 
 func (this *errorVerifierObj) _checkForTypeAnnotationDeferredClass(type_ TypeAnnotation) {
 	if rtIs[ASTNamedType](type_) && nodeIsDeferred(type_.(ASTNamedType)) {
-		vReport(this.f_diagnosticReporter, TypeAnnotationDeferredClass.WithArguments()(NamedTypeExtension_qualifiedName(type_.(ASTNamedType))).At(type_.(ASTNamedType)))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, TypeAnnotationDeferredClass.WithArguments()(NamedTypeExtension_qualifiedName(type_.(ASTNamedType))).At(type_.(ASTNamedType)))
 	}
 }
 
@@ -5286,7 +5288,7 @@ func (this *errorVerifierObj) _checkForTypeParameterBoundRecursion(parameters []
 func (this *errorVerifierObj) _checkForTypeParameterReferencedByStatic(element Element, name ASTToken) {
 	if this.f__enclosingExecutable.InStaticMethod() || this.self._thisContext() == ThisContext_staticFieldDeclaration {
 		if rtIs[TypeParameterElement](element) && rtIs[InstanceElement](element.(TypeParameterElement).EnclosingElement()) {
-			vReport(this.f_diagnosticReporter, TypeParameterReferencedByStatic.At(name))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, TypeParameterReferencedByStatic.At(name))
 		}
 	}
 }
@@ -5311,11 +5313,11 @@ func (this *errorVerifierObj) _checkForUndefinedConstructorInInitializerImplicit
 	}
 	var superUnnamedConstructor ConstructorElementImpl = rtAsNil[ConstructorElementImpl](superElement.UnnamedConstructor())
 	if superUnnamedConstructor == nil {
-		vReport(this.f_diagnosticReporter, UndefinedConstructorInInitializerDefault.WithArguments()((*superElement.Name())).AtSourceRange(errorRange))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, UndefinedConstructorInInitializerDefault.WithArguments()((*superElement.Name())).AtSourceRange(errorRange))
 		return
 	}
 	if superUnnamedConstructor.IsFactory() {
-		vReport(this.f_diagnosticReporter, NonGenerativeConstructor.WithArguments()(superUnnamedConstructor).AtSourceRange(errorRange))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, NonGenerativeConstructor.WithArguments()(superUnnamedConstructor).AtSourceRange(errorRange))
 		return
 	}
 	var requiredPositionalParameterCount int = len(rtWhere(rtConvSlice[FormalParameterElementImpl, InternalFormalParameterElement](superUnnamedConstructor.FormalParameters()), func(parameter FormalParameterElementImpl) bool {
@@ -5328,14 +5330,14 @@ func (this *errorVerifierObj) _checkForUndefinedConstructorInInitializerImplicit
 	})...)
 	if !this.f__currentLibrary.FeatureSet().IsEnabled(Feature_super_parameters) {
 		if requiredPositionalParameterCount != 0 || (requiredNamedParameters.Len() > 0) {
-			vReport(this.f_diagnosticReporter, NoDefaultSuperConstructorExplicit.WithArguments()(superType).AtSourceRange(errorRange))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, NoDefaultSuperConstructorExplicit.WithArguments()(superType).AtSourceRange(errorRange))
 		}
 		return
 	}
 	var superParametersResult VerifySuperFormalParametersResult = VerifySuperFormalParameters(this.f_diagnosticReporter, formalParameterList, false)
 	requiredNamedParameters.RemoveAll(rtConvSlice[*string, string](superParametersResult.NamedArgumentNames()))
 	if requiredPositionalParameterCount > superParametersResult.PositionalArgumentCount() || (requiredNamedParameters.Len() > 0) {
-		vReport(this.f_diagnosticReporter, ImplicitSuperInitializerMissingArguments.WithArguments()(superType).AtSourceRange(errorRange))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ImplicitSuperInitializerMissingArguments.WithArguments()(superType).AtSourceRange(errorRange))
 	}
 }
 
@@ -5426,15 +5428,15 @@ func (this *errorVerifierObj) _checkForUnnecessaryNullAware(target ASTExpression
 		previousOperator = previousShortCircuitingOperator(target)
 	}
 	var becauseOfShortCircuiting bool = previousOperator != nil
-	var locatableDiagnostic vLocatable = kind.LocatableDiagnostic(becauseOfShortCircuiting)
+	var locatableDiagnostic LocatableDiagnostic = kind.LocatableDiagnostic(becauseOfShortCircuiting)
 	if becauseOfShortCircuiting {
 		var lexeme string = previousOperator.Lexeme()
-		locatableDiagnostic = locatableDiagnostic.WithContextMessages([]vMessage{NewDiagnosticMessageImpl(this.f_diagnosticReporter.Source().FullName(), previousOperator.Length(), "The operator '"+lexeme+"' is causing the short circuiting.", previousOperator.Offset, nil)})
+		locatableDiagnostic = locatableDiagnostic.WithContextMessages([]DiagnosticMessage{NewDiagnosticMessageImpl(this.f_diagnosticReporter.Source().FullName(), previousOperator.Length(), "The operator '"+lexeme+"' is causing the short circuiting.", previousOperator.Offset, nil)})
 	}
 	if kind == _NullAwareKind_indexExpression {
-		vReport(this.f_diagnosticReporter, locatableDiagnostic.AtOffset(operator.Next.End()-operator.Offset, operator.Offset))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, locatableDiagnostic.AtOffset(operator.Next.End()-operator.Offset, operator.Offset))
 	} else {
-		vReport(this.f_diagnosticReporter, locatableDiagnostic.At(operator))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, locatableDiagnostic.At(operator))
 	}
 }
 
@@ -5469,9 +5471,9 @@ func (this *errorVerifierObj) _checkForUnqualifiedReferenceToNonLocalStaticMembe
 		}
 	}
 	if this.f__enclosingExtension != nil {
-		vReport(this.f_diagnosticReporter, UnqualifiedReferenceToStaticMemberOfExtendedType.WithArguments()(enclosingElement.(InterfaceElement).DisplayName()).At(name))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, UnqualifiedReferenceToStaticMemberOfExtendedType.WithArguments()(enclosingElement.(InterfaceElement).DisplayName()).At(name))
 	} else {
-		vReport(this.f_diagnosticReporter, UnqualifiedReferenceToNonLocalStaticMember.WithArguments()(enclosingElement.(InterfaceElement).DisplayName()).At(name))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, UnqualifiedReferenceToNonLocalStaticMember.WithArguments()(enclosingElement.(InterfaceElement).DisplayName()).At(name))
 	}
 }
 
@@ -5494,17 +5496,17 @@ func (this *errorVerifierObj) _checkForValidField(parameter FieldFormalParameter
 	}
 	var fieldElement FieldElementImpl = rtAsNil[FieldElementImpl](element.(FieldFormalParameterElementImpl).Field())
 	if fieldElement == nil || fieldElement.IsOriginGetterSetter() {
-		vReport(this.f_diagnosticReporter, InitializingFormalForNonExistentField.WithArguments()(parameter.Name().Lexeme()).At(parameter))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, InitializingFormalForNonExistentField.WithArguments()(parameter.Name().Lexeme()).At(parameter))
 		return
 	}
 	if fieldElement.IsStatic() {
-		vReport(this.f_diagnosticReporter, InitializerForStaticField.WithArguments()(parameter.Name().Lexeme()).At(parameter.ThisKeyword()))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, InitializerForStaticField.WithArguments()(parameter.Name().Lexeme()).At(parameter.ThisKeyword()))
 		return
 	}
 	var elementType TypeImpl = element.(FieldFormalParameterElementImpl).Type().(TypeImpl)
 	var fieldType TypeImpl = fieldElement.Type().(TypeImpl)
 	if !this.f_typeSystem.IsSubtypeOf(elementType, fieldType) {
-		vReport(this.f_diagnosticReporter, FieldInitializingFormalNotAssignable.WithArguments()(fieldType, elementType).At(parameter))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, FieldInitializingFormalNotAssignable.WithArguments()(fieldType, elementType).At(parameter))
 	}
 }
 
@@ -5525,10 +5527,10 @@ func (this *errorVerifierObj) _checkForWrongNumberOfParametersForOperator(declar
 		expected = 0
 	}
 	if expected != -1 && numParameters != expected {
-		vReport(this.f_diagnosticReporter, WrongNumberOfParametersForOperator.WithArguments()(numParameters, expected, name).At(nameToken))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, WrongNumberOfParametersForOperator.WithArguments()(numParameters, expected, name).At(nameToken))
 		return true
 	} else if "-" == name && numParameters > 1 {
-		vReport(this.f_diagnosticReporter, WrongNumberOfParametersForOperatorMinus.WithArguments()(numParameters).At(nameToken))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, WrongNumberOfParametersForOperatorMinus.WithArguments()(numParameters).At(nameToken))
 		return true
 	}
 	return false
@@ -5611,14 +5613,14 @@ func (this *errorVerifierObj) _checkForWrongTypeParameterVarianceInSuperinterfac
 				var superVariance Variance = typeParameter.ComputeVarianceInType(superInterface)
 				if !superVariance.GreaterThanOrEqual(typeParameter.Variance()) {
 					if !typeParameter.IsLegacyCovariant() {
-						vReport(this.f_diagnosticReporter, WrongExplicitTypeParameterVarianceInSuperinterface.WithArguments()(superInterface, func() string {
+						LiterateDiagnosticReporter_report(this.f_diagnosticReporter, WrongExplicitTypeParameterVarianceInSuperinterface.WithArguments()(superInterface, func() string {
 							if _v576 := typeParameter.Name(); _v576 != nil {
 								return *_v576
 							}
 							return ""
 						}(), typeParameter.Variance().Keyword(), superVariance.Keyword()).AtSourceRange(Element2Extension_diagnosticRange(typeParameter, this.f__currentUnit.Source())))
 					} else {
-						vReport(this.f_diagnosticReporter, WrongTypeParameterVarianceInSuperinterface.WithArguments()(superInterface, func() string {
+						LiterateDiagnosticReporter_report(this.f_diagnosticReporter, WrongTypeParameterVarianceInSuperinterface.WithArguments()(superInterface, func() string {
 							if _v577 := typeParameter.Name(); _v577 != nil {
 								return *_v577
 							}
@@ -5641,7 +5643,7 @@ func (this *errorVerifierObj) _checkForWrongTypeParameterVarianceInSuperinterfac
 
 func (this *errorVerifierObj) _checkForWrongVariancePosition(variance Variance, typeParameter TypeParameterElementImpl, errorTarget SyntacticEntity) {
 	if !variance.GreaterThanOrEqual(typeParameter.Variance()) {
-		vReport(this.f_diagnosticReporter, WrongTypeParameterVariancePosition.WithArguments()(typeParameter.Variance().Keyword(), func() string {
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, WrongTypeParameterVariancePosition.WithArguments()(typeParameter.Variance().Keyword(), func() string {
 			if _v578 := typeParameter.Name(); _v578 != nil {
 				return *_v578
 			}
@@ -5666,7 +5668,7 @@ func (this *errorVerifierObj) _checkImplementsSuperClass(implementsClause Implem
 	for _, interfaceNode := range implementsClause.Interfaces().Slice() {
 		var type_ DartType = interfaceNode.Type()
 		if rtIs[InterfaceType](type_) && type_.(InterfaceType).Element().(InterfaceElement) == superElement {
-			vReport(this.f_diagnosticReporter, ImplementsSuperClass.WithArguments()(superElement).At(interfaceNode))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ImplementsSuperClass.WithArguments()(superElement).At(interfaceNode))
 		}
 	}
 }
@@ -5688,7 +5690,7 @@ func (this *errorVerifierObj) _checkImplementsSuperClassConstraint(onClause Mixi
 	for _, interfaceNode := range implementsClause.Interfaces().Slice() {
 		var type_ DartType = interfaceNode.Type()
 		if rtIs[InterfaceType](type_) && rtSetHas[Element](onElements, type_.(InterfaceType).Element().(InterfaceElement)) {
-			vReport(this.f_diagnosticReporter, ImplementsSuperClassConstraint.WithArguments()(type_.(InterfaceType).Element().(InterfaceElement)).At(interfaceNode))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ImplementsSuperClassConstraint.WithArguments()(type_.(InterfaceType).Element().(InterfaceElement)).At(interfaceNode))
 		}
 	}
 }
@@ -5760,7 +5762,7 @@ func (this *errorVerifierObj) _checkMixinsSuperClass(withClause WithClause) {
 	for _, mixinNode := range withClause.MixinTypes().Slice() {
 		var type_ DartType = mixinNode.Type()
 		if rtIs[InterfaceType](type_) && type_.(InterfaceType).Element().(InterfaceElement) == superElement {
-			vReport(this.f_diagnosticReporter, MixinsSuperClass.WithArguments()(superElement).At(mixinNode))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, MixinsSuperClass.WithArguments()(superElement).At(mixinNode))
 		}
 	}
 }
@@ -5777,22 +5779,22 @@ func (this *errorVerifierObj) _checkPrivateOptionalParameter(node FormalParamete
 	if !this.f__currentLibrary.FeatureSet().IsEnabled(feature) {
 		if rtIs[FieldFormalParameter](node) {
 			if feature.IsEnabledByDefault() {
-				vReport(this.f_diagnosticReporter, ExperimentNotEnabled.WithArguments()(rtStr(feature.ReleaseVersion()), feature.EnableString()).At(name))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ExperimentNotEnabled.WithArguments()(rtStr(feature.ReleaseVersion()), feature.EnableString()).At(name))
 			} else {
-				vReport(this.f_diagnosticReporter, ExperimentNotEnabledOffByDefault.WithArguments()(feature.EnableString()).At(name))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ExperimentNotEnabledOffByDefault.WithArguments()(feature.EnableString()).At(name))
 			}
 		} else {
-			vReport(this.f_diagnosticReporter, PrivateOptionalParameter.At(name))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, PrivateOptionalParameter.At(name))
 		}
 		return
 	}
 	var element FormalParameterElement = node.DeclaredFragment().Element().(FormalParameterElement)
 	if !(rtIs[FieldFormalParameterElementImpl](element)) {
-		vReport(this.f_diagnosticReporter, PrivateNamedNonFieldParameter.At(name))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, PrivateNamedNonFieldParameter.At(name))
 		return
 	}
 	if CorrespondingPublicName(name.Lexeme()) == nil {
-		vReport(this.f_diagnosticReporter, PrivateNamedParameterWithoutPublicName.At(name))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, PrivateNamedParameterWithoutPublicName.At(name))
 	}
 }
 
@@ -5819,7 +5821,7 @@ func (this *errorVerifierObj) _checkUseOfCovariantInParameters(node FormalParame
 		var parameter FormalParameter = parameters.OpIndex(i)
 		var keyword ASTToken = parameter.CovariantKeyword()
 		if keyword != nil {
-			vReport(this.f_diagnosticReporter, InvalidUseOfCovariant.At(keyword))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, InvalidUseOfCovariant.At(keyword))
 		}
 	}
 }
@@ -5866,7 +5868,7 @@ func (this *errorVerifierObj) _checkUseOfDefaultValuesInParameters(node FormalPa
 					}
 					return parameter
 				}()
-				vReport(this.f_diagnosticReporter, DefaultValueOnRequiredParameter.At(errorTarget))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, DefaultValueOnRequiredParameter.At(errorTarget))
 			}
 		} else if defaultValuesAreExpected && parameter.IsOptional() {
 			var parameterElement FormalParameterElement = parameter.DeclaredFragment().Element().(FormalParameterElement)
@@ -5881,10 +5883,10 @@ func (this *errorVerifierObj) _checkUseOfDefaultValuesInParameters(node FormalPa
 						return parameter
 					}()
 					if parameterElement.Metadata().HasRequired() {
-						vReport(this.f_diagnosticReporter, MissingDefaultValueForParameterWithAnnotation.At(errorTarget))
+						LiterateDiagnosticReporter_report(this.f_diagnosticReporter, MissingDefaultValueForParameterWithAnnotation.At(errorTarget))
 					} else {
 						if !this.self._isWildcardSuperFormalPositionalParameter(parameter) {
-							vReport(this.f_diagnosticReporter, (func() DiagnosticWithArguments[func(string) vLocatable] {
+							LiterateDiagnosticReporter_report(this.f_diagnosticReporter, (func() DiagnosticWithArguments[func(string) LocatableDiagnostic] {
 								if parameterElement.IsPositional() {
 									return MissingDefaultValueForParameterPositional
 								}
@@ -6062,7 +6064,7 @@ func (this *errorVerifierObj) _reportForMultipleCombinators(node NamespaceDirect
 	if len(combinators.Slice()) > 1 {
 		var offset int = combinators.BeginToken().Offset
 		var length int = combinators.EndToken().End() - offset
-		vReport(this.f_diagnosticReporter, MultipleCombinators.AtOffset(length, offset))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, MultipleCombinators.AtOffset(length, offset))
 	}
 }
 
@@ -6071,28 +6073,27 @@ func (this *errorVerifierObj) _reportMissingAwaitInTryBlock(node ReturnStatement
 }
 
 func (this *errorVerifierObj) _reportUnawaitedReturnInTryBlock(token ASTToken) Diagnostic {
-	vReport(this.f_diagnosticReporter, UnawaitedReturnInTryBlock.At(token))
-	return
+	return LiterateDiagnosticReporter_report(this.f_diagnosticReporter, UnawaitedReturnInTryBlock.At(token))
 }
 
 func (this *errorVerifierObj) _validateConstructorBodyAllowed(body FunctionBody, constKeyword ASTToken, element ConstructorElement, externalKeyword ASTToken, isPrimary bool, isRedirecting bool) {
 	if element.IsFactory() {
 		if externalKeyword != nil {
 			if rtIs[BlockFunctionBody](body) {
-				vReport(this.f_diagnosticReporter, ExternalFactoryWithBody.At(body.(BlockFunctionBody).Block().LeftBracket()))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ExternalFactoryWithBody.At(body.(BlockFunctionBody).Block().LeftBracket()))
 			} else if rtIs[ExpressionFunctionBody](body) {
-				vReport(this.f_diagnosticReporter, ExternalFactoryWithBody.At(body.(ExpressionFunctionBody).FunctionDefinition()))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ExternalFactoryWithBody.At(body.(ExpressionFunctionBody).FunctionDefinition()))
 			}
 		} else if constKeyword != nil && !isRedirecting {
-			vReport(this.f_diagnosticReporter, ConstFactory.At(constKeyword))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ConstFactory.At(constKeyword))
 		}
 	} else {
 		this.self._checkForExternalMethodWithBody(body, externalKeyword)
 		if isRedirecting {
 			if rtIs[BlockFunctionBody](body) {
-				vReport(this.f_diagnosticReporter, RedirectingConstructorWithBody.At(body.(BlockFunctionBody).Block().LeftBracket()))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, RedirectingConstructorWithBody.At(body.(BlockFunctionBody).Block().LeftBracket()))
 			} else if rtIs[ExpressionFunctionBody](body) {
-				vReport(this.f_diagnosticReporter, RedirectingConstructorWithBody.At(body.(ExpressionFunctionBody).FunctionDefinition()))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, RedirectingConstructorWithBody.At(body.(ExpressionFunctionBody).FunctionDefinition()))
 			}
 		}
 		if element.IsConst() {
@@ -6103,7 +6104,7 @@ func (this *errorVerifierObj) _validateConstructorBodyAllowed(body FunctionBody,
 					}
 					return ConstConstructorWithBody
 				}()
-				vReport(this.f_diagnosticReporter, error_.At(body.(BlockFunctionBody).Block().LeftBracket()))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, error_.At(body.(BlockFunctionBody).Block().LeftBracket()))
 			} else if rtIs[ExpressionFunctionBody](body) {
 				var error_ DiagnosticWithoutArguments = func() DiagnosticWithoutArguments {
 					if isPrimary {
@@ -6111,10 +6112,10 @@ func (this *errorVerifierObj) _validateConstructorBodyAllowed(body FunctionBody,
 					}
 					return ConstConstructorWithBody
 				}()
-				vReport(this.f_diagnosticReporter, error_.At(body.(ExpressionFunctionBody).FunctionDefinition()))
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, error_.At(body.(ExpressionFunctionBody).FunctionDefinition()))
 			}
 		} else if isPrimary && rtIs[ExpressionFunctionBody](body) {
-			vReport(this.f_diagnosticReporter, PrimaryConstructorBodyWithExpressionBody.At(body.(ExpressionFunctionBody).FunctionDefinition()))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, PrimaryConstructorBodyWithExpressionBody.At(body.(ExpressionFunctionBody).FunctionDefinition()))
 		}
 	}
 }
@@ -6419,7 +6420,7 @@ func (this _NullAwareKind) CanParticipateInShortCircuiting() bool {
 	return nullAwareKindTable[this].f_canParticipateInShortCircuiting
 }
 
-func (this _NullAwareKind) vLocatable(becauseOfShortCircuiting bool) vLocatable {
+func (this _NullAwareKind) LocatableDiagnostic(becauseOfShortCircuiting bool) LocatableDiagnostic {
 	var operator string
 	var replacement string
 	switch this {
@@ -6444,7 +6445,7 @@ func (this _NullAwareKind) vLocatable(becauseOfShortCircuiting bool) vLocatable 
 		operator = "?..."
 		replacement = "..."
 	}
-	return (func() DiagnosticWithArguments[func(string, string) vLocatable] {
+	return (func() DiagnosticWithArguments[func(string, string) LocatableDiagnostic] {
 		if becauseOfShortCircuiting {
 			return InvalidNullAwareOperatorAfterShortCircuit
 		}
@@ -6455,24 +6456,24 @@ func (this _NullAwareKind) vLocatable(becauseOfShortCircuiting bool) vLocatable 
 type _UninstantiatedBoundChecker interface {
 	RecursiveAstVisitor
 	VisitNamedType(node ASTNamedType)
-	_diagnosticReporter() vReporter
+	_diagnosticReporter() DiagnosticReporter
 	is__UninstantiatedBoundChecker()
 }
 type _uninstantiatedBoundCheckerObj struct {
 	self                  _UninstantiatedBoundChecker
-	f__diagnosticReporter vReporter
+	f__diagnosticReporter DiagnosticReporter
 }
 
 func (this *_uninstantiatedBoundCheckerObj) is__UninstantiatedBoundChecker() {}
-func (this *_uninstantiatedBoundCheckerObj) _diagnosticReporter() vReporter {
+func (this *_uninstantiatedBoundCheckerObj) _diagnosticReporter() DiagnosticReporter {
 	return this.f__diagnosticReporter
 }
-func init__UninstantiatedBoundChecker(this *_uninstantiatedBoundCheckerObj, self _UninstantiatedBoundChecker, diagnosticReporter vReporter) {
+func init__UninstantiatedBoundChecker(this *_uninstantiatedBoundCheckerObj, self _UninstantiatedBoundChecker, diagnosticReporter DiagnosticReporter) {
 	this.self = self
 	this.f__diagnosticReporter = diagnosticReporter
 }
 
-func new_UninstantiatedBoundChecker(diagnosticReporter vReporter) _UninstantiatedBoundChecker {
+func new_UninstantiatedBoundChecker(diagnosticReporter DiagnosticReporter) _UninstantiatedBoundChecker {
 	o := &_uninstantiatedBoundCheckerObj{}
 	init__UninstantiatedBoundChecker(o, o, diagnosticReporter)
 	return o
@@ -6486,6 +6487,6 @@ func (this *_uninstantiatedBoundCheckerObj) VisitNamedType(node ASTNamedType) {
 	}
 	var element Element = node.Element()
 	if rtIs[TypeParameterizedElement](element) && !element.(TypeParameterizedElement).IsSimplyBounded() {
-		vReport(this.f__diagnosticReporter, NotInstantiatedBound.At(node))
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, NotInstantiatedBound.At(node))
 	}
 }

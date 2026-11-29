@@ -17,7 +17,7 @@ type LiteralElementVerifier interface {
 	_verifySpreadForMap(isNullAware bool, expression ASTExpression)
 	TypeProvider() TypeProvider
 	TypeSystem() TypeSystemImpl
-	_diagnosticReporter() vReporter
+	_diagnosticReporter() DiagnosticReporter
 	FeatureSet() FeatureSet
 	_errorVerifier() ErrorVerifier
 	ForList() bool
@@ -33,7 +33,7 @@ type literalElementVerifierObj struct {
 	self                  LiteralElementVerifier
 	f_typeProvider        TypeProvider
 	f_typeSystem          TypeSystemImpl
-	f__diagnosticReporter vReporter
+	f__diagnosticReporter DiagnosticReporter
 	f_featureSet          FeatureSet
 	f__errorVerifier      ErrorVerifier
 	f_forList             bool
@@ -47,7 +47,7 @@ type literalElementVerifierObj struct {
 func (this *literalElementVerifierObj) is_LiteralElementVerifier() {}
 func (this *literalElementVerifierObj) TypeProvider() TypeProvider { return this.f_typeProvider }
 func (this *literalElementVerifierObj) TypeSystem() TypeSystemImpl { return this.f_typeSystem }
-func (this *literalElementVerifierObj) _diagnosticReporter() vReporter {
+func (this *literalElementVerifierObj) _diagnosticReporter() DiagnosticReporter {
 	return this.f__diagnosticReporter
 }
 func (this *literalElementVerifierObj) FeatureSet() FeatureSet        { return this.f_featureSet }
@@ -58,7 +58,7 @@ func (this *literalElementVerifierObj) ElementType() TypeImpl         { return t
 func (this *literalElementVerifierObj) ForMap() bool                  { return this.f_forMap }
 func (this *literalElementVerifierObj) MapKeyType() TypeImpl          { return this.f_mapKeyType }
 func (this *literalElementVerifierObj) MapValueType() TypeImpl        { return this.f_mapValueType }
-func init_LiteralElementVerifier(this *literalElementVerifierObj, self LiteralElementVerifier, typeProvider TypeProvider, typeSystem TypeSystemImpl, diagnosticReporter vReporter, errorVerifier ErrorVerifier, elementType TypeImpl, featureSet FeatureSet, forList bool, forMap bool, forSet bool, mapKeyType TypeImpl, mapValueType TypeImpl) {
+func init_LiteralElementVerifier(this *literalElementVerifierObj, self LiteralElementVerifier, typeProvider TypeProvider, typeSystem TypeSystemImpl, diagnosticReporter DiagnosticReporter, errorVerifier ErrorVerifier, elementType TypeImpl, featureSet FeatureSet, forList bool, forMap bool, forSet bool, mapKeyType TypeImpl, mapValueType TypeImpl) {
 	this.self = self
 	this.f_typeProvider = typeProvider
 	this.f_typeSystem = typeSystem
@@ -73,7 +73,7 @@ func init_LiteralElementVerifier(this *literalElementVerifierObj, self LiteralEl
 	this.f_mapValueType = mapValueType
 }
 
-func NewLiteralElementVerifier(typeProvider TypeProvider, typeSystem TypeSystemImpl, diagnosticReporter vReporter, errorVerifier ErrorVerifier, elementType TypeImpl, featureSet FeatureSet, forList bool, forMap bool, forSet bool, mapKeyType TypeImpl, mapValueType TypeImpl) LiteralElementVerifier {
+func NewLiteralElementVerifier(typeProvider TypeProvider, typeSystem TypeSystemImpl, diagnosticReporter DiagnosticReporter, errorVerifier ErrorVerifier, elementType TypeImpl, featureSet FeatureSet, forList bool, forMap bool, forSet bool, mapKeyType TypeImpl, mapValueType TypeImpl) LiteralElementVerifier {
 	o := &literalElementVerifierObj{}
 	init_LiteralElementVerifier(o, o, typeProvider, typeSystem, diagnosticReporter, errorVerifier, elementType, featureSet, forList, forMap, forSet, mapKeyType, mapValueType)
 	return o
@@ -91,7 +91,7 @@ func (this *literalElementVerifierObj) _checkAssignableToElementType(type_ TypeI
 	var elementType TypeImpl = this.self.ElementType()
 	if !this.f_typeSystem.IsAssignableTo(type_, elementType, this.self._strictCasts()) {
 		var assignableWhenNullable bool = this.f_typeSystem.IsAssignableTo(type_, this.f_typeSystem.MakeNullable(elementType), this.self._strictCasts())
-		var errorCode DiagnosticWithArguments[func(DartType, DartType) vLocatable] = func() DiagnosticWithArguments[func(DartType, DartType) vLocatable] {
+		var errorCode DiagnosticWithArguments[func(any, any) LocatableDiagnostic] = func() DiagnosticWithArguments[func(any, any) LocatableDiagnostic] {
 			_s265 := Rec_AssignableWhenNullable_bool_ForList_bool{ForList: this.f_forList, AssignableWhenNullable: assignableWhenNullable}
 			_ = _s265
 			switch {
@@ -106,7 +106,7 @@ func (this *literalElementVerifierObj) _checkAssignableToElementType(type_ TypeI
 			}
 			panic("unreachable")
 		}()
-		vReport(this.f__diagnosticReporter, errorCode.WithArguments()(type_, elementType).At(errorNode))
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, errorCode.WithArguments()(type_, elementType).At(errorNode))
 	}
 }
 
@@ -122,7 +122,7 @@ func (this *literalElementVerifierObj) _verifyElement(element CollectionElementI
 				}
 				this.self._checkAssignableToElementType(ExpressionImplExtension_typeOrThrow(element.(ASTExpressionImpl)), element.(ASTExpressionImpl))
 			} else {
-				vReport(this.f__diagnosticReporter, ExpressionInMap.At(element.(ASTExpressionImpl)))
+				LiterateDiagnosticReporter_report(this.f__diagnosticReporter, ExpressionInMap.At(element.(ASTExpressionImpl)))
 			}
 		case rtIs[ForElementImpl](_s266):
 			this.self._verifyElement(element.(ForElementImpl).Body().(CollectionElementImpl))
@@ -133,7 +133,7 @@ func (this *literalElementVerifierObj) _verifyElement(element CollectionElementI
 			if this.f_forMap {
 				this.self._verifyMapLiteralEntry(element.(MapLiteralEntryImpl))
 			} else {
-				vReport(this.f__diagnosticReporter, MapEntryNotInMap.At(element.(MapLiteralEntryImpl)))
+				LiterateDiagnosticReporter_report(this.f__diagnosticReporter, MapEntryNotInMap.At(element.(MapLiteralEntryImpl)))
 			}
 		case rtIs[SpreadElementImpl](_s266):
 			var isNullAware bool = element.(SpreadElementImpl).IsNullAware()
@@ -152,7 +152,7 @@ func (this *literalElementVerifierObj) _verifyElement(element CollectionElementI
 				}
 				this.self._checkAssignableToElementType(this.f_typeSystem.PromoteToNonNull(valueType).(TypeImpl), element.(NullAwareElementImpl))
 			} else {
-				vReport(this.f__diagnosticReporter, ExpressionInMap.At(element.(NullAwareElementImpl)))
+				LiterateDiagnosticReporter_report(this.f__diagnosticReporter, ExpressionInMap.At(element.(NullAwareElementImpl)))
 			}
 		case _s266 == nil:
 			break
@@ -184,9 +184,9 @@ func (this *literalElementVerifierObj) _verifyMapLiteralEntry(entry MapLiteralEn
 	}
 	if !this.f_typeSystem.IsAssignableTo(keyType, mapKeyType, this.self._strictCasts()) {
 		if entry.KeyQuestion() == nil && this.f_typeSystem.IsAssignableTo(keyType, this.f_typeSystem.MakeNullable(mapKeyType), this.self._strictCasts()) {
-			vReport(this.f__diagnosticReporter, MapKeyTypeNotAssignableNullability.WithArguments()(keyType, mapKeyType).At(entry.Key()))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, MapKeyTypeNotAssignableNullability.WithArguments()(keyType, mapKeyType).At(entry.Key()))
 		} else {
-			vReport(this.f__diagnosticReporter, MapKeyTypeNotAssignable.WithArguments()(keyType, mapKeyType).At(entry.Key()))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, MapKeyTypeNotAssignable.WithArguments()(keyType, mapKeyType).At(entry.Key()))
 		}
 	}
 	if entry.ValueQuestion() != nil {
@@ -194,9 +194,9 @@ func (this *literalElementVerifierObj) _verifyMapLiteralEntry(entry MapLiteralEn
 	}
 	if !this.f_typeSystem.IsAssignableTo(valueType, mapValueType, this.self._strictCasts()) {
 		if entry.ValueQuestion() == nil && this.f_typeSystem.IsAssignableTo(valueType, this.f_typeSystem.MakeNullable(mapValueType), this.self._strictCasts()) {
-			vReport(this.f__diagnosticReporter, MapValueTypeNotAssignableNullability.WithArguments()(valueType, mapValueType).At(entry.Value()))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, MapValueTypeNotAssignableNullability.WithArguments()(valueType, mapValueType).At(entry.Value()))
 		} else {
-			vReport(this.f__diagnosticReporter, MapValueTypeNotAssignable.WithArguments()(valueType, mapValueType).At(entry.Value()))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, MapValueTypeNotAssignable.WithArguments()(valueType, mapValueType).At(entry.Value()))
 		}
 	}
 }
@@ -205,7 +205,7 @@ func (this *literalElementVerifierObj) _verifySpreadForListOrSet(isNullAware boo
 	var expressionType TypeImpl = ExpressionExtension_typeOrThrow(expression)
 	if rtIs[DynamicType](expressionType) {
 		if this.f__errorVerifier.StrictCasts() {
-			vReport(this.f__diagnosticReporter, NotIterableSpread.At(expression))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, NotIterableSpread.At(expression))
 		}
 		return
 	}
@@ -216,18 +216,18 @@ func (this *literalElementVerifierObj) _verifySpreadForListOrSet(isNullAware boo
 		if isNullAware {
 			return
 		}
-		vReport(this.f__diagnosticReporter, NotNullAwareNullSpread.At(expression))
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, NotNullAwareNullSpread.At(expression))
 		return
 	}
 	var iterableType InterfaceTypeImpl = rtAsNil[InterfaceTypeImpl](expressionType.AsInstanceOf(this.f_typeProvider.IterableElement()))
 	if iterableType == nil {
-		vReport(this.f__diagnosticReporter, NotIterableSpread.At(expression))
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, NotIterableSpread.At(expression))
 		return
 	}
 	var iterableElementType TypeImpl = any(iterableType.TypeArguments()[0]).(TypeImpl)
 	var elementType TypeImpl = this.self.ElementType()
 	if !this.f_typeSystem.IsAssignableTo(iterableElementType, elementType, this.self._strictCasts()) {
-		var errorCode DiagnosticWithArguments[func(DartType, DartType) vLocatable] = func() DiagnosticWithArguments[func(DartType, DartType) vLocatable] {
+		var errorCode DiagnosticWithArguments[func(any, any) LocatableDiagnostic] = func() DiagnosticWithArguments[func(any, any) LocatableDiagnostic] {
 			if this.f_forList {
 				return ListElementTypeNotAssignable
 			}
@@ -235,7 +235,7 @@ func (this *literalElementVerifierObj) _verifySpreadForListOrSet(isNullAware boo
 		}()
 		var implicitCallMethod InternalMethodElement = this.f__errorVerifier.GetImplicitCallMethod(iterableElementType, elementType, expression)
 		if implicitCallMethod == nil {
-			vReport(this.f__diagnosticReporter, errorCode.WithArguments()(iterableElementType, elementType).At(expression))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, errorCode.WithArguments()(iterableElementType, elementType).At(expression))
 		} else {
 			var tearoffType FunctionTypeImpl = implicitCallMethod.Type().(FunctionTypeImpl)
 			if this.f_featureSet.IsEnabled(Feature_constructor_tearoffs) {
@@ -245,7 +245,7 @@ func (this *literalElementVerifierObj) _verifySpreadForListOrSet(isNullAware boo
 				}
 			}
 			if !this.f_typeSystem.IsAssignableTo(tearoffType, elementType, this.self._strictCasts()) {
-				vReport(this.f__diagnosticReporter, errorCode.WithArguments()(iterableElementType, elementType).At(expression))
+				LiterateDiagnosticReporter_report(this.f__diagnosticReporter, errorCode.WithArguments()(iterableElementType, elementType).At(expression))
 			}
 		}
 	}
@@ -255,7 +255,7 @@ func (this *literalElementVerifierObj) _verifySpreadForMap(isNullAware bool, exp
 	var expressionType TypeImpl = ExpressionExtension_typeOrThrow(expression)
 	if rtIs[DynamicType](expressionType) {
 		if this.f__errorVerifier.StrictCasts() {
-			vReport(this.f__diagnosticReporter, NotMapSpread.At(expression))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, NotMapSpread.At(expression))
 		}
 		return
 	}
@@ -266,22 +266,22 @@ func (this *literalElementVerifierObj) _verifySpreadForMap(isNullAware bool, exp
 		if isNullAware {
 			return
 		}
-		vReport(this.f__diagnosticReporter, NotNullAwareNullSpread.At(expression))
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, NotNullAwareNullSpread.At(expression))
 		return
 	}
 	var mapType InterfaceTypeImpl = rtAsNil[InterfaceTypeImpl](expressionType.AsInstanceOf(this.f_typeProvider.MapElement()))
 	if mapType == nil {
-		vReport(this.f__diagnosticReporter, NotMapSpread.At(expression))
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, NotMapSpread.At(expression))
 		return
 	}
 	var keyType TypeImpl = any(mapType.TypeArguments()[0]).(TypeImpl)
 	var mapKeyType TypeImpl = this.self.MapKeyType()
 	if !this.f_typeSystem.IsAssignableTo(keyType, mapKeyType, this.self._strictCasts()) {
-		vReport(this.f__diagnosticReporter, MapKeyTypeNotAssignable.WithArguments()(keyType, mapKeyType).At(expression))
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, MapKeyTypeNotAssignable.WithArguments()(keyType, mapKeyType).At(expression))
 	}
 	var valueType TypeImpl = any(mapType.TypeArguments()[1]).(TypeImpl)
 	var mapValueType TypeImpl = this.self.MapValueType()
 	if !this.f_typeSystem.IsAssignableTo(valueType, mapValueType, this.self._strictCasts()) {
-		vReport(this.f__diagnosticReporter, MapValueTypeNotAssignable.WithArguments()(valueType, mapValueType).At(expression))
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, MapValueTypeNotAssignable.WithArguments()(valueType, mapValueType).At(expression))
 	}
 }

@@ -47,7 +47,7 @@ type FileState = any
 type FileAnalysis interface {
 	Unit() CompilationUnitImpl
 	Fragment() LibraryFragmentImpl
-	DiagnosticReporter() vReporter
+	DiagnosticReporter() DiagnosticReporter
 	ImportsTracking() ImportsTracking
 }
 
@@ -109,7 +109,7 @@ func Element2Extension_diagnosticRange(e Element, source Source) SourceRange {
 }
 
 // InternalExecutableElementExtension_diagnosticMessage points a context message at the first fragment.
-func InternalExecutableElementExtension_diagnosticMessage(e InternalExecutableElement, message string, url *string) vMessage {
+func InternalExecutableElementExtension_diagnosticMessage(e InternalExecutableElement, message string, url *string) DiagnosticMessage {
 	loc := e.NonSynthetic().BaseElement().(ElementImpl).FirstFragmentLocation()
 	offset, length := -1, 0
 	if o := loc.NameOffset(); o != nil {
@@ -118,11 +118,11 @@ func InternalExecutableElementExtension_diagnosticMessage(e InternalExecutableEl
 	if n := loc.Name(); n != nil {
 		length = len(*n)
 	}
-	return vMessage{FilePath: loc.LibraryFragment().Source().FullName(), Message: message, Offset: offset, Length: length, URL: url}
+	return DiagnosticMessage{FilePath: loc.LibraryFragment().Source().FullName(), Message: message, Offset: offset, Length: length, URL: url}
 }
 
 // FragmentImplExtension_contextMessageAt is a context message at the fragment's name; nil without one.
-func FragmentImplExtension_contextMessageAt(f FragmentImpl, message string) *vMessage {
+func FragmentImplExtension_contextMessageAt(f FragmentImpl, message string) *DiagnosticMessage {
 	lf := f.LibraryFragment()
 	if lf == nil {
 		return nil
@@ -150,7 +150,7 @@ func FragmentImplExtension_contextMessageAt(f FragmentImpl, message string) *vMe
 	if offset == nil || length == nil {
 		return nil
 	}
-	return &vMessage{FilePath: lf.Source().FullName(), Message: message, Offset: *offset, Length: *length}
+	return &DiagnosticMessage{FilePath: lf.Source().FullName(), Message: message, Offset: *offset, Length: *length}
 }
 
 // FormatList is format_list from _fe_analyzer_shared: {0} placeholders filled from the list.
@@ -178,7 +178,7 @@ func FormatList(pattern string, arguments []any) string {
 func StripSeparators(s string) string { return strings.ReplaceAll(s, "_", "") }
 
 // Todo_forKind is Todo.forKind: the code of a TODO comment kind.
-func Todo_forKind(kind string) vCodeArgs[func(string) vLocatable] {
+func Todo_forKind(kind string) DiagnosticWithArguments[func(string) LocatableDiagnostic] {
 	switch kind {
 	case "FIXME":
 		return Fixme

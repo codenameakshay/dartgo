@@ -22,13 +22,13 @@ type TypeArgumentsVerifier interface {
 	_checkForRawTypeName(node ASTNamedType)
 	_checkForTypeArgumentNotMatchingBounds(namedType NamedTypeImpl)
 	_checkInvocationTypeArguments(typeArgumentList []TypeAnnotation, genericType DartType, instantiatedType DartType)
-	_checkTypeArgumentConst(typeAnnotation TypeAnnotation, diagnosticCode DiagnosticWithArguments[func(string) vLocatable])
-	_checkTypeArgumentCount(typeArguments TypeArgumentList, expectedCount int, code DiagnosticWithArguments[func(int) vLocatable])
+	_checkTypeArgumentConst(typeAnnotation TypeAnnotation, diagnosticCode DiagnosticWithArguments[func(string) LocatableDiagnostic])
+	_checkTypeArgumentCount(typeArguments TypeArgumentList, expectedCount int, code DiagnosticWithArguments[func(int) LocatableDiagnostic])
 	_isMissingTypeArguments(node ASTAstNode, type_ DartType, element Element) bool
 	_shouldAllowSuperBoundedTypes(namedType ASTNamedType) bool
 	_options() AnalysisOptions
 	_libraryElement() LibraryElement
-	_diagnosticReporter() vReporter
+	_diagnosticReporter() DiagnosticReporter
 	_typeSystem() TypeSystemImpl
 	is_TypeArgumentsVerifier()
 }
@@ -36,23 +36,23 @@ type typeArgumentsVerifierObj struct {
 	self                  TypeArgumentsVerifier
 	f__options            AnalysisOptions
 	f__libraryElement     LibraryElement
-	f__diagnosticReporter vReporter
+	f__diagnosticReporter DiagnosticReporter
 }
 
 func (this *typeArgumentsVerifierObj) is_TypeArgumentsVerifier()       {}
 func (this *typeArgumentsVerifierObj) _options() AnalysisOptions       { return this.f__options }
 func (this *typeArgumentsVerifierObj) _libraryElement() LibraryElement { return this.f__libraryElement }
-func (this *typeArgumentsVerifierObj) _diagnosticReporter() vReporter {
+func (this *typeArgumentsVerifierObj) _diagnosticReporter() DiagnosticReporter {
 	return this.f__diagnosticReporter
 }
-func init_TypeArgumentsVerifier(this *typeArgumentsVerifierObj, self TypeArgumentsVerifier, options AnalysisOptions, libraryElement LibraryElement, diagnosticReporter vReporter) {
+func init_TypeArgumentsVerifier(this *typeArgumentsVerifierObj, self TypeArgumentsVerifier, options AnalysisOptions, libraryElement LibraryElement, diagnosticReporter DiagnosticReporter) {
 	this.self = self
 	this.f__options = options
 	this.f__libraryElement = libraryElement
 	this.f__diagnosticReporter = diagnosticReporter
 }
 
-func NewTypeArgumentsVerifier(options AnalysisOptions, libraryElement LibraryElement, diagnosticReporter vReporter) TypeArgumentsVerifier {
+func NewTypeArgumentsVerifier(options AnalysisOptions, libraryElement LibraryElement, diagnosticReporter DiagnosticReporter) TypeArgumentsVerifier {
 	o := &typeArgumentsVerifierObj{}
 	init_TypeArgumentsVerifier(o, o, options, libraryElement, diagnosticReporter)
 	return o
@@ -118,7 +118,7 @@ func (this *typeArgumentsVerifierObj) CheckConstructorReference(node Constructor
 				}
 				return node
 			}()
-			vReport(this.f__diagnosticReporter, TypeArgumentNotMatchingBounds.WithArguments()(bound, typeArgument, (*typeParameter.Name())).At(errorNode))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, TypeArgumentNotMatchingBounds.WithArguments()(bound, typeArgument, (*typeParameter.Name())).At(errorNode))
 		}
 	}
 }
@@ -148,7 +148,7 @@ func (this *typeArgumentsVerifierObj) CheckEnumConstantDeclaration(node EnumCons
 		return nil
 	}()
 	if typeArgumentList != nil && typeArgumentNodes != nil && typeArgumentNodes.Length() != len(typeParameters) {
-		vReport(this.f__diagnosticReporter, WrongNumberOfTypeArgumentsEnum.WithArguments()(typeArgumentNodes.Length(), len(typeParameters)).At(typeArgumentList))
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, WrongNumberOfTypeArgumentsEnum.WithArguments()(typeArgumentNodes.Length(), len(typeParameters)).At(typeArgumentList))
 	}
 	if len(typeParameters) == 0 {
 		return
@@ -175,7 +175,7 @@ func (this *typeArgumentsVerifierObj) CheckEnumConstantDeclaration(node EnumCons
 				}
 				return node.Name()
 			}()
-			vReport(this.f__diagnosticReporter, TypeArgumentNotMatchingBounds.WithArguments()(bound, typeArgument, (*typeParameter.Name())).At(errorTarget))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, TypeArgumentNotMatchingBounds.WithArguments()(bound, typeArgument, (*typeParameter.Name())).At(errorTarget))
 		}
 	}
 }
@@ -287,7 +287,7 @@ func (this *typeArgumentsVerifierObj) _checkForRawTypeName(node ASTNamedType) {
 		var unwrappedParent ASTAstNode = parentEscapingTypeArguments(node)
 		if rtIs[AsExpression](unwrappedParent) || rtIs[CastPattern](unwrappedParent) || rtIs[IsExpression](unwrappedParent) || rtIs[ObjectPattern](unwrappedParent) || rtIs[TypeLiteral](unwrappedParent) {
 		} else {
-			vReport(this.f__diagnosticReporter, StrictRawType.WithArguments()(type_).At(node))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, StrictRawType.WithArguments()(type_).At(node))
 		}
 	}
 }
@@ -329,7 +329,7 @@ func (this *typeArgumentsVerifierObj) _checkForTypeArgumentNotMatchingBounds(nam
 		var typeArgument TypeImpl = typeArguments[i]
 		if rtIs[FunctionTypeImpl](typeArgument) && (len(typeArgument.(FunctionTypeImpl).TypeParameters()) > 0) {
 			if !this.f__libraryElement.FeatureSet().IsEnabled(Feature_generic_metadata) {
-				vReport(this.f__diagnosticReporter, GenericFunctionTypeCannotBeTypeArgument.At(TypeArgumentsVerifier__typeArgumentErrorNode(namedType, i)))
+				LiterateDiagnosticReporter_report(this.f__diagnosticReporter, GenericFunctionTypeCannotBeTypeArgument.At(TypeArgumentsVerifier__typeArgumentErrorNode(namedType, i)))
 				continue
 			}
 		}
@@ -348,9 +348,9 @@ func (this *typeArgumentsVerifierObj) _checkForTypeArgumentNotMatchingBounds(nam
 	if issues == nil {
 		return
 	}
-	var buildContextMessages func(invertedTypeArguments []DartType) []vMessage
-	buildContextMessages = func(invertedTypeArguments []DartType) []vMessage {
-		var messages []vMessage = []vMessage{}
+	var buildContextMessages func(invertedTypeArguments []DartType) []DiagnosticMessage
+	buildContextMessages = func(invertedTypeArguments []DartType) []DiagnosticMessage {
+		var messages []DiagnosticMessage = []DiagnosticMessage{}
 		var addMessage func(message string)
 		addMessage = func(message string) {
 			messages = append(messages, NewDiagnosticMessageImpl(this.f__diagnosticReporter.Source().FullName(), namedType.Length(), message, namedType.Offset(), nil))
@@ -376,7 +376,7 @@ func (this *typeArgumentsVerifierObj) _checkForTypeArgumentNotMatchingBounds(nam
 	_ = buildContextMessages
 	if !this.self._shouldAllowSuperBoundedTypes(namedType) {
 		for _, issue := range issues {
-			vReport(this.f__diagnosticReporter, TypeArgumentNotMatchingBounds.WithArguments()(issue.ParameterBound(), issue.Argument(), issue.ParameterName()).WithContextMessages(buildContextMessages(nil)).At(TypeArgumentsVerifier__typeArgumentErrorNode(namedType, issue.Index())))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, TypeArgumentNotMatchingBounds.WithArguments()(issue.ParameterBound(), issue.Argument(), issue.ParameterName()).WithContextMessages(buildContextMessages(nil)).At(TypeArgumentsVerifier__typeArgumentErrorNode(namedType, issue.Index())))
 		}
 		return
 	}
@@ -404,7 +404,7 @@ func (this *typeArgumentsVerifierObj) _checkForTypeArgumentNotMatchingBounds(nam
 		}
 		bound = invertedSubstitution.SubstituteType(bound, false)
 		if !this.self._typeSystem().IsSubtypeOf(typeArgument, bound) {
-			vReport(this.f__diagnosticReporter, TypeArgumentNotMatchingBounds.WithArguments()(bound, typeArgument, (*typeParameterName)).WithContextMessages(buildContextMessages(rtConvSlice[DartType, TypeImpl](invertedTypeArguments))).At(TypeArgumentsVerifier__typeArgumentErrorNode(namedType, i)))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, TypeArgumentNotMatchingBounds.WithArguments()(bound, typeArgument, (*typeParameterName)).WithContextMessages(buildContextMessages(rtConvSlice[DartType, TypeImpl](invertedTypeArguments))).At(TypeArgumentsVerifier__typeArgumentErrorNode(namedType, i)))
 		}
 	}
 }
@@ -427,7 +427,7 @@ func (this *typeArgumentsVerifierObj) _checkInvocationTypeArguments(typeArgument
 		var argType TypeImpl = typeArgs[i]
 		if rtIs[FunctionTypeImpl](argType) && (len(argType.(FunctionTypeImpl).TypeParameters()) > 0) {
 			if !this.f__libraryElement.FeatureSet().IsEnabled(Feature_generic_metadata) {
-				vReport(this.f__diagnosticReporter, GenericFunctionTypeCannotBeTypeArgument.At(typeArgumentList[i]))
+				LiterateDiagnosticReporter_report(this.f__diagnosticReporter, GenericFunctionTypeCannotBeTypeArgument.At(typeArgumentList[i]))
 				continue
 			}
 		}
@@ -443,19 +443,19 @@ func (this *typeArgumentsVerifierObj) _checkInvocationTypeArguments(typeArgument
 		var substitution MapSubstitution = Substitution_fromPairs2(fnTypeParams, rtConvSlice[DartType, TypeImpl](typeArgs))
 		var bound TypeImpl = substitution.SubstituteType(rawBound, false)
 		if !this.self._typeSystem().IsSubtypeOf(argType, bound) {
-			vReport(this.f__diagnosticReporter, TypeArgumentNotMatchingBounds.WithArguments()(bound, argType, (*fnTypeParamName)).At(typeArgumentList[i]))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, TypeArgumentNotMatchingBounds.WithArguments()(bound, argType, (*fnTypeParamName)).At(typeArgumentList[i]))
 		}
 	}
 }
 
-func (this *typeArgumentsVerifierObj) _checkTypeArgumentConst(typeAnnotation TypeAnnotation, diagnosticCode DiagnosticWithArguments[func(string) vLocatable]) {
+func (this *typeArgumentsVerifierObj) _checkTypeArgumentConst(typeAnnotation TypeAnnotation, diagnosticCode DiagnosticWithArguments[func(string) LocatableDiagnostic]) {
 	switch tsv := any(typeAnnotation).(type) {
 	case ASTNamedType:
 		_ = tsv
 		var type_ DartType = tsv.Type()
 		var typeArguments TypeArgumentList = tsv.TypeArguments()
 		if rtIs[TypeParameterType](type_) {
-			vReport(this.f__diagnosticReporter, diagnosticCode.WithArguments()(typeAnnotation.(ASTNamedType).Name().Lexeme()).At(typeAnnotation.(ASTNamedType)))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, diagnosticCode.WithArguments()(typeAnnotation.(ASTNamedType).Name().Lexeme()).At(typeAnnotation.(ASTNamedType)))
 		} else if typeArguments != nil {
 			for _, argument := range typeArguments.Arguments().Slice() {
 				this.self._checkTypeArgumentConst(argument, diagnosticCode)
@@ -476,7 +476,7 @@ func (this *typeArgumentsVerifierObj) _checkTypeArgumentConst(typeAnnotation Typ
 						_ = _s331
 						if rtIs[TypeParameterType](_s331.Type()) {
 							var type_ TypeParameterType = _s331.Type().(TypeParameterType)
-							vReport(this.f__diagnosticReporter, diagnosticCode.WithArguments()(type_.GetDisplayString(true)).At(typeAnnotation))
+							LiterateDiagnosticReporter_report(this.f__diagnosticReporter, diagnosticCode.WithArguments()(type_.GetDisplayString(true)).At(typeAnnotation))
 						} else {
 							this.self._checkTypeArgumentConst(typeAnnotation, diagnosticCode)
 						}
@@ -490,7 +490,7 @@ func (this *typeArgumentsVerifierObj) _checkTypeArgumentConst(typeAnnotation Typ
 			if rtIs[TypeAnnotation](_s332) {
 				var type_ DartType = _s332.Type()
 				if rtIs[TypeParameterType](type_) {
-					vReport(this.f__diagnosticReporter, diagnosticCode.WithArguments()(type_.(TypeParameterType).GetDisplayString(true)).At(returnType))
+					LiterateDiagnosticReporter_report(this.f__diagnosticReporter, diagnosticCode.WithArguments()(type_.(TypeParameterType).GetDisplayString(true)).At(returnType))
 				} else {
 					this.self._checkTypeArgumentConst(returnType, diagnosticCode)
 				}
@@ -506,7 +506,7 @@ func (this *typeArgumentsVerifierObj) _checkTypeArgumentConst(typeAnnotation Typ
 				_ = _s333
 				if rtIs[TypeParameterType](_s333.Type()) {
 					var type_ TypeParameterType = _s333.Type().(TypeParameterType)
-					vReport(this.f__diagnosticReporter, diagnosticCode.WithArguments()(type_.GetDisplayString(true)).At(typeAnnotation))
+					LiterateDiagnosticReporter_report(this.f__diagnosticReporter, diagnosticCode.WithArguments()(type_.GetDisplayString(true)).At(typeAnnotation))
 				} else {
 					this.self._checkTypeArgumentConst(typeAnnotation, diagnosticCode)
 				}
@@ -515,10 +515,10 @@ func (this *typeArgumentsVerifierObj) _checkTypeArgumentConst(typeAnnotation Typ
 	}
 }
 
-func (this *typeArgumentsVerifierObj) _checkTypeArgumentCount(typeArguments TypeArgumentList, expectedCount int, code DiagnosticWithArguments[func(int) vLocatable]) {
+func (this *typeArgumentsVerifierObj) _checkTypeArgumentCount(typeArguments TypeArgumentList, expectedCount int, code DiagnosticWithArguments[func(int) LocatableDiagnostic]) {
 	var actualCount int = len(typeArguments.Arguments().Slice())
 	if actualCount != expectedCount {
-		vReport(this.f__diagnosticReporter, code.WithArguments()(actualCount).At(typeArguments))
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, code.WithArguments()(actualCount).At(typeArguments))
 	}
 }
 

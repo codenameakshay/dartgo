@@ -14,34 +14,36 @@ type TodoFinder interface {
 	FindIn(unit CompilationUnit)
 	_gatherTodoComments(token ASTToken, lineInfo LineInfo)
 	_scrapeTodoComment(commentToken ASTToken, lineInfo LineInfo) ASTToken
-	_diagnosticReporter() vReporter
+	_diagnosticReporter() DiagnosticReporter
 	_commentNewlineAndMarker() *regexp.Regexp
 	_nonWhitespaceOrCommentMarker() *regexp.Regexp
 	is_TodoFinder()
 }
 type todoFinderObj struct {
 	self                            TodoFinder
-	f__diagnosticReporter           vReporter
+	f__diagnosticReporter           DiagnosticReporter
 	f__commentNewlineAndMarker      *regexp.Regexp
 	f__nonWhitespaceOrCommentMarker *regexp.Regexp
 }
 
-func (this *todoFinderObj) is_TodoFinder()                 {}
-func (this *todoFinderObj) _diagnosticReporter() vReporter { return this.f__diagnosticReporter }
+func (this *todoFinderObj) is_TodoFinder() {}
+func (this *todoFinderObj) _diagnosticReporter() DiagnosticReporter {
+	return this.f__diagnosticReporter
+}
 func (this *todoFinderObj) _commentNewlineAndMarker() *regexp.Regexp {
 	return this.f__commentNewlineAndMarker
 }
 func (this *todoFinderObj) _nonWhitespaceOrCommentMarker() *regexp.Regexp {
 	return this.f__nonWhitespaceOrCommentMarker
 }
-func init_TodoFinder(this *todoFinderObj, self TodoFinder, diagnosticReporter vReporter) {
+func init_TodoFinder(this *todoFinderObj, self TodoFinder, diagnosticReporter DiagnosticReporter) {
 	this.self = self
 	this.f__commentNewlineAndMarker = regexp.MustCompile("\\s*\\n\\s*\\*\\s*")
 	this.f__nonWhitespaceOrCommentMarker = regexp.MustCompile("[^/ ]")
 	this.f__diagnosticReporter = diagnosticReporter
 }
 
-func NewTodoFinder(diagnosticReporter vReporter) TodoFinder {
+func NewTodoFinder(diagnosticReporter DiagnosticReporter) TodoFinder {
 	o := &todoFinderObj{}
 	init_TodoFinder(o, o, diagnosticReporter)
 	return o
@@ -104,7 +106,7 @@ func (this *todoFinderObj) _scrapeTodoComment(commentToken ASTToken, lineInfo Li
 				nextComment = nextComment.Next
 			}
 		}
-		vReport(this.f__diagnosticReporter, Todo_forKind(todoKind).WithArguments()(todoText).AtOffset(end-offset, offset))
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, Todo_forKind(todoKind).WithArguments()(todoText).AtOffset(end-offset, offset))
 	}
 	return nextComment
 }

@@ -11,22 +11,24 @@ import (
 type ImmutableVerifier interface {
 	SimpleAstVisitor
 	CheckDeclaration(node CompilationUnitMember, nameToken ASTToken)
-	_diagnosticReporter() vReporter
+	_diagnosticReporter() DiagnosticReporter
 	is_ImmutableVerifier()
 }
 type immutableVerifierObj struct {
 	self                  ImmutableVerifier
-	f__diagnosticReporter vReporter
+	f__diagnosticReporter DiagnosticReporter
 }
 
-func (this *immutableVerifierObj) is_ImmutableVerifier()          {}
-func (this *immutableVerifierObj) _diagnosticReporter() vReporter { return this.f__diagnosticReporter }
-func init_ImmutableVerifier(this *immutableVerifierObj, self ImmutableVerifier, diagnosticReporter vReporter) {
+func (this *immutableVerifierObj) is_ImmutableVerifier() {}
+func (this *immutableVerifierObj) _diagnosticReporter() DiagnosticReporter {
+	return this.f__diagnosticReporter
+}
+func init_ImmutableVerifier(this *immutableVerifierObj, self ImmutableVerifier, diagnosticReporter DiagnosticReporter) {
 	this.self = self
 	this.f__diagnosticReporter = diagnosticReporter
 }
 
-func NewImmutableVerifier(diagnosticReporter vReporter) ImmutableVerifier {
+func NewImmutableVerifier(diagnosticReporter DiagnosticReporter) ImmutableVerifier {
 	o := &immutableVerifierObj{}
 	init_ImmutableVerifier(o, o, diagnosticReporter)
 	return o
@@ -39,7 +41,7 @@ func (this *immutableVerifierObj) CheckDeclaration(node CompilationUnitMember, n
 	}
 	var nonFinalFieldNames []string = ImmutableVerifier__declaredAndInheritedNonFinalInstanceFields(element, rtSetFromGo(make(map[InterfaceElement]struct{})))
 	if len(nonFinalFieldNames) > 0 {
-		vReport(this.f__diagnosticReporter, MustBeImmutable.WithArguments()(rtJoin(nonFinalFieldNames, ", ")).At(nameToken))
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, MustBeImmutable.WithArguments()(rtJoin(nonFinalFieldNames, ", ")).At(nameToken))
 	}
 }
 

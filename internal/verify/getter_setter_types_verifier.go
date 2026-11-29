@@ -16,7 +16,7 @@ type GetterSetterTypesVerifier interface {
 	_checkLocalGetter(getter InternalGetterElement)
 	Library() LibraryElementImpl
 	_typeSystem() TypeSystemImpl
-	_diagnosticReporter() vReporter
+	_diagnosticReporter() DiagnosticReporter
 	DiagnosticSource() Source
 	_skipGetterSetterTypesCheck() bool
 	is_GetterSetterTypesVerifier()
@@ -25,18 +25,18 @@ type getterSetterTypesVerifierObj struct {
 	self                  GetterSetterTypesVerifier
 	f_library             LibraryElementImpl
 	f__typeSystem         TypeSystemImpl
-	f__diagnosticReporter vReporter
+	f__diagnosticReporter DiagnosticReporter
 	f_diagnosticSource    Source
 }
 
 func (this *getterSetterTypesVerifierObj) is_GetterSetterTypesVerifier() {}
 func (this *getterSetterTypesVerifierObj) Library() LibraryElementImpl   { return this.f_library }
 func (this *getterSetterTypesVerifierObj) _typeSystem() TypeSystemImpl   { return this.f__typeSystem }
-func (this *getterSetterTypesVerifierObj) _diagnosticReporter() vReporter {
+func (this *getterSetterTypesVerifierObj) _diagnosticReporter() DiagnosticReporter {
 	return this.f__diagnosticReporter
 }
 func (this *getterSetterTypesVerifierObj) DiagnosticSource() Source { return this.f_diagnosticSource }
-func init_GetterSetterTypesVerifier(this *getterSetterTypesVerifierObj, self GetterSetterTypesVerifier, diagnosticReporter vReporter, diagnosticSource Source, library LibraryElementImpl) {
+func init_GetterSetterTypesVerifier(this *getterSetterTypesVerifierObj, self GetterSetterTypesVerifier, diagnosticReporter DiagnosticReporter, diagnosticSource Source, library LibraryElementImpl) {
 	this.self = self
 	this.f_diagnosticSource = diagnosticSource
 	this.f_library = library
@@ -44,7 +44,7 @@ func init_GetterSetterTypesVerifier(this *getterSetterTypesVerifierObj, self Get
 	this.f__diagnosticReporter = diagnosticReporter
 }
 
-func NewGetterSetterTypesVerifier(diagnosticReporter vReporter, diagnosticSource Source, library LibraryElementImpl) GetterSetterTypesVerifier {
+func NewGetterSetterTypesVerifier(diagnosticReporter DiagnosticReporter, diagnosticSource Source, library LibraryElementImpl) GetterSetterTypesVerifier {
 	o := &getterSetterTypesVerifierObj{}
 	init_GetterSetterTypesVerifier(o, o, diagnosticReporter, diagnosticSource, library)
 	return o
@@ -112,7 +112,7 @@ func (this *getterSetterTypesVerifierObj) CheckInterface(element InterfaceElemen
 						var setterClassName string = setter.EnclosingElement().DisplayName()
 						setterName = setterClassName + "." + setterName
 					}
-					vReport(this.f__diagnosticReporter, GetterNotSubtypeSetterTypes.WithArguments()(getterName, getterType, setterName, setterType).AtSourceRange(Element2Extension_diagnosticRange(errorElement, this.f_diagnosticSource)))
+					LiterateDiagnosticReporter_report(this.f__diagnosticReporter, GetterNotSubtypeSetterTypes.WithArguments()(getterName, getterType, setterName, setterType).AtSourceRange(Element2Extension_diagnosticRange(errorElement, this.f_diagnosticSource)))
 				}
 			}
 		}
@@ -145,7 +145,7 @@ func (this *getterSetterTypesVerifierObj) _checkLocalGetter(getter InternalGette
 	}
 	var getterType TypeImpl = GetterSetterTypesVerifier__getGetterType(getter)
 	if !this.f__typeSystem.IsSubtypeOf(getterType, setterType) {
-		vReport(this.f__diagnosticReporter, GetterNotSubtypeSetterTypes.WithArguments()((*name), getterType, (*name), setterType).AtSourceRange(Element2Extension_diagnosticRange(getter, this.f_diagnosticSource)))
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, GetterNotSubtypeSetterTypes.WithArguments()((*name), getterType, (*name), setterType).AtSourceRange(Element2Extension_diagnosticRange(getter, this.f_diagnosticSource)))
 	}
 }
 

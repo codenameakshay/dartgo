@@ -17,24 +17,24 @@ type WidgetPreviewVerifier interface {
 	_isValidConstructorPreviewApplication(declaration ASTAstNode, isExternal bool, isFactory bool, name *string, parameters FormalParameterList, parentDeclaration ASTAstNode) bool
 	_isValidFunctionPreviewApplication(declaration FunctionDeclaration) bool
 	_isValidMethodPreviewApplication(declaration MethodDeclaration) bool
-	_diagnosticReporter() vReporter
+	_diagnosticReporter() DiagnosticReporter
 	is_WidgetPreviewVerifier()
 }
 type widgetPreviewVerifierObj struct {
 	self                  WidgetPreviewVerifier
-	f__diagnosticReporter vReporter
+	f__diagnosticReporter DiagnosticReporter
 }
 
 func (this *widgetPreviewVerifierObj) is_WidgetPreviewVerifier() {}
-func (this *widgetPreviewVerifierObj) _diagnosticReporter() vReporter {
+func (this *widgetPreviewVerifierObj) _diagnosticReporter() DiagnosticReporter {
 	return this.f__diagnosticReporter
 }
-func init_WidgetPreviewVerifier(this *widgetPreviewVerifierObj, self WidgetPreviewVerifier, diagnosticReporter vReporter) {
+func init_WidgetPreviewVerifier(this *widgetPreviewVerifierObj, self WidgetPreviewVerifier, diagnosticReporter DiagnosticReporter) {
 	this.self = self
 	this.f__diagnosticReporter = diagnosticReporter
 }
 
-func NewWidgetPreviewVerifier(diagnosticReporter vReporter) WidgetPreviewVerifier {
+func NewWidgetPreviewVerifier(diagnosticReporter DiagnosticReporter) WidgetPreviewVerifier {
 	o := &widgetPreviewVerifierObj{}
 	init_WidgetPreviewVerifier(o, o, diagnosticReporter)
 	return o
@@ -111,7 +111,7 @@ func (this *widgetPreviewVerifierObj) _checkWidgetPreview(node ASTAnnotation) {
 		}
 	}()
 	if !isValidApplication {
-		vReport(this.f__diagnosticReporter, InvalidWidgetPreviewApplication.At(node.Name()))
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidWidgetPreviewApplication.At(node.Name()))
 	}
 	var visitor _InvalidWidgetPreviewArgumentDetectorVisitor = new_InvalidWidgetPreviewArgumentDetectorVisitor(this.f__diagnosticReporter)
 	node.Arguments().Accept(visitor)
@@ -238,20 +238,20 @@ type _InvalidWidgetPreviewArgumentDetectorVisitor interface {
 	RecursiveAstVisitor
 	VisitArgumentList(node ArgumentList)
 	VisitSimpleIdentifier(node ASTSimpleIdentifier)
-	vReporter() vReporter
+	DiagnosticReporter() DiagnosticReporter
 	RootArgument() NamedArgument
 	SetRootArgument(v NamedArgument)
 	is__InvalidWidgetPreviewArgumentDetectorVisitor()
 }
 type _invalidWidgetPreviewArgumentDetectorVisitorObj struct {
 	self                 _InvalidWidgetPreviewArgumentDetectorVisitor
-	f_diagnosticReporter vReporter
+	f_diagnosticReporter DiagnosticReporter
 	f_rootArgument       NamedArgument
 }
 
 func (this *_invalidWidgetPreviewArgumentDetectorVisitorObj) is__InvalidWidgetPreviewArgumentDetectorVisitor() {
 }
-func (this *_invalidWidgetPreviewArgumentDetectorVisitorObj) vReporter() vReporter {
+func (this *_invalidWidgetPreviewArgumentDetectorVisitorObj) DiagnosticReporter() DiagnosticReporter {
 	return this.f_diagnosticReporter
 }
 func (this *_invalidWidgetPreviewArgumentDetectorVisitorObj) RootArgument() NamedArgument {
@@ -261,12 +261,12 @@ func (this *_invalidWidgetPreviewArgumentDetectorVisitorObj) SetRootArgument(v N
 	rtAssertMutable(this.self)
 	this.f_rootArgument = v
 }
-func init__InvalidWidgetPreviewArgumentDetectorVisitor(this *_invalidWidgetPreviewArgumentDetectorVisitorObj, self _InvalidWidgetPreviewArgumentDetectorVisitor, diagnosticReporter vReporter) {
+func init__InvalidWidgetPreviewArgumentDetectorVisitor(this *_invalidWidgetPreviewArgumentDetectorVisitorObj, self _InvalidWidgetPreviewArgumentDetectorVisitor, diagnosticReporter DiagnosticReporter) {
 	this.self = self
 	this.f_diagnosticReporter = diagnosticReporter
 }
 
-func new_InvalidWidgetPreviewArgumentDetectorVisitor(diagnosticReporter vReporter) _InvalidWidgetPreviewArgumentDetectorVisitor {
+func new_InvalidWidgetPreviewArgumentDetectorVisitor(diagnosticReporter DiagnosticReporter) _InvalidWidgetPreviewArgumentDetectorVisitor {
 	o := &_invalidWidgetPreviewArgumentDetectorVisitorObj{}
 	init__InvalidWidgetPreviewArgumentDetectorVisitor(o, o, diagnosticReporter)
 	return o
@@ -284,7 +284,7 @@ func (this *_invalidWidgetPreviewArgumentDetectorVisitorObj) VisitArgumentList(n
 
 func (this *_invalidWidgetPreviewArgumentDetectorVisitorObj) VisitSimpleIdentifier(node ASTSimpleIdentifier) {
 	if Identifier_isPrivateName(node.Name()) {
-		vReport(this.f_diagnosticReporter, InvalidWidgetPreviewPrivateArgument.WithArguments()(node.Name(), rtTodo[string]("core method String.replaceFirst")).At(this.f_rootArgument))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, InvalidWidgetPreviewPrivateArgument.WithArguments()(node.Name(), rtTodo[string]("core method String.replaceFirst")).At(this.f_rootArgument))
 	}
 	node.VisitChildren(this.self)
 }
