@@ -157,6 +157,15 @@ void f(Object value) { print(value.toString()); }
 	checkU9bLintSpans(t, "noop_primitive_operations", source)
 }
 
+func TestLintTruncatingDivisionUsesOperatorsDeclaringLibraryName(t *testing.T) {
+	checkU9bLintSpans(t, "use_truncating_division", `library dart.core;
+class int {
+  double operator /(int other) => 0.0;
+}
+void f(int left, int right) { (left / right).toInt(); }
+`, "(left / right).toInt()")
+}
+
 func TestLintAvoidCatchesWithoutOnClausesDistinguishesCompleterImplementers(t *testing.T) {
 	for _, tc := range []struct {
 		name, typ string
