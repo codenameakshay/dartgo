@@ -78,6 +78,12 @@ void f(List<int> items) {
 `, "for (final j in items) print(j);")
 }
 
+func TestLintFlutterTodoUsesDartRegexpWhitespace(t *testing.T) {
+	bad := "//\u00a0TODO without owner"
+	good := "//\u00a0TODO(user): explain"
+	checkU9bLintSpans(t, "flutter_style_todos", bad+"\n"+good+"\nvoid main() {}\n", bad)
+}
+
 func TestAnalyzeAllU9bOptionsSupported(t *testing.T) {
 	names := lintUnitRuleNames(t, "lint_u9b")
 	if len(names) != 131 {
