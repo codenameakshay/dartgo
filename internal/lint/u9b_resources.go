@@ -1,6 +1,8 @@
 package lint
 
 import (
+	"slices"
+
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	"github.com/codenameakshay/dartgo/internal/model"
@@ -10,17 +12,20 @@ func init() {
 	for _, code := range []*diagnostic.Code{codeCancelSubscriptions, codeCloseSinks} {
 		define(code.Name, func(r *registry) {
 			check := func(c *context, n ast.Node, e model.VariableElement, root ast.Node, field bool) {
-				var method string
+				var methods []string
 				if code == codeCancelSubscriptions {
 					if implements(e.Type(), "StreamSubscription", "dart:async") {
-						method = "cancel"
+						methods = append(methods, "cancel")
 					}
-				} else if implements(e.Type(), "Socket", "dart:io") {
-					method = "destroy"
-				} else if implements(e.Type(), "Sink", "dart:core") {
-					method = "close"
+				} else {
+					if implements(e.Type(), "Socket", "dart:io") {
+						methods = append(methods, "destroy")
+					}
+					if implements(e.Type(), "Sink", "dart:core") {
+						methods = append(methods, "close")
+					}
 				}
-				if method != "" && !validResourceUse(root, n, e, method, field) {
+				if len(methods) > 0 && !validResourceUse(root, n, e, methods, field) {
 					c.report(code, n)
 				}
 			}
@@ -59,7 +64,7 @@ func init() {
 	}
 }
 
-func validResourceUse(root, declaration ast.Node, e model.VariableElement, method string, field bool) bool {
+func validResourceUse(root, declaration ast.Node, e model.VariableElement, methods []string, field bool) bool {
 	valid := false
 	matches := func(el model.Element) bool { return canonical(el) == e.BaseElement() }
 	idMatches := func(n ast.Node) bool { id, ok := n.(*ast.SimpleIdentifier); return ok && matches(id.Element()) }
@@ -85,7 +90,7 @@ func validResourceUse(root, declaration ast.Node, e model.VariableElement, metho
 			}
 		case *ast.MethodInvocation:
 			target := n.RealTarget()
-			if n.MethodName().Name() == method {
+			if slices.Contains(methods, n.MethodName().Name()) {
 				valid = idMatches(target)
 				switch target := target.(type) {
 				case *ast.PostfixExpression:
@@ -113,7 +118,7 @@ func validResourceUse(root, declaration ast.Node, e model.VariableElement, metho
 				}
 			}
 		case *ast.PrefixedIdentifier:
-			valid = n.Prefix().Element() == e && n.Identifier().Name() == method
+			valid = n.Prefix().Element() == e && slices.Contains(methods, n.Identifier().Name())
 		case *ast.ReturnStatement:
 			valid = !field && idMatches(n.Expression())
 		}

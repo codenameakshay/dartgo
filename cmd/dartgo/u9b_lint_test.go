@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"fmt"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -174,5 +175,34 @@ void f() {
 	if text := out.String(); strings.Count(text, "\tuse_test_throws_matchers\t") != 1 ||
 		!strings.Contains(text, "$ROOT/lib/main.dart\t75\t13\tuse_test_throws_matchers\t") {
 		t.Fatalf("want only the real test API fail call:\n%s", text)
+	}
+}
+
+func TestLintCloseSinksAllowsEitherSocketCleanupMethod(t *testing.T) {
+	sdk := dartSDK("")
+	if sdk == "" {
+		t.Skip("no Dart SDK")
+	}
+	const source = `import 'dart:io';
+Socket open() => throw StateError('test');
+void f() {
+  final closed = open();
+  closed.close();
+  final destroyed = open();
+  destroyed.destroy();
+  final leak = open();
+}
+`
+	root := writeDiagsFixture(t, map[string]string{
+		"analysis_options.yaml": "linter:\n  rules: [close_sinks]\n",
+		"main.dart":             source,
+	})
+	var out bytes.Buffer
+	if err := runDiags(&out, "dump", root, sdk, nil, "close_sinks"); err != nil {
+		t.Fatal(err)
+	}
+	want := fmt.Sprintf("$ROOT/main.dart\t%d\t13\tclose_sinks\t", strings.Index(source, "leak ="))
+	if text := out.String(); strings.Count(text, "\tclose_sinks\t") != 1 || !strings.Contains(text, want) {
+		t.Fatalf("want only the socket that has no cleanup call:\n%s", text)
 	}
 }
