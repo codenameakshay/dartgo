@@ -1,43 +1,92 @@
 package resolve
 
-// The error verifiers the resolver drives as it walks. They only report
-// diagnostics, so here they do nothing; the error-checking unit ports them.
-
-type noopVerifier struct{}
-
-type (
-	NullSafetyDeadCodeVerifier  = *noopVerifier
-	NullableDereferenceVerifier = *noopVerifier
-	BaseOrFinalTypeVerifier     = *noopVerifier
-	BoolExpressionVerifier      = *noopVerifier
-	AssignmentVerifier          = *noopVerifier
-	DeadCodeForPartsState       = any
+import (
+	"github.com/codenameakshay/dartgo/internal/ast"
+	"github.com/codenameakshay/dartgo/internal/diagnostic"
+	. "github.com/codenameakshay/dartgo/internal/model"
 )
 
-func NewNullSafetyDeadCodeVerifier(...any) NullSafetyDeadCodeVerifier   { return &noopVerifier{} }
-func NewNullableDereferenceVerifier(...any) NullableDereferenceVerifier { return &noopVerifier{} }
-func NewBaseOrFinalTypeVerifier(...any) BaseOrFinalTypeVerifier         { return &noopVerifier{} }
-func NewBoolExpressionVerifier(...any) BoolExpressionVerifier           { return &noopVerifier{} }
-func NewAssignmentVerifier(...any) AssignmentVerifier                   { return &noopVerifier{} }
+// What the translated verifiers (assignment_verifier.go, base_or_final_type_verifier.go,
+// bool_expression_verifier.go, dead_code_verifier.go, nullable_dereference_verifier.go;
+// unit tool/portgen/units/resolveverify.json, postgen.py resolveverify) need by hand.
 
-func (*noopVerifier) FlowEnd(...any)                           {}
-func (*noopVerifier) For_conditionEnd() DeadCodeForPartsState  { return nil }
-func (*noopVerifier) For_updaterBegin(...any)                  {}
-func (*noopVerifier) MaybeRewriteFirstDeadNode(...any)         {}
-func (*noopVerifier) TryStatementEnter(...any)                 {}
-func (*noopVerifier) TryStatementExit(...any)                  {}
-func (*noopVerifier) VerifyCascadeExpression(...any)           {}
-func (*noopVerifier) VerifyCatchClause(...any)                 {}
-func (*noopVerifier) VerifyIndexExpression(...any)             {}
-func (*noopVerifier) VerifyMethodInvocation(...any)            {}
-func (*noopVerifier) VerifyPropertyAccess(...any)              {}
-func (*noopVerifier) VisitNode(...any)                         {}
-func (*noopVerifier) Expression(...any) bool                   { return false }
-func (*noopVerifier) Report(...any) bool                       { return false }
-func (*noopVerifier) CheckElement(...any)                      {}
-func (*noopVerifier) CheckForNonBoolCondition(...any)          {}
-func (*noopVerifier) CheckForNonBoolExpression(...any)         {}
-func (*noopVerifier) CheckForNonBoolNegationExpression(...any) {}
-func (*noopVerifier) Verify(...any)                            {}
+// Element2Extension_diagnosticRange is Element2Extension.diagnosticRange.
+func Element2Extension_diagnosticRange(element Element, source diagnostic.Source) SourceRange {
+	impl, ok := element.NonSynthetic().BaseElement().(ElementImpl)
+	if !ok {
+		return NewSourceRange(-1, 0)
+	}
+	location := impl.FirstFragmentLocation()
+	offset, length := -1, 0
+	if o := location.NameOffset(); o != nil {
+		offset = *o
+	}
+	if n := location.Name(); n != nil {
+		length = len(*n)
+	}
+	return NewSourceRange(offset, length)
+}
 
-func CheckForTypeParameterBoundRecursion(...any) {}
+// assertionMessage is the message of an Assertion (AssertInitializer or AssertStatement).
+func assertionMessage(node ast.Node) ast.Node {
+	switch n := node.(type) {
+	case *ast.AssertStatement:
+		if n.Message() != nil {
+			return n.Message()
+		}
+	case *ast.AssertInitializer:
+		if n.Message() != nil {
+			return n.Message()
+		}
+	}
+	return nil
+}
+
+type breakDoStatementVisitor struct {
+	doStatement       *ast.DoStatement
+	hasBreakStatement bool
+}
+
+func (v *breakDoStatementVisitor) VisitBreakStatement(node *ast.BreakStatement) {
+	if node.Target() == ast.Node(v.doStatement) {
+		v.hasBreakStatement = true
+	}
+}
+
+// DoStatementExtension_hasBreakStatement is DoStatementExtension.hasBreakStatement.
+func DoStatementExtension_hasBreakStatement(node *ast.DoStatement) bool {
+	v := &breakDoStatementVisitor{doStatement: node}
+	node.Body().VisitChildren(v)
+	return v.hasBreakStatement
+}
+
+// CheckForTypeParameterBoundRecursion is error_verifier.dart's checkForTypeParameterBoundRecursion.
+func CheckForTypeParameterBoundRecursion(reporter DiagnosticReporter, list *ast.NodeList[*ast.TypeParameter]) {
+	parameters := list.Slice()
+	var elementToNode map[Element]*ast.TypeParameter
+	for _, parameter := range parameters {
+		if parameter.Bound() == nil {
+			continue
+		}
+		if elementToNode == nil {
+			elementToNode = map[Element]*ast.TypeParameter{}
+			for _, p := range parameters {
+				elementToNode[p.DeclaredFragment().Element()] = p
+			}
+		}
+		current := parameter
+		for step := 0; current != nil; step++ {
+			if boundNode, ok := current.Bound().(*ast.NamedType); ok {
+				boundType := boundNode.Type().(TypeImpl).ExtensionTypeErasure()
+				current = elementToNode[boundType.Element()]
+			} else {
+				current = nil
+			}
+			if step == len(parameters) {
+				element := parameter.DeclaredFragment().Element().(TypeParameterElementImpl)
+				reporter.Report(TypeParameterSupertypeOfItsBound.WithArguments()(element.Bound(), element.DisplayName()).At(parameter.Name()))
+				break
+			}
+		}
+	}
+}
