@@ -14,6 +14,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/project"
 	"github.com/codenameakshay/dartgo/internal/resolve"
+	_ "github.com/codenameakshay/dartgo/internal/verify"
 )
 
 // diagsParse parses a file in full as the analyzer's FileState.parse does,
