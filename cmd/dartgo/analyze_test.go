@@ -67,3 +67,24 @@ func TestAnalyzeFixDataHandoff(t *testing.T) {
 		})
 	}
 }
+
+func TestAnalyzeManifestChecksWithoutDartOrYAMLTargets(t *testing.T) {
+	sdk := dartSDK("")
+	if sdk == "" {
+		t.Skip("no Dart SDK")
+	}
+	root := t.TempDir()
+	options := "analyzer:\n  exclude: [analysis_options.yaml]\n  optional-checks: chrome-os-manifest-checks\n"
+	for name, content := range map[string]string{
+		"analysis_options.yaml": options,
+		"AndroidManifest.xml":   "<manifest />",
+	} {
+		if err := os.WriteFile(filepath.Join(root, name), []byte(content), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	_, reason := analyzeSupport(locateDiags(root, "", sdk, nil, true))
+	if !strings.Contains(reason, "Chrome OS manifest checks") {
+		t.Fatalf("expected manifest handoff, got %q", reason)
+	}
+}

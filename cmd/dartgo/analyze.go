@@ -155,23 +155,9 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 		onlyPath = item
 	}
 	roots := locateDiags(root, onlyPath, sdk, nil, true)
-	legacy := false
-	seen := map[*project.Options]bool{}
-	for _, dr := range roots {
-		if hasFixData(dr.cr.Root) {
-			return analyzeHandOff(args, "fix_data YAML is not ported yet", stderr)
-		}
-		for _, path := range append(append([]string(nil), dr.analyzed...), dr.yaml...) {
-			o := dr.ctx.OptionsFor(path)
-			if seen[o] {
-				continue
-			}
-			seen[o] = true
-			if reason := unsupportedOptions(o); reason != "" {
-				return analyzeHandOff(args, reason, stderr)
-			}
-			legacy = legacy || (o != nil && len(o.LegacyPlugins) > 0)
-		}
+	legacy, reason := analyzeSupport(roots)
+	if reason != "" {
+		return analyzeHandOff(args, reason, stderr)
 	}
 	if legacy {
 		fmt.Fprintln(stderr, "dartgo analyze: legacy analyzer plugins are not run; flutter analyze does not report them either")
@@ -215,6 +201,34 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 		}
 	}
 	return 0
+}
+
+func analyzeSupport(roots []diagsRoot) (legacy bool, reason string) {
+	seen := map[*project.Options]bool{}
+	for _, dr := range roots {
+		if hasFixData(dr.cr.Root) {
+			return false, "fix_data YAML is not ported yet"
+		}
+		// These checks can apply to manifests even when the context has
+		// no analyzed Dart or YAML files.
+		for _, o := range dr.ctx.OptionsByFile {
+			if o.ChromeOSManifestChecks {
+				return false, unsupportedOptions(o)
+			}
+		}
+		for _, path := range append(append([]string(nil), dr.analyzed...), dr.yaml...) {
+			o := dr.ctx.OptionsFor(path)
+			if seen[o] {
+				continue
+			}
+			seen[o] = true
+			if reason := unsupportedOptions(o); reason != "" {
+				return false, reason
+			}
+			legacy = legacy || (o != nil && len(o.LegacyPlugins) > 0)
+		}
+	}
+	return legacy, ""
 }
 
 func hasFixData(root string) bool {
