@@ -149,5 +149,18 @@ func widgetProperty(t model.DartType) bool {
 		return true
 	}
 	it, ok := t.(model.InterfaceType)
-	return ok && t.IsDartCoreList() && len(it.TypeArguments()) == 1 && widget(it.TypeArguments()[0])
+	if !ok || len(it.TypeArguments()) != 1 {
+		return false
+	}
+	for _, name := range []string{"List", "Set", "Map"} {
+		if implements(it, name, "dart:core") {
+			return widgetProperty(it.TypeArguments()[0])
+		}
+	}
+	for _, name := range []string{"LinkedHashMap", "LinkedHashSet"} {
+		if implements(it, name, "dart:collection") {
+			return widgetProperty(it.TypeArguments()[0])
+		}
+	}
+	return false
 }
