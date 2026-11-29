@@ -1,6 +1,7 @@
 package project
 
 import (
+	"cmp"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -247,7 +248,9 @@ func (v optionsValidator) lintIncludes(local []lintDeclaration, includes []inclu
 	}
 }
 
-var versionTerms = regexp.MustCompile(`(>=|<=|>|<|\^)?\s*([0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.+-]+)?)`)
+const versionParts = `[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*`
+
+var versionTerm = regexp.MustCompile(`^(>=|<=|>|<|\^)?\s*([0-9]+\.[0-9]+\.[0-9]+(?:-` + versionParts + `)?(?:\+` + versionParts + `)?)`)
 
 // optionsSDKMin reads the lower bound used by the lint lifecycle diagnostics.
 func optionsSDKMin(ws *Workspace, path string) string {
@@ -261,35 +264,90 @@ func optionsSDKMin(ws *Workspace, path string) string {
 	}
 	root, _ := ParseYAMLNode(string(data))
 	constraint, _ := root.ValueAt("environment").ValueAt("sdk").String()
-	if strings.TrimSpace(versionTerms.ReplaceAllString(constraint, "")) != "" {
-		return ""
+	return sdkConstraintMin(constraint)
+}
+
+func sdkConstraintMin(constraint string) string {
+	var min, max string
+	var minExclusive, maxExclusive bool
+	first := true
+	for rest := strings.TrimSpace(constraint); rest != ""; first = false {
+		m := versionTerm.FindStringSubmatch(rest)
+		if m == nil {
+			return ""
+		}
+		op, version := m[1], m[2]
+		rest = strings.TrimSpace(rest[len(m[0]):])
+		if op == "^" {
+			if first && rest == "" {
+				return version
+			}
+			return ""
+		}
+		if op != "<" && op != "<=" {
+			if min == "" || compareVersions(version, min) > 0 {
+				min, minExclusive = version, op == ">"
+			} else if compareVersions(version, min) == 0 {
+				minExclusive = minExclusive || op == ">"
+			}
+		}
+		if op != ">" && op != ">=" {
+			if max == "" || compareVersions(version, max) < 0 {
+				max, maxExclusive = version, op == "<"
+			} else if compareVersions(version, max) == 0 {
+				maxExclusive = maxExclusive || op == "<"
+			}
+		}
 	}
-	var min string
-	for _, m := range versionTerms.FindAllStringSubmatch(constraint, -1) {
-		if m[1] != "<" && m[1] != "<=" && (min == "" || compareVersions(m[2], min) > 0) {
-			min = m[2]
+	if min != "" && max != "" {
+		if order := compareVersions(min, max); order > 0 || order == 0 && (minExclusive || maxExclusive) {
+			return ""
 		}
 	}
 	return min
 }
 
 func compareVersions(a, b string) int {
-	parts := func(s string) ([]string, bool) {
-		s, _, _ = strings.Cut(s, "+")
-		base, _, pre := strings.Cut(s, "-")
-		return strings.Split(base, "."), pre
+	parts := func(s string) (base []string, pre, build string) {
+		s, build, _ = strings.Cut(s, "+")
+		baseText, pre, _ := strings.Cut(s, "-")
+		return strings.Split(baseText, "."), pre, build
 	}
-	aa, ap := parts(a)
-	bb, bp := parts(b)
+	aa, ap, ab := parts(a)
+	bb, bp, bbld := parts(b)
 	for i := range 3 {
 		x, _ := strconv.Atoi(aa[i])
 		y, _ := strconv.Atoi(bb[i])
 		if x != y {
-			return x - y
+			return cmp.Compare(x, y)
 		}
 	}
-	if ap && !bp {
-		return -1
+	if ap == "" || bp == "" {
+		if ap != bp {
+			// A non-prerelease sorts after every prerelease.
+			return strings.Compare(bp, ap)
+		}
+	} else if order := compareVersionParts(ap, bp); order != 0 {
+		return order
 	}
-	return 0
+	return compareVersionParts(ab, bbld)
+}
+
+func compareVersionParts(a, b string) int {
+	return slices.CompareFunc(strings.Split(a, "."), strings.Split(b, "."), func(a, b string) int {
+		x, xe := strconv.Atoi(a)
+		y, ye := strconv.Atoi(b)
+		switch {
+		case a == "" || b == "":
+			return strings.Compare(a, b)
+		case xe == nil && ye == nil:
+			return cmp.Compare(x, y)
+		case xe == nil:
+			return -1
+		case ye == nil:
+			return 1
+		default:
+			return strings.Compare(a, b)
+		}
+	})
 }
