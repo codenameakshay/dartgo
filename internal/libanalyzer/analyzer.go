@@ -173,10 +173,15 @@ func Analyze(lib *Library, resolve Resolve) (map[*File][]*diagnostic.Diagnostic,
 		lib.Data = map[string]any{}
 	}
 	if lib.Element != nil {
-		for i, fr := range lib.Element.Fragments() {
-			if i < len(lib.Files) {
-				lib.Files[i].Fragment, _ = fr.(model.LibraryFragmentImpl)
+		byPath := make(map[string]model.LibraryFragmentImpl, len(lib.Files))
+		for _, fr := range lib.Element.Internal().Fragments() {
+			path := fr.Source().FullName()
+			if byPath[path] == nil {
+				byPath[path] = fr
 			}
+		}
+		for _, f := range lib.Files {
+			f.Fragment = byPath[f.Path]
 		}
 	}
 	reportLibraryDirectives(lib)
