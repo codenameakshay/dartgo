@@ -103,8 +103,10 @@ func init() {
 			for _, ref := range clause.Interfaces().Slice() {
 				if t, ok := ref.Type().(model.InterfaceType); ok {
 					e := t.Element().(model.InterfaceElement).GetInterfaceMember(model.NewName(nil, "=="))
-					if e != nil && e.Library() != nil && e.Library().Uri() != "dart:core" {
-						c.report(codeAvoidImplementingValueTypes, ref)
+					if e != nil {
+						if owner := e.EnclosingElement(); owner != nil && owner.Library() != nil && !owner.Library().IsDartCore() {
+							c.report(codeAvoidImplementingValueTypes, ref)
+						}
 					}
 				}
 			}
