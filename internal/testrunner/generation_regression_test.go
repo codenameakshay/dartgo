@@ -384,3 +384,17 @@ func TestFontScanReusesSharedSourceWithinDiscovery(t *testing.T) {
 		t.Fatal("shared source must be reused within one discovery but read again on the next")
 	}
 }
+
+// The generated files sit in the package and would get its language version; a package
+// that allows Dart 2.x cannot compile them without the marker.
+func TestGeneratedFilesPinLanguageVersion(t *testing.T) {
+	child, err := GenerateChild([]TestFile{{Path: "/p/test/a_test.dart"}}, false)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for name, src := range map[string]string{"root": GenerateRoot(), "child": child} {
+		if !strings.HasPrefix(src, "// @dart=3.0\n") {
+			t.Errorf("%s does not start with a language version marker: %.40q", name, src)
+		}
+	}
+}

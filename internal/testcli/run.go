@@ -44,8 +44,11 @@ func isExecutable(p string) bool {
 
 // handOff runs the real flutter test with the original arguments.
 func handOff(cfg Config, reason string, stderr io.Writer) int {
-	reason, _, _ = strings.Cut(reason, "\n")
-	fmt.Fprintf(stderr, "dartgo test: handing the run to flutter test: %s\n", reason)
+	first, detail, _ := strings.Cut(reason, "\n")
+	fmt.Fprintf(stderr, "dartgo test: handing the run to flutter test: %s\n", first)
+	if cfg.Verbose && strings.TrimSpace(detail) != "" {
+		fmt.Fprintln(stderr, strings.TrimRight(detail, "\n"))
+	}
 	bin := flutterBinary()
 	if bin == "" {
 		fmt.Fprintln(stderr, "dartgo test: flutter not found: set FLUTTER_ROOT or put flutter on PATH")
