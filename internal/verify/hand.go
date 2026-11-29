@@ -122,3 +122,22 @@ func setHasAs[K comparable](s *OrderedSet[K], key any) bool {
 	k, ok := key.(K)
 	return ok && s.Has(k)
 }
+
+// rtDerefNonNil is whereType<T>() over a list of T? whose T is a Go value type.
+func rtDerefNonNil[T any](s []*T) []T {
+	out := []T{}
+	for _, p := range s {
+		if p != nil {
+			out = append(out, *p)
+		}
+	}
+	return out
+}
+
+// rtNonNullList is a list that is not null: NodeList.Slice() is nil when empty.
+func rtNonNullList[T any](s []T) []T {
+	if s == nil {
+		return []T{}
+	}
+	return s
+}

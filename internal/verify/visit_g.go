@@ -30,7 +30,9 @@ func (this *unusedLocalElementsVerifierObj) VisitNode(n ast.Node) { n.VisitChild
 
 func (this *_breakDoStatementVisitorObj) VisitNode(n ast.Node) { n.VisitChildren(this.self) }
 
-func (this *_invalidWidgetPreviewArgumentDetectorVisitorObj) VisitNode(n ast.Node) { n.VisitChildren(this.self) }
+func (this *_invalidWidgetPreviewArgumentDetectorVisitorObj) VisitNode(n ast.Node) {
+	n.VisitChildren(this.self)
+}
 
 func (this *_returnStatementVerifierObj) VisitNode(n ast.Node) { n.VisitChildren(this.self) }
 

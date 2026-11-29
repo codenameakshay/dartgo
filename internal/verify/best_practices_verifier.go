@@ -334,7 +334,7 @@ func (this *bestPracticesVerifierObj) VisitConstantPattern(node ConstantPattern)
 }
 
 func (this *bestPracticesVerifierObj) VisitConstructorDeclaration(node ConstructorDeclaration) {
-	this.self._checkStrictInferenceInParameters(node.Parameters(), node.Body(), node.Initializers().Slice())
+	this.self._checkStrictInferenceInParameters(node.Parameters(), node.Body(), rtNonNullList(node.Initializers().Slice()))
 	var element ConstructorElement = rtAsNil[ConstructorFragment](node.DeclaredFragment()).Element().(ConstructorElement)
 	this.f__elementUsageFrontierDetector.PushElement(element)
 	this.f__elementUsageFrontierDetector.ConstructorDeclaration(node)
