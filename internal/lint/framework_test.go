@@ -4,6 +4,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/astbuilder"
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	"github.com/codenameakshay/dartgo/internal/features"
@@ -80,5 +81,32 @@ func TestLintReportsAndRespectsIgnores(t *testing.T) {
 				t.Fatalf("want avoid_empty_else at 32:1, got %+v", got)
 			}
 		})
+	}
+}
+
+func TestRulePanicFailsOnlyItsLibrary(t *testing.T) {
+	const name = "test_panic"
+	define(name, func(r *registry) {
+		on(r, func(c *context, _ *ast.CompilationUnit) {
+			if c.file.Path == "broken.dart" {
+				panic("rule failed")
+			}
+		})
+	})
+	t.Cleanup(func() { delete(rules, name) })
+	const source = "void f(bool b) { if(b) {} else ; }"
+	for _, path := range []string{"broken.dart", "good.dart"} {
+		set := features.Latest()
+		res := astbuilder.ParseFile(source, set, set, features.Version{Major: 3, Minor: 13})
+		f := &libanalyzer.File{Path: path, Content: source, Unit: res.Unit, Reporter: diagnostic.NewReporter()}
+		lib := &libanalyzer.Library{Files: []*libanalyzer.File{f}, Options: testOptions{rules: []string{name, "avoid_empty_else"}}}
+		ds, err := libanalyzer.Analyze(lib, nil)
+		if path == "broken.dart" {
+			if ds != nil || err == nil || !strings.Contains(err.Error(), "broken.dart: lints: rule failed") {
+				t.Fatalf("broken library: %v, %v", ds, err)
+			}
+		} else if err != nil || len(ds[f]) != 1 || ds[f][0].Code != codeAvoidEmptyElse {
+			t.Fatalf("good library: %v, %v", ds, err)
+		}
 	}
 }

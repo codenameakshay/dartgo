@@ -451,3 +451,18 @@ func TestAnalyzeManifestChecksWithoutDartOrYAMLTargets(t *testing.T) {
 		t.Fatalf("expected manifest handoff, got %q", reason)
 	}
 }
+
+func TestAnalyzeNamesFirstEnabledUnportedLint(t *testing.T) {
+	args := []string{"--no-pub"}
+	mockAnalyzeFlutter(t, append([]string{"analyze"}, args...))
+	t.Chdir(writeDiagsFixture(t, map[string]string{
+		"base.yaml":             "linter:\n  rules: {always_declare_return_types: true, always_specify_types: true, avoid_as: true}\n",
+		"analysis_options.yaml": "include: base.yaml\nlinter:\n  rules: {always_declare_return_types: false, annotate_overrides: true}\n",
+		"main.dart":             "void main() {}",
+	}))
+	var stdout, stderr bytes.Buffer
+	want := "dartgo analyze: handing off to flutter analyze: lint rule always_specify_types is not ported\n"
+	if code := runAnalyze(args, &stdout, &stderr); code != 77 || stdout.Len() != 0 || stderr.String() != want {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+	}
+}
