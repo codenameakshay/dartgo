@@ -1,0 +1,8 @@
+name: sample
+version: 0.1.0
+dependencies:
+  foo:
+    # ignore: invalid_dependency, path_does_not_exist
+    path: doesnt/exist
+  bar:
+    git: git@github.com:foo/bar.git

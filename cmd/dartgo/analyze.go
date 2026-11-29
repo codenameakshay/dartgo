@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"os/exec"
 	"os/signal"
@@ -92,6 +93,8 @@ func unsupportedOptions(o *project.Options) string {
 	switch {
 	case o == nil:
 		return ""
+	case o.ChromeOSManifestChecks:
+		return "Chrome OS manifest checks are enabled"
 	case len(o.LintRules) > 0:
 		return "lint rules are enabled and lints are not ported yet"
 	case len(o.Plugins) > 0:
@@ -151,11 +154,14 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 	if isFile {
 		onlyPath = item
 	}
-	roots := locateDiags(root, onlyPath, sdk, nil)
+	roots := locateDiags(root, onlyPath, sdk, nil, true)
 	legacy := false
 	seen := map[*project.Options]bool{}
 	for _, dr := range roots {
-		for _, path := range dr.analyzed {
+		if hasFixData(dr.cr.Root) {
+			return analyzeHandOff(args, "fix_data YAML is not ported yet", stderr)
+		}
+		for _, path := range append(append([]string(nil), dr.analyzed...), dr.yaml...) {
 			o := dr.ctx.OptionsFor(path)
 			if seen[o] {
 				continue
@@ -170,8 +176,6 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 	if legacy {
 		fmt.Fprintln(stderr, "dartgo analyze: legacy analyzer plugins are not run; flutter analyze does not report them either")
 	}
-	// ponytail: pubspec.yaml and analysis_options.yaml diagnostics are not computed yet.
-
 	start := time.Now()
 	if cfg.preamble {
 		fmt.Fprintf(stdout, "%-59s     ", "Analyzing "+filepath.Base(item)+"...")
@@ -213,6 +217,39 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 	return 0
 }
 
+func hasFixData(root string) bool {
+	lib := filepath.Join(root, "lib")
+	if project.IsFile(filepath.Join(lib, "fix_data.yaml")) {
+		return true
+	}
+	// Follow directory links like the analysis server, without revisiting cycles.
+	seen := map[string]bool{}
+	var containsYAML func(string) bool
+	containsYAML = func(dir string) bool {
+		canonical, err := filepath.EvalSymlinks(dir)
+		if err != nil || seen[canonical] {
+			return false
+		}
+		seen[canonical] = true
+		folders, files, err := project.Children(dir)
+		if err != nil {
+			return !errors.Is(err, fs.ErrNotExist)
+		}
+		for _, file := range files {
+			if strings.HasSuffix(file, ".yaml") {
+				return true
+			}
+		}
+		for _, folder := range folders {
+			if containsYAML(folder) {
+				return true
+			}
+		}
+		return false
+	}
+	return containsYAML(filepath.Join(lib, "fix_data"))
+}
+
 // analyzeRoots analyzes each context and returns its diagnostics as `flutter analyze`
 // lists them, with paths relative to cwd.
 func analyzeRoots(roots []diagsRoot, cwd string) (items []finalItem, err error) {
@@ -223,6 +260,16 @@ func analyzeRoots(roots []diagsRoot, cwd string) (items []finalItem, err error) 
 	}()
 	shared := link.NewShared()
 	for _, dr := range roots {
+		relative := func(path string) string {
+			if rel, err := filepath.Rel(cwd, path); err == nil {
+				return rel
+			}
+			return path
+		}
+		items = append(items, yamlFinalItems(dr, relative)...)
+		if len(dr.analyzed) == 0 {
+			continue
+		}
 		results, err := diagsGraph(shared, libgraph.New(dr.ctx), dr.analyzed)
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", dr.cr.Root, err)
@@ -232,11 +279,7 @@ func analyzeRoots(roots []diagsRoot, cwd string) (items []finalItem, err error) 
 			if r == nil {
 				continue
 			}
-			rel, err := filepath.Rel(cwd, path)
-			if err != nil {
-				rel = path
-			}
-			items = append(items, finalItems(r, rel)...)
+			items = append(items, finalItems(r, relative(path))...)
 		}
 	}
 	return items, nil

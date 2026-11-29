@@ -1,0 +1,4 @@
+plugins:
+  one:
+    diagnostics:
+      code: abc

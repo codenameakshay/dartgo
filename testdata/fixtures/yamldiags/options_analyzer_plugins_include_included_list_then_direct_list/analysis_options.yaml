@@ -1,0 +1,4 @@
+include: other_options.yaml
+analyzer:
+  plugins:
+    - plugin_two

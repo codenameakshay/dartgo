@@ -1,0 +1,7 @@
+name: sample
+version: 0.1.0
+dependencies:
+  foo:
+    git:
+      url: git@github.com:foo/foo.git
+      path: path/to/foo

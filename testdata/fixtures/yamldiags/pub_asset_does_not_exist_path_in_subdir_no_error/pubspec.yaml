@@ -1,0 +1,4 @@
+name: sample
+flutter:
+  assets:
+    - assets/images/my_icon.png

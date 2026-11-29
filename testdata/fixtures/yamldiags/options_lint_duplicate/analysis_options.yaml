@@ -1,0 +1,2 @@
+linter:
+  rules: [avoid_print, AVOID_PRINT]

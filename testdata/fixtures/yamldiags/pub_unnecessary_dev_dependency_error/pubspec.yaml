@@ -1,0 +1,5 @@
+name: sample
+dependencies:
+  a: any
+dev_dependencies:
+  a: any
