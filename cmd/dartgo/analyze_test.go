@@ -13,8 +13,6 @@ import (
 
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	"github.com/codenameakshay/dartgo/internal/formatcli"
-	"github.com/codenameakshay/dartgo/internal/libgraph"
-	"github.com/codenameakshay/dartgo/internal/link"
 	"github.com/codenameakshay/dartgo/internal/project"
 )
 
@@ -126,9 +124,9 @@ func TestAnalyzeTerminalHandOffFinishesProgressLine(t *testing.T) {
 	mockAnalyzeFlutter(t, append([]string{"analyze"}, args...))
 	fakeTerminal(t, &termInfo{columns: 100})
 	t.Chdir(writeDiagsFixture(t, map[string]string{"main.dart": "void main() {}\n"}))
-	orig := diagsGraph
-	t.Cleanup(func() { diagsGraph = orig })
-	diagsGraph = func(*link.Shared, *libgraph.Graph, []string) (map[string]*diagsFile, error) {
+	orig := analyzeContext
+	t.Cleanup(func() { analyzeContext = orig })
+	analyzeContext = func(*diagsSession, diagsRoot) (map[string]*diagsFile, error) {
 		return nil, errors.New("pipeline failed")
 	}
 	var stdout, stderr bytes.Buffer
@@ -221,9 +219,9 @@ func TestAnalyzeFailureDoesNotPrintPartialOutput(t *testing.T) {
 					t.Fatal(err)
 				}
 			}
-			orig := diagsGraph
-			t.Cleanup(func() { diagsGraph = orig })
-			diagsGraph = func(*link.Shared, *libgraph.Graph, []string) (map[string]*diagsFile, error) {
+			orig := analyzeContext
+			t.Cleanup(func() { analyzeContext = orig })
+			analyzeContext = func(*diagsSession, diagsRoot) (map[string]*diagsFile, error) {
 				if kind == "graph error" {
 					return nil, errors.New("pipeline failed\nsecond line")
 				}
@@ -252,9 +250,10 @@ func TestAnalyzeRelativePathFromSymlinkedCWD(t *testing.T) {
 	}
 	t.Chdir(alias)
 	t.Setenv("PWD", alias)
-	orig := diagsGraph
-	t.Cleanup(func() { diagsGraph = orig })
-	diagsGraph = func(_ *link.Shared, _ *libgraph.Graph, paths []string) (map[string]*diagsFile, error) {
+	orig := analyzeContext
+	t.Cleanup(func() { analyzeContext = orig })
+	analyzeContext = func(_ *diagsSession, dr diagsRoot) (map[string]*diagsFile, error) {
+		paths := dr.analyzed
 		files := map[string]*diagsFile{}
 		for _, path := range paths {
 			files[path] = &diagsFile{diagnostics: []*diagnostic.Diagnostic{{Code: diagnostic.DeadCode, Message: "Dead code."}}}

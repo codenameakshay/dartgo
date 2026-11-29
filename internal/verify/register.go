@@ -158,7 +158,12 @@ func init() {
 	})
 	fileStep("BestPracticesVerifier", libanalyzer.OrderBestPracticesVerifier, true, func(lib *libanalyzer.Library, f *libanalyzer.File) {
 		s := state(lib)
-		pkg, inTest := workspacePackage(f.Path)
+		packages, _ := lib.Data[pubPackagesKey].(*PubPackages)
+		if packages == nil {
+			packages = &PubPackages{}
+			packages.Attach(lib)
+		}
+		pkg, inTest := packages.workspacePackage(f.Path)
 		f.Unit.Accept(NewBestPracticesVerifier(f.Reporter, lib.Element.TypeProvider().(TypeProviderImpl), lib.Element, s.options, inTest, lib.Element.TypeSystem().(TypeSystemImpl), pkg))
 	})
 	fileStep("OverrideVerifier", libanalyzer.OrderOverrideVerifier, true, func(lib *libanalyzer.Library, f *libanalyzer.File) {
@@ -194,30 +199,48 @@ func init() {
 
 // pubPackage is the analyzer's PubPackage of a file: the nearest directory above
 // it with a pubspec.yaml, named by the pubspec's name.
-type pubPackage struct{ root, name string }
+type pubPackage struct {
+	root, name string
+	packages   *PubPackages
+}
 
-var pubPackages sync.Map // directory -> *pubPackage (nil when there is none)
+const pubPackagesKey = "verify.pubPackages"
 
-func pubPackageOf(path string) *pubPackage {
-	for dir := filepath.Dir(path); ; dir = filepath.Dir(dir) {
-		if p, ok := pubPackages.Load(dir); ok {
-			return p.(*pubPackage)
-		}
+// PubPackages caches package lookups for one analysis run, including misses.
+type PubPackages struct {
+	dirs sync.Map // directory -> func() *pubPackage
+}
+
+// Attach shares the run's package lookups with the library's verifiers.
+func (c *PubPackages) Attach(lib *libanalyzer.Library) {
+	if lib.Data == nil {
+		lib.Data = make(map[string]any)
+	}
+	lib.Data[pubPackagesKey] = c
+}
+
+func (c *PubPackages) find(dir string) *pubPackage {
+	if p, ok := c.dirs.Load(dir); ok {
+		return p.(func() *pubPackage)()
+	}
+	read := sync.OnceValue(func() *pubPackage {
 		if data, err := os.ReadFile(filepath.Join(dir, "pubspec.yaml")); err == nil {
-			p := &pubPackage{root: dir}
+			p := &pubPackage{root: dir, packages: c}
 			for _, line := range strings.Split(string(data), "\n") {
 				if v, ok := strings.CutPrefix(line, "name:"); ok {
 					p.name = strings.Trim(strings.TrimSpace(v), `"'`)
 					break
 				}
 			}
-			pubPackages.Store(dir, p)
 			return p
 		}
-		if parent := filepath.Dir(dir); parent == dir {
-			return nil
+		if parent := filepath.Dir(dir); parent != dir {
+			return c.find(parent)
 		}
-	}
+		return nil
+	})
+	p, _ := c.dirs.LoadOrStore(dir, read)
+	return p.(func() *pubPackage)()
 }
 
 func under(dir, path string) bool { return strings.HasPrefix(path, dir+string(filepath.Separator)) }
@@ -228,7 +251,7 @@ func (p *pubPackage) Contains(source Source) bool {
 		return name == p.name
 	}
 	if strings.HasPrefix(source.Uri(), "file:") {
-		return pubPackageOf(source.FullName()) != nil
+		return p.packages.find(filepath.Dir(source.FullName())) != nil
 	}
 	return false
 }
@@ -248,8 +271,8 @@ func (p *pubPackage) isInTestDirectory(path string) bool {
 }
 
 // workspacePackage is the file's package, nil (an untyped nil interface) without one.
-func workspacePackage(path string) (WorkspacePackage, bool) {
-	p := pubPackageOf(path)
+func (c *PubPackages) workspacePackage(path string) (WorkspacePackage, bool) {
+	p := c.find(filepath.Dir(path))
 	if p == nil {
 		return nil, false
 	}
