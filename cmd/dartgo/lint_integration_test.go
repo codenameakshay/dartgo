@@ -406,3 +406,13 @@ void f() {
 `
 	checkLintOffsets(t, "null_closures", src, strings.Index(src, "null);"), strings.Index(src, "null);\n  Timer.new"), strings.LastIndex(src, "null);"))
 }
+
+func TestNullClosuresUsesDeclaredLibraryName(t *testing.T) {
+	const source = "import 'mock.dart' as mock;\nvoid f(mock.Iterable it) => it.map(null);"
+	dir := writeDiagsFixture(t, map[string]string{
+		"analysis_options.yaml": "linter: {rules: [null_closures]}",
+		"mock.dart":             "library dart.core; class Iterable { void map(Object? f) {} }",
+		"test.dart":             source,
+	})
+	checkFixtureLintOffsets(t, "null_closures", dir, strings.Index(source, "null"))
+}
