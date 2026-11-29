@@ -1,0 +1,31 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/diagnostic_describe_all_properties_test.dart",
+ "class": "DiagnosticDescribeAllPropertiesTest",
+ "test": "test_field",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "flutter": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:diagnostic_describe_all_properties",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 86,
+     "length": 1,
+     "code": "lint.diagnostic_describe_all_properties"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,36 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/sort_child_properties_last_test.dart",
+ "class": "SortChildPropertiesLastTest",
+ "test": "test_nestedChildren",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "flutter": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:sort_child_properties_last",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 64,
+     "length": 165,
+     "code": "lint.sort_child_properties_last"
+    },
+    {
+     "offset": 98,
+     "length": 42,
+     "code": "lint.sort_child_properties_last"
+    }
+   ]
+  }
+ }
+}

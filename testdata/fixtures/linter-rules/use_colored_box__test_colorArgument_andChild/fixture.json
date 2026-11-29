@@ -1,0 +1,31 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/use_colored_box_test.dart",
+ "class": "UseColoredBoxTest",
+ "test": "test_colorArgument_andChild",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "flutter": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:use_colored_box",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 87,
+     "length": 9,
+     "code": "lint.use_colored_box"
+    }
+   ]
+  }
+ }
+}

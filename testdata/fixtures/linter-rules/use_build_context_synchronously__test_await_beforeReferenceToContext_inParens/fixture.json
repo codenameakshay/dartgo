@@ -1,0 +1,31 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/use_build_context_synchronously_test.dart",
+ "class": "UseBuildContextSynchronouslyTest",
+ "test": "test_await_beforeReferenceToContext_inParens",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "flutter": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:use_build_context_synchronously",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 107,
+     "length": 9,
+     "code": "lint.use_build_context_synchronously"
+    }
+   ]
+  }
+ }
+}
