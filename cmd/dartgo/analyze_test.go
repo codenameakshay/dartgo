@@ -394,10 +394,10 @@ func TestUnsupportedOptions(t *testing.T) {
 		}
 	}
 	for want, o := range map[string]*project.Options{
-		"lint rule always_specify_types is not ported": {Lint: true, LintRules: []string{"avoid_empty_else", "always_specify_types", "avoid_as"}},
-		"plugins":    {Plugins: []project.PluginConfig{{}}},
-		"experiment": {ExperimentFlags: []string{"macros"}},
-		"Chrome OS":  {ChromeOSManifestChecks: true},
+		"lint rule avoid_as is not ported": {Lint: true, LintRules: []string{"avoid_empty_else", "always_specify_types", "avoid_as"}},
+		"plugins":                          {Plugins: []project.PluginConfig{{}}},
+		"experiment":                       {ExperimentFlags: []string{"macros"}},
+		"Chrome OS":                        {ChromeOSManifestChecks: true},
 	} {
 		if r := unsupportedOptions(o); !strings.Contains(r, want) {
 			t.Errorf("%s: got %q", want, r)

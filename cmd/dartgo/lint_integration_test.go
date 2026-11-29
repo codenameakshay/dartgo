@@ -63,7 +63,7 @@ abstract class State { bool get mounted; BuildContext get context; }
 
 func TestAnalyzeAllU9aOptionsSupported(t *testing.T) {
 	// The spec lists the exact SDK lint sources in the native batch.
-	names := lintUnitRuleNames(t)
+	names := lintUnitRuleNames(t, "lint")
 	if len(names) != 104 {
 		t.Fatalf("got %d rules, want the 104-rule U9a batch", len(names))
 	}
@@ -74,9 +74,9 @@ func TestAnalyzeAllU9aOptionsSupported(t *testing.T) {
 	}
 }
 
-func lintUnitRuleNames(t *testing.T) []string {
+func lintUnitRuleNames(t *testing.T, unit string) []string {
 	t.Helper()
-	data, err := os.ReadFile("../../tool/portgen/units/lint.json")
+	data, err := os.ReadFile(filepath.Join("../../tool/portgen/units", unit+".json"))
 	if err != nil {
 		t.Fatal(err)
 	}

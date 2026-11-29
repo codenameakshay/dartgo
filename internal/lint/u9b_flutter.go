@@ -2,14 +2,99 @@ package lint
 
 import (
 	"math"
+	"strings"
+	"unicode"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	"github.com/codenameakshay/dartgo/internal/features"
 	"github.com/codenameakshay/dartgo/internal/model"
+	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
 func init() {
+	defineNode(codeDiagnosticDescribeAllProperties, func(c *context, n *ast.ClassDeclaration) {
+		if n.DeclaredFragment() == nil {
+			return
+		}
+		owner := n.DeclaredFragment().Element().(model.ClassElement)
+		isDiagnostic := owner.DisplayName() == "Diagnosticable"
+		for _, t := range owner.AllSupertypes() {
+			if t.Element().DisplayName() == "Diagnosticable" {
+				isDiagnostic = true
+				break
+			}
+		}
+		body, ok := n.Body().(*ast.BlockClassBody)
+		if !isDiagnostic || !ok {
+			return
+		}
+		var properties []*scanner.Token
+		add := func(e model.Element, t model.DartType, token *scanner.Token) {
+			if token == nil || e.IsPrivate() || widgetProperty(t) {
+				return
+			}
+			if name := model.Name_forElement(e); name != nil && len(owner.GetOverridden(name.ForGetter())) > 0 {
+				return
+			}
+			properties = append(properties, token)
+		}
+		if p, ok := n.NamePart().(*ast.PrimaryConstructorDeclaration); ok {
+			for _, a := range p.FormalParameters().Parameters().Slice() {
+				if f := a.DeclaredFragment(); f != nil {
+					if e, ok := f.Element().(model.FieldFormalParameterElement); ok && e.IsDeclaring() && e.Field() != nil {
+						add(e.Field(), e.Field().Type(), a.Name())
+					}
+				}
+			}
+		}
+		var debug []*ast.MethodDeclaration
+		for _, m := range body.Members().Slice() {
+			switch m := m.(type) {
+			case *ast.MethodDeclaration:
+				if name := m.Name().Lexeme(); name == "debugFillProperties" || name == "debugDescribeChildren" {
+					debug = append(debug, m)
+				}
+				if m.IsGetter() && !m.IsStatic() && m.DeclaredFragment() != nil {
+					add(m.DeclaredFragment().Element(), executableReturnType(m.DeclaredFragment()), m.Name())
+				}
+			case *ast.FieldDeclaration:
+				if m.IsStatic() {
+					continue
+				}
+				for _, v := range m.Fields().Variables().Slice() {
+					if f := v.DeclaredFragment(); f != nil {
+						e := f.Element().(model.VariableElement)
+						add(e, e.Type(), v.Name())
+					}
+				}
+			}
+		}
+		described := map[string]bool{}
+		for _, m := range debug {
+			ast.Walk(m.Body(), func(n ast.Node) bool {
+				if id, ok := n.(*ast.SimpleIdentifier); ok && id.Name() != "" {
+					name := id.Name()
+					described[name] = true
+					if rest, ok := strings.CutPrefix(name, "debug"); ok && rest != "" {
+						r := []rune(rest)
+						r[0] = unicode.ToLower(r[0])
+						described[string(r)] = true
+					} else {
+						r := []rune(name)
+						r[0] = unicode.ToUpper(r[0])
+						described["debug"+string(r)] = true
+					}
+				}
+				return true
+			})
+		}
+		for _, name := range properties {
+			if !described[name.Lexeme()] {
+				c.report(codeDiagnosticDescribeAllProperties, name)
+			}
+		}
+	})
 	defineNode(codeSizedBoxShrinkExpand, func(c *context, n *ast.InstanceCreationExpression) {
 		if n.ConstructorName().Name() != nil || !isType(n.StaticType(), "SizedBox", "package:flutter/src/widgets/basic.dart") {
 			return
