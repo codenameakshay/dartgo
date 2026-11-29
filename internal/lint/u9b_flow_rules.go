@@ -101,14 +101,14 @@ func init() {
 		case *ast.ListLiteral:
 			invalid = node.ConstKeyword() == nil
 		case *ast.MethodInvocation:
-			invalid = elementIs(node.MethodName().Element(), "identical", "dart:core")
+			invalid = node.MethodName().Name() == "identical" && elementInNamedLibrary(node.MethodName().Element(), "identical", "dart.core")
 		case *ast.PrefixExpression:
 			_, integer := node.Operand().(*ast.IntegerLiteral)
 			invalid = !integer
 		case *ast.BinaryExpression, *ast.ConditionalExpression, *ast.IsExpression:
 			invalid = true
 		case *ast.PropertyAccess:
-			invalid = elementIs(node.PropertyName().Element(), "length", "dart:core")
+			invalid = node.PropertyName().Name() == "length" && elementInNamedLibrary(node.PropertyName().Element(), "length", "dart.core")
 		case *ast.InstanceCreationExpression:
 			invalid = node.IsConst() && (node.Keyword() == nil || node.Keyword().Lexeme() != "const")
 		case *ast.SimpleIdentifier:
