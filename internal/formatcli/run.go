@@ -559,6 +559,14 @@ func (r *runner) formatPaths(paths []string) {
 		r.handoff = r.cache.handoff
 		return
 	}
+	// dart format would run once per short-style file; one dart format for the whole run
+	// is faster, and nothing has been written yet.
+	for _, j := range jobs {
+		if format.ShortStyle(j.fo.LanguageVersion) {
+			r.handoff = fmt.Sprintf("%s uses the short style (language version %d.%d, below 3.7), which is not ported", j.display, j.fo.LanguageVersion.Major, j.fo.LanguageVersion.Minor)
+			return
+		}
+	}
 	next := make(chan *job)
 	workers := runtime.GOMAXPROCS(0)
 	// Let workers run ahead of slow files without retaining every result.

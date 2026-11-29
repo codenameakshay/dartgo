@@ -73,8 +73,12 @@ The run is handed off when:
   output or a selection.
 - A `--language-version` number is too large for a 64-bit integer.
 
-Short-style files (language version below 3.7, or an `// @dart=` comment below 3.7) in an
-otherwise native run are formatted by `dart format` one file at a time.
+- A file's language version, from its package or `--language-version`, is below 3.7: the
+  short style is not ported. This covers packages whose SDK constraint allows Dart
+  versions before 3.7. One `dart format` then formats the whole run.
+
+A file whose `// @dart=` comment is below 3.7, in an otherwise native run, is formatted by
+`dart format` on its own.
 
 ## Known differences
 

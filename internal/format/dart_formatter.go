@@ -30,6 +30,10 @@ var latestShortStyleLanguageVersion = Version{3, 6}
 // code is formatted with the older short style, which is not part of this port.
 var ErrShortStyle = errors.New("format: language version is below 3.7 (short style)")
 
+// ShortStyle reports whether code at language version v uses the short style, which is
+// not ported. A `// @dart=` comment in a file can still change its version.
+func ShortStyle(v Version) bool { return v.Compare(latestShortStyleLanguageVersion) <= 0 }
+
 // Options are the DartFormatter settings.
 type Options struct {
 	// LanguageVersion is the language version code is parsed as; a `// @dart=`

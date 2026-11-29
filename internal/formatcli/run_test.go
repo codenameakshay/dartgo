@@ -29,7 +29,8 @@ cat
 	paths := make([]string, window+1)
 	for i := range paths {
 		paths[i] = filepath.Join(dir, fmt.Sprintf("%d.dart", i))
-		write(t, paths[i], "void f() {}\n")
+		// A `// @dart=` comment below 3.7 sends one file at a time to dart format.
+		write(t, paths[i], "// @dart=3.6\nvoid f() {}\n")
 	}
 
 	release := make(chan struct{})
@@ -45,7 +46,7 @@ cat
 		return len(p), nil
 	})
 	go func() {
-		args := append([]string{"--language-version=3.6", "--output=none", filepath.Join(dir, "missing")}, paths...)
+		args := append([]string{"--output=none", filepath.Join(dir, "missing")}, paths...)
 		done <- Run(args, os.Stdin, io.Discard, blocked)
 	}()
 	for deadline := time.Now().Add(5 * time.Second); ; {

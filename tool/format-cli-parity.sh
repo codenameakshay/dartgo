@@ -303,9 +303,9 @@ t set_exit_value base 'fmt --set-exit-if-changed=1 a.dart'
 # language version, width, commas, indent
 t langver_latest base 'fmt --language-version=latest -o show a.dart'
 t langver_37 base 'fmt --language-version=3.7 -o show a.dart'
-t langver_36 base 'fmt --language-version=3.6 -o show a.dart'
-t langver_212 base 'fmt --language-version=2.12 -o show a.dart'
-t langver_old base 'fmt --language-version=1.0 -o show a.dart'
+t langver_36 base 'fmt --language-version=3.6 -o show a.dart' handoff
+t langver_212 base 'fmt --language-version=2.12 -o show a.dart' handoff
+t langver_old base 'fmt --language-version=1.0 -o show a.dart' handoff
 t langver_future base 'fmt --language-version=3.99 -o show a.dart'
 t langver_future_major base 'fmt --language-version=4.0 -o show a.dart'
 t langver_leading_zero base 'fmt --language-version=03.013 -o show a.dart'
@@ -316,7 +316,7 @@ t langver_bad_three base 'fmt --language-version=3.2.1 a.dart'
 t langver_bad_plus base 'fmt --language-version=3.+2 a.dart'
 t langver_bad_space base 'fmt "--language-version= 3.2" a.dart'
 t langver_empty base 'fmt --language-version= a.dart'
-t langver_file_overrides_dir base_pkgcfg_ver 'fmt -o show lib short_new.dart'
+t langver_file_overrides_dir base_pkgcfg_ver 'fmt -o show lib short_new.dart' handoff
 t langver_cli_over_pkg base_pkgcfg_ver 'fmt --language-version=3.13 -o show lib'
 t langver_pkg_new base_pkgcfg_new 'fmt -o show lib'
 t langver_pkg_bad_json base_pkgcfg_bad 'fmt -o show a.dart' handoff stack
