@@ -200,13 +200,31 @@ func reachabilityOverride(owner model.InterfaceElement, e model.Element) bool {
 func reachabilityAnnotation(n ast.Declaration, entryPoint bool) bool {
 	for _, a := range n.Metadata().Slice() {
 		e := a.Element()
-		if e == nil {
+		if !entryPoint {
+			if ctor, ok := e.(model.ConstructorElement); ok &&
+				elementIs(ctor.EnclosingElement(), "Preview", "package:flutter/src/widget_previews/widget_previews.dart") {
+				switch n := n.(type) {
+				case *ast.ConstructorDeclaration, *ast.FunctionDeclaration:
+					return true
+				case *ast.MethodDeclaration:
+					if n.IsStatic() {
+						return true
+					}
+				}
+			}
 			continue
 		}
-		if elementIs(e.EnclosingElement(), "Preview", "package:flutter/src/widget_previews/widget_previews.dart") {
+		var t model.DartType
+		switch e := e.(type) {
+		case model.ConstructorElement:
+			t = e.ReturnType()
+		case model.GetterElement:
+			t = e.ReturnType()
+		}
+		if isType(t, "Preview", "package:flutter/src/widget_previews/widget_previews.dart") {
 			return true
 		}
-		if entryPoint && elementIs(e.EnclosingElement(), "pragma", "dart:core") {
+		if it, ok := t.(model.InterfaceType); ok && it.Element().DisplayName() == "pragma" && it.Element().Library().IsDartCore() {
 			if annotation := a.ElementAnnotation(); annotation != nil {
 				if value := annotation.ComputeConstantValue(); value != nil {
 					if field := value.GetField("name"); field != nil {
@@ -216,6 +234,28 @@ func reachabilityAnnotation(n ast.Declaration, entryPoint bool) bool {
 					}
 				}
 			}
+		}
+	}
+	return false
+}
+
+func reachabilityExternalType(n ast.TypeAnnotation) bool {
+	for {
+		outer, ok := n.Parent().(ast.TypeAnnotation)
+		if !ok {
+			break
+		}
+		n = outer
+	}
+	switch p := n.Parent().(type) {
+	case *ast.MethodDeclaration:
+		return p.ExternalKeyword() != nil && p.ReturnType() == n
+	case *ast.VariableDeclarationList:
+		switch d := p.Parent().(type) {
+		case *ast.FieldDeclaration:
+			return d.ExternalKeyword() != nil
+		case *ast.TopLevelVariableDeclaration:
+			return d.ExternalKeyword() != nil
 		}
 	}
 	return false
@@ -301,7 +341,8 @@ func reachabilityReferences(root ast.Declaration, add func(model.Element)) {
 			case model.TypeAliasElement, model.ExtensionTypeElement:
 				addType(n)
 			default:
-				if _, literal := n.Parent().(*ast.TypeLiteral); literal || ancestor[*ast.TypeArgumentList](n) != nil {
+				if _, literal := n.Parent().(*ast.TypeLiteral); literal || ancestor[*ast.TypeArgumentList](n) != nil ||
+					reachabilityExternalType(n) {
 					addType(n)
 				}
 			}
