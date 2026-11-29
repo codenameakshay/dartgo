@@ -43,6 +43,13 @@ void callback(BuildContext c) {
   Future<void>(() => use(c));
   mock.Future(() => use(c));
 }
+bool check(BuildContext c) => true;
+void repeat(BuildContext c) async {
+  do { await 1; } while (check(c));
+}
+void syncRepeat(BuildContext c) {
+  do {} while (check(c));
+}
 `
 	dir := writeDiagsFixture(t, map[string]string{
 		".dart_tool/package_config.json": `{"configVersion":2,"packages":[{"name":"flutter","rootUri":"../flutter","packageUri":"lib/","languageVersion":"3.13"}]}`,
@@ -58,9 +65,9 @@ abstract class State { bool get mounted; BuildContext get context; }
 		t.Fatal(err)
 	}
 	out := got.String()
-	if strings.Count(out, "\tuse_build_context_synchronously_async_use\t") != 3 ||
+	if strings.Count(out, "\tuse_build_context_synchronously_async_use\t") != 4 ||
 		strings.Count(out, "\tuse_build_context_synchronously_wrong_mounted\t") != 1 {
-		t.Fatalf("want an unguarded use, wrong guard, and deferred callback only:\n%s", out)
+		t.Fatalf("want an unguarded use, wrong guard, deferred callbacks, and the do-while condition after await:\n%s", out)
 	}
 }
 
