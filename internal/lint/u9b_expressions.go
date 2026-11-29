@@ -52,7 +52,12 @@ func init() {
 		}
 		a, ok1 := n.Expression().(*ast.IsExpression)
 		b, ok2 := other.Expression().(*ast.IsExpression)
-		if !ok1 || !ok2 || !isType(a.Type().Type(), "double", "dart:core") || !isType(b.Type().Type(), "int", "dart:core") {
+		if !ok1 || !ok2 || c.library.Element == nil {
+			return
+		}
+		provider := c.library.Element.TypeProvider()
+		doubleType, intType := a.Type().Type(), b.Type().Type()
+		if doubleType == nil || intType == nil || !doubleType.Equal(provider.DoubleType()) || !intType.Equal(provider.IntType()) {
 			return
 		}
 		x, ok1 := a.Expression().(*ast.SimpleIdentifier)
