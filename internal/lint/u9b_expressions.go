@@ -9,6 +9,19 @@ import (
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
+func interfaceCheckType(t model.DartType) model.DartType {
+	if t == nil {
+		return nil
+	}
+	if p, ok := t.(model.TypeParameterTypeImpl); ok {
+		if bound := p.PromotedBound(); bound != nil {
+			return interfaceCheckType(bound)
+		}
+		return interfaceCheckType(p.Bound())
+	}
+	return t.ExtensionTypeErasure()
+}
+
 func init() {
 	defineNode(codeAvoidBoolLiteralsInConditionalExpressions, func(c *context, n *ast.ConditionalExpression) {
 		a, b := n.ThenExpression().UnParenthesized(), n.ElseExpression().UnParenthesized()
@@ -25,7 +38,7 @@ func init() {
 			t := a.Type()
 			if isType(t, "Error", "dart:core") {
 				c.report(codeAvoidCatchingErrorsClass, n)
-			} else if implements(t, "Error", "dart:core") {
+			} else if implements(interfaceCheckType(t), "Error", "dart:core") {
 				c.report(codeAvoidCatchingErrorsSubclass, n, t.GetDisplayString(true, true))
 			}
 		}
