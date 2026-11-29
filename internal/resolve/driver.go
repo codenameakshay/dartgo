@@ -27,7 +27,7 @@ func ResolveLibrary(library LibraryElementImpl, units []*ast.CompilationUnit, ur
 // ResolveLibraryDiagnostics is ResolveLibrary that records each unit's resolution
 // diagnostics into listeners[i] (nil drops them).
 func ResolveLibraryDiagnostics(library LibraryElementImpl, units []*ast.CompilationUnit, uris []UnitURIs, docImportLibraries []LibraryElement, inheritance InheritanceManager3, options AnalysisOptions, listeners []DiagnosticListener) (err error) {
-	fragments := library.Fragments()
+	fragments := unitFragments(library.Fragments())
 	if len(fragments) != len(units) {
 		return fmt.Errorf("resolve: %d units for %d fragments", len(units), len(fragments))
 	}
@@ -113,4 +113,21 @@ func resolveDirectives(library LibraryElementImpl, fragment LibraryFragmentImpl,
 			partIndex++
 		}
 	}
+}
+
+// unitFragments are the library's fragments with one per file: a part included
+// twice has a fragment for each include, but one parsed unit, resolved with the
+// first.
+func unitFragments(fragments []Fragment) []Fragment {
+	seen := map[string]bool{}
+	var out []Fragment
+	for _, f := range fragments {
+		name := f.(LibraryFragmentImpl).Source().FullName()
+		if seen[name] {
+			continue
+		}
+		seen[name] = true
+		out = append(out, f)
+	}
+	return out
 }

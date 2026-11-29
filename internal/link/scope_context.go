@@ -701,7 +701,7 @@ func (this *scopeContextObj) VisitVariableDeclarationList(node VariableDeclarati
 			if !fieldDeclaration.IsStatic() {
 				if node.LateKeyword() == nil {
 					var primaryConstructor ConstructorElementImpl = func() ConstructorElementImpl {
-						if _t287 := rtAsNil[InterfaceElementImpl](this.f__enclosingInstanceElement); _t287 != nil {
+						if _t287, ok := this.f__enclosingInstanceElement.(InterfaceElementImpl); ok && _t287 != nil {
 							return rtAsNil[ConstructorElementImpl](_t287.PrimaryConstructor())
 						}
 						return nil
