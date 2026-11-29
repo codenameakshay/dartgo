@@ -56,7 +56,7 @@ func pubGetNeeded(root, frameworkVersion string) bool {
 	pubspec, perr := os.Stat(filepath.Join(root, "pubspec.yaml"))
 	// dart:io reports modification times in whole milliseconds.
 	ms := func(fi os.FileInfo) time.Time { return fi.ModTime().Truncate(time.Millisecond) }
-	if lerr == nil && perr == nil && verr == nil &&
+	if frameworkVersion != "" && lerr == nil && lock.Mode().IsRegular() && perr == nil && verr == nil &&
 		ms(pubspec).Before(ms(lock)) &&
 		ms(pubspec).Before(ms(cst)) &&
 		string(version) == frameworkVersion {
