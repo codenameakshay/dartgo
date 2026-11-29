@@ -2,6 +2,7 @@
 # Regenerate the translated Go from the SDK sources.
 #   tool/portgen/regen.sh parser [path to the SDK checkout]   internal/parser (and its diag and testlistener packages)
 #   tool/portgen/regen.sh builder [path to the SDK checkout]  internal/astbuilder: stack_listener.go and ast_builder.go
+#   tool/portgen/regen.sh lint_rest [path to the SDK checkout]  internal/lint/codes_rest_g.go
 #   tool/portgen/regen.sh <unit> [path to the SDK checkout]   a semantic unit described by tool/portgen/units/<unit>.json:
 #       model    internal/model: the element model, type system, mock SDK and the ported analyzer tests (hand files: *_hand.go, *_hand_test.go)
 #       element  all of analyzer's dart/element, a dry run into out/portgen/element/*.go.txt (not compiled in)
@@ -25,6 +26,18 @@ if [ "$which" = --list ]; then
   exit 0
 fi
 sdk=${2:-}
+if [ "$which" = lint_rest ]; then
+  sdk=$(cd "${sdk:-${DARTGO_SDK:-$HOME/.cache/dartgo/sdk}}" && pwd)
+  mkdir -p "$repo/out"
+  generated=$(mktemp "$repo/out/lint-rest-codes.XXXXXX")
+  trap 'rm -f "$generated"' EXIT
+  cd "$repo/tool/portgen"
+  dart pub get --offline >/dev/null
+  dart run bin/lintcodes.dart "$sdk/pkg" units/lint_rest.json > "$generated"
+  gofmt -w "$generated"
+  mv "$generated" "$repo/internal/lint/codes_rest_g.go"
+  exit 0
+fi
 "$repo/tool/portgen/mirror.sh" $sdk
 cd "$repo/tool/portgen"
 dart pub get --offline >/dev/null
