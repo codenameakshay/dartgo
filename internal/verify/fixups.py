@@ -78,7 +78,7 @@ FIXES = [
      'this.self._checkStrictInferenceInParameters(node.Parameters(), node.Body(), rtNonNullList(node.Initializers().Slice()))'),
     # node.toString() is toSource
     ('best_practices_verifier.go', 'this.self._checkStrictInferenceReturnType(node.ReturnType(), node, rtStr(node))',
-     'this.self._checkStrictInferenceReturnType(node.ReturnType(), node, ast.ToSource(node))'),
+     'this.self._checkStrictInferenceReturnType(node.ReturnType(), node, tosource.ToSource(node))'),
 ]
 
 # (file, method): methods dropped with their interface lines; analysis-options
@@ -201,7 +201,7 @@ def main():
             bad += 1
             continue
         s = s.replace(old, new)
-        for pkg, path in (('features.', 'github.com/codenameakshay/dartgo/internal/features'), ('ast.', 'github.com/codenameakshay/dartgo/internal/ast'), ('strconv.', 'strconv'), ('strings.', 'strings')):
+        for pkg, path in (('tosource.', 'github.com/codenameakshay/dartgo/internal/tosource'), ('features.', 'github.com/codenameakshay/dartgo/internal/features'), ('ast.', 'github.com/codenameakshay/dartgo/internal/ast'), ('strconv.', 'strconv'), ('strings.', 'strings')):
             if pkg in new:
                 s = ensure_import(s, path)
         open(p, 'w').write(s)

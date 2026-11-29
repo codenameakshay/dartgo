@@ -5,6 +5,7 @@ package verify
 import (
 	"github.com/codenameakshay/dartgo/internal/ast"
 	. "github.com/codenameakshay/dartgo/internal/model"
+	"github.com/codenameakshay/dartgo/internal/tosource"
 	"strings"
 )
 
@@ -529,7 +530,7 @@ func (this *bestPracticesVerifierObj) VisitFunctionTypeAlias(node FunctionTypeAl
 
 func (this *bestPracticesVerifierObj) VisitGenericFunctionType(node GenericFunctionType) {
 	if !(rtIs[GenericTypeAlias](node.Parent())) {
-		this.self._checkStrictInferenceReturnType(node.ReturnType(), node, ast.ToSource(node))
+		this.self._checkStrictInferenceReturnType(node.ReturnType(), node, tosource.ToSource(node))
 	}
 	node.VisitChildren(this.self)
 }

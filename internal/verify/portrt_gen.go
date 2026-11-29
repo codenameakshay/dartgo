@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"github.com/codenameakshay/dartgo/internal/ast"
 	. "github.com/codenameakshay/dartgo/internal/model"
+	"github.com/codenameakshay/dartgo/internal/tosource"
 	"reflect"
 	"sort"
 	"strconv"
@@ -93,7 +94,7 @@ func rtStr(v any) string {
 		if isNilNode(x) {
 			return "null"
 		}
-		return ast.ToSource(x)
+		return tosource.ToSource(x)
 	case nil:
 		return "null"
 	case string:
@@ -125,14 +126,6 @@ func rtStr(v any) string {
 		return *x
 	case fmt.Stringer:
 		return x.String()
-	}
-	if rv := reflect.ValueOf(v); rv.Kind() == reflect.Slice {
-		// List.toString
-		parts := make([]string, rv.Len())
-		for i := range parts {
-			parts[i] = rtStr(rv.Index(i).Interface())
-		}
-		return "[" + strings.Join(parts, ", ") + "]"
 	}
 	return fmt.Sprint(v)
 }
