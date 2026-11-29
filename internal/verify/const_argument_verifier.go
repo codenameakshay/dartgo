@@ -60,7 +60,7 @@ func (this *constArgumentsVerifierObj) VisitAnonymousMethodInvocation(node Anony
 	if parameters == nil || (len(parameters.Slice()) == 0) {
 		return
 	}
-	var parameter FormalParameter = rtFirst(parameters)
+	var parameter FormalParameter = rtFirst(parameters.Slice())
 	var element FormalParameterElement = func() FormalParameterElement {
 		if _t125 := parameter.DeclaredFragment(); _t125 != nil {
 			return _t125.Element().(FormalParameterElement)

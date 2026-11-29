@@ -64,29 +64,29 @@ func (this *deprecatedFunctionalityVerifierObj) ClassDeclaration(node ClassDecla
 		}
 		return nil
 	}())
-	this.self._checkForDeprecatedImplement(func() NodeList[ASTNamedType] {
+	this.self._checkForDeprecatedImplement(nodeSlice(func() NodeList[ASTNamedType] {
 		if _t153 := node.ImplementsClause(); _t153 != nil {
 			return _t153.Interfaces()
 		}
 		return nil
-	}())
+	}()))
 	this.self._checkForDeprecatedMixin(node.WithClause())
-	this.self._checkForDeprecatedSubclass(func() NodeList[ASTNamedType] {
+	this.self._checkForDeprecatedSubclass(nodeSlice(func() NodeList[ASTNamedType] {
 		if _t154 := node.WithClause(); _t154 != nil {
 			return _t154.MixinTypes()
 		}
 		return nil
-	}())
+	}()))
 }
 
 func (this *deprecatedFunctionalityVerifierObj) ClassTypeAlias(node ClassTypeAlias) {
 	this.self._checkForDeprecatedExtend(node.Superclass())
-	this.self._checkForDeprecatedImplement(func() NodeList[ASTNamedType] {
+	this.self._checkForDeprecatedImplement(nodeSlice(func() NodeList[ASTNamedType] {
 		if _t155 := node.ImplementsClause(); _t155 != nil {
 			return _t155.Interfaces()
 		}
 		return nil
-	}())
+	}()))
 	this.self._checkForDeprecatedMixin(node.WithClause())
 }
 
@@ -143,12 +143,12 @@ func (this *deprecatedFunctionalityVerifierObj) DotShorthandInvocation(node DotS
 }
 
 func (this *deprecatedFunctionalityVerifierObj) EnumDeclaration(node EnumDeclaration) {
-	this.self._checkForDeprecatedImplement(func() NodeList[ASTNamedType] {
+	this.self._checkForDeprecatedImplement(nodeSlice(func() NodeList[ASTNamedType] {
 		if _t159 := node.ImplementsClause(); _t159 != nil {
 			return _t159.Interfaces()
 		}
 		return nil
-	}())
+	}()))
 	this.self._checkForDeprecatedMixin(node.WithClause())
 }
 
@@ -177,18 +177,18 @@ func (this *deprecatedFunctionalityVerifierObj) MethodInvocation(node MethodInvo
 }
 
 func (this *deprecatedFunctionalityVerifierObj) MixinDeclaration(node MixinDeclaration) {
-	this.self._checkForDeprecatedImplement(func() NodeList[ASTNamedType] {
+	this.self._checkForDeprecatedImplement(nodeSlice(func() NodeList[ASTNamedType] {
 		if _t160 := node.ImplementsClause(); _t160 != nil {
 			return _t160.Interfaces()
 		}
 		return nil
-	}())
-	this.self._checkForDeprecatedImplement(func() NodeList[ASTNamedType] {
+	}()))
+	this.self._checkForDeprecatedImplement(nodeSlice(func() NodeList[ASTNamedType] {
 		if _t161 := node.OnClause(); _t161 != nil {
 			return _t161.SuperclassConstraints()
 		}
 		return nil
-	}())
+	}()))
 }
 
 func (this *deprecatedFunctionalityVerifierObj) PrimaryConstructorDeclaration(node PrimaryConstructorDeclaration) {

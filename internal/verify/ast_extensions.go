@@ -196,12 +196,12 @@ func RecordTypeAnnotationExtension_fields(this RecordTypeAnnotation) []RecordTyp
 			}
 			return nil
 		}() != nil {
-			_l402 = append(_l402, rtConvSlice[RecordTypeAnnotationField, RecordTypeAnnotationNamedField](func() NodeList[RecordTypeAnnotationNamedField] {
+			_l402 = append(_l402, rtConvSlice[RecordTypeAnnotationField, RecordTypeAnnotationNamedField](nodeSlice(func() NodeList[RecordTypeAnnotationNamedField] {
 				if _t403 := this.NamedFields(); _t403 != nil {
 					return _t403.Fields()
 				}
 				return nil
-			}())...)
+			}()))...)
 		}
 		return _l402
 	}()

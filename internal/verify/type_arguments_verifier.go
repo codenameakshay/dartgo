@@ -192,21 +192,21 @@ func (this *typeArgumentsVerifierObj) CheckFunctionExpressionInvocation(node Fun
 		}
 		return node.Function().StaticType()
 	}()
-	this.self._checkInvocationTypeArguments(func() NodeList[TypeAnnotation] {
+	this.self._checkInvocationTypeArguments(nodeSlice(func() NodeList[TypeAnnotation] {
 		if _t326 := node.TypeArguments(); _t326 != nil {
 			return _t326.Arguments()
 		}
 		return nil
-	}(), functionType, node.StaticInvokeType())
+	}()), functionType, node.StaticInvokeType())
 }
 
 func (this *typeArgumentsVerifierObj) CheckFunctionReference(node FunctionReference) {
-	this.self._checkInvocationTypeArguments(func() NodeList[TypeAnnotation] {
+	this.self._checkInvocationTypeArguments(nodeSlice(func() NodeList[TypeAnnotation] {
 		if _t327 := node.TypeArguments(); _t327 != nil {
 			return _t327.Arguments()
 		}
 		return nil
-	}(), node.Function().StaticType(), node.StaticType())
+	}()), node.Function().StaticType(), node.StaticType())
 }
 
 func (this *typeArgumentsVerifierObj) CheckListLiteral(node ListLiteral) {
@@ -234,12 +234,12 @@ func (this *typeArgumentsVerifierObj) CheckMapLiteral(node SetOrMapLiteral) {
 }
 
 func (this *typeArgumentsVerifierObj) CheckMethodInvocation(node MethodInvocation) {
-	this.self._checkInvocationTypeArguments(func() NodeList[TypeAnnotation] {
+	this.self._checkInvocationTypeArguments(nodeSlice(func() NodeList[TypeAnnotation] {
 		if _t328 := node.TypeArguments(); _t328 != nil {
 			return _t328.Arguments()
 		}
 		return nil
-	}(), node.Function().StaticType(), node.StaticInvokeType())
+	}()), node.Function().StaticType(), node.StaticInvokeType())
 }
 
 func (this *typeArgumentsVerifierObj) CheckNamedType(node NamedTypeImpl) {

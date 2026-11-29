@@ -448,7 +448,7 @@ func (this *annotationVerifierObj) _checkFactory(node ASTAnnotation) {
 	} else if rtIs[BlockFunctionBody](body) {
 		var statements NodeList[Statement] = body.(BlockFunctionBody).Block().Statements()
 		if len(statements.Slice()) > 0 {
-			var last Statement = rtLast(statements)
+			var last Statement = rtLast(statements.Slice())
 			if rtIs[ReturnStatement](last) && factoryExpression(last.(ReturnStatement).Expression()) {
 				return
 			}

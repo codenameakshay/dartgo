@@ -44,21 +44,17 @@ def fix_line(line, col, rule, x, typ=None):
             return None
         rest = line[j + len(x) + 1:]
         return line[:j] + 'node' + m + '(' + recv + ('' if rest.startswith(')') else ', ') + rest
-    if rule == 'slice' and '{…}' in x and line[i:i + 6] == 'func()':
-        depth, j = 0, line.index('{', i)
-        while j < len(line):
-            depth += {'{': 1, '}': -1}.get(line[j], 0)
-            if depth == 0:
-                break
-            j += 1
-        if not line[j + 1:].startswith('()'):
-            return None
-        return line[:i] + 'nodeSlice(' + line[i:j + 3] + ')' + line[j + 3:]
     if rule == 'display':
-        j = line.find('GetDisplayString()', i)
+        # getDisplayString({withNullability = true}) is (preferTypeAlias, withNullability) in the model
+        j = line.find('GetDisplayString(', i)
         if j < 0:
             return None
-        return line[:j] + 'GetDisplayString(false, true)' + line[j + len('GetDisplayString()'):]
+        k = j + len('GetDisplayString(')
+        if line[k] == ')':
+            return line[:k] + 'false, true' + line[k:]
+        if line[k:].startswith('false, ') or line[k:].startswith('true, '):
+            return None
+        return line[:k] + 'false, ' + line[k:]
     if rule == 'novalue':
         i = line.find(x)
         if i < 0:
@@ -142,7 +138,27 @@ def main():
         n = 0
         for f, es in edits.items():
             path = os.path.join(ROOT, f)
-            lines = open(path).read().split('\n')
+            text = open(path).read()
+            closures = sorted({(l, c) for l, c, rule, x, _ in es if rule == 'slice' and x.startswith('func()') and '{…}' in x}, reverse=True)
+            if closures:
+                starts = [0]
+                for ln_ in text.split('\n'):
+                    starts.append(starts[-1] + len(ln_) + 1)
+                for l, c in closures:
+                    a = starts[l - 1] + c - 1
+                    if not text.startswith('func()', a):
+                        continue
+                    depth, j = 0, text.index('{', a)
+                    while True:
+                        depth += {'{': 1, '}': -1}.get(text[j], 0)
+                        if depth == 0:
+                            break
+                        j += 1
+                    if text.startswith('()', j + 1):
+                        text = text[:a] + 'nodeSlice(' + text[a:j + 3] + ')' + text[j + 3:]
+                        n += 1
+                es = [e for e in es if (e[0], e[1]) not in closures]
+            lines = text.split('\n')
             done = set()
             for l, c, rule, x, typ in sorted(set(es), key=lambda e: (-e[0], -e[1])):
                 if (l, c) in done:

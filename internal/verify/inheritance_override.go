@@ -141,7 +141,7 @@ func (this *inheritanceOverrideVerifierObj) _reportInterfaceConflicts(element In
 			_ = tsv
 			var inheritedSignatures string = rtJoin(rtMapSeq(conflict.(CandidatesConflict).Candidates(), func(candidate InternalExecutableElement) string {
 				var className *string = candidate.EnclosingElement().Name()
-				var typeStr string = candidate.Type().(FunctionTypeImpl).GetDisplayString()
+				var typeStr string = candidate.Type().(FunctionTypeImpl).GetDisplayString(false, true)
 				return rtStr(className) + "." + memberName + " (" + typeStr + ")"
 			}), ", ")
 			interfaceTarget.Report(InconsistentInheritance.WithArguments()(inheritedSignatures, memberName))
@@ -416,12 +416,12 @@ func (this *_classVerifierObj) Verify() bool {
 			if hasError {
 				continue
 			}
-			this.self._checkDeclaredMember(member.(MethodDeclarationImpl).Name(), this.f_libraryUri, rtAsNil[ExecutableFragmentImpl](member.(MethodDeclarationImpl).DeclaredFragment()).Element().(ExecutableElementImpl), func() NodeListImpl[FormalParameterImpl] {
+			this.self._checkDeclaredMember(member.(MethodDeclarationImpl).Name(), this.f_libraryUri, rtAsNil[ExecutableFragmentImpl](member.(MethodDeclarationImpl).DeclaredFragment()).Element().(ExecutableElementImpl), nodeSlice(func() NodeListImpl[FormalParameterImpl] {
 				if _t248 := rtAsNil[FormalParameterListImpl](member.(MethodDeclarationImpl).Parameters()); _t248 != nil {
 					return _t248.Parameters()
 				}
 				return nil
-			}(), -1)
+			}()), -1)
 			if !(member.(MethodDeclarationImpl).IsStatic() || !member.(MethodDeclarationImpl).IsComplete() || member.(MethodDeclarationImpl).IsSetter()) {
 				this.self._checkIllegalConcreteEnumMemberDeclaration(member.(MethodDeclarationImpl).Name())
 			}

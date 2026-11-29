@@ -1224,12 +1224,12 @@ func (this *errorVerifierObj) VisitExtensionTypeDeclaration(node ExtensionTypeDe
 		this.self._checkForConflictingExtensionTypeTypeVariableErrorCodes(declaredFragment)
 		this.self._checkForNotInitializedFieldDeclarations(declaredFragment, node.Body().(ClassBodyImpl).Members().Slice())
 		var members NodeListImpl[ClassMemberImpl] = node.Body().(ClassBodyImpl).Members()
-		this.self._checkForRepeatedType(this.f_libraryContext.SetOfImplements(InterfaceElementImplExtension_asElement2(firstFragment)), func() NodeListImpl[NamedTypeImpl] {
+		this.self._checkForRepeatedType(this.f_libraryContext.SetOfImplements(InterfaceElementImplExtension_asElement2(firstFragment)), nodeSlice(func() NodeListImpl[NamedTypeImpl] {
 			if _t446 := rtAsNil[ImplementsClauseImpl](node.ImplementsClause()); _t446 != nil {
 				return _t446.Interfaces()
 			}
 			return nil
-		}(), ImplementsRepeated)
+		}()), ImplementsRepeated)
 		this.self._checkForConflictingClassMembers(declaredFragment)
 		this.self._checkForConflictingGenerics(node.NamePart().(ClassNamePartImpl).TypeName(), node)
 		this.f_libraryContext.ConstructorFieldsVerifier().AddConstructors(this.f_diagnosticReporter, declaredElement, members.Slice(), node.NamePart().(ClassNamePartImpl))
@@ -1803,12 +1803,12 @@ func (this *errorVerifierObj) VisitPrimaryConstructorDeclaration(node PrimaryCon
 	this.self._withEnclosingExecutable(element, func() {
 		node.VisitChildren(this.self)
 		var body PrimaryConstructorBodyImpl = rtAsNil[PrimaryConstructorBodyImpl](node.Body())
-		if !this.self._checkForConstConstructorWithNonConstSuper(element, nil, nodeErrorRange(node), func() NodeListImpl[ConstructorInitializerImpl] {
+		if !this.self._checkForConstConstructorWithNonConstSuper(element, nil, nodeErrorRange(node), nodeSlice(func() NodeListImpl[ConstructorInitializerImpl] {
 			if _t466 := rtAsNil[PrimaryConstructorBodyImpl](node.Body()); _t466 != nil {
 				return _t466.Initializers()
 			}
 			return nil
-		}()) {
+		}())) {
 			this.self._checkForConstConstructorWithNonFinalField(element, nodeErrorRange(node))
 			if body != nil {
 				this.self._validateConstructorBodyAllowed(body.Body().(FunctionBodyImpl), node.ConstKeyword(), element, nil, true, false)
@@ -1829,12 +1829,12 @@ func (this *errorVerifierObj) VisitPrimaryConstructorDeclaration(node PrimaryCon
 				return _v467
 			}
 			return nodeErrorRange(node)
-		}(), node.FormalParameters(), func() NodeListImpl[ConstructorInitializerImpl] {
+		}(), node.FormalParameters(), nodeSlice(func() NodeListImpl[ConstructorInitializerImpl] {
 			if _t470 := body; _t470 != nil {
 				return _t470.Initializers()
 			}
 			return nil
-		}())
+		}()))
 	}, fragment.IsAsynchronous(), fragment.IsGenerator())
 	this.self._checkForNonFinalFieldInEnum(nil, node)
 }
@@ -2262,12 +2262,12 @@ func (this *errorVerifierObj) _checkAugmentationWithoutDeclarationForInducedAcce
 func (this *errorVerifierObj) _checkClassInheritance(declarationFragment InterfaceFragmentImpl, node CompilationUnitMember, nameToken ASTToken, superclass ASTNamedType, withClause WithClauseImpl, implementsClause ImplementsClause) bool {
 	if !this.self._checkForExtendsDisallowedClass(superclass) && !this.self._checkForImplementsClauseErrorCodes(implementsClause) && !this.self._checkForAllMixinErrorCodes(withClause) && !this.self._checkForNoGenerativeConstructorsInSuperclass(superclass) {
 		this.self._checkForExtendsDeferredClass(superclass)
-		this.self._checkForRepeatedType(this.f_libraryContext.SetOfImplements(InterfaceElementImplExtension_asElement2(declarationFragment)), func() NodeList[ASTNamedType] {
+		this.self._checkForRepeatedType(this.f_libraryContext.SetOfImplements(InterfaceElementImplExtension_asElement2(declarationFragment)), nodeSlice(func() NodeList[ASTNamedType] {
 			if _t492 := implementsClause; _t492 != nil {
 				return _t492.Interfaces()
 			}
 			return nil
-		}(), ImplementsRepeated)
+		}()), ImplementsRepeated)
 		this.self._checkImplementsSuperClass(implementsClause)
 		this.self._checkMixinsSuperClass(withClause)
 		this.self._checkForMixinWithConflictingPrivateMember(withClause, superclass)
@@ -2284,12 +2284,12 @@ func (this *errorVerifierObj) _checkClassInheritance(declarationFragment Interfa
 				}
 				return nil
 			}() != nil {
-				_l493 = append(_l493, rtConvSlice[ASTNamedType, NamedTypeImpl](func() NodeListImpl[NamedTypeImpl] {
+				_l493 = append(_l493, rtConvSlice[ASTNamedType, NamedTypeImpl](nodeSlice(func() NodeListImpl[NamedTypeImpl] {
 					if _t494 := withClause; _t494 != nil {
 						return _t494.MixinTypes()
 					}
 					return nil
-				}())...)
+				}()))...)
 			}
 			if func() NodeList[ASTNamedType] {
 				if _t495 := implementsClause; _t495 != nil {
@@ -2297,12 +2297,12 @@ func (this *errorVerifierObj) _checkClassInheritance(declarationFragment Interfa
 				}
 				return nil
 			}() != nil {
-				_l493 = append(_l493, func() NodeList[ASTNamedType] {
+				_l493 = append(_l493, nodeSlice(func() NodeList[ASTNamedType] {
 					if _t495 := implementsClause; _t495 != nil {
 						return _t495.Interfaces()
 					}
 					return nil
-				}()...)
+				}())...)
 			}
 			return _l493
 		}())
@@ -3175,7 +3175,7 @@ func (this *errorVerifierObj) _checkForConflictingGenerics(nameToken ASTToken, n
 	var errors []ClassHierarchyError = analysisSession.ClassHierarchy().Errors(InterfaceElementImplExtension_asElement2(fragment))
 	for _, error_ := range errors {
 		if rtIs[IncompatibleInterfacesClassHierarchyError](error_) {
-			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ConflictingGenericInterfaces.WithArguments()((*this.f__enclosingClass.Name()), this.f__enclosingClass.Kind().DisplayName(), error_.(IncompatibleInterfacesClassHierarchyError).First().GetDisplayString(), error_.(IncompatibleInterfacesClassHierarchyError).Second().GetDisplayString()).At(nameToken))
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ConflictingGenericInterfaces.WithArguments()((*this.f__enclosingClass.Name()), this.f__enclosingClass.Kind().DisplayName(), error_.(IncompatibleInterfacesClassHierarchyError).First().GetDisplayString(false, true), error_.(IncompatibleInterfacesClassHierarchyError).Second().GetDisplayString()).At(nameToken))
 		} else {
 			panic(rtStr(rtTypeOf(error_)))
 		}
@@ -3839,7 +3839,7 @@ func (this *errorVerifierObj) _checkForExtensionTypeRepresentationErrorCodes(nod
 		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, ExpectedRepresentationField.At(formalParameterList.LeftParenthesis().Next))
 		return
 	}
-	var first FormalParameterImpl = rtFirst(formalParameters)
+	var first FormalParameterImpl = rtFirst(formalParameters.Slice())
 	var inner FormalParameterImpl = first
 	if formalParameters.Length() > 1 {
 		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, MultipleRepresentationFields.At(first.EndToken().Next))
@@ -5697,18 +5697,18 @@ func (this *errorVerifierObj) _checkImplementsSuperClassConstraint(onClause Mixi
 
 func (this *errorVerifierObj) _checkMixinInheritance(declarationFragment MixinFragmentImpl, node MixinDeclaration, onClause MixinOnClause, implementsClause ImplementsClause) {
 	if !this.self._checkForOnClauseErrorCodes(onClause) && !this.self._checkForImplementsClauseErrorCodes(implementsClause) {
-		this.self._checkForRepeatedType(rtConvOrderedSet[InstanceElement, InterfaceElement](this.f_libraryContext.SetOfOn(MixinElementImplExtension_asElement2(declarationFragment))), func() NodeList[ASTNamedType] {
+		this.self._checkForRepeatedType(rtConvOrderedSet[InstanceElement, InterfaceElement](this.f_libraryContext.SetOfOn(MixinElementImplExtension_asElement2(declarationFragment))), nodeSlice(func() NodeList[ASTNamedType] {
 			if _t580 := onClause; _t580 != nil {
 				return _t580.SuperclassConstraints()
 			}
 			return nil
-		}(), OnRepeated)
-		this.self._checkForRepeatedType(this.f_libraryContext.SetOfImplements(MixinElementImplExtension_asElement2(declarationFragment)), func() NodeList[ASTNamedType] {
+		}()), OnRepeated)
+		this.self._checkForRepeatedType(this.f_libraryContext.SetOfImplements(MixinElementImplExtension_asElement2(declarationFragment)), nodeSlice(func() NodeList[ASTNamedType] {
 			if _t581 := implementsClause; _t581 != nil {
 				return _t581.Interfaces()
 			}
 			return nil
-		}(), ImplementsRepeated)
+		}()), ImplementsRepeated)
 		this.self._checkImplementsSuperClassConstraint(onClause, implementsClause)
 		this.self._checkForConflictingGenerics(node.Name(), node)
 		this.self._checkForBaseClassOrMixinImplementedOutsideOfLibrary(implementsClause)
@@ -5721,12 +5721,12 @@ func (this *errorVerifierObj) _checkMixinInheritance(declarationFragment MixinFr
 				}
 				return nil
 			}() != nil {
-				_l582 = append(_l582, func() NodeList[ASTNamedType] {
+				_l582 = append(_l582, nodeSlice(func() NodeList[ASTNamedType] {
 					if _t583 := implementsClause; _t583 != nil {
 						return _t583.Interfaces()
 					}
 					return nil
-				}()...)
+				}())...)
 			}
 			if func() NodeList[ASTNamedType] {
 				if _t584 := onClause; _t584 != nil {
@@ -5734,12 +5734,12 @@ func (this *errorVerifierObj) _checkMixinInheritance(declarationFragment MixinFr
 				}
 				return nil
 			}() != nil {
-				_l582 = append(_l582, func() NodeList[ASTNamedType] {
+				_l582 = append(_l582, nodeSlice(func() NodeList[ASTNamedType] {
 					if _t584 := onClause; _t584 != nil {
 						return _t584.SuperclassConstraints()
 					}
 					return nil
-				}()...)
+				}())...)
 			}
 			return _l582
 		}())
