@@ -256,6 +256,26 @@ func TestLintUnnecessaryIgnoreCountsOnlyUnusedNames(t *testing.T) {
 	}
 }
 
+func TestLintUnnecessaryIgnoreReportsRemovedLintUse(t *testing.T) {
+	sdk := dartSDK("")
+	if sdk == "" {
+		t.Skip("no Dart SDK")
+	}
+	root := writeDiagsFixture(t, map[string]string{
+		"analysis_options.yaml": "linter: {rules: [unnecessary_ignore]}\n",
+		"lib/main.dart":         "// ignore_for_file: avoid_returning_null\nvoid main() {}\n",
+	})
+	var out bytes.Buffer
+	if err := runDiags(&out, "dump", root, sdk, nil, ""); err != nil {
+		t.Fatal(err)
+	}
+	result := out.String()
+	if !strings.Contains(result, "$ROOT/lib/main.dart\t20\t20\tremoved_lint_use\tWARNING\t\"'avoid_returning_null' was removed in Dart '3.3.0'\"") ||
+		strings.Contains(result, "\tunnecessary_ignore") {
+		t.Fatalf("want a removed lint warning rather than an unnecessary ignore:\n%s", result)
+	}
+}
+
 func TestLintUseTestThrowsMatchersUsesTestAPIFunction(t *testing.T) {
 	sdk := dartSDK("")
 	if sdk == "" {
