@@ -84,6 +84,13 @@ func TestLintFlutterTodoUsesDartRegexpWhitespace(t *testing.T) {
 	checkU9bLintSpans(t, "flutter_style_todos", bad+"\n"+good+"\nvoid main() {}\n", bad)
 }
 
+func TestLintPreferIntLiteralsSkipsValuesOutsideDartIntRange(t *testing.T) {
+	checkU9bLintSpans(t, "prefer_int_literals", `const double huge = 1e100;
+const double ordinary = 42.0;
+const double boundary = 9223372036854775808.0;
+`, "42.0", "9223372036854775808.0")
+}
+
 func TestLintAvoidSlowAsyncIoUsesDeclaredLibraryName(t *testing.T) {
 	checkU9bLintSpans(t, "avoid_slow_async_io", `library dart.io;
 class File {
