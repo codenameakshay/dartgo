@@ -139,6 +139,18 @@ func containsInterop(t model.DartType, seen map[model.Element]bool) bool {
 }
 
 func wasmIncompatible(t model.DartType) bool {
+	seen := map[model.Element]bool{}
+	for {
+		p, ok := t.(model.TypeParameterType)
+		if !ok {
+			break
+		}
+		if seen[p.Element()] {
+			return false
+		}
+		seen[p.Element()] = true
+		t = p.Bound()
+	}
 	e := t.Element()
 	if e == nil || e.Library() == nil {
 		return false

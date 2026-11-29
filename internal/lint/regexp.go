@@ -2,6 +2,7 @@ package lint
 
 import (
 	"maps"
+	"slices"
 	"strconv"
 	"strings"
 	"unicode"
@@ -42,12 +43,16 @@ type ecmaRegexp struct {
 	unicode bool
 	total   int
 	named   bool
-	names   map[string]bool
+	names   map[string][][]regexpBranch
 	refs    []string
+	branch  []regexpBranch
+	nextID  int
 }
 
+type regexpBranch struct{ id, alternative int }
+
 func validECMARegexp(s string, u bool) bool {
-	p := ecmaRegexp{text: []rune(s), unicode: u, names: map[string]bool{}}
+	p := ecmaRegexp{text: []rune(s), unicode: u, names: map[string][][]regexpBranch{}}
 	if !u {
 		units := utf16.Encode(p.text)
 		p.text = make([]rune, len(units))
@@ -78,7 +83,7 @@ func validECMARegexp(s string, u bool) bool {
 		return false
 	}
 	for _, name := range p.refs {
-		if !p.names[name] {
+		if len(p.names[name]) == 0 {
 			return false
 		}
 	}
@@ -111,12 +116,17 @@ func (p *ecmaRegexp) eat(want rune) bool {
 }
 
 func (p *ecmaRegexp) disjunction() bool {
+	p.nextID++
+	level := len(p.branch)
+	p.branch = append(p.branch, regexpBranch{id: p.nextID})
+	defer func() { p.branch = p.branch[:level] }()
 	for {
 		switch p.peek() {
 		case regexEOF, ')':
 			return true
 		case '|':
 			p.i++
+			p.branch[level].alternative++
 		default:
 			if !p.term() {
 				return false
@@ -180,16 +190,65 @@ func (p *ecmaRegexp) group() (atom, valid bool) {
 				atom = false
 			} else {
 				name, ok := p.groupName()
-				if !ok || p.names[name] {
+				if !ok || !p.recordGroupName(name) {
 					return false, false
 				}
-				p.names[name] = true
+			}
+		case 'i', 'm', 's', '-':
+			p.i--
+			if !p.modifiers() {
+				return false, false
 			}
 		default:
 			return false, false
 		}
 	}
 	return atom, p.disjunction() && p.eat(')')
+}
+
+func (p *ecmaRegexp) recordGroupName(name string) bool {
+	for _, earlier := range p.names[name] {
+		disjoint := false
+		for i := 0; i < min(len(earlier), len(p.branch)); i++ {
+			if earlier[i].id != p.branch[i].id {
+				break
+			}
+			if earlier[i].alternative != p.branch[i].alternative {
+				disjoint = true
+				break
+			}
+		}
+		if !disjoint {
+			return false
+		}
+	}
+	p.names[name] = append(p.names[name], slices.Clone(p.branch))
+	return true
+}
+
+func (p *ecmaRegexp) modifiers() bool {
+	var seen uint8
+	readFlags := func() (any, valid bool) {
+		for flag := strings.IndexRune("ims", p.peek()); flag >= 0; flag = strings.IndexRune("ims", p.peek()) {
+			bit := uint8(1 << flag)
+			if seen&bit != 0 {
+				return false, false
+			}
+			seen |= bit
+			p.i++
+			any = true
+		}
+		return any, true
+	}
+	positive, valid := readFlags()
+	if !valid {
+		return false
+	}
+	if p.eat('-') {
+		negative, valid := readFlags()
+		return negative && valid && p.eat(':')
+	}
+	return positive && p.eat(':')
 }
 
 func (p *ecmaRegexp) groupName() (string, bool) {
@@ -205,6 +264,8 @@ func (p *ecmaRegexp) groupName() (string, bool) {
 			if !ok {
 				return "", false
 			}
+		} else if 0xd800 <= r && r <= 0xdbff && 0xdc00 <= p.peek() && p.peek() <= 0xdfff {
+			r = utf16.DecodeRune(r, p.next())
 		}
 		if r != '$' && r != '_' && !unicode.In(r, unicode.L, unicode.Nl, unicode.Other_ID_Start) &&
 			(len(name) == 0 || !unicode.IsDigit(r) && !unicode.In(r, unicode.Mn, unicode.Mc, unicode.Pc, unicode.Other_ID_Continue) && r != '\u200c' && r != '\u200d') {
@@ -448,6 +509,12 @@ func (p *ecmaRegexp) property() bool {
 	case "General_Category", "gc":
 		return isUnicodeCategory(v)
 	case "Script", "sc", "Script_Extensions", "scx":
+		switch v {
+		case "Unknown":
+			return true
+		case "Hrkt", "Jamo", "Katakana_Or_Hiragana":
+			return false
+		}
 		return unicode.Scripts[v] != nil || unicodeScriptAliases[v]
 	}
 	return false
