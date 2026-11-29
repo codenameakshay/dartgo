@@ -154,8 +154,10 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 	if isFile {
 		onlyPath = item
 	}
+	loaded := diagsPhase(stderr, "contexts", root)
 	roots := locateDiags(root, onlyPath, sdk, nil, true)
 	legacy, reason := analyzeSupport(roots)
+	loaded()
 	if reason != "" {
 		return analyzeHandOff(args, reason, stderr)
 	}
@@ -166,7 +168,7 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 	if cfg.preamble {
 		fmt.Fprintf(stdout, "%-59s     ", "Analyzing "+filepath.Base(item)+"...")
 	}
-	items, err := analyzeRoots(roots, cwd)
+	items, err := analyzeRoots(roots, cwd, stderr)
 	if cfg.preamble {
 		fmt.Fprintln(stdout)
 	}
@@ -266,7 +268,7 @@ func hasFixData(root string) bool {
 
 // analyzeRoots analyzes each context and returns its diagnostics as `flutter analyze`
 // lists them, with paths relative to cwd.
-func analyzeRoots(roots []diagsRoot, cwd string) (items []finalItem, err error) {
+func analyzeRoots(roots []diagsRoot, cwd string, timing io.Writer) (items []finalItem, err error) {
 	defer func() {
 		if r := recover(); r != nil {
 			err = fmt.Errorf("panic: %v", r)
@@ -284,7 +286,7 @@ func analyzeRoots(roots []diagsRoot, cwd string) (items []finalItem, err error) 
 		if len(dr.analyzed) == 0 {
 			continue
 		}
-		results, err := diagsGraph(shared, libgraph.New(dr.ctx), dr.analyzed)
+		results, err := diagsGraph(shared, libgraph.New(dr.ctx), dr.analyzed, timing)
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", dr.cr.Root, err)
 		}
