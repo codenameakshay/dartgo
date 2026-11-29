@@ -110,6 +110,13 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 	if reason != "" {
 		return analyzeHandOff(args, reason, stderr)
 	}
+	// Flutter wraps output and can color diagnostics or animate progress.
+	// Treat any character device as a possible terminal.
+	if f, ok := stdout.(*os.File); ok {
+		if st, err := f.Stat(); err == nil && st.Mode()&os.ModeCharDevice != 0 {
+			return analyzeHandOff(args, "stdout is a terminal", stderr)
+		}
+	}
 	cwd, err := os.Getwd()
 	if err != nil {
 		return analyzeHandOff(args, err.Error(), stderr)
