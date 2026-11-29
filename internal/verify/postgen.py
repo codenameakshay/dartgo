@@ -24,8 +24,7 @@ IMPORTS = '''\t"github.com/codenameakshay/dartgo/internal/ast"
 \t"github.com/codenameakshay/dartgo/internal/scanner"
 '''
 
-# Until the whole package compiles, its files build only with -tags verifyport.
-TAG = '//go:build verifyport\n\n'
+TAG = ''
 
 # Files kept by hand instead of the translation.
 HAND = {'doc_comment_verifier', 'todo_finder'}
@@ -50,7 +49,7 @@ def share_runtime(s):
         if m and m.group(1) in SHARED:
             continue
         out.append(d)
-    s = ''.join(out)
+    s = ''.join(out).replace('rtEntry[K, V]{k, v}', 'rtEntry[K, V]{Key: k, Value: v}')
     return s.replace('import (\n', 'import (\n\t. "github.com/codenameakshay/dartgo/internal/model"\n', 1)
 
 

@@ -1,5 +1,3 @@
-//go:build verifyport
-
 package verify
 
 import (
@@ -92,3 +90,12 @@ const (
 	_Sa     = 'a'
 	_Sz     = 'z'
 )
+
+// rtMapSeqAs is rtMapSeq into a slice of a supertype R of the results.
+func rtMapSeqAs[R, T, U any](s []T, f func(T) U) []R {
+	out := make([]R, len(s))
+	for i, x := range s {
+		out[i] = any(f(x)).(R)
+	}
+	return out
+}

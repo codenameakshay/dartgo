@@ -15,7 +15,7 @@ ENV = dict(os.environ, PATH='/opt/homebrew/bin:' + os.environ['PATH'])
 
 
 def build():
-    p = subprocess.run(['go', 'build', '-tags', 'verifyport', '-gcflags=-e', './internal/verify'], cwd=REPO, capture_output=True, text=True, env=ENV)
+    p = subprocess.run(['go', 'build', '-gcflags=-e', './internal/verify'], cwd=REPO, capture_output=True, text=True, env=ENV)
     return p.stdout + p.stderr
 
 
@@ -78,6 +78,8 @@ def fix_line(line, col, rule, x, typ=None):
         return line[:i + len(x)] + rest[n:]
     if rule == 'slice':
         return line[:i + len(x)] + '.Slice()' + rest
+    if rule == 'ptr':
+        return line[:i] + 'rtPtr(' + x + ')' + rest
     if rule == 'deref':
         return line[:i] + '(*' + x + ')' + rest
     if rule == 'novalue':
@@ -114,7 +116,10 @@ RULES = [
     (re.compile(r'in call to \w+, type NodeList(?:Impl)?\[[^ ]*\] of (.+) does not match \[\]'), 'slice'),
     (re.compile(r'not enough arguments in call to (.+)\.GetDisplayString$'), 'display'),
     (re.compile(r'cannot use (.+) \((?:variable|value) of type \*string\) as string value'), 'deref'),
-    (re.compile(r'cannot use (\w+) \(variable of type \*(?:model\.)?(\w+)\) as \2 value'), 'deref'),
+    (re.compile(r'cannot use (\w+) \(variable of type \*(?:model\.)?(\w+)\) as (?:model\.)?\2 value'), 'deref'),
+    (re.compile(r'cannot use (\w+) \(variable of type \*(?:model\.)?DiagnosticMessage(?:Impl)?\) as (?:model\.)?DiagnosticMessage(?:Impl)? value'), 'deref'),
+    (re.compile(r'cannot use (\w+) \(variable of type \*DiagnosticMessageImpl\) as (?:model\.)?DiagnosticMessage value'), 'deref'),
+    (re.compile(r'cannot use (.+) \(value of struct type (\w+)\) as \*\2 value in return statement'), 'ptr'),
     (re.compile(r'in call to \w+, type \*string of (.+) does not match inferred type string for T'), 'deref'),
     (re.compile(r'invalid operation: (.+) \((?:variable|value)(?: of)?(?: pointer| struct)? type [^)]*\) is not an interface'), 'assert'),
     (re.compile(r'invalid operation: cannot call (.+) \((?:variable|value) (?:of )?(?:type|pointer type|struct type) [^)]*\): .* is not a function'), 'field'),

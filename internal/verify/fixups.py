@@ -76,6 +76,12 @@ FILE_REGEX = [
     ('inheritance_override.go', r'\.Superclass\(\)\.\(NamedTypeImpl\)', '.Superclass()'),
     ('inheritance_override.go', r'\.WithClause\(\)\.\(WithClauseImpl\)', '.WithClause()'),
     ('error_verifier.go', r'node\.Initializers\(\)\.\(NodeListImpl\[ConstructorInitializerImpl\]\)', 'node.Initializers()'),
+    ('error_verifier.go', r'IsEnabled\(feature\)', 'IsEnabled(feature.Feature)'),
+    ('error_verifier.go', r'nullAwareKindNew\(\)', 'nullAwareKindNew(false)'),
+    ('error_verifier.go', r'(?s)var importedUri \*string = func\(\) \*string \{.*?\n\t\}\(\)\n',
+     'var importedUri *string\n\tif l := importElement.ImportedLibrary(); l != nil {\n\t\timportedUri = rtPtr(l.Uri())\n\t}\n'),
+    ('error_verifier.go', r'NewHiddenElements_forElements\(this\.f__hiddenElements, rtMapSeq\(', 'NewHiddenElements_forElements(this.f__hiddenElements, rtMapSeqAs[Element](') ,
+    ('best_practices_verifier.go', r'expression\.ComputeConstantValue\(\)', 'computeConstantValue(expression)'),
     # a nullable SourceRange or DiagnosticMessage (Go structs) is a pointer
     ('error_verifier.go', r'(_v\d+) := func\(\) SourceRange \{', r'\1 := func() *SourceRange {'),
     ('error_verifier.go', r'return nodeSourceRange\((_t\d+)\)', r'return rtPtr(nodeSourceRange(\1))'),
@@ -101,6 +107,9 @@ FILE_REGEX = [
 
 # (regex, replacement) over every file
 REGEX_FIXES = [
+    # getDisplayString({withNullability = true}) is (preferTypeAlias, withNullability) in the model
+    (r'\.GetDisplayString\(\)', '.GetDisplayString(false, true)'),
+    (r'\.GetDisplayString\((true|false)\)', r'.GetDisplayString(false, \1)'),
     (r'\b(initializers)\.Accept\(this\.self\)', r'nodeListAccept(\1, this.self)'),
     # the model's tracking already returns ordered sets
     (r'rtSetFromGo\(((?:tracker|importsTracking)\.ElementsOf2?\(\w+\))\)', r'\1'),
