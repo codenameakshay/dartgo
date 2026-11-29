@@ -91,10 +91,10 @@ func (this *constructorFieldsVerifierObj) _addPrimaryConstructor(diagnosticRepor
 
 func (this *constructorFieldsVerifierObj) _forInterface(element InterfaceElement) _Interface {
 	{
-		_s130 := this.f__interfaces.Get(element)
-		_ = _s130
-		if _s130 != nil {
-			var result _Interface = _s130
+		_s141 := this.f__interfaces.Get(element)
+		_ = _s141
+		if _s141 != nil {
+			var result _Interface = _s141
 			return result
 		}
 	}
@@ -114,10 +114,10 @@ func (this *constructorFieldsVerifierObj) _forInterface(element InterfaceElement
 			return _InitState_notInit
 		}())
 		{
-			_s131 := field.Name()
-			_ = _s131
-			if _s131 != nil {
-				var name string = (*_s131)
+			_s142 := field.Name()
+			_ = _s142
+			if _s142 != nil {
+				var name string = (*_s142)
 				fieldNameCounts.Update(name, func(count int) int {
 					return count + 1
 				}, func() int {
@@ -127,17 +127,17 @@ func (this *constructorFieldsVerifierObj) _forInterface(element InterfaceElement
 		}
 	}
 	return func() _Interface {
-		_v132 := new_Interface(func() *rtOrderedSet[string] {
-			_m133 := rtNewOrderedSet[string]()
+		_v143 := new_Interface(func() *rtOrderedSet[string] {
+			_m144 := rtNewOrderedSet[string]()
 			for _, entry := range fieldNameCounts.Entries() {
 				if entry.Value > 1 {
-					_m133.Add(entry.Key)
+					_m144.Add(entry.Key)
 				}
 			}
-			return _m133
+			return _m144
 		}(), element, fieldMap, this.f_typeSystem)
-		this.f__interfaces.Put(element, _v132)
-		return _v132
+		this.f__interfaces.Put(element, _v143)
+		return _v143
 	}()
 }
 
@@ -268,14 +268,14 @@ func (this *_constructorObj) Report() {
 		}
 	})
 	var allNotInitialized []FieldElement = func() []FieldElement {
-		var _l134 []FieldElement
+		var _l145 []FieldElement
 		for _, f := range notInitFinalFields {
-			_l134 = append(_l134, f.Element())
+			_l145 = append(_l145, f.Element())
 		}
 		for _, f := range notInitNonNullableFields {
-			_l134 = append(_l134, f.Element())
+			_l145 = append(_l145, f.Element())
 		}
-		return _l134
+		return _l145
 	}()
 	for _, node := range this.f_primaryConstructors {
 		node.SetNotInitializedFields(allNotInitialized)
@@ -296,22 +296,22 @@ func (this *_constructorObj) ReportNotInitializedFinal(notInitFinalFields []_Fie
 	}))
 	rtSort(names, nil)
 	LiterateDiagnosticReporter_report(this.f_diagnosticReporter, func() LocatableDiagnostic {
-		_s135 := names
-		_ = _s135
+		_s146 := names
+		_ = _s146
 		switch {
-		case len(_s135) == 0:
+		case len(_s146) == 0:
 			return func() any { panic("unexpectedly empty name list") }().(LocatableDiagnostic)
-		case len(_s135) == 1:
-			var name string = _s135[0]
+		case len(_s146) == 1:
+			var name string = _s146[0]
 			return FinalNotInitializedConstructor1.WithArguments()(name)
-		case len(_s135) == 2:
-			var name1 string = _s135[0]
-			var name2 string = _s135[1]
+		case len(_s146) == 2:
+			var name1 string = _s146[0]
+			var name2 string = _s146[1]
 			return FinalNotInitializedConstructor2.WithArguments()(name1, name2)
-		case len(_s135) >= 2:
-			var name1 string = _s135[0]
-			var name2 string = _s135[1]
-			var remaining []string = _s135[2 : len(_s135)-0]
+		case len(_s146) >= 2:
+			var name1 string = _s146[0]
+			var name2 string = _s146[1]
+			var remaining []string = _s146[2 : len(_s146)-0]
 			return FinalNotInitializedConstructor3Plus.WithArguments()(name1, name2, len(remaining))
 		}
 		panic("unreachable")
@@ -375,19 +375,19 @@ func (this *_constructorObj) UpdateWithParameters(formalParameters NodeList[Form
 			} else if rtPtrEq(state, _InitState_initInDeclaration) {
 				if this.f_isPrimary {
 					{
-						_s136 := formalParameter.Name()
-						_ = _s136
-						if _s136 != nil {
-							var name ASTToken = _s136
+						_s147 := formalParameter.Name()
+						_ = _s147
+						if _s147 != nil {
+							var name ASTToken = _s147
 							LiterateDiagnosticReporter_report(this.f_diagnosticReporter, FieldInitializedInDeclarationAndParameterOfPrimaryConstructor.At(name))
 						}
 					}
 				} else if fieldElement.IsFinal() || fieldElement.IsConst() {
 					{
-						_s137 := formalParameter.Name()
-						_ = _s137
-						if _s137 != nil {
-							var name ASTToken = _s137
+						_s148 := formalParameter.Name()
+						_ = _s148
+						if _s148 != nil {
+							var name ASTToken = _s148
 							LiterateDiagnosticReporter_report(this.f_diagnosticReporter, FinalInitializedInDeclarationAndConstructor.WithArguments()(fieldElement.DisplayName()).At(name))
 						}
 					}
@@ -506,13 +506,13 @@ func (this *_interfaceObj) ForConstructor(diagnosticReporter DiagnosticReporter,
 	return func() _Constructor {
 		if this.f_constructors.Get(element) == nil {
 			this.f_constructors.Put(element, new_Constructor(diagnosticReporter, this.f_duplicateFieldNames, errorRange, func() *rtOrderedMap[FieldElement, _InitState] {
-				_m138 := rtNewOrderedMap[FieldElement, _InitState]()
+				_m149 := rtNewOrderedMap[FieldElement, _InitState]()
 				{
-					for _, _e139 := range this.f_fields.Entries() {
-						_m138.Put(_e139.Key, _e139.Value)
+					for _, _e150 := range this.f_fields.Entries() {
+						_m149.Put(_e150.Key, _e150.Value)
 					}
 				}
-				return _m138
+				return _m149
 			}(), isPrimary, this.f_typeSystem))
 		}
 		return this.f_constructors.Get(element)

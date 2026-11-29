@@ -50,8 +50,8 @@ func NewOverrideVerifier(errorReporter DiagnosticReporter) OverrideVerifier {
 
 func (this *overrideVerifierObj) VisitClassDeclaration(node ClassDeclaration) {
 	this.f__currentClass = func() ClassElement {
-		if _t294 := rtAsNil[ClassFragment](node.DeclaredFragment()); _t294 != nil {
-			return _t294.Element().(ClassElement)
+		if _t305 := rtAsNil[ClassFragment](node.DeclaredFragment()); _t305 != nil {
+			return _t305.Element().(ClassElement)
 		}
 		return nil
 	}()
@@ -61,8 +61,8 @@ func (this *overrideVerifierObj) VisitClassDeclaration(node ClassDeclaration) {
 
 func (this *overrideVerifierObj) VisitEnumDeclaration(node EnumDeclaration) {
 	this.f__currentClass = func() EnumElement {
-		if _t295 := rtAsNil[EnumFragment](node.DeclaredFragment()); _t295 != nil {
-			return _t295.Element().(EnumElement)
+		if _t306 := rtAsNil[EnumFragment](node.DeclaredFragment()); _t306 != nil {
+			return _t306.Element().(EnumElement)
 		}
 		return nil
 	}()
@@ -73,8 +73,8 @@ func (this *overrideVerifierObj) VisitEnumDeclaration(node EnumDeclaration) {
 func (this *overrideVerifierObj) VisitFieldDeclaration(node FieldDeclaration) {
 	for _, field := range node.Fields().Variables().Slice() {
 		var fieldElement FieldElement = func() VariableElement {
-			if _t296 := rtAsNil[VariableFragment](field.DeclaredFragment()); _t296 != nil {
-				return _t296.Element().(VariableElement)
+			if _t307 := rtAsNil[VariableFragment](field.DeclaredFragment()); _t307 != nil {
+				return _t307.Element().(VariableElement)
 			}
 			return nil
 		}().(FieldElement)
@@ -120,8 +120,8 @@ func (this *overrideVerifierObj) VisitMethodDeclaration(node MethodDeclaration) 
 
 func (this *overrideVerifierObj) VisitMixinDeclaration(node MixinDeclaration) {
 	this.f__currentClass = func() MixinElement {
-		if _t299 := rtAsNil[MixinFragment](node.DeclaredFragment()); _t299 != nil {
-			return _t299.Element().(MixinElement)
+		if _t310 := rtAsNil[MixinFragment](node.DeclaredFragment()); _t310 != nil {
+			return _t310.Element().(MixinElement)
 		}
 		return nil
 	}()
@@ -132,8 +132,8 @@ func (this *overrideVerifierObj) VisitMixinDeclaration(node MixinDeclaration) {
 func (this *overrideVerifierObj) VisitPrimaryConstructorDeclaration(node PrimaryConstructorDeclaration) {
 	for _, parameter := range node.FormalParameters().Parameters().Slice() {
 		var element FormalParameterElement = func() FormalParameterElement {
-			if _t300 := parameter.DeclaredFragment(); _t300 != nil {
-				return _t300.Element().(FormalParameterElement)
+			if _t311 := parameter.DeclaredFragment(); _t311 != nil {
+				return _t311.Element().(FormalParameterElement)
 			}
 			return nil
 		}()
@@ -168,8 +168,8 @@ func (this *overrideVerifierObj) _checkField(fieldElement FieldElement, errorNod
 
 func (this *overrideVerifierObj) _isOverride(member ExecutableElement) bool {
 	var currentClass InterfaceFragment = func() InterfaceFragment {
-		if _t301 := this.f__currentClass; _t301 != nil {
-			return _t301.FirstFragment().(InterfaceFragment)
+		if _t312 := this.f__currentClass; _t312 != nil {
+			return _t312.FirstFragment().(InterfaceFragment)
 		}
 		return nil
 	}()

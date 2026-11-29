@@ -3,6 +3,8 @@
 package verify
 
 import (
+	"reflect"
+
 	"github.com/codenameakshay/dartgo/internal/ast"
 	. "github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
@@ -277,4 +279,123 @@ func nodeSlice[T ast.Node](l *ast.NodeList[T]) []T {
 		return nil
 	}
 	return l.Slice()
+}
+
+// ImportDirectiveImpl_areSyntacticallyIdenticalExceptUri is ImportDirectiveImpl.areSyntacticallyIdenticalExceptUri.
+func ImportDirectiveImpl_areSyntacticallyIdenticalExceptUri(node1, node2 ast.NamespaceDirective) bool {
+	i1, ok1 := node1.(*ast.ImportDirective)
+	i2, ok2 := node2.(*ast.ImportDirective)
+	if ok1 && ok2 {
+		var p1, p2 *string
+		if p := i1.Prefix(); p != nil {
+			n := p.Name()
+			p1 = &n
+		}
+		if p := i2.Prefix(); p != nil {
+			n := p.Name()
+			p2 = &n
+		}
+		if (p1 == nil) != (p2 == nil) || p1 != nil && *p1 != *p2 {
+			return false
+		}
+	}
+	sameNames := func(a, b []*ast.SimpleIdentifier) bool {
+		if len(a) != len(b) {
+			return false
+		}
+		for i := range a {
+			if a[i].Name() != b[i].Name() {
+				return false
+			}
+		}
+		return true
+	}
+	c1, c2 := node1.Combinators().Slice(), node2.Combinators().Slice()
+	if len(c1) != len(c2) {
+		return false
+	}
+	for i := range c1 {
+		switch a := c1[i].(type) {
+		case *ast.HideCombinator:
+			b, ok := c2[i].(*ast.HideCombinator)
+			if !ok || !sameNames(a.HiddenNames().Slice(), b.HiddenNames().Slice()) {
+				return false
+			}
+		case *ast.ShowCombinator:
+			b, ok := c2[i].(*ast.ShowCombinator)
+			if !ok || !sameNames(a.ShownNames().Slice(), b.ShownNames().Slice()) {
+				return false
+			}
+		default:
+			return false
+		}
+	}
+	return true
+}
+
+// visitChildrenWithHooks is AstNode.visitChildrenWithHooks: the children in order,
+// where a hook takes the child (or the node list) of its parameter type in place
+// of visitor. A hook's child is the node's getter result of that type.
+func visitChildrenWithHooks(node ast.Node, visitor any, hooks ...any) {
+	nv := reflect.ValueOf(node)
+	type hook struct {
+		fn    reflect.Value
+		value any
+		list  bool
+		done  bool
+	}
+	var hs []*hook
+	for _, h := range hooks {
+		if h == nil || reflect.ValueOf(h).IsNil() {
+			continue
+		}
+		fn := reflect.ValueOf(h)
+		p := fn.Type().In(0)
+		for i := 0; i < nv.NumMethod(); i++ {
+			m := nv.Method(i)
+			if m.Type().NumIn() == 0 && m.Type().NumOut() == 1 && m.Type().Out(0) == p && nv.Type().Method(i).Name != "Parent" {
+				v := m.Call(nil)[0]
+				if v.Kind() == reflect.Pointer && v.IsNil() || v.Kind() == reflect.Interface && v.IsNil() {
+					continue
+				}
+				_, isList := v.Interface().(interface{ Len() int })
+				hs = append(hs, &hook{fn: fn, value: v.Interface(), list: isList})
+				break
+			}
+		}
+	}
+	for _, e := range ast.NamedChildEntities(node) {
+		c := e.Node
+		if c == nil {
+			continue
+		}
+		handled := false
+		for _, h := range hs {
+			if h.list {
+				items := reflect.ValueOf(h.value).MethodByName("Slice").Call(nil)[0]
+				for i := 0; i < items.Len(); i++ {
+					if items.Index(i).Interface() == any(c) {
+						handled = true
+						if !h.done {
+							h.done = true
+							h.fn.Call([]reflect.Value{reflect.ValueOf(h.value)})
+						}
+					}
+				}
+			} else if h.value == any(c) {
+				handled = true
+				h.fn.Call([]reflect.Value{reflect.ValueOf(h.value)})
+			}
+		}
+		if !handled {
+			c.Accept(visitor)
+		}
+	}
+}
+
+// nodeListAccept is NodeList.accept: each node in order.
+func nodeListAccept[T ast.Node](l *ast.NodeList[T], visitor any) {
+	for _, n := range l.Slice() {
+		n.Accept(visitor)
+	}
 }

@@ -121,10 +121,10 @@ func (this *memberDuplicateDefinitionVerifierObj) _checkClassMembers(fragment In
 	if primaryConstructor != nil {
 		var element ConstructorElement = primaryConstructor.DeclaredFragment().Element().(ConstructorElement)
 		{
-			_s267 := element.Name()
-			_ = _s267
-			if _s267 != nil {
-				var primaryConstructorName string = (*_s267)
+			_s278 := element.Name()
+			_ = _s278
+			if _s278 != nil {
+				var primaryConstructorName string = (*_s278)
 				elementContext.ConstructorNames().Add(primaryConstructorName)
 			}
 		}
@@ -134,18 +134,18 @@ func (this *memberDuplicateDefinitionVerifierObj) _checkClassMembers(fragment In
 			if rtIs[FieldFormalParameterFragmentImpl](formalFragment) && formalFragment.(FieldFormalParameterFragmentImpl).IsDeclaring() {
 				var fieldName ASTToken = formalNode.Name()
 				var fieldElement FieldElementImpl = func() FieldElementImpl {
-					if _t268 := rtTryCast[FieldFormalParameterElementImpl](formalFragment.(FieldFormalParameterFragmentImpl).Element().(FormalParameterElementImpl)); _t268 != nil {
-						return rtAsNil[FieldElementImpl](_t268.Field())
+					if _t279 := rtTryCast[FieldFormalParameterElementImpl](formalFragment.(FieldFormalParameterFragmentImpl).Element().(FormalParameterElementImpl)); _t279 != nil {
+						return rtAsNil[FieldElementImpl](_t279.Field())
 					}
 					return nil
 				}()
 				if fieldName != nil && fieldElement != nil {
 					this.self._checkDuplicateIdentifier(instanceScope, fieldName, rtAsNil[GetterElementImpl](fieldElement.Getter()).FirstFragment().(GetterFragmentImpl), formalFragment.(FieldFormalParameterFragmentImpl))
 					{
-						_s269 := rtAsNil[SetterElementImpl](fieldElement.Setter())
-						_ = _s269
-						if _s269 != nil {
-							var setter SetterElementImpl = _s269
+						_s280 := rtAsNil[SetterElementImpl](fieldElement.Setter())
+						_ = _s280
+						if _s280 != nil {
+							var setter SetterElementImpl = _s280
 							this.self._checkDuplicateIdentifier(instanceScope, fieldName, setter.FirstFragment().(SetterFragmentImpl), formalFragment.(FieldFormalParameterFragmentImpl))
 						}
 					}
@@ -161,23 +161,23 @@ func (this *memberDuplicateDefinitionVerifierObj) _checkClassMembers(fragment In
 				continue
 			}
 			{
-				_s271 := rtAsNil[ASTSimpleIdentifierImpl](member.(ConstructorDeclarationImpl).TypeName())
-				_ = _s271
-				if _s271 != nil {
-					var typeName ASTSimpleIdentifierImpl = _s271
+				_s282 := rtAsNil[ASTSimpleIdentifierImpl](member.(ConstructorDeclarationImpl).TypeName())
+				_ = _s282
+				if _s282 != nil {
+					var typeName ASTSimpleIdentifierImpl = _s282
 					if !rtPtrEq(firstFragment.Name(), typeName.Name()) {
 						continue
 					}
 				}
 			}
 			var name string = func() string {
-				if _v272 := func() *string {
-					if _t273 := member.(ConstructorDeclarationImpl).Name(); _t273 != nil {
-						return rtPtr(_t273.Lexeme())
+				if _v283 := func() *string {
+					if _t284 := member.(ConstructorDeclarationImpl).Name(); _t284 != nil {
+						return rtPtr(_t284.Lexeme())
 					}
 					return nil
-				}(); _v272 != nil {
-					return *_v272
+				}(); _v283 != nil {
+					return *_v283
 				}
 				return "new"
 			}()
@@ -204,10 +204,10 @@ func (this *memberDuplicateDefinitionVerifierObj) _checkClassMembers(fragment In
 					return instanceScope
 				}(), field.Name(), rtAsNil[GetterElementImpl](fieldElement.Getter()).FirstFragment().(GetterFragmentImpl), fieldFragment.(FieldFragmentImpl))
 				{
-					_s274 := rtAsNil[SetterElementImpl](fieldElement.Setter())
-					_ = _s274
-					if _s274 != nil {
-						var setter SetterElementImpl = _s274
+					_s285 := rtAsNil[SetterElementImpl](fieldElement.Setter())
+					_ = _s285
+					if _s285 != nil {
+						var setter SetterElementImpl = _s285
 						this.self._checkDuplicateIdentifier(func() *rtOrderedMap[string, _ScopeEntry] {
 							if member.(FieldDeclarationImpl).IsStatic() {
 								return staticScope
@@ -256,8 +256,8 @@ func (this *memberDuplicateDefinitionVerifierObj) _checkClassStatic(fragment Ins
 					if instanceScope.Has(name) {
 						if rtIs[InterfaceFragmentImpl](firstFragment) {
 							var className string = func() string {
-								if _v275 := firstFragment.(InterfaceFragmentImpl).Name(); _v275 != nil {
-									return *_v275
+								if _v286 := firstFragment.(InterfaceFragmentImpl).Name(); _v286 != nil {
+									return *_v286
 								}
 								return ""
 							}()
@@ -273,8 +273,8 @@ func (this *memberDuplicateDefinitionVerifierObj) _checkClassStatic(fragment Ins
 				if instanceScope.Has(name) {
 					if rtIs[InterfaceFragmentImpl](firstFragment) {
 						var className string = func() string {
-							if _v276 := firstFragment.(InterfaceFragmentImpl).Name(); _v276 != nil {
-								return *_v276
+							if _v287 := firstFragment.(InterfaceFragmentImpl).Name(); _v287 != nil {
+								return *_v287
 							}
 							return ""
 						}()
@@ -294,36 +294,36 @@ func (this *memberDuplicateDefinitionVerifierObj) _checkConflictingConstructorAn
 		}
 		var state _ScopeEntry = staticScope.Get(name)
 		{
-			_s277 := state
-			_ = _s277
+			_s288 := state
+			_ = _s288
 			switch {
-			case _s277 == nil:
+			case _s288 == nil:
 				break
-			case rtIs[_ScopeEntryElement](_s277) && rtIs[PropertyAccessorElementImpl](_s277.(_ScopeEntryElement).Element()):
-				var staticMember2 PropertyAccessorElementImpl = _s277.(_ScopeEntryElement).Element().(PropertyAccessorElementImpl)
+			case rtIs[_ScopeEntryElement](_s288) && rtIs[PropertyAccessorElementImpl](_s288.(_ScopeEntryElement).Element()):
+				var staticMember2 PropertyAccessorElementImpl = _s288.(_ScopeEntryElement).Element().(PropertyAccessorElementImpl)
 				LiterateDiagnosticReporter_report(this.f__diagnosticReporter, func() DiagnosticWithArguments[func(string) LocatableDiagnostic] {
-					_s278 := staticMember2
-					_ = _s278
+					_s289 := staticMember2
+					_ = _s289
 					switch {
-					case _s278.IsOriginVariable() == true:
+					case _s289.IsOriginVariable() == true:
 						return ConflictingConstructorAndStaticField
-					case rtIs[GetterElementImpl](_s278):
+					case rtIs[GetterElementImpl](_s289):
 						return ConflictingConstructorAndStaticGetter
 					default:
 						return ConflictingConstructorAndStaticSetter
 					}
 				}().WithArguments()(name).AtSourceRange(Element2Extension_diagnosticRange(ConstructorElementImplExtension_asElement2(constructor), this.f__currentUnit.Source())))
-			case rtIs[_ScopeEntryElement](_s277) && rtIs[MethodElementImpl](_s277.(_ScopeEntryElement).Element()):
+			case rtIs[_ScopeEntryElement](_s288) && rtIs[MethodElementImpl](_s288.(_ScopeEntryElement).Element()):
 				LiterateDiagnosticReporter_report(this.f__diagnosticReporter, ConflictingConstructorAndStaticMethod.WithArguments()(name).AtSourceRange(Element2Extension_diagnosticRange(ConstructorElementImplExtension_asElement2(constructor), this.f__currentUnit.Source())))
-			case rtIs[_ScopeEntryGetterSetterPair](_s277):
+			case rtIs[_ScopeEntryGetterSetterPair](_s288):
 				LiterateDiagnosticReporter_report(this.f__diagnosticReporter, (func() DiagnosticWithArguments[func(string) LocatableDiagnostic] {
 					if state.(_ScopeEntryGetterSetterPair).Getter().IsOriginVariable() {
 						return ConflictingConstructorAndStaticField
 					}
 					return ConflictingConstructorAndStaticGetter
 				}()).WithArguments()(name).AtSourceRange(Element2Extension_diagnosticRange(ConstructorElementImplExtension_asElement2(constructor), this.f__currentUnit.Source())))
-			case rtIs[_ScopeEntryElement](_s277):
-				var element ElementImpl = _s277.(_ScopeEntryElement).Element()
+			case rtIs[_ScopeEntryElement](_s288):
+				var element ElementImpl = _s288.(_ScopeEntryElement).Element()
 				panic("Unexpected type in duplicate map: " + rtStr(rtTypeOf(element)))
 			}
 		}
@@ -342,8 +342,8 @@ func (this *memberDuplicateDefinitionVerifierObj) _checkDuplicateIdentifier(scop
 		case MethodFragmentImpl:
 			_ = tsv
 			return func() string {
-				if _v280 := fragment.(MethodFragmentImpl).Element().(MethodElementImpl).LookupName(); _v280 != nil {
-					return *_v280
+				if _v291 := fragment.(MethodFragmentImpl).Element().(MethodElementImpl).LookupName(); _v291 != nil {
+					return *_v291
 				}
 				return ""
 			}()
@@ -354,22 +354,33 @@ func (this *memberDuplicateDefinitionVerifierObj) _checkDuplicateIdentifier(scop
 	}()
 	var scopeEntry _ScopeEntry = scope.Get(name)
 	{
-		_s281 := scopeEntry
-		_ = _s281
+		_s292 := scopeEntry
+		_ = _s292
 		switch {
-		case _s281 == nil:
+		case _s292 == nil:
 			scope.Put(name, new_ScopeEntryElement(fragment.Element().(ElementImpl)))
-		case rtIs[_ScopeEntryElement](_s281) && rtIs[GetterElementImpl](_s281.(_ScopeEntryElement).Element()) && (rtIs[SetterFragmentImpl](fragment)):
-			var previous GetterElementImpl = _s281.(_ScopeEntryElement).Element().(GetterElementImpl)
+		case rtIs[_ScopeEntryElement](_s292) && rtIs[GetterElementImpl](_s292.(_ScopeEntryElement).Element()) && (rtIs[SetterFragmentImpl](fragment)):
+			var previous GetterElementImpl = _s292.(_ScopeEntryElement).Element().(GetterElementImpl)
 			scope.Put(name, new_ScopeEntryGetterSetterPair(previous, fragment.(SetterFragmentImpl).Element().(SetterElementImpl)))
-		case rtIs[_ScopeEntryElement](_s281) && rtIs[SetterElementImpl](_s281.(_ScopeEntryElement).Element()) && (rtIs[GetterFragmentImpl](fragment)):
-			var previous SetterElementImpl = _s281.(_ScopeEntryElement).Element().(SetterElementImpl)
+		case rtIs[_ScopeEntryElement](_s292) && rtIs[SetterElementImpl](_s292.(_ScopeEntryElement).Element()) && (rtIs[GetterFragmentImpl](fragment)):
+			var previous SetterElementImpl = _s292.(_ScopeEntryElement).Element().(SetterElementImpl)
 			scope.Put(name, new_ScopeEntryGetterSetterPair(fragment.(GetterFragmentImpl).Element().(GetterElementImpl), previous))
-		case (rtIs[_ScopeEntryGetterSetterPair](_s281) && rtIs[ElementImpl](_s281.(_ScopeEntryGetterSetterPair).Setter()) && (rtIs[SetterFragmentImpl](fragment))) || (rtIs[_ScopeEntryGetterSetterPair](_s281) && rtIs[ElementImpl](_s281.(_ScopeEntryGetterSetterPair).Getter())) || (rtIs[_ScopeEntryElement](_s281)):
+		case (rtIs[_ScopeEntryGetterSetterPair](_s292) && rtIs[ElementImpl](_s292.(_ScopeEntryGetterSetterPair).Setter()) && (rtIs[SetterFragmentImpl](fragment))) || (rtIs[_ScopeEntryGetterSetterPair](_s292) && rtIs[ElementImpl](_s292.(_ScopeEntryGetterSetterPair).Getter())) || (rtIs[_ScopeEntryElement](_s292)):
+			var previous ElementImpl
+			switch e := _s292.(type) {
+			case _ScopeEntryGetterSetterPair:
+				if rtIs[ElementImpl](e.Setter()) && rtIs[SetterFragmentImpl](fragment) {
+					previous = e.Setter()
+				} else {
+					previous = e.Getter()
+				}
+			case _ScopeEntryElement:
+				previous = e.Element().(ElementImpl)
+			}
 			if !(previous == fragment.Element().(ElementImpl)) {
 				LiterateDiagnosticReporter_report(this.f__diagnosticReporter, this.f__diagnosticFactory.DuplicateDefinition(DuplicateDefinition.WithArguments()(name), func() FragmentImpl {
-					if _v282 := originFragment; _v282 != nil {
-						return _v282
+					if _v293 := originFragment; _v293 != nil {
+						return _v293
 					}
 					return fragment
 				}(), previous))

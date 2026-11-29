@@ -93,8 +93,8 @@ func (this *elementUsageFrontierDetectorObj[TagInfo]) PopElement() {
 
 func (this *elementUsageFrontierDetectorObj[TagInfo]) PushElement(element Element) {
 	var elementMetadata Metadata = func() Metadata {
-		if _t229 := element; _t229 != nil {
-			return _t229.Metadata()
+		if _t240 := element; _t240 != nil {
+			return _t240.Metadata()
 		}
 		return nil
 	}()

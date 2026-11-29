@@ -217,10 +217,10 @@ func (this *errorHandlerVerifierObj) _checkFutureThenOnError(node MethodInvocati
 		callback.(FunctionExpressionImpl).Body().(FunctionBodyImpl).Accept(returnStatementVerifier)
 	} else {
 		{
-			_s230 := callback.StaticType()
-			_ = _s230
-			if rtIs[FunctionTypeImpl](_s230) {
-				var callbackType FunctionTypeImpl = _s230.(FunctionTypeImpl)
+			_s241 := callback.StaticType()
+			_ = _s241
+			if rtIs[FunctionTypeImpl](_s241) {
+				var callbackType FunctionTypeImpl = _s241.(FunctionTypeImpl)
 				this.self._checkReturnType(targetFutureType, callbackType.ReturnType().(TypeImpl), callback, ReturnTypeInvalidForThen)
 				this.self._checkErrorHandlerFunctionType(callback, callback, callbackType, expectedReturnType, false)
 			}

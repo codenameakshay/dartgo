@@ -3,6 +3,7 @@
 package verify
 
 import (
+	"github.com/codenameakshay/dartgo/internal/features"
 	"math/big"
 	"strconv"
 	"strings"
@@ -279,4 +280,16 @@ func nearestValidDoubleString(source string) string {
 	d = min(d, 1.7976931348623157e308)
 	i, _ := big.NewFloat(d).Int(nil)
 	return i.String()
+}
+
+// experimentalFeature is the analyzer's ExperimentalFeature for one model feature.
+type experimentalFeature struct {
+	Feature
+	f *features.Feature
+}
+
+func (e experimentalFeature) IsEnabledByDefault() bool { return e.f.ReleaseVersion != nil }
+func (e experimentalFeature) EnableString() string     { return e.f.EnableString }
+func (e experimentalFeature) ReleaseVersion() string {
+	return strconv.Itoa(e.f.ReleaseVersion.Major) + "." + strconv.Itoa(e.f.ReleaseVersion.Minor) + ".0"
 }

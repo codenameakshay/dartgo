@@ -73,6 +73,8 @@ def convert(s):
     s = s.replace(rp.IMPORTS, IMPORTS)
     head, sep, body = s.partition('\n)\n')
     body = body.replace('this.self.droppedDiagnostic', 'droppedDiagnostic')
+    # syntax names the model also declares (besides internal/resolve's list)
+    body = re.sub(r'(?<![.\w])(Combinator)(?![\w(])', r'AST\1', body)
     # internal/diagnostic types withArguments parameters string, int or any
     body = re.sub(r'DiagnosticWithArguments\[func\(([^()]*)\) LocatableDiagnostic\]',
                   lambda m: 'DiagnosticWithArguments[func(%s) LocatableDiagnostic]' % ', '.join(

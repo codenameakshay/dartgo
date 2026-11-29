@@ -51,10 +51,10 @@ func (this *deprecatedElementUsageReporterObj) Report(usageSite SyntacticEntity,
 		return
 	}
 	{
-		_s179 := NormalizeDeprecationMessage(*tagInfo.(*string))
-		_ = _s179
-		if _s179 != nil {
-			var message string = (*_s179)
+		_s190 := NormalizeDeprecationMessage(*tagInfo.(*string))
+		_ = _s190
+		if _s190 != nil {
+			var message string = (*_s190)
 			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, DeprecatedMemberUseWithMessage.WithArguments()(message, displayName).At(usageSite))
 		} else {
 			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, DeprecatedMemberUse.WithArguments()(displayName).At(usageSite))
@@ -98,8 +98,8 @@ func (this *deprecatedElementUsageSetObj) GetTagInfo(_ Element, elementMetadata 
 		var kindValue DartObject = value.GetField("_kind")
 		if kindValue != nil {
 			var kind *string = func() *string {
-				if _t180 := kindValue.GetField("_name"); _t180 != nil {
-					return _t180.ToStringValue()
+				if _t191 := kindValue.GetField("_name"); _t191 != nil {
+					return _t191.ToStringValue()
 				}
 				return nil
 			}()
@@ -111,23 +111,23 @@ func (this *deprecatedElementUsageSetObj) GetTagInfo(_ Element, elementMetadata 
 			return rtPtr("")
 		}
 		return rtPtr(func() string {
-			if _v181 := func() *string {
-				if _v182 := func() *string {
-					if _t183 := value.GetField("message"); _t183 != nil {
-						return _t183.ToStringValue()
+			if _v192 := func() *string {
+				if _v193 := func() *string {
+					if _t194 := value.GetField("message"); _t194 != nil {
+						return _t194.ToStringValue()
 					}
 					return nil
-				}(); _v182 != nil {
-					return _v182
+				}(); _v193 != nil {
+					return _v193
 				}
 				return func() *string {
-					if _t184 := value.GetField("expires"); _t184 != nil {
-						return _t184.ToStringValue()
+					if _t195 := value.GetField("expires"); _t195 != nil {
+						return _t195.ToStringValue()
 					}
 					return nil
 				}()
-			}(); _v181 != nil {
-				return *_v181
+			}(); _v192 != nil {
+				return *_v192
 			}
 			return ""
 		}())

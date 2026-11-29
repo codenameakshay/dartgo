@@ -137,8 +137,8 @@ func (this *useResultVerifierObj) _passesUsingParam(node ASTAstNode, annotation 
 	}
 	for _, param := range parameters {
 		var name *string = func() *string {
-			if _t376 := param; _t376 != nil {
-				return _t376.Name()
+			if _t387 := param; _t387 != nil {
+				return _t387.Name()
 			}
 			return nil
 		}()
@@ -195,13 +195,13 @@ func ext9_useResultMessage(this ElementAnnotation) *string {
 		return nil
 	}
 	return func() *string {
-		if _t377 := func() DartObject {
-			if _t378 := this.ComputeConstantValue(); _t378 != nil {
-				return _t378.GetField("message")
+		if _t388 := func() DartObject {
+			if _t389 := this.ComputeConstantValue(); _t389 != nil {
+				return _t389.GetField("message")
 			}
 			return nil
-		}(); _t377 != nil {
-			return _t377.ToStringValue()
+		}(); _t388 != nil {
+			return _t388.ToStringValue()
 		}
 		return nil
 	}()
@@ -209,13 +209,13 @@ func ext9_useResultMessage(this ElementAnnotation) *string {
 
 func ext9_useResultUnlessParameter(this ElementAnnotation) *string {
 	return func() *string {
-		if _t379 := func() DartObject {
-			if _t380 := this.ComputeConstantValue(); _t380 != nil {
-				return _t380.GetField("parameterDefined")
+		if _t390 := func() DartObject {
+			if _t391 := this.ComputeConstantValue(); _t391 != nil {
+				return _t391.GetField("parameterDefined")
 			}
 			return nil
-		}(); _t379 != nil {
-			return _t379.ToStringValue()
+		}(); _t390 != nil {
+			return _t390.ToStringValue()
 		}
 		return nil
 	}()

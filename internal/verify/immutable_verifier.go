@@ -50,20 +50,20 @@ func ImmutableVerifier__declaredAndInheritedNonFinalInstanceFields(element Inter
 		return []string{}
 	}
 	return func() []string {
-		var _l231 []string
-		_l231 = append(_l231, ext5_nonFinalInstanceFieldNames(element)...)
-		_l231 = append(_l231, rtExpand(element.Mixins(), func(mixin InterfaceType) []string {
+		var _l242 []string
+		_l242 = append(_l242, ext5_nonFinalInstanceFieldNames(element)...)
+		_l242 = append(_l242, rtExpand(element.Mixins(), func(mixin InterfaceType) []string {
 			return ext5_nonFinalInstanceFieldNames(mixin.Element().(InterfaceElement))
 		})...)
 		{
-			_s232 := element.Supertype()
-			_ = _s232
-			if _s232 != nil {
-				var supertype InterfaceType = _s232
-				_l231 = append(_l231, ImmutableVerifier__declaredAndInheritedNonFinalInstanceFields(supertype.Element().(InterfaceElement), visited)...)
+			_s243 := element.Supertype()
+			_ = _s243
+			if _s243 != nil {
+				var supertype InterfaceType = _s243
+				_l242 = append(_l242, ImmutableVerifier__declaredAndInheritedNonFinalInstanceFields(supertype.Element().(InterfaceElement), visited)...)
 			}
 		}
-		return _l231
+		return _l242
 	}()
 }
 

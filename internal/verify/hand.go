@@ -31,6 +31,7 @@ func isNilNode(x any) bool {
 // Syntax names the translated code uses that internal/ast spells differently.
 type ASTTokenType = *scanner.TokenType
 type ASTKeyword = *scanner.Keyword
+type ASTCombinator = ast.Combinator
 
 var (
 	TokenType_AMPERSAND_AMPERSAND         = scanner.TokenTypeAmpersandAmpersand

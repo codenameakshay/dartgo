@@ -109,8 +109,8 @@ func (this *importsVerifierObj) AddImports(node CompilationUnit) {
 	for _, directive := range node.Directives().Slice() {
 		if rtIs[ImportDirectiveImpl](directive) {
 			var libraryElement LibraryElementImpl = func() LibraryElementImpl {
-				if _t233 := rtAsNil[LibraryImportImpl](directive.(ImportDirectiveImpl).LibraryImport()); _t233 != nil {
-					return rtAsNil[LibraryElementImpl](_t233.ImportedLibrary())
+				if _t244 := rtAsNil[LibraryImportImpl](directive.(ImportDirectiveImpl).LibraryImport()); _t244 != nil {
+					return rtAsNil[LibraryElementImpl](_t244.ImportedLibrary())
 				}
 				return nil
 			}()
@@ -124,8 +124,8 @@ func (this *importsVerifierObj) AddImports(node CompilationUnit) {
 			importsWithLibraries = append(importsWithLibraries, new_NamespaceDirective(libraryElement, directive.(ImportDirectiveImpl)))
 		} else if rtIs[ExportDirective](directive) {
 			var libraryElement LibraryElement = func() LibraryElement {
-				if _t234 := directive.(ExportDirective).LibraryExport(); _t234 != nil {
-					return _t234.ExportedLibrary()
+				if _t245 := directive.(ExportDirective).LibraryExport(); _t245 != nil {
+					return _t245.ExportedLibrary()
 				}
 				return nil
 			}()
@@ -182,15 +182,15 @@ func (this *importsVerifierObj) GenerateDuplicateShownHiddenNameWarnings(reporte
 func (this *importsVerifierObj) GenerateUnnecessaryImportHints(diagnosticReporter DiagnosticReporter) {
 	var importsTracking ImportsTracking = this.f_fileAnalysis.ImportsTracking()
 	var usedImports *rtOrderedSet[ImportDirectiveImpl] = func() *rtOrderedSet[ImportDirectiveImpl] {
-		_c235 := func() *rtOrderedSet[ImportDirectiveImpl] {
-			_m236 := rtNewOrderedSet[ImportDirectiveImpl]()
+		_c246 := func() *rtOrderedSet[ImportDirectiveImpl] {
+			_m247 := rtNewOrderedSet[ImportDirectiveImpl]()
 			for _, _x := range this.f__allImports {
-				_m236.Add(_x)
+				_m247.Add(_x)
 			}
-			return _m236
+			return _m247
 		}()
-		_c235.RemoveAll(rtConvSlice[ImportDirectiveImpl, ImportDirective](this.f__unusedImports.Items()))
-		return _c235
+		_c246.RemoveAll(rtConvSlice[ImportDirectiveImpl, ImportDirective](this.f__unusedImports.Items()))
+		return _c246
 	}()
 	for _, firstDirective := range usedImports.Items() {
 		var firstElement LibraryImportImpl = rtAsNil[LibraryImportImpl](firstDirective.LibraryImport())
@@ -214,8 +214,8 @@ func (this *importsVerifierObj) GenerateUnnecessaryImportHints(diagnosticReporte
 			if secondTracker != tracker {
 				continue
 			}
-			var firstSet *rtOrderedSet[Element] = rtSetFromGo(tracker.ElementsOf2(firstElement))
-			var secondSet *rtOrderedSet[Element] = rtSetFromGo(tracker.ElementsOf2(secondElement))
+			var firstSet *rtOrderedSet[Element] = tracker.ElementsOf2(firstElement)
+			var secondSet *rtOrderedSet[Element] = tracker.ElementsOf2(secondElement)
 			if !rtContainsAll(secondSet.Items(), firstSet.Items()) {
 				continue
 			}
@@ -238,8 +238,8 @@ func (this *importsVerifierObj) GenerateUnusedImportWarnings(diagnosticReporter 
 		if rtIs[ImportDirectiveImpl](importDirective) {
 			var importElement LibraryImportImpl = rtAsNil[LibraryImportImpl](importDirective.(ImportDirectiveImpl).LibraryImport())
 			var prefixElement PrefixElementImpl = func() PrefixElementImpl {
-				if _t237 := rtAsNil[PrefixFragmentImpl](importElement.Prefix()); _t237 != nil {
-					return _t237.Element().(PrefixElementImpl)
+				if _t248 := rtAsNil[PrefixFragmentImpl](importElement.Prefix()); _t248 != nil {
+					return _t248.Element().(PrefixElementImpl)
 				}
 				return nil
 			}()
@@ -251,10 +251,10 @@ func (this *importsVerifierObj) GenerateUnusedImportWarnings(diagnosticReporter 
 				continue
 			}
 			{
-				_s238 := importElement.Uri()
-				_ = _s238
-				if rtIs[DirectiveUriWithLibraryImpl](_s238) {
-					var uri DirectiveUriWithLibraryImpl = _s238.(DirectiveUriWithLibraryImpl)
+				_s249 := importElement.Uri()
+				_ = _s249
+				if rtIs[DirectiveUriWithLibraryImpl](_s249) {
+					var uri DirectiveUriWithLibraryImpl = _s249.(DirectiveUriWithLibraryImpl)
 					if uri.Library().(LibraryElementImpl).IsDartCore() {
 						continue
 					}
@@ -294,7 +294,7 @@ func (this *importsVerifierObj) GenerateUnusedShownNameHints(reporter Diagnostic
 				for _, identifier := range combinator.(ShowCombinatorImpl).ShownNames().Slice() {
 					var element Element = identifier.Element()
 					if element != nil {
-						var importElements *rtOrderedSet[Element] = rtSetFromGo(importsTracking.ElementsOf(importElement))
+						var importElements *rtOrderedSet[Element] = importsTracking.ElementsOf(importElement)
 						var isUsed bool = importElements.Has(element)
 						if rtIs[PropertyInducingElement](element) {
 							isUsed = importElements.Has(element.(PropertyInducingElement).Getter()) || importElements.Has(element.(PropertyInducingElement).Setter())

@@ -52,8 +52,8 @@ func (this *mustCallSuperVerifierObj) CheckMethodDeclaration(node MethodDeclarat
 	}
 	if rtIs[MethodElement](element) && this.self._hasConcreteSuperMethod(element.(MethodElement)) {
 		this.self._verifySuperIsCalled(node, rtPtr((*overriddenName)), func() *string {
-			if _t285 := overridden.EnclosingElement(); _t285 != nil {
-				return _t285.Name()
+			if _t296 := overridden.EnclosingElement(); _t296 != nil {
+				return _t296.Name()
 			}
 			return nil
 		}())
@@ -67,8 +67,8 @@ func (this *mustCallSuperVerifierObj) CheckMethodDeclaration(node MethodDeclarat
 		var inheritedConcreteGetter ExecutableElement = ext6_lookupInheritedConcreteMember(enclosingElement.(ClassElement), element.(GetterElement))
 		if rtIs[GetterElement](inheritedConcreteGetter) {
 			this.self._verifySuperIsCalled(node, rtPtr((*overriddenName)), func() *string {
-				if _t286 := overridden.EnclosingElement(); _t286 != nil {
-					return _t286.Name()
+				if _t297 := overridden.EnclosingElement(); _t297 != nil {
+					return _t297.Name()
 				}
 				return nil
 			}())
@@ -83,8 +83,8 @@ func (this *mustCallSuperVerifierObj) CheckMethodDeclaration(node MethodDeclarat
 				name = name[0 : len(name)-1]
 			}
 			this.self._verifySuperIsCalled(node, rtPtr(name), func() *string {
-				if _t287 := overridden.EnclosingElement(); _t287 != nil {
-					return _t287.Name()
+				if _t298 := overridden.EnclosingElement(); _t298 != nil {
+					return _t298.Name()
 				}
 				return nil
 			}())
@@ -135,8 +135,8 @@ func (this *mustCallSuperVerifierObj) _findOverriddenMemberWithMustCallSuper(ele
 		case GetterElement:
 			_ = tsv
 			member = func() ExecutableElement {
-				if _v289 := ancestor.GetMethod((*name)); _v289 != nil {
-					return _v289
+				if _v300 := ancestor.GetMethod((*name)); _v300 != nil {
+					return _v300
 				}
 				return ancestor.GetGetter((*name))
 			}()

@@ -76,7 +76,7 @@ func (this *getterSetterTypesVerifierObj) CheckInterface(element InterfaceElemen
 		return
 	}
 	var libraryUri string = element.Library().(LibraryElementImpl).Uri()
-	var interfaceMap *rtOrderedMap[Name, InternalExecutableElement] = interface_.Map()
+	var interfaceMap = interface_.Map()
 	for _, entry := range interfaceMap.Entries() {
 		var getterName Name = entry.Key
 		if !getterName.IsAccessibleFor(libraryUri) {

@@ -48,8 +48,8 @@ func (this *requiredParametersVerifierObj) VisitAnnotation(node ASTAnnotation) {
 	var argumentList ArgumentList = node.Arguments()
 	if rtIs[ConstructorElement](element) && argumentList != nil {
 		var errorNode ASTSimpleIdentifier = func() ASTSimpleIdentifier {
-			if _v303 := _InstantiatedAnnotation_constructorIdentifier(node); _v303 != nil {
-				return _v303
+			if _v314 := _InstantiatedAnnotation_constructorIdentifier(node); _v314 != nil {
+				return _v314
 			}
 			return _InstantiatedAnnotation_classIdentifier(node)
 		}()
@@ -68,8 +68,8 @@ func (this *requiredParametersVerifierObj) VisitDotShorthandConstructorInvocatio
 
 func (this *requiredParametersVerifierObj) VisitDotShorthandInvocation(node DotShorthandInvocation) {
 	this.self._check(node.ArgumentList().Arguments().Slice(), nil, node.MemberName(), func() []FormalParameterElement {
-		if _t304 := RequiredParametersVerifier__executableElement(node.MemberName().Element()); _t304 != nil {
-			return _t304.FormalParameters()
+		if _t315 := RequiredParametersVerifier__executableElement(node.MemberName().Element()); _t315 != nil {
+			return _t315.FormalParameters()
 		}
 		return nil
 	}())
@@ -77,23 +77,23 @@ func (this *requiredParametersVerifierObj) VisitDotShorthandInvocation(node DotS
 
 func (this *requiredParametersVerifierObj) VisitEnumConstantDeclaration(node EnumConstantDeclaration) {
 	this.self._check(func() []Argument {
-		if _v305 := func() NodeList[Argument] {
-			if _t306 := func() ArgumentList {
-				if _t307 := node.Arguments(); _t307 != nil {
-					return _t307.ArgumentList()
+		if _v316 := func() NodeList[Argument] {
+			if _t317 := func() ArgumentList {
+				if _t318 := node.Arguments(); _t318 != nil {
+					return _t318.ArgumentList()
 				}
 				return nil
-			}(); _t306 != nil {
-				return _t306.Arguments()
+			}(); _t317 != nil {
+				return _t317.Arguments()
 			}
 			return nil
-		}(); _v305 != nil {
-			return _v305.Slice()
+		}(); _v316 != nil {
+			return _v316.Slice()
 		}
 		return []Argument{}
 	}(), nil, node.Name(), func() []FormalParameterElement {
-		if _t308 := node.ConstructorElement(); _t308 != nil {
-			return _t308.FormalParameters()
+		if _t319 := node.ConstructorElement(); _t319 != nil {
+			return _t319.FormalParameters()
 		}
 		return nil
 	}())
@@ -108,8 +108,8 @@ func (this *requiredParametersVerifierObj) VisitFunctionExpressionInvocation(nod
 
 func (this *requiredParametersVerifierObj) VisitInstanceCreationExpression(node InstanceCreationExpression) {
 	this.self._check(node.ArgumentList().Arguments().Slice(), nil, node.ConstructorName(), func() []FormalParameterElement {
-		if _t309 := node.ConstructorName().Element(); _t309 != nil {
-			return _t309.FormalParameters()
+		if _t320 := node.ConstructorName().Element(); _t320 != nil {
+			return _t320.FormalParameters()
 		}
 		return nil
 	}())
@@ -118,8 +118,8 @@ func (this *requiredParametersVerifierObj) VisitInstanceCreationExpression(node 
 func (this *requiredParametersVerifierObj) VisitMethodInvocation(node MethodInvocation) {
 	if node.MethodName().Name() == MethodElement_CALL_METHOD_NAME {
 		var targetType DartType = func() DartType {
-			if _t310 := node.RealTarget(); _t310 != nil {
-				return _t310.StaticType()
+			if _t321 := node.RealTarget(); _t321 != nil {
+				return _t321.StaticType()
 			}
 			return nil
 		}()
@@ -129,8 +129,8 @@ func (this *requiredParametersVerifierObj) VisitMethodInvocation(node MethodInvo
 		}
 	}
 	this.self._check(node.ArgumentList().Arguments().Slice(), nil, node.MethodName(), func() []FormalParameterElement {
-		if _t311 := RequiredParametersVerifier__executableElement(node.MethodName().Element()); _t311 != nil {
-			return _t311.FormalParameters()
+		if _t322 := RequiredParametersVerifier__executableElement(node.MethodName().Element()); _t322 != nil {
+			return _t322.FormalParameters()
 		}
 		return nil
 	}())
@@ -138,8 +138,8 @@ func (this *requiredParametersVerifierObj) VisitMethodInvocation(node MethodInvo
 
 func (this *requiredParametersVerifierObj) VisitRedirectingConstructorInvocation(node RedirectingConstructorInvocation) {
 	this.self._check(node.ArgumentList().Arguments().Slice(), nil, node, func() []FormalParameterElement {
-		if _t312 := RequiredParametersVerifier__executableElement(node.Element()); _t312 != nil {
-			return _t312.FormalParameters()
+		if _t323 := RequiredParametersVerifier__executableElement(node.Element()); _t323 != nil {
+			return _t323.FormalParameters()
 		}
 		return nil
 	}())
@@ -147,8 +147,8 @@ func (this *requiredParametersVerifierObj) VisitRedirectingConstructorInvocation
 
 func (this *requiredParametersVerifierObj) VisitSuperConstructorInvocation(node SuperConstructorInvocation, enclosingConstructor ConstructorElement) {
 	this.self._check(node.ArgumentList().Arguments().Slice(), enclosingConstructor, node, func() []FormalParameterElement {
-		if _t313 := RequiredParametersVerifier__executableElement(node.Element()); _t313 != nil {
-			return _t313.FormalParameters()
+		if _t324 := RequiredParametersVerifier__executableElement(node.Element()); _t324 != nil {
+			return _t324.FormalParameters()
 		}
 		return nil
 	}())
@@ -257,13 +257,13 @@ func (this *_requiredAnnotationObj) GetReason(strictCasts bool) *string {
 	}
 	var constantValue DartObject = this.f_annotation.ComputeConstantValue()
 	var value *string = func() *string {
-		if _t314 := func() DartObject {
-			if _t315 := constantValue; _t315 != nil {
-				return _t315.GetField("reason")
+		if _t325 := func() DartObject {
+			if _t326 := constantValue; _t326 != nil {
+				return _t326.GetField("reason")
 			}
 			return nil
-		}(); _t314 != nil {
-			return _t314.ToStringValue()
+		}(); _t325 != nil {
+			return _t325.ToStringValue()
 		}
 		return nil
 	}()
@@ -302,8 +302,8 @@ func _InstantiatedAnnotation_constructorIdentifier(this ASTAnnotation) ASTSimple
 func _InstantiatedAnnotation__ifClassElement(node ASTSimpleIdentifier) ASTSimpleIdentifier {
 	return func() ASTSimpleIdentifier {
 		if rtIs[InterfaceElement](func() Element {
-			if _t316 := node; _t316 != nil {
-				return _t316.Element()
+			if _t327 := node; _t327 != nil {
+				return _t327.Element()
 			}
 			return nil
 		}()) {
@@ -316,8 +316,8 @@ func _InstantiatedAnnotation__ifClassElement(node ASTSimpleIdentifier) ASTSimple
 func _InstantiatedAnnotation__ifConstructorElement(node ASTSimpleIdentifier) ASTSimpleIdentifier {
 	return func() ASTSimpleIdentifier {
 		if rtIs[ConstructorElement](func() Element {
-			if _t317 := node; _t317 != nil {
-				return _t317.Element()
+			if _t328 := node; _t328 != nil {
+				return _t328.Element()
 			}
 			return nil
 		}()) {

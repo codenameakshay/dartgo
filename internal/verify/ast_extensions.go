@@ -128,8 +128,8 @@ func IdentifierExtension_writeElement(this Identifier) Element {
 
 func IdentifierExtension_writeOrReadElement(this Identifier) Element {
 	return func() Element {
-		if _v397 := _writeElement_(this); _v397 != nil {
-			return _v397
+		if _v408 := _writeElement_(this); _v408 != nil {
+			return _v408
 		}
 		return nodeElement(this)
 	}()
@@ -137,8 +137,8 @@ func IdentifierExtension_writeOrReadElement(this Identifier) Element {
 
 func IdentifierExtension_writeOrReadType(this Identifier) DartType {
 	return func() DartType {
-		if _v398 := _writeType_(this); _v398 != nil {
-			return _v398
+		if _v409 := _writeType_(this); _v409 != nil {
+			return _v409
 		}
 		return this.StaticType()
 	}()
@@ -146,8 +146,8 @@ func IdentifierExtension_writeOrReadType(this Identifier) DartType {
 
 func IndexExpressionExtension_writeOrReadElement(this IndexExpression) Element {
 	return func() Element {
-		if _v399 := _writeElement_(this); _v399 != nil {
-			return _v399
+		if _v410 := _writeElement_(this); _v410 != nil {
+			return _v410
 		}
 		return this.Element()
 	}()
@@ -171,13 +171,13 @@ func PatternFieldImplExtension_errorEntity(this PatternFieldImpl) SyntacticEntit
 	if fieldNameName == nil {
 		var variablePattern VariablePatternImpl = nodeVariablePattern(this.Pattern().(DartPatternImpl))
 		return func() SyntacticEntity {
-			if _v400 := func() ASTToken {
-				if _t401 := variablePattern; _t401 != nil {
-					return _t401.Name()
+			if _v411 := func() ASTToken {
+				if _t412 := variablePattern; _t412 != nil {
+					return _t412.Name()
 				}
 				return nil
-			}(); _v400 != nil {
-				return _v400
+			}(); _v411 != nil {
+				return _v411
 			}
 			return this
 		}()
@@ -188,22 +188,22 @@ func PatternFieldImplExtension_errorEntity(this PatternFieldImpl) SyntacticEntit
 
 func RecordTypeAnnotationExtension_fields(this RecordTypeAnnotation) []RecordTypeAnnotationField {
 	return func() []RecordTypeAnnotationField {
-		var _l402 []RecordTypeAnnotationField
-		_l402 = append(_l402, rtConvSlice[RecordTypeAnnotationField, RecordTypeAnnotationPositionalField](this.PositionalFields().Slice())...)
+		var _l413 []RecordTypeAnnotationField
+		_l413 = append(_l413, rtConvSlice[RecordTypeAnnotationField, RecordTypeAnnotationPositionalField](this.PositionalFields().Slice())...)
 		if rtCheckSlice[RecordTypeAnnotationField, RecordTypeAnnotationNamedField](nodeSlice(func() NodeList[RecordTypeAnnotationNamedField] {
-			if _t403 := this.NamedFields(); _t403 != nil {
-				return _t403.Fields()
+			if _t414 := this.NamedFields(); _t414 != nil {
+				return _t414.Fields()
 			}
 			return nil
 		}())) != nil {
-			_l402 = append(_l402, rtConvSlice[RecordTypeAnnotationField, RecordTypeAnnotationNamedField](nodeSlice(func() NodeList[RecordTypeAnnotationNamedField] {
-				if _t403 := this.NamedFields(); _t403 != nil {
-					return _t403.Fields()
+			_l413 = append(_l413, rtConvSlice[RecordTypeAnnotationField, RecordTypeAnnotationNamedField](nodeSlice(func() NodeList[RecordTypeAnnotationNamedField] {
+				if _t414 := this.NamedFields(); _t414 != nil {
+					return _t414.Fields()
 				}
 				return nil
 			}()))...)
 		}
-		return _l402
+		return _l413
 	}()
 }
 

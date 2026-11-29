@@ -52,8 +52,8 @@ func NewConstArgumentsVerifier(diagnosticReporter DiagnosticReporter) ConstArgum
 
 func (this *constArgumentsVerifierObj) VisitAnonymousMethodInvocation(node AnonymousMethodInvocation) {
 	var parameters NodeList[FormalParameter] = func() NodeList[FormalParameter] {
-		if _t124 := node.Parameters(); _t124 != nil {
-			return _t124.Parameters()
+		if _t135 := node.Parameters(); _t135 != nil {
+			return _t135.Parameters()
 		}
 		return nil
 	}()
@@ -62,8 +62,8 @@ func (this *constArgumentsVerifierObj) VisitAnonymousMethodInvocation(node Anony
 	}
 	var parameter FormalParameter = rtFirst(parameters.Slice())
 	var element FormalParameterElement = func() FormalParameterElement {
-		if _t125 := parameter.DeclaredFragment(); _t125 != nil {
-			return _t125.Element().(FormalParameterElement)
+		if _t136 := parameter.DeclaredFragment(); _t136 != nil {
+			return _t136.Element().(FormalParameterElement)
 		}
 		return nil
 	}()
@@ -121,8 +121,8 @@ func (this *constArgumentsVerifierObj) VisitPropertyAccess(node PropertyAccess) 
 
 func (this *constArgumentsVerifierObj) VisitRedirectingConstructorInvocation(node RedirectingConstructorInvocation) {
 	this.self._check(node.ArgumentList().Arguments().Slice(), func() SyntacticEntity {
-		if _v126 := node.ConstructorName(); _v126 != nil {
-			return _v126
+		if _v137 := node.ConstructorName(); _v137 != nil {
+			return _v137
 		}
 		return node.ThisKeyword()
 	}())
@@ -150,8 +150,8 @@ func (this *constArgumentsVerifierObj) VisitSimpleIdentifier(node ASTSimpleIdent
 
 func (this *constArgumentsVerifierObj) VisitSuperConstructorInvocation(node SuperConstructorInvocation) {
 	this.self._check(node.ArgumentList().Arguments().Slice(), func() SyntacticEntity {
-		if _v127 := node.ConstructorName(); _v127 != nil {
-			return _v127
+		if _v138 := node.ConstructorName(); _v138 != nil {
+			return _v138
 		}
 		return node.SuperKeyword()
 	}())
