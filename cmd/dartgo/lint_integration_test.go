@@ -460,3 +460,8 @@ func TestDocHTMLUsesDartASCIICaseFolding(t *testing.T) {
 	const src = "/// <K> <aſide> <Custom> <ſunknown> <ASIDE> </STRONG>\nvoid f() {}"
 	checkLintOffsets(t, "unintended_html_in_doc_comment", src, 8, 16)
 }
+
+func TestNullAssertionInsideAwaitedArgument(t *testing.T) {
+	const src = "void accept<T>(T? value) {}\nFuture<void> f<T>(T? value) async { accept<T>(await value!); }\nvoid g<T>(T? value) { accept<T>(value!); }"
+	checkLintOffsets(t, "null_check_on_nullable_type_parameter", src, strings.LastIndex(src, "!"))
+}
