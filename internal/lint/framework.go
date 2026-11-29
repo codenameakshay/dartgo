@@ -26,6 +26,9 @@ func define(name string, register rule) {
 // ignores case, so prefer_iterable_whereType finds the rule whose code is lowercase.
 func Ported(name string) bool {
 	name = strings.ToLower(name)
+	if _, _, removed := project.RemovedLintDetails(name); removed {
+		return true // a removed rule only gets its removed_lint warning in the options file
+	}
 	return rules[name] != nil || pubspecRules[name] != nil
 }
 
