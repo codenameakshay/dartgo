@@ -49,9 +49,6 @@ type vMessage struct {
 	URL            *string
 }
 
-type DiagnosticMessage = vMessage
-type DiagnosticMessageImpl = vMessage
-
 func NewDiagnosticMessageImpl(filePath string, length int, message string, offset int, url *string) vMessage {
 	return vMessage{FilePath: filePath, Offset: offset, Length: length, Message: message, URL: url}
 }

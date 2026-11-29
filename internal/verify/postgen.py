@@ -50,8 +50,8 @@ def convert(s):
     s = s.replace(rp.IMPORTS, IMPORTS)
     head, sep, body = s.partition('\n)\n')
     # the model's diagnostic stand-ins; verify reports through diag_hand.go
-    body = re.sub(r'(?<![.\w])(LocatableDiagnostic|LocatedDiagnostic|DiagnosticReporter)(?!\w)',
-                  lambda m: {'LocatableDiagnostic': 'vLocatable', 'LocatedDiagnostic': 'vLocated', 'DiagnosticReporter': 'vReporter'}[m.group(1)], body)
+    body = re.sub(r'(?<![.\w])(LocatableDiagnostic|LocatedDiagnostic|DiagnosticReporter|DiagnosticMessageImpl|DiagnosticMessage)(?!\w)',
+                  lambda m: {'LocatableDiagnostic': 'vLocatable', 'LocatedDiagnostic': 'vLocated', 'DiagnosticReporter': 'vReporter', 'DiagnosticMessage': 'vMessage', 'DiagnosticMessageImpl': 'vMessage'}[m.group(1)], body)
     body = body.replace('this.self.droppedDiagnostic', 'droppedDiagnostic')
     body = body.replace('LiterateDiagnosticReporter_report(', 'vReport(')
     head += '\n'

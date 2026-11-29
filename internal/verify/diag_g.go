@@ -790,6 +790,10 @@ var FinalNotInitializedConstructor3Plus = vCodeArgs[func(string, string, int) vL
 	return newLocatable(codeFinalNotInitializedConstructor3Plus, name1_, name2_, remainingCount_)
 }}
 
+var codeFixme = &diagnostic.Fixme.Code
+
+var Fixme = vCodeArgs[func(string) vLocatable]{codeFixme, func(message_ string) vLocatable { return newLocatable(codeFixme, message_) }}
+
 var codeForInOfInvalidElementType = &diagnostic.ForInOfInvalidElementType.Code
 
 var ForInOfInvalidElementType = vCodeArgs[func(string, any, any) vLocatable]{codeForInOfInvalidElementType, func(expectedTypeName_ string, iterableType_ any, loopVariableType_ any) vLocatable {
@@ -823,6 +827,10 @@ var codeGetterNotSubtypeSetterTypes = &diagnostic.GetterNotSubtypeSetterTypes.Co
 var GetterNotSubtypeSetterTypes = vCodeArgs[func(string, any, string, any) vLocatable]{codeGetterNotSubtypeSetterTypes, func(getterName_ string, getterType_ any, setterName_ string, setterType_ any) vLocatable {
 	return newLocatable(codeGetterNotSubtypeSetterTypes, getterName_, getterType_, setterType_, setterName_)
 }}
+
+var codeHack = &diagnostic.Hack.Code
+
+var Hack = vCodeArgs[func(string) vLocatable]{codeHack, func(message_ string) vLocatable { return newLocatable(codeHack, message_) }}
 
 var IllegalAsyncGeneratorReturnType = vCode{diagnostic.IllegalAsyncGeneratorReturnType}
 
@@ -1788,14 +1796,6 @@ var ReturnTypeInvalidForThen = vCodeArgs[func(any, any) vLocatable]{codeReturnTy
 
 var ReturnWithoutValue = vCode{diagnostic.ReturnWithoutValue}
 
-var SdkVersionGtGtGtOperator = vCode{diagnostic.SdkVersionGtGtGtOperator}
-
-var codeSdkVersionSince = &diagnostic.SdkVersionSince.Code
-
-var SdkVersionSince = vCodeArgs[func(string, string) vLocatable]{codeSdkVersionSince, func(availableVersion_ string, versionConstraints_ string) vLocatable {
-	return newLocatable(codeSdkVersionSince, availableVersion_, versionConstraints_)
-}}
-
 var codeSealedClassSubtypeOutsideOfLibrary = &diagnostic.SealedClassSubtypeOutsideOfLibrary.Code
 
 var SealedClassSubtypeOutsideOfLibrary = vCodeArgs[func(string) vLocatable]{codeSealedClassSubtypeOutsideOfLibrary, func(sealedClassName_ string) vLocatable {
@@ -1884,6 +1884,10 @@ var codeThrowOfInvalidType = &diagnostic.ThrowOfInvalidType.Code
 
 var ThrowOfInvalidType = vCodeArgs[func(any) vLocatable]{codeThrowOfInvalidType, func(type_ any) vLocatable { return newLocatable(codeThrowOfInvalidType, type_) }}
 
+var codeTodo = &diagnostic.Todo.Code
+
+var Todo = vCodeArgs[func(string) vLocatable]{codeTodo, func(message_ string) vLocatable { return newLocatable(codeTodo, message_) }}
+
 var TypeAliasCannotReferenceItself = vCode{diagnostic.TypeAliasCannotReferenceItself}
 
 var codeTypeAnnotationDeferredClass = &diagnostic.TypeAnnotationDeferredClass.Code
@@ -1933,6 +1937,10 @@ var codeUndefinedShownName = &diagnostic.UndefinedShownName.Code
 var UndefinedShownName = vCodeArgs[func(string, string) vLocatable]{codeUndefinedShownName, func(library_ string, name_ string) vLocatable {
 	return newLocatable(codeUndefinedShownName, library_, name_)
 }}
+
+var codeUndone = &diagnostic.Undone.Code
+
+var Undone = vCodeArgs[func(string) vLocatable]{codeUndone, func(message_ string) vLocatable { return newLocatable(codeUndone, message_) }}
 
 var UnnecessaryCast = vCode{diagnostic.UnnecessaryCast}
 
