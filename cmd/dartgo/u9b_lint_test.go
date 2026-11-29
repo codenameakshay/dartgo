@@ -166,6 +166,25 @@ void f(int left, int right) { (left / right).toInt(); }
 `, "(left / right).toInt()")
 }
 
+func TestLintInvalidCasePatternsUsesDeclaredCoreLibraryName(t *testing.T) {
+	const source = `bool identical(Object a, Object b) => false;
+class Test {
+  const Test();
+  int get length => 0;
+}
+void f(Object value) {
+  switch (value) {
+    case identical(1, 2):
+    case const Test().length:
+      break;
+  }
+}
+`
+	checkU9bLintSpans(t, "invalid_case_patterns", "// @dart = 2.19\nlibrary dart.core;\n"+source,
+		"identical(1, 2)", "const Test().length")
+	checkU9bLintSpans(t, "invalid_case_patterns", "// @dart = 2.19\n"+source)
+}
+
 func TestLintAvoidCatchesWithoutOnClausesDistinguishesCompleterImplementers(t *testing.T) {
 	for _, tc := range []struct {
 		name, typ string
