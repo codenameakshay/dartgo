@@ -40,21 +40,28 @@ func init() {
 
 	define(codeNullClosures.Name, func(r *registry) {
 		on(r, func(c *context, n *ast.InstanceCreationExpression) {
-			name := "new"
+			name := ""
 			if t := n.ConstructorName().Name(); t != nil {
 				name = t.Name()
 			}
 			for _, ctor := range []struct {
-				uri, owner string
-				names      []string
-				pos        int
+				library, owner string
+				names          []string
+				pos            int
 			}{
-				{"dart:async", "Future", []string{"new", "microtask", "sync"}, 0},
-				{"dart:async", "Timer", []string{"new", "periodic"}, 1},
-				{"dart:core", "List", []string{"generate"}, 1},
+				{"dart.async", "Future", []string{"", "microtask", "sync"}, 0},
+				{"dart.async", "Timer", []string{"", "periodic"}, 1},
+				{"dart.core", "List", []string{"generate"}, 1},
 			} {
-				for t, ok := n.StaticType().(model.InterfaceType); ok; t, ok = t.Superclass().(model.InterfaceType) {
-					if elementIs(t.Element(), ctor.owner, ctor.uri) && slices.Contains(ctor.names, name) {
+				if !slices.Contains(ctor.names, name) || n.StaticType() == nil {
+					continue
+				}
+				seen := map[model.Element]bool{}
+				t, _ := n.StaticType().ExtensionTypeErasure().(model.InterfaceType)
+				for ; t != nil && !seen[t.Element()]; t = t.Superclass() {
+					e := t.Element()
+					seen[e] = true
+					if e.Name() != nil && *e.Name() == ctor.owner && e.Library().Name() != nil && *e.Library().Name() == ctor.library {
 						checkNullClosure(c, n.ArgumentList(), closurePositions{pos: ctor.pos})
 						return
 					}
