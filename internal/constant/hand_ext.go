@@ -191,15 +191,7 @@ func DoubleToString(f float64) string {
 
 // utf16Len is String.length.
 func utf16Len(s string) int {
-	n := 0
-	for _, r := range s {
-		if r >= 0x10000 {
-			n += 2
-		} else {
-			n++
-		}
-	}
-	return n
+	return rtUTF16Length(s)
 }
 
 // isConstNode is the node's isConst, where a detached constant initializer of

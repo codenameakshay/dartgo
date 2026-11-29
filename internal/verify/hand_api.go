@@ -120,7 +120,7 @@ func Element2Extension_diagnosticRange(e Element, source Source) SourceRange {
 		offset = *o
 	}
 	if n := loc.Name(); n != nil {
-		length = len(*n)
+		length = rtUTF16Length(*n)
 	}
 	return NewSourceRange(offset, length)
 }
@@ -133,7 +133,7 @@ func InternalExecutableElementExtension_diagnosticMessage(e InternalExecutableEl
 		offset = *o
 	}
 	if n := loc.Name(); n != nil {
-		length = len(*n)
+		length = rtUTF16Length(*n)
 	}
 	return DiagnosticMessage{FilePath: loc.LibraryFragment().Source().FullName(), Message: message, Offset: offset, Length: length, URL: url}
 }
@@ -151,16 +151,16 @@ func FragmentImplExtension_contextMessageAt(f FragmentImpl, message string) *Dia
 			offset = c.TypeNameOffset()
 		}
 		if c.NameOffset() != nil {
-			l := len(*c.Name())
+			l := rtUTF16Length(*c.Name())
 			length = &l
 		} else if tn := c.TypeName(); tn != nil {
-			l := len(*tn)
+			l := rtUTF16Length(*tn)
 			length = &l
 		}
 	} else {
 		offset = f.NameOffset()
 		if n := f.Name(); n != nil {
-			l := len(*n)
+			l := rtUTF16Length(*n)
 			length = &l
 		}
 	}

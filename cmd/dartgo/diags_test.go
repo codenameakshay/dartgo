@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	"github.com/codenameakshay/dartgo/internal/libanalyzer"
 )
 
@@ -142,5 +143,43 @@ func TestDoWhileWithNestedBreak(t *testing.T) {
 	if output := got.String(); strings.Count(output, "\tdead_code\t") != 1 ||
 		!strings.Contains(output, "\t60\t12\tdead_code\t") {
 		t.Fatalf("only the while condition should be dead, got:\n%s", output)
+	}
+}
+
+func TestDiagnosticOrderingUsesUTF16(t *testing.T) {
+	const supplementary, bmp = "😀", "\ue000"
+	ds := []*diagnostic.Diagnostic{
+		{Code: diagnostic.DeadCode, Message: bmp},
+		{Code: diagnostic.DeadCode, Message: supplementary},
+	}
+	got := diagsDump("test.dart", ds, func(s string) string { return s })
+	if strings.Index(got, supplementary) > strings.Index(got, bmp) {
+		t.Fatalf("dump is not in Dart's UTF-16 message order:\n%s", got)
+	}
+	var final bytes.Buffer
+	if err := writeFinal(&final, []finalItem{
+		{file: bmp, message: "BMP"},
+		{file: supplementary, severity: diagnostic.SeverityError, message: "error"},
+		{file: supplementary, severity: diagnostic.SeverityInfo, message: "info"},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasPrefix(final.String(), "   info • info • "+supplementary) {
+		t.Fatalf("final should sort by UTF-16 path, then info before error:\n%s", &final)
+	}
+}
+
+func TestDuplicateRecordFieldContextLength(t *testing.T) {
+	sdk := dartSDK("")
+	if sdk == "" {
+		t.Skip("no Dart SDK")
+	}
+	dir := writeDiagsFixture(t, map[string]string{"test.dart": "final x = (é: 1, é: 2);\n"})
+	var got bytes.Buffer
+	if err := runDiags(&got, "dump", dir, sdk, nil, false); err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(got.String(), "$ROOT/test.dart:11:1:\"The first \"") {
+		t.Fatalf("wrong context range on Unicode field:\n%s", &got)
 	}
 }

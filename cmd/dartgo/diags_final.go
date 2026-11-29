@@ -73,8 +73,8 @@ func lineColumn(starts []int, offset int) (int, int) {
 
 func writeFinal(w io.Writer, items []finalItem) error {
 	slices.SortStableFunc(items, func(a, b finalItem) int {
-		return cmp.Or(strings.Compare(a.file, b.file), cmp.Compare(a.line, b.line), cmp.Compare(a.column, b.column),
-			cmp.Compare(severityLevel(b.severity), severityLevel(a.severity)), strings.Compare(a.message, b.message))
+		return cmp.Or(project.CompareDartStrings(a.file, b.file), cmp.Compare(a.line, b.line), cmp.Compare(a.column, b.column),
+			cmp.Compare(severityLevel(b.severity), severityLevel(a.severity)), project.CompareDartStrings(a.message, b.message))
 	})
 	var b strings.Builder
 	for _, e := range items {

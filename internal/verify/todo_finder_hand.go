@@ -5,7 +5,6 @@ import (
 	"sort"
 	"strings"
 	"unicode"
-	"unicode/utf16"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
 	. "github.com/codenameakshay/dartgo/internal/model"
@@ -59,8 +58,6 @@ func trimRight(s string) string {
 	return strings.TrimRightFunc(s, func(r rune) bool { return r == '\ufeff' || unicode.IsSpace(r) })
 }
 
-func todoStringLength(s string) int { return len(utf16.Encode([]rune(s))) }
-
 func (f *todoFinder) scrape(comment *scanner.Token, li *ast.LineInfo) *scanner.Token {
 	next := comment.Next
 	var loc *lineCol
@@ -71,14 +68,14 @@ func (f *todoFinder) scrape(comment *scanner.Token, li *ast.LineInfo) *scanner.T
 			l := todoLocation(li, comment.Offset)
 			loc = &l
 		}
-		matchOffset := todoStringLength(m.s[:m.offset])
+		matchOffset := rtUTF16Length(m.s[:m.offset])
 		offset := comment.Offset + matchOffset
 		column := loc.column + matchOffset
-		end := offset + todoStringLength(todoText)
+		end := offset + rtUTF16Length(todoText)
 		if comment.Type == scanner.TokenTypeMultiLineComment {
 			if strings.HasSuffix(todoText, "*/") {
 				todoText = trimRight(todoText[:len(todoText)-2])
-				end = offset + todoStringLength(todoText)
+				end = offset + rtUTF16Length(todoText)
 			}
 			todoText = todoCommentNewlineAndMarker.ReplaceAllString(todoText, " ")
 		} else {

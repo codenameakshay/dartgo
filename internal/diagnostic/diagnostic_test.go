@@ -1,6 +1,11 @@
 package diagnostic
 
-import "testing"
+import (
+	"bufio"
+	"os"
+	"strings"
+	"testing"
+)
 
 func TestReporter(t *testing.T) {
 	r := NewReporter()
@@ -23,4 +28,33 @@ func TestReporter(t *testing.T) {
 	}
 	var nilReporter *Reporter
 	nilReporter.Report(UnusedImport.WithArguments()("a").AtOffset(1, 1))
+}
+
+func TestCodeTableMatchesOracleOrderAndSeverity(t *testing.T) {
+	f, err := os.Open("../../testdata/fixtures/diagnostic_codes.txt")
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer f.Close()
+	scan := bufio.NewScanner(f)
+	i := 0
+	for scan.Scan() {
+		row := strings.SplitN(scan.Text(), "\t", 6)
+		if row[0] != "code" {
+			continue
+		}
+		if i >= len(Codes) {
+			t.Fatalf("missing diagnostic %s at index %d", row[2], i)
+		}
+		if got := Codes[i]; got.Unique() != row[2] || got.Severity().Name() != row[4] {
+			t.Fatalf("Codes[%d] = %s %s, want %s %s", i, got.Unique(), got.Severity().Name(), row[2], row[4])
+		}
+		i++
+	}
+	if err := scan.Err(); err != nil {
+		t.Fatal(err)
+	}
+	if i != len(Codes) {
+		t.Fatalf("code table has %d entries, want %d", len(Codes), i)
+	}
 }
