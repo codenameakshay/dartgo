@@ -7,6 +7,7 @@ import (
 	"strings"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
+	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/project"
 	"github.com/codenameakshay/dartgo/internal/tosource"
@@ -15,6 +16,7 @@ import (
 var dottedLibraryName = regexp.MustCompile(`^_?[_a-z\d]*(?:\.[a-z][_a-z\d]*)*$`)
 
 func init() {
+	defineNode(codeDirectivesOrderingDart, checkDirectivesOrdering)
 	define(codeCombinatorsOrdering.Name, func(r *registry) {
 		check := func(c *context, n ast.Node, ids []*ast.SimpleIdentifier) {
 			for i := 1; i < len(ids); i++ {
@@ -92,6 +94,101 @@ func init() {
 		on(r, func(c *context, n *ast.PartDirective) { check(c, n.Uri()) })
 		on(r, func(c *context, n *ast.PartOfDirective) { check(c, n.Uri()) })
 	})
+}
+
+func checkDirectivesOrdering(c *context, n *ast.CompilationUnit) {
+	type entry struct {
+		node ast.NamespaceDirective
+		uri  *string
+	}
+	var groups [3][]entry
+	for _, d := range n.Directives().Slice() {
+		switch d := d.(type) {
+		case *ast.ImportDirective:
+			groups[0] = append(groups[0], entry{d, d.Uri().StringValue()})
+		case *ast.ExportDirective:
+			groups[1] = append(groups[1], entry{d, d.Uri().StringValue()})
+		case *ast.LibraryDirective:
+			if doc := d.DocumentationComment(); doc != nil {
+				for _, i := range doc.DocImports() {
+					groups[2] = append(groups[2], entry{i.Import, i.Import.Uri().StringValue()})
+				}
+			}
+		}
+	}
+	reported := map[ast.Node]bool{}
+	report := func(code *diagnostic.Code, n ast.Node, args ...any) {
+		if !reported[n] {
+			reported[n] = true
+			c.report(code, n, args...)
+		}
+	}
+	for i, group := range groups {
+		name := [...]string{"imports", "exports", "@docImports"}[i]
+		seenOther, seenRelative := false, false
+		for _, d := range group {
+			if d.uri != nil && strings.HasPrefix(*d.uri, "dart:") {
+				if seenOther {
+					report(codeDirectivesOrderingDart, d.node, name)
+				}
+				continue
+			}
+			seenOther = true
+			if d.uri == nil || !strings.Contains(*d.uri, ":") {
+				seenRelative = true
+			} else if seenRelative && strings.HasPrefix(*d.uri, "package:") {
+				report(codeDirectivesOrderingPackageBeforeRelative, d.node, name)
+			}
+		}
+	}
+	var seenOther bool
+	directives := n.Directives().Slice()
+	for i := len(directives) - 1; i >= 0; i-- {
+		switch d := directives[i].(type) {
+		case *ast.ExportDirective:
+			if seenOther {
+				report(codeDirectivesOrderingExports, d)
+			}
+		case *ast.PartDirective:
+			// A trailing part directive does not end the export section.
+		default:
+			seenOther = true
+		}
+	}
+	for _, group := range groups {
+		var prev [3]*string
+		for _, d := range group {
+			section := 0
+			if d.uri != nil && strings.Contains(*d.uri, ":") {
+				switch {
+				case strings.HasPrefix(*d.uri, "dart:"):
+					section = 1
+				case strings.HasPrefix(*d.uri, "package:"):
+					section = 2
+				default:
+					continue
+				}
+			}
+			if p := prev[section]; p != nil && d.uri != nil && compareLintDirectives(*p, *d.uri) > 0 {
+				report(codeDirectivesOrderingAlphabetical, d.node)
+			}
+			prev[section] = d.uri
+		}
+	}
+}
+
+func compareLintDirectives(a, b string) int {
+	if strings.HasPrefix(a, "package:") && strings.HasPrefix(b, "package:") || strings.HasPrefix(a, "/") || strings.HasPrefix(b, "/") {
+		pa, ra, oka := strings.Cut(a, "/")
+		pb, rb, okb := strings.Cut(b, "/")
+		if oka && okb {
+			if cmp := project.CompareDartStrings(pa, pb); cmp != 0 {
+				return cmp
+			}
+			return project.CompareDartStrings(ra, rb)
+		}
+	}
+	return project.CompareDartStrings(a, b)
 }
 
 func lintLibPackage(c *context) (*project.WSPackage, bool) {
