@@ -46,6 +46,9 @@ func on[N ast.Node](r *registry, visit func(*context, N)) {
 }
 
 func (c *context) report(code *diagnostic.Code, at any, args ...any) {
+	if entity, ok := at.(interface{ IsSynthetic() bool }); ok && entity.IsSynthetic() {
+		return
+	}
 	c.file.Reporter.AtEntity(at, code, args, nil)
 }
 
