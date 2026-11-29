@@ -44,8 +44,8 @@ func (this *diagnosticFactoryObj) DuplicateAssignmentPatternVariable(duplicate A
 func (this *diagnosticFactoryObj) DuplicateDefinition(locatableDiagnostic LocatableDiagnostic, duplicateFragment FragmentImpl, originalElement ElementImpl) LocatedDiagnostic {
 	var originalFragment Fragment = originalElement.NonSynthetic().FirstFragment()
 	return locatableDiagnostic.WithContextMessages([]DiagnosticMessage{NewDiagnosticMessageImpl(originalFragment.LibraryFragment().Source().FullName(), len((*originalElement.NonSynthetic().Name())), "The first definition of this name.", originalFragment.Offset(), nil)}).AtOffset(len((*duplicateFragment.Name())), func() int {
-		if _v628 := duplicateFragment.NameOffset(); _v628 != nil {
-			return *_v628
+		if _v741 := duplicateFragment.NameOffset(); _v741 != nil {
+			return *_v741
 		}
 		return -1
 	}())
@@ -70,15 +70,15 @@ func (this *diagnosticFactoryObj) DuplicateFieldDefinitionInType(source diagnost
 func (this *diagnosticFactoryObj) DuplicatePatternField(duplicateField PatternField, name string, originalField PatternField, source diagnostic.Source) LocatedDiagnostic {
 	var originalNode PatternFieldName = originalField.Name()
 	var originalTarget ASTToken = func() ASTToken {
-		if _v629 := originalNode.Name(); _v629 != nil {
-			return _v629
+		if _v742 := originalNode.Name(); _v742 != nil {
+			return _v742
 		}
 		return originalNode.Colon()
 	}()
 	var duplicateNode PatternFieldName = duplicateField.Name()
 	var duplicateTarget ASTToken = func() ASTToken {
-		if _v630 := duplicateNode.Name(); _v630 != nil {
-			return _v630
+		if _v743 := duplicateNode.Name(); _v743 != nil {
+			return _v743
 		}
 		return duplicateNode.Colon()
 	}()
@@ -105,34 +105,34 @@ func (this *diagnosticFactoryObj) InvalidOverride(source diagnostic.Source, code
 	var superElement ElementImpl = superMember.NonSynthetic().BaseElement().(ElementImpl)
 	var superLocation FirstFragmentLocation = superElement.FirstFragmentLocation()
 	return code.WithArguments()(func() string {
-		if _v637 := member.EnclosingElement().Name(); _v637 != nil {
-			return *_v637
+		if _v750 := member.EnclosingElement().Name(); _v750 != nil {
+			return *_v750
 		}
 		return "<unknown>"
 	}(), memberName, func() string {
-		if _v638 := superMember.EnclosingElement().Name(); _v638 != nil {
-			return *_v638
+		if _v751 := superMember.EnclosingElement().Name(); _v751 != nil {
+			return *_v751
 		}
 		return "<unknown>"
 	}(), member.Type(), superMember.Type()).WithContextMessages(func() []DiagnosticMessage {
-		var _l639 []DiagnosticMessage
+		var _l752 []DiagnosticMessage
 		if rtEquals(code, InvalidOverride) {
-			_l639 = append(_l639, NewDiagnosticMessageImpl(superLocation.LibraryFragment().Source().FullName(), len((*superLocation.Name())), "The member being overridden.", func() int {
-				if _v640 := superLocation.NameOffset(); _v640 != nil {
-					return *_v640
+			_l752 = append(_l752, NewDiagnosticMessageImpl(superLocation.LibraryFragment().Source().FullName(), len((*superLocation.Name())), "The member being overridden.", func() int {
+				if _v753 := superLocation.NameOffset(); _v753 != nil {
+					return *_v753
 				}
 				return -1
 			}(), nil))
 		}
 		if rtEquals(code, InvalidOverrideSetter) {
-			_l639 = append(_l639, NewDiagnosticMessageImpl(superLocation.LibraryFragment().Source().FullName(), len((*superLocation.Name())), "The setter being overridden.", func() int {
-				if _v641 := superLocation.NameOffset(); _v641 != nil {
-					return *_v641
+			_l752 = append(_l752, NewDiagnosticMessageImpl(superLocation.LibraryFragment().Source().FullName(), len((*superLocation.Name())), "The setter being overridden.", func() int {
+				if _v754 := superLocation.NameOffset(); _v754 != nil {
+					return *_v754
 				}
 				return -1
 			}(), nil))
 		}
-		return _l639
+		return _l752
 	}()).At(errorNode)
 }
 
@@ -140,8 +140,8 @@ func (this *diagnosticFactoryObj) ReferencedBeforeDeclaration(source diagnostic.
 	var name string = nameToken.Lexeme()
 	var locatableDiagnostic LocatableDiagnostic = ReferencedBeforeDeclaration.WithArguments()(name)
 	var declarationOffset int = func() int {
-		if _v642 := element2.FirstFragment().NameOffset(); _v642 != nil {
-			return *_v642
+		if _v755 := element2.FirstFragment().NameOffset(); _v755 != nil {
+			return *_v755
 		}
 		return -1
 	}()

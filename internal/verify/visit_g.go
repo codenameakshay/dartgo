@@ -14,6 +14,8 @@ func (this *deadCodeVerifierObj) VisitNode(n ast.Node) { n.VisitChildren(this.se
 
 func (this *errorVerifierObj) VisitNode(n ast.Node) { n.VisitChildren(this.self) }
 
+func (this *ffiVerifierObj) VisitNode(n ast.Node) { n.VisitChildren(this.self) }
+
 func (this *gatherUsedLocalElementsVisitorObj) VisitNode(n ast.Node) { n.VisitChildren(this.self) }
 
 func (this *immutableVerifierObj) VisitNode(ast.Node) {}
@@ -28,9 +30,7 @@ func (this *unusedLocalElementsVerifierObj) VisitNode(n ast.Node) { n.VisitChild
 
 func (this *_breakDoStatementVisitorObj) VisitNode(n ast.Node) { n.VisitChildren(this.self) }
 
-func (this *_invalidWidgetPreviewArgumentDetectorVisitorObj) VisitNode(n ast.Node) {
-	n.VisitChildren(this.self)
-}
+func (this *_invalidWidgetPreviewArgumentDetectorVisitorObj) VisitNode(n ast.Node) { n.VisitChildren(this.self) }
 
 func (this *_returnStatementVerifierObj) VisitNode(n ast.Node) { n.VisitChildren(this.self) }
 
