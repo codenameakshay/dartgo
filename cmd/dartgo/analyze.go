@@ -33,6 +33,7 @@ var execFlutter = func(path string, argv []string) int {
 }
 
 func analyzeHandOff(args []string, reason string, stderr io.Writer) int {
+	reason = strings.NewReplacer("\r", " ", "\n", " ").Replace(reason)
 	fmt.Fprintf(stderr, "dartgo analyze: handing off to flutter analyze: %s\n", reason)
 	bin := testcli.FlutterBinary()
 	if bin == "" {
@@ -141,32 +142,16 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 			return analyzeHandOff(args, "Flutter needs to run pub get", stderr)
 		}
 	}
-	root, isFile, err := elementsRoot(item)
+	start := time.Now()
+	items, legacy, err := collectAnalyze(item, sdk, cwd)
 	if err != nil {
 		return analyzeHandOff(args, err.Error(), stderr)
-	}
-	onlyPath := ""
-	if isFile {
-		onlyPath = item
-	}
-	roots := locateDiags(root, onlyPath, sdk, nil, true)
-	legacy, reason := analyzeSupport(roots)
-	if reason != "" {
-		return analyzeHandOff(args, reason, stderr)
 	}
 	if legacy {
 		fmt.Fprintln(stderr, "dartgo analyze: legacy analyzer plugins are not run; flutter analyze does not report them either")
 	}
-	start := time.Now()
 	if cfg.preamble {
-		fmt.Fprintf(stdout, "%-59s     ", "Analyzing "+filepath.Base(item)+"...")
-	}
-	items, err := analyzeRoots(roots, cwd)
-	if cfg.preamble {
-		fmt.Fprintln(stdout)
-	}
-	if err != nil {
-		return analyzeHandOff(args, "dartgo failed: "+err.Error(), stderr)
+		fmt.Fprintf(stdout, "%-59s     \n", "Analyzing "+filepath.Base(item)+"...")
 	}
 	seconds := strconv.FormatFloat(time.Since(start).Seconds(), 'f', 1, 64)
 	sortFinal(items)
@@ -196,6 +181,33 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 		}
 	}
 	return 0
+}
+
+func collectAnalyze(item, sdk, cwd string) (items []finalItem, legacy bool, err error) {
+	// Discovery can also reject an unsupported workspace by panicking.
+	defer func() {
+		if r := recover(); r != nil {
+			err = fmt.Errorf("dartgo failed: %v", r)
+		}
+	}()
+	root, isFile, err := elementsRoot(item)
+	if err != nil {
+		return nil, false, err
+	}
+	onlyPath := ""
+	if isFile {
+		onlyPath = item
+	}
+	roots := locateDiags(root, onlyPath, sdk, nil, true)
+	legacy, reason := analyzeSupport(roots)
+	if reason != "" {
+		return nil, false, errors.New(reason)
+	}
+	items, err = analyzeRoots(roots, cwd)
+	if err != nil {
+		err = fmt.Errorf("dartgo failed: %w", err)
+	}
+	return items, legacy, err
 }
 
 func analyzeSupport(roots []diagsRoot) (legacy bool, reason string) {
@@ -261,12 +273,8 @@ func hasFixData(root string) bool {
 
 // analyzeRoots analyzes each context and returns its diagnostics as `flutter analyze`
 // lists them, with paths relative to cwd.
-func analyzeRoots(roots []diagsRoot, cwd string) (items []finalItem, err error) {
-	defer func() {
-		if r := recover(); r != nil {
-			err = fmt.Errorf("panic: %v", r)
-		}
-	}()
+func analyzeRoots(roots []diagsRoot, cwd string) ([]finalItem, error) {
+	var items []finalItem
 	shared := link.NewShared()
 	for _, dr := range roots {
 		relative := func(path string) string {
@@ -286,7 +294,7 @@ func analyzeRoots(roots []diagsRoot, cwd string) (items []finalItem, err error) 
 		for _, path := range dr.analyzed {
 			r := results[path]
 			if r == nil {
-				continue
+				return nil, fmt.Errorf("no analysis result for %s", path)
 			}
 			items = append(items, finalItems(r, relative(path))...)
 		}
