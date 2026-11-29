@@ -305,3 +305,23 @@ func TestOrphanPartResolvesLintTargets(t *testing.T) {
 		}
 	}
 }
+
+func TestNamedPartBeforeDistantOwner(t *testing.T) {
+	sdk := dartSDK("")
+	if sdk == "" {
+		t.Skip("no Dart SDK")
+	}
+	dir := writeDiagsFixture(t, map[string]string{
+		"analysis_options.yaml":        "linter:\n  rules: [avoid_print]\n",
+		"nested/analysis_options.yaml": "linter:\n  rules: [avoid_empty_else]\n",
+		"nested/a.dart":                "// @dart = 3.4\npart of old;\nvoid f(bool b) { if (b) {} else ; print(0); }",
+		"z.dart":                       "// @dart = 3.4\nlibrary old;\npart 'nested/a.dart';\nvoid g() { print(0); }",
+	})
+	var got bytes.Buffer
+	if err := runDiags(&got, "dump", dir, sdk, nil, ""); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Count(got.String(), "\tavoid_empty_else\t") != 1 || strings.Count(got.String(), "\tavoid_print\t") != 1 || !strings.Contains(got.String(), "$ROOT/z.dart\t61\t5\tavoid_print") {
+		t.Fatal(got.String())
+	}
+}

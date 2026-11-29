@@ -4,6 +4,7 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"path/filepath"
 	"slices"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
@@ -64,8 +65,27 @@ func (s *diagsSession) analyze(dr diagsRoot, timing io.Writer) (map[string]*diag
 	var libs []*libgraph.File
 	// The SDK analyzes a whole library with the first requested file's options.
 	options := map[*libgraph.File]*project.Options{}
-	for _, path := range analyzed {
-		lib := g.AnalysisLibraryOf(g.Add(path))
+	requested := make(map[string]*libgraph.File, len(analyzed))
+	var prefix *libgraph.Graph
+	next := 0
+	for i, path := range analyzed {
+		file := g.Add(path)
+		lib := g.AnalysisLibraryOf(file)
+		// A named part can only discover its siblings and previously loaded
+		// libraries. Bulk discovery also knows about later, unrelated folders.
+		if file.Kind == libgraph.PartOfName && options[lib] == nil && filepath.Dir(lib.Path) != filepath.Dir(path) {
+			if prefix == nil {
+				prefix = libgraph.NewWithSources(dr.ctx, &s.sources)
+			}
+			prefix.Discover(analyzed[next : i+1])
+			next = i + 1
+			owner := prefix.AnalysisLibraryOf(prefix.Add(path)).Path
+			if owner != path && owner != lib.Path {
+				g.Discover([]string{owner})
+			}
+			lib = g.Add(owner)
+		}
+		requested[path] = lib
 		if _, seen := options[lib]; !seen {
 			options[lib] = g.Ctx.OptionsFor(path)
 			libs = append(libs, lib)
@@ -99,7 +119,9 @@ func (s *diagsSession) analyze(dr diagsRoot, timing io.Writer) (map[string]*diag
 			continue
 		}
 		for _, f := range r.files {
-			out[f.path] = f
+			if requested[f.path] == libs[i] {
+				out[f.path] = f
+			}
 		}
 	}
 	return out, errors.Join(failures...)
