@@ -217,6 +217,10 @@ func rtHash(v any) int {
 	if h, ok := v.(interface{ Hash() int }); ok {
 		return h.Hash()
 	}
+	if x, ok := v.(float64); ok && x == 0 {
+		// Equal keys must hash alike, even when one is negative zero.
+		v = float64(0)
+	}
 	switch x := v.(type) {
 	case *string:
 		if x != nil {
@@ -273,7 +277,20 @@ func rtCompare(a, b any) int {
 	case int:
 		return cmp.Compare(x, b.(int))
 	case float64:
-		return cmp.Compare(x, b.(float64))
+		y := b.(float64)
+		if x == 0 && y == 0 {
+			return cmp.Compare(math.Float64bits(y), math.Float64bits(x))
+		}
+		if math.IsNaN(x) {
+			if math.IsNaN(y) {
+				return 0
+			}
+			return 1
+		}
+		if math.IsNaN(y) {
+			return -1
+		}
+		return cmp.Compare(x, y)
 	case string:
 		return rtCompareStrings(x, b.(string))
 	case interface{ CompareTo(any) int }:
