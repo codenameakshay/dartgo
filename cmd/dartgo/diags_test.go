@@ -57,3 +57,28 @@ func TestVerifierPanicDoesNotFailOtherLibraries(t *testing.T) {
 		t.Fatalf("expected successful libraries only, got:\n%s", output)
 	}
 }
+
+func TestCannotIgnoreDiagnostics(t *testing.T) {
+	sdk := dartSDK("")
+	if sdk == "" {
+		t.Skip("no Dart SDK")
+	}
+	dir := writeDiagsFixture(t, map[string]string{
+		"base.yaml": "analyzer:\n  cannot-ignore: [UNDEFINED_IDENTIFIER]\n",
+		"analysis_options.yaml": "include: base.yaml\nanalyzer:\n" +
+			"  errors:\n    unused_local_variable: error\n  cannot-ignore: [error]\n",
+		"test.dart": "// ignore_for_file: UNUSED_LOCAL_VARIABLE\n" +
+			"void f() {\n  final unused = 1;\n" +
+			"  print(missing); // ignore: UNDEFINED_IDENTIFIER\n}\n",
+	})
+	var got bytes.Buffer
+	if err := runDiags(&got, "dump", dir, sdk, nil, false); err != nil {
+		t.Fatal(err)
+	}
+	output := got.String()
+	if strings.Count(output, "\tunignorable_ignore\t") != 2 ||
+		!strings.Contains(output, "\tunused_local_variable\tWARNING\t") ||
+		!strings.Contains(output, "\tundefined_identifier\tERROR\t") {
+		t.Fatalf("expected two rejected ignores and both diagnostics, got:\n%s", output)
+	}
+}

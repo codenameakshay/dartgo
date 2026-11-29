@@ -2,6 +2,7 @@ package libanalyzer
 
 import (
 	"strings"
+	"unicode"
 	"unicode/utf16"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
@@ -112,7 +113,8 @@ func NewIgnoreInfo(unit *ast.CompilationUnit, content string) *IgnoreInfo {
 			}
 			line, column := location(info.lines, comment.Offset)
 			start := info.lines.LineStarts[line-1]
-			if strings.TrimSpace(string(utf16.Decode(text[start:start+column-1]))) == "" {
+			before := string(utf16.Decode(text[start : start+column-1]))
+			if strings.TrimFunc(before, func(r rune) bool { return r == '\ufeff' || unicode.IsSpace(r) }) == "" {
 				line++
 			}
 			info.OnLine[line] = append(info.OnLine[line], ignoredElements(comment)...)
@@ -242,7 +244,8 @@ func ignoredElements(comment *scanner.Token) []*IgnoredElement {
 		} else {
 			var pluginName *string
 			if offset < n && lexeme[offset] == '/' {
-				pluginName = &word
+				plugin := word
+				pluginName = &plugin
 				offset++
 				if offset == n {
 					return result
