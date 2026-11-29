@@ -142,3 +142,37 @@ func TestLintUnnecessaryIgnoreCountsOnlyUnusedNames(t *testing.T) {
 		t.Fatalf("want the single-name diagnostic for the unused ignore:\n%s", text)
 	}
 }
+
+func TestLintUseTestThrowsMatchersUsesTestAPIFunction(t *testing.T) {
+	sdk := dartSDK("")
+	if sdk == "" {
+		t.Skip("no Dart SDK")
+	}
+	root := writeDiagsFixture(t, map[string]string{
+		".dart_tool/package_config.json": `{"configVersion":2,"packages":[{"name":"test_api","rootUri":"../test_api","packageUri":"lib/","languageVersion":"3.13"}]}`,
+		"analysis_options.yaml":          "linter:\n  rules: [use_test_throws_matchers]\n",
+		"test_api/lib/src/frontend/expect.dart": `Never fail(String message) => throw StateError(message);
+class Helper {
+  Never fail(String message) => throw StateError(message);
+}
+`,
+		"lib/main.dart": `import 'package:test_api/src/frontend/expect.dart';
+void f() {
+  try {
+    fail('test');
+  } catch (e) {}
+  try {
+    Helper().fail('test');
+  } catch (e) {}
+}
+`,
+	})
+	var out bytes.Buffer
+	if err := runDiags(&out, "dump", root, sdk, nil, "use_test_throws_matchers"); err != nil {
+		t.Fatal(err)
+	}
+	if text := out.String(); strings.Count(text, "\tuse_test_throws_matchers\t") != 1 ||
+		!strings.Contains(text, "$ROOT/lib/main.dart\t75\t13\tuse_test_throws_matchers\t") {
+		t.Fatalf("want only the real test API fail call:\n%s", text)
+	}
+}
