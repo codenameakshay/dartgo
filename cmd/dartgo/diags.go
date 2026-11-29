@@ -181,9 +181,10 @@ type diagsRoot struct {
 func locateDiags(root, onlyPath, sdk string, declared map[string]string, final bool) []diagsRoot {
 	var out []diagsRoot
 	roots := project.Locate(root)
+	contexts := libgraph.NewContexts(roots, sdk, declared)
 	slices.SortFunc(roots, func(a, b *project.ContextRoot) int { return project.CompareDartStrings(a.Root, b.Root) })
 	for _, cr := range roots {
-		ctx := libgraph.NewContext(cr, sdk, declared)
+		ctx := contexts[cr]
 		var analyzed, yaml []string
 		for _, path := range cr.AnalyzedFiles() {
 			if onlyPath != "" && path != onlyPath {

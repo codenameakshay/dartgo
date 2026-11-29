@@ -199,10 +199,11 @@ func runElementsShared(w io.Writer, mode, target, sdk string, declared map[strin
 // .dart files that have a URI, sorted. Each context's graph is linked.
 func elementsFiles(root, only, sdk string, declared map[string]string, linkMode bool, shared *link.Shared) ([]elementsFile, error) {
 	roots := project.Locate(root)
+	contexts := libgraph.NewContexts(roots, sdk, declared)
 	slices.SortFunc(roots, func(a, b *project.ContextRoot) int { return project.CompareDartStrings(a.Root, b.Root) })
 	var out []elementsFile
 	for _, cr := range roots {
-		ctx := libgraph.NewContext(cr, sdk, declared)
+		ctx := contexts[cr]
 		var analyzed []string
 		for _, path := range cr.AnalyzedFiles() {
 			if !strings.HasSuffix(path, ".dart") || (only != "" && path != only) {

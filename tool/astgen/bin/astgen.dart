@@ -101,6 +101,12 @@ class Extra {
   Extra(this.category, this.sig, this.body);
 }
 
+// Getters whose Dart implementation overrides the stored property.
+const overriddenGetters = {
+  // VariableDeclarationImpl.documentationComment falls back to the declaration around it.
+  'VariableDeclaration.DocumentationComment': 'return variableDeclarationDocumentationComment(n)',
+};
+
 final extras = [
   Extra('Argument', 'ArgumentExpression() Expression', (n) => n == 'NamedArgument' ? 'return n.argumentExpression' : 'return n'),
   Extra('RecordLiteralField', 'FieldExpression() Expression', (n) => n == 'RecordLiteralNamedField' ? 'return n.expression' : 'return n'),
@@ -646,7 +652,8 @@ import (
         out.write('func (n *$n) ${p.method}() ${p.getType} { return &n.${p.field} }\n\n');
         continue;
       }
-      out.write('func (n *$n) ${p.method}() ${p.getType} { return n.${p.field} }\n\n');
+      final getter = overriddenGetters['$n.${p.method}'] ?? 'return n.${p.field}';
+      out.write('func (n *$n) ${p.method}() ${p.getType} { $getter }\n\n');
       if (p.kind == Kind.node) {
         out.write('func (n *$n) Set${p.method}(v ${p.fieldType}) {\n\tn.${p.field} = v\n\tif v != nil {\n\t\tv.setParent(n)\n\t}\n}\n\n');
       } else if ((p.kind == Kind.data || p.kind == Kind.token) && p.settable) {

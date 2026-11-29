@@ -169,3 +169,38 @@ func TestConcurrentURIResolutionUsesOneSnapshot(t *testing.T) {
 		t.Fatalf("resolved the same URI %d times, want once", n)
 	}
 }
+
+// A nested package with no analysis_options.yaml of its own uses its parent's options,
+// through the options map the analyzer's ContextBuilderImpl shares between contexts.
+func TestNestedPackageUsesParentOptions(t *testing.T) {
+	dir := t.TempDir()
+	for name, contents := range map[string]string{
+		"analysis_options.yaml":                  "linter:\n  rules:\n    - prefer_single_quotes\n",
+		"pubspec.yaml":                           "name: outer\n",
+		".dart_tool/package_config.json":         `{"configVersion":2,"packages":[{"name":"outer","rootUri":"../","packageUri":"lib/"}]}`,
+		"lib/a.dart":                             "",
+		"example/pubspec.yaml":                   "name: example\n",
+		"example/.dart_tool/package_config.json": `{"configVersion":2,"packages":[{"name":"example","rootUri":"../","packageUri":"lib/"}]}`,
+		"example/lib/b.dart":                     "",
+	} {
+		path := filepath.Join(dir, name)
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(contents), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	roots := project.Locate(dir)
+	if len(roots) != 2 {
+		t.Fatalf("got %d context roots, want 2", len(roots))
+	}
+	contexts := NewContexts(roots, "", nil)
+	for _, r := range roots {
+		for _, path := range r.AnalyzedFiles() {
+			if o := contexts[r].OptionsFor(path); len(o.LintRules) != 1 || o.LintRules[0] != "prefer_single_quotes" {
+				t.Errorf("%s: lint rules %v", path, o.LintRules)
+			}
+		}
+	}
+}

@@ -34,3 +34,18 @@ func (n *FormalParameterList) ChildEntities() []Entity {
 	}
 	return sourceOrdered(append(es, Entity{Name: "rightParenthesis", Token: n.rightParenthesis}))
 }
+
+// variableDeclarationDocumentationComment is VariableDeclarationImpl.documentationComment:
+// a variable without its own comment uses the one on the field or top-level declaration
+// around its list.
+func variableDeclarationDocumentationComment(n *VariableDeclaration) *Comment {
+	if n.documentationComment != nil {
+		return n.documentationComment
+	}
+	if p := n.Parent(); p != nil {
+		if a, ok := p.Parent().(interface{ DocumentationComment() *Comment }); ok {
+			return a.DocumentationComment()
+		}
+	}
+	return nil
+}

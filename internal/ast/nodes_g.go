@@ -26641,7 +26641,9 @@ func (n *VariableDeclaration) isDeclaration() {}
 
 func (n *VariableDeclaration) isAnnotatedNode() {}
 
-func (n *VariableDeclaration) DocumentationComment() *Comment { return n.documentationComment }
+func (n *VariableDeclaration) DocumentationComment() *Comment {
+	return variableDeclarationDocumentationComment(n)
+}
 
 func (n *VariableDeclaration) SetDocumentationComment(v *Comment) {
 	n.documentationComment = v

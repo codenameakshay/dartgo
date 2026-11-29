@@ -176,6 +176,37 @@ func NewContext(root *project.ContextRoot, sdkDir string, declared map[string]st
 	return c
 }
 
+// NewContexts creates the contexts of roots in the given (locator) order, as one
+// ContextBuilderImpl does. Its folder-to-options map is shared by every context it builds,
+// so each context sees the options folders of all of them: a nested package without an
+// analysis_options.yaml uses its parent's. Only while the map is still empty does a
+// context with no options of its own get the defaults.
+func NewContexts(roots []*project.ContextRoot, sdkDir string, declared map[string]string) map[*project.ContextRoot]*Context {
+	out := make(map[*project.ContextRoot]*Context, len(roots))
+	shared := map[string]*project.Options{}
+	var sharing []*Context
+	for _, r := range roots {
+		c := NewContext(r, sdkDir, declared)
+		out[r] = c
+		if len(c.optionsByDir) == 0 && len(shared) == 0 {
+			continue
+		}
+		for dir, o := range c.optionsByDir {
+			shared[dir] = o
+		}
+		sharing = append(sharing, c)
+	}
+	folders := make([]string, 0, len(shared))
+	for dir := range shared {
+		folders = append(folders, dir)
+	}
+	sort.Sort(sort.Reverse(sort.StringSlice(folders)))
+	for _, c := range sharing {
+		c.optionsByDir, c.optionFolders = shared, folders
+	}
+	return out
+}
+
 // OptionsFor is the analysis options that apply to the file at path.
 func (c *Context) OptionsFor(path string) *project.Options {
 	for _, folder := range c.optionFolders {
