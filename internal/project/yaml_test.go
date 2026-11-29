@@ -193,7 +193,7 @@ func TestYAMLRejectsExcessiveAliasingThroughKeys(t *testing.T) {
 }
 
 func BenchmarkParseYAMLNode(b *testing.B) {
-	src, err := os.ReadFile("../../testdata/yaml/real_splitfast_shared.yaml")
+	src, err := os.ReadFile("../../testdata/yaml/real_strict_options.yaml")
 	if err != nil {
 		b.Fatal(err)
 	}

@@ -14,7 +14,9 @@ import (
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
-const splitfastApp = "/Users/codenameakshay/.t3/scratch/2026-11-27-akshay-mode-poteto-mode-i-4c75f3d9/splitfast/app"
+// extraCorpus is an optional large Dart project to parse as well, for example a checkout
+// of a Flutter app: DARTGO_CORPUS=/path/to/app go test ./internal/astbuilder.
+var extraCorpus = os.Getenv("DARTGO_CORPUS")
 
 func dartFiles(t testing.TB, root string) []string {
 	var files []string
@@ -105,7 +107,10 @@ func compareTrees(full, link ast.Node, path string, skipped bool) error {
 }
 
 func TestParseLinkMatchesFull(t *testing.T) {
-	roots := []string{"../../testdata/fixtures/summary-elements", "../../testdata/errors", splitfastApp}
+	roots := []string{"../../testdata/fixtures/summary-elements", "../../testdata/errors"}
+	if extraCorpus != "" {
+		roots = append(roots, extraCorpus)
+	}
 	total, fallbacks := 0, 0
 	for _, root := range roots {
 		if _, err := os.Stat(root); err != nil {
@@ -172,11 +177,11 @@ func TestParseLinkFallsBackOnScannerErrors(t *testing.T) {
 }
 
 func TestParseLinkSpeed(t *testing.T) {
-	if _, err := os.Stat(splitfastApp); err != nil {
-		t.Skip("no splitfast app")
+	if extraCorpus == "" {
+		t.Skip("set DARTGO_CORPUS to a large Dart project")
 	}
 	var srcs []string
-	for _, f := range dartFiles(t, splitfastApp) {
+	for _, f := range dartFiles(t, extraCorpus) {
 		if data, err := os.ReadFile(f); err == nil {
 			srcs = append(srcs, Decode(data))
 		}

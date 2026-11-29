@@ -11,12 +11,3 @@ dependencies:
   path: any
   dart_style: 3.1.13
   yaml: any
-dependency_overrides:
-  dart_style:
-    path: /Users/codenameakshay/.cache/dartgo/dart_style
-  _fe_analyzer_shared:
-    path: /Users/codenameakshay/.cache/dartgo/sdk/pkg/_fe_analyzer_shared
-  analyzer:
-    path: /Users/codenameakshay/.cache/dartgo/sdk/pkg/analyzer
-  linter:
-    path: /Users/codenameakshay/.cache/dartgo/sdk/pkg/linter

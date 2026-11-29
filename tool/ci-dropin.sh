@@ -1,0 +1,65 @@
+#!/usr/bin/env bash
+# Check that dartgo is a drop-in for flutter analyze, dart format and flutter test on a
+# package: same stdout, stderr and exit code (timings aside), and no hand-off to the stock
+# tool. With no argument it creates a Flutter app and also checks it with an issue and an
+# unformatted file in it.
+# usage: tool/ci-dropin.sh [package dir]      needs dartgo and flutter on PATH
+set -uo pipefail
+work=$(mktemp -d)
+if [ $# -gt 0 ]; then
+  pkg=$(cd "$1" && pwd)
+else
+  pkg=$work/dropin_app
+  flutter create --no-pub -t app "$pkg" >/dev/null
+fi
+cd "$pkg"
+flutter pub get >/dev/null
+fail=0
+
+norm() { sed -E 's/\(ran in [0-9.]+s\)/(ran in Xs)/; s/ in [0-9.]+ seconds/ in X seconds/; s/[0-9]{2}:[0-9]{2} \+/XX:XX +/g' "$1"; }
+
+# same <name> <stock command...> -- <dartgo command...>
+same() {
+  local name=$1; shift
+  local stock=() dg=()
+  while [ "$1" != -- ]; do stock+=("$1"); shift; done
+  shift; dg=("$@")
+  "${stock[@]}" >"$work/$name.stock.out" 2>"$work/$name.stock.err"; local sc=$?
+  "${dg[@]}" >"$work/$name.dg.out" 2>"$work/$name.dg.err"; local dc=$?
+  if grep -q 'dartgo.*handing' "$work/$name.dg.err"; then
+    echo "FAIL $name: dartgo handed off: $(grep -m1 handing "$work/$name.dg.err")"; fail=1; return
+  fi
+  local ok=1
+  [ "$sc" = "$dc" ] || { echo "FAIL $name: exit $dc, stock $sc"; ok=0; }
+  for s in out err; do
+    diff <(norm "$work/$name.stock.$s") <(norm "$work/$name.dg.$s") >"$work/$name.$s.diff" ||
+      { echo "FAIL $name: std$s differs"; cat "$work/$name.$s.diff"; ok=0; }
+  done
+  [ $ok = 1 ] && echo "ok   $name (exit $dc)" || fail=1
+}
+
+check() {
+  same "$1-analyze" flutter analyze --no-pub -- dartgo analyze --no-pub
+  same "$1-format" dart format --output=none --set-exit-if-changed . -- dartgo format --output=none --set-exit-if-changed .
+  if [ -d test ]; then
+    # The reporters print timings and ordering that differ run to run; compare results.
+    flutter test --no-pub -r expanded --file-reporter "json:$work/stock.json" >/dev/null 2>&1; local sc=$?
+    dartgo test --no-pub -r expanded --file-reporter "json:$work/dg.json" >"$work/test.out" 2>"$work/test.err"; local dc=$?
+    if grep -q 'dartgo.*handing' "$work/test.err"; then
+      echo "FAIL $1-test: dartgo handed off: $(grep -m1 handing "$work/test.err")"; fail=1
+    elif [ "$sc" != "$dc" ] || ! diff <(dartgo test-normalize "$work/stock.json") <(dartgo test-normalize "$work/dg.json"); then
+      echo "FAIL $1-test: exit $dc, stock $sc, or results differ"; fail=1
+    else
+      echo "ok   $1-test (exit $dc, $(dartgo test-normalize "$work/dg.json" | wc -l | tr -d ' ') results)"
+    fi
+  fi
+}
+
+check clean
+if [ $# -eq 0 ]; then
+  # An unused import (a warning), a print call (a flutter_lints info) and a badly
+  # formatted line, so the non-zero exit paths are compared too.
+  printf "import 'dart:async';\nvoid  f( ){print( 'x' );}\n" >lib/extra.dart
+  check issues
+fi
+exit $fail

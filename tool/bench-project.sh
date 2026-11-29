@@ -1,8 +1,8 @@
 #!/bin/sh
 # Time `dartgo project <dir>` of two binaries, alternating runs.
 # usage: tool/bench-project.sh <old-binary> <new-binary> <package dir> [runs] [GOMAXPROCS...]
-# Prints wall, user+sys CPU and peak RSS per run and the load average. Run it under
-# ~/.cache/dartgo/heavy.sh on a shared machine.
+# Prints wall, user+sys CPU and peak RSS per run and the load average. On a shared machine,
+# run it alone.
 set -eu
 old=$1 new=$2 dir=$3 runs=${4:-5}
 shift 3

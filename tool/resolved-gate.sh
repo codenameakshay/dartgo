@@ -13,9 +13,11 @@
 # node:<Kind> when that line is a node (one the resolver rewrites, or a parse difference).
 # A dartgo run that fails is error:<start of its message>.
 set -eu
-# The whole run holds one ~/.cache/dartgo/heavy.sh slot and checks one fixture at a time.
-if [ -z "${DARTGO_IN_HEAVY:-}" ]; then
-  DARTGO_IN_HEAVY=1 exec "${DARTGO_HEAVY:-$HOME/.cache/dartgo/heavy.sh}" "$0" "$@"
+# Checks one fixture at a time. If DARTGO_HEAVY (default ~/.cache/dartgo/heavy.sh) names an
+# executable lock script, the whole run holds it, so a shared machine runs one heavy job at once.
+heavy=${DARTGO_HEAVY:-$HOME/.cache/dartgo/heavy.sh}
+if [ -z "${DARTGO_IN_HEAVY:-}" ] && [ -x "$heavy" ]; then
+  DARTGO_IN_HEAVY=1 exec "$heavy" "$0" "$@"
 fi
 cd "$(dirname "$0")/.."
 mode=${1:-full}

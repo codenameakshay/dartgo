@@ -2,3 +2,8 @@
 /bin/
 /out/
 !/testdata/project/**/.dart_tool/
+__pycache__/
+pubspec_overrides.yaml
+oracle/pubspec.lock
+tool/astgen/pubspec.lock
+/dist/
