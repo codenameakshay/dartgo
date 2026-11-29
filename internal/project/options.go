@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	"github.com/codenameakshay/dartgo/internal/features"
 )
 
@@ -28,6 +29,7 @@ type Options struct {
 	Lint                    bool
 	LintRules               []string
 	ErrorProcessors         []ErrorProc
+	UnignorableNames        map[string]bool
 	Excludes                []string
 	StrictCasts             bool
 	StrictInference         bool
@@ -82,6 +84,7 @@ type fileData struct {
 	hasExps      bool
 	errors       []ErrorProc
 	hasErrors    bool
+	cannotIgnore []string
 	excludes     []string
 	hasExcludes  bool
 	strictCasts  *bool
@@ -294,6 +297,13 @@ func (d *fileData) parseAnalyzer(a *Node) {
 			}
 		}
 	}
+	if ci := a.ValueAt("cannot-ignore"); ci != nil && ci.Kind == ListNode {
+		for _, e := range ci.List {
+			if name, ok := e.String(); ok && e.Kind == ScalarNode {
+				d.cannotIgnore = append(d.cannotIgnore, name)
+			}
+		}
+	}
 	if ex := a.ValueAt("exclude"); ex != nil && ex.Kind == ListNode {
 		d.hasExcludes = true
 		for _, e := range ex.List {
@@ -433,6 +443,33 @@ func (d *fileData) parseLinter(root *Node) {
 	}
 }
 
+func (o *Options) applyCannotIgnore(names []string) {
+	if o.UnignorableNames == nil {
+		o.UnignorableNames = map[string]bool{}
+	}
+	processors := make(map[string]string, len(o.ErrorProcessors))
+	for _, p := range o.ErrorProcessors {
+		processors[p.Code] = p.Severity
+	}
+	for _, name := range names {
+		switch name {
+		case "error", "warning", "info":
+			for _, code := range diagnostic.Codes {
+				lower := strings.ToLower(code.Name)
+				severity, ok := processors[lower]
+				if !ok {
+					severity = strings.ToLower(code.Severity().Name())
+				}
+				if severity == name {
+					o.UnignorableNames[lower] = true
+				}
+			}
+		default:
+			o.UnignorableNames[strings.ToLower(name)] = true
+		}
+	}
+}
+
 func (st *applyState) apply(d *fileData) {
 	o := st.o
 	if d.hasExps {
@@ -453,6 +490,9 @@ func (st *applyState) apply(d *fileData) {
 				o.ErrorProcessors = append(o.ErrorProcessors, p)
 			}
 		}
+	}
+	if len(d.cannotIgnore) != 0 {
+		o.applyCannotIgnore(d.cannotIgnore)
 	}
 	if d.hasExcludes {
 		for _, p := range d.excludes {

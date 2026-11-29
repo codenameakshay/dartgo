@@ -1,13 +1,12 @@
 package verify
 
 import (
-	"github.com/codenameakshay/dartgo/internal/diagnostic"
-	"net/url"
-	"strconv"
 	"strings"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
+	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	. "github.com/codenameakshay/dartgo/internal/model"
+	"github.com/codenameakshay/dartgo/internal/project"
 )
 
 // Hand port of doc_comment_verifier.dart (arguments in message order through diagnostic.NewLocatable): internal/ast keeps doc directive types
@@ -137,13 +136,12 @@ func (v *docCommentVerifier) validateArgumentFormat(tag *ast.DocDirectiveTag) {
 		ok := true
 		switch p.format {
 		case docFormatInteger:
-			_, err := strconv.ParseInt(a.Value, 0, 64)
-			ok = err == nil
+			ok = rtTryParseInt(a.Value) != nil
 		case docFormatURI:
-			_, err := url.Parse(a.Value)
+			_, err := project.ParseURI(a.Value)
 			ok = err == nil
 		case docFormatYoutubeURL:
-			_, err := url.Parse(a.Value)
+			_, err := project.ParseURI(a.Value)
 			ok = err == nil && strings.HasPrefix(a.Value, docYoutubeURLPrefix)
 		}
 		if !ok {

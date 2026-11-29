@@ -22,7 +22,7 @@ func Element2Extension_diagnosticRange(element Element, source diagnostic.Source
 		offset = *o
 	}
 	if n := location.Name(); n != nil {
-		length = len(*n)
+		length = rtUTF16Length(*n)
 	}
 	return NewSourceRange(offset, length)
 }
@@ -51,6 +51,10 @@ func (v *breakDoStatementVisitor) VisitBreakStatement(node *ast.BreakStatement) 
 	if node.Target() == ast.Node(v.doStatement) {
 		v.hasBreakStatement = true
 	}
+}
+
+func (v *breakDoStatementVisitor) VisitNode(node ast.Node) {
+	node.VisitChildren(v)
 }
 
 // DoStatementExtension_hasBreakStatement is DoStatementExtension.hasBreakStatement.

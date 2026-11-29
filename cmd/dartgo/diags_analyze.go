@@ -1,6 +1,8 @@
 package main
 
 import (
+	"errors"
+	"fmt"
 	"os"
 	"slices"
 
@@ -45,7 +47,7 @@ func (d diagsOptions) StrictCasts() bool                 { return d.o.StrictCast
 func (d diagsOptions) StrictInference() bool             { return d.o.StrictInference }
 func (d diagsOptions) StrictRawTypes() bool              { return d.o.StrictRawTypes }
 func (d diagsOptions) Warning() bool                     { return true }
-func (d diagsOptions) UnignorableNames() map[string]bool { return nil }
+func (d diagsOptions) UnignorableNames() map[string]bool { return d.o.UnignorableNames }
 
 func init() {
 	diagsGraph = func(shared *link.Shared, g *libgraph.Graph, analyzed []string) (map[string]*diagsFile, error) {
@@ -72,6 +74,7 @@ func init() {
 			return nil, err
 		}
 		out := map[string]*diagsFile{}
+		var failures []error
 		for _, lib := range libs {
 			files := libgraph.FileKinds(lib)
 			options := g.Ctx.OptionsFor(lib.Path)
@@ -90,13 +93,14 @@ func init() {
 			}
 			byFile, err := libanalyzer.Analyze(analysis, resolveFn)
 			if err != nil {
-				return nil, err
+				failures = append(failures, fmt.Errorf("library %s: %w", lib.Path, err))
+				continue
 			}
 			for _, f := range analysis.Files {
 				out[f.Path] = &diagsFile{path: f.Path, diagnostics: byFile[f], lineStarts: f.Unit.LineInfo().LineStarts, options: g.Ctx.OptionsFor(f.Path)}
 			}
 		}
-		return out, nil
+		return out, errors.Join(failures...)
 	}
 }
 

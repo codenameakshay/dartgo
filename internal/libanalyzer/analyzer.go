@@ -9,6 +9,7 @@ package libanalyzer
 
 import (
 	"cmp"
+	"fmt"
 	"slices"
 	"sync"
 
@@ -172,15 +173,18 @@ func Analyze(lib *Library, resolve Resolve) (map[*File][]*diagnostic.Diagnostic,
 		lib.Data = map[string]any{}
 	}
 	if lib.Element != nil {
-		for i, fr := range lib.Element.Fragments() {
-			if i < len(lib.Files) {
-				lib.Files[i].Fragment, _ = fr.(model.LibraryFragmentImpl)
+		byPath := make(map[string]model.LibraryFragmentImpl, len(lib.Files))
+		for _, fr := range lib.Element.Internal().Fragments() {
+			path := fr.Source().FullName()
+			if byPath[path] == nil {
+				byPath[path] = fr
 			}
 		}
+		for _, f := range lib.Files {
+			f.Fragment = byPath[f.Path]
+		}
 	}
-	for _, f := range lib.Files {
-		reportDirectiveDiagnostics(lib, f)
-	}
+	reportLibraryDirectives(lib)
 	listeners := make([]*diagnostic.Listener, len(lib.Files))
 	for i, f := range lib.Files {
 		listeners[i] = f.Reporter.Listener
@@ -203,7 +207,9 @@ func Analyze(lib *Library, resolve Resolve) (map[*File][]*diagnostic.Diagnostic,
 	for _, f := range lib.Files {
 		f.Ignore = NewIgnoreInfo(f.Unit, f.Content)
 	}
-	runSteps(lib)
+	if err := runSteps(lib); err != nil {
+		return nil, err
+	}
 	out := map[*File][]*diagnostic.Diagnostic{}
 	for _, f := range lib.Files {
 		out[f] = filterIgnored(lib, f)
@@ -211,7 +217,7 @@ func Analyze(lib *Library, resolve Resolve) (map[*File][]*diagnostic.Diagnostic,
 	return out, nil
 }
 
-func runSteps(lib *Library) {
+func runSteps(lib *Library) error {
 	stepsMu.Lock()
 	all := slices.Clone(steps)
 	stepsMu.Unlock()
@@ -224,7 +230,9 @@ func runSteps(lib *Library) {
 	}
 	for i := 0; i < len(active); {
 		if active[i].Library != nil {
-			active[i].Library(lib)
+			if err := runStep(active[i], lib, nil); err != nil {
+				return err
+			}
 			i++
 			continue
 		}
@@ -234,11 +242,36 @@ func runSteps(lib *Library) {
 		}
 		for _, f := range lib.Files {
 			for _, s := range active[i:j] {
-				s.File(lib, f)
+				if err := runStep(s, lib, f); err != nil {
+					return err
+				}
 			}
 		}
 		i = j
 	}
+	return nil
+}
+
+func runStep(s Step, lib *Library, f *File) (err error) {
+	defer func() {
+		if failure := recover(); failure != nil {
+			file := f
+			if file == nil && len(lib.Files) != 0 {
+				file = lib.Files[0]
+			}
+			path := "<empty library>"
+			if file != nil {
+				path = file.Path
+			}
+			err = fmt.Errorf("%s: %s: %v", path, s.Name, failure)
+		}
+	}()
+	if s.Library != nil {
+		s.Library(lib)
+	} else {
+		s.File(lib, f)
+	}
+	return nil
 }
 
 // filterIgnored is _filterIgnoredDiagnostics.
