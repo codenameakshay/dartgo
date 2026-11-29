@@ -8,4 +8,9 @@ func TestMixedCaseRuleNames(t *testing.T) {
 			t.Errorf("%s is not found by its analysis_options name", n)
 		}
 	}
+	for _, n := range []string{"always_require_non_null_named_parameters", "avoid_returning_null", "package_api_docs"} {
+		if !Ported(n) {
+			t.Errorf("removed rule %s must not hand off", n)
+		}
+	}
 }
