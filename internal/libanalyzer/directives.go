@@ -13,15 +13,7 @@ import (
 
 func toLower(s string) string { return strings.ToLower(s) }
 
-// isGenerated is file_paths.isGenerated.
-func isGenerated(path string) bool {
-	for _, suffix := range []string{".g.dart", ".pb.dart", ".pbenum.dart", ".pbserver.dart", ".pbjson.dart", ".template.dart"} {
-		if strings.HasSuffix(path, suffix) {
-			return true
-		}
-	}
-	return false
-}
+var isGenerated = model.IsGenerated
 
 // reportDirectiveDiagnostics is the reporting of LibraryAnalyzer._resolveDirectives:
 // the URI errors of the file's imports, exports, parts and the library's doc imports.
@@ -45,7 +37,7 @@ func reportDirectiveDiagnostics(lib *Library, f *File) {
 			imports++
 		case *ast.PartDirective:
 			if parts < len(f.State.Parts) {
-				reportPart(lib, f, d, f.State.Parts[parts])
+				reportPart(lib, f, d, f.State.Parts[parts], parts)
 			}
 			parts++
 		}
@@ -139,7 +131,7 @@ func reportExport(r *diagnostic.Reporter, d *ast.ExportDirective, state *libgrap
 }
 
 // reportPart is the reporting of _resolvePartDirective.
-func reportPart(lib *Library, f *File, d *ast.PartDirective, state *libgraph.DirectiveState) {
+func reportPart(lib *Library, f *File, d *ast.PartDirective, state *libgraph.DirectiveState, index int) {
 	r := f.Reporter
 	u := state.SelectedURI()
 	at := d.Uri()
@@ -166,16 +158,16 @@ func reportPart(lib *Library, f *File, d *ast.PartDirective, state *libgraph.Dir
 		r.Report(code.WithArguments()(included.URIString()).At(at))
 		return
 	}
-	include := d.PartInclude()
-	if include == nil {
+	// The directives are reported before resolution binds d.PartInclude().
+	if f.Fragment == nil || index >= len(f.Fragment.Parts()) {
 		return
 	}
-	if _, ok := include.Uri().(model.DirectiveUriWithUnitImpl); ok {
+	if _, ok := f.Fragment.Parts()[index].Uri().(model.DirectiveUriWithUnitImpl); ok {
 		return
 	}
 	// The part is included already, or belongs to another library.
 	for _, other := range lib.Files {
-		if other != f && other.State == included {
+		if other.State == included {
 			r.Report(diagnostic.DuplicatePart.WithArguments()(included.URIString()).At(at))
 			return
 		}

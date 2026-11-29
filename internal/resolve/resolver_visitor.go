@@ -824,7 +824,7 @@ func (this *resolverVisitorObj) CheckForBodyMayCompleteNormally(body FunctionBod
 				locatableDiagnostic = BodyMightCompleteNormallyNullable.WithArguments()(returnType)
 			}
 		}
-		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, locatableDiagnostic.AtSourceRange(errorNode))
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, locatableDiagnostic.AtSourceRange(bodyMayCompleteNormallyRange(errorNode)))
 	}
 }
 
