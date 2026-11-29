@@ -106,6 +106,21 @@ void f(File file, Other other) {
 `, "file.lastModified()")
 }
 
+func TestLintAvoidImplementingValueTypesUsesDeclaringLibraryName(t *testing.T) {
+	const source = `abstract class Value<T> {
+  @override
+  bool operator ==(Object other) => false;
+}
+abstract class Derived implements Value<int> {}
+`
+	t.Run("dart.core", func(t *testing.T) {
+		checkU9bLintSpans(t, "avoid_implementing_value_types", "library dart.core;\n"+source)
+	})
+	t.Run("ordinary library", func(t *testing.T) {
+		checkU9bLintSpans(t, "avoid_implementing_value_types", source, "Value<int>")
+	})
+}
+
 func TestLintAvoidCatchesWithoutOnClausesDistinguishesCompleterImplementers(t *testing.T) {
 	for _, tc := range []struct {
 		name, typ string
