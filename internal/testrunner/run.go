@@ -399,32 +399,50 @@ func (r *runner) compileWithPackages(ctx context.Context, project, tools, lock s
 	graph := filepath.Join(filepath.Dir(tools), "package_graph.json")
 	key := r.env.FlutterRoot + "\n" + fmt.Sprintln(r.env.Version) + fileSum(project) + fileSum(tools) + fileSum(graph) + fileSum(lock)
 	marker := filepath.Join(r.dir, cacheName, "project-packages")
-	known, _ := os.ReadFile(marker)
-	projectFirst := string(known) == key
-	replaced, err := mergePackageConfig(project, tools, r.pc, !projectFirst)
-	if err != nil {
-		return err
+	// Try flutter_tools' newer copies of test_core's packages first, then the project's own
+	// copies, then all of test_core's closure from flutter_tools: mixing coupled packages
+	// such as analyzer and _fe_analyzer_shared from both configs does not compile. The mode
+	// that worked last time for the same inputs goes first.
+	modes := []mergeMode{mergeNewer, mergeMissing, mergeAll}
+	if known, _ := os.ReadFile(marker); strings.HasPrefix(string(known), key) {
+		remembered := mergeMode(strings.TrimPrefix(string(known), key))
+		if i := slices.Index(modes, remembered); i > 0 {
+			modes = append([]mergeMode{remembered}, slices.Delete(modes, i, i+1)...)
+		}
 	}
-	if r.opts.Verbose && len(replaced) > 0 {
-		fmt.Fprintf(r.opts.Err, "using flutter_tools' newer copy of %v for test_core\n", replaced)
-	}
-	err = compile()
-	var failed *CompileError
-	if !errors.As(err, &failed) || ctx.Err() != nil || !projectFirst && len(replaced) == 0 {
-		return err
-	}
-	secondReplaced, mergeErr := mergePackageConfig(project, tools, r.pc, projectFirst)
-	if mergeErr != nil || projectFirst && len(secondReplaced) == 0 {
-		return err
-	}
-	if r.opts.Verbose {
-		fmt.Fprintln(r.opts.Err, "compile failed; retrying with the other package config")
-	}
-	if err = compile(); err == nil {
-		if projectFirst {
-			_ = os.Remove(marker)
-		} else if os.MkdirAll(filepath.Dir(marker), 0o755) == nil {
-			_ = os.WriteFile(marker, []byte(key), 0o644)
+	var err error
+	var tried []string
+	for i, mode := range modes {
+		replaced, mergeErr := mergePackageConfig(project, tools, r.pc, mode)
+		if mergeErr != nil {
+			if i == 0 {
+				return mergeErr
+			}
+			return err
+		}
+		written, _ := os.ReadFile(r.pc)
+		if slices.Contains(tried, string(written)) {
+			continue // the same config as an earlier attempt fails the same way
+		}
+		tried = append(tried, string(written))
+		if i > 0 && r.opts.Verbose {
+			fmt.Fprintln(r.opts.Err, "compile failed; retrying with another package config")
+		}
+		if r.opts.Verbose && len(replaced) > 0 {
+			fmt.Fprintf(r.opts.Err, "using flutter_tools' copy of %v for test_core\n", replaced)
+		}
+		err = compile()
+		var failed *CompileError
+		if err == nil {
+			if mode == mergeNewer {
+				_ = os.Remove(marker)
+			} else if os.MkdirAll(filepath.Dir(marker), 0o755) == nil {
+				_ = os.WriteFile(marker, []byte(key+string(mode)), 0o644)
+			}
+			return nil
+		}
+		if !errors.As(err, &failed) || ctx.Err() != nil {
+			return err
 		}
 	}
 	return err

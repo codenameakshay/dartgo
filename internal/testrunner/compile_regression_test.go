@@ -445,3 +445,48 @@ case "$mode" in
 esac
 [ -n "$dill" ] && printf 'dill' > "$dill"
 `
+
+// A project can hold an analyzer that is newer than flutter_tools' while its
+// _fe_analyzer_shared is older: the "newer" merge then mixes the two, and the project's own
+// set does not suit flutter_tools' test_core. Only test_core's whole closure from
+// flutter_tools compiles, and the next run starts with it.
+func TestCompileFallsBackToFlutterToolsClosure(t *testing.T) {
+	root := t.TempDir()
+	project := filepath.Join(root, "project.json")
+	tools := filepath.Join(root, "tools.json")
+	lock := filepath.Join(root, "pubspec.lock")
+	for path, content := range map[string]string{
+		project: `{"packages":[{"name":"analyzer","rootUri":"file:///cache/hosted/pub.dev/analyzer-10.0.0/"},{"name":"_fe_analyzer_shared","rootUri":"file:///cache/hosted/pub.dev/_fe_analyzer_shared-90.0.0/"}]}`,
+		tools:   `{"packages":[{"name":"analyzer","rootUri":"file:///cache/hosted/pub.dev/analyzer-9.0.0/"},{"name":"_fe_analyzer_shared","rootUri":"file:///cache/hosted/pub.dev/_fe_analyzer_shared-111.0.0/"},{"name":"test_core","rootUri":"file:///cache/hosted/pub.dev/test_core-0.6.0/"}]}`,
+		filepath.Join(root, "package_graph.json"): `{"packages":[{"name":"test_core","dependencies":["analyzer"]},{"name":"analyzer","dependencies":["_fe_analyzer_shared"]}]}`,
+		lock: "lock",
+	} {
+		if err := os.WriteFile(path, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	r := &runner{dir: root, pc: filepath.Join(root, "merged.json")}
+	run := func() string {
+		t.Helper()
+		var attempts []string
+		err := r.compileWithPackages(context.Background(), project, tools, lock, func() error {
+			b, _ := os.ReadFile(r.pc)
+			got := string(b)
+			attempts = append(attempts, fmt.Sprint(strings.Contains(got, "analyzer-9.0.0"), strings.Contains(got, "shared-111.0.0")))
+			if strings.Contains(got, "analyzer-9.0.0") && strings.Contains(got, "shared-111.0.0") {
+				return nil
+			}
+			return &CompileError{Diagnostics: "mixed analyzer"}
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		return strings.Join(attempts, ",")
+	}
+	if got := run(); got != "false true,false false,true true" {
+		t.Fatalf("attempts %q, want newer, project, then all from flutter_tools", got)
+	}
+	if got := run(); got != "true true" {
+		t.Fatalf("the working mode was not remembered: %q", got)
+	}
+}

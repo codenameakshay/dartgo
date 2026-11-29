@@ -21,7 +21,7 @@ func dartString(s string) string {
 func GenerateChild(files []TestFile, updateGoldens bool) (string, error) {
 	routes := map[string]string{}
 	var b strings.Builder
-	b.WriteString(`import 'dart:ffi';
+	b.WriteString(generatedLanguageVersion + `import 'dart:ffi';
 import 'dart:isolate';
 import 'dart:ui';
 
@@ -109,8 +109,13 @@ void main([dynamic sendPort]) {
 // arguments and the test paths to run. DARTGO_CHILD_DILL and DARTGO_CHILD_URI
 // name the compiled child library the tester loads, so one root program serves
 // every chunk of test files.
+// generatedLanguageVersion pins the generated files' language version. They live in the
+// package's build directory, so they would otherwise get the package's version, and a
+// package that allows Dart 2.x cannot compile their patterns and generic annotations.
+const generatedLanguageVersion = "// @dart=3.0\n"
+
 func GenerateRoot() string {
-	return `import 'dart:async';
+	return generatedLanguageVersion + `import 'dart:async';
 import 'dart:convert';
 import 'dart:ffi';
 import 'dart:io' show File, Platform, exit, exitCode;
@@ -310,10 +315,20 @@ func closure(graphFile string, roots []string) (map[string]bool, error) {
 // rootUri is made absolute against the file it came from. It returns the names
 // it replaced.
 func MergePackageConfig(projectConfig, toolsConfig, out string) (replaced []string, err error) {
-	return mergePackageConfig(projectConfig, toolsConfig, out, true)
+	return mergePackageConfig(projectConfig, toolsConfig, out, mergeNewer)
 }
 
-func mergePackageConfig(projectConfig, toolsConfig, out string, replace bool) (replaced []string, err error) {
+// mergeMode says which of test_core's packages flutter_tools supplies when the project has
+// them too. Packages the project lacks always come from flutter_tools.
+type mergeMode string
+
+const (
+	mergeNewer   mergeMode = "newer"   // flutter_tools' copy when it is the newer version
+	mergeMissing mergeMode = "missing" // the project's copy
+	mergeAll     mergeMode = "all"     // flutter_tools' copy
+)
+
+func mergePackageConfig(projectConfig, toolsConfig, out string, mode mergeMode) (replaced []string, err error) {
 	pkgs, err := readPackages(projectConfig)
 	if err != nil {
 		return nil, err
@@ -337,7 +352,8 @@ func mergePackageConfig(projectConfig, toolsConfig, out string, replace bool) (r
 		switch {
 		case !have:
 			pkgs = append(pkgs, p)
-		case replace && needed[name] && newerThan(p["rootUri"].(string), pkgs[i]["rootUri"].(string)):
+		case needed[name] && pkgs[i]["rootUri"] != p["rootUri"] &&
+			(mode == mergeAll || mode == mergeNewer && newerThan(p["rootUri"].(string), pkgs[i]["rootUri"].(string))):
 			pkgs[i] = p
 			replaced = append(replaced, name)
 		}
