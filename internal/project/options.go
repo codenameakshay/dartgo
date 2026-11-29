@@ -63,6 +63,8 @@ func NewOptionsSession() *OptionsSession {
 
 type optionsNode struct {
 	path     string
+	content  string
+	syntax   *yamlSyntaxError
 	state    int // 0 parsed, 1 malformed, 2 unreadable
 	root     *Node
 	includes []includeRes
@@ -72,6 +74,7 @@ type optionsNode struct {
 type includeRes struct {
 	kind int // 0 missing, 1 malformed, 2 parsed
 	node *optionsNode
+	site *Node
 }
 
 type ruleConfig struct{ enabled bool }
@@ -96,7 +99,6 @@ type fileData struct {
 	plugins      pluginsData
 	linterKind   int // 0 absent, 1 invalid, 2 valid
 	linterRules  map[string]ruleConfig
-	linterOrder  []string
 }
 
 type pluginsData struct {
@@ -118,9 +120,11 @@ func (s *OptionsSession) node(sf *SourceFactory, path string) *optionsNode {
 		n.state = 2
 		return n
 	}
+	n.content = strings.TrimPrefix(string(data), "\ufeff")
 	root, perr := ParseYAMLNode(string(data))
 	if perr != nil {
 		n.state = 1
+		n.syntax, _ = perr.(*yamlSyntaxError)
 		return n
 	}
 	n.root = root
@@ -129,27 +133,20 @@ func (s *OptionsSession) node(sf *SourceFactory, path string) *optionsNode {
 }
 
 func (s *OptionsSession) resolveIncludes(sf *SourceFactory, n *optionsNode) []includeRes {
-	var uris []string
-	if n.root != nil && n.root.Kind == MapNode {
-		inc := n.root.ValueAt("include")
-		switch {
-		case inc == nil:
-		case inc.Kind == ScalarNode:
-			if str, ok := inc.String(); ok {
-				uris = append(uris, str)
-			}
-		case inc.Kind == ListNode:
-			for _, e := range inc.List {
-				if e.Kind == ScalarNode {
-					if str, ok := e.String(); ok {
-						uris = append(uris, str)
-					}
-				}
-			}
-		}
+	inc := n.root.ValueAt("include")
+	if inc == nil {
+		return nil
+	}
+	sites := []*Node{inc}
+	if inc.Kind == ListNode {
+		sites = inc.List
 	}
 	var out []includeRes
-	for _, uri := range uris {
+	for _, site := range sites {
+		uri, isString := site.String()
+		if !isString {
+			continue
+		}
 		var path string
 		var ok bool
 		if uri == "" {
@@ -158,17 +155,17 @@ func (s *OptionsSession) resolveIncludes(sf *SourceFactory, n *optionsNode) []in
 			path, ok = sf.Resolve(FileURI(n.path), uri)
 		}
 		if !ok {
-			out = append(out, includeRes{kind: 0})
+			out = append(out, includeRes{site: site})
 			continue
 		}
 		inc := s.node(sf, path)
 		switch inc.state {
 		case 0:
-			out = append(out, includeRes{kind: 2, node: inc})
+			out = append(out, includeRes{kind: 2, node: inc, site: site})
 		case 1:
-			out = append(out, includeRes{kind: 1, node: inc})
+			out = append(out, includeRes{kind: 1, node: inc, site: site})
 		default:
-			out = append(out, includeRes{kind: 0})
+			out = append(out, includeRes{site: site})
 		}
 	}
 	return out
@@ -375,8 +372,6 @@ func scalarString(n *Node) string {
 	return fmt.Sprint(n.Value)
 }
 
-func ruleSeverityEnabled(s string) bool { return s != "disable" }
-
 func (d *fileData) parseLinter(root *Node) {
 	linter := root.ValueAt("linter")
 	if linter == nil || linter.IsNullScalar() {
@@ -392,12 +387,15 @@ func (d *fileData) parseLinter(root *Node) {
 	if rules == nil {
 		return
 	}
+	// Dart merges exact spellings first, then lowercases the ordered keys.
+	// Updating an existing spelling does not move it after a case variant.
+	ruleConfigs := map[string]ruleConfig{}
+	var ruleOrder []string
 	put := func(name string, enabled bool) {
-		lower := strings.ToLower(name)
-		if _, ok := d.linterRules[lower]; !ok {
-			d.linterOrder = append(d.linterOrder, lower)
+		if _, ok := ruleConfigs[name]; !ok {
+			ruleOrder = append(ruleOrder, name)
 		}
-		d.linterRules[lower] = ruleConfig{enabled}
+		ruleConfigs[name] = ruleConfig{enabled}
 	}
 	ruleOf := func(key, val *Node) (string, bool, bool) {
 		name, ok := key.String()
@@ -408,11 +406,7 @@ func (d *fileData) parseLinter(root *Node) {
 		case bool:
 			return name, v, true
 		case string:
-			switch v {
-			case "disable", "enable", "info", "warning", "error":
-				return name, ruleSeverityEnabled(v), true
-			}
-			return name, true, true
+			return name, v != "disable", true
 		}
 		return "", false, false
 	}
@@ -442,6 +436,9 @@ func (d *fileData) parseLinter(root *Node) {
 				}
 			}
 		}
+	}
+	for _, name := range ruleOrder {
+		d.linterRules[strings.ToLower(name)] = ruleConfigs[name]
 	}
 }
 

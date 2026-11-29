@@ -1,0 +1,4 @@
+linter:
+  rules:
+    - stable_lint
+    - staBle_lint

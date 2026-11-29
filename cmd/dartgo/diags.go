@@ -105,28 +105,18 @@ func runDiags(w io.Writer, mode, target, sdk string, declared map[string]string,
 	}
 	var final []finalItem
 	var failures []error
-	roots := project.Locate(root)
-	slices.SortFunc(roots, func(a, b *project.ContextRoot) int { return project.CompareDartStrings(a.Root, b.Root) })
-	for _, cr := range roots {
-		ctx := libgraph.NewContext(cr, sdk, declared)
-		var analyzed []string
-		for _, path := range cr.AnalyzedFiles() {
-			if !strings.HasSuffix(path, ".dart") || (onlyPath != "" && path != onlyPath) {
-				continue
-			}
-			if got, ok := ctx.SF.ForURI(ctx.SF.PathToURI(path)); ok && got == path {
-				analyzed = append(analyzed, path)
-			}
+	for _, dr := range locateDiags(root, onlyPath, sdk, declared, mode == "final") {
+		if mode == "final" {
+			final = append(final, yamlFinalItems(dr, rel)...)
 		}
-		if len(analyzed) == 0 {
+		if len(dr.analyzed) == 0 {
 			continue
 		}
-		slices.SortFunc(analyzed, project.CompareDartStrings)
-		results, graphErr := diagsGraph(shared, libgraph.New(ctx), analyzed)
+		results, graphErr := diagsGraph(shared, libgraph.New(dr.ctx), dr.analyzed)
 		if graphErr != nil {
-			failures = append(failures, fmt.Errorf("%s: %w", cr.Root, graphErr))
+			failures = append(failures, fmt.Errorf("%s: %w", dr.cr.Root, graphErr))
 		}
-		for _, path := range analyzed {
+		for _, path := range dr.analyzed {
 			r := results[path]
 			if r == nil {
 				if graphErr != nil {
@@ -162,6 +152,48 @@ func runDiags(w io.Writer, mode, target, sdk string, declared map[string]string,
 		failures = append(failures, writeFinal(w, final))
 	}
 	return errors.Join(failures...)
+}
+
+// diagsRoot is one analysis context and its analyzed Dart and YAML files.
+type diagsRoot struct {
+	cr       *project.ContextRoot
+	ctx      *libgraph.Context
+	analyzed []string
+	yaml     []string
+}
+
+// locateDiags lists contexts in the order the oracle visits them.
+func locateDiags(root, onlyPath, sdk string, declared map[string]string, final bool) []diagsRoot {
+	var out []diagsRoot
+	roots := project.Locate(root)
+	slices.SortFunc(roots, func(a, b *project.ContextRoot) int { return project.CompareDartStrings(a.Root, b.Root) })
+	for _, cr := range roots {
+		ctx := libgraph.NewContext(cr, sdk, declared)
+		var analyzed, yaml []string
+		for _, path := range cr.AnalyzedFiles() {
+			if onlyPath != "" && path != onlyPath {
+				continue
+			}
+			if final {
+				switch filepath.Base(path) {
+				case "analysis_options.yaml", "pubspec.yaml":
+					yaml = append(yaml, path)
+					continue
+				}
+			}
+			if !strings.HasSuffix(path, ".dart") {
+				continue
+			}
+			if got, ok := ctx.SF.ForURI(ctx.SF.PathToURI(path)); ok && got == path {
+				analyzed = append(analyzed, path)
+			}
+		}
+		if final || len(analyzed) > 0 {
+			slices.SortFunc(analyzed, project.CompareDartStrings)
+			out = append(out, diagsRoot{cr, ctx, analyzed, yaml})
+		}
+	}
+	return out
 }
 
 func diagsQuote(s string) string {

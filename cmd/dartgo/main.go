@@ -42,6 +42,9 @@ func run() int {
 	if len(args) > 0 && args[0] == "test-normalize" {
 		return testNormalizeMain(args[1:])
 	}
+	if len(args) > 0 && args[0] == "analyze" {
+		return analyzeMain(args[1:])
+	}
 	if len(args) > 0 && args[0] == "format" {
 		return formatMain(args[1:])
 	}
@@ -59,7 +62,7 @@ func run() int {
 		}
 	}
 	if dump == nil {
-		fmt.Fprintln(os.Stderr, "usage: dartgo tokens|parse|ast|astprops hash <root> | dump <file>\n       dartgo test [flutter test arguments]")
+		fmt.Fprintln(os.Stderr, "usage: dartgo tokens|parse|ast|astprops hash <root> | dump <file>\n       dartgo test [flutter test arguments]\n       dartgo analyze [flutter analyze arguments]\n       dartgo format [dart format arguments]")
 		return 64
 	}
 	out := bufio.NewWriterSize(os.Stdout, 1<<16)

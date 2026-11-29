@@ -53,6 +53,7 @@ type ytoken struct {
 	typ   ytokType
 	style yscalarStyle
 	start yposition
+	end   int
 	// Implicit mapping tokens inserted before this token once ':' is found.
 	key, mapping bool
 	// value is a scalar's text, an anchor or alias name, a tag suffix or a %TAG prefix.
@@ -65,14 +66,28 @@ type ytoken struct {
 
 type yamlError struct{ err error }
 
-type yposition struct{ line, col int }
+type yposition struct{ line, col, offset int }
+
+type yamlSyntaxError struct {
+	start yposition
+	end   int
+	msg   string
+}
+
+func (e *yamlSyntaxError) Error() string {
+	return fmt.Sprintf("line %d, column %d: %s", e.start.line+1, e.start.col+1, e.msg)
+}
 
 func (p yposition) fail(msg string) {
-	p.failMessage(strings.ToUpper(msg[:1]) + msg[1:] + ".")
+	p.failThrough(p.offset, msg)
+}
+
+func (p yposition) failThrough(end int, msg string) {
+	panic(yamlError{&yamlSyntaxError{p, end, strings.ToUpper(msg[:1]) + msg[1:] + "."}})
 }
 
 func (p yposition) failMessage(msg string) {
-	panic(yamlError{fmt.Errorf("line %d, column %d: %s", p.line+1, p.col+1, msg)})
+	panic(yamlError{&yamlSyntaxError{p, p.offset, msg}})
 }
 
 type ysimpleKey struct {
@@ -153,7 +168,7 @@ func (s *yscanner) fail(msg string) {
 	s.location().fail(msg)
 }
 
-func (s *yscanner) location() yposition { return yposition{s.line, s.col} }
+func (s *yscanner) location() yposition { return yposition{s.line, s.col, s.pos} }
 
 func (s *yscanner) indent() int   { return s.indents[len(s.indents)-1].col }
 func (s *yscanner) inBlock() bool { return len(s.simpleKeys) == 1 }
@@ -368,10 +383,10 @@ func (s *yscanner) peekToken() ytoken {
 func (s *yscanner) frontToken() ytoken {
 	t := s.tokens[s.head]
 	if t.mapping {
-		return ytoken{typ: tBlockMappingStart, start: t.start}
+		return ytoken{typ: tBlockMappingStart, start: t.start, end: t.start.offset}
 	}
 	if t.key {
-		return ytoken{typ: tKey, start: t.start}
+		return ytoken{typ: tKey, start: t.start, end: t.start.offset}
 	}
 	return t
 }
@@ -502,6 +517,9 @@ func (s *yscanner) fetchNextToken() {
 
 func (s *yscanner) addToken(t ytoken) {
 	t.start = s.tokenStart
+	if (t.typ != tScalar || t.style != stylePlain) && t.typ != tVersionDirective && t.typ != tTagDirective {
+		t.end = s.pos
+	}
 	s.tokens = append(s.tokens, t)
 }
 
@@ -617,10 +635,9 @@ func (s *yscanner) fetchKey() {
 
 func (s *yscanner) fetchValue() {
 	if key := s.simpleKeys[len(s.simpleKeys)-1]; key != nil {
-		start := yposition{key.line, key.col}
 		before := &s.tokens[s.head+key.tokenNumber-s.tokensParsed]
 		before.key = true
-		s.rollIndent(start, tBlockMappingStart, before)
+		s.rollIndent(before.start, tBlockMappingStart, before)
 		s.clearSimpleKey()
 		s.simpleKeyAllowed = false
 	} else if s.inBlock() {
@@ -718,10 +735,11 @@ func (s *yscanner) scanDirective() (ytoken, bool) {
 		}
 		return ytoken{}, false
 	}
+	t.end = s.pos
 	s.skipBlanks()
 	s.skipComment()
 	if !s.isBreakOrEnd() {
-		s.tokenStart.fail("expected comment or line break after directive")
+		s.tokenStart.failThrough(s.pos, "expected comment or line break after directive")
 	}
 	s.skipLine()
 	return t, true
@@ -865,13 +883,13 @@ func (s *yscanner) scanBlockScalar(literal bool) ytoken {
 		s.readCodePoint()
 		if s.isDigit() {
 			if s.peek() == '0' {
-				s.tokenStart.fail("0 may not be used as an indentation indicator")
+				s.tokenStart.failThrough(s.pos, "0 may not be used as an indentation indicator")
 			}
 			increment = s.readChar() - '0'
 		}
 	} else if s.isDigit() {
 		if s.peek() == '0' {
-			s.tokenStart.fail("0 may not be used as an indentation indicator")
+			s.tokenStart.failThrough(s.pos, "0 may not be used as an indentation indicator")
 		}
 		increment = s.readChar() - '0'
 		if c := s.peek(); c == '+' || c == '-' {
@@ -1090,7 +1108,11 @@ func (s *yscanner) scanEscape(buf []uint16) []uint16 {
 	value := 0
 	for range codeLength {
 		if !s.isHex() {
-			start.fail(fmt.Sprintf("expected %d-digit hexidecimal number", codeLength))
+			end := s.pos
+			if !s.done() {
+				end++
+			}
+			start.failThrough(end, fmt.Sprintf("expected %d-digit hexidecimal number", codeLength))
 		}
 		d := s.readChar()
 		switch {
@@ -1104,7 +1126,7 @@ func (s *yscanner) scanEscape(buf []uint16) []uint16 {
 		value = value<<4 + d
 	}
 	if (value >= 0xD800 && value <= 0xDFFF) || value > 0x10FFFF {
-		start.fail("invalid Unicode character escape code")
+		start.failThrough(s.pos, "invalid Unicode character escape code")
 	}
 	return utf16.AppendRune(buf, rune(value))
 }
@@ -1114,6 +1136,7 @@ func (s *yscanner) scanPlainScalar() ytoken {
 	runStart, runEnd := -1, -1
 	leadingBreak, trailingBreaks := false, false
 	indent := s.indent() + 1
+	end := s.pos
 	for {
 		if s.isDocumentIndicator() || s.peek() == '#' {
 			break
@@ -1134,6 +1157,9 @@ func (s *yscanner) scanPlainScalar() ytoken {
 		start := s.pos
 		for s.isPlainChar() {
 			s.readCodePoint()
+		}
+		if s.pos > start {
+			end = s.pos
 		}
 		if runStart < 0 && len(buf) == 0 {
 			runStart, runEnd = start, s.pos
@@ -1175,7 +1201,7 @@ func (s *yscanner) scanPlainScalar() ytoken {
 	if runStart >= 0 {
 		buf = s.src[runStart:runEnd]
 	}
-	return ytoken{typ: tScalar, value: decodeUTF16(buf), style: stylePlain}
+	return ytoken{typ: tScalar, value: decodeUTF16(buf), style: stylePlain, end: end}
 }
 
 func (s *yscanner) skipLine() {

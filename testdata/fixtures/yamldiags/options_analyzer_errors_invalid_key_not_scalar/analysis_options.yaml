@@ -1,0 +1,4 @@
+analyzer:
+  errors:
+    [invalid_annotation]: ignore
+    unused_import: warning

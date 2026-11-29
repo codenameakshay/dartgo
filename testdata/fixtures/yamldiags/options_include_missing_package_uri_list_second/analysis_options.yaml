@@ -1,0 +1,4 @@
+# We don't depend on pedantic, but we should consider adding it.
+include:
+  - included1.yaml
+  - package:pedantic/analysis_options.yaml

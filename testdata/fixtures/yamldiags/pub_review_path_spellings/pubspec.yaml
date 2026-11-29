@@ -1,0 +1,24 @@
+name: test_package
+version: 1.0.0
+dependencies:
+  missing:
+    path: './example//../missing'
+  escaped:
+    path: 'example\missing'
+  both:
+    path: ./example
+    git: https://example.invalid/repo.git
+workspace:
+  - ''
+  - .
+  - './example//../missing'
+  - missing/wild*
+  - '*-child'
+screenshots:
+  - path: example
+  - path: ''
+flutter:
+  assets:
+    - ./example//../missing/
+    - ./example
+    - example/density.png
