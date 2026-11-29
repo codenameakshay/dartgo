@@ -178,3 +178,21 @@ func TestFlutterWorkspaceManifestPaths(t *testing.T) {
 		})
 	}
 }
+
+func TestAnalyzeValidatesExampleWithoutExpandingItsWorkspace(t *testing.T) {
+	root := writeDiagsFixture(t, map[string]string{
+		"pubspec.yaml":                "name: app\n",
+		"example/pubspec.yaml":        "workspace: [nested]\n",
+		"example/nested/pubspec.yaml": "flutter: {unknown: true}\n",
+	})
+	if got := unsupportedFlutterManifest(root); got != "" {
+		t.Fatalf("workspace in the example is not read for analyze: %s", got)
+	}
+	example := filepath.Join(root, "example", "pubspec.yaml")
+	if err := os.WriteFile(example, []byte("flutter: {unknown: true}\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if got := unsupportedFlutterManifest(root); got != example {
+		t.Fatalf("expected invalid example manifest %s, got %q", example, got)
+	}
+}
