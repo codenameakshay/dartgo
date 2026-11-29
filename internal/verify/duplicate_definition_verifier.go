@@ -18,7 +18,7 @@ type DuplicateDefinitionVerifier interface {
 	_checkDuplicateFragmentIdentifier(scope *rtOrderedMap[string, ElementImpl], identifier ASTToken, fragment FragmentImpl, originFragment FragmentImpl)
 	_isWildCardFunction(statement FunctionDeclarationStatement) bool
 	_currentLibrary() LibraryElementImpl
-	_diagnosticReporter() vReporter
+	_diagnosticReporter() DiagnosticReporter
 	_diagnosticFactory() DiagnosticFactory
 	_reportedTokens() *rtOrderedSet[ASTToken]
 	set_reportedTokens(v *rtOrderedSet[ASTToken])
@@ -27,7 +27,7 @@ type DuplicateDefinitionVerifier interface {
 type duplicateDefinitionVerifierObj struct {
 	self                  DuplicateDefinitionVerifier
 	f__currentLibrary     LibraryElementImpl
-	f__diagnosticReporter vReporter
+	f__diagnosticReporter DiagnosticReporter
 	f__diagnosticFactory  DiagnosticFactory
 	f__reportedTokens     *rtOrderedSet[ASTToken]
 }
@@ -36,7 +36,7 @@ func (this *duplicateDefinitionVerifierObj) is_DuplicateDefinitionVerifier() {}
 func (this *duplicateDefinitionVerifierObj) _currentLibrary() LibraryElementImpl {
 	return this.f__currentLibrary
 }
-func (this *duplicateDefinitionVerifierObj) _diagnosticReporter() vReporter {
+func (this *duplicateDefinitionVerifierObj) _diagnosticReporter() DiagnosticReporter {
 	return this.f__diagnosticReporter
 }
 func (this *duplicateDefinitionVerifierObj) _diagnosticFactory() DiagnosticFactory {
@@ -49,7 +49,7 @@ func (this *duplicateDefinitionVerifierObj) set_reportedTokens(v *rtOrderedSet[A
 	rtAssertMutable(this.self)
 	this.f__reportedTokens = v
 }
-func init_DuplicateDefinitionVerifier(this *duplicateDefinitionVerifierObj, self DuplicateDefinitionVerifier, currentLibrary LibraryElementImpl, diagnosticReporter vReporter) {
+func init_DuplicateDefinitionVerifier(this *duplicateDefinitionVerifierObj, self DuplicateDefinitionVerifier, currentLibrary LibraryElementImpl, diagnosticReporter DiagnosticReporter) {
 	this.self = self
 	this.f__diagnosticFactory = NewDiagnosticFactory()
 	this.f__reportedTokens = rtNewOrderedSet[ASTToken]()
@@ -57,7 +57,7 @@ func init_DuplicateDefinitionVerifier(this *duplicateDefinitionVerifierObj, self
 	this.f__diagnosticReporter = diagnosticReporter
 }
 
-func NewDuplicateDefinitionVerifier(currentLibrary LibraryElementImpl, diagnosticReporter vReporter) DuplicateDefinitionVerifier {
+func NewDuplicateDefinitionVerifier(currentLibrary LibraryElementImpl, diagnosticReporter DiagnosticReporter) DuplicateDefinitionVerifier {
 	o := &duplicateDefinitionVerifierObj{}
 	init_DuplicateDefinitionVerifier(o, o, currentLibrary, diagnosticReporter)
 	return o
@@ -78,7 +78,7 @@ func (this *duplicateDefinitionVerifierObj) CheckCatchClause(node CatchClause) {
 		}
 		var exceptionName string = exceptionParameter.Name().Lexeme()
 		if exceptionName == stackTraceParameter.Name().Lexeme() {
-			vReport(this.f__diagnosticReporter, this.f__diagnosticFactory.DuplicateDefinitionForNodes(this.f__diagnosticReporter.Source(), DuplicateDefinition.WithArguments()(exceptionName), stackTraceParameter, exceptionParameter))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, this.f__diagnosticFactory.DuplicateDefinitionForNodes(this.f__diagnosticReporter.Source(), DuplicateDefinition.WithArguments()(exceptionName), stackTraceParameter, exceptionParameter))
 		}
 	}
 }
@@ -265,7 +265,7 @@ func (this *duplicateDefinitionVerifierObj) CheckUnit(node CompilationUnitImpl) 
 				_ = _s198
 				if _s198 != nil {
 					var existing Element = _s198
-					vReport(this.f__diagnosticReporter, this.f__diagnosticFactory.DuplicateDefinition(PrefixCollidesWithTopLevelMember.WithArguments()((*name)), importPrefix.FirstFragment().(PrefixFragmentImpl), existing.(ElementImpl)))
+					LiterateDiagnosticReporter_report(this.f__diagnosticReporter, this.f__diagnosticFactory.DuplicateDefinition(PrefixCollidesWithTopLevelMember.WithArguments()((*name)), importPrefix.FirstFragment().(PrefixFragmentImpl), existing.(ElementImpl)))
 				}
 			}
 		}
@@ -387,7 +387,7 @@ func (this *duplicateDefinitionVerifierObj) _checkDuplicateFragmentIdentifier(sc
 		if _s204 != nil {
 			var previous ElementImpl = _s204
 			this.f__reportedTokens.Add(identifier)
-			vReport(this.f__diagnosticReporter, this.f__diagnosticFactory.DuplicateDefinition(DuplicateDefinition.WithArguments()((*lookupName)), func() FragmentImpl {
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, this.f__diagnosticFactory.DuplicateDefinition(DuplicateDefinition.WithArguments()((*lookupName)), func() FragmentImpl {
 				if _v205 := originFragment; _v205 != nil {
 					return _v205
 				}
@@ -405,7 +405,7 @@ func (this *duplicateDefinitionVerifierObj) _isWildCardFunction(statement Functi
 
 type _DuplicateIdentifierScope[T ASTAstNode] interface {
 	Add(identifier ASTToken, node T)
-	GetDiagnostic(previous T, current T) DiagnosticWithArguments[func(string) vLocatable]
+	GetDiagnostic(previous T, current T) DiagnosticWithArguments[func(string) LocatableDiagnostic]
 	IsWildcard(identifier ASTToken, node T) bool
 	_verifier() DuplicateDefinitionVerifier
 	_scope() *rtOrderedMap[string, Rec_F0_T_F1_Token[T]]
@@ -458,14 +458,14 @@ func (this *_duplicateIdentifierScopeObj[T]) Add(identifier ASTToken, node T) {
 			var previousNode T = _s206.F0
 			var previousToken ASTToken = _s206.F1
 			this.f__verifier._reportedTokens().Add(identifier)
-			vReport(this.f__verifier._diagnosticReporter(), this.f__verifier._diagnosticFactory().DuplicateDefinitionForNodes(this.f__verifier._diagnosticReporter().Source(), this.self.GetDiagnostic(previousNode, node).WithArguments()(identifier.Lexeme()), identifier, previousToken))
+			LiterateDiagnosticReporter_report(this.f__verifier._diagnosticReporter(), this.f__verifier._diagnosticFactory().DuplicateDefinitionForNodes(this.f__verifier._diagnosticReporter().Source(), this.self.GetDiagnostic(previousNode, node).WithArguments()(identifier.Lexeme()), identifier, previousToken))
 		} else {
 			this.f__scope.Put(identifier.Lexeme(), Rec_F0_T_F1_Token[T]{F0: node, F1: identifier})
 		}
 	}
 }
 
-func (this *_duplicateIdentifierScopeObj[T]) GetDiagnostic(previous T, current T) DiagnosticWithArguments[func(string) vLocatable] {
+func (this *_duplicateIdentifierScopeObj[T]) GetDiagnostic(previous T, current T) DiagnosticWithArguments[func(string) LocatableDiagnostic] {
 	return DuplicateDefinition
 }
 
@@ -503,12 +503,12 @@ func (this *_formalParameterDuplicateIdentifierScopeObj) CheckPublicName(private
 		_ = _s207
 		if true {
 			var previousToken ASTToken = _s207.F1
-			vReport(this.f__verifier._diagnosticReporter(), this.f__verifier._diagnosticFactory().DuplicateDefinitionForNodes(this.f__verifier._diagnosticReporter().Source(), PrivateNamedParameterDuplicatePublicName.WithArguments()(publicName), privateName, previousToken))
+			LiterateDiagnosticReporter_report(this.f__verifier._diagnosticReporter(), this.f__verifier._diagnosticFactory().DuplicateDefinitionForNodes(this.f__verifier._diagnosticReporter().Source(), PrivateNamedParameterDuplicatePublicName.WithArguments()(publicName), privateName, previousToken))
 		}
 	}
 }
 
-func (this *_formalParameterDuplicateIdentifierScopeObj) GetDiagnostic(previous FormalParameter, current FormalParameter) DiagnosticWithArguments[func(string) vLocatable] {
+func (this *_formalParameterDuplicateIdentifierScopeObj) GetDiagnostic(previous FormalParameter, current FormalParameter) DiagnosticWithArguments[func(string) LocatableDiagnostic] {
 	if rtIs[FieldFormalParameter](previous) && rtIs[FieldFormalParameter](current) {
 		return DuplicateFieldFormalParameter
 	}

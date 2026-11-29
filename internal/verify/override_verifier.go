@@ -19,30 +19,30 @@ type OverrideVerifier interface {
 	VisitPrimaryConstructorDeclaration(node PrimaryConstructorDeclaration)
 	_checkField(fieldElement FieldElement, errorNode ASTToken)
 	_isOverride(member ExecutableElement) bool
-	_errorReporter() vReporter
+	_errorReporter() DiagnosticReporter
 	_currentClass() InterfaceElement
 	set_currentClass(v InterfaceElement)
 	is_OverrideVerifier()
 }
 type overrideVerifierObj struct {
 	self             OverrideVerifier
-	f__errorReporter vReporter
+	f__errorReporter DiagnosticReporter
 	f__currentClass  InterfaceElement
 }
 
-func (this *overrideVerifierObj) is_OverrideVerifier()            {}
-func (this *overrideVerifierObj) _errorReporter() vReporter       { return this.f__errorReporter }
-func (this *overrideVerifierObj) _currentClass() InterfaceElement { return this.f__currentClass }
+func (this *overrideVerifierObj) is_OverrideVerifier()               {}
+func (this *overrideVerifierObj) _errorReporter() DiagnosticReporter { return this.f__errorReporter }
+func (this *overrideVerifierObj) _currentClass() InterfaceElement    { return this.f__currentClass }
 func (this *overrideVerifierObj) set_currentClass(v InterfaceElement) {
 	rtAssertMutable(this.self)
 	this.f__currentClass = v
 }
-func init_OverrideVerifier(this *overrideVerifierObj, self OverrideVerifier, errorReporter vReporter) {
+func init_OverrideVerifier(this *overrideVerifierObj, self OverrideVerifier, errorReporter DiagnosticReporter) {
 	this.self = self
 	this.f__errorReporter = errorReporter
 }
 
-func NewOverrideVerifier(errorReporter vReporter) OverrideVerifier {
+func NewOverrideVerifier(errorReporter DiagnosticReporter) OverrideVerifier {
 	o := &overrideVerifierObj{}
 	init_OverrideVerifier(o, o, errorReporter)
 	return o
@@ -91,10 +91,10 @@ func (this *overrideVerifierObj) VisitFunctionDeclaration(node FunctionDeclarati
 		switch tsv := any(element).(type) {
 		case GetterElement:
 			_ = tsv
-			vReport(this.f__errorReporter, OverrideOnNonOverridingGetter.At(node.Name()))
+			LiterateDiagnosticReporter_report(this.f__errorReporter, OverrideOnNonOverridingGetter.At(node.Name()))
 		case SetterElement:
 			_ = tsv
-			vReport(this.f__errorReporter, OverrideOnNonOverridingSetter.At(node.Name()))
+			LiterateDiagnosticReporter_report(this.f__errorReporter, OverrideOnNonOverridingSetter.At(node.Name()))
 		}
 	}
 	node.VisitChildren(this.self)
@@ -106,13 +106,13 @@ func (this *overrideVerifierObj) VisitMethodDeclaration(node MethodDeclaration) 
 		switch tsv := any(element).(type) {
 		case MethodElement:
 			_ = tsv
-			vReport(this.f__errorReporter, OverrideOnNonOverridingMethod.At(node.Name()))
+			LiterateDiagnosticReporter_report(this.f__errorReporter, OverrideOnNonOverridingMethod.At(node.Name()))
 		case GetterElement:
 			_ = tsv
-			vReport(this.f__errorReporter, OverrideOnNonOverridingGetter.At(node.Name()))
+			LiterateDiagnosticReporter_report(this.f__errorReporter, OverrideOnNonOverridingGetter.At(node.Name()))
 		case SetterElement:
 			_ = tsv
-			vReport(this.f__errorReporter, OverrideOnNonOverridingSetter.At(node.Name()))
+			LiterateDiagnosticReporter_report(this.f__errorReporter, OverrideOnNonOverridingSetter.At(node.Name()))
 		}
 	}
 	node.VisitChildren(this.self)
@@ -163,7 +163,7 @@ func (this *overrideVerifierObj) _checkField(fieldElement FieldElement, errorNod
 	if setter != nil && this.self._isOverride(setter) {
 		return
 	}
-	vReport(this.f__errorReporter, OverrideOnNonOverridingField.At(errorNode))
+	LiterateDiagnosticReporter_report(this.f__errorReporter, OverrideOnNonOverridingField.At(errorNode))
 }
 
 func (this *overrideVerifierObj) _isOverride(member ExecutableElement) bool {

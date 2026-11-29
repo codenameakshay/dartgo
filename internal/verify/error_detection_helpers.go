@@ -17,11 +17,11 @@ type ErrorDetectionHelpers interface {
 	CheckForFieldInitializerNotAssignable(initializer ConstructorFieldInitializerImpl, fieldElement InternalFieldElement, isConstConstructor bool, whyNotPromoted func() *rtOrderedMap[SharedTypeView, NonPromotionReason])
 	CheckForUseOfVoidResult(expression ASTExpression) bool
 	CheckIndexExpressionIndex(index ASTExpression, readElement InternalExecutableElement, whyNotPromoted func() *rtOrderedMap[SharedTypeView, NonPromotionReason], writeElement InternalExecutableElement)
-	ComputeWhyNotPromotedMessages(errorEntity SyntacticEntity, whyNotPromoted *rtOrderedMap[SharedTypeView, NonPromotionReason]) []vMessage
+	ComputeWhyNotPromotedMessages(errorEntity SyntacticEntity, whyNotPromoted *rtOrderedMap[SharedTypeView, NonPromotionReason]) []DiagnosticMessage
 	GetImplicitCallMethod(type_ DartType, context DartType, errorNode SyntacticEntity) InternalMethodElement
 	GetVariableElement(expression ASTExpression) VariableElement
 	_checkForArgumentTypeNotAssignableForArgument(argument ASTExpression, promoteParameterToNullable bool, staticParameterType TypeImpl, whyNotPromoted func() *rtOrderedMap[SharedTypeView, NonPromotionReason])
-	vReporter() vReporter
+	DiagnosticReporter() DiagnosticReporter
 	Inheritance() InheritanceManager3
 	StrictCasts() bool
 	TypeSystem() TypeSystemImpl
@@ -83,17 +83,17 @@ func (this *errorDetectionHelpersObj) CheckForAssignableExpressionAtType(express
 		if rtIs[RecordTypeImpl](expectedStaticType) && len(expectedStaticType.(RecordTypeImpl).PositionalFields()) == 1 && !(rtIs[RecordType](actualStaticType)) && rtIs[ParenthesizedExpression](expression) {
 			var field RecordTypePositionalFieldImpl = rtFirst(rtConvSlice[RecordTypePositionalFieldImpl, RecordTypePositionalField](expectedStaticType.(RecordTypeImpl).PositionalFields()))
 			if this.self.TypeSystem().IsAssignableTo(field.Type().(TypeImpl), actualStaticType, this.self.StrictCasts()) {
-				vReport(this.self.DiagnosticReporter(), RecordLiteralOnePositionalNoTrailingCommaByType.At(expression.(ParenthesizedExpression)))
+				LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), RecordLiteralOnePositionalNoTrailingCommaByType.At(expression.(ParenthesizedExpression)))
 				return
 			}
 		}
-		var whyNotPromotedMessages []vMessage = this.self.ComputeWhyNotPromotedMessages(expression, func() *rtOrderedMap[SharedTypeView, NonPromotionReason] {
+		var whyNotPromotedMessages []DiagnosticMessage = this.self.ComputeWhyNotPromotedMessages(expression, func() *rtOrderedMap[SharedTypeView, NonPromotionReason] {
 			if _t598 := whyNotPromoted; _t598 != nil {
 				return _t598()
 			}
 			return nil
 		}())
-		vReport(this.self.DiagnosticReporter(), nonAssignabilityReporter.CreateDiagnostic(actualStaticType, expectedStaticType).WithContextMessages(whyNotPromotedMessages).At(getErrorNode(expression)))
+		LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), nonAssignabilityReporter.CreateDiagnostic(actualStaticType, expectedStaticType).WithContextMessages(whyNotPromotedMessages).At(getErrorNode(expression)))
 	}
 }
 
@@ -107,16 +107,16 @@ func (this *errorDetectionHelpersObj) CheckForFieldInitializerNotAssignable(init
 		}
 		return
 	}
-	var messages []vMessage = this.self.ComputeWhyNotPromotedMessages(expression, func() *rtOrderedMap[SharedTypeView, NonPromotionReason] {
+	var messages []DiagnosticMessage = this.self.ComputeWhyNotPromotedMessages(expression, func() *rtOrderedMap[SharedTypeView, NonPromotionReason] {
 		if _t599 := whyNotPromoted; _t599 != nil {
 			return _t599()
 		}
 		return nil
 	}())
 	if isConstConstructor {
-		vReport(this.self.DiagnosticReporter(), ConstFieldInitializerNotAssignable.WithArguments()(fieldType, staticType).WithContextMessages(messages).At(expression))
+		LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), ConstFieldInitializerNotAssignable.WithArguments()(fieldType, staticType).WithContextMessages(messages).At(expression))
 	} else {
-		vReport(this.self.DiagnosticReporter(), FieldInitializerNotAssignable.WithArguments()(fieldType, staticType).WithContextMessages(messages).At(expression))
+		LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), FieldInitializerNotAssignable.WithArguments()(fieldType, staticType).WithContextMessages(messages).At(expression))
 	}
 }
 
@@ -126,9 +126,9 @@ func (this *errorDetectionHelpersObj) CheckForUseOfVoidResult(expression ASTExpr
 	}
 	if rtIs[MethodInvocation](expression) {
 		var methodName ASTSimpleIdentifier = expression.(MethodInvocation).MethodName()
-		vReport(this.self.DiagnosticReporter(), UseOfVoidResult.At(methodName))
+		LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), UseOfVoidResult.At(methodName))
 	} else {
-		vReport(this.self.DiagnosticReporter(), UseOfVoidResult.At(expression))
+		LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), UseOfVoidResult.At(expression))
 	}
 	return true
 }
@@ -184,7 +184,7 @@ func (this *errorDetectionHelpersObj) _checkForArgumentTypeNotAssignableForArgum
 }
 
 type NonAssignabilityReporter interface {
-	CreateDiagnostic(actualStaticType TypeImpl, expectedStaticType TypeImpl) vLocatable
+	CreateDiagnostic(actualStaticType TypeImpl, expectedStaticType TypeImpl) LocatableDiagnostic
 	is_NonAssignabilityReporter()
 }
 type nonAssignabilityReporterObj struct {
@@ -218,7 +218,7 @@ func NewNonAssignabilityReporterForArgument() NonAssignabilityReporterForArgumen
 	return o
 }
 
-func (this *nonAssignabilityReporterForArgumentObj) CreateDiagnostic(actualStaticType TypeImpl, expectedStaticType TypeImpl) vLocatable {
+func (this *nonAssignabilityReporterForArgumentObj) CreateDiagnostic(actualStaticType TypeImpl, expectedStaticType TypeImpl) LocatableDiagnostic {
 	var additionalInfo []string = []string{}
 	if rtIs[RecordTypeImpl](expectedStaticType) && rtIs[RecordTypeImpl](actualStaticType) {
 		var actualPositionalFields int = len(actualStaticType.(RecordTypeImpl).PositionalFields())
@@ -268,6 +268,6 @@ func NewNonAssignabilityReporterForAssignment() NonAssignabilityReporterForAssig
 	return o
 }
 
-func (this *nonAssignabilityReporterForAssignmentObj) CreateDiagnostic(actualStaticType TypeImpl, expectedStaticType TypeImpl) vLocatable {
+func (this *nonAssignabilityReporterForAssignmentObj) CreateDiagnostic(actualStaticType TypeImpl, expectedStaticType TypeImpl) LocatableDiagnostic {
 	return InvalidAssignment.WithArguments()(actualStaticType, expectedStaticType)
 }

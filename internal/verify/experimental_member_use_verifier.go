@@ -10,25 +10,25 @@ import (
 
 type ExperimentalElementUsageReporter interface {
 	ElementUsageReporter[Rec_]
-	_diagnosticReporter() vReporter
+	_diagnosticReporter() DiagnosticReporter
 	is_ExperimentalElementUsageReporter()
 }
 type experimentalElementUsageReporterObj struct {
 	self                  ExperimentalElementUsageReporter
-	f__diagnosticReporter vReporter
+	f__diagnosticReporter DiagnosticReporter
 }
 
 func (this *experimentalElementUsageReporterObj) is_ExperimentalElementUsageReporter() {}
 func (this *experimentalElementUsageReporterObj) is_ElementUsageReporter()             {}
-func (this *experimentalElementUsageReporterObj) _diagnosticReporter() vReporter {
+func (this *experimentalElementUsageReporterObj) _diagnosticReporter() DiagnosticReporter {
 	return this.f__diagnosticReporter
 }
-func init_ExperimentalElementUsageReporter(this *experimentalElementUsageReporterObj, self ExperimentalElementUsageReporter, diagnosticReporter vReporter) {
+func init_ExperimentalElementUsageReporter(this *experimentalElementUsageReporterObj, self ExperimentalElementUsageReporter, diagnosticReporter DiagnosticReporter) {
 	this.self = self
 	this.f__diagnosticReporter = diagnosticReporter
 }
 
-func NewExperimentalElementUsageReporter(diagnosticReporter vReporter) ExperimentalElementUsageReporter {
+func NewExperimentalElementUsageReporter(diagnosticReporter DiagnosticReporter) ExperimentalElementUsageReporter {
 	o := &experimentalElementUsageReporterObj{}
 	init_ExperimentalElementUsageReporter(o, o, diagnosticReporter)
 	return o
@@ -38,7 +38,7 @@ func (this *experimentalElementUsageReporterObj) Report(errorEntity SyntacticEnt
 	if isInSamePackage {
 		return
 	}
-	vReport(this.f__diagnosticReporter, ExperimentalMemberUse.WithArguments()(displayName).At(errorEntity))
+	LiterateDiagnosticReporter_report(this.f__diagnosticReporter, ExperimentalMemberUse.WithArguments()(displayName).At(errorEntity))
 }
 
 type ExperimentalElementUsageSet interface {

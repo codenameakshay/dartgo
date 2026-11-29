@@ -6,1910 +6,495 @@ package verify
 
 import "github.com/codenameakshay/dartgo/internal/diagnostic"
 
-var _ = diagnostic.Code{}
-
-var AbstractFieldConstructorInitializer = vCode{diagnostic.AbstractFieldConstructorInitializer}
-
-var AbstractFieldInitializer = vCode{diagnostic.AbstractFieldInitializer}
-
-var codeAmbiguousExport = &diagnostic.AmbiguousExport.Code
-
-var AmbiguousExport = vCodeArgs[func(any, string, any) vLocatable]{codeAmbiguousExport, func(firstUri_ any, name_ string, secondUri_ any) vLocatable {
-	return newLocatable(codeAmbiguousExport, name_, firstUri_, secondUri_)
-}}
-
-var codeAmbiguousImport = &diagnostic.AmbiguousImport.Code
-
-var AmbiguousImport = vCodeArgs[func(string, string) vLocatable]{codeAmbiguousImport, func(libraries_ string, name_ string) vLocatable {
-	return newLocatable(codeAmbiguousImport, name_, libraries_)
-}}
-
-var codeArgumentTypeNotAssignable = &diagnostic.ArgumentTypeNotAssignable.Code
-
-var ArgumentTypeNotAssignable = vCodeArgs[func(any, string, any) vLocatable]{codeArgumentTypeNotAssignable, func(actualStaticType_ any, additionalInfo_ string, expectedStaticType_ any) vLocatable {
-	return newLocatable(codeArgumentTypeNotAssignable, actualStaticType_, expectedStaticType_, additionalInfo_)
-}}
-
-var codeArgumentTypeNotAssignableToErrorHandler = &diagnostic.ArgumentTypeNotAssignableToErrorHandler.Code
-
-var ArgumentTypeNotAssignableToErrorHandler = vCodeArgs[func(any, any) vLocatable]{codeArgumentTypeNotAssignableToErrorHandler, func(actualType_ any, expectedType_ any) vLocatable {
-	return newLocatable(codeArgumentTypeNotAssignableToErrorHandler, actualType_, expectedType_)
-}}
-
-var AssertInRedirectingConstructor = vCode{diagnostic.AssertInRedirectingConstructor}
-
-var codeAssignmentOfDoNotStore = &diagnostic.AssignmentOfDoNotStore.Code
-
-var AssignmentOfDoNotStore = vCodeArgs[func(string) vLocatable]{codeAssignmentOfDoNotStore, func(name_ string) vLocatable { return newLocatable(codeAssignmentOfDoNotStore, name_) }}
-
-var AssignmentToConst = vCode{diagnostic.AssignmentToConst}
-
-var codeAssignmentToFinal = &diagnostic.AssignmentToFinal.Code
-
-var AssignmentToFinal = vCodeArgs[func(string) vLocatable]{codeAssignmentToFinal, func(variableName_ string) vLocatable { return newLocatable(codeAssignmentToFinal, variableName_) }}
-
-var codeAssignmentToFinalNoSetter = &diagnostic.AssignmentToFinalNoSetter.Code
-
-var AssignmentToFinalNoSetter = vCodeArgs[func(string, string) vLocatable]{codeAssignmentToFinalNoSetter, func(className_ string, variableName_ string) vLocatable {
-	return newLocatable(codeAssignmentToFinalNoSetter, variableName_, className_)
-}}
-
-var AssignmentToFunction = vCode{diagnostic.AssignmentToFunction}
-
-var AssignmentToMethod = vCode{diagnostic.AssignmentToMethod}
-
-var AssignmentToPrimaryConstructorParameter = vCode{diagnostic.AssignmentToPrimaryConstructorParameter}
-
-var AssignmentToType = vCode{diagnostic.AssignmentToType}
-
-var AugmentationExtendsClauseAlreadyPresent = vCode{diagnostic.AugmentationExtendsClauseAlreadyPresent}
-
-var codeAugmentationFormalParameterModifierExtra = &diagnostic.AugmentationFormalParameterModifierExtra.Code
-
-var AugmentationFormalParameterModifierExtra = vCodeArgs[func(string) vLocatable]{codeAugmentationFormalParameterModifierExtra, func(modifier_ string) vLocatable {
-	return newLocatable(codeAugmentationFormalParameterModifierExtra, modifier_)
-}}
-
-var codeAugmentationFormalParameterModifierMissing = &diagnostic.AugmentationFormalParameterModifierMissing.Code
-
-var AugmentationFormalParameterModifierMissing = vCodeArgs[func(string) vLocatable]{codeAugmentationFormalParameterModifierMissing, func(modifier_ string) vLocatable {
-	return newLocatable(codeAugmentationFormalParameterModifierMissing, modifier_)
-}}
-
-var codeAugmentationFormalParameterTypeMismatch = &diagnostic.AugmentationFormalParameterTypeMismatch.Code
-
-var AugmentationFormalParameterTypeMismatch = vCodeArgs[func(any, any) vLocatable]{codeAugmentationFormalParameterTypeMismatch, func(actualType_ any, expectedType_ any) vLocatable {
-	return newLocatable(codeAugmentationFormalParameterTypeMismatch, expectedType_, actualType_)
-}}
-
-var AugmentationInducedGetterAlreadyComplete = vCode{diagnostic.AugmentationInducedGetterAlreadyComplete}
-
-var codeAugmentationInducedGetterReturnTypeMismatch = &diagnostic.AugmentationInducedGetterReturnTypeMismatch.Code
-
-var AugmentationInducedGetterReturnTypeMismatch = vCodeArgs[func(any, any) vLocatable]{codeAugmentationInducedGetterReturnTypeMismatch, func(actualType_ any, expectedType_ any) vLocatable {
-	return newLocatable(codeAugmentationInducedGetterReturnTypeMismatch, expectedType_, actualType_)
-}}
-
-var AugmentationInducedSetterAlreadyComplete = vCode{diagnostic.AugmentationInducedSetterAlreadyComplete}
-
-var codeAugmentationModifierExtra = &diagnostic.AugmentationModifierExtra.Code
-
-var AugmentationModifierExtra = vCodeArgs[func(string) vLocatable]{codeAugmentationModifierExtra, func(modifier_ string) vLocatable { return newLocatable(codeAugmentationModifierExtra, modifier_) }}
-
-var codeAugmentationModifierMissing = &diagnostic.AugmentationModifierMissing.Code
-
-var AugmentationModifierMissing = vCodeArgs[func(string) vLocatable]{codeAugmentationModifierMissing, func(modifier_ string) vLocatable { return newLocatable(codeAugmentationModifierMissing, modifier_) }}
-
-var codeAugmentationNamedFormalParameterExtra = &diagnostic.AugmentationNamedFormalParameterExtra.Code
-
-var AugmentationNamedFormalParameterExtra = vCodeArgs[func(string) vLocatable]{codeAugmentationNamedFormalParameterExtra, func(name_ string) vLocatable { return newLocatable(codeAugmentationNamedFormalParameterExtra, name_) }}
-
-var codeAugmentationNamedFormalParameterMissing = &diagnostic.AugmentationNamedFormalParameterMissing.Code
-
-var AugmentationNamedFormalParameterMissing = vCodeArgs[func(string) vLocatable]{codeAugmentationNamedFormalParameterMissing, func(name_ string) vLocatable { return newLocatable(codeAugmentationNamedFormalParameterMissing, name_) }}
-
-var codeAugmentationOfDifferentDeclarationKind = &diagnostic.AugmentationOfDifferentDeclarationKind.Code
-
-var AugmentationOfDifferentDeclarationKind = vCodeArgs[func(string, string) vLocatable]{codeAugmentationOfDifferentDeclarationKind, func(augmentationKind_ string, declarationKind_ string) vLocatable {
-	return newLocatable(codeAugmentationOfDifferentDeclarationKind, declarationKind_, augmentationKind_)
-}}
-
-var AugmentationOfMixinApplicationClass = vCode{diagnostic.AugmentationOfMixinApplicationClass}
-
-var codeAugmentationOptionalPositionalFormalParameterCount = &diagnostic.AugmentationOptionalPositionalFormalParameterCount.Code
-
-var AugmentationOptionalPositionalFormalParameterCount = vCodeArgs[func(int, int) vLocatable]{codeAugmentationOptionalPositionalFormalParameterCount, func(actualCount_ int, expectedCount_ int) vLocatable {
-	return newLocatable(codeAugmentationOptionalPositionalFormalParameterCount, actualCount_, expectedCount_)
-}}
-
-var codeAugmentationPositionalFormalParameterName = &diagnostic.AugmentationPositionalFormalParameterName.Code
-
-var AugmentationPositionalFormalParameterName = vCodeArgs[func(string, string) vLocatable]{codeAugmentationPositionalFormalParameterName, func(actualName_ string, expectedName_ string) vLocatable {
-	return newLocatable(codeAugmentationPositionalFormalParameterName, expectedName_, actualName_)
-}}
-
-var codeAugmentationRequiredPositionalFormalParameterCount = &diagnostic.AugmentationRequiredPositionalFormalParameterCount.Code
-
-var AugmentationRequiredPositionalFormalParameterCount = vCodeArgs[func(int, int) vLocatable]{codeAugmentationRequiredPositionalFormalParameterCount, func(actualCount_ int, expectedCount_ int) vLocatable {
-	return newLocatable(codeAugmentationRequiredPositionalFormalParameterCount, actualCount_, expectedCount_)
-}}
-
-var codeAugmentationReturnTypeMismatch = &diagnostic.AugmentationReturnTypeMismatch.Code
-
-var AugmentationReturnTypeMismatch = vCodeArgs[func(any, any) vLocatable]{codeAugmentationReturnTypeMismatch, func(actualType_ any, expectedType_ any) vLocatable {
-	return newLocatable(codeAugmentationReturnTypeMismatch, expectedType_, actualType_)
-}}
-
-var AugmentationTypeParameterBound = vCode{diagnostic.AugmentationTypeParameterBound}
-
-var AugmentationTypeParameterCount = vCode{diagnostic.AugmentationTypeParameterCount}
-
-var AugmentationTypeParameterName = vCode{diagnostic.AugmentationTypeParameterName}
-
-var AugmentationWithoutDeclaration = vCode{diagnostic.AugmentationWithoutDeclaration}
-
-var codeAugmentationWithoutGetterDeclaration = &diagnostic.AugmentationWithoutGetterDeclaration.Code
-
-var AugmentationWithoutGetterDeclaration = vCodeArgs[func(string) vLocatable]{codeAugmentationWithoutGetterDeclaration, func(name_ string) vLocatable { return newLocatable(codeAugmentationWithoutGetterDeclaration, name_) }}
-
-var codeAugmentationWithoutSetterDeclaration = &diagnostic.AugmentationWithoutSetterDeclaration.Code
-
-var AugmentationWithoutSetterDeclaration = vCodeArgs[func(string) vLocatable]{codeAugmentationWithoutSetterDeclaration, func(name_ string) vLocatable { return newLocatable(codeAugmentationWithoutSetterDeclaration, name_) }}
-
-var AugmentsConstantVariable = vCode{diagnostic.AugmentsConstantVariable}
-
-var AwaitInLateLocalVariableInitializer = vCode{diagnostic.AwaitInLateLocalVariableInitializer}
-
-var AwaitOfIncompatibleType = vCode{diagnostic.AwaitOfIncompatibleType}
-
-var codeBaseClassImplementedOutsideOfLibrary = &diagnostic.BaseClassImplementedOutsideOfLibrary.Code
-
-var BaseClassImplementedOutsideOfLibrary = vCodeArgs[func(string) vLocatable]{codeBaseClassImplementedOutsideOfLibrary, func(implementedClassName_ string) vLocatable {
-	return newLocatable(codeBaseClassImplementedOutsideOfLibrary, implementedClassName_)
-}}
-
-var codeBaseMixinImplementedOutsideOfLibrary = &diagnostic.BaseMixinImplementedOutsideOfLibrary.Code
-
-var BaseMixinImplementedOutsideOfLibrary = vCodeArgs[func(string) vLocatable]{codeBaseMixinImplementedOutsideOfLibrary, func(implementedMixinName_ string) vLocatable {
-	return newLocatable(codeBaseMixinImplementedOutsideOfLibrary, implementedMixinName_)
-}}
-
-var BreakLabelOnSwitchMember = vCode{diagnostic.BreakLabelOnSwitchMember}
-
-var codeBuiltInIdentifierAsExtensionName = &diagnostic.BuiltInIdentifierAsExtensionName.Code
-
-var BuiltInIdentifierAsExtensionName = vCodeArgs[func(string) vLocatable]{codeBuiltInIdentifierAsExtensionName, func(name_ string) vLocatable { return newLocatable(codeBuiltInIdentifierAsExtensionName, name_) }}
-
-var codeBuiltInIdentifierAsExtensionTypeName = &diagnostic.BuiltInIdentifierAsExtensionTypeName.Code
-
-var BuiltInIdentifierAsExtensionTypeName = vCodeArgs[func(string) vLocatable]{codeBuiltInIdentifierAsExtensionTypeName, func(name_ string) vLocatable { return newLocatable(codeBuiltInIdentifierAsExtensionTypeName, name_) }}
-
-var codeBuiltInIdentifierAsPrefixName = &diagnostic.BuiltInIdentifierAsPrefixName.Code
-
-var BuiltInIdentifierAsPrefixName = vCodeArgs[func(string) vLocatable]{codeBuiltInIdentifierAsPrefixName, func(name_ string) vLocatable { return newLocatable(codeBuiltInIdentifierAsPrefixName, name_) }}
-
-var codeBuiltInIdentifierAsTypedefName = &diagnostic.BuiltInIdentifierAsTypedefName.Code
-
-var BuiltInIdentifierAsTypedefName = vCodeArgs[func(string) vLocatable]{codeBuiltInIdentifierAsTypedefName, func(name_ string) vLocatable { return newLocatable(codeBuiltInIdentifierAsTypedefName, name_) }}
-
-var codeBuiltInIdentifierAsTypeName = &diagnostic.BuiltInIdentifierAsTypeName.Code
-
-var BuiltInIdentifierAsTypeName = vCodeArgs[func(string) vLocatable]{codeBuiltInIdentifierAsTypeName, func(name_ string) vLocatable { return newLocatable(codeBuiltInIdentifierAsTypeName, name_) }}
-
-var codeBuiltInIdentifierAsTypeParameterName = &diagnostic.BuiltInIdentifierAsTypeParameterName.Code
-
-var BuiltInIdentifierAsTypeParameterName = vCodeArgs[func(string) vLocatable]{codeBuiltInIdentifierAsTypeParameterName, func(name_ string) vLocatable { return newLocatable(codeBuiltInIdentifierAsTypeParameterName, name_) }}
-
-var CastFromNullAlwaysFails = vCode{diagnostic.CastFromNullAlwaysFails}
-
-var codeClassUsedAsMixin = &diagnostic.ClassUsedAsMixin.Code
-
-var ClassUsedAsMixin = vCodeArgs[func(string) vLocatable]{codeClassUsedAsMixin, func(name_ string) vLocatable { return newLocatable(codeClassUsedAsMixin, name_) }}
-
-var codeClassUsedAsMixinDeclaresGenerativeConstructor = &diagnostic.ClassUsedAsMixinDeclaresGenerativeConstructor.Code
-
-var ClassUsedAsMixinDeclaresGenerativeConstructor = vCodeArgs[func(string) vLocatable]{codeClassUsedAsMixinDeclaresGenerativeConstructor, func(className_ string) vLocatable {
-	return newLocatable(codeClassUsedAsMixinDeclaresGenerativeConstructor, className_)
-}}
-
-var ConcreteClassHasEnumSuperinterface = vCode{diagnostic.ConcreteClassHasEnumSuperinterface}
-
-var codeConcreteClassWithAbstractMember = &diagnostic.ConcreteClassWithAbstractMember.Code
-
-var ConcreteClassWithAbstractMember = vCodeArgs[func(string, string) vLocatable]{codeConcreteClassWithAbstractMember, func(enclosingClass_ string, methodName_ string) vLocatable {
-	return newLocatable(codeConcreteClassWithAbstractMember, methodName_, enclosingClass_)
-}}
-
-var codeConflictingConstructorAndStaticField = &diagnostic.ConflictingConstructorAndStaticField.Code
-
-var ConflictingConstructorAndStaticField = vCodeArgs[func(string) vLocatable]{codeConflictingConstructorAndStaticField, func(name_ string) vLocatable { return newLocatable(codeConflictingConstructorAndStaticField, name_) }}
-
-var codeConflictingConstructorAndStaticGetter = &diagnostic.ConflictingConstructorAndStaticGetter.Code
-
-var ConflictingConstructorAndStaticGetter = vCodeArgs[func(string) vLocatable]{codeConflictingConstructorAndStaticGetter, func(name_ string) vLocatable { return newLocatable(codeConflictingConstructorAndStaticGetter, name_) }}
-
-var codeConflictingConstructorAndStaticMethod = &diagnostic.ConflictingConstructorAndStaticMethod.Code
-
-var ConflictingConstructorAndStaticMethod = vCodeArgs[func(string) vLocatable]{codeConflictingConstructorAndStaticMethod, func(name_ string) vLocatable { return newLocatable(codeConflictingConstructorAndStaticMethod, name_) }}
-
-var codeConflictingConstructorAndStaticSetter = &diagnostic.ConflictingConstructorAndStaticSetter.Code
-
-var ConflictingConstructorAndStaticSetter = vCodeArgs[func(string) vLocatable]{codeConflictingConstructorAndStaticSetter, func(name_ string) vLocatable { return newLocatable(codeConflictingConstructorAndStaticSetter, name_) }}
-
-var codeConflictingFieldAndMethod = &diagnostic.ConflictingFieldAndMethod.Code
-
-var ConflictingFieldAndMethod = vCodeArgs[func(string, string, string) vLocatable]{codeConflictingFieldAndMethod, func(className_ string, conflictingClassName_ string, fieldName_ string) vLocatable {
-	return newLocatable(codeConflictingFieldAndMethod, className_, fieldName_, conflictingClassName_)
-}}
-
-var codeConflictingGenericInterfaces = &diagnostic.ConflictingGenericInterfaces.Code
-
-var ConflictingGenericInterfaces = vCodeArgs[func(string, string, string, string) vLocatable]{codeConflictingGenericInterfaces, func(element_ string, kind_ string, type1_ string, type2_ string) vLocatable {
-	return newLocatable(codeConflictingGenericInterfaces, kind_, element_, type1_, type2_)
-}}
-
-var codeConflictingInheritedMethodAndSetter = &diagnostic.ConflictingInheritedMethodAndSetter.Code
-
-var ConflictingInheritedMethodAndSetter = vCodeArgs[func(string, string, string) vLocatable]{codeConflictingInheritedMethodAndSetter, func(enclosingElementKind_ string, enclosingElementName_ string, memberName_ string) vLocatable {
-	return newLocatable(codeConflictingInheritedMethodAndSetter, enclosingElementKind_, enclosingElementName_, memberName_)
-}}
-
-var codeConflictingMethodAndField = &diagnostic.ConflictingMethodAndField.Code
-
-var ConflictingMethodAndField = vCodeArgs[func(string, string, string) vLocatable]{codeConflictingMethodAndField, func(className_ string, conflictingClassName_ string, methodName_ string) vLocatable {
-	return newLocatable(codeConflictingMethodAndField, className_, methodName_, conflictingClassName_)
-}}
-
-var codeConflictingStaticAndInstance = &diagnostic.ConflictingStaticAndInstance.Code
-
-var ConflictingStaticAndInstance = vCodeArgs[func(string, string, string) vLocatable]{codeConflictingStaticAndInstance, func(className_ string, conflictingClassName_ string, memberName_ string) vLocatable {
-	return newLocatable(codeConflictingStaticAndInstance, className_, memberName_, conflictingClassName_)
-}}
-
-var codeConflictingTypeVariableAndClass = &diagnostic.ConflictingTypeVariableAndClass.Code
-
-var ConflictingTypeVariableAndClass = vCodeArgs[func(string) vLocatable]{codeConflictingTypeVariableAndClass, func(typeParameterName_ string) vLocatable {
-	return newLocatable(codeConflictingTypeVariableAndClass, typeParameterName_)
-}}
-
-var codeConflictingTypeVariableAndEnum = &diagnostic.ConflictingTypeVariableAndEnum.Code
-
-var ConflictingTypeVariableAndEnum = vCodeArgs[func(string) vLocatable]{codeConflictingTypeVariableAndEnum, func(typeParameterName_ string) vLocatable {
-	return newLocatable(codeConflictingTypeVariableAndEnum, typeParameterName_)
-}}
-
-var codeConflictingTypeVariableAndExtension = &diagnostic.ConflictingTypeVariableAndExtension.Code
-
-var ConflictingTypeVariableAndExtension = vCodeArgs[func(string) vLocatable]{codeConflictingTypeVariableAndExtension, func(typeParameterName_ string) vLocatable {
-	return newLocatable(codeConflictingTypeVariableAndExtension, typeParameterName_)
-}}
-
-var codeConflictingTypeVariableAndExtensionType = &diagnostic.ConflictingTypeVariableAndExtensionType.Code
-
-var ConflictingTypeVariableAndExtensionType = vCodeArgs[func(string) vLocatable]{codeConflictingTypeVariableAndExtensionType, func(typeParameterName_ string) vLocatable {
-	return newLocatable(codeConflictingTypeVariableAndExtensionType, typeParameterName_)
-}}
-
-var codeConflictingTypeVariableAndMemberClass = &diagnostic.ConflictingTypeVariableAndMemberClass.Code
-
-var ConflictingTypeVariableAndMemberClass = vCodeArgs[func(string) vLocatable]{codeConflictingTypeVariableAndMemberClass, func(typeParameterName_ string) vLocatable {
-	return newLocatable(codeConflictingTypeVariableAndMemberClass, typeParameterName_)
-}}
-
-var codeConflictingTypeVariableAndMemberEnum = &diagnostic.ConflictingTypeVariableAndMemberEnum.Code
-
-var ConflictingTypeVariableAndMemberEnum = vCodeArgs[func(string) vLocatable]{codeConflictingTypeVariableAndMemberEnum, func(typeParameterName_ string) vLocatable {
-	return newLocatable(codeConflictingTypeVariableAndMemberEnum, typeParameterName_)
-}}
-
-var codeConflictingTypeVariableAndMemberExtension = &diagnostic.ConflictingTypeVariableAndMemberExtension.Code
-
-var ConflictingTypeVariableAndMemberExtension = vCodeArgs[func(string) vLocatable]{codeConflictingTypeVariableAndMemberExtension, func(typeParameterName_ string) vLocatable {
-	return newLocatable(codeConflictingTypeVariableAndMemberExtension, typeParameterName_)
-}}
-
-var codeConflictingTypeVariableAndMemberExtensionType = &diagnostic.ConflictingTypeVariableAndMemberExtensionType.Code
-
-var ConflictingTypeVariableAndMemberExtensionType = vCodeArgs[func(string) vLocatable]{codeConflictingTypeVariableAndMemberExtensionType, func(typeParameterName_ string) vLocatable {
-	return newLocatable(codeConflictingTypeVariableAndMemberExtensionType, typeParameterName_)
-}}
-
-var codeConflictingTypeVariableAndMemberMixin = &diagnostic.ConflictingTypeVariableAndMemberMixin.Code
-
-var ConflictingTypeVariableAndMemberMixin = vCodeArgs[func(string) vLocatable]{codeConflictingTypeVariableAndMemberMixin, func(typeParameterName_ string) vLocatable {
-	return newLocatable(codeConflictingTypeVariableAndMemberMixin, typeParameterName_)
-}}
-
-var codeConflictingTypeVariableAndMixin = &diagnostic.ConflictingTypeVariableAndMixin.Code
-
-var ConflictingTypeVariableAndMixin = vCodeArgs[func(string) vLocatable]{codeConflictingTypeVariableAndMixin, func(typeParameterName_ string) vLocatable {
-	return newLocatable(codeConflictingTypeVariableAndMixin, typeParameterName_)
-}}
-
-var ConstantVariableAugmentation = vCode{diagnostic.ConstantVariableAugmentation}
-
-var ConstConstructorThrowsException = vCode{diagnostic.ConstConstructorThrowsException}
-
-var ConstConstructorWithBody = vCode{diagnostic.ConstConstructorWithBody}
-
-var codeConstConstructorWithMixinWithField = &diagnostic.ConstConstructorWithMixinWithField.Code
-
-var ConstConstructorWithMixinWithField = vCodeArgs[func(string) vLocatable]{codeConstConstructorWithMixinWithField, func(fieldName_ string) vLocatable {
-	return newLocatable(codeConstConstructorWithMixinWithField, fieldName_)
-}}
-
-var codeConstConstructorWithMixinWithFields = &diagnostic.ConstConstructorWithMixinWithFields.Code
-
-var ConstConstructorWithMixinWithFields = vCodeArgs[func(string) vLocatable]{codeConstConstructorWithMixinWithFields, func(fieldNames_ string) vLocatable {
-	return newLocatable(codeConstConstructorWithMixinWithFields, fieldNames_)
-}}
-
-var codeConstConstructorWithNonConstSuper = &diagnostic.ConstConstructorWithNonConstSuper.Code
-
-var ConstConstructorWithNonConstSuper = vCodeArgs[func(string) vLocatable]{codeConstConstructorWithNonConstSuper, func(superclassName_ string) vLocatable {
-	return newLocatable(codeConstConstructorWithNonConstSuper, superclassName_)
-}}
-
-var ConstConstructorWithNonFinalField = vCode{diagnostic.ConstConstructorWithNonFinalField}
-
-var ConstDeferredClass = vCode{diagnostic.ConstDeferredClass}
-
-var ConstFactory = vCode{diagnostic.ConstFactory}
-
-var codeConstFieldInitializerNotAssignable = &diagnostic.ConstFieldInitializerNotAssignable.Code
-
-var ConstFieldInitializerNotAssignable = vCodeArgs[func(any, any) vLocatable]{codeConstFieldInitializerNotAssignable, func(fieldType_ any, initializerExpressionType_ any) vLocatable {
-	return newLocatable(codeConstFieldInitializerNotAssignable, initializerExpressionType_, fieldType_)
-}}
-
-var ConstInstanceField = vCode{diagnostic.ConstInstanceField}
-
-var codeConstNotInitialized = &diagnostic.ConstNotInitialized.Code
-
-var ConstNotInitialized = vCodeArgs[func(string) vLocatable]{codeConstNotInitialized, func(name_ string) vLocatable { return newLocatable(codeConstNotInitialized, name_) }}
-
-var ConstPrimaryConstructorWithBlockBody = vCode{diagnostic.ConstPrimaryConstructorWithBlockBody}
-
-var ConstPrimaryConstructorWithExpressionBody = vCode{diagnostic.ConstPrimaryConstructorWithExpressionBody}
-
-var ConstructorAlreadyComplete = vCode{diagnostic.ConstructorAlreadyComplete}
-
-var ConstWithNonConst = vCode{diagnostic.ConstWithNonConst}
-
-var codeConstWithUndefinedConstructor = &diagnostic.ConstWithUndefinedConstructor.Code
-
-var ConstWithUndefinedConstructor = vCodeArgs[func(string, string) vLocatable]{codeConstWithUndefinedConstructor, func(className_ string, constructorName_ string) vLocatable {
-	return newLocatable(codeConstWithUndefinedConstructor, className_, constructorName_)
-}}
-
-var codeConstWithUndefinedConstructorDefault = &diagnostic.ConstWithUndefinedConstructorDefault.Code
-
-var ConstWithUndefinedConstructorDefault = vCodeArgs[func(string) vLocatable]{codeConstWithUndefinedConstructorDefault, func(className_ string) vLocatable {
-	return newLocatable(codeConstWithUndefinedConstructorDefault, className_)
-}}
-
-var DeadCode = vCode{diagnostic.DeadCode}
-
-var DeadCodeCatchFollowingCatch = vCode{diagnostic.DeadCodeCatchFollowingCatch}
-
-var DeadCodeLateWildcardVariableInitializer = vCode{diagnostic.DeadCodeLateWildcardVariableInitializer}
-
-var codeDeadCodeOnCatchSubtype = &diagnostic.DeadCodeOnCatchSubtype.Code
-
-var DeadCodeOnCatchSubtype = vCodeArgs[func(any, any) vLocatable]{codeDeadCodeOnCatchSubtype, func(subtype_ any, supertype_ any) vLocatable {
-	return newLocatable(codeDeadCodeOnCatchSubtype, subtype_, supertype_)
-}}
-
-var DeadNullAwareExpression = vCode{diagnostic.DeadNullAwareExpression}
-
-var DefaultValueAlreadySpecifiedInAugmentationChain = vCode{diagnostic.DefaultValueAlreadySpecifiedInAugmentationChain}
-
-var DefaultValueInRedirectingFactoryConstructor = vCode{diagnostic.DefaultValueInRedirectingFactoryConstructor}
-
-var DefaultValueOnRequiredParameter = vCode{diagnostic.DefaultValueOnRequiredParameter}
-
-var DeferredImportOfExtension = vCode{diagnostic.DeferredImportOfExtension}
-
-var DeprecatedColonForDefaultValue = vCode{diagnostic.DeprecatedColonForDefaultValue}
-
-var codeDeprecatedExtend = &diagnostic.DeprecatedExtend.Code
-
-var DeprecatedExtend = vCodeArgs[func(string) vLocatable]{codeDeprecatedExtend, func(typeName_ string) vLocatable { return newLocatable(codeDeprecatedExtend, typeName_) }}
-
-var DeprecatedExtendsFunction = vCode{diagnostic.DeprecatedExtendsFunction}
-
-var DeprecatedFactoryMethod = vCode{diagnostic.DeprecatedFactoryMethod}
-
-var codeDeprecatedImplement = &diagnostic.DeprecatedImplement.Code
-
-var DeprecatedImplement = vCodeArgs[func(string) vLocatable]{codeDeprecatedImplement, func(typeName_ string) vLocatable { return newLocatable(codeDeprecatedImplement, typeName_) }}
-
-var DeprecatedImplementsFunction = vCode{diagnostic.DeprecatedImplementsFunction}
-
-var codeDeprecatedInstantiate = &diagnostic.DeprecatedInstantiate.Code
-
-var DeprecatedInstantiate = vCodeArgs[func(string) vLocatable]{codeDeprecatedInstantiate, func(typeName_ string) vLocatable { return newLocatable(codeDeprecatedInstantiate, typeName_) }}
-
-var codeDeprecatedMemberUse = &diagnostic.DeprecatedMemberUse.Code
-
-var DeprecatedMemberUse = vCodeArgs[func(string) vLocatable]{codeDeprecatedMemberUse, func(name_ string) vLocatable { return newLocatable(codeDeprecatedMemberUse, name_) }}
-
-var codeDeprecatedMemberUseWithMessage = &diagnostic.DeprecatedMemberUseWithMessage.Code
-
-var DeprecatedMemberUseWithMessage = vCodeArgs[func(string, string) vLocatable]{codeDeprecatedMemberUseWithMessage, func(details_ string, name_ string) vLocatable {
-	return newLocatable(codeDeprecatedMemberUseWithMessage, name_, details_)
-}}
-
-var codeDeprecatedMixin = &diagnostic.DeprecatedMixin.Code
-
-var DeprecatedMixin = vCodeArgs[func(string) vLocatable]{codeDeprecatedMixin, func(typeName_ string) vLocatable { return newLocatable(codeDeprecatedMixin, typeName_) }}
-
-var DeprecatedMixinFunction = vCode{diagnostic.DeprecatedMixinFunction}
-
-var DeprecatedNewInCommentReference = vCode{diagnostic.DeprecatedNewInCommentReference}
-
-var codeDeprecatedOptional = &diagnostic.DeprecatedOptional.Code
-
-var DeprecatedOptional = vCodeArgs[func(string) vLocatable]{codeDeprecatedOptional, func(parameterName_ string) vLocatable { return newLocatable(codeDeprecatedOptional, parameterName_) }}
-
-var codeDeprecatedSubclass = &diagnostic.DeprecatedSubclass.Code
-
-var DeprecatedSubclass = vCodeArgs[func(string) vLocatable]{codeDeprecatedSubclass, func(typeName_ string) vLocatable { return newLocatable(codeDeprecatedSubclass, typeName_) }}
-
-var codeDocDirectiveArgumentWrongFormat = &diagnostic.DocDirectiveArgumentWrongFormat.Code
-
-var DocDirectiveArgumentWrongFormat = vCodeArgs[func(string, string) vLocatable]{codeDocDirectiveArgumentWrongFormat, func(argumentName_ string, expectedFormat_ string) vLocatable {
-	return newLocatable(codeDocDirectiveArgumentWrongFormat, argumentName_, expectedFormat_)
-}}
-
-var codeDocDirectiveHasExtraArguments = &diagnostic.DocDirectiveHasExtraArguments.Code
-
-var DocDirectiveHasExtraArguments = vCodeArgs[func(int, string, int) vLocatable]{codeDocDirectiveHasExtraArguments, func(actualCount_ int, directive_ string, expectedCount_ int) vLocatable {
-	return newLocatable(codeDocDirectiveHasExtraArguments, directive_, actualCount_, expectedCount_)
-}}
-
-var codeDocDirectiveHasUnexpectedNamedArgument = &diagnostic.DocDirectiveHasUnexpectedNamedArgument.Code
-
-var DocDirectiveHasUnexpectedNamedArgument = vCodeArgs[func(string, string) vLocatable]{codeDocDirectiveHasUnexpectedNamedArgument, func(argumentName_ string, directive_ string) vLocatable {
-	return newLocatable(codeDocDirectiveHasUnexpectedNamedArgument, directive_, argumentName_)
-}}
-
-var codeDocDirectiveMissingOneArgument = &diagnostic.DocDirectiveMissingOneArgument.Code
-
-var DocDirectiveMissingOneArgument = vCodeArgs[func(string, string) vLocatable]{codeDocDirectiveMissingOneArgument, func(argumentName_ string, directive_ string) vLocatable {
-	return newLocatable(codeDocDirectiveMissingOneArgument, directive_, argumentName_)
-}}
-
-var codeDocDirectiveMissingThreeArguments = &diagnostic.DocDirectiveMissingThreeArguments.Code
-
-var DocDirectiveMissingThreeArguments = vCodeArgs[func(string, string, string, string) vLocatable]{codeDocDirectiveMissingThreeArguments, func(argument1_ string, argument2_ string, argument3_ string, directive_ string) vLocatable {
-	return newLocatable(codeDocDirectiveMissingThreeArguments, directive_, argument1_, argument2_, argument3_)
-}}
-
-var codeDocDirectiveMissingTwoArguments = &diagnostic.DocDirectiveMissingTwoArguments.Code
-
-var DocDirectiveMissingTwoArguments = vCodeArgs[func(string, string, string) vLocatable]{codeDocDirectiveMissingTwoArguments, func(argument1_ string, argument2_ string, directive_ string) vLocatable {
-	return newLocatable(codeDocDirectiveMissingTwoArguments, directive_, argument1_, argument2_)
-}}
-
-var DocImportCannotBeDeferred = vCode{diagnostic.DocImportCannotBeDeferred}
-
-var DocImportCannotHaveCombinators = vCode{diagnostic.DocImportCannotHaveCombinators}
-
-var DocImportCannotHaveConfigurations = vCode{diagnostic.DocImportCannotHaveConfigurations}
-
-var DocImportCannotHavePrefix = vCode{diagnostic.DocImportCannotHavePrefix}
-
-var DuplicateConstructorDefault = vCode{diagnostic.DuplicateConstructorDefault}
-
-var codeDuplicateConstructorName = &diagnostic.DuplicateConstructorName.Code
-
-var DuplicateConstructorName = vCodeArgs[func(string) vLocatable]{codeDuplicateConstructorName, func(name_ string) vLocatable { return newLocatable(codeDuplicateConstructorName, name_) }}
-
-var codeDuplicateDefinition = &diagnostic.DuplicateDefinition.Code
-
-var DuplicateDefinition = vCodeArgs[func(string) vLocatable]{codeDuplicateDefinition, func(name_ string) vLocatable { return newLocatable(codeDuplicateDefinition, name_) }}
-
-var DuplicateExport = vCode{diagnostic.DuplicateExport}
-
-var codeDuplicateFieldFormalParameter = &diagnostic.DuplicateFieldFormalParameter.Code
-
-var DuplicateFieldFormalParameter = vCodeArgs[func(string) vLocatable]{codeDuplicateFieldFormalParameter, func(name_ string) vLocatable { return newLocatable(codeDuplicateFieldFormalParameter, name_) }}
-
-var codeDuplicateFieldName = &diagnostic.DuplicateFieldName.Code
-
-var DuplicateFieldName = vCodeArgs[func(string) vLocatable]{codeDuplicateFieldName, func(name_ string) vLocatable { return newLocatable(codeDuplicateFieldName, name_) }}
-
-var DuplicateHiddenName = vCode{diagnostic.DuplicateHiddenName}
-
-var DuplicateImport = vCode{diagnostic.DuplicateImport}
-
-var codeDuplicatePatternAssignmentVariable = &diagnostic.DuplicatePatternAssignmentVariable.Code
-
-var DuplicatePatternAssignmentVariable = vCodeArgs[func(string) vLocatable]{codeDuplicatePatternAssignmentVariable, func(name_ string) vLocatable { return newLocatable(codeDuplicatePatternAssignmentVariable, name_) }}
-
-var codeDuplicatePatternField = &diagnostic.DuplicatePatternField.Code
-
-var DuplicatePatternField = vCodeArgs[func(string) vLocatable]{codeDuplicatePatternField, func(name_ string) vLocatable { return newLocatable(codeDuplicatePatternField, name_) }}
-
-var DuplicateRestElementInPattern = vCode{diagnostic.DuplicateRestElementInPattern}
-
-var DuplicateShownName = vCode{diagnostic.DuplicateShownName}
-
-var EnumConstantSameNameAsEnclosing = vCode{diagnostic.EnumConstantSameNameAsEnclosing}
-
-var EnumInstantiatedToBoundsIsNotWellBounded = vCode{diagnostic.EnumInstantiatedToBoundsIsNotWellBounded}
-
-var EnumMixinWithInstanceVariable = vCode{diagnostic.EnumMixinWithInstanceVariable}
-
-var codeEnumWithAbstractMember = &diagnostic.EnumWithAbstractMember.Code
-
-var EnumWithAbstractMember = vCodeArgs[func(string, string) vLocatable]{codeEnumWithAbstractMember, func(enclosingClass_ string, methodName_ string) vLocatable {
-	return newLocatable(codeEnumWithAbstractMember, methodName_, enclosingClass_)
-}}
-
-var EnumWithNameValues = vCode{diagnostic.EnumWithNameValues}
-
-var EnumWithoutConstants = vCode{diagnostic.EnumWithoutConstants}
-
-var EqualElementsInConstSet = vCode{diagnostic.EqualElementsInConstSet}
-
-var EqualElementsInSet = vCode{diagnostic.EqualElementsInSet}
-
-var EqualKeysInConstMap = vCode{diagnostic.EqualKeysInConstMap}
-
-var EqualKeysInMap = vCode{diagnostic.EqualKeysInMap}
-
-var EqualKeysInMapPattern = vCode{diagnostic.EqualKeysInMapPattern}
-
-var codeExpectedOneListTypeArguments = &diagnostic.ExpectedOneListTypeArguments.Code
-
-var ExpectedOneListTypeArguments = vCodeArgs[func(int) vLocatable]{codeExpectedOneListTypeArguments, func(count_ int) vLocatable { return newLocatable(codeExpectedOneListTypeArguments, count_) }}
-
-var codeExpectedOneSetTypeArguments = &diagnostic.ExpectedOneSetTypeArguments.Code
-
-var ExpectedOneSetTypeArguments = vCodeArgs[func(int) vLocatable]{codeExpectedOneSetTypeArguments, func(count_ int) vLocatable { return newLocatable(codeExpectedOneSetTypeArguments, count_) }}
-
-var ExpectedRepresentationField = vCode{diagnostic.ExpectedRepresentationField}
-
-var ExpectedRepresentationType = vCode{diagnostic.ExpectedRepresentationType}
-
-var codeExpectedTwoMapTypeArguments = &diagnostic.ExpectedTwoMapTypeArguments.Code
-
-var ExpectedTwoMapTypeArguments = vCodeArgs[func(int) vLocatable]{codeExpectedTwoMapTypeArguments, func(count_ int) vLocatable { return newLocatable(codeExpectedTwoMapTypeArguments, count_) }}
-
-var codeExperimentalMemberUse = &diagnostic.ExperimentalMemberUse.Code
-
-var ExperimentalMemberUse = vCodeArgs[func(string) vLocatable]{codeExperimentalMemberUse, func(member_ string) vLocatable { return newLocatable(codeExperimentalMemberUse, member_) }}
-
-var codeExperimentNotEnabled = &diagnostic.ExperimentNotEnabled.Code
-
-var ExperimentNotEnabled = vCodeArgs[func(string, string) vLocatable]{codeExperimentNotEnabled, func(enabledVersion_ string, featureName_ string) vLocatable {
-	return newLocatable(codeExperimentNotEnabled, featureName_, enabledVersion_)
-}}
-
-var codeExperimentNotEnabledOffByDefault = &diagnostic.ExperimentNotEnabledOffByDefault.Code
-
-var ExperimentNotEnabledOffByDefault = vCodeArgs[func(string) vLocatable]{codeExperimentNotEnabledOffByDefault, func(featureName_ string) vLocatable {
-	return newLocatable(codeExperimentNotEnabledOffByDefault, featureName_)
-}}
-
-var codeExportInternalLibrary = &diagnostic.ExportInternalLibrary.Code
-
-var ExportInternalLibrary = vCodeArgs[func(string) vLocatable]{codeExportInternalLibrary, func(uri_ string) vLocatable { return newLocatable(codeExportInternalLibrary, uri_) }}
-
-var ExpressionInMap = vCode{diagnostic.ExpressionInMap}
-
-var ExtendsDeferredClass = vCode{diagnostic.ExtendsDeferredClass}
-
-var codeExtendsDisallowedClass = &diagnostic.ExtendsDisallowedClass.Code
-
-var ExtendsDisallowedClass = vCodeArgs[func(any) vLocatable]{codeExtendsDisallowedClass, func(disallowedType_ any) vLocatable { return newLocatable(codeExtendsDisallowedClass, disallowedType_) }}
-
-var codeExtensionConflictingStaticAndInstance = &diagnostic.ExtensionConflictingStaticAndInstance.Code
-
-var ExtensionConflictingStaticAndInstance = vCodeArgs[func(string) vLocatable]{codeExtensionConflictingStaticAndInstance, func(name_ string) vLocatable { return newLocatable(codeExtensionConflictingStaticAndInstance, name_) }}
-
-var ExtensionDeclaresAbstractMember = vCode{diagnostic.ExtensionDeclaresAbstractMember}
-
-var ExtensionDeclaresInstanceField = vCode{diagnostic.ExtensionDeclaresInstanceField}
-
-var ExtensionDeclaresMemberOfObject = vCode{diagnostic.ExtensionDeclaresMemberOfObject}
-
-var ExtensionTypeConstructorWithSuperFormalParameter = vCode{diagnostic.ExtensionTypeConstructorWithSuperFormalParameter}
-
-var ExtensionTypeConstructorWithSuperInvocation = vCode{diagnostic.ExtensionTypeConstructorWithSuperInvocation}
-
-var ExtensionTypeDeclaresInstanceField = vCode{diagnostic.ExtensionTypeDeclaresInstanceField}
-
-var ExtensionTypeDeclaresMemberOfObject = vCode{diagnostic.ExtensionTypeDeclaresMemberOfObject}
-
-var ExtensionTypeImplementsItself = vCode{diagnostic.ExtensionTypeImplementsItself}
-
-var codeExtensionTypeInheritedMemberConflict = &diagnostic.ExtensionTypeInheritedMemberConflict.Code
-
-var ExtensionTypeInheritedMemberConflict = vCodeArgs[func(string, string) vLocatable]{codeExtensionTypeInheritedMemberConflict, func(extensionTypeName_ string, memberName_ string) vLocatable {
-	return newLocatable(codeExtensionTypeInheritedMemberConflict, extensionTypeName_, memberName_)
-}}
-
-var ExtensionTypeRepresentationDependsOnItself = vCode{diagnostic.ExtensionTypeRepresentationDependsOnItself}
-
-var ExtensionTypeRepresentationTypeBottom = vCode{diagnostic.ExtensionTypeRepresentationTypeBottom}
-
-var codeExtensionTypeWithAbstractMember = &diagnostic.ExtensionTypeWithAbstractMember.Code
-
-var ExtensionTypeWithAbstractMember = vCodeArgs[func(string, string) vLocatable]{codeExtensionTypeWithAbstractMember, func(extensionTypeName_ string, methodName_ string) vLocatable {
-	return newLocatable(codeExtensionTypeWithAbstractMember, methodName_, extensionTypeName_)
-}}
-
-var ExternalFactoryWithBody = vCode{diagnostic.ExternalFactoryWithBody}
-
-var ExternalFieldConstructorInitializer = vCode{diagnostic.ExternalFieldConstructorInitializer}
-
-var ExternalFieldInitializer = vCode{diagnostic.ExternalFieldInitializer}
-
-var ExternalMethodWithBody = vCode{diagnostic.ExternalMethodWithBody}
-
-var ExternalVariableInitializer = vCode{diagnostic.ExternalVariableInitializer}
-
-var codeFactoryNotCompleteAfterAugmentations = &diagnostic.FactoryNotCompleteAfterAugmentations.Code
-
-var FactoryNotCompleteAfterAugmentations = vCodeArgs[func(string) vLocatable]{codeFactoryNotCompleteAfterAugmentations, func(name_ string) vLocatable { return newLocatable(codeFactoryNotCompleteAfterAugmentations, name_) }}
-
-var FactoryWithoutBody = vCode{diagnostic.FactoryWithoutBody}
-
-var codeFieldInitializedByMultipleInitializers = &diagnostic.FieldInitializedByMultipleInitializers.Code
-
-var FieldInitializedByMultipleInitializers = vCodeArgs[func(string) vLocatable]{codeFieldInitializedByMultipleInitializers, func(name_ string) vLocatable { return newLocatable(codeFieldInitializedByMultipleInitializers, name_) }}
-
-var FieldInitializedInDeclarationAndInitializerOfPrimaryConstructor = vCode{diagnostic.FieldInitializedInDeclarationAndInitializerOfPrimaryConstructor}
-
-var FieldInitializedInDeclarationAndParameterOfPrimaryConstructor = vCode{diagnostic.FieldInitializedInDeclarationAndParameterOfPrimaryConstructor}
-
-var FieldInitializedInInitializerAndDeclaration = vCode{diagnostic.FieldInitializedInInitializerAndDeclaration}
-
-var FieldInitializedInParameterAndInitializer = vCode{diagnostic.FieldInitializedInParameterAndInitializer}
-
-var FieldInitializerFactoryConstructor = vCode{diagnostic.FieldInitializerFactoryConstructor}
-
-var codeFieldInitializerNotAssignable = &diagnostic.FieldInitializerNotAssignable.Code
-
-var FieldInitializerNotAssignable = vCodeArgs[func(any, any) vLocatable]{codeFieldInitializerNotAssignable, func(fieldType_ any, initializerExpressionType_ any) vLocatable {
-	return newLocatable(codeFieldInitializerNotAssignable, initializerExpressionType_, fieldType_)
-}}
-
-var FieldInitializerOutsideConstructor = vCode{diagnostic.FieldInitializerOutsideConstructor}
-
-var FieldInitializerRedirectingConstructor = vCode{diagnostic.FieldInitializerRedirectingConstructor}
-
-var codeFieldInitializingFormalNotAssignable = &diagnostic.FieldInitializingFormalNotAssignable.Code
-
-var FieldInitializingFormalNotAssignable = vCodeArgs[func(any, any) vLocatable]{codeFieldInitializingFormalNotAssignable, func(fieldType_ any, formalParameterType_ any) vLocatable {
-	return newLocatable(codeFieldInitializingFormalNotAssignable, formalParameterType_, fieldType_)
-}}
-
-var codeFinalClassExtendedOutsideOfLibrary = &diagnostic.FinalClassExtendedOutsideOfLibrary.Code
-
-var FinalClassExtendedOutsideOfLibrary = vCodeArgs[func(string) vLocatable]{codeFinalClassExtendedOutsideOfLibrary, func(name_ string) vLocatable { return newLocatable(codeFinalClassExtendedOutsideOfLibrary, name_) }}
-
-var codeFinalClassImplementedOutsideOfLibrary = &diagnostic.FinalClassImplementedOutsideOfLibrary.Code
-
-var FinalClassImplementedOutsideOfLibrary = vCodeArgs[func(string) vLocatable]{codeFinalClassImplementedOutsideOfLibrary, func(name_ string) vLocatable { return newLocatable(codeFinalClassImplementedOutsideOfLibrary, name_) }}
-
-var codeFinalClassUsedAsMixinConstraintOutsideOfLibrary = &diagnostic.FinalClassUsedAsMixinConstraintOutsideOfLibrary.Code
-
-var FinalClassUsedAsMixinConstraintOutsideOfLibrary = vCodeArgs[func(string) vLocatable]{codeFinalClassUsedAsMixinConstraintOutsideOfLibrary, func(name_ string) vLocatable {
-	return newLocatable(codeFinalClassUsedAsMixinConstraintOutsideOfLibrary, name_)
-}}
-
-var codeFinalInitializedInDeclarationAndConstructor = &diagnostic.FinalInitializedInDeclarationAndConstructor.Code
-
-var FinalInitializedInDeclarationAndConstructor = vCodeArgs[func(string) vLocatable]{codeFinalInitializedInDeclarationAndConstructor, func(name_ string) vLocatable {
-	return newLocatable(codeFinalInitializedInDeclarationAndConstructor, name_)
-}}
-
-var codeFinalNotInitialized = &diagnostic.FinalNotInitialized.Code
-
-var FinalNotInitialized = vCodeArgs[func(string) vLocatable]{codeFinalNotInitialized, func(name_ string) vLocatable { return newLocatable(codeFinalNotInitialized, name_) }}
-
-var codeFinalNotInitializedConstructor1 = &diagnostic.FinalNotInitializedConstructor1.Code
-
-var FinalNotInitializedConstructor1 = vCodeArgs[func(string) vLocatable]{codeFinalNotInitializedConstructor1, func(name_ string) vLocatable { return newLocatable(codeFinalNotInitializedConstructor1, name_) }}
-
-var codeFinalNotInitializedConstructor2 = &diagnostic.FinalNotInitializedConstructor2.Code
-
-var FinalNotInitializedConstructor2 = vCodeArgs[func(string, string) vLocatable]{codeFinalNotInitializedConstructor2, func(name1_ string, name2_ string) vLocatable {
-	return newLocatable(codeFinalNotInitializedConstructor2, name1_, name2_)
-}}
-
-var codeFinalNotInitializedConstructor3Plus = &diagnostic.FinalNotInitializedConstructor3Plus.Code
-
-var FinalNotInitializedConstructor3Plus = vCodeArgs[func(string, string, int) vLocatable]{codeFinalNotInitializedConstructor3Plus, func(name1_ string, name2_ string, remainingCount_ int) vLocatable {
-	return newLocatable(codeFinalNotInitializedConstructor3Plus, name1_, name2_, remainingCount_)
-}}
-
-var codeFixme = &diagnostic.Fixme.Code
-
-var Fixme = vCodeArgs[func(string) vLocatable]{codeFixme, func(message_ string) vLocatable { return newLocatable(codeFixme, message_) }}
-
-var codeForInOfInvalidElementType = &diagnostic.ForInOfInvalidElementType.Code
-
-var ForInOfInvalidElementType = vCodeArgs[func(string, any, any) vLocatable]{codeForInOfInvalidElementType, func(expectedTypeName_ string, iterableType_ any, loopVariableType_ any) vLocatable {
-	return newLocatable(codeForInOfInvalidElementType, iterableType_, expectedTypeName_, loopVariableType_)
-}}
-
-var codeForInOfInvalidType = &diagnostic.ForInOfInvalidType.Code
-
-var ForInOfInvalidType = vCodeArgs[func(string, any) vLocatable]{codeForInOfInvalidType, func(expectedType_ string, expressionType_ any) vLocatable {
-	return newLocatable(codeForInOfInvalidType, expressionType_, expectedType_)
-}}
-
-var ForInWithConstVariable = vCode{diagnostic.ForInWithConstVariable}
-
-var FunctionAlreadyComplete = vCode{diagnostic.FunctionAlreadyComplete}
-
-var codeFunctionNotCompleteAfterAugmentations = &diagnostic.FunctionNotCompleteAfterAugmentations.Code
-
-var FunctionNotCompleteAfterAugmentations = vCodeArgs[func(string) vLocatable]{codeFunctionNotCompleteAfterAugmentations, func(name_ string) vLocatable { return newLocatable(codeFunctionNotCompleteAfterAugmentations, name_) }}
-
-var GenericFunctionTypeCannotBeBound = vCode{diagnostic.GenericFunctionTypeCannotBeBound}
-
-var GenericFunctionTypeCannotBeTypeArgument = vCode{diagnostic.GenericFunctionTypeCannotBeTypeArgument}
-
-var codeGetterNotSubtypeSetterTypes = &diagnostic.GetterNotSubtypeSetterTypes.Code
-
-var GetterNotSubtypeSetterTypes = vCodeArgs[func(string, any, string, any) vLocatable]{codeGetterNotSubtypeSetterTypes, func(getterName_ string, getterType_ any, setterName_ string, setterType_ any) vLocatable {
-	return newLocatable(codeGetterNotSubtypeSetterTypes, getterName_, getterType_, setterType_, setterName_)
-}}
-
-var codeHack = &diagnostic.Hack.Code
-
-var Hack = vCodeArgs[func(string) vLocatable]{codeHack, func(message_ string) vLocatable { return newLocatable(codeHack, message_) }}
-
-var IllegalAsyncGeneratorReturnType = vCode{diagnostic.IllegalAsyncGeneratorReturnType}
-
-var IllegalAsyncReturnType = vCode{diagnostic.IllegalAsyncReturnType}
-
-var codeIllegalConcreteEnumMemberDeclaration = &diagnostic.IllegalConcreteEnumMemberDeclaration.Code
-
-var IllegalConcreteEnumMemberDeclaration = vCodeArgs[func(string) vLocatable]{codeIllegalConcreteEnumMemberDeclaration, func(name_ string) vLocatable { return newLocatable(codeIllegalConcreteEnumMemberDeclaration, name_) }}
-
-var codeIllegalConcreteEnumMemberInheritance = &diagnostic.IllegalConcreteEnumMemberInheritance.Code
-
-var IllegalConcreteEnumMemberInheritance = vCodeArgs[func(string, string) vLocatable]{codeIllegalConcreteEnumMemberInheritance, func(className_ string, memberName_ string) vLocatable {
-	return newLocatable(codeIllegalConcreteEnumMemberInheritance, memberName_, className_)
-}}
-
-var IllegalEnumValuesDeclaration = vCode{diagnostic.IllegalEnumValuesDeclaration}
-
-var codeIllegalEnumValuesInheritance = &diagnostic.IllegalEnumValuesInheritance.Code
-
-var IllegalEnumValuesInheritance = vCodeArgs[func(string) vLocatable]{codeIllegalEnumValuesInheritance, func(className_ string) vLocatable { return newLocatable(codeIllegalEnumValuesInheritance, className_) }}
-
-var codeIllegalLanguageVersionOverride = &diagnostic.IllegalLanguageVersionOverride.Code
-
-var IllegalLanguageVersionOverride = vCodeArgs[func(string) vLocatable]{codeIllegalLanguageVersionOverride, func(requiredVersion_ string) vLocatable {
-	return newLocatable(codeIllegalLanguageVersionOverride, requiredVersion_)
-}}
-
-var IllegalSyncGeneratorReturnType = vCode{diagnostic.IllegalSyncGeneratorReturnType}
-
-var ImplementsDeferredClass = vCode{diagnostic.ImplementsDeferredClass}
-
-var codeImplementsDisallowedClass = &diagnostic.ImplementsDisallowedClass.Code
-
-var ImplementsDisallowedClass = vCodeArgs[func(any) vLocatable]{codeImplementsDisallowedClass, func(disallowedType_ any) vLocatable {
-	return newLocatable(codeImplementsDisallowedClass, disallowedType_)
-}}
-
-var codeImplementsRepeated = &diagnostic.ImplementsRepeated.Code
-
-var ImplementsRepeated = vCodeArgs[func(string) vLocatable]{codeImplementsRepeated, func(interfaceName_ string) vLocatable { return newLocatable(codeImplementsRepeated, interfaceName_) }}
-
-var codeImplementsSuperClass = &diagnostic.ImplementsSuperClass.Code
-
-var ImplementsSuperClass = vCodeArgs[func(any) vLocatable]{codeImplementsSuperClass, func(superElement_ any) vLocatable { return newLocatable(codeImplementsSuperClass, superElement_) }}
-
-var codeImplementsSuperClassConstraint = &diagnostic.ImplementsSuperClassConstraint.Code
-
-var ImplementsSuperClassConstraint = vCodeArgs[func(any) vLocatable]{codeImplementsSuperClassConstraint, func(superElement_ any) vLocatable {
-	return newLocatable(codeImplementsSuperClassConstraint, superElement_)
-}}
-
-var codeImplicitSuperInitializerMissingArguments = &diagnostic.ImplicitSuperInitializerMissingArguments.Code
-
-var ImplicitSuperInitializerMissingArguments = vCodeArgs[func(any) vLocatable]{codeImplicitSuperInitializerMissingArguments, func(superType_ any) vLocatable {
-	return newLocatable(codeImplicitSuperInitializerMissingArguments, superType_)
-}}
-
-var codeImplicitThisReferenceInInitializer = &diagnostic.ImplicitThisReferenceInInitializer.Code
-
-var ImplicitThisReferenceInInitializer = vCodeArgs[func(string) vLocatable]{codeImplicitThisReferenceInInitializer, func(memberName_ string) vLocatable {
-	return newLocatable(codeImplicitThisReferenceInInitializer, memberName_)
-}}
-
-var ImportDeferredLibraryWithLoadFunction = vCode{diagnostic.ImportDeferredLibraryWithLoadFunction}
-
-var codeImportInternalLibrary = &diagnostic.ImportInternalLibrary.Code
-
-var ImportInternalLibrary = vCodeArgs[func(string) vLocatable]{codeImportInternalLibrary, func(uri_ string) vLocatable { return newLocatable(codeImportInternalLibrary, uri_) }}
-
-var codeIncompatibleLint = &diagnostic.IncompatibleLint.Code
-
-var IncompatibleLint = vCodeArgs[func(string, string) vLocatable]{codeIncompatibleLint, func(incompatibleRules_ string, ruleName_ string) vLocatable {
-	return newLocatable(codeIncompatibleLint, ruleName_, incompatibleRules_)
-}}
-
-var codeIncompatibleLintFiles = &diagnostic.IncompatibleLintFiles.Code
-
-var IncompatibleLintFiles = vCodeArgs[func(string, string) vLocatable]{codeIncompatibleLintFiles, func(incompatibleRules_ string, ruleName_ string) vLocatable {
-	return newLocatable(codeIncompatibleLintFiles, ruleName_, incompatibleRules_)
-}}
-
-var codeIncompatibleLintIncluded = &diagnostic.IncompatibleLintIncluded.Code
-
-var IncompatibleLintIncluded = vCodeArgs[func(string, int, string, string) vLocatable]{codeIncompatibleLintIncluded, func(incompatibleRules_ string, numIncludingFiles_ int, pluralSuffix_ string, ruleName_ string) vLocatable {
-	return newLocatable(codeIncompatibleLintIncluded, ruleName_, incompatibleRules_, numIncludingFiles_, pluralSuffix_)
-}}
-
-var codeInconsistentInheritance = &diagnostic.InconsistentInheritance.Code
-
-var InconsistentInheritance = vCodeArgs[func(string, string) vLocatable]{codeInconsistentInheritance, func(inheritedSignatures_ string, name_ string) vLocatable {
-	return newLocatable(codeInconsistentInheritance, name_, inheritedSignatures_)
-}}
-
-var codeInconsistentInheritanceGetterAndMethod = &diagnostic.InconsistentInheritanceGetterAndMethod.Code
-
-var InconsistentInheritanceGetterAndMethod = vCodeArgs[func(string, string, string) vLocatable]{codeInconsistentInheritanceGetterAndMethod, func(getterInterface_ string, memberName_ string, methodInterface_ string) vLocatable {
-	return newLocatable(codeInconsistentInheritanceGetterAndMethod, memberName_, getterInterface_, methodInterface_)
-}}
-
-var codeInducedGetterNotCompleteAfterAugmentations = &diagnostic.InducedGetterNotCompleteAfterAugmentations.Code
-
-var InducedGetterNotCompleteAfterAugmentations = vCodeArgs[func(string) vLocatable]{codeInducedGetterNotCompleteAfterAugmentations, func(name_ string) vLocatable {
-	return newLocatable(codeInducedGetterNotCompleteAfterAugmentations, name_)
-}}
-
-var codeInducedGetterWithoutBody = &diagnostic.InducedGetterWithoutBody.Code
-
-var InducedGetterWithoutBody = vCodeArgs[func(string) vLocatable]{codeInducedGetterWithoutBody, func(name_ string) vLocatable { return newLocatable(codeInducedGetterWithoutBody, name_) }}
-
-var codeInducedSetterNotCompleteAfterAugmentations = &diagnostic.InducedSetterNotCompleteAfterAugmentations.Code
-
-var InducedSetterNotCompleteAfterAugmentations = vCodeArgs[func(string) vLocatable]{codeInducedSetterNotCompleteAfterAugmentations, func(name_ string) vLocatable {
-	return newLocatable(codeInducedSetterNotCompleteAfterAugmentations, name_)
-}}
-
-var codeInducedSetterWithoutBody = &diagnostic.InducedSetterWithoutBody.Code
-
-var InducedSetterWithoutBody = vCodeArgs[func(string) vLocatable]{codeInducedSetterWithoutBody, func(name_ string) vLocatable { return newLocatable(codeInducedSetterWithoutBody, name_) }}
-
-var codeInferenceFailureOnFunctionReturnType = &diagnostic.InferenceFailureOnFunctionReturnType.Code
-
-var InferenceFailureOnFunctionReturnType = vCodeArgs[func(string) vLocatable]{codeInferenceFailureOnFunctionReturnType, func(function_ string) vLocatable {
-	return newLocatable(codeInferenceFailureOnFunctionReturnType, function_)
-}}
-
-var codeInferenceFailureOnUntypedParameter = &diagnostic.InferenceFailureOnUntypedParameter.Code
-
-var InferenceFailureOnUntypedParameter = vCodeArgs[func(string) vLocatable]{codeInferenceFailureOnUntypedParameter, func(parameter_ string) vLocatable {
-	return newLocatable(codeInferenceFailureOnUntypedParameter, parameter_)
-}}
-
-var codeInitializerForNonExistentField = &diagnostic.InitializerForNonExistentField.Code
-
-var InitializerForNonExistentField = vCodeArgs[func(string) vLocatable]{codeInitializerForNonExistentField, func(formalName_ string) vLocatable {
-	return newLocatable(codeInitializerForNonExistentField, formalName_)
-}}
-
-var codeInitializerForStaticField = &diagnostic.InitializerForStaticField.Code
-
-var InitializerForStaticField = vCodeArgs[func(string) vLocatable]{codeInitializerForStaticField, func(formalName_ string) vLocatable { return newLocatable(codeInitializerForStaticField, formalName_) }}
-
-var codeInitializingFormalForNonExistentField = &diagnostic.InitializingFormalForNonExistentField.Code
-
-var InitializingFormalForNonExistentField = vCodeArgs[func(string) vLocatable]{codeInitializingFormalForNonExistentField, func(formalName_ string) vLocatable {
-	return newLocatable(codeInitializingFormalForNonExistentField, formalName_)
-}}
-
-var InstanceMemberAccessFromFactory = vCode{diagnostic.InstanceMemberAccessFromFactory}
-
-var InstanceMemberAccessFromStatic = vCode{diagnostic.InstanceMemberAccessFromStatic}
-
-var InstantiateAbstractClass = vCode{diagnostic.InstantiateAbstractClass}
-
-var InstantiateEnum = vCode{diagnostic.InstantiateEnum}
-
-var codeIntegerLiteralImpreciseAsDouble = &diagnostic.IntegerLiteralImpreciseAsDouble.Code
-
-var IntegerLiteralImpreciseAsDouble = vCodeArgs[func(string, string) vLocatable]{codeIntegerLiteralImpreciseAsDouble, func(closestDouble_ string, literal_ string) vLocatable {
-	return newLocatable(codeIntegerLiteralImpreciseAsDouble, literal_, closestDouble_)
-}}
-
-var codeIntegerLiteralOutOfRange = &diagnostic.IntegerLiteralOutOfRange.Code
-
-var IntegerLiteralOutOfRange = vCodeArgs[func(string) vLocatable]{codeIntegerLiteralOutOfRange, func(literal_ string) vLocatable { return newLocatable(codeIntegerLiteralOutOfRange, literal_) }}
-
-var codeInterfaceClassExtendedOutsideOfLibrary = &diagnostic.InterfaceClassExtendedOutsideOfLibrary.Code
-
-var InterfaceClassExtendedOutsideOfLibrary = vCodeArgs[func(string) vLocatable]{codeInterfaceClassExtendedOutsideOfLibrary, func(name_ string) vLocatable { return newLocatable(codeInterfaceClassExtendedOutsideOfLibrary, name_) }}
-
-var InvalidAnnotationFromDeferredLibrary = vCode{diagnostic.InvalidAnnotationFromDeferredLibrary}
-
-var codeInvalidAnnotationTarget = &diagnostic.InvalidAnnotationTarget.Code
-
-var InvalidAnnotationTarget = vCodeArgs[func(string, string) vLocatable]{codeInvalidAnnotationTarget, func(annotationName_ string, validTargets_ string) vLocatable {
-	return newLocatable(codeInvalidAnnotationTarget, annotationName_, validTargets_)
-}}
-
-var codeInvalidAssignment = &diagnostic.InvalidAssignment.Code
-
-var InvalidAssignment = vCodeArgs[func(any, any) vLocatable]{codeInvalidAssignment, func(actualStaticType_ any, expectedStaticType_ any) vLocatable {
-	return newLocatable(codeInvalidAssignment, actualStaticType_, expectedStaticType_)
-}}
-
-var InvalidAwaitNotRequiredAnnotation = vCode{diagnostic.InvalidAwaitNotRequiredAnnotation}
-
-var InvalidDeprecatedExtendAnnotation = vCode{diagnostic.InvalidDeprecatedExtendAnnotation}
-
-var InvalidDeprecatedImplementAnnotation = vCode{diagnostic.InvalidDeprecatedImplementAnnotation}
-
-var InvalidDeprecatedInstantiateAnnotation = vCode{diagnostic.InvalidDeprecatedInstantiateAnnotation}
-
-var InvalidDeprecatedMixinAnnotation = vCode{diagnostic.InvalidDeprecatedMixinAnnotation}
-
-var InvalidDeprecatedOptionalAnnotation = vCode{diagnostic.InvalidDeprecatedOptionalAnnotation}
-
-var InvalidDeprecatedSubclassAnnotation = vCode{diagnostic.InvalidDeprecatedSubclassAnnotation}
-
-var codeInvalidExportOfInternalElement = &diagnostic.InvalidExportOfInternalElement.Code
-
-var InvalidExportOfInternalElement = vCodeArgs[func(string) vLocatable]{codeInvalidExportOfInternalElement, func(name_ string) vLocatable { return newLocatable(codeInvalidExportOfInternalElement, name_) }}
-
-var codeInvalidExportOfInternalElementIndirectly = &diagnostic.InvalidExportOfInternalElementIndirectly.Code
-
-var InvalidExportOfInternalElementIndirectly = vCodeArgs[func(string, string) vLocatable]{codeInvalidExportOfInternalElementIndirectly, func(exportedElementName_ string, internalElementName_ string) vLocatable {
-	return newLocatable(codeInvalidExportOfInternalElementIndirectly, internalElementName_, exportedElementName_)
-}}
-
-var codeInvalidFactoryMethodDecl = &diagnostic.InvalidFactoryMethodDecl.Code
-
-var InvalidFactoryMethodDecl = vCodeArgs[func(string) vLocatable]{codeInvalidFactoryMethodDecl, func(name_ string) vLocatable { return newLocatable(codeInvalidFactoryMethodDecl, name_) }}
-
-var codeInvalidFactoryMethodImpl = &diagnostic.InvalidFactoryMethodImpl.Code
-
-var InvalidFactoryMethodImpl = vCodeArgs[func(string) vLocatable]{codeInvalidFactoryMethodImpl, func(name_ string) vLocatable { return newLocatable(codeInvalidFactoryMethodImpl, name_) }}
-
-var codeInvalidImplementationOverride = &diagnostic.InvalidImplementationOverride.Code
-
-var InvalidImplementationOverride = vCodeArgs[func(string, string, string, any, any) vLocatable]{codeInvalidImplementationOverride, func(declaringInterfaceName_ string, memberName_ string, overriddenInterfaceName_ string, typeInDeclaringInterface_ any, typeInOverriddenInterface_ any) vLocatable {
-	return newLocatable(codeInvalidImplementationOverride, memberName_, declaringInterfaceName_, typeInDeclaringInterface_, overriddenInterfaceName_, typeInOverriddenInterface_)
-}}
-
-var codeInvalidImplementationOverrideSetter = &diagnostic.InvalidImplementationOverrideSetter.Code
-
-var InvalidImplementationOverrideSetter = vCodeArgs[func(string, string, string, any, any) vLocatable]{codeInvalidImplementationOverrideSetter, func(declaringInterfaceName_ string, memberName_ string, overriddenInterfaceName_ string, typeInDeclaringInterface_ any, typeInOverriddenInterface_ any) vLocatable {
-	return newLocatable(codeInvalidImplementationOverrideSetter, memberName_, declaringInterfaceName_, typeInDeclaringInterface_, overriddenInterfaceName_, typeInOverriddenInterface_)
-}}
-
-var InvalidInternalAnnotation = vCode{diagnostic.InvalidInternalAnnotation}
-
-var InvalidLanguageVersionOverrideAtSign = vCode{diagnostic.InvalidLanguageVersionOverrideAtSign}
-
-var InvalidLanguageVersionOverrideEquals = vCode{diagnostic.InvalidLanguageVersionOverrideEquals}
-
-var InvalidLanguageVersionOverrideLocation = vCode{diagnostic.InvalidLanguageVersionOverrideLocation}
-
-var InvalidLanguageVersionOverrideLowerCase = vCode{diagnostic.InvalidLanguageVersionOverrideLowerCase}
-
-var InvalidLanguageVersionOverrideNumber = vCode{diagnostic.InvalidLanguageVersionOverrideNumber}
-
-var InvalidLanguageVersionOverridePrefix = vCode{diagnostic.InvalidLanguageVersionOverridePrefix}
-
-var InvalidLanguageVersionOverrideTrailingCharacters = vCode{diagnostic.InvalidLanguageVersionOverrideTrailingCharacters}
-
-var InvalidLanguageVersionOverrideTwoSlashes = vCode{diagnostic.InvalidLanguageVersionOverrideTwoSlashes}
-
-var InvalidLiteralAnnotation = vCode{diagnostic.InvalidLiteralAnnotation}
-
-var codeInvalidModifierOnConstructor = &diagnostic.InvalidModifierOnConstructor.Code
-
-var InvalidModifierOnConstructor = vCodeArgs[func(string) vLocatable]{codeInvalidModifierOnConstructor, func(modifier_ string) vLocatable { return newLocatable(codeInvalidModifierOnConstructor, modifier_) }}
-
-var InvalidNonVirtualAnnotation = vCode{diagnostic.InvalidNonVirtualAnnotation}
-
-var InvalidNullAwareElement = vCode{diagnostic.InvalidNullAwareElement}
-
-var InvalidNullAwareMapEntryKey = vCode{diagnostic.InvalidNullAwareMapEntryKey}
-
-var InvalidNullAwareMapEntryValue = vCode{diagnostic.InvalidNullAwareMapEntryValue}
-
-var codeInvalidNullAwareOperator = &diagnostic.InvalidNullAwareOperator.Code
-
-var InvalidNullAwareOperator = vCodeArgs[func(string, string) vLocatable]{codeInvalidNullAwareOperator, func(operator_ string, replacement_ string) vLocatable {
-	return newLocatable(codeInvalidNullAwareOperator, operator_, replacement_)
-}}
-
-var codeInvalidNullAwareOperatorAfterShortCircuit = &diagnostic.InvalidNullAwareOperatorAfterShortCircuit.Code
-
-var InvalidNullAwareOperatorAfterShortCircuit = vCodeArgs[func(string, string) vLocatable]{codeInvalidNullAwareOperatorAfterShortCircuit, func(operator_ string, replacement_ string) vLocatable {
-	return newLocatable(codeInvalidNullAwareOperatorAfterShortCircuit, operator_, replacement_)
-}}
-
-var codeInvalidOverride = &diagnostic.InvalidOverride.Code
-
-var InvalidOverride = vCodeArgs[func(string, string, string, any, any) vLocatable]{codeInvalidOverride, func(declaringInterfaceName_ string, memberName_ string, overriddenInterfaceName_ string, typeInDeclaringInterface_ any, typeInOverriddenInterface_ any) vLocatable {
-	return newLocatable(codeInvalidOverride, memberName_, declaringInterfaceName_, typeInDeclaringInterface_, overriddenInterfaceName_, typeInOverriddenInterface_)
-}}
-
-var codeInvalidOverrideOfNonVirtualMember = &diagnostic.InvalidOverrideOfNonVirtualMember.Code
-
-var InvalidOverrideOfNonVirtualMember = vCodeArgs[func(string, string) vLocatable]{codeInvalidOverrideOfNonVirtualMember, func(definingClass_ string, memberName_ string) vLocatable {
-	return newLocatable(codeInvalidOverrideOfNonVirtualMember, memberName_, definingClass_)
-}}
-
-var codeInvalidOverrideSetter = &diagnostic.InvalidOverrideSetter.Code
-
-var InvalidOverrideSetter = vCodeArgs[func(string, string, string, any, any) vLocatable]{codeInvalidOverrideSetter, func(declaringInterfaceName_ string, memberName_ string, overriddenInterfaceName_ string, typeInDeclaringInterface_ any, typeInOverriddenInterface_ any) vLocatable {
-	return newLocatable(codeInvalidOverrideSetter, memberName_, declaringInterfaceName_, typeInDeclaringInterface_, overriddenInterfaceName_, typeInOverriddenInterface_)
-}}
-
-var InvalidReferenceToGenerativeEnumConstructor = vCode{diagnostic.InvalidReferenceToGenerativeEnumConstructor}
-
-var InvalidReferenceToGenerativeEnumConstructorTearoff = vCode{diagnostic.InvalidReferenceToGenerativeEnumConstructorTearoff}
-
-var InvalidReferenceToThis = vCode{diagnostic.InvalidReferenceToThis}
-
-var InvalidReopenAnnotation = vCode{diagnostic.InvalidReopenAnnotation}
-
-var InvalidSuperFormalParameterLocation = vCode{diagnostic.InvalidSuperFormalParameterLocation}
-
-var codeInvalidTypeArgumentInConstList = &diagnostic.InvalidTypeArgumentInConstList.Code
-
-var InvalidTypeArgumentInConstList = vCodeArgs[func(string) vLocatable]{codeInvalidTypeArgumentInConstList, func(typeParameter_ string) vLocatable {
-	return newLocatable(codeInvalidTypeArgumentInConstList, typeParameter_)
-}}
-
-var codeInvalidTypeArgumentInConstMap = &diagnostic.InvalidTypeArgumentInConstMap.Code
-
-var InvalidTypeArgumentInConstMap = vCodeArgs[func(string) vLocatable]{codeInvalidTypeArgumentInConstMap, func(typeParameter_ string) vLocatable {
-	return newLocatable(codeInvalidTypeArgumentInConstMap, typeParameter_)
-}}
-
-var codeInvalidTypeArgumentInConstSet = &diagnostic.InvalidTypeArgumentInConstSet.Code
-
-var InvalidTypeArgumentInConstSet = vCodeArgs[func(string) vLocatable]{codeInvalidTypeArgumentInConstSet, func(typeParameter_ string) vLocatable {
-	return newLocatable(codeInvalidTypeArgumentInConstSet, typeParameter_)
-}}
-
-var InvalidUseOfCovariant = vCode{diagnostic.InvalidUseOfCovariant}
-
-var codeInvalidUseOfDoNotSubmitMember = &diagnostic.InvalidUseOfDoNotSubmitMember.Code
-
-var InvalidUseOfDoNotSubmitMember = vCodeArgs[func(string) vLocatable]{codeInvalidUseOfDoNotSubmitMember, func(name_ string) vLocatable { return newLocatable(codeInvalidUseOfDoNotSubmitMember, name_) }}
-
-var codeInvalidUseOfInternalMember = &diagnostic.InvalidUseOfInternalMember.Code
-
-var InvalidUseOfInternalMember = vCodeArgs[func(string) vLocatable]{codeInvalidUseOfInternalMember, func(name_ string) vLocatable { return newLocatable(codeInvalidUseOfInternalMember, name_) }}
-
-var codeInvalidUseOfProtectedMember = &diagnostic.InvalidUseOfProtectedMember.Code
-
-var InvalidUseOfProtectedMember = vCodeArgs[func(string, string) vLocatable]{codeInvalidUseOfProtectedMember, func(definingClass_ string, memberName_ string) vLocatable {
-	return newLocatable(codeInvalidUseOfProtectedMember, memberName_, definingClass_)
-}}
-
-var codeInvalidUseOfVisibleForOverridingMember = &diagnostic.InvalidUseOfVisibleForOverridingMember.Code
-
-var InvalidUseOfVisibleForOverridingMember = vCodeArgs[func(string) vLocatable]{codeInvalidUseOfVisibleForOverridingMember, func(name_ string) vLocatable { return newLocatable(codeInvalidUseOfVisibleForOverridingMember, name_) }}
-
-var codeInvalidUseOfVisibleForTemplateMember = &diagnostic.InvalidUseOfVisibleForTemplateMember.Code
-
-var InvalidUseOfVisibleForTemplateMember = vCodeArgs[func(string, any) vLocatable]{codeInvalidUseOfVisibleForTemplateMember, func(memberName_ string, uri_ any) vLocatable {
-	return newLocatable(codeInvalidUseOfVisibleForTemplateMember, memberName_, uri_)
-}}
-
-var codeInvalidUseOfVisibleForTestingMember = &diagnostic.InvalidUseOfVisibleForTestingMember.Code
-
-var InvalidUseOfVisibleForTestingMember = vCodeArgs[func(string, any) vLocatable]{codeInvalidUseOfVisibleForTestingMember, func(memberName_ string, uri_ any) vLocatable {
-	return newLocatable(codeInvalidUseOfVisibleForTestingMember, memberName_, uri_)
-}}
-
-var codeInvalidVisibilityAnnotation = &diagnostic.InvalidVisibilityAnnotation.Code
-
-var InvalidVisibilityAnnotation = vCodeArgs[func(string, string) vLocatable]{codeInvalidVisibilityAnnotation, func(annotationName_ string, memberName_ string) vLocatable {
-	return newLocatable(codeInvalidVisibilityAnnotation, memberName_, annotationName_)
-}}
-
-var InvalidVisibleOutsideTemplateAnnotation = vCode{diagnostic.InvalidVisibleOutsideTemplateAnnotation}
-
-var InvalidWidgetPreviewApplication = vCode{diagnostic.InvalidWidgetPreviewApplication}
-
-var codeInvalidWidgetPreviewPrivateArgument = &diagnostic.InvalidWidgetPreviewPrivateArgument.Code
-
-var InvalidWidgetPreviewPrivateArgument = vCodeArgs[func(string, string) vLocatable]{codeInvalidWidgetPreviewPrivateArgument, func(privateSymbolName_ string, suggestedName_ string) vLocatable {
-	return newLocatable(codeInvalidWidgetPreviewPrivateArgument, privateSymbolName_, suggestedName_)
-}}
-
-var LateFinalFieldWithConstConstructor = vCode{diagnostic.LateFinalFieldWithConstConstructor}
-
-var codeListElementTypeNotAssignable = &diagnostic.ListElementTypeNotAssignable.Code
-
-var ListElementTypeNotAssignable = vCodeArgs[func(any, any) vLocatable]{codeListElementTypeNotAssignable, func(actualType_ any, expectedType_ any) vLocatable {
-	return newLocatable(codeListElementTypeNotAssignable, actualType_, expectedType_)
-}}
-
-var codeListElementTypeNotAssignableNullability = &diagnostic.ListElementTypeNotAssignableNullability.Code
-
-var ListElementTypeNotAssignableNullability = vCodeArgs[func(any, any) vLocatable]{codeListElementTypeNotAssignableNullability, func(actualType_ any, expectedType_ any) vLocatable {
-	return newLocatable(codeListElementTypeNotAssignableNullability, actualType_, expectedType_)
-}}
-
-var MainFirstPositionalParameterType = vCode{diagnostic.MainFirstPositionalParameterType}
-
-var MainHasRequiredNamedParameters = vCode{diagnostic.MainHasRequiredNamedParameters}
-
-var MainHasTooManyRequiredPositionalParameters = vCode{diagnostic.MainHasTooManyRequiredPositionalParameters}
-
-var MainIsNotFunction = vCode{diagnostic.MainIsNotFunction}
-
-var MapEntryNotInMap = vCode{diagnostic.MapEntryNotInMap}
-
-var codeMapKeyTypeNotAssignable = &diagnostic.MapKeyTypeNotAssignable.Code
-
-var MapKeyTypeNotAssignable = vCodeArgs[func(any, any) vLocatable]{codeMapKeyTypeNotAssignable, func(actualType_ any, expectedType_ any) vLocatable {
-	return newLocatable(codeMapKeyTypeNotAssignable, actualType_, expectedType_)
-}}
-
-var codeMapKeyTypeNotAssignableNullability = &diagnostic.MapKeyTypeNotAssignableNullability.Code
-
-var MapKeyTypeNotAssignableNullability = vCodeArgs[func(any, any) vLocatable]{codeMapKeyTypeNotAssignableNullability, func(actualType_ any, expectedType_ any) vLocatable {
-	return newLocatable(codeMapKeyTypeNotAssignableNullability, actualType_, expectedType_)
-}}
-
-var codeMapValueTypeNotAssignable = &diagnostic.MapValueTypeNotAssignable.Code
-
-var MapValueTypeNotAssignable = vCodeArgs[func(any, any) vLocatable]{codeMapValueTypeNotAssignable, func(actualType_ any, expectedType_ any) vLocatable {
-	return newLocatable(codeMapValueTypeNotAssignable, actualType_, expectedType_)
-}}
-
-var codeMapValueTypeNotAssignableNullability = &diagnostic.MapValueTypeNotAssignableNullability.Code
-
-var MapValueTypeNotAssignableNullability = vCodeArgs[func(any, any) vLocatable]{codeMapValueTypeNotAssignableNullability, func(actualType_ any, expectedType_ any) vLocatable {
-	return newLocatable(codeMapValueTypeNotAssignableNullability, actualType_, expectedType_)
-}}
-
-var MemberWithClassName = vCode{diagnostic.MemberWithClassName}
-
-var codeMissingDefaultValueForParameter = &diagnostic.MissingDefaultValueForParameter.Code
-
-var MissingDefaultValueForParameter = vCodeArgs[func(string) vLocatable]{codeMissingDefaultValueForParameter, func(name_ string) vLocatable { return newLocatable(codeMissingDefaultValueForParameter, name_) }}
-
-var codeMissingDefaultValueForParameterPositional = &diagnostic.MissingDefaultValueForParameterPositional.Code
-
-var MissingDefaultValueForParameterPositional = vCodeArgs[func(string) vLocatable]{codeMissingDefaultValueForParameterPositional, func(name_ string) vLocatable {
-	return newLocatable(codeMissingDefaultValueForParameterPositional, name_)
-}}
-
-var MissingDefaultValueForParameterWithAnnotation = vCode{diagnostic.MissingDefaultValueForParameterWithAnnotation}
-
-var codeMissingEnumConstantInSwitch = &diagnostic.MissingEnumConstantInSwitch.Code
-
-var MissingEnumConstantInSwitch = vCodeArgs[func(string) vLocatable]{codeMissingEnumConstantInSwitch, func(constant_ string) vLocatable { return newLocatable(codeMissingEnumConstantInSwitch, constant_) }}
-
-var MissingFunctionBody = vCode{diagnostic.MissingFunctionBody}
-
-var codeMissingOverrideOfMustBeOverriddenOne = &diagnostic.MissingOverrideOfMustBeOverriddenOne.Code
-
-var MissingOverrideOfMustBeOverriddenOne = vCodeArgs[func(string) vLocatable]{codeMissingOverrideOfMustBeOverriddenOne, func(member_ string) vLocatable {
-	return newLocatable(codeMissingOverrideOfMustBeOverriddenOne, member_)
-}}
-
-var codeMissingOverrideOfMustBeOverriddenThreePlus = &diagnostic.MissingOverrideOfMustBeOverriddenThreePlus.Code
-
-var MissingOverrideOfMustBeOverriddenThreePlus = vCodeArgs[func(int, string, string) vLocatable]{codeMissingOverrideOfMustBeOverriddenThreePlus, func(additionalCount_ int, firstMember_ string, secondMember_ string) vLocatable {
-	return newLocatable(codeMissingOverrideOfMustBeOverriddenThreePlus, firstMember_, secondMember_, additionalCount_)
-}}
-
-var codeMissingOverrideOfMustBeOverriddenTwo = &diagnostic.MissingOverrideOfMustBeOverriddenTwo.Code
-
-var MissingOverrideOfMustBeOverriddenTwo = vCodeArgs[func(string, string) vLocatable]{codeMissingOverrideOfMustBeOverriddenTwo, func(firstMember_ string, secondMember_ string) vLocatable {
-	return newLocatable(codeMissingOverrideOfMustBeOverriddenTwo, firstMember_, secondMember_)
-}}
-
-var codeMissingRequiredArgument = &diagnostic.MissingRequiredArgument.Code
-
-var MissingRequiredArgument = vCodeArgs[func(string) vLocatable]{codeMissingRequiredArgument, func(name_ string) vLocatable { return newLocatable(codeMissingRequiredArgument, name_) }}
-
-var codeMissingRequiredParam = &diagnostic.MissingRequiredParam.Code
-
-var MissingRequiredParam = vCodeArgs[func(string) vLocatable]{codeMissingRequiredParam, func(name_ string) vLocatable { return newLocatable(codeMissingRequiredParam, name_) }}
-
-var codeMissingRequiredParamWithDetails = &diagnostic.MissingRequiredParamWithDetails.Code
-
-var MissingRequiredParamWithDetails = vCodeArgs[func(string, string) vLocatable]{codeMissingRequiredParamWithDetails, func(details_ string, name_ string) vLocatable {
-	return newLocatable(codeMissingRequiredParamWithDetails, name_, details_)
-}}
-
-var codeMixinApplicationConcreteSuperInvokedMemberType = &diagnostic.MixinApplicationConcreteSuperInvokedMemberType.Code
-
-var MixinApplicationConcreteSuperInvokedMemberType = vCodeArgs[func(any, string, any) vLocatable]{codeMixinApplicationConcreteSuperInvokedMemberType, func(concreteMemberType_ any, memberName_ string, mixinMemberType_ any) vLocatable {
-	return newLocatable(codeMixinApplicationConcreteSuperInvokedMemberType, concreteMemberType_, memberName_, mixinMemberType_)
-}}
-
-var codeMixinApplicationNoConcreteSuperInvokedMember = &diagnostic.MixinApplicationNoConcreteSuperInvokedMember.Code
-
-var MixinApplicationNoConcreteSuperInvokedMember = vCodeArgs[func(string) vLocatable]{codeMixinApplicationNoConcreteSuperInvokedMember, func(name_ string) vLocatable {
-	return newLocatable(codeMixinApplicationNoConcreteSuperInvokedMember, name_)
-}}
-
-var codeMixinApplicationNoConcreteSuperInvokedSetter = &diagnostic.MixinApplicationNoConcreteSuperInvokedSetter.Code
-
-var MixinApplicationNoConcreteSuperInvokedSetter = vCodeArgs[func(string) vLocatable]{codeMixinApplicationNoConcreteSuperInvokedSetter, func(name_ string) vLocatable {
-	return newLocatable(codeMixinApplicationNoConcreteSuperInvokedSetter, name_)
-}}
-
-var codeMixinApplicationNotImplementedInterface = &diagnostic.MixinApplicationNotImplementedInterface.Code
-
-var MixinApplicationNotImplementedInterface = vCodeArgs[func(any, any, any) vLocatable]{codeMixinApplicationNotImplementedInterface, func(mixinType_ any, notImplementedType_ any, superType_ any) vLocatable {
-	return newLocatable(codeMixinApplicationNotImplementedInterface, mixinType_, superType_, notImplementedType_)
-}}
-
-var codeMixinClassDeclarationExtendsNotObject = &diagnostic.MixinClassDeclarationExtendsNotObject.Code
-
-var MixinClassDeclarationExtendsNotObject = vCodeArgs[func(string) vLocatable]{codeMixinClassDeclarationExtendsNotObject, func(name_ string) vLocatable { return newLocatable(codeMixinClassDeclarationExtendsNotObject, name_) }}
-
-var codeMixinClassDeclarationWithClause = &diagnostic.MixinClassDeclarationWithClause.Code
-
-var MixinClassDeclarationWithClause = vCodeArgs[func(string) vLocatable]{codeMixinClassDeclarationWithClause, func(name_ string) vLocatable { return newLocatable(codeMixinClassDeclarationWithClause, name_) }}
-
-var codeMixinClassDeclaresNonTrivialGenerativeConstructor = &diagnostic.MixinClassDeclaresNonTrivialGenerativeConstructor.Code
-
-var MixinClassDeclaresNonTrivialGenerativeConstructor = vCodeArgs[func(string) vLocatable]{codeMixinClassDeclaresNonTrivialGenerativeConstructor, func(className_ string) vLocatable {
-	return newLocatable(codeMixinClassDeclaresNonTrivialGenerativeConstructor, className_)
-}}
-
-var MixinDeferredClass = vCode{diagnostic.MixinDeferredClass}
-
-var codeMixinInheritsFromNotObject = &diagnostic.MixinInheritsFromNotObject.Code
-
-var MixinInheritsFromNotObject = vCodeArgs[func(string) vLocatable]{codeMixinInheritsFromNotObject, func(name_ string) vLocatable { return newLocatable(codeMixinInheritsFromNotObject, name_) }}
-
-var MixinInstantiate = vCode{diagnostic.MixinInstantiate}
-
-var codeMixinModifierMixinApplicationClassWithMultipleMixins = &diagnostic.MixinModifierMixinApplicationClassWithMultipleMixins.Code
-
-var MixinModifierMixinApplicationClassWithMultipleMixins = vCodeArgs[func(string) vLocatable]{codeMixinModifierMixinApplicationClassWithMultipleMixins, func(name_ string) vLocatable {
-	return newLocatable(codeMixinModifierMixinApplicationClassWithMultipleMixins, name_)
-}}
-
-var codeMixinOfDisallowedClass = &diagnostic.MixinOfDisallowedClass.Code
-
-var MixinOfDisallowedClass = vCodeArgs[func(any) vLocatable]{codeMixinOfDisallowedClass, func(disallowedType_ any) vLocatable { return newLocatable(codeMixinOfDisallowedClass, disallowedType_) }}
-
-var codeMixinOnSealedClass = &diagnostic.MixinOnSealedClass.Code
-
-var MixinOnSealedClass = vCodeArgs[func(string) vLocatable]{codeMixinOnSealedClass, func(name_ string) vLocatable { return newLocatable(codeMixinOnSealedClass, name_) }}
-
-var codeMixinsSuperClass = &diagnostic.MixinsSuperClass.Code
-
-var MixinsSuperClass = vCodeArgs[func(any) vLocatable]{codeMixinsSuperClass, func(referencedClass_ any) vLocatable { return newLocatable(codeMixinsSuperClass, referencedClass_) }}
-
-var MixinSuperClassConstraintDeferredClass = vCode{diagnostic.MixinSuperClassConstraintDeferredClass}
-
-var codeMixinSuperClassConstraintDisallowedClass = &diagnostic.MixinSuperClassConstraintDisallowedClass.Code
-
-var MixinSuperClassConstraintDisallowedClass = vCodeArgs[func(any) vLocatable]{codeMixinSuperClassConstraintDisallowedClass, func(disallowedType_ any) vLocatable {
-	return newLocatable(codeMixinSuperClassConstraintDisallowedClass, disallowedType_)
-}}
-
-var MultipleCombinators = vCode{diagnostic.MultipleCombinators}
-
-var MultiplePrimaryConstructorBodyDeclarations = vCode{diagnostic.MultiplePrimaryConstructorBodyDeclarations}
-
-var MultipleRedirectingConstructorInvocations = vCode{diagnostic.MultipleRedirectingConstructorInvocations}
-
-var MultipleRepresentationFields = vCode{diagnostic.MultipleRepresentationFields}
-
-var MultipleSuperInitializers = vCode{diagnostic.MultipleSuperInitializers}
-
-var codeMustBeImmutable = &diagnostic.MustBeImmutable.Code
-
-var MustBeImmutable = vCodeArgs[func(string) vLocatable]{codeMustBeImmutable, func(fieldNames_ string) vLocatable { return newLocatable(codeMustBeImmutable, fieldNames_) }}
-
-var codeMustCallSuper = &diagnostic.MustCallSuper.Code
-
-var MustCallSuper = vCodeArgs[func(string) vLocatable]{codeMustCallSuper, func(className_ string) vLocatable { return newLocatable(codeMustCallSuper, className_) }}
-
-var NativeClauseInNonSdkCode = vCode{diagnostic.NativeClauseInNonSdkCode}
-
-var NativeFunctionBodyInNonSdkCode = vCode{diagnostic.NativeFunctionBodyInNonSdkCode}
-
-var codeNewWithUndefinedConstructor = &diagnostic.NewWithUndefinedConstructor.Code
-
-var NewWithUndefinedConstructor = vCodeArgs[func(string, string) vLocatable]{codeNewWithUndefinedConstructor, func(constructorName_ string, typeName_ string) vLocatable {
-	return newLocatable(codeNewWithUndefinedConstructor, typeName_, constructorName_)
-}}
-
-var codeNewWithUndefinedConstructorDefault = &diagnostic.NewWithUndefinedConstructorDefault.Code
-
-var NewWithUndefinedConstructorDefault = vCodeArgs[func(string) vLocatable]{codeNewWithUndefinedConstructorDefault, func(className_ string) vLocatable {
-	return newLocatable(codeNewWithUndefinedConstructorDefault, className_)
-}}
-
-var codeNoCombinedSuperSignature = &diagnostic.NoCombinedSuperSignature.Code
-
-var NoCombinedSuperSignature = vCodeArgs[func(string, string) vLocatable]{codeNoCombinedSuperSignature, func(candidateSignatures_ string, className_ string) vLocatable {
-	return newLocatable(codeNoCombinedSuperSignature, className_, candidateSignatures_)
-}}
-
-var codeNoDefaultSuperConstructorExplicit = &diagnostic.NoDefaultSuperConstructorExplicit.Code
-
-var NoDefaultSuperConstructorExplicit = vCodeArgs[func(any) vLocatable]{codeNoDefaultSuperConstructorExplicit, func(supertype_ any) vLocatable {
-	return newLocatable(codeNoDefaultSuperConstructorExplicit, supertype_)
-}}
-
-var codeNoDefaultSuperConstructorImplicit = &diagnostic.NoDefaultSuperConstructorImplicit.Code
-
-var NoDefaultSuperConstructorImplicit = vCodeArgs[func(string, any) vLocatable]{codeNoDefaultSuperConstructorImplicit, func(subclassName_ string, superclassType_ any) vLocatable {
-	return newLocatable(codeNoDefaultSuperConstructorImplicit, superclassType_, subclassName_)
-}}
-
-var codeNoGenerativeConstructorsInSuperclass = &diagnostic.NoGenerativeConstructorsInSuperclass.Code
-
-var NoGenerativeConstructorsInSuperclass = vCodeArgs[func(string, string) vLocatable]{codeNoGenerativeConstructorsInSuperclass, func(subclassName_ string, superclassName_ string) vLocatable {
-	return newLocatable(codeNoGenerativeConstructorsInSuperclass, subclassName_, superclassName_)
-}}
-
-var codeNonAbstractClassInheritsAbstractMemberFivePlus = &diagnostic.NonAbstractClassInheritsAbstractMemberFivePlus.Code
-
-var NonAbstractClassInheritsAbstractMemberFivePlus = vCodeArgs[func(string, string, string, string, int) vLocatable]{codeNonAbstractClassInheritsAbstractMemberFivePlus, func(name1_ string, name2_ string, name3_ string, name4_ string, remainingCount_ int) vLocatable {
-	return newLocatable(codeNonAbstractClassInheritsAbstractMemberFivePlus, name1_, name2_, name3_, name4_, remainingCount_)
-}}
-
-var codeNonAbstractClassInheritsAbstractMemberFour = &diagnostic.NonAbstractClassInheritsAbstractMemberFour.Code
-
-var NonAbstractClassInheritsAbstractMemberFour = vCodeArgs[func(string, string, string, string) vLocatable]{codeNonAbstractClassInheritsAbstractMemberFour, func(name1_ string, name2_ string, name3_ string, name4_ string) vLocatable {
-	return newLocatable(codeNonAbstractClassInheritsAbstractMemberFour, name1_, name2_, name3_, name4_)
-}}
-
-var codeNonAbstractClassInheritsAbstractMemberOne = &diagnostic.NonAbstractClassInheritsAbstractMemberOne.Code
-
-var NonAbstractClassInheritsAbstractMemberOne = vCodeArgs[func(string) vLocatable]{codeNonAbstractClassInheritsAbstractMemberOne, func(name_ string) vLocatable {
-	return newLocatable(codeNonAbstractClassInheritsAbstractMemberOne, name_)
-}}
-
-var codeNonAbstractClassInheritsAbstractMemberThree = &diagnostic.NonAbstractClassInheritsAbstractMemberThree.Code
-
-var NonAbstractClassInheritsAbstractMemberThree = vCodeArgs[func(string, string, string) vLocatable]{codeNonAbstractClassInheritsAbstractMemberThree, func(name1_ string, name2_ string, name3_ string) vLocatable {
-	return newLocatable(codeNonAbstractClassInheritsAbstractMemberThree, name1_, name2_, name3_)
-}}
-
-var codeNonAbstractClassInheritsAbstractMemberTwo = &diagnostic.NonAbstractClassInheritsAbstractMemberTwo.Code
-
-var NonAbstractClassInheritsAbstractMemberTwo = vCodeArgs[func(string, string) vLocatable]{codeNonAbstractClassInheritsAbstractMemberTwo, func(name1_ string, name2_ string) vLocatable {
-	return newLocatable(codeNonAbstractClassInheritsAbstractMemberTwo, name1_, name2_)
-}}
-
-var codeNonConstArgumentForConstParameter = &diagnostic.NonConstArgumentForConstParameter.Code
-
-var NonConstArgumentForConstParameter = vCodeArgs[func(string) vLocatable]{codeNonConstArgumentForConstParameter, func(name_ string) vLocatable { return newLocatable(codeNonConstArgumentForConstParameter, name_) }}
-
-var codeNonConstCallToLiteralConstructor = &diagnostic.NonConstCallToLiteralConstructor.Code
-
-var NonConstCallToLiteralConstructor = vCodeArgs[func(string) vLocatable]{codeNonConstCallToLiteralConstructor, func(constructorName_ string) vLocatable {
-	return newLocatable(codeNonConstCallToLiteralConstructor, constructorName_)
-}}
-
-var codeNonConstCallToLiteralConstructorUsingNew = &diagnostic.NonConstCallToLiteralConstructorUsingNew.Code
-
-var NonConstCallToLiteralConstructorUsingNew = vCodeArgs[func(string) vLocatable]{codeNonConstCallToLiteralConstructorUsingNew, func(constructorName_ string) vLocatable {
-	return newLocatable(codeNonConstCallToLiteralConstructorUsingNew, constructorName_)
-}}
-
-var NonConstGenerativeEnumConstructor = vCode{diagnostic.NonConstGenerativeEnumConstructor}
-
-var NonConstMapAsExpressionStatement = vCode{diagnostic.NonConstMapAsExpressionStatement}
-
-var NonCovariantTypeParameterPositionInRepresentationType = vCode{diagnostic.NonCovariantTypeParameterPositionInRepresentationType}
-
-var NonFinalFieldInEnum = vCode{diagnostic.NonFinalFieldInEnum}
-
-var codeNonGenerativeConstructor = &diagnostic.NonGenerativeConstructor.Code
-
-var NonGenerativeConstructor = vCodeArgs[func(any) vLocatable]{codeNonGenerativeConstructor, func(constructor_ any) vLocatable { return newLocatable(codeNonGenerativeConstructor, constructor_) }}
-
-var codeNonGenerativeImplicitConstructor = &diagnostic.NonGenerativeImplicitConstructor.Code
-
-var NonGenerativeImplicitConstructor = vCodeArgs[func(string, any, string) vLocatable]{codeNonGenerativeImplicitConstructor, func(className_ string, factoryConstructor_ any, superclassName_ string) vLocatable {
-	return newLocatable(codeNonGenerativeImplicitConstructor, superclassName_, className_, factoryConstructor_)
-}}
-
-var NonNullableEqualsParameter = vCode{diagnostic.NonNullableEqualsParameter}
-
-var NonRedirectingGenerativeConstructorWithPrimary = vCode{diagnostic.NonRedirectingGenerativeConstructorWithPrimary}
-
-var NonVoidReturnForOperator = vCode{diagnostic.NonVoidReturnForOperator}
-
-var NonVoidReturnForSetter = vCode{diagnostic.NonVoidReturnForSetter}
-
-var codeNotInitializedNonNullableInstanceField = &diagnostic.NotInitializedNonNullableInstanceField.Code
-
-var NotInitializedNonNullableInstanceField = vCodeArgs[func(string) vLocatable]{codeNotInitializedNonNullableInstanceField, func(name_ string) vLocatable { return newLocatable(codeNotInitializedNonNullableInstanceField, name_) }}
-
-var codeNotInitializedNonNullableInstanceFieldConstructor = &diagnostic.NotInitializedNonNullableInstanceFieldConstructor.Code
-
-var NotInitializedNonNullableInstanceFieldConstructor = vCodeArgs[func(string) vLocatable]{codeNotInitializedNonNullableInstanceFieldConstructor, func(name_ string) vLocatable {
-	return newLocatable(codeNotInitializedNonNullableInstanceFieldConstructor, name_)
-}}
-
-var codeNotInitializedNonNullableVariable = &diagnostic.NotInitializedNonNullableVariable.Code
-
-var NotInitializedNonNullableVariable = vCodeArgs[func(string) vLocatable]{codeNotInitializedNonNullableVariable, func(name_ string) vLocatable { return newLocatable(codeNotInitializedNonNullableVariable, name_) }}
-
-var NotInstantiatedBound = vCode{diagnostic.NotInstantiatedBound}
-
-var NotIterableSpread = vCode{diagnostic.NotIterableSpread}
-
-var NotMapSpread = vCode{diagnostic.NotMapSpread}
-
-var NotNullAwareNullSpread = vCode{diagnostic.NotNullAwareNullSpread}
-
-var NullableTypeInCatchClause = vCode{diagnostic.NullableTypeInCatchClause}
-
-var codeNullArgumentToNonNullType = &diagnostic.NullArgumentToNonNullType.Code
-
-var NullArgumentToNonNullType = vCodeArgs[func(string, string) vLocatable]{codeNullArgumentToNonNullType, func(memberName_ string, typeArgumentName_ string) vLocatable {
-	return newLocatable(codeNullArgumentToNonNullType, memberName_, typeArgumentName_)
-}}
-
-var NullCheckAlwaysFails = vCode{diagnostic.NullCheckAlwaysFails}
-
-var ObsoleteColonForDefaultValue = vCode{diagnostic.ObsoleteColonForDefaultValue}
-
-var codeOnRepeated = &diagnostic.OnRepeated.Code
-
-var OnRepeated = vCodeArgs[func(string) vLocatable]{codeOnRepeated, func(interfaceName_ string) vLocatable { return newLocatable(codeOnRepeated, interfaceName_) }}
-
-var OptionalParameterInOperator = vCode{diagnostic.OptionalParameterInOperator}
-
-var OverrideOnNonOverridingField = vCode{diagnostic.OverrideOnNonOverridingField}
-
-var OverrideOnNonOverridingGetter = vCode{diagnostic.OverrideOnNonOverridingGetter}
-
-var OverrideOnNonOverridingMethod = vCode{diagnostic.OverrideOnNonOverridingMethod}
-
-var OverrideOnNonOverridingSetter = vCode{diagnostic.OverrideOnNonOverridingSetter}
-
-var PositionalSuperFormalParameterWithPositionalArgument = vCode{diagnostic.PositionalSuperFormalParameterWithPositionalArgument}
-
-var codePrefixCollidesWithTopLevelMember = &diagnostic.PrefixCollidesWithTopLevelMember.Code
-
-var PrefixCollidesWithTopLevelMember = vCodeArgs[func(string) vLocatable]{codePrefixCollidesWithTopLevelMember, func(name_ string) vLocatable { return newLocatable(codePrefixCollidesWithTopLevelMember, name_) }}
-
-var PrimaryConstructorBodyWithExpressionBody = vCode{diagnostic.PrimaryConstructorBodyWithExpressionBody}
-
-var PrimaryConstructorCannotRedirect = vCode{diagnostic.PrimaryConstructorCannotRedirect}
-
-var codePrivateCollisionInMixinApplication = &diagnostic.PrivateCollisionInMixinApplication.Code
-
-var PrivateCollisionInMixinApplication = vCodeArgs[func(string, string, string) vLocatable]{codePrivateCollisionInMixinApplication, func(collidingName_ string, mixin1_ string, mixin2_ string) vLocatable {
-	return newLocatable(codePrivateCollisionInMixinApplication, collidingName_, mixin1_, mixin2_)
-}}
-
-var PrivateNamedNonFieldParameter = vCode{diagnostic.PrivateNamedNonFieldParameter}
-
-var codePrivateNamedParameterDuplicatePublicName = &diagnostic.PrivateNamedParameterDuplicatePublicName.Code
-
-var PrivateNamedParameterDuplicatePublicName = vCodeArgs[func(string) vLocatable]{codePrivateNamedParameterDuplicatePublicName, func(name_ string) vLocatable {
-	return newLocatable(codePrivateNamedParameterDuplicatePublicName, name_)
-}}
-
-var PrivateNamedParameterWithoutPublicName = vCode{diagnostic.PrivateNamedParameterWithoutPublicName}
-
-var PrivateOptionalParameter = vCode{diagnostic.PrivateOptionalParameter}
-
-var RecordLiteralOnePositionalNoTrailingCommaByType = vCode{diagnostic.RecordLiteralOnePositionalNoTrailingCommaByType}
-
-var RecursiveConstructorRedirect = vCode{diagnostic.RecursiveConstructorRedirect}
-
-var RecursiveFactoryRedirect = vCode{diagnostic.RecursiveFactoryRedirect}
-
-var codeRecursiveInterfaceInheritance = &diagnostic.RecursiveInterfaceInheritance.Code
-
-var RecursiveInterfaceInheritance = vCodeArgs[func(string, string) vLocatable]{codeRecursiveInterfaceInheritance, func(className_ string, loop_ string) vLocatable {
-	return newLocatable(codeRecursiveInterfaceInheritance, className_, loop_)
-}}
-
-var codeRecursiveInterfaceInheritanceExtends = &diagnostic.RecursiveInterfaceInheritanceExtends.Code
-
-var RecursiveInterfaceInheritanceExtends = vCodeArgs[func(string) vLocatable]{codeRecursiveInterfaceInheritanceExtends, func(className_ string) vLocatable {
-	return newLocatable(codeRecursiveInterfaceInheritanceExtends, className_)
-}}
-
-var codeRecursiveInterfaceInheritanceImplements = &diagnostic.RecursiveInterfaceInheritanceImplements.Code
-
-var RecursiveInterfaceInheritanceImplements = vCodeArgs[func(string) vLocatable]{codeRecursiveInterfaceInheritanceImplements, func(className_ string) vLocatable {
-	return newLocatable(codeRecursiveInterfaceInheritanceImplements, className_)
-}}
-
-var codeRecursiveInterfaceInheritanceOn = &diagnostic.RecursiveInterfaceInheritanceOn.Code
-
-var RecursiveInterfaceInheritanceOn = vCodeArgs[func(string) vLocatable]{codeRecursiveInterfaceInheritanceOn, func(mixinName_ string) vLocatable {
-	return newLocatable(codeRecursiveInterfaceInheritanceOn, mixinName_)
-}}
-
-var codeRecursiveInterfaceInheritanceWith = &diagnostic.RecursiveInterfaceInheritanceWith.Code
-
-var RecursiveInterfaceInheritanceWith = vCodeArgs[func(string) vLocatable]{codeRecursiveInterfaceInheritanceWith, func(className_ string) vLocatable {
-	return newLocatable(codeRecursiveInterfaceInheritanceWith, className_)
-}}
-
-var codeRedeclareOnNonRedeclaringMember = &diagnostic.RedeclareOnNonRedeclaringMember.Code
-
-var RedeclareOnNonRedeclaringMember = vCodeArgs[func(string) vLocatable]{codeRedeclareOnNonRedeclaringMember, func(kind_ string) vLocatable { return newLocatable(codeRedeclareOnNonRedeclaringMember, kind_) }}
-
-var codeRedirectGenerativeToMissingConstructor = &diagnostic.RedirectGenerativeToMissingConstructor.Code
-
-var RedirectGenerativeToMissingConstructor = vCodeArgs[func(string, string) vLocatable]{codeRedirectGenerativeToMissingConstructor, func(className_ string, constructorName_ string) vLocatable {
-	return newLocatable(codeRedirectGenerativeToMissingConstructor, constructorName_, className_)
-}}
-
-var RedirectGenerativeToNonGenerativeConstructor = vCode{diagnostic.RedirectGenerativeToNonGenerativeConstructor}
-
-var RedirectingConstructorWithBody = vCode{diagnostic.RedirectingConstructorWithBody}
-
-var codeRedirectToAbstractClassConstructor = &diagnostic.RedirectToAbstractClassConstructor.Code
-
-var RedirectToAbstractClassConstructor = vCodeArgs[func(string, string) vLocatable]{codeRedirectToAbstractClassConstructor, func(abstractClass_ string, redirectingConstructorName_ string) vLocatable {
-	return newLocatable(codeRedirectToAbstractClassConstructor, redirectingConstructorName_, abstractClass_)
-}}
-
-var codeRedirectToInvalidFunctionType = &diagnostic.RedirectToInvalidFunctionType.Code
-
-var RedirectToInvalidFunctionType = vCodeArgs[func(any, any) vLocatable]{codeRedirectToInvalidFunctionType, func(redirectedType_ any, redirectingType_ any) vLocatable {
-	return newLocatable(codeRedirectToInvalidFunctionType, redirectedType_, redirectingType_)
-}}
-
-var codeRedirectToInvalidReturnType = &diagnostic.RedirectToInvalidReturnType.Code
-
-var RedirectToInvalidReturnType = vCodeArgs[func(any, any) vLocatable]{codeRedirectToInvalidReturnType, func(redirectedReturnType_ any, redirectingReturnType_ any) vLocatable {
-	return newLocatable(codeRedirectToInvalidReturnType, redirectedReturnType_, redirectingReturnType_)
-}}
-
-var codeRedirectToMissingConstructor = &diagnostic.RedirectToMissingConstructor.Code
-
-var RedirectToMissingConstructor = vCodeArgs[func(string, any) vLocatable]{codeRedirectToMissingConstructor, func(constructorName_ string, redirectedType_ any) vLocatable {
-	return newLocatable(codeRedirectToMissingConstructor, constructorName_, redirectedType_)
-}}
-
-var RedirectToNonConstConstructor = vCode{diagnostic.RedirectToNonConstConstructor}
-
-var codeReferencedBeforeDeclaration = &diagnostic.ReferencedBeforeDeclaration.Code
-
-var ReferencedBeforeDeclaration = vCodeArgs[func(string) vLocatable]{codeReferencedBeforeDeclaration, func(name_ string) vLocatable { return newLocatable(codeReferencedBeforeDeclaration, name_) }}
-
-var RepresentationFieldModifier = vCode{diagnostic.RepresentationFieldModifier}
-
-var RepresentationFieldTrailingComma = vCode{diagnostic.RepresentationFieldTrailingComma}
-
-var RethrowOutsideCatch = vCode{diagnostic.RethrowOutsideCatch}
-
-var ReturnInGenerativeConstructor = vCode{diagnostic.ReturnInGenerativeConstructor}
-
-var codeReturnOfDoNotStore = &diagnostic.ReturnOfDoNotStore.Code
-
-var ReturnOfDoNotStore = vCodeArgs[func(string, string) vLocatable]{codeReturnOfDoNotStore, func(invokedFunction_ string, returningFunction_ string) vLocatable {
-	return newLocatable(codeReturnOfDoNotStore, invokedFunction_, returningFunction_)
-}}
-
-var codeReturnOfInvalidTypeFromCatchError = &diagnostic.ReturnOfInvalidTypeFromCatchError.Code
-
-var ReturnOfInvalidTypeFromCatchError = vCodeArgs[func(any, any) vLocatable]{codeReturnOfInvalidTypeFromCatchError, func(actualType_ any, expectedType_ any) vLocatable {
-	return newLocatable(codeReturnOfInvalidTypeFromCatchError, actualType_, expectedType_)
-}}
-
-var codeReturnOfInvalidTypeFromClosure = &diagnostic.ReturnOfInvalidTypeFromClosure.Code
-
-var ReturnOfInvalidTypeFromClosure = vCodeArgs[func(any, any) vLocatable]{codeReturnOfInvalidTypeFromClosure, func(actualReturnType_ any, expectedReturnType_ any) vLocatable {
-	return newLocatable(codeReturnOfInvalidTypeFromClosure, actualReturnType_, expectedReturnType_)
-}}
-
-var codeReturnOfInvalidTypeFromConstructor = &diagnostic.ReturnOfInvalidTypeFromConstructor.Code
-
-var ReturnOfInvalidTypeFromConstructor = vCodeArgs[func(any, string, any) vLocatable]{codeReturnOfInvalidTypeFromConstructor, func(actualReturnType_ any, constructorName_ string, expectedReturnType_ any) vLocatable {
-	return newLocatable(codeReturnOfInvalidTypeFromConstructor, actualReturnType_, expectedReturnType_, constructorName_)
-}}
-
-var codeReturnOfInvalidTypeFromFunction = &diagnostic.ReturnOfInvalidTypeFromFunction.Code
-
-var ReturnOfInvalidTypeFromFunction = vCodeArgs[func(any, any, string) vLocatable]{codeReturnOfInvalidTypeFromFunction, func(actualReturnType_ any, expectedReturnType_ any, methodName_ string) vLocatable {
-	return newLocatable(codeReturnOfInvalidTypeFromFunction, actualReturnType_, expectedReturnType_, methodName_)
-}}
-
-var codeReturnOfInvalidTypeFromMethod = &diagnostic.ReturnOfInvalidTypeFromMethod.Code
-
-var ReturnOfInvalidTypeFromMethod = vCodeArgs[func(any, any, string) vLocatable]{codeReturnOfInvalidTypeFromMethod, func(actualReturnType_ any, expectedReturnType_ any, methodName_ string) vLocatable {
-	return newLocatable(codeReturnOfInvalidTypeFromMethod, actualReturnType_, expectedReturnType_, methodName_)
-}}
-
-var codeReturnOfInvalidTypeFromThen = &diagnostic.ReturnOfInvalidTypeFromThen.Code
-
-var ReturnOfInvalidTypeFromThen = vCodeArgs[func(any, any) vLocatable]{codeReturnOfInvalidTypeFromThen, func(actualType_ any, expectedType_ any) vLocatable {
-	return newLocatable(codeReturnOfInvalidTypeFromThen, actualType_, expectedType_)
-}}
-
-var codeReturnTypeInvalidForCatchError = &diagnostic.ReturnTypeInvalidForCatchError.Code
-
-var ReturnTypeInvalidForCatchError = vCodeArgs[func(any, any) vLocatable]{codeReturnTypeInvalidForCatchError, func(actualType_ any, expectedType_ any) vLocatable {
-	return newLocatable(codeReturnTypeInvalidForCatchError, actualType_, expectedType_)
-}}
-
-var codeReturnTypeInvalidForThen = &diagnostic.ReturnTypeInvalidForThen.Code
-
-var ReturnTypeInvalidForThen = vCodeArgs[func(any, any) vLocatable]{codeReturnTypeInvalidForThen, func(actualType_ any, expectedType_ any) vLocatable {
-	return newLocatable(codeReturnTypeInvalidForThen, actualType_, expectedType_)
-}}
-
-var ReturnWithoutValue = vCode{diagnostic.ReturnWithoutValue}
-
-var codeSealedClassSubtypeOutsideOfLibrary = &diagnostic.SealedClassSubtypeOutsideOfLibrary.Code
-
-var SealedClassSubtypeOutsideOfLibrary = vCodeArgs[func(string) vLocatable]{codeSealedClassSubtypeOutsideOfLibrary, func(sealedClassName_ string) vLocatable {
-	return newLocatable(codeSealedClassSubtypeOutsideOfLibrary, sealedClassName_)
-}}
-
-var codeSetElementTypeNotAssignable = &diagnostic.SetElementTypeNotAssignable.Code
-
-var SetElementTypeNotAssignable = vCodeArgs[func(any, any) vLocatable]{codeSetElementTypeNotAssignable, func(actualType_ any, expectedType_ any) vLocatable {
-	return newLocatable(codeSetElementTypeNotAssignable, actualType_, expectedType_)
-}}
-
-var codeSetElementTypeNotAssignableNullability = &diagnostic.SetElementTypeNotAssignableNullability.Code
-
-var SetElementTypeNotAssignableNullability = vCodeArgs[func(any, any) vLocatable]{codeSetElementTypeNotAssignableNullability, func(actualType_ any, expectedType_ any) vLocatable {
-	return newLocatable(codeSetElementTypeNotAssignableNullability, actualType_, expectedType_)
-}}
-
-var SharedDeferredPrefix = vCode{diagnostic.SharedDeferredPrefix}
-
-var codeStaticAccessToInstanceMember = &diagnostic.StaticAccessToInstanceMember.Code
-
-var StaticAccessToInstanceMember = vCodeArgs[func(string) vLocatable]{codeStaticAccessToInstanceMember, func(name_ string) vLocatable { return newLocatable(codeStaticAccessToInstanceMember, name_) }}
-
-var codeStrictRawType = &diagnostic.StrictRawType.Code
-
-var StrictRawType = vCodeArgs[func(any) vLocatable]{codeStrictRawType, func(type_ any) vLocatable { return newLocatable(codeStrictRawType, type_) }}
-
-var codeSubtypeOfSealedClass = &diagnostic.SubtypeOfSealedClass.Code
-
-var SubtypeOfSealedClass = vCodeArgs[func(string) vLocatable]{codeSubtypeOfSealedClass, func(name_ string) vLocatable { return newLocatable(codeSubtypeOfSealedClass, name_) }}
-
-var codeSuperFormalParameterTypeIsNotSubtypeOfAssociated = &diagnostic.SuperFormalParameterTypeIsNotSubtypeOfAssociated.Code
-
-var SuperFormalParameterTypeIsNotSubtypeOfAssociated = vCodeArgs[func(any, any) vLocatable]{codeSuperFormalParameterTypeIsNotSubtypeOfAssociated, func(parameterType_ any, superParameterType_ any) vLocatable {
-	return newLocatable(codeSuperFormalParameterTypeIsNotSubtypeOfAssociated, parameterType_, superParameterType_)
-}}
-
-var SuperFormalParameterWithoutAssociatedNamed = vCode{diagnostic.SuperFormalParameterWithoutAssociatedNamed}
-
-var SuperFormalParameterWithoutAssociatedPositional = vCode{diagnostic.SuperFormalParameterWithoutAssociatedPositional}
-
-var SuperInEnumConstructor = vCode{diagnostic.SuperInEnumConstructor}
-
-var SuperInRedirectingConstructor = vCode{diagnostic.SuperInRedirectingConstructor}
-
-var SuperInvocationNotLast = vCode{diagnostic.SuperInvocationNotLast}
-
-var codeTearoffWithMustBeConstParameter = &diagnostic.TearoffWithMustBeConstParameter.Code
-
-var TearoffWithMustBeConstParameter = vCodeArgs[func(string) vLocatable]{codeTearoffWithMustBeConstParameter, func(name_ string) vLocatable { return newLocatable(codeTearoffWithMustBeConstParameter, name_) }}
-
-var codeTextDirectionCodePointInComment = &diagnostic.TextDirectionCodePointInComment.Code
-
-var TextDirectionCodePointInComment = vCodeArgs[func(string) vLocatable]{codeTextDirectionCodePointInComment, func(codePoint_ string) vLocatable {
-	return newLocatable(codeTextDirectionCodePointInComment, codePoint_)
-}}
-
-var codeTextDirectionCodePointInLiteral = &diagnostic.TextDirectionCodePointInLiteral.Code
-
-var TextDirectionCodePointInLiteral = vCodeArgs[func(string) vLocatable]{codeTextDirectionCodePointInLiteral, func(codePoint_ string) vLocatable {
-	return newLocatable(codeTextDirectionCodePointInLiteral, codePoint_)
-}}
-
-var codeThrowOfInvalidType = &diagnostic.ThrowOfInvalidType.Code
-
-var ThrowOfInvalidType = vCodeArgs[func(any) vLocatable]{codeThrowOfInvalidType, func(type_ any) vLocatable { return newLocatable(codeThrowOfInvalidType, type_) }}
-
-var codeTodo = &diagnostic.Todo.Code
-
-var Todo = vCodeArgs[func(string) vLocatable]{codeTodo, func(message_ string) vLocatable { return newLocatable(codeTodo, message_) }}
-
-var TypeAliasCannotReferenceItself = vCode{diagnostic.TypeAliasCannotReferenceItself}
-
-var codeTypeAnnotationDeferredClass = &diagnostic.TypeAnnotationDeferredClass.Code
-
-var TypeAnnotationDeferredClass = vCodeArgs[func(string) vLocatable]{codeTypeAnnotationDeferredClass, func(typeName_ string) vLocatable { return newLocatable(codeTypeAnnotationDeferredClass, typeName_) }}
-
-var codeTypeArgumentNotMatchingBounds = &diagnostic.TypeArgumentNotMatchingBounds.Code
-
-var TypeArgumentNotMatchingBounds = vCodeArgs[func(any, any, string) vLocatable]{codeTypeArgumentNotMatchingBounds, func(bound_ any, nonConformingType_ any, typeParameterName_ string) vLocatable {
-	return newLocatable(codeTypeArgumentNotMatchingBounds, nonConformingType_, typeParameterName_, bound_)
-}}
-
-var TypeCheckIsNotNull = vCode{diagnostic.TypeCheckIsNotNull}
-
-var TypeCheckIsNull = vCode{diagnostic.TypeCheckIsNull}
-
-var TypeParameterReferencedByStatic = vCode{diagnostic.TypeParameterReferencedByStatic}
-
-var codeTypeParameterSupertypeOfItsBound = &diagnostic.TypeParameterSupertypeOfItsBound.Code
-
-var TypeParameterSupertypeOfItsBound = vCodeArgs[func(any, string) vLocatable]{codeTypeParameterSupertypeOfItsBound, func(bound_ any, typeParameterName_ string) vLocatable {
-	return newLocatable(codeTypeParameterSupertypeOfItsBound, typeParameterName_, bound_)
-}}
-
-var UnawaitedReturnInTryBlock = vCode{diagnostic.UnawaitedReturnInTryBlock}
-
-var codeUndefinedConstructorInInitializerDefault = &diagnostic.UndefinedConstructorInInitializerDefault.Code
-
-var UndefinedConstructorInInitializerDefault = vCodeArgs[func(string) vLocatable]{codeUndefinedConstructorInInitializerDefault, func(className_ string) vLocatable {
-	return newLocatable(codeUndefinedConstructorInInitializerDefault, className_)
-}}
-
-var codeUndefinedHiddenName = &diagnostic.UndefinedHiddenName.Code
-
-var UndefinedHiddenName = vCodeArgs[func(string, string) vLocatable]{codeUndefinedHiddenName, func(library_ string, name_ string) vLocatable {
-	return newLocatable(codeUndefinedHiddenName, library_, name_)
-}}
-
-var codeUndefinedReferencedParameter = &diagnostic.UndefinedReferencedParameter.Code
-
-var UndefinedReferencedParameter = vCodeArgs[func(string, string) vLocatable]{codeUndefinedReferencedParameter, func(targetedMemberName_ string, undefinedParameterName_ string) vLocatable {
-	return newLocatable(codeUndefinedReferencedParameter, undefinedParameterName_, targetedMemberName_)
-}}
-
-var codeUndefinedShownName = &diagnostic.UndefinedShownName.Code
-
-var UndefinedShownName = vCodeArgs[func(string, string) vLocatable]{codeUndefinedShownName, func(library_ string, name_ string) vLocatable {
-	return newLocatable(codeUndefinedShownName, library_, name_)
-}}
-
-var codeUndone = &diagnostic.Undone.Code
-
-var Undone = vCodeArgs[func(string) vLocatable]{codeUndone, func(message_ string) vLocatable { return newLocatable(codeUndone, message_) }}
-
-var UnnecessaryCast = vCode{diagnostic.UnnecessaryCast}
-
-var UnnecessaryFinal = vCode{diagnostic.UnnecessaryFinal}
-
-var codeUnnecessaryImport = &diagnostic.UnnecessaryImport.Code
-
-var UnnecessaryImport = vCodeArgs[func(string, string) vLocatable]{codeUnnecessaryImport, func(reasonUri_ string, unnecessaryUri_ string) vLocatable {
-	return newLocatable(codeUnnecessaryImport, unnecessaryUri_, reasonUri_)
-}}
-
-var UnnecessaryNanComparisonFalse = vCode{diagnostic.UnnecessaryNanComparisonFalse}
-
-var UnnecessaryNanComparisonTrue = vCode{diagnostic.UnnecessaryNanComparisonTrue}
-
-var UnnecessaryNonNullAssertion = vCode{diagnostic.UnnecessaryNonNullAssertion}
-
-var UnnecessaryNoSuchMethod = vCode{diagnostic.UnnecessaryNoSuchMethod}
-
-var UnnecessaryNullComparisonNeverNullFalse = vCode{diagnostic.UnnecessaryNullComparisonNeverNullFalse}
-
-var UnnecessaryNullComparisonNeverNullTrue = vCode{diagnostic.UnnecessaryNullComparisonNeverNullTrue}
-
-var codeUnnecessaryQuestionMark = &diagnostic.UnnecessaryQuestionMark.Code
-
-var UnnecessaryQuestionMark = vCodeArgs[func(string) vLocatable]{codeUnnecessaryQuestionMark, func(typeName_ string) vLocatable { return newLocatable(codeUnnecessaryQuestionMark, typeName_) }}
-
-var UnnecessarySetLiteral = vCode{diagnostic.UnnecessarySetLiteral}
-
-var UnnecessaryTypeCheckFalse = vCode{diagnostic.UnnecessaryTypeCheckFalse}
-
-var UnnecessaryTypeCheckTrue = vCode{diagnostic.UnnecessaryTypeCheckTrue}
-
-var codeUnqualifiedReferenceToNonLocalStaticMember = &diagnostic.UnqualifiedReferenceToNonLocalStaticMember.Code
-
-var UnqualifiedReferenceToNonLocalStaticMember = vCodeArgs[func(string) vLocatable]{codeUnqualifiedReferenceToNonLocalStaticMember, func(name_ string) vLocatable {
-	return newLocatable(codeUnqualifiedReferenceToNonLocalStaticMember, name_)
-}}
-
-var codeUnqualifiedReferenceToStaticMemberOfExtendedType = &diagnostic.UnqualifiedReferenceToStaticMemberOfExtendedType.Code
-
-var UnqualifiedReferenceToStaticMemberOfExtendedType = vCodeArgs[func(string) vLocatable]{codeUnqualifiedReferenceToStaticMemberOfExtendedType, func(name_ string) vLocatable {
-	return newLocatable(codeUnqualifiedReferenceToStaticMemberOfExtendedType, name_)
-}}
-
-var codeUnusedCatchClause = &diagnostic.UnusedCatchClause.Code
-
-var UnusedCatchClause = vCodeArgs[func(string) vLocatable]{codeUnusedCatchClause, func(name_ string) vLocatable { return newLocatable(codeUnusedCatchClause, name_) }}
-
-var codeUnusedCatchStack = &diagnostic.UnusedCatchStack.Code
-
-var UnusedCatchStack = vCodeArgs[func(string) vLocatable]{codeUnusedCatchStack, func(name_ string) vLocatable { return newLocatable(codeUnusedCatchStack, name_) }}
-
-var codeUnusedElement = &diagnostic.UnusedElement.Code
-
-var UnusedElement = vCodeArgs[func(string) vLocatable]{codeUnusedElement, func(name_ string) vLocatable { return newLocatable(codeUnusedElement, name_) }}
-
-var codeUnusedElementParameter = &diagnostic.UnusedElementParameter.Code
-
-var UnusedElementParameter = vCodeArgs[func(string) vLocatable]{codeUnusedElementParameter, func(name_ string) vLocatable { return newLocatable(codeUnusedElementParameter, name_) }}
-
-var codeUnusedField = &diagnostic.UnusedField.Code
-
-var UnusedField = vCodeArgs[func(string) vLocatable]{codeUnusedField, func(fieldName_ string) vLocatable { return newLocatable(codeUnusedField, fieldName_) }}
-
-var codeUnusedFieldFromPrimaryConstructor = &diagnostic.UnusedFieldFromPrimaryConstructor.Code
-
-var UnusedFieldFromPrimaryConstructor = vCodeArgs[func(string, string) vLocatable]{codeUnusedFieldFromPrimaryConstructor, func(fieldName_ string, keyword_ string) vLocatable {
-	return newLocatable(codeUnusedFieldFromPrimaryConstructor, fieldName_, keyword_)
-}}
-
-var codeUnusedImport = &diagnostic.UnusedImport.Code
-
-var UnusedImport = vCodeArgs[func(string) vLocatable]{codeUnusedImport, func(uriStr_ string) vLocatable { return newLocatable(codeUnusedImport, uriStr_) }}
-
-var codeUnusedLabel = &diagnostic.UnusedLabel.Code
-
-var UnusedLabel = vCodeArgs[func(string) vLocatable]{codeUnusedLabel, func(name_ string) vLocatable { return newLocatable(codeUnusedLabel, name_) }}
-
-var codeUnusedLocalVariable = &diagnostic.UnusedLocalVariable.Code
-
-var UnusedLocalVariable = vCodeArgs[func(string) vLocatable]{codeUnusedLocalVariable, func(name_ string) vLocatable { return newLocatable(codeUnusedLocalVariable, name_) }}
-
-var codeUnusedResult = &diagnostic.UnusedResult.Code
-
-var UnusedResult = vCodeArgs[func(string) vLocatable]{codeUnusedResult, func(name_ string) vLocatable { return newLocatable(codeUnusedResult, name_) }}
-
-var codeUnusedResultWithMessage = &diagnostic.UnusedResultWithMessage.Code
-
-var UnusedResultWithMessage = vCodeArgs[func(string, string) vLocatable]{codeUnusedResultWithMessage, func(message_ string, name_ string) vLocatable {
-	return newLocatable(codeUnusedResultWithMessage, name_, message_)
-}}
-
-var codeUnusedShownName = &diagnostic.UnusedShownName.Code
-
-var UnusedShownName = vCodeArgs[func(string) vLocatable]{codeUnusedShownName, func(name_ string) vLocatable { return newLocatable(codeUnusedShownName, name_) }}
-
-var UseOfVoidResult = vCode{diagnostic.UseOfVoidResult}
-
-var ValuesDeclarationInEnum = vCode{diagnostic.ValuesDeclarationInEnum}
-
-var codeWrongExplicitTypeParameterVarianceInSuperinterface = &diagnostic.WrongExplicitTypeParameterVarianceInSuperinterface.Code
-
-var WrongExplicitTypeParameterVarianceInSuperinterface = vCodeArgs[func(any, string, string, string) vLocatable]{codeWrongExplicitTypeParameterVarianceInSuperinterface, func(superInterface_ any, typeParameterName_ string, varianceModifier_ string, variancePosition_ string) vLocatable {
-	return newLocatable(codeWrongExplicitTypeParameterVarianceInSuperinterface, superInterface_, typeParameterName_, varianceModifier_, variancePosition_)
-}}
-
-var codeWrongNumberOfParametersForOperator = &diagnostic.WrongNumberOfParametersForOperator.Code
-
-var WrongNumberOfParametersForOperator = vCodeArgs[func(int, int, string) vLocatable]{codeWrongNumberOfParametersForOperator, func(actualCount_ int, expectedCount_ int, name_ string) vLocatable {
-	return newLocatable(codeWrongNumberOfParametersForOperator, name_, expectedCount_, actualCount_)
-}}
-
-var codeWrongNumberOfParametersForOperatorMinus = &diagnostic.WrongNumberOfParametersForOperatorMinus.Code
-
-var WrongNumberOfParametersForOperatorMinus = vCodeArgs[func(int) vLocatable]{codeWrongNumberOfParametersForOperatorMinus, func(actualCount_ int) vLocatable {
-	return newLocatable(codeWrongNumberOfParametersForOperatorMinus, actualCount_)
-}}
-
-var codeWrongNumberOfTypeArgumentsEnum = &diagnostic.WrongNumberOfTypeArgumentsEnum.Code
-
-var WrongNumberOfTypeArgumentsEnum = vCodeArgs[func(int, int) vLocatable]{codeWrongNumberOfTypeArgumentsEnum, func(typeArgumentCount_ int, typeParameterCount_ int) vLocatable {
-	return newLocatable(codeWrongNumberOfTypeArgumentsEnum, typeParameterCount_, typeArgumentCount_)
-}}
-
-var codeWrongTypeParameterVarianceInSuperinterface = &diagnostic.WrongTypeParameterVarianceInSuperinterface.Code
-
-var WrongTypeParameterVarianceInSuperinterface = vCodeArgs[func(any, string) vLocatable]{codeWrongTypeParameterVarianceInSuperinterface, func(superInterfaceType_ any, typeParameterName_ string) vLocatable {
-	return newLocatable(codeWrongTypeParameterVarianceInSuperinterface, typeParameterName_, superInterfaceType_)
-}}
-
-var codeWrongTypeParameterVariancePosition = &diagnostic.WrongTypeParameterVariancePosition.Code
-
-var WrongTypeParameterVariancePosition = vCodeArgs[func(string, string, string) vLocatable]{codeWrongTypeParameterVariancePosition, func(modifier_ string, typeParameterName_ string, variancePosition_ string) vLocatable {
-	return newLocatable(codeWrongTypeParameterVariancePosition, modifier_, typeParameterName_, variancePosition_)
-}}
+var AbstractFieldConstructorInitializer = diagnostic.AbstractFieldConstructorInitializer
+var AbstractFieldInitializer = diagnostic.AbstractFieldInitializer
+var AmbiguousExport = diagnostic.AmbiguousExport
+var AmbiguousImport = diagnostic.AmbiguousImport
+var ArgumentTypeNotAssignable = diagnostic.ArgumentTypeNotAssignable
+var ArgumentTypeNotAssignableToErrorHandler = diagnostic.ArgumentTypeNotAssignableToErrorHandler
+var AssertInRedirectingConstructor = diagnostic.AssertInRedirectingConstructor
+var AssignmentOfDoNotStore = diagnostic.AssignmentOfDoNotStore
+var AssignmentToConst = diagnostic.AssignmentToConst
+var AssignmentToFinal = diagnostic.AssignmentToFinal
+var AssignmentToFinalNoSetter = diagnostic.AssignmentToFinalNoSetter
+var AssignmentToFunction = diagnostic.AssignmentToFunction
+var AssignmentToMethod = diagnostic.AssignmentToMethod
+var AssignmentToPrimaryConstructorParameter = diagnostic.AssignmentToPrimaryConstructorParameter
+var AssignmentToType = diagnostic.AssignmentToType
+var AugmentationExtendsClauseAlreadyPresent = diagnostic.AugmentationExtendsClauseAlreadyPresent
+var AugmentationFormalParameterModifierExtra = diagnostic.AugmentationFormalParameterModifierExtra
+var AugmentationFormalParameterModifierMissing = diagnostic.AugmentationFormalParameterModifierMissing
+var AugmentationFormalParameterTypeMismatch = diagnostic.AugmentationFormalParameterTypeMismatch
+var AugmentationInducedGetterAlreadyComplete = diagnostic.AugmentationInducedGetterAlreadyComplete
+var AugmentationInducedGetterReturnTypeMismatch = diagnostic.AugmentationInducedGetterReturnTypeMismatch
+var AugmentationInducedSetterAlreadyComplete = diagnostic.AugmentationInducedSetterAlreadyComplete
+var AugmentationModifierExtra = diagnostic.AugmentationModifierExtra
+var AugmentationModifierMissing = diagnostic.AugmentationModifierMissing
+var AugmentationNamedFormalParameterExtra = diagnostic.AugmentationNamedFormalParameterExtra
+var AugmentationNamedFormalParameterMissing = diagnostic.AugmentationNamedFormalParameterMissing
+var AugmentationOfDifferentDeclarationKind = diagnostic.AugmentationOfDifferentDeclarationKind
+var AugmentationOfMixinApplicationClass = diagnostic.AugmentationOfMixinApplicationClass
+var AugmentationOptionalPositionalFormalParameterCount = diagnostic.AugmentationOptionalPositionalFormalParameterCount
+var AugmentationPositionalFormalParameterName = diagnostic.AugmentationPositionalFormalParameterName
+var AugmentationRequiredPositionalFormalParameterCount = diagnostic.AugmentationRequiredPositionalFormalParameterCount
+var AugmentationReturnTypeMismatch = diagnostic.AugmentationReturnTypeMismatch
+var AugmentationTypeParameterBound = diagnostic.AugmentationTypeParameterBound
+var AugmentationTypeParameterCount = diagnostic.AugmentationTypeParameterCount
+var AugmentationTypeParameterName = diagnostic.AugmentationTypeParameterName
+var AugmentationWithoutDeclaration = diagnostic.AugmentationWithoutDeclaration
+var AugmentationWithoutGetterDeclaration = diagnostic.AugmentationWithoutGetterDeclaration
+var AugmentationWithoutSetterDeclaration = diagnostic.AugmentationWithoutSetterDeclaration
+var AugmentsConstantVariable = diagnostic.AugmentsConstantVariable
+var AwaitInLateLocalVariableInitializer = diagnostic.AwaitInLateLocalVariableInitializer
+var AwaitOfIncompatibleType = diagnostic.AwaitOfIncompatibleType
+var BaseClassImplementedOutsideOfLibrary = diagnostic.BaseClassImplementedOutsideOfLibrary
+var BaseMixinImplementedOutsideOfLibrary = diagnostic.BaseMixinImplementedOutsideOfLibrary
+var BreakLabelOnSwitchMember = diagnostic.BreakLabelOnSwitchMember
+var BuiltInIdentifierAsExtensionName = diagnostic.BuiltInIdentifierAsExtensionName
+var BuiltInIdentifierAsExtensionTypeName = diagnostic.BuiltInIdentifierAsExtensionTypeName
+var BuiltInIdentifierAsPrefixName = diagnostic.BuiltInIdentifierAsPrefixName
+var BuiltInIdentifierAsTypedefName = diagnostic.BuiltInIdentifierAsTypedefName
+var BuiltInIdentifierAsTypeName = diagnostic.BuiltInIdentifierAsTypeName
+var BuiltInIdentifierAsTypeParameterName = diagnostic.BuiltInIdentifierAsTypeParameterName
+var CastFromNullAlwaysFails = diagnostic.CastFromNullAlwaysFails
+var ClassUsedAsMixin = diagnostic.ClassUsedAsMixin
+var ClassUsedAsMixinDeclaresGenerativeConstructor = diagnostic.ClassUsedAsMixinDeclaresGenerativeConstructor
+var ConcreteClassHasEnumSuperinterface = diagnostic.ConcreteClassHasEnumSuperinterface
+var ConcreteClassWithAbstractMember = diagnostic.ConcreteClassWithAbstractMember
+var ConflictingConstructorAndStaticField = diagnostic.ConflictingConstructorAndStaticField
+var ConflictingConstructorAndStaticGetter = diagnostic.ConflictingConstructorAndStaticGetter
+var ConflictingConstructorAndStaticMethod = diagnostic.ConflictingConstructorAndStaticMethod
+var ConflictingConstructorAndStaticSetter = diagnostic.ConflictingConstructorAndStaticSetter
+var ConflictingFieldAndMethod = diagnostic.ConflictingFieldAndMethod
+var ConflictingGenericInterfaces = diagnostic.ConflictingGenericInterfaces
+var ConflictingInheritedMethodAndSetter = diagnostic.ConflictingInheritedMethodAndSetter
+var ConflictingMethodAndField = diagnostic.ConflictingMethodAndField
+var ConflictingStaticAndInstance = diagnostic.ConflictingStaticAndInstance
+var ConflictingTypeVariableAndClass = diagnostic.ConflictingTypeVariableAndClass
+var ConflictingTypeVariableAndEnum = diagnostic.ConflictingTypeVariableAndEnum
+var ConflictingTypeVariableAndExtension = diagnostic.ConflictingTypeVariableAndExtension
+var ConflictingTypeVariableAndExtensionType = diagnostic.ConflictingTypeVariableAndExtensionType
+var ConflictingTypeVariableAndMemberClass = diagnostic.ConflictingTypeVariableAndMemberClass
+var ConflictingTypeVariableAndMemberEnum = diagnostic.ConflictingTypeVariableAndMemberEnum
+var ConflictingTypeVariableAndMemberExtension = diagnostic.ConflictingTypeVariableAndMemberExtension
+var ConflictingTypeVariableAndMemberExtensionType = diagnostic.ConflictingTypeVariableAndMemberExtensionType
+var ConflictingTypeVariableAndMemberMixin = diagnostic.ConflictingTypeVariableAndMemberMixin
+var ConflictingTypeVariableAndMixin = diagnostic.ConflictingTypeVariableAndMixin
+var ConstantVariableAugmentation = diagnostic.ConstantVariableAugmentation
+var ConstConstructorThrowsException = diagnostic.ConstConstructorThrowsException
+var ConstConstructorWithBody = diagnostic.ConstConstructorWithBody
+var ConstConstructorWithMixinWithField = diagnostic.ConstConstructorWithMixinWithField
+var ConstConstructorWithMixinWithFields = diagnostic.ConstConstructorWithMixinWithFields
+var ConstConstructorWithNonConstSuper = diagnostic.ConstConstructorWithNonConstSuper
+var ConstConstructorWithNonFinalField = diagnostic.ConstConstructorWithNonFinalField
+var ConstDeferredClass = diagnostic.ConstDeferredClass
+var ConstFactory = diagnostic.ConstFactory
+var ConstFieldInitializerNotAssignable = diagnostic.ConstFieldInitializerNotAssignable
+var ConstInstanceField = diagnostic.ConstInstanceField
+var ConstNotInitialized = diagnostic.ConstNotInitialized
+var ConstPrimaryConstructorWithBlockBody = diagnostic.ConstPrimaryConstructorWithBlockBody
+var ConstPrimaryConstructorWithExpressionBody = diagnostic.ConstPrimaryConstructorWithExpressionBody
+var ConstructorAlreadyComplete = diagnostic.ConstructorAlreadyComplete
+var ConstWithNonConst = diagnostic.ConstWithNonConst
+var ConstWithUndefinedConstructor = diagnostic.ConstWithUndefinedConstructor
+var ConstWithUndefinedConstructorDefault = diagnostic.ConstWithUndefinedConstructorDefault
+var DeadCode = diagnostic.DeadCode
+var DeadCodeCatchFollowingCatch = diagnostic.DeadCodeCatchFollowingCatch
+var DeadCodeLateWildcardVariableInitializer = diagnostic.DeadCodeLateWildcardVariableInitializer
+var DeadCodeOnCatchSubtype = diagnostic.DeadCodeOnCatchSubtype
+var DeadNullAwareExpression = diagnostic.DeadNullAwareExpression
+var DefaultValueAlreadySpecifiedInAugmentationChain = diagnostic.DefaultValueAlreadySpecifiedInAugmentationChain
+var DefaultValueInRedirectingFactoryConstructor = diagnostic.DefaultValueInRedirectingFactoryConstructor
+var DefaultValueOnRequiredParameter = diagnostic.DefaultValueOnRequiredParameter
+var DeferredImportOfExtension = diagnostic.DeferredImportOfExtension
+var DeprecatedColonForDefaultValue = diagnostic.DeprecatedColonForDefaultValue
+var DeprecatedExtend = diagnostic.DeprecatedExtend
+var DeprecatedExtendsFunction = diagnostic.DeprecatedExtendsFunction
+var DeprecatedFactoryMethod = diagnostic.DeprecatedFactoryMethod
+var DeprecatedImplement = diagnostic.DeprecatedImplement
+var DeprecatedImplementsFunction = diagnostic.DeprecatedImplementsFunction
+var DeprecatedInstantiate = diagnostic.DeprecatedInstantiate
+var DeprecatedMemberUse = diagnostic.DeprecatedMemberUse
+var DeprecatedMemberUseWithMessage = diagnostic.DeprecatedMemberUseWithMessage
+var DeprecatedMixin = diagnostic.DeprecatedMixin
+var DeprecatedMixinFunction = diagnostic.DeprecatedMixinFunction
+var DeprecatedNewInCommentReference = diagnostic.DeprecatedNewInCommentReference
+var DeprecatedOptional = diagnostic.DeprecatedOptional
+var DeprecatedSubclass = diagnostic.DeprecatedSubclass
+var DocImportCannotBeDeferred = diagnostic.DocImportCannotBeDeferred
+var DocImportCannotHaveCombinators = diagnostic.DocImportCannotHaveCombinators
+var DocImportCannotHaveConfigurations = diagnostic.DocImportCannotHaveConfigurations
+var DocImportCannotHavePrefix = diagnostic.DocImportCannotHavePrefix
+var DuplicateConstructorDefault = diagnostic.DuplicateConstructorDefault
+var DuplicateConstructorName = diagnostic.DuplicateConstructorName
+var DuplicateDefinition = diagnostic.DuplicateDefinition
+var DuplicateExport = diagnostic.DuplicateExport
+var DuplicateFieldFormalParameter = diagnostic.DuplicateFieldFormalParameter
+var DuplicateFieldName = diagnostic.DuplicateFieldName
+var DuplicateHiddenName = diagnostic.DuplicateHiddenName
+var DuplicateImport = diagnostic.DuplicateImport
+var DuplicatePatternAssignmentVariable = diagnostic.DuplicatePatternAssignmentVariable
+var DuplicatePatternField = diagnostic.DuplicatePatternField
+var DuplicateRestElementInPattern = diagnostic.DuplicateRestElementInPattern
+var DuplicateShownName = diagnostic.DuplicateShownName
+var EnumConstantSameNameAsEnclosing = diagnostic.EnumConstantSameNameAsEnclosing
+var EnumInstantiatedToBoundsIsNotWellBounded = diagnostic.EnumInstantiatedToBoundsIsNotWellBounded
+var EnumMixinWithInstanceVariable = diagnostic.EnumMixinWithInstanceVariable
+var EnumWithAbstractMember = diagnostic.EnumWithAbstractMember
+var EnumWithNameValues = diagnostic.EnumWithNameValues
+var EnumWithoutConstants = diagnostic.EnumWithoutConstants
+var EqualElementsInConstSet = diagnostic.EqualElementsInConstSet
+var EqualElementsInSet = diagnostic.EqualElementsInSet
+var EqualKeysInConstMap = diagnostic.EqualKeysInConstMap
+var EqualKeysInMap = diagnostic.EqualKeysInMap
+var EqualKeysInMapPattern = diagnostic.EqualKeysInMapPattern
+var ExpectedOneListTypeArguments = diagnostic.ExpectedOneListTypeArguments
+var ExpectedOneSetTypeArguments = diagnostic.ExpectedOneSetTypeArguments
+var ExpectedRepresentationField = diagnostic.ExpectedRepresentationField
+var ExpectedRepresentationType = diagnostic.ExpectedRepresentationType
+var ExpectedTwoMapTypeArguments = diagnostic.ExpectedTwoMapTypeArguments
+var ExperimentalMemberUse = diagnostic.ExperimentalMemberUse
+var ExperimentNotEnabled = diagnostic.ExperimentNotEnabled
+var ExperimentNotEnabledOffByDefault = diagnostic.ExperimentNotEnabledOffByDefault
+var ExportInternalLibrary = diagnostic.ExportInternalLibrary
+var ExpressionInMap = diagnostic.ExpressionInMap
+var ExtendsDeferredClass = diagnostic.ExtendsDeferredClass
+var ExtendsDisallowedClass = diagnostic.ExtendsDisallowedClass
+var ExtensionConflictingStaticAndInstance = diagnostic.ExtensionConflictingStaticAndInstance
+var ExtensionDeclaresAbstractMember = diagnostic.ExtensionDeclaresAbstractMember
+var ExtensionDeclaresInstanceField = diagnostic.ExtensionDeclaresInstanceField
+var ExtensionDeclaresMemberOfObject = diagnostic.ExtensionDeclaresMemberOfObject
+var ExtensionTypeConstructorWithSuperFormalParameter = diagnostic.ExtensionTypeConstructorWithSuperFormalParameter
+var ExtensionTypeConstructorWithSuperInvocation = diagnostic.ExtensionTypeConstructorWithSuperInvocation
+var ExtensionTypeDeclaresInstanceField = diagnostic.ExtensionTypeDeclaresInstanceField
+var ExtensionTypeDeclaresMemberOfObject = diagnostic.ExtensionTypeDeclaresMemberOfObject
+var ExtensionTypeImplementsItself = diagnostic.ExtensionTypeImplementsItself
+var ExtensionTypeInheritedMemberConflict = diagnostic.ExtensionTypeInheritedMemberConflict
+var ExtensionTypeRepresentationDependsOnItself = diagnostic.ExtensionTypeRepresentationDependsOnItself
+var ExtensionTypeRepresentationTypeBottom = diagnostic.ExtensionTypeRepresentationTypeBottom
+var ExtensionTypeWithAbstractMember = diagnostic.ExtensionTypeWithAbstractMember
+var ExternalFactoryWithBody = diagnostic.ExternalFactoryWithBody
+var ExternalFieldConstructorInitializer = diagnostic.ExternalFieldConstructorInitializer
+var ExternalFieldInitializer = diagnostic.ExternalFieldInitializer
+var ExternalMethodWithBody = diagnostic.ExternalMethodWithBody
+var ExternalVariableInitializer = diagnostic.ExternalVariableInitializer
+var FactoryNotCompleteAfterAugmentations = diagnostic.FactoryNotCompleteAfterAugmentations
+var FactoryWithoutBody = diagnostic.FactoryWithoutBody
+var FieldInitializedByMultipleInitializers = diagnostic.FieldInitializedByMultipleInitializers
+var FieldInitializedInDeclarationAndInitializerOfPrimaryConstructor = diagnostic.FieldInitializedInDeclarationAndInitializerOfPrimaryConstructor
+var FieldInitializedInDeclarationAndParameterOfPrimaryConstructor = diagnostic.FieldInitializedInDeclarationAndParameterOfPrimaryConstructor
+var FieldInitializedInInitializerAndDeclaration = diagnostic.FieldInitializedInInitializerAndDeclaration
+var FieldInitializedInParameterAndInitializer = diagnostic.FieldInitializedInParameterAndInitializer
+var FieldInitializerFactoryConstructor = diagnostic.FieldInitializerFactoryConstructor
+var FieldInitializerNotAssignable = diagnostic.FieldInitializerNotAssignable
+var FieldInitializerOutsideConstructor = diagnostic.FieldInitializerOutsideConstructor
+var FieldInitializerRedirectingConstructor = diagnostic.FieldInitializerRedirectingConstructor
+var FieldInitializingFormalNotAssignable = diagnostic.FieldInitializingFormalNotAssignable
+var FinalClassExtendedOutsideOfLibrary = diagnostic.FinalClassExtendedOutsideOfLibrary
+var FinalClassImplementedOutsideOfLibrary = diagnostic.FinalClassImplementedOutsideOfLibrary
+var FinalClassUsedAsMixinConstraintOutsideOfLibrary = diagnostic.FinalClassUsedAsMixinConstraintOutsideOfLibrary
+var FinalInitializedInDeclarationAndConstructor = diagnostic.FinalInitializedInDeclarationAndConstructor
+var FinalNotInitialized = diagnostic.FinalNotInitialized
+var FinalNotInitializedConstructor1 = diagnostic.FinalNotInitializedConstructor1
+var FinalNotInitializedConstructor2 = diagnostic.FinalNotInitializedConstructor2
+var FinalNotInitializedConstructor3Plus = diagnostic.FinalNotInitializedConstructor3Plus
+var Fixme = diagnostic.Fixme
+var ForInOfInvalidElementType = diagnostic.ForInOfInvalidElementType
+var ForInOfInvalidType = diagnostic.ForInOfInvalidType
+var ForInWithConstVariable = diagnostic.ForInWithConstVariable
+var FunctionAlreadyComplete = diagnostic.FunctionAlreadyComplete
+var FunctionNotCompleteAfterAugmentations = diagnostic.FunctionNotCompleteAfterAugmentations
+var GenericFunctionTypeCannotBeBound = diagnostic.GenericFunctionTypeCannotBeBound
+var GenericFunctionTypeCannotBeTypeArgument = diagnostic.GenericFunctionTypeCannotBeTypeArgument
+var GetterNotSubtypeSetterTypes = diagnostic.GetterNotSubtypeSetterTypes
+var Hack = diagnostic.Hack
+var IllegalAsyncGeneratorReturnType = diagnostic.IllegalAsyncGeneratorReturnType
+var IllegalAsyncReturnType = diagnostic.IllegalAsyncReturnType
+var IllegalConcreteEnumMemberDeclaration = diagnostic.IllegalConcreteEnumMemberDeclaration
+var IllegalConcreteEnumMemberInheritance = diagnostic.IllegalConcreteEnumMemberInheritance
+var IllegalEnumValuesDeclaration = diagnostic.IllegalEnumValuesDeclaration
+var IllegalEnumValuesInheritance = diagnostic.IllegalEnumValuesInheritance
+var IllegalLanguageVersionOverride = diagnostic.IllegalLanguageVersionOverride
+var IllegalSyncGeneratorReturnType = diagnostic.IllegalSyncGeneratorReturnType
+var ImplementsDeferredClass = diagnostic.ImplementsDeferredClass
+var ImplementsDisallowedClass = diagnostic.ImplementsDisallowedClass
+var ImplementsRepeated = diagnostic.ImplementsRepeated
+var ImplementsSuperClass = diagnostic.ImplementsSuperClass
+var ImplementsSuperClassConstraint = diagnostic.ImplementsSuperClassConstraint
+var ImplicitSuperInitializerMissingArguments = diagnostic.ImplicitSuperInitializerMissingArguments
+var ImplicitThisReferenceInInitializer = diagnostic.ImplicitThisReferenceInInitializer
+var ImportDeferredLibraryWithLoadFunction = diagnostic.ImportDeferredLibraryWithLoadFunction
+var ImportInternalLibrary = diagnostic.ImportInternalLibrary
+var IncompatibleLint = diagnostic.IncompatibleLint
+var IncompatibleLintFiles = diagnostic.IncompatibleLintFiles
+var IncompatibleLintIncluded = diagnostic.IncompatibleLintIncluded
+var InconsistentInheritance = diagnostic.InconsistentInheritance
+var InconsistentInheritanceGetterAndMethod = diagnostic.InconsistentInheritanceGetterAndMethod
+var InducedGetterNotCompleteAfterAugmentations = diagnostic.InducedGetterNotCompleteAfterAugmentations
+var InducedGetterWithoutBody = diagnostic.InducedGetterWithoutBody
+var InducedSetterNotCompleteAfterAugmentations = diagnostic.InducedSetterNotCompleteAfterAugmentations
+var InducedSetterWithoutBody = diagnostic.InducedSetterWithoutBody
+var InferenceFailureOnFunctionReturnType = diagnostic.InferenceFailureOnFunctionReturnType
+var InferenceFailureOnUntypedParameter = diagnostic.InferenceFailureOnUntypedParameter
+var InitializerForNonExistentField = diagnostic.InitializerForNonExistentField
+var InitializerForStaticField = diagnostic.InitializerForStaticField
+var InitializingFormalForNonExistentField = diagnostic.InitializingFormalForNonExistentField
+var InstanceMemberAccessFromFactory = diagnostic.InstanceMemberAccessFromFactory
+var InstanceMemberAccessFromStatic = diagnostic.InstanceMemberAccessFromStatic
+var InstantiateAbstractClass = diagnostic.InstantiateAbstractClass
+var InstantiateEnum = diagnostic.InstantiateEnum
+var IntegerLiteralImpreciseAsDouble = diagnostic.IntegerLiteralImpreciseAsDouble
+var IntegerLiteralOutOfRange = diagnostic.IntegerLiteralOutOfRange
+var InterfaceClassExtendedOutsideOfLibrary = diagnostic.InterfaceClassExtendedOutsideOfLibrary
+var InvalidAnnotationFromDeferredLibrary = diagnostic.InvalidAnnotationFromDeferredLibrary
+var InvalidAnnotationTarget = diagnostic.InvalidAnnotationTarget
+var InvalidAssignment = diagnostic.InvalidAssignment
+var InvalidAwaitNotRequiredAnnotation = diagnostic.InvalidAwaitNotRequiredAnnotation
+var InvalidDeprecatedExtendAnnotation = diagnostic.InvalidDeprecatedExtendAnnotation
+var InvalidDeprecatedImplementAnnotation = diagnostic.InvalidDeprecatedImplementAnnotation
+var InvalidDeprecatedInstantiateAnnotation = diagnostic.InvalidDeprecatedInstantiateAnnotation
+var InvalidDeprecatedMixinAnnotation = diagnostic.InvalidDeprecatedMixinAnnotation
+var InvalidDeprecatedOptionalAnnotation = diagnostic.InvalidDeprecatedOptionalAnnotation
+var InvalidDeprecatedSubclassAnnotation = diagnostic.InvalidDeprecatedSubclassAnnotation
+var InvalidExportOfInternalElement = diagnostic.InvalidExportOfInternalElement
+var InvalidExportOfInternalElementIndirectly = diagnostic.InvalidExportOfInternalElementIndirectly
+var InvalidFactoryMethodDecl = diagnostic.InvalidFactoryMethodDecl
+var InvalidFactoryMethodImpl = diagnostic.InvalidFactoryMethodImpl
+var InvalidImplementationOverride = diagnostic.InvalidImplementationOverride
+var InvalidImplementationOverrideSetter = diagnostic.InvalidImplementationOverrideSetter
+var InvalidInternalAnnotation = diagnostic.InvalidInternalAnnotation
+var InvalidLanguageVersionOverrideAtSign = diagnostic.InvalidLanguageVersionOverrideAtSign
+var InvalidLanguageVersionOverrideEquals = diagnostic.InvalidLanguageVersionOverrideEquals
+var InvalidLanguageVersionOverrideLocation = diagnostic.InvalidLanguageVersionOverrideLocation
+var InvalidLanguageVersionOverrideLowerCase = diagnostic.InvalidLanguageVersionOverrideLowerCase
+var InvalidLanguageVersionOverrideNumber = diagnostic.InvalidLanguageVersionOverrideNumber
+var InvalidLanguageVersionOverridePrefix = diagnostic.InvalidLanguageVersionOverridePrefix
+var InvalidLanguageVersionOverrideTrailingCharacters = diagnostic.InvalidLanguageVersionOverrideTrailingCharacters
+var InvalidLanguageVersionOverrideTwoSlashes = diagnostic.InvalidLanguageVersionOverrideTwoSlashes
+var InvalidLiteralAnnotation = diagnostic.InvalidLiteralAnnotation
+var InvalidModifierOnConstructor = diagnostic.InvalidModifierOnConstructor
+var InvalidNonVirtualAnnotation = diagnostic.InvalidNonVirtualAnnotation
+var InvalidNullAwareElement = diagnostic.InvalidNullAwareElement
+var InvalidNullAwareMapEntryKey = diagnostic.InvalidNullAwareMapEntryKey
+var InvalidNullAwareMapEntryValue = diagnostic.InvalidNullAwareMapEntryValue
+var InvalidNullAwareOperator = diagnostic.InvalidNullAwareOperator
+var InvalidNullAwareOperatorAfterShortCircuit = diagnostic.InvalidNullAwareOperatorAfterShortCircuit
+var InvalidOverride = diagnostic.InvalidOverride
+var InvalidOverrideOfNonVirtualMember = diagnostic.InvalidOverrideOfNonVirtualMember
+var InvalidOverrideSetter = diagnostic.InvalidOverrideSetter
+var InvalidReferenceToGenerativeEnumConstructor = diagnostic.InvalidReferenceToGenerativeEnumConstructor
+var InvalidReferenceToGenerativeEnumConstructorTearoff = diagnostic.InvalidReferenceToGenerativeEnumConstructorTearoff
+var InvalidReferenceToThis = diagnostic.InvalidReferenceToThis
+var InvalidReopenAnnotation = diagnostic.InvalidReopenAnnotation
+var InvalidSuperFormalParameterLocation = diagnostic.InvalidSuperFormalParameterLocation
+var InvalidTypeArgumentInConstList = diagnostic.InvalidTypeArgumentInConstList
+var InvalidTypeArgumentInConstMap = diagnostic.InvalidTypeArgumentInConstMap
+var InvalidTypeArgumentInConstSet = diagnostic.InvalidTypeArgumentInConstSet
+var InvalidUseOfCovariant = diagnostic.InvalidUseOfCovariant
+var InvalidUseOfDoNotSubmitMember = diagnostic.InvalidUseOfDoNotSubmitMember
+var InvalidUseOfInternalMember = diagnostic.InvalidUseOfInternalMember
+var InvalidUseOfProtectedMember = diagnostic.InvalidUseOfProtectedMember
+var InvalidUseOfVisibleForOverridingMember = diagnostic.InvalidUseOfVisibleForOverridingMember
+var InvalidUseOfVisibleForTemplateMember = diagnostic.InvalidUseOfVisibleForTemplateMember
+var InvalidUseOfVisibleForTestingMember = diagnostic.InvalidUseOfVisibleForTestingMember
+var InvalidVisibilityAnnotation = diagnostic.InvalidVisibilityAnnotation
+var InvalidVisibleOutsideTemplateAnnotation = diagnostic.InvalidVisibleOutsideTemplateAnnotation
+var InvalidWidgetPreviewApplication = diagnostic.InvalidWidgetPreviewApplication
+var InvalidWidgetPreviewPrivateArgument = diagnostic.InvalidWidgetPreviewPrivateArgument
+var LateFinalFieldWithConstConstructor = diagnostic.LateFinalFieldWithConstConstructor
+var ListElementTypeNotAssignable = diagnostic.ListElementTypeNotAssignable
+var ListElementTypeNotAssignableNullability = diagnostic.ListElementTypeNotAssignableNullability
+var MainFirstPositionalParameterType = diagnostic.MainFirstPositionalParameterType
+var MainHasRequiredNamedParameters = diagnostic.MainHasRequiredNamedParameters
+var MainHasTooManyRequiredPositionalParameters = diagnostic.MainHasTooManyRequiredPositionalParameters
+var MainIsNotFunction = diagnostic.MainIsNotFunction
+var MapEntryNotInMap = diagnostic.MapEntryNotInMap
+var MapKeyTypeNotAssignable = diagnostic.MapKeyTypeNotAssignable
+var MapKeyTypeNotAssignableNullability = diagnostic.MapKeyTypeNotAssignableNullability
+var MapValueTypeNotAssignable = diagnostic.MapValueTypeNotAssignable
+var MapValueTypeNotAssignableNullability = diagnostic.MapValueTypeNotAssignableNullability
+var MemberWithClassName = diagnostic.MemberWithClassName
+var MissingDefaultValueForParameter = diagnostic.MissingDefaultValueForParameter
+var MissingDefaultValueForParameterPositional = diagnostic.MissingDefaultValueForParameterPositional
+var MissingDefaultValueForParameterWithAnnotation = diagnostic.MissingDefaultValueForParameterWithAnnotation
+var MissingEnumConstantInSwitch = diagnostic.MissingEnumConstantInSwitch
+var MissingFunctionBody = diagnostic.MissingFunctionBody
+var MissingOverrideOfMustBeOverriddenOne = diagnostic.MissingOverrideOfMustBeOverriddenOne
+var MissingOverrideOfMustBeOverriddenThreePlus = diagnostic.MissingOverrideOfMustBeOverriddenThreePlus
+var MissingOverrideOfMustBeOverriddenTwo = diagnostic.MissingOverrideOfMustBeOverriddenTwo
+var MissingRequiredArgument = diagnostic.MissingRequiredArgument
+var MissingRequiredParam = diagnostic.MissingRequiredParam
+var MissingRequiredParamWithDetails = diagnostic.MissingRequiredParamWithDetails
+var MixinApplicationConcreteSuperInvokedMemberType = diagnostic.MixinApplicationConcreteSuperInvokedMemberType
+var MixinApplicationNoConcreteSuperInvokedMember = diagnostic.MixinApplicationNoConcreteSuperInvokedMember
+var MixinApplicationNoConcreteSuperInvokedSetter = diagnostic.MixinApplicationNoConcreteSuperInvokedSetter
+var MixinApplicationNotImplementedInterface = diagnostic.MixinApplicationNotImplementedInterface
+var MixinClassDeclarationExtendsNotObject = diagnostic.MixinClassDeclarationExtendsNotObject
+var MixinClassDeclarationWithClause = diagnostic.MixinClassDeclarationWithClause
+var MixinClassDeclaresNonTrivialGenerativeConstructor = diagnostic.MixinClassDeclaresNonTrivialGenerativeConstructor
+var MixinDeferredClass = diagnostic.MixinDeferredClass
+var MixinInheritsFromNotObject = diagnostic.MixinInheritsFromNotObject
+var MixinInstantiate = diagnostic.MixinInstantiate
+var MixinModifierMixinApplicationClassWithMultipleMixins = diagnostic.MixinModifierMixinApplicationClassWithMultipleMixins
+var MixinOfDisallowedClass = diagnostic.MixinOfDisallowedClass
+var MixinOnSealedClass = diagnostic.MixinOnSealedClass
+var MixinsSuperClass = diagnostic.MixinsSuperClass
+var MixinSuperClassConstraintDeferredClass = diagnostic.MixinSuperClassConstraintDeferredClass
+var MixinSuperClassConstraintDisallowedClass = diagnostic.MixinSuperClassConstraintDisallowedClass
+var MultipleCombinators = diagnostic.MultipleCombinators
+var MultiplePrimaryConstructorBodyDeclarations = diagnostic.MultiplePrimaryConstructorBodyDeclarations
+var MultipleRedirectingConstructorInvocations = diagnostic.MultipleRedirectingConstructorInvocations
+var MultipleRepresentationFields = diagnostic.MultipleRepresentationFields
+var MultipleSuperInitializers = diagnostic.MultipleSuperInitializers
+var MustBeImmutable = diagnostic.MustBeImmutable
+var MustCallSuper = diagnostic.MustCallSuper
+var NativeClauseInNonSdkCode = diagnostic.NativeClauseInNonSdkCode
+var NativeFunctionBodyInNonSdkCode = diagnostic.NativeFunctionBodyInNonSdkCode
+var NewWithUndefinedConstructor = diagnostic.NewWithUndefinedConstructor
+var NewWithUndefinedConstructorDefault = diagnostic.NewWithUndefinedConstructorDefault
+var NoCombinedSuperSignature = diagnostic.NoCombinedSuperSignature
+var NoDefaultSuperConstructorExplicit = diagnostic.NoDefaultSuperConstructorExplicit
+var NoDefaultSuperConstructorImplicit = diagnostic.NoDefaultSuperConstructorImplicit
+var NoGenerativeConstructorsInSuperclass = diagnostic.NoGenerativeConstructorsInSuperclass
+var NonAbstractClassInheritsAbstractMemberFivePlus = diagnostic.NonAbstractClassInheritsAbstractMemberFivePlus
+var NonAbstractClassInheritsAbstractMemberFour = diagnostic.NonAbstractClassInheritsAbstractMemberFour
+var NonAbstractClassInheritsAbstractMemberOne = diagnostic.NonAbstractClassInheritsAbstractMemberOne
+var NonAbstractClassInheritsAbstractMemberThree = diagnostic.NonAbstractClassInheritsAbstractMemberThree
+var NonAbstractClassInheritsAbstractMemberTwo = diagnostic.NonAbstractClassInheritsAbstractMemberTwo
+var NonConstArgumentForConstParameter = diagnostic.NonConstArgumentForConstParameter
+var NonConstCallToLiteralConstructor = diagnostic.NonConstCallToLiteralConstructor
+var NonConstCallToLiteralConstructorUsingNew = diagnostic.NonConstCallToLiteralConstructorUsingNew
+var NonConstGenerativeEnumConstructor = diagnostic.NonConstGenerativeEnumConstructor
+var NonConstMapAsExpressionStatement = diagnostic.NonConstMapAsExpressionStatement
+var NonCovariantTypeParameterPositionInRepresentationType = diagnostic.NonCovariantTypeParameterPositionInRepresentationType
+var NonFinalFieldInEnum = diagnostic.NonFinalFieldInEnum
+var NonGenerativeConstructor = diagnostic.NonGenerativeConstructor
+var NonGenerativeImplicitConstructor = diagnostic.NonGenerativeImplicitConstructor
+var NonNullableEqualsParameter = diagnostic.NonNullableEqualsParameter
+var NonRedirectingGenerativeConstructorWithPrimary = diagnostic.NonRedirectingGenerativeConstructorWithPrimary
+var NonVoidReturnForOperator = diagnostic.NonVoidReturnForOperator
+var NonVoidReturnForSetter = diagnostic.NonVoidReturnForSetter
+var NotInitializedNonNullableInstanceField = diagnostic.NotInitializedNonNullableInstanceField
+var NotInitializedNonNullableInstanceFieldConstructor = diagnostic.NotInitializedNonNullableInstanceFieldConstructor
+var NotInitializedNonNullableVariable = diagnostic.NotInitializedNonNullableVariable
+var NotInstantiatedBound = diagnostic.NotInstantiatedBound
+var NotIterableSpread = diagnostic.NotIterableSpread
+var NotMapSpread = diagnostic.NotMapSpread
+var NotNullAwareNullSpread = diagnostic.NotNullAwareNullSpread
+var NullableTypeInCatchClause = diagnostic.NullableTypeInCatchClause
+var NullArgumentToNonNullType = diagnostic.NullArgumentToNonNullType
+var NullCheckAlwaysFails = diagnostic.NullCheckAlwaysFails
+var ObsoleteColonForDefaultValue = diagnostic.ObsoleteColonForDefaultValue
+var OnRepeated = diagnostic.OnRepeated
+var OptionalParameterInOperator = diagnostic.OptionalParameterInOperator
+var OverrideOnNonOverridingField = diagnostic.OverrideOnNonOverridingField
+var OverrideOnNonOverridingGetter = diagnostic.OverrideOnNonOverridingGetter
+var OverrideOnNonOverridingMethod = diagnostic.OverrideOnNonOverridingMethod
+var OverrideOnNonOverridingSetter = diagnostic.OverrideOnNonOverridingSetter
+var PositionalSuperFormalParameterWithPositionalArgument = diagnostic.PositionalSuperFormalParameterWithPositionalArgument
+var PrefixCollidesWithTopLevelMember = diagnostic.PrefixCollidesWithTopLevelMember
+var PrimaryConstructorBodyWithExpressionBody = diagnostic.PrimaryConstructorBodyWithExpressionBody
+var PrimaryConstructorCannotRedirect = diagnostic.PrimaryConstructorCannotRedirect
+var PrivateCollisionInMixinApplication = diagnostic.PrivateCollisionInMixinApplication
+var PrivateNamedNonFieldParameter = diagnostic.PrivateNamedNonFieldParameter
+var PrivateNamedParameterDuplicatePublicName = diagnostic.PrivateNamedParameterDuplicatePublicName
+var PrivateNamedParameterWithoutPublicName = diagnostic.PrivateNamedParameterWithoutPublicName
+var PrivateOptionalParameter = diagnostic.PrivateOptionalParameter
+var RecordLiteralOnePositionalNoTrailingCommaByType = diagnostic.RecordLiteralOnePositionalNoTrailingCommaByType
+var RecursiveConstructorRedirect = diagnostic.RecursiveConstructorRedirect
+var RecursiveFactoryRedirect = diagnostic.RecursiveFactoryRedirect
+var RecursiveInterfaceInheritance = diagnostic.RecursiveInterfaceInheritance
+var RecursiveInterfaceInheritanceExtends = diagnostic.RecursiveInterfaceInheritanceExtends
+var RecursiveInterfaceInheritanceImplements = diagnostic.RecursiveInterfaceInheritanceImplements
+var RecursiveInterfaceInheritanceOn = diagnostic.RecursiveInterfaceInheritanceOn
+var RecursiveInterfaceInheritanceWith = diagnostic.RecursiveInterfaceInheritanceWith
+var RedeclareOnNonRedeclaringMember = diagnostic.RedeclareOnNonRedeclaringMember
+var RedirectGenerativeToMissingConstructor = diagnostic.RedirectGenerativeToMissingConstructor
+var RedirectGenerativeToNonGenerativeConstructor = diagnostic.RedirectGenerativeToNonGenerativeConstructor
+var RedirectingConstructorWithBody = diagnostic.RedirectingConstructorWithBody
+var RedirectToAbstractClassConstructor = diagnostic.RedirectToAbstractClassConstructor
+var RedirectToInvalidFunctionType = diagnostic.RedirectToInvalidFunctionType
+var RedirectToInvalidReturnType = diagnostic.RedirectToInvalidReturnType
+var RedirectToMissingConstructor = diagnostic.RedirectToMissingConstructor
+var RedirectToNonConstConstructor = diagnostic.RedirectToNonConstConstructor
+var ReferencedBeforeDeclaration = diagnostic.ReferencedBeforeDeclaration
+var RepresentationFieldModifier = diagnostic.RepresentationFieldModifier
+var RepresentationFieldTrailingComma = diagnostic.RepresentationFieldTrailingComma
+var RethrowOutsideCatch = diagnostic.RethrowOutsideCatch
+var ReturnInGenerativeConstructor = diagnostic.ReturnInGenerativeConstructor
+var ReturnOfDoNotStore = diagnostic.ReturnOfDoNotStore
+var ReturnOfInvalidTypeFromCatchError = diagnostic.ReturnOfInvalidTypeFromCatchError
+var ReturnOfInvalidTypeFromClosure = diagnostic.ReturnOfInvalidTypeFromClosure
+var ReturnOfInvalidTypeFromConstructor = diagnostic.ReturnOfInvalidTypeFromConstructor
+var ReturnOfInvalidTypeFromFunction = diagnostic.ReturnOfInvalidTypeFromFunction
+var ReturnOfInvalidTypeFromMethod = diagnostic.ReturnOfInvalidTypeFromMethod
+var ReturnOfInvalidTypeFromThen = diagnostic.ReturnOfInvalidTypeFromThen
+var ReturnTypeInvalidForCatchError = diagnostic.ReturnTypeInvalidForCatchError
+var ReturnTypeInvalidForThen = diagnostic.ReturnTypeInvalidForThen
+var ReturnWithoutValue = diagnostic.ReturnWithoutValue
+var SealedClassSubtypeOutsideOfLibrary = diagnostic.SealedClassSubtypeOutsideOfLibrary
+var SetElementTypeNotAssignable = diagnostic.SetElementTypeNotAssignable
+var SetElementTypeNotAssignableNullability = diagnostic.SetElementTypeNotAssignableNullability
+var SharedDeferredPrefix = diagnostic.SharedDeferredPrefix
+var StaticAccessToInstanceMember = diagnostic.StaticAccessToInstanceMember
+var StrictRawType = diagnostic.StrictRawType
+var SubtypeOfSealedClass = diagnostic.SubtypeOfSealedClass
+var SuperFormalParameterTypeIsNotSubtypeOfAssociated = diagnostic.SuperFormalParameterTypeIsNotSubtypeOfAssociated
+var SuperFormalParameterWithoutAssociatedNamed = diagnostic.SuperFormalParameterWithoutAssociatedNamed
+var SuperFormalParameterWithoutAssociatedPositional = diagnostic.SuperFormalParameterWithoutAssociatedPositional
+var SuperInEnumConstructor = diagnostic.SuperInEnumConstructor
+var SuperInRedirectingConstructor = diagnostic.SuperInRedirectingConstructor
+var SuperInvocationNotLast = diagnostic.SuperInvocationNotLast
+var TearoffWithMustBeConstParameter = diagnostic.TearoffWithMustBeConstParameter
+var TextDirectionCodePointInComment = diagnostic.TextDirectionCodePointInComment
+var TextDirectionCodePointInLiteral = diagnostic.TextDirectionCodePointInLiteral
+var ThrowOfInvalidType = diagnostic.ThrowOfInvalidType
+var Todo = diagnostic.Todo
+var TypeAliasCannotReferenceItself = diagnostic.TypeAliasCannotReferenceItself
+var TypeAnnotationDeferredClass = diagnostic.TypeAnnotationDeferredClass
+var TypeArgumentNotMatchingBounds = diagnostic.TypeArgumentNotMatchingBounds
+var TypeCheckIsNotNull = diagnostic.TypeCheckIsNotNull
+var TypeCheckIsNull = diagnostic.TypeCheckIsNull
+var TypeParameterReferencedByStatic = diagnostic.TypeParameterReferencedByStatic
+var TypeParameterSupertypeOfItsBound = diagnostic.TypeParameterSupertypeOfItsBound
+var UnawaitedReturnInTryBlock = diagnostic.UnawaitedReturnInTryBlock
+var UndefinedConstructorInInitializerDefault = diagnostic.UndefinedConstructorInInitializerDefault
+var UndefinedHiddenName = diagnostic.UndefinedHiddenName
+var UndefinedReferencedParameter = diagnostic.UndefinedReferencedParameter
+var UndefinedShownName = diagnostic.UndefinedShownName
+var Undone = diagnostic.Undone
+var UnnecessaryCast = diagnostic.UnnecessaryCast
+var UnnecessaryFinal = diagnostic.UnnecessaryFinal
+var UnnecessaryImport = diagnostic.UnnecessaryImport
+var UnnecessaryNanComparisonFalse = diagnostic.UnnecessaryNanComparisonFalse
+var UnnecessaryNanComparisonTrue = diagnostic.UnnecessaryNanComparisonTrue
+var UnnecessaryNonNullAssertion = diagnostic.UnnecessaryNonNullAssertion
+var UnnecessaryNoSuchMethod = diagnostic.UnnecessaryNoSuchMethod
+var UnnecessaryNullComparisonNeverNullFalse = diagnostic.UnnecessaryNullComparisonNeverNullFalse
+var UnnecessaryNullComparisonNeverNullTrue = diagnostic.UnnecessaryNullComparisonNeverNullTrue
+var UnnecessaryQuestionMark = diagnostic.UnnecessaryQuestionMark
+var UnnecessarySetLiteral = diagnostic.UnnecessarySetLiteral
+var UnnecessaryTypeCheckFalse = diagnostic.UnnecessaryTypeCheckFalse
+var UnnecessaryTypeCheckTrue = diagnostic.UnnecessaryTypeCheckTrue
+var UnqualifiedReferenceToNonLocalStaticMember = diagnostic.UnqualifiedReferenceToNonLocalStaticMember
+var UnqualifiedReferenceToStaticMemberOfExtendedType = diagnostic.UnqualifiedReferenceToStaticMemberOfExtendedType
+var UnusedCatchClause = diagnostic.UnusedCatchClause
+var UnusedCatchStack = diagnostic.UnusedCatchStack
+var UnusedElement = diagnostic.UnusedElement
+var UnusedElementParameter = diagnostic.UnusedElementParameter
+var UnusedField = diagnostic.UnusedField
+var UnusedFieldFromPrimaryConstructor = diagnostic.UnusedFieldFromPrimaryConstructor
+var UnusedImport = diagnostic.UnusedImport
+var UnusedLabel = diagnostic.UnusedLabel
+var UnusedLocalVariable = diagnostic.UnusedLocalVariable
+var UnusedResult = diagnostic.UnusedResult
+var UnusedResultWithMessage = diagnostic.UnusedResultWithMessage
+var UnusedShownName = diagnostic.UnusedShownName
+var UseOfVoidResult = diagnostic.UseOfVoidResult
+var ValuesDeclarationInEnum = diagnostic.ValuesDeclarationInEnum
+var WrongExplicitTypeParameterVarianceInSuperinterface = diagnostic.WrongExplicitTypeParameterVarianceInSuperinterface
+var WrongNumberOfParametersForOperator = diagnostic.WrongNumberOfParametersForOperator
+var WrongNumberOfParametersForOperatorMinus = diagnostic.WrongNumberOfParametersForOperatorMinus
+var WrongNumberOfTypeArgumentsEnum = diagnostic.WrongNumberOfTypeArgumentsEnum
+var WrongTypeParameterVarianceInSuperinterface = diagnostic.WrongTypeParameterVarianceInSuperinterface
+var WrongTypeParameterVariancePosition = diagnostic.WrongTypeParameterVariancePosition

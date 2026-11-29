@@ -13,24 +13,24 @@ type UnicodeTextVerifier interface {
 	Verify(unit CompilationUnit, source string)
 	_hasMatch(source string) bool
 	_isCodeUnitMatch(codeUnit int) bool
-	_diagnosticReporter() vReporter
+	_diagnosticReporter() DiagnosticReporter
 	is_UnicodeTextVerifier()
 }
 type unicodeTextVerifierObj struct {
 	self                  UnicodeTextVerifier
-	f__diagnosticReporter vReporter
+	f__diagnosticReporter DiagnosticReporter
 }
 
 func (this *unicodeTextVerifierObj) is_UnicodeTextVerifier() {}
-func (this *unicodeTextVerifierObj) _diagnosticReporter() vReporter {
+func (this *unicodeTextVerifierObj) _diagnosticReporter() DiagnosticReporter {
 	return this.f__diagnosticReporter
 }
-func init_UnicodeTextVerifier(this *unicodeTextVerifierObj, self UnicodeTextVerifier, diagnosticReporter vReporter) {
+func init_UnicodeTextVerifier(this *unicodeTextVerifierObj, self UnicodeTextVerifier, diagnosticReporter DiagnosticReporter) {
 	this.self = self
 	this.f__diagnosticReporter = diagnosticReporter
 }
 
-func NewUnicodeTextVerifier(diagnosticReporter vReporter) UnicodeTextVerifier {
+func NewUnicodeTextVerifier(diagnosticReporter DiagnosticReporter) UnicodeTextVerifier {
 	o := &unicodeTextVerifierObj{}
 	init_UnicodeTextVerifier(o, o, diagnosticReporter)
 	return o
@@ -44,14 +44,14 @@ func (this *unicodeTextVerifierObj) Verify(unit CompilationUnit, source string) 
 		var codeUnit int = int(source[offset])
 		if this.self._isCodeUnitMatch(codeUnit) {
 			var node ASTAstNode = nodeNodeCovering(unit, 0, offset)
-			var diagnosticCode DiagnosticWithArguments[func(string) vLocatable] = func() DiagnosticWithArguments[func(string) vLocatable] {
+			var diagnosticCode DiagnosticWithArguments[func(string) LocatableDiagnostic] = func() DiagnosticWithArguments[func(string) LocatableDiagnostic] {
 				if rtIs[SimpleStringLiteral](node) || rtIs[InterpolationString](node) {
 					return TextDirectionCodePointInLiteral
 				}
 				return TextDirectionCodePointInComment
 			}()
 			var code string = strings.ToUpper(rtTodo[string]("core method int.toRadixString"))
-			vReport(this.f__diagnosticReporter, diagnosticCode.WithArguments()(code).AtOffset(1, offset))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, diagnosticCode.WithArguments()(code).AtOffset(1, offset))
 		}
 	}
 }

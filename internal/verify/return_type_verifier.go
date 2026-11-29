@@ -17,7 +17,7 @@ type ReturnTypeVerifier interface {
 	_isLegalReturnType(expectedElement ClassElementImpl) bool
 	_typeProvider() TypeProviderImpl
 	_typeSystem() TypeSystemImpl
-	_diagnosticReporter() vReporter
+	_diagnosticReporter() DiagnosticReporter
 	_strictCasts() bool
 	EnclosingExecutable() EnclosingExecutableContext
 	_flattenedReturnType() DartType
@@ -28,7 +28,7 @@ type returnTypeVerifierObj struct {
 	self                  ReturnTypeVerifier
 	f__typeProvider       TypeProviderImpl
 	f__typeSystem         TypeSystemImpl
-	f__diagnosticReporter vReporter
+	f__diagnosticReporter DiagnosticReporter
 	f__strictCasts        bool
 	f_enclosingExecutable EnclosingExecutableContext
 }
@@ -36,8 +36,10 @@ type returnTypeVerifierObj struct {
 func (this *returnTypeVerifierObj) is_ReturnTypeVerifier()          {}
 func (this *returnTypeVerifierObj) _typeProvider() TypeProviderImpl { return this.f__typeProvider }
 func (this *returnTypeVerifierObj) _typeSystem() TypeSystemImpl     { return this.f__typeSystem }
-func (this *returnTypeVerifierObj) _diagnosticReporter() vReporter  { return this.f__diagnosticReporter }
-func (this *returnTypeVerifierObj) _strictCasts() bool              { return this.f__strictCasts }
+func (this *returnTypeVerifierObj) _diagnosticReporter() DiagnosticReporter {
+	return this.f__diagnosticReporter
+}
+func (this *returnTypeVerifierObj) _strictCasts() bool { return this.f__strictCasts }
 func (this *returnTypeVerifierObj) EnclosingExecutable() EnclosingExecutableContext {
 	return this.f_enclosingExecutable
 }
@@ -45,7 +47,7 @@ func (this *returnTypeVerifierObj) SetEnclosingExecutable(v EnclosingExecutableC
 	rtAssertMutable(this.self)
 	this.f_enclosingExecutable = v
 }
-func init_ReturnTypeVerifier(this *returnTypeVerifierObj, self ReturnTypeVerifier, diagnosticReporter vReporter, strictCasts bool, typeProvider TypeProviderImpl, typeSystem TypeSystemImpl) {
+func init_ReturnTypeVerifier(this *returnTypeVerifierObj, self ReturnTypeVerifier, diagnosticReporter DiagnosticReporter, strictCasts bool, typeProvider TypeProviderImpl, typeSystem TypeSystemImpl) {
 	this.self = self
 	this.f__typeProvider = typeProvider
 	this.f__typeSystem = typeSystem
@@ -53,7 +55,7 @@ func init_ReturnTypeVerifier(this *returnTypeVerifierObj, self ReturnTypeVerifie
 	this.f__strictCasts = strictCasts
 }
 
-func NewReturnTypeVerifier(diagnosticReporter vReporter, strictCasts bool, typeProvider TypeProviderImpl, typeSystem TypeSystemImpl) ReturnTypeVerifier {
+func NewReturnTypeVerifier(diagnosticReporter DiagnosticReporter, strictCasts bool, typeProvider TypeProviderImpl, typeSystem TypeSystemImpl) ReturnTypeVerifier {
 	o := &returnTypeVerifierObj{}
 	init_ReturnTypeVerifier(o, o, diagnosticReporter, strictCasts, typeProvider, typeSystem)
 	return o
@@ -80,7 +82,7 @@ func (this *returnTypeVerifierObj) VerifyReturnStatement(statement ReturnStateme
 	var expression ASTExpression = statement.Expression()
 	if this.f_enclosingExecutable.IsGenerativeConstructor() {
 		if expression != nil {
-			vReport(this.f__diagnosticReporter, ReturnInGenerativeConstructor.At(expression))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, ReturnInGenerativeConstructor.At(expression))
 		}
 		return
 	}
@@ -98,12 +100,12 @@ func (this *returnTypeVerifierObj) VerifyReturnType(returnType TypeAnnotation) {
 	if returnType == nil {
 		return
 	}
-	var checkElement func(expectedElement ClassElementImpl, locatableDiagnostic vLocatable)
-	checkElement = func(expectedElement ClassElementImpl, locatableDiagnostic vLocatable) {
+	var checkElement func(expectedElement ClassElementImpl, locatableDiagnostic LocatableDiagnostic)
+	checkElement = func(expectedElement ClassElementImpl, locatableDiagnostic LocatableDiagnostic) {
 		var reportError func()
 		reportError = func() {
 			this.f_enclosingExecutable.SetHasLegalReturnType(false)
-			vReport(this.f__diagnosticReporter, locatableDiagnostic.At(returnType))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, locatableDiagnostic.At(returnType))
 		}
 		_ = reportError
 		if this.f_enclosingExecutable.IsGenerator() {
@@ -141,17 +143,17 @@ func (this *returnTypeVerifierObj) _checkReturnExpression(expression ASTExpressi
 	var reportTypeError func()
 	reportTypeError = func() {
 		if this.f_enclosingExecutable.CatchErrorOnErrorReturnType() != nil {
-			vReport(this.f__diagnosticReporter, ReturnOfInvalidTypeFromCatchError.WithArguments()(S, T).At(expression))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, ReturnOfInvalidTypeFromCatchError.WithArguments()(S, T).At(expression))
 		} else if this.f_enclosingExecutable.ThenOnErrorReturnType() != nil {
-			vReport(this.f__diagnosticReporter, ReturnOfInvalidTypeFromThen.WithArguments()(S, T).At(expression))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, ReturnOfInvalidTypeFromThen.WithArguments()(S, T).At(expression))
 		} else if this.f_enclosingExecutable.IsClosure() {
-			vReport(this.f__diagnosticReporter, ReturnOfInvalidTypeFromClosure.WithArguments()(S, T).At(expression))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, ReturnOfInvalidTypeFromClosure.WithArguments()(S, T).At(expression))
 		} else if this.f_enclosingExecutable.IsConstructor() {
-			vReport(this.f__diagnosticReporter, ReturnOfInvalidTypeFromConstructor.WithArguments()(S, (*this.f_enclosingExecutable.DisplayName()), T).At(expression))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, ReturnOfInvalidTypeFromConstructor.WithArguments()(S, (*this.f_enclosingExecutable.DisplayName()), T).At(expression))
 		} else if this.f_enclosingExecutable.IsFunction() {
-			vReport(this.f__diagnosticReporter, ReturnOfInvalidTypeFromFunction.WithArguments()(S, T, (*this.f_enclosingExecutable.DisplayName())).At(expression))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, ReturnOfInvalidTypeFromFunction.WithArguments()(S, T, (*this.f_enclosingExecutable.DisplayName())).At(expression))
 		} else if this.f_enclosingExecutable.IsMethod() {
-			vReport(this.f__diagnosticReporter, ReturnOfInvalidTypeFromMethod.WithArguments()(S, T, (*this.f_enclosingExecutable.DisplayName())).At(expression))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, ReturnOfInvalidTypeFromMethod.WithArguments()(S, T, (*this.f_enclosingExecutable.DisplayName())).At(expression))
 		}
 	}
 	_ = reportTypeError
@@ -172,7 +174,7 @@ func (this *returnTypeVerifierObj) _checkReturnExpression(expression ASTExpressi
 			if rtIs[RecordTypeImpl](T) && len(T.(RecordTypeImpl).PositionalFields()) == 1 && !(rtIs[RecordType](S)) && rtIs[ParenthesizedExpression](expression) {
 				var field RecordTypePositionalFieldImpl = rtFirst(rtConvSlice[RecordTypePositionalFieldImpl, RecordTypePositionalField](T.(RecordTypeImpl).PositionalFields()))
 				if this.f__typeSystem.IsAssignableTo(field.Type().(TypeImpl), S, this.f__strictCasts) {
-					vReport(this.f__diagnosticReporter, RecordLiteralOnePositionalNoTrailingCommaByType.At(expression.(ParenthesizedExpression)))
+					LiterateDiagnosticReporter_report(this.f__diagnosticReporter, RecordLiteralOnePositionalNoTrailingCommaByType.At(expression.(ParenthesizedExpression)))
 					return
 				}
 			}
@@ -220,7 +222,7 @@ func (this *returnTypeVerifierObj) _checkReturnWithoutValue(statement ReturnStat
 			return
 		}
 	}
-	vReport(this.f__diagnosticReporter, ReturnWithoutValue.At(statement.ReturnKeyword()))
+	LiterateDiagnosticReporter_report(this.f__diagnosticReporter, ReturnWithoutValue.At(statement.ReturnKeyword()))
 }
 
 func (this *returnTypeVerifierObj) _isLegalReturnType(expectedElement ClassElementImpl) bool {

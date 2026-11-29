@@ -1,0 +1,63 @@
+#!/usr/bin/env python3
+"""Third postgen pass: the hand fixes of single call sites, as literal replacements.
+
+Run by build.sh gen after postgen.py and gofmt; each replacement must apply once
+(an unapplied one is reported, which means the translation changed under it).
+"""
+import os
+import re
+import sys
+
+ROOT = os.path.dirname(os.path.abspath(__file__))
+
+# (file, old, new)
+FIXES = [
+    ('error_verifier.go', 'var languageVersionToken LanguageVersionToken = node.LanguageVersionToken()',
+     'var languageVersionToken LanguageVersionToken = languageVersionToken(node)'),
+    ('best_practices_verifier.go',
+     'rtAsNil[Declaration](rtAsNil[ASTAstNode](expression.ThisOrAncestorMatching(func(e ASTAstNode) bool {\n\t\t\treturn rtIs[FunctionDeclaration](e) || rtIs[MethodDeclaration](e)\n\t\t})))',
+     'ast.ThisOrAncestorMatching[Declaration](expression, func(e ast.Node) bool {\n\t\t\treturn rtIs[FunctionDeclaration](e) || rtIs[MethodDeclaration](e)\n\t\t})'),
+]
+
+# (regex, replacement) over every file
+REGEX_FIXES = [
+    (r'rtAsNil\[(\w+)\]\(([\w.]+)\.ThisOrAncestorOfType\(\)\)', r'ast.ThisOrAncestorOfType[\1](\2)'),
+]
+
+
+def ensure_import(s, path):
+    line = '\t"%s"\n' % path
+    if line in s:
+        return s
+    return s.replace('import (\n', 'import (\n' + line, 1)
+
+
+def main():
+    bad = 0
+    for f, old, new in FIXES:
+        p = os.path.join(ROOT, f)
+        s = open(p).read()
+        if s.count(old) != 1:
+            print('fixups: %s: %d matches for %r' % (f, s.count(old), old[:60]), file=sys.stderr)
+            bad += 1
+            continue
+        s = s.replace(old, new)
+        if 'ast.' in new:
+            s = ensure_import(s, 'github.com/codenameakshay/dartgo/internal/ast')
+        open(p, 'w').write(s)
+    for name in sorted(os.listdir(ROOT)):
+        if not name.endswith('.go') or name.endswith('_hand.go'):
+            continue
+        p = os.path.join(ROOT, name)
+        s = open(p).read()
+        n = s
+        for rx, rep in REGEX_FIXES:
+            n = re.sub(rx, rep, n)
+        if n != s:
+            n = ensure_import(n, 'github.com/codenameakshay/dartgo/internal/ast')
+            open(p, 'w').write(n)
+    return 1 if bad else 0
+
+
+if __name__ == '__main__':
+    sys.exit(main())

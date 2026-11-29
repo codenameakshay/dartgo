@@ -12,28 +12,28 @@ type NullSafeApiVerifier interface {
 	InstanceCreation(expression InstanceCreationExpressionImpl)
 	MethodInvocation(node MethodInvocationImpl)
 	_checkTypes(node ASTExpressionImpl, memberName string, type_ DartType, args ArgumentListImpl)
-	_diagnosticReporter() vReporter
+	_diagnosticReporter() DiagnosticReporter
 	_typeSystem() TypeSystemImpl
 	is_NullSafeApiVerifier()
 }
 type nullSafeApiVerifierObj struct {
 	self                  NullSafeApiVerifier
-	f__diagnosticReporter vReporter
+	f__diagnosticReporter DiagnosticReporter
 	f__typeSystem         TypeSystemImpl
 }
 
 func (this *nullSafeApiVerifierObj) is_NullSafeApiVerifier() {}
-func (this *nullSafeApiVerifierObj) _diagnosticReporter() vReporter {
+func (this *nullSafeApiVerifierObj) _diagnosticReporter() DiagnosticReporter {
 	return this.f__diagnosticReporter
 }
 func (this *nullSafeApiVerifierObj) _typeSystem() TypeSystemImpl { return this.f__typeSystem }
-func init_NullSafeApiVerifier(this *nullSafeApiVerifierObj, self NullSafeApiVerifier, diagnosticReporter vReporter, typeSystem TypeSystemImpl) {
+func init_NullSafeApiVerifier(this *nullSafeApiVerifierObj, self NullSafeApiVerifier, diagnosticReporter DiagnosticReporter, typeSystem TypeSystemImpl) {
 	this.self = self
 	this.f__diagnosticReporter = diagnosticReporter
 	this.f__typeSystem = typeSystem
 }
 
-func NewNullSafeApiVerifier(diagnosticReporter vReporter, typeSystem TypeSystemImpl) NullSafeApiVerifier {
+func NewNullSafeApiVerifier(diagnosticReporter DiagnosticReporter, typeSystem TypeSystemImpl) NullSafeApiVerifier {
 	o := &nullSafeApiVerifierObj{}
 	init_NullSafeApiVerifier(o, o, diagnosticReporter, typeSystem)
 	return o
@@ -93,7 +93,7 @@ func (this *nullSafeApiVerifierObj) _checkTypes(node ASTExpressionImpl, memberNa
 	}
 	var argumentIsNull bool = argument == nil || this.f__typeSystem.IsNull(argumentType)
 	if argumentIsNull {
-		vReport(this.f__diagnosticReporter, NullArgumentToNonNullType.WithArguments()(memberName, type_.GetDisplayString(true)).At(func() ArgumentImpl {
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, NullArgumentToNonNullType.WithArguments()(memberName, type_.GetDisplayString(true)).At(func() ArgumentImpl {
 			if _v293 := argument; _v293 != nil {
 				return _v293
 			}

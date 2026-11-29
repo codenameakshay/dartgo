@@ -16,22 +16,24 @@ type UseResultVerifier interface {
 	CheckSimpleIdentifier(node ASTSimpleIdentifier)
 	_check(node ASTAstNode, element Element)
 	_passesUsingParam(node ASTAstNode, annotation ElementAnnotation) bool
-	_diagnosticReporter() vReporter
+	_diagnosticReporter() DiagnosticReporter
 	is_UseResultVerifier()
 }
 type useResultVerifierObj struct {
 	self                  UseResultVerifier
-	f__diagnosticReporter vReporter
+	f__diagnosticReporter DiagnosticReporter
 }
 
-func (this *useResultVerifierObj) is_UseResultVerifier()          {}
-func (this *useResultVerifierObj) _diagnosticReporter() vReporter { return this.f__diagnosticReporter }
-func init_UseResultVerifier(this *useResultVerifierObj, self UseResultVerifier, diagnosticReporter vReporter) {
+func (this *useResultVerifierObj) is_UseResultVerifier() {}
+func (this *useResultVerifierObj) _diagnosticReporter() DiagnosticReporter {
+	return this.f__diagnosticReporter
+}
+func init_UseResultVerifier(this *useResultVerifierObj, self UseResultVerifier, diagnosticReporter DiagnosticReporter) {
 	this.self = self
 	this.f__diagnosticReporter = diagnosticReporter
 }
 
-func NewUseResultVerifier(diagnosticReporter vReporter) UseResultVerifier {
+func NewUseResultVerifier(diagnosticReporter DiagnosticReporter) UseResultVerifier {
 	o := &useResultVerifierObj{}
 	init_UseResultVerifier(o, o, diagnosticReporter)
 	return o
@@ -114,9 +116,9 @@ func (this *useResultVerifierObj) _check(node ASTAstNode, element Element) {
 	}()
 	var message *string = ext9_useResultMessage(annotation)
 	if message == nil || (len((*message)) == 0) {
-		vReport(this.f__diagnosticReporter, UnusedResult.WithArguments()(displayName).At(toAnnotate))
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, UnusedResult.WithArguments()(displayName).At(toAnnotate))
 	} else {
-		vReport(this.f__diagnosticReporter, UnusedResultWithMessage.WithArguments()((*message), displayName).At(toAnnotate))
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, UnusedResultWithMessage.WithArguments()((*message), displayName).At(toAnnotate))
 	}
 }
 

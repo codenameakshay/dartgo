@@ -14,24 +14,24 @@ type MustCallSuperVerifier interface {
 	_findOverriddenMemberWithMustCallSuper(element ExecutableElement) ExecutableElement
 	_hasConcreteSuperMethod(element ExecutableElement) bool
 	_verifySuperIsCalled(node MethodDeclaration, methodName *string, overriddenEnclosingName *string)
-	_diagnosticReporter() vReporter
+	_diagnosticReporter() DiagnosticReporter
 	is_MustCallSuperVerifier()
 }
 type mustCallSuperVerifierObj struct {
 	self                  MustCallSuperVerifier
-	f__diagnosticReporter vReporter
+	f__diagnosticReporter DiagnosticReporter
 }
 
 func (this *mustCallSuperVerifierObj) is_MustCallSuperVerifier() {}
-func (this *mustCallSuperVerifierObj) _diagnosticReporter() vReporter {
+func (this *mustCallSuperVerifierObj) _diagnosticReporter() DiagnosticReporter {
 	return this.f__diagnosticReporter
 }
-func init_MustCallSuperVerifier(this *mustCallSuperVerifierObj, self MustCallSuperVerifier, diagnosticReporter vReporter) {
+func init_MustCallSuperVerifier(this *mustCallSuperVerifierObj, self MustCallSuperVerifier, diagnosticReporter DiagnosticReporter) {
 	this.self = self
 	this.f__diagnosticReporter = diagnosticReporter
 }
 
-func NewMustCallSuperVerifier(diagnosticReporter vReporter) MustCallSuperVerifier {
+func NewMustCallSuperVerifier(diagnosticReporter DiagnosticReporter) MustCallSuperVerifier {
 	o := &mustCallSuperVerifierObj{}
 	init_MustCallSuperVerifier(o, o, diagnosticReporter)
 	return o
@@ -181,7 +181,7 @@ func (this *mustCallSuperVerifierObj) _verifySuperIsCalled(node MethodDeclaratio
 	var declaredFragment ExecutableFragment = rtAsNil[ExecutableFragment](node.DeclaredFragment())
 	var declaredElement ExecutableElementImpl = declaredFragment.Element().(ExecutableElement).(ExecutableElementImpl)
 	if !declaredElement.InvokesSuperSelf() {
-		vReport(this.f__diagnosticReporter, MustCallSuper.WithArguments()((*overriddenEnclosingName)).At(node.Name()))
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, MustCallSuper.WithArguments()((*overriddenEnclosingName)).At(node.Name()))
 	}
 	return
 }

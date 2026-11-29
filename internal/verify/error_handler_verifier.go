@@ -13,9 +13,9 @@ type ErrorHandlerVerifier interface {
 	_checkErrorHandlerFunctionType(errorNode ASTAstNode, expression ASTExpression, expressionType FunctionTypeImpl, expectedFunctionReturnType DartType, checkFirstParameterType bool)
 	_checkFutureCatchErrorOnError(target ASTExpression, callback ASTExpression)
 	_checkFutureThenOnError(node MethodInvocation, callback ASTExpression)
-	_checkReturnType(targetType TypeImpl, functionReturnType TypeImpl, callback ASTExpression, diagnostic DiagnosticWithArguments[func(DartType, DartType) vLocatable])
+	_checkReturnType(targetType TypeImpl, functionReturnType TypeImpl, callback ASTExpression, diagnostic DiagnosticWithArguments[func(any, any) LocatableDiagnostic])
 	_isDartCoreAsyncType(type_ DartType, typeName string) bool
-	_diagnosticReporter() vReporter
+	_diagnosticReporter() DiagnosticReporter
 	_typeProvider() TypeProviderImpl
 	_typeSystem() TypeSystemImpl
 	_returnTypeVerifier() ReturnTypeVerifier
@@ -24,7 +24,7 @@ type ErrorHandlerVerifier interface {
 }
 type errorHandlerVerifierObj struct {
 	self                  ErrorHandlerVerifier
-	f__diagnosticReporter vReporter
+	f__diagnosticReporter DiagnosticReporter
 	f__typeProvider       TypeProviderImpl
 	f__typeSystem         TypeSystemImpl
 	f__returnTypeVerifier ReturnTypeVerifier
@@ -32,7 +32,7 @@ type errorHandlerVerifierObj struct {
 }
 
 func (this *errorHandlerVerifierObj) is_ErrorHandlerVerifier() {}
-func (this *errorHandlerVerifierObj) _diagnosticReporter() vReporter {
+func (this *errorHandlerVerifierObj) _diagnosticReporter() DiagnosticReporter {
 	return this.f__diagnosticReporter
 }
 func (this *errorHandlerVerifierObj) _typeProvider() TypeProviderImpl { return this.f__typeProvider }
@@ -41,7 +41,7 @@ func (this *errorHandlerVerifierObj) _returnTypeVerifier() ReturnTypeVerifier {
 	return this.f__returnTypeVerifier
 }
 func (this *errorHandlerVerifierObj) _strictCasts() bool { return this.f__strictCasts }
-func init_ErrorHandlerVerifier(this *errorHandlerVerifierObj, self ErrorHandlerVerifier, diagnosticReporter vReporter, typeProvider TypeProviderImpl, typeSystem TypeSystemImpl, strictCasts bool) {
+func init_ErrorHandlerVerifier(this *errorHandlerVerifierObj, self ErrorHandlerVerifier, diagnosticReporter DiagnosticReporter, typeProvider TypeProviderImpl, typeSystem TypeSystemImpl, strictCasts bool) {
 	this.self = self
 	this.f__diagnosticReporter = diagnosticReporter
 	this.f__typeProvider = typeProvider
@@ -50,7 +50,7 @@ func init_ErrorHandlerVerifier(this *errorHandlerVerifierObj, self ErrorHandlerV
 	this.f__returnTypeVerifier = NewReturnTypeVerifier(diagnosticReporter, strictCasts, typeProvider, typeSystem)
 }
 
-func NewErrorHandlerVerifier(diagnosticReporter vReporter, typeProvider TypeProviderImpl, typeSystem TypeSystemImpl, strictCasts bool) ErrorHandlerVerifier {
+func NewErrorHandlerVerifier(diagnosticReporter DiagnosticReporter, typeProvider TypeProviderImpl, typeSystem TypeSystemImpl, strictCasts bool) ErrorHandlerVerifier {
 	o := &errorHandlerVerifierObj{}
 	init_ErrorHandlerVerifier(o, o, diagnosticReporter, typeProvider, typeSystem, strictCasts)
 	return o
@@ -136,7 +136,7 @@ func (this *errorHandlerVerifierObj) VerifyMethodInvocation(node MethodInvocatio
 func (this *errorHandlerVerifierObj) _checkErrorHandlerFunctionType(errorNode ASTAstNode, expression ASTExpression, expressionType FunctionTypeImpl, expectedFunctionReturnType DartType, checkFirstParameterType bool) {
 	var report func()
 	report = func() {
-		vReport(this.f__diagnosticReporter, ArgumentTypeNotAssignableToErrorHandler.WithArguments()(expressionType, expectedFunctionReturnType).At(errorNode))
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, ArgumentTypeNotAssignableToErrorHandler.WithArguments()(expressionType, expectedFunctionReturnType).At(errorNode))
 	}
 	_ = report
 	var parameters []InternalFormalParameterElement = rtConvSlice[InternalFormalParameterElement, FormalParameterElement](expressionType.FormalParameters())
@@ -228,7 +228,7 @@ func (this *errorHandlerVerifierObj) _checkFutureThenOnError(node MethodInvocati
 	}
 }
 
-func (this *errorHandlerVerifierObj) _checkReturnType(targetType TypeImpl, functionReturnType TypeImpl, callback ASTExpression, diagnostic DiagnosticWithArguments[func(DartType, DartType) vLocatable]) {
+func (this *errorHandlerVerifierObj) _checkReturnType(targetType TypeImpl, functionReturnType TypeImpl, callback ASTExpression, diagnostic DiagnosticWithArguments[func(any, any) LocatableDiagnostic]) {
 	if rtIs[VoidType](functionReturnType) {
 		if ErrorHandlerVerifier__isVoidOrDynamic(targetType) || this.f__typeSystem.IsNullable(targetType) {
 			return
@@ -236,7 +236,7 @@ func (this *errorHandlerVerifierObj) _checkReturnType(targetType TypeImpl, funct
 	}
 	var expectedType InterfaceTypeImpl = this.f__typeProvider.FutureOrType(targetType).(InterfaceTypeImpl)
 	if !this.f__typeSystem.IsAssignableTo(functionReturnType, expectedType, this.f__strictCasts) {
-		vReport(this.f__diagnosticReporter, diagnostic.WithArguments()(functionReturnType, expectedType).At(callback))
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, diagnostic.WithArguments()(functionReturnType, expectedType).At(callback))
 	}
 }
 

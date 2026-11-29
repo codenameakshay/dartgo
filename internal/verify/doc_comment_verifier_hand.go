@@ -3,14 +3,16 @@
 package verify
 
 import (
+	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	"net/url"
 	"strconv"
 	"strings"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
+	. "github.com/codenameakshay/dartgo/internal/model"
 )
 
-// Hand port of doc_comment_verifier.dart (arguments in message order through newLocatable): internal/ast keeps doc directive types
+// Hand port of doc_comment_verifier.dart (arguments in message order through diagnostic.NewLocatable): internal/ast keeps doc directive types
 // without their parameters, which docParameters supplies.
 
 type docParameterFormat struct{ displayString string }
@@ -53,9 +55,9 @@ var docParameters = map[*ast.DocDirectiveType]docDirectiveParameters{
 
 type DocCommentVerifier = *docCommentVerifier
 
-type docCommentVerifier struct{ reporter vReporter }
+type docCommentVerifier struct{ reporter DiagnosticReporter }
 
-func NewDocCommentVerifier(diagnosticReporter vReporter) DocCommentVerifier {
+func NewDocCommentVerifier(diagnosticReporter DiagnosticReporter) DocCommentVerifier {
 	return &docCommentVerifier{diagnosticReporter}
 }
 
@@ -97,15 +99,15 @@ func (v *docCommentVerifier) validateArgumentCount(tag *ast.DocDirectiveTag) {
 	required := params.positional
 	positionalCount, requiredCount := len(tag.PositionalArguments), len(required)
 	name := tag.Type.Name
-	at := func(l vLocatable) { v.reporter.Report(l.AtOffset(tag.End-tag.Offset, tag.Offset)) }
+	at := func(l LocatableDiagnostic) { v.reporter.Report(l.AtOffset(tag.End-tag.Offset, tag.Offset)) }
 	if positionalCount < requiredCount {
 		switch requiredCount - positionalCount {
 		case 1:
-			at(newLocatable(codeDocDirectiveMissingOneArgument, name, required[requiredCount-1].name))
+			at(diagnostic.NewLocatable(diagnostic.DocDirectiveMissingOneArgument, []any{name, required[requiredCount-1].name}, nil))
 		case 2:
-			at(newLocatable(codeDocDirectiveMissingTwoArguments, name, required[requiredCount-2].name, required[requiredCount-1].name))
+			at(diagnostic.NewLocatable(diagnostic.DocDirectiveMissingTwoArguments, []any{name, required[requiredCount-2].name, required[requiredCount-1].name}, nil))
 		case 3:
-			at(newLocatable(codeDocDirectiveMissingThreeArguments, name, required[requiredCount-3].name, required[requiredCount-2].name, required[requiredCount-1].name))
+			at(diagnostic.NewLocatable(diagnostic.DocDirectiveMissingThreeArguments, []any{name, required[requiredCount-3].name, required[requiredCount-2].name, required[requiredCount-1].name}, nil))
 		}
 	}
 	if params.restAllowed {
@@ -114,7 +116,7 @@ func (v *docCommentVerifier) validateArgumentCount(tag *ast.DocDirectiveTag) {
 	if positionalCount > requiredCount {
 		offset := tag.PositionalArguments[requiredCount].Offset
 		length := tag.PositionalArguments[positionalCount-1].End - offset
-		v.reporter.Report(newLocatable(codeDocDirectiveHasExtraArguments, name, positionalCount, requiredCount).AtOffset(length, offset))
+		v.reporter.Report(diagnostic.NewLocatable(diagnostic.DocDirectiveHasExtraArguments, []any{name, positionalCount, requiredCount}, nil).AtOffset(length, offset))
 	}
 	for _, a := range tag.NamedArguments {
 		known := false
@@ -124,7 +126,7 @@ func (v *docCommentVerifier) validateArgumentCount(tag *ast.DocDirectiveTag) {
 			}
 		}
 		if !known && a.Name != nil {
-			v.reporter.Report(newLocatable(codeDocDirectiveHasUnexpectedNamedArgument, name, *a.Name).AtOffset(a.End-a.Offset, a.Offset))
+			v.reporter.Report(diagnostic.NewLocatable(diagnostic.DocDirectiveHasUnexpectedNamedArgument, []any{name, *a.Name}, nil).AtOffset(a.End-a.Offset, a.Offset))
 		}
 	}
 }
@@ -147,7 +149,7 @@ func (v *docCommentVerifier) validateArgumentFormat(tag *ast.DocDirectiveTag) {
 			ok = err == nil && strings.HasPrefix(a.Value, docYoutubeURLPrefix)
 		}
 		if !ok {
-			v.reporter.Report(newLocatable(codeDocDirectiveArgumentWrongFormat, p.name, p.format.displayString).AtOffset(a.End-a.Offset, a.Offset))
+			v.reporter.Report(diagnostic.NewLocatable(diagnostic.DocDirectiveArgumentWrongFormat, []any{p.name, p.format.displayString}, nil).AtOffset(a.End-a.Offset, a.Offset))
 		}
 	}
 }

@@ -20,7 +20,7 @@ type DeadCodeVerifier interface {
 	VisitVariableDeclaration(node VariableDeclaration)
 	_checkCombinator(library LibraryElementImpl, combinator Combinator)
 	_withLabelTracker(labels []Label, f func())
-	_diagnosticReporter() vReporter
+	_diagnosticReporter() DiagnosticReporter
 	_labelTracker() _LabelTracker
 	_wildCardVariablesEnabled() bool
 	set_labelTracker(v _LabelTracker)
@@ -28,14 +28,16 @@ type DeadCodeVerifier interface {
 }
 type deadCodeVerifierObj struct {
 	self                        DeadCodeVerifier
-	f__diagnosticReporter       vReporter
+	f__diagnosticReporter       DiagnosticReporter
 	f__labelTracker             _LabelTracker
 	f__wildCardVariablesEnabled bool
 }
 
-func (this *deadCodeVerifierObj) is_DeadCodeVerifier()           {}
-func (this *deadCodeVerifierObj) _diagnosticReporter() vReporter { return this.f__diagnosticReporter }
-func (this *deadCodeVerifierObj) _labelTracker() _LabelTracker   { return this.f__labelTracker }
+func (this *deadCodeVerifierObj) is_DeadCodeVerifier() {}
+func (this *deadCodeVerifierObj) _diagnosticReporter() DiagnosticReporter {
+	return this.f__diagnosticReporter
+}
+func (this *deadCodeVerifierObj) _labelTracker() _LabelTracker { return this.f__labelTracker }
 func (this *deadCodeVerifierObj) set_labelTracker(v _LabelTracker) {
 	rtAssertMutable(this.self)
 	this.f__labelTracker = v
@@ -43,13 +45,13 @@ func (this *deadCodeVerifierObj) set_labelTracker(v _LabelTracker) {
 func (this *deadCodeVerifierObj) _wildCardVariablesEnabled() bool {
 	return this.f__wildCardVariablesEnabled
 }
-func init_DeadCodeVerifier(this *deadCodeVerifierObj, self DeadCodeVerifier, diagnosticReporter vReporter, library LibraryElement) {
+func init_DeadCodeVerifier(this *deadCodeVerifierObj, self DeadCodeVerifier, diagnosticReporter DiagnosticReporter, library LibraryElement) {
 	this.self = self
 	this.f__diagnosticReporter = diagnosticReporter
 	this.f__wildCardVariablesEnabled = library.FeatureSet().IsEnabled(Feature_wildcard_variables)
 }
 
-func NewDeadCodeVerifier(diagnosticReporter vReporter, library LibraryElement) DeadCodeVerifier {
+func NewDeadCodeVerifier(diagnosticReporter DiagnosticReporter, library LibraryElement) DeadCodeVerifier {
 	o := &deadCodeVerifierObj{}
 	init_DeadCodeVerifier(o, o, diagnosticReporter, library)
 	return o
@@ -107,7 +109,7 @@ func (this *deadCodeVerifierObj) VisitExportDirective(node ExportDirectiveImpl) 
 func (this *deadCodeVerifierObj) VisitFunctionDeclaration(node FunctionDeclaration) {
 	var element ExecutableElement = rtAsNil[ExecutableFragment](node.DeclaredFragment()).Element().(ExecutableElement)
 	if this.f__wildCardVariablesEnabled && rtIs[LocalFunctionElement](element) && rtPtrEq(element.(LocalFunctionElement).Name(), "_") {
-		vReport(this.f__diagnosticReporter, DeadCode.At(node))
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, DeadCode.At(node))
 	}
 	node.VisitChildren(this.self)
 }
@@ -146,7 +148,7 @@ func (this *deadCodeVerifierObj) VisitVariableDeclaration(node VariableDeclarati
 	if initializer != nil && node.IsLate() {
 		var element VariableElement = rtAsNil[VariableFragment](node.DeclaredFragment()).Element().(VariableElement)
 		if this.f__wildCardVariablesEnabled && rtIs[LocalVariableElement](element) && rtPtrEq(element.(LocalVariableElement).Name(), "_") {
-			vReport(this.f__diagnosticReporter, DeadCodeLateWildcardVariableInitializer.At(initializer))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, DeadCodeLateWildcardVariableInitializer.At(initializer))
 		}
 	}
 	node.VisitChildren(this.self)
@@ -155,7 +157,7 @@ func (this *deadCodeVerifierObj) VisitVariableDeclaration(node VariableDeclarati
 func (this *deadCodeVerifierObj) _checkCombinator(library LibraryElementImpl, combinator Combinator) {
 	var namespace Namespace = library.ExportNamespace()
 	var names NodeList[ASTSimpleIdentifier]
-	var warningCode DiagnosticWithArguments[func(string, string) vLocatable]
+	var warningCode DiagnosticWithArguments[func(string, string) LocatableDiagnostic]
 	if rtIs[HideCombinator](combinator) {
 		names = combinator.(HideCombinator).HiddenNames()
 		warningCode = UndefinedHiddenName
@@ -170,7 +172,7 @@ func (this *deadCodeVerifierObj) _checkCombinator(library LibraryElementImpl, co
 			element = namespace.Get2(nameStr + "=")
 		}
 		if element == nil {
-			vReport(this.f__diagnosticReporter, warningCode.WithArguments()(rtStr(library.Uri()), nameStr).At(name))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, warningCode.WithArguments()(rtStr(library.Uri()), nameStr).At(name))
 		}
 	}
 }
@@ -180,7 +182,7 @@ func (this *deadCodeVerifierObj) _withLabelTracker(labels []Label, f func()) {
 	func() {
 		defer func() {
 			for _, label := range labelTracker.UnusedLabels() {
-				vReport(this.f__diagnosticReporter, UnusedLabel.WithArguments()(label.Name().Lexeme()).At(label))
+				LiterateDiagnosticReporter_report(this.f__diagnosticReporter, UnusedLabel.WithArguments()(label.Name().Lexeme()).At(label))
 			}
 			this.f__labelTracker = labelTracker.OuterTracker()
 		}()
@@ -231,7 +233,7 @@ func (this *_breakDoStatementVisitorObj) VisitBreakStatement(node BreakStatement
 type _CatchClausesVerifier interface {
 	NextCatchClause(catchClause CatchClauseImpl)
 	_typeSystem() TypeSystemImpl
-	_reportDiagnostic() func(CatchClause, CatchClause, vLocatable)
+	_reportDiagnostic() func(CatchClause, CatchClause, LocatableDiagnostic)
 	CatchClauses() []CatchClause
 	_done() bool
 	_visitedTypes() []TypeImpl
@@ -243,7 +245,7 @@ type _CatchClausesVerifier interface {
 type _catchClausesVerifierObj struct {
 	self                _CatchClausesVerifier
 	f__typeSystem       TypeSystemImpl
-	f__reportDiagnostic func(CatchClause, CatchClause, vLocatable)
+	f__reportDiagnostic func(CatchClause, CatchClause, LocatableDiagnostic)
 	f_catchClauses      []CatchClause
 	f__done             bool
 	f__visitedTypes     []TypeImpl
@@ -251,7 +253,7 @@ type _catchClausesVerifierObj struct {
 
 func (this *_catchClausesVerifierObj) is__CatchClausesVerifier()   {}
 func (this *_catchClausesVerifierObj) _typeSystem() TypeSystemImpl { return this.f__typeSystem }
-func (this *_catchClausesVerifierObj) _reportDiagnostic() func(CatchClause, CatchClause, vLocatable) {
+func (this *_catchClausesVerifierObj) _reportDiagnostic() func(CatchClause, CatchClause, LocatableDiagnostic) {
 	return this.f__reportDiagnostic
 }
 func (this *_catchClausesVerifierObj) CatchClauses() []CatchClause { return this.f_catchClauses }
@@ -266,7 +268,7 @@ func (this *_catchClausesVerifierObj) set_visitedTypes(v []TypeImpl) {
 	rtAssertMutable(this.self)
 	this.f__visitedTypes = rtClip(v)
 }
-func init__CatchClausesVerifier(this *_catchClausesVerifierObj, self _CatchClausesVerifier, typeSystem TypeSystemImpl, reportDiagnostic func(CatchClause, CatchClause, vLocatable), catchClauses []CatchClause) {
+func init__CatchClausesVerifier(this *_catchClausesVerifierObj, self _CatchClausesVerifier, typeSystem TypeSystemImpl, reportDiagnostic func(CatchClause, CatchClause, LocatableDiagnostic), catchClauses []CatchClause) {
 	this.self = self
 	this.f__done = false
 	this.f__visitedTypes = []TypeImpl{}
@@ -275,7 +277,7 @@ func init__CatchClausesVerifier(this *_catchClausesVerifierObj, self _CatchClaus
 	this.f_catchClauses = catchClauses
 }
 
-func new_CatchClausesVerifier(typeSystem TypeSystemImpl, reportDiagnostic func(CatchClause, CatchClause, vLocatable), catchClauses []CatchClause) _CatchClausesVerifier {
+func new_CatchClausesVerifier(typeSystem TypeSystemImpl, reportDiagnostic func(CatchClause, CatchClause, LocatableDiagnostic), catchClauses []CatchClause) _CatchClausesVerifier {
 	o := &_catchClausesVerifierObj{}
 	init__CatchClausesVerifier(o, o, typeSystem, reportDiagnostic, catchClauses)
 	return o

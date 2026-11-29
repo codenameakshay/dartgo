@@ -10,32 +10,32 @@ import (
 
 type DoNotSubmitElementUsageReporter interface {
 	ElementUsageReporter[Rec_]
-	_diagnosticReporter() vReporter
+	_diagnosticReporter() DiagnosticReporter
 	is_DoNotSubmitElementUsageReporter()
 }
 type doNotSubmitElementUsageReporterObj struct {
 	self                  DoNotSubmitElementUsageReporter
-	f__diagnosticReporter vReporter
+	f__diagnosticReporter DiagnosticReporter
 }
 
 func (this *doNotSubmitElementUsageReporterObj) is_DoNotSubmitElementUsageReporter() {}
 func (this *doNotSubmitElementUsageReporterObj) is_ElementUsageReporter()            {}
-func (this *doNotSubmitElementUsageReporterObj) _diagnosticReporter() vReporter {
+func (this *doNotSubmitElementUsageReporterObj) _diagnosticReporter() DiagnosticReporter {
 	return this.f__diagnosticReporter
 }
-func init_DoNotSubmitElementUsageReporter(this *doNotSubmitElementUsageReporterObj, self DoNotSubmitElementUsageReporter, diagnosticReporter vReporter) {
+func init_DoNotSubmitElementUsageReporter(this *doNotSubmitElementUsageReporterObj, self DoNotSubmitElementUsageReporter, diagnosticReporter DiagnosticReporter) {
 	this.self = self
 	this.f__diagnosticReporter = diagnosticReporter
 }
 
-func NewDoNotSubmitElementUsageReporter(diagnosticReporter vReporter) DoNotSubmitElementUsageReporter {
+func NewDoNotSubmitElementUsageReporter(diagnosticReporter DiagnosticReporter) DoNotSubmitElementUsageReporter {
 	o := &doNotSubmitElementUsageReporterObj{}
 	init_DoNotSubmitElementUsageReporter(o, o, diagnosticReporter)
 	return o
 }
 
 func (this *doNotSubmitElementUsageReporterObj) Report(errorEntity SyntacticEntity, displayName string, tagInfo Rec_, isInSamePackage bool) {
-	vReport(this.f__diagnosticReporter, InvalidUseOfDoNotSubmitMember.WithArguments()(displayName).At(errorEntity))
+	LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidUseOfDoNotSubmitMember.WithArguments()(displayName).At(errorEntity))
 }
 
 type DoNotSubmitElementUsageSet interface {
