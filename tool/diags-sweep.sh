@@ -2,6 +2,7 @@
 # Compare `dartgo diags dump` with oracle/bin/diags.dart fixture by fixture over
 # testdata/fixtures/diagnostics and print pass counts and failure categories.
 # usage: tool/diags-sweep.sh [name-filter] [max-fixtures]
+# DIAGS_STRIDE=n checks every nth fixture only (a sample of the corpus).
 # Lints are not computed by dartgo, so fixtures whose oracle dump has a lint are
 # counted apart (no-lint pass rate is the gate). The oracle's dumps are cached in
 # out/diags-oracle/ until out/oracle-diags is rebuilt. out/diags-sweep.log has one
@@ -33,6 +34,8 @@ n=0
 for dir in testdata/fixtures/diagnostics/*/; do
   name=$(basename "$dir")
   if [ -n "$filter" ] && ! echo "$name" | grep -q -- "$filter"; then continue; fi
+  i=$((${i:-0} + 1))
+  [ $(( (i - 1) % ${DIAGS_STRIDE:-1} )) -eq 0 ] || continue
   n=$((n + 1))
   if [ "$max" -gt 0 ] && [ "$n" -gt "$max" ]; then break; fi
   want=out/diags-oracle/$name.txt
