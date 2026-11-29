@@ -11,6 +11,7 @@ if [ -z "${DARTGO_IN_HEAVY:-}" ]; then
 fi
 rule_list=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
 cd "$(dirname "$0")/.."
+. ./tool/lint-fixtures.sh
 export PATH="$HOME/fvm/default/bin:/opt/homebrew/bin:$PATH"
 : "${DARTGO_SDK:=$HOME/fvm/versions/stable/bin/cache/dart-sdk}"
 export DARTGO_SDK
@@ -32,10 +33,9 @@ while read -r rule || [ -n "$rule" ]; do
   esac
   pass=0
   total=0
-  for dir in testdata/fixtures/linter-rules/"$rule"__*/; do
-    [ -d "$dir" ] || continue
+  lint_fixtures "$rule" > "$scratch/fixtures"
+  while IFS= read -r dir; do
     total=$((total + 1))
-    dir=${dir%/}
     name=${dir##*/}
     want=out/lint-sweep/oracle/$name.txt
     if [ ! -f "$want" ] || [ "$dir/fixture.json" -nt "$want" ]; then
@@ -57,7 +57,7 @@ while read -r rule || [ -n "$rule" ]; do
       diff -u "$want" "$scratch/got.txt" > "$scratch/$name.diff" || [ "$?" -eq 1 ]
       echo "$name diagnostic mismatch: $scratch/$name.diff" >> "$failures"
     fi
-  done
+  done < "$scratch/fixtures"
   echo "$rule $pass $total"
 done < "$rule_list"
 echo "failure log: $failures"

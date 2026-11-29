@@ -43,3 +43,20 @@ func TestDiagsSweepDoesNotCacheOracleFailure(t *testing.T) {
 		t.Errorf("a failed oracle must not populate the cache; stat returned %v", err)
 	}
 }
+
+func TestLintSweepInputs(t *testing.T) {
+	dir := writeDiagsFixture(t, map[string]string{
+		"testdata/fixtures/linter-rules/prefer_iterable_whereType__test_closure/lib/test.dart": "",
+		"testdata/fixtures/linter-rules/prefer_iterable__test_other/lib/test.dart":             "",
+	})
+	helper, err := filepath.Abs("../../tool/lint-fixtures.sh")
+	if err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.Command("sh", "-c", `. "$1" && lint_fixtures "$2"`, "sh", helper, "prefer_iterable_wheretype")
+	cmd.Dir = dir
+	out, err := cmd.CombinedOutput()
+	if err != nil || string(out) != "testdata/fixtures/linter-rules/prefer_iterable_whereType__test_closure\n" {
+		t.Fatalf("selected %q: %v", out, err)
+	}
+}
