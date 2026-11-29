@@ -233,6 +233,49 @@ func TestPubGetNeededOnInvalidCacheMetadata(t *testing.T) {
 	}
 }
 
+func TestPubGetNeededRequiresLockFileAndKnownFlutterVersion(t *testing.T) {
+	for _, tc := range []struct {
+		name, version string
+		lockDir       bool
+	}{
+		{"lock directory", "3.47.8", true},
+		{"unknown Flutter version", "", false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			root := t.TempDir()
+			if err := os.Mkdir(filepath.Join(root, ".dart_tool"), 0755); err != nil {
+				t.Fatal(err)
+			}
+			for path, content := range map[string]string{
+				"pubspec.yaml":                   "name: x\n",
+				".dart_tool/package_config.json": `{"generator":"pub","packages":[]}`,
+				".dart_tool/version":             tc.version,
+			} {
+				if err := os.WriteFile(filepath.Join(root, path), []byte(content), 0644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			lock := filepath.Join(root, "pubspec.lock")
+			var err error
+			if tc.lockDir {
+				err = os.Mkdir(lock, 0755)
+			} else {
+				err = os.WriteFile(lock, nil, 0644)
+			}
+			if err != nil {
+				t.Fatal(err)
+			}
+			old := time.Now().Add(-time.Hour)
+			if err := os.Chtimes(filepath.Join(root, "pubspec.yaml"), old, old); err != nil {
+				t.Fatal(err)
+			}
+			if !PubGetNeeded(root, tc.version) {
+				t.Fatal("incomplete cache metadata must not skip Flutter pub get")
+			}
+		})
+	}
+}
+
 func TestPubGetNeededWithAbsoluteWorkspaceReference(t *testing.T) {
 	root := t.TempDir()
 	config := filepath.Join(t.TempDir(), "package_config.json")
