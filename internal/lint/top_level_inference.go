@@ -124,11 +124,12 @@ func checkMethodInference(c *context, n *ast.MethodDeclaration) {
 		return
 	}
 	reflective := false
-	if owner := e.EnclosingElement(); owner != nil && !n.IsStatic() && !ext && !extType {
+	if owner, ok := e.EnclosingElement().(model.ClassElement); ok && !n.IsStatic() {
 		for _, a := range owner.Metadata().Annotations() {
-			if ctor, ok := a.Element().(model.ConstructorElement); ok &&
-				elementIs(ctor.EnclosingElement(), "ReflectiveTest", "package:test_reflective_loader/test_reflective_loader.dart") {
+			if getter, ok := a.Element().(model.GetterElement); ok &&
+				elementIs(getter, "reflectiveTest", "package:test_reflective_loader/test_reflective_loader.dart") {
 				reflective = true
+				break
 			}
 		}
 	}

@@ -102,7 +102,7 @@ func checkCollectionArgument(c *context, target model.DartType, arg ast.Expressi
 	case "remove":
 		candidates = []model.InterfaceElement{p.ListElement(), p.MapElement()}
 		for _, typ := range append([]model.InterfaceType{t}, t.AllSupertypes()...) {
-			if e, ok := typ.Element().(model.InterfaceElement); ok && elementIs(e, "Queue", "dart:collection") {
+			if e, ok := typ.Element().(model.InterfaceElement); ok && elementInNamedLibrary(e, "Queue", "dart.collection") {
 				candidates = append(candidates, e)
 				break
 			}

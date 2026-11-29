@@ -1,0 +1,2 @@
+linter:
+  rules: [package_names, secure_pubspec_urls]

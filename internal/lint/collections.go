@@ -70,7 +70,7 @@ func init() {
 			return
 		}
 		target := realTarget(n)
-		if target == nil || !implements(target.StaticType(), "Iterable", "dart:core") {
+		if target == nil || !implementsInterface(target.StaticType(), "Iterable", "dart.core") {
 			return
 		}
 		f, ok := n.ArgumentList().Arguments().First().(*ast.FunctionExpression)
@@ -87,10 +87,10 @@ func init() {
 		}
 	})
 	defineNode(codeAvoidFunctionLiteralsInForeachCalls, func(c *context, n *ast.MethodInvocation) {
-		if n.Target() == nil || n.MethodName().Name() != "forEach" || !implements(n.Target().StaticType(), "Iterable", "dart:core") {
+		if n.Target() == nil || n.MethodName().Name() != "forEach" || !implementsInterface(n.Target().StaticType(), "Iterable", "dart.core") {
 			return
 		}
-		if _, ok := n.ArgumentList().Arguments().FirstOrNull().(*ast.FunctionExpression); !ok || n.IsNullAware() {
+		if _, ok := n.ArgumentList().Arguments().FirstOrNull().(*ast.FunctionExpression); !ok || nullAwareInvocationInChain(n) {
 			return
 		}
 		for n := n.Target(); n != nil; {
@@ -100,15 +100,7 @@ func init() {
 			case *ast.PrefixedIdentifier:
 				n = p.Prefix()
 			case *ast.PropertyAccess:
-				if p.IsNullAware() {
-					return
-				}
 				n = p.Target()
-			case *ast.IndexExpression:
-				if p.IsNullAware() {
-					return
-				}
-				n = nil
 			default:
 				n = nil
 			}
@@ -132,13 +124,13 @@ func init() {
 			if t == nil {
 				return
 			}
-			hashMap := isType(t, "LinkedHashMap", "dart:collection")
-			hashSet := isType(t, "LinkedHashSet", "dart:collection")
+			hashMap := hashCollection(t, "LinkedHashMap")
+			hashSet := hashCollection(t, "LinkedHashSet")
 			if hashMap || hashSet {
 				context := contextType(n)
 				if _, bad := context.(model.InvalidType); bad ||
-					hashMap && isType(context, "LinkedHashMap", "dart:collection") ||
-					hashSet && isType(context, "LinkedHashSet", "dart:collection") {
+					hashMap && hashCollection(context, "LinkedHashMap") ||
+					hashSet && hashCollection(context, "LinkedHashSet") {
 					return
 				}
 			}
@@ -161,6 +153,36 @@ func init() {
 			}
 		})
 	})
+}
+
+func hashCollection(t model.DartType, name string) bool {
+	it, ok := t.(model.InterfaceType)
+	return ok && elementInNamedLibrary(it.Element(), name, "dart.collection")
+}
+
+func nullAwareInvocationInChain(e ast.Expression) bool {
+	for e != nil {
+		switch n := e.(type) {
+		case *ast.PropertyAccess:
+			if n.IsNullAware() {
+				return true
+			}
+			e = n.Target()
+		case *ast.MethodInvocation:
+			if n.IsNullAware() {
+				return true
+			}
+			e = n.Target()
+		case *ast.IndexExpression:
+			if n.IsNullAware() {
+				return true
+			}
+			e = n.Target()
+		default:
+			return false
+		}
+	}
+	return false
 }
 
 func listCascade(n *ast.MethodInvocation) *ast.ListLiteral {

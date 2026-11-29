@@ -1,0 +1,5 @@
+analyzer:
+  errors:
+    avoid_print: warning
+linter:
+  rules: [avoid_empty_else]

@@ -11,6 +11,7 @@ if [ -z "${DARTGO_IN_HEAVY:-}" ]; then
 fi
 rule_list=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
 cd "$(dirname "$0")/.."
+. ./tool/lint-fixtures.sh
 export PATH="$HOME/fvm/default/bin:/opt/homebrew/bin:$PATH"
 : "${DARTGO_SDK:=$HOME/fvm/versions/stable/bin/cache/dart-sdk}"
 export DARTGO_SDK
@@ -49,7 +50,7 @@ while read -r rule || [ -n "$rule" ]; do
   esac
   for dir in $(fixture_dirs "$rule"); do
     want=out/lint-sweep/oracle/${dir##*/}.$rule.txt
-    if [ ! -f "$want" ] || [ "$dir/fixture.json" -nt "$want" ]; then
+    if lint_oracle_stale "$dir" "$want"; then
       printf '%s\t%s\t%s\n' "$dir" "$rule" "$want"
     fi
   done
@@ -68,7 +69,7 @@ while read -r rule || [ -n "$rule" ]; do
     name=${dir##*/}
     key=$name.$rule
     want=out/lint-sweep/oracle/$key.txt
-    if [ ! -f "$want" ] || [ "$dir/fixture.json" -nt "$want" ]; then
+    if lint_oracle_stale "$dir" "$want"; then
       if ! "$oracle" dump "$dir" --sdk="$DARTGO_SDK" --only="$rule" > "$scratch/oracle.txt" 2>"$scratch/$key.oracle.err"; then
         echo "$name oracle failed: $scratch/$key.oracle.err" >> "$failures"
         continue

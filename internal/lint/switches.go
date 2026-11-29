@@ -85,7 +85,7 @@ func checkExhaustiveCases(c *context, n *ast.SwitchStatement) {
 		duplicate := false
 		for i := range values {
 			if v.Equal(values[i].value) {
-				if values[i].field.Metadata().HasDeprecated() {
+				if values[i].field.Metadata().HasDeprecated() && !f.Metadata().HasDeprecated() {
 					values[i].field = f
 				}
 				duplicate = true
