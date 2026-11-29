@@ -17,7 +17,7 @@ func TestFinalYAMLSeverityProcessors(t *testing.T) {
 		t.Fatal(err)
 	}
 	var got bytes.Buffer
-	if err := runDiags(&got, "final", root, sdk, nil, false); err != nil {
+	if err := runDiags(&got, "final", root, sdk, nil, ""); err != nil {
 		t.Fatal(err)
 	}
 	for _, line := range []string{

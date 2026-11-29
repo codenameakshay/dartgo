@@ -33,8 +33,7 @@ var diagsGraph func(shared *link.Shared, g *libgraph.Graph, analyzed []string) (
 
 // diagsMain is oracle/bin/diags.dart: `hash <root>` prints one line per analyzed file
 // (path, line count, sha256 of its dump), `dump <file-or-dir>` prints the dumps, and
-// `final <root>` prints what `flutter analyze` prints. Lints are not computed: with
-// --only=<lint rule> the dumps are empty.
+// `final <root>` prints what `flutter analyze` prints. --only filters dumps to one lint rule.
 func diagsMain(args []string) int {
 	usage := func() int {
 		fmt.Fprintln(os.Stderr, "usage: dartgo diags hash <root> | dump <file-or-dir> | final <root> [--sdk=<dart sdk>] [--define=name=value]... [--only=<lint rule>]")
@@ -42,14 +41,17 @@ func diagsMain(args []string) int {
 	}
 	var positional []string
 	var sdk string
-	only := false
+	var only string
 	declared := map[string]string{}
 	for _, a := range args {
 		switch {
 		case strings.HasPrefix(a, "--sdk="):
 			sdk = a[len("--sdk="):]
 		case strings.HasPrefix(a, "--only="):
-			only = true
+			only = a[len("--only="):]
+			if only == "" {
+				return usage()
+			}
 		case strings.HasPrefix(a, "--define="):
 			name, value, ok := strings.Cut(a[len("--define="):], "=")
 			if !ok || name == "" {
@@ -78,7 +80,7 @@ func diagsMain(args []string) int {
 	return 0
 }
 
-func runDiags(w io.Writer, mode, target, sdk string, declared map[string]string, only bool) error {
+func runDiags(w io.Writer, mode, target, sdk string, declared map[string]string, only string) error {
 	shared := link.NewShared()
 	root, isFile, err := elementsRoot(target)
 	if err != nil {
@@ -128,10 +130,16 @@ func runDiags(w io.Writer, mode, target, sdk string, declared map[string]string,
 				final = append(final, finalItems(r, rel(path))...)
 				continue
 			}
-			var text string
-			if !only {
-				text = diagsDump(path, r.diagnostics, scrub)
+			ds := r.diagnostics
+			if only != "" {
+				ds = nil
+				for _, d := range r.diagnostics {
+					if d.Code.Type == diagnostic.TypeLint && d.Code.Name == only {
+						ds = append(ds, d)
+					}
+				}
 			}
+			text := diagsDump(path, ds, scrub)
 			if mode == "hash" {
 				sum := sha256.Sum256([]byte(text))
 				_, err = io.WriteString(w, rel(path)+"\t"+strconv.Itoa(strings.Count(text, "\n"))+"\t"+hex.EncodeToString(sum[:])+"\n")

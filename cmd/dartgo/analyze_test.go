@@ -25,13 +25,13 @@ func TestParseAnalyze(t *testing.T) {
 }
 
 func TestUnsupportedOptions(t *testing.T) {
-	for _, o := range []*project.Options{nil, {}, {Lint: true}, {LegacyPlugins: []string{"custom_lint"}}} {
+	for _, o := range []*project.Options{nil, {}, {Lint: true}, {Lint: true, LintRules: []string{"avoid_empty_else"}}, {LegacyPlugins: []string{"custom_lint"}}} {
 		if r := unsupportedOptions(o); r != "" {
 			t.Errorf("%+v: %s", o, r)
 		}
 	}
 	for want, o := range map[string]*project.Options{
-		"lint":       {Lint: true, LintRules: []string{"avoid_print"}},
+		"lint rule always_specify_types is not ported": {Lint: true, LintRules: []string{"avoid_empty_else", "always_specify_types", "avoid_as"}},
 		"plugins":    {Plugins: []project.PluginConfig{{}}},
 		"experiment": {ExperimentFlags: []string{"macros"}},
 		"Chrome OS":  {ChromeOSManifestChecks: true},
