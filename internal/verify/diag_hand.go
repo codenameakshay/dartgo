@@ -1,5 +1,3 @@
-//go:build verifyport
-
 package verify
 
 import "github.com/codenameakshay/dartgo/internal/diagnostic"

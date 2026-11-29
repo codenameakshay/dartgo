@@ -3,5 +3,4 @@
 // translated by tool/portgen (unit verify) with the fixups in this directory.
 //
 // Regenerate: tool/portgen/regen.sh verify && internal/verify/build.sh gen.
-// Until the package compiles as a whole its files carry the verifyport build tag.
 package verify
