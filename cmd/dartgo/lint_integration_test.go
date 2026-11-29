@@ -328,11 +328,16 @@ func TestNamedPartBeforeDistantOwner(t *testing.T) {
 
 func checkLintOffsets(t *testing.T, rule, source string, want ...int) {
 	t.Helper()
+	dir := writeDiagsFixture(t, map[string]string{"analysis_options.yaml": "linter:\n  rules: [" + rule + "]\n", "test.dart": source})
+	checkFixtureLintOffsets(t, rule, dir, want...)
+}
+
+func checkFixtureLintOffsets(t *testing.T, rule, dir string, want ...int) {
+	t.Helper()
 	sdk := dartSDK("")
 	if sdk == "" {
 		t.Skip("no Dart SDK")
 	}
-	dir := writeDiagsFixture(t, map[string]string{"analysis_options.yaml": "linter:\n  rules: [" + rule + "]\n", "test.dart": source})
 	var got bytes.Buffer
 	if err := runDiags(&got, "dump", dir, sdk, nil, rule); err != nil {
 		t.Fatal(err)
@@ -365,4 +370,23 @@ func TestIterableRuleUsesExtensionRepresentation(t *testing.T) {
 func TestRegexpUsesAnyTrueUnicodeArgument(t *testing.T) {
 	const src = "final re = RegExp(r'\\q', unicode: true, unicode: false);"
 	checkLintOffsets(t, "valid_regexps", src, strings.Index(src, "r'"))
+}
+
+func TestStrictInferenceRecognizesReflectiveTestGetter(t *testing.T) {
+	const rule = "strict_top_level_inference"
+	const source = `import 'package:test_reflective_loader/test_reflective_loader.dart';
+@reflectiveTest
+class A { test_a() {} solo_test_b() {} helper() {} }
+@ReflectiveTest()
+class B { test_c() {} }
+`
+	dir := writeDiagsFixture(t, map[string]string{
+		"analysis_options.yaml":          `linter: {rules: [strict_top_level_inference]}`,
+		"pubspec.yaml":                   `name: test_reflective_loader`,
+		".dart_tool/package_config.json": `{"configVersion":2,"packages":[{"name":"test_reflective_loader","rootUri":"../","packageUri":"lib/","languageVersion":"3.13"}]}`,
+		"lib/test_reflective_loader.dart": `class ReflectiveTest { const ReflectiveTest(); }
+const reflectiveTest = ReflectiveTest();`,
+		"lib/example.dart": source,
+	})
+	checkFixtureLintOffsets(t, rule, dir, strings.Index(source, "helper"), strings.Index(source, "test_c"))
 }
