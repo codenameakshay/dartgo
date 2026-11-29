@@ -99,7 +99,6 @@ type fileData struct {
 	plugins      pluginsData
 	linterKind   int // 0 absent, 1 invalid, 2 valid
 	linterRules  map[string]ruleConfig
-	linterOrder  []string
 }
 
 type pluginsData struct {
@@ -373,8 +372,6 @@ func scalarString(n *Node) string {
 	return fmt.Sprint(n.Value)
 }
 
-func ruleSeverityEnabled(s string) bool { return s != "disable" }
-
 func (d *fileData) parseLinter(root *Node) {
 	linter := root.ValueAt("linter")
 	if linter == nil || linter.IsNullScalar() {
@@ -390,12 +387,15 @@ func (d *fileData) parseLinter(root *Node) {
 	if rules == nil {
 		return
 	}
+	// Dart merges exact spellings first, then lowercases the ordered keys.
+	// Updating an existing spelling does not move it after a case variant.
+	ruleConfigs := map[string]ruleConfig{}
+	var ruleOrder []string
 	put := func(name string, enabled bool) {
-		lower := strings.ToLower(name)
-		if _, ok := d.linterRules[lower]; !ok {
-			d.linterOrder = append(d.linterOrder, lower)
+		if _, ok := ruleConfigs[name]; !ok {
+			ruleOrder = append(ruleOrder, name)
 		}
-		d.linterRules[lower] = ruleConfig{enabled}
+		ruleConfigs[name] = ruleConfig{enabled}
 	}
 	ruleOf := func(key, val *Node) (string, bool, bool) {
 		name, ok := key.String()
@@ -406,11 +406,7 @@ func (d *fileData) parseLinter(root *Node) {
 		case bool:
 			return name, v, true
 		case string:
-			switch v {
-			case "disable", "enable", "info", "warning", "error":
-				return name, ruleSeverityEnabled(v), true
-			}
-			return name, true, true
+			return name, v != "disable", true
 		}
 		return "", false, false
 	}
@@ -440,6 +436,9 @@ func (d *fileData) parseLinter(root *Node) {
 				}
 			}
 		}
+	}
+	for _, name := range ruleOrder {
+		d.linterRules[strings.ToLower(name)] = ruleConfigs[name]
 	}
 }
 
