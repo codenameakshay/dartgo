@@ -390,3 +390,19 @@ const reflectiveTest = ReflectiveTest();`,
 	})
 	checkFixtureLintOffsets(t, rule, dir, strings.Index(source, "helper"), strings.Index(source, "test_c"))
 }
+
+func TestNullClosuresMatchesSDKConstructors(t *testing.T) {
+	const src = `import 'dart:async';
+extension type Wrapped(Future<void> rep) {
+  Wrapped.sync(void Function()? f) : rep = Future.value();
+}
+void f() {
+  Future(null);
+  Future.new(null);
+  Timer(Duration.zero, null);
+  Timer.new(Duration.zero, null);
+  Wrapped.sync(null);
+}
+`
+	checkLintOffsets(t, "null_closures", src, strings.Index(src, "null);"), strings.Index(src, "null);\n  Timer.new"), strings.LastIndex(src, "null);"))
+}
