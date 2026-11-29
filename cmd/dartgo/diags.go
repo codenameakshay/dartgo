@@ -5,6 +5,7 @@ import (
 	"cmp"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -69,10 +70,7 @@ func diagsMain(args []string) int {
 		return 64
 	}
 	out := bufio.NewWriterSize(os.Stdout, 1<<16)
-	err := runDiags(out, positional[0], positional[1], sdk, declared, only)
-	if err == nil {
-		err = out.Flush()
-	}
+	err := errors.Join(runDiags(out, positional[0], positional[1], sdk, declared, only), out.Flush())
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "dartgo diags:", err)
 		return 1
@@ -106,6 +104,7 @@ func runDiags(w io.Writer, mode, target, sdk string, declared map[string]string,
 		return scrub(path)
 	}
 	var final []finalItem
+	var failures []error
 	roots := project.Locate(root)
 	slices.SortFunc(roots, func(a, b *project.ContextRoot) int { return project.CompareDartStrings(a.Root, b.Root) })
 	for _, cr := range roots {
@@ -123,13 +122,16 @@ func runDiags(w io.Writer, mode, target, sdk string, declared map[string]string,
 			continue
 		}
 		slices.SortFunc(analyzed, project.CompareDartStrings)
-		results, err := diagsGraph(shared, libgraph.New(ctx), analyzed)
-		if err != nil {
-			return fmt.Errorf("%s: %w", cr.Root, err)
+		results, graphErr := diagsGraph(shared, libgraph.New(ctx), analyzed)
+		if graphErr != nil {
+			failures = append(failures, fmt.Errorf("%s: %w", cr.Root, graphErr))
 		}
 		for _, path := range analyzed {
 			r := results[path]
 			if r == nil {
+				if graphErr != nil {
+					continue
+				}
 				r = &diagsFile{path: path}
 			}
 			if mode == "final" {
@@ -157,9 +159,9 @@ func runDiags(w io.Writer, mode, target, sdk string, declared map[string]string,
 		}
 	}
 	if mode == "final" {
-		return writeFinal(w, final)
+		failures = append(failures, writeFinal(w, final))
 	}
-	return nil
+	return errors.Join(failures...)
 }
 
 func diagsQuote(s string) string {
