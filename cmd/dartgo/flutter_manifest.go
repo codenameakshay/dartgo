@@ -20,29 +20,32 @@ import (
 func quietFlutterManifest(path string) bool { return quietManifest(path, map[string]bool{}) }
 
 func quietManifest(path string, active map[string]bool) bool {
-	path, err := filepath.EvalSymlinks(path)
-	if err != nil || active[path] {
+	root := filepath.Dir(path)
+	key, err := filepath.EvalSymlinks(root)
+	if err != nil || active[key] {
 		return false
 	}
-	active[path] = true
-	defer delete(active, path)
+	active[key] = true
+	defer delete(active, key)
+	n, ok := readQuietManifest(path)
+	if !ok || n == nil || n.IsNullScalar() {
+		return ok
+	}
+	ws := n.ValueAt("workspace")
+	return ws == nil || ws.IsNullScalar() || quietWorkspace(root, ws, active)
+}
+
+func readQuietManifest(path string) (*project.Node, bool) {
 	b, err := os.ReadFile(path)
 	if err != nil || !utf8.Valid(b) {
-		return false
+		return nil, false
 	}
 	n, warned, err := project.ParseYAMLNodeWithWarnings(string(b))
 	if err != nil || warned {
-		return false
+		return nil, false
 	}
 	// _createFromYaml skips _validate for a null document.
-	if n == nil || n.IsNullScalar() {
-		return true
-	}
-	if !validManifest(n) {
-		return false
-	}
-	ws := n.ValueAt("workspace")
-	return ws == nil || ws.IsNullScalar() || quietWorkspace(filepath.Dir(path), ws, active)
+	return n, n == nil || n.IsNullScalar() || validManifest(n)
 }
 
 // quietWorkspace checks the members FlutterProject._setManifest reads for a
@@ -63,8 +66,13 @@ func quietWorkspace(root string, ws *project.Node, active map[string]bool) bool 
 			continue
 		}
 		example := filepath.Join(member, "example", "pubspec.yaml")
-		if !quietManifest(manifest, active) || project.IsFile(example) && !quietManifest(example, active) {
+		if !quietManifest(manifest, active) {
 			return false
+		}
+		if project.IsFile(example) {
+			if _, ok := readQuietManifest(example); !ok {
+				return false
+			}
 		}
 	}
 	return true
