@@ -44,6 +44,8 @@ func (d diagsOptions) StrictRawTypes() bool              { return d.o.StrictRawT
 func (d diagsOptions) Warning() bool                     { return true }
 func (d diagsOptions) UnignorableNames() map[string]bool { return d.o.UnignorableNames }
 
+// A session links and analyzes one context at a time. Sharing linked cycles
+// avoids duplicating the SDK and requires exclusive use of the factory.
 type diagsSession struct {
 	links    *link.Shared
 	sources  libgraph.SourceCache
@@ -83,15 +85,22 @@ func (s *diagsSession) analyze(dr diagsRoot, timing io.Writer) (map[string]*diag
 		return nil, err
 	}
 	defer diagsPhase(timing, "analysis", root)()
+	type result struct {
+		files []*diagsFile
+		err   error
+	}
+	results := make([]result, len(libs))
+	analyzeIndependentLibraries(libs, func(i int) {
+		results[i].files, results[i].err = s.analyzeLibrary(g, res, libs[i])
+	})
 	out := map[string]*diagsFile{}
 	var failures []error
-	for _, lib := range libs {
-		files, err := s.analyzeLibrary(g, res, lib)
-		if err != nil {
-			failures = append(failures, fmt.Errorf("library %s: %w", lib.Path, err))
+	for i, r := range results {
+		if r.err != nil {
+			failures = append(failures, fmt.Errorf("library %s: %w", libs[i].Path, r.err))
 			continue
 		}
-		for _, f := range files {
+		for _, f := range r.files {
 			out[f.path] = f
 		}
 	}
