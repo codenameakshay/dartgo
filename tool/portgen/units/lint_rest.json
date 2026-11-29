@@ -1,0 +1,21 @@
+{
+  "name": "lint_rest",
+  "package": "lint",
+  "root": "linter/lib/src/",
+  "files": [
+    "rules/always_use_package_imports.dart",
+    "rules/avoid_null_checks_in_equality_operators.dart",
+    "rules/avoid_private_typedef_functions.dart",
+    "rules/avoid_types_on_closure_parameters.dart",
+    "rules/migrate_design_widgets.dart",
+    "rules/omit_local_variable_types.dart",
+    "rules/omit_obvious_local_variable_types.dart",
+    "rules/omit_obvious_property_types.dart",
+    "rules/one_member_abstracts.dart",
+    "rules/prefer_double_quotes.dart",
+    "rules/prefer_final_parameters.dart",
+    "rules/public_member_api_docs.dart",
+    "rules/unnecessary_final.dart",
+    "rules/use_if_null_to_convert_nulls_to_bools.dart"
+  ]
+}

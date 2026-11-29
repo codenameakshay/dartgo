@@ -123,8 +123,23 @@ func deferredType(n *ast.NamedType) bool {
 	return false
 }
 
+// contextType mirrors the linter's approximateContextType.
 func contextType(n ast.Expression) model.DartType {
-	switch p := n.Parent().(type) {
+	child, parent := n, n.Parent()
+	for {
+		switch p := parent.(type) {
+		case *ast.ParenthesizedExpression:
+			child, parent = p, p.Parent()
+			continue
+		case *ast.CascadeExpression:
+			if p.Target() == child {
+				child, parent = p, p.Parent()
+				continue
+			}
+		}
+		break
+	}
+	switch p := parent.(type) {
 	case *ast.ArgumentList:
 		if param := ast.CorrespondingParameter(n); param != nil {
 			return param.Type()
@@ -135,12 +150,6 @@ func contextType(n ast.Expression) model.DartType {
 			return p.Type()
 		}
 		return model.InvalidTypeImpl_instance
-	case *ast.ParenthesizedExpression:
-		return contextType(p)
-	case *ast.CascadeExpression:
-		if p.Target() == n {
-			return contextType(p)
-		}
 	case *ast.ConditionalExpression:
 		return p.StaticType()
 	case *ast.VariableDeclaration:
@@ -166,6 +175,8 @@ func contextType(n ast.Expression) model.DartType {
 			if fr := f.DeclaredFragment(); fr != nil {
 				return fr.Element().(model.ExecutableElement).ReturnType()
 			}
+		case *ast.FunctionDeclaration:
+			return annotationType(f.ReturnType())
 		case *ast.MethodDeclaration:
 			return annotationType(f.ReturnType())
 		}
@@ -181,7 +192,11 @@ func contextType(n ast.Expression) model.DartType {
 			} else if m, ok := b.Parent().(*ast.MethodDeclaration); ok {
 				t = executableReturnType(m.DeclaredFragment())
 			}
-			if it, ok := t.(model.InterfaceType); ok && len(it.TypeArguments()) != 0 &&
+			it, ok := t.(model.InterfaceType)
+			if !ok {
+				return nil
+			}
+			if len(it.TypeArguments()) != 0 &&
 				(b.IsAsynchronous() && !b.IsGenerator() && it.IsDartAsyncFuture() ||
 					b.IsAsynchronous() && b.IsGenerator() && it.IsDartAsyncStream() ||
 					!b.IsAsynchronous() && b.IsGenerator() && it.IsDartCoreIterable()) {
