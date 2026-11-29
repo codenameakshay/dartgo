@@ -312,6 +312,17 @@ func rtConvSlice[To, From any](s []From) []To {
 	return r
 }
 
+func rtCheckSlice[To, From any](s []From) []From {
+	for _, x := range s {
+		_ = any(x).(To)
+	}
+	return s
+}
+
+func rtConvSliceVia[To, Via, From any](s []From) []To {
+	return rtConvSlice[To](rtCheckSlice[Via](s))
+}
+
 func rtConvRec[To, From any](v From) To {
 	var to To
 	src, dst := reflect.ValueOf(v), reflect.ValueOf(&to).Elem()
@@ -1025,7 +1036,7 @@ func (m *rtHashMap[K, V]) PutIfAbsent(k K, f func() V) V {
 		return m.ents[i].v
 	}
 	v := f()
-	m.putH(k, h, v)
+	m.Put(k, v)
 	return v
 }
 

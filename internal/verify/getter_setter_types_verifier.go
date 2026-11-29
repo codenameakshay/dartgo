@@ -58,8 +58,7 @@ func (this *getterSetterTypesVerifierObj) CheckExtension(element ExtensionElemen
 	if this.self._skipGetterSetterTypesCheck() {
 		return
 	}
-	for _, _cv1 := range element.Getters() {
-		getter := any(_cv1).(GetterElementImpl)
+	for _, getter := range rtConvSlice[GetterElementImpl, GetterElement](element.Getters()) {
 		this.self._checkLocalGetter(getter)
 	}
 }
@@ -69,7 +68,7 @@ func (this *getterSetterTypesVerifierObj) CheckExtensionType(element ExtensionTy
 		return
 	}
 	this.self.CheckInterface(element, interface_)
-	this.self.CheckStaticGetters(rtConvSlice[InternalGetterElement, GetterElement](element.Getters()))
+	this.self.CheckStaticGetters(rtConvSliceVia[InternalGetterElement, GetterElementImpl, GetterElement](element.Getters()))
 }
 
 func (this *getterSetterTypesVerifierObj) CheckInterface(element InterfaceElementImpl, interface_ Interface) {
@@ -86,9 +85,9 @@ func (this *getterSetterTypesVerifierObj) CheckInterface(element InterfaceElemen
 		var getter InternalExecutableElement = entry.Value
 		if getter.Kind() == ElementKind_GETTER {
 			var setter InternalExecutableElement = interfaceMap.Get(getterName.ForSetter())
-			if setter != nil && len(setter.FormalParameters()) == 1 {
+			if setter != nil && len(rtCheckSlice[InternalFormalParameterElement, FormalParameterElement](setter.FormalParameters())) == 1 {
 				var getterType TypeImpl = getter.ReturnType().(TypeImpl)
-				var setterType TypeImpl = any(setter.FormalParameters()[0]).(InternalFormalParameterElement).Type().(TypeImpl)
+				var setterType TypeImpl = rtConvSlice[InternalFormalParameterElement, FormalParameterElement](setter.FormalParameters())[0].Type().(TypeImpl)
 				if !this.f__typeSystem.IsSubtypeOf(getterType, setterType) {
 					var errorElement Element
 					if getter.EnclosingElement() == element {

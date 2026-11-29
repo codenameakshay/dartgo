@@ -287,8 +287,7 @@ func (this *memberDuplicateDefinitionVerifierObj) _checkClassStatic(fragment Ins
 }
 
 func (this *memberDuplicateDefinitionVerifierObj) _checkConflictingConstructorAndStatic(interfaceFragment InterfaceFragmentImpl, staticScope *rtOrderedMap[string, _ScopeEntry]) {
-	for _, _cv1 := range interfaceFragment.Constructors() {
-		constructor := any(_cv1).(ConstructorFragmentImpl)
+	for _, constructor := range rtConvSlice[ConstructorFragmentImpl, ConstructorFragment](interfaceFragment.Constructors()) {
 		var name string = constructor.Name()
 		if name == "new" {
 			continue
@@ -404,8 +403,7 @@ func (this *memberDuplicateDefinitionVerifierObj) _checkEnum(node EnumDeclaratio
 			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, ConflictingFieldAndMethod.WithArguments()(firstFragment.DisplayName(), (*inherited.(InternalMethodElement).EnclosingElement().Name()), baseName).AtSourceRange(Element2Extension_diagnosticRange(PropertyAccessorElementImplExtension_asElement2(accessor), this.f__currentUnit.Source())))
 		}
 	}
-	for _, _cv2 := range fragment.Methods() {
-		method := any(_cv2).(MethodFragmentImpl)
+	for _, method := range rtConvSlice[MethodFragmentImpl, MethodFragment](fragment.Methods()) {
 		if method.IsStatic() {
 			continue
 		}
@@ -439,8 +437,7 @@ func (this *memberDuplicateDefinitionVerifierObj) _checkEnumStatic(node EnumDecl
 			}
 		}
 	}
-	for _, _cv3 := range fragment.Methods() {
-		method := any(_cv3).(MethodFragmentImpl)
+	for _, method := range rtConvSlice[MethodFragmentImpl, MethodFragment](fragment.Methods()) {
 		if method.LibraryFragment().(LibraryFragmentImpl).Source() != this.f__currentUnit.Source() {
 			continue
 		}

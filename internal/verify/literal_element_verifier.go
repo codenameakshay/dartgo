@@ -224,7 +224,7 @@ func (this *literalElementVerifierObj) _verifySpreadForListOrSet(isNullAware boo
 		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, NotIterableSpread.At(expression))
 		return
 	}
-	var iterableElementType TypeImpl = any(iterableType.TypeArguments()[0]).(TypeImpl)
+	var iterableElementType TypeImpl = rtConvSlice[TypeImpl, DartType](iterableType.TypeArguments())[0]
 	var elementType TypeImpl = this.self.ElementType()
 	if !this.f_typeSystem.IsAssignableTo(iterableElementType, elementType, this.self._strictCasts()) {
 		var errorCode DiagnosticWithArguments[func(any, any) LocatableDiagnostic] = func() DiagnosticWithArguments[func(any, any) LocatableDiagnostic] {
@@ -274,12 +274,12 @@ func (this *literalElementVerifierObj) _verifySpreadForMap(isNullAware bool, exp
 		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, NotMapSpread.At(expression))
 		return
 	}
-	var keyType TypeImpl = any(mapType.TypeArguments()[0]).(TypeImpl)
+	var keyType TypeImpl = rtConvSlice[TypeImpl, DartType](mapType.TypeArguments())[0]
 	var mapKeyType TypeImpl = this.self.MapKeyType()
 	if !this.f_typeSystem.IsAssignableTo(keyType, mapKeyType, this.self._strictCasts()) {
 		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, MapKeyTypeNotAssignable.WithArguments()(keyType, mapKeyType).At(expression))
 	}
-	var valueType TypeImpl = any(mapType.TypeArguments()[1]).(TypeImpl)
+	var valueType TypeImpl = rtConvSlice[TypeImpl, DartType](mapType.TypeArguments())[1]
 	var mapValueType TypeImpl = this.self.MapValueType()
 	if !this.f_typeSystem.IsAssignableTo(valueType, mapValueType, this.self._strictCasts()) {
 		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, MapValueTypeNotAssignable.WithArguments()(valueType, mapValueType).At(expression))

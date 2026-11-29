@@ -524,16 +524,13 @@ func (this *_classVerifierObj) _checkDeclaredMember(node SyntacticEntity, librar
 
 func (this *_classVerifierObj) _checkDeclaredMembers(node ASTAstNode, type_ InterfaceTypeImpl, mixinIndex int) {
 	var libraryUri string = type_.Element().(InterfaceElementImpl).Library().(LibraryElementImpl).Uri()
-	for _, _cv1 := range type_.Methods() {
-		method := any(_cv1).(InternalMethodElement)
+	for _, method := range rtConvSlice[InternalMethodElement, MethodElement](type_.Methods()) {
 		this.self._checkDeclaredMember(node, libraryUri, method, nil, mixinIndex)
 	}
-	for _, _cv2 := range type_.Getters() {
-		getter := any(_cv2).(InternalGetterElement)
+	for _, getter := range rtConvSlice[InternalGetterElement, GetterElement](type_.Getters()) {
 		this.self._checkDeclaredMember(node, libraryUri, getter, nil, mixinIndex)
 	}
-	for _, _cv3 := range type_.Setters() {
-		setter := any(_cv3).(InternalSetterElement)
+	for _, setter := range rtConvSlice[InternalSetterElement, SetterElement](type_.Setters()) {
 		this.self._checkDeclaredMember(node, libraryUri, setter, nil, mixinIndex)
 	}
 }
@@ -929,10 +926,8 @@ func (this *_classVerifierObj) _verifyMustBeOverridden() {
 		return
 	}
 	var notOverridden []ExecutableElement = []ExecutableElement{}
-	for _, _cv7 := range classElement.(ClassElementImpl).AllSupertypes() {
-		supertype := any(_cv7).(InterfaceTypeImpl)
-		for _, _cv4 := range supertype.Methods() {
-			method := any(_cv4).(InternalMethodElement)
+	for _, supertype := range rtConvSlice[InterfaceTypeImpl, InterfaceType](classElement.(ClassElementImpl).AllSupertypes()) {
+		for _, method := range rtConvSlice[InternalMethodElement, MethodElement](supertype.Methods()) {
 			if method.IsPrivate() && method.Library() != classElement.(ClassElementImpl).Library().(LibraryElementImpl) {
 				continue
 			}
@@ -946,8 +941,7 @@ func (this *_classVerifierObj) _verifyMustBeOverridden() {
 				}
 			}
 		}
-		for _, _cv5 := range supertype.Getters() {
-			getter := any(_cv5).(InternalGetterElement)
+		for _, getter := range rtConvSlice[InternalGetterElement, GetterElement](supertype.Getters()) {
 			if getter.IsPrivate() && getter.Library() != classElement.(ClassElementImpl).Library().(LibraryElementImpl) {
 				continue
 			}
@@ -961,8 +955,7 @@ func (this *_classVerifierObj) _verifyMustBeOverridden() {
 				}
 			}
 		}
-		for _, _cv6 := range supertype.Setters() {
-			setter := any(_cv6).(InternalSetterElement)
+		for _, setter := range rtConvSlice[InternalSetterElement, SetterElement](supertype.Setters()) {
 			if setter.IsPrivate() && setter.Library() != classElement.(ClassElementImpl).Library().(LibraryElementImpl) {
 				continue
 			}
