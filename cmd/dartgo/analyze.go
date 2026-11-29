@@ -18,6 +18,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/formatcli"
 	"github.com/codenameakshay/dartgo/internal/libgraph"
 	"github.com/codenameakshay/dartgo/internal/link"
+	"github.com/codenameakshay/dartgo/internal/lint"
 	"github.com/codenameakshay/dartgo/internal/project"
 	"github.com/codenameakshay/dartgo/internal/testcli"
 	"github.com/codenameakshay/dartgo/internal/testrunner"
@@ -95,8 +96,13 @@ func unsupportedOptions(o *project.Options) string {
 		return ""
 	case o.ChromeOSManifestChecks:
 		return "Chrome OS manifest checks are enabled"
-	case len(o.LintRules) > 0:
-		return "lint rules are enabled and lints are not ported yet"
+	}
+	for _, name := range o.LintRules {
+		if !lint.Ported(name) {
+			return "lint rule " + name + " is not ported"
+		}
+	}
+	switch {
 	case len(o.Plugins) > 0:
 		return "analyzer plugins are configured"
 	case len(o.ExperimentFlags) > 0:

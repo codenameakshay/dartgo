@@ -49,6 +49,10 @@ case "$which" in
     spec="$repo/tool/portgen/units/$which.json"
     [ -f "$spec" ] || { echo "regen.sh: no unit $which (see --list)" >&2; exit 2; }
     dart run bin/trsem.dart "$repo" "$spec"
+    if [ "$which" = lint ]; then
+      dart run bin/lintcodes.dart "$repo/out/portsrc" "$spec" > "$repo/internal/lint/codes_g.go"
+      gofmt -w "$repo/internal/lint/codes_g.go"
+    fi
     if grep -q '"dry": *true' "$spec"; then
       echo "dry run: out/portgen/$which/*.go.txt; tool/portgen/check.sh $which counts the compile errors"
     else
