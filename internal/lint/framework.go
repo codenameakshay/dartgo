@@ -3,6 +3,7 @@ package lint
 
 import (
 	"reflect"
+	"strings"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
@@ -21,8 +22,12 @@ func define(name string, register rule) {
 	rules[name] = register
 }
 
-// Ported reports whether the Go analyzer implements name.
-func Ported(name string) bool { return rules[name] != nil || pubspecRules[name] != nil }
+// Ported reports whether the Go analyzer implements name. Like the analyzer's registry, it
+// ignores case, so prefer_iterable_whereType finds the rule whose code is lowercase.
+func Ported(name string) bool {
+	name = strings.ToLower(name)
+	return rules[name] != nil || pubspecRules[name] != nil
+}
 
 func defineNode[N ast.Node](code *diagnostic.Code, visit func(*context, N)) {
 	define(code.Name, func(r *registry) { on(r, visit) })
@@ -67,7 +72,7 @@ func run(lib *libanalyzer.Library) {
 	}
 	r := &registry{nodes: make(map[reflect.Type][]func(*context, ast.Node))}
 	for _, name := range o.EnabledLints() {
-		if register := rules[name]; register != nil {
+		if register := rules[strings.ToLower(name)]; register != nil {
 			register(r)
 		}
 	}
