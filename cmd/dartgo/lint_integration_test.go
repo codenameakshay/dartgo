@@ -361,3 +361,8 @@ func TestIterableRuleUsesExtensionRepresentation(t *testing.T) {
 	const src = "extension type Values(List<Object> values) {\n  Iterable<Object> where(bool Function(Object) p) => values.where(p);\n}\nvoid f(Values v) { v.where((e) => e is String); }"
 	checkLintOffsets(t, "prefer_iterable_wheretype", src, strings.LastIndex(src, "where"))
 }
+
+func TestRegexpUsesAnyTrueUnicodeArgument(t *testing.T) {
+	const src = "final re = RegExp(r'\\q', unicode: true, unicode: false);"
+	checkLintOffsets(t, "valid_regexps", src, strings.Index(src, "r'"))
+}

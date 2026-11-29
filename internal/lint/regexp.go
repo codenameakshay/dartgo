@@ -26,7 +26,10 @@ func init() {
 		for _, a := range args.Slice() {
 			if a, ok := a.(*ast.NamedArgument); ok && a.Name().Lexeme() == "unicode" {
 				b, literal := a.ArgumentExpression().(*ast.BooleanLiteral)
-				u = literal && b.Value()
+				if literal && b.Value() {
+					u = true
+					break
+				}
 			}
 		}
 		if !validECMARegexp(*first.StringValue(), u) {
