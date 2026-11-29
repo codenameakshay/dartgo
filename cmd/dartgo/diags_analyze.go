@@ -14,6 +14,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/libanalyzer"
 	"github.com/codenameakshay/dartgo/internal/libgraph"
 	"github.com/codenameakshay/dartgo/internal/link"
+	"github.com/codenameakshay/dartgo/internal/lint"
 	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/project"
 	"github.com/codenameakshay/dartgo/internal/resolve"
@@ -37,7 +38,12 @@ func diagsParse(f *libgraph.File) astbuilder.Result {
 }
 
 // diagsOptions adapts the analysis options of a file to libanalyzer.Options.
-type diagsOptions struct{ o *project.Options }
+type diagsOptions struct {
+	o        *project.Options
+	avoidWeb bool
+}
+
+func (d diagsOptions) AvoidWebImports() bool { return d.avoidWeb }
 
 func (d diagsOptions) StrictCasts() bool                 { return d.o.StrictCasts }
 func (d diagsOptions) StrictInference() bool             { return d.o.StrictInference }
@@ -49,9 +55,10 @@ func (d diagsOptions) EnabledLints() []string            { return d.o.LintRules 
 // A session links and analyzes one context at a time. Sharing linked cycles
 // avoids duplicating the SDK and requires exclusive use of the factory.
 type diagsSession struct {
-	links    *link.Shared
-	sources  libgraph.SourceCache
-	packages verify.PubPackages
+	links      *link.Shared
+	sources    libgraph.SourceCache
+	packages   verify.PubPackages
+	webImports lint.WebImportPolicy
 }
 
 func newDiagsSession() *diagsSession { return &diagsSession{links: link.NewShared()} }
@@ -108,8 +115,13 @@ func (s *diagsSession) analyze(dr diagsRoot, timing io.Writer) (map[string]*diag
 		err   error
 	}
 	results := make([]result, len(libs))
+	settings := make([]diagsOptions, len(libs))
+	for i, lib := range libs {
+		o := options[lib]
+		settings[i] = diagsOptions{o, s.webImports.ForLibrary(lib, o.LintRules)}
+	}
 	analyzeIndependentLibraries(libs, func(i int) {
-		results[i].files, results[i].err = s.analyzeLibrary(g, res, libs[i], options[libs[i]])
+		results[i].files, results[i].err = s.analyzeLibrary(g, res, libs[i], settings[i])
 	})
 	out := map[string]*diagsFile{}
 	var failures []error
@@ -127,9 +139,9 @@ func (s *diagsSession) analyze(dr diagsRoot, timing io.Writer) (map[string]*diag
 	return out, errors.Join(failures...)
 }
 
-func (s *diagsSession) analyzeLibrary(g *libgraph.Graph, res *link.Result, lib *libgraph.File, options *project.Options) ([]*diagsFile, error) {
+func (s *diagsSession) analyzeLibrary(g *libgraph.Graph, res *link.Result, lib *libgraph.File, options diagsOptions) ([]*diagsFile, error) {
 	files := libgraph.FileKinds(lib)
-	analysis := &libanalyzer.Library{Options: diagsOptions{options}}
+	analysis := &libanalyzer.Library{Options: options}
 	s.packages.Attach(analysis)
 	for _, f := range files {
 		p := diagsParse(f)
