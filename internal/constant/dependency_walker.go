@@ -1,5 +1,7 @@
 // Ported from _fe_analyzer_shared/lib/src/util/dependency_walker.dart (hand port shared with internal/link).
 
+package constant
+
 // walkDependencies is DependencyWalker.walk: Tarjan's algorithm over the nodes
 // reachable from start that are not evaluated yet, evaluating each component after
 // the components it depends on.
