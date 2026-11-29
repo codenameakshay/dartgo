@@ -199,7 +199,9 @@ func TestPubGetNeeded(t *testing.T) {
 func TestPubGetNeededOnInvalidCacheMetadata(t *testing.T) {
 	for _, tc := range []struct{ config, ref string }{
 		{`null`, ""},
+		{"{\"generator\":\"\xff\"}", ""},
 		{`{"generator":"melos","packages":[]}`, "{"},
+		{`{"generator":"melos","packages":[]}`, "{\"bad\":\"\xff\"}"},
 		{`{"generator":"melos","packages":[]}`, `{"workspaceRoot":""}`},
 	} {
 		root := t.TempDir()
@@ -228,7 +230,7 @@ func TestPubGetNeededOnInvalidCacheMetadata(t *testing.T) {
 			}
 		}
 		if !PubGetNeeded(root, "3.47.8") {
-			t.Fatalf("cannot skip Flutter prep with config %q, ref %q", tc.config, tc.ref)
+			t.Errorf("cannot skip Flutter prep with config %q, ref %q", tc.config, tc.ref)
 		}
 	}
 }
