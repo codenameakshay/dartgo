@@ -5,25 +5,23 @@
 package verify
 
 import (
+	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	. "github.com/codenameakshay/dartgo/internal/model"
 )
 
 type DiagnosticFactory interface {
-	DuplicateAssignmentPatternVariable(duplicate AssignedVariablePatternImpl, original AssignedVariablePatternImpl, source Source, variable PromotableElementImpl) LocatedDiagnostic
+	DuplicateAssignmentPatternVariable(duplicate AssignedVariablePatternImpl, original AssignedVariablePatternImpl, source diagnostic.Source, variable PromotableElementImpl) LocatedDiagnostic
 	DuplicateDefinition(locatableDiagnostic LocatableDiagnostic, duplicateFragment FragmentImpl, originalElement ElementImpl) LocatedDiagnostic
-	DuplicateDefinitionForNodes(source Source, locatableDiagnostic LocatableDiagnostic, duplicateNode SyntacticEntity, originalNode SyntacticEntity) LocatedDiagnostic
-	DuplicateFieldDefinitionInLiteral(source Source, duplicateField RecordLiteralNamedField, originalField RecordLiteralNamedField) LocatedDiagnostic
-	DuplicateFieldDefinitionInType(source Source, duplicateField RecordTypeAnnotationField, originalField RecordTypeAnnotationField) LocatedDiagnostic
-	DuplicatePatternField(duplicateField PatternField, name string, originalField PatternField, source Source) LocatedDiagnostic
-	DuplicateRestElementInPattern(duplicateElement RestPatternElement, originalElement RestPatternElement, source Source) LocatedDiagnostic
-	EqualElementsInConstSet(source Source, duplicateElement ASTExpression, originalElement ASTExpression) LocatedDiagnostic
-	EqualKeysInConstMap(source Source, duplicateKey ASTExpression, originalKey ASTExpression) LocatedDiagnostic
-	EqualKeysInMapPattern(source Source, duplicateKey ASTExpression, originalKey ASTExpression) LocatedDiagnostic
-	IncompatibleLint(incompatibleRules *rtOrderedMap[string, YamlScalar], reference YamlScalar, source Source) LocatedDiagnostic
-	IncompatibleLintFiles(incompatibleRules *rtOrderedMap[string, YamlScalar], reference YamlScalar, source Source) LocatedDiagnostic
-	IncompatibleLintIncluded(fileCount int, incompatibleRules *rtOrderedMap[string, YamlScalar], reference YamlScalar, source Source) LocatedDiagnostic
-	InvalidOverride(source Source, code DiagnosticWithArguments[func(string, string, string, any, any) LocatableDiagnostic], errorNode SyntacticEntity, member ExecutableElement, superMember ExecutableElement, memberName string) LocatedDiagnostic
-	ReferencedBeforeDeclaration(source Source, element2 Element, nameToken ASTToken) LocatedDiagnostic
+	DuplicateDefinitionForNodes(source diagnostic.Source, locatableDiagnostic LocatableDiagnostic, duplicateNode SyntacticEntity, originalNode SyntacticEntity) LocatedDiagnostic
+	DuplicateFieldDefinitionInLiteral(source diagnostic.Source, duplicateField RecordLiteralNamedField, originalField RecordLiteralNamedField) LocatedDiagnostic
+	DuplicateFieldDefinitionInType(source diagnostic.Source, duplicateField RecordTypeAnnotationField, originalField RecordTypeAnnotationField) LocatedDiagnostic
+	DuplicatePatternField(duplicateField PatternField, name string, originalField PatternField, source diagnostic.Source) LocatedDiagnostic
+	DuplicateRestElementInPattern(duplicateElement RestPatternElement, originalElement RestPatternElement, source diagnostic.Source) LocatedDiagnostic
+	EqualElementsInConstSet(source diagnostic.Source, duplicateElement ASTExpression, originalElement ASTExpression) LocatedDiagnostic
+	EqualKeysInConstMap(source diagnostic.Source, duplicateKey ASTExpression, originalKey ASTExpression) LocatedDiagnostic
+	EqualKeysInMapPattern(source diagnostic.Source, duplicateKey ASTExpression, originalKey ASTExpression) LocatedDiagnostic
+	InvalidOverride(source diagnostic.Source, code DiagnosticWithArguments[func(string, string, string, any, any) LocatableDiagnostic], errorNode SyntacticEntity, member ExecutableElement, superMember ExecutableElement, memberName string) LocatedDiagnostic
+	ReferencedBeforeDeclaration(source diagnostic.Source, element2 Element, nameToken ASTToken) LocatedDiagnostic
 	is_DiagnosticFactory()
 }
 type diagnosticFactoryObj struct {
@@ -41,7 +39,7 @@ func NewDiagnosticFactory() DiagnosticFactory {
 	return o
 }
 
-func (this *diagnosticFactoryObj) DuplicateAssignmentPatternVariable(duplicate AssignedVariablePatternImpl, original AssignedVariablePatternImpl, source Source, variable PromotableElementImpl) LocatedDiagnostic {
+func (this *diagnosticFactoryObj) DuplicateAssignmentPatternVariable(duplicate AssignedVariablePatternImpl, original AssignedVariablePatternImpl, source diagnostic.Source, variable PromotableElementImpl) LocatedDiagnostic {
 	return DuplicatePatternAssignmentVariable.WithArguments()((*variable.Name())).WithContextMessages([]DiagnosticMessage{NewDiagnosticMessageImpl(source.FullName(), original.Length(), "The first assigned variable pattern.", original.Offset(), rtPtr(rtStr(source.Uri())))}).At(duplicate)
 }
 
@@ -55,23 +53,23 @@ func (this *diagnosticFactoryObj) DuplicateDefinition(locatableDiagnostic Locata
 	}())
 }
 
-func (this *diagnosticFactoryObj) DuplicateDefinitionForNodes(source Source, locatableDiagnostic LocatableDiagnostic, duplicateNode SyntacticEntity, originalNode SyntacticEntity) LocatedDiagnostic {
+func (this *diagnosticFactoryObj) DuplicateDefinitionForNodes(source diagnostic.Source, locatableDiagnostic LocatableDiagnostic, duplicateNode SyntacticEntity, originalNode SyntacticEntity) LocatedDiagnostic {
 	return locatableDiagnostic.WithContextMessages([]DiagnosticMessage{NewDiagnosticMessageImpl(source.FullName(), nodeLength(originalNode), "The first definition of this name.", nodeOffset(originalNode), nil)}).At(duplicateNode)
 }
 
-func (this *diagnosticFactoryObj) DuplicateFieldDefinitionInLiteral(source Source, duplicateField RecordLiteralNamedField, originalField RecordLiteralNamedField) LocatedDiagnostic {
+func (this *diagnosticFactoryObj) DuplicateFieldDefinitionInLiteral(source diagnostic.Source, duplicateField RecordLiteralNamedField, originalField RecordLiteralNamedField) LocatedDiagnostic {
 	var duplicateNode ASTToken = duplicateField.Name()
 	var duplicateName string = duplicateNode.Lexeme()
 	return DuplicateFieldName.WithArguments()(duplicateName).WithContextMessages([]DiagnosticMessage{NewDiagnosticMessageImpl(source.FullName(), len(duplicateName), "The first ", originalField.Name().Offset, rtPtr(rtStr(source.Uri())))}).At(duplicateNode)
 }
 
-func (this *diagnosticFactoryObj) DuplicateFieldDefinitionInType(source Source, duplicateField RecordTypeAnnotationField, originalField RecordTypeAnnotationField) LocatedDiagnostic {
+func (this *diagnosticFactoryObj) DuplicateFieldDefinitionInType(source diagnostic.Source, duplicateField RecordTypeAnnotationField, originalField RecordTypeAnnotationField) LocatedDiagnostic {
 	var duplicateNode ASTToken = duplicateField.Name()
 	var duplicateName string = duplicateNode.Lexeme()
 	return DuplicateFieldName.WithArguments()(duplicateName).WithContextMessages([]DiagnosticMessage{NewDiagnosticMessageImpl(source.FullName(), len(duplicateName), "The first ", originalField.Name().Offset, rtPtr(rtStr(source.Uri())))}).At(duplicateNode)
 }
 
-func (this *diagnosticFactoryObj) DuplicatePatternField(duplicateField PatternField, name string, originalField PatternField, source Source) LocatedDiagnostic {
+func (this *diagnosticFactoryObj) DuplicatePatternField(duplicateField PatternField, name string, originalField PatternField, source diagnostic.Source) LocatedDiagnostic {
 	var originalNode PatternFieldName = originalField.Name()
 	var originalTarget ASTToken = func() ASTToken {
 		if _v714 := originalNode.Name(); _v714 != nil {
@@ -89,70 +87,23 @@ func (this *diagnosticFactoryObj) DuplicatePatternField(duplicateField PatternFi
 	return DuplicatePatternField.WithArguments()(name).WithContextMessages([]DiagnosticMessage{NewDiagnosticMessageImpl(source.FullName(), originalTarget.Length(), "The first field.", originalTarget.Offset, rtPtr(rtStr(source.Uri())))}).At(duplicateTarget)
 }
 
-func (this *diagnosticFactoryObj) DuplicateRestElementInPattern(duplicateElement RestPatternElement, originalElement RestPatternElement, source Source) LocatedDiagnostic {
+func (this *diagnosticFactoryObj) DuplicateRestElementInPattern(duplicateElement RestPatternElement, originalElement RestPatternElement, source diagnostic.Source) LocatedDiagnostic {
 	return DuplicateRestElementInPattern.WithContextMessages([]DiagnosticMessage{NewDiagnosticMessageImpl(source.FullName(), originalElement.Length(), "The first rest element.", originalElement.Offset(), rtPtr(rtStr(source.Uri())))}).At(duplicateElement)
 }
 
-func (this *diagnosticFactoryObj) EqualElementsInConstSet(source Source, duplicateElement ASTExpression, originalElement ASTExpression) LocatedDiagnostic {
+func (this *diagnosticFactoryObj) EqualElementsInConstSet(source diagnostic.Source, duplicateElement ASTExpression, originalElement ASTExpression) LocatedDiagnostic {
 	return EqualElementsInConstSet.WithContextMessages([]DiagnosticMessage{NewDiagnosticMessageImpl(source.FullName(), originalElement.Length(), "The first element with this value.", originalElement.Offset(), nil)}).At(duplicateElement)
 }
 
-func (this *diagnosticFactoryObj) EqualKeysInConstMap(source Source, duplicateKey ASTExpression, originalKey ASTExpression) LocatedDiagnostic {
+func (this *diagnosticFactoryObj) EqualKeysInConstMap(source diagnostic.Source, duplicateKey ASTExpression, originalKey ASTExpression) LocatedDiagnostic {
 	return EqualKeysInConstMap.WithContextMessages([]DiagnosticMessage{NewDiagnosticMessageImpl(source.FullName(), originalKey.Length(), "The first key with this value.", originalKey.Offset(), nil)}).At(duplicateKey)
 }
 
-func (this *diagnosticFactoryObj) EqualKeysInMapPattern(source Source, duplicateKey ASTExpression, originalKey ASTExpression) LocatedDiagnostic {
+func (this *diagnosticFactoryObj) EqualKeysInMapPattern(source diagnostic.Source, duplicateKey ASTExpression, originalKey ASTExpression) LocatedDiagnostic {
 	return EqualKeysInMapPattern.WithContextMessages([]DiagnosticMessage{NewDiagnosticMessageImpl(source.FullName(), originalKey.Length(), "The first key with this value.", originalKey.Offset(), nil)}).At(duplicateKey)
 }
 
-func (this *diagnosticFactoryObj) IncompatibleLint(incompatibleRules *rtOrderedMap[string, YamlScalar], reference YamlScalar, source Source) LocatedDiagnostic {
-	return IncompatibleLint.WithArguments()(IterableOfStringExtension_quotedAndCommaSeparatedWithAnd(rtMapSeq(incompatibleRules.Values(), func(node YamlScalar) string {
-		return node.Value().(string)
-	})), reference.Value().(string)).WithContextMessages(func() []DiagnosticMessage {
-		var _l716 []DiagnosticMessage
-		for _, _e717 := range incompatibleRules.Entries() {
-			var file string = _e717.Key
-			var incompatible YamlScalar = _e717.Value
-			_l716 = append(_l716, NewDiagnosticMessageImpl(file, incompatible.Span().Length(), "The rule '"+rtStr(incompatible.Value())+"' is enabled here.", incompatible.Span().Start().Offset(), rtPtr(file)))
-		}
-		return _l716
-	}()).AtSourceSpan(reference.Span())
-}
-
-func (this *diagnosticFactoryObj) IncompatibleLintFiles(incompatibleRules *rtOrderedMap[string, YamlScalar], reference YamlScalar, source Source) LocatedDiagnostic {
-	return IncompatibleLintFiles.WithArguments()(IterableOfStringExtension_quotedAndCommaSeparatedWithAnd(rtMapSeq(incompatibleRules.Values(), func(node YamlScalar) string {
-		return node.Value().(string)
-	})), reference.Value().(string)).WithContextMessages(func() []DiagnosticMessage {
-		var _l718 []DiagnosticMessage
-		for _, _e719 := range incompatibleRules.Entries() {
-			var file string = _e719.Key
-			var incompatible YamlScalar = _e719.Value
-			_l718 = append(_l718, NewDiagnosticMessageImpl(file, incompatible.Span().Length(), "The rule '"+rtStr(incompatible.Value())+"' is enabled here "+"in the file '"+file+"'.", incompatible.Span().Start().Offset(), rtPtr(file)))
-		}
-		return _l718
-	}()).AtSourceSpan(reference.Span())
-}
-
-func (this *diagnosticFactoryObj) IncompatibleLintIncluded(fileCount int, incompatibleRules *rtOrderedMap[string, YamlScalar], reference YamlScalar, source Source) LocatedDiagnostic {
-	return IncompatibleLintIncluded.WithArguments()(IterableOfStringExtension_quotedAndCommaSeparatedWithAnd(rtMapSeq(incompatibleRules.Values(), func(node YamlScalar) string {
-		return node.Value().(string)
-	})), fileCount, func() string {
-		if fileCount == 1 {
-			return ""
-		}
-		return "s"
-	}(), reference.Value().(string)).WithContextMessages(func() []DiagnosticMessage {
-		var _l720 []DiagnosticMessage
-		for _, _e721 := range incompatibleRules.Entries() {
-			var file string = _e721.Key
-			var incompatible YamlScalar = _e721.Value
-			_l720 = append(_l720, NewDiagnosticMessageImpl(file, incompatible.Span().Length(), "The rule '"+rtStr(incompatible.Value())+"' is enabled here.", incompatible.Span().Start().Offset(), rtPtr(file)))
-		}
-		return _l720
-	}()).AtSourceSpan(reference.Span())
-}
-
-func (this *diagnosticFactoryObj) InvalidOverride(source Source, code DiagnosticWithArguments[func(string, string, string, any, any) LocatableDiagnostic], errorNode SyntacticEntity, member ExecutableElement, superMember ExecutableElement, memberName string) LocatedDiagnostic {
+func (this *diagnosticFactoryObj) InvalidOverride(source diagnostic.Source, code DiagnosticWithArguments[func(string, string, string, any, any) LocatableDiagnostic], errorNode SyntacticEntity, member ExecutableElement, superMember ExecutableElement, memberName string) LocatedDiagnostic {
 	var superElement ElementImpl = superMember.NonSynthetic().BaseElement().(ElementImpl)
 	var superLocation FirstFragmentLocation = superElement.FirstFragmentLocation()
 	return code.WithArguments()(func() string {
@@ -187,7 +138,7 @@ func (this *diagnosticFactoryObj) InvalidOverride(source Source, code Diagnostic
 	}()).At(errorNode)
 }
 
-func (this *diagnosticFactoryObj) ReferencedBeforeDeclaration(source Source, element2 Element, nameToken ASTToken) LocatedDiagnostic {
+func (this *diagnosticFactoryObj) ReferencedBeforeDeclaration(source diagnostic.Source, element2 Element, nameToken ASTToken) LocatedDiagnostic {
 	var name string = nameToken.Lexeme()
 	var locatableDiagnostic LocatableDiagnostic = ReferencedBeforeDeclaration.WithArguments()(name)
 	var declarationOffset int = func() int {

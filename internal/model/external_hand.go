@@ -363,11 +363,14 @@ const (
 	TargetKind_type
 	TargetKind_typedefType
 	TargetKind_typeParameter
+	TargetKind_exportDirective
+	TargetKind_importDirective
+	TargetKind_partOfDirective
 )
 
-var targetKindNames = [...]string{"classType", "constructor", "directive", "enumType", "enumValue", "extension", "extensionType", "field", "function", "library", "getter", "method", "mixinType", "optionalParameter", "overridableMember", "parameter", "setter", "topLevelVariable", "type", "typedefType", "typeParameter"}
+var targetKindNames = [...]string{"classType", "constructor", "directive", "enumType", "enumValue", "extension", "extensionType", "field", "function", "library", "getter", "method", "mixinType", "optionalParameter", "overridableMember", "parameter", "setter", "topLevelVariable", "type", "typedefType", "typeParameter", "exportDirective", "importDirective", "partOfDirective"}
 
-var TargetKind_values = []TargetKind{TargetKind_classType, TargetKind_constructor, TargetKind_directive, TargetKind_enumType, TargetKind_enumValue, TargetKind_extension, TargetKind_extensionType, TargetKind_field, TargetKind_function, TargetKind_library, TargetKind_getter, TargetKind_method, TargetKind_mixinType, TargetKind_optionalParameter, TargetKind_overridableMember, TargetKind_parameter, TargetKind_setter, TargetKind_topLevelVariable, TargetKind_type, TargetKind_typedefType, TargetKind_typeParameter}
+var TargetKind_values = []TargetKind{TargetKind_classType, TargetKind_constructor, TargetKind_directive, TargetKind_enumType, TargetKind_enumValue, TargetKind_extension, TargetKind_extensionType, TargetKind_field, TargetKind_function, TargetKind_library, TargetKind_getter, TargetKind_method, TargetKind_mixinType, TargetKind_optionalParameter, TargetKind_overridableMember, TargetKind_parameter, TargetKind_setter, TargetKind_topLevelVariable, TargetKind_type, TargetKind_typedefType, TargetKind_typeParameter, TargetKind_exportDirective, TargetKind_importDirective, TargetKind_partOfDirective}
 
 func (k TargetKind) Name() string { return targetKindNames[k] }
 

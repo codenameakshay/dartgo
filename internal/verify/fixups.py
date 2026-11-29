@@ -19,6 +19,20 @@ FIXES = [
      'ast.ThisOrAncestorMatching[Declaration](expression, func(e ast.Node) bool {\n\t\t\treturn rtIs[FunctionDeclaration](e) || rtIs[MethodDeclaration](e)\n\t\t})'),
 ]
 
+# (file, method): methods dropped with their interface lines; analysis-options
+# diagnostics are not the verifiers' business.
+DROP = [
+    ('diagnostic_factory.go', 'IncompatibleLint'),
+    ('diagnostic_factory.go', 'IncompatibleLintFiles'),
+    ('diagnostic_factory.go', 'IncompatibleLintIncluded'),
+]
+
+# (file, regex, replacement)
+FILE_REGEX = [
+    # the reporter's source is internal/diagnostic's
+    ('diagnostic_factory.go', r'\bsource Source\b', 'source diagnostic.Source'),
+]
+
 # (regex, replacement) over every file
 REGEX_FIXES = [
     (r'rtAsNil\[(\w+)\]\(([\w.]+)\.ThisOrAncestorOfType\(\)\)', r'ast.ThisOrAncestorOfType[\1](\2)'),
@@ -44,6 +58,22 @@ def main():
         s = s.replace(old, new)
         if 'ast.' in new:
             s = ensure_import(s, 'github.com/codenameakshay/dartgo/internal/ast')
+        open(p, 'w').write(s)
+    for f, m in DROP:
+        p = os.path.join(ROOT, f)
+        s = open(p).read()
+        s = re.sub(r'^\t' + m + r'\(.*\n', '', s, count=1, flags=re.M)
+        s, n = re.subn(r'^func \(this \*\w+\) ' + m + r'\(.*?\n}\n\n?', '', s, count=1, flags=re.M | re.S)
+        if n != 1:
+            print('fixups: %s: no method %s' % (f, m), file=sys.stderr)
+            bad += 1
+        open(p, 'w').write(s)
+    for f, rx, rep in FILE_REGEX:
+        p = os.path.join(ROOT, f)
+        s = open(p).read()
+        s = re.sub(rx, rep, s)
+        if 'diagnostic.' in rep:
+            s = ensure_import(s, 'github.com/codenameakshay/dartgo/internal/diagnostic')
         open(p, 'w').write(s)
     for name in sorted(os.listdir(ROOT)):
         if not name.endswith('.go') or name.endswith('_hand.go'):
