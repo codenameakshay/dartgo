@@ -216,7 +216,7 @@ func checkInconsistentLanguageVersionOverride(lib *Library) {
 			byFragment[f.Fragment] = f
 		}
 	}
-	libraryToken := languageVersionToken(lib.Files[0].Unit)
+	libraryToken := LanguageVersionToken(lib.Files[0].Unit)
 	var visit func(container *File)
 	visit = func(container *File) {
 		for _, directive := range container.Unit.Directives().Slice() {
@@ -232,7 +232,7 @@ func checkInconsistentLanguageVersionOverride(lib *Library) {
 			if part == nil {
 				continue
 			}
-			partToken := languageVersionToken(part.Unit)
+			partToken := LanguageVersionToken(part.Unit)
 			report := false
 			switch {
 			case libraryToken != nil && partToken != nil:
@@ -250,8 +250,8 @@ func checkInconsistentLanguageVersionOverride(lib *Library) {
 	visit(lib.Files[0])
 }
 
-// languageVersionToken is CompilationUnit.languageVersionToken.
-func languageVersionToken(unit *ast.CompilationUnit) *scanner.Token {
+// LanguageVersionToken is CompilationUnit.languageVersionToken.
+func LanguageVersionToken(unit *ast.CompilationUnit) *scanner.Token {
 	t := unit.BeginToken()
 	if t.Type == scanner.TokenTypeScriptTag {
 		t = t.Next
