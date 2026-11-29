@@ -141,3 +141,8 @@ func rtNonNullList[T any](s []T) []T {
 	}
 	return s
 }
+
+// rtContainsP is List<T>.contains(x) of a T? x: null is not an element.
+func rtContainsP[T comparable](s []T, p *T) bool {
+	return p != nil && rtContains(s, *p)
+}

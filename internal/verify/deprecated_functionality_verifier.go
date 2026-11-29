@@ -359,7 +359,7 @@ func (this *deprecatedFunctionalityVerifierObj) _checkForDeprecatedOptionalRedir
 						continue
 					}
 				} else {
-					if rtContains(namedArgumentNames, (*parameter.Name())) {
+					if rtContainsP(namedArgumentNames, parameter.Name()) {
 						continue
 					}
 				}
@@ -420,10 +420,10 @@ func (this *deprecatedFunctionalityVerifierObj) _checkForDeprecatedOptionalSuper
 				continue
 			}
 		} else {
-			if rtContains(namedArgumentNames, (*parameter.Name())) {
+			if rtContainsP(namedArgumentNames, parameter.Name()) {
 				continue
 			}
-			if rtContains(namedSuperConstructorArgumentNames, (*parameter.Name())) {
+			if rtContainsP(namedSuperConstructorArgumentNames, parameter.Name()) {
 				continue
 			}
 		}

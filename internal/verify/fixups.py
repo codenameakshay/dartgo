@@ -21,7 +21,6 @@ FIXES = [
     ('error_verifier.go', 'rtStr(rtTodo[any]("core creation BigInt.from"))', 'nearestValidDoubleString(source)'),
     ('deprecated_functionality_verifier.go', 'len(rtTodo[[]Argument]("core method List.whereNotType"))',
      'len(rtWhere(superConstructorArguments, func(a Argument) bool { return !rtIs[NamedArgument](a) }))'),
-    ('unicode_text_verifier.go', 'rtTodo[string]("core method int.toRadixString")', 'strconv.FormatInt(int64(codeUnit), 16)'),
     ('widget_preview_verifier.go', 'rtTodo[string]("core method String.replaceFirst")', 'strings.TrimLeft(node.Name(), "_")'),
     ('language_version_override_verifier.go', 'var match any = rtTodo[any]("core method RegExp.firstMatch")',
      'var match []int = LanguageVersionOverrideVerifier__overrideCommentLine.FindStringIndex(lexeme)'),
@@ -77,6 +76,9 @@ FIXES = [
     ('best_practices_verifier.go', 'fullConstructorName + "." + rtStr(constructorName.Name())', 'fullConstructorName + "." + constructorName.Name().Name()'),
     ('best_practices_verifier.go', 'this.self._checkStrictInferenceInParameters(node.Parameters(), node.Body(), node.Initializers())',
      'this.self._checkStrictInferenceInParameters(node.Parameters(), node.Body(), rtNonNullList(node.Initializers().Slice()))'),
+    # node.toString() is toSource
+    ('best_practices_verifier.go', 'this.self._checkStrictInferenceReturnType(node.ReturnType(), node, rtStr(node))',
+     'this.self._checkStrictInferenceReturnType(node.ReturnType(), node, ast.ToSource(node))'),
 ]
 
 # (file, method): methods dropped with their interface lines; analysis-options

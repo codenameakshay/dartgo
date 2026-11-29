@@ -1823,7 +1823,7 @@ func (this *ffiVerifierObj) _validatePackedAnnotation(annotations NodeList[ASTAn
 		}
 		return nil
 	}()
-	if !rtContains([]int{1, 2, 4, 8, 16}, (*value)) {
+	if !rtContainsP([]int{1, 2, 4, 8, 16}, value) {
 		var errorNode ASTAstNode = annotation
 		var arguments NodeList[Argument] = func() NodeList[Argument] {
 			if _t711 := annotation.Arguments(); _t711 != nil {

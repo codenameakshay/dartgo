@@ -254,8 +254,8 @@ func nodeIsConst(n ast.Node) bool {
 	return false
 }
 
-// nodeNodeCovering is CompilationUnit.nodeCovering.
-func nodeNodeCovering(unit ast.Node, offset, length int) ast.Node {
+// nodeNodeCovering is CompilationUnit.nodeCovering (named parameters in name order: length, offset).
+func nodeNodeCovering(unit ast.Node, length, offset int) ast.Node {
 	end := offset + length
 	if offset < 0 || end > unit.End() {
 		return nil

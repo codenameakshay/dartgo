@@ -27,7 +27,7 @@ IMPORTS = '''\t"github.com/codenameakshay/dartgo/internal/ast"
 TAG = ''
 
 # Files kept by hand instead of the translation.
-HAND = {'doc_comment_verifier', 'todo_finder'}
+HAND = {'doc_comment_verifier', 'todo_finder', 'unicode_text_verifier'}
 
 
 # The runtime's tables are the model's (model/ordered_hand.go, verify_hash_hand.go), so
@@ -50,7 +50,9 @@ def share_runtime(s):
             continue
         out.append(d)
     s = ''.join(out).replace('rtEntry[K, V]{k, v}', 'rtEntry[K, V]{Key: k, Value: v}')
-    return s.replace('import (\n', 'import (\n\t. "github.com/codenameakshay/dartgo/internal/model"\n', 1)
+    # an AST node's toString is its source
+    s = s.replace('func rtStr(v any) string {\n\tswitch x := v.(type) {\n', 'func rtStr(v any) string {\n\tswitch x := v.(type) {\n\tcase ast.Node:\n\t\tif isNilNode(x) {\n\t\t\treturn "null"\n\t\t}\n\t\treturn ast.ToSource(x)\n', 1)
+    return s.replace('import (\n', 'import (\n\t"github.com/codenameakshay/dartgo/internal/ast"\n\t. "github.com/codenameakshay/dartgo/internal/model"\n', 1)
 
 
 def exported(pkg):
