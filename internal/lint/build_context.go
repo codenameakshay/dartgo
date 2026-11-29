@@ -153,7 +153,7 @@ func protectedContextCallback(fn *ast.FunctionExpression) bool {
 	case *ast.InstanceCreationExpression:
 		if t := n.StaticType(); t != nil && t.Element() != nil {
 			e := t.Element()
-			if name := e.Name(); name != nil && e.Library().Uri() == "dart:async" {
+			if name := e.Name(); name != nil && e.Library() != nil && e.Library().Name() != nil && *e.Library().Name() == "dart.async" {
 				ctor := "new"
 				if id := n.ConstructorName().Name(); id != nil {
 					ctor = id.Name()
