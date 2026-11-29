@@ -529,7 +529,7 @@ func (this *bestPracticesVerifierObj) VisitFunctionTypeAlias(node FunctionTypeAl
 
 func (this *bestPracticesVerifierObj) VisitGenericFunctionType(node GenericFunctionType) {
 	if !(rtIs[GenericTypeAlias](node.Parent())) {
-		this.self._checkStrictInferenceReturnType(node.ReturnType(), node, rtStr(node))
+		this.self._checkStrictInferenceReturnType(node.ReturnType(), node, ast.ToSource(node))
 	}
 	node.VisitChildren(this.self)
 }

@@ -84,6 +84,11 @@ def fix_line(line, col, rule, x, typ=None):
         return line[:i + len(x)] + rest[n:]
     if rule == 'slice':
         return line[:i + len(x)] + '.Slice()' + rest
+    if rule == 'containsp':
+        j = line.rfind('rtContains(', 0, i)
+        if j < 0:
+            return None
+        return line[:j] + 'rtContainsP(' + line[j + len('rtContains('):]
     if rule == 'ptr':
         return line[:i] + 'rtPtr(' + x + ')' + rest
     if rule == 'deref':
@@ -122,6 +127,7 @@ RULES = [
     (re.compile(r'in call to \w+, type NodeList(?:Impl)?\[[^ ]*\] of (.+) does not match \[\]'), 'slice'),
     (re.compile(r'not enough arguments in call to (.+)\.GetDisplayString$'), 'display'),
     (re.compile(r'cannot use (.+) \((?:variable|value) of type \*string\) as string value'), 'deref'),
+    (re.compile(r'in call to rtContains, type \*(?:int|string) of (.+) does not match inferred type \w+ for T'), 'containsp'),
     (re.compile(r'in call to \w+, type \*int of (.+) does not match inferred type int for T'), 'deref'),
     (re.compile(r'cannot use (\w+) \(variable of type \*(?:model\.)?(\w+)\) as (?:model\.)?\2 value'), 'deref'),
     (re.compile(r'cannot use (\w+) \(variable of type \*(?:model\.)?DiagnosticMessage(?:Impl)?\) as (?:model\.)?DiagnosticMessage(?:Impl)? value'), 'deref'),

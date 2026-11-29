@@ -5,6 +5,7 @@ package verify
 import (
 	"cmp"
 	"fmt"
+	"github.com/codenameakshay/dartgo/internal/ast"
 	. "github.com/codenameakshay/dartgo/internal/model"
 	"reflect"
 	"sort"
@@ -88,6 +89,11 @@ func rtObjectString(v any) string { return fmt.Sprintf("Instance of '%T'", v) }
 
 func rtStr(v any) string {
 	switch x := v.(type) {
+	case ast.Node:
+		if isNilNode(x) {
+			return "null"
+		}
+		return ast.ToSource(x)
 	case nil:
 		return "null"
 	case string:
