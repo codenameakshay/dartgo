@@ -14,14 +14,14 @@ func init() {
 			check := func(c *context, n ast.Node, e model.VariableElement, root ast.Node, field bool) {
 				var methods []string
 				if code == codeCancelSubscriptions {
-					if implements(e.Type(), "StreamSubscription", "dart:async") {
+					if implementsInterface(e.Type(), "StreamSubscription", "dart.async") {
 						methods = append(methods, "cancel")
 					}
 				} else {
-					if implements(e.Type(), "Socket", "dart:io") {
+					if implementsInterface(e.Type(), "Socket", "dart.io") {
 						methods = append(methods, "destroy")
 					}
-					if implements(e.Type(), "Sink", "dart:core") {
+					if implementsInterface(e.Type(), "Sink", "dart.core") {
 						methods = append(methods, "close")
 					}
 				}

@@ -6,9 +6,68 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"unicode/utf16"
 
 	"github.com/codenameakshay/dartgo/internal/lint"
 )
+
+func checkU9bLintSpans(t *testing.T, rule, source string, want ...string) {
+	t.Helper()
+	sdk := dartSDK("")
+	if sdk == "" {
+		t.Skip("no Dart SDK")
+	}
+	root := writeDiagsFixture(t, map[string]string{
+		"analysis_options.yaml": "linter: {rules: [" + rule + "]}\n",
+		"lib/main.dart":         source,
+	})
+	var out bytes.Buffer
+	if err := runDiags(&out, "dump", root, sdk, nil, rule); err != nil {
+		t.Fatal(err)
+	}
+	if got := strings.Count(out.String(), "\t"+rule+"\t"); got != len(want) {
+		t.Fatalf("%s: got %d diagnostics, want %d:\n%s", rule, got, len(want), &out)
+	}
+	for _, span := range want {
+		start := strings.Index(source, span)
+		if start < 0 || strings.Count(source, span) != 1 {
+			t.Fatalf("want a unique source span %q", span)
+		}
+		offset := len(utf16.Encode([]rune(source[:start])))
+		length := len(utf16.Encode([]rune(span)))
+		row := fmt.Sprintf("$ROOT/lib/main.dart\t%d\t%d\t%s\t", offset, length, rule)
+		if !strings.Contains(out.String(), row) {
+			t.Fatalf("%s: missing diagnostic over %q:\n%s", rule, span, &out)
+		}
+	}
+}
+
+func TestLintResourceChecksUseNamedLibrariesAndErasedTypes(t *testing.T) {
+	t.Run("cancel_subscriptions", func(t *testing.T) {
+		checkU9bLintSpans(t, "cancel_subscriptions", `import 'dart:async';
+extension type Subscription(StreamSubscription<int> inner) {}
+T create<T>() => throw UnimplementedError();
+void f<T extends StreamSubscription<int>>() {
+  T generic = create<T>();
+  var wrapped = Subscription(create());
+  T closed = create<T>();
+  closed.cancel();
+}
+`, "generic = create<T>()", "wrapped = Subscription(create())")
+	})
+	t.Run("close_sinks", func(t *testing.T) {
+		checkU9bLintSpans(t, "close_sinks", `import 'dart:io';
+extension type WrappedSink(Sink<int> inner) {}
+T create<T>() => throw UnimplementedError();
+void f<T extends Socket>() {
+  T generic = create<T>();
+  var wrapped = WrappedSink(create());
+  T closed = create<T>();
+  closed.destroy();
+}
+`, "generic = create<T>()", "wrapped = WrappedSink(create())")
+	})
+}
 
 func TestAnalyzeAllU9bOptionsSupported(t *testing.T) {
 	names := lintUnitRuleNames(t, "lint_u9b")
