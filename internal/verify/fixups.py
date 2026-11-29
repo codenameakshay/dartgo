@@ -26,6 +26,20 @@ FIXES = [
     ('language_version_override_verifier.go', 'var match any = rtTodo[any]("core method RegExp.firstMatch")',
      'var match []int = LanguageVersionOverrideVerifier__overrideCommentLine.FindStringIndex(lexeme)'),
     ('language_version_override_verifier.go', 'rtTodo[int]("core property RegExpMatch.end")', 'match[1]'),
+    ('duplicate_definition_verifier.go', 'scope.Add(variable.Node().Name(), variable.Node())',
+     'scope.Add(variable.Node().(*ast.DeclaredVariablePattern).Name(), variable.Node().(*ast.DeclaredVariablePattern))'),
+    ('getter_setter_types_verifier.go', 'var interfaceMap *rtOrderedMap[Name, InternalExecutableElement] = interface_.Map()',
+     'var interfaceMap = interface_.Map()'),
+    ('error_verifier.go', 'var feature ExperimentalFeature = Feature_private_named_parameters',
+     'var feature = experimentalFeature{Feature_private_named_parameters, features.FeaturePrivate_named_parameters}'),
+    ('error_verifier.go', 'this.f__constArgumentsVerifier.VisitFunctionReference(node)\n', ''),
+    ('error_verifier.go', 'var inherited *rtOrderedMap[Name, InternalExecutableElement] = rtMapFromGo(this.f__inheritanceManager.GetInheritedMap(enclosingClass))',
+     'var inherited = this.f__inheritanceManager.GetInheritedMap(enclosingClass)'),
+    ('error_verifier.go', 'var constructors map[ConstructorElement]struct{} = rtSetFromGo(make(map[ConstructorElement]struct{}))',
+     'var constructors = map[ConstructorElement]struct{}{}'),
+    ('error_verifier.go', 'var parent ForLoop[ASTAstNode] = node.Parent().(ForLoop[ASTAstNode])', 'var parent ast.Node = node.Parent()'),
+    ('unused_local_elements_verifier.go', 'element.(JoinPatternVariableElementImpl).TransitiveVariables())',
+     'rtConvSlice[Element](element.(JoinPatternVariableElementImpl).TransitiveVariables()))'),
 ]
 
 # (file, method): methods dropped with their interface lines; analysis-options
@@ -40,6 +54,33 @@ DROP = [
 FILE_REGEX = [
     # the reporter's source is internal/diagnostic's
     ('diagnostic_factory.go', r'\bsource Source\b', 'source diagnostic.Source'),
+    ('inheritance_override.go', r'\bunit\.FeatureSet\(\)', 'library.FeatureSet()'),
+    ('inheritance_override.go', r'if (_v\d+) := _missingOverrides\.Get\(node\); \1 != nil \{\n(\t+)return \1\n',
+     r'if \1 := _missingOverrides.Get(node); \1 != nil {\n\2return rtConvSlice[ExecutableElement](\1)\n'),
+    ('type_arguments_verifier.go', r'node\.Function\(\)\.StaticType\(\), node\.StaticInvokeType\(\)', 'node.MethodName().StaticType(), node.StaticInvokeType()'),
+    ('member_duplicate_definition_verifier.go',
+     r'(?s)(case \(rtIs\[_ScopeEntryGetterSetterPair\]\((_s\d+)\)[^\n]*\n)(\t+)if !\(previous == fragment\.Element\(\)\.\(ElementImpl\)\) \{',
+     r'''\1\3var previous ElementImpl
+\3switch e := \2.(type) {
+\3case _ScopeEntryGetterSetterPair:
+\3\tif rtIs[ElementImpl](e.Setter()) && rtIs[SetterFragmentImpl](fragment) {
+\3\t\tprevious = e.Setter()
+\3\t} else {
+\3\t\tprevious = e.Getter()
+\3\t}
+\3case _ScopeEntryElement:
+\3\tprevious = e.Element().(ElementImpl)
+\3}
+\3if !(previous == fragment.Element().(ElementImpl)) {'''),
+    ('inheritance_override.go', r'\.Members\(\)\.\(NodeListImpl\[ClassMemberImpl\]\)', '.Members().Slice()'),
+    ('inheritance_override.go', r'\.Superclass\(\)\.\(NamedTypeImpl\)', '.Superclass()'),
+    ('inheritance_override.go', r'\.WithClause\(\)\.\(WithClauseImpl\)', '.WithClause()'),
+    ('error_verifier.go', r'node\.Initializers\(\)\.\(NodeListImpl\[ConstructorInitializerImpl\]\)', 'node.Initializers()'),
+    # a nullable SourceRange or DiagnosticMessage (Go structs) is a pointer
+    ('error_verifier.go', r'(_v\d+) := func\(\) SourceRange \{', r'\1 := func() *SourceRange {'),
+    ('error_verifier.go', r'return nodeSourceRange\((_t\d+)\)', r'return rtPtr(nodeSourceRange(\1))'),
+    ('error_verifier.go', r'(_v\d+) := func\(\) DiagnosticMessageImpl \{', r'\1 := func() *DiagnosticMessageImpl {'),
+    ('error_verifier.go', r'var contextMessage DiagnosticMessageImpl = func\(\) DiagnosticMessageImpl \{', 'var contextMessage *DiagnosticMessageImpl = func() *DiagnosticMessageImpl {'),
     # one UsageSetAndReporter list holds all three: their tag info is any (Dart's Object)
     ('deprecated_member_use_verifier.go', r'Element(UsageReporter|UsageSet)\[(?:string|Rec_)\]', r'Element\1[any]'),
     ('deprecated_member_use_verifier.go', r'tagInfo (?:string|Rec_), isInSamePackage', 'tagInfo any, isInSamePackage'),
@@ -60,6 +101,9 @@ FILE_REGEX = [
 
 # (regex, replacement) over every file
 REGEX_FIXES = [
+    (r'\b(initializers)\.Accept\(this\.self\)', r'nodeListAccept(\1, this.self)'),
+    # the model's tracking already returns ordered sets
+    (r'rtSetFromGo\(((?:tracker|importsTracking)\.ElementsOf2?\(\w+\))\)', r'\1'),
     (r'rtAsNil\[(\w+)\]\(([\w.]+)\.ThisOrAncestorOfType\(\)\)', r'ast.ThisOrAncestorOfType[\1](\2)'),
     # rtPtrEq(p *T, v T) with the operands swapped (a switch on a String?)
     (r'rtPtrEq\(("[^"]*"), (\w+)\)', r'rtPtrEq(\2, \1)'),
@@ -85,7 +129,7 @@ def main():
             bad += 1
             continue
         s = s.replace(old, new)
-        for pkg, path in (('ast.', 'github.com/codenameakshay/dartgo/internal/ast'), ('strconv.', 'strconv'), ('strings.', 'strings')):
+        for pkg, path in (('features.', 'github.com/codenameakshay/dartgo/internal/features'), ('ast.', 'github.com/codenameakshay/dartgo/internal/ast'), ('strconv.', 'strconv'), ('strings.', 'strings')):
             if pkg in new:
                 s = ensure_import(s, path)
         open(p, 'w').write(s)
@@ -114,7 +158,8 @@ def main():
         for rx, rep in REGEX_FIXES:
             n = re.sub(rx, rep, n)
         if n != s:
-            n = ensure_import(n, 'github.com/codenameakshay/dartgo/internal/ast')
+            if re.search(r'(?<![\w.])ast\.', n):
+                n = ensure_import(n, 'github.com/codenameakshay/dartgo/internal/ast')
             open(p, 'w').write(n)
     return 1 if bad else 0
 

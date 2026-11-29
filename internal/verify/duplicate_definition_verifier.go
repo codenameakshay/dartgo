@@ -5,6 +5,7 @@
 package verify
 
 import (
+	"github.com/codenameakshay/dartgo/internal/ast"
 	. "github.com/codenameakshay/dartgo/internal/model"
 )
 
@@ -68,8 +69,8 @@ func (this *duplicateDefinitionVerifierObj) CheckCatchClause(node CatchClause) {
 	var stackTraceParameter CatchClauseParameter = node.StackTraceParameter()
 	if exceptionParameter != nil && stackTraceParameter != nil {
 		var element LocalVariableElement = func() LocalVariableElement {
-			if _t187 := exceptionParameter.DeclaredFragment(); _t187 != nil {
-				return _t187.Element().(LocalVariableElement)
+			if _t198 := exceptionParameter.DeclaredFragment(); _t198 != nil {
+				return _t198.Element().(LocalVariableElement)
 			}
 			return nil
 		}()
@@ -101,10 +102,10 @@ func (this *duplicateDefinitionVerifierObj) CheckParameters(node FormalParameter
 	}
 	for _, parameter := range node.Parameters().Slice() {
 		{
-			_s188 := rtAsNil[FormalParameterFragmentImpl](parameter.DeclaredFragment())
-			_ = _s188
-			if rtIs[FieldFormalParameterFragment](_s188) {
-				var fragment FieldFormalParameterFragment = any(_s188).(FieldFormalParameterFragment)
+			_s199 := rtAsNil[FormalParameterFragmentImpl](parameter.DeclaredFragment())
+			_ = _s199
+			if rtIs[FieldFormalParameterFragment](_s199) {
+				var fragment FieldFormalParameterFragment = any(_s199).(FieldFormalParameterFragment)
 				if fragment.PrivateName() != nil {
 					scope.CheckPublicName(parameter.Name(), (*fragment.Name()))
 				}
@@ -126,7 +127,7 @@ func (this *duplicateDefinitionVerifierObj) CheckStatements(statements []Stateme
 			}
 		} else if rtIs[PatternVariableDeclarationStatementImpl](statement) {
 			for _, variable := range statement.(PatternVariableDeclarationStatementImpl).Declaration().Elements() {
-				scope.Add(variable.Node().Name(), variable.Node())
+				scope.Add(variable.Node().(*ast.DeclaredVariablePattern).Name(), variable.Node().(*ast.DeclaredVariablePattern))
 			}
 		}
 	}
@@ -148,10 +149,10 @@ func (this *duplicateDefinitionVerifierObj) CheckUnit(node CompilationUnitImpl) 
 		for _, fragment := range rtConvSlice[GetterFragmentImpl, GetterFragment](libraryFragment.Getters()) {
 			var element GetterElementImpl = fragment.Element().(GetterElementImpl)
 			{
-				_s189 := element.LookupName()
-				_ = _s189
-				if _s189 != nil {
-					var name string = (*_s189)
+				_s200 := element.LookupName()
+				_ = _s200
+				if _s200 != nil {
+					var name string = (*_s200)
 					definedGetters.Put(name, element)
 				}
 			}
@@ -159,10 +160,10 @@ func (this *duplicateDefinitionVerifierObj) CheckUnit(node CompilationUnitImpl) 
 		for _, fragment := range rtConvSlice[SetterFragmentImpl, SetterFragment](libraryFragment.Setters()) {
 			var element SetterElementImpl = fragment.Element().(SetterElementImpl)
 			{
-				_s190 := element.LookupName()
-				_ = _s190
-				if _s190 != nil {
-					var name string = (*_s190)
+				_s201 := element.LookupName()
+				_ = _s201
+				if _s201 != nil {
+					var name string = (*_s201)
 					definedSetters.Put(name, element)
 				}
 			}
@@ -170,10 +171,10 @@ func (this *duplicateDefinitionVerifierObj) CheckUnit(node CompilationUnitImpl) 
 		for _, fragment := range rtConvSlice[ClassFragmentImpl, ClassFragment](libraryFragment.Classes()) {
 			var element ClassElementImpl = fragment.Element().(ClassElementImpl)
 			{
-				_s191 := element.LookupName()
-				_ = _s191
-				if _s191 != nil {
-					var name string = (*_s191)
+				_s202 := element.LookupName()
+				_ = _s202
+				if _s202 != nil {
+					var name string = (*_s202)
 					definedGetters.Put(name, element)
 				}
 			}
@@ -181,10 +182,10 @@ func (this *duplicateDefinitionVerifierObj) CheckUnit(node CompilationUnitImpl) 
 		for _, fragment := range rtConvSlice[EnumFragmentImpl, EnumFragment](libraryFragment.Enums()) {
 			var element EnumElementImpl = fragment.Element().(EnumElementImpl)
 			{
-				_s192 := element.LookupName()
-				_ = _s192
-				if _s192 != nil {
-					var name string = (*_s192)
+				_s203 := element.LookupName()
+				_ = _s203
+				if _s203 != nil {
+					var name string = (*_s203)
 					definedGetters.Put(name, element)
 				}
 			}
@@ -192,10 +193,10 @@ func (this *duplicateDefinitionVerifierObj) CheckUnit(node CompilationUnitImpl) 
 		for _, fragment := range rtConvSlice[ExtensionFragmentImpl, ExtensionFragment](libraryFragment.Extensions()) {
 			var element ExtensionElementImpl = fragment.Element().(ExtensionElementImpl)
 			{
-				_s193 := element.LookupName()
-				_ = _s193
-				if _s193 != nil {
-					var name string = (*_s193)
+				_s204 := element.LookupName()
+				_ = _s204
+				if _s204 != nil {
+					var name string = (*_s204)
 					definedGetters.Put(name, element)
 				}
 			}
@@ -203,10 +204,10 @@ func (this *duplicateDefinitionVerifierObj) CheckUnit(node CompilationUnitImpl) 
 		for _, fragment := range rtConvSlice[ExtensionTypeFragmentImpl, ExtensionTypeFragment](libraryFragment.ExtensionTypes()) {
 			var element ExtensionTypeElementImpl = fragment.Element().(ExtensionTypeElementImpl)
 			{
-				_s194 := element.LookupName()
-				_ = _s194
-				if _s194 != nil {
-					var name string = (*_s194)
+				_s205 := element.LookupName()
+				_ = _s205
+				if _s205 != nil {
+					var name string = (*_s205)
 					definedGetters.Put(name, element)
 				}
 			}
@@ -214,10 +215,10 @@ func (this *duplicateDefinitionVerifierObj) CheckUnit(node CompilationUnitImpl) 
 		for _, fragment := range rtConvSlice[TopLevelFunctionFragmentImpl, TopLevelFunctionFragment](libraryFragment.Functions()) {
 			var element TopLevelFunctionElementImpl = fragment.Element().(TopLevelFunctionElementImpl)
 			{
-				_s195 := element.LookupName()
-				_ = _s195
-				if _s195 != nil {
-					var name string = (*_s195)
+				_s206 := element.LookupName()
+				_ = _s206
+				if _s206 != nil {
+					var name string = (*_s206)
 					definedGetters.Put(name, element)
 				}
 			}
@@ -225,10 +226,10 @@ func (this *duplicateDefinitionVerifierObj) CheckUnit(node CompilationUnitImpl) 
 		for _, fragment := range rtConvSlice[MixinFragmentImpl, MixinFragment](libraryFragment.Mixins()) {
 			var element MixinElementImpl = fragment.Element().(MixinElementImpl)
 			{
-				_s196 := element.LookupName()
-				_ = _s196
-				if _s196 != nil {
-					var name string = (*_s196)
+				_s207 := element.LookupName()
+				_ = _s207
+				if _s207 != nil {
+					var name string = (*_s207)
 					definedGetters.Put(name, element)
 				}
 			}
@@ -236,10 +237,10 @@ func (this *duplicateDefinitionVerifierObj) CheckUnit(node CompilationUnitImpl) 
 		for _, fragment := range rtConvSlice[TypeAliasFragmentImpl, TypeAliasFragment](libraryFragment.TypeAliases()) {
 			var element TypeAliasElementImpl = fragment.Element().(TypeAliasElementImpl)
 			{
-				_s197 := element.LookupName()
-				_ = _s197
-				if _s197 != nil {
-					var name string = (*_s197)
+				_s208 := element.LookupName()
+				_ = _s208
+				if _s208 != nil {
+					var name string = (*_s208)
 					definedGetters.Put(name, element)
 				}
 			}
@@ -251,10 +252,10 @@ func (this *duplicateDefinitionVerifierObj) CheckUnit(node CompilationUnitImpl) 
 		var name *string = importPrefix.Name()
 		if name != nil {
 			{
-				_s198 := libraryDeclarations.WithName((*name))
-				_ = _s198
-				if _s198 != nil {
-					var existing Element = _s198
+				_s209 := libraryDeclarations.WithName((*name))
+				_ = _s209
+				if _s209 != nil {
+					var existing Element = _s209
 					LiterateDiagnosticReporter_report(this.f__diagnosticReporter, this.f__diagnosticFactory.DuplicateDefinition(PrefixCollidesWithTopLevelMember.WithArguments()((*name)), importPrefix.FirstFragment().(PrefixFragmentImpl), existing.(ElementImpl)))
 				}
 			}
@@ -320,29 +321,29 @@ func (this *duplicateDefinitionVerifierObj) CheckUnit(node CompilationUnitImpl) 
 				if !declaredFragment.(TopLevelVariableFragmentImpl).IsAugmentation() {
 					var declaredElement TopLevelVariableElementImpl = declaredFragment.(TopLevelVariableFragmentImpl).Element().(TopLevelVariableElementImpl)
 					{
-						_s200 := func() GetterFragmentImpl {
-							if _t201 := rtAsNil[GetterElementImpl](declaredElement.Getter()); _t201 != nil {
-								return _t201.FirstFragment().(GetterFragmentImpl)
+						_s211 := func() GetterFragmentImpl {
+							if _t212 := rtAsNil[GetterElementImpl](declaredElement.Getter()); _t212 != nil {
+								return _t212.FirstFragment().(GetterFragmentImpl)
 							}
 							return nil
 						}()
-						_ = _s200
-						if _s200 != nil {
-							var getter GetterFragmentImpl = _s200
+						_ = _s211
+						if _s211 != nil {
+							var getter GetterFragmentImpl = _s211
 							this.self._checkDuplicateFragmentIdentifier(definedGetters, variable.Name(), getter, declaredFragment.(TopLevelVariableFragmentImpl))
 						}
 					}
 					if PropertyInducingElementExtension_definesSetter(declaredElement) {
 						{
-							_s202 := func() SetterFragmentImpl {
-								if _t203 := rtAsNil[SetterElementImpl](declaredElement.Setter()); _t203 != nil {
-									return _t203.FirstFragment().(SetterFragmentImpl)
+							_s213 := func() SetterFragmentImpl {
+								if _t214 := rtAsNil[SetterElementImpl](declaredElement.Setter()); _t214 != nil {
+									return _t214.FirstFragment().(SetterFragmentImpl)
 								}
 								return nil
 							}()
-							_ = _s202
-							if _s202 != nil {
-								var setter SetterFragmentImpl = _s202
+							_ = _s213
+							if _s213 != nil {
+								var setter SetterFragmentImpl = _s213
 								this.self._checkDuplicateFragmentIdentifier(definedSetters, variable.Name(), setter, declaredFragment.(TopLevelVariableFragmentImpl))
 							}
 						}
@@ -371,14 +372,14 @@ func (this *duplicateDefinitionVerifierObj) _checkDuplicateFragmentIdentifier(sc
 		return
 	}
 	{
-		_s204 := scope.Get((*lookupName))
-		_ = _s204
-		if _s204 != nil {
-			var previous ElementImpl = _s204
+		_s215 := scope.Get((*lookupName))
+		_ = _s215
+		if _s215 != nil {
+			var previous ElementImpl = _s215
 			this.f__reportedTokens.Add(identifier)
 			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, this.f__diagnosticFactory.DuplicateDefinition(DuplicateDefinition.WithArguments()((*lookupName)), func() FragmentImpl {
-				if _v205 := originFragment; _v205 != nil {
-					return _v205
+				if _v216 := originFragment; _v216 != nil {
+					return _v216
 				}
 				return fragment
 			}(), previous))
@@ -441,11 +442,11 @@ func (this *_duplicateIdentifierScopeObj[T]) Add(identifier ASTToken, node T) {
 		return
 	}
 	{
-		_s206 := this.f__scope.GetPtr(identifier.Lexeme())
-		_ = _s206
+		_s217 := this.f__scope.GetPtr(identifier.Lexeme())
+		_ = _s217
 		if true {
-			var previousNode T = _s206.F0
-			var previousToken ASTToken = _s206.F1
+			var previousNode T = _s217.F0
+			var previousToken ASTToken = _s217.F1
 			this.f__verifier._reportedTokens().Add(identifier)
 			LiterateDiagnosticReporter_report(this.f__verifier._diagnosticReporter(), this.f__verifier._diagnosticFactory().DuplicateDefinitionForNodes(this.f__verifier._diagnosticReporter().Source(), this.self.GetDiagnostic(previousNode, node).WithArguments()(identifier.Lexeme()), identifier, previousToken))
 		} else {
@@ -488,10 +489,10 @@ func new_FormalParameterDuplicateIdentifierScope(verifier DuplicateDefinitionVer
 
 func (this *_formalParameterDuplicateIdentifierScopeObj) CheckPublicName(privateName ASTToken, publicName string) {
 	{
-		_s207 := this.f__scope.GetPtr(publicName)
-		_ = _s207
+		_s218 := this.f__scope.GetPtr(publicName)
+		_ = _s218
 		if true {
-			var previousToken ASTToken = _s207.F1
+			var previousToken ASTToken = _s218.F1
 			LiterateDiagnosticReporter_report(this.f__verifier._diagnosticReporter(), this.f__verifier._diagnosticFactory().DuplicateDefinitionForNodes(this.f__verifier._diagnosticReporter().Source(), PrivateNamedParameterDuplicatePublicName.WithArguments()(publicName), privateName, previousToken))
 		}
 	}

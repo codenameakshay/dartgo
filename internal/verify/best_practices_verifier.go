@@ -440,20 +440,20 @@ func (this *bestPracticesVerifierObj) VisitFieldDeclaration(node FieldDeclaratio
 			}
 			var overriddenElement ExecutableElement
 			{
-				_s81 := element
-				_ = _s81
-				if rtIs[PropertyAccessorElement](_s81) && any(_s81).(PropertyAccessorElement).Name() != nil || rtIs[FieldElement](_s81) && _s81.(FieldElement).Name() != nil {
+				_s92 := element
+				_ = _s92
+				if rtIs[PropertyAccessorElement](_s92) && any(_s92).(PropertyAccessorElement).Name() != nil || rtIs[FieldElement](_s92) && _s92.(FieldElement).Name() != nil {
 					var name string = func() string {
-						if rtIs[PropertyAccessorElement](_s81) && any(_s81).(PropertyAccessorElement).Name() != nil {
-							return (*any(_s81).(PropertyAccessorElement).Name())
+						if rtIs[PropertyAccessorElement](_s92) && any(_s92).(PropertyAccessorElement).Name() != nil {
+							return (*any(_s92).(PropertyAccessorElement).Name())
 						}
-						return (*_s81.(FieldElement).Name())
+						return (*_s92.(FieldElement).Name())
 					}()
 					_ = name
 					var nameObj Name = NewName(rtPtr(this.f__currentLibrary.Uri()), name)
 					overriddenElement = func() ExecutableElement {
-						if _v82 := enclosingElement.(InterfaceElement).GetInheritedConcreteMember(nameObj); _v82 != nil {
-							return _v82
+						if _v93 := enclosingElement.(InterfaceElement).GetInheritedConcreteMember(nameObj); _v93 != nil {
+							return _v93
 						}
 						return enclosingElement.(InterfaceElement).GetInheritedConcreteMember(nameObj.ForSetter())
 					}()
@@ -553,8 +553,8 @@ func (this *bestPracticesVerifierObj) VisitImportDirective(node ImportDirective)
 	this.f__elementUsageFrontierDetector.ImportDirective(node)
 	var import_ LibraryImport = node.LibraryImport()
 	if import_ != nil && rtPtrEq(func() *bool {
-		if _t87 := import_.Prefix(); _t87 != nil {
-			return rtPtr(_t87.IsDeferred())
+		if _t98 := import_.Prefix(); _t98 != nil {
+			return rtPtr(_t98.IsDeferred())
 		}
 		return nil
 	}(), true) {
@@ -591,7 +591,7 @@ func (this *bestPracticesVerifierObj) VisitMethodDeclaration(node MethodDeclarat
 	if element.Metadata().HasDoNotStore() {
 		this.f__inDoNotStoreMember = true
 	}
-	var _tr88d bool
+	var _tr99d bool
 	func() {
 		defer func() {
 			this.f__elementUsageFrontierDetector.PopElement()
@@ -602,7 +602,7 @@ func (this *bestPracticesVerifierObj) VisitMethodDeclaration(node MethodDeclarat
 		this.self._checkForNullableEqualsParameterType(node)
 		var name Name = Name_forElement(element)
 		if name == nil {
-			_tr88d = true
+			_tr99d = true
 			return
 		}
 		var elementIsOverride bool = false
@@ -650,7 +650,7 @@ func (this *bestPracticesVerifierObj) VisitMethodDeclaration(node MethodDeclarat
 		}
 		node.VisitChildren(this.self)
 	}()
-	if _tr88d {
+	if _tr99d {
 		return
 	}
 }
@@ -720,8 +720,8 @@ func (this *bestPracticesVerifierObj) VisitPrefixExpression(node PrefixExpressio
 
 func (this *bestPracticesVerifierObj) VisitPrimaryConstructorBody(node PrimaryConstructorBody) {
 	var element ConstructorElement = rtAsNil[ConstructorElement](func() ConstructorFragment {
-		if _t90 := node.Declaration(); _t90 != nil {
-			return _t90.DeclaredFragment()
+		if _t101 := node.Declaration(); _t101 != nil {
+			return _t101.DeclaredFragment()
 		}
 		return nil
 	}().Element())
@@ -746,18 +746,18 @@ func (this *bestPracticesVerifierObj) VisitRedirectingConstructorInvocation(node
 func (this *bestPracticesVerifierObj) VisitRegularFormalParameter(node RegularFormalParameter) {
 	this.self._checkForColonDefaultValue(node)
 	{
-		_s91 := node.FunctionTypedSuffix()
-		_ = _s91
-		if _s91 != nil {
-			var functionTypedSuffix FunctionTypedFormalParameterSuffix = _s91
+		_s102 := node.FunctionTypedSuffix()
+		_ = _s102
+		if _s102 != nil {
+			var functionTypedSuffix FunctionTypedFormalParameterSuffix = _s102
 			this.self._checkStrictInferenceReturnType(node.Type(), node, func() string {
-				if _v92 := func() *string {
-					if _t93 := node.Name(); _t93 != nil {
-						return rtPtr(_t93.Lexeme())
+				if _v103 := func() *string {
+					if _t104 := node.Name(); _t104 != nil {
+						return rtPtr(_t104.Lexeme())
 					}
 					return nil
-				}(); _v92 != nil {
-					return *_v92
+				}(); _v103 != nil {
+					return *_v103
 				}
 				return ""
 			}())
@@ -873,10 +873,10 @@ func (this *bestPracticesVerifierObj) _checkAllTypeChecks(node IsExpressionImpl)
 
 func (this *bestPracticesVerifierObj) _checkFinalParameter(node FormalParameter) {
 	{
-		_s97 := nodeFinalKeyword(node)
-		_ = _s97
-		if _s97 != nil {
-			var finalKeyword ASTToken = _s97
+		_s108 := nodeFinalKeyword(node)
+		_ = _s108
+		if _s108 != nil {
+			var finalKeyword ASTToken = _s108
 			if !this.f__inPrimaryConstructorDeclaration {
 				LiterateDiagnosticReporter_report(this.f__diagnosticReporter, UnnecessaryFinal.At(finalKeyword))
 			}
@@ -893,10 +893,10 @@ func (this *bestPracticesVerifierObj) _checkForAssignmentOfDoNotStore(expression
 
 func (this *bestPracticesVerifierObj) _checkForColonDefaultValue(node FormalParameter) {
 	{
-		_s98 := node.DefaultClause()
-		_ = _s98
-		if _s98 != nil {
-			var defaultClause FormalParameterDefaultClause = _s98
+		_s109 := node.DefaultClause()
+		_ = _s109
+		if _s109 != nil {
+			var defaultClause FormalParameterDefaultClause = _s109
 			var separator ASTToken = defaultClause.Separator()
 			if node.IsNamed() && separator.Type == TokenType_COLON {
 				if this.f__currentLibrary.LanguageVersion().Effective().Major() < 3 {
@@ -962,25 +962,25 @@ func (this *bestPracticesVerifierObj) _checkForInternalExport(node ExportDirecti
 		}
 		if rtIs[ExecutableElement](element) {
 			var signatureTypes []DartType = func() []DartType {
-				var _l99 []DartType
-				_l99 = append(_l99, rtMapSeq(element.(ExecutableElement).FormalParameters(), func(p FormalParameterElement) DartType {
+				var _l110 []DartType
+				_l110 = append(_l110, rtMapSeq(element.(ExecutableElement).FormalParameters(), func(p FormalParameterElement) DartType {
 					return p.Type()
 				})...)
-				_l99 = append(_l99, element.(ExecutableElement).ReturnType())
-				_l99 = append(_l99, rtMapSeq(element.(ExecutableElement).TypeParameters(), func(tp TypeParameterElement) DartType {
+				_l110 = append(_l110, element.(ExecutableElement).ReturnType())
+				_l110 = append(_l110, rtMapSeq(element.(ExecutableElement).TypeParameters(), func(tp TypeParameterElement) DartType {
 					return tp.Bound()
 				})...)
-				return _l99
+				return _l110
 			}()
 			for _, type_ := range signatureTypes {
 				var aliasElement TypeAliasElement = func() TypeAliasElement {
-					if _t100 := func() InstantiatedTypeAliasElement {
-						if _t101 := type_; _t101 != nil {
-							return _t101.Alias()
+					if _t111 := func() InstantiatedTypeAliasElement {
+						if _t112 := type_; _t112 != nil {
+							return _t112.Alias()
 						}
 						return nil
-					}(); _t100 != nil {
-						return _t100.Element()
+					}(); _t111 != nil {
+						return _t111.Element()
 					}
 					return nil
 				}()
@@ -1074,8 +1074,8 @@ func (this *bestPracticesVerifierObj) _checkForLiteralConstructorUse(node Instan
 		}
 		var warning DiagnosticWithArguments[func(string) LocatableDiagnostic] = func() DiagnosticWithArguments[func(string) LocatableDiagnostic] {
 			if func() ASTKeyword {
-				if _t102 := node.Keyword(); _t102 != nil {
-					return _t102.Keyword()
+				if _t113 := node.Keyword(); _t113 != nil {
+					return _t113.Keyword()
 				}
 				return nil
 			}() == Keyword_NEW {
@@ -1100,8 +1100,8 @@ func (this *bestPracticesVerifierObj) _checkForLiteralConstructorUseInDotShortha
 func (this *bestPracticesVerifierObj) _checkForLoadLibraryFunction(node ImportDirective, importElement LibraryImport) bool {
 	var importedLibrary LibraryElement = importElement.ImportedLibrary()
 	var prefix PrefixElement = func() PrefixElement {
-		if _t103 := importElement.Prefix(); _t103 != nil {
-			return _t103.Element().(PrefixElement)
+		if _t114 := importElement.Prefix(); _t114 != nil {
+			return _t114.Element().(PrefixElement)
 		}
 		return nil
 	}()
@@ -1186,8 +1186,8 @@ func (this *bestPracticesVerifierObj) _checkForUnnecessaryNoSuchMethod(node Meth
 			if name.Name() == MethodElement_NO_SUCH_METHOD_METHOD_NAME {
 				var methodElement Element = name.Element()
 				var classElement Element = func() Element {
-					if _t104 := methodElement; _t104 != nil {
-						return _t104.EnclosingElement()
+					if _t115 := methodElement; _t115 != nil {
+						return _t115.EnclosingElement()
 					}
 					return nil
 				}()
@@ -1219,8 +1219,8 @@ func (this *bestPracticesVerifierObj) _checkForUnnecessaryNoSuchMethod(node Meth
 func (this *bestPracticesVerifierObj) _checkForUnnecessarySetLiteral(body FunctionBody, node FunctionExpression) {
 	if rtIs[ExpressionFunctionBodyImpl](body) {
 		var parameterType DartType = func() DartType {
-			if _t105 := nodeCorrespondingParameter(node); _t105 != nil {
-				return _t105.Type()
+			if _t116 := nodeCorrespondingParameter(node); _t116 != nil {
+				return _t116.Type()
 			}
 			return nil
 		}()
@@ -1233,8 +1233,8 @@ func (this *bestPracticesVerifierObj) _checkForUnnecessarySetLiteral(body Functi
 				return
 			}
 			returnType = func() DartType {
-				if _t106 := parent.(FunctionDeclaration).ReturnType(); _t106 != nil {
-					return _t106.Type()
+				if _t117 := parent.(FunctionDeclaration).ReturnType(); _t117 != nil {
+					return _t117.Type()
 				}
 				return nil
 			}()
@@ -1276,8 +1276,8 @@ func (this *bestPracticesVerifierObj) _checkStrictInferenceInParameters(paramete
 			return p.DeclaredFragment().Element().(FormalParameterElement)
 		})...))
 		func() {
-			if _t107 := body; _t107 != nil {
-				_t107.Accept(usedVisitor)
+			if _t118 := body; _t118 != nil {
+				_t118.Accept(usedVisitor)
 			}
 		}()
 		if initializers != nil {
@@ -1292,8 +1292,8 @@ func (this *bestPracticesVerifierObj) _checkStrictInferenceInParameters(paramete
 	for _, parameter := range implicitlyTypedParameters {
 		var element FormalParameterElement = parameter.DeclaredFragment().Element().(FormalParameterElement)
 		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InferenceFailureOnUntypedParameter.WithArguments()(element.DisplayName()).At(func() SyntacticEntity {
-			if _v108 := parameter.Name(); _v108 != nil {
-				return _v108
+			if _v119 := parameter.Name(); _v119 != nil {
+				return _v119
 			}
 			return parameter
 		}()))
@@ -1305,15 +1305,15 @@ func (this *bestPracticesVerifierObj) _checkStrictInferenceReturnType(returnType
 		return
 	}
 	{
-		_s109 := reportNode
-		_ = _s109
+		_s120 := reportNode
+		_ = _s120
 		switch {
-		case (rtIs[MethodDeclaration](_s109) || rtIs[FunctionDeclaration](_s109)):
+		case (rtIs[MethodDeclaration](_s120) || rtIs[FunctionDeclaration](_s120)):
 			var name ASTToken = func() ASTToken {
-				if rtIs[MethodDeclaration](_s109) {
-					return _s109.(MethodDeclaration).Name()
+				if rtIs[MethodDeclaration](_s120) {
+					return _s120.(MethodDeclaration).Name()
 				}
-				return _s109.(FunctionDeclaration).Name()
+				return _s120.(FunctionDeclaration).Name()
 			}()
 			_ = name
 			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InferenceFailureOnFunctionReturnType.WithArguments()(displayName).At(name))
@@ -1325,8 +1325,8 @@ func (this *bestPracticesVerifierObj) _checkStrictInferenceReturnType(returnType
 
 func (this *bestPracticesVerifierObj) _getSubExpressionsMarkedDoNotStore(expression ASTExpression, addTo *rtOrderedMap[ASTExpression, Element]) *rtOrderedMap[ASTExpression, Element] {
 	var expressions *rtOrderedMap[ASTExpression, Element] = func() *rtOrderedMap[ASTExpression, Element] {
-		if _v110 := addTo; _v110 != nil {
-			return _v110
+		if _v121 := addTo; _v121 != nil {
+			return _v121
 		}
 		return rtNewOrderedMap[ASTExpression, Element]()
 	}()
@@ -1481,8 +1481,8 @@ func (this *_invalidAccessVerifierObj) Verify(identifier ASTSimpleIdentifier) {
 		return
 	}
 	var grandparent ASTAstNode = func() ASTAstNode {
-		if _t113 := parent; _t113 != nil {
-			return _t113.Parent()
+		if _t124 := parent; _t124 != nil {
+			return _t124.Parent()
 		}
 		return nil
 	}()
@@ -1512,13 +1512,13 @@ func (this *_invalidAccessVerifierObj) VerifyBinary(node BinaryExpression) {
 		if rtIs[SuperExpression](node.LeftOperand()) {
 			var methodDeclaration MethodDeclaration = ast.ThisOrAncestorOfType[MethodDeclaration](node)
 			if rtPtrEq(func() *string {
-				if _t114 := func() ASTToken {
-					if _t115 := methodDeclaration; _t115 != nil {
-						return _t115.Name()
+				if _t125 := func() ASTToken {
+					if _t126 := methodDeclaration; _t126 != nil {
+						return _t126.Name()
 					}
 					return nil
-				}(); _t114 != nil {
-					return rtPtr(_t114.Lexeme())
+				}(); _t125 != nil {
+					return rtPtr(_t125.Lexeme())
 				}
 				return nil
 			}(), operator.Lexeme()) {
@@ -1531,8 +1531,8 @@ func (this *_invalidAccessVerifierObj) VerifyBinary(node BinaryExpression) {
 
 func (this *_invalidAccessVerifierObj) VerifyImport(node ImportDirective) {
 	var importedLibrary LibraryElement = func() LibraryElement {
-		if _t116 := node.LibraryImport(); _t116 != nil {
-			return _t116.ImportedLibrary()
+		if _t127 := node.LibraryImport(); _t127 != nil {
+			return _t127.ImportedLibrary()
 		}
 		return nil
 	}()
@@ -1603,8 +1603,8 @@ func (this *_invalidAccessVerifierObj) _checkForInvalidInternalAccess(element El
 		var name string
 		var node SyntacticEntity
 		var grandparent ASTAstNode = func() ASTAstNode {
-			if _t117 := parent; _t117 != nil {
-				return _t117.Parent()
+			if _t128 := parent; _t128 != nil {
+				return _t128.Parent()
 			}
 			return nil
 		}()
@@ -1639,34 +1639,34 @@ func (this *_invalidAccessVerifierObj) _checkForOtherInvalidAccess(node ASTAstNo
 			return
 		}
 	}
-	_d118 := _InvalidAccessVerifier__getIdentifierNameAndErrorEntity(node, element)
-	_ = _d118
-	var name string = _d118.F0
-	var errorEntity SyntacticEntity = _d118.F1
+	_d129 := _InvalidAccessVerifier__getIdentifierNameAndErrorEntity(node, element)
+	_ = _d129
+	var name string = _d129.F0
+	var errorEntity SyntacticEntity = _d129.F1
 	var hasVisibleForOverriding bool = this.self._hasVisibleForOverriding(element)
 	if hasVisibleForOverriding {
 		var parent ASTAstNode = node.Parent()
 		if rtIs[MethodInvocation](parent) && rtIs[SuperExpression](parent.(MethodInvocation).Target()) || rtIs[PropertyAccess](parent) && rtIs[SuperExpression](parent.(PropertyAccess).Target()) {
 			var grandparent ASTAstNode = func() ASTAstNode {
-				if _t119 := parent; _t119 != nil {
-					return _t119.Parent()
+				if _t130 := parent; _t130 != nil {
+					return _t130.Parent()
 				}
 				return nil
 			}()
 			var methodDeclaration MethodDeclaration = func() MethodDeclaration {
-				if _t120 := grandparent; _t120 != nil {
-					return ast.ThisOrAncestorOfType[MethodDeclaration](_t120)
+				if _t131 := grandparent; _t131 != nil {
+					return ast.ThisOrAncestorOfType[MethodDeclaration](_t131)
 				}
 				return nil
 			}()
 			if rtPtrEq(func() *string {
-				if _t121 := func() ASTToken {
-					if _t122 := methodDeclaration; _t122 != nil {
-						return _t122.Name()
+				if _t132 := func() ASTToken {
+					if _t133 := methodDeclaration; _t133 != nil {
+						return _t133.Name()
 					}
 					return nil
-				}(); _t121 != nil {
-					return rtPtr(_t121.Lexeme())
+				}(); _t132 != nil {
+					return rtPtr(_t132.Lexeme())
 				}
 				return nil
 			}(), name) {
@@ -1749,7 +1749,7 @@ func (this *_invalidAccessVerifierObj) _inCurrentLibrary(element Element) bool {
 }
 
 func (this *_invalidAccessVerifierObj) _inExportDirective(node ASTAstNode) bool {
-	return rtIs[Combinator](node.Parent()) && rtIs[ExportDirective](node.Parent().Parent())
+	return rtIs[ASTCombinator](node.Parent()) && rtIs[ExportDirective](node.Parent().Parent())
 }
 
 func (this *_invalidAccessVerifierObj) _isLibraryInWorkspacePackage(library LibraryElement) bool {
@@ -1773,8 +1773,8 @@ func _InvalidAccessVerifier__getIdentifierNameAndErrorEntity(node ASTAstNode, el
 	var errorEntity SyntacticEntity = node
 	var parent ASTAstNode = node.Parent()
 	var grandparent ASTAstNode = func() ASTAstNode {
-		if _t123 := parent; _t123 != nil {
-			return _t123.Parent()
+		if _t134 := parent; _t134 != nil {
+			return _t134.Parent()
 		}
 		return nil
 	}()

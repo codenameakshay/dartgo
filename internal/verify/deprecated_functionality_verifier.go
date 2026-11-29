@@ -59,21 +59,21 @@ func NewDeprecatedFunctionalityVerifier(diagnosticReporter DiagnosticReporter, c
 
 func (this *deprecatedFunctionalityVerifierObj) ClassDeclaration(node ClassDeclaration) {
 	this.self._checkForDeprecatedExtend(func() ASTNamedType {
-		if _t152 := node.ExtendsClause(); _t152 != nil {
-			return _t152.Superclass()
+		if _t163 := node.ExtendsClause(); _t163 != nil {
+			return _t163.Superclass()
 		}
 		return nil
 	}())
 	this.self._checkForDeprecatedImplement(nodeSlice(func() NodeList[ASTNamedType] {
-		if _t153 := node.ImplementsClause(); _t153 != nil {
-			return _t153.Interfaces()
+		if _t164 := node.ImplementsClause(); _t164 != nil {
+			return _t164.Interfaces()
 		}
 		return nil
 	}()))
 	this.self._checkForDeprecatedMixin(node.WithClause())
 	this.self._checkForDeprecatedSubclass(nodeSlice(func() NodeList[ASTNamedType] {
-		if _t154 := node.WithClause(); _t154 != nil {
-			return _t154.MixinTypes()
+		if _t165 := node.WithClause(); _t165 != nil {
+			return _t165.MixinTypes()
 		}
 		return nil
 	}()))
@@ -82,8 +82,8 @@ func (this *deprecatedFunctionalityVerifierObj) ClassDeclaration(node ClassDecla
 func (this *deprecatedFunctionalityVerifierObj) ClassTypeAlias(node ClassTypeAlias) {
 	this.self._checkForDeprecatedExtend(node.Superclass())
 	this.self._checkForDeprecatedImplement(nodeSlice(func() NodeList[ASTNamedType] {
-		if _t155 := node.ImplementsClause(); _t155 != nil {
-			return _t155.Interfaces()
+		if _t166 := node.ImplementsClause(); _t166 != nil {
+			return _t166.Interfaces()
 		}
 		return nil
 	}()))
@@ -92,13 +92,13 @@ func (this *deprecatedFunctionalityVerifierObj) ClassTypeAlias(node ClassTypeAli
 
 func (this *deprecatedFunctionalityVerifierObj) ConstructorDeclaration(node ConstructorDeclaration) {
 	this.self._checkForDeprecatedOptionalSuperParameters(nodeErrorRange(node), node.Initializers().Slice(), node.Parameters(), func() ConstructorElement {
-		if _t156 := func() ConstructorElement {
-			if _t157 := rtAsNil[ConstructorFragment](node.DeclaredFragment()); _t157 != nil {
-				return _t157.Element().(ConstructorElement)
+		if _t167 := func() ConstructorElement {
+			if _t168 := rtAsNil[ConstructorFragment](node.DeclaredFragment()); _t168 != nil {
+				return _t168.Element().(ConstructorElement)
 			}
 			return nil
-		}(); _t156 != nil {
-			return _t156.SuperConstructor()
+		}(); _t167 != nil {
+			return _t167.SuperConstructor()
 		}
 		return nil
 	}())
@@ -109,8 +109,8 @@ func (this *deprecatedFunctionalityVerifierObj) ConstructorDeclaration(node Cons
 			return
 		}
 		this.self._checkForDeprecatedOptional(redirectingConstructorInvocation.ArgumentList(), element, func() SyntacticEntity {
-			if _v158 := redirectingConstructorInvocation.ConstructorName(); _v158 != nil {
-				return _v158
+			if _v169 := redirectingConstructorInvocation.ConstructorName(); _v169 != nil {
+				return _v169
 			}
 			return redirectingConstructorInvocation.ThisKeyword()
 		}())
@@ -144,8 +144,8 @@ func (this *deprecatedFunctionalityVerifierObj) DotShorthandInvocation(node DotS
 
 func (this *deprecatedFunctionalityVerifierObj) EnumDeclaration(node EnumDeclaration) {
 	this.self._checkForDeprecatedImplement(nodeSlice(func() NodeList[ASTNamedType] {
-		if _t159 := node.ImplementsClause(); _t159 != nil {
-			return _t159.Interfaces()
+		if _t170 := node.ImplementsClause(); _t170 != nil {
+			return _t170.Interfaces()
 		}
 		return nil
 	}()))
@@ -178,14 +178,14 @@ func (this *deprecatedFunctionalityVerifierObj) MethodInvocation(node MethodInvo
 
 func (this *deprecatedFunctionalityVerifierObj) MixinDeclaration(node MixinDeclaration) {
 	this.self._checkForDeprecatedImplement(nodeSlice(func() NodeList[ASTNamedType] {
-		if _t160 := node.ImplementsClause(); _t160 != nil {
-			return _t160.Interfaces()
+		if _t171 := node.ImplementsClause(); _t171 != nil {
+			return _t171.Interfaces()
 		}
 		return nil
 	}()))
 	this.self._checkForDeprecatedImplement(nodeSlice(func() NodeList[ASTNamedType] {
-		if _t161 := node.OnClause(); _t161 != nil {
-			return _t161.SuperclassConstraints()
+		if _t172 := node.OnClause(); _t172 != nil {
+			return _t172.SuperclassConstraints()
 		}
 		return nil
 	}()))
@@ -193,23 +193,23 @@ func (this *deprecatedFunctionalityVerifierObj) MixinDeclaration(node MixinDecla
 
 func (this *deprecatedFunctionalityVerifierObj) PrimaryConstructorDeclaration(node PrimaryConstructorDeclaration) {
 	this.self._checkForDeprecatedOptionalSuperParameters(nodeErrorRange(node), func() []ASTConstructorInitializer {
-		if _v162 := func() NodeList[ASTConstructorInitializer] {
-			if _t163 := node.Body(); _t163 != nil {
-				return _t163.Initializers()
+		if _v173 := func() NodeList[ASTConstructorInitializer] {
+			if _t174 := node.Body(); _t174 != nil {
+				return _t174.Initializers()
 			}
 			return nil
-		}(); _v162 != nil {
-			return _v162.Slice()
+		}(); _v173 != nil {
+			return _v173.Slice()
 		}
 		return []ASTConstructorInitializer{}
 	}(), node.FormalParameters(), func() ConstructorElement {
-		if _t164 := func() ConstructorElement {
-			if _t165 := node.DeclaredFragment(); _t165 != nil {
-				return _t165.Element().(ConstructorElement)
+		if _t175 := func() ConstructorElement {
+			if _t176 := node.DeclaredFragment(); _t176 != nil {
+				return _t176.Element().(ConstructorElement)
 			}
 			return nil
-		}(); _t164 != nil {
-			return _t164.SuperConstructor()
+		}(); _t175 != nil {
+			return _t175.SuperConstructor()
 		}
 		return nil
 	}())
@@ -224,8 +224,8 @@ func (this *deprecatedFunctionalityVerifierObj) _checkForDeprecatedExtend(node A
 		return
 	}
 	if rtIs[InterfaceElement](func() Element {
-		if _t166 := node.Type(); _t166 != nil {
-			return _t166.Element()
+		if _t177 := node.Type(); _t177 != nil {
+			return _t177.Element()
 		}
 		return nil
 	}()) {
@@ -253,8 +253,8 @@ func (this *deprecatedFunctionalityVerifierObj) _checkForDeprecatedImplement(nam
 			continue
 		}
 		if rtIs[InterfaceElement](func() Element {
-			if _t167 := namedType.Type(); _t167 != nil {
-				return _t167.Element()
+			if _t178 := namedType.Type(); _t178 != nil {
+				return _t178.Element()
 			}
 			return nil
 		}()) {
@@ -279,8 +279,8 @@ func (this *deprecatedFunctionalityVerifierObj) _checkForDeprecatedMixin(node Wi
 	}
 	for _, mixin := range node.MixinTypes().Slice() {
 		var element Element = func() Element {
-			if _t168 := mixin.Type(); _t168 != nil {
-				return _t168.Element()
+			if _t179 := mixin.Type(); _t179 != nil {
+				return _t179.Element()
 			}
 			return nil
 		}()
@@ -308,8 +308,8 @@ func (this *deprecatedFunctionalityVerifierObj) _checkForDeprecatedOptional(argu
 	for _, parameter := range omittedParameters {
 		if parameter.IsDeprecatedWithKind("optional") {
 			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, DeprecatedOptional.WithArguments()(func() string {
-				if _v169 := parameter.Name(); _v169 != nil {
-					return *_v169
+				if _v180 := parameter.Name(); _v180 != nil {
+					return *_v180
 				}
 				return "<unknown>"
 			}()).At(errorEntity))
@@ -319,19 +319,19 @@ func (this *deprecatedFunctionalityVerifierObj) _checkForDeprecatedOptional(argu
 
 func (this *deprecatedFunctionalityVerifierObj) _checkForDeprecatedOptionalRedirectedParameters(node ConstructorDeclaration) {
 	{
-		_s170 := func() ConstructorElement {
-			if _t171 := node.RedirectedConstructor(); _t171 != nil {
-				return _t171.Element()
+		_s181 := func() ConstructorElement {
+			if _t182 := node.RedirectedConstructor(); _t182 != nil {
+				return _t182.Element()
 			}
 			return nil
 		}()
-		_ = _s170
-		if _s170 != nil {
-			var redirectedConstructor ConstructorElement = _s170
-			_d172 := nodeErrorRange(node)
-			_ = _d172
-			var errorOffset int = _d172.Offset()
-			var errorLength int = _d172.Length()
+		_ = _s181
+		if _s181 != nil {
+			var redirectedConstructor ConstructorElement = _s181
+			_d183 := nodeErrorRange(node)
+			_ = _d183
+			var errorOffset int = _d183.Offset()
+			var errorLength int = _d183.Length()
 			var positionalArgumentCount int = len(rtWhere(node.Parameters().Parameters().Slice(), func(p FormalParameter) bool {
 				return p.IsPositional()
 			}))
@@ -339,8 +339,8 @@ func (this *deprecatedFunctionalityVerifierObj) _checkForDeprecatedOptionalRedir
 				return p.IsNamed()
 			}), func(p FormalParameter) *string {
 				return func() *string {
-					if _t173 := p.Name(); _t173 != nil {
-						return rtPtr(_t173.Lexeme())
+					if _t184 := p.Name(); _t184 != nil {
+						return rtPtr(_t184.Lexeme())
 					}
 					return nil
 				}()
@@ -366,8 +366,8 @@ func (this *deprecatedFunctionalityVerifierObj) _checkForDeprecatedOptionalRedir
 					}
 				}
 				LiterateDiagnosticReporter_report(this.f__diagnosticReporter, DeprecatedOptional.WithArguments()(func() string {
-					if _v174 := parameter.Name(); _v174 != nil {
-						return *_v174
+					if _v185 := parameter.Name(); _v185 != nil {
+						return *_v185
 					}
 					return "<unknown>"
 				}()).AtOffset(errorLength, errorOffset))
@@ -384,10 +384,10 @@ func (this *deprecatedFunctionalityVerifierObj) _checkForDeprecatedOptionalSuper
 	if len(superConstructorInvocations) > 1 {
 		return
 	}
-	_d175 := VerifySuperFormalParameters(this.f__diagnosticReporter, parameters, false)
-	_ = _d175
-	var positionalArgumentCount int = _d175.PositionalArgumentCount()
-	var namedArgumentNames []string = _d175.NamedArgumentNames()
+	_d186 := VerifySuperFormalParameters(this.f__diagnosticReporter, parameters, false)
+	_ = _d186
+	var positionalArgumentCount int = _d186.PositionalArgumentCount()
+	var namedArgumentNames []string = _d186.NamedArgumentNames()
 	var superConstructorArguments []Argument
 	if len(superConstructorInvocations) == 0 {
 		superConstructorArguments = []Argument{}
@@ -395,8 +395,8 @@ func (this *deprecatedFunctionalityVerifierObj) _checkForDeprecatedOptionalSuper
 		var superConstructorInvocation SuperConstructorInvocation = rtSingle(superConstructorInvocations)
 		superConstructorArguments = superConstructorInvocation.ArgumentList().Arguments().Slice()
 		var errorEntity SyntacticEntity = func() SyntacticEntity {
-			if _v176 := superConstructorInvocation.ConstructorName(); _v176 != nil {
-				return _v176
+			if _v187 := superConstructorInvocation.ConstructorName(); _v187 != nil {
+				return _v187
 			}
 			return superConstructorInvocation.SuperKeyword()
 		}()
@@ -430,8 +430,8 @@ func (this *deprecatedFunctionalityVerifierObj) _checkForDeprecatedOptionalSuper
 			}
 		}
 		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, DeprecatedOptional.WithArguments()(func() string {
-			if _v177 := parameter.Name(); _v177 != nil {
-				return *_v177
+			if _v188 := parameter.Name(); _v188 != nil {
+				return *_v188
 			}
 			return "<unknown>"
 		}()).AtSourceRange(errorRange))
@@ -451,8 +451,8 @@ func (this *deprecatedFunctionalityVerifierObj) _checkForDeprecatedSubclass(name
 			continue
 		}
 		if rtIs[InterfaceElement](func() Element {
-			if _t178 := namedType.Type(); _t178 != nil {
-				return _t178.Element()
+			if _t189 := namedType.Type(); _t189 != nil {
+				return _t189.Element()
 			}
 			return nil
 		}()) {

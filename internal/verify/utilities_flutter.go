@@ -65,10 +65,10 @@ func DartTypeExtension_isColor(this DartType) bool {
 		return false
 	}
 	return rtAny(func() []InterfaceType {
-		var _l414 []InterfaceType
-		_l414 = append(_l414, self_.(InterfaceType))
-		_l414 = append(_l414, self_.(InterfaceType).Element().(InterfaceElement).AllSupertypes()...)
-		return _l414
+		var _l425 []InterfaceType
+		_l425 = append(_l425, self_.(InterfaceType))
+		_l425 = append(_l425, self_.(InterfaceType).Element().(InterfaceElement).AllSupertypes()...)
+		return _l425
 	}(), func(t InterfaceType) bool {
 		return rtPtrEq(t.Element().(InterfaceElement).Name(), "Color") && rtPtrEq(t.Element().(InterfaceElement).Library().Name(), "dart.ui")
 	})
@@ -80,10 +80,10 @@ func DartTypeExtension_isDiagnosticable(this DartType) bool {
 		return false
 	}
 	return rtAny(func() []InterfaceType {
-		var _l415 []InterfaceType
-		_l415 = append(_l415, self_.(InterfaceType))
-		_l415 = append(_l415, self_.(InterfaceType).Element().(InterfaceElement).AllSupertypes()...)
-		return _l415
+		var _l426 []InterfaceType
+		_l426 = append(_l426, self_.(InterfaceType))
+		_l426 = append(_l426, self_.(InterfaceType).Element().(InterfaceElement).AllSupertypes()...)
+		return _l426
 	}(), func(t InterfaceType) bool {
 		return rtPtrEq(t.Element().(InterfaceElement).Name(), "Diagnosticable") && t.Element().(InterfaceElement).Library().Uri() == _uriDiagnostics
 	})
@@ -155,10 +155,10 @@ func DartTypeExtension_isMatrix4(this DartType) bool {
 		return false
 	}
 	return rtAny(func() []InterfaceType {
-		var _l416 []InterfaceType
-		_l416 = append(_l416, self_.(InterfaceType))
-		_l416 = append(_l416, self_.(InterfaceType).Element().(InterfaceElement).AllSupertypes()...)
-		return _l416
+		var _l427 []InterfaceType
+		_l427 = append(_l427, self_.(InterfaceType))
+		_l427 = append(_l427, self_.(InterfaceType).Element().(InterfaceElement).AllSupertypes()...)
+		return _l427
 	}(), func(t InterfaceType) bool {
 		return rtPtrEq(t.Element().(InterfaceElement).Name(), "Matrix4") && rtPtrEq(t.Element().(InterfaceElement).Library().Name(), "vector_math_64")
 	})

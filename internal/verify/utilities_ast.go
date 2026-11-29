@@ -17,10 +17,10 @@ func AstNodeExtension_allTokens(this ASTAstNode) []ASTToken {
 			break
 		}
 		{
-			_s404 := token.Next
-			_ = _s404
-			if _s404 != nil {
-				var next ASTToken = _s404
+			_s415 := token.Next
+			_ = _s415
+			if _s415 != nil {
+				var next ASTToken = _s415
 				token = next
 			} else {
 				break
@@ -33,14 +33,14 @@ func AstNodeExtension_allTokens(this ASTAstNode) []ASTToken {
 func AstNodeExtension_enclosingClosure(this ASTAstNode) FunctionExpression {
 	for _, node := range AstNodeExtension_withAncestors(this) {
 		{
-			_s405 := node
-			_ = _s405
+			_s416 := node
+			_ = _s416
 			switch {
-			case rtIs[FunctionExpression](_s405) && (!(rtIs[FunctionDeclaration](_s405.(FunctionExpression).Parent()))):
-				var parent ASTAstNode = _s405.(FunctionExpression).Parent()
+			case rtIs[FunctionExpression](_s416) && (!(rtIs[FunctionDeclaration](_s416.(FunctionExpression).Parent()))):
+				var parent ASTAstNode = _s416.(FunctionExpression).Parent()
 				_ = parent
 				return node.(FunctionExpression)
-			case ((rtIs[FunctionDeclaration](_s405) || rtIs[ConstructorDeclaration](_s405)) || rtIs[MethodDeclaration](_s405)):
+			case ((rtIs[FunctionDeclaration](_s416) || rtIs[ConstructorDeclaration](_s416)) || rtIs[MethodDeclaration](_s416)):
 				break
 			}
 		}
@@ -52,24 +52,24 @@ func AstNodeExtension_enclosingExecutableElement(this ASTAstNode) ExecutableElem
 	for _, node := range AstNodeExtension_withAncestors(this) {
 		if rtIs[FunctionDeclaration](node) {
 			return func() ExecutableElement {
-				if _t406 := rtAsNil[ExecutableFragment](node.(FunctionDeclaration).DeclaredFragment()); _t406 != nil {
-					return _t406.Element().(ExecutableElement)
+				if _t417 := rtAsNil[ExecutableFragment](node.(FunctionDeclaration).DeclaredFragment()); _t417 != nil {
+					return _t417.Element().(ExecutableElement)
 				}
 				return nil
 			}()
 		}
 		if rtIs[ConstructorDeclaration](node) {
 			return func() ConstructorElement {
-				if _t407 := rtAsNil[ConstructorFragment](node.(ConstructorDeclaration).DeclaredFragment()); _t407 != nil {
-					return _t407.Element().(ConstructorElement)
+				if _t418 := rtAsNil[ConstructorFragment](node.(ConstructorDeclaration).DeclaredFragment()); _t418 != nil {
+					return _t418.Element().(ConstructorElement)
 				}
 				return nil
 			}()
 		}
 		if rtIs[MethodDeclaration](node) {
 			return func() ExecutableElement {
-				if _t408 := rtAsNil[ExecutableFragment](node.(MethodDeclaration).DeclaredFragment()); _t408 != nil {
-					return _t408.Element().(ExecutableElement)
+				if _t419 := rtAsNil[ExecutableFragment](node.(MethodDeclaration).DeclaredFragment()); _t419 != nil {
+					return _t419.Element().(ExecutableElement)
 				}
 				return nil
 			}()
@@ -81,23 +81,23 @@ func AstNodeExtension_enclosingExecutableElement(this ASTAstNode) ExecutableElem
 func AstNodeExtension_enclosingInstanceElement(this ASTAstNode) InstanceElement {
 	for _, node := range AstNodeExtension_withAncestors(this) {
 		var element InstanceElement = func() InstanceElement {
-			_s409 := node
-			_ = _s409
+			_s420 := node
+			_ = _s420
 			switch {
-			case rtIs[ClassDeclaration](_s409) && rtAsNil[ClassFragment](_s409.(ClassDeclaration).DeclaredFragment()) != nil:
-				var declaredFragment ClassFragment = rtAsNil[ClassFragment](_s409.(ClassDeclaration).DeclaredFragment())
+			case rtIs[ClassDeclaration](_s420) && rtAsNil[ClassFragment](_s420.(ClassDeclaration).DeclaredFragment()) != nil:
+				var declaredFragment ClassFragment = rtAsNil[ClassFragment](_s420.(ClassDeclaration).DeclaredFragment())
 				return declaredFragment.Element().(ClassElement)
-			case rtIs[EnumDeclaration](_s409) && rtAsNil[EnumFragment](_s409.(EnumDeclaration).DeclaredFragment()) != nil:
-				var declaredFragment EnumFragment = rtAsNil[EnumFragment](_s409.(EnumDeclaration).DeclaredFragment())
+			case rtIs[EnumDeclaration](_s420) && rtAsNil[EnumFragment](_s420.(EnumDeclaration).DeclaredFragment()) != nil:
+				var declaredFragment EnumFragment = rtAsNil[EnumFragment](_s420.(EnumDeclaration).DeclaredFragment())
 				return declaredFragment.Element().(EnumElement)
-			case rtIs[ExtensionDeclaration](_s409) && rtAsNil[ExtensionFragment](_s409.(ExtensionDeclaration).DeclaredFragment()) != nil:
-				var declaredFragment ExtensionFragment = rtAsNil[ExtensionFragment](_s409.(ExtensionDeclaration).DeclaredFragment())
+			case rtIs[ExtensionDeclaration](_s420) && rtAsNil[ExtensionFragment](_s420.(ExtensionDeclaration).DeclaredFragment()) != nil:
+				var declaredFragment ExtensionFragment = rtAsNil[ExtensionFragment](_s420.(ExtensionDeclaration).DeclaredFragment())
 				return declaredFragment.Element().(ExtensionElement)
-			case rtIs[ExtensionTypeDeclaration](_s409) && rtAsNil[ExtensionTypeFragment](_s409.(ExtensionTypeDeclaration).DeclaredFragment()) != nil:
-				var declaredFragment ExtensionTypeFragment = rtAsNil[ExtensionTypeFragment](_s409.(ExtensionTypeDeclaration).DeclaredFragment())
+			case rtIs[ExtensionTypeDeclaration](_s420) && rtAsNil[ExtensionTypeFragment](_s420.(ExtensionTypeDeclaration).DeclaredFragment()) != nil:
+				var declaredFragment ExtensionTypeFragment = rtAsNil[ExtensionTypeFragment](_s420.(ExtensionTypeDeclaration).DeclaredFragment())
 				return declaredFragment.Element().(ExtensionTypeElement)
-			case rtIs[MixinDeclaration](_s409) && rtAsNil[MixinFragment](_s409.(MixinDeclaration).DeclaredFragment()) != nil:
-				var declaredFragment MixinFragment = rtAsNil[MixinFragment](_s409.(MixinDeclaration).DeclaredFragment())
+			case rtIs[MixinDeclaration](_s420) && rtAsNil[MixinFragment](_s420.(MixinDeclaration).DeclaredFragment()) != nil:
+				var declaredFragment MixinFragment = rtAsNil[MixinFragment](_s420.(MixinDeclaration).DeclaredFragment())
 				return declaredFragment.Element().(MixinElement)
 			default:
 				return nil
@@ -124,13 +124,13 @@ func AstNodeExtension_enclosingUnitChild(this ASTAstNode) ASTAstNode {
 }
 
 func AstNodeExtension_withAncestors(this ASTAstNode) []ASTAstNode {
-	var _r410 []ASTAstNode
+	var _r421 []ASTAstNode
 	var current ASTAstNode = this
 	for current != nil {
-		_r410 = append(_r410, current)
+		_r421 = append(_r421, current)
 		current = current.Parent()
 	}
-	return _r410
+	return _r421
 }
 
 func AstNodeExtension_commentTokenCovering(this ASTAstNode, offset int) ASTToken {
@@ -146,18 +146,18 @@ func AstNodeExtension_commentTokenCovering(this ASTAstNode, offset int) ASTToken
 
 func ExpressionExtension_inCommentReference(this ASTExpression) bool {
 	return rtIs[CommentReference](this.Parent()) || rtIs[CommentReference](func() ASTAstNode {
-		if _t411 := this.Parent(); _t411 != nil {
-			return _t411.Parent()
+		if _t422 := this.Parent(); _t422 != nil {
+			return _t422.Parent()
 		}
 		return nil
 	}()) || rtIs[CommentReference](func() ASTAstNode {
-		if _t412 := func() ASTAstNode {
-			if _t413 := this.Parent(); _t413 != nil {
-				return _t413.Parent()
+		if _t423 := func() ASTAstNode {
+			if _t424 := this.Parent(); _t424 != nil {
+				return _t424.Parent()
 			}
 			return nil
-		}(); _t412 != nil {
-			return _t412.Parent()
+		}(); _t423 != nil {
+			return _t423.Parent()
 		}
 		return nil
 	}())

@@ -114,6 +114,7 @@ RULES = [
     (re.compile(r'in call to \w+, type NodeList(?:Impl)?\[[^ ]*\] of (.+) does not match \[\]'), 'slice'),
     (re.compile(r'not enough arguments in call to (.+)\.GetDisplayString$'), 'display'),
     (re.compile(r'cannot use (.+) \((?:variable|value) of type \*string\) as string value'), 'deref'),
+    (re.compile(r'cannot use (\w+) \(variable of type \*(?:model\.)?(\w+)\) as \2 value'), 'deref'),
     (re.compile(r'in call to \w+, type \*string of (.+) does not match inferred type string for T'), 'deref'),
     (re.compile(r'invalid operation: (.+) \((?:variable|value)(?: of)?(?: pointer| struct)? type [^)]*\) is not an interface'), 'assert'),
     (re.compile(r'invalid operation: cannot call (.+) \((?:variable|value) (?:of )?(?:type|pointer type|struct type) [^)]*\): .* is not a function'), 'field'),

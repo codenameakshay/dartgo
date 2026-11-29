@@ -92,16 +92,16 @@ func (this *literalElementVerifierObj) _checkAssignableToElementType(type_ TypeI
 	if !this.f_typeSystem.IsAssignableTo(type_, elementType, this.self._strictCasts()) {
 		var assignableWhenNullable bool = this.f_typeSystem.IsAssignableTo(type_, this.f_typeSystem.MakeNullable(elementType), this.self._strictCasts())
 		var errorCode DiagnosticWithArguments[func(any, any) LocatableDiagnostic] = func() DiagnosticWithArguments[func(any, any) LocatableDiagnostic] {
-			_s265 := Rec_AssignableWhenNullable_bool_ForList_bool{ForList: this.f_forList, AssignableWhenNullable: assignableWhenNullable}
-			_ = _s265
+			_s276 := Rec_AssignableWhenNullable_bool_ForList_bool{ForList: this.f_forList, AssignableWhenNullable: assignableWhenNullable}
+			_ = _s276
 			switch {
-			case _s265.ForList == false && _s265.AssignableWhenNullable == false:
+			case _s276.ForList == false && _s276.AssignableWhenNullable == false:
 				return SetElementTypeNotAssignable
-			case _s265.ForList == false && _s265.AssignableWhenNullable == true:
+			case _s276.ForList == false && _s276.AssignableWhenNullable == true:
 				return SetElementTypeNotAssignableNullability
-			case _s265.ForList == true && _s265.AssignableWhenNullable == false:
+			case _s276.ForList == true && _s276.AssignableWhenNullable == false:
 				return ListElementTypeNotAssignable
-			case _s265.ForList == true && _s265.AssignableWhenNullable == true:
+			case _s276.ForList == true && _s276.AssignableWhenNullable == true:
 				return ListElementTypeNotAssignableNullability
 			}
 			panic("unreachable")
@@ -112,10 +112,10 @@ func (this *literalElementVerifierObj) _checkAssignableToElementType(type_ TypeI
 
 func (this *literalElementVerifierObj) _verifyElement(element CollectionElementImpl) {
 	{
-		_s266 := element
-		_ = _s266
+		_s277 := element
+		_ = _s277
 		switch {
-		case rtIs[ASTExpressionImpl](_s266):
+		case rtIs[ASTExpressionImpl](_s277):
 			if this.f_forList || this.f_forSet {
 				if !(rtIs[VoidType](this.f_elementType)) && this.f__errorVerifier.CheckForUseOfVoidResult(element.(ASTExpressionImpl)) {
 					return
@@ -124,18 +124,18 @@ func (this *literalElementVerifierObj) _verifyElement(element CollectionElementI
 			} else {
 				LiterateDiagnosticReporter_report(this.f__diagnosticReporter, ExpressionInMap.At(element.(ASTExpressionImpl)))
 			}
-		case rtIs[ForElementImpl](_s266):
+		case rtIs[ForElementImpl](_s277):
 			this.self._verifyElement(element.(ForElementImpl).Body().(CollectionElementImpl))
-		case rtIs[IfElementImpl](_s266):
+		case rtIs[IfElementImpl](_s277):
 			this.self._verifyElement(element.(IfElementImpl).ThenElement().(CollectionElementImpl))
 			this.self._verifyElement(rtAsNil[CollectionElementImpl](element.(IfElementImpl).ElseElement()))
-		case rtIs[MapLiteralEntryImpl](_s266):
+		case rtIs[MapLiteralEntryImpl](_s277):
 			if this.f_forMap {
 				this.self._verifyMapLiteralEntry(element.(MapLiteralEntryImpl))
 			} else {
 				LiterateDiagnosticReporter_report(this.f__diagnosticReporter, MapEntryNotInMap.At(element.(MapLiteralEntryImpl)))
 			}
-		case rtIs[SpreadElementImpl](_s266):
+		case rtIs[SpreadElementImpl](_s277):
 			var isNullAware bool = element.(SpreadElementImpl).IsNullAware()
 			var expression ASTExpression = element.(SpreadElementImpl).Expression().(ASTExpressionImpl)
 			if this.f_forList || this.f_forSet {
@@ -143,7 +143,7 @@ func (this *literalElementVerifierObj) _verifyElement(element CollectionElementI
 			} else if this.f_forMap {
 				this.self._verifySpreadForMap(isNullAware, expression)
 			}
-		case rtIs[NullAwareElementImpl](_s266):
+		case rtIs[NullAwareElementImpl](_s277):
 			if this.f_forList || this.f_forSet {
 				var valueType TypeImpl = ExpressionImplExtension_typeOrThrow(element.(NullAwareElementImpl).Value().(ASTExpressionImpl))
 				if rtIs[VoidType](valueType) {
@@ -154,7 +154,7 @@ func (this *literalElementVerifierObj) _verifyElement(element CollectionElementI
 			} else {
 				LiterateDiagnosticReporter_report(this.f__diagnosticReporter, ExpressionInMap.At(element.(NullAwareElementImpl)))
 			}
-		case _s266 == nil:
+		case _s277 == nil:
 			break
 		}
 	}

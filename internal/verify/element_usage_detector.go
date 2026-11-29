@@ -94,8 +94,8 @@ func NewElementUsageDetector[TagInfo any](usagesAndReporters []UsageSetAndReport
 
 func (this *elementUsageDetectorObj[TagInfo]) Annotation(node ASTAnnotation) {
 	var element Element = func() Element {
-		if _t208 := node.ElementAnnotation(); _t208 != nil {
-			return _t208.Element()
+		if _t219 := node.ElementAnnotation(); _t219 != nil {
+			return _t219.Element()
 		}
 		return nil
 	}()
@@ -235,15 +235,15 @@ func (this *elementUsageDetectorObj[TagInfo]) ConstructorName(node ConstructorNa
 
 func (this *elementUsageDetectorObj[TagInfo]) DotShorthandConstructorInvocation(node DotShorthandConstructorInvocation) {
 	{
-		_s209 := func() InterfaceElement {
-			if _t210 := node.Element(); _t210 != nil {
-				return rtAsNil[InterfaceElement](_t210.EnclosingElement())
+		_s220 := func() InterfaceElement {
+			if _t221 := node.Element(); _t221 != nil {
+				return rtAsNil[InterfaceElement](_t221.EnclosingElement())
 			}
 			return nil
 		}()
-		_ = _s209
-		if _s209 != nil {
-			var interfaceElement InterfaceElement = _s209
+		_ = _s220
+		if _s220 != nil {
+			var interfaceElement InterfaceElement = _s220
 			this.self.CheckUsage(interfaceElement, node)
 		}
 	}
@@ -252,15 +252,15 @@ func (this *elementUsageDetectorObj[TagInfo]) DotShorthandConstructorInvocation(
 
 func (this *elementUsageDetectorObj[TagInfo]) DotShorthandInvocation(node DotShorthandInvocation) {
 	{
-		_s211 := func() Element {
-			if _t212 := node.MemberName().Element(); _t212 != nil {
-				return _t212.EnclosingElement()
+		_s222 := func() Element {
+			if _t223 := node.MemberName().Element(); _t223 != nil {
+				return _t223.EnclosingElement()
 			}
 			return nil
 		}()
-		_ = _s211
-		if _s211 != nil {
-			var interfaceElement Element = _s211
+		_ = _s222
+		if _s222 != nil {
+			var interfaceElement Element = _s222
 			this.self.CheckUsage(interfaceElement, node)
 		}
 	}
@@ -269,15 +269,15 @@ func (this *elementUsageDetectorObj[TagInfo]) DotShorthandInvocation(node DotSho
 
 func (this *elementUsageDetectorObj[TagInfo]) DotShorthandPropertyAccess(node DotShorthandPropertyAccess) {
 	{
-		_s213 := func() Element {
-			if _t214 := node.PropertyName().Element(); _t214 != nil {
-				return _t214.EnclosingElement()
+		_s224 := func() Element {
+			if _t225 := node.PropertyName().Element(); _t225 != nil {
+				return _t225.EnclosingElement()
 			}
 			return nil
 		}()
-		_ = _s213
-		if _s213 != nil {
-			var interfaceElement Element = _s213
+		_ = _s224
+		if _s224 != nil {
+			var interfaceElement Element = _s224
 			this.self.CheckUsage(interfaceElement, node)
 		}
 	}
@@ -285,8 +285,8 @@ func (this *elementUsageDetectorObj[TagInfo]) DotShorthandPropertyAccess(node Do
 
 func (this *elementUsageDetectorObj[TagInfo]) ExportDirective(node ExportDirective) {
 	this.self.CheckUsage(func() LibraryElement {
-		if _t215 := node.LibraryExport(); _t215 != nil {
-			return _t215.ExportedLibrary()
+		if _t226 := node.LibraryExport(); _t226 != nil {
+			return _t226.ExportedLibrary()
 		}
 		return nil
 	}(), node)
@@ -302,25 +302,25 @@ func (this *elementUsageDetectorObj[TagInfo]) FormalParameter(node FormalParamet
 		return
 	}
 	{
-		_s216 := parent.(FormalParameterList).Parent()
-		_ = _s216
-		if rtIs[ConstructorDeclaration](_s216) {
-			var constructor ConstructorDeclaration = _s216.(ConstructorDeclaration)
+		_s227 := parent.(FormalParameterList).Parent()
+		_ = _s227
+		if rtIs[ConstructorDeclaration](_s227) {
+			var constructor ConstructorDeclaration = _s227.(ConstructorDeclaration)
 			{
-				_s217 := func() ConstructorElement {
-					if _t218 := constructor.RedirectedConstructor(); _t218 != nil {
-						return _t218.Element()
+				_s228 := func() ConstructorElement {
+					if _t229 := constructor.RedirectedConstructor(); _t229 != nil {
+						return _t229.Element()
 					}
 					return nil
 				}()
-				_ = _s217
-				if _s217 != nil {
-					var redirectedConstructor ConstructorElement = _s217
+				_ = _s228
+				if _s228 != nil {
+					var redirectedConstructor ConstructorElement = _s228
 					if node.IsNamed() {
 						var redirectedParameter FormalParameterElement = rtFirstWhereOrNull(redirectedConstructor.FormalParameters(), func(p FormalParameterElement) bool {
 							return p.IsNamed() && rtPtrEqP(p.Name(), func() *string {
-								if _t219 := node.Name(); _t219 != nil {
-									return rtPtr(_t219.Lexeme())
+								if _t230 := node.Name(); _t230 != nil {
+									return rtPtr(_t230.Lexeme())
 								}
 								return nil
 							}())
@@ -355,8 +355,8 @@ func (this *elementUsageDetectorObj[TagInfo]) FunctionExpressionInvocation(node 
 
 func (this *elementUsageDetectorObj[TagInfo]) ImportDirective(node ImportDirective) {
 	this.self.CheckUsage(func() LibraryElement {
-		if _t220 := node.LibraryImport(); _t220 != nil {
-			return _t220.ImportedLibrary()
+		if _t231 := node.LibraryImport(); _t231 != nil {
+			return _t231.ImportedLibrary()
 		}
 		return nil
 	}(), node)
@@ -431,8 +431,8 @@ func (this *elementUsageDetectorObj[TagInfo]) SuperConstructorInvocation(node Su
 
 func (this *elementUsageDetectorObj[TagInfo]) SuperFormalParameter(node SuperFormalParameter) {
 	var element FormalParameterElement = func() FormalParameterElement {
-		if _t221 := rtAsNil[SuperFormalParameterFragment](node.DeclaredFragment()); _t221 != nil {
-			return _t221.Element().(FormalParameterElement)
+		if _t232 := rtAsNil[SuperFormalParameterFragment](node.DeclaredFragment()); _t232 != nil {
+			return _t232.Element().(FormalParameterElement)
 		}
 		return nil
 	}()
@@ -443,8 +443,8 @@ func (this *elementUsageDetectorObj[TagInfo]) SuperFormalParameter(node SuperFor
 
 func (this *elementUsageDetectorObj[TagInfo]) _invocationArguments(element Element, arguments ArgumentList) {
 	element = func() Element {
-		if _t222 := element; _t222 != nil {
-			return _t222.BaseElement()
+		if _t233 := element; _t233 != nil {
+			return _t233.BaseElement()
 		}
 		return nil
 	}()
@@ -475,10 +475,10 @@ func (this *elementUsageDetectorObj[TagInfo]) _visitParametersAndArguments(param
 				for _, parameter := range parameters {
 					if parameter.IsNamed() {
 						{
-							_s223 := parameter.Name()
-							_ = _s223
-							if _s223 != nil {
-								var name string = (*_s223)
+							_s234 := parameter.Name()
+							_ = _s234
+							if _s234 != nil {
+								var name string = (*_s234)
 								namedParameters.Put(name, parameter)
 							}
 						}
@@ -507,8 +507,8 @@ func ElementUsageDetector__isLocalParameter(element Element, node ASTAstNode) bo
 		for ; node != nil; node = node.Parent() {
 			if rtIs[ConstructorDeclaration](node) {
 				if func() ConstructorElement {
-					if _t224 := rtAsNil[ConstructorFragment](node.(ConstructorDeclaration).DeclaredFragment()); _t224 != nil {
-						return _t224.Element().(ConstructorElement)
+					if _t235 := rtAsNil[ConstructorFragment](node.(ConstructorDeclaration).DeclaredFragment()); _t235 != nil {
+						return _t235.Element().(ConstructorElement)
 					}
 					return nil
 				}() == definingFunction {
@@ -516,8 +516,8 @@ func ElementUsageDetector__isLocalParameter(element Element, node ASTAstNode) bo
 				}
 			} else if rtIs[FunctionExpression](node) {
 				if func() ExecutableElement {
-					if _t225 := node.(FunctionExpression).DeclaredFragment(); _t225 != nil {
-						return _t225.Element().(ExecutableElement)
+					if _t236 := node.(FunctionExpression).DeclaredFragment(); _t236 != nil {
+						return _t236.Element().(ExecutableElement)
 					}
 					return nil
 				}() == definingFunction {
@@ -525,8 +525,8 @@ func ElementUsageDetector__isLocalParameter(element Element, node ASTAstNode) bo
 				}
 			} else if rtIs[MethodDeclaration](node) {
 				if func() ExecutableElement {
-					if _t226 := rtAsNil[ExecutableFragment](node.(MethodDeclaration).DeclaredFragment()); _t226 != nil {
-						return _t226.Element().(ExecutableElement)
+					if _t237 := rtAsNil[ExecutableFragment](node.(MethodDeclaration).DeclaredFragment()); _t237 != nil {
+						return _t237.Element().(ExecutableElement)
 					}
 					return nil
 				}() == definingFunction {
@@ -534,13 +534,13 @@ func ElementUsageDetector__isLocalParameter(element Element, node ASTAstNode) bo
 				}
 			} else if rtIs[PrimaryConstructorBody](node) {
 				if func() ConstructorElement {
-					if _t227 := func() ConstructorFragment {
-						if _t228 := node.(PrimaryConstructorBody).Declaration(); _t228 != nil {
-							return _t228.DeclaredFragment()
+					if _t238 := func() ConstructorFragment {
+						if _t239 := node.(PrimaryConstructorBody).Declaration(); _t239 != nil {
+							return _t239.DeclaredFragment()
 						}
 						return nil
-					}(); _t227 != nil {
-						return _t227.Element().(ConstructorElement)
+					}(); _t238 != nil {
+						return _t238.Element().(ConstructorElement)
 					}
 					return nil
 				}() == definingFunction {

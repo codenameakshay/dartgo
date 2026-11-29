@@ -316,6 +316,12 @@ extension SemExpr on Sem {
     if (x is ForElement) {
       return forHead(x.forLoopParts, collectionElement(x.body, add, addAll, elT, valT, addPair: addPair));
     }
+    if (x is NullAwareElement && spec.nullAwareElements) {
+      final t = fresh('_n');
+      final gv = goType(x.value.staticType);
+      final ge = goType(elT);
+      return 'if $t := ${expr(x.value)}; $t != nil {\n${add(gv == '*$ge' ? '*$t' : t)}\n}\n';
+    }
     todo('collection', '${x.runtimeType}');
     return '/*${x.runtimeType}*/\n';
   }

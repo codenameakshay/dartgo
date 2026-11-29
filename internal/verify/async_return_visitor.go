@@ -54,8 +54,8 @@ func (this *asyncReturnVisitorObj) VisitExpressionFunctionBody(node ExpressionFu
 	}
 	var expression ASTExpression = node.Expression()
 	var expressionType DartType = func() DartType {
-		if _v67 := expression.StaticType(); _v67 != nil {
-			return _v67
+		if _v78 := expression.StaticType(); _v78 != nil {
+			return _v78
 		}
 		return DynamicTypeImpl_instance
 	}()
@@ -72,8 +72,8 @@ func (this *asyncReturnVisitorObj) VisitReturnStatement(node ReturnStatement) {
 		return
 	}
 	var expressionType DartType = func() DartType {
-		if _v68 := expression.StaticType(); _v68 != nil {
-			return _v68
+		if _v79 := expression.StaticType(); _v79 != nil {
+			return _v79
 		}
 		return DynamicTypeImpl_instance
 	}()
@@ -108,18 +108,18 @@ func (this *asyncReturnVisitorObj) _report(body FunctionBody, expressionType Dar
 func ext1_isWithinTryBlock(this ReturnStatement) bool {
 	for _, ancestor := range AstNodeExtension_withAncestors(this) {
 		{
-			_s69 := ancestor
-			_ = _s69
-			if rtIs[Block](_s69) {
-				var parent ASTAstNode = _s69.(Block).Parent()
+			_s80 := ancestor
+			_ = _s80
+			if rtIs[Block](_s80) {
+				var parent ASTAstNode = _s80.(Block).Parent()
 				if rtIs[BlockFunctionBody](parent) {
 					return false
 				}
 				{
-					_s70 := parent
-					_ = _s70
-					if rtIs[TryStatement](_s70) && (_s70.(TryStatement).Body() == ancestor.(Block)) {
-						var body Block = _s70.(TryStatement).Body()
+					_s81 := parent
+					_ = _s81
+					if rtIs[TryStatement](_s81) && (_s81.(TryStatement).Body() == ancestor.(Block)) {
+						var body Block = _s81.(TryStatement).Body()
 						_ = body
 						return true
 					}
@@ -132,30 +132,30 @@ func ext1_isWithinTryBlock(this ReturnStatement) bool {
 
 func ext2_returnType(this FunctionBody) DartType {
 	return func() DartType {
-		_s71 := this.Parent()
-		_ = _s71
+		_s82 := this.Parent()
+		_ = _s82
 		switch {
-		case ((rtIs[MethodDeclaration](_s71) || rtIs[FunctionDeclaration](_s71)) || rtIs[FunctionExpression](_s71)):
+		case ((rtIs[MethodDeclaration](_s82) || rtIs[FunctionDeclaration](_s82)) || rtIs[FunctionExpression](_s82)):
 			var declaredFragment ExecutableFragment = func() ExecutableFragment {
-				if rtIs[MethodDeclaration](_s71) || rtIs[FunctionDeclaration](_s71) {
+				if rtIs[MethodDeclaration](_s82) || rtIs[FunctionDeclaration](_s82) {
 					return func() ExecutableFragment {
-						if rtIs[MethodDeclaration](_s71) {
-							return rtAsNil[ExecutableFragment](_s71.(MethodDeclaration).DeclaredFragment())
+						if rtIs[MethodDeclaration](_s82) {
+							return rtAsNil[ExecutableFragment](_s82.(MethodDeclaration).DeclaredFragment())
 						}
-						return rtAsNil[ExecutableFragment](_s71.(FunctionDeclaration).DeclaredFragment())
+						return rtAsNil[ExecutableFragment](_s82.(FunctionDeclaration).DeclaredFragment())
 					}()
 				}
-				return _s71.(FunctionExpression).DeclaredFragment()
+				return _s82.(FunctionExpression).DeclaredFragment()
 			}()
 			_ = declaredFragment
 			return func() DartType {
-				if _t72 := func() ExecutableElement {
-					if _t73 := declaredFragment; _t73 != nil {
-						return _t73.Element().(ExecutableElement)
+				if _t83 := func() ExecutableElement {
+					if _t84 := declaredFragment; _t84 != nil {
+						return _t84.Element().(ExecutableElement)
 					}
 					return nil
-				}(); _t72 != nil {
-					return _t72.ReturnType()
+				}(); _t83 != nil {
+					return _t83.ReturnType()
 				}
 				return nil
 			}()

@@ -53,8 +53,8 @@ func (this *nullSafeApiVerifierObj) InstanceCreation(expression InstanceCreation
 
 func (this *nullSafeApiVerifierObj) MethodInvocation(node MethodInvocationImpl) {
 	var targetType TypeImpl = func() TypeImpl {
-		if _t290 := rtAsNil[ASTExpressionImpl](node.RealTarget()); _t290 != nil {
-			return rtAsNil[TypeImpl](_t290.StaticType())
+		if _t301 := rtAsNil[ASTExpressionImpl](node.RealTarget()); _t301 != nil {
+			return rtAsNil[TypeImpl](_t301.StaticType())
 		}
 		return nil
 	}()
@@ -78,13 +78,13 @@ func (this *nullSafeApiVerifierObj) _checkTypes(node ASTExpressionImpl, memberNa
 		return rtSingle(args.Arguments().Slice())
 	}()
 	var argumentType TypeImpl = func() TypeImpl {
-		if _t291 := func() ASTExpressionImpl {
-			if _t292 := argument; _t292 != nil {
-				return _t292.ArgumentExpression().(ASTExpressionImpl)
+		if _t302 := func() ASTExpressionImpl {
+			if _t303 := argument; _t303 != nil {
+				return _t303.ArgumentExpression().(ASTExpressionImpl)
 			}
 			return nil
-		}(); _t291 != nil {
-			return rtAsNil[TypeImpl](_t291.StaticType())
+		}(); _t302 != nil {
+			return rtAsNil[TypeImpl](_t302.StaticType())
 		}
 		return nil
 	}()
@@ -94,8 +94,8 @@ func (this *nullSafeApiVerifierObj) _checkTypes(node ASTExpressionImpl, memberNa
 	var argumentIsNull bool = argument == nil || this.f__typeSystem.IsNull(argumentType)
 	if argumentIsNull {
 		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, NullArgumentToNonNullType.WithArguments()(memberName, type_.GetDisplayString(false, true)).At(func() ArgumentImpl {
-			if _v293 := argument; _v293 != nil {
-				return _v293
+			if _v304 := argument; _v304 != nil {
+				return _v304
 			}
 			return node
 		}()))

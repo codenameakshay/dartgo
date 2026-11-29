@@ -22,8 +22,8 @@ func VerifySuperFormalParameters(diagnosticReporter DiagnosticReporter, formalPa
 				result.SetPositionalArgumentCount(result.PositionalArgumentCount() + 1)
 				if hasExplicitPositionalArguments {
 					func() Diagnostic {
-						if _t318 := diagnosticReporter; _t318 != nil {
-							return LiterateDiagnosticReporter_report(_t318, PositionalSuperFormalParameterWithPositionalArgument.At(parameter.(SuperFormalParameterImpl).Name()))
+						if _t329 := diagnosticReporter; _t329 != nil {
+							return LiterateDiagnosticReporter_report(_t329, PositionalSuperFormalParameterWithPositionalArgument.At(parameter.(SuperFormalParameterImpl).Name()))
 						}
 						return nil
 					}()

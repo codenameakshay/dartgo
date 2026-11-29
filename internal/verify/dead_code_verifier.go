@@ -18,7 +18,7 @@ type DeadCodeVerifier interface {
 	VisitLabeledStatement(node LabeledStatement)
 	VisitSwitchStatement(node SwitchStatement)
 	VisitVariableDeclaration(node VariableDeclaration)
-	_checkCombinator(library LibraryElementImpl, combinator Combinator)
+	_checkCombinator(library LibraryElementImpl, combinator ASTCombinator)
 	_withLabelTracker(labels []Label, f func())
 	_diagnosticReporter() DiagnosticReporter
 	_labelTracker() _LabelTracker
@@ -59,15 +59,15 @@ func NewDeadCodeVerifier(diagnosticReporter DiagnosticReporter, library LibraryE
 
 func (this *deadCodeVerifierObj) VisitBreakStatement(node BreakStatement) {
 	func() {
-		if _t140 := this.f__labelTracker; _t140 != nil {
-			_t140.RecordUsage(func() *string {
-				if _t141 := func() ASTToken {
-					if _t142 := node.Label(); _t142 != nil {
-						return _t142.Name()
+		if _t151 := this.f__labelTracker; _t151 != nil {
+			_t151.RecordUsage(func() *string {
+				if _t152 := func() ASTToken {
+					if _t153 := node.Label(); _t153 != nil {
+						return _t153.Name()
 					}
 					return nil
-				}(); _t141 != nil {
-					return rtPtr(_t141.Lexeme())
+				}(); _t152 != nil {
+					return rtPtr(_t152.Lexeme())
 				}
 				return nil
 			}())
@@ -77,15 +77,15 @@ func (this *deadCodeVerifierObj) VisitBreakStatement(node BreakStatement) {
 
 func (this *deadCodeVerifierObj) VisitContinueStatement(node ContinueStatement) {
 	func() {
-		if _t143 := this.f__labelTracker; _t143 != nil {
-			_t143.RecordUsage(func() *string {
-				if _t144 := func() ASTToken {
-					if _t145 := node.Label(); _t145 != nil {
-						return _t145.Name()
+		if _t154 := this.f__labelTracker; _t154 != nil {
+			_t154.RecordUsage(func() *string {
+				if _t155 := func() ASTToken {
+					if _t156 := node.Label(); _t156 != nil {
+						return _t156.Name()
 					}
 					return nil
-				}(); _t144 != nil {
-					return rtPtr(_t144.Lexeme())
+				}(); _t155 != nil {
+					return rtPtr(_t155.Lexeme())
 				}
 				return nil
 			}())
@@ -154,7 +154,7 @@ func (this *deadCodeVerifierObj) VisitVariableDeclaration(node VariableDeclarati
 	node.VisitChildren(this.self)
 }
 
-func (this *deadCodeVerifierObj) _checkCombinator(library LibraryElementImpl, combinator Combinator) {
+func (this *deadCodeVerifierObj) _checkCombinator(library LibraryElementImpl, combinator ASTCombinator) {
 	var namespace Namespace = library.ExportNamespace()
 	var names NodeList[ASTSimpleIdentifier]
 	var warningCode DiagnosticWithArguments[func(string, string) LocatableDiagnostic]
@@ -285,8 +285,8 @@ func new_CatchClausesVerifier(typeSystem TypeSystemImpl, reportDiagnostic func(C
 
 func (this *_catchClausesVerifierObj) NextCatchClause(catchClause CatchClauseImpl) {
 	var currentType TypeImpl = func() TypeImpl {
-		if _t147 := rtAsNil[TypeAnnotationImpl](catchClause.ExceptionType()); _t147 != nil {
-			return rtAsNil[TypeImpl](_t147.Type())
+		if _t158 := rtAsNil[TypeAnnotationImpl](catchClause.ExceptionType()); _t158 != nil {
+			return rtAsNil[TypeImpl](_t158.Type())
 		}
 		return nil
 	}()
@@ -363,8 +363,8 @@ func (this *_labelTrackerObj) RecordUsage(labelName *string) {
 			this.f_used[(*index)] = true
 		} else {
 			func() {
-				if _t150 := this.f_outerTracker; _t150 != nil {
-					_t150.RecordUsage(rtPtr((*labelName)))
+				if _t161 := this.f_outerTracker; _t161 != nil {
+					_t161.RecordUsage(rtPtr((*labelName)))
 				}
 			}()
 		}
@@ -372,13 +372,13 @@ func (this *_labelTrackerObj) RecordUsage(labelName *string) {
 }
 
 func (this *_labelTrackerObj) UnusedLabels() []Label {
-	var _r151 []Label
+	var _r162 []Label
 	for i := 0; i < len(this.f_labels); i++ {
 		if !this.f_used[i] {
-			_r151 = append(_r151, this.f_labels[i])
+			_r162 = append(_r162, this.f_labels[i])
 		}
 	}
-	return _r151
+	return _r162
 }
 
 func DoStatementExtension_hasBreakStatement(this DoStatement) bool {

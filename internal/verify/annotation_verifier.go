@@ -5,7 +5,6 @@
 package verify
 
 import (
-	"github.com/codenameakshay/dartgo/internal/ast"
 	. "github.com/codenameakshay/dartgo/internal/model"
 )
 
@@ -944,60 +943,93 @@ func (this *annotationVerifierObj) _targetElements(target ASTAstNode) []Element 
 		return func() []Element {
 			var _l60 []Element
 			for _, variable := range fields.Variables().Slice() {
-				_ = variable
-				/*NullAwareElementImpl*/
+				if _n61 := func() VariableElement {
+					if _t62 := rtAsNil[VariableFragment](variable.DeclaredFragment()); _t62 != nil {
+						return _t62.Element().(VariableElement)
+					}
+					return nil
+				}(); _n61 != nil {
+					_l60 = append(_l60, _n61)
+				}
 			}
 			return _l60
 		}()
 	case FormalParameter:
 		_ = tsv
 		var element FormalParameterElement = func() FormalParameterElement {
-			if _t61 := target.(FormalParameter).DeclaredFragment(); _t61 != nil {
-				return _t61.Element().(FormalParameterElement)
+			if _t63 := target.(FormalParameter).DeclaredFragment(); _t63 != nil {
+				return _t63.Element().(FormalParameterElement)
 			}
 			return nil
 		}()
 		if rtIs[FieldFormalParameterElement](element) && element.(FieldFormalParameterElement).IsDeclaring() {
 			return func() []Element {
-				var _l62 []Element
-				_l62 = append(_l62, element.(FieldFormalParameterElement))
-				/*NullAwareElementImpl*/
-				return _l62
+				var _l64 []Element
+				_l64 = append(_l64, element.(FieldFormalParameterElement))
+				if _n65 := element.(FieldFormalParameterElement).Field(); _n65 != nil {
+					_l64 = append(_l64, _n65)
+				}
+				return _l64
 			}()
 		}
 		return func() []Element {
-			var _l63 []Element
-			/*NullAwareElementImpl*/
-			return _l63
+			var _l66 []Element
+			if _n67 := element; _n67 != nil {
+				_l66 = append(_l66, _n67)
+			}
+			return _l66
 		}()
 	case PrimaryConstructorBody:
 		_ = tsv
 		var declaration PrimaryConstructorDeclaration = tsv.Declaration()
-		_ = declaration
 		return func() []Element {
-			var _l64 []Element
-			/*NullAwareElementImpl*/
-			return _l64
+			var _l68 []Element
+			if _n69 := func() ConstructorElement {
+				if _t70 := func() ConstructorFragment {
+					if _t71 := declaration; _t71 != nil {
+						return _t71.DeclaredFragment()
+					}
+					return nil
+				}(); _t70 != nil {
+					return _t70.Element().(ConstructorElement)
+				}
+				return nil
+			}(); _n69 != nil {
+				_l68 = append(_l68, _n69)
+			}
+			return _l68
 		}()
 	case TopLevelVariableDeclaration:
 		_ = tsv
 		var variables VariableDeclarationList = tsv.Variables()
 		return func() []Element {
-			var _l65 []Element
+			var _l72 []Element
 			for _, variable := range variables.Variables().Slice() {
-				_ = variable
-				/*NullAwareElementImpl*/
+				if _n73 := func() VariableElement {
+					if _t74 := rtAsNil[VariableFragment](variable.DeclaredFragment()); _t74 != nil {
+						return _t74.Element().(VariableElement)
+					}
+					return nil
+				}(); _n73 != nil {
+					_l72 = append(_l72, _n73)
+				}
 			}
-			return _l65
+			return _l72
 		}()
 	case Declaration:
 		_ = tsv
 		var declaredFragment Fragment = nodeDeclaredFragment(tsv)
-		_ = declaredFragment
 		return func() []Element {
-			var _l66 []Element
-			/*NullAwareElementImpl*/
-			return _l66
+			var _l75 []Element
+			if _n76 := func() Element {
+				if _t77 := declaredFragment; _t77 != nil {
+					return _t77.Element()
+				}
+				return nil
+			}(); _n76 != nil {
+				_l75 = append(_l75, _n76)
+			}
+			return _l75
 		}()
 	default:
 		_ = tsv
