@@ -291,6 +291,43 @@ void unused() {}
 `, "unused")
 }
 
+func TestLintUnreachableFromMainAppliesPreviewExemptionsByDeclaration(t *testing.T) {
+	sdk := dartSDK("")
+	if sdk == "" {
+		t.Skip("no Dart SDK")
+	}
+	const rule = "unreachable_from_main"
+	root := writeDiagsFixture(t, map[string]string{
+		".dart_tool/package_config.json":                       `{"configVersion":2,"packages":[{"name":"flutter","rootUri":"../flutter","packageUri":"lib/","languageVersion":"3.13"}]}`,
+		"analysis_options.yaml":                                "linter: {rules: [" + rule + "]}\n",
+		"flutter/lib/src/widget_previews/widget_previews.dart": "class Preview { const Preview(); }\n",
+		"lib/main.dart": `import 'package:flutter/src/widget_previews/widget_previews.dart';
+void main() { Api(); }
+const preview = Preview();
+@preview
+void topLevelPreview() => helper();
+void helper() {}
+class Api {
+  @Preview()
+  void instancePreview() {}
+  @Preview()
+  static void staticPreview() {}
+  @preview
+  static void staticAlias() {}
+}
+`,
+	})
+	var out bytes.Buffer
+	if err := runDiags(&out, "dump", root, sdk, nil, rule); err != nil {
+		t.Fatal(err)
+	}
+	if got := out.String(); strings.Count(got, "\t"+rule+"\t") != 2 ||
+		!strings.Contains(got, "Unreachable member 'instancePreview'") ||
+		!strings.Contains(got, "Unreachable member 'staticAlias'") {
+		t.Fatalf("want only the instance method and static constant-alias lints:\n%s", got)
+	}
+}
+
 func TestLintUnreachableFromMainDistinguishesMembers(t *testing.T) {
 	sdk := dartSDK("")
 	if sdk == "" {
