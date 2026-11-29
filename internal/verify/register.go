@@ -113,6 +113,9 @@ func init() {
 		v := NewErrorVerifier(f.Reporter, lib.Element, f.Fragment, lib.Element.TypeProvider().(TypeProviderImpl), inheritanceOf(lib), s.context, s.options, s.operations)
 		f.Unit.Accept(v)
 	})
+	fileStep("FfiVerifier", libanalyzer.OrderFfiVerifier, false, func(lib *libanalyzer.Library, f *libanalyzer.File) {
+		f.Unit.Accept(NewFfiVerifier(lib.Element.TypeSystem().(TypeSystemImpl), f.Reporter, state(lib).options.StrictCasts()))
+	})
 	libraryStep("MemberDuplicateDefinitionVerifier", libanalyzer.OrderMemberDuplicateDefinitionVerifier, false, func(lib *libanalyzer.Library) {
 		files := NewOrderedMap[FileState, FileAnalysis]()
 		for _, f := range lib.Files {

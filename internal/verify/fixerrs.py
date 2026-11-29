@@ -43,6 +43,12 @@ def fix_line(line, col, rule, x, typ=None):
         if j < 0:
             return None
         return line[:j] + typ + line[j + len(x):]
+    if rule == 'objfunc':
+        recv, m = x.rsplit('.', 1)
+        j = line.find(x + '()')
+        if j < 0:
+            return None
+        return line[:j] + 'dartObject' + m + '(' + recv + ')' + line[j + len(x) + 2:]
     if rule == 'nodefunc':
         # x.M(args) -> nodeM(x, args): a member of the analyzer's AST that hand_node.go supplies
         recv, m = x.rsplit('.', 1)
@@ -116,6 +122,7 @@ RULES = [
     (re.compile(r'in call to \w+, type NodeList(?:Impl)?\[[^ ]*\] of (.+) does not match \[\]'), 'slice'),
     (re.compile(r'not enough arguments in call to (.+)\.GetDisplayString$'), 'display'),
     (re.compile(r'cannot use (.+) \((?:variable|value) of type \*string\) as string value'), 'deref'),
+    (re.compile(r'in call to \w+, type \*int of (.+) does not match inferred type int for T'), 'deref'),
     (re.compile(r'cannot use (\w+) \(variable of type \*(?:model\.)?(\w+)\) as (?:model\.)?\2 value'), 'deref'),
     (re.compile(r'cannot use (\w+) \(variable of type \*(?:model\.)?DiagnosticMessage(?:Impl)?\) as (?:model\.)?DiagnosticMessage(?:Impl)? value'), 'deref'),
     (re.compile(r'cannot use (\w+) \(variable of type \*DiagnosticMessageImpl\) as (?:model\.)?DiagnosticMessage value'), 'deref'),
@@ -127,6 +134,7 @@ RULES = [
 
 
 ONLY = set(sys.argv[1:])
+DARTOBJ_FUNCS = set(re.findall(r'^func dartObject(\w+)\(', open(os.path.join(ROOT, 'dart_object_hand.go')).read(), re.M))
 NODE_FUNCS = set(re.findall(r'^func node(\w+)\(', open(os.path.join(ROOT, 'hand_node.go')).read(), re.M))
 
 
@@ -146,6 +154,9 @@ def main():
                 edits.setdefault(mc.group(1), []).append((int(mc.group(2)), int(mc.group(3)), 'convfrom', 'rtConvSlice[%s, %s](' % (mc.group(5), mc.group(6)), 'rtConvSlice[%s, %s](' % (mc.group(6), mc.group(5))))
                 continue
             mn = re.match(r'(?:internal/verify/)?([A-Za-z_]+\.go):(\d+):(\d+): (\S+) undefined \(type .* has no field or method (\w+)\)$', ln)
+            if mn and 'model.DartObject has no field' in ln and mn.group(5) in DARTOBJ_FUNCS and mn.group(4).endswith('.' + mn.group(5)):
+                edits.setdefault(mn.group(1), []).append((int(mn.group(2)), int(mn.group(3)), 'objfunc', mn.group(4), None))
+                continue
             if mn and mn.group(5) in NODE_FUNCS and mn.group(4).endswith('.' + mn.group(5)):
                 edits.setdefault(mn.group(1), []).append((int(mn.group(2)), int(mn.group(3)), 'nodefunc', mn.group(4), None))
                 continue

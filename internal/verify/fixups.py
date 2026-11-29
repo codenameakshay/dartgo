@@ -90,6 +90,15 @@ FILE_REGEX = [
     # the reporter's source is internal/diagnostic's
     ('diagnostic_factory.go', r'\bsource Source\b', 'source diagnostic.Source'),
     ('inheritance_override.go', r'\bunit\.FeatureSet\(\)', 'library.FeatureSet()'),
+    # ffi_verifier: model stand-ins and AST shapes
+    ('ffi_verifier.go', r'rtMapFromGo\((_t\d+)\.ToMapValue\(\)\)', r'dartObjectToMapValue(\1)'),
+    ('ffi_verifier.go', r'\.AnnotationAst\(\)\.Name\(\)', '.AnnotationAst().(*ast.Annotation).Name()'),
+    ('ffi_verifier.go', r'expr\.ComputeConstantValue\(\)', 'computeConstantValue(expr)'),
+    ('ffi_verifier.go', r'return rtPtr\((_t\d+)\.String\(\)\)', r'return rtPtr(\1.Name())'),
+    ('ffi_verifier.go', r'\.Arguments\(\)\[(\d)\]', r'.Arguments().At(\1)'),
+    ('ffi_verifier.go', r'F0: dimensions\.Elements\(\)', 'F0: rtConvSlice[ASTAstNode](dimensions.Elements().Slice())'),
+    ('ffi_verifier.go', r'F0: dimensions,', 'F0: rtConvSlice[ASTAstNode](dimensions.Slice()),'),
+    ('records_gen.go', r'(type Rec_F0_NodeList_AstNode_F1_Expression struct \{\n\tF0 )NodeList\[ASTAstNode\]', r'\1[]ASTAstNode'),
     # node.declaration?.declaredFragment!.element: the whole chain short-circuits
     ('best_practices_verifier.go', r'var element ConstructorElement = rtAsNil\[ConstructorElement\]\(func\(\) ConstructorFragment \{\n\t\tif (_t\d+) := node\.Declaration\(\); \1 != nil \{\n\t\t\treturn \1\.DeclaredFragment\(\)\n\t\t\}\n\t\treturn nil\n\t\}\(\)\.Element\(\)\)',
      'var element ConstructorElement\n\tif d := node.Declaration(); d != nil {\n\t\telement = rtAsNil[ConstructorElement](d.DeclaredFragment().Element())\n\t}'),
@@ -201,6 +210,8 @@ def main():
         s = re.sub(rx, rep, s)
         if 'diagnostic.' in rep:
             s = ensure_import(s, 'github.com/codenameakshay/dartgo/internal/diagnostic')
+        if 'ast.' in rep:
+            s = ensure_import(s, 'github.com/codenameakshay/dartgo/internal/ast')
         open(p, 'w').write(s)
     for name in sorted(os.listdir(ROOT)):
         if not name.endswith('.go') or name.endswith('_hand.go'):
