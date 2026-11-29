@@ -107,16 +107,6 @@ A file whose `// @dart=` comment is below 3.7, in an otherwise native run, is fo
 
 ## Speed
 
-Measured with `tool/format-bench.sh -n 5` (`format --output=none lib test`, median of
-five runs, Apple silicon, other work running on the machine).
-
-| Run | dart format | dartgo format | Speed-up |
-| --- | --- | --- | --- |
-| SplitFast app, `lib test` (1,468 files) | 7.07 s | 1.77 s | 4.0x |
-| SplitFast app, the slowest file alone (`lib/features/agent/agent_surface.dart`) | 2.84 s | 1.35 s | 2.1x |
-| SplitFast app without that file | 4.29 s | 0.43 s | 10x |
-| beui, `lib test` (640 files) | 1.82 s | 0.18 s | 10x |
-
-Wall-clock seconds. dartgo uses all cores (user time 5.07 s on SplitFast, peak memory about
-310 MB against 135 MB); the largest single file is limited by one core. A run of one file
-or a stdin run costs the same as the start of a Go program, a few milliseconds.
+See the numbers in the [README](../README.md#numbers). dartgo formats files on all cores; a
+single large file is limited by one core. A run of one file or a stdin run costs about as
+much as starting a Go program, a few milliseconds.
