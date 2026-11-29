@@ -2139,12 +2139,39 @@ func rtParseInt(s string) int {
 	return v
 }
 
+// rtTryParseInt is Dart's int.tryParse: optional sign, decimal digits in the signed
+// 64-bit range, or a 0x/0X hexadecimal literal in the unsigned 64-bit range read as
+// two's complement; surrounding whitespace is ignored.
 func rtTryParseInt(s string) *int {
-	v, err := strconv.Atoi(s)
+	t := strings.TrimSpace(s)
+	neg := false
+	if t != "" && (t[0] == '+' || t[0] == '-') {
+		neg = t[0] == '-'
+		t = t[1:]
+	}
+	if len(t) > 2 && t[0] == '0' && (t[1] == 'x' || t[1] == 'X') {
+		u, err := strconv.ParseUint(t[2:], 16, 64)
+		if err != nil || t[2] == '+' || t[2] == '-' {
+			return nil
+		}
+		v := int(int64(u))
+		if neg {
+			v = -v
+		}
+		return &v
+	}
+	if t == "" || t[0] == '+' || t[0] == '-' {
+		return nil
+	}
+	if neg {
+		t = "-" + t
+	}
+	v, err := strconv.ParseInt(t, 10, 64)
 	if err != nil {
 		return nil
 	}
-	return &v
+	r := int(v)
+	return &r
 }
 
 func rtParseDouble(s string) float64 {

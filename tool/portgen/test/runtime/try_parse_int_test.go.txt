@@ -1,0 +1,21 @@
+package rt
+
+import "testing"
+
+func TestTryParseIntMatchesDart(t *testing.T) {
+	ok := map[string]int{
+		"0": 0, "42": 42, "-7": -7, "+5": 5, " 12 ": 12, "0xD0": 208, "0XFF": 255, "-0x10": -16,
+		"9223372036854775807": 9223372036854775807, "-9223372036854775808": -9223372036854775808,
+		"0x7FFFFFFFFFFFFFFF": 9223372036854775807, "0xFFFFFFFFFFFFFFFF": -1, "0x8000000000000000": -9223372036854775808,
+	}
+	for s, want := range ok {
+		if got := rtTryParseInt(s); got == nil || *got != want {
+			t.Errorf("rtTryParseInt(%q) = %v, want %d", s, got, want)
+		}
+	}
+	for _, s := range []string{"", "-", "0x", "9223372036854775808", "-9223372036854775809", "0x10000000000000000", "1.0", "1_000", "0x-1", "--1", "0b1"} {
+		if got := rtTryParseInt(s); got != nil {
+			t.Errorf("rtTryParseInt(%q) = %d, want nil", s, *got)
+		}
+	}
+}
