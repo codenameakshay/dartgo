@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"os"
 	"path/filepath"
 	"strings"
@@ -8,6 +9,35 @@ import (
 
 	"github.com/codenameakshay/dartgo/internal/project"
 )
+
+func TestAnalyzeHandsOffTerminalOutput(t *testing.T) {
+	stdout, err := os.OpenFile(os.DevNull, os.O_WRONLY, 0)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer stdout.Close()
+	t.Setenv("FLUTTER_ROOT", t.TempDir())
+	bin := filepath.Join(os.Getenv("FLUTTER_ROOT"), "bin", "flutter")
+	if err := os.MkdirAll(filepath.Dir(bin), 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(bin, nil, 0755); err != nil {
+		t.Fatal(err)
+	}
+	orig := execFlutter
+	t.Cleanup(func() { execFlutter = orig })
+	execFlutter = func(path string, argv []string) int {
+		if path != bin || strings.Join(argv[1:], " ") != "analyze --no-pub" {
+			t.Fatalf("handoff: %q %q", path, argv)
+		}
+		return 77
+	}
+	var stderr bytes.Buffer
+	if code := runAnalyze([]string{"--no-pub"}, stdout, &stderr); code != 77 ||
+		stderr.String() != "dartgo analyze: handing off to flutter analyze: stdout is a terminal\n" {
+		t.Fatalf("exit %d, stderr %q", code, stderr.String())
+	}
+}
 
 func TestParseAnalyze(t *testing.T) {
 	c, reason := parseAnalyze([]string{"--no-pub", "--no-fatal-infos", "--fatal-warnings", "--no-preamble", "lib"})
