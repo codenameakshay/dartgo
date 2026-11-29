@@ -293,8 +293,10 @@ func (p *ecmaRegexp) interval() (exists, ordered bool) {
 		b := p.decimals()
 		ordered = true
 		if b != "" {
-			a, b = strings.TrimLeft(a, "0"), strings.TrimLeft(b, "0")
-			ordered = len(a) < len(b) || len(a) == len(b) && a <= b
+			// The Dart VM saturates both bounds at the largest signed 32-bit value.
+			lo, _ := strconv.ParseInt(a, 10, 32)
+			hi, _ := strconv.ParseInt(b, 10, 32)
+			ordered = lo <= hi
 		}
 	} else {
 		ordered = true
