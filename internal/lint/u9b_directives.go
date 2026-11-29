@@ -16,6 +16,21 @@ import (
 var dottedLibraryName = regexp.MustCompile(`^_?[_a-z\d]*(?:\.[a-z][_a-z\d]*)*$`)
 
 func init() {
+	defineNode(codeAlwaysUsePackageImports, func(c *context, n *ast.ImportDirective) {
+		if _, ok := resolvedLintLibPackage(c); !ok {
+			return
+		}
+		if value := n.Uri().StringValue(); value != nil {
+			if uri, err := project.ParseURI(*value); err == nil && uri.Scheme == "" {
+				c.report(codeAlwaysUsePackageImports, n.Uri())
+			}
+		}
+	})
+	defineNode(codeMigrateDesignWidgets, func(c *context, n *ast.ImportDirective) {
+		if uri := n.Uri().StringValue(); uri != nil && (*uri == "package:flutter/material.dart" || *uri == "package:flutter/cupertino.dart") {
+			c.report(codeMigrateDesignWidgets, n.Uri(), *uri)
+		}
+	})
 	defineNode(codeDirectivesOrderingDart, checkDirectivesOrdering)
 	define(codeCombinatorsOrdering.Name, func(r *registry) {
 		check := func(c *context, n ast.Node, ids []*ast.SimpleIdentifier) {
@@ -235,4 +250,11 @@ func lintLibPackage(c *context) (*project.WSPackage, bool) {
 	}
 	pkg := state.Package
 	return pkg, strings.HasPrefix(state.Path, filepath.Join(pkg.Root, "lib")+string(filepath.Separator))
+}
+
+func resolvedLintLibPackage(c *context) (*project.WSPackage, bool) {
+	if c.library.Files[0].Unit.DeclaredFragment() == nil {
+		return nil, false
+	}
+	return lintLibPackage(c)
 }
