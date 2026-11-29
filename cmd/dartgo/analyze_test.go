@@ -425,10 +425,10 @@ func TestUnsupportedOptions(t *testing.T) {
 		}
 	}
 	for want, o := range map[string]*project.Options{
-		"lint rule avoid_as is not ported": {Lint: true, LintRules: []string{"avoid_empty_else", "always_specify_types", "avoid_as"}},
-		"plugins":                          {Plugins: []project.PluginConfig{{}}},
-		"experiment":                       {ExperimentFlags: []string{"macros"}},
-		"Chrome OS":                        {ChromeOSManifestChecks: true},
+		"lint rule analyzer_public_api is not ported": {Lint: true, LintRules: []string{"avoid_empty_else", "always_specify_types", "avoid_as", "analyzer_public_api"}},
+		"plugins":    {Plugins: []project.PluginConfig{{}}},
+		"experiment": {ExperimentFlags: []string{"macros"}},
+		"Chrome OS":  {ChromeOSManifestChecks: true},
 	} {
 		if r := unsupportedOptions(o); !strings.Contains(r, want) {
 			t.Errorf("%s: got %q", want, r)
@@ -487,13 +487,28 @@ func TestAnalyzeNamesFirstEnabledUnportedLint(t *testing.T) {
 	args := []string{"--no-pub"}
 	mockAnalyzeFlutter(t, append([]string{"analyze"}, args...))
 	t.Chdir(writeDiagsFixture(t, map[string]string{
-		"base.yaml":             "linter:\n  rules: {always_declare_return_types: true, always_specify_types: true, avoid_as: true}\n",
+		"base.yaml": "linter:\n  rules:\n" +
+			"    always_declare_return_types: true\n" +
+			"    always_specify_types: true\n" +
+			"    avoid_as: true\n" +
+			"    analyzer_public_api: true\n" +
+			"    erase_dart_type_extension_types: true\n",
 		"analysis_options.yaml": "include: base.yaml\nlinter:\n  rules: {always_declare_return_types: false, annotate_overrides: true}\n",
 		"main.dart":             "void main() {}",
 	}))
 	var stdout, stderr bytes.Buffer
-	want := "dartgo analyze: handing off to flutter analyze: lint rule avoid_as is not ported\n"
+	want := "dartgo analyze: handing off to flutter analyze: lint rule analyzer_public_api is not ported\n"
 	if code := runAnalyze(args, &stdout, &stderr); code != 77 || stdout.Len() != 0 || stderr.String() != want {
 		t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+	}
+}
+
+func TestLintRestRulesDoNotTriggerHandoff(t *testing.T) {
+	names := lintUnitRuleNames(t, "lint_rest")
+	if len(names) != 14 {
+		t.Fatalf("got %d rules, want 14", len(names))
+	}
+	if reason := unsupportedOptions(&project.Options{Lint: true, LintRules: names}); reason != "" {
+		t.Fatal(reason)
 	}
 }
