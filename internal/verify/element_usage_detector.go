@@ -187,7 +187,7 @@ func (this *elementUsageDetectorObj[TagInfo]) CheckUsage(element Element, node A
 		if fieldName != nil {
 			var name ASTToken = fieldName.Name()
 			if name == nil {
-				var variablePattern VariablePatternImpl = node.(PatternFieldImpl).Pattern().(DartPatternImpl).VariablePattern()
+				var variablePattern VariablePatternImpl = nodeVariablePattern(node.(PatternFieldImpl).Pattern().(DartPatternImpl))
 				if variablePattern != nil {
 					errorEntity = variablePattern.Name()
 				}
@@ -406,7 +406,7 @@ func (this *elementUsageDetectorObj[TagInfo]) ShouldCheckMetadataOnlyForIndex(i 
 }
 
 func (this *elementUsageDetectorObj[TagInfo]) SimpleIdentifier(node ASTSimpleIdentifier) {
-	if node.InDeclarationContext() {
+	if nodeInDeclarationContext(node) {
 		return
 	}
 	var parent ASTAstNode = node.Parent()

@@ -362,7 +362,7 @@ func (this *duplicateDefinitionVerifierObj) CheckUnit(node CompilationUnitImpl) 
 			}
 		case TypeAliasImpl:
 			_ = tsv
-			var declaredFragment FragmentImpl = rtAsNil[FragmentImpl](member.(TypeAliasImpl).DeclaredFragment())
+			var declaredFragment FragmentImpl = rtAsNil[FragmentImpl](nodeDeclaredFragment(member.(TypeAliasImpl)))
 			if !declaredFragment.IsAugmentation() {
 				this.self._checkDuplicateFragmentIdentifier(definedGetters, member.(TypeAliasImpl).Name(), declaredFragment, nil)
 			}

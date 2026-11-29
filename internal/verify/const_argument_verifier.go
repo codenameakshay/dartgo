@@ -159,7 +159,7 @@ func (this *constArgumentsVerifierObj) VisitSuperConstructorInvocation(node Supe
 
 func (this *constArgumentsVerifierObj) _check(arguments []Argument, errorNode SyntacticEntity) {
 	for _, argument := range arguments {
-		var parameter FormalParameterElement = argument.CorrespondingParameter()
+		var parameter FormalParameterElement = nodeCorrespondingParameter(argument)
 		if parameter == nil {
 			continue
 		}
@@ -227,7 +227,7 @@ func (this *constArgumentsVerifierObj) _isConst(expression ASTExpression) bool {
 				return expression.(RecordLiteral).IsConst()
 			case TypedLiteral:
 				_ = tsv
-				return expression.(TypedLiteral).IsConst()
+				return nodeIsConst(expression.(TypedLiteral))
 			case StringInterpolation:
 				_ = tsv
 				return false
@@ -235,7 +235,7 @@ func (this *constArgumentsVerifierObj) _isConst(expression ASTExpression) bool {
 			panic("unreachable")
 		}()
 	} else if rtIs[Identifier](expression) {
-		var element Element = expression.(Identifier).Element()
+		var element Element = nodeElement(expression.(Identifier))
 		switch tsv := any(element).(type) {
 		case GetterElement:
 			_ = tsv

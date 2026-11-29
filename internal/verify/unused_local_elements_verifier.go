@@ -375,7 +375,7 @@ func (this *gatherUsedLocalElementsVisitorObj) VisitRelationalPattern(node Relat
 }
 
 func (this *gatherUsedLocalElementsVisitorObj) VisitSimpleIdentifier(node ASTSimpleIdentifier) {
-	if node.InDeclarationContext() {
+	if nodeInDeclarationContext(node) {
 		return
 	}
 	if ExpressionExtension_inCommentReference(node) {
@@ -489,7 +489,7 @@ func (this *gatherUsedLocalElementsVisitorObj) _addMemberAndCorrespondingGetter(
 
 func (this *gatherUsedLocalElementsVisitorObj) _addParametersForArguments(argumentList ArgumentList) {
 	for _, argument := range argumentList.Arguments().Slice() {
-		var parameter FormalParameterElement = argument.CorrespondingParameter()
+		var parameter FormalParameterElement = nodeCorrespondingParameter(argument)
 		this.f_usedElements.AddElement(parameter)
 	}
 }
@@ -746,7 +746,7 @@ func (this *unusedLocalElementsVerifierObj) VisitFieldDeclaration(node FieldDecl
 }
 
 func (this *unusedLocalElementsVerifierObj) VisitFormalParameterList(node FormalParameterList) {
-	for _, fragment := range node.ParameterFragments() {
+	for _, fragment := range nodeParameterFragments(node) {
 		var element FormalParameterElement = fragment.Element().(FormalParameterElement)
 		if !this.self._isUsedElement(element) {
 			this.self._reportDiagnosticForElement(UnusedElementParameter.WithArguments()(element.DisplayName()), element)
@@ -859,7 +859,7 @@ func (this *unusedLocalElementsVerifierObj) VisitPrimaryConstructorDeclaration(n
 			if rtIs[FieldFormalParameterElementImpl](element) && element.(FieldFormalParameterElementImpl).IsDeclaring() {
 				var field FieldElementImpl = rtAsNil[FieldElementImpl](element.(FieldFormalParameterElementImpl).Field())
 				if field != nil && !this.self._isReadMember(field) {
-					var keyword string = parameter.FinalOrVarKeyword().Lexeme()
+					var keyword string = nodeFinalOrVarKeyword(parameter).Lexeme()
 					vReport(this.f__diagnosticReporter, UnusedFieldFromPrimaryConstructor.WithArguments()(field.DisplayName(), keyword).At(parameter.Name()))
 				}
 			}
@@ -875,7 +875,7 @@ func (this *unusedLocalElementsVerifierObj) VisitPrimaryConstructorDeclaration(n
 }
 
 func (this *unusedLocalElementsVerifierObj) VisitSimpleIdentifier(node ASTSimpleIdentifier) {
-	if node.InDeclarationContext() {
+	if nodeInDeclarationContext(node) {
 		var element Element = node.Element()
 		if rtIs[ConstructorElement](element) {
 			this.self._visitConstructorElement(element.(ConstructorElement))

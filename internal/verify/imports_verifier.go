@@ -234,7 +234,7 @@ func (this *importsVerifierObj) GenerateUnnecessaryImportHints(diagnosticReporte
 
 func (this *importsVerifierObj) GenerateUnusedImportWarnings(diagnosticReporter vReporter) {
 	var importsTracking ImportsTracking = this.f_fileAnalysis.ImportsTracking()
-	for _, importDirective := range this.f_fileAnalysis.Unit().Directives().(NodeListImpl[DirectiveImpl]) {
+	for _, importDirective := range this.f_fileAnalysis.Unit().Directives().Slice() {
 		if rtIs[ImportDirectiveImpl](importDirective) {
 			var importElement LibraryImportImpl = rtAsNil[LibraryImportImpl](importDirective.(ImportDirectiveImpl).LibraryImport())
 			var prefixElement PrefixElementImpl = func() PrefixElementImpl {
@@ -274,7 +274,7 @@ func (this *importsVerifierObj) GenerateUnusedImportWarnings(diagnosticReporter 
 
 func (this *importsVerifierObj) GenerateUnusedShownNameHints(reporter vReporter) {
 	var importsTracking ImportsTracking = this.f_fileAnalysis.ImportsTracking()
-	for _, importDirective := range this.f_fileAnalysis.Unit().Directives().(NodeListImpl[DirectiveImpl]) {
+	for _, importDirective := range this.f_fileAnalysis.Unit().Directives().Slice() {
 		if !(rtIs[ImportDirectiveImpl](importDirective)) {
 			continue
 		}
@@ -289,9 +289,9 @@ func (this *importsVerifierObj) GenerateUnusedShownNameHints(reporter vReporter)
 		if importedLibrary.IsDartCore() {
 			continue
 		}
-		for _, combinator := range importDirective.(ImportDirectiveImpl).Combinators().(NodeListImpl[CombinatorImpl]) {
+		for _, combinator := range importDirective.(ImportDirectiveImpl).Combinators().Slice() {
 			if rtIs[ShowCombinatorImpl](combinator) {
-				for _, identifier := range combinator.(ShowCombinatorImpl).ShownNames().(NodeListImpl[ASTSimpleIdentifierImpl]) {
+				for _, identifier := range combinator.(ShowCombinatorImpl).ShownNames().Slice() {
 					var element Element = identifier.Element()
 					if element != nil {
 						var importElements *rtOrderedSet[Element] = rtSetFromGo(importsTracking.ElementsOf(importElement))

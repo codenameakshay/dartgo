@@ -70,7 +70,7 @@ func (this *useResultVerifierObj) CheckPropertyAccess(node PropertyAccess) {
 }
 
 func (this *useResultVerifierObj) CheckSimpleIdentifier(node ASTSimpleIdentifier) {
-	if node.InDeclarationContext() {
+	if nodeInDeclarationContext(node) {
 		return
 	}
 	var parent ASTAstNode = node.Parent()

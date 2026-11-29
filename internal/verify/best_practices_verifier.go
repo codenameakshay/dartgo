@@ -5,6 +5,7 @@
 package verify
 
 import (
+	"github.com/codenameakshay/dartgo/internal/ast"
 	. "github.com/codenameakshay/dartgo/internal/model"
 	"strings"
 )
@@ -536,8 +537,8 @@ func (this *bestPracticesVerifierObj) VisitGenericFunctionType(node GenericFunct
 }
 
 func (this *bestPracticesVerifierObj) VisitGenericTypeAlias(node GenericTypeAliasImpl) {
-	if node.FunctionType() != nil {
-		this.self._checkStrictInferenceReturnType(node.FunctionType().ReturnType(), node, node.Name().Lexeme())
+	if nodeFunctionType(node) != nil {
+		this.self._checkStrictInferenceReturnType(nodeFunctionType(node).ReturnType(), node, node.Name().Lexeme())
 	}
 	this.f__elementUsageFrontierDetector.PushElement(rtAsNil[TypeAliasFragmentImpl](node.DeclaredFragment()).Element().(TypeAliasElementImpl))
 	func() {
@@ -872,7 +873,7 @@ func (this *bestPracticesVerifierObj) _checkAllTypeChecks(node IsExpressionImpl)
 
 func (this *bestPracticesVerifierObj) _checkFinalParameter(node FormalParameter) {
 	{
-		_s97 := node.FinalKeyword()
+		_s97 := nodeFinalKeyword(node)
 		_ = _s97
 		if _s97 != nil {
 			var finalKeyword ASTToken = _s97
@@ -997,7 +998,7 @@ func (this *bestPracticesVerifierObj) _checkForInvalidSealedSuperclass(node Comp
 		return this.self._isLibraryInWorkspacePackage(element.Library())
 	}
 	_ = currentPackageContains
-	var element InterfaceElement = node.DeclaredFragment().Element().(InterfaceElement)
+	var element InterfaceElement = nodeDeclaredFragment(node).Element().(InterfaceElement)
 	for _, supertype := range element.AllSupertypes() {
 		var superclass InterfaceElement = supertype.Element().(InterfaceElement)
 		if superclass.Metadata().HasSealed() {
@@ -1015,8 +1016,8 @@ func (this *bestPracticesVerifierObj) _checkForInvalidSealedSuperclass(node Comp
 func (this *bestPracticesVerifierObj) _checkForInvariantNanComparison(node BinaryExpression) {
 	var reportStartEnd func(locatableDiagnostic vLocatable, startEntity SyntacticEntity, endEntity SyntacticEntity)
 	reportStartEnd = func(locatableDiagnostic vLocatable, startEntity SyntacticEntity, endEntity SyntacticEntity) {
-		var offset int = startEntity.Offset()
-		vReport(this.f__diagnosticReporter, locatableDiagnostic.AtOffset(endEntity.End()-offset, offset))
+		var offset int = nodeOffset(startEntity)
+		vReport(this.f__diagnosticReporter, locatableDiagnostic.AtOffset(nodeEnd(endEntity)-offset, offset))
 	}
 	_ = reportStartEnd
 	var checkLeftRight func(locatableDiagnostic vLocatable)
@@ -1066,7 +1067,7 @@ func (this *bestPracticesVerifierObj) _checkForLiteralConstructorUse(node Instan
 	if constructor == nil {
 		return
 	}
-	if !node.IsConst() && constructor.Metadata().HasLiteral() && node.CanBeConst() {
+	if !node.IsConst() && constructor.Metadata().HasLiteral() && nodeCanBeConst(node) {
 		var fullConstructorName string = NamedTypeExtension_qualifiedName(constructorName.Type())
 		if constructorName.Name() != nil {
 			fullConstructorName = fullConstructorName + "." + rtStr(constructorName.Name())
@@ -1091,7 +1092,7 @@ func (this *bestPracticesVerifierObj) _checkForLiteralConstructorUseInDotShortha
 	if !(rtIs[ConstructorElement](constructor)) {
 		return
 	}
-	if !node.IsConst() && constructor.(ConstructorElement).Metadata().HasLiteral() && node.CanBeConst() {
+	if !node.IsConst() && constructor.(ConstructorElement).Metadata().HasLiteral() && nodeCanBeConst(node) {
 		vReport(this.f__diagnosticReporter, NonConstCallToLiteralConstructor.WithArguments()(constructor.(ConstructorElement).DisplayName()).At(node))
 	}
 }
@@ -1162,14 +1163,14 @@ func (this *bestPracticesVerifierObj) _checkForReturnOfDoNotStore(expression AST
 	}
 	var expressionMap *rtOrderedMap[ASTExpression, Element] = this.self._getSubExpressionsMarkedDoNotStore(expression, nil)
 	if expressionMap.Len() > 0 {
-		var parent Declaration = rtAsNil[Declaration](rtAsNil[ASTAstNode](expression.ThisOrAncestorMatching(func(e ASTAstNode) bool {
+		var parent Declaration = ast.ThisOrAncestorMatching[Declaration](expression, func(e ast.Node) bool {
 			return rtIs[FunctionDeclaration](e) || rtIs[MethodDeclaration](e)
-		})))
+		})
 		if parent == nil {
 			return
 		}
 		for _, entry := range expressionMap.Entries() {
-			vReport(this.f__diagnosticReporter, ReturnOfDoNotStore.WithArguments()((*entry.Value.Name()), parent.DeclaredFragment().Element().DisplayName()).At(entry.Key))
+			vReport(this.f__diagnosticReporter, ReturnOfDoNotStore.WithArguments()((*entry.Value.Name()), nodeDeclaredFragment(parent).Element().DisplayName()).At(entry.Key))
 		}
 	}
 }
@@ -1218,7 +1219,7 @@ func (this *bestPracticesVerifierObj) _checkForUnnecessaryNoSuchMethod(node Meth
 func (this *bestPracticesVerifierObj) _checkForUnnecessarySetLiteral(body FunctionBody, node FunctionExpression) {
 	if rtIs[ExpressionFunctionBodyImpl](body) {
 		var parameterType DartType = func() DartType {
-			if _t105 := node.CorrespondingParameter(); _t105 != nil {
+			if _t105 := nodeCorrespondingParameter(node); _t105 != nil {
 				return _t105.Type()
 			}
 			return nil
@@ -1338,7 +1339,7 @@ func (this *bestPracticesVerifierObj) _getSubExpressionsMarkedDoNotStore(express
 	} else if rtIs[MethodInvocation](expression) {
 		element = expression.(MethodInvocation).MethodName().Element()
 	} else if rtIs[Identifier](expression) {
-		element = expression.(Identifier).Element()
+		element = nodeElement(expression.(Identifier))
 		if rtIs[LocalFunctionElement](element) || rtIs[TopLevelFunctionElement](element) || rtIs[MethodElement](element) {
 			element = nil
 		}
@@ -1472,7 +1473,7 @@ func new_InvalidAccessVerifier(diagnosticReporter vReporter, library LibraryElem
 var _InvalidAccessVerifier__templateExtension string = ".template"
 
 func (this *_invalidAccessVerifierObj) Verify(identifier ASTSimpleIdentifier) {
-	if identifier.InDeclarationContext() || ExpressionExtension_inCommentReference(identifier) {
+	if nodeInDeclarationContext(identifier) || ExpressionExtension_inCommentReference(identifier) {
 		return
 	}
 	var parent ASTAstNode = identifier.Parent()
@@ -1509,7 +1510,7 @@ func (this *_invalidAccessVerifierObj) VerifyBinary(node BinaryExpression) {
 	if element != nil && this.self._hasVisibleForOverriding(element) {
 		var operator ASTToken = node.Operator()
 		if rtIs[SuperExpression](node.LeftOperand()) {
-			var methodDeclaration MethodDeclaration = rtAsNil[MethodDeclaration](node.ThisOrAncestorOfType())
+			var methodDeclaration MethodDeclaration = ast.ThisOrAncestorOfType[MethodDeclaration](node)
 			if rtPtrEq(func() *string {
 				if _t114 := func() ASTToken {
 					if _t115 := methodDeclaration; _t115 != nil {
@@ -1541,7 +1542,7 @@ func (this *_invalidAccessVerifierObj) VerifyImport(node ImportDirective) {
 }
 
 func (this *_invalidAccessVerifierObj) VerifyNamedArgument(node NamedArgument) {
-	var element FormalParameterElement = node.CorrespondingParameter()
+	var element FormalParameterElement = nodeCorrespondingParameter(node)
 	if element == nil {
 		return
 	}
@@ -1608,7 +1609,7 @@ func (this *_invalidAccessVerifierObj) _checkForInvalidInternalAccess(element El
 			return nil
 		}()
 		if rtIs[ConstructorName](grandparent) {
-			name = grandparent.(ConstructorName).ToSource()
+			name = nodeToSource(grandparent.(ConstructorName))
 			node = grandparent.(ConstructorName)
 		} else {
 			name = nameToken.Lexeme()
@@ -1654,7 +1655,7 @@ func (this *_invalidAccessVerifierObj) _checkForOtherInvalidAccess(node ASTAstNo
 			}()
 			var methodDeclaration MethodDeclaration = func() MethodDeclaration {
 				if _t120 := grandparent; _t120 != nil {
-					return rtAsNil[MethodDeclaration](_t120.ThisOrAncestorOfType())
+					return ast.ThisOrAncestorOfType[MethodDeclaration](_t120)
 				}
 				return nil
 			}()
@@ -1779,14 +1780,14 @@ func _InvalidAccessVerifier__getIdentifierNameAndErrorEntity(node ASTAstNode, el
 	}()
 	if rtIs[Identifier](node) {
 		if rtIs[ConstructorName](grandparent) {
-			name = grandparent.(ConstructorName).ToSource()
+			name = nodeToSource(grandparent.(ConstructorName))
 			errorEntity = grandparent.(ConstructorName)
 		} else {
 			name = node.(Identifier).Name()
 		}
 	} else if rtIs[ASTNamedType](node) {
 		if rtIs[ConstructorName](parent) {
-			name = parent.(ConstructorName).ToSource()
+			name = nodeToSource(parent.(ConstructorName))
 			errorEntity = parent.(ConstructorName)
 		} else {
 			name = node.(ASTNamedType).Name().Lexeme()

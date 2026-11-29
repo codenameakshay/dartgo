@@ -28,7 +28,7 @@ IMPORTS = '''\t"github.com/codenameakshay/dartgo/internal/ast"
 TAG = '//go:build verifyport\n\n'
 
 # Files kept by hand instead of the translation.
-HAND = set(os.environ.get('VERIFY_HAND', '').split(',')) - {''}
+HAND = {'doc_comment_verifier'}
 
 
 def exported(pkg):

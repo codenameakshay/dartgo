@@ -52,6 +52,7 @@ def main():
         text = open(f).read()
         declared |= set(decl.findall(text))
         used |= set(re.findall(r'(?<![.\w])([A-Z]\w*)\b', text))
+        used |= set(re.findall(r'(?<![.\w])code([A-Z]\w*)\b', text))
     used -= declared
     src = open(SRC).read()
     order = {m.group(3): [a.strip() for a in m.group(4).split(',') if a.strip()] for m in WITH.finditer(src)}

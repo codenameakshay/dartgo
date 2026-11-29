@@ -70,7 +70,7 @@ func (this *constructorFieldsVerifierObj) _addConstructor(diagnosticReporter vRe
 		return
 	}
 	var fragment ConstructorFragmentImpl = rtAsNil[ConstructorFragmentImpl](node.DeclaredFragment())
-	var constructorState _Constructor = interfaceFields.ForConstructor(diagnosticReporter, fragment.Element().(ConstructorElementImpl), node.ErrorRange(), false)
+	var constructorState _Constructor = interfaceFields.ForConstructor(diagnosticReporter, fragment.Element().(ConstructorElementImpl), nodeErrorRange(node), false)
 	constructorState.SetSecondaryConstructors(append(constructorState.SecondaryConstructors(), node))
 	if !fragment.IsAugmentation() {
 		constructorState.UpdateWithParameters(node.Parameters().Parameters())
@@ -80,7 +80,7 @@ func (this *constructorFieldsVerifierObj) _addConstructor(diagnosticReporter vRe
 
 func (this *constructorFieldsVerifierObj) _addPrimaryConstructor(diagnosticReporter vReporter, interfaceFields _Interface, primaryConstructor PrimaryConstructorDeclarationImpl) {
 	var fragment ConstructorFragmentImpl = rtAsNil[ConstructorFragmentImpl](primaryConstructor.DeclaredFragment())
-	var constructorState _Constructor = interfaceFields.ForConstructor(diagnosticReporter, fragment.Element().(ConstructorElementImpl), primaryConstructor.ErrorRange(), true)
+	var constructorState _Constructor = interfaceFields.ForConstructor(diagnosticReporter, fragment.Element().(ConstructorElementImpl), nodeErrorRange(primaryConstructor), true)
 	constructorState.SetPrimaryConstructors(append(constructorState.PrimaryConstructors(), primaryConstructor))
 	constructorState.UpdateWithParameters(primaryConstructor.FormalParameters().Parameters())
 	var body PrimaryConstructorBodyImpl = rtAsNil[PrimaryConstructorBodyImpl](primaryConstructor.Body())

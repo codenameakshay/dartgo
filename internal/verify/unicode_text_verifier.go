@@ -43,7 +43,7 @@ func (this *unicodeTextVerifierObj) Verify(unit CompilationUnit, source string) 
 	for offset := 0; offset < len(source); offset++ {
 		var codeUnit int = int(source[offset])
 		if this.self._isCodeUnitMatch(codeUnit) {
-			var node ASTAstNode = unit.NodeCovering(0, offset)
+			var node ASTAstNode = nodeNodeCovering(unit, 0, offset)
 			var diagnosticCode DiagnosticWithArguments[func(string) vLocatable] = func() DiagnosticWithArguments[func(string) vLocatable] {
 				if rtIs[SimpleStringLiteral](node) || rtIs[InterpolationString](node) {
 					return TextDirectionCodePointInLiteral

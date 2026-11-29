@@ -44,7 +44,7 @@ func (this *errorDetectionHelpersObj) CheckForArgumentTypeNotAssignable(expressi
 }
 
 func (this *errorDetectionHelpersObj) CheckForArgumentTypeNotAssignableForArgument(argument ArgumentImpl, promoteParameterToNullable bool, whyNotPromoted func() *rtOrderedMap[SharedTypeView, NonPromotionReason]) {
-	var parameter InternalFormalParameterElement = rtAsNil[InternalFormalParameterElement](argument.CorrespondingParameter())
+	var parameter InternalFormalParameterElement = rtAsNil[InternalFormalParameterElement](nodeCorrespondingParameter(argument))
 	var correspondingParameterType TypeImpl
 	if parameter != nil {
 		correspondingParameterType = parameter.Type().(TypeImpl)
@@ -168,7 +168,7 @@ func (this *errorDetectionHelpersObj) GetImplicitCallMethod(type_ DartType, cont
 
 func (this *errorDetectionHelpersObj) GetVariableElement(expression ASTExpression) VariableElement {
 	if rtIs[Identifier](expression) {
-		var element Element = expression.(Identifier).Element()
+		var element Element = nodeElement(expression.(Identifier))
 		if rtIs[VariableElement](element) {
 			return element.(VariableElement)
 		}

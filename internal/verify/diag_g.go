@@ -8,25 +8,9 @@ import "github.com/codenameakshay/dartgo/internal/diagnostic"
 
 var _ = diagnostic.Code{}
 
-var AbiSpecificIntegerInvalid = vCode{diagnostic.AbiSpecificIntegerInvalid}
-
-var AbiSpecificIntegerMappingExtra = vCode{diagnostic.AbiSpecificIntegerMappingExtra}
-
-var AbiSpecificIntegerMappingMissing = vCode{diagnostic.AbiSpecificIntegerMappingMissing}
-
-var codeAbiSpecificIntegerMappingUnsupported = &diagnostic.AbiSpecificIntegerMappingUnsupported.Code
-
-var AbiSpecificIntegerMappingUnsupported = vCodeArgs[func(string) vLocatable]{codeAbiSpecificIntegerMappingUnsupported, func(mappingName_ string) vLocatable {
-	return newLocatable(codeAbiSpecificIntegerMappingUnsupported, mappingName_)
-}}
-
 var AbstractFieldConstructorInitializer = vCode{diagnostic.AbstractFieldConstructorInitializer}
 
 var AbstractFieldInitializer = vCode{diagnostic.AbstractFieldInitializer}
-
-var AddressPosition = vCode{diagnostic.AddressPosition}
-
-var AddressReceiver = vCode{diagnostic.AddressReceiver}
 
 var codeAmbiguousExport = &diagnostic.AmbiguousExport.Code
 
@@ -39,14 +23,6 @@ var codeAmbiguousImport = &diagnostic.AmbiguousImport.Code
 var AmbiguousImport = vCodeArgs[func(string, string) vLocatable]{codeAmbiguousImport, func(libraries_ string, name_ string) vLocatable {
 	return newLocatable(codeAmbiguousImport, name_, libraries_)
 }}
-
-var AnnotationOnPointerField = vCode{diagnostic.AnnotationOnPointerField}
-
-var codeArgumentMustBeAConstant = &diagnostic.ArgumentMustBeAConstant.Code
-
-var ArgumentMustBeAConstant = vCodeArgs[func(string) vLocatable]{codeArgumentMustBeAConstant, func(argumentName_ string) vLocatable { return newLocatable(codeArgumentMustBeAConstant, argumentName_) }}
-
-var ArgumentMustBeNative = vCode{diagnostic.ArgumentMustBeNative}
 
 var codeArgumentTypeNotAssignable = &diagnostic.ArgumentTypeNotAssignable.Code
 
@@ -236,10 +212,6 @@ var ClassUsedAsMixinDeclaresGenerativeConstructor = vCodeArgs[func(string) vLoca
 	return newLocatable(codeClassUsedAsMixinDeclaresGenerativeConstructor, className_)
 }}
 
-var codeCompoundImplementsFinalizable = &diagnostic.CompoundImplementsFinalizable.Code
-
-var CompoundImplementsFinalizable = vCodeArgs[func(string) vLocatable]{codeCompoundImplementsFinalizable, func(className_ string) vLocatable { return newLocatable(codeCompoundImplementsFinalizable, className_) }}
-
 var ConcreteClassHasEnumSuperinterface = vCode{diagnostic.ConcreteClassHasEnumSuperinterface}
 
 var codeConcreteClassWithAbstractMember = &diagnostic.ConcreteClassWithAbstractMember.Code
@@ -416,8 +388,6 @@ var ConstWithUndefinedConstructorDefault = vCodeArgs[func(string) vLocatable]{co
 	return newLocatable(codeConstWithUndefinedConstructorDefault, className_)
 }}
 
-var CreationOfStructOrUnion = vCode{diagnostic.CreationOfStructOrUnion}
-
 var DeadCode = vCode{diagnostic.DeadCode}
 
 var DeadCodeCatchFollowingCatch = vCode{diagnostic.DeadCodeCatchFollowingCatch}
@@ -566,12 +536,6 @@ var DuplicateRestElementInPattern = vCode{diagnostic.DuplicateRestElementInPatte
 
 var DuplicateShownName = vCode{diagnostic.DuplicateShownName}
 
-var codeEmptyStruct = &diagnostic.EmptyStruct.Code
-
-var EmptyStruct = vCodeArgs[func(string, string) vLocatable]{codeEmptyStruct, func(subclassName_ string, superclassName_ string) vLocatable {
-	return newLocatable(codeEmptyStruct, subclassName_, superclassName_)
-}}
-
 var EnumConstantSameNameAsEnclosing = vCode{diagnostic.EnumConstantSameNameAsEnclosing}
 
 var EnumInstantiatedToBoundsIsNotWellBounded = vCode{diagnostic.EnumInstantiatedToBoundsIsNotWellBounded}
@@ -688,35 +652,11 @@ var ExternalMethodWithBody = vCode{diagnostic.ExternalMethodWithBody}
 
 var ExternalVariableInitializer = vCode{diagnostic.ExternalVariableInitializer}
 
-var ExtraAnnotationOnStructField = vCode{diagnostic.ExtraAnnotationOnStructField}
-
-var ExtraSizeAnnotationCarray = vCode{diagnostic.ExtraSizeAnnotationCarray}
-
 var codeFactoryNotCompleteAfterAugmentations = &diagnostic.FactoryNotCompleteAfterAugmentations.Code
 
 var FactoryNotCompleteAfterAugmentations = vCodeArgs[func(string) vLocatable]{codeFactoryNotCompleteAfterAugmentations, func(name_ string) vLocatable { return newLocatable(codeFactoryNotCompleteAfterAugmentations, name_) }}
 
 var FactoryWithoutBody = vCode{diagnostic.FactoryWithoutBody}
-
-var FfiNativeInvalidDuplicateDefaultAsset = vCode{diagnostic.FfiNativeInvalidDuplicateDefaultAsset}
-
-var FfiNativeInvalidMultipleAnnotations = vCode{diagnostic.FfiNativeInvalidMultipleAnnotations}
-
-var FfiNativeMustBeExternal = vCode{diagnostic.FfiNativeMustBeExternal}
-
-var FfiNativeOnlyClassesExtendingNativefieldwrapperclass1CanBePointer = vCode{diagnostic.FfiNativeOnlyClassesExtendingNativefieldwrapperclass1CanBePointer}
-
-var codeFfiNativeUnexpectedNumberOfParameters = &diagnostic.FfiNativeUnexpectedNumberOfParameters.Code
-
-var FfiNativeUnexpectedNumberOfParameters = vCodeArgs[func(int, int) vLocatable]{codeFfiNativeUnexpectedNumberOfParameters, func(actual_ int, expected_ int) vLocatable {
-	return newLocatable(codeFfiNativeUnexpectedNumberOfParameters, expected_, actual_)
-}}
-
-var codeFfiNativeUnexpectedNumberOfParametersWithReceiver = &diagnostic.FfiNativeUnexpectedNumberOfParametersWithReceiver.Code
-
-var FfiNativeUnexpectedNumberOfParametersWithReceiver = vCodeArgs[func(int, int) vLocatable]{codeFfiNativeUnexpectedNumberOfParametersWithReceiver, func(actual_ int, expected_ int) vLocatable {
-	return newLocatable(codeFfiNativeUnexpectedNumberOfParametersWithReceiver, actual_, expected_)
-}}
 
 var codeFieldInitializedByMultipleInitializers = &diagnostic.FieldInitializedByMultipleInitializers.Code
 
@@ -747,8 +687,6 @@ var codeFieldInitializingFormalNotAssignable = &diagnostic.FieldInitializingForm
 var FieldInitializingFormalNotAssignable = vCodeArgs[func(any, any) vLocatable]{codeFieldInitializingFormalNotAssignable, func(fieldType_ any, formalParameterType_ any) vLocatable {
 	return newLocatable(codeFieldInitializingFormalNotAssignable, formalParameterType_, fieldType_)
 }}
-
-var FieldMustBeExternalInStruct = vCode{diagnostic.FieldMustBeExternalInStruct}
 
 var codeFinalClassExtendedOutsideOfLibrary = &diagnostic.FinalClassExtendedOutsideOfLibrary.Code
 
@@ -817,10 +755,6 @@ var FunctionNotCompleteAfterAugmentations = vCodeArgs[func(string) vLocatable]{c
 var GenericFunctionTypeCannotBeBound = vCode{diagnostic.GenericFunctionTypeCannotBeBound}
 
 var GenericFunctionTypeCannotBeTypeArgument = vCode{diagnostic.GenericFunctionTypeCannotBeTypeArgument}
-
-var codeGenericStructSubclass = &diagnostic.GenericStructSubclass.Code
-
-var GenericStructSubclass = vCodeArgs[func(string) vLocatable]{codeGenericStructSubclass, func(className_ string) vLocatable { return newLocatable(codeGenericStructSubclass, className_) }}
 
 var codeGetterNotSubtypeSetterTypes = &diagnostic.GetterNotSubtypeSetterTypes.Code
 
@@ -1028,10 +962,6 @@ var InvalidDeprecatedOptionalAnnotation = vCode{diagnostic.InvalidDeprecatedOpti
 
 var InvalidDeprecatedSubclassAnnotation = vCode{diagnostic.InvalidDeprecatedSubclassAnnotation}
 
-var codeInvalidExceptionValue = &diagnostic.InvalidExceptionValue.Code
-
-var InvalidExceptionValue = vCodeArgs[func(string) vLocatable]{codeInvalidExceptionValue, func(methodName_ string) vLocatable { return newLocatable(codeInvalidExceptionValue, methodName_) }}
-
 var codeInvalidExportOfInternalElement = &diagnostic.InvalidExportOfInternalElement.Code
 
 var InvalidExportOfInternalElement = vCodeArgs[func(string) vLocatable]{codeInvalidExportOfInternalElement, func(name_ string) vLocatable { return newLocatable(codeInvalidExportOfInternalElement, name_) }}
@@ -1049,10 +979,6 @@ var InvalidFactoryMethodDecl = vCodeArgs[func(string) vLocatable]{codeInvalidFac
 var codeInvalidFactoryMethodImpl = &diagnostic.InvalidFactoryMethodImpl.Code
 
 var InvalidFactoryMethodImpl = vCodeArgs[func(string) vLocatable]{codeInvalidFactoryMethodImpl, func(name_ string) vLocatable { return newLocatable(codeInvalidFactoryMethodImpl, name_) }}
-
-var codeInvalidFieldTypeInStruct = &diagnostic.InvalidFieldTypeInStruct.Code
-
-var InvalidFieldTypeInStruct = vCodeArgs[func(string) vLocatable]{codeInvalidFieldTypeInStruct, func(type_ string) vLocatable { return newLocatable(codeInvalidFieldTypeInStruct, type_) }}
 
 var codeInvalidImplementationOverride = &diagnostic.InvalidImplementationOverride.Code
 
@@ -1206,10 +1132,6 @@ var InvalidWidgetPreviewPrivateArgument = vCodeArgs[func(string, string) vLocata
 
 var LateFinalFieldWithConstConstructor = vCode{diagnostic.LateFinalFieldWithConstConstructor}
 
-var LeafCallMustNotReturnHandle = vCode{diagnostic.LeafCallMustNotReturnHandle}
-
-var LeafCallMustNotTakeHandle = vCode{diagnostic.LeafCallMustNotTakeHandle}
-
 var codeListElementTypeNotAssignable = &diagnostic.ListElementTypeNotAssignable.Code
 
 var ListElementTypeNotAssignable = vCodeArgs[func(any, any) vLocatable]{codeListElementTypeNotAssignable, func(actualType_ any, expectedType_ any) vLocatable {
@@ -1258,14 +1180,6 @@ var MapValueTypeNotAssignableNullability = vCodeArgs[func(any, any) vLocatable]{
 
 var MemberWithClassName = vCode{diagnostic.MemberWithClassName}
 
-var MismatchedAnnotationOnStructField = vCode{diagnostic.MismatchedAnnotationOnStructField}
-
-var codeMissingAnnotationOnStructField = &diagnostic.MissingAnnotationOnStructField.Code
-
-var MissingAnnotationOnStructField = vCodeArgs[func(string, any) vLocatable]{codeMissingAnnotationOnStructField, func(superclassName_ string, type_ any) vLocatable {
-	return newLocatable(codeMissingAnnotationOnStructField, type_, superclassName_)
-}}
-
 var codeMissingDefaultValueForParameter = &diagnostic.MissingDefaultValueForParameter.Code
 
 var MissingDefaultValueForParameter = vCodeArgs[func(string) vLocatable]{codeMissingDefaultValueForParameter, func(name_ string) vLocatable { return newLocatable(codeMissingDefaultValueForParameter, name_) }}
@@ -1281,12 +1195,6 @@ var MissingDefaultValueForParameterWithAnnotation = vCode{diagnostic.MissingDefa
 var codeMissingEnumConstantInSwitch = &diagnostic.MissingEnumConstantInSwitch.Code
 
 var MissingEnumConstantInSwitch = vCodeArgs[func(string) vLocatable]{codeMissingEnumConstantInSwitch, func(constant_ string) vLocatable { return newLocatable(codeMissingEnumConstantInSwitch, constant_) }}
-
-var codeMissingExceptionValue = &diagnostic.MissingExceptionValue.Code
-
-var MissingExceptionValue = vCodeArgs[func(string) vLocatable]{codeMissingExceptionValue, func(methodName_ string) vLocatable { return newLocatable(codeMissingExceptionValue, methodName_) }}
-
-var MissingFieldTypeInStruct = vCode{diagnostic.MissingFieldTypeInStruct}
 
 var MissingFunctionBody = vCode{diagnostic.MissingFunctionBody}
 
@@ -1321,8 +1229,6 @@ var codeMissingRequiredParamWithDetails = &diagnostic.MissingRequiredParamWithDe
 var MissingRequiredParamWithDetails = vCodeArgs[func(string, string) vLocatable]{codeMissingRequiredParamWithDetails, func(details_ string, name_ string) vLocatable {
 	return newLocatable(codeMissingRequiredParamWithDetails, name_, details_)
 }}
-
-var MissingSizeAnnotationCarray = vCode{diagnostic.MissingSizeAnnotationCarray}
 
 var codeMixinApplicationConcreteSuperInvokedMemberType = &diagnostic.MixinApplicationConcreteSuperInvokedMemberType.Code
 
@@ -1406,18 +1312,6 @@ var MultipleRepresentationFields = vCode{diagnostic.MultipleRepresentationFields
 
 var MultipleSuperInitializers = vCode{diagnostic.MultipleSuperInitializers}
 
-var codeMustBeANativeFunctionType = &diagnostic.MustBeANativeFunctionType.Code
-
-var MustBeANativeFunctionType = vCodeArgs[func(string, any) vLocatable]{codeMustBeANativeFunctionType, func(functionName_ string, type_ any) vLocatable {
-	return newLocatable(codeMustBeANativeFunctionType, type_, functionName_)
-}}
-
-var codeMustBeASubtype = &diagnostic.MustBeASubtype.Code
-
-var MustBeASubtype = vCodeArgs[func(string, any, any) vLocatable]{codeMustBeASubtype, func(name_ string, subtype_ any, supertype_ any) vLocatable {
-	return newLocatable(codeMustBeASubtype, subtype_, supertype_, name_)
-}}
-
 var codeMustBeImmutable = &diagnostic.MustBeImmutable.Code
 
 var MustBeImmutable = vCodeArgs[func(string) vLocatable]{codeMustBeImmutable, func(fieldNames_ string) vLocatable { return newLocatable(codeMustBeImmutable, fieldNames_) }}
@@ -1426,25 +1320,9 @@ var codeMustCallSuper = &diagnostic.MustCallSuper.Code
 
 var MustCallSuper = vCodeArgs[func(string) vLocatable]{codeMustCallSuper, func(className_ string) vLocatable { return newLocatable(codeMustCallSuper, className_) }}
 
-var codeMustReturnVoid = &diagnostic.MustReturnVoid.Code
-
-var MustReturnVoid = vCodeArgs[func(any) vLocatable]{codeMustReturnVoid, func(type_ any) vLocatable { return newLocatable(codeMustReturnVoid, type_) }}
-
 var NativeClauseInNonSdkCode = vCode{diagnostic.NativeClauseInNonSdkCode}
 
-var codeNativeFieldInvalidType = &diagnostic.NativeFieldInvalidType.Code
-
-var NativeFieldInvalidType = vCodeArgs[func(any) vLocatable]{codeNativeFieldInvalidType, func(type_ any) vLocatable { return newLocatable(codeNativeFieldInvalidType, type_) }}
-
-var NativeFieldMissingType = vCode{diagnostic.NativeFieldMissingType}
-
-var NativeFieldNotStatic = vCode{diagnostic.NativeFieldNotStatic}
-
 var NativeFunctionBodyInNonSdkCode = vCode{diagnostic.NativeFunctionBodyInNonSdkCode}
-
-var NativeFunctionMissingType = vCode{diagnostic.NativeFunctionMissingType}
-
-var NegativeVariableDimension = vCode{diagnostic.NegativeVariableDimension}
 
 var codeNewWithUndefinedConstructor = &diagnostic.NewWithUndefinedConstructor.Code
 
@@ -1512,12 +1390,6 @@ var NonAbstractClassInheritsAbstractMemberTwo = vCodeArgs[func(string, string) v
 	return newLocatable(codeNonAbstractClassInheritsAbstractMemberTwo, name1_, name2_)
 }}
 
-var codeNonConstantTypeArgument = &diagnostic.NonConstantTypeArgument.Code
-
-var NonConstantTypeArgument = vCodeArgs[func(string) vLocatable]{codeNonConstantTypeArgument, func(executableName_ string) vLocatable {
-	return newLocatable(codeNonConstantTypeArgument, executableName_)
-}}
-
 var codeNonConstArgumentForConstParameter = &diagnostic.NonConstArgumentForConstParameter.Code
 
 var NonConstArgumentForConstParameter = vCodeArgs[func(string) vLocatable]{codeNonConstArgumentForConstParameter, func(name_ string) vLocatable { return newLocatable(codeNonConstArgumentForConstParameter, name_) }}
@@ -1552,21 +1424,9 @@ var NonGenerativeImplicitConstructor = vCodeArgs[func(string, any, string) vLoca
 	return newLocatable(codeNonGenerativeImplicitConstructor, superclassName_, className_, factoryConstructor_)
 }}
 
-var codeNonNativeFunctionTypeArgumentToPointer = &diagnostic.NonNativeFunctionTypeArgumentToPointer.Code
-
-var NonNativeFunctionTypeArgumentToPointer = vCodeArgs[func(any) vLocatable]{codeNonNativeFunctionTypeArgumentToPointer, func(type_ any) vLocatable { return newLocatable(codeNonNativeFunctionTypeArgumentToPointer, type_) }}
-
 var NonNullableEqualsParameter = vCode{diagnostic.NonNullableEqualsParameter}
 
-var NonPositiveArrayDimension = vCode{diagnostic.NonPositiveArrayDimension}
-
 var NonRedirectingGenerativeConstructorWithPrimary = vCode{diagnostic.NonRedirectingGenerativeConstructorWithPrimary}
-
-var codeNonSizedTypeArgument = &diagnostic.NonSizedTypeArgument.Code
-
-var NonSizedTypeArgument = vCodeArgs[func(string, any) vLocatable]{codeNonSizedTypeArgument, func(fieldName_ string, type_ any) vLocatable {
-	return newLocatable(codeNonSizedTypeArgument, fieldName_, type_)
-}}
 
 var NonVoidReturnForOperator = vCode{diagnostic.NonVoidReturnForOperator}
 
@@ -1619,10 +1479,6 @@ var OverrideOnNonOverridingGetter = vCode{diagnostic.OverrideOnNonOverridingGett
 var OverrideOnNonOverridingMethod = vCode{diagnostic.OverrideOnNonOverridingMethod}
 
 var OverrideOnNonOverridingSetter = vCode{diagnostic.OverrideOnNonOverridingSetter}
-
-var PackedAnnotation = vCode{diagnostic.PackedAnnotation}
-
-var PackedAnnotationAlignment = vCode{diagnostic.PackedAnnotationAlignment}
 
 var PositionalSuperFormalParameterWithPositionalArgument = vCode{diagnostic.PositionalSuperFormalParameterWithPositionalArgument}
 
@@ -1816,8 +1672,6 @@ var SetElementTypeNotAssignableNullability = vCodeArgs[func(any, any) vLocatable
 
 var SharedDeferredPrefix = vCode{diagnostic.SharedDeferredPrefix}
 
-var SizeAnnotationDimensions = vCode{diagnostic.SizeAnnotationDimensions}
-
 var codeStaticAccessToInstanceMember = &diagnostic.StaticAccessToInstanceMember.Code
 
 var StaticAccessToInstanceMember = vCodeArgs[func(string) vLocatable]{codeStaticAccessToInstanceMember, func(name_ string) vLocatable { return newLocatable(codeStaticAccessToInstanceMember, name_) }}
@@ -1829,24 +1683,6 @@ var StrictRawType = vCodeArgs[func(any) vLocatable]{codeStrictRawType, func(type
 var codeSubtypeOfSealedClass = &diagnostic.SubtypeOfSealedClass.Code
 
 var SubtypeOfSealedClass = vCodeArgs[func(string) vLocatable]{codeSubtypeOfSealedClass, func(name_ string) vLocatable { return newLocatable(codeSubtypeOfSealedClass, name_) }}
-
-var codeSubtypeOfStructClassInExtends = &diagnostic.SubtypeOfStructClassInExtends.Code
-
-var SubtypeOfStructClassInExtends = vCodeArgs[func(string, string) vLocatable]{codeSubtypeOfStructClassInExtends, func(subclassName_ string, superclassName_ string) vLocatable {
-	return newLocatable(codeSubtypeOfStructClassInExtends, subclassName_, superclassName_)
-}}
-
-var codeSubtypeOfStructClassInImplements = &diagnostic.SubtypeOfStructClassInImplements.Code
-
-var SubtypeOfStructClassInImplements = vCodeArgs[func(string, string) vLocatable]{codeSubtypeOfStructClassInImplements, func(subclassName_ string, superclassName_ string) vLocatable {
-	return newLocatable(codeSubtypeOfStructClassInImplements, subclassName_, superclassName_)
-}}
-
-var codeSubtypeOfStructClassInWith = &diagnostic.SubtypeOfStructClassInWith.Code
-
-var SubtypeOfStructClassInWith = vCodeArgs[func(string, string) vLocatable]{codeSubtypeOfStructClassInWith, func(subclassName_ string, superclassName_ string) vLocatable {
-	return newLocatable(codeSubtypeOfStructClassInWith, subclassName_, superclassName_)
-}}
 
 var codeSuperFormalParameterTypeIsNotSubtypeOfAssociated = &diagnostic.SuperFormalParameterTypeIsNotSubtypeOfAssociated.Code
 
@@ -2041,8 +1877,6 @@ var UnusedShownName = vCodeArgs[func(string) vLocatable]{codeUnusedShownName, fu
 var UseOfVoidResult = vCode{diagnostic.UseOfVoidResult}
 
 var ValuesDeclarationInEnum = vCode{diagnostic.ValuesDeclarationInEnum}
-
-var VariableLengthArrayNotLast = vCode{diagnostic.VariableLengthArrayNotLast}
 
 var codeWrongExplicitTypeParameterVarianceInSuperinterface = &diagnostic.WrongExplicitTypeParameterVarianceInSuperinterface.Code
 
