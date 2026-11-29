@@ -165,7 +165,7 @@ func TestParseAnalyze(t *testing.T) {
 }
 
 func TestUnsupportedOptions(t *testing.T) {
-	for _, o := range []*project.Options{nil, {}, {Lint: true}, {LegacyPlugins: []string{"custom_lint"}}} {
+	for _, o := range []*project.Options{nil, {}, {Lint: true}} {
 		if r := unsupportedOptions(o); r != "" {
 			t.Errorf("%+v: %s", o, r)
 		}
@@ -175,10 +175,26 @@ func TestUnsupportedOptions(t *testing.T) {
 		"plugins":    {Plugins: []project.PluginConfig{{}}},
 		"experiment": {ExperimentFlags: []string{"macros"}},
 		"Chrome OS":  {ChromeOSManifestChecks: true},
+		"legacy":     {LegacyPlugins: []string{"custom_lint"}},
 	} {
 		if r := unsupportedOptions(o); !strings.Contains(r, want) {
 			t.Errorf("%s: got %q", want, r)
 		}
+	}
+}
+
+func TestAnalyzeHandsOffLegacyPlugins(t *testing.T) {
+	args := []string{"--no-pub"}
+	mockAnalyzeFlutter(t, append([]string{"analyze"}, args...))
+	t.Chdir(t.TempDir())
+	options := "analyzer:\n  exclude: [analysis_options.yaml]\n  plugins: [custom_lint]\n"
+	if err := os.WriteFile("analysis_options.yaml", []byte(options), 0644); err != nil {
+		t.Fatal(err)
+	}
+	var stdout, stderr bytes.Buffer
+	if code := runAnalyze(args, &stdout, &stderr); code != 77 || stdout.Len() != 0 ||
+		!strings.Contains(stderr.String(), "legacy analyzer plugins") {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
 	}
 }
 
@@ -223,7 +239,7 @@ func TestAnalyzeManifestChecksWithoutDartOrYAMLTargets(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
-	_, reason := analyzeSupport(locateDiags(root, "", sdk, nil, true))
+	reason := analyzeSupport(locateDiags(root, "", sdk, nil, true))
 	if !strings.Contains(reason, "Chrome OS manifest checks") {
 		t.Fatalf("expected manifest handoff, got %q", reason)
 	}
