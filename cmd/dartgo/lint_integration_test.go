@@ -19,6 +19,7 @@ func TestAnalyzeBuildContextAcrossAsyncGap(t *testing.T) {
 		t.Skip("no Dart SDK")
 	}
 	const code = `import 'package:flutter/src/widgets/framework.dart';
+import 'mock.dart' as mock;
 void use(BuildContext context) {}
 Future<void> missing(BuildContext c) async {
   await Future<void>.value();
@@ -40,6 +41,7 @@ Future<void> wrongGuard(BuildContext c, State state) async {
 }
 void callback(BuildContext c) {
   Future<void>(() => use(c));
+  mock.Future(() => use(c));
 }
 `
 	dir := writeDiagsFixture(t, map[string]string{
@@ -48,6 +50,7 @@ void callback(BuildContext c) {
 		"flutter/lib/src/widgets/framework.dart": `abstract class BuildContext { bool get mounted; }
 abstract class State { bool get mounted; BuildContext get context; }
 `,
+		"mock.dart": "library dart.async; class Future { Future(void Function() run); }",
 		"test.dart": code,
 	})
 	var got bytes.Buffer
@@ -55,7 +58,7 @@ abstract class State { bool get mounted; BuildContext get context; }
 		t.Fatal(err)
 	}
 	out := got.String()
-	if strings.Count(out, "\tuse_build_context_synchronously_async_use\t") != 2 ||
+	if strings.Count(out, "\tuse_build_context_synchronously_async_use\t") != 3 ||
 		strings.Count(out, "\tuse_build_context_synchronously_wrong_mounted\t") != 1 {
 		t.Fatalf("want an unguarded use, wrong guard, and deferred callback only:\n%s", out)
 	}
