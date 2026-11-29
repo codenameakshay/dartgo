@@ -82,3 +82,25 @@ func TestCannotIgnoreDiagnostics(t *testing.T) {
 		t.Fatalf("expected two rejected ignores and both diagnostics, got:\n%s", output)
 	}
 }
+
+func TestDuplicatePartAfterNestedInclude(t *testing.T) {
+	sdk := dartSDK("")
+	if sdk == "" {
+		t.Skip("no Dart SDK")
+	}
+	dir := writeDiagsFixture(t, map[string]string{
+		"analysis_options.yaml": "analyzer:\n  enable-experiment: [enhanced-parts]\n",
+		"a.dart":                "part 'b.dart';\npart 'c.dart';\n",
+		"b.dart":                "part of 'a.dart';\npart 'c.dart';\n",
+		"c.dart":                "part of 'b.dart';\n",
+	})
+	var got bytes.Buffer
+	if err := runDiags(&got, "dump", dir, sdk, nil, false); err != nil {
+		t.Fatal(err)
+	}
+	output := got.String()
+	if !strings.Contains(output, "$ROOT/a.dart\t20\t8\tduplicate_part\tERROR\t") ||
+		strings.Contains(output, "\tpart_of_different_library\t") {
+		t.Fatalf("second include must see the part parsed through b.dart, got:\n%s", output)
+	}
+}
