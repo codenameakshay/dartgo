@@ -17,7 +17,34 @@ known differences.
 
 ## Numbers
 
-<!-- numbers -->
+Median wall-clock time on public Flutter projects, on a 4-vCPU Linux VM like a GitHub
+Actions runner, with Flutter 3.47.8. In every run, dartgo printed the same diagnostics and
+test results and exited with the same code as the stock command.
+
+| Project | flutter test | dartgo test | flutter analyze (cold / warm) | dartgo analyze | dart format | dartgo format |
+| --- | --- | --- | --- | --- | --- | --- |
+| [localsend](https://github.com/localsend/localsend) app | 20.2 s | **7.3 s** | 15.7 s / 12.4 s | **6.0 s** | 0.90 s | **0.39 s** |
+| [provider](https://github.com/rrousselGit/provider) | 12.0 s | **5.2 s** | 10.1 s / 9.5 s | **4.3 s** | 0.09 s | hands off |
+| [flutter_hooks](https://github.com/rrousselGit/flutter_hooks) | 28.1 s | **12.0 s** | 13.3 s / 11.5 s | **6.3 s** | 0.07 s | hands off |
+| [go_router](https://github.com/flutter/packages/tree/main/packages/go_router) | 32.5 s | **16.5 s** | 14.6 s / 1.9 s | hands off | 0.59 s | **0.25 s** |
+| [flutter_bloc](https://github.com/felangel/bloc) | 5.4 s | **2.9 s** | 8.3 s / 8.1 s | **5.7 s** | 0.04 s | hands off |
+| [wonderous](https://github.com/gskinnerTeam/flutter-wonderous-app) | no tests | | 17.7 s / 14.2 s | **6.6 s** | 0.31 s | **0.13 s** |
+| [gitjournal](https://github.com/GitJournal/gitjournal) | 59.2 s* | 77.4 s* | 13.0 s / 5.2 s | **5.9 s** | 0.30 s | hands off |
+| [flutter/gallery](https://github.com/flutter/gallery) | 10.8 s* | 25.0 s* | 13.5 s / 1.5 s | 12.4 s | 1.43 s | hands off |
+
+- **Test:** 1.8x to 2.8x faster.
+- **Analyze:** 1.1x to 2.7x faster than a cold `flutter analyze`, which is what CI sees
+  without a cached `~/.dartServer`. Against a warm `flutter analyze`, dartgo is about 2x
+  faster on small and medium projects, but slower on the largest ones (gitjournal,
+  gallery), where the analysis server reuses its cache. dartgo also needs more memory:
+  2 to 4.2 GiB on these projects.
+- **Format:** about 2.4x faster on code in the current style. Code in the pre-3.7 short
+  style is handed to `dart format`, which costs about 0.03 s.
+- \* These test suites do not compile on Flutter 3.47.8, with stock `flutter test` either.
+  dartgo compiles once and then hands off, so it costs more.
+
+[docs/benchmarks.md](docs/benchmarks.md) has the method, all the measurements and how to
+reproduce them.
 
 ## Install
 

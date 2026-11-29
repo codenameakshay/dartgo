@@ -1,0 +1,104 @@
+#!/usr/bin/env bash
+# Compare dartgo with the stock Flutter/Dart commands on one project.
+# usage: tool/bench-public.sh <label> <package dir>
+# Needs: dartgo and flutter on PATH, and GNU time at /usr/bin/time (Linux).
+# It deletes ~/.dartServer, the analysis server's cache, to time a cold flutter analyze.
+# The numbers in docs/benchmarks.md come from this script.
+# Appends one JSON line per measurement to $RESULTS (default results.jsonl) and keeps raw
+# outputs under out/<label>/.
+set -uo pipefail
+label=$1 dir=$(cd "$2" && pwd)
+results=${RESULTS:-$PWD/results.jsonl}
+out=$PWD/out/$label
+runs=${RUNS:-5}
+mkdir -p "$out"
+cd "$dir"
+
+# measure <name> <cmd...>: runs the command, prints "<seconds> <peak MB> <exit>".
+measure() {
+  local name=$1; shift
+  /usr/bin/time -f '%e %M' -o "$out/$name.time" timeout --signal=TERM --kill-after=15s "${COMMAND_TIMEOUT:-600}s" "$@" >"$out/$name.stdout" 2>"$out/$name.stderr"
+  local code=$?
+  read -r secs kb < <(tail -n 1 "$out/$name.time")
+  awk -v s="$secs" -v kb="$kb" -v c="$code" 'BEGIN {printf "%s %.3f %s\n", s, kb/1024, c}'
+}
+
+record() { # tool command run seconds mb exit
+  printf '{"project":"%s","tool":"%s","command":"%s","run":"%s","seconds":%s,"peak_mb":%s,"exit":%s}\n' \
+    "$label" "$1" "$2" "$3" "$4" "$5" "$6" >>"$results"
+}
+
+flutter pub get >"$out/pub-get.stdout" 2>"$out/pub-get.stderr" || { echo "$label: pub get failed" >&2; exit 1; }
+
+# --- format: check mode, the way CI runs it.
+for i in $(seq 0 "$runs"); do
+  read -r s m c < <(measure "format-dart-$i" dart format --output=none --set-exit-if-changed .)
+  [ "$i" -gt 0 ] && record dart format "$i" "$s" "$m" "$c"
+  read -r s m c < <(measure "format-dartgo-$i" dartgo format --output=none --set-exit-if-changed .)
+  [ "$i" -gt 0 ] && record dartgo format "$i" "$s" "$m" "$c"
+done
+# --- analyze: cold flutter (empty analyzer cache), warm flutter, dartgo.
+rm -rf ~/.dartServer
+read -r s m c < <(measure analyze-flutter-cold flutter analyze --no-pub)
+record flutter analyze cold "$s" "$m" "$c"
+for i in $(seq 1 "$runs"); do
+  read -r s m c < <(measure "analyze-flutter-$i" flutter analyze --no-pub)
+  record flutter analyze "$i" "$s" "$m" "$c"
+  read -r s m c < <(measure "analyze-dartgo-$i" dartgo analyze --no-pub)
+  record dartgo analyze "$i" "$s" "$m" "$c"
+done
+# --- test: only when the package has tests. Same -j for both.
+if [ -d test ] && find test -name '*_test.dart' -print -quit | grep -q .; then
+  j=${TEST_J:-$(( $(nproc) / 2 ))}
+  for i in $(seq 1 "${TEST_RUNS:-3}"); do
+    read -r s m c < <(measure "test-flutter-$i" flutter test --no-pub -j "$j" --file-reporter "json:$out/test-flutter-$i.json")
+    record flutter test "$i" "$s" "$m" "$c"
+    read -r s m c < <(measure "test-dartgo-$i" dartgo test --no-pub -j "$j" --file-reporter "json:$out/test-dartgo-$i.json")
+    record dartgo test "$i" "$s" "$m" "$c"
+  done
+fi
+
+# Compare every captured run, both streams and exit codes. Raw diffs retain
+# timing/progress/order differences; normalized test events are an extra check.
+python3 - "$out" "$label" "$results" <<'PYCOMPARE'
+import pathlib, sys, difflib, json
+out, label = pathlib.Path(sys.argv[1]), sys.argv[2]
+for f in sorted(out.glob('*-dartgo-*.stderr')):
+    for line in f.read_text(errors='replace').splitlines():
+        if 'handing' in line:
+            with (out.parent.parent/'handoffs.txt').open('a') as log:
+                log.write(f'{label} {f.name}: {line}\n')
+for command, stock in [('format','dart'),('analyze','flutter'),('test','flutter')]:
+    for f in sorted(out.glob(f'{command}-dartgo-*.stdout')):
+        run=f.stem.rsplit('-',1)[1]
+        for stream in ('stdout','stderr'):
+            a=out/f'{command}-{stock}-{run}.{stream}'
+            b=f.with_suffix('.'+stream)
+            delta=''.join(difflib.unified_diff(
+                a.read_text(errors='replace').splitlines(True),
+                b.read_text(errors='replace').splitlines(True),
+                fromfile=a.name,tofile=b.name))
+            dest=out/f'{command}-{run}.{stream}.diff'
+            dest.write_text(delta)
+            if delta:
+                with (out.parent.parent/'diffs.txt').open('a') as log:
+                    log.write(f'{label} {command} run {run}: {stream} differs (out/{label}/{dest.name})\n')
+rows=[json.loads(l) for l in pathlib.Path(sys.argv[3]).read_text().splitlines()]
+for r in rows:
+    if r['project']!=label or r['tool']!='dartgo': continue
+    other=next(x for x in rows if x['project']==label and x['command']==r['command'] and x['run']==r['run'] and x['tool']!='dartgo')
+    if r['exit']!=other['exit']:
+        with (out.parent.parent/'diffs.txt').open('a') as log:
+            log.write(f"{label} {r['command']} run {r['run']}: exit differs: stock={other['exit']} dartgo={r['exit']}\n")
+PYCOMPARE
+for i in $(seq 1 "${TEST_RUNS:-3}"); do
+  [ -f "$out/test-flutter-$i.json" ] && [ -f "$out/test-dartgo-$i.json" ] || continue
+  if dartgo test-normalize "$out/test-flutter-$i.json" >"$out/test-flutter-$i.norm" 2>"$out/test-flutter-$i.norm.stderr" &&
+     dartgo test-normalize "$out/test-dartgo-$i.json" >"$out/test-dartgo-$i.norm" 2>"$out/test-dartgo-$i.norm.stderr"; then
+    diff -u "$out/test-flutter-$i.norm" "$out/test-dartgo-$i.norm" >"$out/test-$i.diff" ||
+      echo "$label test run $i: normalized results differ (out/$label/test-$i.diff)" >>"$out/../../diffs.txt"
+  else
+    echo "$label test run $i: normalization failed; inspect raw reporter events" >>"$out/../../diffs.txt"
+  fi
+done
+echo "$label done"
