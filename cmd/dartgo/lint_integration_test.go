@@ -465,3 +465,8 @@ func TestNullAssertionInsideAwaitedArgument(t *testing.T) {
 	const src = "void accept<T>(T? value) {}\nFuture<void> f<T>(T? value) async { accept<T>(await value!); }\nvoid g<T>(T? value) { accept<T>(value!); }"
 	checkLintOffsets(t, "null_check_on_nullable_type_parameter", src, strings.LastIndex(src, "!"))
 }
+
+func TestCollectionMethodUsesDeclaredQueueLibraryName(t *testing.T) {
+	const src = "library dart.collection;\nclass Queue<T> { bool remove(Object? o) => false; }\nclass IntQueue extends Queue<int> {}\nvoid f(IntQueue q) { q.remove(1); q.remove('bad'); }"
+	checkLintOffsets(t, "collection_methods_unrelated_type", src, strings.Index(src, "'bad'"))
+}
