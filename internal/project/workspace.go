@@ -144,6 +144,19 @@ type WSPackage struct {
 	Parsed Pubspec
 }
 
+// InTestDirectory matches the SDK workspace package's test directory lookup.
+func InTestDirectory(root, packageName, path string) bool {
+	under := func(base string) bool {
+		for _, dir := range []string{"test", "integration_test", "test_driver", "testing"} {
+			if Within(filepath.Join(base, dir), path) {
+				return true
+			}
+		}
+		return false
+	}
+	return under(root) || packageName != "" && under(filepath.Join(root, ".dart_tool", "build", "generated", packageName))
+}
+
 // Workspace is a PackageConfigWorkspace (Pub true) or a BasicWorkspace.
 type Workspace struct {
 	Pub               bool
