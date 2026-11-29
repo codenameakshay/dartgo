@@ -93,9 +93,10 @@ func runResolved(w io.Writer, mode, target, sdk string, declared map[string]stri
 		return scrubText(path)
 	}
 	roots := project.Locate(root)
+	contexts := libgraph.NewContexts(roots, sdk, declared)
 	slices.SortFunc(roots, func(a, b *project.ContextRoot) int { return project.CompareDartStrings(a.Root, b.Root) })
 	for _, cr := range roots {
-		ctx := libgraph.NewContext(cr, sdk, declared)
+		ctx := contexts[cr]
 		var analyzed []string
 		for _, path := range cr.AnalyzedFiles() {
 			if !strings.HasSuffix(path, ".dart") || (only != "" && path != only) {
