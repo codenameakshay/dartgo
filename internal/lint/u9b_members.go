@@ -58,7 +58,9 @@ func init() {
 		}
 		if class := ancestor[*ast.ClassDeclaration](n); class != nil && class.DeclaredFragment() != nil {
 			e := class.DeclaredFragment().Element().(model.ClassElement)
-			if !e.Metadata().HasImmutable() {
+			if !e.Metadata().HasImmutable() && !slices.ContainsFunc(e.AllSupertypes(), func(t model.InterfaceType) bool {
+				return t.Element().Metadata().HasImmutable()
+			}) {
 				c.report(codeAvoidEqualsAndHashCodeOnMutableClasses, n.FirstTokenAfterCommentAndMetadata(), name)
 			}
 		}
