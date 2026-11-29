@@ -93,7 +93,7 @@ func (this *nullSafeApiVerifierObj) _checkTypes(node ASTExpressionImpl, memberNa
 	}
 	var argumentIsNull bool = argument == nil || this.f__typeSystem.IsNull(argumentType)
 	if argumentIsNull {
-		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, NullArgumentToNonNullType.WithArguments()(memberName, type_.GetDisplayString(true)).At(func() ArgumentImpl {
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, NullArgumentToNonNullType.WithArguments()(memberName, type_.GetDisplayString(false, true)).At(func() ArgumentImpl {
 			if _v293 := argument; _v293 != nil {
 				return _v293
 			}

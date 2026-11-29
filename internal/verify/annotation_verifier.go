@@ -5,6 +5,7 @@
 package verify
 
 import (
+	"github.com/codenameakshay/dartgo/internal/ast"
 	. "github.com/codenameakshay/dartgo/internal/model"
 )
 
@@ -197,17 +198,17 @@ func (this *annotationVerifierObj) _checkDeprecated(node ASTAnnotation) {
 		_s8 := element.DeprecationKind()
 		_ = _s8
 		switch {
-		case rtPtrEq("extend", _s8):
+		case rtPtrEq(_s8, "extend"):
 			this.self._checkDeprecatedExtend(node)
-		case rtPtrEq("implement", _s8):
+		case rtPtrEq(_s8, "implement"):
 			this.self._checkDeprecatedImplement(node)
-		case rtPtrEq("instantiate", _s8):
+		case rtPtrEq(_s8, "instantiate"):
 			this.self._checkDeprecatedInstantiate(node)
-		case rtPtrEq("mixin", _s8):
+		case rtPtrEq(_s8, "mixin"):
 			this.self._checkDeprecatedMixin(node)
-		case rtPtrEq("optional", _s8):
+		case rtPtrEq(_s8, "optional"):
 			this.self._checkDeprecatedOptional(node)
-		case rtPtrEq("subclass", _s8):
+		case rtPtrEq(_s8, "subclass"):
 			this.self._checkDeprecatedSubclass(node)
 		}
 	}

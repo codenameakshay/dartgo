@@ -261,7 +261,7 @@ func (this *duplicateDefinitionVerifierObj) CheckUnit(node CompilationUnitImpl) 
 		}
 	}
 	var currentLibraryFragment LibraryFragmentImpl = rtAsNil[LibraryFragmentImpl](node.DeclaredFragment())
-	for _, libraryFragment := range rtConvSlice[LibraryFragmentImpl, LibraryFragment](this.f__currentLibrary.Fragments()) {
+	for _, libraryFragment := range rtConvSlice[LibraryFragmentImpl, Fragment](this.f__currentLibrary.Fragments()) {
 		if libraryFragment == currentLibraryFragment {
 			break
 		}

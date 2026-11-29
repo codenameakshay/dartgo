@@ -288,7 +288,7 @@ func (this *memberDuplicateDefinitionVerifierObj) _checkClassStatic(fragment Ins
 
 func (this *memberDuplicateDefinitionVerifierObj) _checkConflictingConstructorAndStatic(interfaceFragment InterfaceFragmentImpl, staticScope *rtOrderedMap[string, _ScopeEntry]) {
 	for _, constructor := range rtConvSlice[ConstructorFragmentImpl, ConstructorFragment](interfaceFragment.Constructors()) {
-		var name string = constructor.Name()
+		var name string = (*constructor.Name())
 		if name == "new" {
 			continue
 		}
