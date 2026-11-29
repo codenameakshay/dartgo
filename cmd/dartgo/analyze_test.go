@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"errors"
 	"os"
 	"path/filepath"
 	"runtime"
@@ -9,6 +10,8 @@ import (
 	"testing"
 
 	"github.com/codenameakshay/dartgo/internal/formatcli"
+	"github.com/codenameakshay/dartgo/internal/libgraph"
+	"github.com/codenameakshay/dartgo/internal/link"
 	"github.com/codenameakshay/dartgo/internal/project"
 )
 
@@ -71,6 +74,47 @@ func TestAnalyzeHandsOffBeforeRequiredPubGet(t *testing.T) {
 	if code := runAnalyze(nil, &stdout, &stderr); code != 77 || stdout.Len() != 0 ||
 		stderr.String() != "dartgo analyze: handing off to flutter analyze: Flutter needs to run pub get\n" {
 		t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+	}
+}
+
+func TestAnalyzeFailureDoesNotPrintPartialOutput(t *testing.T) {
+	for _, kind := range []string{"discovery panic", "graph error", "missing result"} {
+		t.Run(kind, func(t *testing.T) {
+			args := []string{"--no-pub"}
+			mockAnalyzeFlutter(t, append([]string{"analyze"}, args...))
+			t.Chdir(t.TempDir())
+			for name, content := range map[string]string{
+				"analysis_options.yaml": "analyzer: {unknown-option: true}\n",
+				"main.dart":             "void main() {}\n",
+			} {
+				if err := os.WriteFile(name, []byte(content), 0644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if kind == "discovery panic" {
+				path := "dart/config/ide/flutter.json"
+				if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(path, nil, 0644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			orig := diagsGraph
+			t.Cleanup(func() { diagsGraph = orig })
+			diagsGraph = func(*link.Shared, *libgraph.Graph, []string) (map[string]*diagsFile, error) {
+				if kind == "graph error" {
+					return nil, errors.New("pipeline failed\nsecond line")
+				}
+				return nil, nil
+			}
+			var stdout, stderr bytes.Buffer
+			if code := runAnalyze(args, &stdout, &stderr); code != 77 || stdout.Len() != 0 ||
+				!strings.HasPrefix(stderr.String(), "dartgo analyze: handing off to flutter analyze: ") ||
+				strings.Count(stderr.String(), "\n") != 1 {
+				t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+			}
+		})
 	}
 }
 
