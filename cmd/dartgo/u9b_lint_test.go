@@ -161,6 +161,36 @@ func TestLintCommentReferencesUsesDartRegexpWhitespace(t *testing.T) {
 	})
 }
 
+func TestLintUnnecessaryUnawaitedUsesDeclaredLibraryName(t *testing.T) {
+	const source = `import 'meta.dart';
+void unawaited(Future<void> future) {}
+@awaitNotRequired
+Future<void> work() => Future.value();
+void f() { unawaited(work()); }
+`
+	for _, name := range []string{"dart.async", "unrelated"} {
+		t.Run(name, func(t *testing.T) {
+			sdk := dartSDK("")
+			if sdk == "" {
+				t.Skip("no Dart SDK")
+			}
+			root := writeDiagsFixture(t, map[string]string{
+				"analysis_options.yaml": "linter: {rules: [unnecessary_unawaited]}\n",
+				"lib/main.dart":         "library " + name + ";\n" + source,
+				"lib/meta.dart":         "library meta;\nconst awaitNotRequired = 0;\n",
+			})
+			var out bytes.Buffer
+			if err := runDiags(&out, "dump", root, sdk, nil, "unnecessary_unawaited"); err != nil {
+				t.Fatal(err)
+			}
+			got := strings.Contains(out.String(), "\tunnecessary_unawaited\t")
+			if want := name == "dart.async"; got != want {
+				t.Fatalf("found lint = %v, want %v:\n%s", got, want, &out)
+			}
+		})
+	}
+}
+
 func TestAnalyzeAllU9bOptionsSupported(t *testing.T) {
 	names := lintUnitRuleNames(t, "lint_u9b")
 	if len(names) != 131 {

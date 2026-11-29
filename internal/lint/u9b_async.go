@@ -87,7 +87,7 @@ func init() {
 	}
 	defineNode(codeUnnecessaryUnawaited, func(c *context, n *ast.MethodInvocation) {
 		args := n.ArgumentList().Arguments()
-		if n.Target() == nil && args.Len() == 1 && elementIs(n.MethodName().Element(), "unawaited", "dart:async") {
+		if n.Target() == nil && args.Len() == 1 && elementInNamedLibrary(n.MethodName().Element(), "unawaited", "dart.async") {
 			e := futureExpressionElement(args.First().ArgumentExpression().UnParenthesized())
 			if hasAwaitNotRequired(e) {
 				c.report(codeUnnecessaryUnawaited, n.MethodName())
