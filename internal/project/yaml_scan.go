@@ -79,7 +79,11 @@ func (e *yamlSyntaxError) Error() string {
 }
 
 func (p yposition) fail(msg string) {
-	p.failMessage(strings.ToUpper(msg[:1]) + msg[1:] + ".")
+	p.failThrough(p.offset, msg)
+}
+
+func (p yposition) failThrough(end int, msg string) {
+	panic(yamlError{&yamlSyntaxError{p, end, strings.ToUpper(msg[:1]) + msg[1:] + "."}})
 }
 
 func (p yposition) failMessage(msg string) {
@@ -513,7 +517,7 @@ func (s *yscanner) fetchNextToken() {
 
 func (s *yscanner) addToken(t ytoken) {
 	t.start = s.tokenStart
-	if t.typ != tScalar || t.style != stylePlain {
+	if (t.typ != tScalar || t.style != stylePlain) && t.typ != tVersionDirective && t.typ != tTagDirective {
 		t.end = s.pos
 	}
 	s.tokens = append(s.tokens, t)
@@ -731,10 +735,11 @@ func (s *yscanner) scanDirective() (ytoken, bool) {
 		}
 		return ytoken{}, false
 	}
+	t.end = s.pos
 	s.skipBlanks()
 	s.skipComment()
 	if !s.isBreakOrEnd() {
-		s.tokenStart.fail("expected comment or line break after directive")
+		s.tokenStart.failThrough(s.pos, "expected comment or line break after directive")
 	}
 	s.skipLine()
 	return t, true
@@ -878,13 +883,13 @@ func (s *yscanner) scanBlockScalar(literal bool) ytoken {
 		s.readCodePoint()
 		if s.isDigit() {
 			if s.peek() == '0' {
-				s.tokenStart.fail("0 may not be used as an indentation indicator")
+				s.tokenStart.failThrough(s.pos, "0 may not be used as an indentation indicator")
 			}
 			increment = s.readChar() - '0'
 		}
 	} else if s.isDigit() {
 		if s.peek() == '0' {
-			s.tokenStart.fail("0 may not be used as an indentation indicator")
+			s.tokenStart.failThrough(s.pos, "0 may not be used as an indentation indicator")
 		}
 		increment = s.readChar() - '0'
 		if c := s.peek(); c == '+' || c == '-' {
@@ -1103,7 +1108,11 @@ func (s *yscanner) scanEscape(buf []uint16) []uint16 {
 	value := 0
 	for range codeLength {
 		if !s.isHex() {
-			start.fail(fmt.Sprintf("expected %d-digit hexidecimal number", codeLength))
+			end := s.pos
+			if !s.done() {
+				end++
+			}
+			start.failThrough(end, fmt.Sprintf("expected %d-digit hexidecimal number", codeLength))
 		}
 		d := s.readChar()
 		switch {
@@ -1117,7 +1126,7 @@ func (s *yscanner) scanEscape(buf []uint16) []uint16 {
 		value = value<<4 + d
 	}
 	if (value >= 0xD800 && value <= 0xDFFF) || value > 0x10FFFF {
-		start.fail("invalid Unicode character escape code")
+		start.failThrough(s.pos, "invalid Unicode character escape code")
 	}
 	return utf16.AppendRune(buf, rune(value))
 }
