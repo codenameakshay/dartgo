@@ -24,7 +24,8 @@ for package do
       (cd "$package" && "$heavy" env GOMAXPROCS="$cores" "$bin" analyze --no-pub) > "$got/analyze.out.raw" 2> "$got/analyze.err.raw" || analyze_rc=$?
       printf '%s\n' "$hash_rc" "$analyze_rc" > "$got/exit"
       for stream in out err; do
-        sed -E 's/ \(ran in [0-9.]+s\)$/ (ran in Xs)/' "$got/analyze.$stream.raw" > "$got/analyze.$stream"
+        sed -E '/^(No issues found!|[0-9]+ issues? found\.) \(ran in [0-9.]+s\)$/s/\(ran in [0-9.]+s\)/(ran in Xs)/' \
+          "$got/analyze.$stream.raw" > "$got/analyze.$stream"
       done
       if [ ! -d "$ref" ] && [ "$hash_rc" -eq 0 ] && [ "$analyze_rc" -le 1 ]; then
         mkdir "$ref"
