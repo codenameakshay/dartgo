@@ -216,6 +216,14 @@ void f(local, sdk) {
 `, "(local)")
 }
 
+func TestLintNoAdjacentStringsChecksIfElementValueNotScrutinee(t *testing.T) {
+	checkU9bLintSpans(t, "no_adjacent_strings_in_list", `final values = [
+  if ('a' 'b' case String()) 'value',
+  if (true) 'c' 'd',
+];
+`, "'c' 'd'")
+}
+
 func TestLintAvoidCatchesWithoutOnClausesDistinguishesCompleterImplementers(t *testing.T) {
 	for _, tc := range []struct {
 		name, typ string
