@@ -10,6 +10,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	"github.com/codenameakshay/dartgo/internal/libanalyzer"
 	. "github.com/codenameakshay/dartgo/internal/model"
+	"github.com/codenameakshay/dartgo/internal/project"
 )
 
 // The verifiers' steps in LibraryAnalyzer._computeDiagnostics (see doc.go).
@@ -262,12 +263,7 @@ func (p *pubPackage) SourceIsInPublicApi(source Source) bool {
 }
 
 func (p *pubPackage) isInTestDirectory(path string) bool {
-	for _, d := range []string{"test", "integration_test", "test_driver", "testing"} {
-		if under(filepath.Join(p.root, d), path) {
-			return true
-		}
-	}
-	return false
+	return project.InTestDirectory(p.root, p.name, path)
 }
 
 // workspacePackage is the file's package, nil (an untyped nil interface) without one.
