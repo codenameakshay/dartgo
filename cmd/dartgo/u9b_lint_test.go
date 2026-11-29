@@ -224,6 +224,24 @@ func TestLintNoAdjacentStringsChecksIfElementValueNotScrutinee(t *testing.T) {
 `, "'c' 'd'")
 }
 
+func TestLintNonobviousTypesRequiresACollectionTypeCandidate(t *testing.T) {
+	const source = `class Values extends Iterable<int> {
+  Iterator<int> get iterator => throw UnimplementedError();
+}
+void f(int? value, Map<String, int> entries, Values values, bool condition, Object object) {
+  final onlyNullAware = [?value];
+  final onlyMapSpread = {...entries};
+  final listSpread = [...values];
+  final listIf = [if (condition) object else 1];
+}
+`
+	checkU9bLintSpans(t, "specify_nonobvious_local_variable_types", source,
+		"final onlyNullAware = [?value]", "final onlyMapSpread = {...entries}")
+	checkU9bLintSpans(t, "specify_nonobvious_property_types", `final int? value = 1;
+final onlyNullAware = [?(value as int?)];
+`, "final onlyNullAware = [?(value as int?)]")
+}
+
 func TestLintAvoidCatchesWithoutOnClausesDistinguishesCompleterImplementers(t *testing.T) {
 	for _, tc := range []struct {
 		name, typ string

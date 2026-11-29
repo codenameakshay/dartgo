@@ -240,9 +240,9 @@ func checkObviousList(c *context, n *ast.VariableDeclarationList, code *diagnost
 func obviousType(c *context, e ast.Expression) bool {
 	switch e := e.(type) {
 	case *ast.ListLiteral:
-		return e.TypeArguments() != nil || obviousCollection(c, e.Elements().Slice(), e.StaticType(), false)
+		return e.TypeArguments() != nil || obviousCollection(c, e.Elements().Slice(), e.StaticType())
 	case *ast.SetOrMapLiteral:
-		return e.TypeArguments() != nil || obviousCollection(c, e.Elements().Slice(), e.StaticType(), e.IsMap())
+		return e.TypeArguments() != nil || obviousCollection(c, e.Elements().Slice(), e.StaticType())
 	case *ast.RecordLiteral:
 		for _, field := range e.Fields().Slice() {
 			if _, named := field.(*ast.RecordLiteralNamedField); named || !obviousType(c, field.FieldExpression()) {
@@ -295,31 +295,71 @@ func obviousType(c *context, e ast.Expression) bool {
 	return false
 }
 
-func obviousCollection(c *context, elements []ast.CollectionElement, t model.DartType, isMap bool) bool {
-	a, b := typeArgument(t, 0), typeArgument(t, 1)
-	if len(elements) == 0 || a == nil {
-		return false
-	}
-	var matches func(ast.CollectionElement) bool
-	matches = func(e ast.CollectionElement) bool {
-		switch e := e.(type) {
-		case ast.Expression:
-			return !isMap && obviousType(c, e) && a.Equal(e.StaticType())
-		case *ast.MapLiteralEntry:
-			return isMap && b != nil && obviousType(c, e.Key()) && obviousType(c, e.Value()) && a.Equal(e.Key().StaticType()) && b.Equal(e.Value().StaticType())
-		case *ast.IfElement:
-			return matches(e.ThenElement()) && (e.ElseElement() == nil || matches(e.ElseElement()))
-		case *ast.SpreadElement:
-			return obviousType(c, e.Expression()) && (isMap || a.Equal(typeArgument(e.Expression().StaticType(), 0)))
-		case *ast.NullAwareElement:
-			return obviousType(c, e.Value())
+func obviousCollection(c *context, elements []ast.CollectionElement, t model.DartType) bool {
+	var candidate, key, value model.DartType
+	merge := func(current *model.DartType, next model.DartType) bool {
+		if *current == nil {
+			*current = next
+			return true
 		}
-		return false
+		return next == nil || (*current).Equal(next)
 	}
 	for _, e := range elements {
-		if !matches(e) {
+		if next, ok := obviousCollectionElement(c, e); !ok || !merge(&candidate, next) {
+			return false
+		}
+		if entry, ok := e.(*ast.MapLiteralEntry); ok &&
+			(!merge(&key, entry.Key().StaticType()) || !merge(&value, entry.Value().StaticType())) {
 			return false
 		}
 	}
-	return true
+	if candidate != nil {
+		return candidate.Equal(typeArgument(obviousInterface(t, model.DartType.IsDartCoreIterable), 0))
+	}
+	if key != nil && value != nil {
+		m := obviousInterface(t, model.DartType.IsDartCoreMap)
+		return key.Equal(typeArgument(m, 0)) && value.Equal(typeArgument(m, 1))
+	}
+	return false
+}
+
+func obviousCollectionElement(c *context, e ast.CollectionElement) (model.DartType, bool) {
+	switch e := e.(type) {
+	case ast.Expression:
+		return e.StaticType(), obviousType(c, e)
+	case *ast.MapLiteralEntry:
+		return nil, obviousType(c, e.Key()) && obviousType(c, e.Value())
+	case *ast.IfElement:
+		candidate, ok := obviousCollectionElement(c, e.ThenElement())
+		if ok && e.ElseElement() != nil {
+			_, ok = obviousCollectionElement(c, e.ElseElement())
+		}
+		return candidate, ok
+	case *ast.SpreadElement:
+		return typeArgument(obviousInterface(e.Expression().StaticType(), model.DartType.IsDartCoreIterable), 0), obviousType(c, e.Expression())
+	case *ast.NullAwareElement:
+		return nil, obviousType(c, e.Value())
+	}
+	return nil, false
+}
+
+func obviousInterface(t model.DartType, matches func(model.DartType) bool) model.InterfaceType {
+	it, ok := t.(model.InterfaceType)
+	if !ok {
+		return nil
+	}
+	var found model.InterfaceType
+	if matches(it) {
+		found = it
+	}
+	for _, super := range it.AllSupertypes() {
+		if matches(super) {
+			if found == nil {
+				found = super
+			} else if found.Element() != super.Element() {
+				return nil
+			}
+		}
+	}
+	return found
 }
