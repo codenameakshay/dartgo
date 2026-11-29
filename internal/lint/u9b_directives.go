@@ -55,16 +55,22 @@ func init() {
 	define(codePackagePrefixedLibraryNames.Name, func(*registry) {})
 	defineNode(codePreferRelativeImports, func(c *context, n *ast.ImportDirective) {
 		pkg, ok := lintLibPackage(c)
-		if !ok || n.LibraryImport() == nil {
+		if !ok {
 			return
 		}
-		if imp, ok := n.LibraryImport().Uri().(model.DirectiveUriWithSource); ok {
-			uri, err := project.ParseURI(imp.RelativeUriString())
-			name, _, _ := strings.Cut(uri.Path, "/")
-			if err == nil && uri.Scheme == "package" && name == pkg.Name &&
-				strings.HasPrefix(imp.Source().FullName(), pkg.Root+string(filepath.Separator)) {
-				c.report(codePreferRelativeImports, n.Uri())
+		var uri project.URI
+		var path string
+		if linked := n.LibraryImport(); linked != nil {
+			if imp, ok := linked.Uri().(model.DirectiveUriWithSource); ok {
+				uri, _ = project.ParseURI(imp.RelativeUriString())
+				path = imp.Source().FullName()
 			}
+		} else if imp := orphanPartImport(c, n); imp != nil && imp.Kind == libgraph.WithFile {
+			uri, path = imp.Relative, imp.File.Path
+		}
+		name, _, _ := strings.Cut(uri.Path, "/")
+		if uri.Scheme == "package" && name == pkg.Name && strings.HasPrefix(path, pkg.Root+string(filepath.Separator)) {
+			c.report(codePreferRelativeImports, n.Uri())
 		}
 	})
 	define(codeSimpleDirectivePaths.Name, func(r *registry) {
@@ -96,6 +102,18 @@ func init() {
 		on(r, func(c *context, n *ast.PartDirective) { check(c, n.Uri()) })
 		on(r, func(c *context, n *ast.PartOfDirective) { check(c, n.Uri()) })
 	})
+}
+
+func orphanPartImport(c *context, n *ast.ImportDirective) *libgraph.DirURI {
+	file := c.file.State
+	if c.library.Element == nil && file != nil && file.IsPart() {
+		for _, imp := range file.Imports {
+			if imp.Offset == n.ImportKeyword().Offset {
+				return &imp.Primary
+			}
+		}
+	}
+	return nil
 }
 
 func checkOrphanPartConfiguration(c *context, n *ast.Configuration) {
