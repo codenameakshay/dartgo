@@ -18,15 +18,8 @@ func init() {
 			return
 		}
 		owner := n.DeclaredFragment().Element().(model.ClassElement)
-		isDiagnostic := owner.DisplayName() == "Diagnosticable"
-		for _, t := range owner.AllSupertypes() {
-			if t.Element().DisplayName() == "Diagnosticable" {
-				isDiagnostic = true
-				break
-			}
-		}
 		body, ok := n.Body().(*ast.BlockClassBody)
-		if !isDiagnostic || !ok {
+		if !ok || !implementsInterface(owner.ThisType(), "Diagnosticable", "") {
 			return
 		}
 		var properties []*scanner.Token

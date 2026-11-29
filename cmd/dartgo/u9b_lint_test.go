@@ -129,6 +129,20 @@ void f(`+tc.typ+` completer) {
 	}
 }
 
+func TestLintDiagnosticDescribeAllPropertiesRequiresUnnamedDiagnosticable(t *testing.T) {
+	const source = `abstract class Diagnosticable {}
+class Widget extends Diagnosticable {
+  int get count => 1;
+}
+`
+	t.Run("unnamed", func(t *testing.T) {
+		checkU9bLintSpans(t, "diagnostic_describe_all_properties", source, "count")
+	})
+	t.Run("named", func(t *testing.T) {
+		checkU9bLintSpans(t, "diagnostic_describe_all_properties", "library unrelated;\n"+source)
+	})
+}
+
 func TestAnalyzeAllU9bOptionsSupported(t *testing.T) {
 	names := lintUnitRuleNames(t, "lint_u9b")
 	if len(names) != 131 {
