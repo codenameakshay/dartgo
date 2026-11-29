@@ -67,3 +67,18 @@ func TestDoubleStringMatchesDart(t *testing.T) {
 		}
 	}
 }
+
+func TestDartDoubleOrderAndZeroHash(t *testing.T) {
+	negativeZero := math.Copysign(0, -1)
+	keys := rtNewHashMap[float64, string]()
+	keys.Put(negativeZero, "zero")
+	if got, ok := keys.Get(0), keys.Has(0); !ok || got != "zero" {
+		t.Errorf("lookup of equal positive zero = %q, %t", got, ok)
+	}
+	values := []float64{math.NaN(), 0, negativeZero, 1, -1}
+	rtSort(values, nil)
+	if values[0] != -1 || !math.Signbit(values[1]) || values[1] != 0 ||
+		math.Signbit(values[2]) || values[2] != 0 || values[3] != 1 || !math.IsNaN(values[4]) {
+		t.Errorf("Dart double order: got %v, want [-1 -0 0 1 NaN]", values)
+	}
+}
