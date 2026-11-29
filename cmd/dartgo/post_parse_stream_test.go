@@ -94,9 +94,16 @@ func checkParserCorpus(t *testing.T, mode string, goDump func([]byte, map[string
 		t.Fatal(err)
 	}
 	oracle := filepath.Join(cwd, "..", "..", "oracle")
+	if _, err := os.Stat(filepath.Join(oracle, ".dart_tool", "package_config.json")); os.IsNotExist(err) {
+		t.Skip("Dart oracle dependencies are unavailable; run dart pub get in", oracle)
+	} else if err != nil {
+		t.Fatal(err)
+	}
 	for _, root := range []string{"pkg/front_end/parser_testcases", "tests/language"} {
 		root := filepath.Join(sdk, root)
-		if _, err := os.Stat(root); err != nil {
+		if _, err := os.Stat(root); os.IsNotExist(err) {
+			t.Skip("Dart SDK corpus is unavailable:", root)
+		} else if err != nil {
 			t.Fatalf("required SDK corpus is unavailable: %s: %v", root, err)
 		}
 		cmd := exec.Command(dart, "--packages=.dart_tool/package_config.json", "bin/parse.dart", mode+"-hash", root)

@@ -18,6 +18,14 @@ jobs:
         with:
           go-version-file: go.mod
       - run: make dist VERSION="$GITHUB_REF_NAME"
-      - run: gh release create "$GITHUB_REF_NAME" dist/* --title "dartgo $GITHUB_REF_NAME" --notes-file docs/release-notes.md --verify-tag
+      # A release made by hand for this tag (for example a published draft) gets the
+      # archives; otherwise the workflow creates it.
+      - run: |
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* --title "dartgo $GITHUB_REF_NAME" --notes-file docs/release-notes.md --verify-tag
+          fi
         env:
           GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
