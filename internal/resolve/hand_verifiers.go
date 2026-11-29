@@ -53,6 +53,10 @@ func (v *breakDoStatementVisitor) VisitBreakStatement(node *ast.BreakStatement) 
 	}
 }
 
+func (v *breakDoStatementVisitor) VisitNode(node ast.Node) {
+	node.VisitChildren(v)
+}
+
 // DoStatementExtension_hasBreakStatement is DoStatementExtension.hasBreakStatement.
 func DoStatementExtension_hasBreakStatement(node *ast.DoStatement) bool {
 	v := &breakDoStatementVisitor{doStatement: node}
