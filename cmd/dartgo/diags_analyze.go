@@ -3,6 +3,7 @@ package main
 import (
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"slices"
 
@@ -50,7 +51,9 @@ func (d diagsOptions) Warning() bool                     { return true }
 func (d diagsOptions) UnignorableNames() map[string]bool { return d.o.UnignorableNames }
 
 func init() {
-	diagsGraph = func(shared *link.Shared, g *libgraph.Graph, analyzed []string) (map[string]*diagsFile, error) {
+	diagsGraph = func(shared *link.Shared, g *libgraph.Graph, analyzed []string, timing io.Writer) (map[string]*diagsFile, error) {
+		root := g.Ctx.Root.Root
+		loaded := diagsPhase(timing, "load", root)
 		g.Discover(analyzed)
 		var libs []*libgraph.File
 		seen := map[*libgraph.File]bool{}
@@ -69,10 +72,14 @@ func init() {
 		}
 		slices.SortFunc(roots, func(a, b *libgraph.File) int { return project.CompareDartStrings(a.Path, b.Path) })
 		g.ComputeCycles(roots)
+		loaded()
+		linked := diagsPhase(timing, "link", root)
 		res, err := linkContext(shared, g, link.ParseFunc(elementsParse(true)))
+		linked()
 		if err != nil {
 			return nil, err
 		}
+		defer diagsPhase(timing, "analysis", root)()
 		out := map[string]*diagsFile{}
 		var failures []error
 		for _, lib := range libs {
