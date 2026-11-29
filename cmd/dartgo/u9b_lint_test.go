@@ -106,6 +106,29 @@ void f(File file, Other other) {
 `, "file.lastModified()")
 }
 
+func TestLintAvoidCatchesWithoutOnClausesDistinguishesCompleterImplementers(t *testing.T) {
+	for _, tc := range []struct {
+		name, typ string
+		spans     []string
+	}{
+		{"interface implementation", "Custom", []string{"catch"}},
+		{"SDK completer", "Completer<void>", nil},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			checkU9bLintSpans(t, "avoid_catches_without_on_clauses", `import 'dart:async';
+abstract class Custom implements Completer<void> {}
+void f(`+tc.typ+` completer) {
+  try {
+    throw StateError('test');
+  } catch (error) {
+    completer.completeError(error);
+  }
+}
+`, tc.spans...)
+		})
+	}
+}
+
 func TestAnalyzeAllU9bOptionsSupported(t *testing.T) {
 	names := lintUnitRuleNames(t, "lint_u9b")
 	if len(names) != 131 {
