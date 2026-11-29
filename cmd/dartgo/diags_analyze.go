@@ -47,7 +47,7 @@ func (d diagsOptions) StrictCasts() bool                 { return d.o.StrictCast
 func (d diagsOptions) StrictInference() bool             { return d.o.StrictInference }
 func (d diagsOptions) StrictRawTypes() bool              { return d.o.StrictRawTypes }
 func (d diagsOptions) Warning() bool                     { return true }
-func (d diagsOptions) UnignorableNames() map[string]bool { return nil }
+func (d diagsOptions) UnignorableNames() map[string]bool { return d.o.UnignorableNames }
 
 func init() {
 	diagsGraph = func(shared *link.Shared, g *libgraph.Graph, analyzed []string) (map[string]*diagsFile, error) {
