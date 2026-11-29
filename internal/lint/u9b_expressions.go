@@ -110,7 +110,9 @@ func init() {
 	})
 	defineNode(codePreferIntLiterals, func(c *context, n *ast.DoubleLiteral) {
 		v := n.Value()
-		if math.IsInf(v, 0) || v != math.Trunc(v) {
+		// Dart's truncate saturates at MaxInt64. Dart compares the result
+		// with the original double using the rounded double boundary.
+		if v > float64(math.MaxInt64) || v != math.Trunc(v) {
 			return
 		}
 		expr := ast.Expression(n)
