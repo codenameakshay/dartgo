@@ -196,6 +196,42 @@ func TestPubGetNeeded(t *testing.T) {
 	}
 }
 
+func TestPubGetNeededOnInvalidCacheMetadata(t *testing.T) {
+	for _, tc := range []struct{ config, ref string }{
+		{`null`, ""},
+		{`{"generator":"melos","packages":[]}`, "{"},
+	} {
+		root := t.TempDir()
+		for path, content := range map[string]string{
+			".dart_tool/package_config.json":    tc.config,
+			".dart_tool/pub/workspace_ref.json": tc.ref,
+			".dart_tool/version":                "3.47.8",
+			"pubspec.lock":                      "",
+			"pubspec.yaml":                      "name: x\n",
+		} {
+			if path == ".dart_tool/pub/workspace_ref.json" && content == "" {
+				continue
+			}
+			file := filepath.Join(root, path)
+			if err := os.MkdirAll(filepath.Dir(file), 0755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(file, []byte(content), 0644); err != nil {
+				t.Fatal(err)
+			}
+			if path == "pubspec.yaml" {
+				old := time.Now().Add(-time.Hour)
+				if err := os.Chtimes(file, old, old); err != nil {
+					t.Fatal(err)
+				}
+			}
+		}
+		if !PubGetNeeded(root, "3.47.8") {
+			t.Fatalf("cannot skip Flutter prep with config %q, ref %q", tc.config, tc.ref)
+		}
+	}
+}
+
 func TestPubspecAssetPaths(t *testing.T) {
 	got := pubspecAssetPaths(`name: x
 dependencies:

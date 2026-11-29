@@ -20,23 +20,31 @@ func pubGetNeeded(root, frameworkVersion string) bool {
 		var ref struct {
 			WorkspaceRoot string `json:"workspaceRoot"`
 		}
+		if !json.Valid(b) {
+			return true
+		}
 		if json.Unmarshal(b, &ref) == nil && ref.WorkspaceRoot != "" {
 			config = filepath.Join(refDir, ref.WorkspaceRoot)
 		}
+	} else if !os.IsNotExist(err) {
+		return true
 	}
 	cst, err := os.Stat(config)
 	if err != nil || !cst.Mode().IsRegular() {
 		return true
 	}
-	if b, err := os.ReadFile(config); err == nil {
-		var c map[string]json.RawMessage
-		if json.Unmarshal(b, &c) == nil {
-			if value, ok := c["generator"]; ok && string(value) != `"pub"` {
-				var generator string
-				if json.Unmarshal(value, &generator) != nil || generator != "pub" {
-					return false
-				}
-			}
+	b, err := os.ReadFile(config)
+	if err != nil {
+		return true
+	}
+	var c map[string]json.RawMessage
+	if json.Unmarshal(b, &c) != nil || c == nil {
+		return true
+	}
+	if value, ok := c["generator"]; ok {
+		var generator string
+		if json.Unmarshal(value, &generator) != nil || generator != "pub" {
+			return false
 		}
 	}
 	workspaceRoot := filepath.Dir(filepath.Dir(config))
