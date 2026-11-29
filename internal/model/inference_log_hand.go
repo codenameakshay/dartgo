@@ -21,8 +21,14 @@ type inferenceLogWriterIface interface {
 
 func InferenceLogWriter() inferenceLogWriterIface { return nil }
 
-// _reportInferenceFailure needs the syntax tree (parents of the error entity); the diagnostic is not reported yet.
+// ReportInferenceFailure is GenericInferrer._reportInferenceFailure, which needs
+// the syntax tree; internal/resolve sets it.
+var ReportInferenceFailure func(reporter DiagnosticReporter, errorEntity SyntacticEntity, genericMetadataIsEnabled bool)
+
 func (this *genericInferrerObj) _reportInferenceFailure(diagnosticReporter DiagnosticReporter, errorEntity SyntacticEntity, genericMetadataIsEnabled bool) {
+	if ReportInferenceFailure != nil && diagnosticReporter != nil && errorEntity != nil {
+		ReportInferenceFailure(diagnosticReporter, errorEntity, genericMetadataIsEnabled)
+	}
 }
 
 func Max[T int | float64](a, b T) T {

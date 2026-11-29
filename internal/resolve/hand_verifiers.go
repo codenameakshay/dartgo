@@ -90,3 +90,70 @@ func CheckForTypeParameterBoundRecursion(reporter DiagnosticReporter, list *ast.
 		}
 	}
 }
+
+func init() { ReportInferenceFailure = reportInferenceFailure }
+
+// reportInferenceFailure is GenericInferrer._reportInferenceFailure (strict-inference).
+func reportInferenceFailure(reporter DiagnosticReporter, errorEntity SyntacticEntity, genericMetadataIsEnabled bool) {
+	if n, ok := errorEntity.(ast.Node); ok && n.Parent() != nil {
+		if _, ok := n.Parent().(ast.InvocationExpression); ok {
+			if _, ok := n.Parent().Parent().(*ast.AsExpression); ok {
+				return
+			}
+		}
+	}
+	switch e := errorEntity.(type) {
+	case *ast.ConstructorName:
+		if it, ok := e.Type().Type().(InterfaceType); ok && it.Element().Metadata().HasOptionalTypeArgs() {
+			return
+		}
+		name := namedTypeQualifiedName(e.Type())
+		if e.Name() != nil {
+			name = namedTypeQualifiedName(e.Type()) + "." + e.Name().Name()
+		}
+		reporter.Report(InferenceFailureOnInstanceCreation.WithArguments()(name).At(e))
+	case *ast.Annotation:
+		if !genericMetadataIsEnabled {
+			return
+		}
+		named, _ := e.Name().(interface{ Element() Element })
+		if named == nil {
+			return
+		}
+		if el := named.Element(); el != nil && !el.Metadata().HasOptionalTypeArgs() {
+			name := e.Name().Name()
+			if e.ConstructorName() != nil {
+				name += "." + e.ConstructorName().Name()
+			}
+			reporter.Report(InferenceFailureOnInstanceCreation.WithArguments()(name).At(e))
+		}
+	case *ast.SimpleIdentifier:
+		el := e.Element()
+		if el == nil {
+			return
+		}
+		if v, ok := el.(VariableElement); ok {
+			t := v.Type()
+			if it, ok := t.(InterfaceType); ok && it.Element().Metadata().HasOptionalTypeArgs() {
+				return
+			}
+			if a := t.Alias(); a != nil && a.Element().Metadata().HasOptionalTypeArgs() {
+				return
+			}
+		}
+		if !el.Metadata().HasOptionalTypeArgs() {
+			reporter.Report(InferenceFailureOnFunctionInvocation.WithArguments()(e.Name()).At(e))
+		}
+	case ast.Expression:
+		if t := e.StaticType(); t != nil {
+			reporter.Report(InferenceFailureOnGenericInvocation.WithArguments()(t.GetDisplayString(false, true)).At(e))
+		}
+	}
+}
+
+func namedTypeQualifiedName(t *ast.NamedType) string {
+	if p := t.ImportPrefix(); p != nil {
+		return p.Name().Lexeme() + "." + t.Name().Lexeme()
+	}
+	return t.Name().Lexeme()
+}
