@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestDiagsSweepDoesNotCacheOracleFailure(t *testing.T) {
@@ -58,5 +59,42 @@ func TestLintSweepInputs(t *testing.T) {
 	out, err := cmd.CombinedOutput()
 	if err != nil || string(out) != "testdata/fixtures/linter-rules/prefer_iterable_whereType__test_closure\n" {
 		t.Fatalf("selected %q: %v", out, err)
+	}
+}
+
+func TestLintSweepOracleFreshness(t *testing.T) {
+	dir := writeDiagsFixture(t, map[string]string{
+		"case/lib/test.dart": "", "case/fixture.json": "{}",
+		"case/.dart_tool/package_config.json": "{}", "case/analysis_options.yaml": "",
+		"testdata/fixtures/_packages/meta/lib/meta.dart": "", "expected.txt": "",
+	})
+	helper, err := filepath.Abs("../../tool/lint-fixtures.sh")
+	if err != nil {
+		t.Fatal(err)
+	}
+	changeTime := func(t *testing.T, path string, ts time.Time) {
+		t.Helper()
+		if err := os.Chtimes(filepath.Join(dir, path), ts, ts); err != nil {
+			t.Fatal(err)
+		}
+	}
+	cache := time.Now().Add(time.Hour)
+	changeTime(t, "expected.txt", cache)
+	check := func(t *testing.T, want bool) {
+		t.Helper()
+		cmd := exec.Command("sh", "-c", `. "$1"; if lint_oracle_stale case expected.txt; then echo stale; else echo fresh; fi`, "sh", helper)
+		cmd.Dir = dir
+		out, err := cmd.CombinedOutput()
+		if err != nil || (string(out) == "stale\n") != want {
+			t.Fatalf("stale=%t, got %q: %v", want, out, err)
+		}
+	}
+	check(t, false)
+	for _, path := range []string{"case/lib/test.dart", "case/analysis_options.yaml", "case/.dart_tool/package_config.json", "case/lib", "testdata/fixtures/_packages/meta/lib/meta.dart"} {
+		t.Run(path, func(t *testing.T) {
+			changeTime(t, path, cache.Add(time.Minute))
+			defer changeTime(t, path, cache.Add(-time.Minute))
+			check(t, true)
+		})
 	}
 }

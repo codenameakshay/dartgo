@@ -38,7 +38,7 @@ while read -r rule || [ -n "$rule" ]; do
     total=$((total + 1))
     name=${dir##*/}
     want=out/lint-sweep/oracle/$name.txt
-    if [ ! -f "$want" ] || [ "$dir/fixture.json" -nt "$want" ]; then
+    if lint_oracle_stale "$dir" "$want"; then
       if ! "$oracle" dump "$dir" --sdk="$DARTGO_SDK" --only="$rule" > "$scratch/oracle.txt" 2>"$scratch/$name.oracle.err"; then
         echo "$name oracle failed: $scratch/$name.oracle.err" >> "$failures"
         continue
