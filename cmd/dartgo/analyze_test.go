@@ -9,6 +9,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	"github.com/codenameakshay/dartgo/internal/formatcli"
 	"github.com/codenameakshay/dartgo/internal/libgraph"
 	"github.com/codenameakshay/dartgo/internal/link"
@@ -175,6 +176,51 @@ func TestAnalyzeFailureDoesNotPrintPartialOutput(t *testing.T) {
 				t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
 			}
 		})
+	}
+}
+
+func TestAnalyzeRelativePathFromSymlinkedCWD(t *testing.T) {
+	args := []string{"--no-current-package", "../outside folder/main file.dart", "--no-preamble"}
+	mockAnalyzeFlutter(t, append([]string{"analyze"}, args...))
+	root := writeDiagsFixture(t, map[string]string{
+		"real/project/.keep":                 "",
+		"real/outside folder/main file.dart": "void main() {}\n",
+	})
+	alias := filepath.Join(root, "logical")
+	if err := os.Symlink(filepath.Join(root, "real/project"), alias); err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(alias)
+	t.Setenv("PWD", alias)
+	orig := diagsGraph
+	t.Cleanup(func() { diagsGraph = orig })
+	diagsGraph = func(_ *link.Shared, _ *libgraph.Graph, paths []string) (map[string]*diagsFile, error) {
+		files := map[string]*diagsFile{}
+		for _, path := range paths {
+			files[path] = &diagsFile{diagnostics: []*diagnostic.Diagnostic{{Code: diagnostic.DeadCode, Message: "Dead code."}}}
+		}
+		return files, nil
+	}
+	var stdout, stderr bytes.Buffer
+	want := "warning • Dead code • ../outside folder/main file.dart:1:1 • dead_code\n\n"
+	if code := runAnalyze(args, &stdout, &stderr); code != 1 || stdout.String() != want ||
+		!strings.HasPrefix(stderr.String(), "1 issue found.") {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+	}
+}
+
+func TestAnalyzeHandsOffAnExplicitlyExcludedFile(t *testing.T) {
+	args := []string{"--no-pub", "excluded/main.dart"}
+	mockAnalyzeFlutter(t, append([]string{"analyze"}, args...))
+	t.Chdir(writeDiagsFixture(t, map[string]string{
+		"pubspec.yaml":          "name: project\n",
+		"analysis_options.yaml": "analyzer: {exclude: [excluded/**]}\n",
+		"excluded/main.dart":    "void main() => missing();\n",
+	}))
+	var stdout, stderr bytes.Buffer
+	if code := runAnalyze(args, &stdout, &stderr); code != 77 || stdout.Len() != 0 ||
+		!strings.Contains(stderr.String(), "explicit file") {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
 	}
 }
 

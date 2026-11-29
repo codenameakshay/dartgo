@@ -8,6 +8,7 @@ import (
 	"net/url"
 	"os"
 	"path/filepath"
+	"slices"
 	"strconv"
 	"strings"
 	"syscall"
@@ -123,11 +124,14 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 	if err != nil {
 		return analyzeHandOff(args, err.Error(), stderr)
 	}
+	// Dart's Directory.current is physical. Go can prefer a logical PWD.
+	cwd, err = filepath.EvalSymlinks(cwd)
+	if err != nil {
+		return analyzeHandOff(args, err.Error(), stderr)
+	}
 	item := cwd
 	if len(cfg.paths) == 1 {
-		if item, err = filepath.Abs(cfg.paths[0]); err != nil {
-			return analyzeHandOff(args, err.Error(), stderr)
-		}
+		item = project.JoinPath(cwd, cfg.paths[0])
 		if _, err := os.Stat(item); err != nil {
 			return analyzeHandOff(args, "path does not exist", stderr)
 		}
@@ -373,6 +377,15 @@ func collectAnalyze(item, sdk, cwd string) (items []finalItem, err error) {
 		onlyPath = item
 	}
 	roots := locateDiags(root, onlyPath, sdk, nil, true)
+	if isFile && (filepath.Ext(item) == ".dart" || filepath.Base(item) == "pubspec.yaml" || filepath.Base(item) == "analysis_options.yaml") {
+		// The server analyzes explicit files even when their containing
+		// folder would exclude them. The directory walk cannot do that.
+		if !slices.ContainsFunc(roots, func(dr diagsRoot) bool {
+			return slices.Contains(dr.analyzed, item) || slices.Contains(dr.yaml, item)
+		}) {
+			return nil, errors.New("explicit file is outside the native analysis scope")
+		}
+	}
 	if reason := analyzeSupport(roots); reason != "" {
 		return nil, errors.New(reason)
 	}
