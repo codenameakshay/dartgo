@@ -1,0 +1,13 @@
+{
+  "name": "resolveverify",
+  "package": "resolve",
+  "root": "analyzer/lib/src/error/",
+  "dry": true,
+  "files": [
+    "assignment_verifier.dart",
+    "base_or_final_type_verifier.dart",
+    "bool_expression_verifier.dart",
+    "nullable_dereference_verifier.dart",
+    {"path": "dead_code_verifier.dart", "only": ["DeadCodeForPartsState", "NullSafetyDeadCodeVerifier", "_CatchClausesVerifier"]}
+  ]
+}

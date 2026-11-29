@@ -33,6 +33,9 @@ var (
 	TokenType_PERIOD                 = scanner.TokenTypePeriod
 	TokenType_PLUS                   = scanner.TokenTypePlus
 	TokenType_PLUS_PLUS              = scanner.TokenTypePlusPlus
+	TokenType_QUESTION               = scanner.TokenTypeQuestion
+	TokenType_QUESTION_PERIOD        = scanner.TokenTypeQuestionPeriod
+	TokenType_QUESTION_PERIOD_PERIOD = scanner.TokenTypeQuestionPeriodPeriod
 	TokenType_QUESTION_QUESTION      = scanner.TokenTypeQuestionQuestion
 	TokenType_QUESTION_QUESTION_EQ   = scanner.TokenTypeQuestionQuestionEq
 	Keyword_FINAL                    = scanner.KeywordFinal
@@ -103,6 +106,7 @@ func NewSourceRange(offset, length int) SourceRange { return SourceRange{offset,
 func (r SourceRange) Offset() int                   { return r.offset }
 func (r SourceRange) Length() int                   { return r.length }
 func (r SourceRange) End() int                      { return r.offset + r.length }
+func (r SourceRange) Contains(x int) bool           { return r.offset <= x && x < r.offset+r.length }
 
 func ConditionallyStartInferenceLogging(enabled bool) {}
 func StopInferenceLogging()                           {}
