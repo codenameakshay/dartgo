@@ -270,3 +270,11 @@ func nodeNodeCovering(unit ast.Node, offset, length int) ast.Node {
 		cur = next
 	}
 }
+
+// nodeSlice is a NodeList's items; nil for a null list.
+func nodeSlice[T ast.Node](l *ast.NodeList[T]) []T {
+	if l == nil {
+		return nil
+	}
+	return l.Slice()
+}

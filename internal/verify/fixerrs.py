@@ -44,6 +44,21 @@ def fix_line(line, col, rule, x, typ=None):
             return None
         rest = line[j + len(x) + 1:]
         return line[:j] + 'node' + m + '(' + recv + ('' if rest.startswith(')') else ', ') + rest
+    if rule == 'slice' and '{…}' in x and line[i:i + 6] == 'func()':
+        depth, j = 0, line.index('{', i)
+        while j < len(line):
+            depth += {'{': 1, '}': -1}.get(line[j], 0)
+            if depth == 0:
+                break
+            j += 1
+        if not line[j + 1:].startswith('()'):
+            return None
+        return line[:i] + 'nodeSlice(' + line[i:j + 3] + ')' + line[j + 3:]
+    if rule == 'display':
+        j = line.find('GetDisplayString()', i)
+        if j < 0:
+            return None
+        return line[:j] + 'GetDisplayString(false, true)' + line[j + len('GetDisplayString()'):]
     if rule == 'novalue':
         i = line.find(x)
         if i < 0:
@@ -89,6 +104,8 @@ RULES = [
     (re.compile(r'cannot use (.+) ' + NL + r' as \[\]'), 'slice'),
     (re.compile(r'invalid operation: cannot index (.+) ' + NL), 'slice'),
     (re.compile(r'in call to \w+, type \*ast\.NodeList\[[^ ]*\] of (.+) does not match \[\]'), 'slice'),
+    (re.compile(r'in call to \w+, type NodeList(?:Impl)?\[[^ ]*\] of (.+) does not match \[\]'), 'slice'),
+    (re.compile(r'not enough arguments in call to (.+)\.GetDisplayString$'), 'display'),
     (re.compile(r'invalid operation: (.+) \((?:variable|value)(?: of)?(?: pointer| struct)? type [^)]*\) is not an interface'), 'assert'),
     (re.compile(r'invalid operation: cannot call (.+) \((?:variable|value) (?:of )?(?:type|pointer type|struct type) [^)]*\): .* is not a function'), 'field'),
 ]
