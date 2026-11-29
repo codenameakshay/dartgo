@@ -104,3 +104,24 @@ func TestDuplicatePartAfterNestedInclude(t *testing.T) {
 		t.Fatalf("second include must see the part parsed through b.dart, got:\n%s", output)
 	}
 }
+
+func TestDuplicatePartDoesNotShiftFollowingScopes(t *testing.T) {
+	sdk := dartSDK("")
+	if sdk == "" {
+		t.Skip("no Dart SDK")
+	}
+	dir := writeDiagsFixture(t, map[string]string{
+		"analysis_options.yaml": "analyzer:\n  enable-experiment: [enhanced-parts]\n",
+		"a.dart":                "part 'b.dart';\npart 'b.dart';\npart 'c.dart';\n",
+		"b.dart":                "part of 'a.dart';\n",
+		"c.dart":                "part of 'a.dart';\nimport 'dart:math';\nfinal x = pi;\n",
+	})
+	var got bytes.Buffer
+	if err := runDiags(&got, "dump", dir, sdk, nil, false); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(got.String(), "\tunused_import\t") ||
+		!strings.Contains(got.String(), "\tduplicate_part\t") {
+		t.Fatalf("only the duplicate should be diagnosed, got:\n%s", &got)
+	}
+}
