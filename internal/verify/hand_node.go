@@ -232,6 +232,11 @@ func nodeFinalKeyword(n ast.Node) *scanner.Token {
 			return k
 		}
 	}
+	if f, ok := n.(interface{ ConstFinalOrVarKeyword() *scanner.Token }); ok {
+		if k := f.ConstFinalOrVarKeyword(); k != nil && k.Keyword() == scanner.KeywordFinal {
+			return k
+		}
+	}
 	return nil
 }
 
