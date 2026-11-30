@@ -204,10 +204,7 @@ wait
 
 func TestRunReportsNoTestsBeforeCheckingBuiltAssets(t *testing.T) {
 	flutterRoot := t.TempDir()
-	engine := "linux-x64"
-	if runtime.GOOS == "darwin" {
-		engine = "darwin-x64"
-	}
+	engine := HostEngineDir(runtime.GOOS, runtime.GOARCH)
 	for _, path := range []string{
 		filepath.Join("bin", "cache", "dart-sdk", "bin", "dartaotruntime"),
 		filepath.Join("bin", "cache", "dart-sdk", "bin", "snapshots", "frontend_server_aot.dart.snapshot"),

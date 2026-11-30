@@ -9,6 +9,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"github.com/codenameakshay/dartgo/internal/testrunner"
 )
 
 func fakeFlutter(t *testing.T) (calls *[][]string) {
@@ -122,10 +124,7 @@ func fakeFlutterForSetup(t *testing.T, source string) *[][]string {
 	t.Helper()
 	calls := fakeFlutter(t)
 	root := os.Getenv("FLUTTER_ROOT")
-	engine := "linux-x64"
-	if runtime.GOOS == "darwin" {
-		engine = "darwin-x64"
-	}
+	engine := testrunner.HostEngineDir(runtime.GOOS, runtime.GOARCH)
 	for _, rel := range []string{
 		"bin/cache/dart-sdk/bin/dartaotruntime",
 		"bin/cache/dart-sdk/bin/snapshots/frontend_server_aot.dart.snapshot",

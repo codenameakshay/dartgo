@@ -14,16 +14,14 @@ import (
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	"github.com/codenameakshay/dartgo/internal/formatcli"
 	"github.com/codenameakshay/dartgo/internal/project"
+	"github.com/codenameakshay/dartgo/internal/testrunner"
 )
 
 func mockAnalyzeFlutter(t *testing.T, want []string) {
 	t.Helper()
 	root := t.TempDir()
 	t.Setenv("FLUTTER_ROOT", root)
-	engine := "linux-x64"
-	if runtime.GOOS == "darwin" {
-		engine = "darwin-x64"
-	}
+	engine := testrunner.HostEngineDir(runtime.GOOS, runtime.GOARCH)
 	for path, content := range map[string]string{
 		"bin/flutter":                           "#!/bin/sh\nprintf 'standalone pub ran\\n'\nexit 42\n",
 		"bin/cache/dart-sdk/version":            formatcli.DartSDKVersion,
