@@ -6,7 +6,8 @@ diagnostics and lint rules) and prints the same output, on the same streams, wit
 exit code as `flutter analyze`. Replace `flutter analyze` with `dartgo analyze` in scripts
 and CI; the arguments do not change.
 
-It needs Flutter 3.47.8 (Dart 3.13.7), the SDK it was ported from and is checked against.
+It needs Dart 3.13.7 (Flutter 3.47.8 or 3.47.9), the SDK it was ported from and is checked
+against.
 With any other SDK it hands the run to `flutter analyze`.
 
 ## Usage

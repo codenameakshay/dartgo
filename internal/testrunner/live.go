@@ -22,12 +22,14 @@ type liveKey struct{ tester, id int }
 type liveTest struct {
 	file, name string
 	done       bool
+	hidden     bool
 	skipped    bool
 	skipPrints bool
 	loading    bool
 	failed     bool
 	errs       []TestError
 	shown      bool
+	synthetic  bool
 	msgs       []string // github: prints held until the test completes
 }
 
@@ -51,6 +53,7 @@ type liveReporter struct {
 	start   time.Time
 	quit    chan struct{}
 
+	groups map[liveKey]string
 	suites map[liveKey]string
 	tests  map[liveKey]*liveTest
 	active []liveKey
@@ -70,7 +73,7 @@ type liveReporter struct {
 func newLiveReporter(w io.Writer, reporter string, printPath bool, dart string) *liveReporter {
 	l := &liveReporter{
 		w: w, newline: true, compact: reporter == "compact", github: reporter == "github", printPath: printPath, dart: dart,
-		suites: map[liveKey]string{}, tests: map[liveKey]*liveTest{}, shown: map[failKey]bool{},
+		groups: map[liveKey]string{}, suites: map[liveKey]string{}, tests: map[liveKey]*liveTest{}, shown: map[failKey]bool{},
 	}
 	// Flutter disables reporter colors when stdout does not support ANSI.
 	// package:test can still select compact output when FORCE_COLOR is set.
@@ -137,6 +140,10 @@ func (l *liveReporter) Feed(tester int, line []byte) {
 		if e.Suite != nil {
 			l.suites[liveKey{tester, e.Suite.ID}] = e.Suite.Path
 		}
+	case "group":
+		if l.github && e.Group != nil {
+			l.groups[liveKey{tester, e.Group.ID}] = e.Group.Name
+		}
 	case "testStart":
 		if e.Test == nil {
 			return
@@ -147,6 +154,15 @@ func (l *liveReporter) Feed(tester int, line []byte) {
 		}
 		lt := &liveTest{file: l.suites[liveKey{tester, e.Test.SuiteID}], name: e.Test.Name, skipPrints: e.Test.Metadata.Skip}
 		lt.loading = len(e.Test.GroupIDs) == 0 && lt.name == "loading "+lt.file
+		if l.github {
+			individualName := lt.name
+			if ids := e.Test.GroupIDs; len(ids) > 0 {
+				if group := l.groups[liveKey{tester, ids[len(ids)-1]}]; group != "" {
+					individualName = strings.TrimPrefix(individualName, group+" ")
+				}
+			}
+			lt.synthetic = lt.loading || individualName == "(setUpAll)" || individualName == "(tearDownAll)"
+		}
 		l.tests[k] = lt
 		first := !l.started
 		if first {
@@ -186,7 +202,7 @@ func (l *liveReporter) Feed(tester int, line []byte) {
 			if !lt.failed {
 				lt.failed = true
 				l.failed++
-				if !lt.skipped {
+				if !lt.skipped && !lt.hidden {
 					l.passed--
 				}
 			}
@@ -203,6 +219,7 @@ func (l *liveReporter) Feed(tester int, line []byte) {
 			return
 		}
 		lt.done = true
+		lt.hidden = e.Hidden
 		lt.skipped = e.Skipped
 		for i, a := range l.active {
 			if a == k {
@@ -212,7 +229,7 @@ func (l *liveReporter) Feed(tester int, line []byte) {
 		}
 		switch {
 		case l.github:
-			l.ghComplete(lt, e.Hidden)
+			l.ghComplete(lt, e.Hidden, e.Result)
 			return
 		case e.Result != "success" || len(lt.errs) > 0:
 			lt.failed = true
@@ -425,6 +442,12 @@ func (l *liveReporter) Finish(rep *Report) {
 	l.passed, l.skipped, l.failed = 0, 0, 0
 	var failures []TestResult
 	for _, t := range rep.Results {
+		if l.github && t.skippedAtCompletion {
+			l.skipped++
+			if !t.errorAfterCompletion {
+				continue
+			}
+		}
 		switch {
 		case t.Failed():
 			l.failed++

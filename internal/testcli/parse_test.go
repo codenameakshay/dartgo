@@ -411,3 +411,10 @@ func TestAssetsFresh(t *testing.T) {
 		t.Fatal("Flutter must revalidate inputs for native hooks")
 	}
 }
+
+func TestParseGitHubWithJSONFileReporterAndSeed(t *testing.T) {
+	cfg, why := Parse([]string{"-r", "github", "--file-reporter=json:events.json", "--test-randomize-ordering-seed=7"}, t.TempDir())
+	if why != "" || cfg.Reporter != "github" || cfg.FileReporter != "events.json" || cfg.Seed != "7" {
+		t.Fatalf("got %+v, handoff %q", cfg, why)
+	}
+}

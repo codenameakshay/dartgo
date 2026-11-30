@@ -34,21 +34,12 @@ func (l *liveReporter) ghName(lt *liveTest) string {
 	return lt.name
 }
 
-func isSetUpOrTearDownAll(name string) bool {
-	for _, s := range []string{"(setUpAll)", "(tearDownAll)"} {
-		if name == s || strings.HasSuffix(name, " "+s) {
-			return true
-		}
-	}
-	return false
-}
-
 // ghComplete is GithubReporter._onComplete, plus the pass/skip/fail counts the
 // engine keeps for the closing line.
-func (l *liveReporter) ghComplete(lt *liveTest, hidden bool) {
+func (l *liveReporter) ghComplete(lt *liveTest, hidden bool, result string) {
 	failed := len(lt.errs) > 0
 	switch {
-	case failed:
+	case result != "success":
 		lt.failed = true
 		l.failed++
 		l.shown[failKey{lt.file, lt.name}] = true
@@ -58,8 +49,7 @@ func (l *liveReporter) ghComplete(lt *liveTest, hidden bool) {
 	default:
 		l.passed++
 	}
-	synthetic := lt.loading || isSetUpOrTearDownAll(lt.name)
-	if synthetic && !failed && len(lt.msgs) == 0 {
+	if lt.synthetic && !failed && len(lt.msgs) == 0 {
 		return
 	}
 	prefix, suffix := "✅", ""
@@ -108,6 +98,7 @@ func (l *liveReporter) ghComplete(lt *liveTest, hidden bool) {
 
 // ghAfterCompletion is GithubReporter._onError for a test that already completed.
 func (l *liveReporter) ghAfterCompletion(lt *liveTest, e TestError) {
+	l.shown[failKey{lt.file, lt.name}] = true
 	l.ghEndGroup()
 	fmt.Fprintln(l.w, ghStartGroup("❌ "+l.ghName(lt)+" (failed after test completion)"))
 	fmt.Fprintln(l.w, e.Message)
@@ -125,6 +116,9 @@ func (l *liveReporter) ghFinish(failures []TestResult) {
 		lt := &liveTest{file: t.File, name: t.Name, loading: t.Name == "loading "+t.File, errs: t.Errors}
 		l.ghEndGroup()
 		fmt.Fprintln(l.w, ghStartGroup("❌ "+l.ghName(lt)+" (failed)"))
+		for _, m := range t.Prints {
+			fmt.Fprintln(l.w, m)
+		}
 		for _, e := range lt.errs {
 			fmt.Fprintln(l.w, e.Message)
 			fmt.Fprintln(l.w, trimRight(e.Stack))
@@ -149,4 +143,6 @@ func (l *liveReporter) ghFinish(failures []TestResult) {
 }
 
 // trimRight is Dart's String.trimRight.
-func trimRight(s string) string { return strings.TrimRightFunc(s, unicode.IsSpace) }
+func trimRight(s string) string {
+	return strings.TrimRightFunc(s, func(r rune) bool { return unicode.IsSpace(r) || r == '\uFEFF' })
+}

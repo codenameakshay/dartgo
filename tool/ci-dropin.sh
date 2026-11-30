@@ -58,8 +58,17 @@ check() {
       echo "ok   $1-test (exit $dc, $(wc -l <"$work/dg.results" | tr -d ' ') results)"
     fi
     # The reporter package:test picks on GitHub Actions has no timings, so compare it
-    # exactly, on one test file ($2, or the only one) so the file order is fixed.
-    same "$1-test-github" flutter test --no-pub -r github ${2:-} -- dartgo test --no-pub -r github ${2:-}
+    # exactly, on one test file so cross-file completion order cannot differ.
+    local github_paths=()
+    if [ -n "${2:-}" ]; then
+      github_paths=("$2")
+    else
+      while IFS= read -r path; do
+        github_paths=("$path")
+        break
+      done < <(find test -type f -name '*_test.dart' | LC_ALL=C sort)
+    fi
+    same "$1-test-github" flutter test --no-pub -r github "${github_paths[@]}" -- dartgo test --no-pub -r github "${github_paths[@]}"
   fi
 }
 
