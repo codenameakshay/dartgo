@@ -34,9 +34,11 @@ type rawEvent struct {
 		sourceLocation
 	} `json:"test"`
 	Group *struct {
-		SuiteID   int  `json:"suiteID"`
-		ParentID  *int `json:"parentID"`
-		TestCount int  `json:"testCount"`
+		ID        int    `json:"id"`
+		Name      string `json:"name"`
+		SuiteID   int    `json:"suiteID"`
+		ParentID  *int   `json:"parentID"`
+		TestCount int    `json:"testCount"`
 	} `json:"group"`
 	TestID      int    `json:"testID"`
 	Result      string `json:"result"`
@@ -71,6 +73,11 @@ type TestResult struct {
 	source    sourceLocation
 	ordinal   int
 	synthetic bool
+
+	// The engine retains skipped membership even if a later error also adds
+	// the test to failed. observed() normalizes Result for other consumers.
+	skippedAtCompletion  bool
+	errorAfterCompletion bool
 }
 
 type resultKey struct {
@@ -220,6 +227,7 @@ func (s *ShardState) Feed(line []byte) {
 		}
 	case "error":
 		if t := s.tests[e.TestID]; t != nil {
+			t.errorAfterCompletion = t.errorAfterCompletion || t.Result != ""
 			t.Errors = append(t.Errors, TestError{Message: e.Error, Stack: e.StackTrace, Failure: e.IsFailure})
 		}
 	case "testDone":
@@ -237,6 +245,7 @@ func (s *ShardState) Feed(line []byte) {
 			return
 		}
 		t.Result, t.Skipped, t.Hidden = e.Result, e.Skipped, e.Hidden
+		t.skippedAtCompletion = e.Skipped
 		if st := s.suites[s.testSuit[e.TestID]]; st != nil {
 			st.lastMs = e.Time
 			st.finished++

@@ -13,7 +13,7 @@ var clock = regexp.MustCompile(`(?m)^\d\d:\d\d `)
 func liveOutput(t *testing.T, lines ...string) string {
 	t.Helper()
 	var out strings.Builder
-	l := newLiveReporter(&out, true, true, "")
+	l := newLiveReporter(&out, "compact", true, "")
 	l.color = false
 	st := NewShardState()
 	for _, line := range lines {
@@ -56,7 +56,7 @@ func TestForcedCompactStillUsesPlainTextWhenRedirected(t *testing.T) {
 	if reporter := DefaultReporter(&out); reporter != "compact" {
 		t.Fatalf("FORCE_COLOR selected %q, want compact", reporter)
 	}
-	l := newLiveReporter(&out, true, true, "")
+	l := newLiveReporter(&out, "compact", true, "")
 	l.Finish(&Report{Results: []TestResult{{Result: "success"}}})
 	if got := out.String(); !strings.Contains(got, "All tests passed!") || strings.Contains(got, "\x1b[") {
 		t.Fatalf("redirected compact stdout: %q", got)
@@ -130,7 +130,7 @@ func TestLiveCompactSkippedOnlyAndNoTests(t *testing.T) {
 		t.Errorf("got:\n%s", got)
 	}
 	var out strings.Builder
-	l := newLiveReporter(&out, true, true, "")
+	l := newLiveReporter(&out, "compact", true, "")
 	l.Finish(&Report{})
 	if out.String() != "No tests ran.\n" {
 		t.Errorf("empty run printed %q", out.String())
@@ -152,7 +152,7 @@ func TestLiveFailureSummaryListsFourThenCount(t *testing.T) {
 
 func TestLiveShowsFailureOfCrashedTesterFromResults(t *testing.T) {
 	var out strings.Builder
-	l := newLiveReporter(&out, false, true, "")
+	l := newLiveReporter(&out, "expanded", true, "")
 	l.Finish(&Report{Crashed: 1, Results: []TestResult{
 		{File: "/p/a_test.dart", Name: "(tester crashed)", Result: "error", Errors: []TestError{{Message: "boom"}}},
 	}})
@@ -169,5 +169,44 @@ func TestTruncateTextKeepsFirstAndLastWords(t *testing.T) {
 	}
 	if got := truncateText(text, 200); got != text {
 		t.Fatalf("got %q", got)
+	}
+}
+
+func TestLiveLateErrorDoesNotSubtractHiddenPass(t *testing.T) {
+	for _, reporter := range []string{"compact", "expanded"} {
+		t.Run(reporter, func(t *testing.T) {
+			var out strings.Builder
+			l := newLiveReporter(&out, reporter, true, "")
+			defer l.stop()
+			for _, line := range []string{liveSuite, liveLoad, liveLoadD,
+				`{"type":"error","testID":1,"error":"late load error"}`} {
+				l.Feed(0, []byte(line))
+			}
+			if l.passed != 0 || l.failed != 1 || strings.Contains(out.String(), "+-1") {
+				t.Fatalf("hidden pass subtracted: passed=%d failed=%d output=%q", l.passed, l.failed, out.String())
+			}
+		})
+	}
+}
+
+func TestLiveExpandedOutputDoesNotUseGitHubGroups(t *testing.T) {
+	for _, reporter := range []string{"", "expanded"} {
+		t.Run(reporter, func(t *testing.T) {
+			var out strings.Builder
+			l := newLiveReporter(&out, reporter, false, "")
+			st := NewShardState()
+			for _, line := range []string{liveSuite, liveLoad, liveLoadD,
+				liveTestStart(3, "prints"),
+				`{"type":"print","testID":3,"message":"hello"}`,
+				liveTestDone(3, "success", false)} {
+				l.Feed(0, []byte(line))
+				st.Feed([]byte(line))
+			}
+			l.Finish(&Report{Results: st.Results(nil)})
+			want := "MM:SS +0: loading /p/a_test.dart\nMM:SS +0: prints\nhello\nMM:SS +1: All tests passed!\n"
+			if got := clock.ReplaceAllString(out.String(), "MM:SS "); got != want {
+				t.Fatalf("got %q want %q", got, want)
+			}
+		})
 	}
 }

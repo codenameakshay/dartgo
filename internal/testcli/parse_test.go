@@ -45,7 +45,7 @@ func TestParseHandsOffWhatItCannotReproduce(t *testing.T) {
 	for _, args := range [][]string{
 		{"--coverage"}, {"--start-paused", "test/a_test.dart"}, {"--platform=chrome"}, {"--machine"},
 		{"-d", "linux"}, {"--wasm"}, {"-h"}, {"--help"}, {"--flavor=x"}, {"--total-shards=2"},
-		{"-r", "github"}, {"-r", "failures-only"}, {"--reporter=nope"}, {"--file-reporter", "expanded:out.txt"}, {"--file-reporter=json:"},
+		{"-r", "failures-only"}, {"--reporter=nope"}, {"--file-reporter", "expanded:out.txt"}, {"--file-reporter=json:"},
 		{"-j", "0"}, {"-j", "x"}, {"--concurrency="}, {"--tags="}, {"--test-randomize-ordering-seed=x"},
 		{"test/a_test.dart?name=x"}, {"--pub=false"}, {"-v"}, {"--verbose"}, {"-vj4"}, {"--name"}, {"-N", "x"}, {"--bogus"},
 		{"--dart-define-from-file=missing.json"},
@@ -409,5 +409,12 @@ func TestAssetsFresh(t *testing.T) {
 	put("hook/build.dart", "void main() {}", -100)
 	if assetsFresh(root, "key", cache, sdk) {
 		t.Fatal("Flutter must revalidate inputs for native hooks")
+	}
+}
+
+func TestParseGitHubWithJSONFileReporterAndSeed(t *testing.T) {
+	cfg, why := Parse([]string{"-r", "github", "--file-reporter=json:events.json", "--test-randomize-ordering-seed=7"}, t.TempDir())
+	if why != "" || cfg.Reporter != "github" || cfg.FileReporter != "events.json" || cfg.Seed != "7" {
+		t.Fatalf("got %+v, handoff %q", cfg, why)
 	}
 }

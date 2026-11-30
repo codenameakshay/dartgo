@@ -64,9 +64,9 @@ go install github.com/codenameakshay/dartgo/cmd/dartgo@latest
 ```
 
 **Flutter version.** dartgo is a port of one SDK release and is checked against it:
-**Flutter 3.47.8 (Dart 3.13.7)**. With another Flutter version, `dartgo analyze` and
-`dartgo format` hand every run to the stock commands, so they stay correct but are no
-faster. `dartgo version` prints the SDK version it supports.
+**Dart 3.13.7, which Flutter 3.47.8 and 3.47.9 ship**. With another Dart SDK,
+`dartgo analyze` and `dartgo format` hand every run to the stock commands, so they stay
+correct but are no faster. `dartgo version` prints the SDK version it supports.
 
 ## Use it in CI
 
@@ -118,8 +118,8 @@ dartgo analyze
 
 **When it hands off.** Each command hands a run to the stock command when it cannot
 promise the same result. For example `flutter test --coverage`, a package that ships
-`fix_data` YAML, code in the pre-3.7 formatting style, or a Flutter version other than
-3.47.8. You see one line on stderr, such as:
+`fix_data` YAML, code in the pre-3.7 formatting style, or a Dart SDK other than 3.13.7.
+You see one line on stderr, such as:
 
 ```
 dartgo analyze: handing off to flutter analyze: fix_data YAML is not ported yet

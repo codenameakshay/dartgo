@@ -57,6 +57,18 @@ check() {
     else
       echo "ok   $1-test (exit $dc, $(wc -l <"$work/dg.results" | tr -d ' ') results)"
     fi
+    # The reporter package:test picks on GitHub Actions has no timings, so compare it
+    # exactly, on one test file so cross-file completion order cannot differ.
+    local github_paths=()
+    if [ -n "${2:-}" ]; then
+      github_paths=("$2")
+    else
+      while IFS= read -r path; do
+        github_paths=("$path")
+        break
+      done < <(find test -type f -name '*_test.dart' | LC_ALL=C sort)
+    fi
+    same "$1-test-github" flutter test --no-pub -r github "${github_paths[@]}" -- dartgo test --no-pub -r github "${github_paths[@]}"
   fi
 }
 
@@ -72,6 +84,18 @@ if [ $# -eq 0 ]; then
   # An unused import (a warning), a print call (a flutter_lints info) and a badly
   # formatted line, so the non-zero exit paths are compared too.
   printf "import 'dart:async';\nvoid  f( ){print( 'x' );}\n" >lib/extra.dart
-  check issues
+  # A test file that prints, skips and fails, for the test reporters' other paths.
+  cat >test/extra_test.dart <<'DART'
+import 'package:flutter_test/flutter_test.dart';
+
+void main() {
+  group('extra', () {
+    test('prints', () => print('hello'));
+    test('skips', () {}, skip: 'not yet');
+    test('fails', () => expect(1, 2));
+  });
+}
+DART
+  check issues test/extra_test.dart
 fi
 exit $fail

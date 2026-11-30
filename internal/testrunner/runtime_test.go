@@ -491,3 +491,25 @@ func TestFailFastKeepsCompletedPassFromIncompleteSuite(t *testing.T) {
 		t.Fatalf("fail-fast lost results from an incomplete suite: %q, report=%+v", got, r.report)
 	}
 }
+
+func TestGitHubLiveReporterAlongsideJSONFile(t *testing.T) {
+	r := runtimeRunner(t, eventsTester(t, completedEvents(), 0))
+	var out, jsonOut strings.Builder
+	r.live = newLiveReporter(&out, "github", false, "")
+	r.merger = NewJSONMerger(&jsonOut)
+	r.runJob(context.Background(), Job{Files: []string{"/p/a_test.dart"}}, false)
+	if err := r.merger.Finish(r.report.OK(), 24); err != nil {
+		t.Fatal(err)
+	}
+	r.live.Finish(&r.report)
+	st := NewShardState()
+	if err := st.ReadEventsStrict(strings.NewReader(jsonOut.String())); err != nil {
+		t.Fatal(err)
+	}
+	if got := Normalize(st.Results(nil)); len(got) != 1 || !strings.Contains(got[0], "passes\tsuccess") {
+		t.Fatalf("JSON results: %v", got)
+	}
+	if got := out.String(); got != "\n::group::✅ Passing tests\n✅ passes\n::endgroup::\n\n🎉 1 test passed.\n" {
+		t.Fatalf("github output: %q", got)
+	}
+}

@@ -270,8 +270,8 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 	r.start = start
 	r.startedAt = start
 	stop := func() {}
-	if opts.Reporter == "" || opts.Reporter == "compact" || opts.Reporter == "expanded" {
-		r.live = newLiveReporter(opts.Out, opts.Reporter == "compact", len(files) > 1, env.dartBinary())
+	if opts.Reporter == "" || opts.Reporter == "compact" || opts.Reporter == "expanded" || opts.Reporter == "github" {
+		r.live = newLiveReporter(opts.Out, opts.Reporter, len(files) > 1, env.dartBinary())
 		defer r.live.stop()
 	} else if opts.Reporter != "silent" {
 		stop = r.progress(len(runnable), start)

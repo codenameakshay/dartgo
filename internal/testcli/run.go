@@ -70,9 +70,6 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	}
 	if cfg.Reporter == "" {
 		cfg.Reporter = testrunner.DefaultReporter(stdout)
-		if cfg.Reporter == "github" {
-			return handOff(cfg, "GitHub Actions reporter is not reproduced", stderr)
-		}
 	}
 	pubspec, err := os.ReadFile("pubspec.yaml")
 	if err != nil {
