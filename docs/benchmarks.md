@@ -18,7 +18,7 @@ measured; the raw runs are in [benchmarks/v0.1.0-linux.jsonl](benchmarks/v0.1.0-
     5 runs of `dartgo analyze --no-pub`. The script also records warm `flutter analyze`
     runs, after 3 unmeasured runs that fill the cache.
   - Test: `flutter test --no-pub -j 2` and `dartgo test --no-pub -j 2`, 3 alternating
-    pairs, with no warm-up, so the first run's compilation counts.
+    pairs, with no warm-up. Run 1 and runs 2-3 are reported separately.
 - **Numbers:** median wall-clock seconds. Speed-up is stock time divided by dartgo time.
   Memory is the peak resident size of the command's process, from GNU time.
 
@@ -72,15 +72,22 @@ hand-off notice on stderr when dartgo handed a run to the stock command.
 
 ## Test
 
-| Project | flutter test | dartgo test | Speed-up |
-| --- | --- | --- | --- |
-| localsend | 20.15 s | 7.31 s | 2.8x |
-| flutter_hooks | 28.09 s | 12.02 s | 2.3x |
-| provider | 11.99 s | 5.15 s | 2.3x |
-| go_router | 32.47 s | 16.52 s | 2.0x |
-| flutter_bloc | 5.37 s | 2.92 s | 1.8x |
-| gitjournal | 59.24 s | 77.37 s | 0.8x, hands off |
-| gallery | 10.84 s | 25.01 s | 0.4x, hands off |
+| Project | flutter test, run 1 | dartgo test, run 1 | Speed-up | flutter test, runs 2-3 | dartgo test, runs 2-3 | Speed-up |
+| --- | --- | --- | --- | --- | --- | --- |
+| localsend | 25.99 s | 20.54 s | 1.3x | 18.27 s | 7.16 s | 2.6x |
+| flutter_hooks | 38.68 s | 32.33 s | 1.2x | 27.10 s | 10.93 s | 2.5x |
+| provider | 19.10 s | 17.35 s | 1.1x | 10.49 s | 4.94 s | 2.1x |
+| go_router | 43.34 s | 31.49 s | 1.4x | 29.61 s | 16.47 s | 1.8x |
+| flutter_bloc | 11.73 s | 14.37 s | 0.8x | 5.23 s | 2.90 s | 1.8x |
+| gitjournal | 62.36 s | 85.75 s | 0.7x, hands off | 58.57 s | 76.81 s | 0.8x, hands off |
+| gallery | 19.39 s | 27.22 s | 0.7x, hands off | 10.81 s | 24.96 s | 0.4x, hands off |
+
+Run 1 is the first `test` run after `pub get`: what a CI job sees in a fresh checkout.
+Runs 2-3 reuse what each tool cached on run 1 (dartgo its compiled test programs in
+`.dart_tool`); the mean of the
+two is shown. **Correction:** the first version of this page reported the median of all
+three runs (1.8x to 2.8x), which is mostly the repeat runs and overstates the speed-up a
+CI job gets.
 
 gitjournal's and gallery's test suites do not compile on Flutter 3.47.8, with stock
 `flutter test` either (stale dependencies and removed APIs). dartgo compiles once, then

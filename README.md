@@ -21,18 +21,20 @@ Median wall-clock time on public Flutter projects, on a 4-vCPU Linux VM like a G
 Actions runner, with Flutter 3.47.8. In every run, dartgo printed the same diagnostics and
 test results and exited with the same code as the stock command.
 
-| Project | flutter test | dartgo test | flutter analyze (cold) | dartgo analyze | dart format | dartgo format |
+| Project | flutter test (first run) | dartgo test (first run) | flutter analyze (cold) | dartgo analyze | dart format | dartgo format |
 | --- | --- | --- | --- | --- | --- | --- |
-| [localsend](https://github.com/localsend/localsend) app | 20.2 s | **7.3 s** | 15.7 s | **6.0 s** | 0.90 s | **0.39 s** |
-| [provider](https://github.com/rrousselGit/provider) | 12.0 s | **5.2 s** | 10.1 s | **4.3 s** | 0.09 s | hands off |
-| [flutter_hooks](https://github.com/rrousselGit/flutter_hooks) | 28.1 s | **12.0 s** | 13.3 s | **6.3 s** | 0.07 s | hands off |
-| [go_router](https://github.com/flutter/packages/tree/main/packages/go_router) | 32.5 s | **16.5 s** | 14.6 s | hands off | 0.59 s | **0.25 s** |
-| [flutter_bloc](https://github.com/felangel/bloc) | 5.4 s | **2.9 s** | 8.3 s | **5.7 s** | 0.04 s | hands off |
+| [localsend](https://github.com/localsend/localsend) app | 26.0 s | **20.5 s** | 15.7 s | **6.0 s** | 0.90 s | **0.39 s** |
+| [provider](https://github.com/rrousselGit/provider) | 19.1 s | **17.4 s** | 10.1 s | **4.3 s** | 0.09 s | hands off |
+| [flutter_hooks](https://github.com/rrousselGit/flutter_hooks) | 38.7 s | **32.3 s** | 13.3 s | **6.3 s** | 0.07 s | hands off |
+| [go_router](https://github.com/flutter/packages/tree/main/packages/go_router) | 43.3 s | **31.5 s** | 14.6 s | hands off | 0.59 s | **0.25 s** |
+| [flutter_bloc](https://github.com/felangel/bloc) | **11.7 s** | 14.4 s | 8.3 s | **5.7 s** | 0.04 s | hands off |
 | [wonderous](https://github.com/gskinnerTeam/flutter-wonderous-app) | no tests | | 17.7 s | **6.6 s** | 0.31 s | **0.13 s** |
-| [gitjournal](https://github.com/GitJournal/gitjournal) | 59.2 s* | 77.4 s* | 13.0 s | **5.9 s** | 0.30 s | hands off |
-| [flutter/gallery](https://github.com/flutter/gallery) | 10.8 s* | 25.0 s* | 13.5 s | 12.4 s | 1.43 s | hands off |
+| [gitjournal](https://github.com/GitJournal/gitjournal) | 62.4 s* | 85.8 s* | 13.0 s | **5.9 s** | 0.30 s | hands off |
+| [flutter/gallery](https://github.com/flutter/gallery) | 19.4 s* | 27.2 s* | 13.5 s | 12.4 s | 1.43 s | hands off |
 
-- **Test:** 1.8x to 2.8x faster.
+- **Test:** on the first run in a fresh checkout, which is what a CI job sees, 0.8x to
+  1.4x the speed of `flutter test` (flutter_bloc is slower). On later runs, when dartgo's
+  compiled test programs are already in `.dart_tool`, 1.8x to 2.6x faster.
 - **Analyze:** 1.1x to 2.7x faster than a cold `flutter analyze`, which is what a CI job
   sees without a cached `~/.dartServer`. dartgo keeps no cache, so once the analysis
   server's cache is fully warm, as on a developer machine, `flutter analyze` is faster
