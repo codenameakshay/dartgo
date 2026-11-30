@@ -32,8 +32,32 @@ type Env struct {
 	Version     map[string]any
 }
 
+// HostEngineDir names the folder under bin/cache/artifacts/engine that holds
+// flutter_tester and icudtl.dat for a host, picked the way flutter_tools'
+// _currentHostPlatform does. macOS SDKs keep a universal build in darwin-x64
+// on Intel and Apple silicon alike. Linux SDKs are per architecture:
+// linux-x64, linux-arm64 or linux-riscv64, and flutter_tools takes any other
+// Linux host for arm64.
+func HostEngineDir(goos, goarch string) string {
+	if goos == "darwin" {
+		return "darwin-x64"
+	}
+	switch goarch {
+	case "amd64":
+		return "linux-x64"
+	case "riscv64":
+		return "linux-riscv64"
+	default:
+		return "linux-arm64"
+	}
+}
+
 // FindEnv locates the Flutter SDK from FLUTTER_ROOT or the flutter on PATH.
 func FindEnv() (Env, error) {
+	return findEnv(runtime.GOOS, runtime.GOARCH)
+}
+
+func findEnv(goos, goarch string) (Env, error) {
 	root := os.Getenv("FLUTTER_ROOT")
 	if root == "" {
 		bin, err := exec.LookPath("flutter")
@@ -46,10 +70,7 @@ func FindEnv() (Env, error) {
 		root = filepath.Dir(filepath.Dir(bin))
 	}
 	cache := filepath.Join(root, "bin", "cache")
-	engine := "linux-x64"
-	if runtime.GOOS == "darwin" {
-		engine = "darwin-x64"
-	}
+	engine := HostEngineDir(goos, goarch)
 	e := Env{
 		FlutterRoot: root,
 		DartAOT:     filepath.Join(cache, "dart-sdk", "bin", "dartaotruntime"),
@@ -58,7 +79,7 @@ func FindEnv() (Env, error) {
 		Tester:      filepath.Join(cache, "artifacts", "engine", engine, "flutter_tester"),
 		CacheDir:    filepath.Join(cache, "artifacts"),
 	}
-	if icu := filepath.Join(cache, "artifacts", "engine", engine, "icudtl.dat"); runtime.GOOS == "linux" {
+	if icu := filepath.Join(cache, "artifacts", "engine", engine, "icudtl.dat"); goos == "linux" {
 		e.ICUData = icu
 	}
 	for _, p := range []string{e.DartAOT, e.Frontend, e.PlatformDir, e.Tester} {
