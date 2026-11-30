@@ -5,7 +5,7 @@ branding:
   color: blue
 inputs:
   version:
-    description: Release tag to install, such as v0.1.0, or latest.
+    description: Release tag to install, such as v0.1.2, or latest.
     default: latest
   token:
     description: Token used to download the release.

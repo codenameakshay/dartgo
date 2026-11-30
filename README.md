@@ -54,7 +54,7 @@ dartgo runs on macOS and Linux (arm64 and x86-64). Windows is not supported yet.
 curl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | sh
 ```
 
-The script installs the latest release into `~/.local/bin`. Set `DARTGO_VERSION=v0.1.0`
+The script installs the latest release into `~/.local/bin`. Set `DARTGO_VERSION=v0.1.2`
 to pin a release, or `DARTGO_BIN` to choose the directory. You can also download an
 archive from [Releases](https://github.com/codenameakshay/dartgo/releases), or build it
 from source with Go 1.27 or newer:
@@ -78,7 +78,7 @@ steps:
   - uses: subosito/flutter-action@v2
     with:
       flutter-version: 3.47.8
-  - uses: codenameakshay/dartgo@v0.1.0
+  - uses: codenameakshay/dartgo@v0.1.2
   - run: flutter pub get
   - run: dartgo format --output=none --set-exit-if-changed .
   - run: dartgo analyze
@@ -94,7 +94,7 @@ checksum, and puts `dartgo` on `PATH`. Its `version` input picks a release (defa
 Install it with the script, then replace the commands:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | DARTGO_VERSION=v0.1.0 sh
+curl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | DARTGO_VERSION=v0.1.2 sh
 export PATH="$HOME/.local/bin:$PATH"
 dartgo analyze
 ```
@@ -147,7 +147,7 @@ go build ./cmd/dartgo     # or: make build, make install
 go test ./cmd/... ./internal/...
 tool/dev-setup.sh         # the reference Dart SDK and dart_style checkouts for the
                           # oracle, the generators and the gate scripts
-make dist VERSION=v0.1.0  # release archives in dist/
+make dist VERSION=v0.1.2  # release archives in dist/
 ```
 
 Pushing a `v*` tag builds the archives and publishes a GitHub release.
