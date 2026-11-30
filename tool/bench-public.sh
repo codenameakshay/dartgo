@@ -41,6 +41,9 @@ done
 rm -rf ~/.dartServer
 read -r s m c < <(measure analyze-flutter-cold flutter analyze --no-pub)
 record flutter analyze cold "$s" "$m" "$c"
+# The analysis server's cache keeps filling for a few runs after the cold one: warm it
+# up before measuring warm runs, or they land mid-warm-up.
+for i in $(seq 1 "${ANALYZE_WARMUPS:-3}"); do flutter analyze --no-pub >/dev/null 2>&1 || true; done
 for i in $(seq 1 "$runs"); do
   read -r s m c < <(measure "analyze-flutter-$i" flutter analyze --no-pub)
   record flutter analyze "$i" "$s" "$m" "$c"

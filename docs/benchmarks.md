@@ -15,7 +15,8 @@ measured; the raw runs are in [benchmarks/v0.1.0-linux.jsonl](benchmarks/v0.1.0-
   - Format: `dart format --output=none --set-exit-if-changed .` and the same arguments to
     `dartgo format`. One warm-up pair, then 5 alternating pairs.
   - Analyze: `flutter analyze --no-pub` once after deleting `~/.dartServer` (cold), then
-    5 alternating pairs of `flutter analyze --no-pub` (warm) and `dartgo analyze --no-pub`.
+    5 runs of `dartgo analyze --no-pub`. The script also records warm `flutter analyze`
+    runs, after 3 unmeasured runs that fill the cache.
   - Test: `flutter test --no-pub -j 2` and `dartgo test --no-pub -j 2`, 3 alternating
     pairs, with no warm-up, so the first run's compilation counts.
 - **Numbers:** median wall-clock seconds. Speed-up is stock time divided by dartgo time.
@@ -42,22 +43,28 @@ hand-off notice on stderr when dartgo handed a run to the stock command.
 
 ## Analyze
 
-| Project | flutter analyze, cold | flutter analyze, warm | dartgo analyze | vs cold | vs warm | dartgo peak memory |
-| --- | --- | --- | --- | --- | --- | --- |
-| provider | 10.10 s | 9.53 s | 4.29 s | 2.4x | 2.2x | 2.0 GiB |
-| wonderous | 17.72 s | 14.15 s | 6.63 s | 2.7x | 2.1x | 3.3 GiB |
-| localsend | 15.69 s | 12.37 s | 6.04 s | 2.6x | 2.0x | 3.6 GiB |
-| flutter_hooks | 13.28 s | 11.51 s | 6.26 s | 2.1x | 1.8x | 2.0 GiB |
-| flutter_bloc | 8.30 s | 8.05 s | 5.72 s | 1.5x | 1.4x | 2.1 GiB |
-| gitjournal | 13.02 s | 5.20 s | 5.94 s | 2.2x | 0.9x | 3.2 GiB |
-| gallery | 13.45 s | 1.49 s | 12.42 s | 1.1x | 0.1x | 4.2 GiB |
-| go_router | 14.62 s | 1.87 s | hands off | | | |
+| Project | flutter analyze, cold | dartgo analyze | vs cold | dartgo peak memory |
+| --- | --- | --- | --- | --- |
+| provider | 10.10 s | 4.29 s | 2.4x | 2.0 GiB |
+| wonderous | 17.72 s | 6.63 s | 2.7x | 3.3 GiB |
+| localsend | 15.69 s | 6.04 s | 2.6x | 3.6 GiB |
+| flutter_hooks | 13.28 s | 6.26 s | 2.1x | 2.0 GiB |
+| flutter_bloc | 8.30 s | 5.72 s | 1.5x | 2.1 GiB |
+| gitjournal | 13.02 s | 5.94 s | 2.2x | 3.2 GiB |
+| gallery | 13.45 s | 12.42 s | 1.1x | 4.2 GiB |
+| go_router | 14.62 s | hands off | | |
 
 - **Cold** is the first `flutter analyze` with no analysis server cache. That is what a
-  CI job without a cached `~/.dartServer` sees. **Warm** is a later run that reuses the
-  cache. dartgo keeps no cache, so all its runs cost the same.
-- On the two largest projects, a warm `flutter analyze` beats dartgo. gitjournal and
-  gallery have code the analysis server can reuse almost entirely from its cache.
+  CI job without a cached `~/.dartServer` sees. dartgo keeps no cache, so all its runs
+  cost the same.
+- **Warm runs: correction.** The first version of this page also compared dartgo with a
+  warm `flutter analyze` and reported dartgo about 2x faster on small and medium
+  projects. Those warm runs started right after the cold run, while the analysis
+  server's cache was still filling over the next 2 to 4 runs, so they overstated
+  dartgo's lead. A re-run on a clean VM of the same size, with dartgo v0.1.2, measured a
+  fully warm `flutter analyze` at 1.4 s on provider (dartgo 3.3 s) and 3.1 s on localsend
+  (dartgo 4.9 s). Once the cache is warm, `flutter analyze` is faster than dartgo.
+  `tool/bench-public.sh` now warms the cache before it measures warm runs.
 - dartgo holds the whole program in memory while it analyzes: 2 to 4.2 GiB here.
   GNU time does not count the analysis server, which runs as a separate process, so the
   stock memory is not comparable and is left out.
