@@ -1,0 +1,1 @@
+import 'dart:async'; extension MapAndAwait<T> on Iterable<T> { FutureOr<List<R>> mapAsyncAndAwait<R>(FutureOr<R> Function(T) mapper) { if (mapper is R Function(T)) return map(mapper).toList(); return Future.wait(map((e) => Future.sync(() => mapper(e)))); } }

@@ -631,7 +631,7 @@ func (this *TypeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclar
 			return true
 		}
 	}
-	if p == q {
+	if rtEquals(p, q) {
 		return true
 	}
 	if rtIs[SharedStructuralContextSchema](q) {

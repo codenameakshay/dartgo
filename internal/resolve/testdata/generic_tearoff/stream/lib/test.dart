@@ -1,0 +1,1 @@
+import 'dart:async'; Stream<T> f<S, T>(Stream<S> source, FutureOr<T> Function(S) mapper) => Stream.multi((listener) { source.listen((original) { Future.sync(() => mapper(original)).then(listener.addSync); }); });
