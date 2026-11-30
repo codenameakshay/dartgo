@@ -28,6 +28,7 @@ type liveTest struct {
 	failed     bool
 	errs       []TestError
 	shown      bool
+	msgs       []string // github: prints held until the test completes
 }
 
 type failKey struct{ file, name string }
@@ -39,6 +40,8 @@ type liveReporter struct {
 	mu        sync.Mutex
 	w         io.Writer
 	compact   bool
+	github    bool
+	ghGroup   ghGroup
 	color     bool
 	printPath bool
 	dart      string
@@ -64,14 +67,19 @@ type liveReporter struct {
 	shown                   map[failKey]bool
 }
 
-func newLiveReporter(w io.Writer, compact, printPath bool, dart string) *liveReporter {
+func newLiveReporter(w io.Writer, reporter string, printPath bool, dart string) *liveReporter {
 	l := &liveReporter{
-		w: w, newline: true, compact: compact, printPath: printPath, dart: dart,
+		w: w, newline: true, compact: reporter == "compact", github: reporter == "github", printPath: printPath, dart: dart,
 		suites: map[liveKey]string{}, tests: map[liveKey]*liveTest{}, shown: map[failKey]bool{},
 	}
 	// Flutter disables reporter colors when stdout does not support ANSI.
 	// package:test can still select compact output when FORCE_COLOR is set.
 	l.color = isTTY(w) && useTerminalColors(w)
+	if l.github {
+		l.color = false
+		// GithubReporter's spacer between pre-test output and the results.
+		fmt.Fprintln(l.w)
+	}
 	if f, ok := w.(*os.File); ok && isTTY(w) {
 		l.width = termWidth(f)
 	}
@@ -145,11 +153,21 @@ func (l *liveReporter) Feed(tester int, line []byte) {
 			l.begin()
 		}
 		l.active = append(l.active, k)
+		if l.github {
+			return
+		}
 		if len(l.active) == 1 || !lt.loading && !l.hasActiveTest(k) {
 			l.progress(l.description(lt), true, "")
 		}
 	case "print":
-		if lt := l.tests[liveKey{tester, e.TestID}]; lt != nil && (!l.compact || !lt.skipPrints) {
+		if lt := l.tests[liveKey{tester, e.TestID}]; lt != nil && l.github {
+			if lt.done {
+				l.ghEndGroup()
+				fmt.Fprintln(l.w, e.Message)
+			} else {
+				lt.msgs = append(lt.msgs, e.Message)
+			}
+		} else if lt != nil && (!l.compact || !lt.skipPrints) {
 			l.progress(l.description(lt), !l.compact, "")
 			l.breakLine()
 			if e.MessageType == "skip" && !l.compact {
@@ -172,6 +190,10 @@ func (l *liveReporter) Feed(tester int, line []byte) {
 					l.passed--
 				}
 			}
+			if l.github {
+				l.ghAfterCompletion(lt, lt.errs[len(lt.errs)-1])
+				return
+			}
 			l.showFailure(lt, lt.errs[len(lt.errs)-1:])
 		}
 	case "testDone":
@@ -189,6 +211,9 @@ func (l *liveReporter) Feed(tester int, line []byte) {
 			}
 		}
 		switch {
+		case l.github:
+			l.ghComplete(lt, e.Hidden)
+			return
 		case e.Result != "success" || len(lt.errs) > 0:
 			lt.failed = true
 			l.failed++
@@ -410,6 +435,10 @@ func (l *liveReporter) Finish(rep *Report) {
 		default:
 			l.passed++
 		}
+	}
+	if l.github {
+		l.ghFinish(failures)
+		return
 	}
 	if !l.started {
 		l.begin()

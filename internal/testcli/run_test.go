@@ -78,14 +78,15 @@ func TestHandOffOutsideAPackage(t *testing.T) {
 	}
 }
 
-func TestHandOffForDefaultGitHubReporter(t *testing.T) {
+func TestDefaultGitHubReporterDoesNotHandOff(t *testing.T) {
 	calls := fakeFlutter(t)
 	t.Setenv("GITHUB_ACTIONS", "true")
 	t.Setenv("_DART_TEST_TESTING", "")
 	inDir(t, t.TempDir())
 	var out, errOut bytes.Buffer
-	if code := Run([]string{"test"}, &out, &errOut); code != 42 || len(*calls) != 1 ||
-		!strings.Contains(errOut.String(), "GitHub Actions reporter") {
+	// With no pubspec.yaml the run still hands off, but not for the reporter.
+	if code := Run(nil, &out, &errOut); code != 42 || len(*calls) != 1 ||
+		!strings.Contains(errOut.String(), "no pubspec.yaml") {
 		t.Fatalf("exit %d, calls %d, stderr %q", code, len(*calls), errOut.String())
 	}
 }

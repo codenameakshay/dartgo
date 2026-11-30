@@ -13,7 +13,7 @@ var clock = regexp.MustCompile(`(?m)^\d\d:\d\d `)
 func liveOutput(t *testing.T, lines ...string) string {
 	t.Helper()
 	var out strings.Builder
-	l := newLiveReporter(&out, true, true, "")
+	l := newLiveReporter(&out, "compact", true, "")
 	l.color = false
 	st := NewShardState()
 	for _, line := range lines {
@@ -56,7 +56,7 @@ func TestForcedCompactStillUsesPlainTextWhenRedirected(t *testing.T) {
 	if reporter := DefaultReporter(&out); reporter != "compact" {
 		t.Fatalf("FORCE_COLOR selected %q, want compact", reporter)
 	}
-	l := newLiveReporter(&out, true, true, "")
+	l := newLiveReporter(&out, "compact", true, "")
 	l.Finish(&Report{Results: []TestResult{{Result: "success"}}})
 	if got := out.String(); !strings.Contains(got, "All tests passed!") || strings.Contains(got, "\x1b[") {
 		t.Fatalf("redirected compact stdout: %q", got)
@@ -130,7 +130,7 @@ func TestLiveCompactSkippedOnlyAndNoTests(t *testing.T) {
 		t.Errorf("got:\n%s", got)
 	}
 	var out strings.Builder
-	l := newLiveReporter(&out, true, true, "")
+	l := newLiveReporter(&out, "compact", true, "")
 	l.Finish(&Report{})
 	if out.String() != "No tests ran.\n" {
 		t.Errorf("empty run printed %q", out.String())
@@ -152,7 +152,7 @@ func TestLiveFailureSummaryListsFourThenCount(t *testing.T) {
 
 func TestLiveShowsFailureOfCrashedTesterFromResults(t *testing.T) {
 	var out strings.Builder
-	l := newLiveReporter(&out, false, true, "")
+	l := newLiveReporter(&out, "expanded", true, "")
 	l.Finish(&Report{Crashed: 1, Results: []TestResult{
 		{File: "/p/a_test.dart", Name: "(tester crashed)", Result: "error", Errors: []TestError{{Message: "boom"}}},
 	}})

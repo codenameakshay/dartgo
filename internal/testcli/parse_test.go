@@ -45,7 +45,7 @@ func TestParseHandsOffWhatItCannotReproduce(t *testing.T) {
 	for _, args := range [][]string{
 		{"--coverage"}, {"--start-paused", "test/a_test.dart"}, {"--platform=chrome"}, {"--machine"},
 		{"-d", "linux"}, {"--wasm"}, {"-h"}, {"--help"}, {"--flavor=x"}, {"--total-shards=2"},
-		{"-r", "github"}, {"-r", "failures-only"}, {"--reporter=nope"}, {"--file-reporter", "expanded:out.txt"}, {"--file-reporter=json:"},
+		{"-r", "failures-only"}, {"--reporter=nope"}, {"--file-reporter", "expanded:out.txt"}, {"--file-reporter=json:"},
 		{"-j", "0"}, {"-j", "x"}, {"--concurrency="}, {"--tags="}, {"--test-randomize-ordering-seed=x"},
 		{"test/a_test.dart?name=x"}, {"--pub=false"}, {"-v"}, {"--verbose"}, {"-vj4"}, {"--name"}, {"-N", "x"}, {"--bogus"},
 		{"--dart-define-from-file=missing.json"},
