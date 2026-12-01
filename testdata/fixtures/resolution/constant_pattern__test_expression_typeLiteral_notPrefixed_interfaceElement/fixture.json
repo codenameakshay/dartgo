@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleGuardedPattern.pattern",
-   "expected": "ConstantPattern\n  expression: TypeLiteral\n    type: NamedType\n      name: int\n      element: dart:core::@class::int\n      type: int\n    staticType: Type\n  matchedValueType: Object?\n"
+   "expected": "ConstantPattern\n  expression2: TypeLiteral\n    type: NamedType\n      name: int\n      element: dart:core::@class::int\n      type: int\n    staticType: Type\n  matchedValueType: Object?\n"
   }
  ]
 }

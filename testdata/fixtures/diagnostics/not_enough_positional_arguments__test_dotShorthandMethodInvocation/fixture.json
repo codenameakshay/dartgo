@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/not_enough_positional_arguments_test.dart",
+ "class": "NotEnoughPositionalArgumentsTest",
+ "test": "test_dotShorthandMethodInvocation",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 62,
+     "length": 1,
+     "code": "diag.notEnoughPositionalArgumentsNameSingular",
+     "message": "1 positional argument expected by 'make', but 0 found."
+    }
+   ]
+  }
+ }
+}

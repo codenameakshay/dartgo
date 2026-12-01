@@ -33,7 +33,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singlePartDirective",
-   "expected": "PartDirective\n  partKeyword: part\n  uri: StringInterpolation\n    elements\n      InterpolationString\n        contents: '\n      InterpolationExpression\n        leftBracket: ${\n        expression: SimpleStringLiteral\n          literal: 'foo'\n        rightBracket: }\n      InterpolationString\n        contents: .dart'\n    staticType: String\n    stringValue: null\n  semicolon: ;\n  partInclude: PartInclude\n    uri: DirectiveUri\n"
+   "expected": "PartDirective\n  partKeyword: part\n  uri: StringInterpolation\n    elements\n      InterpolationString\n        contents: '\n      InterpolationExpression\n        leftBracket: ${\n        expression2: SimpleStringLiteral\n          literal: 'foo'\n        rightBracket: }\n      InterpolationString\n        contents: .dart'\n    staticType: String\n    stringValue: null\n  semicolon: ;\n  partInclude: PartInclude\n    uri: DirectiveUri\n"
   }
  ]
 }

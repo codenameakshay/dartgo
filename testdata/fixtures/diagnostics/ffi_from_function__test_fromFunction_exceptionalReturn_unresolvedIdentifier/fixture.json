@@ -1,0 +1,43 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/ffi_from_function_test.dart",
+ "class": "FfiFromFunctionInvalidCodeTest",
+ "test": "test_fromFunction_exceptionalReturn_unresolvedIdentifier",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 101,
+     "length": 14,
+     "code": "diag.undefinedIdentifier",
+     "message": "Undefined name 'undefinedConst'."
+    },
+    {
+     "offset": 101,
+     "length": 14,
+     "code": "diag.mustBeASubtype",
+     "message": "The type 'InvalidType' must be a subtype of 'Int32' for 'fromFunction'."
+    },
+    {
+     "offset": 101,
+     "length": 14,
+     "code": "diag.argumentMustBeAConstant",
+     "message": "Argument 'exceptionalReturn' must be a constant."
+    }
+   ]
+  }
+ }
+}

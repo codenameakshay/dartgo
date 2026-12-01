@@ -9,7 +9,7 @@ import (
 
 type PostfixExpressionResolver interface {
 	Resolve(node PostfixExpressionImpl, contextType TypeImpl)
-	_checkForInvalidAssignmentIncDec(node PostfixExpressionImpl, operand ASTExpression, type_ TypeImpl)
+	_checkForInvalidAssignmentIncDec(node PostfixExpressionImpl, type_ TypeImpl)
 	_computeStaticReturnType(element Element) TypeImpl
 	_getPostfixOperator(expression PostfixExpression) string
 	_resolve1(node PostfixExpressionImpl, receiverType TypeImpl)
@@ -71,11 +71,13 @@ func (this *postfixExpressionResolverObj) Resolve(node PostfixExpressionImpl, co
 	this.f__resolver.SetWriteElement(operand, writeElement, operandResolution.AtDynamicTarget())
 	this.f__assignmentShared.CheckFinalAlreadyAssigned(operand, false)
 	var receiverType TypeImpl = rtAsNil[TypeImpl](node.ReadType())
-	this.self._resolve1(node, receiverType)
+	if !rtIs[MethodElement](readElement) || rtIs[ASTSimpleIdentifierImpl](operand) || rtIs[IndexExpression](operand) {
+		this.self._resolve1(node, receiverType)
+	}
 	this.self._resolve2(node, receiverType)
 }
 
-func (this *postfixExpressionResolverObj) _checkForInvalidAssignmentIncDec(node PostfixExpressionImpl, operand ASTExpression, type_ TypeImpl) {
+func (this *postfixExpressionResolverObj) _checkForInvalidAssignmentIncDec(node PostfixExpressionImpl, type_ TypeImpl) {
 	var operandWriteType TypeImpl = rtAsNil[TypeImpl](node.WriteType())
 	if !this.self._typeSystem().IsAssignableTo(type_, operandWriteType, this.f__resolver.AnalysisOptions().StrictCasts()) {
 		LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), InvalidAssignment.WithArguments()(type_, operandWriteType).At(node))
@@ -131,8 +133,8 @@ func (this *postfixExpressionResolverObj) _resolve2(node PostfixExpressionImpl, 
 		} else {
 			var operatorElement MethodElement = node.Element()
 			operatorReturnType = this.self._computeStaticReturnType(operatorElement)
-			this.self._checkForInvalidAssignmentIncDec(node, operand, operatorReturnType)
 		}
+		this.self._checkForInvalidAssignmentIncDec(node, operatorReturnType)
 		if rtIs[ASTSimpleIdentifier](operand) {
 			var element Element = operand.(ASTSimpleIdentifier).Element()
 			if rtIs[PromotableElementImpl](element) {
@@ -152,7 +154,7 @@ func (this *postfixExpressionResolverObj) _resolveNullCheck(node PostfixExpressi
 	if rtIs[SuperExpression](operand) {
 		LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), MissingAssignableSelector.At(node))
 		setPseudoExpressionStaticType(operand, DynamicTypeImpl_instance)
-		recordStaticType(node, DynamicTypeImpl_instance, this.f__resolver)
+		recordStaticType(node, InvalidTypeImpl_instance, this.f__resolver)
 		return
 	}
 	this.f__resolver.AnalyzeExpression(operand, NewSharedTypeSchemaView(this.self._typeSystem().MakeNullable(contextType)), true, false, false)

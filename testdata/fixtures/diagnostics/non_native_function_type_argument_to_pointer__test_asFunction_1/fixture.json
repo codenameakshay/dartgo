@@ -23,7 +23,7 @@
      "offset": 98,
      "length": 10,
      "code": "diag.undefinedMethod",
-     "message": "The method 'asFunction' isn't defined for the type 'Pointer'."
+     "message": "The method 'asFunction' isn't defined for the type 'Pointer<Double>'."
     }
    ]
   }

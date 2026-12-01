@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.singlePrefixedIdentifier",
-   "expected": "PrefixedIdentifier\n  prefix: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: Never?\n  period: .\n  identifier: SimpleIdentifier\n    token: toString\n    element: dart:core::@class::Object::@method::toString\n    staticType: String Function()\n  element: dart:core::@class::Object::@method::toString\n  staticType: String Function()\n"
+   "query": "result.findNode.singleReceiverPropertyExtraction",
+   "expected": "ReceiverPropertyExtraction\n  receiver: UnqualifiedNameExpression\n    name: x\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::x\n      type: Never?\n    staticType: Never?\n  operator: .\n  name: toString\n  resolution: ExecutableTearOffResolution\n    element: dart:core::@class::Object::@method::toString\n    type: String Function()\n  staticType: String Function()\nV1: PrefixedIdentifier\n  prefix: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: Never?\n  period: .\n  identifier: SimpleIdentifier\n    token: toString\n    element: dart:core::@class::Object::@method::toString\n    staticType: String Function()\n  element: dart:core::@class::Object::@method::toString\n  staticType: String Function()\n"
   }
  ]
 }

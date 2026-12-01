@@ -11,6 +11,8 @@ type LiteralElementVerifier interface {
 	_checkAssignableToElementType(type_ TypeImpl, errorNode ASTAstNode)
 	_verifyElement(element CollectionElementImpl)
 	_verifyMapLiteralEntry(entry MapLiteralEntry)
+	_verifyMapLiteralEntryKey(entry MapLiteralEntry)
+	_verifyMapLiteralEntryValue(entry MapLiteralEntry)
 	_verifySpreadForListOrSet(isNullAware bool, expression ASTExpression)
 	_verifySpreadForMap(isNullAware bool, expression ASTExpression)
 	TypeProvider() TypeProvider
@@ -159,6 +161,11 @@ func (this *literalElementVerifierObj) _verifyElement(element CollectionElementI
 }
 
 func (this *literalElementVerifierObj) _verifyMapLiteralEntry(entry MapLiteralEntry) {
+	this.self._verifyMapLiteralEntryKey(entry)
+	this.self._verifyMapLiteralEntryValue(entry)
+}
+
+func (this *literalElementVerifierObj) _verifyMapLiteralEntryKey(entry MapLiteralEntry) {
 	var mapKeyType TypeImpl = this.self.MapKeyType()
 	var keyType TypeImpl = ExpressionExtension_typeOrThrow(entry.Key())
 	if entry.KeyQuestion() != nil && rtIs[VoidType](keyType) {
@@ -166,15 +173,6 @@ func (this *literalElementVerifierObj) _verifyMapLiteralEntry(entry MapLiteralEn
 		return
 	}
 	if !(rtIs[VoidType](mapKeyType)) && this.f__errorVerifier.CheckForUseOfVoidResult(entry.Key()) {
-		return
-	}
-	var mapValueType TypeImpl = this.self.MapValueType()
-	var valueType TypeImpl = ExpressionExtension_typeOrThrow(entry.Value())
-	if entry.ValueQuestion() != nil && rtIs[VoidType](valueType) {
-		this.f__errorVerifier.CheckForUseOfVoidResult(entry.Value())
-		return
-	}
-	if !(rtIs[VoidType](mapValueType)) && this.f__errorVerifier.CheckForUseOfVoidResult(entry.Value()) {
 		return
 	}
 	if entry.KeyQuestion() != nil {
@@ -186,6 +184,17 @@ func (this *literalElementVerifierObj) _verifyMapLiteralEntry(entry MapLiteralEn
 		} else {
 			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, MapKeyTypeNotAssignable.WithArguments()(keyType, mapKeyType).At(entry.Key()))
 		}
+	}
+}
+func (this *literalElementVerifierObj) _verifyMapLiteralEntryValue(entry MapLiteralEntry) {
+	var mapValueType TypeImpl = this.self.MapValueType()
+	var valueType TypeImpl = ExpressionExtension_typeOrThrow(entry.Value())
+	if entry.ValueQuestion() != nil && rtIs[VoidType](valueType) {
+		this.f__errorVerifier.CheckForUseOfVoidResult(entry.Value())
+		return
+	}
+	if !(rtIs[VoidType](mapValueType)) && this.f__errorVerifier.CheckForUseOfVoidResult(entry.Value()) {
+		return
 	}
 	if entry.ValueQuestion() != nil {
 		valueType = this.f_typeSystem.PromoteToNonNull(valueType).(TypeImpl)

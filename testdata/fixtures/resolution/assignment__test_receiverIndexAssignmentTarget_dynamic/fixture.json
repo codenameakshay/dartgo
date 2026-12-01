@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "AssignmentExpressionResolutionTest",
+ "test": "test_receiverIndexAssignmentTarget_dynamic",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.directAssignment('[0] = 2')",
+   "expected": "DirectAssignment\n  target: ReceiverIndexAssignmentTarget\n    receiver: UnqualifiedNameExpression\n      name: a\n      resolution: VariableReadResolution\n        element: <testLibrary>::@function::f::@formalParameter::a\n        type: dynamic\n      staticType: dynamic\n    leftBracket: [\n    index: IntegerLiteral\n      literal: 0\n      correspondingParameter: <null>\n      staticType: int\n    rightBracket: ]\n    read: <null>\n    write: DynamicIndexWriteResolution\n      acceptedType: dynamic\n  operator: =\n  value: IntegerLiteral\n    literal: 2\n    correspondingParameter: <null>\n    staticType: int\n  staticType: int\nV1: AssignmentExpression\n  leftHandSide: IndexExpression\n    target: SimpleIdentifier\n      token: a\n      element: <testLibrary>::@function::f::@formalParameter::a\n      staticType: dynamic\n    leftBracket: [\n    index: IntegerLiteral\n      literal: 0\n      correspondingParameter: <null>\n      staticType: int\n    rightBracket: ]\n    element: <null>\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 2\n    correspondingParameter: <null>\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <null>\n  writeType: dynamic\n  element: <null>\n  staticType: int\n"
+  }
+ ]
+}

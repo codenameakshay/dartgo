@@ -20,7 +20,7 @@
   "expected": {
    "lib/test.dart": [
     {
-     "offset": 67,
+     "offset": 99,
      "length": 1,
      "code": "diag.nonAbstractClassInheritsAbstractMemberOne",
      "message": "Missing concrete implementation of 'M.m'."

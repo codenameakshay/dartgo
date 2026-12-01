@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/implicit_call_tear_off_test.dart",
+ "class": "ImplicitCallTearOffResolutionTest",
+ "test": "test_argument",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleImplicitCallTearOff",
+   "expected": "ImplicitCallTearOff\n  operand: UnqualifiedNameExpression\n    name: c\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::c\n      type: C\n    staticType: C\n  correspondingParameter: <testLibrary>::@function::g::@formalParameter::value\n  element: <testLibrary>::@class::C::@method::call\n  staticType: int Function(int)\nV1: ImplicitCallReference\n  expression: SimpleIdentifier\n    token: c\n    element: <testLibrary>::@function::f::@formalParameter::c\n    staticType: C\n  correspondingParameter: <testLibrary>::@function::g::@formalParameter::value\n  element: <testLibrary>::@class::C::@method::call\n  staticType: int Function(int)\n"
+  }
+ ]
+}

@@ -24,6 +24,12 @@
      "length": 3,
      "code": "diag.argumentTypeNotAssignable",
      "message": "The argument type 'String' can't be assigned to the parameter type 'int'."
+    },
+    {
+     "offset": 55,
+     "length": 3,
+     "code": "diag.constConstructorParamTypeMismatch",
+     "message": "A value of type 'String' can't be assigned to a parameter of type 'int' in a const constructor."
     }
    ]
   }

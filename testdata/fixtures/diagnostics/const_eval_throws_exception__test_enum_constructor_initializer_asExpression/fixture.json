@@ -29,7 +29,7 @@
        "file": "lib/test.dart",
        "offset": 57,
        "length": 8,
-       "message": "The error is in the field initializer of 'E', and occurs here."
+       "message": "The error is in the field initializer of 'E.new', and occurs here."
       }
      ]
     }

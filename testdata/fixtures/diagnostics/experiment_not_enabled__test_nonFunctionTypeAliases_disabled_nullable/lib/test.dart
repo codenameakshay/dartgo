@@ -1,2 +1,2 @@
-// @dart = 2.12
+// %before-language-feature: nonfunction-type-aliases
 typedef A = int?;

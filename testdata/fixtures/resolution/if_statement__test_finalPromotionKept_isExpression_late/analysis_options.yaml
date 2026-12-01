@@ -1,3 +1,6 @@
 analyzer:
   enable-experiment:
-    - inference-update-4
+    - augmentations
+    - enhanced-parts
+    - static-extensions
+    - variance

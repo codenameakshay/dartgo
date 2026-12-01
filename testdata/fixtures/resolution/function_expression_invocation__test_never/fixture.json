@@ -1,7 +1,7 @@
 {
  "suite": "resolution",
  "source": "pkg/analyzer/test/src/dart/resolution/function_expression_invocation_test.dart",
- "class": "FunctionExpressionInvocationTest",
+ "class": "CallInvocationTest",
  "test": "test_never",
  "language": null,
  "experiments": [
@@ -37,8 +37,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.functionExpressionInvocation('x<int>(1 + 2)')",
-   "expected": "FunctionExpressionInvocation\n  function: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: Never\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      BinaryExpression\n        leftOperand: IntegerLiteral\n          literal: 1\n          staticType: int\n        operator: +\n        rightOperand: IntegerLiteral\n          literal: 2\n          correspondingParameter: dart:core::@class::num::@method::+::@formalParameter::other\n          staticType: int\n        correspondingParameter: <null>\n        element: dart:core::@class::num::@method::+\n        staticInvokeType: num Function(num)\n        staticType: int\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: Never\n  staticType: Never\n  typeArgumentTypes\n    int\n"
+   "query": "result.findNode.callInvocation('x<int>(1 + 2)')",
+   "expected": "CallInvocation\n  receiver: UnqualifiedNameExpression\n    name: x\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::x\n      type: Never\n    staticType: Never\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments2\n      BinaryOperatorInvocation\n        leftOperand: IntegerLiteral\n          literal: 1\n          staticType: int\n        operator: +\n        rightOperand: IntegerLiteral\n          literal: 2\n          correspondingParameter: dart:core::@class::num::@method::+::@formalParameter::other\n          staticType: int\n        correspondingParameter: <null>\n        binaryOperator: add\n        element: dart:core::@class::num::@method::+\n        staticType: int\n    rightParenthesis: )\n  resolution: <null>\n  staticType: Never\n  typeArgumentTypes\n    int\nV1: FunctionExpressionInvocation\n  function: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: Never\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      BinaryExpression\n        leftOperand: IntegerLiteral\n          literal: 1\n          staticType: int\n        operator: +\n        rightOperand: IntegerLiteral\n          literal: 2\n          correspondingParameter: dart:core::@class::num::@method::+::@formalParameter::other\n          staticType: int\n        correspondingParameter: <null>\n        element: dart:core::@class::num::@method::+\n        staticInvokeType: num Function(num)\n        staticType: int\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: Never\n  staticType: Never\n  typeArgumentTypes\n    int\n"
   }
  ]
 }

@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/private_optional_parameter_test.dart",
+ "class": "PrivateOptionalParameterTest",
+ "test": "test_class_constructorDeclaration_noPublicName_beforePrivateNamedParameters",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 71,
+     "length": 4,
+     "code": "diag.unusedField",
+     "message": "The value of the field '_123' isn't used."
+    },
+    {
+     "offset": 87,
+     "length": 4,
+     "code": "diag.experimentNotEnabled",
+     "message": "This requires the 'private-named-parameters' language feature to be enabled."
+    }
+   ]
+  }
+ }
+}

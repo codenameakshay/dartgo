@@ -20,8 +20,8 @@
   "expected": {
    "lib/test.dart": [
     {
-     "offset": 20,
-     "length": 26,
+     "offset": 33,
+     "length": 13,
      "code": "diag.deadCode",
      "message": "Dead code."
     }

@@ -22,7 +22,7 @@
     {
      "offset": 22,
      "length": 3,
-     "code": "diag.undefinedMethod",
+     "code": "diag.undefinedMethodOnTypeLiteral",
      "message": "The method 'abs' isn't defined for the type 'E'."
     }
    ]

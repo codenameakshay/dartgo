@@ -1,0 +1,22 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_receiverMethod_topLevelInitializer_secondResolution",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleReceiverMethodInvocation",
+   "expected": "ReceiverMethodInvocation\n  receiver: ConstructorInvocation\n    constructorReference: ConstructorReference2\n      typeReference: ConstructorTypeReference\n        name: C\n        element: <testLibrary>::@class::C\n        type: C\n      element: <testLibrary>::@class::C::@constructor::new\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    staticType: C\n  operator: .\n  name: id\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments2\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: SubstitutedFormalParameterElementImpl\n          baseElement: <testLibrary>::@class::C::@method::id::@formalParameter::value\n          substitution: {T: int}\n        staticType: int\n    rightParenthesis: )\n  resolution: ExecutableInvocationResolution\n    element: <testLibrary>::@class::C::@method::id\n    invokeType: int Function(int)\n    type: int\n  staticType: int\n  typeArgumentTypes\n    int\nV1: MethodInvocation\n  target: InstanceCreationExpression\n    constructorName: ConstructorName\n      type: NamedType\n        name: C\n        element: <testLibrary>::@class::C\n        type: C\n      element: <testLibrary>::@class::C::@constructor::new\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    staticType: C\n  operator: .\n  methodName: SimpleIdentifier\n    token: id\n    element: <testLibrary>::@class::C::@method::id\n    staticType: T Function<T>(T)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: SubstitutedFormalParameterElementImpl\n          baseElement: <testLibrary>::@class::C::@method::id::@formalParameter::value\n          substitution: {T: int}\n        staticType: int\n    rightParenthesis: )\n  staticInvokeType: int Function(int)\n  staticType: int\n  typeArgumentTypes\n    int\n"
+  }
+ ]
+}

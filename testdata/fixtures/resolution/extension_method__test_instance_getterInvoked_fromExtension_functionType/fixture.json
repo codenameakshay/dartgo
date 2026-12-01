@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.functionExpressionInvocation('f.a()')",
-   "expected": "FunctionExpressionInvocation\n  function: PropertyAccess\n    target: SimpleIdentifier\n      token: f\n      element: <testLibrary>::@function::g::@formalParameter::f\n      staticType: int Function(int)\n    operator: .\n    propertyName: SimpleIdentifier\n      token: a\n      element: <testLibrary>::@extension::E::@getter::a\n      staticType: String Function()\n    staticType: String Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: String Function()\n  staticType: String\n"
+   "query": "result.findNode.callInvocation('f.a()')",
+   "expected": "CallInvocation\n  receiver: ReceiverPropertyExtraction\n    receiver: UnqualifiedNameExpression\n      name: f\n      resolution: VariableReadResolution\n        element: <testLibrary>::@function::g::@formalParameter::f\n        type: int Function(int)\n      staticType: int Function(int)\n    operator: .\n    name: a\n    resolution: GetterInvocationResolution\n      element: <testLibrary>::@extension::E::@getter::a\n      invokeType: String Function() Function()\n      type: String Function()\n    staticType: String Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  resolution: FunctionTypeInvocationResolution\n    invokeType: String Function()\n    type: String\n  staticType: String\nV1: FunctionExpressionInvocation\n  function: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: f\n      element: <testLibrary>::@function::g::@formalParameter::f\n      staticType: int Function(int)\n    period: .\n    identifier: SimpleIdentifier\n      token: a\n      element: <testLibrary>::@extension::E::@getter::a\n      staticType: String Function()\n    element: <testLibrary>::@extension::E::@getter::a\n    staticType: String Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: String Function()\n  staticType: String\n"
   }
  ]
 }

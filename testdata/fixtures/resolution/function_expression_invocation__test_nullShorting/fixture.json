@@ -1,7 +1,7 @@
 {
  "suite": "resolution",
  "source": "pkg/analyzer/test/src/dart/resolution/function_expression_invocation_test.dart",
- "class": "FunctionExpressionInvocationTest",
+ "class": "CallInvocationTest",
  "test": "test_nullShorting",
  "language": null,
  "experiments": [
@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.functionExpressionInvocation('a?.foo()')",
-   "expected": "FunctionExpressionInvocation\n  function: PropertyAccess\n    target: SimpleIdentifier\n      token: a\n      element: <testLibrary>::@class::B::@method::bar::@formalParameter::a\n      staticType: A?\n    operator: ?.\n    propertyName: SimpleIdentifier\n      token: foo\n      element: <testLibrary>::@class::A::@getter::foo\n      staticType: int Function()\n    staticType: int Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: int Function()\n  staticType: int?\n"
+   "query": "result.findNode.callInvocation('a?.foo()')",
+   "expected": "CallInvocation\n  receiver: ReceiverPropertyExtraction\n    receiver: UnqualifiedNameExpression\n      name: a\n      resolution: VariableReadResolution\n        element: <testLibrary>::@class::B::@method::bar::@formalParameter::a\n        type: A?\n      staticType: A?\n    operator: ?.\n    name: foo\n    resolution: GetterInvocationResolution\n      element: <testLibrary>::@class::A::@getter::foo\n      invokeType: int Function() Function()\n      type: int Function()\n    staticType: int Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  resolution: FunctionTypeInvocationResolution\n    invokeType: int Function()\n    type: int\n  staticType: int?\nV1: FunctionExpressionInvocation\n  function: PropertyAccess\n    target: SimpleIdentifier\n      token: a\n      element: <testLibrary>::@class::B::@method::bar::@formalParameter::a\n      staticType: A?\n    operator: ?.\n    propertyName: SimpleIdentifier\n      token: foo\n      element: <testLibrary>::@class::A::@getter::foo\n      staticType: int Function()\n    staticType: int Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: int Function()\n  staticType: int?\n"
   }
  ]
 }

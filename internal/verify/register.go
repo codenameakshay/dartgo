@@ -111,7 +111,7 @@ func libraryStep(name string, order libanalyzer.Order, warning bool, run func(li
 var importWarningBlockers = []diagnostic.DiagnosticCode{
 	diagnostic.AmbiguousImport, diagnostic.ConstWithNonType, diagnostic.ExtendsNonClass, diagnostic.ImplementsNonClass,
 	diagnostic.MixinOfNonClass, diagnostic.NewWithNonType, diagnostic.NotAType, diagnostic.PrefixIdentifierNotFollowedByDot,
-	diagnostic.UndefinedAnnotation, diagnostic.UndefinedClass, diagnostic.UndefinedFunction, diagnostic.UndefinedIdentifier,
+	diagnostic.UndefinedClass, diagnostic.UndefinedFunction, diagnostic.UndefinedIdentifier,
 	diagnostic.UndefinedPrefixedName, diagnostic.DeprecatedExportUse,
 }
 
@@ -123,6 +123,7 @@ func init() {
 		s := state(lib)
 		v := NewErrorVerifier(f.Reporter, lib.Element, f.Fragment, lib.Element.TypeProvider().(TypeProviderImpl), inheritanceOf(lib), s.context, s.options, s.operations)
 		f.Unit.Accept(v)
+		VerifyJsInterop(f.Unit, f.Reporter)
 	})
 	fileStep("FfiVerifier", libanalyzer.OrderFfiVerifier, false, func(lib *libanalyzer.Library, f *libanalyzer.File) {
 		f.Unit.Accept(NewFfiVerifier(lib.Element.TypeSystem().(TypeSystemImpl), f.Reporter, state(lib).options.StrictCasts()))

@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleRecordLiteral",
-   "expected": "RecordLiteral\n  leftParenthesis: (\n  fields\n    RecordLiteralNamedField\n      name: f1\n      colon: :\n      fieldExpression: FunctionReference\n        function: SimpleIdentifier\n          token: f\n          element: <testLibrary>::@function::f\n          staticType: void Function<T>()\n        staticType: void Function()\n        typeArgumentTypes\n          dynamic\n  rightParenthesis: )\n  staticType: ({void Function() f1})\n"
+   "expected": "RecordLiteral\n  leftParenthesis: (\n  fields2\n    RecordLiteralNamedField\n      name: f1\n      colon: :\n      fieldExpression2: ImplicitFunctionInstantiation\n        operand: UnqualifiedNameExpression\n          name: f\n          resolution: ExecutableTearOffResolution\n            element: <testLibrary>::@function::f\n            type: void Function<T>()\n          staticType: void Function<T>()\n        staticType: void Function()\n        typeArgumentTypes\n          dynamic\n      fieldExpression(v1): FunctionReference\n        function: SimpleIdentifier\n          token: f\n          element: <testLibrary>::@function::f\n          staticType: void Function<T>()\n        staticType: void Function()\n        typeArgumentTypes\n          dynamic\n  rightParenthesis: )\n  staticType: ({void Function() f1})\n"
   }
  ]
 }

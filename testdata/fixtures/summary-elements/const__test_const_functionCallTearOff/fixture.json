@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/const_test.dart",
+ "class": "ConstElementTest",
+ "test": "test_const_functionCallTearOff",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      topLevelVariables\n        #F1 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic v (nameOffset:32) (firstTokenOffset:32) (offset:32)\n          element: <testLibrary>::@topLevelVariable::v\n          initializer: expression_0\n            ReceiverPropertyExtraction\n              receiver: ParenthesizedExpression\n                leftParenthesis: ( @36\n                expression2: UnqualifiedNameExpression\n                  name: f @37\n                  resolution: ExecutableTearOffResolution\n                    element: <testLibrary>::@function::f\n                    type: int Function(String)\n                  staticType: int Function(String)\n                expression(v1): SimpleIdentifier\n                  token: f @37\n                  element: <testLibrary>::@function::f\n                  staticType: int Function(String)\n                rightParenthesis: ) @38\n                staticType: int Function(String)\n              operator: . @39\n              name: call @40\n              resolution: FunctionCallTearOffResolution\n                type: int Function(String)\n                associatedFunctionType: int Function(String)\n              staticType: int Function(String)\n          inducedGetter: #F2\n      getters\n        #F2 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:32)\n          element: <testLibrary>::@getter::v\n          inducingVariable: #F1\n      functions\n        #F3 isComplete isOriginDeclaration isStatic f (nameOffset:4) (firstTokenOffset:0) (offset:4)\n          element: <testLibrary>::@function::f\n          formalParameters\n            #F4 requiredPositional isOriginDeclaration value (nameOffset:13) (firstTokenOffset:6) (offset:13)\n              element: <testLibrary>::@function::f::@formalParameter::value\n  topLevelVariables\n    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer v\n      reference: <testLibrary>::@topLevelVariable::v\n      firstFragment: #F1\n      type: int Function(String)\n      constantInitializer\n        fragment: #F1\n        expression: expression_0\n      getter: <testLibrary>::@getter::v\n  getters\n    isOriginVariable isStatic v\n      reference: <testLibrary>::@getter::v\n      firstFragment: #F2\n      returnType: int Function(String)\n      variable: <testLibrary>::@topLevelVariable::v\n  functions\n    isOriginDeclaration isStatic f\n      reference: <testLibrary>::@function::f\n      firstFragment: #F3\n      formalParameters\n        #E0 requiredPositional value\n          firstFragment: #F4\n          type: String\n      returnType: int\n"
+ }
+}

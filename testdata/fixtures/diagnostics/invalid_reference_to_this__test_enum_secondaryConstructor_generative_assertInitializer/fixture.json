@@ -21,15 +21,15 @@
    "lib/test.dart": [
     {
      "offset": 49,
-     "length": 13,
-     "code": "diag.invalidConstant",
-     "message": "Invalid constant value."
-    },
-    {
-     "offset": 49,
      "length": 4,
      "code": "diag.invalidReferenceToThis",
      "message": "Invalid reference to 'this' expression."
+    },
+    {
+     "offset": 49,
+     "length": 13,
+     "code": "diag.invalidConstant",
+     "message": "Invalid constant value."
     }
    ]
   }

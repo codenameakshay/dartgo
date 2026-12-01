@@ -13,21 +13,31 @@ func init() {
 			return
 		}
 		var redirect model.ConstructorElement
+		var ctor model.ConstructorElement
 		switch owner := n.Parent().(type) {
-		case *ast.MethodInvocation, *ast.FunctionExpressionInvocation, *ast.Annotation, *ast.EnumConstantArguments:
+		case *ast.MethodInvocation, *ast.FunctionExpressionInvocation, *ast.DotShorthandInvocation:
 		case *ast.InstanceCreationExpression:
-			if ctor := owner.ConstructorName().Element(); ctor != nil && ctor.IsFactory() {
-				seen := map[model.Element]bool{ctor.BaseElement(): true}
-				for e := ctor.RedirectedConstructor(); e != nil; e = e.RedirectedConstructor() {
-					if seen[e.BaseElement()] {
-						return
-					}
-					seen[e.BaseElement()] = true
-					redirect = e
-				}
+			ctor = owner.ConstructorName().Element()
+		case *ast.DotShorthandConstructorInvocation:
+			ctor = owner.Element()
+		case *ast.Annotation:
+			ctor, _ = owner.Element().(model.ConstructorElement)
+		case *ast.EnumConstantArguments:
+			if decl, ok := owner.Parent().(*ast.EnumConstantDeclaration); ok {
+				ctor = decl.ConstructorElement()
 			}
 		default:
 			return
+		}
+		if ctor != nil && ctor.IsFactory() {
+			seen := map[model.Element]bool{ctor.BaseElement(): true}
+			for e := ctor.RedirectedConstructor(); e != nil; e = e.RedirectedConstructor() {
+				if seen[e.BaseElement()] {
+					return
+				}
+				seen[e.BaseElement()] = true
+				redirect = e
+			}
 		}
 		args := n.Arguments().Slice()
 		for i := len(args) - 1; i >= 0; i-- {

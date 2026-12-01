@@ -1,4 +1,5 @@
-// Port of stack_listener.dart.
+// Hand-maintained port of stack_listener.dart for Dart 3.14.
+// Do not regenerate: upstream now supports the V2 builder; retain V1 stack values.
 
 package astbuilder
 
@@ -160,6 +161,8 @@ type StackListener interface {
 	HandleRecoverDeclarationHeader(kind parser.DeclarationHeaderKind)
 	HandleRecoverMixinHeader()
 	HandleImplements(implementsKeyword *scanner.Token, interfacesCount int)
+	HandleInvocationWithoutTypeArguments(beginToken, endToken *scanner.Token)
+	HandleSendWithoutArguments(beginToken, endToken, nextToken *scanner.Token)
 	HandleNoTypeArguments(token *scanner.Token)
 	HandleNoTypeVariables(token *scanner.Token)
 	HandleNoConstructorReferenceContinuationAfterTypeArguments(token *scanner.Token)

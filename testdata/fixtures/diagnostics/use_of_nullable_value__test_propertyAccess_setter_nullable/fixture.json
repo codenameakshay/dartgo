@@ -22,8 +22,8 @@
     {
      "offset": 93,
      "length": 3,
-     "code": "diag.uncheckedMethodInvocationOfNullableValue",
-     "message": "The method 'foo' can't be unconditionally invoked because the receiver can be 'null'."
+     "code": "diag.uncheckedPropertyAccessOfNullableValue",
+     "message": "The property 'foo' can't be unconditionally accessed because the receiver can be 'null'."
     },
     {
      "offset": 111,

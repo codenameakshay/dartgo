@@ -20,7 +20,7 @@
   "expected": {
    "lib/test.dart": [
     {
-     "offset": 109,
+     "offset": 141,
      "length": 1,
      "code": "diag.nonAbstractClassInheritsAbstractMemberOne",
      "message": "Missing concrete implementation of 'setter A.s2'."

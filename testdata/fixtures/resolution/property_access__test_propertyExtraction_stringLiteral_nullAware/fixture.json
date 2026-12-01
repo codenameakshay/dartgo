@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/property_access_test.dart",
+ "class": "PropertyAccessResolutionTest",
+ "test": "test_propertyExtraction_stringLiteral_nullAware",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 16,
+     "length": 2,
+     "code": "diag.invalidNullAwareOperator",
+     "message": "The receiver can't be null, so the null-aware operator '?.' is unnecessary."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleReceiverPropertyExtraction",
+   "expected": "ReceiverPropertyExtraction\n  receiver: SimpleStringLiteral\n    literal: 'a'\n  operator: ?.\n  name: length\n  resolution: GetterInvocationResolution\n    element: dart:core::@class::String::@getter::length\n    invokeType: int Function()\n    type: int\n  staticType: int?\nV1: PropertyAccess\n  target: SimpleStringLiteral\n    literal: 'a'\n  operator: ?.\n  propertyName: SimpleIdentifier\n    token: length\n    element: dart:core::@class::String::@getter::length\n    staticType: int\n  staticType: int?\n"
+  }
+ ]
+}

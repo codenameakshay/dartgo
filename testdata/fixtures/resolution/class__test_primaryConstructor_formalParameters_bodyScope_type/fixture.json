@@ -32,7 +32,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singlePrimaryConstructorDeclaration",
-   "expected": "PrimaryConstructorDeclaration\n  typeName: A\n  formalParameters: FormalParameterList\n    leftParenthesis: (\n    parameter: RegularFormalParameter\n      type: NamedType\n        name: int\n        element: <testLibrary>::@class::A::@getter::int\n        type: InvalidType\n      name: x\n      declaredFragment: <testLibraryFragment> x@12\n        element: isPublic\n          type: InvalidType\n    rightParenthesis: )\n  declaredFragment: <testLibraryFragment> new@null\n    element: <testLibrary>::@class::A::@constructor::new\n      type: A Function(InvalidType)\n"
+   "expected": "PrimaryConstructorDeclaration\n  typeName: A\n  formalParameters: FormalParameterList\n    leftParenthesis: (\n    requiredPositionalFormalParameters\n      RegularFormalParameter\n        type: NamedType\n          name: int\n          element: <testLibrary>::@class::A::@getter::int\n          type: InvalidType\n        name: x\n        declaredFragment: <testLibraryFragment> x@12\n          element: isPublic\n            type: InvalidType\n    rightParenthesis: )\n  formalParameters(v1): FormalParameterList\n    leftParenthesis: (\n    parameter: RegularFormalParameter\n      type: NamedType\n        name: int\n        element: <testLibrary>::@class::A::@getter::int\n        type: InvalidType\n      name: x\n      declaredFragment: <testLibraryFragment> x@12\n        element: isPublic\n          type: InvalidType\n    rightParenthesis: )\n  declaredFragment: <testLibraryFragment> new@null\n    element: <testLibrary>::@class::A::@constructor::new\n      type: A Function(InvalidType)\n"
   }
  ]
 }

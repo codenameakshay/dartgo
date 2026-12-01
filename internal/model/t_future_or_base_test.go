@@ -65,5 +65,5 @@ func (this *futureOrBaseTestObj) Test_void() any {
 
 func (this *futureOrBaseTestObj) _check(T TypeImpl, expected string) {
 	var result TypeImpl = this.f_typeSystem.FutureOrBase(T)
-	Expect(result.GetDisplayString(false, true), expected, nil)
+	Expect(result.GetDisplayString(false, false, true), expected, nil)
 }

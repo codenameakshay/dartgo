@@ -11,7 +11,7 @@ import (
 	"unsafe"
 )
 
-// Terminal output of `flutter analyze` (flutter_tools 3.47.8): the progress
+// Terminal output of `flutter analyze` (flutter_tools 3.50.1): the progress
 // spinner, ANSI colors and text wrapping. A nil *termInfo means stdout is not
 // a terminal, and then every method gives the plain text.
 

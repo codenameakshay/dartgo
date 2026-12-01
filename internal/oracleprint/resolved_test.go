@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/astbuilder"
 )
 
@@ -67,5 +68,67 @@ func TestResolvedUnitTextParameters(t *testing.T) {
 	want := []string{"IntegerLiteral", "NamedArgument", "rightOperand: IntegerLiteral", "index: IntegerLiteral", "rightHandSide: IntegerLiteral", "rightHandSide: IntegerLiteral"}
 	if strings.Join(owners, "|") != strings.Join(want, "|") {
 		t.Errorf("correspondingParameter under %q, want %q", owners, want)
+	}
+}
+
+func TestResolvedUnitTextMayCompleteNormally(t *testing.T) {
+	unit := astbuilder.ParseString([]byte("void f() { return; }")).Unit
+	text := ResolvedUnitText(unit)
+	if strings.Contains(text, "mayCompleteNormally:") {
+		t.Fatal("reachability must be opt-in")
+	}
+	text = ResolvedUnitTextWithMayCompleteNormally(unit)
+	if strings.Count(text, "mayCompleteNormally: true") != 2 {
+		t.Fatalf("unresolved statements default to reachable:\n%s", text)
+	}
+	ast.Walk(unit, func(n ast.Node) bool {
+		if s, ok := n.(ast.Statement); ok {
+			s.SetMayCompleteNormally(false)
+		}
+		return true
+	})
+	text = ResolvedUnitTextWithMayCompleteNormally(unit)
+	if strings.Count(text, "mayCompleteNormally: false") != 2 {
+		t.Fatalf("flow state was not printed:\n%s", text)
+	}
+}
+
+func TestResolvedUnitTextV1PrinterChanges(t *testing.T) {
+	unit := astbuilder.ParseString([]byte("class A { int x; A() : x = 0; } void f() { .foo(); }")).Unit
+	text := ResolvedUnitText(unit)
+	if !strings.Contains(text, "fieldElement: <null>") {
+		t.Fatalf("missing initializer field element:\n%s", text)
+	}
+	if strings.Contains(text, "isDotShorthand:") {
+		t.Fatalf("obsolete dot-shorthand flag:\n%s", text)
+	}
+}
+
+func TestResolvedUnitTextForEachWrite(t *testing.T) {
+	unit := astbuilder.ParseString([]byte("void f() { var x = 0; for (x in []) {} }")).Unit
+	var parts *ast.ForEachPartsWithIdentifier
+	ast.Walk(unit, func(n ast.Node) bool {
+		if p, ok := n.(*ast.ForEachPartsWithIdentifier); ok {
+			parts = p
+		}
+		return true
+	})
+	if parts == nil {
+		t.Fatal("missing for-each identifier")
+	}
+	for _, tc := range []struct {
+		value ast.NamedWriteResolution
+		want  string
+	}{
+		{nil, "write: <null>"},
+		{&ast.InvalidNamedWriteResolution{}, "write: InvalidNamedWriteResolution\n"},
+		{&ast.SetterInvocationResolution{}, "write: SetterInvocationResolution\n"},
+		{&ast.VariableWriteResolution{}, "write: VariableWriteResolution\n"},
+		{&ast.DynamicPropertyWriteResolution{}, "write: DynamicPropertyWriteResolution\n"},
+	} {
+		parts.SetWrite(tc.value)
+		if got := ResolvedUnitText(unit); !strings.Contains(got, tc.want) {
+			t.Fatalf("missing %q:\n%s", tc.want, got)
+		}
 	}
 }

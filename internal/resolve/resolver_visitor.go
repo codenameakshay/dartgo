@@ -4,6 +4,7 @@ package resolve
 
 import (
 	"fmt"
+	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/typeinfer"
@@ -44,6 +45,9 @@ func NewLibraryResolutionContext() LibraryResolutionContext {
 }
 
 type ResolverVisitor interface {
+	IsThisAccessible() bool
+	SuperLookupType(SuperExpression) TypeImpl
+	WithThisAccessibility(bool, func())
 	ThrowingAstVisitor
 	ErrorDetectionHelpers
 	TypeAnalyzer[ASTAstNodeImpl, StatementImpl, ASTExpressionImpl, PromotableElementImpl, DartPatternImpl, struct{}, InterfaceTypeImpl, InterfaceElementImpl]
@@ -358,6 +362,7 @@ type resolverVisitorObj struct {
 	f_typeAnalyzer                         StaticTypeAnalyzer
 	f_typeSystem                           TypeSystemImpl
 	f__bodyContext                         BodyInferenceContext
+	f__isThisAccessible                    bool
 	f__thisType                            TypeImpl
 	f_flowAnalysis                         FlowAnalysisHelper
 	f__functionReferenceResolver           FunctionReferenceResolver
@@ -904,7 +909,7 @@ func (this *resolverVisitorObj) DispatchExpression(expression ASTExpressionImpl,
 	this.self.PushRewrite(expression)
 	resolveExpression(expression, this.self, context.UnwrapTypeSchemaView().(TypeImpl))
 	var replacementExpression ASTExpressionImpl = this.self.PeekRewrite()
-	var staticType TypeImpl = rtAsNil[TypeImpl](replacementExpression.StaticType())
+	var staticType TypeImpl = expressionSemanticType(replacementExpression)
 	if staticType == nil {
 		var shouldHaveType bool = true
 		if rtIs[ExtensionOverride](replacementExpression) {
@@ -1178,6 +1183,9 @@ func (this *resolverVisitorObj) HandleNoStatement(node_ StatementImpl) {
 func (this *resolverVisitorObj) HandleNullShortingFinished(inferredType SharedTypeView) {
 	var expression ASTExpressionImpl = this.self.PeekRewrite()
 	recordNullShortedType(expression, inferredType.UnwrapTypeView().(TypeImpl))
+	if index, ok := expression.(IndexExpressionImpl); ok && rtIs[NeverType](index.RealTarget().StaticType()) && index.RealTarget().StaticType().NullabilitySuffix() == NullabilitySuffix_none {
+		return
+	}
 	this.f_nullSafetyDeadCodeVerifier.FlowEnd(expression)
 }
 
@@ -1361,9 +1369,26 @@ func (this *resolverVisitorObj) ResolveForWrite(hasRead bool, node ASTExpression
 		return result
 	} else if rtIs[PrefixedIdentifierImpl](node) {
 		var prefix ASTSimpleIdentifierImpl = node.(PrefixedIdentifierImpl).Prefix()
+		prefixElement := prefix.ScopeLookupResult().Getter()
+		if rtIs[DynamicElementImpl](prefixElement) || rtIs[NeverElementImpl](prefixElement) {
+			target := NewTypeLiteralImpl(IdentifierImplExtension_toNamedType(prefix, nil, nil))
+			property := NewPropertyAccessImpl(node.(PrefixedIdentifierImpl).Period(), node.(PrefixedIdentifierImpl).Identifier(), target)
+			target.Type().SetElement(prefixElement)
+			if rtIs[DynamicElementImpl](prefixElement) {
+				target.Type().SetType(DynamicTypeImpl_instance)
+			} else {
+				target.Type().SetType(NeverTypeImpl_instance)
+			}
+			replaceWith(node, property)
+			return this.self.ResolveForWrite(hasRead, property)
+		}
 		this.self.AnalyzeExpression(prefix, this.self.TypeOps().UnknownType(), true, false, false)
 		this.self.PopRewrite()
-		if rtIs[RecordType](rtAsNil[TypeImpl](prefix.StaticType())) {
+		_, prefixIncrement := node.Parent().(PrefixExpressionImpl)
+		_, postfixIncrement := node.Parent().(PostfixExpressionImpl)
+		prefixElement = prefix.Element()
+		instanceIncrement := (prefixIncrement || postfixIncrement) && !rtIs[PrefixElement](prefixElement) && !rtIs[InterfaceElement](prefixElement) && !rtIs[TypeAliasElement](prefixElement) && !rtIs[ExtensionElement](prefixElement)
+		if instanceIncrement || rtIs[RecordType](rtAsNil[TypeImpl](prefix.StaticType())) {
 			var propertyAccess PropertyAccessImpl = NewPropertyAccessImpl(node.(PrefixedIdentifierImpl).Period(), node.(PrefixedIdentifierImpl).Identifier(), prefix)
 			replaceWith(node.(PrefixedIdentifierImpl), propertyAccess)
 			return this.f__propertyElementResolver.ResolvePropertyAccess(hasRead, true, propertyAccess, nil)
@@ -1380,6 +1405,13 @@ func (this *resolverVisitorObj) ResolveForWrite(hasRead bool, node ASTExpression
 				}
 				this.self.AnalyzeExpression(target, this.self.TypeOps().UnknownType(), true, false, false)
 				this.self.PopRewrite()
+				if receiver, ok := target.(ExtensionOverrideImpl); ok {
+					type_ := rtAsNil[TypeImpl](receiver.ExtendedType())
+					if type_ == nil {
+						type_ = InvalidTypeImpl_instance
+					}
+					setPseudoExpressionStaticType(receiver, type_)
+				}
 			}
 		}
 		if node.(PropertyAccessImpl).IsNullAware() {
@@ -1504,11 +1536,16 @@ func (this *resolverVisitorObj) SetReadElement(node ASTExpression, element Eleme
 	} else if rtIs[ASTPrefixedIdentifier](node) || rtIs[PropertyAccess](node) || rtIs[ASTSimpleIdentifier](node) {
 		if rtIs[InternalGetterElement](element) {
 			readType = element.(InternalGetterElement).ReturnType().(TypeImpl)
+		} else if rtIs[ExecutableElement](element) && !rtIs[PropertyAccessorElement](element) {
+			readType = element.(ExecutableElement).Type().(TypeImpl)
 		} else if rtIs[VariableElement](element) {
 			readType = this.self.LocalVariableTypeProvider().GetType(node.(ASTSimpleIdentifierImpl), true)
 		}
 	}
 	var parent ASTAstNode = node.Parent()
+	if index, ok := node.(IndexExpressionImpl); ok && rtIs[DotShorthandPropertyAccessImpl](index.RealTarget()) && rtIs[InvalidType](index.RealTarget().StaticType()) && (rtIs[PrefixExpressionImpl](parent) || rtIs[PostfixExpressionImpl](parent)) {
+		setPseudoExpressionStaticType(index, InvalidTypeImpl_instance)
+	}
 	if rtIs[AssignmentExpressionImpl](parent) && parent.(AssignmentExpressionImpl).LeftHandSide().(ASTExpressionImpl) == node {
 		parent.(AssignmentExpressionImpl).SetReadElement(element)
 		parent.(AssignmentExpressionImpl).SetReadType(readType)
@@ -1760,7 +1797,9 @@ func (this *resolverVisitorObj) VisitAnonymousMethodInvocation(node AnonymousMet
 				}()
 				this.f__thisType = oldThisType
 			}()
-			returnedType = resolveBody(body, this.self, contextType)
+			this.self.WithThisAccessibility(true, func() {
+				returnedType = resolveBody(body, this.self, contextType)
+			})
 		}()
 		if rtIs[AnonymousExpressionBodyImpl](body) {
 			this.f_flowAnalysis.StoreExpressionInfo(node, this.f_flowAnalysis.GetExpressionInfo(body.(AnonymousExpressionBodyImpl).Expression().(ASTExpressionImpl)))
@@ -1845,6 +1884,7 @@ func (this *resolverVisitorObj) VisitAssertInitializer(node AssertInitializerImp
 }
 
 func (this *resolverVisitorObj) VisitAssertStatement(node AssertStatementImpl) {
+	defer this.recordMayCompleteNormally(node)
 	this.self.CheckUnreachableNode(node)
 	func() {
 		if _t534 := this.f_flowAnalysis.Flow(); _t534 != nil {
@@ -1910,6 +1950,7 @@ func (this *resolverVisitorObj) VisitBinaryExpression(node BinaryExpression, con
 }
 
 func (this *resolverVisitorObj) VisitBlock(node Block) {
+	defer this.recordMayCompleteNormally(node)
 	this.self.CheckUnreachableNode(node)
 	node.VisitChildren(this.self)
 }
@@ -1959,6 +2000,7 @@ func (this *resolverVisitorObj) VisitBooleanLiteral(node BooleanLiteralImpl, con
 }
 
 func (this *resolverVisitorObj) VisitBreakStatement(node BreakStatement) {
+	defer this.recordMayCompleteNormally(node)
 	this.self.CheckUnreachableNode(node)
 	this.f_flowAnalysis.BreakStatement(node)
 }
@@ -2012,7 +2054,11 @@ func (this *resolverVisitorObj) VisitClassDeclaration(node ClassDeclarationImpl)
 		node.VisitChildren(this.self)
 		this.f_elementResolver.VisitClassDeclaration(node)
 	}()
-	this.f_baseOrFinalTypeVerifier.CheckElement(declaredElement, rtAsNil[ImplementsClauseImpl](node.ImplementsClause()))
+	var superclass ASTNamedType
+	if node.ExtendsClause() != nil {
+		superclass = node.ExtendsClause().Superclass()
+	}
+	this.f_baseOrFinalTypeVerifier.CheckElement(declaredElement, node.NamePart().TypeName(), superclass, node.WithClause(), node.ImplementsClause(), nil)
 }
 
 func (this *resolverVisitorObj) VisitClassTypeAlias(node ClassTypeAliasImpl) {
@@ -2021,7 +2067,7 @@ func (this *resolverVisitorObj) VisitClassTypeAlias(node ClassTypeAliasImpl) {
 	this.self.CheckUnreachableNode(node)
 	node.VisitChildren(this.self)
 	this.f_elementResolver.VisitClassTypeAlias(node)
-	this.f_baseOrFinalTypeVerifier.CheckElement(declaredElement, rtAsNil[ImplementsClauseImpl](node.ImplementsClause()))
+	this.f_baseOrFinalTypeVerifier.CheckElement(declaredElement, node.Name(), node.Superclass(), node.WithClause(), node.ImplementsClause(), nil)
 }
 
 func (this *resolverVisitorObj) VisitComment(node Comment) {
@@ -2125,21 +2171,23 @@ func (this *resolverVisitorObj) VisitConstructorDeclaration(node ConstructorDecl
 				_t563.Accept(this.self)
 			}
 		}()
-		node.Parameters().Accept(this.self)
 		this.f_flowAnalysis.BodyOrInitializer_enter(node, rtConvSlice[FormalParameterElementImpl, FormalParameterElement](element.FormalParameters()), nil)
 		this.f_flowAnalysis.ExecutableDeclaration_enter(node, rtConvSlice[FormalParameterElementImpl, FormalParameterElement](element.FormalParameters()), false)
+		node.Parameters().Accept(this.self)
 		node.Initializers().Accept(this.self)
 		func() {
 			if _t564 := rtAsNil[ConstructorNameImpl](node.RedirectedConstructor()); _t564 != nil {
 				_t564.Accept(this.self)
 			}
 		}()
-		resolveBody(node.Body(), this.self, func() TypeImpl {
-			if rtIs[DynamicType](returnType) {
-				return nil
-			}
-			return returnType
-		}())
+		this.self.WithThisAccessibility(!element.IsFactory(), func() {
+			resolveBody(node.Body(), this.self, func() TypeImpl {
+				if rtIs[DynamicType](returnType) {
+					return nil
+				}
+				return returnType
+			}())
+		})
 		this.f_elementResolver.VisitConstructorDeclaration(node)
 		if node.FactoryKeyword() != nil {
 			this.self.CheckForBodyMayCompleteNormally(node.Body().(FunctionBodyImpl), node)
@@ -2154,6 +2202,7 @@ func (this *resolverVisitorObj) VisitConstructorFieldInitializer(node Constructo
 	var fieldName ASTSimpleIdentifierImpl = node.FieldName()
 	var fieldElement FieldElementImpl = rtAsNil[FieldElementImpl](this.f_enclosingClass.GetField(fieldName.Name()))
 	fieldName.SetElement(fieldElement)
+	node.SetFieldElement(fieldElement)
 	var fieldType TypeImpl = func() TypeImpl {
 		if _v565 := func() TypeImpl {
 			if _t566 := fieldElement; _t566 != nil {
@@ -2199,6 +2248,7 @@ func (this *resolverVisitorObj) VisitConstructorSelector(node ConstructorSelecto
 }
 
 func (this *resolverVisitorObj) VisitContinueStatement(node ContinueStatement) {
+	defer this.recordMayCompleteNormally(node)
 	this.self.CheckUnreachableNode(node)
 	this.f_flowAnalysis.ContinueStatement(node)
 }
@@ -2210,6 +2260,7 @@ func (this *resolverVisitorObj) VisitDeclaredIdentifier(node DeclaredIdentifier)
 }
 
 func (this *resolverVisitorObj) VisitDoStatement(node DoStatementImpl) {
+	defer this.recordMayCompleteNormally(node)
 	this.self.CheckUnreachableNode(node)
 	var condition ASTExpressionImpl = node.Condition().(ASTExpressionImpl)
 	func() {
@@ -2275,6 +2326,9 @@ func (this *resolverVisitorObj) VisitDotShorthandInvocation(node DotShorthandInv
 	if this.self.IsDotShorthand(node) {
 		this.self.PopDotShorthandContext()
 	}
+	if node.MemberName().StaticType() == nil && node.StaticInvokeType() != nil {
+		setPseudoExpressionStaticType(node.MemberName(), node.StaticInvokeType())
+	}
 }
 
 func (this *resolverVisitorObj) VisitDotShorthandPropertyAccess(node DotShorthandPropertyAccessImpl, contextType TypeImpl) {
@@ -2322,6 +2376,7 @@ func (this *resolverVisitorObj) VisitEmptyFunctionBody(node EmptyFunctionBody, i
 }
 
 func (this *resolverVisitorObj) VisitEmptyStatement(node EmptyStatement) {
+	defer this.recordMayCompleteNormally(node)
 	this.self.CheckUnreachableNode(node)
 	node.VisitChildren(this.self)
 }
@@ -2489,6 +2544,7 @@ func (this *resolverVisitorObj) VisitExpressionFunctionBody(node ExpressionFunct
 }
 
 func (this *resolverVisitorObj) VisitExpressionStatement(node ExpressionStatementImpl) {
+	defer this.recordMayCompleteNormally(node)
 	this.self.CheckUnreachableNode(node)
 	this.self.AnalyzeExpression(node.Expression().(ASTExpressionImpl), this.self.TypeOps().UnknownType(), false, false, false)
 	this.self.PopRewrite()
@@ -2579,6 +2635,7 @@ func (this *resolverVisitorObj) VisitFormalParameterList(node FormalParameterLis
 }
 
 func (this *resolverVisitorObj) VisitForStatement(node ForStatement) {
+	defer this.recordMayCompleteNormally(node)
 	this.self.CheckUnreachableNode(node)
 	this.f__forResolver.ResolveStatement(node)
 	this.f_nullSafetyDeadCodeVerifier.FlowEnd(node.Body().(StatementImpl))
@@ -2630,6 +2687,7 @@ func (this *resolverVisitorObj) VisitFunctionDeclaration(node FunctionDeclaratio
 }
 
 func (this *resolverVisitorObj) VisitFunctionDeclarationStatement(node FunctionDeclarationStatement) {
+	defer this.recordMayCompleteNormally(node)
 	this.self.CheckUnreachableNode(node)
 	node.VisitChildren(this.self)
 }
@@ -2715,6 +2773,7 @@ func (this *resolverVisitorObj) VisitIfElement(node IfElementImpl, context Colle
 }
 
 func (this *resolverVisitorObj) VisitIfStatement(node IfStatementImpl) {
+	defer this.recordMayCompleteNormally(node)
 	this.self.CheckUnreachableNode(node)
 	var caseClause CaseClauseImpl = rtAsNil[CaseClauseImpl](node.CaseClause())
 	if caseClause != nil {
@@ -2788,10 +2847,14 @@ func (this *resolverVisitorObj) VisitIndexExpression(node IndexExpressionImpl, c
 	}()
 	this.self.CheckIndexExpressionIndex(node.Index().(ASTExpressionImpl), rtAsNil[InternalExecutableElement](result.ReadElement2()), whyNotPromoted, nil)
 	var type_ DartType
-	if targetType == NeverTypeImpl_instance {
+	if targetType == NeverTypeImpl_instance || (node.IsNullAware() && targetType != nil && this.f_typeSystem.IsNull(targetType)) {
 		type_ = NeverTypeImpl_instance
 	} else if rtIs[MethodElement](rtAsNil[MethodElement](element)) {
-		type_ = element.(MethodElement).ReturnType()
+		if len(element.(MethodElement).FormalParameters()) == 1 {
+			type_ = element.(MethodElement).ReturnType()
+		} else {
+			type_ = InvalidTypeImpl_instance
+		}
 	} else if rtIs[DynamicType](targetType) {
 		type_ = DynamicTypeImpl_instance
 	} else {
@@ -2852,6 +2915,7 @@ func (this *resolverVisitorObj) VisitLabel(node Label) {
 }
 
 func (this *resolverVisitorObj) VisitLabeledStatement(node LabeledStatementImpl) {
+	defer this.recordMayCompleteNormally(node)
 	this.f_flowAnalysis.LabeledStatement_enter(node)
 	this.self.CheckUnreachableNode(node)
 	node.VisitChildren(this.self)
@@ -2947,19 +3011,21 @@ func (this *resolverVisitorObj) VisitMethodDeclaration(node MethodDeclarationImp
 				_t654.Accept(this.self)
 			}
 		}()
+		this.f_flowAnalysis.BodyOrInitializer_enter(node, rtConvSlice[FormalParameterElementImpl, FormalParameterElement](element.FormalParameters()), nil)
+		this.f_flowAnalysis.ExecutableDeclaration_enter(node, rtConvSlice[FormalParameterElementImpl, FormalParameterElement](element.FormalParameters()), false)
 		func() {
 			if _t655 := rtAsNil[FormalParameterListImpl](node.Parameters()); _t655 != nil {
 				_t655.Accept(this.self)
 			}
 		}()
-		this.f_flowAnalysis.BodyOrInitializer_enter(node, rtConvSlice[FormalParameterElementImpl, FormalParameterElement](element.FormalParameters()), nil)
-		this.f_flowAnalysis.ExecutableDeclaration_enter(node, rtConvSlice[FormalParameterElementImpl, FormalParameterElement](element.FormalParameters()), false)
-		resolveBody(node.Body(), this.self, func() TypeImpl {
-			if rtIs[DynamicType](returnType) {
-				return nil
-			}
-			return returnType
-		}())
+		this.self.WithThisAccessibility(!element.IsStatic(), func() {
+			resolveBody(node.Body(), this.self, func() TypeImpl {
+				if rtIs[DynamicType](returnType) {
+					return nil
+				}
+				return returnType
+			}())
+		})
 		this.f_elementResolver.VisitMethodDeclaration(node)
 		if !node.IsSetter() {
 			this.self.CheckForBodyMayCompleteNormally(node.Body().(FunctionBodyImpl), node.Name())
@@ -2977,7 +3043,11 @@ func (this *resolverVisitorObj) VisitMethodInvocation(node MethodInvocationImpl,
 	if this.self.IsDotShorthand(node) {
 		this.self.PushDotShorthandContext(node, NewSharedTypeSchemaView(contextType))
 	}
-	this.self.CheckUnreachableNode(node)
+	if node.IsCascaded() && node.MethodName().IsSynthetic() {
+		this.self.CheckUnreachableNode(node.ArgumentList())
+	} else {
+		this.self.CheckUnreachableNode(node)
+	}
 	var whyNotPromotedArguments []func() map[SharedTypeView]NonPromotionReason = []func() map[SharedTypeView]NonPromotionReason{}
 	var target ASTExpressionImpl = rtAsNil[ASTExpressionImpl](node.Target())
 	if target != nil {
@@ -3016,7 +3086,7 @@ func (this *resolverVisitorObj) VisitMixinDeclaration(node MixinDeclarationImpl)
 		node.VisitChildren(this.self)
 		this.f_elementResolver.VisitMixinDeclaration(node)
 	}()
-	this.f_baseOrFinalTypeVerifier.CheckElement(declaredElement, rtAsNil[ImplementsClauseImpl](node.ImplementsClause()))
+	this.f_baseOrFinalTypeVerifier.CheckElement(declaredElement, node.Name(), nil, nil, node.ImplementsClause(), node.OnClause())
 }
 
 func (this *resolverVisitorObj) VisitMixinOnClause(node MixinOnClause) {
@@ -3150,6 +3220,7 @@ func (this *resolverVisitorObj) VisitPatternVariableDeclaration(node PatternVari
 }
 
 func (this *resolverVisitorObj) VisitPatternVariableDeclarationStatement(node PatternVariableDeclarationStatement) {
+	defer this.recordMayCompleteNormally(node)
 	this.self.CheckUnreachableNode(node)
 	node.Declaration().Accept(this.self)
 }
@@ -3234,21 +3305,24 @@ func (this *resolverVisitorObj) VisitPrimaryConstructorBody(node PrimaryConstruc
 			}
 		}()
 		node.Metadata().Accept(this.self)
-		if primaryConstructorDeclaration != nil {
-			this.f_flowAnalysis.BodyOrInitializer_enter(node, rtConvSlice[FormalParameterElementImpl, FormalParameterElement](element.FormalParameters()), nil)
-			this.f_flowAnalysis.ExecutableDeclaration_enter(node, rtConvSlice[FormalParameterElementImpl, FormalParameterElement](element.FormalParameters()), false)
+		var parameters []FormalParameterElementImpl
+		if element != nil {
+			parameters = rtConvSlice[FormalParameterElementImpl, FormalParameterElement](element.FormalParameters())
 		}
+		this.f_flowAnalysis.BodyOrInitializer_enter(node, parameters, nil)
+		this.f_flowAnalysis.ExecutableDeclaration_enter(node, parameters, false)
+
 		node.Initializers().Accept(this.self)
-		resolveBody(node.Body(), this.self, func() TypeImpl {
-			if rtIs[DynamicType](returnType) {
-				return nil
-			}
-			return returnType
-		}())
-		if primaryConstructorDeclaration != nil {
-			this.f_flowAnalysis.ExecutableDeclaration_exit(node.Body().(FunctionBodyImpl), false)
-			this.f_flowAnalysis.BodyOrInitializer_exit()
-		}
+		this.self.WithThisAccessibility(true, func() {
+			resolveBody(node.Body(), this.self, func() TypeImpl {
+				if rtIs[DynamicType](returnType) {
+					return nil
+				}
+				return returnType
+			}())
+		})
+		this.f_flowAnalysis.ExecutableDeclaration_exit(node.Body().(FunctionBodyImpl), false)
+		this.f_flowAnalysis.BodyOrInitializer_exit()
 		this.f_nullSafetyDeadCodeVerifier.FlowEnd(node)
 	}()
 }
@@ -3268,13 +3342,19 @@ func (this *resolverVisitorObj) VisitPropertyAccess(node PropertyAccessImpl, con
 	if this.self.IsDotShorthand(node) {
 		this.self.PushDotShorthandContext(node, NewSharedTypeSchemaView(contextType))
 	}
-	this.self.CheckUnreachableNode(node)
+	if node.Target() != nil {
+		this.self.CheckUnreachableNode(node)
+	} else if !node.PropertyName().IsSynthetic() || rtIs[FunctionReferenceImpl](node.Parent()) {
+		this.self.CheckUnreachableNode(node.PropertyName())
+	}
 	var target ASTExpressionImpl = rtAsNil[ASTExpressionImpl](node.Target())
 	if target != nil {
 		this.self.AnalyzeExpression(target, NewSharedTypeSchemaView(UnknownInferredType_instance), true, false, false)
 		this.self.PopRewrite()
 	}
-	this.self.CheckUnreachableNode(node.PropertyName())
+	if rtIs[ASTSimpleIdentifier](target) || rtIs[MethodInvocation](target) || rtIs[FunctionExpressionInvocation](target) {
+		this.self.CheckUnreachableNode(node.PropertyName())
+	}
 	this.self._resolvePropertyAccessRhs(node, contextType, nil)
 	if this.self.IsDotShorthand(node) {
 		this.self.PopDotShorthandContext()
@@ -3340,6 +3420,7 @@ func (this *resolverVisitorObj) VisitRethrowExpression(node RethrowExpression, c
 }
 
 func (this *resolverVisitorObj) VisitReturnStatement(node ReturnStatementImpl) {
+	defer this.recordMayCompleteNormally(node)
 	this.self.CheckUnreachableNode(node)
 	var expression ASTExpressionImpl = rtAsNil[ASTExpressionImpl](node.Expression())
 	if expression != nil {
@@ -3467,6 +3548,7 @@ func (this *resolverVisitorObj) VisitSwitchExpression(node SwitchExpressionImpl,
 }
 
 func (this *resolverVisitorObj) VisitSwitchStatement(node SwitchStatementImpl) {
+	defer this.recordMayCompleteNormally(node)
 	this.self.CheckUnreachableNode(node)
 	var previousExhaustiveness SwitchExhaustiveness = this.f_legacySwitchExhaustiveness
 	this.self.AnalyzeSwitchStatement(node, node.Expression().(ASTExpressionImpl), len(node.MemberGroups()))
@@ -3486,6 +3568,9 @@ func (this *resolverVisitorObj) VisitSymbolLiteral(node SymbolLiteral, contextTy
 func (this *resolverVisitorObj) VisitThisExpression(node ThisExpression, contextType TypeImpl) {
 	if contextType == nil {
 		contextType = UnknownInferredType_instance
+	}
+	if !this.self.IsThisAccessible() {
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, diagnostic.InvalidReferenceToThis.At(node))
 	}
 	this.self.CheckUnreachableNode(node)
 	node.VisitChildren(this.self)
@@ -3515,6 +3600,7 @@ func (this *resolverVisitorObj) VisitTopLevelVariableDeclaration(node TopLevelVa
 }
 
 func (this *resolverVisitorObj) VisitTryStatement(node TryStatementImpl) {
+	defer this.recordMayCompleteNormally(node)
 	this.self.CheckUnreachableNode(node)
 	var flow FlowAnalysis[ASTAstNodeImpl, StatementImpl, ASTExpressionImpl, PromotableElementImpl] = this.f_flowAnalysis.Flow()
 	var body BlockImpl = node.Body()
@@ -3631,11 +3717,13 @@ func (this *resolverVisitorObj) VisitVariableDeclarationList(node VariableDeclar
 }
 
 func (this *resolverVisitorObj) VisitVariableDeclarationStatement(node VariableDeclarationStatement) {
+	defer this.recordMayCompleteNormally(node)
 	this.self.CheckUnreachableNode(node)
 	node.VisitChildren(this.self)
 }
 
 func (this *resolverVisitorObj) VisitWhileStatement(node WhileStatementImpl) {
+	defer this.recordMayCompleteNormally(node)
 	this.self.CheckUnreachableNode(node)
 	var condition ASTExpressionImpl = node.Condition().(ASTExpressionImpl)
 	func() {
@@ -3672,6 +3760,7 @@ func (this *resolverVisitorObj) VisitWithClause(node WithClause) {
 }
 
 func (this *resolverVisitorObj) VisitYieldStatement(node YieldStatementImpl) {
+	defer this.recordMayCompleteNormally(node)
 	this.self.CheckUnreachableNode(node)
 	this.f__yieldStatementResolver.Resolve(node)
 }
@@ -3724,6 +3813,8 @@ func (this *resolverVisitorObj) _checkTopLevelCycle(node VariableDeclaration) {
 	}
 	if rtIs[TopLevelInferenceErrorDependencyCycle](error_) {
 		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, TopLevelCycle.WithArguments()(rtJoin(error_.(TopLevelInferenceErrorDependencyCycle).Cycle(), ", "), node.Name().Lexeme()).At(node.Name()))
+	} else if error, ok := error_.(TopLevelInferenceErrorDifferentGetterAndSetterTypes); ok {
+		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, diagnostic.DifferentInheritedGetterAndSetterTypes.WithArguments()(node.Name().Lexeme(), error.GetterType(), error.SetterType()).At(node.Name()))
 	}
 }
 
@@ -3794,6 +3885,19 @@ func (this *resolverVisitorObj) _resolvePropertyAccessRhs(node PropertyAccessImp
 func (this *resolverVisitorObj) _resolvePropertyAccessRhs_common(resolverResult PropertyElementResolverResult, node ASTExpressionImpl, propertyName ASTSimpleIdentifierImpl, contextType TypeImpl) {
 	var element Element = resolverResult.ReadElement2()
 	propertyName.SetElement(element)
+	propertyName.SetInvalidRead(resolverResult.ReadElementRequested2() == nil && resolverResult.ReadElementRecovery2() != nil)
+	if access, ok := node.(PropertyAccessImpl); ok {
+		targetType := expressionSemanticType(access.RealTarget().(ASTExpressionImpl))
+		if targetType == NeverTypeImpl_instance || access.IsNullAware() && targetType != nil && this.f_typeSystem.IsNull(targetType) {
+			var nameType TypeImpl = NeverTypeImpl_instance
+			if access.IsNullAware() && this.f_typeSystem.IsNull(targetType) {
+				nameType = NeverTypeImpl_instanceNullable
+			}
+			setPseudoExpressionStaticType(propertyName, nameType)
+			recordStaticType(node, NeverTypeImpl_instance, this.self)
+			return
+		}
+	}
 	var type_ DartType
 	if rtIs[MethodElement](element) {
 		type_ = element.(MethodElement).Type()
@@ -3903,9 +4007,8 @@ func (this *resolverVisitorObj) _visitFormalParameter(node FormalParameterImpl) 
 			var defaultValue ASTExpressionImpl = defaultClause.Value().(ASTExpressionImpl)
 			this.self.AnalyzeExpression(defaultValue, NewSharedTypeSchemaView(fragment.Element().(FormalParameterElementImpl).Type().(TypeImpl)), false, false, false)
 			defaultValue = this.self.PopRewrite()
-			if FormalParameterExtension_isOfLocalFunction(node) {
-				fragment.SetConstantInitializer(defaultValue)
-			}
+			fragment.SetConstantInitializer(defaultValue)
+			fragment.Element().(FormalParameterElementImpl).ResetConstantInitializer()
 		}
 	}
 }
@@ -4112,7 +4215,7 @@ func ResolverVisitor__reportNotEnoughPositionalArguments(actualArgumentCount int
 		if name == nil {
 			var element ConstructorElement = nameNode.(RedirectingConstructorInvocation).Element()
 			if element != nil {
-				name = rtPtr(element.ReturnType().(InterfaceType).GetDisplayString(false, true) + ".new")
+				name = rtPtr(element.ReturnType().(InterfaceType).GetDisplayString(false, false, true) + ".new")
 			}
 		}
 	} else if rtIs[SuperConstructorInvocation](nameNode) {
@@ -4125,7 +4228,7 @@ func ResolverVisitor__reportNotEnoughPositionalArguments(actualArgumentCount int
 		if name == nil {
 			var element ConstructorElement = nameNode.(SuperConstructorInvocation).Element()
 			if element != nil {
-				name = rtPtr(element.ReturnType().(InterfaceType).GetDisplayString(false, true) + ".new")
+				name = rtPtr(element.ReturnType().(InterfaceType).GetDisplayString(false, false, true) + ".new")
 			}
 		}
 	} else if rtIs[MethodInvocation](nameNode) {
@@ -4139,11 +4242,11 @@ func ResolverVisitor__reportNotEnoughPositionalArguments(actualArgumentCount int
 		var parent ASTAstNode = nameNode.(EnumConstantArguments).Parent()
 		if rtIs[EnumConstantDeclaration](parent) {
 			var declaredElement FieldElement = rtAsNil[FieldFragment](parent.(EnumConstantDeclaration).DeclaredFragment()).Element().(FieldElement)
-			name = rtPtr(declaredElement.Type().GetDisplayString(false, true))
+			name = rtPtr(declaredElement.Type().GetDisplayString(false, false, true))
 		}
 	} else if rtIs[EnumConstantDeclaration](nameNode) {
 		var declaredElement FieldElement = rtAsNil[FieldFragment](nameNode.(EnumConstantDeclaration).DeclaredFragment()).Element().(FieldElement)
-		name = rtPtr(declaredElement.Type().GetDisplayString(false, true))
+		name = rtPtr(declaredElement.Type().GetDisplayString(false, false, true))
 	} else if rtIs[ASTAnnotation](nameNode) {
 		var nameNodeName Identifier = nameNode.(ASTAnnotation).Name()
 		name = rtPtr(func() string {
@@ -4320,4 +4423,29 @@ func SwitchExhaustiveness__referencedElement(expression ASTExpression) Element {
 		return expression.(ASTSimpleIdentifier).Element()
 	}
 	return nil
+}
+
+func (this *resolverVisitorObj) recordMayCompleteNormally(statement StatementImpl) {
+	flow := this.f_flowAnalysis.Flow()
+	statement.SetMayCompleteNormally(flow == nil || flow.IsReachable())
+}
+
+func (this *resolverVisitorObj) IsThisAccessible() bool { return this.f__isThisAccessible }
+
+func (this *resolverVisitorObj) WithThisAccessibility(accessible bool, operation func()) {
+	previous := this.f__isThisAccessible
+	this.f__isThisAccessible = accessible
+	defer func() { this.f__isThisAccessible = previous }()
+	operation()
+}
+
+// Accessibility of this does not itself permit superclass dispatch.
+func (this *resolverVisitorObj) SuperLookupType(receiver SuperExpression) TypeImpl {
+	if !this.self.IsThisAccessible() || NewSuperContext_of(receiver) != SuperContext_valid {
+		return InvalidTypeImpl_instance
+	}
+	if type_ := this.self.ThisType(); type_ != nil {
+		return type_
+	}
+	return InvalidTypeImpl_instance
 }

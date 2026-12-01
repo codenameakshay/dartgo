@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.singleDotShorthandInvocation",
-   "expected": "DotShorthandInvocation\n  period: .\n  memberName: SimpleIdentifier\n    token: instance\n    element: <testLibrary>::@mixin::_Private::@method::instance\n    staticType: _Private Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  isDotShorthand: true\n  correspondingParameter: <null>\n  staticInvokeType: _Private Function()\n  staticType: _Private\n"
+   "query": "result.findNode.singleDotShorthandMethodInvocation",
+   "expected": "DotShorthandMethodInvocation\n  period: .\n  name: instance\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  shorthandContext: ValidDotShorthandContextResolution\n    contextType: _Private\n      alias: <testLibrary>::@typeAlias::Public\n    lookupType: _Private\n      alias: <testLibrary>::@typeAlias::Public\n  resolution: ExecutableInvocationResolution\n    element: <testLibrary>::@mixin::_Private::@method::instance\n    invokeType: _Private Function()\n    type: _Private\n  correspondingParameter: <null>\n  staticType: _Private\nV1: DotShorthandInvocation\n  period: .\n  memberName: SimpleIdentifier\n    token: instance\n    element: <testLibrary>::@mixin::_Private::@method::instance\n    staticType: _Private Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  correspondingParameter: <null>\n  staticInvokeType: _Private Function()\n  staticType: _Private\n"
   }
  ]
 }

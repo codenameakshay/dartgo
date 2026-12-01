@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_reference_test.dart",
+ "class": "FunctionReferenceResolutionTest",
+ "test": "test_unknownIdentifier_constructorShapedInvocation",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 8,
+     "length": 7,
+     "code": "diag.newWithNonType",
+     "message": "The name 'missing' isn't a class."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleVariableDeclaration.initializer2!",
+   "expected": "ConstructorInvocation\n  constructorReference: ConstructorReference2\n    typeReference: ConstructorTypeReference\n      name: missing\n      typeArguments: TypeArgumentList\n        leftBracket: <\n        arguments\n          NamedType\n            name: int\n            element: dart:core::@class::int\n            type: int\n        rightBracket: >\n      element: <null>\n      type: InvalidType\n    selector: ConstructorSelector\n      period: .\n      name2: call\n    element: <null>\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticType: InvalidType\nV1: InstanceCreationExpression\n  constructorName: ConstructorName\n    type: NamedType\n      name: missing\n      typeArguments: TypeArgumentList\n        leftBracket: <\n        arguments\n          NamedType\n            name: int\n            element: dart:core::@class::int\n            type: int\n        rightBracket: >\n      element: <null>\n      type: InvalidType\n    period: .\n    name: SimpleIdentifier\n      token: call\n      element: <null>\n      staticType: null\n    element: <null>\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticType: InvalidType\n"
+  }
+ ]
+}

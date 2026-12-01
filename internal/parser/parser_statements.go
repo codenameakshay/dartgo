@@ -531,8 +531,13 @@ func (this *Parser) parsePrecedenceExpressionLoop(precedence int, allowCascades 
 	var level int = tokenLevel
 	var lastBinaryExpressionLevel int = -1
 	var lastCascade *scanner.Token
+	var cascadeSectionCount int = 0
 	for {
 		var operator *scanner.Token = next
+		if cascadeSectionCount > 0 && tokenLevel != scanner.CASCADE_PRECEDENCE {
+			this.Listener.HandleCascadeExpressionEnd(cascadeSectionCount)
+			cascadeSectionCount = 0
+		}
 		if tokenLevel == scanner.CASCADE_PRECEDENCE {
 			if !allowCascades {
 				return token
@@ -541,6 +546,7 @@ func (this *Parser) parsePrecedenceExpressionLoop(precedence int, allowCascades 
 			}
 			lastCascade = next
 			token = this.ParseCascadeExpression(token)
+			cascadeSectionCount++
 		} else if tokenLevel == scanner.ASSIGNMENT_PRECEDENCE {
 			var next *scanner.Token = nonNull(token.Next)
 			if nonNull(next.Next).IsA(scanner.TokenTypeGtEq) {
@@ -636,12 +642,12 @@ func (this *Parser) parsePrecedenceExpressionLoop(precedence int, allowCascades 
 		if constantPatternContext != ConstantPatternContextNone {
 			if type_ == scanner.TokenTypeBang {
 				if tokenLevel == scanner.POSTFIX_PRECEDENCE {
-					return token
+					break
 				} else if nonNull(next.Next).IsA(scanner.TokenTypeQuestion) {
-					return token
+					break
 				}
 			} else if type_ == scanner.TokenTypeAs {
-				return token
+				break
 			}
 		}
 		constantPatternContext = this.checkForInvalidConstantPatternOperator(constantPatternContext, precedence, token, next, type_, tokenLevel)
@@ -660,6 +666,9 @@ func (this *Parser) parsePrecedenceExpressionLoop(precedence int, allowCascades 
 		} else {
 			break
 		}
+	}
+	if cascadeSectionCount > 0 {
+		this.Listener.HandleCascadeExpressionEnd(cascadeSectionCount)
 	}
 	return token
 }

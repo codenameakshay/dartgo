@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.simple('a; // ref')",
-   "expected": "SimpleIdentifier\n  token: a\n  element: a@71\n  staticType: int\n"
+   "query": "result.findNode.unqualifiedNameExpression('a; // ref')",
+   "expected": "UnqualifiedNameExpression\n  name: a\n  resolution: VariableReadResolution\n    element: a@71\n    type: int\n  staticType: int\nV1: SimpleIdentifier\n  token: a\n  element: a@71\n  staticType: int\n"
   }
  ]
 }

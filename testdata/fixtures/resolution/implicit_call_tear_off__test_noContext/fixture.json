@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/implicit_call_tear_off_test.dart",
+ "class": "ImplicitCallTearOffResolutionTest",
+ "test": "test_noContext",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 64,
+     "length": 5,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'value' isn't used."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.variableDeclaration('value =')",
+   "expected": "VariableDeclaration\n  name: value\n  equals: =\n  initializer2: UnqualifiedNameExpression\n    name: c\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::c\n      type: C\n    staticType: C\n  initializer(v1): SimpleIdentifier\n    token: c\n    element: <testLibrary>::@function::f::@formalParameter::c\n    staticType: C\n  declaredFragment: isPublic value@64\n    element: hasImplicitType isPublic\n      type: C\n"
+  }
+ ]
+}

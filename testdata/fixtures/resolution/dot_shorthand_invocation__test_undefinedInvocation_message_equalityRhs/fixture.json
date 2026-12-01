@@ -27,5 +27,12 @@
     }
    ]
   }
- }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleDotShorthandMethodInvocation",
+   "expected": "DotShorthandMethodInvocation\n  period: .\n  name: foo\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  shorthandContext: ValidDotShorthandContextResolution\n    contextType: int\n    lookupType: int\n  resolution: InvalidInvocationResolution\n    type: InvalidType\n    recovery: <null>\n  correspondingParameter: dart:core::@class::num::@method::==::@formalParameter::other\n  staticType: InvalidType\nV1: DotShorthandInvocation\n  period: .\n  memberName: SimpleIdentifier\n    token: foo\n    element: <null>\n    staticType: InvalidType\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  correspondingParameter: dart:core::@class::num::@method::==::@formalParameter::other\n  staticInvokeType: InvalidType\n  staticType: InvalidType\n"
+  }
+ ]
 }

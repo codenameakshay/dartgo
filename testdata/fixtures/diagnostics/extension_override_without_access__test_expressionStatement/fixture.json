@@ -11,7 +11,7 @@
   "variance"
  ],
  "meta": false,
- "ignoredAsserts": 1,
+ "ignoredAsserts": 0,
  "diagnostics": {
   "scope": "all",
   "checkedFiles": [
@@ -27,5 +27,12 @@
     }
    ]
   }
- }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleInvalidExtensionOverrideExpression",
+   "expected": "InvalidExtensionOverrideExpression\n  extensionOverride: ExtensionOverride2\n    name: E\n    argumentList: ArgumentList\n      leftParenthesis: (\n      arguments2\n        UnqualifiedNameExpression\n          name: c\n          resolution: VariableReadResolution\n            element: <testLibrary>::@function::f::@formalParameter::c\n            type: C\n          correspondingParameter: <null>\n          staticType: C\n      rightParenthesis: )\n    element: <testLibrary>::@extension::E\n    extendedType: C\n  staticType: InvalidType\nV1: ExtensionOverride\n  name: E\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      SimpleIdentifier\n        token: c\n        correspondingParameter: <null>\n        element: <testLibrary>::@function::f::@formalParameter::c\n        staticType: C\n    rightParenthesis: )\n  element: <testLibrary>::@extension::E\n  extendedType: C\n  staticType: dynamic\n"
+  }
+ ]
 }

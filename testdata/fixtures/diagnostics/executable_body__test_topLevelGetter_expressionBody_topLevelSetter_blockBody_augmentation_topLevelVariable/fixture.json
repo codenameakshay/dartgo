@@ -1,0 +1,53 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/executable_body_test.dart",
+ "class": "ExecutableBodyTest",
+ "test": "test_topLevelGetter_expressionBody_topLevelSetter_blockBody_augmentation_topLevelVariable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 48,
+     "length": 3,
+     "code": "diag.augmentationInducedGetterAlreadyComplete",
+     "message": "The getter induced by this augmentation is complete, but the getter being augmented is already complete.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 8,
+       "length": 3,
+       "message": "The complete declaration is here."
+      }
+     ]
+    },
+    {
+     "offset": 48,
+     "length": 3,
+     "code": "diag.augmentationInducedSetterAlreadyComplete",
+     "message": "The setter induced by this augmentation is complete, but the setter being augmented is already complete.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 22,
+       "length": 3,
+       "message": "The complete declaration is here."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

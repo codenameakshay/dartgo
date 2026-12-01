@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/dot_shorthand_property_access_test.dart",
+ "class": "DotShorthandPropertyAccessResolutionTest",
+ "test": "test_chain_nullAware_method_property",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleReceiverPropertyExtraction",
+   "expected": "ReceiverPropertyExtraction\n  receiver: ReceiverMethodInvocation\n    receiver: DotShorthandNameExpression\n      period: .\n      name: nullable\n      shorthandContext: ValidDotShorthandContextResolution\n        contextType: C?\n        lookupType: C?\n      resolution: GetterInvocationResolution\n        element: <testLibrary>::@class::C::@getter::nullable\n        invokeType: C? Function()\n        type: C?\n      staticType: C?\n    operator: ?.\n    name: method\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    resolution: ExecutableInvocationResolution\n      element: <testLibrary>::@class::C::@method::method\n      invokeType: C Function()\n      type: C\n    staticType: C\n  operator: .\n  name: self\n  resolution: GetterInvocationResolution\n    element: <testLibrary>::@class::C::@getter::self\n    invokeType: C Function()\n    type: C\n  staticType: C?\nV1: PropertyAccess\n  target: MethodInvocation\n    target: DotShorthandPropertyAccess\n      period: .\n      propertyName: SimpleIdentifier\n        token: nullable\n        element: <testLibrary>::@class::C::@getter::nullable\n        staticType: C?\n      staticType: C?\n    operator: ?.\n    methodName: SimpleIdentifier\n      token: method\n      element: <testLibrary>::@class::C::@method::method\n      staticType: C Function()\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    staticInvokeType: C Function()\n    staticType: C\n  operator: .\n  propertyName: SimpleIdentifier\n    token: self\n    element: <testLibrary>::@class::C::@getter::self\n    staticType: C\n  staticType: C?\n"
+  }
+ ]
+}

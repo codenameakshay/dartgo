@@ -290,3 +290,19 @@ func (e experimentalFeature) EnableString() string     { return e.f.EnableString
 func (e experimentalFeature) ReleaseVersion() string {
 	return strconv.Itoa(e.f.ReleaseVersion.Major) + "." + strconv.Itoa(e.f.ReleaseVersion.Minor) + ".0"
 }
+
+// executableContextMessageAt omits locations absent from summary-backed elements.
+// NonSynthetic also maps an implicit constructor to its enclosing class.
+func executableContextMessageAt(element ExecutableElement, message string) *DiagnosticMessage {
+	return FragmentImplExtension_contextMessageAt(element.NonSynthetic().BaseElement().FirstFragment().(FragmentImpl), message)
+}
+
+func knownContextMessages(messages ...*DiagnosticMessage) []DiagnosticMessage {
+	var result []DiagnosticMessage
+	for _, message := range messages {
+		if message != nil {
+			result = append(result, *message)
+		}
+	}
+	return result
+}

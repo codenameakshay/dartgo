@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/unawaited_futures_test.dart",
+ "class": "UnawaitedFuturesTest",
+ "test": "test_typeDef",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:unawaited_futures",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 48,
+     "length": 1,
+     "code": "lint.unawaited_futures"
+    }
+   ]
+  }
+ }
+}

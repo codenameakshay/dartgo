@@ -1,0 +1,34 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/comment_test.dart",
+ "class": "CommentResolutionTest",
+ "test": "test_operator_unqualified",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.commentReference('operator +]')",
+   "expected": "CommentReference\n  components\n    CommentReferenceComponent\n      operatorKeyword: operator\n      name: +\n      element: <testLibrary>::@class::A::@method::+\n  expression: SimpleIdentifier\n    token: +\n    element: <testLibrary>::@class::A::@method::+\n    staticType: null\n  element: <testLibrary>::@class::A::@method::+\n"
+  },
+  {
+   "kind": "resolved",
+   "query": "result.findNode.commentReference('+]\\n')",
+   "expected": "CommentReference\n  components\n    CommentReferenceComponent\n      name: +\n      element: <testLibrary>::@class::A::@method::+\n  expression: SimpleIdentifier\n    token: +\n    element: <testLibrary>::@class::A::@method::+\n    staticType: null\n  element: <testLibrary>::@class::A::@method::+\n"
+  }
+ ]
+}

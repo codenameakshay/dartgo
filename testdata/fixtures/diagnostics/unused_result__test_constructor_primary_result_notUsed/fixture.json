@@ -23,7 +23,7 @@
      "offset": 83,
      "length": 3,
      "code": "diag.unusedResult",
-     "message": "The value of 'A' should be used."
+     "message": "The value of 'A.new' should be used."
     }
    ]
   }

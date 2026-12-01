@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/const_test.dart",
+ "class": "ConstElementTest",
+ "test": "test_const_implicitCallTearOff_generic",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      classes\n        #F1 class C (nameOffset:6) (firstTokenOffset:0) (offset:6)\n          element: <testLibrary>::@class::C\n          constructors\n            #F2 isConst isOriginDeclaration new (nameOffset:<null>) (firstTokenOffset:12) (offset:18)\n              element: <testLibrary>::@class::C::@constructor::new\n              typeName: C\n              typeNameOffset: 18\n          methods\n            #F3 isComplete isOriginDeclaration call (nameOffset:27) (firstTokenOffset:25) (offset:27)\n              element: <testLibrary>::@class::C::@method::call\n              typeParameters\n                #F4 T (nameOffset:32) (firstTokenOffset:32) (offset:32)\n                  element: #E0 T\n              formalParameters\n                #F5 requiredPositional isOriginDeclaration value (nameOffset:37) (firstTokenOffset:35) (offset:37)\n                  element: <testLibrary>::@class::C::@method::call::@formalParameter::value\n      topLevelVariables\n        #F6 hasInitializer isConst isOriginDeclaration isStatic f (nameOffset:80) (firstTokenOffset:80) (offset:80)\n          element: <testLibrary>::@topLevelVariable::f\n          initializer: expression_0\n            ImplicitFunctionInstantiation\n              operand: ImplicitCallTearOff\n                operand: ConstructorInvocation\n                  constructorReference: ConstructorReference2\n                    typeReference: ConstructorTypeReference\n                      name: C @84\n                      element: <testLibrary>::@class::C\n                      type: C\n                    element: <testLibrary>::@class::C::@constructor::new\n                  argumentList: ArgumentList\n                    leftParenthesis: ( @85\n                    rightParenthesis: ) @86\n                  staticType: C\n                element: <testLibrary>::@class::C::@method::call\n                staticType: T Function<T>(T)\n              staticType: int Function(int)\n              typeArgumentTypes\n                int\n          inducedGetter: #F7\n      getters\n        #F7 isComplete isOriginVariable isStatic f (nameOffset:<null>) (firstTokenOffset:<null>) (offset:80)\n          element: <testLibrary>::@getter::f\n          inducingVariable: #F6\n  classes\n    isSimplyBounded class C\n      reference: <testLibrary>::@class::C\n      firstFragment: #F1\n      constructors\n        isConst isOriginDeclaration new\n          reference: <testLibrary>::@class::C::@constructor::new\n          firstFragment: #F2\n      methods\n        isOriginDeclaration call\n          reference: <testLibrary>::@class::C::@method::call\n          firstFragment: #F3\n          typeParameters\n            #E0 T\n              firstFragment: #F4\n          formalParameters\n            #E1 requiredPositional value\n              firstFragment: #F5\n              type: T\n          returnType: T\n  topLevelVariables\n    hasInitializer isConst isOriginDeclaration isStatic f\n      reference: <testLibrary>::@topLevelVariable::f\n      firstFragment: #F6\n      type: int Function(int)\n      constantInitializer\n        fragment: #F6\n        expression: expression_0\n      getter: <testLibrary>::@getter::f\n  getters\n    isOriginVariable isStatic f\n      reference: <testLibrary>::@getter::f\n      firstFragment: #F7\n      returnType: int Function(int)\n      variable: <testLibrary>::@topLevelVariable::f\n"
+ }
+}

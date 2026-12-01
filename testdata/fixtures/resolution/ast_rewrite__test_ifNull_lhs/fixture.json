@@ -37,8 +37,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.binary('c ?? a')",
-   "expected": "BinaryExpression\n  leftOperand: SimpleIdentifier\n    token: c\n    element: <testLibrary>::@function::f::@formalParameter::c\n    staticType: C\n  operator: ??\n  rightOperand: SimpleIdentifier\n    token: a\n    correspondingParameter: <null>\n    element: <testLibrary>::@function::f::@formalParameter::a\n    staticType: A\n  element: <null>\n  staticInvokeType: null\n  staticType: A\n"
+   "query": "result.findNode.ifNull('c ?? a')",
+   "expected": "IfNull\n  leftOperand: UnqualifiedNameExpression\n    name: c\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::c\n      type: C\n    staticType: C\n  operator: ??\n  rightOperand: UnqualifiedNameExpression\n    name: a\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::a\n      type: A\n    staticType: A\n  staticType: A\nV1: BinaryExpression\n  leftOperand: SimpleIdentifier\n    token: c\n    element: <testLibrary>::@function::f::@formalParameter::c\n    staticType: C\n  operator: ??\n  rightOperand: SimpleIdentifier\n    token: a\n    correspondingParameter: <null>\n    element: <testLibrary>::@function::f::@formalParameter::a\n    staticType: A\n  element: <null>\n  staticInvokeType: null\n  staticType: A\n"
   }
  ]
 }

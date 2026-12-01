@@ -115,7 +115,9 @@ extension SemStmt on Sem {
           final n = local(st.name.lexeme);
           b.write('var $n any = nil\n\u0001${identityHashCode(el)}:$n\u0002');
         }
+        caughtErrors.add(r);
         b.write(blockInner(c.body));
+        caughtErrors.removeLast();
       }
       b.write('} else {\npanic($r)\n}\n}\n}()\n');
     }
@@ -138,7 +140,7 @@ extension SemStmt on Sem {
     }
     if (e is PatternAssignment) return patternAssignment(e);
     if (e is ThrowExpression) return 'panic(${throwValue(e.expression)})';
-    if (e is RethrowExpression) return 'panic(rtErr)';
+    if (e is RethrowExpression) return 'panic(${caughtErrors.last})';
     if (e is CascadeExpression) {
       final c = fresh('_c');
       final b = StringBuffer('{\n$c := ${expr(e.target)}\n');

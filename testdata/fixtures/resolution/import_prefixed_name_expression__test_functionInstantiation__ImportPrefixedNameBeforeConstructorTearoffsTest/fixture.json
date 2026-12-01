@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/import_prefixed_name_expression_test.dart",
+ "class": "ImportPrefixedNameBeforeConstructorTearoffsTest",
+ "test": "test_functionInstantiation",
+ "language": "2.14",
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.implicitFunctionInstantiation('p.id')",
+   "expected": "ImplicitFunctionInstantiation\n  operand: ImportPrefixedNameExpression\n    importPrefix: ImportPrefixReference\n      name: p\n      period: .\n      element: <testLibraryFragment>::@prefix::p\n    name: id\n    resolution: ExecutableTearOffResolution\n      element: package:test/a.dart::@function::id\n      type: T Function<T>(T)\n    staticType: T Function<T>(T)\n  staticType: int Function(int)\n  typeArgumentTypes\n    int\nV1: PrefixedIdentifier\n  prefix: SimpleIdentifier\n    token: p\n    element: <testLibraryFragment>::@prefix::p\n    staticType: null\n  period: .\n  identifier: SimpleIdentifier\n    token: id\n    element: package:test/a.dart::@function::id\n    staticType: int Function(int)\n    tearOffTypeArgumentTypes\n      int\n  element: package:test/a.dart::@function::id\n  staticType: int Function(int)\n"
+  }
+ ]
+}

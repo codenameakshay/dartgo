@@ -32,7 +32,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleGuardedPattern.pattern",
-   "expected": "ObjectPattern\n  type: NamedType\n    name: Object\n    element: dart:core::@class::Object\n    type: Object\n  leftParenthesis: (\n  fields\n    PatternField\n      pattern: ConstantPattern\n        expression: IntegerLiteral\n          literal: 0\n          staticType: int\n        matchedValueType: dynamic\n      element: <null>\n  rightParenthesis: )\n  matchedValueType: Object?\n"
+   "expected": "ObjectPattern\n  type: NamedType\n    name: Object\n    element: dart:core::@class::Object\n    type: Object\n  leftParenthesis: (\n  fields\n    PatternField\n      pattern: ConstantPattern\n        expression2: IntegerLiteral\n          literal: 0\n          staticType: int\n        matchedValueType: dynamic\n      element: <null>\n  rightParenthesis: )\n  matchedValueType: Object?\n"
   }
  ]
 }

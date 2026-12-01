@@ -1,7 +1,7 @@
 {
  "suite": "diagnostics",
  "source": "pkg/analyzer/test/src/diagnostics/new_with_undefined_constructor_test.dart",
- "class": "NewWithUndefinedConstructorWithoutConstructorTearoffsTest",
+ "class": "NewWithUndefinedConstructorBeforeConstructorTearoffsTest",
  "test": "test_defaultViaNew",
  "language": "2.14",
  "experiments": [

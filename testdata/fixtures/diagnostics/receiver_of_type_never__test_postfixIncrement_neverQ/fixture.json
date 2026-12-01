@@ -1,0 +1,38 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/receiver_of_type_never_test.dart",
+ "class": "InvalidUseOfNeverTest",
+ "test": "test_postfixIncrement_neverQ",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 22,
+     "length": 2,
+     "code": "diag.uncheckedMethodInvocationOfNullableValue",
+     "message": "The method '+' can't be unconditionally invoked because the receiver can be 'null'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.incrementOrDecrement('x++')",
+   "expected": "IncrementOrDecrementExpression\n  target: UnqualifiedNameAssignmentTarget\n    name: x\n    read: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::x\n      type: Never?\n    write: VariableWriteResolution\n      element: <testLibrary>::@function::f::@formalParameter::x\n      acceptedType: Never?\n  operator: ++\n  operation: increment\n  position: postfix\n  element: <null>\n  operatorResultType: dynamic\n  staticType: Never?\nV1: PostfixExpression\n  operand: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: null\n  operator: ++\n  readElement: <testLibrary>::@function::f::@formalParameter::x\n  readType: Never?\n  writeElement: <testLibrary>::@function::f::@formalParameter::x\n  writeType: Never?\n  element: <null>\n  staticType: Never?\n"
+  }
+ ]
+}

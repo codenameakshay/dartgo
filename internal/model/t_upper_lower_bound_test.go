@@ -353,6 +353,7 @@ type LowerBoundTest interface {
 	Test_top_any() any
 	Test_top_top() any
 	Test_typeParameter() any
+	Test_typeSchema_subtypeComparisonUsesGreatestClosure()
 	_checkGreatestLowerBound(T1 TypeImpl, T2 TypeImpl, expected TypeImpl, checkSubtype bool)
 	_checkGreatestLowerBound2(T1 string, T2 string, expected string)
 	is_LowerBoundTest()
@@ -520,7 +521,7 @@ func (this *lowerBoundTestObj) Test_futureOr() any {
 	var futureOrFunction func(str string) InterfaceTypeImpl
 	futureOrFunction = func(str string) InterfaceTypeImpl {
 		var result InterfaceTypeImpl = this.self.ParseInterfaceType(str, nil)
-		Expect(result.GetDisplayString(false, true), str, nil)
+		Expect(result.GetDisplayString(false, false, true), str, nil)
 		return result
 	}
 	_ = futureOrFunction
@@ -872,6 +873,10 @@ func (this *lowerBoundTestObj) Test_typeParameter() any {
 	check(this.self.ParseType("int", nil), nil)
 	check(this.self.ParseType("int", nil), rtPtr("num"))
 	return nil
+}
+
+func (this *lowerBoundTestObj) Test_typeSchema_subtypeComparisonUsesGreatestClosure() {
+	this.self._checkGreatestLowerBound(this.self.ParseType("List<UnknownInferredType>", nil), this.self.ParseType("List<int>", nil), this.self.ParseType("List<int>", nil), false)
 }
 
 func (this *lowerBoundTestObj) _checkGreatestLowerBound(T1 TypeImpl, T2 TypeImpl, expected TypeImpl, checkSubtype bool) {
@@ -1358,6 +1363,7 @@ type UpperBoundTest interface {
 	Test_futureOr_future() any
 	Test_futureOr_futureOr() any
 	Test_futureOr_other() any
+	Test_futureOr_typeParameter_recursiveBound() any
 	Test_identical() any
 	Test_interfaceType_functionType()
 	Test_none_question() any
@@ -1380,6 +1386,7 @@ type UpperBoundTest interface {
 	Test_typeParameter_intersection_basic()
 	Test_typeParameter_intersection_fbounded()
 	Test_typeParameter_intersection_null()
+	Test_typeParameter_mutuallyRecursiveBounds()
 	Test_typeParameters_contravariant_different()
 	Test_typeParameters_contravariant_same()
 	Test_typeParameters_covariant_different()
@@ -1549,6 +1556,14 @@ func (this *upperBoundTestObj) Test_futureOr_futureOr() any {
 func (this *upperBoundTestObj) Test_futureOr_other() any {
 	this.self._checkLeastUpperBound(this.self.ParseType("FutureOr<int>", nil), this.self.ParseType("double", nil), this.self.ParseType("FutureOr<num>", nil))
 	this.self._checkLeastUpperBound(this.self.ParseType("FutureOr<int>", nil), this.self.ParseType("String", nil), this.self.ParseType("FutureOr<Object>", nil))
+	return nil
+}
+
+func (this *upperBoundTestObj) Test_futureOr_typeParameter_recursiveBound() any {
+	this.self.WithTypeParameterScope("X extends FutureOr<X>, Y extends FutureOr<Y>", func(scope TypeParsingScope) any {
+		this.self._checkLeastUpperBound(scope.ParseType("X").(TypeImpl), scope.ParseType("Y").(TypeImpl), this.self.ParseType("FutureOr<Object?>", nil))
+		return nil
+	}, nil, []TypeParameterElementImpl{})
 	return nil
 }
 
@@ -1863,6 +1878,14 @@ func (this *upperBoundTestObj) Test_typeParameter_intersection_null() {
 	this.self.WithTypeParameterScope("X", func(scope TypeParsingScope) any {
 		this.self._checkLeastUpperBound(scope.ParseType("X & num?").(TypeImpl), this.self.ParseType("Null", nil), this.self.ParseType("num?", nil))
 		this.self._checkLeastUpperBound(scope.ParseType("X & num").(TypeImpl), this.self.ParseType("Null", nil), this.self.ParseType("num?", nil))
+		return nil
+	}, nil, []TypeParameterElementImpl{})
+}
+
+func (this *upperBoundTestObj) Test_typeParameter_mutuallyRecursiveBounds() {
+	this.self.BuildTestLibrary([]ClassSpec{NewClassSpec("class C<T>", []ConstructorSpec{}, []MethodSpec{})}, []EnumSpec{}, []ExtensionTypeSpec{}, nil, []TopLevelFunctionSpec{}, []string{"dart:core"}, []MixinSpec{}, []TypeAliasSpec{})
+	this.self.WithTypeParameterScope("X extends C<Y>, Y extends C<X>", func(scope TypeParsingScope) any {
+		this.self._checkLeastUpperBound(scope.ParseType("X").(TypeImpl), scope.ParseType("Y").(TypeImpl), this.self.ParseType("Object?", nil))
 		return nil
 	}, nil, []TypeParameterElementImpl{})
 }

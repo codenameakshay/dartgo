@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/always_put_required_named_parameters_first_test.dart",
+ "class": "AlwaysPutRequiredNamedParametersFirstTest",
+ "test": "test_constructor_superFormalParameters_normalParameterOptional",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:always_put_required_named_parameters_first",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 107,
+     "length": 1,
+     "code": "lint.always_put_required_named_parameters_first"
+    }
+   ]
+  }
+ }
+}

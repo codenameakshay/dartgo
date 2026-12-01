@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.functionExpressionInvocation('foo();')",
-   "expected": "FunctionExpressionInvocation\n  function: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@function::main::@formalParameter::foo\n    staticType: Object\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: InvalidType\n  staticType: InvalidType\n"
+   "query": "result.findNode.callInvocation('foo();')",
+   "expected": "CallInvocation\n  receiver: UnqualifiedNameExpression\n    name: foo\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::main::@formalParameter::foo\n      type: Object\n    staticType: Object\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  resolution: InvalidInvocationResolution\n    type: InvalidType\n    recovery: <null>\n  staticType: InvalidType\nV1: FunctionExpressionInvocation\n  function: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@function::main::@formalParameter::foo\n    staticType: Object\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: InvalidType\n  staticType: InvalidType\n"
   }
  ]
 }

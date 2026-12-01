@@ -24,7 +24,7 @@ func VisitSamePackageDeprecations(lib *libanalyzer.Library, f *libanalyzer.File,
 		NewUsageSetAndReporter[any](NewDeprecatedElementUsageSet(), &samePackageReporter{report: report}),
 	}, pkg)
 	d.PushElement(lib.Element)
-	f.Unit.Accept(samePackageVisitor{d})
+	f.Unit.Accept(lintUsageVisitor{d: d})
 }
 
 type samePackageReporter struct {
@@ -38,11 +38,18 @@ func (r samePackageReporter) Report(at model.SyntacticEntity, name string, tag a
 	}
 }
 
-type samePackageVisitor struct {
-	d ElementUsageFrontierDetector[any]
+type lintUsageVisitor struct {
+	d                 ElementUsageFrontierDetector[any]
+	skipDocumentation bool
 }
 
-func (v samePackageVisitor) VisitNode(n ast.Node) {
+func (v lintUsageVisitor) VisitNode(n ast.Node) {
+	if v.skipDocumentation {
+		switch n.(type) {
+		case *ast.Comment, *ast.ShowCombinator, *ast.HideCombinator:
+			return
+		}
+	}
 	d := v.d
 	with := func(f model.Fragment) {
 		var e model.Element
@@ -140,3 +147,53 @@ func (v samePackageVisitor) VisitNode(n ast.Node) {
 		d.PopElement()
 	}
 }
+
+// VisitToBeDeprecatedUses is the internal linter's V1 metadata frontier walk.
+func VisitToBeDeprecatedUses(lib *libanalyzer.Library, f *libanalyzer.File, report func(any, string, *string)) {
+	if lib.Element == nil {
+		return
+	}
+	d := NewElementUsageFrontierDetector[any]([]UsageSetAndReporter[any]{
+		NewUsageSetAndReporter[any](&toBeDeprecatedUsageSet{}, &toBeDeprecatedReporter{report: report}),
+	}, nil)
+	d.PushElement(lib.Element)
+	f.Unit.Accept(lintUsageVisitor{d: d, skipDocumentation: true})
+}
+
+type toBeDeprecatedUsageSet struct{ elementUsageSetObj[any] }
+
+func (*toBeDeprecatedUsageSet) ReliesOnlyOnElementMetadata() bool { return true }
+func (*toBeDeprecatedUsageSet) GetTagInfo(_ model.Element, metadata model.Metadata) any {
+	for _, annotation := range metadata.Annotations() {
+		constructor, ok := annotation.Element().(model.ConstructorElement)
+		if !ok {
+			continue
+		}
+		owner, ok := constructor.EnclosingElement().(model.InterfaceElement)
+		if !ok || owner.Name() == nil || *owner.Name() != "ToBeDeprecated" {
+			continue
+		}
+		message := ""
+		if value := annotation.ComputeConstantValue(); value != nil {
+			if field := value.GetField("message"); field != nil {
+				if text := field.ToStringValue(); text != nil {
+					message = *text
+				}
+			}
+		}
+		return &message
+	}
+	return nil
+}
+
+type toBeDeprecatedReporter struct {
+	elementUsageReporterObj[any]
+	report func(any, string, *string)
+}
+
+func (r *toBeDeprecatedReporter) Report(at model.SyntacticEntity, name string, tag any, _ bool) {
+	r.report(at, name, NormalizeDeprecationMessage(*tag.(*string)))
+}
+
+func (*samePackageReporter) usesV1UsageRanges()    {}
+func (*toBeDeprecatedReporter) usesV1UsageRanges() {}

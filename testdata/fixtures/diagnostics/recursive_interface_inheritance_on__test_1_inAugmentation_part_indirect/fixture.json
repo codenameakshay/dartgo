@@ -32,6 +32,14 @@
      "code": "diag.recursiveInterfaceInheritance",
      "message": "'B' can't be a superinterface of itself: B, A."
     }
+   ],
+   "lib/b.dart": [
+    {
+     "offset": 35,
+     "length": 2,
+     "code": "diag.mixinAugmentationHasOnClause",
+     "message": "Mixin augmentations can't have 'on' clauses."
+    }
    ]
   }
  }

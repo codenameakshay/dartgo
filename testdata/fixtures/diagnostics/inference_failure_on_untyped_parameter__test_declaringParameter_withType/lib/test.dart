@@ -1,1 +1,0 @@
-class C(final int a);

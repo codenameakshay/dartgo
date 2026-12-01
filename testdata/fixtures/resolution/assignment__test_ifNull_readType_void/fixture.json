@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "AssignmentExpressionResolutionTest",
+ "test": "test_ifNull_readType_void",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 21,
+     "length": 3,
+     "code": "diag.useOfVoidResult",
+     "message": "This expression has a type of 'void' so its value can't be used."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.ifNullAssignment('x ??= 0')",
+   "expected": "IfNullAssignment\n  target: UnqualifiedNameAssignmentTarget\n    name: x\n    read: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::x\n      type: void\n    write: VariableWriteResolution\n      element: <testLibrary>::@function::f::@formalParameter::x\n      acceptedType: void\n  operator: ??=\n  value: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  staticType: void\nV1: AssignmentExpression\n  leftHandSide: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: null\n  operator: ??=\n  rightHandSide: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  readElement: <testLibrary>::@function::f::@formalParameter::x\n  readType: void\n  writeElement: <testLibrary>::@function::f::@formalParameter::x\n  writeType: void\n  element: <null>\n  staticType: void\n"
+  }
+ ]
+}

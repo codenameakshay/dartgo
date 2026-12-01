@@ -1,7 +1,7 @@
 {
  "suite": "resolution",
  "source": "pkg/analyzer/test/src/dart/resolution/function_expression_invocation_test.dart",
- "class": "FunctionExpressionInvocationTest",
+ "class": "CallInvocationTest",
  "test": "test_on_switchExpression",
  "language": null,
  "experiments": [
@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.functionExpressionInvocation('}()')",
-   "expected": "FunctionExpressionInvocation\n  function: SwitchExpression\n    switchKeyword: switch\n    leftParenthesis: (\n    expression: SimpleIdentifier\n      token: x\n      element: <testLibrary>::@function::f::@formalParameter::x\n      staticType: Object?\n    rightParenthesis: )\n    leftBracket: {\n    cases\n      SwitchExpressionCase\n        guardedPattern: GuardedPattern\n          pattern: WildcardPattern\n            name: _\n            matchedValueType: Object?\n        arrow: =>\n        expression: SimpleIdentifier\n          token: foo\n          element: <testLibrary>::@function::foo\n          staticType: void Function()\n    rightBracket: }\n    staticType: void Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: void Function()\n  staticType: void\n"
+   "query": "result.findNode.callInvocation('}()')",
+   "expected": "CallInvocation\n  receiver: SwitchExpression\n    switchKeyword: switch\n    leftParenthesis: (\n    expression2: UnqualifiedNameExpression\n      name: x\n      resolution: VariableReadResolution\n        element: <testLibrary>::@function::f::@formalParameter::x\n        type: Object?\n      staticType: Object?\n    rightParenthesis: )\n    leftBracket: {\n    cases\n      SwitchExpressionCase\n        guardedPattern: GuardedPattern\n          pattern: WildcardPattern\n            name: _\n            matchedValueType: Object?\n        arrow: =>\n        expression2: UnqualifiedNameExpression\n          name: foo\n          resolution: ExecutableTearOffResolution\n            element: <testLibrary>::@function::foo\n            type: void Function()\n          staticType: void Function()\n    rightBracket: }\n    staticType: void Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  resolution: FunctionTypeInvocationResolution\n    invokeType: void Function()\n    type: void\n  staticType: void\nV1: FunctionExpressionInvocation\n  function: SwitchExpression\n    switchKeyword: switch\n    leftParenthesis: (\n    expression: SimpleIdentifier\n      token: x\n      element: <testLibrary>::@function::f::@formalParameter::x\n      staticType: Object?\n    rightParenthesis: )\n    leftBracket: {\n    cases\n      SwitchExpressionCase\n        guardedPattern: GuardedPattern\n          pattern: WildcardPattern\n            name: _\n            matchedValueType: Object?\n        arrow: =>\n        expression: SimpleIdentifier\n          token: foo\n          element: <testLibrary>::@function::foo\n          staticType: void Function()\n    rightBracket: }\n    staticType: void Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: void Function()\n  staticType: void\n"
   }
  ]
 }

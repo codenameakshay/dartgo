@@ -229,11 +229,11 @@ func (this *Parser) ParseDeclarationHeaderRecoveryInternal(token *scanner.Token,
 	return token
 }
 
-func (this *Parser) ParseMixinHeaderRecovery(token *scanner.Token, mixinKeyword *scanner.Token, headerStart *scanner.Token) *scanner.Token {
+func (this *Parser) ParseMixinHeaderRecovery(token *scanner.Token, mixinKeyword *scanner.Token, headerStart *scanner.Token, isAugmentation bool) *scanner.Token {
 	var primaryListener Listener = this.Listener
 	var recoveryListener *MixinHeaderRecoveryListener = NewMixinHeaderRecoveryListener()
 	this.Listener = recoveryListener
-	token = this.ParseMixinHeaderOpt(headerStart, nil, mixinKeyword)
+	token = this.ParseMixinHeaderOpt(headerStart, nil, mixinKeyword, false)
 	var hasOn bool = recoveryListener.OnKeyword() != nil
 	var hasImplements bool = recoveryListener.ImplementsKeyword() != nil
 	recoveryListener.SetListener(primaryListener)
@@ -246,7 +246,7 @@ func (this *Parser) ParseMixinHeaderRecovery(token *scanner.Token, mixinKeyword 
 			this.ReportRecoverableError(nonNull(token.Next), diag.ExpectedInstead.WithArguments("on"))
 			token = this.ParseMixinOn(token)
 		} else {
-			token = this.ParseMixinOnOpt(token)
+			token = this.ParseMixinOnOpt(token, isAugmentation)
 		}
 		if recoveryListener.OnKeyword() != nil {
 			if hasOn {

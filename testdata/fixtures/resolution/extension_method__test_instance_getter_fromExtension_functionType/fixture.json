@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.prefixed('f.a')",
-   "expected": "PrefixedIdentifier\n  prefix: SimpleIdentifier\n    token: f\n    element: <testLibrary>::@function::g::@formalParameter::f\n    staticType: int Function(int)\n  period: .\n  identifier: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@extension::E::@getter::a\n    staticType: int\n  element: <testLibrary>::@extension::E::@getter::a\n  staticType: int\n"
+   "query": "result.findNode.receiverPropertyExtraction('f.a')",
+   "expected": "ReceiverPropertyExtraction\n  receiver: UnqualifiedNameExpression\n    name: f\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::g::@formalParameter::f\n      type: int Function(int)\n    staticType: int Function(int)\n  operator: .\n  name: a\n  resolution: GetterInvocationResolution\n    element: <testLibrary>::@extension::E::@getter::a\n    invokeType: int Function()\n    type: int\n  staticType: int\nV1: PrefixedIdentifier\n  prefix: SimpleIdentifier\n    token: f\n    element: <testLibrary>::@function::g::@formalParameter::f\n    staticType: int Function(int)\n  period: .\n  identifier: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@extension::E::@getter::a\n    staticType: int\n  element: <testLibrary>::@extension::E::@getter::a\n  staticType: int\n"
   }
  ]
 }

@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/part_include_test.dart",
+ "class": "PartIncludeElementTest",
+ "test": "test_library_parts_duplicate_nested",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      nextFragment: #F1\n      parts\n        part_0\n          uri: package:test/a.dart\n          partKeywordOffset: 0\n          unit: #F1\n        part_1\n          uri: source 'package:test/a.dart'\n          partKeywordOffset: 15\n    #F1 package:test/a.dart\n      element: <testLibrary>\n      enclosingFragment: #F0\n      previousFragment: #F0\n      nextFragment: #F2\n      parts\n        part_2\n          uri: package:test/b.dart\n          partKeywordOffset: 21\n          unit: #F2\n      functions\n        #F3 isComplete isOriginDeclaration isStatic f (nameOffset:41) (firstTokenOffset:36) (offset:41)\n          element: <testLibrary>::@function::f\n    #F2 package:test/b.dart\n      element: <testLibrary>\n      enclosingFragment: #F1\n      previousFragment: #F1\n      functions\n        #F4 isComplete isOriginDeclaration isStatic g (nameOffset:23) (firstTokenOffset:18) (offset:23)\n          element: <testLibrary>::@function::g\n  functions\n    isOriginDeclaration isStatic f\n      reference: <testLibrary>::@function::f\n      firstFragment: #F3\n      returnType: void\n    isOriginDeclaration isStatic g\n      reference: <testLibrary>::@function::g\n      firstFragment: #F4\n      returnType: void\n"
+ }
+}

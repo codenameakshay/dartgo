@@ -27,7 +27,7 @@ func TestUnterminatedDocFenceUTF16(t *testing.T) {
 		t.Fatalf("diagnostics=%v, blocks=%v, references=%d", r.Diagnostics, doc.CodeBlocks(), doc.References().Len())
 	}
 	block := doc.CodeBlocks()[0]
-	want := []ast.MdCodeBlockLine{{Offset: 3, Length: 9}, {Offset: 17, Length: 3}, {Offset: 25, Length: 10}}
+	want := []ast.MdCodeBlockLine{{Offset: 4, Length: 8}, {Offset: 17, Length: 3}, {Offset: 26, Length: 9}}
 	if block.Type != ast.CodeBlockFenced || block.InfoString == nil || *block.InfoString != "dart" || !reflect.DeepEqual(block.Lines, want) {
 		t.Fatalf("want a fenced Dart block with lines %v, got %+v", want, block)
 	}

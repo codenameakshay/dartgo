@@ -27,5 +27,12 @@
     }
    ]
   }
- }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleDotShorthandNameExpression",
+   "expected": "DotShorthandNameExpression\n  period: .\n  name: getter\n  shorthandContext: ValidDotShorthandContextResolution\n    contextType: C\n    lookupType: C\n  resolution: GetterInvocationResolution\n    element: <testLibrary>::@class::C::@getter::getter\n    invokeType: C Function()\n    type: C\n  staticType: C\nV1: DotShorthandPropertyAccess\n  period: .\n  propertyName: SimpleIdentifier\n    token: getter\n    element: <testLibrary>::@class::C::@getter::getter\n    staticType: C\n  staticType: C\n"
+  }
+ ]
 }

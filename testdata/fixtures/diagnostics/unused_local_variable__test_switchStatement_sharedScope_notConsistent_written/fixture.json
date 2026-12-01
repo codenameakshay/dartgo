@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/unused_local_variable_test.dart",
+ "class": "UnusedLocalVariableTest",
+ "test": "test_switchStatement_sharedScope_notConsistent_written",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 61,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'a' isn't used."
+    },
+    {
+     "offset": 71,
+     "length": 1,
+     "code": "diag.patternVariableSharedCaseScopeNotAllCases",
+     "message": "The variable 'a' is available in some, but not all cases that share this body."
+    }
+   ]
+  }
+ }
+}

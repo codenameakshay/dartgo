@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/deprecated_factory_method_test.dart",
+ "class": "DeprecatedFactoryMethodTest",
+ "test": "test_noTypeOrModifier_beforePrimaryConstructors",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 62,
+     "length": 7,
+     "code": "diag.deprecatedFactoryMethod",
+     "message": "Methods named 'factory' will become constructors when the primary_constructors feature is enabled."
+    }
+   ]
+  }
+ }
+}

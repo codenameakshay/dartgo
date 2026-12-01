@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.assignment('= y')",
-   "expected": "AssignmentExpression\n  leftHandSide: SimpleIdentifier\n    token: <empty> <synthetic>\n    element: <null>\n    staticType: null\n  operator: =\n  rightHandSide: SimpleIdentifier\n    token: y\n    correspondingParameter: <null>\n    element: <testLibrary>::@function::f::@formalParameter::y\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <null>\n  writeType: InvalidType\n  element: <null>\n  staticType: int\n"
+   "query": "result.findNode.directAssignment('= y')",
+   "expected": "DirectAssignment\n  target: UnqualifiedNameAssignmentTarget\n    name: <empty> <synthetic>\n    read: <null>\n    write: InvalidNamedWriteResolution\n      recoveryElement: <null>\n  operator: =\n  value: UnqualifiedNameExpression\n    name: y\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::y\n      type: int\n    correspondingParameter: <null>\n    staticType: int\n  staticType: int\nV1: AssignmentExpression\n  leftHandSide: SimpleIdentifier\n    token: <empty> <synthetic>\n    element: <null>\n    staticType: null\n  operator: =\n  rightHandSide: SimpleIdentifier\n    token: y\n    correspondingParameter: <null>\n    element: <testLibrary>::@function::f::@formalParameter::y\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <null>\n  writeType: InvalidType\n  element: <null>\n  staticType: int\n"
   }
  ]
 }

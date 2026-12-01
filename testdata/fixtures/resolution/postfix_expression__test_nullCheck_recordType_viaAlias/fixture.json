@@ -1,7 +1,7 @@
 {
  "suite": "resolution",
  "source": "pkg/analyzer/test/src/dart/resolution/postfix_expression_test.dart",
- "class": "PostfixExpressionResolutionTest",
+ "class": "NullAssertionExpressionResolutionTest",
  "test": "test_nullCheck_recordType_viaAlias",
  "language": null,
  "experiments": [
@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.postfix('x!')",
-   "expected": "PostfixExpression\n  operand: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: (int,)?\n      alias: <testLibrary>::@typeAlias::A\n        nullabilitySuffix: NullabilitySuffix.question\n  operator: !\n  element: <null>\n  staticType: (int,)\n    alias: <testLibrary>::@typeAlias::A\n"
+   "query": "result.findNode.nullAssertion('x!')",
+   "expected": "NullAssertionExpression\n  operand: UnqualifiedNameExpression\n    name: x\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::x\n      type: (int,)?\n        alias: <testLibrary>::@typeAlias::A\n          nullabilitySuffix: NullabilitySuffix.question\n    staticType: (int,)?\n      alias: <testLibrary>::@typeAlias::A\n        nullabilitySuffix: NullabilitySuffix.question\n  operator: !\n  staticType: (int,)\n    alias: <testLibrary>::@typeAlias::A\nV1: PostfixExpression\n  operand: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: (int,)?\n      alias: <testLibrary>::@typeAlias::A\n        nullabilitySuffix: NullabilitySuffix.question\n  operator: !\n  element: <null>\n  staticType: (int,)\n    alias: <testLibrary>::@typeAlias::A\n"
   }
  ]
 }

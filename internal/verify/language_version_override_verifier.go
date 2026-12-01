@@ -148,10 +148,15 @@ func (this *languageVersionOverrideVerifierObj) _findLanguageVersionOverrideComm
 		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidLanguageVersionOverrideLowerCase.AtOffset(length, offset))
 		return false
 	}
-	if dartVersionSeparatorLength != 1 || int(comment[dartVersionSeparatorStartIndex]) != 61 {
+	if int(comment[dartVersionSeparatorStartIndex]) != 61 {
 		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidLanguageVersionOverrideEquals.AtOffset(length, offset))
 		return false
 	}
+	if dartVersionSeparatorLength != 1 {
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidLanguageVersionOverrideNumber.AtOffset(length, offset))
+		return false
+	}
+
 	if containsInvalidVersionNumberPrefix {
 		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidLanguageVersionOverridePrefix.AtOffset(length, offset))
 		return false

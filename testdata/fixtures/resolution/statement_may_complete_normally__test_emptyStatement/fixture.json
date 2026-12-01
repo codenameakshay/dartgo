@@ -1,0 +1,32 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/statement_may_complete_normally_test.dart",
+ "class": "StatementMayCompleteNormallyTest",
+ "test": "test_emptyStatement",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "printerConfig": {
+  "nodeTextConfiguration.withMayCompleteNormally": true
+ },
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleEmptyStatement",
+   "expected": "EmptyStatement\n  semicolon: ;\n  mayCompleteNormally: true\n"
+  }
+ ]
+}

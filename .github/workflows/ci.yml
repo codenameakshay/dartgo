@@ -37,7 +37,7 @@ jobs:
           go-version-file: go.mod
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.47.8
+          flutter-version: 3.50.1
       - run: make install BINDIR="$HOME/.local/bin" && echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - run: go test ./tool
       - run: tool/ci-dropin.sh

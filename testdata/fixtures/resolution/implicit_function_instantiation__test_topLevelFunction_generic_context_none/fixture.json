@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/implicit_function_instantiation_test.dart",
+ "class": "ImplicitFunctionInstantiationResolutionTest",
+ "test": "test_topLevelFunction_generic_context_none",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.variableDeclaration('f =')",
+   "expected": "VariableDeclaration\n  name: f\n  equals: =\n  initializer2: UnqualifiedNameExpression\n    name: id\n    resolution: ExecutableTearOffResolution\n      element: <testLibrary>::@function::id\n      type: T Function<T>(T)\n    staticType: T Function<T>(T)\n  initializer(v1): SimpleIdentifier\n    token: id\n    element: <testLibrary>::@function::id\n    staticType: T Function<T>(T)\n  declaredFragment: <testLibraryFragment> f@31\n"
+  }
+ ]
+}

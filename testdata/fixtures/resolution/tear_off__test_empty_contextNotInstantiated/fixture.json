@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.simple('f; // 1')",
-   "expected": "SimpleIdentifier\n  token: f\n  correspondingParameter: <null>\n  element: <testLibrary>::@function::f\n  staticType: T Function<T>(T)\n"
+   "query": "result.findNode.unqualifiedNameExpression('f; // 1')",
+   "expected": "UnqualifiedNameExpression\n  name: f\n  resolution: ExecutableTearOffResolution\n    element: <testLibrary>::@function::f\n    type: T Function<T>(T)\n  correspondingParameter: <null>\n  staticType: T Function<T>(T)\nV1: SimpleIdentifier\n  token: f\n  correspondingParameter: <null>\n  element: <testLibrary>::@function::f\n  staticType: T Function<T>(T)\n"
   }
  ]
 }

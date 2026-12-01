@@ -23,6 +23,11 @@
      "offset": 6,
      "length": 1,
      "code": "lint.public_member_api_docs"
+    },
+    {
+     "offset": 16,
+     "length": 1,
+     "code": "lint.public_member_api_docs"
     }
    ]
   }

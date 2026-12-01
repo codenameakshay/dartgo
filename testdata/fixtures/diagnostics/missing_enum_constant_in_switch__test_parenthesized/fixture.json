@@ -1,7 +1,7 @@
 {
  "suite": "diagnostics",
  "source": "pkg/analyzer/test/src/diagnostics/missing_enum_constant_in_switch_test.dart",
- "class": "MissingEnumConstantInSwitchTest_Language219",
+ "class": "MissingEnumConstantInSwitchTest_BeforePatterns",
  "test": "test_parenthesized",
  "language": "2.19",
  "experiments": [

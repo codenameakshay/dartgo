@@ -15,7 +15,6 @@ import (
 	"github.com/codenameakshay/dartgo/internal/libgraph"
 	"github.com/codenameakshay/dartgo/internal/link"
 	"github.com/codenameakshay/dartgo/internal/lint"
-	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/project"
 	"github.com/codenameakshay/dartgo/internal/resolve"
 	"github.com/codenameakshay/dartgo/internal/verify"
@@ -102,6 +101,7 @@ func (s *diagsSession) analyze(dr diagsRoot, timing io.Writer) (map[string]*diag
 	roots := slices.Clone(libs)
 	slices.SortFunc(roots, func(a, b *libgraph.File) int { return project.CompareDartStrings(a.Path, b.Path) })
 	g.ComputeCycles(roots)
+	g.ComputeDocumentationCycles()
 	loaded()
 	linked := diagsPhase(timing, "link", root)
 	res, err := linkContext(s.links, g, link.ParseFunc(elementsParse(true)))
@@ -168,16 +168,9 @@ func (s *diagsSession) analyzeLibrary(g *libgraph.Graph, res *link.Result, lib *
 // diagsResolve is resolved_resolve.go's resolveLibrary with each unit's
 // diagnostics recorded.
 func diagsResolve(res *link.Result, files []*libgraph.File, lib *libanalyzer.Library, listeners []*diagnostic.Listener) error {
-	var docImports []model.LibraryElement
-	for _, d := range files[0].DocImports {
-		if f := d.SelectedURI().File; f != nil {
-			if l, ok := res.Libraries[f.URI.String()]; ok {
-				docImports = append(docImports, l)
-			}
-		}
-	}
 	uris := make([]resolve.UnitURIs, len(files))
 	for i, f := range files {
+		uris[i].DocImports = loadedDocImports(res, f)
 		for _, d := range f.Imports {
 			uris[i].Imports = append(uris[i].Imports, configurationURIs(d))
 		}
@@ -190,6 +183,6 @@ func diagsResolve(res *link.Result, files []*libgraph.File, lib *libanalyzer.Lib
 		units[i] = f.Unit
 	}
 	o := lib.Options
-	return resolve.ResolveLibraryDiagnostics(lib.Element, units, uris, docImports, lib.Element.Internal().InheritanceManager(),
+	return resolve.ResolveLibraryDiagnostics(lib.Element, units, uris, nil, lib.Element.Internal().InheritanceManager(),
 		resolve.NewAnalysisOptions(o.StrictCasts(), o.StrictInference(), o.StrictRawTypes()), listeners)
 }

@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.singlePropertyAccess",
-   "expected": "PropertyAccess\n  target: ParenthesizedExpression\n    leftParenthesis: (\n    expression: SimpleIdentifier\n      token: a\n      element: <testLibrary>::@function::f::@formalParameter::a\n      staticType: int Function(String)\n    rightParenthesis: )\n    staticType: int Function(String)\n  operator: .\n  propertyName: SimpleIdentifier\n    token: call\n    element: <null>\n    staticType: int Function(String)\n  staticType: int Function(String)\n"
+   "query": "result.findNode.singleReceiverPropertyExtraction",
+   "expected": "ReceiverPropertyExtraction\n  receiver: ParenthesizedExpression\n    leftParenthesis: (\n    expression2: UnqualifiedNameExpression\n      name: a\n      resolution: VariableReadResolution\n        element: <testLibrary>::@function::f::@formalParameter::a\n        type: int Function(String)\n      staticType: int Function(String)\n    rightParenthesis: )\n    staticType: int Function(String)\n  operator: .\n  name: call\n  resolution: FunctionCallTearOffResolution\n    type: int Function(String)\n    associatedFunctionType: int Function(String)\n  staticType: int Function(String)\nV1: PropertyAccess\n  target: ParenthesizedExpression\n    leftParenthesis: (\n    expression: SimpleIdentifier\n      token: a\n      element: <testLibrary>::@function::f::@formalParameter::a\n      staticType: int Function(String)\n    rightParenthesis: )\n    staticType: int Function(String)\n  operator: .\n  propertyName: SimpleIdentifier\n    token: call\n    element: <null>\n    staticType: int Function(String)\n  staticType: int Function(String)\n"
   }
  ]
 }

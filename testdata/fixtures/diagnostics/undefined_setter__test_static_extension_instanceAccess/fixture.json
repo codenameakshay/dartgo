@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.assignment('a =')",
-   "expected": "AssignmentExpression\n  leftHandSide: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: c\n      element: <testLibrary>::@function::f::@formalParameter::c\n      staticType: C\n    period: .\n    identifier: SimpleIdentifier\n      token: a\n      element: <null>\n      staticType: null\n    element: <null>\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 2\n    correspondingParameter: <null>\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <null>\n  writeType: InvalidType\n  element: <null>\n  staticType: int\n"
+   "query": "result.findNode.directAssignment('a =')",
+   "expected": "DirectAssignment\n  target: ReceiverPropertyAssignmentTarget\n    receiver: UnqualifiedNameExpression\n      name: c\n      resolution: VariableReadResolution\n        element: <testLibrary>::@function::f::@formalParameter::c\n        type: C\n      staticType: C\n    operator: .\n    name: a\n    read: <null>\n    write: InvalidNamedWriteResolution\n      recoveryElement: <null>\n  operator: =\n  value: IntegerLiteral\n    literal: 2\n    correspondingParameter: <null>\n    staticType: int\n  staticType: int\nV1: AssignmentExpression\n  leftHandSide: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: c\n      element: <testLibrary>::@function::f::@formalParameter::c\n      staticType: C\n    period: .\n    identifier: SimpleIdentifier\n      token: a\n      element: <null>\n      staticType: null\n    element: <null>\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 2\n    correspondingParameter: <null>\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <null>\n  writeType: InvalidType\n  element: <null>\n  staticType: int\n"
   }
  ]
 }

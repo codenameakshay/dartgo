@@ -1,7 +1,7 @@
 {
  "suite": "resolution",
  "source": "pkg/analyzer/test/src/dart/resolution/function_expression_invocation_test.dart",
- "class": "FunctionExpressionInvocationTest",
+ "class": "CallInvocationTest",
  "test": "test_expression_recordType_hasCall_extensionMethod",
  "language": null,
  "experiments": [
@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.functionExpressionInvocation('();')",
-   "expected": "FunctionExpressionInvocation\n  function: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@function::f::@formalParameter::a\n    staticType: (String,)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  element: <testLibrary>::@extension::#0::@method::call\n  staticInvokeType: int Function()\n  staticType: int\n"
+   "query": "result.findNode.callInvocation('();')",
+   "expected": "CallInvocation\n  receiver: UnqualifiedNameExpression\n    name: a\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::a\n      type: (String,)\n    staticType: (String,)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  resolution: ExecutableInvocationResolution\n    element: <testLibrary>::@extension::#0::@method::call\n    invokeType: int Function()\n    type: int\n  staticType: int\nV1: FunctionExpressionInvocation\n  function: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@function::f::@formalParameter::a\n    staticType: (String,)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  element: <testLibrary>::@extension::#0::@method::call\n  staticInvokeType: int Function()\n  staticType: int\n"
   }
  ]
 }

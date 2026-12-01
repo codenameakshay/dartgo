@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/enum_test.dart",
+ "class": "EnumElementTest",
+ "test": "test_enum_emptyBody_beforePrimaryConstructors",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      enums\n        #F1 enum E (nameOffset:21) (firstTokenOffset:16) (offset:21)\n          element: <testLibrary>::@enum::E\n          fields\n            #F2 isConst isOriginEnumValues isStatic values (nameOffset:<null>) (firstTokenOffset:<null>) (offset:21)\n              element: <testLibrary>::@enum::E::@field::values\n              initializer: expression_0\n                ListLiteral\n                  leftBracket: [ @0\n                  rightBracket: ] @0\n                  staticType: List<E>\n              inducedGetter: #F3\n          constructors\n            #F4 isConst isOriginImplicitDefault new (nameOffset:<null>) (firstTokenOffset:<null>) (offset:21)\n              element: <testLibrary>::@enum::E::@constructor::new\n              typeName: E\n          getters\n            #F3 isComplete isOriginVariable isStatic values (nameOffset:<null>) (firstTokenOffset:<null>) (offset:21)\n              element: <testLibrary>::@enum::E::@getter::values\n              inducingVariable: #F2\n  enums\n    isSimplyBounded enum E\n      reference: <testLibrary>::@enum::E\n      firstFragment: #F1\n      supertype: Enum\n      fields\n        isConst isOriginEnumValues isStatic values\n          reference: <testLibrary>::@enum::E::@field::values\n          firstFragment: #F2\n          type: List<E>\n          constantInitializer\n            fragment: #F2\n            expression: expression_0\n          getter: <testLibrary>::@enum::E::@getter::values\n      constructors\n        isConst isOriginImplicitDefault new\n          reference: <testLibrary>::@enum::E::@constructor::new\n          firstFragment: #F4\n          superConstructor: dart:core::@class::Enum::@constructor::new\n      getters\n        isOriginVariable isStatic values\n          reference: <testLibrary>::@enum::E::@getter::values\n          firstFragment: #F3\n          returnType: List<E>\n          variable: <testLibrary>::@enum::E::@field::values\n"
+ }
+}

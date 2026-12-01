@@ -29,7 +29,7 @@
        "file": "lib/test.dart",
        "offset": 138,
        "length": 14,
-       "message": "The error is in the assert initializer of 'RequiresNonEmptyList', and occurs here."
+       "message": "The error is in the assert initializer of 'RequiresNonEmptyList.new', and occurs here."
       }
      ]
     }

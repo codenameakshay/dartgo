@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/implicit_call_tear_off_test.dart",
+ "class": "ImplicitCallTearOffResolutionTest",
+ "test": "test_conditional",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleImplicitCallTearOff",
+   "expected": "ImplicitCallTearOff\n  operand: ConditionalExpression\n    condition2: UnqualifiedNameExpression\n      name: b\n      resolution: VariableReadResolution\n        element: <testLibrary>::@function::f::@formalParameter::b\n        type: bool\n      staticType: bool\n    question: ?\n    thenExpression2: UnqualifiedNameExpression\n      name: c\n      resolution: VariableReadResolution\n        element: <testLibrary>::@function::f::@formalParameter::c\n        type: C\n      staticType: C\n    colon: :\n    elseExpression2: UnqualifiedNameExpression\n      name: d\n      resolution: VariableReadResolution\n        element: <testLibrary>::@function::f::@formalParameter::d\n        type: C\n      staticType: C\n    staticType: C\n  element: <testLibrary>::@class::C::@method::call\n  staticType: int Function(int)\nV1: ImplicitCallReference\n  expression: ConditionalExpression\n    condition: SimpleIdentifier\n      token: b\n      element: <testLibrary>::@function::f::@formalParameter::b\n      staticType: bool\n    question: ?\n    thenExpression: SimpleIdentifier\n      token: c\n      element: <testLibrary>::@function::f::@formalParameter::c\n      staticType: C\n    colon: :\n    elseExpression: SimpleIdentifier\n      token: d\n      element: <testLibrary>::@function::f::@formalParameter::d\n      staticType: C\n    staticType: C\n  element: <testLibrary>::@class::C::@method::call\n  staticType: int Function(int)\n"
+  }
+ ]
+}

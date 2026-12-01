@@ -1,0 +1,44 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/index_expression_test.dart",
+ "class": "IndexExpressionResolutionTest",
+ "test": "test_write_never_alias",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 36,
+     "length": 1,
+     "code": "diag.receiverOfTypeNever",
+     "message": "The receiver is of type 'Never', and will never complete with a value."
+    },
+    {
+     "offset": 38,
+     "length": 7,
+     "code": "diag.deadCode",
+     "message": "Dead code."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.directAssignment('x[0]')",
+   "expected": "DirectAssignment\n  target: ReceiverIndexAssignmentTarget\n    receiver: UnqualifiedNameExpression\n      name: x\n      resolution: VariableReadResolution\n        element: <testLibrary>::@function::f::@formalParameter::x\n        type: Never\n          alias: <testLibrary>::@typeAlias::N\n      staticType: Never\n        alias: <testLibrary>::@typeAlias::N\n    leftBracket: [\n    index: IntegerLiteral\n      literal: 0\n      correspondingParameter: <null>\n      staticType: int\n    rightBracket: ]\n    read: <null>\n    write: <null>\n  operator: =\n  value: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  staticType: Never\nV1: AssignmentExpression\n  leftHandSide: IndexExpression\n    target: SimpleIdentifier\n      token: x\n      element: <testLibrary>::@function::f::@formalParameter::x\n      staticType: Never\n        alias: <testLibrary>::@typeAlias::N\n    leftBracket: [\n    index: IntegerLiteral\n      literal: 0\n      correspondingParameter: <null>\n      staticType: int\n    rightBracket: ]\n    element: <null>\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <null>\n  writeType: null\n  element: <null>\n  staticType: Never\n"
+  }
+ ]
+}

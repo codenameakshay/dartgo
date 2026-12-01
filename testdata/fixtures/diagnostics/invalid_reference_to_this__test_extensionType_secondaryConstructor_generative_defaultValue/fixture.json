@@ -22,18 +22,6 @@
     {
      "offset": 49,
      "length": 4,
-     "code": "diag.nonConstantDefaultValue",
-     "message": "The default value of an optional parameter must be constant."
-    },
-    {
-     "offset": 49,
-     "length": 4,
-     "code": "diag.invalidAssignment",
-     "message": "A value of type 'E' can't be assigned to a variable of type 'Object'."
-    },
-    {
-     "offset": 49,
-     "length": 4,
      "code": "diag.invalidReferenceToThis",
      "message": "Invalid reference to 'this' expression."
     }

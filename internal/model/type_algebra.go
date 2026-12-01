@@ -168,7 +168,7 @@ func Substitution_fromMap(map_ *rtOrderedMap[TypeParameterElement, DartType]) Ma
 
 func Substitution_fromPairs(parameters []TypeParameterFragmentImpl, types []DartType) MapSubstitution {
 	return Substitution_fromPairs2(rtConvSlice[TypeParameterElement, TypeParameterElementImpl](rtCopy(rtMapSeq(parameters, func(p TypeParameterFragmentImpl) TypeParameterElementImpl {
-		return TypeParameterElementImplExtension_asElement2(p)
+		return p.Element().(TypeParameterElementImpl)
 	}))), types)
 }
 
@@ -211,8 +211,8 @@ func new_CombinedSubstitution(first Substitution, second Substitution) _Combined
 
 func (this *_combinedSubstitutionObj) GetSubstitute(parameter TypeParameterElement, upperBound bool) DartType {
 	return func() DartType {
-		if _v455 := this.f_first.GetSubstitute(parameter, upperBound); _v455 != nil {
-			return _v455
+		if _v468 := this.f_first.GetSubstitute(parameter, upperBound); _v468 != nil {
+			return _v468
 		}
 		return this.f_second.GetSubstitute(parameter, upperBound)
 	}()
@@ -320,13 +320,13 @@ func (this *_mapSubstitutionObj) AndThen(after MapSubstitution) MapSubstitution 
 		return this.self
 	}
 	var combinedMap *rtOrderedMap[TypeParameterElement, DartType] = func() *rtOrderedMap[TypeParameterElement, DartType] {
-		_m456 := rtNewOrderedMap[TypeParameterElement, DartType]()
-		for _, _e457 := range this.f_map.Entries() {
-			var key TypeParameterElement = _e457.Key
-			var value DartType = _e457.Value
-			_m456.Put(key, after.SubstituteType(value, false))
+		_m469 := rtNewOrderedMap[TypeParameterElement, DartType]()
+		for _, _e470 := range this.f_map.Entries() {
+			var key TypeParameterElement = _e470.Key
+			var value DartType = _e470.Value
+			_m469.Put(key, after.SubstituteType(value, false))
 		}
-		return _m456
+		return _m469
 	}()
 	return Substitution_fromMap(combinedMap)
 }

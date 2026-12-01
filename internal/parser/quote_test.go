@@ -46,7 +46,41 @@ func TestUnescapeInterpolationPartsAndErrorSpan(t *testing.T) {
 	if got := Unescape(token.Lexeme(), QuoteDouble, token, &errs); got != token.Lexeme() {
 		t.Errorf("invalid escape changed the string: %q", got)
 	}
-	if want := (unescapeErrors{diag.InvalidHexEscape, token, 3, 2}); errs != want {
+	if want := (unescapeErrors{diag.InvalidHexEscape, token, 2, 2}); errs != want {
 		t.Errorf("invalid escape span: got %+v, want %+v", errs, want)
+	}
+}
+
+func TestUnescapeErrorOffsetsIncludeQuotePrefix(t *testing.T) {
+	for _, tc := range []struct {
+		name, source string
+		part         int
+		offset       int
+	}{
+		{"single", `'\xG0'`, 0, 1},
+		{"triple", `'''\xG0'''`, 0, 3},
+		{"multiline prefix", "''' \r\n\\xG0'''", 0, 6},
+		{"first", `"😀\xG0`, 1, 3},
+		{"middle", `😀\xG0`, 2, 2},
+		{"last", `😀\xG0"`, 3, 2},
+		{"trailing backslash", `"abc\`, 1, 4},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			var errs unescapeErrors
+			token := scanner.NewSyntheticStringToken(scanner.TokenTypeString, tc.source, 10, 0)
+			switch tc.part {
+			case 0:
+				UnescapeString(tc.source, token, &errs)
+			case 1:
+				UnescapeFirstStringPart(tc.source, QuoteDouble, token, &errs)
+			case 2:
+				UnescapeMiddleStringPart(tc.source, QuoteDouble, token, &errs)
+			case 3:
+				UnescapeLastStringPart(tc.source, QuoteDouble, token, false, &errs)
+			}
+			if errs.message == nil || errs.location != token || errs.offset != tc.offset {
+				t.Fatalf("got %+v, want error at token-relative offset %d", errs, tc.offset)
+			}
+		})
 	}
 }

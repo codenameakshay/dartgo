@@ -27,8 +27,8 @@
   },
   {
    "kind": "resolved",
-   "query": "result.findNode.simple('a;')",
-   "expected": "SimpleIdentifier\n  token: a\n  element: <testLibrary>::@function::bar::@formalParameter::a\n  staticType: a\n"
+   "query": "result.findNode.unqualifiedNameExpression('a;')",
+   "expected": "UnqualifiedNameExpression\n  name: a\n  resolution: VariableReadResolution\n    element: <testLibrary>::@function::bar::@formalParameter::a\n    type: a\n  staticType: a\nV1: SimpleIdentifier\n  token: a\n  element: <testLibrary>::@function::bar::@formalParameter::a\n  staticType: a\n"
   }
  ]
 }

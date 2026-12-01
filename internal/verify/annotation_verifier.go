@@ -842,8 +842,13 @@ func (this *annotationVerifierObj) _checkVisibleOutsideTemplate(node ASTAnnotati
 }
 
 func (this *annotationVerifierObj) _findUndefinedUseResultParameter(element ElementAnnotation, node ASTAnnotation, parent ASTAstNode) ASTExpression {
-	var constructorName Identifier = node.Name()
-	if !(rtIs[ASTPrefixedIdentifier](constructorName)) || constructorName.(ASTPrefixedIdentifier).Identifier().Name() != "unless" {
+	isUnless := false
+	if name := node.ConstructorName(); name != nil {
+		isUnless = name.Name() == "unless"
+	} else if name, ok := node.Name().(ASTPrefixedIdentifier); ok {
+		isUnless = name.Identifier().Name() == "unless"
+	}
+	if !isUnless {
 		return nil
 	}
 	var unlessParam *string = func() *string {

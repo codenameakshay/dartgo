@@ -44,7 +44,7 @@ func runQueries(x AbstractTypeSystemTest, types []TypeImpl, offset int) queryRes
 		i := (k + offset) % (n * n)
 		a, b := types[i/n], types[i%n]
 		r.subtype = append(r.subtype, ts.IsSubtypeOf(a, b))
-		r.lub = append(r.lub, ts.LeastUpperBound(a, b).GetDisplayString(false, true))
+		r.lub = append(r.lub, ts.LeastUpperBound(a, b).GetDisplayString(false, false, true))
 	}
 	im := x.TestLibrary().Session().(AnalysisSessionImpl).InheritanceManager()
 	for _, name := range []string{"A", "B", "C", "D"} {

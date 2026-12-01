@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_literal_test.dart",
+ "class": "TypeLiteralResolutionTest_BeforeConstructorTearoffs",
+ "test": "test_never_importPrefix_hasTypeArguments",
+ "language": "2.14",
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 46,
+     "length": 10,
+     "code": "diag.experimentNotEnabled",
+     "message": "This requires the 'constructor-tearoffs' language feature to be enabled."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.typeLiteral('Never<core.int>')",
+   "expected": "TypeLiteral\n  type: NamedType\n    importPrefix: ImportPrefixReference\n      name: core\n      period: .\n      element: <testLibraryFragment>::@prefix::core\n    name: Never\n    typeArguments: TypeArgumentList\n      leftBracket: <\n      arguments\n        NamedType\n          importPrefix: ImportPrefixReference\n            name: core\n            period: .\n            element: <testLibraryFragment>::@prefix::core\n          name: int\n          element: dart:core::@class::int\n          type: int\n      rightBracket: >\n    element: Never\n    type: Never\n  staticType: Type\n"
+  }
+ ]
+}

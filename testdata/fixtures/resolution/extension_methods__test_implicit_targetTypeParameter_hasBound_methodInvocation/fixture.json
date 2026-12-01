@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.methodInvocation('test();')",
-   "expected": "MethodInvocation\n  target: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: S\n  operator: .\n  methodName: SimpleIdentifier\n    token: test\n    element: SubstitutedMethodElementImpl\n      baseElement: <testLibrary>::@extension::Test::@method::test\n      substitution: {T: S}\n    staticType: S Function(S) Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: S Function(S) Function()\n  staticType: S Function(S)\n"
+   "query": "result.findNode.receiverMethodInvocation('test();')",
+   "expected": "ReceiverMethodInvocation\n  receiver: UnqualifiedNameExpression\n    name: x\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::x\n      type: S\n    staticType: S\n  operator: .\n  name: test\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  resolution: ExecutableInvocationResolution\n    element: SubstitutedMethodElementImpl\n      baseElement: <testLibrary>::@extension::Test::@method::test\n      substitution: {T: S}\n    invokeType: S Function(S) Function()\n    type: S Function(S)\n  staticType: S Function(S)\nV1: MethodInvocation\n  target: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: S\n  operator: .\n  methodName: SimpleIdentifier\n    token: test\n    element: SubstitutedMethodElementImpl\n      baseElement: <testLibrary>::@extension::Test::@method::test\n      substitution: {T: S}\n    staticType: S Function(S) Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: S Function(S) Function()\n  staticType: S Function(S)\n"
   }
  ]
 }

@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.singlePropertyAccess",
-   "expected": "PropertyAccess\n  target: ParenthesizedExpression\n    leftParenthesis: (\n    expression: SimpleIdentifier\n      token: a\n      element: <testLibrary>::@function::f::@formalParameter::a\n      staticType: dynamic\n    rightParenthesis: )\n    staticType: dynamic\n  operator: .\n  propertyName: SimpleIdentifier\n    token: hash\n    element: <null>\n    staticType: dynamic\n  staticType: dynamic\n"
+   "query": "result.findNode.singleReceiverPropertyExtraction",
+   "expected": "ReceiverPropertyExtraction\n  receiver: ParenthesizedExpression\n    leftParenthesis: (\n    expression2: UnqualifiedNameExpression\n      name: a\n      resolution: VariableReadResolution\n        element: <testLibrary>::@function::f::@formalParameter::a\n        type: dynamic\n      staticType: dynamic\n    rightParenthesis: )\n    staticType: dynamic\n  operator: .\n  name: hash\n  resolution: DynamicPropertyReadResolution\n    type: dynamic\n  staticType: dynamic\nV1: PropertyAccess\n  target: ParenthesizedExpression\n    leftParenthesis: (\n    expression: SimpleIdentifier\n      token: a\n      element: <testLibrary>::@function::f::@formalParameter::a\n      staticType: dynamic\n    rightParenthesis: )\n    staticType: dynamic\n  operator: .\n  propertyName: SimpleIdentifier\n    token: hash\n    element: <null>\n    staticType: dynamic\n  staticType: dynamic\n"
   }
  ]
 }

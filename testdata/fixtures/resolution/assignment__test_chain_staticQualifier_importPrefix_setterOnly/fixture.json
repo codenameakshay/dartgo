@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "AssignmentExpressionResolutionTest",
+ "test": "test_chain_staticQualifier_importPrefix_setterOnly",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleDirectAssignment",
+   "expected": "DirectAssignment\n  target: ReceiverPropertyAssignmentTarget\n    receiver: StaticQualifier\n      importPrefix: ImportPrefixReference\n        name: p\n        period: .\n        element: <testLibraryFragment>::@prefix::p\n      name: C\n      element: package:test/a.dart::@class::C\n    operator: .\n    name: value\n    read: <null>\n    write: SetterInvocationResolution\n      element: package:test/a.dart::@class::C::@setter::value\n      acceptedType: int\n  operator: =\n  value: IntegerLiteral\n    literal: 1\n    correspondingParameter: package:test/a.dart::@class::C::@setter::value::@formalParameter::value\n    staticType: int\n  staticType: int\nV1: AssignmentExpression\n  leftHandSide: PropertyAccess\n    target: PrefixedIdentifier\n      prefix: SimpleIdentifier\n        token: p\n        element: <testLibraryFragment>::@prefix::p\n        staticType: null\n      period: .\n      identifier: SimpleIdentifier\n        token: C\n        element: package:test/a.dart::@class::C\n        staticType: null\n      element: package:test/a.dart::@class::C\n      staticType: null\n    operator: .\n    propertyName: SimpleIdentifier\n      token: value\n      element: <null>\n      staticType: null\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 1\n    correspondingParameter: package:test/a.dart::@class::C::@setter::value::@formalParameter::value\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: package:test/a.dart::@class::C::@setter::value\n  writeType: int\n  element: <null>\n  staticType: int\n"
+  }
+ ]
+}

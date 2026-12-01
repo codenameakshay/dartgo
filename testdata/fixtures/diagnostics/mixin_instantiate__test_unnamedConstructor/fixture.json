@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.singleInstanceCreationExpression",
-   "expected": "InstanceCreationExpression\n  keyword: new\n  constructorName: ConstructorName\n    type: NamedType\n      name: M\n      element: <testLibrary>::@mixin::M\n      type: M\n    element: <null>\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticType: M\n"
+   "query": "result.findNode.singleConstructorInvocation",
+   "expected": "ConstructorInvocation\n  keyword: new\n  constructorReference: ConstructorReference2\n    typeReference: ConstructorTypeReference\n      name: M\n      element: <testLibrary>::@mixin::M\n      type: M\n    element: <null>\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticType: M\nV1: InstanceCreationExpression\n  keyword: new\n  constructorName: ConstructorName\n    type: NamedType\n      name: M\n      element: <testLibrary>::@mixin::M\n      type: M\n    element: <null>\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticType: M\n"
   }
  ]
 }

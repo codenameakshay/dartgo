@@ -5,6 +5,7 @@ package model
 type RuntimeTypeEqualityTypeTest interface {
 	AbstractTypeSystemTest
 	Test_dynamic() any
+	Test_dynamic_typeAlias() any
 	Test_functionType_parameters() any
 	Test_functionType_returnType() any
 	Test_functionType_typeParameters() any
@@ -17,6 +18,7 @@ type RuntimeTypeEqualityTypeTest interface {
 	Test_recordType_sameShape_named() any
 	Test_recordType_sameShape_positional() any
 	Test_void() any
+	Test_void_typeAlias() any
 	_check(T1 TypeImpl, T2 TypeImpl, expected bool)
 	_equal(T1 TypeImpl, T2 TypeImpl)
 	_equal2(T1 string, T2 string)
@@ -52,6 +54,19 @@ func (this *runtimeTypeEqualityTypeTestObj) Test_dynamic() any {
 	this.self._notEqual(this.self.ParseType("dynamic", nil), this.self.ParseType("int", nil))
 	this.self._notEqual(this.self.ParseType("dynamic", nil), this.self.ParseType("Never", nil))
 	this.self._notEqual(this.self.ParseType("dynamic", nil), this.self.ParseType("Never?", nil))
+	return nil
+}
+
+func (this *runtimeTypeEqualityTypeTestObj) Test_dynamic_typeAlias() any {
+	this.self.BuildTestLibrary([]ClassSpec{}, []EnumSpec{}, []ExtensionTypeSpec{}, nil, []TopLevelFunctionSpec{}, []string{"dart:core"}, []MixinSpec{}, []TypeAliasSpec{NewTypeAliasSpec("typedef A = dynamic"), NewTypeAliasSpec("typedef B = dynamic")})
+	this.self._equal2("A", "A")
+	this.self._equal2("A", "B")
+	this.self._equal2("A", "dynamic")
+	this.self._equal2("List<A>", "List<dynamic>")
+	this.self._equal2("A Function(A)", "dynamic Function(dynamic)")
+	this.self._equal2("(A,)", "(dynamic,)")
+	this.self._notEqual2("A", "void")
+	this.self._notEqual2("A", "int")
 	return nil
 }
 
@@ -186,6 +201,19 @@ func (this *runtimeTypeEqualityTypeTestObj) Test_void() any {
 	this.self._notEqual(this.self.ParseType("void", nil), this.self.ParseType("int", nil))
 	this.self._notEqual(this.self.ParseType("void", nil), this.self.ParseType("Never", nil))
 	this.self._notEqual(this.self.ParseType("void", nil), this.self.ParseType("Never?", nil))
+	return nil
+}
+
+func (this *runtimeTypeEqualityTypeTestObj) Test_void_typeAlias() any {
+	this.self.BuildTestLibrary([]ClassSpec{}, []EnumSpec{}, []ExtensionTypeSpec{}, nil, []TopLevelFunctionSpec{}, []string{"dart:core"}, []MixinSpec{}, []TypeAliasSpec{NewTypeAliasSpec("typedef A = void"), NewTypeAliasSpec("typedef B = void")})
+	this.self._equal2("A", "A")
+	this.self._equal2("A", "B")
+	this.self._equal2("A", "void")
+	this.self._equal2("List<A>", "List<void>")
+	this.self._equal2("A Function(A)", "void Function(void)")
+	this.self._equal2("(A,)", "(void,)")
+	this.self._notEqual2("A", "dynamic")
+	this.self._notEqual2("A", "int")
 	return nil
 }
 

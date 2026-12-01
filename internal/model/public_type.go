@@ -6,7 +6,7 @@ type DartType interface {
 	Accept(visitor TypeVisitor) any
 	AcceptWithArgument(visitor TypeVisitorWithArgument, argument any) any
 	AsInstanceOf(element InterfaceElement) InterfaceType
-	GetDisplayString(_ bool, withNullability bool) string
+	GetDisplayString(includePositionalParameterNames bool, _ bool, withNullability bool) string
 	Alias() InstantiatedTypeAliasElement
 	Element() Element
 	ExtensionTypeErasure() DartType

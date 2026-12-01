@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.simple('p.max')",
-   "expected": "SimpleIdentifier\n  token: p\n  element: <testLibraryFragment>::@prefix::p\n  staticType: null\n"
+   "query": "result.findNode.importPrefixReference('p.max')",
+   "expected": "ImportPrefixReference\n  name: p\n  period: .\n  element: <testLibraryFragment>::@prefix::p\n"
   }
  ]
 }

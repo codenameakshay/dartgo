@@ -34,7 +34,7 @@ var (
 )
 
 // latestVersion is the newest language version (dart_version_history.dart).
-var latestVersion = format.Version{Major: 3, Minor: 13}
+var latestVersion = format.LatestLanguageVersion
 
 type spec struct {
 	name, abbr string

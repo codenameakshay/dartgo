@@ -24,12 +24,6 @@
      "length": 3,
      "code": "diag.augmentationWithoutDeclaration",
      "message": "The declaration being augmented doesn't exist."
-    },
-    {
-     "offset": 93,
-     "length": 3,
-     "code": "diag.nonFinalFieldInEnum",
-     "message": "Enums can only declare final fields."
     }
    ]
   }

@@ -27,5 +27,12 @@
     }
    ]
   }
- }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleDotShorthandConstructorInvocation",
+   "expected": "DotShorthandConstructorInvocation2\n  period: .\n  name: named\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  shorthandContext: ValidDotShorthandContextResolution\n    contextType: E\n    lookupType: E\n  element: <testLibrary>::@enum::E::@constructor::named\n  staticType: E\nV1: DotShorthandConstructorInvocation\n  period: .\n  constructorName: SimpleIdentifier\n    token: named\n    element: <testLibrary>::@enum::E::@constructor::named\n    staticType: null\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticType: E\n"
+  }
+ ]
 }

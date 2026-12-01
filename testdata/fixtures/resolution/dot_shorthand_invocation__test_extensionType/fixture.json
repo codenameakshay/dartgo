@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.singleDotShorthandInvocation",
-   "expected": "DotShorthandInvocation\n  period: .\n  memberName: SimpleIdentifier\n    token: one\n    element: <testLibrary>::@extensionType::C::@method::one\n    staticType: C Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  isDotShorthand: true\n  staticInvokeType: C Function()\n  staticType: C\n"
+   "query": "result.findNode.singleDotShorthandMethodInvocation",
+   "expected": "DotShorthandMethodInvocation\n  period: .\n  name: one\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  shorthandContext: ValidDotShorthandContextResolution\n    contextType: C\n    lookupType: C\n  resolution: ExecutableInvocationResolution\n    element: <testLibrary>::@extensionType::C::@method::one\n    invokeType: C Function()\n    type: C\n  staticType: C\nV1: DotShorthandInvocation\n  period: .\n  memberName: SimpleIdentifier\n    token: one\n    element: <testLibrary>::@extensionType::C::@method::one\n    staticType: C Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: C Function()\n  staticType: C\n"
   }
  ]
 }

@@ -129,7 +129,8 @@ func LastQuoteLength(quote Quote) int {
 
 func UnescapeFirstStringPart(first string, quote Quote, location *scanner.Token, listener UnescapeErrorListener) string {
 	units := codeUnits(first)
-	return Unescape(stringFromCodeUnits(units[FirstQuoteLength(first, quote):]), quote, location, listener)
+	start := FirstQuoteLength(first, quote)
+	return Unescape(stringFromCodeUnits(units[start:]), quote, location, listener, start)
 }
 
 func UnescapeLastStringPart(last string, quote Quote, location *scanner.Token, isLastQuoteSynthetic bool, listener UnescapeErrorListener) string {
@@ -141,7 +142,7 @@ func UnescapeLastStringPart(last string, quote Quote, location *scanner.Token, i
 	if end < 0 {
 		end = 0
 	}
-	return Unescape(stringFromCodeUnits(units[:end]), quote, location, listener)
+	return Unescape(stringFromCodeUnits(units[:end]), quote, location, listener, 0)
 }
 
 func UnescapeString(value string, location *scanner.Token, listener UnescapeErrorListener) string {
@@ -152,10 +153,14 @@ func UnescapeString(value string, location *scanner.Token, listener UnescapeErro
 	if start > end {
 		return ""
 	}
-	return Unescape(stringFromCodeUnits(units[start:end]), quote, location, listener)
+	return Unescape(stringFromCodeUnits(units[start:end]), quote, location, listener, start)
 }
 
-func Unescape(value string, quote Quote, location *scanner.Token, listener UnescapeErrorListener) string {
+func Unescape(value string, quote Quote, location *scanner.Token, listener UnescapeErrorListener, stringStartOffsets ...int) string {
+	stringStartOffset := 0
+	if len(stringStartOffsets) > 0 {
+		stringStartOffset = stringStartOffsets[0]
+	}
 	raw := quote >= QuoteRawSingle
 	multiline := LastQuoteLength(quote) == 3
 	if (raw || !strings.ContainsRune(value, '\\')) && (!multiline || !strings.ContainsRune(value, '\r')) {
@@ -172,7 +177,7 @@ func Unescape(value string, quote Quote, location *scanner.Token, listener Unesc
 			code = scanner.C_LF
 		} else if !raw && code == scanner.C_BACKSLASH {
 			if i+1 == len(units) {
-				listener.HandleUnescapeError(diag.InvalidEscapeStarted, location, i+1, 1)
+				listener.HandleUnescapeError(diag.InvalidEscapeStarted, location, i+stringStartOffset, 1)
 				return stringFromCodeUnits(units)
 			}
 			i++
@@ -193,7 +198,7 @@ func Unescape(value string, quote Quote, location *scanner.Token, listener Unesc
 			case scanner.C_x:
 				begin := i
 				if len(units) <= i+2 {
-					listener.HandleUnescapeError(diag.InvalidHexEscape, location, begin, len(units)+1-begin)
+					listener.HandleUnescapeError(diag.InvalidHexEscape, location, begin+stringStartOffset-1, len(units)+1-begin)
 					return stringFromCodeUnits(units)
 				}
 				code = 0
@@ -201,7 +206,7 @@ func Unescape(value string, quote Quote, location *scanner.Token, listener Unesc
 					i++
 					digit := int(units[i])
 					if !scanner.IsHexDigit(digit) {
-						listener.HandleUnescapeError(diag.InvalidHexEscape, location, begin, i+1-begin)
+						listener.HandleUnescapeError(diag.InvalidHexEscape, location, begin+stringStartOffset-1, i+1-begin)
 						return stringFromCodeUnits(units)
 					}
 					code = code<<4 | scanner.HexDigitValue(digit)
@@ -209,7 +214,7 @@ func Unescape(value string, quote Quote, location *scanner.Token, listener Unesc
 			case scanner.C_u:
 				begin := i
 				if i+1 == len(units) {
-					listener.HandleUnescapeError(diag.InvalidUnicodeEscapeUStarted, location, begin, len(units)+1-begin)
+					listener.HandleUnescapeError(diag.InvalidUnicodeEscapeUStarted, location, begin+stringStartOffset-1, len(units)+1-begin)
 					return stringFromCodeUnits(units)
 				}
 				if units[i+1] == scanner.C_OPEN_CURLY_BRACKET {
@@ -219,7 +224,7 @@ func Unescape(value string, quote Quote, location *scanner.Token, listener Unesc
 					for j := 0; j < 7; j++ {
 						i++
 						if i == len(units) {
-							listener.HandleUnescapeError(diag.InvalidUnicodeEscapeUBracket, location, begin, i+1-begin)
+							listener.HandleUnescapeError(diag.InvalidUnicodeEscapeUBracket, location, begin+stringStartOffset-1, i+1-begin)
 							return stringFromCodeUnits(units)
 						}
 						digit := int(units[i])
@@ -231,17 +236,17 @@ func Unescape(value string, quote Quote, location *scanner.Token, listener Unesc
 							break
 						}
 						if !scanner.IsHexDigit(digit) {
-							listener.HandleUnescapeError(diag.InvalidUnicodeEscapeUBracket, location, begin, i+2-begin)
+							listener.HandleUnescapeError(diag.InvalidUnicodeEscapeUBracket, location, begin+stringStartOffset-1, i+2-begin)
 							return stringFromCodeUnits(units)
 						}
 						code = code<<4 | scanner.HexDigitValue(digit)
 					}
 					if !foundEnd {
-						listener.HandleUnescapeError(diag.InvalidUnicodeEscapeUBracket, location, begin, i+1-begin)
+						listener.HandleUnescapeError(diag.InvalidUnicodeEscapeUBracket, location, begin+stringStartOffset-1, i+1-begin)
 					}
 				} else {
 					if len(units) <= i+4 {
-						listener.HandleUnescapeError(diag.InvalidUnicodeEscapeUNoBracket, location, begin, len(units)+1-begin)
+						listener.HandleUnescapeError(diag.InvalidUnicodeEscapeUNoBracket, location, begin+stringStartOffset-1, len(units)+1-begin)
 						return stringFromCodeUnits(units)
 					}
 					code = 0
@@ -249,14 +254,14 @@ func Unescape(value string, quote Quote, location *scanner.Token, listener Unesc
 						i++
 						digit := int(units[i])
 						if !scanner.IsHexDigit(digit) {
-							listener.HandleUnescapeError(diag.InvalidUnicodeEscapeUNoBracket, location, begin, i+1-begin)
+							listener.HandleUnescapeError(diag.InvalidUnicodeEscapeUNoBracket, location, begin+stringStartOffset-1, i+1-begin)
 							return stringFromCodeUnits(units)
 						}
 						code = code<<4 | scanner.HexDigitValue(digit)
 					}
 				}
 				if code > 0x10FFFF {
-					listener.HandleUnescapeError(diag.InvalidCodePoint, location, begin, i+1-begin)
+					listener.HandleUnescapeError(diag.InvalidCodePoint, location, begin+stringStartOffset-1, i+1-begin)
 					return stringFromCodeUnits(units)
 				}
 			}
@@ -269,4 +274,8 @@ func Unescape(value string, quote Quote, location *scanner.Token, listener Unesc
 		}
 	}
 	return stringFromCodeUnits(result)
+}
+
+func UnescapeMiddleStringPart(middle string, quote Quote, location *scanner.Token, listener UnescapeErrorListener) string {
+	return Unescape(middle, quote, location, listener, 0)
 }

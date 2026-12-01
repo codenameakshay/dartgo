@@ -1,0 +1,47 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/comment_test.dart",
+ "class": "CommentResolutionTest",
+ "test": "test_docImport_partOf_importPrefix_unqualified_extendsLibraryDocImportPrefix",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "printerConfig": {
+  "nodeTextConfiguration.withImportPrefixScopeLibraries": true
+ },
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/part.dart",
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/part.dart": [
+    {
+     "offset": 57,
+     "length": 1,
+     "code": "diag.ambiguousCommentReferencePrefix",
+     "message": "The prefix 'p' can't be used to reference a library, because it's used to import more than one library: 'package:test/a.dart' and 'package:test/b.dart'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "results[testFile]!.findNode.singleCommentReference",
+   "expected": "CommentReference\n  components\n    CommentReferenceComponent\n      name: p\n      element: <testLibraryFragment>::@docImportPrefix::p\n        scopeLibraries\n          package:test/a.dart\n  expression: SimpleIdentifier\n    token: p\n    element: <testLibraryFragment>::@docImportPrefix::p\n      scopeLibraries\n        package:test/a.dart\n    staticType: null\n  element: <testLibraryFragment>::@docImportPrefix::p\n    scopeLibraries\n      package:test/a.dart\n"
+  },
+  {
+   "kind": "resolved",
+   "query": "results[part]!.findNode.singleCommentReference",
+   "expected": "CommentReference\n  components\n    CommentReferenceComponent\n      name: p\n      element: <testLibrary>::@fragment::package:test/part.dart::@docImportPrefix::p\n        scopeLibraries\n          package:test/b.dart\n          package:test/a.dart\n  expression: SimpleIdentifier\n    token: p\n    element: <testLibrary>::@fragment::package:test/part.dart::@docImportPrefix::p\n      scopeLibraries\n        package:test/b.dart\n        package:test/a.dart\n    staticType: null\n  element: <testLibrary>::@fragment::package:test/part.dart::@docImportPrefix::p\n    scopeLibraries\n      package:test/b.dart\n      package:test/a.dart\n"
+  }
+ ]
+}

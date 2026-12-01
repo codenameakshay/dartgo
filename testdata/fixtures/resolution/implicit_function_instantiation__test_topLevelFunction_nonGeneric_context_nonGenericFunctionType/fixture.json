@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/implicit_function_instantiation_test.dart",
+ "class": "ImplicitFunctionInstantiationResolutionTest",
+ "test": "test_topLevelFunction_nonGeneric_context_nonGenericFunctionType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.expressionFunctionBody('=> inc')",
+   "expected": "ExpressionFunctionBody\n  functionDefinition: =>\n  expression2: UnqualifiedNameExpression\n    name: inc\n    resolution: ExecutableTearOffResolution\n      element: <testLibrary>::@function::inc\n      type: int Function(int)\n    staticType: int Function(int)\n  expression(v1): SimpleIdentifier\n    token: inc\n    element: <testLibrary>::@function::inc\n    staticType: int Function(int)\n  semicolon: ;\n"
+  }
+ ]
+}

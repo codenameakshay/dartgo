@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/extension_test.dart",
+ "class": "ExtensionElementTest",
+ "test": "test_extension_unnamed_augmentation",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      extensions\n        #F1 extension <null-name> (nameOffset:<null>) (firstTokenOffset:0) (offset:0)\n          element: <testLibrary>::@extension::#0\n        #F2 isAugmentation extension <null-name> (nameOffset:<null>) (firstTokenOffset:21) (offset:21)\n          element: <testLibrary>::@extension::#1\n        #F3 isAugmentation extension <null-name> (nameOffset:<null>) (firstTokenOffset:43) (offset:43)\n          element: <testLibrary>::@extension::#2\n  extensions\n    extension <null-name>\n      reference: <testLibrary>::@extension::#0\n      firstFragment: #F1\n      extendedType: int\n      onDeclaration: dart:core::@class::int\n    extension <null-name>\n      reference: <testLibrary>::@extension::#1\n      firstFragment: #F2\n      extendedType: InvalidType\n      onDeclaration: <null>\n    extension <null-name>\n      reference: <testLibrary>::@extension::#2\n      firstFragment: #F3\n      extendedType: InvalidType\n      onDeclaration: <null>\n"
+ }
+}

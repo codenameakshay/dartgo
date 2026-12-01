@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/comment_test.dart",
+ "class": "CommentResolutionTest",
+ "test": "test_docImport_class_instanceMethod_invalid_ambiguous_qualified",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 67,
+     "length": 1,
+     "code": "diag.ambiguousCommentReferenceName",
+     "message": "The name 'A' is ambiguous because it is defined in the libraries 'package:test/a1.dart' and 'package:test/a2.dart'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleCommentReference",
+   "expected": "CommentReference\n  components\n    CommentReferenceComponent\n      name: A\n      element: multiplyDefinedElement\n        package:test/a1.dart::@class::A\n        package:test/a2.dart::@class::A\n    CommentReferenceComponent\n      period: .\n      name: foo\n      element: <null>\n  expression: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: A\n      element: multiplyDefinedElement\n        package:test/a1.dart::@class::A\n        package:test/a2.dart::@class::A\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: foo\n      element: <null>\n      staticType: null\n    element: <null>\n    staticType: null\n  element: <null>\n"
+  }
+ ]
+}

@@ -316,7 +316,7 @@ func TestMergePackageConfigAbsolutizesAndPicksNewerClosure(t *testing.T) {
 		pk("meta", "file:///c/hosted/pub.dev/meta-1.19.0"), pk("other", "file:///c/hosted/pub.dev/other-1.0.0")}})
 	write(filepath.Join(tools, "package_config.json"), map[string]any{"configVersion": 2, "packages": []any{
 		pk("analyzer", "file:///c/hosted/pub.dev/analyzer-10.1.0"), pk("meta", "file:///c/hosted/pub.dev/meta-1.18.3"),
-		pk("other", "file:///c/hosted/pub.dev/other-2.0.0"), pk("test_core", "file:///c/hosted/pub.dev/test_core-0.6.18")}})
+		pk("other", "file:///c/hosted/pub.dev/other-2.0.0"), pk("test_core", "file:///c/hosted/pub.dev/test_core-0.6.20")}})
 	write(filepath.Join(tools, "package_graph.json"), map[string]any{"packages": []any{
 		map[string]any{"name": "test_core", "dependencies": []string{"analyzer", "meta"}},
 		map[string]any{"name": "analyzer", "dependencies": []string{}}, map[string]any{"name": "meta", "dependencies": []string{}}}})
@@ -345,7 +345,7 @@ func TestMergePackageConfigAbsolutizesAndPicksNewerClosure(t *testing.T) {
 		"analyzer":  "file:///c/hosted/pub.dev/analyzer-10.1.0/",
 		"meta":      "file:///c/hosted/pub.dev/meta-1.19.0/",
 		"other":     "file:///c/hosted/pub.dev/other-1.0.0/",
-		"test_core": "file:///c/hosted/pub.dev/test_core-0.6.18/",
+		"test_core": "file:///c/hosted/pub.dev/test_core-0.6.20/",
 	}
 	if !reflect.DeepEqual(roots, want) {
 		t.Fatalf("roots\n got %v\nwant %v", roots, want)

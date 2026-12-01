@@ -150,6 +150,10 @@ func contextType(n ast.Expression) model.DartType {
 			return p.Type()
 		}
 		return model.InvalidTypeImpl_instance
+	case *ast.BinaryExpression:
+		if p.Operator().Lexeme() == "??" {
+			return contextType(p)
+		}
 	case *ast.ConditionalExpression:
 		return p.StaticType()
 	case *ast.VariableDeclaration:

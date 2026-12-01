@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/comment_test.dart",
+ "class": "CommentResolutionTest",
+ "test": "test_class_constructor_named_qualified_importPrefix_otherLibrary",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleCommentReference",
+   "expected": "CommentReference\n  components\n    CommentReferenceComponent\n      name: p\n      element: <testLibraryFragment>::@prefix::p\n    CommentReferenceComponent\n      period: .\n      name: A\n      element: package:test/a.dart::@class::A\n    CommentReferenceComponent\n      period: .\n      name: named\n      element: package:test/a.dart::@class::A::@constructor::named\n  expression: PropertyAccess\n    target: PrefixedIdentifier\n      prefix: SimpleIdentifier\n        token: p\n        element: <testLibraryFragment>::@prefix::p\n        staticType: null\n      period: .\n      identifier: SimpleIdentifier\n        token: A\n        element: package:test/a.dart::@class::A\n        staticType: null\n      element: package:test/a.dart::@class::A\n      staticType: null\n    operator: .\n    propertyName: SimpleIdentifier\n      token: named\n      element: package:test/a.dart::@class::A::@constructor::named\n      staticType: null\n    staticType: null\n  element: package:test/a.dart::@class::A::@constructor::named\n"
+  }
+ ]
+}

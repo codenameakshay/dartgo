@@ -27,5 +27,12 @@
     }
    ]
   }
- }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleDotShorthandConstructorInvocation",
+   "expected": "DotShorthandConstructorInvocation2\n  constKeyword: const\n  period: .\n  name: fn\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments2\n      IntegerLiteral\n        literal: 1\n        correspondingParameter: <null>\n        staticType: int\n    rightParenthesis: )\n  shorthandContext: ValidDotShorthandContextResolution\n    contextType: C\n    lookupType: C\n  element: <null>\n  staticType: dynamic\nV1: DotShorthandConstructorInvocation\n  constKeyword: const\n  period: .\n  constructorName: SimpleIdentifier\n    token: fn\n    element: <null>\n    staticType: null\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 1\n        correspondingParameter: <null>\n        staticType: int\n    rightParenthesis: )\n  staticType: dynamic\n"
+  }
+ ]
 }

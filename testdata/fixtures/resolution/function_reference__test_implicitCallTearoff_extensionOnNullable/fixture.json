@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.implicitCallReference('v<int, String>;')",
-   "expected": "ImplicitCallReference\n  expression: SimpleIdentifier\n    token: v\n    element: <testLibrary>::@getter::v\n    staticType: Object?\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n      NamedType\n        name: String\n        element: dart:core::@class::String\n        type: String\n    rightBracket: >\n  element: <testLibrary>::@extension::E::@method::call\n  staticType: void Function(int, String)\n  typeArgumentTypes\n    int\n    String\n"
+   "query": "result.findNode.functionInstantiation('v<int, String>;')",
+   "expected": "FunctionInstantiation\n  operand: ImplicitCallTearOff\n    operand: UnqualifiedNameExpression\n      name: v\n      resolution: GetterInvocationResolution\n        element: <testLibrary>::@getter::v\n        invokeType: Object? Function()\n        type: Object?\n      staticType: Object?\n    element: <testLibrary>::@extension::E::@method::call\n    staticType: void Function<R, S>(R, S)\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n      NamedType\n        name: String\n        element: dart:core::@class::String\n        type: String\n    rightBracket: >\n  staticType: void Function(int, String)\n  typeArgumentTypes\n    int\n    String\nV1: ImplicitCallReference\n  expression: SimpleIdentifier\n    token: v\n    element: <testLibrary>::@getter::v\n    staticType: Object?\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n      NamedType\n        name: String\n        element: dart:core::@class::String\n        type: String\n    rightBracket: >\n  element: <testLibrary>::@extension::E::@method::call\n  staticType: void Function(int, String)\n  typeArgumentTypes\n    int\n    String\n"
   }
  ]
 }

@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/cascade_expression_resolution_test.dart",
+ "class": "CascadeExpressionResolutionTest",
+ "test": "test_nullAware_nullTarget_method",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 23,
+     "length": 7,
+     "code": "diag.deadCode",
+     "message": "Dead code."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.cascadeMethodInvocation('foo(0)')",
+   "expected": "CascadeMethodInvocation\n  name: foo\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments2\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: <null>\n        staticType: int\n    rightParenthesis: )\n  resolution: <null>\n  staticType: Never\nV1: MethodInvocation\n  operator: ?..\n  methodName: SimpleIdentifier\n    token: foo\n    element: <null>\n    staticType: dynamic\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: <null>\n        staticType: int\n    rightParenthesis: )\n  staticInvokeType: dynamic\n  staticType: Never\n"
+  }
+ ]
+}

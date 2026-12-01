@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.singlePropertyAccess",
-   "expected": "PropertyAccess\n  target: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: E\n      element: <testLibrary>::@enum::E\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: _\n      element: <testLibrary>::@enum::E::@getter::_\n      staticType: E\n    element: <testLibrary>::@enum::E::@getter::_\n    staticType: E\n  operator: .\n  propertyName: SimpleIdentifier\n    token: index\n    element: dart:core::@class::Enum::@getter::index\n    staticType: int\n  staticType: int\n"
+   "query": "result.findNode.receiverPropertyExtraction('.index')",
+   "expected": "ReceiverPropertyExtraction\n  receiver: ReceiverPropertyExtraction\n    receiver: StaticQualifier\n      name: E\n      element: <testLibrary>::@enum::E\n    operator: .\n    name: _\n    resolution: GetterInvocationResolution\n      element: <testLibrary>::@enum::E::@getter::_\n      invokeType: E Function()\n      type: E\n    staticType: E\n  operator: .\n  name: index\n  resolution: GetterInvocationResolution\n    element: dart:core::@class::Enum::@getter::index\n    invokeType: int Function()\n    type: int\n  staticType: int\nV1: PropertyAccess\n  target: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: E\n      element: <testLibrary>::@enum::E\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: _\n      element: <testLibrary>::@enum::E::@getter::_\n      staticType: E\n    element: <testLibrary>::@enum::E::@getter::_\n    staticType: E\n  operator: .\n  propertyName: SimpleIdentifier\n    token: index\n    element: dart:core::@class::Enum::@getter::index\n    staticType: int\n  staticType: int\n"
   }
  ]
 }

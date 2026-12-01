@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_error_staticAccessToInstanceMember_class_genericGetter_topLevel",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 61,
+     "length": 3,
+     "code": "diag.staticAccessToInstanceMember",
+     "message": "Instance member 'foo' can't be accessed using static access."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.variableDeclaration('x =').initializer2!",
+   "expected": "ReceiverMethodInvocation\n  receiver: StaticQualifier\n    name: A\n    element: <testLibrary>::@class::A\n  operator: .\n  name: foo\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  resolution: InvalidInvocationResolution\n    type: InvalidType\n    candidates\n      candidate: <testLibrary>::@class::A::@getter::foo\n    recovery: ExecutableInvocationResolution\n      element: <testLibrary>::@class::A::@getter::foo\n      invokeType: T Function() Function()\n      type: T Function()\n  staticType: InvalidType\nV1: MethodInvocation\n  target: SimpleIdentifier\n    token: A\n    element: <testLibrary>::@class::A\n    staticType: null\n  operator: .\n  methodName: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@class::A::@getter::foo\n    staticType: InvalidType\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: InvalidType\n  staticType: InvalidType\n"
+  }
+ ]
+}

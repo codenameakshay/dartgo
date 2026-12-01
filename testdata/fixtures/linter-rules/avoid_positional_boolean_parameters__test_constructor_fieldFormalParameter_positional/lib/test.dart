@@ -1,4 +1,4 @@
 class C {
-  bool p;
-  C.named(this.p);
+  bool p2;
+  C.named(bool p1, this.p2);
 }

@@ -27,7 +27,7 @@ func TestConcurrentColdAnalysisCaches(t *testing.T) {
 		go func() {
 			defer workers.Done()
 			<-start
-			if got := ctor.ReturnType().GetDisplayString(false, true); got != "C<T>" {
+			if got := ctor.ReturnType().GetDisplayString(false, false, true); got != "C<T>" {
 				t.Errorf("constructor return type = %s", got)
 			}
 			if got := provider.EnumType(); got == nil || !rtPtrEq(got.Element().Name(), "Enum") {

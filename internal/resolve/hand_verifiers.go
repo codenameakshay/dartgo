@@ -150,7 +150,7 @@ func reportInferenceFailure(reporter DiagnosticReporter, errorEntity SyntacticEn
 		}
 	case ast.Expression:
 		if t := e.StaticType(); t != nil {
-			reporter.Report(InferenceFailureOnGenericInvocation.WithArguments()(t.GetDisplayString(false, true)).At(e))
+			reporter.Report(InferenceFailureOnGenericInvocation.WithArguments()(t.GetDisplayString(false, false, true)).At(e))
 		}
 	}
 }

@@ -1,0 +1,45 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/const_eval_throws_exception_test.dart",
+ "class": "ConstEvalThrowsExceptionTest",
+ "test": "test_assertInitializer_indirect_mixinApplication",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 88,
+     "length": 4,
+     "code": "diag.constEvalThrowsException",
+     "message": "Evaluation of this constant expression throws an exception.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 64,
+       "length": 1,
+       "message": "The evaluated constructor 'A.new' is called by 'B.new' and 'B.new' is defined here."
+      },
+      {
+       "file": "lib/test.dart",
+       "offset": 29,
+       "length": 14,
+       "message": "The exception is 'The assertion in this constant expression failed.' and occurs here."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/different_inherited_getter_and_setter_types_test.dart",
+ "class": "DifferentInheritedGetterAndSetterTypesTest",
+ "test": "test_genericSubstitution",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 102,
+     "length": 3,
+     "code": "diag.differentInheritedGetterAndSetterTypes",
+     "message": "Can't infer a type for 'foo' because the combined member signature of the getter has return type 'num', which is not the same as the parameter type 'int' of the combined member signature of the setter."
+    }
+   ]
+  }
+ }
+}

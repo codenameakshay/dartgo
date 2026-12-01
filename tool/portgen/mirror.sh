@@ -23,6 +23,9 @@ mkdir -p "$dst/linter"
 cp -R "$sdk/pkg/linter/lib" "$dst/linter/lib"
 cp "$sdk/pkg/linter/pubspec.yaml" "$dst/linter/pubspec.yaml"
 
+# Printer units use the vendored oracle sources as well as the SDK mirror.
+cp -R oracle/lib "$dst/lib"
+
 # The analyzer's own type-system tests, with stand-ins for the test packages they import.
 mkdir -p "$dst/analyzer/test/src/dart/element" "$dst/analyzer/test/generated" "$dst/shim"
 cp "$sdk"/pkg/analyzer/test/src/dart/element/*_test.dart "$dst/analyzer/test/src/dart/element/"
@@ -40,3 +43,9 @@ rm -f "$dst/.dart_tool/package_config.json.bak"
 im="$dst/analyzer/lib/src/dart/element/inheritance_manager3.dart"
 perl -0pi -e 's/  \/\/\/ Tracks signatures from superinterfaces that were combined\.\n.*?_combinedSignatures = \{\};\n//s; s/\n    var expandedCandidates = candidates;\n.*?\(_combinedSignatures\[targetClass\] \?\?= \{\}\)\[name\] = expandedCandidates;\n//s; s/_combinedSignatures\.remove\(element\) \?\? \{\}/const {}/g' "$im"
 ! grep -q _combinedSignatures "$im"
+
+# Keep the V1 initializer storage API: the projection is identity in dartgo.
+perl -0pi -e 's/  ExpressionImpl\? constantInitializer2;/  ExpressionImpl? constantInitializer2;\n\n  set constantInitializer(ExpressionImpl? value) { constantInitializer2 = value; }/' "$dst/analyzer/lib/src/dart/element/element.dart"
+# The shared Go inference API keeps its V1-shaped node parameter name.
+perl -0pi -e 's{(chooseTypes\(.*?\}\))}{my $s = $1; $s =~ s/astNodeForTesting/treeNodeForTesting/g; $s}gse' "$dst/_fe_analyzer_shared/lib/src/type_inference/type_analyzer_operations.dart"
+perl -pi -e 's/astNodeForTesting/treeNodeForTesting/g' "$dst/analyzer/lib/src/dart/element/generic_inferrer.dart"

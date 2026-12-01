@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.simple('call;')",
-   "expected": "SimpleIdentifier\n  token: call\n  element: <null>\n  staticType: int Function(double)\n"
+   "query": "result.findNode.unqualifiedNameExpression('call;')",
+   "expected": "UnqualifiedNameExpression\n  name: call\n  resolution: FunctionCallTearOffResolution\n    type: int Function(double)\n    associatedFunctionType: int Function(double)\n  staticType: int Function(double)\nV1: SimpleIdentifier\n  token: call\n  element: <null>\n  staticType: int Function(double)\n"
   }
  ]
 }

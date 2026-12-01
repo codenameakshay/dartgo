@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/property_access_test.dart",
+ "class": "PropertyAccessResolutionTest",
+ "test": "test_ofRecordType_positionalField_beforeRecords",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.receiverPropertyExtraction(r'$1;')",
+   "expected": "ReceiverPropertyExtraction\n  receiver: UnqualifiedNameExpression\n    name: r\n    resolution: GetterInvocationResolution\n      element: package:test/a.dart::@getter::r\n      invokeType: (int, String) Function()\n      type: (int, String)\n    staticType: (int, String)\n  operator: .\n  name: $1\n  resolution: RecordFieldReadResolution\n    type: int\n  staticType: int\nV1: PropertyAccess\n  target: SimpleIdentifier\n    token: r\n    element: package:test/a.dart::@getter::r\n    staticType: (int, String)\n  operator: .\n  propertyName: SimpleIdentifier\n    token: $1\n    element: <null>\n    staticType: int\n  staticType: int\n"
+  }
+ ]
+}

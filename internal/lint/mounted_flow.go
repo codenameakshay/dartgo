@@ -6,7 +6,6 @@ import (
 
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/model"
-	"github.com/codenameakshay/dartgo/internal/resolve"
 	"github.com/codenameakshay/dartgo/internal/scanner"
 	"github.com/codenameakshay/dartgo/internal/verify"
 )
@@ -314,14 +313,8 @@ func terminatesMountFlow(n ast.Node) bool {
 	if n == nil || reflect.ValueOf(n).IsNil() {
 		return false
 	}
-	switch n := n.(type) {
-	case *ast.Block:
-		ss := n.Statements().Slice()
-		return len(ss) > 0 && terminatesMountFlow(ss[len(ss)-1])
-	case *ast.ReturnStatement, *ast.BreakStatement, *ast.ContinueStatement:
-		return true
-	}
-	return resolve.ExitDetector_exits(n)
+	statement, ok := n.(ast.Statement)
+	return ok && !statement.MayCompleteNormally()
 }
 
 func (m *mountedTracker) branch(cond ast.Expression, pattern *ast.CaseClause, yes, no ast.Node) mountState {

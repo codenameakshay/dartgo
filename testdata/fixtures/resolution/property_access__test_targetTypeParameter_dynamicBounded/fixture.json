@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.singlePropertyAccess",
-   "expected": "PropertyAccess\n  target: ParenthesizedExpression\n    leftParenthesis: (\n    expression: SimpleIdentifier\n      token: t\n      element: <testLibrary>::@class::A::@method::f::@formalParameter::t\n      staticType: T\n    rightParenthesis: )\n    staticType: T\n  operator: .\n  propertyName: SimpleIdentifier\n    token: foo\n    element: <null>\n    staticType: dynamic\n  staticType: dynamic\n"
+   "query": "result.findNode.singleReceiverPropertyExtraction",
+   "expected": "ReceiverPropertyExtraction\n  receiver: ParenthesizedExpression\n    leftParenthesis: (\n    expression2: UnqualifiedNameExpression\n      name: t\n      resolution: VariableReadResolution\n        element: <testLibrary>::@class::A::@method::f::@formalParameter::t\n        type: T\n      staticType: T\n    rightParenthesis: )\n    staticType: T\n  operator: .\n  name: foo\n  resolution: DynamicPropertyReadResolution\n    type: dynamic\n  staticType: dynamic\nV1: PropertyAccess\n  target: ParenthesizedExpression\n    leftParenthesis: (\n    expression: SimpleIdentifier\n      token: t\n      element: <testLibrary>::@class::A::@method::f::@formalParameter::t\n      staticType: T\n    rightParenthesis: )\n    staticType: T\n  operator: .\n  propertyName: SimpleIdentifier\n    token: foo\n    element: <null>\n    staticType: dynamic\n  staticType: dynamic\n"
   }
  ]
 }

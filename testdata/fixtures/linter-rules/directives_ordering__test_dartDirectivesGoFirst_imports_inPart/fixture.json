@@ -1,0 +1,39 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/directives_ordering_test.dart",
+ "class": "DirectivesOrderingTest",
+ "test": "test_dartDirectivesGoFirst_imports_inPart",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": true,
+ "flutter": true,
+ "packages": [
+  "foo"
+ ],
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:directives_ordering",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 56,
+     "length": 19,
+     "code": "lint.directives_ordering"
+    },
+    {
+     "offset": 76,
+     "length": 22,
+     "code": "lint.directives_ordering"
+    }
+   ]
+  }
+ }
+}

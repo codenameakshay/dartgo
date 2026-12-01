@@ -36,10 +36,10 @@ func ConvertTypeNames(arguments []any) []DiagnosticMessage {
 		var c typeToConvert
 		switch a := argument.(type) {
 		case TypeImpl:
-			c = typeToConvert{i, a.GetDisplayString(true, true), nil}
+			c = typeToConvert{i, a.GetDisplayString(false, true, true), nil}
 			c.elements = typeElements(a)
 		case Element:
-			c = typeToConvert{i, a.DisplayString(false, false), []Element{a}}
+			c = typeToConvert{i, a.DisplayString(false, false, false), []Element{a}}
 		default:
 			continue
 		}

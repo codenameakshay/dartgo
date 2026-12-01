@@ -7,6 +7,9 @@ import (
 )
 
 type UseResultVerifier interface {
+	CheckDotShorthandConstructorInvocation(node DotShorthandConstructorInvocation)
+	CheckDotShorthandInvocation(node DotShorthandInvocation)
+	CheckDotShorthandPropertyAccess(node DotShorthandPropertyAccess)
 	CheckFunctionExpressionInvocation(node FunctionExpressionInvocation)
 	CheckInstanceCreationExpression(node InstanceCreationExpression)
 	CheckMethodInvocation(node MethodInvocation)
@@ -74,7 +77,7 @@ func (this *useResultVerifierObj) CheckSimpleIdentifier(node ASTSimpleIdentifier
 		return
 	}
 	var parent ASTAstNode = node.Parent()
-	if rtIs[PropertyAccess](parent) || rtIs[MethodInvocation](parent) || rtIs[FunctionExpressionInvocation](parent) {
+	if rtIs[DotShorthandConstructorInvocation](parent) || rtIs[DotShorthandInvocation](parent) || rtIs[DotShorthandPropertyAccess](parent) || rtIs[PropertyAccess](parent) || rtIs[MethodInvocation](parent) || rtIs[FunctionExpressionInvocation](parent) {
 		return
 	}
 	var element Element = node.Element()
@@ -121,14 +124,14 @@ func (this *useResultVerifierObj) _check(node ASTAstNode, element Element) {
 }
 
 func (this *useResultVerifierObj) _passesUsingParam(node ASTAstNode, annotation ElementAnnotation) bool {
-	if !(rtIs[MethodInvocation](node)) {
+	if !(rtIs[InvocationExpression](node)) {
 		return false
 	}
 	var unlessParam *string = ext9_useResultUnlessParameter(annotation)
 	if unlessParam == nil {
 		return false
 	}
-	var argumentList ArgumentListImpl = node.(MethodInvocation).ArgumentList()
+	var argumentList ArgumentListImpl = node.(InvocationExpression).ArgumentList()
 	var parameters []InternalFormalParameterElement = argumentList.CorrespondingStaticParameters()
 	if parameters == nil {
 		return false
@@ -222,10 +225,18 @@ func ext9_useResultUnlessParameter(this ElementAnnotation) *string {
 func ext8_nodeToAnnotate(this ASTAstNode) ASTAstNode {
 	return func() ASTAstNode {
 		switch tsv := any(this).(type) {
+		case DotShorthandConstructorInvocation:
+			return tsv.ConstructorName()
+		case DotShorthandInvocation:
+			return tsv.MemberName()
+		case DotShorthandPropertyAccess:
+			return tsv.PropertyName()
 		case MethodInvocation:
 			_ = tsv
 			var node MethodInvocation = tsv
 			return node.MethodName()
+		case ASTPrefixedIdentifier:
+			return tsv.Identifier()
 		case PropertyAccess:
 			_ = tsv
 			var node PropertyAccess = tsv
@@ -239,4 +250,20 @@ func ext8_nodeToAnnotate(this ASTAstNode) ASTAstNode {
 			return this
 		}
 	}()
+}
+
+func (this *useResultVerifierObj) CheckDotShorthandConstructorInvocation(node DotShorthandConstructorInvocation) {
+	if element := node.ConstructorName().Element(); element != nil {
+		this.self._check(node, element)
+	}
+}
+func (this *useResultVerifierObj) CheckDotShorthandInvocation(node DotShorthandInvocation) {
+	if element := node.MemberName().Element(); element != nil {
+		this.self._check(node, element)
+	}
+}
+func (this *useResultVerifierObj) CheckDotShorthandPropertyAccess(node DotShorthandPropertyAccess) {
+	if element := node.PropertyName().Element(); element != nil {
+		this.self._check(node, element)
+	}
 }

@@ -16,10 +16,11 @@ import (
 // resolved_dump.dart with both. Resolution properties (staticType, element, ...) are
 // read by their analyzer getter names; a node without the getter prints them as null.
 type astPrinter struct {
-	sink      TreeStringSink
-	ep        ElementPrinter
-	params    bool
-	noOffsets bool
+	sink                TreeStringSink
+	ep                  ElementPrinter
+	params              bool
+	noOffsets           bool
+	mayCompleteNormally bool
 }
 
 func writeAstNode(sink TreeStringSink, ep ElementPrinter, node any) {
@@ -55,13 +56,14 @@ var astExtras = map[string][]string{
 	"Configuration":                     {"U"},
 	"ConstantPattern":                   {"M"},
 	"ConstructorDeclaration":            {"D"},
+	"ConstructorFieldInitializer":       {"E fieldElement"},
 	"ConstructorName":                   {"E element"},
 	"ConstructorReference":              {"P", "T staticType"},
 	"DeclaredIdentifier":                {"D"},
 	"DeclaredVariablePattern":           {"D", "M"},
-	"DotShorthandConstructorInvocation": {"R isDotShorthand", "P", "T staticType"},
-	"DotShorthandInvocation":            {"R isDotShorthand", "P", "T staticInvokeType", "T staticType", "L typeArgumentTypes"},
-	"DotShorthandPropertyAccess":        {"R isDotShorthand", "P", "T staticType"},
+	"DotShorthandConstructorInvocation": {"P", "T staticType"},
+	"DotShorthandInvocation":            {"P", "T staticInvokeType", "T staticType", "L typeArgumentTypes"},
+	"DotShorthandPropertyAccess":        {"P", "T staticType"},
 	"DoubleLiteral":                     {"P", "T staticType"},
 	"EnumConstantDeclaration":           {"E constructorElement", "D"},
 	"EnumDeclaration":                   {"D"},
@@ -71,6 +73,7 @@ var astExtras = map[string][]string{
 	"ExtensionTypeDeclaration":          {"D"},
 	"FieldDeclaration":                  {"D"},
 	"FieldFormalParameter":              {"D"},
+	"ForEachPartsWithIdentifier":        {"W"},
 	"FunctionDeclaration":               {"D"},
 	"FunctionExpression":                {"D", "P", "T staticType"},
 	"FunctionExpressionInvocation":      {"E element", "T staticInvokeType", "T staticType", "L typeArgumentTypes"},
@@ -142,9 +145,14 @@ func (p *astPrinter) node(n ast.Node) {
 	p.sink.Writeln(kind)
 	p.sink.WithIndent(func() {
 		p.children(n)
+		if s, ok := n.(ast.Statement); ok && p.mayCompleteNormally {
+			p.sink.WritelnWithIndent("mayCompleteNormally: " + strconv.FormatBool(s.MayCompleteNormally()))
+		}
 		for _, op := range astExtras[kind] {
 			code, name, _ := strings.Cut(op, " ")
 			switch code {
+			case "W":
+				p.namedWriteResolution(n.(*ast.ForEachPartsWithIdentifier).Write())
 			case "T":
 				p.ep.WriteNamedType(name, asType(prop(n, name)))
 			case "E":
@@ -601,4 +609,32 @@ func rawString(x any) string {
 		return strconv.FormatBool(v)
 	}
 	return rtStr(x)
+}
+
+func (p *astPrinter) namedWriteResolution(resolution ast.NamedWriteResolution) {
+	var kind string
+	var element Element
+	var typ TypeImpl
+	switch r := resolution.(type) {
+	case nil:
+		p.sink.WritelnWithIndent("write: <null>")
+		return
+	case *ast.InvalidNamedWriteResolution:
+		p.sink.WritelnWithIndent("write: InvalidNamedWriteResolution")
+		p.sink.WithIndent(func() { p.ep.WriteNamedElement2("recoveryElement", r.RecoveryElement) })
+		return
+	case *ast.SetterInvocationResolution:
+		kind, element, typ = "SetterInvocationResolution", r.Element, r.AcceptedType
+	case *ast.VariableWriteResolution:
+		kind, element, typ = "VariableWriteResolution", r.Element, r.AcceptedType
+	case *ast.DynamicPropertyWriteResolution:
+		kind, typ = "DynamicPropertyWriteResolution", r.AcceptedType
+	}
+	p.sink.WritelnWithIndent("write: " + kind)
+	p.sink.WithIndent(func() {
+		if kind != "DynamicPropertyWriteResolution" {
+			p.ep.WriteNamedElement2("element", element)
+		}
+		p.ep.WriteNamedType("acceptedType", typ)
+	})
 }

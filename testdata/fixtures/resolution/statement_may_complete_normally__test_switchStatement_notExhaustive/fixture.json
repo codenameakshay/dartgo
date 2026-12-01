@@ -1,0 +1,32 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/statement_may_complete_normally_test.dart",
+ "class": "StatementMayCompleteNormallyTest",
+ "test": "test_switchStatement_notExhaustive",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "printerConfig": {
+  "nodeTextConfiguration.withMayCompleteNormally": true
+ },
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleSwitchStatement",
+   "expected": "SwitchStatement\n  switchKeyword: switch\n  leftParenthesis: (\n  expression2: UnqualifiedNameExpression\n    name: i\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::i\n      type: int\n    staticType: int\n  expression(v1): SimpleIdentifier\n    token: i\n    element: <testLibrary>::@function::f::@formalParameter::i\n    staticType: int\n  rightParenthesis: )\n  leftBracket: {\n  members\n    SwitchPatternCase\n      keyword: case\n      guardedPattern: GuardedPattern\n        pattern: ConstantPattern\n          expression2: IntegerLiteral\n            literal: 0\n            staticType: int\n          matchedValueType: int\n      colon: :\n      statements\n        ReturnStatement\n          returnKeyword: return\n          semicolon: ;\n          mayCompleteNormally: false\n  rightBracket: }\n  mayCompleteNormally: true\n"
+  }
+ ]
+}

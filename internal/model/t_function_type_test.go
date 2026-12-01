@@ -104,7 +104,7 @@ func (this *functionTypeTestObj) ObjectType() InterfaceTypeImpl {
 }
 
 func (this *functionTypeTestObj) BasicChecks(f FunctionType, displayName any, namedParameterTypes any, normalParameterNames any, normalParameterTypes any, optionalParameterNames any, optionalParameterTypes any, parameters any, returnType any, typeFormals any) {
-	Expect(f.GetDisplayString(false, true), displayName, rtPtr("displayName"))
+	Expect(f.GetDisplayString(false, false, true), displayName, rtPtr("displayName"))
 	Expect(rtOrderedMapMap(f.NamedParameterTypes(), func(name string, type_ DartType) rtEntry[string, string] {
 		return rtEntry[string, string]{Key: name, Value: this.self._typeStr(type_)}
 	}), namedParameterTypes, rtPtr("namedParameterTypes"))
@@ -385,9 +385,9 @@ func (this *functionTypeTestObj) Test_synthetic_instantiate_no_type_formals() an
 func (this *functionTypeTestObj) Test_synthetic_namedParameter() any {
 	var f FunctionType = this.self.ParseFunctionType("dynamic Function({Object x})", nil)
 	this.self.BasicChecks(f, "dynamic Function({Object x})", func() *rtOrderedMap[string, string] {
-		_m660 := rtNewOrderedMap[string, string]()
-		_m660.Put("x", "Object")
-		return _m660
+		_m672 := rtNewOrderedMap[string, string]()
+		_m672.Put("x", "Object")
+		return _m672
 	}(), IsEmpty, IsEmpty, IsEmpty, IsEmpty, HasLength(1), "dynamic", IsEmpty)
 	Expect(f.FormalParameters()[0].IsNamed(), IsTrue, nil)
 	Expect(f.FormalParameters()[0].Name(), "x", nil)
@@ -457,10 +457,10 @@ func (this *functionTypeTestObj) _testHashesSometimesDiffer(generate func(int) a
 
 func (this *functionTypeTestObj) _testHashesSometimesDifferPairwise(generate func(int) Rec_F0_any_F1_any) {
 	for i := 1; i < 10; i++ {
-		_d661 := generate(i)
-		_ = _d661
-		var x any = _d661.F0
-		var y any = _d661.F1
+		_d673 := generate(i)
+		_ = _d673
+		var x any = _d673.F0
+		var y any = _d673.F1
 		if rtHash(x) != rtHash(y) {
 			return
 		}
@@ -469,5 +469,5 @@ func (this *functionTypeTestObj) _testHashesSometimesDifferPairwise(generate fun
 }
 
 func (this *functionTypeTestObj) _typeStr(type_ DartType) string {
-	return type_.GetDisplayString(false, true)
+	return type_.GetDisplayString(false, false, true)
 }

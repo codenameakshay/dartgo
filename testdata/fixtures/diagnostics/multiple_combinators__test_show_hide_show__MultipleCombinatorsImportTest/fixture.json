@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/multiple_combinators_test.dart",
+ "class": "MultipleCombinatorsImportTest",
+ "test": "test_show_hide_show",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 56,
+     "length": 4,
+     "code": "diag.multipleCombinators",
+     "message": "At most one 'show' or 'hide' combinator can be used on an import or export directive."
+    },
+    {
+     "offset": 68,
+     "length": 4,
+     "code": "diag.multipleCombinators",
+     "message": "At most one 'show' or 'hide' combinator can be used on an import or export directive."
+    }
+   ]
+  }
+ }
+}

@@ -1,29 +1,32 @@
-summary-elements: 2264 tests, 2093 extracted, 171 skipped
-  93	no checkElementText
-  22	map element
+summary-elements: 2317 tests, 2136 extracted, 181 skipped
+  99	no checkElementText
+  26	map element
   20	no code written
   18	statement CascadeExpressionImpl
   11	assignment declaredVariables
-  3	marked skippedTest
+  3	marked failingTest
   3	statement IfStatementImpl
   1	unsupported expression MethodInvocationImpl
-diagnostics: 9929 tests, 9188 extracted, 741 skipped
-  301	package config builder
-  90	class overrides testPackageRootPath
-  51	unsupported call _addDartFooLibrary
+diagnostics: 10398 tests, 9382 extracted, 1016 skipped
+  321	package config builder
+  197	unknown identifier experimentalFeatures
+  100	class overrides testPackageRootPath
+  84	unsupported call _addDartFooLibrary
   49	package config option angularMeta
-  41	marked skippedTest
+  41	marked failingTest
+  34	strict casts run twice
   34	package config option flutter
-  33	strict casts run twice
+  31	class mixin DeadCodeTestCases
   28	no code written
-  27	class mixin DeadCodeTestCases_Language212
   23	unknown identifier testPackageLibSrcFile
-  14	class mixin InvalidExportOfInternalElementTest
+  17	class mixin InvalidExportOfInternalElementTest
   12	unsupported expression MethodInvocationImpl
-  9	marked failingTest
+  10	marked skippedTest
   9	class mixin LintRegistrationMixin
   6	unknown property ExperimentStatus.currentVersion
+  3	assignment enableIndex
   2	unsupported call _configureTestPackageLanguageVersion
+  2	no diagnostic or node expectation
   1	assignment declaredVariables
   1	file outside the test package: /home/foo/bar/lib/a.dart
   1	unknown identifier workspaceThirdPartyDartPath
@@ -33,35 +36,38 @@ diagnostics: 9929 tests, 9188 extracted, 741 skipped
   1	unknown identifier testPackageDartToolPath
   1	unknown identifier testPackageImplementationFilePath
   1	unknown property latestVersion.major
+  1	file outside the test package: /home/js/lib/js.dart
   1	statement SimpleIdentifierImpl
   1	unsupported call deleteFile
   1	call on analysisDriver.changeFile2
-resolution: 3250 tests, 3150 extracted, 100 skipped
-  22	no code written
-  21	class mixin BinaryExpressionResolutionTestCases
+resolution: 3808 tests, 3640 extracted, 168 skipped
+  83	no code written
+  22	class mixin BinaryExpressionResolutionTestCases
   18	class overrides additionalMockSdkLibraries
   13	class mixin GenericTypeAliasResolutionTestCases
-  7	marked failingTest
+  10	marked failingTest
   6	assignment declaredVariables
-  3	marked skippedTest
+  4	assignment node
+  2	class mixin ConstructorInvocationTestCases
   2	unknown identifier _currentLanguageVersion
   2	assignment enableIndex
   2	assignment librarySummaryFiles
   2	class mixin HorizontalInferenceTestCases
   1	statement FunctionDeclarationStatementImpl
   1	statement AsExpressionImpl
-linter-rules: 5774 tests, 4980 extracted, 794 skipped
-  256	needs the mock TestReflectiveLoader package
+linter-rules: 5984 tests, 5172 extracted, 812 skipped
+  258	needs the mock TestReflectiveLoader package
   196	class overrides testPackageRootPath
-  125	no lint assertion
+  126	no lint assertion
   46	unsupported call _testCasts
   46	unsupported call _testChecks
   46	needs the mock Fixnum package
   36	call on analyzerLibSource.copyTo
-  26	marked failingTest
-  7	call on packageConfigBuilder.add
+  27	marked failingTest
+  11	unsupported call writeTestPackageConfig2
+  9	call on packageConfigBuilder.add
+  4	unknown identifier testFileName
   3	statement ForStatementImpl
-  3	unknown identifier testFileName
-  2	unknown identifier actualEnumSource
+  2	unknown identifier _enumWithMissingCaseSource
   1	class overrides testPackageLibPath
-  1	unsupported call writePackageConfig
+  1	unsupported call writePackageConfig2

@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.recordLiteral(\"('',\")",
-   "expected": "RecordLiteral\n  leftParenthesis: (\n  fields\n    SimpleStringLiteral\n      literal: ''\n  rightParenthesis: )\n  staticType: (String,)\n"
+   "expected": "RecordLiteral\n  leftParenthesis: (\n  fields2\n    SimpleStringLiteral\n      literal: ''\n  rightParenthesis: )\n  staticType: (String,)\n"
   }
  ]
 }

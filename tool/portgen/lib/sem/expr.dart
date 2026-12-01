@@ -150,7 +150,7 @@ extension SemExpr on Sem {
     if (e is AsExpression) return asExpr(e);
     if (e is CascadeExpression) return cascade(e);
     if (e is ThrowExpression) return 'func() ${retStr(e.staticType).isEmpty ? 'any' : goType(e.staticType)} { panic(${throwValue(e.expression)}) }()';
-    if (e is RethrowExpression) return 'func() any { panic(rtErr) }()';
+    if (e is RethrowExpression) return 'func() any { panic(${caughtErrors.last}) }()';
     if (e is FunctionExpression) return functionExpression(e);
     if (e is SwitchExpression) return switchExpression(e);
     if (e is RecordLiteral) return recordLiteral(e);

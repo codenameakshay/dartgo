@@ -32,6 +32,7 @@ type FlowAnalysisTypeOperations interface {
 	PromoteToNonNull(type_ SharedTypeView) SharedTypeView
 	TryPromoteToType(to SharedTypeView, from SharedTypeView) *SharedTypeView
 	BoolType() SharedTypeView
+	ErrorType() SharedTypeView
 	Is_FlowAnalysisTypeOperations()
 }
 type flowAnalysisTypeOperationsObj struct {

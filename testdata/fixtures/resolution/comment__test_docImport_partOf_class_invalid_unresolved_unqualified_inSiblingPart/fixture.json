@@ -1,0 +1,31 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/comment_test.dart",
+ "class": "CommentResolutionTest",
+ "test": "test_docImport_partOf_class_invalid_unresolved_unqualified_inSiblingPart",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/part1.dart",
+   "lib/part2.dart",
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "results[part2]!.findNode.singleCommentReference",
+   "expected": "CommentReference\n  components\n    CommentReferenceComponent\n      name: A\n      element: <null>\n  expression: SimpleIdentifier\n    token: A\n    element: <null>\n    staticType: null\n  element: <null>\n"
+  }
+ ]
+}

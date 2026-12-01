@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.simple('a; // ref')",
-   "expected": "SimpleIdentifier\n  token: a\n  element: <testLibrary>::@class::B::@getter::a\n  staticType: A?\n"
+   "query": "result.findNode.receiverPropertyExtraction('a; // ref')",
+   "expected": "ReceiverPropertyExtraction\n  receiver: ConstructorInvocation\n    constructorReference: ConstructorReference2\n      typeReference: ConstructorTypeReference\n        name: B\n        element: <testLibrary>::@class::B\n        type: B\n      element: <testLibrary>::@class::B::@constructor::new\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    staticType: B\n  operator: .\n  name: a\n  resolution: GetterInvocationResolution\n    element: <testLibrary>::@class::B::@getter::a\n    invokeType: A? Function()\n    type: A?\n  staticType: A?\nV1: PropertyAccess\n  target: InstanceCreationExpression\n    constructorName: ConstructorName\n      type: NamedType\n        name: B\n        element: <testLibrary>::@class::B\n        type: B\n      element: <testLibrary>::@class::B::@constructor::new\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    staticType: B\n  operator: .\n  propertyName: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@class::B::@getter::a\n    staticType: A?\n  staticType: A?\n"
   }
  ]
 }

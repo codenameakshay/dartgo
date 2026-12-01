@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.binary('+ ')",
-   "expected": "BinaryExpression\n  leftOperand: ThisExpression\n    thisKeyword: this\n    staticType: C\n  operator: +\n  rightOperand: IntegerLiteral\n    literal: 2\n    correspondingParameter: <testLibrary>::@class::C::@method::+::@formalParameter::i\n    staticType: int\n  element: <testLibrary>::@class::C::@method::+\n  staticInvokeType: void Function(int)\n  staticType: void\n"
+   "query": "result.findNode.binaryOperatorInvocation('+ ')",
+   "expected": "BinaryOperatorInvocation\n  leftOperand: ThisExpression\n    thisKeyword: this\n    staticType: C\n  operator: +\n  rightOperand: IntegerLiteral\n    literal: 2\n    correspondingParameter: <testLibrary>::@class::C::@method::+::@formalParameter::i\n    staticType: int\n  binaryOperator: add\n  element: <testLibrary>::@class::C::@method::+\n  staticType: void\nV1: BinaryExpression\n  leftOperand: ThisExpression\n    thisKeyword: this\n    staticType: C\n  operator: +\n  rightOperand: IntegerLiteral\n    literal: 2\n    correspondingParameter: <testLibrary>::@class::C::@method::+::@formalParameter::i\n    staticType: int\n  element: <testLibrary>::@class::C::@method::+\n  staticInvokeType: void Function(int)\n  staticType: void\n"
   }
  ]
 }

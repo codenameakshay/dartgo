@@ -1,0 +1,38 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/super_in_invalid_context_test.dart",
+ "class": "SuperInInvalidContextAnonymousMethodTest",
+ "test": "test_call",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 78,
+     "length": 5,
+     "code": "diag.superInInvalidContext",
+     "message": "Invalid context for 'super' invocation."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleCallInvocation",
+   "expected": "CallInvocation\n  receiver: SuperReference\n    superKeyword: super\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  resolution: InvalidInvocationResolution\n    type: InvalidType\n    recovery: <null>\n  staticType: InvalidType\nV1: FunctionExpressionInvocation\n  function: SuperExpression\n    superKeyword: super\n    staticType: B\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: InvalidType\n  staticType: InvalidType\n"
+  }
+ ]
+}

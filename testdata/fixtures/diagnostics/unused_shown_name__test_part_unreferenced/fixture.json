@@ -1,0 +1,32 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/unused_shown_name_test.dart",
+ "class": "UnusedShownNameTest",
+ "test": "test_part_unreferenced",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/a.dart",
+   "lib/b.dart"
+  ],
+  "expected": {
+   "lib/b.dart": [
+    {
+     "offset": 45,
+     "length": 1,
+     "code": "diag.unusedShownName",
+     "message": "The name B is shown, but isn't used."
+    }
+   ]
+  }
+ }
+}

@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.simple('_d?.g()')",
-   "expected": "SimpleIdentifier\n  token: _d\n  element: <testLibrary>::@class::C::@getter::_d\n  staticType: D?\n"
+   "query": "result.findNode.cascadePropertyExtraction('_d?.g()')",
+   "expected": "CascadePropertyExtraction\n  name: _d\n  resolution: GetterInvocationResolution\n    element: <testLibrary>::@class::C::@getter::_d\n    invokeType: D? Function()\n    type: D?\n  staticType: D?\nV1: PropertyAccess\n  operator: ..\n  propertyName: SimpleIdentifier\n    token: _d\n    element: <testLibrary>::@class::C::@getter::_d\n    staticType: D?\n  staticType: D?\n"
   }
  ]
 }

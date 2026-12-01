@@ -23,7 +23,7 @@
      "offset": 38,
      "length": 5,
      "code": "diag.undefinedMethod",
-     "message": "The method 'Class' isn't defined for the type 'Function'."
+     "message": "The method 'Class' isn't defined for the type 'void Function()'."
     }
    ]
   }

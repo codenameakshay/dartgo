@@ -20,7 +20,7 @@
   "expected": {
    "lib/test.dart": [
     {
-     "offset": 42,
+     "offset": 71,
      "length": 1,
      "code": "diag.experimentNotEnabled",
      "message": "This requires the 'dot-shorthands' language feature to be enabled."

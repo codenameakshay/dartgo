@@ -363,7 +363,7 @@ func (this *ModifierContext) parseAugment(token *scanner.Token) *scanner.Token {
 		} else if this.StaticToken != nil {
 			this.ReportModifierOutOfOrder(next, nonNull(this.StaticToken).Lexeme())
 		} else if this.ExternalToken != nil {
-			this.ReportConflictingModifiers(next, nonNull(this.ExternalToken))
+			this.ReportModifierOutOfOrder(next, nonNull(this.ExternalToken).Lexeme())
 		}
 		return next
 	}
@@ -439,8 +439,6 @@ func (this *ModifierContext) parseExternal(token *scanner.Token) *scanner.Token 
 			this.ReportModifierOutOfOrder(next, nonNull(this.VarFinalOrConst()).Lexeme())
 		} else if this.CovariantToken != nil {
 			this.ReportModifierOutOfOrder(next, nonNull(this.CovariantToken).Lexeme())
-		} else if this.AugmentToken != nil {
-			this.ReportConflictingModifiers(next, nonNull(this.AugmentToken))
 		}
 		return next
 	}

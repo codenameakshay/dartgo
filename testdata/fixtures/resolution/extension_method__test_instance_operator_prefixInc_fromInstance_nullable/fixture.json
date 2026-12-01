@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.prefix('++a')",
-   "expected": "PrefixExpression\n  operator: ++\n  operand: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@function::f::@formalParameter::a\n    staticType: null\n  readElement: <testLibrary>::@function::f::@formalParameter::a\n  readType: A?\n  writeElement: <testLibrary>::@function::f::@formalParameter::a\n  writeType: A?\n  element: <testLibrary>::@extension::E::@method::+\n  staticType: A?\n"
+   "query": "result.findNode.incrementOrDecrement('++a')",
+   "expected": "IncrementOrDecrementExpression\n  operator: ++\n  target: UnqualifiedNameAssignmentTarget\n    name: a\n    read: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::a\n      type: A?\n    write: VariableWriteResolution\n      element: <testLibrary>::@function::f::@formalParameter::a\n      acceptedType: A?\n  operation: increment\n  position: prefix\n  element: <testLibrary>::@extension::E::@method::+\n  operatorResultType: A?\n  staticType: A?\nV1: PrefixExpression\n  operator: ++\n  operand: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@function::f::@formalParameter::a\n    staticType: null\n  readElement: <testLibrary>::@function::f::@formalParameter::a\n  readType: A?\n  writeElement: <testLibrary>::@function::f::@formalParameter::a\n  writeType: A?\n  element: <testLibrary>::@extension::E::@method::+\n  staticType: A?\n"
   }
  ]
 }

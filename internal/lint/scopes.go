@@ -192,3 +192,56 @@ func typeParametersOf(p ast.Node) (*ast.TypeParameterList, string) {
 	}
 	return nil, ""
 }
+
+func lintRenameShadows(declaration ast.Node, element model.Element, name string) bool {
+	if declaration == nil || element == nil || name == "" {
+		return false
+	}
+	var body ast.Node = ancestor[ast.FunctionBody](declaration)
+	if body == nil {
+		body = ancestor[*ast.CompilationUnit](declaration)
+	}
+	if body == nil {
+		return false
+	}
+	found := false
+	ast.Walk(body, func(n ast.Node) bool {
+		if found {
+			return false
+		}
+		ref, ok := n.(interface{ Element() model.Element })
+		if !ok || ref.Element() != element {
+			return true
+		}
+		if g, s := lookup(n, name); g != nil || s != nil {
+			found = true
+			return false
+		}
+		if _, prefix := n.(*ast.ImportPrefixReference); prefix {
+			return true
+		}
+		for p := n.Parent(); p != nil; p = p.Parent() {
+			var e model.Element
+			switch p := p.(type) {
+			case *ast.ClassDeclaration:
+				e = declarationElement(p.DeclaredFragment())
+			case *ast.MixinDeclaration:
+				e = declarationElement(p.DeclaredFragment())
+			case *ast.EnumDeclaration:
+				e = declarationElement(p.DeclaredFragment())
+			case *ast.ExtensionTypeDeclaration:
+				e = declarationElement(p.DeclaredFragment())
+			}
+			if e, ok := e.(model.InterfaceElement); ok {
+				t, ok := e.ThisType().(model.InterfaceType)
+				if !ok {
+					break
+				}
+				found = t.LookUpGetter(name, e.Library(), false, false, false) != nil || t.LookUpSetter(name, e.Library(), false, false, false) != nil || t.LookUpMethod(name, e.Library(), false, false, false) != nil
+				break
+			}
+		}
+		return true
+	})
+	return found
+}

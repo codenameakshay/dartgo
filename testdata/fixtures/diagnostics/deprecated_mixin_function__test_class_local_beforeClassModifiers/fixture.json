@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/deprecated_mixin_function_test.dart",
+ "class": "DeprecatedMixinFunctionTest",
+ "test": "test_class_local_beforeClassModifiers",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 51,
+     "length": 8,
+     "code": "diag.builtInIdentifierAsTypeName",
+     "message": "The built-in identifier 'Function' can't be used as a type name."
+    }
+   ]
+  }
+ }
+}

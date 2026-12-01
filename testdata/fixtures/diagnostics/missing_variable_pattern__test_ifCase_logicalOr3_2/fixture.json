@@ -44,7 +44,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleGuardedPattern.pattern",
-   "expected": "LogicalOrPattern\n  leftOperand: LogicalOrPattern\n    leftOperand: ConstantPattern\n      expression: IntegerLiteral\n        literal: 1\n        staticType: int\n      matchedValueType: num\n    operator: ||\n    rightOperand: DeclaredVariablePattern\n      keyword: final\n      type: NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n      name: a\n      declaredFragment: isFinal isPublic a@44\n        element: isFinal isPublic\n          type: int\n      matchedValueType: num\n    matchedValueType: num\n  operator: ||\n  rightOperand: ConstantPattern\n    expression: IntegerLiteral\n      literal: 3\n      staticType: int\n    matchedValueType: num\n  matchedValueType: num\n"
+   "expected": "LogicalOrPattern\n  leftOperand: LogicalOrPattern\n    leftOperand: ConstantPattern\n      expression2: IntegerLiteral\n        literal: 1\n        staticType: int\n      matchedValueType: num\n    operator: ||\n    rightOperand: DeclaredVariablePattern\n      keyword: final\n      type: NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n      name: a\n      declaredFragment: isFinal isPublic a@44\n        element: isFinal isPublic\n          type: int\n      matchedValueType: num\n    matchedValueType: num\n  operator: ||\n  rightOperand: ConstantPattern\n    expression2: IntegerLiteral\n      literal: 3\n      staticType: int\n    matchedValueType: num\n  matchedValueType: num\n"
   }
  ]
 }

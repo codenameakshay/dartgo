@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.instanceCreation('new B()')",
-   "expected": "InstanceCreationExpression\n  keyword: new\n  constructorName: ConstructorName\n    type: NamedType\n      name: B\n      element: <testLibrary>::@typeAlias::B\n      type: InvalidType\n    element: <null>\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticType: InvalidType\n"
+   "query": "result.findNode.constructorInvocation('new B()')",
+   "expected": "ConstructorInvocation\n  keyword: new\n  constructorReference: ConstructorReference2\n    typeReference: ConstructorTypeReference\n      name: B\n      element: <testLibrary>::@typeAlias::B\n      type: InvalidType\n    element: <null>\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticType: InvalidType\nV1: InstanceCreationExpression\n  keyword: new\n  constructorName: ConstructorName\n    type: NamedType\n      name: B\n      element: <testLibrary>::@typeAlias::B\n      type: InvalidType\n    element: <null>\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticType: InvalidType\n"
   }
  ]
 }

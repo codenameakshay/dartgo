@@ -22,14 +22,14 @@
     {
      "offset": 47,
      "length": 4,
-     "code": "diag.invalidConstant",
-     "message": "Invalid constant value."
+     "code": "diag.invalidReferenceToThis",
+     "message": "Invalid reference to 'this' expression."
     },
     {
      "offset": 47,
      "length": 4,
-     "code": "diag.invalidReferenceToThis",
-     "message": "Invalid reference to 'this' expression."
+     "code": "diag.invalidConstant",
+     "message": "Invalid constant value."
     }
    ]
   }

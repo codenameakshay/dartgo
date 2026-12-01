@@ -32,12 +32,6 @@
        "message": "The corresponding getter is declared here."
       }
      ]
-    },
-    {
-     "offset": 100,
-     "length": 3,
-     "code": "diag.extensionTypeDeclaresInstanceField",
-     "message": "Extension types can't declare instance fields."
     }
    ]
   }

@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/comment_test.dart",
+ "class": "CommentResolutionTest",
+ "test": "test_class_instanceSetter_qualified_inherited_onTypedef",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleCommentReference",
+   "expected": "CommentReference\n  components\n    CommentReferenceComponent\n      name: C\n      element: <testLibrary>::@typeAlias::C\n    CommentReferenceComponent\n      period: .\n      name: foo\n      element: <testLibrary>::@class::A::@setter::foo\n  expression: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: C\n      element: <testLibrary>::@typeAlias::C\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: foo\n      element: <testLibrary>::@class::A::@setter::foo\n      staticType: null\n    element: <testLibrary>::@class::A::@setter::foo\n    staticType: null\n  element: <testLibrary>::@class::A::@setter::foo\n"
+  }
+ ]
+}

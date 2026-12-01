@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.recordLiteral('(d,')",
-   "expected": "RecordLiteral\n  leftParenthesis: (\n  fields\n    SimpleIdentifier\n      token: d\n      element: <testLibrary>::@function::test::@formalParameter::d\n      staticType: dynamic\n    SimpleIdentifier\n      token: d\n      element: <testLibrary>::@function::test::@formalParameter::d\n      staticType: dynamic\n  rightParenthesis: )\n  staticType: (dynamic, dynamic)\n"
+   "expected": "RecordLiteral\n  leftParenthesis: (\n  fields2\n    UnqualifiedNameExpression\n      name: d\n      resolution: VariableReadResolution\n        element: <testLibrary>::@function::test::@formalParameter::d\n        type: dynamic\n      staticType: dynamic\n    UnqualifiedNameExpression\n      name: d\n      resolution: VariableReadResolution\n        element: <testLibrary>::@function::test::@formalParameter::d\n        type: dynamic\n      staticType: dynamic\n  fields(v1)\n    SimpleIdentifier\n      token: d\n      element: <testLibrary>::@function::test::@formalParameter::d\n      staticType: dynamic\n    SimpleIdentifier\n      token: d\n      element: <testLibrary>::@function::test::@formalParameter::d\n      staticType: dynamic\n  rightParenthesis: )\n  staticType: (dynamic, dynamic)\n"
   }
  ]
 }

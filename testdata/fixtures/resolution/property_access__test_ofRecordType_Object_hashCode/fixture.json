@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.propertyAccess('hashCode;')",
-   "expected": "PropertyAccess\n  target: SimpleIdentifier\n    token: r\n    element: <testLibrary>::@function::f::@formalParameter::r\n    staticType: ({int foo})\n  operator: .\n  propertyName: SimpleIdentifier\n    token: hashCode\n    element: dart:core::@class::Object::@getter::hashCode\n    staticType: int\n  staticType: int\n"
+   "query": "result.findNode.receiverPropertyExtraction('hashCode;')",
+   "expected": "ReceiverPropertyExtraction\n  receiver: UnqualifiedNameExpression\n    name: r\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::r\n      type: ({int foo})\n    staticType: ({int foo})\n  operator: .\n  name: hashCode\n  resolution: GetterInvocationResolution\n    element: dart:core::@class::Object::@getter::hashCode\n    invokeType: int Function()\n    type: int\n  staticType: int\nV1: PropertyAccess\n  target: SimpleIdentifier\n    token: r\n    element: <testLibrary>::@function::f::@formalParameter::r\n    staticType: ({int foo})\n  operator: .\n  propertyName: SimpleIdentifier\n    token: hashCode\n    element: dart:core::@class::Object::@getter::hashCode\n    staticType: int\n  staticType: int\n"
   }
  ]
 }

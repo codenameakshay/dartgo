@@ -141,16 +141,31 @@ type multiLineSequence struct {
 
 func (s *multiLineSequence) offset() int { return s.off }
 
+func indexOfEndOfLine(content units, start int) int {
+	end := indexOfUnit(content, '\n', start)
+	if end == -1 {
+		return len(content)
+	}
+	if end > start && content[end-1] == '\r' {
+		end--
+	}
+	return end
+}
+
 func (s *multiLineSequence) next() (docLine, bool) {
 	lexeme, tokenOffset := s.lexeme, s.tokenOffset
+	hasEnd := len(lexeme) >= 2 && startsWithAt(lexeme, "*/", len(lexeme)-2)
 	if s.off == -1 {
 		s.off = tokenOffset
-		endIndex := indexOfUnit(lexeme, '\n', 0)
-		if endIndex == -1 {
-			endIndex = len(lexeme)
+		endIndex := indexOfEndOfLine(lexeme, 0)
+		if endIndex == len(lexeme) && hasEnd {
+			endIndex -= 2
 		}
 		s.end = tokenOffset + endIndex
 		return docLine{s.off, lexeme[s.off-tokenOffset : endIndex]}, true
+	}
+	if s.end == tokenOffset+len(lexeme)-2 && hasEnd {
+		return docLine{}, false
 	}
 	s.off = s.end + 1
 	if s.off-tokenOffset >= len(lexeme) {
@@ -162,15 +177,19 @@ func (s *multiLineSequence) next() (docLine, bool) {
 			return docLine{}, false
 		}
 	}
-	endIndex := indexOfUnit(lexeme, '\n', s.off-tokenOffset)
-	if endIndex == -1 {
-		endIndex = len(lexeme)
+	endIndex := indexOfEndOfLine(lexeme, s.off-tokenOffset)
+	lineIncludesEnd := endIndex == len(lexeme) && hasEnd
+	if lineIncludesEnd {
+		endIndex -= 2
 	}
 	s.end = tokenOffset + endIndex
 	if startsWithAt(lexeme, "* ", s.off-tokenOffset) {
 		s.off += 2
-	} else if s.end == s.off+1 && lexeme[s.off-tokenOffset] == 0x2A {
+	} else if s.end == s.off+1 && lexeme[s.off-tokenOffset] == '*' {
 		s.off++
+	}
+	if lineIncludesEnd && s.off == s.end {
+		return docLine{}, false
 	}
 	return docLine{s.off, lexeme[s.off-tokenOffset : endIndex]}, true
 }
@@ -198,8 +217,12 @@ func (s *singleLineSequence) next() (docLine, bool) {
 			}
 		}
 	}
-	s.off += 3
-	return docLine{s.off, toUnits(s.token.Lexeme())[3:]}, true
+	prefixLength := 3
+	if strings.HasPrefix(s.token.Lexeme(), "/// ") {
+		prefixLength++
+	}
+	s.off += prefixLength
+	return docLine{s.off, toUnits(s.token.Lexeme())[prefixLength:]}, true
 }
 
 type blockDocDirectiveBuilder struct {
@@ -460,6 +483,8 @@ func (b *DocCommentBuilder) parseDocComment() {
 			isPreviousLineEmpty = false
 		} else if b.parseNodoc(whitespaceEndIndex, content) {
 			isPreviousLineEmpty = false
+		} else if b.startToken.Type == scanner.TokenTypeMultiLineComment && fromUnits(content) == "/**" {
+			isPreviousLineEmpty = true
 		} else {
 			b.parseReferences(offset, content)
 			isPreviousLineEmpty = len(content) == 0
@@ -670,11 +695,7 @@ func (b *DocCommentBuilder) parseOneCommentReference(source units, offset int, i
 	}
 	token := result.Tokens
 	begin := token
-	var newKeyword, firstToken, firstPeriod, secondToken, secondPeriod *scanner.Token
-	if parser.Optional("new", token) {
-		newKeyword = token
-		token = token.Next
-	}
+	var firstToken, firstPeriod, secondToken, secondPeriod *scanner.Token
 	if token.IsIdentifier() && parser.Optional(".", token.Next) {
 		secondToken = token
 		secondPeriod = token.Next
@@ -695,8 +716,6 @@ func (b *DocCommentBuilder) parseOneCommentReference(source units, offset int, i
 		switch {
 		case secondPeriod != nil:
 			prev = secondPeriod
-		case newKeyword != nil:
-			prev = newKeyword
 		default:
 			prev = b.parser.SyntheticPreviousToken(token)
 		}
@@ -713,20 +732,20 @@ func (b *DocCommentBuilder) parseOneCommentReference(source units, offset int, i
 	}
 	if token.IsUserDefinableOperator() {
 		if token.Next.IsEOF() {
-			return b.parseOneCommentReferenceRest(begin, offset, newKeyword, firstToken, firstPeriod, secondToken, secondPeriod, token, isSynthetic)
+			return b.parseOneCommentReferenceRest(begin, offset, firstToken, firstPeriod, secondToken, secondPeriod, token, isSynthetic)
 		}
 	} else {
 		if operatorKeyword != nil {
 			token = operatorKeyword
 		}
 		if token.Next.IsEOF() && token.IsIdentifier() {
-			return b.parseOneCommentReferenceRest(begin, offset, newKeyword, firstToken, firstPeriod, secondToken, secondPeriod, token, isSynthetic)
+			return b.parseOneCommentReferenceRest(begin, offset, firstToken, firstPeriod, secondToken, secondPeriod, token, isSynthetic)
 		}
 	}
 	return nil
 }
 
-func (b *DocCommentBuilder) parseOneCommentReferenceRest(begin *scanner.Token, referenceOffset int, newKeyword, firstToken, firstPeriod, secondToken, secondPeriod, identifierOrOperator *scanner.Token, isSynthetic bool) *ast.CommentReference {
+func (b *DocCommentBuilder) parseOneCommentReferenceRest(begin *scanner.Token, referenceOffset int, firstToken, firstPeriod, secondToken, secondPeriod, identifierOrOperator *scanner.Token, isSynthetic bool) *ast.CommentReference {
 	token := begin
 	for {
 		token.Offset += referenceOffset
@@ -739,12 +758,12 @@ func (b *DocCommentBuilder) parseOneCommentReferenceRest(begin *scanner.Token, r
 	if firstToken != nil {
 		target := ast.NewPrefixedIdentifier(ast.NewSimpleIdentifier(secondToken), firstPeriod, ast.NewSimpleIdentifier(firstToken))
 		expression := ast.NewPropertyAccess(secondPeriod, identifier, target)
-		return ast.NewCommentReference(expression, isSynthetic, newKeyword)
+		return ast.NewCommentReference(expression, isSynthetic, nil)
 	} else if secondToken != nil {
 		expression := ast.NewPrefixedIdentifier(identifier, secondPeriod, ast.NewSimpleIdentifier(secondToken))
-		return ast.NewCommentReference(expression, isSynthetic, newKeyword)
+		return ast.NewCommentReference(expression, isSynthetic, nil)
 	}
-	return ast.NewCommentReference(identifier, isSynthetic, newKeyword)
+	return ast.NewCommentReference(identifier, isSynthetic, nil)
 }
 
 func (b *DocCommentBuilder) parseReferences(offset int, content units) {

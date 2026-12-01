@@ -38,7 +38,7 @@ func reportLibraryDirectives(lib *Library) {
 }
 
 // reportDirectiveDiagnostics is the reporting of LibraryAnalyzer._resolveDirectives:
-// the URI errors of the file's imports, exports, parts and the library's doc imports.
+// the URI errors of the file's imports, exports, parts and doc imports.
 func reportDirectiveDiagnostics(lib *Library, f *File, seen map[*libgraph.File]bool, visit func(*libgraph.File)) {
 	r := f.Reporter
 	var imports, exports, parts int
@@ -61,15 +61,32 @@ func reportDirectiveDiagnostics(lib *Library, f *File, seen map[*libgraph.File]b
 			parts++
 		}
 	}
-	if f != lib.Files[0] {
-		return
-	}
 	for _, directive := range f.Unit.Directives().Slice() {
-		d, ok := directive.(*ast.LibraryDirective)
-		if !ok {
+		var c *ast.Comment
+		switch d := directive.(type) {
+		case *ast.LibraryDirective:
+			if f.State.Kind != libgraph.Library {
+				continue
+			}
+			c = d.DocumentationComment()
+		case *ast.PartOfDirective:
+			if f.State.Kind == libgraph.Library || (d.LibraryName() != nil) != (f.State.Kind == libgraph.PartOfName) {
+				continue
+			}
+			c = d.DocumentationComment()
+		default:
 			continue
 		}
-		if c := d.DocumentationComment(); c != nil {
+		if c != nil {
+			if f.State.Kind != libgraph.Library {
+				fs := lib.Files[0].State.Features
+				if fs == nil || !fs.IsEnabled(features.FeatureEnhanced_parts) {
+					for _, imp := range c.DocImports() {
+						r.Report(diagnostic.DocImportInPartFile.At(imp.Import.Uri()))
+					}
+					return
+				}
+			}
 			for i, imp := range c.DocImports() {
 				if i < len(f.State.DocImports) {
 					reportImport(r, imp.Import, f.State.DocImports[i], true)

@@ -7,13 +7,12 @@ import (
 )
 
 type BaseOrFinalTypeVerifier interface {
-	CheckElement(element InterfaceElementImpl, implementsClause ImplementsClause)
-	_checkInterfaceSupertypes(interfaces []ASTNamedType, subElement InterfaceElementImpl, areImplementedInterfaces bool) bool
-	_checkSupertypes(supertypes []InterfaceType, subElement InterfaceElementImpl) bool
+	CheckElement(element InterfaceElementImpl, nameToken ASTToken, superclass ASTNamedType, withClause WithClause, implementsClause ImplementsClause, onClause MixinOnClause)
+	_checkInterfaceSupertypes(interfaces []ASTNamedType, subElement InterfaceElementImpl, areImplementedInterfaces bool, nameToken ASTToken) bool
 	_getExplicitlyBaseOrFinalElement(element InterfaceElementImpl) InterfaceElementImpl
 	_getExplicitlyBaseOrFinalElementFromSuperTypes(supertypes []InterfaceType) InterfaceElementImpl
 	_mayIgnoreClassModifiers(superLibrary LibraryElement) bool
-	_reportRestrictionError(element InterfaceElementImpl, superElement InterfaceElementImpl, implementsNamedType ASTNamedType) bool
+	_reportRestrictionError(element InterfaceElementImpl, superElement InterfaceElementImpl, implementsNamedType ASTNamedType, nameToken ASTToken) bool
 	_definingLibrary() LibraryElement
 	_diagnosticReporter() DiagnosticReporter
 	DiagnosticSource() Source
@@ -47,43 +46,34 @@ func NewBaseOrFinalTypeVerifier(definingLibrary LibraryElement, diagnosticReport
 	return o
 }
 
-func (this *baseOrFinalTypeVerifierObj) CheckElement(element InterfaceElementImpl, implementsClause ImplementsClause) {
-	var supertype InterfaceTypeImpl = rtAsNil[InterfaceTypeImpl](element.Supertype())
-	if supertype != nil && this.self._checkSupertypes([]InterfaceType{supertype}, element) {
+func (this *baseOrFinalTypeVerifierObj) CheckElement(element InterfaceElementImpl, nameToken ASTToken, superclass ASTNamedType, withClause WithClause, implementsClause ImplementsClause, onClause MixinOnClause) {
+	if superclass != nil && this.self._checkInterfaceSupertypes([]ASTNamedType{superclass}, element, false, nameToken) {
 		return
 	}
-	if implementsClause != nil && this.self._checkInterfaceSupertypes(implementsClause.Interfaces().Slice(), element, true) {
+	if implementsClause != nil && this.self._checkInterfaceSupertypes(implementsClause.Interfaces().Slice(), element, true, nameToken) {
 		return
 	}
-	if this.self._checkSupertypes(rtConvSlice[InterfaceType, InterfaceType](element.Mixins()), element) {
+	if withClause != nil && this.self._checkInterfaceSupertypes(withClause.MixinTypes().Slice(), element, false, nameToken) {
 		return
 	}
-	if rtIs[MixinElementImpl](element) && this.self._checkSupertypes(rtConvSlice[InterfaceType, InterfaceType](element.(MixinElementImpl).SuperclassConstraints()), element.(MixinElementImpl)) {
-		return
+	if onClause != nil {
+		this.self._checkInterfaceSupertypes(onClause.SuperclassConstraints().Slice(), element, false, nameToken)
 	}
 }
 
-func (this *baseOrFinalTypeVerifierObj) _checkInterfaceSupertypes(interfaces []ASTNamedType, subElement InterfaceElementImpl, areImplementedInterfaces bool) bool {
+func (this *baseOrFinalTypeVerifierObj) _checkInterfaceSupertypes(interfaces []ASTNamedType, subElement InterfaceElementImpl, areImplementedInterfaces bool, nameToken ASTToken) bool {
 	for _, interface_ := range interfaces {
 		var interfaceType DartType = interface_.Type()
 		if rtIs[InterfaceType](interfaceType) {
 			var interfaceElement InterfaceElement = interfaceType.(InterfaceType).Element().(InterfaceElement)
 			if rtIs[InterfaceElementImpl](interfaceElement) {
-				if this.self._reportRestrictionError(subElement, interfaceElement.(InterfaceElementImpl), interface_) {
+				var implemented ASTNamedType
+				if areImplementedInterfaces {
+					implemented = interface_
+				}
+				if this.self._reportRestrictionError(subElement, interfaceElement.(InterfaceElementImpl), implemented, nameToken) {
 					return true
 				}
-			}
-		}
-	}
-	return false
-}
-
-func (this *baseOrFinalTypeVerifierObj) _checkSupertypes(supertypes []InterfaceType, subElement InterfaceElementImpl) bool {
-	for _, supertype := range supertypes {
-		var supertypeElement InterfaceElement = supertype.Element().(InterfaceElement)
-		if rtIs[InterfaceElementImpl](supertypeElement) {
-			if this.self._reportRestrictionError(subElement, supertypeElement.(InterfaceElementImpl), nil) {
-				return true
 			}
 		}
 	}
@@ -139,7 +129,7 @@ func (this *baseOrFinalTypeVerifierObj) _mayIgnoreClassModifiers(superLibrary Li
 	return !this.f__definingLibrary.FeatureSet().IsEnabled(Feature_class_modifiers)
 }
 
-func (this *baseOrFinalTypeVerifierObj) _reportRestrictionError(element InterfaceElementImpl, superElement InterfaceElementImpl, implementsNamedType ASTNamedType) bool {
+func (this *baseOrFinalTypeVerifierObj) _reportRestrictionError(element InterfaceElementImpl, superElement InterfaceElementImpl, implementsNamedType ASTNamedType, nameToken ASTToken) bool {
 	if element.Library().(LibraryElementImpl) != this.f__definingLibrary {
 		return false
 	}
@@ -193,7 +183,7 @@ func (this *baseOrFinalTypeVerifierObj) _reportRestrictionError(element Interfac
 					return contextMessages
 				}
 				return []DiagnosticMessage{}
-			}()).AtSourceRange(Element2Extension_diagnosticRange(element, this.f_diagnosticSource)))
+			}()).At(nameToken))
 			return true
 		} else if ext0_isBase(baseOrFinalSuperElement) {
 			var errorCode DiagnosticWithArguments[func(string, string) LocatableDiagnostic] = func() DiagnosticWithArguments[func(string, string) LocatableDiagnostic] {
@@ -207,7 +197,7 @@ func (this *baseOrFinalTypeVerifierObj) _reportRestrictionError(element Interfac
 					return contextMessages
 				}
 				return []DiagnosticMessage{}
-			}()).AtSourceRange(Element2Extension_diagnosticRange(element, this.f_diagnosticSource)))
+			}()).At(nameToken))
 			return true
 		}
 	}

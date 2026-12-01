@@ -39,7 +39,7 @@ func (c *analyzerExhaustivenessCache) uniqueStaticType(value CDartObjectImpl) ex
 	text := stateString(value.State())
 	// ponytail: value equality approximated by type and state text; exact for
 	// the primitive-equality constants switch cases use.
-	key := value.Type().GetDisplayString(false, true) + "\x00" + text
+	key := value.Type().GetDisplayString(false, false, true) + "\x00" + text
 	u, ok := c.uniqueValues[key]
 	if !ok {
 		u = &uniqueValue{key}

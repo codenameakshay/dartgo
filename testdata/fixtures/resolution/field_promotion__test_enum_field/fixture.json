@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.prefixed('._foo;')",
-   "expected": "PrefixedIdentifier\n  prefix: SimpleIdentifier\n    token: e\n    element: <testLibrary>::@function::f::@formalParameter::e\n    staticType: E\n  period: .\n  identifier: SimpleIdentifier\n    token: _foo\n    element: <testLibrary>::@enum::E::@getter::_foo\n    staticType: int\n  element: <testLibrary>::@enum::E::@getter::_foo\n  staticType: int\n"
+   "query": "result.findNode.receiverPropertyExtraction('._foo;')",
+   "expected": "ReceiverPropertyExtraction\n  receiver: UnqualifiedNameExpression\n    name: e\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::e\n      type: E\n    staticType: E\n  operator: .\n  name: _foo\n  resolution: GetterInvocationResolution\n    element: <testLibrary>::@enum::E::@getter::_foo\n    invokeType: int? Function()\n    type: int\n  staticType: int\nV1: PrefixedIdentifier\n  prefix: SimpleIdentifier\n    token: e\n    element: <testLibrary>::@function::f::@formalParameter::e\n    staticType: E\n  period: .\n  identifier: SimpleIdentifier\n    token: _foo\n    element: <testLibrary>::@enum::E::@getter::_foo\n    staticType: int\n  element: <testLibrary>::@enum::E::@getter::_foo\n  staticType: int\n"
   }
  ]
 }

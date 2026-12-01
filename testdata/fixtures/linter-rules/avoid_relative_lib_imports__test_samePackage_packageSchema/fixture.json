@@ -1,0 +1,22 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/avoid_relative_lib_imports_test.dart",
+ "class": "AvoidRelativeLibImportsTest",
+ "test": "test_samePackage_packageSchema",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:avoid_relative_lib_imports",
+  "checkedFiles": [
+   "test/test.dart"
+  ],
+  "expected": {}
+ }
+}

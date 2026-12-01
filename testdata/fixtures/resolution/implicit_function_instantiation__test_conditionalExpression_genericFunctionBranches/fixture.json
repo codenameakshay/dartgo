@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/implicit_function_instantiation_test.dart",
+ "class": "ImplicitFunctionInstantiationResolutionTest",
+ "test": "test_conditionalExpression_genericFunctionBranches",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleConditionalExpression",
+   "expected": "ConditionalExpression\n  condition2: UnqualifiedNameExpression\n    name: b\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::b\n      type: bool\n    staticType: bool\n  condition(v1): SimpleIdentifier\n    token: b\n    element: <testLibrary>::@function::f::@formalParameter::b\n    staticType: bool\n  question: ?\n  thenExpression2: ImplicitFunctionInstantiation\n    operand: UnqualifiedNameExpression\n      name: id\n      resolution: ExecutableTearOffResolution\n        element: <testLibrary>::@function::id\n        type: T Function<T>(T)\n      staticType: T Function<T>(T)\n    staticType: int Function(int)\n    typeArgumentTypes\n      int\n  thenExpression(v1): FunctionReference\n    function: SimpleIdentifier\n      token: id\n      element: <testLibrary>::@function::id\n      staticType: T Function<T>(T)\n    staticType: int Function(int)\n    typeArgumentTypes\n      int\n  colon: :\n  elseExpression2: ImplicitFunctionInstantiation\n    operand: UnqualifiedNameExpression\n      name: id\n      resolution: ExecutableTearOffResolution\n        element: <testLibrary>::@function::id\n        type: T Function<T>(T)\n      staticType: T Function<T>(T)\n    staticType: int Function(int)\n    typeArgumentTypes\n      int\n  elseExpression(v1): FunctionReference\n    function: SimpleIdentifier\n      token: id\n      element: <testLibrary>::@function::id\n      staticType: T Function<T>(T)\n    staticType: int Function(int)\n    typeArgumentTypes\n      int\n  staticType: int Function(int)\n"
+  }
+ ]
+}

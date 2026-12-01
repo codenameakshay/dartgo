@@ -8,6 +8,7 @@
 // that are plain expressions over the node's own fields are translated to Go;
 // the others are named in handBodies and live in internal/ast/props_hand.go.
 import 'dart:io';
+import 'v1.dart';
 
 import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/ast.dart';
@@ -19,7 +20,7 @@ const skipClasses = {
 
 // Properties that exist only after resolution.
 const resolverProps = {
-  'canBeConst', 'isDeferred', 'isMap', 'isSet', 'wasFunctionTypeSupplied', 'hasConstantVerifierError',
+  'mayCompleteNormally', 'canBeConst', 'isDeferred', 'isMap', 'isSet', 'wasFunctionTypeSupplied', 'hasConstantVerifierError',
 };
 
 // Extra data properties: class -> (name, Dart expression, kind, Go expression).
@@ -295,13 +296,14 @@ void main(List<String> args) {
   final unit = parseString(content: src, throwIfDiagnostics: false).unit;
   for (final d in unit.declarations) {
     if (d is ClassDeclaration) {
+      if (isV2(d)) continue;
       final name = d.namePart.typeName.lexeme;
       final isConcrete = d.finalKeyword != null && d.abstractKeyword == null && d.sealedKeyword == null && name.endsWith('Impl');
       classes[name] = Cls(
         name, d.extendsClause?.superclass.name.lexeme,
         [for (final w in d.withClause?.mixinTypes ?? <NamedType>[]) typeName(w)],
         [for (final w in d.implementsClause?.interfaces ?? <NamedType>[]) typeName(w)],
-        const [], (d.body as BlockClassBody).members.toList(), isConcrete,
+        const [], (d.body as BlockClassBody).members.where(v1Member).toList(), isConcrete,
       );
     } else if (d is MixinDeclaration) {
       final name = d.name.lexeme;
@@ -309,7 +311,7 @@ void main(List<String> args) {
         name, null, const [],
         [for (final w in d.implementsClause?.interfaces ?? <NamedType>[]) typeName(w)],
         [for (final w in d.onClause?.superclassConstraints ?? <NamedType>[]) typeName(w)],
-        (d.body as BlockClassBody).members.toList(), false,
+        (d.body as BlockClassBody).members.where(v1Member).toList(), false,
       );
     }
   }
@@ -359,6 +361,10 @@ void main(List<String> args) {
           continue;
         }
         goMethods.write('$sig { return n.${goField(name)} }\n\n');
+        continue;
+      }
+      if (name == 'inConstantContext') {
+        goMethods.write('$sig { return handExpression_inConstantContext(n) }\n\n');
         continue;
       }
       final body = bodyExpression(g.method!);

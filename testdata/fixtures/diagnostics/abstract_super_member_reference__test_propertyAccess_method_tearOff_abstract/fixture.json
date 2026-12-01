@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.singlePropertyAccess",
-   "expected": "PropertyAccess\n  target: SuperExpression\n    superKeyword: super\n    staticType: B\n  operator: .\n  propertyName: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@class::A::@method::foo\n    staticType: void Function()\n  staticType: void Function()\n"
+   "query": "result.findNode.singleReceiverPropertyExtraction",
+   "expected": "ReceiverPropertyExtraction\n  receiver: SuperReference\n    superKeyword: super\n  operator: .\n  name: foo\n  resolution: ExecutableTearOffResolution\n    element: <testLibrary>::@class::A::@method::foo\n    type: void Function()\n  staticType: void Function()\nV1: PropertyAccess\n  target: SuperExpression\n    superKeyword: super\n    staticType: B\n  operator: .\n  propertyName: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@class::A::@method::foo\n    staticType: void Function()\n  staticType: void Function()\n"
   }
  ]
 }

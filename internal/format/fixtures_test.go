@@ -43,6 +43,7 @@ func (v fxVersion) less(o fxVersion) bool {
 }
 
 // fxAllVersions mirrors DartVersionHistory.all (2.12 .. 2.19, 3.0 .. 3.13).
+// The 3.1.14 pin has not added 3.14 to that history.
 var fxAllVersions = func() []fxVersion {
 	var vs []fxVersion
 	for i := 12; i <= 19; i++ {

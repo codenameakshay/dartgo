@@ -113,12 +113,15 @@ func (this *propertyElementResolverObj) ResolveIndexExpression(hasRead bool, has
 		return this.self._toIndexResult(result, false, hasRead, hasWrite)
 	}
 	var targetType TypeImpl = ExpressionImplExtension_typeOrThrow(target)
+	if rtIs[SuperExpression](target) && this.f__resolver.SuperLookupType(target.(SuperExpression)) == InvalidTypeImpl_instance {
+		return NewPropertyElementResolverResult(false, nil, nil, UnknownInferredType_instance, nil, nil, nil, nil, nil)
+	}
 	targetType = this.self._typeSystem().ResolveToBound(targetType).(TypeImpl)
 	if rtIs[VoidType](targetType) {
 		this.self._reportUnresolvedIndex(node, UseOfVoidResult)
 		return NewPropertyElementResolverResult(false, nil, nil, UnknownInferredType_instance, nil, nil, nil, nil, nil)
 	}
-	if targetType == NeverTypeImpl_instance {
+	if rtIs[NeverType](targetType) && targetType.NullabilitySuffix() == NullabilitySuffix_none {
 		LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), ReceiverOfTypeNever.At(target))
 		return NewPropertyElementResolverResult(false, nil, nil, UnknownInferredType_instance, nil, nil, nil, nil, nil)
 	}
@@ -235,6 +238,9 @@ func (this *propertyElementResolverObj) ResolveSimpleIdentifier(hasRead bool, ha
 				getType = unpromotedType
 			}
 		}
+		if readLookup != nil && (LexicalLookup_resolveGetter(scopeLookupResult) != nil || this.f__resolver.EnclosingExtension() != nil) {
+			readElementRecovery = readLookup.Recovery()
+		}
 		this.f__resolver.CheckReadOfNotAssignedLocalVariable(node, readElementRequested)
 	}
 	var writeElementRequested Element
@@ -306,10 +312,21 @@ func (this *propertyElementResolverObj) _reportUnresolvedIndex(node IndexExpress
 func (this *propertyElementResolverObj) _resolve(hasRead bool, hasWrite bool, isCascaded bool, isNullAware bool, node ASTExpressionImpl, originalNode PrefixedIdentifierImpl, propertyName ASTSimpleIdentifier, target ASTExpressionImpl) PropertyElementResolverResult {
 	if rtIs[IdentifierImpl](target) {
 		var targetElement Element = identifierElement(target)
+		if !isNullAware && rtIs[PrefixElement](targetElement) {
+			return this.self._resolveTargetPrefixElement(false, hasRead, hasWrite, propertyName, targetElement.(PrefixElement))
+		}
 		if rtIs[InterfaceElement](targetElement) {
 			return this.self._resolveTargetInterfaceElement(hasRead, hasWrite, isCascaded, propertyName, false, targetElement.(InterfaceElement))
 		} else if rtIs[TypeAliasElement](targetElement) {
 			var aliasedType DartType = targetElement.(TypeAliasElement).AliasedType()
+			if rtIs[FunctionType](aliasedType) {
+				if hasRead {
+					LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), UndefinedGetterOnFunctionType.WithArguments()(targetElement.DisplayName(), propertyName.Name()).At(propertyName))
+				} else {
+					LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), UndefinedSetterOnFunctionType.WithArguments()(targetElement.DisplayName(), propertyName.Name()).At(propertyName))
+				}
+				return NewPropertyElementResolverResult(false, nil, nil, UnknownInferredType_instance, nil, nil, nil, nil, nil)
+			}
 			if rtIs[InterfaceType](aliasedType) {
 				return this.self._resolveTargetInterfaceElement(hasRead, hasWrite, isCascaded, propertyName, false, aliasedType.(InterfaceType).Element().(InterfaceElement))
 			}
@@ -322,8 +339,12 @@ func (this *propertyElementResolverObj) _resolve(hasRead bool, hasWrite bool, is
 		}
 	}
 	var targetType TypeImpl = ExpressionImplExtension_typeOrThrow(target)
+	if !rtIs[PrefixedIdentifierImpl](node) && (!propertyName.IsSynthetic() || isCascaded) && rtIs[NeverType](targetType) && targetType.NullabilitySuffix() == NullabilitySuffix_none {
+		LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), ReceiverOfTypeNever.At(target))
+	}
 	if propertyName.Name() == MethodElement_CALL_METHOD_NAME {
-		if rtIs[FunctionType](targetType) || targetType.IsDartCoreFunction() {
+		bound := this.self._typeSystem().ResolveToBound(targetType)
+		if rtIs[FunctionType](bound) || bound.IsDartCoreFunction() {
 			return NewPropertyElementResolverResult(false, targetType, nil, UnknownInferredType_instance, nil, nil, nil, nil, nil)
 		}
 	}
@@ -476,11 +497,19 @@ func (this *propertyElementResolverObj) _resolveTargetExtensionOverride(hasRead 
 	if hasWrite {
 		writeElement = result.Setter2()
 		if writeElement == nil {
-			LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), UndefinedExtensionSetter.WithArguments()((*element.Name()), memberName).At(propertyName))
+			if rtIs[MethodElement](readElement) {
+				LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), AssignmentToMethod.At(propertyName))
+			} else {
+				LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), UndefinedExtensionSetter.WithArguments()((*element.Name()), memberName).At(propertyName))
+			}
 		}
 		this.self._checkForStaticMember(target, propertyName, writeElement)
 	}
-	return NewPropertyElementResolverResult(false, nil, getType, UnknownInferredType_instance, nil, readElement, nil, nil, writeElement)
+	var writeRecovery Element
+	if hasWrite && writeElement == nil && rtIs[MethodElement](readElement) {
+		writeRecovery = readElement
+	}
+	return NewPropertyElementResolverResult(false, nil, getType, UnknownInferredType_instance, nil, readElement, nil, writeRecovery, writeElement)
 }
 
 func (this *propertyElementResolverObj) _resolveTargetInterfaceElement(hasRead bool, hasWrite bool, isCascaded bool, propertyName ASTSimpleIdentifier, resolvingDotShorthand bool, typeReference InterfaceElement) PropertyElementResolverResult {
@@ -568,18 +597,27 @@ func (this *propertyElementResolverObj) _resolveTargetPrefixElement(forAnnotatio
 		getType = readElement.(PropertyAccessorElement).ReturnType()
 	}
 	if hasRead && readElement == nil || hasWrite && writeElement == nil {
-		if !forAnnotation && !this.f__resolver.LibraryFragment().ShouldIgnoreUndefined(identifier.Name(), target.Name()) {
+		if identifier.IsSynthetic() {
+			target.Scope().(PrefixScope).NotifyPrefixUsedWithoutName()
+		} else if !forAnnotation && !this.f__resolver.LibraryFragment().ShouldIgnoreUndefined(identifier.Name(), target.Name()) {
 			LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), UndefinedPrefixedName.WithArguments()((*target.Name()), identifier.Name()).At(identifier))
 		}
 	}
-	return NewPropertyElementResolverResult(false, nil, getType, UnknownInferredType_instance, nil, readElement, nil, nil, writeElement)
+	var readRecovery, writeRecovery Element
+	if readElement == nil {
+		readRecovery = writeElement
+	}
+	if writeElement == nil {
+		writeRecovery = readElement
+	}
+	return NewPropertyElementResolverResult(false, nil, getType, UnknownInferredType_instance, readRecovery, readElement, nil, writeRecovery, writeElement)
 }
 
 func (this *propertyElementResolverObj) _resolveTargetSuperExpression(hasRead bool, hasWrite bool, node ASTExpressionImpl, propertyName ASTSimpleIdentifier, target SuperExpression) PropertyElementResolverResult {
-	if NewSuperContext_of(target) != SuperContext_valid {
+	if !this.f__resolver.IsThisAccessible() || NewSuperContext_of(target) != SuperContext_valid {
 		return NewPropertyElementResolverResult(false, nil, nil, UnknownInferredType_instance, nil, nil, nil, nil, nil)
 	}
-	var targetType DartType = target.StaticType()
+	var targetType DartType = this.f__resolver.SuperLookupType(target)
 	var readElement InternalExecutableElement
 	var writeElement InternalExecutableElement
 	var getType TypeImpl

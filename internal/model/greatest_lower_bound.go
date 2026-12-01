@@ -5,6 +5,7 @@ package model
 type GreatestLowerBoundHelper interface {
 	GetGreatestLowerBound(T1 TypeImpl, T2 TypeImpl) TypeImpl
 	_functionType(f FunctionTypeImpl, g FunctionTypeImpl) TypeImpl
+	_isSubtypeOf(T1 TypeImpl, T2 TypeImpl) bool
 	_recordType(T1 RecordTypeImpl, T2 RecordTypeImpl) TypeImpl
 	_typeSystem() TypeSystemImpl
 	_nullNone() InterfaceTypeImpl
@@ -146,10 +147,10 @@ func (this *greatestLowerBoundHelperObj) GetGreatestLowerBound(T1 TypeImpl, T2 T
 	if rtIs[RecordTypeImpl](T1) && rtIs[RecordTypeImpl](T2) {
 		return this.self._recordType(T1.(RecordTypeImpl), T2.(RecordTypeImpl))
 	}
-	if this.f__typeSystem.IsSubtypeOf(T1, T2) {
+	if this.self._isSubtypeOf(T1, T2) {
 		return T1
 	}
-	if this.f__typeSystem.IsSubtypeOf(T2, T1) {
+	if this.self._isSubtypeOf(T2, T1) {
 		return T2
 	}
 	if rtIs[InterfaceTypeImpl](T1) && T1.(InterfaceTypeImpl).IsDartAsyncFutureOr() {
@@ -258,6 +259,12 @@ func (this *greatestLowerBoundHelperObj) _functionType(f FunctionTypeImpl, g Fun
 	}
 	var returnType TypeImpl = this.self.GetGreatestLowerBound(f.ReturnType().(TypeImpl), g.ReturnType().(TypeImpl))
 	return NewFunctionTypeImpl(nil, parameters, NullabilitySuffix_none, returnType, fresh.TypeParameters())
+}
+
+func (this *greatestLowerBoundHelperObj) _isSubtypeOf(T1 TypeImpl, T2 TypeImpl) bool {
+	var S1 TypeImpl = this.f__typeSystem.GreatestClosureOfSchema(T1)
+	var S2 TypeImpl = this.f__typeSystem.GreatestClosureOfSchema(T2)
+	return this.f__typeSystem.IsSubtypeOf(S1, S2)
 }
 
 func (this *greatestLowerBoundHelperObj) _recordType(T1 RecordTypeImpl, T2 RecordTypeImpl) TypeImpl {

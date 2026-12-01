@@ -112,6 +112,11 @@ func (this *annotationInferrerObj) _typeArguments() TypeArgumentListImpl {
 	return rtAsNil[TypeArgumentListImpl](this.f_node.TypeArguments())
 }
 
+func (this *annotationInferrerObj) _reportWrongNumberOfTypeArguments(typeArgumentList TypeArgumentList, typeParameters []TypeParameterElement) {
+	name := this.f_node.Name()
+	LiterateDiagnosticReporter_report(this.f_resolver.DiagnosticReporter(), WrongNumberOfTypeArguments.WithArguments()(name.ToSource(), len(typeArgumentList.Arguments().Slice()), len(typeParameters)).AtOffset(typeArgumentList.End()-name.Offset(), name.Offset()))
+}
+
 func (this *annotationInferrerObj) _storeResult(typeArgumentTypes_in []TypeImpl, invokeType_in FunctionTypeImpl) []FormalParameterElement {
 	var typeArgumentTypes []DartType = rtConvSlice[DartType, TypeImpl](typeArgumentTypes_in)
 	_ = typeArgumentTypes
@@ -480,6 +485,9 @@ func (this *instanceCreationInferrerObj) _storeResult(typeArgumentTypes_in []Typ
 		this.f_node.ConstructorName().Type().SetType(constructedType)
 		var constructorElement InternalConstructorElement = SubstitutedConstructorElementImpl_from2(rtAsNil[InternalConstructorElement](this.f_node.ConstructorName().Element()).BaseElement().(ConstructorElementImpl), any(constructedType).(InterfaceType))
 		this.f_node.ConstructorName().SetElement(constructorElement)
+		if name := this.f_node.ConstructorName().Name(); name != nil {
+			name.SetElement(constructorElement)
+		}
 		return rtConvSlice[FormalParameterElement, InternalFormalParameterElement](rtConvSlice[InternalFormalParameterElement, FormalParameterElement](constructorElement.FormalParameters()))
 	}
 	return nil

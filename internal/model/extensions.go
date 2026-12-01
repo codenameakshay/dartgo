@@ -10,12 +10,31 @@ func DartTypeExtension_isExtensionType(this DartType) bool {
 	return rtIs[ExtensionTypeElement](this.Element())
 }
 
+func Element2Extension_denotesConstantVariable(this Element) bool {
+	return func() bool {
+		switch tsv := any(this).(type) {
+		case PropertyAccessorElement:
+			_ = tsv
+			var isOriginDeclaration bool = tsv.IsOriginDeclaration()
+			var variable PropertyInducingElement = tsv.Variable()
+			return !isOriginDeclaration && variable.IsConst()
+		case VariableElement:
+			_ = tsv
+			var isConst bool = tsv.IsConst()
+			return isConst
+		default:
+			_ = tsv
+			return false
+		}
+	}()
+}
+
 func Element2Extension_firstParameterType(this Element) TypeImpl {
 	var self_ Element = this
 	if rtIs[InternalMethodElement](self_) {
 		return func() TypeImpl {
-			if _t271 := rtFirstOrNull(rtConvSlice[InternalFormalParameterElement, FormalParameterElement](self_.(InternalMethodElement).FormalParameters())); _t271 != nil {
-				return _t271.Type().(TypeImpl)
+			if _t272 := rtFirstOrNull(rtConvSlice[InternalFormalParameterElement, FormalParameterElement](self_.(InternalMethodElement).FormalParameters())); _t272 != nil {
+				return _t272.Type().(TypeImpl)
 			}
 			return nil
 		}()
@@ -62,19 +81,19 @@ func ExecutableElement2Extension_isObjectMember(this ExecutableElement) bool {
 
 func FormalParameterElementMixinExtension_copyWith(this InternalFormalParameterElement, isCovariant *bool, kind ParameterKind, type_ TypeImpl) FormalParameterElementImpl {
 	var element FormalParameterElementImpl = NewFormalParameterElementImpl_synthetic(this.Name(), func() TypeImpl {
-		if _v272 := type_; _v272 != nil {
-			return _v272
+		if _v273 := type_; _v273 != nil {
+			return _v273
 		}
 		return this.Type().(TypeImpl)
 	}(), func() ParameterKind {
-		if _v273 := kind; _v273 != nil {
-			return _v273
+		if _v274 := kind; _v274 != nil {
+			return _v274
 		}
 		return this.ParameterKind()
 	}(), this.BaseElement().(FormalParameterElementImpl))
 	element.SetIsCovariant(func() bool {
-		if _v274 := isCovariant; _v274 != nil {
-			return *_v274
+		if _v275 := isCovariant; _v275 != nil {
+			return *_v275
 		}
 		return this.IsCovariant()
 	}())
@@ -87,18 +106,18 @@ func InterfaceTypeExtension_isDartCoreObjectNone(this InterfaceType) bool {
 
 func LibraryExtension2_hasWildcardVariablesFeatureEnabled(this LibraryElement) bool {
 	return func() bool {
-		if _v275 := func() *bool {
-			if _t276 := func() FeatureSet {
-				if _t277 := this; _t277 != nil {
-					return _t277.FeatureSet()
+		if _v276 := func() *bool {
+			if _t277 := func() FeatureSet {
+				if _t278 := this; _t278 != nil {
+					return _t278.FeatureSet()
 				}
 				return nil
-			}(); _t276 != nil {
-				return rtPtr(_t276.IsEnabled(Feature_wildcard_variables))
+			}(); _t277 != nil {
+				return rtPtr(_t277.IsEnabled(Feature_wildcard_variables))
 			}
 			return nil
-		}(); _v275 != nil {
-			return *_v275
+		}(); _v276 != nil {
+			return *_v276
 		}
 		return false
 	}()
@@ -108,17 +127,17 @@ var RecordTypeExtension__positionalName *regexp.Regexp = regexp.MustCompile("^\\
 
 func RecordTypeExtension_fields(this RecordType) []RecordTypeField {
 	return func() []RecordTypeField {
-		var _l278 []RecordTypeField
-		_l278 = append(_l278, rtConvSlice[RecordTypeField, RecordTypePositionalField](this.PositionalFields())...)
-		_l278 = append(_l278, rtConvSlice[RecordTypeField, RecordTypeNamedField](this.NamedFields())...)
-		return _l278
+		var _l279 []RecordTypeField
+		_l279 = append(_l279, rtConvSlice[RecordTypeField, RecordTypePositionalField](this.PositionalFields())...)
+		_l279 = append(_l279, rtConvSlice[RecordTypeField, RecordTypeNamedField](this.NamedFields())...)
+		return _l279
 	}()
 }
 
 func RecordTypeExtension_fieldByName(this RecordType, name string) RecordTypeFieldImpl {
 	return func() RecordTypeFieldImpl {
-		if _v279 := RecordTypeExtension_namedField(this, name); _v279 != nil {
-			return _v279
+		if _v280 := RecordTypeExtension_namedField(this, name); _v280 != nil {
+			return _v280
 		}
 		return RecordTypeExtension_positionalField(this, name)
 	}()

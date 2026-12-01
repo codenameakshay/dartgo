@@ -32,7 +32,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singlePatternVariableDeclaration",
-   "expected": "PatternVariableDeclaration\n  keyword: var\n  pattern: ParenthesizedPattern\n    leftParenthesis: (\n    pattern: ConstantPattern\n      expression: IntegerLiteral\n        literal: 0\n        staticType: int\n      matchedValueType: int\n    rightParenthesis: )\n    matchedValueType: int\n  equals: =\n  expression: IntegerLiteral\n    literal: 0\n    staticType: int\n  patternTypeSchema: _\n"
+   "expected": "PatternVariableDeclaration\n  keyword: var\n  pattern: ParenthesizedPattern\n    leftParenthesis: (\n    pattern: ConstantPattern\n      expression2: IntegerLiteral\n        literal: 0\n        staticType: int\n      matchedValueType: int\n    rightParenthesis: )\n    matchedValueType: int\n  equals: =\n  expression2: IntegerLiteral\n    literal: 0\n    staticType: int\n  patternTypeSchema: _\n"
   }
  ]
 }

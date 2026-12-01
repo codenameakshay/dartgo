@@ -1,0 +1,32 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/statement_may_complete_normally_test.dart",
+ "class": "StatementMayCompleteNormallyTest",
+ "test": "test_patternVariableDeclarationStatement",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "printerConfig": {
+  "nodeTextConfiguration.withMayCompleteNormally": true
+ },
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singlePatternVariableDeclarationStatement",
+   "expected": "PatternVariableDeclarationStatement\n  declaration: PatternVariableDeclaration\n    keyword: var\n    pattern: RecordPattern\n      leftParenthesis: (\n      fields\n        PatternField\n          pattern: WildcardPattern\n            name: _\n            matchedValueType: int\n          element: <null>\n        PatternField\n          pattern: WildcardPattern\n            name: _\n            matchedValueType: int\n          element: <null>\n      rightParenthesis: )\n      matchedValueType: (int, int)\n    equals: =\n    expression2: UnqualifiedNameExpression\n      name: pair\n      resolution: VariableReadResolution\n        element: <testLibrary>::@function::f::@formalParameter::pair\n        type: (int, int)\n      staticType: (int, int)\n    expression(v1): SimpleIdentifier\n      token: pair\n      element: <testLibrary>::@function::f::@formalParameter::pair\n      staticType: (int, int)\n    patternTypeSchema: (_, _)\n  semicolon: ;\n  mayCompleteNormally: true\n"
+  }
+ ]
+}

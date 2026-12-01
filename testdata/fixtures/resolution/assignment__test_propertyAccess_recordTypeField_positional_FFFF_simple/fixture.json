@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.assignment('= 0')",
-   "expected": "AssignmentExpression\n  leftHandSide: PropertyAccess\n    target: SimpleIdentifier\n      token: r\n      element: <testLibrary>::@function::f::@formalParameter::r\n      staticType: (int, String)\n    operator: .\n    propertyName: SimpleIdentifier\n      token: $4\n      element: <null>\n      staticType: null\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <null>\n  writeType: InvalidType\n  element: <null>\n  staticType: int\n"
+   "query": "result.findNode.directAssignment('= 0')",
+   "expected": "DirectAssignment\n  target: ReceiverPropertyAssignmentTarget\n    receiver: UnqualifiedNameExpression\n      name: r\n      resolution: VariableReadResolution\n        element: <testLibrary>::@function::f::@formalParameter::r\n        type: (int, String)\n      staticType: (int, String)\n    operator: .\n    name: $4\n    read: <null>\n    write: InvalidNamedWriteResolution\n      recoveryElement: <null>\n  operator: =\n  value: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  staticType: int\nV1: AssignmentExpression\n  leftHandSide: PropertyAccess\n    target: SimpleIdentifier\n      token: r\n      element: <testLibrary>::@function::f::@formalParameter::r\n      staticType: (int, String)\n    operator: .\n    propertyName: SimpleIdentifier\n      token: $4\n      element: <null>\n      staticType: null\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <null>\n  writeType: InvalidType\n  element: <null>\n  staticType: int\n"
   }
  ]
 }

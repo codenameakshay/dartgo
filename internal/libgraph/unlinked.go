@@ -161,8 +161,10 @@ func extract(unit *ast.CompilationUnit) *Unlinked {
 				u.HasDartCoreImport = true
 			}
 		case *ast.LibraryDirective:
+			if !u.HasLibrary {
+				u.LibraryDocs = docImports(d.DocumentationComment())
+			}
 			u.HasLibrary = true
-			u.LibraryDocs = docImports(d.DocumentationComment())
 			u.LibraryName = nil
 			if d.Name() != nil {
 				name := joinTokens(d.Name())

@@ -231,7 +231,7 @@ func (this *typePropertyResolverObj) Resolve(hasRead bool, hasWrite bool, name s
 			}
 			if rtIs[BinaryExpression](parentNode) || rtIs[RelationalPattern](parentNode) {
 				locatableDiagnostic = UncheckedOperatorInvocationOfNullableValue.WithArguments()(name)
-			} else if rtIs[MethodInvocation](parentNode) || isMethodReferenceExpression(parentNode) {
+			} else if rtIs[MethodInvocation](parentNode) || (isMethodReferenceExpression(parentNode) && !(hasWrite && name != "[]" && rtIs[AssignmentExpressionImpl](parentNode) && parentNode.(AssignmentExpressionImpl).Operator().Type == TokenType_EQ)) {
 				locatableDiagnostic = UncheckedMethodInvocationOfNullableValue.WithArguments()(name)
 			} else if rtIs[FunctionExpressionInvocation](parentNode) {
 				locatableDiagnostic = UncheckedInvocationOfNullableValue

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/integer_literal_out_of_range_test.dart",
+ "class": "IntegerLiteralOutOfRangeTest",
+ "test": "test_hex_exceeds64Bits",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 8,
+     "length": 26,
+     "code": "diag.integerLiteralOutOfRange",
+     "message": "The integer literal 0xFFFF_FFFF_FFFF_FFFF_FFFF can't be represented in 64 bits."
+    }
+   ]
+  }
+ }
+}

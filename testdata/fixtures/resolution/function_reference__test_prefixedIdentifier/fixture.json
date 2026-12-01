@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.functionReference('c.f;')",
-   "expected": "FunctionReference\n  function: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: c\n      element: <testLibrary>::@function::foo::@formalParameter::c\n      staticType: C\n    period: .\n    identifier: SimpleIdentifier\n      token: f\n      element: <testLibrary>::@class::C::@getter::f\n      staticType: void Function<T>(T)\n    element: <testLibrary>::@class::C::@getter::f\n    staticType: void Function<T>(T)\n  staticType: void Function(int)\n  typeArgumentTypes\n    int\n"
+   "query": "result.findNode.implicitFunctionInstantiation('c.f;')",
+   "expected": "ImplicitFunctionInstantiation\n  operand: ReceiverPropertyExtraction\n    receiver: UnqualifiedNameExpression\n      name: c\n      resolution: VariableReadResolution\n        element: <testLibrary>::@function::foo::@formalParameter::c\n        type: C\n      staticType: C\n    operator: .\n    name: f\n    resolution: GetterInvocationResolution\n      element: <testLibrary>::@class::C::@getter::f\n      invokeType: void Function<T>(T) Function()\n      type: void Function<T>(T)\n    staticType: void Function<T>(T)\n  staticType: void Function(int)\n  typeArgumentTypes\n    int\nV1: FunctionReference\n  function: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: c\n      element: <testLibrary>::@function::foo::@formalParameter::c\n      staticType: C\n    period: .\n    identifier: SimpleIdentifier\n      token: f\n      element: <testLibrary>::@class::C::@getter::f\n      staticType: void Function<T>(T)\n    element: <testLibrary>::@class::C::@getter::f\n    staticType: void Function<T>(T)\n  staticType: void Function(int)\n  typeArgumentTypes\n    int\n"
   }
  ]
 }

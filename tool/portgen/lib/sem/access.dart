@@ -247,7 +247,7 @@ extension SemAccess on Sem {
     if (el is MethodElement) return '$embedded.${member(name)}';
     final v = variableOf(el);
     if (v is FieldElement && !isExplicitAccessor(el)) return fieldRead(v, '$embedded.${field(name)}');
-    return '$embedded.${member(name)}()';
+    return adapt('$embedded.${member(name)}()', sigOf(el as ExecutableElement).returnType, el.returnType);
   }
 
   String rtSuperCore(String name, InterfaceElement c) {

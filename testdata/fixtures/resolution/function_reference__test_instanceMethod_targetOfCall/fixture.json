@@ -1,0 +1,31 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_reference_test.dart",
+ "class": "FunctionReferenceResolutionTest_BeforeConstructorTearoffs",
+ "test": "test_instanceMethod_targetOfCall",
+ "language": "2.14",
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 63,
+     "length": 23,
+     "code": "diag.sdkVersionConstructorTearoffs",
+     "message": "Tearing off a constructor requires the 'constructor-tearoffs' language feature."
+    }
+   ]
+  }
+ }
+}

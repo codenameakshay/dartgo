@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/default_value_in_redirecting_factory_constructor_test.dart",
+ "class": "DefaultValueInRedirectingFactoryConstructorTest",
+ "test": "test_enum_optionalPositional_defaultAugmentation_redirectAugmentation",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 95,
+     "length": 1,
+     "code": "diag.defaultValueInRedirectingFactoryConstructor",
+     "message": "Default values aren't allowed in factory constructors that redirect to another constructor."
+    }
+   ]
+  }
+ }
+}

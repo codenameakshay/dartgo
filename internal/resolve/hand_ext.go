@@ -12,7 +12,7 @@ import (
 // Extensions of the analyzer's dart/ast/extensions.dart and utilities.
 
 func ExpressionImplExtension_typeOrThrow(e ast.Expression) TypeImpl {
-	t := e.StaticType()
+	t := expressionSemanticType(e)
 	if t == nil {
 		panic("No type: " + e.ToSource())
 	}
@@ -190,4 +190,32 @@ func VerifySuperFormalParameters(diagnosticReporter DiagnosticReporter, formalPa
 		}
 	}
 	return result
+}
+
+// V1 exposes the legacy super-reference type. V2 wraps a bare super in an
+// InvalidSuperExpression whose semantic type is invalid, without changing that
+// projected child. Keep the distinction when feeding types into inference.
+func expressionSemanticType(e ast.Expression) TypeImpl {
+	if _, ok := e.(*ast.SuperExpression); ok {
+		receiver := false
+		switch parent := e.Parent().(type) {
+		case *ast.PropertyAccess:
+			receiver = parent.Target() == e
+		case *ast.MethodInvocation:
+			receiver = parent.Target() == e
+		case *ast.BinaryExpression:
+			operator := parent.Operator().Type
+			receiver = parent.LeftOperand() == e && ((operator.IsUserDefinableOperator && operator.IsBinaryOperator) || operator == TokenType_BANG_EQ)
+		case *ast.PrefixExpression:
+			receiver = parent.Operand() == e && (parent.Operator().Type == TokenType_MINUS || parent.Operator().Type == scanner.TokenTypeTilde)
+		case *ast.FunctionExpressionInvocation:
+			receiver = parent.Function() == e
+		case *ast.IndexExpression:
+			receiver = parent.Target() == e
+		}
+		if !receiver {
+			return InvalidTypeImpl_instance
+		}
+	}
+	return e.StaticType()
 }

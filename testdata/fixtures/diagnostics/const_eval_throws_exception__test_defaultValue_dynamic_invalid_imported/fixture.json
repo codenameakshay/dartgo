@@ -1,0 +1,32 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/const_eval_throws_exception_test.dart",
+ "class": "ConstEvalThrowsExceptionTest",
+ "test": "test_defaultValue_dynamic_invalid_imported",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/other.dart",
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/other.dart": [
+    {
+     "offset": 55,
+     "length": 5,
+     "code": "diag.constEvalThrowsException",
+     "message": "Evaluation of this constant expression throws an exception."
+    }
+   ]
+  }
+ }
+}

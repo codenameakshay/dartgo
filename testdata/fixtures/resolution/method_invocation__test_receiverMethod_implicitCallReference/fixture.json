@@ -1,0 +1,22 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_receiverMethod_implicitCallReference",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleImplicitCallTearOff",
+   "expected": "ImplicitCallTearOff\n  operand: ReceiverMethodInvocation\n    receiver: ConstructorInvocation\n      constructorReference: ConstructorReference2\n        typeReference: ConstructorTypeReference\n          name: C2\n          element: <testLibrary>::@class::C2\n          type: C2\n        element: <testLibrary>::@class::C2::@constructor::new\n      argumentList: ArgumentList\n        leftParenthesis: (\n        rightParenthesis: )\n      staticType: C2\n    operator: .\n    name: something\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    resolution: ExecutableInvocationResolution\n      element: <testLibrary>::@class::C2::@method::something\n      invokeType: C Function()\n      type: C\n    staticType: C\n  correspondingParameter: <testLibrary>::@function::f::@formalParameter::callback\n  element: <testLibrary>::@class::C::@method::call\n  staticType: void Function()\nV1: ImplicitCallReference\n  expression: MethodInvocation\n    target: InstanceCreationExpression\n      constructorName: ConstructorName\n        type: NamedType\n          name: C2\n          element: <testLibrary>::@class::C2\n          type: C2\n        element: <testLibrary>::@class::C2::@constructor::new\n      argumentList: ArgumentList\n        leftParenthesis: (\n        rightParenthesis: )\n      staticType: C2\n    operator: .\n    methodName: SimpleIdentifier\n      token: something\n      element: <testLibrary>::@class::C2::@method::something\n      staticType: C Function()\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    staticInvokeType: C Function()\n    staticType: C\n  correspondingParameter: <testLibrary>::@function::f::@formalParameter::callback\n  element: <testLibrary>::@class::C::@method::call\n  staticType: void Function()\n"
+  }
+ ]
+}

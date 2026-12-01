@@ -47,6 +47,13 @@ func (this *constructorReferenceResolverObj) Resolve(node ConstructorReferenceIm
 		var enclosingElement Element = node.ConstructorName().Type().Element()
 		if rtIs[TypeAliasElement](enclosingElement) {
 			var aliasedType DartType = enclosingElement.(TypeAliasElement).AliasedType()
+			if rtIs[FunctionType](aliasedType) && !name.IsSynthetic() {
+				diagnostic := UndefinedGetterOnFunctionType
+				if assignment, ok := node.Parent().(AssignmentExpressionImpl); ok && assignment.LeftHandSide() == node && assignment.Operator().Type == TokenType_EQ {
+					diagnostic = UndefinedSetterOnFunctionType
+				}
+				LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), diagnostic.WithArguments()(NamedTypeExtension_qualifiedName(node.ConstructorName().Type()), name.Name()).At(name))
+			}
 			enclosingElement = func() InterfaceElement {
 				if rtIs[InterfaceType](aliasedType) {
 					return aliasedType.(InterfaceType).Element().(InterfaceElement)
@@ -92,9 +99,9 @@ func (this *constructorReferenceResolverObj) _inferArgumentTypes(node Constructo
 		if inferred != nil {
 			var inferredReturnType InterfaceType = inferred.ReturnType().(InterfaceType)
 			var constructorElement InternalConstructorElement = SubstitutedConstructorElementImpl_from2(rawElement, inferredReturnType)
-			constructorName.SetElement(constructorElement.BaseElement().(ConstructorElementImpl))
+			constructorName.SetElement(constructorElement)
 			if _na54 := rtAsNil[ASTSimpleIdentifierImpl](constructorName.Name()); _na54 != nil {
-				_na54.SetElement(constructorElement.BaseElement().(ConstructorElementImpl))
+				_na54.SetElement(constructorElement)
 			}
 			recordStaticType(node, inferred, this.f__resolver)
 			constructorName.Type().SetType(nil)

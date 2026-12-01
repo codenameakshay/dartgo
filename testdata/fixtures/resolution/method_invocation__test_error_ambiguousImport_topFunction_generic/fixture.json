@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_error_ambiguousImport_topFunction_generic",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 48,
+     "length": 3,
+     "code": "diag.ambiguousImport",
+     "message": "The name 'foo' is defined in the libraries 'package:test/a.dart' and 'package:test/b.dart'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.unqualifiedFunctionInvocation('foo(test: 0)')",
+   "expected": "UnqualifiedFunctionInvocation\n  name: foo\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments2\n      NamedArgument\n        name: test\n        colon: :\n        argumentExpression2: IntegerLiteral\n          literal: 0\n          staticType: int\n        correspondingParameter: SubstitutedFormalParameterElementImpl\n          baseElement: package:test/a.dart::@function::foo::@formalParameter::test\n          substitution: {T: int}\n    rightParenthesis: )\n  resolution: InvalidInvocationResolution\n    type: void\n    candidates\n      candidate: multiplyDefinedElement\n        package:test/a.dart::@function::foo\n        package:test/b.dart::@function::foo\n    recovery: FunctionCallInvocationResolution\n      invokeType: void Function({int? test})\n      type: void\n  staticType: void\n  typeArgumentTypes\n    int\nV1: MethodInvocation\n  methodName: SimpleIdentifier\n    token: foo\n    element: multiplyDefinedElement\n      package:test/a.dart::@function::foo\n      package:test/b.dart::@function::foo\n    staticType: void Function({int? test})\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      NamedArgument\n        name: test\n        colon: :\n        argumentExpression: IntegerLiteral\n          literal: 0\n          staticType: int\n        correspondingParameter: SubstitutedFormalParameterElementImpl\n          baseElement: package:test/a.dart::@function::foo::@formalParameter::test\n          substitution: {T: int}\n    rightParenthesis: )\n  staticInvokeType: void Function({int? test})\n  staticType: void\n  typeArgumentTypes\n    int\n"
+  }
+ ]
+}

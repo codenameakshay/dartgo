@@ -1,0 +1,44 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/import_prefixed_assignment_target_test.dart",
+ "class": "ImportPrefixedAssignmentTargetResolutionTest",
+ "test": "test_direct_topLevelGetter_ambiguous",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 7,
+     "length": 8,
+     "code": "diag.unusedImport",
+     "message": "Unused import: 'a.dart'."
+    },
+    {
+     "offset": 29,
+     "length": 8,
+     "code": "diag.unusedImport",
+     "message": "Unused import: 'b.dart'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.directAssignment('p.foo = 0')",
+   "expected": "DirectAssignment\n  target: ImportPrefixedAssignmentTarget\n    importPrefix: ImportPrefixReference\n      name: p\n      period: .\n      element: <testLibraryFragment>::@prefix::p\n    name: foo\n    read: <null>\n    write: SetterInvocationResolution\n      element: package:test/c.dart::@setter::foo\n      acceptedType: int\n  operator: =\n  value: IntegerLiteral\n    literal: 0\n    correspondingParameter: package:test/c.dart::@setter::foo::@formalParameter::value\n    staticType: int\n  staticType: int\nV1: AssignmentExpression\n  leftHandSide: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: p\n      element: <testLibraryFragment>::@prefix::p\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: foo\n      element: <null>\n      staticType: null\n    element: <null>\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 0\n    correspondingParameter: package:test/c.dart::@setter::foo::@formalParameter::value\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: package:test/c.dart::@setter::foo\n  writeType: int\n  element: <null>\n  staticType: int\n"
+  }
+ ]
+}

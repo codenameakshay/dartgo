@@ -20,8 +20,8 @@
   "expected": {
    "lib/test.dart": [
     {
-     "offset": 8,
-     "length": 12,
+     "offset": 17,
+     "length": 13,
      "code": "lint.avoid_positional_boolean_parameters"
     }
    ]

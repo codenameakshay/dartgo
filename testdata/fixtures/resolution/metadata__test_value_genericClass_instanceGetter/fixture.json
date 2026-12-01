@@ -26,10 +26,10 @@
      "message": "The body might complete normally, causing 'null' to be returned, but the return type, 'T', is a potentially non-nullable type."
     },
     {
-     "offset": 31,
-     "length": 6,
-     "code": "diag.invalidAnnotation",
-     "message": "Annotation must be either a const variable reference or const constructor invocation."
+     "offset": 34,
+     "length": 3,
+     "code": "diag.staticAccessToInstanceMember",
+     "message": "Instance member 'foo' can't be accessed using static access."
     }
    ]
   }
@@ -38,7 +38,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.annotation('@A')",
-   "expected": "Annotation\n  atSign: @\n  name: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: A\n      element: <testLibrary>::@class::A\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: foo\n      element: <testLibrary>::@class::A::@getter::foo\n      staticType: null\n    element: <testLibrary>::@class::A::@getter::foo\n    staticType: null\n  element: <testLibrary>::@class::A::@getter::foo\n"
+   "expected": "Annotation\n  atSign: @\n  expression: ReceiverPropertyExtraction\n    receiver: StaticQualifier\n      name: A\n      element: <testLibrary>::@class::A\n    operator: .\n    name: foo\n    resolution: InvalidNamedReadResolution\n      recoveryElement: <testLibrary>::@class::A::@getter::foo\n    staticType: InvalidType\n  name: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: A\n      element: <testLibrary>::@class::A\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: foo\n      element: <testLibrary>::@class::A::@getter::foo\n      staticType: null\n    element: <testLibrary>::@class::A::@getter::foo\n    staticType: null\n  element: <testLibrary>::@class::A::@getter::foo\n"
   }
  ]
 }

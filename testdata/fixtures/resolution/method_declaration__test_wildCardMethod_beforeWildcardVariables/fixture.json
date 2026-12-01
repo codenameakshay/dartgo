@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_declaration_test.dart",
+ "class": "MethodDeclarationResolutionTest",
+ "test": "test_wildCardMethod_beforeWildcardVariables",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 61,
+     "length": 1,
+     "code": "diag.unusedElement",
+     "message": "The declaration '_' isn't referenced."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.methodDeclaration('_()')",
+   "expected": "MethodDeclaration\n  name: _\n  parameters: FormalParameterList\n    leftParenthesis: (\n    rightParenthesis: )\n  body: BlockFunctionBody\n    block: Block\n      leftBracket: {\n      rightBracket: }\n  declaredFragment: <testLibraryFragment> _@28\n    element: <testLibrary>::@class::C::@method::_\n      type: dynamic Function()\n"
+  }
+ ]
+}

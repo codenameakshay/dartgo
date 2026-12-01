@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/local_variable_test.dart",
+ "class": "LocalVariableResolutionTest",
+ "test": "test_localVariable_wildcardFunction_beforeWildcardVariables",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.unqualifiedFunctionInvocation('_();')",
+   "expected": "UnqualifiedFunctionInvocation\n  name: _\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  resolution: ExecutableInvocationResolution\n    element: _@24\n    invokeType: Null Function()\n    type: Null\n  staticType: Null\nV1: MethodInvocation\n  methodName: SimpleIdentifier\n    token: _\n    element: _@24\n    staticType: Null Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: Null Function()\n  staticType: Null\n"
+  }
+ ]
+}

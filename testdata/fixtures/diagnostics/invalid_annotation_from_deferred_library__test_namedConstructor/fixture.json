@@ -21,9 +21,9 @@
    "lib/test.dart": [
     {
      "offset": 49,
-     "length": 3,
-     "code": "diag.invalidAnnotationFromDeferredLibrary",
-     "message": "Constant values from a deferred library can't be used as annotations."
+     "length": 8,
+     "code": "diag.constDeferredClass",
+     "message": "Deferred classes can't be created with 'const'."
     }
    ]
   }

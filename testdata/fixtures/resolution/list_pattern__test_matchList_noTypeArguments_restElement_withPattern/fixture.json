@@ -32,7 +32,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleGuardedPattern.pattern",
-   "expected": "ListPattern\n  leftBracket: [\n  elements\n    ConstantPattern\n      expression: IntegerLiteral\n        literal: 0\n        staticType: int\n      matchedValueType: int\n    RestPatternElement\n      operator: ...\n      pattern: DeclaredVariablePattern\n        keyword: var\n        name: rest\n        declaredFragment: isPublic rest@46\n          element: hasImplicitType isPublic\n            type: List<int>\n        matchedValueType: List<int>\n  rightBracket: ]\n  matchedValueType: List<int>\n  requiredType: List<int>\n"
+   "expected": "ListPattern\n  leftBracket: [\n  elements\n    ConstantPattern\n      expression2: IntegerLiteral\n        literal: 0\n        staticType: int\n      matchedValueType: int\n    RestPatternElement\n      operator: ...\n      pattern: DeclaredVariablePattern\n        keyword: var\n        name: rest\n        declaredFragment: isPublic rest@46\n          element: hasImplicitType isPublic\n            type: List<int>\n        matchedValueType: List<int>\n  rightBracket: ]\n  matchedValueType: List<int>\n  requiredType: List<int>\n"
   }
  ]
 }

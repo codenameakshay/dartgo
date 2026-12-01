@@ -32,7 +32,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.constructorDeclaration('factory B')",
-   "expected": "ConstructorDeclaration\n  factoryKeyword: factory\n  typeName: SimpleIdentifier\n    token: B\n    element: <testLibrary>::@class::B\n    staticType: null\n  period: .\n  name: named\n  parameters: FormalParameterList\n    leftParenthesis: (\n    rightParenthesis: )\n  separator: =\n  redirectedConstructor: ConstructorName\n    type: NamedType\n      name: A\n      element: <testLibrary>::@class::A\n      type: A\n    element: <null>\n  body: EmptyFunctionBody\n    semicolon: ;\n  declaredFragment: <testLibraryFragment> named@61\n    element: <testLibrary>::@class::B::@constructor::named\n      type: B Function()\n"
+   "expected": "ConstructorDeclaration\n  factoryKeyword: factory\n  typeName2: B\n  typeName(v1): SimpleIdentifier\n    token: B\n    element: <testLibrary>::@class::B\n    staticType: null\n  period: .\n  name: named\n  parameters: FormalParameterList\n    leftParenthesis: (\n    rightParenthesis: )\n  separator: =\n  factoryRedirectionTarget: ConstructorReference2\n    typeReference: ConstructorTypeReference\n      name: A\n      element: <testLibrary>::@class::A\n      type: A\n    element: <null>\n  body: EmptyFunctionBody\n    semicolon: ;\n  redirectedConstructor: ConstructorName\n    type: NamedType\n      name: A\n      element: <testLibrary>::@class::A\n      type: A\n    element: <null>\n  declaredFragment: <testLibraryFragment> named@61\n    element: <testLibrary>::@class::B::@constructor::named\n      type: B Function()\n"
   }
  ]
 }

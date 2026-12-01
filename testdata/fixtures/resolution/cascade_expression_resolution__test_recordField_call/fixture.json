@@ -1,0 +1,22 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/cascade_expression_resolution_test.dart",
+ "class": "CascadeExpressionResolutionTest",
+ "test": "test_recordField_call",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.callInvocation(r\"$1('')\")",
+   "expected": "CallInvocation\n  receiver: CascadePropertyExtraction\n    name: $1\n    resolution: RecordFieldReadResolution\n      type: int Function(String)\n    staticType: int Function(String)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments2\n      SimpleStringLiteral\n        literal: ''\n    rightParenthesis: )\n  resolution: FunctionTypeInvocationResolution\n    invokeType: int Function(String)\n    type: int\n  staticType: int\nV1: FunctionExpressionInvocation\n  function: PropertyAccess\n    operator: ..\n    propertyName: SimpleIdentifier\n      token: $1\n      element: <null>\n      staticType: int Function(String)\n    staticType: int Function(String)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      SimpleStringLiteral\n        literal: ''\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: int Function(String)\n  staticType: int\n"
+  }
+ ]
+}

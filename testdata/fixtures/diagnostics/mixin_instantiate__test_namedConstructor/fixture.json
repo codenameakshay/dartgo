@@ -37,8 +37,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.singleInstanceCreationExpression",
-   "expected": "InstanceCreationExpression\n  keyword: new\n  constructorName: ConstructorName\n    type: NamedType\n      name: M\n      element: <testLibrary>::@mixin::M\n      type: M\n    period: .\n    name: SimpleIdentifier\n      token: named\n      element: <null>\n      staticType: null\n    element: <null>\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticType: M\ninvalidNodes\n  ConstructorDeclarationImpl [12, 24)\n"
+   "query": "result.findNode.singleConstructorInvocation",
+   "expected": "ConstructorInvocation\n  keyword: new\n  constructorReference: ConstructorReference2\n    typeReference: ConstructorTypeReference\n      name: M\n      element: <testLibrary>::@mixin::M\n      type: M\n    selector: ConstructorSelector\n      period: .\n      name2: named\n    element: <null>\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticType: M\nV1: InstanceCreationExpression\n  keyword: new\n  constructorName: ConstructorName\n    type: NamedType\n      name: M\n      element: <testLibrary>::@mixin::M\n      type: M\n    period: .\n    name: SimpleIdentifier\n      token: named\n      element: <null>\n      staticType: null\n    element: <null>\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticType: M\ninvalidNodes\n  ConstructorDeclarationImpl [12, 24)\n"
   }
  ]
 }

@@ -17,27 +17,6 @@
   "checkedFiles": [
    "lib/test.dart"
   ],
-  "expected": {
-   "lib/test.dart": [
-    {
-     "offset": 41,
-     "length": 3,
-     "code": "diag.implementsRepeated",
-     "message": "'int' can only be implemented once."
-    },
-    {
-     "offset": 46,
-     "length": 3,
-     "code": "diag.implementsRepeated",
-     "message": "'int' can only be implemented once."
-    },
-    {
-     "offset": 51,
-     "length": 3,
-     "code": "diag.implementsRepeated",
-     "message": "'int' can only be implemented once."
-    }
-   ]
-  }
+  "expected": {}
  }
 }

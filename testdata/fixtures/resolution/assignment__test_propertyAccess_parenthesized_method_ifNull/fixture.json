@@ -1,0 +1,50 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "AssignmentExpressionResolutionTest",
+ "test": "test_propertyAccess_parenthesized_method_ifNull",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 49,
+     "length": 3,
+     "code": "diag.assignmentToMethod",
+     "message": "Methods can't be assigned a value."
+    },
+    {
+     "offset": 57,
+     "length": 5,
+     "code": "diag.deadCode",
+     "message": "Dead code."
+    },
+    {
+     "offset": 57,
+     "length": 5,
+     "code": "diag.deadNullAwareExpression",
+     "message": "The left operand can't be null, so the right operand is never executed."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.ifNullAssignment('foo ??= () {}')",
+   "expected": "IfNullAssignment\n  target: ReceiverPropertyAssignmentTarget\n    receiver: ParenthesizedExpression\n      leftParenthesis: (\n      expression2: UnqualifiedNameExpression\n        name: a\n        resolution: VariableReadResolution\n          element: <testLibrary>::@function::f::@formalParameter::a\n          type: A\n        staticType: A\n      rightParenthesis: )\n      staticType: A\n    operator: .\n    name: foo\n    read: ExecutableTearOffResolution\n      element: <testLibrary>::@class::A::@method::foo\n      type: void Function()\n    write: InvalidNamedWriteResolution\n      recoveryElement: <testLibrary>::@class::A::@method::foo\n  operator: ??=\n  value: FunctionExpression\n    parameters: FormalParameterList\n      leftParenthesis: (\n      rightParenthesis: )\n    body: BlockFunctionBody\n      block: Block\n        leftBracket: {\n        rightBracket: }\n    declaredFragment: <testLibraryFragment> null@null\n      element: null@null\n        type: Never Function()\n    correspondingParameter: <null>\n    staticType: Never Function()\n  staticType: void Function()\nV1: AssignmentExpression\n  leftHandSide: PropertyAccess\n    target: ParenthesizedExpression\n      leftParenthesis: (\n      expression: SimpleIdentifier\n        token: a\n        element: <testLibrary>::@function::f::@formalParameter::a\n        staticType: A\n      rightParenthesis: )\n      staticType: A\n    operator: .\n    propertyName: SimpleIdentifier\n      token: foo\n      element: <null>\n      staticType: null\n    staticType: null\n  operator: ??=\n  rightHandSide: FunctionExpression\n    parameters: FormalParameterList\n      leftParenthesis: (\n      rightParenthesis: )\n    body: BlockFunctionBody\n      block: Block\n        leftBracket: {\n        rightBracket: }\n    declaredFragment: <testLibraryFragment> null@null\n      element: null@null\n        type: Never Function()\n    correspondingParameter: <null>\n    staticType: Never Function()\n  readElement: <testLibrary>::@class::A::@method::foo\n  readType: void Function()\n  writeElement: <testLibrary>::@class::A::@method::foo\n  writeType: InvalidType\n  element: <null>\n  staticType: void Function()\n"
+  }
+ ]
+}

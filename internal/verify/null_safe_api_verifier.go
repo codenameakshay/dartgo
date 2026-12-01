@@ -91,9 +91,12 @@ func (this *nullSafeApiVerifierObj) _checkTypes(node ASTExpressionImpl, memberNa
 	}
 	var argumentIsNull bool = argument == nil || this.f__typeSystem.IsNull(argumentType)
 	if argumentIsNull {
-		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, NullArgumentToNonNullType.WithArguments()(memberName, type_.GetDisplayString(false, true)).At(func() ArgumentImpl {
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, NullArgumentToNonNullType.WithArguments()(memberName, type_.GetDisplayString(false, false, true)).At(func() SyntacticEntity {
 			if _v304 := argument; _v304 != nil {
 				return _v304
+			}
+			if invocation, ok := node.(MethodInvocationImpl); ok && invocation.IsCascaded() {
+				return NewSourceRange(invocation.MethodName().Offset(), invocation.End()-invocation.MethodName().Offset())
 			}
 			return node
 		}()))

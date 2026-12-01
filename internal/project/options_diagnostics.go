@@ -2,7 +2,6 @@ package project
 
 import (
 	"fmt"
-	"path/filepath"
 	"slices"
 	"strings"
 
@@ -355,9 +354,6 @@ func (v optionsValidator) formatter(n *Node) {
 
 func (v optionsValidator) plugins(n *Node, file, root string, initial bool) {
 	v.mapSection(n, "plugins", true, func(m *Node) {
-		if initial && filepath.Dir(file) != root {
-			v.add(m, diag.PluginsInInnerOptions.WithArguments()(root))
-		}
 		for i, key := range m.Keys {
 			s, ok := key.String()
 			if !ok {

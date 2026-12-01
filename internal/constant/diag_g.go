@@ -60,7 +60,6 @@ var (
 	MissingConstInSetLiteral                                = diagnostic.MissingConstInSetLiteral
 	NoAnnotationConstructorArguments                        = diagnostic.NoAnnotationConstructorArguments
 	NonBoolCondition                                        = diagnostic.NonBoolCondition
-	NonConstantAnnotationConstructor                        = diagnostic.NonConstantAnnotationConstructor
 	NonConstantCaseExpression                               = diagnostic.NonConstantCaseExpression
 	NonConstantCaseExpressionFromDeferredLibrary            = diagnostic.NonConstantCaseExpressionFromDeferredLibrary
 	NonConstantDefaultValue                                 = diagnostic.NonConstantDefaultValue

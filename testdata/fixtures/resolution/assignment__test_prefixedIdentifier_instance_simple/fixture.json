@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.assignment('x = 2')",
-   "expected": "AssignmentExpression\n  leftHandSide: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: a\n      element: <testLibrary>::@function::f::@formalParameter::a\n      staticType: A\n    period: .\n    identifier: SimpleIdentifier\n      token: x\n      element: <null>\n      staticType: null\n    element: <null>\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 2\n    correspondingParameter: <testLibrary>::@class::A::@setter::x::@formalParameter::_\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <testLibrary>::@class::A::@setter::x\n  writeType: num\n  element: <null>\n  staticType: int\n"
+   "query": "result.findNode.directAssignment('x = 2')",
+   "expected": "DirectAssignment\n  target: ReceiverPropertyAssignmentTarget\n    receiver: UnqualifiedNameExpression\n      name: a\n      resolution: VariableReadResolution\n        element: <testLibrary>::@function::f::@formalParameter::a\n        type: A\n      staticType: A\n    operator: .\n    name: x\n    read: <null>\n    write: SetterInvocationResolution\n      element: <testLibrary>::@class::A::@setter::x\n      acceptedType: num\n  operator: =\n  value: IntegerLiteral\n    literal: 2\n    correspondingParameter: <testLibrary>::@class::A::@setter::x::@formalParameter::_\n    staticType: int\n  staticType: int\nV1: AssignmentExpression\n  leftHandSide: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: a\n      element: <testLibrary>::@function::f::@formalParameter::a\n      staticType: A\n    period: .\n    identifier: SimpleIdentifier\n      token: x\n      element: <null>\n      staticType: null\n    element: <null>\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 2\n    correspondingParameter: <testLibrary>::@class::A::@setter::x::@formalParameter::_\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <testLibrary>::@class::A::@setter::x\n  writeType: num\n  element: <null>\n  staticType: int\n"
   }
  ]
 }

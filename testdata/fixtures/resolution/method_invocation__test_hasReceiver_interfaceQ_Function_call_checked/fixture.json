@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.methodInvocation('foo?.call()')",
-   "expected": "MethodInvocation\n  target: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@function::f::@formalParameter::foo\n    staticType: Function?\n  operator: ?.\n  methodName: SimpleIdentifier\n    token: call\n    element: <null>\n    staticType: dynamic\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: dynamic\n  staticType: dynamic\n"
+   "query": "result.findNode.receiverMethodInvocation('foo?.call()')",
+   "expected": "ReceiverMethodInvocation\n  receiver: UnqualifiedNameExpression\n    name: foo\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::foo\n      type: Function?\n    staticType: Function?\n  operator: ?.\n  name: call\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  resolution: FunctionInterfaceInvocationResolution\n    type: dynamic\n  staticType: dynamic\nV1: MethodInvocation\n  target: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@function::f::@formalParameter::foo\n    staticType: Function?\n  operator: ?.\n  methodName: SimpleIdentifier\n    token: call\n    element: <null>\n    staticType: dynamic\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: dynamic\n  staticType: dynamic\n"
   }
  ]
 }

@@ -72,6 +72,7 @@ func (this *prefixExpressionResolverObj) Resolve(node PrefixExpressionImpl, cont
 	var operand ASTExpressionImpl = node.Operand().(ASTExpressionImpl)
 	if operator.IsIncrementOperator() {
 		var operandResolution PropertyElementResolverResult = this.f__resolver.ResolveForWrite(true, node.Operand().(ASTExpressionImpl))
+		operand = node.Operand().(ASTExpressionImpl)
 		var readElement Element = operandResolution.ReadElement2()
 		var writeElement Element = operandResolution.WriteElement2()
 		this.f__resolver.SetReadElement(operand, readElement, operandResolution.AtDynamicTarget())
@@ -87,7 +88,9 @@ func (this *prefixExpressionResolverObj) Resolve(node PrefixExpressionImpl, cont
 		this.f__resolver.AnalyzeExpression(operand, NewSharedTypeSchemaView(innerContextType), false, false, false)
 		this.f__resolver.PopRewrite()
 	}
-	this.self._resolve1(node)
+	if !operator.IsIncrementOperator() || (!rtIs[ExtensionOverrideImpl](node.Operand()) && (rtIs[IndexExpression](node.Operand()) || !rtIs[MethodElement](node.ReadElement()))) {
+		this.self._resolve1(node)
+	}
 	this.self._resolve2(node)
 }
 
@@ -150,6 +153,9 @@ func (this *prefixExpressionResolverObj) _resolve1(node PrefixExpressionImpl) {
 			LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), ReceiverOfTypeNever.At(operand))
 			return
 		}
+		if rtIs[SuperExpression](operand) && this.f__resolver.SuperLookupType(operand.(SuperExpression)) == InvalidTypeImpl_instance {
+			return
+		}
 		var result ResolutionResult = this.f__typePropertyResolver.Resolve(true, false, methodName, operand, nil, node.Operator(), operand, readType)
 		node.SetElement(rtAsNil[MethodElement](result.Getter2()))
 		if result.NeedsGetterError() {
@@ -187,9 +193,8 @@ func (this *prefixExpressionResolverObj) _resolve2(node PrefixExpressionImpl) {
 		} else if operator.IsIncrementOperator() {
 			if readType.IsDartCoreInt() {
 				staticType = this.self._typeProvider().IntType().(InterfaceTypeImpl)
-			} else {
-				this.self._checkForInvalidAssignmentIncDec(node, staticType)
 			}
+			this.self._checkForInvalidAssignmentIncDec(node, staticType)
 			if rtIs[ASTSimpleIdentifier](operand) {
 				var element Element = operand.(ASTSimpleIdentifier).Element()
 				if rtIs[PromotableElementImpl](element) {

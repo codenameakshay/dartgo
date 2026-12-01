@@ -23,13 +23,15 @@ Matcher same(Object? expected) =>
 Matcher hasLength(int n) =>
     Matcher((v) => (v as dynamic).length == n, 'length $n');
 
-void expect(Object? actual, Object? matcher) {
+void expect(Object? actual, Object? matcher, {String? reason}) {
   var ok = matcher is Matcher ? matcher.test(actual) : actual == matcher;
   if (!ok) {
     var want = matcher is Matcher ? matcher.description : '$matcher';
-    throw TestFailure('expected $want, got $actual');
+    throw TestFailure('expected $want, got $actual${reason == null ? '' : ': $reason'}');
   }
 }
+
+Matcher isA<T>() => Matcher((v) => v is T, 'isA<$T>');
 
 Never fail(String message) => throw TestFailure(message);
 

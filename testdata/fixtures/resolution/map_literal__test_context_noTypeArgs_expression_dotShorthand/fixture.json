@@ -32,7 +32,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleSetOrMapLiteral",
-   "expected": "SetOrMapLiteral\n  leftBracket: {\n  elements\n    DotShorthandPropertyAccess\n      period: .\n      propertyName: SimpleIdentifier\n        token: one\n        element: <testLibrary>::@enum::E::@getter::one\n        staticType: E\n      isDotShorthand: true\n      staticType: E\n  rightBracket: }\n  isMap: true\n  staticType: Map<E, String>\n"
+   "expected": "SetOrMapLiteral\n  leftBracket: {\n  elements2\n    DotShorthandNameExpression\n      period: .\n      name: one\n      shorthandContext: ValidDotShorthandContextResolution\n        contextType: E\n        lookupType: E\n      resolution: GetterInvocationResolution\n        element: <testLibrary>::@enum::E::@getter::one\n        invokeType: E Function()\n        type: E\n      staticType: E\n  elements(v1)\n    DotShorthandPropertyAccess\n      period: .\n      propertyName: SimpleIdentifier\n        token: one\n        element: <testLibrary>::@enum::E::@getter::one\n        staticType: E\n      staticType: E\n  rightBracket: }\n  isMap: true\n  staticType: Map<E, String>\n"
   }
  ]
 }

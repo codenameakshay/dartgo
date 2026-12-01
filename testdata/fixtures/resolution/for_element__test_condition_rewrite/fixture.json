@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.functionExpressionInvocation('b()')",
-   "expected": "FunctionExpressionInvocation\n  function: SimpleIdentifier\n    token: b\n    element: <testLibrary>::@function::f::@formalParameter::b\n    staticType: bool Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: bool Function()\n  staticType: bool\n"
+   "query": "result.findNode.callInvocation('b()')",
+   "expected": "CallInvocation\n  receiver: UnqualifiedNameExpression\n    name: b\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::b\n      type: bool Function()\n    staticType: bool Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  resolution: FunctionTypeInvocationResolution\n    invokeType: bool Function()\n    type: bool\n  staticType: bool\nV1: FunctionExpressionInvocation\n  function: SimpleIdentifier\n    token: b\n    element: <testLibrary>::@function::f::@formalParameter::b\n    staticType: bool Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: bool Function()\n  staticType: bool\n"
   }
  ]
 }

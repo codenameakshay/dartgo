@@ -1,0 +1,22 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/cascade_expression_resolution_test.dart",
+ "class": "CascadeExpressionResolutionTest",
+ "test": "test_index_followedByInvocation",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.receiverMethodInvocation('toRadixString(16)')",
+   "expected": "ReceiverMethodInvocation\n  receiver: CascadeIndexExpression\n    leftBracket: [\n    index: IntegerLiteral\n      literal: 0\n      correspondingParameter: SubstitutedFormalParameterElementImpl\n        baseElement: dart:core::@class::List::@method::[]::@formalParameter::index\n        substitution: {E: int}\n      staticType: int\n    rightBracket: ]\n    resolution: MethodIndexReadResolution\n      element: SubstitutedMethodElementImpl\n        baseElement: dart:core::@class::List::@method::[]\n        substitution: {E: int}\n      invokeType: int Function(int)\n      type: int\n    staticType: int\n  operator: .\n  name: toRadixString\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments2\n      IntegerLiteral\n        literal: 16\n        correspondingParameter: <null>\n        staticType: int\n    rightParenthesis: )\n  resolution: InvalidInvocationResolution\n    type: InvalidType\n    recovery: <null>\n  staticType: InvalidType\nV1: MethodInvocation\n  target: IndexExpression\n    period: ..\n    leftBracket: [\n    index: IntegerLiteral\n      literal: 0\n      correspondingParameter: SubstitutedFormalParameterElementImpl\n        baseElement: dart:core::@class::List::@method::[]::@formalParameter::index\n        substitution: {E: int}\n      staticType: int\n    rightBracket: ]\n    element: SubstitutedMethodElementImpl\n      baseElement: dart:core::@class::List::@method::[]\n      substitution: {E: int}\n    staticType: int\n  operator: .\n  methodName: SimpleIdentifier\n    token: toRadixString\n    element: <null>\n    staticType: InvalidType\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 16\n        correspondingParameter: <null>\n        staticType: int\n    rightParenthesis: )\n  staticInvokeType: InvalidType\n  staticType: InvalidType\n"
+  }
+ ]
+}

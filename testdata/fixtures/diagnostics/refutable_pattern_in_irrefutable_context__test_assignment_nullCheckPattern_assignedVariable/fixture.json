@@ -1,0 +1,38 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/refutable_pattern_in_irrefutable_context_test.dart",
+ "class": "RefutablePatternInIrrefutableContextTest",
+ "test": "test_assignment_nullCheckPattern_assignedVariable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 19,
+     "length": 2,
+     "code": "diag.refutablePatternInIrrefutableContext",
+     "message": "Refutable patterns can't be used in an irrefutable context."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singlePatternAssignment",
+   "expected": "PatternAssignment\n  pattern: ListPattern\n    leftBracket: [\n    elements\n      NullCheckPattern\n        pattern: AssignedVariablePattern\n          name: x\n          element: <testLibrary>::@function::f::@formalParameter::x\n          matchedValueType: int\n        operator: ?\n        matchedValueType: int\n    rightBracket: ]\n    matchedValueType: List<int>\n    requiredType: List<int>\n  equals: =\n  expression2: ListLiteral\n    leftBracket: [\n    elements2\n      IntegerLiteral\n        literal: 0\n        staticType: int\n    rightBracket: ]\n    staticType: List<int>\n  patternTypeSchema: List<_>\n  staticType: List<int>\n"
+  }
+ ]
+}

@@ -1,6 +1,8 @@
 package model
 
 import (
+	"github.com/codenameakshay/dartgo/internal/diagnostic"
+	"github.com/codenameakshay/dartgo/internal/features"
 	"github.com/codenameakshay/dartgo/internal/typeinfer"
 	"strconv"
 	"strings"
@@ -106,11 +108,9 @@ func (l lineInfo) LineStarts() []int { return l.starts }
 
 func NewLineInfo(starts []int) LineInfo { return lineInfo{starts} }
 
-type latestFeatureSet struct{}
-
-func (latestFeatureSet) IsEnabled(Feature) bool { return true }
-
-func NewFeatureSet_latestLanguageVersion(flags []string) FeatureSet { return latestFeatureSet{} }
+func NewFeatureSet_latestLanguageVersion(flags []string) FeatureSet {
+	return NewFeatureSetFromSyntax(features.NewFeatureSet(features.CurrentVersion, flags))
+}
 
 // IsGenerated is file_paths.isGenerated.
 func IsGenerated(path string) bool {
@@ -429,3 +429,19 @@ func (e *MissingRequiredSdkClassException) Error() string {
 func NewMissingRequiredSdkClassException(name string, classNames []string, path string, source string) *MissingRequiredSdkClassException {
 	return &MissingRequiredSdkClassException{name, classNames, path, source}
 }
+
+func (this *elementAnnotationImplObj) Element() Element { return this.f_annotationAst.Element() }
+
+func (this *genericInferrerObj) _diagnosticEntity(entity SyntacticEntity) SyntacticEntity {
+	return entity
+}
+
+func StringExtension_isPrivateName(name string) bool { return strings.HasPrefix(name, "_") }
+
+func (this *genericInferrerObj) _reportNamedInferenceFailure(reporter DiagnosticReporter, element Element, entity SyntacticEntity, name string) {
+	if element != nil && !this.self._hasOptionalTypeArgs(element) {
+		LiterateDiagnosticReporter_report(reporter, diagnostic.InferenceFailureOnFunctionInvocation.WithArguments()(name).At(entity))
+	}
+}
+
+func V1Projection_toV1Expression(expression ExpressionImpl) ExpressionImpl { return expression }

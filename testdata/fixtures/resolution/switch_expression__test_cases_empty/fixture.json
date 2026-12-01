@@ -32,7 +32,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleSwitchExpression",
-   "expected": "SwitchExpression\n  switchKeyword: switch\n  leftParenthesis: (\n  expression: IntegerLiteral\n    literal: 0\n    staticType: int\n  rightParenthesis: )\n  leftBracket: {\n  rightBracket: }\n  staticType: Never\n"
+   "expected": "SwitchExpression\n  switchKeyword: switch\n  leftParenthesis: (\n  expression2: IntegerLiteral\n    literal: 0\n    staticType: int\n  rightParenthesis: )\n  leftBracket: {\n  rightBracket: }\n  staticType: Never\n"
   }
  ]
 }

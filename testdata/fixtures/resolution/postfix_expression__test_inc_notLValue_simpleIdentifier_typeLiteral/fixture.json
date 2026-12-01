@@ -1,7 +1,7 @@
 {
  "suite": "resolution",
  "source": "pkg/analyzer/test/src/dart/resolution/postfix_expression_test.dart",
- "class": "PostfixExpressionResolutionTest",
+ "class": "PostfixIncrementOrDecrementResolutionTest",
  "test": "test_inc_notLValue_simpleIdentifier_typeLiteral",
  "language": null,
  "experiments": [
@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.postfix('int++')",
-   "expected": "PostfixExpression\n  operand: SimpleIdentifier\n    token: int\n    element: <null>\n    staticType: null\n  operator: ++\n  readElement: dart:core::@class::int\n  readType: InvalidType\n  writeElement: dart:core::@class::int\n  writeType: InvalidType\n  element: <null>\n  staticType: InvalidType\n"
+   "query": "result.findNode.incrementOrDecrement('int++')",
+   "expected": "IncrementOrDecrementExpression\n  target: UnqualifiedNameAssignmentTarget\n    name: int\n    read: InvalidNamedReadResolution\n      recoveryElement: dart:core::@class::int\n    write: InvalidNamedWriteResolution\n      recoveryElement: dart:core::@class::int\n  operator: ++\n  operation: increment\n  position: postfix\n  element: <null>\n  operatorResultType: dynamic\n  staticType: InvalidType\nV1: PostfixExpression\n  operand: SimpleIdentifier\n    token: int\n    element: <null>\n    staticType: null\n  operator: ++\n  readElement: dart:core::@class::int\n  readType: InvalidType\n  writeElement: dart:core::@class::int\n  writeType: InvalidType\n  element: <null>\n  staticType: InvalidType\n"
   }
  ]
 }

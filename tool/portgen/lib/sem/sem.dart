@@ -33,6 +33,7 @@ class TryCtx {
 }
 
 class Sem {
+  final caughtErrors = <String>[];
   final UnitSpec spec;
   Sem(this.spec);
 

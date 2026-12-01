@@ -148,7 +148,7 @@ func (this *instanceMemberInferrerObj) _inferAccessorOrField(field FieldElementI
 		if combinedGetterType != nil {
 			return combinedGetterType.ReturnType().(TypeImpl)
 		}
-		return DynamicTypeImpl_instance
+		return nil
 	}
 	_ = combinedGetterType
 	var combinedSetterType func() TypeImpl
@@ -160,25 +160,34 @@ func (this *instanceMemberInferrerObj) _inferAccessorOrField(field FieldElementI
 				return parameters[0].Type().(TypeImpl)
 			}
 		}
-		return DynamicTypeImpl_instance
+		return nil
 	}
 	_ = combinedSetterType
+	setFieldType := func(field FieldElementImpl, inferredType TypeImpl) {
+		typ := inferredType
+		if typ == nil {
+			typ = DynamicTypeImpl_instance
+		}
+		field.SetType(typ)
+		field.SetIsTypeInferredFromOverride(inferredType != nil)
+	}
+
 	if getter != nil {
 		if !getter.HasImplicitReturnType() {
 			return
 		}
 		if len(overriddenGetters) > 0 {
 			var returnType TypeImpl = combinedGetterType()
-			getter.SetReturnType(returnType)
 			var fieldElement FieldElementImpl = getter.Variable().(PropertyInducingElementImpl).(FieldElementImpl)
-			fieldElement.SetType(returnType)
+			setFieldType(fieldElement, returnType)
+			getter.SetReturnType(fieldElement.Type().(TypeImpl))
 			return
 		}
 		if (len(overriddenGetters) == 0) && (len(overriddenSetters) > 0) {
 			var returnType TypeImpl = combinedSetterType()
-			getter.SetReturnType(returnType)
 			var fieldElement FieldElementImpl = getter.Variable().(PropertyInducingElementImpl).(FieldElementImpl)
-			fieldElement.SetType(returnType)
+			setFieldType(fieldElement, returnType)
+			getter.SetReturnType(fieldElement.Type().(TypeImpl))
 			return
 		}
 		return
@@ -194,11 +203,15 @@ func (this *instanceMemberInferrerObj) _inferAccessorOrField(field FieldElementI
 			return
 		}
 		var setSetterValueType func(valueType TypeImpl)
-		setSetterValueType = func(valueType TypeImpl) {
+		setSetterValueType = func(inferredType TypeImpl) {
+			valueType := inferredType
+			if valueType == nil {
+				valueType = DynamicTypeImpl_instance
+			}
 			valueFormalParameter.SetType(valueType)
 			var field FieldElementImpl = setter.Variable().(PropertyInducingElementImpl).(FieldElementImpl)
 			if rtAsNil[GetterElementImpl](field.Getter()) == nil {
-				field.SetType(valueType)
+				setFieldType(field, inferredType)
 			}
 		}
 		_ = setSetterValueType
@@ -227,23 +240,25 @@ func (this *instanceMemberInferrerObj) _inferAccessorOrField(field FieldElementI
 			return
 		}
 		if (len(overriddenGetters) > 0) && (len(overriddenSetters) == 0) {
-			field.SetType(combinedGetterType())
+			setFieldType(field, combinedGetterType())
 			return
 		}
 		if (len(overriddenGetters) == 0) && (len(overriddenSetters) > 0) {
-			field.SetType(combinedSetterType())
+			setFieldType(field, combinedSetterType())
 			return
 		}
 		if (len(overriddenGetters) > 0) && (len(overriddenSetters) > 0) {
 			if field.IsFinal() {
-				field.SetType(combinedGetterType())
+				setFieldType(field, combinedGetterType())
 				return
 			}
 			if !field.IsFinal() {
 				var getterType TypeImpl = combinedGetterType()
 				var setterType TypeImpl = combinedSetterType()
-				if getterType == setterType {
-					field.SetType(getterType)
+				if getterType != nil && getterType.Equal(setterType) {
+					setFieldType(field, getterType)
+				} else if getterType != nil && setterType != nil {
+					field.SetTypeInferenceError(NewTopLevelInferenceErrorDifferentGetterAndSetterTypes(getterType.GetDisplayString(false, false, true), setterType.GetDisplayString(false, false, true)))
 				}
 				return
 			}
@@ -342,7 +357,7 @@ func (this *instanceMemberInferrerObj) _inferExecutable(element MethodElementImp
 							}
 							return ""
 						}()
-						var typeStr string = candidate.Type().(FunctionTypeImpl).GetDisplayString(false, true)
+						var typeStr string = candidate.Type().(FunctionTypeImpl).GetDisplayString(false, false, true)
 						return className + "." + name.Name() + " (" + typeStr + ")"
 					}), ", ")
 				}

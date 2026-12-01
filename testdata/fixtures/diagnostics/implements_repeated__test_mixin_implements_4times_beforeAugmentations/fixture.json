@@ -1,0 +1,43 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/implements_repeated_test.dart",
+ "class": "ImplementsRepeatedTest",
+ "test": "test_mixin_implements_4times_beforeAugmentations",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 76,
+     "length": 1,
+     "code": "diag.implementsRepeated",
+     "message": "'A' can only be implemented once."
+    },
+    {
+     "offset": 79,
+     "length": 1,
+     "code": "diag.implementsRepeated",
+     "message": "'A' can only be implemented once."
+    },
+    {
+     "offset": 82,
+     "length": 1,
+     "code": "diag.implementsRepeated",
+     "message": "'A' can only be implemented once."
+    }
+   ]
+  }
+ }
+}

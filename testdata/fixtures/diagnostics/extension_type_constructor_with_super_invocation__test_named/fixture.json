@@ -32,7 +32,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleSuperConstructorInvocation",
-   "expected": "SuperConstructorInvocation\n  superKeyword: super\n  period: .\n  constructorName: SimpleIdentifier\n    token: named\n    element: <null>\n    staticType: null\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  element: <null>\n"
+   "expected": "SuperConstructorInvocation\n  superKeyword: super\n  constructorSelector: ConstructorSelector\n    period: .\n    name2: named\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  period: .\n  constructorName: SimpleIdentifier\n    token: named\n    element: <null>\n    staticType: null\n  element: <null>\n"
   }
  ]
 }

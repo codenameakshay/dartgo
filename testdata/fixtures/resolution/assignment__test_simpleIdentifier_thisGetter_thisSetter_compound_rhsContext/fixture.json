@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "AssignmentExpressionResolutionTest",
+ "test": "test_simpleIdentifier_thisGetter_thisSetter_compound_rhsContext",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.compoundAssignment('x += valueOfType()')",
+   "expected": "CompoundAssignment\n  target: UnqualifiedNameAssignmentTarget\n    name: x\n    read: GetterInvocationResolution\n      element: <testLibrary>::@class::C::@getter::x\n      invokeType: int Function()\n      type: int\n    write: SetterInvocationResolution\n      element: <testLibrary>::@class::C::@setter::x\n      acceptedType: num\n  operator: +=\n  value: UnqualifiedFunctionInvocation\n    name: valueOfType\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    resolution: ExecutableInvocationResolution\n      element: <testLibrary>::@function::valueOfType\n      invokeType: num Function()\n      type: num\n    correspondingParameter: dart:core::@class::num::@method::+::@formalParameter::other\n    staticType: num\n    typeArgumentTypes\n      num\n  binaryOperator: add\n  element: dart:core::@class::num::@method::+\n  operatorResultType: num\n  staticType: num\nV1: AssignmentExpression\n  leftHandSide: SimpleIdentifier\n    token: x\n    element: <null>\n    staticType: null\n  operator: +=\n  rightHandSide: MethodInvocation\n    methodName: SimpleIdentifier\n      token: valueOfType\n      element: <testLibrary>::@function::valueOfType\n      staticType: T Function<T>()\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    correspondingParameter: dart:core::@class::num::@method::+::@formalParameter::other\n    staticInvokeType: num Function()\n    staticType: num\n    typeArgumentTypes\n      num\n  readElement: <testLibrary>::@class::C::@getter::x\n  readType: int\n  writeElement: <testLibrary>::@class::C::@setter::x\n  writeType: num\n  element: dart:core::@class::num::@method::+\n  staticType: num\n"
+  }
+ ]
+}

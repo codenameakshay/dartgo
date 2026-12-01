@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/constructor_tear_off_test.dart",
+ "class": "ConstructorTearOffResolutionTest",
+ "test": "test_typeArguments_nestedPropertyAccess",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleVariableDeclaration.initializer2!",
+   "expected": "ReceiverPropertyExtraction\n  receiver: ConstructorTearOff\n    typeReference: ConstructorTypeReference\n      name: C\n      typeArguments: TypeArgumentList\n        leftBracket: <\n        arguments\n          NamedType\n            name: int\n            element: dart:core::@class::int\n            type: int\n        rightBracket: >\n      element: <testLibrary>::@class::C\n      type: C<int>\n    selector: ConstructorSelector\n      period: .\n      name2: new\n    element: SubstitutedConstructorElementImpl\n      baseElement: <testLibrary>::@class::C::@constructor::new\n      substitution: {T: int}\n    staticType: C<int> Function()\n  operator: .\n  name: hashCode\n  resolution: GetterInvocationResolution\n    element: dart:core::@class::Object::@getter::hashCode\n    invokeType: int Function()\n    type: int\n  staticType: int\nV1: PropertyAccess\n  target: ConstructorReference\n    constructorName: ConstructorName\n      type: NamedType\n        name: C\n        typeArguments: TypeArgumentList\n          leftBracket: <\n          arguments\n            NamedType\n              name: int\n              element: dart:core::@class::int\n              type: int\n          rightBracket: >\n        element: <testLibrary>::@class::C\n        type: null\n      period: .\n      name: SimpleIdentifier\n        token: new\n        element: SubstitutedConstructorElementImpl\n          baseElement: <testLibrary>::@class::C::@constructor::new\n          substitution: {T: int}\n        staticType: null\n      element: SubstitutedConstructorElementImpl\n        baseElement: <testLibrary>::@class::C::@constructor::new\n        substitution: {T: int}\n    staticType: C<int> Function()\n  operator: .\n  propertyName: SimpleIdentifier\n    token: hashCode\n    element: dart:core::@class::Object::@getter::hashCode\n    staticType: int\n  staticType: int\n"
+  }
+ ]
+}

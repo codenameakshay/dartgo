@@ -417,3 +417,10 @@ func varianceFromKeywordString(keyword string) flow.Variance {
 	}
 	panic("Invalid keyword string for variance: " + keyword)
 }
+
+// Keep the linking-only base compatible with TypeImpl's display options.
+type linkTypeBase struct{ LinkTypeBase }
+
+func (b linkTypeBase) GetDisplayString(includePositionalParameterNames, preferTypeAlias, withNullability bool) string {
+	return b.LinkTypeBase.GetDisplayString(preferTypeAlias, withNullability)
+}

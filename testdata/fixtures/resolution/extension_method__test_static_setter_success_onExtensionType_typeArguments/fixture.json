@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.assignment('A.foo = 0')",
-   "expected": "AssignmentExpression\n  leftHandSide: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: A\n      element: <testLibrary>::@extensionType::A\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: foo\n      element: <null>\n      staticType: null\n    element: <null>\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 0\n    correspondingParameter: <testLibrary>::@extension::E::@setter::foo::@formalParameter::value\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <testLibrary>::@extension::E::@setter::foo\n  writeType: int\n  element: <null>\n  staticType: int\n"
+   "query": "result.findNode.directAssignment('A.foo = 0')",
+   "expected": "DirectAssignment\n  target: ReceiverPropertyAssignmentTarget\n    receiver: StaticQualifier\n      name: A\n      element: <testLibrary>::@extensionType::A\n    operator: .\n    name: foo\n    read: <null>\n    write: SetterInvocationResolution\n      element: <testLibrary>::@extension::E::@setter::foo\n      acceptedType: int\n  operator: =\n  value: IntegerLiteral\n    literal: 0\n    correspondingParameter: <testLibrary>::@extension::E::@setter::foo::@formalParameter::value\n    staticType: int\n  staticType: int\nV1: AssignmentExpression\n  leftHandSide: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: A\n      element: <testLibrary>::@extensionType::A\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: foo\n      element: <null>\n      staticType: null\n    element: <null>\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 0\n    correspondingParameter: <testLibrary>::@extension::E::@setter::foo::@formalParameter::value\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <testLibrary>::@extension::E::@setter::foo\n  writeType: int\n  element: <null>\n  staticType: int\n"
   }
  ]
 }

@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleFieldDeclaration",
-   "expected": "FieldDeclaration\n  fields: VariableDeclarationList\n    keyword: final\n    variables\n      VariableDeclaration\n        name: bar\n        equals: =\n        initializer: SimpleIdentifier\n          token: foo\n          element: <testLibrary>::@enum::A::@constructor::new::@formalParameter::foo\n          staticType: int\n        declaredFragment: <testLibraryFragment> bar@40\n  semicolon: ;\n  declaredFragment: <null>\n"
+   "expected": "FieldDeclaration\n  fields: VariableDeclarationList\n    keyword: final\n    variables\n      VariableDeclaration\n        name: bar\n        equals: =\n        initializer2: UnqualifiedNameExpression\n          name: foo\n          resolution: VariableReadResolution\n            element: <testLibrary>::@enum::A::@constructor::new::@formalParameter::foo\n            type: int\n          staticType: int\n        initializer(v1): SimpleIdentifier\n          token: foo\n          element: <testLibrary>::@enum::A::@constructor::new::@formalParameter::foo\n          staticType: int\n        declaredFragment: <testLibraryFragment> bar@40\n  semicolon: ;\n  declaredFragment: <null>\n"
   }
  ]
 }

@@ -157,7 +157,7 @@ void f() async {
   Future<int>();
   print('${Future<String>()}');
 }
-`, "Future<int>")
+`)
 	})
 	t.Run("await nested Future", func(t *testing.T) {
 		checkU9bLintSpans(t, "unawaited_futures", `Future<Future<void>> nested(int id) => throw UnimplementedError();
@@ -570,18 +570,19 @@ func TestLintPartOfNameOnlyBeforeEnhancedParts(t *testing.T) {
 	}
 }
 
-func TestLintImplementationImportInOrphanPart(t *testing.T) {
+// The 3.14 suite replaces the orphan-part case with attached part coverage.
+func TestLintImplementationImportInPart(t *testing.T) {
 	sdk := dartSDK("")
 	if sdk == "" {
 		t.Skip("no Dart SDK")
 	}
-	root := filepath.Join("..", "..", "testdata", "fixtures", "linter-rules", "implementation_imports__test_inPartFile")
+	root := filepath.Join("..", "..", "testdata", "fixtures", "linter-rules", "implementation_imports__test_samePackage_src_inPart")
 	var out bytes.Buffer
 	if err := runDiags(&out, "dump", root, sdk, nil, "implementation_imports"); err != nil {
 		t.Fatal(err)
 	}
-	if !strings.Contains(out.String(), "$ROOT/lib/test.dart\t26\t42\timplementation_imports\t") {
-		t.Fatalf("missing diagnostic for orphan part's implementation import:\n%s", &out)
+	if !strings.Contains(out.String(), "// file: lib/test.dart") || strings.Contains(out.String(), "\timplementation_imports\t") {
+		t.Fatalf("unexpected same-package implementation import output:\n%s", &out)
 	}
 }
 

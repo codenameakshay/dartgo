@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleGuardedPattern.pattern",
-   "expected": "ConstantPattern\n  expression: TypeLiteral\n    type: NamedType\n      importPrefix: ImportPrefixReference\n        name: prefix\n        period: .\n        element: <testLibraryFragment>::@prefix::prefix\n      name: A\n      element: package:test/a.dart::@typeAlias::A\n      type: int\n        alias: package:test/a.dart::@typeAlias::A\n    staticType: Type\n  matchedValueType: Object?\n"
+   "expected": "ConstantPattern\n  expression2: TypeLiteral\n    type: NamedType\n      importPrefix: ImportPrefixReference\n        name: prefix\n        period: .\n        element: <testLibraryFragment>::@prefix::prefix\n      name: A\n      element: package:test/a.dart::@typeAlias::A\n      type: int\n        alias: package:test/a.dart::@typeAlias::A\n    staticType: Type\n  matchedValueType: Object?\n"
   }
  ]
 }

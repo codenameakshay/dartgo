@@ -32,7 +32,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singlePrimaryConstructorBody",
-   "expected": "PrimaryConstructorBody\n  metadata\n    Annotation\n      atSign: @\n      name: SimpleIdentifier\n        token: deprecated\n        element: dart:core::@getter::deprecated\n        staticType: null\n      element: dart:core::@getter::deprecated\n  thisKeyword: this\n  body: EmptyFunctionBody\n    semicolon: ;\n"
+   "expected": "PrimaryConstructorBody\n  metadata\n    Annotation\n      atSign: @\n      expression: UnqualifiedNameExpression\n        name: deprecated\n        resolution: GetterInvocationResolution\n          element: dart:core::@getter::deprecated\n          invokeType: Deprecated Function()\n          type: Deprecated\n        staticType: Deprecated\n      name: SimpleIdentifier\n        token: deprecated\n        element: dart:core::@getter::deprecated\n        staticType: null\n      element: dart:core::@getter::deprecated\n  thisKeyword: this\n  body: EmptyFunctionBody\n    semicolon: ;\n"
   }
  ]
 }

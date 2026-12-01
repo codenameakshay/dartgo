@@ -1,0 +1,23 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_inference/function_expression_test.dart",
+ "class": "FunctionExpressionTest",
+ "test": "test_noContext_returnType_sync_blockBody_notNullable_switch_onEnum_imported_beforePatterns",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 1,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/a.dart",
+   "lib/test.dart"
+  ],
+  "expected": {}
+ }
+}

@@ -27,5 +27,12 @@
     }
    ]
   }
- }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleDotShorthandNameExpression",
+   "expected": "DotShorthandNameExpression\n  period: .\n  name: member\n  shorthandContext: InvalidDotShorthandContextResolution\n    contextType: null\n  resolution: InvalidNamedReadResolution\n    recoveryElement: <null>\n  staticType: InvalidType\nV1: DotShorthandPropertyAccess\n  period: .\n  propertyName: SimpleIdentifier\n    token: member\n    element: <null>\n    staticType: InvalidType\n  staticType: InvalidType\n"
+  }
+ ]
 }

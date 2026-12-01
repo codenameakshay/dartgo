@@ -1,3 +1,6 @@
 analyzer:
   enable-experiment:
-    - anonymous-methods
+    - augmentations
+    - enhanced-parts
+    - static-extensions
+    - variance

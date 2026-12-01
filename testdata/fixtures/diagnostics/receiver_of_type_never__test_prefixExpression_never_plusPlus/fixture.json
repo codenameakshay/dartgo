@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.prefix('++x')",
-   "expected": "PrefixExpression\n  operator: ++\n  operand: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: null\n  readElement: <testLibrary>::@function::f::@formalParameter::x\n  readType: Never\n  writeElement: <testLibrary>::@function::f::@formalParameter::x\n  writeType: Never\n  element: <null>\n  staticType: Never\n"
+   "query": "result.findNode.incrementOrDecrement('++x')",
+   "expected": "IncrementOrDecrementExpression\n  operator: ++\n  target: UnqualifiedNameAssignmentTarget\n    name: x\n    read: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::x\n      type: Never\n    write: VariableWriteResolution\n      element: <testLibrary>::@function::f::@formalParameter::x\n      acceptedType: Never\n  operation: increment\n  position: prefix\n  element: <null>\n  operatorResultType: Never\n  staticType: Never\nV1: PrefixExpression\n  operator: ++\n  operand: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: null\n  readElement: <testLibrary>::@function::f::@formalParameter::x\n  readType: Never\n  writeElement: <testLibrary>::@function::f::@formalParameter::x\n  writeType: Never\n  element: <null>\n  staticType: Never\n"
   }
  ]
 }

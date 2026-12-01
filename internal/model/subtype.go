@@ -12,6 +12,7 @@ type SubtypeHelper interface {
 	_isFunctionSubtypeOf(f FunctionTypeImpl, g FunctionTypeImpl) bool
 	_isInterfaceSubtypeOf(subType InterfaceTypeImpl, superType InterfaceTypeImpl) bool
 	_isRecordSubtypeOf(subType RecordTypeImpl, superType RecordTypeImpl) bool
+	_isSubtypeOf(T0 TypeImpl, T1 TypeImpl) bool
 	_typeSystem() TypeSystemImpl
 	_typeProvider() TypeProviderImpl
 	_nullNone() InterfaceTypeImpl
@@ -50,6 +51,206 @@ func NewSubtypeHelper(typeSystem TypeSystemImpl) SubtypeHelper {
 }
 
 func (this *subtypeHelperObj) IsSubtypeOf(T0 TypeImpl, T1 TypeImpl) bool {
+	var _tr435 bool
+	var _tr435d bool
+	func() {
+		defer func() {
+			this.f__typeSystem.ExitTypeOperation()
+		}()
+		defer func() {
+			if _r436 := recover(); _r436 != nil {
+				if rtIs[TypeOperationDepthLimitExceeded](_r436) {
+					_tr435 = false
+					_tr435d = true
+					return
+				} else {
+					panic(_r436)
+				}
+			}
+		}()
+		this.f__typeSystem.EnterTypeOperation()
+		_tr435 = this.self._isSubtypeOf(T0, T1)
+		_tr435d = true
+		return
+	}()
+	if _tr435d {
+		return _tr435
+	}
+	panic("unreachable")
+}
+
+func (this *subtypeHelperObj) _interfaceArguments(element InterfaceElementImpl, subType InterfaceTypeImpl, superType InterfaceTypeImpl) bool {
+	var parameters []TypeParameterElementImpl = rtConvSlice[TypeParameterElementImpl, TypeParameterElement](element.TypeParameters())
+	var subArguments []TypeImpl = rtConvSlice[TypeImpl, DartType](subType.TypeArguments())
+	var superArguments []TypeImpl = rtConvSlice[TypeImpl, DartType](superType.TypeArguments())
+	for i := 0; i < len(subArguments); i++ {
+		var parameter TypeParameterElementImpl = parameters[i]
+		var subArgument TypeImpl = subArguments[i]
+		var superArgument TypeImpl = superArguments[i]
+		var variance flow.Variance = parameter.Variance()
+		if variance.IsCovariant() {
+			if !this.self.IsSubtypeOf(subArgument, superArgument) {
+				return false
+			}
+		} else if variance.IsContravariant() {
+			if !this.self.IsSubtypeOf(superArgument, subArgument) {
+				return false
+			}
+		} else if variance.IsInvariant() {
+			if !this.self.IsSubtypeOf(subArgument, superArgument) || !this.self.IsSubtypeOf(superArgument, subArgument) {
+				return false
+			}
+		} else {
+			panic("Type parameter " + rtStr(parameter) + " has unknown " + "variance " + rtStr(variance) + " for subtype checking.")
+		}
+	}
+	return true
+}
+
+func (this *subtypeHelperObj) _isFunctionSubtypeOf(f FunctionTypeImpl, g FunctionTypeImpl) bool {
+	var fresh RelatedTypeParameters2 = this.f__typeSystem.RelateTypeParameters(rtConvSlice[TypeParameterElementImpl, TypeParameterElement](f.TypeParameters()), rtConvSlice[TypeParameterElementImpl, TypeParameterElement](g.TypeParameters()))
+	if fresh == nil {
+		return false
+	}
+	f = f.Instantiate(rtConvSlice[DartType, TypeParameterTypeImpl](fresh.TypeParameterTypes())).(FunctionTypeImpl)
+	g = g.Instantiate(rtConvSlice[DartType, TypeParameterTypeImpl](fresh.TypeParameterTypes())).(FunctionTypeImpl)
+	if !this.self.IsSubtypeOf(f.ReturnType().(TypeImpl), g.ReturnType().(TypeImpl)) {
+		return false
+	}
+	var fParameters []InternalFormalParameterElement = rtConvSlice[InternalFormalParameterElement, FormalParameterElement](f.FormalParameters())
+	var gParameters []InternalFormalParameterElement = rtConvSlice[InternalFormalParameterElement, FormalParameterElement](g.FormalParameters())
+	var fIndex int = 0
+	var gIndex int = 0
+	for fIndex < len(fParameters) && gIndex < len(gParameters) {
+		var fParameter InternalFormalParameterElement = fParameters[fIndex]
+		var gParameter InternalFormalParameterElement = gParameters[gIndex]
+		if fParameter.IsRequiredPositional() {
+			if gParameter.IsRequiredPositional() {
+				if this.self.IsSubtypeOf(gParameter.Type().(TypeImpl), fParameter.Type().(TypeImpl)) {
+					fIndex++
+					gIndex++
+				} else {
+					return false
+				}
+			} else {
+				return false
+			}
+		} else if fParameter.IsOptionalPositional() {
+			if gParameter.IsPositional() {
+				if this.self.IsSubtypeOf(gParameter.Type().(TypeImpl), fParameter.Type().(TypeImpl)) {
+					fIndex++
+					gIndex++
+				} else {
+					return false
+				}
+			} else {
+				return false
+			}
+		} else if fParameter.IsNamed() {
+			if gParameter.IsNamed() {
+				var fName *string = fParameter.Name()
+				var gName *string = gParameter.Name()
+				if fName == nil || gName == nil {
+					return false
+				}
+				var compareNames int = rtCompare((*fName), (*gName))
+				{
+					_s437 := compareNames
+					_ = _s437
+					switch {
+					case _s437 == 0:
+						if fParameter.IsRequiredNamed() && !gParameter.IsRequiredNamed() {
+							return false
+						} else if this.self.IsSubtypeOf(gParameter.Type().(TypeImpl), fParameter.Type().(TypeImpl)) {
+							fIndex++
+							gIndex++
+						} else {
+							return false
+						}
+					case _s437 < 0:
+						if fParameter.IsRequiredNamed() {
+							return false
+						} else {
+							fIndex++
+						}
+					default:
+						return false
+					}
+				}
+			} else {
+				break
+			}
+		}
+	}
+	for fIndex < len(fParameters) {
+		var fParameter InternalFormalParameterElement = fParameters[func() int { _p := fIndex; fIndex++; return _p }()]
+		if fParameter.IsRequired() {
+			return false
+		}
+	}
+	if gIndex < len(gParameters) {
+		return false
+	}
+	return true
+}
+
+func (this *subtypeHelperObj) _isInterfaceSubtypeOf(subType InterfaceTypeImpl, superType InterfaceTypeImpl) bool {
+	if (subType == superType) || superType.IsDartCoreObject() {
+		return true
+	}
+	if subType.IsDartCoreObject() {
+		return false
+	}
+	var subElement InterfaceElementImpl = subType.Element().(InterfaceElementImpl)
+	var superElement InterfaceElementImpl = superType.Element().(InterfaceElementImpl)
+	if subElement == superElement {
+		return this.self._interfaceArguments(superElement, subType, superType)
+	}
+	if subType.IsDartCoreFunction() || superType.IsDartCoreFunction() {
+		return false
+	}
+	for _, interface_ := range rtConvSlice[InterfaceTypeImpl, InterfaceType](subElement.AllSupertypes()) {
+		if interface_.Element().(InterfaceElementImpl) == superElement {
+			var substitution MapSubstitution = Substitution_fromInterfaceType(subType)
+			var substitutedInterface InterfaceTypeImpl = substitution.MapInterfaceType(interface_)
+			return this.self._interfaceArguments(superElement, substitutedInterface, superType)
+		}
+	}
+	return false
+}
+
+func (this *subtypeHelperObj) _isRecordSubtypeOf(subType RecordTypeImpl, superType RecordTypeImpl) bool {
+	var subPositional []RecordTypePositionalFieldImpl = rtConvSlice[RecordTypePositionalFieldImpl, RecordTypePositionalField](subType.PositionalFields())
+	var superPositional []RecordTypePositionalFieldImpl = rtConvSlice[RecordTypePositionalFieldImpl, RecordTypePositionalField](superType.PositionalFields())
+	if len(subPositional) != len(superPositional) {
+		return false
+	}
+	var subNamed []RecordTypeNamedFieldImpl = rtConvSlice[RecordTypeNamedFieldImpl, RecordTypeNamedField](subType.NamedFields())
+	var superNamed []RecordTypeNamedFieldImpl = rtConvSlice[RecordTypeNamedFieldImpl, RecordTypeNamedField](superType.NamedFields())
+	if len(subNamed) != len(superNamed) {
+		return false
+	}
+	for i := 0; i < len(subPositional); i++ {
+		var subField RecordTypePositionalFieldImpl = subPositional[i]
+		var superField RecordTypePositionalFieldImpl = superPositional[i]
+		if !this.self.IsSubtypeOf(subField.Type().(TypeImpl), superField.Type().(TypeImpl)) {
+			return false
+		}
+	}
+	for i := 0; i < len(subNamed); i++ {
+		var subField RecordTypeNamedFieldImpl = subNamed[i]
+		var superField RecordTypeNamedFieldImpl = superNamed[i]
+		if subField.Name() != superField.Name() {
+			return false
+		}
+		if !this.self.IsSubtypeOf(subField.Type().(TypeImpl), superField.Type().(TypeImpl)) {
+			return false
+		}
+	}
+	return true
+}
+
+func (this *subtypeHelperObj) _isSubtypeOf(T0 TypeImpl, T1 TypeImpl) bool {
 	if T0 == T1 {
 		return true
 	}
@@ -77,8 +278,8 @@ func (this *subtypeHelperObj) IsSubtypeOf(T0 TypeImpl, T1 TypeImpl) bool {
 			var S TypeImpl = T0.(TypeParameterTypeImpl).PromotedBound()
 			if S == nil {
 				var B TypeImpl = func() TypeImpl {
-					if _v424 := rtAsNil[TypeImpl](T0.(TypeParameterTypeImpl).Element().(TypeParameterElementImpl).Bound()); _v424 != nil {
-						return _v424
+					if _v438 := rtAsNil[TypeImpl](T0.(TypeParameterTypeImpl).Element().(TypeParameterElementImpl).Bound()); _v438 != nil {
+						return _v438
 					}
 					return this.f__objectQuestion
 				}()
@@ -209,175 +410,4 @@ func (this *subtypeHelperObj) IsSubtypeOf(T0 TypeImpl, T1 TypeImpl) bool {
 		}
 	}
 	return false
-}
-
-func (this *subtypeHelperObj) _interfaceArguments(element InterfaceElementImpl, subType InterfaceTypeImpl, superType InterfaceTypeImpl) bool {
-	var parameters []TypeParameterElementImpl = rtConvSlice[TypeParameterElementImpl, TypeParameterElement](element.TypeParameters())
-	var subArguments []TypeImpl = rtConvSlice[TypeImpl, DartType](subType.TypeArguments())
-	var superArguments []TypeImpl = rtConvSlice[TypeImpl, DartType](superType.TypeArguments())
-	for i := 0; i < len(subArguments); i++ {
-		var parameter TypeParameterElementImpl = parameters[i]
-		var subArgument TypeImpl = subArguments[i]
-		var superArgument TypeImpl = superArguments[i]
-		var variance flow.Variance = parameter.Variance()
-		if variance.IsCovariant() {
-			if !this.self.IsSubtypeOf(subArgument, superArgument) {
-				return false
-			}
-		} else if variance.IsContravariant() {
-			if !this.self.IsSubtypeOf(superArgument, subArgument) {
-				return false
-			}
-		} else if variance.IsInvariant() {
-			if !this.self.IsSubtypeOf(subArgument, superArgument) || !this.self.IsSubtypeOf(superArgument, subArgument) {
-				return false
-			}
-		} else {
-			panic("Type parameter " + rtStr(parameter) + " has unknown " + "variance " + rtStr(variance) + " for subtype checking.")
-		}
-	}
-	return true
-}
-
-func (this *subtypeHelperObj) _isFunctionSubtypeOf(f FunctionTypeImpl, g FunctionTypeImpl) bool {
-	var fresh RelatedTypeParameters2 = this.f__typeSystem.RelateTypeParameters(rtConvSlice[TypeParameterElementImpl, TypeParameterElement](f.TypeParameters()), rtConvSlice[TypeParameterElementImpl, TypeParameterElement](g.TypeParameters()))
-	if fresh == nil {
-		return false
-	}
-	f = f.Instantiate(rtConvSlice[DartType, TypeParameterTypeImpl](fresh.TypeParameterTypes())).(FunctionTypeImpl)
-	g = g.Instantiate(rtConvSlice[DartType, TypeParameterTypeImpl](fresh.TypeParameterTypes())).(FunctionTypeImpl)
-	if !this.self.IsSubtypeOf(f.ReturnType().(TypeImpl), g.ReturnType().(TypeImpl)) {
-		return false
-	}
-	var fParameters []InternalFormalParameterElement = rtConvSlice[InternalFormalParameterElement, FormalParameterElement](f.FormalParameters())
-	var gParameters []InternalFormalParameterElement = rtConvSlice[InternalFormalParameterElement, FormalParameterElement](g.FormalParameters())
-	var fIndex int = 0
-	var gIndex int = 0
-	for fIndex < len(fParameters) && gIndex < len(gParameters) {
-		var fParameter InternalFormalParameterElement = fParameters[fIndex]
-		var gParameter InternalFormalParameterElement = gParameters[gIndex]
-		if fParameter.IsRequiredPositional() {
-			if gParameter.IsRequiredPositional() {
-				if this.self.IsSubtypeOf(gParameter.Type().(TypeImpl), fParameter.Type().(TypeImpl)) {
-					fIndex++
-					gIndex++
-				} else {
-					return false
-				}
-			} else {
-				return false
-			}
-		} else if fParameter.IsOptionalPositional() {
-			if gParameter.IsPositional() {
-				if this.self.IsSubtypeOf(gParameter.Type().(TypeImpl), fParameter.Type().(TypeImpl)) {
-					fIndex++
-					gIndex++
-				} else {
-					return false
-				}
-			} else {
-				return false
-			}
-		} else if fParameter.IsNamed() {
-			if gParameter.IsNamed() {
-				var fName *string = fParameter.Name()
-				var gName *string = gParameter.Name()
-				if fName == nil || gName == nil {
-					return false
-				}
-				var compareNames int = rtCompare((*fName), (*gName))
-				{
-					_s425 := compareNames
-					_ = _s425
-					switch {
-					case _s425 == 0:
-						if fParameter.IsRequiredNamed() && !gParameter.IsRequiredNamed() {
-							return false
-						} else if this.self.IsSubtypeOf(gParameter.Type().(TypeImpl), fParameter.Type().(TypeImpl)) {
-							fIndex++
-							gIndex++
-						} else {
-							return false
-						}
-					case _s425 < 0:
-						if fParameter.IsRequiredNamed() {
-							return false
-						} else {
-							fIndex++
-						}
-					default:
-						return false
-					}
-				}
-			} else {
-				break
-			}
-		}
-	}
-	for fIndex < len(fParameters) {
-		var fParameter InternalFormalParameterElement = fParameters[func() int { _p := fIndex; fIndex++; return _p }()]
-		if fParameter.IsRequired() {
-			return false
-		}
-	}
-	if gIndex < len(gParameters) {
-		return false
-	}
-	return true
-}
-
-func (this *subtypeHelperObj) _isInterfaceSubtypeOf(subType InterfaceTypeImpl, superType InterfaceTypeImpl) bool {
-	if (subType == superType) || superType.IsDartCoreObject() {
-		return true
-	}
-	if subType.IsDartCoreObject() {
-		return false
-	}
-	var subElement InterfaceElementImpl = subType.Element().(InterfaceElementImpl)
-	var superElement InterfaceElementImpl = superType.Element().(InterfaceElementImpl)
-	if subElement == superElement {
-		return this.self._interfaceArguments(superElement, subType, superType)
-	}
-	if subType.IsDartCoreFunction() || superType.IsDartCoreFunction() {
-		return false
-	}
-	for _, interface_ := range rtConvSlice[InterfaceTypeImpl, InterfaceType](subElement.AllSupertypes()) {
-		if interface_.Element().(InterfaceElementImpl) == superElement {
-			var substitution MapSubstitution = Substitution_fromInterfaceType(subType)
-			var substitutedInterface InterfaceTypeImpl = substitution.MapInterfaceType(interface_)
-			return this.self._interfaceArguments(superElement, substitutedInterface, superType)
-		}
-	}
-	return false
-}
-
-func (this *subtypeHelperObj) _isRecordSubtypeOf(subType RecordTypeImpl, superType RecordTypeImpl) bool {
-	var subPositional []RecordTypePositionalFieldImpl = rtConvSlice[RecordTypePositionalFieldImpl, RecordTypePositionalField](subType.PositionalFields())
-	var superPositional []RecordTypePositionalFieldImpl = rtConvSlice[RecordTypePositionalFieldImpl, RecordTypePositionalField](superType.PositionalFields())
-	if len(subPositional) != len(superPositional) {
-		return false
-	}
-	var subNamed []RecordTypeNamedFieldImpl = rtConvSlice[RecordTypeNamedFieldImpl, RecordTypeNamedField](subType.NamedFields())
-	var superNamed []RecordTypeNamedFieldImpl = rtConvSlice[RecordTypeNamedFieldImpl, RecordTypeNamedField](superType.NamedFields())
-	if len(subNamed) != len(superNamed) {
-		return false
-	}
-	for i := 0; i < len(subPositional); i++ {
-		var subField RecordTypePositionalFieldImpl = subPositional[i]
-		var superField RecordTypePositionalFieldImpl = superPositional[i]
-		if !this.self.IsSubtypeOf(subField.Type().(TypeImpl), superField.Type().(TypeImpl)) {
-			return false
-		}
-	}
-	for i := 0; i < len(subNamed); i++ {
-		var subField RecordTypeNamedFieldImpl = subNamed[i]
-		var superField RecordTypeNamedFieldImpl = superNamed[i]
-		if subField.Name() != superField.Name() {
-			return false
-		}
-		if !this.self.IsSubtypeOf(subField.Type().(TypeImpl), superField.Type().(TypeImpl)) {
-			return false
-		}
-	}
-	return true
 }

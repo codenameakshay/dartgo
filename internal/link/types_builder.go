@@ -187,7 +187,7 @@ func (this *typesBuilderObj) _buildFunctionType(formalParameterList FormalParame
 	var typeParameters []TypeParameterFragmentImpl = this.self._typeParameters(typeParameterList)
 	var formalParameters []InternalFormalParameterElement = this.self._formalParameters(formalParameterList)
 	return NewFunctionTypeImpl(nil, formalParameters, nullabilitySuffix, returnType, rtCopy(rtMapSeq(typeParameters, func(f TypeParameterFragmentImpl) TypeParameterElementImpl {
-		return TypeParameterElementImplExtension_asElement2(f)
+		return f.Element().(TypeParameterElementImpl)
 	})))
 }
 
@@ -857,6 +857,7 @@ func (this *_mixinsInferenceObj) _inferDeclaration(declaration _ToInferMixins) {
 		element.SetMixins(func() []InterfaceType {
 			var _l166 []InterfaceType
 			for _, fragment := range declaration.Fragments() {
+				fragment.Fragment().SetWithClauseMixinStartIndex(len(_l166))
 				_l166 = append(_l166, rtConvSlice[InterfaceType, InterfaceTypeImpl](inference.Perform(fragment.WithClause()))...)
 			}
 			return _l166

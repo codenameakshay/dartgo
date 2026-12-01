@@ -104,7 +104,11 @@ func (this *binaryExpressionResolverObj) _resolveEqual(node BinaryExpressionImpl
 		leftInfo = flowAnalysis.GetExpressionInfo(left)
 	}
 	if this.f__resolver.IsDotShorthand(node.RightOperand().(ASTExpressionImpl)) {
-		this.f__resolver.PushDotShorthandContext(node.RightOperand().(ASTExpressionImpl), NewSharedTypeSchemaView(ExpressionImplExtension_typeOrThrow(left)))
+		var contextType TypeImpl = UnknownInferredType_instance
+		if !rtIs[SuperExpression](left) && !leftExtensionOverride {
+			contextType = ExpressionImplExtension_typeOrThrow(left)
+		}
+		this.f__resolver.PushDotShorthandContext(node.RightOperand().(ASTExpressionImpl), NewSharedTypeSchemaView(contextType))
 	}
 	this.f__resolver.AnalyzeExpression(node.RightOperand().(ASTExpressionImpl), NewSharedTypeSchemaView(UnknownInferredType_instance), false, false, false)
 	var right ASTExpressionImpl = this.f__resolver.PopRewrite()

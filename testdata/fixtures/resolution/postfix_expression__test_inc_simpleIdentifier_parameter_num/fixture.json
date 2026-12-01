@@ -1,7 +1,7 @@
 {
  "suite": "resolution",
  "source": "pkg/analyzer/test/src/dart/resolution/postfix_expression_test.dart",
- "class": "PostfixExpressionResolutionTest",
+ "class": "PostfixIncrementOrDecrementResolutionTest",
  "test": "test_inc_simpleIdentifier_parameter_num",
  "language": null,
  "experiments": [
@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.postfix('x++')",
-   "expected": "PostfixExpression\n  operand: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: null\n  operator: ++\n  readElement: <testLibrary>::@function::f::@formalParameter::x\n  readType: num\n  writeElement: <testLibrary>::@function::f::@formalParameter::x\n  writeType: num\n  element: dart:core::@class::num::@method::+\n  staticType: num\n"
+   "query": "result.findNode.incrementOrDecrement('x++')",
+   "expected": "IncrementOrDecrementExpression\n  target: UnqualifiedNameAssignmentTarget\n    name: x\n    read: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::x\n      type: num\n    write: VariableWriteResolution\n      element: <testLibrary>::@function::f::@formalParameter::x\n      acceptedType: num\n  operator: ++\n  operation: increment\n  position: postfix\n  element: dart:core::@class::num::@method::+\n  operatorResultType: num\n  staticType: num\nV1: PostfixExpression\n  operand: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: null\n  operator: ++\n  readElement: <testLibrary>::@function::f::@formalParameter::x\n  readType: num\n  writeElement: <testLibrary>::@function::f::@formalParameter::x\n  writeType: num\n  element: dart:core::@class::num::@method::+\n  staticType: num\n"
   }
  ]
 }

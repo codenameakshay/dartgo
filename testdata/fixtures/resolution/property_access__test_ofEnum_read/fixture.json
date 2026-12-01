@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.singlePropertyAccess",
-   "expected": "PropertyAccess\n  target: ParenthesizedExpression\n    leftParenthesis: (\n    expression: SimpleIdentifier\n      token: e\n      element: <testLibrary>::@function::f::@formalParameter::e\n      staticType: E\n    rightParenthesis: )\n    staticType: E\n  operator: .\n  propertyName: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@enum::E::@getter::foo\n    staticType: int\n  staticType: int\n"
+   "query": "result.findNode.singleReceiverPropertyExtraction",
+   "expected": "ReceiverPropertyExtraction\n  receiver: ParenthesizedExpression\n    leftParenthesis: (\n    expression2: UnqualifiedNameExpression\n      name: e\n      resolution: VariableReadResolution\n        element: <testLibrary>::@function::f::@formalParameter::e\n        type: E\n      staticType: E\n    rightParenthesis: )\n    staticType: E\n  operator: .\n  name: foo\n  resolution: GetterInvocationResolution\n    element: <testLibrary>::@enum::E::@getter::foo\n    invokeType: int Function()\n    type: int\n  staticType: int\nV1: PropertyAccess\n  target: ParenthesizedExpression\n    leftParenthesis: (\n    expression: SimpleIdentifier\n      token: e\n      element: <testLibrary>::@function::f::@formalParameter::e\n      staticType: E\n    rightParenthesis: )\n    staticType: E\n  operator: .\n  propertyName: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@enum::E::@getter::foo\n    staticType: int\n  staticType: int\n"
   }
  ]
 }

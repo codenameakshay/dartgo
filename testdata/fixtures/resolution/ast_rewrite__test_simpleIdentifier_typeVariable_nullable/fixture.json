@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.expressionFunctionBody('x;').expression",
-   "expected": "SimpleIdentifier\n  token: x\n  element: <testLibrary>::@function::f::@formalParameter::x\n  staticType: X?\n"
+   "query": "result.findNode.expressionFunctionBody('x;').expression2",
+   "expected": "UnqualifiedNameExpression\n  name: x\n  resolution: VariableReadResolution\n    element: <testLibrary>::@function::f::@formalParameter::x\n    type: X?\n  staticType: X?\nV1: SimpleIdentifier\n  token: x\n  element: <testLibrary>::@function::f::@formalParameter::x\n  staticType: X?\n"
   }
  ]
 }

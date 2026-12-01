@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleGuardedPattern.pattern",
-   "expected": "ObjectPattern\n  type: NamedType\n    name: A\n    element: <testLibrary>::@class::A\n    type: A\n  leftParenthesis: (\n  fields\n    PatternField\n      name: PatternFieldName\n        name: foo\n        colon: :\n      pattern: ConstantPattern\n        expression: IntegerLiteral\n          literal: 0\n          staticType: int\n        matchedValueType: int\n      element: <testLibrary>::@class::A::@getter::foo\n  rightParenthesis: )\n  matchedValueType: dynamic\n"
+   "expected": "ObjectPattern\n  type: NamedType\n    name: A\n    element: <testLibrary>::@class::A\n    type: A\n  leftParenthesis: (\n  fields\n    PatternField\n      name: PatternFieldName\n        name: foo\n        colon: :\n      pattern: ConstantPattern\n        expression2: IntegerLiteral\n          literal: 0\n          staticType: int\n        matchedValueType: int\n      element: <testLibrary>::@class::A::@getter::foo\n  rightParenthesis: )\n  matchedValueType: dynamic\n"
   }
  ]
 }

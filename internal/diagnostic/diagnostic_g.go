@@ -36,13 +36,17 @@ var AddressPosition = &Code{Name: "address_position", Problem: "The '.address' e
 
 var AddressReceiver = &Code{Name: "address_receiver", Problem: "The receiver of '.address' must be a concrete 'TypedData', a concrete 'TypedData' '[]', an 'Array', an 'Array' '[]', a Struct field, or a Union field.", Correction: "Change the receiver of '.address' to one of the allowed kinds.", Type: TypeCompileTimeError, HasPublishedDocs: true}
 
+var AmbiguousCommentReferenceName = &CodeWithArguments[func(libraries string, name string) LocatableDiagnostic]{Code: Code{Name: "ambiguous_comment_reference", UniqueName: "ambiguous_comment_reference_name", Problem: "The name '{0}' is ambiguous because it is defined in the libraries {1}.", Correction: "Try using a prefix for one of the import directives, or hiding the name from all but one of the imports.", Type: TypeStaticWarning, NumParameters: 2}}
+
+var AmbiguousCommentReferencePrefix = &CodeWithArguments[func(libraries string, prefix string) LocatableDiagnostic]{Code: Code{Name: "ambiguous_comment_reference", UniqueName: "ambiguous_comment_reference_prefix", Problem: "The prefix '{0}' can't be used to reference a library, because it's used to import more than one library: {1}.", Correction: "Try using a prefix that is used to import only one library.", Type: TypeStaticWarning, NumParameters: 2}}
+
 var AmbiguousExport = &CodeWithArguments[func(firstUri string, name string, secondUri string) LocatableDiagnostic]{Code: Code{Name: "ambiguous_export", Problem: "The name '{0}' is defined in the libraries '{1}' and '{2}'.", Correction: "Try removing the export of one of the libraries, or explicitly hiding the name in one of the export directives.", Type: TypeCompileTimeError, NumParameters: 3, HasPublishedDocs: true}}
 
 var AmbiguousExtensionMemberAccessThreeOrMore = &CodeWithArguments[func(extensions string, name string) LocatableDiagnostic]{Code: Code{Name: "ambiguous_extension_member_access", UniqueName: "ambiguous_extension_member_access_three_or_more", Problem: "A member named '{0}' is defined in {1}, and none are more specific.", Correction: "Try using an extension override to specify the extension you want to be chosen.", Type: TypeCompileTimeError, NumParameters: 2, HasPublishedDocs: true}}
 
 var AmbiguousExtensionMemberAccessTwo = &CodeWithArguments[func(firstExtension any, name string, secondExtension any) LocatableDiagnostic]{Code: Code{Name: "ambiguous_extension_member_access", UniqueName: "ambiguous_extension_member_access_two", Problem: "A member named '{0}' is defined in '{1}' and '{2}', and neither is more specific.", Correction: "Try using an extension override to specify the extension you want to be chosen.", Type: TypeCompileTimeError, NumParameters: 3, HasPublishedDocs: true}}
 
-var AmbiguousImport = &CodeWithArguments[func(libraries string, name string) LocatableDiagnostic]{Code: Code{Name: "ambiguous_import", Problem: "The name '{0}' is defined in the libraries {1}.", Correction: "Try using 'as prefix' for one of the import directives, or hiding the name from all but one of the imports.", Type: TypeCompileTimeError, NumParameters: 2, HasPublishedDocs: true}}
+var AmbiguousImport = &CodeWithArguments[func(kind string, libraries string, name string) LocatableDiagnostic]{Code: Code{Name: "ambiguous_import", Problem: "The {0} '{1}' is defined in the libraries {2}.", Correction: "Try using 'as prefix' for one of the import directives, or hiding the name from all but one of the imports.", Type: TypeCompileTimeError, NumParameters: 3, HasPublishedDocs: true}}
 
 var AmbiguousSetOrMapLiteralBoth = &Code{Name: "ambiguous_set_or_map_literal_both", Problem: "The literal can't be either a map or a set because it contains at least one literal map entry or a spread operator spreading a 'Map', and at least one element which is neither of these.", Correction: "Try removing or changing some of the elements so that all of the elements are consistent.", Type: TypeCompileTimeError, HasPublishedDocs: true}
 
@@ -153,6 +157,8 @@ var AugmentationTypeParameterBound = &Code{Name: "augmentation_type_parameter_bo
 var AugmentationTypeParameterCount = &Code{Name: "augmentation_type_parameter_count", Problem: "The augmentation must have the same number of type parameters as the declaration.", Correction: "Try changing the augmentation to match the declaration type parameters.", Type: TypeCompileTimeError}
 
 var AugmentationTypeParameterName = &Code{Name: "augmentation_type_parameter_name", Problem: "The augmentation type parameter must have the same name as the corresponding type parameter of the declaration.", Correction: "Try changing the augmentation to match the declaration type parameters.", Type: TypeCompileTimeError}
+
+var AugmentationVariableDifferentGetterSetterTypes = &CodeWithArguments[func(getterType any, setterType any) LocatableDiagnostic]{Code: Code{Name: "augmentation_variable_different_getter_setter_types", Problem: "The getter and setter augmented by this variable have different types: '{0}' and '{1}'.", Correction: "Try changing the getter and setter to have the same type.", Type: TypeCompileTimeError, NumParameters: 2}}
 
 var AugmentationWithoutDeclaration = &Code{Name: "augmentation_without_declaration", Problem: "The declaration being augmented doesn't exist.", Correction: "Try changing the augmentation to match an existing declaration.", Type: TypeCompileTimeError}
 
@@ -470,17 +476,25 @@ var DeprecatedLintWithReplacement = &CodeWithArguments[func(deprecatedRuleName s
 
 var DeprecatedMemberUse = &CodeWithArguments[func(name string) LocatableDiagnostic]{Code: Code{Name: "deprecated_member_use", Problem: "'{0}' is deprecated and shouldn't be used.", Correction: "Try replacing the use of the deprecated member with the replacement.", Type: TypeHint, NumParameters: 1, HasPublishedDocs: true}}
 
+var DeprecatedMemberUseImplicitSuperConstructorInvocation = &CodeWithArguments[func(name string) LocatableDiagnostic]{Code: Code{Name: "deprecated_member_use", UniqueName: "deprecated_member_use_implicit_super_constructor_invocation", Problem: "The implicitly invoked super constructor '{0}' is deprecated and shouldn't be used.", Correction: "Try explicitly invoking a replacement super constructor.", Type: TypeHint, NumParameters: 1, HasPublishedDocs: true}}
+
+var DeprecatedMemberUseImplicitSuperConstructorInvocationWithMessage = &CodeWithArguments[func(details string, name string) LocatableDiagnostic]{Code: Code{Name: "deprecated_member_use", UniqueName: "deprecated_member_use_implicit_super_constructor_invocation_with_message", Problem: "The implicitly invoked super constructor '{0}' is deprecated and shouldn't be used. {1}", Correction: "Try explicitly invoking a replacement super constructor.", Type: TypeHint, NumParameters: 2, HasPublishedDocs: true}}
+
+var DeprecatedMemberUseImplicitType = &CodeWithArguments[func(name string) LocatableDiagnostic]{Code: Code{Name: "deprecated_member_use", UniqueName: "deprecated_member_use_implicit_type", Problem: "The implicitly referenced type '{0}' is deprecated and shouldn't be used.", Correction: "Try replacing the use of the deprecated type with the replacement.", Type: TypeHint, NumParameters: 1, HasPublishedDocs: true}}
+
+var DeprecatedMemberUseImplicitTypeWithMessage = &CodeWithArguments[func(details string, name string) LocatableDiagnostic]{Code: Code{Name: "deprecated_member_use", UniqueName: "deprecated_member_use_implicit_type_with_message", Problem: "The implicitly referenced type '{0}' is deprecated and shouldn't be used. {1}", Correction: "Try replacing the use of the deprecated type with the replacement.", Type: TypeHint, NumParameters: 2, HasPublishedDocs: true}}
+
 var DeprecatedMemberUseWithMessage = &CodeWithArguments[func(details string, name string) LocatableDiagnostic]{Code: Code{Name: "deprecated_member_use", UniqueName: "deprecated_member_use_with_message", Problem: "'{0}' is deprecated and shouldn't be used. {1}", Correction: "Try replacing the use of the deprecated member with the replacement.", Type: TypeHint, NumParameters: 2, HasPublishedDocs: true}}
 
 var DeprecatedMixin = &CodeWithArguments[func(typeName string) LocatableDiagnostic]{Code: Code{Name: "deprecated_mixin", Problem: "Mixing in '{0}' is deprecated.", Correction: "Try removing '{0}' from the 'with' clause.", Type: TypeStaticWarning, NumParameters: 1, HasPublishedDocs: true}}
 
 var DeprecatedMixinFunction = &Code{Name: "deprecated_subtype_of_function", UniqueName: "deprecated_mixin_function", Problem: "Mixing in 'Function' is deprecated.", Correction: "Try removing 'Function' from the 'with' clause.", Type: TypeStaticWarning, HasPublishedDocs: true}
 
-var DeprecatedNewInCommentReference = &Code{Name: "deprecated_new_in_comment_reference", Problem: "Using the 'new' keyword in a comment reference is deprecated.", Correction: "Try referring to a constructor by its name.", Type: TypeStaticWarning, HasPublishedDocs: true}
-
 var DeprecatedOptional = &CodeWithArguments[func(parameterName string) LocatableDiagnostic]{Code: Code{Name: "deprecated_optional", Problem: "Omitting an argument for the '{0}' parameter is deprecated.", Correction: "Try passing an argument for '{0}'.", Type: TypeStaticWarning, NumParameters: 1, HasPublishedDocs: true}}
 
 var DeprecatedSubclass = &CodeWithArguments[func(typeName string) LocatableDiagnostic]{Code: Code{Name: "deprecated_subclass", Problem: "Subclassing '{0}' is deprecated.", Correction: "Try removing the 'extends' clause, or removing '{0}' from the 'implements' clause.", Type: TypeStaticWarning, NumParameters: 1, HasPublishedDocs: true}}
+
+var DifferentInheritedGetterAndSetterTypes = &CodeWithArguments[func(fieldName string, getterType string, setterType string) LocatableDiagnostic]{Code: Code{Name: "different_inherited_getter_and_setter_types", Problem: "Can't infer a type for '{0}' because the combined member signature of the getter has return type '{1}', which is not the same as the parameter type '{2}' of the combined member signature of the setter.", Correction: "Try adding an explicit type.", Type: TypeCompileTimeError, NumParameters: 3}}
 
 var DirectiveAfterDeclaration = &Code{Name: "directive_after_declaration", Problem: "Directives must appear before any declarations.", Correction: "Try moving the directive before any declarations.", Type: TypeSyntacticError}
 
@@ -508,11 +522,9 @@ var DocDirectiveUnknown = &CodeWithArguments[func(directive string) LocatableDia
 
 var DocImportCannotBeDeferred = &Code{Name: "doc_import_cannot_be_deferred", Problem: "Doc imports can't be deferred.", Correction: "Try removing the 'deferred' keyword.", Type: TypeStaticWarning, HasPublishedDocs: true}
 
-var DocImportCannotHaveCombinators = &Code{Name: "doc_import_cannot_have_combinators", Problem: "Doc imports can't have show or hide combinators.", Correction: "Try removing the combinator.", Type: TypeStaticWarning, HasPublishedDocs: true}
-
 var DocImportCannotHaveConfigurations = &Code{Name: "doc_import_cannot_have_configurations", Problem: "Doc imports can't have configurations.", Correction: "Try removing the configurations.", Type: TypeStaticWarning, HasPublishedDocs: true}
 
-var DocImportCannotHavePrefix = &Code{Name: "doc_import_cannot_have_prefix", Problem: "Doc imports can't have prefixes.", Correction: "Try removing the prefix.", Type: TypeStaticWarning, HasPublishedDocs: true}
+var DocImportInPartFile = &Code{Name: "doc_import_in_part_file", Problem: "Doc imports in part files require the 'enhanced-parts' language feature.", Correction: "Try moving the doc import to the library file.", Type: TypeStaticWarning}
 
 var DotShorthandMissingContext = &Code{Name: "dot_shorthand_missing_context", Problem: "A dot shorthand can't be used where there is no context type.", Type: TypeCompileTimeError, HasPublishedDocs: true}
 
@@ -604,6 +616,8 @@ var EqualKeysInMapPattern = &Code{Name: "equal_keys_in_map_pattern", Problem: "T
 
 var EqualityCannotBeEqualityOperand = &Code{Name: "equality_cannot_be_equality_operand", Problem: "A comparison expression can't be an operand of another comparison expression.", Correction: "Try putting parentheses around one of the comparisons.", Type: TypeSyntacticError}
 
+var ExcludeInvalidGlob = &CodeWithArguments[func(pattern string) LocatableDiagnostic]{Code: Code{Name: "exclude_invalid_glob", Problem: "The exclude glob pattern '{0}' shouldn't start with a forward slash.", Correction: "Remove the leading forward slash.", Type: TypeStaticWarning, NumParameters: 1}}
+
 var ExpectedCaseOrDefault = &Code{Name: "expected_case_or_default", Problem: "Expected 'case' or 'default'.", Correction: "Try placing this code inside a case clause.", Type: TypeSyntacticError}
 
 var ExpectedCatchClauseBody = &Code{Name: "expected_body", UniqueName: "expected_catch_clause_body", Problem: "A catch clause must have a body, even if it is empty.", Correction: "Try adding an empty body.", Type: TypeSyntacticError}
@@ -689,6 +703,8 @@ var ExtendsTypeAliasExpandsToTypeParameter = &Code{Name: "supertype_expands_to_t
 var ExtensionAsExpression = &CodeWithArguments[func(name string) LocatableDiagnostic]{Code: Code{Name: "extension_as_expression", Problem: "Extension '{0}' can't be used as an expression.", Correction: "Try replacing it with a valid expression.", Type: TypeCompileTimeError, NumParameters: 1, HasPublishedDocs: true}}
 
 var ExtensionAugmentationHasOnClause = &Code{Name: "extension_augmentation_has_on_clause", Problem: "Extension augmentations can't have 'on' clauses.", Correction: "Try removing the 'on' clause.", Type: TypeSyntacticError}
+
+var ExtensionAugmentationWithoutName = &Code{Name: "extension_augmentation_without_name", Problem: "An extension augmentation must have a name.", Correction: "Try adding the name of the extension to augment.", Type: TypeSyntacticError}
 
 var ExtensionConflictingStaticAndInstance = &CodeWithArguments[func(name string) LocatableDiagnostic]{Code: Code{Name: "extension_conflicting_static_and_instance", Problem: "An extension can't define static member '{0}' and an instance member with the same name.", Correction: "Try renaming the member to a name that doesn't conflict.", Type: TypeCompileTimeError, NumParameters: 1, HasPublishedDocs: true}}
 
@@ -968,6 +984,8 @@ var IncompatibleLintFiles = &CodeWithArguments[func(incompatibleRules string, ru
 
 var IncompatibleLintIncluded = &CodeWithArguments[func(incompatibleRules string, numIncludingFiles int, pluralSuffix string, ruleName string) LocatableDiagnostic]{Code: Code{Name: "incompatible_lint", UniqueName: "incompatible_lint_included", Problem: "The rule '{0}' is incompatible with {1}, which is included from {2} file{3}.", Correction: "Try locally disabling all but one of the conflicting rules or removing one of the incompatible files.", Type: TypeStaticWarning, NumParameters: 4, HasPublishedDocs: true}}
 
+var IncompatiblePluginSource = &CodeWithArguments[func(otherOptionsPath string, pluginName string) LocatableDiagnostic]{Code: Code{Name: "incompatible_plugin_source", Problem: "The plugin '{0}' is specified with a different source in '{1}'.", Correction: "Ensure that all specifications of the same plugin use an identical source.", Type: TypeStaticWarning, NumParameters: 2}}
+
 var InconsistentInheritance = &CodeWithArguments[func(inheritedSignatures string, name string) LocatableDiagnostic]{Code: Code{Name: "inconsistent_inheritance", Problem: "Superinterfaces don't have a valid override for '{0}': {1}.", Correction: "Try adding an explicit override that is consistent with all of the inherited members.", Type: TypeCompileTimeError, NumParameters: 2, HasPublishedDocs: true}}
 
 var InconsistentInheritanceGetterAndMethod = &CodeWithArguments[func(getterInterface string, memberName string, methodInterface string) LocatableDiagnostic]{Code: Code{Name: "inconsistent_inheritance_getter_and_method", Problem: "'{0}' is inherited as a getter (from '{1}') and also a method (from '{2}').", Correction: "Try adjusting the supertypes of this class to remove the inconsistency.", Type: TypeCompileTimeError, NumParameters: 3}}
@@ -990,9 +1008,9 @@ var InferenceFailureOnFunctionInvocation = &CodeWithArguments[func(function stri
 
 var InferenceFailureOnFunctionReturnType = &CodeWithArguments[func(function string) LocatableDiagnostic]{Code: Code{Name: "inference_failure_on_function_return_type", Problem: "The return type of '{0}' can't be inferred.", Correction: "Declare the return type of '{0}'.", Type: TypeStaticWarning, NumParameters: 1, HasPublishedDocs: true}}
 
-var InferenceFailureOnGenericInvocation = &CodeWithArguments[func(function string) LocatableDiagnostic]{Code: Code{Name: "inference_failure_on_generic_invocation", Problem: "The type argument(s) of the generic function type '{0}' can't be inferred.", Correction: "Use explicit type argument(s) for '{0}'.", Type: TypeStaticWarning, NumParameters: 1, HasPublishedDocs: true}}
+var InferenceFailureOnGenericInvocation = &CodeWithArguments[func(function string) LocatableDiagnostic]{Code: Code{Name: "inference_failure_on_generic_invocation", Problem: "The type argument(s) of the generic function type '{0}' can't be inferred.", Correction: "Use explicit type argument(s) for '{0}'.", Type: TypeStaticWarning, NumParameters: 1}}
 
-var InferenceFailureOnInstanceCreation = &CodeWithArguments[func(function string) LocatableDiagnostic]{Code: Code{Name: "inference_failure_on_instance_creation", Problem: "The type argument(s) of the constructor '{0}' can't be inferred.", Correction: "Use explicit type argument(s) for '{0}'.", Type: TypeStaticWarning, NumParameters: 1, HasPublishedDocs: true}}
+var InferenceFailureOnInstanceCreation = &CodeWithArguments[func(function string) LocatableDiagnostic]{Code: Code{Name: "inference_failure_on_instance_creation", Problem: "The type argument(s) of the constructor '{0}' can't be inferred.", Correction: "Use explicit type argument(s) for '{0}'.", Type: TypeStaticWarning, NumParameters: 1}}
 
 var InferenceFailureOnUninitializedVariable = &CodeWithArguments[func(variable string) LocatableDiagnostic]{Code: Code{Name: "inference_failure_on_uninitialized_variable", Problem: "The type of '{0}' can't be inferred without either a type or initializer.", Correction: "Try specifying the type of the variable.", Type: TypeStaticWarning, NumParameters: 1, HasPublishedDocs: true}}
 
@@ -1050,7 +1068,7 @@ var InvalidAwaitNotRequiredAnnotation = &Code{Name: "invalid_await_not_required_
 
 var InvalidCodePoint = &CodeWithArguments[func(escapeSequence string) LocatableDiagnostic]{Code: Code{Name: "invalid_code_point", Problem: "The escape sequence '{0}' isn't a valid code point.", Type: TypeSyntacticError, NumParameters: 1}}
 
-var InvalidCommentReference = &Code{Name: "invalid_comment_reference", Problem: "Comment references should contain a possibly prefixed identifier and can start with 'new', but shouldn't contain anything else.", Type: TypeSyntacticError}
+var InvalidCommentReference = &Code{Name: "invalid_comment_reference", Problem: "Comment references should contain a possibly prefixed identifier, but shouldn't contain anything else.", Type: TypeSyntacticError}
 
 var InvalidConstant = &Code{Name: "invalid_constant", Problem: "Invalid constant value.", Type: TypeCompileTimeError}
 
@@ -1246,6 +1264,8 @@ var InvocationOfNonFunction = &CodeWithArguments[func(name string) LocatableDiag
 
 var InvocationOfNonFunctionExpression = &Code{Name: "invocation_of_non_function_expression", Problem: "The expression doesn't evaluate to a function, so it can't be invoked.", Type: TypeCompileTimeError, HasPublishedDocs: true}
 
+var JsInteropExtensionConstructorJsAnnotationHasNoEffect = &Code{Name: "js_interop_extension_constructor_js_annotation_has_no_effect", Problem: "The '@JS' annotation on an extension type constructor has no effect and is disallowed.", Correction: "Try removing the '@JS' annotation from the constructor, and putting it on the extension type to rename non-object literal constructors.", Type: TypeCompileTimeError}
+
 var LabelInOuterScope = &CodeWithArguments[func(name string) LocatableDiagnostic]{Code: Code{Name: "label_in_outer_scope", Problem: "Can't reference label '{0}' declared in an outer method.", Type: TypeCompileTimeError, NumParameters: 1, HasPublishedDocs: true}}
 
 var LabelUndefined = &CodeWithArguments[func(name string) LocatableDiagnostic]{Code: Code{Name: "label_undefined", Problem: "Can't reference an undefined label '{0}'.", Correction: "Try defining the label, or correcting the name to match an existing label.", Type: TypeCompileTimeError, NumParameters: 1, HasPublishedDocs: true}}
@@ -1408,6 +1428,8 @@ var MixinApplicationNoConcreteSuperInvokedSetter = &CodeWithArguments[func(name 
 
 var MixinApplicationNotImplementedInterface = &CodeWithArguments[func(mixinType any, notImplementedType any, superType any) LocatableDiagnostic]{Code: Code{Name: "mixin_application_not_implemented_interface", Problem: "'{0}' can't be mixed onto '{1}' because '{1}' doesn't implement '{2}'.", Correction: "Try extending the class '{0}'.", Type: TypeCompileTimeError, NumParameters: 3, HasPublishedDocs: true}}
 
+var MixinAugmentationHasOnClause = &Code{Name: "mixin_augmentation_has_on_clause", Problem: "Mixin augmentations can't have 'on' clauses.", Correction: "Try removing the 'on' clause.", Type: TypeSyntacticError}
+
 var MixinClassDeclarationExtendsNotObject = &CodeWithArguments[func(name string) LocatableDiagnostic]{Code: Code{Name: "mixin_class_declaration_extends_not_object", Problem: "The class '{0}' can't be declared a mixin because it extends a class other than 'Object'.", Correction: "Try removing the 'mixin' modifier or changing the superclass to 'Object'.", Type: TypeCompileTimeError, NumParameters: 1, HasPublishedDocs: true}}
 
 var MixinClassDeclarationWithClause = &CodeWithArguments[func(name string) LocatableDiagnostic]{Code: Code{Name: "mixin_class_declaration_with_clause", Problem: "The class '{0}' can't be declared a mixin because it has a 'with' clause.", Correction: "Try removing the 'with' clause or removing the 'mixin' modifier from the class.", Type: TypeCompileTimeError, NumParameters: 1, HasPublishedDocs: true}}
@@ -1456,7 +1478,9 @@ var ModifierOutOfOrder = &CodeWithArguments[func(expectedLaterModifier string, m
 
 var MultipleClauses = &CodeWithArguments[func(clauseKind string, definitionKind string) LocatableDiagnostic]{Code: Code{Name: "multiple_clauses", Problem: "Each '{0}' definition can have at most one '{1}' clause.", Correction: "Try combining all of the '{1}' clauses into a single clause.", Type: TypeSyntacticError, NumParameters: 2}}
 
-var MultipleCombinators = &Code{Name: "multiple_combinators", Problem: "Using multiple 'hide' or 'show' combinators is never necessary and often produces surprising results.", Correction: "Try using a single combinator.", Type: TypeStaticWarning, HasPublishedDocs: true}
+var MultipleCombinators = &Code{Name: "multiple_combinators", Problem: "At most one 'show' or 'hide' combinator can be used on an import or export directive.", Correction: "Try combining all of the combinators into a single combinator.", Type: TypeSyntacticError, HasPublishedDocs: true}
+
+var MultipleCombinatorsDeprecated = &Code{Name: "multiple_combinators", UniqueName: "multiple_combinators_deprecated", Problem: "Using multiple 'hide' or 'show' combinators is never necessary and often produces surprising results.", Correction: "Try using a single combinator.", Type: TypeStaticWarning, HasPublishedDocs: true}
 
 var MultipleExtendsClauses = &Code{Name: "multiple_extends_clauses", Problem: "Each class definition can have at most one extends clause.", Correction: "Try choosing one superclass and define your class to implement (or mix in) the others.", Type: TypeSyntacticError}
 
@@ -1564,15 +1588,13 @@ var NonBoolOperand = &CodeWithArguments[func(operator string) LocatableDiagnosti
 
 var NonConstArgumentForConstParameter = &CodeWithArguments[func(name string) LocatableDiagnostic]{Code: Code{Name: "non_const_argument_for_const_parameter", Problem: "Argument '{0}' must be a constant.", Correction: "Try replacing the argument with a constant.", Type: TypeStaticWarning, NumParameters: 1, HasPublishedDocs: true}}
 
-var NonConstCallToLiteralConstructor = &CodeWithArguments[func(constructorName string) LocatableDiagnostic]{Code: Code{Name: "non_const_call_to_literal_constructor", Problem: "This instance creation must be 'const', because the {0} constructor is marked as '@literal'.", Correction: "Try adding a 'const' keyword.", Type: TypeStaticWarning, NumParameters: 1, HasPublishedDocs: true}}
+var NonConstCallToLiteralConstructor = &CodeWithArguments[func(constructorName string) LocatableDiagnostic]{Code: Code{Name: "non_const_call_to_literal_constructor", Problem: "This instance creation must be 'const', because '{0}' is marked as '@literal'.", Correction: "Try adding a 'const' keyword.", Type: TypeStaticWarning, NumParameters: 1, HasPublishedDocs: true}}
 
-var NonConstCallToLiteralConstructorUsingNew = &CodeWithArguments[func(constructorName string) LocatableDiagnostic]{Code: Code{Name: "non_const_call_to_literal_constructor", UniqueName: "non_const_call_to_literal_constructor_using_new", Problem: "This instance creation must be 'const', because the {0} constructor is marked as '@literal'.", Correction: "Try replacing the 'new' keyword with 'const'.", Type: TypeStaticWarning, NumParameters: 1, HasPublishedDocs: true}}
+var NonConstCallToLiteralConstructorUsingNew = &CodeWithArguments[func(constructorName string) LocatableDiagnostic]{Code: Code{Name: "non_const_call_to_literal_constructor", UniqueName: "non_const_call_to_literal_constructor_using_new", Problem: "This instance creation must be 'const', because '{0}' is marked as '@literal'.", Correction: "Try replacing the 'new' keyword with 'const'.", Type: TypeStaticWarning, NumParameters: 1, HasPublishedDocs: true}}
 
 var NonConstGenerativeEnumConstructor = &Code{Name: "non_const_generative_enum_constructor", Problem: "Generative enum constructors must be 'const'.", Correction: "Try adding the keyword 'const'.", Type: TypeCompileTimeError, HasPublishedDocs: true}
 
 var NonConstMapAsExpressionStatement = &Code{Name: "non_const_map_as_expression_statement", Problem: "A non-constant map or set literal without type arguments can't be used as an expression statement.", Type: TypeCompileTimeError}
-
-var NonConstantAnnotationConstructor = &Code{Name: "non_constant_annotation_constructor", Problem: "Annotation creation can only call a const constructor.", Type: TypeCompileTimeError, HasPublishedDocs: true}
 
 var NonConstantCaseExpression = &Code{Name: "non_constant_case_expression", Problem: "Case expressions must be constant.", Type: TypeCompileTimeError, HasPublishedDocs: true}
 
@@ -1761,8 +1783,6 @@ var PatternVariableSharedCaseScopeNotAllCases = &CodeWithArguments[func(name str
 var PermissionImpliesUnsupportedHardware = &CodeWithArguments[func(name string) LocatableDiagnostic]{Code: Code{Name: "permission_implies_unsupported_hardware", Problem: "Permission makes app incompatible for Chrome OS, consider adding optional {0} feature tag,", Correction: " Try adding `<uses-feature android:name=\"{0}\"  android:required=\"false\">`.", Type: TypeStaticWarning, NumParameters: 1}}
 
 var PlatformValueDisallowed = &Code{Name: "platform_value_disallowed", Problem: "Keys in the `platforms` field can't have values.", Correction: "Try removing the value, while keeping the key.", Type: TypeStaticWarning, HasPublishedDocs: true}
-
-var PluginsInInnerOptions = &CodeWithArguments[func(contextRoot string) LocatableDiagnostic]{Code: Code{Name: "plugins_in_inner_options", Problem: "Plugins can only be specified in the root of a pub workspace or the root of a package that isn't in a workspace.", Correction: "Try specifying plugins in an analysis options file at '{0}'.", Type: TypeStaticWarning, NumParameters: 1, HasPublishedDocs: true}}
 
 var PositionalAfterNamedArgument = &Code{Name: "positional_after_named_argument", Problem: "Positional arguments must occur before named arguments.", Correction: "Try moving all of the positional arguments before the named arguments.", Type: TypeSyntacticError}
 
@@ -2052,8 +2072,6 @@ var UncheckedUseOfNullableValueInSpread = &Code{Name: "unchecked_use_of_nullable
 
 var UncheckedUseOfNullableValueInYieldEach = &Code{Name: "unchecked_use_of_nullable_value", UniqueName: "unchecked_use_of_nullable_value_in_yield_each", Problem: "A nullable expression can't be used in a yield-each statement.", Correction: "Try checking that the value isn't 'null' before using it in a yield-each statement.", Type: TypeCompileTimeError, HasPublishedDocs: true}
 
-var UndefinedAnnotation = &CodeWithArguments[func(name string) LocatableDiagnostic]{Code: Code{Name: "undefined_annotation", Problem: "Undefined name '{0}' used as an annotation.", Correction: "Try defining the name or importing it from another library.", Type: TypeCompileTimeError, NumParameters: 1, HasPublishedDocs: true, IsUnresolvedIdentifier: true}}
-
 var UndefinedClass = &CodeWithArguments[func(name string) LocatableDiagnostic]{Code: Code{Name: "undefined_class", Problem: "Undefined class '{0}'.", Correction: "Try changing the name to the name of an existing class, or creating a class with the name '{0}'.", Type: TypeCompileTimeError, NumParameters: 1, HasPublishedDocs: true, IsUnresolvedIdentifier: true}}
 
 var UndefinedClassBoolean = &CodeWithArguments[func(name string) LocatableDiagnostic]{Code: Code{Name: "undefined_class", UniqueName: "undefined_class_boolean", Problem: "Undefined class '{0}'.", Correction: "Try using the type 'bool'.", Type: TypeCompileTimeError, NumParameters: 1, HasPublishedDocs: true, IsUnresolvedIdentifier: true}}
@@ -2090,9 +2108,11 @@ var UndefinedIdentifierAwait = &Code{Name: "undefined_identifier_await", Problem
 
 var UndefinedLint = &CodeWithArguments[func(ruleName string) LocatableDiagnostic]{Code: Code{Name: "undefined_lint", Problem: "'{0}' isn't a recognized lint rule.", Correction: "Try using the name of a recognized lint rule.", Type: TypeStaticWarning, NumParameters: 1, HasPublishedDocs: true}}
 
-var UndefinedMethod = &CodeWithArguments[func(methodName string, typeName string) LocatableDiagnostic]{Code: Code{Name: "undefined_method", Problem: "The method '{0}' isn't defined for the type '{1}'.", Correction: "Try correcting the name to the name of an existing method, or defining a method named '{0}'.", Type: TypeCompileTimeError, NumParameters: 2, HasPublishedDocs: true}}
+var UndefinedMethod = &CodeWithArguments[func(methodName string, type_ any) LocatableDiagnostic]{Code: Code{Name: "undefined_method", Problem: "The method '{0}' isn't defined for the type '{1}'.", Correction: "Try correcting the name to the name of an existing method, or defining a method named '{0}'.", Type: TypeCompileTimeError, NumParameters: 2, HasPublishedDocs: true}}
 
 var UndefinedMethodOnFunctionType = &CodeWithArguments[func(functionTypeAliasName string, methodName string) LocatableDiagnostic]{Code: Code{Name: "undefined_method", UniqueName: "undefined_method_on_function_type", Problem: "The method '{0}' isn't defined for the '{1}' function type.", Correction: "Try wrapping the function type alias in parentheses in order to access '{0}' as an extension method on 'Type'.", Type: TypeCompileTimeError, NumParameters: 2, HasPublishedDocs: true}}
+
+var UndefinedMethodOnTypeLiteral = &CodeWithArguments[func(methodName string, typeName string) LocatableDiagnostic]{Code: Code{Name: "undefined_method", UniqueName: "undefined_method_on_type_literal", Problem: "The method '{0}' isn't defined for the type '{1}'.", Correction: "Try correcting the name to the name of an existing method, or defining a method named '{0}'.", Type: TypeCompileTimeError, NumParameters: 2, HasPublishedDocs: true}}
 
 var UndefinedNamedParameter = &CodeWithArguments[func(name string) LocatableDiagnostic]{Code: Code{Name: "undefined_named_parameter", Problem: "The named parameter '{0}' isn't defined.", Correction: "Try correcting the name to an existing named parameter's name, or defining a named parameter with the name '{0}'.", Type: TypeCompileTimeError, NumParameters: 1, HasPublishedDocs: true}}
 
@@ -2309,6 +2329,12 @@ func init() {
 	AbstractSuperMemberReference.withArguments = func(memberKind string, name string) LocatableDiagnostic {
 		return newLocatable(&AbstractSuperMemberReference.Code, []any{memberKind, name})
 	}
+	AmbiguousCommentReferenceName.withArguments = func(libraries string, name string) LocatableDiagnostic {
+		return newLocatable(&AmbiguousCommentReferenceName.Code, []any{name, libraries})
+	}
+	AmbiguousCommentReferencePrefix.withArguments = func(libraries string, prefix string) LocatableDiagnostic {
+		return newLocatable(&AmbiguousCommentReferencePrefix.Code, []any{prefix, libraries})
+	}
 	AmbiguousExport.withArguments = func(firstUri string, name string, secondUri string) LocatableDiagnostic {
 		return newLocatable(&AmbiguousExport.Code, []any{name, firstUri, secondUri})
 	}
@@ -2318,8 +2344,8 @@ func init() {
 	AmbiguousExtensionMemberAccessTwo.withArguments = func(firstExtension any, name string, secondExtension any) LocatableDiagnostic {
 		return newLocatable(&AmbiguousExtensionMemberAccessTwo.Code, []any{name, firstExtension, secondExtension})
 	}
-	AmbiguousImport.withArguments = func(libraries string, name string) LocatableDiagnostic {
-		return newLocatable(&AmbiguousImport.Code, []any{name, libraries})
+	AmbiguousImport.withArguments = func(kind string, libraries string, name string) LocatableDiagnostic {
+		return newLocatable(&AmbiguousImport.Code, []any{kind, name, libraries})
 	}
 	AnalysisOptionDeprecated.withArguments = func(optionName string) LocatableDiagnostic {
 		return newLocatable(&AnalysisOptionDeprecated.Code, []any{optionName})
@@ -2391,6 +2417,9 @@ func init() {
 	}
 	AugmentationReturnTypeMismatch.withArguments = func(actualType any, expectedType any) LocatableDiagnostic {
 		return newLocatable(&AugmentationReturnTypeMismatch.Code, []any{expectedType, actualType})
+	}
+	AugmentationVariableDifferentGetterSetterTypes.withArguments = func(getterType any, setterType any) LocatableDiagnostic {
+		return newLocatable(&AugmentationVariableDifferentGetterSetterTypes.Code, []any{getterType, setterType})
 	}
 	AugmentationWithoutGetterDeclaration.withArguments = func(name string) LocatableDiagnostic {
 		return newLocatable(&AugmentationWithoutGetterDeclaration.Code, []any{name})
@@ -2603,6 +2632,18 @@ func init() {
 		return newLocatable(&DeprecatedLintWithReplacement.Code, []any{deprecatedRuleName, replacementRuleName})
 	}
 	DeprecatedMemberUse.withArguments = func(name string) LocatableDiagnostic { return newLocatable(&DeprecatedMemberUse.Code, []any{name}) }
+	DeprecatedMemberUseImplicitSuperConstructorInvocation.withArguments = func(name string) LocatableDiagnostic {
+		return newLocatable(&DeprecatedMemberUseImplicitSuperConstructorInvocation.Code, []any{name})
+	}
+	DeprecatedMemberUseImplicitSuperConstructorInvocationWithMessage.withArguments = func(details string, name string) LocatableDiagnostic {
+		return newLocatable(&DeprecatedMemberUseImplicitSuperConstructorInvocationWithMessage.Code, []any{name, details})
+	}
+	DeprecatedMemberUseImplicitType.withArguments = func(name string) LocatableDiagnostic {
+		return newLocatable(&DeprecatedMemberUseImplicitType.Code, []any{name})
+	}
+	DeprecatedMemberUseImplicitTypeWithMessage.withArguments = func(details string, name string) LocatableDiagnostic {
+		return newLocatable(&DeprecatedMemberUseImplicitTypeWithMessage.Code, []any{name, details})
+	}
 	DeprecatedMemberUseWithMessage.withArguments = func(details string, name string) LocatableDiagnostic {
 		return newLocatable(&DeprecatedMemberUseWithMessage.Code, []any{name, details})
 	}
@@ -2612,6 +2653,9 @@ func init() {
 	}
 	DeprecatedSubclass.withArguments = func(typeName string) LocatableDiagnostic {
 		return newLocatable(&DeprecatedSubclass.Code, []any{typeName})
+	}
+	DifferentInheritedGetterAndSetterTypes.withArguments = func(fieldName string, getterType string, setterType string) LocatableDiagnostic {
+		return newLocatable(&DifferentInheritedGetterAndSetterTypes.Code, []any{fieldName, getterType, setterType})
 	}
 	DocDirectiveArgumentWrongFormat.withArguments = func(argumentName string, expectedFormat string) LocatableDiagnostic {
 		return newLocatable(&DocDirectiveArgumentWrongFormat.Code, []any{argumentName, expectedFormat})
@@ -2670,6 +2714,9 @@ func init() {
 	}
 	EnumWithAbstractMember.withArguments = func(enclosingClass string, methodName string) LocatableDiagnostic {
 		return newLocatable(&EnumWithAbstractMember.Code, []any{methodName, enclosingClass})
+	}
+	ExcludeInvalidGlob.withArguments = func(pattern string) LocatableDiagnostic {
+		return newLocatable(&ExcludeInvalidGlob.Code, []any{pattern})
 	}
 	ExpectedInstead.withArguments = func(expected string) LocatableDiagnostic { return newLocatable(&ExpectedInstead.Code, []any{expected}) }
 	ExpectedOneListPatternTypeArguments.withArguments = func(count int) LocatableDiagnostic {
@@ -2837,6 +2884,9 @@ func init() {
 	}
 	IncompatibleLintIncluded.withArguments = func(incompatibleRules string, numIncludingFiles int, pluralSuffix string, ruleName string) LocatableDiagnostic {
 		return newLocatable(&IncompatibleLintIncluded.Code, []any{ruleName, incompatibleRules, numIncludingFiles, pluralSuffix})
+	}
+	IncompatiblePluginSource.withArguments = func(otherOptionsPath string, pluginName string) LocatableDiagnostic {
+		return newLocatable(&IncompatiblePluginSource.Code, []any{pluginName, otherOptionsPath})
 	}
 	InconsistentInheritance.withArguments = func(inheritedSignatures string, name string) LocatableDiagnostic {
 		return newLocatable(&InconsistentInheritance.Code, []any{name, inheritedSignatures})
@@ -3256,9 +3306,6 @@ func init() {
 	PermissionImpliesUnsupportedHardware.withArguments = func(name string) LocatableDiagnostic {
 		return newLocatable(&PermissionImpliesUnsupportedHardware.Code, []any{name})
 	}
-	PluginsInInnerOptions.withArguments = func(contextRoot string) LocatableDiagnostic {
-		return newLocatable(&PluginsInInnerOptions.Code, []any{contextRoot})
-	}
 	PrefixCollidesWithTopLevelMember.withArguments = func(name string) LocatableDiagnostic {
 		return newLocatable(&PrefixCollidesWithTopLevelMember.Code, []any{name})
 	}
@@ -3434,7 +3481,6 @@ func init() {
 	UncheckedPropertyAccessOfNullableValue.withArguments = func(name string) LocatableDiagnostic {
 		return newLocatable(&UncheckedPropertyAccessOfNullableValue.Code, []any{name})
 	}
-	UndefinedAnnotation.withArguments = func(name string) LocatableDiagnostic { return newLocatable(&UndefinedAnnotation.Code, []any{name}) }
 	UndefinedClass.withArguments = func(name string) LocatableDiagnostic { return newLocatable(&UndefinedClass.Code, []any{name}) }
 	UndefinedClassBoolean.withArguments = func(name string) LocatableDiagnostic { return newLocatable(&UndefinedClassBoolean.Code, []any{name}) }
 	UndefinedConstructorInInitializer.withArguments = func(constructorName string, type_ any) LocatableDiagnostic {
@@ -3473,11 +3519,14 @@ func init() {
 	}
 	UndefinedIdentifier.withArguments = func(name string) LocatableDiagnostic { return newLocatable(&UndefinedIdentifier.Code, []any{name}) }
 	UndefinedLint.withArguments = func(ruleName string) LocatableDiagnostic { return newLocatable(&UndefinedLint.Code, []any{ruleName}) }
-	UndefinedMethod.withArguments = func(methodName string, typeName string) LocatableDiagnostic {
-		return newLocatable(&UndefinedMethod.Code, []any{methodName, typeName})
+	UndefinedMethod.withArguments = func(methodName string, type_ any) LocatableDiagnostic {
+		return newLocatable(&UndefinedMethod.Code, []any{methodName, type_})
 	}
 	UndefinedMethodOnFunctionType.withArguments = func(functionTypeAliasName string, methodName string) LocatableDiagnostic {
 		return newLocatable(&UndefinedMethodOnFunctionType.Code, []any{methodName, functionTypeAliasName})
+	}
+	UndefinedMethodOnTypeLiteral.withArguments = func(methodName string, typeName string) LocatableDiagnostic {
+		return newLocatable(&UndefinedMethodOnTypeLiteral.Code, []any{methodName, typeName})
 	}
 	UndefinedNamedParameter.withArguments = func(name string) LocatableDiagnostic { return newLocatable(&UndefinedNamedParameter.Code, []any{name}) }
 	UndefinedOperator.withArguments = func(operator string, type_ any) LocatableDiagnostic {
@@ -3648,6 +3697,8 @@ var Codes = []*Code{
 	&AbstractSuperMemberReference.Code,
 	AddressPosition,
 	AddressReceiver,
+	&AmbiguousCommentReferenceName.Code,
+	&AmbiguousCommentReferencePrefix.Code,
 	&AmbiguousExport.Code,
 	&AmbiguousExtensionMemberAccessThreeOrMore.Code,
 	&AmbiguousExtensionMemberAccessTwo.Code,
@@ -3707,6 +3758,7 @@ var Codes = []*Code{
 	AugmentationTypeParameterBound,
 	AugmentationTypeParameterCount,
 	AugmentationTypeParameterName,
+	&AugmentationVariableDifferentGetterSetterTypes.Code,
 	AugmentationWithoutDeclaration,
 	&AugmentationWithoutGetterDeclaration.Code,
 	&AugmentationWithoutSetterDeclaration.Code,
@@ -3865,12 +3917,16 @@ var Codes = []*Code{
 	&DeprecatedLint.Code,
 	&DeprecatedLintWithReplacement.Code,
 	&DeprecatedMemberUse.Code,
+	&DeprecatedMemberUseImplicitSuperConstructorInvocation.Code,
+	&DeprecatedMemberUseImplicitSuperConstructorInvocationWithMessage.Code,
+	&DeprecatedMemberUseImplicitType.Code,
+	&DeprecatedMemberUseImplicitTypeWithMessage.Code,
 	&DeprecatedMemberUseWithMessage.Code,
 	&DeprecatedMixin.Code,
 	DeprecatedMixinFunction,
-	DeprecatedNewInCommentReference,
 	&DeprecatedOptional.Code,
 	&DeprecatedSubclass.Code,
+	&DifferentInheritedGetterAndSetterTypes.Code,
 	DirectiveAfterDeclaration,
 	DisallowedTypeInstantiationExpression,
 	&DocDirectiveArgumentWrongFormat.Code,
@@ -3884,9 +3940,8 @@ var Codes = []*Code{
 	&DocDirectiveMissingTwoArguments.Code,
 	&DocDirectiveUnknown.Code,
 	DocImportCannotBeDeferred,
-	DocImportCannotHaveCombinators,
 	DocImportCannotHaveConfigurations,
-	DocImportCannotHavePrefix,
+	DocImportInPartFile,
 	DotShorthandMissingContext,
 	&DotShorthandUndefinedGetter.Code,
 	&DotShorthandUndefinedInvocation.Code,
@@ -3932,6 +3987,7 @@ var Codes = []*Code{
 	EqualKeysInMap,
 	EqualKeysInMapPattern,
 	EqualityCannotBeEqualityOperand,
+	&ExcludeInvalidGlob.Code,
 	ExpectedCaseOrDefault,
 	ExpectedCatchClauseBody,
 	ExpectedClassBody,
@@ -3975,6 +4031,7 @@ var Codes = []*Code{
 	ExtendsTypeAliasExpandsToTypeParameter,
 	&ExtensionAsExpression.Code,
 	ExtensionAugmentationHasOnClause,
+	ExtensionAugmentationWithoutName,
 	&ExtensionConflictingStaticAndInstance.Code,
 	ExtensionDeclaresAbstractMember,
 	ExtensionDeclaresConstructor,
@@ -4114,6 +4171,7 @@ var Codes = []*Code{
 	&IncompatibleLint.Code,
 	&IncompatibleLintFiles.Code,
 	&IncompatibleLintIncluded.Code,
+	&IncompatiblePluginSource.Code,
 	&InconsistentInheritance.Code,
 	&InconsistentInheritanceGetterAndMethod.Code,
 	InconsistentLanguageVersionOverride,
@@ -4253,6 +4311,7 @@ var Codes = []*Code{
 	&InvocationOfExtensionWithoutCall.Code,
 	&InvocationOfNonFunction.Code,
 	InvocationOfNonFunctionExpression,
+	JsInteropExtensionConstructorJsAnnotationHasNoEffect,
 	&LabelInOuterScope.Code,
 	&LabelUndefined.Code,
 	LateFinalFieldWithConstConstructor,
@@ -4334,6 +4393,7 @@ var Codes = []*Code{
 	&MixinApplicationNoConcreteSuperInvokedMember.Code,
 	&MixinApplicationNoConcreteSuperInvokedSetter.Code,
 	&MixinApplicationNotImplementedInterface.Code,
+	MixinAugmentationHasOnClause,
 	&MixinClassDeclarationExtendsNotObject.Code,
 	&MixinClassDeclarationWithClause.Code,
 	&MixinClassDeclaresNonTrivialGenerativeConstructor.Code,
@@ -4359,6 +4419,7 @@ var Codes = []*Code{
 	&ModifierOutOfOrder.Code,
 	&MultipleClauses.Code,
 	MultipleCombinators,
+	MultipleCombinatorsDeprecated,
 	MultipleExtendsClauses,
 	MultipleImplementsClauses,
 	MultipleLibraryDirectives,
@@ -4416,7 +4477,6 @@ var Codes = []*Code{
 	&NonConstCallToLiteralConstructorUsingNew.Code,
 	NonConstGenerativeEnumConstructor,
 	NonConstMapAsExpressionStatement,
-	NonConstantAnnotationConstructor,
 	NonConstantCaseExpression,
 	NonConstantCaseExpressionFromDeferredLibrary,
 	NonConstantDefaultValue,
@@ -4511,7 +4571,6 @@ var Codes = []*Code{
 	&PatternVariableSharedCaseScopeNotAllCases.Code,
 	&PermissionImpliesUnsupportedHardware.Code,
 	PlatformValueDisallowed,
-	&PluginsInInnerOptions.Code,
 	PositionalAfterNamedArgument,
 	PositionalFieldInObjectPattern,
 	PositionalParameterOutsideGroup,
@@ -4656,7 +4715,6 @@ var Codes = []*Code{
 	UncheckedUseOfNullableValueAsIterator,
 	UncheckedUseOfNullableValueInSpread,
 	UncheckedUseOfNullableValueInYieldEach,
-	&UndefinedAnnotation.Code,
 	&UndefinedClass.Code,
 	&UndefinedClassBoolean.Code,
 	&UndefinedConstructorInInitializer.Code,
@@ -4677,6 +4735,7 @@ var Codes = []*Code{
 	&UndefinedLint.Code,
 	&UndefinedMethod.Code,
 	&UndefinedMethodOnFunctionType.Code,
+	&UndefinedMethodOnTypeLiteral.Code,
 	&UndefinedNamedParameter.Code,
 	&UndefinedOperator.Code,
 	&UndefinedPrefixedName.Code,
@@ -4798,6 +4857,7 @@ var SharedAnalyzerCodes = []*Code{
 	AnnotationWithTypeArgumentsUninstantiated,
 	AnonymousMethodWrongParameterList,
 	AssignmentToPrimaryConstructorParameter,
+	AugmentationExtendsClauseAlreadyPresent,
 	BaseEnum,
 	&BinaryOperatorWrittenOut.Code,
 	BreakOutsideOfLoop,
@@ -4845,12 +4905,14 @@ var SharedAnalyzerCodes = []*Code{
 	&ExperimentNotEnabledOffByDefault.Code,
 	ExportDirectiveAfterPartDirective,
 	ExtensionAugmentationHasOnClause,
+	ExtensionAugmentationWithoutName,
 	ExtensionDeclaresAbstractMember,
 	ExtensionDeclaresConstructor,
 	ExtensionPrimaryConstructor,
 	ExtensionTypeAugmentationSpecifiesRepresentationField,
 	ExtensionTypeExtends,
 	ExtensionTypeWith,
+	&ExtensionTypeWithAbstractMember.Code,
 	ExternalClass,
 	ExternalConstructorWithFieldInitializers,
 	ExternalConstructorWithInitializer,
@@ -4930,11 +4992,13 @@ var SharedAnalyzerCodes = []*Code{
 	MissingPrimaryConstructorParameters,
 	MissingStatement,
 	MixinApplicationClassAugmentation,
+	MixinAugmentationHasOnClause,
 	MixinDeclaresConstructor,
 	MixinPrimaryConstructor,
 	MixinWithClause,
 	&ModifierOutOfOrder.Code,
 	&MultipleClauses.Code,
+	MultipleCombinators,
 	MultipleExtendsClauses,
 	MultipleLibraryDirectives,
 	MultipleOnClauses,

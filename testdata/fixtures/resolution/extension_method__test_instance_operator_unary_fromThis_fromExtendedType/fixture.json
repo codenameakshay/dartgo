@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.prefix('-this')",
-   "expected": "PrefixExpression\n  operator: -\n  operand: ThisExpression\n    thisKeyword: this\n    staticType: C\n  element: <testLibrary>::@class::C::@method::unary-\n  staticType: void\n"
+   "query": "result.findNode.singleUnaryOperatorInvocation",
+   "expected": "UnaryOperatorInvocation\n  operator: -\n  operand: ThisExpression\n    thisKeyword: this\n    staticType: C\n  unaryOperator: negate\n  element: <testLibrary>::@class::C::@method::unary-\n  staticType: void\nV1: PrefixExpression\n  operator: -\n  operand: ThisExpression\n    thisKeyword: this\n    staticType: C\n  element: <testLibrary>::@class::C::@method::unary-\n  staticType: void\n"
   }
  ]
 }

@@ -1,0 +1,33 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/duplicate_import_test.dart",
+ "class": "DuplicateImportTest",
+ "test": "test_part_nested_duplicateImport",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/a.dart",
+   "lib/b.dart",
+   "lib/c.dart"
+  ],
+  "expected": {
+   "lib/c.dart": [
+    {
+     "offset": 45,
+     "length": 11,
+     "code": "diag.duplicateImport",
+     "message": "Duplicate import."
+    }
+   ]
+  }
+ }
+}

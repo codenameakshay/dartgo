@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.commentReference('a]')",
-   "expected": "CommentReference\n  expression: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@getter::a\n    staticType: null\n"
+   "expected": "CommentReference\n  components\n    CommentReferenceComponent\n      name: a\n      element: <testLibrary>::@getter::a\n  expression: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@getter::a\n    staticType: null\n  element: <testLibrary>::@getter::a\n"
   }
  ]
 }

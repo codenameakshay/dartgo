@@ -1,0 +1,32 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/undefined_hidden_name_test.dart",
+ "class": "UndefinedHiddenNameTest",
+ "test": "test_part_export",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/a.dart",
+   "lib/b.dart"
+  ],
+  "expected": {
+   "lib/b.dart": [
+    {
+     "offset": 42,
+     "length": 1,
+     "code": "diag.undefinedHiddenName",
+     "message": "The library 'package:test/lib1.dart' doesn't export a member with the hidden name 'a'."
+    }
+   ]
+  }
+ }
+}

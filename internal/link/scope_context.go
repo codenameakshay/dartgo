@@ -39,7 +39,7 @@ type ScopeContext interface {
 	WithTypeParameterScope(elements []TypeParameterElementImpl, operation func())
 	_withEnclosingInstanceElement(element InstanceElementImpl, operation func())
 	_libraryFragment() LibraryFragmentImpl
-	_docImportScope() DocumentationCommentScope
+	_docImportScope() DocImportScope
 	_nameScope() Scope
 	_enclosingInstanceElement() InstanceElementImpl
 	_isInStaticMember() bool
@@ -54,7 +54,7 @@ type ScopeContext interface {
 type scopeContextObj struct {
 	self                        ScopeContext
 	f__libraryFragment          LibraryFragmentImpl
-	f__docImportScope           DocumentationCommentScope
+	f__docImportScope           DocImportScope
 	f__nameScope                Scope
 	f__enclosingInstanceElement InstanceElementImpl
 	f__isInStaticMember         bool
@@ -62,7 +62,7 @@ type scopeContextObj struct {
 
 func (this *scopeContextObj) is_ScopeContext()                      {}
 func (this *scopeContextObj) _libraryFragment() LibraryFragmentImpl { return this.f__libraryFragment }
-func (this *scopeContextObj) _docImportScope() DocumentationCommentScope {
+func (this *scopeContextObj) _docImportScope() DocImportScope {
 	return this.f__docImportScope
 }
 func (this *scopeContextObj) _nameScope() Scope     { return this.f__nameScope }
@@ -79,7 +79,11 @@ func init_ScopeContext(this *scopeContextObj, self ScopeContext, docImportLibrar
 	this.self = self
 	this.f__isInStaticMember = false
 	this.f__libraryFragment = libraryFragment
-	this.f__docImportScope = NewDocumentationCommentScope(nameScope, docImportLibraries)
+	var imports []LibraryImportImpl
+	for _, library := range docImportLibraries {
+		imports = append(imports, NewLibraryImportImpl(nil, 0, false, nil, NewDirectiveUriWithLibraryImpl(library.(LibraryElementImpl), "", "", library.FirstFragment().(LibraryFragmentImpl).Source())))
+	}
+	this.f__docImportScope = NewDocImportScope(imports, libraryFragment, nil)
 	this.f__nameScope = nameScope
 }
 
@@ -227,17 +231,14 @@ func (this *scopeContextObj) VisitConstructorDeclaration(node ConstructorDeclara
 }
 
 func (this *scopeContextObj) VisitDocumentationComment(node CommentImpl, visitor AstVisitor) {
-	var docImportInnerScope Scope = this.f__docImportScope.InnerScope()
-	this.f__docImportScope.SetInnerScope(this.self.NameScope())
-	func() {
-		defer func() {
-			this.f__docImportScope.SetInnerScope(docImportInnerScope)
-		}()
-		this.self.WithScope(this.f__docImportScope, func() {
-			node.SetNameScope(this.self.NameScope())
-			node.VisitChildren(visitor)
-		})
-	}()
+	var commentScope Scope = this.self.NameScope()
+	if this.f__docImportScope != nil {
+		commentScope = NewDocumentationCommentScope(commentScope, this.f__docImportScope)
+	}
+	this.self.WithScope(commentScope, func() {
+		node.SetNameScope(this.self.NameScope())
+		node.VisitChildren(visitor)
+	})
 }
 
 func (this *scopeContextObj) VisitEnumDeclaration(node EnumDeclarationImpl, visitor AstVisitor) {
@@ -659,7 +660,7 @@ func (this *scopeContextObj) VisitPrimaryConstructorBody(node PrimaryConstructor
 	node.Metadata().Accept(visitor)
 	var constructorInitializerScope Scope = func() Scope {
 		if element != nil {
-			return NewConstructorInitializerScope(this.self.NameScope(), element)
+			return NewConstructorInitializerScope(this.self.NameScope(), element, rtConvSlice[FormalParameterFragmentImpl, FormalParameterFragment](element.FirstFragment().(ConstructorFragmentImpl).FormalParameters()))
 		}
 		return this.self.NameScope()
 	}()
@@ -669,7 +670,7 @@ func (this *scopeContextObj) VisitPrimaryConstructorBody(node PrimaryConstructor
 	})
 	var primaryParameterScope Scope = func() Scope {
 		if element != nil {
-			return NewPrimaryParameterScope(this.self.NameScope(), element)
+			return NewPrimaryParameterScope(this.self.NameScope(), element, rtConvSlice[FormalParameterFragmentImpl, FormalParameterFragment](element.FirstFragment().(ConstructorFragmentImpl).FormalParameters()))
 		}
 		return this.self.NameScope()
 	}()
@@ -707,7 +708,7 @@ func (this *scopeContextObj) VisitVariableDeclarationList(node VariableDeclarati
 						return nil
 					}()
 					if primaryConstructor != nil {
-						variablesScope = NewConstructorInitializerScope(this.self.NameScope(), primaryConstructor)
+						variablesScope = NewConstructorInitializerScope(this.self.NameScope(), primaryConstructor, rtConvSlice[FormalParameterFragmentImpl, FormalParameterFragment](primaryConstructor.FirstFragment().(ConstructorFragmentImpl).FormalParameters()))
 					}
 				}
 			}
@@ -719,7 +720,7 @@ func (this *scopeContextObj) VisitVariableDeclarationList(node VariableDeclarati
 }
 
 func (this *scopeContextObj) WithConstructorInitializerScope(element ConstructorElementImpl, operation func()) {
-	this.self.WithScope(NewConstructorInitializerScope(this.self.NameScope(), element), operation)
+	this.self.WithScope(NewConstructorInitializerScope(this.self.NameScope(), element, rtConvSlice[FormalParameterFragmentImpl, FormalParameterFragment](element.FirstFragment().(ConstructorFragmentImpl).FormalParameters())), operation)
 }
 
 func (this *scopeContextObj) WithExtensionScope(element ExtensionElementImpl, operation func()) {
@@ -729,7 +730,7 @@ func (this *scopeContextObj) WithExtensionScope(element ExtensionElementImpl, op
 }
 
 func (this *scopeContextObj) WithFormalParameterScope(elements []FormalParameterElementImpl, operation func()) {
-	this.self.WithScope(NewFormalParameterScope(this.self.NameScope(), rtConvSlice[FormalParameterElement, FormalParameterElementImpl](elements), this.self._featureSet()), operation)
+	this.self.WithScope(NewFormalParameterScope(this.self.NameScope(), formalParameterFragments(elements), this.self._featureSet()), operation)
 }
 
 func (this *scopeContextObj) WithInstanceScope(element InstanceElementImpl, operation func()) {
@@ -757,7 +758,7 @@ func (this *scopeContextObj) WithLocalScope(operation func(LocalScope)) {
 }
 
 func (this *scopeContextObj) WithPrimaryParameterScope(element ConstructorElementImpl, operation func()) {
-	this.self.WithScope(NewPrimaryParameterScope(this.self.NameScope(), element), operation)
+	this.self.WithScope(NewPrimaryParameterScope(this.self.NameScope(), element, rtConvSlice[FormalParameterFragmentImpl, FormalParameterFragment](element.FirstFragment().(ConstructorFragmentImpl).FormalParameters())), operation)
 }
 
 func (this *scopeContextObj) WithScope(scope Scope, operation func()) {
@@ -822,4 +823,12 @@ func LocalScopeExtension_addFormalParameterList(this LocalScope, node FormalPara
 func primaryConstructorOf(p ClassNamePartImpl) PrimaryConstructorDeclarationImpl {
 	c, _ := p.(PrimaryConstructorDeclarationImpl)
 	return c
+}
+
+func formalParameterFragments(elements []FormalParameterElementImpl) []FormalParameterFragmentImpl {
+	fragments := make([]FormalParameterFragmentImpl, len(elements))
+	for i, element := range elements {
+		fragments[i] = element.FirstFragment().(FormalParameterFragmentImpl)
+	}
+	return fragments
 }

@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.functionExpressionInvocation('foo(0);')",
-   "expected": "FunctionExpressionInvocation\n  function: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@function::f::@formalParameter::foo\n    staticType: void Function(int)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: <null-name>@null\n        staticType: int\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: void Function(int)\n  staticType: void\n"
+   "query": "result.findNode.callInvocation('foo(0);')",
+   "expected": "CallInvocation\n  receiver: UnqualifiedNameExpression\n    name: foo\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::foo\n      type: void Function(int)\n    staticType: void Function(int)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments2\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: <null-name>@null\n        staticType: int\n    rightParenthesis: )\n  resolution: FunctionTypeInvocationResolution\n    invokeType: void Function(int)\n    type: void\n  staticType: void\nV1: FunctionExpressionInvocation\n  function: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@function::f::@formalParameter::foo\n    staticType: void Function(int)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: <null-name>@null\n        staticType: int\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: void Function(int)\n  staticType: void\n"
   }
  ]
 }

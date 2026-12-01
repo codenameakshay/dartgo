@@ -202,16 +202,16 @@ func (this *genericFunctionInferenceTestObj) Test_unusedReturnTypeWithUpperBound
 }
 
 func (this *genericFunctionInferenceTestObj) _assertType(type_ DartType, expected string) {
-	var typeStr string = type_.GetDisplayString(false, true)
+	var typeStr string = type_.GetDisplayString(false, false, true)
 	Expect(typeStr, expected, nil)
 }
 
 func (this *genericFunctionInferenceTestObj) _assertTypes(actual []DartType, expected []DartType) {
 	var actualStr []string = rtCopy(rtMapSeq(actual, func(e DartType) string {
-		return e.GetDisplayString(false, true)
+		return e.GetDisplayString(false, false, true)
 	}))
 	var expectedStr []string = rtCopy(rtMapSeq(expected, func(e DartType) string {
-		return e.GetDisplayString(false, true)
+		return e.GetDisplayString(false, false, true)
 	}))
 	Expect(actualStr, expectedStr, nil)
 }

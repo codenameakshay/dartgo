@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.binary('c1 ?? b2')",
-   "expected": "BinaryExpression\n  leftOperand: SimpleIdentifier\n    token: c1\n    element: <testLibrary>::@function::f::@formalParameter::c1\n    staticType: C1?\n  operator: ??\n  rightOperand: SimpleIdentifier\n    token: b2\n    correspondingParameter: <null>\n    element: <testLibrary>::@function::f::@formalParameter::b2\n    staticType: B2\n  correspondingParameter: <null>\n  element: <null>\n  staticInvokeType: null\n  staticType: B2\n"
+   "query": "result.findNode.ifNull('c1 ?? b2')",
+   "expected": "IfNull\n  leftOperand: UnqualifiedNameExpression\n    name: c1\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::c1\n      type: C1?\n    staticType: C1?\n  operator: ??\n  rightOperand: UnqualifiedNameExpression\n    name: b2\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::b2\n      type: B2\n    staticType: B2\n  correspondingParameter: <null>\n  staticType: B2\nV1: BinaryExpression\n  leftOperand: SimpleIdentifier\n    token: c1\n    element: <testLibrary>::@function::f::@formalParameter::c1\n    staticType: C1?\n  operator: ??\n  rightOperand: SimpleIdentifier\n    token: b2\n    correspondingParameter: <null>\n    element: <testLibrary>::@function::f::@formalParameter::b2\n    staticType: B2\n  correspondingParameter: <null>\n  element: <null>\n  staticInvokeType: null\n  staticType: B2\n"
   }
  ]
 }

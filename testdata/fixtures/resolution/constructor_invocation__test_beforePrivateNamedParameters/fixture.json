@@ -1,0 +1,50 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/constructor_invocation_test.dart",
+ "class": "ConstructorInvocationResolutionTest_BeforePrivateNamedParameters",
+ "test": "test_beforePrivateNamedParameters",
+ "language": "3.9",
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 17,
+     "length": 2,
+     "code": "diag.unusedField",
+     "message": "The value of the field '_x' isn't used."
+    },
+    {
+     "offset": 31,
+     "length": 2,
+     "code": "diag.experimentNotEnabled",
+     "message": "This requires the 'private-named-parameters' language feature to be enabled."
+    },
+    {
+     "offset": 53,
+     "length": 1,
+     "code": "diag.undefinedNamedParameter",
+     "message": "The named parameter 'x' isn't defined."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleConstructorInvocation",
+   "expected": "ConstructorInvocation\n  constructorReference: ConstructorReference2\n    typeReference: ConstructorTypeReference\n      name: C\n      element: <testLibrary>::@class::C\n      type: C\n    element: <testLibrary>::@class::C::@constructor::new\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments2\n      NamedArgument\n        name: x\n        colon: :\n        argumentExpression2: IntegerLiteral\n          literal: 123\n          staticType: int\n        correspondingParameter: <null>\n    rightParenthesis: )\n  staticType: C\nV1: InstanceCreationExpression\n  constructorName: ConstructorName\n    type: NamedType\n      name: C\n      element: <testLibrary>::@class::C\n      type: C\n    element: <testLibrary>::@class::C::@constructor::new\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      NamedArgument\n        name: x\n        colon: :\n        argumentExpression: IntegerLiteral\n          literal: 123\n          staticType: int\n        correspondingParameter: <null>\n    rightParenthesis: )\n  staticType: C\n"
+  }
+ ]
+}

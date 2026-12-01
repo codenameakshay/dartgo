@@ -297,17 +297,6 @@ type Directive interface {
 	isDirective()
 }
 
-type DotShorthandMixin interface {
-	Node
-	Argument
-	CollectionElement
-	Expression
-	RecordLiteralField
-	isDotShorthandMixin()
-	IsDotShorthand() bool
-	SetIsDotShorthand(bool)
-}
-
 type EnumBody interface {
 	Node
 	isEnumBody()
@@ -354,10 +343,10 @@ type ForParts interface {
 	ForLoopParts
 	isForParts()
 	LeftSeparator() *scanner.Token
-	Condition() Expression
-	SetCondition(Expression)
 	RightSeparator() *scanner.Token
 	Updaters() *NodeList[Expression]
+	Condition() Expression
+	SetCondition(Expression)
 }
 
 type FormalParameter interface {
@@ -487,15 +476,6 @@ type RecordTypeAnnotationField interface {
 	Name() *scanner.Token
 }
 
-type RewrittenMethodInvocation interface {
-	Node
-	Argument
-	CollectionElement
-	Expression
-	RecordLiteralField
-	isRewrittenMethodInvocation()
-}
-
 type SingleStringLiteral interface {
 	Node
 	Argument
@@ -511,6 +491,8 @@ type SingleStringLiteral interface {
 type Statement interface {
 	Node
 	isStatement()
+	MayCompleteNormally() bool
+	SetMayCompleteNormally(bool)
 }
 
 type StringLiteral interface {
@@ -1100,12 +1082,12 @@ func (n *AnonymousExpressionBody) ReplaceChild(old, replacement Node) {
 
 type AnonymousMethodInvocation struct {
 	nodeBase
-	isDotShorthand   bool
-	target           Expression
 	operator         *scanner.Token
 	parameters       *FormalParameterList
 	body             AnonymousMethodBody
+	target           Expression
 	declaredFragment model.LocalFunctionFragmentImpl
+	isDotShorthand   bool
 	staticType       model.TypeImpl
 }
 
@@ -1117,16 +1099,16 @@ func (n *AnonymousMethodInvocation) SetDeclaredFragment(v model.LocalFunctionFra
 	n.declaredFragment = v
 }
 
+func (n *AnonymousMethodInvocation) IsDotShorthand() bool { return n.isDotShorthand }
+
+func (n *AnonymousMethodInvocation) SetIsDotShorthand(v bool) { n.isDotShorthand = v }
+
 func (n *AnonymousMethodInvocation) StaticType() model.TypeImpl { return n.staticType }
 
 func (n *AnonymousMethodInvocation) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewAnonymousMethodInvocation(body AnonymousMethodBody, operator *scanner.Token, parameters *FormalParameterList, target Expression) *AnonymousMethodInvocation {
 	n := &AnonymousMethodInvocation{}
-	if target != nil {
-		n.target = target
-		target.setParent(n)
-	}
 	n.operator = operator
 	if parameters != nil {
 		n.parameters = parameters
@@ -1135,6 +1117,10 @@ func NewAnonymousMethodInvocation(body AnonymousMethodBody, operator *scanner.To
 	if body != nil {
 		n.body = body
 		body.setParent(n)
+	}
+	if target != nil {
+		n.target = target
+		target.setParent(n)
 	}
 	return n
 }
@@ -1158,8 +1144,6 @@ func (n *AnonymousMethodInvocation) isArgument() {}
 func (n *AnonymousMethodInvocation) isCollectionElement() {}
 
 func (n *AnonymousMethodInvocation) isRecordLiteralField() {}
-
-func (n *AnonymousMethodInvocation) isDotShorthandMixin() {}
 
 func (n *AnonymousMethodInvocation) ArgumentExpression() Expression {
 	return n
@@ -1189,19 +1173,6 @@ func (n *AnonymousMethodInvocation) Precedence() Precedence {
 	return expressionPrecedence(n)
 }
 
-func (n *AnonymousMethodInvocation) IsDotShorthand() bool { return n.isDotShorthand }
-
-func (n *AnonymousMethodInvocation) SetIsDotShorthand(v bool) { n.isDotShorthand = v }
-
-func (n *AnonymousMethodInvocation) Target() Expression { return n.target }
-
-func (n *AnonymousMethodInvocation) SetTarget(v Expression) {
-	n.target = v
-	if v != nil {
-		v.setParent(n)
-	}
-}
-
 func (n *AnonymousMethodInvocation) Operator() *scanner.Token { return n.operator }
 
 func (n *AnonymousMethodInvocation) Parameters() *FormalParameterList { return n.parameters }
@@ -1217,6 +1188,15 @@ func (n *AnonymousMethodInvocation) Body() AnonymousMethodBody { return n.body }
 
 func (n *AnonymousMethodInvocation) SetBody(v AnonymousMethodBody) {
 	n.body = v
+	if v != nil {
+		v.setParent(n)
+	}
+}
+
+func (n *AnonymousMethodInvocation) Target() Expression { return n.target }
+
+func (n *AnonymousMethodInvocation) SetTarget(v Expression) {
+	n.target = v
 	if v != nil {
 		v.setParent(n)
 	}
@@ -1290,16 +1270,16 @@ func (n *AnonymousMethodInvocation) acceptChildren(visitor any) {
 }
 
 func (n *AnonymousMethodInvocation) ReplaceChild(old, replacement Node) {
-	if Node(n.target) == old {
-		n.SetTarget(replacement.(Expression))
-		return
-	}
 	if Node(n.parameters) == old {
 		n.SetParameters(replacement.(*FormalParameterList))
 		return
 	}
 	if Node(n.body) == old {
 		n.SetBody(replacement.(AnonymousMethodBody))
+		return
+	}
+	if Node(n.target) == old {
+		n.SetTarget(replacement.(Expression))
 		return
 	}
 	rejectReplacement(old, replacement)
@@ -1398,9 +1378,9 @@ func (n *ArgumentList) ReplaceChild(old, replacement Node) {
 
 type AsExpression struct {
 	nodeBase
-	expression Expression
 	asOperator *scanner.Token
 	type_      TypeAnnotation
+	expression Expression
 	staticType model.TypeImpl
 }
 
@@ -1410,14 +1390,14 @@ func (n *AsExpression) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewAsExpression(asOperator *scanner.Token, expression Expression, type_ TypeAnnotation) *AsExpression {
 	n := &AsExpression{}
-	if expression != nil {
-		n.expression = expression
-		expression.setParent(n)
-	}
 	n.asOperator = asOperator
 	if type_ != nil {
 		n.type_ = type_
 		type_.setParent(n)
+	}
+	if expression != nil {
+		n.expression = expression
+		expression.setParent(n)
 	}
 	return n
 }
@@ -1470,21 +1450,21 @@ func (n *AsExpression) Precedence() Precedence {
 	return expressionPrecedence(n)
 }
 
-func (n *AsExpression) Expression() Expression { return n.expression }
-
-func (n *AsExpression) SetExpression(v Expression) {
-	n.expression = v
-	if v != nil {
-		v.setParent(n)
-	}
-}
-
 func (n *AsExpression) AsOperator() *scanner.Token { return n.asOperator }
 
 func (n *AsExpression) Type() TypeAnnotation { return n.type_ }
 
 func (n *AsExpression) SetType(v TypeAnnotation) {
 	n.type_ = v
+	if v != nil {
+		v.setParent(n)
+	}
+}
+
+func (n *AsExpression) Expression() Expression { return n.expression }
+
+func (n *AsExpression) SetExpression(v Expression) {
+	n.expression = v
 	if v != nil {
 		v.setParent(n)
 	}
@@ -1544,12 +1524,12 @@ func (n *AsExpression) acceptChildren(visitor any) {
 }
 
 func (n *AsExpression) ReplaceChild(old, replacement Node) {
-	if Node(n.expression) == old {
-		n.SetExpression(replacement.(Expression))
-		return
-	}
 	if Node(n.type_) == old {
 		n.SetType(replacement.(TypeAnnotation))
+		return
+	}
+	if Node(n.expression) == old {
+		n.SetExpression(replacement.(Expression))
 		return
 	}
 	rejectReplacement(old, replacement)
@@ -1559,26 +1539,26 @@ type AssertInitializer struct {
 	nodeBase
 	assertKeyword    *scanner.Token
 	leftParenthesis  *scanner.Token
-	condition        Expression
 	comma            *scanner.Token
-	message          Expression
 	rightParenthesis *scanner.Token
+	condition        Expression
+	message          Expression
 }
 
 func NewAssertInitializer(assertKeyword *scanner.Token, comma *scanner.Token, condition Expression, leftParenthesis *scanner.Token, message Expression, rightParenthesis *scanner.Token) *AssertInitializer {
 	n := &AssertInitializer{}
 	n.assertKeyword = assertKeyword
 	n.leftParenthesis = leftParenthesis
+	n.comma = comma
+	n.rightParenthesis = rightParenthesis
 	if condition != nil {
 		n.condition = condition
 		condition.setParent(n)
 	}
-	n.comma = comma
 	if message != nil {
 		n.message = message
 		message.setParent(n)
 	}
-	n.rightParenthesis = rightParenthesis
 	return n
 }
 
@@ -1600,6 +1580,10 @@ func (n *AssertInitializer) AssertKeyword() *scanner.Token { return n.assertKeyw
 
 func (n *AssertInitializer) LeftParenthesis() *scanner.Token { return n.leftParenthesis }
 
+func (n *AssertInitializer) Comma() *scanner.Token { return n.comma }
+
+func (n *AssertInitializer) RightParenthesis() *scanner.Token { return n.rightParenthesis }
+
 func (n *AssertInitializer) Condition() Expression { return n.condition }
 
 func (n *AssertInitializer) SetCondition(v Expression) {
@@ -1609,8 +1593,6 @@ func (n *AssertInitializer) SetCondition(v Expression) {
 	}
 }
 
-func (n *AssertInitializer) Comma() *scanner.Token { return n.comma }
-
 func (n *AssertInitializer) Message() Expression { return n.message }
 
 func (n *AssertInitializer) SetMessage(v Expression) {
@@ -1619,8 +1601,6 @@ func (n *AssertInitializer) SetMessage(v Expression) {
 		v.setParent(n)
 	}
 }
-
-func (n *AssertInitializer) RightParenthesis() *scanner.Token { return n.rightParenthesis }
 
 func (n *AssertInitializer) BeginToken() *scanner.Token {
 	return n.assertKeyword
@@ -1707,30 +1687,36 @@ func (n *AssertInitializer) ReplaceChild(old, replacement Node) {
 
 type AssertStatement struct {
 	nodeBase
-	assertKeyword    *scanner.Token
-	leftParenthesis  *scanner.Token
-	condition        Expression
-	comma            *scanner.Token
-	message          Expression
-	rightParenthesis *scanner.Token
-	semicolon        *scanner.Token
+	assertKeyword       *scanner.Token
+	leftParenthesis     *scanner.Token
+	comma               *scanner.Token
+	rightParenthesis    *scanner.Token
+	semicolon           *scanner.Token
+	condition           Expression
+	message             Expression
+	mayCompleteNormally bool
 }
+
+func (n *AssertStatement) MayCompleteNormally() bool { return n.mayCompleteNormally }
+
+func (n *AssertStatement) SetMayCompleteNormally(v bool) { n.mayCompleteNormally = v }
 
 func NewAssertStatement(assertKeyword *scanner.Token, comma *scanner.Token, condition Expression, leftParenthesis *scanner.Token, message Expression, rightParenthesis *scanner.Token, semicolon *scanner.Token) *AssertStatement {
 	n := &AssertStatement{}
 	n.assertKeyword = assertKeyword
 	n.leftParenthesis = leftParenthesis
+	n.comma = comma
+	n.rightParenthesis = rightParenthesis
+	n.semicolon = semicolon
 	if condition != nil {
 		n.condition = condition
 		condition.setParent(n)
 	}
-	n.comma = comma
 	if message != nil {
 		n.message = message
 		message.setParent(n)
 	}
-	n.rightParenthesis = rightParenthesis
-	n.semicolon = semicolon
+	n.mayCompleteNormally = true
 	return n
 }
 
@@ -1752,6 +1738,12 @@ func (n *AssertStatement) AssertKeyword() *scanner.Token { return n.assertKeywor
 
 func (n *AssertStatement) LeftParenthesis() *scanner.Token { return n.leftParenthesis }
 
+func (n *AssertStatement) Comma() *scanner.Token { return n.comma }
+
+func (n *AssertStatement) RightParenthesis() *scanner.Token { return n.rightParenthesis }
+
+func (n *AssertStatement) Semicolon() *scanner.Token { return n.semicolon }
+
 func (n *AssertStatement) Condition() Expression { return n.condition }
 
 func (n *AssertStatement) SetCondition(v Expression) {
@@ -1761,8 +1753,6 @@ func (n *AssertStatement) SetCondition(v Expression) {
 	}
 }
 
-func (n *AssertStatement) Comma() *scanner.Token { return n.comma }
-
 func (n *AssertStatement) Message() Expression { return n.message }
 
 func (n *AssertStatement) SetMessage(v Expression) {
@@ -1771,10 +1761,6 @@ func (n *AssertStatement) SetMessage(v Expression) {
 		v.setParent(n)
 	}
 }
-
-func (n *AssertStatement) RightParenthesis() *scanner.Token { return n.rightParenthesis }
-
-func (n *AssertStatement) Semicolon() *scanner.Token { return n.semicolon }
 
 func (n *AssertStatement) BeginToken() *scanner.Token {
 	return n.assertKeyword
@@ -1973,8 +1959,8 @@ func (n *AssignedVariablePattern) ReplaceChild(old, replacement Node) {
 
 type AssignmentExpression struct {
 	nodeBase
-	leftHandSide  Expression
 	operator      *scanner.Token
+	leftHandSide  Expression
 	rightHandSide Expression
 	element       model.InternalMethodElement
 	staticType    model.TypeImpl
@@ -2010,11 +1996,11 @@ func (n *AssignmentExpression) SetWriteType(v model.TypeImpl) { n.writeType = v 
 
 func NewAssignmentExpression(leftHandSide Expression, operator *scanner.Token, rightHandSide Expression) *AssignmentExpression {
 	n := &AssignmentExpression{}
+	n.operator = operator
 	if leftHandSide != nil {
 		n.leftHandSide = leftHandSide
 		leftHandSide.setParent(n)
 	}
-	n.operator = operator
 	if rightHandSide != nil {
 		n.rightHandSide = rightHandSide
 		rightHandSide.setParent(n)
@@ -2070,6 +2056,8 @@ func (n *AssignmentExpression) Precedence() Precedence {
 	return expressionPrecedence(n)
 }
 
+func (n *AssignmentExpression) Operator() *scanner.Token { return n.operator }
+
 func (n *AssignmentExpression) LeftHandSide() Expression { return n.leftHandSide }
 
 func (n *AssignmentExpression) SetLeftHandSide(v Expression) {
@@ -2078,8 +2066,6 @@ func (n *AssignmentExpression) SetLeftHandSide(v Expression) {
 		v.setParent(n)
 	}
 }
-
-func (n *AssignmentExpression) Operator() *scanner.Token { return n.operator }
 
 func (n *AssignmentExpression) RightHandSide() Expression { return n.rightHandSide }
 
@@ -2795,11 +2781,16 @@ func (n *BlockFunctionBody) ReplaceChild(old, replacement Node) {
 
 type Block struct {
 	nodeBase
-	leftBracket  *scanner.Token
-	statements   NodeList[Statement]
-	rightBracket *scanner.Token
-	nameScope    model.Scope
+	leftBracket         *scanner.Token
+	statements          NodeList[Statement]
+	rightBracket        *scanner.Token
+	mayCompleteNormally bool
+	nameScope           model.Scope
 }
+
+func (n *Block) MayCompleteNormally() bool { return n.mayCompleteNormally }
+
+func (n *Block) SetMayCompleteNormally(v bool) { n.mayCompleteNormally = v }
 
 func (n *Block) NameScope() model.Scope { return n.nameScope }
 
@@ -2810,6 +2801,7 @@ func NewBlock(leftBracket *scanner.Token, rightBracket *scanner.Token, statement
 	n.leftBracket = leftBracket
 	n.statements.init(n, statements)
 	n.rightBracket = rightBracket
+	n.mayCompleteNormally = true
 	return n
 }
 
@@ -3003,15 +2995,20 @@ func (n *BooleanLiteral) ReplaceChild(old, replacement Node) {
 
 type BreakStatement struct {
 	nodeBase
-	breakKeyword *scanner.Token
-	label        *LabelReference
-	semicolon    *scanner.Token
-	target       Node
+	breakKeyword        *scanner.Token
+	label               *LabelReference
+	semicolon           *scanner.Token
+	target              Node
+	mayCompleteNormally bool
 }
 
 func (n *BreakStatement) Target() Node { return n.target }
 
 func (n *BreakStatement) SetTarget(v Node) { n.target = v }
+
+func (n *BreakStatement) MayCompleteNormally() bool { return n.mayCompleteNormally }
+
+func (n *BreakStatement) SetMayCompleteNormally(v bool) { n.mayCompleteNormally = v }
 
 func NewBreakStatement(breakKeyword *scanner.Token, label *LabelReference, semicolon *scanner.Token) *BreakStatement {
 	n := &BreakStatement{}
@@ -3021,6 +3018,7 @@ func NewBreakStatement(breakKeyword *scanner.Token, label *LabelReference, semic
 		label.setParent(n)
 	}
 	n.semicolon = semicolon
+	n.mayCompleteNormally = true
 	return n
 }
 
@@ -3111,8 +3109,8 @@ func (n *BreakStatement) ReplaceChild(old, replacement Node) {
 
 type CascadeExpression struct {
 	nodeBase
-	target          Expression
 	cascadeSections NodeList[Expression]
+	target          Expression
 	staticType      model.TypeImpl
 }
 
@@ -3122,11 +3120,11 @@ func (n *CascadeExpression) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewCascadeExpression(cascadeSections []Expression, target Expression) *CascadeExpression {
 	n := &CascadeExpression{}
+	n.cascadeSections.init(n, cascadeSections)
 	if target != nil {
 		n.target = target
 		target.setParent(n)
 	}
-	n.cascadeSections.init(n, cascadeSections)
 	return n
 }
 
@@ -3178,6 +3176,8 @@ func (n *CascadeExpression) Precedence() Precedence {
 	return expressionPrecedence(n)
 }
 
+func (n *CascadeExpression) CascadeSections() *NodeList[Expression] { return &n.cascadeSections }
+
 func (n *CascadeExpression) Target() Expression { return n.target }
 
 func (n *CascadeExpression) SetTarget(v Expression) {
@@ -3186,8 +3186,6 @@ func (n *CascadeExpression) SetTarget(v Expression) {
 		v.setParent(n)
 	}
 }
-
-func (n *CascadeExpression) CascadeSections() *NodeList[Expression] { return &n.cascadeSections }
 
 func (n *CascadeExpression) BeginToken() *scanner.Token {
 	return n.target.BeginToken()
@@ -3240,11 +3238,11 @@ func (n *CascadeExpression) acceptChildren(visitor any) {
 }
 
 func (n *CascadeExpression) ReplaceChild(old, replacement Node) {
-	if Node(n.target) == old {
-		n.SetTarget(replacement.(Expression))
+	if n.cascadeSections.replaceChild(old, replacement) {
 		return
 	}
-	if n.cascadeSections.replaceChild(old, replacement) {
+	if Node(n.target) == old {
+		n.SetTarget(replacement.(Expression))
 		return
 	}
 	rejectReplacement(old, replacement)
@@ -4923,11 +4921,11 @@ func (n *CompilationUnit) ReplaceChild(old, replacement Node) {
 
 type ConditionalExpression struct {
 	nodeBase
-	condition      Expression
 	question       *scanner.Token
-	thenExpression Expression
 	colon          *scanner.Token
+	condition      Expression
 	elseExpression Expression
+	thenExpression Expression
 	staticType     model.TypeImpl
 }
 
@@ -4937,19 +4935,19 @@ func (n *ConditionalExpression) SetStaticType(v model.TypeImpl) { n.staticType =
 
 func NewConditionalExpression(colon *scanner.Token, condition Expression, elseExpression Expression, question *scanner.Token, thenExpression Expression) *ConditionalExpression {
 	n := &ConditionalExpression{}
+	n.question = question
+	n.colon = colon
 	if condition != nil {
 		n.condition = condition
 		condition.setParent(n)
 	}
-	n.question = question
-	if thenExpression != nil {
-		n.thenExpression = thenExpression
-		thenExpression.setParent(n)
-	}
-	n.colon = colon
 	if elseExpression != nil {
 		n.elseExpression = elseExpression
 		elseExpression.setParent(n)
+	}
+	if thenExpression != nil {
+		n.thenExpression = thenExpression
+		thenExpression.setParent(n)
 	}
 	return n
 }
@@ -5002,6 +5000,10 @@ func (n *ConditionalExpression) Precedence() Precedence {
 	return expressionPrecedence(n)
 }
 
+func (n *ConditionalExpression) Question() *scanner.Token { return n.question }
+
+func (n *ConditionalExpression) Colon() *scanner.Token { return n.colon }
+
 func (n *ConditionalExpression) Condition() Expression { return n.condition }
 
 func (n *ConditionalExpression) SetCondition(v Expression) {
@@ -5011,23 +5013,19 @@ func (n *ConditionalExpression) SetCondition(v Expression) {
 	}
 }
 
-func (n *ConditionalExpression) Question() *scanner.Token { return n.question }
+func (n *ConditionalExpression) ElseExpression() Expression { return n.elseExpression }
 
-func (n *ConditionalExpression) ThenExpression() Expression { return n.thenExpression }
-
-func (n *ConditionalExpression) SetThenExpression(v Expression) {
-	n.thenExpression = v
+func (n *ConditionalExpression) SetElseExpression(v Expression) {
+	n.elseExpression = v
 	if v != nil {
 		v.setParent(n)
 	}
 }
 
-func (n *ConditionalExpression) Colon() *scanner.Token { return n.colon }
+func (n *ConditionalExpression) ThenExpression() Expression { return n.thenExpression }
 
-func (n *ConditionalExpression) ElseExpression() Expression { return n.elseExpression }
-
-func (n *ConditionalExpression) SetElseExpression(v Expression) {
-	n.elseExpression = v
+func (n *ConditionalExpression) SetThenExpression(v Expression) {
+	n.thenExpression = v
 	if v != nil {
 		v.setParent(n)
 	}
@@ -5108,12 +5106,12 @@ func (n *ConditionalExpression) ReplaceChild(old, replacement Node) {
 		n.SetCondition(replacement.(Expression))
 		return
 	}
-	if Node(n.thenExpression) == old {
-		n.SetThenExpression(replacement.(Expression))
-		return
-	}
 	if Node(n.elseExpression) == old {
 		n.SetElseExpression(replacement.(Expression))
+		return
+	}
+	if Node(n.thenExpression) == old {
+		n.SetThenExpression(replacement.(Expression))
 		return
 	}
 	rejectReplacement(old, replacement)
@@ -5787,22 +5785,27 @@ func (n *ConstructorDeclaration) ReplaceChild(old, replacement Node) {
 
 type ConstructorFieldInitializer struct {
 	nodeBase
-	thisKeyword *scanner.Token
-	period      *scanner.Token
-	fieldName   *SimpleIdentifier
-	equals      *scanner.Token
-	expression  Expression
+	thisKeyword  *scanner.Token
+	period       *scanner.Token
+	equals       *scanner.Token
+	fieldName    *SimpleIdentifier
+	expression   Expression
+	fieldElement model.FieldElementImpl
 }
+
+func (n *ConstructorFieldInitializer) FieldElement() model.FieldElementImpl { return n.fieldElement }
+
+func (n *ConstructorFieldInitializer) SetFieldElement(v model.FieldElementImpl) { n.fieldElement = v }
 
 func NewConstructorFieldInitializer(equals *scanner.Token, expression Expression, fieldName *SimpleIdentifier, period *scanner.Token, thisKeyword *scanner.Token) *ConstructorFieldInitializer {
 	n := &ConstructorFieldInitializer{}
 	n.thisKeyword = thisKeyword
 	n.period = period
+	n.equals = equals
 	if fieldName != nil {
 		n.fieldName = fieldName
 		fieldName.setParent(n)
 	}
-	n.equals = equals
 	if expression != nil {
 		n.expression = expression
 		expression.setParent(n)
@@ -5828,6 +5831,8 @@ func (n *ConstructorFieldInitializer) ThisKeyword() *scanner.Token { return n.th
 
 func (n *ConstructorFieldInitializer) Period() *scanner.Token { return n.period }
 
+func (n *ConstructorFieldInitializer) Equals() *scanner.Token { return n.equals }
+
 func (n *ConstructorFieldInitializer) FieldName() *SimpleIdentifier { return n.fieldName }
 
 func (n *ConstructorFieldInitializer) SetFieldName(v *SimpleIdentifier) {
@@ -5836,8 +5841,6 @@ func (n *ConstructorFieldInitializer) SetFieldName(v *SimpleIdentifier) {
 		v.setParent(n)
 	}
 }
-
-func (n *ConstructorFieldInitializer) Equals() *scanner.Token { return n.equals }
 
 func (n *ConstructorFieldInitializer) Expression() Expression { return n.expression }
 
@@ -5855,7 +5858,10 @@ func (n *ConstructorFieldInitializer) BeginToken() *scanner.Token {
 	if n.period != nil {
 		return n.period
 	}
-	return n.fieldName.BeginToken()
+	if n.fieldName != nil {
+		return n.fieldName.BeginToken()
+	}
+	return n.equals
 }
 
 func (n *ConstructorFieldInitializer) EndToken() *scanner.Token {
@@ -6232,7 +6238,10 @@ func (n *ConstructorSelector) BeginToken() *scanner.Token {
 }
 
 func (n *ConstructorSelector) EndToken() *scanner.Token {
-	return n.name.EndToken()
+	if n.name != nil {
+		return n.name.EndToken()
+	}
+	return n.period
 }
 
 func (n *ConstructorSelector) Offset() int { return n.BeginToken().Offset }
@@ -6281,15 +6290,20 @@ func (n *ConstructorSelector) ReplaceChild(old, replacement Node) {
 
 type ContinueStatement struct {
 	nodeBase
-	continueKeyword *scanner.Token
-	label           *LabelReference
-	semicolon       *scanner.Token
-	target          Node
+	continueKeyword     *scanner.Token
+	label               *LabelReference
+	semicolon           *scanner.Token
+	target              Node
+	mayCompleteNormally bool
 }
 
 func (n *ContinueStatement) Target() Node { return n.target }
 
 func (n *ContinueStatement) SetTarget(v Node) { n.target = v }
+
+func (n *ContinueStatement) MayCompleteNormally() bool { return n.mayCompleteNormally }
+
+func (n *ContinueStatement) SetMayCompleteNormally(v bool) { n.mayCompleteNormally = v }
 
 func NewContinueStatement(continueKeyword *scanner.Token, label *LabelReference, semicolon *scanner.Token) *ContinueStatement {
 	n := &ContinueStatement{}
@@ -6299,6 +6313,7 @@ func NewContinueStatement(continueKeyword *scanner.Token, label *LabelReference,
 		label.setParent(n)
 	}
 	n.semicolon = semicolon
+	n.mayCompleteNormally = true
 	return n
 }
 
@@ -6718,14 +6733,19 @@ func (n *DeclaredVariablePattern) ReplaceChild(old, replacement Node) {
 
 type DoStatement struct {
 	nodeBase
-	doKeyword        *scanner.Token
-	body             Statement
-	whileKeyword     *scanner.Token
-	leftParenthesis  *scanner.Token
-	condition        Expression
-	rightParenthesis *scanner.Token
-	semicolon        *scanner.Token
+	doKeyword           *scanner.Token
+	body                Statement
+	whileKeyword        *scanner.Token
+	leftParenthesis     *scanner.Token
+	rightParenthesis    *scanner.Token
+	semicolon           *scanner.Token
+	condition           Expression
+	mayCompleteNormally bool
 }
+
+func (n *DoStatement) MayCompleteNormally() bool { return n.mayCompleteNormally }
+
+func (n *DoStatement) SetMayCompleteNormally(v bool) { n.mayCompleteNormally = v }
 
 func NewDoStatement(body Statement, condition Expression, doKeyword *scanner.Token, leftParenthesis *scanner.Token, rightParenthesis *scanner.Token, semicolon *scanner.Token, whileKeyword *scanner.Token) *DoStatement {
 	n := &DoStatement{}
@@ -6736,12 +6756,13 @@ func NewDoStatement(body Statement, condition Expression, doKeyword *scanner.Tok
 	}
 	n.whileKeyword = whileKeyword
 	n.leftParenthesis = leftParenthesis
+	n.rightParenthesis = rightParenthesis
+	n.semicolon = semicolon
 	if condition != nil {
 		n.condition = condition
 		condition.setParent(n)
 	}
-	n.rightParenthesis = rightParenthesis
-	n.semicolon = semicolon
+	n.mayCompleteNormally = true
 	return n
 }
 
@@ -6774,6 +6795,10 @@ func (n *DoStatement) WhileKeyword() *scanner.Token { return n.whileKeyword }
 
 func (n *DoStatement) LeftParenthesis() *scanner.Token { return n.leftParenthesis }
 
+func (n *DoStatement) RightParenthesis() *scanner.Token { return n.rightParenthesis }
+
+func (n *DoStatement) Semicolon() *scanner.Token { return n.semicolon }
+
 func (n *DoStatement) Condition() Expression { return n.condition }
 
 func (n *DoStatement) SetCondition(v Expression) {
@@ -6782,10 +6807,6 @@ func (n *DoStatement) SetCondition(v Expression) {
 		v.setParent(n)
 	}
 }
-
-func (n *DoStatement) RightParenthesis() *scanner.Token { return n.rightParenthesis }
-
-func (n *DoStatement) Semicolon() *scanner.Token { return n.semicolon }
 
 func (n *DoStatement) BeginToken() *scanner.Token {
 	return n.doKeyword
@@ -6880,11 +6901,11 @@ type DotShorthandConstructorInvocation struct {
 	nodeBase
 	argumentList      *ArgumentList
 	typeArguments     *TypeArgumentList
-	isDotShorthand    bool
-	constKeyword      *scanner.Token
 	period            *scanner.Token
 	constructorName   *SimpleIdentifier
+	constKeyword      *scanner.Token
 	element           model.ConstructorElementImpl
+	isDotShorthand    bool
 	staticType        model.TypeImpl
 	typeArgumentTypes []model.TypeImpl
 	staticInvokeType  model.TypeImpl
@@ -6893,6 +6914,10 @@ type DotShorthandConstructorInvocation struct {
 func (n *DotShorthandConstructorInvocation) Element() model.ConstructorElementImpl { return n.element }
 
 func (n *DotShorthandConstructorInvocation) SetElement(v model.ConstructorElementImpl) { n.element = v }
+
+func (n *DotShorthandConstructorInvocation) IsDotShorthand() bool { return n.isDotShorthand }
+
+func (n *DotShorthandConstructorInvocation) SetIsDotShorthand(v bool) { n.isDotShorthand = v }
 
 func (n *DotShorthandConstructorInvocation) StaticType() model.TypeImpl { return n.staticType }
 
@@ -6924,12 +6949,12 @@ func NewDotShorthandConstructorInvocation(argumentList *ArgumentList, constKeywo
 		n.typeArguments = typeArguments
 		typeArguments.setParent(n)
 	}
-	n.constKeyword = constKeyword
 	n.period = period
 	if constructorName != nil {
 		n.constructorName = constructorName
 		constructorName.setParent(n)
 	}
+	n.constKeyword = constKeyword
 	return n
 }
 
@@ -6956,10 +6981,6 @@ func (n *DotShorthandConstructorInvocation) isArgument() {}
 func (n *DotShorthandConstructorInvocation) isCollectionElement() {}
 
 func (n *DotShorthandConstructorInvocation) isRecordLiteralField() {}
-
-func (n *DotShorthandConstructorInvocation) isDotShorthandMixin() {}
-
-func (n *DotShorthandConstructorInvocation) isRewrittenMethodInvocation() {}
 
 func (n *DotShorthandConstructorInvocation) ArgumentExpression() Expression {
 	return n
@@ -7007,14 +7028,6 @@ func (n *DotShorthandConstructorInvocation) SetTypeArguments(v *TypeArgumentList
 	}
 }
 
-func (n *DotShorthandConstructorInvocation) IsDotShorthand() bool { return n.isDotShorthand }
-
-func (n *DotShorthandConstructorInvocation) SetIsDotShorthand(v bool) { n.isDotShorthand = v }
-
-func (n *DotShorthandConstructorInvocation) ConstKeyword() *scanner.Token { return n.constKeyword }
-
-func (n *DotShorthandConstructorInvocation) SetConstKeyword(v *scanner.Token) { n.constKeyword = v }
-
 func (n *DotShorthandConstructorInvocation) Period() *scanner.Token { return n.period }
 
 func (n *DotShorthandConstructorInvocation) ConstructorName() *SimpleIdentifier {
@@ -7027,6 +7040,10 @@ func (n *DotShorthandConstructorInvocation) SetConstructorName(v *SimpleIdentifi
 		v.setParent(n)
 	}
 }
+
+func (n *DotShorthandConstructorInvocation) ConstKeyword() *scanner.Token { return n.constKeyword }
+
+func (n *DotShorthandConstructorInvocation) SetConstKeyword(v *scanner.Token) { n.constKeyword = v }
 
 func (n *DotShorthandConstructorInvocation) BeginToken() *scanner.Token {
 	if n.constKeyword != nil {
@@ -7121,13 +7138,17 @@ type DotShorthandInvocation struct {
 	nodeBase
 	argumentList      *ArgumentList
 	typeArguments     *TypeArgumentList
-	isDotShorthand    bool
 	period            *scanner.Token
 	memberName        *SimpleIdentifier
+	isDotShorthand    bool
 	staticType        model.TypeImpl
 	typeArgumentTypes []model.TypeImpl
 	staticInvokeType  model.TypeImpl
 }
+
+func (n *DotShorthandInvocation) IsDotShorthand() bool { return n.isDotShorthand }
+
+func (n *DotShorthandInvocation) SetIsDotShorthand(v bool) { n.isDotShorthand = v }
 
 func (n *DotShorthandInvocation) StaticType() model.TypeImpl { return n.staticType }
 
@@ -7181,8 +7202,6 @@ func (n *DotShorthandInvocation) isCollectionElement() {}
 
 func (n *DotShorthandInvocation) isRecordLiteralField() {}
 
-func (n *DotShorthandInvocation) isDotShorthandMixin() {}
-
 func (n *DotShorthandInvocation) ArgumentExpression() Expression {
 	return n
 }
@@ -7228,10 +7247,6 @@ func (n *DotShorthandInvocation) SetTypeArguments(v *TypeArgumentList) {
 		v.setParent(n)
 	}
 }
-
-func (n *DotShorthandInvocation) IsDotShorthand() bool { return n.isDotShorthand }
-
-func (n *DotShorthandInvocation) SetIsDotShorthand(v bool) { n.isDotShorthand = v }
 
 func (n *DotShorthandInvocation) Period() *scanner.Token { return n.period }
 
@@ -7326,11 +7341,15 @@ func (n *DotShorthandInvocation) ReplaceChild(old, replacement Node) {
 
 type DotShorthandPropertyAccess struct {
 	nodeBase
-	isDotShorthand bool
 	period         *scanner.Token
 	propertyName   *SimpleIdentifier
+	isDotShorthand bool
 	staticType     model.TypeImpl
 }
+
+func (n *DotShorthandPropertyAccess) IsDotShorthand() bool { return n.isDotShorthand }
+
+func (n *DotShorthandPropertyAccess) SetIsDotShorthand(v bool) { n.isDotShorthand = v }
 
 func (n *DotShorthandPropertyAccess) StaticType() model.TypeImpl { return n.staticType }
 
@@ -7366,8 +7385,6 @@ func (n *DotShorthandPropertyAccess) isCollectionElement() {}
 
 func (n *DotShorthandPropertyAccess) isRecordLiteralField() {}
 
-func (n *DotShorthandPropertyAccess) isDotShorthandMixin() {}
-
 func (n *DotShorthandPropertyAccess) ArgumentExpression() Expression {
 	return n
 }
@@ -7395,10 +7412,6 @@ func (n *DotShorthandPropertyAccess) UnParenthesized() Expression {
 func (n *DotShorthandPropertyAccess) Precedence() Precedence {
 	return expressionPrecedence(n)
 }
-
-func (n *DotShorthandPropertyAccess) IsDotShorthand() bool { return n.isDotShorthand }
-
-func (n *DotShorthandPropertyAccess) SetIsDotShorthand(v bool) { n.isDotShorthand = v }
 
 func (n *DotShorthandPropertyAccess) Period() *scanner.Token { return n.period }
 
@@ -7887,12 +7900,18 @@ func (n *EmptyFunctionBody) ReplaceChild(old, replacement Node) {
 
 type EmptyStatement struct {
 	nodeBase
-	semicolon *scanner.Token
+	semicolon           *scanner.Token
+	mayCompleteNormally bool
 }
+
+func (n *EmptyStatement) MayCompleteNormally() bool { return n.mayCompleteNormally }
+
+func (n *EmptyStatement) SetMayCompleteNormally(v bool) { n.mayCompleteNormally = v }
 
 func NewEmptyStatement(semicolon *scanner.Token) *EmptyStatement {
 	n := &EmptyStatement{}
 	n.semicolon = semicolon
+	n.mayCompleteNormally = true
 	return n
 }
 
@@ -8740,8 +8759,8 @@ type ExpressionFunctionBody struct {
 	keyword            *scanner.Token
 	star               *scanner.Token
 	functionDefinition *scanner.Token
-	expression         Expression
 	semicolon          *scanner.Token
+	expression         Expression
 	localVariableInfo  *LocalVariableInfo
 	bodyContext        any
 	nameScope          model.Scope
@@ -8764,11 +8783,11 @@ func NewExpressionFunctionBody(expression Expression, functionDefinition *scanne
 	n.keyword = keyword
 	n.star = star
 	n.functionDefinition = functionDefinition
+	n.semicolon = semicolon
 	if expression != nil {
 		n.expression = expression
 		expression.setParent(n)
 	}
-	n.semicolon = semicolon
 	return n
 }
 
@@ -8800,6 +8819,8 @@ func (n *ExpressionFunctionBody) Star() *scanner.Token { return n.star }
 
 func (n *ExpressionFunctionBody) FunctionDefinition() *scanner.Token { return n.functionDefinition }
 
+func (n *ExpressionFunctionBody) Semicolon() *scanner.Token { return n.semicolon }
+
 func (n *ExpressionFunctionBody) Expression() Expression { return n.expression }
 
 func (n *ExpressionFunctionBody) SetExpression(v Expression) {
@@ -8808,8 +8829,6 @@ func (n *ExpressionFunctionBody) SetExpression(v Expression) {
 		v.setParent(n)
 	}
 }
-
-func (n *ExpressionFunctionBody) Semicolon() *scanner.Token { return n.semicolon }
 
 func (n *ExpressionFunctionBody) BeginToken() *scanner.Token {
 	if n.keyword != nil {
@@ -8894,17 +8913,23 @@ func (n *ExpressionFunctionBody) ReplaceChild(old, replacement Node) {
 
 type ExpressionStatement struct {
 	nodeBase
-	expression Expression
-	semicolon  *scanner.Token
+	semicolon           *scanner.Token
+	expression          Expression
+	mayCompleteNormally bool
 }
+
+func (n *ExpressionStatement) MayCompleteNormally() bool { return n.mayCompleteNormally }
+
+func (n *ExpressionStatement) SetMayCompleteNormally(v bool) { n.mayCompleteNormally = v }
 
 func NewExpressionStatement(expression Expression, semicolon *scanner.Token) *ExpressionStatement {
 	n := &ExpressionStatement{}
+	n.semicolon = semicolon
 	if expression != nil {
 		n.expression = expression
 		expression.setParent(n)
 	}
-	n.semicolon = semicolon
+	n.mayCompleteNormally = true
 	return n
 }
 
@@ -8922,6 +8947,8 @@ func (n *ExpressionStatement) VisitChildren(visitor any) {
 
 func (n *ExpressionStatement) isStatement() {}
 
+func (n *ExpressionStatement) Semicolon() *scanner.Token { return n.semicolon }
+
 func (n *ExpressionStatement) Expression() Expression { return n.expression }
 
 func (n *ExpressionStatement) SetExpression(v Expression) {
@@ -8930,8 +8957,6 @@ func (n *ExpressionStatement) SetExpression(v Expression) {
 		v.setParent(n)
 	}
 }
-
-func (n *ExpressionStatement) Semicolon() *scanner.Token { return n.semicolon }
 
 func (n *ExpressionStatement) BeginToken() *scanner.Token {
 	return n.expression.BeginToken()
@@ -9428,10 +9453,10 @@ func (n *ExtensionOnClause) ReplaceChild(old, replacement Node) {
 
 type ExtensionOverride struct {
 	nodeBase
+	argumentList      *ArgumentList
 	importPrefix      *ImportPrefixReference
 	name              *scanner.Token
 	typeArguments     *TypeArgumentList
-	argumentList      *ArgumentList
 	element           model.ExtensionElementImpl
 	typeArgumentTypes []model.DartType
 	extendedType      model.TypeImpl
@@ -9456,6 +9481,10 @@ func (n *ExtensionOverride) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewExtensionOverride(argumentList *ArgumentList, importPrefix *ImportPrefixReference, name *scanner.Token, typeArguments *TypeArgumentList) *ExtensionOverride {
 	n := &ExtensionOverride{}
+	if argumentList != nil {
+		n.argumentList = argumentList
+		argumentList.setParent(n)
+	}
 	if importPrefix != nil {
 		n.importPrefix = importPrefix
 		importPrefix.setParent(n)
@@ -9464,10 +9493,6 @@ func NewExtensionOverride(argumentList *ArgumentList, importPrefix *ImportPrefix
 	if typeArguments != nil {
 		n.typeArguments = typeArguments
 		typeArguments.setParent(n)
-	}
-	if argumentList != nil {
-		n.argumentList = argumentList
-		argumentList.setParent(n)
 	}
 	return n
 }
@@ -9520,6 +9545,15 @@ func (n *ExtensionOverride) Precedence() Precedence {
 	return expressionPrecedence(n)
 }
 
+func (n *ExtensionOverride) ArgumentList() *ArgumentList { return n.argumentList }
+
+func (n *ExtensionOverride) SetArgumentList(v *ArgumentList) {
+	n.argumentList = v
+	if v != nil {
+		v.setParent(n)
+	}
+}
+
 func (n *ExtensionOverride) ImportPrefix() *ImportPrefixReference { return n.importPrefix }
 
 func (n *ExtensionOverride) SetImportPrefix(v *ImportPrefixReference) {
@@ -9531,19 +9565,12 @@ func (n *ExtensionOverride) SetImportPrefix(v *ImportPrefixReference) {
 
 func (n *ExtensionOverride) Name() *scanner.Token { return n.name }
 
+func (n *ExtensionOverride) SetName(v *scanner.Token) { n.name = v }
+
 func (n *ExtensionOverride) TypeArguments() *TypeArgumentList { return n.typeArguments }
 
 func (n *ExtensionOverride) SetTypeArguments(v *TypeArgumentList) {
 	n.typeArguments = v
-	if v != nil {
-		v.setParent(n)
-	}
-}
-
-func (n *ExtensionOverride) ArgumentList() *ArgumentList { return n.argumentList }
-
-func (n *ExtensionOverride) SetArgumentList(v *ArgumentList) {
-	n.argumentList = v
 	if v != nil {
 		v.setParent(n)
 	}
@@ -9615,16 +9642,16 @@ func (n *ExtensionOverride) acceptChildren(visitor any) {
 }
 
 func (n *ExtensionOverride) ReplaceChild(old, replacement Node) {
+	if Node(n.argumentList) == old {
+		n.SetArgumentList(replacement.(*ArgumentList))
+		return
+	}
 	if Node(n.importPrefix) == old {
 		n.SetImportPrefix(replacement.(*ImportPrefixReference))
 		return
 	}
 	if Node(n.typeArguments) == old {
 		n.SetTypeArguments(replacement.(*TypeArgumentList))
-		return
-	}
-	if Node(n.argumentList) == old {
-		n.SetArgumentList(replacement.(*ArgumentList))
 		return
 	}
 	rejectReplacement(old, replacement)
@@ -10551,7 +10578,12 @@ type ForEachPartsWithIdentifier struct {
 	inKeyword  *scanner.Token
 	iterable   Expression
 	identifier *SimpleIdentifier
+	write      NamedWriteResolution
 }
+
+func (n *ForEachPartsWithIdentifier) Write() NamedWriteResolution { return n.write }
+
+func (n *ForEachPartsWithIdentifier) SetWrite(v NamedWriteResolution) { n.write = v }
 
 func NewForEachPartsWithIdentifier(identifier *SimpleIdentifier, inKeyword *scanner.Token, iterable Expression) *ForEachPartsWithIdentifier {
 	n := &ForEachPartsWithIdentifier{}
@@ -10604,7 +10636,10 @@ func (n *ForEachPartsWithIdentifier) SetIdentifier(v *SimpleIdentifier) {
 }
 
 func (n *ForEachPartsWithIdentifier) BeginToken() *scanner.Token {
-	return n.identifier.BeginToken()
+	if n.identifier != nil {
+		return n.identifier.BeginToken()
+	}
+	return n.inKeyword
 }
 
 func (n *ForEachPartsWithIdentifier) EndToken() *scanner.Token {
@@ -11144,21 +11179,21 @@ func (n *FormalParameterList) ReplaceChild(old, replacement Node) {
 type ForPartsWithDeclarations struct {
 	nodeBase
 	leftSeparator  *scanner.Token
-	condition      Expression
 	rightSeparator *scanner.Token
 	updaters       NodeList[Expression]
+	condition      Expression
 	variables      *VariableDeclarationList
 }
 
 func NewForPartsWithDeclarations(condition Expression, leftSeparator *scanner.Token, rightSeparator *scanner.Token, updaters []Expression, variables *VariableDeclarationList) *ForPartsWithDeclarations {
 	n := &ForPartsWithDeclarations{}
 	n.leftSeparator = leftSeparator
+	n.rightSeparator = rightSeparator
+	n.updaters.init(n, updaters)
 	if condition != nil {
 		n.condition = condition
 		condition.setParent(n)
 	}
-	n.rightSeparator = rightSeparator
-	n.updaters.init(n, updaters)
 	if variables != nil {
 		n.variables = variables
 		variables.setParent(n)
@@ -11184,6 +11219,10 @@ func (n *ForPartsWithDeclarations) isForLoopParts() {}
 
 func (n *ForPartsWithDeclarations) LeftSeparator() *scanner.Token { return n.leftSeparator }
 
+func (n *ForPartsWithDeclarations) RightSeparator() *scanner.Token { return n.rightSeparator }
+
+func (n *ForPartsWithDeclarations) Updaters() *NodeList[Expression] { return &n.updaters }
+
 func (n *ForPartsWithDeclarations) Condition() Expression { return n.condition }
 
 func (n *ForPartsWithDeclarations) SetCondition(v Expression) {
@@ -11192,10 +11231,6 @@ func (n *ForPartsWithDeclarations) SetCondition(v Expression) {
 		v.setParent(n)
 	}
 }
-
-func (n *ForPartsWithDeclarations) RightSeparator() *scanner.Token { return n.rightSeparator }
-
-func (n *ForPartsWithDeclarations) Updaters() *NodeList[Expression] { return &n.updaters }
 
 func (n *ForPartsWithDeclarations) Variables() *VariableDeclarationList { return n.variables }
 
@@ -11280,11 +11315,11 @@ func (n *ForPartsWithDeclarations) acceptChildren(visitor any) {
 }
 
 func (n *ForPartsWithDeclarations) ReplaceChild(old, replacement Node) {
-	if Node(n.condition) == old {
-		n.SetCondition(replacement.(Expression))
+	if n.updaters.replaceChild(old, replacement) {
 		return
 	}
-	if n.updaters.replaceChild(old, replacement) {
+	if Node(n.condition) == old {
+		n.SetCondition(replacement.(Expression))
 		return
 	}
 	if Node(n.variables) == old {
@@ -11297,21 +11332,21 @@ func (n *ForPartsWithDeclarations) ReplaceChild(old, replacement Node) {
 type ForPartsWithExpression struct {
 	nodeBase
 	leftSeparator  *scanner.Token
-	condition      Expression
 	rightSeparator *scanner.Token
 	updaters       NodeList[Expression]
+	condition      Expression
 	initialization Expression
 }
 
 func NewForPartsWithExpression(condition Expression, initialization Expression, leftSeparator *scanner.Token, rightSeparator *scanner.Token, updaters []Expression) *ForPartsWithExpression {
 	n := &ForPartsWithExpression{}
 	n.leftSeparator = leftSeparator
+	n.rightSeparator = rightSeparator
+	n.updaters.init(n, updaters)
 	if condition != nil {
 		n.condition = condition
 		condition.setParent(n)
 	}
-	n.rightSeparator = rightSeparator
-	n.updaters.init(n, updaters)
 	if initialization != nil {
 		n.initialization = initialization
 		initialization.setParent(n)
@@ -11337,6 +11372,10 @@ func (n *ForPartsWithExpression) isForLoopParts() {}
 
 func (n *ForPartsWithExpression) LeftSeparator() *scanner.Token { return n.leftSeparator }
 
+func (n *ForPartsWithExpression) RightSeparator() *scanner.Token { return n.rightSeparator }
+
+func (n *ForPartsWithExpression) Updaters() *NodeList[Expression] { return &n.updaters }
+
 func (n *ForPartsWithExpression) Condition() Expression { return n.condition }
 
 func (n *ForPartsWithExpression) SetCondition(v Expression) {
@@ -11345,10 +11384,6 @@ func (n *ForPartsWithExpression) SetCondition(v Expression) {
 		v.setParent(n)
 	}
 }
-
-func (n *ForPartsWithExpression) RightSeparator() *scanner.Token { return n.rightSeparator }
-
-func (n *ForPartsWithExpression) Updaters() *NodeList[Expression] { return &n.updaters }
 
 func (n *ForPartsWithExpression) Initialization() Expression { return n.initialization }
 
@@ -11436,11 +11471,11 @@ func (n *ForPartsWithExpression) acceptChildren(visitor any) {
 }
 
 func (n *ForPartsWithExpression) ReplaceChild(old, replacement Node) {
-	if Node(n.condition) == old {
-		n.SetCondition(replacement.(Expression))
+	if n.updaters.replaceChild(old, replacement) {
 		return
 	}
-	if n.updaters.replaceChild(old, replacement) {
+	if Node(n.condition) == old {
+		n.SetCondition(replacement.(Expression))
 		return
 	}
 	if Node(n.initialization) == old {
@@ -11453,21 +11488,21 @@ func (n *ForPartsWithExpression) ReplaceChild(old, replacement Node) {
 type ForPartsWithPattern struct {
 	nodeBase
 	leftSeparator  *scanner.Token
-	condition      Expression
 	rightSeparator *scanner.Token
 	updaters       NodeList[Expression]
+	condition      Expression
 	variables      *PatternVariableDeclaration
 }
 
 func NewForPartsWithPattern(condition Expression, leftSeparator *scanner.Token, rightSeparator *scanner.Token, updaters []Expression, variables *PatternVariableDeclaration) *ForPartsWithPattern {
 	n := &ForPartsWithPattern{}
 	n.leftSeparator = leftSeparator
+	n.rightSeparator = rightSeparator
+	n.updaters.init(n, updaters)
 	if condition != nil {
 		n.condition = condition
 		condition.setParent(n)
 	}
-	n.rightSeparator = rightSeparator
-	n.updaters.init(n, updaters)
 	if variables != nil {
 		n.variables = variables
 		variables.setParent(n)
@@ -11493,6 +11528,10 @@ func (n *ForPartsWithPattern) isForLoopParts() {}
 
 func (n *ForPartsWithPattern) LeftSeparator() *scanner.Token { return n.leftSeparator }
 
+func (n *ForPartsWithPattern) RightSeparator() *scanner.Token { return n.rightSeparator }
+
+func (n *ForPartsWithPattern) Updaters() *NodeList[Expression] { return &n.updaters }
+
 func (n *ForPartsWithPattern) Condition() Expression { return n.condition }
 
 func (n *ForPartsWithPattern) SetCondition(v Expression) {
@@ -11501,10 +11540,6 @@ func (n *ForPartsWithPattern) SetCondition(v Expression) {
 		v.setParent(n)
 	}
 }
-
-func (n *ForPartsWithPattern) RightSeparator() *scanner.Token { return n.rightSeparator }
-
-func (n *ForPartsWithPattern) Updaters() *NodeList[Expression] { return &n.updaters }
 
 func (n *ForPartsWithPattern) Variables() *PatternVariableDeclaration { return n.variables }
 
@@ -11587,11 +11622,11 @@ func (n *ForPartsWithPattern) acceptChildren(visitor any) {
 }
 
 func (n *ForPartsWithPattern) ReplaceChild(old, replacement Node) {
-	if Node(n.condition) == old {
-		n.SetCondition(replacement.(Expression))
+	if n.updaters.replaceChild(old, replacement) {
 		return
 	}
-	if n.updaters.replaceChild(old, replacement) {
+	if Node(n.condition) == old {
+		n.SetCondition(replacement.(Expression))
 		return
 	}
 	if Node(n.variables) == old {
@@ -11603,14 +11638,19 @@ func (n *ForPartsWithPattern) ReplaceChild(old, replacement Node) {
 
 type ForStatement struct {
 	nodeBase
-	awaitKeyword     *scanner.Token
-	forKeyword       *scanner.Token
-	leftParenthesis  *scanner.Token
-	forLoopParts     ForLoopParts
-	rightParenthesis *scanner.Token
-	body             Statement
-	nameScope        model.Scope
+	awaitKeyword        *scanner.Token
+	forKeyword          *scanner.Token
+	leftParenthesis     *scanner.Token
+	forLoopParts        ForLoopParts
+	rightParenthesis    *scanner.Token
+	body                Statement
+	mayCompleteNormally bool
+	nameScope           model.Scope
 }
+
+func (n *ForStatement) MayCompleteNormally() bool { return n.mayCompleteNormally }
+
+func (n *ForStatement) SetMayCompleteNormally(v bool) { n.mayCompleteNormally = v }
 
 func (n *ForStatement) NameScope() model.Scope { return n.nameScope }
 
@@ -11630,6 +11670,7 @@ func NewForStatement(awaitKeyword *scanner.Token, body Statement, forKeyword *sc
 		n.body = body
 		body.setParent(n)
 	}
+	n.mayCompleteNormally = true
 	return n
 }
 
@@ -11767,9 +11808,9 @@ type FunctionDeclaration struct {
 	metadata             NodeList[*Annotation]
 	augmentKeyword       *scanner.Token
 	externalKeyword      *scanner.Token
-	returnType           TypeAnnotation
 	propertyKeyword      *scanner.Token
 	name                 *scanner.Token
+	returnType           TypeAnnotation
 	functionExpression   *FunctionExpression
 	declaredFragment     model.ExecutableFragmentImpl
 	nameScope            model.Scope
@@ -11796,12 +11837,12 @@ func NewFunctionDeclaration(augmentKeyword *scanner.Token, comment *Comment, ext
 	n.metadata.init(n, metadata)
 	n.augmentKeyword = augmentKeyword
 	n.externalKeyword = externalKeyword
+	n.propertyKeyword = propertyKeyword
+	n.name = name
 	if returnType != nil {
 		n.returnType = returnType
 		returnType.setParent(n)
 	}
-	n.propertyKeyword = propertyKeyword
-	n.name = name
 	if functionExpression != nil {
 		n.functionExpression = functionExpression
 		functionExpression.setParent(n)
@@ -11842,6 +11883,10 @@ func (n *FunctionDeclaration) AugmentKeyword() *scanner.Token { return n.augment
 
 func (n *FunctionDeclaration) ExternalKeyword() *scanner.Token { return n.externalKeyword }
 
+func (n *FunctionDeclaration) PropertyKeyword() *scanner.Token { return n.propertyKeyword }
+
+func (n *FunctionDeclaration) Name() *scanner.Token { return n.name }
+
 func (n *FunctionDeclaration) ReturnType() TypeAnnotation { return n.returnType }
 
 func (n *FunctionDeclaration) SetReturnType(v TypeAnnotation) {
@@ -11850,10 +11895,6 @@ func (n *FunctionDeclaration) SetReturnType(v TypeAnnotation) {
 		v.setParent(n)
 	}
 }
-
-func (n *FunctionDeclaration) PropertyKeyword() *scanner.Token { return n.propertyKeyword }
-
-func (n *FunctionDeclaration) Name() *scanner.Token { return n.name }
 
 func (n *FunctionDeclaration) FunctionExpression() *FunctionExpression { return n.functionExpression }
 
@@ -12006,7 +12047,12 @@ func (n *FunctionDeclaration) ReplaceChild(old, replacement Node) {
 type FunctionDeclarationStatement struct {
 	nodeBase
 	functionDeclaration *FunctionDeclaration
+	mayCompleteNormally bool
 }
+
+func (n *FunctionDeclarationStatement) MayCompleteNormally() bool { return n.mayCompleteNormally }
+
+func (n *FunctionDeclarationStatement) SetMayCompleteNormally(v bool) { n.mayCompleteNormally = v }
 
 func NewFunctionDeclarationStatement(functionDeclaration *FunctionDeclaration) *FunctionDeclarationStatement {
 	n := &FunctionDeclarationStatement{}
@@ -12014,6 +12060,7 @@ func NewFunctionDeclarationStatement(functionDeclaration *FunctionDeclaration) *
 		n.functionDeclaration = functionDeclaration
 		functionDeclaration.setParent(n)
 	}
+	n.mayCompleteNormally = true
 	return n
 }
 
@@ -12290,9 +12337,9 @@ type FunctionExpressionInvocation struct {
 	nodeBase
 	argumentList      *ArgumentList
 	typeArguments     *TypeArgumentList
-	isDotShorthand    bool
 	function          Expression
 	element           model.ExecutableElement
+	isDotShorthand    bool
 	staticType        model.TypeImpl
 	typeArgumentTypes []model.TypeImpl
 	staticInvokeType  model.TypeImpl
@@ -12301,6 +12348,10 @@ type FunctionExpressionInvocation struct {
 func (n *FunctionExpressionInvocation) Element() model.ExecutableElement { return n.element }
 
 func (n *FunctionExpressionInvocation) SetElement(v model.ExecutableElement) { n.element = v }
+
+func (n *FunctionExpressionInvocation) IsDotShorthand() bool { return n.isDotShorthand }
+
+func (n *FunctionExpressionInvocation) SetIsDotShorthand(v bool) { n.isDotShorthand = v }
 
 func (n *FunctionExpressionInvocation) StaticType() model.TypeImpl { return n.staticType }
 
@@ -12357,10 +12408,6 @@ func (n *FunctionExpressionInvocation) isCollectionElement() {}
 
 func (n *FunctionExpressionInvocation) isRecordLiteralField() {}
 
-func (n *FunctionExpressionInvocation) isDotShorthandMixin() {}
-
-func (n *FunctionExpressionInvocation) isRewrittenMethodInvocation() {}
-
 func (n *FunctionExpressionInvocation) ArgumentExpression() Expression {
 	return n
 }
@@ -12406,10 +12453,6 @@ func (n *FunctionExpressionInvocation) SetTypeArguments(v *TypeArgumentList) {
 		v.setParent(n)
 	}
 }
-
-func (n *FunctionExpressionInvocation) IsDotShorthand() bool { return n.isDotShorthand }
-
-func (n *FunctionExpressionInvocation) SetIsDotShorthand(v bool) { n.isDotShorthand = v }
 
 func (n *FunctionExpressionInvocation) Function() Expression { return n.function }
 
@@ -12496,10 +12539,10 @@ func (n *FunctionExpressionInvocation) ReplaceChild(old, replacement Node) {
 
 type FunctionReference struct {
 	nodeBase
-	isDotShorthand    bool
-	function          Expression
 	typeArguments     *TypeArgumentList
+	function          Expression
 	typeArgumentTypes []model.TypeImpl
+	isDotShorthand    bool
 	staticType        model.TypeImpl
 }
 
@@ -12507,19 +12550,23 @@ func (n *FunctionReference) TypeArgumentTypes() []model.TypeImpl { return n.type
 
 func (n *FunctionReference) SetTypeArgumentTypes(v []model.TypeImpl) { n.typeArgumentTypes = v }
 
+func (n *FunctionReference) IsDotShorthand() bool { return n.isDotShorthand }
+
+func (n *FunctionReference) SetIsDotShorthand(v bool) { n.isDotShorthand = v }
+
 func (n *FunctionReference) StaticType() model.TypeImpl { return n.staticType }
 
 func (n *FunctionReference) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewFunctionReference(function Expression, typeArguments *TypeArgumentList) *FunctionReference {
 	n := &FunctionReference{}
-	if function != nil {
-		n.function = function
-		function.setParent(n)
-	}
 	if typeArguments != nil {
 		n.typeArguments = typeArguments
 		typeArguments.setParent(n)
+	}
+	if function != nil {
+		n.function = function
+		function.setParent(n)
 	}
 	return n
 }
@@ -12545,8 +12592,6 @@ func (n *FunctionReference) isArgument() {}
 func (n *FunctionReference) isCollectionElement() {}
 
 func (n *FunctionReference) isRecordLiteralField() {}
-
-func (n *FunctionReference) isDotShorthandMixin() {}
 
 func (n *FunctionReference) ArgumentExpression() Expression {
 	return n
@@ -12576,23 +12621,19 @@ func (n *FunctionReference) Precedence() Precedence {
 	return expressionPrecedence(n)
 }
 
-func (n *FunctionReference) IsDotShorthand() bool { return n.isDotShorthand }
+func (n *FunctionReference) TypeArguments() *TypeArgumentList { return n.typeArguments }
 
-func (n *FunctionReference) SetIsDotShorthand(v bool) { n.isDotShorthand = v }
-
-func (n *FunctionReference) Function() Expression { return n.function }
-
-func (n *FunctionReference) SetFunction(v Expression) {
-	n.function = v
+func (n *FunctionReference) SetTypeArguments(v *TypeArgumentList) {
+	n.typeArguments = v
 	if v != nil {
 		v.setParent(n)
 	}
 }
 
-func (n *FunctionReference) TypeArguments() *TypeArgumentList { return n.typeArguments }
+func (n *FunctionReference) Function() Expression { return n.function }
 
-func (n *FunctionReference) SetTypeArguments(v *TypeArgumentList) {
-	n.typeArguments = v
+func (n *FunctionReference) SetFunction(v Expression) {
+	n.function = v
 	if v != nil {
 		v.setParent(n)
 	}
@@ -12649,12 +12690,12 @@ func (n *FunctionReference) acceptChildren(visitor any) {
 }
 
 func (n *FunctionReference) ReplaceChild(old, replacement Node) {
-	if Node(n.function) == old {
-		n.SetFunction(replacement.(Expression))
-		return
-	}
 	if Node(n.typeArguments) == old {
 		n.SetTypeArguments(replacement.(*TypeArgumentList))
+		return
+	}
+	if Node(n.function) == old {
+		n.SetFunction(replacement.(Expression))
 		return
 	}
 	rejectReplacement(old, replacement)
@@ -13667,35 +13708,35 @@ type IfElement struct {
 	nodeBase
 	ifKeyword        *scanner.Token
 	leftParenthesis  *scanner.Token
-	expression       Expression
 	caseClause       *CaseClause
 	rightParenthesis *scanner.Token
-	thenElement      CollectionElement
 	elseKeyword      *scanner.Token
 	elseElement      CollectionElement
+	expression       Expression
+	thenElement      CollectionElement
 }
 
 func NewIfElement(caseClause *CaseClause, elseElement CollectionElement, elseKeyword *scanner.Token, expression Expression, ifKeyword *scanner.Token, leftParenthesis *scanner.Token, rightParenthesis *scanner.Token, thenElement CollectionElement) *IfElement {
 	n := &IfElement{}
 	n.ifKeyword = ifKeyword
 	n.leftParenthesis = leftParenthesis
-	if expression != nil {
-		n.expression = expression
-		expression.setParent(n)
-	}
 	if caseClause != nil {
 		n.caseClause = caseClause
 		caseClause.setParent(n)
 	}
 	n.rightParenthesis = rightParenthesis
-	if thenElement != nil {
-		n.thenElement = thenElement
-		thenElement.setParent(n)
-	}
 	n.elseKeyword = elseKeyword
 	if elseElement != nil {
 		n.elseElement = elseElement
 		elseElement.setParent(n)
+	}
+	if expression != nil {
+		n.expression = expression
+		expression.setParent(n)
+	}
+	if thenElement != nil {
+		n.thenElement = thenElement
+		thenElement.setParent(n)
 	}
 	return n
 }
@@ -13720,15 +13761,6 @@ func (n *IfElement) IfKeyword() *scanner.Token { return n.ifKeyword }
 
 func (n *IfElement) LeftParenthesis() *scanner.Token { return n.leftParenthesis }
 
-func (n *IfElement) Expression() Expression { return n.expression }
-
-func (n *IfElement) SetExpression(v Expression) {
-	n.expression = v
-	if v != nil {
-		v.setParent(n)
-	}
-}
-
 func (n *IfElement) CaseClause() *CaseClause { return n.caseClause }
 
 func (n *IfElement) SetCaseClause(v *CaseClause) {
@@ -13740,21 +13772,30 @@ func (n *IfElement) SetCaseClause(v *CaseClause) {
 
 func (n *IfElement) RightParenthesis() *scanner.Token { return n.rightParenthesis }
 
-func (n *IfElement) ThenElement() CollectionElement { return n.thenElement }
-
-func (n *IfElement) SetThenElement(v CollectionElement) {
-	n.thenElement = v
-	if v != nil {
-		v.setParent(n)
-	}
-}
-
 func (n *IfElement) ElseKeyword() *scanner.Token { return n.elseKeyword }
 
 func (n *IfElement) ElseElement() CollectionElement { return n.elseElement }
 
 func (n *IfElement) SetElseElement(v CollectionElement) {
 	n.elseElement = v
+	if v != nil {
+		v.setParent(n)
+	}
+}
+
+func (n *IfElement) Expression() Expression { return n.expression }
+
+func (n *IfElement) SetExpression(v Expression) {
+	n.expression = v
+	if v != nil {
+		v.setParent(n)
+	}
+}
+
+func (n *IfElement) ThenElement() CollectionElement { return n.thenElement }
+
+func (n *IfElement) SetThenElement(v CollectionElement) {
+	n.thenElement = v
 	if v != nil {
 		v.setParent(n)
 	}
@@ -13856,20 +13897,20 @@ func (n *IfElement) acceptChildren(visitor any) {
 }
 
 func (n *IfElement) ReplaceChild(old, replacement Node) {
-	if Node(n.expression) == old {
-		n.SetExpression(replacement.(Expression))
-		return
-	}
 	if Node(n.caseClause) == old {
 		n.SetCaseClause(replacement.(*CaseClause))
 		return
 	}
-	if Node(n.thenElement) == old {
-		n.SetThenElement(replacement.(CollectionElement))
-		return
-	}
 	if Node(n.elseElement) == old {
 		n.SetElseElement(replacement.(CollectionElement))
+		return
+	}
+	if Node(n.expression) == old {
+		n.SetExpression(replacement.(Expression))
+		return
+	}
+	if Node(n.thenElement) == old {
+		n.SetThenElement(replacement.(CollectionElement))
 		return
 	}
 	rejectReplacement(old, replacement)
@@ -13877,24 +13918,25 @@ func (n *IfElement) ReplaceChild(old, replacement Node) {
 
 type IfStatement struct {
 	nodeBase
-	ifKeyword        *scanner.Token
-	leftParenthesis  *scanner.Token
-	expression       Expression
-	caseClause       *CaseClause
-	rightParenthesis *scanner.Token
-	thenStatement    Statement
-	elseKeyword      *scanner.Token
-	elseStatement    Statement
+	ifKeyword           *scanner.Token
+	leftParenthesis     *scanner.Token
+	caseClause          *CaseClause
+	rightParenthesis    *scanner.Token
+	thenStatement       Statement
+	elseKeyword         *scanner.Token
+	elseStatement       Statement
+	expression          Expression
+	mayCompleteNormally bool
 }
+
+func (n *IfStatement) MayCompleteNormally() bool { return n.mayCompleteNormally }
+
+func (n *IfStatement) SetMayCompleteNormally(v bool) { n.mayCompleteNormally = v }
 
 func NewIfStatement(caseClause *CaseClause, elseKeyword *scanner.Token, elseStatement Statement, expression Expression, ifKeyword *scanner.Token, leftParenthesis *scanner.Token, rightParenthesis *scanner.Token, thenStatement Statement) *IfStatement {
 	n := &IfStatement{}
 	n.ifKeyword = ifKeyword
 	n.leftParenthesis = leftParenthesis
-	if expression != nil {
-		n.expression = expression
-		expression.setParent(n)
-	}
 	if caseClause != nil {
 		n.caseClause = caseClause
 		caseClause.setParent(n)
@@ -13909,6 +13951,11 @@ func NewIfStatement(caseClause *CaseClause, elseKeyword *scanner.Token, elseStat
 		n.elseStatement = elseStatement
 		elseStatement.setParent(n)
 	}
+	if expression != nil {
+		n.expression = expression
+		expression.setParent(n)
+	}
+	n.mayCompleteNormally = true
 	return n
 }
 
@@ -13931,15 +13978,6 @@ func (n *IfStatement) isIfElementOrStatement() {}
 func (n *IfStatement) IfKeyword() *scanner.Token { return n.ifKeyword }
 
 func (n *IfStatement) LeftParenthesis() *scanner.Token { return n.leftParenthesis }
-
-func (n *IfStatement) Expression() Expression { return n.expression }
-
-func (n *IfStatement) SetExpression(v Expression) {
-	n.expression = v
-	if v != nil {
-		v.setParent(n)
-	}
-}
 
 func (n *IfStatement) CaseClause() *CaseClause { return n.caseClause }
 
@@ -13967,6 +14005,15 @@ func (n *IfStatement) ElseStatement() Statement { return n.elseStatement }
 
 func (n *IfStatement) SetElseStatement(v Statement) {
 	n.elseStatement = v
+	if v != nil {
+		v.setParent(n)
+	}
+}
+
+func (n *IfStatement) Expression() Expression { return n.expression }
+
+func (n *IfStatement) SetExpression(v Expression) {
+	n.expression = v
 	if v != nil {
 		v.setParent(n)
 	}
@@ -14068,10 +14115,6 @@ func (n *IfStatement) acceptChildren(visitor any) {
 }
 
 func (n *IfStatement) ReplaceChild(old, replacement Node) {
-	if Node(n.expression) == old {
-		n.SetExpression(replacement.(Expression))
-		return
-	}
 	if Node(n.caseClause) == old {
 		n.SetCaseClause(replacement.(*CaseClause))
 		return
@@ -14082,6 +14125,10 @@ func (n *IfStatement) ReplaceChild(old, replacement Node) {
 	}
 	if Node(n.elseStatement) == old {
 		n.SetElseStatement(replacement.(Statement))
+		return
+	}
+	if Node(n.expression) == old {
+		n.SetExpression(replacement.(Expression))
 		return
 	}
 	rejectReplacement(old, replacement)
@@ -14172,8 +14219,8 @@ func (n *ImplementsClause) ReplaceChild(old, replacement Node) {
 
 type ImplicitCallReference struct {
 	nodeBase
-	expression        Expression
 	typeArguments     *TypeArgumentList
+	expression        Expression
 	element           model.MethodElement
 	typeArgumentTypes []model.DartType
 	staticType        model.TypeImpl
@@ -14193,13 +14240,13 @@ func (n *ImplicitCallReference) SetStaticType(v model.TypeImpl) { n.staticType =
 
 func NewImplicitCallReference(expression Expression, typeArguments *TypeArgumentList) *ImplicitCallReference {
 	n := &ImplicitCallReference{}
-	if expression != nil {
-		n.expression = expression
-		expression.setParent(n)
-	}
 	if typeArguments != nil {
 		n.typeArguments = typeArguments
 		typeArguments.setParent(n)
+	}
+	if expression != nil {
+		n.expression = expression
+		expression.setParent(n)
 	}
 	return n
 }
@@ -14252,19 +14299,19 @@ func (n *ImplicitCallReference) Precedence() Precedence {
 	return expressionPrecedence(n)
 }
 
-func (n *ImplicitCallReference) Expression() Expression { return n.expression }
+func (n *ImplicitCallReference) TypeArguments() *TypeArgumentList { return n.typeArguments }
 
-func (n *ImplicitCallReference) SetExpression(v Expression) {
-	n.expression = v
+func (n *ImplicitCallReference) SetTypeArguments(v *TypeArgumentList) {
+	n.typeArguments = v
 	if v != nil {
 		v.setParent(n)
 	}
 }
 
-func (n *ImplicitCallReference) TypeArguments() *TypeArgumentList { return n.typeArguments }
+func (n *ImplicitCallReference) Expression() Expression { return n.expression }
 
-func (n *ImplicitCallReference) SetTypeArguments(v *TypeArgumentList) {
-	n.typeArguments = v
+func (n *ImplicitCallReference) SetExpression(v Expression) {
+	n.expression = v
 	if v != nil {
 		v.setParent(n)
 	}
@@ -14323,12 +14370,12 @@ func (n *ImplicitCallReference) acceptChildren(visitor any) {
 }
 
 func (n *ImplicitCallReference) ReplaceChild(old, replacement Node) {
-	if Node(n.expression) == old {
-		n.SetExpression(replacement.(Expression))
-		return
-	}
 	if Node(n.typeArguments) == old {
 		n.SetTypeArguments(replacement.(*TypeArgumentList))
+		return
+	}
+	if Node(n.expression) == old {
+		n.SetExpression(replacement.(Expression))
 		return
 	}
 	rejectReplacement(old, replacement)
@@ -14660,14 +14707,14 @@ func (n *ImportPrefixReference) ReplaceChild(old, replacement Node) {
 
 type IndexExpression struct {
 	nodeBase
-	isDotShorthand bool
-	target         Expression
-	period         *scanner.Token
 	question       *scanner.Token
 	leftBracket    *scanner.Token
-	index          Expression
 	rightBracket   *scanner.Token
+	index          Expression
+	period         *scanner.Token
+	target         Expression
 	element        model.MethodElement
+	isDotShorthand bool
 	staticType     model.TypeImpl
 }
 
@@ -14675,24 +14722,28 @@ func (n *IndexExpression) Element() model.MethodElement { return n.element }
 
 func (n *IndexExpression) SetElement(v model.MethodElement) { n.element = v }
 
+func (n *IndexExpression) IsDotShorthand() bool { return n.isDotShorthand }
+
+func (n *IndexExpression) SetIsDotShorthand(v bool) { n.isDotShorthand = v }
+
 func (n *IndexExpression) StaticType() model.TypeImpl { return n.staticType }
 
 func (n *IndexExpression) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewIndexExpression(index Expression, leftBracket *scanner.Token, period *scanner.Token, question *scanner.Token, rightBracket *scanner.Token, target Expression) *IndexExpression {
 	n := &IndexExpression{}
-	if target != nil {
-		n.target = target
-		target.setParent(n)
-	}
-	n.period = period
 	n.question = question
 	n.leftBracket = leftBracket
+	n.rightBracket = rightBracket
 	if index != nil {
 		n.index = index
 		index.setParent(n)
 	}
-	n.rightBracket = rightBracket
+	n.period = period
+	if target != nil {
+		n.target = target
+		target.setParent(n)
+	}
 	return n
 }
 
@@ -14715,8 +14766,6 @@ func (n *IndexExpression) isArgument() {}
 func (n *IndexExpression) isCollectionElement() {}
 
 func (n *IndexExpression) isRecordLiteralField() {}
-
-func (n *IndexExpression) isDotShorthandMixin() {}
 
 func (n *IndexExpression) ArgumentExpression() Expression {
 	return n
@@ -14746,24 +14795,11 @@ func (n *IndexExpression) Precedence() Precedence {
 	return expressionPrecedence(n)
 }
 
-func (n *IndexExpression) IsDotShorthand() bool { return n.isDotShorthand }
-
-func (n *IndexExpression) SetIsDotShorthand(v bool) { n.isDotShorthand = v }
-
-func (n *IndexExpression) Target() Expression { return n.target }
-
-func (n *IndexExpression) SetTarget(v Expression) {
-	n.target = v
-	if v != nil {
-		v.setParent(n)
-	}
-}
-
-func (n *IndexExpression) Period() *scanner.Token { return n.period }
-
 func (n *IndexExpression) Question() *scanner.Token { return n.question }
 
 func (n *IndexExpression) LeftBracket() *scanner.Token { return n.leftBracket }
+
+func (n *IndexExpression) RightBracket() *scanner.Token { return n.rightBracket }
 
 func (n *IndexExpression) Index() Expression { return n.index }
 
@@ -14774,7 +14810,18 @@ func (n *IndexExpression) SetIndex(v Expression) {
 	}
 }
 
-func (n *IndexExpression) RightBracket() *scanner.Token { return n.rightBracket }
+func (n *IndexExpression) Period() *scanner.Token { return n.period }
+
+func (n *IndexExpression) SetPeriod(v *scanner.Token) { n.period = v }
+
+func (n *IndexExpression) Target() Expression { return n.target }
+
+func (n *IndexExpression) SetTarget(v Expression) {
+	n.target = v
+	if v != nil {
+		v.setParent(n)
+	}
+}
 
 func (n *IndexExpression) BeginToken() *scanner.Token {
 	if n.target != nil {
@@ -14857,12 +14904,12 @@ func (n *IndexExpression) acceptChildren(visitor any) {
 }
 
 func (n *IndexExpression) ReplaceChild(old, replacement Node) {
-	if Node(n.target) == old {
-		n.SetTarget(replacement.(Expression))
-		return
-	}
 	if Node(n.index) == old {
 		n.SetIndex(replacement.(Expression))
+		return
+	}
+	if Node(n.target) == old {
+		n.SetTarget(replacement.(Expression))
 		return
 	}
 	rejectReplacement(old, replacement)
@@ -15175,18 +15222,18 @@ func (n *IntegerLiteral) ReplaceChild(old, replacement Node) {
 type InterpolationExpression struct {
 	nodeBase
 	leftBracket  *scanner.Token
-	expression   Expression
 	rightBracket *scanner.Token
+	expression   Expression
 }
 
 func NewInterpolationExpression(expression Expression, leftBracket *scanner.Token, rightBracket *scanner.Token) *InterpolationExpression {
 	n := &InterpolationExpression{}
 	n.leftBracket = leftBracket
+	n.rightBracket = rightBracket
 	if expression != nil {
 		n.expression = expression
 		expression.setParent(n)
 	}
-	n.rightBracket = rightBracket
 	return n
 }
 
@@ -15206,6 +15253,8 @@ func (n *InterpolationExpression) isInterpolationElement() {}
 
 func (n *InterpolationExpression) LeftBracket() *scanner.Token { return n.leftBracket }
 
+func (n *InterpolationExpression) RightBracket() *scanner.Token { return n.rightBracket }
+
 func (n *InterpolationExpression) Expression() Expression { return n.expression }
 
 func (n *InterpolationExpression) SetExpression(v Expression) {
@@ -15214,8 +15263,6 @@ func (n *InterpolationExpression) SetExpression(v Expression) {
 		v.setParent(n)
 	}
 }
-
-func (n *InterpolationExpression) RightBracket() *scanner.Token { return n.rightBracket }
 
 func (n *InterpolationExpression) BeginToken() *scanner.Token {
 	return n.leftBracket
@@ -15352,10 +15399,10 @@ func (n *InterpolationString) ReplaceChild(old, replacement Node) {
 
 type IsExpression struct {
 	nodeBase
-	expression  Expression
 	isOperator  *scanner.Token
 	notOperator *scanner.Token
 	type_       TypeAnnotation
+	expression  Expression
 	staticType  model.TypeImpl
 }
 
@@ -15365,15 +15412,15 @@ func (n *IsExpression) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewIsExpression(expression Expression, isOperator *scanner.Token, notOperator *scanner.Token, type_ TypeAnnotation) *IsExpression {
 	n := &IsExpression{}
-	if expression != nil {
-		n.expression = expression
-		expression.setParent(n)
-	}
 	n.isOperator = isOperator
 	n.notOperator = notOperator
 	if type_ != nil {
 		n.type_ = type_
 		type_.setParent(n)
+	}
+	if expression != nil {
+		n.expression = expression
+		expression.setParent(n)
 	}
 	return n
 }
@@ -15426,15 +15473,6 @@ func (n *IsExpression) Precedence() Precedence {
 	return expressionPrecedence(n)
 }
 
-func (n *IsExpression) Expression() Expression { return n.expression }
-
-func (n *IsExpression) SetExpression(v Expression) {
-	n.expression = v
-	if v != nil {
-		v.setParent(n)
-	}
-}
-
 func (n *IsExpression) IsOperator() *scanner.Token { return n.isOperator }
 
 func (n *IsExpression) NotOperator() *scanner.Token { return n.notOperator }
@@ -15443,6 +15481,15 @@ func (n *IsExpression) Type() TypeAnnotation { return n.type_ }
 
 func (n *IsExpression) SetType(v TypeAnnotation) {
 	n.type_ = v
+	if v != nil {
+		v.setParent(n)
+	}
+}
+
+func (n *IsExpression) Expression() Expression { return n.expression }
+
+func (n *IsExpression) SetExpression(v Expression) {
+	n.expression = v
 	if v != nil {
 		v.setParent(n)
 	}
@@ -15508,12 +15555,12 @@ func (n *IsExpression) acceptChildren(visitor any) {
 }
 
 func (n *IsExpression) ReplaceChild(old, replacement Node) {
-	if Node(n.expression) == old {
-		n.SetExpression(replacement.(Expression))
-		return
-	}
 	if Node(n.type_) == old {
 		n.SetType(replacement.(TypeAnnotation))
+		return
+	}
+	if Node(n.expression) == old {
+		n.SetExpression(replacement.(Expression))
 		return
 	}
 	rejectReplacement(old, replacement)
@@ -15521,9 +15568,14 @@ func (n *IsExpression) ReplaceChild(old, replacement Node) {
 
 type LabeledStatement struct {
 	nodeBase
-	labels    NodeList[*Label]
-	statement Statement
+	labels              NodeList[*Label]
+	statement           Statement
+	mayCompleteNormally bool
 }
+
+func (n *LabeledStatement) MayCompleteNormally() bool { return n.mayCompleteNormally }
+
+func (n *LabeledStatement) SetMayCompleteNormally(v bool) { n.mayCompleteNormally = v }
 
 func NewLabeledStatement(labels []*Label, statement Statement) *LabeledStatement {
 	n := &LabeledStatement{}
@@ -15532,6 +15584,7 @@ func NewLabeledStatement(labels []*Label, statement Statement) *LabeledStatement
 		n.statement = statement
 		statement.setParent(n)
 	}
+	n.mayCompleteNormally = true
 	return n
 }
 
@@ -16524,21 +16577,21 @@ func (n *LogicalOrPattern) ReplaceChild(old, replacement Node) {
 type MapLiteralEntry struct {
 	nodeBase
 	keyQuestion   *scanner.Token
-	key           Expression
 	separator     *scanner.Token
 	valueQuestion *scanner.Token
+	key           Expression
 	value         Expression
 }
 
 func NewMapLiteralEntry(key Expression, keyQuestion *scanner.Token, separator *scanner.Token, value Expression, valueQuestion *scanner.Token) *MapLiteralEntry {
 	n := &MapLiteralEntry{}
 	n.keyQuestion = keyQuestion
+	n.separator = separator
+	n.valueQuestion = valueQuestion
 	if key != nil {
 		n.key = key
 		key.setParent(n)
 	}
-	n.separator = separator
-	n.valueQuestion = valueQuestion
 	if value != nil {
 		n.value = value
 		value.setParent(n)
@@ -16562,6 +16615,10 @@ func (n *MapLiteralEntry) isCollectionElement() {}
 
 func (n *MapLiteralEntry) KeyQuestion() *scanner.Token { return n.keyQuestion }
 
+func (n *MapLiteralEntry) Separator() *scanner.Token { return n.separator }
+
+func (n *MapLiteralEntry) ValueQuestion() *scanner.Token { return n.valueQuestion }
+
 func (n *MapLiteralEntry) Key() Expression { return n.key }
 
 func (n *MapLiteralEntry) SetKey(v Expression) {
@@ -16570,10 +16627,6 @@ func (n *MapLiteralEntry) SetKey(v Expression) {
 		v.setParent(n)
 	}
 }
-
-func (n *MapLiteralEntry) Separator() *scanner.Token { return n.separator }
-
-func (n *MapLiteralEntry) ValueQuestion() *scanner.Token { return n.valueQuestion }
 
 func (n *MapLiteralEntry) Value() Expression { return n.value }
 
@@ -16666,21 +16719,21 @@ func (n *MapLiteralEntry) ReplaceChild(old, replacement Node) {
 
 type MapPatternEntry struct {
 	nodeBase
-	key       Expression
 	separator *scanner.Token
 	value     DartPattern
+	key       Expression
 }
 
 func NewMapPatternEntry(key Expression, separator *scanner.Token, value DartPattern) *MapPatternEntry {
 	n := &MapPatternEntry{}
-	if key != nil {
-		n.key = key
-		key.setParent(n)
-	}
 	n.separator = separator
 	if value != nil {
 		n.value = value
 		value.setParent(n)
+	}
+	if key != nil {
+		n.key = key
+		key.setParent(n)
 	}
 	return n
 }
@@ -16699,21 +16752,21 @@ func (n *MapPatternEntry) VisitChildren(visitor any) {
 
 func (n *MapPatternEntry) isMapPatternElement() {}
 
-func (n *MapPatternEntry) Key() Expression { return n.key }
-
-func (n *MapPatternEntry) SetKey(v Expression) {
-	n.key = v
-	if v != nil {
-		v.setParent(n)
-	}
-}
-
 func (n *MapPatternEntry) Separator() *scanner.Token { return n.separator }
 
 func (n *MapPatternEntry) Value() DartPattern { return n.value }
 
 func (n *MapPatternEntry) SetValue(v DartPattern) {
 	n.value = v
+	if v != nil {
+		v.setParent(n)
+	}
+}
+
+func (n *MapPatternEntry) Key() Expression { return n.key }
+
+func (n *MapPatternEntry) SetKey(v Expression) {
+	n.key = v
 	if v != nil {
 		v.setParent(n)
 	}
@@ -16773,12 +16826,12 @@ func (n *MapPatternEntry) acceptChildren(visitor any) {
 }
 
 func (n *MapPatternEntry) ReplaceChild(old, replacement Node) {
-	if Node(n.key) == old {
-		n.SetKey(replacement.(Expression))
-		return
-	}
 	if Node(n.value) == old {
 		n.SetValue(replacement.(DartPattern))
+		return
+	}
+	if Node(n.key) == old {
+		n.SetKey(replacement.(Expression))
 		return
 	}
 	rejectReplacement(old, replacement)
@@ -17251,11 +17304,11 @@ type MethodInvocation struct {
 	nodeBase
 	argumentList      *ArgumentList
 	typeArguments     *TypeArgumentList
-	isDotShorthand    bool
-	target            Expression
 	operator          *scanner.Token
 	methodName        *SimpleIdentifier
+	target            Expression
 	methodNameType    model.DartType
+	isDotShorthand    bool
 	staticType        model.TypeImpl
 	typeArgumentTypes []model.TypeImpl
 	staticInvokeType  model.TypeImpl
@@ -17264,6 +17317,10 @@ type MethodInvocation struct {
 func (n *MethodInvocation) MethodNameType() model.DartType { return n.methodNameType }
 
 func (n *MethodInvocation) SetMethodNameType(v model.DartType) { n.methodNameType = v }
+
+func (n *MethodInvocation) IsDotShorthand() bool { return n.isDotShorthand }
+
+func (n *MethodInvocation) SetIsDotShorthand(v bool) { n.isDotShorthand = v }
 
 func (n *MethodInvocation) StaticType() model.TypeImpl { return n.staticType }
 
@@ -17287,14 +17344,14 @@ func NewMethodInvocation(argumentList *ArgumentList, methodName *SimpleIdentifie
 		n.typeArguments = typeArguments
 		typeArguments.setParent(n)
 	}
-	if target != nil {
-		n.target = target
-		target.setParent(n)
-	}
 	n.operator = operator
 	if methodName != nil {
 		n.methodName = methodName
 		methodName.setParent(n)
+	}
+	if target != nil {
+		n.target = target
+		target.setParent(n)
 	}
 	return n
 }
@@ -17320,8 +17377,6 @@ func (n *MethodInvocation) isArgument() {}
 func (n *MethodInvocation) isCollectionElement() {}
 
 func (n *MethodInvocation) isRecordLiteralField() {}
-
-func (n *MethodInvocation) isDotShorthandMixin() {}
 
 func (n *MethodInvocation) ArgumentExpression() Expression {
 	return n
@@ -17369,27 +17424,21 @@ func (n *MethodInvocation) SetTypeArguments(v *TypeArgumentList) {
 	}
 }
 
-func (n *MethodInvocation) IsDotShorthand() bool { return n.isDotShorthand }
-
-func (n *MethodInvocation) SetIsDotShorthand(v bool) { n.isDotShorthand = v }
-
-func (n *MethodInvocation) Target() Expression { return n.target }
-
-func (n *MethodInvocation) SetTarget(v Expression) {
-	n.target = v
-	if v != nil {
-		v.setParent(n)
-	}
-}
-
 func (n *MethodInvocation) Operator() *scanner.Token { return n.operator }
-
-func (n *MethodInvocation) SetOperator(v *scanner.Token) { n.operator = v }
 
 func (n *MethodInvocation) MethodName() *SimpleIdentifier { return n.methodName }
 
 func (n *MethodInvocation) SetMethodName(v *SimpleIdentifier) {
 	n.methodName = v
+	if v != nil {
+		v.setParent(n)
+	}
+}
+
+func (n *MethodInvocation) Target() Expression { return n.target }
+
+func (n *MethodInvocation) SetTarget(v Expression) {
+	n.target = v
 	if v != nil {
 		v.setParent(n)
 	}
@@ -17481,12 +17530,12 @@ func (n *MethodInvocation) ReplaceChild(old, replacement Node) {
 		n.SetTypeArguments(replacement.(*TypeArgumentList))
 		return
 	}
-	if Node(n.target) == old {
-		n.SetTarget(replacement.(Expression))
-		return
-	}
 	if Node(n.methodName) == old {
 		n.SetMethodName(replacement.(*SimpleIdentifier))
+		return
+	}
+	if Node(n.target) == old {
+		n.SetTarget(replacement.(Expression))
 		return
 	}
 	rejectReplacement(old, replacement)
@@ -17967,10 +18016,10 @@ func (n *NamedArgument) ReplaceChild(old, replacement Node) {
 
 type NamedType struct {
 	nodeBase
-	importPrefix  *ImportPrefixReference
 	name          *scanner.Token
-	typeArguments *TypeArgumentList
 	question      *scanner.Token
+	importPrefix  *ImportPrefixReference
+	typeArguments *TypeArgumentList
 	element       model.Element
 	type_         model.TypeImpl
 }
@@ -17985,16 +18034,16 @@ func (n *NamedType) SetType(v model.TypeImpl) { n.type_ = v }
 
 func NewNamedType(importPrefix *ImportPrefixReference, name *scanner.Token, question *scanner.Token, typeArguments *TypeArgumentList) *NamedType {
 	n := &NamedType{}
+	n.name = name
+	n.question = question
 	if importPrefix != nil {
 		n.importPrefix = importPrefix
 		importPrefix.setParent(n)
 	}
-	n.name = name
 	if typeArguments != nil {
 		n.typeArguments = typeArguments
 		typeArguments.setParent(n)
 	}
-	n.question = question
 	return n
 }
 
@@ -18012,6 +18061,10 @@ func (n *NamedType) VisitChildren(visitor any) {
 
 func (n *NamedType) isTypeAnnotation() {}
 
+func (n *NamedType) Name() *scanner.Token { return n.name }
+
+func (n *NamedType) Question() *scanner.Token { return n.question }
+
 func (n *NamedType) ImportPrefix() *ImportPrefixReference { return n.importPrefix }
 
 func (n *NamedType) SetImportPrefix(v *ImportPrefixReference) {
@@ -18021,8 +18074,6 @@ func (n *NamedType) SetImportPrefix(v *ImportPrefixReference) {
 	}
 }
 
-func (n *NamedType) Name() *scanner.Token { return n.name }
-
 func (n *NamedType) TypeArguments() *TypeArgumentList { return n.typeArguments }
 
 func (n *NamedType) SetTypeArguments(v *TypeArgumentList) {
@@ -18031,8 +18082,6 @@ func (n *NamedType) SetTypeArguments(v *TypeArgumentList) {
 		v.setParent(n)
 	}
 }
-
-func (n *NamedType) Question() *scanner.Token { return n.question }
 
 func (n *NamedType) BeginToken() *scanner.Token {
 	if n.importPrefix != nil {
@@ -18988,8 +19037,8 @@ func (n *ObjectPattern) ReplaceChild(old, replacement Node) {
 type ParenthesizedExpression struct {
 	nodeBase
 	leftParenthesis  *scanner.Token
-	expression       Expression
 	rightParenthesis *scanner.Token
+	expression       Expression
 	staticType       model.TypeImpl
 }
 
@@ -19000,11 +19049,11 @@ func (n *ParenthesizedExpression) SetStaticType(v model.TypeImpl) { n.staticType
 func NewParenthesizedExpression(expression Expression, leftParenthesis *scanner.Token, rightParenthesis *scanner.Token) *ParenthesizedExpression {
 	n := &ParenthesizedExpression{}
 	n.leftParenthesis = leftParenthesis
+	n.rightParenthesis = rightParenthesis
 	if expression != nil {
 		n.expression = expression
 		expression.setParent(n)
 	}
-	n.rightParenthesis = rightParenthesis
 	return n
 }
 
@@ -19058,6 +19107,8 @@ func (n *ParenthesizedExpression) Precedence() Precedence {
 
 func (n *ParenthesizedExpression) LeftParenthesis() *scanner.Token { return n.leftParenthesis }
 
+func (n *ParenthesizedExpression) RightParenthesis() *scanner.Token { return n.rightParenthesis }
+
 func (n *ParenthesizedExpression) Expression() Expression { return n.expression }
 
 func (n *ParenthesizedExpression) SetExpression(v Expression) {
@@ -19066,8 +19117,6 @@ func (n *ParenthesizedExpression) SetExpression(v Expression) {
 		v.setParent(n)
 	}
 }
-
-func (n *ParenthesizedExpression) RightParenthesis() *scanner.Token { return n.rightParenthesis }
 
 func (n *ParenthesizedExpression) BeginToken() *scanner.Token {
 	return n.leftParenthesis
@@ -20156,8 +20205,17 @@ func (n *PatternVariableDeclaration) ReplaceChild(old, replacement Node) {
 
 type PatternVariableDeclarationStatement struct {
 	nodeBase
-	declaration *PatternVariableDeclaration
-	semicolon   *scanner.Token
+	declaration         *PatternVariableDeclaration
+	semicolon           *scanner.Token
+	mayCompleteNormally bool
+}
+
+func (n *PatternVariableDeclarationStatement) MayCompleteNormally() bool {
+	return n.mayCompleteNormally
+}
+
+func (n *PatternVariableDeclarationStatement) SetMayCompleteNormally(v bool) {
+	n.mayCompleteNormally = v
 }
 
 func NewPatternVariableDeclarationStatement(declaration *PatternVariableDeclaration, semicolon *scanner.Token) *PatternVariableDeclarationStatement {
@@ -20167,6 +20225,7 @@ func NewPatternVariableDeclarationStatement(declaration *PatternVariableDeclarat
 		declaration.setParent(n)
 	}
 	n.semicolon = semicolon
+	n.mayCompleteNormally = true
 	return n
 }
 
@@ -20257,10 +20316,10 @@ func (n *PatternVariableDeclarationStatement) ReplaceChild(old, replacement Node
 
 type PostfixExpression struct {
 	nodeBase
-	isDotShorthand bool
 	operand        Expression
 	operator       *scanner.Token
 	element        model.MethodElement
+	isDotShorthand bool
 	staticType     model.TypeImpl
 	readElement    model.Element
 	writeElement   model.Element
@@ -20271,6 +20330,10 @@ type PostfixExpression struct {
 func (n *PostfixExpression) Element() model.MethodElement { return n.element }
 
 func (n *PostfixExpression) SetElement(v model.MethodElement) { n.element = v }
+
+func (n *PostfixExpression) IsDotShorthand() bool { return n.isDotShorthand }
+
+func (n *PostfixExpression) SetIsDotShorthand(v bool) { n.isDotShorthand = v }
 
 func (n *PostfixExpression) StaticType() model.TypeImpl { return n.staticType }
 
@@ -20322,8 +20385,6 @@ func (n *PostfixExpression) isCollectionElement() {}
 
 func (n *PostfixExpression) isRecordLiteralField() {}
 
-func (n *PostfixExpression) isDotShorthandMixin() {}
-
 func (n *PostfixExpression) ArgumentExpression() Expression {
 	return n
 }
@@ -20351,10 +20412,6 @@ func (n *PostfixExpression) UnParenthesized() Expression {
 func (n *PostfixExpression) Precedence() Precedence {
 	return expressionPrecedence(n)
 }
-
-func (n *PostfixExpression) IsDotShorthand() bool { return n.isDotShorthand }
-
-func (n *PostfixExpression) SetIsDotShorthand(v bool) { n.isDotShorthand = v }
 
 func (n *PostfixExpression) Operand() Expression { return n.operand }
 
@@ -20747,6 +20804,7 @@ type PrimaryConstructorBody struct {
 	nodeBase
 	documentationComment            *Comment
 	metadata                        NodeList[*Annotation]
+	augmentKeyword                  *scanner.Token
 	thisKeyword                     *scanner.Token
 	colon                           *scanner.Token
 	initializers                    NodeList[ConstructorInitializer]
@@ -20808,6 +20866,8 @@ func (n *PrimaryConstructorBody) SetDocumentationComment(v *Comment) {
 
 func (n *PrimaryConstructorBody) Metadata() *NodeList[*Annotation] { return &n.metadata }
 
+func (n *PrimaryConstructorBody) AugmentKeyword() *scanner.Token { return n.augmentKeyword }
+
 func (n *PrimaryConstructorBody) ThisKeyword() *scanner.Token { return n.thisKeyword }
 
 func (n *PrimaryConstructorBody) Colon() *scanner.Token { return n.colon }
@@ -20829,6 +20889,9 @@ func (n *PrimaryConstructorBody) BeginToken() *scanner.Token {
 	if t := commentAndMetadataBegin(n.documentationComment, &n.metadata); t != nil {
 		return t
 	}
+	if n.augmentKeyword != nil {
+		return n.augmentKeyword
+	}
 	return n.thisKeyword
 }
 
@@ -20837,6 +20900,9 @@ func (n *PrimaryConstructorBody) EndToken() *scanner.Token {
 }
 
 func (n *PrimaryConstructorBody) FirstTokenAfterCommentAndMetadata() *scanner.Token {
+	if n.augmentKeyword != nil {
+		return n.augmentKeyword
+	}
 	return n.thisKeyword
 }
 
@@ -20857,6 +20923,9 @@ func (n *PrimaryConstructorBody) namedChildEntities() []Entity {
 	}
 	for _, c := range n.metadata.elems {
 		es = append(es, Entity{Name: "metadata", Node: c})
+	}
+	if n.augmentKeyword != nil {
+		es = append(es, Entity{Name: "augmentKeyword", Token: n.augmentKeyword})
 	}
 	if n.thisKeyword != nil {
 		es = append(es, Entity{Name: "thisKeyword", Token: n.thisKeyword})
@@ -20880,6 +20949,9 @@ func (n *PrimaryConstructorBody) childrenInOrder() bool {
 	}
 	for _, e := range n.metadata.elems {
 		c.node(e)
+	}
+	if n.augmentKeyword != nil {
+		c.token(n.augmentKeyword)
 	}
 	if n.thisKeyword != nil {
 		c.token(n.thisKeyword)
@@ -20988,6 +21060,10 @@ func (n *PrimaryConstructorDeclaration) VisitChildren(visitor any) {
 }
 
 func (n *PrimaryConstructorDeclaration) isClassNamePart() {}
+
+func (n *PrimaryConstructorDeclaration) IsComplete() bool {
+	return n.propIsComplete()
+}
 
 func (n *PrimaryConstructorDeclaration) ConstKeyword() *scanner.Token { return n.constKeyword }
 
@@ -21193,12 +21269,16 @@ func (n *PrimaryConstructorName) ReplaceChild(old, replacement Node) {
 
 type PropertyAccess struct {
 	nodeBase
-	isDotShorthand bool
-	target         Expression
 	operator       *scanner.Token
 	propertyName   *SimpleIdentifier
+	target         Expression
+	isDotShorthand bool
 	staticType     model.TypeImpl
 }
+
+func (n *PropertyAccess) IsDotShorthand() bool { return n.isDotShorthand }
+
+func (n *PropertyAccess) SetIsDotShorthand(v bool) { n.isDotShorthand = v }
 
 func (n *PropertyAccess) StaticType() model.TypeImpl { return n.staticType }
 
@@ -21206,14 +21286,14 @@ func (n *PropertyAccess) SetStaticType(v model.TypeImpl) { n.staticType = v }
 
 func NewPropertyAccess(operator *scanner.Token, propertyName *SimpleIdentifier, target Expression) *PropertyAccess {
 	n := &PropertyAccess{}
-	if target != nil {
-		n.target = target
-		target.setParent(n)
-	}
 	n.operator = operator
 	if propertyName != nil {
 		n.propertyName = propertyName
 		propertyName.setParent(n)
+	}
+	if target != nil {
+		n.target = target
+		target.setParent(n)
 	}
 	return n
 }
@@ -21239,8 +21319,6 @@ func (n *PropertyAccess) isArgument() {}
 func (n *PropertyAccess) isCollectionElement() {}
 
 func (n *PropertyAccess) isRecordLiteralField() {}
-
-func (n *PropertyAccess) isDotShorthandMixin() {}
 
 func (n *PropertyAccess) ArgumentExpression() Expression {
 	return n
@@ -21270,25 +21348,21 @@ func (n *PropertyAccess) Precedence() Precedence {
 	return expressionPrecedence(n)
 }
 
-func (n *PropertyAccess) IsDotShorthand() bool { return n.isDotShorthand }
-
-func (n *PropertyAccess) SetIsDotShorthand(v bool) { n.isDotShorthand = v }
-
-func (n *PropertyAccess) Target() Expression { return n.target }
-
-func (n *PropertyAccess) SetTarget(v Expression) {
-	n.target = v
-	if v != nil {
-		v.setParent(n)
-	}
-}
-
 func (n *PropertyAccess) Operator() *scanner.Token { return n.operator }
 
 func (n *PropertyAccess) PropertyName() *SimpleIdentifier { return n.propertyName }
 
 func (n *PropertyAccess) SetPropertyName(v *SimpleIdentifier) {
 	n.propertyName = v
+	if v != nil {
+		v.setParent(n)
+	}
+}
+
+func (n *PropertyAccess) Target() Expression { return n.target }
+
+func (n *PropertyAccess) SetTarget(v Expression) {
+	n.target = v
 	if v != nil {
 		v.setParent(n)
 	}
@@ -21351,12 +21425,12 @@ func (n *PropertyAccess) acceptChildren(visitor any) {
 }
 
 func (n *PropertyAccess) ReplaceChild(old, replacement Node) {
-	if Node(n.target) == old {
-		n.SetTarget(replacement.(Expression))
-		return
-	}
 	if Node(n.propertyName) == old {
 		n.SetPropertyName(replacement.(*SimpleIdentifier))
+		return
+	}
+	if Node(n.target) == old {
+		n.SetTarget(replacement.(Expression))
 		return
 	}
 	rejectReplacement(old, replacement)
@@ -22416,6 +22490,10 @@ func (n *RegularFormalParameter) isFormalParameter() {}
 
 func (n *RegularFormalParameter) isAnnotatedNode() {}
 
+func (n *RegularFormalParameter) IsDeclaringFieldTypeInferred() bool {
+	return n.propIsDeclaringFieldTypeInferred()
+}
+
 func (n *RegularFormalParameter) IsNamed() bool {
 	return n.kind.IsNamed()
 }
@@ -23013,19 +23091,25 @@ func (n *RethrowExpression) ReplaceChild(old, replacement Node) {
 
 type ReturnStatement struct {
 	nodeBase
-	returnKeyword *scanner.Token
-	expression    Expression
-	semicolon     *scanner.Token
+	returnKeyword       *scanner.Token
+	semicolon           *scanner.Token
+	expression          Expression
+	mayCompleteNormally bool
 }
+
+func (n *ReturnStatement) MayCompleteNormally() bool { return n.mayCompleteNormally }
+
+func (n *ReturnStatement) SetMayCompleteNormally(v bool) { n.mayCompleteNormally = v }
 
 func NewReturnStatement(expression Expression, returnKeyword *scanner.Token, semicolon *scanner.Token) *ReturnStatement {
 	n := &ReturnStatement{}
 	n.returnKeyword = returnKeyword
+	n.semicolon = semicolon
 	if expression != nil {
 		n.expression = expression
 		expression.setParent(n)
 	}
-	n.semicolon = semicolon
+	n.mayCompleteNormally = true
 	return n
 }
 
@@ -23045,6 +23129,8 @@ func (n *ReturnStatement) isStatement() {}
 
 func (n *ReturnStatement) ReturnKeyword() *scanner.Token { return n.returnKeyword }
 
+func (n *ReturnStatement) Semicolon() *scanner.Token { return n.semicolon }
+
 func (n *ReturnStatement) Expression() Expression { return n.expression }
 
 func (n *ReturnStatement) SetExpression(v Expression) {
@@ -23053,8 +23139,6 @@ func (n *ReturnStatement) SetExpression(v Expression) {
 		v.setParent(n)
 	}
 }
-
-func (n *ReturnStatement) Semicolon() *scanner.Token { return n.semicolon }
 
 func (n *ReturnStatement) BeginToken() *scanner.Token {
 	return n.returnKeyword
@@ -23455,6 +23539,7 @@ func (n *ShowCombinator) ReplaceChild(old, replacement Node) {
 
 type SimpleIdentifier struct {
 	nodeBase
+	invalidRead              bool
 	token                    *scanner.Token
 	element                  model.Element
 	staticType               model.TypeImpl
@@ -24907,11 +24992,11 @@ type SwitchExpression struct {
 	nodeBase
 	switchKeyword    *scanner.Token
 	leftParenthesis  *scanner.Token
-	expression       Expression
 	rightParenthesis *scanner.Token
 	leftBracket      *scanner.Token
 	cases            NodeList[*SwitchExpressionCase]
 	rightBracket     *scanner.Token
+	expression       Expression
 	staticType       model.TypeImpl
 }
 
@@ -24923,14 +25008,14 @@ func NewSwitchExpression(cases []*SwitchExpressionCase, expression Expression, l
 	n := &SwitchExpression{}
 	n.switchKeyword = switchKeyword
 	n.leftParenthesis = leftParenthesis
-	if expression != nil {
-		n.expression = expression
-		expression.setParent(n)
-	}
 	n.rightParenthesis = rightParenthesis
 	n.leftBracket = leftBracket
 	n.cases.init(n, cases)
 	n.rightBracket = rightBracket
+	if expression != nil {
+		n.expression = expression
+		expression.setParent(n)
+	}
 	return n
 }
 
@@ -24986,6 +25071,14 @@ func (n *SwitchExpression) SwitchKeyword() *scanner.Token { return n.switchKeywo
 
 func (n *SwitchExpression) LeftParenthesis() *scanner.Token { return n.leftParenthesis }
 
+func (n *SwitchExpression) RightParenthesis() *scanner.Token { return n.rightParenthesis }
+
+func (n *SwitchExpression) LeftBracket() *scanner.Token { return n.leftBracket }
+
+func (n *SwitchExpression) Cases() *NodeList[*SwitchExpressionCase] { return &n.cases }
+
+func (n *SwitchExpression) RightBracket() *scanner.Token { return n.rightBracket }
+
 func (n *SwitchExpression) Expression() Expression { return n.expression }
 
 func (n *SwitchExpression) SetExpression(v Expression) {
@@ -24994,14 +25087,6 @@ func (n *SwitchExpression) SetExpression(v Expression) {
 		v.setParent(n)
 	}
 }
-
-func (n *SwitchExpression) RightParenthesis() *scanner.Token { return n.rightParenthesis }
-
-func (n *SwitchExpression) LeftBracket() *scanner.Token { return n.leftBracket }
-
-func (n *SwitchExpression) Cases() *NodeList[*SwitchExpressionCase] { return &n.cases }
-
-func (n *SwitchExpression) RightBracket() *scanner.Token { return n.rightBracket }
 
 func (n *SwitchExpression) BeginToken() *scanner.Token {
 	return n.switchKeyword
@@ -25081,11 +25166,11 @@ func (n *SwitchExpression) acceptChildren(visitor any) {
 }
 
 func (n *SwitchExpression) ReplaceChild(old, replacement Node) {
-	if Node(n.expression) == old {
-		n.SetExpression(replacement.(Expression))
+	if n.cases.replaceChild(old, replacement) {
 		return
 	}
-	if n.cases.replaceChild(old, replacement) {
+	if Node(n.expression) == old {
+		n.SetExpression(replacement.(Expression))
 		return
 	}
 	rejectReplacement(old, replacement)
@@ -25239,28 +25324,34 @@ func (n *SwitchPatternCase) ReplaceChild(old, replacement Node) {
 
 type SwitchStatement struct {
 	nodeBase
-	switchKeyword    *scanner.Token
-	leftParenthesis  *scanner.Token
-	expression       Expression
-	rightParenthesis *scanner.Token
-	leftBracket      *scanner.Token
-	members          NodeList[SwitchMember]
-	rightBracket     *scanner.Token
-	memberGroups     []*SwitchStatementCaseGroup
+	switchKeyword       *scanner.Token
+	leftParenthesis     *scanner.Token
+	rightParenthesis    *scanner.Token
+	leftBracket         *scanner.Token
+	members             NodeList[SwitchMember]
+	rightBracket        *scanner.Token
+	expression          Expression
+	mayCompleteNormally bool
+	memberGroups        []*SwitchStatementCaseGroup
 }
+
+func (n *SwitchStatement) MayCompleteNormally() bool { return n.mayCompleteNormally }
+
+func (n *SwitchStatement) SetMayCompleteNormally(v bool) { n.mayCompleteNormally = v }
 
 func NewSwitchStatement(expression Expression, leftBracket *scanner.Token, leftParenthesis *scanner.Token, members []SwitchMember, rightBracket *scanner.Token, rightParenthesis *scanner.Token, switchKeyword *scanner.Token) *SwitchStatement {
 	n := &SwitchStatement{}
 	n.switchKeyword = switchKeyword
 	n.leftParenthesis = leftParenthesis
-	if expression != nil {
-		n.expression = expression
-		expression.setParent(n)
-	}
 	n.rightParenthesis = rightParenthesis
 	n.leftBracket = leftBracket
 	n.members.init(n, members)
 	n.rightBracket = rightBracket
+	if expression != nil {
+		n.expression = expression
+		expression.setParent(n)
+	}
+	n.mayCompleteNormally = true
 	return n
 }
 
@@ -25282,6 +25373,14 @@ func (n *SwitchStatement) SwitchKeyword() *scanner.Token { return n.switchKeywor
 
 func (n *SwitchStatement) LeftParenthesis() *scanner.Token { return n.leftParenthesis }
 
+func (n *SwitchStatement) RightParenthesis() *scanner.Token { return n.rightParenthesis }
+
+func (n *SwitchStatement) LeftBracket() *scanner.Token { return n.leftBracket }
+
+func (n *SwitchStatement) Members() *NodeList[SwitchMember] { return &n.members }
+
+func (n *SwitchStatement) RightBracket() *scanner.Token { return n.rightBracket }
+
 func (n *SwitchStatement) Expression() Expression { return n.expression }
 
 func (n *SwitchStatement) SetExpression(v Expression) {
@@ -25290,14 +25389,6 @@ func (n *SwitchStatement) SetExpression(v Expression) {
 		v.setParent(n)
 	}
 }
-
-func (n *SwitchStatement) RightParenthesis() *scanner.Token { return n.rightParenthesis }
-
-func (n *SwitchStatement) LeftBracket() *scanner.Token { return n.leftBracket }
-
-func (n *SwitchStatement) Members() *NodeList[SwitchMember] { return &n.members }
-
-func (n *SwitchStatement) RightBracket() *scanner.Token { return n.rightBracket }
 
 func (n *SwitchStatement) BeginToken() *scanner.Token {
 	return n.switchKeyword
@@ -25377,11 +25468,11 @@ func (n *SwitchStatement) acceptChildren(visitor any) {
 }
 
 func (n *SwitchStatement) ReplaceChild(old, replacement Node) {
-	if Node(n.expression) == old {
-		n.SetExpression(replacement.(Expression))
+	if n.members.replaceChild(old, replacement) {
 		return
 	}
-	if n.members.replaceChild(old, replacement) {
+	if Node(n.expression) == old {
+		n.SetExpression(replacement.(Expression))
 		return
 	}
 	rejectReplacement(old, replacement)
@@ -25940,12 +26031,17 @@ func (n *TopLevelVariableDeclaration) ReplaceChild(old, replacement Node) {
 
 type TryStatement struct {
 	nodeBase
-	tryKeyword     *scanner.Token
-	body           *Block
-	catchClauses   NodeList[*CatchClause]
-	finallyKeyword *scanner.Token
-	finallyBlock   *Block
+	tryKeyword          *scanner.Token
+	body                *Block
+	catchClauses        NodeList[*CatchClause]
+	finallyKeyword      *scanner.Token
+	finallyBlock        *Block
+	mayCompleteNormally bool
 }
+
+func (n *TryStatement) MayCompleteNormally() bool { return n.mayCompleteNormally }
+
+func (n *TryStatement) SetMayCompleteNormally(v bool) { n.mayCompleteNormally = v }
 
 func NewTryStatement(body *Block, catchClauses []*CatchClause, finallyBlock *Block, finallyKeyword *scanner.Token, tryKeyword *scanner.Token) *TryStatement {
 	n := &TryStatement{}
@@ -25960,6 +26056,7 @@ func NewTryStatement(body *Block, catchClauses []*CatchClause, finallyBlock *Blo
 		n.finallyBlock = finallyBlock
 		finallyBlock.setParent(n)
 	}
+	n.mayCompleteNormally = true
 	return n
 }
 
@@ -26214,8 +26311,6 @@ func (n *TypeLiteral) VisitChildren(visitor any) {
 	visitChildren(visitor, n)
 }
 
-func (n *TypeLiteral) isCommentReferableExpression() {}
-
 func (n *TypeLiteral) isExpression() {}
 
 func (n *TypeLiteral) isArgument() {}
@@ -26223,6 +26318,8 @@ func (n *TypeLiteral) isArgument() {}
 func (n *TypeLiteral) isCollectionElement() {}
 
 func (n *TypeLiteral) isRecordLiteralField() {}
+
+func (n *TypeLiteral) isCommentReferableExpression() {}
 
 func (n *TypeLiteral) ArgumentExpression() Expression {
 	return n
@@ -26591,8 +26688,8 @@ type VariableDeclaration struct {
 	metadata             NodeList[*Annotation]
 	name                 *scanner.Token
 	equals               *scanner.Token
-	initializer          Expression
 	hasInitializer       bool
+	initializer          Expression
 	declaredFragment     model.VariableFragmentImpl
 	initializerScope     model.Scope
 }
@@ -26658,6 +26755,10 @@ func (n *VariableDeclaration) Name() *scanner.Token { return n.name }
 
 func (n *VariableDeclaration) Equals() *scanner.Token { return n.equals }
 
+func (n *VariableDeclaration) HasInitializer() bool { return n.hasInitializer }
+
+func (n *VariableDeclaration) SetHasInitializer(v bool) { n.hasInitializer = v }
+
 func (n *VariableDeclaration) Initializer() Expression { return n.initializer }
 
 func (n *VariableDeclaration) SetInitializer(v Expression) {
@@ -26666,10 +26767,6 @@ func (n *VariableDeclaration) SetInitializer(v Expression) {
 		v.setParent(n)
 	}
 }
-
-func (n *VariableDeclaration) HasInitializer() bool { return n.hasInitializer }
-
-func (n *VariableDeclaration) SetHasInitializer(v bool) { n.hasInitializer = v }
 
 func (n *VariableDeclaration) BeginToken() *scanner.Token {
 	if t := commentAndMetadataBegin(n.documentationComment, &n.metadata); t != nil {
@@ -26976,9 +27073,14 @@ func (n *VariableDeclarationList) ReplaceChild(old, replacement Node) {
 
 type VariableDeclarationStatement struct {
 	nodeBase
-	variables *VariableDeclarationList
-	semicolon *scanner.Token
+	variables           *VariableDeclarationList
+	semicolon           *scanner.Token
+	mayCompleteNormally bool
 }
+
+func (n *VariableDeclarationStatement) MayCompleteNormally() bool { return n.mayCompleteNormally }
+
+func (n *VariableDeclarationStatement) SetMayCompleteNormally(v bool) { n.mayCompleteNormally = v }
 
 func NewVariableDeclarationStatement(semicolon *scanner.Token, variables *VariableDeclarationList) *VariableDeclarationStatement {
 	n := &VariableDeclarationStatement{}
@@ -26987,6 +27089,7 @@ func NewVariableDeclarationStatement(semicolon *scanner.Token, variables *Variab
 		variables.setParent(n)
 	}
 	n.semicolon = semicolon
+	n.mayCompleteNormally = true
 	return n
 }
 
@@ -27162,26 +27265,32 @@ func (n *WhenClause) ReplaceChild(old, replacement Node) {
 
 type WhileStatement struct {
 	nodeBase
-	whileKeyword     *scanner.Token
-	leftParenthesis  *scanner.Token
-	condition        Expression
-	rightParenthesis *scanner.Token
-	body             Statement
+	whileKeyword        *scanner.Token
+	leftParenthesis     *scanner.Token
+	rightParenthesis    *scanner.Token
+	body                Statement
+	condition           Expression
+	mayCompleteNormally bool
 }
+
+func (n *WhileStatement) MayCompleteNormally() bool { return n.mayCompleteNormally }
+
+func (n *WhileStatement) SetMayCompleteNormally(v bool) { n.mayCompleteNormally = v }
 
 func NewWhileStatement(body Statement, condition Expression, leftParenthesis *scanner.Token, rightParenthesis *scanner.Token, whileKeyword *scanner.Token) *WhileStatement {
 	n := &WhileStatement{}
 	n.whileKeyword = whileKeyword
 	n.leftParenthesis = leftParenthesis
-	if condition != nil {
-		n.condition = condition
-		condition.setParent(n)
-	}
 	n.rightParenthesis = rightParenthesis
 	if body != nil {
 		n.body = body
 		body.setParent(n)
 	}
+	if condition != nil {
+		n.condition = condition
+		condition.setParent(n)
+	}
+	n.mayCompleteNormally = true
 	return n
 }
 
@@ -27203,21 +27312,21 @@ func (n *WhileStatement) WhileKeyword() *scanner.Token { return n.whileKeyword }
 
 func (n *WhileStatement) LeftParenthesis() *scanner.Token { return n.leftParenthesis }
 
-func (n *WhileStatement) Condition() Expression { return n.condition }
-
-func (n *WhileStatement) SetCondition(v Expression) {
-	n.condition = v
-	if v != nil {
-		v.setParent(n)
-	}
-}
-
 func (n *WhileStatement) RightParenthesis() *scanner.Token { return n.rightParenthesis }
 
 func (n *WhileStatement) Body() Statement { return n.body }
 
 func (n *WhileStatement) SetBody(v Statement) {
 	n.body = v
+	if v != nil {
+		v.setParent(n)
+	}
+}
+
+func (n *WhileStatement) Condition() Expression { return n.condition }
+
+func (n *WhileStatement) SetCondition(v Expression) {
+	n.condition = v
 	if v != nil {
 		v.setParent(n)
 	}
@@ -27289,12 +27398,12 @@ func (n *WhileStatement) acceptChildren(visitor any) {
 }
 
 func (n *WhileStatement) ReplaceChild(old, replacement Node) {
-	if Node(n.condition) == old {
-		n.SetCondition(replacement.(Expression))
-		return
-	}
 	if Node(n.body) == old {
 		n.SetBody(replacement.(Statement))
+		return
+	}
+	if Node(n.condition) == old {
+		n.SetCondition(replacement.(Expression))
 		return
 	}
 	rejectReplacement(old, replacement)
@@ -27509,21 +27618,27 @@ func (n *WithClause) ReplaceChild(old, replacement Node) {
 
 type YieldStatement struct {
 	nodeBase
-	yieldKeyword *scanner.Token
-	star         *scanner.Token
-	expression   Expression
-	semicolon    *scanner.Token
+	yieldKeyword        *scanner.Token
+	star                *scanner.Token
+	semicolon           *scanner.Token
+	expression          Expression
+	mayCompleteNormally bool
 }
+
+func (n *YieldStatement) MayCompleteNormally() bool { return n.mayCompleteNormally }
+
+func (n *YieldStatement) SetMayCompleteNormally(v bool) { n.mayCompleteNormally = v }
 
 func NewYieldStatement(expression Expression, semicolon *scanner.Token, star *scanner.Token, yieldKeyword *scanner.Token) *YieldStatement {
 	n := &YieldStatement{}
 	n.yieldKeyword = yieldKeyword
 	n.star = star
+	n.semicolon = semicolon
 	if expression != nil {
 		n.expression = expression
 		expression.setParent(n)
 	}
-	n.semicolon = semicolon
+	n.mayCompleteNormally = true
 	return n
 }
 
@@ -27545,6 +27660,8 @@ func (n *YieldStatement) YieldKeyword() *scanner.Token { return n.yieldKeyword }
 
 func (n *YieldStatement) Star() *scanner.Token { return n.star }
 
+func (n *YieldStatement) Semicolon() *scanner.Token { return n.semicolon }
+
 func (n *YieldStatement) Expression() Expression { return n.expression }
 
 func (n *YieldStatement) SetExpression(v Expression) {
@@ -27553,8 +27670,6 @@ func (n *YieldStatement) SetExpression(v Expression) {
 		v.setParent(n)
 	}
 }
-
-func (n *YieldStatement) Semicolon() *scanner.Token { return n.semicolon }
 
 func (n *YieldStatement) BeginToken() *scanner.Token {
 	return n.yieldKeyword
@@ -27635,6 +27750,8 @@ var generalizingParent = map[string]string{
 	"AssertStatement":                "Statement",
 	"AssignedVariablePattern":        "VariablePattern",
 	"AssignmentExpression":           "Expression",
+	"AssignmentExpression2":          "Expression",
+	"AssignmentTarget":               "Node",
 	"AwaitExpression":                "Expression",
 	"BinaryExpression":               "Expression",
 	"Block":                          "Statement",
@@ -27688,7 +27805,7 @@ var generalizingParent = map[string]string{
 	"EnumConstantDeclaration":        "Declaration",
 	"EnumDeclaration":                "CompilationUnitMember",
 	"ExportDirective":                "NamespaceDirective",
-	"Expression":                     "Node",
+	"Expression":                     "InstanceReceiver",
 	"ExpressionFunctionBody":         "FunctionBody",
 	"ExpressionStatement":            "Statement",
 	"ExtendsClause":                  "Node",
@@ -27717,6 +27834,7 @@ var generalizingParent = map[string]string{
 	"FunctionDeclarationStatement":   "Statement",
 	"FunctionExpression":             "Expression",
 	"FunctionExpressionInvocation":   "InvocationExpression",
+	"FunctionInvocation":             "Expression",
 	"FunctionReference":              "CommentReferableExpression",
 	"FunctionTypeAlias":              "TypeAlias",
 	"GenericFunctionType":            "TypeAnnotation",
@@ -27730,8 +27848,11 @@ var generalizingParent = map[string]string{
 	"ImplicitCallReference":          "Expression",
 	"ImportDirective":                "NamespaceDirective",
 	"ImportPrefixReference":          "Node",
+	"IndexAssignmentTarget":          "AssignmentTarget",
 	"IndexExpression":                "Expression",
+	"IndexExpression2":               "Expression",
 	"InstanceCreationExpression":     "Expression",
+	"InstanceReceiver":               "NamedReceiver",
 	"IntegerLiteral":                 "Literal",
 	"InterpolationElement":           "Node",
 	"InterpolationExpression":        "InterpolationElement",
@@ -27750,12 +27871,15 @@ var generalizingParent = map[string]string{
 	"MapLiteralEntry":                "Node",
 	"MapPattern":                     "DartPattern",
 	"MapPatternEntry":                "Node",
+	"MemberDeclaration":              "AnnotatedNode",
 	"MethodDeclaration":              "ClassMember",
 	"MethodInvocation":               "InvocationExpression",
 	"MixinDeclaration":               "CompilationUnitMember",
 	"MixinOnClause":                  "Node",
 	"NameWithTypeParameters":         "ClassNamePart",
 	"NamedArgument":                  "Node",
+	"NamedFunctionInvocation":        "FunctionInvocation",
+	"NamedReceiver":                  "Node",
 	"NamedType":                      "TypeAnnotation",
 	"NamespaceDirective":             "UriBasedDirective",
 	"NativeClause":                   "Node",
@@ -27780,6 +27904,7 @@ var generalizingParent = map[string]string{
 	"PrimaryConstructorDeclaration":  "ClassNamePart",
 	"PrimaryConstructorName":         "Node",
 	"PropertyAccess":                 "CommentReferableExpression",
+	"PropertyAssignmentTarget":       "AssignmentTarget",
 	"RecordLiteral":                  "Literal",
 	"RecordLiteralNamedField":        "Node",
 	"RecordPattern":                  "DartPattern",
@@ -27814,12 +27939,13 @@ var generalizingParent = map[string]string{
 	"SymbolLiteral":                  "Literal",
 	"ThisExpression":                 "Expression",
 	"ThrowExpression":                "Expression",
+	"TopLevelDeclaration":            "AnnotatedNode",
 	"TopLevelVariableDeclaration":    "CompilationUnitMember",
 	"TryStatement":                   "Statement",
 	"TypeAlias":                      "CompilationUnitMember",
 	"TypeAnnotation":                 "Node",
 	"TypeArgumentList":               "Node",
-	"TypeLiteral":                    "CommentReferableExpression",
+	"TypeLiteral":                    "Expression",
 	"TypeParameter":                  "Declaration",
 	"TypeParameterList":              "Node",
 	"TypedLiteral":                   "Literal",

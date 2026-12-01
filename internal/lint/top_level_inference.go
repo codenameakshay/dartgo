@@ -73,6 +73,9 @@ func checkInferenceParameters(c *context, list *ast.FormalParameterList, inherit
 		if !ok || p.FunctionTypedSuffix() != nil || p.Type() != nil {
 			return
 		}
+		if p.IsDeclaringFieldTypeInferred() {
+			continue
+		}
 		missing := inherited == nil
 		if !missing {
 			params := inherited.FormalParameters()

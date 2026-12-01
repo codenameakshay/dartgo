@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.recordLiteral('(a')",
-   "expected": "RecordLiteral\n  leftParenthesis: (\n  fields\n    SimpleIdentifier\n      token: a\n      element: <testLibrary>::@getter::a\n      staticType: dynamic\n  rightParenthesis: )\n  staticType: (int,)\n"
+   "expected": "RecordLiteral\n  leftParenthesis: (\n  fields2\n    UnqualifiedNameExpression\n      name: a\n      resolution: GetterInvocationResolution\n        element: <testLibrary>::@getter::a\n        invokeType: dynamic Function()\n        type: dynamic\n      staticType: dynamic\n  fields(v1)\n    SimpleIdentifier\n      token: a\n      element: <testLibrary>::@getter::a\n      staticType: dynamic\n  rightParenthesis: )\n  staticType: (int,)\n"
   }
  ]
 }

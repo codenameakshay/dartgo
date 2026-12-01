@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.prefix('~x')",
-   "expected": "PrefixExpression\n  operator: ~\n  operand: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: int\n  element: dart:core::@class::int::@method::~\n  staticType: int\n"
+   "query": "result.findNode.unaryOperatorInvocation('~x')",
+   "expected": "UnaryOperatorInvocation\n  operator: ~\n  operand: UnqualifiedNameExpression\n    name: x\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::x\n      type: int\n    staticType: int\n  unaryOperator: bitwiseComplement\n  element: dart:core::@class::int::@method::~\n  staticType: int\nV1: PrefixExpression\n  operator: ~\n  operand: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: int\n  element: dart:core::@class::int::@method::~\n  staticType: int\n"
   }
  ]
 }

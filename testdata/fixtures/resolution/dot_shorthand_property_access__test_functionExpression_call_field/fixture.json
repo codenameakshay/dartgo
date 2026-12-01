@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.singleFunctionExpressionInvocation",
-   "expected": "FunctionExpressionInvocation\n  function: DotShorthandPropertyAccess\n    period: .\n    propertyName: SimpleIdentifier\n      token: field\n      element: <testLibrary>::@class::C::@getter::field\n      staticType: C\n    isDotShorthand: false\n    staticType: C\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  element: <testLibrary>::@class::C::@method::call\n  staticInvokeType: C Function()\n  staticType: C\n"
+   "query": "result.findNode.singleCallInvocation",
+   "expected": "CallInvocation\n  receiver: DotShorthandNameExpression\n    period: .\n    name: field\n    shorthandContext: ValidDotShorthandContextResolution\n      contextType: C\n      lookupType: C\n    resolution: GetterInvocationResolution\n      element: <testLibrary>::@class::C::@getter::field\n      invokeType: C Function()\n      type: C\n    staticType: C\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  resolution: ExecutableInvocationResolution\n    element: <testLibrary>::@class::C::@method::call\n    invokeType: C Function()\n    type: C\n  staticType: C\nV1: FunctionExpressionInvocation\n  function: DotShorthandPropertyAccess\n    period: .\n    propertyName: SimpleIdentifier\n      token: field\n      element: <testLibrary>::@class::C::@getter::field\n      staticType: C\n    staticType: C\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  element: <testLibrary>::@class::C::@method::call\n  staticInvokeType: C Function()\n  staticType: C\n"
   }
  ]
 }

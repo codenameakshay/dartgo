@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.prefixed('A.foo')",
-   "expected": "PrefixedIdentifier\n  prefix: SimpleIdentifier\n    token: A\n    element: <testLibrary>::@class::A\n    staticType: null\n  period: .\n  identifier: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@extension::E::@getter::foo\n    staticType: int\n  element: <testLibrary>::@extension::E::@getter::foo\n  staticType: int\n"
+   "query": "result.findNode.receiverPropertyExtraction('A.foo')",
+   "expected": "ReceiverPropertyExtraction\n  receiver: StaticQualifier\n    name: A\n    element: <testLibrary>::@class::A\n  operator: .\n  name: foo\n  resolution: GetterInvocationResolution\n    element: <testLibrary>::@extension::E::@getter::foo\n    invokeType: int Function()\n    type: int\n  staticType: int\nV1: PrefixedIdentifier\n  prefix: SimpleIdentifier\n    token: A\n    element: <testLibrary>::@class::A\n    staticType: null\n  period: .\n  identifier: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@extension::E::@getter::foo\n    staticType: int\n  element: <testLibrary>::@extension::E::@getter::foo\n  staticType: int\n"
   }
  ]
 }

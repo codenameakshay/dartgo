@@ -1,0 +1,22 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_declaration_test.dart",
+ "class": "FunctionDeclarationResolutionTest",
+ "test": "test_getter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleTopLevelGetterDeclaration",
+   "expected": "TopLevelGetterDeclaration\n  returnType: NamedType\n    name: int\n    element: dart:core::@class::int\n    type: int\n  getKeyword: get\n  name: foo\n  body: ExpressionFunctionBody\n    functionDefinition: =>\n    expression2: IntegerLiteral\n      literal: 0\n      staticType: int\n    semicolon: ;\n  declaredFragment: <testLibraryFragment> foo@8\n    element: <testLibrary>::@getter::foo\n      type: int Function()\nV1: FunctionDeclaration\n  returnType: NamedType\n    name: int\n    element: dart:core::@class::int\n    type: int\n  propertyKeyword: get\n  name: foo\n  functionExpression: FunctionExpression\n    body: ExpressionFunctionBody\n      functionDefinition: =>\n      expression: IntegerLiteral\n        literal: 0\n        staticType: int\n      semicolon: ;\n    declaredFragment: <testLibraryFragment> foo@8\n      element: <testLibrary>::@getter::foo\n        type: int Function()\n    staticType: int Function()\n  declaredFragment: <testLibraryFragment> foo@8\n    element: <testLibrary>::@getter::foo\n      type: int Function()\n"
+  }
+ ]
+}

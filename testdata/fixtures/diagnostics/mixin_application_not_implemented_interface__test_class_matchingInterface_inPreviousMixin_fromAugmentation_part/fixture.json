@@ -1,0 +1,23 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/mixin_application_not_implemented_interface_test.dart",
+ "class": "MixinApplicationNotImplementedInterfaceTest",
+ "test": "test_class_matchingInterface_inPreviousMixin_fromAugmentation_part",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/a.dart",
+   "lib/b.dart"
+  ],
+  "expected": {}
+ }
+}

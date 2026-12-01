@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/dot_shorthand_property_access_test.dart",
+ "class": "DotShorthandPropertyAccessResolutionTest",
+ "test": "test_equality_super_neq",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 114,
+     "length": 7,
+     "code": "diag.dotShorthandMissingContext",
+     "message": "A dot shorthand can't be used where there is no context type."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleDotShorthandNameExpression",
+   "expected": "DotShorthandNameExpression\n  period: .\n  name: member\n  shorthandContext: InvalidDotShorthandContextResolution\n    contextType: null\n  resolution: InvalidNamedReadResolution\n    recoveryElement: <null>\n  correspondingParameter: dart:core::@class::Object::@method::==::@formalParameter::other\n  staticType: InvalidType\nV1: DotShorthandPropertyAccess\n  period: .\n  propertyName: SimpleIdentifier\n    token: member\n    element: <null>\n    staticType: InvalidType\n  correspondingParameter: dart:core::@class::Object::@method::==::@formalParameter::other\n  staticType: InvalidType\n"
+  }
+ ]
+}

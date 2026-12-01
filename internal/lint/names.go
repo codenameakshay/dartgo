@@ -5,6 +5,7 @@ import (
 	"strings"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
+	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
@@ -146,16 +147,28 @@ func init() {
 		})
 	})
 	define(codeNoLeadingUnderscoresForLocalIdentifiers.Name, func(r *registry) {
-		check := func(c *context, name *scanner.Token) {
+		check := func(c *context, name *scanner.Token, node ast.Node, element model.Element) {
 			if name != nil && strings.HasPrefix(name.Lexeme(), "_") && !underscores(name.Lexeme()) {
-				c.report(codeNoLeadingUnderscoresForLocalIdentifiers, name, name.Lexeme())
+				code := codeNoLeadingUnderscoresForLocalIdentifiers
+				if lintRenameShadows(node, element, strings.TrimPrefix(name.Lexeme(), "_")) {
+					code = codeNoLeadingUnderscoresForLocalIdentifiersShadowed
+				}
+				c.report(code, name, name.Lexeme())
 			}
 		}
-		on(r, func(c *context, n *ast.CatchClause) { catchNames(c, n, check) })
-		on(r, func(c *context, n *ast.DeclaredIdentifier) { check(c, n.Name()) })
+		on(r, func(c *context, n *ast.CatchClause) {
+			for _, p := range []*ast.CatchClauseParameter{n.ExceptionParameter(), n.StackTraceParameter()} {
+				if p != nil {
+					check(c, p.Name(), p, declarationElement(p.DeclaredFragment()))
+				}
+			}
+		})
+		on(r, func(c *context, n *ast.DeclaredIdentifier) {
+			check(c, n.Name(), n, declarationElement(n.DeclaredFragment()))
+		})
 		on(r, func(c *context, n *ast.DeclaredVariablePattern) {
 			if !fieldNameShortcut(n.Parent()) {
-				check(c, n.Name())
+				check(c, n.Name(), n, declarationElement(n.DeclaredFragment()))
 			}
 		})
 		on(r, func(c *context, n *ast.FormalParameterList) {
@@ -175,21 +188,23 @@ func init() {
 					}
 				}
 				if !p.IsNamed() {
-					check(c, p.Name())
+					check(c, p.Name(), p, declarationElement(p.DeclaredFragment()))
 				}
 			}
 		})
 		on(r, func(c *context, n *ast.ForPartsWithDeclarations) {
 			for _, v := range n.Variables().Variables().Slice() {
-				check(c, v.Name())
+				check(c, v.Name(), v, declarationElement(v.DeclaredFragment()))
 			}
 		})
 		on(r, func(c *context, n *ast.VariableDeclarationStatement) {
 			for _, v := range n.Variables().Variables().Slice() {
-				check(c, v.Name())
+				check(c, v.Name(), v, declarationElement(v.DeclaredFragment()))
 			}
 		})
-		on(r, func(c *context, n *ast.FunctionDeclarationStatement) { check(c, n.FunctionDeclaration().Name()) })
+		on(r, func(c *context, n *ast.FunctionDeclarationStatement) {
+			check(c, n.FunctionDeclaration().Name(), n, declarationElement(n.FunctionDeclaration().DeclaredFragment()))
+		})
 	})
 }
 

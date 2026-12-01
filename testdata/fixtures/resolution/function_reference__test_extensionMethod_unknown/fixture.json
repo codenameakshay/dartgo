@@ -37,8 +37,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.functionReference('foo<int>;')",
-   "expected": "FunctionReference\n  function: SimpleIdentifier\n    token: foo\n    element: <null>\n    staticType: InvalidType\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  staticType: InvalidType\n"
+   "query": "result.findNode.functionInstantiation('foo<int>;')",
+   "expected": "FunctionInstantiation\n  operand: UnqualifiedNameExpression\n    name: foo\n    resolution: InvalidNamedReadResolution\n      recoveryElement: <null>\n    staticType: InvalidType\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  staticType: InvalidType\nV1: FunctionReference\n  function: SimpleIdentifier\n    token: foo\n    element: <null>\n    staticType: InvalidType\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  staticType: InvalidType\n"
   }
  ]
 }

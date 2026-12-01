@@ -1,0 +1,43 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/implements_repeated_test.dart",
+ "class": "ImplementsRepeatedTest",
+ "test": "test_extensionType_implements_4times_beforeAugmentations",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 84,
+     "length": 3,
+     "code": "diag.implementsRepeated",
+     "message": "'int' can only be implemented once."
+    },
+    {
+     "offset": 89,
+     "length": 3,
+     "code": "diag.implementsRepeated",
+     "message": "'int' can only be implemented once."
+    },
+    {
+     "offset": 94,
+     "length": 3,
+     "code": "diag.implementsRepeated",
+     "message": "'int' can only be implemented once."
+    }
+   ]
+  }
+ }
+}

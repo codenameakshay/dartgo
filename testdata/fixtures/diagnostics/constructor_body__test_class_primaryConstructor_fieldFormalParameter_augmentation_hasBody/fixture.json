@@ -1,0 +1,39 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/constructor_body_test.dart",
+ "class": "ConstructorBodyTest",
+ "test": "test_class_primaryConstructor_fieldFormalParameter_augmentation_hasBody",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 55,
+     "length": 7,
+     "code": "diag.constructorAlreadyComplete",
+     "message": "The augmentation can't provide a body, initializers, or initializing formal or super formal parameters because the constructor is already complete.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 6,
+       "length": 1,
+       "message": "The complete declaration is here."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

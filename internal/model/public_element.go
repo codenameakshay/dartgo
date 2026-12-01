@@ -252,7 +252,7 @@ func init_DirectiveUriWithUnit(this *directiveUriWithUnitObj, self DirectiveUriW
 
 type Element interface {
 	Accept(visitor ElementVisitor2) any
-	DisplayString(multiline bool, preferTypeAlias bool) string
+	DisplayString(includePositionalParameterNames bool, multiline bool, preferTypeAlias bool) string
 	GetExtendedDisplayName(shortName *string) string
 	IsAccessibleIn(library LibraryElement) bool
 	IsDeprecatedWithKind(kind string) bool
@@ -1225,8 +1225,8 @@ func NewLibraryLanguageVersion(override Version, package_ Version) LibraryLangua
 
 func (this *libraryLanguageVersionObj) Effective() Version {
 	return func() Version {
-		if _v529 := this.f_override; _v529 != nil {
-			return _v529
+		if _v542 := this.f_override; _v542 != nil {
+			return _v542
 		}
 		return this.f_package
 	}()
@@ -1552,6 +1552,7 @@ type PrefixElement interface {
 	Element
 	Imports() []LibraryImport
 	Scope() Scope
+	ScopeLibraries() []LibraryElement
 	is_PrefixElement()
 }
 type prefixElementObj struct {
@@ -1916,6 +1917,7 @@ type VariableElement interface {
 	Element
 	ComputeConstantValue() DartObject
 	ConstantInitializer() Expression
+	ConstantInitializer2() Expression
 	HasImplicitType() bool
 	IsConst() bool
 	IsFinal() bool

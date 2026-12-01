@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/dot_shorthand_property_access_test.dart",
+ "class": "DotShorthandPropertyAccessResolutionTest",
+ "test": "test_error_unresolved_setterOnly",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 67,
+     "length": 5,
+     "code": "diag.dotShorthandUndefinedGetter",
+     "message": "The static getter 'value' isn't defined for the context type 'C'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleDotShorthandNameExpression",
+   "expected": "DotShorthandNameExpression\n  period: .\n  name: value\n  shorthandContext: ValidDotShorthandContextResolution\n    contextType: C\n    lookupType: C\n  resolution: InvalidNamedReadResolution\n    recoveryElement: <null>\n  staticType: InvalidType\nV1: DotShorthandPropertyAccess\n  period: .\n  propertyName: SimpleIdentifier\n    token: value\n    element: <null>\n    staticType: InvalidType\n  staticType: InvalidType\n"
+  }
+ ]
+}

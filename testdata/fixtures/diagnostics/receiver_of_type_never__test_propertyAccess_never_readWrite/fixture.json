@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.assignment('foo += 0')",
-   "expected": "AssignmentExpression\n  leftHandSide: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: x\n      element: <testLibrary>::@function::f::@formalParameter::x\n      staticType: Never\n    period: .\n    identifier: SimpleIdentifier\n      token: foo\n      element: <null>\n      staticType: null\n    element: <null>\n    staticType: null\n  operator: +=\n  rightHandSide: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  readElement: <null>\n  readType: InvalidType\n  writeElement: <null>\n  writeType: InvalidType\n  element: <null>\n  staticType: InvalidType\n"
+   "query": "result.findNode.compoundAssignment('foo += 0')",
+   "expected": "CompoundAssignment\n  target: ReceiverPropertyAssignmentTarget\n    receiver: UnqualifiedNameExpression\n      name: x\n      resolution: VariableReadResolution\n        element: <testLibrary>::@function::f::@formalParameter::x\n        type: Never\n      staticType: Never\n    operator: .\n    name: foo\n    read: InvalidNamedReadResolution\n      recoveryElement: <null>\n    write: InvalidNamedWriteResolution\n      recoveryElement: <null>\n  operator: +=\n  value: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  binaryOperator: add\n  element: <null>\n  operatorResultType: InvalidType\n  staticType: InvalidType\nV1: AssignmentExpression\n  leftHandSide: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: x\n      element: <testLibrary>::@function::f::@formalParameter::x\n      staticType: Never\n    period: .\n    identifier: SimpleIdentifier\n      token: foo\n      element: <null>\n      staticType: null\n    element: <null>\n    staticType: null\n  operator: +=\n  rightHandSide: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  readElement: <null>\n  readType: InvalidType\n  writeElement: <null>\n  writeType: InvalidType\n  element: <null>\n  staticType: InvalidType\n"
   }
  ]
 }

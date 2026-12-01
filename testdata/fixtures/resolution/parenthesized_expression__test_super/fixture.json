@@ -32,7 +32,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleParenthesizedExpression",
-   "expected": "ParenthesizedExpression\n  leftParenthesis: (\n  expression: SuperExpression\n    superKeyword: super\n    staticType: A\n  rightParenthesis: )\n  staticType: A\n"
+   "expected": "ParenthesizedExpression\n  leftParenthesis: (\n  expression2: InvalidSuperExpression\n    superReference: SuperReference\n      superKeyword: super\n    staticType: InvalidType\n  expression(v1): SuperExpression\n    superKeyword: super\n    staticType: A\n  rightParenthesis: )\n  staticType: InvalidType\n"
   }
  ]
 }

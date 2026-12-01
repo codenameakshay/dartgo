@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/dot_shorthand_invocation_test.dart",
+ "class": "DotShorthandInvocationResolutionTest",
+ "test": "test_chain_genericInvocation_nestedShorthand",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.receiverPropertyExtraction('.self')",
+   "expected": "ReceiverPropertyExtraction\n  receiver: DotShorthandMethodInvocation\n    period: .\n    name: make\n    typeArguments: TypeArgumentList\n      leftBracket: <\n      arguments\n        NamedType\n          name: C\n          element: <testLibrary>::@class::C\n          type: C\n      rightBracket: >\n    argumentList: ArgumentList\n      leftParenthesis: (\n      arguments2\n        DotShorthandConstructorInvocation2\n          period: .\n          name: new\n          argumentList: ArgumentList\n            leftParenthesis: (\n            rightParenthesis: )\n          shorthandContext: ValidDotShorthandContextResolution\n            contextType: C\n            lookupType: C\n          element: <testLibrary>::@class::C::@constructor::new\n          correspondingParameter: SubstitutedFormalParameterElementImpl\n            baseElement: <testLibrary>::@class::C::@method::make::@formalParameter::value\n            substitution: {T: C}\n          staticType: C\n      rightParenthesis: )\n    shorthandContext: ValidDotShorthandContextResolution\n      contextType: C\n      lookupType: C\n    resolution: ExecutableInvocationResolution\n      element: <testLibrary>::@class::C::@method::make\n      invokeType: C Function(C)\n      type: C\n    staticType: C\n    typeArgumentTypes\n      C\n  operator: .\n  name: self\n  resolution: GetterInvocationResolution\n    element: <testLibrary>::@class::C::@getter::self\n    invokeType: C Function()\n    type: C\n  staticType: C\nV1: PropertyAccess\n  target: DotShorthandInvocation\n    period: .\n    memberName: SimpleIdentifier\n      token: make\n      element: <testLibrary>::@class::C::@method::make\n      staticType: C Function<T>(T)\n    typeArguments: TypeArgumentList\n      leftBracket: <\n      arguments\n        NamedType\n          name: C\n          element: <testLibrary>::@class::C\n          type: C\n      rightBracket: >\n    argumentList: ArgumentList\n      leftParenthesis: (\n      arguments\n        DotShorthandConstructorInvocation\n          period: .\n          constructorName: SimpleIdentifier\n            token: new\n            element: <testLibrary>::@class::C::@constructor::new\n            staticType: null\n          argumentList: ArgumentList\n            leftParenthesis: (\n            rightParenthesis: )\n          correspondingParameter: SubstitutedFormalParameterElementImpl\n            baseElement: <testLibrary>::@class::C::@method::make::@formalParameter::value\n            substitution: {T: C}\n          staticType: C\n      rightParenthesis: )\n    staticInvokeType: C Function(C)\n    staticType: C\n    typeArgumentTypes\n      C\n  operator: .\n  propertyName: SimpleIdentifier\n    token: self\n    element: <testLibrary>::@class::C::@getter::self\n    staticType: C\n  staticType: C\n"
+  }
+ ]
+}

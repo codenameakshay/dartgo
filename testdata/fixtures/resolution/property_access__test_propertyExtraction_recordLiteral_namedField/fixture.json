@@ -1,0 +1,22 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/property_access_test.dart",
+ "class": "PropertyAccessResolutionTest",
+ "test": "test_propertyExtraction_recordLiteral_namedField",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleReceiverPropertyExtraction",
+   "expected": "ReceiverPropertyExtraction\n  receiver: ParenthesizedExpression\n    leftParenthesis: (\n    expression2: RecordLiteral\n      leftParenthesis: (\n      fields2\n        IntegerLiteral\n          literal: 1\n          staticType: int\n        RecordLiteralNamedField\n          name: foo\n          colon: :\n          fieldExpression2: IntegerLiteral\n            literal: 2\n            staticType: int\n      rightParenthesis: )\n      staticType: (int, {int foo})\n    rightParenthesis: )\n    staticType: (int, {int foo})\n  operator: .\n  name: foo\n  resolution: RecordFieldReadResolution\n    type: int\n  staticType: int\nV1: PropertyAccess\n  target: ParenthesizedExpression\n    leftParenthesis: (\n    expression: RecordLiteral\n      leftParenthesis: (\n      fields\n        IntegerLiteral\n          literal: 1\n          staticType: int\n        RecordLiteralNamedField\n          name: foo\n          colon: :\n          fieldExpression: IntegerLiteral\n            literal: 2\n            staticType: int\n      rightParenthesis: )\n      staticType: (int, {int foo})\n    rightParenthesis: )\n    staticType: (int, {int foo})\n  operator: .\n  propertyName: SimpleIdentifier\n    token: foo\n    element: <null>\n    staticType: int\n  staticType: int\n"
+  }
+ ]
+}

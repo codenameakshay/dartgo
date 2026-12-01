@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.prefix('++x')",
-   "expected": "PrefixExpression\n  operator: ++\n  operand: SimpleIdentifier\n    token: x\n    element: <null>\n    staticType: null\n  readElement: <testLibrary>::@class::B::@getter::x\n  readType: int\n  writeElement: <testLibrary>::@class::A::@setter::x\n  writeType: num\n  element: dart:core::@class::num::@method::+\n  staticType: int\n"
+   "query": "result.findNode.incrementOrDecrement('++x')",
+   "expected": "IncrementOrDecrementExpression\n  operator: ++\n  target: UnqualifiedNameAssignmentTarget\n    name: x\n    read: GetterInvocationResolution\n      element: <testLibrary>::@class::B::@getter::x\n      invokeType: int Function()\n      type: int\n    write: SetterInvocationResolution\n      element: <testLibrary>::@class::A::@setter::x\n      acceptedType: num\n  operation: increment\n  position: prefix\n  element: dart:core::@class::num::@method::+\n  operatorResultType: int\n  staticType: int\nV1: PrefixExpression\n  operator: ++\n  operand: SimpleIdentifier\n    token: x\n    element: <null>\n    staticType: null\n  readElement: <testLibrary>::@class::B::@getter::x\n  readType: int\n  writeElement: <testLibrary>::@class::A::@setter::x\n  writeType: num\n  element: dart:core::@class::num::@method::+\n  staticType: int\n"
   }
  ]
 }

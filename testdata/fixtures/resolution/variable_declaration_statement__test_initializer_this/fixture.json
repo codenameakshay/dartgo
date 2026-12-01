@@ -32,7 +32,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleVariableDeclarationStatement",
-   "expected": "VariableDeclarationStatement\n  variables: VariableDeclarationList\n    keyword: final\n    variables\n      VariableDeclaration\n        name: a\n        equals: =\n        initializer: ThisExpression\n          thisKeyword: this\n          staticType: A\n        declaredFragment: isFinal isPublic a@33\n          element: hasImplicitType isFinal isPublic\n            type: A\n  semicolon: ;\n"
+   "expected": "VariableDeclarationStatement\n  variables: VariableDeclarationList\n    keyword: final\n    variables\n      VariableDeclaration\n        name: a\n        equals: =\n        initializer2: ThisExpression\n          thisKeyword: this\n          staticType: A\n        declaredFragment: isFinal isPublic a@33\n          element: hasImplicitType isFinal isPublic\n            type: A\n  semicolon: ;\n"
   }
  ]
 }

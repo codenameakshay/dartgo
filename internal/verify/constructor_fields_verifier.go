@@ -64,10 +64,10 @@ func (this *constructorFieldsVerifierObj) Report() {
 }
 
 func (this *constructorFieldsVerifierObj) _addConstructor(diagnosticReporter DiagnosticReporter, interfaceFields _Interface, node ConstructorDeclarationImpl) {
-	if node.FactoryKeyword() != nil || rtAsNil[ConstructorNameImpl](node.RedirectedConstructor()) != nil || node.ExternalKeyword() != nil {
+	fragment := rtAsNil[ConstructorFragmentImpl](node.DeclaredFragment())
+	if fragment == nil || node.FactoryKeyword() != nil || rtAsNil[ConstructorNameImpl](node.RedirectedConstructor()) != nil || fragment.Element().(ConstructorElementImpl).IsExternal() {
 		return
 	}
-	var fragment ConstructorFragmentImpl = rtAsNil[ConstructorFragmentImpl](node.DeclaredFragment())
 	var constructorState _Constructor = interfaceFields.ForConstructor(diagnosticReporter, fragment.Element().(ConstructorElementImpl), nodeErrorRange(node), false)
 	constructorState.SetSecondaryConstructors(append(constructorState.SecondaryConstructors(), node))
 	if !fragment.IsAugmentation() {

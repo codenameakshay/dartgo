@@ -37,8 +37,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.singleAssignmentExpression",
-   "expected": "AssignmentExpression\n  leftHandSide: SuperExpression\n    superKeyword: super\n    staticType: A\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <null>\n  writeType: InvalidType\n  element: <null>\n  staticType: int\n"
+   "query": "result.findNode.singleDirectAssignment",
+   "expected": "DirectAssignment\n  target: InvalidSuperAssignmentTarget\n    superReference: SuperReference\n      superKeyword: super\n    write: InvalidWriteResolution\n  operator: =\n  value: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  staticType: int\nV1: AssignmentExpression\n  leftHandSide: SuperExpression\n    superKeyword: super\n    staticType: A\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <null>\n  writeType: InvalidType\n  element: <null>\n  staticType: int\n"
   }
  ]
 }

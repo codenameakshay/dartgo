@@ -38,7 +38,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleConstructorFieldInitializer",
-   "expected": "ConstructorFieldInitializer\n  fieldName: SimpleIdentifier\n    token: _y\n    element: <testLibrary>::@class::C::@field::_y\n    staticType: null\n  equals: =\n  expression: SimpleIdentifier\n    token: _x\n    element: <testLibrary>::@class::C::@constructor::new::@formalParameter::x\n    staticType: int?\n"
+   "expected": "ConstructorFieldInitializer\n  fieldName2: _y\n  fieldName(v1): SimpleIdentifier\n    token: _y\n    element: <testLibrary>::@class::C::@field::_y\n    staticType: null\n  equals: =\n  expression2: UnqualifiedNameExpression\n    name: _x\n    resolution: VariableReadResolution\n      element: <testLibrary>::@class::C::@constructor::new::@formalParameter::x\n      type: int?\n    staticType: int?\n  expression(v1): SimpleIdentifier\n    token: _x\n    element: <testLibrary>::@class::C::@constructor::new::@formalParameter::x\n    staticType: int?\n  fieldElement: <testLibrary>::@class::C::@field::_y\n"
   }
  ]
 }

@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleGuardedPattern",
-   "expected": "GuardedPattern\n  pattern: ConstantPattern\n    constKeyword: const\n    expression: ListLiteral\n      leftBracket: [\n      elements\n        SimpleIdentifier\n          token: a\n          element: a@20\n          staticType: int\n      rightBracket: ]\n      staticType: List<int>\n    matchedValueType: dynamic\n"
+   "expected": "GuardedPattern\n  pattern: ConstantPattern\n    constKeyword: const\n    expression2: ListLiteral\n      leftBracket: [\n      elements2\n        UnqualifiedNameExpression\n          name: a\n          resolution: VariableReadResolution\n            element: a@20\n            type: int\n          staticType: int\n      elements(v1)\n        SimpleIdentifier\n          token: a\n          element: a@20\n          staticType: int\n      rightBracket: ]\n      staticType: List<int>\n    matchedValueType: dynamic\n"
   }
  ]
 }

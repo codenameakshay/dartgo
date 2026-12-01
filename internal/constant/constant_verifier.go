@@ -37,7 +37,7 @@ type ConstantVerifier interface {
 	VisitVariableDeclaration(node VariableDeclarationImpl)
 	_canBeEqual(constantType TypeImpl, valueType TypeImpl) bool
 	_checkForConstWithTypeParameters(type_ TypeAnnotation, locatableDiagnostic LocatableDiagnostic, allowedTypeParameters *rtOrderedSet[TypeParameterElement])
-	_evaluateAndReportError(expression ASTExpression, diagnosticCode DiagnosticCode) Constant
+	_evaluateAndReportError(expression ASTExpression, diagnosticCode DiagnosticCode, implicitCastType ...TypeImpl) Constant
 	_reportError(error_ CInvalidConstant, defaultDiagnosticCode DiagnosticCode)
 	_reportNotPotentialConstants(node ASTAstNode)
 	_reportNotPotentialConstantsArguments(argumentList ArgumentList)
@@ -133,19 +133,34 @@ func NewConstantVerifier_(diagnosticReporter DiagnosticReporter, currentLibrary 
 }
 
 func (this *constantVerifierObj) VisitAnnotation(node ASTAnnotation) {
-	node.VisitChildren(this.self)
+	if node.Arguments() != nil {
+		if typeArguments := node.TypeArguments(); typeArguments != nil {
+			for _, argument := range typeArguments.Arguments().Slice() {
+				this.self._checkForConstWithTypeParameters(argument, ConstWithTypeParameters, nil)
+			}
+		}
+	}
 	var element Element = node.Element()
 	if rtIs[ConstructorElement](element) {
-		if !element.(ConstructorElement).IsConst() {
-			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, NonConstantAnnotationConstructor.At(node))
-			return
-		}
 		var argumentList ArgumentList = node.Arguments()
 		if argumentList == nil {
 			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, NoAnnotationConstructorArguments.At(node))
 			return
 		}
-		this.self._validateConstantArguments(argumentList)
+		if !element.(ConstructorElement).IsConst() {
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, ConstWithNonConst.At(sourceRange{node.Name().Offset(), node.End() - node.Name().Offset()}))
+			return
+		}
+		if name, ok := node.Name().(*ast.PrefixedIdentifier); ok && prefixedIsDeferred(name) {
+			end := name.End()
+			if constructorName := node.ConstructorName(); constructorName != nil {
+				end = constructorName.End()
+			}
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, diagnostic.ConstDeferredClass.At(sourceRange{name.Offset(), end - name.Offset()}))
+		}
+		this.self._validateConstructorInvocation(node, element.(InternalConstructorElement), argumentList)
+	} else {
+		node.VisitChildren(this.self)
 	}
 }
 
@@ -190,7 +205,7 @@ func (this *constantVerifierObj) VisitConstructorDeclaration(node ConstructorDec
 	var constKeyword ASTToken = node.ConstKeyword()
 	if constKeyword != nil {
 		var element ConstructorElementImpl = rtAsNil[ConstructorFragmentImpl](node.DeclaredFragment()).Element().(ConstructorElementImpl)
-		if !element.IsCycleFree() && !element.IsFactory() {
+		if !element.IsCycleFree() && element.IsGenerative() && !element.IsInRedirectingConstructorCycle() {
 			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, RecursiveConstantConstructor.AtSourceRange(constructorErrorRange(node)))
 		}
 		this.self._validateConstructorInitializers(node.Initializers())
@@ -549,14 +564,23 @@ func (this *constantVerifierObj) _checkForConstWithTypeParameters(type_ TypeAnno
 				}
 			}
 		}
+	} else if record, ok := type_.(RecordTypeAnnotation); ok {
+		for _, field := range record.PositionalFields().Slice() {
+			this.self._checkForConstWithTypeParameters(field.Type(), locatableDiagnostic, allowedTypeParameters)
+		}
+		if named := record.NamedFields(); named != nil {
+			for _, field := range named.Fields().Slice() {
+				this.self._checkForConstWithTypeParameters(field.Type(), locatableDiagnostic, allowedTypeParameters)
+			}
+		}
 	}
 }
 
-func (this *constantVerifierObj) _evaluateAndReportError(expression ASTExpression, diagnosticCode DiagnosticCode) Constant {
+func (this *constantVerifierObj) _evaluateAndReportError(expression ASTExpression, diagnosticCode DiagnosticCode, implicitCastType ...TypeImpl) Constant {
 	var diagnosticListener RecordingDiagnosticListener = NewRecordingDiagnosticListener()
 	var subDiagnosticReporter DiagnosticReporter = NewDiagnosticReporter(diagnosticListener, this.f__diagnosticReporter.Source().(Source))
 	var constantVisitor ConstantVisitor = NewConstantVisitor(this.f__evaluationEngine, this.f__currentLibrary, subDiagnosticReporter, nil, nil, nil)
-	var result Constant = constantVisitor.EvaluateConstant(expression)
+	var result Constant = constantVisitor.EvaluateConstant(expression, implicitCastType...)
 	if rtIs[CInvalidConstant](result) {
 		this.self._reportError(result.(CInvalidConstant), diagnosticCode)
 	}
@@ -646,12 +670,12 @@ func (this *constantVerifierObj) _validateDefaultValues(parameters FormalParamet
 			if _s11 != nil {
 				var defaultClause FormalParameterDefaultClauseImpl = _s11
 				var defaultValue ASTExpressionImpl = defaultClause.Value().(ASTExpressionImpl)
+				var element FormalParameterElementImpl = rtAsNil[FormalParameterFragmentImpl](parameter.DeclaredFragment()).Element().(FormalParameterElementImpl)
 				var result Constant
 				if rtIs[InvalidType](ExpressionImplExtension_typeOrThrow(defaultValue)) {
 				} else {
-					result = this.self._evaluateAndReportError(defaultValue, NonConstantDefaultValue)
+					result = this.self._evaluateAndReportError(defaultValue, NonConstantDefaultValue, element.Type().(TypeImpl))
 				}
-				var element FormalParameterElementImpl = rtAsNil[FormalParameterFragmentImpl](parameter.DeclaredFragment()).Element().(FormalParameterElementImpl)
 				element.SetEvaluationResult(result)
 			}
 		}

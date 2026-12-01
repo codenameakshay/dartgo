@@ -29,7 +29,7 @@
        "file": "lib/test.dart",
        "offset": 84,
        "length": 1,
-       "message": "The evaluated constructor 'A' is called by 'B' and 'B' is defined here."
+       "message": "The evaluated constructor 'A.new' is called by 'B.new' and 'B.new' is defined here."
       },
       {
        "file": "lib/test.dart",

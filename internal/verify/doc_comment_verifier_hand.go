@@ -83,12 +83,6 @@ func (v *docCommentVerifier) DocImport(docImport *ast.DocImport) {
 	if cs := imp.Configurations().Slice(); len(cs) > 0 {
 		v.reporter.Report(DocImportCannotHaveConfigurations.AtOffset(cs[len(cs)-1].End()-cs[0].Offset(), cs[0].Offset()))
 	}
-	if cs := imp.Combinators().Slice(); len(cs) > 0 {
-		v.reporter.Report(DocImportCannotHaveCombinators.AtOffset(cs[len(cs)-1].End()-cs[0].Offset(), cs[0].Offset()))
-	}
-	if p := imp.Prefix(); p != nil {
-		v.reporter.Report(DocImportCannotHavePrefix.AtOffset(p.End()-p.Offset(), p.Offset()))
-	}
 }
 
 func (v *docCommentVerifier) validateArgumentCount(tag *ast.DocDirectiveTag) {

@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleGuardedPattern",
-   "expected": "GuardedPattern\n  pattern: ConstantPattern\n    constKeyword: const\n    expression: SetOrMapLiteral\n      leftBracket: {\n      elements\n        MapLiteralEntry\n          key: IntegerLiteral\n            literal: 0\n            staticType: int\n          separator: :\n          value: IntegerLiteral\n            literal: 1\n            staticType: int\n      rightBracket: }\n      isMap: true\n      staticType: Map<int, int>\n    matchedValueType: dynamic\n"
+   "expected": "GuardedPattern\n  pattern: ConstantPattern\n    constKeyword: const\n    expression2: SetOrMapLiteral\n      leftBracket: {\n      elements2\n        MapLiteralEntry\n          key2: IntegerLiteral\n            literal: 0\n            staticType: int\n          separator: :\n          value2: IntegerLiteral\n            literal: 1\n            staticType: int\n      rightBracket: }\n      isMap: true\n      staticType: Map<int, int>\n    matchedValueType: dynamic\n"
   }
  ]
 }

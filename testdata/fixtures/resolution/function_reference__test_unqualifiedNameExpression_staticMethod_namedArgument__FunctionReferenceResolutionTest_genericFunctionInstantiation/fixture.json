@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_reference_test.dart",
+ "class": "FunctionReferenceResolutionTest_genericFunctionInstantiation",
+ "test": "test_unqualifiedNameExpression_staticMethod_namedArgument",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.implicitFunctionInstantiation('id);')",
+   "expected": "ImplicitFunctionInstantiation\n  operand: UnqualifiedNameExpression\n    name: id\n    resolution: ExecutableTearOffResolution\n      element: <testLibrary>::@class::D::@method::id\n      type: A<T> Function<T>(A<T>)\n    staticType: A<T> Function<T>(A<T>)\n  staticType: A<S> Function(A<S>)\n  typeArgumentTypes\n    S\nV1: FunctionReference\n  function: SimpleIdentifier\n    token: id\n    element: <testLibrary>::@class::D::@method::id\n    staticType: A<T> Function<T>(A<T>)\n  staticType: A<S> Function(A<S>)\n  typeArgumentTypes\n    S\n"
+  }
+ ]
+}

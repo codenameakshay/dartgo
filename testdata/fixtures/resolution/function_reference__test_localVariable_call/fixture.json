@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.functionReference('fn.call<int>;')",
-   "expected": "FunctionReference\n  function: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: fn\n      element: fn@40\n      staticType: void Function<T>(T)\n    period: .\n    identifier: SimpleIdentifier\n      token: call\n      element: <null>\n      staticType: void Function<T>(T)\n    element: <null>\n    staticType: void Function<T>(T)\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  staticType: void Function(int)\n  typeArgumentTypes\n    int\n"
+   "query": "result.findNode.functionInstantiation('fn.call<int>;')",
+   "expected": "FunctionInstantiation\n  operand: ReceiverPropertyExtraction\n    receiver: UnqualifiedNameExpression\n      name: fn\n      resolution: VariableReadResolution\n        element: fn@40\n        type: void Function<T>(T)\n      staticType: void Function<T>(T)\n    operator: .\n    name: call\n    resolution: FunctionCallTearOffResolution\n      type: void Function<T>(T)\n      associatedFunctionType: void Function<T>(T)\n    staticType: void Function<T>(T)\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  staticType: void Function(int)\n  typeArgumentTypes\n    int\nV1: FunctionReference\n  function: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: fn\n      element: fn@40\n      staticType: void Function<T>(T)\n    period: .\n    identifier: SimpleIdentifier\n      token: call\n      element: <null>\n      staticType: void Function<T>(T)\n    element: <null>\n    staticType: void Function<T>(T)\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  staticType: void Function(int)\n  typeArgumentTypes\n    int\n"
   }
  ]
 }

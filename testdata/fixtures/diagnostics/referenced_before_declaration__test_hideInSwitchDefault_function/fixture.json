@@ -39,8 +39,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.simple('v;')",
-   "expected": "SimpleIdentifier\n  token: v\n  element: v@76\n  staticType: void Function()\n"
+   "query": "result.findNode.unqualifiedNameExpression('v;')",
+   "expected": "UnqualifiedNameExpression\n  name: v\n  resolution: ExecutableTearOffResolution\n    element: v@76\n    type: void Function()\n  staticType: void Function()\nV1: SimpleIdentifier\n  token: v\n  element: v@76\n  staticType: void Function()\n"
   }
  ]
 }

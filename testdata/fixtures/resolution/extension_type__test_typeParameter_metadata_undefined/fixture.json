@@ -20,10 +20,10 @@
   "expected": {
    "lib/test.dart": [
     {
-     "offset": 17,
-     "length": 11,
-     "code": "diag.undefinedAnnotation",
-     "message": "Undefined name 'Unresolved' used as an annotation."
+     "offset": 18,
+     "length": 10,
+     "code": "diag.undefinedIdentifier",
+     "message": "Undefined name 'Unresolved'."
     }
    ]
   }

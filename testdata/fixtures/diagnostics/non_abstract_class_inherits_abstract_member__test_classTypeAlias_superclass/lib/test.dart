@@ -1,4 +1,4 @@
-//@dart=2.19
+// %before-language-feature: class-modifiers
 class M {}
 abstract class A {
   m();

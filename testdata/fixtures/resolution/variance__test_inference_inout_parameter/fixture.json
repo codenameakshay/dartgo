@@ -46,8 +46,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.methodInvocation('inferInvInv(')",
-   "expected": "MethodInvocation\n  methodName: SimpleIdentifier\n    token: inferInvInv\n    element: <testLibrary>::@function::inferInvInv\n    staticType: Exactly<T> Function<T>(Invariant<T>, Invariant<T>)\n  staticInvokeType: Exactly<Object> Function(Invariant<Object>, Invariant<Object>)\n  staticType: Exactly<Object>\n  typeArgumentTypes\n    Object\n"
+   "query": "result.findNode.unqualifiedFunctionInvocation('inferInvInv(')",
+   "expected": "UnqualifiedFunctionInvocation\n  name: inferInvInv\n  resolution: ExecutableInvocationResolution\n    element: <testLibrary>::@function::inferInvInv\n    invokeType: Exactly<Object> Function(Invariant<Object>, Invariant<Object>)\n    type: Exactly<Object>\n  staticType: Exactly<Object>\n  typeArgumentTypes\n    Object\nV1: MethodInvocation\n  methodName: SimpleIdentifier\n    token: inferInvInv\n    element: <testLibrary>::@function::inferInvInv\n    staticType: Exactly<T> Function<T>(Invariant<T>, Invariant<T>)\n  staticInvokeType: Exactly<Object> Function(Invariant<Object>, Invariant<Object>)\n  staticType: Exactly<Object>\n  typeArgumentTypes\n    Object\n"
   }
  ]
 }

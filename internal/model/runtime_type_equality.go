@@ -62,7 +62,7 @@ func NewRuntimeTypeEqualityVisitor(typeSystem TypeSystemImpl) RuntimeTypeEqualit
 func (this *runtimeTypeEqualityVisitorObj) VisitDynamicType(T1 DynamicType, T2_in any) any {
 	var T2 DartType = T2_in.(DartType)
 	_ = T2
-	return (T1 == T2)
+	return rtIs[DynamicType](T2)
 }
 
 func (this *runtimeTypeEqualityVisitorObj) VisitFunctionType(T1 FunctionType, T2_in any) any {
@@ -194,7 +194,7 @@ func (this *runtimeTypeEqualityVisitorObj) VisitTypeParameterType(T1 TypeParamet
 func (this *runtimeTypeEqualityVisitorObj) VisitVoidType(T1 VoidType, T2_in any) any {
 	var T2 DartType = T2_in.(DartType)
 	_ = T2
-	return (T1 == T2)
+	return rtIs[VoidType](T2)
 }
 
 func (this *runtimeTypeEqualityVisitorObj) _compatibleNullability(T1 DartType, T2 DartType) bool {

@@ -11,7 +11,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/project"
 )
 
-// quietFlutterManifest reports whether Flutter 3.47.8 reads the pubspec at path
+// quietFlutterManifest reports whether Flutter 3.50.1 reads the pubspec at path
 // without printing anything or failing. It ports the checks of
 // FlutterManifest.createFromString (flutter_tools/lib/src/flutter_manifest.dart),
 // where any validation error prints "Error detected in pubspec.yaml:" and aborts.

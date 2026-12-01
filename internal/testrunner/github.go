@@ -7,7 +7,7 @@ import (
 )
 
 // ghGroup is the `::group::` GithubReporter has open
-// (test_core 0.6.18 lib/src/runner/reporter/github.dart).
+// (test_core 0.6.20 lib/src/runner/reporter/github.dart).
 type ghGroup int
 
 const (
@@ -72,7 +72,7 @@ func (l *liveReporter) ghComplete(lt *liveTest, hidden bool, result string) {
 		for _, m := range lt.msgs {
 			fmt.Fprintln(l.w, m)
 		}
-	case !failed && len(lt.msgs) == 0:
+	case !failed:
 		if l.ghGroup == ghSkipped {
 			fmt.Fprintln(l.w, "::endgroup::")
 		}
@@ -81,6 +81,9 @@ func (l *liveReporter) ghComplete(lt *liveTest, hidden bool, result string) {
 			l.ghGroup = ghPassing
 		}
 		fmt.Fprintln(l.w, line)
+		for _, m := range lt.msgs {
+			fmt.Fprintln(l.w, m)
+		}
 	default:
 		l.ghEndGroup()
 		fmt.Fprintln(l.w, ghStartGroup(line))

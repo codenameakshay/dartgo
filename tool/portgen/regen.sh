@@ -26,6 +26,17 @@ if [ "$which" = --list ]; then
   exit 0
 fi
 sdk=${2:-}
+# Resolve against the same SDK analyzer as the oracle, not the hosted release.
+cache=${DARTGO_CACHE:-$HOME/.cache/dartgo}
+cache=$(cd "$cache" && pwd)
+cache_yaml=$(printf '%s' "$cache" | sed "s/'/''/g")
+cat > "$repo/tool/portgen/pubspec_overrides.yaml" <<YAML
+dependency_overrides:
+  _fe_analyzer_shared:
+    path: '$cache_yaml/sdk/pkg/_fe_analyzer_shared'
+  analyzer:
+    path: '$cache_yaml/sdk/pkg/analyzer'
+YAML
 if [ "$which" = lint_rest ]; then
   sdk=$(cd "${sdk:-${DARTGO_SDK:-$HOME/.cache/dartgo/sdk}}" && pwd)
   mkdir -p "$repo/out"

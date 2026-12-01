@@ -1,7 +1,7 @@
 {
  "suite": "resolution",
  "source": "pkg/analyzer/test/src/dart/resolution/function_expression_invocation_test.dart",
- "class": "FunctionExpressionInvocationTest",
+ "class": "CallInvocationTest",
  "test": "test_dynamic_withTypeArguments",
  "language": null,
  "experiments": [
@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.functionExpressionInvocation('(0)')",
-   "expected": "FunctionExpressionInvocation\n  function: ParenthesizedExpression\n    leftParenthesis: (\n    expression: AsExpression\n      expression: SimpleIdentifier\n        token: main\n        element: <testLibrary>::@function::main\n        staticType: dynamic Function()\n      asOperator: as\n      type: NamedType\n        name: dynamic\n        element: dynamic\n        type: dynamic\n      staticType: dynamic\n    rightParenthesis: )\n    staticType: dynamic\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: bool\n        element: dart:core::@class::bool\n        type: bool\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: <null>\n        staticType: int\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: dynamic\n  staticType: dynamic\n  typeArgumentTypes\n    bool\n    int\n"
+   "query": "result.findNode.callInvocation('(0)')",
+   "expected": "CallInvocation\n  receiver: ParenthesizedExpression\n    leftParenthesis: (\n    expression2: AsExpression\n      expression2: UnqualifiedNameExpression\n        name: main\n        resolution: ExecutableTearOffResolution\n          element: <testLibrary>::@function::main\n          type: dynamic Function()\n        staticType: dynamic Function()\n      asOperator: as\n      type: NamedType\n        name: dynamic\n        element: dynamic\n        type: dynamic\n      staticType: dynamic\n    rightParenthesis: )\n    staticType: dynamic\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: bool\n        element: dart:core::@class::bool\n        type: bool\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments2\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: <null>\n        staticType: int\n    rightParenthesis: )\n  resolution: DynamicInvocationResolution\n    type: dynamic\n  staticType: dynamic\n  typeArgumentTypes\n    bool\n    int\nV1: FunctionExpressionInvocation\n  function: ParenthesizedExpression\n    leftParenthesis: (\n    expression: AsExpression\n      expression: SimpleIdentifier\n        token: main\n        element: <testLibrary>::@function::main\n        staticType: dynamic Function()\n      asOperator: as\n      type: NamedType\n        name: dynamic\n        element: dynamic\n        type: dynamic\n      staticType: dynamic\n    rightParenthesis: )\n    staticType: dynamic\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: bool\n        element: dart:core::@class::bool\n        type: bool\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: <null>\n        staticType: int\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: dynamic\n  staticType: dynamic\n  typeArgumentTypes\n    bool\n    int\n"
   }
  ]
 }

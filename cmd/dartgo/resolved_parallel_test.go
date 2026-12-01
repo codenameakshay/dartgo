@@ -93,20 +93,20 @@ T pick<T extends num>(T value) => value;
 			}
 			// Consumers of the resolved model can query the same cold shared cache.
 			member := manager.GetInherited(parent, name)
-			if member == nil || !strings.HasPrefix(member.Type().GetDisplayString(false, false), "int Function") {
+			if member == nil || !strings.HasPrefix(member.Type().GetDisplayString(false, false, false), "int Function") {
 				t.Fatalf("wrong inherited getter: %v", member)
 			}
-			if got := generic.ThisType().GetDisplayString(false, false); got != "Generic<T>" {
+			if got := generic.ThisType().GetDisplayString(false, false, false); got != "Generic<T>" {
 				t.Fatalf("wrong generic this type: %s", got)
 			}
 			extensions := scope.AccessibleExtensions()
 			if len(extensions) == 0 || extensions[0].Name() == nil || *extensions[0].Name() != "Display" {
 				t.Fatalf("shared scope did not expose its local extension first: %v", extensions)
 			}
-			if got := pick.TypeParameters()[0].Bound().GetDisplayString(false, false); got != "num" {
+			if got := pick.TypeParameters()[0].Bound().GetDisplayString(false, false, false); got != "num" {
 				t.Fatalf("wrong imported type parameter bound: %s", got)
 			}
-			if got := pick.FormalParameters()[0].Type().GetDisplayString(false, false); got != "T" {
+			if got := pick.FormalParameters()[0].Type().GetDisplayString(false, false, false); got != "T" {
 				t.Fatalf("wrong imported parameter type: %s", got)
 			}
 		})

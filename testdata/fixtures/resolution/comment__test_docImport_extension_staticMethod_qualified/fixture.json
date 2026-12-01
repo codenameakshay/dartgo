@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/comment_test.dart",
+ "class": "CommentResolutionTest",
+ "test": "test_docImport_extension_staticMethod_qualified",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.commentReference('E.foo]')",
+   "expected": "CommentReference\n  components\n    CommentReferenceComponent\n      name: E\n      element: package:test/foo.dart::@extension::E\n    CommentReferenceComponent\n      period: .\n      name: foo\n      element: package:test/foo.dart::@extension::E::@method::foo\n  expression: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: E\n      element: package:test/foo.dart::@extension::E\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: foo\n      element: package:test/foo.dart::@extension::E::@method::foo\n      staticType: null\n    element: package:test/foo.dart::@extension::E::@method::foo\n    staticType: null\n  element: package:test/foo.dart::@extension::E::@method::foo\n"
+  }
+ ]
+}

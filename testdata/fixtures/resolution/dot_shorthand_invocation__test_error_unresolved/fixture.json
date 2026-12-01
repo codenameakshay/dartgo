@@ -27,5 +27,12 @@
     }
    ]
   }
- }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleDotShorthandMethodInvocation",
+   "expected": "DotShorthandMethodInvocation\n  period: .\n  name: member\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  shorthandContext: ValidDotShorthandContextResolution\n    contextType: C\n    lookupType: C\n  resolution: InvalidInvocationResolution\n    type: InvalidType\n    recovery: <null>\n  staticType: InvalidType\nV1: DotShorthandInvocation\n  period: .\n  memberName: SimpleIdentifier\n    token: member\n    element: <null>\n    staticType: InvalidType\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: InvalidType\n  staticType: InvalidType\n"
+  }
+ ]
 }

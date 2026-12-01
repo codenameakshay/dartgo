@@ -1,0 +1,44 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "AssignmentExpressionResolutionTest",
+ "test": "test_propertyAccess_parenthesized_functionCall_ifNull",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 43,
+     "length": 5,
+     "code": "diag.deadCode",
+     "message": "Dead code."
+    },
+    {
+     "offset": 43,
+     "length": 5,
+     "code": "diag.deadNullAwareExpression",
+     "message": "The left operand can't be null, so the right operand is never executed."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.ifNullAssignment('call ??= () {}')",
+   "expected": "IfNullAssignment\n  target: ReceiverPropertyAssignmentTarget\n    receiver: ParenthesizedExpression\n      leftParenthesis: (\n      expression2: UnqualifiedNameExpression\n        name: a\n        resolution: VariableReadResolution\n          element: <testLibrary>::@function::f::@formalParameter::a\n          type: void Function()\n        staticType: void Function()\n      rightParenthesis: )\n      staticType: void Function()\n    operator: .\n    name: call\n    read: FunctionCallTearOffResolution\n      type: void Function()\n      associatedFunctionType: void Function()\n    write: InvalidNamedWriteResolution\n      recoveryElement: <null>\n  operator: ??=\n  value: FunctionExpression\n    parameters: FormalParameterList\n      leftParenthesis: (\n      rightParenthesis: )\n    body: BlockFunctionBody\n      block: Block\n        leftBracket: {\n        rightBracket: }\n    declaredFragment: <testLibraryFragment> null@null\n      element: null@null\n        type: Never Function()\n    correspondingParameter: <null>\n    staticType: Never Function()\n  staticType: void Function()\nV1: AssignmentExpression\n  leftHandSide: PropertyAccess\n    target: ParenthesizedExpression\n      leftParenthesis: (\n      expression: SimpleIdentifier\n        token: a\n        element: <testLibrary>::@function::f::@formalParameter::a\n        staticType: void Function()\n      rightParenthesis: )\n      staticType: void Function()\n    operator: .\n    propertyName: SimpleIdentifier\n      token: call\n      element: <null>\n      staticType: null\n    staticType: null\n  operator: ??=\n  rightHandSide: FunctionExpression\n    parameters: FormalParameterList\n      leftParenthesis: (\n      rightParenthesis: )\n    body: BlockFunctionBody\n      block: Block\n        leftBracket: {\n        rightBracket: }\n    declaredFragment: <testLibraryFragment> null@null\n      element: null@null\n        type: Never Function()\n    correspondingParameter: <null>\n    staticType: Never Function()\n  readElement: <null>\n  readType: void Function()\n  writeElement: <null>\n  writeType: InvalidType\n  element: <null>\n  staticType: void Function()\n"
+  }
+ ]
+}

@@ -37,7 +37,7 @@ func init() {
 			}
 			break
 		}
-		c.report(codeNoRawTypes, n, t.GetDisplayString(true, true))
+		c.report(codeNoRawTypes, n, t.GetDisplayString(false, true, true))
 	})
 	defineNode(codePreferMixin, func(c *context, n *ast.WithClause) {
 		for _, mixin := range n.MixinTypes().Slice() {
@@ -130,11 +130,15 @@ func init() {
 			if list == nil {
 				return
 			}
+			count := 0
 			for _, n := range list.Parameters().Slice() {
 				if f := n.DeclaredFragment(); !n.IsNamed() && f != nil {
 					if e, ok := f.Element().(model.FormalParameterElement); ok && e.Type().IsDartCoreBool() {
-						c.report(codeAvoidPositionalBooleanParameters, n)
-						return
+						count++
+						if count == 2 {
+							c.report(codeAvoidPositionalBooleanParameters, n)
+							return
+						}
 					}
 				}
 			}
@@ -144,7 +148,20 @@ func init() {
 				check(c, n.FunctionExpression().Parameters())
 			}
 		})
-		on(r, func(c *context, n *ast.GenericFunctionType) { check(c, n.Parameters()) })
+		on(r, func(c *context, n *ast.GenericFunctionType) {
+			for p := n.Parent(); p != nil; p = p.Parent() {
+				if _, ok := p.(ast.FunctionBody); ok {
+					break
+				}
+				if m, ok := p.(*ast.MethodDeclaration); ok {
+					if augmented(m) || len(overriddenExecutables(m.DeclaredFragment())) != 0 {
+						return
+					}
+					break
+				}
+			}
+			check(c, n.Parameters())
+		})
 		on(r, func(c *context, n *ast.MethodDeclaration) {
 			if !augmented(n) && !n.IsSetter() && !n.IsOperator() && n.DeclaredFragment() != nil &&
 				!n.DeclaredFragment().Element().IsPrivate() && len(overriddenExecutables(n.DeclaredFragment())) == 0 {

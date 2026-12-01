@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_hasReceiver_topGetter_method",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.receiverMethodInvocation('m();')",
+   "expected": "ReceiverMethodInvocation\n  receiver: UnqualifiedNameExpression\n    name: c\n    resolution: GetterInvocationResolution\n      element: <testLibrary>::@getter::c\n      invokeType: C Function()\n      type: C\n    staticType: C\n  operator: .\n  name: m\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  resolution: ExecutableInvocationResolution\n    element: <testLibrary>::@class::C::@method::m\n    invokeType: void Function()\n    type: void\n  staticType: void\nV1: MethodInvocation\n  target: SimpleIdentifier\n    token: c\n    element: <testLibrary>::@getter::c\n    staticType: C\n  operator: .\n  methodName: SimpleIdentifier\n    token: m\n    element: <testLibrary>::@class::C::@method::m\n    staticType: void Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: void Function()\n  staticType: void\n"
+  }
+ ]
+}

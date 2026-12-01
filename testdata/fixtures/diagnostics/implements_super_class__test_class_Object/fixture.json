@@ -17,15 +17,6 @@
   "checkedFiles": [
    "lib/test.dart"
   ],
-  "expected": {
-   "lib/test.dart": [
-    {
-     "offset": 19,
-     "length": 6,
-     "code": "diag.implementsSuperClass",
-     "message": "'class Object' can't be used in both the 'extends' and 'implements' clauses."
-    }
-   ]
-  }
+  "expected": {}
  }
 }

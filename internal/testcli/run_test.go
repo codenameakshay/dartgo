@@ -10,6 +10,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/codenameakshay/dartgo/internal/formatcli"
 	"github.com/codenameakshay/dartgo/internal/testrunner"
 )
 
@@ -138,6 +139,9 @@ func fakeFlutterForSetup(t *testing.T, source string) *[][]string {
 			t.Fatal(err)
 		}
 	}
+	if err := os.WriteFile(filepath.Join(root, "bin/cache/dart-sdk/version"), []byte(formatcli.DartSDKVersion), 0o644); err != nil {
+		t.Fatal(err)
+	}
 	if err := os.MkdirAll(filepath.Join(root, "bin/cache/artifacts/engine/common/flutter_patched_sdk"), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -260,5 +264,50 @@ func TestUnsupportedTestConfigAndHooks(t *testing.T) {
 	os.WriteFile(filepath.Join(pkg, "hook", "build.dart"), nil, 0o644)
 	if got := nativeAssetHook([]packageEntry{{Name: "p", RootURI: pkg}}); got != "p" {
 		t.Fatalf("got %q", got)
+	}
+}
+
+func TestReporterEnvironmentHandsOff(t *testing.T) {
+	for _, reporter := range []string{"github", "direct", "unknown", ""} {
+		t.Run(reporter, func(t *testing.T) {
+			t.Setenv("DART_TEST_REPORTER", reporter)
+			if got := unsupportedTestConfig(t.TempDir()); got != "DART_TEST_REPORTER environment configuration" {
+				t.Fatalf("got %q", got)
+			}
+		})
+	}
+}
+
+func TestRunHandsOffUnsupportedSDKBeforePub(t *testing.T) {
+	for _, version := range []string{"", "3.13.7", "3.14.1", "3.15.0"} {
+		t.Run(version, func(t *testing.T) {
+			calls := fakeFlutterForSetup(t, "echo unexpected pub get; exit 99\n")
+			path := filepath.Join(os.Getenv("FLUTTER_ROOT"), "bin/cache/dart-sdk/version")
+			if err := os.WriteFile(path, []byte(version), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			if version == "" {
+				if err := os.Remove(path); err != nil {
+					t.Fatal(err)
+				}
+			}
+			inDir(t, t.TempDir())
+			if err := os.WriteFile("pubspec.yaml", []byte("name: x\n"), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile("smoke_test.dart", []byte("void main() {}\n"), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			var out, stderr bytes.Buffer
+			args := []string{"smoke_test.dart"}
+			code := Run(args, &out, &stderr)
+			want := "dartgo test: handing the run to flutter test: the Dart SDK is not " + formatcli.DartSDKVersion + "\n"
+			if code != 42 || out.Len() != 0 || stderr.String() != want || len(*calls) != 1 {
+				t.Fatalf("code %d, stdout %q, stderr %q, calls %v", code, out.String(), stderr.String(), *calls)
+			}
+			if got := (*calls)[0][1:]; !reflect.DeepEqual(got, []string{"test", "smoke_test.dart"}) {
+				t.Fatalf("arguments: %q", got)
+			}
+		})
 	}
 }

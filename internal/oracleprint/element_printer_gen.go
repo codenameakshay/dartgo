@@ -447,7 +447,11 @@ func (this *elementPrinterObj) _libraryImportPrefixElementToReferenceString(elem
 	} else {
 		fragmentStr = libraryStr + "::@fragment::" + this.self._toPosixUriStr(fragmentUriStr)
 	}
-	return fragmentStr + "::@prefix::" + element.LocalId()
+	kind := "@prefix"
+	if rtIs[DocImportPrefixElementImpl](element) {
+		kind = "@docImportPrefix"
+	}
+	return fragmentStr + "::" + kind + "::" + element.LocalId()
 }
 
 func (this *elementPrinterObj) _referenceToString(reference Reference) string {
@@ -478,7 +482,7 @@ func (this *elementPrinterObj) _toPosixUriStr(uriStr string) string {
 }
 
 func (this *elementPrinterObj) _typeStr(type_ DartType) string {
-	return type_.GetDisplayString(false, true)
+	return type_.GetDisplayString(false, false, true)
 }
 
 func (this *elementPrinterObj) _writeSubstitutedElement(element SubstitutedElementImpl) {

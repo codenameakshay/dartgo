@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.methodInvocation('foo(0)')",
-   "expected": "MethodInvocation\n  methodName: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@function::foo\n    staticType: U Function<T, U>(T)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: SubstitutedFormalParameterElementImpl\n          baseElement: <testLibrary>::@function::foo::@formalParameter::a\n          substitution: {T: int, U: bool}\n        staticType: int\n    rightParenthesis: )\n  staticInvokeType: bool Function(int)\n  staticType: bool\n  typeArgumentTypes\n    int\n    bool\n"
+   "query": "result.findNode.unqualifiedFunctionInvocation('foo(0)')",
+   "expected": "UnqualifiedFunctionInvocation\n  name: foo\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments2\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: SubstitutedFormalParameterElementImpl\n          baseElement: <testLibrary>::@function::foo::@formalParameter::a\n          substitution: {T: int, U: bool}\n        staticType: int\n    rightParenthesis: )\n  resolution: ExecutableInvocationResolution\n    element: <testLibrary>::@function::foo\n    invokeType: bool Function(int)\n    type: bool\n  staticType: bool\n  typeArgumentTypes\n    int\n    bool\nV1: MethodInvocation\n  methodName: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@function::foo\n    staticType: U Function<T, U>(T)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: SubstitutedFormalParameterElementImpl\n          baseElement: <testLibrary>::@function::foo::@formalParameter::a\n          substitution: {T: int, U: bool}\n        staticType: int\n    rightParenthesis: )\n  staticInvokeType: bool Function(int)\n  staticType: bool\n  typeArgumentTypes\n    int\n    bool\n"
   }
  ]
 }

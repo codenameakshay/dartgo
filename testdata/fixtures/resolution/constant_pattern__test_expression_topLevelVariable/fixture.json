@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleGuardedPattern.pattern",
-   "expected": "ConstantPattern\n  expression: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@getter::foo\n    staticType: int\n  matchedValueType: dynamic\n"
+   "expected": "ConstantPattern\n  expression2: UnqualifiedNameExpression\n    name: foo\n    resolution: GetterInvocationResolution\n      element: <testLibrary>::@getter::foo\n      invokeType: int Function()\n      type: int\n    staticType: int\n  expression(v1): SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@getter::foo\n    staticType: int\n  matchedValueType: dynamic\n"
   }
  ]
 }

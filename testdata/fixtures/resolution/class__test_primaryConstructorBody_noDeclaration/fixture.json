@@ -44,7 +44,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singlePrimaryConstructorBody",
-   "expected": "PrimaryConstructorBody\n  thisKeyword: this\n  colon: :\n  initializers\n    AssertInitializer\n      assertKeyword: assert\n      leftParenthesis: (\n      condition: SimpleIdentifier\n        token: x\n        element: <null>\n        staticType: InvalidType\n      rightParenthesis: )\n  body: BlockFunctionBody\n    block: Block\n      leftBracket: {\n      statements\n        ExpressionStatement\n          expression: SimpleIdentifier\n            token: y\n            element: <null>\n            staticType: InvalidType\n          semicolon: ;\n      rightBracket: }\n"
+   "expected": "PrimaryConstructorBody\n  thisKeyword: this\n  colon: :\n  initializers\n    AssertInitializer\n      assertKeyword: assert\n      leftParenthesis: (\n      condition2: UnqualifiedNameExpression\n        name: x\n        resolution: InvalidNamedReadResolution\n          recoveryElement: <null>\n        staticType: InvalidType\n      condition(v1): SimpleIdentifier\n        token: x\n        element: <null>\n        staticType: InvalidType\n      rightParenthesis: )\n  body: BlockFunctionBody\n    block: Block\n      leftBracket: {\n      statements\n        ExpressionStatement\n          expression2: UnqualifiedNameExpression\n            name: y\n            resolution: InvalidNamedReadResolution\n              recoveryElement: <null>\n            staticType: InvalidType\n          expression(v1): SimpleIdentifier\n            token: y\n            element: <null>\n            staticType: InvalidType\n          semicolon: ;\n      rightBracket: }\n"
   }
  ]
 }

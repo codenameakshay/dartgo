@@ -20,7 +20,8 @@ import (
 // DefaultPageWidth is the page width used when none is specified.
 const DefaultPageWidth = 80
 
-// LatestLanguageVersion is DartFormatter.latestLanguageVersion.
+// LatestLanguageVersion is DartFormatter.latestLanguageVersion. dart_style 3.1.14
+// still declares 3.13 here, even in Dart SDK 3.14.0.
 var LatestLanguageVersion = Version{3, 13}
 
 // latestShortStyleLanguageVersion is DartFormatter.latestShortStyleLanguageVersion.

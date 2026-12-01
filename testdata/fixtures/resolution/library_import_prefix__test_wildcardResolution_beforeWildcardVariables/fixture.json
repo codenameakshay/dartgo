@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/library_import_prefix_test.dart",
+ "class": "ImportPrefixResolutionTest",
+ "test": "test_wildcardResolution_beforeWildcardVariables",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.importPrefixedNameExpression('_.a;')",
+   "expected": "ImportPrefixedNameExpression\n  importPrefix: ImportPrefixReference\n    name: _\n    period: .\n    element: <testLibraryFragment>::@prefix::_\n  name: a\n  resolution: GetterInvocationResolution\n    element: package:test/a.dart::@getter::a\n    invokeType: int Function()\n    type: int\n  staticType: int\nV1: PrefixedIdentifier\n  prefix: SimpleIdentifier\n    token: _\n    element: <testLibraryFragment>::@prefix::_\n    staticType: null\n  period: .\n  identifier: SimpleIdentifier\n    token: a\n    element: package:test/a.dart::@getter::a\n    staticType: int\n  element: package:test/a.dart::@getter::a\n  staticType: int\n"
+  }
+ ]
+}

@@ -1,0 +1,50 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "AssignmentExpressionResolutionTest",
+ "test": "test_propertyAccess_parenthesized_recordField_ifNull",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 28,
+     "length": 1,
+     "code": "diag.undefinedSetter",
+     "message": "The setter 'x' isn't defined for the type '({int x})'."
+    },
+    {
+     "offset": 34,
+     "length": 2,
+     "code": "diag.deadCode",
+     "message": "Dead code."
+    },
+    {
+     "offset": 34,
+     "length": 1,
+     "code": "diag.deadNullAwareExpression",
+     "message": "The left operand can't be null, so the right operand is never executed."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.ifNullAssignment('x ??= 0')",
+   "expected": "IfNullAssignment\n  target: ReceiverPropertyAssignmentTarget\n    receiver: ParenthesizedExpression\n      leftParenthesis: (\n      expression2: UnqualifiedNameExpression\n        name: r\n        resolution: VariableReadResolution\n          element: <testLibrary>::@function::f::@formalParameter::r\n          type: ({int x})\n        staticType: ({int x})\n      rightParenthesis: )\n      staticType: ({int x})\n    operator: .\n    name: x\n    read: RecordFieldReadResolution\n      type: int\n    write: InvalidNamedWriteResolution\n      recoveryElement: <null>\n  operator: ??=\n  value: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  staticType: int\nV1: AssignmentExpression\n  leftHandSide: PropertyAccess\n    target: ParenthesizedExpression\n      leftParenthesis: (\n      expression: SimpleIdentifier\n        token: r\n        element: <testLibrary>::@function::f::@formalParameter::r\n        staticType: ({int x})\n      rightParenthesis: )\n      staticType: ({int x})\n    operator: .\n    propertyName: SimpleIdentifier\n      token: x\n      element: <null>\n      staticType: null\n    staticType: null\n  operator: ??=\n  rightHandSide: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  readElement: <null>\n  readType: int\n  writeElement: <null>\n  writeType: InvalidType\n  element: <null>\n  staticType: int\n"
+  }
+ ]
+}

@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleForElement",
-   "expected": "ForElement\n  awaitKeyword: await\n  forKeyword: for\n  leftParenthesis: (\n  forLoopParts: ForEachPartsWithDeclaration\n    loopVariable: DeclaredIdentifier\n      keyword: var\n      name: v\n      declaredFragment: isPublic v@58\n        element: hasImplicitType isPublic\n          type: int\n    inKeyword: in\n    iterable: SimpleIdentifier\n      token: values\n      element: <testLibrary>::@function::f::@formalParameter::values\n      staticType: Stream<int>\n  rightParenthesis: )\n  body: SimpleIdentifier\n    token: v\n    element: v@58\n    staticType: int\n"
+   "expected": "ForElement\n  awaitKeyword: await\n  forKeyword: for\n  leftParenthesis: (\n  forLoopParts: ForEachPartsWithDeclaration\n    loopVariable: DeclaredIdentifier\n      keyword: var\n      name: v\n      declaredFragment: isPublic v@58\n        element: hasImplicitType isPublic\n          type: int\n    inKeyword: in\n    iterable2: UnqualifiedNameExpression\n      name: values\n      resolution: VariableReadResolution\n        element: <testLibrary>::@function::f::@formalParameter::values\n        type: Stream<int>\n      staticType: Stream<int>\n    iterable(v1): SimpleIdentifier\n      token: values\n      element: <testLibrary>::@function::f::@formalParameter::values\n      staticType: Stream<int>\n  rightParenthesis: )\n  body2: UnqualifiedNameExpression\n    name: v\n    resolution: VariableReadResolution\n      element: v@58\n      type: int\n    staticType: int\n  body(v1): SimpleIdentifier\n    token: v\n    element: v@58\n    staticType: int\n"
   }
  ]
 }

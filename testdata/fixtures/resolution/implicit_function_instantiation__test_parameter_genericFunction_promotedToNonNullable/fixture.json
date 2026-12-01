@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/implicit_function_instantiation_test.dart",
+ "class": "ImplicitFunctionInstantiationResolutionTest",
+ "test": "test_parameter_genericFunction_promotedToNonNullable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleImplicitFunctionInstantiation",
+   "expected": "ImplicitFunctionInstantiation\n  operand: UnqualifiedNameExpression\n    name: value\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::value\n      type: T Function<T>(T)\n    staticType: T Function<T>(T)\n  staticType: int Function(int)\n  typeArgumentTypes\n    int\nV1: FunctionReference\n  function: SimpleIdentifier\n    token: value\n    element: <testLibrary>::@function::f::@formalParameter::value\n    staticType: T Function<T>(T)\n  staticType: int Function(int)\n  typeArgumentTypes\n    int\n"
+  }
+ ]
+}

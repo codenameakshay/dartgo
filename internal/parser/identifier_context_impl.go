@@ -780,7 +780,7 @@ func (this *LocalVariableDeclarationIdentifierContext) EnsureIdentifier(token *s
 		checkAsyncAwaitYieldAsIdentifier(identifier, parser)
 		return identifier
 	}
-	if identifier.IsA(scanner.TokenTypeSemicolon) || identifier.IsA(scanner.TokenTypeEq) || identifier.IsA(scanner.TokenTypeComma) || identifier.IsA(scanner.TokenTypeOpenCurlyBracket) || identifier.IsA(scanner.TokenTypeCloseCurlyBracket) || identifier.IsA(scanner.TokenTypeEof) || looksLikeStatementStart(identifier) || identifier.Kind() == scanner.STRING_TOKEN {
+	if identifier.IsA(scanner.TokenTypeSemicolon) || identifier.IsA(scanner.TokenTypeEq) || identifier.IsA(scanner.TokenTypeComma) || identifier.IsA(scanner.TokenTypeOpenCurlyBracket) || identifier.IsA(scanner.TokenTypeCloseCurlyBracket) || identifier.IsA(scanner.TokenTypeCloseParen) || identifier.IsA(scanner.TokenTypeEof) || looksLikeStatementStart(identifier) || identifier.Kind() == scanner.STRING_TOKEN {
 		identifier = parser.InsertSyntheticIdentifier(token, this, diag.ExpectedIdentifier.WithArguments(identifier), nil)
 	} else {
 		if !identifier.IsKeywordOrIdentifier() {

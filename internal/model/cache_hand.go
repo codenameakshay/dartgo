@@ -181,3 +181,31 @@ func (this *interfaceTypeImplObj) Mixins() []InterfaceType {
 		return rtConvSlice[InterfaceTypeImpl, InterfaceType](this.f_element.Mixins())
 	})
 }
+
+// Each Dart isolate has its own recursion counter. Go callers share a type
+// system, so concurrent operations must not consume each other's depth budget.
+func (this *typeSystemImplObj) EnterTypeOperation() bool {
+	id := goroutineID()
+	this.operationMu.Lock()
+	if this.operationDepth == nil {
+		this.operationDepth = make(map[uint64]int)
+	}
+	depth := this.operationDepth[id] + 1
+	this.operationDepth[id] = depth
+	this.operationMu.Unlock()
+	if depth > TypeSystemImpl__maxTypeOperationDepth {
+		panic(NewTypeOperationDepthLimitExceeded())
+	}
+	return depth == 1
+}
+
+func (this *typeSystemImplObj) ExitTypeOperation() {
+	id := goroutineID()
+	this.operationMu.Lock()
+	defer this.operationMu.Unlock()
+	if depth := this.operationDepth[id] - 1; depth > 0 {
+		this.operationDepth[id] = depth
+	} else {
+		delete(this.operationDepth, id)
+	}
+}

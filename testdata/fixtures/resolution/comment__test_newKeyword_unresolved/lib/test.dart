@@ -1,0 +1,2 @@
+/// [new Missing]
+void f() {}

@@ -1,0 +1,39 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/default_value_in_redirecting_factory_constructor_test.dart",
+ "class": "DefaultValueInRedirectingFactoryConstructorTest",
+ "test": "test_class_optionalNamed_multipleCompleteFragments",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 85,
+     "length": 7,
+     "code": "diag.constructorAlreadyComplete",
+     "message": "The augmentation can't provide a body, initializers, or initializing formal or super formal parameters because the constructor is already complete.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 40,
+       "length": 3,
+       "message": "The complete declaration is here."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

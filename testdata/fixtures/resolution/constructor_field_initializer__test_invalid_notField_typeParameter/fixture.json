@@ -32,7 +32,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleConstructorFieldInitializer",
-   "expected": "ConstructorFieldInitializer\n  fieldName: SimpleIdentifier\n    token: T\n    element: <null>\n    staticType: null\n  equals: =\n  expression: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@getter::a\n    staticType: int\n"
+   "expected": "ConstructorFieldInitializer\n  fieldName2: T\n  fieldName(v1): SimpleIdentifier\n    token: T\n    element: <null>\n    staticType: null\n  equals: =\n  expression2: UnqualifiedNameExpression\n    name: a\n    resolution: GetterInvocationResolution\n      element: <testLibrary>::@getter::a\n      invokeType: int Function()\n      type: int\n    staticType: int\n  expression(v1): SimpleIdentifier\n    token: a\n    element: <testLibrary>::@getter::a\n    staticType: int\n  fieldElement: <null>\n"
   }
  ]
 }

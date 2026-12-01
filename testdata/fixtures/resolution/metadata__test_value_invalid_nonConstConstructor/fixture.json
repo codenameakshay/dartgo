@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/metadata_test.dart",
+ "class": "MetadataResolutionTest",
+ "test": "test_value_invalid_nonConstConstructor",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 2,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 21,
+     "length": 3,
+     "code": "diag.constWithNonConst",
+     "message": "The constructor being called isn't a const constructor."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleAnnotation",
+   "expected": "Annotation\n  atSign: @\n  expression: ConstructorInvocation\n    constructorReference: ConstructorReference2\n      typeReference: ConstructorTypeReference\n        name: A\n        element: <testLibrary>::@class::A\n        type: A\n      element: <testLibrary>::@class::A::@constructor::new\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    staticType: A\n  name: SimpleIdentifier\n    token: A\n    element: <testLibrary>::@class::A\n    staticType: null\n  arguments: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  element: <testLibrary>::@class::A::@constructor::new\n"
+  }
+ ]
+}

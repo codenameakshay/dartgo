@@ -69,16 +69,29 @@ func (this *assignmentExpressionResolverObj) Resolve(node AssignmentExpressionIm
 	var leftResolution PropertyElementResolverResult = this.f__resolver.ResolveForWrite(hasRead, node.LeftHandSide().(ASTExpressionImpl))
 	var left ASTExpressionImpl = node.LeftHandSide().(ASTExpressionImpl)
 	var right ASTExpressionImpl = node.RightHandSide().(ASTExpressionImpl)
+	if !isAssignmentTarget(left) {
+		this.resolveInvalidExpressionAssignment(node, contextType)
+		return
+	}
 	var readElement Element = leftResolution.ReadElement2()
 	var writeElement Element = leftResolution.WriteElement2()
 	var writeElement2 Element = leftResolution.WriteElement2()
 	if hasRead {
+		if rtIs[PropertyAccessImpl](left) || rtIs[PrefixedIdentifierImpl](left) && !rtIs[PrefixElement](left.(PrefixedIdentifierImpl).Prefix().Element()) {
+			readElement = leftResolution.ReadElementRequested2()
+		}
 		this.f__resolver.SetReadElement(left, readElement, leftResolution.AtDynamicTarget())
 		{
 			var recordField RecordTypeFieldImpl = leftResolution.RecordField()
 			if recordField != nil {
 				node.SetReadType(recordField.Type().(TypeImpl))
 			}
+		}
+		if isIfNull && rtIs[ExtensionOverrideImpl](left) {
+			node.SetReadType(DynamicTypeImpl_instance)
+		}
+		if leftResolution.FunctionTypeCallType() != nil {
+			node.SetReadType(leftResolution.FunctionTypeCallType().(TypeImpl))
 		}
 		this.self._resolveOperator(node)
 	}
@@ -105,6 +118,13 @@ func (this *assignmentExpressionResolverObj) Resolve(node AssignmentExpressionIm
 		return nil
 	}()
 	this.self._resolveTypes(node, contextType, whyNotPromoted)
+	if index, ok := left.(IndexExpressionImpl); ok {
+		targetType := rtAsNil[TypeImpl](index.RealTarget().StaticType())
+		if rtIs[NeverType](targetType) && targetType.NullabilitySuffix() == NullabilitySuffix_none {
+			node.SetWriteType(nil)
+			recordStaticType(node, NeverTypeImpl_instance, this.f__resolver)
+		}
+	}
 	if flow != nil {
 		if rtIs[PromotableElementImpl](writeElement2) {
 			this.f__resolver.FlowAnalysis().StoreExpressionInfo(node, flow.Write(node, writeElement2.(PromotableElementImpl), NewSharedTypeView(ExpressionImplExtension_typeOrThrow(node)), func() ExpressionInfo {
@@ -202,7 +222,7 @@ func (this *assignmentExpressionResolverObj) _resolveOperator(node AssignmentExp
 	var methodName string = binaryOperatorType.Lexeme
 	var result ResolutionResult = this.f__typePropertyResolver.Resolve(operatorType != TokenType_EQ, true, methodName, operator, nil, operator, left, leftType)
 	node.SetElement(rtAsNil[InternalMethodElement](result.Getter2()))
-	if result.NeedsGetterError() {
+	if result.NeedsGetterError() && !(rtIs[MethodElement](node.ReadElement()) && rtIs[PrefixedIdentifierImpl](left)) {
 		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), UndefinedOperator.WithArguments()(methodName, leftType).At(operator))
 	}
 }
@@ -247,6 +267,20 @@ func (this *assignmentExpressionResolverObj) _resolveTypes(node AssignmentExpres
 		}
 	} else {
 		nodeType = assignedType
+	}
+	var receiver ASTExpressionImpl
+	var nullAware bool
+	switch left := node.LeftHandSide().(type) {
+	case IndexExpressionImpl:
+		receiver, nullAware = left.RealTarget(), left.IsNullAware()
+	case PropertyAccessImpl:
+		receiver, nullAware = left.RealTarget(), left.IsNullAware()
+	}
+	if receiver != nil {
+		type_ := receiver.StaticType()
+		if type_ == NeverTypeImpl_instance || (nullAware && type_ != nil && this.self._typeSystem().IsNull(type_)) {
+			nodeType = NeverTypeImpl_instance
+		}
 	}
 	recordStaticType(node, nodeType, this.f__resolver)
 	this.self._checkForInvalidAssignment(rtAsNil[TypeImpl](node.WriteType()), node.RightHandSide().(ASTExpressionImpl), assignedType, func() func() map[SharedTypeView]NonPromotionReason {
@@ -312,4 +346,34 @@ func (this *assignmentExpressionSharedObj) CheckFinalAlreadyAssigned(left ASTExp
 			}
 		}
 	}
+}
+
+// InvalidExpressionAssignmentTarget uses the expression's value for operator
+// inference, but projects invalid read/write resolutions onto the V1 assignment.
+func isAssignmentTarget(node ASTExpressionImpl) bool {
+	switch node.(type) {
+	case ASTSimpleIdentifierImpl, PrefixedIdentifierImpl, PropertyAccessImpl, IndexExpressionImpl, ExtensionOverrideImpl, SuperExpressionImpl, ThisExpressionImpl:
+		return true
+	}
+	return false
+}
+
+func (this *assignmentExpressionResolverObj) resolveInvalidExpressionAssignment(node AssignmentExpressionImpl, contextType TypeImpl) {
+	operator := node.Operator().Type
+	readType := ExpressionImplExtension_typeOrThrow(node.LeftHandSide())
+	node.SetReadType(readType)
+	node.SetWriteType(InvalidTypeImpl_instance)
+	if operator == TokenType_EQ {
+		node.SetReadType(nil)
+	} else if operator != TokenType_QUESTION_QUESTION_EQ {
+		defer node.SetReadType(InvalidTypeImpl_instance)
+	}
+	this.self._resolveOperator(node)
+	rhsContext := TypeImpl(InvalidTypeImpl_instance)
+	if operator != TokenType_EQ && operator != TokenType_QUESTION_QUESTION_EQ {
+		rhsContext = this.self._computeRhsContext(node, readType, operator, node.RightHandSide())
+	}
+	this.f__resolver.AnalyzeExpression(node.RightHandSide(), NewSharedTypeSchemaView(rhsContext), false, false, false)
+	this.f__resolver.PopRewrite()
+	this.self._resolveTypes(node, contextType, nil)
 }

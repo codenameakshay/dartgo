@@ -166,7 +166,7 @@ func (this *elementUsageDetectorObj[TagInfo]) CheckUsage(element Element, node A
 	}
 	var errorEntity SyntacticEntity = node
 	var parent ASTAstNode = node.Parent()
-	if rtIs[AssignmentExpression](parent) && rtEquals(parent.(AssignmentExpression).LeftHandSide(), node) {
+	if (rtIs[AssignmentExpression](parent) && rtEquals(parent.(AssignmentExpression).LeftHandSide(), node)) || rtIs[PrefixExpression](parent) || rtIs[PostfixExpression](parent) {
 		if rtIs[ASTSimpleIdentifier](node) {
 			errorEntity = node.(ASTSimpleIdentifier)
 		} else if rtIs[ASTPrefixedIdentifier](node) {
@@ -194,15 +194,13 @@ func (this *elementUsageDetectorObj[TagInfo]) CheckUsage(element Element, node A
 			}
 		}
 	}
+	v1ErrorEntity := errorEntity
+	if rtIs[PrefixExpression](parent) || rtIs[PostfixExpression](parent) {
+		v1ErrorEntity = node
+	}
+	errorEntity, usageKind := elementUsageRange(element, node, errorEntity)
 	var displayName string = element.DisplayName()
-	if rtIs[ConstructorElement](element) {
-		displayName = func() string {
-			if element.(ConstructorElement).Name() == nil {
-				return element.(ConstructorElement).DisplayName() + ".new"
-			}
-			return element.(ConstructorElement).DisplayName()
-		}()
-	} else if rtIs[LibraryElement](element) {
+	if rtIs[LibraryElement](element) {
 		displayName = rtStr(element.(LibraryElement).Uri())
 	} else if rtIs[MethodInvocation](node) && displayName == MethodElement_CALL_METHOD_NAME {
 		var invokeType InterfaceType = node.(MethodInvocation).StaticInvokeType().(InterfaceType)
@@ -210,7 +208,17 @@ func (this *elementUsageDetectorObj[TagInfo]) CheckUsage(element Element, node A
 		displayName = rtStr(invokeClass.Name()) + "." + element.DisplayName()
 	}
 	for _, reportThis := range givesNonNullResults {
-		reportThis.ElementUsageReporter().Report(errorEntity, displayName, reportThis.ElementUsageSet().GetTagInfo(element, elementMetadata), this.self._isLibraryInWorkspacePackage(element.Library()))
+		reporter := reportThis.ElementUsageReporter()
+		tag := reportThis.ElementUsageSet().GetTagInfo(element, elementMetadata)
+		samePackage := this.self._isLibraryInWorkspacePackage(element.Library())
+		if _, ok := reporter.(interface{ usesV1UsageRanges() }); ok {
+			// Lints still run on V1 and use its whole-node usage ranges.
+			reporter.Report(v1ErrorEntity, displayName, tag, samePackage)
+		} else if deprecated, ok := reporter.(*deprecatedElementUsageReporterObj); ok {
+			deprecated.reportUsage(errorEntity, displayName, tag, samePackage, usageKind)
+		} else {
+			reporter.Report(errorEntity, displayName, tag, samePackage)
+		}
 	}
 }
 

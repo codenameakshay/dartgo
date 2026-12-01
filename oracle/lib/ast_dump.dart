@@ -59,6 +59,7 @@ void walk(StringBuffer out, int depth, AstNode node, bool props) {
       }
     }
   }
+  // childEntities (not childEntities2) exposes the V1 syntax projection.
   for (final SyntacticEntity e in node.childEntities) {
     if (e is AstNode) {
       walk(out, depth + 1, e, props);

@@ -33,7 +33,6 @@ void writeProps(StringBuffer out, AstNode n) {
     _p(out, 'inConstantContext', '${n.inConstantContext}');
     _p(out, 'isAssignable', '${n.isAssignable}');
     _p(out, 'isCascaded', '${n.isCascaded}');
-    _p(out, 'isDotShorthand', '${n.isDotShorthand}');
     _p(out, 'isNullAware', '${n.isNullAware}');
     _p(out, 'isSynthetic', '${n.isSynthetic}');
     return;
@@ -213,21 +212,18 @@ void writeProps(StringBuffer out, AstNode n) {
     _p(out, 'inConstantContext', '${n.inConstantContext}');
     _p(out, 'isAssignable', '${n.isAssignable}');
     _p(out, 'isConst', '${n.isConst}');
-    _p(out, 'isDotShorthand', '${n.isDotShorthand}');
     _p(out, 'isSynthetic', '${n.isSynthetic}');
     return;
   }
   if (n is DotShorthandInvocationImpl) {
     _p(out, 'inConstantContext', '${n.inConstantContext}');
     _p(out, 'isAssignable', '${n.isAssignable}');
-    _p(out, 'isDotShorthand', '${n.isDotShorthand}');
     _p(out, 'isSynthetic', '${n.isSynthetic}');
     return;
   }
   if (n is DotShorthandPropertyAccessImpl) {
     _p(out, 'inConstantContext', '${n.inConstantContext}');
     _p(out, 'isAssignable', '${n.isAssignable}');
-    _p(out, 'isDotShorthand', '${n.isDotShorthand}');
     _p(out, 'isSynthetic', '${n.isSynthetic}');
     return;
   }
@@ -392,14 +388,12 @@ void writeProps(StringBuffer out, AstNode n) {
   if (n is FunctionExpressionInvocationImpl) {
     _p(out, 'inConstantContext', '${n.inConstantContext}');
     _p(out, 'isAssignable', '${n.isAssignable}');
-    _p(out, 'isDotShorthand', '${n.isDotShorthand}');
     _p(out, 'isSynthetic', '${n.isSynthetic}');
     return;
   }
   if (n is FunctionReferenceImpl) {
     _p(out, 'inConstantContext', '${n.inConstantContext}');
     _p(out, 'isAssignable', '${n.isAssignable}');
-    _p(out, 'isDotShorthand', '${n.isDotShorthand}');
     _p(out, 'isSynthetic', '${n.isSynthetic}');
     return;
   }
@@ -457,7 +451,6 @@ void writeProps(StringBuffer out, AstNode n) {
     _p(out, 'inConstantContext', '${n.inConstantContext}');
     _p(out, 'isAssignable', '${n.isAssignable}');
     _p(out, 'isCascaded', '${n.isCascaded}');
-    _p(out, 'isDotShorthand', '${n.isDotShorthand}');
     _p(out, 'isNullAware', '${n.isNullAware}');
     _p(out, 'isSynthetic', '${n.isSynthetic}');
     return;
@@ -554,7 +547,6 @@ void writeProps(StringBuffer out, AstNode n) {
     _p(out, 'inConstantContext', '${n.inConstantContext}');
     _p(out, 'isAssignable', '${n.isAssignable}');
     _p(out, 'isCascaded', '${n.isCascaded}');
-    _p(out, 'isDotShorthand', '${n.isDotShorthand}');
     _p(out, 'isNullAware', '${n.isNullAware}');
     _p(out, 'isSynthetic', '${n.isSynthetic}');
     return;
@@ -655,7 +647,6 @@ void writeProps(StringBuffer out, AstNode n) {
   if (n is PostfixExpressionImpl) {
     _p(out, 'inConstantContext', '${n.inConstantContext}');
     _p(out, 'isAssignable', '${n.isAssignable}');
-    _p(out, 'isDotShorthand', '${n.isDotShorthand}');
     _p(out, 'isSynthetic', '${n.isSynthetic}');
     return;
   }
@@ -676,6 +667,7 @@ void writeProps(StringBuffer out, AstNode n) {
     return;
   }
   if (n is PrimaryConstructorDeclarationImpl) {
+    _p(out, 'isComplete', '${n.isComplete}');
     _p(out, 'isSynthetic', '${n.isSynthetic}');
     _p(out, 'isTrivial', '${n.isTrivial}');
     return;
@@ -688,7 +680,6 @@ void writeProps(StringBuffer out, AstNode n) {
     _p(out, 'inConstantContext', '${n.inConstantContext}');
     _p(out, 'isAssignable', '${n.isAssignable}');
     _p(out, 'isCascaded', '${n.isCascaded}');
-    _p(out, 'isDotShorthand', '${n.isDotShorthand}');
     _p(out, 'isNullAware', '${n.isNullAware}');
     _p(out, 'isSynthetic', '${n.isSynthetic}');
     return;
@@ -731,6 +722,7 @@ void writeProps(StringBuffer out, AstNode n) {
   }
   if (n is RegularFormalParameterImpl) {
     _p(out, 'isConst', '${n.isConst}');
+    _p(out, 'isDeclaringFieldTypeInferred', '${n.isDeclaringFieldTypeInferred}');
     _p(out, 'isExplicitlyTyped', '${n.isExplicitlyTyped}');
     _p(out, 'isFinal', '${n.isFinal}');
     _p(out, 'isNamed', '${n.isNamed}');

@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.assignment('C = 0')",
-   "expected": "AssignmentExpression\n  leftHandSide: SimpleIdentifier\n    token: C\n    element: <null>\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: multiplyDefinedElement\n    package:test/a.dart::@class::C\n    package:test/b.dart::@class::C\n  writeType: InvalidType\n  element: <null>\n  staticType: int\n"
+   "query": "result.findNode.directAssignment('C = 0')",
+   "expected": "DirectAssignment\n  target: UnqualifiedNameAssignmentTarget\n    name: C\n    read: <null>\n    write: InvalidNamedWriteResolution\n      recoveryElement: multiplyDefinedElement\n        package:test/a.dart::@class::C\n        package:test/b.dart::@class::C\n  operator: =\n  value: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  staticType: int\nV1: AssignmentExpression\n  leftHandSide: SimpleIdentifier\n    token: C\n    element: <null>\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: multiplyDefinedElement\n    package:test/a.dart::@class::C\n    package:test/b.dart::@class::C\n  writeType: InvalidType\n  element: <null>\n  staticType: int\n"
   }
  ]
 }

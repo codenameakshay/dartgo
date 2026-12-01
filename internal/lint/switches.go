@@ -57,8 +57,17 @@ func checkExhaustiveCases(c *context, n *ast.SwitchStatement) {
 	if !ok {
 		return
 	}
-	e, ok := t.Element().(model.ClassElement)
-	if !ok || e.IsAbstract() {
+	e, ok := t.Element().(model.InterfaceElement)
+	if !ok {
+		return
+	}
+	switch e := e.(type) {
+	case model.ClassElement:
+		if e.IsAbstract() {
+			return
+		}
+	case model.ExtensionTypeElement:
+	default:
 		return
 	}
 	for _, ctor := range e.Constructors() {

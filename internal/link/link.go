@@ -174,6 +174,7 @@ func (this *linkerObj) buildOutlines() {
 	for _, library := range this.f_builderList {
 		library.ResolveConstructors()
 	}
+	computeRedirectingConstructorCycles(this)
 	resolveConstantInitializers(this)
 	for _, library := range this.f_builderList {
 		library.ResolveDefaultValues()
@@ -319,4 +320,50 @@ func (this *linkerObj) resolveTypes() {
 type _AdditionalExport struct {
 	exportedLibrary LibBuilder
 	entry           ExportEntry
+}
+
+// computeRedirectingConstructorCycles mirrors Linker._computeRedirectingConstructorCycles.
+func computeRedirectingConstructorCycles(linker *linkerObj) {
+	visited := map[ConstructorElementImpl]bool{}
+	for _, builder := range linker.f_builderList {
+		for _, child := range builder.Element().Children() {
+			element, ok := child.(InterfaceElementImpl)
+			if !ok {
+				continue
+			}
+			for _, c := range element.Constructors() {
+				constructor := c.(ConstructorElementImpl)
+				if visited[constructor] {
+					continue
+				}
+				if constructor.RedirectedConstructor() == nil {
+					visited[constructor] = true
+					continue
+				}
+				var path []ConstructorElementImpl
+				current := constructor
+				for current != nil && !visited[current] {
+					visited[current] = true
+					path = append(path, current)
+					next := current.RedirectedConstructor()
+					if next == nil {
+						current = nil
+					} else {
+						current = next.BaseElement().(ConstructorElementImpl)
+					}
+				}
+				if current != nil {
+					isInCycle := false
+					for _, member := range path {
+						if member == current {
+							isInCycle = true
+						}
+						if isInCycle {
+							member.SetIsInRedirectingConstructorCycle(true)
+						}
+					}
+				}
+			}
+		}
+	}
 }

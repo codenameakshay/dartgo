@@ -1,4 +1,4 @@
-//@dart=2.19
+// %before-language-feature: class-modifiers
 class A {
   String toString([String prefix = '']) => '${prefix}Hello';
 }

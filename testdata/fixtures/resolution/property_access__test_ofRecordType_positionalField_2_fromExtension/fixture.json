@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.propertyAccess(r'$3;')",
-   "expected": "PropertyAccess\n  target: SimpleIdentifier\n    token: r\n    element: <testLibrary>::@function::f::@formalParameter::r\n    staticType: (int, String)\n  operator: .\n  propertyName: SimpleIdentifier\n    token: $3\n    element: <testLibrary>::@extension::#0::@getter::$3\n    staticType: bool\n  staticType: bool\n"
+   "query": "result.findNode.receiverPropertyExtraction(r'$3;')",
+   "expected": "ReceiverPropertyExtraction\n  receiver: UnqualifiedNameExpression\n    name: r\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::r\n      type: (int, String)\n    staticType: (int, String)\n  operator: .\n  name: $3\n  resolution: GetterInvocationResolution\n    element: <testLibrary>::@extension::#0::@getter::$3\n    invokeType: bool Function()\n    type: bool\n  staticType: bool\nV1: PropertyAccess\n  target: SimpleIdentifier\n    token: r\n    element: <testLibrary>::@function::f::@formalParameter::r\n    staticType: (int, String)\n  operator: .\n  propertyName: SimpleIdentifier\n    token: $3\n    element: <testLibrary>::@extension::#0::@getter::$3\n    staticType: bool\n  staticType: bool\n"
   }
  ]
 }

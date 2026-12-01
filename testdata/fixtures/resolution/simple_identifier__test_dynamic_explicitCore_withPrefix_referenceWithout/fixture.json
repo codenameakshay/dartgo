@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.simple('dynamic;')",
-   "expected": "SimpleIdentifier\n  token: dynamic\n  element: <null>\n  staticType: InvalidType\n"
+   "query": "result.findNode.unqualifiedNameExpression('dynamic;')",
+   "expected": "UnqualifiedNameExpression\n  name: dynamic\n  resolution: InvalidNamedReadResolution\n    recoveryElement: <null>\n  staticType: InvalidType\nV1: SimpleIdentifier\n  token: dynamic\n  element: <null>\n  staticType: InvalidType\n"
   }
  ]
 }

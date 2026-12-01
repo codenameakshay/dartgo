@@ -21,6 +21,12 @@
   "expected": {
    "lib/b.dart": [
     {
+     "offset": 35,
+     "length": 2,
+     "code": "diag.mixinAugmentationHasOnClause",
+     "message": "Mixin augmentations can't have 'on' clauses."
+    },
+    {
      "offset": 38,
      "length": 1,
      "code": "diag.onRepeated",

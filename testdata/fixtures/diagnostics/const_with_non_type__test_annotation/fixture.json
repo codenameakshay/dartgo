@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/const_with_non_type_test.dart",
+ "class": "ConstWithNonTypeTest",
+ "test": "test_annotation",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 1,
+     "length": 10,
+     "code": "diag.constWithNonType",
+     "message": "The name 'Unresolved' isn't a class."
+    }
+   ]
+  }
+ }
+}

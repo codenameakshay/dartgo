@@ -32,12 +32,6 @@
        "message": "The corresponding setter is declared here."
       }
      ]
-    },
-    {
-     "offset": 105,
-     "length": 3,
-     "code": "diag.extensionTypeDeclaresInstanceField",
-     "message": "Extension types can't declare instance fields."
     }
    ]
   }

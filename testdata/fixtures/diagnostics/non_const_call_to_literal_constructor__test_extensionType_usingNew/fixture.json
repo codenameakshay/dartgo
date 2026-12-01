@@ -23,7 +23,7 @@
      "offset": 111,
      "length": 8,
      "code": "diag.nonConstCallToLiteralConstructor",
-     "message": "This instance creation must be 'const', because the E.zero constructor is marked as '@literal'."
+     "message": "This instance creation must be 'const', because 'E.zero' is marked as '@literal'."
     }
    ]
   }

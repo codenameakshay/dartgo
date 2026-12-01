@@ -21,7 +21,7 @@
    "lib/test.dart": [
     {
      "offset": 4,
-     "length": 13,
+     "length": 12,
      "code": "diag.docDirectiveMissingThreeArguments",
      "message": "The 'animation' directive is missing a 'width', a 'height', and a 'url' argument."
     }

@@ -77,7 +77,13 @@ func (this *variableDeclarationResolverObj) Resolve(node VariableDeclarationImpl
 		}
 		return element.Type().(TypeImpl)
 	}()
-	this.f__resolver.AnalyzeExpression(initializer, NewSharedTypeSchemaView(contextType), false, false, false)
+	bindsThis := false
+	if field, ok := element.(FieldElement); ok {
+		bindsThis = !field.IsStatic() && field.IsLate()
+	}
+	this.f__resolver.WithThisAccessibility(bindsThis || this.f__resolver.IsThisAccessible(), func() {
+		this.f__resolver.AnalyzeExpression(initializer, NewSharedTypeSchemaView(contextType), false, false, false)
+	})
 	initializer = this.f__resolver.PopRewrite()
 	var whyNotPromoted func() map[SharedTypeView]NonPromotionReason = func() func() map[SharedTypeView]NonPromotionReason {
 		if _t454 := this.f__resolver.FlowAnalysis().Flow(); _t454 != nil {

@@ -357,7 +357,7 @@ func (this *typeArgumentsVerifierObj) _checkForTypeArgumentNotMatchingBounds(nam
 		var typeArgumentsToString func(typeArguments []DartType) string
 		typeArgumentsToString = func(typeArguments []DartType) string {
 			return rtJoin(rtMapSeq(typeArguments, func(e DartType) string {
-				return e.GetDisplayString(false, true)
+				return e.GetDisplayString(false, false, true)
 			}), ", ")
 		}
 		_ = typeArgumentsToString
@@ -474,7 +474,7 @@ func (this *typeArgumentsVerifierObj) _checkTypeArgumentConst(typeAnnotation Typ
 						_ = _s342
 						if rtIs[TypeParameterType](_s342.Type()) {
 							var type_ TypeParameterType = _s342.Type().(TypeParameterType)
-							LiterateDiagnosticReporter_report(this.f__diagnosticReporter, diagnosticCode.WithArguments()(type_.GetDisplayString(false, true)).At(typeAnnotation))
+							LiterateDiagnosticReporter_report(this.f__diagnosticReporter, diagnosticCode.WithArguments()(type_.GetDisplayString(false, false, true)).At(typeAnnotation))
 						} else {
 							this.self._checkTypeArgumentConst(typeAnnotation, diagnosticCode)
 						}
@@ -488,7 +488,7 @@ func (this *typeArgumentsVerifierObj) _checkTypeArgumentConst(typeAnnotation Typ
 			if rtIs[TypeAnnotation](_s343) {
 				var type_ DartType = _s343.Type()
 				if rtIs[TypeParameterType](type_) {
-					LiterateDiagnosticReporter_report(this.f__diagnosticReporter, diagnosticCode.WithArguments()(type_.(TypeParameterType).GetDisplayString(false, true)).At(returnType))
+					LiterateDiagnosticReporter_report(this.f__diagnosticReporter, diagnosticCode.WithArguments()(type_.(TypeParameterType).GetDisplayString(false, false, true)).At(returnType))
 				} else {
 					this.self._checkTypeArgumentConst(returnType, diagnosticCode)
 				}
@@ -504,7 +504,7 @@ func (this *typeArgumentsVerifierObj) _checkTypeArgumentConst(typeAnnotation Typ
 				_ = _s344
 				if rtIs[TypeParameterType](_s344.Type()) {
 					var type_ TypeParameterType = _s344.Type().(TypeParameterType)
-					LiterateDiagnosticReporter_report(this.f__diagnosticReporter, diagnosticCode.WithArguments()(type_.GetDisplayString(false, true)).At(typeAnnotation))
+					LiterateDiagnosticReporter_report(this.f__diagnosticReporter, diagnosticCode.WithArguments()(type_.GetDisplayString(false, false, true)).At(typeAnnotation))
 				} else {
 					this.self._checkTypeArgumentConst(typeAnnotation, diagnosticCode)
 				}

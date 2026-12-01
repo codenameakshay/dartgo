@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_reference_test.dart",
+ "class": "FunctionReferenceResolutionTest",
+ "test": "test_instanceMethod_nullAware",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.functionInstantiation('c?.foo<int>')",
+   "expected": "FunctionInstantiation\n  operand: ReceiverPropertyExtraction\n    receiver: UnqualifiedNameExpression\n      name: c\n      resolution: VariableReadResolution\n        element: <testLibrary>::@function::f::@formalParameter::c\n        type: C?\n      staticType: C?\n    operator: ?.\n    name: foo\n    resolution: ExecutableTearOffResolution\n      element: <testLibrary>::@class::C::@method::foo\n      type: T Function<T>(T)\n    staticType: T Function<T>(T)\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  staticType: int Function(int)?\n  typeArgumentTypes\n    int\nV1: FunctionReference\n  function: PropertyAccess\n    target: SimpleIdentifier\n      token: c\n      element: <testLibrary>::@function::f::@formalParameter::c\n      staticType: C?\n    operator: ?.\n    propertyName: SimpleIdentifier\n      token: foo\n      element: <testLibrary>::@class::C::@method::foo\n      staticType: T Function<T>(T)\n    staticType: T Function<T>(T)\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  staticType: int Function(int)?\n  typeArgumentTypes\n    int\n"
+  }
+ ]
+}

@@ -1,7 +1,7 @@
 {
  "suite": "resolution",
  "source": "pkg/analyzer/test/src/dart/resolution/postfix_expression_test.dart",
- "class": "PostfixExpressionResolutionTest",
+ "class": "NullAssertionExpressionResolutionTest",
  "test": "test_nullCheck_indexExpression",
  "language": null,
  "experiments": [
@@ -22,13 +22,13 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.index('a[')",
-   "expected": "IndexExpression\n  target: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@function::f::@formalParameter::a\n    staticType: Map<String, int>\n  leftBracket: [\n  index: SimpleStringLiteral\n    literal: 'foo'\n  rightBracket: ]\n  element: SubstitutedMethodElementImpl\n    baseElement: dart:core::@class::Map::@method::[]\n    substitution: {K: String, V: int}\n  staticType: int?\n"
+   "query": "result.findNode.receiverIndexExpression('a[')",
+   "expected": "ReceiverIndexExpression\n  receiver: UnqualifiedNameExpression\n    name: a\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::a\n      type: Map<String, int>\n    staticType: Map<String, int>\n  leftBracket: [\n  index: SimpleStringLiteral\n    literal: 'foo'\n  rightBracket: ]\n  resolution: MethodIndexReadResolution\n    element: SubstitutedMethodElementImpl\n      baseElement: dart:core::@class::Map::@method::[]\n      substitution: {K: String, V: int}\n    invokeType: int? Function(Object?)\n    type: int?\n  staticType: int?\nV1: IndexExpression\n  target: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@function::f::@formalParameter::a\n    staticType: Map<String, int>\n  leftBracket: [\n  index: SimpleStringLiteral\n    literal: 'foo'\n  rightBracket: ]\n  element: SubstitutedMethodElementImpl\n    baseElement: dart:core::@class::Map::@method::[]\n    substitution: {K: String, V: int}\n  staticType: int?\n"
   },
   {
    "kind": "resolved",
-   "query": "result.findNode.postfix(']!')",
-   "expected": "PostfixExpression\n  operand: IndexExpression\n    target: SimpleIdentifier\n      token: a\n      element: <testLibrary>::@function::f::@formalParameter::a\n      staticType: Map<String, int>\n    leftBracket: [\n    index: SimpleStringLiteral\n      literal: 'foo'\n    rightBracket: ]\n    element: SubstitutedMethodElementImpl\n      baseElement: dart:core::@class::Map::@method::[]\n      substitution: {K: String, V: int}\n    staticType: int?\n  operator: !\n  element: <null>\n  staticType: int\n"
+   "query": "result.findNode.nullAssertion(']!')",
+   "expected": "NullAssertionExpression\n  operand: ReceiverIndexExpression\n    receiver: UnqualifiedNameExpression\n      name: a\n      resolution: VariableReadResolution\n        element: <testLibrary>::@function::f::@formalParameter::a\n        type: Map<String, int>\n      staticType: Map<String, int>\n    leftBracket: [\n    index: SimpleStringLiteral\n      literal: 'foo'\n    rightBracket: ]\n    resolution: MethodIndexReadResolution\n      element: SubstitutedMethodElementImpl\n        baseElement: dart:core::@class::Map::@method::[]\n        substitution: {K: String, V: int}\n      invokeType: int? Function(Object?)\n      type: int?\n    staticType: int?\n  operator: !\n  staticType: int\nV1: PostfixExpression\n  operand: IndexExpression\n    target: SimpleIdentifier\n      token: a\n      element: <testLibrary>::@function::f::@formalParameter::a\n      staticType: Map<String, int>\n    leftBracket: [\n    index: SimpleStringLiteral\n      literal: 'foo'\n    rightBracket: ]\n    element: SubstitutedMethodElementImpl\n      baseElement: dart:core::@class::Map::@method::[]\n      substitution: {K: String, V: int}\n    staticType: int?\n  operator: !\n  element: <null>\n  staticType: int\n"
   }
  ]
 }

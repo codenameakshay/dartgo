@@ -32,7 +32,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.conditionalExpression('b ?')",
-   "expected": "ConditionalExpression\n  condition: SimpleIdentifier\n    token: b\n    element: <testLibrary>::@function::f::@formalParameter::b\n    staticType: bool\n  question: ?\n  thenExpression: SimpleIdentifier\n    token: t\n    element: <testLibrary>::@function::f::@formalParameter::t\n    staticType: T & int\n  colon: :\n  elseExpression: NullLiteral\n    literal: null\n    staticType: Null\n  staticType: int?\n"
+   "expected": "ConditionalExpression\n  condition2: UnqualifiedNameExpression\n    name: b\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::b\n      type: bool\n    staticType: bool\n  condition(v1): SimpleIdentifier\n    token: b\n    element: <testLibrary>::@function::f::@formalParameter::b\n    staticType: bool\n  question: ?\n  thenExpression2: UnqualifiedNameExpression\n    name: t\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::t\n      type: T & int\n    staticType: T & int\n  thenExpression(v1): SimpleIdentifier\n    token: t\n    element: <testLibrary>::@function::f::@formalParameter::t\n    staticType: T & int\n  colon: :\n  elseExpression2: NullLiteral\n    literal: null\n    staticType: Null\n  staticType: int?\n"
   }
  ]
 }

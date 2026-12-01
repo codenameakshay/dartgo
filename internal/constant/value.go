@@ -738,7 +738,7 @@ func (this *dartObjectImplObj) ToSetValueRt() *rtHashSet[CDartObjectImpl] {
 }
 
 func (this *dartObjectImplObj) String() string {
-	return this.f_type.GetDisplayString(false, true) + " (" + rtStr(this.f_state) + ")"
+	return this.f_type.GetDisplayString(false, false, true) + " (" + rtStr(this.f_state) + ")"
 }
 
 func (this *dartObjectImplObj) ToStringValue() *string {
@@ -2237,16 +2237,19 @@ func NewInvalidConstant_forEntity(avoidReporting bool, entity SyntacticEntity, i
 }
 
 func NewInvalidConstant_genericError(isUnresolved bool, node ASTAstNode) CInvalidConstant {
-	var parent ASTAstNode = node.Parent()
-	var parent2 ASTAstNode = func() ASTAstNode {
-		if _t150 := parent; _t150 != nil {
-			return _t150.Parent()
-		}
-		return nil
-	}()
-	if rtIs[ArgumentList](parent) && rtIs[InstanceCreationExpression](parent2) && parent2.(InstanceCreationExpression).IsConst() {
-		return NewInvalidConstant_forEntity(false, node, false, isUnresolved, ConstWithNonConstantArgument)
+	parent := node.Parent()
+	if named, ok := parent.(NamedArgument); ok {
+		parent = named.Parent()
 	}
+	if arguments, ok := parent.(ArgumentList); ok {
+		if _, ok := arguments.Parent().(ASTAnnotation); ok {
+			return NewInvalidConstant_forEntity(false, node, false, isUnresolved, ConstWithNonConstantArgument)
+		}
+		if invocation, ok := arguments.Parent().(InstanceCreationExpression); ok && invocation.IsConst() {
+			return NewInvalidConstant_forEntity(false, node, false, isUnresolved, ConstWithNonConstantArgument)
+		}
+	}
+
 	return NewInvalidConstant_forEntity(false, node, false, isUnresolved, DiagInvalidConstant)
 }
 
@@ -3157,7 +3160,7 @@ func (this *typeStateObj) ConvertToString() StringState {
 		_ = _s157
 		if _s157 != nil {
 			var type_ TypeImpl = _s157
-			return NewStringState(rtPtr(type_.GetDisplayString(false, true)))
+			return NewStringState(rtPtr(type_.GetDisplayString(false, false, true)))
 		}
 	}
 	return StringState_UNKNOWN_VALUE
@@ -3190,7 +3193,7 @@ func (this *typeStateObj) String() string {
 	return func() string {
 		if _v158 := func() *string {
 			if _t159 := this.f_type; _t159 != nil {
-				return rtPtr(_t159.GetDisplayString(false, true))
+				return rtPtr(_t159.GetDisplayString(false, false, true))
 			}
 			return nil
 		}(); _v158 != nil {

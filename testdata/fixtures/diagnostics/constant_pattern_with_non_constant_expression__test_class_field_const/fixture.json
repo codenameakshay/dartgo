@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleGuardedPattern",
-   "expected": "GuardedPattern\n  pattern: ConstantPattern\n    expression: PrefixedIdentifier\n      prefix: SimpleIdentifier\n        token: A\n        element: <testLibrary>::@class::A\n        staticType: null\n      period: .\n      identifier: SimpleIdentifier\n        token: a\n        element: <testLibrary>::@class::A::@getter::a\n        staticType: int\n      element: <testLibrary>::@class::A::@getter::a\n      staticType: int\n    matchedValueType: dynamic\n"
+   "expected": "GuardedPattern\n  pattern: ConstantPattern\n    expression2: ReceiverPropertyExtraction\n      receiver: StaticQualifier\n        name: A\n        element: <testLibrary>::@class::A\n      operator: .\n      name: a\n      resolution: GetterInvocationResolution\n        element: <testLibrary>::@class::A::@getter::a\n        invokeType: int Function()\n        type: int\n      staticType: int\n    expression(v1): PrefixedIdentifier\n      prefix: SimpleIdentifier\n        token: A\n        element: <testLibrary>::@class::A\n        staticType: null\n      period: .\n      identifier: SimpleIdentifier\n        token: a\n        element: <testLibrary>::@class::A::@getter::a\n        staticType: int\n      element: <testLibrary>::@class::A::@getter::a\n      staticType: int\n    matchedValueType: dynamic\n"
   }
  ]
 }

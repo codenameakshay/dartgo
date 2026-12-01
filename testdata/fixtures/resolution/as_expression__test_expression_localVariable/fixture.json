@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleAsExpression",
-   "expected": "AsExpression\n  expression: SimpleIdentifier\n    token: v\n    element: v@17\n    staticType: num\n  asOperator: as\n  type: NamedType\n    name: int\n    element: dart:core::@class::int\n    type: int\n  staticType: int\n"
+   "expected": "AsExpression\n  expression2: UnqualifiedNameExpression\n    name: v\n    resolution: VariableReadResolution\n      element: v@17\n      type: num\n    staticType: num\n  expression(v1): SimpleIdentifier\n    token: v\n    element: v@17\n    staticType: num\n  asOperator: as\n  type: NamedType\n    name: int\n    element: dart:core::@class::int\n    type: int\n  staticType: int\n"
   }
  ]
 }

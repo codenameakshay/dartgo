@@ -52,3 +52,18 @@ func TestCyclesKeepDirectDependencyOrder(t *testing.T) {
 		t.Fatalf("direct dependencies are not in first-reference order: %+v", got)
 	}
 }
+
+func TestDocumentationImportsLoadSeparateCycles(t *testing.T) {
+	a, missing := lib("/a.dart"), lib("/missing.dart")
+	a.DocImports = []*DirectiveState{{Primary: DirURI{Kind: WithFile, File: missing}, Selected: -1}}
+	missing.Imports = []*DirectiveState{{Primary: DirURI{Kind: WithFile, File: a}, Selected: -1}}
+	g := &Graph{}
+	g.ComputeCycles([]*File{a})
+	g.ComputeDocumentationCycles()
+	if len(g.Cycles) != 2 || missing.Cycle() == nil {
+		t.Fatal("missing doc import library was not linked separately")
+	}
+	if a.Cycle() == missing.Cycle() || len(a.Cycle().Deps) != 0 {
+		t.Fatal("documentation imports must not create ordinary dependency edges")
+	}
+}

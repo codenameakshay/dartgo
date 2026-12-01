@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.singleDotShorthandPropertyAccess",
-   "expected": "DotShorthandPropertyAccess\n  period: .\n  propertyName: SimpleIdentifier\n    token: two\n    element: <testLibrary>::@enum::_Private::@getter::two\n    staticType: _Private\n  isDotShorthand: true\n  correspondingParameter: <null>\n  staticType: _Private\n"
+   "query": "result.findNode.singleDotShorthandNameExpression",
+   "expected": "DotShorthandNameExpression\n  period: .\n  name: two\n  shorthandContext: ValidDotShorthandContextResolution\n    contextType: _Private\n      alias: <testLibrary>::@typeAlias::Public\n    lookupType: _Private\n      alias: <testLibrary>::@typeAlias::Public\n  resolution: GetterInvocationResolution\n    element: <testLibrary>::@enum::_Private::@getter::two\n    invokeType: _Private Function()\n    type: _Private\n  correspondingParameter: <null>\n  staticType: _Private\nV1: DotShorthandPropertyAccess\n  period: .\n  propertyName: SimpleIdentifier\n    token: two\n    element: <testLibrary>::@enum::_Private::@getter::two\n    staticType: _Private\n  correspondingParameter: <null>\n  staticType: _Private\n"
   }
  ]
 }

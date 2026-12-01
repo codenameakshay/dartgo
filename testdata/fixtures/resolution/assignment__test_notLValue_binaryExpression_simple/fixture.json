@@ -1,0 +1,44 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "AssignmentExpressionResolutionTest",
+ "test": "test_notLValue_binaryExpression_simple",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 13,
+     "length": 5,
+     "code": "diag.missingAssignableSelector",
+     "message": "Missing selector such as '.identifier' or '[0]'."
+    },
+    {
+     "offset": 13,
+     "length": 5,
+     "code": "diag.illegalAssignmentToNonAssignable",
+     "message": "Illegal assignment to non-assignable expression."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleDirectAssignment",
+   "expected": "DirectAssignment\n  target: InvalidExpressionAssignmentTarget\n    expression: BinaryOperatorInvocation\n      leftOperand: IntegerLiteral\n        literal: 1\n        staticType: int\n      operator: +\n      rightOperand: IntegerLiteral\n        literal: 2\n        correspondingParameter: dart:core::@class::num::@method::+::@formalParameter::other\n        staticType: int\n      binaryOperator: add\n      element: dart:core::@class::num::@method::+\n      staticType: int\n    write: InvalidWriteResolution\n  operator: =\n  value: IntegerLiteral\n    literal: 3\n    correspondingParameter: <null>\n    staticType: int\n  staticType: int\nV1: AssignmentExpression\n  leftHandSide: BinaryExpression\n    leftOperand: IntegerLiteral\n      literal: 1\n      staticType: int\n    operator: +\n    rightOperand: IntegerLiteral\n      literal: 2\n      correspondingParameter: dart:core::@class::num::@method::+::@formalParameter::other\n      staticType: int\n    element: dart:core::@class::num::@method::+\n    staticInvokeType: num Function(num)\n    staticType: int\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 3\n    correspondingParameter: <null>\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <null>\n  writeType: InvalidType\n  element: <null>\n  staticType: int\n"
+  }
+ ]
+}

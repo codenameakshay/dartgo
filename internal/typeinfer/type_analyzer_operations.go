@@ -81,7 +81,6 @@ type TypeAnalyzerOperations[Variable comparable, TypeDeclarationType comparable,
 	LookupMemberTypeInternal(type_ SharedType, lookupName string) SharedType
 	DoubleType() SharedTypeView
 	DynamicType() SharedTypeView
-	ErrorType() SharedTypeView
 	IntType() SharedTypeView
 	NeverType() SharedTypeView
 	NullType() SharedTypeView
@@ -606,7 +605,7 @@ func (this *TypeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclar
 	if rtIs[SharedUnknownType](q) {
 		return true
 	}
-	if rtIs[SharedStructuralContextSchema](p) {
+	if rtIs[SharedStructuralContextType](p) {
 		return true
 	}
 	{
@@ -634,9 +633,9 @@ func (this *TypeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclar
 	if rtEquals(p, q) {
 		return true
 	}
-	if rtIs[SharedStructuralContextSchema](q) {
-		switch tsv := any(q.(SharedStructuralContextSchema)).(type) {
-		case SharedInvocationStructuralContextSchema:
+	if rtIs[SharedStructuralContextType](q) {
+		switch tsv := any(q.(SharedStructuralContextType)).(type) {
+		case SharedInvocationStructuralContextType:
 			_ = tsv
 			var returnType SharedType = tsv.ReturnType()
 			if !(rtIs[SharedFunctionType](p)) {
@@ -645,7 +644,7 @@ func (this *TypeConstraintGeneratorObj[Variable, TypeDeclarationType, TypeDeclar
 				var result bool = this.self.PerformSubtypeConstraintGenerationInternal(p.(SharedFunctionType).ReturnTypeShared(), returnType, astNodeForTesting, leftSchema)
 				return result
 			}
-		case SharedLookupStructuralContextSchema:
+		case SharedLookupStructuralContextType:
 			_ = tsv
 			var lookupName string = tsv.LookupName()
 			var lookupType SharedType = tsv.LookupType()

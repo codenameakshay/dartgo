@@ -20,10 +20,10 @@
   "expected": {
    "lib/test.dart": [
     {
-     "offset": 89,
-     "length": 6,
-     "code": "diag.dotShorthandUndefinedInvocation",
-     "message": "The static method or constructor 'member' isn't defined for the context type '_'."
+     "offset": 88,
+     "length": 9,
+     "code": "diag.dotShorthandMissingContext",
+     "message": "A dot shorthand can't be used where there is no context type."
     },
     {
      "offset": 96,
@@ -33,5 +33,12 @@
     }
    ]
   }
- }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleDotShorthandMethodInvocation",
+   "expected": "DotShorthandMethodInvocation\n  period: .\n  name: member\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  shorthandContext: InvalidDotShorthandContextResolution\n    contextType: null\n  resolution: InvalidInvocationResolution\n    type: InvalidType\n    recovery: <null>\n  staticType: InvalidType\nV1: DotShorthandInvocation\n  period: .\n  memberName: SimpleIdentifier\n    token: member\n    element: <null>\n    staticType: InvalidType\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: InvalidType\n  staticType: InvalidType\n"
+  }
+ ]
 }

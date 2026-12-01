@@ -1,0 +1,22 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/property_access_test.dart",
+ "class": "PropertyAccessResolutionTest",
+ "test": "test_propertyExtraction_stringLiteral_getter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleReceiverPropertyExtraction",
+   "expected": "ReceiverPropertyExtraction\n  receiver: SimpleStringLiteral\n    literal: 'foo'\n  operator: .\n  name: length\n  resolution: GetterInvocationResolution\n    element: dart:core::@class::String::@getter::length\n    invokeType: int Function()\n    type: int\n  staticType: int\nV1: PropertyAccess\n  target: SimpleStringLiteral\n    literal: 'foo'\n  operator: .\n  propertyName: SimpleIdentifier\n    token: length\n    element: dart:core::@class::String::@getter::length\n    staticType: int\n  staticType: int\n"
+  }
+ ]
+}

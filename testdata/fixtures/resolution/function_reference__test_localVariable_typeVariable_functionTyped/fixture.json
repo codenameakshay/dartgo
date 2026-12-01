@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.functionReference('foo<int>;')",
-   "expected": "FunctionReference\n  function: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@function::bar::@formalParameter::foo\n    staticType: T\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  staticType: void Function(int)\n  typeArgumentTypes\n    int\n"
+   "query": "result.findNode.functionInstantiation('foo<int>;')",
+   "expected": "FunctionInstantiation\n  operand: UnqualifiedNameExpression\n    name: foo\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::bar::@formalParameter::foo\n      type: T\n    staticType: T\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  staticType: void Function(int)\n  typeArgumentTypes\n    int\nV1: FunctionReference\n  function: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@function::bar::@formalParameter::foo\n    staticType: T\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  staticType: void Function(int)\n  typeArgumentTypes\n    int\n"
   }
  ]
 }

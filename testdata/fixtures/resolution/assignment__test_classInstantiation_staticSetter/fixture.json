@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "AssignmentExpressionResolutionTest",
+ "test": "test_classInstantiation_staticSetter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 61,
+     "length": 12,
+     "code": "diag.classInstantiationAccessToStaticMember",
+     "message": "The static member 'value' can't be accessed on a class instantiation."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleDirectAssignment",
+   "expected": "DirectAssignment\n  target: InvalidExpressionAssignmentTarget\n    expression: ConstructorTearOff\n      typeReference: ConstructorTypeReference\n        name: C\n        typeArguments: TypeArgumentList\n          leftBracket: <\n          arguments\n            NamedType\n              name: int\n              element: dart:core::@class::int\n              type: int\n          rightBracket: >\n        element: <testLibrary>::@class::C\n        type: C<int>\n      selector: ConstructorSelector\n        period: .\n        name2: value\n      element: <null>\n      staticType: InvalidType\n    write: InvalidWriteResolution\n  operator: =\n  value: IntegerLiteral\n    literal: 1\n    correspondingParameter: <null>\n    staticType: int\n  staticType: int\nV1: AssignmentExpression\n  leftHandSide: ConstructorReference\n    constructorName: ConstructorName\n      type: NamedType\n        name: C\n        typeArguments: TypeArgumentList\n          leftBracket: <\n          arguments\n            NamedType\n              name: int\n              element: dart:core::@class::int\n              type: int\n          rightBracket: >\n        element: <testLibrary>::@class::C\n        type: null\n      period: .\n      name: SimpleIdentifier\n        token: value\n        element: <null>\n        staticType: null\n      element: <null>\n    staticType: InvalidType\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 1\n    correspondingParameter: <null>\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <null>\n  writeType: InvalidType\n  element: <null>\n  staticType: int\n"
+  }
+ ]
+}

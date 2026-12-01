@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleGuardedPattern.pattern",
-   "expected": "ListPattern\n  leftBracket: [\n  elements\n    ConstantPattern\n      expression: IntegerLiteral\n        literal: 0\n        staticType: int\n      matchedValueType: Object?\n    ConstantPattern\n      expression: TypeLiteral\n        type: NamedType\n          name: int\n          element: dart:core::@class::int\n          type: int\n        staticType: Type\n      matchedValueType: Object?\n  rightBracket: ]\n  matchedValueType: Object?\n  requiredType: List<Object?>\n"
+   "expected": "ListPattern\n  leftBracket: [\n  elements\n    ConstantPattern\n      expression2: IntegerLiteral\n        literal: 0\n        staticType: int\n      matchedValueType: Object?\n    ConstantPattern\n      expression2: TypeLiteral\n        type: NamedType\n          name: int\n          element: dart:core::@class::int\n          type: int\n        staticType: Type\n      matchedValueType: Object?\n  rightBracket: ]\n  matchedValueType: Object?\n  requiredType: List<Object?>\n"
   }
  ]
 }

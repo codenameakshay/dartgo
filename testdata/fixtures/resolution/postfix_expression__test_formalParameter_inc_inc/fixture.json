@@ -1,7 +1,7 @@
 {
  "suite": "resolution",
  "source": "pkg/analyzer/test/src/dart/resolution/postfix_expression_test.dart",
- "class": "PostfixExpressionResolutionTest",
+ "class": "PostfixIncrementOrDecrementResolutionTest",
  "test": "test_formalParameter_inc_inc",
  "language": null,
  "experiments": [
@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.postfix('++;')",
-   "expected": "PostfixExpression\n  operand: PostfixExpression\n    operand: SimpleIdentifier\n      token: x\n      element: <testLibrary>::@function::f::@formalParameter::x\n      staticType: null\n    operator: ++\n    readElement: <testLibrary>::@function::f::@formalParameter::x\n    readType: int\n    writeElement: <testLibrary>::@function::f::@formalParameter::x\n    writeType: int\n    element: dart:core::@class::num::@method::+\n    staticType: int\n  operator: ++\n  readElement: <null>\n  readType: InvalidType\n  writeElement: <null>\n  writeType: InvalidType\n  element: <null>\n  staticType: InvalidType\n"
+   "query": "result.findNode.incrementOrDecrement('++;')",
+   "expected": "IncrementOrDecrementExpression\n  target: InvalidExpressionAssignmentTarget\n    expression: IncrementOrDecrementExpression\n      target: UnqualifiedNameAssignmentTarget\n        name: x\n        read: VariableReadResolution\n          element: <testLibrary>::@function::f::@formalParameter::x\n          type: int\n        write: VariableWriteResolution\n          element: <testLibrary>::@function::f::@formalParameter::x\n          acceptedType: int\n      operator: ++\n      operation: increment\n      position: postfix\n      element: dart:core::@class::num::@method::+\n      operatorResultType: int\n      staticType: int\n    read: InvalidReadResolution\n    write: InvalidWriteResolution\n  operator: ++\n  operation: increment\n  position: postfix\n  element: <null>\n  operatorResultType: InvalidType\n  staticType: InvalidType\nV1: PostfixExpression\n  operand: PostfixExpression\n    operand: SimpleIdentifier\n      token: x\n      element: <testLibrary>::@function::f::@formalParameter::x\n      staticType: null\n    operator: ++\n    readElement: <testLibrary>::@function::f::@formalParameter::x\n    readType: int\n    writeElement: <testLibrary>::@function::f::@formalParameter::x\n    writeType: int\n    element: dart:core::@class::num::@method::+\n    staticType: int\n  operator: ++\n  readElement: <null>\n  readType: InvalidType\n  writeElement: <null>\n  writeType: InvalidType\n  element: <null>\n  staticType: InvalidType\n"
   }
  ]
 }

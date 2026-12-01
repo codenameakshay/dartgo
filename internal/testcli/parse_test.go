@@ -24,7 +24,7 @@ func TestParseFlags(t *testing.T) {
 	}
 	want := Config{
 		Paths: []string{"test/a_test.dart", "test"}, Names: []string{"a.b", "c"}, PlainNames: []string{"x,y"},
-		Tags: "a || b", ExcludeTags: "golden", Jobs: 4, UpdateGoldens: true, FailFast: true, RunSkipped: true,
+		Tags: []string{"a || b"}, ExcludeTags: []string{"golden"}, Jobs: 4, UpdateGoldens: true, FailFast: true, RunSkipped: true,
 		Timeout: "2x", Seed: "7", Reporter: "json", FileReporter: "out/e.json", Defines: []string{"A=1", "B=2"},
 		Pub: false, TestAssets: false, Verbose: true,
 	}
@@ -36,14 +36,14 @@ func TestParseFlags(t *testing.T) {
 
 func TestParseDefaultsAndLongForms(t *testing.T) {
 	cfg, why := Parse([]string{"--concurrency=3", "--exclude-tags", "golden", "--no-fail-fast"}, t.TempDir())
-	if why != "" || cfg.Jobs != 3 || !cfg.Pub || !cfg.TestAssets || cfg.FailFast || cfg.ExcludeTags != "golden" {
+	if why != "" || cfg.Jobs != 3 || !cfg.Pub || !cfg.TestAssets || cfg.FailFast || !reflect.DeepEqual(cfg.ExcludeTags, []string{"golden"}) {
 		t.Fatalf("got %+v, %q", cfg, why)
 	}
 }
 
 func TestParseHandsOffWhatItCannotReproduce(t *testing.T) {
 	for _, args := range [][]string{
-		{"--coverage"}, {"--start-paused", "test/a_test.dart"}, {"--platform=chrome"}, {"--machine"},
+		{"--preset", "ci"}, {"-P", "ci"}, {"--no-deprecated-js-interop"}, {"--coverage"}, {"--start-paused", "test/a_test.dart"}, {"--platform=chrome"}, {"--machine"},
 		{"-d", "linux"}, {"--wasm"}, {"-h"}, {"--help"}, {"--flavor=x"}, {"--total-shards=2"},
 		{"-r", "failures-only"}, {"--reporter=nope"}, {"--file-reporter", "expanded:out.txt"}, {"--file-reporter=json:"},
 		{"-j", "0"}, {"-j", "x"}, {"--concurrency="}, {"--tags="}, {"--test-randomize-ordering-seed=x"},
@@ -91,7 +91,7 @@ func TestHandOffPreservesOptionValuesAndPaths(t *testing.T) {
 
 func TestFlutterArgumentSyntax(t *testing.T) {
 	cfg, why := Parse([]string{"--no-pub=true", "-t=slow", "-D=KEY=val"}, t.TempDir())
-	if why != "" || cfg.Pub || cfg.Tags != "=slow" || !reflect.DeepEqual(cfg.Defines, []string{"=KEY=val"}) {
+	if why != "" || cfg.Pub || !reflect.DeepEqual(cfg.Tags, []string{"=slow"}) || !reflect.DeepEqual(cfg.Defines, []string{"=KEY=val"}) {
 		t.Fatalf("got %+v, %q", cfg, why)
 	}
 	for _, args := range [][]string{
@@ -141,58 +141,57 @@ func TestDartDefineFromFile(t *testing.T) {
 
 func TestPubGetNeeded(t *testing.T) {
 	root := t.TempDir()
-	if !pubGetNeeded(root, "3.1.0") {
+	if !pubGetNeeded(root, "3.50.1") {
 		t.Fatal("missing package config must need pub get")
 	}
-	write := func(rel, body string, age int) {
-		p := filepath.Join(root, rel)
-		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
-			t.Fatal(err)
-		}
-		if err := os.WriteFile(p, []byte(body), 0o644); err != nil {
-			t.Fatal(err)
-		}
-		at := fileTime(age)
-		if err := os.Chtimes(p, at, at); err != nil {
-			t.Fatal(err)
-		}
+	if err := os.MkdirAll(filepath.Join(root, ".dart_tool"), 0755); err != nil {
+		t.Fatal(err)
 	}
-	write("pubspec.yaml", "name: x\n", -100)
-	write("pubspec.lock", "", -50)
-	write(".dart_tool/package_config.json", `{"generator":"pub","packages":[]}`, -50)
-	write(".dart_tool/version", "3.1.0", -50)
-	if pubGetNeeded(root, "3.1.0") {
-		t.Fatal("fresh lockfile and package config must skip pub get")
-	}
-	if !pubGetNeeded(root, "3.2.0") {
-		t.Fatal("a different Flutter version must run pub get")
-	}
-	write("pubspec.yaml", "name: x\n", 0)
-	if !pubGetNeeded(root, "3.1.0") {
-		t.Fatal("a pubspec newer than the lockfile must run pub get")
-	}
-	// Times within one millisecond are equal to dart:io, so flutter runs pub get.
-	write("pubspec.yaml", "name: x\n", -100)
-	base := fileTime(-50).Truncate(time.Millisecond)
-	for rel, at := range map[string]time.Time{"pubspec.yaml": base.Add(100 * time.Microsecond), "pubspec.lock": base.Add(900 * time.Microsecond), ".dart_tool/package_config.json": base.Add(900 * time.Microsecond)} {
-		if err := os.Chtimes(filepath.Join(root, rel), at, at); err != nil {
+	for path, content := range map[string]string{
+		".dart_tool/package_config.json": `{"generator":"pub","packages":[]}`,
+		".dart_tool/version":             "3.50.1",
+	} {
+		if err := os.WriteFile(filepath.Join(root, path), []byte(content), 0644); err != nil {
 			t.Fatal(err)
 		}
 	}
-	if !pubGetNeeded(root, "3.1.0") {
-		t.Fatal("a lockfile in the same millisecond as the pubspec must run pub get")
+	old := resolutionUpToDate
+	t.Cleanup(func() { resolutionUpToDate = old })
+	calls := 0
+	fresh := true
+	resolutionUpToDate = func(dir string) bool {
+		calls++
+		if dir != root {
+			t.Fatalf("resolution directory = %q", dir)
+		}
+		return fresh
 	}
-	write(".dart_tool/package_config.json", `{"generator":"melos","packages":[]}`, -200)
-	if pubGetNeeded(root, "3.1.0") {
-		t.Fatal("a package config from another generator must be left alone")
+	if pubGetNeeded(root, "3.50.1") || calls != 1 {
+		t.Fatal("must ask pub, not compare timestamps")
 	}
-	write(".dart_tool/package_config.json", `{"generator":"","packages":[]}`, -200)
-	if pubGetNeeded(root, "3.1.0") {
-		t.Fatal("an explicitly empty generator is still not pub")
+	fresh = false
+	if !pubGetNeeded(root, "3.50.1") {
+		t.Fatal("stale resolution must run pub get")
 	}
-	write(".dart_tool/package_config.json", `{"packages":[]}`, -200)
-	if !pubGetNeeded(root, "3.1.0") {
-		t.Fatal("an absent generator must not suppress pub get")
+	calls = 0
+	if !pubGetNeeded(root, "3.50.2") || calls != 0 {
+		t.Fatal("version mismatch must run pub get")
+	}
+	if err := os.WriteFile(filepath.Join(root, ".dart_tool/package_config.json"), []byte(`{"generator":"melos"}`), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if pubGetNeeded(root, "3.50.1") {
+		t.Fatal("third-party generator must be left alone")
+	}
+	// Flutter 3.50.1 ignores malformed workspace refs and uses the local config.
+	if err := os.MkdirAll(filepath.Join(root, ".dart_tool/pub"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, ".dart_tool/pub/workspace_ref.json"), []byte("{"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if pubGetNeeded(root, "3.50.1") {
+		t.Fatal("malformed ref must fall back to local config")
 	}
 }
 
@@ -200,15 +199,13 @@ func TestPubGetNeededOnInvalidCacheMetadata(t *testing.T) {
 	for _, tc := range []struct{ config, ref string }{
 		{`null`, ""},
 		{"{\"generator\":\"\xff\"}", ""},
-		{`{"generator":"melos","packages":[]}`, "{"},
-		{`{"generator":"melos","packages":[]}`, "{\"bad\":\"\xff\"}"},
 		{`{"generator":"melos","packages":[]}`, `{"workspaceRoot":""}`},
 	} {
 		root := t.TempDir()
 		for path, content := range map[string]string{
 			".dart_tool/package_config.json":    tc.config,
 			".dart_tool/pub/workspace_ref.json": tc.ref,
-			".dart_tool/version":                "3.47.8",
+			".dart_tool/version":                "3.50.1",
 			"pubspec.lock":                      "",
 			"pubspec.yaml":                      "name: x\n",
 		} {
@@ -229,7 +226,7 @@ func TestPubGetNeededOnInvalidCacheMetadata(t *testing.T) {
 				}
 			}
 		}
-		if !PubGetNeeded(root, "3.47.8") {
+		if !PubGetNeeded(root, "3.50.1") {
 			t.Errorf("cannot skip Flutter prep with config %q, ref %q", tc.config, tc.ref)
 		}
 	}
@@ -240,7 +237,7 @@ func TestPubGetNeededRequiresLockFileAndKnownFlutterVersion(t *testing.T) {
 		name, version string
 		lockDir       bool
 	}{
-		{"lock directory", "3.47.8", true},
+		{"lock directory", "3.50.1", true},
 		{"unknown Flutter version", "", false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
@@ -280,7 +277,11 @@ func TestPubGetNeededRequiresLockFileAndKnownFlutterVersion(t *testing.T) {
 
 func TestPubGetNeededWithAbsoluteWorkspaceReference(t *testing.T) {
 	root := t.TempDir()
-	config := filepath.Join(t.TempDir(), "package_config.json")
+	workspace := t.TempDir()
+	if err := os.Mkdir(filepath.Join(workspace, ".dart_tool"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	config := filepath.Join(workspace, ".dart_tool", "package_config.json")
 	if err := os.WriteFile(config, []byte(`{"generator":"melos","packages":[]}`), 0644); err != nil {
 		t.Fatal(err)
 	}
@@ -288,16 +289,16 @@ func TestPubGetNeededWithAbsoluteWorkspaceReference(t *testing.T) {
 	if err := os.MkdirAll(filepath.Dir(ref), 0755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(ref, []byte(`{"workspaceRoot":`+strconv.Quote(config)+`}`), 0644); err != nil {
+	if err := os.WriteFile(ref, []byte(`{"workspaceRoot":`+strconv.Quote(workspace)+`}`), 0644); err != nil {
 		t.Fatal(err)
 	}
-	if PubGetNeeded(root, "3.47.8") {
+	if PubGetNeeded(root, "3.50.1") {
 		t.Fatal("Flutter skips pub for the third-party workspace package config")
 	}
-	if err := os.WriteFile(ref, []byte(`{"WorkspaceRoot":`+strconv.Quote(config)+`}`), 0644); err != nil {
+	if err := os.WriteFile(ref, []byte(`{"WorkspaceRoot":`+strconv.Quote(workspace)+`}`), 0644); err != nil {
 		t.Fatal(err)
 	}
-	if !PubGetNeeded(root, "3.47.8") {
+	if !PubGetNeeded(root, "3.50.1") {
 		t.Fatal("Flutter ignores a workspace reference with the wrong key case")
 	}
 }
@@ -416,5 +417,46 @@ func TestParseGitHubWithJSONFileReporterAndSeed(t *testing.T) {
 	cfg, why := Parse([]string{"-r", "github", "--file-reporter=json:events.json", "--test-randomize-ordering-seed=7"}, t.TempDir())
 	if why != "" || cfg.Reporter != "github" || cfg.FileReporter != "events.json" || cfg.Seed != "7" {
 		t.Fatalf("got %+v, handoff %q", cfg, why)
+	}
+}
+
+func TestRepeatableTagSelectors(t *testing.T) {
+	cfg, why := Parse([]string{"-t", "a || b", "--tags=c", "-x", "golden", "--exclude-tags=slow"}, t.TempDir())
+	if why != "" || !reflect.DeepEqual(cfg.Tags, []string{"a || b", "c"}) ||
+		!reflect.DeepEqual(cfg.ExcludeTags, []string{"golden", "slow"}) {
+		t.Fatalf("got %+v, %q", cfg, why)
+	}
+}
+
+func TestPubResolutionUsesFlutterSDK(t *testing.T) {
+	// Resolved, as the code resolves the flutter binary (macOS temp dirs are symlinks).
+	sdk, _ := filepath.EvalSymlinks(t.TempDir())
+	flutter := filepath.Join(sdk, "bin", "flutter")
+	dart := filepath.Join(sdk, "bin", "cache", "dart-sdk", "bin", "dart")
+	for _, path := range []string{flutter, dart} {
+		if err := os.MkdirAll(filepath.Dir(path), 0755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(flutter, []byte("#!/bin/sh\n"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	root, _ := filepath.EvalSymlinks(t.TempDir())
+	script := "#!/bin/sh\n" +
+		"[ \"$FLUTTER_ROOT\" = " + strconv.Quote(sdk) + " ] || exit 1\n" +
+		"[ \"$PWD\" = " + strconv.Quote(root) + " ] || exit 1\n" +
+		"[ \"$*\" = " + strconv.Quote("pub --suppress-analytics --directory "+root+" check-resolution-up-to-date") + " ]\n"
+	if err := os.WriteFile(dart, []byte(script), 0755); err != nil {
+		t.Fatal(err)
+	}
+	t.Setenv("FLUTTER_ROOT", sdk)
+	if !resolutionUpToDate(root) {
+		t.Fatal("must use Flutter's Dart and pub resolution command")
+	}
+	if err := os.WriteFile(dart, []byte("#!/bin/sh\nexit 1\n"), 0755); err != nil {
+		t.Fatal(err)
+	}
+	if resolutionUpToDate(root) {
+		t.Fatal("failed resolution check must require pub get")
 	}
 }

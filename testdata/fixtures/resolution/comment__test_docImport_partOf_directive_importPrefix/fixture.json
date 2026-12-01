@@ -1,0 +1,30 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/comment_test.dart",
+ "class": "CommentResolutionTest",
+ "test": "test_docImport_partOf_directive_importPrefix",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/part.dart",
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "results[part]!.findNode.comment('@docImport')",
+   "expected": "Comment\n  tokens\n    /// @docImport 'a.dart' as p;\n  docImports\n    DocImport\n      offset: 4\n      import: ImportDirective\n        importKeyword: import\n        uri: SimpleStringLiteral\n          literal: 'a.dart'\n        asKeyword: as\n        prefixName: p\n        semicolon: ;\n        prefix: SimpleIdentifier\n          token: p\n          element: <testLibrary>::@fragment::package:test/part.dart::@docImportPrefix::p\n          staticType: null\n        libraryImport: LibraryImport\n          uri: DirectiveUriWithLibrary\n            uri: package:test/a.dart\n"
+  }
+ ]
+}

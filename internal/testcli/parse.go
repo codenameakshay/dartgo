@@ -22,8 +22,8 @@ type Config struct {
 	Paths          []string
 	Names          []string
 	PlainNames     []string
-	Tags           string
-	ExcludeTags    string
+	Tags           []string
+	ExcludeTags    []string
 	Jobs           int
 	UpdateGoldens  bool
 	FailFast       bool
@@ -69,8 +69,8 @@ type option struct {
 var options = []option{
 	{"name", 0, multiOpt},
 	{"plain-name", 0, multiOpt},
-	{"tags", 't', valueOpt},
-	{"exclude-tags", 'x', valueOpt},
+	{"tags", 't', multiOpt},
+	{"exclude-tags", 'x', multiOpt},
 	{"concurrency", 'j', valueOpt},
 	{"reporter", 'r', valueOpt},
 	{"file-reporter", 0, valueOpt},
@@ -231,8 +231,8 @@ func Parse(args []string, cwd string) (cfg Config, handoff string) {
 			return cfg, fmt.Sprintf("empty --%s", name)
 		}
 	}
-	cfg.Tags, _ = last("tags")
-	cfg.ExcludeTags, _ = last("exclude-tags")
+	cfg.Tags = values["tags"]
+	cfg.ExcludeTags = values["exclude-tags"]
 	cfg.Timeout, _ = last("timeout")
 	if v, ok := last("concurrency"); ok {
 		n, err := strconv.Atoi(v)

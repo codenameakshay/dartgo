@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.assignment('foo = 0')",
-   "expected": "AssignmentExpression\n  leftHandSide: SimpleIdentifier\n    token: foo\n    element: <null>\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <testLibrary>::@extension::E2::@getter::foo\n  writeType: InvalidType\n  element: <null>\n  staticType: int\n"
+   "query": "result.findNode.directAssignment('foo = 0')",
+   "expected": "DirectAssignment\n  target: UnqualifiedNameAssignmentTarget\n    name: foo\n    read: <null>\n    write: InvalidNamedWriteResolution\n      recoveryElement: <testLibrary>::@extension::E2::@getter::foo\n  operator: =\n  value: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  staticType: int\nV1: AssignmentExpression\n  leftHandSide: SimpleIdentifier\n    token: foo\n    element: <null>\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <testLibrary>::@extension::E2::@getter::foo\n  writeType: InvalidType\n  element: <null>\n  staticType: int\n"
   }
  ]
 }

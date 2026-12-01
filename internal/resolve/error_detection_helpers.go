@@ -235,7 +235,7 @@ func (this *nonAssignabilityReporterForArgumentObj) CreateDiagnostic(actualStati
 				if !rtAny(namedFields, func(element RecordTypeNamedFieldImpl) bool {
 					return element.Name() == field.Name() && field.Type().(TypeImpl) == element.Type().(TypeImpl)
 				}) {
-					additionalInfo = append(additionalInfo, "Unexpected named argument `"+field.Name()+"` with type `"+field.Type().(TypeImpl).GetDisplayString(false, true)+"`.")
+					additionalInfo = append(additionalInfo, "Unexpected named argument `"+field.Name()+"` with type `"+field.Type().(TypeImpl).GetDisplayString(false, false, true)+"`.")
 				}
 			}
 		}

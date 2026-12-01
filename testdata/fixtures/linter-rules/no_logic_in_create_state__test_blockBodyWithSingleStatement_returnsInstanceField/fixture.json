@@ -21,7 +21,7 @@
   "expected": {
    "lib/test.dart": [
     {
-     "offset": 161,
+     "offset": 159,
      "length": 8,
      "code": "lint.no_logic_in_create_state"
     }

@@ -17,27 +17,6 @@
   "checkedFiles": [
    "lib/test.dart"
   ],
-  "expected": {
-   "lib/test.dart": [
-    {
-     "offset": 33,
-     "length": 1,
-     "code": "diag.implementsRepeated",
-     "message": "'A' can only be implemented once."
-    },
-    {
-     "offset": 36,
-     "length": 1,
-     "code": "diag.implementsRepeated",
-     "message": "'A' can only be implemented once."
-    },
-    {
-     "offset": 39,
-     "length": 1,
-     "code": "diag.implementsRepeated",
-     "message": "'A' can only be implemented once."
-    }
-   ]
-  }
+  "expected": {}
  }
 }

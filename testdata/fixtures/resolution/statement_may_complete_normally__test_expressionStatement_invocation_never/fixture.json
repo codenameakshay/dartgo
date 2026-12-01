@@ -1,0 +1,32 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/statement_may_complete_normally_test.dart",
+ "class": "StatementMayCompleteNormallyTest",
+ "test": "test_expressionStatement_invocation_never",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "printerConfig": {
+  "nodeTextConfiguration.withMayCompleteNormally": true
+ },
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleExpressionStatement",
+   "expected": "ExpressionStatement\n  expression2: UnqualifiedFunctionInvocation\n    name: g\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    resolution: ExecutableInvocationResolution\n      element: <testLibrary>::@function::g\n      invokeType: Never Function()\n      type: Never\n    staticType: Never\n  expression(v1): MethodInvocation\n    methodName: SimpleIdentifier\n      token: g\n      element: <testLibrary>::@function::g\n      staticType: Never Function()\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    staticInvokeType: Never Function()\n    staticType: Never\n  semicolon: ;\n  mayCompleteNormally: false\n"
+  }
+ ]
+}

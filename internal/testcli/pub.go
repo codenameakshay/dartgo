@@ -5,30 +5,32 @@ import (
 	"encoding/json"
 	"io"
 	"os"
+	"os/exec"
 	"path/filepath"
-	"time"
 	"unicode/utf8"
 )
 
 // pubGetNeeded mirrors flutter's pub.get(checkUpToDate: true): pub get is
-// skipped only when the package config and lockfile are newer than the
-// pubspec and the last pub run used this Flutter version.
+// skipped for pub configurations only when the Flutter version matches and
+// Dart pub confirms the resolution is current (including workspace members).
 func pubGetNeeded(root, frameworkVersion string) bool {
 	dartTool := filepath.Join(root, ".dart_tool")
 	config := filepath.Join(dartTool, "package_config.json")
 	refDir := filepath.Join(dartTool, "pub")
+	// A malformed workspace_ref.json falls back to .dart_tool/package_config.json
+	// instead of forcing pub get, as flutter_tools 3.50.1 does (dart/pub.dart,
+	// "The workspace_ref.json file was malformed").
 	if b, err := os.ReadFile(filepath.Join(refDir, "workspace_ref.json")); err == nil {
 		var ref map[string]json.RawMessage
 		var workspaceRoot *string
-		if !utf8.Valid(b) || !json.Valid(b) {
-			return true
-		}
-		if json.Unmarshal(b, &ref) == nil &&
+
+		if utf8.Valid(b) && json.Unmarshal(b, &ref) == nil &&
 			json.Unmarshal(ref["workspaceRoot"], &workspaceRoot) == nil && workspaceRoot != nil {
 			config = *workspaceRoot
 			if !filepath.IsAbs(config) {
 				config = filepath.Join(refDir, config)
 			}
+			config = filepath.Join(config, ".dart_tool", "package_config.json")
 		}
 	} else if !os.IsNotExist(err) {
 		return true
@@ -53,15 +55,8 @@ func pubGetNeeded(root, frameworkVersion string) bool {
 	}
 	workspaceRoot := filepath.Dir(filepath.Dir(config))
 	version, verr := os.ReadFile(filepath.Join(workspaceRoot, ".dart_tool", "version"))
-	lock, lerr := os.Stat(filepath.Join(workspaceRoot, "pubspec.lock"))
-	pubspec, perr := os.Stat(filepath.Join(root, "pubspec.yaml"))
-	// dart:io reports modification times in whole milliseconds.
-	ms := func(fi os.FileInfo) time.Time { return fi.ModTime().Truncate(time.Millisecond) }
-	if frameworkVersion != "" && lerr == nil && lock.Mode().IsRegular() && perr == nil && verr == nil &&
-		ms(pubspec).Before(ms(lock)) &&
-		ms(pubspec).Before(ms(cst)) &&
-		string(version) == frameworkVersion {
-		return false
+	if frameworkVersion != "" && verr == nil && string(version) == frameworkVersion {
+		return !resolutionUpToDate(root)
 	}
 	return true
 }
@@ -71,4 +66,21 @@ func pubGet(ctx context.Context, flutter, root string, stdout, stderr io.Writer)
 	cmd.Dir = root
 	cmd.Stdout, cmd.Stderr = stdout, stderr
 	return runPrep(cmd)
+}
+
+// Use the same SDK and private pub command as flutter_tools, rather than
+// approximating pub's workspace and content-hash freshness checks with mtimes.
+// resolutionUpToDate runs `dart pub check-resolution-up-to-date`, as flutter_tools
+// 3.50.1's _checkResolutionUpToDate does, with no timeout there either.
+var resolutionUpToDate = func(root string) bool {
+	bin, err := filepath.EvalSymlinks(flutterBinary())
+	if err != nil {
+		return false
+	}
+	sdk := filepath.Dir(filepath.Dir(bin))
+	cmd := exec.Command(filepath.Join(sdk, "bin", "cache", "dart-sdk", "bin", "dart"),
+		"pub", "--suppress-analytics", "--directory", root, "check-resolution-up-to-date")
+	cmd.Dir = root
+	cmd.Env = append(os.Environ(), "FLUTTER_ROOT="+sdk)
+	return cmd.Run() == nil
 }

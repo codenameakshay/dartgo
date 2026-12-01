@@ -1,0 +1,44 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/dot_shorthand_property_access_test.dart",
+ "class": "DotShorthandPropertyAccessResolutionTest",
+ "test": "test_tearOff_constructor_typeArguments",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 18,
+     "length": 9,
+     "code": "diag.invalidAssignment",
+     "message": "A value of type 'C Function()' can't be assigned to a variable of type 'C'."
+    },
+    {
+     "offset": 22,
+     "length": 5,
+     "code": "diag.wrongNumberOfTypeArgumentsFunction",
+     "message": "The type of this function is 'C Function()', which has 0 type parameters, but 1 type arguments were given."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleFunctionInstantiation",
+   "expected": "FunctionInstantiation\n  operand: DotShorthandNameExpression\n    period: .\n    name: new\n    shorthandContext: ValidDotShorthandContextResolution\n      contextType: C\n      lookupType: C\n    resolution: ExecutableTearOffResolution\n      element: <testLibrary>::@class::C::@constructor::new\n      type: C Function()\n    staticType: C Function()\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  staticType: C Function()\nV1: FunctionReference\n  function: DotShorthandPropertyAccess\n    period: .\n    propertyName: SimpleIdentifier\n      token: new\n      element: <testLibrary>::@class::C::@constructor::new\n      staticType: C Function()\n    staticType: C Function()\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  staticType: C Function()\n"
+  }
+ ]
+}

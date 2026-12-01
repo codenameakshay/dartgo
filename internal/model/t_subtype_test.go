@@ -122,6 +122,7 @@ type SubtypeTest interface {
 	Test_futureOr_28() any
 	Test_futureOr_29() any
 	Test_futureOr_30() any
+	Test_futureOr_31_typeParameter_recursiveBound() any
 	Test_interfaceType_01() any
 	Test_interfaceType_02() any
 	Test_interfaceType_03() any
@@ -340,7 +341,7 @@ func NewSubtypeTest() SubtypeTest {
 }
 
 func init() {
-	RegisterSuite("subtype_test", "SubtypeTest", func() AbstractTypeSystemTest { return NewSubtypeTest() }, map[string]string{"test_typeParameter_44": "failing"})
+	RegisterSuite("subtype_test", "SubtypeTest", func() AbstractTypeSystemTest { return NewSubtypeTest() }, map[string]string{})
 }
 
 func (this *subtypeTestObj) IsNotSubtype(T0 TypeImpl, T1 TypeImpl) {
@@ -986,6 +987,17 @@ func (this *subtypeTestObj) Test_futureOr_29() any {
 
 func (this *subtypeTestObj) Test_futureOr_30() any {
 	this.self.IsSubtype2("FutureOr<Object>", "FutureOr<FutureOr<Object>>")
+	return nil
+}
+
+func (this *subtypeTestObj) Test_futureOr_31_typeParameter_recursiveBound() any {
+	this.self.WithTypeParameterScope("X extends FutureOr<X>, Y extends FutureOr<Y>", func(scope TypeParsingScope) any {
+		var X TypeImpl = scope.ParseType("X").(TypeImpl)
+		var Y TypeImpl = scope.ParseType("Y").(TypeImpl)
+		this.self.IsNotSubtype(X, Y)
+		this.self.IsNotSubtype(Y, X)
+		return nil
+	}, nil, []TypeParameterElementImpl{})
 	return nil
 }
 

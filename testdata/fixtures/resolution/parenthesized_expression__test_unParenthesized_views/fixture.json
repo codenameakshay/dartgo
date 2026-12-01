@@ -1,0 +1,15 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/parenthesized_expression_test.dart",
+ "class": "ParenthesizedExpressionResolutionTest",
+ "test": "test_unParenthesized_views",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 2
+}

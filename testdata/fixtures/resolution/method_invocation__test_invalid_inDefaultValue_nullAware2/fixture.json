@@ -37,8 +37,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.methodInvocation('?.foo()')",
-   "expected": "MethodInvocation\n  target: SimpleIdentifier\n    token: b\n    element: <null>\n    staticType: InvalidType\n  operator: ?.\n  methodName: SimpleIdentifier\n    token: foo\n    element: <null>\n    staticType: InvalidType\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: InvalidType\n  staticType: InvalidType\n"
+   "query": "result.findNode.receiverMethodInvocation('?.foo()')",
+   "expected": "ReceiverMethodInvocation\n  receiver: UnqualifiedNameExpression\n    name: b\n    resolution: InvalidNamedReadResolution\n      recoveryElement: <null>\n    staticType: InvalidType\n  operator: ?.\n  name: foo\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  resolution: InvalidInvocationResolution\n    type: InvalidType\n    recovery: <null>\n  staticType: InvalidType\nV1: MethodInvocation\n  target: SimpleIdentifier\n    token: b\n    element: <null>\n    staticType: InvalidType\n  operator: ?.\n  methodName: SimpleIdentifier\n    token: foo\n    element: <null>\n    staticType: InvalidType\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: InvalidType\n  staticType: InvalidType\n"
   }
  ]
 }

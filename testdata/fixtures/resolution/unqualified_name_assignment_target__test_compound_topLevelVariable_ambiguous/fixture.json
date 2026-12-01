@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/unqualified_name_assignment_target_test.dart",
+ "class": "UnqualifiedNameAssignmentTargetResolutionTest",
+ "test": "test_compound_topLevelVariable_ambiguous",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 48,
+     "length": 3,
+     "code": "diag.ambiguousImport",
+     "message": "The setter 'foo' is defined in the libraries 'package:test/a.dart' and 'package:test/b.dart'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.compoundAssignment('foo += 1')",
+   "expected": "CompoundAssignment\n  target: UnqualifiedNameAssignmentTarget\n    name: foo\n    read: InvalidNamedReadResolution\n      recoveryElement: multiplyDefinedElement\n        package:test/a.dart::@getter::foo\n        package:test/b.dart::@getter::foo\n    write: InvalidNamedWriteResolution\n      recoveryElement: multiplyDefinedElement\n        package:test/a.dart::@setter::foo\n        package:test/b.dart::@setter::foo\n  operator: +=\n  value: IntegerLiteral\n    literal: 1\n    correspondingParameter: <null>\n    staticType: int\n  binaryOperator: add\n  element: <null>\n  operatorResultType: InvalidType\n  staticType: InvalidType\nV1: AssignmentExpression\n  leftHandSide: SimpleIdentifier\n    token: foo\n    element: <null>\n    staticType: null\n  operator: +=\n  rightHandSide: IntegerLiteral\n    literal: 1\n    correspondingParameter: <null>\n    staticType: int\n  readElement: multiplyDefinedElement\n    package:test/a.dart::@getter::foo\n    package:test/b.dart::@getter::foo\n  readType: InvalidType\n  writeElement: multiplyDefinedElement\n    package:test/a.dart::@setter::foo\n    package:test/b.dart::@setter::foo\n  writeType: InvalidType\n  element: <null>\n  staticType: InvalidType\n"
+  }
+ ]
+}

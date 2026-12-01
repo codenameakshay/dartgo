@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.methodInvocation('foo<int>()')",
-   "expected": "MethodInvocation\n  methodName: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@function::foo\n    staticType: Map<T, U> Function<T extends num, U>()\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: Map<dynamic, dynamic> Function()\n  staticType: Map<dynamic, dynamic>\n  typeArgumentTypes\n    dynamic\n    dynamic\n"
+   "query": "result.findNode.unqualifiedFunctionInvocation('foo<int>()')",
+   "expected": "UnqualifiedFunctionInvocation\n  name: foo\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  resolution: ExecutableInvocationResolution\n    element: <testLibrary>::@function::foo\n    invokeType: Map<dynamic, dynamic> Function()\n    type: Map<dynamic, dynamic>\n  staticType: Map<dynamic, dynamic>\n  typeArgumentTypes\n    dynamic\n    dynamic\nV1: MethodInvocation\n  methodName: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@function::foo\n    staticType: Map<T, U> Function<T extends num, U>()\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: Map<dynamic, dynamic> Function()\n  staticType: Map<dynamic, dynamic>\n  typeArgumentTypes\n    dynamic\n    dynamic\n"
   }
  ]
 }

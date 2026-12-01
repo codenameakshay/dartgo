@@ -22,8 +22,8 @@
     {
      "offset": 27,
      "length": 5,
-     "code": "diag.nonBoolCondition",
-     "message": "Conditions must have a static type of 'bool'."
+     "code": "diag.missingAssignableSelector",
+     "message": "Missing selector such as '.identifier' or '[0]'."
     }
    ]
   }
@@ -32,7 +32,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleConditionalExpression",
-   "expected": "ConditionalExpression\n  condition: SuperExpression\n    superKeyword: super\n    staticType: A\n  question: ?\n  thenExpression: IntegerLiteral\n    literal: 0\n    staticType: int\n  colon: :\n  elseExpression: IntegerLiteral\n    literal: 1\n    staticType: int\n  staticType: int\n"
+   "expected": "ConditionalExpression\n  condition2: InvalidSuperExpression\n    superReference: SuperReference\n      superKeyword: super\n    staticType: InvalidType\n  condition(v1): SuperExpression\n    superKeyword: super\n    staticType: A\n  question: ?\n  thenExpression2: IntegerLiteral\n    literal: 0\n    staticType: int\n  colon: :\n  elseExpression2: IntegerLiteral\n    literal: 1\n    staticType: int\n  staticType: int\n"
   }
  ]
 }

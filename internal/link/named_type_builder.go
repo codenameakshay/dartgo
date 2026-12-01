@@ -34,7 +34,7 @@ type NamedTypeBuilder interface {
 	is_NamedTypeBuilder()
 }
 type namedTypeBuilderObj struct {
-	LinkTypeBase
+	linkTypeBase
 	self                NamedTypeBuilder
 	f_linker            Linker
 	f_typeSystem        TypeSystemImpl

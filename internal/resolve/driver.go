@@ -16,6 +16,7 @@ import (
 // directive order: one list of the configurations' URIs per directive.
 type UnitURIs struct {
 	Imports, Exports [][]DirectiveUri
+	DocImports       []LibraryElement
 }
 
 // docImportLibraries are the libraries of the library file's @docImports; uris,
@@ -38,6 +39,7 @@ func ResolveLibraryDiagnostics(library LibraryElementImpl, units []*ast.Compilat
 	}()
 	operations := NewTypeSystemOperations(library.TypeSystem().(TypeSystemImpl), options.StrictCasts())
 	context := NewLibraryResolutionContext()
+	docScopes := map[Fragment]DocImportScope{}
 	for i, unit := range units {
 		fragment := fragments[i].(LibraryFragmentImpl)
 		var unitURIs UnitURIs
@@ -49,15 +51,27 @@ func ResolveLibraryDiagnostics(library LibraryElementImpl, units []*ast.Compilat
 			listener = listeners[i]
 		}
 		resolveDirectives(library, fragment, unit, i == 0, unitURIs)
-		resolveUnit(library, fragment, unit, docImportLibraries, context, inheritance, operations, options, listener)
+		libraries := docImportLibraries
+		if unitURIs.DocImports != nil {
+			libraries = unitURIs.DocImports
+		}
+		docImports := bindDocImports(unit, fragment, libraries, docScopes[fragment.EnclosingFragment()])
+		scope := docScopes[fragment.EnclosingFragment()]
+		if len(docImports) != 0 {
+			scope = NewDocImportScope(docImports, fragment, scope)
+		}
+		docScopes[fragment] = scope
+		resolveUnit(library, fragment, unit, scope, context, inheritance, operations, options, listener)
 	}
 	return nil
 }
 
-func resolveUnit(library LibraryElementImpl, fragment LibraryFragmentImpl, unit *ast.CompilationUnit, docImportLibraries []LibraryElement, context LibraryResolutionContext, inheritance InheritanceManager3, operations TypeSystemOperations, options AnalysisOptions, listener DiagnosticListener) {
+func resolveUnit(library LibraryElementImpl, fragment LibraryFragmentImpl, unit *ast.CompilationUnit, docScope DocImportScope, context LibraryResolutionContext, inheritance InheritanceManager3, operations TypeSystemOperations, options AnalysisOptions, listener DiagnosticListener) {
 	unit.SetDeclaredFragment(fragment)
 	unit.Accept(NewElementBindingVisitor_forAnalysis(fragment, NewElementWalker_forCompilationUnit(fragment, nil, nil)))
-	unit.Accept(NewResolutionVisitor(nil, listener, docImportLibraries, fragment, fragment.Scope(), options.StrictCasts(), options.StrictInference()))
+	resolution := NewResolutionVisitor(nil, listener, nil, fragment, fragment.Scope(), options.StrictCasts(), options.StrictInference())
+	resolution._scopeContext().(*scopeContextObj).f__docImportScope = docScope
+	unit.Accept(resolution)
 	featureSet := library.FeatureSet()
 	typeAnalyzerOptions := ComputeTypeAnalyzerOptions(featureSet)
 	flow := NewFlowAnalysisHelper(false, typeAnalyzerOptions, operations)

@@ -90,5 +90,5 @@ func (this *futureValueTypeTestObj) Test_void() any {
 
 func (this *futureValueTypeTestObj) _check(T TypeImpl, expected string) {
 	var result TypeImpl = this.f_typeSystem.FutureValueType(T).(TypeImpl)
-	Expect(result.GetDisplayString(false, true), expected, nil)
+	Expect(result.GetDisplayString(false, false, true), expected, nil)
 }

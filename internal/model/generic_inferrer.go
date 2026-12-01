@@ -18,9 +18,12 @@ type GenericInferrer interface {
 	TryChooseFinalTypes(failAtError bool) []TypeImpl
 	_checkArgumentsNotMatchingBounds(diagnosticReporter DiagnosticReporter, errorEntity SyntacticEntity, typeArguments []TypeImpl)
 	_demoteTypes(types []TypeImpl)
+	_diagnosticEntity(entity SyntacticEntity) SyntacticEntity
 	_elementStr(element ElementImpl) string
 	_formatError(typeParam TypeParameterElementImpl, inferred TypeImpl, constraints []MergedTypeConstraint) string
+	_hasOptionalTypeArgs(element Element) bool
 	_reportInferenceFailure(diagnosticReporter DiagnosticReporter, errorEntity SyntacticEntity, genericMetadataIsEnabled bool)
+	_reportNamedInferenceFailure(diagnosticReporter DiagnosticReporter, element Element, errorEntity SyntacticEntity, name string)
 	_squashConstraints(constraints []MergedTypeConstraint) MergedTypeConstraint
 	_tryMatchSubtypeOf(t1 TypeImpl, t2 TypeImpl, origin TypeConstraintOrigin, covariant bool, nodeForTesting AstNodeImpl) bool
 	_typeStr(type_ DartType) string
@@ -110,11 +113,11 @@ func init_GenericInferrer(this *genericInferrerObj, self GenericInferrer, typeSy
 	this.f__typeParameters = typeFormals
 	this.f__typesInferredSoFar = rtFilled[TypeImpl](len(typeFormals), UnknownInferredType_instance)
 	this.f__constraints = func() *rtOrderedMap[TypeParameterElementImpl, []MergedTypeConstraint] {
-		_m280 := rtNewOrderedMap[TypeParameterElementImpl, []MergedTypeConstraint]()
+		_m281 := rtNewOrderedMap[TypeParameterElementImpl, []MergedTypeConstraint]()
 		for _, formal := range typeFormals {
-			_m280.Put(formal, []MergedTypeConstraint{})
+			_m281.Put(formal, []MergedTypeConstraint{})
 		}
-		return _m280
+		return _m281
 	}()
 	this.f__diagnosticReporter = diagnosticReporter
 	this.f__typeFormals = typeFormals
@@ -135,11 +138,11 @@ func (this *genericInferrerObj) ChooseFinalTypes() []TypeImpl {
 
 func (this *genericInferrerObj) ChoosePreliminaryTypes() []TypeImpl {
 	var inferencePhaseConstraints *rtOrderedMap[TypeParameterElementImpl, MergedTypeConstraint] = func() *rtOrderedMap[TypeParameterElementImpl, MergedTypeConstraint] {
-		_m281 := rtNewOrderedMap[TypeParameterElementImpl, MergedTypeConstraint]()
+		_m282 := rtNewOrderedMap[TypeParameterElementImpl, MergedTypeConstraint]()
 		for _, typeParameter := range this.f__constraints.Keys() {
-			_m281.Put(typeParameter, this.self._squashConstraints(this.f__constraints.Get(typeParameter)))
+			_m282.Put(typeParameter, this.self._squashConstraints(this.f__constraints.Get(typeParameter)))
 		}
-		return _m281
+		return _m282
 	}()
 	var types []TypeImpl = rtCast[TypeImpl](this.f__typeSystemOperations.ChooseTypes(rtConvSlice[flow.SharedTypeParameter, TypeParameterElementImpl](this.f__typeFormals), rtConvOrderedMapKV[flow.SharedTypeParameter, MergedTypeConstraint, TypeParameterElementImpl, MergedTypeConstraint](inferencePhaseConstraints).ToMap(), rtConvSlice[flow.SharedType, TypeImpl](this.f__typesInferredSoFar), nil, this.f_inferenceUsingBoundsIsEnabled, true, rtZero[AstNode]()))
 	for typeParameterIndex := 0; typeParameterIndex < len(types); typeParameterIndex++ {
@@ -150,8 +153,8 @@ func (this *genericInferrerObj) ChoosePreliminaryTypes() []TypeImpl {
 		}
 	}
 	func() {
-		if _t282 := InferenceLogWriter(); _t282 != nil {
-			_t282.RecordPreliminaryTypes(rtConvSlice[flow.SharedType, TypeImpl](types))
+		if _t283 := InferenceLogWriter(); _t283 != nil {
+			_t283.RecordPreliminaryTypes(rtConvSlice[flow.SharedType, TypeImpl](types))
 		}
 	}()
 	return types
@@ -160,30 +163,19 @@ func (this *genericInferrerObj) ChoosePreliminaryTypes() []TypeImpl {
 func (this *genericInferrerObj) ConstrainArgument(argumentType TypeImpl, parameterType TypeImpl, parameterName string, nodeForTesting AstNodeImpl) {
 	var origin TypeConstraintFromArgument = NewTypeConstraintFromArgument(flow.NewSharedTypeView(argumentType), parameterName, flow.NewSharedTypeView(parameterType))
 	func() {
-		if _t283 := InferenceLogWriter(); _t283 != nil {
-			_t283.EnterConstraintGeneration(ConstraintGenerationSource_argument, argumentType, parameterType)
+		if _t284 := InferenceLogWriter(); _t284 != nil {
+			_t284.EnterConstraintGeneration(ConstraintGenerationSource_argument, argumentType, parameterType)
 		}
 	}()
 	this.self._tryMatchSubtypeOf(argumentType, parameterType, origin, false, nodeForTesting)
 	func() {
-		if _t284 := InferenceLogWriter(); _t284 != nil {
-			_t284.ExitConstraintGeneration()
+		if _t285 := InferenceLogWriter(); _t285 != nil {
+			_t285.ExitConstraintGeneration()
 		}
 	}()
 }
 
 func (this *genericInferrerObj) ConstrainArguments(argumentTypes []TypeImpl, nodeForTesting AstNodeImpl, parameters []FormalParameterElementImpl) {
-	for i := 0; i < len(argumentTypes); i++ {
-		this.self.ConstrainArgument(argumentTypes[i], parameters[i].Type().(TypeImpl), func() string {
-			if _v285 := parameters[i].Name(); _v285 != nil {
-				return *_v285
-			}
-			return ""
-		}(), nodeForTesting)
-	}
-}
-
-func (this *genericInferrerObj) ConstrainArguments2(argumentTypes []TypeImpl, nodeForTesting AstNodeImpl, parameters []InternalFormalParameterElement) {
 	for i := 0; i < len(argumentTypes); i++ {
 		this.self.ConstrainArgument(argumentTypes[i], parameters[i].Type().(TypeImpl), func() string {
 			if _v286 := parameters[i].Name(); _v286 != nil {
@@ -194,18 +186,29 @@ func (this *genericInferrerObj) ConstrainArguments2(argumentTypes []TypeImpl, no
 	}
 }
 
+func (this *genericInferrerObj) ConstrainArguments2(argumentTypes []TypeImpl, nodeForTesting AstNodeImpl, parameters []InternalFormalParameterElement) {
+	for i := 0; i < len(argumentTypes); i++ {
+		this.self.ConstrainArgument(argumentTypes[i], parameters[i].Type().(TypeImpl), func() string {
+			if _v287 := parameters[i].Name(); _v287 != nil {
+				return *_v287
+			}
+			return ""
+		}(), nodeForTesting)
+	}
+}
+
 func (this *genericInferrerObj) ConstrainGenericFunctionInContext(fnType FunctionTypeImpl, contextType TypeImpl, nodeForTesting AstNodeImpl) {
 	var origin TypeConstraintFromFunctionContext = NewTypeConstraintFromFunctionContext(contextType, fnType)
 	var inferFnType FunctionTypeImpl = NewFunctionTypeImpl(nil, fnType.Parameters(), fnType.NullabilitySuffix(), fnType.ReturnType().(TypeImpl), []TypeParameterElementImpl{})
 	func() {
-		if _t287 := InferenceLogWriter(); _t287 != nil {
-			_t287.EnterConstraintGeneration(ConstraintGenerationSource_genericFunctionInContext, inferFnType, contextType)
+		if _t288 := InferenceLogWriter(); _t288 != nil {
+			_t288.EnterConstraintGeneration(ConstraintGenerationSource_genericFunctionInContext, inferFnType, contextType)
 		}
 	}()
 	this.self._tryMatchSubtypeOf(inferFnType, contextType, origin, true, nodeForTesting)
 	func() {
-		if _t288 := InferenceLogWriter(); _t288 != nil {
-			_t288.ExitConstraintGeneration()
+		if _t289 := InferenceLogWriter(); _t289 != nil {
+			_t289.ExitConstraintGeneration()
 		}
 	}()
 }
@@ -213,25 +216,25 @@ func (this *genericInferrerObj) ConstrainGenericFunctionInContext(fnType Functio
 func (this *genericInferrerObj) ConstrainReturnType(declaredType TypeImpl, contextType TypeImpl, nodeForTesting AstNodeImpl) {
 	var origin TypeConstraintFromReturnType = NewTypeConstraintFromReturnType(contextType, declaredType)
 	func() {
-		if _t289 := InferenceLogWriter(); _t289 != nil {
-			_t289.EnterConstraintGeneration(ConstraintGenerationSource_returnType, declaredType, contextType)
+		if _t290 := InferenceLogWriter(); _t290 != nil {
+			_t290.EnterConstraintGeneration(ConstraintGenerationSource_returnType, declaredType, contextType)
 		}
 	}()
 	this.self._tryMatchSubtypeOf(declaredType, contextType, origin, true, nodeForTesting)
 	func() {
-		if _t290 := InferenceLogWriter(); _t290 != nil {
-			_t290.ExitConstraintGeneration()
+		if _t291 := InferenceLogWriter(); _t291 != nil {
+			_t291.ExitConstraintGeneration()
 		}
 	}()
 }
 
 func (this *genericInferrerObj) TryChooseFinalTypes(failAtError bool) []TypeImpl {
 	var inferencePhaseConstraints *rtOrderedMap[TypeParameterElementImpl, MergedTypeConstraint] = func() *rtOrderedMap[TypeParameterElementImpl, MergedTypeConstraint] {
-		_m291 := rtNewOrderedMap[TypeParameterElementImpl, MergedTypeConstraint]()
+		_m292 := rtNewOrderedMap[TypeParameterElementImpl, MergedTypeConstraint]()
 		for _, typeParameter := range this.f__constraints.Keys() {
-			_m291.Put(typeParameter, this.self._squashConstraints(this.f__constraints.Get(typeParameter)))
+			_m292.Put(typeParameter, this.self._squashConstraints(this.f__constraints.Get(typeParameter)))
 		}
-		return _m291
+		return _m292
 	}()
 	var inferredTypes []TypeImpl = rtCast[TypeImpl](this.f__typeSystemOperations.ChooseTypes(rtConvSlice[flow.SharedTypeParameter, TypeParameterElementImpl](this.f__typeFormals), rtConvOrderedMapKV[flow.SharedTypeParameter, MergedTypeConstraint, TypeParameterElementImpl, MergedTypeConstraint](inferencePhaseConstraints).ToMap(), rtConvSlice[flow.SharedType, TypeImpl](this.f__typesInferredSoFar), nil, this.f_inferenceUsingBoundsIsEnabled, false, rtZero[AstNode]()))
 	var knownTypes *rtOrderedMap[TypeParameterElement, TypeImpl] = rtNewOrderedMap[TypeParameterElement, TypeImpl]()
@@ -256,8 +259,8 @@ func (this *genericInferrerObj) TryChooseFinalTypes(failAtError bool) []TypeImpl
 		if !success {
 			if failAtError {
 				func() {
-					if _t292 := InferenceLogWriter(); _t292 != nil {
-						_t292.ExitGenericInference(false, true, nil)
+					if _t293 := InferenceLogWriter(); _t293 != nil {
+						_t293.ExitGenericInference(false, true, nil)
 					}
 				}()
 				return nil
@@ -268,8 +271,8 @@ func (this *genericInferrerObj) TryChooseFinalTypes(failAtError bool) []TypeImpl
 				return nil
 			}
 			func() Diagnostic {
-				if _t293 := this.f__diagnosticReporter; _t293 != nil {
-					return LiterateDiagnosticReporter_report(_t293, CouldNotInfer.WithArguments()(this.self._formatError(parameter, inferred, constraints), (*name)).At(this.f_errorEntity))
+				if _t294 := this.f__diagnosticReporter; _t294 != nil {
+					return LiterateDiagnosticReporter_report(_t294, CouldNotInfer.WithArguments()(this.self._formatError(parameter, inferred, constraints), (*name)).At(this.self._diagnosticEntity(this.f_errorEntity)))
 				}
 				return nil
 			}()
@@ -277,8 +280,8 @@ func (this *genericInferrerObj) TryChooseFinalTypes(failAtError bool) []TypeImpl
 		if rtIs[FunctionTypeImpl](inferred) && (len(rtCheckSlice[TypeParameterElementImpl, TypeParameterElement](inferred.(FunctionTypeImpl).TypeParameters())) > 0) && !this.f__genericMetadataIsEnabled && this.f__diagnosticReporter != nil {
 			if failAtError {
 				func() {
-					if _t294 := InferenceLogWriter(); _t294 != nil {
-						_t294.ExitGenericInference(false, true, nil)
+					if _t295 := InferenceLogWriter(); _t295 != nil {
+						_t295.ExitGenericInference(false, true, nil)
 					}
 				}()
 				return nil
@@ -290,7 +293,7 @@ func (this *genericInferrerObj) TryChooseFinalTypes(failAtError bool) []TypeImpl
 			}
 			var typeParameters []TypeParameterElementImpl = rtConvSlice[TypeParameterElementImpl, TypeParameterElement](inferred.(FunctionTypeImpl).TypeParameters())
 			var typeParametersStr string = rtJoin(rtMapSeq(typeParameters, func(_x TypeParameterElementImpl) string { return this.self._elementStr(_x) }), ", ")
-			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, CouldNotInfer.WithArguments()(" Inferred candidate type "+this.self._typeStr(inferred.(FunctionTypeImpl))+" has type parameters"+" ["+typeParametersStr+"], but a function with"+" type parameters cannot be used as a type argument.", (*name)).At(this.f_errorEntity))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, CouldNotInfer.WithArguments()(" Inferred candidate type "+this.self._typeStr(inferred.(FunctionTypeImpl))+" has type parameters"+" ["+typeParametersStr+"], but a function with"+" type parameters cannot be used as a type argument.", (*name)).At(this.self._diagnosticEntity(this.f_errorEntity)))
 		}
 		if this.f__typeSystemOperations.IsKnownType(flow.NewSharedTypeSchemaView(inferred)) {
 			knownTypes.Put(parameter, inferred)
@@ -304,8 +307,8 @@ func (this *genericInferrerObj) TryChooseFinalTypes(failAtError bool) []TypeImpl
 		if hasError[i] {
 			if failAtError {
 				func() {
-					if _t295 := InferenceLogWriter(); _t295 != nil {
-						_t295.ExitGenericInference(false, true, nil)
+					if _t296 := InferenceLogWriter(); _t296 != nil {
+						_t296.ExitGenericInference(false, true, nil)
 					}
 				}()
 				return nil
@@ -317,14 +320,14 @@ func (this *genericInferrerObj) TryChooseFinalTypes(failAtError bool) []TypeImpl
 				return nil
 			}
 			var typeParamBound TypeImpl = Substitution_fromPairs2(rtConvSlice[TypeParameterElement, TypeParameterElementImpl](this.f__typeFormals), rtConvSlice[DartType, TypeImpl](inferredTypes)).SubstituteType(func() TypeImpl {
-				if _v296 := rtAsNil[TypeImpl](typeParam.Bound()); _v296 != nil {
-					return _v296
+				if _v297 := rtAsNil[TypeImpl](typeParam.Bound()); _v297 != nil {
+					return _v297
 				}
 				return this.f__typeSystem.TypeProvider().ObjectType().(InterfaceTypeImpl)
 			}(), false)
 			func() Diagnostic {
-				if _t297 := this.f__diagnosticReporter; _t297 != nil {
-					return LiterateDiagnosticReporter_report(_t297, CouldNotInfer.WithArguments()("\nRecursive bound cannot be instantiated: '"+rtStr(typeParamBound)+"'."+"\nConsider passing explicit type argument(s) "+"to the generic.\n\n'", (*name)).At(this.f_errorEntity))
+				if _t298 := this.f__diagnosticReporter; _t298 != nil {
+					return LiterateDiagnosticReporter_report(_t298, CouldNotInfer.WithArguments()("\nRecursive bound cannot be instantiated: '"+rtStr(typeParamBound)+"'."+"\nConsider passing explicit type argument(s) "+"to the generic.\n\n'", (*name)).At(this.self._diagnosticEntity(this.f_errorEntity)))
 				}
 				return nil
 			}()
@@ -335,8 +338,8 @@ func (this *genericInferrerObj) TryChooseFinalTypes(failAtError bool) []TypeImpl
 	}
 	this.self._demoteTypes(result)
 	func() {
-		if _t298 := InferenceLogWriter(); _t298 != nil {
-			_t298.ExitGenericInference(false, false, rtConvSlice[flow.SharedType, TypeImpl](result))
+		if _t299 := InferenceLogWriter(); _t299 != nil {
+			_t299.ExitGenericInference(false, false, rtConvSlice[flow.SharedType, TypeImpl](result))
 		}
 	}()
 	return result
@@ -360,8 +363,8 @@ func (this *genericInferrerObj) _checkArgumentsNotMatchingBounds(diagnosticRepor
 		var bound TypeImpl = substitution.SubstituteType(rawBound, false)
 		if !this.f__typeSystem.IsSubtypeOf(argument, bound) {
 			func() Diagnostic {
-				if _t299 := diagnosticReporter; _t299 != nil {
-					return LiterateDiagnosticReporter_report(_t299, CouldNotInfer.WithArguments()("\n'"+this.self._typeStr(argument)+"' doesn't conform to "+"the bound '"+this.self._typeStr(bound)+"'"+", instantiated from '"+this.self._typeStr(rawBound)+"'"+" using type arguments "+rtStr(rtCopy(rtMapSeq(typeArguments, func(_x TypeImpl) string { return this.self._typeStr(_x) })))+".", (*name)).At(errorEntity))
+				if _t300 := diagnosticReporter; _t300 != nil {
+					return LiterateDiagnosticReporter_report(_t300, CouldNotInfer.WithArguments()("\n'"+this.self._typeStr(argument)+"' doesn't conform to "+"the bound '"+this.self._typeStr(bound)+"'"+", instantiated from '"+this.self._typeStr(rawBound)+"'"+" using type arguments "+rtStr(rtCopy(rtMapSeq(typeArguments, func(_x TypeImpl) string { return this.self._typeStr(_x) })))+".", (*name)).At(this.self._diagnosticEntity(errorEntity)))
 				}
 				return nil
 			}()
@@ -376,21 +379,21 @@ func (this *genericInferrerObj) _demoteTypes(types []TypeImpl) {
 }
 
 func (this *genericInferrerObj) _elementStr(element ElementImpl) string {
-	return element.DisplayString(false, false)
+	return element.DisplayString(false, false, false)
 }
 
 func (this *genericInferrerObj) _formatError(typeParam TypeParameterElementImpl, inferred TypeImpl, constraints []MergedTypeConstraint) string {
-	var inferredStr string = inferred.GetDisplayString(false, true)
+	var inferredStr string = inferred.GetDisplayString(false, false, true)
 	var intro string = "Tried to infer '" + inferredStr + "' for '" + rtStr(typeParam.Name()) + "'" + " which doesn't work:"
 	var constraintsByOrigin *rtOrderedMap[TypeConstraintOrigin, []MergedTypeConstraint] = rtNewOrderedMap[TypeConstraintOrigin, []MergedTypeConstraint]()
 	for _, c := range constraints {
 		func() {
-			_m300 := constraintsByOrigin
-			_k301 := c.Origin()
-			_l302 := _m300.PutIfAbsent(_k301, func() []MergedTypeConstraint {
+			_m301 := constraintsByOrigin
+			_k302 := c.Origin()
+			_l303 := _m301.PutIfAbsent(_k302, func() []MergedTypeConstraint {
 				return []MergedTypeConstraint{}
 			})
-			_m300.Put(_k301, append(_l302, c))
+			_m301.Put(_k302, append(_l303, c))
 		}()
 	}
 	var isSatisfied func(expected bool) []MergedTypeConstraint
@@ -410,6 +413,31 @@ func (this *genericInferrerObj) _formatError(typeParam TypeParameterElementImpl,
 	return "\n\n" + intro + "\n" + unsatisfied + satisfied + "\n\n" + "Consider passing explicit type argument(s) to the generic.\n\n"
 }
 
+func (this *genericInferrerObj) _hasOptionalTypeArgs(element Element) bool {
+	if rtIs[VariableElement](element) {
+		var type_ DartType = element.(VariableElement).Type()
+		var typeElement InterfaceElement = func() InterfaceElement {
+			if rtIs[InterfaceType](type_) {
+				return type_.(InterfaceType).Element().(InterfaceElement)
+			}
+			return nil
+		}()
+		if typeElement != nil && typeElement.Metadata().HasOptionalTypeArgs() {
+			return true
+		}
+		var typeAliasElement TypeAliasElement = func() TypeAliasElement {
+			if _t304 := type_.Alias(); _t304 != nil {
+				return _t304.Element()
+			}
+			return nil
+		}()
+		if typeAliasElement != nil && typeAliasElement.Metadata().HasOptionalTypeArgs() {
+			return true
+		}
+	}
+	return element.Metadata().HasOptionalTypeArgs()
+}
+
 func (this *genericInferrerObj) _squashConstraints(constraints []MergedTypeConstraint) MergedTypeConstraint {
 	var lower TypeImpl = UnknownInferredType_instance
 	var upper TypeImpl = UnknownInferredType_instance
@@ -422,7 +450,7 @@ func (this *genericInferrerObj) _squashConstraints(constraints []MergedTypeConst
 }
 
 func (this *genericInferrerObj) _typeStr(type_ DartType) string {
-	return type_.GetDisplayString(false, true)
+	return type_.GetDisplayString(false, false, true)
 }
 
 func GenericInferrer__formatConstraints(constraints []MergedTypeConstraint, typeSystemOperations TypeSystemOperations) string {

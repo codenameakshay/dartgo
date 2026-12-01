@@ -145,3 +145,22 @@ func (g *Graph) ComputeCycles(roots []*File) {
 
 // Cycle is the cycle the library belongs to.
 func (f *File) Cycle() *Cycle { return f.cycle }
+
+// ComputeDocumentationCycles loads doc-imported libraries without adding them
+// to the importing library's dependency cycle. Missing files still have empty
+// library elements, as ordinary imports do.
+func (g *Graph) ComputeDocumentationCycles() {
+	for i := 0; i < len(g.Cycles); i++ {
+		for _, library := range g.Cycles[i].Libraries {
+			for _, file := range FileKinds(library) {
+				for _, directive := range file.DocImports {
+					uri := directive.SelectedURI()
+					if uri.Kind == WithFile && uri.File.IsLibrary() {
+						w := &walker{g: g, nodes: map[*File]*node{}}
+						w.walk(w.node(uri.File))
+					}
+				}
+			}
+		}
+	}
+}

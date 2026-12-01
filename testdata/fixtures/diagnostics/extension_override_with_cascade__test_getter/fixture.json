@@ -11,7 +11,7 @@
   "variance"
  ],
  "meta": false,
- "ignoredAsserts": 1,
+ "ignoredAsserts": 0,
  "diagnostics": {
   "scope": "all",
   "checkedFiles": [
@@ -27,5 +27,12 @@
     }
    ]
   }
- }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.cascade('E(')",
+   "expected": "CascadeExpression\n  target2: InvalidExtensionOverrideExpression\n    extensionOverride: ExtensionOverride2\n      name: E\n      argumentList: ArgumentList\n        leftParenthesis: (\n        arguments2\n          IntegerLiteral\n            literal: 3\n            correspondingParameter: <null>\n            staticType: int\n        rightParenthesis: )\n      element: <testLibrary>::@extension::E\n      extendedType: int\n    staticType: InvalidType\n  target(v1): ExtensionOverride\n    name: E\n    argumentList: ArgumentList\n      leftParenthesis: (\n      arguments\n        IntegerLiteral\n          literal: 3\n          correspondingParameter: <null>\n          staticType: int\n      rightParenthesis: )\n    element: <testLibrary>::@extension::E\n    extendedType: int\n    staticType: dynamic\n  sections\n    CascadeSection\n      operator: ..\n      body: CascadePropertyExtraction\n        name: g\n        resolution: GetterInvocationResolution\n          element: <testLibrary>::@extension::E::@getter::g\n          invokeType: int Function()\n          type: int\n        staticType: int\n    CascadeSection\n      operator: ..\n      body: CascadePropertyExtraction\n        name: g\n        resolution: GetterInvocationResolution\n          element: <testLibrary>::@extension::E::@getter::g\n          invokeType: int Function()\n          type: int\n        staticType: int\n  cascadeSections\n    PropertyAccess\n      operator: ..\n      propertyName: SimpleIdentifier\n        token: g\n        element: <testLibrary>::@extension::E::@getter::g\n        staticType: int\n      staticType: int\n    PropertyAccess\n      operator: ..\n      propertyName: SimpleIdentifier\n        token: g\n        element: <testLibrary>::@extension::E::@getter::g\n        staticType: int\n      staticType: int\n  staticType: InvalidType\n"
+  }
+ ]
 }

@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.simple('bar;')",
-   "expected": "SimpleIdentifier\n  token: bar\n  element: <null>\n  staticType: InvalidType\n"
+   "query": "result.findNode.unqualifiedNameExpression('bar;')",
+   "expected": "UnqualifiedNameExpression\n  name: bar\n  resolution: InvalidNamedReadResolution\n    recoveryElement: <null>\n  staticType: InvalidType\nV1: SimpleIdentifier\n  token: bar\n  element: <null>\n  staticType: InvalidType\n"
   }
  ]
 }

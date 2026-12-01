@@ -38,7 +38,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singlePatternVariableDeclaration",
-   "expected": "PatternVariableDeclaration\n  keyword: var\n  pattern: ParenthesizedPattern\n    leftParenthesis: (\n    pattern: NullCheckPattern\n      pattern: DeclaredVariablePattern\n        name: a\n        declaredFragment: isPublic a@24\n          element: hasImplicitType isPublic\n            type: int\n        matchedValueType: int\n      operator: ?\n      matchedValueType: int?\n    rightParenthesis: )\n    matchedValueType: int?\n  equals: =\n  expression: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: int?\n  patternTypeSchema: _\n"
+   "expected": "PatternVariableDeclaration\n  keyword: var\n  pattern: ParenthesizedPattern\n    leftParenthesis: (\n    pattern: NullCheckPattern\n      pattern: DeclaredVariablePattern\n        name: a\n        declaredFragment: isPublic a@24\n          element: hasImplicitType isPublic\n            type: int\n        matchedValueType: int\n      operator: ?\n      matchedValueType: int?\n    rightParenthesis: )\n    matchedValueType: int?\n  equals: =\n  expression2: UnqualifiedNameExpression\n    name: x\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::x\n      type: int?\n    staticType: int?\n  expression(v1): SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: int?\n  patternTypeSchema: _\n"
   }
  ]
 }

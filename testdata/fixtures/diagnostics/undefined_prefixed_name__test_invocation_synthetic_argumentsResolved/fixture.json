@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/undefined_prefixed_name_test.dart",
+ "class": "UndefinedPrefixedNameTest",
+ "test": "test_invocation_synthetic_argumentsResolved",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 36,
+     "length": 1,
+     "code": "diag.missingIdentifier",
+     "message": "Expected an identifier."
+    },
+    {
+     "offset": 37,
+     "length": 10,
+     "code": "diag.undefinedIdentifier",
+     "message": "Undefined name 'unresolved'."
+    }
+   ]
+  }
+ }
+}

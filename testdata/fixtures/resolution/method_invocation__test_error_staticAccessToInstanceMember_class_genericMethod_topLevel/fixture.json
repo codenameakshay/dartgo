@@ -1,0 +1,44 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_error_staticAccessToInstanceMember_class_genericMethod_topLevel",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 48,
+     "length": 3,
+     "code": "diag.staticAccessToInstanceMember",
+     "message": "Instance member 'foo' can't be accessed using static access."
+    },
+    {
+     "offset": 52,
+     "length": 1,
+     "code": "diag.undefinedNamedParameter",
+     "message": "The named parameter 'a' isn't defined."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.variableDeclaration('x =').initializer2!",
+   "expected": "ReceiverMethodInvocation\n  receiver: StaticQualifier\n    name: A\n    element: <testLibrary>::@class::A\n  operator: .\n  name: foo\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments2\n      NamedArgument\n        name: a\n        colon: :\n        argumentExpression2: IntegerLiteral\n          literal: 0\n          staticType: int\n        correspondingParameter: <null>\n    rightParenthesis: )\n  resolution: InvalidInvocationResolution\n    type: InvalidType\n    candidates\n      candidate: <testLibrary>::@class::A::@method::foo\n    recovery: ExecutableInvocationResolution\n      element: <testLibrary>::@class::A::@method::foo\n      invokeType: T Function()\n      type: T\n  staticType: InvalidType\nV1: MethodInvocation\n  target: SimpleIdentifier\n    token: A\n    element: <testLibrary>::@class::A\n    staticType: null\n  operator: .\n  methodName: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@class::A::@method::foo\n    staticType: InvalidType\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      NamedArgument\n        name: a\n        colon: :\n        argumentExpression: IntegerLiteral\n          literal: 0\n          staticType: int\n        correspondingParameter: <null>\n    rightParenthesis: )\n  staticInvokeType: InvalidType\n  staticType: InvalidType\n"
+  }
+ ]
+}

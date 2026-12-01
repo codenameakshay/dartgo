@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singlePatternAssignment",
-   "expected": "PatternAssignment\n  pattern: RecordPattern\n    leftParenthesis: (\n    fields\n      PatternField\n        pattern: AssignedVariablePattern\n          name: a\n          element: <testLibrary>::@function::f::@formalParameter::a\n          matchedValueType: int\n        element: <null>\n    rightParenthesis: )\n    matchedValueType: (int,)\n  equals: =\n  expression: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: (int,)\n  patternTypeSchema: (num,)\n  staticType: (int,)\n"
+   "expected": "PatternAssignment\n  pattern: RecordPattern\n    leftParenthesis: (\n    fields\n      PatternField\n        pattern: AssignedVariablePattern\n          name: a\n          element: <testLibrary>::@function::f::@formalParameter::a\n          matchedValueType: int\n        element: <null>\n    rightParenthesis: )\n    matchedValueType: (int,)\n  equals: =\n  expression2: UnqualifiedNameExpression\n    name: x\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::x\n      type: (int,)\n    staticType: (int,)\n  expression(v1): SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: (int,)\n  patternTypeSchema: (num,)\n  staticType: (int,)\n"
   }
  ]
 }

@@ -33,7 +33,6 @@ type FfiVerifier interface {
 	_isValidFfiNativeFunctionType(nativeType TypeImpl) bool
 	_isValidFfiNativeType(nativeType TypeImpl, allowArray bool, allowEmptyStruct bool, allowHandle bool, allowOpaque bool, allowVoid bool) bool
 	_isValidTypedData(nativeType InterfaceType, dartType InterfaceType) bool
-	_maybeGetBoolConstValue(expr ASTExpression) *bool
 	_primitiveNativeType(nativeType DartType) _PrimitiveDartType
 	_typeForAnnotation(annotation ASTAnnotation) _PrimitiveDartType
 	_validateAbiSpecificIntegerAnnotation(node ClassDeclarationImpl)
@@ -729,7 +728,7 @@ func (this *ffiVerifierObj) _checkFfiNativeFunction(errorToken ASTToken, declara
 
 func (this *ffiVerifierObj) _extendsNativeFieldWrapperClass1(type_ InterfaceType) bool {
 	for type_ != nil {
-		if type_.GetDisplayString(false, true) == "NativeFieldWrapperClass1" {
+		if type_.GetDisplayString(false, false, true) == "NativeFieldWrapperClass1" {
 			return true
 		}
 		var element InterfaceElement = type_.Element().(InterfaceElement)
@@ -761,12 +760,12 @@ func (this *ffiVerifierObj) _isLeaf(args NodeList[Argument]) bool {
 		}(), FfiVerifier__isLeafParamName) {
 			continue
 		}
-		return func() bool {
-			if _v650 := this.self._maybeGetBoolConstValue(arg.(NamedArgument).ArgumentExpression()); _v650 != nil {
-				return *_v650
-			}
-			return false
-		}()
+		result := computeConstantValue(arg.(NamedArgument).ArgumentExpression())
+		if result != nil && result.Value() != nil {
+			value := dartObjectToBoolValue(result.Value())
+			return value != nil && *value
+		}
+		return false
 	}
 	return false
 }
@@ -887,35 +886,6 @@ func (this *ffiVerifierObj) _isValidTypedData(nativeType InterfaceType, dartType
 		}
 	}
 	return false
-}
-
-func (this *ffiVerifierObj) _maybeGetBoolConstValue(expr ASTExpression) *bool {
-	if rtIs[BooleanLiteral](expr) {
-		return rtPtr(expr.(BooleanLiteral).Value())
-	}
-	if rtIs[Identifier](expr) {
-		var element Element = nodeElement(expr.(Identifier))
-		if rtIs[VariableElement](element) && element.(VariableElement).IsConst() {
-			return func() *bool {
-				if _t654 := element.(VariableElement).ComputeConstantValue(); _t654 != nil {
-					return dartObjectToBoolValue(_t654)
-				}
-				return nil
-			}()
-		}
-		if rtIs[PropertyAccessorElement](element) {
-			var variable PropertyInducingElement = element.(PropertyAccessorElement).Variable()
-			if variable.IsConst() {
-				return func() *bool {
-					if _t655 := variable.ComputeConstantValue(); _t655 != nil {
-						return dartObjectToBoolValue(_t655)
-					}
-					return nil
-				}()
-			}
-		}
-	}
-	return nil
 }
 
 func (this *ffiVerifierObj) _primitiveNativeType(nativeType DartType) _PrimitiveDartType {
@@ -1515,7 +1485,7 @@ func (this *ffiVerifierObj) _validateFieldsInCompound(node FieldDeclaration) {
 		} else if ext14_isCompoundSubtype(declaredType) {
 			var clazz InterfaceElement = (declaredType.(InterfaceType)).Element().(InterfaceElement)
 			if ext11_isEmptyStruct(clazz) {
-				LiterateDiagnosticReporter_report(this.f__diagnosticReporter, EmptyStruct.WithArguments()((*clazz.Name()), clazz.Supertype().GetDisplayString(false, true)).At(node))
+				LiterateDiagnosticReporter_report(this.f__diagnosticReporter, EmptyStruct.WithArguments()((*clazz.Name()), clazz.Supertype().GetDisplayString(false, false, true)).At(node))
 			}
 		} else {
 			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidFieldTypeInStruct.WithArguments()(nodeToSource(fieldType)).At(fieldType))
@@ -1764,7 +1734,20 @@ func (this *ffiVerifierObj) _validateNativeCallable(node InstanceCreationExpress
 		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, MustBeANativeFunctionType.WithArguments()(FfiVerifier__nativeCallable, typeArg).At(node.ConstructorName()))
 		return
 	}
-	var f ArgumentImpl = node.ArgumentList().Arguments().OpIndex(0)
+	var f ArgumentImpl
+	var exceptionalReturn NamedArgument
+	for _, argument := range node.ArgumentList().Arguments().Slice() {
+		if named, ok := argument.(NamedArgument); ok {
+			exceptionalReturn = named
+		} else if f == nil {
+			f = argument
+		} else {
+			return
+		}
+	}
+	if f == nil {
+		return
+	}
 	var funcType TypeImpl = ExpressionImplExtension_typeOrThrow(f.ArgumentExpression().(ASTExpressionImpl))
 	if !this.self._validateCompatibleFunctionTypes(_FfiTypeCheckDirection_dartToNative, funcType, typeArg, false) {
 		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, MustBeASubtype.WithArguments()(FfiVerifier__nativeCallable, funcType, typeArg).At(f))
@@ -1773,13 +1756,13 @@ func (this *ffiVerifierObj) _validateNativeCallable(node InstanceCreationExpress
 	var natRetType TypeImpl = (typeArg.(FunctionTypeImpl)).ReturnType().(TypeImpl)
 	if isolateLocal {
 		if this.self._primitiveNativeType(natRetType) == _PrimitiveDartType_void_ || ext14_isPointer(natRetType) || ext14_isHandle(natRetType) || ext14_isCompoundSubtype(natRetType) {
-			if argCount != 1 {
-				LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidExceptionValue.WithArguments()(name).At(node.ArgumentList().Arguments().OpIndex(1)))
+			if exceptionalReturn != nil {
+				LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidExceptionValue.WithArguments()(name).At(exceptionalReturn))
 			}
-		} else if argCount != 2 {
+		} else if exceptionalReturn == nil {
 			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, MissingExceptionValue.WithArguments()(name).At(node))
 		} else {
-			var e ASTExpression = (any(node.ArgumentList().Arguments().OpIndex(1)).(NamedArgument)).ArgumentExpression()
+			var e ASTExpression = exceptionalReturn.ArgumentExpression()
 			var eType TypeImpl = ExpressionExtension_typeOrThrow(e)
 			if !this.self._validateCompatibleNativeType(_FfiTypeCheckDirection_dartToNative, eType, natRetType, false, false) {
 				LiterateDiagnosticReporter_report(this.f__diagnosticReporter, MustBeASubtype.WithArguments()(name, eType, natRetType).At(e))
@@ -2543,8 +2526,8 @@ func ext10_isAbiSpecificIntegerSubtype(this ASTNamedType) bool {
 
 func ext10_isCompoundSubtype(this ASTNamedType) bool {
 	var element Element = this.Element()
-	if rtIs[ClassElement](element) {
-		return rtAny(element.(ClassElement).AllSupertypes(), func(e InterfaceType) bool {
+	if rtIs[InterfaceElement](element) {
+		return rtAny(element.(InterfaceElement).AllSupertypes(), func(e InterfaceType) bool {
 			return ext14_isCompound(e)
 		})
 	}

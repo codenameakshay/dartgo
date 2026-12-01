@@ -27,5 +27,12 @@
     }
    ]
   }
- }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleDotShorthandNameExpression",
+   "expected": "DotShorthandNameExpression\n  period: .\n  name: new\n  shorthandContext: ValidDotShorthandContextResolution\n    contextType: Function\n    lookupType: Function\n  resolution: ExecutableTearOffResolution\n    element: dart:core::@class::Function::@constructor::new\n    type: Function Function()\n  staticType: Function Function()\nV1: DotShorthandPropertyAccess\n  period: .\n  propertyName: SimpleIdentifier\n    token: new\n    element: dart:core::@class::Function::@constructor::new\n    staticType: Function Function()\n  staticType: Function Function()\n"
+  }
+ ]
 }

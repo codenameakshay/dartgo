@@ -24,12 +24,6 @@
      "length": 5,
      "code": "diag.missingAssignableSelector",
      "message": "Missing selector such as '.identifier' or '[0]'."
-    },
-    {
-     "offset": 34,
-     "length": 5,
-     "code": "diag.nonBoolCondition",
-     "message": "Conditions must have a static type of 'bool'."
     }
    ]
   }
@@ -38,7 +32,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleWhileStatement",
-   "expected": "WhileStatement\n  whileKeyword: while\n  leftParenthesis: (\n  condition: SuperExpression\n    superKeyword: super\n    staticType: A\n  rightParenthesis: )\n  body: Block\n    leftBracket: {\n    rightBracket: }\n"
+   "expected": "WhileStatement\n  whileKeyword: while\n  leftParenthesis: (\n  condition2: InvalidSuperExpression\n    superReference: SuperReference\n      superKeyword: super\n    staticType: InvalidType\n  condition(v1): SuperExpression\n    superKeyword: super\n    staticType: A\n  rightParenthesis: )\n  body: Block\n    leftBracket: {\n    rightBracket: }\n"
   }
  ]
 }

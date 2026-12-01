@@ -25,8 +25,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.constructorName('B(0)')",
-   "expected": "ConstructorName\n  type: NamedType\n    name: B\n    element: <testLibrary>::@class::B\n    type: B<int>\n  element: SubstitutedConstructorElementImpl\n    baseElement: <testLibrary>::@class::B::@constructor::new\n    substitution: {U: int}\n    redirectedConstructor: SubstitutedConstructorElementImpl\n      baseElement: <testLibrary>::@class::A::@constructor::new\n      substitution: {T: int}\n      redirectedConstructor: <null>\n"
+   "query": "result.findNode.constructorInvocation('B(0)').constructorReference",
+   "expected": "ConstructorReference2\n  typeReference: ConstructorTypeReference\n    name: B\n    element: <testLibrary>::@class::B\n    type: B<int>\n  element: SubstitutedConstructorElementImpl\n    baseElement: <testLibrary>::@class::B::@constructor::new\n    substitution: {U: int}\n    redirectedConstructor: SubstitutedConstructorElementImpl\n      baseElement: <testLibrary>::@class::A::@constructor::new\n      substitution: {T: int}\n      redirectedConstructor: <null>\n"
   }
  ]
 }

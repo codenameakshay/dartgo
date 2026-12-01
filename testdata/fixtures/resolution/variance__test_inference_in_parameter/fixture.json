@@ -25,8 +25,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.methodInvocation('inferContraContra(')",
-   "expected": "MethodInvocation\n  methodName: SimpleIdentifier\n    token: inferContraContra\n    element: <testLibrary>::@function::inferContraContra\n    staticType: Exactly<T> Function<T>(Contravariant<T>, Contravariant<T>)\n  staticInvokeType: Exactly<Middle> Function(Contravariant<Middle>, Contravariant<Middle>)\n  staticType: Exactly<Middle>\n  typeArgumentTypes\n    Middle\n"
+   "query": "result.findNode.unqualifiedFunctionInvocation('inferContraContra(')",
+   "expected": "UnqualifiedFunctionInvocation\n  name: inferContraContra\n  resolution: ExecutableInvocationResolution\n    element: <testLibrary>::@function::inferContraContra\n    invokeType: Exactly<Middle> Function(Contravariant<Middle>, Contravariant<Middle>)\n    type: Exactly<Middle>\n  staticType: Exactly<Middle>\n  typeArgumentTypes\n    Middle\nV1: MethodInvocation\n  methodName: SimpleIdentifier\n    token: inferContraContra\n    element: <testLibrary>::@function::inferContraContra\n    staticType: Exactly<T> Function<T>(Contravariant<T>, Contravariant<T>)\n  staticInvokeType: Exactly<Middle> Function(Contravariant<Middle>, Contravariant<Middle>)\n  staticType: Exactly<Middle>\n  typeArgumentTypes\n    Middle\n"
   }
  ]
 }

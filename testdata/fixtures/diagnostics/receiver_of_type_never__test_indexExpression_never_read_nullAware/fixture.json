@@ -1,0 +1,50 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/receiver_of_type_never_test.dart",
+ "class": "InvalidUseOfNeverTest",
+ "test": "test_indexExpression_never_read_nullAware",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 20,
+     "length": 1,
+     "code": "diag.receiverOfTypeNever",
+     "message": "The receiver is of type 'Never', and will never complete with a value."
+    },
+    {
+     "offset": 21,
+     "length": 2,
+     "code": "diag.invalidNullAwareOperator",
+     "message": "The receiver can't be null, so the null-aware operator '?[' is unnecessary."
+    },
+    {
+     "offset": 23,
+     "length": 3,
+     "code": "diag.deadCode",
+     "message": "Dead code."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.receiverIndexExpression('x?[0]')",
+   "expected": "ReceiverIndexExpression\n  receiver: UnqualifiedNameExpression\n    name: x\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::x\n      type: Never\n    staticType: Never\n  question: ?\n  leftBracket: [\n  index: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  rightBracket: ]\n  resolution: <null>\n  staticType: Never\nV1: IndexExpression\n  target: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: Never\n  question: ?\n  leftBracket: [\n  index: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  rightBracket: ]\n  element: <null>\n  staticType: Never\n"
+  }
+ ]
+}

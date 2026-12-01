@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.simple('f;')",
-   "expected": "SimpleIdentifier\n  token: f\n  element: f@50\n  staticType: void Function<U>(S, U)\n"
+   "query": "result.findNode.unqualifiedNameExpression('f;')",
+   "expected": "UnqualifiedNameExpression\n  name: f\n  resolution: ExecutableTearOffResolution\n    element: f@50\n    type: void Function<U>(S, U)\n  staticType: void Function<U>(S, U)\nV1: SimpleIdentifier\n  token: f\n  element: f@50\n  staticType: void Function<U>(S, U)\n"
   }
  ]
 }

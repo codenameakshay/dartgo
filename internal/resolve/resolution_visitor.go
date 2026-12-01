@@ -856,7 +856,7 @@ func (this *resolutionVisitorObj) VisitSimpleIdentifier(node ASTSimpleIdentifier
 		node.SetElement(element.(PromotableElementImpl))
 		if rtIs[JoinPatternVariableElementImpl](element.(PromotableElementImpl)) {
 			fragment := element.(JoinPatternVariableElementImpl).FirstFragment().(JoinPatternVariableFragmentImpl)
-			fragment.SetReferences(append(fragment.References(), node))
+			fragment.SetReferences(append(fragment.References(), node.Token()))
 		}
 		if node.InSetterContext() {
 			this.f__localVariableInfo.AddPotentiallyMutated(element.(PromotableElementImpl))

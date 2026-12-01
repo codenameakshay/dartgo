@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_assignment_test.dart",
+ "class": "InvalidAssignment_ImplicitCallReferenceTest",
+ "test": "test_invalid_genericCall_nonGenericContext_beforeConstructorTearoffs",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 108,
+     "length": 3,
+     "code": "diag.invalidAssignment",
+     "message": "A value of type 'T Function<T>(T)' can't be assigned to a variable of type 'int Function(int)'."
+    }
+   ]
+  }
+ }
+}

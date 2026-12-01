@@ -32,7 +32,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singlePatternVariableDeclaration",
-   "expected": "PatternVariableDeclaration\n  keyword: var\n  pattern: ParenthesizedPattern\n    leftParenthesis: (\n    pattern: CastPattern\n      pattern: DeclaredVariablePattern\n        name: a\n        declaredFragment: isPublic a@19\n          element: hasImplicitType isPublic\n            type: int\n        matchedValueType: int\n      asToken: as\n      type: NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n      matchedValueType: dynamic\n    rightParenthesis: )\n    matchedValueType: dynamic\n  equals: =\n  expression: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: dynamic\n  patternTypeSchema: _\n"
+   "expected": "PatternVariableDeclaration\n  keyword: var\n  pattern: ParenthesizedPattern\n    leftParenthesis: (\n    pattern: CastPattern\n      pattern: DeclaredVariablePattern\n        name: a\n        declaredFragment: isPublic a@19\n          element: hasImplicitType isPublic\n            type: int\n        matchedValueType: int\n      asToken: as\n      type: NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n      matchedValueType: dynamic\n    rightParenthesis: )\n    matchedValueType: dynamic\n  equals: =\n  expression2: UnqualifiedNameExpression\n    name: x\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::x\n      type: dynamic\n    staticType: dynamic\n  expression(v1): SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: dynamic\n  patternTypeSchema: _\n"
   }
  ]
 }

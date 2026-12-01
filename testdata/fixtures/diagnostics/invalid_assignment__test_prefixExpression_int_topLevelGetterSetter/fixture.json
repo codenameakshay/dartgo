@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_assignment_test.dart",
+ "class": "InvalidAssignmentTest",
+ "test": "test_prefixExpression_int_topLevelGetterSetter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 49,
+     "length": 3,
+     "code": "diag.invalidAssignment",
+     "message": "A value of type 'int' can't be assigned to a variable of type 'String'."
+    },
+    {
+     "offset": 56,
+     "length": 3,
+     "code": "diag.invalidAssignment",
+     "message": "A value of type 'int' can't be assigned to a variable of type 'String'."
+    }
+   ]
+  }
+ }
+}

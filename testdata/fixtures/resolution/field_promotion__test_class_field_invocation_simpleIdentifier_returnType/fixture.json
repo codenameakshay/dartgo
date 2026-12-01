@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.functionExpressionInvocation('_foo()')",
-   "expected": "FunctionExpressionInvocation\n  function: SimpleIdentifier\n    token: _foo\n    element: <testLibrary>::@class::C::@getter::_foo\n    staticType: int Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: int Function()\n  staticType: int\n"
+   "query": "result.findNode.callInvocation('_foo()')",
+   "expected": "CallInvocation\n  receiver: UnqualifiedNameExpression\n    name: _foo\n    resolution: GetterInvocationResolution\n      element: <testLibrary>::@class::C::@getter::_foo\n      invokeType: int? Function() Function()\n      type: int Function()\n    staticType: int Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  resolution: FunctionTypeInvocationResolution\n    invokeType: int Function()\n    type: int\n  staticType: int\nV1: FunctionExpressionInvocation\n  function: SimpleIdentifier\n    token: _foo\n    element: <testLibrary>::@class::C::@getter::_foo\n    staticType: int Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: int Function()\n  staticType: int\n"
   }
  ]
 }

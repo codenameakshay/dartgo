@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/use_of_void_result_test.dart",
+ "class": "UseOfVoidResultTest",
+ "test": "test_mapLiteralEntry_keyQuestion_keyTypeVoid_valueNotAssignable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 32,
+     "length": 1,
+     "code": "diag.useOfVoidResult",
+     "message": "This expression has a type of 'void' so its value can't be used."
+    },
+    {
+     "offset": 35,
+     "length": 2,
+     "code": "diag.mapValueTypeNotAssignable",
+     "message": "The element type 'String' can't be assigned to the map value type 'int'."
+    }
+   ]
+  }
+ }
+}

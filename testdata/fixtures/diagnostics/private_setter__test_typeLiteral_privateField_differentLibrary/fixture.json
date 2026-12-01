@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.assignment('_foo =')",
-   "expected": "AssignmentExpression\n  leftHandSide: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: A\n      element: package:test/a.dart::@class::A\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: _foo\n      element: <null>\n      staticType: null\n    element: <null>\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 0\n    correspondingParameter: package:test/a.dart::@class::A::@setter::_foo::@formalParameter::value\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: package:test/a.dart::@class::A::@setter::_foo\n  writeType: int\n  element: <null>\n  staticType: int\n"
+   "query": "result.findNode.directAssignment('_foo =')",
+   "expected": "DirectAssignment\n  target: ReceiverPropertyAssignmentTarget\n    receiver: StaticQualifier\n      name: A\n      element: package:test/a.dart::@class::A\n    operator: .\n    name: _foo\n    read: <null>\n    write: SetterInvocationResolution\n      element: package:test/a.dart::@class::A::@setter::_foo\n      acceptedType: int\n  operator: =\n  value: IntegerLiteral\n    literal: 0\n    correspondingParameter: package:test/a.dart::@class::A::@setter::_foo::@formalParameter::value\n    staticType: int\n  staticType: int\nV1: AssignmentExpression\n  leftHandSide: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: A\n      element: package:test/a.dart::@class::A\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: _foo\n      element: <null>\n      staticType: null\n    element: <null>\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 0\n    correspondingParameter: package:test/a.dart::@class::A::@setter::_foo::@formalParameter::value\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: package:test/a.dart::@class::A::@setter::_foo\n  writeType: int\n  element: <null>\n  staticType: int\n"
   }
  ]
 }

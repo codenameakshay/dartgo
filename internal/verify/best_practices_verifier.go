@@ -320,10 +320,7 @@ func (this *bestPracticesVerifierObj) VisitComment(node Comment) {
 }
 
 func (this *bestPracticesVerifierObj) VisitCommentReference(node CommentReference) {
-	var newKeyword ASTToken = node.NewKeyword()
-	if newKeyword != nil && this.f__currentLibrary.FeatureSet().IsEnabled(Feature_constructor_tearoffs) {
-		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, DeprecatedNewInCommentReference.At(newKeyword))
-	}
+	checkCommentReference(this.f__diagnosticReporter, node)
 	node.VisitChildren(this.self)
 }
 
@@ -954,7 +951,21 @@ func (this *bestPracticesVerifierObj) _checkForInternalExport(node ExportDirecti
 	var exportNamespace Namespace = NewNamespaceBuilder().CreateExportNamespaceForDirective2(libraryExport)
 	exportNamespace.DefinedNames2().ForEach(func(name string, element Element) {
 		if Element2Extension_isInternal(element) {
-			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidExportOfInternalElement.WithArguments()(element.DisplayName()).At(node))
+			var errorNode SyntacticEntity = node
+			for _, combinator := range node.Combinators().Slice() {
+				if show, ok := combinator.(ShowCombinator); ok {
+					for _, shown := range show.ShownNames().Slice() {
+						if shown.Name() == name {
+							errorNode = shown
+							break
+						}
+					}
+				}
+				if errorNode != node {
+					break
+				}
+			}
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidExportOfInternalElement.WithArguments()(element.DisplayName()).At(errorNode))
 			return
 		}
 		if rtIs[ExecutableElement](element) {
@@ -1065,10 +1076,7 @@ func (this *bestPracticesVerifierObj) _checkForLiteralConstructorUse(node Instan
 		return
 	}
 	if !node.IsConst() && constructor.Metadata().HasLiteral() && nodeCanBeConst(node) {
-		var fullConstructorName string = NamedTypeExtension_qualifiedName(constructorName.Type())
-		if constructorName.Name() != nil {
-			fullConstructorName = fullConstructorName + "." + constructorName.Name().Name()
-		}
+		var fullConstructorName string = constructor.DisplayName()
 		var warning DiagnosticWithArguments[func(string) LocatableDiagnostic] = func() DiagnosticWithArguments[func(string) LocatableDiagnostic] {
 			if rtEquals(func() ASTKeyword {
 				if _t113 := node.Keyword(); _t113 != nil {
@@ -1262,7 +1270,7 @@ func (this *bestPracticesVerifierObj) _checkStrictInferenceInParameters(paramete
 		return
 	}
 	var implicitlyTypedParameters []RegularFormalParameter = rtCopy(rtWhere(rtWhereType[RegularFormalParameter](parameterList.Parameters().Slice()), func(p RegularFormalParameter) bool {
-		return p.FunctionTypedSuffix() == nil && p.Type() == nil
+		return p.FunctionTypedSuffix() == nil && p.Type() == nil && !p.IsDeclaringFieldTypeInferred()
 	}))
 	if len(implicitlyTypedParameters) == 0 {
 		return
@@ -1474,6 +1482,11 @@ func (this *_invalidAccessVerifierObj) Verify(identifier ASTSimpleIdentifier) {
 		return
 	}
 	var parent ASTAstNode = identifier.Parent()
+	// Analyzer 3.14's visitCascadeMethodInvocation does not invoke the
+	// invalid-access verifier (SDK commit 51c4aee08bb). Keep the V1 view in sync.
+	if invocation, ok := parent.(MethodInvocation); ok && invocation.IsCascaded() && invocation.MethodName() == identifier {
+		return
+	}
 	if rtIs[ConstructorName](parent) && (identifier == parent.(ConstructorName).Name()) {
 		return
 	}

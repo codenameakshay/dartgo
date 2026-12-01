@@ -364,3 +364,22 @@ func TestLateDirectiveSkipsCommentLines(t *testing.T) {
 		}
 	}
 }
+
+func TestFirstLibraryDocImports314(t *testing.T) {
+	for _, source := range []string{
+		"/// @docImport 'first.dart';\nlibrary;\n/// @docImport 'second.dart';\nlibrary;",
+		"library;\n/// @docImport 'second.dart';\nlibrary;",
+	} {
+		full, _ := fullRead([]byte(source))
+		lean, _, _ := leanFor([]byte(source))
+		for name, u := range map[string]*Unlinked{"full": full, "lean": lean} {
+			if strings.HasPrefix(source, "library;") {
+				if len(u.LibraryDocs) != 0 {
+					t.Errorf("%s: second library supplied doc imports", name)
+				}
+			} else if len(u.LibraryDocs) != 1 || u.LibraryDocs[0].URI == nil || *u.LibraryDocs[0].URI != "first.dart" {
+				t.Errorf("%s: did not select first library docs", name)
+			}
+		}
+	}
+}

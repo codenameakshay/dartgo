@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_receiverMethod_callResult_importPrefixed_generic",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.receiverMethodInvocation(\"m<String>('value')\")",
+   "expected": "ReceiverMethodInvocation\n  receiver: ImportPrefixedFunctionInvocation\n    importPrefix: ImportPrefixReference\n      name: p\n      period: .\n      element: <testLibraryFragment>::@prefix::p\n    name: make\n    typeArguments: TypeArgumentList\n      leftBracket: <\n      arguments\n        NamedType\n          name: int\n          element: dart:core::@class::int\n          type: int\n      rightBracket: >\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    resolution: ExecutableInvocationResolution\n      element: package:test/a.dart::@function::make\n      invokeType: A<int> Function()\n      type: A<int>\n    staticType: A<int>\n    typeArgumentTypes\n      int\n  operator: .\n  name: m\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: String\n        element: dart:core::@class::String\n        type: String\n    rightBracket: >\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments2\n      SimpleStringLiteral\n        literal: 'value'\n    rightParenthesis: )\n  resolution: ExecutableInvocationResolution\n    element: SubstitutedMethodElementImpl\n      baseElement: package:test/a.dart::@class::A::@method::m\n      substitution: {T: int, U: U}\n    invokeType: int Function(String)\n    type: int\n  staticType: int\n  typeArgumentTypes\n    String\nV1: MethodInvocation\n  target: MethodInvocation\n    target: SimpleIdentifier\n      token: p\n      element: <testLibraryFragment>::@prefix::p\n      staticType: null\n    operator: .\n    methodName: SimpleIdentifier\n      token: make\n      element: package:test/a.dart::@function::make\n      staticType: A<T> Function<T>()\n    typeArguments: TypeArgumentList\n      leftBracket: <\n      arguments\n        NamedType\n          name: int\n          element: dart:core::@class::int\n          type: int\n      rightBracket: >\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    staticInvokeType: A<int> Function()\n    staticType: A<int>\n    typeArgumentTypes\n      int\n  operator: .\n  methodName: SimpleIdentifier\n    token: m\n    element: SubstitutedMethodElementImpl\n      baseElement: package:test/a.dart::@class::A::@method::m\n      substitution: {T: int, U: U}\n    staticType: int Function<U>(U)\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: String\n        element: dart:core::@class::String\n        type: String\n    rightBracket: >\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      SimpleStringLiteral\n        literal: 'value'\n    rightParenthesis: )\n  staticInvokeType: int Function(String)\n  staticType: int\n  typeArgumentTypes\n    String\n"
+  }
+ ]
+}

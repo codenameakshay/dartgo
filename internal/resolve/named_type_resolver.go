@@ -4,6 +4,7 @@ package resolve
 
 import (
 	. "github.com/codenameakshay/dartgo/internal/model"
+	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
 type NamedTypeResolver interface {
@@ -243,13 +244,13 @@ func (this *namedTypeResolverObj) _instantiateElement(node NamedTypeImpl, elemen
 			new_ErrorHelper(this.f_diagnosticReporter).ReportNewWithNonType(node)
 			return InvalidTypeImpl_instance
 		} else if rtIs[DynamicElementImpl](element) {
-			this.self._buildTypeArguments(node, argumentList, 0, NewTypeInstantiationTargetDynamicTypeElement())
+			this.checkTypeArgumentsOnNonGenericType(node, argumentList, NewTypeInstantiationTargetDynamicTypeElement())
 			return DynamicTypeImpl_instance
 		} else if rtIs[NeverElementImpl](element) {
-			this.self._buildTypeArguments(node, argumentList, 0, NewTypeInstantiationTargetNeverTypeElement())
+			this.checkTypeArgumentsOnNonGenericType(node, argumentList, NewTypeInstantiationTargetNeverTypeElement())
 			return this.self._instantiateElementNever(nullability)
 		} else if rtIs[TypeParameterElementImpl](element) {
-			this.self._buildTypeArguments(node, argumentList, 0, NewTypeInstantiationTargetTypeParameterElement(element.(TypeParameterElementImpl)))
+			this.checkTypeArgumentsOnNonGenericType(node, argumentList, NewTypeInstantiationTargetTypeParameterElement(element.(TypeParameterElementImpl)))
 			return InvalidTypeImpl_instance
 		} else {
 			new_ErrorHelper(this.f_diagnosticReporter).ReportNullOrNonTypeElement(node, element)
@@ -586,6 +587,11 @@ func (this *_errorHelperObj) ReportNullOrNonTypeElement(node ASTNamedType, eleme
 		LiterateDiagnosticReporter_report(this.f_diagnosticReporter, UndefinedIdentifierAwait.At(node))
 		return
 	}
+	token := node.Name()
+	type_ := token.Type
+	if !(type_.Kind == scanner.IDENTIFIER_TOKEN || type_.IsPseudo() || (type_.IsBuiltIn() && token.Next != nil && token.Next.Type == TokenType_PERIOD) || token.Lexeme() == "dynamic" || token.Lexeme() == "Function" || token.Lexeme() == "void") {
+		return
+	}
 	var errorRange SourceRange = _ErrorHelper__getErrorRange(node, false)
 	LiterateDiagnosticReporter_report(this.f_diagnosticReporter, UndefinedClass.WithArguments()(node.Name().Lexeme()).AtOffset(errorRange.Length(), errorRange.Offset()))
 }
@@ -639,4 +645,14 @@ func _ErrorHelper__isTypeInIsExpression(node ASTNamedType) bool {
 
 func _ErrorHelper__isTypeInTypeArgumentList(node ASTNamedType) bool {
 	return rtIs[TypeArgumentList](node.Parent())
+}
+
+func (this *namedTypeResolverObj) checkTypeArgumentsOnNonGenericType(node NamedTypeImpl, arguments TypeArgumentList, target TypeInstantiationTarget) {
+	if rtIs[TypeLiteral](node.Parent()) {
+		if this._libraryFragment().Element().(LibraryElementImpl).FeatureSet().IsEnabled(Feature_constructor_tearoffs) {
+			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, DisallowedTypeInstantiationExpression.At(node.Name()))
+		}
+	} else {
+		this.self._buildTypeArguments(node, arguments, 0, target)
+	}
 }

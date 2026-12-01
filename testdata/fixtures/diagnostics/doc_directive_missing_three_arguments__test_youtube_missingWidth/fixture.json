@@ -21,7 +21,7 @@
    "lib/test.dart": [
     {
      "offset": 4,
-     "length": 11,
+     "length": 10,
      "code": "diag.docDirectiveMissingThreeArguments",
      "message": "The 'youtube' directive is missing a 'width', a 'height', and a 'url' argument."
     }

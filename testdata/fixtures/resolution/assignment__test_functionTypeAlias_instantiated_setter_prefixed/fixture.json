@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "AssignmentExpressionResolutionTest",
+ "test": "test_functionTypeAlias_instantiated_setter_prefixed",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 93,
+     "length": 3,
+     "code": "diag.undefinedSetterOnFunctionType",
+     "message": "The setter 'foo' isn't defined for the 'a.Fn' function type."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleDirectAssignment",
+   "expected": "DirectAssignment\n  target: InvalidExpressionAssignmentTarget\n    expression: ConstructorTearOff\n      typeReference: ConstructorTypeReference\n        importPrefix: ImportPrefixReference\n          name: a\n          period: .\n          element: <testLibraryFragment>::@prefix::a\n        name: Fn\n        typeArguments: TypeArgumentList\n          leftBracket: <\n          arguments\n            NamedType\n              name: int\n              element: dart:core::@class::int\n              type: int\n          rightBracket: >\n        element: package:test/a.dart::@typeAlias::Fn\n        type: void Function(int)\n          alias: package:test/a.dart::@typeAlias::Fn\n            typeArguments\n              int\n      selector: ConstructorSelector\n        period: .\n        name2: foo\n      element: <null>\n      staticType: InvalidType\n    write: InvalidWriteResolution\n  operator: =\n  value: IntegerLiteral\n    literal: 1\n    correspondingParameter: <null>\n    staticType: int\n  staticType: int\nV1: AssignmentExpression\n  leftHandSide: ConstructorReference\n    constructorName: ConstructorName\n      type: NamedType\n        importPrefix: ImportPrefixReference\n          name: a\n          period: .\n          element: <testLibraryFragment>::@prefix::a\n        name: Fn\n        typeArguments: TypeArgumentList\n          leftBracket: <\n          arguments\n            NamedType\n              name: int\n              element: dart:core::@class::int\n              type: int\n          rightBracket: >\n        element: package:test/a.dart::@typeAlias::Fn\n        type: null\n      period: .\n      name: SimpleIdentifier\n        token: foo\n        element: <null>\n        staticType: null\n      element: <null>\n    staticType: InvalidType\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 1\n    correspondingParameter: <null>\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <null>\n  writeType: InvalidType\n  element: <null>\n  staticType: int\n"
+  }
+ ]
+}

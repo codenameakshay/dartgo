@@ -40,16 +40,24 @@ func init() {
 		on(r, func(c *context, n *ast.ConditionalExpression) { checkBool(c, n.Condition()) })
 		on(r, func(c *context, n *ast.DoStatement) { checkBool(c, n.Condition()) })
 		on(r, func(c *context, n *ast.WhileStatement) { checkBool(c, n.Condition()) })
-		on(r, func(c *context, n *ast.IfStatement) { checkBool(c, n.Expression()) })
-		on(r, func(c *context, n *ast.IfElement) { checkBool(c, n.Expression()) })
+		on(r, func(c *context, n *ast.IfStatement) {
+			if n.CaseClause() == nil {
+				checkBool(c, n.Expression())
+			}
+		})
+		on(r, func(c *context, n *ast.IfElement) {
+			if n.CaseClause() == nil {
+				checkBool(c, n.Expression())
+			}
+		})
 		on(r, func(c *context, n *ast.WhenClause) { checkBool(c, n.Expression()) })
 		on(r, func(c *context, n *ast.PrefixExpression) {
 			if n.Operator().Lexeme() == "!" {
 				checkBool(c, n.Operand())
 			}
 		})
-		on(r, func(c *context, n *ast.ForStatement) {
-			switch p := n.ForLoopParts().(type) {
+		checkFor := func(c *context, parts ast.ForLoopParts, await bool) {
+			switch p := parts.(type) {
 			case ast.ForParts:
 				checkBool(c, p.Condition())
 			case ast.ForEachParts:
@@ -58,7 +66,7 @@ func init() {
 				}
 				pvd := c.library.Element.TypeProvider()
 				t := pvd.IterableType(pvd.DynamicType())
-				if n.AwaitKeyword() != nil {
+				if await {
 					t = pvd.StreamType(pvd.DynamicType())
 				}
 				e := p.Iterable()
@@ -75,7 +83,33 @@ func init() {
 					c.report(codeNoDynamicCasts, e)
 				}
 			}
+		}
+		on(r, func(c *context, n *ast.ForStatement) { checkFor(c, n.ForLoopParts(), n.AwaitKeyword() != nil) })
+		on(r, func(c *context, n *ast.ForElement) { checkFor(c, n.ForLoopParts(), n.AwaitKeyword() != nil) })
+		on(r, func(c *context, n *ast.RecordLiteral) {
+			t, ok := n.StaticType().(model.RecordType)
+			if !ok {
+				return
+			}
+			index := 0
+			for _, field := range n.Fields().Slice() {
+				var target model.DartType
+				if named, ok := field.(*ast.RecordLiteralNamedField); ok {
+					for _, f := range t.NamedFields() {
+						if f.Name() == named.Name().Lexeme() {
+							target = f.Type()
+						}
+					}
+				} else {
+					if index < len(t.PositionalFields()) {
+						target = t.PositionalFields()[index].Type()
+					}
+					index++
+				}
+				check(c, field.FieldExpression(), target)
+			}
 		})
+
 		ret := func(c *context, b ast.FunctionBody) model.DartType {
 			if b == nil {
 				return nil

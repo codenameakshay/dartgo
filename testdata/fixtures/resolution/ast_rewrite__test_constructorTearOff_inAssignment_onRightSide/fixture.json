@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/ast_rewrite_test.dart",
+ "class": "AstRewritePrefixedIdentifierTest",
+ "test": "test_constructorTearOff_inAssignment_onRightSide",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.constructorTearOff('C.new')",
+   "expected": "ConstructorTearOff\n  typeReference: ConstructorTypeReference\n    name: C\n    element: <testLibrary>::@class::C\n    type: C\n  selector: ConstructorSelector\n    period: .\n    name2: new\n  correspondingParameter: <testLibrary>::@setter::f::@formalParameter::value\n  element: <testLibrary>::@class::C::@constructor::new\n  staticType: C Function()\nV1: ConstructorReference\n  constructorName: ConstructorName\n    type: NamedType\n      name: C\n      element: <testLibrary>::@class::C\n      type: null\n    period: .\n    name: SimpleIdentifier\n      token: new\n      element: <testLibrary>::@class::C::@constructor::new\n      staticType: null\n    element: <testLibrary>::@class::C::@constructor::new\n  correspondingParameter: <testLibrary>::@setter::f::@formalParameter::value\n  staticType: C Function()\n"
+  }
+ ]
+}

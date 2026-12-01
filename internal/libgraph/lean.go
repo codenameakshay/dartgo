@@ -286,8 +286,10 @@ func (l *leanListener) EndPart(kw, semi *scanner.Token) {
 
 func (l *leanListener) EndLibraryName(kw, semi *scanner.Token, hasName bool) {
 	l.semi(semi)
+	if !l.u.HasLibrary {
+		l.u.LibraryDocs = l.docs(kw)
+	}
 	l.u.HasLibrary = true
-	l.u.LibraryDocs = l.docs(kw)
 	l.u.LibraryName = nil
 	if hasName {
 		name := strings.Clone(l.libName)

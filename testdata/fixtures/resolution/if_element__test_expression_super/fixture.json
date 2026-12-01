@@ -24,12 +24,6 @@
      "length": 5,
      "code": "diag.missingAssignableSelector",
      "message": "Missing selector such as '.identifier' or '[0]'."
-    },
-    {
-     "offset": 32,
-     "length": 5,
-     "code": "diag.nonBoolCondition",
-     "message": "Conditions must have a static type of 'bool'."
     }
    ]
   }
@@ -38,7 +32,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleIfElement",
-   "expected": "IfElement\n  ifKeyword: if\n  leftParenthesis: (\n  expression: SuperExpression\n    superKeyword: super\n    staticType: A\n  rightParenthesis: )\n  thenElement: IntegerLiteral\n    literal: 0\n    staticType: int\n  elseKeyword: else\n  elseElement: IntegerLiteral\n    literal: 1\n    staticType: int\n"
+   "expected": "IfElement\n  ifKeyword: if\n  leftParenthesis: (\n  expression2: InvalidSuperExpression\n    superReference: SuperReference\n      superKeyword: super\n    staticType: InvalidType\n  expression(v1): SuperExpression\n    superKeyword: super\n    staticType: A\n  rightParenthesis: )\n  thenElement2: IntegerLiteral\n    literal: 0\n    staticType: int\n  elseKeyword: else\n  elseElement2: IntegerLiteral\n    literal: 1\n    staticType: int\n"
   }
  ]
 }

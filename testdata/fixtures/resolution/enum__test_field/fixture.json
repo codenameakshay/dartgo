@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.fieldDeclaration('foo =')",
-   "expected": "FieldDeclaration\n  fields: VariableDeclarationList\n    keyword: final\n    variables\n      VariableDeclaration\n        name: foo\n        equals: =\n        initializer: IntegerLiteral\n          literal: 42\n          staticType: int\n        declaredFragment: <testLibraryFragment> foo@22\n  semicolon: ;\n  declaredFragment: <null>\n"
+   "expected": "FieldDeclaration\n  fields: VariableDeclarationList\n    keyword: final\n    variables\n      VariableDeclaration\n        name: foo\n        equals: =\n        initializer2: IntegerLiteral\n          literal: 42\n          staticType: int\n        declaredFragment: <testLibraryFragment> foo@22\n  semicolon: ;\n  declaredFragment: <null>\n"
   }
  ]
 }

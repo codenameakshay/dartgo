@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.simple('a; }')",
-   "expected": "SimpleIdentifier\n  token: a\n  element: <testLibrary>::@class::B::@constructor::new::@formalParameter::a\n  staticType: int\n"
+   "query": "result.findNode.unqualifiedNameExpression('a; }')",
+   "expected": "UnqualifiedNameExpression\n  name: a\n  resolution: VariableReadResolution\n    element: <testLibrary>::@class::B::@constructor::new::@formalParameter::a\n    type: int\n  staticType: int\nV1: SimpleIdentifier\n  token: a\n  element: <testLibrary>::@class::B::@constructor::new::@formalParameter::a\n  staticType: int\n"
   }
  ]
 }

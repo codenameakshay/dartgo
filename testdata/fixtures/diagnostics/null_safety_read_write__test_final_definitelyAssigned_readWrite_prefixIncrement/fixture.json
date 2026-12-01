@@ -20,7 +20,7 @@
   "expected": {
    "lib/test.dart": [
     {
-     "offset": 38,
+     "offset": 72,
      "length": 1,
      "code": "diag.assignmentToFinalLocal",
      "message": "The final variable 'x' can only be set once."

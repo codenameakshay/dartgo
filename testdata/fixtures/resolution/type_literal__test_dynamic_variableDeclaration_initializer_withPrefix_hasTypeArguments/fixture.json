@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_literal_test.dart",
+ "class": "TypeLiteralResolutionTest",
+ "test": "test_dynamic_variableDeclaration_initializer_withPrefix_hasTypeArguments",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 41,
+     "length": 7,
+     "code": "diag.disallowedTypeInstantiationExpression",
+     "message": "Only a generic type, generic function, generic instance method, or generic constructor can have type arguments."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.typeLiteral('dynamic<core.int>')",
+   "expected": "TypeLiteral\n  type: NamedType\n    importPrefix: ImportPrefixReference\n      name: core\n      period: .\n      element: <testLibraryFragment>::@prefix::core\n    name: dynamic\n    typeArguments: TypeArgumentList\n      leftBracket: <\n      arguments\n        NamedType\n          importPrefix: ImportPrefixReference\n            name: core\n            period: .\n            element: <testLibraryFragment>::@prefix::core\n          name: int\n          element: dart:core::@class::int\n          type: int\n      rightBracket: >\n    element: dynamic\n    type: dynamic\n  staticType: Type\n"
+  }
+ ]
+}

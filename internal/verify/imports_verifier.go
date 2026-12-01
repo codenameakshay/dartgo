@@ -245,7 +245,7 @@ func (this *importsVerifierObj) GenerateUnusedImportWarnings(diagnosticReporter 
 			if tracking == nil {
 				continue
 			}
-			if tracking.HasPrefixUsedInCommentReference() {
+			if tracking.HasPrefixUsedWithoutName() {
 				continue
 			}
 			{

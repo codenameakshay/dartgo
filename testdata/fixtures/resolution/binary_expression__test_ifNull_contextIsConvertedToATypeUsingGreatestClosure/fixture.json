@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.binary('c1 ?? c2')",
-   "expected": "BinaryExpression\n  leftOperand: SimpleIdentifier\n    token: c1\n    element: <testLibrary>::@function::f::@formalParameter::c1\n    staticType: C1<int>?\n  operator: ??\n  rightOperand: SimpleIdentifier\n    token: c2\n    correspondingParameter: <null>\n    element: <testLibrary>::@function::f::@formalParameter::c2\n    staticType: C2<double>\n  correspondingParameter: SubstitutedFormalParameterElementImpl\n    baseElement: <testLibrary>::@function::contextB1::@formalParameter::b1\n    substitution: {T: Object?}\n  element: <null>\n  staticInvokeType: null\n  staticType: B1<Object?>\n"
+   "query": "result.findNode.ifNull('c1 ?? c2')",
+   "expected": "IfNull\n  leftOperand: UnqualifiedNameExpression\n    name: c1\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::c1\n      type: C1<int>?\n    staticType: C1<int>?\n  operator: ??\n  rightOperand: UnqualifiedNameExpression\n    name: c2\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::c2\n      type: C2<double>\n    staticType: C2<double>\n  correspondingParameter: SubstitutedFormalParameterElementImpl\n    baseElement: <testLibrary>::@function::contextB1::@formalParameter::b1\n    substitution: {T: Object?}\n  staticType: B1<Object?>\nV1: BinaryExpression\n  leftOperand: SimpleIdentifier\n    token: c1\n    element: <testLibrary>::@function::f::@formalParameter::c1\n    staticType: C1<int>?\n  operator: ??\n  rightOperand: SimpleIdentifier\n    token: c2\n    correspondingParameter: <null>\n    element: <testLibrary>::@function::f::@formalParameter::c2\n    staticType: C2<double>\n  correspondingParameter: SubstitutedFormalParameterElementImpl\n    baseElement: <testLibrary>::@function::contextB1::@formalParameter::b1\n    substitution: {T: Object?}\n  element: <null>\n  staticInvokeType: null\n  staticType: B1<Object?>\n"
   }
  ]
 }

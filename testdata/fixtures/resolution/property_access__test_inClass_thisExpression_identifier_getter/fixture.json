@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.propertyAccess('foo;')",
-   "expected": "PropertyAccess\n  target: ThisExpression\n    thisKeyword: this\n    staticType: A\n  operator: .\n  propertyName: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@class::A::@getter::foo\n    staticType: int\n  staticType: int\n"
+   "query": "result.findNode.receiverPropertyExtraction('foo;')",
+   "expected": "ReceiverPropertyExtraction\n  receiver: ThisExpression\n    thisKeyword: this\n    staticType: A\n  operator: .\n  name: foo\n  resolution: GetterInvocationResolution\n    element: <testLibrary>::@class::A::@getter::foo\n    invokeType: int Function()\n    type: int\n  staticType: int\nV1: PropertyAccess\n  target: ThisExpression\n    thisKeyword: this\n    staticType: A\n  operator: .\n  propertyName: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@class::A::@getter::foo\n    staticType: int\n  staticType: int\n"
   }
  ]
 }

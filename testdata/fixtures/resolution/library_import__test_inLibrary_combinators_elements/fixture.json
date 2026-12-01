@@ -1,0 +1,22 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/library_import_test.dart",
+ "class": "ImportDirectiveResolutionTest",
+ "test": "test_inLibrary_combinators_elements",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleImportDirective",
+   "expected": "ImportDirective\n  importKeyword: import\n  uri: SimpleStringLiteral\n    literal: 'a.dart'\n  combinators\n    ShowCombinator\n      keyword: show\n      names\n        CombinatorName\n          name: readOnly\n          element: package:test/a.dart::@getter::readOnly\n          setterElement: <null>\n        CombinatorName\n          name: readWrite\n          element: package:test/a.dart::@getter::readWrite\n          setterElement: package:test/a.dart::@setter::readWrite\n        CombinatorName\n          name: writeOnly\n          element: <null>\n          setterElement: package:test/a.dart::@setter::writeOnly\n        CombinatorName\n          name: variable\n          element: package:test/a.dart::@getter::variable\n          setterElement: package:test/a.dart::@setter::variable\n        CombinatorName\n          name: A\n          element: package:test/a.dart::@class::A\n          setterElement: <null>\n      shownNames\n        SimpleIdentifier\n          token: readOnly\n          element: package:test/a.dart::@topLevelVariable::readOnly\n          staticType: null\n        SimpleIdentifier\n          token: readWrite\n          element: package:test/a.dart::@topLevelVariable::readWrite\n          staticType: null\n        SimpleIdentifier\n          token: writeOnly\n          element: package:test/a.dart::@topLevelVariable::writeOnly\n          staticType: null\n        SimpleIdentifier\n          token: variable\n          element: package:test/a.dart::@topLevelVariable::variable\n          staticType: null\n        SimpleIdentifier\n          token: A\n          element: package:test/a.dart::@class::A\n          staticType: null\n  semicolon: ;\n  libraryImport: LibraryImport\n    uri: DirectiveUriWithLibrary\n      uri: package:test/a.dart\n"
+  }
+ ]
+}

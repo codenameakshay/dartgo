@@ -45,6 +45,11 @@ func init() {
 			if body == nil || finalKeyword(n.Keyword()) || ancestor[*ast.PatternVariableDeclaration](n) != nil {
 				return
 			}
+			for p := n.Parent(); p != nil && p != body; p = p.Parent() {
+				if _, ok := p.(*ast.SwitchExpressionCase); ok {
+					return
+				}
+			}
 			if loop := ancestor[*ast.ForEachPartsWithPattern](n); loop != nil {
 				if !finalKeyword(loop.Keyword()) && !anyMutatedPattern(body, loop.Pattern()) {
 					c.report(codePreferFinalLocals, n)

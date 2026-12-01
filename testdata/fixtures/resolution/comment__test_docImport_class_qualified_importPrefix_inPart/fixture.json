@@ -1,0 +1,30 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/comment_test.dart",
+ "class": "CommentResolutionTest",
+ "test": "test_docImport_class_qualified_importPrefix_inPart",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/part.dart",
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "results[part]!.findNode.singleCommentReference",
+   "expected": "CommentReference\n  components\n    CommentReferenceComponent\n      name: p\n      element: <testLibraryFragment>::@docImportPrefix::p\n    CommentReferenceComponent\n      period: .\n      name: A\n      element: package:test/a.dart::@class::A\n  expression: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: p\n      element: <testLibraryFragment>::@docImportPrefix::p\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: A\n      element: package:test/a.dart::@class::A\n      staticType: null\n    element: package:test/a.dart::@class::A\n    staticType: null\n  element: package:test/a.dart::@class::A\n"
+  }
+ ]
+}

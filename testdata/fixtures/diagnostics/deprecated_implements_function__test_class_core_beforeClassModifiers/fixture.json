@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/deprecated_implements_function_test.dart",
+ "class": "DeprecatedImplementsFunctionTest",
+ "test": "test_class_core_beforeClassModifiers",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 64,
+     "length": 8,
+     "code": "diag.deprecatedImplementsFunction",
+     "message": "Implementing 'Function' has no effect."
+    }
+   ]
+  }
+ }
+}

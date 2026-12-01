@@ -32,7 +32,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleFunctionDeclarationStatement",
-   "expected": "FunctionDeclarationStatement\n  functionDeclaration: FunctionDeclaration\n    name: g\n    functionExpression: FunctionExpression\n      parameters: FormalParameterList\n        leftParenthesis: (\n        rightParenthesis: )\n      body: ExpressionFunctionBody\n        functionDefinition: =>\n        expression: IntegerLiteral\n          literal: 0\n          staticType: int\n        semicolon: ;\n      declaredFragment: <testLibraryFragment> g@13\n        element: g@13\n          type: int Function()\n      staticType: int Function()\n    declaredFragment: <testLibraryFragment> g@13\n      element: g@13\n        type: int Function()\n"
+   "expected": "FunctionDeclarationStatement\n  functionDeclaration: FunctionDeclaration\n    name: g\n    functionExpression: FunctionExpression\n      parameters: FormalParameterList\n        leftParenthesis: (\n        rightParenthesis: )\n      body: ExpressionFunctionBody\n        functionDefinition: =>\n        expression2: IntegerLiteral\n          literal: 0\n          staticType: int\n        semicolon: ;\n      declaredFragment: <testLibraryFragment> g@13\n        element: g@13\n          type: int Function()\n      staticType: int Function()\n    declaredFragment: <testLibraryFragment> g@13\n      element: g@13\n        type: int Function()\n"
   }
  ]
 }

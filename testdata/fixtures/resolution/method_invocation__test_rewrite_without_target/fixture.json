@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.functionExpressionInvocation('first()')",
-   "expected": "FunctionExpressionInvocation\n  function: SimpleIdentifier\n    token: first\n    element: SubstitutedGetterElementImpl\n      baseElement: dart:core::@class::Iterable::@getter::first\n      substitution: {E: T}\n    staticType: T\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: dynamic\n  staticType: dynamic\n"
+   "query": "result.findNode.callInvocation('first()')",
+   "expected": "CallInvocation\n  receiver: UnqualifiedNameExpression\n    name: first\n    resolution: GetterInvocationResolution\n      element: SubstitutedGetterElementImpl\n        baseElement: dart:core::@class::Iterable::@getter::first\n        substitution: {E: T}\n      invokeType: T Function()\n      type: T\n    staticType: T\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  resolution: FunctionInterfaceInvocationResolution\n    type: dynamic\n  staticType: dynamic\nV1: FunctionExpressionInvocation\n  function: SimpleIdentifier\n    token: first\n    element: SubstitutedGetterElementImpl\n      baseElement: dart:core::@class::Iterable::@getter::first\n      substitution: {E: T}\n    staticType: T\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: dynamic\n  staticType: dynamic\n"
   }
  ]
 }

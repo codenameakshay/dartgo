@@ -1,7 +1,7 @@
 {
  "suite": "resolution",
  "source": "pkg/analyzer/test/src/dart/resolution/postfix_expression_test.dart",
- "class": "PostfixExpressionResolutionTest",
+ "class": "PostfixIncrementOrDecrementResolutionTest",
  "test": "test_inc_propertyAccess_super",
  "language": null,
  "experiments": [
@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.postfix('x++')",
-   "expected": "PostfixExpression\n  operand: PropertyAccess\n    target: SuperExpression\n      superKeyword: super\n      staticType: B\n    operator: .\n    propertyName: SimpleIdentifier\n      token: x\n      element: <null>\n      staticType: null\n    staticType: null\n  operator: ++\n  readElement: <testLibrary>::@class::A::@getter::x\n  readType: int\n  writeElement: <testLibrary>::@class::A::@setter::x\n  writeType: num\n  element: dart:core::@class::num::@method::+\n  staticType: int\n"
+   "query": "result.findNode.incrementOrDecrement('x++')",
+   "expected": "IncrementOrDecrementExpression\n  target: ReceiverPropertyAssignmentTarget\n    receiver: SuperReference\n      superKeyword: super\n    operator: .\n    name: x\n    read: GetterInvocationResolution\n      element: <testLibrary>::@class::A::@getter::x\n      invokeType: int Function()\n      type: int\n    write: SetterInvocationResolution\n      element: <testLibrary>::@class::A::@setter::x\n      acceptedType: num\n  operator: ++\n  operation: increment\n  position: postfix\n  element: dart:core::@class::num::@method::+\n  operatorResultType: int\n  staticType: int\nV1: PostfixExpression\n  operand: PropertyAccess\n    target: SuperExpression\n      superKeyword: super\n      staticType: B\n    operator: .\n    propertyName: SimpleIdentifier\n      token: x\n      element: <null>\n      staticType: null\n    staticType: null\n  operator: ++\n  readElement: <testLibrary>::@class::A::@getter::x\n  readType: int\n  writeElement: <testLibrary>::@class::A::@setter::x\n  writeType: num\n  element: dart:core::@class::num::@method::+\n  staticType: int\n"
   }
  ]
 }
