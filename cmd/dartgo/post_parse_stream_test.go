@@ -82,6 +82,10 @@ func checkParserCorpus(t *testing.T, mode string, goDump func([]byte, map[string
 		}
 		sdk = filepath.Join(home, ".cache", "dartgo", "sdk")
 	}
+	if _, err := os.Stat(sdk); err != nil {
+		t.Skip("Dart SDK checkout not found:", sdk)
+	}
+	skipUnlessPinnedSDKCheckout(t, sdk)
 	dart := filepath.Join(sdk, "bin", "dart")
 	if _, err := os.Stat(dart); err != nil {
 		dart, err = exec.LookPath("dart")

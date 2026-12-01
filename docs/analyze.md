@@ -33,10 +33,10 @@ Redirected output is byte for byte the same apart from the time in the last line
 - Every compile-time error and warning the analyzer reports, with `analysis_options.yaml`
   error processors (`errors:`), `exclude:`, `include:` chains, strict modes
   (`strict-casts`, `strict-inference`, `strict-raw-types`) and `// ignore:` comments.
-- 244 of the SDK linter's 248 rules: all except four that only the Dart SDK's
+- 252 of the SDK linter's 255 rules: all except three that only the Dart SDK's
   own packages use (`analyzer_element_model_tracking`, `analyzer_public_api`,
-  `erase_dart_type_extension_types`, `remove_deprecations_in_breaking_version`). Removed
-  rules get the analyzer's `removed_lint` warning.
+  `erase_dart_type_extension_types`). Removed rules get the analyzer's `removed_lint`
+  warning.
 - `pubspec.yaml` and `analysis_options.yaml` diagnostics, and Flutter's manifest checks.
 
 Each part is compared with the SDK's own analyzer on the analyzer's and linter's test

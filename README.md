@@ -28,7 +28,7 @@ test results and exited with the same code as the stock command.
 | [flutter_bloc](https://github.com/felangel/bloc) | **11.9 s** | 15.8 s | **4.4 s** | 5.3 s | 0.05 s | hands off |
 | [go_router](https://github.com/flutter/packages/tree/main/packages/go_router) | 37.0 s | **29.5 s** | 7.9 s | hands off | 0.41 s | **0.18 s** |
 | [wonderous](https://github.com/gskinnerTeam/flutter-wonderous-app) | no tests | | 10.5 s | **5.7 s** | 0.29 s | **0.12 s** |
-| [flutter/gallery](https://github.com/flutter/gallery) | 25.0 s* | 33.4 s* | 15.7 s | 15.5 s | 1.85 s | hands off |
+| [flutter/gallery](https://github.com/flutter/gallery) | 25.0 s* | 33.4 s* | 15.7 s† | 15.5 s | 1.85 s | hands off |
 | [lottie](https://github.com/xvrh/lottie-flutter) | **47.5 s** | 54.3 s | 10.9 s | **5.4 s** | 0.26 s | **0.12 s** |
 | [flutter_svg](https://github.com/flutter/packages/tree/main/third_party/packages/flutter_svg) | **13.7 s** | 16.0 s | 5.8 s | **3.3 s** | 0.07 s | **0.04 s** |
 | [flutter/samples](https://github.com/flutter/samples/tree/main/testing_app) testing_app | **12.4 s** | 17.1 s | 8.1 s | **4.8 s** | 0.05 s | **0.03 s** |
@@ -44,6 +44,7 @@ test results and exited with the same code as the stock command.
   1.2x to 2.4x faster (lottie: 0.95x).
 - **Format:** 1.7x to 2.4x faster on code in the current style. Code in the pre-3.7 short
   style is handed to `dart format`, which costs about 0.02 to 0.03 s.
+- † Cold `flutter analyze` is one run per project, except gallery: the median of five.
 - \* gallery's tests do not compile on Flutter 3.50.1, with stock `flutter test` either.
   dartgo compiles once and then hands off, so it costs more.
 
